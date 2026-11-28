@@ -530,6 +530,15 @@ type square struct {
 	light *printedNumber
 	// the square in the page's pixels, the straightening neglected
 	x0, y0, x1, y1 float64
+	// shape is a cube's face inside its frame (shapeOf): what a person's
+	// reading of one cube replays on (document.ProposeReplay)
+	shape string
+}
+
+// faceShape is the shape of a cube's face, its frame left out.
+func faceShape(g *raster, b box) string {
+	k := max(1, trunc(0.15*float64(min(b.w(), b.h()))))
+	return shapeOf(g, b.x0+k, b.y0+k, b.x1-k, b.y1-k)
 }
 
 // squares finds the squares drawn about the board by their shape alone (ink
@@ -595,6 +604,7 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			dice = append(dice, sq)
 		case !body && (inBar || (cx < float64(f.a) && cx > float64(f.a)-2.5*p) || (cx > float64(f.d) && cx < float64(f.d)+2.5*p)):
 			sq.blank = bareFace(g, b)
+			sq.shape = faceShape(g, b)
 			switch {
 			case cy < float64(f.y0)+0.3*h:
 				sq.place = "top"
@@ -620,7 +630,7 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			continue
 		}
 		light.x0, light.y0, light.x1, light.y1 = light.x0+px, light.y0+py, light.x1+px, light.y1+py
-		sq := square{aspect: float64(b.w()) / float64(b.h()), x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1), light: light}
+		sq := square{aspect: float64(b.w()) / float64(b.h()), x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1), light: light, shape: faceShape(g, b)}
 		merged := false
 		for i, c := range cubes {
 			if c.x0 < sq.x1 && sq.x0 < c.x1 && c.y0 < sq.y1 && sq.y0 < c.y1 {

@@ -3917,6 +3917,7 @@
             "reject": "Rechazar",
             "unreject": "Anular el rechazo",
             "undo": "Deshacer ({n})",
+            "replay": "Repetir en la familia ({n} de {family})",
             "grid": "Cuadrícula",
             "sample": "Muestra ({k} de {n})",
             "sampleOf": "Muestra: {k} de {n}",

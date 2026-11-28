@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:06+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -510,17 +510,17 @@ msgid ""
 "*Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une "
 "vignette, *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection,"
 " *V*, *U* et *R* valident, retirent le verdict ou rejettent toutes ses "
-"entrées en une écriture ; *Ctrl+Z* annule la dernière action de masse ; "
-"*Échap* vide la sélection."
+"entrées en une écriture ; *Ctrl+Z* annule la dernière action de masse ou "
+"le dernier rejeu ; *Échap* vide la sélection."
 msgstr ""
 "**Valinta ja massatoiminnot**: napsautus pikkukuvaan näyttää sen; "
 "*Vaihto+napsautus* valitsee alueen, *Ctrl+napsautus* lisää tai poistaa "
-"pikkukuvan, *Ctrl+A* valitsee koko suodatetun luettelon. Valinnalle *V*, "
-"*U* ja *R* vahvistavat, poistavat päätöksen tai hylkäävät kaikki sen "
+"pikkukuvan, *Ctrl+A* valitsee koko suodatetun luettelon. Valinnalle *V*,"
+" *U* ja *R* vahvistavat, poistavat päätöksen tai hylkäävät kaikki sen "
 "merkinnät yhdellä kirjoituksella; *Ctrl+Z* kumoaa viimeisen "
-"massatoiminnon; *Esc* tyhjentää valinnan."
+"massatoiminnon tai viimeisen toiston; *Esc* tyhjentää valinnan."
 
-#: ../../source/manuel_partage.rst:216
+#: ../../source/manuel_partage.rst:217
 msgid ""
 "**Grille** : *G* montre douze paires, original et plateau redessiné "
 "(seize sur un grand écran), à partir de l'entrée courante. Les flèches "
@@ -534,7 +534,7 @@ msgstr ""
 "*Enter* vahvistaa loput ja siirtyy seuraaviin pareihin; merkityt "
 "merkinnät jäävät tarkistettaviksi ja valituiksi."
 
-#: ../../source/manuel_partage.rst:220
+#: ../../source/manuel_partage.rst:221
 msgid ""
 "**Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui "
 "reste à traiter dans la sélection, ou dans la liste filtrée —, vingt au-"
@@ -552,7 +552,31 @@ msgstr ""
 "varmaan tai tarkistettuun merkintään ja peruttavissa kuten kaikki "
 "päätökset. Yksikin poikkeama jättää perheen tarkistettavaksi."
 
-#: ../../source/manuel_partage.rst:226
+#: ../../source/manuel_partage.rst:227
+msgid ""
+"**Correction rejouée** : quand une correction écrite change un champ dont"
+" le doute tient à une marque gardée à la lecture — le chiffre d'un pion "
+"qui donne la hauteur d'une pile, la face d'un videau —, la barre propose "
+"**Rejouer sur la famille**, avec le nombre d'entrées changées sur celles "
+"qui portent le même doute sur la même marque. *F* l'applique en une "
+"écriture : seul ce champ est relu, avec la valeur corrigée. Les entrées "
+"changées restent à vérifier, et sélectionnées ; *Ctrl+Z* les rend telles "
+"qu'elles étaient lues. Une entrée déjà jugée n'est pas changée ; une pile"
+" ne prend jamais moins de pions qu'elle n'en dessine, ni un camp plus de "
+"quinze. Sans marque gardée, rien n'est proposé."
+msgstr ""
+"**Toistettu korjaus**: kun kirjoitettu korjaus muuttaa kentän, jonka "
+"epäily johtuu luennassa säilytetystä merkistä — pinon korkeuden antavan "
+"nappulan numero, tuplauskuution lukema —, palkki ehdottaa **Toista "
+"perheelle** ja näyttää muuttuneiden merkintöjen määrän niistä, joilla on"
+" sama epäily samasta merkistä. *F* soveltaa sitä yhdellä kirjoituksella:"
+" vain tämä kenttä luetaan uudelleen korjatulla arvolla. Muuttuneet "
+"merkinnät jäävät tarkistettaviksi ja valituiksi; *Ctrl+Z* palauttaa ne "
+"sellaisiksi kuin ne luettiin. Jo arvioitua merkintää ei muuteta; pino ei"
+" koskaan ota vähempää nappuloita kuin se piirtää, eikä puoli yli "
+"viittätoista. Ilman säilytettyä merkkiä mitään ei ehdoteta."
+
+#: ../../source/manuel_partage.rst:236
 msgid ""
 "**Import** : le bouton compte les entrées importées — sûres, vérifiées, "
 "par échantillon, et celles qu'acceptent les deux cases ci-dessous. Les "
@@ -566,13 +590,13 @@ msgstr ""
 "johtaa seuraavaan käsiteltävään; saman relevén myöhempi tuonti lisää vain"
 " sen, mikä on sen jälkeen hyväksytty (``document import --partial``)."
 
-#: ../../source/manuel_partage.rst:231
+#: ../../source/manuel_partage.rst:241
 msgid "**Entrées complètes** : la case équivaut à ``--accept-complete``."
 msgstr ""
 "**Täydelliset merkinnät**: valintaruutu vastaa valitsinta ``--accept-"
 "complete``."
 
-#: ../../source/manuel_partage.rst:232
+#: ../../source/manuel_partage.rst:242
 msgid ""
 "**Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une"
 " fois les défauts confirmés."
@@ -580,11 +604,11 @@ msgstr ""
 "**Varamenettely**: valintaruutu vastaa valitsinta ``--fallback``; se "
 "tarjotaan vasta, kun oletukset on vahvistettu."
 
-#: ../../source/manuel_partage.rst:234
+#: ../../source/manuel_partage.rst:244
 msgid "**Collection** : vide, elle prend le titre du document."
 msgstr "**Kokoelma**: tyhjänä se ottaa asiakirjan otsikon."
 
-#: ../../source/manuel_partage.rst:236
+#: ../../source/manuel_partage.rst:246
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -604,7 +628,7 @@ msgstr ""
 "avaaminen jatkaa tarkistusta, pikkukuvien kera niin kauan kuin asiakirja "
 "on vieressä. Tuonti hyväksyy tarkistetut merkinnät."
 
-#: ../../source/manuel_partage.rst:244
+#: ../../source/manuel_partage.rst:254
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. Pendant la lecture, une barre de "
@@ -626,11 +650,11 @@ msgstr ""
 "kirjoittanut mitään. Tehtävä näkyy myös laskentapaneelissa. Yhteenveto "
 "kertoo lisättyjen ja toistuvien asemien määrän."
 
-#: ../../source/manuel_partage.rst:255
+#: ../../source/manuel_partage.rst:265
 msgid "Panneau Métadonnées"
 msgstr "Metatietopaneeli"
 
-#: ../../source/manuel_partage.rst:257
+#: ../../source/manuel_partage.rst:267
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -645,7 +669,7 @@ msgstr ""
 "tallennetaan kentästä poistuttaessa; versio on vain luettavissa. "
 "Saatavilla myös komennolla ``meta``."
 
-#: ../../source/manuel_partage.rst:263
+#: ../../source/manuel_partage.rst:273
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -655,11 +679,11 @@ msgstr ""
 ":ref:`diffusion_controlee`. Tavallisessa tietokannassa tätä osiota ei "
 "näy."
 
-#: ../../source/manuel_partage.rst:269
+#: ../../source/manuel_partage.rst:279
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "Tietokannan jakaminen: alkuperä ja salasana"
 
-#: ../../source/manuel_partage.rst:271
+#: ../../source/manuel_partage.rst:281
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -671,7 +695,7 @@ msgstr ""
 "valittavia: tiedoston merkitseminen alkuperällään ja sen suojaaminen "
 "salasanalla."
 
-#: ../../source/manuel_partage.rst:278
+#: ../../source/manuel_partage.rst:288
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -684,11 +708,11 @@ msgstr ""
 "eikä missään kirjata, kuka sen avasi, milloin, tai mistä sen sisältö on "
 "peräisin."
 
-#: ../../source/manuel_partage.rst:284
+#: ../../source/manuel_partage.rst:294
 msgid "Marquer une base de son origine"
 msgstr "Tietokannan merkitseminen alkuperällään"
 
-#: ../../source/manuel_partage.rst:286
+#: ../../source/manuel_partage.rst:296
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -721,11 +745,11 @@ msgstr ""
 "kirjastoa voi lukea normaalisti; muutokset odottavat kirjoituksen loppua,"
 " jotta tiedosto on tietokannan yhtenäinen kuva."
 
-#: ../../source/manuel_partage.rst:301
+#: ../../source/manuel_partage.rst:311
 msgid "Neuf points méritent l'attention :"
 msgstr "Yhdeksän kohtaa ansaitsee huomiota:"
 
-#: ../../source/manuel_partage.rst:303
+#: ../../source/manuel_partage.rst:313
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -740,7 +764,7 @@ msgstr ""
 "asemat on pelattu; jokainen valittu ottelu lähtee kaikkine asemineen. "
 "Kirjastosta käsin laajuus on kirjasto."
 
-#: ../../source/manuel_partage.rst:308
+#: ../../source/manuel_partage.rst:318
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -751,7 +775,7 @@ msgstr ""
 "vienti: kaikki ryhmät on valittu valmiiksi, Anki-pakat "
 "kertaushistorioineen, ja kesken olevat litteroinnit lähtevät muun mukana."
 
-#: ../../source/manuel_partage.rst:312
+#: ../../source/manuel_partage.rst:322
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -767,7 +791,7 @@ msgstr ""
 "ovat uuden aineiston määriä (katso :ref:`Kahden koneen synkronointi "
 "<synchroniser_deux_machines>`)."
 
-#: ../../source/manuel_partage.rst:318
+#: ../../source/manuel_partage.rst:328
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -787,7 +811,7 @@ msgstr ""
 "sellaisenaan. Tiedosto, josta ottelu tuotiin, lähtee niin ikään vain "
 "nimellä."
 
-#: ../../source/manuel_partage.rst:325
+#: ../../source/manuel_partage.rst:335
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -799,7 +823,7 @@ msgstr ""
 " vastaanottaja lukee yhdistetyn pelaajan yhtenä. Alias, joka ei nimeä "
 "ketään viedyistä otteluista, jää teille."
 
-#: ../../source/manuel_partage.rst:329
+#: ../../source/manuel_partage.rst:339
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -822,7 +846,7 @@ msgstr ""
 " ja luettelo merkitsee sen punaisella ”jäädytetyksi” sekä huomautuksella;"
 " ruutu *+ niiden asemat* pitää sen elävänä."
 
-#: ../../source/manuel_partage.rst:338
+#: ../../source/manuel_partage.rst:348
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -841,7 +865,7 @@ msgstr ""
 "heti, kun jokin sen turnauksista lähtee; Johdon tulostekansio jää teille."
 " Johto löytyy avaamalla tiedosto tai tuomalla se toiseen tietokantaan."
 
-#: ../../source/manuel_partage.rst:346
+#: ../../source/manuel_partage.rst:356
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -854,7 +878,7 @@ msgstr ""
 "lokin: varmuuskopion tai toiselle koneelle siirretyt pakkanne. Se on "
 "valitsematta luettelolle ja valittuna kirjastolle."
 
-#: ../../source/manuel_partage.rst:350
+#: ../../source/manuel_partage.rst:360
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -868,7 +892,7 @@ msgstr ""
 " numerolla, numeroidaan tiedostoa varten uudelleen; jos se viittaa "
 "johonkin, joka ei lähde, se jää teille."
 
-#: ../../source/manuel_partage.rst:356
+#: ../../source/manuel_partage.rst:366
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -878,7 +902,7 @@ msgstr ""
 "lähtevät niillä luonti- ja lisäyspäivämäärillä, jotka niillä on teillä, "
 "eivät viennin päivämäärällä."
 
-#: ../../source/manuel_partage.rst:360
+#: ../../source/manuel_partage.rst:370
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -886,11 +910,11 @@ msgstr ""
 "Kentät *Käyttäjä*, *Kuvaus* ja *Luontipäivä* kuvaavat **tuotettua "
 "tiedostoa**; ne esitäytetään lähdetietokannasta."
 
-#: ../../source/manuel_partage.rst:363
+#: ../../source/manuel_partage.rst:373
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "Kun valitset **Vesileima**, esiin tulee kaksi kenttää:"
 
-#: ../../source/manuel_partage.rst:365
+#: ../../source/manuel_partage.rst:375
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -902,7 +926,7 @@ msgstr ""
 "**pakollinen**: niin kauan kuin se on tyhjä, sen reunus on punainen ja "
 "vientipainike pysyy ei-aktiivisena."
 
-#: ../../source/manuel_partage.rst:368
+#: ../../source/manuel_partage.rst:378
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
@@ -910,7 +934,7 @@ msgstr ""
 "**Huomautus**, valinnainen — käyttöehdot, yhteysosoite, pyyntö olla "
 "jakamatta eteenpäin."
 
-#: ../../source/manuel_partage.rst:371
+#: ../../source/manuel_partage.rst:381
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -925,7 +949,7 @@ msgstr ""
 "ohjelmisto. Merkintä ei estä mitään: se kertoo, mistä tiedosto on "
 "peräisin."
 
-#: ../../source/manuel_partage.rst:377
+#: ../../source/manuel_partage.rst:387
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -941,11 +965,11 @@ msgstr ""
 "viennin lopussa, kuinka monta kommenttiasi allekirjoitettiin; merkitön "
 "vienti ei allekirjoita yhtään."
 
-#: ../../source/manuel_partage.rst:384
+#: ../../source/manuel_partage.rst:394
 msgid "Identité d'émetteur"
 msgstr "Merkitsijän identiteetti"
 
-#: ../../source/manuel_partage.rst:386
+#: ../../source/manuel_partage.rst:396
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -959,7 +983,7 @@ msgstr ""
 "tiedostoissasi on sama julkinen sormenjälki muotoa "
 "``A3F1-9C24-7B05-E1D8``."
 
-#: ../../source/manuel_partage.rst:391
+#: ../../source/manuel_partage.rst:401
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -973,7 +997,7 @@ msgstr ""
 "salalauseella suojattuna. **Tällä tiedostolla voi allekirjoittaa sinun "
 "nimissäsi: älä jaa sitä.**"
 
-#: ../../source/manuel_partage.rst:397
+#: ../../source/manuel_partage.rst:407
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -983,7 +1007,7 @@ msgstr ""
 "-välilehti näyttää nimesi ja sormenjälkesi ja tarjoaa toiminnot *Tallenna"
 " identiteetti…*, *Lataa identiteetti…* ja *Luo uusi…*."
 
-#: ../../source/manuel_partage.rst:403
+#: ../../source/manuel_partage.rst:413
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -996,7 +1020,7 @@ msgstr ""
 " allekirjoittamista vanhalla sormenjäljelläsi, ja nuo merkinnät pysyvät "
 "pätevinä."
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:418
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
@@ -1006,7 +1030,7 @@ msgstr ""
 " uuden sormenjälkesi ja ilmoitat vastaanottajillesi vanhan "
 "pätemättömäksi."
 
-#: ../../source/manuel_partage.rst:412
+#: ../../source/manuel_partage.rst:422
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
@@ -1014,11 +1038,11 @@ msgstr ""
 "Uuden luominen korvaa nykyisen avaimen; blunderDB tarjoaa mahdollisuutta "
 "tallentaa se ennen korvaamista."
 
-#: ../../source/manuel_partage.rst:416
+#: ../../source/manuel_partage.rst:426
 msgid "Protéger une base par un mot de passe"
 msgstr "Tietokannan suojaaminen salasanalla"
 
-#: ../../source/manuel_partage.rst:418
+#: ../../source/manuel_partage.rst:428
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1028,7 +1052,7 @@ msgstr ""
 "avattaessa; silmäkuvake näyttää sen **niin kauan kuin sitä pidetään "
 "painettuna** ja peittää sen taas heti, kun ote irrotetaan."
 
-#: ../../source/manuel_partage.rst:422
+#: ../../source/manuel_partage.rst:432
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1044,7 +1068,7 @@ msgstr ""
 "asentaa viereen tavallisen tietokannan; sen jälkeen mitään ei enää "
 "kysytä."
 
-#: ../../source/manuel_partage.rst:429
+#: ../../source/manuel_partage.rst:439
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1057,7 +1081,7 @@ msgstr ""
 " oletuksena valittuna — suojattu tiedosto jää sinulle, jos aiot välittää "
 "sen eteenpäin — ja poisto tapahtuu vasta onnistuneen avaamisen jälkeen."
 
-#: ../../source/manuel_partage.rst:436
+#: ../../source/manuel_partage.rst:446
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1069,7 +1093,7 @@ msgstr ""
 "vahingossa edelleen lähetettyä liitettä. Se ei suojaa siltä, jolle olet "
 "antanut salasanan."
 
-#: ../../source/manuel_partage.rst:441
+#: ../../source/manuel_partage.rst:451
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
@@ -1077,7 +1101,7 @@ msgstr ""
 "Salasana tarkistetaan **joka** avauskerralla, myös silloin kun tiedosto "
 "on jo aiemmin avattu tällä koneella."
 
-#: ../../source/manuel_partage.rst:444
+#: ../../source/manuel_partage.rst:454
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1093,7 +1117,7 @@ msgstr ""
 "samoin mikä tahansa salatun tiedoston muuttaminen — vioittunutta "
 "tietokantaa ei koskaan saada hiljaisesti."
 
-#: ../../source/manuel_partage.rst:451
+#: ../../source/manuel_partage.rst:461
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
@@ -1101,11 +1125,11 @@ msgstr ""
 "Suojatun tiedoston otsake pysyy **salaamattomana**: sen alkuperä on "
 "luettavissa ilman salasanaa."
 
-#: ../../source/manuel_partage.rst:455
+#: ../../source/manuel_partage.rst:465
 msgid "Lire l'origine d'un fichier"
 msgstr "Tiedoston alkuperän lukeminen"
 
-#: ../../source/manuel_partage.rst:457
+#: ../../source/manuel_partage.rst:467
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1117,11 +1141,11 @@ msgstr ""
 "joka kertoo, mitä on kirjattu, kenen toimesta, milloin, ja missä tilassa "
 "allekirjoitus on:"
 
-#: ../../source/manuel_partage.rst:462
+#: ../../source/manuel_partage.rst:472
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "”✓ sinun merkitsemäsi”: tiedostossa on oma merkintäsi ehjänä;"
 
-#: ../../source/manuel_partage.rst:464
+#: ../../source/manuel_partage.rst:474
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
@@ -1130,17 +1154,17 @@ msgstr ""
 "avaimesta — vertaa sen sormenjälkeä siihen, jonka tekijä on sinulle "
 "kertonut;"
 
-#: ../../source/manuel_partage.rst:466
+#: ../../source/manuel_partage.rst:476
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr ""
 "”⚠ virheellinen allekirjoitus”: asiakirjaa on muutettu tai se on "
 "väärennetty."
 
-#: ../../source/manuel_partage.rst:468
+#: ../../source/manuel_partage.rst:478
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "Tavallisessa tietokannassa tätä osiota ei näy."
 
-#: ../../source/manuel_partage.rst:470
+#: ../../source/manuel_partage.rst:480
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1154,11 +1178,11 @@ msgstr ""
 "komennon ``export`` valitsimista ``--watermark`` ja ``--password`` sekä "
 "komennoista ``identity`` ja ``open``."
 
-#: ../../source/manuel_partage.rst:479
+#: ../../source/manuel_partage.rst:489
 msgid "Publier une base pour d'autres"
 msgstr "Tietokannan julkaiseminen muille"
 
-#: ../../source/manuel_partage.rst:481
+#: ../../source/manuel_partage.rst:491
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1173,7 +1197,7 @@ msgstr ""
 "rakenteesta: tiedoston vastaanottajan puolella ei koskaan kirjata mitään,"
 " joten palvelulle ei olisi mitään ilmoitettavaa, vaikka sellainen olisi."
 
-#: ../../source/manuel_partage.rst:487
+#: ../../source/manuel_partage.rst:497
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
@@ -1181,13 +1205,13 @@ msgstr ""
 "Se, mikä tekee julkaistusta tietokannasta toisen käytettävän, tiivistyy "
 "neljään kenttään, jotka ovat kaikki jo olemassa:"
 
-#: ../../source/manuel_partage.rst:490
+#: ../../source/manuel_partage.rst:500
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**Käyttäjä** — kuka sen kokosi, sillä nimellä, jonka haluat mainittavan."
 
-#: ../../source/manuel_partage.rst:491
+#: ../../source/manuel_partage.rst:501
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
@@ -1196,7 +1220,7 @@ msgstr ""
 "**Kuvaus** — mitä tietokanta sisältää, yhdessä lauseessa, joka mahtuu "
 "luetteloon: «240 tuplauspäätöstä tilanteessa, kommentoituna, keskitaso»."
 
-#: ../../source/manuel_partage.rst:493
+#: ../../source/manuel_partage.rst:503
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1206,7 +1230,7 @@ msgstr ""
 "tuotettiin. Se on ensimmäinen asia, jonka vastaanottaja lukee "
 "*Metatiedot*-paneelista."
 
-#: ../../source/manuel_partage.rst:496
+#: ../../source/manuel_partage.rst:506
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1216,7 +1240,7 @@ msgstr ""
 "sisällä: sitä vertaamalla vastaanottaja varmistaa, että tiedosto tulee "
 "sinulta eikä joltakulta, joka on ottanut nimesi."
 
-#: ../../source/manuel_partage.rst:500
+#: ../../source/manuel_partage.rst:510
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1225,7 +1249,7 @@ msgstr ""
 "Ilman vesileimaa julkaistu tietokanta on täysin käyttökelpoinen; se on "
 "vain nimetön, eikä *Metatiedot*-paneeli näytä silloin *Alkuperä*-osiota."
 
-#: ../../source/manuel_partage.rst:504
+#: ../../source/manuel_partage.rst:514
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"
@@ -1271,3 +1295,4 @@ msgstr ""
 #~ " huomautuksen, joka nimeää kaavioon "
 #~ "verrattavat kentät. Ne, joita nykyiset "
 #~ "valinnat eivät kata, ovat lihavoituja."
+

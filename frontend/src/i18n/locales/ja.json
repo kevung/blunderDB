@@ -3917,6 +3917,7 @@
             "reject": "却下",
             "unreject": "却下を取り消す",
             "undo": "元に戻す ({n})",
+            "replay": "同じ系統に適用 ({family} 件中 {n} 件)",
             "grid": "グリッド",
             "sample": "サンプル ({n} 件中 {k})",
             "sampleOf": "サンプル: {n} 件中 {k}",

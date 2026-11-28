@@ -3917,6 +3917,7 @@
             "reject": "Rifiuta",
             "unreject": "Annulla il rifiuto",
             "undo": "Annulla ({n})",
+            "replay": "Ripeti sulla famiglia ({n} su {family})",
             "grid": "Griglia",
             "sample": "Campione ({k} su {n})",
             "sampleOf": "Campione: {k} su {n}",

@@ -212,7 +212,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   *Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une vignette,
   *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, *V*, *U* et *R*
   valident, retirent le verdict ou rejettent toutes ses entrées en une écriture ;
-  *Ctrl+Z* annule la dernière action de masse ; *Échap* vide la sélection.
+  *Ctrl+Z* annule la dernière action de masse ou le dernier rejeu ; *Échap* vide
+  la sélection.
 * **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
   un grand écran), à partir de l'entrée courante. Les flèches déplacent le
   curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
@@ -223,6 +224,15 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   le reste de la famille passe en **Par échantillon** : importé, compté à part,
   jamais confondu avec une entrée sûre ou vérifiée, et réversible comme tout
   verdict. Un seul écart laisse la famille à vérifier.
+* **Correction rejouée** : quand une correction écrite change un champ dont le
+  doute tient à une marque gardée à la lecture — le chiffre d'un pion qui donne
+  la hauteur d'une pile, la face d'un videau —, la barre propose **Rejouer sur
+  la famille**, avec le nombre d'entrées changées sur celles qui portent le même
+  doute sur la même marque. *F* l'applique en une écriture : seul ce champ est
+  relu, avec la valeur corrigée. Les entrées changées restent à vérifier, et
+  sélectionnées ; *Ctrl+Z* les rend telles qu'elles étaient lues. Une entrée déjà
+  jugée n'est pas changée ; une pile ne prend jamais moins de pions qu'elle n'en
+  dessine, ni un camp plus de quinze. Sans marque gardée, rien n'est proposé.
 * **Import** : le bouton compte les entrées importées — sûres, vérifiées, par
   échantillon, et celles qu'acceptent les deux cases ci-dessous. Les autres restent
   dans le relevé, au compteur **À reprendre**, qui mène à la suivante à traiter ;

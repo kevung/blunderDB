@@ -315,18 +315,23 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 			"--undo withdraws the verdict. Given a document rather than a relevé, the relevé kept beside it\n"+
 			"by the interface's verification sheet is the one changed. --sampled records them validated by\n"+
 			"sample with their family (imported, never counted as verified); --reject records them as no\n"+
-			"position (a false detection, never imported). Nothing is written to a database.",
+			"position (a false detection, never imported). --replay, with --position, makes the correction a\n"+
+			"rule when the field it changes is a doubt over a mark the reader kept (a figure on a stack, a\n"+
+			"cube's face): the entries of the same doubt over the same mark are read again under it, that\n"+
+			"field only, and stay to verify. Nothing is written to a database.",
 		"blunderdb document verify releve.json --rank 12",
 		"blunderdb document verify releve.json --rank 3,4,9",
 		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\"",
 		"blunderdb document verify releve.json --rank 12 --undo",
 		"blunderdb document verify releve.json --rank 20,21,22 --sampled",
-		"blunderdb document verify book.pdf --rank 7 --reject")
+		"blunderdb document verify book.pdf --rank 7 --reject",
+		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\" --replay")
 	ranks := fs.String("rank", "", "Ranks of the entries, separated by commas (required)")
 	position := fs.String("position", "", "The correct position of the entry, as an XGID")
 	undo := fs.Bool("undo", false, "Withdraw the verdict: the entries are no longer verified, sampled or rejected")
 	sampled := fs.Bool("sampled", false, "Record the entries validated by sample")
 	reject := fs.Bool("reject", false, "Record the entries rejected: no position, never imported")
+	replay := fs.Bool("replay", false, "Replay the correction given by --position on the entries of its family")
 	path, err := documentFileFlags(fs, args, "relevé or document")
 	if err != nil {
 		return err
@@ -366,9 +371,20 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 	if *position != "" && verdict != document.VerdictVerified {
 		return fmt.Errorf("--position verifies the entry it corrects")
 	}
+	if *replay && *position == "" {
+		return fmt.Errorf("--replay replays the correction given by --position")
+	}
 	r, err := readReleve(path)
 	if err != nil {
 		return err
+	}
+	var rp document.Replay
+	if *replay {
+		// Proposed before the correction is written: it compares the
+		// correction with what was read.
+		if rp, err = document.ProposeReplay(r, list[0], *position); err != nil {
+			return err
+		}
 	}
 	verdicts := make([]document.EntryVerdict, len(list))
 	for i, k := range list {
@@ -377,9 +393,23 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 	if err := document.SetVerdicts(r, verdicts); err != nil {
 		return err
 	}
+	if err := document.ApplyReplay(r, rp.Changes); err != nil {
+		return err
+	}
 	dst := document.ReleveFileFor(path)
 	if err := document.WriteFile(dst, r); err != nil {
 		return err
+	}
+	if *replay {
+		if len(rp.Rules) == 0 {
+			fmt.Fprintln(cli.stdout(), "Replay: the correction is not a doubt over a mark the reader kept; nothing replayed")
+		} else {
+			var ranks []int
+			for _, c := range rp.Changes {
+				ranks = append(ranks, c.Rank)
+			}
+			fmt.Fprintf(cli.stdout(), "Replay: %d of the %d other entries of the family changed, to verify: %s\n", len(rp.Changes), rp.Family, joinRanks(ranks))
+		}
 	}
 	s := document.Summarize(r)
 	fmt.Fprintf(cli.stdout(), "%s: verified %d of %d entries, sampled %d, rejected %d (sure %d, to verify %d, uncertain %d)\n", dst, s.Verified, s.Entries, s.Sampled, s.Rejected, s.Sure, s.ToVerify, s.Uncertain)

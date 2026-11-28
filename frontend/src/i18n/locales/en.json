@@ -3917,6 +3917,7 @@
             "reject": "Reject",
             "unreject": "Undo rejection",
             "undo": "Undo ({n})",
+            "replay": "Replay on the family ({n} of {family})",
             "grid": "Grid",
             "sample": "Sample ({k} of {n})",
             "sampleOf": "Sample: {k} of {n}",

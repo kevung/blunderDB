@@ -3435,7 +3435,10 @@ import accepts them. --position replaces what was read by the correct XGID (one 
 --undo withdraws the verdict. Given a document rather than a relevé, the relevé kept beside it
 by the interface's verification sheet is the one changed. --sampled records them validated by
 sample with their family (imported, never counted as verified); --reject records them as no
-position (a false detection, never imported). Nothing is written to a database.
+position (a false detection, never imported). --replay, with --position, makes the correction a
+rule when the field it changes is a doubt over a mark the reader kept (a figure on a stack, a
+cube's face): the entries of the same doubt over the same mark are read again under it, that
+field only, and stay to verify. Nothing is written to a database.
 
 Options:
   -position string
@@ -3444,6 +3447,8 @@ Options:
     	Ranks of the entries, separated by commas (required)
   -reject
     	Record the entries rejected: no position, never imported
+  -replay
+    	Replay the correction given by --position on the entries of its family
   -sampled
     	Record the entries validated by sample
   -undo
@@ -3456,6 +3461,7 @@ Examples:
   blunderdb document verify releve.json --rank 12 --undo
   blunderdb document verify releve.json --rank 20,21,22 --sampled
   blunderdb document verify book.pdf --rank 7 --reject
+  blunderdb document verify book.pdf --rank 12 --position "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10" --replay
 ```
 
 ### `blunderdb duel contribute`

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:08+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2205,8 +2205,14 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse."
-msgstr "直前の一括操作を取り消します。"
+msgid "Annuler la dernière action de masse ou le dernier rejeu."
+msgstr "直前の一括操作または直前の再適用を取り消します。"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
+" à vérifier."
+msgstr "直前の修正を同じ系統のエントリに適用します。それらは要確認のままです。"
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2242,7 +2248,7 @@ msgid ""
 "fermer l'assistant."
 msgstr "修正を破棄する、グリッドを閉じる、または選択を空にします。ウィザードは閉じません。"
 
-#: ../../source/raccourcis.rst:559
+#: ../../source/raccourcis.rst:560
 msgid "Panneau d'aide"
 msgstr "ヘルプパネル"
 
@@ -2627,3 +2633,4 @@ msgstr "ヘルプを閉じる。"
 #~ msgstr ""
 #~ "動画の下のタイムラインで、次 / 前のマーカーへ移動します。再生・一時停止の状態は保たれます(:ref:`詳細"
 #~ " <transcription_vision>`)。"
+

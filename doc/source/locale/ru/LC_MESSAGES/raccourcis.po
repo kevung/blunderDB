@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:02+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2442,8 +2442,16 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse."
-msgstr "Отменить последнее массовое действие."
+msgid "Annuler la dernière action de masse ou le dernier rejeu."
+msgstr "Отменить последнее массовое действие или последнее применение."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
+" à vérifier."
+msgstr ""
+"Применить последнюю поправку к записям её семейства, которые остаются к "
+"проверке."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2481,7 +2489,7 @@ msgstr ""
 "Отказаться от поправки, выйти из сетки или очистить выделение, не "
 "закрывая мастер."
 
-#: ../../source/raccourcis.rst:559
+#: ../../source/raccourcis.rst:560
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 
@@ -2977,3 +2985,4 @@ msgstr "Закрыть справку."
 #~ "маркеру шкалы времени под видео, "
 #~ "воспроизведение или пауза сохраняются "
 #~ "(:ref:`подробнее <transcription_vision>`)."
+

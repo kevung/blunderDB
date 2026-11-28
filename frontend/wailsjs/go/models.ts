@@ -124,6 +124,7 @@ export namespace capture {
 	    field: string;
 	    point: number;
 	    reason: string;
+	    shape?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Doubt(source);
@@ -134,6 +135,7 @@ export namespace capture {
 	        this.field = source["field"];
 	        this.point = source["point"];
 	        this.reason = source["reason"];
+	        this.shape = source["shape"];
 	    }
 	}
 	export class Reading {
@@ -1880,6 +1882,80 @@ export namespace document {
 	        this.h = source["h"];
 	    }
 	}
+	export class ReplayChange {
+	    rank: number;
+	    from: string;
+	    to: string;
+	    fields: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ReplayChange(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.rank = source["rank"];
+	        this.from = source["from"];
+	        this.to = source["to"];
+	        this.fields = source["fields"];
+	    }
+	}
+	export class ReplayRule {
+	    field: string;
+	    reason: string;
+	    shape: string;
+	    value: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ReplayRule(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.field = source["field"];
+	        this.reason = source["reason"];
+	        this.shape = source["shape"];
+	        this.value = source["value"];
+	    }
+	}
+	export class Replay {
+	    rank: number;
+	    rules: ReplayRule[];
+	    family: number;
+	    changes: ReplayChange[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Replay(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.rank = source["rank"];
+	        this.rules = this.convertValues(source["rules"], ReplayRule);
+	        this.family = source["family"];
+	        this.changes = this.convertValues(source["changes"], ReplayChange);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
 	export class ReviewItem {
 	    rank: number;
 	    reference: string;

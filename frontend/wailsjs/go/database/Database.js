@@ -74,6 +74,10 @@ export function AnalyzeStaleGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) 
   return window['go']['database']['Database']['AnalyzeStaleGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
+export function ApplyDocumentReplay(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['ApplyDocumentReplay'](arg1, arg2, arg3);
+}
+
 export function ApplyTranscriptionGesture(arg1, arg2) {
   return window['go']['database']['Database']['ApplyTranscriptionGesture'](arg1, arg2);
 }
@@ -1320,6 +1324,10 @@ export function PreviewAttachToRencontre(arg1, arg2) {
 
 export function PreviewDirectionConfig(arg1, arg2) {
   return window['go']['database']['Database']['PreviewDirectionConfig'](arg1, arg2);
+}
+
+export function ProposeDocumentReplay(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['ProposeDocumentReplay'](arg1, arg2, arg3);
 }
 
 export function RankPositionIDsByFilters(arg1, arg2) {

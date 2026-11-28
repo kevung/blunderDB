@@ -5,6 +5,7 @@ import {mets} from '../models';
 import {ingest} from '../models';
 import {context} from '../models';
 import {database} from '../models';
+import {document} from '../models';
 import {transcript} from '../models';
 import {sqlite} from '../models';
 import {gammonnet} from '../models';
@@ -13,7 +14,6 @@ import {domain} from '../models';
 import {race} from '../models';
 import {duel} from '../models';
 import {direction} from '../models';
-import {document} from '../models';
 import {engine} from '../models';
 import {apkg} from '../models';
 import {tournoi} from '../models';
@@ -60,6 +60,8 @@ export function AnalyzeMatchWithGammonNet(arg1:context.Context,arg2:number,arg3:
 export function AnalyzeMissingWithGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:any,arg7:any):Promise<database.GammonNetBatchSummary>;
 
 export function AnalyzeStaleGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:any,arg7:any):Promise<database.GammonNetBatchSummary>;
+
+export function ApplyDocumentReplay(arg1:string,arg2:string,arg3:Array<document.ReplayChange>):Promise<string>;
 
 export function ApplyTranscriptionGesture(arg1:number,arg2:transcript.Gesture):Promise<database.TranscriptionState>;
 
@@ -684,6 +686,8 @@ export function PositionsToRolloutIDs(arg1:context.Context,arg2:Array<number>,ar
 export function PreviewAttachToRencontre(arg1:number,arg2:number):Promise<service.ConfigPreview>;
 
 export function PreviewDirectionConfig(arg1:number,arg2:string):Promise<service.ConfigPreview>;
+
+export function ProposeDocumentReplay(arg1:string,arg2:number,arg3:string):Promise<document.Replay>;
 
 export function RankPositionIDsByFilters(arg1:domain.SearchFilters,arg2:number):Promise<Array<database.RankedID>>;
 

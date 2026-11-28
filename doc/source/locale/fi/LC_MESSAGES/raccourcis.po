@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:02+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2452,8 +2452,16 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse."
-msgstr "Kumoa viimeinen massatoiminto."
+msgid "Annuler la dernière action de masse ou le dernier rejeu."
+msgstr "Kumoa viimeinen massatoiminto tai viimeinen toisto."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
+" à vérifier."
+msgstr ""
+"Toista viimeinen korjaus oman perheensä merkinnöille, jotka jäävät "
+"tarkistettaviksi."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2491,7 +2499,7 @@ msgstr ""
 "Hylkää korjaus, poistu ruudukosta tai tyhjennä valinta sulkematta "
 "ohjattua toimintoa."
 
-#: ../../source/raccourcis.rst:559
+#: ../../source/raccourcis.rst:560
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 
@@ -2987,3 +2995,4 @@ msgstr "Sulje ohje."
 #~ "seuraavaan / edelliseen merkkiin, toisto "
 #~ "tai tauko säilyy (:ref:`lisätietoja "
 #~ "<transcription_vision>`)."
+

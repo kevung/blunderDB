@@ -3917,6 +3917,7 @@
             "reject": "Verwerfen",
             "unreject": "Verwerfen aufheben",
             "undo": "Rückgängig ({n})",
+            "replay": "Auf die Familie anwenden ({n} von {family})",
             "grid": "Raster",
             "sample": "Stichprobe ({k} von {n})",
             "sampleOf": "Stichprobe: {k} von {n}",

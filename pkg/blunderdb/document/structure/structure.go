@@ -131,6 +131,14 @@ const (
 	Uncertain
 )
 
+// Figure is a stack topped by a checker bearing a figure: its point (the
+// doubt's numbering), the figure's shape and the checkers drawn.
+type Figure struct {
+	Point int    `json:"point"`
+	Shape string `json:"shape"`
+	Drawn int    `json:"drawn"`
+}
+
 // Diagram is the reading of one diagram.
 type Diagram struct {
 	Page     int             // index of the page, from 0
@@ -143,9 +151,16 @@ type Diagram struct {
 	State    State
 	Doubts   []capture.Doubt
 	Families []string // the named causes, to verify diagrams by family
-	Checkers [2]int   // checkers drawn, bottom player then top player
-	Pips     [2]int   // pips read, bottom then top
-	Printed  *[2]int  // pips printed, the upper number then the lower one
+	// Figures are the stacks topped by a checker bearing a figure, whether
+	// the printed pips solved their height or not: where a figure's shape
+	// and the height it stands for are measured.
+	Figures []Figure
+	// CubeShape is the face of the one cube drawn, read or not: where a
+	// cube's shape and the value it stands for are measured.
+	CubeShape string
+	Checkers  [2]int  // checkers drawn, bottom player then top player
+	Pips      [2]int  // pips read, bottom then top
+	Printed   *[2]int // pips printed, the upper number then the lower one
 	// TextPips and ImagePips are the printed pips as the text layer and the
 	// image give them; Printed is the one taken, nil when they disagree.
 	TextPips, ImagePips *[2]int

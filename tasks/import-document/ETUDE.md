@@ -143,6 +143,45 @@ position non trouvée compte au moins un geste.
 - Magriel 1976 : le profil n'y peut rien ; deux pions de même gris sont refusés, les lettres ne
   sont pas lues. Il faudrait un lecteur de lettres, pas un profil.
 
+Branche `feat/doc-familles` (2026-11-28, non fusionnée) : une correction devient une règle
+rejouée sur sa famille (§2 bis, Replis, point 3). Le lecteur garde la forme de la marque derrière
+un doute (`capture.Doubt.Shape`, `structure/shape.go` : grille 12 × 12 ajustée à l'étendue de la
+marque, aspect en dixièmes, aucune image) : chiffre d'un pion de pile (« a checker bears a
+figure »), face du videau unique dessiné. `document.ProposeReplay` : la correction change le champ
+de ce doute (hauteur de la pile, même couleur ; valeur et propriétaire du videau) → règle ; famille
+= même doute (motif sans chiffres, donc même côté) et même forme (≤ 8 % des cases). Relecture de ce
+champ seul ; jamais moins de pions que la pile n'en dessine, jamais un camp à plus de 15 ; une
+entrée jugée n'est pas touchée ; les entrées changées gardent doutes et certitudes (jamais sûres ni
+vérifiées). `ApplyReplay` tout ou rien, refusé si une entrée a bougé depuis ; Ctrl+Z = changements
+inversés. Database, CLI `document verify --position … --replay`, planche : bouton « Rejouer sur la
+famille (n sur m) », touche F. Démon : aucune route de verdict aujourd'hui (comme SetVerdicts).
+Sens de jeu : déjà une confirmation d'un geste au niveau du document (`Defaults.Direction`), pas
+rejoué par famille.
+
+Mesure `TestMeasureContextOnPages` (réglage seul, 13 livres lus par l'image ; sorties avec
+`figures` et `cubeShape`), simulation `simule.py`/`paires.py` du banc (scratchpad de la session) :
+- Piles chiffrées : **aucune** pile à pion chiffré détectée sur les pages de réglage des 13 livres
+  (0 figure) ; les piles chiffrées connues (Trice, Deep Cube) passent par la voie des pips
+  (« short high stack ») ou ne sont pas reconnues comme marquées. Règle des figures non mesurable
+  sur le corpus : testée sur données synthétiques seulement.
+- Videaux : 40 doutes de videau portent une forme. Familles (≥ 2 membres) au seuil 8 % : Back
+  Checker 3 (p. 128, 173, 207 : « 2 » blanc sur carré noir en bas, contrôlés à l'œil, tous 2) ;
+  Magriel 1976 4 + 2 et Magriel/Roberts 2 : les « videaux » sont des lettres X/O de pions sortis
+  prises pour un carré (faux videau) — une personne n'y corrige pas le videau, donc aucune règle
+  ne naît ; aucun rejeu n'y change une entrée.
+- Simulation d'une correction par famille (Back Checker, la seule où le videau est réellement à
+  corriger) : 2 entrées réparées, **0 dégradée** (contrôle à l'œil), 2 corrections évitées pour 1
+  geste (F) ; les 7 autres « 2 » pâles de BCS sont seuls de leur forme (marque abîmée, aspect 6 à
+  11) et ne se regroupent pas.
+- Marge : sur les 704 videaux lus sans doute (13 livres), aucune paire de valeurs différentes n'a
+  la même forme, même au seuil 14 % (20 cases) ; distance minimale entre valeurs différentes d'un
+  même livre : 43 cases (64 contre 2, BCS). Au seuil 14 % les familles économiseraient 15
+  corrections au lieu de 7, mais le corpus n'a presque que des 64 et des 2 : la séparation 2/4/8
+  n'est pas mesurée, d'où le seuil gardé à 8 %.
+- Bilan : la mécanique est sûre (0 dégradée) et le rendement sur le réglage est faible, comme la
+  mesure 2 le laissait prévoir (« les erreurs ne forment pas de famille ») ; elle vaut pour un livre
+  qui répète une marque mal lue.
+
 Suite de l'ancienne reprise ci-dessous (2026-11-30, date erronée, écrite le 2026-11-26).
 
 ### Reprise précédente

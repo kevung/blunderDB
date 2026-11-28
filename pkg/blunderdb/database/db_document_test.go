@@ -80,3 +80,24 @@ func TestDocumentVerificationKeepsItsProgressBesideTheDocument(t *testing.T) {
 		t.Errorf("crop of a page image: %.40q %v", url, err)
 	}
 }
+
+func TestDocumentReplayProposesNothingWithoutAMark(t *testing.T) {
+	d := newTestDB(t)
+	pdf := "pkg/blunderdb/document/testdata/xg-diagrammes.pdf"
+	releve, err := d.AnalyzeDocument(pdf, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sheet, err := d.DocumentSheet(releve)
+	if err != nil || len(sheet) == 0 {
+		t.Fatalf("sheet: %v %v", sheet, err)
+	}
+	rp, err := d.ProposeDocumentReplay(releve, sheet[0].Rank, sheet[0].Position)
+	if err != nil || len(rp.Rules) != 0 || len(rp.Changes) != 0 {
+		t.Fatalf("a read with no kept mark proposed %+v (%v)", rp, err)
+	}
+	stale := []document.ReplayChange{{Rank: sheet[0].Rank, From: "-a----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10", To: sheet[0].Position}}
+	if _, err := d.ApplyDocumentReplay("", releve, stale); !errors.Is(err, document.ErrInvalid) {
+		t.Fatalf("a change whose entry moved since: %v, want ErrInvalid", err)
+	}
+}

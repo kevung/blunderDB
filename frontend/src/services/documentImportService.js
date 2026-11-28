@@ -13,6 +13,8 @@ import {
     SaveDocumentReleve,
     VerifyDocumentEntry,
     SetDocumentVerdicts,
+    ProposeDocumentReplay,
+    ApplyDocumentReplay,
     DocumentDiagramImage,
     ParsePositionText
 } from '../../wailsjs/go/database/Database.js';
@@ -69,6 +71,7 @@ async function requestReview(releve, acceptComplete, fallback) {
 /** @typedef {import('../stores/documentImportStore.js').SheetEntry} SheetEntry */
 /** @typedef {import('../stores/documentImportStore.js').SheetFilter} SheetFilter */
 /** @typedef {import('../stores/documentImportStore.js').EntryVerdict} EntryVerdict */
+/** @typedef {import('../stores/documentImportStore.js').ReplayChange} ReplayChange */
 
 /**
  * @param {string} releve
@@ -328,14 +331,60 @@ export async function setVerdicts(verdicts, how = {}) {
     }
 }
 
-/** Ctrl+Z : rétablit les verdicts d'avant la dernière action de masse. */
+/**
+ * Une correction écrite, et la règle qu'elle devient quand Go en identifie la cause (même doute, même
+ * forme) : la proposition est demandée avant l'écriture, qui remplace ce qui avait été lu.
+ * @param {number} rank
+ * @param {string} position
+ * @returns {Promise<boolean>}
+ */
+export async function correctEntry(rank, position) {
+    const s = get(documentImportStore);
+    /** @type {{rank: number, family: number, changes: ReplayChange[]}|null} */
+    let replay = null;
+    try {
+        const rp = await ProposeDocumentReplay(s.releve, rank, position);
+        if (rp?.changes?.length) replay = { rank, family: rp.family, changes: /** @type {ReplayChange[]} */ (rp.changes) };
+    } catch (err) {
+        // Une correction tient sans sa règle ; seule l'écriture dit si la position est légale.
+        logger.warn('replay not proposed', err);
+    }
+    if (!(await verifyEntry(rank, true, position))) return false;
+    patch({ replay });
+    return true;
+}
+
+/**
+ * Rejoue la dernière correction sur sa famille, en un geste que Ctrl+Z défait ; les entrées changées
+ * restent à vérifier.
+ * @returns {Promise<boolean>}
+ */
+export async function replayFamily() {
+    const s = get(documentImportStore);
+    if (!s.replay) return false;
+    const changes = s.replay.changes;
+    try {
+        const releve = await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (changes));
+        const back = changes.map((c) => ({ rank: c.rank, from: c.to, to: c.from, fields: c.fields }));
+        patch({ replay: null, undo: { label: '', verdicts: [], changes: back }, selection: changes.map((c) => c.rank) });
+        await load(releve, s);
+        return true;
+    } catch (err) {
+        patch({ replay: null, error: messageOf(err) });
+        return false;
+    }
+}
+
+/** Ctrl+Z : rétablit les verdicts d'avant la dernière action de masse, ou défait le dernier rejeu. */
 export async function undoSheet() {
     const s = get(documentImportStore);
     if (!s.undo) return false;
     const verdicts = s.undo.verdicts;
     try {
-        const releve = await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
-        patch({ undo: null, selection: verdicts.map((v) => v.rank) });
+        const releve = s.undo.changes?.length
+            ? await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (s.undo.changes))
+            : await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
+        patch({ undo: null, selection: s.undo.changes?.length ? s.undo.changes.map((c) => c.rank) : verdicts.map((v) => v.rank) });
         await load(releve, s);
         return true;
     } catch (err) {
@@ -586,7 +635,7 @@ export async function applyCalibration() {
     try {
         const releve = await AnalyzeDocumentCalibrated(s.path, '', '', JSON.stringify(c));
         await keep(s.path, releve);
-        patch({ sheet: [], filters: [], causes: [], rank: 0, selection: [], undo: null });
+        patch({ sheet: [], filters: [], causes: [], rank: 0, selection: [], undo: null, replay: null });
         await load(releve);
     } catch (err) {
         if (isCancellation(err)) {

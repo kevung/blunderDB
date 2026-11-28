@@ -376,4 +376,15 @@ func TestCLI_DocumentVerify(t *testing.T) {
 	if kept, _ := document.LoadSidecar(pdf); kept == nil || kept.Entries[0].Verified || !kept.Entries[1].Verified {
 		t.Error("--undo not kept")
 	}
+	if err := cli.Run([]string{"document", "verify", pdf, "--rank", "1", "--replay"}); err == nil {
+		t.Error("--replay without --position accepted")
+	}
+	out = captureOut(t, cli, func() {
+		if err := cli.Run([]string{"document", "verify", pdf, "--rank", "1", "--position", r.Entries[0].Position, "--replay"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if !strings.Contains(out, "nothing replayed") {
+		t.Errorf("a correction over no kept mark:\n%s", out)
+	}
 }

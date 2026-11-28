@@ -167,6 +167,16 @@ func readContext(rd *boardReading, d *Diagram, words []Word, prof Profile, env c
 	}
 	c := &d.Context
 	readCube(rd, d, words, prof, env, c, add)
+	// A doubt about the one cube drawn keeps its face, so that the value a
+	// person reads on it replays on the cubes drawn alike.
+	if len(rd.cubes) == 1 {
+		d.CubeShape = rd.cubes[0].shape
+		for i := range doubts {
+			if doubts[i].Field == "cube" {
+				doubts[i].Shape = rd.cubes[0].shape
+			}
+		}
+	}
 	readDice(rd, words, prof, env, c, add)
 	readScore(rd, d, words, env, c, add)
 	if len(rd.dice) == 0 && c.Turn == 0 && c.CubeRead && c.CubeOwner == -1 {

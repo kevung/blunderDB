@@ -19,7 +19,7 @@ const summary = {
 const review = { items: [], refused: [], fallbackRanks: [] };
 const sheet = [{ rank: 1, page: 2, reference: 'p. 2, Problem 1', position: 'p1', state: 'to-verify', verified: false, fields: ['checkers'] }];
 
-async function openSheet(page) {
+async function openSheet(page, more = {}) {
     await installWailsMock(
         page,
         openLibraryMock({
@@ -34,7 +34,8 @@ async function openSheet(page) {
                 DocumentDiagramImage: '',
                 ParsePositionText: { position: positionA },
                 PositionToXGID: 'XGID=edited',
-                VerifyDocumentEntry: '{"r":3}'
+                VerifyDocumentEntry: '{"r":3}',
+                ...more
             }
         })
     );
@@ -80,4 +81,42 @@ test('un clic sur le plateau corrige la position, Entrée l’écrit', async ({ 
     expect(calls[0].args.slice(2, 4)).toEqual([1, true]);
     expect(calls[0].args[4]).toMatch(/^XGID=/);
     expect(calls[0].args[4]).not.toBe(before);
+});
+
+test('une correction devenue règle se rejoue sur sa famille en un geste, que Ctrl+Z défait', async ({ page }) => {
+    const changes = [
+        { rank: 4, from: 'a', to: 'A', fields: ['point 6'] },
+        { rank: 9, from: 'b', to: 'B', fields: ['point 6'] }
+    ];
+    await openSheet(page, { ProposeDocumentReplay: { rank: 1, rules: [{ field: 'point' }], family: 3, changes }, ApplyDocumentReplay: '{"r":4}' });
+    await page.keyboard.press('e');
+    await expect(page.getByTestId('document-sheet-xgid')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('document-sheet-replay')).toContainText('2');
+    await expect(page.getByTestId('document-sheet-replay')).toContainText('3');
+    const [proposed] = await getWailsCalls(page, 'ProposeDocumentReplay');
+    const [written] = await getWailsCalls(page, 'VerifyDocumentEntry');
+    expect(proposed.args[1]).toBe(1);
+    expect(proposed.args[2]).toBe(written.args[4]);
+    await page.getByTestId('document-sheet').focus();
+    await page.keyboard.press('f');
+    await expect.poll(async () => (await getWailsCalls(page, 'ApplyDocumentReplay')).length).toBe(1);
+    expect((await getWailsCalls(page, 'ApplyDocumentReplay'))[0].args[2]).toEqual(changes);
+    await expect(page.getByTestId('document-sheet-replay')).toHaveCount(0);
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await getWailsCalls(page, 'ApplyDocumentReplay')).length).toBe(2);
+    const undo = (await getWailsCalls(page, 'ApplyDocumentReplay'))[1].args[2];
+    expect(undo.map((c) => [c.rank, c.from, c.to])).toEqual([
+        [4, 'A', 'a'],
+        [9, 'B', 'b']
+    ]);
+});
+
+test('une correction sans cause identifiée ne propose rien', async ({ page }) => {
+    await openSheet(page, { ProposeDocumentReplay: { rank: 1, rules: [], family: 0, changes: [] } });
+    await page.keyboard.press('e');
+    await expect(page.getByTestId('document-sheet-xgid')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('document-sheet-editor')).toHaveCount(0);
+    await expect(page.getByTestId('document-sheet-replay')).toHaveCount(0);
 });
