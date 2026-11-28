@@ -27,6 +27,10 @@ type Summary struct {
 	// Defaults is the document's default context, nil when it has none.
 	Defaults *Defaults `json:"defaults,omitempty"`
 	Verified int       `json:"verified"`
+	// Sampled counts the entries validated by sample, Rejected those a
+	// person rejected: neither is counted as verified.
+	Sampled  int `json:"sampled"`
+	Rejected int `json:"rejected"`
 	// Unverified lists the ranks that refuse an import unless it is forced;
 	// UnverifiedComplete those that still refuse it with complete entries
 	// accepted.
@@ -75,11 +79,16 @@ func Summarize(r *Releve) Summary {
 		case ContextToVerify:
 			s.ContextToVerify++
 		}
-		if e.Verified {
+		switch {
+		case e.Verified:
 			s.Verified++
+		case e.Sampled:
+			s.Sampled++
+		case e.Rejected:
+			s.Rejected++
 		}
 		pos, err := ParsePosition(e.Position)
-		if err != nil {
+		if err != nil || e.Rejected {
 			continue
 		}
 		h := engine.ZobristHash(&pos)

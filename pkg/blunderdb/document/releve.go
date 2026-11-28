@@ -186,6 +186,13 @@ type Entry struct {
 	// Verified is set when a person has compared the reading with the
 	// diagram and accepted it.
 	Verified bool `json:"verified"`
+	// Sampled is set when the entry was accepted with its family because a
+	// sample drawn from it at random proved right: importable like a
+	// verified entry, never counted as one, and withdrawn as easily.
+	Sampled bool `json:"sampled,omitempty"`
+	// Rejected is set when a person judged the diagram no position to keep
+	// (a false detection): never imported, whatever the options.
+	Rejected bool `json:"rejected,omitempty"`
 }
 
 // Rect is where the diagram sits on its page, as fractions of the page's
@@ -281,15 +288,18 @@ func profileAssumesDirection(p *Profile) bool {
 // direction of play certified: what ImportOptions.AcceptComplete accepts as
 // a whole.
 func (r *Releve) CompleteCertified(e Entry) bool {
-	return r.Version >= 2 && e.Complete && !e.Verified && r.StateOf(e) == ToVerify &&
+	return r.Version >= 2 && e.Complete && !e.Verified && !e.Sampled && !e.Rejected && r.StateOf(e) == ToVerify &&
 		e.Checkers == ToVerify && r.ContextCertified(e) && r.DirectionCertified(e)
 }
 
 // Importable reports whether the entry may be imported without forcing:
-// sure or verified, or complete with its context certified when
-// acceptComplete.
+// sure, verified or validated by sample, or complete with its context
+// certified when acceptComplete. A rejected entry never is.
 func (r *Releve) Importable(e Entry, acceptComplete bool) bool {
-	return e.Verified || r.StateOf(e) == Sure || (acceptComplete && r.CompleteCertified(e))
+	if e.Rejected {
+		return false
+	}
+	return e.Verified || e.Sampled || r.StateOf(e) == Sure || (acceptComplete && r.CompleteCertified(e))
 }
 
 // FallbackCertified reports an entry an import accepts under its fallback
@@ -302,7 +312,7 @@ func (r *Releve) Importable(e Entry, acceptComplete bool) bool {
 // quotes every doubt on the context (FallbackNote).
 func (r *Releve) FallbackCertified(e Entry, acceptComplete bool) bool {
 	d := r.Document.Defaults
-	if r.Version < 2 || d == nil || !d.Confirmed || e.Verified || e.Position == "" || e.Context != ContextToVerify || r.Importable(e, acceptComplete) {
+	if r.Version < 2 || d == nil || !d.Confirmed || e.Verified || e.Rejected || e.Position == "" || e.Context != ContextToVerify || r.Importable(e, acceptComplete) {
 		return false
 	}
 	return e.Checkers == Sure || (acceptComplete && e.Complete && e.Checkers == ToVerify && r.DirectionCertified(e))
@@ -595,8 +605,11 @@ func (r *Releve) validateEntry(e Entry) error {
 			return fmt.Errorf("rect %+v is not inside the page (fractions of its size)", *r)
 		}
 	}
-	if e.Position == "" && r.StateOf(e) == Uncertain && !e.Verified {
-		return nil // a diagram that could not be read: listed, never importable as is
+	if e.Rejected && (e.Verified || e.Sampled) || e.Verified && e.Sampled {
+		return fmt.Errorf("verified, sampled and rejected exclude one another")
+	}
+	if e.Position == "" && (e.Rejected || r.StateOf(e) == Uncertain && !e.Verified && !e.Sampled) {
+		return nil // a diagram that could not be read, or no diagram: listed, never importable as is
 	}
 	_, err := ParsePosition(e.Position)
 	return err

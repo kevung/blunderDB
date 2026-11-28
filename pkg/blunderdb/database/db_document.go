@@ -16,8 +16,9 @@ import (
 // a side read with no doubt whose context is certified, or fallback for an
 // entry whose checkers are certified and whose context is to verify,
 // imported under the context its position carries; a refused import writes
-// nothing.
-func (d *Database) ImportDocumentReleve(releveJSON string, collection string, acceptComplete, fallback, force bool) (document.ImportResult, error) {
+// nothing, and partial imports the accepted entries and leaves the others.
+// A rejected entry is never imported.
+func (d *Database) ImportDocumentReleve(releveJSON string, collection string, acceptComplete, fallback, force, partial bool) (document.ImportResult, error) {
 	r, err := document.Decode([]byte(releveJSON))
 	if err != nil {
 		return document.ImportResult{}, err
@@ -30,7 +31,7 @@ func (d *Database) ImportDocumentReleve(releveJSON string, collection string, ac
 	if d.db == nil {
 		return document.ImportResult{}, fmt.Errorf("no database is currently open")
 	}
-	return document.Import(ctx, d.store, "", r, document.ImportOptions{Collection: collection, AcceptComplete: acceptComplete, Fallback: fallback, Force: force})
+	return document.Import(ctx, d.store, "", r, document.ImportOptions{Collection: collection, AcceptComplete: acceptComplete, Fallback: fallback, Force: force, Partial: partial})
 }
 
 // AnalyzeDocument reads the diagrams of the document at path (package
@@ -149,11 +150,23 @@ func (d *Database) SaveDocumentReleve(path, releveJSON string) (string, error) {
 // when not empty — and returns the Relevé as JSON text, also written where
 // SaveDocumentReleve writes it when path is not empty.
 func (d *Database) VerifyDocumentEntry(path, releveJSON string, rank int, verified bool, position string) (string, error) {
+	v := document.VerdictNone
+	if verified {
+		v = document.VerdictVerified
+	}
+	return d.SetDocumentVerdicts(path, releveJSON, []document.EntryVerdict{{Rank: rank, Verdict: v, Position: position}})
+}
+
+// SetDocumentVerdicts records a batch of verdicts — verified, validated by
+// sample, rejected or withdrawn — all or none, and returns the Relevé as
+// JSON text, written once where SaveDocumentReleve writes it when path is
+// not empty: a sheet validates a whole family in one gesture.
+func (d *Database) SetDocumentVerdicts(path, releveJSON string, verdicts []document.EntryVerdict) (string, error) {
 	r, err := document.Decode([]byte(releveJSON))
 	if err != nil {
 		return "", err
 	}
-	if err := document.SetVerified(r, rank, verified, position); err != nil {
+	if err := document.SetVerdicts(r, verdicts); err != nil {
 		return "", err
 	}
 	out, err := r.Encode()

@@ -58,7 +58,7 @@ func Review(r *Releve, opts ImportOptions) ReviewResult {
 		}
 	}
 	for _, e := range r.Entries {
-		if r.Importable(e, false) {
+		if e.Rejected || r.Importable(e, false) {
 			continue
 		}
 		fields, note := reviewFields(e)

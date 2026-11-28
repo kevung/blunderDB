@@ -862,8 +862,8 @@ export function ImportDatabase(arg1) {
   return window['go']['database']['Database']['ImportDatabase'](arg1);
 }
 
-export function ImportDocumentReleve(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['database']['Database']['ImportDocumentReleve'](arg1, arg2, arg3, arg4, arg5);
+export function ImportDocumentReleve(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['database']['Database']['ImportDocumentReleve'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function ImportFiles(arg1, arg2) {
@@ -1612,6 +1612,10 @@ export function SetDirectionStrings(arg1, arg2) {
 
 export function SetDirectionTables(arg1, arg2) {
   return window['go']['database']['Database']['SetDirectionTables'](arg1, arg2);
+}
+
+export function SetDocumentVerdicts(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['SetDocumentVerdicts'](arg1, arg2, arg3);
 }
 
 export function SetEventRooms(arg1, arg2, arg3) {

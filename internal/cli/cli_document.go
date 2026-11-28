@@ -301,14 +301,20 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 		"Record that entries of a relevé were compared with their diagrams: they become verified, and an\n"+
 			"import accepts them. --position replaces what was read by the correct XGID (one rank only);\n"+
 			"--undo withdraws the verdict. Given a document rather than a relevé, the relevé kept beside it\n"+
-			"by the interface's verification sheet is the one changed. Nothing is written to a database.",
+			"by the interface's verification sheet is the one changed. --sampled records them validated by\n"+
+			"sample with their family (imported, never counted as verified); --reject records them as no\n"+
+			"position (a false detection, never imported). Nothing is written to a database.",
 		"blunderdb document verify releve.json --rank 12",
 		"blunderdb document verify releve.json --rank 3,4,9",
 		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\"",
-		"blunderdb document verify releve.json --rank 12 --undo")
+		"blunderdb document verify releve.json --rank 12 --undo",
+		"blunderdb document verify releve.json --rank 20,21,22 --sampled",
+		"blunderdb document verify book.pdf --rank 7 --reject")
 	ranks := fs.String("rank", "", "Ranks of the entries, separated by commas (required)")
 	position := fs.String("position", "", "The correct position of the entry, as an XGID")
-	undo := fs.Bool("undo", false, "Withdraw the verdict: the entries are no longer verified")
+	undo := fs.Bool("undo", false, "Withdraw the verdict: the entries are no longer verified, sampled or rejected")
+	sampled := fs.Bool("sampled", false, "Record the entries validated by sample")
+	reject := fs.Bool("reject", false, "Record the entries rejected: no position, never imported")
 	path, err := documentFileFlags(fs, args, "relevé or document")
 	if err != nil {
 		return err
@@ -331,21 +337,40 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 	if *position != "" && len(list) != 1 {
 		return fmt.Errorf("--position corrects one rank, not %d", len(list))
 	}
+	verdict := document.VerdictVerified
+	n := 0
+	for _, on := range []struct {
+		set bool
+		v   document.Verdict
+	}{{*undo, document.VerdictNone}, {*sampled, document.VerdictSampled}, {*reject, document.VerdictRejected}} {
+		if on.set {
+			verdict = on.v
+			n++
+		}
+	}
+	if n > 1 {
+		return fmt.Errorf("--undo, --sampled and --reject exclude one another")
+	}
+	if *position != "" && verdict != document.VerdictVerified {
+		return fmt.Errorf("--position verifies the entry it corrects")
+	}
 	r, err := readReleve(path)
 	if err != nil {
 		return err
 	}
-	for _, n := range list {
-		if err := document.SetVerified(r, n, !*undo, *position); err != nil {
-			return err
-		}
+	verdicts := make([]document.EntryVerdict, len(list))
+	for i, k := range list {
+		verdicts[i] = document.EntryVerdict{Rank: k, Verdict: verdict, Position: *position}
+	}
+	if err := document.SetVerdicts(r, verdicts); err != nil {
+		return err
 	}
 	dst := document.ReleveFileFor(path)
 	if err := document.WriteFile(dst, r); err != nil {
 		return err
 	}
 	s := document.Summarize(r)
-	fmt.Fprintf(cli.stdout(), "%s: verified %d of %d entries (sure %d, to verify %d, uncertain %d)\n", dst, s.Verified, s.Entries, s.Sure, s.ToVerify, s.Uncertain)
+	fmt.Fprintf(cli.stdout(), "%s: verified %d of %d entries, sampled %d, rejected %d (sure %d, to verify %d, uncertain %d)\n", dst, s.Verified, s.Entries, s.Sampled, s.Rejected, s.Sure, s.ToVerify, s.Uncertain)
 	return nil
 }
 
@@ -360,16 +385,19 @@ func (cli *CLI) runDocumentImport(args []string) error {
 			"imports, rather than refuse, the entries whose checkers are certified and whose context is\n"+
 			"to verify, under the context their position carries, each reference naming the fields to\n"+
 			"check against the diagram (the document's defaults confirmed). A refused import writes\n"+
-			"nothing. Importing the same relevé again adds nothing.",
+			"nothing; --partial imports the accepted entries and leaves the others to verify. A rejected\n"+
+			"entry is never imported. Importing the same relevé again adds only what was accepted since.",
 		"blunderdb document import --db database.db releve.json",
 		"blunderdb document import --db database.db releve.json --accept-complete",
 		"blunderdb document import --db database.db releve.json --fallback",
+		"blunderdb document import --db database.db releve.json --partial",
 		"blunderdb document import --db database.db releve.json --collection \"My book\" --force")
 	dbPath := fs.String("db", "", "Path to the database file (required)")
 	collection := fs.String("collection", "", "Name of the collection (default: the document's title)")
 	acceptComplete := fs.Bool("accept-complete", false, "Import the entries of 15 + 15 checkers read with no doubt whose context is certified")
 	fallback := fs.Bool("fallback", false, "Import the entries whose checkers are certified and whose context is to verify, under the context their position carries")
 	force := fs.Bool("force", false, "Import entries neither sure nor verified")
+	partial := fs.Bool("partial", false, "Import the accepted entries and leave the others to verify, rather than refuse")
 	format := fs.String("format", "text", "Output format: text or json")
 	path, err := documentFlags(fs, args)
 	if err != nil {
@@ -386,7 +414,7 @@ func (cli *CLI) runDocumentImport(args []string) error {
 	if err := cli.initDatabase(*dbPath); err != nil {
 		return err
 	}
-	res, err := cli.db.ImportDocumentReleve(string(data), *collection, *acceptComplete, *fallback, *force)
+	res, err := cli.db.ImportDocumentReleve(string(data), *collection, *acceptComplete, *fallback, *force, *partial)
 	if err != nil {
 		return err
 	}
@@ -409,6 +437,12 @@ func (cli *CLI) runDocumentImport(args []string) error {
 	}
 	if res.Forced > 0 {
 		fmt.Fprintf(out, "Forced: %d entries neither sure nor verified\n", res.Forced)
+	}
+	if res.Left > 0 {
+		fmt.Fprintf(out, "Left: %d entries to verify, imported by a later import of the same relevé\n", res.Left)
+	}
+	if res.Rejected > 0 {
+		fmt.Fprintf(out, "Rejected: %d entries, never imported\n", res.Rejected)
 	}
 	return nil
 }

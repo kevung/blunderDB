@@ -22,6 +22,8 @@ type documentImportReleveReq struct {
 	Fallback bool `json:"fallback"`
 	// Force imports entries neither sure nor verified.
 	Force bool `json:"force"`
+	// Partial imports the accepted entries and leaves the others.
+	Partial bool `json:"partial,omitempty"`
 }
 
 // documentRoutes serve the import of a document's Relevé (ADR-0117). Reading a
@@ -35,7 +37,7 @@ func (s *Server) documentRoutes() []route {
 			if err != nil {
 				return document.ImportResult{}, err
 			}
-			return document.Import(ctx, s.opts.Storage, scope, r, document.ImportOptions{Collection: req.Collection, AcceptComplete: req.AcceptComplete, Fallback: req.Fallback, Force: req.Force})
+			return document.Import(ctx, s.opts.Storage, scope, r, document.ImportOptions{Collection: req.Collection, AcceptComplete: req.AcceptComplete, Fallback: req.Fallback, Force: req.Force, Partial: req.Partial})
 		})},
 	}
 }

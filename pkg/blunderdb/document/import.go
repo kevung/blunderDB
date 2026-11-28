@@ -31,6 +31,11 @@ type ImportOptions struct {
 	Fallback bool `json:"fallback"`
 	// Force imports entries neither sure nor verified.
 	Force bool `json:"force"`
+	// Partial imports the entries accepted and leaves the others in the
+	// Relevé, counted in ImportResult.Left, rather than refuse the import:
+	// a book is verified over several sittings, and importing the same
+	// Relevé again adds only what was accepted since.
+	Partial bool `json:"partial,omitempty"`
 }
 
 // ImportResult reports what Import wrote.
@@ -56,15 +61,20 @@ type ImportResult struct {
 	Fallback int `json:"fallback"`
 	// Forced counts the entries imported only because Force was set.
 	Forced int `json:"forced"`
+	// Rejected counts the entries a person rejected, never imported; Left
+	// those a partial import left to verify.
+	Rejected int `json:"rejected"`
+	Left     int `json:"left"`
 }
 
 // Unverified returns the ranks of the entries an import refuses unless it is
-// forced: neither sure nor verified, nor complete when acceptComplete.
+// forced: neither sure nor verified, nor complete when acceptComplete. A
+// rejected entry is left out: no import takes it.
 func Unverified(r *Releve, acceptComplete bool) []int {
 	r = r.Upgrade()
 	var ranks []int
 	for _, e := range r.Entries {
-		if !r.Importable(e, acceptComplete) {
+		if !e.Rejected && !r.Importable(e, acceptComplete) {
 			ranks = append(ranks, e.Rank)
 		}
 	}
@@ -184,6 +194,18 @@ func Import(ctx context.Context, st storage.Storage, scope string, r *Releve, op
 		return ImportResult{}, err
 	}
 	r = r.Upgrade()
+	r, rejected := r.without(func(e Entry) bool { return e.Rejected })
+	left := 0
+	if opts.Partial && !opts.Force {
+		refused := map[int]bool{}
+		for _, k := range Refused(r, opts) {
+			refused[k] = true
+		}
+		r, left = r.without(func(e Entry) bool { return refused[e.Rank] })
+		if len(r.Entries) == 0 {
+			return ImportResult{}, fmt.Errorf("%w: no entry is accepted yet", ErrUnverified)
+		}
+	}
 	var unread []int
 	for _, e := range r.Entries {
 		if e.Position == "" {
@@ -230,7 +252,25 @@ func Import(ctx context.Context, st storage.Storage, scope string, r *Releve, op
 	res.Complete = complete
 	res.Fallback = len(fallback)
 	res.Forced = len(unverified)
+	res.Rejected, res.Left = rejected, left
 	return res, nil
+}
+
+// without returns a copy of the Relevé less the entries drop holds for, and
+// how many it dropped; r itself when there is none.
+func (r *Releve) without(drop func(Entry) bool) (*Releve, int) {
+	kept := make([]Entry, 0, len(r.Entries))
+	for _, e := range r.Entries {
+		if !drop(e) {
+			kept = append(kept, e)
+		}
+	}
+	if len(kept) == len(r.Entries) {
+		return r, 0
+	}
+	c := *r
+	c.Entries = kept
+	return &c, len(r.Entries) - len(kept)
 }
 
 func importTx(ctx context.Context, st storage.Stores, scope string, r *Releve, name string, fallback map[int]bool) (ImportResult, error) {

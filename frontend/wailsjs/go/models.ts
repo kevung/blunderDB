@@ -1810,6 +1810,22 @@ export namespace document {
 		}
 	}
 	
+	export class EntryVerdict {
+	    rank: number;
+	    verdict: string;
+	    position?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new EntryVerdict(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.rank = source["rank"];
+	        this.verdict = source["verdict"];
+	        this.position = source["position"];
+	    }
+	}
 	export class ImportResult {
 	    collectionId: number;
 	    collection: string;
@@ -1822,6 +1838,8 @@ export namespace document {
 	    complete: number;
 	    fallback: number;
 	    forced: number;
+	    rejected: number;
+	    left: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new ImportResult(source);
@@ -1840,6 +1858,8 @@ export namespace document {
 	        this.complete = source["complete"];
 	        this.fallback = source["fallback"];
 	        this.forced = source["forced"];
+	        this.rejected = source["rejected"];
+	        this.left = source["left"];
 	    }
 	}
 	export class Rect {
@@ -1931,6 +1951,9 @@ export namespace document {
 	    position: string;
 	    state: string;
 	    verified: boolean;
+	    sampled: boolean;
+	    rejected: boolean;
+	    complete: boolean;
 	    fields: string[];
 	    rect?: Rect;
 	
@@ -1946,6 +1969,9 @@ export namespace document {
 	        this.position = source["position"];
 	        this.state = source["state"];
 	        this.verified = source["verified"];
+	        this.sampled = source["sampled"];
+	        this.rejected = source["rejected"];
+	        this.complete = source["complete"];
 	        this.fields = source["fields"];
 	        this.rect = this.convertValues(source["rect"], Rect);
 	    }
@@ -1982,6 +2008,8 @@ export namespace document {
 	    contextToVerify: number;
 	    defaults?: Defaults;
 	    verified: number;
+	    sampled: number;
+	    rejected: number;
 	    unverified: number[];
 	    unverifiedComplete: number[];
 	    fallback: number[];
@@ -2008,6 +2036,8 @@ export namespace document {
 	        this.contextToVerify = source["contextToVerify"];
 	        this.defaults = this.convertValues(source["defaults"], Defaults);
 	        this.verified = source["verified"];
+	        this.sampled = source["sampled"];
+	        this.rejected = source["rejected"];
 	        this.unverified = source["unverified"];
 	        this.unverifiedComplete = source["unverifiedComplete"];
 	        this.fallback = source["fallback"];
@@ -4559,6 +4589,33 @@ export namespace gammonnet {
 		}
 	}
 	
+	
+	export class RollMapRow {
+	    die1: number;
+	    die2: number;
+	    weight: number;
+	    move?: string;
+	    dance?: boolean;
+	    equity: number;
+	    marketLost?: boolean;
+	    ply: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new RollMapRow(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.die1 = source["die1"];
+	        this.die2 = source["die2"];
+	        this.weight = source["weight"];
+	        this.move = source["move"];
+	        this.dance = source["dance"];
+	        this.equity = source["equity"];
+	        this.marketLost = source["marketLost"];
+	        this.ply = source["ply"];
+	    }
+	}
 
 }
 
@@ -4861,6 +4918,7 @@ export namespace gui {
 	    refused?: boolean;
 	    metId: number;
 	    tag?: number;
+	    partial?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new GammonNetEvalResult(source);
@@ -4876,6 +4934,7 @@ export namespace gui {
 	        this.refused = source["refused"];
 	        this.metId = source["metId"];
 	        this.tag = source["tag"];
+	        this.partial = source["partial"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -11292,6 +11351,20 @@ export namespace tournoi {
 		    return a;
 		}
 	}
+	export class ConsolationSource {
+	    phase: number;
+	    round: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConsolationSource(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.phase = source["phase"];
+	        this.round = source["round"];
+	    }
+	}
 	export class PhaseConfig {
 	    kind: string;
 	    name?: string;
@@ -11310,6 +11383,7 @@ export namespace tournoi {
 	    avoid_countries?: boolean;
 	    avoid_rounds?: number;
 	    avoid_except?: string[];
+	    avoid_teams?: boolean;
 	    allow_rematch?: boolean;
 	    target?: number;
 	    consolation?: boolean;
@@ -11324,6 +11398,7 @@ export namespace tournoi {
 	    seeding?: string;
 	    tiebreak?: string[];
 	    accelerated?: boolean;
+	    consolation_of?: ConsolationSource;
 	
 	    static createFrom(source: any = {}) {
 	        return new PhaseConfig(source);
@@ -11348,6 +11423,7 @@ export namespace tournoi {
 	        this.avoid_countries = source["avoid_countries"];
 	        this.avoid_rounds = source["avoid_rounds"];
 	        this.avoid_except = source["avoid_except"];
+	        this.avoid_teams = source["avoid_teams"];
 	        this.allow_rematch = source["allow_rematch"];
 	        this.target = source["target"];
 	        this.consolation = source["consolation"];
@@ -11362,7 +11438,26 @@ export namespace tournoi {
 	        this.seeding = source["seeding"];
 	        this.tiebreak = source["tiebreak"];
 	        this.accelerated = source["accelerated"];
+	        this.consolation_of = this.convertValues(source["consolation_of"], ConsolationSource);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class Config {
 	    name: string;
@@ -11404,6 +11499,7 @@ export namespace tournoi {
 		    return a;
 		}
 	}
+	
 	
 	export class Info {
 	    code: string;
@@ -11568,6 +11664,7 @@ export namespace tournoi {
 	    country?: string;
 	    rating?: number;
 	    seed?: number;
+	    team?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Player(source);
@@ -11581,6 +11678,7 @@ export namespace tournoi {
 	        this.country = source["country"];
 	        this.rating = source["rating"];
 	        this.seed = source["seed"];
+	        this.team = source["team"];
 	    }
 	}
 	

@@ -35,6 +35,13 @@ type SheetEntry struct {
 	// a person compared it with its diagram, whatever its state.
 	State    State `json:"state"`
 	Verified bool  `json:"verified"`
+	// Sampled and Rejected are the other verdicts a person gives
+	// (Entry.Sampled, Entry.Rejected).
+	Sampled  bool `json:"sampled"`
+	Rejected bool `json:"rejected"`
+	// Complete is an entry an import accepts as a whole when complete
+	// entries are (Releve.CompleteCertified).
+	Complete bool `json:"complete"`
 	// Fields names what to compare, as ReviewItem.Fields does; empty for a
 	// sure entry.
 	Fields []string `json:"fields"`
@@ -53,7 +60,7 @@ func Sheet(r *Releve) []SheetEntry {
 		}
 		out = append(out, SheetEntry{
 			Rank: e.Rank, Page: e.Page, Reference: r.ReferenceOf(e), Position: e.Position,
-			State: st, Verified: e.Verified, Fields: fields, Rect: e.Rect,
+			State: st, Verified: e.Verified, Sampled: e.Sampled, Rejected: e.Rejected, Complete: r.CompleteCertified(e), Fields: fields, Rect: e.Rect,
 		})
 	}
 	return out
@@ -62,33 +69,83 @@ func Sheet(r *Releve) []SheetEntry {
 // ErrNoEntry is the refusal of a rank the Relevé does not hold.
 var ErrNoEntry = fmt.Errorf("document: no such entry: %w", ErrInvalid)
 
+// Verdict is what a person decided on an entry after comparing it with its
+// diagram: nothing (VerdictNone withdraws any earlier verdict), verified,
+// validated by sample with its family, or rejected as no position.
+type Verdict string
+
+const (
+	VerdictNone     Verdict = ""
+	VerdictVerified Verdict = "verified"
+	VerdictSampled  Verdict = "sampled"
+	VerdictRejected Verdict = "rejected"
+)
+
+// EntryVerdict is one verdict of a batch (SetVerdicts): the entry's rank,
+// the verdict and, for a verified entry, the correction of what was read.
+type EntryVerdict struct {
+	Rank     int     `json:"rank"`
+	Verdict  Verdict `json:"verdict"`
+	Position string  `json:"position,omitempty"`
+}
+
 // SetVerified records a person's verdict on the entry of the given rank:
-// verified, or no longer so. A non-empty position is the person's
-// correction of what was read, written in place of it; an entry whose
-// corrected context leaves the document's defaults keeps it as its own, to
-// verify, so that the import never puts the defaults over it. The Relevé is
-// left unchanged when the result would not be valid.
+// verified, or no verdict at all. A non-empty position is the person's
+// correction of what was read (SetVerdicts).
 func SetVerified(r *Releve, rank int, verified bool, position string) error {
-	i := slices.IndexFunc(r.Entries, func(e Entry) bool { return e.Rank == rank })
-	if i < 0 {
-		return fmt.Errorf("%w: rank %d", ErrNoEntry, rank)
+	v := VerdictNone
+	if verified {
+		v = VerdictVerified
 	}
-	old := r.Entries[i]
-	e := old
-	e.Verified = verified
-	if p := strings.TrimPrefix(strings.TrimSpace(position), "XGID="); p != "" {
-		if _, err := ParsePosition(p); err != nil {
-			return fmt.Errorf("%w: rank %d: %w", ErrInvalid, rank, err)
-		}
-		e.Position = p
-		if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.Covers(positionContext(p))) {
-			e.Context = ContextToVerify
-		}
+	return SetVerdicts(r, []EntryVerdict{{Rank: rank, Verdict: v, Position: position}})
+}
+
+// SetVerdicts records the verdicts of a batch, all of them or none: the
+// Relevé is left unchanged when one names no entry or would leave it
+// invalid. A verdict replaces the entry's earlier one. A correction is
+// written in place of what was read; an entry whose corrected context
+// leaves the document's defaults keeps it as its own, to verify, so that
+// the import never puts the defaults over it.
+func SetVerdicts(r *Releve, verdicts []EntryVerdict) error {
+	at := make(map[int]int, len(r.Entries))
+	for i, e := range r.Entries {
+		at[e.Rank] = i
 	}
-	r.Entries[i] = e
-	if err := r.Validate(); err != nil {
-		r.Entries[i] = old
+	old := slices.Clone(r.Entries)
+	restore := func(err error) error {
+		r.Entries = old
 		return err
+	}
+	for _, v := range verdicts {
+		i, ok := at[v.Rank]
+		if !ok {
+			return restore(fmt.Errorf("%w: rank %d", ErrNoEntry, v.Rank))
+		}
+		e := r.Entries[i]
+		switch v.Verdict {
+		case VerdictNone, VerdictVerified, VerdictSampled, VerdictRejected:
+		default:
+			return restore(fmt.Errorf("%w: rank %d: verdict %q", ErrInvalid, v.Rank, v.Verdict))
+		}
+		e.Verified = v.Verdict == VerdictVerified
+		e.Sampled = v.Verdict == VerdictSampled
+		e.Rejected = v.Verdict == VerdictRejected
+		if p := strings.TrimPrefix(strings.TrimSpace(v.Position), "XGID="); p != "" {
+			if v.Verdict != VerdictVerified {
+				return restore(fmt.Errorf("%w: rank %d: a correction is verified", ErrInvalid, v.Rank))
+			}
+			if _, err := ParsePosition(p); err != nil {
+				return restore(fmt.Errorf("%w: rank %d: %w", ErrInvalid, v.Rank, err))
+			}
+			e.Position = p
+			if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.Covers(positionContext(p))) {
+				e.Context = ContextToVerify
+			}
+		}
+		r.Entries[i] = e
+	}
+	if err := r.Validate(); err != nil {
+		return restore(err)
 	}
 	return nil
 }

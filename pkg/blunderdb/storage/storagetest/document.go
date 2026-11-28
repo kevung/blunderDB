@@ -117,6 +117,25 @@ func CheckDocumentImport(t *testing.T, s storage.Storage, ctx context.Context, s
 		t.Errorf("forced import = %+v, %v", forced, err)
 	}
 
+	// A partial import takes the accepted entries and leaves the others; a
+	// rejected entry, even unread, is never imported, forced or not.
+	partial := docReleve()
+	partial.Document.Title = "Partiel"
+	partial.Entries = append(partial.Entries,
+		document.Entry{Rank: 5, Page: 10, Position: "XGID=-b----E-C---eE---c-e----B-:0:0:1:62:0:0:0:7:10", Checkers: document.Uncertain, Context: document.ContextRead},
+		document.Entry{Rank: 6, Page: 11, Checkers: document.Uncertain, Context: document.ContextUncertain, Rejected: true})
+	if _, err := document.Import(ctx, s, scope, partial, document.ImportOptions{}); !errors.Is(err, document.ErrUnverified) {
+		t.Errorf("unverified entry beside a rejected one: err = %v", err)
+	}
+	left, err := document.Import(ctx, s, scope, partial, document.ImportOptions{Partial: true})
+	if err != nil || left.Left != 1 || left.Rejected != 1 || left.Entries != 4 {
+		t.Errorf("partial import = %+v, %v", left, err)
+	}
+	forcedRejected, err := document.Import(ctx, s, scope, partial, document.ImportOptions{Force: true, Collection: "Forcé rejet"})
+	if err != nil || forcedRejected.Rejected != 1 || forcedRejected.Entries != 5 {
+		t.Errorf("forced import with a rejected entry = %+v, %v", forcedRejected, err)
+	}
+
 	// Fifteen checkers a side read with no doubt, under the document's
 	// defaults: refused while the defaults are not confirmed, even when
 	// complete entries are accepted; accepted as a whole once they are.

@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -146,5 +147,87 @@ func TestSidecar(t *testing.T) {
 	}
 	if got, err := LoadSidecar(dir); err != nil || got != nil {
 		t.Errorf("a sidecar of another version: %v %v, want none", got, err)
+	}
+}
+
+func TestSetVerdicts(t *testing.T) {
+	r := sansPips(t)
+	var open []int
+	for _, e := range r.Entries {
+		if !r.Importable(e, false) && e.Position != "" {
+			open = append(open, e.Rank)
+		}
+	}
+	if len(open) < 3 {
+		t.Skip("too few entries to verify in the fixture")
+	}
+	a, b, c := open[0], open[1], open[2]
+	before := slices.Clone(r.Entries)
+	// One rank unknown: nothing of the batch is written.
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: a, Verdict: VerdictSampled}, {Rank: 10_000, Verdict: VerdictVerified}}); !errors.Is(err, ErrNoEntry) {
+		t.Fatalf("unknown rank in a batch: %v", err)
+	}
+	if !slices.EqualFunc(before, r.Entries, func(x, y Entry) bool { return x.Sampled == y.Sampled && x.Verified == y.Verified }) {
+		t.Fatal("a refused batch changed the relevé")
+	}
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: a, Verdict: VerdictSampled}, {Rank: b, Verdict: VerdictRejected}, {Rank: c, Verdict: VerdictVerified}}); err != nil {
+		t.Fatal(err)
+	}
+	ea, eb := r.Entries[a-1], r.Entries[b-1]
+	if !r.Importable(ea, false) || ea.Verified || !ea.Sampled {
+		t.Errorf("sampled entry: %+v", ea)
+	}
+	if r.Importable(eb, true) || slices.Contains(Unverified(r, false), b) || r.FallbackCertified(eb, true) {
+		t.Errorf("rejected entry importable or listed as unverified: %+v", eb)
+	}
+	s := Summarize(r)
+	if s.Sampled != 1 || s.Rejected != 1 || s.Verified != 1 {
+		t.Errorf("summary sampled %d rejected %d verified %d, want 1 1 1", s.Sampled, s.Rejected, s.Verified)
+	}
+	for _, it := range Review(r, ImportOptions{}).Items {
+		if it.Rank == b {
+			t.Error("a rejected entry is listed for review")
+		}
+	}
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: a, Verdict: VerdictRejected, Position: "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10"}}); !errors.Is(err, ErrInvalid) {
+		t.Errorf("a correction on a rejected entry: %v, want ErrInvalid", err)
+	}
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: a, Verdict: "maybe"}}); !errors.Is(err, ErrInvalid) {
+		t.Errorf("unknown verdict: %v, want ErrInvalid", err)
+	}
+	// Withdrawn, the verdicts leave nothing in the file.
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: a}, {Rank: b}, {Rank: c}}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := r.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(data, []byte(`"sampled"`)) || bytes.Contains(data, []byte(`"rejected"`)) {
+		t.Error("an entry with no such verdict writes the field: older readers would refuse the relevé")
+	}
+}
+
+func TestDecodeVerdicts(t *testing.T) {
+	r := sansPips(t)
+	data, err := r.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := Decode(data)
+	if err != nil {
+		t.Fatalf("a relevé without the new verdicts: %v", err)
+	}
+	for _, e := range old.Entries {
+		if e.Sampled || e.Rejected {
+			t.Fatalf("rank %d read with a verdict it does not carry", e.Rank)
+		}
+	}
+	both := bytes.Replace(data, []byte(`"verified": false`), []byte(`"verified": true, "rejected": true`), 1)
+	if bytes.Equal(both, data) {
+		t.Skip("no unverified entry in the encoding")
+	}
+	if _, err := Decode(both); !errors.Is(err, ErrInvalid) {
+		t.Errorf("verified and rejected at once: %v, want ErrInvalid", err)
 	}
 }

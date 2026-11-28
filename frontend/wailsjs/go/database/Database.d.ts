@@ -455,7 +455,7 @@ export function ImportBGFPositionFromText(arg1:string):Promise<number>;
 
 export function ImportDatabase(arg1:string):Promise<Record<string, any>>;
 
-export function ImportDocumentReleve(arg1:string,arg2:string,arg3:boolean,arg4:boolean,arg5:boolean):Promise<document.ImportResult>;
+export function ImportDocumentReleve(arg1:string,arg2:string,arg3:boolean,arg4:boolean,arg5:boolean,arg6:boolean):Promise<document.ImportResult>;
 
 export function ImportFiles(arg1:Array<string>,arg2:database.ImportFilesOptions):Promise<Array<ingest.FileOutcome>>;
 
@@ -830,6 +830,8 @@ export function SetDirectionOutputDir(arg1:number,arg2:string):Promise<void>;
 export function SetDirectionStrings(arg1:string,arg2:string):Promise<void>;
 
 export function SetDirectionTables(arg1:number,arg2:Array<domain.TableSetting>):Promise<service.DirectionView>;
+
+export function SetDocumentVerdicts(arg1:string,arg2:string,arg3:Array<document.EntryVerdict>):Promise<string>;
 
 export function SetEventRooms(arg1:number,arg2:number,arg3:Array<string>):Promise<service.RencontreView>;
 
