@@ -129,7 +129,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 	if title == "" || title == "." {
 		title = "Untitled document"
 	}
-	res, err := structure.ReadProgress(opts.context(), src, opts.pageHook(n))
+	res, err := structure.ReadHinted(opts.context(), src, opts.Calibration.hints(), opts.pageHook(n))
 	if errors.Is(err, structure.ErrNoDiagram) {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the %s: %w", orDefault(what, "page images"), err)
 	}
@@ -144,6 +144,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 	r := &Releve{Format: Format, Version: Version, Document: Source{
 		Title: title, Author: strings.TrimSpace(opts.Author), SHA256: sum,
 		Profile: structureProfile(res.Profile), Defaults: learnDefaults(res.Diagrams, res.Profile),
+		Calibration: opts.Calibration,
 	}}
 	for _, d := range res.Diagrams {
 		e := structureEntry(d, len(r.Entries)+1, r.Document.Defaults)

@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Calibra",
+            "offer": "Pochi diagrammi letti: mostrane uno al lettore",
+            "field": "Tavoliere",
+            "bottom": "Pedina in basso",
+            "top": "Pedina in alto",
+            "home": "Casa in basso",
+            "stack": "Pila",
+            "pips": "Pip",
+            "count": "Pedine della pila",
+            "page": "Pagina {page}",
+            "previous": "Pagina precedente",
+            "next": "Pagina successiva",
+            "apply": "Rileggi"
+        },
         "title": "Importa un documento",
         "reading": "Lettura del documento…",
         "progress": "pagina {page} / {pages} · {diagrams} diagrammi",

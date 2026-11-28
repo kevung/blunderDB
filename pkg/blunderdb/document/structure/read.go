@@ -67,7 +67,10 @@ type geometry struct {
 // estimateGeometry learns the checker from the holes of a document's first
 // diagrams: their median width and height give the ellipse, the gap between
 // neighbouring holes of one column the step.
-func estimateGeometry(samples [][]hole, ps []float64) (geometry, bool) {
+//
+// A step a person showed (Hints) stands for one no column gives: a step
+// learned on the document's own diagrams is finer than a gesture.
+func estimateGeometry(samples [][]hole, ps []float64, shown float64) (geometry, bool) {
 	var ws, hs, steps []float64
 	for si, hl := range samples {
 		p := ps[si]
@@ -86,6 +89,9 @@ func estimateGeometry(samples [][]hole, ps []float64) (geometry, bool) {
 				}
 			}
 		}
+	}
+	if len(steps) == 0 && shown > 0 {
+		steps = []float64{shown}
 	}
 	if len(ws) < 5 || len(steps) == 0 {
 		return geometry{}, false

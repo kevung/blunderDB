@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Kalibrieren",
+            "offer": "Wenige Diagramme gelesen: dem Leser eines zeigen",
+            "field": "Brett",
+            "bottom": "Stein unten",
+            "top": "Stein oben",
+            "home": "Heimfeld unten",
+            "stack": "Stapel",
+            "pips": "Pips",
+            "count": "Steine im Stapel",
+            "page": "Seite {page}",
+            "previous": "Vorherige Seite",
+            "next": "Nächste Seite",
+            "apply": "Neu lesen"
+        },
         "title": "Dokument importieren",
         "reading": "Dokument wird gelesen…",
         "progress": "Seite {page} / {pages} · {diagrams} Diagramme",

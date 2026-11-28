@@ -6,8 +6,20 @@
     import { t } from '../i18n';
     import Modal from './Modal.svelte';
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
-    import { documentImportStore } from '../stores/documentImportStore.js';
-    import { confirmDocument, setChoice, runDocumentImport, closeDocumentImport, cancelDocumentImport, isWrittenDocument, setSheetFilters, moveToTreat } from '../services/documentImportService.js';
+    import DocumentCalibrate from './DocumentCalibrate.svelte';
+    import { documentImportStore, lowYield } from '../stores/documentImportStore.js';
+    import {
+        confirmDocument,
+        setChoice,
+        runDocumentImport,
+        closeDocumentImport,
+        cancelDocumentImport,
+        isWrittenDocument,
+        setSheetFilters,
+        moveToTreat,
+        startCalibration,
+        cancelCalibration
+    } from '../services/documentImportService.js';
     import { TO_TREAT } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
@@ -64,9 +76,18 @@
         }
     }
     const fallbackRanks = $derived(s.review.fallbackRanks ?? []);
+    // Le repli assisté n'est proposé que sur un rendement bas, et sur un document : un Relevé
+    // ouvert seul n'a pas de pages à montrer.
+    const offerCalibration = $derived(s.phase === 'review' && !s.calibration && !!s.path && !/\.json$/i.test(s.path) && lowYield(summary));
 </script>
 
-<Modal open={visible} onclose={cancelDocumentImport} size="wide" label={$t('documentImport.title')} onkeydown={(/** @type {KeyboardEvent} */ e) => sheet?.handleKey(e)}>
+<Modal
+    open={visible}
+    onclose={() => (s.calibration ? cancelCalibration() : cancelDocumentImport())}
+    size="wide"
+    label={$t('documentImport.title')}
+    onkeydown={(/** @type {KeyboardEvent} */ e) => (s.calibration ? undefined : sheet?.handleKey(e))}
+>
     <h2 class="doc-title">{$t('documentImport.title')}</h2>
     {#if s.phase === 'reading'}
         <p data-testid="document-import-reading">{$t('documentImport.reading')}</p>
@@ -82,9 +103,17 @@
     {#if s.error}
         <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
     {/if}
-    {#if summary && (s.phase === 'review' || s.phase === 'importing')}
+    {#if s.calibration}
+        <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
+        <DocumentCalibrate {busy} />
+    {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
             {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: summary.sure, toVerify: summary.toVerify, uncertain: summary.uncertain })}
+            {#if offerCalibration}
+                <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
+                    >⌖ {$t('documentImport.calibrate.start')}</button
+                >
+            {/if}
         </p>
         {#if defaults}
             <section class="doc-block" data-testid="document-import-defaults">

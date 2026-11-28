@@ -40,11 +40,27 @@ func (d *Database) ImportDocumentReleve(releveJSON string, collection string, ac
 // back. title and author replace the document's own metadata when not empty. It reads and writes no database: a document is
 // analysed on the person's machine, then its Relevé is verified and imported.
 func (d *Database) AnalyzeDocument(path, title, author string) (string, error) {
+	return d.AnalyzeDocumentCalibrated(path, title, author, "")
+}
+
+// AnalyzeDocumentCalibrated is AnalyzeDocument under a calibration (package
+// document, Calibration) given as its JSON text, "" for none: what a person
+// showed of the document's style on one of its pages, kept in the Relevé's
+// header, as `document analyze --calibration` reads it.
+func (d *Database) AnalyzeDocumentCalibrated(path, title, author, calibrationJSON string) (string, error) {
+	var cal *document.Calibration
+	if calibrationJSON != "" {
+		c, err := document.DecodeCalibration([]byte(calibrationJSON))
+		if err != nil {
+			return "", err
+		}
+		cal = c
+	}
 	return tracked(d, TaskImport, path, d.CancelImport, func() (string, error) {
 		// A scanned book takes minutes to decode: CancelImport stops it.
 		ctx, done := d.beginCancellableImport()
 		defer done()
-		opts := document.AnalyzeOptions{Title: title, Author: author, Context: ctx}
+		opts := document.AnalyzeOptions{Title: title, Author: author, Context: ctx, Calibration: cal}
 		if hook := d.documentProgress.Load(); hook != nil {
 			opts.Progress = document.ThrottledProgress(*hook, 250*time.Millisecond)
 		}

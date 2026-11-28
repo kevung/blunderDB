@@ -24,7 +24,28 @@ import { writable } from 'svelte/store';
  * @property {number[]} selection les entrées sélectionnées pour une action de masse
  * @property {boolean} advance après un verdict, la planche passe à la suivante à traiter
  * @property {{label: string, verdicts: EntryVerdict[]}|null} undo les verdicts d'avant la dernière action de masse
+ * @property {Calibrating|null} calibration l'étape temporaire du repli assisté, null hors d'elle
  */
+
+/**
+ * Le repli assisté : sur une page montrée en entier, les gestes que la personne choisit de
+ * faire ; chaque place est une fraction de la page (document.Calibration).
+ * @typedef {{x: number, y: number}} PagePoint
+ * @typedef {'field'|'bottom'|'top'|'home'|'stack'|'pips'} CalibrationGesture
+ * @typedef {{field?: {x: number, y: number, w: number, h: number}, bottom?: PagePoint, top?: PagePoint, home?: 'left'|'right', stackBase?: PagePoint, stackTop?: PagePoint, stackCount?: number, pips?: PagePoint}} CalibrationMarks
+ * @typedef {{page: number, image: string, gesture: CalibrationGesture, marks: CalibrationMarks}} Calibrating
+ */
+
+/**
+ * Le rendement de la lecture est bas : peu de diagrammes, ou la moitié incertains, ou moins
+ * d'un quart sûrs ou complets. L'assistant propose alors le repli assisté, sans l'exiger.
+ * @param {any} summary le résumé de Go (document.Summary)
+ */
+export function lowYield(summary) {
+    if (!summary) return false;
+    const n = summary.entries ?? 0;
+    return n < 3 || (summary.uncertain ?? 0) * 2 >= n || ((summary.sure ?? 0) + (summary.complete ?? 0)) * 4 < n;
+}
 
 /**
  * @typedef {'sure'|'complete'|'to-verify'|'uncertain'|'verified'|'sampled'|'rejected'} SheetFilter
@@ -108,6 +129,7 @@ export function initialDocumentImport() {
         causes: [],
         rank: 0,
         selection: [],
+        calibration: null,
         advance: true,
         undo: null
     };

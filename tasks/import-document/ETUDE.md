@@ -86,6 +86,38 @@ Masterclass + 12 OC 2019 justes (Masterclass/OC en basse résolution) ; un faux 
 manqué. Écart : réserve de Back Checker non ouverte (refusée par le classifieur) ; dés chiffrés
 non lus ; dés mi-blanc mi-noir restent un doute.
 
+Branche `feat/doc-assiste` (2026-11-28, non fusionnée) : repli assisté (§2 bis.4, ligne 3b).
+Profil montré sur une page (`document.Calibration`, gardé dans `document.calibration` du Relevé,
+`structure.Hints`) : champ de jeu, un pion de chaque camp, côté du jan du bas, une pile et son
+compte, place des pips. Règle : le profil remplace ce qui ne s'apprend pas, jamais ce qui
+s'apprend (sens voté par les pips, pas mesuré sur les piles, place des pips apprise l'emportent)
+ni un recoupement (sûr = pips imprimés concordants). Le champ sert de gabarit : un dessin de même
+taille (8 %) dont les pointes ne sont pas prouvées est lu encadré ainsi. Non fait : exemple de
+pile chiffrée, place du videau (`context.go` tenu par un autre chantier). CLI
+`document analyze --calibration`, `Database.AnalyzeDocumentCalibrated`, démon : valide le profil
+du Relevé reçu. Interface : bouton « ⌖ Calibrer » après le bilan quand le rendement est bas
+(< 3 entrées, moitié incertaines, ou moins d'un quart sûres ou complètes), étape temporaire.
+Mesure `TestMeasureContextOnPages` (`BLUNDERDB_MEASURE_CALIBRATION`, réglage seul ; profils
+dans `~/bkgm/bancs/import-document/calibration/`, page 20 Robertie, page 17 Woolsey). Gestes pour 100
+positions : un par entrée vérifiée seule, deux par famille validée par échantillon, un par
+confirmation, un par geste de calibration (ouvrir, glisser, clic, compte, relire : 9), une
+position non trouvée compte au moins un geste.
+
+| Livre | Trouvés | Sûres | Faux parmi sûres | 15+15 | Gestes / 100 |
+|---|---|---|---|---|---|
+| Robertie 501, avant / après | 359 / 359 | 0 / 0 | 0 / 0 | 241 / 241 | 34 / 36 |
+| Woolsey, avant / après | 142 / 158 | 78 / 88 | 0 / 0 (10 neuves contrôlées à l'œil, justes) | 40 / 45 | 27 / 23 |
+| Magriel 1976 (pions-lettres) | 425 | 0 | — | 0 | non relu |
+
+- Robertie : mêmes 359 plateaux, le doute « sens supposé » disparaît (359 → 0) ; aucun gain de
+  gestes, la confirmation du sens coûtait déjà un geste. Un premier essai où la pile montrée
+  remplaçait le pas appris changeait 16 plateaux (3 à 16 pions) : d'où la règle ci-dessus.
+- Woolsey : 16 diagrammes de plus, trouvés par le gabarit du champ (pointes non prouvées), dont
+  10 sûrs, tous justes à l'œil (p. 54, 60, 62, 92-96, 98, 100) ; aucun plateau ancien changé
+  sauf un « à vérifier » devenu 15+15.
+- Magriel 1976 : le profil n'y peut rien ; deux pions de même gris sont refusés, les lettres ne
+  sont pas lues. Il faudrait un lecteur de lettres, pas un profil.
+
 Suite de l'ancienne reprise ci-dessous (2026-11-30, date erronée, écrite le 2026-11-26).
 
 ### Reprise précédente

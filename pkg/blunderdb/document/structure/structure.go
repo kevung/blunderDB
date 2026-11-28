@@ -183,6 +183,7 @@ type Profile struct {
 	HomeSide       byte // 'L' or 'R': side of the bottom player's home
 	BottomIsDark   bool
 	DirectionVoted bool   // false: assumed from the fewer pips
+	DirectionShown bool   // given by a person (Hints), not learned
 	Numbering      string // corner of point 1 per the printed numbering ("BL"…), or ""
 	PipPlace       byte   // 'G' left, 'D' right, 'L' tagged "pips", 'B' at the bar, or 0
 	// PipsInImage: the two places where the document prints its pip counts
@@ -231,10 +232,10 @@ func loadPage(pages Pages, i int) (*raster, Page, error) {
 	return normalize(fromImage(pg.Image)), pg, nil
 }
 
-func diagramsOf(g *raster, dpi float64) ([]zone, int) {
+func diagramsOf(g *raster, dpi float64, tpl *fieldTemplate) ([]zone, int) {
 	var ok []zone
 	rejected := 0
-	for _, z := range locate(g, dpi) {
+	for _, z := range locate(g, dpi, tpl) {
 		if z.reject == "" {
 			ok = append(ok, z)
 		} else {
@@ -257,7 +258,7 @@ type readPage struct {
 
 // readPageAt loads page i and reads its zones; an unread page is returned
 // with pg.Unread set and no error.
-func readPageAt(pages Pages, i int) (*readPage, error) {
+func readPageAt(pages Pages, i int, cal *calibration) (*readPage, error) {
 	g, pg, err := loadPage(pages, i)
 	if errors.Is(err, errUnread) {
 		return &readPage{pg: pg}, nil
@@ -267,7 +268,7 @@ func readPageAt(pages Pages, i int) (*readPage, error) {
 	}
 	pg.Image = nil
 	rp := &readPage{pg: pg, w: g.w, h: g.h}
-	rp.zs, rp.rejected = diagramsOf(g, pg.DPI)
+	rp.zs, rp.rejected = diagramsOf(g, pg.DPI, cal.template())
 	for _, z := range rp.zs {
 		rp.numbers = append(rp.numbers, extractNumbers(g, z.bbox))
 		if len(pg.Words) == 0 {
@@ -286,6 +287,13 @@ func Read(ctx context.Context, pages Pages) (*Result, error) {
 // done (never decreasing, the pages the style is learned on included) and how
 // many diagrams were found so far. onPage may be nil.
 func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams int)) (*Result, error) {
+	return ReadHinted(ctx, pages, nil, onPage)
+}
+
+// ReadHinted is ReadProgress under the hints a person gave (nil for none):
+// they stand for the style learned from the document where they say
+// something, and Result.Profile.Hinted names what they set.
+func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int)) (*Result, error) {
 	n := pages.Len()
 	reached := 0
 	report := func(done, diagrams int) {
@@ -296,6 +304,13 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 	}
 	if n > MaxPages {
 		return nil, fmt.Errorf("%w: %d pages, at most %d", ErrPage, n, MaxPages)
+	}
+	if n > 0 && hints != nil && hints.Page >= n {
+		return nil, fmt.Errorf("%w: page %d, the document has %d", ErrHints, hints.Page+1, n)
+	}
+	cal, err := calibrate(pages, hints)
+	if err != nil {
+		return nil, err
 	}
 	var samples [][]hole
 	unread, firstUnread := 0, error(nil)
@@ -308,7 +323,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		rp, err := readPageAt(pages, i)
+		rp, err := readPageAt(pages, i, cal)
 		if err != nil {
 			return nil, err
 		}
@@ -331,7 +346,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 		}
 		return nil, ErrNoDiagram
 	}
-	geo, ok := estimateGeometry(samples, ps)
+	geo, ok := estimateGeometry(samples, ps, cal.stackStep())
 	if !ok {
 		return nil, ErrNoCheckerShape
 	}
@@ -346,7 +361,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 		delete(memo, i)
 		if rp == nil {
 			var err error
-			if rp, err = readPageAt(pages, i); err != nil {
+			if rp, err = readPageAt(pages, i, cal); err != nil {
 				return nil, err
 			}
 		}
@@ -386,7 +401,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 	var slots []pipSlot
 	voters := 0
 	for _, h := range corners {
-		bare, _ := releve(rds, nil, nil, h)
+		bare, _ := releve(rds, nil, nil, h, cal)
 		if s, v := learnPipSlots(all, bare); s != nil && v > voters {
 			slots, voters = s, v
 		}
@@ -402,7 +417,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 		rd.cubeFigs = cubeFigures(rd)
 		rd.numbers = nil
 	}
-	ds, prof := releve(rds, words, img, "")
+	ds, prof := releve(rds, words, img, "", cal)
 	// A page without a text layer gives the words read in its captions,
 	// to the context only: the pips are read in the image.
 	captions := map[int][][][]captionWord{}
@@ -426,8 +441,8 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 	}
 	missingCubes(rds, ds)
 	if inspectSources != nil {
-		text, _ := releve(rds, words, nil, "")
-		image, _ := releve(rds, nil, img, "")
+		text, _ := releve(rds, words, nil, "", cal)
+		image, _ := releve(rds, nil, img, "", cal)
 		inspectSources(text, image, ds)
 	}
 	prof.PipsInImage = slots != nil

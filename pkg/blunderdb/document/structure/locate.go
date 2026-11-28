@@ -331,7 +331,9 @@ type zone struct {
 
 // locate finds the diagrams of a normalised page: large components of ink,
 // straightened, framed and proven to carry points.
-func locate(g *raster, dpi float64) []zone {
+// A template a person showed (Hints.Field) frames a component of its size
+// whose frame or points the reader does not prove.
+func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 	ink := hysteresis(g)
 	H, W := g.h, g.w
 	d := ink.dilate(1)
@@ -381,7 +383,7 @@ func locate(g *raster, dpi float64) []zone {
 	for _, c := range cands {
 		b := c.b
 		z := zone{bbox: b}
-		if r := float64(b.w()) / float64(b.h()); r < 0.6 || r > 2.6 {
+		if r := float64(b.w()) / float64(b.h()); (r < 0.6 || r > 2.6) && (tpl == nil || !tpl.fits(b, dpi)) {
 			z.reject = "shape"
 			found = append(found, z)
 			continue
@@ -437,16 +439,20 @@ func locate(g *raster, dpi float64) []zone {
 		rc = rc.crop(c0, r0, c1+1, r1+1)
 		ri = ri.sub(c0, r0, c1+1, r1+1)
 		fb, ok := findFrame(ri)
+		need := 0.4
+		if len(c.ids) == 2 {
+			need = 0.3
+		}
+		shown := false
+		if tpl != nil && tpl.fits(b, dpi) && (!ok || triangleEvidence(ri, fb, rc) < need) {
+			fb, ok, shown = tpl.frameIn(ri.w, ri.h), true, true
+		}
 		if !ok {
 			z.reject = "frame"
 		} else {
 			z.points = triangleEvidence(ri, fb, rc)
 			z.frame = fb
-			need := 0.4
-			if len(c.ids) == 2 {
-				need = 0.3
-			}
-			if z.points < need {
+			if z.points < need && !shown {
 				z.reject = "points"
 			} else {
 				rawInk := hysteresis(raw)

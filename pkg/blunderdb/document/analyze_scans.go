@@ -21,7 +21,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if n > structure.MaxPages {
 		return nil, fmt.Errorf("document: %d pages, at most %d", n, structure.MaxPages)
 	}
-	res, err := structure.ReadProgress(opts.context(), pdfScans{opts.context(), rd, n}, opts.pageHook(n))
+	res, err := structure.ReadHinted(opts.context(), pdfScans{opts.context(), rd, n}, opts.Calibration.hints(), opts.pageHook(n))
 	if errors.Is(err, structure.ErrNoPage) && errors.Is(err, pdf.ErrNoPageImage) {
 		return nil, fmt.Errorf("%w; %w", ErrNoGlyphDiagram, err)
 	}
@@ -35,6 +35,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 		opts.Warn(unreadSummary(res.Unread))
 	}
 	r.Document.Profile = structureProfile(res.Profile)
+	r.Document.Calibration = opts.Calibration
 	r.Document.Defaults = learnDefaults(res.Diagrams, res.Profile)
 	for _, d := range res.Diagrams {
 		e := structureEntry(d, len(r.Entries)+1, r.Document.Defaults)

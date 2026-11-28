@@ -156,23 +156,35 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 			"are read in the PDF's text layer and in the image; when the two disagree the entry is not\n"+
 			"sure. Pages that cannot be read are named on standard error. Nothing is written to a\n"+
 			"database: check the relevé, then import it with\n"+
-			"'blunderdb document import'.",
+			"'blunderdb document import'.\n\n"+
+			"When the reading finds few diagrams or leaves most uncertain, --calibration reads the\n"+
+			"document again under what a person showed on one of its pages (JSON: page, field,\n"+
+			"bottom and top checkers, home side, a stack and its count, where the pips are printed),\n"+
+			"or under the calibration a former relevé keeps; the new relevé keeps it in its header.",
 		"blunderdb document analyze book.pdf -o releve.json",
 		"blunderdb document analyze pages/ -o releve.json --title \"My book\"",
 		"blunderdb document analyze notes.docx -o releve.json",
-		"blunderdb document analyze book.pdf -o releve.json --title \"My book\" --author \"Its author\"")
+		"blunderdb document analyze book.pdf -o releve.json --title \"My book\" --author \"Its author\"",
+		"blunderdb document analyze book.pdf -o releve.json --calibration calibration.json")
 	output := fs.String("o", "", "Write the relevé to this file (default: standard output)")
 	title := fs.String("title", "", "Title of the document (default: the document's metadata, else the file or folder name)")
 	author := fs.String("author", "", "Author of the document (default: the document's metadata)")
+	calibration := fs.String("calibration", "", "Read under this calibration: a JSON file, or a relevé that keeps one")
 	path, err := documentFileFlags(fs, args, "document")
 	if err != nil {
 		return err
+	}
+	var cal *document.Calibration
+	if *calibration != "" {
+		if cal, err = document.ReadCalibration(*calibration); err != nil {
+			return err
+		}
 	}
 	warn := func(s string) { fmt.Fprintln(os.Stderr, "blunderdb document analyze:", s) }
 	// Ctrl-C stops a scanned book's decoding between code-blocks.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	opts := document.AnalyzeOptions{Title: *title, Author: *author, Warn: warn, Context: ctx}
+	opts := document.AnalyzeOptions{Title: *title, Author: *author, Warn: warn, Context: ctx, Calibration: cal}
 	// A script's standard error stays quiet: the progress shows on a terminal only.
 	if st, err := os.Stderr.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
 		opts.Progress = document.ThrottledProgress(func(p document.Progress) {
