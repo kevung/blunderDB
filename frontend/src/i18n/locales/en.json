@@ -3890,7 +3890,7 @@
             },
             "verify": "Verify",
             "unverify": "Unverify",
-            "edit": "Correct",
+            "edit": "Edit",
             "write": "Write"
         }
     }
