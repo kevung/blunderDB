@@ -17,6 +17,8 @@ type ctxOpts struct {
 	dice      [2]int // 0 for none
 	diceDark  bool
 	diceText  bool     // "to play 41" printed above the diagram
+	diceTouch bool     // each die joined above and below by a thin stroke, as a point's tip touches it
+	diceRow   bool     // the pips drawn in one row across: spots that make no face
 	below     []string // words printed under the diagram: a move, a roll
 	score     [3]int
 }
@@ -73,7 +75,19 @@ func (c *canvas) drawContext(s synthPos, ox, oy int, p float64, o ctxOpts) []Wor
 			if o.diceDark {
 				c.rect(x, y, x+side, y+side, paper)
 			}
-			for _, q := range pipLayout[v] {
+			if o.diceTouch {
+				mx := x + side/2
+				c.rect(mx-1, y-int(1.5*p), mx+1, y, 0)
+				c.rect(mx-1, y+side, mx+1, y+side+int(1.5*p), 0)
+			}
+			layout := pipLayout[v]
+			if o.diceRow {
+				layout = nil
+				for j := range v {
+					layout = append(layout, [2]float64{1.2 + 1.8*float64(j), 3})
+				}
+			}
+			for _, q := range layout {
 				c.disc(float64(x)+q[0]*float64(side)/6, float64(y)+q[1]*float64(side)/6, 0.1*float64(side), ink)
 			}
 		}
@@ -169,8 +183,8 @@ func TestSyntheticContext(t *testing.T) {
 				t.Errorf("diagram %d: 8 in the middle read as %+v, want a cube doubt; doubts %v", i+1, x, d.Doubts)
 			}
 		case 3:
-			if x.Read || x.DiceRead || !f["dice"] || x.Dice != o.dice || !x.CubeRead || x.CubeOwner != 1 || x.Cube != 4 || !f["score"] {
-				t.Errorf("diagram %d: context %+v, want the cube read, dice 63 counted not read, 4-away doubted; doubts %v", i+1, x, d.Doubts)
+			if x.Read || !x.DiceRead || f["dice"] || x.Dice != o.dice || !x.CubeRead || x.CubeOwner != 1 || x.Cube != 4 || !f["score"] {
+				t.Errorf("diagram %d: context %+v, want the cube read, dice 63 read by their faces, 4-away doubted; doubts %v", i+1, x, d.Doubts)
 			}
 		}
 	}
@@ -286,6 +300,75 @@ func TestSyntheticContextRolls(t *testing.T) {
 			if x.DiceRead || !strings.Contains(why, "no text confirms") {
 				t.Errorf("diagram %d: dice %v confirmed by the other diagram's move; doubts %v", i+1, o.dice, d.Doubts)
 			}
+		}
+	}
+}
+
+// TestSyntheticDiceFaces: two dice whose pips lie as a die's faces are read
+// without any text, even joined to the points' tips by strokes that merge
+// them with the board's ink; spots in a row are counted and left to verify;
+// faces against a roll the text names are a doubt.
+func TestSyntheticDiceFaces(t *testing.T) {
+	cases := []ctxOpts{
+		{dice: [2]int{6, 3}, diceDark: false},
+		{dice: [2]int{5, 2}, diceDark: false, diceTouch: true},
+		{dice: [2]int{3, 2}, diceDark: false, diceRow: true},
+		{dice: [2]int{4, 1}, diceDark: false, below: []string{"Dark", "rolls", "a", "52."}},
+	}
+	ds, _ := contextBook(t, 9, cases)
+	for i, d := range ds {
+		x, o, why := d.Context, cases[i], doubtsOn(d)["dice"]
+		if x.Dice != o.dice {
+			t.Errorf("diagram %d: dice %v counted, want %v; doubts %v", i+1, x.Dice, o.dice, d.Doubts)
+			continue
+		}
+		switch i {
+		case 0, 1:
+			if !x.DiceRead || !x.TurnRead || why != "" {
+				t.Errorf("diagram %d: faces %v not read; context %+v doubts %v", i+1, o.dice, x, d.Doubts)
+			}
+		case 2:
+			if x.DiceRead || !strings.Contains(why, "no text confirms") {
+				t.Errorf("diagram %d: spots in a row read as dice; doubts %v", i+1, d.Doubts)
+			}
+		case 3:
+			if x.DiceRead || !strings.Contains(why, "the text says otherwise") {
+				t.Errorf("diagram %d: faces read against the text; doubts %v", i+1, d.Doubts)
+			}
+		}
+	}
+}
+
+// TestDieFace: the layouts of a die's faces, turned a quarter or not, and
+// spots that make none.
+func TestDieFace(t *testing.T) {
+	q := 0.28
+	at := func(cs ...[2]float64) [][2]float64 {
+		var out [][2]float64
+		for _, c := range cs {
+			out = append(out, [2]float64{c[0] * q, c[1] * q})
+		}
+		return out
+	}
+	for _, c := range []struct {
+		spots [][2]float64
+		want  bool
+	}{
+		{at([2]float64{0, 0}), true},
+		{at([2]float64{0.9, 0}), false},
+		{at([2]float64{-1, -1}, [2]float64{1, 1}), true},
+		{at([2]float64{1, -1}, [2]float64{-1, 1}), true},
+		{at([2]float64{-1, 0}, [2]float64{1, 0}), false},
+		{at([2]float64{-1, -1}, [2]float64{0, 0}, [2]float64{1, 1}), true},
+		{at([2]float64{-1, 0}, [2]float64{0, 0}, [2]float64{1, 0}), false},
+		{at([2]float64{-1, -1}, [2]float64{1, -1}, [2]float64{-1, 1}, [2]float64{1, 1}), true},
+		{at([2]float64{-1, -1}, [2]float64{1, -1}, [2]float64{0, 0}, [2]float64{-1, 1}), false},
+		{at([2]float64{-1, -1}, [2]float64{0, -1}, [2]float64{1, -1}, [2]float64{-1, 1}, [2]float64{0, 1}, [2]float64{1, 1}), true},
+		{at([2]float64{-1, -1}, [2]float64{1, -1}, [2]float64{-1, 0}, [2]float64{1, 0}, [2]float64{-1, 1}, [2]float64{1, 1.5}), false},
+		{at([2]float64{-1, -1}, [2]float64{-1, -1.1}), false},
+	} {
+		if got := dieFace(c.spots); got != c.want {
+			t.Errorf("dieFace(%v) = %v, want %v", c.spots, got, c.want)
 		}
 	}
 }

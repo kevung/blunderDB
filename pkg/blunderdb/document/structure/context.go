@@ -25,9 +25,12 @@ import (
 //   - the dice: two dice of one colour whose pips are counted in the image,
 //     confirmed by the text layer beside the diagram: a roll named ("to play
 //     41", "rolls a 65") or a move written out whose steps are those dice
-//     ("2/0 2/1"). The count alone, however clear, is one source; the
-//     player on roll by the dice's colour (the class of checkers they match)
-//     and their half of the board (the right half for the bottom player),
+//     ("2/0 2/1"). Spots merely counted are one source. Two faces read
+//     whole — each die's pips round, of one size, laid out exactly as that
+//     face (dieFace) — are read without the text when the player on roll
+//     agrees, unless the text beside names only other rolls. The player
+//     on roll: the dice's colour (the class of checkers they match) and
+//     their half of the board (the right half for the bottom player),
 //     which must agree. A diagram that draws no dice and whose caption
 //     names them ("Black to play 53", in the text layer or read in the
 //     image) is given that roll and player, each a named doubt: one source.
@@ -322,8 +325,14 @@ func readDice(rd *boardReading, words []Word, prof Profile, env contextEnv, c *C
 		}
 		distinct[s] = true
 	}
+	// Two faces read whole, of one colour and on the half of the player
+	// that colour names, are a reading of their own: they stand unless
+	// the text names only other rolls.
+	faces := a.face && b.face && c.TurnRead
 	switch {
 	case agree >= 2 || (agree == 1 && len(distinct) == 1):
+		c.DiceRead = true
+	case faces && (agree == 1 || len(said) == 0):
 		c.DiceRead = true
 	case len(said) == 0:
 		add("dice", "dice drawn", "dice %d-%d counted in the image, no text confirms them", c.Dice[0], c.Dice[1])

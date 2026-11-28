@@ -274,12 +274,17 @@ n'est lu que recoupé :
   de ce côté ; un carré seul à la face vierge est le videau centré quand le
   document le dessine ainsi, au même endroit, à côté d'au moins trois
   diagrammes, puisqu'un videau possédé porte sa valeur ;
-* les dés, comptés sur l'image et confirmés par le texte voisin : un jet nommé
-  (« to play 41 », « rolls a 65 ») ou un coup écrit dont chaque pas est un dé
-  (« 2/0 2/1 », « 8/5(2) 6/3(2) »), cité deux fois si le texte nomme plusieurs
-  jets ; un mot plus proche d'un autre diagramme est à celui-ci ; le trait, par
-  la couleur des dés et leur moitié du plateau (la droite pour le joueur du
-  bas), qui doivent désigner le même joueur. Sans dés dessinés, une légende qui
+* les dés, lus sur l'image : le trait par leur couleur et leur moitié du
+  plateau (la droite pour le joueur du bas), qui doivent désigner le même
+  joueur ; deux faces lues entières (points ronds, d'une même taille, placés
+  exactement comme sur une face de dé, tournée d'un quart ou non) font le jet,
+  sauf si le texte voisin ne nomme que d'autres jets. Des points seulement
+  comptés (un point mangé par le bord, une disposition qui n'est pas une face)
+  doivent être confirmés par le texte voisin : un jet nommé (« to play 41 »,
+  « rolls a 65 ») ou un coup écrit dont chaque pas est un dé (« 2/0 2/1 »,
+  « 8/5(2) 6/3(2) »), cité deux fois si le texte nomme plusieurs jets ; un mot
+  plus proche d'un autre diagramme est à celui-ci. Un dé que touche la pointe
+  d'une flèche est trouvé comme un autre. Sans dés dessinés, une légende qui
   les nomme (« Black to play 53 », lue dans la couche texte ou, sans couche
   texte, dans l'image) donne le jet et le joueur au trait, chacun en doute : une
   seule source ne certifie rien ;
