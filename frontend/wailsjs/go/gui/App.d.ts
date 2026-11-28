@@ -89,8 +89,6 @@ export function EvaluatePositionImmediate(arg1:domain.Position,arg2:number,arg3:
 
 export function ExportIssuerIdentity(arg1:string):Promise<string>;
 
-export function ExportPaperArchivePDF(arg1:Array<number>,arg2:string):Promise<ingest.ArchiveExport>;
-
 export function FolderWatchStatus():Promise<gui.WatchStatus>;
 
 export function GenerateBearoffQuestion(arg1:race.BearoffRequest):Promise<race.BearoffQuestion>;
@@ -229,8 +227,6 @@ export function SetIssuerName(arg1:string):Promise<domain.IssuerIdentityInfo>;
 
 export function SetLibraryGroupLocked(arg1:number,arg2:boolean):Promise<void>;
 
-export function SheetPDFAvailable():Promise<boolean>;
-
 export function ShowAlert(arg1:string):Promise<void>;
 
 export function ShowQuestionDialog(arg1:string,arg2:string,arg3:Array<string>,arg4:string):Promise<string>;
@@ -298,8 +294,6 @@ export function ViewerCatalogOf(arg1:number):Promise<gui.ViewerCatalog>;
 export function ViewerShow(arg1:number,arg2:number):Promise<gui.ViewerItem>;
 
 export function ViewerSteps(arg1:number,arg2:gui.ViewerSource):Promise<Array<gui.ViewerStep>>;
-
-export function WriteSheetPDF(arg1:string,arg2:string):Promise<void>;
 
 export function YouTubeEmbedURL(arg1:string):Promise<string>;
 

@@ -85,7 +85,17 @@ func pdfCases(t *testing.T) []pdfCase {
 		{name: "list-plain-ru", lang: "ru", list: printsheet.FixtureList(t, 400, nil, false), lopts: printsheet.PositionsOptions{}},
 		{name: "list-long", lang: "fr", list: printsheet.FixtureList(t, 60, map[int]int{12: 9000}, false), lopts: printsheet.PositionsOptions{Analysis: true, Comments: true}},
 		{name: "list-codes", lang: "fr", list: printsheet.FixtureList(t, 330, nil, true), lopts: printsheet.PositionsOptions{Analysis: true, ReimportCode: true}},
+		{name: "list-verso", lang: "fr", list: printsheet.FixtureList(t, 400, nil, false), lopts: printsheet.PositionsOptions{Analysis: true, Verso: true, Comments: true}},
+		{name: "list-verso-long", lang: "fr", list: printsheet.FixtureList(t, 60, map[int]int{12: 9000, 40: 30000}, false), lopts: printsheet.PositionsOptions{Analysis: true, Verso: true, Comments: true}},
+		{name: "list-nocode", lang: "fr", list: noCodeList(t), lopts: printsheet.PositionsOptions{Analysis: true, ReimportCode: true}},
 	}
+}
+
+// noCodeList is a list asked for its codes that could not be coded.
+func noCodeList(t *testing.T) *printsheet.PositionList {
+	l := printsheet.FixtureList(t, 30, nil, false)
+	l.CodeErr = "position 3: too large"
+	return l
 }
 
 func openDB(t *testing.T, files ...string) (*database.Database, []int64) {
@@ -119,7 +129,7 @@ func render(t *testing.T, c pdfCase, fonts pdfgo.Fonts) (page, pdf []byte, rep p
 		o := printsheet.DefaultMatchOptions()
 		o.Language = c.lang
 		start = time.Now()
-		pdf, rep, err = database.MatchSheetPDFGo(context.Background(), db, ids, o, fonts)
+		pdf, rep, err = database.MatchSheetPDF(context.Background(), db, ids, o)
 		took = time.Since(start)
 		if err != nil {
 			t.Fatal(err)
@@ -170,7 +180,7 @@ func TestPDFGoNothingOffPage(t *testing.T) {
 			}
 			for i, o := range rep.Overflow {
 				if o {
-					t.Errorf("page %d of %d: content past the bottom edge (body %.2f pt)", i+1, rep.Pages, rep.BodyPt[i])
+					t.Errorf("page %d of %d: content past the bottom or right margin (body %.2f pt)", i+1, rep.Pages, rep.BodyPt[i])
 				}
 			}
 		})
@@ -199,7 +209,7 @@ func TestPDFGoArchiveRoundTrip(t *testing.T) {
 		return pngs
 	}
 	t.Run("archive", func(t *testing.T) {
-		pdf, exp, err := database.PaperArchivePDFGo(context.Background(), src, nil, "Club de test", pdfgo.DefaultFonts())
+		pdf, exp, _, err := database.PaperArchivePDF(context.Background(), src, nil, "Club de test")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -220,7 +230,7 @@ func TestPDFGoArchiveRoundTrip(t *testing.T) {
 	})
 	t.Run("match sheet", func(t *testing.T) {
 		o := printsheet.DefaultMatchOptions()
-		pdf, _, err := database.MatchSheetPDFGo(context.Background(), src, ids[2:], o, pdfgo.DefaultFonts())
+		pdf, _, err := database.MatchSheetPDF(context.Background(), src, ids[2:], o)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -293,7 +303,7 @@ func TestPDFGoCompare(t *testing.T) {
 			t.Fatal(err)
 		}
 		start := time.Now()
-		pdf, _, err := database.PaperArchivePDFGo(context.Background(), db, nil, "Club de test", fonts)
+		pdf, _, _, err := database.PaperArchivePDF(context.Background(), db, nil, "Club de test")
 		if err != nil {
 			t.Fatal(err)
 		}

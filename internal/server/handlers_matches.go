@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet/pdfgo"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -29,10 +31,28 @@ type matchSheetReq struct {
 	MatchIDs []int64 `json:"matchIds"`
 	// Options absent is DefaultMatchOptions, as in the other two modes.
 	Options *printsheet.MatchOptions `json:"options,omitempty"`
+	// Format "pdf" asks for the PDF the desktop app prints instead of the
+	// HTML page.
+	Format string `json:"format,omitempty"`
 }
 
+// matchSheetResp carries the HTML page, or with format "pdf" the PDF
+// (base64 in JSON), its reimport codes attached.
 type matchSheetResp struct {
-	HTML string `json:"html"`
+	HTML string `json:"html,omitempty"`
+	PDF  []byte `json:"pdf,omitempty"`
+}
+
+// sheetFormat reads the format of a printed sheet: "" or "html" the page,
+// "pdf" the PDF.
+func sheetFormat(f string) (pdf bool, err error) {
+	switch f {
+	case "", "html":
+		return false, nil
+	case "pdf":
+		return true, nil
+	}
+	return false, fmt.Errorf("format %q: want html or pdf: %w", f, storage.ErrInvalid)
 }
 
 // positionSheetReq is the body of positions.sheet: the list (ids, a query or
@@ -41,6 +61,8 @@ type positionSheetReq struct {
 	printsheet.PositionSource
 	// Options absent is DefaultPositionsOptions, as in the other two modes.
 	Options *printsheet.PositionsOptions `json:"options,omitempty"`
+	// Format as in matches.sheet.
+	Format string `json:"format,omitempty"`
 }
 
 type matchCommentReq struct {
@@ -159,6 +181,14 @@ func (s *Server) matchRoutes() []route {
 			if req.Options != nil {
 				o = *req.Options
 			}
+			pdf, err := sheetFormat(req.Format)
+			if err != nil {
+				return matchSheetResp{}, err
+			}
+			if pdf {
+				doc, _, err := pdfgo.Matches(ctx, s.opts.Storage, scope, req.MatchIDs, o)
+				return matchSheetResp{PDF: doc}, err
+			}
 			page, err := printsheet.BuildMatches(ctx, s.opts.Storage, scope, req.MatchIDs, o)
 			return matchSheetResp{HTML: string(page)}, err
 		})},
@@ -168,6 +198,14 @@ func (s *Server) matchRoutes() []route {
 			o := printsheet.DefaultPositionsOptions()
 			if req.Options != nil {
 				o = *req.Options
+			}
+			pdf, err := sheetFormat(req.Format)
+			if err != nil {
+				return matchSheetResp{}, err
+			}
+			if pdf {
+				doc, _, err := pdfgo.Positions(ctx, s.opts.Storage, scope, req.PositionSource, o)
+				return matchSheetResp{PDF: doc}, err
 			}
 			page, err := printsheet.BuildPositions(ctx, s.opts.Storage, scope, req.PositionSource, o)
 			return matchSheetResp{HTML: string(page)}, err

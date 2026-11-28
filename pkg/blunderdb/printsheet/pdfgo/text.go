@@ -1,13 +1,18 @@
 package pdfgo
 
 import (
+	"bytes"
+	"compress/gzip"
 	_ "embed"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/signintech/gopdf"
 	"golang.org/x/image/font"
@@ -16,34 +21,54 @@ import (
 )
 
 // Fonts are the TrueType faces a sheet is drawn with. A face missing a glyph
-// hands it to CJK when there is one, as a browser falls back on a system
-// font; Archive is the face of the paper archive page (sans-serif there).
+// hands it to CJK, as a browser falls back on a system font; a glyph no face
+// holds prints as its code point (U+XXXX), never as an empty box. Archive is
+// the face of the paper archive page (sans-serif there).
 type Fonts struct {
 	Regular, Bold, Italic, Mono, CJK, Archive []byte
 }
 
+// The faces are embedded gzipped: they are most of what printing adds to
+// the binary, and gzip halves them.
 var (
-	//go:embed fonts/LiberationSans-Regular.ttf
+	//go:embed fonts/LiberationSans-Regular.ttf.gz
 	liberationRegular []byte
-	//go:embed fonts/LiberationSans-Bold.ttf
+	//go:embed fonts/LiberationSans-Bold.ttf.gz
 	liberationBold []byte
-	//go:embed fonts/LiberationSans-Italic.ttf
+	//go:embed fonts/LiberationSans-Italic.ttf.gz
 	liberationItalic []byte
-	//go:embed fonts/DejaVuSansMono-Bold.ttf
+	//go:embed fonts/DejaVuSansMono-Bold.ttf.gz
 	dejaVuMono []byte
+	//go:embed fonts/NotoSansJP-Regular-JIS.ttf.gz
+	notoSansJP []byte
+
+	defaultFonts = sync.OnceValue(func() Fonts {
+		return Fonts{Regular: gunzip(liberationRegular), Bold: gunzip(liberationBold), Italic: gunzip(liberationItalic),
+			Mono: gunzip(dejaVuMono), CJK: gunzip(notoSansJP)}
+	})
 )
 
-// DefaultFonts are the embedded faces — Liberation Sans (SIL OFL), the face
-// the browser prints the sheets in on Linux, and DejaVu Sans Mono for the
-// ArkIDs: Latin, Greek and Cyrillic,
-// no CJK.
-func DefaultFonts() Fonts {
-	return Fonts{Regular: liberationRegular, Bold: liberationBold, Italic: liberationItalic, Mono: dejaVuMono}
+func gunzip(b []byte) []byte {
+	r, err := gzip.NewReader(bytes.NewReader(b))
+	if err != nil {
+		panic("pdfgo: embedded face: " + err.Error())
+	}
+	out, err := io.ReadAll(r)
+	if err != nil {
+		panic("pdfgo: embedded face: " + err.Error())
+	}
+	return out
 }
 
-// FontsFromDir reads sans.ttf, sans-bold.ttf, sans-italic.ttf, mono-bold.ttf
-// and, when present, cjk.ttf and archive.ttf from dir; a missing face keeps
-// its default.
+// DefaultFonts are the embedded faces: Liberation Sans (SIL OFL), the face
+// the browser printed the sheets in on Linux, for Latin, Greek and Cyrillic;
+// DejaVu Sans Mono for the ArkIDs; Noto Sans JP (SIL OFL) for Japanese, cut
+// down to the kana, the kanji of JIS X 0208 levels 1 and 2, its symbols and
+// the full-width forms. Japanese bold falls back on the regular weight.
+func DefaultFonts() Fonts { return defaultFonts() }
+
+// FontsFromDir reads sans.ttf, sans-bold.ttf, sans-italic.ttf, mono-bold.ttf,
+// cjk.ttf and archive.ttf from dir; a missing face keeps its default.
 func FontsFromDir(dir string) (Fonts, error) {
 	f := DefaultFonts()
 	for name, dst := range map[string]*[]byte{"sans.ttf": &f.Regular, "sans-bold.ttf": &f.Bold, "sans-italic.ttf": &f.Italic,
@@ -94,6 +119,9 @@ type writer struct {
 	curF   face
 	curS   float64
 	maxY   float64 // the lowest point drawn on the current page
+	maxX   float64 // the rightmost end of a text drawn on the current page
+	// missing holds the characters no face holds, printed as substitutes.
+	missing map[rune]bool
 }
 
 type wkey struct {
@@ -158,22 +186,38 @@ type run struct {
 	f    face
 }
 
-// runs splits s where a glyph falls back to the CJK face.
+// runs splits s where a glyph falls back to the CJK face, and writes a
+// glyph no face holds as its substitute, noted in missing.
 func (w *writer) runs(f face, s string) []run {
 	var out []run
 	var b strings.Builder
 	cur := f
 	for _, r := range s {
-		g := f
-		if !w.has(f, r) && w.fonts[fCJK] != nil && w.has(fCJK, r) {
+		g, sub := f, ""
+		switch {
+		case w.has(f, r):
+		case w.fonts[fCJK] != nil && w.has(fCJK, r):
 			g = fCJK
+		default:
+			sub = substitute(r)
+			if w.missing == nil {
+				w.missing = map[rune]bool{}
+			}
+			w.missing[r] = true
+			if sub == "" {
+				continue
+			}
 		}
 		if g != cur && b.Len() > 0 {
 			out = append(out, run{b.String(), cur})
 			b.Reset()
 		}
 		cur = g
-		b.WriteRune(r)
+		if sub != "" {
+			b.WriteString(sub)
+		} else {
+			b.WriteRune(r)
+		}
 	}
 	if b.Len() > 0 {
 		out = append(out, run{b.String(), cur})
@@ -214,6 +258,7 @@ func (w *writer) text(f face, sizePt float64, gray uint8, x, baseline float64, s
 		_ = w.gp.Text(r.text)
 		x += w.width(r.f, sizePt, r.text)
 	}
+	w.maxX = max(w.maxX, x)
 	w.mark(baseline + w.desc[f]*sizePt*ptMM)
 }
 
@@ -324,6 +369,12 @@ func (w *writer) tokens(spans []span, fs float64) []token {
 			case isCJK(r):
 				flush()
 				emit(string(r), false, true)
+			case r == '-' && b.Len() > 0 && unicode.IsLetter(lastRune(b.String())):
+				// A line may break after the hyphen of a compound word, as
+				// the browser breaks "Maximilian-Alexander".
+				b.WriteRune(r)
+				flush()
+				prevBreak = true
 			default:
 				b.WriteRune(r)
 			}
@@ -413,7 +464,46 @@ func (w *writer) para(spans []span, fs, width float64) para {
 	if len(spans) == 0 {
 		return para{fs: fs, lh: 1.2 * fs * ptMM}
 	}
-	return para{lines: wrap(w.tokens(spans, fs), width), fs: fs, lh: 1.2 * fs * ptMM, f: fReg}
+	return para{lines: wrap(w.splitWide(w.tokens(spans, fs), fs, width), width), fs: fs, lh: 1.2 * fs * ptMM, f: fReg}
+}
+
+// splitWide cuts a word wider than width wherever it must, as the style
+// sheet's overflow-wrap does: a long name in a narrow column wraps rather
+// than running past the margin, off the paper.
+func (w *writer) splitWide(toks []token, fs, width float64) []token {
+	var out []token
+	for _, t := range toks {
+		if t.w <= width+1e-6 || t.space || t.sp.badge > 0 || utf8.RuneCountInString(t.sp.text) < 2 {
+			out = append(out, t)
+			continue
+		}
+		size := t.sp.size(fs)
+		first := true
+		rest := []rune(t.sp.text)
+		for len(rest) > 0 {
+			n := 1
+			for n < len(rest) && w.width(t.sp.f, size, string(rest[:n+1])) <= width {
+				n++
+			}
+			sp := t.sp
+			sp.text = string(rest[:n])
+			tok := token{sp: sp, w: w.width(sp.f, size, sp.text), brk: true}
+			if first {
+				tok.brk, tok.force = t.brk, t.force
+				tok.w += sp.ml * size * ptMM
+			} else {
+				tok.sp.ml = 0
+			}
+			out = append(out, tok)
+			rest, first = rest[n:], false
+		}
+	}
+	return out
+}
+
+func lastRune(s string) rune {
+	r, _ := utf8.DecodeLastRuneInString(s)
+	return r
 }
 
 func (p para) height() float64 { return float64(len(p.lines)) * p.lh }

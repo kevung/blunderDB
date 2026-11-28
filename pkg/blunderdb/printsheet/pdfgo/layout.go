@@ -1,6 +1,10 @@
 package pdfgo
 
-import "github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
+import (
+	"slices"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
+)
 
 // Geometry of a sheet (the .sheet rule of the style sheet), in mm.
 const (
@@ -128,19 +132,34 @@ func fitsAtMin(content func(fs float64) []box) bool {
 	return stackHeight(content(printsheet.MinBodyPt)) <= availH+1e-6
 }
 
-// Report is what the layout decided, for the comparison with the browser.
+// Report is what the layout decided, page by page.
 type Report struct {
 	Pages    int
 	BodyPt   []float64 // the body size of each page
-	Overflow []bool    // a page whose content goes past its bottom edge
+	Overflow []bool    // a page whose text goes past its bottom or right margin
+	// Substituted lists the characters no face holds, printed as their
+	// substitute (romanized Hangul, a code point).
+	Substituted []rune
+}
+
+// finish writes the document out and notes in rep what it substituted.
+func (w *writer) finish(rep *Report) ([]byte, error) {
+	for r := range w.missing {
+		rep.Substituted = append(rep.Substituted, r)
+	}
+	slices.Sort(rep.Substituted)
+	return w.gp.GetBytesPdfReturnErr()
 }
 
 // page draws a sheet's content at fs and records it.
 func (w *writer) page(rep *Report, fs float64, content []box, after func()) {
 	w.gp.AddPage()
-	w.maxY = 0
+	w.maxY, w.maxX = 0, 0
 	stack(content).draw(padX, padY)
-	rep.Overflow = append(rep.Overflow, w.maxY > pageH-padY+0.05)
+	// A line laid to the column's width can end a fraction of a millimetre
+	// past it, the sum of its words' advances rounded; a millimetre is well
+	// inside the margin, a word running off the paper is not.
+	rep.Overflow = append(rep.Overflow, w.maxY > pageH-padY+0.05 || w.maxX > pageW-padX+1)
 	if after != nil {
 		after()
 	}

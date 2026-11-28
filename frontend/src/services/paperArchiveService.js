@@ -1,7 +1,7 @@
 import { SaveBoardImageDialog, OpenPaperArchiveDialog, StartPaperArchiveExport, StartPaperArchiveImport, IsBlunderDBArchive } from '../../wailsjs/go/gui/App.js';
 import { runLongOp } from './longOpService.js';
 import { setStatusBarMessage } from './databaseService.js';
-import { openPage, sheetPDFAvailable, pdfName } from './printService.js';
+import { openPage, pdfName } from './printService.js';
 import { logger } from '../utils/logger.js';
 import { tMsg } from '../i18n';
 import { matchListStore } from '../stores/matchListStore.js';
@@ -12,8 +12,8 @@ import { matchListStore } from '../stores/matchListStore.js';
 // ferme dès le lancement (`onLaunch`), l'issue s'écrit dans la barre d'état.
 
 /**
- * Écrit l'archive des matchs (aucun : toute la bibliothèque) en PDF — en page
- * HTML là où ce rendu manque —, là où l'utilisateur le choisit, puis l'ouvre.
+ * Écrit l'archive des matchs (aucun : toute la bibliothèque) en PDF, là où
+ * l'utilisateur le choisit, puis l'ouvre.
  * @param {number[]} matchIds
  * @param {{ onLaunch?: () => void }} [hooks] appelé une fois la tâche lancée
  * @returns {Promise<string|null>} le chemin écrit, ou null.
@@ -21,8 +21,7 @@ import { matchListStore } from '../stores/matchListStore.js';
 export async function exportPaperArchive(matchIds, hooks = {}) {
     try {
         const name = matchIds.length === 1 ? `blunderdb-archive-${matchIds[0]}.html` : 'blunderdb-archive.html';
-        const pdf = await sheetPDFAvailable();
-        const path = await SaveBoardImageDialog(pdf ? 'pdf' : 'html', pdf ? pdfName(name) : name);
+        const path = await SaveBoardImageDialog('pdf', pdfName(name));
         if (!path) return null;
         setStatusBarMessage(tMsg('paperArchive.exporting'));
         const outcome = await runLongOp('paper-archive', async () => {

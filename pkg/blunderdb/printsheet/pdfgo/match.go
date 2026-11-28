@@ -36,7 +36,7 @@ func MatchPDF(sheets []*printsheet.MatchSheet, o printsheet.MatchOptions, fonts 
 		code = append(code, ms.Code...)
 	}
 	w.gp.SetInfo(gopdfInfo("blunderDB · " + printsheet.Label(c, "title")))
-	pdf, err := w.gp.GetBytesPdfReturnErr()
+	pdf, err := w.finish(&rep)
 	if err != nil {
 		return nil, rep, err
 	}

@@ -119,8 +119,9 @@ par ``/v1/matches.repair``, le fichier source envoyé dans la requête.
 
 **match sheet** — Écrit la feuille de match imprimable, celle de l'action
 *Imprimer…* du panneau Match (:ref:`Imprimer… <feuille_match>`) : une feuille A4 par match,
-dans un seul fichier HTML autonome que le navigateur imprime ou enregistre en
-PDF. ``--match`` prend un ou plusieurs identifiants séparés par des virgules,
+en PDF quand ``--output`` finit par ``.pdf`` (le PDF de l'interface, codes de
+réimport joints), sinon dans un seul fichier HTML autonome que le navigateur
+imprime. ``--match`` prend un ou plusieurs identifiants séparés par des virgules,
 100 au plus (au-delà, la commande refuse et n'écrit rien, comme le serveur) ;
 sans ``--output``, la page sort sur la sortie standard. ``--lang`` choisit la
 langue de la feuille, ``--player`` le joueur pour qui elle est imprimée (par
@@ -129,17 +130,18 @@ défaut le joueur principal s'il a joué, sinon le joueur 1).
 (désactivé par défaut) ; ``--analysis``, ``--comments`` et ``--reimport-code``
 sont actifs par défaut et se coupent par ``=false`` ; ``--expanded`` écrit les
 ArkID sous leur forme développée. Rien n'est écrit dans la base. Le serveur la
-sert par ``/v1/matches.sheet``, qui rend la page dans le champ ``html`` ; sans
+sert par ``/v1/matches.sheet``, qui rend la page dans le champ ``html``, ou avec
+``"format": "pdf"`` le PDF, en base64, dans le champ ``pdf`` ; sans
 ``options``, ou pour les choix qu'un objet ``options`` ne nomme pas, il prend
 les mêmes défauts que la commande.
 
 .. code-block:: bash
 
-   ./blunderdb match sheet --db <chemin> --match <ID>[,<ID>...] [--output <fichier.html>] [--lang fr] [--player <nom>] [--opponent-blunders] [--analysis=false] [--comments=false] [--expanded] [--reimport-code=false]
+   ./blunderdb match sheet --db <chemin> --match <ID>[,<ID>...] [--output <fichier.pdf|fichier.html>] [--lang fr] [--player <nom>] [--opponent-blunders] [--analysis=false] [--comments=false] [--expanded] [--reimport-code=false]
 
 .. code-block:: bash
 
-   ./blunderdb match sheet --db base.db --match 12 --lang fr --output feuille.html
+   ./blunderdb match sheet --db base.db --match 12 --lang fr --output feuille.pdf
    ./blunderdb match sheet --db base.db --match 12,15 --opponent-blunders --reimport-code=false
 
 tournament — Lire un tournoi dirigé

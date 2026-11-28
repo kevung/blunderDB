@@ -130,13 +130,33 @@ dépasse le bas de sa page.
 - **Gras japonais** : il retombe sur la graisse Regular. WebKit fait de même avec
   NotoSansCJKkr-Regular.
 
-## Ce qui n'est pas fait
+## Suite : mise en production (ADR-0122)
 
-- Le verso des listes (réponses au dos) : `ListPDF` refuse l'option.
-- Le bloc « pas de code » d'une liste.
-- Le câblage : l'interface imprime aujourd'hui une page HTML (`WriteSheetPDF(path, page)`). Le
-  pur Go demande de passer les identifiants et les options à la place. Restent aussi la CLI et
-  le serveur, puis la documentation.
+Le pur Go remplace l'impression WebKitGTK partout (GUI, CLI `--output *.pdf`, serveur
+`"format": "pdf"`) ; `internal/gui/sheet_pdf_linux*.go` et le tag `sheetpdftest` sont retirés,
+si bien que `compare.sh` ne peut plus produire la référence (garder un commit antérieur pour
+une comparaison).
+
+- **Verso des listes** : porté du script (chaque page de positions suivie de ses réponses, une
+  réponse trop longue reprise au recto suivant). Contre WebKit sur 400 positions : 4 pages des
+  deux côtés, mêmes coupures (1-100, 101-200…). WebKit y ajoute 3 pages blanches, ce qui casse
+  l'appariement recto verso. Une réponse de 30 000 caractères fait dépasser à WebKit son délai.
+- **Bloc « pas de code »** : sur la première page, après les lignes, comme le script.
+- **Écart list-long, compris** : instrumenté dans WebKit, la ligne longue mesure 9 px (son
+  premier fragment dans les colonnes CSS) et la hauteur du bloc `.dl.two` reste à 1 273 px
+  quand le script vide le commentaire : WebKit ne recalcule pas la hauteur des colonnes après
+  la mutation. `long()` répond donc faux en page 1, et `split()` croit qu'aucun préfixe ne
+  tient en page 2 : la ligne y reste seule et tout le commentaire part en page 3. C'est un
+  défaut du moteur ; le pur Go fait ce que le script veut (coupe en page 1, suite en page 2).
+- **Dérive des pages 2-3** : aucun défaut visible (mêmes coupures, mêmes corps) ; le pur Go
+  est désormais la référence.
+- **Défaut trouvé en généralisant** : un nom long sans espace (« Hohenzollern-Sigmaringen »)
+  dépassait la marge droite de 14,7 mm, donc la feuille. Le test « rien hors page » contrôle
+  maintenant la marge droite ; un mot se coupe après un trait d'union, sinon où il faut.
+- **Polices** : Noto Sans JP instanciée à 400 puis réduite (kana, JIS X 0208 entier, formes
+  pleine chasse : 7 080 glyphes, 2,19 Mo) ; toutes les polices sont embarquées en gzip
+  (2,15 Mo contre 3,77). Surcoût : application +3,1 Mo, `cmd/serve` +2,8 Mo.
+- **Repli** : coréen romanisé, autre écriture en `[U+XXXX]`, listé dans `Report.Substituted`.
 
 ## Avis
 

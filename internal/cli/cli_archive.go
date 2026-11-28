@@ -10,6 +10,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet/pdfgo"
 )
 
 // runArchive handles the archive command: the paper archive of matches
@@ -59,7 +60,7 @@ func (cli *CLI) printArchiveUsage() {
 	fmt.Fprintln(out, "and reads them back from the page or from a scan or photograph of it.")
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "Sub-commands:")
-	fmt.Fprintln(out, "  export  Write matches as a printable HTML archive page")
+	fmt.Fprintln(out, "  export  Write matches as a printable archive (PDF or HTML page)")
 	fmt.Fprintln(out, "  import  Import the matches of archive pages, scans or photographs")
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "Use 'blunderdb archive <sub-command> --help' for the options of a sub-command.")
@@ -81,14 +82,16 @@ func (cli *CLI) archiveFlagSet(sub, args, summary string, examples ...string) *f
 
 func (cli *CLI) runArchiveExport(args []string) error {
 	fs := cli.archiveFlagSet("export", "",
-		"Write matches as a self-contained HTML page of A4 sheets of QR codes (error correction M):\n"+
-			"one match a code when it fits, a parity code every five that rebuilds one unreadable code,\n"+
-			"a white gutter on both fold lines. The matches are embedded too, so the page imports without\n"+
-			"reading a code. Analyses are not archived: they are computed again after an import.",
+		"Write matches as A4 sheets of QR codes (error correction M), a PDF when --output ends in\n"+
+			".pdf, a self-contained HTML page otherwise: one match a code when it fits, a parity code\n"+
+			"every five that rebuilds one unreadable code, a white gutter on both fold lines. The matches\n"+
+			"are embedded too (attached to the PDF), so the file imports without reading a code.\n"+
+			"Analyses are not archived: they are computed again after an import.",
+		"blunderdb archive export --db database.db --output archive.pdf",
 		"blunderdb archive export --db database.db --output archive.html",
 		"blunderdb archive export --db database.db --match 12,15 --output archive.html --origin \"Club de Lyon\"")
 	dbPath := fs.String("db", "", "Path to the database file (required)")
-	output := fs.String("output", "", "Path of the HTML page to write (required)")
+	output := fs.String("output", "", "Path of the file to write: a .pdf is drawn as a PDF, any other as the HTML page (required)")
 	matches := fs.String("match", "", "Comma-separated match ids (default: the whole library)")
 	origin := fs.String("origin", "", "Origin line printed at the foot of each sheet")
 	format := fs.String("format", "text", "Output format: text or json")
@@ -113,6 +116,12 @@ func (cli *CLI) runArchiveExport(args []string) error {
 		ctx, end := withTerminalProgress(ctx, "archive")
 		defer end()
 		var err error
+		if isPDFPath(*output) {
+			var rep pdfgo.Report
+			page, res, rep, err = database.PaperArchivePDF(ctx, cli.db, ids, *origin)
+			warnSubstituted(rep)
+			return err
+		}
 		page, res, err = database.PaperArchivePageCtx(ctx, cli.db, ids, *origin)
 		return err
 	})

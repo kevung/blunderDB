@@ -3,7 +3,6 @@ package gui
 import (
 	"context"
 	"errors"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -112,11 +111,8 @@ func (a *App) StartPaperArchiveExport(matchIDs []int64, path string) int64 {
 		if err != nil {
 			return nil, err
 		}
-		page, res, err := database.PaperArchivePageCtx(ctx, db, matchIDs, "")
+		res, err := paperArchive(ctx, db, matchIDs, path, pdf)
 		if err != nil {
-			return nil, err
-		}
-		if err := writeSheet(ctx, path, page, pdf); err != nil {
 			return nil, err
 		}
 		return PaperArchiveExportResult{PaperArchiveExport: res, Path: path}, nil
@@ -144,11 +140,18 @@ func (a *App) StartMatchSheet(matchIDs []int64, opts database.MatchSheetOptions,
 		if err != nil {
 			return nil, err
 		}
-		page, err := database.MatchSheetHTMLCtx(ctx, db, matchIDs, opts)
+		var data []byte
+		if pdf {
+			data, _, err = database.MatchSheetPDF(ctx, db, matchIDs, opts)
+		} else {
+			var page string
+			page, err = database.MatchSheetHTMLCtx(ctx, db, matchIDs, opts)
+			data = []byte(page)
+		}
 		if err != nil {
 			return nil, err
 		}
-		return SheetResult{Path: path}, writeSheet(ctx, path, []byte(page), pdf)
+		return SheetResult{Path: path}, writeFile(ctx, path, data)
 	})
 }
 
@@ -160,11 +163,18 @@ func (a *App) StartPositionSheet(src database.PositionSheetSource, opts database
 		if err != nil {
 			return nil, err
 		}
-		page, err := database.PositionSheetHTMLCtx(ctx, db, src, opts)
+		var data []byte
+		if pdf {
+			data, _, err = database.PositionSheetPDF(ctx, db, src, opts)
+		} else {
+			var page string
+			page, err = database.PositionSheetHTMLCtx(ctx, db, src, opts)
+			data = []byte(page)
+		}
 		if err != nil {
 			return nil, err
 		}
-		return SheetResult{Path: path}, writeSheet(ctx, path, []byte(page), pdf)
+		return SheetResult{Path: path}, writeFile(ctx, path, data)
 	})
 }
 
@@ -180,16 +190,4 @@ func checkSheetPath(path string) (pdf bool, err error) {
 		return false, nil
 	}
 	return false, newGUIError(CodeInvalid, "not a PDF or HTML path: "+path)
-}
-
-// writeSheet writes page at path, rendered to PDF when pdf; a cancel that
-// came before the write leaves no file.
-func writeSheet(ctx context.Context, path string, page []byte, pdf bool) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if pdf {
-		return writeSheetPDF(ctx, path, page)
-	}
-	return os.WriteFile(path, page, 0o644)
 }

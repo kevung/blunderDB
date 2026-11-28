@@ -10,7 +10,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 const StartMatchSheet = vi.fn((/** @type {any[]} */ ..._a) => Promise.resolve(1));
-const SaveBoardImageDialog = vi.fn((/** @type {any[]} */ ..._a) => Promise.resolve('/tmp/feuille.html'));
+const SaveBoardImageDialog = vi.fn((/** @type {any[]} */ ..._a) => Promise.resolve('/tmp/feuille.pdf'));
 const OpenLocalPage = vi.fn((/** @type {any[]} */ ..._a) => Promise.resolve(undefined));
 
 vi.mock('../services/longOpService.js', () => ({
@@ -37,14 +37,14 @@ describe('printMatchSheet', () => {
 
     test('passe les matchs, les choix et la langue, enregistre puis ouvre la feuille', async () => {
         const path = await printMatchSheet([4, 9], { ...DEFAULT_SHEET_OPTIONS, opponentBlunders: true });
-        expect(path).toBe('/tmp/feuille.html');
+        expect(path).toBe('/tmp/feuille.pdf');
         const [ids, opts, out] = /** @type {any[]} */ (StartMatchSheet.mock.calls[0]);
         expect(ids).toEqual([4, 9]);
         expect(opts.opponentBlunders).toBe(true);
         expect(typeof opts.language).toBe('string');
-        expect(SaveBoardImageDialog).toHaveBeenCalledWith('html', 'blunderdb-matchs-2.html');
-        expect(out).toBe('/tmp/feuille.html');
-        expect(OpenLocalPage).toHaveBeenCalledWith('/tmp/feuille.html');
+        expect(SaveBoardImageDialog).toHaveBeenCalledWith('pdf', 'blunderdb-matchs-2.pdf');
+        expect(out).toBe('/tmp/feuille.pdf');
+        expect(OpenLocalPage).toHaveBeenCalledWith('/tmp/feuille.pdf');
     });
 
     test('une boîte d’enregistrement annulée n’écrit ni n’ouvre rien', async () => {

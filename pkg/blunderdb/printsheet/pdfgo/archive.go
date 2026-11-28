@@ -100,7 +100,7 @@ func ArchivePDF(title, origin string, codes []arkqr.Code, fonts Fonts) ([]byte, 
 		rep.Overflow = append(rep.Overflow, w.maxY > pageH)
 	}
 	w.gp.SetInfo(gopdfInfo(title))
-	pdf, err := w.gp.GetBytesPdfReturnErr()
+	pdf, err := w.finish(&rep)
 	if err != nil {
 		return nil, rep, err
 	}

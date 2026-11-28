@@ -20,27 +20,14 @@ const codeModuleMM = 0.33
 // BuildMatches writes the sheets of matches, one per match, as one printable
 // document. It writes nothing to the library.
 func BuildMatches(ctx context.Context, s storage.Storage, scope string, ids []int64, o MatchOptions) ([]byte, error) {
-	if len(ids) == 0 {
-		return nil, fmt.Errorf("no match to print: %w", storage.ErrInvalid)
-	}
-	if len(ids) > MaxMatches {
-		return nil, fmt.Errorf("%d matches to print, at most %d at once: %w", len(ids), MaxMatches, storage.ErrInvalid)
+	sheets, err := ReadMatches(ctx, s, scope, ids, o)
+	if err != nil {
+		return nil, err
 	}
 	lang, c := catalogue(o.Language)
 	var docs []string
 	var code []arkqr.Frame
-	for i, id := range ids {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		progress.Report(ctx, i, len(ids))
-		ms, err := ReadMatch(ctx, s, scope, id, o)
-		if err != nil {
-			if errors.Is(err, storage.ErrNotFound) {
-				return nil, fmt.Errorf("match %d: %w", id, err)
-			}
-			return nil, err
-		}
+	for _, ms := range sheets {
 		doc, err := RenderMatch(ms, o, c)
 		if err != nil {
 			return nil, err
@@ -53,6 +40,35 @@ func BuildMatches(ctx context.Context, s storage.Storage, scope string, ids []in
 		tail = arkqr.EmbedFrames(code)
 	}
 	return Document(lang, "blunderDB · "+label(c, "title"), docs, tail), nil
+}
+
+// ReadMatches reads the sheet of each match of ids, in their order: what
+// BuildMatches renders as HTML and package pdfgo draws as PDF. Cancelling
+// ctx stops it between two matches, and a progress.Func in ctx hears one
+// unit a match read.
+func ReadMatches(ctx context.Context, s storage.Storage, scope string, ids []int64, o MatchOptions) ([]*MatchSheet, error) {
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("no match to print: %w", storage.ErrInvalid)
+	}
+	if len(ids) > MaxMatches {
+		return nil, fmt.Errorf("%d matches to print, at most %d at once: %w", len(ids), MaxMatches, storage.ErrInvalid)
+	}
+	sheets := make([]*MatchSheet, 0, len(ids))
+	for i, id := range ids {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		progress.Report(ctx, i, len(ids))
+		ms, err := ReadMatch(ctx, s, scope, id, o)
+		if err != nil {
+			if errors.Is(err, storage.ErrNotFound) {
+				return nil, fmt.Errorf("match %d: %w", id, err)
+			}
+			return nil, err
+		}
+		sheets = append(sheets, ms)
+	}
+	return sheets, nil
 }
 
 // RenderMatch writes one match's sheet in the labels c.

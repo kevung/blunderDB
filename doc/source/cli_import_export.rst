@@ -297,12 +297,15 @@ depuis un scan ou une photo de la feuille.
 
 .. code-block:: bash
 
+   ./blunderdb archive export --db base.db --output archive.pdf
    ./blunderdb archive export --db base.db --output archive.html
    ./blunderdb archive export --db base.db --match 12,15 --output archive.html --origin "Club de Lyon"
    ./blunderdb archive import --db autre.db archive.html
    ./blunderdb archive import --db autre.db feuille1.jpg feuille2.png
 
-``export`` écrit une page HTML autonome, à imprimer : chaque match tient en
+``export`` écrit le PDF de l'interface quand ``--output`` finit par ``.pdf``,
+sinon une page HTML autonome, à imprimer ; le serveur rend l'un ou l'autre par
+``/v1/exports.archive`` (``"format": "pdf"``). Chaque match tient en
 général dans un seul code (environ 250 octets pour un match en 7 points), un
 code plus long est coupé en plusieurs. Les pages imprimées par les versions
 antérieures (format 1, environ un tiers d'octets de plus) se lisent toujours. Chaque code porte l'identifiant de
@@ -355,8 +358,10 @@ sheet — Liste de positions imprimable
 
 Écrit la liste imprimable de l'interface (:ref:`liste_imprimable`) : toute une
 recherche, une collection ou une liste d'identifiants, une ligne par position,
-dans un seul fichier HTML autonome que le navigateur imprime ou enregistre en
-PDF. Il faut une seule source : ``--query`` (une recherche dans la grammaire de
+en PDF quand ``--output`` finit par ``.pdf`` (le PDF de l'interface, réponses au
+verso comprises), sinon dans un seul fichier HTML autonome que le navigateur
+imprime ; le serveur rend l'un ou l'autre par ``/v1/positions.sheet``
+(``"format": "pdf"``). Il faut une seule source : ``--query`` (une recherche dans la grammaire de
 la barre de commande, voir ``search --query-help``), ``--collection`` (une
 collection vivante est résolue par sa requête) ou ``--ids`` (des identifiants
 séparés par des virgules, dans leur ordre). Chaque ligne donne le numéro,
@@ -384,13 +389,13 @@ position y coûte environ 13 octets : son ArkID, sans analyse ni commentaire.
 
 .. code-block:: bash
 
-   ./blunderdb sheet --db <chemin> (--query <requête> | --collection <ID> | --ids <ID>[,<ID>...]) [--output <fichier.html>] [--lang fr] [--title <titre>] [--analysis=false] [--verso] [--comments=false] [--expanded] [--reimport-code]
+   ./blunderdb sheet --db <chemin> (--query <requête> | --collection <ID> | --ids <ID>[,<ID>...]) [--output <fichier.pdf|fichier.html>] [--lang fr] [--title <titre>] [--analysis=false] [--verso] [--comments=false] [--expanded] [--reimport-code]
 
 .. code-block:: bash
 
    ./blunderdb sheet --db base.db --query 'E>80' --lang fr --output blunders.html
    ./blunderdb sheet --db base.db --collection 3 --verso --comments=false
-   ./blunderdb sheet --db base.db --query 'E>80' --reimport-code --output blunders.html
+   ./blunderdb sheet --db base.db --query 'E>80' --reimport-code --output blunders.pdf
 
 export — Exporter des données
 ------------------------------

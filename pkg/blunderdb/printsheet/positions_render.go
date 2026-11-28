@@ -15,27 +15,11 @@ import (
 // line a position, on as many numbered A4 pages as it takes. It writes
 // nothing to the library.
 func BuildPositions(ctx context.Context, s storage.Storage, scope string, src PositionSource, o PositionsOptions) ([]byte, error) {
-	ids, title, err := ResolvePositions(ctx, s, scope, src)
+	l, err := PreparePositions(ctx, s, scope, src, o)
 	if err != nil {
-		return nil, err
-	}
-	l, err := ReadPositions(ctx, s, scope, ids, o)
-	if err != nil {
-		return nil, err
-	}
-	// The codes are the long part of a long list: a cancel that came while
-	// reading stops before them.
-	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	lang, c := catalogue(o.Language)
-	l.Title = strings.TrimSpace(o.Title)
-	if l.Title == "" {
-		l.Title = title
-	}
-	if l.Title == "" {
-		l.Title = label(c, "listTitle")
-	}
 	doc, err := RenderPositions(l, o, c)
 	if err != nil {
 		return nil, err
@@ -49,6 +33,33 @@ func BuildPositions(ctx context.Context, s storage.Storage, scope string, src Po
 		tail = arkqr.EmbedFrames(frames)
 	}
 	return Document(lang, "blunderDB · "+l.Title, []string{doc}, tail), nil
+}
+
+// PreparePositions reads the list src names and titles it: what
+// BuildPositions renders as HTML and package pdfgo draws as PDF.
+func PreparePositions(ctx context.Context, s storage.Storage, scope string, src PositionSource, o PositionsOptions) (*PositionList, error) {
+	ids, title, err := ResolvePositions(ctx, s, scope, src)
+	if err != nil {
+		return nil, err
+	}
+	l, err := ReadPositions(ctx, s, scope, ids, o)
+	if err != nil {
+		return nil, err
+	}
+	// The codes are the long part of a long list: a cancel that came while
+	// reading stops before them.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	_, c := catalogue(o.Language)
+	l.Title = strings.TrimSpace(o.Title)
+	if l.Title == "" {
+		l.Title = title
+	}
+	if l.Title == "" {
+		l.Title = label(c, "listTitle")
+	}
+	return l, nil
 }
 
 // RenderPositions writes a position list in the labels c. With the analyses

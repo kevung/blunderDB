@@ -2,47 +2,38 @@ package database
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
-	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet/pdfgo"
-	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// MatchSheetPDFGo is MatchSheetHTML drawn to PDF in pure Go (package pdfgo,
-// a prototype no interface calls yet): the same sheets from the same data,
-// without a web engine. It writes nothing to the library (ADR-0007).
-func MatchSheetPDFGo(ctx context.Context, d *Database, matchIDs []int64, opts MatchSheetOptions, fonts pdfgo.Fonts) ([]byte, pdfgo.Report, error) {
+// The printed documents as PDF, drawn in pure Go (package pdfgo) from the
+// same data as their HTML pages. Functions, not methods: the interface binds
+// every method of Database, and a PDF of bytes is not for the webview. None
+// writes anything to the library (ADR-0007).
+
+// MatchSheetPDF is MatchSheetHTML as a PDF under ctx, with what its layout
+// decided (the characters printed as substitutes among it): cancelling it stops
+// between two matches, and a progress.Func in ctx hears one unit a match.
+func MatchSheetPDF(ctx context.Context, d *Database, matchIDs []int64, opts MatchSheetOptions) ([]byte, pdfgo.Report, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	if len(matchIDs) == 0 || len(matchIDs) > printsheet.MaxMatches {
-		return nil, pdfgo.Report{}, fmt.Errorf("%d matches to print: %w", len(matchIDs), storage.ErrInvalid)
-	}
-	var sheets []*printsheet.MatchSheet
-	for _, id := range matchIDs {
-		ms, err := printsheet.ReadMatch(ctx, d.store, "", id, opts)
-		if err != nil {
-			if errors.Is(err, storage.ErrNotFound) {
-				return nil, pdfgo.Report{}, fmt.Errorf("match %d: %w", id, err)
-			}
-			return nil, pdfgo.Report{}, err
-		}
-		sheets = append(sheets, ms)
-	}
-	return pdfgo.MatchPDF(sheets, opts, fonts)
+	return pdfgo.Matches(ctx, d.store, "", matchIDs, opts)
 }
 
-// PaperArchivePDFGo is PaperArchivePage drawn to PDF in pure Go, the frames
-// attached as the interface's PDF carries them.
-func PaperArchivePDFGo(ctx context.Context, d *Database, matchIDs []int64, origin string, fonts pdfgo.Fonts) ([]byte, *PaperArchiveExport, error) {
+// PositionSheetPDF is PositionSheetHTML as a PDF under ctx.
+func PositionSheetPDF(ctx context.Context, d *Database, src PositionSheetSource, opts PositionSheetOptions) ([]byte, pdfgo.Report, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	title, codes, res, err := ingest.ArchiveCodes(ctx, d.store, "", matchIDs)
+	return pdfgo.Positions(ctx, d.store, "", src, opts)
+}
+
+// PaperArchivePDF is PaperArchivePage as a PDF under ctx.
+func PaperArchivePDF(ctx context.Context, d *Database, matchIDs []int64, origin string) ([]byte, *PaperArchiveExport, pdfgo.Report, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	pdf, res, rep, err := pdfgo.Archive(ctx, d.store, "", matchIDs, origin)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, rep, err
 	}
-	pdf, _, err := pdfgo.ArchivePDF(title, origin, codes, fonts)
-	return pdf, &res, err
+	return pdf, &res, rep, nil
 }

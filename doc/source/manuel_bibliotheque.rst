@@ -589,11 +589,10 @@ videau, la bonne action, puis les deux autres et leur perte. Le document
 s'étend sur autant de pages A4 que nécessaire, numérotées, avec sur chacune
 l'en-tête (le titre de la recherche ou de la collection, le nombre de positions,
 la date) et la légende de la notation. Le document est enregistré en PDF A4
-puis ouvert dans la visionneuse du système, d'où il s'imprime ; sous Windows et
-macOS, faute de ce rendu, il reste un fichier HTML autonome ouvert dans le
-navigateur. La boîte se ferme dès le fichier choisi : la liste se construit
-comme une tâche du panneau Calculs, que **Annuler**
-arrête. En ligne de commande, ``sheet`` écrit la page HTML. Les options de
+puis ouvert dans la visionneuse du système, d'où il s'imprime ; le PDF est le
+même sous Linux, Windows et macOS. La boîte se ferme dès le fichier choisi : la
+liste se construit comme une tâche du panneau Calculs, que **Annuler**
+arrête. En ligne de commande, ``sheet`` écrit le même PDF, ou la page HTML. Les options de
 la boîte :
 
 - **Analyse** (cochée) : l'analyse de chaque position, sur sa ligne.

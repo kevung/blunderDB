@@ -70,9 +70,11 @@ fiche, imprime le match sur une feuille A4 (*Ctrl+clic* ajoute ou retire un matc
 *Maj+clic* sélectionne une plage : la commande, comme *Archive papier…*, prend alors toute la
 sélection, 100 matchs au plus, en une seule tâche), sans aucun diagramme. Une boîte
 d'options s'ouvre d'abord ; la feuille est ensuite enregistrée en PDF A4 et
-ouverte dans la visionneuse du système, d'où elle s'imprime. Sous Windows et
-macOS, faute de ce rendu, elle reste un fichier HTML autonome ouvert dans le
-navigateur. La boîte se ferme dès le fichier choisi : la feuille se construit
+ouverte dans la visionneuse du système, d'où elle s'imprime ; le PDF est le
+même sous Linux, Windows et macOS, et les écritures latine, grecque, cyrillique
+et japonaise y sont embarquées. Un nom de joueur dans une autre écriture
+s'imprime lisiblement : le coréen romanisé, tout autre caractère sous son code
+(``[U+0645]``). La boîte se ferme dès le fichier choisi : la feuille se construit
 comme une tâche du panneau Calculs, avec sa progression
 et son bouton **Annuler**, et la barre d'état dit quand elle est prête.
 L'en-tête donne les joueurs, le score final, la longueur, l'évènement, la ronde,
@@ -120,7 +122,7 @@ de la feuille. Les options de la boîte :
   réduire.
 
 L'impression n'écrit rien dans la base. En ligne de commande : ``match sheet``
-(:doc:`cli_matchs`), qui écrit la page HTML.
+(:doc:`cli_matchs`), qui écrit le même PDF, ou la page HTML.
 
 .. _archive_papier_interface:
 
@@ -128,7 +130,7 @@ L'impression n'écrit rien dans la base. En ligne de commande : ``match sheet``
 boîte de l'archive papier : des pages A4 de codes QR, sans texte, qui gardent
 les matchs sur papier. **Exporter…** écrit la page d'archive de ce match, des
 matchs sélectionnés (100 au plus), des N matchs de la liste filtrée ou de toute la bibliothèque, l'enregistre en PDF
-(en fichier HTML sous Windows et macOS) et l'ouvre, d'où il s'imprime.
+et l'ouvre, d'où il s'imprime.
 **Importer…** lit une ou plusieurs pages d'archive : le PDF ou le fichier HTML
 exporté, ou des scans et des photos (PNG, JPEG) de ses feuilles, en nombre
 quelconque et dans n'importe quel ordre. Un PDF imprimé par blunderDB — archive,
@@ -146,7 +148,7 @@ lancement et tournent comme une tâche du panneau Calculs :
 sa barre suit les matchs encodés ou les fichiers lus
 puis les matchs écrits, **Annuler** l'arrête sans laisser de fichier ni de
 match à moitié écrit, et l'on continue de travailler pendant ce temps. En ligne de commande : ``archive`` (:doc:`cli_import_export`),
-dont l'export écrit la page HTML et l'import lit aussi le PDF.
+dont l'export écrit le même PDF, ou la page HTML, et l'import lit l'un et l'autre.
 
 **Importer…** lit de la même façon les codes de réimport d'une liste de
 positions imprimée (:ref:`liste_imprimable`) : le PDF enregistré, ou les
