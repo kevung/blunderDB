@@ -103,7 +103,7 @@ func TestProposeReplayFigure(t *testing.T) {
 }
 
 func TestProposeReplayNoCause(t *testing.T) {
-	r, ranks, p, truth := familyReleve(t)
+	r, ranks, _, truth := familyReleve(t)
 	// The same correction without a kept mark: nothing is proposed.
 	for _, k := range ranks {
 		r.Entries[k-1].Doubts[0].Shape = ""
@@ -113,7 +113,7 @@ func TestProposeReplayNoCause(t *testing.T) {
 		t.Fatalf("no mark: %+v, %v", rp, err)
 	}
 	// A correction of another point than the doubt's teaches nothing.
-	r, ranks, p, _ = familyReleve(t)
+	r, ranks, p, _ := familyReleve(t)
 	x, _ := splitXGID(r.Entries[ranks[0]-1].Position)
 	for i := 1; i <= 24; i++ {
 		if i != p && x.board[i] != '-' && height(x.board[i]) >= 2 {
