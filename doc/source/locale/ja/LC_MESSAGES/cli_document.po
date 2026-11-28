@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:27+0100\n"
+"POT-Creation-Date: 2026-11-28 11:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -702,10 +702,94 @@ msgstr ""
 "は厳格な規則を保ちます。デフォルト以外で読み取られたフィールドがあれば、コンテキストは要確認のままです。"
 
 #: ../../source/cli_document.rst:400
+msgid "Le repli assisté : ``--calibration``"
+msgstr "支援付きフォールバック：\\ ``--calibration``"
+
+#: ../../source/cli_document.rst:402
+msgid ""
+"Quand le style d'un document échappe à la lecture (peu de diagrammes "
+"trouvés, beaucoup d'incertains), une personne peut montrer ce qu'elle "
+"voit sur une de ses pages ; ce profil vaut pour tout le document. "
+"``--calibration`` relit le document sous un fichier JSON, ou sous le "
+"profil qu'un relevé précédent garde :"
+msgstr ""
+"文書のスタイルが読み取りで捉えきれない場合（見つかった図が少ない、不確かなものが多い）、人がそのページの一つで見えているものを示すことができます。このプロファイルは文書全体に適用されます。\\"
+" ``--calibration``\\ は、JSON ファイル、または以前の relevé が保持するプロファイルのもとで文書を読み直します："
+
+#: ../../source/cli_document.rst:423
+msgid ""
+"Chaque place est une fraction de la largeur et de la hauteur de la page "
+"(``page``, à partir de 1 ; le rang de l'image dans un document rédigé). "
+"Tous les gestes sont facultatifs, mais chacun a ses conditions :"
+msgstr ""
+"各位置は、ページの幅と高さに対する割合です（\\ ``page``\\ は 1 "
+"から始まり、作成された文書では画像の順位）。すべての操作は任意ですが、それぞれに条件があります："
+
+#: ../../source/cli_document.rst:427
+msgid ""
+"``field`` : le champ de jeu d'un diagramme, du coin haut gauche au coin "
+"bas droit. Un dessin de même taille, à 8 % près, est lu comme un "
+"diagramme ainsi encadré, même quand la lecture n'y prouve pas les "
+"pointes."
+msgstr ""
+"\\ ``field``\\ ：図の盤面で、左上の角から右下の角まで。同じ大きさ（誤差 8 % "
+"以内）の図は、このように枠取りされた図として読み取られます。読み取りでポイントが確認できない場合でも同様です。"
+
+#: ../../source/cli_document.rst:430
+msgid ""
+"``bottom`` et ``top`` : un pion du joueur dont le jan est en bas et un "
+"pion de l'autre, toujours ensemble. Leurs gris amorcent les deux classes "
+"de pions ; deux pions de même gris sont refusés."
+msgstr ""
+"\\ ``bottom``\\ と\\ ``top``\\ "
+"：インナーが下にあるプレイヤーの駒と、もう一方の駒を、必ず組で指定します。それぞれの灰色が二つの駒クラスの初期値になります。同じ灰色の駒二つは拒否されます。"
+
+#: ../../source/cli_document.rst:433
+msgid ""
+"``home`` : le côté du jan du joueur du bas, ``left`` ou ``right`` ; il "
+"exige ``bottom`` et ``top``. Le sens de jeu n'est alors plus supposé."
+msgstr ""
+"\\ ``home``\\ ：下側のプレイヤーのインナーの側（\\ ``left``\\ または\\ ``right``\\ ）。\\ "
+"``bottom``\\ と\\ ``top``\\ が必要です。この場合、進行方向はもう仮定されません。"
+
+#: ../../source/cli_document.rst:435
+msgid ""
+"``stack`` : le centre du pion le plus bas et du plus haut d'une pile et "
+"son nombre de pions (2 à 15) : le pas d'empilement. Il exige ``field``."
+msgstr ""
+"\\ ``stack``\\ ：積みの最下段と最上段の駒の中心と、その駒数（2〜15）。積み重ねの間隔です。\\ ``field``\\ "
+"が必要です。"
+
+#: ../../source/cli_document.rst:437
+msgid ""
+"``pips`` : un compte de pips imprimé, à gauche ou à droite du champ, ou "
+"dans la rangée de numérotation au droit de la barre. Il exige ``field``."
+msgstr "\\ ``pips``\\ ：印刷されたピップ数。盤面の左または右、あるいはバーの脇の番号行にあります。\\ ``field``\\ が必要です。"
+
+#: ../../source/cli_document.rst:440
+msgid ""
+"Le profil remplace ce que la lecture n'apprend pas seule, jamais ce "
+"qu'elle apprend : un sens de jeu voté par les pips imprimés, un pas "
+"d'empilement mesuré sur les piles du document et une place des pips "
+"apprise l'emportent sur les gestes. Il ne remplace aucun recoupement : "
+"une entrée n'est sûre que si ses pips imprimés la confirment, si bien "
+"qu'un geste faux laisse des entrées à vérifier, jamais une entrée fausse "
+"déclarée sûre. Le relevé garde le profil dans son en-tête "
+"(``document.calibration``) ; un profil mal formé y est refusé comme le "
+"relevé entier. Le lecteur à glyphes (police de plateau) n'apprend aucun "
+"style et n'emploie pas le profil ; ``analyze`` le dit sur l'erreur "
+"standard."
+msgstr ""
+"プロファイルは、読み取りが自力では学べないものを補いますが、学べるものは決して置き換えません。印刷されたピップによる多数決で決まる進行方向、文書の積みから測った積み重ねの間隔、学習されたピップの位置は、操作より優先されます。照合の代わりにもなりません。エントリーは印刷されたピップが裏付けるときだけ確実となるため、誤った操作は確認すべきエントリーを残すだけで、誤ったエントリーを確実と宣言することはありません。relevé"
+" はプロファイルをヘッダー（\\ ``document.calibration``\\ ）に保持します。不正な形式のプロファイルは、relevé "
+"全体と同様にそこで拒否されます。グリフリーダー（盤面フォント）はスタイルを学習せず、プロファイルを使いません。\\ ``analyze``\\ "
+"は標準エラー出力でそのことを伝えます。"
+
+#: ../../source/cli_document.rst:453
 msgid "Quinze et quinze sans doute"
 msgstr "15 個ずつ、疑いなし"
 
-#: ../../source/cli_document.rst:402
+#: ../../source/cli_document.rst:455
 msgid ""
 "Un diagramme sans pips imprimés n'a pas de recoupement : ses pions "
 "restent ``to-verify``. Lus à quinze pions par camp sans aucun doute, ils "
@@ -737,7 +821,7 @@ msgstr ""
 "printed pips confirm them``\\ )です。バーが 15 個にならない盤は、名前の付いた疑い(\\ ``they do "
 "not make fifteen``\\ )です。"
 
-#: ../../source/cli_document.rst:420
+#: ../../source/cli_document.rst:473
 msgid ""
 "Le sens de jeu supposé est lui aussi un défaut du document, avec sa "
 "propre confirmation : un sens faux échangerait les joueurs de toutes les "
@@ -747,7 +831,7 @@ msgstr ""
 "仮定された進行方向もドキュメントのデフォルトの一つで、独自の確認を持ちます。方向が誤っていると、その下で読み取ったすべての局面でプレイヤーが入れ替わってしまいます。進行方向はデフォルトコンテキストの\\"
 " ``direction``\\ に入っています。"
 
-#: ../../source/cli_document.rst:432
+#: ../../source/cli_document.rst:485
 msgid ""
 "Confirmer le contexte ne le confirme pas. On le contrôle sur quelques "
 "diagrammes, puis on écrit ``\"confirmed\": true`` dans ``direction``."
@@ -755,7 +839,7 @@ msgstr ""
 "コンテキストを確認しても、進行方向は確認されません。いくつかの図で確認してから、\\ ``direction``\\ に\\ "
 "``\"confirmed\": true``\\ と書きます。"
 
-#: ../../source/cli_document.rst:435
+#: ../../source/cli_document.rst:488
 msgid ""
 "``import --accept-complete`` accepte en bloc les entrées complètes dont "
 "le contexte est certifié (lu, ou sous le contexte par défaut confirmé) et"
@@ -767,7 +851,7 @@ msgstr ""
 "は、コンテキストが保証され(読み取り済み、または確認済みのデフォルトコンテキストの下にある)、かつ進行方向が確実な(ピップ数による投票で決まった、または仮定されて確認された)完全なエントリを、検証済みの印を付けずに一括して受け入れます。\\"
 " ``check``\\ はそれらを数え、未確認の進行方向のために保留されるものは別に数えます。"
 
-#: ../../source/cli_document.rst:451
+#: ../../source/cli_document.rst:504
 msgid ""
 "L'import dit combien il en a acceptées (``Complete: 84 entries of 15 + 15"
 " checkers read with no doubt``). Une entrée complète dont le contexte "
@@ -778,7 +862,7 @@ msgstr ""
 "with no doubt``\\ "
 ")。コンテキストが保証されていない、または仮定された進行方向が確認されていない完全なエントリは、引き続き拒否されます。エラーメッセージは、それを確認するよう伝えます。"
 
-#: ../../source/cli_document.rst:456
+#: ../../source/cli_document.rst:509
 msgid ""
 "Les pips imprimés se lisent à deux sources : la couche texte d'un PDF, et"
 " l'image elle-même. Dans l'image, la commande lit les nombres isolés "
@@ -811,7 +895,7 @@ msgstr ""
 " ``the two disagree``\\ )。ピップ数が読み取れなかったエントリは\\ ``to-verify``\\ のままです(\\ "
 "``no printed pip count was found next to the diagram``\\ )。"
 
-#: ../../source/cli_document.rst:475
+#: ../../source/cli_document.rst:528
 msgid ""
 "Une flèche de coup dessinée sur le diagramme (un trait droit et fin, "
 "oblique, seul sur le papier) n'est pas lue comme un pion, et les nombres "
@@ -821,7 +905,7 @@ msgstr ""
 "図の上に描かれた手の矢印(紙面上に単独である、斜めの細い直線)は駒として読み取られず、盤面の横に印刷された 15 "
 "以下の数(駒の数、番号)もピップとは見なされません。"
 
-#: ../../source/cli_document.rst:480
+#: ../../source/cli_document.rst:533
 msgid ""
 "La lecture des chiffres suppose des chiffres arabes sombres sur fond "
 "clair, écrits à l'horizontale, d'au moins 15 pixels de haut à la "
@@ -833,7 +917,7 @@ msgstr ""
 "ピクセル以上あること、ピップ数が図ごとに近い位置に印刷されていること、そしてその位置を学習するために 1 サイドあたり 15 個で読み取られた図が"
 " 30 個ほどあることを前提とします。"
 
-#: ../../source/cli_document.rst:485
+#: ../../source/cli_document.rst:538
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
 "chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
@@ -844,7 +928,7 @@ msgid ""
 "dessinés."
 msgstr "疑いは、まだ確認すべき点を示します。数字が付いた駒の山、どちらのクラスでもない円盤(色あせた、または汚れた駒)、上から下まで埋まった列、長さで数えた暗い色の山、半分のボード(ポイントのない列)、仮定した進行方向(駒はピップ数の少ない側へ進む)、差から数えたベアオフ済みの駒、中央以外に描かれたキューブ、描かれたダイスです。"
 
-#: ../../source/cli_document.rst:492
+#: ../../source/cli_document.rst:545
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -860,11 +944,11 @@ msgstr ""
 "O)で描かれた駒。駒のどれもが塗りつぶされた円盤でないドキュメントは読み取られず、すべての図がこの理由(\\ ``the document "
 "draws no filled checker``\\ )で\\ ``uncertain``\\ になります。"
 
-#: ../../source/cli_document.rst:501
+#: ../../source/cli_document.rst:554
 msgid "Pourquoi l'import refuse"
 msgstr "インポートが拒否する理由"
 
-#: ../../source/cli_document.rst:503
+#: ../../source/cli_document.rst:556
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -875,7 +959,7 @@ msgstr ""
 "でも検証済みでもないエントリは信頼できず、コレクションに入ったものはエクスポート時に共有されます。そのためインポートは、何も書き込む前に "
 "relevé\\ **全体**\\ を拒否し、ランクを示して、対処を伝えます。"
 
-#: ../../source/cli_document.rst:511
+#: ../../source/cli_document.rst:564
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -883,7 +967,7 @@ msgstr ""
 "未確認のデフォルトコンテキストの下にあるエントリや、\\ ``--accept-complete``\\ "
 "なしの完全なエントリがある場合は、メッセージがそれも伝えます。"
 
-#: ../../source/cli_document.rst:518
+#: ../../source/cli_document.rst:571
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -899,11 +983,11 @@ msgstr ""
 "に残します(``Left: 3 entries to verify``)。同じ relevé "
 "の後続のインポートは、その後に受け入れられたものだけを追加します。却下されたエントリは、どのオプションでもインポートされません。"
 
-#: ../../source/cli_document.rst:528
+#: ../../source/cli_document.rst:581
 msgid "Le repli"
 msgstr "フォールバック"
 
-#: ../../source/cli_document.rst:530
+#: ../../source/cli_document.rst:583
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -917,7 +1001,7 @@ msgstr ""
 " が持つコンテキスト、つまり読み取れたものと、残りはデフォルトに\\ **フォールバック**\\ させることを提案します。\\ "
 "``check``\\ はこれらの順位を示し、エラーメッセージがフォールバックを提案します。"
 
-#: ../../source/cli_document.rst:541
+#: ../../source/cli_document.rst:594
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -938,11 +1022,11 @@ msgstr ""
 "）。フォールバックの対象外となるのは、駒が要確認のエントリ、矛盾したコンテキスト、確認されていないデフォルトコンテキストです。\\ "
 "``--force``\\ を付けても、局面のないエントリは拒否されます。入力するか削除してください。"
 
-#: ../../source/cli_document.rst:552
+#: ../../source/cli_document.rst:605
 msgid "Ce qui entre en base"
 msgstr "データベースに入るもの"
 
-#: ../../source/cli_document.rst:554
+#: ../../source/cli_document.rst:607
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -954,7 +1038,7 @@ msgstr ""
 "の名前)のコレクションに入ります。各局面は単独で持ち込まれた局面として入り、ライブラリはその同一性で局面を認識します。すでに持っている局面は重複しません(``new"
 " in the library`` \\ は、足りなかった局面の数です)。"
 
-#: ../../source/cli_document.rst:560
+#: ../../source/cli_document.rst:613
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -965,7 +1049,7 @@ msgstr ""
 "コレクションの\\ **説明**\\ には、ドキュメントのタイトル、著者、版、アドレスが 1 行に 1 "
 "つずつ入ります。同名の既存コレクションは足りない局面を受け取り、説明があればそれを保持します。ダイナミックコレクション(クエリで定義されたもの)は拒否されます。"
 
-#: ../../source/cli_document.rst:564
+#: ../../source/cli_document.rst:617
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -973,18 +1057,18 @@ msgstr ""
 "各局面には、ドキュメントのタイトルに続けて参照を示す\\ **コメント**\\ が付きます。\\ ``Mon livre — p. 146, "
 "Problem 191``"
 
-#: ../../source/cli_document.rst:567
+#: ../../source/cli_document.rst:620
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
 "transaction."
 msgstr "それ以外のものは決して入りません。画像も、矩形も、著者のテキストも入りません。中断または拒否されたインポートは何も書き込みません。インポートは単一のトランザクションです。"
 
-#: ../../source/cli_document.rst:571
+#: ../../source/cli_document.rst:624
 msgid "Une position répétée"
 msgstr "繰り返される局面"
 
-#: ../../source/cli_document.rst:573
+#: ../../source/cli_document.rst:626
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -994,11 +1078,11 @@ msgstr ""
 "ドキュメントが同じ局面を 2 回示す場合、その局面は最初の出現位置でコレクションに 1 回だけ入ります。そのコメントはすべての参照を挙げます。\\"
 " ``Mon livre — p. 2, Problem 1; p. 4``\\ 。\\ ``repeated`` \\ はこの繰り返しの数です。"
 
-#: ../../source/cli_document.rst:579
+#: ../../source/cli_document.rst:632
 msgid "Réimporter"
 msgstr "再インポート"
 
-#: ../../source/cli_document.rst:581
+#: ../../source/cli_document.rst:634
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1009,11 +1093,11 @@ msgstr ""
 "collection: 0``)、参照コメントは参照が変わった場合にのみ書き直され、二重にはなりません。したがって、relevé "
 "を修正した後でインポートをやり直せます。"
 
-#: ../../source/cli_document.rst:587
+#: ../../source/cli_document.rst:640
 msgid "Le démon"
 msgstr "デーモン"
 
-#: ../../source/cli_document.rst:589
+#: ../../source/cli_document.rst:642
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

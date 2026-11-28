@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:27+0100\n"
+"POT-Creation-Date: 2026-11-28 11:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -821,10 +821,110 @@ msgstr ""
 "defecto deja el contexto por verificar."
 
 #: ../../source/cli_document.rst:400
+msgid "Le repli assisté : ``--calibration``"
+msgstr "El recurso asistido: ``--calibration``"
+
+#: ../../source/cli_document.rst:402
+msgid ""
+"Quand le style d'un document échappe à la lecture (peu de diagrammes "
+"trouvés, beaucoup d'incertains), une personne peut montrer ce qu'elle "
+"voit sur une de ses pages ; ce profil vaut pour tout le document. "
+"``--calibration`` relit le document sous un fichier JSON, ou sous le "
+"profil qu'un relevé précédent garde :"
+msgstr ""
+"Cuando el estilo de un documento escapa a la lectura (pocos diagramas "
+"encontrados, muchos inciertos), una persona puede mostrar lo que ve en "
+"una de sus páginas; este perfil vale para todo el documento. "
+"``--calibration`` vuelve a leer el documento bajo un archivo JSON, o bajo"
+" el perfil que guarda un relevé anterior:"
+
+#: ../../source/cli_document.rst:423
+msgid ""
+"Chaque place est une fraction de la largeur et de la hauteur de la page "
+"(``page``, à partir de 1 ; le rang de l'image dans un document rédigé). "
+"Tous les gestes sont facultatifs, mais chacun a ses conditions :"
+msgstr ""
+"Cada lugar es una fracción del ancho y del alto de la página (``page``, a"
+" partir de 1; el rango de la imagen en un documento redactado). Todos los"
+" gestos son opcionales, pero cada uno tiene sus condiciones:"
+
+#: ../../source/cli_document.rst:427
+msgid ""
+"``field`` : le champ de jeu d'un diagramme, du coin haut gauche au coin "
+"bas droit. Un dessin de même taille, à 8 % près, est lu comme un "
+"diagramme ainsi encadré, même quand la lecture n'y prouve pas les "
+"pointes."
+msgstr ""
+"``field``: el campo de juego de un diagrama, de la esquina superior "
+"izquierda a la esquina inferior derecha. Un dibujo del mismo tamaño, con "
+"un margen del 8 %, se lee como un diagrama así enmarcado, incluso cuando "
+"la lectura no prueba allí los puntos."
+
+#: ../../source/cli_document.rst:430
+msgid ""
+"``bottom`` et ``top`` : un pion du joueur dont le jan est en bas et un "
+"pion de l'autre, toujours ensemble. Leurs gris amorcent les deux classes "
+"de pions ; deux pions de même gris sont refusés."
+msgstr ""
+"``bottom`` y ``top``: una ficha del jugador cuya casa está abajo y una "
+"ficha del otro, siempre juntas. Sus grises inician las dos clases de "
+"fichas; dos fichas del mismo gris se rechazan."
+
+#: ../../source/cli_document.rst:433
+msgid ""
+"``home`` : le côté du jan du joueur du bas, ``left`` ou ``right`` ; il "
+"exige ``bottom`` et ``top``. Le sens de jeu n'est alors plus supposé."
+msgstr ""
+"``home``: el lado de la casa del jugador de abajo, ``left`` o ``right``; "
+"exige ``bottom`` y ``top``. El sentido de juego ya no se supone entonces."
+
+#: ../../source/cli_document.rst:435
+msgid ""
+"``stack`` : le centre du pion le plus bas et du plus haut d'une pile et "
+"son nombre de pions (2 à 15) : le pas d'empilement. Il exige ``field``."
+msgstr ""
+"``stack``: el centro de la ficha más baja y de la más alta de una pila y "
+"su número de fichas (2 a 15): el paso de apilado. Exige ``field``."
+
+#: ../../source/cli_document.rst:437
+msgid ""
+"``pips`` : un compte de pips imprimé, à gauche ou à droite du champ, ou "
+"dans la rangée de numérotation au droit de la barre. Il exige ``field``."
+msgstr ""
+"``pips``: un recuento de pips impreso, a la izquierda o a la derecha del "
+"campo, o en la fila de numeración junto a la barra. Exige ``field``."
+
+#: ../../source/cli_document.rst:440
+msgid ""
+"Le profil remplace ce que la lecture n'apprend pas seule, jamais ce "
+"qu'elle apprend : un sens de jeu voté par les pips imprimés, un pas "
+"d'empilement mesuré sur les piles du document et une place des pips "
+"apprise l'emportent sur les gestes. Il ne remplace aucun recoupement : "
+"une entrée n'est sûre que si ses pips imprimés la confirment, si bien "
+"qu'un geste faux laisse des entrées à vérifier, jamais une entrée fausse "
+"déclarée sûre. Le relevé garde le profil dans son en-tête "
+"(``document.calibration``) ; un profil mal formé y est refusé comme le "
+"relevé entier. Le lecteur à glyphes (police de plateau) n'apprend aucun "
+"style et n'emploie pas le profil ; ``analyze`` le dit sur l'erreur "
+"standard."
+msgstr ""
+"El perfil sustituye lo que la lectura no aprende por sí sola, nunca lo "
+"que aprende: un sentido de juego votado por los pips impresos, un paso de"
+" apilado medido en las pilas del documento y un lugar de los pips "
+"aprendido prevalecen sobre los gestos. No sustituye ningún cotejo: una "
+"entrada solo es segura si sus pips impresos la confirman, de modo que un "
+"gesto erróneo deja entradas por verificar, nunca una entrada falsa "
+"declarada segura. El relevé guarda el perfil en su encabezado "
+"(``document.calibration``); un perfil mal formado se rechaza allí como el"
+" relevé entero. El lector de glifos (fuente de tablero) no aprende ningún"
+" estilo y no emplea el perfil; ``analyze`` lo indica en el error "
+"estándar."
+
+#: ../../source/cli_document.rst:453
 msgid "Quinze et quinze sans doute"
 msgstr "Quince y quince sin duda"
 
-#: ../../source/cli_document.rst:402
+#: ../../source/cli_document.rst:455
 msgid ""
 "Un diagramme sans pips imprimés n'a pas de recoupement : ses pions "
 "restent ``to-verify``. Lus à quinze pions par camp sans aucun doute, ils "
@@ -864,7 +964,7 @@ msgstr ""
 " barras no completan quince es una duda con nombre (``they do not make "
 "fifteen``)."
 
-#: ../../source/cli_document.rst:420
+#: ../../source/cli_document.rst:473
 msgid ""
 "Le sens de jeu supposé est lui aussi un défaut du document, avec sa "
 "propre confirmation : un sens faux échangerait les joueurs de toutes les "
@@ -876,7 +976,7 @@ msgstr ""
 "los jugadores de todas las posiciones leídas bajo él. Figura en el "
 "contexto por defecto, bajo ``direction``:"
 
-#: ../../source/cli_document.rst:432
+#: ../../source/cli_document.rst:485
 msgid ""
 "Confirmer le contexte ne le confirme pas. On le contrôle sur quelques "
 "diagrammes, puis on écrit ``\"confirmed\": true`` dans ``direction``."
@@ -884,7 +984,7 @@ msgstr ""
 "Confirmar el contexto no lo confirma. Se comprueba en algunos diagramas y"
 " después se escribe ``\"confirmed\": true`` en ``direction``."
 
-#: ../../source/cli_document.rst:435
+#: ../../source/cli_document.rst:488
 msgid ""
 "``import --accept-complete`` accepte en bloc les entrées complètes dont "
 "le contexte est certifié (lu, ou sous le contexte par défaut confirmé) et"
@@ -898,7 +998,7 @@ msgstr ""
 "supuesto y luego confirmado), sin marcarlas como verificadas; ``check`` "
 "las cuenta, y cuenta aparte las que retiene un sentido sin confirmar:"
 
-#: ../../source/cli_document.rst:451
+#: ../../source/cli_document.rst:504
 msgid ""
 "L'import dit combien il en a acceptées (``Complete: 84 entries of 15 + 15"
 " checkers read with no doubt``). Une entrée complète dont le contexte "
@@ -910,7 +1010,7 @@ msgstr ""
 "está certificado, o cuyo sentido de juego supuesto no está confirmado, "
 "sigue rechazándose; el mensaje de error dice que hay que confirmarlo."
 
-#: ../../source/cli_document.rst:456
+#: ../../source/cli_document.rst:509
 msgid ""
 "Les pips imprimés se lisent à deux sources : la couche texte d'un PDF, et"
 " l'image elle-même. Dans l'image, la commande lit les nombres isolés "
@@ -954,7 +1054,7 @@ msgstr ""
 "sigue en ``to-verify`` (``no printed pip count was found next to the "
 "diagram``)."
 
-#: ../../source/cli_document.rst:475
+#: ../../source/cli_document.rst:528
 msgid ""
 "Une flèche de coup dessinée sur le diagramme (un trait droit et fin, "
 "oblique, seul sur le papier) n'est pas lue comme un pion, et les nombres "
@@ -966,7 +1066,7 @@ msgstr ""
 "quince o menos impresos junto al tablero (cuentas de fichas, numeración) "
 "no se toman por los pips."
 
-#: ../../source/cli_document.rst:480
+#: ../../source/cli_document.rst:533
 msgid ""
 "La lecture des chiffres suppose des chiffres arabes sombres sur fond "
 "clair, écrits à l'horizontale, d'au moins 15 pixels de haut à la "
@@ -980,7 +1080,7 @@ msgstr ""
 " otro, y unos treinta diagramas leídos a quince fichas por bando para "
 "aprender ese lugar."
 
-#: ../../source/cli_document.rst:485
+#: ../../source/cli_document.rst:538
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
 "chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
@@ -998,7 +1098,7 @@ msgstr ""
 "sacadas contadas por diferencia, un cubo dibujado fuera del centro, dados"
 " dibujados."
 
-#: ../../source/cli_document.rst:492
+#: ../../source/cli_document.rst:545
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -1017,11 +1117,11 @@ msgstr ""
 " se lee, y cada diagrama es ``uncertain`` con este motivo (``the document"
 " draws no filled checker``)."
 
-#: ../../source/cli_document.rst:501
+#: ../../source/cli_document.rst:554
 msgid "Pourquoi l'import refuse"
 msgstr "Por qué la importación rechaza"
 
-#: ../../source/cli_document.rst:503
+#: ../../source/cli_document.rst:556
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1033,7 +1133,7 @@ msgstr ""
 "por tanto **todo** el relevé, antes de escribir nada, nombra los rangos y"
 " dice qué hacer:"
 
-#: ../../source/cli_document.rst:511
+#: ../../source/cli_document.rst:564
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1041,7 +1141,7 @@ msgstr ""
 "Cuando hay entradas bajo un contexto por defecto sin confirmar, o "
 "completas sin ``--accept-complete``, el mensaje también lo dice:"
 
-#: ../../source/cli_document.rst:518
+#: ../../source/cli_document.rst:571
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1059,11 +1159,11 @@ msgstr ""
 "relevé solo añade lo aceptado desde entonces. Una entrada rechazada no se"
 " importa con ninguna opción."
 
-#: ../../source/cli_document.rst:528
+#: ../../source/cli_document.rst:581
 msgid "Le repli"
 msgstr "El repliegue"
 
-#: ../../source/cli_document.rst:530
+#: ../../source/cli_document.rst:583
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1080,7 +1180,7 @@ msgstr ""
 " para el resto. ``check`` nombra estos rangos, y el mensaje de error "
 "propone el repliegue:"
 
-#: ../../source/cli_document.rst:541
+#: ../../source/cli_document.rst:594
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1104,11 +1204,11 @@ msgstr ""
 "contexto por defecto sin confirmar. Incluso con ``--force``, una entrada "
 "sin posición se rechaza: hay que rellenarla o retirarla."
 
-#: ../../source/cli_document.rst:552
+#: ../../source/cli_document.rst:605
 msgid "Ce qui entre en base"
 msgstr "Qué entra en la base"
 
-#: ../../source/cli_document.rst:554
+#: ../../source/cli_document.rst:607
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1122,7 +1222,7 @@ msgstr ""
 "su identidad: una posición que ya tiene no se duplica (``new in the "
 "library`` cuenta las que le faltaban)."
 
-#: ../../source/cli_document.rst:560
+#: ../../source/cli_document.rst:613
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1136,7 +1236,7 @@ msgstr ""
 "descripción si la tiene; una colección dinámica (definida por una "
 "consulta) se rechaza."
 
-#: ../../source/cli_document.rst:564
+#: ../../source/cli_document.rst:617
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1144,7 +1244,7 @@ msgstr ""
 "Cada posición lleva un **comentario** que da su referencia, tras el "
 "título del documento: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:567
+#: ../../source/cli_document.rst:620
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1154,11 +1254,11 @@ msgstr ""
 "importación interrumpida o rechazada no escribe nada: es una sola "
 "transacción."
 
-#: ../../source/cli_document.rst:571
+#: ../../source/cli_document.rst:624
 msgid "Une position répétée"
 msgstr "Una posición repetida"
 
-#: ../../source/cli_document.rst:573
+#: ../../source/cli_document.rst:626
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1170,11 +1270,11 @@ msgstr ""
 "referencia: ``Mon livre — p. 2, Problem 1; p. 4``. ``repeated`` cuenta "
 "estas repeticiones."
 
-#: ../../source/cli_document.rst:579
+#: ../../source/cli_document.rst:632
 msgid "Réimporter"
 msgstr "Reimportar"
 
-#: ../../source/cli_document.rst:581
+#: ../../source/cli_document.rst:634
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1186,11 +1286,11 @@ msgstr ""
 "referencia se reescribe solo si sus referencias han cambiado, nunca se "
 "duplica. Se puede, pues, retomar una importación tras corregir el relevé."
 
-#: ../../source/cli_document.rst:587
+#: ../../source/cli_document.rst:640
 msgid "Le démon"
 msgstr "El demonio"
 
-#: ../../source/cli_document.rst:589
+#: ../../source/cli_document.rst:642
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

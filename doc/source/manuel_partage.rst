@@ -168,6 +168,18 @@ d'archive papier, de feuille de match ou de liste de positions avec codes de
 réimport — ne passe pas par l'assistant : il s'importe directement par ses codes,
 comme par :ref:`Archive papier… <archive_papier_interface>`.
 
+* **Calibrer** : quand la lecture trouve peu de diagrammes, en laisse la moitié
+  incertains ou moins d'un quart sûrs ou complets, le bouton **⌖ Calibrer** suit
+  le bilan. Il n'est jamais exigé. Il ouvre une étape sur la page entière de
+  l'entrée montrée (‹ et › changent de page) : **Plateau** (glisser d'un coin du
+  champ de jeu à l'autre), **Pion du bas** et **Pion du haut** (un clic sur un pion
+  du joueur dont le jan est en bas, puis sur un pion de l'autre), **Jan du bas** (un
+  clic dans la moitié du plateau où est ce jan), **Pile** (un clic sur le pion le
+  plus bas d'une pile, un sur le plus haut, puis son nombre de pions) et **Pips**
+  (un clic sur un compte de pips imprimé). Chaque geste est facultatif ; une coche
+  marque ceux qui sont faits. **Relire** relit tout le document sous ce profil,
+  qui est gardé dans l'en-tête du relevé (:ref:`cli_document_calibration`) ; *Échap*
+  ou **Annuler** quitte l'étape sans fermer l'assistant.
 * **Défauts et sens de jeu** : le contexte par défaut du document et le sens de jeu
   supposé sont décrits. Un seul bouton les confirme pour tout le document, après
   contrôle sur quelques diagrammes ; rien n'est confirmé sans ce geste.
