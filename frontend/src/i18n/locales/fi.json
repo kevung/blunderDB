@@ -3865,8 +3865,6 @@
         "acceptComplete": "Hyväksy merkinnät, joissa 15 + 15 nappulaa luettu epäilyksittä ({n})",
         "fallback": "Tuo aseman mukanaan tuomalla kontekstilla, kun sitä ei ole luettu ({n}); tarkistettavat kentät on nimetty viitteessä",
         "collection": "Kokoelma",
-        "refused": "Tuonti evätään sijalle {ranks}: vahvista, hyväksy tai käytä varamenettelyä.",
-        "run": "Tuo",
         "imported": "Kokoelma {collection}: {added} asemaa lisätty, {repeated} toistuvaa",
         "importedDetail": "{entries} merkintää, {positions} eri asemaa ({fresh} uutta); täydelliset: {complete}, varamenettely: {fallback}",
         "field": {
@@ -3886,13 +3884,32 @@
                 "sure": "Varmat",
                 "to-verify": "Tarkistettavat",
                 "uncertain": "Epävarmat",
-                "verified": "Tarkistetut"
+                "verified": "Tarkistetut",
+                "complete": "15 + 15",
+                "sampled": "Otoksella",
+                "rejected": "Hylätyt"
             },
             "verify": "Hyväksy",
             "unverify": "Peru hyväksyntä",
             "edit": "Korjaa",
             "write": "Kirjoita",
-            "editor": "Korjattava lauta"
-        }
+            "editor": "Korjattava lauta",
+            "all": "Kaikki",
+            "next": "Seuraava tarkistettava",
+            "advance": "Siirry eteenpäin",
+            "selected": "{n} valittu",
+            "withdraw": "Peru tuomio",
+            "reject": "Hylkää",
+            "unreject": "Peru hylkäys",
+            "undo": "Kumoa ({n})",
+            "grid": "Ruudukko",
+            "sample": "Otos ({k}/{n})",
+            "sampleOf": "Otos: {k}/{n}",
+            "marked": "Poikkeamat: {n}",
+            "validateRest": "Hyväksy loput"
+        },
+        "runCount": "Tuo ({n})",
+        "left": "Tarkistettavana: {n}",
+        "importedLeft": "Tarkistettavana: {left}; hylätty: {rejected}"
     }
 }

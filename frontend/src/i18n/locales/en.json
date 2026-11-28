@@ -3865,8 +3865,6 @@
         "acceptComplete": "Accept the entries of 15 + 15 checkers read with no doubt ({n})",
         "fallback": "Import under the context the position carries when it is not read ({n}), the fields to check named in the reference",
         "collection": "Collection",
-        "refused": "The import is refused for rank {ranks}: confirm, accept or use the fallback.",
-        "run": "Import",
         "imported": "Collection {collection}: {added} positions added, {repeated} repeated",
         "importedDetail": "{entries} entries, {positions} distinct positions ({fresh} new); complete: {complete}, fallback: {fallback}",
         "field": {
@@ -3886,13 +3884,32 @@
                 "sure": "Sure",
                 "to-verify": "To verify",
                 "uncertain": "Uncertain",
-                "verified": "Verified"
+                "verified": "Verified",
+                "complete": "15 + 15",
+                "sampled": "By sample",
+                "rejected": "Rejected"
             },
             "verify": "Verify",
             "unverify": "Unverify",
             "edit": "Edit",
             "write": "Write",
-            "editor": "Board to correct"
-        }
+            "editor": "Board to correct",
+            "all": "All",
+            "next": "Next to check",
+            "advance": "Advance",
+            "selected": "{n} selected",
+            "withdraw": "Withdraw verdict",
+            "reject": "Reject",
+            "unreject": "Undo rejection",
+            "undo": "Undo ({n})",
+            "grid": "Grid",
+            "sample": "Sample ({k} of {n})",
+            "sampleOf": "Sample: {k} of {n}",
+            "marked": "Mismatches: {n}",
+            "validateRest": "Validate the rest"
+        },
+        "runCount": "Import ({n})",
+        "left": "Left to verify: {n}",
+        "importedLeft": "Left to verify: {left}; rejected: {rejected}"
     }
 }

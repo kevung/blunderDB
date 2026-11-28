@@ -11,12 +11,13 @@ import {
     LoadDocumentReleve,
     SaveDocumentReleve,
     VerifyDocumentEntry,
+    SetDocumentVerdicts,
     DocumentDiagramImage,
     ParsePositionText
 } from '../../wailsjs/go/database/Database.js';
 import { OpenDocumentDialog, ReadFileContent } from '../../wailsjs/go/gui/App.js';
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
-import { documentImportStore, initialDocumentImport, sheetCategory } from '../stores/documentImportStore.js';
+import { documentImportStore, initialDocumentImport, shownEntries, toTreat, verdictOf, TO_TREAT } from '../stores/documentImportStore.js';
 import { openModal, closeModal, MODAL } from '../stores/uiStore.js';
 import { setStatusBarMessage } from './databaseService.js';
 import { readOfLibrary, importForegroundStore } from '../stores/groupActivityStore.js';
@@ -64,37 +65,54 @@ async function requestReview(releve, acceptComplete, fallback) {
     return token === reviewToken ? review : null;
 }
 
-/** @param {string} releve */
-async function load(releve, choices = get(documentImportStore)) {
+/** @typedef {import('../stores/documentImportStore.js').SheetEntry} SheetEntry */
+/** @typedef {import('../stores/documentImportStore.js').SheetFilter} SheetFilter */
+/** @typedef {import('../stores/documentImportStore.js').EntryVerdict} EntryVerdict */
+
+/**
+ * @param {string} releve
+ * @param {any} [choices]
+ * @param {number} [advanceFrom] le rang qui vient d'être jugé : la planche passe à la suivante à traiter
+ */
+async function load(releve, choices = get(documentImportStore), advanceFrom = 0) {
     const [summary, review, sheet] = await Promise.all([SummarizeDocumentReleve(releve), requestReview(releve, !!choices.acceptComplete, !!choices.fallback), DocumentSheet(releve)]);
     if (!review) return;
-    const entries = /** @type {import('../stores/documentImportStore.js').SheetEntry[]} */ (sheet || []);
+    const entries = /** @type {SheetEntry[]} */ (sheet || []);
     const prev = get(documentImportStore);
-    // Au premier chargement, la planche s'ouvre sur ce qui reste à vérifier.
-    const filter = prev.sheet.length > 0 ? prev.filter : firstFilter(entries);
-    patch({ releve, summary, review, sheet: entries, filter, rank: keepRank(entries, filter, prev.rank), phase: 'review', error: '' });
+    // Au premier chargement, la planche s'ouvre sur ce qui reste à traiter.
+    const filters = prev.sheet.length > 0 ? prev.filters : firstFilters(entries);
+    const shown = shownEntries(entries, filters, prev.causes);
+    let rank = keepRank(shown, prev.rank);
+    if (advanceFrom && prev.advance) rank = nextToTreat(shown, advanceFrom)?.rank ?? rank;
+    const live = new Set(entries.map((e) => e.rank));
+    patch({ releve, summary, review, sheet: entries, filters, rank, selection: prev.selection.filter((r) => live.has(r)), phase: 'review', error: '' });
 }
 
-/** @param {import('../stores/documentImportStore.js').SheetEntry[]} entries */
-function firstFilter(entries) {
-    for (const f of /** @type {const} */ (['to-verify', 'uncertain', 'verified', 'sure'])) {
-        if (entries.some((e) => sheetCategory(e) === f)) return f;
-    }
-    return 'to-verify';
+/** @param {SheetEntry[]} entries */
+function firstFilters(entries) {
+    return entries.some(toTreat) ? [...TO_TREAT] : [];
 }
 
 /**
- * L'entrée montrée reste la même tant qu'elle est sous le filtre ; sortie du filtre (on vient
- * de la valider), c'est celle qui prend sa place dans la liste, donc la suivante.
- * @param {import('../stores/documentImportStore.js').SheetEntry[]} entries
- * @param {import('../stores/documentImportStore.js').SheetFilter} filter
+ * L'entrée montrée reste la même tant qu'elle est sous les filtres ; sortie (on vient de la
+ * juger), c'est celle qui prend sa place dans la liste, donc la suivante.
+ * @param {SheetEntry[]} shown
  * @param {number} rank
  */
-function keepRank(entries, filter, rank) {
-    const shown = entries.filter((e) => sheetCategory(e) === filter);
+function keepRank(shown, rank) {
     if (shown.length === 0) return 0;
     if (shown.some((e) => e.rank === rank)) return rank;
     return (shown.find((e) => e.rank > rank) ?? shown[shown.length - 1]).rank;
+}
+
+/**
+ * La prochaine entrée à traiter après le rang donné, en recommençant au début ; undefined
+ * quand il n'en reste aucune.
+ * @param {SheetEntry[]} shown
+ * @param {number} rank
+ */
+function nextToTreat(shown, rank) {
+    return shown.find((e) => e.rank > rank && toTreat(e)) ?? shown.find((e) => e.rank !== rank && toTreat(e));
 }
 
 /**
@@ -229,7 +247,7 @@ export async function runDocumentImport() {
     patch({ phase: 'importing', error: '' });
     cancelRequested = false;
     try {
-        const result = await ImportDocumentReleve(s.releve, s.collection, s.acceptComplete, s.fallback, false);
+        const result = await ImportDocumentReleve(s.releve, s.collection, s.acceptComplete, s.fallback, false, true);
         setStatusBarMessage(tMsg('documentImport.imported', { collection: result?.collection ?? '', added: result?.added ?? 0, repeated: result?.repeated ?? 0 }));
         try {
             collectionsStore.set((await readOfLibrary(() => GetAllCollections())) || []);
@@ -255,9 +273,16 @@ export function closeDocumentImport() {
     documentImportStore.set(initialDocumentImport());
 }
 
+/** Les entrées sous les filtres de la planche, dans l'ordre du document. */
+export function shownSheet() {
+    const s = get(documentImportStore);
+    return shownEntries(s.sheet, s.filters, s.causes);
+}
+
 /**
  * Le verdict d'une personne sur une entrée : vérifiée ou non, avec la position corrigée quand
- * elle en donne une. Go l'écrit dans le Relevé, et le Relevé à côté du document.
+ * elle en donne une. Go l'écrit dans le Relevé, et le Relevé à côté du document ; la planche
+ * passe ensuite à la suivante à traiter quand l'entrée vient d'être validée.
  * @param {number} rank
  * @param {boolean} verified
  * @param {string} [position] XGID de la correction
@@ -266,7 +291,7 @@ export function closeDocumentImport() {
 export async function verifyEntry(rank, verified, position = '') {
     const s = get(documentImportStore);
     try {
-        await load(await VerifyDocumentEntry(s.path, s.releve, rank, verified, position));
+        await load(await VerifyDocumentEntry(s.path, s.releve, rank, verified, position), s, verified ? rank : 0);
         return true;
     } catch (err) {
         patch({ error: messageOf(err) });
@@ -274,21 +299,142 @@ export async function verifyEntry(rank, verified, position = '') {
     }
 }
 
-/** @param {import('../stores/documentImportStore.js').SheetFilter} filter */
-export function setSheetFilter(filter) {
+/**
+ * Un lot de verdicts, écrit par Go en une fois. Une action de masse garde les verdicts d'avant,
+ * que Ctrl+Z rétablit (undoSheet) ; une action sur l'entrée montrée passe à la suivante à traiter.
+ * @param {EntryVerdict[]} verdicts
+ * @param {{mass?: boolean, advanceFrom?: number}} [how]
+ * @returns {Promise<boolean>}
+ */
+export async function setVerdicts(verdicts, how = {}) {
+    if (verdicts.length === 0) return true;
     const s = get(documentImportStore);
-    const first = s.sheet.find((e) => sheetCategory(e) === filter);
-    patch({ filter, rank: first?.rank ?? 0 });
+    const byRank = new Map(s.sheet.map((e) => [e.rank, e]));
+    /** @type {EntryVerdict[]} */
+    const before = [];
+    for (const v of verdicts) {
+        const e = byRank.get(v.rank);
+        if (e) before.push({ rank: v.rank, verdict: verdictOf(e) });
+    }
+    try {
+        const releve = await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
+        if (how.mass) patch({ undo: { label: '', verdicts: before }, selection: [] });
+        await load(releve, s, how.advanceFrom ?? 0);
+        return true;
+    } catch (err) {
+        patch({ error: messageOf(err) });
+        return false;
+    }
 }
 
-/** @param {number} delta +1 l'entrée suivante sous le filtre, -1 la précédente */
+/** Ctrl+Z : rétablit les verdicts d'avant la dernière action de masse. */
+export async function undoSheet() {
+    const s = get(documentImportStore);
+    if (!s.undo) return false;
+    const verdicts = s.undo.verdicts;
+    try {
+        const releve = await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
+        patch({ undo: null, selection: verdicts.map((v) => v.rank) });
+        await load(releve, s);
+        return true;
+    } catch (err) {
+        patch({ error: messageOf(err) });
+        return false;
+    }
+}
+
+/**
+ * Coche ou décoche un compteur ; les compteurs cochés se cumulent.
+ * @param {SheetFilter} filter
+ * @param {boolean} [only] ce compteur seul
+ */
+export function toggleSheetFilter(filter, only = false) {
+    const s = get(documentImportStore);
+    const filters = only ? [filter] : s.filters.includes(filter) ? s.filters.filter((f) => f !== filter) : [...s.filters, filter];
+    refilter({ filters });
+}
+
+/** @param {SheetFilter[]} filters */
+export function setSheetFilters(filters) {
+    refilter({ filters });
+}
+
+/** @param {string} cause un champ de doute (dice, cube, score…) */
+export function toggleSheetCause(cause) {
+    const s = get(documentImportStore);
+    refilter({ causes: s.causes.includes(cause) ? s.causes.filter((c) => c !== cause) : [...s.causes, cause] });
+}
+
+/** @param {{filters?: SheetFilter[], causes?: string[]}} p */
+function refilter(p) {
+    const s = { ...get(documentImportStore), ...p };
+    const shown = shownEntries(s.sheet, s.filters, s.causes);
+    const keep = new Set(shown.map((e) => e.rank));
+    patch({ ...p, rank: keepRank(shown, s.rank), selection: s.selection.filter((r) => keep.has(r)) });
+}
+
+/** @param {number} delta +1 l'entrée suivante sous les filtres, -1 la précédente */
 export function moveSheet(delta) {
     const s = get(documentImportStore);
-    const shown = s.sheet.filter((e) => sheetCategory(e) === s.filter);
+    const shown = shownSheet();
     if (shown.length === 0) return;
     const at = shown.findIndex((e) => e.rank === s.rank);
     const next = Math.min(shown.length - 1, Math.max(0, (at < 0 ? 0 : at) + delta));
     patch({ rank: shown[next].rank });
+}
+
+/** @param {'first'|'last'} edge */
+export function moveSheetEdge(edge) {
+    const shown = shownSheet();
+    if (shown.length > 0) patch({ rank: (edge === 'first' ? shown[0] : shown[shown.length - 1]).rank });
+}
+
+/** @param {number} rank */
+export function showSheetEntry(rank) {
+    patch({ rank });
+}
+
+/** N : la prochaine entrée à traiter sous les filtres ; faux quand il n'en reste aucune. */
+export function moveToTreat() {
+    const next = nextToTreat(shownSheet(), get(documentImportStore).rank);
+    if (next) patch({ rank: next.rank });
+    return !!next;
+}
+
+/**
+ * La première entrée de la page donnée ou d'une page suivante, sous les filtres.
+ * @param {number} page
+ */
+export function jumpToPage(page) {
+    const shown = shownSheet();
+    const e = shown.find((x) => x.page >= page) ?? shown[shown.length - 1];
+    if (e) patch({ rank: e.rank });
+}
+
+/** @param {number[]} ranks */
+export function setSheetSelection(ranks) {
+    patch({ selection: ranks });
+}
+
+/** @param {boolean} on */
+export function setSheetAdvance(on) {
+    patch({ advance: on });
+}
+
+/**
+ * Tire k entrées au hasard dans une famille, dans l'ordre du document.
+ * @param {SheetEntry[]} family
+ * @param {number} k
+ * @param {() => number} [random]
+ */
+export function drawSample(family, k, random = Math.random) {
+    const pool = [...family];
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = new Set(pool.slice(0, k).map((e) => e.rank));
+    return family.filter((e) => picked.has(e.rank));
 }
 
 // Vignettes recadrées par Go depuis le fichier d'origine : gardées le temps de l'assistant
@@ -300,20 +446,52 @@ const thumbnails = new Map();
  * La vignette du diagramme d'origine (data URL PNG), '' quand la page n'a pas d'image
  * (plateau dessiné par une police : lecture exacte) ou que le document n'est plus là.
  * @param {import('../stores/documentImportStore.js').SheetEntry} e
+ * @param {boolean} [urgent] le diagramme montré, servi avant les vignettes de la liste
  */
-export function diagramImage(e) {
+export function diagramImage(e, urgent = false) {
     const path = get(documentImportStore).path;
     if (!e.rect || !path) return Promise.resolve('');
     const key = `${path}|${e.page}|${e.rect.x}|${e.rect.y}|${e.rect.w}|${e.rect.h}`;
     let p = thumbnails.get(key);
     if (!p) {
-        p = DocumentDiagramImage(path, e.page, e.rect.x, e.rect.y, e.rect.w, e.rect.h).catch((err) => {
+        const rect = e.rect;
+        p = queued(() => DocumentDiagramImage(path, e.page, rect.x, rect.y, rect.w, rect.h), urgent).catch((err) => {
             logger.warn('no thumbnail for the diagram:', err);
             return '';
         });
         thumbnails.set(key, p);
     }
     return p;
+}
+
+// Go décode une page à la fois (document.pageCache) : les vignettes d'une longue liste passent
+// deux par deux, dans l'ordre demandé, et le diagramme montré avant elles.
+const THUMBNAIL_WORKERS = 2;
+/** @type {(() => void)[]} */
+const waiting = [];
+let running = 0;
+
+/**
+ * @template T
+ * @param {() => Promise<T>} job
+ * @param {boolean} urgent
+ * @returns {Promise<T>}
+ */
+function queued(job, urgent) {
+    return new Promise((resolve, reject) => {
+        const run = () => {
+            running++;
+            job()
+                .then(resolve, reject)
+                .finally(() => {
+                    running--;
+                    waiting.shift()?.();
+                });
+        };
+        if (running < THUMBNAIL_WORKERS) run();
+        else if (urgent) waiting.unshift(run);
+        else waiting.push(run);
+    });
 }
 
 /**

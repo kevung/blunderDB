@@ -1,29 +1,72 @@
 <script>
-    // La planche de vérification : le diagramme d'origine, recadré depuis le fichier, à côté du
-    // plateau redessiné dans le même sens ; les champs douteux marqués ; une touche valide, une
-    // autre corrige. Chaque verdict est écrit dans le Relevé par Go (VerifyDocumentEntry).
+    // La planche de vérification : à gauche, les vignettes de tous les diagrammes, par page,
+    // chacune avec la pastille de son état ; à droite, le diagramme courant à côté du plateau
+    // redessiné dans le même sens, ou la grille qui en compare plusieurs d'un coup. Chaque
+    // verdict, seul ou en lot, est écrit dans le Relevé par Go (SetDocumentVerdicts).
     import { t } from '../i18n';
-    import { documentImportStore, sheetCategory } from '../stores/documentImportStore.js';
-    import { verifyEntry, setSheetFilter, moveSheet, diagramImage, positionOfXGID } from '../services/documentImportService.js';
+    import { documentImportStore, sheetCategory, shownEntries, toTreat, sampleSize, SHEET_FILTERS } from '../stores/documentImportStore.js';
+    import {
+        verifyEntry,
+        setVerdicts,
+        undoSheet,
+        toggleSheetFilter,
+        setSheetFilters,
+        toggleSheetCause,
+        moveSheet,
+        moveSheetEdge,
+        moveToTreat,
+        jumpToPage,
+        showSheetEntry,
+        setSheetSelection,
+        setSheetAdvance,
+        drawSample,
+        diagramImage,
+        positionOfXGID
+    } from '../services/documentImportService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
-    import { isBareLetter } from '../utils/keys.js';
+    import { modifierSelect } from '../utils/multiSelect.js';
+    import { isBareLetter, isLetter } from '../utils/keys.js';
     import { closeOnEscape } from '../services/escapeService.js';
     import PositionEditor from './PositionEditor.svelte';
+    import DocumentSheetCell from './DocumentSheetCell.svelte';
+
+    /** @typedef {import('../stores/documentImportStore.js').SheetEntry} SheetEntry */
+    /** @typedef {import('../stores/documentImportStore.js').Verdict} Verdict */
+    /** @typedef {import('../stores/documentImportStore.js').EntryVerdict} EntryVerdict */
 
     /** @type {{ fieldLabel: (f: string) => string, busy?: boolean }} */
     let { fieldLabel, busy = false } = $props();
 
     const s = $derived($documentImportStore);
-    const FILTERS = /** @type {const} */ (['sure', 'to-verify', 'uncertain', 'verified']);
     const counts = $derived.by(() => {
         /** @type {Record<string, number>} */
-        const c = { sure: 0, 'to-verify': 0, uncertain: 0, verified: 0 };
+        const c = Object.fromEntries(SHEET_FILTERS.map((f) => [f, 0]));
         for (const e of s.sheet) c[sheetCategory(e)]++;
         return c;
     });
-    const shown = $derived(s.sheet.filter((e) => sheetCategory(e) === s.filter));
+    // Les causes de doute de ce qui reste à traiter, chacune avec son compte.
+    const causes = $derived.by(() => {
+        /** @type {Map<string, number>} */
+        // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local to the derivation, never mutated after
+        const c = new Map();
+        for (const e of s.sheet) if (toTreat(e)) for (const f of e.fields) c.set(f, (c.get(f) ?? 0) + 1);
+        return [...c.entries()];
+    });
+    const shown = $derived(shownEntries(s.sheet, s.filters, s.causes));
     const index = $derived(shown.findIndex((e) => e.rank === s.rank));
     const entry = $derived(index >= 0 ? shown[index] : null);
+    const selected = $derived(new Set(s.selection));
+    const pages = $derived.by(() => {
+        /** @type {{page: number, entries: SheetEntry[]}[]} */
+        const out = [];
+        for (const e of shown) {
+            const last = out[out.length - 1];
+            if (last && last.page === e.page) last.entries.push(e);
+            else out.push({ page: e.page, entries: [e] });
+        }
+        return out;
+    });
+    const lastPage = $derived(s.sheet.length > 0 ? s.sheet[s.sheet.length - 1].page : 1);
     // Le plateau redessiné suit le sens de jeu du document : ses plateaux de sortie du côté du
     // jan du joueur du bas.
     const orientation = $derived.by(() => {
@@ -41,28 +84,44 @@
     let image = $state('');
     let svg = $state('');
     let input = $state(/** @type {HTMLInputElement|undefined} */ (undefined));
+    /** @type {number|null} */
+    let anchor = null;
+
+    // La grille : des paires original + redessiné, Espace marque un écart, Entrée valide le
+    // reste. Tirée d'une famille, c'est un échantillon : sans écart, la famille entière passe.
+    /** @type {{ranks: number[], marked: number[], focus: number, sample: number[]|null}|null} */
+    let grid = $state(null);
+    const WIDE = '(min-width: 1600px)';
+    let wide = $state(typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches);
+    const gridSize = $derived(wide ? 16 : 12);
+    const cols = $derived(wide ? 4 : 3);
+    const gridEntries = $derived.by(() => {
+        if (!grid) return [];
+        const by = new Map(s.sheet.map((e) => [e.rank, e]));
+        return /** @type {SheetEntry[]} */ (grid.ranks.map((r) => by.get(r)).filter(Boolean));
+    });
+
+    $effect(() => {
+        const mq = window.matchMedia?.(WIDE);
+        if (!mq) return;
+        const on = () => (wide = mq.matches);
+        mq.addEventListener?.('change', on);
+        return () => mq.removeEventListener?.('change', on);
+    });
 
     /** @param {string} f */
     function filterLabel(f) {
-        switch (f) {
-            case 'sure':
-                return $t('documentImport.sheet.filter.sure');
-            case 'uncertain':
-                return $t('documentImport.sheet.filter.uncertain');
-            case 'verified':
-                return $t('documentImport.sheet.filter.verified');
-            default:
-                return $t('documentImport.sheet.filter.to-verify');
-        }
+        return $t(`documentImport.sheet.filter.${f}`);
     }
 
-    // La vignette de l'entrée montrée ; une réponse arrivée après un changement d'entrée est ignorée.
+    // La vignette de l'entrée montrée, servie avant celles de la liste ; une réponse arrivée
+    // après un changement d'entrée est ignorée.
     $effect(() => {
         const e = entry;
         image = '';
         if (!e) return;
         let live = true;
-        diagramImage(e).then((url) => {
+        diagramImage(e, true).then((url) => {
             if (live) image = url;
         });
         return () => {
@@ -70,10 +129,16 @@
         };
     });
 
-    // Échap annule la correction et rien d'autre, où que soit le focus dans la modale : sans
-    // cette entrée, il atteindrait Modal.svelte et fermerait l'assistant.
+    // Échap annule la correction, quitte la grille ou vide la sélection, et rien d'autre : sans
+    // ces entrées, il atteindrait Modal.svelte et fermerait l'assistant.
     $effect(() => {
         if (editing) return closeOnEscape(stopEdit);
+    });
+    $effect(() => {
+        if (grid) return closeOnEscape(closeGrid);
+    });
+    $effect(() => {
+        if (s.selection.length > 0 && !editing && !grid) return closeOnEscape(() => setSheetSelection([]));
     });
 
     // Le champ ou le plateau qui avait le focus disparaît avec la correction : la planche le
@@ -129,16 +194,148 @@
         if (entry) verifyEntry(entry.rank, !entry.verified);
     }
 
+    function toggleReject() {
+        if (!entry) return;
+        setVerdicts([{ rank: entry.rank, verdict: entry.rejected ? '' : 'rejected' }], { advanceFrom: entry.rejected ? 0 : entry.rank });
+    }
+
+    function withdraw() {
+        if (entry) setVerdicts([{ rank: entry.rank, verdict: '' }]);
+    }
+
+    /**
+     * Le verdict donné à la sélection, en une écriture.
+     * @param {Verdict} verdict
+     */
+    function judgeSelection(verdict) {
+        setVerdicts(
+            s.selection.map((rank) => ({ rank, verdict })),
+            { mass: true }
+        );
+    }
+
+    /**
+     * @param {SheetEntry} e
+     * @param {MouseEvent} event
+     */
+    function clickCell(e, event) {
+        const picked = modifierSelect(shown, (x) => x.rank, selected, anchor, e, event, s.rank || null);
+        if (picked) {
+            anchor = picked.anchor;
+            setSheetSelection(shown.filter((x) => picked.keys.has(x.rank)).map((x) => x.rank));
+        } else {
+            anchor = e.rank;
+            setSheetSelection([]);
+        }
+        showSheetEntry(e.rank);
+        box?.focus();
+    }
+
+    function selectAll() {
+        setSheetSelection(shown.map((e) => e.rank));
+    }
+
+    /** G : la grille à partir de l'entrée montrée, sur les entrées sous les filtres. */
+    function openGrid() {
+        const from = Math.max(0, index);
+        grid = { ranks: shown.slice(from, from + gridSize).map((e) => e.rank), marked: [], focus: 0, sample: null };
+    }
+
+    // La famille d'un échantillon : ce qui reste à traiter dans la sélection, ou sous les filtres.
+    const family = $derived(s.selection.length > 1 ? shown.filter((e) => selected.has(e.rank) && toTreat(e)) : shown.filter(toTreat));
+
+    /** S : un échantillon tiré au hasard dans la famille, montré en grille. */
+    function openSample() {
+        if (family.length === 0) return;
+        const drawn = drawSample(family, sampleSize(family.length));
+        grid = { ranks: drawn.map((e) => e.rank), marked: [], focus: 0, sample: family.map((e) => e.rank) };
+    }
+
+    function closeGrid() {
+        grid = null;
+        queueMicrotask(() => box?.focus());
+    }
+
+    function toggleMark() {
+        if (!grid) return;
+        const r = grid.ranks[grid.focus];
+        if (r === undefined) return;
+        grid.marked = grid.marked.includes(r) ? grid.marked.filter((x) => x !== r) : [...grid.marked, r];
+    }
+
+    /**
+     * Entrée : le reste de la grille est vérifié. Dans un échantillon sans écart, le reste de la
+     * famille passe en « validé par échantillon » ; un écart laisse la famille à vérifier, ses
+     * écarts sélectionnés.
+     */
+    async function validateGrid() {
+        if (!grid) return;
+        const g = $state.snapshot(grid);
+        /** @type {EntryVerdict[]} */
+        const verdicts = gridEntries.filter((e) => !g.marked.includes(e.rank) && (toTreat(e) || e.sampled)).map((e) => ({ rank: e.rank, verdict: 'verified' }));
+        if (g.sample && g.marked.length === 0) {
+            const drawn = new Set(g.ranks);
+            for (const r of g.sample) if (!drawn.has(r)) verdicts.push({ rank: r, verdict: 'sampled' });
+        }
+        if (!(await setVerdicts(verdicts, { mass: true }))) return;
+        if (g.sample || g.marked.length > 0) {
+            closeGrid();
+            if (g.marked.length > 0) {
+                setSheetSelection(g.marked);
+                showSheetEntry(g.marked[0]);
+            }
+            return;
+        }
+        // La grille suivante reprend après la dernière paire montrée.
+        const last = g.ranks[g.ranks.length - 1];
+        const after = shown.filter((e) => e.rank > last);
+        if (after.length === 0) closeGrid();
+        else grid = { ranks: after.slice(0, gridSize).map((e) => e.rank), marked: [], focus: 0, sample: null };
+    }
+
+    /** @param {number} delta */
+    function moveGrid(delta) {
+        if (grid) grid.focus = Math.min(grid.ranks.length - 1, Math.max(0, grid.focus + delta));
+    }
+
+    /**
+     * @param {KeyboardEvent} event
+     * @returns {boolean} la touche est prise par la grille
+     */
+    function gridKey(event) {
+        if (event.key === ' ') toggleMark();
+        else if (event.key === 'Enter') validateGrid();
+        else if (isBareLetter(event, 'g')) closeGrid();
+        else if (event.key === 'ArrowRight' || isBareLetter(event, 'j')) moveGrid(1);
+        else if (event.key === 'ArrowLeft' || isBareLetter(event, 'k')) moveGrid(-1);
+        else if (event.key === 'ArrowDown') moveGrid(cols);
+        else if (event.key === 'ArrowUp') moveGrid(-cols);
+        else return false;
+        return true;
+    }
+
     /** @param {KeyboardEvent} event */
     export function handleKey(event) {
         if (busy || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+        const mod = (event.ctrlKey || event.metaKey) && !event.altKey;
+        const many = s.selection.length > 1;
         let done = true;
-        if (editing && event.key === 'Enter') writeCorrection();
+        if (mod && isLetter(event, 'z')) undoSheet();
+        else if (mod && isLetter(event, 'a') && !grid && !editing) selectAll();
+        else if (grid) done = gridKey(event);
+        else if (editing && event.key === 'Enter') writeCorrection();
         else if (editing && isBareLetter(event, 'e')) input?.focus();
-        else if (isBareLetter(event, 'v') || event.key === ' ') toggle();
+        else if (isBareLetter(event, 'v') || event.key === ' ') many ? judgeSelection('verified') : toggle();
+        else if (isBareLetter(event, 'r')) many ? judgeSelection('rejected') : toggleReject();
+        else if (isBareLetter(event, 'u')) many ? judgeSelection('') : withdraw();
         else if (isBareLetter(event, 'e')) startEdit();
+        else if (isBareLetter(event, 'n')) moveToTreat();
+        else if (isBareLetter(event, 'g')) openGrid();
+        else if (isBareLetter(event, 's')) openSample();
         else if (isBareLetter(event, 'j') || event.key === 'ArrowDown' || event.key === 'ArrowRight') moveSheet(1);
         else if (isBareLetter(event, 'k') || event.key === 'ArrowUp' || event.key === 'ArrowLeft') moveSheet(-1);
+        else if (event.key === 'Home') moveSheetEdge('first');
+        else if (event.key === 'End') moveSheetEdge('last');
         else done = false;
         if (done) {
             event.preventDefault();
@@ -153,68 +350,188 @@
             writeCorrection();
         }
     }
+
+    /** @param {KeyboardEvent & {currentTarget: HTMLInputElement}} event */
+    function pageKey(event) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        const n = Number(event.currentTarget.value);
+        if (Number.isInteger(n) && n > 0) jumpToPage(n);
+        event.currentTarget.value = '';
+        box?.focus();
+    }
 </script>
 
 <section class="sheet" data-testid="document-sheet" tabindex="-1" bind:this={box}>
     <div class="sheet-filters" role="group">
-        {#each FILTERS as f (f)}
-            <button
-                type="button"
-                class="sheet-filter {f}"
-                class:active={s.filter === f}
-                aria-pressed={s.filter === f}
-                data-testid="document-sheet-filter-{f}"
-                disabled={counts[f] === 0}
-                onclick={() => setSheetFilter(f)}>{filterLabel(f)} {counts[f]}</button
-            >
+        <button
+            type="button"
+            class="sheet-filter"
+            class:active={s.filters.length === 0}
+            aria-pressed={s.filters.length === 0}
+            data-testid="document-sheet-filter-all"
+            onclick={() => setSheetFilters([])}>{$t('documentImport.sheet.all')} {s.sheet.length}</button
+        >
+        {#each SHEET_FILTERS as f (f)}
+            {#if counts[f] > 0 || f === 'to-verify' || f === 'verified'}
+                <button
+                    type="button"
+                    class="sheet-filter"
+                    class:active={s.filters.includes(f)}
+                    aria-pressed={s.filters.includes(f)}
+                    data-testid="document-sheet-filter-{f}"
+                    disabled={counts[f] === 0}
+                    onclick={() => toggleSheetFilter(f)}><span class="dot {f}" aria-hidden="true"></span>{filterLabel(f)} {counts[f]}</button
+                >
+            {/if}
         {/each}
     </div>
-    {#if entry}
-        <div class="sheet-nav">
-            <button type="button" data-testid="document-sheet-prev" disabled={index <= 0} onclick={() => moveSheet(-1)} title="K">‹</button>
-            <strong data-testid="document-sheet-reference">{entry.reference}</strong>
-            <span class="sheet-index">{index + 1} / {shown.length}</span>
-            <button type="button" data-testid="document-sheet-next" disabled={index >= shown.length - 1} onclick={() => moveSheet(1)} title="J">›</button>
-        </div>
-        <div class="sheet-boards">
-            <figure class="sheet-origin">
-                {#if image}
-                    <img src={image} alt={entry.reference} data-testid="document-sheet-image" />
-                {:else}
-                    <div class="sheet-noimage" data-testid="document-sheet-noimage">—</div>
-                {/if}
-            </figure>
-            {#if editing}
-                <figure class="sheet-read editing" data-testid="document-sheet-editor">
-                    <PositionEditor xgid={draft} {orientation} label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
-                </figure>
-            {:else}
-                <figure class="sheet-read" class:doubt={entry.fields.length > 0 && !entry.verified} data-testid="document-sheet-board">
-                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
-                    {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
-                </figure>
-            {/if}
-        </div>
-        {#if entry.fields.length > 0}
-            <p class="sheet-fields" data-testid="document-sheet-fields">
-                {#each entry.fields as f, i (f)}<mark class="sheet-field">{fieldLabel(f)}</mark>{i < entry.fields.length - 1 ? ', ' : ''}{/each}
-            </p>
-        {/if}
-        {#if editing}
-            <input class="sheet-xgid" type="text" data-testid="document-sheet-xgid" bind:this={input} bind:value={draft} onkeydown={inputKey} spellcheck="false" />
-        {/if}
-        <div class="sheet-actions">
-            <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy || !entry.position} onclick={toggle}>
-                {entry.verified ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.verify')} <kbd>V</kbd>
-            </button>
-            {#if editing}
-                <button type="button" data-testid="document-sheet-write" disabled={busy} onclick={writeCorrection}>{$t('documentImport.sheet.write')} <kbd>↵</kbd></button>
-                <button type="button" data-testid="document-sheet-cancel-edit" onclick={stopEdit}>{$t('common.cancel')} <kbd>Esc</kbd></button>
-            {:else}
-                <button type="button" data-testid="document-sheet-edit" disabled={busy} onclick={startEdit}>{$t('documentImport.sheet.edit')} <kbd>E</kbd></button>
-            {/if}
+    {#if causes.length > 0}
+        <div class="sheet-filters" role="group">
+            {#each causes as [c, n] (c)}
+                <button
+                    type="button"
+                    class="sheet-cause"
+                    class:active={s.causes.includes(c)}
+                    aria-pressed={s.causes.includes(c)}
+                    data-testid="document-sheet-cause-{c}"
+                    onclick={() => toggleSheetCause(c)}>{fieldLabel(c)} {n}</button
+                >
+            {/each}
         </div>
     {/if}
+    <div class="sheet-body">
+        <div class="sheet-list" data-testid="document-sheet-list">
+            {#each pages as g (g.page)}
+                <div class="sheet-page">
+                    <span class="sheet-page-no">p. {g.page}</span>
+                    <div class="sheet-cells">
+                        {#each g.entries as e (e.rank)}
+                            <DocumentSheetCell entry={e} current={e.rank === s.rank} selected={selected.has(e.rank)} stateLabel={filterLabel(sheetCategory(e))} onclick={(ev) => clickCell(e, ev)} />
+                        {/each}
+                    </div>
+                </div>
+            {/each}
+        </div>
+        <div class="sheet-main">
+            <div class="sheet-nav">
+                <button type="button" data-testid="document-sheet-prev" disabled={index <= 0} onclick={() => moveSheet(-1)} title="K">‹</button>
+                {#if entry}
+                    <strong data-testid="document-sheet-reference">{entry.reference}</strong>
+                    <span class="sheet-index" data-testid="document-sheet-index">{index + 1} / {shown.length} · p. {entry.page}</span>
+                {/if}
+                <button type="button" data-testid="document-sheet-next" disabled={index >= shown.length - 1} onclick={() => moveSheet(1)} title="J">›</button>
+                <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}>{$t('documentImport.sheet.next')} <kbd>N</kbd></button>
+                <label class="sheet-jump">
+                    p.
+                    <input type="number" min="1" max={lastPage} data-testid="document-sheet-page" onkeydown={pageKey} />
+                </label>
+                <label>
+                    <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
+                    {$t('documentImport.sheet.advance')}
+                </label>
+            </div>
+            {#if s.selection.length > 1 || s.undo}
+                <div class="sheet-bar" data-testid="document-sheet-mass">
+                    {#if s.selection.length > 1}
+                        <span data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: s.selection.length })}</span>
+                        <button type="button" data-testid="document-sheet-mass-verify" disabled={busy} onclick={() => judgeSelection('verified')}
+                            >{$t('documentImport.sheet.verify')} <kbd>V</kbd></button
+                        >
+                        <button type="button" data-testid="document-sheet-mass-unverify" disabled={busy} onclick={() => judgeSelection('')}>{$t('documentImport.sheet.withdraw')} <kbd>U</kbd></button>
+                        <button type="button" data-testid="document-sheet-mass-reject" disabled={busy} onclick={() => judgeSelection('rejected')}
+                            >{$t('documentImport.sheet.reject')} <kbd>R</kbd></button
+                        >
+                    {/if}
+                    {#if s.undo}
+                        <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
+                            >{$t('documentImport.sheet.undo', { n: s.undo.verdicts.length })} <kbd>Ctrl+Z</kbd></button
+                        >
+                    {/if}
+                </div>
+            {/if}
+            {#if grid}
+                <div class="sheet-bar">
+                    {#if grid.sample}
+                        <strong data-testid="document-sheet-sample">{$t('documentImport.sheet.sampleOf', { k: grid.ranks.length, n: grid.sample.length })}</strong>
+                    {/if}
+                    <span data-testid="document-sheet-marked">{$t('documentImport.sheet.marked', { n: grid.marked.length })} <kbd>Space</kbd></span>
+                    <button type="button" class="primary" data-testid="document-sheet-grid-validate" disabled={busy} onclick={validateGrid}
+                        >{$t('documentImport.sheet.validateRest')} <kbd>↵</kbd></button
+                    >
+                    <button type="button" data-testid="document-sheet-grid-close" onclick={closeGrid}>{$t('common.close')} <kbd>Esc</kbd></button>
+                </div>
+                <div class="sheet-grid" style="grid-template-columns: repeat({cols}, 1fr)" data-testid="document-sheet-grid">
+                    {#each gridEntries as e, i (e.rank)}
+                        <DocumentSheetCell
+                            entry={e}
+                            board
+                            {orientation}
+                            current={i === grid.focus}
+                            marked={grid.marked.includes(e.rank)}
+                            stateLabel={filterLabel(sheetCategory(e))}
+                            onclick={() => {
+                                if (!grid) return;
+                                grid.focus = i;
+                                toggleMark();
+                            }}
+                        />
+                    {/each}
+                </div>
+            {:else if entry}
+                <div class="sheet-boards">
+                    <figure class="sheet-origin">
+                        {#if image}
+                            <img src={image} alt={entry.reference} data-testid="document-sheet-image" />
+                        {:else}
+                            <div class="sheet-noimage" data-testid="document-sheet-noimage">—</div>
+                        {/if}
+                    </figure>
+                    {#if editing}
+                        <figure class="sheet-read editing" data-testid="document-sheet-editor">
+                            <PositionEditor xgid={draft} {orientation} label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
+                        </figure>
+                    {:else}
+                        <figure class="sheet-read" class:doubt={entry.fields.length > 0 && toTreat(entry)} class:rejected={entry.rejected} data-testid="document-sheet-board">
+                            <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
+                            {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
+                        </figure>
+                    {/if}
+                </div>
+                <p class="sheet-line" data-testid="document-sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</p>
+                {#if entry.fields.length > 0}
+                    <p class="sheet-line" data-testid="document-sheet-fields">
+                        {#each entry.fields as f, i (f)}<mark class="sheet-field">{fieldLabel(f)}</mark>{i < entry.fields.length - 1 ? ', ' : ''}{/each}
+                    </p>
+                {/if}
+                {#if editing}
+                    <input class="sheet-xgid" type="text" data-testid="document-sheet-xgid" bind:this={input} bind:value={draft} onkeydown={inputKey} spellcheck="false" />
+                {/if}
+                <div class="sheet-bar">
+                    <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy || !entry.position} onclick={toggle}>
+                        {entry.verified ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.verify')} <kbd>V</kbd>
+                    </button>
+                    {#if editing}
+                        <button type="button" data-testid="document-sheet-write" disabled={busy} onclick={writeCorrection}>{$t('documentImport.sheet.write')} <kbd>↵</kbd></button>
+                        <button type="button" data-testid="document-sheet-cancel-edit" onclick={stopEdit}>{$t('common.cancel')} <kbd>Esc</kbd></button>
+                    {:else}
+                        <button type="button" data-testid="document-sheet-edit" disabled={busy} onclick={startEdit}>{$t('documentImport.sheet.edit')} <kbd>E</kbd></button>
+                        <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
+                            >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
+                        >
+                    {/if}
+                </div>
+            {/if}
+            {#if !grid}
+                <div class="sheet-bar">
+                    <button type="button" data-testid="document-sheet-grid-open" disabled={shown.length === 0} onclick={openGrid}>{$t('documentImport.sheet.grid')} <kbd>G</kbd></button>
+                    <button type="button" data-testid="document-sheet-sample-open" disabled={busy || family.length === 0} onclick={openSample}
+                        >{$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })} <kbd>S</kbd></button
+                    >
+                </div>
+            {/if}
+        </div>
+    </div>
 </section>
 
 <style>
@@ -229,17 +546,58 @@
         flex-wrap: wrap;
         gap: var(--space-1);
     }
-    .sheet-filter.active {
+    .sheet-filter.active,
+    .sheet-cause.active {
         font-weight: 600;
         border-color: var(--color-text);
     }
-    .sheet-nav {
+    .sheet-body {
         display: flex;
+        gap: var(--space-2);
+        align-items: flex-start;
+    }
+    .sheet-list {
+        flex: 0 0 220px;
+        max-height: 60vh;
+        overflow-y: auto;
+        border-right: 1px solid var(--color-border);
+        padding-right: var(--space-1);
+    }
+    .sheet-page-no {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-small);
+    }
+    .sheet-cells {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin-bottom: var(--space-1);
+    }
+    .sheet-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+    .sheet-nav,
+    .sheet-bar {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2);
     }
+    .sheet-jump input {
+        width: 5em;
+    }
     .sheet-index {
         color: var(--color-text-muted);
+    }
+    .sheet-grid {
+        display: grid;
+        gap: var(--space-1);
+        max-height: 60vh;
+        overflow-y: auto;
     }
     .sheet-boards {
         display: flex;
@@ -267,6 +625,9 @@
     .sheet-read.doubt {
         border-color: var(--color-danger);
     }
+    .sheet-read.rejected {
+        opacity: 0.35;
+    }
     .sheet-read :global(svg) {
         width: 100%;
         height: auto;
@@ -280,7 +641,7 @@
         border: 1px dashed var(--color-border);
         color: var(--color-text-muted);
     }
-    .sheet-fields {
+    .sheet-line {
         margin: 0;
     }
     .sheet-field {
@@ -292,9 +653,38 @@
         font-family: var(--font-mono, monospace);
         width: 100%;
     }
-    .sheet-actions {
-        display: flex;
-        gap: var(--space-2);
+    .dot {
+        display: inline-block;
+        box-sizing: border-box;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 4px;
+        background: var(--color-text-muted);
+    }
+    .dot.sure {
+        background: var(--color-primary);
+    }
+    .dot.verified {
+        background: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+    .dot.complete {
+        background: var(--color-surface-alt);
+        border: 2px solid var(--color-primary);
+    }
+    .dot.to-verify {
+        background: var(--color-text-muted);
+    }
+    .dot.uncertain {
+        background: var(--color-danger);
+    }
+    .dot.sampled {
+        background: transparent;
+        border: 2px dashed var(--color-primary);
+    }
+    .dot.rejected {
+        background: var(--color-text);
     }
     kbd {
         opacity: 0.7;

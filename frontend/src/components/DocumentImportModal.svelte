@@ -7,7 +7,8 @@
     import Modal from './Modal.svelte';
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
     import { documentImportStore } from '../stores/documentImportStore.js';
-    import { confirmDocument, setChoice, runDocumentImport, closeDocumentImport, cancelDocumentImport, isWrittenDocument } from '../services/documentImportService.js';
+    import { confirmDocument, setChoice, runDocumentImport, closeDocumentImport, cancelDocumentImport, isWrittenDocument, setSheetFilters, moveToTreat } from '../services/documentImportService.js';
+    import { TO_TREAT } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
     /** @type {any} */
@@ -28,7 +29,15 @@
         const secs = Math.round((((Date.now() - p.startedAt) / p.page) * (p.pages - p.page)) / 1000);
         return secs >= 60 ? `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, '0')} s` : `${secs} s`;
     });
-    const canImport = $derived(s.phase === 'review' && refused.length === 0 && (summary?.entries ?? 0) > 0);
+    // L'import prend les sûres, les vérifiées et les validées par échantillon (et ce que les cases
+    // acceptent) ; le reste attend une autre séance, compté à côté.
+    const importable = $derived(Math.max(0, (summary?.entries ?? 0) - (summary?.rejected ?? 0) - refused.length));
+    const canImport = $derived(s.phase === 'review' && importable > 0);
+
+    function showLeft() {
+        setSheetFilters([...TO_TREAT]);
+        moveToTreat();
+    }
     /** @param {string} f a field code of a doubt, as document.ReviewItem names it */
     function fieldLabel(f) {
         switch (f) {
@@ -122,7 +131,8 @@
                 <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
             {/if}
             {#if refused.length > 0}
-                <p class="doc-refused" data-testid="document-import-refused">{$t('documentImport.refused', { ranks: refused.join(', ') })}</p>
+                <button type="button" class="doc-refused" data-testid="document-import-refused" title={refused.join(', ')} onclick={showLeft}>{$t('documentImport.left', { n: refused.length })}</button
+                >
             {/if}
         </section>
     {/if}
@@ -130,6 +140,9 @@
         <p data-testid="document-import-done">
             {$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}
         </p>
+        {#if s.result.left > 0 || s.result.rejected > 0}
+            <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
+        {/if}
         <p>
             {$t('documentImport.importedDetail', { entries: s.result.entries, positions: s.result.positions, fresh: s.result.newPositions, complete: s.result.complete, fallback: s.result.fallback })}
         </p>
@@ -139,7 +152,7 @@
             <button type="button" class="primary" data-testid="document-import-close" onclick={closeDocumentImport}>{$t('common.close')}</button>
         {:else}
             <button type="button" data-testid="document-import-cancel" onclick={cancelDocumentImport}>{$t('common.cancel')}</button>
-            <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.run')}</button>
+            <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runCount', { n: importable })}</button>
         {/if}
     {/snippet}
 </Modal>

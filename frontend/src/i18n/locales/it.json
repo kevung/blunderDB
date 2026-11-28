@@ -3865,8 +3865,6 @@
         "acceptComplete": "Accetta le voci di 15 + 15 pedine lette senza dubbio ({n})",
         "fallback": "Importa con il contesto della posizione quando non è letto ({n}); i campi da verificare sono nel riferimento",
         "collection": "Raccolta",
-        "refused": "L'importazione è rifiutata per il rango {ranks}: conferma, accetta o usa il ripiego.",
-        "run": "Importa",
         "imported": "Raccolta {collection}: {added} posizioni aggiunte, {repeated} ripetute",
         "importedDetail": "{entries} voci, {positions} posizioni distinte ({fresh} nuove); complete: {complete}, ripiego: {fallback}",
         "field": {
@@ -3886,13 +3884,32 @@
                 "sure": "Sicure",
                 "to-verify": "Da verificare",
                 "uncertain": "Incerte",
-                "verified": "Verificate"
+                "verified": "Verificate",
+                "complete": "15 + 15",
+                "sampled": "Per campione",
+                "rejected": "Rifiutate"
             },
             "verify": "Convalida",
             "unverify": "Annulla la convalida",
             "edit": "Correggi",
             "write": "Scrivi",
-            "editor": "Tavoliere da correggere"
-        }
+            "editor": "Tavoliere da correggere",
+            "all": "Tutte",
+            "next": "Prossima da controllare",
+            "advance": "Avanza",
+            "selected": "{n} selezionate",
+            "withdraw": "Ritira il verdetto",
+            "reject": "Rifiuta",
+            "unreject": "Annulla il rifiuto",
+            "undo": "Annulla ({n})",
+            "grid": "Griglia",
+            "sample": "Campione ({k} su {n})",
+            "sampleOf": "Campione: {k} su {n}",
+            "marked": "Differenze: {n}",
+            "validateRest": "Convalida il resto"
+        },
+        "runCount": "Importa ({n})",
+        "left": "Da riprendere: {n}",
+        "importedLeft": "Da riprendere: {left}; rifiutate: {rejected}"
     }
 }

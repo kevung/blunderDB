@@ -3865,8 +3865,6 @@
         "acceptComplete": "Accepter les entrées de 15 + 15 pions lus sans doute ({n})",
         "fallback": "Importer sous le contexte que porte la position quand il n'est pas lu ({n}), les champs à vérifier nommés dans la référence",
         "collection": "Collection",
-        "refused": "L'import est refusé pour le rang {ranks} : confirmez, acceptez ou utilisez le repli.",
-        "run": "Importer",
         "imported": "Collection {collection} : {added} positions ajoutées, {repeated} répétées",
         "importedDetail": "{entries} entrées, {positions} positions distinctes ({fresh} nouvelles) ; complètes : {complete}, repli : {fallback}",
         "field": {
@@ -3886,13 +3884,32 @@
                 "sure": "Sûres",
                 "to-verify": "À vérifier",
                 "uncertain": "Incertaines",
-                "verified": "Vérifiées"
+                "verified": "Vérifiées",
+                "complete": "15 + 15",
+                "sampled": "Par échantillon",
+                "rejected": "Rejetées"
             },
             "verify": "Valider",
             "unverify": "Retirer la validation",
             "edit": "Corriger",
             "write": "Écrire",
-            "editor": "Plateau à corriger"
-        }
+            "editor": "Plateau à corriger",
+            "all": "Toutes",
+            "next": "Suivante à traiter",
+            "advance": "Avancer",
+            "selected": "{n} sélectionnées",
+            "withdraw": "Retirer le verdict",
+            "reject": "Rejeter",
+            "unreject": "Annuler le rejet",
+            "undo": "Annuler ({n})",
+            "grid": "Grille",
+            "sample": "Échantillon ({k} sur {n})",
+            "sampleOf": "Échantillon : {k} sur {n}",
+            "marked": "Écarts : {n}",
+            "validateRest": "Valider le reste"
+        },
+        "runCount": "Importer ({n})",
+        "left": "À reprendre : {n}",
+        "importedLeft": "À reprendre : {left} ; rejetées : {rejected}"
     }
 }

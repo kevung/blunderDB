@@ -1,0 +1,189 @@
+<script>
+    // Une entrée de la planche en petit : la vignette du diagramme d'origine, et, dans la
+    // grille, le plateau redessiné à côté. Rien n'est demandé à Go avant que la cellule
+    // n'approche de l'écran : un livre compte des centaines de diagrammes.
+    import { diagramImage, positionOfXGID } from '../services/documentImportService.js';
+    import { renderPositionSVG } from '../services/diagramService.js';
+    import { sheetCategory } from '../stores/documentImportStore.js';
+
+    /** @type {{ entry: import('../stores/documentImportStore.js').SheetEntry, board?: boolean, orientation?: 'left'|'right', current?: boolean, selected?: boolean, marked?: boolean, stateLabel: string, onclick: (event: MouseEvent) => void }} */
+    let { entry, board = false, orientation = 'right', current = false, selected = false, marked = false, stateLabel, onclick } = $props();
+
+    let root = $state(/** @type {HTMLButtonElement|undefined} */ (undefined));
+    let near = $state(false);
+    let image = $state('');
+    let svg = $state('');
+    const category = $derived(sheetCategory(entry));
+
+    $effect(() => {
+        const el = root;
+        if (!el) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            near = true;
+            return;
+        }
+        const io = new IntersectionObserver(
+            (seen) => {
+                if (seen.some((s) => s.isIntersecting)) {
+                    near = true;
+                    io.disconnect();
+                }
+            },
+            { rootMargin: '200px' }
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    });
+
+    $effect(() => {
+        const e = entry;
+        if (!near) return;
+        let live = true;
+        diagramImage(e).then((url) => {
+            if (live) image = url;
+        });
+        return () => {
+            live = false;
+        };
+    });
+
+    $effect(() => {
+        const xgid = entry.position;
+        const side = orientation;
+        if (!board || !near) return;
+        let live = true;
+        positionOfXGID(xgid).then((pos) => {
+            if (live) svg = pos ? renderPositionSVG(pos, { width: 240, height: 175, orientation: side }) : '';
+        });
+        return () => {
+            live = false;
+        };
+    });
+
+    $effect(() => {
+        if (current) root?.scrollIntoView?.({ block: 'nearest' });
+    });
+</script>
+
+<button
+    type="button"
+    class="cell {category}"
+    class:board
+    class:current
+    class:selected
+    class:marked
+    bind:this={root}
+    data-testid="document-sheet-cell-{entry.rank}"
+    data-category={category}
+    aria-pressed={selected}
+    title="{entry.reference} · {stateLabel}"
+    tabindex="-1"
+    {onclick}
+>
+    <span class="dot" aria-hidden="true"></span>
+    {#if image}
+        <img src={image} alt={entry.reference} loading="lazy" />
+    {:else}
+        <span class="ref">{entry.reference}</span>
+    {/if}
+    {#if board}
+        <span class="read">
+            {#if svg}
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
+                {@html svg}
+            {/if}
+        </span>
+    {/if}
+</button>
+
+<style>
+    .cell {
+        position: relative;
+        display: flex;
+        gap: var(--space-1);
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        min-height: 48px;
+        border: 2px solid transparent;
+        background: var(--color-surface);
+        font-size: var(--font-size-small);
+        cursor: pointer;
+        content-visibility: auto;
+        contain-intrinsic-size: 96px 72px;
+    }
+    .cell:not(.board) {
+        width: 96px;
+    }
+    .cell.board {
+        width: 100%;
+    }
+    .cell img {
+        max-width: 100%;
+        max-height: 72px;
+        display: block;
+    }
+    .cell.board img,
+    .cell.board .read {
+        width: 50%;
+        max-height: none;
+    }
+    .read :global(svg) {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    .ref {
+        color: var(--color-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .cell.selected {
+        border-color: var(--color-primary);
+        background: var(--color-row-hover);
+    }
+    .cell.current {
+        border-color: var(--color-text);
+    }
+    .cell.marked {
+        border-color: var(--color-danger);
+        outline: 2px solid var(--color-danger);
+    }
+    .dot {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--color-surface);
+        background: var(--color-text-muted);
+    }
+    .sure .dot {
+        background: var(--color-primary);
+    }
+    .complete .dot {
+        background: var(--color-surface-alt);
+        border: 2px solid var(--color-primary);
+    }
+    .to-verify .dot {
+        background: var(--color-text-muted);
+    }
+    .uncertain .dot {
+        background: var(--color-danger);
+    }
+    .verified .dot {
+        background: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+    .sampled .dot {
+        background: transparent;
+        border: 2px dashed var(--color-primary);
+    }
+    .rejected .dot {
+        background: var(--color-text);
+    }
+    .rejected img {
+        opacity: 0.35;
+    }
+</style>

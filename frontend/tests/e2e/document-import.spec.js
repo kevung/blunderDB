@@ -46,7 +46,9 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
     await page.keyboard.press('Enter');
 
     await expect(page.getByTestId('document-sheet-fields')).toContainText('cube');
-    await expect(page.getByTestId('document-import-run')).toBeDisabled();
+    // L'import prend déjà la sûre ; celle que Go refuse attend, comptée à côté.
+    await expect(page.getByTestId('document-import-run')).toContainText('(1)');
+    await expect(page.getByTestId('document-import-refused')).toContainText('1');
     await expect(page.getByTestId('document-import-fallback')).toBeDisabled();
 
     // Le backend factice rend désormais le Relevé confirmé.
@@ -70,7 +72,7 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
 
     await expect(page.getByTestId('document-import-done')).toContainText('Livre');
     const calls = await getWailsCalls(page, 'ImportDocumentReleve');
-    expect(calls[0].args).toEqual(['{"r":2}', '', false, true, false]);
+    expect(calls[0].args).toEqual(['{"r":2}', '', false, true, false, true]);
     const reviews = await getWailsCalls(page, 'ReviewDocumentReleve');
     expect(reviews.map((c) => c.args.slice(1))).toContainEqual([true, true]);
 });

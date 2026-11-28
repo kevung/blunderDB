@@ -18,22 +18,75 @@ import { writable } from 'svelte/store';
  * @property {string} error
  * @property {{page: number, pages: number, diagrams: number, startedAt: number}|null} progress la lecture en cours, rendue par `document-analyze:progress`
  * @property {SheetEntry[]} sheet chaque entrée du Relevé, telle que la rend DocumentSheet
- * @property {SheetFilter} filter le compteur cliqué sur la planche de vérification
+ * @property {SheetFilter[]} filters les compteurs cochés sur la planche, cumulés (aucun : toutes les entrées)
+ * @property {string[]} causes les causes de doute cochées, cumulées (aucune : toutes)
  * @property {number} rank l'entrée montrée sur la planche (0 : aucune)
+ * @property {number[]} selection les entrées sélectionnées pour une action de masse
+ * @property {boolean} advance après un verdict, la planche passe à la suivante à traiter
+ * @property {{label: string, verdicts: EntryVerdict[]}|null} undo les verdicts d'avant la dernière action de masse
  */
 
 /**
- * @typedef {'sure'|'to-verify'|'uncertain'|'verified'} SheetFilter
- * @typedef {{rank: number, page: number, reference: string, position: string, state: 'sure'|'to-verify'|'uncertain', verified: boolean, fields: string[], rect?: {x: number, y: number, w: number, h: number}}} SheetEntry
+ * @typedef {'sure'|'complete'|'to-verify'|'uncertain'|'verified'|'sampled'|'rejected'} SheetFilter
+ * @typedef {''|'verified'|'sampled'|'rejected'} Verdict
+ * @typedef {{rank: number, verdict: Verdict, position?: string}} EntryVerdict
+ * @typedef {{rank: number, page: number, reference: string, position: string, state: 'sure'|'to-verify'|'uncertain', verified: boolean, sampled?: boolean, rejected?: boolean, complete?: boolean, fields: string[], rect?: {x: number, y: number, w: number, h: number}}} SheetEntry
  */
 
+/** Les compteurs de la planche, dans l'ordre où elle les montre. */
+export const SHEET_FILTERS = /** @type {const} */ (['to-verify', 'uncertain', 'complete', 'sure', 'verified', 'sampled', 'rejected']);
+
+/** Ce qui reste à traiter : ni sûr, ni jugé par une personne. */
+export const TO_TREAT = /** @type {SheetFilter[]} */ (['to-verify', 'uncertain', 'complete']);
+
 /**
- * Le compteur d'une entrée : vérifiée l'emporte sur l'état lu.
+ * Le compteur d'une entrée : un verdict l'emporte sur l'état lu ; une entrée à vérifier
+ * de 15 + 15 pions lus sans doute a le sien.
  * @param {SheetEntry} e
  * @returns {SheetFilter}
  */
 export function sheetCategory(e) {
-    return e.verified ? 'verified' : e.state;
+    if (e.rejected) return 'rejected';
+    if (e.verified) return 'verified';
+    if (e.sampled) return 'sampled';
+    if (e.complete && e.state === 'to-verify') return 'complete';
+    return e.state;
+}
+
+/**
+ * @param {SheetEntry} e
+ * @returns {Verdict}
+ */
+export function verdictOf(e) {
+    if (e.verified) return 'verified';
+    if (e.sampled) return 'sampled';
+    if (e.rejected) return 'rejected';
+    return '';
+}
+
+/** @param {SheetEntry} e */
+export function toTreat(e) {
+    return TO_TREAT.includes(sheetCategory(e));
+}
+
+/**
+ * Les entrées sous les filtres : un compteur coché au moins, et une cause cochée au moins
+ * parmi les champs à comparer.
+ * @param {SheetEntry[]} sheet
+ * @param {SheetFilter[]} filters
+ * @param {string[]} causes
+ */
+export function shownEntries(sheet, filters, causes) {
+    return sheet.filter((e) => (filters.length === 0 || filters.includes(sheetCategory(e))) && (causes.length === 0 || e.fields.some((f) => causes.includes(f))));
+}
+
+/**
+ * La taille de l'échantillon d'une famille : 10, 20 au-delà de 200 entrées, toute la
+ * famille quand elle est plus petite.
+ * @param {number} n
+ */
+export function sampleSize(n) {
+    return Math.min(n, n > 200 ? 20 : 10);
 }
 
 /** @returns {DocumentImportState} */
@@ -51,8 +104,12 @@ export function initialDocumentImport() {
         error: '',
         progress: null,
         sheet: [],
-        filter: 'to-verify',
-        rank: 0
+        filters: [],
+        causes: [],
+        rank: 0,
+        selection: [],
+        advance: true,
+        undo: null
     };
 }
 

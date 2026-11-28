@@ -28,17 +28,19 @@ const review = (over = {}) => ({
 
 // Rank 1 is sure; rank 2 and 3 to verify — verified once VerifyDocumentEntry said so.
 const sheet = (/** @type {string} */ releve) => {
-    /** @type {number[]} */
-    let verified = [];
+    /** @type {{verified?: number[], sampled?: number[], rejected?: number[], more?: boolean}} */
+    let v = {};
     try {
-        verified = JSON.parse(releve).verified ?? [];
+        v = JSON.parse(releve);
     } catch {
         /* a relevé of the mock */
     }
+    const verdicts = (/** @type {number} */ rank) => ({ verified: !!v.verified?.includes(rank), sampled: !!v.sampled?.includes(rank), rejected: !!v.rejected?.includes(rank) });
     return [
-        { rank: 1, page: 2, reference: 'p. 2, Problem 1', position: 'p1', state: 'sure', verified: false, fields: [], rect: { x: 0.1, y: 0.1, w: 0.5, h: 0.3 } },
-        { rank: 2, page: 3, reference: 'p. 3, Problem 4', position: 'p2', state: 'to-verify', verified: verified.includes(2), fields: ['cube', 'dice'], rect: { x: 0.1, y: 0.5, w: 0.5, h: 0.3 } },
-        { rank: 3, page: 3, reference: 'p. 3, Problem 5', position: 'p3', state: 'to-verify', verified: verified.includes(3), fields: ['checkers'] }
+        { rank: 1, page: 2, reference: 'p. 2, Problem 1', position: 'p1', state: 'sure', ...verdicts(1), fields: [], rect: { x: 0.1, y: 0.1, w: 0.5, h: 0.3 } },
+        { rank: 2, page: 3, reference: 'p. 3, Problem 4', position: 'p2', state: 'to-verify', ...verdicts(2), fields: ['cube', 'dice'], rect: { x: 0.1, y: 0.5, w: 0.5, h: 0.3 } },
+        { rank: 3, page: 3, reference: 'p. 3, Problem 5', position: 'p3', state: 'to-verify', ...verdicts(3), fields: ['checkers'] },
+        ...(v.more ? [{ rank: 4, page: 5, reference: 'p. 5, Problem 9', position: 'p4', state: 'uncertain', ...verdicts(4), fields: ['dice'] }] : [])
     ];
 };
 
@@ -56,6 +58,13 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     VerifyDocumentEntry: vi.fn(async (/** @type {string} */ _p, /** @type {string} */ _r, /** @type {number} */ rank, /** @type {boolean} */ verified, /** @type {string} */ pos) =>
         JSON.stringify({ verified: verified ? [rank] : [], pos })
     ),
+    SetDocumentVerdicts: vi.fn(async (/** @type {string} */ _p, /** @type {string} */ r, /** @type {{rank: number, verdict: string}[]} */ list) => {
+        /** @type {Record<string, any>} */
+        const v = { ...(r.startsWith('{"v"') ? JSON.parse(r).v : {}), more: true };
+        for (const k of ['verified', 'sampled', 'rejected']) v[k] = (v[k] ?? []).filter((/** @type {number} */ x) => !list.some((l) => l.rank === x));
+        for (const l of list) if (l.verdict) v[l.verdict].push(l.rank);
+        return JSON.stringify({ v, ...v });
+    }),
     DocumentDiagramImage: vi.fn(async () => 'data:image/png;base64,AAAA'),
     ParsePositionText: vi.fn(async () => ({ position: null }))
 }));
@@ -97,7 +106,9 @@ describe('the assistant, mounted', () => {
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
         expect(getByTestId('document-sheet-fields').textContent).toContain('cube, dice');
         expect(db.SaveDocumentReleve).toHaveBeenCalledWith('/tmp/livre.pdf', '{"releve":1}');
-        expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-run')).disabled).toBe(true);
+        // The sure entry imports now; the one Go refuses waits, counted beside the button.
+        expect(getByTestId('document-import-run').textContent).toContain('1');
+        expect(getByTestId('document-import-refused').textContent).toContain('1');
         expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-fallback')).disabled).toBe(true);
         expect(get(importForegroundStore)).toBe(false);
 
@@ -108,7 +119,7 @@ describe('the assistant, mounted', () => {
 
         await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-fallback')).disabled).toBe(false));
         await fireEvent.click(getByTestId('document-import-fallback'));
-        await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-run')).disabled).toBe(false));
+        await waitFor(() => expect(getByTestId('document-import-run').textContent).toContain('2'));
         expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', false, true);
 
         await fireEvent.click(getByTestId('document-import-complete'));
@@ -116,7 +127,7 @@ describe('the assistant, mounted', () => {
 
         await fireEvent.click(getByTestId('document-import-run'));
         await waitFor(() => expect(getByTestId('document-import-done')).toBeTruthy());
-        expect(db.ImportDocumentReleve).toHaveBeenCalledWith('{"releve":2}', '', true, true, false);
+        expect(db.ImportDocumentReleve).toHaveBeenCalledWith('{"releve":2}', '', true, true, false, true);
         expect(get(importForegroundStore)).toBe(false);
     });
 
@@ -184,8 +195,11 @@ describe('the verification sheet', () => {
         await fireEvent.keyDown(input, { key: 'Enter' });
         expect(db.VerifyDocumentEntry).toHaveBeenLastCalledWith('/tmp/livre.pdf', expect.any(String), 3, true, 'XGID=corrige');
 
+        // The counters add up: the sure entries join the list, Home goes to its first.
         await fireEvent.click(getByTestId('document-sheet-filter-sure'));
+        await fireEvent.keyDown(box, { key: 'Home' });
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 2, Problem 1'));
+        expect(getByTestId('document-sheet-index').textContent).toBe('1 / 2 · p. 2');
     });
 
     test('a relevé kept beside the document is taken up again, not read anew', async () => {
@@ -194,6 +208,102 @@ describe('the verification sheet', () => {
         await startDocumentImport('/tmp/livre.pdf');
         expect(db.AnalyzeDocument).not.toHaveBeenCalled();
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 5'));
+    });
+});
+
+describe('mass verdicts', () => {
+    beforeEach(() => {
+        documentImportStore.set(initialDocumentImport());
+        /** @type {any} */ (db.SummarizeDocumentReleve).mockReset().mockResolvedValue(summary(true));
+        /** @type {any} */ (db.ReviewDocumentReleve).mockReset().mockResolvedValue(review());
+        /** @type {any} */ (db.SetDocumentVerdicts).mockClear();
+        /** @type {any} */ (db.LoadDocumentReleve).mockResolvedValueOnce('{"more":true}');
+    });
+    afterEach(() => cleanup());
+
+    test('Ctrl+A then V judges the list in one write; Ctrl+Z puts the verdicts back; R rejects', async () => {
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        expect(getByTestId('document-sheet-cell-4')).toBeTruthy();
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+        expect(getByTestId('document-sheet-selection').textContent).toContain('3');
+        await fireEvent.keyDown(box, { key: 'v' });
+        expect(db.SetDocumentVerdicts).toHaveBeenCalledTimes(1);
+        expect(/** @type {any} */ (db.SetDocumentVerdicts).mock.calls[0][2]).toEqual([
+            { rank: 2, verdict: 'verified' },
+            { rank: 3, verdict: 'verified' },
+            { rank: 4, verdict: 'verified' }
+        ]);
+        await waitFor(() => expect(getByTestId('document-sheet-filter-verified').textContent).toContain('3'));
+        await fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+        expect(/** @type {any} */ (db.SetDocumentVerdicts).mock.calls[1][2]).toEqual([
+            { rank: 2, verdict: '' },
+            { rank: 3, verdict: '' },
+            { rank: 4, verdict: '' }
+        ]);
+        await waitFor(() => expect(getByTestId('document-sheet-filter-to-verify').textContent).toContain('2'));
+        // Escape empties the selection Ctrl+Z gave back, the assistant stays open.
+        await fireEvent.keyDown(window, { key: 'Escape' });
+        await waitFor(() => expect(() => getByTestId('document-sheet-selection')).toThrow());
+        expect(getByTestId('document-sheet')).toBeTruthy();
+
+        await fireEvent.click(getByTestId('document-sheet-cell-4'));
+        await fireEvent.keyDown(box, { key: 'r' });
+        expect(/** @type {any} */ (db.SetDocumentVerdicts).mock.lastCall[2]).toEqual([{ rank: 4, verdict: 'rejected' }]);
+        await waitFor(() => expect(getByTestId('document-sheet-filter-rejected').textContent).toContain('1'));
+    });
+
+    test('a mismatch in a sample leaves it to verify, selected; the others seen are verified', async () => {
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        // Three to treat: the sample is the whole family, verified once seen.
+        await fireEvent.keyDown(box, { key: 's' });
+        expect(getByTestId('document-sheet-sample').textContent).toContain('3');
+        await fireEvent.keyDown(box, { key: ' ' });
+        expect(getByTestId('document-sheet-marked').textContent).toContain('1');
+        await fireEvent.keyDown(box, { key: 'Enter' });
+        expect(/** @type {any} */ (db.SetDocumentVerdicts).mock.lastCall[2]).toEqual([
+            { rank: 3, verdict: 'verified' },
+            { rank: 4, verdict: 'verified' }
+        ]);
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        expect(get(documentImportStore).selection).toEqual([2]);
+    });
+
+    test('the grid validates what is not marked and moves on; Escape leaves it, not the assistant', async () => {
+        const { getByTestId, queryByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'g' });
+        expect(getByTestId('document-sheet-grid')).toBeTruthy();
+        await fireEvent.keyDown(window, { key: 'Escape' });
+        await waitFor(() => expect(queryByTestId('document-sheet-grid')).toBeNull());
+        expect(getByTestId('document-sheet')).toBeTruthy();
+        await fireEvent.keyDown(box, { key: 'g' });
+        await fireEvent.keyDown(box, { key: 'ArrowRight' });
+        await fireEvent.keyDown(box, { key: ' ' });
+        await fireEvent.keyDown(box, { key: 'Enter' });
+        expect(/** @type {any} */ (db.SetDocumentVerdicts).mock.lastCall[2]).toEqual([
+            { rank: 2, verdict: 'verified' },
+            { rank: 4, verdict: 'verified' }
+        ]);
+    });
+});
+
+describe('the sheet helpers', () => {
+    test('a family of more than 200 is sampled 20 at a time, a small one whole', async () => {
+        const { sampleSize } = await import('../stores/documentImportStore.js');
+        const { drawSample } = await import('../services/documentImportService.js');
+        expect([sampleSize(4), sampleSize(150), sampleSize(201)]).toEqual([4, 10, 20]);
+        const family = Array.from({ length: 50 }, (_, i) => /** @type {any} */ ({ rank: i + 1 }));
+        const drawn = drawSample(family, 10, () => 0.5);
+        expect(drawn).toHaveLength(10);
+        expect(drawn.map((e) => e.rank)).toEqual([...drawn.map((e) => e.rank)].sort((a, b) => a - b));
     });
 });
 
