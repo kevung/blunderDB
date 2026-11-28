@@ -3891,7 +3891,8 @@
             "verify": "Bestätigen",
             "unverify": "Bestätigung zurücknehmen",
             "edit": "Korrigieren",
-            "write": "Schreiben"
+            "write": "Schreiben",
+            "editor": "Zu korrigierendes Brett"
         }
     }
 }

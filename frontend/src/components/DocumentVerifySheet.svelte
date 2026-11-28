@@ -7,6 +7,8 @@
     import { verifyEntry, setSheetFilter, moveSheet, diagramImage, positionOfXGID } from '../services/documentImportService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { isBareLetter } from '../utils/keys.js';
+    import { closeOnEscape } from '../services/escapeService.js';
+    import PositionEditor from './PositionEditor.svelte';
 
     /** @type {{ fieldLabel: (f: string) => string, busy?: boolean }} */
     let { fieldLabel, busy = false } = $props();
@@ -68,8 +70,28 @@
         };
     });
 
+    // Échap annule la correction et rien d'autre, où que soit le focus dans la modale : sans
+    // cette entrée, il atteindrait Modal.svelte et fermerait l'assistant.
     $effect(() => {
-        const xgid = editing ? draft : (entry?.position ?? '');
+        if (editing) return closeOnEscape(stopEdit);
+    });
+
+    // Le champ ou le plateau qui avait le focus disparaît avec la correction : la planche le
+    // reprend, pour que ses touches et l'Échap de la modale lui parviennent encore.
+    let box = $state(/** @type {HTMLElement|undefined} */ (undefined));
+    function stopEdit() {
+        editing = false;
+        queueMicrotask(() => box?.focus());
+    }
+
+    /** @param {string} xgid */
+    function boardEdited(xgid) {
+        draft = `XGID=${xgid}`;
+    }
+
+    $effect(() => {
+        if (editing) return;
+        const xgid = entry?.position ?? '';
         const side = orientation;
         let live = true;
         positionOfXGID(xgid).then((pos) => {
@@ -100,7 +122,7 @@
 
     async function writeCorrection() {
         if (!entry) return;
-        if (await verifyEntry(entry.rank, true, draft)) editing = false;
+        if (await verifyEntry(entry.rank, true, draft)) stopEdit();
     }
 
     function toggle() {
@@ -111,7 +133,9 @@
     export function handleKey(event) {
         if (busy || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
         let done = true;
-        if (isBareLetter(event, 'v') || event.key === ' ') toggle();
+        if (editing && event.key === 'Enter') writeCorrection();
+        else if (editing && isBareLetter(event, 'e')) input?.focus();
+        else if (isBareLetter(event, 'v') || event.key === ' ') toggle();
         else if (isBareLetter(event, 'e')) startEdit();
         else if (isBareLetter(event, 'j') || event.key === 'ArrowDown' || event.key === 'ArrowRight') moveSheet(1);
         else if (isBareLetter(event, 'k') || event.key === 'ArrowUp' || event.key === 'ArrowLeft') moveSheet(-1);
@@ -127,15 +151,11 @@
         if (event.key === 'Enter') {
             event.preventDefault();
             writeCorrection();
-        } else if (event.key === 'Escape') {
-            event.preventDefault();
-            event.stopPropagation();
-            editing = false;
         }
     }
 </script>
 
-<section class="sheet" data-testid="document-sheet">
+<section class="sheet" data-testid="document-sheet" tabindex="-1" bind:this={box}>
     <div class="sheet-filters" role="group">
         {#each FILTERS as f (f)}
             <button
@@ -164,10 +184,16 @@
                     <div class="sheet-noimage" data-testid="document-sheet-noimage">—</div>
                 {/if}
             </figure>
-            <figure class="sheet-read" class:doubt={entry.fields.length > 0 && !entry.verified} data-testid="document-sheet-board">
-                <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
-                {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
-            </figure>
+            {#if editing}
+                <figure class="sheet-read editing" data-testid="document-sheet-editor">
+                    <PositionEditor xgid={draft} {orientation} label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
+                </figure>
+            {:else}
+                <figure class="sheet-read" class:doubt={entry.fields.length > 0 && !entry.verified} data-testid="document-sheet-board">
+                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
+                    {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
+                </figure>
+            {/if}
         </div>
         {#if entry.fields.length > 0}
             <p class="sheet-fields" data-testid="document-sheet-fields">
@@ -183,6 +209,7 @@
             </button>
             {#if editing}
                 <button type="button" data-testid="document-sheet-write" disabled={busy} onclick={writeCorrection}>{$t('documentImport.sheet.write')} <kbd>↵</kbd></button>
+                <button type="button" data-testid="document-sheet-cancel-edit" onclick={stopEdit}>{$t('common.cancel')} <kbd>Esc</kbd></button>
             {:else}
                 <button type="button" data-testid="document-sheet-edit" disabled={busy} onclick={startEdit}>{$t('documentImport.sheet.edit')} <kbd>E</kbd></button>
             {/if}
@@ -192,6 +219,7 @@
 
 <style>
     .sheet {
+        outline: none;
         display: flex;
         flex-direction: column;
         gap: var(--space-2);
@@ -232,6 +260,9 @@
     }
     .sheet-read {
         border: 2px solid transparent;
+    }
+    .sheet-read.editing {
+        border-color: var(--color-text);
     }
     .sheet-read.doubt {
         border-color: var(--color-danger);

@@ -3890,8 +3890,9 @@
             },
             "verify": "Verify",
             "unverify": "Unverify",
-            "edit": "Correct",
-            "write": "Write"
+            "edit": "Edit",
+            "write": "Write",
+            "editor": "Board to correct"
         }
     }
 }

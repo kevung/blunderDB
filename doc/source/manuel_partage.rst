@@ -180,8 +180,12 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   de plateau, lu exactement, n'a pas de vignette.
 * **Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui devient
   vérifiée, et passe à la suivante ; sur une entrée vérifiée, *V* retire la
-  validation. *E* ouvre la position en XGID : le plateau suit la saisie, *Entrée*
-  écrit la correction et valide l'entrée, *Échap* l'abandonne. *J* ou les flèches
+  validation. *E* remplace le plateau redessiné par un plateau éditable, aux gestes
+  du mode EDIT (:ref:`edition_positions`) : pions des deux camps, barre, videau,
+  dés, trait et score ; le compte de pions de chaque camp, sortis compris, s'affiche
+  dessous, avec le XGID, qui suit le plateau et que le plateau suit. *Entrée* écrit
+  la correction et valide l'entrée, *Échap* ou **Annuler** l'abandonne sans fermer
+  l'assistant. *J* ou les flèches
   droite et bas passent à l'entrée suivante, *K* ou les flèches gauche et haut à la
   précédente.
 * **Entrées complètes** : la case équivaut à ``--accept-complete``.

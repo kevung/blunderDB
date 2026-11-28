@@ -3891,7 +3891,8 @@
             "verify": "Convalida",
             "unverify": "Annulla la convalida",
             "edit": "Correggi",
-            "write": "Scrivi"
+            "write": "Scrivi",
+            "editor": "Tavoliere da correggere"
         }
     }
 }

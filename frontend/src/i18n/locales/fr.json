@@ -3891,7 +3891,8 @@
             "verify": "Valider",
             "unverify": "Retirer la validation",
             "edit": "Corriger",
-            "write": "Écrire"
+            "write": "Écrire",
+            "editor": "Plateau à corriger"
         }
     }
 }

@@ -33,6 +33,7 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
                 SummarizeDocumentReleve: summary(false),
                 ReviewDocumentReleve: review(false, false),
                 ConfirmDocumentReleve: '{"r":2}',
+                DocumentSheet: [{ rank: 2, page: 3, reference: 'p. 3, Problem 4', position: '', state: 'to-verify', verified: false, fields: ['cube'] }],
                 ImportDocumentReleve: { collection: 'Livre', added: 2, repeated: 0, entries: 2, positions: 2, newPositions: 2, complete: 0, fallback: 1 }
             }
         })
@@ -44,7 +45,7 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
     await page.locator('.command-input').fill('import_document');
     await page.keyboard.press('Enter');
 
-    await expect(page.getByTestId('document-import-review')).toContainText('cube');
+    await expect(page.getByTestId('document-sheet-fields')).toContainText('cube');
     await expect(page.getByTestId('document-import-run')).toBeDisabled();
     await expect(page.getByTestId('document-import-fallback')).toBeDisabled();
 
