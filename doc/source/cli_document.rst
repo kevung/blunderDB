@@ -404,6 +404,59 @@ beside its diagrams, none is read here: it is not taken as money play``).
 Rien n'est gardé d'un document à l'autre. Un relevé sans ``printed`` garde la
 règle stricte : tout champ lu hors du défaut laisse le contexte à vérifier.
 
+.. _cli_document_calibration:
+
+Le repli assisté : ``--calibration``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Quand le style d'un document échappe à la lecture (peu de diagrammes trouvés,
+beaucoup d'incertains), une personne peut montrer ce qu'elle voit sur une de ses
+pages ; ce profil vaut pour tout le document. ``--calibration`` relit le document
+sous un fichier JSON, ou sous le profil qu'un relevé précédent garde :
+
+.. code-block:: bash
+
+   ./blunderdb document analyze livre.pdf -o releve.json --calibration profil.json
+
+.. code-block:: json
+
+   {
+     "page": 20,
+     "field": {"x": 0.154, "y": 0.165, "w": 0.239, "h": 0.173},
+     "bottom": {"x": 0.167, "y": 0.327},
+     "top": {"x": 0.182, "y": 0.174},
+     "home": "left",
+     "stack": {"base": {"x": 0.256, "y": 0.328}, "top": {"x": 0.256, "y": 0.299}, "count": 3},
+     "pips": {"x": 0.41, "y": 0.2}
+   }
+
+Chaque place est une fraction de la largeur et de la hauteur de la page
+(``page``, à partir de 1 ; le rang de l'image dans un document rédigé). Tous les
+gestes sont facultatifs, mais chacun a ses conditions :
+
+* ``field`` : le champ de jeu d'un diagramme, du coin haut gauche au coin bas
+  droit. Un dessin de même taille, à 8 % près, est lu comme un diagramme ainsi
+  encadré, même quand la lecture n'y prouve pas les pointes.
+* ``bottom`` et ``top`` : un pion du joueur dont le jan est en bas et un pion de
+  l'autre, toujours ensemble. Leurs gris amorcent les deux classes de pions ; deux
+  pions de même gris sont refusés.
+* ``home`` : le côté du jan du joueur du bas, ``left`` ou ``right`` ; il exige
+  ``bottom`` et ``top``. Le sens de jeu n'est alors plus supposé.
+* ``stack`` : le centre du pion le plus bas et du plus haut d'une pile et son
+  nombre de pions (2 à 15) : le pas d'empilement. Il exige ``field``.
+* ``pips`` : un compte de pips imprimé, à gauche ou à droite du champ, ou dans
+  la rangée de numérotation au droit de la barre. Il exige ``field``.
+
+Le profil remplace ce que la lecture n'apprend pas seule, jamais ce qu'elle
+apprend : un sens de jeu voté par les pips imprimés, un pas d'empilement mesuré
+sur les piles du document et une place des pips apprise l'emportent sur les
+gestes. Il ne remplace aucun recoupement : une entrée n'est sûre que si ses pips
+imprimés la confirment, si bien qu'un geste faux laisse des entrées à vérifier,
+jamais une entrée fausse déclarée sûre. Le relevé garde le profil dans son en-tête
+(``document.calibration``) ; un profil mal formé y est refusé comme le relevé
+entier. Le lecteur à glyphes (police de plateau) n'apprend aucun style et
+n'emploie pas le profil ; ``analyze`` le dit sur l'erreur standard.
+
 .. _cli_document_complete:
 
 Quinze et quinze sans doute

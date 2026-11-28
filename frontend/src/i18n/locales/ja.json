@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "キャリブレーション",
+            "offer": "読めた図が少ない：読み取り器に一つ示す",
+            "field": "盤",
+            "bottom": "下側の駒",
+            "top": "上側の駒",
+            "home": "下側のインナー",
+            "stack": "積み",
+            "pips": "ピップ",
+            "count": "積みの駒数",
+            "page": "{page}ページ",
+            "previous": "前のページ",
+            "next": "次のページ",
+            "apply": "読み直す"
+        },
         "title": "文書を取り込む",
         "reading": "文書を読み取っています…",
         "progress": "{page} / {pages} ページ · 図 {diagrams} 件",

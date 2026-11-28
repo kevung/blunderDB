@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Calibrate",
+            "offer": "Few diagrams read: show the reader one of them",
+            "field": "Board",
+            "bottom": "Bottom checker",
+            "top": "Top checker",
+            "home": "Bottom home",
+            "stack": "Stack",
+            "pips": "Pips",
+            "count": "Checkers in the stack",
+            "page": "Page {page}",
+            "previous": "Previous page",
+            "next": "Next page",
+            "apply": "Read again"
+        },
         "title": "Import a document",
         "reading": "Reading the document…",
         "progress": "page {page} / {pages} · {diagrams} diagrams",

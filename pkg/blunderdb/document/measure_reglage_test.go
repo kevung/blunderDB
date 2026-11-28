@@ -1,11 +1,14 @@
 package document
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image/png"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -60,7 +63,46 @@ func TestMeasureContextOnPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	res, err := structure.Read(t.Context(), pickedScans{pdfScans{t.Context(), rd, rd.NumPages()}, pages})
+	// BLUNDERDB_MEASURE_DUMP, when set, is a tuning page written as PNG
+	// beside the output, as the reader sees it: where a calibration's
+	// gestures are measured from.
+	if p := os.Getenv("BLUNDERDB_MEASURE_DUMP"); p != "" {
+		n, _ := strconv.Atoi(p)
+		at := sort.SearchInts(pages, n)
+		if at == len(pages) || pages[at] != n {
+			t.Fatalf("page %s is not a tuning page", p)
+		}
+		pg, err := pdfScans{t.Context(), rd, rd.NumPages()}.Page(n - 1)
+		if err != nil || pg.Image == nil {
+			t.Fatalf("page %d: %v", n, err)
+		}
+		var b bytes.Buffer
+		if err := png.Encode(&b, pg.Image); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(out+".png", b.Bytes(), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("page %d: %v", n, pg.Image.Bounds())
+		return
+	}
+	// BLUNDERDB_MEASURE_CALIBRATION, when set, is a calibration file whose
+	// page is the PDF's, a tuning page: the reading is made under it.
+	var hints *structure.Hints
+	if p := os.Getenv("BLUNDERDB_MEASURE_CALIBRATION"); p != "" {
+		c, err := ReadCalibration(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := sort.SearchInts(pages, c.Page)
+		if at == len(pages) || pages[at] != c.Page {
+			t.Fatalf("calibration page %d is not a tuning page", c.Page)
+		}
+		local := *c
+		local.Page = at + 1
+		hints = local.hints()
+	}
+	res, err := structure.ReadHinted(t.Context(), pickedScans{pdfScans{t.Context(), rd, rd.NumPages()}, pages}, hints, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,6 +136,17 @@ func TestMeasureContextOnPages(t *testing.T) {
 			case "cube", "dice", "turn", "score":
 				count[y.Field+" doubts"]++
 			}
+		}
+	}
+	count["sure"], count["complete"], count["uncertain"] = 0, 0, 0
+	for _, x := range res.Diagrams {
+		switch {
+		case x.State == structure.Confirmed:
+			count["sure"]++
+		case x.State == structure.Uncertain:
+			count["uncertain"]++
+		case x.Complete:
+			count["complete"]++
 		}
 	}
 	_ = enc.Encode(count)

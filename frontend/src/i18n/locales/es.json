@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Calibrar",
+            "offer": "Pocos diagramas leídos: mostrar uno al lector",
+            "field": "Tablero",
+            "bottom": "Ficha de abajo",
+            "top": "Ficha de arriba",
+            "home": "Casa de abajo",
+            "stack": "Pila",
+            "pips": "Pips",
+            "count": "Fichas de la pila",
+            "page": "Página {page}",
+            "previous": "Página anterior",
+            "next": "Página siguiente",
+            "apply": "Releer"
+        },
         "title": "Importar un documento",
         "reading": "Leyendo el documento…",
         "progress": "página {page} / {pages} · {diagrams} diagramas",

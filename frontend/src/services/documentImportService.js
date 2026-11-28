@@ -3,6 +3,7 @@ import {
     CancelImport,
     GetAllCollections,
     AnalyzeDocument,
+    AnalyzeDocumentCalibrated,
     SummarizeDocumentReleve,
     ReviewDocumentReleve,
     ConfirmDocumentReleve,
@@ -505,5 +506,97 @@ export async function positionOfXGID(xgid) {
         return r?.position ?? null;
     } catch {
         return null;
+    }
+}
+
+// Le repli assisté : une étape temporaire de l'assistant, sur une page entière. Les gestes
+// sont tous facultatifs ; « relire » relance la lecture du document sous ce profil, que le
+// Relevé garde dans son en-tête (document.Calibration), comme `document analyze --calibration`.
+
+/**
+ * Ouvre l'étape sur une page (de 1) : celle de l'entrée montrée, par défaut.
+ * @param {number} [page]
+ */
+export async function startCalibration(page) {
+    const s = get(documentImportStore);
+    const at = page || s.sheet.find((e) => e.rank === s.rank)?.page || s.sheet[0]?.page || 1;
+    try {
+        const image = await DocumentDiagramImage(s.path, at, 0, 0, 1, 1);
+        const marks = s.calibration?.page === at ? s.calibration.marks : {};
+        patch({ calibration: { page: at, image, gesture: 'field', marks }, error: '' });
+    } catch (err) {
+        patch({ error: messageOf(err) });
+    }
+}
+
+/** Quitte l'étape sans rien relire ; la modale reste ouverte. */
+export function cancelCalibration() {
+    patch({ calibration: null });
+}
+
+/** @param {import('../stores/documentImportStore.js').CalibrationGesture} gesture */
+export function setCalibrationGesture(gesture) {
+    const c = get(documentImportStore).calibration;
+    if (c) patch({ calibration: { ...c, gesture } });
+}
+
+/**
+ * Pose ou retire (undefined) une marque.
+ * @param {Partial<import('../stores/documentImportStore.js').CalibrationMarks>} marks
+ */
+export function setCalibrationMarks(marks) {
+    const c = get(documentImportStore).calibration;
+    if (!c) return;
+    const next = { ...c.marks, ...marks };
+    for (const k of Object.keys(next)) if (next[/** @type {keyof typeof next} */ (k)] === undefined) delete next[/** @type {keyof typeof next} */ (k)];
+    patch({ calibration: { ...c, marks: next } });
+}
+
+/**
+ * Le profil tel que Go le lit (document.Calibration), ou null quand aucun geste n'en fait un :
+ * le sens de jeu demande un pion de chaque camp, la pile et les pips demandent le plateau.
+ * @param {import('../stores/documentImportStore.js').Calibrating} c
+ */
+export function calibrationOf(c) {
+    const m = c.marks;
+    /** @type {any} */
+    const out = { page: c.page };
+    if (m.field) out.field = m.field;
+    if (m.bottom && m.top) {
+        out.bottom = m.bottom;
+        out.top = m.top;
+        if (m.home) out.home = m.home;
+    }
+    if (m.field && m.stackBase && m.stackTop && (m.stackCount ?? 0) >= 2) out.stack = { base: m.stackBase, top: m.stackTop, count: m.stackCount };
+    if (m.field && m.pips) out.pips = m.pips;
+    return Object.keys(out).length > 1 ? out : null;
+}
+
+/** Relit le document sous le profil montré ; le Relevé neuf remplace l'ancien. */
+export async function applyCalibration() {
+    const s = get(documentImportStore);
+    const c = s.calibration && calibrationOf(s.calibration);
+    if (!c) return;
+    cancelRequested = false;
+    const startedAt = Date.now();
+    const off = EventsOn('document-analyze:progress', (/** @type {{page: number, pages: number, diagrams: number}} */ p) => {
+        patch({ progress: { page: p.page, pages: p.pages, diagrams: p.diagrams, startedAt } });
+    });
+    patch({ phase: 'reading', calibration: null, error: '' });
+    try {
+        const releve = await AnalyzeDocumentCalibrated(s.path, '', '', JSON.stringify(c));
+        await keep(s.path, releve);
+        patch({ sheet: [], filters: [], causes: [], rank: 0, selection: [], undo: null });
+        await load(releve);
+    } catch (err) {
+        if (isCancellation(err)) {
+            patch({ phase: 'review' });
+            return;
+        }
+        logger.error('could not read the document under its calibration:', err);
+        patch({ phase: 'review', error: messageOf(err), calibration: s.calibration });
+    } finally {
+        off();
+        patch({ progress: null });
     }
 }

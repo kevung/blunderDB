@@ -53,13 +53,18 @@ func (c classes) of(m float64) int {
 // learnClasses splits the checkers in two by 2-means, then makes the classes
 // robust (median, and four median absolute deviations, at least 0.08): a
 // "checker" far from both is not one.
-func learnClasses(ms []float64) classes {
+// seeds, when set, are two greys a person showed: the 2-means starts from
+// them rather than from the extremes, which a stray mark can set.
+func learnClasses(ms []float64, seeds *[2]float64) classes {
 	if len(ms) == 0 {
 		return classes{split: 0.5}
 	}
 	c0, c1 := ms[0], ms[0]
 	for _, m := range ms {
 		c0, c1 = min(c0, m), max(c1, m)
+	}
+	if seeds != nil {
+		c0, c1 = min(seeds[0], seeds[1]), max(seeds[0], seeds[1])
 	}
 	split := func() ([]float64, []float64) {
 		var a, b []float64
@@ -501,7 +506,7 @@ func boardString(pts [2]map[int]int, bar [2]int, upper int) (string, bool) {
 // releve judges every diagram with the document's classes, numbering,
 // printed pips (text layer, image) and direction of play; home, when set,
 // imposes the corner of class 0's home instead of voting it.
-func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home string) ([]Diagram, Profile) {
+func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home string, cal *calibration) ([]Diagram, Profile) {
 	var means []float64
 	for _, rd := range rds {
 		for _, c := range rd.cols {
@@ -513,7 +518,14 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 			means = append(means, x.mean)
 		}
 	}
-	cl := learnClasses(means)
+	cl := learnClasses(means, cal.seeds())
+	// A direction a person showed replaces a supposition, never a vote of
+	// the printed pips; the corners tried for the pips' places (home given)
+	// stay those of the caller.
+	shownHome := ""
+	if home == "" {
+		shownHome = cal.home0(cl)
+	}
 	// Both classes lighter than halfway between the document's ink and its
 	// paper (1): the document draws no filled checker, its "dark" class is
 	// hollow discs on shaded points, and the other side is drawn otherwise.
@@ -648,6 +660,10 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 			pipSide = 0
 		}
 	}
+	// Where the pips are printed, shown, stands for a place not learned.
+	if cal != nil && cal.pipSide != 0 && pipSide == 0 {
+		pipSide = cal.pipSide
+	}
 	for i := range fs {
 		var m *[2]int
 		if img != nil {
@@ -678,21 +694,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 			}
 		}
 	}
-	home0, assumed := hyps[0], false
-	if totalVotes >= 10 {
-		for _, h := range hyps {
-			if votes[h] > votes[home0] {
-				home0 = h
-			}
-		}
-	} else {
-		assumed = true
-		for _, h := range hyps {
-			if pipSum[h] < pipSum[home0] {
-				home0 = h
-			}
-		}
-	}
+	home0, assumed, shown := chooseHome(hyps, votes, pipSum, totalVotes, shownHome)
 	// Which printed count (higher, lower) belongs to which class: a vote.
 	orderVotes := map[string]int{}
 	var orderOrder []string
@@ -733,6 +735,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 		HomeSide:       home0[1],
 		BottomIsDark:   upper == 0,
 		DirectionVoted: !assumed,
+		DirectionShown: shown,
 		Numbering:      numberingCorner,
 		PipPlace:       pipSide,
 	}
@@ -996,4 +999,29 @@ func hollowDiagram(rd *boardReading, cl classes, printed *[2]int, read pipsRead)
 		Doubts:    []capture.Doubt{{Field: "checkers", Reason: HollowReason}},
 		Families:  []string{"hollow classes"},
 	}
+}
+
+// chooseHome is the corner of class 0's home: voted by the printed pips when
+// ten diagrams or more vote, else the one a person showed, else assumed
+// toward the side with the fewer pips.
+func chooseHome(hyps []string, votes map[string]int, pipSum map[string]float64, totalVotes int, shownHome string) (home0 string, assumed, shown bool) {
+	home0 = hyps[0]
+	switch {
+	case totalVotes < 10 && shownHome != "":
+		return shownHome, false, true
+	case totalVotes >= 10:
+		for _, h := range hyps {
+			if votes[h] > votes[home0] {
+				home0 = h
+			}
+		}
+	default:
+		assumed = true
+		for _, h := range hyps {
+			if pipSum[h] < pipSum[home0] {
+				home0 = h
+			}
+		}
+	}
+	return home0, assumed, false
 }

@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Kalibroi",
+            "offer": "Vähän kaavioita luettu: näytä yksi lukijalle",
+            "field": "Lauta",
+            "bottom": "Alanappula",
+            "top": "Ylänappula",
+            "home": "Alakoti",
+            "stack": "Pino",
+            "pips": "Pipit",
+            "count": "Nappuloita pinossa",
+            "page": "Sivu {page}",
+            "previous": "Edellinen sivu",
+            "next": "Seuraava sivu",
+            "apply": "Lue uudelleen"
+        },
         "title": "Tuo asiakirja",
         "reading": "Luetaan asiakirjaa…",
         "progress": "sivu {page} / {pages} · {diagrams} kaaviota",

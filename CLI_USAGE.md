@@ -3343,9 +3343,16 @@ sure. Pages that cannot be read are named on standard error. Nothing is written 
 database: check the relevé, then import it with
 'blunderdb document import'.
 
+When the reading finds few diagrams or leaves most uncertain, --calibration reads the
+document again under what a person showed on one of its pages (JSON: page, field,
+bottom and top checkers, home side, a stack and its count, where the pips are printed),
+or under the calibration a former relevé keeps; the new relevé keeps it in its header.
+
 Options:
   -author string
     	Author of the document (default: the document's metadata)
+  -calibration string
+    	Read under this calibration: a JSON file, or a relevé that keeps one
   -o string
     	Write the relevé to this file (default: standard output)
   -title string
@@ -3356,6 +3363,7 @@ Examples:
   blunderdb document analyze pages/ -o releve.json --title "My book"
   blunderdb document analyze notes.docx -o releve.json
   blunderdb document analyze book.pdf -o releve.json --title "My book" --author "Its author"
+  blunderdb document analyze book.pdf -o releve.json --calibration calibration.json
 ```
 
 ### `blunderdb document check`

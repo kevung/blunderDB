@@ -425,7 +425,9 @@ importe le relevé d'un document dans une collection, comme
 ``blunderdb document import`` : mêmes règles, même transaction, une entrée ni
 sûre ni vérifiée répond 400 sans rien écrire. Avec ``"fallback": true``, la
 réponse compte dans ``fallback`` les entrées importées sous le contexte que porte
-leur position. Le démon reçoit un relevé ; il ne lit aucun document.
+leur position. Le démon reçoit un relevé ; il ne lit aucun document. Un relevé lu
+sous un repli assisté garde son profil dans son en-tête (``document.calibration``,
+:ref:`cli_document_calibration`) ; le démon le valide comme le reste du relevé.
 
 .. _headless_transcription:
 

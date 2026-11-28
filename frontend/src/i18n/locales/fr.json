@@ -3846,6 +3846,21 @@
         }
     },
     "documentImport": {
+        "calibrate": {
+            "start": "Calibrer",
+            "offer": "Peu de diagrammes lus : en montrer un au lecteur",
+            "field": "Plateau",
+            "bottom": "Pion du bas",
+            "top": "Pion du haut",
+            "home": "Jan du bas",
+            "stack": "Pile",
+            "pips": "Pips",
+            "count": "Pions de la pile",
+            "page": "Page {page}",
+            "previous": "Page précédente",
+            "next": "Page suivante",
+            "apply": "Relire"
+        },
         "title": "Importer un document",
         "reading": "Lecture du document…",
         "progress": "page {page} / {pages} · {diagrams} diagrammes",

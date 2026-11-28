@@ -46,6 +46,10 @@ type AnalyzeOptions struct {
 	// Every caller gives one (CancelImport, Ctrl-C); nil, for a test, is
 	// context.Background.
 	Context context.Context `json:"-"`
+	// Calibration, when set, is what a person showed of the document's
+	// style; the structure reader reads under it and the Relevé keeps it.
+	// The glyph reader, which learns no style, does not use it.
+	Calibration *Calibration `json:"calibration,omitempty"`
 	// Progress, when set, receives the pages read so far after each page
 	// (never decreasing, the last one always delivered); wrap it with
 	// ThrottledProgress to bound its rate.
@@ -213,6 +217,9 @@ func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
 	}
 	if len(r.Entries) == 0 && !boardFont {
 		return analyzeScans(rd, r, opts, outline)
+	}
+	if opts.Calibration != nil && opts.Warn != nil && len(r.Entries) > 0 {
+		opts.Warn("the calibration is not used: the diagrams are read by their board font, which carries no style to learn")
 	}
 	names := make([]string, 0, len(unreadFonts))
 	for f := range unreadFonts {

@@ -87,6 +87,9 @@ type Source struct {
 	// entry's page is then the rank of its picture in the text, not a page.
 	Pictures bool     `json:"pictures,omitempty"`
 	Profile  *Profile `json:"profile,omitempty"`
+	// Calibration is what a person showed of the document's style, under
+	// which it was read; nil when the reader learned it alone.
+	Calibration *Calibration `json:"calibration,omitempty"`
 	// Defaults is the context of every entry whose context is "default".
 	Defaults *Defaults `json:"defaults,omitempty"`
 }
@@ -548,6 +551,11 @@ func (r *Releve) Validate() error {
 		}
 		if p.Bottom != "" && p.Bottom != "black" && p.Bottom != "white" {
 			return bad("profile bottom %q, want black or white", p.Bottom)
+		}
+	}
+	if c := d.Calibration; c != nil {
+		if err := c.Validate(); err != nil {
+			return bad("%v", err)
 		}
 	}
 	if df := d.Defaults; df != nil {
