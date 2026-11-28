@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.63.0" date="2026-11-28">
+      <description>
+        <ul>
+          <li>Document import reads dice and light-on-dark cubes on the image, and DOCX, ODT, EPUB and HTML documents</li>
+          <li>Redesigned verification sheet: thumbnails, bulk verdicts, correction on an editable board, verification by sample, corrections replayed on a family, assisted calibration</li>
+          <li>Improved PDF export: faster, identical on Linux, Windows and macOS, re-importable from its attached codes</li>
+          <li>Multiple match selection and tournament printing, Eval panel evaluation cache, roll map and score map previews, collection copy</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.62.0" date="2026-11-27">
       <description>
         <ul>

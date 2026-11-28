@@ -1,73 +1,73 @@
 goos: linux
 goarch: amd64
 pkg: github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite
-cpu: Intel(R) Xeon(R) CPU E5-2683 v3 @ 2.00GHz
-BenchmarkWatchCost/plain/select-28             	  106161	     10048 ns/op	     472 B/op	      12 allocs/op
-BenchmarkWatchCost/plain/insert-28             	   10000	    223708 ns/op	      76 B/op	       4 allocs/op
-BenchmarkWatchCost/plain/tx-28                 	   10000	    267980 ns/op	     560 B/op	      14 allocs/op
-BenchmarkWatchCost/watched/select-28           	  112976	     10524 ns/op	     472 B/op	      12 allocs/op
-BenchmarkWatchCost/watched/insert-28           	    9704	    266710 ns/op	     951 B/op	      33 allocs/op
-BenchmarkWatchCost/watched/tx-28               	    7914	    317365 ns/op	    1440 B/op	      44 allocs/op
-BenchmarkSavePositionJournal/with-28           	     242	   4164665 ns/op	    2050 B/op	      21 allocs/op
-BenchmarkSavePositionJournal/without-28        	     362	  10824219 ns/op	    2048 B/op	      21 allocs/op
-BenchmarkWriteJournalFamilies/deck/with-28     	     670	   1786957 ns/op	    1032 B/op	      19 allocs/op
-BenchmarkWriteJournalFamilies/deck/without-28  	    1050	   1220659 ns/op	    1032 B/op	      19 allocs/op
-BenchmarkWriteJournalFamilies/tournament/with-28         	     506	   2551499 ns/op	     975 B/op	      28 allocs/op
-BenchmarkWriteJournalFamilies/tournament/without-28      	     900	   1697433 ns/op	     982 B/op	      28 allocs/op
-BenchmarkWriteJournalFamilies/draft/with-28              	     488	   2174717 ns/op	     844 B/op	      17 allocs/op
-BenchmarkWriteJournalFamilies/draft/without-28           	     982	   1193335 ns/op	     844 B/op	      17 allocs/op
-BenchmarkReviewJournal/with-28                           	     352	   3419946 ns/op	   13500 B/op	     253 allocs/op
-BenchmarkReviewJournal/without-28                        	     387	   2869524 ns/op	   13283 B/op	     249 allocs/op
-BenchmarkSavePosition-28                                 	     291	   4452201 ns/op	    2049 B/op	      21 allocs/op
-BenchmarkLoadPosition-28                                 	   13215	     89206 ns/op	    3488 B/op	      66 allocs/op
-BenchmarkSearchByZobrist-28                              	   33896	     34079 ns/op	     608 B/op	      19 allocs/op
-BenchmarkSearchByFilter-28                               	     145	   8196041 ns/op	 1162239 B/op	   19950 allocs/op
-BenchmarkSearchText-28                                   	       7	 161165589 ns/op	14757406 B/op	  284214 allocs/op
-BenchmarkSearchMoveErrorMirror-28                        	       6	 274569217 ns/op	27401734 B/op	  404596 allocs/op
-BenchmarkRepairDenormalisedColumnsMemory-28              	       1	53696894762 ns/op	        37.10 peak-heap-MB	132147960 B/op	 1253607 allocs/op
-BenchmarkStatsCompute-28                                 	      99	  11988660 ns/op	  254406 B/op	    4982 allocs/op
-BenchmarkConcurrentInsert-28                             	    1586	   1500371 ns/op	    2228 B/op	      25 allocs/op
+cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
+BenchmarkWatchCost/plain/select-16             	  438798	      2816 ns/op	     456 B/op	      12 allocs/op
+BenchmarkWatchCost/plain/insert-16             	   92148	     13082 ns/op	      76 B/op	       4 allocs/op
+BenchmarkWatchCost/plain/tx-16                 	   66852	     18408 ns/op	     537 B/op	      14 allocs/op
+BenchmarkWatchCost/watched/select-16           	  375418	      3198 ns/op	     456 B/op	      12 allocs/op
+BenchmarkWatchCost/watched/insert-16           	   41300	     28560 ns/op	     951 B/op	      33 allocs/op
+BenchmarkWatchCost/watched/tx-16               	   33800	     34837 ns/op	    1408 B/op	      44 allocs/op
+BenchmarkSavePositionJournal/with-16           	   10000	    112358 ns/op	    2048 B/op	      21 allocs/op
+BenchmarkSavePositionJournal/without-16        	   13435	    101651 ns/op	    2048 B/op	      21 allocs/op
+BenchmarkWriteJournalFamilies/deck/with-16     	    5211	    207375 ns/op	    1036 B/op	      19 allocs/op
+BenchmarkWriteJournalFamilies/deck/without-16  	   12898	     97684 ns/op	    1037 B/op	      19 allocs/op
+BenchmarkWriteJournalFamilies/tournament/with-16         	    3684	    428252 ns/op	     973 B/op	      29 allocs/op
+BenchmarkWriteJournalFamilies/tournament/without-16      	    7519	    477414 ns/op	     974 B/op	      29 allocs/op
+BenchmarkWriteJournalFamilies/draft/with-16              	    5530	    202939 ns/op	     844 B/op	      17 allocs/op
+BenchmarkWriteJournalFamilies/draft/without-16           	   13016	     91388 ns/op	     844 B/op	      17 allocs/op
+BenchmarkReviewJournal/with-16                           	    2890	    410863 ns/op	   11838 B/op	     226 allocs/op
+BenchmarkReviewJournal/without-16                        	    4276	    276544 ns/op	   11770 B/op	     225 allocs/op
+BenchmarkSavePosition-16                                 	   10000	    121766 ns/op	    2047 B/op	      21 allocs/op
+BenchmarkLoadPosition-16                                 	   51981	     23129 ns/op	    3472 B/op	      66 allocs/op
+BenchmarkSearchByZobrist-16                              	  120898	      9950 ns/op	     592 B/op	      19 allocs/op
+BenchmarkSearchByFilter-16                               	     513	   2290465 ns/op	 1162221 B/op	   19950 allocs/op
+BenchmarkSearchText-16                                   	      31	  45921427 ns/op	14722934 B/op	  284209 allocs/op
+BenchmarkSearchMoveErrorMirror-16                        	      24	  49291015 ns/op	27105849 B/op	  404584 allocs/op
+BenchmarkRepairDenormalisedColumnsMemory-16              	       1	2213117110 ns/op	        38.67 peak-heap-MB	131441680 B/op	 1273514 allocs/op
+BenchmarkStatsCompute-16                                 	     265	   4528005 ns/op	  253875 B/op	    4982 allocs/op
+BenchmarkConcurrentInsert-16                             	    7190	    144711 ns/op	    2199 B/op	      25 allocs/op
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite	1152.064s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite	90.409s
 ?   	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/filelock	[no test files]
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/migrateprogress	0.011s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/migrateprogress	0.006s
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/nomigrator	0.010s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/nomigrator	0.007s
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared	0.011s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared	0.006s
 goos: linux
 goarch: amd64
 pkg: github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet
-cpu: Intel(R) Xeon(R) CPU E5-2683 v3 @ 2.00GHz
-BenchmarkLevelSolveBisection-28            	 2821011	       435.1 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLevelSolveClosed-28               	76146748	        16.72 ns/op	       0 B/op	       0 allocs/op
-BenchmarkBuildLevels-28                    	 1564725	       753.2 ns/op	       0 B/op	       0 allocs/op
-BenchmarkBuildLevelAnchors-28              	 2092364	       587.3 ns/op	       0 B/op	       0 allocs/op
-BenchmarkCubeDecisionAtScore-28            	 1262568	      1023 ns/op	       0 B/op	       0 allocs/op
-BenchmarkCubeDecisionMoney-28              	10186682	       115.6 ns/op	       0 B/op	       0 allocs/op
-BenchmarkAnalysisBatchThroughput/0-ply-28  	     235	   4753435 ns/op	      6732 pos/s	 9085733 B/op	   43420 allocs/op
-BenchmarkNotationPhase/index-28            	   31646	     34874 ns/op	    6616 B/op	       4 allocs/op
-BenchmarkNotationPhase/balayage-28         	    2262	    520585 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/complet-28                 	 5953458	       172.9 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/legal-28                   	12196320	        97.93 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/valid-seul-28              	14072653	        76.14 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/clear-seul-28              	51874405	        22.50 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernel-28            	    1072	   1161181 ns/op	    145148 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernelPartial-28     	    2420	    471637 ns/op	    471637 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernelSiblings-28    	    1897	    557596 ns/op	     69699 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluate-28                       	     804	   1386617 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatch-28                  	     100	  12301996 ns/op	   1537749 ns/position	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=12-28              	 3606511	       316.2 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=30-28              	  461928	      2429 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=240-28             	   14949	     88728 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/3-1/n=16-28    	  221388	      5415 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/6-5/n=7-28     	  722636	      1678 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/6-6/n=11-28    	  245348	      4144 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/3-3/n=73-28    	   34614	     32882 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/3-1/n=22-28       	  124438	      9902 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/6-5/n=17-28       	  189824	      5339 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/6-6/n=9-28        	  260284	      4067 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/3-3/n=27-28       	   75014	     14103 ns/op	       0 B/op	       0 allocs/op
+cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
+BenchmarkLevelSolveBisection-16            	 5084431	       224.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLevelSolveClosed-16               	180447714	         6.608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBuildLevels-16                    	 2675625	       445.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBuildLevelAnchors-16              	 3001881	       402.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCubeDecisionAtScore-16            	 2239410	       536.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCubeDecisionMoney-16              	22599320	        51.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAnalysisBatchThroughput/0-ply-16  	     648	   1811928 ns/op	     17661 pos/s	 8773232 B/op	   43424 allocs/op
+BenchmarkNotationPhase/index-16            	  104133	     10674 ns/op	    6616 B/op	       4 allocs/op
+BenchmarkNotationPhase/balayage-16         	    5130	    226112 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/complet-16                 	18632704	        60.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/legal-16                   	36239642	        30.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/valid-seul-16              	40320807	        28.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/clear-seul-16              	100000000	        10.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernel-16            	    4898	    227144 ns/op	     28393 ns/position	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernelPartial-16     	   10000	    101189 ns/op	    101189 ns/position	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernelSiblings-16    	    8522	    122872 ns/op	     15359 ns/position	       0 B/op	       0 allocs/op
+BenchmarkEvaluate-16                       	    1798	    655604 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatch-16                  	     226	   5338233 ns/op	    667279 ns/position	       0 B/op	       0 allocs/op
+BenchmarkSortByEquity/n=12-16              	 7648806	       159.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSortByEquity/n=30-16              	 1000000	      1109 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSortByEquity/n=240-16             	   41600	     28890 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/opening/3-1/n=16-16    	  560862	      2114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/opening/6-5/n=7-16     	 1627776	       737.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/opening/6-6/n=11-16    	  696613	      1657 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/opening/3-3/n=73-16    	  101275	     11743 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/busy/3-1/n=22-16       	  320888	      3573 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/busy/6-5/n=17-16       	  503337	      2240 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/busy/6-6/n=9-16        	  813504	      1466 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLegalPlays/busy/3-3/n=27-16       	  196603	      5942 ns/op	       0 B/op	       0 allocs/op
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet	51.875s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet	39.621s
