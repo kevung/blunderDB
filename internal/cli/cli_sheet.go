@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/arkqr"
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
 )
 
@@ -21,7 +23,7 @@ func (cli *CLI) runSheet(args []string) error {
 	query := fs.String("query", "", "Print the result of this search, in the command bar's grammar (see search --query-help)")
 	collection := fs.Int64("collection", 0, "Print this collection; a living one is resolved by its query")
 	ids := fs.String("ids", "", "Print these comma-separated position ids, in this order")
-	output := fs.String("output", "", "HTML file to write (default: standard output)")
+	output := fs.String("output", "", "File to write: a .pdf is drawn as a PDF, any other as the HTML page (default: the HTML page on standard output)")
 	lang := fs.String("lang", "en", "Sheet language: "+strings.Join(printsheet.Languages(), ", "))
 	title := fs.String("title", "", "Title of every page (default: the query, the collection's name)")
 	analysis := fs.Bool("analysis", def.Analysis, "Write each position's short analysis on its line")
@@ -33,8 +35,9 @@ func (cli *CLI) runSheet(args []string) error {
 		out := cli.stdout()
 		fmt.Fprintln(out, "Usage: blunderdb sheet --db FILE (--query Q | --collection ID | --ids IDS) [options]")
 		fmt.Fprintln(out)
-		fmt.Fprintln(out, "Write a printable list of positions as one self-contained HTML file a browser")
-		fmt.Fprintln(out, "prints or saves as PDF: one line a position — number, ArkID, pips of the player")
+		fmt.Fprintln(out, "Write a printable list of positions as a PDF (an --output ending in .pdf, the")
+		fmt.Fprintln(out, "interface's PDF) or as one self-contained HTML page a browser prints: one line a")
+		fmt.Fprintln(out, "position — number, ArkID, pips of the player")
 		fmt.Fprintln(out, "on roll and of the opponent — then its analysis: best play in bold, another and")
 		fmt.Fprintln(out, "its loss in thousandths, the chances of winning and of a gammon; for a cube")
 		fmt.Fprintln(out, "decision, the right action and what the others lose. The whole list is printed,")
@@ -72,9 +75,22 @@ func (cli *CLI) runSheet(args []string) error {
 	if err := cli.initDatabase(*dbPath); err != nil {
 		return err
 	}
-	page, err := cli.db.PositionSheetHTML(src, printsheet.PositionsOptions{
+	opts := printsheet.PositionsOptions{
 		Language: *lang, Title: *title, Analysis: *analysis, Verso: *verso, Comments: *comments, Expanded: *expanded, ReimportCode: *code,
-	})
+	}
+	if isPDFPath(*output) {
+		pdf, rep, err := database.PositionSheetPDF(context.Background(), cli.db, src, opts)
+		if err != nil {
+			return fmt.Errorf("sheet: %w", err)
+		}
+		warnSubstituted(rep)
+		if err := os.WriteFile(*output, pdf, 0o644); err != nil {
+			return fmt.Errorf("write sheet: %w", err)
+		}
+		fmt.Fprintf(os.Stderr, "Position list written to %s\n", *output)
+		return nil
+	}
+	page, err := cli.db.PositionSheetHTML(src, opts)
 	if err != nil {
 		return fmt.Errorf("sheet: %w", err)
 	}

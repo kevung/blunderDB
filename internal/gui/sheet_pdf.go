@@ -11,47 +11,9 @@ import (
 )
 
 // The interface prints its sheets — a match sheet, a position list, a paper
-// archive — to a PDF it saves itself, rendered by the system web engine off
-// screen; the PDF carries the page's reimport payload as an attached file,
-// so it imports back like the page. The CLI and the server keep the HTML.
-
-// SheetPDFAvailable reports whether this build renders sheets to PDF; when
-// it does not, the interface saves the HTML page and opens it in the browser.
-func (a *App) SheetPDFAvailable() bool { return sheetPDFAvailable() }
-
-// WriteSheetPDF renders page to an A4 PDF at path, a .pdf the save dialog
-// returned.
-func (a *App) WriteSheetPDF(path, page string) error {
-	if err := checkPDFPath(path); err != nil {
-		return err
-	}
-	return writeSheetPDF(a.renderCtx(), path, []byte(page))
-}
-
-// ExportPaperArchivePDF is ExportPaperArchive printed to a PDF at path.
-func (a *App) ExportPaperArchivePDF(matchIDs []int64, path string) (*database.PaperArchiveExport, error) {
-	if err := checkPDFPath(path); err != nil {
-		return nil, err
-	}
-	if a.db == nil {
-		return nil, newGUIError(CodeInvalid, "no database open")
-	}
-	page, res, err := database.PaperArchivePage(a.db, matchIDs, "")
-	if err != nil {
-		return nil, err
-	}
-	if err := writeSheetPDF(a.renderCtx(), path, page); err != nil {
-		return nil, err
-	}
-	return res, nil
-}
-
-func (a *App) renderCtx() context.Context {
-	if a.ctx != nil {
-		return a.ctx
-	}
-	return context.Background()
-}
+// archive — to a PDF it saves itself, drawn in pure Go on every system
+// (package pdfgo, ADR-0122) as the CLI and the daemon draw it; the PDF
+// carries the reimport codes as an attached file, so it imports back.
 
 func checkPDFPath(path string) error {
 	if !strings.EqualFold(filepath.Ext(path), ".pdf") {
@@ -63,15 +25,30 @@ func checkPDFPath(path string) error {
 	return nil
 }
 
-func writeSheetPDF(ctx context.Context, path string, page []byte) error {
-	pdf, err := renderSheetPDF(ctx, page)
+// writeFile writes data at path unless ctx was cancelled first: a cancel
+// that came before the write leaves no file.
+func writeFile(ctx context.Context, path string, data []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
+}
+
+// paperArchive is the paper archive of matchIDs at path, a PDF or the HTML
+// page by its extension.
+func paperArchive(ctx context.Context, db *database.Database, matchIDs []int64, path string, pdf bool) (*database.PaperArchiveExport, error) {
+	var data []byte
+	var res *database.PaperArchiveExport
+	var err error
+	if pdf {
+		data, res, _, err = database.PaperArchivePDF(ctx, db, matchIDs, "")
+	} else {
+		data, res, err = database.PaperArchivePageCtx(ctx, db, matchIDs, "")
+	}
 	if err != nil {
-		return newGUIError(CodeInternal, err.Error())
+		return nil, err
 	}
-	if pdf, err = ingest.EmbedArchiveInPDF(pdf, page); err != nil {
-		return newGUIError(CodeInternal, err.Error())
-	}
-	return os.WriteFile(path, pdf, 0o644)
+	return res, writeFile(ctx, path, data)
 }
 
 // IsBlunderDBArchive reports whether path is a file blunderDB produced that

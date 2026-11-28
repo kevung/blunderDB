@@ -39,12 +39,9 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     IsBlunderDBArchive: async (/** @type {string} */ p) => p.includes('feuille'),
     ReadFileContent: vi.fn(),
     OpenPaperArchiveDialog: vi.fn(),
-    ExportPaperArchivePDF: vi.fn(),
     SaveBoardImageDialog: vi.fn(),
     SaveBoardSVG: vi.fn(),
-    OpenLocalPage: vi.fn(),
-    SheetPDFAvailable: vi.fn(async () => true),
-    WriteSheetPDF: vi.fn()
+    OpenLocalPage: vi.fn()
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () => {}) }));
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));

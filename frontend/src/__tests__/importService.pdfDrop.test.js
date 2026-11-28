@@ -34,13 +34,10 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     IsDirectory,
     QueueGammonNetBatch: vi.fn(),
     OpenPaperArchiveDialog: vi.fn(),
-    ExportPaperArchivePDF: vi.fn(),
     SaveBoardImageDialog: vi.fn(),
     OpenLocalPage: vi.fn(),
     SaveBoardSVG: vi.fn(),
-    SheetPDFAvailable: vi.fn(async () => true),
-    IsBlunderDBArchive: (/** @type {any[]} */ ...a) => IsBlunderDBArchive(...a),
-    WriteSheetPDF: vi.fn()
+    IsBlunderDBArchive: (/** @type {any[]} */ ...a) => IsBlunderDBArchive(...a)
 }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SaveIndividualPosition: vi.fn(),

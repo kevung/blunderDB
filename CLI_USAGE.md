@@ -2690,10 +2690,11 @@ Examples:
 ```
 Usage: blunderdb archive export [options] 
 
-Write matches as a self-contained HTML page of A4 sheets of QR codes (error correction M):
-one match a code when it fits, a parity code every five that rebuilds one unreadable code,
-a white gutter on both fold lines. The matches are embedded too, so the page imports without
-reading a code. Analyses are not archived: they are computed again after an import.
+Write matches as A4 sheets of QR codes (error correction M), a PDF when --output ends in
+.pdf, a self-contained HTML page otherwise: one match a code when it fits, a parity code
+every five that rebuilds one unreadable code, a white gutter on both fold lines. The matches
+are embedded too (attached to the PDF), so the file imports without reading a code.
+Analyses are not archived: they are computed again after an import.
 
 Options:
   -db string
@@ -2705,9 +2706,10 @@ Options:
   -origin string
     	Origin line printed at the foot of each sheet
   -output string
-    	Path of the HTML page to write (required)
+    	Path of the file to write: a .pdf is drawn as a PDF, any other as the HTML page (required)
 
 Examples:
+  blunderdb archive export --db database.db --output archive.pdf
   blunderdb archive export --db database.db --output archive.html
   blunderdb archive export --db database.db --match 12,15 --output archive.html --origin "Club de Lyon"
 ```
@@ -4778,8 +4780,9 @@ Examples:
 ```
 Usage: blunderdb match sheet --db FILE --match IDS [options]
 
-Write the printable sheet of matches, one A4 sheet a match, as one self-contained
-HTML file a browser prints or saves as PDF: header, transcription with ? and ??
+Write the printable sheet of matches, one A4 sheet a match, as a PDF (an --output
+ending in .pdf, the interface's PDF) or as one self-contained HTML page a browser
+prints: header, transcription with ? and ??
 at the library's thresholds, and apart the positions to review written in ArkID,
 numbered in the transcription. The body shrinks from 9 to 5.5 pt to fit one page;
 the positions go overleaf when they still do not, and on further sheets when the
@@ -4803,13 +4806,14 @@ Options:
   -opponent-blunders
     	Number and detail the opponent's blunders too
   -output string
-    	HTML file to write (default: standard output)
+    	File to write: a .pdf is drawn as a PDF, any other as the HTML page (default: the HTML page on standard output)
   -player string
     	Player the sheet is printed for (default: the Main player, else player 1)
   -reimport-code
     	Draw the match's reimport QR code and embed it in the file (default true)
 
 Examples:
+  blunderdb match sheet --db database.db --match 12 --lang fr --output feuille.pdf
   blunderdb match sheet --db database.db --match 12 --lang fr --output feuille.html
   blunderdb match sheet --db database.db --match 12,15 --opponent-blunders --reimport-code=false
 ```
@@ -5412,8 +5416,9 @@ Examples:
 ```
 Usage: blunderdb sheet --db FILE (--query Q | --collection ID | --ids IDS) [options]
 
-Write a printable list of positions as one self-contained HTML file a browser
-prints or saves as PDF: one line a position — number, ArkID, pips of the player
+Write a printable list of positions as a PDF (an --output ending in .pdf, the
+interface's PDF) or as one self-contained HTML page a browser prints: one line a
+position — number, ArkID, pips of the player
 on roll and of the opponent — then its analysis: best play in bold, another and
 its loss in thousandths, the chances of winning and of a gammon; for a cube
 decision, the right action and what the others lose. The whole list is printed,
@@ -5441,7 +5446,7 @@ Options:
   -lang string
     	Sheet language: fr, en, de, el, es, fi, it, ja, ru (default "en")
   -output string
-    	HTML file to write (default: standard output)
+    	File to write: a .pdf is drawn as a PDF, any other as the HTML page (default: the HTML page on standard output)
   -query string
     	Print the result of this search, in the command bar's grammar (see search --query-help)
   -reimport-code

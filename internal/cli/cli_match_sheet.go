@@ -1,12 +1,14 @@
 package cli
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/printsheet"
 )
 
@@ -18,7 +20,7 @@ func (cli *CLI) runMatchSheet(args []string) error {
 	fs := flag.NewFlagSet("match sheet", flag.ContinueOnError)
 	dbPath := fs.String("db", "", "Path to the database file (required)")
 	ids := fs.String("match", "", "Comma-separated match ids, one sheet each, at most "+strconv.Itoa(printsheet.MaxMatches)+" (required)")
-	output := fs.String("output", "", "HTML file to write (default: standard output)")
+	output := fs.String("output", "", "File to write: a .pdf is drawn as a PDF, any other as the HTML page (default: the HTML page on standard output)")
 	lang := fs.String("lang", "en", "Sheet language: "+strings.Join(printsheet.Languages(), ", "))
 	player := fs.String("player", "", "Player the sheet is printed for (default: the Main player, else player 1)")
 	opp := fs.Bool("opponent-blunders", def.OpponentBlunders, "Number and detail the opponent's blunders too")
@@ -30,8 +32,9 @@ func (cli *CLI) runMatchSheet(args []string) error {
 		out := cli.stdout()
 		fmt.Fprintln(out, "Usage: blunderdb match sheet --db FILE --match IDS [options]")
 		fmt.Fprintln(out)
-		fmt.Fprintln(out, "Write the printable sheet of matches, one A4 sheet a match, as one self-contained")
-		fmt.Fprintln(out, "HTML file a browser prints or saves as PDF: header, transcription with ? and ??")
+		fmt.Fprintln(out, "Write the printable sheet of matches, one A4 sheet a match, as a PDF (an --output")
+		fmt.Fprintln(out, "ending in .pdf, the interface's PDF) or as one self-contained HTML page a browser")
+		fmt.Fprintln(out, "prints: header, transcription with ? and ??")
 		fmt.Fprintln(out, "at the library's thresholds, and apart the positions to review written in ArkID,")
 		fmt.Fprintln(out, "numbered in the transcription. The body shrinks from 9 to 5.5 pt to fit one page;")
 		fmt.Fprintln(out, "the positions go overleaf when they still do not, and on further sheets when the")
@@ -43,6 +46,7 @@ func (cli *CLI) runMatchSheet(args []string) error {
 		fs.PrintDefaults()
 		fmt.Fprintln(out)
 		fmt.Fprintln(out, "Examples:")
+		fmt.Fprintln(out, "  blunderdb match sheet --db database.db --match 12 --lang fr --output feuille.pdf")
 		fmt.Fprintln(out, "  blunderdb match sheet --db database.db --match 12 --lang fr --output feuille.html")
 		fmt.Fprintln(out, "  blunderdb match sheet --db database.db --match 12,15 --opponent-blunders --reimport-code=false")
 	}
@@ -60,10 +64,23 @@ func (cli *CLI) runMatchSheet(args []string) error {
 	if err := cli.initDatabase(*dbPath); err != nil {
 		return err
 	}
-	page, err := cli.db.MatchSheetHTML(matchIDs, printsheet.MatchOptions{
+	opts := printsheet.MatchOptions{
 		Language: *lang, Player: *player, OpponentBlunders: *opp, Analysis: *analysis,
 		Comments: *comments, Expanded: *expanded, ReimportCode: *code,
-	})
+	}
+	if isPDFPath(*output) {
+		pdf, rep, err := database.MatchSheetPDF(context.Background(), cli.db, matchIDs, opts)
+		if err != nil {
+			return fmt.Errorf("match sheet: %w", err)
+		}
+		warnSubstituted(rep)
+		if err := os.WriteFile(*output, pdf, 0o644); err != nil {
+			return fmt.Errorf("write sheet: %w", err)
+		}
+		fmt.Fprintf(os.Stderr, "Match sheet written to %s\n", *output)
+		return nil
+	}
+	page, err := cli.db.MatchSheetHTML(matchIDs, opts)
 	if err != nil {
 		return fmt.Errorf("match sheet: %w", err)
 	}

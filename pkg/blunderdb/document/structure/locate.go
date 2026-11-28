@@ -516,6 +516,9 @@ type square struct {
 	aspect float64
 	dark   bool // a die filled with ink
 	pips   int  // a die's pips, 0 when they are not counted clearly
+	// face is the pips counted laid out as a die's face (dieFace): the
+	// count is then a reading of its own, not only a number of spots
+	face bool
 	// the square in the page's pixels, the straightening neglected
 	x0, y0, x1, y1 float64
 }
@@ -533,10 +536,14 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 	h := float64(f.y1 - f.y0)
 	lab, bs, _ := label(ink)
 	var cubes, dice []square
-	for i, b := range bs {
+	// consider classes one box of ink, l its component's label: whole
+	// components first, then the solid squares cut out of components that
+	// merged with a triangle's tip (dieBodies), taken for dice only: a cube is
+	// found whole beside the field or on the bar.
+	consider := func(b box, l int32, body bool) {
 		hh, ww := float64(b.h()), float64(b.w())
 		if hh < 0.45*p || hh > 1.4*p || ww/hh < 0.75/1.33 || ww/hh > 1.33*1.33 {
-			continue
+			return
 		}
 		k := max(1, trunc(0.12*min(hh, ww)))
 		corner := func(x0, y0 int) bool {
@@ -550,21 +557,34 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			return false
 		}
 		if !corner(b.x0, b.y0) || !corner(b.x1-k, b.y0) || !corner(b.x0, b.y1-k) || !corner(b.x1-k, b.y1-k) {
-			continue
+			return
 		}
 		cy := float64(b.y0+b.y1)/2 - float64(oy)
 		cx := float64(b.x0+b.x1)/2 - float64(ox)
 		if cy < float64(f.y0)-0.5*p || cy > float64(f.y1)+0.5*p {
-			continue
+			return
 		}
 		sq := square{aspect: ww / hh, x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1)}
 		inBar := float64(f.b) <= cx && cx <= float64(f.c)
 		inField := (float64(f.a) < cx && cx < float64(f.b)) || (float64(f.c) < cx && cx < float64(f.d))
 		switch {
 		case inField && float64(f.y0)+0.3*h <= cy && cy <= float64(f.y1)-0.3*h:
-			sq.dark, sq.pips = diePips(g, ink, lab, int32(i+1), b)
+			for _, d := range dice {
+				if d.x0 < sq.x1 && sq.x0 < d.x1 && d.y0 < sq.y1 && sq.y0 < d.y1 {
+					return
+				}
+			}
+			sq.dark, sq.pips, sq.face = diePips(g, ink, lab, l, b)
+			// A body cut out of a larger component is a die only when
+			// pips are counted on it, or a pip runs into its edge: the
+			// opening also leaves pieces of checkers and letters that
+			// look square.
+			if body && sq.pips == 0 {
+				return
+			}
+			sq.pips = max(sq.pips, 0)
 			dice = append(dice, sq)
-		case inBar || (cx < float64(f.a) && cx > float64(f.a)-2.5*p) || (cx > float64(f.d) && cx < float64(f.d)+2.5*p):
+		case !body && (inBar || (cx < float64(f.a) && cx > float64(f.a)-2.5*p) || (cx > float64(f.d) && cx < float64(f.d)+2.5*p)):
 			sq.blank = bareFace(g, b)
 			switch {
 			case cy < float64(f.y0)+0.3*h:
@@ -577,7 +597,114 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			cubes = append(cubes, sq)
 		}
 	}
+	for i, b := range bs {
+		consider(b, int32(i+1), false)
+	}
+	for _, b := range dieBodies(ink, oy, ox, f) {
+		l := int32(0)
+		for y := b.y0; y < b.y1 && l == 0; y++ {
+			for x := b.x0; x < b.x1 && l == 0; x++ {
+				if ink.at(x, y) {
+					l = lab[y*ink.w+x]
+				}
+			}
+		}
+		consider(b, l, true)
+	}
 	return cubes, dice
+}
+
+// dieBodies finds the solid squares in the dice's band of the field (its
+// middle, a quarter of its height off either row) that a component of ink
+// hides when a die touches a point's tip: the band's ink, its enclosed
+// holes filled (a die's pips, a light die's face), opened by a square a
+// third of a point wide, which wipes out strokes, hatching and the narrow
+// tips while keeping a square's body and corners whole; a body whose
+// corners the opening rounded off is no square. Each body is given as a box
+// of the crop; consider judges its shape as any other square's.
+func dieBodies(ink *mask, oy, ox int, f frame) []box {
+	p := f.pointWidth()
+	h := float64(f.y1 - f.y0)
+	X0, X1 := max(0, ox+f.a), min(ink.w, ox+f.d)
+	Y0, Y1 := max(0, oy+f.y0+trunc(0.25*h)), min(ink.h, oy+f.y1-trunc(0.25*h))
+	w, hh := X1-X0, Y1-Y0
+	r := trunc(p / 6)
+	if w < 4*r || hh < 4*r || r < 1 {
+		return nil
+	}
+	m := newMask(w, hh)
+	for y := range hh {
+		for x := range w {
+			m.p[y*w+x] = ink.at(X0+x, Y0+y)
+		}
+	}
+	fillHoles(m)
+	op := m.erodeBox(r).dilateBox(r)
+	lab, bs, _ := label(op)
+	out := make([]box, 0, len(bs))
+	for i, b := range bs {
+		// A square keeps its corners through the opening; a disc (a
+		// checker, alone or among strokes) loses them.
+		k := max(1, trunc(0.12*float64(min(b.w(), b.h()))))
+		corner := func(x0, y0 int) bool {
+			for y := y0; y < y0+k; y++ {
+				for x := x0; x < x0+k; x++ {
+					if lab[y*w+x] == int32(i+1) {
+						return true
+					}
+				}
+			}
+			return false
+		}
+		if !corner(b.x0, b.y0) || !corner(b.x1-k, b.y0) || !corner(b.x0, b.y1-k) || !corner(b.x1-k, b.y1-k) {
+			continue
+		}
+		out = append(out, box{b.x0 + X0, b.y0 + Y0, b.x1 + X0, b.y1 + Y0})
+	}
+	return out
+}
+
+// fillHoles sets every pixel of the background that the mask encloses: the
+// background not reached from the mask's border.
+func fillHoles(m *mask) {
+	seen := make([]bool, len(m.p))
+	var stack []int
+	push := func(i int) {
+		if !m.p[i] && !seen[i] {
+			seen[i] = true
+			stack = append(stack, i)
+		}
+	}
+	for x := range m.w {
+		push(x)
+		push((m.h-1)*m.w + x)
+	}
+	for y := range m.h {
+		push(y * m.w)
+		push(y*m.w + m.w - 1)
+	}
+	for len(stack) > 0 {
+		j := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		x, y := j%m.w, j/m.w
+		if x > 0 {
+			push(j - 1)
+		}
+		if x < m.w-1 {
+			push(j + 1)
+		}
+		if y > 0 {
+			push(j - m.w)
+		}
+		if y < m.h-1 {
+			push(j + m.w)
+		}
+	}
+	for i := range m.p {
+		if !seen[i] {
+			m.p[i] = true
+		}
+	}
 }
 
 // bareFace tells whether a square's inside, its outline left out, holds no
@@ -614,13 +741,15 @@ func bareFace(g *raster, b box) bool {
 
 // diePips tells a die's colour (ink over most of its inside) and counts its
 // pips: the spots of the other colour inside it, away from its edge, of one
-// size. It gives 0 pips unless one to six spots of one size are found.
-func diePips(g *raster, ink *mask, lab []int32, l int32, b box) (bool, int) {
+// size. It gives 0 pips unless one to six spots of one size are found, -1
+// when a pip runs into the die's edge (a die, not counted), and tells
+// whether the pips are laid out as that face of a die (dieFace).
+func diePips(g *raster, ink *mask, lab []int32, l int32, b box) (bool, int, bool) {
 	side := float64(min(b.w(), b.h()))
 	m := max(1, trunc(0.1*side))
 	x0, y0, x1, y1 := b.x0+m, b.y0+m, b.x1-m, b.y1-m
 	if x1-x0 < 4 || y1-y0 < 4 {
-		return false, 0
+		return false, 0, false
 	}
 	inked := 0
 	for y := y0; y < y1; y++ {
@@ -651,10 +780,47 @@ func diePips(g *raster, ink *mask, lab []int32, l int32, b box) (bool, int) {
 		}
 	}
 	_, ss, areas := label(spot)
+	// On a light die, a pip run into the outline is part of its component:
+	// the outline's ink well inside the face leaves the count short.
+	if !dark {
+		i0, i1 := trunc(0.2*side), trunc(0.8*side)
+		n := 0
+		for y := b.y0 + i0; y < b.y0+i1; y++ {
+			for x := b.x0 + i0; x < b.x0+i1; x++ {
+				if lab[y*ink.w+x] == l {
+					n++
+				}
+			}
+		}
+		if float64(n) > 0.01*side*side {
+			return dark, 0, false
+		}
+	}
 
 	var kept []float64
+	var spots [][2]float64
+	round := true
 	for j, s := range ss {
 		if s.x0 == 0 || s.y0 == 0 || s.x1 == spot.w || s.y1 == spot.h {
+			// The paper outside a rounded corner stays by the edge; a
+			// spot reaching well inside from it is a pip run into the
+			// edge, which leaves the count short.
+			depth := float64(spot.w + spot.h)
+			if s.x0 == 0 {
+				depth = min(depth, float64(s.x1))
+			}
+			if s.y0 == 0 {
+				depth = min(depth, float64(s.y1))
+			}
+			if s.x1 == spot.w {
+				depth = min(depth, float64(spot.w-s.x0))
+			}
+			if s.y1 == spot.h {
+				depth = min(depth, float64(spot.h-s.y0))
+			}
+			if depth > 0.15*side {
+				return dark, -1, false
+			}
 			continue
 		}
 		d := float64(max(s.w(), s.h()))
@@ -662,21 +828,102 @@ func diePips(g *raster, ink *mask, lab []int32, l int32, b box) (bool, int) {
 			continue
 		}
 		if d > 0.35*side || s.w() > 2*s.h() || s.h() > 2*s.w() {
-			return dark, 0
+			return dark, 0, false
 		}
 		kept = append(kept, float64(areas[j]))
+		// A pip is a round spot: it fills about π/4 of its box, which
+		// a figure's stroke or a smudge does not.
+		if fill := float64(areas[j]) / float64(s.w()*s.h()); fill < 0.55 || fill > 0.95 || s.w() > 3*s.h()/2 || s.h() > 3*s.w()/2 {
+			round = false
+		}
+		spots = append(spots, [2]float64{
+			(float64(x0+s.x0+x0+s.x1)/2 - float64(b.x0+b.x1)/2) / side,
+			(float64(y0+s.y0+y0+s.y1)/2 - float64(b.y0+b.y1)/2) / side,
+		})
 	}
 	if len(kept) < 1 || len(kept) > 6 {
-		return dark, 0
+		return dark, 0, false
 	}
 	lo, hi := kept[0], kept[0]
 	for _, a := range kept {
 		lo, hi = min(lo, a), max(hi, a)
 	}
 	if hi > 2.5*lo {
-		return dark, 0
+		return dark, 0, false
 	}
-	return dark, len(kept)
+	return dark, len(kept), round && hi <= 1.6*lo && dieFace(spots)
+}
+
+// dieFaces are the faces of a die on a 3 × 3 grid of cells -1, 0, 1 across
+// and down; a face drawn turned a quarter (2, 3, 6) is the same face.
+var dieFaces = [7][][2]int{
+	1: {{0, 0}},
+	2: {{-1, -1}, {1, 1}},
+	3: {{-1, -1}, {0, 0}, {1, 1}},
+	4: {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}},
+	5: {{-1, -1}, {1, -1}, {0, 0}, {-1, 1}, {1, 1}},
+	6: {{-1, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {1, 1}},
+}
+
+// dieFace tells whether spots, their centres as offsets from the die's
+// centre in die widths, are laid out exactly as the face of their count:
+// each on a cell of one grid whose pitch q (centre to corner pip, a sixth
+// to two fifths of the die) the corner pips set, within a third of q, no
+// cell twice, the cells those of the face or of the face turned a quarter.
+// A lone pip must stand in the middle. The count of a die read so is a
+// reading of its own; spots that make no face are only counted.
+func dieFace(spots [][2]float64) bool {
+	n := len(spots)
+	if n < 1 || n > 6 {
+		return false
+	}
+	if n == 1 {
+		return math.Abs(spots[0][0]) < 0.12 && math.Abs(spots[0][1]) < 0.12
+	}
+	q, k := 0.0, 0
+	for _, s := range spots {
+		if m := max(math.Abs(s[0]), math.Abs(s[1])); m > 0.08 {
+			q += m
+			k++
+		}
+	}
+	if k == 0 {
+		return false
+	}
+	q /= float64(k)
+	if q < 1.0/6 || q > 0.4 {
+		return false
+	}
+	cells := map[[2]int]bool{}
+	for _, s := range spots {
+		var c [2]int
+		for i := range 2 {
+			c[i] = int(math.Round(s[i] / q))
+			if c[i] < -1 || c[i] > 1 || math.Abs(s[i]-float64(c[i])*q) > q/3 {
+				return false
+			}
+		}
+		if cells[c] {
+			return false
+		}
+		cells[c] = true
+	}
+	for _, turn := range [2]bool{false, true} {
+		ok := true
+		for _, c := range dieFaces[n] {
+			if turn {
+				c = [2]int{-c[1], c[0]}
+			}
+			if !cells[c] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
 }
 
 // readingOrder sorts a page's diagrams as a reader meets them: the left page

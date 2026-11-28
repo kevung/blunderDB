@@ -1,0 +1,280 @@
+{
+ "archive": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   null
+  ],
+  "fsGo": null,
+  "score": [
+   16.5
+  ],
+  "bytesRef": 372788,
+  "bytesGo": 95860,
+  "msRef": "4982",
+  "msGo": 388
+ },
+ "fixture-match": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   5.75
+  ],
+  "fsGo": [
+   5.75
+  ],
+  "score": [
+   12.7
+  ],
+  "bytesRef": 884558,
+  "bytesGo": 119596,
+  "msRef": "6491",
+  "msGo": 63
+ },
+ "list-analysis": {
+  "pagesRef": 3,
+  "blankRef": 2,
+  "pagesGo": 3,
+  "fsRef": [
+   5.5,
+   5.5,
+   8.0
+  ],
+  "fsGo": [
+   5.5,
+   5.5,
+   8
+  ],
+  "score": [
+   39.4,
+   78.9,
+   92.1
+  ],
+  "bytesRef": 901034,
+  "bytesGo": 132146,
+  "msRef": "9212",
+  "msGo": 141
+ },
+ "list-codes": {
+  "pagesRef": 3,
+  "blankRef": 2,
+  "pagesGo": 3,
+  "fsRef": [
+   5.75,
+   5.75,
+   8.25
+  ],
+  "fsGo": [
+   5.75,
+   5.75,
+   8.5
+  ],
+  "score": [
+   34.2,
+   71.5,
+   93.1
+  ],
+  "bytesRef": 928738,
+  "bytesGo": 245740,
+  "msRef": "8314",
+  "msGo": 245
+ },
+ "list-long": {
+  "pagesRef": 3,
+  "blankRef": 2,
+  "pagesGo": 2,
+  "fsRef": [
+   9.0,
+   9.0,
+   6.0
+  ],
+  "fsGo": [
+   5.5,
+   8
+  ],
+  "score": [
+   98.9,
+   104.4,
+   114.8
+  ],
+  "bytesRef": 860819,
+  "bytesGo": 103361,
+  "msRef": "5789",
+  "msGo": 64
+ },
+ "list-plain-ru": {
+  "pagesRef": 2,
+  "blankRef": 1,
+  "pagesGo": 2,
+  "fsRef": [
+   5.5,
+   9.0
+  ],
+  "fsGo": [
+   5.5,
+   9
+  ],
+  "score": [
+   30.8,
+   78.5
+  ],
+  "bytesRef": 658185,
+  "bytesGo": 103238,
+  "msRef": "8685",
+  "msGo": 82
+ },
+ "real-7p-fr": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   9.0
+  ],
+  "fsGo": [
+   9
+  ],
+  "score": [
+   10.0
+  ],
+  "bytesRef": 445809,
+  "bytesGo": 89407,
+  "msRef": "7528",
+  "msGo": 133
+ },
+ "real-7p-ja": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   9.0
+  ],
+  "fsGo": [
+   9
+  ],
+  "score": [
+   16.4
+  ],
+  "bytesRef": 535053,
+  "bytesGo": 97596,
+  "msRef": "8096",
+  "msGo": 127
+ },
+ "real-gammonnet-ru": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   8.75
+  ],
+  "fsGo": [
+   8.75
+  ],
+  "score": [
+   12.3
+  ],
+  "bytesRef": 652511,
+  "bytesGo": 100739,
+  "msRef": "7643",
+  "msGo": 156
+ },
+ "real-marseille-el": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   8.5
+  ],
+  "fsGo": [
+   8.5
+  ],
+  "score": [
+   12.8
+  ],
+  "bytesRef": 658391,
+  "bytesGo": 111284,
+  "msRef": "7853",
+  "msGo": 131
+ },
+ "synth-1pt": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   9.0
+  ],
+  "fsGo": [
+   9
+  ],
+  "score": [
+   24.4
+  ],
+  "bytesRef": 633701,
+  "bytesGo": 86339,
+  "msRef": "7679",
+  "msGo": 17
+ },
+ "synth-25pt-long-names": {
+  "pagesRef": 2,
+  "blankRef": 1,
+  "pagesGo": 3,
+  "fsRef": [
+   5.5,
+   5.5
+  ],
+  "fsGo": [
+   5.5,
+   9,
+   5.75
+  ],
+  "score": [
+   76.6,
+   112.9,
+   120.2
+  ],
+  "bytesRef": 905903,
+  "bytesGo": 158034,
+  "msRef": "15842",
+  "msGo": 271
+ },
+ "synth-ja": {
+  "pagesRef": 1,
+  "blankRef": 0,
+  "pagesGo": 1,
+  "fsRef": [
+   6.0
+  ],
+  "fsGo": [
+   6
+  ],
+  "score": [
+   31.1
+  ],
+  "bytesRef": 984113,
+  "bytesGo": 119631,
+  "msRef": "9931",
+  "msGo": 63
+ },
+ "synth-long-game": {
+  "pagesRef": 2,
+  "blankRef": 1,
+  "pagesGo": 2,
+  "fsRef": [
+   5.75,
+   8.5
+  ],
+  "fsGo": [
+   5.75,
+   8.5
+  ],
+  "score": [
+   22.9,
+   66.1
+  ],
+  "bytesRef": 881455,
+  "bytesGo": 119646,
+  "msRef": "13050",
+  "msGo": 91
+ }
+}

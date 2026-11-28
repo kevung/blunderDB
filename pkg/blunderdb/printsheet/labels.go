@@ -170,3 +170,10 @@ func label(c map[string]string, key string, pairs ...string) string {
 	}
 	return s
 }
+
+// Labels returns the labels of lang and the language they are in, for a
+// renderer outside the package (the pure Go PDF one).
+func Labels(lang string) (string, map[string]string) { return catalogue(lang) }
+
+// Label reads key in c as the HTML renderers do.
+func Label(c map[string]string, key string, pairs ...string) string { return label(c, key, pairs...) }

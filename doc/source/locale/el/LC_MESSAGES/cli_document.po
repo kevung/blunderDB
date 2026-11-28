@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:02+0100\n"
+"POT-Creation-Date: 2026-11-28 10:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -642,29 +642,41 @@ msgstr ""
 
 #: ../../source/cli_document.rst:287
 msgid ""
-"les dés, comptés sur l'image et confirmés par le texte voisin : un jet "
+"les dés, lus sur l'image : le trait par leur couleur et leur moitié du "
+"plateau (la droite pour le joueur du bas), qui doivent désigner le même "
+"joueur ; deux faces lues entières (points ronds, d'une même taille, "
+"placés exactement comme sur une face de dé, tournée d'un quart ou non) "
+"font le jet, sauf si le texte voisin ne nomme que d'autres jets. Des "
+"points seulement comptés (un point mangé par le bord, une disposition qui"
+" n'est pas une face) doivent être confirmés par le texte voisin : un jet "
 "nommé (« to play 41 », « rolls a 65 ») ou un coup écrit dont chaque pas "
 "est un dé (« 2/0 2/1 », « 8/5(2) 6/3(2) »), cité deux fois si le texte "
 "nomme plusieurs jets ; un mot plus proche d'un autre diagramme est à "
-"celui-ci ; le trait, par la couleur des dés et leur moitié du plateau (la"
-" droite pour le joueur du bas), qui doivent désigner le même joueur. Sans"
-" dés dessinés, une légende qui les nomme (« Black to play 53 », lue dans "
-"la couche texte ou, sans couche texte, dans l'image) donne le jet et le "
-"joueur au trait, chacun en doute : une seule source ne certifie rien ;"
+"celui-ci. Un dé que touche la pointe d'une flèche est trouvé comme un "
+"autre. Sans dés dessinés, une légende qui les nomme (« Black to play 53 "
+"», lue dans la couche texte ou, sans couche texte, dans l'image) donne le"
+" jet et le joueur au trait, chacun en doute : une seule source ne "
+"certifie rien ;"
 msgstr ""
-"τα ζάρια, μετρημένα στην εικόνα και επιβεβαιωμένα από το γειτονικό "
-"κείμενο: μια ονομασμένη ρίψη (\"to play 41\", \"rolls a 65\") ή μια "
-"γραμμένη κίνηση της οποίας κάθε βήμα είναι ένα ζάρι (\"2/0 2/1\", "
-"\"8/5(2) 6/3(2)\")· αναφέρεται δύο φορές αν το κείμενο κατονομάζει πολλές"
-" ρίψεις· μια λέξη πιο κοντά σε άλλο διάγραμμα ανήκει σε εκείνο· η σειρά "
-"παιξίματος, από το χρώμα των ζαριών και το μισό του ταμπλό τους (το δεξί "
-"για τον κάτω παίκτη), που πρέπει να υποδεικνύουν τον ίδιο παίκτη·. Χωρίς "
-"ζωγραφισμένα ζάρια, μια λεζάντα που τα κατονομάζει (\"Black to play 53\","
-" διαβασμένη από το επίπεδο κειμένου ή, χωρίς επίπεδο κειμένου, από την "
-"εικόνα) δίνει τη ρίψη και τον παίκτη που έχει τη σειρά, το καθένα υπό "
-"αμφισβήτηση· μία μόνο πηγή δεν πιστοποιεί τίποτα·"
+"τα ζάρια, διαβασμένα από την εικόνα: η σειρά παιξίματος, από το χρώμα των"
+" ζαριών και το μισό του ταμπλό τους (το δεξί για τον κάτω παίκτη), που "
+"πρέπει να υποδεικνύουν τον ίδιο παίκτη· δύο όψεις διαβασμένες ολόκληρες "
+"(στρογγυλές κουκκίδες, ίδιου μεγέθους, τοποθετημένες ακριβώς όπως σε όψη "
+"ζαριού, στραμμένες κατά ένα τέταρτο ή όχι) αποτελούν τη ρίψη, εκτός αν το"
+" γειτονικό κείμενο κατονομάζει μόνο άλλες ρίψεις. Κουκκίδες που απλώς "
+"μετρήθηκαν (μια κουκκίδα που την τρώει το άκρο, μια διάταξη που δεν είναι"
+" όψη) πρέπει να επιβεβαιωθούν από το γειτονικό κείμενο: μια ονομασμένη "
+"ρίψη (\"to play 41\", \"rolls a 65\") ή μια γραμμένη κίνηση της οποίας "
+"κάθε βήμα είναι ένα ζάρι (\"2/0 2/1\", \"8/5(2) 6/3(2)\"), που αναφέρεται"
+" δύο φορές αν το κείμενο κατονομάζει πολλές ρίψεις· μια λέξη πιο κοντά σε"
+" άλλο διάγραμμα ανήκει σε εκείνο. Ένα ζάρι που το αγγίζει η μύτη ενός "
+"βέλους βρίσκεται όπως κάθε άλλο. Χωρίς ζωγραφισμένα ζάρια, μια λεζάντα "
+"που τα κατονομάζει (\"Black to play 53\", διαβασμένη από το επίπεδο "
+"κειμένου ή, χωρίς επίπεδο κειμένου, από την εικόνα) δίνει τη ρίψη και τον"
+" παίκτη που έχει τη σειρά, το καθένα υπό αμφισβήτηση· μία μόνο πηγή δεν "
+"πιστοποιεί τίποτα·"
 
-#: ../../source/cli_document.rst:296
+#: ../../source/cli_document.rst:301
 msgid ""
 "le score, par le bandeau de la couche texte (``score:``, ``pip:``, ``7 "
 "point match``), chaque score attribué au joueur dont il porte les pips ; "
@@ -674,7 +686,7 @@ msgstr ""
 "``pip:``, ``7 point match``), με κάθε σκορ να αποδίδεται στον παίκτη του "
 "οποίου τα pips φέρει· δύο ίσα σκορ δεν χρειάζονται τα pips."
 
-#: ../../source/cli_document.rst:300
+#: ../../source/cli_document.rst:305
 msgid ""
 "Une entrée dont tout le contexte est lu est ``\"context\": \"read\"``. Un"
 " videau introuvable n'est jamais pris pour centré : ce qui n'est pas lu "
@@ -714,7 +726,7 @@ msgstr ""
 "πλαίσιο, και χωριστά εκείνες των οποίων μόνο τα πούλια είναι "
 "πιστοποιημένα:"
 
-#: ../../source/cli_document.rst:323
+#: ../../source/cli_document.rst:328
 msgid ""
 "Pour une entrée dont le contexte reste à vérifier, on ouvre le livre à la"
 " page de l'entrée, on compare au diagramme le videau (valeur et "
@@ -729,11 +741,11 @@ msgstr ""
 " πεδία του XGID αν χρειάζεται και έπειτα σημειώνετε ``\"verified\": "
 "true``."
 
-#: ../../source/cli_document.rst:331
+#: ../../source/cli_document.rst:336
 msgid "Le contexte par défaut"
 msgstr "Το προεπιλεγμένο πλαίσιο"
 
-#: ../../source/cli_document.rst:333
+#: ../../source/cli_document.rst:338
 msgid ""
 "Le contexte par défaut d'un livre scanné est celui qu'écrit la lecture : "
 "videau centré, pas de dés, joueur du bas au trait, partie libre. Il "
@@ -743,7 +755,7 @@ msgstr ""
 " η ανάγνωση: κύβος στο κέντρο, χωρίς ζάρια, παίκτης κάτω στη σειρά του, "
 "ελεύθερο παιχνίδι. Εμφανίζεται στην κεφαλίδα του relevé:"
 
-#: ../../source/cli_document.rst:345
+#: ../../source/cli_document.rst:350
 msgid ""
 "``context`` est la fin du XGID après le plateau ; toute entrée "
 "``default`` la porte. Quand les diagrammes du document suivent ce "
@@ -772,11 +784,11 @@ msgstr ""
 "κειμένου ή μια σειρά παιξίματος που δίνει το κείμενο εκτός λεζάντας δεν "
 "φαίνονται."
 
-#: ../../source/cli_document.rst:360
+#: ../../source/cli_document.rst:365
 msgid "Le défaut appris sur le document"
 msgstr "Η προεπιλογή που μαθαίνεται από το έγγραφο"
 
-#: ../../source/cli_document.rst:362
+#: ../../source/cli_document.rst:367
 msgid ""
 "La lecture apprend sur le document quels champs du contexte il imprime à "
 "côté de ses diagrammes : le videau, les dés (avec le joueur au trait) ou "
@@ -788,7 +800,7 @@ msgstr ""
 "σκορ, που διαβάζονται δίπλα σε τουλάχιστον το ένα τρίτο των διαγραμμάτων."
 " Τα ονομάζει στο ``printed``:"
 
-#: ../../source/cli_document.rst:375
+#: ../../source/cli_document.rst:380
 msgid ""
 "Un champ imprimé est la lecture de chaque entrée, que la lecture a "
 "certifiée ; le contexte par défaut ne couvre que les autres. Dans un "
@@ -813,7 +825,7 @@ msgstr ""
 " here: it is not taken as money play``). Τα ``analyze`` και ``check`` "
 "εμφανίζουν ό,τι μαθεύτηκε:"
 
-#: ../../source/cli_document.rst:389
+#: ../../source/cli_document.rst:394
 msgid ""
 "Rien n'est gardé d'un document à l'autre. Un relevé sans ``printed`` "
 "garde la règle stricte : tout champ lu hors du défaut laisse le contexte "
@@ -823,11 +835,11 @@ msgstr ""
 "``printed`` κρατά τον αυστηρό κανόνα: κάθε πεδίο που διαβάζεται εκτός της"
 " προεπιλογής αφήνει το πλαίσιο προς έλεγχο."
 
-#: ../../source/cli_document.rst:395
+#: ../../source/cli_document.rst:400
 msgid "Quinze et quinze sans doute"
 msgstr "Δεκαπέντε και δεκαπέντε χωρίς αμφιβολία"
 
-#: ../../source/cli_document.rst:397
+#: ../../source/cli_document.rst:402
 msgid ""
 "Un diagramme sans pips imprimés n'a pas de recoupement : ses pions "
 "restent ``to-verify``. Lus à quinze pions par camp sans aucun doute, ils "
@@ -868,7 +880,7 @@ msgstr ""
 "them``). Ένα ταμπλό του οποίου οι μπάρες δεν συμπληρώνουν δεκαπέντε είναι"
 " ονομασμένη αμφιβολία (``they do not make fifteen``)."
 
-#: ../../source/cli_document.rst:415
+#: ../../source/cli_document.rst:420
 msgid ""
 "Le sens de jeu supposé est lui aussi un défaut du document, avec sa "
 "propre confirmation : un sens faux échangerait les joueurs de toutes les "
@@ -880,7 +892,7 @@ msgstr ""
 "παίκτες όλων των θέσεων που διαβάστηκαν υπό αυτήν. Εμφανίζεται στο "
 "προεπιλεγμένο πλαίσιο, κάτω από το ``direction``:"
 
-#: ../../source/cli_document.rst:427
+#: ../../source/cli_document.rst:432
 msgid ""
 "Confirmer le contexte ne le confirme pas. On le contrôle sur quelques "
 "diagrammes, puis on écrit ``\"confirmed\": true`` dans ``direction``."
@@ -889,7 +901,7 @@ msgstr ""
 "διαγράμματα και έπειτα γράφεται ``\"confirmed\": true`` στο "
 "``direction``."
 
-#: ../../source/cli_document.rst:430
+#: ../../source/cli_document.rst:435
 msgid ""
 "``import --accept-complete`` accepte en bloc les entrées complètes dont "
 "le contexte est certifié (lu, ou sous le contexte par défaut confirmé) et"
@@ -904,7 +916,7 @@ msgstr ""
 "επιβεβαιωμένη), χωρίς να τις σημειώνει ως επαληθευμένες· το ``check`` τις"
 " μετρά, και μετρά χωριστά όσες κρατά πίσω μια ανεπιβεβαίωτη φορά:"
 
-#: ../../source/cli_document.rst:446
+#: ../../source/cli_document.rst:451
 msgid ""
 "L'import dit combien il en a acceptées (``Complete: 84 entries of 15 + 15"
 " checkers read with no doubt``). Une entrée complète dont le contexte "
@@ -917,7 +929,7 @@ msgstr ""
 "παιχνιδιού δεν είναι επιβεβαιωμένη εξακολουθεί να απορρίπτεται· το μήνυμα"
 " σφάλματος λέει να επιβεβαιωθεί."
 
-#: ../../source/cli_document.rst:451
+#: ../../source/cli_document.rst:456
 msgid ""
 "Les pips imprimés se lisent à deux sources : la couche texte d'un PDF, et"
 " l'image elle-même. Dans l'image, la commande lit les nombres isolés "
@@ -962,7 +974,7 @@ msgstr ""
 "disagree``). Μια καταχώριση χωρίς pips που διαβάστηκαν παραμένει ``to-"
 "verify`` (``no printed pip count was found next to the diagram``)."
 
-#: ../../source/cli_document.rst:470
+#: ../../source/cli_document.rst:475
 msgid ""
 "Une flèche de coup dessinée sur le diagramme (un trait droit et fin, "
 "oblique, seul sur le papier) n'est pas lue comme un pion, et les nombres "
@@ -974,7 +986,7 @@ msgstr ""
 "αριθμοί δεκαπέντε ή λιγότεροι που τυπώνονται δίπλα στο ταμπλό (πλήθη "
 "πουλιών, αριθμοί) δεν εκλαμβάνονται ως pips."
 
-#: ../../source/cli_document.rst:475
+#: ../../source/cli_document.rst:480
 msgid ""
 "La lecture des chiffres suppose des chiffres arabes sombres sur fond "
 "clair, écrits à l'horizontale, d'au moins 15 pixels de haut à la "
@@ -988,7 +1000,7 @@ msgstr ""
 "τριάντα διαγράμματα που διαβάστηκαν με δεκαπέντε πούλια ανά πλευρά για να"
 " μάθει αυτή τη θέση."
 
-#: ../../source/cli_document.rst:480
+#: ../../source/cli_document.rst:485
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
 "chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
@@ -1006,7 +1018,7 @@ msgstr ""
 "τα λιγότερα pips), τα πούλια που βγήκαν μετρημένα με διαφορά, ένα κύβος "
 "διπλασιασμού σχεδιασμένος εκτός κέντρου, σχεδιασμένα ζάρια."
 
-#: ../../source/cli_document.rst:487
+#: ../../source/cli_document.rst:492
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -1026,11 +1038,11 @@ msgstr ""
 "``uncertain`` με αυτή την αιτία (``the document draws no filled "
 "checker``)."
 
-#: ../../source/cli_document.rst:496
+#: ../../source/cli_document.rst:501
 msgid "Pourquoi l'import refuse"
 msgstr "Γιατί η εισαγωγή απορρίπτει"
 
-#: ../../source/cli_document.rst:498
+#: ../../source/cli_document.rst:503
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1042,7 +1054,7 @@ msgstr ""
 " εισαγωγή απορρίπτει επομένως **ολόκληρο** το relevé, πριν γράψει "
 "οτιδήποτε, κατονομάζει τις τάξεις και λέει τι να γίνει:"
 
-#: ../../source/cli_document.rst:506
+#: ../../source/cli_document.rst:511
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1050,7 +1062,7 @@ msgstr ""
 "Όταν υπάρχουν καταχωρίσεις υπό ανεπιβεβαίωτο προεπιλεγμένο πλαίσιο, ή "
 "πλήρεις χωρίς ``--accept-complete``, το μήνυμα το λέει επίσης:"
 
-#: ../../source/cli_document.rst:513
+#: ../../source/cli_document.rst:518
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1068,11 +1080,11 @@ msgstr ""
 "του ίδιου relevé προσθέτει μόνο ό,τι έγινε αποδεκτό έκτοτε. Μια "
 "απορριφθείσα εγγραφή δεν εισάγεται με καμία επιλογή."
 
-#: ../../source/cli_document.rst:523
+#: ../../source/cli_document.rst:528
 msgid "Le repli"
 msgstr "Η υποχώρηση"
 
-#: ../../source/cli_document.rst:525
+#: ../../source/cli_document.rst:530
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1089,7 +1101,7 @@ msgstr ""
 "και την προεπιλογή για τα υπόλοιπα. Το ``check`` ονομάζει αυτές τις "
 "θέσεις κατάταξης και το μήνυμα σφάλματος προτείνει την υποχώρηση:"
 
-#: ../../source/cli_document.rst:536
+#: ../../source/cli_document.rst:541
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1114,11 +1126,11 @@ msgstr ""
 "``--force``, μια καταχώριση χωρίς θέση απορρίπτεται: πρέπει να "
 "συμπληρωθεί ή να αφαιρεθεί."
 
-#: ../../source/cli_document.rst:547
+#: ../../source/cli_document.rst:552
 msgid "Ce qui entre en base"
 msgstr "Τι μπαίνει στη βάση"
 
-#: ../../source/cli_document.rst:549
+#: ../../source/cli_document.rst:554
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1132,7 +1144,7 @@ msgstr ""
 "ταυτότητά της: μια θέση που έχει ήδη δεν διπλογράφεται (το ``new in the "
 "library`` μετρά αυτές που της έλειπαν)."
 
-#: ../../source/cli_document.rst:555
+#: ../../source/cli_document.rst:560
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1145,7 +1157,7 @@ msgstr ""
 "το ίδιο όνομα δέχεται τις θέσεις που της λείπουν και κρατά την περιγραφή "
 "της αν έχει· μια δυναμική συλλογή (ορισμένη από ερώτημα) απορρίπτεται."
 
-#: ../../source/cli_document.rst:559
+#: ../../source/cli_document.rst:564
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1153,7 +1165,7 @@ msgstr ""
 "Κάθε θέση φέρει ένα **σχόλιο** που δίνει την αναφορά της, μετά τον τίτλο "
 "του εγγράφου: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:562
+#: ../../source/cli_document.rst:567
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1163,11 +1175,11 @@ msgstr ""
 "του συγγραφέα. Μια εισαγωγή που διακόπηκε ή απορρίφθηκε δεν γράφει "
 "τίποτα: είναι μία μόνο συναλλαγή."
 
-#: ../../source/cli_document.rst:566
+#: ../../source/cli_document.rst:571
 msgid "Une position répétée"
 msgstr "Μια θέση που επαναλαμβάνεται"
 
-#: ../../source/cli_document.rst:568
+#: ../../source/cli_document.rst:573
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1179,11 +1191,11 @@ msgstr ""
 "αναφορά: ``Mon livre — p. 2, Problem 1; p. 4``. Το ``repeated`` μετρά "
 "αυτές τις επαναλήψεις."
 
-#: ../../source/cli_document.rst:574
+#: ../../source/cli_document.rst:579
 msgid "Réimporter"
 msgstr "Επανεισαγωγή"
 
-#: ../../source/cli_document.rst:576
+#: ../../source/cli_document.rst:581
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1195,11 +1207,11 @@ msgstr ""
 "αναφοράς ξαναγράφεται μόνο αν οι αναφορές του άλλαξαν, ποτέ διπλό. "
 "Μπορείτε λοιπόν να συνεχίσετε μια εισαγωγή αφού διορθώσετε το relevé."
 
-#: ../../source/cli_document.rst:582
+#: ../../source/cli_document.rst:587
 msgid "Le démon"
 msgstr "Ο δαίμονας"
 
-#: ../../source/cli_document.rst:584
+#: ../../source/cli_document.rst:589
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "
