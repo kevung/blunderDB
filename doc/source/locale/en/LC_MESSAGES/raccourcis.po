@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:02+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2365,6 +2365,118 @@ msgid "Refermer la planche."
 msgstr "Close the sheet."
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "Verification sheet (document import)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, Space"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr ""
+"Validate the entry, or the whole selection; on a verified entry, remove "
+"the validation."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr "Reject the entry, or the whole selection: a false diagram, never imported."
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "Remove the verdict of the entry, or of the whole selection."
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr "Correct the entry on an editable board; ENTER writes the correction."
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "Go to the next entry to handle."
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, arrows"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "Next entry, previous entry."
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "First, last entry of the filtered list."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "Click, Shift+click, Ctrl+click"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr "Show a thumbnail; select a range; add or remove a thumbnail."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "CTRL-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "Select the whole filtered list."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "CTRL-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "Undo the last mass action."
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "Open or close the pair grid."
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "Draw a sample of the family and show it in a grid."
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "SPACE (grid)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "Mark a discrepancy on the pair under the cursor."
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "ENTER (grid)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "Validate the unmarked pairs."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr ""
+"Abandon the correction, leave the grid or empty the selection, without "
+"closing the wizard."
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 

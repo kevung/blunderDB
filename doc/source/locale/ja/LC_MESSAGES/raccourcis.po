@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2135,6 +2135,114 @@ msgid "Refermer la planche."
 msgstr "シートを閉じます。"
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "確認シート(ドキュメントのインポート)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, SPACE"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr "エントリ、または選択全体を確定します。確認済みのエントリでは確定を取り消します。"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr "エントリ、または選択全体を却下します。偽の図で、インポートされません。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "エントリ、または選択全体の判定を取り消します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr "編集可能な盤でエントリを修正します。ENTER で修正を書き込みます。"
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "処理すべき次のエントリへ移動します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, 矢印"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "次のエントリ、前のエントリ。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "絞り込んだリストの最初、最後のエントリ。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "クリック, Shift+クリック, Ctrl+クリック"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr "サムネイルを表示します。範囲を選択します。サムネイルを追加または除外します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "CTRL-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "絞り込んだリスト全体を選択します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "CTRL-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "直前の一括操作を取り消します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "組のグリッドを開閉します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "ファミリーからサンプルを抽出し、グリッドで表示します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "SPACE (グリッド)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "カーソルのある組に相違を記録します。"
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "ENTER (グリッド)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "記録していない組を確定します。"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr "修正を破棄する、グリッドを閉じる、または選択を空にします。ウィザードは閉じません。"
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "ヘルプパネル"
 

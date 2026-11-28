@@ -527,6 +527,32 @@ Planche-contact
    "ENTREE, Clic", "Ouvrir la position sur le plateau et refermer la planche."
    "Esc", "Refermer la planche."
 
+.. _raccourcis_document_sheet:
+
+Planche de vérification (import de document)
+--------------------------------------------
+
+.. csv-table::
+   :header: "Raccourci", "Action"
+   :widths: 7, 20
+   :align: center
+
+   "v, Espace", "Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, retirer la validation."
+   "r", "Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais importé."
+   "u", "Retirer le verdict de l'entrée, ou de toute la sélection."
+   "e", "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+   "n", "Aller à la prochaine entrée à traiter."
+   "j, k, flèches", "Entrée suivante, entrée précédente."
+   "Début, Fin", "Première, dernière entrée de la liste filtrée."
+   "Clic, Maj+clic, Ctrl+clic", "Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une vignette."
+   "Ctrl+A", "Sélectionner toute la liste filtrée."
+   "Ctrl+Z", "Annuler la dernière action de masse."
+   "g", "Ouvrir ou fermer la grille de paires."
+   "s", "Tirer un échantillon de la famille et le montrer en grille."
+   "Espace (grille)", "Marquer un écart sur la paire du curseur."
+   "ENTREE (grille)", "Valider les paires non marquées."
+   "Esc", "Abandonner la correction, quitter la grille ou vider la sélection, sans fermer l'assistant."
+
 .. _raccourcis_help_panel:
 
 Panneau d'aide

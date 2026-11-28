@@ -171,23 +171,51 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
 * **Défauts et sens de jeu** : le contexte par défaut du document et le sens de jeu
   supposé sont décrits. Un seul bouton les confirme pour tout le document, après
   contrôle sur quelques diagrammes ; rien n'est confirmé sans ce geste.
-* **Planche de vérification** : quatre compteurs, **Sûres**, **À vérifier**,
-  **Incertaines** et **Vérifiées**, filtrent les entrées ; la planche s'ouvre sur
-  celles à vérifier. Pour l'entrée montrée, le diagramme d'origine, recadré depuis
-  le fichier à chaque affichage, est placé à côté du plateau redessiné dans le sens
-  de jeu du document ; les champs à comparer sont nommés en rouge sous le plateau,
-  encadré tant que l'entrée n'est pas vérifiée. Un diagramme dessiné par une police
-  de plateau, lu exactement, n'a pas de vignette.
+* **Planche de vérification** : à gauche, les vignettes de tous les diagrammes,
+  dans l'ordre du document et groupées par page, chacune avec une pastille d'état :
+  **Sûres**, **15 + 15** (quinze pions par camp lus sans doute), **À vérifier**,
+  **Incertaines**, **Vérifiées**, **Par échantillon** et **Rejetées**. Ces
+  compteurs filtrent la liste et se cumulent ; **Toutes** les retire. Une seconde
+  rangée filtre par cause de doute (dés, videau, score, pions…), chacune avec son
+  compte. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
+  d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
+  à côté du plateau redessiné dans le sens de jeu du document ; les champs à
+  comparer sont nommés en rouge sous le plateau. Le repère « 12 / 87 · p. 42 »
+  situe l'entrée dans la liste filtrée, et un champ **p.** saute à une page. Un
+  diagramme dessiné par une police de plateau, lu exactement, n'a pas de vignette.
 * **Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui devient
-  vérifiée, et passe à la suivante ; sur une entrée vérifiée, *V* retire la
-  validation. *E* remplace le plateau redessiné par un plateau éditable, aux gestes
-  du mode EDIT (:ref:`edition_positions`) : pions des deux camps, barre, videau,
-  dés, trait et score ; le compte de pions de chaque camp, sortis compris, s'affiche
-  dessous, avec le XGID, qui suit le plateau et que le plateau suit. *Entrée* écrit
-  la correction et valide l'entrée, *Échap* ou **Annuler** l'abandonne sans fermer
-  l'assistant. *J* ou les flèches
-  droite et bas passent à l'entrée suivante, *K* ou les flèches gauche et haut à la
-  précédente.
+  vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R* rejette un faux
+  diagramme, qui n'est jamais importé ; *U* retire tout verdict. Après une
+  validation ou une correction écrite, la planche passe à la suivante à traiter,
+  tant que la case **Avancer** est cochée ; *N* y va directement, en sautant les
+  sûres et les entrées jugées. *E* remplace le plateau redessiné par un plateau
+  éditable, aux gestes du mode EDIT (:ref:`edition_positions`) : pions des deux
+  camps, barre, videau, dés, trait et score ; le compte de pions de chaque camp,
+  sortis compris, s'affiche dessous, avec le XGID, qui suit le plateau et que le
+  plateau suit. *Entrée* écrit la correction et valide l'entrée, *Échap* ou
+  **Annuler** l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas
+  passent à l'entrée suivante, *K* ou les flèches gauche et haut à la précédente,
+  *Début* et *Fin* à la première et à la dernière (:ref:`raccourcis_document_sheet`).
+* **Sélection et actions de masse** : un clic sur une vignette la montre ;
+  *Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une vignette,
+  *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, *V*, *U* et *R*
+  valident, retirent le verdict ou rejettent toutes ses entrées en une écriture ;
+  *Ctrl+Z* annule la dernière action de masse ; *Échap* vide la sélection.
+* **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
+  un grand écran), à partir de l'entrée courante. Les flèches déplacent le
+  curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
+  suivantes ; les entrées marquées restent à vérifier, sélectionnées.
+* **Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui reste
+  à traiter dans la sélection, ou dans la liste filtrée —, vingt au-delà de deux
+  cents, et les montre en grille. Sans écart, les entrées vues sont vérifiées et
+  le reste de la famille passe en **Par échantillon** : importé, compté à part,
+  jamais confondu avec une entrée sûre ou vérifiée, et réversible comme tout
+  verdict. Un seul écart laisse la famille à vérifier.
+* **Import** : le bouton compte les entrées importées — sûres, vérifiées, par
+  échantillon, et celles qu'acceptent les deux cases ci-dessous. Les autres restent
+  dans le relevé, au compteur **À reprendre**, qui mène à la suivante à traiter ;
+  un import ultérieur du même relevé n'ajoute que ce qui a été accepté depuis
+  (``document import --partial``).
 * **Entrées complètes** : la case équivaut à ``--accept-complete``.
 * **Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une fois les
   défauts confirmés.

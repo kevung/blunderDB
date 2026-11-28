@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2431,6 +2431,124 @@ msgid "Refermer la planche."
 msgstr "Den Bogen schließen."
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "Prüfbogen (Dokumentimport)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, LEERTASTE"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr ""
+"Den Eintrag oder die ganze Auswahl bestätigen; bei einem geprüften "
+"Eintrag die Bestätigung zurücknehmen."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr ""
+"Den Eintrag oder die ganze Auswahl verwerfen: ein falsches Diagramm, nie "
+"importiert."
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "Das Urteil des Eintrags oder der ganzen Auswahl zurücknehmen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr ""
+"Den Eintrag auf einem bearbeitbaren Brett korrigieren; EINGABE schreibt "
+"die Korrektur."
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "Zum nächsten zu bearbeitenden Eintrag gehen."
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, Pfeile"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "Nächster Eintrag, vorheriger Eintrag."
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "Erster, letzter Eintrag der gefilterten Liste."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "Klick, Umschalt+Klick, Strg+Klick"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr ""
+"Ein Vorschaubild zeigen; einen Bereich auswählen; ein Vorschaubild "
+"hinzufügen oder entfernen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "STRG-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "Die ganze gefilterte Liste auswählen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "STRG-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "Die letzte Massenaktion rückgängig machen."
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "Das Paarraster öffnen oder schließen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "Eine Stichprobe der Familie ziehen und im Raster zeigen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "LEERTASTE (Raster)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "Eine Abweichung beim Paar unter dem Cursor markieren."
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "EINGABE (Raster)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "Die nicht markierten Paare bestätigen."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr ""
+"Die Korrektur verwerfen, das Raster verlassen oder die Auswahl leeren, "
+"ohne den Assistenten zu schließen."
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "Hilfe-Fenster"
 

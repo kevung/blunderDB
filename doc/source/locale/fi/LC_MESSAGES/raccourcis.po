@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2380,6 +2380,118 @@ msgid "Refermer la planche."
 msgstr "Sulje sarkki."
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "Tarkistuslevy (asiakirjan tuonti)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, VÄLILYÖNTI"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr ""
+"Vahvista merkintä tai koko valinta; tarkistetulla merkinnällä poista "
+"vahvistus."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr "Hylkää merkintä tai koko valinta: väärä kaavio, jota ei koskaan tuoda."
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "Poista merkinnän tai koko valinnan päätös."
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr "Korjaa merkintä muokattavalla laudalla; ENTER kirjoittaa korjauksen."
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "Siirry seuraavaan käsiteltävään merkintään."
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, nuolet"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "Seuraava merkintä, edellinen merkintä."
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "Suodatetun luettelon ensimmäinen, viimeinen merkintä."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "Napsautus, Vaihto+napsautus, Ctrl+napsautus"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr "Näytä pikkukuva; valitse alue; lisää tai poista pikkukuva."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "CTRL-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "Valitse koko suodatettu luettelo."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "CTRL-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "Kumoa viimeinen massatoiminto."
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "Avaa tai sulje paariruudukko."
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "Poimi perheestä otos ja näytä se ruudukossa."
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "VÄLILYÖNTI (ruudukko)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "Merkitse poikkeama kohdistimen alla olevaan pariin."
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "ENTER (ruudukko)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "Vahvista merkitsemättömät parit."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr ""
+"Hylkää korjaus, poistu ruudukosta tai tyhjennä valinta sulkematta "
+"ohjattua toimintoa."
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 

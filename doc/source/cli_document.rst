@@ -147,7 +147,13 @@ l'ordre du document :
 * ``doubts`` — les doutes nommés de la lecture ;
 * ``rect`` — où le diagramme se trouve sur la page, en fraction de sa taille,
   pour le retrouver dans le PDF ;
-* ``verified`` — ``true`` quand une personne a comparé la lecture au diagramme.
+* ``verified`` — ``true`` quand une personne a comparé la lecture au diagramme ;
+* ``sampled`` — ``true`` quand l'entrée a été validée avec sa famille sur un
+  échantillon tiré au hasard, sans être vue elle-même ;
+* ``rejected`` — ``true`` quand une personne a jugé que le diagramme n'est pas
+  une position à garder : l'entrée n'est jamais importée. Ces deux champs
+  n'apparaissent que vrais ; une version de blunderDB qui ne les connaît pas
+  refuse le relevé qui les porte.
 
 ``verify`` écrit le verdict d'une personne dans le relevé, sans base :
 
@@ -156,14 +162,18 @@ l'ordre du document :
    ./blunderdb document verify releve.json --rank 3,4,9
    ./blunderdb document verify releve.json --rank 12 --position "XGID=..."
    ./blunderdb document verify releve.json --rank 12 --undo
+   ./blunderdb document verify releve.json --rank 20,21,22 --sampled
+   ./blunderdb document verify releve.json --rank 7 --reject
 
 ``--rank`` nomme les entrées, séparées par des virgules ; elles deviennent
 vérifiées. ``--position`` remplace la lecture d'une seule entrée par le XGID
 correct, refusé s'il n'est pas une position légale ; une correction dont le
-contexte n'est plus celui du défaut garde le sien, à vérifier. ``--undo`` retire
-le verdict. Donné à la place du relevé, le document fait écrire dans le relevé
+contexte n'est plus celui du défaut garde le sien, à vérifier. ``--sampled``
+note les entrées validées par échantillon, ``--reject`` les rejette ; ``--undo``
+retire tout verdict. Les verdicts d'une commande s'écrivent ensemble, ou aucun
+si un rang est inconnu. Donné à la place du relevé, le document fait écrire dans le relevé
 gardé à côté de lui. La commande affiche le fichier écrit et l'avancement :
-``releve.json: verified 3 of 6 entries (sure 3, to verify 2, uncertain 1)``.
+``releve.json: verified 3 of 6 entries, sampled 0, rejected 0 (sure 3, to verify 2, uncertain 1)``.
 
 On relit un relevé en ouvrant le PDF à la page de l'entrée. On y corrige la
 position (le XGID), on marque ``"verified": true`` une entrée contrôlée, on
@@ -213,8 +223,8 @@ relevé.
    abîmé. Un diagramme dont on ne tire aucune position légale garde sa place
    dans le relevé, sans position (``"position": ""``).
 
-Une entrée est **importable** quand elle est ``sure`` ou vérifiée, ou, sur
-demande, quand elle est complète (:ref:`cli_document_complete`). Les doutes
+Une entrée est **importable** quand elle est ``sure``, vérifiée ou validée par
+échantillon, et non rejetée, ou, sur demande, quand elle est complète (:ref:`cli_document_complete`). Les doutes
 qu'elle porte disent quoi contrôler, par exemple :
 
 .. code-block:: text
@@ -502,7 +512,10 @@ sans ``--accept-complete``, le message le dit aussi :
 
 On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé tel quel ;
 l'import dit alors combien d'entrées il a forcées (``Forced: 3 entries neither
-sure nor verified``).
+sure nor verified``). ``--partial`` importe les entrées acceptées et laisse les
+autres dans le relevé, comptées (``Left: 3 entries to verify``) ; un import
+ultérieur du même relevé n'ajoute que ce qui a été accepté depuis. Une entrée
+rejetée n'est importée sous aucune option.
 
 .. _cli_document_fallback:
 

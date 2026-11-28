@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2368,6 +2368,120 @@ msgid "Refermer la planche."
 msgstr "Закрыть лист."
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "Лист проверки (импорт документа)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, ПРОБЕЛ"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr ""
+"Подтвердить запись или всё выделение; у проверенной записи снять "
+"подтверждение."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr ""
+"Отклонить запись или всё выделение: ложная диаграмма, никогда не "
+"импортируется."
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "Снять вердикт с записи или со всего выделения."
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr "Исправить запись на редактируемой доске; ENTER записывает поправку."
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "Перейти к следующей записи к обработке."
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, стрелки"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "Следующая запись, предыдущая запись."
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "Первая, последняя запись отфильтрованного списка."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "Клик, Shift+клик, Ctrl+клик"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr "Показать миниатюру; выделить диапазон; добавить или убрать миниатюру."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "CTRL-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "Выделить весь отфильтрованный список."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "CTRL-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "Отменить последнее массовое действие."
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "Открыть или закрыть сетку пар."
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "Выбрать выборку из семейства и показать её в сетке."
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "ПРОБЕЛ (сетка)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "Отметить расхождение на паре под курсором."
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "ENTER (сетка)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "Подтвердить неотмеченные пары."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr ""
+"Отказаться от поправки, выйти из сетки или очистить выделение, не "
+"закрывая мастер."
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 

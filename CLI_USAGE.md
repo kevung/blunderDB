@@ -3388,7 +3388,8 @@ the entries of 15 + 15 checkers read with no doubt whose context is certified; -
 imports, rather than refuse, the entries whose checkers are certified and whose context is
 to verify, under the context their position carries, each reference naming the fields to
 check against the diagram (the document's defaults confirmed). A refused import writes
-nothing. Importing the same relevé again adds nothing.
+nothing; --partial imports the accepted entries and leaves the others to verify. A rejected
+entry is never imported. Importing the same relevé again adds only what was accepted since.
 
 Options:
   -accept-complete
@@ -3403,11 +3404,14 @@ Options:
     	Import entries neither sure nor verified
   -format string
     	Output format: text or json (default "text")
+  -partial
+    	Import the accepted entries and leave the others to verify, rather than refuse
 
 Examples:
   blunderdb document import --db database.db releve.json
   blunderdb document import --db database.db releve.json --accept-complete
   blunderdb document import --db database.db releve.json --fallback
+  blunderdb document import --db database.db releve.json --partial
   blunderdb document import --db database.db releve.json --collection "My book" --force
 ```
 
@@ -3419,21 +3423,29 @@ Usage: blunderdb document verify [options] <releve.json|document>
 Record that entries of a relevé were compared with their diagrams: they become verified, and an
 import accepts them. --position replaces what was read by the correct XGID (one rank only);
 --undo withdraws the verdict. Given a document rather than a relevé, the relevé kept beside it
-by the interface's verification sheet is the one changed. Nothing is written to a database.
+by the interface's verification sheet is the one changed. --sampled records them validated by
+sample with their family (imported, never counted as verified); --reject records them as no
+position (a false detection, never imported). Nothing is written to a database.
 
 Options:
   -position string
     	The correct position of the entry, as an XGID
   -rank string
     	Ranks of the entries, separated by commas (required)
+  -reject
+    	Record the entries rejected: no position, never imported
+  -sampled
+    	Record the entries validated by sample
   -undo
-    	Withdraw the verdict: the entries are no longer verified
+    	Withdraw the verdict: the entries are no longer verified, sampled or rejected
 
 Examples:
   blunderdb document verify releve.json --rank 12
   blunderdb document verify releve.json --rank 3,4,9
   blunderdb document verify book.pdf --rank 12 --position "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10"
   blunderdb document verify releve.json --rank 12 --undo
+  blunderdb document verify releve.json --rank 20,21,22 --sampled
+  blunderdb document verify book.pdf --rank 7 --reject
 ```
 
 ### `blunderdb duel contribute`

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:11+0100\n"
+"POT-Creation-Date: 2026-11-28 05:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2430,6 +2430,122 @@ msgid "Refermer la planche."
 msgstr "Κλείσιμο του φύλλου."
 
 #: ../../source/raccourcis.rst:533
+msgid "Planche de vérification (import de document)"
+msgstr "Φύλλο ελέγχου (εισαγωγή εγγράφου)"
+
+#: ../../source/raccourcis.rst:1
+msgid "v, Espace"
+msgstr "v, SPACE"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
+"retirer la validation."
+msgstr ""
+"Επικύρωση της εγγραφής ή ολόκληρης της επιλογής· σε ελεγμένη εγγραφή, "
+"αφαίρεση της επικύρωσης."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais "
+"importé."
+msgstr ""
+"Απόρριψη της εγγραφής ή ολόκληρης της επιλογής: ένα ψευδές διάγραμμα, που"
+" δεν εισάγεται ποτέ."
+
+#: ../../source/raccourcis.rst:1
+msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
+msgstr "Αφαίρεση της κρίσης της εγγραφής ή ολόκληρης της επιλογής."
+
+#: ../../source/raccourcis.rst:1
+msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgstr "Διόρθωση της εγγραφής σε επεξεργάσιμο ταμπλό· το ENTER γράφει τη διόρθωση."
+
+#: ../../source/raccourcis.rst:1
+msgid "n"
+msgstr "n"
+
+#: ../../source/raccourcis.rst:1
+msgid "Aller à la prochaine entrée à traiter."
+msgstr "Μετάβαση στην επόμενη εγγραφή προς επεξεργασία."
+
+#: ../../source/raccourcis.rst:1
+msgid "j, k, flèches"
+msgstr "j, k, βέλη"
+
+#: ../../source/raccourcis.rst:1
+msgid "Entrée suivante, entrée précédente."
+msgstr "Επόμενη εγγραφή, προηγούμενη εγγραφή."
+
+#: ../../source/raccourcis.rst:1
+msgid "Première, dernière entrée de la liste filtrée."
+msgstr "Πρώτη, τελευταία εγγραφή της φιλτραρισμένης λίστας."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic, Ctrl+clic"
+msgstr "Κλικ, Shift+κλικ, Ctrl+κλικ"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une "
+"vignette."
+msgstr ""
+"Εμφάνιση μιας μικρογραφίας· επιλογή εύρους· προσθήκη ή αφαίρεση μιας "
+"μικρογραφίας."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+A"
+msgstr "CTRL-A"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner toute la liste filtrée."
+msgstr "Επιλογή ολόκληρης της φιλτραρισμένης λίστας."
+
+#: ../../source/raccourcis.rst:1
+msgid "Ctrl+Z"
+msgstr "CTRL-Z"
+
+#: ../../source/raccourcis.rst:1
+msgid "Annuler la dernière action de masse."
+msgstr "Αναίρεση της τελευταίας μαζικής ενέργειας."
+
+#: ../../source/raccourcis.rst:1
+msgid "g"
+msgstr "g"
+
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir ou fermer la grille de paires."
+msgstr "Άνοιγμα ή κλείσιμο του πλέγματος ζευγών."
+
+#: ../../source/raccourcis.rst:1
+msgid "Tirer un échantillon de la famille et le montrer en grille."
+msgstr "Τράβηγμα δείγματος της οικογένειας και εμφάνισή του σε πλέγμα."
+
+#: ../../source/raccourcis.rst:1
+msgid "Espace (grille)"
+msgstr "SPACE (πλέγμα)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Marquer un écart sur la paire du curseur."
+msgstr "Σημείωση απόκλισης στο ζεύγος κάτω από τον δείκτη."
+
+#: ../../source/raccourcis.rst:1
+msgid "ENTREE (grille)"
+msgstr "ENTER (πλέγμα)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider les paires non marquées."
+msgstr "Επικύρωση των μη σημειωμένων ζευγών."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Abandonner la correction, quitter la grille ou vider la sélection, sans "
+"fermer l'assistant."
+msgstr ""
+"Εγκατάλειψη της διόρθωσης, έξοδος από το πλέγμα ή άδειασμα της επιλογής, "
+"χωρίς να κλείσει ο οδηγός."
+
+#: ../../source/raccourcis.rst:559
 msgid "Panneau d'aide"
 msgstr "Πίνακας βοήθειας"
 
