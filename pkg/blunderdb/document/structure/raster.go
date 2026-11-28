@@ -425,6 +425,39 @@ func (m *mask) dilate(n int) *mask {
 	return cur
 }
 
+// erodeBox keeps the pixels whose whole square of side 2r+1 about them is
+// set; dilateBox sets those whose square holds any set pixel. Outside the
+// mask counts as unset.
+func (m *mask) erodeBox(r int) *mask { return m.boxFilter(r, (2*r+1)*(2*r+1)) }
+
+func (m *mask) dilateBox(r int) *mask { return m.boxFilter(r, 1) }
+
+// boxFilter sets the pixels whose square of side 2r+1 holds at least need
+// set pixels, counted on an integral image.
+func (m *mask) boxFilter(r, need int) *mask {
+	W := m.w + 1
+	sum := make([]int32, W*(m.h+1))
+	for y := range m.h {
+		var row int32
+		for x := range m.w {
+			if m.p[y*m.w+x] {
+				row++
+			}
+			sum[(y+1)*W+x+1] = sum[y*W+x+1] + row
+		}
+	}
+	out := newMask(m.w, m.h)
+	for y := range m.h {
+		y0, y1 := max(0, y-r), min(m.h, y+r+1)
+		for x := range m.w {
+			x0, x1 := max(0, x-r), min(m.w, x+r+1)
+			n := sum[y1*W+x1] - sum[y0*W+x1] - sum[y1*W+x0] + sum[y0*W+x0]
+			out.p[y*m.w+x] = int(n) >= need
+		}
+	}
+	return out
+}
+
 // box is a component's bounding box, [x0,x1)×[y0,y1).
 type box struct{ x0, y0, x1, y1 int }
 

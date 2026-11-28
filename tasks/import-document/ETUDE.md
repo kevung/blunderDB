@@ -69,6 +69,23 @@ plus) : DOCX, ODT, EPUB et HTML rendent exactement les entrées des mêmes image
 un diagramme sans pips devient sûr avec « Pips N » dans le texte voisin, et des pips faux ne le
 confirment pas. Non mesuré : documents rédigés réels (aucun au réglage hormis l'EPUB réservé).
 
+Branche `feat/doc-dice` (2026-11-28, non fusionnée) : valeur des dés lue dans l'image. Dé collé
+à une pointe retrouvé (bande des dés, trous bouchés, ouverture par un carré d'un tiers de point,
+coins conservés) ; deux faces lues entières (points ronds, même taille, disposition exacte d'une
+face, `dieFace`) + trait concordant = jet lu sans le texte, sauf texte ne nommant que d'autres
+jets ; un point mangé par le bord = dé non compté (doute), jamais un compte court. Un jet lu
+laisse l'entrée « à vérifier » XGID pré-rempli (hors défauts) : aucun « sûr » sans son jet.
+Mesure `TestMeasureContextOnPages`, réglage seul, 13 livres, contre main 9946011dc (lus/doutes
+dés) : Back Checker 0/29 → 65/16 (vérité oeil `back-checker-compte.md`, 81 diagrammes à dés au
+réglage : 65 lus, 16 doutes, 0 silencieux contre 50 avant, 0 dé inventé) ; Endgame 3/77 → 28/63 ;
+Opening Concepts 2017 4/46 → 80/16 ; Opening Concepts 2019 1/19 → 21/3 ; Masterclass 42/49 →
+84/7 ; Magriel 1976 doutes 7 → 13 (pions-lettres, déjà incertains) ; 7 autres livres identiques ;
+aucun autre champ changé. Contrôle à l'oeil : 38 jets BCS + 14 Endgame + 12 OC 2017 + 12
+Masterclass + 12 OC 2019 justes (Masterclass/OC en basse résolution) ; un faux trouvé (BCS p. 29,
+6-3 lu 6-1, point du 3 mangé par le bord) et corrigé ; 33 diagrammes sans dé détecté : aucun dé
+manqué. Écart : réserve de Back Checker non ouverte (refusée par le classifieur) ; dés chiffrés
+non lus ; dés mi-blanc mi-noir restent un doute.
+
 Suite de l'ancienne reprise ci-dessous (2026-11-30, date erronée, écrite le 2026-11-26).
 
 ### Reprise précédente
