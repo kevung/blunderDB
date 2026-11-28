@@ -45,11 +45,25 @@ type ArchiveSkip struct {
 // at the foot of each sheet. A match the codec cannot hold is skipped and
 // named, never written half.
 func ExportArchive(ctx context.Context, s storage.Storage, scope string, ids []int64, origin string) ([]byte, ArchiveExport, error) {
+	title, codes, res, err := ArchiveCodes(ctx, s, scope, ids)
+	if err != nil {
+		return nil, res, err
+	}
+	page, err := arkqr.Page(title, origin, codes)
+	if err != nil {
+		return nil, res, err
+	}
+	return page, res, nil
+}
+
+// ArchiveCodes is what ExportArchive prints: the archive's title and its
+// codes, each with the line read under it.
+func ArchiveCodes(ctx context.Context, s storage.Storage, scope string, ids []int64) (string, []arkqr.Code, ArchiveExport, error) {
 	var res ArchiveExport
 	if len(ids) == 0 {
 		for m, err := range s.Matches().List(ctx, scope, storage.MatchListOpts{}) {
 			if err != nil {
-				return nil, res, err
+				return "", nil, res, err
 			}
 			ids = append(ids, m.ID)
 		}
@@ -58,7 +72,7 @@ func ExportArchive(ctx context.Context, s storage.Storage, scope string, ids []i
 	var labels []string
 	for i, id := range ids {
 		if err := ctx.Err(); err != nil {
-			return nil, res, err
+			return "", nil, res, err
 		}
 		progress.Report(ctx, i, len(ids))
 		am, label, err := ArchiveMatch(ctx, s, scope, id)
@@ -72,28 +86,24 @@ func ExportArchive(ctx context.Context, s storage.Storage, scope string, ids []i
 			}
 		}
 		if errors.Is(err, storage.ErrNotFound) || ctx.Err() != nil {
-			return nil, res, fmt.Errorf("match %d: %w", id, err)
+			return "", nil, res, fmt.Errorf("match %d: %w", id, err)
 		}
 		res.Skipped = append(res.Skipped, ArchiveSkip{MatchID: id, Reason: err.Error()})
 	}
 	if len(payloads) == 0 {
-		return nil, res, fmt.Errorf("no match to archive: %w", storage.ErrInvalid)
+		return "", nil, res, fmt.Errorf("no match to archive: %w", storage.ErrInvalid)
 	}
 	progress.Report(ctx, len(ids), len(ids))
 	frames, owner, err := arkqr.Frames(payloads)
 	if err != nil {
-		return nil, res, fmt.Errorf("%w: %w", storage.ErrInvalid, err)
+		return "", nil, res, fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
 	codes := make([]arkqr.Code, len(frames))
 	for i, f := range frames {
 		codes[i] = arkqr.Code{Frame: f, Label: codeLabel(f, owner[i], labels)}
 	}
-	page, err := arkqr.Page(fmt.Sprintf("blunderDB · archive %08X", frames[0].Archive), origin, codes)
-	if err != nil {
-		return nil, res, err
-	}
 	res.Matches, res.Codes = len(payloads), len(frames)
-	return page, res, nil
+	return fmt.Sprintf("blunderDB · archive %08X", frames[0].Archive), codes, res, nil
 }
 
 func codeLabel(f arkqr.Frame, owner int, labels []string) string {
