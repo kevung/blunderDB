@@ -74,7 +74,7 @@ async function openRoom(page) {
     await page.locator('[data-testid="tab-tournaments"]').click();
     await expect(page.locator('#tournamentPanel')).toBeVisible();
     await page.locator('#tournamentPanel tbody tr').first().dblclick();
-    await page.locator('#tournamentPanel .direction-btn:not([data-testid="tournament-stats"])').click();
+    await page.locator('#tournamentPanel :is([data-testid="tournament-direct"], [data-testid="tournament-direction-toggle"])').click();
     await expect(page.locator('.direction-view')).toBeVisible();
     await page.locator('[data-testid="epreuve-tab-hall"]').click();
     await expect(page.locator(cell(1))).toBeVisible();
