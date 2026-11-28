@@ -3891,7 +3891,8 @@
             "verify": "Hyväksy",
             "unverify": "Peru hyväksyntä",
             "edit": "Korjaa",
-            "write": "Kirjoita"
+            "write": "Kirjoita",
+            "editor": "Korjattava lauta"
         }
     }
 }

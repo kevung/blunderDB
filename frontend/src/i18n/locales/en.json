@@ -3891,7 +3891,8 @@
             "verify": "Verify",
             "unverify": "Unverify",
             "edit": "Edit",
-            "write": "Write"
+            "write": "Write",
+            "editor": "Board to correct"
         }
     }
 }
