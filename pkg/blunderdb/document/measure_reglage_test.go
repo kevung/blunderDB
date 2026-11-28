@@ -71,10 +71,19 @@ func TestMeasureContextOnPages(t *testing.T) {
 	defer func() { _ = f.Close() }()
 	enc := json.NewEncoder(f)
 	count := map[string]int{"diagrams": len(res.Diagrams)}
-	for _, x := range res.Diagrams {
+	// The entry each diagram becomes once a person confirmed the defaults the
+	// reader learned: the state an import would accept it in.
+	defaults := learnDefaults(res.Diagrams, res.Profile)
+	defaults.Confirmed = true
+	rel := &Releve{Version: Version, Document: Source{Defaults: defaults}}
+	for i, x := range res.Diagrams {
 		c := x.Context
+		e := structureEntry(x, i+1, defaults)
+		st := rel.StateOf(e)
+		count["entries "+string(st)]++
 		_ = enc.Encode(map[string]any{"page": pages[x.Page], "rect": x.Rect, "state": x.State, "context": c, "doubts": x.Doubts,
-			"board": x.Board, "sure": x.CheckersSure, "complete": x.Complete, "pips": x.Pips, "printed": x.Printed, "textPips": x.TextPips, "imagePips": x.ImagePips})
+			"board": x.Board, "sure": x.CheckersSure, "complete": x.Complete, "pips": x.Pips, "printed": x.Printed, "textPips": x.TextPips, "imagePips": x.ImagePips,
+			"entry": st, "position": e.Position, "entryContext": e.Context})
 		for k, v := range map[string]bool{"cube read": c.CubeRead, "dice read": c.DiceRead, "turn read": c.TurnRead, "context read": c.Read, "score read": c.Score != nil} {
 			if v {
 				count[k]++

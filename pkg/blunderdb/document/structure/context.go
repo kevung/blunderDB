@@ -46,6 +46,10 @@ type Context struct {
 	CubeRead  bool
 	Dice      [2]int // the dice counted in the image; zero when not counted
 	DiceRead  bool
+	// DiceCited is a roll read two ways that agree: both faces read whole
+	// (dieFace) on the half of the player their colour names, and the roll
+	// cited by the text beside the diagram.
+	DiceCited bool
 	Turn      int // 1 the bottom player, -1 the top one; 0 when not known
 	TurnRead  bool
 	Score     *Score // nil when no score is read
@@ -329,6 +333,7 @@ func readDice(rd *boardReading, words []Word, prof Profile, env contextEnv, c *C
 	// that colour names, are a reading of their own: they stand unless
 	// the text names only other rolls.
 	faces := a.face && b.face && c.TurnRead
+	c.DiceCited = faces && agree >= 1
 	switch {
 	case agree >= 2 || (agree == 1 && len(distinct) == 1):
 		c.DiceRead = true

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:27+0100\n"
+"POT-Creation-Date: 2026-11-28 10:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -301,10 +301,23 @@ msgstr ""
 "``uncertain`` (противоречит);"
 
 #: ../../source/cli_document.rst:147
+msgid ""
+"``rollRead`` — ``true`` quand le jet et le joueur au trait sont la "
+"lecture du diagramme lui-même, deux sources concordantes : les deux faces"
+" des dés lues entières et le jet cité par le texte voisin (voir "
+":ref:`cli_document_defaults`). Ce champ n'apparaît que vrai ;"
+msgstr ""
+"``rollRead`` — ``true``, когда бросок и игрок, чей ход, являются чтением "
+"самой диаграммы, два согласующихся источника: обе грани костей, "
+"прочитанные целиком, и бросок, названный соседним текстом (см. "
+":ref:`cli_document_defaults`). Это поле появляется только при значении "
+"true;"
+
+#: ../../source/cli_document.rst:151
 msgid "``doubts`` — les doutes nommés de la lecture ;"
 msgstr "``doubts`` — названные сомнения при чтении;"
 
-#: ../../source/cli_document.rst:148
+#: ../../source/cli_document.rst:152
 msgid ""
 "``rect`` — où le diagramme se trouve sur la page, en fraction de sa "
 "taille, pour le retrouver dans le PDF ;"
@@ -312,13 +325,13 @@ msgstr ""
 "``rect`` — где диаграмма находится на странице, в долях её размера, чтобы"
 " найти её в PDF;"
 
-#: ../../source/cli_document.rst:150
+#: ../../source/cli_document.rst:154
 msgid ""
 "``verified`` — ``true`` quand une personne a comparé la lecture au "
 "diagramme ;"
 msgstr "``verified`` — ``true``, когда человек сравнил прочитанное с диаграммой;"
 
-#: ../../source/cli_document.rst:151
+#: ../../source/cli_document.rst:155
 msgid ""
 "``sampled`` — ``true`` quand l'entrée a été validée avec sa famille sur "
 "un échantillon tiré au hasard, sans être vue elle-même ;"
@@ -327,7 +340,7 @@ msgstr ""
 "семейством по случайно выбранной выборке, без того чтобы её саму "
 "просматривали;"
 
-#: ../../source/cli_document.rst:153
+#: ../../source/cli_document.rst:157
 msgid ""
 "``rejected`` — ``true`` quand une personne a jugé que le diagramme n'est "
 "pas une position à garder : l'entrée n'est jamais importée. Ces deux "
@@ -339,11 +352,11 @@ msgstr ""
 "два поля появляются только со значением «истина»; версия blunderDB, "
 "которая их не знает, отклоняет relevé, где они есть."
 
-#: ../../source/cli_document.rst:158
+#: ../../source/cli_document.rst:162
 msgid "``verify`` écrit le verdict d'une personne dans le relevé, sans base :"
 msgstr "``verify`` записывает вердикт человека в relevé, без базы:"
 
-#: ../../source/cli_document.rst:168
+#: ../../source/cli_document.rst:172
 msgid ""
 "``--rank`` nomme les entrées, séparées par des virgules ; elles "
 "deviennent vérifiées. ``--position`` remplace la lecture d'une seule "
@@ -369,7 +382,7 @@ msgstr ""
 "записанный файл и ход работы: ``releve.json: verified 3 of 6 entries, "
 "sampled 0, rejected 0 (sure 3, to verify 2, uncertain 1)``."
 
-#: ../../source/cli_document.rst:178
+#: ../../source/cli_document.rst:182
 msgid ""
 "On relit un relevé en ouvrant le PDF à la page de l'entrée. On y corrige "
 "la position (le XGID), on marque ``\"verified\": true`` une entrée "
@@ -392,7 +405,7 @@ msgstr ""
 "контекста ``read`` сомнений нет; запись ``default`` несёт контекст по "
 "умолчанию в своём XGID."
 
-#: ../../source/cli_document.rst:188
+#: ../../source/cli_document.rst:192
 msgid ""
 "Le relevé est au format de version 2. Un relevé de version 1, qui donnait"
 " un seul état (``state``) par entrée, se lit encore : une entrée ``sure``"
@@ -407,11 +420,11 @@ msgstr ""
 "неподтверждённый, а любая другая получает контекст, требующий проверки. "
 "``analyze`` всегда пишет версию 2."
 
-#: ../../source/cli_document.rst:195
+#: ../../source/cli_document.rst:199
 msgid "Les trois états"
 msgstr "Три состояния"
 
-#: ../../source/cli_document.rst:197
+#: ../../source/cli_document.rst:201
 msgid ""
 "L'état d'une entrée découle de ses deux certitudes ; il n'est pas écrit "
 "dans le relevé."
@@ -419,11 +432,11 @@ msgstr ""
 "Состояние записи вытекает из двух её достоверностей; в relevé оно не "
 "записывается."
 
-#: ../../source/cli_document.rst:200
+#: ../../source/cli_document.rst:204
 msgid "``sure``"
 msgstr "``sure``"
 
-#: ../../source/cli_document.rst:201
+#: ../../source/cli_document.rst:205
 msgid ""
 "Les pions sont sûrs **et** le contexte est certifié : lu, ou sous le "
 "contexte par défaut du document une fois celui-ci confirmé. Les pions "
@@ -442,11 +455,11 @@ msgstr ""
 " счёт и длина матча — те, что он печатает рядом. Контекст отсканированной"
 " книги не читается никогда: см. :ref:`cli_document_images`."
 
-#: ../../source/cli_document.rst:210
+#: ../../source/cli_document.rst:214
 msgid "``to-verify``"
 msgstr "``to-verify``"
 
-#: ../../source/cli_document.rst:211
+#: ../../source/cli_document.rst:215
 msgid ""
 "La lecture tient, mais rien ne la confirme : un pip imprimé diffère du "
 "pip calculé, ou le diagramme montre ce que les impressions de référence "
@@ -468,11 +481,11 @@ msgstr ""
 "последующие отличить нельзя), глифы шрифта, которые таблица не читает. "
 "Эти случаи читаются, но никогда не объявляются надёжными."
 
-#: ../../source/cli_document.rst:220
+#: ../../source/cli_document.rst:224
 msgid "``uncertain``"
 msgstr "``uncertain``"
 
-#: ../../source/cli_document.rst:221
+#: ../../source/cli_document.rst:225
 msgid ""
 "Les pions ou le contexte sont contredits, ou la lecture est incomplète : "
 "un glyphe inconnu, un camp qui ne compte pas quinze pions et dont les "
@@ -486,7 +499,7 @@ msgstr ""
 "допустимую позицию, сохраняет своё место в relevé, без позиции "
 "(``\"position\": \"\"``)."
 
-#: ../../source/cli_document.rst:226
+#: ../../source/cli_document.rst:230
 msgid ""
 "Une entrée est **importable** quand elle est ``sure``, vérifiée ou "
 "validée par échantillon, et non rejetée, ou, sur demande, quand elle est "
@@ -498,15 +511,15 @@ msgstr ""
 "(:ref:`cli_document_complete`). Сомнения, которые она несёт, говорят, что"
 " проверить, например:"
 
-#: ../../source/cli_document.rst:234
+#: ../../source/cli_document.rst:238
 msgid "Le dé n'est pas lu : l'analyse écrit toujours « pas de dés » (``00``)."
 msgstr "Кость не читается: анализ всегда записывает «без костей» (``00``)."
 
-#: ../../source/cli_document.rst:239
+#: ../../source/cli_document.rst:243
 msgid "Livres scannés"
 msgstr "Отсканированные книги"
 
-#: ../../source/cli_document.rst:241
+#: ../../source/cli_document.rst:245
 msgid ""
 "Une page en image est lue sans style supposé : la commande y cherche deux"
 " rangées de douze pointes coupées par une barre, et des pions, disques de"
@@ -524,7 +537,7 @@ msgstr ""
 "не сохраняется от одного документа к другому, и ни одно изображение не "
 "хранится."
 
-#: ../../source/cli_document.rst:248
+#: ../../source/cli_document.rst:252
 msgid ""
 "Elle lit les diagrammes au trait et les captures de logiciel imprimées, "
 "dans l'ordre de lecture : page de gauche puis de droite d'une double "
@@ -540,7 +553,7 @@ msgstr ""
 "указанное в файле; если оно не указано, длинная сторона страницы "
 "принимается равной одиннадцати дюймам."
 
-#: ../../source/cli_document.rst:254
+#: ../../source/cli_document.rst:258
 msgid ""
 "Un PDF scanné est lu directement, sans outil externe : chaque page est "
 "composée de ses images, placées comme le PDF les place, à la résolution "
@@ -591,7 +604,7 @@ msgstr ""
 "месте на изображении; текст, который его шрифт не переводит в символы, не"
 " даёт ни одного слова."
 
-#: ../../source/cli_document.rst:275
+#: ../../source/cli_document.rst:279
 msgid ""
 "Sur un livre scanné, les pions et le contexte sont certifiés à part. Les "
 "pions sont ``sure`` quand les pips imprimés à côté du diagramme égalent "
@@ -606,25 +619,29 @@ msgstr ""
 "поле за полем, и поле считается прочитанным, только если оно "
 "перепроверено:"
 
-#: ../../source/cli_document.rst:281
+#: ../../source/cli_document.rst:285
 msgid ""
 "le videau, par sa valeur lue dans son carré (chiffres du document) ou "
 "dans la couche texte — deux sources présentes doivent concorder — et "
 "cohérente avec sa place : 64 au milieu est centré, 2 à 64 en haut ou en "
-"bas appartient au joueur de ce côté ; un carré seul à la face vierge est "
-"le videau centré quand le document le dessine ainsi, au même endroit, à "
-"côté d'au moins trois diagrammes, puisqu'un videau possédé porte sa "
-"valeur ;"
+"bas appartient au joueur de ce côté ; un videau imprimé en clair sur un "
+"carré plein (« 64 » blanc sur noir) se lit de même, ses chiffres découpés"
+" dans le carré et reconnus par ceux du document ; un carré seul à la face"
+" vierge est le videau centré quand le document le dessine ainsi, au même "
+"endroit, à côté d'au moins trois diagrammes, puisqu'un videau possédé "
+"porte sa valeur ;"
 msgstr ""
 "куб — по его значению, прочитанному в его квадрате (цифры документа) или "
 "в текстовом слое (два имеющихся источника должны совпадать), и "
 "согласованному с его положением: 64 посередине означает куб по центру, от"
-" 2 до 64 вверху или внизу принадлежит игроку этой стороны; одинокий "
-"квадрат с пустой гранью — это куб по центру, когда документ рисует его "
-"так, в том же месте, рядом по меньшей мере с тремя диаграммами, поскольку"
-" куб, которым владеют, несёт своё значение;"
+" 2 до 64 вверху или внизу принадлежит игроку этой стороны; куб, "
+"напечатанный открыто на сплошном квадрате (белое «64» на чёрном), "
+"читается так же: его цифры вырезаются из квадрата и распознаются по "
+"цифрам документа; одинокий квадрат с пустой гранью — это куб по центру, "
+"когда документ рисует его так, в том же месте, рядом по меньшей мере с "
+"тремя диаграммами, поскольку куб, которым владеют, несёт своё значение;"
 
-#: ../../source/cli_document.rst:287
+#: ../../source/cli_document.rst:293
 msgid ""
 "les dés, lus sur l'image : le trait par leur couleur et leur moitié du "
 "plateau (la droite pour le joueur du bas), qui doivent désigner le même "
@@ -659,7 +676,7 @@ msgstr ""
 "или, без текстового слоя, на изображении), даёт бросок и игрока, чей ход,"
 " и то и другое под сомнением: один источник ничего не заверяет;"
 
-#: ../../source/cli_document.rst:301
+#: ../../source/cli_document.rst:307
 msgid ""
 "le score, par le bandeau de la couche texte (``score:``, ``pip:``, ``7 "
 "point match``), chaque score attribué au joueur dont il porte les pips ; "
@@ -669,7 +686,7 @@ msgstr ""
 "match``), причём каждый счёт приписывается игроку, чьи пипы он несёт; два"
 " равных счёта обходятся без пипов."
 
-#: ../../source/cli_document.rst:305
+#: ../../source/cli_document.rst:311
 msgid ""
 "Une entrée dont tout le contexte est lu est ``\"context\": \"read\"``. Un"
 " videau introuvable n'est jamais pris pour centré : ce qui n'est pas lu "
@@ -682,12 +699,17 @@ msgid ""
 "document qui le dessine ou un score introuvable dans un document qui "
 "l'imprime (trouvés à côté d'au moins un tiers de ses diagrammes) laissent"
 " le contexte à vérifier (``\"context\": \"to-verify\"``, avec un doute "
-"nommé) ; le XGID porte alors ce qui a été lu. Une entrée d'un livre "
-"scanné dont le contexte n'est pas lu n'est donc **jamais** ``sure`` tant "
-"que le contexte par défaut n'est pas confirmé, et celle dont le contexte "
-"est à vérifier ne l'est jamais. ``analyze`` et ``check`` comptent les "
-"entrées par contexte, et à part celles dont seuls les pions sont "
-"certifiés :"
+"nommé) ; le XGID porte alors ce qui a été lu. Un jet lu sur ses deux "
+"faces entières **et** cité par le texte voisin est la lecture propre de "
+"l'entrée (``\"rollRead\": true``) : son contexte reste ``default``, le "
+"contexte par défaut couvrant le videau, le score et le reste, et l'entrée"
+" devient ``sure`` quand ce défaut est confirmé. Un jet lu par une seule "
+"de ces deux voies laisse le contexte à vérifier, et un dé dessiné non lu "
+"aussi. Une entrée d'un livre scanné dont le contexte n'est pas lu n'est "
+"donc **jamais** ``sure`` tant que le contexte par défaut n'est pas "
+"confirmé, et celle dont le contexte est à vérifier ne l'est jamais. "
+"``analyze`` et ``check`` comptent les entrées par contexte, et à part "
+"celles dont seuls les pions sont certifiés :"
 msgstr ""
 "Запись, чей контекст прочитан целиком, имеет ``\"context\": \"read\"``. "
 "Ненайденный куб никогда не принимается за центральный: то, что не "
@@ -701,13 +723,19 @@ msgstr ""
 "документе, который его печатает (найденные рядом как минимум с третью его"
 " диаграмм), оставляют контекст на проверку (``\"context\": \"to-"
 "verify\"``, с названным сомнением); XGID тогда несёт то, что было "
-"прочитано. Запись из отсканированной книги, чей контекст не прочитан, "
-"поэтому **никогда** не ``sure``, пока контекст по умолчанию не "
+"прочитано. Бросок, прочитанный по обеим целым граням **и** названный "
+"соседним текстом, — это собственное чтение записи (``\"rollRead\": "
+"true``): её контекст остаётся ``default``, так как контекст по умолчанию "
+"покрывает куб, счёт и остальное, и запись становится ``sure``, когда это "
+"значение по умолчанию подтверждено. Бросок, прочитанный только одним из "
+"этих двух путей, оставляет контекст на проверку, как и нарисованная "
+"непрочитанная кость. Запись из отсканированной книги, чей контекст не "
+"прочитан, поэтому **никогда** не ``sure``, пока контекст по умолчанию не "
 "подтверждён, и запись, чей контекст на проверке, не бывает ``sure`` "
 "никогда. ``analyze`` и ``check`` считают записи по контексту, а отдельно "
 "— те, у которых заверены только фишки:"
 
-#: ../../source/cli_document.rst:328
+#: ../../source/cli_document.rst:338
 msgid ""
 "Pour une entrée dont le contexte reste à vérifier, on ouvre le livre à la"
 " page de l'entrée, on compare au diagramme le videau (valeur et "
@@ -721,11 +749,11 @@ msgstr ""
 "чей ход, и счёт, при необходимости исправляют эти поля XGID, затем "
 "помечают ``\"verified\": true``."
 
-#: ../../source/cli_document.rst:336
+#: ../../source/cli_document.rst:346
 msgid "Le contexte par défaut"
 msgstr "Контекст по умолчанию"
 
-#: ../../source/cli_document.rst:338
+#: ../../source/cli_document.rst:348
 msgid ""
 "Le contexte par défaut d'un livre scanné est celui qu'écrit la lecture : "
 "videau centré, pas de dés, joueur du bas au trait, partie libre. Il "
@@ -735,7 +763,7 @@ msgstr ""
 "чтение: куб по центру, без костей, ход нижнего игрока, свободная партия. "
 "Он указан в заголовке relevé:"
 
-#: ../../source/cli_document.rst:350
+#: ../../source/cli_document.rst:360
 msgid ""
 "``context`` est la fin du XGID après le plateau ; toute entrée "
 "``default`` la porte. Quand les diagrammes du document suivent ce "
@@ -762,11 +790,11 @@ msgstr ""
 "напечатанный в изображении без текстового слоя, или очередь хода, "
 "заданная текстом вне подписи, не видны."
 
-#: ../../source/cli_document.rst:365
+#: ../../source/cli_document.rst:375
 msgid "Le défaut appris sur le document"
 msgstr "Значение по умолчанию, выученное из документа"
 
-#: ../../source/cli_document.rst:367
+#: ../../source/cli_document.rst:377
 msgid ""
 "La lecture apprend sur le document quels champs du contexte il imprime à "
 "côté de ses diagrammes : le videau, les dés (avec le joueur au trait) ou "
@@ -777,7 +805,7 @@ msgstr ""
 "своими диаграммами: куб, кости (с игроком, чей ход) или счёт, прочитанные"
 " рядом как минимум с третью диаграмм. Оно называет их в ``printed``:"
 
-#: ../../source/cli_document.rst:380
+#: ../../source/cli_document.rst:390
 msgid ""
 "Un champ imprimé est la lecture de chaque entrée, que la lecture a "
 "certifiée ; le contexte par défaut ne couvre que les autres. Dans un "
@@ -800,7 +828,7 @@ msgstr ""
 "document prints its score beside its diagrams, none is read here: it is "
 "not taken as money play``). ``analyze`` и ``check`` показывают выученное:"
 
-#: ../../source/cli_document.rst:394
+#: ../../source/cli_document.rst:404
 msgid ""
 "Rien n'est gardé d'un document à l'autre. Un relevé sans ``printed`` "
 "garde la règle stricte : tout champ lu hors du défaut laisse le contexte "
@@ -810,11 +838,11 @@ msgstr ""
 "``printed`` сохраняет строгое правило: любое поле, прочитанное вне "
 "значения по умолчанию, оставляет контекст на проверку."
 
-#: ../../source/cli_document.rst:400
+#: ../../source/cli_document.rst:410
 msgid "Quinze et quinze sans doute"
 msgstr "Пятнадцать и пятнадцать без сомнений"
 
-#: ../../source/cli_document.rst:402
+#: ../../source/cli_document.rst:412
 msgid ""
 "Un diagramme sans pips imprimés n'a pas de recoupement : ses pions "
 "restent ``to-verify``. Lus à quinze pions par camp sans aucun doute, ils "
@@ -854,7 +882,7 @@ msgstr ""
 "полоски которой не составляют пятнадцати, — именованное сомнение (``they "
 "do not make fifteen``)."
 
-#: ../../source/cli_document.rst:420
+#: ../../source/cli_document.rst:430
 msgid ""
 "Le sens de jeu supposé est lui aussi un défaut du document, avec sa "
 "propre confirmation : un sens faux échangerait les joueurs de toutes les "
@@ -866,7 +894,7 @@ msgstr ""
 " во всех позициях, прочитанных под ним. Оно указано в контексте по "
 "умолчанию, под ключом ``direction``:"
 
-#: ../../source/cli_document.rst:432
+#: ../../source/cli_document.rst:442
 msgid ""
 "Confirmer le contexte ne le confirme pas. On le contrôle sur quelques "
 "diagrammes, puis on écrit ``\"confirmed\": true`` dans ``direction``."
@@ -874,7 +902,7 @@ msgstr ""
 "Подтверждение контекста его не подтверждает. Его проверяют на нескольких "
 "диаграммах, затем записывают ``\"confirmed\": true`` в ``direction``."
 
-#: ../../source/cli_document.rst:435
+#: ../../source/cli_document.rst:445
 msgid ""
 "``import --accept-complete`` accepte en bloc les entrées complètes dont "
 "le contexte est certifié (lu, ou sous le contexte par défaut confirmé) et"
@@ -889,7 +917,7 @@ msgstr ""
 "``check`` их считает и отдельно считает те, которые задерживает "
 "неподтверждённое направление:"
 
-#: ../../source/cli_document.rst:451
+#: ../../source/cli_document.rst:461
 msgid ""
 "L'import dit combien il en a acceptées (``Complete: 84 entries of 15 + 15"
 " checkers read with no doubt``). Une entrée complète dont le contexte "
@@ -901,7 +929,7 @@ msgstr ""
 "заверен или предполагаемое направление игры которой не подтверждено, "
 "по-прежнему отклоняется; сообщение об ошибке говорит подтвердить его."
 
-#: ../../source/cli_document.rst:456
+#: ../../source/cli_document.rst:466
 msgid ""
 "Les pips imprimés se lisent à deux sources : la couche texte d'un PDF, et"
 " l'image elle-même. Dans l'image, la commande lit les nombres isolés "
@@ -944,7 +972,7 @@ msgstr ""
 "two disagree``). Запись без прочитанных пипсов остаётся ``to-verify`` "
 "(``no printed pip count was found next to the diagram``)."
 
-#: ../../source/cli_document.rst:475
+#: ../../source/cli_document.rst:485
 msgid ""
 "Une flèche de coup dessinée sur le diagramme (un trait droit et fin, "
 "oblique, seul sur le papier) n'est pas lue comme un pion, et les nombres "
@@ -956,7 +984,7 @@ msgstr ""
 "напечатанные рядом с доской (счётчики фишек, номера), не принимаются за "
 "пипы."
 
-#: ../../source/cli_document.rst:480
+#: ../../source/cli_document.rst:490
 msgid ""
 "La lecture des chiffres suppose des chiffres arabes sombres sur fond "
 "clair, écrits à l'horizontale, d'au moins 15 pixels de haut à la "
@@ -970,7 +998,7 @@ msgstr ""
 "около тридцати диаграмм, прочитанных по пятнадцать шашек на сторону, "
 "чтобы выучить это место."
 
-#: ../../source/cli_document.rst:485
+#: ../../source/cli_document.rst:495
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
 "chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
@@ -988,7 +1016,7 @@ msgstr ""
 "снятые фишки, посчитанные по разности, кубик удвоения, нарисованный не в "
 "центре, нарисованные кости."
 
-#: ../../source/cli_document.rst:492
+#: ../../source/cli_document.rst:502
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -1007,11 +1035,11 @@ msgstr ""
 "получает ``uncertain`` с этой причиной (``the document draws no filled "
 "checker``)."
 
-#: ../../source/cli_document.rst:501
+#: ../../source/cli_document.rst:511
 msgid "Pourquoi l'import refuse"
 msgstr "Почему импорт отказывает"
 
-#: ../../source/cli_document.rst:503
+#: ../../source/cli_document.rst:513
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1022,7 +1050,7 @@ msgstr ""
 " в коллекцию, передаётся при экспорте. Поэтому импорт отклоняет **весь** "
 "relevé, ничего не записав, называет ранги и говорит, что делать:"
 
-#: ../../source/cli_document.rst:511
+#: ../../source/cli_document.rst:521
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1030,7 +1058,7 @@ msgstr ""
 "Когда записи находятся под неподтверждённым контекстом по умолчанию или "
 "полные без ``--accept-complete``, сообщение говорит и об этом:"
 
-#: ../../source/cli_document.rst:518
+#: ../../source/cli_document.rst:528
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1048,11 +1076,11 @@ msgstr ""
 "то, что принято с тех пор. Отклонённая запись не импортируется ни с какой"
 " опцией."
 
-#: ../../source/cli_document.rst:528
+#: ../../source/cli_document.rst:538
 msgid "Le repli"
 msgstr "Сворачивание"
 
-#: ../../source/cli_document.rst:530
+#: ../../source/cli_document.rst:540
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1069,7 +1097,7 @@ msgstr ""
 "умолчанию. ``check`` называет эти ранги, и сообщение об ошибке предлагает"
 " такое сворачивание:"
 
-#: ../../source/cli_document.rst:541
+#: ../../source/cli_document.rst:551
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1093,11 +1121,11 @@ msgstr ""
 " Даже с ``--force`` запись без позиции отвергается: её нужно заполнить "
 "или убрать."
 
-#: ../../source/cli_document.rst:552
+#: ../../source/cli_document.rst:562
 msgid "Ce qui entre en base"
 msgstr "Что попадает в базу"
 
-#: ../../source/cli_document.rst:554
+#: ../../source/cli_document.rst:564
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1111,7 +1139,7 @@ msgstr ""
 "которая у неё уже есть, не дублируется (``new in the library`` считает "
 "те, которых ей не хватало)."
 
-#: ../../source/cli_document.rst:560
+#: ../../source/cli_document.rst:570
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1124,7 +1152,7 @@ msgstr ""
 "получает недостающие ей позиции и сохраняет своё описание, если оно есть;"
 " динамическая коллекция (заданная запросом) отклоняется."
 
-#: ../../source/cli_document.rst:564
+#: ../../source/cli_document.rst:574
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1132,7 +1160,7 @@ msgstr ""
 "Каждая позиция несёт **комментарий** со своей ссылкой, после названия "
 "документа: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:567
+#: ../../source/cli_document.rst:577
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1142,11 +1170,11 @@ msgstr ""
 " текста автора. Прерванный или отклонённый импорт ничего не записывает: "
 "это одна транзакция."
 
-#: ../../source/cli_document.rst:571
+#: ../../source/cli_document.rst:581
 msgid "Une position répétée"
 msgstr "Повторяющаяся позиция"
 
-#: ../../source/cli_document.rst:573
+#: ../../source/cli_document.rst:583
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1158,11 +1186,11 @@ msgstr ""
 "каждую ссылку: ``Mon livre — p. 2, Problem 1; p. 4``. ``repeated`` "
 "считает эти повторы."
 
-#: ../../source/cli_document.rst:579
+#: ../../source/cli_document.rst:589
 msgid "Réimporter"
 msgstr "Повторный импорт"
 
-#: ../../source/cli_document.rst:581
+#: ../../source/cli_document.rst:591
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1174,11 +1202,11 @@ msgstr ""
 "ссылкой переписывается, только если его ссылки изменились, и никогда не "
 "удваивается. Поэтому импорт можно продолжить после исправления relevé."
 
-#: ../../source/cli_document.rst:587
+#: ../../source/cli_document.rst:597
 msgid "Le démon"
 msgstr "Демон"
 
-#: ../../source/cli_document.rst:589
+#: ../../source/cli_document.rst:599
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

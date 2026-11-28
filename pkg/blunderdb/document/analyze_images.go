@@ -201,7 +201,10 @@ func structureEntry(d structure.Diagram, rank int, defaults *Defaults) Entry {
 	// read, which the defaults do not cover, so it is left to verify. A
 	// field the document prints is the entry's own reading.
 	tail := contextXGID(d.Context)
-	if !d.Context.Read && !defaults.Covers(tail) && !drawnContext(e.Doubts) {
+	// A roll read on both faces and cited beside the diagram is the
+	// entry's own reading, as a printed field is: two sources agree.
+	e.RollRead = d.Context.DiceCited && d.Context.DiceRead && d.Context.TurnRead
+	if !d.Context.Read && !defaults.covers(tail, e.RollRead) && !drawnContext(e.Doubts) {
 		e.Doubts = append(e.Doubts, capture.Doubt{Field: "context", Reason: "context read in part (" + tail + "), outside the document's defaults: the rest is not read"})
 	}
 	switch {

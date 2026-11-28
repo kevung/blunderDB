@@ -137,8 +137,13 @@ func SetVerdicts(r *Releve, verdicts []EntryVerdict) error {
 			if _, err := ParsePosition(p); err != nil {
 				return restore(fmt.Errorf("%w: rank %d: %w", ErrInvalid, v.Rank, err))
 			}
+			// A correction of the dice or the player on roll is no longer
+			// the reader's own reading of them.
+			if e.RollRead && rollOf(positionContext(p)) != rollOf(positionContext(e.Position)) {
+				e.RollRead = false
+			}
 			e.Position = p
-			if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.Covers(positionContext(p))) {
+			if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.CoversEntry(e)) {
 				e.Context = ContextToVerify
 			}
 		}
@@ -444,4 +449,14 @@ func decodePage(ctx context.Context, path string, dir bool, page int) (image.Ima
 		return nil, fmt.Errorf("%w: %w", ErrNoPageImage, err)
 	}
 	return sc.Image, nil
+}
+
+// rollOf is the player on roll and the dice of a context (an XGID after its
+// board), "" when it has not their fields.
+func rollOf(ctx string) string {
+	f := strings.Split(ctx, ":")
+	if len(f) < 4 {
+		return ""
+	}
+	return f[2] + ":" + f[3]
 }

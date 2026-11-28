@@ -400,6 +400,15 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 	for i, rd := range rds {
 		img[i] = imagePips(rd.numbers, rd.bbox, slots)
 		rd.cubeFigs = cubeFigures(rd)
+		// A value printed light on a filled cube is read with the
+		// document's figures, never learned from.
+		for _, s := range rd.cubes {
+			if s.light != nil {
+				n := *s.light
+				n.val = readLight(digits, &n)
+				rd.cubeFigs = append(rd.cubeFigs, n)
+			}
+		}
 		rd.numbers = nil
 	}
 	ds, prof := releve(rds, words, img, "")

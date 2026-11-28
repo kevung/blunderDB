@@ -144,6 +144,10 @@ l'ordre du document :
   ``read`` (lu et recoupé), ``default`` (le contexte par défaut du document),
   ``to-verify`` (ni lu ni sous le défaut : un videau ou des dés dessinés et non
   lus, un score introuvable) ou ``uncertain`` (contredit) ;
+* ``rollRead`` — ``true`` quand le jet et le joueur au trait sont la lecture
+  du diagramme lui-même, deux sources concordantes : les deux faces des dés
+  lues entières et le jet cité par le texte voisin (voir
+  :ref:`cli_document_defaults`). Ce champ n'apparaît que vrai ;
 * ``doubts`` — les doutes nommés de la lecture ;
 * ``rect`` — où le diagramme se trouve sur la page, en fraction de sa taille,
   pour le retrouver dans le PDF ;
@@ -281,7 +285,9 @@ n'est lu que recoupé :
 * le videau, par sa valeur lue dans son carré (chiffres du document) ou dans la
   couche texte — deux sources présentes doivent concorder — et cohérente avec sa
   place : 64 au milieu est centré, 2 à 64 en haut ou en bas appartient au joueur
-  de ce côté ; un carré seul à la face vierge est le videau centré quand le
+  de ce côté ; un videau imprimé en clair sur un carré plein (« 64 » blanc sur
+  noir) se lit de même, ses chiffres découpés dans le carré et reconnus par
+  ceux du document ; un carré seul à la face vierge est le videau centré quand le
   document le dessine ainsi, au même endroit, à côté d'au moins trois
   diagrammes, puisqu'un videau possédé porte sa valeur ;
 * les dés, lus sur l'image : le trait par leur couleur et leur moitié du
@@ -313,7 +319,11 @@ dessinés, un videau introuvable dans un document qui le dessine ou un score
 introuvable dans un document qui l'imprime (trouvés à côté d'au moins un tiers
 de ses diagrammes) laissent le contexte à vérifier
 (``"context": "to-verify"``, avec un doute nommé) ; le XGID porte alors ce qui a
-été lu. Une entrée d'un livre scanné dont le contexte n'est pas lu n'est donc
+été lu. Un jet lu sur ses deux faces entières **et** cité par le texte voisin
+est la lecture propre de l'entrée (``"rollRead": true``) : son contexte reste
+``default``, le contexte par défaut couvrant le videau, le score et le reste, et
+l'entrée devient ``sure`` quand ce défaut est confirmé. Un jet lu par une seule
+de ces deux voies laisse le contexte à vérifier, et un dé dessiné non lu aussi. Une entrée d'un livre scanné dont le contexte n'est pas lu n'est donc
 **jamais** ``sure`` tant que le contexte par défaut n'est pas confirmé, et celle
 dont le contexte est à vérifier ne l'est jamais.
 ``analyze`` et ``check`` comptent les entrées par contexte, et à part celles dont

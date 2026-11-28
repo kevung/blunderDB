@@ -509,3 +509,67 @@ func TestAnalyzeFileCancelledInJPEG2000(t *testing.T) {
 		t.Errorf("%d checks of the context after its cancellation", ctx.calls-ctx.n)
 	}
 }
+
+// TestStructureEntryRollRead: a roll read on both faces and cited beside the
+// diagram rides under the defaults, which cover the rest of the context, and
+// makes the entry sure once they are confirmed; a roll read without the
+// citation, or beside dice drawn and not read, leaves the context to verify;
+// a correction of the roll withdraws the claim.
+func TestStructureEntryRollRead(t *testing.T) {
+	board := "-b----E-C---eE---c-e----B-"
+	cited := structure.Context{Cube: 1, CubeRead: true, Dice: [2]int{6, 3}, DiceRead: true, DiceCited: true, Turn: 1, TurnRead: true}
+	r := &Releve{Format: Format, Version: Version, Document: Source{Title: "t", Defaults: structureDefaults(structure.Profile{DirectionVoted: true})}}
+	e := structureEntry(structure.Diagram{Board: board, State: structure.Confirmed, CheckersSure: true, Context: cited}, 1, plainDefaults)
+	if e.Context != ContextDefault || !e.RollRead || len(e.Doubts) != 1 || e.Doubts[0] != ContextDoubt || e.Position != "XGID="+board+":0:0:1:63:0:0:0:0:10" {
+		t.Errorf("roll cited: %+v", e)
+	}
+	faces := cited
+	faces.DiceCited = false
+	f := structureEntry(structure.Diagram{Board: board, State: structure.Confirmed, CheckersSure: true, Context: faces}, 2, plainDefaults)
+	if f.Context != ContextToVerify || f.RollRead {
+		t.Errorf("roll read on the faces alone: %+v", f)
+	}
+	cube := capture.Doubt{Field: "cube", Reason: "a cube is drawn on the top side: its value is not read"}
+	c := structureEntry(structure.Diagram{Board: board, State: structure.ToVerify, CheckersSure: true, Context: cited, Doubts: []capture.Doubt{cube}}, 3, plainDefaults)
+	if c.Context != ContextToVerify {
+		t.Errorf("roll cited beside a cube not read: %+v", c)
+	}
+	r.Entries = []Entry{e, f, c}
+	for i := range r.Entries {
+		r.Entries[i].Page = 1
+	}
+	if err := r.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if r.StateOf(e) != ToVerify {
+		t.Errorf("roll cited, defaults unconfirmed: %v", r.StateOf(e))
+	}
+	r.Document.Defaults.Confirmed = true
+	if r.StateOf(e) != Sure || r.StateOf(f) != ToVerify || r.StateOf(c) != ToVerify {
+		t.Errorf("confirmed defaults: cited %v, faces alone %v, cube not read %v", r.StateOf(e), r.StateOf(f), r.StateOf(c))
+	}
+	// The claim needs dice in the position, and the defaults cover no other
+	// field for it: an owned cube stays outside them.
+	bad := e
+	bad.Position = "XGID=" + board + ":0:0:1:00:0:0:0:0:10"
+	r.Entries = []Entry{bad}
+	if err := r.Validate(); err == nil {
+		t.Error("roll read without dice validated")
+	}
+	owned := e
+	owned.Position = "XGID=" + board + ":1:1:1:63:0:0:0:0:10"
+	r.Entries = []Entry{owned}
+	if err := r.Validate(); err == nil {
+		t.Error("roll read under the defaults with an owned cube validated")
+	}
+	// A person correcting the roll: the entry no longer carries the
+	// reader's roll, and the defaults alone do not cover its dice.
+	r.Entries = []Entry{e}
+	r.Entries[0].Page = 1
+	if err := SetVerdicts(r, []EntryVerdict{{Rank: 1, Verdict: VerdictVerified, Position: board + ":0:0:1:52:0:0:0:0:10"}}); err != nil {
+		t.Fatal(err)
+	}
+	if g := r.Entries[0]; g.RollRead || g.Context != ContextToVerify {
+		t.Errorf("roll corrected: %+v", g)
+	}
+}

@@ -519,6 +519,9 @@ type square struct {
 	// face is the pips counted laid out as a die's face (dieFace): the
 	// count is then a reading of its own, not only a number of spots
 	face bool
+	// light is the number a cube prints light on its filled face, its
+	// figures cut out but not yet read (val -1); nil for any other square
+	light *printedNumber
 	// the square in the page's pixels, the straightening neglected
 	x0, y0, x1, y1 float64
 }
@@ -600,6 +603,38 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 	for i, b := range bs {
 		consider(b, int32(i+1), false)
 	}
+	// A cube printed light on dark — its value in paper on a filled square —
+	// is a solid body of ink, which a stroke close by (the board's frame)
+	// can merge into a larger component: it is sought as the dice's bodies
+	// are, beside the field and on the bar, and taken only where figures
+	// stand out in paper on it.
+	for _, b := range cubeBodies(ink, oy, ox, f) {
+		light, b, dark := lightNumber(g, ink, b, p)
+		if !dark || light == nil {
+			continue
+		}
+		light.x0, light.y0, light.x1, light.y1 = light.x0+px, light.y0+py, light.x1+px, light.y1+py
+		sq := square{aspect: float64(b.w()) / float64(b.h()), x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1), light: light}
+		merged := false
+		for i, c := range cubes {
+			if c.x0 < sq.x1 && sq.x0 < c.x1 && c.y0 < sq.y1 && sq.y0 < c.y1 {
+				cubes[i].light, merged = light, true
+			}
+		}
+		if merged {
+			continue
+		}
+		cy := float64(b.y0+b.y1)/2 - float64(oy)
+		switch {
+		case cy < float64(f.y0)+0.3*h:
+			sq.place = "top"
+		case cy > float64(f.y1)-0.3*h:
+			sq.place = "bottom"
+		default:
+			sq.place = "middle"
+		}
+		cubes = append(cubes, sq)
+	}
 	for _, b := range dieBodies(ink, oy, ox, f) {
 		l := int32(0)
 		for y := b.y0; y < b.y1 && l == 0; y++ {
@@ -616,17 +651,43 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 
 // dieBodies finds the solid squares in the dice's band of the field (its
 // middle, a quarter of its height off either row) that a component of ink
-// hides when a die touches a point's tip: the band's ink, its enclosed
-// holes filled (a die's pips, a light die's face), opened by a square a
-// third of a point wide, which wipes out strokes, hatching and the narrow
-// tips while keeping a square's body and corners whole; a body whose
-// corners the opening rounded off is no square. Each body is given as a box
-// of the crop; consider judges its shape as any other square's.
+// hides when a die touches a point's tip (solidBodies); consider judges
+// their shape as any other square's.
 func dieBodies(ink *mask, oy, ox int, f frame) []box {
-	p := f.pointWidth()
 	h := float64(f.y1 - f.y0)
-	X0, X1 := max(0, ox+f.a), min(ink.w, ox+f.d)
-	Y0, Y1 := max(0, oy+f.y0+trunc(0.25*h)), min(ink.h, oy+f.y1-trunc(0.25*h))
+	return solidBodies(ink, ox+f.a, oy+f.y0+trunc(0.25*h), ox+f.d, oy+f.y1-trunc(0.25*h), f.pointWidth())
+}
+
+// cubeBodies are the solid squares where a cube stands: beside the field,
+// at most 2.5 points out, and on the bar, from half a point above the field
+// to half a point below it (solidBodies). The board's frame, a stroke
+// thinner than the opening, is wiped out.
+func cubeBodies(ink *mask, oy, ox int, f frame) []box {
+	p := f.pointWidth()
+	Y0, Y1 := oy+f.y0-trunc(0.5*p), oy+f.y1+trunc(0.5*p)
+	var out []box
+	for _, xs := range [3][2]int{{ox + f.a - trunc(2.5*p), ox + f.a}, {ox + f.b, ox + f.c}, {ox + f.d, ox + f.d + trunc(2.5*p)}} {
+		for _, b := range solidBodies(ink, xs[0], Y0, xs[1], Y1, p) {
+			hh, ww := float64(b.h()), float64(b.w())
+			if hh < 0.45*p || hh > 1.4*p || ww/hh < 0.75/1.33 || ww/hh > 1.33*1.33 {
+				continue
+			}
+			out = append(out, b)
+		}
+	}
+	return out
+}
+
+// solidBodies finds the solid squares of ink in [x0,x1)×[y0,y1) of the
+// mask, p being the point's width: the ink, its enclosed holes filled (a
+// die's pips, a light die's face, a cube's light figures), opened by a
+// square a third of a point wide, which wipes out strokes, hatching and the
+// narrow tips while keeping a square's body and corners whole; a body whose
+// corners the opening rounded off is no square. Each body is given as a box
+// of the mask.
+func solidBodies(ink *mask, x0, y0, x1, y1 int, p float64) []box {
+	X0, X1 := max(0, x0), min(ink.w, x1)
+	Y0, Y1 := max(0, y0), min(ink.h, y1)
 	w, hh := X1-X0, Y1-Y0
 	r := trunc(p / 6)
 	if w < 4*r || hh < 4*r || r < 1 {

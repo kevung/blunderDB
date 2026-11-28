@@ -56,7 +56,7 @@ func (c *canvas) inkNumber(text string, cx, cy, h float64, font int) (float64, f
 				sx := f.x0 + int(float64(tx)/scale)
 				sy := f.y0 + int(float64(ty)/scale)
 				if sx < glyphSide && sy < glyphSide && f.lv[sy*glyphSide+sx] >= 5 {
-					c.set(int(x)+tx, int(cy-h/2)+ty, 0)
+					c.set(int(x)+tx, int(cy-h/2)+ty, c.figure)
 				}
 			}
 		}

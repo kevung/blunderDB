@@ -178,6 +178,11 @@ type Entry struct {
 	Complete bool `json:"complete,omitempty"`
 	// Context is how the cube, dice, player on roll and score are known.
 	Context ContextState `json:"context,omitempty"`
+	// RollRead is set when the dice and the player on roll are the
+	// diagram's own reading, two sources agreeing — both faces read whole
+	// and the roll cited by the text beside: an entry under the defaults
+	// carries them, and the defaults cover the rest of its context.
+	RollRead bool `json:"rollRead,omitempty"`
 	// State is the one certainty of a version 1 entry; Decode turns it into
 	// Checkers and Context, and a version 2 entry has none.
 	State  State           `json:"state,omitempty"`
@@ -461,7 +466,16 @@ func (d *Defaults) Prints(field string) bool {
 
 // Covers reports whether the context ctx (an XGID after its board) is under
 // the defaults: every field but the printed ones as Context says.
-func (d *Defaults) Covers(ctx string) bool {
+func (d *Defaults) Covers(ctx string) bool { return d.covers(ctx, false) }
+
+// CoversEntry reports whether the entry's position is under the defaults:
+// its dice and player on roll left to its own reading when it read its
+// roll (Entry.RollRead), every other field as Covers says.
+func (d *Defaults) CoversEntry(e Entry) bool {
+	return d.covers(positionContext(e.Position), e.RollRead)
+}
+
+func (d *Defaults) covers(ctx string, roll bool) bool {
 	if d == nil {
 		return false
 	}
@@ -470,7 +484,11 @@ func (d *Defaults) Covers(ctx string) bool {
 		return false
 	}
 	free := map[int]bool{}
-	for _, f := range d.Printed {
+	printed := d.Printed
+	if roll {
+		printed = append(slices.Clip(printed), "dice")
+	}
+	for _, f := range printed {
 		for _, i := range printedFields[f] {
 			free[i] = true
 		}
@@ -650,11 +668,14 @@ func (r *Releve) validateCertainties(e Entry) error {
 	if hasDoubt(e.Doubts, AssumedDirectionDoubt) && (r.Document.Defaults == nil || r.Document.Defaults.Direction == nil) {
 		return fmt.Errorf("the direction of play is assumed, but the document has no defaults direction")
 	}
+	if r := rollOf(positionContext(e.Position)); e.RollRead && (r == "" || strings.HasSuffix(r, ":00")) {
+		return fmt.Errorf("roll read, but the position has no dice")
+	}
 	if e.Context == ContextDefault && e.Position != "" {
 		if r.Document.Defaults == nil {
 			return fmt.Errorf("context default, but the document has no defaults")
 		}
-		if got := positionContext(e.Position); !r.Document.Defaults.Covers(got) {
+		if got := positionContext(e.Position); !r.Document.Defaults.CoversEntry(e) {
 			return fmt.Errorf("context default, but the position ends %q, not the defaults %q", got, r.Document.Defaults.Context)
 		}
 	}

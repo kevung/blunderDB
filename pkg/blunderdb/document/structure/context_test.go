@@ -14,6 +14,7 @@ type ctxOpts struct {
 	cubePlace string // "top", "middle", "bottom"
 	cubeText  bool   // the cube's value also in the text layer
 	cubeBare  bool   // the cube's square drawn with a bare face
+	cubeLight bool   // the cube's square filled, its value printed light on it
 	dice      [2]int // 0 for none
 	diceDark  bool
 	diceText  bool     // "to play 41" printed above the diagram
@@ -51,10 +52,17 @@ func (c *canvas) drawContext(s synthPos, ox, oy int, p float64, o ctxOpts) []Wor
 		x := d + t + int(0.4*p)
 		y := map[string]int{"top": y0 + 2, "middle": (y0+y1)/2 - side/2, "bottom": y1 - 2 - side}[o.cubePlace]
 		c.rect(x, y, x+side, y+side, 0)
-		c.rect(x+2, y+2, x+side-2, y+side-2, 1)
+		if !o.cubeLight {
+			c.rect(x+2, y+2, x+side-2, y+side-2, 1)
+		}
 		cx, cy := float64(x)+float64(side)/2, float64(y)+float64(side)/2
 		h := 0.42 * p
-		if !o.cubeBare {
+		switch {
+		case o.cubeLight:
+			c.figure = 1
+			c.inkNumber(strconv.Itoa(o.cube), cx, cy, h, 0)
+			c.figure = 0
+		case !o.cubeBare:
 			c.inkNumber(strconv.Itoa(o.cube), cx, cy, h, 0)
 		}
 		if o.cubeText {
@@ -391,5 +399,60 @@ func TestDiceCitedAmongOthers(t *testing.T) {
 	got = textRolls(ws("24/22(2)", "6/4(2)", "then", "24/16*", "and", "13/9", "6/5"), all)
 	if len(got) != 2 || got[0] != [2]int{2, 2} || got[1] != [2]int{4, 1} {
 		t.Errorf("moves %v", got)
+	}
+}
+
+// TestSyntheticLightCube: a cube printed light on a filled square is read
+// as a cube printed dark on paper: 64 in the middle centred, 4 at the top
+// owned by the top player, 8 at the bottom by the bottom one; a value its
+// place denies stays a doubt.
+func TestSyntheticLightCube(t *testing.T) {
+	cases := []ctxOpts{
+		{cube: 64, cubePlace: "middle", cubeLight: true},
+		{cube: 4, cubePlace: "top", cubeLight: true},
+		{cube: 8, cubePlace: "middle", cubeLight: true},
+		{cube: 8, cubePlace: "bottom", cubeLight: true},
+	}
+	ds, _ := contextBook(t, 11, cases)
+	for i, d := range ds {
+		x, why := d.Context, doubtsOn(d)["cube"]
+		switch i {
+		case 0:
+			if !x.CubeRead || x.Cube != 1 || x.CubeOwner != 0 || why != "" {
+				t.Errorf("diagram %d: light 64 in the middle read as %+v; doubts %v", i+1, x, d.Doubts)
+			}
+		case 1:
+			if !x.CubeRead || x.Cube != 4 || x.CubeOwner != -1 || why != "" {
+				t.Errorf("diagram %d: light 4 at the top read as %+v; doubts %v", i+1, x, d.Doubts)
+			}
+		case 2:
+			if x.CubeRead || !strings.Contains(why, "disagree") {
+				t.Errorf("diagram %d: light 8 in the middle read as %+v; doubts %v", i+1, x, d.Doubts)
+			}
+		case 3:
+			if !x.CubeRead || x.Cube != 8 || x.CubeOwner != 1 || why != "" {
+				t.Errorf("diagram %d: light 8 at the bottom read as %+v; doubts %v", i+1, x, d.Doubts)
+			}
+		}
+	}
+}
+
+// TestSyntheticDiceCited: a roll is cited only when both faces are read
+// whole and the text beside names it; faces alone, or spots the text alone
+// confirms, read the dice without citing them.
+func TestSyntheticDiceCited(t *testing.T) {
+	cases := []ctxOpts{
+		{dice: [2]int{6, 3}, below: []string{"White", "rolls", "63."}},
+		{dice: [2]int{5, 2}},
+		{dice: [2]int{3, 2}, diceRow: true, below: []string{"to", "play", "32,", "rolls", "32."}},
+		{dice: [2]int{4, 1}, below: []string{"White", "rolls", "52."}},
+	}
+	ds, _ := contextBook(t, 12, cases)
+	for i, d := range ds {
+		x := d.Context
+		want := [4][2]bool{{true, true}, {true, false}, {true, false}, {false, false}}[i]
+		if x.DiceRead != want[0] || x.DiceCited != want[1] {
+			t.Errorf("diagram %d: read %v cited %v, want %v %v; context %+v doubts %v", i+1, x.DiceRead, x.DiceCited, want[0], want[1], x, d.Doubts)
+		}
 	}
 }

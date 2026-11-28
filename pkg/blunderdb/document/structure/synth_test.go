@@ -91,6 +91,9 @@ var startPos = func() synthPos {
 type canvas struct {
 	w, h int
 	p    []float64
+	// figure is the level inkNumber draws its figures at: 0 ink, 1 paper
+	// (figures printed light on a filled square)
+	figure float64
 }
 
 func newCanvas(w, h int) *canvas {
