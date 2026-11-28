@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:02+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2437,8 +2437,16 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse."
-msgstr "Undo the last mass action."
+msgid "Annuler la dernière action de masse ou le dernier rejeu."
+msgstr "Undo the last mass action or the last replay."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
+" à vérifier."
+msgstr ""
+"Replay the last correction on the entries of its family, which remain to"
+" be verified."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2476,7 +2484,7 @@ msgstr ""
 "Abandon the correction, leave the grid or empty the selection, without "
 "closing the wizard."
 
-#: ../../source/raccourcis.rst:559
+#: ../../source/raccourcis.rst:560
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 
@@ -2981,3 +2989,4 @@ msgstr "Close the help."
 #~ " of the timeline under the video, "
 #~ "play or pause kept (:ref:`details "
 #~ "<transcription_vision>`)."
+

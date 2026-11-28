@@ -33,6 +33,10 @@ type Doubt struct {
 	Point int `json:"point"`
 	// Reason is a short English phrase for logs and the CLI.
 	Reason string `json:"reason"`
+	// Shape is the mark behind the doubt when a reader kept it — the figure
+	// on a stack's checker, a cube's face — so that a correction made on one
+	// diagram replays on those printing the same mark; empty otherwise.
+	Shape string `json:"shape,omitempty"`
 }
 
 // Reading is what Read made of a capture.

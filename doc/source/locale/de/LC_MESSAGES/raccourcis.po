@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:02+0100\n"
+"POT-Creation-Date: 2026-11-28 11:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2509,8 +2509,16 @@ msgid "Ctrl+Z"
 msgstr "STRG-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse."
-msgstr "Die letzte Massenaktion rückgängig machen."
+msgid "Annuler la dernière action de masse ou le dernier rejeu."
+msgstr "Die letzte Massenaktion oder die letzte Wiederholung rückgängig machen."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
+" à vérifier."
+msgstr ""
+"Die letzte Korrektur auf die Einträge ihrer Familie anwenden, die zu "
+"prüfen bleiben."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2548,7 +2556,7 @@ msgstr ""
 "Die Korrektur verwerfen, das Raster verlassen oder die Auswahl leeren, "
 "ohne den Assistenten zu schließen."
 
-#: ../../source/raccourcis.rst:559
+#: ../../source/raccourcis.rst:560
 msgid "Panneau d'aide"
 msgstr "Hilfe-Fenster"
 
@@ -3073,3 +3081,4 @@ msgstr "Hilfe schließen."
 #~ " Zeitleiste unter dem Video springen, "
 #~ "Wiedergabe oder Pause bleibt erhalten "
 #~ "(:ref:`Details <transcription_vision>`)."
+

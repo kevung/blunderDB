@@ -197,6 +197,42 @@ func (d *Database) SetDocumentVerdicts(path, releveJSON string, verdicts []docum
 	return string(out), nil
 }
 
+// ProposeDocumentReplay is what correcting the entry of the given rank to
+// position would replay on the rest of its family (document.ProposeReplay),
+// before anything is written: a correction becomes a rule only when the
+// field it changes is a doubt over a mark the reader kept.
+func (d *Database) ProposeDocumentReplay(releveJSON string, rank int, position string) (document.Replay, error) {
+	r, err := document.Decode([]byte(releveJSON))
+	if err != nil {
+		return document.Replay{}, err
+	}
+	return document.ProposeReplay(r, rank, position)
+}
+
+// ApplyDocumentReplay writes the changes of a replay, all or none, and
+// returns the Relevé as JSON text, written where SaveDocumentReleve writes
+// it when path is not empty. The changed entries stay to verify; undo is
+// the same call with the changes inverted (document.InvertReplay).
+func (d *Database) ApplyDocumentReplay(path, releveJSON string, changes []document.ReplayChange) (string, error) {
+	r, err := document.Decode([]byte(releveJSON))
+	if err != nil {
+		return "", err
+	}
+	if err := document.ApplyReplay(r, changes); err != nil {
+		return "", err
+	}
+	out, err := r.Encode()
+	if err != nil {
+		return "", err
+	}
+	if path != "" {
+		if err := document.WriteFile(document.ReleveFileFor(path), r); err != nil {
+			return string(out), fmt.Errorf("the replay is kept until the import but could not be saved: %w", err)
+		}
+	}
+	return string(out), nil
+}
+
 // DocumentDiagramImage crops the diagram at the rectangle (fractions of the
 // page) of the given page of what the person opened at path, from its
 // document, and returns it as a PNG data URL at most 480 pixels wide. It is

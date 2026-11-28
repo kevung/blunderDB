@@ -23,7 +23,10 @@ import { writable } from 'svelte/store';
  * @property {number} rank l'entrée montrée sur la planche (0 : aucune)
  * @property {number[]} selection les entrées sélectionnées pour une action de masse
  * @property {boolean} advance après un verdict, la planche passe à la suivante à traiter
- * @property {{label: string, verdicts: EntryVerdict[]}|null} undo les verdicts d'avant la dernière action de masse
+ * @property {{label: string, verdicts: EntryVerdict[], changes?: ReplayChange[]}|null} undo les verdicts d'avant la dernière
+ *   action de masse, ou les changements qui défont la dernière correction rejouée
+ * @property {{rank: number, family: number, changes: ReplayChange[]}|null} replay la dernière correction, devenue une règle que
+ *   la famille de l'entrée corrigée peut rejouer (ProposeDocumentReplay) ; null quand elle ne se généralise pas
  * @property {Calibrating|null} calibration l'étape temporaire du repli assisté, null hors d'elle
  */
 
@@ -51,6 +54,7 @@ export function lowYield(summary) {
  * @typedef {'sure'|'complete'|'to-verify'|'uncertain'|'verified'|'sampled'|'rejected'} SheetFilter
  * @typedef {''|'verified'|'sampled'|'rejected'} Verdict
  * @typedef {{rank: number, verdict: Verdict, position?: string}} EntryVerdict
+ * @typedef {{rank: number, from: string, to: string, fields: string[]}} ReplayChange
  * @typedef {{rank: number, page: number, reference: string, position: string, state: 'sure'|'to-verify'|'uncertain', verified: boolean, sampled?: boolean, rejected?: boolean, complete?: boolean, fields: string[], rect?: {x: number, y: number, w: number, h: number}}} SheetEntry
  */
 
@@ -131,7 +135,8 @@ export function initialDocumentImport() {
         selection: [],
         calibration: null,
         advance: true,
-        undo: null
+        undo: null,
+        replay: null
     };
 }
 

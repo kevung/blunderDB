@@ -270,7 +270,8 @@ type disc struct {
 	y           int
 	score, mean float64
 	std         float64
-	marked      bool // a figure in it, perhaps the stack's height
+	marked      bool   // a figure in it, perhaps the stack's height
+	shape       string // the figure's shape when marked (shapeOf)
 }
 
 // column is what one point's column holds, from its base.
@@ -501,7 +502,8 @@ func readBoard(z zone, geo geometry) boardReading {
 					cen := density(E, x, sl.y, rx, ry, []float64{0.15, 0.3, 0.45})
 					mean, std, ok := innerStats(g, x, sl.y, rx, ry)
 					if ann <= 0.1 && cen >= 0.15 && ok {
-						col.discs = append(col.discs, disc{y: sl.y, score: round3(sl.full), mean: round3(mean), std: round3(std), marked: true})
+						sh := shapeOf(g, x-int(0.6*rx), sl.y-int(0.6*ry), x+int(0.6*rx)+1, sl.y+int(0.6*ry)+1)
+						col.discs = append(col.discs, disc{y: sl.y, score: round3(sl.full), mean: round3(mean), std: round3(std), marked: true, shape: sh})
 					}
 				}
 			}

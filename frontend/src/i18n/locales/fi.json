@@ -3917,6 +3917,7 @@
             "reject": "Hylkää",
             "unreject": "Peru hylkäys",
             "undo": "Kumoa ({n})",
+            "replay": "Toista perheelle ({n}/{family})",
             "grid": "Ruudukko",
             "sample": "Otos ({k}/{n})",
             "sampleOf": "Otos: {k}/{n}",

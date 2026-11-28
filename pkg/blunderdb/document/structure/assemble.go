@@ -335,7 +335,8 @@ type rawDoubt struct {
 	kind  string // "off classes", "full column", "mixed classes", "marked", "bar marked"
 	j     int    // column, or -1
 	class int
-	point int // the class's own point number for "marked"
+	point int    // the class's own point number for "marked"
+	shape string // the figure's shape for "marked"
 }
 
 type assembled struct {
@@ -368,7 +369,15 @@ func assemble(rd *boardReading, cl classes, home0 string) assembled {
 			k, n := out[s].class, out[s].n
 			pt := pointNumber(top, j, homes[k])
 			if marks[s] {
-				a.doubts = append(a.doubts, rawDoubt{kind: "marked", j: j, class: k, point: pt})
+				col := ct
+				if !top {
+					col = cb
+				}
+				sh := ""
+				if n := len(col.discs); n > 0 && col.discs[n-1].marked {
+					sh = col.discs[n-1].shape
+				}
+				a.doubts = append(a.doubts, rawDoubt{kind: "marked", j: j, class: k, point: pt, shape: sh})
 				a.marked = append(a.marked, [2]int{k, pt})
 			}
 			a.pts[k][pt] = n
@@ -787,6 +796,11 @@ func colourName(k int) string {
 // when the printed pips agree on both sides, no side has more than fifteen
 // checkers and nothing is in doubt; a stack deduced from the pips is sure
 // only when its side then has fifteen checkers.
+// FigureReason is the doubt of a stack topped by a checker bearing a figure,
+// its height unread: the figure's shape is kept with the doubt, so that a
+// height a person gives replays on the stacks bearing the same figure.
+const FigureReason = "a checker bears a figure: the stack's height is not read"
+
 func judge(rd *boardReading, cl classes, home0 string, upper int, order string, assumed bool, printed *[2]int, read pipsRead) Diagram {
 	a := assemble(rd, cl, home0)
 	homeUpper := "B" + home0[1:]
@@ -799,6 +813,7 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 	}
 	var doubts []capture.Doubt
 	var families []string
+	var figures []Figure
 	add := func(field string, point int, family, format string, args ...any) {
 		doubts = append(doubts, capture.Doubt{Field: field, Point: point, Reason: fmt.Sprintf(format, args...)})
 		if family != "" {
@@ -829,8 +844,10 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 		case "mixed classes":
 			add("point", idx(true, d.j), "top/bottom mixed", "column of points %d and %d: both classes in one stack", idx(true, d.j), idx(false, d.j))
 		case "marked":
+			figures = append(figures, Figure{Point: classIdx(d.class, d.point), Shape: d.shape, Drawn: a.pts[d.class][d.point]})
 			if !solved {
-				add("point", classIdx(d.class, d.point), "figure", "a checker bears a figure: the stack's height is not read")
+				add("point", classIdx(d.class, d.point), "figure", FigureReason)
+				doubts[len(doubts)-1].Shape = d.shape
 			}
 		case "bar marked":
 			bi := 0
@@ -961,7 +978,7 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 			d.Board = b
 		}
 	}
-	d.State, d.Doubts, d.Families = state, doubts, families
+	d.State, d.Doubts, d.Families, d.Figures = state, doubts, families, figures
 	d.CheckersSure = max(n[0], n[1]) <= 15 && okPips && pieceDoubts == 0 && (!solved || fifteen) && !trayOff
 	return d
 }

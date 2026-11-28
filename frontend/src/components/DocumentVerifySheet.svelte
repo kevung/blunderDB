@@ -9,6 +9,8 @@
         verifyEntry,
         setVerdicts,
         undoSheet,
+        correctEntry,
+        replayFamily,
         toggleSheetFilter,
         setSheetFilters,
         toggleSheetCause,
@@ -187,7 +189,7 @@
 
     async function writeCorrection() {
         if (!entry) return;
-        if (await verifyEntry(entry.rank, true, draft)) stopEdit();
+        if (await correctEntry(entry.rank, draft)) stopEdit();
     }
 
     function toggle() {
@@ -330,6 +332,7 @@
         else if (isBareLetter(event, 'u')) many ? judgeSelection('') : withdraw();
         else if (isBareLetter(event, 'e')) startEdit();
         else if (isBareLetter(event, 'n')) moveToTreat();
+        else if (isBareLetter(event, 'f') && s.replay) replayFamily();
         else if (isBareLetter(event, 'g')) openGrid();
         else if (isBareLetter(event, 's')) openSample();
         else if (isBareLetter(event, 'j') || event.key === 'ArrowDown' || event.key === 'ArrowRight') moveSheet(1);
@@ -431,7 +434,7 @@
                     {$t('documentImport.sheet.advance')}
                 </label>
             </div>
-            {#if s.selection.length > 1 || s.undo}
+            {#if s.selection.length > 1 || s.undo || s.replay}
                 <div class="sheet-bar" data-testid="document-sheet-mass">
                     {#if s.selection.length > 1}
                         <span data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: s.selection.length })}</span>
@@ -443,9 +446,14 @@
                             >{$t('documentImport.sheet.reject')} <kbd>R</kbd></button
                         >
                     {/if}
+                    {#if s.replay}
+                        <button type="button" data-testid="document-sheet-replay" disabled={busy} onclick={() => replayFamily()}
+                            >{$t('documentImport.sheet.replay', { n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
+                        >
+                    {/if}
                     {#if s.undo}
                         <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
-                            >{$t('documentImport.sheet.undo', { n: s.undo.verdicts.length })} <kbd>Ctrl+Z</kbd></button
+                            >{$t('documentImport.sheet.undo', { n: s.undo.changes?.length || s.undo.verdicts.length })} <kbd>Ctrl+Z</kbd></button
                         >
                     {/if}
                 </div>

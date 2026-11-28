@@ -168,13 +168,20 @@ l'ordre du document :
    ./blunderdb document verify releve.json --rank 12 --undo
    ./blunderdb document verify releve.json --rank 20,21,22 --sampled
    ./blunderdb document verify releve.json --rank 7 --reject
+   ./blunderdb document verify livre.pdf --rank 12 --position "XGID=..." --replay
 
 ``--rank`` nomme les entrées, séparées par des virgules ; elles deviennent
 vérifiées. ``--position`` remplace la lecture d'une seule entrée par le XGID
 correct, refusé s'il n'est pas une position légale ; une correction dont le
 contexte n'est plus celui du défaut garde le sien, à vérifier. ``--sampled``
 note les entrées validées par échantillon, ``--reject`` les rejette ; ``--undo``
-retire tout verdict. Les verdicts d'une commande s'écrivent ensemble, ou aucun
+retire tout verdict. ``--replay``, avec ``--position``, fait de la correction une
+règle quand le champ qu'elle change porte un doute sur une marque gardée à la
+lecture (le chiffre d'un pion de pile, la face d'un videau) : les autres entrées
+du même doute sur la même marque sont relues sous elle, ce champ seulement, et
+restent à vérifier ; une entrée déjà jugée n'est pas changée. La commande
+affiche ``Replay: 7 of the 9 other entries of the family changed, to verify:``
+suivi des rangs, ou ``nothing replayed``. Les verdicts d'une commande s'écrivent ensemble, ou aucun
 si un rang est inconnu. Donné à la place du relevé, le document fait écrire dans le relevé
 gardé à côté de lui. La commande affiche le fichier écrit et l'avancement :
 ``releve.json: verified 3 of 6 entries, sampled 0, rejected 0 (sure 3, to verify 2, uncertain 1)``.
