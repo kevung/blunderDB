@@ -86,6 +86,31 @@ Masterclass + 12 OC 2019 justes (Masterclass/OC en basse résolution) ; un faux 
 manqué. Écart : réserve de Back Checker non ouverte (refusée par le classifieur) ; dés chiffrés
 non lus ; dés mi-blanc mi-noir restent un doute.
 
+Branche `feat/doc-cube` (2026-11-28, non fusionnée) : videau en clair sur carré plein lu
+(`lightcube.go` : corps plein cherché à côté du champ et sur la barre, coupé du cadre à son
+interstice clair, chiffres découpés en clair et lus par les gabarits du document, jamais appris ;
+puis règles du videau imprimé) ; jet cité (`Context.DiceCited` : deux faces lues entières et le jet
+cité par le texte voisin) → `Entry.RollRead`, les défauts couvrent le reste du contexte, entrée
+sûre une fois les défauts confirmés ; jet lu par une seule voie ou dé dessiné non lu : à vérifier.
+Mesure `TestMeasureContextOnPages` (réglage seul, 18 livres du tirage ; Deep Cube 1-3 et FT ×2
+sans diagramme lu par l'image ; état de l'entrée calculé défauts confirmés), avant = main
+c5b645cd7 (sûres, videaux lus, doutes videau) :
+- Back Checker : sûres 103 → 86 (9 gagnées, 26 perdues), videaux lus 41 → 101, doutes videau
+  2 → 42. Les pertes : le document dessine désormais son videau à côté de 185 diagrammes sur 217,
+  et 32 diagrammes où aucun n'est trouvé reçoivent le doute « none is found here » (vu à l'oeil :
+  « 64 » gris pâle collé au cadre, réellement dessiné ; avant, centré en silence) ; 10 « 2 » pâles
+  non reconnus restent des doutes.
+- Masterclass : sûres 76 → 93 (+17), videaux lus 4 → 154, doutes videau 42 → 8 (les « 2 » blancs
+  sur noir possédés, en haut ou en bas, sont lus).
+- Endgame : sûres 10 → 12 (jets cités). Magriel 1976 : doutes videau 28 → 30 (déjà incertains).
+- Robertie, Magriel/Roberts, Opening Concepts 2017, Trice, Bagai, Olsen, OC 2019, Jacoby,
+  Woolsey : identiques ; aucun plateau changé.
+Contrôle à l'oeil : les 28 nouvelles sûres (contexte : jet, trait, videau) et les 52 videaux
+possédés lus + 12 centrés tirés au hasard : tous justes, aucun faux. « $ » de partie libre non lu
+(écart) : il ne cause aucun doute aujourd'hui (ses carrés ne sont pas pris pour des videaux) et
+le lire comme score toucherait le contexte « read » sans défauts ; il demande des gabarits « $ »
+générés depuis les polices libres.
+
 Suite de l'ancienne reprise ci-dessous (2026-11-30, date erronée, écrite le 2026-11-26).
 
 ### Reprise précédente
