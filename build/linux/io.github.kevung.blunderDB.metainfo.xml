@@ -86,13 +86,18 @@
   </branding>
 
   <releases>
+    <release version="0.63.1" date="2026-11-28">
+      <description>
+        <p>An engine embedded in another server on PostgreSQL now builds the move-pattern index and fills the best moves of the stored analyses after it starts, as the standalone server does.</p>
+      </description>
+    </release>
     <release version="0.63.0" date="2026-11-28">
       <description>
         <ul>
-          <li>Document import reads dice and light-on-dark cubes on the image, and DOCX, ODT, EPUB and HTML documents</li>
-          <li>Redesigned verification sheet: thumbnails, bulk verdicts, correction on an editable board, verification by sample, corrections replayed on a family, assisted calibration</li>
-          <li>Improved PDF export: faster, identical on Linux, Windows and macOS, re-importable from its attached codes</li>
-          <li>Multiple match selection and tournament printing, Eval panel evaluation cache, roll map and score map previews, collection copy</li>
+          <li>Document import reads the diagrams of DOCX, ODT, EPUB and HTML files, with a verification sheet and progress that can be cancelled</li>
+          <li>Multiple match selection, printing and paper archive on the selection; sheets printed as reimportable PDF on Linux</li>
+          <li>Eval panel: cached deepest evaluation, local depth selector, re-evaluation of the selected moves</li>
+          <li>Copy a whole collection; faster move-pattern search</li>
         </ul>
       </description>
     </release>
