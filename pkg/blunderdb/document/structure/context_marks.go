@@ -150,7 +150,7 @@ var dollarFont []byte
 const (
 	moneyScore  = 0.70 // the least correlation for a money sign
 	moneyMargin = 0.06 // its least lead over every figure
-	moneyFill   = 0.62 // the most of its box it inks: a bold "$" inks half
+	moneyFill   = 0.70 // the most of its box it inks: a heavy "$" six tenths, half a disc 0.79
 )
 
 var dollarTemplates = sync.OnceValue(func() [][]float64 {
