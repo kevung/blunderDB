@@ -679,7 +679,7 @@ planches (`TestMeasureContext`, sauté sans `BLUNDERDB_CONTEXT_PDF`/`_PAGES`/`_O
 - 2026-11-26 : replis à prévoir si la lecture ne suffit pas — calibration optionnelle, autre voie
   pour les piles douteuses, vérification par familles (§2 bis, « Replis »).
 
-### Contexte, suite (2026-11-29) — branche `feat/doc-contexte2`, à reprendre
+### Contexte, suite (2026-11-29) — branche `feat/doc-contexte2`
 
 Dés chiffrés (`printedRolls` : légende colorée, « Roll: 6-3 », « Dice: 63 », « 6-3 » seul sur sa
 ligne ; lus seulement cités deux fois, trait jamais lu du texte seul), zone de dés non vide
@@ -696,3 +696,26 @@ sûres. Nouveaux jets lus vus à l'œil : Robertie p. 31 (6-5 juste), Magriel/Ro
 juste). Reste : comprendre la marque des 12 doutes zone d'Endgame (sortie de débogage dans le
 scratchpad `dbg/03.jsonl`, raison suffixée DBG), Olsen/Jacoby/Woolsey/OC 2019 après la dernière
 version non remesurés.
+
+Reprise (2026-11-29). Zone de dés : les 12 doutes faux d'Endgame étaient des morceaux de
+pointes et de piles (pointe coupée par un pion, gris d'une pointe hachurée séparé par le seuil,
+contour pâle d'un pion, chiffre « 6 » imprimé dans le dernier pion d'une pile). Critère général
+`pointInk` : une marque dont chaque ligne tient dans le triangle d'une colonne (largeur d'une
+pointe au bord, nulle à mi-champ) ou dans la pile lue sur cette colonne n'est pas un dé. Reste
+p. 23 (diagramme en demi-plateau, champ mal situé, déjà « à vérifier »). « $ » d'Olsen : les trois
+faux étaient des glyphes coupés par le bord du recadrage (moitié du pion de légende « ● is
+Player », lettre « p » de « pip ») ; un « $ » doit désormais être à un dixième de pointe au moins
+du bord du recadrage et laisser blanc au moins 30 % de sa boîte (un « $ » gras de Masterclass en
+encre 62 %, une moitié de disque 79 %).
+
+Mesure finale (réglage seul, réserve fermée), main a92145e40 → c23d456fa, sûres : Robertie 0/0,
+Magriel/Roberts 0/0, Back Checker 86/86, Endgame 12/12, OC 2017 0/0, Magriel 1976 0/0, Trice
+152/152, Masterclass 93/93 (score lu 0 → 173, contexte lu 0 → 73, dés lus 84 → 82 par deux coups
+cités illégaux), Bagai 55/55, Olsen 200/200 (aucun changement), OC 2019 0/0, Jacoby 0/0, Woolsey
+78/78. Deep Cube 1-3 et les deux FT : aucun diagramme trouvé, avant comme après. Aucune sûre
+perdue, aucune position sûre changée. Entrées changées vues à l'œil : Endgame p. 48 (« 4-4 » lu
+seul sur sa ligne : bruit de la couche OCR, invisible sur l'image — jet faux sur une entrée « à
+vérifier », doute nommé ; à corriger : un mot de la couche texte sans encre dessous n'est pas
+imprimé), OC 2017 p. 225 (flèche en tirets dans la zone de dés, entrée incertaine : doute
+légitime), Masterclass p. 170 et 220 (coups cités illégaux : pions sous les flèches mal lus,
+doute juste), p. 28 et 258 vus par la passe précédente.
