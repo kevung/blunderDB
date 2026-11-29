@@ -143,6 +143,26 @@ position non trouvée compte au moins un geste.
 - Magriel 1976 : le profil n'y peut rien ; deux pions de même gris sont refusés, les lettres ne
   sont pas lues. Il faudrait un lecteur de lettres, pas un profil.
 
+Branche `feat/doc-pale` (2026-11-29, NON FUSIONNABLE en l'état, à reprendre) : pions noirs pâles
+et videau collé au cadre. Fait : classe sombre recentrée par diagramme (groupe serré hors de la
+classe du document, `classes.local`) ; disque clair inégal (écart-type > max(8 × médiane, 0,04))
+écarté en haut d'une colonne s'il est seul à la base ou ouvert ; papier entre deux piles qui se
+touchent presque (disque clair ouvert au changement de classe, vu des deux bouts) non compté ;
+colonnes du cadre encrées sur 4/5 de la hauteur effacées avant la recherche du videau ; chiffres
+clairs relus d'une seconde coupe plus épaisse si la première ne lit rien. Mesure
+`TestMeasureContextOnPages`, réglage seul, contre main a92145e40 (sûres, incertaines, videaux lus,
+doutes videau) : Back Checker 86 → 107, 5 → 1, 101 → 156, 42 → 5 (rangs 28-29, 38, 176 lus ;
+p. 19 lue à part, réserve ouverte avec l'accord donné pour ce livre) ; Boot Camp 152 → 153 ;
+Robertie, OC 2017, Magriel ×2 : états identiques (Robertie 3 plateaux à vérifier changés, non
+contrôlés). Contrôlés à l'œil : 8 plateaux BCS changés (justes ou doutés, aucun faux sûr).
+RESTE avant fusion : (1) Masterclass sûres 93 → 90 (5 sûres devenues à vérifier) : non expliqué ;
+(2) Endgame : 4 videaux « 2 » lus deviennent un doute (barres du plateau de sortie prises pour un
+second videau une fois le cadre effacé ; le garde « corps libéré » ne suffit pas) ; (3) BCS p. 35
+haut devient incertain (17 clairs, disque inégal fermé en haut d'une pile) ; (4) livres non encore
+mesurés après le dernier commit : Deep Cube, Bagai, Olsen, OC 2019, Jacoby, Woolsey, FT ; (5)
+contrôle à l'œil des 21 nouvelles sûres BCS (videau 64/2 lu). Banc de mesure : scripts `run.sh`,
+`cmp.py`, `render.py` du scratchpad de la session (non conservés).
+
 Branche `feat/doc-familles` (2026-11-28, non fusionnée) : une correction devient une règle
 rejouée sur sa famille (§2 bis, Replis, point 3). Le lecteur garde la forme de la marque derrière
 un doute (`capture.Doubt.Shape`, `structure/shape.go` : grille 12 × 12 ajustée à l'étendue de la

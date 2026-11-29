@@ -624,9 +624,16 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 	// can merge into a larger component: it is sought as the dice's bodies
 	// are, beside the field and on the bar, and taken only where figures
 	// stand out in paper on it.
-	for _, b := range cubeBodies(ink, oy, ox, f) {
+	bodies, freed := cubeBodies(ink, oy, ox, f)
+	for i, b := range bodies {
 		light, b, dark := lightNumber(g, ink, b, p)
 		if !dark || light == nil {
+			continue
+		}
+		// A body found only once the rules were wiped is taken when figures
+		// stand cleanly on it: a tray's stacked bars, freed of its walls,
+		// are a solid square too.
+		if freed[i] && light.glyphs == nil {
 			continue
 		}
 		light.x0, light.y0, light.x1, light.y1 = light.x0+px, light.y0+py, light.x1+px, light.y1+py
@@ -679,21 +686,30 @@ func dieBodies(ink *mask, oy, ox int, f frame) []box {
 // to half a point below it (solidBodies). The board's frame is wiped out:
 // thinner than the opening, it goes with it; as thick, or thickened by a
 // scan's grey, it is a column inked over most of that height, which no cube
-// is (solidBodiesOf), so a cube printed against it is not lost in it.
-func cubeBodies(ink *mask, oy, ox int, f frame) []box {
+// is (solidBodiesOf), so a cube printed against it is not lost in it. A
+// body found only so is marked freed.
+func cubeBodies(ink *mask, oy, ox int, f frame) ([]box, []bool) {
 	p := f.pointWidth()
 	Y0, Y1 := oy+f.y0-trunc(0.5*p), oy+f.y1+trunc(0.5*p)
 	var out []box
+	var freed []bool
 	for _, xs := range [3][2]int{{ox + f.a - trunc(2.5*p), ox + f.a}, {ox + f.b, ox + f.c}, {ox + f.d, ox + f.d + trunc(2.5*p)}} {
+		plain := solidBodies(ink, xs[0], Y0, xs[1], Y1, p)
 		for _, b := range solidBodiesOf(ink, xs[0], Y0, xs[1], Y1, p, true) {
 			hh, ww := float64(b.h()), float64(b.w())
 			if hh < 0.45*p || hh > 1.4*p || ww/hh < 0.75/1.33 || ww/hh > 1.33*1.33 {
 				continue
 			}
-			out = append(out, b)
+			alone := true
+			for _, c := range plain {
+				if c.x0 < b.x1 && b.x0 < c.x1 && c.y0 < b.y1 && b.y0 < c.y1 {
+					alone = false
+				}
+			}
+			out, freed = append(out, b), append(freed, alone)
 		}
 	}
-	return out
+	return out, freed
 }
 
 // solidBodies finds the solid squares of ink in [x0,x1)×[y0,y1) of the
