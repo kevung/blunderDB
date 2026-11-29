@@ -272,6 +272,8 @@ type disc struct {
 	std         float64
 	marked      bool   // a figure in it, perhaps the stack's height
 	shape       string // the figure's shape when marked (shapeOf)
+	// unread: letters drawn there are not read (letters.go)
+	unread bool
 	// open: its outline is not closed all round, which a light checker's
 	// always is; the paper left between two stacks that nearly meet is
 	// ringed only by their arcs
@@ -292,6 +294,7 @@ type barDisc struct {
 	y         int
 	mean, std float64
 	top       bool
+	unread    bool // letters drawn there are not read
 }
 
 // boardReading is the raw reading of one diagram, before the document's
@@ -326,6 +329,13 @@ type boardReading struct {
 	// sign is drawn beside the field (contextMarks).
 	marks []inkMark
 	money []string
+
+	// letters are the runs of bold ink of its columns, kept until the
+	// document is known to draw its checkers as letters (letters.go);
+	// letterless marks a diagram of such a document where none is read.
+	letters    *letterReading
+	letterless bool
+	lettered   bool // its discs are letters read
 }
 
 type slot struct {
@@ -558,6 +568,7 @@ func readBoard(z zone, geo geometry) boardReading {
 			}
 		}
 	}
+	out.letters = readLetters(g, f, out.inkGrey)
 	return out
 }
 

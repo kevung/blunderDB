@@ -338,6 +338,13 @@ type count struct {
 func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, marks [2]bool, how []count) {
 	var res [2][]int
 	var kept [2][]disc
+	for _, col := range []column{ct, cb} {
+		for _, x := range col.discs {
+			if x.unread {
+				return out, "letters unread", marks, nil
+			}
+		}
+	}
 	for i, col := range []column{ct, cb} {
 		ds := col.discs
 		// An uneven light disc alone at a point's base, open on top of a
@@ -536,6 +543,10 @@ func assembleWith(rd *boardReading, cl classes, home0 string) assembled {
 		}
 	}
 	for _, x := range rd.bar {
+		if x.unread {
+			a.doubts = append(a.doubts, rawDoubt{kind: "bar letters unread", j: -1})
+			continue
+		}
 		if !cl.isChecker(x.mean) {
 			continue
 		}
@@ -681,6 +692,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 	}
 	cl := learnClasses(means, cal.seeds())
 	cl.s1 = lightEvenness(rds, cl)
+	cl = lettersOr(rds, cl)
 	// A direction a person showed replaces a supposition, never a vote of
 	// the printed pips; the corners tried for the pips' places (home given)
 	// stay those of the caller.
@@ -903,11 +915,11 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 	}
 	diagrams := make([]Diagram, 0, len(rds))
 	for i, rd := range rds {
-		if hollow {
+		if hollow || rd.letterless {
 			diagrams = append(diagrams, hollowDiagram(rd, cl, fs[i].pips, fs[i].read))
 			continue
 		}
-		diagrams = append(diagrams, judge(rd, cl, home0, upper, order, assumed, fs[i].pips, fs[i].read))
+		diagrams = append(diagrams, partialLetters(rd, judge(rd, cl, home0, upper, order, assumed, fs[i].pips, fs[i].read)))
 	}
 	return diagrams, prof
 }
@@ -994,6 +1006,8 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 			add("point", idx(true, d.j), "off classes", "column of points %d and %d: a disc of neither checker class (faded or stained?)", idx(true, d.j), idx(false, d.j))
 		case "full column":
 			add("point", idx(true, d.j), "top/bottom mixed", "column of points %d and %d: one chain from top to bottom, not shared at a single change of class", idx(true, d.j), idx(false, d.j))
+		case "letters unread":
+			add("point", idx(true, d.j), "letters unread", "column of points %d and %d: "+LettersUnreadReason, idx(true, d.j), idx(false, d.j))
 		case "mixed classes":
 			add("point", idx(true, d.j), "top/bottom mixed", "column of points %d and %d: both classes in one stack", idx(true, d.j), idx(false, d.j))
 		case "marked":
@@ -1002,6 +1016,8 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 				add("point", classIdx(d.class, d.point), "figure", FigureReason)
 				doubts[len(doubts)-1].Shape = d.shape
 			}
+		case "bar letters unread":
+			add("bar", 0, "letters unread", "on the bar: "+LettersUnreadReason)
 		case "bar marked":
 			bi := 0
 			if d.class == upper {
@@ -1149,6 +1165,9 @@ func hollowAbove(rds []*boardReading) float64 {
 	}
 	return (1 + median(v)) / 2
 }
+
+// LettersUnreadReason names letters drawn and not read (letters.go).
+const LettersUnreadReason = "letters drawn there are not read as X or O"
 
 // HollowReason is the doubt of every diagram of a document that draws no
 // filled checker (letters X and O, marks): the reader reads discs, and two

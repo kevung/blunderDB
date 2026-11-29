@@ -30,8 +30,8 @@ var wordFonts = []string{
 	"TTF/DejaVuSans-Bold.ttf",
 }
 
-// TestGenerateWords writes words.bin, and figures.bin and dollar.bin (the
-// money sign) beside it, to the
+// TestGenerateWords writes words.bin, and figures.bin, dollar.bin (the
+// money sign) and xo.bin (the capitals X and O) beside it, to the
 // path in BLUNDERDB_GEN_WORDS, from wordFonts found under the folder in
 // BLUNDERDB_GEN_WORDS_FONTS (/usr/share/fonts when empty). It runs only
 // where BLUNDERDB_GEN_WORDS is set: the files are committed, the fonts are
@@ -45,7 +45,7 @@ func TestGenerateWords(t *testing.T) {
 	if dir == "" {
 		dir = "/usr/share/fonts"
 	}
-	var buf, figs, dollar []byte
+	var buf, figs, dollar, xo []byte
 	for _, name := range wordFonts {
 		path := filepath.Join(dir, name)
 		raw, err := os.ReadFile(path)
@@ -76,6 +76,17 @@ func TestGenerateWords(t *testing.T) {
 				}
 			}
 		}
+		for _, r := range "XO" {
+			img := image.NewGray(image.Rect(0, 0, W, H))
+			draw.Draw(img, img.Bounds(), image.White, image.Point{}, draw.Src)
+			d := font.Drawer{Dst: img, Src: image.Black, Face: face, Dot: fixed.P(40, 140)}
+			d.DrawString(string(r))
+			x0, y0, x1, y1 := inkBox(img)
+			v := fillSquare(x1-x0, y1-y0, func(x, y int) bool { return img.GrayAt(x0+x, y0+y).Y < 128 })
+			for i := 0; i < len(v); i += 2 {
+				xo = append(xo, byte(min(15, int(v[i]/17+0.5)))<<4|byte(min(15, int(v[i+1]/17+0.5))))
+			}
+		}
 		for _, word := range wordList {
 			img := image.NewGray(image.Rect(0, 0, W, H))
 			draw.Draw(img, img.Bounds(), image.White, image.Point{}, draw.Src)
@@ -99,6 +110,9 @@ func TestGenerateWords(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(filepath.Dir(out), "dollar.bin"), dollar, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(out), "xo.bin"), xo, 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

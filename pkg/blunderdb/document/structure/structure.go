@@ -405,6 +405,9 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		}
 		report(i+1, len(rds))
 	}
+	// A document drawing no filled checker may draw letters: read, they
+	// stand for its discs.
+	readLetterDocument(rds)
 	// The pips printed in the image: the document's figures read, then the
 	// two places of its pip counts learned on the readings judged without
 	// any printed pips, under the direction of play that gathers the most
