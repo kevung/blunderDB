@@ -15,7 +15,14 @@ type inkMark struct {
 	// round is a checker's outline: a disc of a checker's size with no ink
 	// in the corners of its box, which a die, a figure or a stroke has.
 	round bool
+	// rows are its pixels' extent on each line of the page it crosses: what
+	// tells a piece of a point or of a stack (pointInk) from a die.
+	rows []markRow
 }
+
+// markRow is the extent of a mark's ink on one line of the page, x1
+// excluded.
+type markRow struct{ y, x0, x1 int }
 
 // contextMarks reads, on a diagram's widened crop (g, the field's frame f
 // at (ox, oy) in it, the crop at (px, py) on the page), what the context
@@ -44,9 +51,17 @@ func contextMarks(g *raster, oy, ox int, f frame, px, py int) ([]inkMark, []stri
 				continue
 			}
 			marks = append(marks, inkMark{x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1),
-				ink: areas[i], round: roundMark(ink, b, p)})
+				ink: areas[i], round: roundMark(ink, b, p), rows: markRows(lab, ink.w, int32(i+1), b, px, py)})
 		case beside && (cy < float64(f.y0)+0.3*h || cy > float64(f.y1)-0.3*h):
 			if hh < 0.3*p || hh > 1.3*p || ww < 0.12*p || ww > hh {
+				continue
+			}
+			// A glyph the crop cuts is no glyph: the half of a legend's
+			// checker or of a letter can look like a "$". The crop's edge
+			// is blank where the straightening turned it: a tenth of a
+			// point off it is taken as on it.
+			e := max(2, trunc(0.1*p))
+			if b.x0 < e || b.y0 < e || b.x1 > ink.w-e || b.y1 > ink.h-e {
 				continue
 			}
 			l := int32(i + 1)
@@ -63,6 +78,24 @@ func contextMarks(g *raster, oy, ox int, f frame, px, py int) ([]inkMark, []stri
 		}
 	}
 	return marks, money
+}
+
+// markRows is the extent of component l (its box b) on each line it
+// crosses, in the page's pixels.
+func markRows(lab []int32, w int, l int32, b box, px, py int) []markRow {
+	var out []markRow
+	for y := b.y0; y < b.y1; y++ {
+		r := markRow{y: py + y, x0: math.MaxInt, x1: math.MinInt}
+		for x := b.x0; x < b.x1; x++ {
+			if lab[y*w+x] == l {
+				r.x0, r.x1 = min(r.x0, px+x), max(r.x1, px+x+1)
+			}
+		}
+		if r.x1 > r.x0 {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // isolated tells whether the i-th component stands alone on its line, as
@@ -117,6 +150,7 @@ var dollarFont []byte
 const (
 	moneyScore  = 0.70 // the least correlation for a money sign
 	moneyMargin = 0.06 // its least lead over every figure
+	moneyFill   = 0.62 // the most of its box it inks: a bold "$" inks half
 )
 
 var dollarTemplates = sync.OnceValue(func() [][]float64 {
@@ -134,8 +168,21 @@ var moneyFigures = sync.OnceValue(func() []template { return captionFigures(font
 // moneySign tells whether a glyph (its box b, in its box's coordinates)
 // is the money sign: its best correlation with the "$" of the free
 // typefaces reaches moneyScore and leads every figure, of the same
-// typefaces, by moneyMargin — an "8" or a "5" of a cube is no "$".
+// typefaces, by moneyMargin — an "8" or a "5" of a cube is no "$" — and
+// it leaves most of its box blank, as a stroke does and a blot (a piece of
+// a filled disc) does not.
 func moneySign(b box, ink func(x, y int) bool) bool {
+	n := 0
+	for y := range b.h() {
+		for x := range b.w() {
+			if ink(x, y) {
+				n++
+			}
+		}
+	}
+	if float64(n) > moneyFill*float64(b.w()*b.h()) {
+		return false
+	}
 	m := normSquare(b.w(), b.h(), ink)
 	u := centred(unitVector(m))
 	best := math.Inf(-1)
@@ -203,7 +250,7 @@ func emptyDiceZone(rd *boardReading, env contextEnv, add func(string, string, st
 	padY := 0.25 * p / max(1, rd.field[5]-rd.field[4])
 	inside := func(a, b inkMark) bool { return a.x0 >= b.x0 && a.x1 <= b.x1 && a.y0 >= b.y0 && a.y1 <= b.y1 }
 	for _, m := range rd.marks {
-		if m.round || float64(m.ink) < 0.04*p*p {
+		if m.round || float64(m.ink) < 0.04*p*p || rd.pointInk(m) {
 			continue
 		}
 		fx, fy := rd.fieldFraction((m.x0+m.x1)/2, (m.y0+m.y1)/2)
@@ -227,6 +274,50 @@ func emptyDiceZone(rd *boardReading, env contextEnv, add func(string, string, st
 			return
 		}
 	}
+}
+
+// pointInk tells whether a mark is a piece of a point or of a stack that
+// the scan broke off: every line of its ink lies within one column, either
+// inside that point's triangle (as wide as the point at the field's edge,
+// narrowing to nothing at mid-field) or within the checkers the column was
+// read to hold. A point's tip cut off by a checker, the grey of a shaded
+// point split by the threshold, a pale checker's broken outline, the
+// figure printed in a stack's last checker are such pieces; a die, drawn
+// across the field's middle, is none.
+func (rd *boardReading) pointInk(m inkMark) bool {
+	if len(m.rows) == 0 {
+		return false
+	}
+	f := rd.field
+	p := rd.fieldPoint()
+	mid := (f[5] - f[4]) / 2
+	tol := max(1, 0.06*p)
+	for _, col := range rd.cols {
+		base := f[0]
+		if col.j >= 6 {
+			base = f[2]
+		}
+		cx := base + (float64(col.j%6)+0.5)*p
+		held := (float64(len(col.discs)) + 0.3) * p
+		ok := true
+		for _, r := range m.rows {
+			d := f[5] - float64(r.y)
+			if col.top {
+				d = float64(r.y) - f[4]
+			}
+			off := max(math.Abs(float64(r.x0)-cx), math.Abs(float64(r.x1)-cx))
+			inPoint := d >= -tol && d <= mid && off <= 0.5*p*(1-d/mid)+tol
+			inStack := d >= -tol && d <= held && off <= 0.55*p+tol
+			if !inPoint && !inStack {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
 }
 
 // readMoney reads money play from the money signs drawn beside the field

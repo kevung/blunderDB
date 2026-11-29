@@ -113,8 +113,13 @@ func TestJudgeCited(t *testing.T) {
 }
 
 // TestMoneySign: the money sign of a typeface the templates were not drawn
-// from (the Go fonts) is read; its figures, an S and a cube's 8 are not.
+// from (the Go fonts) is read; its figures, an S, a cube's 8 and the half
+// of a filled disc a crop cuts are not.
 func TestMoneySign(t *testing.T) {
+	half := box{0, 0, 18, 36}
+	if moneySign(half, func(x, y int) bool { dx, dy := 18-x, 18-y; return dx*dx+dy*dy <= 18*18 }) {
+		t.Error("half a filled disc read as a money sign")
+	}
 	for _, ttf := range [][]byte{goregular.TTF, gobold.TTF} {
 		f, err := opentype.Parse(ttf)
 		if err != nil {
@@ -134,6 +139,47 @@ func TestMoneySign(t *testing.T) {
 			if got != (r == '$') {
 				t.Errorf("%q read as a money sign: %v", r, got)
 			}
+		}
+	}
+}
+
+// TestPointInk: what the scan breaks off a point or a stack is told from a
+// die drawn in the dice's band.
+func TestPointInk(t *testing.T) {
+	// A field 600 across its two halves of 300 (points of 50), 400 along.
+	rd := &boardReading{field: [6]float64{0, 300, 350, 650, 0, 400}}
+	for top := range 2 {
+		for j := range 12 {
+			rd.cols = append(rd.cols, column{top: top == 0, j: j})
+		}
+	}
+	rd.cols[2].discs = make([]disc, 3) // top point j=2 holds three checkers
+	mark := func(x0, x1, y0, y1 int) inkMark {
+		m := inkMark{}
+		for y := y0; y < y1; y++ {
+			m.rows = append(m.rows, markRow{y, x0, x1})
+		}
+		return m
+	}
+	// Point j=1 of the top row is centred at 75: its tip, 30 long, ends at
+	// 180, where the triangle is 14 wide.
+	tip := inkMark{}
+	for y := 150; y < 180; y++ {
+		w := (200 - y) / 6
+		tip.rows = append(tip.rows, markRow{y, 75 - w/2, 75 + w/2})
+	}
+	for _, c := range []struct {
+		name string
+		m    inkMark
+		want bool
+	}{
+		{"a point's tip", tip, true},
+		{"the figure in a stack's last checker", mark(118, 132, 130, 150), true},
+		{"a die across mid-field", mark(55, 95, 180, 220), false},
+		{"a die beside a stack", mark(110, 150, 175, 215), false},
+	} {
+		if got := rd.pointInk(c.m); got != c.want {
+			t.Errorf("%s: pointInk %v, want %v", c.name, got, c.want)
 		}
 	}
 }
