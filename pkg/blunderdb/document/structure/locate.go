@@ -694,10 +694,21 @@ func cubeBodies(ink *mask, oy, ox int, f frame) ([]box, []bool) {
 	var out []box
 	var freed []bool
 	for _, xs := range [3][2]int{{ox + f.a - trunc(2.5*p), ox + f.a}, {ox + f.b, ox + f.c}, {ox + f.d, ox + f.d + trunc(2.5*p)}} {
-		plain := solidBodies(ink, xs[0], Y0, xs[1], Y1, p)
-		for _, b := range solidBodiesOf(ink, xs[0], Y0, xs[1], Y1, p, true) {
+		cubeSized := func(b box) bool {
 			hh, ww := float64(b.h()), float64(b.w())
-			if hh < 0.45*p || hh > 1.4*p || ww/hh < 0.75/1.33 || ww/hh > 1.33*1.33 {
+			return hh >= 0.45*p && hh <= 1.4*p && ww/hh >= 0.75/1.33 && ww/hh <= 1.33*1.33
+		}
+		// A body is freed when no body of cube size stands there before the
+		// wipe: a tray's bars merged with its walls make an oversized one,
+		// which does not vouch for them.
+		var plain []box
+		for _, b := range solidBodies(ink, xs[0], Y0, xs[1], Y1, p) {
+			if cubeSized(b) {
+				plain = append(plain, b)
+			}
+		}
+		for _, b := range solidBodiesOf(ink, xs[0], Y0, xs[1], Y1, p, true) {
+			if !cubeSized(b) {
 				continue
 			}
 			alone := true

@@ -39,10 +39,15 @@ type classes struct {
 	// crossed by a point's hatching or a stroke, ringed by the lines about
 	// it, is as light as a checker but not as even. 0 when not learned.
 	s1 float64
+	// l0 is a second dark centre, one diagram's own (local), when set: its
+	// pale checkers join the class, the document's centre still holding
+	// those printed at the usual grey.
+	l0    float64
+	hasL0 bool
 }
 
 func (c classes) isChecker(m float64) bool {
-	return !c.ok || math.Abs(m-c.c0) <= c.t0 || math.Abs(m-c.c1) <= c.t1
+	return !c.ok || c.isDark(m) || math.Abs(m-c.c1) <= c.t1
 }
 
 // isCheckerDisc judges a disc by its grey and, when light and unmarked, by
@@ -74,7 +79,8 @@ func lightEvenness(rds []*boardReading, c classes) float64 {
 	return max(8*median(v), 0.04)
 }
 
-// local re-centres the dark class on one diagram's own dark checkers. A scan
+// local adds to the dark class a centre on one diagram's own dark checkers,
+// beside the document's, which keeps the darks the cluster leaves out. A scan
 // prints one diagram paler or darker than the next while the checkers of a
 // diagram stay alike, so the document's dark class, tight about its usual
 // grey, can leave a pale diagram's every dark checker out of class and read
@@ -113,11 +119,13 @@ func (c classes) local(rd *boardReading) classes {
 	if 4*1.4826*median(d) > c.t0 {
 		return c
 	}
-	c.c0, c.split = m, (m+c.c1)/2
+	c.l0, c.hasL0, c.split = m, true, (max(m, c.c0)+c.c1)/2
 	return c
 }
 
-func (c classes) isDark(m float64) bool { return c.ok && math.Abs(m-c.c0) <= c.t0 }
+func (c classes) isDark(m float64) bool {
+	return c.ok && (math.Abs(m-c.c0) <= c.t0 || c.hasL0 && math.Abs(m-c.l0) <= c.t0)
+}
 
 func (c classes) of(m float64) int {
 	if m < c.split {
@@ -332,11 +340,12 @@ func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, 
 	var kept [2][]disc
 	for i, col := range []column{ct, cb} {
 		ds := col.discs
-		// An uneven light disc alone at a point's base, or open on top of a
-		// stack, is the point's hatching ringed by its lines; closed on a
-		// stack (an arrow leaving it) or under a checker, it stays a
-		// checker judged by its grey alone.
-		for len(ds) > 0 && (!cl.isChecker(ds[len(ds)-1].mean) || !cl.isCheckerDisc(ds[len(ds)-1]) && (len(ds) == 1 || ds[len(ds)-1].open)) {
+		// An uneven light disc alone at a point's base, open on top of a
+		// stack, or in a column of nothing but uneven discs, is the point's
+		// hatching ringed by its lines; closed on a stack of even checkers
+		// (an arrow leaving it) or under a checker, it stays a checker
+		// judged by its grey alone.
+		for len(ds) > 0 && (!cl.isChecker(ds[len(ds)-1].mean) || !cl.isCheckerDisc(ds[len(ds)-1]) && (len(ds) == 1 || ds[len(ds)-1].open || allUneven(cl, ds))) {
 			ds = ds[:len(ds)-1]
 		}
 		for _, x := range ds {
@@ -423,6 +432,17 @@ func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, 
 	return out, "", marks, how
 }
 
+// allUneven tells a column whose every disc is light and uneven: hatching
+// ringed slot after slot, where no even checker stands.
+func allUneven(cl classes, ds []disc) bool {
+	for _, x := range ds {
+		if cl.isCheckerDisc(x) || x.mean < cl.split {
+			return false
+		}
+	}
+	return true
+}
+
 // gapAtChange is the index of the light disc against the one change of class
 // of a chain, when that disc's outline is not closed; -1 otherwise.
 func gapAtChange(c []int, ds []disc) int {
@@ -468,6 +488,19 @@ type assembled struct {
 
 func assemble(rd *boardReading, cl classes, home0 string) assembled {
 	cl = cl.local(rd)
+	// How even a light disc is decides only when its grey alone counts
+	// more than fifteen light checkers: a checker an arrow crosses is as
+	// uneven as hatching, and only a surplus tells the hatching is there.
+	lenient := cl
+	lenient.s1 = 0
+	a := assembleWith(rd, lenient, home0)
+	if cl.s1 > 0 && checkersOf(a.pts, a.bar, 1) > 15 {
+		a = assembleWith(rd, cl, home0)
+	}
+	return a
+}
+
+func assembleWith(rd *boardReading, cl classes, home0 string) assembled {
 	a := assembled{pts: [2]map[int]int{{}, {}}}
 	homes := [2]string{home0, opposite[home0]}
 	for j := 0; j < 12; j++ {
