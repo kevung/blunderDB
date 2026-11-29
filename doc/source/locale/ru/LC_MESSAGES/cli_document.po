@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:48+0100\n"
+"POT-Creation-Date: 2026-11-29 14:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1178,24 +1178,38 @@ msgid ""
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
 "joueur au trait (celui du bas), le plateau de sortie qui n'est pas "
 "dessiné en barres (un camp dessiné avec moins de quinze pions a alors les"
-" autres sortis), les pions dessinés en lettres (X et O) : un document "
-"dont aucun pion n'est un disque plein n'est pas lu, chaque diagramme est "
-"``uncertain`` avec ce motif (``the document draws no filled checker``)."
+" autres sortis)."
 msgstr ""
 "Никогда не читаются: значение и владелец куба (контекст по умолчанию "
-"считает его центральным), кости (никаких), счёт (свободная партия), "
-"игрок, чей ход (нижний), доска снятия, если она нарисована не полосками "
-"(сторона, нарисованная менее чем с пятнадцатью шашками, тогда снимает "
-"остальные), и шашки, нарисованные буквами (X и O): документ, в котором ни"
-" одна шашка не является залитым диском, не читается, и каждая диаграмма "
-"получает ``uncertain`` с этой причиной (``the document draws no filled "
-"checker``)."
+"считает его в центре), кости (нет), счёт (свободная партия), игрок на "
+"ходу (нижний), лоток выброса, когда он не нарисован полосками (у стороны,"
+" нарисованной с менее чем пятнадцатью шашками, остальные тогда считаются "
+"выброшенными)."
 
-#: ../../source/cli_document.rst:591
+#: ../../source/cli_document.rst:587
+msgid ""
+"Un document dont aucun pion n'est un disque plein peut dessiner ses pions"
+" en lettres (X et O) : chaque lettre est lue par son dessin, comparé aux "
+"X et O de polices libres, jamais appris sur le document, et compte un "
+"pion de son camp. Une colonne dont les lettres ne sont pas toutes lues "
+"est nommée (``letters drawn there are not read as X or O``) et laisse le "
+"diagramme ``uncertain`` ; un diagramme sans aucune lettre lue garde le "
+"motif ``the document draws no filled checker``."
+msgstr ""
+"Документ, в котором ни одна шашка не является залитым диском, может "
+"рисовать шашки буквами (X и O): каждая буква читается по своему рисунку, "
+"сравниваемому с X и O свободных шрифтов, никогда не выученному из "
+"документа, и считается одной шашкой своей стороны. Колонка, буквы которой"
+" прочитаны не все, называется (``letters drawn there are not read as X or"
+" O``) и оставляет диаграмму ``uncertain``; диаграмма без единой "
+"прочитанной буквы сохраняет причину ``the document draws no filled "
+"checker``."
+
+#: ../../source/cli_document.rst:596
 msgid "Pourquoi l'import refuse"
 msgstr "Почему импорт отказывает"
 
-#: ../../source/cli_document.rst:593
+#: ../../source/cli_document.rst:598
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1206,7 +1220,7 @@ msgstr ""
 " в коллекцию, передаётся при экспорте. Поэтому импорт отклоняет **весь** "
 "relevé, ничего не записав, называет ранги и говорит, что делать:"
 
-#: ../../source/cli_document.rst:601
+#: ../../source/cli_document.rst:606
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1214,7 +1228,7 @@ msgstr ""
 "Когда записи находятся под неподтверждённым контекстом по умолчанию или "
 "полные без ``--accept-complete``, сообщение говорит и об этом:"
 
-#: ../../source/cli_document.rst:608
+#: ../../source/cli_document.rst:613
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1232,11 +1246,11 @@ msgstr ""
 "то, что принято с тех пор. Отклонённая запись не импортируется ни с какой"
 " опцией."
 
-#: ../../source/cli_document.rst:618
+#: ../../source/cli_document.rst:623
 msgid "Le repli"
 msgstr "Сворачивание"
 
-#: ../../source/cli_document.rst:620
+#: ../../source/cli_document.rst:625
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1253,7 +1267,7 @@ msgstr ""
 "умолчанию. ``check`` называет эти ранги, и сообщение об ошибке предлагает"
 " такое сворачивание:"
 
-#: ../../source/cli_document.rst:631
+#: ../../source/cli_document.rst:636
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1277,11 +1291,11 @@ msgstr ""
 " Даже с ``--force`` запись без позиции отвергается: её нужно заполнить "
 "или убрать."
 
-#: ../../source/cli_document.rst:642
+#: ../../source/cli_document.rst:647
 msgid "Ce qui entre en base"
 msgstr "Что попадает в базу"
 
-#: ../../source/cli_document.rst:644
+#: ../../source/cli_document.rst:649
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1295,7 +1309,7 @@ msgstr ""
 "которая у неё уже есть, не дублируется (``new in the library`` считает "
 "те, которых ей не хватало)."
 
-#: ../../source/cli_document.rst:650
+#: ../../source/cli_document.rst:655
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1308,7 +1322,7 @@ msgstr ""
 "получает недостающие ей позиции и сохраняет своё описание, если оно есть;"
 " динамическая коллекция (заданная запросом) отклоняется."
 
-#: ../../source/cli_document.rst:654
+#: ../../source/cli_document.rst:659
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1316,7 +1330,7 @@ msgstr ""
 "Каждая позиция несёт **комментарий** со своей ссылкой, после названия "
 "документа: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:657
+#: ../../source/cli_document.rst:662
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1326,11 +1340,11 @@ msgstr ""
 " текста автора. Прерванный или отклонённый импорт ничего не записывает: "
 "это одна транзакция."
 
-#: ../../source/cli_document.rst:661
+#: ../../source/cli_document.rst:666
 msgid "Une position répétée"
 msgstr "Повторяющаяся позиция"
 
-#: ../../source/cli_document.rst:663
+#: ../../source/cli_document.rst:668
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1342,11 +1356,11 @@ msgstr ""
 "каждую ссылку: ``Mon livre — p. 2, Problem 1; p. 4``. ``repeated`` "
 "считает эти повторы."
 
-#: ../../source/cli_document.rst:669
+#: ../../source/cli_document.rst:674
 msgid "Réimporter"
 msgstr "Повторный импорт"
 
-#: ../../source/cli_document.rst:671
+#: ../../source/cli_document.rst:676
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1358,11 +1372,11 @@ msgstr ""
 "ссылкой переписывается, только если его ссылки изменились, и никогда не "
 "удваивается. Поэтому импорт можно продолжить после исправления relevé."
 
-#: ../../source/cli_document.rst:677
+#: ../../source/cli_document.rst:682
 msgid "Le démon"
 msgstr "Демон"
 
-#: ../../source/cli_document.rst:679
+#: ../../source/cli_document.rst:684
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

@@ -221,6 +221,45 @@ Mesure `TestMeasureContextOnPages` (réglage seul, 13 livres lus par l'image ; s
   mesure 2 le laissait prévoir (« les erreurs ne forment pas de famille ») ; elle vaut pour un livre
   qui répète une marque mal lue.
 
+Branche `feat/doc-lettres` (2026-11-29, non fusionnée) : piles chiffrées et pions en lettres.
+
+Piles chiffrées — constat à l'œil : des livres de réglage en dessinent bien. Back Checker
+Strategy p. 85 (pointe 13, cinquième pion noir marqué « 7 » en clair) et p. 116 (« 6 ») ; le
+lecteur ne les détecte pas (0 figure sur les 13 livres). Cause vue : le pion chiffré est le
+dernier d'une pile noire comptée par sa longueur ; son contour est propre mais l'arête qui le
+sépare du pion d'en dessous manque, et le critère de la couronne (≤ 0,1 d'arêtes entre 0,68 et
+0,78 du rayon) échoue sur le « 7 » dont la jambe y entre (0,12). Lus seuls, sur ces deux pages,
+p. 116 est détectée ; dans la lecture du livre entier (géométrie apprise sur toutes les pages)
+aucune des deux. Essai (couronne ≤ 0,18 et recherche sur le dernier pion d'une pile de trois ou
+plus) : BCS toujours 0 dans la lecture du livre, Masterclass 4 fausses figures (p. 54, 58, 172,
+215 : départ d'une flèche de coup dans le pion du haut, vu à l'œil) et 2 sûres perdues. Essai
+retiré : le détecteur reste défaillant, écart ouvert (piste : distinguer une flèche d'un chiffre
+par la forme, ou lire le chiffre avec les gabarits du document comme le videau clair).
+
+Pions en lettres (`letters.go`, `xo.bin` : capitales X et O des dix polices libres, étirées à
+leur carré, générées par `TestGenerateWords`, reproductibles). Seulement dans un document sans
+pion plein (`hollowAbove`, inchangé) : encre grasse (45 % de l'encre au papier, ouverture 3 × 3
+qui efface les contours fins des pointes), morceaux de la taille d'une lettre, chaînés depuis la
+base de la pointe ; un morceau est coupé en k lettres d'un même genre seulement si une seule
+valeur de k rend chaque lettre aux proportions de son genre (apprises sur les lettres seules du
+document, ± 25 %) et lue comme ce genre (corrélation ≥ 0,35, avance ≥ 0,30 sur l'autre, trou
+pour le O, aucun pour le X). Chaque lettre devient un disque de la classe de son genre ; le reste
+du jugement est celui des autres livres. Une colonne non lue : doute nommé « letters drawn there
+are not read as X or O » et le diagramme reste incertain.
+
+Mesure `TestMeasureContextOnPages`, réglage seul, 18 livres du tirage, contre main c89104f2a :
+- Magriel 1976 : incertaines 425 → 375, à vérifier 0 → 50, complètes (15 + 15) 0 → 5, sûres 0
+  (aucun pip imprimé). Les 5 complètes contrôlées à l'œil (p. 55, 56, 71, 79, 276) : plateaux
+  justes pointe par pointe. Les 45 autres « à vérifier » portent un camp à moins de quinze
+  (pions sortis supposés, doute nommé), non contrôlées une à une.
+- Magriel/Roberts : 441 incertaines avant comme après (chaque diagramme garde au moins une
+  colonne non lue ; lettres plus petites et plus serrées, non reprises).
+- Robertie, Back Checker, Endgame, OC 2017, Boot Camp, Masterclass, Bagai, Olsen, OC 2019,
+  Jacoby, Woolsey : identiques diagramme par diagramme ; Deep Cube 1-3 et FT ×2 : aucun
+  diagramme par ce lecteur, avant comme après. Aucune sûre perdue, aucune gagnée, 0 faux.
+Écarts : lettres sur la barre et pions sortis dessinés en lettres hors du plateau peu lus ; taux
+de lecture faible (beaucoup de colonnes nommées) ; autres lettres que X et O non lues.
+
 Suite de l'ancienne reprise ci-dessous (2026-11-30, date erronée, écrite le 2026-11-26).
 
 ### Reprise précédente

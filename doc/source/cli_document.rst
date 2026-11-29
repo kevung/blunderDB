@@ -582,10 +582,15 @@ centre, des dés dessinés.
 Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte par
 défaut le dit centré), les dés (aucun), le score (partie libre), le joueur au
 trait (celui du bas), le plateau de sortie qui n'est pas dessiné en barres (un camp
-dessiné avec moins de quinze pions a alors les autres sortis), les pions dessinés
-en lettres (X et O) : un document dont aucun pion n'est un disque plein n'est
-pas lu, chaque diagramme est ``uncertain`` avec ce motif
-(``the document draws no filled checker``).
+dessiné avec moins de quinze pions a alors les autres sortis).
+
+Un document dont aucun pion n'est un disque plein peut dessiner ses pions en
+lettres (X et O) : chaque lettre est lue par son dessin, comparé aux X et O de
+polices libres, jamais appris sur le document, et compte un pion de son camp.
+Une colonne dont les lettres ne sont pas toutes lues est nommée
+(``letters drawn there are not read as X or O``) et laisse le diagramme
+``uncertain`` ; un diagramme sans aucune lettre lue garde le motif
+``the document draws no filled checker``.
 
 Pourquoi l'import refuse
 ------------------------

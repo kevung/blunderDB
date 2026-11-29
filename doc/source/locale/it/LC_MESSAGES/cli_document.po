@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:48+0100\n"
+"POT-Creation-Date: 2026-11-29 14:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1186,24 +1186,38 @@ msgid ""
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
 "joueur au trait (celui du bas), le plateau de sortie qui n'est pas "
 "dessiné en barres (un camp dessiné avec moins de quinze pions a alors les"
-" autres sortis), les pions dessinés en lettres (X et O) : un document "
-"dont aucun pion n'est un disque plein n'est pas lu, chaque diagramme est "
-"``uncertain`` avec ce motif (``the document draws no filled checker``)."
+" autres sortis)."
 msgstr ""
-"Non vengono mai lette: il valore e il proprietario del videau (il "
-"contesto predefinito lo dice centrato), i dadi (nessuno), il punteggio "
-"(partita libera), il giocatore al tratto (quello in basso), il tabellone "
-"di uscita quando non è disegnato a barre (un lato disegnato con meno di "
-"quindici pedine ha allora le altre uscite) e le pedine disegnate come "
-"lettere (X e O): un documento in cui nessuna pedina è un disco pieno non "
-"viene letto, e ogni diagramma è ``uncertain`` con questo motivo (``the "
-"document draws no filled checker``)."
+"Non vengono mai letti: il valore e il proprietario del cubo (il contesto "
+"predefinito lo dice centrato), i dadi (nessuno), il punteggio (partita "
+"libera), il giocatore di turno (quello in basso), il vassoio di uscita "
+"quando non è disegnato a barre (un lato disegnato con meno di quindici "
+"pedine ha allora le altre uscite)."
 
-#: ../../source/cli_document.rst:591
+#: ../../source/cli_document.rst:587
+msgid ""
+"Un document dont aucun pion n'est un disque plein peut dessiner ses pions"
+" en lettres (X et O) : chaque lettre est lue par son dessin, comparé aux "
+"X et O de polices libres, jamais appris sur le document, et compte un "
+"pion de son camp. Une colonne dont les lettres ne sont pas toutes lues "
+"est nommée (``letters drawn there are not read as X or O``) et laisse le "
+"diagramme ``uncertain`` ; un diagramme sans aucune lettre lue garde le "
+"motif ``the document draws no filled checker``."
+msgstr ""
+"Un documento in cui nessuna pedina è un disco pieno può disegnare le sue "
+"pedine come lettere (X e O): ogni lettera è letta dal suo disegno, "
+"confrontato con la X e la O di caratteri liberi, mai appreso dal "
+"documento, e conta una pedina del suo lato. Una colonna le cui lettere "
+"non sono tutte lette viene nominata (``letters drawn there are not read "
+"as X or O``) e lascia il diagramma ``uncertain``; un diagramma senza "
+"alcuna lettera letta mantiene il motivo ``the document draws no filled "
+"checker``."
+
+#: ../../source/cli_document.rst:596
 msgid "Pourquoi l'import refuse"
 msgstr "Perché l'importazione rifiuta"
 
-#: ../../source/cli_document.rst:593
+#: ../../source/cli_document.rst:598
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1215,7 +1229,7 @@ msgstr ""
 "quindi **tutto** il relevé, prima di scrivere qualunque cosa, nomina i "
 "ranghi e dice cosa fare:"
 
-#: ../../source/cli_document.rst:601
+#: ../../source/cli_document.rst:606
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1223,7 +1237,7 @@ msgstr ""
 "Quando delle voci sono sotto un contesto predefinito non confermato, o "
 "complete senza ``--accept-complete``, il messaggio lo dice anch'esso:"
 
-#: ../../source/cli_document.rst:608
+#: ../../source/cli_document.rst:613
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1241,11 +1255,11 @@ msgstr ""
 "aggiunge solo ciò che è stato accettato nel frattempo. Una voce rifiutata"
 " non viene importata con nessuna opzione."
 
-#: ../../source/cli_document.rst:618
+#: ../../source/cli_document.rst:623
 msgid "Le repli"
 msgstr "Il ripiego"
 
-#: ../../source/cli_document.rst:620
+#: ../../source/cli_document.rst:625
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1262,7 +1276,7 @@ msgstr ""
 "letto e il predefinito per il resto. ``check`` nomina questi ranghi, e il"
 " messaggio di errore propone il ripiego:"
 
-#: ../../source/cli_document.rst:631
+#: ../../source/cli_document.rst:636
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1286,11 +1300,11 @@ msgstr ""
 " non confermato. Anche con ``--force``, una voce senza posizione è "
 "rifiutata: va compilata o rimossa."
 
-#: ../../source/cli_document.rst:642
+#: ../../source/cli_document.rst:647
 msgid "Ce qui entre en base"
 msgstr "Cosa entra nel database"
 
-#: ../../source/cli_document.rst:644
+#: ../../source/cli_document.rst:649
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1304,7 +1318,7 @@ msgstr ""
 "sua identità: una posizione che ha già non viene duplicata (``new in the "
 "library`` conta quelle che le mancavano)."
 
-#: ../../source/cli_document.rst:650
+#: ../../source/cli_document.rst:655
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1318,7 +1332,7 @@ msgstr ""
 "conserva la sua descrizione se ne ha una; una collezione dinamica "
 "(definita da una query) viene rifiutata."
 
-#: ../../source/cli_document.rst:654
+#: ../../source/cli_document.rst:659
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1326,7 +1340,7 @@ msgstr ""
 "Ogni posizione porta un **commento** che ne dà il riferimento, dopo il "
 "titolo del documento: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:657
+#: ../../source/cli_document.rst:662
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1336,11 +1350,11 @@ msgstr ""
 "dell'autore. Un'importazione interrotta o rifiutata non scrive nulla: è "
 "una sola transazione."
 
-#: ../../source/cli_document.rst:661
+#: ../../source/cli_document.rst:666
 msgid "Une position répétée"
 msgstr "Una posizione ripetuta"
 
-#: ../../source/cli_document.rst:663
+#: ../../source/cli_document.rst:668
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1352,11 +1366,11 @@ msgstr ""
 "cita ogni riferimento: ``Mon livre — p. 2, Problem 1; p. 4``. "
 "``repeated`` conta queste ripetizioni."
 
-#: ../../source/cli_document.rst:669
+#: ../../source/cli_document.rst:674
 msgid "Réimporter"
 msgstr "Reimportare"
 
-#: ../../source/cli_document.rst:671
+#: ../../source/cli_document.rst:676
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1369,11 +1383,11 @@ msgstr ""
 "mai raddoppiato. Si può quindi riprendere un'importazione dopo aver "
 "corretto il relevé."
 
-#: ../../source/cli_document.rst:677
+#: ../../source/cli_document.rst:682
 msgid "Le démon"
 msgstr "Il demone"
 
-#: ../../source/cli_document.rst:679
+#: ../../source/cli_document.rst:684
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

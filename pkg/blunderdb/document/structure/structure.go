@@ -38,8 +38,8 @@
 // With no tray read they are taken as fifteen less those drawn, and
 // the direction of play when no pips confirm it is a supposition: both are
 // named doubts. A document whose two checker classes are both lighter than
-// mid-grey draws no filled checker (letters X and O): it is not read, each
-// diagram uncertain with that cause.
+// mid-grey draws no filled checker: its checkers are read as letters X and O
+// (letters.go), a diagram where none is read uncertain with that cause.
 //
 // The context — cube, dice, player on roll, score — is read apart
 // (context.go, Diagram.Context), a field certified only by a cross-check: a

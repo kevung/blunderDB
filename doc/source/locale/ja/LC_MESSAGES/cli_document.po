@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:48+0100\n"
+"POT-Creation-Date: 2026-11-29 14:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -997,21 +997,32 @@ msgid ""
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
 "joueur au trait (celui du bas), le plateau de sortie qui n'est pas "
 "dessiné en barres (un camp dessiné avec moins de quinze pions a alors les"
-" autres sortis), les pions dessinés en lettres (X et O) : un document "
-"dont aucun pion n'est un disque plein n'est pas lu, chaque diagramme est "
-"``uncertain`` avec ce motif (``the document draws no filled checker``)."
+" autres sortis)."
 msgstr ""
-"読み取られないもの: "
-"キューブの値と所有者(デフォルトコンテキストでは中央とされます)、サイコロ(なし)、スコア(フリーゲーム)、手番のプレイヤー(下側)、バーで描かれていないベアオフ盤(駒が"
-" 15 個未満で描かれたサイドは、残りがベアオフ済みとされます)、文字(X と "
-"O)で描かれた駒。駒のどれもが塗りつぶされた円盤でないドキュメントは読み取られず、すべての図がこの理由(\\ ``the document "
-"draws no filled checker``\\ )で\\ ``uncertain``\\ になります。"
+"決して読まれないもの：キューブの値と所有者（既定のコンテキストでは中央）、ダイス（なし）、スコア（フリーゲーム）、手番のプレイヤー（下側）、ベアオフ盤がバーで描かれていない場合のベアオフ（15"
+" 枚未満で描かれた側は残りをベアオフ済みとみなす）。"
 
-#: ../../source/cli_document.rst:591
+#: ../../source/cli_document.rst:587
+msgid ""
+"Un document dont aucun pion n'est un disque plein peut dessiner ses pions"
+" en lettres (X et O) : chaque lettre est lue par son dessin, comparé aux "
+"X et O de polices libres, jamais appris sur le document, et compte un "
+"pion de son camp. Une colonne dont les lettres ne sont pas toutes lues "
+"est nommée (``letters drawn there are not read as X or O``) et laisse le "
+"diagramme ``uncertain`` ; un diagramme sans aucune lettre lue garde le "
+"motif ``the document draws no filled checker``."
+msgstr ""
+"どの駒も塗りつぶされた円盤でない文書は、駒を文字（X と O）で描くことがあります。各文字はその形で読み取られ、フリーフォントの X と O "
+"と比較されます（文書から学習することはありません）。各文字はその側の駒 1 枚に数えられます。文字がすべて読めない列は名指しされ（\\ "
+"``letters drawn there are not read as X or O``\\ ）、図は\\ ``uncertain``\\ "
+"のままです。文字が 1 つも読めない図は理由\\ ``the document draws no filled checker``\\ "
+"を保ちます。"
+
+#: ../../source/cli_document.rst:596
 msgid "Pourquoi l'import refuse"
 msgstr "インポートが拒否する理由"
 
-#: ../../source/cli_document.rst:593
+#: ../../source/cli_document.rst:598
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1022,7 +1033,7 @@ msgstr ""
 "でも検証済みでもないエントリは信頼できず、コレクションに入ったものはエクスポート時に共有されます。そのためインポートは、何も書き込む前に "
 "relevé\\ **全体**\\ を拒否し、ランクを示して、対処を伝えます。"
 
-#: ../../source/cli_document.rst:601
+#: ../../source/cli_document.rst:606
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1030,7 +1041,7 @@ msgstr ""
 "未確認のデフォルトコンテキストの下にあるエントリや、\\ ``--accept-complete``\\ "
 "なしの完全なエントリがある場合は、メッセージがそれも伝えます。"
 
-#: ../../source/cli_document.rst:608
+#: ../../source/cli_document.rst:613
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1046,11 +1057,11 @@ msgstr ""
 "に残します(``Left: 3 entries to verify``)。同じ relevé "
 "の後続のインポートは、その後に受け入れられたものだけを追加します。却下されたエントリは、どのオプションでもインポートされません。"
 
-#: ../../source/cli_document.rst:618
+#: ../../source/cli_document.rst:623
 msgid "Le repli"
 msgstr "フォールバック"
 
-#: ../../source/cli_document.rst:620
+#: ../../source/cli_document.rst:625
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1064,7 +1075,7 @@ msgstr ""
 " が持つコンテキスト、つまり読み取れたものと、残りはデフォルトに\\ **フォールバック**\\ させることを提案します。\\ "
 "``check``\\ はこれらの順位を示し、エラーメッセージがフォールバックを提案します。"
 
-#: ../../source/cli_document.rst:631
+#: ../../source/cli_document.rst:636
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1085,11 +1096,11 @@ msgstr ""
 "）。フォールバックの対象外となるのは、駒が要確認のエントリ、矛盾したコンテキスト、確認されていないデフォルトコンテキストです。\\ "
 "``--force``\\ を付けても、局面のないエントリは拒否されます。入力するか削除してください。"
 
-#: ../../source/cli_document.rst:642
+#: ../../source/cli_document.rst:647
 msgid "Ce qui entre en base"
 msgstr "データベースに入るもの"
 
-#: ../../source/cli_document.rst:644
+#: ../../source/cli_document.rst:649
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1101,7 +1112,7 @@ msgstr ""
 "の名前)のコレクションに入ります。各局面は単独で持ち込まれた局面として入り、ライブラリはその同一性で局面を認識します。すでに持っている局面は重複しません(``new"
 " in the library`` \\ は、足りなかった局面の数です)。"
 
-#: ../../source/cli_document.rst:650
+#: ../../source/cli_document.rst:655
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1112,7 +1123,7 @@ msgstr ""
 "コレクションの\\ **説明**\\ には、ドキュメントのタイトル、著者、版、アドレスが 1 行に 1 "
 "つずつ入ります。同名の既存コレクションは足りない局面を受け取り、説明があればそれを保持します。ダイナミックコレクション(クエリで定義されたもの)は拒否されます。"
 
-#: ../../source/cli_document.rst:654
+#: ../../source/cli_document.rst:659
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1120,18 +1131,18 @@ msgstr ""
 "各局面には、ドキュメントのタイトルに続けて参照を示す\\ **コメント**\\ が付きます。\\ ``Mon livre — p. 146, "
 "Problem 191``"
 
-#: ../../source/cli_document.rst:657
+#: ../../source/cli_document.rst:662
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
 "transaction."
 msgstr "それ以外のものは決して入りません。画像も、矩形も、著者のテキストも入りません。中断または拒否されたインポートは何も書き込みません。インポートは単一のトランザクションです。"
 
-#: ../../source/cli_document.rst:661
+#: ../../source/cli_document.rst:666
 msgid "Une position répétée"
 msgstr "繰り返される局面"
 
-#: ../../source/cli_document.rst:663
+#: ../../source/cli_document.rst:668
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1141,11 +1152,11 @@ msgstr ""
 "ドキュメントが同じ局面を 2 回示す場合、その局面は最初の出現位置でコレクションに 1 回だけ入ります。そのコメントはすべての参照を挙げます。\\"
 " ``Mon livre — p. 2, Problem 1; p. 4``\\ 。\\ ``repeated`` \\ はこの繰り返しの数です。"
 
-#: ../../source/cli_document.rst:669
+#: ../../source/cli_document.rst:674
 msgid "Réimporter"
 msgstr "再インポート"
 
-#: ../../source/cli_document.rst:671
+#: ../../source/cli_document.rst:676
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1156,11 +1167,11 @@ msgstr ""
 "collection: 0``)、参照コメントは参照が変わった場合にのみ書き直され、二重にはなりません。したがって、relevé "
 "を修正した後でインポートをやり直せます。"
 
-#: ../../source/cli_document.rst:677
+#: ../../source/cli_document.rst:682
 msgid "Le démon"
 msgstr "デーモン"
 
-#: ../../source/cli_document.rst:679
+#: ../../source/cli_document.rst:684
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "
