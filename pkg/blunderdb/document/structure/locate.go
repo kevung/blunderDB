@@ -327,6 +327,11 @@ type zone struct {
 	// field is the field's frame (a, b, c, d, y0, y1) in the page's pixels,
 	// the straightening neglected: where a cube's figure or a word lies.
 	field [6]float64
+
+	// marks are the marks of ink in the dice's band, money where a money
+	// sign is drawn beside the field (contextMarks).
+	marks []inkMark
+	money []string
 }
 
 // locate finds the diagrams of a normalised page: large components of ink,
@@ -465,6 +470,7 @@ func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 				wide := rotate(g.crop(X0-ex, Y0-ey, X1+ex, Y1+ey), ang)
 				z.cubes, z.dice = squares(wide, hysteresis(wide), r0+ey, c0+ex, fb, X0-ex, Y0-ey)
 				z.trays = trays(rawInk, r0, c0, fb, z.cubes, X0, Y0)
+				z.marks, z.money = contextMarks(wide, r0+ey, c0+ex, fb, X0-ex, Y0-ey)
 				z.field = [6]float64{float64(X0 + c0 + fb.a), float64(X0 + c0 + fb.b), float64(X0 + c0 + fb.c),
 					float64(X0 + c0 + fb.d), float64(Y0 + r0 + fb.y0), float64(Y0 + r0 + fb.y1)}
 			}

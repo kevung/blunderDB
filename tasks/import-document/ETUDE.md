@@ -678,3 +678,21 @@ planches (`TestMeasureContext`, sauté sans `BLUNDERDB_CONTEXT_PDF`/`_PAGES`/`_O
 - Robustesse sur un document jamais rencontré (§2 bis).
 - 2026-11-26 : replis à prévoir si la lecture ne suffit pas — calibration optionnelle, autre voie
   pour les piles douteuses, vérification par familles (§2 bis, « Replis »).
+
+### Contexte, suite (2026-11-29) — branche `feat/doc-contexte2`, à reprendre
+
+Dés chiffrés (`printedRolls` : légende colorée, « Roll: 6-3 », « Dice: 63 », « 6-3 » seul sur sa
+ligne ; lus seulement cités deux fois, trait jamais lu du texte seul), zone de dés non vide
+(`emptyDiceZone`, zone apprise des dés trouvés, ≥ 3 diagrammes), légalité du coup cité
+(`legalCited` : coup jouable sur la position lue, partie d'un coup permise, `/0` = off ; illégal =
+doute « dice »), « $ » par gabarits des dix polices libres (`dollar.bin`, haut ET bas = partie
+libre). Mesure `TestMeasureContextOnPages`, réglage seul, contre main a92145e40 (sûres) :
+Robertie 0/0, Magriel/Roberts 0/0, Back Checker 86/86, Magriel 1976 0/0, Trice 152/152,
+Bagai 55/55, OC 2017 0/0 (1 doute zone sur un incertain), Masterclass 93/93 (score lu 0 → 173 par
+les « $ », contexte read 0 → 73, 4 coups illégaux sur des « à vérifier » : vus à l'œil p. 28 et
+258, pion noir manqué sous une flèche — vrais), Endgame 12 → 11 (p. 88 corrigée par `/0`, mais 12
+doutes « zone » faux sur des diagrammes sans dés, dont p. 205 sûre perdue). Aucun faux parmi les
+sûres. Nouveaux jets lus vus à l'œil : Robertie p. 31 (6-5 juste), Magriel/Roberts p. 90 (5-3
+juste). Reste : comprendre la marque des 12 doutes zone d'Endgame (sortie de débogage dans le
+scratchpad `dbg/03.jsonl`, raison suffixée DBG), Olsen/Jacoby/Woolsey/OC 2019 après la dernière
+version non remesurés.

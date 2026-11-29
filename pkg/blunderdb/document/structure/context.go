@@ -71,7 +71,7 @@ var (
 	reScoreTag = regexp.MustCompile(`(?i)^score[:;]?$`)
 	// reGlued is a tag glued to its number by an OCR layer: "pip:9".
 	reGlued    = regexp.MustCompile(`(?i)^(score|pips?)[:;]([0-9]{1,3})$`)
-	rePlayTag  = regexp.MustCompile(`(?i)^(plays?|rolls?|rolled)$`)
+	rePlayTag  = regexp.MustCompile(`(?i)^(plays?|rolls?|rolled|dice)[:;]?$`)
 	reDiceWord = regexp.MustCompile(`^\(?([1-6])-?([1-6])\)?[.,:;?!]?$`)
 	rePoint    = regexp.MustCompile(`(?i)^(point|pt\.?|points)$`)
 	reMatch    = regexp.MustCompile(`(?i)^match`)
@@ -177,8 +177,9 @@ func readContext(rd *boardReading, d *Diagram, words []Word, prof Profile, env c
 			}
 		}
 	}
-	readDice(rd, words, prof, env, c, add)
+	readDice(rd, d.Board, words, prof, env, c, add)
 	readScore(rd, d, words, env, c, add)
+	readMoney(rd, c, add)
 	if len(rd.dice) == 0 && c.Turn == 0 && c.CubeRead && c.CubeOwner == -1 {
 		c.Turn = -1
 		add("turn", "cube owned", "the cube is owned by the top player and no dice are drawn: taken as the top player's cube decision, not read")
@@ -291,10 +292,13 @@ func readCube(rd *boardReading, d *Diagram, words []Word, prof Profile, env cont
 	}
 }
 
-func readDice(rd *boardReading, words []Word, prof Profile, env contextEnv, c *Context, add func(string, string, string, ...any)) {
+func readDice(rd *boardReading, board string, words []Word, prof Profile, env contextEnv, c *Context, add func(string, string, string, ...any)) {
 	near := rd.nearWord(env)
 	if len(rd.dice) == 0 {
-		captionDice(words, near, prof, c, add)
+		printedDice(board, words, near, prof, c, add)
+		if c.Dice[0] == 0 {
+			emptyDiceZone(rd, env, add)
+		}
 		return
 	}
 	if len(rd.dice) != 2 {
@@ -322,30 +326,19 @@ func readDice(rd *boardReading, words []Word, prof Profile, env contextEnv, c *C
 	default:
 		add("turn", "dice drawn", "the dice's colour and their half of the board do not tell the same player on roll")
 	}
-	// The dice: confirmed by the text layer beside the diagram.
-	said := textRolls(words, near)
-	same := func(s [2]int) bool {
-		return s == c.Dice || s == [2]int{c.Dice[1], c.Dice[0]}
-	}
+	// The dice: confirmed by the text layer beside the diagram, a move cited
+	// only when the rules allow it on the position read.
+	said := judgeCited(citations(words, near), board, c.Turn, c.Dice, add)
 	// One citation agreeing suffices when the text names one roll; when it
 	// names several, the counted one must be cited twice.
-	agree, distinct := 0, map[[2]int]bool{}
-	for _, s := range said {
-		if same(s) {
-			agree++
-		}
-		if s[0] > s[1] {
-			s = [2]int{s[1], s[0]}
-		}
-		distinct[s] = true
-	}
+	agree, distinct := agreeing(said, c.Dice)
 	// Two faces read whole, of one colour and on the half of the player
 	// that colour names, are a reading of their own: they stand unless
 	// the text names only other rolls.
 	faces := a.face && b.face && c.TurnRead
 	c.DiceCited = faces && agree >= 1
 	switch {
-	case agree >= 2 || (agree == 1 && len(distinct) == 1):
+	case agree >= 2 || (agree == 1 && distinct == 1):
 		c.DiceRead = true
 	case faces && (agree == 1 || len(said) == 0):
 		c.DiceRead = true
@@ -373,34 +366,55 @@ func (rd *boardReading) nearWord(env contextEnv) func(Word) bool {
 	}
 }
 
-// captionDice reads the roll a caption gives a diagram that draws no dice —
-// "Black to play 53", "White rolls 41": the dice and the player on roll,
-// by the colour named. The caption is then the only source of either: both
-// are given and named doubts, never read. Captions beside the diagram that
-// disagree give nothing but the doubt.
-func captionDice(words []Word, near func(Word) bool, prof Profile, c *Context, add func(string, string, string, ...any)) {
-	said := captionRolls(words, near)
+// printedDice reads the roll a diagram that draws no dice prints in their
+// place (printedRolls): a caption naming its player ("Black to play 53"),
+// a verb opening its line ("Roll: 6-3"), or a roll alone on its line
+// ("6-3"). A roll printed so is one source: its dice are read only when
+// the text beside the diagram cites them a second time and names no other
+// roll — a move written out counting only when the rules allow it on the
+// position read for the player on roll. The player on roll is never read
+// from the text alone: a caption's colour gives it as a named doubt, and a
+// roll printed without a player leaves it to the document's defaults, named
+// too. Printed rolls that disagree give nothing but the doubt.
+func printedDice(board string, words []Word, near func(Word) bool, prof Profile, c *Context, add func(string, string, string, ...any)) {
+	said := printedRolls(words, near)
 	if len(said) == 0 {
 		return
 	}
-	first := said[0]
-	for _, s := range said[1:] {
-		if s.colour != first.colour || (s.roll != first.roll && s.roll != [2]int{first.roll[1], first.roll[0]}) {
+	first, colour := said[0], 0
+	for _, s := range said {
+		if (s.colour != 0 && colour != 0 && s.colour != colour) || !sameRoll(s.roll, first.roll) {
 			add("dice", "dice in caption", "the text beside the diagram names %d different rolls and no dice are drawn: not read", len(said))
 			return
 		}
+		if s.colour != 0 {
+			colour = s.colour
+		}
 	}
-	c.Turn = first.colour
-	if !prof.BottomIsDark {
-		c.Turn = -first.colour
+	if colour != 0 {
+		c.Turn = colour
+		if !prof.BottomIsDark {
+			c.Turn = -colour
+		}
 	}
+	defer func() {
+		if colour != 0 {
+			add("turn", "dice in caption", "the player on roll named beside the diagram by colour only: one source, not confirmed")
+		} else {
+			add("turn", "dice in caption", "a roll is printed beside the diagram and no player named: the player on roll is not read")
+		}
+	}()
 	if first.roll[0] == 0 {
 		add("dice", "dice in caption", "a roll is named beside the diagram and not read, none drawn")
-	} else {
-		c.Dice = first.roll
-		add("dice", "dice in caption", "dice %d-%d named beside the diagram, none drawn: one source, not confirmed", c.Dice[0], c.Dice[1])
+		return
 	}
-	add("turn", "dice in caption", "the player on roll named beside the diagram by colour only: one source, not confirmed")
+	c.Dice = first.roll
+	cited := judgeCited(citations(words, near), board, c.Turn, c.Dice, add)
+	if agree, distinct := agreeing(cited, c.Dice); agree >= 2 && distinct == 1 {
+		c.DiceRead = true
+		return
+	}
+	add("dice", "dice in caption", "dice %d-%d named beside the diagram, none drawn: one source, not confirmed", c.Dice[0], c.Dice[1])
 }
 
 // captionRoll is a roll a caption names, with the class of checkers on roll
@@ -474,66 +488,17 @@ func opensCaption(s string) bool {
 
 // textRolls are the rolls the text layer names beside a diagram (words for
 // which near holds), each a second source for the dice counted in the
-// image: a roll tagged by a verb ("to play 41", "rolls a 65"), or a move
-// written out whose every step is one die ("2/0 2/1" is 2-1, "8/5(2) 6/3(2)"
-// is 3-3; a checker borne off spends the die of its point). A move with a
-// step of two dice tells no roll and is passed over. A checker borne off
-// with a larger die makes the text disagree with the image: a doubt, never
-// a reading.
+// image: a roll tagged by a verb ("to play 41", "rolls a 65", "Roll: 6-3"),
+// a roll joined by a dash alone on its line, or a move written out whose
+// every step is one die ("2/0 2/1" is 2-1, "8/5(2) 6/3(2)" is 3-3; a
+// checker borne off spends the die of its point). A move with a step of
+// two dice tells no roll and is passed over. A checker borne off with a
+// larger die makes the text disagree with the image: a doubt, never a
+// reading.
 func textRolls(words []Word, near func(Word) bool) [][2]int {
 	var out [][2]int
-	for i := 1; i < len(words); i++ {
-		w := words[i]
-		if !near(w) {
-			continue
-		}
-		m := reDiceWord.FindStringSubmatch(w.Text)
-		if m == nil {
-			continue
-		}
-		tag := i - 1
-		if reArticle.MatchString(words[tag].Text) && tag > 0 {
-			tag--
-		}
-		if rePlayTag.MatchString(words[tag].Text) {
-			x, _ := strconv.Atoi(m[1])
-			y, _ := strconv.Atoi(m[2])
-			out = append(out, [2]int{x, y})
-		}
-	}
-	for i := 0; i < len(words); {
-		j := i
-		var steps []int
-		exact := true
-		for ; j < len(words) && near(words[j]); j++ {
-			m := reMoveWord.FindStringSubmatch(words[j].Text)
-			if m == nil {
-				break
-			}
-			times := 1
-			if m[2] != "" {
-				times, _ = strconv.Atoi(m[2])
-			}
-			pts := strings.Split(strings.ReplaceAll(strings.ToLower(m[1]), "*", ""), "/")
-			for k := 1; k < len(pts); k++ {
-				from, to := pointOf(pts[k-1]), pointOf(pts[k])
-				d := from - to
-				if d < 1 || d > 6 {
-					exact = false // a step of two dice
-				}
-				for range times {
-					steps = append(steps, d)
-				}
-			}
-		}
-		if j == i {
-			i++
-			continue
-		}
-		if r, ok := rollOf(steps); ok && exact {
-			out = append(out, r)
-		}
-		i = j
+	for _, c := range citations(words, near) {
+		out = append(out, c.roll)
 	}
 	return out
 }
@@ -761,6 +726,9 @@ type contextEnv struct {
 	others []*boardReading
 	bare   map[string]int
 	valued map[string]int
+	// diceZone is where the document draws its dice (diceZoneOf), nil when
+	// it does not draw them.
+	diceZone *[4]float64
 }
 
 // fieldDistance is the distance from (x, y), in the page's pixels, to the
@@ -852,8 +820,9 @@ func contextEnvs(rds []*boardReading) []contextEnv {
 		}
 	}
 	out := make([]contextEnv, len(rds))
+	zone := diceZoneOf(rds)
 	for i, rd := range rds {
-		out[i].bare, out[i].valued = bare, valued
+		out[i].bare, out[i].valued, out[i].diceZone = bare, valued, zone
 		for _, o := range rds {
 			if o != rd && o.page == rd.page {
 				out[i].others = append(out[i].others, o)

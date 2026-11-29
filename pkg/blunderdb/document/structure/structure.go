@@ -389,6 +389,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		for k, z := range zs {
 			rd := readBoard(z, geo)
 			rd.digits, rd.cubes, rd.dice, rd.field, rd.trays = z.digits, z.cubes, z.dice, z.field, z.trays
+			rd.marks, rd.money = z.marks, z.money
 			rd.page, rd.bbox, rd.pageW, rd.pageH = i, z.bbox, rp.w, rp.h
 			rd.numbers = rp.numbers[k]
 			if k < len(rp.captions) {
