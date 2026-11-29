@@ -306,14 +306,34 @@ n'est lu que recoupé :
   doivent être confirmés par le texte voisin : un jet nommé (« to play 41 »,
   « rolls a 65 ») ou un coup écrit dont chaque pas est un dé (« 2/0 2/1 »,
   « 8/5(2) 6/3(2) »), cité deux fois si le texte nomme plusieurs jets ; un mot
-  plus proche d'un autre diagramme est à celui-ci. Un dé que touche la pointe
-  d'une flèche est trouvé comme un autre. Sans dés dessinés, une légende qui
-  les nomme (« Black to play 53 », lue dans la couche texte ou, sans couche
-  texte, dans l'image) donne le jet et le joueur au trait, chacun en doute : une
-  seule source ne certifie rien ;
+  plus proche d'un autre diagramme est à celui-ci. Un coup cité n'est une
+  confirmation que si les règles permettent de le jouer avec le jet lu sur la
+  position lue, pour le joueur au trait (chaque pion présent à son départ,
+  chaque point d'arrivée ouvert, chaque frappe sur un blot ; un double abrégé,
+  « 13/9(2) », compte) ; un coup de ce jet que les règles interdisent nomme un
+  doute — pions, sens de jeu ou jet mal lus — et l'entrée n'est jamais
+  ``sure``. Un dé que touche la pointe d'une flèche est trouvé comme un autre.
+  Sans dés dessinés, un jet imprimé à leur place — une légende qui nomme le
+  joueur (« Black to play 53 », lue dans la couche texte ou, sans couche texte,
+  dans l'image), « Roll: 6-3 », « Dice: 63 », ou « 6-3 » seul sur sa ligne —
+  donne le jet ; il n'est lu que si le texte voisin le cite une seconde fois
+  sans nommer d'autre jet (un coup cité comptant s'il est jouable), sinon il
+  reste en doute. Deux chiffres seuls (« 63 ») ou un jet au fil d'une phrase
+  ne sont pas un jet imprimé. Le joueur au trait n'est jamais lu du seul
+  texte : la couleur nommée le donne en doute, un jet sans joueur le laisse au
+  défaut du document, en doute aussi. Dans un document qui dessine ses dés
+  (trouvés à côté d'au moins trois diagrammes), de l'encre là où il les
+  dessine, sans dé reconnu, est un doute sur les dés : « pas de dés » n'est
+  jamais dit en silence ;
 * le score, par le bandeau de la couche texte (``score:``, ``pip:``,
   ``7 point match``), chaque score attribué au joueur dont il porte les pips ;
-  deux scores égaux se passent des pips.
+  deux scores égaux se passent des pips. Un signe « $ » dessiné à côté du
+  plateau en haut **et** en bas, là où un diagramme de match imprime chaque
+  score, est la partie libre ; il est lu par des gabarits tirés de polices
+  libres, jamais appris du document. Un seul signe ne lit rien, et un « $ » à
+  côté d'un score de match lu est un doute. Le score ainsi lu reste un champ
+  parmi d'autres : le contexte n'est ``read`` que si le videau, les dés et le
+  joueur au trait le sont aussi.
 
 Une entrée dont tout le contexte est lu est ``"context": "read"``. Un videau
 introuvable n'est jamais pris pour centré : ce qui n'est pas lu prend le

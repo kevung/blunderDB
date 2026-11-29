@@ -21,6 +21,7 @@ type ctxOpts struct {
 	diceTouch bool     // each die joined above and below by a thin stroke, as a point's tip touches it
 	diceRow   bool     // the pips drawn in one row across: spots that make no face
 	below     []string // words printed under the diagram: a move, a roll
+	zoneMark  bool     // a cross drawn where the dice stand, no die drawn
 	score     [3]int
 }
 
@@ -105,6 +106,11 @@ func (c *canvas) drawContext(s synthPos, ox, oy int, p float64, o ctxOpts) []Wor
 			word("play", float64(a)+4*p, float64(oy)-1.6*p)
 			word(strconv.Itoa(o.dice[0])+strconv.Itoa(o.dice[1]), float64(a)+5*p, float64(oy)-1.6*p)
 		}
+	}
+	if o.zoneMark {
+		x, y, r, w := cc+int(2*p), (y0+y1)/2, int(0.25*p), int(0.05*p)
+		c.rect(x-r, y-w, x+r, y+w, 0)
+		c.rect(x-w, y-r, x+w, y+r, 0)
 	}
 	for i, w := range o.below {
 		word(w, float64(a)+float64(1+2*i)*p, float64(y1)+0.8*p)
@@ -290,6 +296,17 @@ func TestSyntheticContextRolls(t *testing.T) {
 		if x.Dice != o.dice {
 			t.Errorf("diagram %d: dice %v counted, want %v", i+1, x.Dice, o.dice)
 			continue
+		}
+		// A move cited is a confirmation only when the rules allow it on
+		// the position read: on these random positions it may not be.
+		if len(o.below) > 0 && strings.Contains(o.below[0], "/") && (i == 0 || i == 2 || i == 5 || i == 6) {
+			move := strings.TrimRight(strings.Join(o.below, " "), ";")
+			if legal, known := legalCited(d.Board, x.Turn, o.dice, move); known && !legal {
+				if x.DiceRead || !strings.Contains(why, "is not legal") {
+					t.Errorf("diagram %d: dice %v read on an illegal move %s; doubts %v", i+1, o.dice, move, d.Doubts)
+				}
+				continue
+			}
 		}
 		switch i {
 		case 0, 1, 2, 5, 6:

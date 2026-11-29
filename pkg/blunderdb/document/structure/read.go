@@ -321,6 +321,11 @@ type boardReading struct {
 	// captions are the lines printed above and below it on a page without
 	// a text layer, kept until the document's figures are read
 	captions [][]captionWord
+
+	// marks are the marks of ink in the dice's band, money where a money
+	// sign is drawn beside the field (contextMarks).
+	marks []inkMark
+	money []string
 }
 
 type slot struct {
