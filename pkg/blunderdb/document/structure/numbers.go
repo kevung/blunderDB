@@ -44,7 +44,11 @@ type printedNumber struct {
 	lettered       bool // alone but for one letter before it (prefixOf)
 	farOut         bool // in a far band beside the board (extractNumbers)
 	glyphs         [][glyphSide * glyphSide]uint8
-	val            int // the number read, or -1
+	// thick are a light cube's figures cut again nearer its face's grey,
+	// so a thin pale stroke the first cut thins further is read at its
+	// drawn weight; nil when that cut does not give the same figures
+	thick [][glyphSide * glyphSide]uint8
+	val   int // the number read, or -1
 }
 
 func (n printedNumber) cx() float64 { return float64(n.x0+n.x1) / 2 }

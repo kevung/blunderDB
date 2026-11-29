@@ -35,10 +35,86 @@ func pointNumber(top bool, j int, home string) int {
 type classes struct {
 	c0, c1, t0, t1, split float64
 	ok                    bool
+	// s1 is the most a light checker's inside may vary in grey: paper
+	// crossed by a point's hatching or a stroke, ringed by the lines about
+	// it, is as light as a checker but not as even. 0 when not learned.
+	s1 float64
 }
 
 func (c classes) isChecker(m float64) bool {
 	return !c.ok || math.Abs(m-c.c0) <= c.t0 || math.Abs(m-c.c1) <= c.t1
+}
+
+// isCheckerDisc judges a disc by its grey and, when light and unmarked, by
+// how even that grey is.
+func (c classes) isCheckerDisc(x disc) bool {
+	if !c.isChecker(x.mean) {
+		return false
+	}
+	return x.marked || c.s1 == 0 || x.mean < c.split || x.std <= c.s1
+}
+
+// lightEvenness is s1: eight times the median deviation inside the light
+// checkers, at least 0.04, so a scan's grain or a JPEG's noise sets its own
+// bound; 0 when no light checker is seen.
+func lightEvenness(rds []*boardReading, c classes) float64 {
+	var v []float64
+	for _, rd := range rds {
+		for _, col := range rd.cols {
+			for _, x := range col.discs {
+				if !x.marked && x.mean >= c.split && math.Abs(x.mean-c.c1) <= c.t1 {
+					v = append(v, x.std)
+				}
+			}
+		}
+	}
+	if !c.ok || len(v) == 0 {
+		return 0
+	}
+	return max(8*median(v), 0.04)
+}
+
+// local re-centres the dark class on one diagram's own dark checkers. A scan
+// prints one diagram paler or darker than the next while the checkers of a
+// diagram stay alike, so the document's dark class, tight about its usual
+// grey, can leave a pale diagram's every dark checker out of class and read
+// it as empty. The diagram's checkers darker than the split must then form
+// a cluster as tight as the class, away from its centre by more than half
+// its tolerance and clear of the light class; otherwise the document's
+// classes stand.
+func (c classes) local(rd *boardReading) classes {
+	if !c.ok {
+		return c
+	}
+	var v []float64
+	for _, col := range rd.cols {
+		for _, x := range col.discs {
+			if !x.marked && x.mean < c.split {
+				v = append(v, x.mean)
+			}
+		}
+	}
+	for _, x := range rd.bar {
+		if x.mean < c.split {
+			v = append(v, x.mean)
+		}
+	}
+	if len(v) < 3 {
+		return c
+	}
+	m := median(v)
+	if math.Abs(m-c.c0) <= c.t0/2 || m+c.t0 >= c.c1-c.t1 {
+		return c
+	}
+	d := make([]float64, len(v))
+	for i, x := range v {
+		d[i] = math.Abs(x - m)
+	}
+	if 4*1.4826*median(d) > c.t0 {
+		return c
+	}
+	c.c0, c.split = m, (m+c.c1)/2
+	return c
 }
 
 func (c classes) isDark(m float64) bool { return c.ok && math.Abs(m-c.c0) <= c.t0 }
@@ -253,9 +329,14 @@ type count struct {
 // chain running from top to bottom at its one change of class.
 func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, marks [2]bool, how []count) {
 	var res [2][]int
+	var kept [2][]disc
 	for i, col := range []column{ct, cb} {
 		ds := col.discs
-		for len(ds) > 0 && !cl.isChecker(ds[len(ds)-1].mean) {
+		// An uneven light disc alone at a point's base, or open on top of a
+		// stack, is the point's hatching ringed by its lines; closed on a
+		// stack (an arrow leaving it) or under a checker, it stays a
+		// checker judged by its grey alone.
+		for len(ds) > 0 && (!cl.isChecker(ds[len(ds)-1].mean) || !cl.isCheckerDisc(ds[len(ds)-1]) && (len(ds) == 1 || ds[len(ds)-1].open)) {
 			ds = ds[:len(ds)-1]
 		}
 		for _, x := range ds {
@@ -269,6 +350,7 @@ func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, 
 				marks[i] = true
 			}
 		}
+		kept[i] = ds
 	}
 	for i, col := range []column{ct, cb} {
 		if marks[i] {
@@ -294,6 +376,17 @@ func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, 
 		}
 	}
 	nt, nb := len(res[0]), len(res[1])
+	// Two stacks that nearly meet at mid-height leave a gap of paper the
+	// arcs above and below it ring like a light checker: one chain read
+	// from both ends, a light disc against its one change of class whose
+	// outline is not closed, seen so from both ends, is that gap.
+	if nt+nb > N && nt == nb && len(kept[0]) == nt && len(kept[1]) == nb && !marks[0] && !marks[1] {
+		if g := gapAtChange(res[0], kept[0]); g >= 0 && kept[1][nb-1-g].open {
+			res[0] = append(res[0][:g:g], res[0][g+1:]...)
+			res[1] = append(res[1][:nb-1-g:nb-1-g], res[1][nb-g:]...)
+			nt, nb = nt-1, nb-1
+		}
+	}
 	if nt+nb > N {
 		cut := func(c []int) int {
 			ch := -1
@@ -330,6 +423,31 @@ func readColumn(ct, cb column, cl classes, N int) (out [2]*stack, doubt string, 
 	return out, "", marks, how
 }
 
+// gapAtChange is the index of the light disc against the one change of class
+// of a chain, when that disc's outline is not closed; -1 otherwise.
+func gapAtChange(c []int, ds []disc) int {
+	ch := -1
+	for k := 1; k < len(c); k++ {
+		if c[k] != c[k-1] {
+			if ch >= 0 {
+				return -1
+			}
+			ch = k
+		}
+	}
+	if ch < 0 {
+		return -1
+	}
+	g := ch
+	if c[ch-1] == 1 {
+		g = ch - 1
+	}
+	if c[g] != 1 || !ds[g].open {
+		return -1
+	}
+	return g
+}
+
 // side of a reading's doubts, before they are named for the relevé.
 type rawDoubt struct {
 	kind  string // "off classes", "full column", "mixed classes", "marked", "bar marked"
@@ -349,6 +467,7 @@ type assembled struct {
 }
 
 func assemble(rd *boardReading, cl classes, home0 string) assembled {
+	cl = cl.local(rd)
 	a := assembled{pts: [2]map[int]int{{}, {}}}
 	homes := [2]string{home0, opposite[home0]}
 	for j := 0; j < 12; j++ {
@@ -528,6 +647,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 		}
 	}
 	cl := learnClasses(means, cal.seeds())
+	cl.s1 = lightEvenness(rds, cl)
 	// A direction a person showed replaces a supposition, never a vote of
 	// the printed pips; the corners tried for the pips' places (home given)
 	// stay those of the caller.

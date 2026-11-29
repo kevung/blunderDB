@@ -676,14 +676,16 @@ func dieBodies(ink *mask, oy, ox int, f frame) []box {
 
 // cubeBodies are the solid squares where a cube stands: beside the field,
 // at most 2.5 points out, and on the bar, from half a point above the field
-// to half a point below it (solidBodies). The board's frame, a stroke
-// thinner than the opening, is wiped out.
+// to half a point below it (solidBodies). The board's frame is wiped out:
+// thinner than the opening, it goes with it; as thick, or thickened by a
+// scan's grey, it is a column inked over most of that height, which no cube
+// is (solidBodiesOf), so a cube printed against it is not lost in it.
 func cubeBodies(ink *mask, oy, ox int, f frame) []box {
 	p := f.pointWidth()
 	Y0, Y1 := oy+f.y0-trunc(0.5*p), oy+f.y1+trunc(0.5*p)
 	var out []box
 	for _, xs := range [3][2]int{{ox + f.a - trunc(2.5*p), ox + f.a}, {ox + f.b, ox + f.c}, {ox + f.d, ox + f.d + trunc(2.5*p)}} {
-		for _, b := range solidBodies(ink, xs[0], Y0, xs[1], Y1, p) {
+		for _, b := range solidBodiesOf(ink, xs[0], Y0, xs[1], Y1, p, true) {
 			hh, ww := float64(b.h()), float64(b.w())
 			if hh < 0.45*p || hh > 1.4*p || ww/hh < 0.75/1.33 || ww/hh > 1.33*1.33 {
 				continue
@@ -702,6 +704,13 @@ func cubeBodies(ink *mask, oy, ox int, f frame) []box {
 // corners the opening rounded off is no square. Each body is given as a box
 // of the mask.
 func solidBodies(ink *mask, x0, y0, x1, y1 int, p float64) []box {
+	return solidBodiesOf(ink, x0, y0, x1, y1, p, false)
+}
+
+// solidBodiesOf is solidBodies; with wipeRules, the columns inked over four
+// fifths of the window's height (the frame's sides, the bar's edges) are
+// cleared first.
+func solidBodiesOf(ink *mask, x0, y0, x1, y1 int, p float64, wipeRules bool) []box {
 	X0, X1 := max(0, x0), min(ink.w, x1)
 	Y0, Y1 := max(0, y0), min(ink.h, y1)
 	w, hh := X1-X0, Y1-Y0
@@ -713,6 +722,21 @@ func solidBodies(ink *mask, x0, y0, x1, y1 int, p float64) []box {
 	for y := range hh {
 		for x := range w {
 			m.p[y*w+x] = ink.at(X0+x, Y0+y)
+		}
+	}
+	if wipeRules {
+		for x := range w {
+			n := 0
+			for y := range hh {
+				if m.p[y*w+x] {
+					n++
+				}
+			}
+			if 5*n >= 4*hh {
+				for y := range hh {
+					m.p[y*w+x] = false
+				}
+			}
 		}
 	}
 	fillHoles(m)

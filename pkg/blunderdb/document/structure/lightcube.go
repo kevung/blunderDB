@@ -43,6 +43,47 @@ func lightNumber(g *raster, ink *mask, b box, p float64) (*printedNumber, box, b
 	if w < 6 || h < 6 {
 		return nil, b, true
 	}
+	figs, comps, clean, glyphs := lightFigures(g, X0, Y0, w, h, side, thr)
+	if len(figs) == 0 {
+		if clean {
+			return nil, b, true
+		}
+		return &printedNumber{x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, h: b.h(), boxed: true, val: -1}, b, true
+	}
+	n := &printedNumber{boxed: true, val: -1, glyphs: glyphs}
+	n.x0, n.y0, n.x1, n.y1 = w, h, 0, 0
+	for _, i := range figs {
+		c := comps[i]
+		n.x0, n.y0, n.x1, n.y1 = min(n.x0, c.x0), min(n.y0, c.y0), max(n.x1, c.x1), max(n.y1, c.y1)
+	}
+	n.x0, n.y0, n.x1, n.y1 = n.x0+X0, n.y0+Y0, n.x1+X0, n.y1+Y0
+	n.h = n.y1 - n.y0
+	if glyphs == nil {
+		return n, b, true
+	}
+	// The second cut, a fifth of the way back toward the face's grey: kept
+	// only when it finds as many figures, each where the first found one.
+	tf, tc, tclean, tg := lightFigures(g, X0, Y0, w, h, side, thr-0.2*(1-dark))
+	if tclean && len(tf) == len(figs) && tg != nil {
+		same := true
+		for k := range figs {
+			a, c := comps[figs[k]], tc[tf[k]]
+			if c.x0 > a.x0 || c.y0 > a.y0 || c.x1 < a.x1 || c.y1 < a.y1 {
+				same = false
+			}
+		}
+		if same {
+			n.thick = tg
+		}
+	}
+	return n, b, true
+}
+
+// lightFigures cuts the parts of the face (w×h from X0, Y0 in g) lighter
+// than thr: the figures, left to right, every part, and whether nothing but
+// figures and specks stands there; the figures' glyphs when they make one
+// line of one height of at most three, nil otherwise.
+func lightFigures(g *raster, X0, Y0, w, h int, side, thr float64) ([]int, []box, bool, [][glyphSide * glyphSide]uint8) {
 	light := newMask(w, h)
 	for y := range h {
 		for x := range w {
@@ -65,33 +106,26 @@ func lightNumber(g *raster, ink *mask, b box, p float64) (*printedNumber, box, b
 		clean = false
 	}
 	if len(figs) == 0 {
-		if clean {
-			return nil, b, true
-		}
-		return &printedNumber{x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, h: b.h(), boxed: true, val: -1}, b, true
+		return nil, comps, clean, nil
 	}
 	sort.Slice(figs, func(i, j int) bool { return comps[figs[i]].x0 < comps[figs[j]].x0 })
-	n := &printedNumber{boxed: true, val: -1}
-	n.x0, n.y0, n.x1, n.y1 = w, h, 0, 0
-	hmax := 0
+	y0, y1, hmax := h, 0, 0
 	for _, i := range figs {
 		c := comps[i]
-		n.x0, n.y0, n.x1, n.y1 = min(n.x0, c.x0), min(n.y0, c.y0), max(n.x1, c.x1), max(n.y1, c.y1)
-		hmax = max(hmax, c.h())
+		y0, y1, hmax = min(y0, c.y0), max(y1, c.y1), max(hmax, c.h())
 	}
 	// One line of figures of one height: each as high as the tallest within
 	// a quarter, and sharing most of its height.
 	for _, i := range figs {
 		c := comps[i]
-		if 4*c.h() < 3*hmax || 4*(min(c.y1, n.y1)-max(c.y0, n.y0)) < 3*c.h() {
+		if 4*c.h() < 3*hmax || 4*(min(c.y1, y1)-max(c.y0, y0)) < 3*c.h() {
 			clean = false
 		}
 	}
-	n.x0, n.y0, n.x1, n.y1 = n.x0+X0, n.y0+Y0, n.x1+X0, n.y1+Y0
-	n.h = n.y1 - n.y0
 	if !clean || len(figs) > 3 {
-		return n, b, true
+		return figs, comps, false, nil
 	}
+	var glyphs [][glyphSide * glyphSide]uint8
 	for _, i := range figs {
 		c := comps[i]
 		l := int32(i + 1)
@@ -100,27 +134,35 @@ func lightNumber(g *raster, ink *mask, b box, p float64) (*printedNumber, box, b
 		for k, x := range v {
 			q[k] = uint8(x)
 		}
-		n.glyphs = append(n.glyphs, q)
+		glyphs = append(glyphs, q)
 	}
-	return n, b, true
+	return figs, comps, true, glyphs
 }
 
 // readLight reads a number cut out light on a cube's face with the
 // document's figures: every figure read (readFigure), none lower than
-// figureMinPx, no leading zero; -1 otherwise.
+// figureMinPx, no leading zero; -1 otherwise. The thicker cut is read only
+// when the first gives no number, and under the same rules.
 func readLight(ts []template, n *printedNumber) int {
-	if len(n.glyphs) == 0 || n.h < figureMinPx {
+	if v := readLightGlyphs(ts, n.glyphs, n.h); v >= 0 || n.thick == nil {
+		return v
+	}
+	return readLightGlyphs(ts, n.thick, n.h)
+}
+
+func readLightGlyphs(ts []template, glyphs [][glyphSide * glyphSide]uint8, h int) int {
+	if len(glyphs) == 0 || h < figureMinPx {
 		return -1
 	}
 	v := 0
-	for k := range n.glyphs {
-		m := glyphFloats(&n.glyphs[k], 1)
+	for k := range glyphs {
+		m := glyphFloats(&glyphs[k], 1)
 		holes, hy := squareHoles(m)
 		for i := range m {
 			m[i] /= 255
 		}
 		d := readFigure(ts, unitVector(m), holes, hy)
-		if d < 0 || (k == 0 && d == 0 && len(n.glyphs) > 1) {
+		if d < 0 || (k == 0 && d == 0 && len(glyphs) > 1) {
 			return -1
 		}
 		v = v*10 + d

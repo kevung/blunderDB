@@ -272,6 +272,10 @@ type disc struct {
 	std         float64
 	marked      bool   // a figure in it, perhaps the stack's height
 	shape       string // the figure's shape when marked (shapeOf)
+	// open: its outline is not closed all round, which a light checker's
+	// always is; the paper left between two stacks that nearly meet is
+	// ringed only by their arcs
+	open bool
 }
 
 // column is what one point's column holds, from its base.
@@ -483,7 +487,7 @@ func readBoard(z zone, geo geometry) boardReading {
 				if !ok {
 					break
 				}
-				col.discs = append(col.discs, disc{y: slots[k].y, score: round3(slots[k].full), mean: round3(mean), std: round3(std)})
+				col.discs = append(col.discs, disc{y: slots[k].y, score: round3(slots[k].full), mean: round3(mean), std: round3(std), open: slots[k].full < thr+0.15})
 			}
 			// A marked checker at the top (a figure): a full outline, a clean
 			// crown at 0.68-0.78, a loaded centre — a hatched point has edges
