@@ -143,7 +143,7 @@ position non trouvée compte au moins un geste.
 - Magriel 1976 : le profil n'y peut rien ; deux pions de même gris sont refusés, les lettres ne
   sont pas lues. Il faudrait un lecteur de lettres, pas un profil.
 
-Branche `feat/doc-pale` (2026-11-29, NON FUSIONNABLE en l'état, à reprendre) : pions noirs pâles
+Branche `feat/doc-pale` (2026-11-29, reprise et close le même jour, prête à fusionner) : pions noirs pâles
 et videau collé au cadre. Fait : classe sombre recentrée par diagramme (groupe serré hors de la
 classe du document, `classes.local`) ; disque clair inégal (écart-type > max(8 × médiane, 0,04))
 écarté en haut d'une colonne s'il est seul à la base ou ouvert ; papier entre deux piles qui se
@@ -162,6 +162,25 @@ haut devient incertain (17 clairs, disque inégal fermé en haut d'une pile) ; (
 mesurés après le dernier commit : Deep Cube, Bagai, Olsen, OC 2019, Jacoby, Woolsey, FT ; (5)
 contrôle à l'œil des 21 nouvelles sûres BCS (videau 64/2 lu). Banc de mesure : scripts `run.sh`,
 `cmp.py`, `render.py` du scratchpad de la session (non conservés).
+Reprise (6964d446c) : les quatre restes levés de façon générale. (1) Endgame : le corps libéré par
+l'effacement du cadre n'était couvert que par un corps de n'importe quelle taille ; les barres du
+plateau de sortie collées à sa paroi faisaient avec elle un corps surdimensionné qui les disait
+« non libérées ». Seul un corps à la taille d'un videau compte désormais : 189 videaux lus
+retrouvés, aucun doute ajouté. (2) Masterclass 93 → 90 expliqué : deux pions clairs qu'une flèche
+traverse (inégaux, le haut ouvert) étaient écartés en cascade (ouvert, puis seul). La régularité
+d'un disque clair ne décide plus que si le gris seul compte plus de quinze clairs ; la classe
+sombre locale s'ajoute au centre du document au lieu de le remplacer. (3) BCS p. 35 haut : une
+colonne faite seulement de disques clairs inégaux (hachure de la pointe 15) est une hachure — lu
+juste (15/15), à vérifier faute de pips imprimés. Rang 193 et p. 20 (réserve) non repris.
+Mesure finale `TestMeasureContextOnPages`, réglage seul, contre main a92145e40 (sûres, à vérifier,
+incertaines ; videaux lus / doutes videau) : Back Checker 86/126/5 → 107/110/0, 101/42 → 156/5 ;
+Masterclass 93/62/18 → 95/68/10 ; Cube Like a Boss 200 → 210 (videaux 108/17 → 117/7) ; Boot Camp
+152 → 153 ; Bagai 55 → 56 ; Endgame 12 → 12 (incertaines 12 → 11, videaux 189/59 inchangés) ;
+OC 2017 incertaines 68 → 66 ; OC 2019 3 → 2 ; Jacoby 13 → 12 ; Woolsey, Robertie, Magriel ×2 :
+sûres inchangées. Deep Cube 1-3 et FT ×2 : aucun diagramme trouvé par ce lecteur avant comme après
+(livres vectoriels, autre chemin). Aucune sûre perdue. Contrôle à l'œil des 35 nouvelles sûres
+(BCS 21, Olsen 10, Masterclass 2, Boot Camp 1, Bagai 1) : toutes justes (plateau 15/15, videau).
+Les changements « à vérifier → à vérifier » ne sont pas contrôlés un à un.
 
 Branche `feat/doc-familles` (2026-11-28, non fusionnée) : une correction devient une règle
 rejouée sur sa famille (§2 bis, Replis, point 3). Le lecteur garde la forme de la marque derrière
