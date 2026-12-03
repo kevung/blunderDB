@@ -33,7 +33,7 @@ panneau Matchs (onglets Transcription, Graphes, À revoir, Détails, Infos, Stat
 un second clic ou *ÉCHAP* la referme, un double-clic ou *ENTRÉE* ouvre le match dans le plateau. Le champ **Ajouter un match…** y range un match de la base, et ←
 ramène à la liste des tournois. *Ctrl+clic* ajoute ou retire un match de la sélection, *Maj+clic*
 sélectionne une plage ; le menu contextuel, *Imprimer…* et *Archive papier…*, s'applique alors à toute la
-sélection (100 matchs au plus). **Imprimer le tournoi…**, dans l'en-tête, imprime tous les matchs du tournoi sur une
+sélection (100 matchs au plus). **Imprimer le tournoi…**, dans l'en-tête ou au clic droit sur un tournoi de la liste, imprime tous les matchs du tournoi sur une
 seule feuille, dans la même boîte que celle du panneau Matchs.
 
 Chaque ligne commence par son rang (#) et sa date, comme dans le panneau

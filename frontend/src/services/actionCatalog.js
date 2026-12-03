@@ -140,6 +140,7 @@ export const CATALOG = {
     ],
     tournament: [
         { id: 'open', label: 'actions.openTournament', group: null, top: true },
+        { id: 'print', label: 'tournament.print', group: 'copy' },
         { id: 'edit', label: 'common.edit', group: 'manage' },
         // A tournament has no trash: it is deleted, after the panel's confirmation.
         { id: 'delete', label: 'common.delete', group: 'manage' },
