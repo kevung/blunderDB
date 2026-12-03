@@ -37,8 +37,6 @@
     import TranscriptView from './TranscriptView.svelte';
     import DuelClocks from './DuelClocks.svelte';
     import PanelHeader from './panels/PanelHeader.svelte';
-    import FormGrid from './panels/FormGrid.svelte';
-    import FormRow from './panels/FormRow.svelte';
 
     let form = $state(normalizeForm(null));
     let loaded = $state(false);
@@ -70,6 +68,16 @@
     let choices = $derived(cadenceChoices(form, cadences));
     let chosen = $derived(choices.find((c) => c.name === form.cadence) ?? null);
     let awayOptions = $derived(awayChoices(form.matchLength));
+    /** @type {Record<string, string>} */
+    const PRESET_LABELS = { standard: 'duel.cadencePreset.standard', speed: 'duel.cadencePreset.speed' };
+    let summary = $derived(
+        [
+            form.money ? $t('duel.moneySession') : $t('duel.summaryMatch', { n: form.matchLength }),
+            $t(form.side === 0 ? 'duel.player1' : 'duel.player2'),
+            $t('duel.summaryBot', { level: form.level }),
+            chosen && !form.money ? (chosen.preset ? $t(PRESET_LABELS[chosen.name] ?? chosen.name) : chosen.name) : $t('duel.noCadence')
+        ].join(' · ')
+    );
 
     // Another library brought forward: its Duels, not the previous one's.
     const libraryAtMount = untrack(() => $libraryChangedStore);
@@ -133,9 +141,6 @@
         return String(a);
     }
 
-    /** @type {Record<string, string>} */
-    const PRESET_LABELS = { standard: 'duel.cadencePreset.standard', speed: 'duel.cadencePreset.speed' };
-
     /** @param {any} c */
     function cadenceLabel(c) {
         const name = c.preset ? $t(PRESET_LABELS[c.name] ?? c.name) : c.name;
@@ -185,35 +190,7 @@
         </div>
     {:else}
         <PanelHeader title={$t('tabbedPanel.duel')}>
-            <span class="band" data-testid="duel-band">
-                <select bind:value={form.start} aria-label={$t('duel.start')} title={$t('duel.start')} data-testid="duel-start">
-                    <option value={START.OPENING}>{$t('duel.startOpening')}</option>
-                    <option value={START.BOARD}>{$t('duel.startBoard')}</option>
-                </select>
-                {#if showDice}
-                    <select bind:value={form.reroll} aria-label={$t('duel.dice')} title={$t('duel.dice')} data-testid="duel-dice">
-                        <option value={false}>{$t('duel.diceBoard')}</option>
-                        <option value={true}>{$t('duel.diceReroll')}</option>
-                    </select>
-                {/if}
-                {#if showCube}
-                    <select bind:value={form.afterCube} aria-label={$t('duel.cubeTiming')} title={$t('duel.cubeTiming')} data-testid="duel-cube">
-                        <option value={false}>{$t('duel.cubeBefore')}</option>
-                        <option value={true}>{$t('duel.cubeAfter')}</option>
-                    </select>
-                {/if}
-                <select
-                    value={form.cadence}
-                    onchange={(e) => (form = chooseCadence(form, /** @type {HTMLSelectElement} */ (e.currentTarget).value, cadences))}
-                    disabled={form.money}
-                    aria-label={$t('duel.cadence')}
-                    title={$t('duel.cadence')}
-                    data-testid="duel-cadence"
-                >
-                    <option value="">{$t('duel.noCadence')}</option>
-                    {#each choices as c (c.name)}<option value={c.name}>{cadenceLabel(c)}</option>{/each}
-                </select>
-            </span>
+            <span class="summary" data-testid="duel-summary" title={summary}>{summary}</span>
             {#snippet actions()}
                 <button type="submit" form="duel-form" class="launch" data-testid="duel-play"><span aria-hidden="true">▶</span> <span>{$t('duel.play')}</span></button>
             {/snippet}
@@ -230,54 +207,89 @@
                     play();
                 }}
             >
-                <FormGrid>
-                    <FormRow label={$t('duel.type')}>
-                        <label class="field"><input type="radio" bind:group={form.money} value={false} onchange={scoreEdited} /> {$t('duel.match')}</label>
-                        <select
-                            value={form.matchLength}
-                            onchange={(e) => {
-                                const previous = form.matchLength;
-                                form.matchLength = Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value);
-                                lengthEdited(previous);
-                            }}
-                            disabled={form.money}
-                            aria-label={$t('duel.matchLength')}
-                            data-testid="duel-length"
-                        >
-                            {#each lengthChoices as n (n)}<option value={n}>{$t('duel.lengthPoints', { n })}</option>{/each}
-                        </select>
-                        <label class="field"><input type="radio" bind:group={form.money} value={true} onchange={scoreEdited} /> {$t('duel.moneySession')}</label>
-                        <label class="field"><input type="checkbox" bind:checked={form.jacoby} disabled={!form.money} /> {$t('duel.jacoby')}</label>
-                    </FormRow>
-
-                    <FormRow label={$t('duel.score')}>
-                        {#each [0, 1] as p (p)}
-                            <label class="field"
-                                >{$t(p === 0 ? 'duel.awayPlayer1' : 'duel.awayPlayer2')}
-                                <select bind:value={form.away[p]} onchange={scoreEdited} disabled={form.money} data-testid="duel-away-{p + 1}">
-                                    {#each awayOptions as a (a)}<option value={a}>{awayLabel(a)}</option>{/each}
-                                </select>
-                            </label>
-                        {/each}
+                <div class="columns">
+                    <fieldset class="col">
+                        <legend>{$t('duel.groupGame')}</legend>
+                        <div class="row">
+                            <label class="field"><input type="radio" bind:group={form.money} value={false} onchange={scoreEdited} /> {$t('duel.match')}</label>
+                            <select
+                                value={form.matchLength}
+                                onchange={(e) => {
+                                    const previous = form.matchLength;
+                                    form.matchLength = Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value);
+                                    lengthEdited(previous);
+                                }}
+                                disabled={form.money}
+                                aria-label={$t('duel.matchLength')}
+                                title={$t('duel.matchLength')}
+                                data-testid="duel-length"
+                            >
+                                {#each lengthChoices as n (n)}<option value={n}>{$t('duel.lengthPoints', { n })}</option>{/each}
+                            </select>
+                        </div>
+                        <div class="row">
+                            <label class="field"><input type="radio" bind:group={form.money} value={true} onchange={scoreEdited} /> {$t('duel.moneySession')}</label>
+                            <label class="field"><input type="checkbox" bind:checked={form.jacoby} disabled={!form.money} /> {$t('duel.jacoby')}</label>
+                        </div>
+                        <div class="row" title={$t('duel.score')}>
+                            {#each [0, 1] as p (p)}
+                                <label class="field"
+                                    >{$t(p === 0 ? 'duel.awayPlayer1' : 'duel.awayPlayer2')}
+                                    <select bind:value={form.away[p]} onchange={scoreEdited} disabled={form.money} data-testid="duel-away-{p + 1}">
+                                        {#each awayOptions as a (a)}<option value={a}>{awayLabel(a)}</option>{/each}
+                                    </select>
+                                </label>
+                            {/each}
+                        </div>
                         <label class="field"><input type="checkbox" bind:checked={form.singleGame} data-testid="duel-single-game" /> {$t('duel.singleGame')}</label>
-                    </FormRow>
+                    </fieldset>
 
-                    <FormRow label={$t('duel.side')}>
-                        <label class="field"><input type="radio" bind:group={form.side} value={0} /> {$t('duel.player1')}</label>
-                        <label class="field"><input type="radio" bind:group={form.side} value={1} /> {$t('duel.player2')}</label>
-                    </FormRow>
+                    <fieldset class="col">
+                        <legend>{$t('duel.start')}</legend>
+                        <label class="field"><input type="radio" bind:group={form.start} value={START.OPENING} data-testid="duel-start-opening" /> {$t('duel.startOpening')}</label>
+                        <label class="field"><input type="radio" bind:group={form.start} value={START.BOARD} data-testid="duel-start-board" /> {$t('duel.startBoard')}</label>
+                        <!-- Chosen from the board only: disabled, not hidden, until the board calls for them. -->
+                        <div class="indent">
+                            <select bind:value={form.reroll} disabled={!showDice} aria-label={$t('duel.dice')} title={$t('duel.dice')} data-testid="duel-dice">
+                                <option value={false}>{$t('duel.diceBoard')}</option>
+                                <option value={true}>{$t('duel.diceReroll')}</option>
+                            </select>
+                            <select bind:value={form.afterCube} disabled={!showCube} aria-label={$t('duel.cubeTiming')} title={$t('duel.cubeTiming')} data-testid="duel-cube">
+                                <option value={false}>{$t('duel.cubeBefore')}</option>
+                                <option value={true}>{$t('duel.cubeAfter')}</option>
+                            </select>
+                        </div>
+                    </fieldset>
 
-                    <FormRow label={$t('duel.level')} for="duel-level">
-                        <select id="duel-level" bind:value={form.level} title={$t('duel.levelTitle')}>
+                    <fieldset class="col">
+                        <legend>{$t('duel.groupPlayers')}</legend>
+                        <div class="row" title={$t('duel.side')}>
+                            <label class="field"><input type="radio" bind:group={form.side} value={0} /> {$t('duel.player1')}</label>
+                            <label class="field"><input type="radio" bind:group={form.side} value={1} /> {$t('duel.player2')}</label>
+                        </div>
+                        <input id="duel-player" type="text" bind:value={form.player} aria-label={$t('duel.playerName')} title={$t('duel.playerName')} placeholder={$t('duel.playerName')} />
+                        <select id="duel-level" bind:value={form.level} aria-label={$t('duel.level')} title={`${$t('duel.level')} — ${$t('duel.levelTitle')}`}>
                             {#each BOT_LEVELS as level (level)}
                                 {@const label = levelLabelParts(level, levels)}
                                 <option value={level}>{label.key ? $t(label.key, label.params) : level}</option>
                             {/each}
                         </select>
-                    </FormRow>
+                    </fieldset>
 
-                    {#if form.cadence && !form.money}
-                        <FormRow label={$t('duel.cadence')}>
+                    <fieldset class="col">
+                        <legend>{$t('duel.groupTime')}</legend>
+                        <select
+                            value={form.cadence}
+                            onchange={(e) => (form = chooseCadence(form, /** @type {HTMLSelectElement} */ (e.currentTarget).value, cadences))}
+                            disabled={form.money}
+                            aria-label={$t('duel.cadence')}
+                            title={$t('duel.cadence')}
+                            data-testid="duel-cadence"
+                        >
+                            <option value="">{$t('duel.noCadence')}</option>
+                            {#each choices as c (c.name)}<option value={c.name}>{cadenceLabel(c)}</option>{/each}
+                        </select>
+                        {#if form.cadence && !form.money}
                             <label class="field"
                                 >{$t('duel.minutesPerPoint')}
                                 <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} data-testid="duel-minutes" />
@@ -290,28 +302,26 @@
                                 <option value="continue">{$t('duel.timeContinue')}</option>
                                 <option value="lose_match">{$t('duel.timeLose')}</option>
                             </select>
-                            <input type="text" class="name" bind:value={cadenceName} placeholder={$t('duel.cadenceName')} aria-label={$t('duel.cadenceName')} data-testid="duel-cadence-name" />
-                            <button type="button" onclick={storeCadence} disabled={!cadenceName.trim()} data-testid="duel-cadence-save">{$t('duel.cadenceSave')}</button>
-                            {#if chosen && !chosen.preset}
-                                <button type="button" class="danger" onclick={dropCadence} data-testid="duel-cadence-delete">{$t('duel.cadenceDelete')}</button>
-                            {/if}
-                        </FormRow>
-                    {/if}
-
-                    <FormRow label={$t('duel.playerName')} for="duel-player">
-                        <input id="duel-player" type="text" bind:value={form.player} />
-                    </FormRow>
-
-                    <FormRow label="">
-                        {#if $databasePathStore}
-                            <label class="field"><input type="checkbox" bind:checked={form.record} data-testid="duel-record" /> {$t('duel.record')}</label>
-                        {:else}
-                            <!-- Sans base, le match se joue sans s'enregistrer : la case le dit plutôt que d'échouer. -->
-                            <label class="field" title={$t('duel.noDatabase')}><input type="checkbox" checked={false} disabled data-testid="duel-record" /> {$t('duel.record')}</label>
+                            <div class="row">
+                                <input type="text" class="name" bind:value={cadenceName} placeholder={$t('duel.cadenceName')} aria-label={$t('duel.cadenceName')} data-testid="duel-cadence-name" />
+                                <button type="button" onclick={storeCadence} disabled={!cadenceName.trim()} data-testid="duel-cadence-save">{$t('duel.cadenceSave')}</button>
+                                {#if chosen && !chosen.preset}
+                                    <button type="button" class="danger" onclick={dropCadence} data-testid="duel-cadence-delete">{$t('duel.cadenceDelete')}</button>
+                                {/if}
+                            </div>
                         {/if}
-                        <label class="field"><input type="checkbox" bind:checked={form.pipcount} data-testid="duel-pipcount" /> {$t('duel.pipcount')}</label>
-                    </FormRow>
-                </FormGrid>
+                    </fieldset>
+                </div>
+
+                <div class="foot">
+                    {#if $databasePathStore}
+                        <label class="field"><input type="checkbox" bind:checked={form.record} data-testid="duel-record" /> {$t('duel.record')}</label>
+                    {:else}
+                        <!-- Sans base, le match se joue sans s'enregistrer : la case le dit plutôt que d'échouer. -->
+                        <label class="field" title={$t('duel.noDatabase')}><input type="checkbox" checked={false} disabled data-testid="duel-record" /> {$t('duel.record')}</label>
+                    {/if}
+                    <label class="field"><input type="checkbox" bind:checked={form.pipcount} data-testid="duel-pipcount" /> {$t('duel.pipcount')}</label>
+                </div>
             </form>
 
             <!-- Nothing suspended, no section: an empty list says nothing the form does not. -->
@@ -359,23 +369,77 @@
     /* The dock is short: the suspended Duels sit beside the form, not under its fold. */
     .body.launcher {
         flex-direction: row;
-        flex-wrap: wrap;
-        align-items: flex-start;
+        align-items: stretch;
         column-gap: var(--space-3);
         overflow-y: auto;
     }
 
-    .suspended {
+    form {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
         padding-top: var(--space-2);
-        min-width: 18em;
+    }
+
+    /* Four equal columns; narrow, they wrap rather than squeeze. */
+    .columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-2) var(--space-3);
+    }
+
+    .col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .col legend {
+        padding: 0;
+        margin-bottom: var(--space-1);
+        font-weight: 600;
+        color: var(--color-text-muted);
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-2);
+    }
+
+    .indent {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        padding-inline-start: var(--space-3);
+    }
+
+    .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding-top: var(--space-1);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .suspended {
+        flex: 0 0 18em;
+        padding: var(--space-2) 0 0 var(--space-3);
+        border-inline-start: 1px solid var(--color-border);
     }
 
     .head {
         padding-top: var(--space-2);
-    }
-
-    form :global(.form-grid) {
-        padding: var(--space-2) 0 0;
     }
 
     .gestures,
@@ -392,10 +456,12 @@
     }
 
     .hint,
+    .summary,
     .prompt {
         color: var(--color-text-muted);
     }
 
+    .summary,
     .prompt {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -409,14 +475,6 @@
 
     input.name {
         width: 8em;
-    }
-
-    .band {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-1);
-        min-width: 0;
-        flex-wrap: wrap;
     }
 
     button {

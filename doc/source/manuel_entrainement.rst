@@ -497,9 +497,11 @@ Duel est jeté à sa fin, ou dès qu'une base s'ouvre. « Jouer » dit dans la b
 d'état pourquoi l'Arbitre refuse un départ.
 
 Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à
-l'autre, et, s'il y en a, la liste des Duels en suspens. La bande d'en-tête
-porte le **Départ**, les choix que la position de départ appelle, la
-**cadence**, et « Jouer » à son bout :
+l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire tient
+en quatre colonnes — **Partie**, **Départ**, **Joueurs**, **Temps** — sous une
+bande d'en-tête qui résume les réglages et porte « Jouer » à son bout. Le
+**Départ** appelle des choix, grisés tant que la position au plateau ne les
+demande pas :
 
 * **Départ** : la position initiale, ou la position au plateau. Partant du
   plateau, celui-ci s'édite comme dans le panneau Eval (même plateau
@@ -516,7 +518,7 @@ porte le **Départ**, les choix que la position de départ appelle, la
   **Speed** (0,4 min par point, soit 2 min pour un match en 5 points,
   + 10 s), ou une cadence enregistrée.
 
-Le formulaire, un réglage par ligne :
+Le reste du formulaire :
 
 * **Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix).
 * **Score** : ce qu'il manque à chaque joueur, par défaut la longueur du match

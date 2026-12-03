@@ -3283,7 +3283,6 @@
         "player2": "Jugador 2",
         "lengthPoints": "{n} pts",
         "moneySession": "Dinero",
-        "type": "Tipo",
         "cubeValue": "Cubo {n}",
         "delayLeft": "Demora {s} s",
         "gestures": "Gestos del duelo",
@@ -3370,7 +3369,12 @@
             "cube": "Su turno: haga clic en los dados para tirar, o en el cubo para doblar.",
             "answer": "El Bot dobla: acepte o rechace en el tablero.",
             "move": "Haga clic en una ficha para jugar el dado de la izquierda; el clic derecho deshace la jugada, y un clic en los dados o Intro la valida."
-        }
+        },
+        "groupGame": "Partida",
+        "groupPlayers": "Jugadores",
+        "groupTime": "Tiempo",
+        "summaryMatch": "Match a {n}",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "Pérdida MWC (eq. 7 pts)",

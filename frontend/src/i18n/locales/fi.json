@@ -3283,7 +3283,6 @@
         "player2": "Pelaaja 2",
         "lengthPoints": "{n} p",
         "moneySession": "Rahapeli",
-        "type": "Tyyppi",
         "cubeValue": "Kuutio {n}",
         "delayLeft": "Viive {s} s",
         "gestures": "Kaksintaistelun toiminnot",
@@ -3370,7 +3369,12 @@
             "cube": "Sinun vuorosi: heitä napsauttamalla noppia tai tuplaa napsauttamalla tuplauskuutiota.",
             "answer": "Botti tuplaa: ota vastaan tai luovuta laudalla.",
             "move": "Napsauta nappulaa pelataksesi vasemman nopan; oikea napsautus peruu siirron, ja napsautus nopista tai Enter vahvistaa sen."
-        }
+        },
+        "groupGame": "Peli",
+        "groupPlayers": "Pelaajat",
+        "groupTime": "Aika",
+        "summaryMatch": "Ottelu {n} pisteeseen",
+        "summaryBot": "Botti {level}"
     },
     "mwc7": {
         "name": "MWC-tappio (7 pisteen ekv.)",

@@ -3283,7 +3283,6 @@
         "player2": "Spieler 2",
         "lengthPoints": "{n} Pkt.",
         "moneySession": "Geldspiel",
-        "type": "Art",
         "cubeValue": "Doppler {n}",
         "delayLeft": "Verzögerung {s} s",
         "gestures": "Duell-Aktionen",
@@ -3370,7 +3369,12 @@
             "cube": "Sie sind dran: Klicken Sie auf die Würfel zum Würfeln oder auf den Doppler zum Doppeln.",
             "answer": "Der Bot doppelt: auf dem Brett annehmen oder aufgeben.",
             "move": "Klicken Sie auf einen Stein, um den linken Würfel zu ziehen; Rechtsklick nimmt den Zug zurück, dann bestätigt ein Klick auf die Würfel oder die Eingabetaste."
-        }
+        },
+        "groupGame": "Partie",
+        "groupPlayers": "Spieler",
+        "groupTime": "Zeit",
+        "summaryMatch": "Match auf {n}",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "MWC-Verlust (7-Punkte-Äq.)",

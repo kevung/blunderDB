@@ -3283,7 +3283,6 @@
         "player2": "Player 2",
         "lengthPoints": "{n} pts",
         "moneySession": "Money",
-        "type": "Type",
         "cubeValue": "Cube {n}",
         "delayLeft": "Delay {s} s",
         "gestures": "Duel gestures",
@@ -3370,7 +3369,12 @@
             "cube": "Your turn: click the dice to roll, or the cube to double.",
             "answer": "The Bot doubles: take or pass on the board.",
             "move": "Click a checker to play the left die; right-click takes the move back, then click the dice or press Enter to validate."
-        }
+        },
+        "groupGame": "Game",
+        "groupPlayers": "Players",
+        "groupTime": "Time",
+        "summaryMatch": "Match to {n}",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "MWC loss (7-pt eq.)",

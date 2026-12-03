@@ -3283,7 +3283,6 @@
         "player2": "プレイヤー2",
         "lengthPoints": "{n}ポイント",
         "moneySession": "マネー",
-        "type": "種類",
         "cubeValue": "キューブ {n}",
         "delayLeft": "遅延 {s} 秒",
         "gestures": "デュエルの操作",
@@ -3370,7 +3369,12 @@
             "cube": "あなたの番です：ダイスをクリックして振る、またはキューブをクリックしてダブル。",
             "answer": "Bot がダブルしました：盤上でテイクまたはパス。",
             "move": "駒をクリックすると左のダイスで動きます。右クリックで手を戻し、ダイスのクリックか Enter で確定します。"
-        }
+        },
+        "groupGame": "対局",
+        "groupPlayers": "プレイヤー",
+        "groupTime": "時間",
+        "summaryMatch": "{n}ポイントマッチ",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "MWC損失（7ポイント換算）",

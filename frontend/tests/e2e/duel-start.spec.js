@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 test('du plateau, à un score, une seule partie, en cadence Speed', async ({ page }) => {
     await page.getByTestId('tab-duel').click();
     const panel = page.getByTestId('duel-panel');
-    await panel.getByTestId('duel-start').selectOption('board');
+    await panel.getByTestId('duel-start-board').check();
     await expect(page.getByTestId('board-situation-banner')).toContainText('Evaluation board');
 
     await panel.getByTestId('duel-length').selectOption('5');
