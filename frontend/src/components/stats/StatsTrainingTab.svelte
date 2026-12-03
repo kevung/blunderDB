@@ -6,7 +6,7 @@
     // zéro dessiné se lirait comme un résultat parfait.
     import { t } from '../../i18n/index.js';
     import LineChart from './charts/LineChart.svelte';
-    import { PRIMARY } from './charts/palette.js';
+    import { chartPalette } from './charts/palette.js';
     import PanelTable from '../panels/PanelTable.svelte';
     import { get } from 'svelte/store';
     import { statsFilterStore } from '../../stores/statsStore.js';
@@ -16,10 +16,6 @@
 
     /** @type {{ data: { Window: string, Sessions: Array<object>, Periods: Array<object> }|null, loading?: boolean, error?: string|null, period?: string }} */
     let { data = null, loading = false, error = null, period = $bindable('week') } = $props();
-
-    // Les deux autres séries ont leur propre teinte, hors thème : un canvas ne lit pas les jetons CSS.
-    const QUIZ = '#e65100';
-    const RETENTION = '#2e7d32';
 
     let periods = $derived(/** @type {any[]} */ (data?.Periods ?? []));
     let sessions = $derived(data?.Sessions ?? []);
@@ -44,8 +40,8 @@
         {
             label: $t('stats.trainingMatchPR'),
             data: periods.map((p) => orNull(p.MatchDecisions, p.MatchPR)),
-            borderColor: PRIMARY,
-            backgroundColor: PRIMARY,
+            borderColor: $chartPalette.primary,
+            backgroundColor: $chartPalette.primary,
             tension: 0.3,
             spanGaps: true,
             yAxisID: 'y'
@@ -53,8 +49,8 @@
         {
             label: $t('stats.trainingQuizPR'),
             data: periods.map((p) => orNull(p.QuizDecisions, p.QuizPR)),
-            borderColor: QUIZ,
-            backgroundColor: QUIZ,
+            borderColor: $chartPalette.series2,
+            backgroundColor: $chartPalette.series2,
             borderDash: [6, 4],
             tension: 0.3,
             spanGaps: true,
@@ -63,8 +59,8 @@
         {
             label: $t('stats.trainingRetention'),
             data: periods.map((p) => orNull(p.AnkiReviews, Math.round(p.AnkiRetention * 1000) / 10)),
-            borderColor: RETENTION,
-            backgroundColor: RETENTION,
+            borderColor: $chartPalette.series3,
+            backgroundColor: $chartPalette.series3,
             borderDash: [2, 3],
             tension: 0.3,
             spanGaps: true,

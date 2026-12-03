@@ -1,10 +1,37 @@
 // canvasTable.js — a generic {header?, rows} table rasterizer for a 2D canvas (widths, borders,
 // zebra, section rules); knows nothing of backgammon. Caller: clipboardService's paintAnalysisStrip.
+import { tokenValue } from './tokenColors.js';
+
 /** @typedef {{ label: string, cells: (string | null)[], highlight?: boolean, bold?: boolean }} PaintRow */
 /** @typedef {{ bg?: string, bold?: boolean, align?: CanvasTextAlign }} CellStyle */
 
 const STRIP = { rowHeight: 18, padding: 10, cellPad: 4, font: '12px monospace', headerFont: 'bold 12px monospace' };
-const INK = { border: '#ddd', section: '#ccc', header: '#f2f2f2', white: '#ffffff', even: '#fdfdfd', played: '#fff3cd' };
+
+// The table's inks are the theme's, read when the table is painted: the strip copied to the
+// clipboard looks like the DOM table it stands for.
+const INK = {
+    get border() {
+        return tokenValue('--color-border');
+    },
+    get section() {
+        return tokenValue('--color-control-border');
+    },
+    get header() {
+        return tokenValue('--color-chrome');
+    },
+    get white() {
+        return tokenValue('--color-surface');
+    },
+    get even() {
+        return tokenValue('--color-surface-alt');
+    },
+    get played() {
+        return tokenValue('--color-played');
+    },
+    get text() {
+        return tokenValue('--color-text');
+    }
+};
 
 // splitWidth cuts a width into columns by fraction; the last column absorbs
 // the rounding so the table ends exactly on its right edge.
@@ -34,7 +61,7 @@ function paintCell(ctx, x, y, w, text, { bg = INK.white, bold = false, align = '
     ctx.strokeStyle = INK.border;
     ctx.lineWidth = 0.5;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = INK.text;
     ctx.font = bold ? STRIP.headerFont : STRIP.font;
     ctx.textBaseline = 'middle';
     ctx.textAlign = align;

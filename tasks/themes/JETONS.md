@@ -101,6 +101,8 @@ son destructif en contour gras souligné.
 | `--color-better` / `--color-worse` | mieux / pire en texte, toujours avec ▲ / ▼ |
 | `--color-player1` / `--color-player2` | séries d'un joueur dans les graphiques de match, avec son nom |
 | `--color-mark` / `--color-on-mark` | occurrence trouvée dans l'aide intégrée |
+| `--color-series-2` / `--color-series-3` | deuxième (pointillé) et troisième (points) série d'un graphique de Stats à plusieurs séries, avec sa légende ; la première est `--color-primary` |
+| `--grade-1..6` | les six niveaux de jeu des graphiques de progression, du meilleur au pire : bande à 10 % sur la surface, pastille de légende à 25 % ; le nom du niveau est toujours écrit |
 | `--map-better` / `--map-worse` / `--map-neutral` | aplats de la carte des jets (mélangés au neutre) |
 | `--map-play-1..3` / `--map-play-other` | Scores A, B, C, autres (mélangés à la surface, lettre toujours présente) |
 | `--color-on-map` | toute encre posée sur un aplat `--map-*` — lettres, signes, écart d'équité (distingué de la lettre par la graisse, jamais par un gris), pastille de légende ; lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
@@ -178,6 +180,14 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-worse` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
 | `--color-player1` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-player2` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
+| `--color-series-2` | `#e65100` | `#e65100` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
+| `--color-series-3` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#8a8a8a` | `#0a5214` | `#777777` |
+| `--grade-1` | `#2e7d32` | `#2e7d32` | `#2e7d32` | `#3f9a45` | `#3f9a45` | `#e0e0e0` | `#2e7d32` | `#bdbdbd` |
+| `--grade-2` | `#64a032` | `#64a032` | `#64a032` | `#78b83e` | `#78b83e` | `#c4c4c4` | `#64a032` | `#a0a0a0` |
+| `--grade-3` | `#c8a01e` | `#c8a01e` | `#c8a01e` | `#d9b22c` | `#d9b22c` | `#a8a8a8` | `#c8a01e` | `#838383` |
+| `--grade-4` | `#e67814` | `#e67814` | `#e67814` | `#f08a2a` | `#f08a2a` | `#8c8c8c` | `#e67814` | `#666666` |
+| `--grade-5` | `#c83c1e` | `#c83c1e` | `#c83c1e` | `#e0502f` | `#e0502f` | `#707070` | `#c83c1e` | `#4a4a4a` |
+| `--grade-6` | `#b71c1c` | `#b71c1c` | `#b71c1c` | `#d03030` | `#d03030` | `#545454` | `#b71c1c` | `#2e2e2e` |
 | `--color-mark` | `#ffd54a` | `#ffd54a` | `#f5d77a` | `#ffd54a` | `#ffd54a` | `#f0f0f0` | `#ffd54a` | `#dddddd` |
 | `--color-on-mark` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` |
 | `--map-better` | `#4f8fd6` | `#4f8fd6` | `#5a86bf` | `#3676c5` | `#3676c5` | `#737373` | `#3675d4` | `#777777` |
@@ -249,6 +259,8 @@ du meilleur de la marque et de son liseré.
 | worse/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
 | player1/surface | 5.8 | 5.8 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
 | player2/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
+| series-2, series-3/surface | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 |
+| text-muted/bande, text/pastille de niveau | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 |
 | on-mark/mark | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 15.5 |
 | icon/surface | 9.7 | 8.9 | 8.0 | 9.1 | 10.0 | 9.7 | 21.0 | 12.6 |
 | icon/chrome | 8.9 | 8.1 | 7.5 | 8.7 | 9.7 | 9.4 | 17.9 | 12.6 |
@@ -303,7 +315,7 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    les couleurs de verdict et d'erreur deviennent `--color-better/worse`, `--map-*`.
 2. **Recherche et bibliothèque** — `SearchPanel`, `CollectionPanel`, `MetadataPanel`,
    `ManagePlayersModal`, `EntityAutocomplete`, `GoToPositionModal` (ombre de focus en dur).
-3. **Stats** — `stats/charts/palette.js` (lit les jetons à l'exécution : un canvas ne lit pas
+3. **Stats (fait)** — `stats/charts/palette.js` (lit les jetons à l'exécution : un canvas ne lit pas
    `var()`), `gradeBands.js`, `StatsErrorsTab`, `StatsTrainingTab`, `StatsProgressionTab`,
    `StatsBreakdownsTab`, `utils/canvasTable.js`.
 4. **Matchs** — `MatchSheet`, `MatchInfoBar`, `MatchChart` (infobulle), impressions

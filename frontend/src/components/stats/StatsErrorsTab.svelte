@@ -6,7 +6,7 @@
     import BarChart from './charts/BarChart.svelte';
     import Histogram from './charts/Histogram.svelte';
     import EmptyState from '../panels/EmptyState.svelte';
-    import { PRIMARY } from './charts/palette.js';
+    import { chartPalette } from './charts/palette.js';
     import StatsRecurringErrors from './StatsRecurringErrors.svelte';
     import StatsTimeErrors from './StatsTimeErrors.svelte';
 
@@ -26,8 +26,8 @@
         {
             label: metric === 'pr' ? 'PR' : 'MWC loss',
             data: cubeBreakdown.map((c) => (metric === 'pr' ? c.PR : c.MWC)),
-            backgroundColor: PRIMARY,
-            borderColor: PRIMARY,
+            backgroundColor: $chartPalette.primary,
+            borderColor: $chartPalette.primary,
             borderWidth: 1
         }
     ]);
@@ -123,8 +123,8 @@
         {
             label: compLabel(),
             data: compData(),
-            backgroundColor: PRIMARY,
-            borderColor: PRIMARY,
+            backgroundColor: $chartPalette.primary,
+            borderColor: $chartPalette.primary,
             borderWidth: 1
         }
     ]);
@@ -149,8 +149,8 @@
         {
             label: 'Positions',
             data: histogram.map((b) => b.Count),
-            backgroundColor: PRIMARY,
-            borderColor: PRIMARY,
+            backgroundColor: $chartPalette.primary,
+            borderColor: $chartPalette.primary,
             borderWidth: 1
         }
     ]);
@@ -282,7 +282,7 @@
 <style>
     /* ── Shared ── */
     .empty-subsection {
-        color: #aaa;
+        color: var(--color-text-muted);
         font-size: var(--font-size-base);
         text-align: center;
         padding: 12px 16px;
@@ -325,7 +325,7 @@
     .direction-table th {
         text-align: left;
         font-weight: 500;
-        color: #555;
+        color: var(--color-text-muted);
         width: 22%;
         padding-right: 8px;
     }
@@ -363,7 +363,7 @@
 
     .direction-label {
         font-size: var(--font-size-small);
-        color: #777;
+        color: var(--color-text-muted);
         text-align: center;
         line-height: 1.2;
     }

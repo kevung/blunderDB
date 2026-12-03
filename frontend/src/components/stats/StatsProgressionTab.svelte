@@ -8,7 +8,7 @@
     import ContextMenu from '../ContextMenu.svelte';
     import { GRADE_BANDS, bandForPR, makeGradeBandPlugin } from './gradeBands.js';
     import { loadGoal, saveGoal, clearGoal, suggestTarget, trend, bandKeyForPR } from '../../services/goalService.js';
-    import { PRIMARY, PRIMARY_ALPHA } from './charts/palette.js';
+    import { chartPalette } from './charts/palette.js';
 
     /** @type {{ result: import('../../stores/statsStore.js').StatsResult|null, metric: string }} */
     let { result = null, metric = 'pr' } = $props();
@@ -94,8 +94,8 @@
         {
             label: metricLabel(),
             data: tournaments.map((tour) => metricValue(tour)),
-            borderColor: PRIMARY,
-            backgroundColor: PRIMARY_ALPHA,
+            borderColor: $chartPalette.primary,
+            backgroundColor: $chartPalette.primaryAlpha,
             tension: 0.3,
             pointRadius: 5,
             pointHoverRadius: 7,
@@ -127,8 +127,8 @@
                 x: /** @type {number} */ (parseIsoDayUtc(m.Date)),
                 y: metricValue(m)
             })),
-            backgroundColor: PRIMARY_ALPHA,
-            borderColor: PRIMARY,
+            backgroundColor: $chartPalette.primaryAlpha,
+            borderColor: $chartPalette.primary,
             pointRadius: matches.map((m) => clampRadius(m.NumDecisions)),
             pointHoverRadius: matches.map((m) => clampRadius(m.NumDecisions) + 2)
         },
@@ -143,7 +143,7 @@
                           { x: /** @type {number} */ (parseIsoDayUtc(matches[matches.length - 1].Date)), y: goalLineY }
                       ],
                       showLine: true,
-                      borderColor: PRIMARY,
+                      borderColor: $chartPalette.primary,
                       borderDash: [6, 4],
                       borderWidth: 1.5,
                       pointRadius: 0,
@@ -306,7 +306,7 @@
     <!-- ── Grade legend ──────────────────────────────────────────────────────── -->
     <section class="grade-legend">
         {#each GRADE_BANDS as band (band.key)}
-            <span class="grade-pill" style="background:{band.color.replace('0.09', '0.25').replace('0.10', '0.25')}">
+            <span class="grade-pill" style="background: color-mix(in srgb, var({band.token}) 25%, var(--color-surface))">
                 {$t(`stats.grade.${band.key}`)}
                 {#if band.max === Infinity}≥{band.min}{:else}{band.min}–{band.max}{/if}
             </span>
@@ -380,7 +380,7 @@
     .chart-hint {
         margin: 3px 0 0;
         font-size: var(--font-size-small);
-        color: #aaa;
+        color: var(--color-text-muted);
         text-align: right;
     }
 

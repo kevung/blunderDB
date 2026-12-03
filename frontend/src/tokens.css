@@ -85,6 +85,16 @@
     --color-worse: #b4500a; /* worse than the reference, as text, always with ▼ */
     --color-player1: #1565c0; /* the first player's series in a match chart */
     --color-player2: #b4500a; /* the second player's series */
+    --color-series-2: #e65100; /* the second series of a multi-series chart (dashed): the quiz PR */
+    --color-series-3: #2e7d32; /* the third series of a multi-series chart (dotted): the retention */
+    /* The six skill grades of the progression charts, best to worst; a band is this colour at
+       10 %, a legend pill at 25 %, over --color-surface, under --color-text. */
+    --grade-1: #2e7d32;
+    --grade-2: #64a032;
+    --grade-3: #c8a01e;
+    --grade-4: #e67814;
+    --grade-5: #c83c1e;
+    --grade-6: #b71c1c;
     --color-mark: #ffd54a; /* a search hit highlighted in running text */
     --color-on-mark: #000000;
     --color-overlay: rgba(0, 0, 0, 0.5); /* behind a modal */

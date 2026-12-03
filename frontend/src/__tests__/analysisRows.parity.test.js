@@ -35,7 +35,9 @@ const { playedMovePredicate, playedCubeActionPredicate } = await import('../util
 const { language, initLanguage } = await import('../i18n');
 const { emptyAnalysis } = await import('../stores/analysisStore.js');
 
-const PLAYED_BG = '#fff3cd';
+import { THEMES } from '../utils/themes.js';
+
+const PLAYED_BG = THEMES.light.ui['--color-played'];
 
 // A 2D context that keeps what it is asked to write, and the ground each
 // string was written on.
