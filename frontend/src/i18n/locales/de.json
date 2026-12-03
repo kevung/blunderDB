@@ -1817,6 +1817,7 @@
         "goalTitle": "Ziel:",
         "goalStated": "PR < {target} binnen {weeks} Wochen ({band}).",
         "goalSet": "Ein Ziel setzen…",
+        "goalError": "Das Ziel konnte nicht gespeichert werden",
         "goalTarget": "Ziel-PR",
         "goalWeeks": "Wochen",
         "goalPropose": "Vorschlagen",

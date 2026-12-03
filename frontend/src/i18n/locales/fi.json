@@ -1817,6 +1817,7 @@
         "goalTitle": "Tavoite:",
         "goalStated": "PR < {target} {weeks} viikossa ({band}).",
         "goalSet": "Aseta tavoite…",
+        "goalError": "Tavoitetta ei voitu tallentaa",
         "goalTarget": "Tavoite-PR",
         "goalWeeks": "Viikkoa",
         "goalPropose": "Ehdota",

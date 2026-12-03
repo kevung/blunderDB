@@ -1817,6 +1817,7 @@
         "goalTitle": "Στόχος:",
         "goalStated": "PR < {target} μέσα σε {weeks} εβδομάδες ({band}).",
         "goalSet": "Ορισμός στόχου…",
+        "goalError": "Αδυναμία αποθήκευσης του στόχου",
         "goalTarget": "PR στόχος",
         "goalWeeks": "Εβδομάδες",
         "goalPropose": "Πρόταση",

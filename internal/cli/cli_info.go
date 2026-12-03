@@ -95,6 +95,8 @@ func (cli *CLI) runInfo(args []string) error {
 		return fmt.Errorf("failed to read library settings: %w", err)
 	}
 
+	goal, _ := cli.db.LoadGoal()
+
 	// Format output
 	if strings.ToLower(*format) == "json" {
 		output := map[string]interface{}{
@@ -103,6 +105,7 @@ func (cli *CLI) runInfo(args []string) error {
 			"stats":            stats,
 			"library_settings": settings,
 			"issuance":         iss,
+			"goal":             goal,
 		}
 		jsonData, err := json.MarshalIndent(output, "", "  ")
 		if err != nil {
@@ -126,6 +129,10 @@ func (cli *CLI) runInfo(args []string) error {
 		}
 		if v, ok := metadata["dateOfCreation"]; ok && v != "" {
 			fmt.Fprintf(cli.stdout(), "  Date of Creation: %s\n", v)
+		}
+
+		if goal != nil {
+			fmt.Fprintf(cli.stdout(), "  Goal: PR %.1f within %d weeks (set %s)\n", goal.Target, goal.Weeks, goal.SetAt)
 		}
 
 		approx := map[string]bool{}

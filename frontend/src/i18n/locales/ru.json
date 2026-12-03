@@ -1817,6 +1817,7 @@
         "goalTitle": "Цель:",
         "goalStated": "PR < {target} за {weeks} недель ({band}).",
         "goalSet": "Поставить цель…",
+        "goalError": "Не удалось сохранить цель",
         "goalTarget": "Целевой PR",
         "goalWeeks": "Недель",
         "goalPropose": "Предложить",
