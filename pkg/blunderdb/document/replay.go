@@ -32,21 +32,47 @@ type ReplayRule struct {
 
 // ReplayChange is one entry the rules change: its position before and
 // after, and the fields changed ("point 6", "cube").
+// An entry whose position was not read has From and To empty: the change is
+// its Values alone, laid beside it until a person fills the position in.
+// Source is the rank of the corrected entry; Undo takes a change back.
 type ReplayChange struct {
-	Rank   int      `json:"rank"`
-	From   string   `json:"from"`
-	To     string   `json:"to"`
-	Fields []string `json:"fields"`
+	Rank   int           `json:"rank"`
+	From   string        `json:"from"`
+	To     string        `json:"to"`
+	Fields []string      `json:"fields"`
+	Source int           `json:"source"`
+	Values []ReplayValue `json:"values"`
+	Undo   bool          `json:"undo,omitempty"`
+}
+
+// ReplayValue is one field a rule sets on an entry: a stack's height on a
+// point, or the cube's value and owner.
+type ReplayValue struct {
+	Field string `json:"field"`
+	Point int    `json:"point,omitempty"`
+	Value string `json:"value"`
+}
+
+// ReplayMark is a replay's trace on an entry it changed: the rank of the
+// corrected entry it comes from and the values it laid. On an entry with no
+// position the values are the only reading of their fields.
+type ReplayMark struct {
+	From   int           `json:"from"`
+	Values []ReplayValue `json:"values"`
 }
 
 // Replay is what a correction would change on the rest of its family: the
 // rules it teaches, the entries of the family (other than the corrected one,
 // and those a person gave a verdict on) and the changes. No rule is a
 // correction whose cause is not identified: nothing to propose.
+// Judged counts the members left to their verdict, Unread the changes on
+// members with no position.
 type Replay struct {
 	Rank    int            `json:"rank"`
 	Rules   []ReplayRule   `json:"rules"`
 	Family  int            `json:"family"`
+	Judged  int            `json:"judged"`
+	Unread  int            `json:"unread"`
 	Changes []ReplayChange `json:"changes"`
 }
 
@@ -73,9 +99,11 @@ func ProposeReplay(r *Releve, rank int, corrected string) (Replay, error) {
 	}
 	e := r.Entries[at]
 	out := Replay{Rank: rank, Rules: []ReplayRule{}, Changes: []ReplayChange{}}
-	read, ok1 := splitXGID(e.Position)
-	want, ok2 := splitXGID(corrected)
-	if !ok1 || !ok2 {
+	// An entry the reader could not read still teaches what its corrected
+	// field draws: there is only nothing to compare it with.
+	read, haveRead := splitXGID(e.Position)
+	want, ok := splitXGID(corrected)
+	if !ok {
 		return out, nil
 	}
 	for _, d := range e.Doubts {
@@ -88,15 +116,18 @@ func ProposeReplay(r *Releve, rank int, corrected string) (Replay, error) {
 			if p < 1 || p > 24 {
 				continue
 			}
-			a, b := read.board[p], want.board[p]
+			b := want.board[p]
+			if b == '-' {
+				continue
+			}
 			// The figure is the stack's own height: the person kept its
 			// colour and changed its count.
-			if a == '-' || b == '-' || isUpper(a) != isUpper(b) || a == b {
+			if a := read.boardAt(p); haveRead && (a == '-' || isUpper(a) != isUpper(b) || a == b) {
 				continue
 			}
 			out.Rules = appendRule(out.Rules, ReplayRule{Field: d.Field, Reason: d.Reason, Shape: d.Shape, Value: strconv.Itoa(height(b))})
 		case "cube":
-			if read.ctx[0] == want.ctx[0] && read.ctx[1] == want.ctx[1] {
+			if haveRead && read.ctx[0] == want.ctx[0] && read.ctx[1] == want.ctx[1] {
 				continue
 			}
 			out.Rules = appendRule(out.Rules, ReplayRule{Field: d.Field, Reason: d.Reason, Shape: d.Shape, Value: want.ctx[0] + ":" + want.ctx[1]})
@@ -109,11 +140,10 @@ func ProposeReplay(r *Releve, rank int, corrected string) (Replay, error) {
 		if f.Rank == rank {
 			continue
 		}
-		x, ok := splitXGID(f.Position)
-		if !ok {
-			continue
-		}
+		x, positioned := splitXGID(f.Position)
+		judged := f.Verified || f.Sampled || f.Rejected
 		var fields []string
+		var values []ReplayValue
 		member := false
 		for _, rule := range out.Rules {
 			for _, d := range f.Doubts {
@@ -121,22 +151,64 @@ func ProposeReplay(r *Releve, rank int, corrected string) (Replay, error) {
 					continue
 				}
 				member = true
-				if f.Verified || f.Sampled || f.Rejected {
+				if judged {
 					continue
 				}
-				if field, ok := x.apply(rule, d); ok {
+				v := ReplayValue{Field: rule.Field, Value: rule.Value}
+				if rule.Field == "point" {
+					v.Point = d.Point
+				}
+				if positioned {
+					if field, ok := x.apply(rule, d); ok {
+						fields = append(fields, field)
+						values = append(values, v)
+					}
+				} else if field, ok := laid(f, v); ok {
 					fields = append(fields, field)
+					values = append(values, v)
 				}
 			}
 		}
 		if member {
 			out.Family++
+			if judged {
+				out.Judged++
+			}
 		}
-		if len(fields) > 0 {
-			out.Changes = append(out.Changes, ReplayChange{Rank: f.Rank, From: f.Position, To: x.String(), Fields: fields})
+		if len(fields) == 0 {
+			continue
 		}
+		c := ReplayChange{Rank: f.Rank, From: f.Position, Fields: fields, Source: rank, Values: values}
+		if positioned {
+			c.To = x.String()
+		} else {
+			out.Unread++
+		}
+		out.Changes = append(out.Changes, c)
 	}
 	return out, nil
+}
+
+// laid is the field a value would lay beside an entry with no position:
+// false when its last replay of that field already laid the same value.
+func laid(e Entry, v ReplayValue) (string, bool) {
+	name := v.Field
+	if v.Field == "point" {
+		if v.Point < 1 || v.Point > 24 {
+			return "", false
+		}
+		name = "point " + strconv.Itoa(v.Point)
+	} else if v.Field != "cube" {
+		return "", false
+	}
+	for i := len(e.Replayed) - 1; i >= 0; i-- {
+		for _, w := range e.Replayed[i].Values {
+			if w.Field == v.Field && w.Point == v.Point {
+				return name, w.Value != v.Value
+			}
+		}
+	}
+	return name, true
 }
 
 func appendRule(rs []ReplayRule, r ReplayRule) []ReplayRule {
@@ -149,8 +221,9 @@ func appendRule(rs []ReplayRule, r ReplayRule) []ReplayRule {
 // ApplyReplay writes the changes of a replay, all of them or none: each
 // entry must still hold its From position and no verdict. The entries keep
 // their doubts and certainties, so none becomes sure or verified; one whose
-// context leaves the document's defaults has it to verify. Undo applies the
-// changes inverted (InvertReplay).
+// context leaves the document's defaults has it to verify. Each change
+// leaves its mark on the entry (Entry.Replayed), which an undo takes back:
+// undo applies the changes inverted (InvertReplay).
 func ApplyReplay(r *Releve, changes []ReplayChange) error {
 	at := make(map[int]int, len(r.Entries))
 	for i, e := range r.Entries {
@@ -164,18 +237,35 @@ func ApplyReplay(r *Releve, changes []ReplayChange) error {
 			return fmt.Errorf("%w: rank %d", ErrNoEntry, c.Rank)
 		}
 		e := r.Entries[i]
-		if e.Position != strings.TrimPrefix(c.From, "XGID=") || e.Verified || e.Sampled || e.Rejected {
+		// A relevé may spell its positions with or without the prefix.
+		if strings.TrimPrefix(e.Position, "XGID=") != strings.TrimPrefix(c.From, "XGID=") || e.Verified || e.Sampled || e.Rejected {
 			r.Entries = old
 			return fmt.Errorf("%w: rank %d changed since the replay was proposed", ErrInvalid, c.Rank)
 		}
 		to := strings.TrimPrefix(strings.TrimSpace(c.To), "XGID=")
-		if _, err := ParsePosition(to); err != nil {
-			r.Entries = old
-			return fmt.Errorf("%w: rank %d: %w", ErrInvalid, c.Rank, err)
+		if to != "" || e.Position != "" {
+			if _, err := ParsePosition(to); err != nil {
+				r.Entries = old
+				return fmt.Errorf("%w: rank %d: %w", ErrInvalid, c.Rank, err)
+			}
 		}
 		e.Position = to
-		if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.CoversEntry(e)) {
+		if r.Version >= 2 && to != "" && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.CoversEntry(e)) {
 			e.Context = ContextToVerify
+		}
+		e.Replayed = slices.Clone(e.Replayed)
+		if c.Undo {
+			for j := len(e.Replayed) - 1; j >= 0; j-- {
+				if e.Replayed[j].From == c.Source {
+					e.Replayed = slices.Delete(e.Replayed, j, j+1)
+					break
+				}
+			}
+		} else {
+			e.Replayed = append(e.Replayed, ReplayMark{From: c.Source, Values: slices.Clone(c.Values)})
+		}
+		if len(e.Replayed) == 0 {
+			e.Replayed = nil
 		}
 		r.Entries[i] = e
 	}
@@ -192,7 +282,7 @@ func ApplyReplay(r *Releve, changes []ReplayChange) error {
 func InvertReplay(changes []ReplayChange) []ReplayChange {
 	out := make([]ReplayChange, len(changes))
 	for i, c := range changes {
-		out[i] = ReplayChange{Rank: c.Rank, From: c.To, To: c.From, Fields: c.Fields}
+		out[i] = ReplayChange{Rank: c.Rank, From: c.To, To: c.From, Fields: c.Fields, Source: c.Source, Values: c.Values, Undo: !c.Undo}
 	}
 	return out
 }
@@ -215,6 +305,14 @@ func splitXGID(s string) (xgid, bool) {
 		return xgid{}, false
 	}
 	return xgid{board: []byte(b), ctx: ctx}, true
+}
+
+// boardAt is the board's character on point p, '-' with no board.
+func (x xgid) boardAt(p int) byte {
+	if p < 0 || p >= len(x.board) {
+		return '-'
+	}
+	return x.board[p]
 }
 
 func (x xgid) String() string { return string(x.board) + ":" + strings.Join(x.ctx, ":") }

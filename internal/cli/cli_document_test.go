@@ -431,3 +431,60 @@ func TestCLI_DocumentAdd(t *testing.T) {
 		t.Error("a zone of two numbers was taken")
 	}
 }
+
+// --replay lays the corrected cube on the family, entries with no position
+// included: they are counted, keep no position and carry the value.
+func TestCLI_DocumentVerifyReplayUnread(t *testing.T) {
+	cli, _ := setupCLIWithDB(t)
+	data, err := os.ReadFile("pkg/blunderdb/document/testdata/xg-diagrammes.pdf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pdf := filepath.Join(t.TempDir(), "livre.pdf")
+	if err := os.WriteFile(pdf, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, err := document.AnalyzeFile(pdf, document.AnalyzeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Entries) < 3 {
+		t.Skip("too few entries in the fixture")
+	}
+	shape := "8:" + strings.Repeat("0f", 18)
+	for i := range r.Entries[:3] {
+		e := &r.Entries[i]
+		e.Verified, e.Sampled, e.Rejected, e.Complete = false, false, false, false
+		e.Checkers, e.Context, e.RollRead = document.ToVerify, document.ContextToVerify, false
+		e.Doubts = []capture.Doubt{{Field: "cube", Reason: "a cube is drawn on the bottom side: its value is not read", Shape: shape}}
+	}
+	read := r.Entries[1].Position
+	f := strings.Split(strings.TrimPrefix(read, "XGID="), ":")
+	f[1], f[2] = "1", "1"
+	owned := strings.Join(f, ":")
+	for _, i := range []int{0, 2} {
+		e := &r.Entries[i]
+		e.Position, e.Checkers, e.Context = "", document.Uncertain, document.ContextUncertain
+	}
+	if err := document.WriteFile(document.SidecarPath(pdf), r); err != nil {
+		t.Fatal(err)
+	}
+	out := captureOut(t, cli, func() {
+		if err := cli.Run([]string{"document", "verify", pdf, "--rank", "1", "--position", owned, "--replay"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if !strings.Contains(out, "cube 1:1; 2 of the 2 other entries of the family changed (1 without position, 0 judged") {
+		t.Fatalf("replay over unread entries:\n%s", out)
+	}
+	kept, err := document.LoadSidecar(pdf)
+	if err != nil || kept == nil {
+		t.Fatalf("sidecar: %v", err)
+	}
+	if e := kept.Entries[1]; e.Position != owned || e.Verified || len(e.Replayed) != 1 {
+		t.Errorf("read member: %+v", e)
+	}
+	if e := kept.Entries[2]; e.Position != "" || e.Verified || len(e.Replayed) != 1 || e.Replayed[0].Values[0].Value != "1:1" {
+		t.Errorf("unread member: %+v", e)
+	}
+}

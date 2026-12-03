@@ -215,6 +215,9 @@ type Entry struct {
 	// Rejected is set when a person judged the diagram no position to keep
 	// (a false detection): never imported, whatever the options.
 	Rejected bool `json:"rejected,omitempty"`
+	// Replayed are the replays that changed the entry since it was read, in
+	// order: a person sees where its fields come from until a verdict.
+	Replayed []ReplayMark `json:"replayed,omitempty"`
 }
 
 // Rect is where the diagram sits on its page, as fractions of the page's
@@ -643,6 +646,16 @@ func (r *Releve) validateEntry(e Entry) error {
 	if r := e.Rect; r != nil {
 		if r.X < 0 || r.Y < 0 || r.W <= 0 || r.H <= 0 || r.X+r.W > 1 || r.Y+r.H > 1 {
 			return fmt.Errorf("rect %+v is not inside the page (fractions of its size)", *r)
+		}
+	}
+	for _, m := range e.Replayed {
+		if m.From < 1 || m.From == e.Rank {
+			return fmt.Errorf("replayed from rank %d", m.From)
+		}
+		for _, v := range m.Values {
+			if v.Field != "cube" && (v.Field != "point" || v.Point < 1 || v.Point > 24) {
+				return fmt.Errorf("replayed value %+v: a replay sets a point or the cube", v)
+			}
 		}
 	}
 	if e.Rejected && (e.Verified || e.Sampled) || e.Verified && e.Sampled {

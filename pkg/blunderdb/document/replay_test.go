@@ -155,3 +155,97 @@ func TestProposeReplayCube(t *testing.T) {
 		t.Errorf("a replayed cube is certified: %+v", e)
 	}
 }
+
+// unreadCubeFamily is familyReleve's entries under one cube doubt over the
+// same face, the cube read centred; those of the given indexes keep no
+// position, as a diagram the reader could not read as a legal one.
+func unreadCubeFamily(t *testing.T, unread ...int) (*Releve, []int, string) {
+	t.Helper()
+	r, ranks, _, _ := familyReleve(t)
+	x, _ := splitXGID(r.Entries[ranks[0]-1].Position)
+	x.ctx[0], x.ctx[1] = "1", "1"
+	owned := x.String()
+	for _, k := range ranks {
+		e := &r.Entries[k-1]
+		e.Context = ContextToVerify
+		e.Doubts = []capture.Doubt{{Field: "cube", Reason: "a cube is drawn on the bottom side: its value is not read", Shape: shapeSix}}
+	}
+	for _, i := range unread {
+		e := &r.Entries[ranks[i]-1]
+		e.Position, e.Checkers, e.Context = "", Uncertain, ContextUncertain
+	}
+	if err := r.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	return r, ranks, owned
+}
+
+// A rule is about one field: it holds on an entry whose position was not
+// read, as the corrected one or as a member, and such members count in the
+// family. A member without position keeps the value beside it, still to
+// verify.
+func TestProposeReplayUnreadEntries(t *testing.T) {
+	r, ranks, owned := unreadCubeFamily(t, 0, 2)
+	rp, err := ProposeReplay(r, ranks[0], owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rp.Rules) != 1 || rp.Rules[0].Value != "1:1" {
+		t.Fatalf("an unread corrected entry teaches nothing: rules %+v", rp.Rules)
+	}
+	if rp.Family != 4 || len(rp.Changes) != 4 || rp.Unread != 1 {
+		t.Fatalf("family %d, unread %d, changes %+v; want the 4 others, 1 of them unread", rp.Family, rp.Unread, rp.Changes)
+	}
+	var blank ReplayChange
+	for _, c := range rp.Changes {
+		if c.Source != ranks[0] || len(c.Values) != 1 || c.Values[0].Value != "1:1" {
+			t.Errorf("change %+v names no source or value", c)
+		}
+		if c.Rank == ranks[2] {
+			blank = c
+		}
+	}
+	if blank.From != "" || blank.To != "" || len(blank.Fields) != 1 || blank.Fields[0] != "cube" {
+		t.Fatalf("unread member's change %+v", blank)
+	}
+	if err := ApplyReplay(r, rp.Changes); err != nil {
+		t.Fatal(err)
+	}
+	e := r.Entries[ranks[2]-1]
+	if e.Position != "" || r.StateOf(e) == Sure || len(e.Replayed) != 1 || e.Replayed[0].From != ranks[0] || e.Replayed[0].Values[0].Value != "1:1" {
+		t.Fatalf("unread member after the replay: %+v", e)
+	}
+	if e := r.Entries[ranks[1]-1]; e.Position != owned || r.StateOf(e) == Sure || len(e.Replayed) != 1 {
+		t.Fatalf("read member after the replay: %+v", e)
+	}
+	// Proposed again, the value laid beside the unread entry is not laid twice.
+	if again, _ := ProposeReplay(r, ranks[0], owned); len(again.Changes) != 0 || again.Family != 4 {
+		t.Fatalf("replayed twice: %+v", again)
+	}
+	if err := ApplyReplay(r, InvertReplay(rp.Changes)); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range ranks[1:] {
+		if e := r.Entries[k-1]; len(e.Replayed) != 0 {
+			t.Errorf("undo left a mark on %d: %+v", k, e.Replayed)
+		}
+	}
+	if r.Entries[ranks[1]-1].Position == owned {
+		t.Error("undo left the replayed cube")
+	}
+}
+
+// A member under a person's verdict is of the family, left as judged.
+func TestProposeReplayCountsJudged(t *testing.T) {
+	r, ranks, owned := unreadCubeFamily(t, 0)
+	for _, k := range ranks[1:] {
+		r.Entries[k-1].Verified = true
+	}
+	rp, err := ProposeReplay(r, ranks[0], owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rp.Rules) != 1 || len(rp.Changes) != 0 || rp.Family != 4 || rp.Judged != 4 {
+		t.Fatalf("%+v; want a rule, 0 of 4, 4 judged", rp)
+	}
+}

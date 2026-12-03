@@ -464,7 +464,8 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 			for _, c := range rp.Changes {
 				ranks = append(ranks, c.Rank)
 			}
-			fmt.Fprintf(cli.stdout(), "Replay: %d of the %d other entries of the family changed, to verify: %s\n", len(rp.Changes), rp.Family, joinRanks(ranks))
+			fmt.Fprintf(cli.stdout(), "Replay: %s; %d of the %d other entries of the family changed (%d without position, %d judged left as they are), to verify: %s\n",
+				replayRules(rp.Rules), len(rp.Changes), rp.Family, rp.Unread, rp.Judged, joinRanks(ranks))
 		}
 	}
 	s := document.Summarize(r)
@@ -551,4 +552,17 @@ func joinRanks(ranks []int) string {
 		s[i] = fmt.Sprint(r)
 	}
 	return strings.Join(s, ", ")
+}
+
+// replayRules says what a replay's rules set: "cube 2:1", "figure 6".
+func replayRules(rules []document.ReplayRule) string {
+	parts := make([]string, len(rules))
+	for i, r := range rules {
+		if r.Field == "point" {
+			parts[i] = "figure " + r.Value
+		} else {
+			parts[i] = r.Field + " " + r.Value
+		}
+	}
+	return strings.Join(parts, ", ")
 }

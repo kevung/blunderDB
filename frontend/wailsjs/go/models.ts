@@ -1882,11 +1882,30 @@ export namespace document {
 	        this.h = source["h"];
 	    }
 	}
+	export class ReplayValue {
+	    field: string;
+	    point?: number;
+	    value: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ReplayValue(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.field = source["field"];
+	        this.point = source["point"];
+	        this.value = source["value"];
+	    }
+	}
 	export class ReplayChange {
 	    rank: number;
 	    from: string;
 	    to: string;
 	    fields: string[];
+	    source: number;
+	    values: ReplayValue[];
+	    undo?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ReplayChange(source);
@@ -1898,7 +1917,28 @@ export namespace document {
 	        this.from = source["from"];
 	        this.to = source["to"];
 	        this.fields = source["fields"];
+	        this.source = source["source"];
+	        this.values = this.convertValues(source["values"], ReplayValue);
+	        this.undo = source["undo"];
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class ReplayRule {
 	    field: string;
@@ -1922,6 +1962,8 @@ export namespace document {
 	    rank: number;
 	    rules: ReplayRule[];
 	    family: number;
+	    judged: number;
+	    unread: number;
 	    changes: ReplayChange[];
 	
 	    static createFrom(source: any = {}) {
@@ -1933,6 +1975,8 @@ export namespace document {
 	        this.rank = source["rank"];
 	        this.rules = this.convertValues(source["rules"], ReplayRule);
 	        this.family = source["family"];
+	        this.judged = source["judged"];
+	        this.unread = source["unread"];
 	        this.changes = this.convertValues(source["changes"], ReplayChange);
 	    }
 	
