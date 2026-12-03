@@ -290,10 +290,10 @@
         cursor: not-allowed;
     }
 
-    /* The action buttons are washes, not fills: the accent mixed into the surface, so the row
-       of buttons stays in a narrow range of tones and the accent shows in the border and the
-       ink. Hover and press add points of accent (the danger wash stops at the hover step: its ink would fall under 4.5:1 beyond); the ink holds 4.5:1 in all three states,
-       which themes.test.js computes and primary-button-theme.spec.js measures per theme. */
+    /* The action buttons are washes, not fills: the accent mixed into the surface, so the
+       row of buttons stays in a narrow range of tones and the accent shows in the border
+       and the ink. Hover adds points of accent; the ink holds 4.5:1 in every state, which
+       themes.test.js computes and primary-button-theme.spec.js measures per theme. */
     .modal-footer :global(button.primary) {
         background-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
         border-color: var(--color-primary);
@@ -322,7 +322,10 @@
     }
 
     /* Red belongs to what destroys (delete, forfeit, discard a match), never to Cancel, which
-       stays the neutral button. Same wash as the primary, in the danger colour, with its ink. */
+       stays the neutral button. Same wash as the primary, in the danger colour. Pressing keeps
+       the hover wash and adds an inset ring, so it reads apart from hover without a darker
+       wash that would take the ink under 4.5:1. On a dark scheme the ink is the danger
+       colour pulled towards the text colour, for the same reason. */
     .modal-footer :global(button.danger) {
         background-color: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
         border-color: var(--color-danger);
@@ -330,23 +333,21 @@
         font-weight: 600;
     }
 
-    .modal-footer :global(button.danger:hover:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
-        border-color: var(--color-danger);
-    }
-
+    .modal-footer :global(button.danger:hover:not(:disabled)),
     .modal-footer :global(button.danger:active:not(:disabled)) {
         background-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
     }
 
+    .modal-footer :global(button.danger:active:not(:disabled)) {
+        box-shadow: inset 0 0 0 1px var(--color-danger);
+    }
+
     :global(:root[data-scheme='dark']) .modal-footer :global(button.danger) {
         background-color: color-mix(in srgb, var(--color-danger) 24%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-danger) 50%, var(--color-text));
     }
 
-    :global(:root[data-scheme='dark']) .modal-footer :global(button.danger:hover:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface));
-    }
-
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.danger:hover:not(:disabled)),
     :global(:root[data-scheme='dark']) .modal-footer :global(button.danger:active:not(:disabled)) {
         background-color: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface));
     }
@@ -358,6 +359,7 @@
     :global(:root[data-theme='print']) .modal-footer :global(button.danger:active:not(:disabled)) {
         background-color: var(--color-surface);
         color: var(--color-danger);
+        box-shadow: none;
         border-width: 2px;
         font-weight: 700;
         text-decoration: underline;

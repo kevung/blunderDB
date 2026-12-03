@@ -85,7 +85,9 @@ Néon est écarté.
 Les trois boutons : **neutre** (surface, `--color-control-border`, encre), **principal**
 (`.primary` : lavis de `--color-primary` sur la surface, 14 % en clair et 26 % en sombre, bord
 `--color-primary`, texte encre), **destructif** (`.danger` : lavis de `--color-danger`, 12 % en
-clair et 24 % en sombre, bord et texte `--color-danger`, semi-gras ; survol : lavis +8 points).
+clair et 24 % en sombre, bord et texte `--color-danger`, semi-gras ; survol : lavis +8 points ; appui : lavis du survol et anneau intérieur ; en schéma
+sombre, l'encre est `color-mix(--color-danger 50 %, --color-text)`, car `--color-danger` seul
+tombe sous 4,5:1 sur son lavis).
 Pas d'aplat saturé : la rangée de boutons reste dans une plage de teintes resserrée, l'écart
 passe par le liseré et la couleur du texte (validé sur la planche Composants). Imprimable garde
 son destructif en contour gras souligné.
@@ -238,6 +240,8 @@ du meilleur de la marque et de son liseré.
 | on-primary/primary | 4.6 | 5.3 | 6.2 | 9.1 | 8.9 | 15.1 | 10.7 | 12.6 |
 | danger/surface | 6.5 | 6.5 | 6.7 | 6.9 | 7.2 | 8.1 | 7.9 | 21.0 |
 | on-danger/danger | 6.5 | 6.5 | 6.7 | 8.3 | 8.1 | 9.4 | 7.9 | 21.0 |
+| encre destructif/lavis repos | 5.4 | 5.4 | 5.5 | 5.8 | 6.2 | 6.1 | 6.2 | 15.9 |
+| encre destructif/lavis survol et appui | 4.7 | 4.7 | 4.8 | 4.9 | 5.2 | 5.1 | 5.3 | 13.1 |
 | warning/surface | 5.9 | 5.9 | 6.3 | 8.4 | 8.8 | 11.5 | 10.1 | 12.6 |
 | success/surface | 5.1 | 5.1 | 6.0 | 7.7 | 8.0 | 11.5 | 9.4 | 12.6 |
 | better/surface | 5.8 | 5.8 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
@@ -251,7 +255,6 @@ du meilleur de la marque et de son liseré.
 | control-border/surface-alt | 3.2 | 3.2 | 3.3 | 3.2 | 3.5 | 3.3 | 17.9 | 5.7 |
 | focus/surface | 4.6 | 5.3 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
 | focus/page | 4.1 | 4.8 | 5.5 | 7.9 | 8.4 | 17.0 | 10.7 | 21.0 |
-| danger-hover/on | 7.5 | 7.5 | 7.6 | 9.0 | 8.8 | 10.2 | 9.7 | 20.6 |
 | mark.candidate/halo | 5.2 | 5.2 | 5.2 | 3.6 | 3.6 | 3.6 | 5.2 | 5.2 |
 | mark.candidate/plateau (min) | 3.5 | 3.5 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
 | mark.record/halo | 5.2 | 5.2 | 5.2 | 3.5 | 3.5 | 3.5 | 5.2 | 5.2 |
@@ -271,8 +274,8 @@ du meilleur de la marque et de son liseré.
 
 Migré dans cette étape (styles partagés) :
 
-- **Boutons** des boîtes (`Modal.svelte`) : destructif sur `--color-danger`/`--color-on-danger`,
-  survol dérivé ; `ConfigModal .danger-button` idem.
+- **Boutons** des boîtes (`Modal.svelte`) : principal et destructif en lavis, survol +8 points ;
+  `ConfigModal .danger-button` idem, avec sa variante Imprimable. Fait.
 - **Modales et palette** : voile `--color-overlay`, ombre `--shadow-elevated` (`Modal`,
   `CommandPalette`, `ContextMenu`, liste de la barre d'état).
 - **Focus** : un anneau global `--color-focus` (`style.css`), le sélecteur de réglage le suit.
@@ -281,7 +284,7 @@ Migré dans cette étape (styles partagés) :
 - **Chrome partagé** : poignées de redimensionnement, badge et cadre « Sauf » (`App.svelte`),
   `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
 - **Plateau** : flèches, doutes de capture, case exclue (canvas, `boardScene.js`,
-  `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`), à rendre invisible (zone de clic seule).
+  `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`) : fait, rendu invisible (zone de clic seule).
 - **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
   `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,
   `--border-color`, `--panel-bg`, `--bg-color`, `--color-bg`, `--accent`, `--color-accent` ;

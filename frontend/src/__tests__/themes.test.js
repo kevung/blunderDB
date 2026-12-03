@@ -218,11 +218,14 @@ describe('encre des cartes, infobulle et liseré', () => {
                 '--color-primary': dark ? [26, 34, 42] : [14, 22, 30],
                 '--color-danger': dark ? [24, 32, 32] : [12, 20, 20]
             };
-            const ink = { '--color-primary': '--color-text', '--color-danger': '--color-danger' };
+            const ink = {
+                '--color-primary': theme.ui['--color-text'],
+                '--color-danger': dark ? mix(theme.ui['--color-danger'], 50, theme.ui['--color-text']) : theme.ui['--color-danger']
+            };
             for (const [token, shares] of Object.entries(states)) {
                 for (const share of shares) {
                     const ground = mix(theme.ui[token], share, theme.ui['--color-surface']);
-                    expect(contrast(theme.ui[ink[token]], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                    expect(contrast(ink[token], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
                 }
             }
         });

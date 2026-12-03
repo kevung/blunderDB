@@ -1190,6 +1190,33 @@
 
     :global(:root[data-scheme='dark']) .danger-button {
         background: color-mix(in srgb, var(--color-danger) 24%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-danger) 50%, var(--color-text));
+    }
+
+    .danger-button:hover:not(:disabled),
+    .danger-button:active:not(:disabled) {
+        background: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .danger-button:hover:not(:disabled),
+    :global(:root[data-scheme='dark']) .danger-button:active:not(:disabled) {
+        background: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface));
+    }
+
+    .danger-button:active:not(:disabled) {
+        box-shadow: inset 0 0 0 1px var(--color-danger);
+    }
+
+    /* Black and white on paper: outline, bold, underlined, as in Modal. */
+    :global(:root[data-theme='print']) .danger-button,
+    :global(:root[data-theme='print']) .danger-button:hover:not(:disabled),
+    :global(:root[data-theme='print']) .danger-button:active:not(:disabled) {
+        background: var(--color-surface);
+        color: var(--color-danger);
+        box-shadow: none;
+        border-width: 2px;
+        font-weight: 700;
+        text-decoration: underline;
     }
 
     .setting-note {
