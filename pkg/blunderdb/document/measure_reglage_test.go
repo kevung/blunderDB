@@ -63,6 +63,9 @@ func TestMeasureContextOnPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if measureBoardFont(t, rd, pages, out) {
+		return
+	}
 	// BLUNDERDB_MEASURE_DUMP, when set, is a tuning page written as PNG
 	// beside the output, as the reader sees it: where a calibration's
 	// gestures are measured from.
@@ -151,6 +154,64 @@ func TestMeasureContextOnPages(t *testing.T) {
 	}
 	_ = enc.Encode(count)
 	t.Log(fmt.Sprint(count))
+}
+
+// measureBoardFont reads a book drawn with a board font (eXtreme Gammon's or
+// Snowie's) on its tuning pages only, as AnalyzePDF reads every page: a
+// held-out page's glyphs are never decoded. It reports false, writing
+// nothing, when no tuning page draws a diagram that way, so the book is read
+// from its images.
+func measureBoardFont(t *testing.T, rd *pdf.Reader, pages []int, out string) bool {
+	t.Helper()
+	sr := newSnowieRead(t.Context())
+	var entries []Entry
+	unread := map[string]bool{}
+	for _, n := range pages {
+		page, err := rd.Page(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gs, err := rd.Glyphs(page)
+		if err != nil {
+			continue
+		}
+		gs = visibleGlyphs(gs)
+		es, _ := readPage(gs, page)
+		if len(es) == 0 {
+			var names []string
+			es, _, names, err = readSnowiePage(gs, page, sr)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range names {
+				unread[f] = true
+			}
+		}
+		for _, e := range es {
+			e.Rank, e.Page = len(entries)+1, n
+			entries = append(entries, e)
+		}
+	}
+	if len(entries) == 0 && len(unread) == 0 {
+		return false
+	}
+	f, err := os.Create(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	enc := json.NewEncoder(f)
+	rel := &Releve{Format: Format, Version: Version}
+	count := map[string]int{"diagrams": len(entries), "unread fonts": len(unread)}
+	for _, e := range entries {
+		st := rel.StateOf(e)
+		count["entries "+string(st)]++
+		_ = enc.Encode(map[string]any{"page": e.Page, "rect": e.Rect, "entry": st, "position": e.Position,
+			"entryContext": e.Context, "doubts": e.Doubts, "complete": e.Complete, "vector": true})
+	}
+	_ = enc.Encode(count)
+	t.Log(fmt.Sprint(count))
+	return true
 }
 
 // pickedScans are some pages of a PDF, renumbered from 0 in their order.
