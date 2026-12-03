@@ -3293,7 +3293,6 @@
         "awaitAnswer": "Il Bot raddoppia: accettare o rifiutare?",
         "take": "Accetta",
         "pass": "Rifiuta",
-        "validate": "Convalida",
         "resign": "Abbandona la partita",
         "resignConfirm": "Abbandonare la partita per {n} punto/i?",
         "pause": "Metti in pausa",

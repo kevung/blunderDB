@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -18,7 +18,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -904,18 +904,24 @@ msgid "Clic sur les dés (coup en cours)"
 msgstr "Щелчок по костям (ход в процессе)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
+msgid ""
+"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"intervertir les dés restant à jouer."
 msgstr ""
-"Завершённый ход: подтвердить его. Иначе: поменять местами кости, которые "
-"ещё предстоит сыграть."
+"Завершённый ход (кубики обведены ореолом): подтвердить его. Иначе: "
+"поменять местами кубики, которые ещё предстоит сыграть."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
 msgstr "Щелчок правой кнопкой по доске (ход в процессе)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
-msgstr "Вернуть все сыгранные шашки; если ни одной не сыграно, открыть меню Дуэли."
+msgid ""
+"Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans "
+"effet sur un double)."
+msgstr ""
+"Вернуть все сыгранные шашки; если ни одна шашка не сыграна, поменять "
+"кубики местами (на дубле без эффекта)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit hors du plateau, ou hors de son coup"

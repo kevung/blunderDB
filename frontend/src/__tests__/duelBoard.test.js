@@ -118,13 +118,18 @@ describe('canValidateMove', () => {
 });
 
 describe('boardContext', () => {
-    test('on the board during the move: takes it back; with nothing played, the menu (the dice swap by a click on them)', () => {
+    test('on the board during the move: takes it back; with nothing played, swaps the dice', () => {
         const play = newPlay(opening, plays31);
-        expect(boardContext(ctx(play), { kind: 'point', point: 13 })).toEqual({ type: 'menu' });
-        expect(boardContext(ctx(play), { kind: 'none' })).toEqual({ type: 'menu' });
+        expect(boardContext(ctx(play), { kind: 'point', point: 13 })).toEqual({ type: 'swap' });
+        expect(boardContext(ctx(play), { kind: 'none' })).toEqual({ type: 'swap' });
         const moved = playClickedChecker(play, 8, [3, 1]);
         expect(boardContext(ctx(moved), { kind: 'point', point: 13 })).toEqual({ type: 'reset' });
         expect(boardContext(ctx(moved), { kind: 'none' })).toEqual({ type: 'reset' });
+    });
+
+    test('a double has nothing to swap', () => {
+        const double = { ...opening, dice: [3, 3] };
+        expect(boardContext(ctx(newPlay(double, plays31), { awaiting: { side: 0, kind: 'move', position: double } }), { kind: 'point', point: 13 })).toEqual({ type: 'none' });
     });
 
     test('outside the frame, or at any other moment: the Duel’s menu', () => {

@@ -6,7 +6,7 @@
     import { rollPreviewStore } from '../stores/mapStore.js';
     import { isResponseCubeAction } from '../utils/cubeAction.js';
     import { parseMoveNotation, mirrorPosition, boardMetrics } from '../utils/boardGeometry.js';
-    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame } from '../utils/boardScene.js';
+    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame } from '../utils/boardScene.js';
     import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
     import { attachBoardInteractions } from '../utils/boardInteractions.js';
     import { resetBoard, resetEvalBoard, startingBoard as startingBoardFor } from '../services/boardReset.js';
@@ -70,6 +70,8 @@
     // Le milieu de la moitié droite du damier, depuis le centre du conteneur : la confirmation du
     // videau d'un Duel s'y pose, là où se lancent les dés.
     let promptAnchor = $state({ dx: 0, dy: 0 });
+    // The dice as drawn, from the centre of the container: the halo of a finished move follows it.
+    let diceBox = $state({ dx: 0, dy: 0, w: 0, h: 0 });
     /** @type {(() => void) | null} */
     let unsubscribeBoardRedrawTriggers = null;
     /** @type {(() => void) | null} */
@@ -532,6 +534,9 @@
         const dx = geom.originX + geom.boardWidth / 4 - width / 2;
         const dy = geom.originY - height / 2;
         if (dx !== promptAnchor.dx || dy !== promptAnchor.dy) promptAnchor = { dx, dy };
+        const frame = diceFrame(geom, boardCfg, position.player_on_roll);
+        const box = { dx: frame.cx - width / 2, dy: frame.cy - height / 2, w: frame.w, h: frame.h };
+        if (box.dx !== diceBox.dx || box.dy !== diceBox.dy || box.w !== diceBox.w || box.h !== diceBox.h) diceBox = box;
         // `mirrored` convertit un point absolu, `flip` un point de notation (boardOrientation.js).
         const flip = isPlayer2Perspective(position);
         logger.log('drawBoard', width, height, 'decision_type:', position.decision_type);
@@ -567,7 +572,7 @@
         </span>
     {/if}
     {#if $duelHoldsBoardStore}
-        <DuelBoardPrompt anchor={promptAnchor} />
+        <DuelBoardPrompt anchor={promptAnchor} dice={diceBox} />
     {/if}
     <ElsewhereSwap />
     {#if boardMenu}

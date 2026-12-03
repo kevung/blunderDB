@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -914,20 +914,24 @@ msgid "Clic sur les dés (coup en cours)"
 msgstr "Clic en los dados (jugada en curso)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
+msgid ""
+"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"intervertir les dés restant à jouer."
 msgstr ""
-"Jugada completa: validarla. Si no: invertir los dados que quedan por "
-"jugar."
+"Jugada completa (los dados están rodeados por un halo): validarla. Si no:"
+" intercambiar los dados que quedan por jugar."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
 msgstr "Clic derecho en el tablero (jugada en curso)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
+msgid ""
+"Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans "
+"effet sur un double)."
 msgstr ""
-"Recuperar todas las fichas jugadas; sin ficha jugada, abrir el menú del "
-"Duelo."
+"Recuperar todas las fichas jugadas; sin ficha jugada, intercambiar los "
+"dados (sin efecto en un doble)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit hors du plateau, ou hors de son coup"

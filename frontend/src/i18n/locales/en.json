@@ -3293,7 +3293,6 @@
         "awaitAnswer": "The Bot doubles: take or pass?",
         "take": "Take",
         "pass": "Pass",
-        "validate": "Validate",
         "resign": "Resign the game",
         "resignConfirm": "Resign the game for {n} point(s)?",
         "pause": "Pause match",

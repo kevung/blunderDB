@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -837,16 +837,20 @@ msgid "Clic sur les dés (coup en cours)"
 msgstr "ダイスをクリック（手の途中）"
 
 #: ../../source/raccourcis.rst:1
-msgid "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
-msgstr "手が完成していれば確定する。そうでなければ、まだ使っていないダイスを入れ替える。"
+msgid ""
+"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"intervertir les dés restant à jouer."
+msgstr "手が完成しているとき（ダイスが光の輪で囲まれます）：確定します。そうでなければ：まだ使っていないダイスを入れ替えます。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
 msgstr "盤面を右クリック（手の途中）"
 
 #: ../../source/raccourcis.rst:1
-msgid "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
-msgstr "動かしたチェッカーをすべて戻す。動かしていなければ、デュエルのメニューを開く。"
+msgid ""
+"Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans "
+"effet sur un double)."
+msgstr "動かしたチェッカーをすべて元に戻します。チェッカーをまだ動かしていなければ、ダイスを入れ替えます（ゾロ目では効果なし）。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit hors du plateau, ou hors de son coup"

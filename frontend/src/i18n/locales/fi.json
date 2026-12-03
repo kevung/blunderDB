@@ -3293,7 +3293,6 @@
         "awaitAnswer": "Botti tuplaa: ota vastaan vai luovuta?",
         "take": "Ota vastaan",
         "pass": "Luovuta",
-        "validate": "Vahvista",
         "resign": "Luovuta peli",
         "resignConfirm": "Luovutetaanko peli {n} pisteellä?",
         "pause": "Tauota ottelu",

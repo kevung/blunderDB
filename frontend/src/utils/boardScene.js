@@ -591,6 +591,22 @@ export function drawDice(two, geom, cfg, position, used = null) {
 }
 
 /**
+ * The rectangle that holds both dice as drawn, in drawing coordinates: centre, width, height,
+ * padded by a fraction of a die.
+ *
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ * @param {number} playerOnRoll
+ * @returns {{ cx: number, cy: number, w: number, h: number }}
+ */
+export function diceFrame(geom, cfg, playerOnRoll) {
+    const { diceSize, diceGap, diceX, diceY } = sideLayout(geom, cfg, playerOnRoll);
+    const pad = 0.2 * diceSize;
+    const span = 2 * diceSize + diceGap;
+    return { cx: diceX + (diceSize + diceGap) / 2, cy: diceY, w: span + 2 * pad, h: diceSize + 2 * pad };
+}
+
+/**
  * The score label for one player: away count, crawford, post-crawford or money.
  *
  * @param {number} score

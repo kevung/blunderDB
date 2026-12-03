@@ -99,14 +99,17 @@ describe('the board’s gestures reach the Arbiter', () => {
         expect(PlayDuel).toHaveBeenCalledWith(4, 7, { side: 0, kind: 'double' });
     });
 
-    test('checkers move on the board, a right click takes them back, then opens the menu', () => {
+    test('checkers move on the board, a right click takes them back, then swaps the dice; the menu stays outside', () => {
         open({ side: 0, kind: 'move', position: opening });
         quizPlayStore.set(newPlay(opening, plays));
         duelBoardPress({ kind: 'point', point: 8 });
         expect(/** @type {any} */ (get(quizPlayStore)).steps).toHaveLength(1);
         expect(duelBoardContextMenu({ kind: 'point', point: 13 })).toBe(false);
         expect(/** @type {any} */ (get(quizPlayStore)).steps).toHaveLength(0);
-        expect(duelBoardContextMenu({ kind: 'point', point: 13 })).toBe(true);
+        expect(duelBoardContextMenu({ kind: 'point', point: 13 })).toBe(false);
+        expect(/** @type {any} */ (get(quizPlayStore)).swapped).toBe(true);
+        expect(duelBoardContextMenu({ kind: 'point', point: 13 })).toBe(false);
+        expect(/** @type {any} */ (get(quizPlayStore)).swapped).toBe(false);
         // Outside the frame: the menu.
         expect(duelBoardContextMenu({ kind: 'outside' })).toBe(true);
     });
@@ -194,7 +197,7 @@ describe('DuelBoardPrompt', () => {
         expect(PlayDuel).toHaveBeenCalledWith(4, 7, { side: 0, kind: 'take' });
     });
 
-    test('a cube decision is set at the anchor, the validation keeps its corner', async () => {
+    test('a cube decision is set at the anchor', async () => {
         open({ side: 0, kind: 'answer', position: opening });
         const { getByTestId, component } = render(DuelBoardPrompt, { props: { anchor: { dx: 120, dy: -30 } } });
         await tick();
@@ -203,14 +206,6 @@ describe('DuelBoardPrompt', () => {
         expect(box.getAttribute('style')).toContain('calc(50% + 120px)');
         expect(box.getAttribute('style')).toContain('30px');
         expect(component).toBeDefined();
-        cleanup();
-        open({ side: 0, kind: 'move', position: opening });
-        quizPlayStore.set(newPlay(opening, plays));
-        const second = render(DuelBoardPrompt, { props: { anchor: { dx: 120, dy: -30 } } });
-        duelBoardPress({ kind: 'point', point: 8 });
-        duelBoardPress({ kind: 'point', point: 6 });
-        await tick();
-        expect(second.getByTestId('duel-board-prompt').classList.contains('centred')).toBe(false);
     });
 
     test('double or cancel once the cube is clicked; nothing before', async () => {
@@ -225,16 +220,24 @@ describe('DuelBoardPrompt', () => {
         expect(PlayDuel).not.toHaveBeenCalled();
     });
 
-    test('a finished move offers its validation', async () => {
+    test('a finished move rings the dice with a halo, no button, nothing written on the board', async () => {
         open({ side: 0, kind: 'move', position: opening });
         quizPlayStore.set(newPlay(opening, plays));
-        const { queryByTestId } = render(DuelBoardPrompt);
+        const { queryByTestId, getByTestId, container } = render(DuelBoardPrompt, { props: { dice: { dx: 10, dy: -20, w: 90, h: 50 } } });
         await tick();
-        expect(queryByTestId('duel-validate')).toBeNull();
+        expect(queryByTestId('duel-dice-halo')).toBeNull();
         duelBoardPress({ kind: 'point', point: 8 });
         duelBoardPress({ kind: 'point', point: 6 });
         await tick();
-        expect(queryByTestId('duel-validate')).not.toBeNull();
+        const halo = getByTestId('duel-dice-halo');
+        expect(halo.getAttribute('style')).toContain('calc(50% + 10px)');
+        expect(halo.getAttribute('style')).toContain('width: 90px');
+        expect(halo.getAttribute('title')).toBe('Validate the move (Enter, or click the dice)');
+        expect(queryByTestId('duel-validate')).toBeNull();
+        expect(queryByTestId('duel-board-prompt')).toBeNull();
+        expect(container.textContent?.trim()).toBe('');
+        await fireEvent.click(halo);
+        expect(PlayDuel).toHaveBeenCalledWith(4, 7, expect.objectContaining({ side: 0, kind: 'move' }));
     });
 });
 

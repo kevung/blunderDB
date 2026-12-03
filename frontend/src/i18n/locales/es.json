@@ -3293,7 +3293,6 @@
         "awaitAnswer": "El Bot dobla: ¿aceptar o rechazar?",
         "take": "Aceptar",
         "pass": "Rechazar",
-        "validate": "Validar",
         "resign": "Abandonar la partida",
         "resignConfirm": "¿Abandonar la partida por {n} punto(s)?",
         "pause": "Pausar el match",

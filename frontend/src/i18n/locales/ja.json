@@ -3293,7 +3293,6 @@
         "awaitAnswer": "ボットがダブル：テイクかパスか？",
         "take": "テイク",
         "pass": "パス",
-        "validate": "確定",
         "resign": "ゲームを投了",
         "resignConfirm": "{n}ポイントでゲームを投了しますか？",
         "pause": "マッチを一時停止",

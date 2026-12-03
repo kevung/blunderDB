@@ -11,15 +11,16 @@
     import { humanSide } from '../services/duel.js';
     import { boardPrompt } from '../services/duelBoard.js';
     import { completedPlay } from '../services/quizPlay.js';
-    import { decide, confirmDouble, cancelDouble, validateMove } from '../services/duelService.js';
+    import { decide, confirmDouble, cancelDouble, validateMove, duelBoardContextMenu } from '../services/duelService.js';
 
     /**
      * `anchor`: the centre of the board's right half, in pixels from the centre of the board's
      * container (Board.svelte measures it from the drawing's own geometry, so it follows the
      * resizing and the orientation).
-     * @type {{ anchor?: { dx: number, dy: number } }}
+     * `dice`: the frame of the two dice, same origin, same source.
+     * @type {{ anchor?: { dx: number, dy: number }, dice?: { dx: number, dy: number, w: number, h: number } }}
      */
-    let { anchor = { dx: 0, dy: 0 } } = $props();
+    let { anchor = { dx: 0, dy: 0 }, dice = { dx: 0, dy: 0, w: 0, h: 0 } } = $props();
 
     let ctx = $derived({
         awaiting: $duelStore?.state && !$duelStore.state.ended ? ($duelStore.state.awaiting ?? null) : null,
@@ -32,15 +33,24 @@
     let complete = $derived(!prompt && ctx.awaiting?.kind === 'move' && ctx.awaiting.side === ctx.human && !ctx.animating && !!ctx.play && !!completedPlay(ctx.play));
 </script>
 
-{#if prompt || complete}
-    <div
-        class="duel-board-prompt"
-        class:centred={!!prompt}
-        style={prompt ? `left: calc(50% + ${anchor.dx}px); top: calc(50% + ${anchor.dy}px);` : undefined}
-        role="group"
-        aria-label={$t('duel.gestures')}
-        data-testid="duel-board-prompt"
-    >
+{#if complete}
+    <button
+        type="button"
+        class="dice-halo"
+        style="left: calc(50% + {dice.dx}px); top: calc(50% + {dice.dy}px); width: {dice.w}px; height: {dice.h}px;"
+        title={$t('duel.board.validateHint')}
+        aria-label={$t('duel.board.validateHint')}
+        data-testid="duel-dice-halo"
+        onclick={validateMove}
+        oncontextmenu={(event) => {
+            event.preventDefault();
+            duelBoardContextMenu({ kind: 'none' });
+        }}
+    ></button>
+{/if}
+
+{#if prompt}
+    <div class="duel-board-prompt centred" style="left: calc(50% + {anchor.dx}px); top: calc(50% + {anchor.dy}px);" role="group" aria-label={$t('duel.gestures')} data-testid="duel-board-prompt">
         {#if prompt === 'double'}
             <span class="question">{$t('duel.board.doubleQuestion')}</span>
             <button type="button" class="primary" data-testid="duel-confirm-double" onclick={confirmDouble}>{$t('duel.double')}</button>
@@ -49,8 +59,6 @@
             <span class="question">{$t('duel.awaitAnswer')}</span>
             <button type="button" class="primary" data-testid="duel-take" onclick={() => decide('take')}>{$t('duel.take')}</button>
             <button type="button" data-testid="duel-pass" onclick={() => decide('pass')}>{$t('duel.pass')}</button>
-        {:else}
-            <button type="button" class="primary" data-testid="duel-validate" title={$t('duel.board.validateHint')} onclick={validateMove}>{$t('duel.validate')}</button>
         {/if}
     </div>
 {/if}
@@ -58,9 +66,6 @@
 <style>
     .duel-board-prompt {
         position: absolute;
-        left: 50%;
-        bottom: 8px;
-        transform: translateX(-50%);
         display: flex;
         align-items: center;
         gap: 0.5em;
@@ -72,11 +77,41 @@
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
+    /* The finished move: a rounded outline around both dice, breathing; a click validates. */
+    .dice-halo {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        box-sizing: border-box;
+        padding: 0;
+        border: 3px solid var(--color-primary);
+        border-radius: 12px;
+        background: transparent;
+        cursor: pointer;
+        z-index: 4;
+        animation: dice-halo-breath 1.8s ease-in-out infinite;
+    }
+
+    @keyframes dice-halo-breath {
+        0%,
+        100% {
+            box-shadow: 0 0 4px 0 var(--color-primary);
+            opacity: 0.65;
+        }
+        50% {
+            box-shadow: 0 0 14px 3px var(--color-primary);
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dice-halo {
+            animation: none;
+            box-shadow: 0 0 8px 1px var(--color-primary);
+        }
+    }
+
     /* A cube decision sits in the middle of the right half, where the dice are usually thrown. */
     .duel-board-prompt.centred {
-        left: 75%;
-        bottom: auto;
-        top: 50%;
         transform: translate(-50%, -50%);
         flex-wrap: wrap;
         justify-content: center;

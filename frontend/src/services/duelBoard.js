@@ -77,16 +77,17 @@ export function canValidateMove(ctx) {
 
 /**
  * A right click: on the board during the player's move it takes back the steps played; with
- * nothing played, anywhere else, and at any other moment, the Duel's menu. The dice swap by a
- * click on them, not here (ADR-0086 §8).
+ * nothing played it swaps the dice (a double has nothing to swap: nothing happens); outside the
+ * frame, or at any other moment, the Duel's menu.
  * @param {DuelBoardContext} ctx
  * @param {BoardHit} hit
- * @returns {{ type: 'menu'|'reset' }}
+ * @returns {{ type: 'menu'|'reset'|'swap'|'none' }}
  */
 export function boardContext(ctx, hit) {
     const onBoard = hit.kind === 'point' || hit.kind === 'none';
     if (!onBoard || !isMine(ctx) || ctx.prompt || ctx.awaiting.kind !== 'move' || !ctx.play) return { type: 'menu' };
-    return boardRightClick(ctx.play) === 'reset' ? { type: 'reset' } : { type: 'menu' };
+    if (boardRightClick(ctx.play) === 'reset') return { type: 'reset' };
+    return diceClick(ctx.play, drawnDice(ctx)) === 'swap' ? { type: 'swap' } : { type: 'none' };
 }
 
 /**

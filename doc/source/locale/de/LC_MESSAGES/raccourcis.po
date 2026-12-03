@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -924,20 +924,24 @@ msgid "Clic sur les dés (coup en cours)"
 msgstr "Klick auf die Würfel (Zug läuft)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
+msgid ""
+"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"intervertir les dés restant à jouer."
 msgstr ""
-"Vollständiger Zug: ihn bestätigen. Sonst: die noch zu spielenden Würfel "
-"vertauschen."
+"Vollständiger Zug (die Würfel sind von einem Lichtkranz umgeben): "
+"bestätigen. Sonst: die noch zu spielenden Würfel vertauschen."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
 msgstr "Rechtsklick auf das Brett (Zug läuft)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
+msgid ""
+"Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans "
+"effet sur un double)."
 msgstr ""
-"Alle gespielten Steine zurücknehmen; ohne gespielten Stein das Duell-Menü"
-" öffnen."
+"Alle gespielten Steine zurücknehmen; ohne gespielten Stein die Würfel "
+"vertauschen (bei einem Pasch wirkungslos)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit hors du plateau, ou hors de son coup"

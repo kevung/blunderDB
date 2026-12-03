@@ -178,8 +178,8 @@ Duel au plateau
    "Clic sur le videau (avant le lancer)", "Proposer de doubler ; « Doubler » ou « Annuler » confirme sur le plateau."
    "Clic sur un pion", "Le jouer aussitôt avec le dé de gauche encore libre, ou avec l'autre si celui-ci ne peut pas le jouer. Un dé joué est grisé ; le coup complet grise tous les dés."
    "Glisser un pion", "Le jouer vers le point où il est lâché, si un coup légal le permet."
-   "Clic sur les dés (coup en cours)", "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
-   "Clic droit sur le plateau (coup en cours)", "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
+   "Clic sur les dés (coup en cours)", "Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : intervertir les dés restant à jouer."
+   "Clic droit sur le plateau (coup en cours)", "Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans effet sur un double)."
    "Clic droit hors du plateau, ou hors de son coup", "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 
 .. _raccourcis_vues:
