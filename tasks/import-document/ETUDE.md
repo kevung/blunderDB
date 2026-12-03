@@ -18,6 +18,26 @@ Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagra
 0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
 (OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
 
+Branche `fix/doc-sortis` (#1051, À REPRENDRE, 2026-12-03, a02d36d89, non fusionnée). Constat : les
+« videaux » de Magriel 1976 et Magriel-Roberts sont des pions sortis en lettres X (ou O) empilés à
+côté du cadre ; chaque lettre seule a de l'encre dans ses quatre coins, donc passe pour un carré.
+Piste « refuser là où le lecteur compte des pions sortis » jugée insuffisante : dans ces livres les
+colonnes en lettres sont souvent non lues, le compte (15 − dessinés) ne dit rien ; et un vrai
+videau se tient à côté d'un joueur qui a des sortis (Endgame, valeur 2 lue). Correctif structurel :
+`sidesDrawn` (part la plus faible des quatre côtés, tiers médians, encrée ; seuil à mi-chemin entre
+le gris le plus foncé du carré et le papier autour) ; `offMarks` écarte un carré de côté (pas
+`middle`) sans valeur lue, sans face nue et à côtés < 0,5, et le nomme en doute `checkers`
+(« marks are drawn beside the board… not counted »), jamais en doute de videau. Relevé de
+`sidesDrawn` (pages de réglage) : X/O de Magriel 0,0-0,35, vrais videaux Magriel ≈ 0,9 ;
+Masterclass et Endgame ont des vrais videaux sous 0,5, tous à valeur lue, donc gardés.
+Test rouge puis vert : `TestSyntheticOffBeside` (synthétique, lettres X à côté du champ).
+Mesure contre main 6e62627fd (`detection/drive_sortis.sh`, passes `avant_s`/`apres_s`,
+`cube_sortis.py`), INTERROMPUE après 2 livres : Robertie identique (256 lus, 103 doutes, 0 marque) ;
+Magriel-Roberts doutes de videau 12 → 2 (les 2 restants : p. 397, face nue au milieu), 10 marques
+nommées, 0 sûre perdue/changée, 0 état ni position changés. Reste : relancer `drive_sortis.sh`
+(les 16 autres livres), vérifier à l'œil les 10 + Magriel 1976 (`cube_sortis.json`), et qu'aucun
+vrai videau ne disparaisse (colonne `lus`).
+
 Branche `feat/doc-detection` (#1046, en cours, 2026-12-03). Diagnostic page par page des 19
 manqués cités (réglage seulement, `TestDiagnoseLocate` dessine les composantes et leur rejet ;
 banc `~/bkgm/bancs/import-document/mesure/detection/`) : deux causes, aucune propre à un livre.
