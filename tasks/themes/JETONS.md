@@ -287,6 +287,14 @@ Migré dans cette étape (styles partagés) :
   `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
 - **Plateau** : flèches, doutes de capture, case exclue (canvas, `boardScene.js`,
   `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`) : fait, rendu invisible (zone de clic seule).
+- **Transcription et vidéo** : fait. La zone de dépôt du lecteur (`VideoStage .veil-half.lit`)
+  suit `--color-primary`. Le reste est posé sur une image ou sur le noir du théâtre, pas sur une
+  surface du thème, et garde des couleurs fixes (exceptions) : le fond noir du théâtre et du
+  dock (`TranscriptionTheatre`, `VideoDock`, `.mode-badge.dark`), l'encre blanche et les voiles
+  noirs ou blancs translucides des pastilles posées sur l'image (`VideoPane`, `VideoDock`,
+  `VideoStage .video-stage-grip`, `VideoCalibration` : boutons et vitesse), et les repères de
+  calibration tracés sur l'image (jaune, orange, cyan, contour noir et blanc de
+  `VideoCalibration`) : aucune teinte de thème ne tient sur toutes les images.
 - **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
   `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,
   `--border-color`, `--panel-bg`, `--bg-color`, `--color-bg`, `--accent`, `--color-accent` ;

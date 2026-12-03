@@ -222,8 +222,8 @@
         background: rgb(0 0 0 / 0.15);
     }
     .veil-half.lit {
-        background: rgb(80 140 255 / 0.35);
-        border-color: rgb(80 140 255);
+        background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+        border-color: var(--color-primary);
     }
     .video-stage {
         position: relative;
