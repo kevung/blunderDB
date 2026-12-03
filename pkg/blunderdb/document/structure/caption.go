@@ -396,9 +396,9 @@ func captionTexts(ln []captionWord, figures []template) []Word {
 }
 
 // rollTail finds where a caption's line states a roll not read: after
-// "play", "plays", "rolls" or "rolled", the line ends on two glyphs, in one
-// word or two (a typeface may space the figures of "11" as widely as two
-// words), and they do not read as a roll. It gives the index of that tag
+// "play", "plays", "rolls" or "rolled", the line ends on two glyphs (its
+// full stop aside, isStop), in one word or two (a typeface may space the
+// figures of "11" as widely as two words), and they do not read as a roll. It gives the index of that tag
 // and the two glyphs, or no glyph.
 func rollTail(ln []captionWord, ws []Word) (int, []captionGlyph) {
 	n := len(ln)
@@ -414,11 +414,27 @@ func rollTail(ln []captionWord, ws []Word) (int, []captionGlyph) {
 		for _, w := range ln[t+1:] {
 			gs = append(gs, w.glyphs...)
 		}
+		if len(gs) == 3 && isStop(gs[2], gs[:2]) {
+			gs = gs[:2]
+		}
 		if len(gs) == 2 {
 			return t, gs
 		}
 	}
 	return 0, nil
+}
+
+// isStop tells whether a glyph ending a line is its full stop, drawn too
+// big to be dropped as a mark (lineWords) at a low resolution: under half
+// the height of the figures before it and no wider than they are, sitting
+// on their baseline.
+func isStop(g captionGlyph, figs []captionGlyph) bool {
+	for _, f := range figs {
+		if 2*(g.y1-g.y0) > f.y1-f.y0 || g.x1-g.x0 > f.x1-f.x0 || 2*g.y1 < f.y0+f.y1 {
+			return false
+		}
+	}
+	return true
 }
 
 // captionRollWords reads a caption's line word by word (captionText), then

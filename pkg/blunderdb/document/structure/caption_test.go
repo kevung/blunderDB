@@ -242,3 +242,21 @@ func TestCaptionRollSpaced(t *testing.T) {
 		}
 	}
 }
+
+// TestIsStop: a small glyph on the figures' baseline ends the line as its
+// full stop; a glyph as tall as a figure, or raised, does not.
+func TestIsStop(t *testing.T) {
+	figs := []captionGlyph{{x0: 0, y0: 0, x1: 12, y1: 19}, {x0: 14, y0: 0, x1: 26, y1: 19}}
+	for _, c := range []struct {
+		g    captionGlyph
+		stop bool
+	}{
+		{captionGlyph{x0: 28, y0: 13, x1: 34, y1: 19}, true},
+		{captionGlyph{x0: 28, y0: 0, x1: 34, y1: 19}, false},
+		{captionGlyph{x0: 28, y0: 0, x1: 34, y1: 6}, false},
+	} {
+		if got := isStop(c.g, figs); got != c.stop {
+			t.Errorf("%+v: stop %v", c.g, got)
+		}
+	}
+}
