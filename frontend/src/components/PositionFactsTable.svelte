@@ -212,12 +212,12 @@
     }
 
     .player-indicator.bottom {
-        background: #333;
-        border: 1px solid #555;
+        background: var(--color-text);
+        border: 1px solid var(--color-control-border);
     }
 
     .player-indicator.top {
-        background: #fff;
-        border: 1px solid #999;
+        background: var(--color-surface);
+        border: 1px solid var(--color-control-border);
     }
 </style>
