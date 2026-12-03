@@ -276,7 +276,7 @@
     }
 
     .checker-table tr.played {
-        background-color: var(--color-selection) !important;
+        background-color: var(--color-played) !important;
     }
 
     .checker-table tr.played.selected {

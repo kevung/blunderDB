@@ -138,7 +138,7 @@
 
     /* `played` = background, `best` = weight and colour: both can show (ADR-0020). */
     tbody tr.played td {
-        background-color: var(--color-selection);
+        background-color: var(--color-played);
     }
 
     tbody tr.best td {

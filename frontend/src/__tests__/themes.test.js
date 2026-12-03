@@ -272,3 +272,25 @@ describe('texte posé sur un aplat de carte', () => {
         });
     }
 });
+
+describe("pastilles de régime de l'évaluation et ligne du coup joué", () => {
+    for (const [name, theme] of Object.entries(THEMES)) {
+        const ui = theme.ui;
+        // Miroir de `.badge-*` d'EvalPanel : lavis de 12 % de l'accent, texte à 80 % de l'accent dans l'encre.
+        test(`${name} : le texte des pastilles tient 4,5:1 sur son lavis`, () => {
+            for (const token of ['--color-success', '--color-warning', '--color-primary']) {
+                const ground = mix(ui[token], 12, ui['--color-surface']);
+                const ink = mix(ui[token], 80, ui['--color-text']);
+                expect(contrast(ink, ground), `${name} ${token}`).toBeGreaterThanOrEqual(4.5);
+            }
+        });
+        test(`${name} : le coup joué se distingue de la sélection, de la ligne alternée et du survol`, () => {
+            const played = ui['--color-played'];
+            expect(contrast(ui['--color-text'], played)).toBeGreaterThanOrEqual(4.5);
+            const hover = mix(ui['--color-primary'], 7, ui['--color-surface']);
+            for (const other of [ui['--color-selection'], ui['--color-surface-alt'], ui['--color-surface'], hover]) {
+                expect(contrast(played, other), `${name} contre ${other}`).toBeGreaterThanOrEqual(1.15);
+            }
+        });
+    }
+});

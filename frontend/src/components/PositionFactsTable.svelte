@@ -1,5 +1,6 @@
 <script>
     import { t } from '../i18n';
+    import { boardColorsStore } from '../stores/boardColorsStore.js';
 
     // Position facts (ADR-0017, CONTEXT.md), shared by EvalPanel and
     // AnalysisPanel. Two blocks (ADR-0018): the race block, always per side,
@@ -114,7 +115,7 @@
 {/snippet}
 
 <!-- One table, one column grid, two blocks (ADR-0021). -->
-<table class="facts-table">
+<table class="facts-table" style:--checker-bottom={$boardColorsStore.checker1} style:--checker-top={$boardColorsStore.checker2}>
     {#if showProbabilities}
         {@render block(probHeaders, probCells)}
     {/if}
@@ -212,12 +213,12 @@
     }
 
     .player-indicator.bottom {
-        background: var(--color-text);
+        background: var(--checker-bottom);
         border: 1px solid var(--color-control-border);
     }
 
     .player-indicator.top {
-        background: var(--color-surface);
+        background: var(--checker-top);
         border: 1px solid var(--color-control-border);
     }
 </style>
