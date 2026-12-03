@@ -14,7 +14,8 @@
     import { rollTrailStore, rollPreviewStore } from '../stores/mapStore.js';
     import { descend, climbTo } from '../services/mapService.js';
     import { evalCache, evalCacheKey, rankMoves, plyOf } from '../services/evalCache.js';
-    import { ROLL_COUNT, rollStats, sortRows, deviationScale, signed, rollLabel, rollIndex } from '../utils/rollMap.js';
+    import { nextSortKeys, sortRank } from '../utils/tableSort.js';
+    import { ROLL_COUNT, rollStats, sortRowsBy, deviationScale, signed, rollLabel, rollIndex } from '../utils/rollMap.js';
     import MiniDie from './MiniDie.svelte';
     import { nextMapTag } from '../utils/mapTag.js';
     import { logger } from '../utils/logger.js';
@@ -28,8 +29,7 @@
     let done = $state(/** @type {any} */ (null));
     let error = $state('');
     let targetPly = $state(MAX_PLY);
-    let sortKey = $state(/** @type {'roll' | 'move' | 'equity' | 'gap'} */ ('roll'));
-    let descending = $state(false);
+    let sortKeys = $state(/** @type {{ column: string, direction: 'asc' | 'desc' }[]} */ ([{ column: 'roll', direction: 'asc' }]));
     let marketOnly = $state(false);
     let selected = $state(-1);
     // The other plays of the selected roll, shown under its row while expanded; hovered is the
@@ -136,20 +136,24 @@
     let stats = $derived(rollStats(present, done?.average));
     let spread = $derived(Math.max(0, ...present.map((r) => Math.abs(r.equity - stats.average))));
     let cubeAccess = $derived(done ? !!done.cubeAccess : present.some((r) => r.marketLost !== undefined && r.marketLost !== null));
-    let visible = $derived(sortRows(marketOnly ? present.filter((r) => r.marketLost) : present, sortKey, descending, stats.average));
+    let visible = $derived(sortRowsBy(marketOnly ? present.filter((r) => r.marketLost) : present, sortKeys, stats.average));
     let refined = $derived(present.filter((r) => r.ply >= targetPly).length);
     let mover = $derived(trail.steps.length % 2 === 0);
 
-    /** @param {'roll' | 'move' | 'equity' | 'gap'} key */
-    function sortBy(key) {
-        if (sortKey === key) descending = !descending;
-        else {
-            sortKey = key;
-            descending = key === 'equity';
-        }
+    /**
+     * @param {string} key
+     * @param {boolean} additive Shift+click adds a criterion
+     */
+    function sortBy(key, additive) {
+        sortKeys = nextSortKeys(sortKeys, key, { additive, defaultDir: key === 'equity' ? 'desc' : 'asc' });
     }
     /** @param {string} key */
-    const ariaSort = (key) => (sortKey === key ? (descending ? 'descending' : 'ascending') : 'none');
+    function ariaSort(key) {
+        const k = sortKeys.find((e) => e.column === key);
+        return k ? (k.direction === 'desc' ? 'descending' : 'ascending') : 'none';
+    }
+    /** @param {string} key */
+    const rankOf = (key) => sortRank(sortKeys, key) || '';
 
     /** @param {number} equity */
     function level(equity) {
@@ -302,10 +306,12 @@
             <table class="rows">
                 <thead>
                     <tr>
-                        <th aria-sort={ariaSort('roll')}><button type="button" onclick={() => sortBy('roll')}>{$t('maps.rolls.roll')}</button></th>
-                        <th aria-sort={ariaSort('move')}><button type="button" onclick={() => sortBy('move')}>{$t('maps.rolls.move')}</button></th>
-                        <th class="num" aria-sort={ariaSort('equity')}><button type="button" onclick={() => sortBy('equity')}>{$t('maps.rolls.equity')}</button></th>
-                        <th aria-sort={ariaSort('gap')}><button type="button" onclick={() => sortBy('gap')}>{$t('maps.rolls.gap')}</button></th>
+                        <th aria-sort={ariaSort('roll')}><button type="button" onclick={(e) => sortBy('roll', e.shiftKey)}>{$t('maps.rolls.roll')}<sup class="rank">{rankOf('roll')}</sup></button></th>
+                        <th aria-sort={ariaSort('move')}><button type="button" onclick={(e) => sortBy('move', e.shiftKey)}>{$t('maps.rolls.move')}<sup class="rank">{rankOf('move')}</sup></button></th>
+                        <th class="num" aria-sort={ariaSort('equity')}
+                            ><button type="button" onclick={(e) => sortBy('equity', e.shiftKey)}>{$t('maps.rolls.equity')}<sup class="rank">{rankOf('equity')}</sup></button></th
+                        >
+                        <th aria-sort={ariaSort('gap')}><button type="button" onclick={(e) => sortBy('gap', e.shiftKey)}>{$t('maps.rolls.gap')}<sup class="rank">{rankOf('gap')}</sup></button></th>
                         <th>{cubeAccess ? $t('maps.rolls.market') : ''}</th>
                     </tr>
                 </thead>
@@ -508,6 +514,9 @@
         color: var(--color-text);
         cursor: pointer;
         padding: 2px 4px;
+    }
+    .rows .rank {
+        font-size: var(--font-size-small);
     }
     .rows th[aria-sort='ascending'] button::after {
         content: ' ▲';

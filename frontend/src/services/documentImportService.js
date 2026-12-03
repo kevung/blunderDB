@@ -291,7 +291,7 @@ export async function openImportedCollection() {
             import('../stores/positionStore.js')
         ]);
         const found = (get(collectionsStore) || []).find((c) => c.id === result.collectionId);
-        const collection = found ?? { id: result.collectionId, name: result.collection };
+        const collection = found ?? /** @type {import('../stores/collectionStore.js').Collection} */ ({ id: result.collectionId, name: result.collection });
         activeTabStore.set('collections');
         const { activeCollectionStore, selectedCollectionStore } = await import('../stores/collectionStore.js');
         selectedCollectionStore.set(collection);

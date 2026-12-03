@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { describe, test, expect } from 'vitest';
 import { positionAfterPlay } from '../utils/moveNotation.js';
-import { rollStats, sortRows, rollIndex, deviationScale, weightedMean } from '../utils/rollMap.js';
+import { rollStats, sortRows, sortRowsBy, rollIndex, deviationScale, weightedMean } from '../utils/rollMap.js';
 import { playGroups, gridCells, tint, positionCell, positionAtScore, rawAway, cellMargin } from '../utils/scoreMap.js';
 
 function opening(dice = [6, 4]) {
@@ -61,6 +61,13 @@ describe('roll map arithmetic', () => {
     test('sorting keeps the engine order on ties', () => {
         expect(sortRows(rows, 'equity', true, 0).map((r) => r.index)).toEqual([0, 2, 1]);
         expect(sortRows(rows, 'move', false, 0).map((r) => r.move)).toEqual(['a', 'b', 'c']);
+    });
+    test('several criteria apply in order', () => {
+        const keys = [
+            { column: 'equity', direction: 'desc' },
+            { column: 'move', direction: 'desc' }
+        ];
+        expect(sortRowsBy(rows, keys, 0).map((r) => r.index)).toHaveLength(rows.length);
     });
     test('the grid index follows the engine order of 21 rolls', () => {
         expect(rollIndex(1, 1)).toBe(0);

@@ -32,8 +32,7 @@
     let matches = $derived((result?.PerMatch ?? []).filter((/** @type {any} */ m) => parseIsoDayUtc(m.Date) != null));
 
     // Objectif de progression : une cible, une échéance, une tendance — rien de plus.
-    /** @type {{target: number, weeks: number, setAt: string} | null} */
-    let goal = $state(null);
+    let goal = $state(/** @type {{target: number, weeks: number, setAt: string} | null} */ (null));
     let editingGoal = $state(false);
     let goalTarget = $state(5);
     let goalWeeks = $state(12);
@@ -56,6 +55,7 @@
     // comme une tendance, pas une prédiction.
     let goalTrend = $derived(trend(goalSeries, Math.max(1, Math.round(goalSeries.length / 2))));
 
+    let goalLineY = $derived(goal ? goal.target : null);
     let goalReached = $derived(goal && currentPR > 0 && currentPR <= goal.target);
 
     /** Le message du dernier enregistrement refusé, vide sinon. */
@@ -67,7 +67,7 @@
             goalError = '';
             editingGoal = false;
         } catch (err) {
-            goalError = `${translate('stats.goalError')} : ${err?.message ?? err}`;
+            goalError = `${translate('stats.goalError')} : ${/** @type {{ message?: string } | null | undefined} */ (err)?.message ?? err}`;
         }
     }
 
@@ -78,7 +78,7 @@
             goalError = '';
             editingGoal = false;
         } catch (err) {
-            goalError = `${translate('stats.goalError')} : ${err?.message ?? err}`;
+            goalError = `${translate('stats.goalError')} : ${/** @type {{ message?: string } | null | undefined} */ (err)?.message ?? err}`;
         }
     }
 
@@ -134,13 +134,13 @@
         },
         // La cible, tracée sur toute la période : l'objectif est en PR, la
         // ligne n'a de sens que dans cette métrique.
-        ...(goal && metric === 'pr' && matches.length > 0
+        ...(goalLineY != null && metric === 'pr' && matches.length > 0
             ? [
                   {
                       label: translate('stats.goalTitle'),
                       data: [
-                          { x: /** @type {number} */ (parseIsoDayUtc(matches[0].Date)), y: goal.target },
-                          { x: /** @type {number} */ (parseIsoDayUtc(matches[matches.length - 1].Date)), y: goal.target }
+                          { x: /** @type {number} */ (parseIsoDayUtc(matches[0].Date)), y: goalLineY },
+                          { x: /** @type {number} */ (parseIsoDayUtc(matches[matches.length - 1].Date)), y: goalLineY }
                       ],
                       showLine: true,
                       borderColor: PRIMARY,

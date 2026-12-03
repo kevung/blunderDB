@@ -53,6 +53,20 @@ const COLUMNS = [
 const names = (/** @type {any[]} */ rows) => rows.map((r) => r.name);
 
 describe('applyColumnView', () => {
+    test('thenBy breaks the ties of the first criterion', () => {
+        const rows = [
+            { n: 1, s: 'b' },
+            { n: 1, s: 'a' },
+            { n: 0, s: 'z' }
+        ];
+        const cols = [
+            { key: 'n', sortable: true },
+            { key: 's', sortable: true }
+        ];
+        const out = applyColumnView(rows, cols, { sort: { column: 'n', direction: 'desc' }, thenBy: [{ column: 's', direction: 'asc' }] });
+        expect(out.map((r) => r.s)).toEqual(['a', 'b', 'z']);
+    });
+
     test('unmeasured rows sink in both directions; ties fall back to the name', () => {
         expect(names(applyColumnView(ROWS, COLUMNS, { sort: { column: 'pr', direction: 'asc' } }))).toEqual(['Dee', 'Bob', 'Cid', 'ann']);
         expect(names(applyColumnView(ROWS, COLUMNS, { sort: { column: 'pr', direction: 'desc' } }))).toEqual(['Bob', 'Cid', 'Dee', 'ann']);

@@ -150,3 +150,113 @@ func TestScoreAsOCR(t *testing.T) {
 		t.Errorf("unequal scores, one pip count: %+v, doubt %q", s, why)
 	}
 }
+
+// TestCaptionTurnByNumbering: a caption's colour is the player on roll read
+// when the diagram's own numbering is that player's, point 1 at their home;
+// a numbering printed for the other player, or none, leaves it a doubt.
+func TestCaptionTurnByNumbering(t *testing.T) {
+	ws := func(ts ...string) []Word {
+		var out []Word
+		for i, x := range ts {
+			out = append(out, Word{X0: float64(150 + 40*i), X1: float64(185 + 40*i), Y0: 680, Y1: 700, Text: x})
+		}
+		return out
+	}
+	read := func(numbered string, bottomDark bool, home byte, caption ...string) (Context, map[string]string) {
+		rd := handBoard(0, 0)
+		rd.numbered = numbered
+		var d Diagram
+		readContext(rd, &d, ws(caption...), Profile{BottomIsDark: bottomDark, HomeSide: home}, contextEnv{})
+		return d.Context, doubtsOn(d)
+	}
+	x, why := read("BL", true, 'L', "Black", "to", "play", "54")
+	if x.Turn != 1 || !x.TurnRead || why["turn"] != "" || !strings.Contains(why["dice"], "one source") {
+		t.Errorf("Black named, numbered for the bottom player, Black at the bottom: %+v, doubts %v", x, why)
+	}
+	x, why = read("BR", false, 'R', "White", "to", "play", "?")
+	if x.Turn != 1 || !x.TurnRead || why["turn"] != "" || !strings.Contains(why["dice"], "not read") {
+		t.Errorf("White named, its roll unread, numbered for White at the bottom: %+v, doubts %v", x, why)
+	}
+	for _, c := range []struct {
+		numbered   string
+		bottomDark bool
+		home       byte
+		colour     string
+		why        string
+	}{
+		{"BL", true, 'L', "White", "numbering"},  // numbered for Black, White named
+		{"BL", false, 'L', "Black", "numbering"}, // Black is at the top
+		{"BR", true, 'L', "Black", "numbering"},  // point 1 away from the home
+		{"", true, 'L', "Black", "colour only"},  // no numbering read
+	} {
+		x, why := read(c.numbered, c.bottomDark, c.home, c.colour, "to", "play", "54")
+		if x.TurnRead || !strings.Contains(why["turn"], c.why) {
+			t.Errorf("%+v: %+v, doubts %v", c, x, why)
+		}
+	}
+}
+
+// TestNumberedCorner: a diagram's own numbering, in its text layer or by
+// the glyphs counted about its field, gives the corner of point 1.
+func TestNumberedCorner(t *testing.T) {
+	var num []numWord
+	for j := 0; j < 12; j++ {
+		fx := (float64(j) + 0.5) / 13
+		if j >= 6 {
+			fx = (float64(j) + 1.5) / 13
+		}
+		num = append(num, numWord{v: 12 - j, fx: fx}, numWord{v: 13 + j, fx: fx, top: true})
+	}
+	if got := numberedCorner(&boardReading{}, num); got != "BR" {
+		t.Errorf("1 to 12 right to left at the bottom: %q", got)
+	}
+	if got := numberedCorner(&boardReading{}, num[:4]); got != "" {
+		t.Errorf("four numbers: %q", got)
+	}
+	var rd boardReading
+	for j := 0; j < 12; j++ {
+		rd.digits[1][j] = 1 + min(1, j/9) // 1 … 9, then 10 11 12
+		rd.digits[0][j] = 2
+	}
+	if got := numberedCorner(&rd, nil); got != "BL" {
+		t.Errorf("one-glyph numbers on the bottom left: %q", got)
+	}
+}
+
+// TestCaptionRollSpaced: a roll whose figures are spaced as two words is read
+// as one roll where the caption states it; a figure no die bears is not
+// read as a face.
+func TestCaptionRollSpaced(t *testing.T) {
+	for text, want := range map[string]string{
+		"Problem 12: Black to play 6 5.": "? 12 black to play 65",
+		"Problem 12: Black to play 81.":  "? 12 black to play 81",
+		"Problem 12: Black to play 1 8.": "? 12 black to play 1 8",
+	} {
+		g, b := captionPage(t, goregular.TTF, text)
+		var got []string
+		for _, w := range captionWords([][][]captionWord{extractCaptions(g, b)}, captionFigures(nil)) {
+			got = append(got, w.Text)
+		}
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("%q read %q", text, s)
+		}
+	}
+}
+
+// TestIsStop: a small glyph on the figures' baseline ends the line as its
+// full stop; a glyph as tall as a figure, or raised, does not.
+func TestIsStop(t *testing.T) {
+	figs := []captionGlyph{{x0: 0, y0: 0, x1: 12, y1: 19}, {x0: 14, y0: 0, x1: 26, y1: 19}}
+	for _, c := range []struct {
+		g    captionGlyph
+		stop bool
+	}{
+		{captionGlyph{x0: 28, y0: 13, x1: 34, y1: 19}, true},
+		{captionGlyph{x0: 28, y0: 0, x1: 34, y1: 19}, false},
+		{captionGlyph{x0: 28, y0: 0, x1: 34, y1: 6}, false},
+	} {
+		if got := isStop(c.g, figs); got != c.stop {
+			t.Errorf("%+v: stop %v", c.g, got)
+		}
+	}
+}

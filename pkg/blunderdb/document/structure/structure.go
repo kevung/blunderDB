@@ -180,6 +180,9 @@ type Diagram struct {
 	// Context is the cube, dice, player on roll and score as the diagram
 	// prints them, each given only when read (readContext).
 	Context Context
+	// Numbered is the corner of point 1 ("BL"…) by the numbering this
+	// diagram prints, read on its own; "" when it does not say.
+	Numbered string
 }
 
 // NoPipsReason is the reason of the "pips" doubt of a diagram next to which
@@ -330,6 +333,10 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	var samples [][]hole
 	unread, firstUnread := 0, error(nil)
 	var ps []float64
+	// The shape is learned on diagrams whose frame is drawn plainly; those
+	// framed by inference only stand in when the document has none.
+	var inferred [][]hole
+	var ips []float64
 	// The pages the shape is learned on are kept as read, so that the
 	// second pass decodes no page twice: what it needs of a page is its
 	// zones and the figures printed in them, never the page's raster.
@@ -351,9 +358,17 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 			continue
 		}
 		for _, z := range rp.zs {
+			if z.inferred {
+				inferred = append(inferred, holes(z.ink, z.frame))
+				ips = append(ips, z.frame.pointWidth())
+				continue
+			}
 			samples = append(samples, holes(z.ink, z.frame))
 			ps = append(ps, z.frame.pointWidth())
 		}
+	}
+	if len(samples) == 0 {
+		samples, ps = inferred, ips
 	}
 	if len(samples) == 0 {
 		if n > 0 && unread == n {
@@ -465,6 +480,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		if ws == nil {
 			ws = text[rds[i].page]
 		}
+		ds[i].Numbered = rds[i].numbered
 		readContext(rds[i], &ds[i], ws, prof, envs[i])
 	}
 	missingCubes(rds, ds)

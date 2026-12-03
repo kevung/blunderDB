@@ -18,6 +18,42 @@ Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagra
 0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
 (OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
 
+Branche `feat/doc-detection` (#1046, en cours, 2026-12-03). Diagnostic page par page des 19
+manqués cités (réglage seulement, `TestDiagnoseLocate` dessine les composantes et leur rejet ;
+banc `~/bkgm/bancs/import-document/mesure/detection/`) : deux causes, aucune propre à un livre.
+(1) Cadre refusé faute de deux traits pleins à la barre : OC 2019 (traits pâles, cachés par les
+piles voisines, trait unique), Magriel/Roberts p. 363 (moitiés inégales de 3,8 % à cause du
+cadre épais). Correctif : `frameByPoints`, entre deux bords écartés d'au moins 60 % de la zone
+et 80 % de la hauteur du champ, moitiés égales, largeur de barre qui donne le plus de colonnes
+en pointes ; cru à 0,5 (le cadre à traits l'est à 0,4). Vrais plateaux 0,50-0,96, non-plateaux
+0,12-0,29, demi-plateau Masterclass 0,42 écarté par la largeur. (2) Moitiés encadrées à part
+non appariées : Masterclass (pions, videau, pips de la barre collés à une moitié : largeurs
+16 % différentes, rapport 0,65), Jacoby p. 68 (flèche à cheval sur la barre : chevauchement de
+7 px). Correctif : second appariement, hors gabarit, largeurs à 25 %, rapport < 0,75,
+chevauchement 5 %, le cadre de l'union jugeant. Restant : Robertie p. 39, deux diagrammes
+fondus avec l'ombre grise de la reliure (composante pleine page), non traité.
+Mesure (réglage, `detection/run.sh`, avant = f0ce2c952) : premier passage, 3 faux diagrammes
+(dessins BCS p. 23, Endgame p. 16 et 92) → `frameByPoints` exige un champ bordé de traits en
+haut et en bas (acb00c8a0) ; une sûre Masterclass (p. 268) changeait de lecture par les couleurs
+apprises sur les nouveaux diagrammes → forme et couleurs apprises sur les seuls plateaux à cadre
+tracé (3e00d16bf). Après ce correctif, Masterclass : +18 diagrammes (18/18 vus vrais), +6 sûres,
+0 perdue, 0 changée. Version précédente (acb00c8a0), à confirmer sur 3e00d16bf : Magriel/Roberts
++32 (32/32 vus vrais), OC 2017 +4 (4/4), OC 2019 100 → 253 (29 positions changées, avant le
+correctif d'apprentissage), Woolsey +15 (+10 sûres), Jacoby +5, Olsen +1 (+1 sûre), Robertie, BCS,
+Endgame, Magriel 1976, Boot Camp, Bagai, Deep Cube, FT inchangés. Passe `apres3` (3e00d16bf, tous
+les livres de réglage, contre f0ce2c952) : 0 diagramme perdu, 0 état changé, 0 position changée,
+0 sûre perdue partout. Gains : Magriel/Roberts 441 → 473, OC 2017 240 → 244, Masterclass
+173 → 191 (+6 sûres), Olsen 230 → 231 (+1 sûre), OC 2019 100 → 253 (les 29 changements ont
+disparu avec le correctif d'apprentissage), Jacoby 65 → 70, Woolsey 142 → 157 (+10 sûres) ;
+autres livres identiques. Vus à l'œil (`sheet.py`) : OC 2019 153/153, Woolsey 15/15, Jacoby 5/5,
+Olsen 1/1 vrais plateaux (flèches et cercles d'annotation compris dans le cadre, plateau entier).
+Main (#1047, 8a882f338) fusionné dans la branche (conflit `read.go` : champs `inferred` et
+`numbered` gardés). Non-régression finale contre 8a882f338 (passes `avant8`/`apres8`,
+`drive8.sh`) : sur les 18 livres de réglage, 0 diagramme perdu, 0 état changé, 0 position
+changée, 0 sûre perdue, 0 numérotation (`numbered`) changée ; gains identiques à `apres3`
+(Bagai ne lit toujours aucune numérotation : inchangé par cette branche). #1046 clos ; reste
+Robertie p. 39 (deux diagrammes fondus avec l'ombre de la reliure), non traité.
+
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
   endroit sur au moins trois autres diagrammes et si aucune valeur n'y est imprimée ailleurs ;
@@ -322,6 +358,38 @@ aussi les commits non poussés d'une autre session (cartes, ordonnanceur) : le l
 Banc : `~/bkgm/bancs/import-document/` (git local, `JOURNAL.md` avec sa propre Reprise). Tous les
 échantillons de mesure des sept livres de développement sont consommés. Réserve intacte : Bagai,
 Jacoby, les deux Magriel, Kageyama « Back Checker » et « Opening Concepts », l'EPUB, le livre FT.
+
+Branche `feat/doc-legende` (#1047, 2026-12-03) : trait et dés lus dans la légende.
+- Trait : la couleur nommée par la légende (« Black to play ») devient le trait lu quand la
+  numérotation imprimée autour du diagramme, lue pour lui seul (`numberedCorner` : couche texte,
+  sinon glyphes comptés, `onesCorner` extrait du vote du document), place le point 1 au jan du
+  joueur nommé (sa rangée, côté du jan du document) : convention de la numérotation pour le
+  joueur au trait. Le second indice recoupe la correspondance couleur → camp, qui dépend des
+  classes et du sens lus. Numérotation de l'autre joueur : doute nommé ; aucune : doute inchangé.
+  Validation de la convention sur les diagrammes à dés dessinés (trait lu sans la légende) :
+  124/125 concordent (BCS 17/18, Endgame 26/26, OC 2017 81/81) ; le désaccord (BCS p. 126) est
+  une numérotation mal lue (BR lue TR), qui laisse le doute.
+- Dés : là où la légende énonce un jet (après play/plays/rolls/rolled), les deux glyphes de fin
+  de ligne, en un mot ou deux (« 1 1 » espacé par une police à empattements), point final
+  écarté (`isStop`, glyphe trop gros pour une marque à 144 dpi), sont lus parmi les faces 1 à 6
+  dont les trous concordent (`rollFigure`) : un 8 ne fait plus barrage à un 3. Le jet reste une
+  seule source (doute nommé, XGID pré-rempli) : aucun recoupement disponible dans ces livres.
+- Essais écartés : six polices libres de plus dans les gabarits (P052, Bookman, Nimbus Roman,
+  DejaVu Serif) n'apportent presque rien sur Robertie ; faces apprises sur le document (moyenne
+  des glyphes lus sûrement) : apprentissage déséquilibré (une face apprise, sa voisine non), des
+  6-5 justes perdus, risque de faux, retiré.
+Mesure `TestMeasureContextOnPages`, réglage seul, 18 PDF, contre main 69eb9ffb0, banc
+`~/bkgm/bancs/import-document/mesure/legende-1047/` : aucun diagramme perdu ni gagné, aucune sûre
+perdue ni changée, aucun état d'entrée changé. Robertie : trait lu 0 → 225, doutes trait 205 → 7,
+jets nommés 70 → 133, jets non lus 135 → 99 (doutes dés 206 → 233 : des légendes « 1 1 »
+n'étaient pas reconnues du tout). Bagai : jets nommés 8 → 15, non lus 19 → 12. Les 16 autres
+PDF : identiques. Doutes trait au total 611 → 413. Contrôle à l'œil : 12 jets Robertie tirés au
+hasard et les 7 jets Bagai neufs, tous justes ; les 22 diagrammes de Robertie p. 20-23 (trait et
+jets) justes. Écarts : Bagai (27 doutes trait) ne gagne rien, sa numérotation n'est lue sur aucun
+diagramme (`labelDigits`, `locate.go`, chantier de la détection) ; FT (263) n'a pas de légende
+(le trait n'est que dans la prose) ; « cube owned » (114) hors légende ; Robertie 99 et Bagai 12
+jets non lus (2, 3 et 5 de leurs polices mal reconnus) ; aucune sûre gagnée (Robertie sans pips,
+jets d'une seule source).
 
 ## Synthèse
 
