@@ -2,7 +2,7 @@
 // duel.Service the CLI and the daemon drive (Database bindings). The panel derives nothing the
 // Arbiter decides: every state comes back from it, the board included.
 import { get } from 'svelte/store';
-import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer } from '../../wailsjs/go/database/Database.js';
+import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
 import { LegalMoves, StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
 import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
 import {
@@ -15,7 +15,8 @@ import {
     duelFlightStore,
     duelPendingStore,
     duelAnimationStore,
-    duelClickValidateStore
+    duelClickValidateStore,
+    duelSeriesStore
 } from '../stores/duelStore.js';
 import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
 import { positionStore } from '../stores/positionStore.js';
@@ -26,6 +27,7 @@ import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } 
 import { boardPress, boardContext, canValidateMove, isMine } from './duelBoard.js';
 import { flightTimeline, frameAt } from './duelFlight.js';
 import { confirmAction } from './confirmService.js';
+import { repeatOf, newSeries, gameOutcome, recordGame, gameErrors, withErrors, NEXT_DELAY_S } from './duelSeries.js';
 import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
 import { logger } from '../utils/logger.js';
@@ -54,6 +56,11 @@ let hurry = false;
 /** Ends the wait in progress at once, when one is. */
 /** @type {(() => void) | null} */
 let wake = null;
+/** The countdown to the next game of a series. */
+/** @type {ReturnType<typeof setInterval> | null} */
+let nextTimer = null;
+/** The series is being stopped: the Duel thrown away ends it, it does not count as a game. */
+let seriesStopping = false;
 
 // ── The form, remembered from one Duel to the next ───────────────────────────
 
@@ -114,7 +121,123 @@ export async function startDuel(form, cadences) {
         return;
     }
     hidePipcount = form?.pipcount === false;
+    const total = repeatOf(form);
+    stopCountdown();
+    seriesStopping = false;
+    if (total !== 1) {
+        const f = normalizeForm(form);
+        const name = f.player.trim() || translate(f.side === 0 ? 'duel.player1' : 'duel.player2');
+        const bot = translate('duel.summaryBot', { level: f.level });
+        duelSeriesStore.set(newSeries(total, settings, f.side, f.side === 0 ? [name, bot] : [bot, name]));
+    } else {
+        duelSeriesStore.set(null);
+    }
     await gesture(() => CreateDuel(settings), { fresh: true });
+}
+
+// ── A series: the same Duel, played again from the same start ────────────────
+
+/** Starts the next game of the series at once. */
+export async function nextSeriesGame() {
+    stopCountdown();
+    const series = get(duelSeriesStore);
+    if (!series || series.done || get(duelStore)) return;
+    duelSeriesStore.set({ ...series, reviewing: false });
+    await gesture(() => CreateDuel(series.settings), { fresh: true });
+}
+
+/** Shows the game just played in the panel; the next one waits for the button. */
+export function reviewSeriesGame() {
+    stopCountdown();
+    duelSeriesStore.update((s) => (s ? { ...s, countdown: 0, reviewing: !s.reviewing } : s));
+}
+
+/** Stops the series, after confirmation: the game in progress is thrown away, the balance shown. */
+export async function confirmStopSeries() {
+    const go = await confirmAction(translate('duel.series.stopConfirm'), { confirmLabel: translate('duel.series.stop'), tone: 'danger' });
+    if (!go) return;
+    stopCountdown();
+    const duel = get(duelStore);
+    if (duel?.state && !duel.state.ended) {
+        seriesStopping = true;
+        await gesture(() => StopDuel(duel.state.id, duel.state.revision, false));
+        seriesStopping = false;
+    }
+    duelSeriesStore.update((s) => (s ? { ...s, countdown: 0, done: true } : s));
+}
+
+/** Leaves the series' balance for the form. */
+export function closeSeries() {
+    stopCountdown();
+    duelSeriesStore.set(null);
+}
+
+/** The errors of the series' recorded games, once their analysis is there. */
+export async function refreshSeriesErrors() {
+    const series = get(duelSeriesStore);
+    if (!series) return;
+    for (const game of series.games) {
+        if (!game.matchId || game.errors !== null) continue;
+        try {
+            const [grades, decisions] = await Promise.all([GetMatchMoveGrades(game.matchId), GetMatchDecisionLosses(game.matchId)]);
+            const found = gameErrors(grades ?? [], decisions ?? [], series.human, game.matchId === series.games.at(-1)?.matchId ? series.lastSheet : null);
+            duelSeriesStore.update((s) => (s ? withErrors(s, game.matchId, found) : s));
+        } catch (error) {
+            logger.error('could not read the errors of a game of the series:', error);
+        }
+    }
+}
+
+function stopCountdown() {
+    if (nextTimer) clearInterval(nextTimer);
+    nextTimer = null;
+}
+
+function startCountdown() {
+    stopCountdown();
+    duelSeriesStore.update((s) => (s ? { ...s, countdown: NEXT_DELAY_S } : s));
+    nextTimer = setInterval(() => {
+        const s = get(duelSeriesStore);
+        if (!s || s.done || s.countdown <= 0) return stopCountdown();
+        if (s.countdown > 1) {
+            duelSeriesStore.set({ ...s, countdown: s.countdown - 1 });
+            return;
+        }
+        duelSeriesStore.set({ ...s, countdown: 0 });
+        nextSeriesGame();
+    }, 1000);
+}
+
+/**
+ * A game of the series has ended: its result goes to the list, the board stays on its last
+ * position, and the next game is counted down to. Nothing navigates away from the Duel tab.
+ * @param {any} state
+ * @param {any} sheet
+ */
+async function finishSeriesGame(state, sheet) {
+    stopTicker();
+    quizPlayStore.set(null);
+    duelStore.set(null);
+    const matchID = state.ended?.matchId ?? 0;
+    const series = get(duelSeriesStore);
+    if (seriesStopping) {
+        duelSeriesStore.set({ ...series, countdown: 0, done: true });
+    } else {
+        const next = recordGame(series, gameOutcome(state, sheet), matchID, sheet);
+        duelSeriesStore.set({ ...next, reviewing: false });
+        if (!next.done) startCountdown();
+    }
+    await exitDuelMode({ restoreBoard: false });
+    await refreshDuels();
+    if (!matchID) return;
+    matchPanelRefreshTriggerStore.update((n) => n + 1);
+    dbMutationCounterStore.update((n) => n + 1);
+    try {
+        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
+        await StartGammonNetMatchBatch(matchID, ply, pruneK, 0);
+    } catch (error) {
+        logger.error('the analysis of a finished Duel failed to start:', error);
+    }
 }
 
 /**
@@ -135,6 +258,9 @@ export async function suspendDuel() {
     } catch (error) {
         logger.error('could not suspend the Duel:', error);
     }
+    // A Duel put in suspense leaves its series: resumed, it is played on its own.
+    stopCountdown();
+    duelSeriesStore.update((series) => (series ? { ...series, countdown: 0, done: true } : series));
     await leave({ restoreBoard: true });
     await refreshDuels();
 }
@@ -237,14 +363,15 @@ export function duelBoardDrop(from, to) {
 }
 
 /**
- * A right click while a Duel holds the board. Rend `true` when the Duel's menu should open.
+ * A right click while a Duel holds the board: it takes the move back or swaps the dice, and never
+ * opens a menu — the Duel's gestures are in its panel's strip. Rend toujours `false`.
  * @param {import('./duelBoard.js').BoardHit} hit
  */
 export function duelBoardContextMenu(hit) {
     const action = boardContext(duelBoardContext(), hit);
     if (action.type === 'reset') resetMove();
     else if (action.type === 'swap') quizPlayStore.update((s) => (s ? { ...s, swapped: !s.swapped } : s));
-    return action.type === 'menu';
+    return false;
 }
 
 /** The on-board confirmation of a double: offered, or put back. */
@@ -374,7 +501,8 @@ async function draw(before, result) {
 
     duelStore.set(result);
     if (state.ended) {
-        await finish(state);
+        if (get(duelSeriesStore)) await finishSeriesGame(state, result.sheet);
+        else await finish(state);
         return;
     }
     startTicker();
@@ -493,6 +621,8 @@ async function leave(options) {
 /** Forgets the Duel without a word to the Arbiter: the library closed under it, suspending it. */
 export function forgetDuel() {
     stopTicker();
+    stopCountdown();
+    duelSeriesStore.set(null);
     duelPipcountHiddenStore.set(false);
     if (get(duelStore)) quizPlayStore.set(null);
     duelStore.set(null);

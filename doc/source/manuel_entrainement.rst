@@ -528,7 +528,10 @@ Le reste du formulaire :
   le score du plateau ne font qu'un : changer l'un change l'autre, et un
   plateau en argent fait une session en argent. **Une seule partie** arrête le
   Duel à la fin de sa première partie, pour s'entraîner à un score : le Match
-  écrit ne compte que cette partie.
+  écrit ne compte que cette partie. **Répéter** (1 fois, 5, 10, 25, en boucle,
+  ou « Autre… » pour un nombre libre) rejoue le même Duel en série, chaque
+  partie repartant de la même position de départ (voir :ref:`duel_serie`) ; en
+  argent, la série demande « Une seule partie ».
 * **Cadence** (une cadence choisie) : **minutes par point** et **délai** en
   secondes ; en modifier un sur une cadence du menu bascule le choix sur
   « Personnalisée ». Chaque joueur dispose de minutes par point × longueur du match
@@ -567,10 +570,12 @@ Un Duel terminé part comme tout Match.
 
 Le Duel se joue au plateau. Le panneau montre la feuille de match en deux
 colonnes, comme la Transcription, et les horloges quand une cadence court ;
-sa bande d'en-tête nomme les joueurs, dit ce qui est attendu, et porte à
-droite « Abandonner le match », « Mettre en pause », « Annuler le match ». Un match en points ne s'enregistre qu'entier :
-il n'y a pas d'arrêt qui garde un match inachevé. Le score et le videau sont
-ceux du plateau ; le score et les horloges restent dans la barre d'état quand
+sa bande d'en-tête nomme les joueurs, donne le match et le score, dit ce qui
+est attendu (« À vous de jouer : 6-5 », le détail des clics en infobulle), et
+porte à droite « ☆ Pile », « Abandonner ▾ », « ⏸ Pause » et, à l'écart,
+« Annuler le match ». Un match en points ne s'enregistre qu'entier :
+il n'y a pas d'arrêt qui garde un match inachevé. Le videau est celui du
+plateau ; le score et les horloges restent dans la barre d'état quand
 l'onglet est replié.
 L'empreinte SHA-256 du germe des dés, publiée par l'Arbitre dès la création,
 se lit dans l'infobulle de l'invite de la bande d'en-tête, puis avec le germe dans l'origine du Match terminé. Le plateau
@@ -606,17 +611,18 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
   dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche
   intermédiaire, un pion frappé part vers la barre une fois le frappeur
   arrivé. Un clic ou une touche termine le coup aussitôt.
-* Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre le menu du Duel : mettre la position sur la Pile ou l'en retirer, abandonner la
-  partie pour un simple, un gammon ou un backgammon (à son tour, après
-  confirmation), abandonner le match, le mettre en pause, l'annuler. Ce menu
-  n'offre ni évaluation ni édition.
-* « Abandonner le match » cède le match entier, à tout moment et après
+* Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic
+  droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en retire.
+  « Abandonner ▾ » ouvre un seul menu : la partie en simple, en gammon ou en
+  backgammon (1, 2 ou 3 fois le videau, à son tour, après confirmation), ou
+  « Le match… ».
+* « Le match… » cède le match entier, à tout moment et après
   confirmation : la partie en cours va à l'adversaire pour les points qui le
   portent à la longueur, et le Match s'écrit gagné par lui. En argent, la
   partie en cours est perdue en simple, à la valeur du videau (avec ou sans
   règle Jacoby), et la session se clôt. Sous une cadence qui fait perdre le
   match, une réserve épuisée vaut l'abandon du match par ce joueur.
-* « Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se
+* « ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se
   reprend au même point. « Annuler le match » le jette, après confirmation :
   rien n'en est écrit.
 * Un double-clic hors du plateau met la position sur la Pile, ou l'en retire,
@@ -628,3 +634,37 @@ durée enregistrée dans le Match.
 À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs s'ouvre
 sur lui. En ligne de commande, ``blunderdb duel`` pilote le même Duel (voir
 :ref:`cli_duel`).
+
+.. _duel_serie:
+
+Duel en série
+~~~~~~~~~~~~~
+
+Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même Duel,
+mêmes réglages et même position de départ (la position initiale ou celle du
+plateau), rejoué partie après partie. Chaque partie est un Duel ordinaire :
+avec « Enregistrer le match » coché, elle devient un Match de la base et son
+analyse se lance ; sans base ouverte, la série se joue en mémoire et rien
+n'en est écrit.
+
+* Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et
+  le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série »
+  remplace « Annuler le match » : après confirmation, la partie en cours est
+  jetée et le bilan s'affiche.
+* Entre deux parties, un encart donne le résultat (gagnée ou perdue, simple,
+  gammon ou backgammon, points). « Partie suivante ▶ » lance la suivante,
+  qui part d'elle-même au bout de trois secondes ; « Revoir la partie »
+  montre sa feuille de match et suspend ce départ.
+* La liste **Série** donne pour chaque partie son numéro, le gagnant, le type
+  et les points, le nombre d'erreurs du joueur et sa pire erreur avec son
+  écart (perte d'équité). Ces deux colonnes viennent de l'analyse du Match :
+  elles se remplissent quand elle se termine, et restent vides pour une
+  partie non enregistrée.
+* À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,
+  les points et les gammons de part et d'autre, et l'erreur moyenne : la
+  perte moyenne par décision du joueur, sur les parties analysées.
+* Mettre la partie en pause la sort de la série : reprise, elle se joue
+  seule.
+
+La série est propre au panneau : en ligne de commande, chaque partie se crée
+comme un Duel (``blunderdb duel create``).

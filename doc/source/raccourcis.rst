@@ -181,7 +181,7 @@ Duel au plateau
    "Clic sur les dés (coup en cours)", "Coup complet (un liseré fin entoure les dés) : le valider. Sinon : intervertir les dés restant à jouer."
    "Clic sur le fond du plateau (coup complet)", "Valider le coup, si le réglage *Valider par clic sur le plateau* est coché (Configuration, onglet Duel)."
    "Clic droit sur le plateau (coup en cours)", "Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans effet sur un double)."
-   "Clic droit hors du plateau, ou hors de son coup", "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
+   "Clic droit hors du plateau, ou hors de son coup", "Rien : Pile, abandon, pause et arrêt sont dans la bande du panneau Duel."
 
 .. _raccourcis_vues:
 

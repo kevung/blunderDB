@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:56+0100\n"
+"POT-Creation-Date: 2026-12-03 17:34+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -934,8 +934,8 @@ msgid "Clic droit hors du plateau, ou hors de son coup"
 msgstr "Right-click outside the board, or outside its move"
 
 #: ../../source/raccourcis.rst:1
-msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
-msgstr "Open the Duel menu: Pile, resignation, suspension, stop."
+msgid "Rien : Pile, abandon, pause et arrêt sont dans la bande du panneau Duel."
+msgstr "Nothing: Pile, resign, pause and stop are in the band of the Duel panel."
 
 #: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
@@ -3037,3 +3037,6 @@ msgstr "Close the help."
 #~ " of the timeline under the video, "
 #~ "play or pause kept (:ref:`details "
 #~ "<transcription_vision>`)."
+
+#~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
+#~ msgstr "Open the Duel menu: Pile, resignation, suspension, stop."

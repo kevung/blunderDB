@@ -34,9 +34,8 @@
     import { positionContext } from '../services/positionActions.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import { onPileStore, refreshPileState, togglePile } from '../services/pileService.js';
-    import { duelHoldsBoardStore, duelStore, duelFlightStore } from '../stores/duelStore.js';
-    import { duelBoardPress, duelBoardDrop, duelBoardContextMenu, duelBoardContext, suspendDuel, confirmForfeitDuel, confirmCancelDuel, resignDuel } from '../services/duelService.js';
-    import { isMine } from '../services/duelBoard.js';
+    import { duelHoldsBoardStore, duelFlightStore } from '../stores/duelStore.js';
+    import { duelBoardPress, duelBoardDrop, duelBoardContextMenu } from '../services/duelService.js';
     import DuelBoardPrompt from './DuelBoardPrompt.svelte';
     import ElsewhereSwap from './ElsewhereSwap.svelte';
     import { registerKeys } from '../services/keyDispatch.js';
@@ -314,10 +313,8 @@
 
     /** @param {{ x: number, y: number }} at client coordinates */
     function openContextMenu({ x, y }) {
-        if (get(duelHoldsBoardStore)) {
-            boardMenu = { x, y, items: duelMenuItems() };
-            return;
-        }
+        // A Duel opens no menu on the board: its gestures are in the panel's strip.
+        if (get(duelHoldsBoardStore)) return;
         /** @type {MenuItem[]} */
         const items = [];
         // EDIT and EVAL: the two resets come first; the right button edits the board elsewhere.
@@ -359,27 +356,6 @@
                 })
                 .catch((err) => logger.error('Failed to load Anki decks for the board context menu:', err));
         }
-    }
-
-    // Le menu d'un Duel : rien qui évalue, analyse ou édite la position — le moteur se tait et le
-    // Duel tient le plateau (ADR-0072 règle 9). Céder est une Action du jeu, à son tour seulement.
-    /** @returns {MenuItem[]} */
-    function duelMenuItems() {
-        const mine = isMine(duelBoardContext());
-        const cube = get(duelStore)?.state?.awaiting?.position?.cube?.value || 1;
-        /** @type {MenuItem[]} */
-        const resign = [1, 2, 3].map((level) => ({
-            label: $t(level === 1 ? 'duel.menu.resignSingle' : level === 2 ? 'duel.menu.resignGammon' : 'duel.menu.resignBackgammon', { n: level * cube }),
-            disabled: !mine,
-            onClick: () => resignDuel(/** @type {1|2|3} */ (level))
-        }));
-        return [
-            { label: $t(get(onPileStore) ? 'duel.menu.pileOff' : 'duel.menu.pileOn'), onClick: () => togglePile() },
-            ...resign,
-            { label: $t('duel.forfeit'), onClick: () => confirmForfeitDuel() },
-            { label: $t('duel.pause'), onClick: () => suspendDuel() },
-            { label: $t('duel.cancel'), onClick: () => confirmCancelDuel() }
-        ];
     }
 
     // Le sens du plateau est décidé une fois (services/boardOrientation.js) pour

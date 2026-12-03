@@ -66,3 +66,10 @@ duelHoldsBoardStore.subscribe((holds) => {
  * @type {import('svelte/store').Writable<{ prompt: string|null }>}
  */
 export const duelBoardStore = writable({ prompt: null });
+
+/**
+ * La série en cours (`services/duelSeries.js`, `newSeries`), ou `null` : ses parties jouées, le
+ * compte à rebours vers la suivante, et `done` une fois le bilan venu.
+ * @type {import('svelte/store').Writable<any>}
+ */
+export const duelSeriesStore = writable(null);

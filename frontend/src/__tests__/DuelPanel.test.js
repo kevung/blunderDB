@@ -25,8 +25,19 @@ vi.mock('../services/duelService.js', () => ({
     resumeDuel: vi.fn(),
     suspendDuel: vi.fn(),
     confirmForfeitDuel: vi.fn(),
-    confirmCancelDuel: vi.fn()
+    confirmCancelDuel: vi.fn(),
+    resignDuel: vi.fn(),
+    nextSeriesGame: vi.fn(),
+    reviewSeriesGame: vi.fn(),
+    confirmStopSeries: vi.fn(),
+    closeSeries: vi.fn(),
+    refreshSeriesErrors: vi.fn()
 }));
+vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () => {}) }));
+vi.mock('../services/pileService.js', async () => {
+    const { writable } = await import('svelte/store');
+    return { onPileStore: writable(false), togglePile: vi.fn() };
+});
 
 vi.mock('../services/modeMachine.js', () => ({ enterEvalOnDisplayed: vi.fn(), exitEvalMode: vi.fn() }));
 
@@ -37,9 +48,11 @@ import { positionStore } from '../stores/positionStore.js';
 import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
 import { saveDuelForm, loadDuelForm } from '../services/duelService.js';
 import DuelClocks from '../components/DuelClocks.svelte';
-import { duelStore, duelListStore } from '../stores/duelStore.js';
+import { duelStore, duelListStore, duelSeriesStore } from '../stores/duelStore.js';
+import { newSeries } from '../services/duelSeries.js';
+import { togglePile } from '../services/pileService.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.js';
+import { startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel, resignDuel, nextSeriesGame, reviewSeriesGame, confirmStopSeries, closeSeries } from '../services/duelService.js';
 
 const sheet = { document: { header: { match_length: 7 }, actions: [] }, actions: [], games: [], next: {}, cursor: 0 };
 
@@ -67,6 +80,7 @@ beforeEach(() => {
     statusBarModeStore.set('NORMAL');
     duelStore.set(null);
     duelListStore.set([]);
+    duelSeriesStore.set(null);
 });
 
 afterEach(() => {
@@ -98,29 +112,92 @@ describe('DuelPanel', () => {
         expect(resumeDuel).toHaveBeenCalledWith(9, expect.anything());
     });
 
-    test('with a Duel: the history, pause and stop; the gestures of the game are on the board', async () => {
+    test('with a Duel: the strip holds Pile, Resign, Pause and Cancel; the moves are on the board', async () => {
         openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
-        const { getByText, queryByText, container } = render(DuelPanel);
+        const { getByText, getByTestId, queryByText, container } = render(DuelPanel);
         await tick();
-        expect(getByText('Your turn: click the dice to roll, or the cube to double.')).toBeTruthy();
+        expect(getByTestId('duel-hint').textContent).toBe('Your turn: dice or cube');
+        expect(getByTestId('duel-hint').getAttribute('title')).toContain('Your turn: click the dice to roll, or the cube to double.');
         expect(queryByText('Double')).toBeNull();
         expect(queryByText('Validate')).toBeNull();
-        expect(queryByText('Stop and keep')).toBeNull();
-        await fireEvent.click(getByText('Pause match'));
+        await fireEvent.click(getByTestId('duel-pile'));
+        expect(togglePile).toHaveBeenCalled();
+        await fireEvent.click(getByTestId('duel-pause'));
         expect(suspendDuel).toHaveBeenCalled();
         await fireEvent.click(getByText('Cancel match'));
         expect(confirmCancelDuel).toHaveBeenCalled();
-        await fireEvent.click(getByText('Forfeit match'));
-        expect(confirmForfeitDuel).toHaveBeenCalled();
         expect(container.textContent).not.toMatch(/équité|equity|%/i);
     });
 
-    test('a match is left only whole or not at all: forfeit, pause or cancel, never kept as it stands', async () => {
+    test('one Resign menu: the game at 1, 2 or 3 times the cube, or the match', async () => {
+        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 2 } } });
+        const { getByTestId, getByText } = render(DuelPanel);
+        await tick();
+        await fireEvent.click(getByTestId('duel-resign'));
+        await tick();
+        expect(getByText('The game, single · 2 pt')).toBeTruthy();
+        expect(getByText('The game, backgammon · 6 pts')).toBeTruthy();
+        await fireEvent.click(getByText('The game, gammon · 4 pts'));
+        expect(resignDuel).toHaveBeenCalledWith(2);
+        await fireEvent.click(getByTestId('duel-resign'));
+        await tick();
+        await fireEvent.click(getByText('The match…'));
+        expect(confirmForfeitDuel).toHaveBeenCalled();
+    });
+
+    test('the strip order: Pile, Resign, Pause, then Cancel apart', async () => {
         openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
         const { container } = render(DuelPanel);
         await tick();
-        const gestures = [...container.querySelectorAll('.gestures button')].map((b) => b.textContent.trim());
-        expect(gestures).toEqual(['Forfeit match', 'Pause match', 'Cancel match']);
+        const gestures = [...container.querySelectorAll('.gestures button')].map((b) => b.getAttribute('data-testid'));
+        expect(gestures).toEqual(['duel-pile', 'duel-resign', 'duel-pause', 'duel-cancel']);
+    });
+
+    test('in a series, the strip counts the games and Stop the series replaces Cancel', async () => {
+        duelSeriesStore.set({ ...newSeries(10, {}, 0, ['Kevin', 'Bot']), games: [{ number: 1, winner: 0, kind: 1, points: 1, matchId: 0, errors: null, blunders: null, worst: null, losses: null }] });
+        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
+        const { getByTestId, queryByTestId } = render(DuelPanel);
+        await tick();
+        expect(getByTestId('duel-match').textContent).toContain('game 2 / 10');
+        expect(getByTestId('duel-series-score').textContent).toBe('Kevin 1 – Bot 0');
+        expect(queryByTestId('duel-cancel')).toBeNull();
+        await fireEvent.click(getByTestId('duel-series-stop'));
+        expect(confirmStopSeries).toHaveBeenCalled();
+    });
+
+    test('between two games: the result, Next and Review; at the end, the balance', async () => {
+        const game = { number: 1, winner: 0, kind: 2, points: 2, matchId: 0, errors: 1, blunders: 0, worst: { notation: '13/7 8/7', loss: 0.092 }, losses: [0.092, 0] };
+        duelSeriesStore.set({ ...newSeries(2, {}, 0, ['Kevin', 'Bot']), games: [game], countdown: 3 });
+        const { getByTestId, getByText, queryByTestId } = render(DuelPanel);
+        await tick();
+        expect(getByText('Game 1 won — gammon, 2 pts')).toBeTruthy();
+        expect(getByTestId('duel-series-next').textContent).toContain('3');
+        expect(getByTestId('duel-series-list').textContent).toContain('13/7 8/7 (−0.092)');
+        await fireEvent.click(getByTestId('duel-series-next'));
+        expect(nextSeriesGame).toHaveBeenCalled();
+        await fireEvent.click(getByTestId('duel-series-review'));
+        expect(reviewSeriesGame).toHaveBeenCalled();
+        duelSeriesStore.update((s) => ({ ...s, done: true, games: [game, { ...game, number: 2, winner: 1, kind: 1, points: 1 }] }));
+        await tick();
+        expect(queryByTestId('duel-series-interlude')).toBeNull();
+        expect(getByTestId('duel-series-tally').textContent).toContain('1 / 2');
+        expect(getByTestId('duel-series-tally').textContent).toContain('−0.046');
+        await fireEvent.click(getByTestId('duel-series-close'));
+        expect(closeSeries).toHaveBeenCalled();
+    });
+
+    test('the form repeats: the choice goes to Play, Other takes a count, money needs a single game', async () => {
+        const { getByTestId, getByText } = render(DuelPanel);
+        await tick();
+        const repeat = /** @type {HTMLSelectElement} */ (getByTestId('duel-repeat'));
+        await fireEvent.change(repeat, { target: { value: '10' } });
+        await tick();
+        expect(getByTestId('duel-summary').textContent).toContain('×10');
+        await fireEvent.click(getByText('Play'));
+        expect(/** @type {any} */ (startDuel).mock.calls[0][0].repeat).toBe(10);
+        await fireEvent.change(repeat, { target: { value: 'custom' } });
+        await tick();
+        expect(getByTestId('duel-repeat-count')).toBeTruthy();
     });
 
     test('the Bot’s turn says so', async () => {
@@ -130,7 +207,7 @@ describe('DuelPanel', () => {
         expect(getByText('The Bot is playing…')).toBeTruthy();
     });
 
-    test('the seed’s fingerprint is a tooltip, not text, and the score is not repeated', async () => {
+    test('the seed’s fingerprint is a tooltip, not text', async () => {
         openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
         const { container, queryByTestId } = render(DuelPanel);
         await tick();
