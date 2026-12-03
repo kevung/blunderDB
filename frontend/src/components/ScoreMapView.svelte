@@ -290,7 +290,8 @@
                                     detail = null;
                                     resume();
                                 }}
-                                aria-label={$t('maps.scores.close')}>×</button
+                                aria-label={$t('maps.scores.close')}
+                                title={$t('maps.scores.close')}>✕</button
                             >
                         </div>
                         {#if detail.refused}
@@ -423,16 +424,18 @@
         gap: var(--space-2);
         align-items: center;
         width: 100%;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        background: var(--color-surface);
+        border: 0;
+        border-radius: 0;
+        background: none;
         color: var(--color-text);
-        padding: 2px var(--space-2);
+        padding: 2px var(--space-1);
         cursor: pointer;
         text-align: left;
     }
+    .key:hover {
+        background: var(--color-surface-alt);
+    }
     .key[aria-pressed='true'] {
-        outline: 2px solid var(--color-primary);
         font-weight: 700;
     }
     .chip {
@@ -453,9 +456,8 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-1);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        padding: var(--space-2);
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--space-2);
     }
     .detail-head {
         display: flex;
@@ -463,11 +465,17 @@
     }
     .detail-head button,
     .evaluate {
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        background: var(--color-surface);
-        color: var(--color-text);
+        border: 0;
+        background: none;
+        padding: 0;
+        color: var(--color-text-muted);
         cursor: pointer;
+        align-self: flex-start;
+    }
+    .detail-head button:hover,
+    .evaluate:hover {
+        color: var(--color-text);
+        text-decoration: underline;
     }
     .best {
         font-weight: 700;
