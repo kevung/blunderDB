@@ -44,6 +44,8 @@
         "colorDice": "Dadi",
         "colorDiceDot": "Punti dei dadi",
         "colorCube": "Cubo del raddoppio",
+        "colorBar": "Barra",
+        "colorOutline": "Contorno delle pedine",
         "resetColors": "Ripristina",
         "identityTitle": "Identità dell'emittente",
         "identityIntro": "La chiave con cui sono firmate le tue marche. Appartiene a te, non a un database, e si crea da sola la prima volta che marchi un file.",

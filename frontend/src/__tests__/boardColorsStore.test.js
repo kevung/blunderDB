@@ -10,7 +10,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveBoardColors: (/** @type {any[]} */ ...args) => SaveBoardColors(...args)
 }));
 
-import { boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
+import { applyBoardPalette, boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
 
 describe('boardColorsStore', () => {
     beforeEach(() => {
@@ -88,6 +88,34 @@ describe('boardColorsStore', () => {
         boardColorsStore.set({ ...DEFAULT_BOARD_COLORS, background: '#123456' });
         resetBoardColors();
         expect(get(boardColorsStore)).toEqual(DEFAULT_BOARD_COLORS);
-        expect(SaveBoardColors).toHaveBeenCalledWith(DEFAULT_BOARD_COLORS);
+        const persisted = { ...DEFAULT_BOARD_COLORS };
+        delete (/** @type {any} */ (persisted).bar);
+        delete (/** @type {any} */ (persisted).outline);
+        expect(SaveBoardColors).toHaveBeenCalledWith(persisted);
+    });
+
+    test("la barre et le contour suivent le fond et la bordure tant qu'ils ne sont pas réglés, sans être enregistrés", () => {
+        applyBoardPalette({});
+        SaveBoardColors.mockClear();
+        setBoardColor('background', '#111111');
+        setBoardColor('border', '#222222');
+        expect(get(boardColorsStore).bar).toBe('#111111');
+        expect(get(boardColorsStore).outline).toBe('#222222');
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(Object.keys(saved)).not.toContain('bar');
+        expect(Object.keys(saved)).not.toContain('outline');
+    });
+
+    test('une barre réglée est enregistrée et ne suit plus le fond ; Réinitialiser rend le suivi', () => {
+        applyBoardPalette({});
+        setBoardColor('bar', '#abcdef');
+        setBoardColor('background', '#111111');
+        expect(get(boardColorsStore).bar).toBe('#abcdef');
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0].bar).toBe('#abcdef');
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('outline');
+        resetBoardColors();
+        setBoardColor('background', '#222222');
+        expect(get(boardColorsStore).bar).toBe('#222222');
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('bar');
     });
 });

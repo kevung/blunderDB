@@ -718,8 +718,10 @@ sans toucher au réglage.
 L'onglet *Couleurs* permet de personnaliser les couleurs du
 plateau. Chaque élément dispose de son propre sélecteur de couleur : le fond,
 la bordure, les flèches claires et foncées, les pions du joueur 1 et du joueur
-2, les dés, les points des dés et le videau. Le bouton *Réinitialiser* rétablit
-l'ensemble des couleurs par défaut. Comme la langue, les couleurs choisies sont
+2, les dés, les points des dés, le videau, la barre et le contour des pions.
+Tant qu'on n'a pas réglé la barre ni le contour, ils suivent le fond et la
+bordure. Le bouton *Réinitialiser* rétablit l'ensemble des couleurs par défaut
+et ce suivi. Comme la langue, les couleurs choisies sont
 conservées d'une session à l'autre.
 
 L'onglet *Bearoff* gère les tables de sortie du panneau Eval (voir

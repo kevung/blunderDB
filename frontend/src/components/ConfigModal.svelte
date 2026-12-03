@@ -241,7 +241,9 @@
         { key: 'checker2', labelKey: 'config.colorChecker2' },
         { key: 'dice', labelKey: 'config.colorDice' },
         { key: 'diceDot', labelKey: 'config.colorDiceDot' },
-        { key: 'cube', labelKey: 'config.colorCube' }
+        { key: 'cube', labelKey: 'config.colorCube' },
+        { key: 'bar', labelKey: 'config.colorBar' },
+        { key: 'outline', labelKey: 'config.colorOutline' }
     ];
 
     function onLanguageChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {

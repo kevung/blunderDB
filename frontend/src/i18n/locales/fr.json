@@ -44,6 +44,8 @@
         "colorDice": "Dés",
         "colorDiceDot": "Points des dés",
         "colorCube": "Videau",
+        "colorBar": "Barre",
+        "colorOutline": "Contour des pions",
         "resetColors": "Réinitialiser",
         "identityTitle": "Identité d'émetteur",
         "identityIntro": "La clé avec laquelle vos filigranes sont signés. Elle vous appartient, pas à une base, et se crée toute seule la première fois que vous marquez un fichier.",

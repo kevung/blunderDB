@@ -29,6 +29,23 @@ export const BOARD_COLOR_KEYS = /** @type {BoardColorKey[]} */ (Object.keys(DEFA
 
 export const boardColorsStore = writable({ ...DEFAULT_BOARD_COLORS });
 
+// Les clés dérivées que l'utilisateur a réglées : les autres suivent leur source et ne sont pas
+// enregistrées, pour qu'une palette jamais réglée reste telle qu'elle était écrite.
+/** @type {Set<string>} */
+let pinned = new Set();
+
+/** @param {Record<string, string>} palette */
+function persistable(palette) {
+    const out = { ...palette };
+    for (const key of Object.keys(DERIVED_FROM)) if (!pinned.has(key)) delete out[key];
+    return out;
+}
+
+/** @param {Record<string, string>} palette */
+function save(palette) {
+    SaveBoardColors(persistable(palette)).catch((err) => logger.error('Failed to save board colors:', err));
+}
+
 // Keep only known keys and fall back to defaults for missing/empty values.
 /** @param {BoardColorsInput | null | undefined} colors */
 function sanitize(colors) {
@@ -45,6 +62,7 @@ function sanitize(colors) {
     for (const [key, from] of Object.entries(DERIVED_FROM)) {
         if (!given.has(key)) out[/** @type {BoardColorKey} */ (key)] = out[from];
     }
+    pinned = new Set(Object.keys(DERIVED_FROM).filter((key) => given.has(key)));
     return out;
 }
 
@@ -55,6 +73,7 @@ export async function initBoardColors() {
         boardColorsStore.set(sanitize(persisted));
     } catch (err) {
         logger.error('Failed to load board colors, using defaults:', err);
+        pinned = new Set();
         boardColorsStore.set({ ...DEFAULT_BOARD_COLORS });
     }
 }
@@ -68,7 +87,11 @@ export function setBoardColor(key, value) {
     if (!(/** @type {string[]} */ (BOARD_COLOR_KEYS).includes(key))) return;
     boardColorsStore.update((current) => {
         const next = { ...current, [key]: value };
-        SaveBoardColors(next).catch((err) => logger.error('Failed to save board colors:', err));
+        if (key in DERIVED_FROM) pinned.add(key);
+        for (const [derived, from] of Object.entries(DERIVED_FROM)) {
+            if (!pinned.has(derived)) /** @type {Record<string, string>} */ (next)[derived] = next[/** @type {BoardColorKey} */ (from)];
+        }
+        save(next);
         return next;
     });
 }
@@ -76,8 +99,9 @@ export function setBoardColor(key, value) {
 // Restore the default palette and persist it.
 export function resetBoardColors() {
     const next = { ...DEFAULT_BOARD_COLORS };
+    pinned = new Set();
     boardColorsStore.set(next);
-    SaveBoardColors(next).catch((err) => logger.error('Failed to save board colors:', err));
+    save(next);
 }
 
 // Applique et persiste la palette d'un thème ; l'onglet Couleurs garde le dernier mot (ADR-0038).
@@ -85,5 +109,5 @@ export function resetBoardColors() {
 export function applyBoardPalette(colors) {
     const next = sanitize(colors);
     boardColorsStore.set(next);
-    SaveBoardColors(next).catch((err) => logger.error('Failed to save board colors:', err));
+    save(next);
 }

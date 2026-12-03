@@ -44,6 +44,8 @@
         "colorDice": "Nopat",
         "colorDiceDot": "Nopan silmät",
         "colorCube": "Tuplauskuutio",
+        "colorBar": "Palkki",
+        "colorOutline": "Nappuloiden reunus",
         "resetColors": "Palauta oletukset",
         "identityTitle": "Merkitsijän identiteetti",
         "identityIntro": "Avain, jolla vesileimasi allekirjoitetaan. Se kuuluu sinulle eikä tietokannalle, ja syntyy itsestään kun merkitset tiedoston ensimmäisen kerran.",

@@ -215,6 +215,16 @@ describe('ConfigModal — Interface tab', () => {
     });
 });
 
+describe('ConfigModal — Colors tab', () => {
+    test('shows a picker for the bar and the checker outline', async () => {
+        const { doc } = await mount({}, 'config.colors');
+        expect(input(doc, 'config-color-bar').type).toBe('color');
+        expect(input(doc, 'config-color-outline').type).toBe('color');
+        expect(doc.querySelector('label[for="config-color-bar"]')?.textContent).toBe(L('config.colorBar'));
+        expect(doc.querySelector('label[for="config-color-outline"]')?.textContent).toBe(L('config.colorOutline'));
+    });
+});
+
 describe('ConfigModal — gammonNet tab', () => {
     test('the display and analysis depths are saved as numbers', async () => {
         const { doc } = await mount({}, 'config.gammonnetTitle');
