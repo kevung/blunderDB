@@ -40,6 +40,17 @@ func CountPositions(ctx context.Context, db Execer) (int, error) {
 	return n, nil
 }
 
+// GameTypeLabels is the phase and plan of play this binary's rules give a
+// stored row, from its state and its player on roll (NULL reads as 0). Every
+// relabelling pass, whatever its backend, labels a row through it.
+func GameTypeLabels(state string, onRoll *int64) (phase, gameType int) {
+	side := 0
+	if onRoll != nil {
+		side = int(*onRoll)
+	}
+	return int(PhaseOfState(state)), int(TypeOfState(state, side))
+}
+
 // ReclassifyGameTypeLot relabels the phase and plan of play of up to
 // GameTypeLot positions with an id above after, in one transaction, and
 // returns the last id read (0 once no row is left) and how many rows changed.
@@ -73,12 +84,7 @@ func ReclassifyGameTypeLot(ctx context.Context, db Execer, after int64) (last in
 				return err
 			}
 			last = id
-			side := 0
-			if onRoll != nil {
-				side = int(*onRoll)
-			}
-			phase := int(PhaseOfState(string(state)))
-			gt := int(TypeOfState(string(state), side))
+			phase, gt := GameTypeLabels(string(state), onRoll)
 			if phase != derefInt64(storedPhase) || gt != derefInt64(storedType) {
 				todo = append(todo, todoRow{id, phase, gt})
 			}

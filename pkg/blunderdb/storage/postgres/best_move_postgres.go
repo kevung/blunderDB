@@ -141,12 +141,18 @@ var (
 )
 
 func retryBestMoveBatch(ctx context.Context, pass func() (int, bool, error)) (int, bool, error) {
+	return retryTransient(ctx, "analysis best move", pass)
+}
+
+// retryTransient replays a batch of a backfill named what that lost a
+// conflict (isTransientConflict), bestMoveRetries times at most.
+func retryTransient(ctx context.Context, what string, pass func() (int, bool, error)) (int, bool, error) {
 	for attempt := 0; ; attempt++ {
 		n, left, err := pass()
 		if err == nil || attempt >= bestMoveRetries || !isTransientConflict(err) {
 			return n, left, err
 		}
-		slog.Warn("analysis best move: batch lost a conflict; replaying it", "attempt", attempt+1, "error", err)
+		slog.Warn(what+": batch lost a conflict; replaying it", "attempt", attempt+1, "error", err)
 		select {
 		case <-ctx.Done():
 			return 0, false, ctx.Err()

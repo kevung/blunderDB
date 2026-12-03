@@ -212,6 +212,22 @@ func inUnforcedTxSeeing(ctx context.Context, conn beginner, tables []string, fn 
 	return complete, err
 }
 
+// rlsBinding reports how table t's row-level security binds the current
+// role on a connection with no tenant: forced when FORCE hides the rows of a
+// table it owns, which lifting FORCE would show; blind when it neither owns
+// the table nor bypasses RLS, so that no lift can show them.
+func rlsBinding(ctx context.Context, tx pgx.Tx, t string) (forced, blind bool, err error) {
+	if err := tx.QueryRow(ctx,
+		`SELECT COALESCE(bool_or(c.relforcerowsecurity AND owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false),
+		        COALESCE(bool_or(c.relrowsecurity AND NOT owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false)
+		   FROM pg_class c CROSS JOIN pg_roles r
+		   CROSS JOIN LATERAL (SELECT pg_has_role(c.relowner, 'USAGE') AS owned) o
+		  WHERE c.oid = to_regclass($1) AND r.rolname = current_user`, t).Scan(&forced, &blind); err != nil {
+		return false, false, fmt.Errorf("postgres: probe RLS on %s: %w", t, err)
+	}
+	return forced, blind, nil
+}
+
 func unforcedTx(ctx context.Context, conn beginner, tables []string, fn func(tx pgx.Tx, complete bool) error) (complete bool, err error) {
 	tx, err := conn.Begin(ctx)
 	if err != nil {
@@ -227,14 +243,9 @@ func unforcedTx(ctx context.Context, conn beginner, tables []string, fn func(tx 
 	// the same policy: a pass that rewrites their rows on a connection with no
 	// tenant needs it lifted too.
 	for _, t := range append(slices.Clone(tables), "change_log") {
-		var forced, blind bool
-		if err := tx.QueryRow(ctx,
-			`SELECT COALESCE(bool_or(c.relforcerowsecurity AND owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false),
-			        COALESCE(bool_or(c.relrowsecurity AND NOT owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false)
-			   FROM pg_class c CROSS JOIN pg_roles r
-			   CROSS JOIN LATERAL (SELECT pg_has_role(c.relowner, 'USAGE') AS owned) o
-			  WHERE c.oid = to_regclass($1) AND r.rolname = current_user`, t).Scan(&forced, &blind); err != nil {
-			return false, fmt.Errorf("postgres: probe RLS on %s: %w", t, err)
+		forced, blind, err := rlsBinding(ctx, tx, t)
+		if err != nil {
+			return false, err
 		}
 		if blind {
 			complete = false

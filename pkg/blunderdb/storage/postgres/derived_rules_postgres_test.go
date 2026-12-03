@@ -62,9 +62,8 @@ func TestBackfillDeferredRelabelsEveryTenantUnderForcedRLS(t *testing.T) {
 }
 
 // TestReclassifyGameTypes_InterruptedPassStillDropsStats: a pass stopped after
-// a lot has relabelled every tenant's rows, then run again to its end, finds
-// nothing left to change; the statistics computed under the older plans must
-// not survive it.
+// its first lot, then run again to its end, relabels each row once; the
+// statistics computed under the older plans must not survive it.
 func TestReclassifyGameTypes_InterruptedPassStillDropsStats(t *testing.T) {
 	ctx := context.Background()
 	s, conn, _ := openAsRLSOwner(t)
@@ -93,11 +92,12 @@ func TestReclassifyGameTypes_InterruptedPassStillDropsStats(t *testing.T) {
 
 	stop, cancel := context.WithCancel(ctx)
 	defer cancel()
-	if _, err := s.ReclassifyStaleGameTypes(stop, func(int, int) { cancel() }); !errors.Is(err, context.Canceled) {
+	first, err := s.ReclassifyStaleGameTypes(stop, func(int, int) { cancel() })
+	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("interrupted pass ended with %v, want context.Canceled", err)
 	}
-	if n, err := s.ReclassifyStaleGameTypes(ctx, nil); err != nil || n != 0 {
-		t.Fatalf("resumed pass relabelled %d (%v); want nothing left", n, err)
+	if n, err := s.ReclassifyStaleGameTypes(ctx, nil); err != nil || first+n != 2 {
+		t.Fatalf("passes relabelled %d then %d (%v); want each of the 2 rows once", first, n, err)
 	}
 	stats := 0
 	for _, scope := range []string{"1", "2"} {
