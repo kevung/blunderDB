@@ -310,6 +310,30 @@ describe('encre des cartes, infobulle et liseré', () => {
     }
 
     for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : la case exclue se distingue des autres marques (ΔE Lab ≥ 30)`, () => {
+            const rgba = (/** @type {string} */ c) =>
+                c.startsWith('#')
+                    ? c
+                    : '#' +
+                      (c.match(/\d+/g) ?? [])
+                          .slice(0, 3)
+                          .map((v) => Number(v).toString(16).padStart(2, '0'))
+                          .join('');
+            for (const board of [
+                { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                { background: '#111111', point1: '#222222', point2: '#333333' }
+            ]) {
+                const marks = marksForBoard(theme.marks, board);
+                // Monochrome et Imprimable : gris propres, sans teinte à distinguer.
+                if (/^#(..)\1\1$/.test(marks.exclude)) continue;
+                for (const other of ['candidate', 'record', 'engine', 'illegal', 'mark', 'doubt']) {
+                    expect(deltaE(rgba(marks.exclude), rgba(marks[/** @type {'candidate'} */ (other)])), `${name} exclude/${other}`).toBeGreaterThanOrEqual(30);
+                }
+            }
+        });
+    }
+
+    for (const [name, theme] of Object.entries(THEMES)) {
         test(`${name} : toutes les marques tiennent 3:1 contre leur liseré, plateau clair ou sombre`, () => {
             const boards = {
                 clair: { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
