@@ -761,10 +761,11 @@ func TestSyntheticDeducedStack(t *testing.T) {
 }
 
 // TestSyntheticStackFigure: a dark stack drawn shorter than it is, its
-// last checker bearing its height light, is read at that height; the same
-// checker bearing no figure leaves the short stack and its doubt.
+// last checker bearing its height light, is read at that height; when its
+// side then lacks a checker the height stays, under a "figure" doubt on the
+// point; the stack drawn at its true height, with no figure, reads as drawn.
 func TestSyntheticStackFigure(t *testing.T) {
-	for _, figured := range []bool{true, false} {
+	for _, variant := range []string{"figured", "short side", "plain"} {
 		r := rand.New(rand.NewSource(5))
 		var pages []synthPage
 		for i := 0; i < 6; i++ {
@@ -778,7 +779,10 @@ func TestSyntheticStackFigure(t *testing.T) {
 		o := plainOpts(36)
 		o.pips = false
 		o.figureAt, o.figureDrawn = 13, 5
-		if !figured {
+		switch variant {
+		case "short side":
+			full.bottom[8] = 2
+		case "plain":
 			o.figureAt = 0
 			full.bottom[13] = 5
 		}
@@ -790,17 +794,27 @@ func TestSyntheticStackFigure(t *testing.T) {
 			t.Fatal(err)
 		}
 		d := res.Diagrams[len(res.Diagrams)-1]
-		if figured {
-			if d.Board != full.board() || len(d.Figures) != 1 || d.Figures[0].Read != 7 || d.Figures[0].Drawn != 5 {
-				t.Errorf("figured: want %s with figure 7 over 5, got %s figures %+v", full.board(), describe(d), d.Figures)
+		if variant == "plain" {
+			if d.Board != full.board() || len(d.Figures) != 0 {
+				t.Errorf("plain: want %s without figure, got %s figures %+v", full.board(), describe(d), d.Figures)
 			}
-			for _, x := range d.Doubts {
-				if x.Field == "point" || x.Field == "checkers" {
-					t.Errorf("figured: doubt %+v", x)
-				}
+			continue
+		}
+		if d.Board != full.board() || len(d.Figures) != 1 || d.Figures[0].Read != 7 || d.Figures[0].Drawn != 5 {
+			t.Errorf("%s: want %s with figure 7 over 5, got %s figures %+v", variant, full.board(), describe(d), d.Figures)
+		}
+		figureDoubt := false
+		for _, x := range d.Doubts {
+			switch {
+			case x.Field == "point" && strings.Contains(x.Reason, "the figure 7"):
+				figureDoubt = true
+			case variant == "figured" && (x.Field == "point" || x.Field == "checkers"):
+				t.Errorf("figured: doubt %+v", x)
 			}
-		} else if d.Board != full.board() || len(d.Figures) != 0 {
-			t.Errorf("plain: want %s without figure, got %s figures %+v", full.board(), describe(d), d.Figures)
+		}
+		hasFamily := strings.Contains(strings.Join(d.Families, ","), "figure")
+		if want := variant == "short side"; figureDoubt != want || hasFamily != want {
+			t.Errorf("%s: figure doubt %v, family %v, want %v (doubts %+v, families %v)", variant, figureDoubt, hasFamily, want, d.Doubts, d.Families)
 		}
 	}
 }
