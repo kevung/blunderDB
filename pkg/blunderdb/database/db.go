@@ -97,16 +97,15 @@ type Database struct {
 	duelMu  sync.Mutex
 	duelSvc *duel.Service
 	// duelOn is the store duelSvc was made on, as transcriptOn.
-	duelOn storage.Storage
+	duelOn duel.Store
 	// duelBoard is the Duel the desktop shows at the board, 0 for none: the
 	// one it suspends when it leaves it. Other open Duels of the library
 	// belong to whoever opened them — a daemon, a CLI — and are left running.
 	duelBoard int64
-	// duelScratch is the throwaway library a Duel is played in while no
-	// library is open, made on its first Duel and dropped with the Service;
-	// duelScratchDir is the directory that holds its file. Guarded by duelMu.
-	duelScratch    *Database
-	duelScratchDir string
+	// duelScratch holds, in memory only, the Duel played while no library is
+	// open: made on its first Duel, dropped with the Service, never written
+	// to any file. Guarded by duelMu.
+	duelScratch *duel.Memory
 	// directionMem is what the direction service keeps between calls: the clock forecasts and
 	// the page catalogue. Per Database, so two open databases never share one language.
 	directionMem service.Memory

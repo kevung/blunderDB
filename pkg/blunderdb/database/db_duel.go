@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/duel"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -50,7 +48,7 @@ var errLibrarySwitching = errors.New("a database is being opened: play once it i
 // A Service made between forgetDuels and the replacement of the library is
 // on the replaced store: it is recognised by its store and dropped, its open
 // Duel naming a row of that library.
-func (d *Database) duelService(store storage.Storage) *duel.Service {
+func (d *Database) duelService(store duel.Store) *duel.Service {
 	if d.duelSvc != nil && d.duelOn != store {
 		d.duelSvc = nil
 	}
@@ -61,28 +59,18 @@ func (d *Database) duelService(store storage.Storage) *duel.Service {
 	return d.duelSvc
 }
 
-// duelScratchStore returns the throwaway library a Duel is played in while no
-// library is open — a game against the Bot needs none, only its draft does —
-// made when create is set, nil otherwise. Caller holds duelMu.
-func (d *Database) duelScratchStore(create bool) (storage.Storage, error) {
+// duelScratchStore returns the store a Duel is played in while no library is
+// open — a game against the Bot needs none, only its draft does, and that
+// draft lives in memory: no file, no database is made for it. It is made when
+// create is set, nil otherwise. Caller holds duelMu.
+func (d *Database) duelScratchStore(create bool) duel.Store {
 	if d.duelScratch == nil && create {
-		dir, err := os.MkdirTemp("", "blunderdb-duel-*")
-		if err != nil {
-			return nil, fmt.Errorf("duel without a database: %w", err)
-		}
-		scratch := NewDatabase()
-		if err := scratch.SetupDatabase(filepath.Join(dir, "duel.db")); err != nil {
-			_ = os.RemoveAll(dir)
-			return nil, fmt.Errorf("duel without a database: %w", err)
-		}
-		d.duelScratch, d.duelScratchDir = scratch, dir
+		d.duelScratch = duel.NewMemory()
 	}
 	if d.duelScratch == nil {
-		return nil, nil
+		return nil
 	}
-	d.duelScratch.mu.RLock()
-	defer d.duelScratch.mu.RUnlock()
-	return d.duelScratch.store, nil
+	return d.duelScratch
 }
 
 // withDuels runs fn under the READ lock: the Service has its own lock and the
@@ -90,14 +78,14 @@ func (d *Database) duelScratchStore(create bool) (storage.Storage, error) {
 // library must stay readable meanwhile. The read lock still keeps the library
 // from being closed or replaced, and excludes the legacy wrapper's writers.
 //
-// With no library open, fn runs on the scratch library, made only by a
-// gesture that creates a Duel (create); scratch tells fn so, since nothing
-// written there outlives it.
+// With no library open, fn runs on the in-memory scratch store, made only by
+// a gesture that creates a Duel (create); scratch tells fn so, since nothing
+// played there is ever written.
 func (d *Database) withDuels(create bool, fn func(svc *duel.Service, scratch bool) error) error {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 	// Between forgetDuels and the library coming in, d.db is still nil: a
-	// scratch library made then would outlive the switch beside it.
+	// scratch store made then would outlive the switch beside it.
 	if create && d.db == nil {
 		d.cancelMu.Lock()
 		switching := d.replacing
@@ -107,15 +95,13 @@ func (d *Database) withDuels(create bool, fn func(svc *duel.Service, scratch boo
 		}
 	}
 	d.duelMu.Lock()
-	store, scratch := d.store, false
+	var store duel.Store = d.store
+	scratch := false
 	if d.db == nil || d.store == nil {
-		s, err := d.duelScratchStore(create)
-		if err != nil || s == nil {
+		s := d.duelScratchStore(create)
+		if s == nil {
 			d.duelMu.Unlock()
-			if err == nil {
-				err = errNoLibrary
-			}
-			return err
+			return errNoLibrary
 		}
 		store, scratch = s, true
 	}
@@ -250,7 +236,7 @@ func (d *Database) FlagDuel(id int64) (*DuelState, error) {
 // StopDuel ends the Duel before its end: thrown away, nothing of it is
 // written; kept, a money session's Match is written as it stands, and a match
 // in points is refused (duel.Service.Stop). Without a library nothing is kept:
-// the scratch library goes with the Duel.
+// the in-memory draft goes with the Duel.
 func (d *Database) StopDuel(id, revision int64, keep bool) (*DuelState, error) {
 	return d.duelState(id, false, func(ctx context.Context, svc *duel.Service, scratch bool) (*duel.State, error) {
 		return svc.Stop(ctx, "", id, revision, keep && !scratch)
@@ -290,25 +276,16 @@ func (d *Database) GetMatchOrigin(matchID int64) (*duel.Origin, error) {
 // clocks stop with the library, and a Duel id of the previous library must
 // not answer for the next one. Other open Duels of the library belong to
 // whoever opened them and keep running. A Duel played without a library is
-// thrown away with its scratch library: it was never to be kept.
+// thrown away with its in-memory store: it was never to be kept.
 func (d *Database) forgetDuels() {
 	d.duelMu.Lock()
 	svc := d.duelSvc
 	board := d.duelBoard
-	scratch, scratchDir := d.duelScratch, d.duelScratchDir
 	d.duelSvc = nil
 	d.duelOn = nil
 	d.duelBoard = 0
-	d.duelScratch, d.duelScratchDir = nil, ""
+	d.duelScratch = nil
 	d.duelMu.Unlock()
-	if scratch != nil {
-		// Every gesture on the scratch library runs under d.mu's read lock:
-		// taking it for writing waits them out before the file goes.
-		d.mu.Lock()
-		d.mu.Unlock() //nolint:staticcheck // empty critical section: a barrier
-		_ = scratch.Close()
-		_ = os.RemoveAll(scratchDir)
-	}
 	if svc == nil || board == 0 {
 		return
 	}

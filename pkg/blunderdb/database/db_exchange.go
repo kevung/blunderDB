@@ -56,7 +56,6 @@ func Exchange(d, other *Database) error {
 	d.duelOn, other.duelOn = other.duelOn, d.duelOn
 	d.duelBoard, other.duelBoard = other.duelBoard, d.duelBoard
 	d.duelScratch, other.duelScratch = other.duelScratch, d.duelScratch
-	d.duelScratchDir, other.duelScratchDir = other.duelScratchDir, d.duelScratchDir
 	other.duelMu.Unlock()
 	d.duelMu.Unlock()
 
