@@ -3289,7 +3289,6 @@
         "player2": "Giocatore 2",
         "lengthPoints": "{n} pt",
         "moneySession": "Money",
-        "type": "Tipo",
         "cubeValue": "Cubo {n}",
         "delayLeft": "Ritardo {s} s",
         "gestures": "Azioni del duello",
@@ -3376,7 +3375,12 @@
             "cube": "Tocca a te: clicca sui dadi per tirare, o sul cubo per raddoppiare.",
             "answer": "Il Bot raddoppia: accetta o rifiuta sulla tavola.",
             "move": "Clicca su una pedina per giocare il dado di sinistra; il clic destro annulla la mossa, poi un clic sui dadi o Invio la convalida."
-        }
+        },
+        "groupGame": "Partita",
+        "groupPlayers": "Giocatori",
+        "groupTime": "Tempo",
+        "summaryMatch": "Match a {n}",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "Perdita MWC (eq. 7 pt)",

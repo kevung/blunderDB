@@ -3289,7 +3289,6 @@
         "player2": "Joueur 2",
         "lengthPoints": "{n} pts",
         "moneySession": "Argent",
-        "type": "Type",
         "cubeValue": "Videau {n}",
         "delayLeft": "Délai {s} s",
         "gestures": "Gestes du Duel",
@@ -3376,7 +3375,12 @@
             "cube": "À vous : cliquez sur les dés pour lancer, sur le videau pour doubler.",
             "answer": "Le Bot double : prenez ou passez sur le plateau.",
             "move": "Cliquez sur un pion pour jouer le dé de gauche ; le clic droit reprend le coup, puis un clic sur les dés ou Entrée le valide."
-        }
+        },
+        "groupGame": "Partie",
+        "groupPlayers": "Joueurs",
+        "groupTime": "Temps",
+        "summaryMatch": "Match en {n}",
+        "summaryBot": "Bot {level}"
     },
     "mwc7": {
         "name": "Perte MWC (éq. 7 pts)",

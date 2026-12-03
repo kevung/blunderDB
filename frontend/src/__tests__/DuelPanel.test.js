@@ -170,7 +170,7 @@ describe('DuelClocks', () => {
 
 /** @param {any} over */
 function fromBoard(over = {}) {
-    vi.mocked(loadDuelForm).mockReturnValueOnce(/** @type {any} */ ({ matchLength: 7, start: 'board', away: [7, 7], ...over }));
+    vi.mocked(loadDuelForm).mockReturnValueOnce(/** @type {any} */ ({ matchLength: 7, start: 'board', away: [7, 7], reroll: false, afterCube: false, ...over }));
 }
 
 /** @param {any} pos */
@@ -186,13 +186,18 @@ async function choose(el, value) {
 }
 
 describe('DuelPanel: the start', () => {
-    test('the band holds the start, the time control and Play, Play at its end', async () => {
+    test('the band holds the settings summary and Play at its end; the settings sit in four columns', async () => {
         const { container } = render(DuelPanel);
         await tick();
         const band = must(container.querySelector('[data-testid="panel-header"]'));
-        expect(band.querySelector('[data-testid="duel-start"]')).not.toBeNull();
-        expect(band.querySelector('[data-testid="duel-cadence"]')).not.toBeNull();
+        expect(band.querySelector('[data-testid="duel-start-opening"]')).toBeNull();
+        expect(band.querySelector('[data-testid="duel-cadence"]')).toBeNull();
+        expect(band.querySelector('[data-testid="duel-summary"]')?.textContent).toMatch(/^Match to \d+ · Player 1 · Bot .+ · No time control$/);
         expect(band.querySelector('.panel-actions [data-testid="duel-play"]')).not.toBeNull();
+        const columns = container.querySelectorAll('.columns > .col');
+        expect(columns).toHaveLength(4);
+        expect(columns[1].querySelector('[data-testid="duel-start-board"]')).not.toBeNull();
+        expect(columns[3].querySelector('[data-testid="duel-cadence"]')).not.toBeNull();
     });
 
     test('from the board, the board is edited as in Eval; from the opening, it is left', async () => {
@@ -229,17 +234,24 @@ describe('DuelPanel: the start', () => {
         expect(p2.value).toBe('2');
     });
 
-    test('the roll and the cube choices show in the band when the board calls for them', async () => {
+    test('the roll and the cube choices are disabled until the board calls for them', async () => {
+        const idle = render(DuelPanel);
+        await tick();
+        expect(/** @type {HTMLSelectElement} */ (must(idle.container.querySelector('[data-testid="duel-dice"]'))).disabled).toBe(true);
+        expect(/** @type {HTMLSelectElement} */ (must(idle.container.querySelector('[data-testid="duel-cube"]'))).disabled).toBe(true);
+        cleanup();
         fromBoard();
         scratch({ score: [5, 5], dice: [6, 5] });
         const { container } = render(DuelPanel);
         await tick();
         await tick();
-        const dice = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="panel-header"] [data-testid="duel-dice"]')));
+        const dice = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="duel-dice"]')));
+        expect(dice.disabled).toBe(false);
         expect(dice.selectedOptions[0].textContent).toBe('Board dice');
-        expect(container.querySelector('[data-testid="duel-cube"]')).toBeNull();
+        expect(/** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="duel-cube"]'))).disabled).toBe(true);
         await choose(dice, 'true');
-        const cube = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="panel-header"] [data-testid="duel-cube"]')));
+        const cube = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="duel-cube"]')));
+        expect(cube.disabled).toBe(false);
         expect(cube.selectedOptions[0].textContent).toBe('Before the cube');
         await choose(cube, 'true');
         await fireEvent.click(must(container.querySelector('[data-testid="duel-play"]')));
