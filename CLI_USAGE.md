@@ -3327,7 +3327,8 @@ Read the diagram printed in a zone of a page, one the analysis missed, with the 
 insert it in the relevé at its place in the document: the ranks after it move down by one. The
 zone is x,y,w,h, fractions of the page's width and height from its top left corner. Given a
 document, the relevé kept beside it by the interface's verification sheet is the one changed;
-given that relevé, its document is read beside it. The entry is to verify as any other.
+given that relevé, its document is read beside it. The entry is to verify as any other; a zone
+the reader cannot read is added with no position, to set with 'document verify --position'.
 Nothing is written to a database.
 
 Options:

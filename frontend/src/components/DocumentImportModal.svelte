@@ -9,6 +9,7 @@
     import DocumentCalibrate from './DocumentCalibrate.svelte';
     import DocumentAddDiagram from './DocumentAddDiagram.svelte';
     import HelpModal from './HelpModal.svelte';
+    import { collectionsStore } from '../stores/collectionStore.js';
     import { documentImportStore, lowYield } from '../stores/documentImportStore.js';
     import {
         confirmDocument,
@@ -123,7 +124,7 @@
 <Modal
     open={visible}
     onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
-    size={s.sheet.length > 0 ? 'panel' : 'wide'}
+    size={s.sheet.length > 0 || s.adding || s.calibration ? 'sheet' : 'wide'}
     label={$t('documentImport.title')}
     onkeydown={modalKey}
 >
@@ -194,9 +195,19 @@
                 />
                 {$t('documentImport.fallback', { n: fallbackRanks.length })}
             </label>
-            <label class="doc-collection">
+            <label class="doc-collection" title={$t('documentImport.collectionTitle')}>
                 {$t('documentImport.collection')}
-                <input type="text" value={s.collection} placeholder={summary.title} oninput={(e) => setChoice('collection', e.currentTarget.value)} />
+                <input
+                    type="text"
+                    list="document-import-collections"
+                    data-testid="document-import-collection"
+                    value={s.collection}
+                    placeholder={summary.title}
+                    oninput={(e) => setChoice('collection', e.currentTarget.value)}
+                />
+                <datalist id="document-import-collections">
+                    {#each $collectionsStore ?? [] as c (c.id)}<option value={c.name}></option>{/each}
+                </datalist>
             </label>
         </fieldset>
         <section class="doc-block">
@@ -225,7 +236,7 @@
     {#snippet footer()}
         {#if s.phase === 'done'}
             <button type="button" class="primary" data-testid="document-import-close" use:focusOnMount onclick={closeDocumentImport}>{$t('common.close')}</button>
-        {:else}
+        {:else if !s.adding && !s.calibration}
             <button type="button" data-testid="document-import-cancel" onclick={cancelDocumentImport}>{$t('common.cancel')}</button>
             <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runCount', { n: importable })}</button>
         {/if}

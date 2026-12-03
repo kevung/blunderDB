@@ -209,6 +209,14 @@ type Config struct {
 	// DuelForm is the Duel tab's form as the frontend serialised it, remembered from one Duel
 	// to the next; the backend keeps it opaque.
 	DuelForm string `json:"duel_form,omitempty"`
+	// DuelAnimation is how fast the Bot's checkers move on a Duel's board, one of
+	// DuelAnimations; empty when never chosen, so that the frontend's default can follow the
+	// system's reduced-motion preference. A board preference, not part of
+	// the match: it lives here rather than in DuelForm.
+	DuelAnimation string `json:"duel_animation,omitempty"`
+	// DuelClickValidate lets a click on the board's background validate a finished move,
+	// besides the dice. Off by default: a stray click must not play.
+	DuelClickValidate bool `json:"duel_click_validate,omitempty"`
 	// HiddenTabs removes tab buttons only; their shortcuts still work.
 	HiddenTabs []string `json:"hidden_tabs,omitempty"`
 	// TableSorts is the sort each table last had, by the table's view id; the frontend
@@ -246,8 +254,10 @@ type Config struct {
 	// default (no unasked network call); forced off on a package-managed
 	// install (gui.isPackageManaged), whose package manager owns updates.
 	CheckForUpdates bool `json:"check_for_updates,omitempty"`
-	// Theme is "system", "light", "dark", "contrast" or "print"; empty
-	// means system. The palettes live in frontend utils/themes.js only.
+	// Theme is "system", "light", "cream", "sober", "dark", "night", "mono",
+	// "contrast" or "print"; empty means system. "light" and "dark" keep the
+	// ids persisted before the themes were renamed Référence and Graphite.
+	// The palettes live in frontend utils/themes.js only.
 	Theme string `json:"theme,omitempty"`
 
 	// Watched folder: files appearing in it are imported while blunderDB
@@ -298,6 +308,18 @@ func clampUIScale(scale int) int {
 // PageSteps are the page sizes offered in the settings; the frontend's
 // PAGE_STEPS (stores/uiStore.js) lists the same values.
 var PageSteps = []string{"10", "50", "100", "500", "1000", "10%"}
+
+// DuelAnimations are the Bot's replay speeds offered in the settings; the frontend's
+// ANIMATION_SPEEDS (duelFlight.js) mirrors this list.
+var DuelAnimations = []string{"off", "fast", "normal", "slow"}
+
+// sanitizeDuelAnimation maps an unknown speed to "", never chosen.
+func sanitizeDuelAnimation(speed string) string {
+	if slices.Contains(DuelAnimations, speed) {
+		return speed
+	}
+	return ""
+}
 
 // sanitizePageStep maps an empty or unknown page step to the default.
 func sanitizePageStep(step string) string {
@@ -503,6 +525,8 @@ func (c *Config) LoadConfig() (*Config, error) {
 	config.PageStep = c.PageStep
 	c.TabOrder = config.TabOrder
 	c.DuelForm = config.DuelForm
+	c.DuelAnimation = config.DuelAnimation
+	c.DuelClickValidate = config.DuelClickValidate
 	c.HiddenTabs = config.HiddenTabs
 	c.TableSorts = config.TableSorts
 	c.BearoffTSPath = config.BearoffTSPath
@@ -821,6 +845,30 @@ func (c *Config) GetPanelWidth() int {
 // supported range.
 func (c *Config) SavePanelWidth(width int) error {
 	c.PanelWidth = clampPanelWidth(width)
+	return c.SaveConfig(c)
+}
+
+// GetDuelAnimation returns how fast the Bot's checkers move on a Duel's board, "" when
+// never chosen.
+func (c *Config) GetDuelAnimation() string {
+	return sanitizeDuelAnimation(c.DuelAnimation)
+}
+
+// SaveDuelAnimation persists the Bot's replay speed, coerced to an offered value.
+func (c *Config) SaveDuelAnimation(speed string) error {
+	c.DuelAnimation = sanitizeDuelAnimation(speed)
+	return c.SaveConfig(c)
+}
+
+// GetDuelClickValidate returns whether a click on the board's background validates a
+// finished move in a Duel. Off by default.
+func (c *Config) GetDuelClickValidate() bool {
+	return c.DuelClickValidate
+}
+
+// SaveDuelClickValidate persists the background-click validation.
+func (c *Config) SaveDuelClickValidate(on bool) error {
+	c.DuelClickValidate = on
 	return c.SaveConfig(c)
 }
 

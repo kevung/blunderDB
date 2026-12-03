@@ -64,6 +64,9 @@
     } from '../../wailsjs/go/main/Config.js';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
+    import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
+    import { setDuelAnimation, setDuelClickValidate } from '../services/duelBoardSettings.js';
+    import { ANIMATION_SPEEDS, hopSeconds } from '../services/duelFlight.js';
     import { THEME_NAMES } from '../utils/themes.js';
     import { saveWatchSetting, refreshWatchStatus } from '../services/watchService.js';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
@@ -84,6 +87,7 @@
     const TABS = [
         { id: 'interface', labelKey: 'config.interface' },
         { id: 'colors', labelKey: 'config.colors' },
+        { id: 'duel', labelKey: 'config.duelTitle' },
         { id: 'library', labelKey: 'config.libraryTitle' },
         { id: 'maintenance', labelKey: 'maintenance.title' },
         { id: 'corpus', labelKey: 'config.corpusTitle' },
@@ -95,6 +99,7 @@
         { id: 'identity', labelKey: 'config.identityTitle' }
     ];
     let activeTab = $state('interface');
+    const ANIMATION_LABELS = { off: 'duel.animationOff', fast: 'duel.animationFast', normal: 'duel.animationNormal', slow: 'duel.animationSlow' };
     // The one scrolling box is shared by every tab; each tab's offset is kept aside so a tab
     // reopens where it was left, and a tab never seen starts at the top.
     let tabBody = $state(/** @type {HTMLDivElement | null} */ (null));
@@ -769,6 +774,26 @@
                 <div class="tab-actions">
                     <button class="secondary-button" onclick={resetBoardColors}>{$t('config.resetColors')}</button>
                 </div>
+            {:else if activeTab === 'duel'}
+                <!-- How a Duel's board behaves: preferences of this machine, not of the match played. -->
+                <div class="setting-row">
+                    <label for="config-duel-animation" title={$t('duel.animationTitle')}>{$t('duel.animation')}</label>
+                    <select id="config-duel-animation" class="setting-select" value={$duelAnimationStore} onchange={(e) => setDuelAnimation(e.currentTarget.value)} data-testid="config-duel-animation">
+                        {#each ANIMATION_SPEEDS as speed (speed)}
+                            <option value={speed} title={speed === 'off' ? undefined : $t('duel.animationHop', { s: hopSeconds(speed) })}>{$t(ANIMATION_LABELS[speed])}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-duel-click-validate" title={$t('config.duelClickValidateTitle')}>{$t('config.duelClickValidate')}</label>
+                    <input
+                        id="config-duel-click-validate"
+                        type="checkbox"
+                        checked={$duelClickValidateStore}
+                        onchange={(e) => setDuelClickValidate(e.currentTarget.checked)}
+                        data-testid="config-duel-click-validate"
+                    />
+                </div>
             {:else if activeTab === 'library'}
                 <!-- Onglet Bibliothèque (ADR-0046) : ce qui suit le fichier, non la machine. -->
                 {#if !$databasePathStore}
@@ -1121,10 +1146,9 @@
         color: var(--color-text);
     }
 
-    .setting-select:focus {
-        outline: none;
-        border-color: #6c757d;
-        box-shadow: 0 0 5px rgba(108, 117, 125, 0.5);
+    .setting-select:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 1px;
     }
 
     .scale-control {
@@ -1137,7 +1161,7 @@
     .setting-range {
         width: 130px;
         cursor: pointer;
-        accent-color: #6c757d;
+        accent-color: var(--color-primary);
     }
 
     .scale-value {
@@ -1156,10 +1180,10 @@
     /* The only destructive action in the dialog, and the only red button. */
     .danger-button {
         padding: 4px 10px;
-        border: 1px solid #b3261e;
+        border: 1px solid var(--color-danger);
         border-radius: 4px;
-        background: #b3261e;
-        color: white;
+        background: var(--color-danger);
+        color: var(--color-on-danger);
         cursor: pointer;
     }
 
@@ -1174,9 +1198,7 @@
     }
 
     .setting-note.ok {
-        /* Green alone falls to 3.3:1 on the dark surface: drawn towards the ink, it
-           keeps its hue and stays above 4.5:1 in every theme. */
-        color: color-mix(in srgb, #1a7f37 70%, var(--color-text));
+        color: var(--color-success);
     }
 
     .setting-input {

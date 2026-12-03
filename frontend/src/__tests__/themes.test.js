@@ -8,8 +8,13 @@
  */
 
 import { describe, test, expect, afterEach } from 'vitest';
-import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens } from '../utils/themes.js';
+import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 afterEach(() => {
     const root = document.documentElement;
@@ -36,12 +41,22 @@ describe('les thèmes nommés', () => {
         }
     });
 
-    test('les quatre thèmes attendus sont là, `system` en tête', () => {
-        expect(THEME_NAMES[0]).toBe(THEME_SYSTEM);
-        expect(THEME_NAMES).toContain('light');
-        expect(THEME_NAMES).toContain('dark');
-        expect(THEME_NAMES).toContain('contrast');
-        expect(THEME_NAMES).toContain('print');
+    test('les huit thèmes attendus sont là, `system` en tête', () => {
+        expect(THEME_NAMES).toEqual([THEME_SYSTEM, 'light', 'cream', 'sober', 'dark', 'night', 'mono', 'contrast', 'print']);
+    });
+
+    test('tokens.css déclare chaque jeton que les thèmes réécrivent', () => {
+        const css = fs.readFileSync(path.join(SRC, 'tokens.css'), 'utf8');
+        for (const token of [...UI_COLOR_TOKENS, '--board-mark', '--board-mark-halo', '--board-doubt', '--board-exclude']) {
+            expect(css, token).toMatch(new RegExp(`^\\s*${token}:`, 'm'));
+        }
+    });
+
+    test('chaque thème a un libellé dans les neuf langues', () => {
+        for (const lang of ['fr', 'en', 'de', 'es', 'it', 'fi', 'el', 'ru', 'ja']) {
+            const config = JSON.parse(fs.readFileSync(path.join(SRC, 'i18n', 'locales', `${lang}.json`), 'utf8')).config;
+            for (const name of THEME_NAMES) expect(config[`theme_${name}`], `${lang} theme_${name}`).toBeTruthy();
+        }
     });
 
     // Un nom inconnu — une configuration écrite par une version future, un
@@ -87,14 +102,20 @@ describe('les thèmes nommés', () => {
     });
 });
 
-// WCAG 2.x contrast of two #rrggbb colours.
-function luminance(hex) {
+// WCAG 2.x contrast of two colours, #rrggbb or rgb()/rgba() (alpha ignored: measured opaque).
+/** @param {string} colour */
+function luminance(colour) {
+    const rgb = colour.startsWith('#') ? [0, 1, 2].map((i) => parseInt(colour.slice(1 + 2 * i, 3 + 2 * i), 16)) : (colour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
     const channel = (/** @type {number} */ i) => {
-        const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+        const c = rgb[i] / 255;
         return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
     return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
 }
+/**
+ * @param {string} a
+ * @param {string} b
+ */
 function contrast(a, b) {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
@@ -104,15 +125,149 @@ describe('contraste AA des jetons', () => {
     const PAIRS = [
         ['--color-text', '--color-surface'],
         ['--color-text', '--color-surface-alt'],
+        ['--color-text', '--color-chrome'],
+        ['--color-text', '--color-page'],
+        ['--color-text', '--color-selection'],
         ['--color-text-muted', '--color-surface'],
         ['--color-text-muted', '--color-surface-alt'],
+        ['--color-text-muted', '--color-chrome'],
         ['--color-primary', '--color-surface'],
-        ['--color-danger', '--color-surface']
+        ['--color-on-primary', '--color-primary'],
+        ['--color-danger', '--color-surface'],
+        ['--color-on-danger', '--color-danger'],
+        ['--color-warning', '--color-surface'],
+        ['--color-success', '--color-surface'],
+        ['--color-better', '--color-surface'],
+        ['--color-worse', '--color-surface'],
+        ['--color-player1', '--color-surface'],
+        ['--color-player2', '--color-surface'],
+        ['--color-on-mark', '--color-mark']
+    ];
+    // Un élément d'interface (pictogramme, bord de contrôle, anneau de focus) doit 3:1.
+    const UI_PAIRS = [
+        ['--color-icon', '--color-surface'],
+        ['--color-icon', '--color-chrome'],
+        ['--color-control-border', '--color-surface'],
+        ['--color-control-border', '--color-surface-alt'],
+        ['--color-focus', '--color-surface'],
+        ['--color-focus', '--color-page']
     ];
     for (const [name, theme] of Object.entries(THEMES)) {
         test(`${name} : le texte atteint 4,5:1 sur ses fonds`, () => {
             for (const [fg, bg] of PAIRS) {
                 expect(contrast(theme.ui[fg], theme.ui[bg]), `${name} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+            }
+            for (const [fg, bg] of UI_PAIRS) {
+                expect(contrast(theme.ui[fg], theme.ui[bg]), `${name} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        // Une marque sur le plateau (flèche, halo des dés) se détache de son liseré, et
+        // l'un ou l'autre se détache de chaque fond qu'elle peut croiser.
+        test(`${name} : les marques du plateau tiennent 3:1 sur tous ses fonds`, () => {
+            const { halo, ...tones } = theme.marks;
+            for (const [tone, colour] of Object.entries(tones)) {
+                expect(contrast(colour, halo), `${name} ${tone} sur son liseré`).toBeGreaterThanOrEqual(3);
+                for (const ground of ['background', 'point1', 'point2', 'checker1', 'checker2']) {
+                    const best = Math.max(contrast(colour, theme.board[ground]), contrast(halo, theme.board[ground]));
+                    expect(best, `${name} ${tone} sur ${ground}`).toBeGreaterThanOrEqual(3);
+                }
+            }
+        });
+    }
+});
+
+// color-mix(in srgb, a share%, b), as the browser computes it, for #rrggbb inputs.
+/**
+ * @param {string} a
+ * @param {number} share
+ * @param {string} b
+ */
+function mix(a, share, b) {
+    const rgb = (/** @type {string} */ c) => [0, 1, 2].map((i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16));
+    const [x, y] = [rgb(a), rgb(b)];
+    return `rgb(${x.map((v, i) => Math.round((v * share) / 100 + (y[i] * (100 - share)) / 100)).join(', ')})`;
+}
+
+describe('encre des cartes, infobulle et liseré', () => {
+    const MAP_TOKENS = UI_COLOR_TOKENS.filter((t) => t.startsWith('--map-'));
+    for (const [name, theme] of Object.entries(THEMES)) {
+        // Une case mélange sa couleur avec la surface de 12 à 60 % : les deux bornes comptent.
+        test(`${name} : l'encre des cartes tient 4,5:1 sur chaque aplat`, () => {
+            for (const token of MAP_TOKENS) {
+                for (const share of [12, 60]) {
+                    const ground = mix(theme.ui[token], share, theme.ui['--color-surface']);
+                    expect(contrast(theme.ui['--color-on-map'], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+        });
+
+        // La carte des jets mélange better/worse jusqu'à 70 % au neutre.
+        test(`${name} : l'encre des cartes tient 4,5:1 sur la carte des jets`, () => {
+            for (const token of ['--map-better', '--map-worse']) {
+                const ground = mix(theme.ui[token], 70, theme.ui['--map-neutral']);
+                expect(contrast(theme.ui['--color-on-map'], ground), `${name} ${token}`).toBeGreaterThanOrEqual(4.5);
+            }
+            expect(contrast(theme.ui['--color-on-map'], theme.ui['--map-neutral'])).toBeGreaterThanOrEqual(4.5);
+        });
+
+        // Le bouton principal des schémas sombres : fond teinté d'accent de 22, 34 et 44 %.
+        test(`${name} : l'encre du bouton principal tient 4,5:1 au repos, au survol et à l'appui`, () => {
+            if (theme.scheme !== 'dark') return;
+            for (const share of [22, 34, 44]) {
+                const ground = mix(theme.ui['--color-primary'], share, theme.ui['--color-surface']);
+                expect(contrast(theme.ui['--color-text'], ground), `${name} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+            }
+        });
+
+        test(`${name} : le texte tient 4,5:1 sur l'infobulle`, () => {
+            expect(contrast(theme.ui['--color-text'], theme.ui['--color-tooltip'])).toBeGreaterThanOrEqual(4.5);
+        });
+
+        test(`${name} : le liseré prend l'encre opposée au plateau affiché`, () => {
+            const light = { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' };
+            const dark = { background: '#111111', point1: '#222222', point2: '#333333' };
+            expect(marksForBoard(theme.marks, light).halo).toBe('#141414');
+            expect(marksForBoard(theme.marks, dark).halo).toBe('#ffffff');
+        });
+    }
+
+    for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : toutes les marques tiennent 3:1 contre leur liseré, plateau clair ou sombre`, () => {
+            const boards = {
+                clair: { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                sombre: { background: '#111111', point1: '#222222', point2: '#333333' }
+            };
+            for (const [tint, board] of Object.entries(boards)) {
+                const { halo, ...tones } = marksForBoard(theme.marks, board);
+                for (const [tone, colour] of Object.entries(tones)) {
+                    expect(contrast(colour, halo), `${name} ${tone} sous plateau ${tint}`).toBeGreaterThanOrEqual(3);
+                }
+            }
+        });
+    }
+
+    test('Imprimable : la ligne choisie se distingue du fond alterné (1,2:1)', () => {
+        const { ui } = THEMES.print;
+        expect(contrast(ui['--color-selection'], ui['--color-surface-alt'])).toBeGreaterThanOrEqual(1.2);
+        expect(contrast(ui['--color-text'], ui['--color-selection'])).toBeGreaterThanOrEqual(4.5);
+    });
+});
+
+describe('texte posé sur un aplat de carte', () => {
+    // Tout texte d'une case ou d'une pastille de carte a l'encre `--color-on-map`, la seule dont
+    // le contraste est mesuré ci-dessus : un gris (`--color-text-muted`) tomberait sous 4,5:1.
+    for (const [file, selectors] of [
+        ['ScoreMapView.svelte', ['.cell', '.equity', '.glyph', '.chip']],
+        ['RollMapView.svelte', ['.cell']]
+    ]) {
+        test(`${file} : ${selectors.join(', ')} n'ont pas d'autre encre`, () => {
+            const css = fs.readFileSync(path.join(SRC, 'components', file), 'utf8');
+            for (const sel of selectors) {
+                const rule = css.match(new RegExp(`^\\s+${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'm'));
+                expect(rule, `${file} ${sel}`).not.toBeNull();
+                const ink = rule[1].match(/(?<![-\w])color:\s*([^;]+);/);
+                if (ink) expect(ink[1].trim(), `${file} ${sel}`).toBe('var(--color-on-map)');
             }
         });
     }

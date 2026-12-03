@@ -32,11 +32,13 @@ import {
     ILLEGAL_ARROW_COLOR,
     drawPipCounts,
     drawMoveArrows,
+    setBoardMarks,
     drawCaptureDoubts,
     DOUBT_COLOR,
     drawFrame,
     estimateTextWidth
 } from '../utils/boardScene.js';
+import { THEMES } from '../utils/themes.js';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -141,6 +143,9 @@ function recorder() {
         })
     );
 }
+
+// The shapes an arrow is drawn in, without the halo laid beneath each one.
+const inked = (/** @type {Recorder} */ two, /** @type {string} */ kind) => two.of(kind).filter((s) => /** @type {any} */ (s).stroke !== THEMES.light.marks.halo);
 
 const geom = boardMetrics(W, H, 0.75);
 const cs = geom.checkerSize;
@@ -310,9 +315,9 @@ describe('drawCheckers', () => {
         pos.board.points[5] = { checkers: 1, color: EXCLUDE_EMPTY };
         drawCheckers(two, geom, makeCfg(), pos);
         expect(two.of('circle')).toHaveLength(0);
-        const [cell] = two.of('rect');
+        const [cell] = inked(two, 'rect');
         expect(cell.args[0]).toBeCloseTo(pointColumnX(geom, 'right', 5), 6);
-        expect(cell.stroke).toBe('#c0392b');
+        expect(cell.stroke).toBe(THEMES.light.marks.exclude);
         expect(two.of('line').length).toBeGreaterThan(0);
     });
 
@@ -478,8 +483,9 @@ describe('drawCaptureDoubts', () => {
     test('rings the base of each doubtful point and the cube, in the doubt colour', () => {
         const two = recorder();
         drawCaptureDoubts(two, geom, cfg, startPos(), { points: [7, 0], cube: true }, false);
-        const rings = two.of('circle');
+        const rings = inked(two, 'circle');
         expect(rings).toHaveLength(3);
+        expect(two.of('circle')).toHaveLength(6);
         expect(rings.every((r) => r.stroke === DOUBT_COLOR)).toBe(true);
         const at7 = stackSlotCenter(geom, cfg, 7, 0);
         expect(rings[0].args[0]).toBeCloseTo(at7.x, 6);
@@ -502,14 +508,14 @@ describe('drawMoveArrows', () => {
     test('one shaft and one head per checker moved, from the top of the source stack to the next free slot', () => {
         const two = recorder();
         drawMoveArrows(two, geom, cfg, startPos(), parseMoveNotation('13/7 24/18'));
-        expect(two.of('line')).toHaveLength(2);
-        expect(two.of('path')).toHaveLength(2);
-        const [first, second] = two.of('line');
+        expect(inked(two, 'line')).toHaveLength(2);
+        expect(inked(two, 'path')).toHaveLength(2);
+        const [first, second] = inked(two, 'line');
         const from13 = stackSlotCenter(geom, cfg, 13, 4); // 5 checkers → top slot 4
         expect(first.args[0]).toBeCloseTo(from13.x, 6);
         expect(first.args[1]).toBeCloseTo(from13.y, 6);
         const to7 = stackSlotCenter(geom, cfg, 7, 0); // empty → slot 0
-        expect(tip(two.of('path')[0])).toEqual({ x: near(to7.x), y: near(to7.y) });
+        expect(tip(inked(two, 'path')[0])).toEqual({ x: near(to7.x), y: near(to7.y) });
         const from24 = stackSlotCenter(geom, cfg, 24, 1); // 2 checkers → slot 1
         expect(second.args[0]).toBeCloseTo(from24.x, 6);
         expect(second.args[1]).toBeCloseTo(from24.y, 6);
@@ -518,10 +524,10 @@ describe('drawMoveArrows', () => {
     test('a doubled move stacks its second checker on the first', () => {
         const two = recorder();
         drawMoveArrows(two, geom, cfg, startPos(), parseMoveNotation('13/7(2)'));
-        const [head1, head2] = two.of('path');
+        const [head1, head2] = inked(two, 'path');
         expect(tip(head1)).toEqual({ x: near(stackSlotCenter(geom, cfg, 7, 0).x), y: near(stackSlotCenter(geom, cfg, 7, 0).y) });
         expect(tip(head2)).toEqual({ x: near(stackSlotCenter(geom, cfg, 7, 1).x), y: near(stackSlotCenter(geom, cfg, 7, 1).y) });
-        const [shaft1, shaft2] = two.of('line');
+        const [shaft1, shaft2] = inked(two, 'line');
         expect(shaft1.args[1]).toBeCloseTo(stackSlotCenter(geom, cfg, 13, 4).y, 6);
         expect(shaft2.args[1]).toBeCloseTo(stackSlotCenter(geom, cfg, 13, 3).y, 6);
     });
@@ -532,12 +538,12 @@ describe('drawMoveArrows', () => {
         // The side at the bottom enters from its own bar, point 25.
         pos.board.points[25] = { checkers: 1, color: 0 };
         drawMoveArrows(two, geom, cfg, pos, parseMoveNotation('bar/20 6/off'));
-        const [fromBar, fromSix] = two.of('line');
+        const [fromBar, fromSix] = inked(two, 'line');
         expect(fromBar.args[0]).toBeCloseTo(geom.originX, 6);
         expect(fromBar.args[1]).toBeCloseTo(stackSlotCenter(geom, cfg, 25, 0).y, 6);
         expect(fromSix.args[1]).toBeCloseTo(stackSlotCenter(geom, cfg, 6, 4).y, 6);
         const tray = stackSlotCenter(geom, cfg, BEAROFF_POINT, 0);
-        expect(tip(two.of('path')[1])).toEqual({ x: near(tray.x), y: near(tray.y) });
+        expect(tip(inked(two, 'path')[1])).toEqual({ x: near(tray.x), y: near(tray.y) });
         expect(tray.x).toBeGreaterThan(geom.originX + geom.boardWidth / 2);
     });
 
@@ -556,7 +562,7 @@ describe('drawMoveArrows', () => {
             ],
             'record'
         );
-        const [bad, good] = /** @type {any[]} */ (two.of('line'));
+        const [bad, good] = /** @type {any[]} */ (inked(two, 'line'));
         expect(bad.stroke).toBe(ILLEGAL_ARROW_COLOR);
         expect(bad.dashes?.length).toBe(2);
         expect(bad.args[1]).toBeCloseTo(stackSlotCenter(geom, cfg, 9, 0).y, 6);
@@ -570,7 +576,7 @@ describe('drawMoveArrows', () => {
     test('a line of the analysis pointed at in transcription has its own colour', () => {
         const two = recorder();
         drawMoveArrows(two, geom, cfg, startPos(), parseMoveNotation('13/7'), 'engine');
-        expect(/** @type {any} */ (two.of('line')[0]).stroke).toBe(ARROW_COLORS.engine);
+        expect(/** @type {any} */ (inked(two, 'line')[0]).stroke).toBe(ARROW_COLORS.engine);
         expect(ARROW_COLORS.engine).not.toBe(ARROW_COLORS.record);
         expect(ARROW_COLORS.engine).not.toBe(ILLEGAL_ARROW_COLOR);
     });
@@ -581,6 +587,28 @@ describe('drawMoveArrows', () => {
         expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThan(24);
         expect(ARROW_COLORS.record).not.toBe(ARROW_COLORS.candidate);
         expect(ARROW_COLORS.record).not.toBe(ILLEGAL_ARROW_COLOR);
+    });
+
+    test('every shaft and head lies on a halo of the opposite ink, drawn first', () => {
+        const two = recorder();
+        drawMoveArrows(two, geom, cfg, startPos(), parseMoveNotation('13/7'), 'record');
+        const lines = /** @type {any[]} */ (two.of('line'));
+        expect(lines.map((l) => l.stroke)).toEqual([THEMES.light.marks.halo, ARROW_COLORS.record]);
+        expect(lines[0].linewidth).toBeGreaterThan(lines[1].linewidth);
+        expect(lines[0].args).toEqual(lines[1].args);
+        const paths = /** @type {any[]} */ (two.of('path'));
+        expect(paths.map((p) => p.fill)).toEqual([THEMES.light.marks.halo, ARROW_COLORS.record]);
+    });
+
+    test('a theme installs its own arrow colours', () => {
+        const two = recorder();
+        setBoardMarks(THEMES.dark.marks);
+        try {
+            drawMoveArrows(two, geom, cfg, startPos(), parseMoveNotation('13/7'), 'engine');
+        } finally {
+            setBoardMarks(THEMES.light.marks);
+        }
+        expect(/** @type {any[]} */ (two.of('line')).map((l) => l.stroke)).toEqual([THEMES.dark.marks.halo, THEMES.dark.marks.engine]);
     });
 
     test('nothing is drawn without a move', () => {
@@ -602,7 +630,7 @@ describe('drawDynamicScene', () => {
         expect(two.of('circle')).toHaveLength(30 + 4); // checkers + dice pips
         expect(two.of('rect')).toHaveLength(1 + 2); // cube + two dice
         expect(two.of('text').map((t) => t.args[0])).toEqual(['1', '(0 OFF)', '(0 OFF)', '7 away', '7 away']);
-        expect(two.of('line')).toHaveLength(0);
+        expect(inked(two, 'line')).toHaveLength(0);
     });
 
     test('showPipcount adds the two pip counts, moves add their arrows, offeredCube centres the cube', () => {
@@ -611,8 +639,8 @@ describe('drawDynamicScene', () => {
         const box = drawDynamicScene(two, geom, makeCfg(), pos, { showPipcount: true, offeredCube: true, moves: parseMoveNotation('8/5 6/5') });
         expect(box.x).toBeCloseTo(geom.originX - 3.5 * cs, 6);
         expect(two.of('text').map((t) => t.args[0])).toContain('pip: 167');
-        expect(two.of('line')).toHaveLength(2);
-        expect(two.of('path')).toHaveLength(2);
+        expect(inked(two, 'line')).toHaveLength(2);
+        expect(inked(two, 'path')).toHaveLength(2);
     });
 });
 

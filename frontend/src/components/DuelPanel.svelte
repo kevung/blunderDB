@@ -24,6 +24,8 @@
         levelLabelParts,
         cadenceChoices,
         chooseCadence,
+        editCadence,
+        CUSTOM_CADENCE,
         saveCadence,
         deleteCadence,
         awayChoices,
@@ -32,7 +34,6 @@
         boardHasDice,
         boardCubeDecision
     } from '../services/duel.js';
-    import { ANIMATION_SPEEDS, hopSeconds } from '../services/duelFlight.js';
     import { loadDuelForm, saveDuelForm, duelOffer, refreshDuels, startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.js';
     import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
     import TranscriptView from './TranscriptView.svelte';
@@ -71,14 +72,18 @@
     let awayOptions = $derived(awayChoices(form.matchLength));
     /** @type {Record<string, string>} */
     const PRESET_LABELS = { standard: 'duel.cadencePreset.standard', speed: 'duel.cadencePreset.speed' };
-    /** @type {Record<string, string>} */
-    const ANIMATION_LABELS = { off: 'duel.animationOff', fast: 'duel.animationFast', normal: 'duel.animationNormal', slow: 'duel.animationSlow' };
     let summary = $derived(
         [
             form.money ? $t('duel.moneySession') : $t('duel.summaryMatch', { n: form.matchLength }),
             $t(form.side === 0 ? 'duel.player1' : 'duel.player2'),
             $t('duel.summaryBot', { level: form.level }),
-            chosen && !form.money ? (chosen.preset ? $t(PRESET_LABELS[chosen.name] ?? chosen.name) : chosen.name) : $t('duel.noCadence')
+            form.cadence === CUSTOM_CADENCE && !form.money
+                ? $t('duel.cadenceCustom')
+                : chosen && !form.money
+                  ? chosen.preset
+                      ? $t(PRESET_LABELS[chosen.name] ?? chosen.name)
+                      : chosen.name
+                  : $t('duel.noCadence')
         ].join(' · ')
     );
 
@@ -291,15 +296,16 @@
                         >
                             <option value="">{$t('duel.noCadence')}</option>
                             {#each choices as c (c.name)}<option value={c.name}>{cadenceLabel(c)}</option>{/each}
+                            <option value={CUSTOM_CADENCE} title={$t('duel.cadenceCustomTitle')}>{$t('duel.cadenceCustom')}</option>
                         </select>
                         {#if form.cadence && !form.money}
                             <label class="field"
                                 >{$t('duel.minutesPerPoint')}
-                                <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} data-testid="duel-minutes" />
+                                <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-minutes" />
                             </label>
                             <label class="field"
                                 >{$t('duel.delaySeconds')}
-                                <input type="number" min="0" max="600" step="1" bind:value={form.delay} data-testid="duel-delay" />
+                                <input type="number" min="0" max="600" step="1" bind:value={form.delay} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-delay" />
                             </label>
                             <select bind:value={form.timeOut} aria-label={$t('duel.timeOut')} title={$t('duel.timeOut')}>
                                 <option value="continue">{$t('duel.timeContinue')}</option>
@@ -313,15 +319,6 @@
                                 {/if}
                             </div>
                         {/if}
-                        <!-- The Bot's pace on the board sits with the clock: both are how fast the match goes. -->
-                        <div class="row">
-                            <select bind:value={form.animation} aria-label={$t('duel.animation')} title={`${$t('duel.animation')} — ${$t('duel.animationTitle')}`} data-testid="duel-animation">
-                                {#each ANIMATION_SPEEDS as speed (speed)}
-                                    <option value={speed} title={speed === 'off' ? undefined : $t('duel.animationHop', { s: hopSeconds(speed) })}>{$t(ANIMATION_LABELS[speed])}</option>
-                                {/each}
-                            </select>
-                            <label class="field" title={$t('duel.traceTitle')}><input type="checkbox" bind:checked={form.trace} data-testid="duel-trace" /> {$t('duel.trace')}</label>
-                        </div>
                     </fieldset>
                 </div>
 

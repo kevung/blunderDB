@@ -579,12 +579,15 @@ Configuration
 
 Le bouton de configuration (icône en forme de rouage) situé dans la barre
 d'outils, à gauche du bouton d'aide, ouvre la fenêtre de configuration de
-blunderDB. Elle est organisée en onze onglets :
+blunderDB. Elle est organisée en douze onglets :
 
 * **Interface** — thème, langue, échelle d'affichage, position du panneau, pas de
   PageUp / PageDown (10, 50, 100, 500 ou 1 000 positions, ou 10 % de la liste),
   journaux, vérification des mises à jour, votre nom et positions voisines ;
 * **Couleurs** — les couleurs du plateau ;
+* **Duel** — le plateau d'un Duel : la vitesse des pions du Bot et la
+  validation d'un coup complet par un clic sur le fond du plateau (voir le
+  Duel) ;
 * **Bibliothèque** — ce qui appartient à la base ouverte : les seuils
   d'erreur et de blunder, décrits ci-dessous ;
 * **Maintenance** — l'état de santé de la base, une ligne par opération,
@@ -602,10 +605,21 @@ blunderDB. Elle est organisée en onze onglets :
   section :ref:`diffusion_controlee`.
 
 L'onglet *Interface* propose d'abord un **thème** : *suivre le système*,
-*clair*, *sombre*, *contraste élevé* ou *imprimable*. Le thème règle les
-couleurs de l'interface et **propose une palette de plateau** — une interface
-sombre autour d'un plateau clair n'est pas un thème sombre, c'est la moitié
-d'un, puisque le plateau occupe l'essentiel de la fenêtre.
+*référence*, *crème léger*, *sobre*, *graphite*, *nuit*, *monochrome*,
+*contraste élevé* ou *imprimable*. *Graphite*, *nuit* et *monochrome* sont
+sombres, les autres clairs ; *suivre le système* prend *référence* ou *graphite* selon le
+bureau. Le thème règle les couleurs de l'interface et **propose une palette de
+plateau** — une interface sombre autour d'un plateau clair n'est pas un thème
+sombre, c'est la moitié d'un, puisque le plateau occupe l'essentiel de la
+fenêtre.
+
+Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son fond,
+et une couleur ne porte jamais seule une information : mieux et pire ont leurs
+signes ▲ ▼, une case de carte sa lettre, un pas illégal son pointillé. Le rouge
+est réservé à ce qui détruit (supprimer, abandonner) ; *Annuler* reste un
+bouton neutre. Les flèches et les marques dessinées sur le plateau (Trace du
+Bot, halo des dés) sont bordées d'un liseré qui les détache des flèches claires
+comme des sombres.
 
 Vous gardez le dernier mot, et le mécanisme le garantit plutôt que de le
 promettre : l'onglet *Couleurs* continue de régler le plateau directement, et

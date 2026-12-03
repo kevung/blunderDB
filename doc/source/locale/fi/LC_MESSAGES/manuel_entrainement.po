@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:04+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1253,21 +1253,23 @@ msgstr ""
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
-"s), ou une cadence enregistrée."
+"s), une cadence enregistrée, ou **Personnalisée** (minutes par point et "
+"délai libres, joués sans être enregistrés)."
 msgstr ""
 "**Aikataulu**: ei aikataulua, **Standard** (2 min pistettä kohden + 12 "
 "s), **Speed** (0,4 min pistettä kohden eli 2 min 5 pisteen ottelussa, + "
-"10 s) tai tallennettu aikataulu."
+"10 s) tallennettu aikataulu tai **Oma** (vapaat minuutit pistettä kohden "
+"ja viive, pelataan tallentamatta)."
 
-#: ../../source/manuel_entrainement.rst:521
+#: ../../source/manuel_entrainement.rst:522
 msgid "Le reste du formulaire :"
 msgstr "Lomakkeen muut kohdat:"
 
-#: ../../source/manuel_entrainement.rst:523
+#: ../../source/manuel_entrainement.rst:524
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Ottelu** 1–25 pisteeseen tai **rahapeli** (Jacoby valinnan mukaan)."
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:525
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1285,20 +1287,22 @@ msgstr ""
 "ensimmäisen pelin loppuun, tuloksen harjoittelua varten: kirjoitettu "
 "Ottelu sisältää vain tämän pelin."
 
-#: ../../source/manuel_entrainement.rst:531
+#: ../../source/manuel_entrainement.rst:532
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
-" secondes. Chaque joueur dispose de minutes par point × longueur du match"
-" (moins, à un score de départ : la longueur moyenne restant à jouer) ; à "
-"chaque tour, le délai s'écoule d'abord, puis la réserve. Une réserve "
-"épuisée reste à zéro, et le temps écoulé continue en le notant, ou fait "
-"perdre le match. Un nom et « Enregistrer » gardent les deux nombres comme"
-" cadence du menu, dans les réglages de l'utilisateur ; « Supprimer » "
-"retire la cadence enregistrée choisie. Une session en argent se joue sans"
-" cadence."
+" secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
+" Personnalisée ». Chaque joueur dispose de minutes par point × longueur "
+"du match (moins, à un score de départ : la longueur moyenne restant à "
+"jouer) ; à chaque tour, le délai s'écoule d'abord, puis la réserve. Une "
+"réserve épuisée reste à zéro, et le temps écoulé continue en le notant, "
+"ou fait perdre le match. Un nom et « Enregistrer » gardent les deux "
+"nombres comme cadence du menu, dans les réglages de l'utilisateur ; « "
+"Supprimer » retire la cadence enregistrée choisie. Une session en argent "
+"se joue sans cadence."
 msgstr ""
 "**Aikataulu** (aikataulu valittu): **minuuttia pistettä kohden** ja "
-"**viive** sekunteina. Jokaisella pelaajalla on minuuttia pistettä kohden "
+"**viive** sekunteina; kun toista muutetaan valikon aikataululla, valinta "
+"vaihtuu arvoon «Oma». Jokaisella pelaajalla on minuuttia pistettä kohden "
 "× ottelun pituus (vähemmän lähtötuloksesta: jäljellä olevan pelattavan "
 "keskimääräinen pituus); joka vuorolla viive kuluu ensin, sitten varanto. "
 "Loppuun kulunut varanto pysyy nollassa, ja kulunut aika merkitään "
@@ -1306,7 +1310,7 @@ msgstr ""
 "lukua valikon aikatauluna käyttäjän asetuksissa; ”Poista” poistaa valitun"
 " tallennetun aikataulun. Rahapelisessio pelataan ilman aikataulua."
 
-#: ../../source/manuel_entrainement.rst:539
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1318,7 +1322,7 @@ msgstr ""
 " tason syvyyden, esimerkiksi \"instant (0-ply)\" tai \"normal (2-ply, "
 "karsittu)\"; syvempi on vahvempi ja hitaampi."
 
-#: ../../source/manuel_entrainement.rst:543
+#: ../../source/manuel_entrainement.rst:545
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1327,7 +1331,7 @@ msgstr ""
 "Kaksintaistelu hylätään sen sijaan, että siitä tulisi Ottelu; ilman "
 "avointa tietokantaa ruutu on harmaana."
 
-#: ../../source/manuel_entrainement.rst:545
+#: ../../source/manuel_entrainement.rst:547
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1337,23 +1341,36 @@ msgstr ""
 "Kaksintaistelun ajan, myös työkalupalkin painikkeesta tai "
 "``P``-näppäimestä; se palaa Kaksintaistelun päättyessä."
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
-"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
-"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
-"avant puis après. Par défaut « Normale », ou « Non » quand le système "
-"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
-"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
-" ceux où il a posé, jusqu'à votre geste suivant."
+"Le comportement du plateau ne fait pas partie de la partie : il se règle "
+"dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr ""
-"**Animaatio** (sarake **Aika**): ”Nopea”, ”Normaali” tai ”Hidas” "
-"liu'uttavat Botin nappuloita; ”Ei” näyttää siirron kahdessa vaiheessa, "
-"ennen ja jälkeen. Oletus on ”Normaali”, tai ”Ei”, kun järjestelmä pyytää "
-"vähentämään liikettä. **Jälki**, oletuksena valittuna, rajaa jokaisen "
-"Botin siirron jälkeen pisteet, joista se lähti, ja merkitsee renkaalla "
-"ne, joihin se siirsi, seuraavaan toimintoosi asti."
+"Laudan käyttäytyminen ei kuulu peliin: se säädetään :ref:`asetusten "
+"<configuration>` välilehdellä **Kaksintaistelu**."
 
-#: ../../source/manuel_entrainement.rst:554
+#: ../../source/manuel_entrainement.rst:553
+msgid ""
+"**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
+"pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
+"instant. Par défaut « Normale », ou « Non » quand le système demande de "
+"réduire les animations."
+msgstr ""
+"**Animaatio**: ”Nopea”, ”Normaali” tai ”Hidas” saavat botin nappulat "
+"liukumaan; ”Ei” asettaa siirron kerralla, nopat hetken näkyvissä. Oletus "
+"on ”Normaali”, tai ”Ei”, kun järjestelmä pyytää vähentämään liikettä."
+
+#: ../../source/manuel_entrainement.rst:557
+msgid ""
+"**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
+"coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
+" que sur un pion à jouer."
+msgstr ""
+"**Vahvista napsauttamalla lautaa**: oletuksena pois päältä. Päällä valmis"
+" siirto vahvistetaan myös napsauttamalla laudan taustaa, missä tahansa "
+"paitsi pelattavan nappulan kohdalla."
+
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1361,7 +1378,7 @@ msgstr ""
 "«Jatka peliä» avaa keskeytetyn Kaksintaistelun uudelleen samasta "
 "kohdasta, samoilla tulevilla nopilla; sen kellot olivat pysähdyksissä."
 
-#: ../../source/manuel_entrainement.rst:557
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1372,7 +1389,7 @@ msgstr ""
 "millään tiellä ennen loppua. Päättynyt Kaksintaistelu lähtee kuten mikä "
 "tahansa Match."
 
-#: ../../source/manuel_entrainement.rst:561
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1407,23 +1424,27 @@ msgstr ""
 "Pino (``B``), pipcount (``P``, ellei sitä ole piilotettu Kaksintaistelun "
 "ajaksi) ja ohje."
 
-#: ../../source/manuel_entrainement.rst:576
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
-"lance ; seul un clic sur le videau propose de doubler, et le plateau "
-"demande « Doubler » ou « Annuler ». Quand le videau n'est pas disponible,"
-" le lancer est automatique."
+"lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
+"Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand "
+"le videau n'est pas disponible, le lancer est automatique."
 msgstr ""
-"Ennen heittoa lautaan, noppiin tai nappulaan napsauttaminen heittää ne; "
-"vain kuutioon napsauttaminen ehdottaa tuplausta, ja lauta kysyy ”Tuplaa” "
-"tai ”Peruuta”. Kun kuutio ei ole käytettävissä, heitto tapahtuu "
-"automaattisesti."
+"Ennen heittoa napsautus laudalla, nopissa tai nappulassa heittää ne; vain"
+" kuution napsautus tarjoaa tuplausta: kaksi painiketta, ”Tuplaa” ja "
+"”Peruuta”, ilmestyvät laudalle ilman ikkunaa. Kun kuutio ei ole "
+"käytettävissä, heitto on automaattinen."
 
-#: ../../source/manuel_entrainement.rst:579
-msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
-msgstr "Botin tuplauksen edessä lauta kysyy ”Ota vastaan” tai ”Luovuta”."
+#: ../../source/manuel_entrainement.rst:587
+msgid ""
+"Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
+"de même sur le plateau."
+msgstr ""
+"Botin tuplauksen edessä painikkeet ”Ota vastaan” ja ”Luovuta” ilmestyvät "
+"samoin laudalle."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1435,7 +1456,7 @@ msgstr ""
 "sisään, tuplaheitto pelataan neljällä napsautuksella. Nappulan voi myös "
 "vetää kohteeseensa. Vain laillisen siirron askeleet menevät läpi."
 
-#: ../../source/manuel_entrainement.rst:584
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1445,7 +1466,7 @@ msgstr ""
 "kahta askelta ja himmenee puoliksi ensimmäisen jälkeen. Valmis siirto "
 "harmaannuttaa kaikki nopat, myös ne, joita sääntö ei salli pelata."
 
-#: ../../source/manuel_entrainement.rst:587
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1457,17 +1478,19 @@ msgstr ""
 "nappulat takaisin (myös ``BACKSPACE``); jos nappuloita ei ole pelattu, se"
 " vaihtaa noppien paikat (tuplalla se ei muuta mitään)."
 
-#: ../../source/manuel_entrainement.rst:591
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
-"Quand le coup est complet, un halo pulse autour des dés : il se valide "
-"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
-"reprend après."
+"Quand le coup est complet, un liseré fin entoure les dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
+"fond du plateau si le réglage le permet. Le liseré disparaît dès la "
+"validation. Rien ne se reprend après."
 msgstr ""
-"Kun siirto on valmis, noppien ympärillä sykkii kehä: siirto vahvistetaan "
-"napsauttamalla noppia, näppäimellä ``ENTER`` tai ``VÄLILYÖNTI``. Sen "
-"jälkeen mitään ei voi perua."
+"Kun siirto on valmis, ohut reunaviiva ympäröi nopat: se vahvistetaan "
+"napsauttamalla noppia, ``ENTER``- tai ``VÄLILYÖNTI``-näppäimellä — tai "
+"laudan taustaa, jos asetus sallii. Reunaviiva katoaa heti vahvistuksen "
+"jälkeen. Mitään ei voi perua jälkikäteen."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1481,7 +1504,7 @@ msgstr ""
 "välipisteeseen, lyöty nappula lähtee barille, kun lyöjä on perillä. "
 "Napsautus tai näppäin viimeistelee siirron heti."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1495,7 +1518,7 @@ msgstr ""
 "(omalla vuorolla, vahvistuksen jälkeen), ottelun luovuttaminen, tauotus, "
 "peruminen. Valikko ei tarjoa arviointia eikä muokkausta."
 
-#: ../../source/manuel_entrainement.rst:602
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1513,7 +1536,7 @@ msgstr ""
 "häviämiseen johtavalla aikataululla loppunut varaus vastaa sitä, että "
 "pelaaja luovuttaa ottelun."
 
-#: ../../source/manuel_entrainement.rst:608
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1523,7 +1546,7 @@ msgstr ""
 "jatkuu samasta kohdasta. ”Peru ottelu” hylkää sen vahvistuksen jälkeen: "
 "mitään ei tallenneta."
 
-#: ../../source/manuel_entrainement.rst:611
+#: ../../source/manuel_entrainement.rst:622
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1531,7 +1554,7 @@ msgstr ""
 "Kaksoisnapsautus laudan ulkopuolella lisää aseman pinoon tai poistaa sen "
 "sieltä kuten ``B``; vain laudan kulmassa oleva kirjanmerkki näyttää sen."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1539,7 +1562,7 @@ msgstr ""
 "Jokaisella päätöksellä on kestonsa, ajankäytöllä tai ilman. Luovutuksella"
 " ei ole Otteluun tallennettua kestoa."
 
-#: ../../source/manuel_entrainement.rst:617
+#: ../../source/manuel_entrainement.rst:628
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

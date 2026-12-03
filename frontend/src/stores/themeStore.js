@@ -1,7 +1,8 @@
 import { writable, get } from 'svelte/store';
 import { GetTheme, SaveTheme } from '../../wailsjs/go/main/Config.js';
-import { applyThemeTokens, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
-import { applyBoardPalette } from './boardColorsStore.js';
+import { applyThemeTokens, applyMarkTokens, marksForBoard, THEMES, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
+import { applyBoardPalette, boardColorsStore } from './boardColorsStore.js';
+import { setBoardMarks } from '../utils/boardScene.js';
 import { logger } from '../utils/logger.js';
 
 // Le thème nommé courant. `system` par défaut : un outil
@@ -16,8 +17,29 @@ export const themeStore = writable(THEME_SYSTEM);
  */
 export function applyTheme(name, { withBoard = true } = {}) {
     const theme = applyThemeTokens(name);
+    themeMarks = theme.marks;
     if (withBoard) applyBoardPalette(theme.board);
+    syncBoardMarks();
 }
+
+/**
+ * Les marques posées sur le plateau, liseré compris. Le plateau ne les tient pas de sa palette :
+ * il s'abonne ici pour se redessiner quand le thème ou le bureau change en cours de session.
+ */
+export const boardMarksStore = writable(THEMES.light.marks);
+
+/** @type {import('../utils/themes.js').BoardMarks} */
+let themeMarks = THEMES.light.marks;
+
+// The halo is taken from the board actually shown, which may be the user's palette rather than
+// the theme's: so it is recomputed whenever either changes.
+function syncBoardMarks() {
+    const marks = marksForBoard(themeMarks, get(boardColorsStore));
+    setBoardMarks(marks);
+    if (typeof document !== 'undefined') applyMarkTokens(marks);
+    boardMarksStore.set(marks);
+}
+boardColorsStore.subscribe(() => syncBoardMarks());
 
 /** Charge le thème persisté et l'applique, sans toucher à la palette. */
 export async function initTheme() {

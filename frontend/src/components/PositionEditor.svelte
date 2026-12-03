@@ -14,7 +14,6 @@
     import { boardColorsStore } from '../stores/boardColorsStore.js';
     import { generateXGID } from '../services/xgid.js';
     import { positionOfXGID } from '../services/documentImportService.js';
-    import { BOARD_BACKGROUND } from '../services/boardSnapshot.js';
 
     /** @typedef {{ onBoard: [number, number], off: [number, number] }} CheckerCounts */
     /** @type {{ xgid: string, orientation?: 'left'|'right', width?: number, height?: number, label?: string, onchange?: (xgid: string, counts: CheckerCounts) => void }}
@@ -108,7 +107,8 @@
         const svg = /** @type {SVGSVGElement} */ (two.renderer.domElement);
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         svg.setAttribute('data-testid', 'position-editor-surface');
-        svg.style.background = BOARD_BACKGROUND;
+        // The theme's surround, as around the main board; only an exported image keeps cream.
+        svg.style.background = 'var(--color-page)';
         const detach = attachBoardInteractions(/** @type {any} */ (svg), {
             getMode: () => 'EDIT',
             getSize: () => ({ width, height }),

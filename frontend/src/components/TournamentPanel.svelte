@@ -1359,7 +1359,7 @@
     .open-hint {
         margin: 0;
         padding: 2px 8px;
-        color: var(--text-secondary, inherit);
+        color: var(--color-text-muted);
         font-size: var(--font-size-small);
     }
 

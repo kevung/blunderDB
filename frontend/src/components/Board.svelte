@@ -6,7 +6,7 @@
     import { rollPreviewStore } from '../stores/mapStore.js';
     import { isResponseCubeAction } from '../utils/cubeAction.js';
     import { parseMoveNotation, mirrorPosition, boardMetrics } from '../utils/boardGeometry.js';
-    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame, flightSpot, drawFlyingCheckers, drawTrace } from '../utils/boardScene.js';
+    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame, flightSpot, drawFlyingCheckers } from '../utils/boardScene.js';
     import { arcPoint } from '../services/duelFlight.js';
     import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
     import { attachBoardInteractions } from '../utils/boardInteractions.js';
@@ -20,6 +20,7 @@
     import { boardIsMirrored, labelsFlipped, screenOfModelPoint } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
     import { boardColorsStore } from '../stores/boardColorsStore';
+    import { boardMarksStore } from '../stores/themeStore.js';
     import * as anki from '../services/ankiService.js';
     import { ankiDecksStore } from '../stores/ankiStore.js';
     import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
@@ -34,7 +35,7 @@
     import { positionContext } from '../services/positionActions.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import { onPileStore, refreshPileState, togglePile } from '../services/pileService.js';
-    import { duelHoldsBoardStore, duelStore, duelFlightStore, duelTraceStore } from '../stores/duelStore.js';
+    import { duelHoldsBoardStore, duelStore, duelFlightStore } from '../stores/duelStore.js';
     import { duelBoardPress, duelBoardDrop, duelBoardContextMenu, duelBoardContext, suspendDuel, confirmForfeitDuel, confirmCancelDuel, resignDuel } from '../services/duelService.js';
     import { isMine } from '../services/duelBoard.js';
     import DuelBoardPrompt from './DuelBoardPrompt.svelte';
@@ -139,6 +140,13 @@
     $effect(() => {
         applyPalette(boardCfg, $boardColorsStore);
         invalidateStaticLayer(); // triangles, bar and frame carry the palette
+        if (two && canvas) scheduleRedraw();
+    });
+
+    // Les marques et leur liseré suivent le thème et le bureau, que la palette ne voit pas changer.
+    $effect(() => {
+        void $boardMarksStore;
+        invalidateStaticLayer(); // the excluded cell is drawn there
         if (two && canvas) scheduleRedraw();
     });
 
@@ -470,7 +478,7 @@
         return { moves: screenMoves(parseMoveNotation(selectedMove), flipped), tone: 'candidate' };
     }
 
-    // Le rejeu et la Trace du Bot n'existent que sur le plateau d'un Duel.
+    // Le rejeu du Bot n'existe que sur le plateau d'un Duel.
     function duelFlight() {
         return mode === 'DUEL' ? get(duelFlightStore) : null;
     }
@@ -494,24 +502,6 @@
             const lift = geom.checkerSize * (mover.hit ? 0.3 : 0.7);
             return [{ color, at: arcPoint(a, b, mover.progress, lift, geom.originY) }];
         });
-    }
-
-    /**
-     * La Trace en points d'écran, absente pendant le rejeu.
-     * @param {boolean} mirrored
-     */
-    function duelTrace(mirrored) {
-        if (mode !== 'DUEL' || duelFlight()) return null;
-        const trace = get(duelTraceStore);
-        if (!trace) return null;
-        /** @param {number} p */
-        const screen = (p) => screenOfModelPoint(p, mirrored);
-        return { from: trace.from.map(screen), to: trace.to.map(screen) };
-    }
-
-    // La Trace prend la couleur d'accent du thème : le plateau n'a pas de jeton à lui pour elle.
-    function traceColor() {
-        return getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || boardCfg.triangle.stroke;
     }
 
     // Le jet de la carte des jets n'existe que sur le plateau de l'évaluation.
@@ -600,8 +590,6 @@
             diceUsed: playedDice(position)
         });
         const mirrored = displayMirrored();
-        const trace = duelTrace(mirrored);
-        if (trace) drawTrace(layerOf(two, dynamic), geom, boardCfg, position, trace, traceColor());
         drawFlyingCheckers(layerOf(two, dynamic), geom, boardCfg, flyingCheckers(geom, mirrored));
 
         two.update();

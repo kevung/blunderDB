@@ -1,13 +1,6 @@
 // duel.js — the pure part of the Duel tab (ADR-0072, ADR-0073): the creation form, the clocks
 // read from the Arbiter's state, and what changed between two states. No store, no binding.
 
-import { ANIMATION_SPEEDS } from './duelFlight.js';
-
-/** The system asks for no motion: read once per form, absent outside a browser. */
-function prefersReducedMotion() {
-    return typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 /** The Bot's levels, the analysis's own (ADR-0072 rule 7). */
 export const BOT_LEVELS = ['instant', 'normal', 'thorough'];
 
@@ -25,6 +18,9 @@ export const POST_CRAWFORD = 0;
  * The time controls offered before any is saved: minutes of reserve per point of the match and
  * the delay per move, in seconds. The Arbiter's offer, when it names the same, wins.
  */
+/** The form's `cadence` while the two numbers are the player's own, not a menu entry's. */
+export const CUSTOM_CADENCE = 'custom';
+
 export const PRESET_CADENCES = Object.freeze([Object.freeze({ name: 'standard', minutesPerPoint: 2, delay: 12 }), Object.freeze({ name: 'speed', minutesPerPoint: 0.4, delay: 10 })]);
 
 /**
@@ -49,9 +45,7 @@ export const DEFAULT_FORM = Object.freeze({
     timeOut: 'continue',
     player: '',
     record: true,
-    pipcount: true,
-    animation: 'normal',
-    trace: true
+    pipcount: true
 });
 
 /**
@@ -107,16 +101,16 @@ export function normalizeForm(saved) {
     f.cadence = typeof f.cadence === 'string' ? f.cadence : '';
     // The tournament preset became the standard one; the fixed reserves are offered no longer.
     if (f.cadence === 'tournament') f.cadence = 'standard';
-    if (f.cadence && !PRESET_CADENCES.some((p) => p.name === f.cadence) && !f.cadences.some((/** @type {any} */ c) => c.name === f.cadence)) f.cadence = '';
+    if (f.cadence && f.cadence !== CUSTOM_CADENCE && !PRESET_CADENCES.some((p) => p.name === f.cadence) && !f.cadences.some((/** @type {any} */ c) => c.name === f.cadence)) f.cadence = '';
     f.minutesPerPoint = minutes(f.minutesPerPoint, DEFAULT_FORM.minutesPerPoint);
     f.delay = clamp(f.delay, 0, 600, DEFAULT_FORM.delay);
     f.timeOut = f.timeOut === 'lose_match' ? 'lose_match' : 'continue';
     f.player = typeof f.player === 'string' ? f.player : '';
     f.record = f.record !== false;
     f.pipcount = f.pipcount !== false;
-    // Never chosen yet: no motion for whoever asked the system for none.
-    f.animation = ANIMATION_SPEEDS.includes(saved?.animation) ? saved.animation : prefersReducedMotion() ? 'off' : DEFAULT_FORM.animation;
-    f.trace = f.trace !== false;
+    // The replay's speed and Trace were once part of the form: the speed is a board setting now.
+    delete f.animation;
+    delete f.trace;
     return f;
 }
 
@@ -143,8 +137,22 @@ export function cadenceChoices(form, offered = []) {
  */
 export function chooseCadence(form, name, offered = []) {
     const c = cadenceChoices(form, offered).find((x) => x.name === name);
+    if (name === CUSTOM_CADENCE) return { ...form, cadence: CUSTOM_CADENCE };
     if (!c) return { ...form, cadence: '' };
     return { ...form, cadence: c.name, minutesPerPoint: c.minutesPerPoint, delay: c.delay };
+}
+
+/**
+ * The form after the two numbers were edited: a menu entry that no longer matches them becomes
+ * the custom time control.
+ * @param {any} form
+ * @param {any[]} [offered]
+ */
+export function editCadence(form, offered = []) {
+    if (!form.cadence || form.cadence === CUSTOM_CADENCE) return form;
+    const c = cadenceChoices(form, offered).find((x) => x.name === form.cadence);
+    if (c && c.minutesPerPoint === form.minutesPerPoint && c.delay === form.delay) return form;
+    return { ...form, cadence: CUSTOM_CADENCE };
 }
 
 /**
@@ -155,7 +163,7 @@ export function chooseCadence(form, name, offered = []) {
  */
 export function saveCadence(form, name) {
     const n = (name ?? '').trim();
-    if (!n || PRESET_CADENCES.some((p) => p.name === n)) return form;
+    if (!n || n === CUSTOM_CADENCE || PRESET_CADENCES.some((p) => p.name === n)) return form;
     const c = savedCadence({ name: n, minutesPerPoint: form.minutesPerPoint, delay: form.delay });
     if (!c) return form;
     const cadences = [...(form.cadences ?? []).filter((/** @type {any} */ x) => x.name !== n), c];
@@ -264,7 +272,7 @@ export function settingsFromForm(form, cadences, boardPosition = null) {
     }
     // A reserve per point needs a length: a money session plays without a clock.
     if (f.cadence && !f.money) {
-        const c = cadenceChoices(f, cadences).find((x) => x.name === f.cadence);
+        const c = f.cadence === CUSTOM_CADENCE ? null : cadenceChoices(f, cadences).find((x) => x.name === f.cadence);
         const same = c && c.minutesPerPoint === f.minutesPerPoint && c.delay === f.delay;
         set.cadence = { name: same ? c.name : '', reservePerPoint: Math.round(f.minutesPerPoint * 60), delay: f.delay, timeOut: f.timeOut };
     }

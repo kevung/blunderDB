@@ -138,7 +138,7 @@
     }
     .times-table th {
         font-weight: 500;
-        color: var(--text-muted, inherit);
+        color: var(--color-text-muted);
     }
     .times-player {
         text-align: left;
@@ -158,10 +158,10 @@
         vertical-align: middle;
     }
     .key.player1 {
-        background: var(--player1-color, currentColor);
+        background: var(--color-player1);
     }
     .key.player2 {
-        background: var(--player2-color, currentColor);
+        background: var(--color-player2);
         opacity: 0.6;
     }
     .bar.hot {
@@ -169,10 +169,10 @@
         stroke-width: 1;
     }
     .bar.player1 {
-        fill: var(--player1-color, currentColor);
+        fill: var(--color-player1);
     }
     .bar.player2 {
-        fill: var(--player2-color, currentColor);
+        fill: var(--color-player2);
         opacity: 0.6;
     }
 </style>

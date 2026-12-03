@@ -1,39 +1,136 @@
 // Les thèmes nommés : des DONNÉES appliquées aux variables CSS de `:root` et à la palette du
 // plateau, pour que la liste des jetons ne soit écrite qu'une fois. Un thème propose aussi une
 // palette de plateau (une interface sombre autour d'un plateau clair n'est qu'une moitié de
-// thème), mais l'onglet Couleurs garde le dernier mot (ADR-0031, ADR-0038).
+// thème), mais l'onglet Couleurs garde le dernier mot (ADR-0031, ADR-0038). Les jetons sont
+// nommés par RÔLE, pas par teinte : leur table et leurs contrastes sont dans
+// tasks/themes/JETONS.md.
 
 /** L'identifiant du thème qui suit le système. */
 export const THEME_SYSTEM = 'system';
 
 /**
- * Les jetons de couleur de l'interface, EXACTEMENT ceux de `style.css` sous `:root` (ADR-0031) :
- * un jeton oublié garderait la valeur du thème précédent.
+ * Les jetons de couleur de l'interface, EXACTEMENT ceux que `tokens.css` déclare sous `:root`
+ * (ADR-0031) : un jeton oublié garderait la valeur du thème précédent.
  */
-export const UI_COLOR_TOKENS = ['--color-text', '--color-text-muted', '--color-border', '--color-surface', '--color-surface-alt', '--color-primary', '--color-danger'];
+export const UI_COLOR_TOKENS = [
+    '--color-page',
+    '--color-chrome',
+    '--color-surface',
+    '--color-surface-alt',
+    '--color-selection',
+    '--color-text',
+    '--color-text-muted',
+    '--color-icon',
+    '--color-border',
+    '--color-control-border',
+    '--color-primary',
+    '--color-on-primary',
+    '--color-focus',
+    '--color-danger',
+    '--color-on-danger',
+    '--color-warning',
+    '--color-success',
+    '--color-better',
+    '--color-worse',
+    '--color-player1',
+    '--color-player2',
+    '--color-mark',
+    '--color-on-mark',
+    '--color-overlay',
+    '--shadow-elevated',
+    '--map-better',
+    '--map-worse',
+    '--map-neutral',
+    '--map-play-1',
+    '--map-play-2',
+    '--map-play-3',
+    '--map-play-other',
+    '--color-on-map',
+    '--color-tooltip',
+    '--color-tooltip-border',
+    '--shadow-tooltip'
+];
+
+/**
+ * Les flèches d'un coup sur le plateau. Une seule luminance pour toutes (≈ 0,2) : c'est celle qui
+ * tient 3:1 à la fois contre un pion noir et contre un pion blanc, et donc sur tous les plateaux,
+ * clairs ou sombres. Aucune couleur ne tient 3:1 aussi contre les flèches claires ET sombres du
+ * plateau : un liseré (`halo`) de l'encre opposée au plateau leur donne un bord partout. Les teintes
+ * sont celles d'Okabe-Ito (vermillon, bleu, gris), distinctes pour un daltonien ; l'illégal est en
+ * plus pointillé et cerclé, jamais signalé par sa seule couleur.
+ */
+const ARROW_TONES = {
+    candidate: 'rgba(224, 96, 58, 0.9)',
+    record: 'rgba(136, 136, 136, 0.9)',
+    engine: 'rgba(74, 136, 224, 0.9)',
+    illegal: 'rgba(232, 72, 130, 0.95)'
+};
+/**
+ * Le reste de ce qui se dessine SUR le plateau suit la même règle de luminance et le même liseré :
+ * `mark` (le halo des dés à valider, toute surbrillance de sélection, de
+ * destination ou de glisser), `doubt` (ce qu'une lecture de capture n'a pas tranché), `exclude`
+ * (la case interdite d'une structure « Sauf »). Vert bleuté pour `mark` : ni le bleu de l'analyse
+ * ni le vermillon d'un candidat.
+ */
+/** Sur un plateau clair, le liseré est sombre. */
+const MARKS_ON_LIGHT = Object.freeze({ ...ARROW_TONES, halo: '#141414', mark: '#009e73', doubt: '#e69f00', exclude: '#e85a45' });
+/** Sur un plateau sombre, le liseré est clair. */
+const MARKS_ON_DARK = Object.freeze({ ...ARROW_TONES, halo: '#ffffff', mark: '#00916a', doubt: '#b87a00', exclude: '#d9503f' });
+
+/** Les marques exposées aussi en CSS, pour ce qui se pose sur le plateau en HTML (halo des dés). */
+const MARK_TOKENS = { '--board-mark': 'mark', '--board-mark-halo': 'halo', '--board-doubt': 'doubt', '--board-exclude': 'exclude' };
 
 /**
  * `scheme` est le `color-scheme` déclaré sous ce thème : c'est lui qui fait peindre les contrôles
  * natifs en clair ou en sombre. Il suit la clarté de `--color-surface` (themes.test.js).
  *
- * @typedef {{scheme: 'light' | 'dark', ui: Record<string, string>, board: Record<string, string>}} Theme
+ * @typedef {{candidate: string, record: string, engine: string, illegal: string, halo: string, mark: string, doubt: string, exclude: string}} BoardMarks
+ * @typedef {{scheme: 'light' | 'dark', ui: Record<string, string>, board: Record<string, string>, marks: BoardMarks}} Theme
  */
 
 /** @type {Record<string, Theme>} */
 export const THEMES = {
-    // Le thème historique, celui que style.css déclare : il est ici pour
-    // qu'aucun thème ne soit un cas particulier, et pour qu'on puisse y
-    // revenir explicitement.
+    // Référence. L'identifiant `light` est la clé persistée depuis le premier thème : il ne change
+    // pas avec le libellé. C'est aussi ce que tokens.css déclare avant tout script.
     light: {
         scheme: 'light',
         ui: {
+            '--color-page': '#f7f0e6',
+            '--color-chrome': '#f5f5f5',
+            '--color-surface': '#ffffff',
+            '--color-surface-alt': '#f7f7f7',
+            '--color-selection': '#fdf3e1',
             '--color-text': '#333333',
             '--color-text-muted': '#666666',
+            '--color-icon': '#444444',
             '--color-border': '#cccccc',
-            '--color-surface': '#ffffff',
-            '--color-surface-alt': '#f5f5f5',
+            '--color-control-border': '#8a8a8a',
             '--color-primary': '#1976d2',
-            '--color-danger': '#b3261e'
+            '--color-on-primary': '#ffffff',
+            '--color-focus': '#1976d2',
+            '--color-danger': '#b3261e',
+            '--color-on-danger': '#ffffff',
+            '--color-warning': '#8a5a00',
+            '--color-success': '#2e7d32',
+            '--color-better': '#1565c0',
+            '--color-worse': '#b4500a',
+            '--color-player1': '#1565c0',
+            '--color-player2': '#b4500a',
+            '--color-mark': '#ffd54a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 0, 0, 0.5)',
+            '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.25)',
+            '--map-better': '#4f8fd6',
+            '--map-worse': '#e08a52',
+            '--map-neutral': '#d6d6d6',
+            '--map-play-1': '#9ec5f0',
+            '--map-play-2': '#f6c48f',
+            '--map-play-3': '#a8d8a0',
+            '--map-play-other': '#d3b4ea',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#8a8a8a',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
         },
         board: {
             background: '#f0f0f0',
@@ -45,49 +142,330 @@ export const THEMES = {
             dice: '#ffffff',
             diceDot: '#000000',
             cube: '#ffffff'
-        }
+        },
+        marks: MARKS_ON_LIGHT
     },
 
-    // Les contrastes sont tenus au-dessus de 4,5:1 pour le texte, comme
-    // l'ADR-0031 l'exige du thème clair : un thème sombre n'est pas une
-    // dispense.
+    // Crème léger : la Référence, adoucie ; un plateau presque blanc dans une page crème.
+    cream: {
+        scheme: 'light',
+        ui: {
+            '--color-page': '#f8f4ee',
+            '--color-chrome': '#f5f5f4',
+            '--color-surface': '#ffffff',
+            '--color-surface-alt': '#f6f6f6',
+            '--color-selection': '#fbf0dc',
+            '--color-text': '#333333',
+            '--color-text-muted': '#646464',
+            '--color-icon': '#4a4a4a',
+            '--color-border': '#dedcd8',
+            '--color-control-border': '#8c8984',
+            '--color-primary': '#1f6fb5',
+            '--color-on-primary': '#ffffff',
+            '--color-focus': '#1f6fb5',
+            '--color-danger': '#b3261e',
+            '--color-on-danger': '#ffffff',
+            '--color-warning': '#8a5a00',
+            '--color-success': '#2e7d32',
+            '--color-better': '#1565c0',
+            '--color-worse': '#b4500a',
+            '--color-player1': '#1565c0',
+            '--color-player2': '#b4500a',
+            '--color-mark': '#ffd54a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(40, 30, 15, 0.45)',
+            '--shadow-elevated': '0 4px 16px rgba(60, 45, 20, 0.22)',
+            '--map-better': '#4f8fd6',
+            '--map-worse': '#e08a52',
+            '--map-neutral': '#dedcd8',
+            '--map-play-1': '#b3ddd2',
+            '--map-play-2': '#9a8fc9',
+            '--map-play-3': '#d6b263',
+            '--map-play-other': '#e2e2e2',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#8c8984',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
+        },
+        board: {
+            background: '#fdfcfa',
+            border: '#333333',
+            point1: '#d4d4d4',
+            point2: '#a3a3a3',
+            checker1: '#333333',
+            checker2: '#ffffff',
+            dice: '#ffffff',
+            diceDot: '#222222',
+            cube: '#ffffff'
+        },
+        marks: MARKS_ON_LIGHT
+    },
+
+    // Sobre : des gris bleutés, un seul accent.
+    sober: {
+        scheme: 'light',
+        ui: {
+            '--color-page': '#eef2f7',
+            '--color-chrome': '#f6f8fb',
+            '--color-surface': '#ffffff',
+            '--color-surface-alt': '#f4f7fa',
+            '--color-selection': '#e3ecf7',
+            '--color-text': '#26303b',
+            '--color-text-muted': '#5a6776',
+            '--color-icon': '#46525f',
+            '--color-border': '#d8dfe8',
+            '--color-control-border': '#7d8898',
+            '--color-primary': '#2f62a3',
+            '--color-on-primary': '#ffffff',
+            '--color-focus': '#2f62a3',
+            '--color-danger': '#a8322a',
+            '--color-on-danger': '#ffffff',
+            '--color-warning': '#7d5a10',
+            '--color-success': '#2f6f45',
+            '--color-better': '#2f62a3',
+            '--color-worse': '#ad5612',
+            '--color-player1': '#2f62a3',
+            '--color-player2': '#ad5612',
+            '--color-mark': '#f5d77a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(15, 25, 40, 0.45)',
+            '--shadow-elevated': '0 4px 16px rgba(20, 40, 70, 0.2)',
+            '--map-better': '#5a86bf',
+            '--map-worse': '#d08850',
+            '--map-neutral': '#dfe5ec',
+            '--map-play-1': '#b0d9d4',
+            '--map-play-2': '#998fc6',
+            '--map-play-3': '#d3b46e',
+            '--map-play-other': '#dfe5ec',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#7d8898',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
+        },
+        board: {
+            background: '#fafcfe',
+            border: '#2e3946',
+            point1: '#d5dce5',
+            point2: '#9eaabb',
+            checker1: '#2e3946',
+            checker2: '#ffffff',
+            dice: '#ffffff',
+            diceDot: '#26303b',
+            cube: '#ffffff'
+        },
+        marks: MARKS_ON_LIGHT
+    },
+
+    // Graphite. L'identifiant `dark` est la clé persistée du premier thème sombre, et celui que
+    // `system` choisit sous un bureau sombre.
     dark: {
         scheme: 'dark',
         ui: {
-            '--color-text': '#e6e6e6',
-            '--color-text-muted': '#a8a8a8',
-            '--color-border': '#4a4a4a',
-            '--color-surface': '#1e1e1e',
-            '--color-surface-alt': '#2a2a2a',
-            '--color-primary': '#6cb1ff',
-            '--color-danger': '#ff6b60'
+            '--color-page': '#1f2023',
+            '--color-chrome': '#26272b',
+            '--color-surface': '#222327',
+            '--color-surface-alt': '#292a2f',
+            '--color-selection': '#3b3527',
+            '--color-text': '#e4e4e6',
+            '--color-text-muted': '#a3a4a9',
+            '--color-icon': '#c4c5ca',
+            '--color-border': '#3a3c41',
+            '--color-control-border': '#75777e',
+            '--color-primary': '#7ab8ff',
+            '--color-on-primary': '#111111',
+            '--color-focus': '#7ab8ff',
+            '--color-danger': '#ff8a80',
+            '--color-on-danger': '#111111',
+            '--color-warning': '#e6b75c',
+            '--color-success': '#7cc68a',
+            '--color-better': '#7ab8ff',
+            '--color-worse': '#ffa35c',
+            '--color-player1': '#7ab8ff',
+            '--color-player2': '#ffa35c',
+            '--color-mark': '#ffd54a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 0, 0, 0.6)',
+            '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
+            '--map-better': '#3676c5',
+            '--map-worse': '#bd5525',
+            '--map-neutral': '#4d4d4d',
+            '--map-play-1': '#4d7e74',
+            '--map-play-2': '#7468a8',
+            '--map-play-3': '#89723f',
+            '--map-play-other': '#3a3c41',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#222327',
+            '--color-tooltip-border': '#75777e',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
         },
         board: {
-            background: '#2a2a2a',
-            border: '#8a8a8a',
-            point1: '#3d3d3d',
-            point2: '#565656',
-            checker1: '#111111',
-            checker2: '#dcdcdc',
-            dice: '#dcdcdc',
-            diceDot: '#111111',
-            cube: '#dcdcdc'
-        }
+            background: '#4a4c52',
+            border: '#16171a',
+            point1: '#6a6d74',
+            point2: '#8e9199',
+            checker1: '#18191c',
+            checker2: '#f0f0f2',
+            dice: '#f0f0f2',
+            diceDot: '#18191c',
+            cube: '#f0f0f2'
+        },
+        marks: MARKS_ON_DARK
     },
 
-    // Contraste élevé : du noir sur du blanc, un seul accent, et des
-    // frontières qui se voient. Ce n'est pas un thème « clair en plus dur » :
-    // c'est celui qu'on choisit quand la nuance ne passe pas.
+    // Nuit : le sombre bleuté.
+    night: {
+        scheme: 'dark',
+        ui: {
+            '--color-page': '#141a24',
+            '--color-chrome': '#1a2230',
+            '--color-surface': '#172030',
+            '--color-surface-alt': '#1c2638',
+            '--color-selection': '#273a57',
+            '--color-text': '#e3e9f2',
+            '--color-text-muted': '#9aa8bd',
+            '--color-icon': '#c0cbdb',
+            '--color-border': '#2c3749',
+            '--color-control-border': '#6a7a92',
+            '--color-primary': '#7ab8ff',
+            '--color-on-primary': '#0f141c',
+            '--color-focus': '#7ab8ff',
+            '--color-danger': '#ff8a80',
+            '--color-on-danger': '#0f141c',
+            '--color-warning': '#e6b75c',
+            '--color-success': '#7cc68a',
+            '--color-better': '#7ab8ff',
+            '--color-worse': '#ffa35c',
+            '--color-player1': '#7ab8ff',
+            '--color-player2': '#ffa35c',
+            '--color-mark': '#ffd54a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 5, 15, 0.6)',
+            '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
+            '--map-better': '#3676c5',
+            '--map-worse': '#bd5525',
+            '--map-neutral': '#3a4659',
+            '--map-play-1': '#4a7e76',
+            '--map-play-2': '#7468a8',
+            '--map-play-3': '#897242',
+            '--map-play-other': '#2c3749',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#172030',
+            '--color-tooltip-border': '#6a7a92',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
+        },
+        board: {
+            background: '#3b4a60',
+            border: '#0d1219',
+            point1: '#5d6f8a',
+            point2: '#8395b0',
+            checker1: '#0f141c',
+            checker2: '#eef3fa',
+            dice: '#eef3fa',
+            diceDot: '#0f141c',
+            cube: '#eef3fa'
+        },
+        marks: MARKS_ON_DARK
+    },
+
+    // Monochrome : des gris seulement. Deux exceptions, parce qu'elles portent une information et
+    // non une ambiance : le rouge sourd de ce qui détruit, et les flèches du plateau. Le doute et la
+    // case exclue passent en gris : leur forme (anneau, hachures) les distingue déjà des autres marques.
+    mono: {
+        scheme: 'dark',
+        ui: {
+            '--color-page': '#1c1c1c',
+            '--color-chrome': '#232323',
+            '--color-surface': '#202020',
+            '--color-surface-alt': '#272727',
+            '--color-selection': '#3a3a3a',
+            '--color-text': '#e6e6e6',
+            '--color-text-muted': '#a6a6a6',
+            '--color-icon': '#c8c8c8',
+            '--color-border': '#3a3a3a',
+            '--color-control-border': '#777777',
+            '--color-primary': '#bfbfbf',
+            '--color-on-primary': '#111111',
+            '--color-focus': '#ffffff',
+            '--color-danger': '#f0a49c',
+            '--color-on-danger': '#111111',
+            '--color-warning': '#bfbfbf',
+            '--color-success': '#e0e0e0',
+            '--color-better': '#ffffff',
+            '--color-worse': '#bdbdbd',
+            '--color-player1': '#ffffff',
+            '--color-player2': '#bdbdbd',
+            '--color-mark': '#f0f0f0',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 0, 0, 0.6)',
+            '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
+            '--map-better': '#737373',
+            '--map-worse': '#262626',
+            '--map-neutral': '#444444',
+            '--map-play-1': '#606060',
+            '--map-play-2': '#505050',
+            '--map-play-3': '#3c3c3c',
+            '--map-play-other': '#2e2e2e',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#202020',
+            '--color-tooltip-border': '#777777',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
+        },
+        board: {
+            background: '#4a4a4a',
+            border: '#141414',
+            point1: '#6b6b6b',
+            point2: '#909090',
+            checker1: '#161616',
+            checker2: '#f2f2f2',
+            dice: '#f2f2f2',
+            diceDot: '#161616',
+            cube: '#f2f2f2'
+        },
+        marks: { ...MARKS_ON_DARK, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
+    },
+
+    // Contraste élevé : du noir sur du blanc, un seul accent, et des frontières qui se voient. Ce
+    // n'est pas un thème « clair en plus dur » : c'est celui qu'on choisit quand la nuance ne passe
+    // pas. Le texte y tient 7:1 (AAA), les frontières 3:1 et plus.
     contrast: {
         scheme: 'light',
         ui: {
-            '--color-text': '#000000',
-            '--color-text-muted': '#000000',
-            '--color-border': '#000000',
+            '--color-page': '#ffffff',
+            '--color-chrome': '#e0e0e0',
             '--color-surface': '#ffffff',
-            '--color-surface-alt': '#ededed',
+            '--color-surface-alt': '#f2f2f2',
+            '--color-selection': '#ffe9a8',
+            '--color-text': '#000000',
+            '--color-text-muted': '#404040',
+            '--color-icon': '#000000',
+            '--color-border': '#000000',
+            '--color-control-border': '#000000',
             '--color-primary': '#0032a0',
-            '--color-danger': '#a80000'
+            '--color-on-primary': '#ffffff',
+            '--color-focus': '#0032a0',
+            '--color-danger': '#a80000',
+            '--color-on-danger': '#ffffff',
+            '--color-warning': '#5c3b00',
+            '--color-success': '#0a5214',
+            '--color-better': '#0032a0',
+            '--color-worse': '#7a3300',
+            '--color-player1': '#0032a0',
+            '--color-player2': '#7a3300',
+            '--color-mark': '#ffd54a',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 0, 0, 0.6)',
+            '--shadow-elevated': '0 0 0 2px #000000',
+            '--map-better': '#3675d4',
+            '--map-worse': '#c85000',
+            '--map-neutral': '#d0d0d0',
+            '--map-play-1': '#6fa8dc',
+            '--map-play-2': '#f0a150',
+            '--map-play-3': '#7cc47f',
+            '--map-play-other': '#b4a7d6',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#000000',
+            '--shadow-tooltip': '0 0 0 1px #000000'
         },
         board: {
             background: '#ffffff',
@@ -99,22 +477,52 @@ export const THEMES = {
             dice: '#ffffff',
             diceDot: '#000000',
             cube: '#ffffff'
-        }
+        },
+        marks: MARKS_ON_LIGHT
     },
 
-    // Imprimable : ce qui reste lisible une fois passé par une imprimante
-    // noir et blanc, et ce qui ne gaspille pas d'encre. Le fond est blanc,
-    // les aplats sont clairs, et l'accent est sombre plutôt que coloré.
+    // Imprimable : ce qui reste lisible une fois passé par une imprimante noir et blanc, et ce qui
+    // ne gaspille pas d'encre. Le fond est blanc, les aplats sont clairs, et l'accent est sombre
+    // plutôt que coloré : partout, c'est la forme (▲▼, lettre, trait) qui porte le sens.
     print: {
         scheme: 'light',
         ui: {
+            '--color-page': '#ffffff',
+            '--color-chrome': '#ffffff',
+            '--color-surface': '#ffffff',
+            '--color-surface-alt': '#f2f2f2',
+            '--color-selection': '#dcdcdc',
             '--color-text': '#111111',
             '--color-text-muted': '#444444',
+            '--color-icon': '#333333',
             '--color-border': '#999999',
-            '--color-surface': '#ffffff',
-            '--color-surface-alt': '#ffffff',
+            '--color-control-border': '#666666',
             '--color-primary': '#333333',
-            '--color-danger': '#000000'
+            '--color-on-primary': '#ffffff',
+            '--color-focus': '#000000',
+            '--color-danger': '#000000',
+            '--color-on-danger': '#ffffff',
+            '--color-warning': '#333333',
+            '--color-success': '#333333',
+            '--color-better': '#000000',
+            '--color-worse': '#555555',
+            '--color-player1': '#000000',
+            '--color-player2': '#555555',
+            '--color-mark': '#dddddd',
+            '--color-on-mark': '#000000',
+            '--color-overlay': 'rgba(0, 0, 0, 0.4)',
+            '--shadow-elevated': '0 0 0 1px #666666',
+            '--map-better': '#777777',
+            '--map-worse': '#bbbbbb',
+            '--map-neutral': '#eeeeee',
+            '--map-play-1': '#d9d9d9',
+            '--map-play-2': '#a6a6a6',
+            '--map-play-3': '#7a7a7a',
+            '--map-play-other': '#f2f2f2',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#666666',
+            '--shadow-tooltip': 'none'
         },
         board: {
             background: '#ffffff',
@@ -126,7 +534,8 @@ export const THEMES = {
             dice: '#ffffff',
             diceDot: '#000000',
             cube: '#ffffff'
-        }
+        },
+        marks: { ...MARKS_ON_LIGHT, mark: '#808080', doubt: '#808080', exclude: '#777777' }
     }
 };
 
@@ -158,8 +567,60 @@ export function applyThemeTokens(name) {
     for (const token of UI_COLOR_TOKENS) {
         root.style.setProperty(token, theme.ui[token]);
     }
+    applyMarkTokens(theme.marks);
     root.style.colorScheme = theme.scheme;
     root.dataset.theme = resolved;
     root.dataset.scheme = theme.scheme;
     return theme;
+}
+
+/** @param {string} hex #rrggbb */
+function relativeLuminance(hex) {
+    const channel = (/** @type {number} */ i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/**
+ * Le plateau réellement affiché est-il clair ? La palette de l'utilisateur peut contredire celle
+ * du thème (elle prime au démarrage et quand le bureau bascule) : c'est elle qui décide, par la
+ * moyenne des deux flèches et du fond, là où se posent les marques.
+ * @param {Record<string, string>} board
+ */
+export function isLightBoard(board) {
+    const keys = ['background', 'point1', 'point2'].filter((k) => /^#[0-9a-f]{6}$/i.test(board?.[k] ?? ''));
+    if (keys.length === 0) return true;
+    return keys.reduce((sum, k) => sum + relativeLuminance(board[k]), 0) / keys.length > 0.18;
+}
+
+/**
+ * Les marques du thème, le liseré pris dans l'encre opposée au plateau affiché : un liseré de même
+ * encre que le plateau ne détache plus rien.
+ * @param {BoardMarks} marks
+ * @param {Record<string, string>} board
+ * @returns {BoardMarks}
+ */
+export function marksForBoard(marks, board) {
+    const set = isLightBoard(board) ? MARKS_ON_LIGHT : MARKS_ON_DARK;
+    if (marks.halo === set.halo) return marks;
+    // Les tons qui tiennent 3:1 contre un liseré sombre ne tiennent pas contre un blanc, et
+    // inversement : un ton de base suit le jeu du plateau, un gris propre au thème reste.
+    const swapped = /** @type {BoardMarks} */ ({ ...marks, halo: set.halo });
+    for (const key of /** @type {const} */ (['mark', 'doubt', 'exclude'])) {
+        if (marks[key] === MARKS_ON_LIGHT[key] || marks[key] === MARKS_ON_DARK[key]) swapped[key] = set[key];
+    }
+    return swapped;
+}
+
+/**
+ * Expose les marques en CSS, pour ce qui se pose sur le plateau en HTML (halo des dés).
+ * @param {BoardMarks} marks
+ */
+export function applyMarkTokens(marks) {
+    const root = document.documentElement;
+    for (const [token, key] of Object.entries(MARK_TOKENS)) {
+        root.style.setProperty(token, marks[/** @type {keyof BoardMarks} */ (key)]);
+    }
 }

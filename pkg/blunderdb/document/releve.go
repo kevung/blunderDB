@@ -85,8 +85,11 @@ type Source struct {
 	SHA256 string `json:"sha256,omitempty"`
 	// Pictures is set for a written document (DOCX, ODT, EPUB, HTML): an
 	// entry's page is then the rank of its picture in the text, not a page.
-	Pictures bool     `json:"pictures,omitempty"`
-	Profile  *Profile `json:"profile,omitempty"`
+	Pictures bool `json:"pictures,omitempty"`
+	// Pages is the number of pages of the document (of its pictures for a
+	// written one), so the sheet lists the empty pages after the last entry.
+	Pages   int      `json:"pages,omitempty"`
+	Profile *Profile `json:"profile,omitempty"`
 	// Calibration is what a person showed of the document's style, under
 	// which it was read; nil when the reader learned it alone.
 	Calibration *Calibration `json:"calibration,omitempty"`

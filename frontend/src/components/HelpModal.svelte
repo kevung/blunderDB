@@ -361,8 +361,8 @@
     }
 
     :global(::highlight(help-search)) {
-        background: #ffd54a;
-        color: #000;
+        background: var(--color-mark);
+        color: var(--color-on-mark);
     }
 
     .help-search {

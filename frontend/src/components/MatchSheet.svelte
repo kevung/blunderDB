@@ -1425,7 +1425,7 @@
     .transcript-time {
         text-align: right;
         white-space: nowrap;
-        color: var(--text-muted, inherit);
+        color: var(--color-text-muted);
         font-size: var(--font-size-small);
         font-variant-numeric: tabular-nums;
     }

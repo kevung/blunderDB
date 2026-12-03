@@ -313,7 +313,7 @@
         font-size: var(--font-size-small);
         flex-shrink: 0;
         min-height: 28px;
-        background: var(--panel-bg, var(--color-surface-alt));
+        background: var(--color-surface-alt);
     }
 
     .fb-label {

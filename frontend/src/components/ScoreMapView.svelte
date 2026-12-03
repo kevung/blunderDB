@@ -290,7 +290,8 @@
                                     detail = null;
                                     resume();
                                 }}
-                                aria-label={$t('maps.scores.close')}>×</button
+                                aria-label={$t('maps.scores.close')}
+                                title={$t('maps.scores.close')}>✕</button
                             >
                         </div>
                         {#if detail.refused}
@@ -372,7 +373,7 @@
         border: 2px solid transparent;
         border-radius: var(--radius);
         background: var(--color-surface-alt);
-        color: var(--color-text);
+        color: var(--color-on-map);
         padding: 0;
         cursor: pointer;
     }
@@ -394,9 +395,10 @@
     .glyph {
         font-weight: 700;
     }
+    /* Ink on a --map-* fill: a grey would fall under 4,5:1 at 60 %, so it is set apart from the bold glyph by weight alone. */
     .equity {
         font-family: var(--font-family-mono);
-        color: var(--color-text-muted);
+        color: var(--color-on-map);
     }
     /* The side column takes what the grid leaves; too narrow for both, it wraps under the grid
        (the wrapping follows the panel's width, not the window's) and scrolls rather than clip. */
@@ -423,22 +425,25 @@
         gap: var(--space-2);
         align-items: center;
         width: 100%;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        background: var(--color-surface);
+        border: 0;
+        border-radius: 0;
+        background: none;
         color: var(--color-text);
-        padding: 2px var(--space-2);
+        padding: 2px var(--space-1);
         cursor: pointer;
         text-align: left;
     }
+    .key:hover {
+        background: var(--color-surface-alt);
+    }
     .key[aria-pressed='true'] {
-        outline: 2px solid var(--color-primary);
         font-weight: 700;
     }
     .chip {
         min-width: 28px;
         text-align: center;
         font-weight: 700;
+        color: var(--color-on-map);
         border-radius: var(--radius);
         padding: 0 2px;
     }
@@ -453,9 +458,8 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-1);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        padding: var(--space-2);
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--space-2);
     }
     .detail-head {
         display: flex;
@@ -463,11 +467,17 @@
     }
     .detail-head button,
     .evaluate {
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        background: var(--color-surface);
-        color: var(--color-text);
+        border: 0;
+        background: none;
+        padding: 0;
+        color: var(--color-text-muted);
         cursor: pointer;
+        align-self: flex-start;
+    }
+    .detail-head button:hover,
+    .evaluate:hover {
+        color: var(--color-text);
+        text-decoration: underline;
     }
     .best {
         font-weight: 700;

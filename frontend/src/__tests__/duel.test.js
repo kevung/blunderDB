@@ -18,6 +18,8 @@ import {
     POST_CRAWFORD,
     cadenceChoices,
     chooseCadence,
+    editCadence,
+    CUSTOM_CADENCE,
     saveCadence,
     deleteCadence,
     awayChoices,
@@ -46,17 +48,10 @@ describe('normalizeForm', () => {
         expect(normalizeForm('nope')).toEqual(normalizeForm(null));
     });
 
-    test('the Bot animates at normal speed with its Trace, unless the system asks for no motion', () => {
-        expect(normalizeForm(null)).toMatchObject({ animation: 'normal', trace: true });
-        expect(normalizeForm({ animation: 'slow', trace: false })).toMatchObject({ animation: 'slow', trace: false });
-        const matchMedia = globalThis.matchMedia;
-        globalThis.matchMedia = /** @type {any} */ ((/** @type {string} */ q) => ({ matches: q.includes('reduce') }));
-        try {
-            expect(normalizeForm(null).animation).toBe('off');
-            expect(normalizeForm({ animation: 'fast' }).animation).toBe('fast');
-        } finally {
-            globalThis.matchMedia = matchMedia;
-        }
+    test('the replay settings are no longer part of the form', () => {
+        const f = normalizeForm({ animation: 'slow', trace: false });
+        expect(f).not.toHaveProperty('animation');
+        expect(f).not.toHaveProperty('trace');
     });
 });
 
@@ -84,6 +79,22 @@ describe('settingsFromForm', () => {
         const edited = settingsFromForm({ ...chooseCadence(DEFAULT_FORM, 'standard', CADENCES), minutesPerPoint: 1.5 }, CADENCES);
         expect(edited.cadence).toEqual({ name: '', reservePerPoint: 90, delay: 12, timeOut: 'continue' });
         expect(settingsFromForm({ ...chooseCadence(DEFAULT_FORM, 'speed', CADENCES), money: true }, CADENCES).cadence).toBeUndefined();
+    });
+
+    test('a custom time control plays with its numbers, unnamed, without being saved', () => {
+        const form = { ...chooseCadence(DEFAULT_FORM, CUSTOM_CADENCE, CADENCES), minutesPerPoint: 3, delay: 5 };
+        expect(form.cadence).toBe(CUSTOM_CADENCE);
+        expect(settingsFromForm(form, CADENCES).cadence).toEqual({ name: '', reservePerPoint: 180, delay: 5, timeOut: 'continue' });
+        expect(normalizeForm(form).cadence).toBe(CUSTOM_CADENCE);
+        expect(saveCadence(form, CUSTOM_CADENCE)).toBe(form);
+        expect(saveCadence(form, 'Club').cadences[0]).toMatchObject({ name: 'Club', delay: 5 });
+    });
+
+    test("editing a preset's numbers switches to custom; restoring them does not matter", () => {
+        const std = chooseCadence(DEFAULT_FORM, 'standard', CADENCES);
+        expect(editCadence(std, CADENCES)).toBe(std);
+        expect(editCadence({ ...std, delay: 3 }, CADENCES).cadence).toBe(CUSTOM_CADENCE);
+        expect(editCadence({ ...DEFAULT_FORM, cadence: '' }, CADENCES).cadence).toBe('');
     });
 
     test('minutes per point are kept to the whole second the Arbiter counts', () => {

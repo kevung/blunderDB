@@ -234,7 +234,7 @@
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 4px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+        box-shadow: var(--shadow-elevated);
         z-index: 1000;
         min-width: 170px;
         padding: 3px 0;
@@ -260,7 +260,7 @@
     .context-menu-sep {
         margin: 4px 0;
         border: 0;
-        border-top: 1px solid var(--color-border, rgb(128 128 128 / 0.4));
+        border-top: 1px solid var(--color-border);
     }
     .context-menu-item {
         display: block;

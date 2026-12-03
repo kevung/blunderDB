@@ -25,7 +25,7 @@
     let {
         open = false,
         onclose = () => {},
-        // small | medium | large | wide | panel | auto
+        // small | medium | large | wide | panel | sheet | auto
         size = 'medium',
         // base (1000) | raised (1100, above another modal) | top (2000, above everything)
         layer = 'base',
@@ -111,7 +111,7 @@
     .modal-overlay {
         position: fixed;
         inset: 0;
-        background-color: rgba(0, 0, 0, 0.5);
+        background-color: var(--color-overlay);
         overflow-y: auto;
         z-index: 1000;
         outline: none;
@@ -150,7 +150,7 @@
         background-color: var(--color-surface);
         color: var(--color-text);
         border-radius: 6px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-elevated);
         font-size: var(--font-size-base);
         text-align: left;
     }
@@ -181,6 +181,13 @@
         height: calc(70vh / var(--ui-scale, 1));
         padding: 0;
         gap: 0;
+    }
+
+    /* A work surface as wide as the window that grows with its content: the overlay
+       scrolls, so nothing is drawn past the box (the document import's sheet). */
+    .size-sheet {
+        width: calc(96vw / var(--ui-scale, 1));
+        max-width: calc(100% - 40px);
     }
 
     .size-auto {
@@ -262,7 +269,7 @@
        belong to each modal's template. */
     .modal-footer :global(button) {
         padding: 8px 16px;
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--color-control-border);
         border-radius: 4px;
         background-color: var(--color-surface);
         color: var(--color-text);
@@ -299,7 +306,8 @@
        l'issue 402). Le bouton principal y reste sombre, et c'est l'accent qui le distingue du
        bouton neutre voisin — un fond teinté d'accent, un filet d'accent, l'encre du
        thème. Survol et appui renforcent la teinte ; l'encre y tient au-dessus de
-       4,5:1, ce que primary-button-theme.spec.js mesure dans chaque thème. */
+       4,5:1 (repos, survol, appui), ce que themes.test.js calcule et que
+       primary-button-theme.spec.js mesure dans chaque thème. */
     :global(:root[data-scheme='dark']) .modal-footer :global(button.primary) {
         background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
         border-color: var(--color-primary);
@@ -315,15 +323,28 @@
         background-color: color-mix(in srgb, var(--color-primary) 44%, var(--color-surface));
     }
 
+    /* Red belongs to what destroys (delete, forfeit, discard a match), never to Cancel, which
+       stays the neutral button. The hover leans towards the theme's ink, darker on a light theme
+       and lighter on a dark one; --color-on-danger keeps 4.5:1 on both. */
     .modal-footer :global(button.danger) {
-        background-color: #b3261e;
-        border-color: #b3261e;
-        color: white;
+        background-color: var(--color-danger);
+        border-color: var(--color-danger);
+        color: var(--color-on-danger);
     }
 
+    /* Imprimable is black and white: a filled danger would match the filled primary but for its
+       label, so the destructive action is drawn in outline, bold and underlined instead. */
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger),
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger:hover:not(:disabled)) {
+        background-color: var(--color-surface);
+        color: var(--color-danger);
+        border-width: 2px;
+        font-weight: 700;
+        text-decoration: underline;
+    }
     .modal-footer :global(button.danger:hover:not(:disabled)) {
-        background-color: #8f1e18;
-        border-color: #8f1e18;
+        background-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+        border-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
     }
 
     .modal-close {

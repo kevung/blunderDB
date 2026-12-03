@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:04+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1272,21 +1272,23 @@ msgstr ""
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
-"s), ou une cadence enregistrée."
+"s), une cadence enregistrée, ou **Personnalisée** (minutes par point et "
+"délai libres, joués sans être enregistrés)."
 msgstr ""
 "**Cadenza**: nessuna cadenza, **Standard** (2 min per punto + 12 s), "
 "**Speed** (0,4 min per punto, cioè 2 min per un match a 5 punti, + 10 s) "
-"o una cadenza salvata."
+"una cadenza salvata o **Personalizzata** (minuti per punto e ritardo "
+"liberi, giocati senza salvarli)."
 
-#: ../../source/manuel_entrainement.rst:521
+#: ../../source/manuel_entrainement.rst:522
 msgid "Le reste du formulaire :"
 msgstr "Il resto del modulo:"
 
-#: ../../source/manuel_entrainement.rst:523
+#: ../../source/manuel_entrainement.rst:524
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Match** da 1 a 25 punti, oppure **sessione money** (Jacoby a scelta)."
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:525
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1305,29 +1307,31 @@ msgstr ""
 "sua prima partita, per allenarsi su un punteggio: il Match scritto conta "
 "solo quella partita."
 
-#: ../../source/manuel_entrainement.rst:531
+#: ../../source/manuel_entrainement.rst:532
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
-" secondes. Chaque joueur dispose de minutes par point × longueur du match"
-" (moins, à un score de départ : la longueur moyenne restant à jouer) ; à "
-"chaque tour, le délai s'écoule d'abord, puis la réserve. Une réserve "
-"épuisée reste à zéro, et le temps écoulé continue en le notant, ou fait "
-"perdre le match. Un nom et « Enregistrer » gardent les deux nombres comme"
-" cadence du menu, dans les réglages de l'utilisateur ; « Supprimer » "
-"retire la cadence enregistrée choisie. Une session en argent se joue sans"
-" cadence."
+" secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
+" Personnalisée ». Chaque joueur dispose de minutes par point × longueur "
+"du match (moins, à un score de départ : la longueur moyenne restant à "
+"jouer) ; à chaque tour, le délai s'écoule d'abord, puis la réserve. Une "
+"réserve épuisée reste à zéro, et le temps écoulé continue en le notant, "
+"ou fait perdre le match. Un nom et « Enregistrer » gardent les deux "
+"nombres comme cadence du menu, dans les réglages de l'utilisateur ; « "
+"Supprimer » retire la cadence enregistrée choisie. Une session en argent "
+"se joue sans cadence."
 msgstr ""
 "**Cadenza** (una cadenza scelta): **minuti per punto** e **ritardo** in "
-"secondi. Ogni giocatore dispone di minuti per punto × lunghezza del match"
-" (meno, da un punteggio di partenza: la lunghezza media ancora da "
-"giocare); a ogni turno scorre prima il ritardo, poi la riserva. Una "
+"secondi; modificarne uno su una cadenza del menu porta la scelta su "
+"«Personalizzata». Ogni giocatore dispone di minuti per punto × lunghezza "
+"del match (meno, da un punteggio di partenza: la lunghezza media ancora "
+"da giocare); a ogni turno scorre prima il ritardo, poi la riserva. Una "
 "riserva esaurita resta a zero, e il tempo trascorso continua a essere "
 "annotato, oppure fa perdere il match. Un nome e «Salva» conservano i due "
 "numeri come cadenza del menu, nelle impostazioni dell'utente; «Elimina» "
 "toglie la cadenza salvata scelta. Una sessione a soldi si gioca senza "
 "cadenza."
 
-#: ../../source/manuel_entrainement.rst:539
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1339,7 +1343,7 @@ msgstr ""
 "profondità di ogni livello, per esempio «instant (0-ply)» o «normal "
 "(2-ply, potato)»; più profondo è più forte e più lento."
 
-#: ../../source/manuel_entrainement.rst:543
+#: ../../source/manuel_entrainement.rst:545
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1348,7 +1352,7 @@ msgstr ""
 "terminato viene scartato invece di diventare un Match; senza una base "
 "aperta, la casella è disattivata."
 
-#: ../../source/manuel_entrainement.rst:545
+#: ../../source/manuel_entrainement.rst:547
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1358,23 +1362,37 @@ msgstr ""
 "Duello, anche con il pulsante della barra degli strumenti o ``P``; "
 "ricompare all'uscita dal Duello."
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
-"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
-"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
-"avant puis après. Par défaut « Normale », ou « Non » quand le système "
-"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
-"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
-" ceux où il a posé, jusqu'à votre geste suivant."
+"Le comportement du plateau ne fait pas partie de la partie : il se règle "
+"dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr ""
-"**Animazione** (colonna **Tempo**): «Veloce», «Normale» o «Lenta» fanno "
-"scorrere le pedine del Bot; «No» mostra la sua mossa in due tempi, prima "
-"e dopo. Predefinita «Normale», oppure «No» quando il sistema chiede di "
-"ridurre le animazioni. **Traccia**, attiva per impostazione predefinita, "
-"contorna dopo ogni mossa del Bot le punte che ha lasciato e segna con un "
-"anello quelle dove ha posato, fino al vostro gesto successivo."
+"Il comportamento del tavoliere non fa parte della partita: si regola "
+"nella scheda **Duello** delle :ref:`impostazioni <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:554
+#: ../../source/manuel_entrainement.rst:553
+msgid ""
+"**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
+"pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
+"instant. Par défaut « Normale », ou « Non » quand le système demande de "
+"réduire les animations."
+msgstr ""
+"**Animazione**: «Veloce», «Normale» o «Lenta» fanno scivolare le pedine "
+"del Bot; «No» posa la sua mossa in un colpo, con i dadi visibili per un "
+"istante. Predefinita «Normale», oppure «No» quando il sistema chiede di "
+"ridurre le animazioni."
+
+#: ../../source/manuel_entrainement.rst:557
+msgid ""
+"**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
+"coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
+" que sur un pion à jouer."
+msgstr ""
+"**Convalida con clic sul tavoliere**: disattivata per impostazione "
+"predefinita. Attivata, una mossa completa si convalida anche con un clic "
+"sullo sfondo del tavoliere, ovunque tranne su una pedina da giocare."
+
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1382,7 +1400,7 @@ msgstr ""
 "«Riprendi» riapre un Duello sospeso nello stesso punto, con gli stessi "
 "dadi a venire; i suoi orologi erano fermi."
 
-#: ../../source/manuel_entrainement.rst:557
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1393,7 +1411,7 @@ msgstr ""
 "nessuna via prima della fine. Un Duello terminato si esporta come "
 "qualsiasi Match."
 
-#: ../../source/manuel_entrainement.rst:561
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1429,25 +1447,27 @@ msgstr ""
 "candidato. Restano solo la Pila (``B``), il pipcount (``P``, salvo se è "
 "nascosto per il Duello) e la guida."
 
-#: ../../source/manuel_entrainement.rst:576
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
-"lance ; seul un clic sur le videau propose de doubler, et le plateau "
-"demande « Doubler » ou « Annuler ». Quand le videau n'est pas disponible,"
-" le lancer est automatique."
+"lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
+"Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand "
+"le videau n'est pas disponible, le lancer est automatique."
 msgstr ""
-"Prima del lancio, un clic sulla scacchiera, sui dadi o su una pedina li "
-"lancia; solo un clic sul cubo propone di raddoppiare, e la scacchiera "
-"chiede «Raddoppia» o «Annulla». Quando il cubo non è disponibile, il "
-"lancio è automatico."
+"Prima del lancio, un clic sul tavoliere, sui dadi o su una pedina li "
+"lancia; solo un clic sul cubo propone di raddoppiare: due pulsanti, "
+"«Raddoppia» e «Annulla», compaiono sul tavoliere, senza finestra. Quando "
+"il cubo non è disponibile, il lancio è automatico."
 
-#: ../../source/manuel_entrainement.rst:579
-msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
+#: ../../source/manuel_entrainement.rst:587
+msgid ""
+"Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
+"de même sur le plateau."
 msgstr ""
-"Di fronte a un raddoppio del Bot, la scacchiera chiede «Accetta» o "
-"«Rifiuta»."
+"Di fronte a un raddoppio del Bot, i pulsanti «Accetta» e «Rifiuta» "
+"compaiono allo stesso modo sul tavoliere."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1460,7 +1480,7 @@ msgstr ""
 " può anche essere trascinata verso la sua destinazione. Passano solo i "
 "passi di una mossa legale."
 
-#: ../../source/manuel_entrainement.rst:584
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1470,7 +1490,7 @@ msgstr ""
 "passi e si vela a metà dopo il primo. La mossa completa attenua tutti i "
 "dadi, compresi quelli che la regola non permette di giocare."
 
-#: ../../source/manuel_entrainement.rst:587
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1482,17 +1502,19 @@ msgstr ""
 "giocate (anche ``BACKSPACE``); senza pedine giocate, scambia i dadi (su "
 "un doppio, non cambia nulla)."
 
-#: ../../source/manuel_entrainement.rst:591
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
-"Quand le coup est complet, un halo pulse autour des dés : il se valide "
-"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
-"reprend après."
+"Quand le coup est complet, un liseré fin entoure les dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
+"fond du plateau si le réglage le permet. Le liseré disparaît dès la "
+"validation. Rien ne se reprend après."
 msgstr ""
-"Quando la mossa è completa, un alone pulsa attorno ai dadi: si convalida "
-"con un clic sui dadi, con ``INVIO`` o con ``SPAZIO``. Dopo, nulla si "
-"riprende."
+"Quando la mossa è completa, un contorno sottile circonda i dadi: si "
+"convalida con un clic sui dadi, con ``INVIO`` o con ``SPAZIO`` — oppure "
+"sullo sfondo del tavoliere se l'impostazione lo consente. Il contorno "
+"scompare appena la mossa è convalidata. Dopo non si torna indietro."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1507,7 +1529,7 @@ msgstr ""
 "una volta arrivata quella che colpisce. Un clic o un tasto conclude "
 "subito la mossa."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1522,7 +1544,7 @@ msgstr ""
 "metterlo in pausa, annullarlo. Questo menu non offre né valutazione né "
 "modifica."
 
-#: ../../source/manuel_entrainement.rst:602
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1540,7 +1562,7 @@ msgstr ""
 "fa perdere il match, una riserva esaurita vale l'abbandono del match da "
 "parte di quel giocatore."
 
-#: ../../source/manuel_entrainement.rst:608
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1550,7 +1572,7 @@ msgstr ""
 " punto. «Annulla il match» lo scarta, dopo conferma: non viene salvato "
 "nulla."
 
-#: ../../source/manuel_entrainement.rst:611
+#: ../../source/manuel_entrainement.rst:622
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1559,7 +1581,7 @@ msgstr ""
 " toglie, come ``B``; solo il segnalibro all'angolo della scacchiera lo "
 "mostra."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1567,7 +1589,7 @@ msgstr ""
 "Ogni decisione porta la sua durata, con o senza cadenza. Un abbandono non"
 " ha una durata registrata nel Match."
 
-#: ../../source/manuel_entrainement.rst:617
+#: ../../source/manuel_entrainement.rst:628
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

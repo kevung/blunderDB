@@ -3,7 +3,7 @@
  * frappeur arrivé. Black (0) joue de 24 vers 1, entre depuis 25 ; White (1) a sa barre en 0.
  */
 import { describe, test, expect } from 'vitest';
-import { flightTimeline, frameAt, checkerGroups, traceOf, easeInOut, arcPoint, hopSeconds, TIMING, OFF } from '../services/duelFlight.js';
+import { flightTimeline, frameAt, checkerGroups, easeInOut, arcPoint, hopSeconds, TIMING, OFF } from '../services/duelFlight.js';
 
 /**
  * @param {Record<number, [number, number]>} stacks point → [checkers, colour]
@@ -238,23 +238,6 @@ describe('frameAt', () => {
         const [a] = two.flights[0].legs;
         const f = frameAt(two, a.end + TIMING.stop / 2);
         expect(f.movers).toEqual([{ color: 0, from: a.from, to: a.to, progress: 1, hit: false }]);
-    });
-});
-
-describe('traceOf', () => {
-    test('departures and arrivals, a middle stop not among them', () => {
-        expect(
-            traceOf(
-                steps([
-                    [13, 7],
-                    [7, 6],
-                    [8, 5]
-                ])
-            )
-        ).toEqual({ from: [13, 8], to: [6, 5] });
-    });
-    test('a checker borne off marks only its departure', () => {
-        expect(traceOf(steps([[3, OFF]]))).toEqual({ from: [3], to: [] });
     });
 });
 

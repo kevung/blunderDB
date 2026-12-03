@@ -6,6 +6,7 @@
 // position; drawFrame() goes on top so the outline keeps its linewidth over the checkers.
 
 import { computePipCount } from './boardGeometry.js';
+import { THEMES } from './themes.js';
 
 /** @typedef {import('./boardGeometry.js').BoardMetrics} BoardMetrics */
 /** @typedef {import('./boardGeometry.js').BoardPosition} BoardPosition */
@@ -247,9 +248,13 @@ function drawExcludeMarker(two, geom, cfg, point) {
     const cy = firstSlotY - dir * 0.5 * cs + dir * (spanSlots / 2) * cs;
     const w = cs;
     const h = spanSlots * cs;
+    const under = two.makeRectangle(x, cy, w, h);
+    under.fill = 'transparent';
+    under.stroke = boardMarks.halo;
+    under.linewidth = 5;
     const cell = two.makeRectangle(x, cy, w, h);
-    cell.fill = 'rgba(192,57,43,0.18)';
-    cell.stroke = '#c0392b';
+    cell.fill = withAlpha(boardMarks.exclude, 0.18);
+    cell.stroke = boardMarks.exclude;
     cell.linewidth = 2;
     // Diagonal hatching across the cell.
     const top = cy - h / 2;
@@ -269,7 +274,7 @@ function drawExcludeMarker(two, geom, cfg, point) {
             by = top + h;
         }
         const hatch = two.makeLine(ax, ay, bx, by);
-        hatch.stroke = '#c0392b';
+        hatch.stroke = boardMarks.exclude;
         hatch.linewidth = 1;
     }
 }
@@ -642,7 +647,7 @@ export function drawScores(two, geom, cfg, position, text = defaultSceneText) {
 
 /** @typedef {'candidate' | 'record' | 'engine'} ArrowTone */
 
-export const DOUBT_COLOR = 'rgba(255, 152, 0, 0.95)';
+export const DOUBT_COLOR = THEMES.light.marks.doubt;
 
 /**
  * Rings what a capture reading could not settle: the stack base of a doubtful point (`points`,
@@ -661,17 +666,11 @@ export function drawCaptureDoubts(two, geom, cfg, position, doubts, offered) {
     for (const point of doubts.points) {
         const at = stackSlotCenter(geom, cfg, point, 0);
         if (!at) continue;
-        const ring = two.makeCircle(at.x, at.y, cs * 0.55);
-        ring.fill = 'transparent';
-        ring.stroke = DOUBT_COLOR;
-        ring.linewidth = width;
+        markRing(two, at.x, at.y, cs * 0.55, boardMarks.doubt, width);
     }
     if (doubts.cube) {
         const box = cubeBox(geom, position, offered);
-        const ring = two.makeCircle(box.x, box.y, box.size * 0.75);
-        ring.fill = 'transparent';
-        ring.stroke = DOUBT_COLOR;
-        ring.linewidth = width;
+        markRing(two, box.x, box.y, box.size * 0.75, boardMarks.doubt, width);
     }
 }
 
@@ -713,55 +712,62 @@ export function drawFlyingCheckers(two, geom, cfg, movers) {
 }
 
 /**
- * The Trace of the Bot's last play: a thin outline along each point it left (display points), a
- * light ring on the top checker of each point it reached.
- *
- * @param {Surface} two
- * @param {BoardMetrics} geom
- * @param {BoardConfig} cfg
- * @param {BoardPosition} position the display position
- * @param {{ from: number[], to: number[] }} trace
- * @param {string} color
- */
-export function drawTrace(two, geom, cfg, position, trace, color) {
-    const cs = geom.checkerSize;
-    const step = cfg.checker.sizeFactor * cs;
-    const width = Math.max(cs * 0.05, 1.5);
-    for (const point of trace.from) {
-        const base = stackSlotCenter(geom, cfg, point, 0);
-        const fifth = stackSlotCenter(geom, cfg, point, 4);
-        if (!base || !fifth) continue;
-        const outline = two.makeRectangle(base.x, (base.y + fifth.y) / 2, step * 1.04, Math.abs(fifth.y - base.y) + step);
-        outline.fill = 'transparent';
-        outline.stroke = color;
-        outline.linewidth = width;
-        outline.opacity = 0.7;
-    }
-    for (const point of trace.to) {
-        const count = position.board.points[point]?.checkers ?? 0;
-        const top = stackSlotCenter(geom, cfg, point, Math.min(Math.max(count - 1, 0), 4));
-        if (!top) continue;
-        const ring = two.makeCircle(top.x, top.y, step * 0.32);
-        ring.fill = 'transparent';
-        ring.stroke = color;
-        ring.linewidth = width;
-        ring.opacity = 0.85;
-    }
-}
-
-/**
- * Arrow colours. `candidate`: a line of the analysis outside transcription. `record`: the move
- * written in a transcribed decision. `engine`: a line of the analysis the user points at while
- * transcribing, set apart from the record so the two cannot be mistaken. An illegal step is
- * drawn in the alert colour, dashed, whatever the tone.
+ * Arrow colours, the Référence theme's. `candidate`: a line of the analysis outside transcription.
+ * `record`: the move written in a transcribed decision. `engine`: a line of the analysis the user
+ * points at while transcribing, set apart from the record so the two cannot be mistaken. An
+ * illegal step is drawn in the alert colour, dashed, whatever the tone. Every theme carries its
+ * own set (themes.js); setBoardMarks installs it.
  * @type {Record<ArrowTone, string>}
  */
 export const ARROW_COLORS = Object.freeze({
-    candidate: 'rgba(255, 107, 107, 0.85)',
-    record: 'rgba(110, 110, 110, 0.9)',
-    engine: 'rgba(52, 120, 246, 0.85)'
+    candidate: THEMES.light.marks.candidate,
+    record: THEMES.light.marks.record,
+    engine: THEMES.light.marks.engine
 });
-export const ILLEGAL_ARROW_COLOR = 'rgba(214, 0, 0, 0.95)';
+export const ILLEGAL_ARROW_COLOR = THEMES.light.marks.illegal;
+
+/** @typedef {import('./themes.js').BoardMarks} BoardMarks */
+/** @type {BoardMarks} */
+let boardMarks = THEMES.light.marks;
+
+/**
+ * A #rrggbb colour at an opacity, as an rgba() every renderer reads.
+ * @param {string} hex
+ * @param {number} alpha
+ */
+function withAlpha(hex, alpha) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/**
+ * A ring in a mark colour, on a wider ring of the halo ink so it reads on any ground.
+ * @param {Surface} two
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {string} colour
+ * @param {number} width
+ */
+function markRing(two, x, y, r, colour, width) {
+    const under = two.makeCircle(x, y, r);
+    under.fill = 'transparent';
+    under.stroke = boardMarks.halo;
+    under.linewidth = width * 2;
+    const ring = two.makeCircle(x, y, r);
+    ring.fill = 'transparent';
+    ring.stroke = colour;
+    ring.linewidth = width;
+}
+
+/**
+ * The current theme's colours for what is drawn ON the board (arrows, their halo,
+ * doubts, the excluded point), for every board drawn from now on.
+ * @param {BoardMarks} palette
+ */
+export function setBoardMarks(palette) {
+    if (palette) boardMarks = palette;
+}
 
 /**
  * Arrows for a move, one per checker moved (`moves` already mirrored to the display position).
@@ -786,7 +792,10 @@ export function drawMoveArrows(two, geom, cfg, position, moves, tone = 'candidat
     counts[BEAROFF_POINT] = 0;
 
     const cs = geom.checkerSize;
-    const baseColor = ARROW_COLORS[tone] ?? ARROW_COLORS.candidate;
+    const baseColor = boardMarks[tone] ?? boardMarks.candidate;
+    // No single colour holds 3:1 over both the light and the dark points an arrow crosses: the
+    // halo, in the board's opposite ink, gives every arrow an edge whatever lies beneath.
+    const halo = Math.max(cs * 0.035, 1.5);
     const arrowWidth = Math.max(cs * 0.22, 6);
     const headLength = cs * 0.45;
     const headWidth = cs * 0.38;
@@ -799,12 +808,12 @@ export function drawMoveArrows(two, geom, cfg, position, moves, tone = 'candidat
         if (counts[move.from] > 0) counts[move.from]--;
         counts[move.to] = toCount + 1;
         if (!from || !to) continue;
-        const color = move.illegal ? ILLEGAL_ARROW_COLOR : baseColor;
+        const color = move.illegal ? boardMarks.illegal : baseColor;
 
         if (move.illegal) {
             const ring = two.makeCircle(from.x, from.y, cs * 0.5);
             ring.fill = 'transparent';
-            ring.stroke = ILLEGAL_ARROW_COLOR;
+            ring.stroke = boardMarks.illegal;
             ring.linewidth = Math.max(cs * 0.08, 2);
         }
 
@@ -815,6 +824,21 @@ export function drawMoveArrows(two, geom, cfg, position, moves, tone = 'candidat
         const ndx = dx / length;
         const ndy = dy / length;
 
+        const baseX = to.x - headLength * ndx;
+        const baseY = to.y - headLength * ndy;
+        const headPoints = [to.x, to.y, baseX - headWidth * ndy, baseY + headWidth * ndx, baseX + headWidth * ndy, baseY - headWidth * ndx];
+
+        const underlay = two.makeLine(from.x, from.y, baseX, baseY);
+        underlay.stroke = boardMarks.halo;
+        underlay.linewidth = arrowWidth + 2 * halo;
+        underlay.cap = 'round';
+        if (move.illegal) underlay.dashes = [arrowWidth * 1.2, arrowWidth * 1.2];
+        const underHead = two.makePath(...headPoints);
+        underHead.fill = boardMarks.halo;
+        underHead.stroke = boardMarks.halo;
+        underHead.linewidth = 2 * halo;
+        underHead.closed = true;
+
         // Shaft from the source centre to the base of the arrowhead.
         const line = two.makeLine(from.x, from.y, to.x - headLength * ndx, to.y - headLength * ndy);
         line.stroke = color;
@@ -823,9 +847,7 @@ export function drawMoveArrows(two, geom, cfg, position, moves, tone = 'candidat
         if (move.illegal) line.dashes = [arrowWidth * 1.2, arrowWidth * 1.2];
 
         // Arrowhead pointing into the destination centre.
-        const baseX = to.x - headLength * ndx;
-        const baseY = to.y - headLength * ndy;
-        const head = two.makePath(to.x, to.y, baseX - headWidth * ndy, baseY + headWidth * ndx, baseX + headWidth * ndy, baseY - headWidth * ndx);
+        const head = two.makePath(...headPoints);
         head.fill = color;
         head.stroke = color;
         head.linewidth = 1;
