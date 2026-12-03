@@ -69,9 +69,23 @@ function position() {
     };
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Une couleur que le test sait mesurer : #rrggbb. Toute autre forme (rgb, rgba, #abc, nom) le fait
+ * échouer plutôt que d'être ignorée, car un fond ou une encre ignorés passeraient sans mesure.
+ * @param {string} color
+ * @param {string} what
+ */
+function measurable(color, what) {
+    if (!HEX.test(color)) throw new Error(`${what} : couleur non mesurable ${color}`);
+    return color;
+}
+
 /** @param {any} s @param {number} x @param {number} y */
 function covers(s, x, y) {
-    if (!s.fill || s.fill === 'transparent' || !/^#[0-9a-f]{6}$/i.test(s.fill)) return false;
+    if (s.fill === undefined || s.fill === 'transparent' || s.fill === 'none') return false;
+    measurable(s.fill, `fond ${s.kind}`);
     if (s.kind === 'rect') {
         const [cx, cy, w, h] = s.args;
         return Math.abs(x - cx) <= w / 2 && Math.abs(y - cy) <= h / 2;
@@ -91,10 +105,22 @@ function covers(s, x, y) {
  * @param {string} page
  */
 function textsOnGround(cfg, page) {
+    return VARIANTS.flatMap(({ orientation, offeredCube }) => textsOnGroundIn({ ...cfg, orientation }, page, offeredCube));
+}
+
+// Les plateaux de sortie changent de côté avec l'orientation ; le videau proposé quitte sa place.
+const VARIANTS = ['right', 'left'].flatMap((orientation) => [false, true].map((offeredCube) => ({ orientation, offeredCube })));
+
+/**
+ * @param {any} cfg
+ * @param {string} page
+ * @param {boolean} offeredCube
+ */
+function textsOnGroundIn(cfg, page, offeredCube) {
     const geom = boardMetrics(800, 520, cfg.widthFactor);
     const two = recorder();
     drawStaticScene(/** @type {any} */ (two), geom, cfg, false);
-    drawDynamicScene(/** @type {any} */ (two), geom, cfg, position(), { showPipcount: true });
+    drawDynamicScene(/** @type {any} */ (two), geom, cfg, position(), { showPipcount: true, offeredCube });
     drawFrame(/** @type {any} */ (two), geom, cfg);
     const inBoard = (/** @type {number} */ x, /** @type {number} */ y) => Math.abs(x - geom.originX) < geom.boardWidth / 2 && Math.abs(y - geom.originY) < geom.boardHeight / 2;
     return two.shapes.flatMap((t, i) => {
@@ -105,7 +131,9 @@ function textsOnGround(cfg, page) {
             .reverse()
             .find((s) => covers(s, x, y));
         if (!under && inBoard(x, y)) throw new Error(`« ${t.args[0]} » sur le plateau sans fond connu`);
-        return [{ text: String(t.args[0]), ink: t.fill ?? '#000000', ground: under ? under.fill : page }];
+        const where = `« ${t.args[0]} » (${cfg.orientation}${offeredCube ? ', videau proposé' : ''})`;
+        // Sans encre affectée, two.js peint en noir.
+        return [{ text: `${where}`, ink: measurable(t.fill ?? '#000000', where), ground: under ? under.fill : measurable(page, 'page') }];
     });
 }
 
@@ -126,7 +154,7 @@ describe('les textes du plateau sur leur fond réel', () => {
                     texts.some((t) => t.text.includes(label)),
                     `${name} ${label}`
                 ).toBe(true);
-            for (const t of texts) expect(contrast(t.ink, t.ground), `${name} « ${t.text} » ${t.ink} sur ${t.ground}`).toBeGreaterThanOrEqual(4.5);
+            for (const t of texts) expect(contrast(t.ink, t.ground), `${name} ${t.text} ${t.ink} sur ${t.ground}`).toBeGreaterThanOrEqual(4.5);
         }
     });
 
@@ -135,7 +163,7 @@ describe('les textes du plateau sur leur fond réel', () => {
             applyBoardPalette(theme.scheme === 'dark' ? LIGHT_PALETTE : DARK_PALETTE);
             applyTheme(name, { withBoard: false });
             for (const t of textsOnGround(configFor(get(boardColorsStore)), theme.ui['--color-page'])) {
-                expect(contrast(t.ink, t.ground), `${name} « ${t.text} » ${t.ink} sur ${t.ground}`).toBeGreaterThanOrEqual(4.5);
+                expect(contrast(t.ink, t.ground), `${name} ${t.text} ${t.ink} sur ${t.ground}`).toBeGreaterThanOrEqual(4.5);
             }
         }
     });
