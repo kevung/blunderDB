@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2468,11 +2468,11 @@ msgstr "Undo the last mass action or the last replay."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Replay the last correction on the entries of its family, which remain to "
-"be verified."
+"Replay the last correction on the entries of its family, read or not, "
+"which remain to be verified; show the first changed entry."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2510,7 +2510,11 @@ msgstr ""
 "Abandon the correction, leave the grid or empty the selection, without "
 "closing the wizard."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Open the help on these shortcuts, over the wizard."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 

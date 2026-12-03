@@ -191,13 +191,15 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   compteurs filtrent la liste et se cumulent ; **Toutes** les retire. Une seconde
   rangée filtre par cause de doute (pions, videau, dés, trait, score, pips, sens de
   jeu), chacune avec son compte ; l'ordre est fixe et une cause sans entrée reste
-  en place, grisée. Le bilan du haut suit les verdicts. La fenêtre prend quatre
+  en place, grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les
+  comptes sont ceux des compteurs. La fenêtre prend quatre
   cinquièmes de l'écran. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
   d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
   à côté du plateau redessiné dans le sens de jeu du document ; le recadrage garde
   ce que le lecteur cherche autour du cadre : le videau dessiné à côté, les dés et
   la légende au-dessus ou au-dessous du diagramme. Les champs à
-  comparer sont nommés en rouge sous le plateau. Le repère « 12 / 87 · p. 42 »
+  comparer sont nommés en rouge sous le plateau ; survolé, un champ dit la raison
+  du doute. Le repère « 12 / 87 · p. 42 »
   situe l'entrée dans la liste filtrée, et un champ **p.** saute à une page. Un
   diagramme dessiné par une police de plateau, lu exactement, n'a pas d'original à
   recadrer : la vignette montre alors le plateau redessiné.
@@ -225,7 +227,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, *V*, *U* et *R*
   valident, retirent le verdict ou rejettent toutes ses entrées en une écriture ;
   *Ctrl+Z* annule la dernière action de masse ou le dernier rejeu ; *Échap* vide
-  la sélection.
+  la sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus
+  l'assistant.
 * **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
   un grand écran), à partir de l'entrée courante ; la liste des vignettes se
   masque le temps de la grille. Les flèches déplacent le
@@ -239,12 +242,17 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   verdict. Un seul écart laisse la famille à vérifier.
 * **Correction rejouée** : quand une correction écrite change un champ dont le
   doute tient à une marque gardée à la lecture — le chiffre d'un pion qui donne
-  la hauteur d'une pile, la face d'un videau —, la barre propose **Rejouer sur
-  la famille**, avec le nombre d'entrées changées sur celles qui portent le même
-  doute sur la même marque. *F* l'applique en une écriture : seul ce champ est
-  relu, avec la valeur corrigée. Les entrées changées restent à vérifier, et
-  sélectionnées ; *Ctrl+Z* les rend telles qu'elles étaient lues. Une entrée déjà
-  jugée n'est pas changée ; une pile ne prend jamais moins de pions qu'elle n'en
+  la hauteur d'une pile, la face d'un videau —, la barre dit la règle et ce
+  qu'elle changerait : « Rejouer videau 2 (bas) : 3 sur 4 », les entrées sans
+  position et celles déjà jugées, la page de la correction et les pages touchées,
+  chacune menant à son entrée. Une règle qui n'a personne à changer reste
+  affichée, grisée. La famille compte les entrées qui portent le même doute sur la
+  même marque, lues ou non : une entrée sans position reçoit la valeur seule,
+  nommée par sa pastille. *F* applique la règle en une écriture et
+  montre la première entrée changée ; chacune porte la pastille ↻ **rejouée depuis
+  p. N** jusqu'à son verdict, et reste à vérifier, jamais sûre. *Ctrl+Z* les rend
+  telles qu'elles étaient lues et redonne la proposition. Une entrée déjà jugée
+  n'est pas changée ; une pile ne prend jamais moins de pions qu'elle n'en
   dessine, ni un camp plus de quinze. Sans marque gardée, rien n'est proposé.
 * **Import** : le bouton compte les entrées importées — sûres, vérifiées, par
   échantillon, et celles qu'acceptent les deux cases ci-dessous. Les autres restent

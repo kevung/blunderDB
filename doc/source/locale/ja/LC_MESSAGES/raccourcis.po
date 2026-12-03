@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -39,7 +39,9 @@ msgid ""
 "lancers), un clic sur un en-tête trie sur sa colonne ; **Maj+clic** "
 "l'ajoute comme critère suivant ou inverse son sens, et le rang de chaque "
 "critère s'affiche dans l'en-tête."
-msgstr "並べ替えできるすべての表(統計、トーナメント、ロールマップ)で、見出しをクリックするとその列で並べ替えます。\\ **Shift+クリック**\\ でその列を次の基準として追加するか、すでに基準なら向きを反転し、各基準の順位が見出しに表示されます。"
+msgstr ""
+"並べ替えできるすべての表(統計、トーナメント、ロールマップ)で、見出しをクリックするとその列で並べ替えます。\\ **Shift+クリック**\\"
+" でその列を次の基準として追加するか、すでに基準なら向きを反転し、各基準の順位が見出しに表示されます。"
 
 #: ../../source/raccourcis.rst:18
 msgid "Base de données"
@@ -2231,9 +2233,9 @@ msgstr "直前の一括操作または直前の再適用を取り消します。
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
-msgstr "直前の修正を同じ系統のエントリに適用します。それらは要確認のままです。"
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
+msgstr "直前の修正を同じ系統のエントリに、読み取られたかどうかを問わず適用します。それらは要確認のままです。最初に変更されたエントリを表示します。"
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2269,7 +2271,11 @@ msgid ""
 "fermer l'assistant."
 msgstr "修正を破棄する、グリッドを閉じる、または選択を空にします。ウィザードは閉じません。"
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "これらのショートカットのヘルプを、ウィザードの上に開きます。"
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "ヘルプパネル"
 

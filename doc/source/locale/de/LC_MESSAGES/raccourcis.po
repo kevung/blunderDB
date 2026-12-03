@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2541,11 +2541,11 @@ msgstr "Die letzte Massenaktion oder die letzte Wiederholung rückgängig machen
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Die letzte Korrektur auf die Einträge ihrer Familie anwenden, die zu "
-"prüfen bleiben."
+"Die letzte Korrektur auf die Einträge ihrer Familie anwenden, gelesen "
+"oder nicht, die zu prüfen bleiben; den ersten geänderten Eintrag zeigen."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2583,7 +2583,11 @@ msgstr ""
 "Die Korrektur verwerfen, das Raster verlassen oder die Auswahl leeren, "
 "ohne den Assistenten zu schließen."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Die Hilfe zu diesen Tastenkürzeln über dem Assistenten öffnen."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Hilfe-Fenster"
 

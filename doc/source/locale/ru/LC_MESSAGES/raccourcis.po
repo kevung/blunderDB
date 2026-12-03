@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2473,11 +2473,11 @@ msgstr "Отменить последнее массовое действие и
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Применить последнюю поправку к записям её семейства, которые остаются к "
-"проверке."
+"Применить последнюю поправку к записям её семейства, прочитанным или нет,"
+" которые остаются к проверке; показать первую изменённую запись."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2515,7 +2515,11 @@ msgstr ""
 "Отказаться от поправки, выйти из сетки или очистить выделение, не "
 "закрывая мастер."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Открыть справку по этим клавишам поверх мастера."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 

@@ -160,6 +160,11 @@ l'ordre du document :
   une position à garder : l'entrée n'est jamais importée. Ces deux champs
   n'apparaissent que vrais ; une version de blunderDB qui ne les connaît pas
   refuse le relevé qui les porte.
+* ``replayed`` — les corrections rejouées sur l'entrée, dans l'ordre : le rang
+  de l'entrée corrigée (``from``) et les valeurs posées (``values`` : ``field``
+  ``cube`` ou ``point``, ``point``, ``value``) ; sur une entrée sans position,
+  c'est la seule lecture de ces champs. Absent tant qu'aucun rejeu ne l'a
+  changée ; une version de blunderDB qui ne le connaît pas refuse le relevé.
 
 ``verify`` écrit le verdict d'une personne dans le relevé, sans base :
 
@@ -179,10 +184,12 @@ contexte n'est plus celui du défaut garde le sien, à vérifier. ``--sampled``
 note les entrées validées par échantillon, ``--reject`` les rejette ; ``--undo``
 retire tout verdict. ``--replay``, avec ``--position``, fait de la correction une
 règle quand le champ qu'elle change porte un doute sur une marque gardée à la
-lecture (le chiffre d'un pion de pile, la face d'un videau) : les autres entrées
-du même doute sur la même marque sont relues sous elle, ce champ seulement, et
-restent à vérifier ; une entrée déjà jugée n'est pas changée. La commande
-affiche ``Replay: 7 of the 9 other entries of the family changed, to verify:``
+lecture (le chiffre d'un pion de pile, la face d'un videau), que l'entrée
+corrigée ait une position lue ou non : les autres entrées du même doute sur la
+même marque sont relues sous elle, ce champ seulement, et restent à vérifier ;
+une entrée sans position reçoit la valeur seule (``replayed`` dans le relevé),
+une entrée déjà jugée n'est pas changée. La commande affiche
+``Replay: cube 1:1; 7 of the 9 other entries of the family changed (2 without position, 1 judged left as they are), to verify:``
 suivi des rangs, ou ``nothing replayed``. Les verdicts d'une commande s'écrivent ensemble, ou aucun
 si un rang est inconnu. Donné à la place du relevé, le document fait écrire dans le relevé
 gardé à côté de lui. La commande affiche le fichier écrit et l'avancement :

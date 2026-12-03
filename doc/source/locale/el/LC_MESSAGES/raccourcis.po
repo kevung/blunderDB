@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2537,11 +2537,12 @@ msgstr "Αναίρεση της τελευταίας μαζικής ενέργε
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Επανάληψη της τελευταίας διόρθωσης στις εγγραφές της οικογένειάς της, που"
-" μένουν προς έλεγχο."
+"Επανάληψη της τελευταίας διόρθωσης στις εγγραφές της οικογένειάς της, "
+"διαβασμένες ή όχι, που μένουν προς έλεγχο· εμφάνιση της πρώτης εγγραφής "
+"που άλλαξε."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2579,7 +2580,11 @@ msgstr ""
 "Εγκατάλειψη της διόρθωσης, έξοδος από το πλέγμα ή άδειασμα της επιλογής, "
 "χωρίς να κλείσει ο οδηγός."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Άνοιγμα της βοήθειας για αυτές τις συντομεύσεις, πάνω από τον οδηγό."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Πίνακας βοήθειας"
 

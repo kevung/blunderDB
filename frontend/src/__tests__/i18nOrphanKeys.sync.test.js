@@ -38,6 +38,8 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DYNAMIC_PREFIXES = [
     // DocumentVerifySheet: `documentImport.sheet.filter.${category}`
     'documentImport.sheet.filter.',
+    // DocumentVerifySheet: `documentImport.sheet.owner.${owner}`
+    'documentImport.sheet.owner.',
     'status.captureField.', // services/captureService.js: the field name Go's capture reading sends
     'keyNames.', // utils/keyNames.js: t(`keyNames.${key}`)
     'sync.error.', // services/syncService.js: the kind of failure Go reports

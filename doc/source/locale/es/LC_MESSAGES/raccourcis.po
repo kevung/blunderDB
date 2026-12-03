@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -2520,11 +2520,11 @@ msgstr "Deshacer la última acción masiva o la última repetición."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Repetir la última corrección en las entradas de su familia, que quedan "
-"por verificar."
+"Repetir la última corrección en las entradas de su familia, leídas o no, "
+"que quedan por verificar; mostrar la primera entrada cambiada."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2562,7 +2562,11 @@ msgstr ""
 "Abandonar la corrección, salir de la cuadrícula o vaciar la selección, "
 "sin cerrar el asistente."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Abrir la ayuda sobre estos atajos, por encima del asistente."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Panel de ayuda"
 

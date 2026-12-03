@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:59+0100\n"
+"POT-Creation-Date: 2026-12-03 07:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2483,11 +2483,11 @@ msgstr "Kumoa viimeinen massatoiminto tai viimeinen toisto."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Rejouer la dernière correction sur les entrées de sa famille, qui restent"
-" à vérifier."
+"Rejouer la dernière correction sur les entrées de sa famille, lues ou "
+"non, qui restent à vérifier ; montrer la première entrée changée."
 msgstr ""
-"Toista viimeinen korjaus oman perheensä merkinnöille, jotka jäävät "
-"tarkistettaviksi."
+"Toista viimeinen korjaus oman perheensä merkinnöille, luetuille tai ei, "
+"jotka jäävät tarkistettaviksi; näytä ensimmäinen muuttunut merkintä."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2525,7 +2525,11 @@ msgstr ""
 "Hylkää korjaus, poistu ruudukosta tai tyhjennä valinta sulkematta "
 "ohjattua toimintoa."
 
-#: ../../source/raccourcis.rst:565
+#: ../../source/raccourcis.rst:1
+msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
+msgstr "Avaa näiden pikanäppäinten ohje ohjatun toiminnon päälle."
+
+#: ../../source/raccourcis.rst:566
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 

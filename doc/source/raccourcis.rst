@@ -552,12 +552,13 @@ Planche de vérification (import de document)
    "Clic, Maj+clic, Ctrl+clic", "Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une vignette."
    "Ctrl+A", "Sélectionner toute la liste filtrée."
    "Ctrl+Z", "Annuler la dernière action de masse ou le dernier rejeu."
-   "f", "Rejouer la dernière correction sur les entrées de sa famille, qui restent à vérifier."
+   "f", "Rejouer la dernière correction sur les entrées de sa famille, lues ou non, qui restent à vérifier ; montrer la première entrée changée."
    "g", "Ouvrir ou fermer la grille de paires."
    "s", "Tirer un échantillon de la famille et le montrer en grille."
    "Espace (grille)", "Marquer un écart sur la paire du curseur."
    "ENTREE (grille)", "Valider les paires non marquées."
    "Esc", "Abandonner la correction, quitter la grille ou vider la sélection, sans fermer l'assistant."
+   "?", "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 
 .. _raccourcis_help_panel:
 
