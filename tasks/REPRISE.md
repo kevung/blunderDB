@@ -12,7 +12,7 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   un renvoi de revue chacun. Le lot 8 ajoute `bar` et `outline` à la palette persistée
   (`omitempty`, une ancienne config se charge telle quelle) ; numéros de points et ombre suivent
   la page, hors palette. `bar`/`outline` absents de l'onglet Couleurs : à décider.
-- **Restent** ensuite : les 5 derniers littéraux (`App.svelte` ×2, `CommentPanel` ×1, `direction/DirectionView` ×2 — à recompter) pour
+- **Restent** ensuite : les 3 derniers littéraux (`.color-token-budget` = 3 ; `CommentPanel`, `direction/TableGrid`, `App.svelte`) pour
   atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
 - **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
   (rouge réservé au destructif) : lui donner son propre jeton ?
