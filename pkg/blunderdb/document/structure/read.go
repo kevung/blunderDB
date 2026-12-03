@@ -272,6 +272,9 @@ type disc struct {
 	std         float64
 	marked      bool   // a figure in it, perhaps the stack's height
 	shape       string // the figure's shape when marked (shapeOf)
+	// figure: the stack's height it bears light on its fill, read with the
+	// document's figures (readStackFigures); 0 when none is read
+	figure int
 	// unread: letters drawn there are not read (letters.go)
 	unread bool
 	// open: its outline is not closed all round, which a light checker's
@@ -288,6 +291,13 @@ type column struct {
 	// slotMeans is the inner grey of every slot followed from the base, for
 	// counting a dark stack by its length.
 	slotMeans []float64
+	// lightFig is a figure cut out light on the fill of the stack's last
+	// dark checker, kept until the document's figures are known; lightAdds
+	// is that checker when the outline alone did not count it (a figure's
+	// stroke in its crown). Neither counts before the figure is read.
+	lightFig  *printedNumber
+	lightFill float64
+	lightAdds *disc
 }
 
 type barDisc struct {
@@ -531,6 +541,22 @@ func readBoard(z zone, geo geometry) boardReading {
 					if ann <= 0.1 && cen >= 0.15 && ok {
 						sh := shapeOf(g, x-int(0.6*rx), sl.y-int(0.6*ry), x+int(0.6*rx)+1, sl.y+int(0.6*ry)+1)
 						col.discs = append(col.discs, disc{y: sl.y, score: round3(sl.full), mean: round3(mean), std: round3(std), marked: true, shape: sh})
+					}
+				}
+			}
+			// A dark checker bearing its stack's height cut out light: the
+			// figure's stroke may cross its crown, so it is judged by the
+			// figure alone, read once the document's figures are known; its
+			// class by its fill, which the light figure would pale.
+			if k := len(col.discs); k > 0 && !col.discs[k-1].marked && col.discs[k-1].mean < 0.5 {
+				col.lightFig, col.lightFill = discLight(g, x, col.discs[k-1].y, rx, ry)
+			}
+			if k := len(col.discs); col.lightFig == nil && k > 0 && k == n && n < nmax && !col.discs[k-1].marked && col.discs[k-1].mean < 0.5 && slots[n].ring >= thr+0.15 {
+				sl := slots[n]
+				if lf, fill := discLight(g, x, sl.y, rx, ry); lf != nil {
+					if _, std, ok := innerStats(g, x, sl.y, rx, ry); ok {
+						col.lightFig, col.lightFill = lf, fill
+						col.lightAdds = &disc{y: sl.y, score: round3(sl.full), std: round3(std)}
 					}
 				}
 			}

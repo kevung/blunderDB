@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 16:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/cli_document.rst:4
 msgid "Importer les positions d'un document"
@@ -1217,22 +1217,28 @@ msgstr ""
 #: ../../source/cli_document.rst:599
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
-"chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
-"colonne pleine de haut en bas, une pile sombre comptée par sa longueur, "
-"un demi-plateau (une rangée sans pointe), le sens de jeu supposé (les "
-"pions avancent vers le côté qui a le moins de pips), les pions sortis "
-"comptés par différence, un videau dessiné hors du centre, des dés "
-"dessinés."
+"chiffre non lu (un chiffre clair sur le dernier pion foncé d'une pile est"
+" lu avec les chiffres du document et donne la hauteur de la pile quand il"
+" dépasse les pions dessinés ; il reste un doute si ce camp n'a pas alors "
+"quinze pions), un disque d'aucune des deux classes (pion pâli ou taché), "
+"une colonne pleine de haut en bas, une pile sombre comptée par sa "
+"longueur, un demi-plateau (une rangée sans pointe), le sens de jeu "
+"supposé (les pions avancent vers le côté qui a le moins de pips), les "
+"pions sortis comptés par différence, un videau dessiné hors du centre, "
+"des dés dessinés."
 msgstr ""
 "Epäilykset nimeävät sen, mikä on vielä tarkistettava: pino, jossa on "
-"numero, kiekko, joka ei kuulu kumpaankaan luokkaan (haalistunut tai "
-"tahriintunut nappula), ylhäältä alas täysi sarake, tumma pino, joka "
-"lasketaan pituutensa mukaan, puolikas lauta (rivi ilman pistettä), "
-"oletettu pelisuunta (nappulat etenevät kohti sitä puolta, jolla on "
-"vähiten pipejä), erotuksena laskettu pois pelatut nappulat, keskeltä pois"
-" piirretty tuplauskuutio, piirretyt nopat."
+"lukematon numero (vaalea numero pinon viimeisen tumman nappulan päällä "
+"luetaan asiakirjan numeroilla ja antaa pinon korkeuden, kun se ylittää "
+"piirretyt nappulat; se jää epäilykseksi, jos tällä puolella ei sitten ole"
+" viittätoista nappulaa), kiekko, joka ei kuulu kumpaankaan luokkaan "
+"(haalistunut tai tahriintunut nappula), ylhäältä alas täysi sarake, tumma"
+" pino, joka lasketaan pituutensa mukaan, puolikas lauta (rivi ilman "
+"pistettä), oletettu pelisuunta (nappulat etenevät kohti sitä puolta, "
+"jolla on vähiten pipejä), erotuksena laskettu pois pelatut nappulat, "
+"keskeltä pois piirretty tuplauskuutio, piirretyt nopat."
 
-#: ../../source/cli_document.rst:606
+#: ../../source/cli_document.rst:609
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -1246,7 +1252,7 @@ msgstr ""
 "piirretty palkkeina (puoli, jolla on piirretty alle viisitoista nappulaa,"
 " on silloin poistanut loput)."
 
-#: ../../source/cli_document.rst:611
+#: ../../source/cli_document.rst:614
 msgid ""
 "Un document dont aucun pion n'est un disque plein peut dessiner ses pions"
 " en lettres (X et O) : chaque lettre est lue par son dessin, comparé aux "
@@ -1265,11 +1271,11 @@ msgstr ""
 "kaavio, jossa ei lueta yhtään kirjainta, säilyttää syyn ``the document "
 "draws no filled checker``."
 
-#: ../../source/cli_document.rst:620
+#: ../../source/cli_document.rst:623
 msgid "Pourquoi l'import refuse"
 msgstr "Miksi tuonti hylkää"
 
-#: ../../source/cli_document.rst:622
+#: ../../source/cli_document.rst:625
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1281,7 +1287,7 @@ msgstr ""
 "relevén ennen kuin se kirjoittaa mitään, nimeää järjestysluvut ja kertoo,"
 " mitä tehdä:"
 
-#: ../../source/cli_document.rst:630
+#: ../../source/cli_document.rst:633
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1289,7 +1295,7 @@ msgstr ""
 "Kun merkintöjä on vahvistamattoman oletuskontekstin alla tai ne ovat "
 "täydellisiä ilman valitsinta ``--accept-complete``, viesti kertoo senkin:"
 
-#: ../../source/cli_document.rst:637
+#: ../../source/cli_document.rst:640
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1307,11 +1313,11 @@ msgstr ""
 "on sen jälkeen hyväksytty. Hylättyä merkintää ei tuoda millään "
 "valinnalla."
 
-#: ../../source/cli_document.rst:647
+#: ../../source/cli_document.rst:650
 msgid "Le repli"
 msgstr "Paluu"
 
-#: ../../source/cli_document.rst:649
+#: ../../source/cli_document.rst:652
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1327,7 +1333,7 @@ msgstr ""
 "XGID:n kantamaan kontekstiin eli luettuun ja muuten oletukseen. ``check``"
 " nimeää nämä sijat, ja virheilmoitus ehdottaa paluuta:"
 
-#: ../../source/cli_document.rst:660
+#: ../../source/cli_document.rst:663
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1351,11 +1357,11 @@ msgstr ""
 "valinnalla ``--force`` merkintä ilman asemaa hylätään: se on täytettävä "
 "tai poistettava."
 
-#: ../../source/cli_document.rst:671
+#: ../../source/cli_document.rst:674
 msgid "Ce qui entre en base"
 msgstr "Mitä tietokantaan päätyy"
 
-#: ../../source/cli_document.rst:673
+#: ../../source/cli_document.rst:676
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1369,7 +1375,7 @@ msgstr ""
 "identiteetistään: asemaa, joka sillä jo on, ei kahdenneta (``new in the "
 "library`` laskee ne, joita siltä puuttui)."
 
-#: ../../source/cli_document.rst:679
+#: ../../source/cli_document.rst:682
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1382,7 +1388,7 @@ msgstr ""
 "puuttuvat asemat ja säilyttää kuvauksensa, jos sillä on sellainen; "
 "dynaaminen kokoelma (kyselyllä määritelty) hylätään."
 
-#: ../../source/cli_document.rst:683
+#: ../../source/cli_document.rst:686
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1390,7 +1396,7 @@ msgstr ""
 "Jokaisella asemalla on **kommentti**, joka antaa sen viitteen asiakirjan "
 "otsikon jälkeen: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:686
+#: ../../source/cli_document.rst:689
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1400,11 +1406,11 @@ msgstr ""
 "tekstiä. Keskeytetty tai hylätty tuonti ei kirjoita mitään: se on yksi "
 "transaktio."
 
-#: ../../source/cli_document.rst:690
+#: ../../source/cli_document.rst:693
 msgid "Une position répétée"
 msgstr "Toistuva asema"
 
-#: ../../source/cli_document.rst:692
+#: ../../source/cli_document.rst:695
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1416,11 +1422,11 @@ msgstr ""
 "jokaisen viitteen: ``Mon livre — p. 2, Problem 1; p. 4``. ``repeated`` "
 "laskee nämä toistot."
 
-#: ../../source/cli_document.rst:698
+#: ../../source/cli_document.rst:701
 msgid "Réimporter"
 msgstr "Uudelleentuonti"
 
-#: ../../source/cli_document.rst:700
+#: ../../source/cli_document.rst:703
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1432,11 +1438,11 @@ msgstr ""
 "kirjoitetaan uudelleen vain, jos sen viitteet ovat muuttuneet, ei koskaan"
 " kahdennettuna. Tuonnin voi siis jatkaa relevén korjaamisen jälkeen."
 
-#: ../../source/cli_document.rst:706
+#: ../../source/cli_document.rst:709
 msgid "Le démon"
 msgstr "Daemon"
 
-#: ../../source/cli_document.rst:708
+#: ../../source/cli_document.rst:711
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

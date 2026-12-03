@@ -1,6 +1,9 @@
 package structure
 
-import "sort"
+import (
+	"math"
+	"sort"
+)
 
 // lightNumber cuts out the figures a cube prints light on its filled face:
 // the square b (in the pixels of g and ink) is filled when ink covers half
@@ -212,4 +215,102 @@ func widestPart(g *raster, b box, thr float64) box {
 	r0, r1 := cut(b.h(), func(i int) float64 { return row(b.y0 + i) })
 	b.y0, b.y1 = b.y0+r0, b.y0+r1
 	return b
+}
+
+// discLight cuts out the figure a filled checker (centre x, y, radii rx,
+// ry) bears light on its fill: one or two figures of one line, of a height
+// between half and all of the radius, nothing else light inside the disc
+// (the paper round it is set to its fill, so the gap to the next checker is
+// no part); nil otherwise. Its value is read later with the document's
+// figures. fill is the disc's grey without the figure.
+func discLight(g *raster, x, y int, rx, ry float64) (n *printedNumber, fill float64) {
+	hx, hy := int(rx), int(ry)
+	X0, Y0, w, h := x-hx, y-hy, 2*hx+1, 2*hy+1
+	if w < 6 || h < 6 || X0 < 0 || Y0 < 0 || X0+w > g.w || Y0+h > g.h {
+		return nil, 0
+	}
+	in := func(xx, yy int) bool {
+		dx, dy := float64(xx-hx)/(0.9*rx), float64(yy-hy)/(0.9*ry)
+		return dx*dx+dy*dy <= 1
+	}
+	var levels []float64
+	for yy := range h {
+		for xx := range w {
+			if in(xx, yy) {
+				levels = append(levels, float64(g.at(X0+xx, Y0+yy)))
+			}
+		}
+	}
+	sort.Float64s(levels)
+	dark := levels[len(levels)/2]
+	if dark >= 0.5 {
+		return nil, 0
+	}
+	sub := newRaster(w, h)
+	for yy := range h {
+		for xx := range w {
+			v := float32(dark)
+			if in(xx, yy) {
+				v = g.at(X0+xx, Y0+yy)
+			}
+			sub.p[yy*w+xx] = v
+		}
+	}
+	figs, comps, clean, glyphs := lightFigures(sub, 0, 0, w, h, 1.2*min(rx, ry), (dark+1)/2)
+	if !clean || glyphs == nil || len(figs) > 2 {
+		return nil, 0
+	}
+	n = &printedNumber{val: -1, glyphs: glyphs}
+	n.x0, n.y0, n.x1, n.y1 = w, h, 0, 0
+	for _, i := range figs {
+		c := comps[i]
+		n.x0, n.y0, n.x1, n.y1 = min(n.x0, c.x0), min(n.y0, c.y0), max(n.x1, c.x1), max(n.y1, c.y1)
+	}
+	// A figure is printed in the middle of the checker: light out toward
+	// its sides is paper seen past a disc found off its centre (the gaps
+	// either side of the stack read as "11").
+	if math.Abs(float64(n.x0-hx))/rx > 0.7 || math.Abs(float64(n.x1-1-hx))/rx > 0.7 {
+		return nil, 0
+	}
+	n.x0, n.y0, n.x1, n.y1 = n.x0+X0, n.y0+Y0, n.x1+X0, n.y1+Y0
+	n.h = n.y1 - n.y0
+	// The second cut nearer the fill, as a light cube's (lightNumber).
+	if tf, tc, tclean, tg := lightFigures(sub, 0, 0, w, h, 1.2*min(rx, ry), (dark+1)/2-0.2*(1-dark)); tclean && len(tf) == len(figs) && tg != nil {
+		same := true
+		for k := range figs {
+			a, c := comps[figs[k]], tc[tf[k]]
+			if c.x0 > a.x0 || c.y0 > a.y0 || c.x1 < a.x1 || c.y1 < a.y1 {
+				same = false
+			}
+		}
+		if same {
+			n.thick = tg
+		}
+	}
+	return n, dark
+}
+
+// readStackFigures reads, with the document's figures, the height a dark
+// stack's last checker bears light. A figure counts only read and higher
+// than the checkers drawn: the stack then holds that many, its last checker
+// marked with the figure. Unread, nothing of it stays.
+func readStackFigures(rd *boardReading, digits []template) {
+	for c := range rd.cols {
+		col := &rd.cols[c]
+		if col.lightFig == nil {
+			continue
+		}
+		drawn := len(col.discs)
+		if col.lightAdds != nil {
+			drawn++
+		}
+		if v := readLight(digits, col.lightFig); v > drawn && v <= 15 {
+			if col.lightAdds != nil {
+				col.discs = append(col.discs, *col.lightAdds)
+			}
+			d := &col.discs[len(col.discs)-1]
+			d.marked, d.figure, d.mean = true, v, round3(col.lightFill)
+		}
+		col.lightFig, col.lightAdds = nil, nil
+	}
 }

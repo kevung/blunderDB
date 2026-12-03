@@ -137,6 +137,9 @@ type Figure struct {
 	Point int    `json:"point"`
 	Shape string `json:"shape"`
 	Drawn int    `json:"drawn"`
+	// Read is the height the figure states, read with the document's
+	// figures; 0 when it is not read.
+	Read int `json:"read,omitempty"`
 }
 
 // Diagram is the reading of one diagram.
@@ -482,6 +485,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	img := make([]*[2]int, len(rds))
 	for i, rd := range rds {
 		img[i] = imagePips(rd.numbers, rd.bbox, slots)
+		readStackFigures(rd, digits)
 		rd.cubeFigs = cubeFigures(rd)
 		// A value printed light on a filled cube is read with the
 		// document's figures, never learned from.

@@ -194,6 +194,9 @@ type drawOpts struct {
 	trayShape string
 	// darkFill is the dark checkers' grey, 0.2 when unset.
 	darkFill float64
+	// figureAt draws the bottom player's stack on that point as
+	// figureDrawn checkers, the last bearing the stack's height light.
+	figureAt, figureDrawn int
 }
 
 // draw puts a diagram on the canvas with its top-left corner at (ox, oy)
@@ -253,10 +256,27 @@ func (c *canvas) draw(s synthPos, ox, oy int, o drawOpts) []Word {
 	}
 	for q := 1; q <= 24; q++ {
 		if n := s.bottom[q]; n > 0 {
+			if q == o.figureAt {
+				n = o.figureDrawn
+			}
 			if q <= 12 {
 				stackAt(false, 12-q, n, df)
 			} else {
 				stackAt(true, q-13, n, df)
+			}
+			if q == o.figureAt {
+				j, top := 12-q, false
+				if q > 12 {
+					j, top = q-13, true
+				}
+				x0, x1 := col(j)
+				cy := float64(y1) - r - float64(n-1)*step
+				if top {
+					cy = float64(y0) + r + float64(n-1)*step
+				}
+				c.figure = 1
+				c.inkNumber(strconv.Itoa(s.bottom[q]), float64(x0+x1)/2, cy, 1.05*r, 0)
+				c.figure = 0
 			}
 		}
 		if n := s.top[q]; n > 0 {
@@ -737,6 +757,65 @@ func TestSyntheticDeducedStack(t *testing.T) {
 	}
 	if !strings.Contains(strings.Join(d.Families, ","), "short high stack") {
 		t.Errorf("families %v", d.Families)
+	}
+}
+
+// TestSyntheticStackFigure: a dark stack drawn shorter than it is, its
+// last checker bearing its height light, is read at that height; when its
+// side then lacks a checker the height stays, under a "figure" doubt on the
+// point; the stack drawn at its true height, with no figure, reads as drawn.
+func TestSyntheticStackFigure(t *testing.T) {
+	for _, variant := range []string{"figured", "short side", "plain"} {
+		r := rand.New(rand.NewSource(5))
+		var pages []synthPage
+		for i := 0; i < 6; i++ {
+			a, b := randomPos(r), randomPos(r)
+			pages = append(pages, synthPage{pos: []synthPos{a, b}, opts: []drawOpts{plainOpts(36), plainOpts(36)}})
+		}
+		full := synthPos{}
+		full.bottom[6], full.bottom[8], full.bottom[13], full.bottom[24] = 5, 3, 7, 0
+		full.bottom[19] = 0
+		full.top = startPos.top
+		o := plainOpts(36)
+		o.pips = false
+		o.figureAt, o.figureDrawn = 13, 5
+		switch variant {
+		case "short side":
+			full.bottom[8] = 2
+		case "plain":
+			o.figureAt = 0
+			full.bottom[13] = 5
+		}
+		last := &pages[len(pages)-1]
+		last.pos[1], last.opts[1] = full, o
+		src, _ := book(t, pages, 3)
+		res, err := Read(context.Background(), src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := res.Diagrams[len(res.Diagrams)-1]
+		if variant == "plain" {
+			if d.Board != full.board() || len(d.Figures) != 0 {
+				t.Errorf("plain: want %s without figure, got %s figures %+v", full.board(), describe(d), d.Figures)
+			}
+			continue
+		}
+		if d.Board != full.board() || len(d.Figures) != 1 || d.Figures[0].Read != 7 || d.Figures[0].Drawn != 5 {
+			t.Errorf("%s: want %s with figure 7 over 5, got %s figures %+v", variant, full.board(), describe(d), d.Figures)
+		}
+		figureDoubt := false
+		for _, x := range d.Doubts {
+			switch {
+			case x.Field == "point" && strings.Contains(x.Reason, "the figure 7"):
+				figureDoubt = true
+			case variant == "figured" && (x.Field == "point" || x.Field == "checkers"):
+				t.Errorf("figured: doubt %+v", x)
+			}
+		}
+		hasFamily := strings.Contains(strings.Join(d.Families, ","), "figure")
+		if want := variant == "short side"; figureDoubt != want || hasFamily != want {
+			t.Errorf("%s: figure doubt %v, family %v, want %v (doubts %+v, families %v)", variant, figureDoubt, hasFamily, want, d.Doubts, d.Families)
+		}
 	}
 }
 

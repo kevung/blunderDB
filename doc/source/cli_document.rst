@@ -596,7 +596,10 @@ La lecture des chiffres suppose des chiffres arabes sombres sur fond clair,
 des pips imprimés à une place voisine d'un diagramme à l'autre, et une trentaine de
 diagrammes lus à quinze pions par camp pour apprendre cette place.
 
-Les doutes nomment ce qui reste à contrôler : une pile qui porte un chiffre, un
+Les doutes nomment ce qui reste à contrôler : une pile qui porte un chiffre non
+lu (un chiffre clair sur le dernier pion foncé d'une pile est lu avec les chiffres
+du document et donne la hauteur de la pile quand il dépasse les pions dessinés ;
+il reste un doute si ce camp n'a pas alors quinze pions), un
 disque d'aucune des deux classes (pion pâli ou taché), une colonne pleine de haut
 en bas, une pile sombre comptée par sa longueur, un demi-plateau (une rangée sans
 pointe), le sens de jeu supposé (les pions avancent vers le côté qui a le moins

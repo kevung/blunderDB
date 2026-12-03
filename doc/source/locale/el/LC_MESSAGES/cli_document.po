@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 16:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/cli_document.rst:4
 msgid "Importer les positions d'un document"
@@ -1251,22 +1251,29 @@ msgstr ""
 #: ../../source/cli_document.rst:599
 msgid ""
 "Les doutes nomment ce qui reste à contrôler : une pile qui porte un "
-"chiffre, un disque d'aucune des deux classes (pion pâli ou taché), une "
-"colonne pleine de haut en bas, une pile sombre comptée par sa longueur, "
-"un demi-plateau (une rangée sans pointe), le sens de jeu supposé (les "
-"pions avancent vers le côté qui a le moins de pips), les pions sortis "
-"comptés par différence, un videau dessiné hors du centre, des dés "
-"dessinés."
+"chiffre non lu (un chiffre clair sur le dernier pion foncé d'une pile est"
+" lu avec les chiffres du document et donne la hauteur de la pile quand il"
+" dépasse les pions dessinés ; il reste un doute si ce camp n'a pas alors "
+"quinze pions), un disque d'aucune des deux classes (pion pâli ou taché), "
+"une colonne pleine de haut en bas, une pile sombre comptée par sa "
+"longueur, un demi-plateau (une rangée sans pointe), le sens de jeu "
+"supposé (les pions avancent vers le côté qui a le moins de pips), les "
+"pions sortis comptés par différence, un videau dessiné hors du centre, "
+"des dés dessinés."
 msgstr ""
 "Οι αμφιβολίες κατονομάζουν ό,τι μένει να ελεγχθεί: μια στοίβα που φέρει "
-"αριθμό, ένας δίσκος καμίας από τις δύο κλάσεις (ξεθωριασμένο ή λερωμένο "
-"πούλι), μια στήλη γεμάτη από πάνω ως κάτω, μια σκούρα στοίβα που "
-"μετριέται από το μήκος της, μισό ταμπλό (μια σειρά χωρίς σημείο), η "
-"υποτιθέμενη φορά του παιχνιδιού (τα πούλια προχωρούν προς την πλευρά με "
-"τα λιγότερα pips), τα πούλια που βγήκαν μετρημένα με διαφορά, ένα κύβος "
-"διπλασιασμού σχεδιασμένος εκτός κέντρου, σχεδιασμένα ζάρια."
+"αριθμό που δεν διαβάστηκε (ένας ανοιχτόχρωμος αριθμός στο τελευταίο "
+"σκούρο πούλι μιας στοίβας διαβάζεται με τα ψηφία του εγγράφου και δίνει "
+"το ύψος της στοίβας όταν υπερβαίνει τα σχεδιασμένα πούλια· μένει "
+"αμφιβολία αν αυτή η πλευρά δεν έχει τότε δεκαπέντε πούλια), ένας δίσκος "
+"καμίας από τις δύο κλάσεις (ξεθωριασμένο ή λερωμένο πούλι), μια στήλη "
+"γεμάτη από πάνω ως κάτω, μια σκούρα στοίβα που μετριέται από το μήκος "
+"της, μισό ταμπλό (μια σειρά χωρίς σημείο), η υποτιθέμενη φορά του "
+"παιχνιδιού (τα πούλια προχωρούν προς την πλευρά με τα λιγότερα pips), τα "
+"πούλια που βγήκαν μετρημένα με διαφορά, ένα κύβος διπλασιασμού "
+"σχεδιασμένος εκτός κέντρου, σχεδιασμένα ζάρια."
 
-#: ../../source/cli_document.rst:606
+#: ../../source/cli_document.rst:609
 msgid ""
 "Ne sont jamais lus : la valeur et le propriétaire du videau (le contexte "
 "par défaut le dit centré), les dés (aucun), le score (partie libre), le "
@@ -1280,7 +1287,7 @@ msgstr ""
 "σχεδιάζεται με ράβδους (μια πλευρά σχεδιασμένη με λιγότερα από δεκαπέντε "
 "πούλια έχει τότε βγάλει τα υπόλοιπα)."
 
-#: ../../source/cli_document.rst:611
+#: ../../source/cli_document.rst:614
 msgid ""
 "Un document dont aucun pion n'est un disque plein peut dessiner ses pions"
 " en lettres (X et O) : chaque lettre est lue par son dessin, comparé aux "
@@ -1299,11 +1306,11 @@ msgstr ""
 "``uncertain``· ένα διάγραμμα χωρίς κανένα αναγνωσμένο γράμμα κρατά την "
 "αιτία ``the document draws no filled checker``."
 
-#: ../../source/cli_document.rst:620
+#: ../../source/cli_document.rst:623
 msgid "Pourquoi l'import refuse"
 msgstr "Γιατί η εισαγωγή απορρίπτει"
 
-#: ../../source/cli_document.rst:622
+#: ../../source/cli_document.rst:625
 msgid ""
 "Une entrée ni ``sure`` ni vérifiée n'est pas fiable, et ce qui entre dans"
 " une collection se partage à l'export. L'import refuse donc **tout** le "
@@ -1315,7 +1322,7 @@ msgstr ""
 " εισαγωγή απορρίπτει επομένως **ολόκληρο** το relevé, πριν γράψει "
 "οτιδήποτε, κατονομάζει τις τάξεις και λέει τι να γίνει:"
 
-#: ../../source/cli_document.rst:630
+#: ../../source/cli_document.rst:633
 msgid ""
 "Quand des entrées sont sous un contexte par défaut non confirmé, ou "
 "complètes sans ``--accept-complete``, le message le dit aussi :"
@@ -1323,7 +1330,7 @@ msgstr ""
 "Όταν υπάρχουν καταχωρίσεις υπό ανεπιβεβαίωτο προεπιλεγμένο πλαίσιο, ή "
 "πλήρεις χωρίς ``--accept-complete``, το μήνυμα το λέει επίσης:"
 
-#: ../../source/cli_document.rst:637
+#: ../../source/cli_document.rst:640
 msgid ""
 "On vérifie ces entrées, ou on passe ``--force`` pour importer le relevé "
 "tel quel ; l'import dit alors combien d'entrées il a forcées (``Forced: 3"
@@ -1341,11 +1348,11 @@ msgstr ""
 "του ίδιου relevé προσθέτει μόνο ό,τι έγινε αποδεκτό έκτοτε. Μια "
 "απορριφθείσα εγγραφή δεν εισάγεται με καμία επιλογή."
 
-#: ../../source/cli_document.rst:647
+#: ../../source/cli_document.rst:650
 msgid "Le repli"
 msgstr "Η υποχώρηση"
 
-#: ../../source/cli_document.rst:649
+#: ../../source/cli_document.rst:652
 msgid ""
 "Une entrée dont les pions sont certifiés (``sure``, ou complète avec "
 "``--accept-complete`` et un sens de jeu certain) et dont seul le contexte"
@@ -1362,7 +1369,7 @@ msgstr ""
 "και την προεπιλογή για τα υπόλοιπα. Το ``check`` ονομάζει αυτές τις "
 "θέσεις κατάταξης και το μήνυμα σφάλματος προτείνει την υποχώρηση:"
 
-#: ../../source/cli_document.rst:660
+#: ../../source/cli_document.rst:663
 msgid ""
 "``import --fallback`` importe ces entrées sans les marquer vérifiées ; la"
 " référence de chacune, dans son commentaire, nomme les champs à contrôler"
@@ -1387,11 +1394,11 @@ msgstr ""
 "``--force``, μια καταχώριση χωρίς θέση απορρίπτεται: πρέπει να "
 "συμπληρωθεί ή να αφαιρεθεί."
 
-#: ../../source/cli_document.rst:671
+#: ../../source/cli_document.rst:674
 msgid "Ce qui entre en base"
 msgstr "Τι μπαίνει στη βάση"
 
-#: ../../source/cli_document.rst:673
+#: ../../source/cli_document.rst:676
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
 "collection au nom du document (ou de ``--collection``). Chaque position "
@@ -1405,7 +1412,7 @@ msgstr ""
 "ταυτότητά της: μια θέση που έχει ήδη δεν διπλογράφεται (το ``new in the "
 "library`` μετρά αυτές που της έλειπαν)."
 
-#: ../../source/cli_document.rst:679
+#: ../../source/cli_document.rst:682
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1418,7 +1425,7 @@ msgstr ""
 "το ίδιο όνομα δέχεται τις θέσεις που της λείπουν και κρατά την περιγραφή "
 "της αν έχει· μια δυναμική συλλογή (ορισμένη από ερώτημα) απορρίπτεται."
 
-#: ../../source/cli_document.rst:683
+#: ../../source/cli_document.rst:686
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1426,7 +1433,7 @@ msgstr ""
 "Κάθε θέση φέρει ένα **σχόλιο** που δίνει την αναφορά της, μετά τον τίτλο "
 "του εγγράφου: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:686
+#: ../../source/cli_document.rst:689
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1436,11 +1443,11 @@ msgstr ""
 "του συγγραφέα. Μια εισαγωγή που διακόπηκε ή απορρίφθηκε δεν γράφει "
 "τίποτα: είναι μία μόνο συναλλαγή."
 
-#: ../../source/cli_document.rst:690
+#: ../../source/cli_document.rst:693
 msgid "Une position répétée"
 msgstr "Μια θέση που επαναλαμβάνεται"
 
-#: ../../source/cli_document.rst:692
+#: ../../source/cli_document.rst:695
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1452,11 +1459,11 @@ msgstr ""
 "αναφορά: ``Mon livre — p. 2, Problem 1; p. 4``. Το ``repeated`` μετρά "
 "αυτές τις επαναλήψεις."
 
-#: ../../source/cli_document.rst:698
+#: ../../source/cli_document.rst:701
 msgid "Réimporter"
 msgstr "Επανεισαγωγή"
 
-#: ../../source/cli_document.rst:700
+#: ../../source/cli_document.rst:703
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1468,11 +1475,11 @@ msgstr ""
 "αναφοράς ξαναγράφεται μόνο αν οι αναφορές του άλλαξαν, ποτέ διπλό. "
 "Μπορείτε λοιπόν να συνεχίσετε μια εισαγωγή αφού διορθώσετε το relevé."
 
-#: ../../source/cli_document.rst:706
+#: ../../source/cli_document.rst:709
 msgid "Le démon"
 msgstr "Ο δαίμονας"
 
-#: ../../source/cli_document.rst:708
+#: ../../source/cli_document.rst:711
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

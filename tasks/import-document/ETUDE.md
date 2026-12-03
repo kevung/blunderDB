@@ -18,6 +18,35 @@ Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagra
 0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
 (OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
 
+Branche `feat/doc-fin` (2026-12-03, dernière tentative bornée du déchiffrage ; le reste non
+détecté passe par l'ajout manuel dans l'interface, décision de l'utilisateur). Banc
+`~/bkgm/bancs/import-document/mesure/fin/` (`run8.sh`, `drive.sh`, `compare.py` contre
+`detection/lettre_s`, sortie du lecteur identique à main).
+- Détection (cible 2) : **on s'arrête là, sans code**. Les chiffres « OC 2019 ≈ 7 sur 10,
+  Masterclass pages de quiz » datent d'avant #1046 ; depuis, OC 2019 lit 253 diagrammes
+  (100 avant) et Masterclass 191. Revue à l'œil des pages de réglage sans diagramme lu ou à un
+  seul : OC 2019, 30 pages vues, 1 manqué (p. 107, plateau barré de cercles gris et de flèches
+  qui couvrent le cadre : `frameByPoints` à 0,00) ; Masterclass, 42 pages vues (quiz 3 et 14,
+  analyses, pages de texte), 0 manqué. Un cas seul ne justifie pas une règle ; Robertie p. 39
+  (ombre de reliure) reste aussi.
+- Piles chiffrées (cible 1) : un chiffre découpé en clair sur le dernier pion foncé d'une pile
+  est lu (`discLight`, `readStackFigures`). Le disque est coupé à 0,9 rayon, papier hors du
+  disque mis à son gris ; un ou deux chiffres d'une ligne, de hauteur 0,48 à 1,14 rayon, au
+  milieu du pion (bords à moins de 0,7 rayon du centre) ; deux coupes comme le videau clair ;
+  lu avec les chiffres du document, jamais appris. Il ne compte que lu et plus grand que les
+  pions dessinés ; le pion est alors jugé par son gris sans le chiffre ; doute nommé si le
+  camp n'a pas alors quinze pions. Rien ne change quand il n'est pas lu. Test :
+  `TestSyntheticStackFigure` (rouge sur main : 4 pions lus, 3 « sortis » ; vert ensuite).
+  Mesure (18 livres de réglage, contre main) : 0 diagramme perdu ou neuf, 0 état changé,
+  0 sûre perdue ou changée ; 2 positions changées, Back Checker p. 85 (13 : « 7 ») et
+  p. 93 (13 : « 6 »), justes à l'œil (restent à vérifier : pas de pips imprimés, autres
+  doutes). Premier passage : un faux « 11 » sur OC 2019 p. 134 (pion trouvé hors de son
+  centre sur un plateau penché, les deux coins de papier entre les piles lus comme deux
+  « 1 ») → garde du milieu du pion ; BCS et OC 2019 remesurés, faux disparu (la garde ne
+  peut que retirer des lectures : les 16 autres livres, déjà identiques, ne bougent pas).
+  Reste : BCS p. 116 (« 6 » non lu, flèche de coup au-dessus de la pile), chiffres foncés
+  sur pion clair (voie `marked` inchangée), petits chiffres sous 15 pixels.
+
 Branche `fix/doc-sortis` (#1051, prête à revoir, 2026-12-03, non fusionnée). Constat : les
 « videaux » de Magriel 1976 et Magriel-Roberts sont des pions sortis en lettres X (ou O) empilés à
 côté du cadre ; chaque lettre seule a de l'encre dans ses quatre coins, donc passe pour un carré.
