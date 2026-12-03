@@ -259,11 +259,11 @@
     .checker-table td:nth-child(6),
     .checker-table th:nth-child(9),
     .checker-table td:nth-child(9) {
-        border-right: 2px solid #e0e0e0;
+        border-right: 2px solid var(--color-border);
     }
 
     tbody:last-of-type tr:not(:first-child) td {
-        border-top: 1px solid #eee;
+        border-top: 1px solid var(--color-border);
     }
 
     tbody:last-of-type tr:nth-child(even) {
@@ -276,7 +276,7 @@
     }
 
     .checker-table tr.played {
-        background-color: color-mix(in srgb, #ffc107 20%, var(--color-surface)) !important;
+        background-color: var(--color-played) !important;
     }
 
     .checker-table tr.played.selected {
@@ -296,7 +296,7 @@
         background: var(--color-surface-alt);
         color: var(--color-text-muted);
         font-style: italic;
-        border-bottom: 2px solid #ddd;
+        border-bottom: 2px solid var(--color-border);
         position: sticky;
         top: 24px;
         z-index: 1;
@@ -308,7 +308,7 @@
     }
 
     .rollout-col {
-        border-left: 2px solid #e0e0e0;
+        border-left: 2px solid var(--color-border);
     }
 
     td.rollout-col.live {

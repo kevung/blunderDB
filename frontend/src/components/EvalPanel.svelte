@@ -1167,15 +1167,15 @@
     }
 
     .badge-exact {
-        background: #e5f3e8;
-        border: 1px solid #bcdcc4;
-        color: #1e6b34;
+        background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
+        border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-success) 80%, var(--color-text));
     }
 
     .badge-estimated {
-        background: #fdf3e1;
-        border: 1px solid #ecd7a8;
-        color: #8a6413;
+        background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+        border: 1px solid color-mix(in srgb, var(--color-warning) 30%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-warning) 80%, var(--color-text));
     }
 
     /* Third regime (ADR-0012): blue-leaning, neither exact green nor estimated amber. */
@@ -1187,9 +1187,9 @@
 
     /* Composite exact + evaluated (ADR-0017 decision 4). */
     .badge-composite {
-        background: linear-gradient(90deg, #e5f3e8 0 50%, #e8f0fe 50% 100%);
-        border: 1px solid #c4d8f5;
-        color: var(--color-primary);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--color-success) 12%, var(--color-surface)) 0 50%, color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)) 50% 100%);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-primary) 80%, var(--color-text));
     }
 
     /* One-character engine link; full attribution in the help. */

@@ -87,8 +87,8 @@
 
     .rule-badge {
         font-size: var(--font-size-small);
-        color: #777;
-        border: 1px solid #ddd;
+        color: var(--color-text-muted);
+        border: 1px solid var(--color-border);
         border-radius: 3px;
         padding: 1px 6px;
         text-transform: uppercase;
@@ -133,12 +133,12 @@
 
     tbody tr + tr td,
     tbody tr + tr th {
-        border-top: 1px solid #eee;
+        border-top: 1px solid var(--color-border);
     }
 
     /* `played` = background, `best` = weight and colour: both can show (ADR-0020). */
     tbody tr.played td {
-        background-color: color-mix(in srgb, #ffc107 20%, var(--color-surface));
+        background-color: var(--color-played);
     }
 
     tbody tr.best td {
@@ -148,7 +148,7 @@
 
     /* The verdict may be a sentence: wrap rather than widen (ADR-0018: no scroll). */
     .verdict-row td {
-        border-top: 2px solid #e0e0e0;
+        border-top: 2px solid var(--color-border);
         font-weight: 600;
         color: var(--color-primary);
         white-space: normal;
@@ -159,7 +159,7 @@
     .verdict-row.unavailable td {
         font-weight: 400;
         font-style: italic;
-        color: #777;
+        color: var(--color-text-muted);
     }
 
     .japanese-text {

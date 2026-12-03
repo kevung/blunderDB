@@ -60,6 +60,7 @@ Néon est écarté.
 | `--color-surface` | boîtes de dialogue, cartes, lignes de tableau, champs |
 | `--color-surface-alt` | survol, ligne alternée, onglet inactif |
 | `--color-selection` | ligne ou élément sélectionné (le texte reste `--color-text`) |
+| `--color-played` | ligne du coup joué (tableaux de candidats et de videau) : lavis de `--color-success` sur la surface, ≥ 1,15:1 contre sélection, ligne alternée, survol et surface ; texte ≥ 4,5:1 |
 | `--color-row-hover` | dérivé : 7 % d'accent dans la surface |
 | `--color-overlay` | voile derrière une boîte modale ou la palette de commandes |
 | `--shadow-elevated` | ombre d'une boîte, d'un menu, d'une liste déroulante (un filet en Contraste/Imprimable) |
