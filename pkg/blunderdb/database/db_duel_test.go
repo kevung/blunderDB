@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -184,5 +185,93 @@ func TestDuelFacade_MatchOrigin(t *testing.T) {
 	}
 	if _, err := db.GetMatchOrigin(imported + 100); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("no such match: %v, want ErrNotFound", err)
+	}
+}
+
+// With no library open, a game against the Bot is played all the same and
+// thrown away at its end; recording it is refused by name, never silently.
+func TestDuelFacade_WithoutLibrary(t *testing.T) {
+	t.Parallel()
+	db := NewDatabase()
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "Kévin"}, {Kind: duel.SideBot, Level: "instant"}}
+
+	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides}); !errors.Is(err, ErrDuelNeedsLibrary) {
+		t.Fatalf("CreateDuel recorded, no library: %v; want ErrDuelNeedsLibrary", err)
+	}
+	if _, err := db.ListDuels(); err == nil {
+		t.Fatalf("a refused Duel makes no scratch library")
+	}
+
+	st, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
+	if err != nil {
+		t.Fatalf("CreateDuel unrecorded, no library: %v", err)
+	}
+	if st.State.Awaiting == nil {
+		t.Fatalf("the Duel awaits a decision: %+v", st.State)
+	}
+	if list, err := db.ListDuels(); err != nil || len(list) != 1 {
+		t.Fatalf("ListDuels = %+v, %v; want the one Duel", list, err)
+	}
+	// The scratch library now exists: a Duel to record is still refused, not
+	// written into a library that goes with the handle.
+	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides}); !errors.Is(err, ErrDuelNeedsLibrary) {
+		t.Fatalf("CreateDuel recorded after an unrecorded one: %v; want ErrDuelNeedsLibrary", err)
+	}
+	ended, err := db.ForfeitDuel(st.State.ID, st.State.Revision, 0)
+	if err != nil || ended.State.Ended == nil || ended.State.Ended.MatchID != 0 {
+		t.Fatalf("ForfeitDuel = %+v, %v; want it ended, nothing written", ended, err)
+	}
+
+	db.duelMu.Lock()
+	dir := db.duelScratchDir
+	db.duelMu.Unlock()
+	if err := db.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Fatalf("the scratch library outlives the handle: %s (%v)", dir, err)
+	}
+	if _, err := db.ListDuels(); err == nil {
+		t.Fatalf("a closed handle lists no Duel")
+	}
+}
+
+// A money session stopped without a library keeps nothing: there is nowhere
+// to keep it.
+func TestDuelFacade_WithoutLibraryStopKeepsNothing(t *testing.T) {
+	t.Parallel()
+	db := NewDatabase()
+	t.Cleanup(func() { _ = db.Close() })
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideExternal, Name: "B"}}
+	st, err := db.CreateDuel(duel.Settings{Sides: sides, DiscardAtEnd: true})
+	if err != nil {
+		t.Fatalf("CreateDuel money, no library: %v", err)
+	}
+	stopped, err := db.StopDuel(st.State.ID, st.State.Revision, true)
+	if err != nil || stopped.State.Ended == nil || stopped.State.Ended.MatchID != 0 {
+		t.Fatalf("StopDuel keep = %+v, %v; want nothing written", stopped, err)
+	}
+}
+
+// While a library is being opened, no scratch library is made: it would
+// outlive the switch beside the library coming in.
+func TestDuelFacade_NoScratchWhileReplacing(t *testing.T) {
+	t.Parallel()
+	db := NewDatabase()
+	t.Cleanup(func() { _ = db.Close() })
+	if err := db.beginReplace(); err != nil {
+		t.Fatalf("beginReplace: %v", err)
+	}
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	_, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
+	db.endReplace()
+	if err == nil {
+		t.Fatalf("CreateDuel during a library switch succeeded")
+	}
+	db.duelMu.Lock()
+	scratch := db.duelScratch
+	db.duelMu.Unlock()
+	if scratch != nil {
+		t.Fatalf("a scratch library was made during a library switch")
 	}
 }

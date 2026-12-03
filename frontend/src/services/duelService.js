@@ -79,16 +79,14 @@ export async function refreshDuels() {
  * @param {any[]} cadences
  */
 export async function startDuel(form, cadences) {
-    // Jouer never stays mute: without a library to write the Duel in, it says so.
-    if (!get(databasePathStore)) {
-        statusBarTextStore.set(tMsg('duel.noDatabase'));
-        return;
-    }
+    // Without a library the game is played all the same, never recorded: there is nowhere to write
+    // its Match. The form keeps the choice for the next game played with one open.
+    const withLibrary = !!get(databasePathStore);
     /** @type {any} */
     let settings;
     try {
         saveDuelForm(form);
-        settings = settingsFromForm(form, cadences, get(positionStore));
+        settings = settingsFromForm(withLibrary ? form : { ...form, record: false }, cadences, get(positionStore));
     } catch (error) {
         refused(error);
         return;
@@ -281,11 +279,12 @@ async function gesture(call, { fresh = false } = {}) {
         return;
     }
     busy = true;
-    // A Duel is a row of the library on screen: a gesture never reaches another one.
+    // A Duel is a row of the library on screen: a gesture never reaches another one. Without a
+    // library it is a row of the backend's scratch library, which no switch can put another under.
     const mark = libraryMark();
     try {
         const before = get(duelStore);
-        const result = await writingOnLibrary(mark, call);
+        const result = mark.path ? await writingOnLibrary(mark, call) : await call();
         if (result?.conflict) statusBarTextStore.set(tMsg('duel.conflict'));
         await draw(fresh ? null : before, result);
     } catch (error) {

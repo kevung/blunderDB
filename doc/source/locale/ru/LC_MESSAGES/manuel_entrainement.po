@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:01+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -18,7 +18,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -1171,19 +1171,24 @@ msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
 "score et les horloges. Il s'ouvre par ``CTRL-H``, par le bouton « Jouer »"
-" de la barre d'outils, ou par la commande ``duel``. Une base doit être "
-"ouverte : le Duel s'y écrit après chaque décision. Sans base, « Jouer » "
-"le dit dans la barre d'état, comme il dit pourquoi l'Arbitre refuse un "
-"départ."
+" de la barre d'outils, ou par la commande ``duel``. Avec une base "
+"ouverte, le Duel s'y écrit après chaque décision. Sans base, le match se "
+"joue tout de même, sans être enregistré : **Enregistrer le match** est "
+"grisé, le formulaire le dit, et le Duel est jeté à sa fin, ou dès qu'une "
+"base s'ouvre. « Jouer » dit dans la barre d'état pourquoi l'Arbitre "
+"refuse un départ."
 msgstr ""
 "Панель **Дуэль** проводит целый матч против бота под арбитражем "
 "blunderDB: она бросает кости, следит за правилами, ведёт счёт и часы. Она"
 " открывается по ``CTRL-H``, кнопкой «Играть» на панели инструментов или "
-"командой ``duel``. База должна быть открыта: Дуэль записывается в неё "
-"после каждого решения. Без базы «Играть» сообщает об этом в строке "
-"состояния, как и о том, почему blunderDB как арбитр отклоняет начало."
+"командой ``duel``. Если база открыта, Дуэль записывается в неё после "
+"каждого решения. Без базы матч всё равно играется, но не записывается: "
+"**Записать матч** недоступен, форма сообщает об этом, и Дуэль "
+"отбрасывается по окончании или как только открывается база. «Играть» "
+"сообщает в строке состояния, почему blunderDB как арбитр отклоняет "
+"начало."
 
-#: ../../source/manuel_entrainement.rst:497
+#: ../../source/manuel_entrainement.rst:499
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. La bande d'en-"
@@ -1195,7 +1200,7 @@ msgstr ""
 "заголовка несёт **Старт**, выбор, которого требует начальная позиция, "
 "**контроль времени** и «Играть» на своём конце:"
 
-#: ../../source/manuel_entrainement.rst:502
+#: ../../source/manuel_entrainement.rst:504
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1207,7 +1212,7 @@ msgstr ""
 "куб и его владелец, кости — положенные на сторону игрока, они дают ему "
 "ход — и счёт."
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:508
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1216,7 +1221,7 @@ msgstr ""
 "**Кости** (старт с доски с костями): «Кости доски» (по умолчанию) играет "
 "выставленный бросок; «Перебросить» заставляет Арбитра бросить заново."
 
-#: ../../source/manuel_entrainement.rst:508
+#: ../../source/manuel_entrainement.rst:510
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1230,7 +1235,7 @@ msgstr ""
 "бросает, либо соперник отвечает на предложенное удвоение; «После куба» "
 "сразу переходит к броску, предложенное удвоение при этом принимается."
 
-#: ../../source/manuel_entrainement.rst:513
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1240,15 +1245,15 @@ msgstr ""
 "**Speed** (0,4 мин на очко, то есть 2 мин на матч до 5 очков, + 10 с) или"
 " сохранённый контроль времени."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:519
 msgid "Le formulaire, un réglage par ligne :"
 msgstr "Форма, по одной настройке в строке:"
 
-#: ../../source/manuel_entrainement.rst:519
+#: ../../source/manuel_entrainement.rst:521
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Матч** от 1 до 25 очков или **игра на деньги** (Jacoby по выбору)."
 
-#: ../../source/manuel_entrainement.rst:520
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1266,7 +1271,7 @@ msgstr ""
 "партии, чтобы потренироваться на счёте: записанный Матч учитывает только "
 "эту партию."
 
-#: ../../source/manuel_entrainement.rst:527
+#: ../../source/manuel_entrainement.rst:529
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes. Chaque joueur dispose de minutes par point × longueur du match"
@@ -1288,7 +1293,7 @@ msgstr ""
 "выбранный сохранённый контроль времени. Сессия на деньги играется без "
 "контроля времени."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:537
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1300,15 +1305,16 @@ msgstr ""
 "каждого уровня, например «instant (0-ply)» или «normal (2-ply, с "
 "отсечением)»; глубже значит сильнее и медленнее."
 
-#: ../../source/manuel_entrainement.rst:539
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
-"jeté au lieu de devenir un Match."
+"jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
 msgstr ""
 "**Ваше имя** и **Записать матч**: если флажок снят, завершённая Дуэль "
-"отбрасывается и не становится Матчем."
+"отбрасывается и не становится Матчем; без открытой базы флажок "
+"недоступен."
 
-#: ../../source/manuel_entrainement.rst:541
+#: ../../source/manuel_entrainement.rst:543
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1318,7 +1324,7 @@ msgstr ""
 " даже кнопкой панели инструментов или клавишей ``P``; он возвращается при"
 " выходе из Дуэли."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:546
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1326,7 +1332,7 @@ msgstr ""
 "«Продолжить игру» заново открывает приостановленную Дуэль с того же "
 "места, с теми же предстоящими бросками; её часы были остановлены."
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:549
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1336,7 +1342,7 @@ msgstr ""
 "переносит, потому что её будущие броски не должны выходить ни по какому "
 "пути до конца. Завершённая Дуэль переносится как любой Match."
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:553
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1370,7 +1376,7 @@ msgstr ""
 "ни оценки, ни кандидатов. Остаются только Стопка (``B``), пип-счёт "
 "(``P``, кроме случая, когда он скрыт для Дуэли) и справка."
 
-#: ../../source/manuel_entrainement.rst:566
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1381,11 +1387,11 @@ msgstr ""
 "щелчок по кубу предлагает удвоить, и доска спрашивает «Удвоить» или "
 "«Отмена». Когда куб недоступен, бросок выполняется автоматически."
 
-#: ../../source/manuel_entrainement.rst:569
+#: ../../source/manuel_entrainement.rst:571
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr "Перед удвоением бота доска спрашивает «Принять» или «Сдаться»."
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1397,7 +1403,7 @@ msgstr ""
 "четырьмя щелчками. Шашку можно также перетащить к месту назначения. "
 "Проходят только шаги легального хода."
 
-#: ../../source/manuel_entrainement.rst:574
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1407,7 +1413,7 @@ msgstr ""
 " затемняется наполовину после первого. Завершённый ход затемняет все "
 "кости, в том числе те, что правило не позволяет сыграть."
 
-#: ../../source/manuel_entrainement.rst:577
+#: ../../source/manuel_entrainement.rst:579
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1419,7 +1425,7 @@ msgstr ""
 "сыгранные шашки (``BACKSPACE`` тоже); если ни одной не сыграно, он "
 "открывает меню Дуэли."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:582
 msgid ""
 "Le coup complet se valide par un clic sur les dés, par « Valider » sur le"
 " plateau, ou par ``ENTRÉE`` ou ``ESPACE``. Rien ne se reprend après."
@@ -1428,11 +1434,11 @@ msgstr ""
 "доске или клавишей ``ENTER`` либо ``ПРОБЕЛ``. После этого ничего нельзя "
 "вернуть."
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:584
 msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
 msgstr "Бот отвечает сразу; его ходы воспроизводятся на доске медленно."
 
-#: ../../source/manuel_entrainement.rst:583
+#: ../../source/manuel_entrainement.rst:585
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup ou sans"
 " pion joué, ouvre le menu du Duel : mettre la position sur la Pile ou "
@@ -1446,7 +1452,7 @@ msgstr ""
 " ход, после подтверждения), сдать матч, поставить его на паузу, отменить."
 " В этом меню нет ни оценки, ни редактирования."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:590
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1463,7 +1469,7 @@ msgstr ""
 "без него), и сессия закрывается. При контроле времени, по которому матч "
 "проигрывается, исчерпанный резерв равносилен сдаче матча этим игроком."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1473,7 +1479,7 @@ msgstr ""
 "возобновляется с того же места. «Отменить матч» отбрасывает её после "
 "подтверждения: ничего не записывается."
 
-#: ../../source/manuel_entrainement.rst:597
+#: ../../source/manuel_entrainement.rst:599
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1481,7 +1487,7 @@ msgstr ""
 "Двойной щелчок вне доски кладёт позицию в Стопку или убирает её оттуда, "
 "как ``B``; это показывает только закладка в углу доски."
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:602
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1489,7 +1495,7 @@ msgstr ""
 "Каждое решение несёт свою длительность, с контролем времени или без. У "
 "сдачи нет длительности, записанной в Матче."
 
-#: ../../source/manuel_entrainement.rst:603
+#: ../../source/manuel_entrainement.rst:605
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

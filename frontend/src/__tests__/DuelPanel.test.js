@@ -246,15 +246,27 @@ describe('DuelPanel: the start', () => {
         expect(/** @type {any} */ (startDuel).mock.calls[0][0]).toMatchObject({ reroll: true, afterCube: true, start: 'board' });
     });
 
-    test('without a library, Jouer stays pressable and its tooltip says why', async () => {
+    test('without a library, Jouer plays and the record box, disabled, says the match is not recorded', async () => {
         databasePathStore.set('');
         const { container } = render(DuelPanel);
         await tick();
+        const record = /** @type {HTMLInputElement} */ (must(container.querySelector('[data-testid="duel-record"]')));
+        expect(record.disabled).toBe(true);
+        expect(record.checked).toBe(false);
+        expect(container.querySelector('[data-testid="duel-no-database"]')).not.toBeNull();
         const play = /** @type {HTMLButtonElement} */ (must(container.querySelector('[data-testid="duel-play"]')));
         expect(play.disabled).toBe(false);
-        expect(play.title).not.toBe('');
         await fireEvent.click(play);
         expect(startDuel).toHaveBeenCalledTimes(1);
+    });
+
+    test('with a library, the record box is the form’s', async () => {
+        databasePathStore.set('/tmp/lib.db');
+        const { container } = render(DuelPanel);
+        await tick();
+        const record = /** @type {HTMLInputElement} */ (must(container.querySelector('[data-testid="duel-record"]')));
+        expect(record.disabled).toBe(false);
+        expect(container.querySelector('[data-testid="duel-no-database"]')).toBeNull();
     });
 
     test('a time off the field step still plays: the form is clamped, not refused by the webview', async () => {

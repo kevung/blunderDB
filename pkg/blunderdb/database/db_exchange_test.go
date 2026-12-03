@@ -102,7 +102,7 @@ func TestExchange_EveryFieldIsPlaced(t *testing.T) {
 	t.Parallel()
 	library := map[string]bool{
 		"db": true, "store": true, "lock": true, "readOnly": true, "path": true,
-		"transcriptSvc": true, "transcriptOn": true, "duelSvc": true, "duelOn": true, "duelBoard": true,
+		"transcriptSvc": true, "transcriptOn": true, "duelSvc": true, "duelOn": true, "duelBoard": true, "duelScratch": true, "duelScratchDir": true,
 		"positionsSinceStats": true, "pendingPhaseBackfill": true, "pendingAnkiCardKinds": true,
 		// Moved by bumping, not swapping: both sides change.
 		"generation": true, "storeEpoch": true, "openPath": true,

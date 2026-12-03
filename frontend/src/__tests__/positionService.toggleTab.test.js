@@ -99,6 +99,13 @@ describe('toggleTab', () => {
         expect(setStatusBarMessage).not.toHaveBeenCalled();
     });
 
+    test('duel sans base ouverte : l’onglet s’ouvre, le match se joue sans s’enregistrer', () => {
+        databasePathStore.set('');
+        toggleTab('duel');
+        expect(get(activeTabStore)).toBe('duel');
+        expect(setStatusBarMessage).not.toHaveBeenCalled();
+    });
+
     test('compte de pions sans base ouverte : un réglage d’affichage, basculé', () => {
         databasePathStore.set('');
         const before = get(showPipcountStore);

@@ -3348,7 +3348,7 @@
         "resume": "Resume",
         "conflict": "The Duel changed elsewhere: here it is as it stands, nothing was played.",
         "refused": "Refused: {error}",
-        "noDatabase": "Open or create a database to play: the Duel is recorded in it.",
+        "noDatabase": "No database open: the match is played without being recorded.",
         "busy": "The Duel is still waiting for an answer: please wait.",
         "discarded": "Match cancelled: nothing of it is written.",
         "ended": "Duel over: match {id} written, analysis started.",

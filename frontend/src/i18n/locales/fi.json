@@ -3348,7 +3348,7 @@
         "resume": "Jatka peliä",
         "conflict": "Kaksintaistelu muuttui muualla: tässä sen nykytila, mitään ei pelattu.",
         "refused": "Hylätty: {error}",
-        "noDatabase": "Avaa tai luo tietokanta pelataksesi: kaksintaistelu tallennetaan siihen.",
+        "noDatabase": "Tietokantaa ei ole avattu: ottelu pelataan tallentamatta.",
         "busy": "Kaksintaistelu odottaa vielä vastausta: odota.",
         "discarded": "Ottelu peruttu: mitään ei tallenneta.",
         "ended": "Kaksintaistelu päättyi: ottelu {id} tallennettu, analyysi käynnistetty.",

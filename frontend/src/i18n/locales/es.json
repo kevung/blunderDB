@@ -3348,7 +3348,7 @@
         "resume": "Reanudar",
         "conflict": "El duelo cambió en otro lugar: aquí está tal como está, no se jugó nada.",
         "refused": "Rechazado: {error}",
-        "noDatabase": "Abra o cree una base de datos para jugar: el duelo se guarda en ella.",
+        "noDatabase": "Ninguna base de datos abierta: la partida se juega sin guardarse.",
         "busy": "El duelo aún espera una respuesta: espere.",
         "discarded": "Match anulado: no se guarda nada.",
         "ended": "Duelo terminado: match {id} guardado, análisis iniciado.",

@@ -3348,7 +3348,7 @@
         "resume": "Reprendre",
         "conflict": "Le Duel a changé ailleurs : le voici tel qu'il est, rien n'a été joué.",
         "refused": "Refusé : {error}",
-        "noDatabase": "Ouvrez ou créez une base pour jouer : le Duel s'y enregistre.",
+        "noDatabase": "Aucune base ouverte : le match se joue sans être enregistré.",
         "busy": "Le Duel attend encore une réponse : patientez.",
         "discarded": "Match annulé : rien n'en est écrit.",
         "ended": "Duel terminé : match {id} écrit, analyse lancée.",

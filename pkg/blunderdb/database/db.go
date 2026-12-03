@@ -102,6 +102,11 @@ type Database struct {
 	// one it suspends when it leaves it. Other open Duels of the library
 	// belong to whoever opened them — a daemon, a CLI — and are left running.
 	duelBoard int64
+	// duelScratch is the throwaway library a Duel is played in while no
+	// library is open, made on its first Duel and dropped with the Service;
+	// duelScratchDir is the directory that holds its file. Guarded by duelMu.
+	duelScratch    *Database
+	duelScratchDir string
 	// directionMem is what the direction service keeps between calls: the clock forecasts and
 	// the page catalogue. Per Database, so two open databases never share one language.
 	directionMem service.Memory

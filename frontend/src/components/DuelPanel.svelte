@@ -215,9 +215,7 @@
                 </select>
             </span>
             {#snippet actions()}
-                <button type="submit" form="duel-form" class="launch" data-testid="duel-play" title={$databasePathStore ? undefined : $t('duel.noDatabase')}
-                    ><span aria-hidden="true">▶</span> <span>{$t('duel.play')}</span></button
-                >
+                <button type="submit" form="duel-form" class="launch" data-testid="duel-play"><span aria-hidden="true">▶</span> <span>{$t('duel.play')}</span></button>
             {/snippet}
         </PanelHeader>
 
@@ -305,7 +303,13 @@
                     </FormRow>
 
                     <FormRow label="">
-                        <label class="field"><input type="checkbox" bind:checked={form.record} /> {$t('duel.record')}</label>
+                        {#if $databasePathStore}
+                            <label class="field"><input type="checkbox" bind:checked={form.record} data-testid="duel-record" /> {$t('duel.record')}</label>
+                        {:else}
+                            <!-- Sans base, le match se joue sans s'enregistrer : la case le dit plutôt que d'échouer. -->
+                            <label class="field" title={$t('duel.noDatabase')}><input type="checkbox" checked={false} disabled data-testid="duel-record" /> {$t('duel.record')}</label>
+                            <span class="hint" data-testid="duel-no-database">{$t('duel.noDatabase')}</span>
+                        {/if}
                         <label class="field"><input type="checkbox" bind:checked={form.pipcount} data-testid="duel-pipcount" /> {$t('duel.pipcount')}</label>
                     </FormRow>
                 </FormGrid>
