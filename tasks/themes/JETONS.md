@@ -61,6 +61,7 @@ Néon est écarté.
 | `--color-surface-alt` | survol, ligne alternée, onglet inactif |
 | `--color-selection` | ligne ou élément sélectionné (le texte reste `--color-text`) |
 | `--color-played` | ligne du coup joué (tableaux de candidats et de videau) : lavis de `--color-success` sur la surface, ≥ 1,15:1 contre sélection, ligne alternée, survol et surface ; texte ≥ 4,5:1 |
+| `--color-cube-row` | ligne d'une décision de videau dans la feuille de match : lavis lavande sous `--color-text` (≥ 4,5:1, aussi au survol), ≥ 1,15:1 contre surface, sélection, ligne alternée, survol et `--color-played` |
 | `--color-row-hover` | dérivé : 7 % d'accent dans la surface |
 | `--color-overlay` | voile derrière une boîte modale ou la palette de commandes |
 | `--shadow-elevated` | ombre d'une boîte, d'un menu, d'une liste déroulante (un filet en Contraste/Imprimable) |
@@ -306,7 +307,11 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
 3. **Stats** — `stats/charts/palette.js` (lit les jetons à l'exécution : un canvas ne lit pas
    `var()`), `gradeBands.js`, `StatsErrorsTab`, `StatsTrainingTab`, `StatsProgressionTab`,
    `StatsBreakdownsTab`, `utils/canvasTable.js`.
-4. **Matchs** — fait : `MatchSheet` (ligne de videau : lavis de `--color-warning` ; résultat de partie : `--color-success`), `MatchInfoBar` (le disque est un pion : palette du plateau, contour `border`), `MatchChart` (infobulle déjà sur `--color-tooltip`), `MatchPrintModal` et `PositionPrintModal` (le PDF est dessiné par le moteur Go, sans lien avec le thème de l'écran : il est déjà celui de l'impression).
+4. **Matchs** — fait : `MatchSheet` (ligne de videau : `--color-cube-row` ; action et résultat de
+   partie en `--color-text` et `--color-text-muted`), `MatchInfoBar` (le disque est un pion :
+   palette du plateau, contour `border`), `MatchChart` (infobulle déjà sur `--color-tooltip`),
+   `MatchPrintModal` et `PositionPrintModal` (la feuille est un HTML autonome construit par
+   `printsheet`, ouvert dans le navigateur, sans le thème de l'écran).
 5. **Entraînement** — `AnkiPanel`, `TrainingPanel`, `ResignLevelModal`.
 6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
    `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des

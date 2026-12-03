@@ -305,22 +305,20 @@ describe("pastilles de régime de l'évaluation et ligne du coup joué", () => {
     }
 });
 
-describe('feuille de match : ligne de videau et résultat de partie', () => {
+describe('feuille de match : ligne de videau', () => {
     for (const [name, theme] of Object.entries(THEMES)) {
         const ui = theme.ui;
-        // Miroir de `.cube-row`, `.cube-action` et `.game-result` de MatchSheet.
-        test(`${name} : texte et action de videau tiennent 4,5:1 sur le lavis d'avertissement`, () => {
-            for (const share of [12, 20]) {
-                const ground = mix(ui['--color-warning'], share, ui['--color-surface']);
-                expect(contrast(ui['--color-text'], ground), `${name} texte sur ${share} %`).toBeGreaterThanOrEqual(4.5);
-                const action = mix(ui['--color-warning'], 65, ui['--color-text']);
-                expect(contrast(action, ground), `${name} action sur ${share} %`).toBeGreaterThanOrEqual(4.5);
-            }
+        // Miroir de `.cube-row` de MatchSheet : le survol mêle 8 % d'encre au lavis.
+        test(`${name} : le texte tient 4,5:1 sur la ligne de videau, au repos et au survol`, () => {
+            const ground = ui['--color-cube-row'];
+            expect(contrast(ui['--color-text'], ground)).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(ui['--color-text'], mix(ui['--color-text'], 8, ground))).toBeGreaterThanOrEqual(4.5);
         });
-        test(`${name} : le résultat de partie tient 4,5:1 sur la surface et la ligne alternée`, () => {
-            const ink = mix(ui['--color-success'], 60, ui['--color-text']);
-            for (const ground of [ui['--color-surface'], ui['--color-surface-alt'], ui['--color-chrome']]) {
-                expect(contrast(ink, ground), `${name} sur ${ground}`).toBeGreaterThanOrEqual(4.5);
+        test(`${name} : la ligne de videau se distingue de la surface, de la sélection, de la ligne alternée, du survol et du coup joué`, () => {
+            const cube = ui['--color-cube-row'];
+            const hover = mix(ui['--color-primary'], 7, ui['--color-surface']);
+            for (const other of [ui['--color-surface'], ui['--color-selection'], ui['--color-surface-alt'], hover, ui['--color-played']]) {
+                expect(contrast(cube, other), `${name} contre ${other}`).toBeGreaterThanOrEqual(1.15);
             }
         });
     }

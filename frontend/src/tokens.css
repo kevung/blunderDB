@@ -69,6 +69,7 @@
     --color-surface-alt: #f7f7f7; /* a hover state or an alternating row over --color-surface */
     --color-selection: #fdf3e1; /* the selected row or item, under --color-text */
     --color-played: #d9e8da; /* the move played in the game, under --color-text; apart from selection and hover */
+    --color-cube-row: #cdc5e6; /* a cube decision's row in the match sheet, under --color-text; apart from the played move, selection and hover */
     --color-text: #333333; /* body text, headings — 12.6:1 on white */
     --color-text-muted: #666666; /* secondary text, hints, counts — 5.74:1 on white (WCAG AA) */
     --color-icon: #444444; /* pictograms, which need 3:1 */

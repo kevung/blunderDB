@@ -1315,7 +1315,7 @@
     }
 
     .game-result {
-        color: color-mix(in srgb, var(--color-success) 60%, var(--color-text));
+        color: var(--color-text-muted);
         font-style: italic;
     }
 
@@ -1398,11 +1398,11 @@
     }
 
     .cube-row {
-        background-color: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+        background-color: var(--color-cube-row);
     }
 
     .cube-row:hover {
-        background-color: color-mix(in srgb, var(--color-warning) 20%, var(--color-surface));
+        background-color: color-mix(in srgb, var(--color-text) 8%, var(--color-cube-row));
     }
 
     /* Transcript marks: a left rule and a glyph, so the grade reads without colour. */
@@ -1470,7 +1470,7 @@
     }
 
     .cube-action {
-        color: color-mix(in srgb, var(--color-warning) 65%, var(--color-text));
+        color: var(--color-text);
         font-weight: 500;
         font-family: inherit;
     }
