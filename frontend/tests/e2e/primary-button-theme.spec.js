@@ -64,6 +64,12 @@ async function checkPrimary(page, scheme) {
     await page.waitForTimeout(250);
     const hover = await paint(primary);
     expect(contrast(hover.ink, hover.bg), 'survol').toBeGreaterThanOrEqual(4.5);
+
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    const pressed = await paint(primary);
+    await page.mouse.up();
+    expect(contrast(pressed.ink, pressed.bg), 'appui').toBeGreaterThanOrEqual(4.5);
 }
 
 for (const [theme, { scheme }] of Object.entries(THEMES)) {

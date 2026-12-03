@@ -372,7 +372,7 @@
         color: var(--color-text-muted);
     }
     .journal-error {
-        color: var(--color-error, inherit);
+        color: var(--color-danger);
     }
     .error-item {
         font-size: var(--font-size-base);

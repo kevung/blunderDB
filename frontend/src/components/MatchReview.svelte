@@ -78,10 +78,10 @@
         stroke-linecap: round;
     }
     .line.player1 {
-        stroke: var(--player1-color, currentColor);
+        stroke: var(--color-player1);
     }
     .line.player2 {
-        stroke: var(--player2-color, currentColor);
+        stroke: var(--color-player2);
         stroke-dasharray: 5 3;
     }
     .label {

@@ -629,7 +629,7 @@
     }
 
     tbody tr.editing-row {
-        background-color: color-mix(in srgb, #ffc107 10%, var(--color-surface));
+        background-color: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
         cursor: default;
     }
 

@@ -74,13 +74,15 @@
         z-index: 5;
     }
 
-    /* The finished move: a thin, still outline around both dice; a click validates. */
+    /* The finished move: a thin, still outline around both dice on the board's mark ink, with
+       the halo ink outside it so it reads over a light board and a dark one; a click validates. */
     .dice-halo {
         position: absolute;
         transform: translate(-50%, -50%);
         box-sizing: border-box;
         padding: 0;
-        border: 1px solid var(--color-primary);
+        border: 1px solid var(--board-mark);
+        outline: 1px solid var(--board-mark-halo);
         border-radius: 8px;
         background: transparent;
         opacity: 0.6;

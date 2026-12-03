@@ -166,10 +166,10 @@
         height: 10px;
     }
     .bar-key.player1 {
-        background: var(--player1-color, currentColor);
+        background: var(--color-player1);
     }
     .bar-key.player2 {
-        background: var(--player2-color, currentColor);
+        background: var(--color-player2);
         opacity: 0.6;
     }
     .tick-key {
@@ -194,10 +194,10 @@
         opacity: 0.5;
     }
     .bar.player1 {
-        fill: var(--player1-color, currentColor);
+        fill: var(--color-player1);
     }
     .bar.player2 {
-        fill: var(--player2-color, currentColor);
+        fill: var(--color-player2);
         opacity: 0.6;
     }
     /* The reference player's expected loss: a tick across the bar, so a bar
@@ -225,10 +225,10 @@
         stroke-linecap: round;
     }
     .line.player1 {
-        stroke: var(--player1-color, currentColor);
+        stroke: var(--color-player1);
     }
     .line.player2 {
-        stroke: var(--player2-color, currentColor);
+        stroke: var(--color-player2);
         stroke-dasharray: 5 3;
     }
     .end {
@@ -236,9 +236,9 @@
         stroke-width: 2;
     }
     .end.player1 {
-        fill: var(--player1-color, currentColor);
+        fill: var(--color-player1);
     }
     .end.player2 {
-        fill: var(--player2-color, currentColor);
+        fill: var(--color-player2);
     }
 </style>

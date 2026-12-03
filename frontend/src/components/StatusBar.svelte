@@ -608,7 +608,7 @@
         background-color: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 2px;
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: var(--shadow-elevated);
         z-index: 1100;
     }
 

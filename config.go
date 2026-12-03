@@ -254,8 +254,10 @@ type Config struct {
 	// default (no unasked network call); forced off on a package-managed
 	// install (gui.isPackageManaged), whose package manager owns updates.
 	CheckForUpdates bool `json:"check_for_updates,omitempty"`
-	// Theme is "system", "light", "dark", "contrast" or "print"; empty
-	// means system. The palettes live in frontend utils/themes.js only.
+	// Theme is "system", "light", "cream", "sober", "dark", "night", "mono",
+	// "contrast" or "print"; empty means system. "light" and "dark" keep the
+	// ids persisted before the themes were renamed Référence and Graphite.
+	// The palettes live in frontend utils/themes.js only.
 	Theme string `json:"theme,omitempty"`
 
 	// Watched folder: files appearing in it are imported while blunderDB

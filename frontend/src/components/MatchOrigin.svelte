@@ -47,7 +47,7 @@
     .match-origin {
         margin: 4px 0 8px;
         font-size: var(--font-size-small);
-        color: var(--text-muted, inherit);
+        color: var(--color-text-muted);
     }
     .match-origin summary {
         cursor: pointer;

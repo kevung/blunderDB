@@ -531,7 +531,7 @@
         white-space: nowrap;
     }
     .verdict.error {
-        color: var(--color-warning, var(--color-danger));
+        color: var(--color-warning);
     }
     .verdict.blunder {
         color: var(--color-danger);
@@ -582,10 +582,10 @@
         border: 1px solid var(--color-border);
     }
     .status.present {
-        color: var(--color-success, var(--color-text));
+        color: var(--color-success);
     }
     .status.otherAnalysis {
-        color: var(--color-warning, var(--color-text));
+        color: var(--color-warning);
     }
     .status.absent {
         color: var(--color-text-muted);
@@ -608,7 +608,7 @@
     }
     .kept {
         margin: 2px 0;
-        color: var(--color-warning, var(--color-text-muted));
+        color: var(--color-warning);
     }
     details summary {
         cursor: pointer;

@@ -193,7 +193,7 @@
     thead th {
         position: sticky;
         top: 0;
-        background: var(--color-surface, var(--color-bg));
+        background: var(--color-surface);
     }
     tbody th {
         width: 3em;
