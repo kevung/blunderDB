@@ -153,6 +153,29 @@ function contrast(a, b) {
     return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Distance CIE76 entre deux couleurs #rrggbb.
+ * @param {string} a
+ * @param {string} b
+ */
+function deltaE(a, b) {
+    /** @param {string} c */
+    const lab = (c) => {
+        const lin = [0, 1, 2].map((i) => {
+            const v = parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        const xyz = [
+            (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.95047,
+            0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2],
+            (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.08883
+        ].map((t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116));
+        return [116 * xyz[1] - 16, 500 * (xyz[0] - xyz[1]), 200 * (xyz[1] - xyz[2])];
+    };
+    const [p, q] = [lab(a), lab(b)];
+    return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
 describe('contraste AA des jetons', () => {
     const PAIRS = [
         ['--color-text', '--color-surface'],
@@ -260,6 +283,18 @@ describe('encre des cartes, infobulle et liseré', () => {
                     expect(contrast(ink[token], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
                 }
             }
+        });
+
+        // Le mode « Sauf » : encre sur son lavis (bouton actif 16 %, bandeau d'options 10 %), sur les deux fonds.
+        test(`${name} : l'encre « Sauf » tient 4,5:1 sur ses lavis et se distingue du destructif`, () => {
+            const ink = theme.ui['--color-exclude'];
+            for (const base of ['--color-surface', '--color-surface-alt']) {
+                for (const share of [10, 16]) {
+                    const ground = mix(ink, share, theme.ui[base]);
+                    expect(contrast(ink, ground), `${name} ${base} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+            expect(deltaE(ink, theme.ui['--color-danger'])).toBeGreaterThanOrEqual(20);
         });
 
         test(`${name} : le texte tient 4,5:1 sur l'infobulle`, () => {

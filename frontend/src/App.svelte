@@ -646,7 +646,7 @@
 
     /* Visual cue while editing the "Except" (exclusion) checker structure. */
     .scrollable-content.exclude-structure-editing {
-        outline: 3px solid var(--color-danger);
+        outline: 3px solid var(--color-exclude);
         outline-offset: -3px;
     }
     .exclude-structure-badge {
@@ -654,8 +654,9 @@
         top: 6px;
         right: 10px;
         z-index: 5;
-        background: var(--color-danger);
-        color: var(--color-on-danger);
+        background: color-mix(in srgb, var(--color-exclude) 16%, var(--color-surface));
+        border: 1px solid var(--color-exclude);
+        color: var(--color-exclude);
         font-size: var(--font-size-small);
         font-weight: 700;
         letter-spacing: 0.06em;

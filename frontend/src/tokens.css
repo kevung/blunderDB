@@ -80,6 +80,7 @@
     --color-focus: #1976d2; /* the keyboard focus ring */
     --color-danger: #b3261e; /* destructive actions and validation errors — never Cancel */
     --color-on-danger: #ffffff; /* text on a --color-danger fill */
+    --color-exclude: #a3236b; /* the "Except" (exclusion) mode of the search, as ink, border and wash — never a fill; apart from --color-danger */
     --color-warning: #8a5a00; /* a caution, as text */
     --color-success: #2e7d32; /* a success, as text */
     --color-better: #1565c0; /* better than the reference, as text, always with ▲ */
