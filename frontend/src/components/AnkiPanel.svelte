@@ -1119,12 +1119,8 @@
         padding: 1px 6px;
         border-radius: 3px;
         font-weight: 500;
-        background: var(--color-surface-alt);
+        background: var(--color-surface);
         color: var(--color-text-muted);
-    }
-    .state-cram {
-        background: var(--color-primary);
-        color: var(--color-on-primary);
     }
 
     .review-body {
