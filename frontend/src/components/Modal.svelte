@@ -290,61 +290,77 @@
         cursor: not-allowed;
     }
 
+    /* The action buttons are washes, not fills: the accent mixed into the surface, so the row
+       of buttons stays in a narrow range of tones and the accent shows in the border and the
+       ink. Hover and press add points of accent (the danger wash stops at the hover step: its ink would fall under 4.5:1 beyond); the ink holds 4.5:1 in all three states,
+       which themes.test.js computes and primary-button-theme.spec.js measures per theme. */
     .modal-footer :global(button.primary) {
-        background-color: var(--color-text);
-        border-color: var(--color-text);
-        color: var(--color-surface);
-    }
-
-    .modal-footer :global(button.primary:hover:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-text) 80%, var(--color-surface));
-        border-color: color-mix(in srgb, var(--color-text) 80%, var(--color-surface));
-    }
-
-    /* Sous un schéma sombre, l'inversion ci-dessus donnait le seul aplat clair de la
-       fenêtre, posé sur la surface sombre : une tache plus qu'une action (suite de
-       l'issue 402). Le bouton principal y reste sombre, et c'est l'accent qui le distingue du
-       bouton neutre voisin — un fond teinté d'accent, un filet d'accent, l'encre du
-       thème. Survol et appui renforcent la teinte ; l'encre y tient au-dessus de
-       4,5:1 (repos, survol, appui), ce que themes.test.js calcule et que
-       primary-button-theme.spec.js mesure dans chaque thème. */
-    :global(:root[data-scheme='dark']) .modal-footer :global(button.primary) {
-        background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+        background-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
         border-color: var(--color-primary);
         color: var(--color-text);
     }
 
-    :global(:root[data-scheme='dark']) .modal-footer :global(button.primary:hover:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-surface));
+    .modal-footer :global(button.primary:hover:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
         border-color: var(--color-primary);
     }
 
+    .modal-footer :global(button.primary:active:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.primary) {
+        background-color: color-mix(in srgb, var(--color-primary) 26%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.primary:hover:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-surface));
+    }
+
     :global(:root[data-scheme='dark']) .modal-footer :global(button.primary:active:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-primary) 44%, var(--color-surface));
+        background-color: color-mix(in srgb, var(--color-primary) 42%, var(--color-surface));
     }
 
     /* Red belongs to what destroys (delete, forfeit, discard a match), never to Cancel, which
-       stays the neutral button. The hover leans towards the theme's ink, darker on a light theme
-       and lighter on a dark one; --color-on-danger keeps 4.5:1 on both. */
+       stays the neutral button. Same wash as the primary, in the danger colour, with its ink. */
     .modal-footer :global(button.danger) {
-        background-color: var(--color-danger);
+        background-color: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
         border-color: var(--color-danger);
-        color: var(--color-on-danger);
+        color: var(--color-danger);
+        font-weight: 600;
     }
 
-    /* Imprimable is black and white: a filled danger would match the filled primary but for its
-       label, so the destructive action is drawn in outline, bold and underlined instead. */
+    .modal-footer :global(button.danger:hover:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
+        border-color: var(--color-danger);
+    }
+
+    .modal-footer :global(button.danger:active:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.danger) {
+        background-color: color-mix(in srgb, var(--color-danger) 24%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.danger:hover:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface));
+    }
+
+    :global(:root[data-scheme='dark']) .modal-footer :global(button.danger:active:not(:disabled)) {
+        background-color: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface));
+    }
+
+    /* Imprimable is black and white: washes would barely show on paper, so the destructive
+       action is drawn in outline, bold and underlined instead. */
     :global(:root[data-theme='print']) .modal-footer :global(button.danger),
-    :global(:root[data-theme='print']) .modal-footer :global(button.danger:hover:not(:disabled)) {
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger:hover:not(:disabled)),
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger:active:not(:disabled)) {
         background-color: var(--color-surface);
         color: var(--color-danger);
         border-width: 2px;
         font-weight: 700;
         text-decoration: underline;
-    }
-    .modal-footer :global(button.danger:hover:not(:disabled)) {
-        background-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
-        border-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
     }
 
     .modal-close {

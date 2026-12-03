@@ -74,26 +74,17 @@
         z-index: 5;
     }
 
-    /* The finished move: a thin, still outline around both dice on the board's mark ink, with
-       the halo ink outside it so it reads over a light board and a dark one; a click validates. */
+    /* Nothing is drawn around the finished move: the played dice turning translucent says it
+       is ready. The button only keeps the click area over both dice, and Enter. */
     .dice-halo {
         position: absolute;
         transform: translate(-50%, -50%);
         box-sizing: border-box;
         padding: 0;
-        border: 1px solid var(--board-mark);
-        outline: 1px solid var(--board-mark-halo);
-        border-radius: 8px;
+        border: none;
         background: transparent;
-        opacity: 0.6;
         cursor: pointer;
         z-index: 4;
-        transition: opacity 0.15s;
-    }
-
-    .dice-halo:hover,
-    .dice-halo:focus-visible {
-        opacity: 1;
     }
 
     button:not(.dice-halo) {

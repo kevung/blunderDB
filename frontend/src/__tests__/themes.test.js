@@ -211,12 +211,19 @@ describe('encre des cartes, infobulle et liseré', () => {
             expect(contrast(theme.ui['--color-on-map'], theme.ui['--map-neutral'])).toBeGreaterThanOrEqual(4.5);
         });
 
-        // Le bouton principal des schémas sombres : fond teinté d'accent de 22, 34 et 44 %.
-        test(`${name} : l'encre du bouton principal tient 4,5:1 au repos, au survol et à l'appui`, () => {
-            if (theme.scheme !== 'dark') return;
-            for (const share of [22, 34, 44]) {
-                const ground = mix(theme.ui['--color-primary'], share, theme.ui['--color-surface']);
-                expect(contrast(theme.ui['--color-text'], ground), `${name} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+        // Les lavis des boutons principal et destructif : repos, survol, appui.
+        test(`${name} : l'encre des boutons principal et destructif tient 4,5:1 dans les trois états`, () => {
+            const dark = theme.scheme === 'dark';
+            const states = {
+                '--color-primary': dark ? [26, 34, 42] : [14, 22, 30],
+                '--color-danger': dark ? [24, 32, 32] : [12, 20, 20]
+            };
+            const ink = { '--color-primary': '--color-text', '--color-danger': '--color-danger' };
+            for (const [token, shares] of Object.entries(states)) {
+                for (const share of shares) {
+                    const ground = mix(theme.ui[token], share, theme.ui['--color-surface']);
+                    expect(contrast(theme.ui[ink[token]], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                }
             }
         });
 

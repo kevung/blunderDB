@@ -1182,9 +1182,14 @@
         padding: 4px 10px;
         border: 1px solid var(--color-danger);
         border-radius: 4px;
-        background: var(--color-danger);
-        color: var(--color-on-danger);
+        background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+        color: var(--color-danger);
+        font-weight: 600;
         cursor: pointer;
+    }
+
+    :global(:root[data-scheme='dark']) .danger-button {
+        background: color-mix(in srgb, var(--color-danger) 24%, var(--color-surface));
     }
 
     .setting-note {
