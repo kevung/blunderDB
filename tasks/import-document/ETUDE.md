@@ -48,8 +48,11 @@ disparu avec le correctif d'apprentissage), Jacoby 65 → 70, Woolsey 142 → 15
 autres livres identiques. Vus à l'œil (`sheet.py`) : OC 2019 153/153, Woolsey 15/15, Jacoby 5/5,
 Olsen 1/1 vrais plateaux (flèches et cercles d'annotation compris dans le cadre, plateau entier).
 Main (#1047, 8a882f338) fusionné dans la branche (conflit `read.go` : champs `inferred` et
-`numbered` gardés). Non-régression finale contre 8a882f338 : passes `avant8`/`apres8`
-(`drive8.sh`, worktree de base `blunderDB-detect-base`), en cours.
+`numbered` gardés). Non-régression finale contre 8a882f338 (passes `avant8`/`apres8`,
+`drive8.sh`) : sur les 18 livres de réglage, 0 diagramme perdu, 0 état changé, 0 position
+changée, 0 sûre perdue, 0 numérotation (`numbered`) changée ; gains identiques à `apres3`
+(Bagai ne lit toujours aucune numérotation : inchangé par cette branche). #1046 clos ; reste
+Robertie p. 39 (deux diagrammes fondus avec l'ombre de la reliure), non traité.
 
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
