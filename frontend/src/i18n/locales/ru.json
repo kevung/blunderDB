@@ -695,7 +695,8 @@
         "suggestQuiz": "Квиз",
         "suggestDefaultName": "Эталоны {date}",
         "browsePositions": "Просмотреть эти позиции",
-        "inThisCollection": "в этой коллекции"
+        "inThisCollection": "в этой коллекции",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "Добавить матч…",
@@ -3870,7 +3871,6 @@
             "apply": "Перечитать"
         },
         "title": "Импорт документа",
-        "reading": "Чтение документа…",
         "progress": "страница {page} / {pages} · диаграмм: {diagrams}",
         "progressPictures": "изображение {page} / {pages} · диаграмм: {diagrams}",
         "eta": "осталось {eta}",
@@ -3930,6 +3930,12 @@
         },
         "runCount": "Импорт ({n})",
         "left": "Осталось проверить: {n}",
-        "importedLeft": "Осталось проверить: {left}; отклонено: {rejected}"
+        "importedLeft": "Осталось проверить: {left}; отклонено: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "Чтение документа…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }

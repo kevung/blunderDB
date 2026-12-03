@@ -695,7 +695,8 @@
         "suggestQuiz": "Quiz",
         "suggestDefaultName": "References {date}",
         "browsePositions": "Browse these positions",
-        "inThisCollection": "in this collection"
+        "inThisCollection": "in this collection",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "Add match…",
@@ -3870,7 +3871,6 @@
             "apply": "Read again"
         },
         "title": "Import a document",
-        "reading": "Reading the document…",
         "progress": "page {page} / {pages} · {diagrams} diagrams",
         "progressPictures": "picture {page} / {pages} · {diagrams} diagrams",
         "eta": "{eta} left",
@@ -3930,6 +3930,12 @@
         },
         "runCount": "Import ({n})",
         "left": "Left to verify: {n}",
-        "importedLeft": "Left to verify: {left}; rejected: {rejected}"
+        "importedLeft": "Left to verify: {left}; rejected: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "Reading the document…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }

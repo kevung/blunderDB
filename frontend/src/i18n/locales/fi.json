@@ -695,7 +695,8 @@
         "suggestQuiz": "Visa",
         "suggestDefaultName": "Viitteet {date}",
         "browsePositions": "Selaa näitä asemia",
-        "inThisCollection": "tässä kokoelmassa"
+        "inThisCollection": "tässä kokoelmassa",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "Lisää ottelu…",
@@ -3870,7 +3871,6 @@
             "apply": "Lue uudelleen"
         },
         "title": "Tuo asiakirja",
-        "reading": "Luetaan asiakirjaa…",
         "progress": "sivu {page} / {pages} · {diagrams} kaaviota",
         "progressPictures": "kuva {page} / {pages} · {diagrams} kaaviota",
         "eta": "{eta} jäljellä",
@@ -3930,6 +3930,12 @@
         },
         "runCount": "Tuo ({n})",
         "left": "Tarkistettavana: {n}",
-        "importedLeft": "Tarkistettavana: {left}; hylätty: {rejected}"
+        "importedLeft": "Tarkistettavana: {left}; hylätty: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "Luetaan asiakirjaa…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }

@@ -695,7 +695,8 @@
         "suggestQuiz": "Κουίζ",
         "suggestDefaultName": "Αναφορές {date}",
         "browsePositions": "Περιήγηση σε αυτές τις θέσεις",
-        "inThisCollection": "σε αυτή τη συλλογή"
+        "inThisCollection": "σε αυτή τη συλλογή",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "Προσθήκη αγώνα…",
@@ -3870,7 +3871,6 @@
             "apply": "Νέα ανάγνωση"
         },
         "title": "Εισαγωγή εγγράφου",
-        "reading": "Ανάγνωση του εγγράφου…",
         "progress": "σελίδα {page} / {pages} · {diagrams} διαγράμματα",
         "progressPictures": "εικόνα {page} / {pages} · {diagrams} διαγράμματα",
         "eta": "απομένουν {eta}",
@@ -3930,6 +3930,12 @@
         },
         "runCount": "Εισαγωγή ({n})",
         "left": "Για έλεγχο: {n}",
-        "importedLeft": "Για έλεγχο: {left}· απορρίφθηκαν: {rejected}"
+        "importedLeft": "Για έλεγχο: {left}· απορρίφθηκαν: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "Ανάγνωση του εγγράφου…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }

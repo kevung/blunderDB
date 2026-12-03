@@ -695,7 +695,8 @@
         "suggestQuiz": "クイズ",
         "suggestDefaultName": "参照 {date}",
         "browsePositions": "これらの局面を表示",
-        "inThisCollection": "このコレクションに含む"
+        "inThisCollection": "このコレクションに含む",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "マッチを追加…",
@@ -3870,7 +3871,6 @@
             "apply": "読み直す"
         },
         "title": "文書を取り込む",
-        "reading": "文書を読み取っています…",
         "progress": "{page} / {pages} ページ · 図 {diagrams} 件",
         "progressPictures": "画像 {page} / {pages} · 図 {diagrams} 件",
         "eta": "残り {eta}",
@@ -3930,6 +3930,12 @@
         },
         "runCount": "インポート ({n})",
         "left": "未確認: {n}",
-        "importedLeft": "未確認: {left}、却下: {rejected}"
+        "importedLeft": "未確認: {left}、却下: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "文書を読み取っています…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }
