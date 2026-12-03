@@ -3345,6 +3345,8 @@
         "resume": "Fortsetzen",
         "conflict": "Das Duell wurde anderswo geändert: hier ist sein aktueller Stand, nichts wurde gespielt.",
         "refused": "Abgelehnt: {error}",
+        "noDatabase": "Öffnen oder erstellen Sie eine Datenbank, um zu spielen: Das Duell wird darin gespeichert.",
+        "busy": "Das Duell wartet noch auf eine Antwort: bitte warten.",
         "discarded": "Match abgebrochen: nichts davon wird gespeichert.",
         "ended": "Duell beendet: Match {id} gespeichert, Analyse gestartet.",
         "endedOnTime": "Duell auf Zeit verloren: Match {id} gespeichert, Analyse gestartet.",

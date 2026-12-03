@@ -246,6 +246,29 @@ describe('DuelPanel: the start', () => {
         expect(/** @type {any} */ (startDuel).mock.calls[0][0]).toMatchObject({ reroll: true, afterCube: true, start: 'board' });
     });
 
+    test('without a library, Jouer stays pressable and its tooltip says why', async () => {
+        databasePathStore.set('');
+        const { container } = render(DuelPanel);
+        await tick();
+        const play = /** @type {HTMLButtonElement} */ (must(container.querySelector('[data-testid="duel-play"]')));
+        expect(play.disabled).toBe(false);
+        expect(play.title).not.toBe('');
+        await fireEvent.click(play);
+        expect(startDuel).toHaveBeenCalledTimes(1);
+    });
+
+    test('a time off the field step still plays: the form is clamped, not refused by the webview', async () => {
+        const { container } = render(DuelPanel);
+        await tick();
+        await tick();
+        await choose(must(container.querySelector('[data-testid="duel-cadence"]')), 'speed');
+        const minutes = /** @type {HTMLInputElement} */ (must(container.querySelector('[data-testid="duel-minutes"]')));
+        await fireEvent.input(minutes, { target: { value: '1.25' } });
+        expect(/** @type {HTMLFormElement} */ (must(container.querySelector('#duel-form'))).checkValidity()).toBe(false);
+        await fireEvent.click(must(container.querySelector('[data-testid="duel-play"]')));
+        expect(startDuel).toHaveBeenCalledTimes(1);
+    });
+
     test('a single game is played as ticked', async () => {
         const { container } = render(DuelPanel);
         await tick();

@@ -25,6 +25,7 @@ import { pipcountVisibleStore, showPipcountStore, duelPipcountHiddenStore } from
 import { togglePipcount } from '../services/tabToggles.js';
 import { startDuel, resumeDuel, suspendDuel } from '../services/duelService.js';
 import { DEFAULT_FORM } from '../services/duel.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 
 const state = {
     id: 1,
@@ -36,6 +37,7 @@ const state = {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    databasePathStore.set('/tmp/lib.db');
     showPipcountStore.set(true);
     duelPipcountHiddenStore.set(false);
 });

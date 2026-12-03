@@ -215,13 +215,18 @@
                 </select>
             </span>
             {#snippet actions()}
-                <button type="submit" form="duel-form" class="launch" data-testid="duel-play" disabled={!$databasePathStore}><span aria-hidden="true">▶</span> <span>{$t('duel.play')}</span></button>
+                <button type="submit" form="duel-form" class="launch" data-testid="duel-play" title={$databasePathStore ? undefined : $t('duel.noDatabase')}
+                    ><span aria-hidden="true">▶</span> <span>{$t('duel.play')}</span></button
+                >
             {/snippet}
         </PanelHeader>
 
         <div class="body launcher">
+            <!-- novalidate: a number out of its bounds is clamped by the form's normalisation; the
+                 webview's own refusal may show no bubble and leave Jouer mute. -->
             <form
                 id="duel-form"
+                novalidate
                 onsubmit={(e) => {
                     e.preventDefault();
                     play();
