@@ -41,6 +41,8 @@ var ErrDuelNeedsLibrary = errors.New("no database is open: a Duel is recorded on
 
 var errNoLibrary = errors.New("no database is currently open")
 
+var errLibrarySwitching = errors.New("a database is being opened: play once it is")
+
 // duelService returns the Arbiter over store, made on first use. Caller holds
 // d.mu and duelMu; lock ORDER mu -> duelMu, and forgetDuels takes duelMu
 // alone before mu.
@@ -94,6 +96,16 @@ func (d *Database) duelScratchStore(create bool) (storage.Storage, error) {
 func (d *Database) withDuels(create bool, fn func(svc *duel.Service, scratch bool) error) error {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
+	// Between forgetDuels and the library coming in, d.db is still nil: a
+	// scratch library made then would outlive the switch beside it.
+	if create && d.db == nil {
+		d.cancelMu.Lock()
+		switching := d.replacing
+		d.cancelMu.Unlock()
+		if switching {
+			return errLibrarySwitching
+		}
+	}
 	d.duelMu.Lock()
 	store, scratch := d.store, false
 	if d.db == nil || d.store == nil {
@@ -158,7 +170,10 @@ func (d *Database) ListDuels() ([]duel.Summary, error) {
 // With no library open, the Duel is played and thrown away at its end: one
 // asked to be recorded is refused with ErrDuelNeedsLibrary.
 func (d *Database) CreateDuel(set duel.Settings) (*DuelState, error) {
-	st, err := d.duelState(0, set.DiscardAtEnd, func(ctx context.Context, svc *duel.Service, _ bool) (*duel.State, error) {
+	st, err := d.duelState(0, set.DiscardAtEnd, func(ctx context.Context, svc *duel.Service, scratch bool) (*duel.State, error) {
+		if scratch && !set.DiscardAtEnd {
+			return nil, ErrDuelNeedsLibrary
+		}
 		st, err := svc.Create(ctx, "", set)
 		if err == nil {
 			err = d.takeBoard(ctx, svc, st)
