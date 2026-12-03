@@ -309,3 +309,31 @@ for c in (0, 3):
                 parts.append(f"{mu:+.1f} [{mu-1.96*se:+.1f}, {mu+1.96*se:+.1f}]")
             print(f"{CATS[c]} | {PR_LAB[b]} | {CB_LAB[cbi]} | A {parts[0]} | B {parts[1]}")
 
+
+# The window an Eval panel could show: the responder's error rate as a
+# function of the take margin |DT-DP| and his PR, so that an off-book double
+# pays when its cost is below P(error) x margin. Compared between the doubling
+# categories with the same margin, to check the rate is a property of the
+# response, not of the double.
+print("\n## fenêtre : P(réponse fautive) par marge de prise |DT-DP| x PR ; seuil de rentabilité = P x marge (mp)")
+TM = np.array([0, 50, 100, 200, 400, 1e9])
+TM_LAB = ["<50", "50-100", "100-200", "200-400", ">=400"]
+tmb = np.digitize(swing, TM[1:-1])
+for lab, cats in (("prise juste, passe fautive [ND+DT]", (0, 1)), ("passe juste, prise fautive [DP+TG]", (2, 3))):
+    print(f"### {lab}")
+    for b in range(5):
+        cells_ = []
+        for t in range(5):
+            m = (resp == 1) & np.isin(cat, cats) & (prb == b) & (tmb == t)
+            p, lo, hi = wilson(y[m].sum(), m.sum())
+            be = p * swing[m].mean() if m.sum() else np.nan
+            cells_.append(f"{TM_LAB[t]}: {100*p:.1f} % [{100*lo:.1f}-{100*hi:.1f}] n={m.sum()} seuil={be:.0f}")
+        print(f"{PR_LAB[b]} | " + " | ".join(cells_))
+print("### même marge, catégorie du double différente (tous PR) : ND contre DT, TG contre DP")
+for t in range(5):
+    parts = []
+    for c in range(4):
+        m = (resp == 1) & (cat == c) & (tmb == t)
+        p, lo, hi = wilson(y[m].sum(), m.sum())
+        parts.append(f"{CATS[c]} {100*p:.1f} % [{100*lo:.1f}-{100*hi:.1f}] n={m.sum()}")
+    print(f"{TM_LAB[t]} | " + " | ".join(parts))
