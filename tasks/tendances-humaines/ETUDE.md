@@ -5,7 +5,13 @@ sorties brutes `resultats_videau.txt` et `resultats_pions.txt` à côté de ce f
 
 ## REPRISE
 
-- État : **étude terminée** (Q1 à Q4 calculées, répliquées, verdict rédigé ci-dessous).
+- État : **contre-expertise en cours** (branche `docs/tendances-humaines-2`). Points à corriger :
+  exposition recalculée à coût < 25 mp par l'outil ; gradient refait avec un PR pions seul ;
+  taux par fenêtre de double ; IC et réplication par joueur (Q2, Q3, PR ≥ 10) et effectif de
+  joueurs par tranche ; sélection des doubles dans la recommandation ; deux erreurs de texte.
+  Copie de travail : `~/src/bench-scale/tendances2/` (à supprimer à la fin).
+  Fait : outils modifiés (`prepare.py` : PR pions et identifiant de joueur ; `analyse.py` :
+  section « contre-expertise »). Reste : relancer, reporter les chiffres, verdict.
 - Chaîne reproductible, sur une COPIE de `~/src/bench-scale/bmab-europe.db` (jamais l'original) :
   1. agrégats SQL `pr_seat.csv` (erreurs par match × siège, sémantique `countedExpr`) et
      `chk_class.csv` (pions par match × siège × phase × plan de jeu) — requêtes en annexe ;

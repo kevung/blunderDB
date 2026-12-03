@@ -286,12 +286,25 @@ for lab, sel in (("PR>=7.5", prb >= 3), ("PR<5.5", prb <= 1)):
     for x, s2 in zip(rr, ss):
         print(f"{lab} | {x[0]} | n={x[1]} | passe fautive {100*x[2]:.1f} % | gain {x[3]:+.1f} [{x[3]-1.96*x[4]:+.1f}, {x[3]+1.96*x[4]:+.1f}] | {'oui' if s2 else 'non'}")
 
-# Exposure: how often such an opportunity arises, per match and seat.
+# Exposure: how often an off-book double costing under 25 mp arises, per
+# player and per match, and what it is worth against each responder band, in
+# mp and in PR points (PR = 0.5 x mp per counted decision of the seat).
 dbl_rows = resp == 0
 nm = len(np.unique(g["match"]))
-opp_nd = (dbl_rows & (cat == 0) & (cost < 50)).sum() / (2 * nm)
-opp_tg = (dbl_rows & (cat == 3) & (cost < 50)).sum() / (2 * nm)
-print(f"\nexposition : positions ND close à coût < 50 mp par joueur et par match : {opp_nd:.2f} ; TG à coût < 50 mp : {opp_tg:.2f}")
+opp_nd = (dbl_rows & (cat == 0) & (cost < 25)).sum() / (2 * nm)
+opp_tg = (dbl_rows & (cat == 3) & (cost < 25)).sum() / (2 * nm)
+import csv as _csv
+with open(f"{out}/pr_seat.csv") as _f:
+    _n = [int(x["n_chk"]) + int(x["n_cube"]) for x in _csv.DictReader(_f)]
+dec_per_seat = float(np.mean(_n))
+print(f"\nexposition : positions ND close à coût < 25 mp par joueur et par match : {opp_nd:.2f} ;"
+      f" TG à coût < 25 mp : {opp_tg:.2f} ; décisions comptées par siège : {dec_per_seat:.1f}")
+for b in range(5):
+    gn_ = G[r & (cat == 0) & (prb == b) & (cost < 25)].mean()
+    gt_ = G[r & (cat == 3) & (prb == b) & (cost < 25)].mean()
+    tot_ = opp_nd * gn_ + opp_tg * gt_
+    print(f"  répondant {PR_LAB[b]} : ND<25 {gn_:+.1f} x {opp_nd:.2f} + TG<25 {gt_:+.1f} x {opp_tg:.2f}"
+          f" = {tot_:+.1f} mp/match = {0.5*tot_/dec_per_seat:+.2f} point de PR")
 
 # Replication of the Q3 cells: the same table on each half of the matches.
 print("\n### réplication Q3 (moitiés A/B par match) : gain [IC] sur chaque moitié")
@@ -337,3 +350,138 @@ for t in range(5):
         p, lo, hi = wilson(y[m].sum(), m.sum())
         parts.append(f"{CATS[c]} {100*p:.1f} % [{100*lo:.1f}-{100*hi:.1f}] n={m.sum()}")
     print(f"{TM_LAB[t]} | " + " | ".join(parts))
+
+# ================================================================ contre-expertise
+pid = g["pid"].astype(np.int64)
+print("\n## Joueurs par tranche de PR (décideurs distincts)")
+for b in range(5):
+    m = prb == b
+    print(f"{PR_LAB[b]} : {len(np.unique(pid[m]))} joueurs, {m.sum()} décisions")
+
+# 1. The level gradient with a checker-only PR, which counts no cube error.
+prc = g["pr_other_chk"]
+okc = np.isfinite(prc)
+prbc = np.digitize(np.where(okc, prc, 0), PRB)
+print("\n## Gradient du niveau avec un PR PIONS seul (hors match), marge 20-100 mp")
+for b in range(5):
+    m = okc & (prbc == b)
+    print(f"{PR_LAB[b]} pions : {len(np.unique(pid[m]))} joueurs")
+for gi, gn in enumerate(GROUPS):
+    row = []
+    for b in range(5):
+        m = okc & (group == gi) & (prbc == b) & np.isin(mb, [1, 2])
+        p, lo, hi = wilson(y[m].sum(), m.sum())
+        row.append(f"{100*p:5.1f} [{100*lo:4.1f}-{100*hi:4.1f}] n={m.sum()}")
+    print(f"{gn:34s} " + " | ".join(row))
+
+# 2. Doubling windows: a run of consecutive D/T or D/P decisions of one player
+# in one game at one cube value counts once. Rates: the first position of the
+# window missed, and the whole window missed (never doubled inside it).
+print("\n## Doubles manqués par fenêtre (suite de positions D/T ou D/P consécutives, même partie, même videau)")
+idx = np.where(resp == 0)[0]
+o = np.lexsort((g["move"][idx], g["cube"][idx], g["player"][idx], g["game"][idx]))
+idx = idx[o]
+win_first, win_all, win_prb, win_prbc, win_ok, win_len, win_pid = [], [], [], [], [], [], []
+i = 0
+L = len(idx)
+while i < L:
+    a = idx[i]
+    if cat[a] not in (1, 2):
+        i += 1
+        continue
+    j = i
+    while (j + 1 < L and cat[idx[j + 1]] in (1, 2)
+           and g["game"][idx[j + 1]] == g["game"][a] and g["player"][idx[j + 1]] == g["player"][a]
+           and g["cube"][idx[j + 1]] == g["cube"][a]):
+        j += 1
+    run = idx[i:j + 1]
+    win_first.append(act[a] == 0)
+    win_all.append(not act[run].any())
+    win_prb.append(prb[a])
+    win_prbc.append(prbc[a])
+    win_ok.append(okc[a])
+    win_len.append(len(run))
+    win_pid.append(pid[a])
+    i = j + 1
+wf, wa, wp, wpc, wo, wl = map(np.asarray, (win_first, win_all, win_prb, win_prbc, win_ok, win_len))
+print(f"fenêtres : {len(wf)} ; positions D/T+D/P : {wl.sum()} ; longueur moyenne {wl.mean():.2f}")
+for lab, band, okm in (("PR total", wp, np.ones(len(wf), bool)), ("PR pions", wpc, wo)):
+    row1, row2 = [], []
+    for b in range(5):
+        m = okm & (band == b)
+        p1, l1, h1 = wilson(wf[m].sum(), m.sum())
+        p2, l2, h2 = wilson(wa[m].sum(), m.sum())
+        row1.append(f"{100*p1:.1f} [{100*l1:.1f}-{100*h1:.1f}]")
+        row2.append(f"{100*p2:.1f} [{100*l2:.1f}-{100*h2:.1f}] n={m.sum()}")
+    print(f"{lab} | 1re position manquée | " + " | ".join(row1))
+    print(f"{lab} | fenêtre entière manquée | " + " | ".join(row2))
+
+# 3. Player-clustered inference. A player contributes many decisions, so the
+# independent-decision variance understates the error: the cell test uses the
+# cluster variance sum_p (O_p - E_p)^2, and replication splits the halves by
+# player instead of by match.
+print("\n## Q2 avec variance par joueur et moitiés coupées par joueur")
+phalf = (pid * 2654435761 % 1000) < 500
+
+
+def cell_tests_cl(mask, MIN_N=200, MIN_E=10):
+    k = key(group, prb, sc, pcl)
+    kk = k[mask]
+    u, inv = np.unique(kk, return_inverse=True)
+    n = np.bincount(inv, minlength=len(u))
+    O = np.bincount(inv, weights=y[mask].astype(float), minlength=len(u))
+    E = np.bincount(inv, weights=p_all[mask], minlength=len(u))
+    # per (cell, player) residual sums
+    cp = inv.astype(np.int64) * (pid.max() + 1) + pid[mask]
+    uc, ic = np.unique(cp, return_inverse=True)
+    res = np.bincount(ic, weights=(y[mask] - p_all[mask]), minlength=len(uc))
+    cell_of = uc // (pid.max() + 1)
+    V = np.bincount(cell_of, weights=res ** 2, minlength=len(u))
+    npl = np.bincount(cell_of, minlength=len(u))
+    ok = (n >= MIN_N) & (E >= MIN_E) & (npl >= 20)
+    z = (O - E) / np.sqrt(np.maximum(V, 1e-9))
+    pv = 2 * norm.sf(np.abs(z))
+    return u[ok], n[ok], O[ok], E[ok], npl[ok], z[ok], pv[ok]
+
+
+u, n, O, E, npl, z, pv = cell_tests_cl(np.ones(N, bool))
+sig = bh(pv)
+print(f"cases testées (n>=200, attendu>=10, >=20 joueurs) : {len(u)} ; BH 5 % : {sig.sum()} ;"
+      f" Bonferroni : {(pv < 0.05/len(u)).sum()}")
+ut, nt, Ot, Et, nplt, zt, pvt = cell_tests_cl(phalf)
+sigt = bh(pvt)
+uv, nv, Ov, Ev, nplv, zv, pvv = cell_tests_cl(~phalf, MIN_N=100, MIN_E=5)
+pos_ = {kk: i for i, kk in enumerate(uv)}
+rep_p = np.array([norm.sf(zv[pos_[kk]] * np.sign(zz)) for kk, zz in zip(ut[sigt], zt[sigt]) if kk in pos_])
+print(f"réplication par joueurs : {sigt.sum()} cases découvertes sur les joueurs A, {len(rep_p)} mesurables sur"
+      f" les joueurs B, {bh(rep_p).sum() if len(rep_p) else 0} confirmées (même sens, BH 5 %)")
+
+print("\n## Q3 avec IC par joueur (répondant) et moitiés coupées par joueur")
+print("catégorie | PR répondant | coût | n | répondants | gain [IC joueur 95 %] | > 0 BH | moitié A | moitié B")
+rows_cl = []
+for c in (0, 3):
+    for b in range(5):
+        for cbi in range(4):
+            m = r & (cat == c) & (prb == b) & (cb == cbi)
+            if m.sum() < 200:
+                continue
+            mu = G[m].mean()
+            up, ip = np.unique(pid[m], return_inverse=True)
+            sres = np.bincount(ip, weights=G[m] - mu)
+            se = np.sqrt((sres ** 2).sum()) / m.sum()
+            halves = []
+            for h in (phalf, ~phalf):
+                mh = m & h
+                if mh.sum() < 100:
+                    halves.append("n<100")
+                    continue
+                muh = G[mh].mean()
+                uh, ih = np.unique(pid[mh], return_inverse=True)
+                seh = np.sqrt((np.bincount(ih, weights=G[mh] - muh) ** 2).sum()) / mh.sum()
+                halves.append(f"{muh:+.1f} [{muh-1.96*seh:+.1f}, {muh+1.96*seh:+.1f}]")
+            rows_cl.append((CATS[c], PR_LAB[b], CB_LAB[cbi], m.sum(), len(up), mu, se, halves))
+pvc = np.array([norm.sf(x[5] / x[6]) for x in rows_cl])
+sigc = bh(pvc)
+for x, s_ in zip(rows_cl, sigc):
+    print(f"{x[0]} | {x[1]} | {x[2]} | {x[3]} | {x[4]} | {x[5]:+.1f} [{x[5]-1.96*x[6]:+.1f}, {x[5]+1.96*x[6]:+.1f}]"
+          f" | {'oui' if s_ else 'non'} | {x[7][0]} | {x[7][1]}")
