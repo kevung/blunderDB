@@ -504,9 +504,9 @@
     }
 
     .use-btn:hover {
-        background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
-        border-color: var(--color-success);
-        color: var(--color-success);
+        background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+        border-color: var(--color-primary);
+        color: var(--color-text);
     }
 
     .state-msg {
