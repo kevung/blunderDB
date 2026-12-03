@@ -1380,7 +1380,9 @@ const (
 	// TypeAcePoint, TypeBlitz and TypePrimeVsPrime are no longer produced:
 	// their rules named the wrong plan too often to be kept (the classifier
 	// says why). They keep their values and tokens so a stored row or a saved
-	// filter still reads, until `blunderdb repair` relabels the rows.
+	// filter still reads, until the relabelling pass rewrites the rows: when a
+	// library labelled by older rules is opened or served, or by `blunderdb
+	// repair`.
 	TypeAcePoint
 	TypeBlitz
 	TypePrimeVsPrime

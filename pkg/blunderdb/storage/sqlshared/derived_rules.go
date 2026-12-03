@@ -111,14 +111,20 @@ func FinishGameTypeRules(ctx context.Context, db Execer, changed bool) error {
 				return errf(tx, "invalidate match stats", err)
 			}
 		}
-		if _, err := tx.Exec(ctx,
-			`INSERT INTO metadata (key, value) VALUES (?, ?)
-			 ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-			GameTypeRulesKey, engine.GameTypeRulesVersion); err != nil {
-			return errf(tx, "record the plan-of-play rules", err)
-		}
-		return nil
+		return recordGameTypeRules(ctx, tx)
 	})
+}
+
+// recordGameTypeRules writes this binary's rules as the ones the stored
+// labels agree with.
+func recordGameTypeRules(ctx context.Context, tx Execer) error {
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO metadata (key, value) VALUES (?, ?)
+		 ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+		GameTypeRulesKey, engine.GameTypeRulesVersion); err != nil {
+		return errf(tx, "record the plan-of-play rules", err)
+	}
+	return nil
 }
 
 // ReclassifyStaleGameTypes relabels every position when the stored plans of

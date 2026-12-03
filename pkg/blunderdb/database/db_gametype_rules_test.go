@@ -103,3 +103,20 @@ func TestSetup_NewLibraryHasCurrentRules(t *testing.T) {
 		t.Fatal("a new library starts a background pass")
 	}
 }
+
+// TestRepair_RecordsCurrentRules: repair relabels the whole library, so it
+// records the rules even when no row had to change.
+func TestRepair_RecordsCurrentRules(t *testing.T) {
+	d := NewDatabase()
+	if err := d.SetupDatabase(filepath.Join(tempDir(t), "repair.db")); err != nil {
+		t.Fatal(err)
+	}
+	closeOnCleanup(t, d)
+	if _, err := d.db.Exec(`UPDATE metadata SET value = 'heuristique_v1' WHERE key = ?`, sqlshared.GameTypeRulesKey); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.RepairGamePhases(); err != nil {
+		t.Fatal(err)
+	}
+	assertCurrentGameTypes(t, d)
+}
