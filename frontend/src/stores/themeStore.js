@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import { GetTheme, SaveTheme } from '../../wailsjs/go/main/Config.js';
 import { applyThemeTokens, applyMarkTokens, marksForBoard, THEMES, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
 import { applyBoardPalette, boardColorsStore } from './boardColorsStore.js';
-import { setBoardMarks, setBoardNumbers } from '../utils/boardScene.js';
+import { setBoardMarks, setPageInk } from '../utils/boardScene.js';
 import { logger } from '../utils/logger.js';
 
 // Le thème nommé courant. `system` par défaut : un outil
@@ -18,7 +18,7 @@ export const themeStore = writable(THEME_SYSTEM);
 export function applyTheme(name, { withBoard = true } = {}) {
     const theme = applyThemeTokens(name);
     themeMarks = theme.marks;
-    themeNumbers = theme.ui['--color-text'];
+    themePageInk = theme.ui['--color-text'];
     if (withBoard) applyBoardPalette(theme.board);
     syncBoardMarks();
 }
@@ -30,7 +30,7 @@ export function applyTheme(name, { withBoard = true } = {}) {
 export const boardMarksStore = writable(THEMES.light.marks);
 
 // L'encre des numéros de points, posés sur la page : celle du texte du thème, jamais la palette.
-let themeNumbers = THEMES.light.ui['--color-text'];
+let themePageInk = THEMES.light.ui['--color-text'];
 
 /** @type {import('../utils/themes.js').BoardMarks} */
 let themeMarks = THEMES.light.marks;
@@ -40,7 +40,7 @@ let themeMarks = THEMES.light.marks;
 function syncBoardMarks() {
     const marks = marksForBoard(themeMarks, get(boardColorsStore));
     setBoardMarks(marks);
-    setBoardNumbers(themeNumbers);
+    setPageInk(themePageInk);
     if (typeof document !== 'undefined') applyMarkTokens(marks);
     boardMarksStore.set(marks);
 }

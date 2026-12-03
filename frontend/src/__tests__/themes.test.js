@@ -10,7 +10,7 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard, readableInk } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
-import { BOARD_BACKGROUND, BOARD_NUMBERS_INK } from '../services/boardSnapshot.js';
+import { BOARD_BACKGROUND, BOARD_PAGE_INK } from '../services/boardSnapshot.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,7 @@ describe('les thèmes nommés', () => {
         for (const [name, theme] of Object.entries(THEMES)) {
             expect(ratio(theme.ui['--color-text'], theme.ui['--color-page']), name).toBeGreaterThanOrEqual(4.5);
         }
-        expect(ratio(BOARD_NUMBERS_INK, BOARD_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(BOARD_PAGE_INK, BOARD_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
     });
 
     test('la barre et le contour des thèmes suivent le fond et la bordure', () => {

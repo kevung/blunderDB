@@ -8,8 +8,11 @@
 import { computePipCount } from './boardGeometry.js';
 import { THEMES, readableInk } from './themes.js';
 
-/** La classe des numéros de points, pour qu'un export les repeigne sur son propre fond. */
-export const NUMBER_CLASS = 'board-number';
+/**
+ * La classe de tout texte posé sur la page autour du plateau (numéros de points, comptes de pips,
+ * pions sortis, scores), pour qu'un export les repeigne à l'encre de son propre fond.
+ */
+export const PAGE_TEXT_CLASS = 'board-page-text';
 
 /** @typedef {import('./boardGeometry.js').BoardMetrics} BoardMetrics */
 /** @typedef {import('./boardGeometry.js').BoardPosition} BoardPosition */
@@ -188,8 +191,7 @@ export function drawLabels(two, geom, cfg, flip) {
         t.size = size;
         t.alignment = 'center';
         t.baseline = bottom ? 'top' : 'middle';
-        t.fill = cfg.numbers ?? boardNumbers;
-        t.className = NUMBER_CLASS;
+        onPage(t, cfg);
     }
 }
 
@@ -366,6 +368,7 @@ export function drawDoublingCube(two, geom, cfg, position, offered) {
     text.size = Math.min(fittedTextSize([face], box.size, 34), 0.8 * box.size);
     text.alignment = 'center';
     text.baseline = 'middle';
+    text.fill = readableInk(cfg.cube.fill);
     text.translation.set(box.x, box.y + 0.05 * box.size); // optically centred
     return box;
 }
@@ -446,17 +449,19 @@ export function sideLabelSize(geom, contents) {
 
 /**
  * @param {Surface} two
+ * @param {{ pageInk?: string }} cfg
  * @param {string} content
  * @param {number} x
  * @param {number} y
  * @param {number} [size]
  */
-function boldText(two, content, x, y, size = LABEL_MAX_SIZE) {
+function boldText(two, cfg, content, x, y, size = LABEL_MAX_SIZE) {
     const t = two.makeText(content, x, y);
     t.size = size;
     t.alignment = 'center';
     t.baseline = 'middle';
     t.weight = 'bold';
+    onPage(t, cfg);
     return t;
 }
 
@@ -465,17 +470,18 @@ function boldText(two, content, x, y, size = LABEL_MAX_SIZE) {
  *
  * @param {Surface} two
  * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
  * @param {BoardPosition} position
  * @param {SceneText} [text]
  */
-export function drawPipCounts(two, geom, position, text = defaultSceneText) {
+export function drawPipCounts(two, geom, cfg, position, text = defaultSceneText) {
     const { pipCount1, pipCount2 } = computePipCount(position);
     const { originX, originY, boardWidth, boardHeight, checkerSize } = geom;
     const x = originX - boardWidth / 2 - 1.2 * checkerSize;
     const labels = [text('pip', { n: pipCount1 }), text('pip', { n: pipCount2 })];
     const size = sideLabelSize(geom, labels);
-    boldText(two, labels[0], x, originY + boardHeight / 2 + 0.2 * checkerSize, size);
-    boldText(two, labels[1], x, originY - boardHeight / 2 - 0.2 * checkerSize, size);
+    boldText(two, cfg, labels[0], x, originY + boardHeight / 2 + 0.2 * checkerSize, size);
+    boldText(two, cfg, labels[1], x, originY - boardHeight / 2 - 0.2 * checkerSize, size);
 }
 
 /**
@@ -526,6 +532,7 @@ export function drawBearoff(two, geom, cfg, position, text = defaultSceneText) {
         t.size = size;
         t.alignment = 'center';
         t.baseline = 'middle';
+        onPage(t, cfg);
     }
 }
 
@@ -644,8 +651,8 @@ export function drawScores(two, geom, cfg, position, text = defaultSceneText) {
     const size = sideLabelSize(geom, [...lines, text('crawford')]);
     for (const [i, y] of [side.score1Y, side.score2Y].entries()) {
         const score = position.score[i];
-        boldText(two, lines[i], side.scoreX, y - (score === 0 ? size / 2 : 0), size);
-        if (score === 0) boldText(two, text('crawford'), side.scoreX, y + size / 2, size);
+        boldText(two, cfg, lines[i], side.scoreX, y - (score === 0 ? size / 2 : 0), size);
+        if (score === 0) boldText(two, cfg, text('crawford'), side.scoreX, y + size / 2, size);
     }
 }
 
@@ -731,14 +738,24 @@ export const ARROW_COLORS = Object.freeze({
 export const ILLEGAL_ARROW_COLOR = THEMES.light.marks.illegal;
 
 /**
- * L'encre des numéros de points sur le plateau affiché : ils sont posés sur la page, pas sur le
- * plateau. Un rendu hors écran qui peint son propre fond la remplace par `cfg.numbers`.
+ * L'encre des textes posés sur la page autour du plateau affiché, pas sur le plateau : celle du
+ * thème. Un rendu hors écran qui peint son propre fond la remplace par `cfg.pageInk`.
  */
-let boardNumbers = THEMES.light.ui['--color-text'];
+let pageInk = THEMES.light.ui['--color-text'];
+
+/**
+ * Habille un texte posé hors du plateau : l'encre de la page, et la classe qu'un export repeint.
+ * @param {{ fill: string, className: string }} t
+ * @param {{ pageInk?: string }} cfg
+ */
+function onPage(t, cfg) {
+    t.fill = cfg.pageInk ?? pageInk;
+    t.className = PAGE_TEXT_CLASS;
+}
 
 /** @param {string} ink */
-export function setBoardNumbers(ink) {
-    boardNumbers = ink;
+export function setPageInk(ink) {
+    pageInk = ink;
 }
 
 /** @typedef {import('./themes.js').BoardMarks} BoardMarks */
@@ -886,7 +903,7 @@ export function drawDynamicScene(two, geom, cfg, position, opts = {}) {
     const box = drawDoublingCube(two, geom, cfg, position, !!opts.offeredCube);
     drawCheckers(two, geom, cfg, position);
     drawBearoff(two, geom, cfg, position, opts.text);
-    if (opts.showPipcount) drawPipCounts(two, geom, position, opts.text);
+    if (opts.showPipcount) drawPipCounts(two, geom, cfg, position, opts.text);
     drawDice(two, geom, cfg, position, opts.diceUsed ?? null);
     drawScores(two, geom, cfg, position, opts.text);
     if (opts.arrows) drawMoveArrows(two, geom, cfg, position, opts.arrows.moves, opts.arrows.tone);

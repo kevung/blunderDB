@@ -1,7 +1,7 @@
 import { tMsg, translate } from '../i18n';
 import { get } from 'svelte/store';
 import { CopyImageToClipboard, GnubgID, ArkID, SaveBoardImageDialog, SaveBoardSVG, SaveBoardPNG } from '../../wailsjs/go/gui/App.js';
-import { snapshotBoardSVG, svgToCanvas, snapshotToPNGBase64, boardImageFilename, logSnapshotFailure } from './boardSnapshot.js';
+import { BOARD_BACKGROUND, snapshotBoardSVG, svgToCanvas, snapshotToPNGBase64, boardImageFilename, logSnapshotFailure } from './boardSnapshot.js';
 import { ClipboardSetText } from '../../wailsjs/runtime/runtime.js';
 
 import { positionStore, clipboardPositionStore } from '../stores/positionStore.js';
@@ -14,7 +14,6 @@ import { logger } from '../utils/logger.js';
 import { cubeDecision, cubeTurnability, isMoneyPosition } from '../utils/cubeDecision.js';
 import { cubeRows, cubeInfoRows, cubeFactRows, checkerRows } from '../utils/analysisRows.js';
 import { playedMovePredicate, playedCubeActionPredicate } from '../utils/playedMarks.js';
-import { THEMES } from '../utils/themes.js';
 import { STRIP, INK, splitWidth, paintTable } from '../utils/canvasTable.js';
 
 /** @typedef {{ xgid: string, analysisType: string, analysisEngineVersion: string, doublingCubeAnalysis: import('../../wailsjs/go/models.js').domain.DoublingCubeAnalysis, checkerAnalysis: { moves: import('../../wailsjs/go/models.js').domain.CheckerMove[] } }} PanelAnalysis */
@@ -280,45 +279,14 @@ export async function copyBoardWithAnalysisImage({ moves: only = [] } = {}) {
             return;
         }
 
-        const svgWidth = parseInt(svgEl.getAttribute('width') ?? '') || svgEl.clientWidth;
-        const svgHeight = parseInt(svgEl.getAttribute('height') ?? '') || svgEl.clientHeight;
-
-        const clonedSvg = /** @type {SVGSVGElement} */ (svgEl.cloneNode(true));
-        clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        clonedSvg.setAttribute('width', String(svgWidth));
-        clonedSvg.setAttribute('height', String(svgHeight));
-        const origElements = svgEl.querySelectorAll('*');
-        const clonedElements = clonedSvg.querySelectorAll('*');
-        const styleProps = [
-            'fill',
-            'stroke',
-            'stroke-width',
-            'stroke-linecap',
-            'stroke-linejoin',
-            'stroke-miterlimit',
-            'opacity',
-            'font-family',
-            'font-size',
-            'font-weight',
-            'font-style',
-            'text-anchor',
-            'dominant-baseline',
-            'visibility',
-            'display'
-        ];
-        for (let i = 0; i < origElements.length; i++) {
-            const orig = origElements[i];
-            const cloned = clonedElements[i];
-            if (!cloned || !(cloned instanceof SVGElement)) continue;
-            const computed = window.getComputedStyle(orig);
-            for (const prop of styleProps) {
-                const val = computed.getPropertyValue(prop);
-                if (val) cloned.style.setProperty(prop, val);
-            }
+        // The same copy as every other board export: its own background, and the text around the
+        // board repainted in that background's ink rather than the on-screen theme's.
+        const snapshot = snapshotBoardSVG();
+        if (!snapshot) {
+            setStatusBarMessage(tMsg('status.boardSvgNotFound'));
+            return;
         }
-
-        const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(clonedSvg);
+        const { svg: svgString, width: svgWidth, height: svgHeight } = snapshot;
         const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(svgBlob);
 
@@ -334,7 +302,7 @@ export async function copyBoardWithAnalysisImage({ moves: only = [] } = {}) {
             if (!ctx) throw new Error('2D canvas context unavailable');
             ctx.scale(scale, scale);
 
-            ctx.fillStyle = THEMES.light.ui['--color-page'];
+            ctx.fillStyle = BOARD_BACKGROUND;
             ctx.fillRect(0, 0, svgWidth, totalHeight);
             ctx.drawImage(img, 0, 0, svgWidth, svgHeight);
             URL.revokeObjectURL(url);
