@@ -53,7 +53,7 @@
     ];
 </script>
 
-<div class="rollout-settings" data-testid="rollout-settings">
+<div class="rollout-settings" title={$t('rollout.settingNote')} data-testid="rollout-settings">
     <div class="row">
         <span class="label">{$t('rollout.setting')}</span>
         <div class="presets" role="group" aria-label={$t('rollout.setting')}>
@@ -77,7 +77,6 @@
             <p class="note">{$t('rollout.summary', { games: settings.max_games, min: settings.min_games, truncation: settings.truncation, jsd: settings.jsd_limit, ply: settings.ply })}</p>
         {/if}
     {/if}
-    <p class="note">{$t('rollout.settingNote')}</p>
 </div>
 
 <style>

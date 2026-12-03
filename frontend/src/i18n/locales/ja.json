@@ -960,7 +960,11 @@
         "columnHint": "ロールアウトのエクイティ ± 95% 信頼区間の半幅。セルにカーソルを合わせると詳細を表示",
         "gamesCount": "{games}/{max} ゲーム",
         "cancelHint": "Esc または R でもキャンセル",
-        "settingNote": "手の表の右クリックメニュー、R キー、rollout コマンドで開始するロールアウトの設定。"
+        "settingNote": "手の表の右クリックメニュー、R キー、rollout コマンドで開始するロールアウトの設定。",
+        "stopJsdMark": "早期終了",
+        "stopMaxMark": "{games} ゲーム",
+        "cubefulBiasMark": "絶対エクイティに偏り",
+        "exactBearoffMark": "正確なベアオフ表"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "固定",
         "frozenNote": "{count} 件のライブコレクションは固定されて書き出されます。クエリがファイルに含まれない行を指しているため、現時点で選択される一覧として届きます。「+ その局面」にチェックすると、ライブのまま保てます。",
         "degradedNote": "{count} 件の検索デッキはソースの一部が失われます。",
-        "tournamentsDetail": "うち 運営 {directions} 件、対抗戦 {rencontres} 件"
+        "tournamentsDetail": "うち 運営 {directions} 件、対抗戦 {rencontres} 件",
+        "frozenNoteMark": "{count} 件のコレクションが固定",
+        "degradedNoteMark": "{count} 件のデッキが劣化"
     },
     "import": {
         "minimize": "最小化",

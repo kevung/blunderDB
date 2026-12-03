@@ -960,7 +960,11 @@
         "columnHint": "Équité du rollout ± demi-largeur de l'intervalle de confiance à 95 % ; survolez une cellule pour le détail",
         "gamesCount": "{games}/{max} parties",
         "cancelHint": "Échap ou R annulent aussi",
-        "settingNote": "Réglage du rollout lancé par le clic droit sur la table des coups, la touche R et la commande rollout."
+        "settingNote": "Réglage du rollout lancé par le clic droit sur la table des coups, la touche R et la commande rollout.",
+        "stopJsdMark": "arrêt anticipé",
+        "stopMaxMark": "{games} parties",
+        "cubefulBiasMark": "équité absolue biaisée",
+        "exactBearoffMark": "table de sortie"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "figée",
         "frozenNote": "{count} collection(s) vivante(s) partiront figées : leur requête désigne des lignes que le fichier ne contient pas, elles arriveront comme la liste de ce qu'elle sélectionne aujourd'hui. Cochez « + leurs positions » pour les garder vivantes.",
         "degradedNote": "{count} paquet(s) de recherche perdront une partie de leur source.",
-        "tournamentsDetail": "dont {directions} direction(s), {rencontres} rencontre(s)"
+        "tournamentsDetail": "dont {directions} direction(s), {rencontres} rencontre(s)",
+        "frozenNoteMark": "{count} collection(s) figée(s)",
+        "degradedNoteMark": "{count} paquet(s) dégradé(s)"
     },
     "import": {
         "minimize": "Réduire",

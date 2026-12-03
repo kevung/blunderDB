@@ -386,11 +386,10 @@
             {/if}
         </section>
 
-        <footer class="judge">
+        <footer class="judge" title={$t('elsewhere.swapHint')}>
             {#if settings}
                 <span>{$t('elsewhere.judgedWith', { error: formatCost(settings.errorThresholdMP), blunder: formatCost(settings.blunderThresholdMP) })}</span>
             {/if}
-            <span class="hint">{$t('elsewhere.swapHint')}</span>
             <button type="button" class="refresh" onclick={() => loadElsewhere($positionStore, { force: true })} title={$t('elsewhere.refresh')}>⟳ {$t('elsewhere.refresh')}</button>
         </footer>
     {/if}
@@ -412,9 +411,6 @@
         align-items: center;
         color: var(--color-text-muted);
         margin-bottom: 6px;
-    }
-    .hint {
-        flex: 1;
     }
     .refresh,
     .link {

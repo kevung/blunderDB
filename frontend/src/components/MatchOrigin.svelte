@@ -38,7 +38,7 @@
             <dt>{$t('match.originSeed')}</dt>
             <dd><code data-testid="origin-seed">{origin.dice_seed}</code></dd>
             <dt>{$t('match.originFingerprint')}</dt>
-            <dd><code data-testid="origin-fingerprint">{origin.fingerprint}</code> <span class="hint">{$t('match.originFingerprintHint')}</span></dd>
+            <dd><code data-testid="origin-fingerprint" title={$t('match.originFingerprintHint')}>{origin.fingerprint}</code></dd>
         </dl>
     </details>
 {/if}
@@ -64,9 +64,6 @@
     dd {
         margin: 0;
         min-width: 0;
-    }
-    .hint {
-        font-style: italic;
     }
     code {
         user-select: all;

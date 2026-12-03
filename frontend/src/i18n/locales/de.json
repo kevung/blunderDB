@@ -960,7 +960,11 @@
         "columnHint": "Rollout-Equity ± halbe Breite des 95-%-Konfidenzintervalls; für Details über eine Zelle fahren",
         "gamesCount": "{games}/{max} Partien",
         "cancelHint": "Escape oder R brechen ebenfalls ab",
-        "settingNote": "Einstellung des Rollouts, der über das Kontextmenü der Zugtabelle, die Taste R und den Befehl rollout gestartet wird."
+        "settingNote": "Einstellung des Rollouts, der über das Kontextmenü der Zugtabelle, die Taste R und den Befehl rollout gestartet wird.",
+        "stopJsdMark": "vorzeitig beendet",
+        "stopMaxMark": "{games} Partien",
+        "cubefulBiasMark": "absolutes Equity verzerrt",
+        "exactBearoffMark": "exakte Bearoff-Tabelle"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "eingefroren",
         "frozenNote": "{count} lebende Sammlung(en) werden eingefroren exportiert: Ihre Abfrage nennt Zeilen, die nicht in der Datei stehen; sie kommen als Liste dessen an, was sie heute auswählt. Mit „+ ihre Positionen“ bleiben sie lebendig.",
         "degradedNote": "{count} Suchstapel verlieren einen Teil ihrer Quelle.",
-        "tournamentsDetail": "davon {directions} Turnierleitung(en), {rencontres} Begegnung(en)"
+        "tournamentsDetail": "davon {directions} Turnierleitung(en), {rencontres} Begegnung(en)",
+        "frozenNoteMark": "{count} Sammlung(en) eingefroren",
+        "degradedNoteMark": "{count} Stapel beeinträchtigt"
     },
     "import": {
         "minimize": "Minimieren",

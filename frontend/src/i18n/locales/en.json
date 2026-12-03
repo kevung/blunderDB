@@ -960,7 +960,11 @@
         "columnHint": "Rollout equity ± half-width of the 95% confidence interval; hover a cell for the detail",
         "gamesCount": "{games}/{max} games",
         "cancelHint": "Escape or R also cancel",
-        "settingNote": "Setting of the rollout started from the right-click menu of the moves table, the R key and the rollout command."
+        "settingNote": "Setting of the rollout started from the right-click menu of the moves table, the R key and the rollout command.",
+        "stopJsdMark": "stopped early",
+        "stopMaxMark": "{games} games",
+        "cubefulBiasMark": "absolute equity biased",
+        "exactBearoffMark": "exact bearoff"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "frozen",
         "frozenNote": "{count} living collection(s) will leave frozen: their query names rows the file does not hold, so they arrive as the list it selects today. Tick \"+ their positions\" to keep them living.",
         "degradedNote": "{count} search deck(s) will lose part of their source.",
-        "tournamentsDetail": "incl. {directions} direction(s), {rencontres} meeting(s)"
+        "tournamentsDetail": "incl. {directions} direction(s), {rencontres} meeting(s)",
+        "frozenNoteMark": "{count} collection(s) frozen",
+        "degradedNoteMark": "{count} deck(s) degraded"
     },
     "import": {
         "minimize": "Minimize",

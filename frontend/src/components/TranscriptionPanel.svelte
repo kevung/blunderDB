@@ -2152,8 +2152,7 @@
                     >
                         <label for="transcriptionLength">{$t('transcription.matchLength')}</label>
                         <!-- svelte-ignore a11y_autofocus -->
-                        <input id="transcriptionLength" class="length-input" type="text" inputmode="numeric" autofocus bind:value={formLength} />
-                        <span class="hint">{$t('transcription.moneyHint')}</span>
+                        <input id="transcriptionLength" class="length-input" title={$t('transcription.moneyHint')} type="text" inputmode="numeric" autofocus bind:value={formLength} />
                         {#if formIsMoney}
                             <label class="rule"><input type="checkbox" bind:checked={formJacoby} /> {$t('transcription.jacoby')}</label>
                             <label class="rule"><input type="checkbox" bind:checked={formBeaver} /> {$t('transcription.beaver')}</label>
@@ -2794,12 +2793,6 @@
 
     .plain-candidate.selected {
         font-weight: 600;
-    }
-
-    .hint {
-        margin: 0;
-        color: var(--color-text-muted);
-        font-size: var(--font-size-small);
     }
 
     .flag {

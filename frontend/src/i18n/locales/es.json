@@ -960,7 +960,11 @@
         "columnHint": "Equity del rollout ± semiamplitud del intervalo de confianza del 95 %; pase sobre una celda para el detalle",
         "gamesCount": "{games}/{max} partidas",
         "cancelHint": "Escape o R también cancelan",
-        "settingNote": "Ajuste del rollout lanzado desde el clic derecho en la tabla de jugadas, la tecla R y el comando rollout."
+        "settingNote": "Ajuste del rollout lanzado desde el clic derecho en la tabla de jugadas, la tecla R y el comando rollout.",
+        "stopJsdMark": "detenido antes",
+        "stopMaxMark": "{games} partidas",
+        "cubefulBiasMark": "equity absoluta sesgada",
+        "exactBearoffMark": "tabla exacta de salida"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "congelada",
         "frozenNote": "{count} colección(es) viva(s) saldrán congeladas: su consulta nombra filas que el archivo no contiene y llegarán como la lista que selecciona hoy. Marque «+ sus posiciones» para mantenerlas vivas.",
         "degradedNote": "{count} mazo(s) de búsqueda perderán parte de su fuente.",
-        "tournamentsDetail": "de ellas {directions} dirección(es), {rencontres} encuentro(s)"
+        "tournamentsDetail": "de ellas {directions} dirección(es), {rencontres} encuentro(s)",
+        "frozenNoteMark": "{count} colección(es) congelada(s)",
+        "degradedNoteMark": "{count} mazo(s) degradado(s)"
     },
     "import": {
         "minimize": "Minimizar",

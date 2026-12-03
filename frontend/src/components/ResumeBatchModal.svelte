@@ -62,8 +62,7 @@
     {:else if batches.length === 0}
         <p class="empty" data-testid="resume-batch-empty">{$t('resumeBatch.empty')}</p>
     {:else}
-        <p class="hint">{$t('resumeBatch.hint')}</p>
-        <div class="list" data-testid="resume-batch-list">
+        <div class="list" data-testid="resume-batch-list" title={$t('resumeBatch.hint')}>
             {#each batches as batch (batch.id)}
                 <div class="row" data-testid="resume-batch-row">
                     <span class="label" title={batch.source}>{batch.source}</span>
@@ -82,9 +81,6 @@
 
 <style>
     .empty,
-    .hint {
-        color: var(--color-text-muted);
-    }
     .list {
         max-height: calc(60vh / var(--ui-scale, 1));
         overflow-y: auto;

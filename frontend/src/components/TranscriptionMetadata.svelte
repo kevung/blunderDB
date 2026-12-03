@@ -226,7 +226,7 @@
     }
 </script>
 
-<div class="metadata" data-testid="transcription-metadata">
+<div class="metadata" data-testid="transcription-metadata" title={$t('transcription.metadataHint')}>
     <div class="row">
         <label class="field">
             <span>{$t('transcription.player1')}</span>
@@ -321,7 +321,7 @@
         </label>
         <label class="field narrow">
             <span>{$t('transcription.matchLength')}</span>
-            <input type="text" inputmode="numeric" bind:value={lengthField} onchange={commitLength} disabled={busy} title={$t('transcription.lengthTooltip')} />
+            <input type="text" inputmode="numeric" bind:value={lengthField} onchange={commitLength} disabled={busy} title={`${$t('transcription.lengthTooltip')} ${$t('transcription.lengthHint')}`} />
         </label>
         {#if isMoney}
             <!-- Les règles de la session n'existent qu'en argent : elles sont
@@ -340,8 +340,6 @@
     {#if unknownTournament}
         <p class="warning" role="alert">{$t('transcription.tournamentUnknown', { name: unknownTournament })}</p>
     {/if}
-    <p class="hint">{$t('transcription.metadataHint')}</p>
-    <p class="hint">{$t('transcription.lengthHint')}</p>
 </div>
 
 <style>
@@ -411,14 +409,8 @@
         cursor: default;
     }
 
-    .hint,
     .warning {
         grid-column: 1 / -1;
-    }
-
-    .hint {
-        margin: 0;
-        color: var(--color-text-muted);
     }
 
     .warning {

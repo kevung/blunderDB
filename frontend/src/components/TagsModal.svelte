@@ -49,9 +49,7 @@
 </script>
 
 <Modal open={visible} onclose={onClose} size="auto" closeOnOverlay label={$t('tags.title')}>
-    <div class="tags">
-        <p class="note">{$t('tags.intro')}</p>
-
+    <div class="tags" title={$t('tags.intro')}>
         {#if loading}
             <p class="note">{$t('common.loading')}</p>
         {:else if tags.length === 0}

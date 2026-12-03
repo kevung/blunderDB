@@ -960,7 +960,11 @@
         "columnHint": "Equity του rollout ± ημιεύρος του διαστήματος εμπιστοσύνης 95 %· περάστε πάνω από ένα κελί για λεπτομέρειες",
         "gamesCount": "{games}/{max} παρτίδες",
         "cancelHint": "Και το Escape ή το R ακυρώνουν",
-        "settingNote": "Ρύθμιση του rollout που ξεκινά από το δεξί κλικ στον πίνακα κινήσεων, το πλήκτρο R και την εντολή rollout."
+        "settingNote": "Ρύθμιση του rollout που ξεκινά από το δεξί κλικ στον πίνακα κινήσεων, το πλήκτρο R και την εντολή rollout.",
+        "stopJsdMark": "πρόωρη διακοπή",
+        "stopMaxMark": "{games} παρτίδες",
+        "cubefulBiasMark": "μεροληπτικό απόλυτο equity",
+        "exactBearoffMark": "ακριβής πίνακας bearoff"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "παγωμένη",
         "frozenNote": "{count} ζωντανές συλλογές θα εξαχθούν παγωμένες: το ερώτημά τους αναφέρει γραμμές που το αρχείο δεν περιέχει και θα φτάσουν ως η λίστα που επιλέγουν σήμερα. Επιλέξτε «+ οι θέσεις τους» για να παραμείνουν ζωντανές.",
         "degradedNote": "{count} τράπουλες αναζήτησης θα χάσουν μέρος της πηγής τους.",
-        "tournamentsDetail": "εκ των οποίων {directions} διεύθυνση(εις), {rencontres} αναμέτρηση(εις)"
+        "tournamentsDetail": "εκ των οποίων {directions} διεύθυνση(εις), {rencontres} αναμέτρηση(εις)",
+        "frozenNoteMark": "{count} συλλογές παγώνουν",
+        "degradedNoteMark": "{count} τράπουλες υποβαθμίζονται"
     },
     "import": {
         "minimize": "Ελαχιστοποίηση",

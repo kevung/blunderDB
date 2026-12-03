@@ -74,9 +74,15 @@
                 {$t('rollout.cubeVerdict', { action: r.bestCubeAction, double: jsd(r.jsdDouble) || '0', take: jsd(r.jsdTake) || '0' })}
             </p>
         {/if}
-        <p class="note">{r.stop === 'jsd' ? $t('rollout.stopJsd') : $t('rollout.stopMax', { games: r.games })}</p>
-        {#if r.cubefulBias}<p class="note" data-testid="rollout-bias">{$t('rollout.cubefulBias')}</p>{/if}
-        {#if r.exactBearoff}<p class="note">{$t('rollout.exactBearoff')}</p>{/if}
+        <p class="note marks">
+            {#if r.stop === 'jsd'}
+                <span title={$t('rollout.stopJsd')}>{$t('rollout.stopJsdMark')}</span>
+            {:else}
+                <span title={$t('rollout.stopMax', { games: r.games })}>{$t('rollout.stopMaxMark', { games: r.games })}</span>
+            {/if}
+            {#if r.cubefulBias}<span data-testid="rollout-bias" title={$t('rollout.cubefulBias')}>⚠ {$t('rollout.cubefulBiasMark')}</span>{/if}
+            {#if r.exactBearoff}<span title={$t('rollout.exactBearoff')}>{$t('rollout.exactBearoffMark')}</span>{/if}
+        </p>
         <details class="configuration">
             <summary>{$t('rollout.configuration')}</summary>
             <p class="engine">{r.analysisEngine}</p>
