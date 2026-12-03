@@ -3912,6 +3912,7 @@
         "acceptComplete": "15 + 15 個を疑いなく読み取った項目を受け入れる({n})",
         "fallback": "読み取れない場合は局面が持つ文脈で取り込む({n})。確認すべき欄は参照に記載",
         "collection": "コレクション",
+        "collectionTitle": "局面を受け取るコレクション：新しい名前なら作成し、既存なら不足分を追加します。",
         "imported": "コレクション {collection}: {added} 局面を追加、{repeated} 件は重複",
         "importedDetail": "{entries} 件、異なる局面 {positions}(新規 {fresh})。完全: {complete}、代替: {fallback}",
         "field": {

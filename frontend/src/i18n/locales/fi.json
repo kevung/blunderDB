@@ -3912,6 +3912,7 @@
         "acceptComplete": "Hyväksy merkinnät, joissa 15 + 15 nappulaa luettu epäilyksittä ({n})",
         "fallback": "Tuo aseman mukanaan tuomalla kontekstilla, kun sitä ei ole luettu ({n}); tarkistettavat kentät on nimetty viitteessä",
         "collection": "Kokoelma",
+        "collectionTitle": "Kokoelma, johon asemat tuodaan: uusi nimi luo sen, olemassa olevaa täydennetään.",
         "imported": "Kokoelma {collection}: {added} asemaa lisätty, {repeated} toistuvaa",
         "importedDetail": "{entries} merkintää, {positions} eri asemaa ({fresh} uutta); täydelliset: {complete}, varamenettely: {fallback}",
         "field": {

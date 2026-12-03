@@ -9,8 +9,24 @@ import { get } from 'svelte/store';
 
 const zone = { x: 0.1, y: 0.5, w: 0.4, h: 0.3 };
 const sheet = (/** @type {string} */ releve) => [
+    ...(releve.includes('unread')
+        ? [
+              {
+                  rank: 1,
+                  page: 1,
+                  reference: 'p. 1',
+                  position: '',
+                  state: 'uncertain',
+                  verified: false,
+                  sampled: false,
+                  rejected: false,
+                  fields: ['checkers'],
+                  rect: { x: 0.1, y: 0.5, w: 0.4, h: 0.3 }
+              }
+          ]
+        : []),
     {
-        rank: 1,
+        rank: releve.includes('unread') ? 2 : 1,
         page: 2,
         reference: 'p. 2, Problem 1',
         position: 'p1',
@@ -38,7 +54,7 @@ const sheet = (/** @type {string} */ releve) => [
           ]
         : []),
     {
-        rank: releve.includes('added') ? 3 : 2,
+        rank: releve.includes('added') || releve.includes('unread') ? 3 : 2,
         page: 3,
         reference: 'p. 3, Problem 4',
         position: 'p2',
@@ -87,9 +103,14 @@ describe('a missed diagram', () => {
         await startDocumentImport();
         await waitFor(() => expect(getByTestId('document-sheet-add-2')).toBeTruthy());
 
+        // A sheet takes the window's width and grows with it: a fixed-height frame let the
+        // sheet and its buttons spill out of the box.
+        expect(document.querySelector('.modal-box.size-sheet')).toBeTruthy();
         await fireEvent.click(getByTestId('document-sheet-add-2'));
         await waitFor(() => expect(getByTestId('document-add')).toBeTruthy());
         expect(db.DocumentDiagramImage).toHaveBeenLastCalledWith('/tmp/livre.pdf', 2, 0, 0, 1, 1);
+        // One Cancel only while adding: the assistant's own would close it all.
+        expect(queryByTestId('document-import-cancel')).toBeNull();
         await fireEvent.keyDown(getByTestId('document-add'), { key: 'Escape' });
         await waitFor(() => expect(queryByTestId('document-add')).toBeNull());
         expect(get(activeModal)).toBe(MODAL.DOCUMENT_IMPORT);
@@ -111,5 +132,24 @@ describe('a missed diagram', () => {
         call.slice(3).forEach((/** @type {number} */ v, /** @type {number} */ i) => expect(v).toBeCloseTo(Object.values(zone)[i]));
         expect(get(documentImportStore).rank).toBe(2);
         expect(get(documentImportStore).sheet).toHaveLength(3);
+    });
+
+    test('a page where nothing was read keeps its +, and an unread zone opens the editor at the starting position', async () => {
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport();
+        await waitFor(() => expect(getByTestId('document-sheet-add-1')).toBeTruthy());
+        /** @type {any} */ (db.AddDocumentDiagram).mockResolvedValueOnce('{"unread":1}');
+        await fireEvent.click(getByTestId('document-sheet-add-1'));
+        await waitFor(() => expect(getByTestId('document-add')).toBeTruthy());
+        const surface = getByTestId('document-add-surface');
+        surface.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 0, top: 0, width: 1000, height: 1000, right: 1000, bottom: 1000, x: 0, y: 0, toJSON() {} });
+        await fireEvent.mouseDown(surface, { clientX: 100, clientY: 500, button: 0 });
+        await fireEvent.mouseMove(surface, { clientX: 500, clientY: 800 });
+        await fireEvent.mouseUp(surface);
+        await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('document-add-apply')).disabled).toBe(false));
+        await fireEvent.click(getByTestId('document-add-apply'));
+        await waitFor(() => expect(getByTestId('document-sheet-editor')).toBeTruthy());
+        expect(get(documentImportStore).rank).toBe(1);
+        expect(/** @type {HTMLInputElement} */ (getByTestId('document-sheet-xgid')).value).toMatch(/^XGID=-b----E-C---eE---c-e----B-:/);
     });
 });

@@ -21,6 +21,7 @@ import { writable } from 'svelte/store';
  * @property {SheetFilter[]} filters les compteurs cochés sur la planche, cumulés (aucun : toutes les entrées)
  * @property {string[]} causes les causes de doute cochées, cumulées (aucune : toutes)
  * @property {number} rank l'entrée montrée sur la planche (0 : aucune)
+ * @property {number} editRank l'entrée dont le plateau éditable s'ouvre au prochain rendu (0 : aucune)
  * @property {number[]} selection les entrées sélectionnées pour une action de masse
  * @property {boolean} advance après un verdict, la planche passe à la suivante à traiter
  * @property {{label: string, verdicts: EntryVerdict[], changes?: ReplayChange[], replay?: SheetReplay|null}|null} undo les verdicts
@@ -147,6 +148,8 @@ export function initialDocumentImport() {
         selection: [],
         calibration: null,
         adding: null,
+        // Rang d'une entrée ajoutée sans position, dont la planche ouvre le plateau éditable.
+        editRank: 0,
         advance: true,
         undo: null,
         replay: null

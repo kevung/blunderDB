@@ -63,6 +63,9 @@
     let collectionPositions = $derived($collectionPositionsStore || []);
     let collectionTotal = $derived(Math.max(loadedTotal, collectionPositions.length));
     let loadingRows = false;
+    // The collection whose rows are loaded: one opened from outside the panel (the link of a
+    // document import's report) sets the active store without the panel loading its rows.
+    let rowsOf = 0;
 
     /**
      * Reload the rows from the start, keeping at least as many as were loaded; returns the total.
@@ -70,6 +73,7 @@
      * @param {number} [keep]
      */
     async function refreshRows(collectionId, keep = 0) {
+        rowsOf = collectionId;
         const total = (await CountCollectionPositions(collectionId)) || 0;
         const want = Math.min(total, Math.max(keep, ROW_PAGE));
         const ids = want > 0 ? (await ListCollectionPositionIDs(collectionId, 0, want)) || [] : [];
@@ -217,10 +221,13 @@
 
     // Sync view with activeCollection store
     $effect(() => {
-        if ($activeCollectionStore) {
+        const c = $activeCollectionStore;
+        if (c) {
             view = 'detail';
+            if (c.id !== rowsOf && (rowsOf !== 0 || !($collectionPositionsStore || []).length)) refreshRows(c.id).catch((error) => logger.error('Error loading collection rows:', error));
         } else {
             view = 'list';
+            rowsOf = 0;
         }
     });
 

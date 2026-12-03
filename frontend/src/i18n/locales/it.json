@@ -3912,6 +3912,7 @@
         "acceptComplete": "Accetta le voci di 15 + 15 pedine lette senza dubbio ({n})",
         "fallback": "Importa con il contesto della posizione quando non è letto ({n}); i campi da verificare sono nel riferimento",
         "collection": "Raccolta",
+        "collectionTitle": "Collezione che riceve le posizioni: un nome nuovo la crea, una esistente viene completata.",
         "imported": "Raccolta {collection}: {added} posizioni aggiunte, {repeated} ripetute",
         "importedDetail": "{entries} voci, {positions} posizioni distinte ({fresh} nuove); complete: {complete}, ripiego: {fallback}",
         "field": {

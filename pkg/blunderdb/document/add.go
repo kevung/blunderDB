@@ -11,10 +11,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/structure"
 )
 
-// ErrNoDiagramThere is the answer for a zone of a page where the reader
-// finds no diagram; it matches ErrInvalid.
-var ErrNoDiagramThere = fmt.Errorf("document: no diagram read in the zone shown: %w", ErrInvalid)
-
 // ErrAlreadyRead is the refusal of a zone whose diagram the Relevé already
 // holds; it matches ErrInvalid.
 var ErrAlreadyRead = fmt.Errorf("document: the diagram shown is already an entry: %w", ErrInvalid)
@@ -22,6 +18,11 @@ var ErrAlreadyRead = fmt.Errorf("document: the diagram shown is already an entry
 // addMargin widens the zone a person drew, as a fraction of its size: a
 // frame drawn tight to the ink is not cut.
 const addMargin = 0.05
+
+// NotReadReason is the doubt of a zone a person showed where the reader
+// finds no diagram (one drawn over, annotated, cut): the entry is kept with
+// no position, for the person to set its checkers by hand.
+const NotReadReason = "the zone shown is not read: set the checkers by hand"
 
 // OrientationReadAloneReason is the doubt of a diagram added by hand whose
 // reading, alone, did not find the document's direction of play: its
@@ -33,7 +34,10 @@ const OrientationReadAloneReason = "read alone, the diagram does not show the do
 // document missed — with the same reader, and inserts it in the Relevé at
 // its place in the document. It returns the rank of the new entry; the
 // entries after it move down by one. The entry is never verified: a person
-// compares it as any other.
+// compares it as any other. A zone where the reader finds no diagram is
+// still an entry, with no position and the doubt NotReadReason: the person
+// who showed it saw a diagram there, and setting its checkers by hand is
+// shorter than leaving it out.
 func AddDiagram(ctx context.Context, r *Releve, path string, page int, rect Rect) (int, error) {
 	if rect.W <= 0 || rect.H <= 0 || rect.X < 0 || rect.Y < 0 || rect.X+rect.W > 1.0001 || rect.Y+rect.H > 1.0001 {
 		return 0, fmt.Errorf("%w: rect %+v", ErrInvalid, rect)
@@ -61,7 +65,9 @@ func AddDiagram(ctx context.Context, r *Releve, path string, page int, rect Rect
 		return 0, err
 	}
 	if !ok {
-		return 0, ErrNoDiagramThere
+		shown := rect
+		return insertEntry(r, Entry{Page: page, Checkers: Uncertain, Context: ContextDefault, Rect: &shown,
+			Doubts: []capture.Doubt{{Field: "checkers", Reason: NotReadReason}}})
 	}
 	homeAgrees := true
 	if p := r.Document.Profile; p != nil {
@@ -85,6 +91,12 @@ func AddDiagram(ctx context.Context, r *Releve, path string, page int, rect Rect
 		e.Checkers = Uncertain
 		e.Complete = false
 	}
+	return insertEntry(r, e)
+}
+
+// insertEntry puts e at its place in the document's order, in the chapter
+// of the entry before it, and renumbers the ranks; it returns e's rank.
+func insertEntry(r *Releve, e Entry) (int, error) {
 	at := insertionIndex(r.Entries, e)
 	if at > 0 {
 		e.Chapter = r.Entries[at-1].Chapter

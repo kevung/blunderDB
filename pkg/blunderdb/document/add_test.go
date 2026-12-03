@@ -53,15 +53,41 @@ func TestAddDiagramRefusals(t *testing.T) {
 	if _, err := AddDiagram(context.Background(), r, "testdata/sans-pips", e.Page, *e.Rect); !errors.Is(err, ErrAlreadyRead) {
 		t.Errorf("a diagram already read: %v, want ErrAlreadyRead", err)
 	}
-	// The page's top corner, above any diagram: nothing to read.
-	if _, err := AddDiagram(context.Background(), r, "testdata/sans-pips", e.Page, Rect{X: 0, Y: 0, W: 0.15, H: 0.08}); !errors.Is(err, ErrNoDiagramThere) {
-		t.Errorf("an empty zone: %v, want ErrNoDiagramThere", err)
-	}
 	if _, err := AddDiagram(context.Background(), r, "testdata/sans-pips", e.Page, Rect{X: 0.9, Y: 0.9, W: 0.5, H: 0.5}); !errors.Is(err, ErrInvalid) {
 		t.Errorf("a zone off the page: %v, want ErrInvalid", err)
 	}
 	if len(r.Entries) != n {
 		t.Errorf("a refusal changed the relevé: %d entries, want %d", len(r.Entries), n)
+	}
+}
+
+// A zone the reader cannot read is still the diagram the person showed: it
+// becomes an entry with no position, its checkers to set by hand.
+func TestAddDiagramUnreadZoneIsKept(t *testing.T) {
+	r := sansPips(t)
+	e := r.Entries[0]
+	n := len(r.Entries)
+	// The page's top corner, above any diagram: nothing to read.
+	zone := Rect{X: 0, Y: 0, W: 0.15, H: 0.08}
+	rank, err := AddDiagram(context.Background(), r, "testdata/sans-pips", e.Page, zone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Entries) != n+1 {
+		t.Fatalf("%d entries, want %d", len(r.Entries), n+1)
+	}
+	got := r.Entries[rank-1]
+	if got.Position != "" || got.Checkers != Uncertain || got.Verified || got.Page != e.Page || got.Rect == nil || *got.Rect != zone {
+		t.Errorf("unread zone entry = %+v", got)
+	}
+	if len(got.Doubts) != 1 || got.Doubts[0].Reason != NotReadReason {
+		t.Errorf("doubts = %+v, want the not-read doubt", got.Doubts)
+	}
+	if r.StateOf(got) != Uncertain {
+		t.Errorf("state %q, want uncertain", r.StateOf(got))
+	}
+	if err := r.Validate(); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -3912,6 +3912,7 @@
         "acceptComplete": "Aceptar las entradas de 15 + 15 fichas leídas sin duda ({n})",
         "fallback": "Importar con el contexto de la posición cuando no se lee ({n}); los campos a verificar figuran en la referencia",
         "collection": "Colección",
+        "collectionTitle": "Colección que recibe las posiciones: un nombre nuevo la crea, una existente se completa.",
         "imported": "Colección {collection}: {added} posiciones añadidas, {repeated} repetidas",
         "importedDetail": "{entries} entradas, {positions} posiciones distintas ({fresh} nuevas); completas: {complete}, recurso: {fallback}",
         "field": {
