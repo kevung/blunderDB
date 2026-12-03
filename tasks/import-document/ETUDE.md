@@ -18,6 +18,21 @@ Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagra
 0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
 (OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
 
+Branche `feat/doc-detection` (#1046, en cours, 2026-12-03). Diagnostic page par page des 19
+manqués cités (réglage seulement, `TestDiagnoseLocate` dessine les composantes et leur rejet ;
+banc `~/bkgm/bancs/import-document/mesure/detection/`) : deux causes, aucune propre à un livre.
+(1) Cadre refusé faute de deux traits pleins à la barre : OC 2019 (traits pâles, cachés par les
+piles voisines, trait unique), Magriel/Roberts p. 363 (moitiés inégales de 3,8 % à cause du
+cadre épais). Correctif : `frameByPoints`, entre deux bords écartés d'au moins 60 % de la zone
+et 80 % de la hauteur du champ, moitiés égales, largeur de barre qui donne le plus de colonnes
+en pointes ; cru à 0,5 (le cadre à traits l'est à 0,4). Vrais plateaux 0,50-0,96, non-plateaux
+0,12-0,29, demi-plateau Masterclass 0,42 écarté par la largeur. (2) Moitiés encadrées à part
+non appariées : Masterclass (pions, videau, pips de la barre collés à une moitié : largeurs
+16 % différentes, rapport 0,65), Jacoby p. 68 (flèche à cheval sur la barre : chevauchement de
+7 px). Correctif : second appariement, hors gabarit, largeurs à 25 %, rapport < 0,75,
+chevauchement 5 %, le cadre de l'union jugeant. Restant : Robertie p. 39, deux diagrammes
+fondus avec l'ombre grise de la reliure (composante pleine page), non traité.
+
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
   endroit sur au moins trois autres diagrammes et si aucune valeur n'y est imprimée ailleurs ;
