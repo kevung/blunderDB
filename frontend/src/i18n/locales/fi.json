@@ -3342,6 +3342,8 @@
         "levelTitle": "Syvempi = vahvempi ja hitaampi.",
         "cadence": "Ajankäyttö",
         "noCadence": "Ei ajankäyttöä",
+        "cadenceCustom": "Oma",
+        "cadenceCustomTitle": "Vapaat minuutit pisteelle ja viive, pelattavissa tallentamatta.",
         "timeOut": "Aika loppui",
         "timeContinue": "Jatka",
         "timeLose": "Häviä ottelu",

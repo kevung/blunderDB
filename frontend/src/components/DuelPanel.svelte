@@ -24,6 +24,8 @@
         levelLabelParts,
         cadenceChoices,
         chooseCadence,
+        editCadence,
+        CUSTOM_CADENCE,
         saveCadence,
         deleteCadence,
         awayChoices,
@@ -78,7 +80,13 @@
             form.money ? $t('duel.moneySession') : $t('duel.summaryMatch', { n: form.matchLength }),
             $t(form.side === 0 ? 'duel.player1' : 'duel.player2'),
             $t('duel.summaryBot', { level: form.level }),
-            chosen && !form.money ? (chosen.preset ? $t(PRESET_LABELS[chosen.name] ?? chosen.name) : chosen.name) : $t('duel.noCadence')
+            form.cadence === CUSTOM_CADENCE && !form.money
+                ? $t('duel.cadenceCustom')
+                : chosen && !form.money
+                  ? chosen.preset
+                      ? $t(PRESET_LABELS[chosen.name] ?? chosen.name)
+                      : chosen.name
+                  : $t('duel.noCadence')
         ].join(' · ')
     );
 
@@ -291,15 +299,16 @@
                         >
                             <option value="">{$t('duel.noCadence')}</option>
                             {#each choices as c (c.name)}<option value={c.name}>{cadenceLabel(c)}</option>{/each}
+                            <option value={CUSTOM_CADENCE} title={$t('duel.cadenceCustomTitle')}>{$t('duel.cadenceCustom')}</option>
                         </select>
                         {#if form.cadence && !form.money}
                             <label class="field"
                                 >{$t('duel.minutesPerPoint')}
-                                <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} data-testid="duel-minutes" />
+                                <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-minutes" />
                             </label>
                             <label class="field"
                                 >{$t('duel.delaySeconds')}
-                                <input type="number" min="0" max="600" step="1" bind:value={form.delay} data-testid="duel-delay" />
+                                <input type="number" min="0" max="600" step="1" bind:value={form.delay} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-delay" />
                             </label>
                             <select bind:value={form.timeOut} aria-label={$t('duel.timeOut')} title={$t('duel.timeOut')}>
                                 <option value="continue">{$t('duel.timeContinue')}</option>
