@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:19+0100\n"
+"POT-Creation-Date: 2026-12-03 02:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -241,18 +241,20 @@ msgstr ""
 #: ../../source/cli_bibliotheque.rst:74
 msgid ""
 "``--game-type <t1,t2>`` — Uniquement les positions de ces plans de jeu : "
-"``race``, ``bearin``, ``crunch``, ``backgame``, ``acepoint``, ``blitz``, "
-"``primevprime``, ``mutualholding``, ``holding``, ``contact`` (``gt:``). "
-"Phase et plan sont des étiquettes dérivées du plateau, que ``blunderdb "
-"repair`` recalcule ; une valeur inconnue fait échouer la commande."
+"``race``, ``bearin``, ``crunch``, ``backgame``, ``mutualholding``, "
+"``holding``, ``contact`` (``gt:``). ``acepoint``, ``blitz`` et "
+"``primevprime`` restent acceptés mais ne sont plus calculés. Phase et "
+"plan sont des étiquettes dérivées du plateau, que ``blunderdb repair`` "
+"recalcule ; une valeur inconnue fait échouer la commande."
 msgstr ""
 "``--game-type <t1,t2>`` — Solo las posiciones de estos planes de juego: "
-"``race``, ``bearin``, ``crunch``, ``backgame``, ``acepoint``, ``blitz``, "
-"``primevprime``, ``mutualholding``, ``holding``, ``contact`` (``gt:``). "
-"Fase y plan son etiquetas derivadas del tablero, que ``blunderdb repair``"
-" recalcula; un valor desconocido hace fallar el comando."
+"``race``, ``bearin``, ``crunch``, ``backgame``, ``mutualholding``, "
+"``holding``, ``contact`` (``gt:``). ``acepoint``, ``blitz`` y "
+"``primevprime`` siguen aceptándose pero ya no se calculan. Fase y plan "
+"son etiquetas derivadas del tablero, que ``blunderdb repair`` recalcula; "
+"un valor desconocido hace fallar el comando."
 
-#: ../../source/cli_bibliotheque.rst:81
+#: ../../source/cli_bibliotheque.rst:82
 msgid ""
 "Les filtres de corpus portent sur le match où la position a été "
 "rencontrée ; chacun équivaut à un jeton du langage de requête "
@@ -262,7 +264,7 @@ msgstr ""
 "posición; cada uno equivale a un token del lenguaje de consulta "
 "(:ref:`cmd_filter`):"
 
-#: ../../source/cli_bibliotheque.rst:84
+#: ../../source/cli_bibliotheque.rst:85
 msgid ""
 "``--player <nom>`` — Les matchs où ce joueur a joué, d'un côté ou de "
 "l'autre ; la casse est ignorée et ``*`` remplace n'importe quelle suite "
@@ -274,7 +276,7 @@ msgstr ""
 "secuencia de caracteres (``pl\"…\"``). Con ``--seat-only``, solo las "
 "decisiones tomadas por este jugador (``pl!\"…\"``)."
 
-#: ../../source/cli_bibliotheque.rst:88
+#: ../../source/cli_bibliotheque.rst:89
 msgid ""
 "``--opponent <nom>`` — Avec ``--player``, les matchs contre cet "
 "adversaire ; seul, un nom d'un côté ou de l'autre (``op\"…\"``)."
@@ -282,7 +284,7 @@ msgstr ""
 "``--opponent <nom>`` — Con ``--player``, las partidas contra este "
 "oponente; solo, un nombre de un lado o del otro (``op\"…\"``)."
 
-#: ../../source/cli_bibliotheque.rst:90
+#: ../../source/cli_bibliotheque.rst:91
 msgid ""
 "``--tournament-name <nom>`` — Les matchs des tournois de ce nom "
 "(``tn\"…\"``)."
@@ -290,11 +292,11 @@ msgstr ""
 "``--tournament-name <nom>`` — Las partidas de los torneos con este nombre"
 " (``tn\"…\"``)."
 
-#: ../../source/cli_bibliotheque.rst:91
+#: ../../source/cli_bibliotheque.rst:92
 msgid "``--round <r1,r2>`` — Les matchs de ces rondes (``rd:``)."
 msgstr "``--round <r1,r2>`` — Las partidas de estas rondas (``rd:``)."
 
-#: ../../source/cli_bibliotheque.rst:92
+#: ../../source/cli_bibliotheque.rst:93
 msgid ""
 "``--match-lengths <expr>`` — La longueur du match : ``7``, ``5,9``, "
 "``>5``, ``<9`` (``ml``). À ne pas confondre avec ``--match-length``, qui "
@@ -304,7 +306,7 @@ msgstr ""
 "``>5``, ``<9`` (``ml``). No debe confundirse con ``--match-length``, que "
 "acompaña al marcador de la posición."
 
-#: ../../source/cli_bibliotheque.rst:95
+#: ../../source/cli_bibliotheque.rst:96
 msgid ""
 "``--away <expr>`` — Les points qu'il reste à marquer au joueur, quelle "
 "que soit la longueur du match : ``4``, ``2,5``, ``>3``, ``<5`` (``aw``). "
@@ -315,7 +317,7 @@ msgstr ""
 "longitud del match: ``4``, ``2,5``, ``>3``, ``<5`` (``aw``). El Crawford "
 "y el post-Crawford cuentan como 1; el money nunca se retiene."
 
-#: ../../source/cli_bibliotheque.rst:98
+#: ../../source/cli_bibliotheque.rst:99
 msgid ""
 "``--opponent-away <expr>`` — Les points qu'il reste à marquer à "
 "l'adversaire, dans les mêmes formes (``AW``)."
@@ -323,7 +325,7 @@ msgstr ""
 "``--opponent-away <expr>`` — Los puntos que le faltan al rival, en las "
 "mismas formas (``AW``)."
 
-#: ../../source/cli_bibliotheque.rst:100
+#: ../../source/cli_bibliotheque.rst:101
 msgid ""
 "``--crawford <état>`` — ``game`` : le jeu Crawford (``cr``) ; ``post`` : "
 "les jeux qui le suivent (``pcr``)."
@@ -331,7 +333,7 @@ msgstr ""
 "``--crawford <estado>`` — ``game``: la partida Crawford (``cr``); "
 "``post``: las partidas que la siguen (``pcr``)."
 
-#: ../../source/cli_bibliotheque.rst:102
+#: ../../source/cli_bibliotheque.rst:103
 msgid ""
 "``--margin <expr>`` — L'écart, en millipoints, entre le meilleur choix et"
 " le suivant dans l'analyse enregistrée : ``<20`` (décision serrée), "
@@ -343,7 +345,7 @@ msgstr ""
 "``>100`` (evidente), ``20,60`` (``mg``). Una posición sin análisis o con "
 "un solo candidato nunca se retiene."
 
-#: ../../source/cli_bibliotheque.rst:106
+#: ../../source/cli_bibliotheque.rst:107
 msgid ""
 "``--match-date <expr>`` — La date du match : ``2024``, "
 "``2024-01..2024-12``, ``>2024-06``, ``<2024-06`` (``md``) ; ce n'est pas "
@@ -353,7 +355,7 @@ msgstr ""
 "``2024-01..2024-12``, ``>2024-06``, ``<2024-06`` (``md``); no es la fecha"
 " del análisis."
 
-#: ../../source/cli_bibliotheque.rst:109
+#: ../../source/cli_bibliotheque.rst:110
 msgid ""
 "``--pr <expr>`` — Le PR du match du joueur qui a pris la décision : "
 "``>8``, ``<5``, ``4,9`` (``pr``)."
@@ -361,7 +363,7 @@ msgstr ""
 "``--pr <expr>`` — El PR de la partida del jugador que tomó la decisión: "
 "``>8``, ``<5``, ``4,9`` (``pr``)."
 
-#: ../../source/cli_bibliotheque.rst:111
+#: ../../source/cli_bibliotheque.rst:112
 msgid ""
 "``--analysis <v1,v2>`` — Moteurs et profondeurs de l'analyse enregistrée "
 ": ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``gammonnet``, ``3ply``, "
@@ -371,7 +373,7 @@ msgstr ""
 " ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``gammonnet``, ``3ply``, "
 "``3ply+``, ``book``, ``rollout`` (``ad:``)."
 
-#: ../../source/cli_bibliotheque.rst:114
+#: ../../source/cli_bibliotheque.rst:115
 msgid ""
 "``--cube-response <type>`` — Un seul type de décision de videau : "
 "``double`` (Double / No Double) ou ``takepass`` (Take / Pass)."
@@ -379,7 +381,7 @@ msgstr ""
 "``--cube-response <type>`` — Un solo tipo de decisión de cubo: ``double``"
 " (Double / No Double) o ``takepass`` (Take / Pass)."
 
-#: ../../source/cli_bibliotheque.rst:118
+#: ../../source/cli_bibliotheque.rst:119
 msgid ""
 "``--error-min`` et ``--move-error-min`` ne mesurent pas la même chose et "
 "**ne prennent pas la même unité** : le facteur est mille. Le premier se "
@@ -394,11 +396,11 @@ msgstr ""
 "milésimas. Es ``--move-error-min`` el que responde a «dónde me "
 "equivoqué»; ``--error-min`` responde a «qué posiciones eran delicadas»."
 
-#: ../../source/cli_bibliotheque.rst:125
+#: ../../source/cli_bibliotheque.rst:126
 msgid "**Ce que search imprime:**"
 msgstr "**Lo que imprime search:**"
 
-#: ../../source/cli_bibliotheque.rst:127
+#: ../../source/cli_bibliotheque.rst:128
 msgid ""
 "``--format table`` (le défaut) donne une ligne par position : "
 "l'identifiant, le score, la valeur du videau, le type de décision, le "
@@ -424,7 +426,7 @@ msgstr ""
 "contienen; **Decks**, los mazos de estudio (Anki) que tienen una tarjeta "
 "de la posición."
 
-#: ../../source/cli_bibliotheque.rst:150
+#: ../../source/cli_bibliotheque.rst:151
 msgid ""
 "``--format json`` donne un tableau des mêmes positions. Les champs sont "
 "``id``, ``xgid``, ``score``, ``cube``, ``decision_type`` (``checker`` ou "
@@ -446,7 +448,7 @@ msgstr ""
 " La línea ``Found n position(s)`` va a la salida de error: la salida "
 "estándar solo lleva el JSON."
 
-#: ../../source/cli_bibliotheque.rst:187
+#: ../../source/cli_bibliotheque.rst:188
 msgid ""
 "``--format xgid`` imprime un XGID par ligne, préfixé de ``XGID=``, et "
 "**rien d'autre** sur la sortie standard. Le XGID enregistré avec "
@@ -462,11 +464,11 @@ msgstr ""
 "``xgid`` del JSON. ``--format arkid`` imprime igualmente un ArkID por "
 "línea, sin prefijo."
 
-#: ../../source/cli_bibliotheque.rst:193
+#: ../../source/cli_bibliotheque.rst:194
 msgid "**Le langage de requête:**"
 msgstr "**El lenguaje de consulta:**"
 
-#: ../../source/cli_bibliotheque.rst:195
+#: ../../source/cli_bibliotheque.rst:196
 msgid ""
 "Les drapeaux ci-dessus couvrent une partie des filtres seulement. "
 "``--query`` donne accès au langage de requête de l'application — celui de"
@@ -480,7 +482,7 @@ msgstr ""
 "tablero: patrón de movimiento, texto de comentario, fecha de adición, "
 "equidad, dados excluidos, zonas y blots."
 
-#: ../../source/cli_bibliotheque.rst:201
+#: ../../source/cli_bibliotheque.rst:202
 msgid ""
 "La grammaire n'est écrite qu'à un seul endroit, :ref:`cmd_filter`. Sa "
 "table donne chaque jeton, sa forme, et le drapeau de ``search`` qui lui "
@@ -490,7 +492,7 @@ msgstr ""
 "tabla da cada token, su forma, y la opción de ``search`` que le "
 "corresponde cuando existe. Esta página no la repite."
 
-#: ../../source/cli_bibliotheque.rst:210
+#: ../../source/cli_bibliotheque.rst:211
 msgid ""
 "Le classement des voisines d'une position passe par la même grammaire : "
 "``--query 's like42'``, seul ou suivi d'autres jetons pour restreindre "
@@ -500,11 +502,11 @@ msgstr ""
 "gramática: ``--query 's like42'``, sola o seguida de otros tokens para "
 "restringir el conjunto ordenado."
 
-#: ../../source/cli_bibliotheque.rst:214
+#: ../../source/cli_bibliotheque.rst:215
 msgid "``--query-help`` en rappelle la liste sans ouvrir de base :"
 msgstr "``--query-help`` recuerda la lista sin abrir ninguna base:"
 
-#: ../../source/cli_bibliotheque.rst:240
+#: ../../source/cli_bibliotheque.rst:241
 msgid ""
 "``--query`` remplace les drapeaux de filtre au lieu de s'y ajouter : les "
 "combiner est refusé, avec le nom du drapeau en cause. Les drapeaux qui "
@@ -517,7 +519,7 @@ msgstr ""
 "``--format``, ``--limit``, ``--offset``, ``--export`` — siguen siendo "
 "válidas."
 
-#: ../../source/cli_bibliotheque.rst:245
+#: ../../source/cli_bibliotheque.rst:246
 msgid ""
 "Un jeton que rien ne reconnaît fait échouer la commande plutôt que de "
 "réduire la recherche en silence. Deux limites tiennent à l'absence de "
@@ -537,25 +539,25 @@ msgstr ""
 "se combina con ellos — por ejemplo, las decisiones de cubo con 30 pips de"
 " retraso y un error de al menos 50 milipuntos:"
 
-#: ../../source/cli_bibliotheque.rst:258 ../../source/cli_bibliotheque.rst:466
-#: ../../source/cli_bibliotheque.rst:569 ../../source/cli_bibliotheque.rst:626
-#: ../../source/cli_bibliotheque.rst:687 ../../source/cli_bibliotheque.rst:743
+#: ../../source/cli_bibliotheque.rst:259 ../../source/cli_bibliotheque.rst:467
+#: ../../source/cli_bibliotheque.rst:570 ../../source/cli_bibliotheque.rst:627
+#: ../../source/cli_bibliotheque.rst:688 ../../source/cli_bibliotheque.rst:744
 msgid "**Exemples:**"
 msgstr "**Ejemplos:**"
 
-#: ../../source/cli_bibliotheque.rst:275
+#: ../../source/cli_bibliotheque.rst:276
 msgid "list — Lister le contenu"
 msgstr "list — Listar el contenido"
 
-#: ../../source/cli_bibliotheque.rst:277
+#: ../../source/cli_bibliotheque.rst:278
 msgid "Affiche le contenu de la base de données."
 msgstr "Muestra el contenido de la base de datos."
 
-#: ../../source/cli_bibliotheque.rst:283
+#: ../../source/cli_bibliotheque.rst:284
 msgid "**Types:**"
 msgstr "**Tipos:**"
 
-#: ../../source/cli_bibliotheque.rst:285
+#: ../../source/cli_bibliotheque.rst:286
 msgid ""
 "``matches`` — Liste des matchs importés, avec leur résultat : score final"
 " et vainqueur, ou ``unfinished`` quand aucun joueur n'a atteint la "
@@ -565,7 +567,7 @@ msgstr ""
 "marcador final y ganador, o ``unfinished`` cuando ningún jugador ha "
 "alcanzado la longitud de la partida."
 
-#: ../../source/cli_bibliotheque.rst:288
+#: ../../source/cli_bibliotheque.rst:289
 msgid ""
 "``tournaments`` — Liste des tournois : nom, date, lieu, origine quand "
 "elle est connue et nombre de matchs."
@@ -573,7 +575,7 @@ msgstr ""
 "``tournaments`` — Lista de los torneos: nombre, fecha, lugar, origen "
 "cuando se conoce y número de partidas."
 
-#: ../../source/cli_bibliotheque.rst:289
+#: ../../source/cli_bibliotheque.rst:290
 msgid ""
 "``positions`` — Liste des positions (limité à 10 par défaut ; ``--offset "
 "<n>`` saute les *n* premières). Chaque position porte l'erreur de la "
@@ -593,7 +595,7 @@ msgstr ""
 "una fila por posición, con su XGID, fase, marcador, cubo, pips y las "
 "columnas de análisis derivadas."
 
-#: ../../source/cli_bibliotheque.rst:298
+#: ../../source/cli_bibliotheque.rst:299
 msgid ""
 "``imports`` — Liste des imports enregistrés, du plus récent au plus "
 "ancien : identifiant, date, format, source, matchs importés / ignorés / "
@@ -609,7 +611,7 @@ msgstr ""
 "posiciones marcadas, posiciones sin análisis, PR de ese lote y sus cinco "
 "peores decisiones (véase :ref:`compte_rendu_import`)."
 
-#: ../../source/cli_bibliotheque.rst:304
+#: ../../source/cli_bibliotheque.rst:305
 msgid ""
 "``stats`` — Rapport de statistiques de performance : PR / Snowie ER / MWC"
 " (global, pions, videau), PR glissant sur les N dernières décisions, top "
@@ -621,7 +623,7 @@ msgstr ""
 "peores errores, reparto por acción de cubo e histograma de las magnitudes"
 " de error."
 
-#: ../../source/cli_bibliotheque.rst:308
+#: ../../source/cli_bibliotheque.rst:309
 msgid ""
 "``players`` — Tableau comparatif, **une ligne par joueur** de la base : "
 "matchs, victoires/défaites, décisions comptées, PR global / pions / "
@@ -633,7 +635,7 @@ msgstr ""
 "cubo, Snowie ER, errores, blunders y suerte. Es el equivalente en línea "
 "de comandos de la pestaña Jugadores del panel Estadísticas."
 
-#: ../../source/cli_bibliotheque.rst:312
+#: ../../source/cli_bibliotheque.rst:313
 msgid ""
 "``moves`` — **Export tabulaire** des coups enregistrés, un par ligne, "
 "avec le match auquel ils appartiennent recopié sur chaque ligne : "
@@ -646,7 +648,7 @@ msgstr ""
 "posición, dados, jugada realizada, acción de cubo, suerte. ``--format "
 "csv`` obligatorio."
 
-#: ../../source/cli_bibliotheque.rst:316
+#: ../../source/cli_bibliotheque.rst:317
 msgid ""
 "``analyses`` — **Export tabulaire** des analyses stockées, une par ligne "
 ": moteur, profondeur, meilleur coup et son équité, erreur du coup joué, "
@@ -658,7 +660,7 @@ msgstr ""
 "jugada realizada, mejor acción de cubo y su error, las seis tasas de "
 "victoria. ``--format csv`` obligatorio."
 
-#: ../../source/cli_bibliotheque.rst:320
+#: ../../source/cli_bibliotheque.rst:321
 msgid ""
 "``tags`` — Vocabulaire de tags de la base : chaque ``#mot`` écrit dans un"
 " commentaire, avec le nombre de **positions** qui le portent, du plus "
@@ -672,7 +674,7 @@ msgstr ""
 "vocabulario recomendado en lugar de una lista vacía (véase :ref:`tags`). "
 "Acepta ``--format json`` y ``--format csv``."
 
-#: ../../source/cli_bibliotheque.rst:325
+#: ../../source/cli_bibliotheque.rst:326
 msgid ""
 "``study`` — Par plan de jeu, les positions distinctes révisées dans les "
 "paquets Anki sur les ``--days`` derniers jours (défaut : 30) et le PR des"
@@ -689,11 +691,11 @@ msgstr ""
 "adversarios, el formato ni los dados. Acepta ``--format json`` y "
 "``--format csv``."
 
-#: ../../source/cli_bibliotheque.rst:335
+#: ../../source/cli_bibliotheque.rst:336
 msgid "Exports tabulaires"
 msgstr "Exportaciones tabulares"
 
-#: ../../source/cli_bibliotheque.rst:337
+#: ../../source/cli_bibliotheque.rst:338
 msgid ""
 "Trois types — ``positions``, ``moves`` et ``analyses`` — s'exportent en "
 "CSV pour un notebook, un tableur ou un script :"
@@ -701,7 +703,7 @@ msgstr ""
 "Tres tipos — ``positions``, ``moves`` y ``analyses`` — se exportan en CSV"
 " para un notebook, una hoja de cálculo o un script:"
 
-#: ../../source/cli_bibliotheque.rst:346
+#: ../../source/cli_bibliotheque.rst:347
 msgid ""
 "``--limit`` ne s'applique **que si vous le passez**. Sa valeur par défaut"
 " (10) existe pour qu'un ``list`` affiché dans un terminal ne fasse pas "
@@ -715,7 +717,7 @@ msgstr ""
 "programa, y truncarla en silencio a diez filas sería una trampa que no se"
 " nota hasta que las cifras son falsas."
 
-#: ../../source/cli_bibliotheque.rst:352
+#: ../../source/cli_bibliotheque.rst:353
 msgid ""
 "**Les colonnes sont un contrat.** Un notebook ou un script écrit contre "
 "ces noms doit continuer de fonctionner : les colonnes s'ajoutent à la "
@@ -729,7 +731,7 @@ msgstr ""
 "**milipuntos enteros**, porque así se almacenan y porque un decimal en un"
 " CSV invita a una locale a reformatearlo."
 
-#: ../../source/cli_bibliotheque.rst:358
+#: ../../source/cli_bibliotheque.rst:359
 msgid ""
 "**Parquet n'est pas proposé**, et c'est mesuré plutôt que dogmatique : "
 "une bibliothèque colonnaire pèse plusieurs mégaoctets dans un binaire "
@@ -749,7 +751,7 @@ msgstr ""
 "de diez años tiene cien mil. Si algún día la diferencia se mide sobre una"
 " base real, esa medida será lo que reabra la cuestión."
 
-#: ../../source/cli_bibliotheque.rst:366
+#: ../../source/cli_bibliotheque.rst:367
 msgid ""
 "Un **notebook Jupyter d'exemple** accompagne ces exports (``notebooks"
 "/blunderdb-analyse.ipynb`` dans le dépôt) : PR dans le temps, "
@@ -766,19 +768,19 @@ msgstr ""
 "cada noche en integración continua** — un notebook que nadie lanza es un "
 "notebook que ha dejado de funcionar sin que nadie lo sepa."
 
-#: ../../source/cli_bibliotheque.rst:373
+#: ../../source/cli_bibliotheque.rst:374
 msgid "**Options** (type ``stats`` uniquement) :"
 msgstr "**Opciones** (solo para el tipo ``stats``):"
 
-#: ../../source/cli_bibliotheque.rst:375
+#: ../../source/cli_bibliotheque.rst:376
 msgid "``--metric`` — Métrique affichée: ``pr`` ou ``mwc`` (défaut: ``pr``)."
 msgstr "``--metric`` — Métrica mostrada: ``pr`` o ``mwc`` (por defecto: ``pr``)."
 
-#: ../../source/cli_bibliotheque.rst:376
+#: ../../source/cli_bibliotheque.rst:377
 msgid "``--player`` — Restreindre au joueur indiqué."
 msgstr "``--player`` — Restringir al jugador indicado."
 
-#: ../../source/cli_bibliotheque.rst:377
+#: ../../source/cli_bibliotheque.rst:378
 msgid ""
 "``--tournament`` — Restreindre à un ou plusieurs IDs de tournois (séparés"
 " par des virgules)."
@@ -786,15 +788,15 @@ msgstr ""
 "``--tournament`` — Restringir a uno o varios IDs de torneos (separados "
 "por comas)."
 
-#: ../../source/cli_bibliotheque.rst:379
+#: ../../source/cli_bibliotheque.rst:380
 msgid "``--from`` — Date de début (AAAA-MM-JJ)."
 msgstr "``--from`` — Fecha de inicio (AAAA-MM-DD)."
 
-#: ../../source/cli_bibliotheque.rst:380
+#: ../../source/cli_bibliotheque.rst:381
 msgid "``--to`` — Date de fin (AAAA-MM-JJ)."
 msgstr "``--to`` — Fecha de fin (AAAA-MM-DD)."
 
-#: ../../source/cli_bibliotheque.rst:381
+#: ../../source/cli_bibliotheque.rst:382
 msgid ""
 "``--decision-type`` — Type de décision: ``all``, ``checker`` ou ``cube`` "
 "(défaut: ``all``)."
@@ -802,11 +804,11 @@ msgstr ""
 "``--decision-type`` — Tipo de decisión: ``all``, ``checker`` o ``cube`` "
 "(por defecto: ``all``)."
 
-#: ../../source/cli_bibliotheque.rst:383
+#: ../../source/cli_bibliotheque.rst:384
 msgid "``--top-blunders`` — Nombre de pires erreurs listées (défaut: 10)."
 msgstr "``--top-blunders`` — Número de peores errores listados (por defecto: 10)."
 
-#: ../../source/cli_bibliotheque.rst:384
+#: ../../source/cli_bibliotheque.rst:385
 msgid ""
 "``--engine`` / ``--min-depth`` — Ne compte que les décisions analysées "
 "par ce moteur (nom exact, tel qu'enregistré) ou à cette profondeur au "
@@ -816,17 +818,17 @@ msgstr ""
 "por este motor (nombre exacto, tal como se registró) o a esta profundidad"
 " como mínimo (en plies); también los acepta el tipo ``players``."
 
-#: ../../source/cli_bibliotheque.rst:387 ../../source/cli_bibliotheque.rst:418
+#: ../../source/cli_bibliotheque.rst:388 ../../source/cli_bibliotheque.rst:419
 msgid "``--format`` — Format de sortie: ``text`` ou ``json`` (défaut: ``text``)."
 msgstr ""
 "``--format`` — Formato de salida: ``text`` o ``json`` (por defecto: "
 "``text``)."
 
-#: ../../source/cli_bibliotheque.rst:389
+#: ../../source/cli_bibliotheque.rst:390
 msgid "**Options** (type ``matches`` uniquement) :"
 msgstr "**Opciones** (solo tipo ``matches``):"
 
-#: ../../source/cli_bibliotheque.rst:391
+#: ../../source/cli_bibliotheque.rst:392
 msgid ""
 "``--query`` — Ne garde que les matchs dont un joueur, l'événement, le "
 "lieu, la manche, le tournoi ou la date contient ce texte (sans tenir "
@@ -836,7 +838,7 @@ msgstr ""
 "evento, el lugar, la ronda, el torneo o la fecha contiene este texto (sin"
 " distinguir mayúsculas)."
 
-#: ../../source/cli_bibliotheque.rst:394
+#: ../../source/cli_bibliotheque.rst:395
 msgid ""
 "``--ids`` — Ne garde que ces identifiants de match, séparés par des "
 "virgules (ceux qu'imprime ``stats matches``)."
@@ -844,7 +846,7 @@ msgstr ""
 "``--ids`` — Conserva solo estos identificadores de partida, separados por"
 " comas (los que imprime ``stats matches``)."
 
-#: ../../source/cli_bibliotheque.rst:396
+#: ../../source/cli_bibliotheque.rst:397
 msgid ""
 "``--sort`` — Ordre : ``date`` (défaut, le plus récent d'abord), "
 "``date_asc``, ``length_asc``, ``length_desc``, ``player1``, "
@@ -867,7 +869,7 @@ msgstr ""
 "adversario). Una partida sin ese PR — ninguna decisión contada, o una "
 "partida que el jugador principal no jugó — va al final en ambos sentidos."
 
-#: ../../source/cli_bibliotheque.rst:405
+#: ../../source/cli_bibliotheque.rst:406
 msgid ""
 "Le filtre et le tri sont faits par la base, comme dans le panneau Matchs "
 "; le total annoncé est celui des matchs retenus. Le serveur les offre sur"
@@ -879,11 +881,11 @@ msgstr ""
 " los ofrece en ``/v1/matches.list`` (campos ``text`` y ``sort``) y "
 "``/v1/matches.count``."
 
-#: ../../source/cli_bibliotheque.rst:409
+#: ../../source/cli_bibliotheque.rst:410
 msgid "**Options** (type ``imports`` uniquement) :"
 msgstr "**Opciones** (solo tipo ``imports``):"
 
-#: ../../source/cli_bibliotheque.rst:411
+#: ../../source/cli_bibliotheque.rst:412
 msgid ""
 "``--batch`` — Identifiant d'un lot : affiche son compte rendu complet au "
 "lieu de la liste."
@@ -891,7 +893,7 @@ msgstr ""
 "``--batch`` — Identificador de un lote: muestra su informe completo en "
 "lugar de la lista."
 
-#: ../../source/cli_bibliotheque.rst:413
+#: ../../source/cli_bibliotheque.rst:414
 msgid ""
 "``--queue`` — Avec ``--batch`` : la **file d'étude** du lot plutôt que "
 "son compte rendu — les positions qui méritent un second regard, dans "
@@ -906,7 +908,7 @@ msgstr ""
 "costaron algo, luego las posiciones marcadas en el programa de origen, "
 "luego las decisiones de cubo ajustadas; una posición figura solo una vez."
 
-#: ../../source/cli_bibliotheque.rst:420
+#: ../../source/cli_bibliotheque.rst:421
 msgid ""
 "La moitié mesurée du compte rendu est recalculée à chaque appel : un lot "
 "dont les positions ont été analysées depuis rend les chiffres "
@@ -916,11 +918,11 @@ msgstr ""
 "posiciones se han analizado desde entonces devuelve las cifras de hoy, no"
 " las del día de la importación."
 
-#: ../../source/cli_bibliotheque.rst:424
+#: ../../source/cli_bibliotheque.rst:425
 msgid "**Options** (type ``players`` uniquement) :"
 msgstr "**Opciones** (solo tipo ``players``):"
 
-#: ../../source/cli_bibliotheque.rst:426
+#: ../../source/cli_bibliotheque.rst:427
 msgid ""
 "``--from`` / ``--to`` — Bornes de dates (AAAA-MM-JJ), par exemple les "
 "jours d'une compétition."
@@ -928,11 +930,11 @@ msgstr ""
 "``--from`` / ``--to`` — Límites de fechas (AAAA-MM-DD), por ejemplo los "
 "días de una competición."
 
-#: ../../source/cli_bibliotheque.rst:428
+#: ../../source/cli_bibliotheque.rst:429
 msgid "``--tournament`` — Restreindre à un ou plusieurs IDs de tournois."
 msgstr "``--tournament`` — Restringir a uno o varios IDs de torneos."
 
-#: ../../source/cli_bibliotheque.rst:429
+#: ../../source/cli_bibliotheque.rst:430
 msgid ""
 "``--format`` — Format de sortie: ``text``, ``json`` ou ``csv`` (défaut: "
 "``text``)."
@@ -940,7 +942,7 @@ msgstr ""
 "``--format`` — Formato de salida: ``text``, ``json`` o ``csv`` (por "
 "defecto: ``text``)."
 
-#: ../../source/cli_bibliotheque.rst:432
+#: ../../source/cli_bibliotheque.rst:433
 msgid ""
 "``--player`` et ``--decision-type`` ne s'appliquent **pas** à ce type : "
 "le tableau porte sur tous les joueurs et ventile déjà pions et videau en "
@@ -950,7 +952,7 @@ msgstr ""
 "tabla abarca a todos los jugadores y ya desglosa fichas y cubo en "
 "columnas distintas."
 
-#: ../../source/cli_bibliotheque.rst:437
+#: ../../source/cli_bibliotheque.rst:438
 msgid ""
 "Un tiret « — » (champ vide en CSV) signale une valeur **jamais mesurée**,"
 " à ne pas confondre avec zéro. C'est le cas de la chance pour tout match "
@@ -966,7 +968,7 @@ msgstr ""
 "archivos de origen para obtenerla. La columna ``luck_rolls`` indica sobre"
 " cuántas tiradas se calcula la media."
 
-#: ../../source/cli_bibliotheque.rst:444
+#: ../../source/cli_bibliotheque.rst:445
 msgid ""
 "Chaque type imprime un bloc par élément, précédé du total trouvé. La "
 "ligne finale rappelle quelle fenêtre est affichée, tronquée par "
@@ -978,11 +980,11 @@ msgstr ""
 "(cuyo valor por defecto es 10 para las posiciones) y desplazada por "
 "``--offset``:"
 
-#: ../../source/cli_bibliotheque.rst:489
+#: ../../source/cli_bibliotheque.rst:490
 msgid "collection — Gérer les collections"
 msgstr "collection — Gestionar las colecciones"
 
-#: ../../source/cli_bibliotheque.rst:491
+#: ../../source/cli_bibliotheque.rst:492
 msgid ""
 "Gère les collections, ces ensembles de positions choisies à la main dans "
 "le panneau Collections de l'interface graphique. Chaque sous-commande "
@@ -994,12 +996,12 @@ msgstr ""
 "``--db``; ``list`` y ``show`` aceptan ``--format text`` (por defecto), "
 "``json`` o ``csv``, igual que ``list``."
 
-#: ../../source/cli_bibliotheque.rst:500 ../../source/cli_bibliotheque.rst:616
-#: ../../source/cli_bibliotheque.rst:708
+#: ../../source/cli_bibliotheque.rst:501 ../../source/cli_bibliotheque.rst:617
+#: ../../source/cli_bibliotheque.rst:709
 msgid "**Sous-commandes:**"
 msgstr "**Subcomandos:**"
 
-#: ../../source/cli_bibliotheque.rst:502
+#: ../../source/cli_bibliotheque.rst:503
 msgid ""
 "``list`` — Liste des collections : id, nom, nombre de positions, "
 "description."
@@ -1007,7 +1009,7 @@ msgstr ""
 "``list`` — Lista de las colecciones: id, nombre, número de posiciones, "
 "descripción."
 
-#: ../../source/cli_bibliotheque.rst:503
+#: ../../source/cli_bibliotheque.rst:504
 msgid ""
 "``show --id <id>`` — Positions d'une collection : id, index (le numéro "
 "1-based affiché dans la barre d'état de l'interface graphique), score, "
@@ -1017,7 +1019,7 @@ msgstr ""
 "1-based mostrado en la barra de estado de la interfaz gráfica), "
 "puntuación, tipo de decisión y XGID."
 
-#: ../../source/cli_bibliotheque.rst:506
+#: ../../source/cli_bibliotheque.rst:507
 msgid ""
 "``create --name <nom> [--description <texte>] [--query <requête>]`` — "
 "Crée une collection vide ou, avec ``--query``, une collection vivante "
@@ -1029,7 +1031,7 @@ msgstr ""
 " principio. Una consulta con un token que ninguna regla reconoce se "
 "rechaza antes de que se escriba nada."
 
-#: ../../source/cli_bibliotheque.rst:510
+#: ../../source/cli_bibliotheque.rst:511
 msgid ""
 "``filter --id <id> --query <requête>`` — Rend une collection **vivante** "
 ": son contenu devient le résultat d'une recherche, réévalué chaque fois "
@@ -1044,7 +1046,7 @@ msgstr ""
 "devuelve a una lista hecha a mano, conservando las posiciones que "
 "contenía."
 
-#: ../../source/cli_bibliotheque.rst:515
+#: ../../source/cli_bibliotheque.rst:516
 msgid ""
 "``freeze --id <id>`` — Fige une collection vivante : les positions que sa"
 " requête sélectionne maintenant deviennent sa composition, la requête "
@@ -1054,7 +1056,7 @@ msgstr ""
 "consulta selecciona ahora pasan a ser su contenido y la consulta se "
 "borra. Se rechaza en una colección que no es viva."
 
-#: ../../source/cli_bibliotheque.rst:518
+#: ../../source/cli_bibliotheque.rst:519
 msgid ""
 "``copy --id <id> (--name <nom> | --to <id>)`` — Copie une collection "
 "entière, dans son ordre, en une seule opération : vers une nouvelle "
@@ -1071,7 +1073,7 @@ msgstr ""
 "las posiciones que ya contiene. No se copia nada si alguna parte falla. "
 "Una colección viva no se copia ni se completa: congélela primero."
 
-#: ../../source/cli_bibliotheque.rst:525
+#: ../../source/cli_bibliotheque.rst:526
 msgid ""
 "``evaluate --id <id> [--limit <n>] [--format text|json]`` — Lit les "
 "identifiants des positions d'une collection, en rejouant maintenant la "
@@ -1089,7 +1091,7 @@ msgstr ""
 "truncamiento silencioso. En modo texto, los identificadores van a la "
 "salida estándar y el recuento a la salida de error."
 
-#: ../../source/cli_bibliotheque.rst:532
+#: ../../source/cli_bibliotheque.rst:533
 msgid ""
 "``pile [--position-id <id> | --xgid <XGID>]`` — Met une position sur la "
 "Pile (la collection « à revoir plus tard »), ou l'en retire quand elle y "
@@ -1103,7 +1105,7 @@ msgstr ""
 "primero en ella, como posición aportada por sí sola. Sin posición, "
 "muestra la Pila."
 
-#: ../../source/cli_bibliotheque.rst:536
+#: ../../source/cli_bibliotheque.rst:537
 msgid ""
 "``rename --id <id> --name <nom> [--description <texte>]`` — Renomme une "
 "collection (la description est conservée si elle n'est pas donnée)."
@@ -1111,7 +1113,7 @@ msgstr ""
 "``rename --id <id> --name <nombre> [--description <texto>]`` — Renombra "
 "una colección (la descripción se conserva si no se indica)."
 
-#: ../../source/cli_bibliotheque.rst:538
+#: ../../source/cli_bibliotheque.rst:539
 msgid ""
 "``delete --id <id> [--confirm]`` — Supprime une collection ; ses "
 "positions restent dans la base."
@@ -1119,7 +1121,7 @@ msgstr ""
 "``delete --id <id> [--confirm]`` — Elimina una colección; sus posiciones "
 "permanecen en la base de datos."
 
-#: ../../source/cli_bibliotheque.rst:540
+#: ../../source/cli_bibliotheque.rst:541
 msgid ""
 "``export --id <id[,id…]> --out <fichier.db> [--analysis=false] "
 "[--comments=false] [--matches=false] [--transcriptions=false] "
@@ -1141,7 +1143,7 @@ msgstr ""
 "sus transcripciones y los alias de sus jugadores y eventos (véase el "
 "comando ``export`` para la marca de agua y la contraseña)."
 
-#: ../../source/cli_bibliotheque.rst:549
+#: ../../source/cli_bibliotheque.rst:550
 msgid ""
 "``suggest [--player <nom>] [--match <ids>] [--tournament <ids>] [--from "
 "<date>] [--to <date>] [--decision-type all|checker|cube] [--size <n>] "
@@ -1171,7 +1173,7 @@ msgstr ""
 "(que da la cifra contada cuando la lección cuenta por la mitad); "
 "``--format json`` devuelve los mismos componentes."
 
-#: ../../source/cli_bibliotheque.rst:563
+#: ../../source/cli_bibliotheque.rst:564
 msgid ""
 "Le XGID affiché par ``show`` est celui enregistré avec l'analyse de la "
 "position quand il existe (imports BGF et XGP) ; sinon il est généré "
@@ -1186,7 +1188,7 @@ msgstr ""
 "las dos puntuaciones restantes, ya que una posición guardada no conserva "
 "la verdadera."
 
-#: ../../source/cli_bibliotheque.rst:582
+#: ../../source/cli_bibliotheque.rst:583
 msgid ""
 "Une base sans collection répond ``No collections found in database`` et "
 "sort tout de même avec le code 0."
@@ -1194,11 +1196,11 @@ msgstr ""
 "Una base sin colecciones responde ``No collections found in database`` y "
 "aun así termina con el código 0."
 
-#: ../../source/cli_bibliotheque.rst:603
+#: ../../source/cli_bibliotheque.rst:604
 msgid "comment — Les commentaires d'une position"
 msgstr "comment — Los comentarios de una posición"
 
-#: ../../source/cli_bibliotheque.rst:605
+#: ../../source/cli_bibliotheque.rst:606
 msgid ""
 "Une position porte autant de commentaires qu'on veut, chacun attribué à "
 "son auteur (texte libre). Un commentaire reçu dans un export filigrané "
@@ -1214,7 +1216,7 @@ msgstr ""
 "corresponde a lo que se firmó —, y la procedencia en la columna *Origin* "
 "(vacía para un comentario escrito en blunderDB)."
 
-#: ../../source/cli_bibliotheque.rst:618
+#: ../../source/cli_bibliotheque.rst:619
 msgid ""
 "``add --position N --text T [--author A]`` — Ajoute un commentaire à la "
 "position N, attribué à A (sans ``--author``, il n'a pas d'auteur)."
@@ -1222,7 +1224,7 @@ msgstr ""
 "``add --position N --text T [--author A]`` — Añade un comentario a la "
 "posición N, atribuido a A (sin ``--author``, no tiene autor)."
 
-#: ../../source/cli_bibliotheque.rst:620
+#: ../../source/cli_bibliotheque.rst:621
 msgid ""
 "``list [--position N] [--author A]`` — Liste les commentaires d'une "
 "position, ou de toute la base, éventuellement ceux d'un seul auteur."
@@ -1230,7 +1232,7 @@ msgstr ""
 "``list [--position N] [--author A]`` — Lista los comentarios de una "
 "posición, o de toda la base, eventualmente solo los de un autor."
 
-#: ../../source/cli_bibliotheque.rst:623
+#: ../../source/cli_bibliotheque.rst:624
 msgid ""
 "**Options communes:** ``--db`` (obligatoire) ; ``list`` accepte "
 "``--format`` (``text`` ou ``json``)."
@@ -1238,11 +1240,11 @@ msgstr ""
 "**Opciones comunes:** ``--db`` (obligatorio); ``list`` acepta "
 "``--format`` (``text`` o ``json``)."
 
-#: ../../source/cli_bibliotheque.rst:635
+#: ../../source/cli_bibliotheque.rst:636
 msgid "elsewhere — Ailleurs : une position dans d'autres bases"
 msgstr "elsewhere — En otra parte: una posición en otras bases"
 
-#: ../../source/cli_bibliotheque.rst:637
+#: ../../source/cli_bibliotheque.rst:638
 msgid ""
 "Cherche une position, par son hachage Zobrist, dans d'autres fichiers de "
 "base passés à la même commande, et rend pour chacun ce qu'il en sait : "
@@ -1258,7 +1260,7 @@ msgstr ""
 "posiciones más cercanas (misma clasificación que el token ``like`` de la "
 "búsqueda, en tiradas)."
 
-#: ../../source/cli_bibliotheque.rst:643
+#: ../../source/cli_bibliotheque.rst:644
 msgid ""
 "Le coût d'un coup joué ailleurs est jugé avec les seuils d'erreur et de "
 "blunder de la base ``--db``, jamais avec ceux de la base lue : ``error``,"
@@ -1299,11 +1301,11 @@ msgstr ""
 "la salida lo indica, con el número total (``matchesTotal`` y "
 "``playsTruncated`` en JSON)."
 
-#: ../../source/cli_bibliotheque.rst:664
+#: ../../source/cli_bibliotheque.rst:665
 msgid "**Options:**"
 msgstr "**Opciones:**"
 
-#: ../../source/cli_bibliotheque.rst:666
+#: ../../source/cli_bibliotheque.rst:667
 msgid ""
 "``--db`` (obligatoire) — La base qui juge : ses seuils et sa table "
 "d'équité."
@@ -1311,19 +1313,19 @@ msgstr ""
 "``--db`` (obligatorio) — La base que juzga: sus umbrales y su tabla de "
 "equidad."
 
-#: ../../source/cli_bibliotheque.rst:667
+#: ../../source/cli_bibliotheque.rst:668
 msgid "``--other`` (obligatoire, répétable) — Un fichier de base où chercher."
 msgstr "``--other`` (obligatorio, repetible) — Un archivo de base donde buscar."
 
-#: ../../source/cli_bibliotheque.rst:668
+#: ../../source/cli_bibliotheque.rst:669
 msgid "``--position N`` — La position, par son identifiant dans ``--db``."
 msgstr "``--position N`` — La posición, por su identificador en ``--db``."
 
-#: ../../source/cli_bibliotheque.rst:669
+#: ../../source/cli_bibliotheque.rst:670
 msgid "``--xgid X`` — La position, par son XGID."
 msgstr "``--xgid X`` — La posición, por su XGID."
 
-#: ../../source/cli_bibliotheque.rst:670
+#: ../../source/cli_bibliotheque.rst:671
 msgid ""
 "``--zobrist H`` — La position, par son hachage (décimal) ; ses voisines "
 "ne sont alors cherchées que dans les bases qui la détiennent."
@@ -1331,7 +1333,7 @@ msgstr ""
 "``--zobrist H`` — La posición, por su hash (decimal); sus vecinas solo se"
 " buscan entonces en las bases que la contienen."
 
-#: ../../source/cli_bibliotheque.rst:672
+#: ../../source/cli_bibliotheque.rst:673
 msgid ""
 "``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N`` — "
 "Au lieu d'une position, un match, un tournoi, une collection ou une leçon"
@@ -1348,7 +1350,7 @@ msgstr ""
 "identificador allí y lo que contiene (partidas, partidos, posiciones o "
 "pasos)."
 
-#: ../../source/cli_bibliotheque.rst:678
+#: ../../source/cli_bibliotheque.rst:679
 msgid ""
 "``--neighbours N`` — Nombre de voisines par base (défaut : 5, 0 : aucune,"
 " 50 au plus)."
@@ -1356,7 +1358,7 @@ msgstr ""
 "``--neighbours N`` — Número de vecinas por base (por defecto: 5, 0: "
 "ninguna, 50 como máximo)."
 
-#: ../../source/cli_bibliotheque.rst:680
+#: ../../source/cli_bibliotheque.rst:681
 msgid ""
 "``--max-distance D`` — Écarte les voisines à plus de D jets (0 : deux "
 "jets, le plus servi ; au-delà, refusé)."
@@ -1364,11 +1366,11 @@ msgstr ""
 "``--max-distance D`` — Descarta las vecinas a más de D tiradas (0: dos "
 "tiradas, lo máximo que se sirve; más allá, rechazado)."
 
-#: ../../source/cli_bibliotheque.rst:682
+#: ../../source/cli_bibliotheque.rst:683
 msgid "``--format`` — ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — ``text`` (por defecto) o ``json``."
 
-#: ../../source/cli_bibliotheque.rst:684
+#: ../../source/cli_bibliotheque.rst:685
 msgid ""
 "Le démon sert les mêmes lectures à travers les tenants : "
 "``across.positionElsewhere`` et ``across.objectElsewhere`` (voir "
@@ -1378,11 +1380,11 @@ msgstr ""
 "``across.positionElsewhere`` y ``across.objectElsewhere`` (véase "
 ":ref:`headless`)."
 
-#: ../../source/cli_bibliotheque.rst:697
+#: ../../source/cli_bibliotheque.rst:698
 msgid "trash — La corbeille"
 msgstr "trash — La papelera"
 
-#: ../../source/cli_bibliotheque.rst:699
+#: ../../source/cli_bibliotheque.rst:700
 msgid ""
 "Ce qui a été supprimé, et de quoi le remettre. Une suppression reste une "
 "suppression : un instantané JSON de ce qui disparaît est écrit avant, et "
@@ -1394,7 +1396,7 @@ msgstr ""
 "desaparece, y nada más en la base sabe que esa tabla existe — ningún "
 "filtro de búsqueda, ninguna estadística, ninguna regla de retención."
 
-#: ../../source/cli_bibliotheque.rst:710
+#: ../../source/cli_bibliotheque.rst:711
 msgid ""
 "``list`` — Ce qu'il y a dans la corbeille, du plus récemment supprimé au "
 "plus ancien."
@@ -1402,15 +1404,15 @@ msgstr ""
 "``list`` — Lo que hay en la papelera, de lo más recientemente eliminado a"
 " lo más antiguo."
 
-#: ../../source/cli_bibliotheque.rst:712
+#: ../../source/cli_bibliotheque.rst:713
 msgid "``restore --id N`` — Remet l'entrée N et la retire de la corbeille."
 msgstr "``restore --id N`` — Devuelve la entrada N y la retira de la papelera."
 
-#: ../../source/cli_bibliotheque.rst:713
+#: ../../source/cli_bibliotheque.rst:714
 msgid "``discard --id N`` — Supprime l'entrée N tout de suite, sans la restaurer."
 msgstr "``discard --id N`` — Elimina la entrada N ahora mismo, sin restaurarla."
 
-#: ../../source/cli_bibliotheque.rst:714
+#: ../../source/cli_bibliotheque.rst:715
 msgid ""
 "``empty [--older-than J]`` — Vide la corbeille, ou seulement ce qui a "
 "plus de J jours."
@@ -1418,7 +1420,7 @@ msgstr ""
 "``empty [--older-than D]`` — Vacía la papelera, o solo lo que tiene más "
 "de D días."
 
-#: ../../source/cli_bibliotheque.rst:716
+#: ../../source/cli_bibliotheque.rst:717
 msgid ""
 "``delete --kind K --id N`` — Supprime un objet **par la corbeille**, pour"
 " que le geste soit annulable. ``K`` vaut ``position``, ``collection``, "
@@ -1428,7 +1430,7 @@ msgstr ""
 "que el gesto se pueda deshacer. ``K`` es ``position``, ``collection``, "
 "``comment`` o ``match``."
 
-#: ../../source/cli_bibliotheque.rst:720
+#: ../../source/cli_bibliotheque.rst:721
 msgid ""
 "**Options communes:** ``--db`` (obligatoire), ``--kind``, ``--limit`` "
 "(défaut 50), ``--format`` (``text`` ou ``json``). Pour ``list``, "
@@ -1440,7 +1442,7 @@ msgstr ""
 "``--kind`` restringe la lista a un tipo de objeto: ``position``, "
 "``collection``, ``comment``, ``match`` o ``anki_card``."
 
-#: ../../source/cli_bibliotheque.rst:725
+#: ../../source/cli_bibliotheque.rst:726
 msgid ""
 "``blunderdb delete`` supprime toujours **sans** filet : un script qui "
 "supprime une position s'attend à ce qu'elle disparaisse, et laisser un "
@@ -1452,7 +1454,7 @@ msgstr ""
 "haría crecer un archivo que nadie ha pedido que crezca. Es ``trash "
 "delete`` el que conserva la anulación."
 
-#: ../../source/cli_bibliotheque.rst:730
+#: ../../source/cli_bibliotheque.rst:731
 msgid ""
 "Une restauration de position repasse par la déduplication Zobrist : elle "
 "ne crée jamais de doublon. Une position restaurée reprend son ancien "
@@ -1476,7 +1478,7 @@ msgstr ""
 "ocupada o desaparecida, un torneo eliminado — se señala con una "
 "advertencia."
 
-#: ../../source/cli_bibliotheque.rst:740
+#: ../../source/cli_bibliotheque.rst:741
 msgid ""
 "Ce qui a plus de trente jours est supprimé par ``blunderdb vacuum`` — "
 "jamais à l'ouverture d'une base."

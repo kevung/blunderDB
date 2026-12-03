@@ -28,6 +28,8 @@ describe('nextSort', () => {
 import { nextSortKeys, sortRank, compareByKeys } from '../utils/tableSort.js';
 
 describe('multi-criteria sort', () => {
+    /** @typedef {{ column: string, direction: 'asc' | 'desc' }} Key */
+    /** @type {Key[]} */
     const eq = [{ column: 'equity', direction: 'desc' }];
     test('a plain click replaces the criteria', () => {
         expect(nextSortKeys([...eq, { column: 'engine', direction: 'asc' }], 'move')).toEqual([{ column: 'move', direction: 'asc' }]);

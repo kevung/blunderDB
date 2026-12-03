@@ -128,7 +128,7 @@ func TestMeasureContextOnPages(t *testing.T) {
 		count["entries "+string(st)]++
 		_ = enc.Encode(map[string]any{"page": pages[x.Page], "rect": x.Rect, "state": x.State, "context": c, "doubts": x.Doubts,
 			"board": x.Board, "sure": x.CheckersSure, "complete": x.Complete, "pips": x.Pips, "printed": x.Printed, "textPips": x.TextPips, "imagePips": x.ImagePips,
-			"entry": st, "position": e.Position, "entryContext": e.Context, "figures": x.Figures, "cubeShape": x.CubeShape})
+			"entry": st, "position": e.Position, "entryContext": e.Context, "figures": x.Figures, "cubeShape": x.CubeShape, "numbered": x.Numbered})
 		for k, v := range map[string]bool{"cube read": c.CubeRead, "dice read": c.DiceRead, "turn read": c.TurnRead, "context read": c.Read, "score read": c.Score != nil} {
 			if v {
 				count[k]++

@@ -20,6 +20,9 @@ import (
 // query. A row whose state cannot be decoded classifies as unknown and is
 // WRITTEN as such rather than skipped: "we do not know" is an answer, and it
 // can then be counted.
+//
+// A pass over the whole library (SQLite) also records the classifier rules
+// (GameTypeRulesKey); a PostgreSQL pass, confined to one tenant, does not.
 func ReclassifyDerived(ctx context.Context, db Execer, scope string) (int, error) {
 	tenant, targs := db.TenantFilter("", scope)
 
@@ -57,7 +60,16 @@ func ReclassifyDerived(ctx context.Context, db Execer, scope string) (int, error
 	}(); err != nil {
 		return 0, errf(db, "classify the stored positions", err)
 	}
+	// A pass over the whole library leaves every label current, so it records
+	// the rules; a PostgreSQL pass sees one tenant, and the metadata row is
+	// shared by all of them.
+	wholeLibrary := db.ScopeColumn() != "tenant_id"
 	if len(todo) == 0 {
+		if wholeLibrary {
+			if err := recordGameTypeRules(ctx, db); err != nil {
+				return 0, err
+			}
+		}
 		return 0, nil
 	}
 
@@ -73,7 +85,13 @@ func ReclassifyDerived(ctx context.Context, db Execer, scope string) (int, error
 			}
 		}
 		// Phase and game type are dimensions of the match_stats cells.
-		return InvalidateAllMatchStats(ctx, tx, scope)
+		if err := InvalidateAllMatchStats(ctx, tx, scope); err != nil {
+			return err
+		}
+		if wholeLibrary {
+			return recordGameTypeRules(ctx, tx)
+		}
+		return nil
 	})
 	if err != nil {
 		return 0, errf(db, "classify the stored positions", err)

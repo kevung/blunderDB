@@ -229,7 +229,7 @@ func unforcedTx(ctx context.Context, conn beginner, tables []string, fn func(tx 
 	for _, t := range append(slices.Clone(tables), "change_log") {
 		var forced, blind bool
 		if err := tx.QueryRow(ctx,
-			`SELECT COALESCE(bool_or(c.relforcerowsecurity AND owned), false),
+			`SELECT COALESCE(bool_or(c.relforcerowsecurity AND owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false),
 			        COALESCE(bool_or(c.relrowsecurity AND NOT owned AND NOT r.rolbypassrls AND NOT r.rolsuper), false)
 			   FROM pg_class c CROSS JOIN pg_roles r
 			   CROSS JOIN LATERAL (SELECT pg_has_role(c.relowner, 'USAGE') AS owned) o
@@ -239,6 +239,8 @@ func unforcedTx(ctx context.Context, conn beginner, tables []string, fn func(tx 
 		if blind {
 			complete = false
 		}
+		// A role that bypasses RLS already sees every row: lifting FORCE
+		// would only take an ACCESS EXCLUSIVE lock every tenant waits on.
 		if !forced {
 			continue
 		}

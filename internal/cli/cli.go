@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 )
 
 // withInterruptibleContext runs fn with a context cancelled by SIGINT
@@ -307,6 +309,15 @@ func (cli *CLI) initDatabase(dbPath string) error {
 
 	if err != nil {
 		return fmt.Errorf("failed to open database: %w", err)
+	}
+	// Plans of play labelled by older rules are relabelled before any read
+	// answers; the desktop does it in the background, a command has no after.
+	n, err := database.RelabelStaleGameTypes(cli.db)
+	if err != nil {
+		return fmt.Errorf("relabelling the plans of play: %w", err)
+	}
+	if n > 0 {
+		fmt.Fprintf(os.Stderr, "Plans of play relabelled with the current rules: %d positions\n", n)
 	}
 
 	fmt.Fprintf(os.Stderr, "Connected to database: %s\n", dbPath)

@@ -8,6 +8,10 @@ le nom qu'elle porte sur le clavier de la langue de l'interface : *Gauche*,
 *Suppr*, *Page préc.*, *Page suiv.*, *Maj*. Les tableaux ci-dessous et la
 modale d'aide emploient les mêmes noms.
 
+Dans tous les tableaux triables (statistiques, tournois, carte des lancers), un clic sur un en-tête
+trie sur sa colonne ; **Maj+clic** l'ajoute comme critère suivant ou inverse son sens, et le rang de
+chaque critère s'affiche dans l'en-tête.
+
 .. _raccourcis_generaux:
 
 Base de données

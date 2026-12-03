@@ -249,3 +249,38 @@ de précision par plan vérifié par un test.
 - Projection à l'échéance en semaines, sur les matchs joués depuis `goal_set_at`.
 - Ligne de cible tracée sur le graphique par match.
 - Coût : faible. Une demi-journée et un test.
+
+## 6. Piste A appliquée : remesure
+
+Règles `heuristique_v2` (`gametype.go`) : blitz, primevprime et acepoint ne sont plus calculés
+(jetons toujours acceptés par `gt:` et `--game-type`) ; crunch compte les pions sortis comme
+hors des points 1 et 2 ; bearin se lit « rentrée ou sortie face à une ancre ». Même échantillon
+(16 657 erreurs, `move.id % 50 = 7`), même outil, sur une copie de la base. Les 150 positions
+jugées au §2 sont reclassées : celles qui gardent leur plan gardent leur verdict ; les 9 qui
+entrent dans holding ont été jugées à leur tour (5 justes, 3 douteuses, 1 fausse : blitz n°15,
+X attaque un adversaire sur la barre). Le taux de faux pondéré combine le verdict de chaque
+provenance avec son volume.
+
+| Plan | Avant : part | Après : part | Après : jugées (J/F/D) | Taux de faux, avant → après |
+|---|---:|---:|---:|---:|
+| race | 1,9 % | 1,9 % | 15 / 0 / 0 | 0 % → 0 % |
+| bearin | 0,4 % | 0,4 % | 15 / 0 / 0 | 0 % → 0 % |
+| holding | 10,5 % | 16,6 % | 16 / 1 / 7 | 0 % → ≈ 7 % (pondéré : 920 venus de blitz × 1/5) |
+| mutualholding | 4,3 % | 5,0 % | 12 / 0 / 3 | 0 % → ≤ 13 % (109 venues de blitz et primevprime, non tirées) |
+| backgame | 3,2 % | 3,2 % | 12 / 2 / 1 | 13 % → 13 % |
+| crunch | 1,0 % | 0,5 % | 9 restantes, 0 fausse | 33 % → 0 % ; proxy « pions sortis ou ≤ 6 en jeu » 56 % → 10 % |
+| blitz, primevprime, acepoint | 32,8 % | 0 % | — | 40-73 % → retirés |
+| contact | 45,9 % | **72,5 %** | — | 27 % → ≈ 33 % de plans manqués (estimation) |
+
+Transitions (erreurs) : blitz → contact 3 412, → holding 920, → mutualholding 98 ;
+primevprime → contact 388, → holding 74, → mutualholding 10 ; acepoint → contact 544,
+→ holding 22, → mutualholding 1 ; crunch → contact 81 (les 5 faux du §2 en font partie).
+L'estimation pour contact ajoute aux 27 % d'avant les vrais blitz (environ la moitié des
+blitz versés), ace-point et amorces qui y tombent désormais.
+
+- Familles : 58 distinctes, 52 avec au moins 5 erreurs → **40 distinctes, 33** avec au moins 5.
+- Tout plan nommé reste sous 15 % de faux ; holding et mutualholding portent la marge
+  d'incertitude des positions versées.
+- Contact pèse maintenant près des trois quarts des erreurs : la piste C (le découper par des
+  critères mesurables) est la suite attendue.
+- Une base étiquetée par `heuristique_v1` est ré-étiquetée à l'ouverture (clé de métadonnée `game_type_rules`, cache dérivé jamais exporté) : en tâche de fond avec progression sur le bureau, avant la commande en CLI, au démarrage du serveur (SQLite et PostgreSQL).

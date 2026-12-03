@@ -1829,7 +1829,7 @@
         "gameType": "План игры",
         "noGameTypes": "Планы игры не вычислены. Их вычисляет команда blunderdb repair.",
         "gameType_race": "Гонка",
-        "gameType_bearin": "Сбор под контактом",
+        "gameType_bearin": "Сбор или выброс против якоря",
         "gameType_crunch": "Обвал",
         "gameType_backgame": "Бэкгейм",
         "gameType_acepoint": "Ace-point",

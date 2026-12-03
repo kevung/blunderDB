@@ -458,22 +458,17 @@ poser : « montre-moi mes erreurs en holding game ». Jeton ``gt:``, répétable
 (``gt:holding gt:mutualholding``), du point de vue du **joueur au trait** — le
 plan dans lequel se prenait la décision.
 
-Les dix plans reconnus, dans l'ordre où les règles les épuisent, du plus
+Les sept plans reconnus, dans l'ordre où les règles les épuisent, du plus
 spécifique au plus général :
 
 * ``race`` — les pions les plus arriérés des deux camps se sont croisés :
   aucun contact n'est plus possible. Frontière de GNU Backgammon.
-* ``bearin`` — le joueur au trait rentre ses pions alors que l'adversaire tient
-  encore une ancre dans son jan.
+* ``bearin`` — rentrée ou sortie face à une ancre : le pion le plus reculé du
+  joueur au trait est dans son jan, et l'adversaire y tient encore une ancre.
 * ``crunch`` — le joueur au trait a au plus six pions hors de ses points 1 et
-  2. Règle de GNU Backgammon, seuil de son auteur.
+  2, les pions sortis comptant comme hors de ces points. Règle de GNU
+  Backgammon, seuil de son auteur.
 * ``backgame`` — deux ancres ou plus dans le jan adverse.
-* ``acepoint`` — une seule ancre, sur le point 1 adverse, avec au moins vingt
-  pions de retard.
-* ``blitz`` — trois points du jan faits ou plus, et l'adversaire à la barre ou
-  avec un blot à frapper dans ce jan.
-* ``primevprime`` — les deux camps tiennent une amorce d'au moins quatre
-  points, et chacun a un pion enfermé derrière celle de l'autre.
 * ``mutualholding`` — les deux camps tiennent une ancre haute.
 * ``holding`` — le joueur au trait tient une ancre haute, l'adversaire non.
 * ``contact`` — contact, et aucun des plans ci-dessus. L'ouverture atterrit ici.
@@ -481,11 +476,19 @@ spécifique au plus général :
 Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les
 autres sont des **conventions de blunderDB**. La littérature du backgammon
 décrit les plans de jeu sans en chiffrer les frontières, et aucune mesure
-d'accord entre classificateurs n'est publiée pour ce problème. Les seuils non
-sourcés — trois points du jan pour un blitz, quatre points pour une amorce,
-vingt pions de retard pour un ace-point game — sont donc énoncés ici plutôt
-que cachés dans le code, et ils sont versionnés : les changer et relancer
-``blunderdb repair`` ré-étiquette toute la base.
+d'accord entre classificateurs n'est publiée pour ce problème. Chaque plan
+gardé a été jugé à la main sur un échantillon de positions d'une grande base
+de matchs, et ne s'y trompe pas sur plus de 15 % d'entre elles ; les règles sont
+versionnées : les changer et relancer ``blunderdb repair`` ré-étiquette toute
+la base.
+
+Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, pour
+que les filtres enregistrés se lisent toujours, mais ces plans ne sont plus
+calculés : leurs règles se trompaient sur deux positions sur cinq ou plus.
+Une base étiquetée par des règles plus anciennes est ré-étiquetée à
+l'ouverture, en tâche de fond dans l'interface, avant la commande en ligne de
+commande, au démarrage du serveur ; les positions qu'ils nommaient relèvent
+alors de ``holding`` ou de ``contact``.
 
 .. note:: Une seule étiquette est conservée par position, celle du joueur au
    trait. Une étiquette dérivée n'est jamais modifiable, jamais exportée comme

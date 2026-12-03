@@ -109,6 +109,7 @@
 
     // Sorting state, cycled by the table header (asc → desc → unsorted)
     let sort = $state(/** @type {{ column: string | null, direction: string }} */ ({ column: null, direction: 'asc' }));
+    let thenBy = $state(/** @type {{ column: string, direction: 'asc' | 'desc' }[]} */ ([]));
     let highlightedId = $state(/** @type {number | null} */ (null)); // a single click only highlights; opening is the double-click
     let listTable = $state(/** @type {{ scrollToRow: (row: Tournament) => Promise<void>, focusRow: (row: Tournament) => Promise<void> } | null} */ (null)); // PanelTable of the tournament list, mounted while none is selected
     // The list narrows as the user types: name, location, origin or date, every word must match.
@@ -125,7 +126,7 @@
             return words.every((w) => haystack.includes(w));
         });
     });
-    const sortedTournaments = $derived(sortTournaments(filteredTournaments, sort));
+    const sortedTournaments = $derived(sortTournaments(filteredTournaments, [sort, ...thenBy]));
 
     const tournamentColumns = $derived([
         { key: 'index', label: '#', narrow: true },
@@ -329,43 +330,48 @@
     }
 
     /**
-     * @param {Tournament[]} list
-     * @param {{ column: string | null, direction: string }} sort
+     * @param {Tournament} t
+     * @param {string | null} column
+     * @returns {string | number | null}
      */
-    function sortTournaments(list, { column: sortBy, direction: sortOrder }) {
-        if (!sortBy) return list;
+    function sortValue(t, column) {
+        switch (column) {
+            case 'name':
+                return (t.name || '').toLowerCase();
+            case 'date':
+                return t.effectiveDate || t.date || '';
+            case 'location':
+                return (t.location || '').toLowerCase();
+            case 'origin':
+                return (t.origin || '').toLowerCase();
+            case 'matches':
+                return t.matchCount || 0;
+            case 'pr':
+                return t.pr || 0;
+            case 'mwc':
+                return t.mwc_loss || 0;
+            case 'mwc7':
+                return mwc7Percent(t.mwc7) ?? -1;
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * @param {Tournament[]} list
+     * @param {{ column: string | null, direction: string }[]} keys the criteria, most significant first
+     */
+    function sortTournaments(list, keys) {
+        const active = keys.filter((k) => k.column && sortValue(/** @type {any} */ ({}), k.column) !== null);
+        if (!active.length) return list;
         return [...list].sort((a, b) => {
-            /** @type {any} */
-            let valA, valB;
-            if (sortBy === 'name') {
-                valA = (a.name || '').toLowerCase();
-                valB = (b.name || '').toLowerCase();
-            } else if (sortBy === 'date') {
-                valA = a.effectiveDate || a.date || '';
-                valB = b.effectiveDate || b.date || '';
-            } else if (sortBy === 'location') {
-                valA = (a.location || '').toLowerCase();
-                valB = (b.location || '').toLowerCase();
-            } else if (sortBy === 'origin') {
-                valA = (a.origin || '').toLowerCase();
-                valB = (b.origin || '').toLowerCase();
-            } else if (sortBy === 'matches') {
-                valA = a.matchCount || 0;
-                valB = b.matchCount || 0;
-            } else if (sortBy === 'pr') {
-                valA = a.pr || 0;
-                valB = b.pr || 0;
-            } else if (sortBy === 'mwc') {
-                valA = a.mwc_loss || 0;
-                valB = b.mwc_loss || 0;
-            } else if (sortBy === 'mwc7') {
-                valA = mwc7Percent(a.mwc7) ?? -1;
-                valB = mwc7Percent(b.mwc7) ?? -1;
-            } else {
-                return 0;
+            for (const { column, direction } of active) {
+                const valA = sortValue(a, column);
+                const valB = sortValue(b, column);
+                const cmp = typeof valA === 'number' ? valA - /** @type {number} */ (valB) : String(valA).localeCompare(String(valB));
+                if (cmp) return direction === 'asc' ? cmp : -cmp;
             }
-            const cmp = typeof valA === 'number' ? valA - /** @type {number} */ (valB) : valA.localeCompare(valB);
-            return sortOrder === 'asc' ? cmp : -cmp;
+            return 0;
         });
     }
 
@@ -851,6 +857,8 @@
                     rows={sortedTournaments}
                     columns={tournamentColumns}
                     bind:sort
+                    bind:thenBy
+                    multiSort
                     selectedKey={highlightedId}
                     onSelect={(tournament) => (highlightedId = tournament.id)}
                     sortOptions={{ tristate: true }}

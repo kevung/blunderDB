@@ -84,9 +84,12 @@ func (d *Database) FillMatchStatsInBackground() bool {
 	if r := d.statsFill.running; r != nil && r.gen == d.generation {
 		return true
 	}
-	// The count reads one index; the fill itself runs outside this hold.
+	// The count reads one index; the fill itself runs outside this hold. Plans
+	// of play labelled by older rules are relabelled first, in the same run:
+	// the relabelling invalidates the rows the fill then computes.
+	relabel := d.gameTypesStale(context.Background())
 	missing, err := d.store.Stats().MissingMatchStats(context.Background(), "")
-	if err != nil || len(missing) == 0 {
+	if err != nil || (len(missing) == 0 && !relabel) {
 		return false
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -111,11 +114,11 @@ func (d *Database) FillMatchStatsInBackground() bool {
 			}
 		}
 	}
-	go d.runMatchStatsFill(ctx, run, len(missing), report)
+	go d.runMatchStatsFill(ctx, run, len(missing), relabel, report)
 	return true
 }
 
-func (d *Database) runMatchStatsFill(ctx context.Context, run *matchStatsFillRun, total int, report MatchStatsFillReport) {
+func (d *Database) runMatchStatsFill(ctx context.Context, run *matchStatsFillRun, total int, relabel bool, report MatchStatsFillReport) {
 	defer close(run.done)
 	defer run.cancel()
 	ended := errTaskPanicked
@@ -125,14 +128,24 @@ func (d *Database) runMatchStatsFill(ctx context.Context, run *matchStatsFillRun
 	filled := 0
 	// The caller holds mu for reading, and keep is asked under that hold.
 	keep := func() bool { return d.generation == run.gen && !d.readOnly }
-	err := d.fillMatchStatsLots(ctx, keep, func(missing int) {
-		// A lot can drop rows filled earlier (shared positions): the count
-		// shown never goes back.
-		filled = max(filled, min(total-missing, total))
-		if report.Progress != nil {
-			report.Progress(filled, total)
+	var err error
+	if relabel {
+		var changed int
+		changed, err = d.relabelGameTypeLots(ctx, keep, report.Progress)
+		if err == nil && changed > 0 {
+			total, err = d.missingMatchStatsCount(ctx, keep)
 		}
-	})
+	}
+	if err == nil {
+		err = d.fillMatchStatsLots(ctx, keep, func(missing int) {
+			// A lot can drop rows filled earlier (shared positions): the count
+			// shown never goes back.
+			filled = max(filled, min(total-missing, total))
+			if report.Progress != nil {
+				report.Progress(filled, total)
+			}
+		})
+	}
 	d.statsFill.mu.Lock()
 	byUser := run.byUser
 	if d.statsFill.running == run {
@@ -179,4 +192,16 @@ func (d *Database) cancelMatchStatsFill(byUser bool) <-chan struct{} {
 		d.statsFill.running = nil
 	}
 	return r.done
+}
+
+// missingMatchStatsCount is how many matches lack their match_stats rows, the
+// total the fill reports against once a relabelling has dropped them.
+func (d *Database) missingMatchStatsCount(ctx context.Context, keep func() bool) (int, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	if d.db == nil || !keep() {
+		return 0, ErrDatabaseChanged
+	}
+	missing, err := d.store.Stats().MissingMatchStats(ctx, "")
+	return len(missing), err
 }

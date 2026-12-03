@@ -60,9 +60,23 @@ const COMPARE = {
  * @param {number} mean
  */
 export function sortRows(rows, key, descending, mean) {
-    const compare = COMPARE[key] ?? COMPARE.roll;
-    const sign = descending ? -1 : 1;
-    return [...rows].sort((a, b) => sign * compare(a, b, mean) || a.index - b.index);
+    return sortRowsBy(rows, [{ column: key, direction: descending ? 'desc' : 'asc' }], mean);
+}
+
+/**
+ * The rows sorted by several criteria in order; ties fall back on the engine's order.
+ * @param {Array<any>} rows
+ * @param {{column: string, direction: 'asc' | 'desc'}[]} keys
+ * @param {number} mean
+ */
+export function sortRowsBy(rows, keys, mean) {
+    return [...rows].sort((a, b) => {
+        for (const { column, direction } of keys) {
+            const cmp = (COMPARE[column] ?? COMPARE.roll)(a, b, mean);
+            if (cmp) return direction === 'desc' ? -cmp : cmp;
+        }
+        return a.index - b.index;
+    });
 }
 
 /**

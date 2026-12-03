@@ -291,6 +291,26 @@ describe('a table with a view id (ADR-0090)', () => {
         return { ...r, save };
     }
 
+    test('Shift+click adds a criterion: ranked in the header, applied in order, kept for the next mount', async () => {
+        await mountView();
+        const rows = [
+            { id: 1, name: 'Ann', n: 5 },
+            { id: 2, name: 'Bob', n: 5 },
+            { id: 3, name: 'Cid', n: 500 }
+        ];
+        const { container: c } = render(PanelTable, { props: /** @type {any} */ ({ rows, columns: VIEW_COLUMNS, cells, viewId: 'test.multi' }) });
+        const [nameTh, nTh] = c.querySelectorAll('thead tr:first-child th');
+        await fireEvent.click(must(nTh.querySelector('.sort-btn')));
+        await fireEvent.click(must(nameTh.querySelector('.sort-btn')), { shiftKey: true });
+        await fireEvent.click(must(nameTh.querySelector('.sort-btn')), { shiftKey: true });
+        expect(shown(c)).toEqual(['Cid', 'Bob', 'Ann']);
+        expect(must(nTh.querySelector('.sort-rank')).textContent).toBe('1');
+        expect(must(nameTh.querySelector('.sort-rank')).textContent).toBe('2');
+        expect(nameTh.getAttribute('aria-sort')).toBe('descending');
+        await fireEvent.click(must(nameTh.querySelector('.sort-btn')));
+        expect(c.querySelector('.sort-rank')).toBeNull();
+    });
+
     test('a filter row under the header narrows the rows, one field per filterable column', async () => {
         const { container, getByLabelText } = await mountView();
         expect(container.querySelectorAll('tr.filter-row input')).toHaveLength(2);

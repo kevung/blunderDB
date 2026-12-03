@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
@@ -83,6 +84,21 @@ describe('RollMapView', () => {
         expect(market.textContent).toContain('5/36');
         await fireEvent.click(market);
         expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+    });
+
+    test('Shift+click on a header adds a ranked sort criterion', async () => {
+        const { container } = render(RollMapView, { active: true });
+        await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(1));
+        await feed(app.StartRollMap.mock.calls[0][3]);
+        const [roll, move, equity] = container.querySelectorAll('thead th');
+        await fireEvent.click(must(equity.querySelector('button')));
+        await fireEvent.click(must(move.querySelector('button')), { shiftKey: true });
+        expect(equity.getAttribute('aria-sort')).toBe('descending');
+        expect(move.getAttribute('aria-sort')).toBe('ascending');
+        expect(equity.querySelector('.rank').textContent).toBe('1');
+        expect(move.querySelector('.rank').textContent).toBe('2');
+        await fireEvent.click(must(roll.querySelector('button')));
+        expect(move.getAttribute('aria-sort')).toBe('none');
     });
 
     test('an answer of an older start is dropped', async () => {
