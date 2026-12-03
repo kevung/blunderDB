@@ -150,3 +150,75 @@ func TestScoreAsOCR(t *testing.T) {
 		t.Errorf("unequal scores, one pip count: %+v, doubt %q", s, why)
 	}
 }
+
+// TestCaptionTurnByNumbering: a caption's colour is the player on roll read
+// when the diagram's own numbering is that player's, point 1 at their home;
+// a numbering printed for the other player, or none, leaves it a doubt.
+func TestCaptionTurnByNumbering(t *testing.T) {
+	ws := func(ts ...string) []Word {
+		var out []Word
+		for i, x := range ts {
+			out = append(out, Word{X0: float64(150 + 40*i), X1: float64(185 + 40*i), Y0: 680, Y1: 700, Text: x})
+		}
+		return out
+	}
+	read := func(numbered string, bottomDark bool, home byte, caption ...string) (Context, map[string]string) {
+		rd := handBoard(0, 0)
+		rd.numbered = numbered
+		var d Diagram
+		readContext(rd, &d, ws(caption...), Profile{BottomIsDark: bottomDark, HomeSide: home}, contextEnv{})
+		return d.Context, doubtsOn(d)
+	}
+	x, why := read("BL", true, 'L', "Black", "to", "play", "54")
+	if x.Turn != 1 || !x.TurnRead || why["turn"] != "" || !strings.Contains(why["dice"], "one source") {
+		t.Errorf("Black named, numbered for the bottom player, Black at the bottom: %+v, doubts %v", x, why)
+	}
+	x, why = read("BR", false, 'R', "White", "to", "play", "?")
+	if x.Turn != 1 || !x.TurnRead || why["turn"] != "" || !strings.Contains(why["dice"], "not read") {
+		t.Errorf("White named, its roll unread, numbered for White at the bottom: %+v, doubts %v", x, why)
+	}
+	for _, c := range []struct {
+		numbered   string
+		bottomDark bool
+		home       byte
+		colour     string
+		why        string
+	}{
+		{"BL", true, 'L', "White", "numbering"},  // numbered for Black, White named
+		{"BL", false, 'L', "Black", "numbering"}, // Black is at the top
+		{"BR", true, 'L', "Black", "numbering"},  // point 1 away from the home
+		{"", true, 'L', "Black", "colour only"},  // no numbering read
+	} {
+		x, why := read(c.numbered, c.bottomDark, c.home, c.colour, "to", "play", "54")
+		if x.TurnRead || !strings.Contains(why["turn"], c.why) {
+			t.Errorf("%+v: %+v, doubts %v", c, x, why)
+		}
+	}
+}
+
+// TestNumberedCorner: a diagram's own numbering, in its text layer or by
+// the glyphs counted about its field, gives the corner of point 1.
+func TestNumberedCorner(t *testing.T) {
+	var num []numWord
+	for j := 0; j < 12; j++ {
+		fx := (float64(j) + 0.5) / 13
+		if j >= 6 {
+			fx = (float64(j) + 1.5) / 13
+		}
+		num = append(num, numWord{v: 12 - j, fx: fx}, numWord{v: 13 + j, fx: fx, top: true})
+	}
+	if got := numberedCorner(&boardReading{}, num); got != "BR" {
+		t.Errorf("1 to 12 right to left at the bottom: %q", got)
+	}
+	if got := numberedCorner(&boardReading{}, num[:4]); got != "" {
+		t.Errorf("four numbers: %q", got)
+	}
+	var rd boardReading
+	for j := 0; j < 12; j++ {
+		rd.digits[1][j] = 1 + min(1, j/9) // 1 … 9, then 10 11 12
+		rd.digits[0][j] = 2
+	}
+	if got := numberedCorner(&rd, nil); got != "BL" {
+		t.Errorf("one-glyph numbers on the bottom left: %q", got)
+	}
+}

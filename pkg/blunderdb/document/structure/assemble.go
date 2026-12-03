@@ -30,6 +30,92 @@ func pointNumber(top bool, j int, home string) int {
 	return 13 + jj
 }
 
+// numberColumn is the point column, 0 to 11 left to right, of a number
+// printed at fx, its centre over the board's width (the bar a thirteenth).
+func numberColumn(fx float64) int {
+	j := trunc(fx * 13)
+	if j >= 6 {
+		j--
+	}
+	return min(max(j, 0), 11)
+}
+
+// onesCorner is the corner of point 1 told by the glyphs counted about the
+// field (labelDigits): numbers 1-9 have one glyph, so the row holding at
+// least six one-glyph numbers, the other at most three, and the side holding
+// more of them. "" when they do not say.
+func onesCorner(digits [2][12]int) string {
+	var ones [2]int
+	for r := 0; r < 2; r++ {
+		for _, v := range digits[r] {
+			if v == 1 {
+				ones[r]++
+			}
+		}
+	}
+	if max(ones[0], ones[1]) < 6 || min(ones[0], ones[1]) > 3 {
+		return ""
+	}
+	r := 1
+	if ones[0] > ones[1] {
+		r = 0
+	}
+	left, right := 0, 0
+	for j, v := range digits[r] {
+		if v == 1 {
+			if j < 6 {
+				left++
+			} else {
+				right++
+			}
+		}
+	}
+	if left == right {
+		return ""
+	}
+	h := "B"
+	if r == 0 {
+		h = "T"
+	}
+	if left > right {
+		return h + "L"
+	}
+	return h + "R"
+}
+
+// numberedCorner is the corner of point 1 by the numbering this diagram
+// prints, read on its own: in the text layer, the corner at least six of
+// its numbers fall on and four times as many as on any other; else in the
+// image, its one-glyph numbers (onesCorner). "" when it does not say.
+func numberedCorner(rd *boardReading, num []numWord) string {
+	if len(num) == 0 {
+		return onesCorner(rd.digits)
+	}
+	votes := map[string]int{}
+	for _, t := range num {
+		j := numberColumn(t.fx)
+		for _, h := range corners {
+			if pointNumber(t.top, j, h) == t.v {
+				votes[h]++
+			}
+		}
+	}
+	best, second := "", 0
+	for _, h := range corners {
+		switch {
+		case best == "" || votes[h] > votes[best]:
+			second = votes[best]
+			best = h
+		case votes[h] > second:
+			second = votes[h]
+		}
+	}
+	if votes[best] >= 6 && 4*second <= votes[best] {
+		return best
+	}
+	return ""
+}
+
 // classes are the document's two checker classes, learned on the inner grey
 // of every checker it draws: 0 dark, 1 light.
 type classes struct {
@@ -739,11 +825,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 			fs[i].num, fs[i].side = textFeatures(rd.bbox, w)
 		}
 		for _, t := range fs[i].num {
-			j := trunc(t.fx * 13)
-			if j >= 6 {
-				j--
-			}
-			j = min(max(j, 0), 11)
+			j := numberColumn(t.fx)
 			ti := 1
 			if t.top {
 				ti = 0
@@ -754,6 +836,7 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 				}
 			}
 		}
+		rd.numbered = numberedCorner(rd, fs[i].num)
 		for _, s := range []byte("GDLB") {
 			n := len(fs[i].side[s])
 			if (s == 'L' || s == 'B') && n == 2 || (s == 'G' || s == 'D') && n >= 2 && !trayCounts(fs[i].side[s]) {
@@ -765,44 +848,9 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 	// two for 10-24).
 	if len(numVotes) == 0 {
 		for _, rd := range rds {
-			var ones [2]int
-			for r := 0; r < 2; r++ {
-				for _, v := range rd.digits[r] {
-					if v == 1 {
-						ones[r]++
-					}
-				}
+			if h := onesCorner(rd.digits); h != "" {
+				vote(numVotes, &numOrder, h)
 			}
-			if max(ones[0], ones[1]) < 6 || min(ones[0], ones[1]) > 3 {
-				continue
-			}
-			r := 1
-			if ones[0] > ones[1] {
-				r = 0
-			}
-			left, right := 0, 0
-			for j, v := range rd.digits[r] {
-				if v == 1 {
-					if j < 6 {
-						left++
-					} else {
-						right++
-					}
-				}
-			}
-			if left == right {
-				continue
-			}
-			h := "B"
-			if r == 0 {
-				h = "T"
-			}
-			if left > right {
-				h += "L"
-			} else {
-				h += "R"
-			}
-			vote(numVotes, &numOrder, h)
 		}
 	}
 	numberingCorner := ""
