@@ -302,6 +302,18 @@ Migré dans cette étape (styles partagés) :
   `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
 - **Plateau** : flèches, doutes de capture, case exclue (canvas, `boardScene.js`,
   `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`) : fait, rendu invisible (zone de clic seule).
+- **Transcription et vidéo** : fait. La zone de dépôt du lecteur (`VideoStage .veil-half`) suit
+  `--color-overlay` et `--color-primary` ; les boutons de la barre du dock (`.video-dock-place`)
+  sont des boutons de barre ordinaires (`--color-surface`, `--color-text`,
+  `--color-control-border`). Le reste est posé sur une image ou sur le noir du théâtre, pas sur
+  une surface du thème, et garde des couleurs fixes (exceptions) : le fond noir de la scène
+  vidéo, du théâtre et du dock en théâtre (`VideoStage`, `VideoPane`, `TranscriptionTheatre`,
+  `VideoDock .in-theatre`, `.mode-badge.dark`), l'encre blanche et les voiles noirs ou blancs
+  translucides des pastilles posées sur l'image (`VideoPane` : `.video-rate`, message du
+  lecteur ; `VideoStage .video-stage-grip` ; `VideoCalibration` : boutons, sélecteurs, pas),
+  l'orange d'alerte de `.calib-btn.alert` et `.calib-lost` (`VideoCalibration`, une alerte sur
+  l'image), et les repères de calibration tracés sur l'image (jaune, orange, cyan, contour noir
+  et blanc) : aucune teinte de thème ne tient sur toutes les images.
 - **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
   `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,
   `--border-color`, `--panel-bg`, `--bg-color`, `--color-bg`, `--accent`, `--color-accent` ;
@@ -332,8 +344,8 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    `TrainingPanel` (bouton de lancement : encre
    `--color-on-primary` ; notation fautive : `--color-danger`), `ResignLevelModal` (voile
    `--color-overlay`, ombre `--shadow-elevated`).
-6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
-   `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des
+6. **Transcription et vidéo** — fait : `TranscriptionTheatre`, `TranscriptionModeBadge`,
+   `VideoStage`, `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des
    couleurs fixes : ils se posent sur une image, pas sur un thème).
 7. **Direction de tournoi** — `TableGrid`, `DirectionView`, `ResultCard`, `BracketsView`,
    `--td-event-*` et `--group-color-*` (déjà des jetons, à décliner par thème).

@@ -219,11 +219,11 @@
     .veil-half {
         flex: 1;
         border: 2px dashed transparent;
-        background: rgb(0 0 0 / 0.15);
+        background: var(--color-overlay);
     }
     .veil-half.lit {
-        background: rgb(80 140 255 / 0.35);
-        border-color: rgb(80 140 255);
+        background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+        border-color: var(--color-primary);
     }
     .video-stage {
         position: relative;
@@ -231,7 +231,7 @@
         min-width: 160px;
         max-width: calc(100% - 206px);
         height: 100%;
-        background: var(--color-text);
+        background: black;
         overflow: hidden;
     }
     .video-stage-resize {

@@ -684,7 +684,7 @@
         position: relative;
         width: 100%;
         height: 100%;
-        background: var(--color-text);
+        background: black;
         outline: none;
         container-type: size;
     }
@@ -759,7 +759,7 @@
         gap: 6px;
         padding: 12px;
         text-align: center;
-        color: var(--color-surface);
+        color: white;
         font-size: var(--font-size-small);
         margin: 0;
     }
