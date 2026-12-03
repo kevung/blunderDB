@@ -282,6 +282,17 @@
         }
     }
 
+    /** Prints every match of a tournament, read for the menu of a row that is not the open one. */
+    async function printTournament(/** @type {any} */ tournament) {
+        try {
+            const matches = (await readOfLibrary(() => GetTournamentMatches(tournament.id))) || [];
+            if (matches.length) printMatchIds = matches.map((/** @type {any} */ m) => m.id);
+        } catch (error) {
+            if (isLibraryLeft(error)) return;
+            logger.error('Error reading tournament matches:', error);
+        }
+    }
+
     async function loadTournaments() {
         try {
             const loaded = await readOfLibrary(() => GetAllTournaments());
@@ -857,6 +868,7 @@
                                       do: {
                                           ...sendContext('tournament', tournament.id, tournament.name).do,
                                           open: () => selectTournament(tournament),
+                                          print: () => printTournament(tournament),
                                           edit: () => startEdit(tournament, undefined),
                                           delete: () => deleteTournamentEntry(tournament, undefined)
                                       }

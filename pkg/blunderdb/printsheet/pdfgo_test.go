@@ -312,3 +312,89 @@ func TestPDFGoCompare(t *testing.T) {
 		_ = os.WriteFile(filepath.Join(dir, "archive-go.json"), j, 0o644)
 	}
 }
+
+// Several matches in one PDF print as many sheets as they need and no
+// blank one between them.
+func TestPDFMultiMatchHasNoBlankPage(t *testing.T) {
+	fonts := pdfgo.DefaultFonts()
+	o := printsheet.DefaultMatchOptions()
+	names := [2]string{"Alpha", "Bravo"}
+	one, r1, err := pdfgo.MatchPDF([]*printsheet.MatchSheet{synthMatch(t, 1, 1, 9, 2, names, 0)}, o, fonts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	three, r3, err := pdfgo.MatchPDF([]*printsheet.MatchSheet{
+		synthMatch(t, 1, 1, 9, 2, names, 0), synthMatch(t, 1, 1, 9, 2, names, 0), synthMatch(t, 1, 1, 9, 2, names, 0),
+	}, o, fonts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := func(b []byte) int {
+		return strings.Count(string(b), "/Type /Page\n") + strings.Count(string(b), "/Type /Page/") + strings.Count(string(b), "/Type /Page ")
+	}
+	if want := 3 * r1.Pages; r3.Pages != want {
+		t.Errorf("report: %d pages, want %d", r3.Pages, want)
+	}
+	t.Logf("pdf pages: one=%d three=%d", count(one), count(three))
+	if got, want := count(three), 3*count(one); got != want {
+		t.Errorf("PDF holds %d pages, want %d", got, want)
+	}
+}
+
+// A PDF of the same matches printed together holds the pages of each printed
+// alone, none blank between them.
+func TestPDFRealMatchesTogetherHaveNoBlankPage(t *testing.T) {
+	files := []string{"charlot1-charlot2_7p_2025-11-08-2305.xg", "Kev_GammonNetNormal_2026-10-06_7p.xg", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg"}
+	db, ids := openDB(t, files...)
+	o := printsheet.DefaultMatchOptions()
+	alone := 0
+	for _, id := range ids {
+		_, rep, err := database.MatchSheetPDF(context.Background(), db, []int64{id}, o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		alone += rep.Pages
+	}
+	pdf, rep, err := database.MatchSheetPDF(context.Background(), db, ids, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := strings.Count(string(pdf), "/Type /Page\n") + strings.Count(string(pdf), "/Type /Page/") + strings.Count(string(pdf), "/Type /Page ")
+	t.Logf("alone=%d together report=%d pdf=%d", alone, rep.Pages, n)
+	if rep.Pages != alone || n != alone {
+		t.Errorf("together: report %d, pdf %d pages; alone: %d", rep.Pages, n, alone)
+	}
+}
+
+func TestPDFSynthMatchesTogetherHaveNoBlankPage(t *testing.T) {
+	o := printsheet.DefaultMatchOptions()
+	mk := func() []*printsheet.MatchSheet {
+		return []*printsheet.MatchSheet{
+			synthMatch(t, 25, 40, 18, 60, [2]string{"A", "B"}, 0),
+			synthMatch(t, 5, 1, 420, 30, [2]string{"A", "B"}, 0),
+			synthMatch(t, 7, 4, 20, 20, [2]string{"A", "B"}, 16000),
+		}
+	}
+	count := func(b []byte) int {
+		return strings.Count(string(b), "/Type /Page\n") + strings.Count(string(b), "/Type /Page/") + strings.Count(string(b), "/Type /Page ")
+	}
+	alone := 0
+	for _, m := range mk() {
+		pdf, rep, err := pdfgo.MatchPDF([]*printsheet.MatchSheet{m}, o, pdfgo.DefaultFonts())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if count(pdf) != rep.Pages {
+			t.Errorf("alone: pdf %d, report %d", count(pdf), rep.Pages)
+		}
+		alone += rep.Pages
+	}
+	pdf, rep, err := pdfgo.MatchPDF(mk(), o, pdfgo.DefaultFonts())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("alone=%d together report=%d pdf=%d", alone, rep.Pages, count(pdf))
+	if rep.Pages != alone || count(pdf) != alone {
+		t.Errorf("together: report %d, pdf %d; alone %d", rep.Pages, count(pdf), alone)
+	}
+}
