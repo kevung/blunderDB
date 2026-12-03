@@ -289,8 +289,9 @@ Migré dans cette étape (styles partagés) :
   `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`) : fait, rendu invisible (zone de clic seule).
 - **Transcription et vidéo** : fait. La zone de dépôt du lecteur (`VideoStage .veil-half.lit`)
   suit `--color-primary`. Le reste est posé sur une image ou sur le noir du théâtre, pas sur une
-  surface du thème, et garde des couleurs fixes (exceptions) : le fond noir de la scène vidéo, du théâtre et du
-  dock (`TranscriptionTheatre`, `VideoDock`, `.mode-badge.dark`), l'encre blanche et les voiles
+  surface du thème, et garde des couleurs fixes (exceptions) : le fond noir de la scène
+  vidéo, du théâtre et du dock (`VideoStage`, `VideoPane`, `TranscriptionTheatre`, `VideoDock`,
+  `.mode-badge.dark`), l'encre blanche et les voiles
   noirs ou blancs translucides des pastilles posées sur l'image (`VideoPane`, `VideoDock`,
   `VideoStage .video-stage-grip`, `VideoCalibration` : boutons et vitesse), et les repères de
   calibration tracés sur l'image (jaune, orange, cyan, contour noir et blanc de
