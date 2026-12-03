@@ -3345,6 +3345,8 @@
         "resume": "Riprendi",
         "conflict": "Il duello è cambiato altrove: eccolo com'è, non è stato giocato nulla.",
         "refused": "Rifiutato: {error}",
+        "noDatabase": "Apri o crea un database per giocare: il duello vi viene registrato.",
+        "busy": "Il duello attende ancora una risposta: attendere.",
         "discarded": "Match annullato: non viene salvato nulla.",
         "ended": "Duello finito: match {id} salvato, analisi avviata.",
         "endedOnTime": "Duello perso per tempo: match {id} salvato, analisi avviata.",

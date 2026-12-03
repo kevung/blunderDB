@@ -491,7 +491,8 @@ Le panneau **Duel** fait jouer un match entier contre le Bot, sous l'arbitrage
 de blunderDB : il lance les dés, impose les règles, tient le score et les
 horloges. Il s'ouvre par ``CTRL-H``, par le bouton « Jouer » de la barre
 d'outils, ou par la commande ``duel``. Une base doit être ouverte : le Duel s'y
-écrit après chaque décision.
+écrit après chaque décision. Sans base, « Jouer » le dit dans la barre d'état,
+comme il dit pourquoi l'Arbitre refuse un départ.
 
 Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à
 l'autre, et, s'il y en a, la liste des Duels en suspens. La bande d'en-tête

@@ -8,6 +8,7 @@ import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm 
 import { duelStore, duelListStore, duelNowStore, duelAnimatingStore, duelHoldsBoardStore, duelBoardStore } from '../stores/duelStore.js';
 import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
 import { positionStore } from '../stores/positionStore.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 import { statusBarTextStore, activeTabStore, matchOpenRequestStore, matchPanelRefreshTriggerStore, dbMutationCounterStore, duelPipcountHiddenStore } from '../stores/uiStore.js';
 import { newPlay, completedPlay, resetPlay, playHop } from './quizPlay.js';
 import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } from './duel.js';
@@ -78,8 +79,20 @@ export async function refreshDuels() {
  * @param {any[]} cadences
  */
 export async function startDuel(form, cadences) {
-    saveDuelForm(form);
-    const settings = settingsFromForm(form, cadences, get(positionStore));
+    // Jouer never stays mute: without a library to write the Duel in, it says so.
+    if (!get(databasePathStore)) {
+        statusBarTextStore.set(tMsg('duel.noDatabase'));
+        return;
+    }
+    /** @type {any} */
+    let settings;
+    try {
+        saveDuelForm(form);
+        settings = settingsFromForm(form, cadences, get(positionStore));
+    } catch (error) {
+        refused(error);
+        return;
+    }
     hidePipcount = form?.pipcount === false;
     await gesture(() => CreateDuel(settings), { fresh: true });
 }
@@ -263,7 +276,10 @@ export async function confirmForfeitDuel() {
  * @param {{fresh?: boolean}} [options] `fresh`: a Duel newly opened, nothing to animate
  */
 async function gesture(call, { fresh = false } = {}) {
-    if (busy) return;
+    if (busy) {
+        statusBarTextStore.set(tMsg('duel.busy'));
+        return;
+    }
     busy = true;
     // A Duel is a row of the library on screen: a gesture never reaches another one.
     const mark = libraryMark();
@@ -273,11 +289,16 @@ async function gesture(call, { fresh = false } = {}) {
         if (result?.conflict) statusBarTextStore.set(tMsg('duel.conflict'));
         await draw(fresh ? null : before, result);
     } catch (error) {
-        logger.error('Duel gesture refused:', error);
-        statusBarTextStore.set(tMsg('duel.refused', { error: String(error) }));
+        refused(error);
     } finally {
         busy = false;
     }
+}
+
+/** @param {unknown} error */
+function refused(error) {
+    logger.error('Duel gesture refused:', error);
+    statusBarTextStore.set(tMsg('duel.refused', { error: String(error) }));
 }
 
 /**
