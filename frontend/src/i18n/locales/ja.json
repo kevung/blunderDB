@@ -3781,6 +3781,11 @@
             "legend": "手",
             "close": "閉じる",
             "refused": "拒否",
+            "reason": {
+                "crawford_cube": "クロフォードゲームでは誰もダブルしないため、{value} のキューブはありえません。",
+                "centred_cube": "中央にある {value} のキューブは、キューブ判断で提示されたダブルとしてのみ存在します。",
+                "dead_double": "{value} のキューブは、{held} の賭け金ですでにマッチを勝ち取っていた {away}-away のプレイヤーのダブルを意味します。"
+            },
             "crawford": "クロフォード",
             "postCrawford": "ポスト・クロフォード",
             "error": "エラー"

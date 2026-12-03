@@ -3781,6 +3781,11 @@
             "legend": "Mosse",
             "close": "Chiudi",
             "refused": "Rifiutato",
+            "reason": {
+                "crawford_cube": "Un cubo a {value} non può esistere nella partita Crawford, dove nessuno raddoppia.",
+                "centred_cube": "Un cubo centrato a {value} rappresenta solo un raddoppio offerto, in una decisione di cubo.",
+                "dead_double": "Un cubo a {value} presuppone il raddoppio di un giocatore a {away}-away, che vinceva già il match con la posta di {held}."
+            },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
             "error": "Errore"

@@ -2,6 +2,7 @@ package gammonnet
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sort"
@@ -203,7 +204,8 @@ func abs(x int) int {
 // cubeReachableAt reports whether pos's cube can stand at this score. The
 // last double took the cube from half its value; a player already holding
 // the match at that stake never had a reason to double, and a centred cube
-// above 1 never happens in a match. The grid has no Crawford game, so that
+// above 1 is only a double offered (IsResponsePosition), which the cube
+// cells read before asking. The grid has no Crawford game, so that
 // is the whole rule.
 func cubeReachableAt(pos *domain.Position, awayOnRoll, awayOpponent int, crawford bool) error {
 	if pos.Cube.Value <= 0 {
@@ -211,34 +213,57 @@ func cubeReachableAt(pos *domain.Position, awayOnRoll, awayOpponent int, crawfor
 	}
 	value := 1 << uint(pos.Cube.Value)
 	if crawford {
-		return fmt.Errorf("%w: a cube at %d cannot stand in the Crawford game, where nobody doubles", ErrNotEvaluable, value)
+		return &cubeRefusal{code: "crawford_cube", cube: value,
+			text: fmt.Sprintf("a cube at %d cannot stand in the Crawford game, where nobody doubles", value)}
 	}
 	var doublerAway int
 	switch pos.Cube.Owner {
 	case pos.PlayerOnRoll:
 		doublerAway = awayOpponent
 	case domain.None:
-		return fmt.Errorf("%w: a centred cube at %d cannot stand in a match", ErrNotEvaluable, value)
+		return &cubeRefusal{code: "centred_cube", cube: value,
+			text: fmt.Sprintf("a centred cube at %d stands only for a double offered, on a cube decision", value)}
 	default:
 		doublerAway = awayOnRoll
 	}
 	if value/2 >= doublerAway {
-		return fmt.Errorf("%w: a cube at %d means a double by a player %d-away, who already held the match at %d", ErrNotEvaluable, value, doublerAway, value/2)
+		return &cubeRefusal{code: "dead_double", cube: value, away: doublerAway,
+			text: fmt.Sprintf("a cube at %d means a double by a player %d-away, who already held the match at %d", value, doublerAway, value/2)}
 	}
 	return nil
 }
+
+// cubeRefusal is cubeReachableAt's ErrNotEvaluable, carrying the code and
+// the numbers the interface words the reason with in its own language.
+type cubeRefusal struct {
+	code       string
+	cube, away int
+	text       string
+}
+
+func (r *cubeRefusal) Error() string { return ErrNotEvaluable.Error() + ": " + r.text }
+func (r *cubeRefusal) Unwrap() error { return ErrNotEvaluable }
 
 func refusedCell(onRoll, opponent, depth int, err error) ScoreMapCell {
 	c := ScoreMapCell{Ply: depth}
 	c.AwayOnRoll, c.AwayOpponent = onRoll, opponent
 	c.Refused, c.Reason = true, err.Error()
+	var r *cubeRefusal
+	if errors.As(err, &r) {
+		c.ReasonCode, c.ReasonCube, c.ReasonAway = r.code, r.cube, r.away
+	}
 	c.stopped = IsCanceled(err)
 	return c
 }
 
 // scoreMapCubeCell is the cube matrix's cell, under the cube-reachability rule.
 func scoreMapCubeCell(ctx context.Context, pos domain.Position, met *engine.MET, onRoll, opponent int, s *Searcher, depth, pruneK int) ScoreMapCell {
-	if err := cubeReachableAt(&pos, onRoll, opponent, false); err != nil {
+	// A take/pass position stands where the doubler's could double from.
+	reach, reachOnRoll, reachOpponent := pos, onRoll, opponent
+	if IsResponsePosition(&pos) {
+		reach, reachOnRoll, reachOpponent = DoublerPosition(pos), opponent, onRoll
+	}
+	if err := cubeReachableAt(&reach, reachOnRoll, reachOpponent, false); err != nil {
 		return refusedCell(onRoll, opponent, depth, err)
 	}
 	if s != nil {

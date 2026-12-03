@@ -301,7 +301,9 @@ la position est encadré. La grille paraît aussitôt à 0-ply, puis à 1-ply si
 la profondeur réglée est plus grande ; à 2-ply, elle se raffine ensuite case
 par case en partant de ce score. Une case pas encore à la profondeur réglée
 est en pointillé. Une case
-où le videau de la position ne peut pas se trouver porte un tiret. La
+où le videau de la position ne peut pas se trouver porte un tiret, et son volet
+dit pourquoi. Sur une prise ou une passe (videau proposé), chaque case donne
+la décision du doubleur à ce score, comme la vue Décision. La
 légende à droite a un bouton par coup ou par verdict (lettre ou sigle,
 notation, nombre de scores) : un clic met ses cases en évidence. Avec des dés,
 le survol d'une case montre son coup sur le plateau. Un clic sur une case

@@ -3781,6 +3781,11 @@
             "legend": "Siirrot",
             "close": "Sulje",
             "refused": "Hylätty",
+            "reason": {
+                "crawford_cube": "Tuplauskuutio {value}:ssa ei ole mahdollinen Crawford-pelissä, jossa kukaan ei tuplaa.",
+                "centred_cube": "Keskellä oleva kuutio {value}:ssa tarkoittaa vain tarjottua tuplausta tuplauspäätöksessä.",
+                "dead_double": "Kuutio {value}:ssa edellyttää tuplausta pelaajalta, joka oli {away}-away ja voitti jo ottelun panoksella {held}."
+            },
             "crawford": "Crawford",
             "postCrawford": "Crawford-jälkeinen",
             "error": "Virhe"

@@ -3781,6 +3781,11 @@
             "legend": "Coups",
             "close": "Fermer",
             "refused": "Refusé",
+            "reason": {
+                "crawford_cube": "Un videau à {value} est impossible en partie Crawford, où personne ne double.",
+                "centred_cube": "Un videau centré à {value} n'existe que proposé, sur une décision de videau.",
+                "dead_double": "Un videau à {value} suppose le double d'un joueur à {away}-away, à qui la mise de {held} donnait déjà le match."
+            },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
             "error": "Erreur"

@@ -362,7 +362,9 @@ XGID ou son OGID (OpenGammon).
 
 Le score propre à la position est ignoré — la grille le remplace — mais son
 **videau** est conservé : la question posée est « à quel score retournerais-je
-*ce* videau ». La grille est post-Crawford d'un bout à l'autre.
+*ce* videau ». Une prise ou une passe (videau proposé) est lue comme la
+décision du doubleur, à son videau d'avant le double. La grille est
+post-Crawford d'un bout à l'autre.
 
 Chaque case est une recherche à part entière, parce que le moteur tient compte
 du score : une seule recherche relue à travers des équités de match
@@ -411,7 +413,9 @@ n'est ouverte.
 Le score de la position est remplacé par la grille ; son **videau** est
 conservé. Une case où ce videau ne peut pas se trouver — il supposerait le
 double d'un joueur à qui la mise précédente donnait déjà le match — est marquée
-non évaluable plutôt que recentrée. Avec dés, une case à 1-away contre plus est
+non évaluable plutôt que recentrée. Sans dés, une prise ou une passe (videau
+proposé) donne à chaque case la décision du doubleur, comme ``cubematrix``.
+Avec dés, une case à 1-away contre plus est
 la partie Crawford, la première jouée à ce score (``crawford`` vaut ``true`` en
 JSON, ``C`` en texte) ; une case de videau reste post-Crawford, comme dans
 ``cubematrix``, puisque le videau est mort pendant la partie Crawford. Les
