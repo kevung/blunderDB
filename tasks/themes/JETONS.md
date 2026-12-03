@@ -42,8 +42,8 @@ Néon est écarté.
 4. **Sobriété.** Les aplats (Scores, cartes, séries) sont des tons sourds, mélangés à la
    surface ; aucune saturation qui jure avec l'interface. L'accent est unique par thème.
 5. **Une marque sur le plateau a un liseré.** Aucune couleur ne tient 3:1 à la fois contre
-   les flèches claires et les flèches sombres d'un plateau : chaque marque (flèche, halo
-   des dés, doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
+   les flèches claires et les flèches sombres d'un plateau : chaque marque (flèche,
+   doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
    La marque tient 3:1 contre son liseré, et l'un des deux tient 3:1 contre chaque fond
    (fond, flèches claires et sombres, pions des deux couleurs).
 6. **Un jeton nouveau** va dans les huit thèmes, dans `UI_COLOR_TOKENS` et dans `tokens.css`
@@ -80,11 +80,15 @@ Néon est écarté.
 | jeton | rôle |
 |---|---|
 | `--color-primary` / `--color-on-primary` | accent unique : lien, onglet actif, action principale |
-| `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie ; survol = 85 % danger + 15 % encre |
+| `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie |
 
-Les trois boutons : **neutre** (surface, `--color-border`, encre), **principal** (`.primary` :
-encre sur clair, aplat d'accent teinté sur sombre — `Modal.svelte`), **destructif** (`.danger` :
-aplat `--color-danger`, texte `--color-on-danger`).
+Les trois boutons : **neutre** (surface, `--color-control-border`, encre), **principal**
+(`.primary` : lavis de `--color-primary` sur la surface, 14 % en clair et 26 % en sombre, bord
+`--color-primary`, texte encre), **destructif** (`.danger` : lavis de `--color-danger`, 12 % en
+clair et 24 % en sombre, bord et texte `--color-danger`, semi-gras ; survol : lavis +8 points).
+Pas d'aplat saturé : la rangée de boutons reste dans une plage de teintes resserrée, l'écart
+passe par le liseré et la couleur du texte (validé sur la planche Composants). Imprimable garde
+son destructif en contour gras souligné.
 
 ### États et données
 
@@ -109,7 +113,7 @@ aplat `--color-danger`, texte `--color-on-danger`).
 | `engine` | flèche de la ligne pointée pendant la transcription |
 | `illegal` | pas illégal — en plus pointillé et cerclé |
 | `halo` (`--board-mark-halo`) | liseré sous toute marque : sombre sur plateau clair, blanc sur plateau sombre |
-| `mark` (`--board-mark`) | halo des dés à valider, et toute surbrillance de sélection, de destination ou de glisser à venir |
+| `mark` (`--board-mark`) | toute surbrillance de sélection, de destination ou de glisser à venir |
 | `doubt` (`--board-doubt`) | ce qu'une lecture de capture n'a pas tranché |
 | `exclude` (`--board-exclude`) | case interdite d'une structure « Sauf » |
 
@@ -131,6 +135,9 @@ Le test pose les deux palettes sous les huit thèmes : chaque marque tient 3:1 c
 
 ## Valeurs révisées
 
+- **Dés à valider (Duel)** : plus aucun halo dessiné. La zone de clic sur les dés reste
+  (`duel-dice-halo`, invisible) avec Entrée ; la transparence des dés joués suffit à signaler
+  que le coup est prêt.
 - **Monochrome** : cinq niveaux étagés pour les aplats des cartes (`--map-*` du plus clair au plus
   sombre), `--color-primary` gris `#bfbfbf` (plus clair, l'aplat teinté du bouton principal tombe sous 4,5:1 au survol ou à l'appui ; le test calcule les trois états), avertissement et réussite distincts (`#bfbfbf`, `#e0e0e0`) ;
   le doute et la case exclue passent en gris, leur forme (anneau, hachures) les distingue.
@@ -274,7 +281,7 @@ Migré dans cette étape (styles partagés) :
 - **Chrome partagé** : poignées de redimensionnement, badge et cadre « Sauf » (`App.svelte`),
   `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
 - **Plateau** : flèches, doutes de capture, case exclue (canvas, `boardScene.js`,
-  `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`).
+  `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`), à rendre invisible (zone de clic seule).
 - **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
   `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,
   `--border-color`, `--panel-bg`, `--bg-color`, `--color-bg`, `--accent`, `--color-accent` ;
