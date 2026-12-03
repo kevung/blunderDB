@@ -490,9 +490,11 @@ Panneau Duel
 Le panneau **Duel** fait jouer un match entier contre le Bot, sous l'arbitrage
 de blunderDB : il lance les dés, impose les règles, tient le score et les
 horloges. Il s'ouvre par ``CTRL-H``, par le bouton « Jouer » de la barre
-d'outils, ou par la commande ``duel``. Une base doit être ouverte : le Duel s'y
-écrit après chaque décision. Sans base, « Jouer » le dit dans la barre d'état,
-comme il dit pourquoi l'Arbitre refuse un départ.
+d'outils, ou par la commande ``duel``. Avec une base ouverte, le Duel s'y écrit
+après chaque décision. Sans base, le match se joue tout de même, sans être
+enregistré : **Enregistrer le match** est grisé, le formulaire le dit, et le
+Duel est jeté à sa fin, ou dès qu'une base s'ouvre. « Jouer » dit dans la barre
+d'état pourquoi l'Arbitre refuse un départ.
 
 Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à
 l'autre, et, s'il y en a, la liste des Duels en suspens. La bande d'en-tête
@@ -537,7 +539,7 @@ Le formulaire, un réglage par ligne :
   niveau, par exemple « instant (0 coup) » ou « normal (2 coups, élagué) » ; plus profond, c'est plus
   fort et plus lent.
 * **Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est
-  jeté au lieu de devenir un Match.
+  jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée.
 * **Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même par
   le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du Duel.
 

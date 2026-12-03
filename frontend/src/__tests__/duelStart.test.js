@@ -1,6 +1,6 @@
 /**
- * Jouer n'est jamais muet : il lance le Duel ou la barre d'état dit pourquoi — sans base, pendant
- * qu'une réponse est attendue, ou quand l'Arbitre refuse.
+ * Jouer n'est jamais muet : il lance le Duel — sans base aussi, sans l'enregistrer — ou la barre
+ * d'état dit pourquoi : pendant qu'une réponse est attendue, ou quand l'Arbitre refuse.
  */
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
@@ -21,7 +21,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(), StartGammonNetMatchBatch: vi.fn() }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetGammonNetAnalysisPly: vi.fn(), GetGammonNetPruneK: vi.fn(), GetDuelForm: vi.fn(), SaveDuelForm: vi.fn() }));
 
-import { CreateDuel } from '../../wailsjs/go/database/Database.js';
+import { CreateDuel, HoldLibrary } from '../../wailsjs/go/database/Database.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { startDuel } from '../services/duelService.js';
@@ -38,11 +38,20 @@ beforeEach(() => {
 });
 
 describe('Jouer', () => {
-    test('without a library, it says one is needed and calls nothing', async () => {
+    test('without a library, the game is played, never recorded, and no library is held', async () => {
         databasePathStore.set('');
-        await startDuel(normalizeForm({}), []);
-        expect(CreateDuel).not.toHaveBeenCalled();
-        expect(said()?.i18nKey).toBe('duel.noDatabase');
+        vi.mocked(CreateDuel).mockResolvedValueOnce(/** @type {any} */ ({ state: null }));
+        await startDuel(normalizeForm({ record: true }), []);
+        expect(CreateDuel).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(CreateDuel).mock.calls[0][0]).toMatchObject({ discardAtEnd: true });
+        expect(HoldLibrary).not.toHaveBeenCalled();
+    });
+
+    test('with a library, recording follows the form', async () => {
+        databasePathStore.set('/tmp/lib.db');
+        vi.mocked(CreateDuel).mockResolvedValueOnce(/** @type {any} */ ({ state: null }));
+        await startDuel(normalizeForm({ record: true }), []);
+        expect(vi.mocked(CreateDuel).mock.calls[0][0]).toMatchObject({ discardAtEnd: false });
     });
 
     test('while the Arbiter has not answered, a second press says to wait', async () => {

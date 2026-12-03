@@ -77,10 +77,15 @@ func TestServices_DroppedOnReplacedStore(t *testing.T) {
 	}
 	defer d.Close()
 
+	duelSvc := func() *duel.Service {
+		d.duelMu.Lock()
+		defer d.duelMu.Unlock()
+		return d.duelService(d.store)
+	}
 	d.mu.Lock()
-	ts, ds := d.transcriptService(), d.duelService()
+	ts, ds := d.transcriptService(), duelSvc()
 	d.rebuildStore()
-	ts2, ds2 := d.transcriptService(), d.duelService()
+	ts2, ds2 := d.transcriptService(), duelSvc()
 	d.mu.Unlock()
 	if ts2 == ts || ds2 == ds {
 		t.Fatalf("services survived a replaced store: transcription %v, duel %v", ts2 == ts, ds2 == ds)

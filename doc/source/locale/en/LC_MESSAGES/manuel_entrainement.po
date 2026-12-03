@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:01+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -1160,19 +1160,24 @@ msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
 "score et les horloges. Il s'ouvre par ``CTRL-H``, par le bouton « Jouer »"
-" de la barre d'outils, ou par la commande ``duel``. Une base doit être "
-"ouverte : le Duel s'y écrit après chaque décision. Sans base, « Jouer » "
-"le dit dans la barre d'état, comme il dit pourquoi l'Arbitre refuse un "
-"départ."
+" de la barre d'outils, ou par la commande ``duel``. Avec une base "
+"ouverte, le Duel s'y écrit après chaque décision. Sans base, le match se "
+"joue tout de même, sans être enregistré : **Enregistrer le match** est "
+"grisé, le formulaire le dit, et le Duel est jeté à sa fin, ou dès qu'une "
+"base s'ouvre. « Jouer » dit dans la barre d'état pourquoi l'Arbitre "
+"refuse un départ."
 msgstr ""
 "The **Duel** panel plays a whole match against the Bot, with blunderDB as"
 " Arbiter: it rolls the dice, enforces the rules, and keeps the score and "
 "the clocks. It opens with ``CTRL-H``, with the \"Play\" button of the "
-"toolbar, or with the ``duel`` command. A database must be open: the Duel "
-"is written to it after each decision. Without a database, \"Play\" says "
-"so in the status bar, as it says why the Arbiter refuses a start."
+"toolbar, or with the ``duel`` command. With a database open, the Duel is "
+"written to it after each decision. Without a database, the match is "
+"played all the same, without being recorded: **Record the match** is "
+"greyed out, the form says so, and the Duel is discarded at its end, or as"
+" soon as a database opens. \"Play\" says in the status bar why the "
+"Arbiter refuses a start."
 
-#: ../../source/manuel_entrainement.rst:497
+#: ../../source/manuel_entrainement.rst:499
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. La bande d'en-"
@@ -1184,7 +1189,7 @@ msgstr ""
 "band carries the **Start**, the choices the starting position calls for, "
 "the **time control**, and “Play” at its end:"
 
-#: ../../source/manuel_entrainement.rst:502
+#: ../../source/manuel_entrainement.rst:504
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1196,7 +1201,7 @@ msgstr ""
 "same gestures): the checkers, the cube and its owner, the dice — placed "
 "on a player’s side, they give that player the turn — and the score."
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:508
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1205,7 +1210,7 @@ msgstr ""
 "**Dice** (start from a board carrying dice): “Board dice”, the default, "
 "plays the roll as set; “Reroll” has the Referee draw it again."
 
-#: ../../source/manuel_entrainement.rst:508
+#: ../../source/manuel_entrainement.rst:510
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1219,7 +1224,7 @@ msgstr ""
 "doubles or rolls, or the opponent answers the offered double; “After the "
 "cube” goes straight to the roll, an offered double then being taken."
 
-#: ../../source/manuel_entrainement.rst:513
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1229,15 +1234,15 @@ msgstr ""
 "(0.4 min per point, i.e. 2 min for a 5-point match, + 10 s), or a saved "
 "time control."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:519
 msgid "Le formulaire, un réglage par ligne :"
 msgstr "The form, one setting per line:"
 
-#: ../../source/manuel_entrainement.rst:519
+#: ../../source/manuel_entrainement.rst:521
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Match** of 1 to 25 points, or **money session** (Jacoby optional)."
 
-#: ../../source/manuel_entrainement.rst:520
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1255,7 +1260,7 @@ msgstr ""
 " Duel at the end of its first game, to practise a score: the Match "
 "written counts only that game."
 
-#: ../../source/manuel_entrainement.rst:527
+#: ../../source/manuel_entrainement.rst:529
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes. Chaque joueur dispose de minutes par point × longueur du match"
@@ -1276,7 +1281,7 @@ msgstr ""
 "menu, in the user’s settings; “Delete” removes the saved time control "
 "chosen. A money session is played without a time control."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:537
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1288,15 +1293,16 @@ msgstr ""
 "each level's depth, for example \"instant (0-ply)\" or \"normal (2-ply, "
 "pruned)\"; deeper plays stronger and slower."
 
-#: ../../source/manuel_entrainement.rst:539
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
-"jeté au lieu de devenir un Match."
+"jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
 msgstr ""
 "**Your name** and **Record the match**: when unchecked, the finished Duel"
-" is discarded instead of becoming a Match."
+" is discarded instead of becoming a Match; without a database open, the "
+"box is greyed out."
 
-#: ../../source/manuel_entrainement.rst:541
+#: ../../source/manuel_entrainement.rst:543
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1305,7 +1311,7 @@ msgstr ""
 "**Pipcount**: unchecked, the pipcount stays hidden during the Duel, even "
 "through the toolbar button or ``P``; it returns when the Duel ends."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:546
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1313,7 +1319,7 @@ msgstr ""
 "\"Resume\" reopens a suspended Duel at the same point, with the same "
 "upcoming dice; its clocks were stopped."
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:549
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1323,7 +1329,7 @@ msgstr ""
 " not take it along, because its upcoming dice must leave by no route "
 "before the end. A finished Duel travels like any Match."
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:553
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1358,7 +1364,7 @@ msgstr ""
 "candidate. Only the Pile (``B``), the pipcount (``P``, unless it is "
 "hidden for the Duel) and help remain."
 
-#: ../../source/manuel_entrainement.rst:566
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1370,11 +1376,11 @@ msgstr ""
 "“Double” or “Cancel”. When the cube is not available, the roll is "
 "automatic."
 
-#: ../../source/manuel_entrainement.rst:569
+#: ../../source/manuel_entrainement.rst:571
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr "Facing a double from the Bot, the board asks “Take” or “Pass”."
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1386,7 +1392,7 @@ msgstr ""
 "on the bar enters, a double is played in four clicks. A checker can also "
 "be dragged to its destination. Only the steps of a legal move go through."
 
-#: ../../source/manuel_entrainement.rst:574
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1396,7 +1402,7 @@ msgstr ""
 "steps and is half veiled after the first. A complete move greys out every"
 " die, including those the rules do not allow to be played."
 
-#: ../../source/manuel_entrainement.rst:577
+#: ../../source/manuel_entrainement.rst:579
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1408,7 +1414,7 @@ msgstr ""
 "checkers played (``BACKSPACE`` too); with no checker played, it opens the"
 " Duel menu."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:582
 msgid ""
 "Le coup complet se valide par un clic sur les dés, par « Valider » sur le"
 " plateau, ou par ``ENTRÉE`` ou ``ESPACE``. Rien ne se reprend après."
@@ -1417,11 +1423,11 @@ msgstr ""
 "the board, or by ``ENTER`` or ``SPACE``. Nothing can be taken back "
 "afterwards."
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:584
 msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
 msgstr "The Bot answers immediately; its moves are replayed on the board, slowly."
 
-#: ../../source/manuel_entrainement.rst:583
+#: ../../source/manuel_entrainement.rst:585
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup ou sans"
 " pion joué, ouvre le menu du Duel : mettre la position sur la Pile ou "
@@ -1435,7 +1441,7 @@ msgstr ""
 "(on one's turn, after confirmation), forfeit the match, pause it, cancel "
 "it. This menu offers neither evaluation nor editing."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:590
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1453,7 +1459,7 @@ msgstr ""
 "control that loses the match, a reserve that runs out counts as that "
 "player forfeiting the match."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1463,7 +1469,7 @@ msgstr ""
 "it stopped. \"Cancel match\" discards it, after confirmation: nothing of "
 "it is written."
 
-#: ../../source/manuel_entrainement.rst:597
+#: ../../source/manuel_entrainement.rst:599
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1472,7 +1478,7 @@ msgstr ""
 "it off, like ``B``; only the bookmark in the corner of the board shows "
 "it."
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:602
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1480,7 +1486,7 @@ msgstr ""
 "Each decision carries its duration, with or without a time control. A "
 "resignation has no duration recorded in the Match."
 
-#: ../../source/manuel_entrainement.rst:603
+#: ../../source/manuel_entrainement.rst:605
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

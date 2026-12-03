@@ -32,7 +32,7 @@ const TAB_TOGGLES = Object.freeze({
     metadata: { tab: 'metadata', silent: true, guard: () => (get(statusBarModeStore) === 'EDIT' ? 'status.cannotShowMetadataEdit' : null) },
     anki: { tab: 'anki' },
     training: { tab: 'training', withoutDb: true },
-    duel: { tab: 'duel' },
+    duel: { tab: 'duel', withoutDb: true },
     matches: { tab: 'matches' },
     collections: { tab: 'collections' },
     tournaments: { tab: 'tournaments' },
