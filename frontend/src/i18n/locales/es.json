@@ -3346,6 +3346,8 @@
         "levelTitle": "Más profundo = más fuerte y más lento.",
         "cadence": "Control de tiempo",
         "noCadence": "Sin control de tiempo",
+        "cadenceCustom": "Personalizada",
+        "cadenceCustomTitle": "Minutos por punto y retraso libres, jugables sin guardarlos.",
         "timeOut": "Tiempo agotado",
         "timeContinue": "Continuar",
         "timeLose": "Perder el match",

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:04+0100\n"
+"POT-Creation-Date: 2026-12-03 16:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1289,23 +1289,25 @@ msgstr ""
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
-"s), ou une cadence enregistrée."
+"s), une cadence enregistrée, ou **Personnalisée** (minutes par point et "
+"délai libres, joués sans être enregistrés)."
 msgstr ""
 "**Ρυθμός**: χωρίς ρυθμό, **Standard** (2 λεπτά ανά πόντο + 12 δ), "
 "**Speed** (0,4 λεπτά ανά πόντο, δηλαδή 2 λεπτά για ματς 5 πόντων, + 10 δ)"
-" ή ένας αποθηκευμένος ρυθμός."
+" έναν αποθηκευμένο ρυθμό ή **Προσαρμοσμένη** (ελεύθερα λεπτά ανά πόντο "
+"και καθυστέρηση, χωρίς αποθήκευση)."
 
-#: ../../source/manuel_entrainement.rst:521
+#: ../../source/manuel_entrainement.rst:522
 msgid "Le reste du formulaire :"
 msgstr "Η υπόλοιπη φόρμα:"
 
-#: ../../source/manuel_entrainement.rst:523
+#: ../../source/manuel_entrainement.rst:524
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr ""
 "**Ματς** από 1 έως 25 πόντους ή **συνεδρία με χρήματα** (Jacoby κατ' "
 "επιλογήν)."
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:525
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1323,29 +1325,31 @@ msgstr ""
 "παιχνίδι** σταματά τη Μονομαχία στο τέλος του πρώτου παιχνιδιού της, για "
 "εξάσκηση σε ένα σκορ: το γραμμένο Ματς μετρά μόνο αυτό το παιχνίδι."
 
-#: ../../source/manuel_entrainement.rst:531
+#: ../../source/manuel_entrainement.rst:532
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
-" secondes. Chaque joueur dispose de minutes par point × longueur du match"
-" (moins, à un score de départ : la longueur moyenne restant à jouer) ; à "
-"chaque tour, le délai s'écoule d'abord, puis la réserve. Une réserve "
-"épuisée reste à zéro, et le temps écoulé continue en le notant, ou fait "
-"perdre le match. Un nom et « Enregistrer » gardent les deux nombres comme"
-" cadence du menu, dans les réglages de l'utilisateur ; « Supprimer » "
-"retire la cadence enregistrée choisie. Une session en argent se joue sans"
-" cadence."
+" secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
+" Personnalisée ». Chaque joueur dispose de minutes par point × longueur "
+"du match (moins, à un score de départ : la longueur moyenne restant à "
+"jouer) ; à chaque tour, le délai s'écoule d'abord, puis la réserve. Une "
+"réserve épuisée reste à zéro, et le temps écoulé continue en le notant, "
+"ou fait perdre le match. Un nom et « Enregistrer » gardent les deux "
+"nombres comme cadence du menu, dans les réglages de l'utilisateur ; « "
+"Supprimer » retire la cadence enregistrée choisie. Une session en argent "
+"se joue sans cadence."
 msgstr ""
 "**Ρυθμός** (επιλεγμένος ρυθμός): **λεπτά ανά πόντο** και **καθυστέρηση** "
-"σε δευτερόλεπτα. Κάθε παίκτης διαθέτει λεπτά ανά πόντο × μήκος του ματς "
-"(λιγότερα, από αρχικό σκορ: το μέσο μήκος που απομένει να παιχτεί)· σε "
-"κάθε γύρο, η καθυστέρηση τρέχει πρώτη, μετά η εφεδρεία. Μια εξαντλημένη "
-"εφεδρεία μένει στο μηδέν, και ο χρόνος που περνά συνεχίζει να "
-"σημειώνεται, ή κάνει να χαθεί το ματς. Ένα όνομα και το «Αποθήκευση» "
+"σε δευτερόλεπτα· η αλλαγή ενός από αυτά σε ρυθμό του μενού μεταβαίνει "
+"στην επιλογή «Προσαρμοσμένη». Κάθε παίκτης διαθέτει λεπτά ανά πόντο × "
+"μήκος του ματς (λιγότερα, από αρχικό σκορ: το μέσο μήκος που απομένει να "
+"παιχτεί)· σε κάθε γύρο, η καθυστέρηση τρέχει πρώτη, μετά η εφεδρεία. Μια "
+"εξαντλημένη εφεδρεία μένει στο μηδέν, και ο χρόνος που περνά συνεχίζει να"
+" σημειώνεται, ή κάνει να χαθεί το ματς. Ένα όνομα και το «Αποθήκευση» "
 "κρατούν τους δύο αριθμούς ως ρυθμό του μενού, στις ρυθμίσεις του χρήστη· "
 "η «Διαγραφή» αφαιρεί τον επιλεγμένο αποθηκευμένο ρυθμό. Μια συνεδρία με "
 "χρήματα παίζεται χωρίς ρυθμό."
 
-#: ../../source/manuel_entrainement.rst:539
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1357,7 +1361,7 @@ msgstr ""
 "δείχνει το βάθος κάθε επιπέδου, για παράδειγμα «instant (0-ply)» ή "
 "«normal (2-ply, με κλάδεμα)»· βαθύτερα σημαίνει ισχυρότερο και πιο αργό."
 
-#: ../../source/manuel_entrainement.rst:543
+#: ../../source/manuel_entrainement.rst:545
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1366,7 +1370,7 @@ msgstr ""
 " ολοκληρωμένη Μονομαχία απορρίπτεται αντί να γίνει Ματς· χωρίς ανοιχτή "
 "βάση, το πλαίσιο είναι απενεργοποιημένο."
 
-#: ../../source/manuel_entrainement.rst:545
+#: ../../source/manuel_entrainement.rst:547
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1376,7 +1380,7 @@ msgstr ""
 " Μονομαχία, ακόμη και από το κουμπί της γραμμής εργαλείων ή με το ``P``· "
 "επανέρχεται με την έξοδο από τη Μονομαχία."
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:549
 msgid ""
 "**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
 "font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
@@ -1392,7 +1396,7 @@ msgstr ""
 " από κάθε κίνηση του Bot τα σημεία που άφησε και σημειώνει με δαχτυλίδι "
 "εκείνα όπου τοποθέτησε, έως την επόμενη ενέργειά σας."
 
-#: ../../source/manuel_entrainement.rst:554
+#: ../../source/manuel_entrainement.rst:556
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1400,7 +1404,7 @@ msgstr ""
 "Το «Συνέχιση» ανοίγει ξανά μια Μονομαχία σε αναστολή από το ίδιο σημείο, "
 "με τα ίδια επόμενα ζάρια· τα ρολόγια της ήταν σταματημένα."
 
-#: ../../source/manuel_entrainement.rst:557
+#: ../../source/manuel_entrainement.rst:559
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1411,7 +1415,7 @@ msgstr ""
 "από καμία οδό πριν από το τέλος. Μια ολοκληρωμένη Μονομαχία εξάγεται όπως"
 " κάθε Match."
 
-#: ../../source/manuel_entrainement.rst:561
+#: ../../source/manuel_entrainement.rst:563
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1447,7 +1451,7 @@ msgstr ""
 "(``B``), το pipcount (``P``, εκτός αν είναι κρυμμένο για τη Μονομαχία) "
 "και η βοήθεια."
 
-#: ../../source/manuel_entrainement.rst:576
+#: ../../source/manuel_entrainement.rst:578
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1459,11 +1463,11 @@ msgstr ""
 "ρωτά «Διπλασίασε» ή «Άκυρο». Όταν ο κύβος δεν είναι διαθέσιμος, η ρίψη "
 "είναι αυτόματη."
 
-#: ../../source/manuel_entrainement.rst:579
+#: ../../source/manuel_entrainement.rst:581
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr "Μπροστά σε διπλασιασμό του Bot, η σκακιέρα ρωτά «Αποδοχή» ή «Άρνηση»."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:582
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1476,7 +1480,7 @@ msgstr ""
 "πούλι μπορεί επίσης να σύρεται προς τον προορισμό του. Περνούν μόνο τα "
 "βήματα μιας νόμιμης κίνησης."
 
-#: ../../source/manuel_entrainement.rst:584
+#: ../../source/manuel_entrainement.rst:586
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1486,7 +1490,7 @@ msgstr ""
 "και θαμπώνει κατά το ήμισυ μετά το πρώτο. Η ολοκληρωμένη κίνηση γκριζάρει"
 " όλα τα ζάρια, ακόμη και όσα ο κανόνας δεν επιτρέπει να παιχτούν."
 
-#: ../../source/manuel_entrainement.rst:587
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1498,7 +1502,7 @@ msgstr ""
 "πούλια που παίχτηκαν (και το ``BACKSPACE``)· χωρίς πούλι που παίχτηκε, "
 "ανταλλάσσει τα ζάρια (στα διπλά δεν αλλάζει τίποτα)."
 
-#: ../../source/manuel_entrainement.rst:591
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Quand le coup est complet, un halo pulse autour des dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
@@ -1508,7 +1512,7 @@ msgstr ""
 "επικυρώνεται με κλικ στα ζάρια, με ``ENTER`` ή με ``SPACE``. Μετά δεν "
 "επαναφέρεται τίποτα."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:595
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1523,7 +1527,7 @@ msgstr ""
 "φτάσει αυτό που χτυπά. Ένα κλικ ή ένα πλήκτρο ολοκληρώνει αμέσως την "
 "κίνηση."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1538,7 +1542,7 @@ msgstr ""
 "παύση, ακύρωση. Αυτό το μενού δεν προσφέρει ούτε αξιολόγηση ούτε "
 "επεξεργασία."
 
-#: ../../source/manuel_entrainement.rst:602
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1556,7 +1560,7 @@ msgstr ""
 "συνεδρία κλείνει. Υπό ρυθμό που κάνει να χαθεί το ματς, ένα απόθεμα που "
 "εξαντλείται ισοδυναμεί με εγκατάλειψη του ματς από αυτόν τον παίκτη."
 
-#: ../../source/manuel_entrainement.rst:608
+#: ../../source/manuel_entrainement.rst:610
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1566,7 +1570,7 @@ msgstr ""
 "συνεχίζεται από το ίδιο σημείο. Η «Ακύρωση ματς» την απορρίπτει, μετά από"
 " επιβεβαίωση: δεν εγγράφεται τίποτα."
 
-#: ../../source/manuel_entrainement.rst:611
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1575,7 +1579,7 @@ msgstr ""
 "αφαιρεί, όπως το ``B``· μόνο ο σελιδοδείκτης στη γωνία της σκακιέρας το "
 "δείχνει."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:616
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1583,7 +1587,7 @@ msgstr ""
 "Κάθε απόφαση φέρει τη διάρκειά της, με ή χωρίς ρυθμό χρόνου. Μια "
 "εγκατάλειψη δεν έχει καταγεγραμμένη διάρκεια στο Ματς."
 
-#: ../../source/manuel_entrainement.rst:617
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

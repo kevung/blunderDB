@@ -3346,6 +3346,8 @@
         "levelTitle": "Deeper search plays stronger and slower.",
         "cadence": "Time control",
         "noCadence": "No time control",
+        "cadenceCustom": "Custom",
+        "cadenceCustomTitle": "Free minutes per point and delay, playable without saving them.",
         "timeOut": "Time out",
         "timeContinue": "Continue",
         "timeLose": "Lose the match",

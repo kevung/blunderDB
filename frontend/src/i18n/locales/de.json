@@ -3346,6 +3346,8 @@
         "levelTitle": "Tiefer = stärker und langsamer.",
         "cadence": "Bedenkzeit",
         "noCadence": "Ohne Bedenkzeit",
+        "cadenceCustom": "Benutzerdefiniert",
+        "cadenceCustomTitle": "Freie Minuten pro Punkt und Verzögerung, ohne Speichern spielbar.",
         "timeOut": "Zeit abgelaufen",
         "timeContinue": "Weiterspielen",
         "timeLose": "Match verlieren",

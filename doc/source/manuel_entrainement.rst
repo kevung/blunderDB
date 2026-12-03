@@ -516,7 +516,8 @@ demande pas :
   videau » passe au lancer, un double offert étant alors pris.
 * **Cadence** : sans cadence, **Standard** (2 min par point + 12 s),
   **Speed** (0,4 min par point, soit 2 min pour un match en 5 points,
-  + 10 s), ou une cadence enregistrée.
+  + 10 s), une cadence enregistrée, ou **Personnalisée** (minutes par point
+  et délai libres, joués sans être enregistrés).
 
 Le reste du formulaire :
 
@@ -529,7 +530,8 @@ Le reste du formulaire :
   Duel à la fin de sa première partie, pour s'entraîner à un score : le Match
   écrit ne compte que cette partie.
 * **Cadence** (une cadence choisie) : **minutes par point** et **délai** en
-  secondes. Chaque joueur dispose de minutes par point × longueur du match
+  secondes ; en modifier un sur une cadence du menu bascule le choix sur
+  « Personnalisée ». Chaque joueur dispose de minutes par point × longueur du match
   (moins, à un score de départ : la longueur moyenne restant à jouer) ; à
   chaque tour, le délai s'écoule d'abord, puis la réserve. Une réserve épuisée
   reste à zéro, et le temps écoulé continue en le notant, ou fait perdre le

@@ -3346,6 +3346,8 @@
         "levelTitle": "深いほど強く、遅くなります。",
         "cadence": "持ち時間",
         "noCadence": "持ち時間なし",
+        "cadenceCustom": "カスタム",
+        "cadenceCustomTitle": "ポイントあたりの分と遅延を自由に設定。保存せずに対局できます。",
         "timeOut": "時間切れ",
         "timeContinue": "続行",
         "timeLose": "マッチを失う",
