@@ -12,14 +12,24 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   un renvoi de revue chacun. Le lot 8 ajoute `bar` et `outline` à la palette persistée
   (`omitempty`, une ancienne config se charge telle quelle) ; numéros de points et ombre suivent
   la page, hors palette. `bar`/`outline` absents de l'onglet Couleurs : à décider.
-- **Décisions du 2026-12-04** : « Sauf » a son propre jeton (oui), `bar`/`outline` dans
-  l'onglet Couleurs (oui), lavande des lignes de videau (validée). En cours, chacun dans son
-  worktree : `fix/plateau-texte-sombre` (pips, scores et pions sortis illisibles en thème
-  sombre, Opus), `feat/themes-sauf` (`--color-exclude` magenta, second passage de revue),
-  `feat/couleurs-barre-contour` (onglet Couleurs, i18n, doc). Maquette « Plateaux sombres »
-  demandée sur l'artefact Design 13bd537e (pions noirs indiscernables du fond en thème sombre) :
-  les palettes de plateau sombres attendent la validation de l'utilisateur.
-- **À proposer** : harmoniser la case exclue du plateau (corail) avec le magenta de « Sauf ».
+- **2026-12-04, fusionnés et poussés** : jeton `--color-exclude` (magenta) du mode « Sauf » ;
+  case exclue du plateau en magenta (`MARKS_ON_LIGHT/DARK`) ; texte du plateau en thème sombre
+  (pips, scores, sortis, videau : encre explicite, C-X C-X par `snapshotBoardSVG`, test
+  `boardTextContrast`). Décision : lavande des lignes de videau validée.
+- **En cours, non fusionnés** :
+  - `feat/couleurs-barre-contour` (worktree `../blunderDB-couleurs-barre-contour`) : `bar`/`outline`
+    dans l'onglet Couleurs, 9 langues, doc et .po ; deux renvois de revue, le dernier demande de
+    distinguer valeur de thème et réglage de l'utilisateur (`pinned` = réglages seuls), requis par
+    la proposition B où `outline` ≠ `border`. À revoir puis fusionner.
+  - `feat/plateaux-sombres-b` (worktree `../blunderDB-plateaux-sombres-b`) : proposition B
+    « tapis clair » choisie par l'utilisateur sur la maquette (artefact Design 13bd537e, page
+    plateaux-sombres) pour Graphite, Nuit, Monochrome ; peint enfin le fond du plateau. À revoir
+    (Opus), fusionner après `feat/couleurs-barre-contour`.
+- **Suite demandée** : fluidité, suivi et vitesse de l'import de document — commencer par mesurer
+  (temps et mémoire par phase et par page sur un livre long), inventorier ce qui reste des
+  propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
+- **Piège** : sous plusieurs ouvriers, la machine sature (charge 45-68) et vitest échoue par délais
+  et budgets de temps ; relancer seuls les fichiers en échec avant de conclure.
 - **Restent** ensuite : les 3 derniers littéraux (`.color-token-budget` = 3 ; `CommentPanel`, `direction/TableGrid`, `App.svelte`) pour
   atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
 - **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
