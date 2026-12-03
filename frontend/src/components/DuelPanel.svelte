@@ -722,7 +722,7 @@
         padding: 2px var(--space-3, 12px);
         background: var(--color-primary);
         border-color: var(--color-primary);
-        color: white;
+        color: var(--color-on-primary);
     }
 
     button.danger {
