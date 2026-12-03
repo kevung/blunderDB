@@ -36,9 +36,10 @@
     // The journal is windowed like the errors: a corpus has tens of thousands of lines.
     const JOURNAL_WINDOW = 100;
     let shownJournal = $derived(journal.slice(0, JOURNAL_WINDOW));
+    /** @type {Record<string, string>} */
     const OUTCOME_KEYS = { new: 'import.journalNew', duplicate: 'import.journalDuplicate', enriched: 'import.journalEnriched', error: 'import.journalError' };
 
-    function formatEta(seconds) {
+    function formatEta(/** @type {number | null | undefined} */ seconds) {
         if (seconds == null || seconds < 0) return '…';
         const s = Math.round(seconds);
         const h = Math.floor(s / 3600);
@@ -54,7 +55,7 @@
 
     function basename(/** @type {string} */ path) {
         if (!path) return '';
-        return path.split('/').pop().split('\\').pop();
+        return path.split('/').pop()?.split('\\').pop() ?? '';
     }
 </script>
 

@@ -11,7 +11,7 @@ import FileImportProgressModal from '../components/FileImportProgressModal.svelt
 
 afterEach(cleanup);
 
-function progress(/** @type {number} */ i, total) {
+function progress(/** @type {number} */ i, /** @type {number} */ total) {
     return {
         filesDone: i,
         filesTotal: total,

@@ -88,7 +88,11 @@
         dragTo = null;
     }
 
-    const drag = $derived(dragFrom && dragTo ? { x: Math.min(dragFrom.x, dragTo.x), y: Math.min(dragFrom.y, dragTo.y), w: Math.abs(dragTo.x - dragFrom.x), h: Math.abs(dragTo.y - dragFrom.y) } : null);
+    const drag = $derived.by(() => {
+        const from = dragFrom;
+        const to = dragTo;
+        return from && to ? { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), w: Math.abs(to.x - from.x), h: Math.abs(to.y - from.y) } : null;
+    });
     const homeMark = $derived.by(() => {
         if (!m.home) return null;
         const f = m.field ?? { x: 0, y: 0, w: 1, h: 1 };

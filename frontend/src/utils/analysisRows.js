@@ -20,7 +20,7 @@ import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 /** @typedef {{ key: string, label: string, cells: string[], highlight: boolean, best: boolean }} CubeRow */
 /** @typedef {{ label: string, text: string, unavailable: boolean }} CubeVerdict */
 /** @typedef {{ header: string[], rows: TableRow[] }} FactRows */
-/** @typedef {{ columns: string[], header: string[], baseline: TableRow | null, rows: CheckerRow[] }} CheckerRowSet */
+/** @typedef {{ columns: string[], header: string[], headerTitles: string[], baseline: TableRow | null, rows: CheckerRow[] }} CheckerRowSet */
 /** @typedef {{ key: string | number, move: CheckerMove, label: string, cells: (string | null)[], highlight: boolean }} CheckerRow */
 /**
  * The pre-roll vector shown above a candidate list.
