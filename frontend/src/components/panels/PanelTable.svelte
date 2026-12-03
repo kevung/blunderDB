@@ -45,9 +45,10 @@
     import EmptyState from './EmptyState.svelte';
     import ContextMenu from '../ContextMenu.svelte';
     import { menuRequest } from '../../services/contextMenuTrigger.js';
-    import { nextSort } from '../../utils/tableSort.js';
+    import { nextSort, nextSortKeys, sortRank } from '../../utils/tableSort.js';
     import { dragReorder } from '../../utils/dragReorder.js';
     import { applyColumnView, filterIsInvalid } from '../../utils/columnView.js';
+    import { viewPrefs } from '../../utils/viewPrefs.js';
     import { loadTableSorts, rememberTableSort, sessionFilters, rememberSessionFilters } from '../../stores/tableViewStore.js';
     import { t } from '../../i18n/index.js';
 
@@ -74,6 +75,8 @@
      * @property {(row: any) => any} [rowKey]
      * @property {Column[]} [columns]
      * @property {any} [sort]
+     * @property {{ column: string, direction: 'asc' | 'desc' }[]} [thenBy]
+     * @property {boolean} [multiSort]
      * @property {any} [sortOptions]
      * @property {any} [selectedKey]
      * @property {Set<any>} [selectedKeys]
@@ -110,6 +113,10 @@
         columns = [],
         /** Current sort, `{ column, direction }`; bind it to read the cycle back. */
         sort = $bindable({ column: null, direction: 'asc' }),
+        /** The criteria after `sort`, in order (Shift+click adds one); bind it with `multiSort`. */
+        thenBy = $bindable([]),
+        /** Shift+click on a header adds a sort criterion; a table with a `viewId` has it by default. */
+        multiSort = undefined,
         /** `{ tristate }`: a third click on the same column clears the sort. */
         sortOptions = {},
         /** Key of the selected row (gets the `selected` class). */
@@ -166,18 +173,24 @@
     // unless the user sorted first.
     let filters = $state(/** @type {Record<string, string>} */ (untrack(() => (viewId ? sessionFilters(viewId) : {}))));
     let userSorted = false;
+    const thenByPrefs = viewPrefs('tableThenBy');
     $effect(() => {
         const id = viewId;
         if (!id) return;
         loadTableSorts().then((stored) => {
             const s = stored[id];
             if (userSorted || !s) return;
-            if (columns.some((c) => c.key === s.column && c.sortable)) sort = { column: s.column, direction: s.direction };
+            if (columns.some((c) => c.key === s.column && c.sortable)) {
+                sort = { column: s.column, direction: s.direction };
+                const more = thenByPrefs.get(id) ?? [];
+                thenBy = more.filter((/** @type {{column: string}} */ k) => k.column !== s.column && columns.some((c) => c.key === k.column && c.sortable));
+            }
         });
     });
 
     const filterable = $derived(!!viewId && columns.some((c) => c.filter));
-    const rows = $derived(viewId ? applyColumnView(sourceRows, columns, { sort, filters }) : sourceRows);
+    const multi = $derived(multiSort ?? !!viewId);
+    const rows = $derived(viewId ? applyColumnView(sourceRows, columns, { sort, thenBy: multi ? thenBy : [], filters }) : sourceRows);
     const filtersActive = $derived(Object.values(filters).some((v) => v && v.trim()));
 
     /**
@@ -253,21 +266,46 @@
         return () => ro.disconnect();
     });
 
-    /** @param {Column} col */
-    function handleSort(col) {
+    /**
+     * @param {Column} col
+     * @param {boolean} [additive] Shift+click: add the column as a criterion
+     */
+    function handleSort(col, additive = false) {
         if (!col.sortable) return;
-        sort = nextSort(sort?.column ?? null, sort?.direction ?? 'asc', col.key, { tristate: !!sortOptions.tristate, defaultDir: /** @type {'asc' | 'desc'} */ (col.defaultDir ?? 'asc') });
+        const defaultDir = /** @type {'asc' | 'desc'} */ (col.defaultDir ?? 'asc');
+        if (multi && (additive || thenBy.length)) {
+            const keys = sort?.column ? [/** @type {{column: string, direction: 'asc'|'desc'}} */ (sort), ...thenBy] : [];
+            const next = nextSortKeys(keys, col.key, { additive, defaultDir });
+            sort = next[0];
+            thenBy = next.slice(1);
+        } else {
+            sort = nextSort(sort?.column ?? null, sort?.direction ?? 'asc', col.key, { tristate: !!sortOptions.tristate, defaultDir });
+            thenBy = [];
+        }
         if (viewId) {
             userSorted = true;
             rememberTableSort(viewId, sort);
+            thenByPrefs.set(viewId, thenBy);
         }
+    }
+
+    /** @param {Column} col */
+    function rankOf(col) {
+        return multi && sort?.column ? sortRank([sort, ...thenBy], col.key) : 0;
+    }
+
+    /** @param {Column} col */
+    function arrowOf(col) {
+        const key = sort?.column === col.key ? sort : thenBy.find((/** @type {{column: string}} */ k) => k.column === col.key);
+        return key ? (key.direction === 'asc' ? '▲' : '▼') : '';
     }
 
     /** @param {Column} col */
     function ariaSort(col) {
         if (!col.sortable) return undefined;
-        if (sort?.column !== col.key) return 'none';
-        return sort.direction === 'asc' ? 'ascending' : 'descending';
+        const key = sort?.column === col.key ? sort : thenBy.find((/** @type {{column: string}} */ k) => k.column === col.key);
+        if (!key) return 'none';
+        return key.direction === 'asc' ? 'ascending' : 'descending';
     }
 
     /** @param {any} row */
@@ -373,8 +411,10 @@
                         >
                             {#if col.sortable}
                                 <!-- The button, not the <th>, is the keyboard-reachable control. -->
-                                <button type="button" class="sort-btn" onclick={() => handleSort(col)}>
-                                    {col.label ?? ''}{#if sort?.column === col.key}<span class="sort-arrow">{sort.direction === 'asc' ? '▲' : '▼'}</span>{/if}
+                                <button type="button" class="sort-btn" onclick={(e) => handleSort(col, e.shiftKey)}>
+                                    {col.label ?? ''}{#if arrowOf(col)}<span class="sort-arrow"
+                                            >{arrowOf(col)}{#if rankOf(col)}<sup class="sort-rank">{rankOf(col)}</sup>{/if}</span
+                                        >{/if}
                                 </button>
                             {:else}
                                 {col.label ?? ''}
@@ -548,6 +588,9 @@
         border-color: var(--color-danger);
     }
 
+    .sort-rank {
+        font-size: var(--font-size-small);
+    }
     .sort-arrow {
         font-size: var(--font-size-small);
         margin-left: 3px;

@@ -82,17 +82,17 @@ export function filterIsInvalid(col, text) {
 }
 
 /**
- * The rows a table shows: those every column filter keeps, ordered by `sort`. A row whose
+ * The rows a table shows: those every column filter keeps, ordered by `sort`, then by each `thenBy` criterion. A row whose
  * value is null (not measured) fails a numeric filter and sorts last in both directions;
- * equal values fall back to the first text-filtered column, ascending.
+ * values equal on every criterion fall back to the first text-filtered column, ascending.
  *
  * @template T
  * @param {T[]} rows
  * @param {ViewColumn[]} columns
- * @param {{ sort?: { column: string | null, direction: 'asc' | 'desc' } | null, filters?: Record<string, string> }} view
+ * @param {{ sort?: { column: string | null, direction: 'asc' | 'desc' } | null, thenBy?: { column: string, direction: 'asc' | 'desc' }[], filters?: Record<string, string> }} view
  * @returns {T[]}
  */
-export function applyColumnView(rows, columns, { sort = null, filters = {} } = {}) {
+export function applyColumnView(rows, columns, { sort = null, thenBy = [], filters = {} } = {}) {
     /** @type {Array<(row: T) => boolean>} */
     const keep = [];
     for (const col of columns) {
@@ -116,19 +116,22 @@ export function applyColumnView(rows, columns, { sort = null, filters = {} } = {
     }
     const kept = keep.length ? rows.filter((row) => keep.every((k) => k(row))) : [...rows];
 
-    const sortCol = sort?.column ? columns.find((c) => c.key === sort.column) : undefined;
-    if (!sortCol) return kept;
-    const sign = sort?.direction === 'desc' ? -1 : 1;
-    const tie = columns.find((c) => c.filter === 'text' && c !== sortCol);
+    const criteria = [sort, ...thenBy].map((k) => ({ col: k?.column ? columns.find((c) => c.key === k.column) : undefined, sign: k?.direction === 'desc' ? -1 : 1 })).filter((k) => k.col);
+    if (!criteria.length) return kept;
+    const tie = columns.find((c) => c.filter === 'text' && !criteria.some((k) => k.col === c));
     return kept
-        .map((row, i) => ({ row, i, v: valueOf(sortCol, row) }))
+        .map((row, i) => ({ row, i, vs: criteria.map((k) => valueOf(/** @type {ViewColumn} */ (k.col), row)) }))
         .sort((a, b) => {
-            if (a.v === null || b.v === null) {
-                if (a.v === null && b.v === null) return a.i - b.i;
-                return a.v === null ? 1 : -1;
+            for (let j = 0; j < criteria.length; j++) {
+                const x = a.vs[j];
+                const y = b.vs[j];
+                if (x === null || y === null) {
+                    if (x === null && y === null) continue;
+                    return x === null ? 1 : -1;
+                }
+                const cmp = compareValues(x, y);
+                if (cmp !== 0) return criteria[j].sign * cmp;
             }
-            const cmp = compareValues(a.v, b.v);
-            if (cmp !== 0) return sign * cmp;
             if (tie) {
                 const t = compareValues(valueOf(tie, a.row), valueOf(tie, b.row));
                 if (t !== 0) return t;
