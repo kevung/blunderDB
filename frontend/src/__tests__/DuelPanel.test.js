@@ -23,6 +23,8 @@ vi.mock('../services/duelService.js', () => ({
     refreshDuels: vi.fn(() => Promise.resolve()),
     startDuel: vi.fn(),
     resumeDuel: vi.fn(),
+    resumeSeriesGame: vi.fn(),
+    holdSeriesCountdown: vi.fn(),
     suspendDuel: vi.fn(),
     confirmForfeitDuel: vi.fn(),
     confirmCancelDuel: vi.fn(),
@@ -30,8 +32,7 @@ vi.mock('../services/duelService.js', () => ({
     nextSeriesGame: vi.fn(),
     reviewSeriesGame: vi.fn(),
     confirmStopSeries: vi.fn(),
-    closeSeries: vi.fn(),
-    refreshSeriesErrors: vi.fn()
+    closeSeries: vi.fn()
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () => {}) }));
 vi.mock('../services/pileService.js', async () => {
@@ -43,7 +44,7 @@ vi.mock('../services/modeMachine.js', () => ({ enterEvalOnDisplayed: vi.fn(), ex
 
 import DuelPanel from '../components/DuelPanel.svelte';
 import { get } from 'svelte/store';
-import { statusBarModeStore } from '../stores/uiStore.js';
+import { statusBarModeStore, activeTabStore } from '../stores/uiStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
 import { saveDuelForm, loadDuelForm } from '../services/duelService.js';
@@ -52,7 +53,20 @@ import { duelStore, duelListStore, duelSeriesStore } from '../stores/duelStore.j
 import { newSeries } from '../services/duelSeries.js';
 import { togglePile } from '../services/pileService.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel, resignDuel, nextSeriesGame, reviewSeriesGame, confirmStopSeries, closeSeries } from '../services/duelService.js';
+import {
+    startDuel,
+    resumeDuel,
+    suspendDuel,
+    confirmForfeitDuel,
+    confirmCancelDuel,
+    resignDuel,
+    nextSeriesGame,
+    reviewSeriesGame,
+    confirmStopSeries,
+    closeSeries,
+    resumeSeriesGame,
+    holdSeriesCountdown
+} from '../services/duelService.js';
 
 const sheet = { document: { header: { match_length: 7 }, actions: [] }, actions: [], games: [], next: {}, cursor: 0 };
 
@@ -130,7 +144,8 @@ describe('DuelPanel', () => {
     });
 
     test('one Resign menu: the game at 1, 2 or 3 times the cube, or the match', async () => {
-        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 2 } } });
+        // The cube holds its exponent: 1 is a cube of 2.
+        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
         const { getByTestId, getByText } = render(DuelPanel);
         await tick();
         await fireEvent.click(getByTestId('duel-resign'));
@@ -154,7 +169,10 @@ describe('DuelPanel', () => {
     });
 
     test('in a series, the strip counts the games and Stop the series replaces Cancel', async () => {
-        duelSeriesStore.set({ ...newSeries(10, {}, 0, ['Kevin', 'Bot']), games: [{ number: 1, winner: 0, kind: 1, points: 1, matchId: 0, errors: null, blunders: null, worst: null, losses: null }] });
+        duelSeriesStore.set({
+            ...newSeries(10, {}, 0, ['Kevin', 'Bot']),
+            games: [{ number: 1, winner: 0, result: 'single', points: 1, matchId: 0, sheet: null, errors: null, blunders: null, worst: null, losses: null }]
+        });
         openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
         const { getByTestId, queryByTestId } = render(DuelPanel);
         await tick();
@@ -166,7 +184,7 @@ describe('DuelPanel', () => {
     });
 
     test('between two games: the result, Next and Review; at the end, the balance', async () => {
-        const game = { number: 1, winner: 0, kind: 2, points: 2, matchId: 0, errors: 1, blunders: 0, worst: { notation: '13/7 8/7', loss: 0.092 }, losses: [0.092, 0] };
+        const game = { number: 1, winner: 0, result: 'gammon', points: 2, matchId: 0, sheet: null, errors: 1, blunders: 0, worst: { notation: '13/7 8/7', loss: 0.092 }, losses: [0.092, 0] };
         duelSeriesStore.set({ ...newSeries(2, {}, 0, ['Kevin', 'Bot']), games: [game], countdown: 3 });
         const { getByTestId, getByText, queryByTestId } = render(DuelPanel);
         await tick();
@@ -177,13 +195,35 @@ describe('DuelPanel', () => {
         expect(nextSeriesGame).toHaveBeenCalled();
         await fireEvent.click(getByTestId('duel-series-review'));
         expect(reviewSeriesGame).toHaveBeenCalled();
-        duelSeriesStore.update((s) => ({ ...s, done: true, games: [game, { ...game, number: 2, winner: 1, kind: 1, points: 1 }] }));
+        duelSeriesStore.update((s) => ({ ...s, done: true, games: [game, { ...game, number: 2, winner: 1, result: 'single', points: 1 }] }));
         await tick();
         expect(queryByTestId('duel-series-interlude')).toBeNull();
         expect(getByTestId('duel-series-tally').textContent).toContain('1 / 2');
         expect(getByTestId('duel-series-tally').textContent).toContain('−0.046');
         await fireEvent.click(getByTestId('duel-series-close'));
         expect(closeSeries).toHaveBeenCalled();
+    });
+
+    test('a game of the series in suspense: the series stays, Resume picks it up', async () => {
+        duelSeriesStore.set({ ...newSeries(10, {}, 0, ['Kevin', 'Bot']), suspendedId: 7 });
+        const { getByTestId } = render(DuelPanel);
+        await tick();
+        expect(getByTestId('duel-series-suspended').textContent).toContain('game 1 / 10');
+        await fireEvent.click(getByTestId('duel-series-resume'));
+        expect(resumeSeriesGame).toHaveBeenCalled();
+    });
+
+    test('leaving the Duel tab or the panel going holds the countdown', async () => {
+        activeTabStore.set('duel');
+        duelSeriesStore.set({ ...newSeries(10, {}, 0, ['Kevin', 'Bot']), countdown: 3 });
+        const { unmount } = render(DuelPanel);
+        await tick();
+        expect(holdSeriesCountdown).not.toHaveBeenCalled();
+        activeTabStore.set('matches');
+        await tick();
+        expect(holdSeriesCountdown).toHaveBeenCalledTimes(1);
+        unmount();
+        expect(holdSeriesCountdown).toHaveBeenCalledTimes(2);
     });
 
     test('the form repeats: the choice goes to Play, Other takes a count, money needs a single game', async () => {

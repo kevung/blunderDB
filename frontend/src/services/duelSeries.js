@@ -1,8 +1,9 @@
 // duelSeries.js — a Duel en série : le même Duel rejoué N fois (ou en boucle), chaque partie
 // repartant des mêmes `duel.Settings`, donc de la même position de départ. La série n'est pas un
-// objet de l'Arbitre : chaque partie est un Duel ordinaire, écrit ou jeté comme les autres ; la
-// série n'en garde que le résultat, pour la liste et le bilan. Ce module est pur : l'enchaînement
-// vit dans duelService.js.
+// objet de l'Arbitre : chaque partie est un Duel ordinaire, écrit ou jeté comme les autres, dont
+// l'Arbitre dit le résultat (`duel.Ending` : gagnant, type, points) ; la série n'en garde que ce
+// résultat et la feuille, pour la liste et le bilan. Ce module est pur : l'enchaînement vit dans
+// duelService.js.
 
 /** The repetitions offered; 0 is the endless series. */
 export const REPEAT_CHOICES = Object.freeze([1, 5, 10, 25, 0]);
@@ -39,6 +40,20 @@ export function repeatOf(form) {
 }
 
 /**
+ * @typedef {object} SeriesGame
+ * @property {number} number      1-based, in the series
+ * @property {number} winner      the winning Side (0 player 1, 1 player 2), -1 when nobody won
+ * @property {string} result      'single', 'gammon', 'backgammon' or 'forfeit' ('' without a winner)
+ * @property {number} points      the points the winner took in the Duel
+ * @property {number} matchId     the Match written, 0 when nothing was
+ * @property {any} sheet          the game's match sheet, to review it and name its worst play
+ * @property {number|null} errors the human's errors, null until analysed
+ * @property {number|null} blunders
+ * @property {{ notation: string, loss: number } | null} worst  the human's worst decision
+ * @property {number[] | null} losses every human decision's loss, null until analysed
+ */
+
+/**
  * A series just started.
  * @param {number} total the games to play, 0 for endless
  * @param {any} settings the `duel.Settings` every game is created with
@@ -46,98 +61,66 @@ export function repeatOf(form) {
  * @param {[string, string]} names the players, in player order
  */
 export function newSeries(total, settings, human, names) {
-    return { total, settings, human, names, games: /** @type {SeriesGame[]} */ ([]), countdown: 0, done: false, lastSheet: /** @type {any} */ (null) };
+    return {
+        total,
+        settings,
+        human,
+        names,
+        games: /** @type {SeriesGame[]} */ ([]),
+        countdown: 0,
+        done: false,
+        reviewing: false,
+        /** The Duel of the series put in suspense, 0 none: resumed, it plays on in the series. */
+        suspendedId: 0
+    };
 }
 
 /**
- * @typedef {object} SeriesGame
- * @property {number} number      1-based, in the series
- * @property {number} winner      the winning Side (0 or 1), -1 when nobody won
- * @property {number} kind        1 single, 2 gammon, 3 backgammon (of the Duel's last game)
- * @property {number} points      the points the winner took in the Duel
- * @property {number} matchId     the Match written, 0 when nothing was
- * @property {number|null} errors the human's errors and blunders, null until analysed
- * @property {number|null} blunders
- * @property {{ notation: string, loss: number } | null} worst  the human's worst decision
- * @property {number[] | null} losses every human decision's loss, null until analysed
+ * What a finished Duel gives its series, as the Arbiter states it in `duel.Ending`.
+ * @param {any} ended a `duel.Ending`
+ * @returns {{ winner: number, result: string, points: number }}
  */
-
-/**
- * What a finished Duel gives its series: who won, how, for how many points. A Duel of several
- * games (a match) is won by the Side ahead at its end, its kind that of its last game.
- * @param {any} state a `duel.State` that has ended
- * @param {any} sheet its match sheet (`transcript.Annotated`)
- * @returns {{ winner: number, kind: number, points: number }}
- */
-export function gameOutcome(state, sheet) {
-    /** @type {any[]} */
-    const games = (state?.games ?? []).filter((/** @type {any} */ g) => g.finished && g.winner !== 0);
-    if (games.length === 0) return { winner: -1, kind: 0, points: 0 };
-    const won = [0, 0];
-    for (const g of games) won[g.winner === 1 ? 0 : 1] += g.points_won;
-    const last = games[games.length - 1];
-    const winner = won[0] === won[1] ? (last.winner === 1 ? 0 : 1) : won[0] > won[1] ? 0 : 1;
-    return { winner, kind: lastGameKind(last, sheet), points: won[winner] };
-}
-
-/**
- * Single, gammon or backgammon: the resignation's level, a pass or a forfeit a single, otherwise the
- * points over the cube the game ended on.
- * @param {any} game a `transcript.GameInfo`
- * @param {any} sheet
- */
-function lastGameKind(game, sheet) {
-    const actions = sheet?.document?.actions ?? [];
-    const infos = sheet?.actions ?? [];
-    const lastIndex = game.last >= 0 ? game.last : -1;
-    const action = actions[lastIndex];
-    if (action?.kind === 'resign') return clampKind(action.level || 1);
-    if (action?.kind === 'pass' || action?.kind === 'forfeit') return 1;
-    for (let i = lastIndex; i >= 0 && i >= game.first; i--) {
-        const info = infos[i];
-        if (!info?.has_position) continue;
-        const cube = info.before?.cube?.value || 1;
-        return clampKind(Math.round(game.points_won / cube));
-    }
-    return 1;
-}
-
-/** @param {number} k */
-function clampKind(k) {
-    return Math.min(3, Math.max(1, k || 1));
+export function gameOutcome(ended) {
+    const winner = ended?.winner === 0 || ended?.winner === 1 ? ended.winner : -1;
+    return { winner, result: winner < 0 ? '' : (ended.result ?? ''), points: winner < 0 ? 0 : (ended.points ?? 0) };
 }
 
 /**
  * The series with one more game played.
  * @param {ReturnType<typeof newSeries>} series
- * @param {{ winner: number, kind: number, points: number }} outcome
+ * @param {{ winner: number, result: string, points: number }} outcome
  * @param {number} matchId
- * @param {any} sheet the game's sheet, kept to review it and name its worst play
+ * @param {any} sheet the game's sheet
  */
 export function recordGame(series, outcome, matchId, sheet) {
     /** @type {SeriesGame} */
-    const game = { number: series.games.length + 1, ...outcome, matchId, errors: null, blunders: null, worst: null, losses: null };
+    const game = { number: series.games.length + 1, ...outcome, matchId, sheet, errors: null, blunders: null, worst: null, losses: null };
     const games = [...series.games, game];
     const done = series.total > 0 && games.length >= series.total;
-    return { ...series, games, done, lastSheet: sheet };
+    return { ...series, games, done, suspendedId: 0 };
+}
+
+/** @param {{ result: string }} game */
+export function isGammon(game) {
+    return game.result === 'gammon' || game.result === 'backgammon';
 }
 
 /**
- * The human's errors in one recorded game, from its analysis: the grades (`storage.MoveGrade`)
- * say error or blunder and by how much, the decision list (`storage.DecisionLoss`) whose they
- * are, the sheet how the play was written.
+ * The human's errors in one recorded game, once its analysis has run: the grades
+ * (`storage.MoveGrade`) say error or blunder and by how much, the decision list
+ * (`storage.DecisionLoss`) whose they are, the sheet how the play was written. A game without an
+ * error — a money game included, whose decisions carry no match winning chances — is analysed
+ * all the same: 0 error.
  * @param {any[]} grades
  * @param {any[]} decisions
  * @param {number} human
  * @param {any} sheet
- * @returns {{ errors: number, blunders: number, worst: { notation: string, loss: number } | null, losses: number[] } | null} null while unanalysed
+ * @returns {{ errors: number, blunders: number, worst: { notation: string, loss: number } | null, losses: number[] }}
  */
 export function gameErrors(grades, decisions, human, sheet) {
     /** @type {Map<number, any>} */
     const whose = new Map((decisions ?? []).map((d) => [d.move_id, d]));
     const mine = (grades ?? []).filter((g) => whose.get(g.move_id)?.player === human);
-    const analysed = (decisions ?? []).some((d) => d.player === human && d.mwc_loss != null) || mine.some((g) => g.error_mp > 0);
-    if (!analysed) return null;
     let errors = 0;
     let blunders = 0;
     /** @type {any} */
@@ -160,7 +143,6 @@ export function gameErrors(grades, decisions, human, sheet) {
  * @param {ReturnType<typeof gameErrors>} found
  */
 export function withErrors(series, matchId, found) {
-    if (!found) return series;
     return { ...series, games: series.games.map((g) => (g.matchId === matchId ? { ...g, ...found } : g)) };
 }
 
@@ -177,17 +159,25 @@ export function seriesTally(series) {
     let lossSum = 0;
     let decisions = 0;
     for (const g of series.games) {
-        if (g.winner < 0) continue;
-        const who = g.winner === h ? 0 : 1;
-        won[who]++;
-        points[who] += g.points;
-        if (g.kind >= 2) gammons[who]++;
         if (g.losses) {
             for (const l of g.losses) lossSum += l;
             decisions += g.losses.length;
         }
+        if (g.winner < 0) continue;
+        const who = g.winner === h ? 0 : 1;
+        won[who]++;
+        points[who] += g.points;
+        if (isGammon(g)) gammons[who]++;
     }
     return { played: series.games.length, won, points, gammons, meanError: decisions > 0 ? lossSum / decisions : null };
+}
+
+/**
+ * The cube's multiplier: a Position holds its exponent (0 is a cube of 1).
+ * @param {any} position
+ */
+export function cubeMultiplier(position) {
+    return 2 ** (position?.cube?.value || 0);
 }
 
 /**

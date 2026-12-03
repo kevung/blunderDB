@@ -188,6 +188,19 @@ type Ending struct {
 	Forfeited int `json:"forfeited,omitempty"`
 	// OverTime is the player (1 or 2) whose reserve ran out first, 0 none.
 	OverTime int `json:"overTime,omitempty"`
+	// Winner is the Side (0 or 1) that won the Duel, -1 when no game was
+	// finished; Result how (ResultSingle, ResultGammon, ResultBackgammon of
+	// its last game, or ResultForfeit), Points the points Winner took. Set
+	// whether the Match is written or thrown away.
+	Winner int    `json:"winner"`
+	Result string `json:"result,omitempty"`
+	Points int    `json:"points"`
+}
+
+// withOutcome fills the Ending's result from the state it ends.
+func (st *State) withOutcome(e *Ending) *Ending {
+	e.Winner, e.Result, e.Points = outcome(st.Games, st.Actions, st.Sheet.Actions)
+	return e
 }
 
 // Summary is a Duel as a list shows it, open or in suspense.
@@ -529,7 +542,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 			return nil, err
 		}
 		st := state(row, g)
-		st.Ended, st.Awaiting = &Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: g.forfeitedBy()}, nil
+		st.Ended, st.Awaiting = st.withOutcome(&Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: g.forfeitedBy()}), nil
 		return st, nil
 	}
 
@@ -601,7 +614,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	}
 	st := state(row, g)
 	st.Awaiting = nil
-	st.Ended = &Ending{MatchID: res.MatchID, DiceSeed: g.seed, OverTime: origin.OverTime, Forfeited: forfeited}
+	st.Ended = st.withOutcome(&Ending{MatchID: res.MatchID, DiceSeed: g.seed, OverTime: origin.OverTime, Forfeited: forfeited})
 	return st, nil
 }
 

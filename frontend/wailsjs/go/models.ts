@@ -4281,6 +4281,9 @@ export namespace duel {
 	    discarded?: boolean;
 	    forfeited?: number;
 	    overTime?: number;
+	    winner: number;
+	    result?: string;
+	    points: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Ending(source);
@@ -4293,6 +4296,9 @@ export namespace duel {
 	        this.discarded = source["discarded"];
 	        this.forfeited = source["forfeited"];
 	        this.overTime = source["overTime"];
+	        this.winner = source["winner"];
+	        this.result = source["result"];
+	        this.points = source["points"];
 	    }
 	}
 	export class LevelInfo {

@@ -8,12 +8,12 @@
   se tait : aucune évaluation n'est montrée tant que le Duel court (règle 9).
 -->
 <script>
-    import { onMount, untrack } from 'svelte';
+    import { onMount, onDestroy, untrack } from 'svelte';
     import { get } from 'svelte/store';
     import { t } from '../i18n';
     import { duelStore, duelListStore, duelAnimatingStore, duelHoldsBoardStore, duelSeriesStore } from '../stores/duelStore.js';
     import { databasePathStore, libraryChangedStore } from '../stores/databaseStore.js';
-    import { statusBarModeStore } from '../stores/uiStore.js';
+    import { statusBarModeStore, activeTabStore } from '../stores/uiStore.js';
     import { positionStore } from '../stores/positionStore.js';
     import {
         BOT_LEVELS,
@@ -52,11 +52,11 @@
         reviewSeriesGame,
         confirmStopSeries,
         closeSeries,
-        refreshSeriesErrors
+        holdSeriesCountdown,
+        resumeSeriesGame
     } from '../services/duelService.js';
-    import { REPEAT_CHOICES, CUSTOM_REPEAT, MAX_REPEAT, canRepeat, repeatOf, seriesTally, formatLoss } from '../services/duelSeries.js';
+    import { REPEAT_CHOICES, CUSTOM_REPEAT, MAX_REPEAT, canRepeat, repeatOf, seriesTally, formatLoss, cubeMultiplier } from '../services/duelSeries.js';
     import { onPileStore, togglePile } from '../services/pileService.js';
-    import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import ContextMenu from './ContextMenu.svelte';
     import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
     import TranscriptView from './TranscriptView.svelte';
@@ -131,9 +131,12 @@
         else if (REPEAT_CHOICES.includes(form.repeat)) form.repeat = 2;
     }
 
-    /** @param {number} kind */
-    function kindLabel(kind) {
-        return $t(kind === 3 ? 'duel.series.backgammon' : kind === 2 ? 'duel.series.gammon' : 'duel.series.single');
+    /** @type {Record<string, string>} */
+    const RESULT_LABELS = { single: 'duel.series.single', gammon: 'duel.series.gammon', backgammon: 'duel.series.backgammon', forfeit: 'duel.series.forfeit' };
+
+    /** @param {string} result */
+    function kindLabel(result) {
+        return $t(RESULT_LABELS[result] ?? 'duel.series.single');
     }
 
     /** @param {any} g a series game */
@@ -144,7 +147,7 @@
     /** @param {any} g */
     function resultTitle(g) {
         const key = g.winner < 0 ? 'duel.series.noResult' : g.winner === series.human ? 'duel.series.won' : 'duel.series.lost';
-        return $t(key, { n: g.number, kind: kindLabel(g.kind), points: g.points });
+        return $t(key, { n: g.number, kind: kindLabel(g.result), points: g.points });
     }
 
     // ── Abandonner ▾ ──
@@ -152,7 +155,7 @@
     let resignMenu = $state(null);
     /** @type {HTMLButtonElement | null} */
     let resignButton = $state(null);
-    let cube = $derived(awaiting?.position?.cube?.value || 1);
+    let cube = $derived(cubeMultiplier(awaiting?.position));
     let resignItems = $derived([
         ...[1, 2, 3].map((level) => ({
             label: $t(level === 1 ? 'duel.menu.resignSingle' : level === 2 ? 'duel.menu.resignGammon' : 'duel.menu.resignBackgammon', { n: level * cube }),
@@ -201,8 +204,12 @@
         if ($libraryChangedStore !== libraryAtMount) refreshDuels();
     });
 
-    // A recorded game's errors arrive with its analysis.
-    onMount(() => EventsOn('gammonnet-batch:done', () => refreshSeriesErrors()));
+    // The next game of a series never starts behind the player's back: leaving the tab, or the
+    // panel going, holds the countdown; « Partie suivante » waits on the return.
+    onDestroy(() => holdSeriesCountdown());
+    $effect(() => {
+        if ($activeTabStore !== 'duel') untrack(() => holdSeriesCountdown());
+    });
 
     onMount(async () => {
         refreshDuels();
@@ -357,6 +364,12 @@
                         <dd>{tally?.meanError == null ? '—' : formatLoss(tally.meanError)}</dd>
                     </div>
                 </dl>
+            {:else if series.suspendedId}
+                <div class="interlude" data-testid="duel-series-suspended">
+                    <span>{$t('duel.series.game', { n: series.games.length + 1, total: series.total || '∞' })}</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="launch" onclick={resumeSeriesGame} data-testid="duel-series-resume">{$t('duel.resume')} <span aria-hidden="true">▶</span></button>
+                </div>
             {:else if lastGame}
                 <div class="interlude" data-testid="duel-series-interlude">
                     <strong class:lost={lastGame.winner !== series.human}>{resultTitle(lastGame)}</strong>
@@ -367,8 +380,8 @@
                     <button type="button" onclick={reviewSeriesGame} aria-pressed={!!series.reviewing} data-testid="duel-series-review">{$t('duel.series.review')}</button>
                 </div>
             {/if}
-            {#if series.reviewing && series.lastSheet}
-                <TranscriptView annotated={series.lastSheet} players={series.names} />
+            {#if series.reviewing && lastGame?.sheet}
+                <TranscriptView annotated={lastGame.sheet} players={series.names} />
             {/if}
             <section class="series-list">
                 <h3>{$t('duel.series.list')}</h3>
@@ -378,7 +391,7 @@
                             <tr>
                                 <td class="num">{g.number}</td>
                                 <td>{winnerName(g)}</td>
-                                <td>{g.winner < 0 ? '—' : `${kindLabel(g.kind)}, ${g.points}`}</td>
+                                <td>{g.winner < 0 ? '—' : `${kindLabel(g.result)}, ${g.points}`}</td>
                                 <td title={g.errors === null ? $t(g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}
                                     >{g.errors === null ? '…' : $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) })}</td
                                 >
@@ -750,7 +763,7 @@
     .tally {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--space-2) var(--space-4, 24px);
+        gap: var(--space-2) var(--space-4);
         margin: var(--space-2) 0 0;
     }
 

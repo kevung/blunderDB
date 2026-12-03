@@ -3433,7 +3433,8 @@
             "tallyPoints": "ポイント",
             "tallyGammons": "ギャモン",
             "meanError": "平均エラー",
-            "meanErrorTitle": "解析済みゲームでの1判断あたりの平均損失"
+            "meanErrorTitle": "解析済みゲームでの1判断あたりの平均損失",
+            "forfeit": "マッチ放棄"
         }
     },
     "mwc7": {

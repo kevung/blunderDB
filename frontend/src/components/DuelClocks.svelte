@@ -4,6 +4,7 @@
   computed here that the Arbiter decides: the reserves come from its state, run down to now.
 -->
 <script>
+    import { cubeMultiplier } from '../services/duelSeries.js';
     import { t } from '../i18n';
     import { duelNowStore } from '../stores/duelStore.js';
     import { clockView, formatClock, scoreline, humanSide } from '../services/duel.js';
@@ -21,7 +22,7 @@
     let clocks = $derived(clockView(duel, $duelNowStore));
     let human = $derived(humanSide(duel));
     let names = $derived([duel?.header?.player1 || $t('duel.player1'), duel?.header?.player2 || $t('duel.player2')]);
-    let cube = $derived(duel?.awaiting?.position?.cube?.value ?? 0);
+    let cube = $derived(cubeMultiplier(duel?.awaiting?.position));
 </script>
 
 {#if duel}

@@ -27,7 +27,8 @@ import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } 
 import { boardPress, boardContext, canValidateMove, isMine } from './duelBoard.js';
 import { flightTimeline, frameAt } from './duelFlight.js';
 import { confirmAction } from './confirmService.js';
-import { repeatOf, newSeries, gameOutcome, recordGame, gameErrors, withErrors, NEXT_DELAY_S } from './duelSeries.js';
+import { repeatOf, newSeries, gameOutcome, recordGame, gameErrors, withErrors, cubeMultiplier, NEXT_DELAY_S } from './duelSeries.js';
+import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
 import { logger } from '../utils/logger.js';
@@ -142,8 +143,16 @@ export async function nextSeriesGame() {
     stopCountdown();
     const series = get(duelSeriesStore);
     if (!series || series.done || get(duelStore)) return;
-    duelSeriesStore.set({ ...series, reviewing: false });
+    duelSeriesStore.set({ ...series, countdown: 0, reviewing: false });
     await gesture(() => CreateDuel(series.settings), { fresh: true });
+}
+
+/** Resumes the series' Duel put in suspense, at the same point. */
+export async function resumeSeriesGame() {
+    stopCountdown();
+    const series = get(duelSeriesStore);
+    if (!series?.suspendedId || get(duelStore)) return;
+    await gesture(() => OpenDuel(series.suspendedId), { fresh: true });
 }
 
 /** Shows the game just played in the panel; the next one waits for the button. */
@@ -152,11 +161,19 @@ export function reviewSeriesGame() {
     duelSeriesStore.update((s) => (s ? { ...s, countdown: 0, reviewing: !s.reviewing } : s));
 }
 
-/** Stops the series, after confirmation: the game in progress is thrown away, the balance shown. */
+/**
+ * Stops the series, after confirmation: the game in progress is thrown away, the balance shown.
+ * The countdown waits for the answer, and starts again when the series goes on.
+ */
 export async function confirmStopSeries() {
-    const go = await confirmAction(translate('duel.series.stopConfirm'), { confirmLabel: translate('duel.series.stop'), tone: 'danger' });
-    if (!go) return;
+    const counting = (get(duelSeriesStore)?.countdown ?? 0) > 0;
     stopCountdown();
+    duelSeriesStore.update((s) => (s ? { ...s, countdown: 0 } : s));
+    const go = await confirmAction(translate('duel.series.stopConfirm'), { confirmLabel: translate('duel.series.stop'), tone: 'danger' });
+    if (!go) {
+        if (counting) startCountdown();
+        return;
+    }
     const duel = get(duelStore);
     if (duel?.state && !duel.state.ended) {
         seriesStopping = true;
@@ -172,20 +189,13 @@ export function closeSeries() {
     duelSeriesStore.set(null);
 }
 
-/** The errors of the series' recorded games, once their analysis is there. */
-export async function refreshSeriesErrors() {
-    const series = get(duelSeriesStore);
-    if (!series) return;
-    for (const game of series.games) {
-        if (!game.matchId || game.errors !== null) continue;
-        try {
-            const [grades, decisions] = await Promise.all([GetMatchMoveGrades(game.matchId), GetMatchDecisionLosses(game.matchId)]);
-            const found = gameErrors(grades ?? [], decisions ?? [], series.human, game.matchId === series.games.at(-1)?.matchId ? series.lastSheet : null);
-            duelSeriesStore.update((s) => (s ? withErrors(s, game.matchId, found) : s));
-        } catch (error) {
-            logger.error('could not read the errors of a game of the series:', error);
-        }
-    }
+/**
+ * The countdown stops when the Duel tab is left or its panel goes: the next game would take
+ * the board from wherever the player went. « Partie suivante » waits on the return.
+ */
+export function holdSeriesCountdown() {
+    stopCountdown();
+    duelSeriesStore.update((s) => (s && s.countdown ? { ...s, countdown: 0 } : s));
 }
 
 function stopCountdown() {
@@ -195,17 +205,93 @@ function stopCountdown() {
 
 function startCountdown() {
     stopCountdown();
+    if (get(activeTabStore) !== 'duel') return;
     duelSeriesStore.update((s) => (s ? { ...s, countdown: NEXT_DELAY_S } : s));
     nextTimer = setInterval(() => {
         const s = get(duelSeriesStore);
+        if (get(activeTabStore) !== 'duel') return holdSeriesCountdown();
         if (!s || s.done || s.countdown <= 0) return stopCountdown();
         if (s.countdown > 1) {
             duelSeriesStore.set({ ...s, countdown: s.countdown - 1 });
             return;
         }
-        duelSeriesStore.set({ ...s, countdown: 0 });
         nextSeriesGame();
     }, 1000);
+}
+
+// ── The series' analyses, one after the other ────────────────────────────────
+
+/** The recorded games of the series still to analyse: starting a batch cancels the running one. */
+let analysisQueue = /** @type {number[]} */ ([]);
+/** The Match whose analysis runs for the series, 0 none. */
+let analysing = 0;
+/** @type {(() => void) | null} */
+let unlistenAnalysis = null;
+
+/** @param {number} matchID */
+function queueAnalysis(matchID) {
+    listenAnalysis();
+    analysisQueue.push(matchID);
+    if (!analysing) pumpAnalysis();
+}
+
+async function pumpAnalysis() {
+    const next = analysisQueue.shift();
+    if (!next) return;
+    analysing = next;
+    try {
+        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
+        await StartGammonNetMatchBatch(next, ply, pruneK, 0);
+    } catch (error) {
+        analysing = 0;
+        logger.error('the analysis of a finished Duel failed to start:', error);
+        pumpAnalysis();
+    }
+}
+
+/**
+ * A batch ended: done, the series' Match it analysed gets its errors; cancelled, it goes back in
+ * the queue. Then the next one starts.
+ * @param {boolean} done
+ */
+export async function seriesAnalysisEnded(done) {
+    const finished = analysing;
+    analysing = 0;
+    if (finished && done) await readSeriesErrors(finished);
+    else if (finished && get(duelSeriesStore)?.games.some((/** @type {any} */ g) => g.matchId === finished)) analysisQueue.push(finished);
+    // The games left keep their analysis even once the series is closed: they are Matches.
+    pumpAnalysis();
+}
+
+function listenAnalysis() {
+    if (unlistenAnalysis) return;
+    try {
+        const offDone = EventsOn('gammonnet-batch:done', () => seriesAnalysisEnded(true));
+        const offCancelled = EventsOn('gammonnet-batch:cancelled', () => seriesAnalysisEnded(false));
+        unlistenAnalysis = () => {
+            offDone?.();
+            offCancelled?.();
+        };
+    } catch (error) {
+        logger.error('could not follow the analyses of the series:', error);
+    }
+}
+
+/**
+ * The errors of one game of the series, its analysis done.
+ * @param {number} matchID
+ */
+async function readSeriesErrors(matchID) {
+    const series = get(duelSeriesStore);
+    const game = series?.games.find((/** @type {any} */ g) => g.matchId === matchID);
+    if (!game) return;
+    try {
+        const [grades, decisions] = await Promise.all([GetMatchMoveGrades(matchID), GetMatchDecisionLosses(matchID)]);
+        const found = gameErrors(grades ?? [], decisions ?? [], series.human, game.sheet);
+        duelSeriesStore.update((s) => (s ? withErrors(s, matchID, found) : s));
+    } catch (error) {
+        logger.error('could not read the errors of a game of the series:', error);
+    }
 }
 
 /**
@@ -223,7 +309,7 @@ async function finishSeriesGame(state, sheet) {
     if (seriesStopping) {
         duelSeriesStore.set({ ...series, countdown: 0, done: true });
     } else {
-        const next = recordGame(series, gameOutcome(state, sheet), matchID, sheet);
+        const next = recordGame(series, gameOutcome(state.ended), matchID, sheet);
         duelSeriesStore.set({ ...next, reviewing: false });
         if (!next.done) startCountdown();
     }
@@ -232,12 +318,7 @@ async function finishSeriesGame(state, sheet) {
     if (!matchID) return;
     matchPanelRefreshTriggerStore.update((n) => n + 1);
     dbMutationCounterStore.update((n) => n + 1);
-    try {
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await StartGammonNetMatchBatch(matchID, ply, pruneK, 0);
-    } catch (error) {
-        logger.error('the analysis of a finished Duel failed to start:', error);
-    }
+    if (!seriesStopping) queueAnalysis(matchID);
 }
 
 /**
@@ -258,9 +339,9 @@ export async function suspendDuel() {
     } catch (error) {
         logger.error('could not suspend the Duel:', error);
     }
-    // A Duel put in suspense leaves its series: resumed, it is played on its own.
+    // A Duel put in suspense stays in its series: resumed, the series plays on.
     stopCountdown();
-    duelSeriesStore.update((series) => (series ? { ...series, countdown: 0, done: true } : series));
+    duelSeriesStore.update((series) => (series ? { ...series, countdown: 0, suspendedId: duel.state.id } : series));
     await leave({ restoreBoard: true });
     await refreshDuels();
 }
@@ -392,7 +473,7 @@ export function cancelDouble() {
 export async function resignDuel(level) {
     const state = get(duelStore)?.state;
     if (!state?.awaiting || state.awaiting.side !== humanSide(state)) return;
-    const points = level * (state.awaiting.position?.cube?.value || 1);
+    const points = level * cubeMultiplier(state.awaiting.position);
     const go = await confirmAction(translate('duel.resignConfirm', { n: points }), { confirmLabel: translate('duel.resign') });
     if (go) await decide('resign', level);
 }
@@ -413,7 +494,7 @@ export async function confirmForfeitDuel() {
     const human = humanSide(state);
     const other = 1 - human;
     const name = state.header?.[other ? 'player2' : 'player1'] || translate(other ? 'duel.player2' : 'duel.player1');
-    const message = state.header?.match_length > 0 ? translate('duel.forfeitConfirm', { name }) : translate('duel.forfeitConfirmMoney', { n: state.awaiting?.position?.cube?.value || 1 });
+    const message = state.header?.match_length > 0 ? translate('duel.forfeitConfirm', { name }) : translate('duel.forfeitConfirmMoney', { n: cubeMultiplier(state.awaiting?.position) });
     const go = await confirmAction(message, { confirmLabel: translate('duel.forfeit'), tone: 'danger' });
     if (go) await forfeitDuel();
 }
@@ -623,6 +704,8 @@ export function forgetDuel() {
     stopTicker();
     stopCountdown();
     duelSeriesStore.set(null);
+    analysisQueue = [];
+    analysing = 0;
     duelPipcountHiddenStore.set(false);
     if (get(duelStore)) quizPlayStore.set(null);
     duelStore.set(null);

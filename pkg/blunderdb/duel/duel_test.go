@@ -169,6 +169,10 @@ func TestDuelEndsIntoAMatch(t *testing.T) {
 	if s.Ended.MatchID == 0 || s.Ended.Discarded {
 		t.Fatalf("Ended = %+v, want a Match", s.Ended)
 	}
+	if e := s.Ended; (e.Winner != domain.Black && e.Winner != domain.White) || e.Points != s.Score[e.Winner] || e.Points == 0 ||
+		(e.Result != ResultSingle && e.Result != ResultGammon && e.Result != ResultBackgammon) {
+		t.Errorf("Ended = %+v, score %v: the winner, its points and the kind of its game", e, s.Score)
+	}
 	if fp, _ := Fingerprint(s.Ended.DiceSeed); fp != fingerprint {
 		t.Errorf("the revealed seed does not match the fingerprint published at creation")
 	}
@@ -505,6 +509,9 @@ func TestDuelForfeit(t *testing.T) {
 	}
 	if out.Score != [2]int{0, 5} {
 		t.Errorf("score after a forfeit = %v, want 0-5", out.Score)
+	}
+	if e := out.Ended; e.Winner != domain.White || e.Result != ResultForfeit || e.Points != 5 {
+		t.Errorf("Ended = %+v; player 2 wins 5 points by forfeit, never a single", e)
 	}
 	games, err := gamesOf(st, out.Ended.MatchID)
 	if err != nil || len(games) != 1 || games[0].Winner != domain.WinnerPlayer2 || games[0].PointsWon != 5 {

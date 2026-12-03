@@ -3433,7 +3433,8 @@
             "tallyPoints": "Points",
             "tallyGammons": "Gammons",
             "meanError": "Erreur moyenne",
-            "meanErrorTitle": "Perte moyenne par décision, sur les parties analysées"
+            "meanErrorTitle": "Perte moyenne par décision, sur les parties analysées",
+            "forfeit": "abandon du match"
         }
     },
     "mwc7": {

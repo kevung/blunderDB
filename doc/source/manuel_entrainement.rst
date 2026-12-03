@@ -652,19 +652,23 @@ n'en est écrit.
   remplace « Annuler le match » : après confirmation, la partie en cours est
   jetée et le bilan s'affiche.
 * Entre deux parties, un encart donne le résultat (gagnée ou perdue, simple,
-  gammon ou backgammon, points). « Partie suivante ▶ » lance la suivante,
-  qui part d'elle-même au bout de trois secondes ; « Revoir la partie »
-  montre sa feuille de match et suspend ce départ.
+  gammon, backgammon ou abandon du match, points), tel que l'Arbitre le
+  rend. « Partie suivante ▶ » lance la suivante, qui part d'elle-même au bout
+  de trois secondes ; « Revoir la partie » montre sa feuille de match et
+  suspend ce départ, comme quitter l'onglet Duel : au retour, « Partie
+  suivante ▶ » attend le clic.
 * La liste **Série** donne pour chaque partie son numéro, le gagnant, le type
   et les points, le nombre d'erreurs du joueur et sa pire erreur avec son
   écart (perte d'équité). Ces deux colonnes viennent de l'analyse du Match :
-  elles se remplissent quand elle se termine, et restent vides pour une
-  partie non enregistrée.
+  les parties s'analysent l'une après l'autre, chaque ligne se remplit quand
+  la sienne se termine, et reste vide pour une partie non enregistrée.
 * À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,
   les points et les gammons de part et d'autre, et l'erreur moyenne : la
   perte moyenne par décision du joueur, sur les parties analysées.
-* Mettre la partie en pause la sort de la série : reprise, elle se joue
-  seule.
+* « ⏸ Pause » met la partie en suspens sans la sortir de sa série :
+  « Reprendre », dans le panneau, la rouvre au même point et la série
+  continue. Arrêter la série à ce moment laisse la partie parmi les Duels en
+  suspens, où elle se reprend seule.
 
 La série est propre au panneau : en ligne de commande, chaque partie se crée
 comme un Duel (``blunderdb duel create``).

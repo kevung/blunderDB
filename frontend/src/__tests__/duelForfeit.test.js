@@ -30,7 +30,7 @@ import { confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.j
  */
 function open(length, sides) {
     duelStore.set({
-        state: { id: 4, revision: 7, header: { match_length: length, player1: 'Alice', player2: 'Bot' }, sides, awaiting: { side: 0, kind: 'cube', position: { cube: { value: 2 } } } },
+        state: { id: 4, revision: 7, header: { match_length: length, player1: 'Alice', player2: 'Bot' }, sides, awaiting: { side: 0, kind: 'cube', position: { cube: { value: 1 } } } },
         sheet: { actions: [] }
     });
 }
@@ -52,6 +52,7 @@ describe('ending a Duel', () => {
         open(0, [{ kind: 'external' }, { kind: 'bot' }]);
         vi.mocked(confirmAction).mockResolvedValue(true);
         await confirmForfeitDuel();
+        // The cube holds its exponent: 1 is a cube of 2.
         expect(vi.mocked(confirmAction).mock.calls[0][0]).toContain('single (2 pt)');
         expect(ForfeitDuel).toHaveBeenCalledWith(4, 7, 0);
     });

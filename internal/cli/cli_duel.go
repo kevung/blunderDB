@@ -471,6 +471,9 @@ func (cli *CLI) printDuel(st *duel.State, format string) error {
 	}
 	fmt.Fprintf(cli.stdout(), "Score: %d-%d   Actions: %d   Fingerprint: %s\n", st.Score[0], st.Score[1], len(st.Actions), st.Fingerprint)
 	if e := st.Ended; e != nil {
+		if e.Winner >= 0 {
+			fmt.Fprintf(cli.stdout(), "Result: Side %d (%s) wins %d point(s), %s\n", e.Winner+1, st.Sides[e.Winner].Name, e.Points, e.Result)
+		}
 		switch {
 		case e.Discarded:
 			fmt.Fprintln(cli.stdout(), "Ended: thrown away, nothing written.")
