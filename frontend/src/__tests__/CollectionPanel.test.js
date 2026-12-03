@@ -31,6 +31,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     UpdateCollection: vi.fn().mockResolvedValue(undefined),
     GetPositionCollections: vi.fn().mockResolvedValue([]),
     IndexOfPosition: vi.fn().mockResolvedValue(-1),
+    LoadCommentsOf: vi.fn().mockResolvedValue({}),
     LoadAnalysis: vi.fn().mockResolvedValue(null)
 }));
 
@@ -47,6 +48,7 @@ import {
     ListCollectionPositionIDs,
     UpdateCollection,
     IndexOfPosition,
+    LoadCommentsOf,
     FreezeCollection
 } from '../../wailsjs/go/database/Database.js';
 import { confirmAction } from '../services/confirmService.js';
@@ -466,6 +468,17 @@ describe('CollectionPanel — a write to the library', () => {
         vi.mocked(GetAllCollections).mockClear();
         dbMutationCounterStore.update((n) => n + 1);
         await vi.waitFor(() => expect(GetAllCollections).toHaveBeenCalledTimes(1));
+    });
+
+    test('each row names its source: the reference an imported document wrote', async () => {
+        activeCollectionStore.set(SAMPLE_COLLECTIONS[0]);
+        selectedCollectionStore.set(SAMPLE_COLLECTIONS[0]);
+        collectionPositionsStore.set([{ id: 201 }, { id: 202 }]);
+        vi.mocked(LoadCommentsOf).mockResolvedValue({ 201: 'Robertie — p. 3, Problem 4' });
+        const { container } = render(CollectionPanel, { props: {} });
+        const sources = () => [...container.querySelectorAll('td.source-cell')].map((td) => td.textContent?.trim());
+        await vi.waitFor(() => expect(sources()).toEqual(['Robertie — p. 3, Problem 4', '']));
+        expect(LoadCommentsOf).toHaveBeenCalledTimes(1);
     });
 
     test('the rows shown in a collection keep their index: they ask for it again', async () => {

@@ -695,7 +695,8 @@
         "suggestQuiz": "Quiz",
         "suggestDefaultName": "Riferimenti {date}",
         "browsePositions": "Scorri queste posizioni",
-        "inThisCollection": "in questa collezione"
+        "inThisCollection": "in questa collezione",
+        "colSource": "Source"
     },
     "tournament": {
         "addMatchPlaceholder": "Aggiungi match…",
@@ -3875,7 +3876,6 @@
             "apply": "Rileggi"
         },
         "title": "Importa un documento",
-        "reading": "Lettura del documento…",
         "progress": "pagina {page} / {pages} · {diagrams} diagrammi",
         "progressPictures": "immagine {page} / {pages} · {diagrams} diagrammi",
         "eta": "mancano {eta}",
@@ -3935,6 +3935,12 @@
         },
         "runCount": "Importa ({n})",
         "left": "Da riprendere: {n}",
-        "importedLeft": "Da riprendere: {left}; rifiutate: {rejected}"
+        "importedLeft": "Da riprendere: {left}; rifiutate: {rejected}",
+        "stage": {
+            "opening": "Opening the document…",
+            "reading": "Lettura del documento…",
+            "finishing": "Assembling the Relevé…"
+        },
+        "openCollection": "Open the collection"
     }
 }

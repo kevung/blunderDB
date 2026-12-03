@@ -410,6 +410,7 @@ var databaseParity = map[string]parityEntry{
 	"LoadAnalysis":                      {CLI: "search --format json", Server: "/v1/analyses.load"},
 	"LoadCommandHistory":                {Server: "/v1/history.load", Why: whyGUIState},
 	"LoadComment":                       {Server: "/v1/comments.text", Why: "the CLI prints a position's comment with `search --format json`"},
+	"LoadCommentsOf":                    {Why: "a batch of LoadComment for the list of a collection on screen; the CLI prints each position's comment with `search --format json`, the daemon serves /v1/comments.text"},
 	"LoadEditPosition":                  {Server: "/v1/filters.loadEditPosition", Why: whyGUIState},
 	"LoadExcludePosition":               {Server: "/v1/filters.loadExcludePosition", Why: whyGUIState},
 	"LoadFilters":                       {Server: "/v1/filters.list", Why: whyGUIState},

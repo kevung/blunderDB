@@ -81,7 +81,8 @@ import * as db from '../../wailsjs/go/database/Database.js';
 import * as app from '../../wailsjs/go/gui/App.js';
 import { startDocumentImport, setChoice, cancelDocumentImport } from '../services/documentImportService.js';
 import { documentImportStore, initialDocumentImport } from '../stores/documentImportStore.js';
-import { activeModal, MODAL } from '../stores/uiStore.js';
+import { activeModal, MODAL, activeTabStore } from '../stores/uiStore.js';
+import { activeCollectionStore } from '../stores/collectionStore.js';
 import { importForegroundStore } from '../stores/groupActivityStore.js';
 import DocumentImportModal from '../components/DocumentImportModal.svelte';
 
@@ -133,16 +134,60 @@ describe('the assistant, mounted', () => {
 
     test('no group switch while reading: the foreground flag is raised and Cancel is off', async () => {
         /** @type {(v: any) => void} */
-        let release = () => {};
+        const none = () => {};
+        let release = none;
         /** @type {any} */ (db.AnalyzeDocument).mockImplementationOnce(() => new Promise((r) => (release = r)));
         const { getByTestId } = render(DocumentImportModal, { visible: true });
         const started = startDocumentImport();
         await waitFor(() => expect(getByTestId('document-import-reading')).toBeTruthy());
         expect(get(importForegroundStore)).toBe(true);
+        await waitFor(() => expect(release).not.toBe(none));
         release('{"releve":1}');
         await started;
         await waitFor(() => expect(getByTestId('document-import-run')).toBeTruthy());
         expect(get(importForegroundStore)).toBe(false);
+    });
+
+    test('the window opens before the file is sniffed and names its stage', async () => {
+        /** @type {(v: any) => void} */
+        const none = () => {};
+        let release = none;
+        /** @type {any} */ (db.AnalyzeDocument).mockImplementationOnce(() => new Promise((r) => (release = r)));
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        const started = startDocumentImport();
+        await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('opening'));
+        expect(get(activeModal)).toBe(MODAL.DOCUMENT_IMPORT);
+        events['document-analyze:progress']({ page: 3, pages: 14, diagrams: 2 });
+        await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('reading'));
+        events['document-analyze:progress']({ page: 14, pages: 14, diagrams: 20 });
+        await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('finishing'));
+        await waitFor(() => expect(release).not.toBe(none));
+        release('{"releve":1}');
+        await started;
+    });
+
+    test('the summary opens the collection, and Close has the focus', async () => {
+        /** @type {any} */ (db.ImportDocumentReleve).mockResolvedValueOnce({
+            collectionId: 7,
+            collection: 'Livre',
+            added: 2,
+            repeated: 0,
+            entries: 2,
+            positions: 2,
+            newPositions: 2,
+            complete: 0,
+            fallback: 0
+        });
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport();
+        await waitFor(() => expect(getByTestId('document-import-run')).toBeTruthy());
+        await fireEvent.click(getByTestId('document-import-run'));
+        await waitFor(() => expect(getByTestId('document-import-done')).toBeTruthy());
+        expect(document.activeElement).toBe(getByTestId('document-import-close'));
+        await fireEvent.click(getByTestId('document-import-open-collection'));
+        expect(get(activeModal)).toBe(null);
+        await waitFor(() => expect(get(activeCollectionStore)?.id).toBe(7));
+        expect(get(activeTabStore)).toBe('collections');
     });
 
     test('a review answered after a newer choice is ignored', async () => {
@@ -379,8 +424,9 @@ describe('reading progress and cancellation', () => {
         /** @type {(e: any) => void} */ let fail = () => {};
         /** @type {any} */ (db.AnalyzeDocument).mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
         const { findByTestId, getByTestId } = render(DocumentImportModal, { visible: true });
+        const calls = /** @type {any} */ (db.AnalyzeDocument).mock.calls.length;
         const started = startDocumentImport('/tmp/livre.pdf');
-        await waitFor(() => expect(get(documentImportStore).phase).toBe('reading'));
+        await waitFor(() => expect(db.AnalyzeDocument).toHaveBeenCalledTimes(calls + 1));
         events['document-analyze:progress']({ page: 37, pages: 212, diagrams: 54 });
         expect((await findByTestId('document-import-progress')).textContent).toContain('37 / 212');
         await fireEvent.click(getByTestId('document-import-cancel'));
@@ -396,8 +442,9 @@ describe('reading progress and cancellation', () => {
         /** @type {(e: any) => void} */ let fail = () => {};
         /** @type {any} */ (db.AnalyzeDocument).mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
         const { findByTestId, getByTestId } = render(DocumentImportModal, { visible: true });
+        const calls = /** @type {any} */ (db.AnalyzeDocument).mock.calls.length;
         const started = startDocumentImport('/tmp/notes.docx');
-        await waitFor(() => expect(get(documentImportStore).phase).toBe('reading'));
+        await waitFor(() => expect(db.AnalyzeDocument).toHaveBeenCalledTimes(calls + 1));
         events['document-analyze:progress']({ page: 3, pages: 9, diagrams: 2 });
         const text = (await findByTestId('document-import-progress')).textContent ?? '';
         expect(text).toContain('3 / 9');

@@ -197,3 +197,20 @@ func (d *Database) LoadPositionView(positionID int64) (*PositionView, error) {
 	}
 	return &PositionView{Analysis: analysis, Comment: comment}, nil
 }
+
+// LoadCommentsOf returns the primary comment (see LoadComment) of each given
+// position that has one, by id: the list of a collection names where each
+// position comes from — an imported document's references — in one call.
+func (d *Database) LoadCommentsOf(positionIDs []int64) (map[int64]string, error) {
+	out := make(map[int64]string, len(positionIDs))
+	for _, id := range positionIDs {
+		text, err := d.LoadComment(id)
+		if err != nil {
+			return nil, err
+		}
+		if text != "" {
+			out[id] = text
+		}
+	}
+	return out, nil
+}

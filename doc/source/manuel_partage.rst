@@ -199,7 +199,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   la légende au-dessus ou au-dessous du diagramme. Les champs à
   comparer sont nommés en rouge sous le plateau. Le repère « 12 / 87 · p. 42 »
   situe l'entrée dans la liste filtrée, et un champ **p.** saute à une page. Un
-  diagramme dessiné par une police de plateau, lu exactement, n'a pas de vignette.
+  diagramme dessiné par une police de plateau, lu exactement, n'a pas d'original à
+  recadrer : la vignette montre alors le plateau redessiné.
 * **Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page entière ;
   on y trace coin à coin la zone d'un diagramme que la lecture a manqué, et
   **Relire la zone** la fait lire par le même lecteur. L'entrée prend sa place dans
@@ -264,12 +265,15 @@ aussi la vérification, avec les vignettes tant que le document est à côté. L
 accepte les entrées vérifiées.
 
 Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; l'assistant n'offre
-pas ``--force``. Pendant la lecture, une barre de progression indique la page lue sur le
+pas ``--force``. La fenêtre s'ouvre dès le choix du fichier et nomme l'étape en
+cours (ouverture, lecture, assemblage du relevé). Pendant la lecture, une barre de progression indique la page lue sur le
 total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**, la
 fermeture et la touche Échap arrêtent la lecture ou l'import en cours : l'assistant
 se ferme sur « Lecture annulée » après une lecture, et revient à la revue après un
 import, qui n'a alors rien écrit. La tâche figure aussi dans le panneau des calculs.
-Le bilan donne le nombre de positions ajoutées et répétées.
+Le bilan donne le nombre de positions ajoutées et répétées ; c'est un lien qui ouvre la
+collection, et le focus est sur **Fermer**. Dans la liste d'une collection, la colonne
+**Source** donne la référence écrite par l'import (page et numéro du problème).
 
 .. _panneau_metadata:
 

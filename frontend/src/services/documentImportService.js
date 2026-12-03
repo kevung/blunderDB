@@ -161,16 +161,20 @@ export async function startDocumentImport(given) {
     try {
         path = given || (await OpenDocumentDialog()) || '';
         if (!path) return;
-        // A sheet or an archive blunderDB printed imports by its codes, not its diagrams.
-        const archive = await import('./paperArchiveService.js');
-        if (await archive.isBlunderDBArchive(path)) {
-            await archive.importPaperArchive([path]);
-            return;
-        }
+        // The window opens at once, naming its stage: sniffing the file and decoding the first
+        // pages take seconds in which nothing else would answer the choice of the file.
         cancelRequested = false;
+        setStatusBarMessage('');
         documentImportStore.set({ ...initialDocumentImport(), phase: 'reading', path });
         setBusy('reading');
         openModal(MODAL.DOCUMENT_IMPORT);
+        // A sheet or an archive blunderDB printed imports by its codes, not its diagrams.
+        const archive = await import('./paperArchiveService.js');
+        if (await archive.isBlunderDBArchive(path)) {
+            closeDocumentImport();
+            await archive.importPaperArchive([path]);
+            return;
+        }
         if (/\.json$/i.test(path)) {
             const file = await ReadFileContent(path);
             await load(file?.content ?? '');
@@ -270,6 +274,31 @@ export async function runDocumentImport() {
         }
         logger.error('could not import the document:', err);
         patch({ phase: 'review', error: messageOf(err) });
+    }
+}
+
+/**
+ * Ferme l'assistant et ouvre la collection que l'import vient de remplir, dans son panneau.
+ */
+export async function openImportedCollection() {
+    const result = get(documentImportStore).result;
+    if (!result) return;
+    closeDocumentImport();
+    try {
+        const [{ activeTabStore }, { handleOpenCollection }, { collectionSource }] = await Promise.all([
+            import('../stores/uiStore.js'),
+            import('./modeMachine.js'),
+            import('../stores/positionStore.js')
+        ]);
+        const found = (get(collectionsStore) || []).find((c) => c.id === result.collectionId);
+        const collection = found ?? { id: result.collectionId, name: result.collection };
+        activeTabStore.set('collections');
+        const { activeCollectionStore, selectedCollectionStore } = await import('../stores/collectionStore.js');
+        selectedCollectionStore.set(collection);
+        activeCollectionStore.set(collection);
+        await handleOpenCollection(collection, collectionSource(collection.id));
+    } catch (err) {
+        logger.error('could not open the imported collection:', err);
     }
 }
 

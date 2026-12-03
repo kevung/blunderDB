@@ -33,6 +33,7 @@
         UpdateCollection,
         GetPositionCollections,
         IndexOfPosition,
+        LoadCommentsOf,
         LoadAnalysis,
         PileCollectionID
     } from '../../wailsjs/go/database/Database.js';
@@ -210,6 +211,7 @@
     const positionColumns = $derived([
         { key: 'index', label: '#', narrow: true },
         { key: 'id', label: $t('collection.colId'), narrow: true },
+        { key: 'source', label: $t('collection.colSource') },
         { key: 'actions', actions: true }
     ]);
 
@@ -274,6 +276,45 @@
     /** The rows mounted, with the position each shows: they ask for their rank again after a write. */
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
     const shownRows = new Map();
+
+    // The source of a position — the reference an imported document wrote in its comment — asked
+    // for the rows on screen, in one call per burst of mounts.
+    let sources = $state.raw(/** @type {Record<number, string>} */ ({}));
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
+    const sourceAsked = new Set();
+    /** @type {number[]} */
+    let sourceQueue = [];
+
+    /** @param {number} id */
+    function fetchSource(id) {
+        if (sourceAsked.has(id)) return;
+        sourceAsked.add(id);
+        if (sourceQueue.push(id) > 1) return;
+        queueMicrotask(() => {
+            const ids = sourceQueue;
+            sourceQueue = [];
+            LoadCommentsOf(ids)
+                .then((found) => {
+                    sources = { ...sources, ...Object.fromEntries(ids.map((i) => [i, found?.[i] ?? ''])) };
+                })
+                .catch(() => {});
+        });
+    }
+
+    /**
+     * Action : demande la source de la position quand sa ligne est montée.
+     * @param {HTMLElement} _node
+     * @param {number} id
+     */
+    function wantSource(_node, id) {
+        fetchSource(id);
+        return {
+            /** @param {number} next */
+            update(next) {
+                fetchSource(next);
+            }
+        };
+    }
 
     /** @param {number} id */
     function fetchIndex(id) {
@@ -970,6 +1011,7 @@
                 {#snippet cells(position, index)}
                     <td class="narrow-col idx-cell">{index + 1}</td>
                     <td class="narrow-col id-cell" use:wantIndex={position.id}>{positionIndexMap[position.id] || '?'}</td>
+                    <td class="source-cell" title={sources[position.id] ?? ''} use:wantSource={position.id}>{sources[position.id] ?? ''}</td>
                     <td class="actions-col">
                         <span class="item-actions">
                             <button
@@ -1153,6 +1195,13 @@
     }
 
     /* Description bar */
+    .source-cell {
+        max-width: 24em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-text-muted);
+    }
     .desc-bar {
         padding: 3px 8px 3px 32px;
         border-bottom: 1px solid var(--color-border);

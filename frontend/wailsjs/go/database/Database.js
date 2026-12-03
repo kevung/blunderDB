@@ -1070,6 +1070,10 @@ export function LoadComment(arg1) {
   return window['go']['database']['Database']['LoadComment'](arg1);
 }
 
+export function LoadCommentsOf(arg1) {
+  return window['go']['database']['Database']['LoadCommentsOf'](arg1);
+}
+
 export function LoadDocumentReleve(arg1) {
   return window['go']['database']['Database']['LoadDocumentReleve'](arg1);
 }
