@@ -10,6 +10,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveBoardColors: (/** @type {any[]} */ ...args) => SaveBoardColors(...args)
 }));
 
+import { THEMES } from '../utils/themes.js';
 import { applyBoardPalette, boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
 
 describe('boardColorsStore', () => {
@@ -117,5 +118,22 @@ describe('boardColorsStore', () => {
         setBoardColor('background', '#222222');
         expect(get(boardColorsStore).bar).toBe('#222222');
         expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('bar');
+    });
+
+    test.each(['dark', 'night', 'contrast'])('le thème %s ne fige ni la barre ni le contour, avant comme après redémarrage', async (name) => {
+        const board = /** @type {any} */ (THEMES)[name]?.board ?? THEMES.light.board;
+        applyBoardPalette(board);
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('bar');
+        setBoardColor('background', '#123456');
+        setBoardColor('border', '#654321');
+        expect(get(boardColorsStore).bar).toBe('#123456');
+        expect(get(boardColorsStore).outline).toBe('#654321');
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(Object.keys(saved)).not.toContain('bar');
+        expect(Object.keys(saved)).not.toContain('outline');
+        GetBoardColors.mockResolvedValueOnce(saved);
+        await initBoardColors();
+        setBoardColor('background', '#abcdef');
+        expect(get(boardColorsStore).bar).toBe('#abcdef');
     });
 });

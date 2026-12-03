@@ -62,7 +62,12 @@ function sanitize(colors) {
     for (const [key, from] of Object.entries(DERIVED_FROM)) {
         if (!given.has(key)) out[/** @type {BoardColorKey} */ (key)] = out[from];
     }
-    pinned = new Set(Object.keys(DERIVED_FROM).filter((key) => given.has(key)));
+    // Une clé égale à sa source n'est pas un réglage : elle continue de la suivre.
+    pinned = new Set(
+        Object.entries(DERIVED_FROM)
+            .filter(([key, from]) => given.has(key) && out[/** @type {BoardColorKey} */ (key)] !== out[from])
+            .map(([key]) => key)
+    );
     return out;
 }
 
