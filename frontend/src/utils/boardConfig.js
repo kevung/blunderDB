@@ -15,7 +15,6 @@ export function defaultBoardConfig() {
         fill: '#f0f0f0',
         stroke: '#333333',
         bar: '#f0f0f0',
-        numbers: '#000000',
         linewidth: 3,
         triangle: {
             fill1: '#d9d9d9',
@@ -53,7 +52,6 @@ export function applyPalette(cfg, colors) {
     cfg.fill = colors.background;
     cfg.stroke = colors.border;
     cfg.bar = colors.bar ?? colors.background;
-    cfg.numbers = colors.numbers ?? cfg.numbers;
     cfg.triangle.fill1 = colors.point1;
     cfg.triangle.fill2 = colors.point2;
     cfg.triangle.stroke = colors.border;

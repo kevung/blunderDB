@@ -10,7 +10,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveBoardColors: (/** @type {any[]} */ ...args) => SaveBoardColors(...args)
 }));
 
-import { boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors, setThemeBoardColors } from '../stores/boardColorsStore.js';
+import { boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
 
 describe('boardColorsStore', () => {
     beforeEach(() => {
@@ -60,17 +60,10 @@ describe('boardColorsStore', () => {
         expect(SaveBoardColors).not.toHaveBeenCalled();
     });
 
-    test('numéros et ombre absents prennent la valeur du thème, avant ou après le chargement', async () => {
-        GetBoardColors.mockResolvedValueOnce({ background: '#111111' });
-        await initBoardColors();
-        setThemeBoardColors({ numbers: '#e4e4e6', shadow: '#010101' });
-        expect(get(boardColorsStore).numbers).toBe('#e4e4e6');
-        expect(get(boardColorsStore).shadow).toBe('#010101');
-        expect(SaveBoardColors).not.toHaveBeenCalled();
-        GetBoardColors.mockResolvedValueOnce({ background: '#111111', numbers: '#abcdef' });
-        await initBoardColors();
-        setThemeBoardColors({ numbers: '#e4e4e6' });
-        expect(get(boardColorsStore).numbers).toBe('#abcdef');
+    test('la palette enregistrée ne porte jamais les clés de la page', async () => {
+        resetBoardColors();
+        expect(Object.keys(must(SaveBoardColors.mock.calls[0][0]))).not.toContain('numbers');
+        expect(Object.keys(get(boardColorsStore))).not.toContain('shadow');
     });
 
     test('initBoardColors falls back to defaults on error', async () => {

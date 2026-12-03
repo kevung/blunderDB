@@ -8,6 +8,9 @@
 import { computePipCount } from './boardGeometry.js';
 import { THEMES, readableInk } from './themes.js';
 
+/** La classe des numéros de points, pour qu'un export les repeigne sur son propre fond. */
+export const NUMBER_CLASS = 'board-number';
+
 /** @typedef {import('./boardGeometry.js').BoardMetrics} BoardMetrics */
 /** @typedef {import('./boardGeometry.js').BoardPosition} BoardPosition */
 /** @typedef {import('./boardGeometry.js').StepMove} StepMove */
@@ -185,7 +188,8 @@ export function drawLabels(two, geom, cfg, flip) {
         t.size = size;
         t.alignment = 'center';
         t.baseline = bottom ? 'top' : 'middle';
-        t.fill = cfg.numbers;
+        t.fill = cfg.numbers ?? boardNumbers;
+        t.className = NUMBER_CLASS;
     }
 }
 
@@ -725,6 +729,17 @@ export const ARROW_COLORS = Object.freeze({
     engine: THEMES.light.marks.engine
 });
 export const ILLEGAL_ARROW_COLOR = THEMES.light.marks.illegal;
+
+/**
+ * L'encre des numéros de points sur le plateau affiché : ils sont posés sur la page, pas sur le
+ * plateau. Un rendu hors écran qui peint son propre fond la remplace par `cfg.numbers`.
+ */
+let boardNumbers = THEMES.light.ui['--color-text'];
+
+/** @param {string} ink */
+export function setBoardNumbers(ink) {
+    boardNumbers = ink;
+}
 
 /** @typedef {import('./themes.js').BoardMarks} BoardMarks */
 /** @type {BoardMarks} */

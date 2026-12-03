@@ -74,10 +74,10 @@ func TestBoardColorsWithDefaults(t *testing.T) {
 	}
 }
 
-func TestBoardColorsWithDefaultsLeavesThemeKeysEmpty(t *testing.T) {
+func TestBoardColorsWithDefaultsLeavesDerivedKeysEmpty(t *testing.T) {
 	got := (BoardColors{Background: "#000000"}).withDefaults()
-	if got.Bar != "" || got.Numbers != "" || got.Outline != "" || got.Shadow != "" {
-		t.Errorf("theme-driven keys must stay empty when absent: %+v", got)
+	if got.Bar != "" || got.Outline != "" {
+		t.Errorf("derived keys must stay empty when absent: %+v", got)
 	}
 }
 
