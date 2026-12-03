@@ -35,15 +35,6 @@ const SCALE = { fast: 0.55, normal: 1, slow: 1.7 };
 export const TIMING = Object.freeze({ dice: 300, hop: 280, stop: 90, gap: 120, hit: 170 });
 
 /**
- * One of TIMING's durations at `speed`, in ms.
- * @param {keyof typeof TIMING} what
- * @param {string} speed
- */
-export function scaled(what, speed) {
-    return TIMING[what] * (SCALE[/** @type {keyof typeof SCALE} */ (speed)] ?? 1);
-}
-
-/**
  * Seconds per hop at `speed`, for the setting's tooltip.
  * @param {string} speed
  */
@@ -253,18 +244,4 @@ export function frameAt(timeline, t) {
         return { board, movers, done: false };
     }
     return { board: boards[0], movers: [], done: false };
-}
-
-/**
- * The points the Trace marks after the Bot's play: where its checkers left from, and where they
- * landed (a checker borne off marks no arrival). A point both left and reached is an arrival.
- *
- * @param {Step[]} steps
- * @returns {{ from: number[], to: number[] }}
- */
-export function traceOf(steps) {
-    const groups = checkerGroups(steps);
-    const to = [...new Set(groups.map((g) => g[g.length - 1].to).filter((p) => p !== OFF))];
-    const from = [...new Set(groups.map((g) => g[0].from))].filter((p) => !to.includes(p));
-    return { from, to };
 }

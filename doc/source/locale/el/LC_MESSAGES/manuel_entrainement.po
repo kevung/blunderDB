@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:42+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1380,23 +1380,37 @@ msgstr ""
 " Μονομαχία, ακόμη και από το κουμπί της γραμμής εργαλείων ή με το ``P``· "
 "επανέρχεται με την έξοδο από τη Μονομαχία."
 
-#: ../../source/manuel_entrainement.rst:549
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
-"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
-"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
-"avant puis après. Par défaut « Normale », ou « Non » quand le système "
-"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
-"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
-" ceux où il a posé, jusqu'à votre geste suivant."
+"Le comportement du plateau ne fait pas partie de la partie : il se règle "
+"dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr ""
-"**Κίνηση** (στήλη **Χρόνος**): «Γρήγορη», «Κανονική» ή «Αργή» κάνουν τα "
-"πούλια του Bot να γλιστρούν· «Όχι» δείχνει την κίνησή του σε δύο χρόνους,"
-" πριν και μετά. Προεπιλογή «Κανονική», ή «Όχι» όταν το σύστημα ζητά "
-"μειωμένη κίνηση. Το **Ίχνος**, επιλεγμένο από προεπιλογή, περιγράφει μετά"
-" από κάθε κίνηση του Bot τα σημεία που άφησε και σημειώνει με δαχτυλίδι "
-"εκείνα όπου τοποθέτησε, έως την επόμενη ενέργειά σας."
+"Η συμπεριφορά του ταμπλό δεν είναι μέρος της παρτίδας: ρυθμίζεται στην "
+"καρτέλα **Μονομαχία** των :ref:`ρυθμίσεων <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:553
+msgid ""
+"**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
+"pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
+"instant. Par défaut « Normale », ou « Non » quand le système demande de "
+"réduire les animations."
+msgstr ""
+"**Κίνηση**: «Γρήγορη», «Κανονική» ή «Αργή» κάνουν τα πούλια του Bot να "
+"γλιστρούν· «Όχι» τοποθετεί την κίνησή του μονομιάς, με τα ζάρια του ορατά"
+" για λίγο. Προεπιλογή «Κανονική», ή «Όχι» όταν το σύστημα ζητά μειωμένη "
+"κίνηση."
+
+#: ../../source/manuel_entrainement.rst:557
+msgid ""
+"**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
+"coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
+" que sur un pion à jouer."
+msgstr ""
+"**Επικύρωση με κλικ στο ταμπλό**: απενεργοποιημένη από προεπιλογή. "
+"Ενεργή, μια ολοκληρωμένη κίνηση επικυρώνεται και με κλικ στο φόντο του "
+"ταμπλό, οπουδήποτε εκτός από πούλι προς παίξιμο."
+
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1404,7 +1418,7 @@ msgstr ""
 "Το «Συνέχιση» ανοίγει ξανά μια Μονομαχία σε αναστολή από το ίδιο σημείο, "
 "με τα ίδια επόμενα ζάρια· τα ρολόγια της ήταν σταματημένα."
 
-#: ../../source/manuel_entrainement.rst:559
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1415,7 +1429,7 @@ msgstr ""
 "από καμία οδό πριν από το τέλος. Μια ολοκληρωμένη Μονομαχία εξάγεται όπως"
 " κάθε Match."
 
-#: ../../source/manuel_entrainement.rst:563
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1451,23 +1465,27 @@ msgstr ""
 "(``B``), το pipcount (``P``, εκτός αν είναι κρυμμένο για τη Μονομαχία) "
 "και η βοήθεια."
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
-"lance ; seul un clic sur le videau propose de doubler, et le plateau "
-"demande « Doubler » ou « Annuler ». Quand le videau n'est pas disponible,"
-" le lancer est automatique."
+"lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
+"Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand "
+"le videau n'est pas disponible, le lancer est automatique."
 msgstr ""
-"Πριν από τη ρίψη, ένα κλικ στη σκακιέρα, στα ζάρια ή σε ένα πούλι τα "
-"ρίχνει· μόνο ένα κλικ στον κύβο προτείνει διπλασιασμό, και η σκακιέρα "
-"ρωτά «Διπλασίασε» ή «Άκυρο». Όταν ο κύβος δεν είναι διαθέσιμος, η ρίψη "
-"είναι αυτόματη."
+"Πριν από τη ρίψη, ένα κλικ στο ταμπλό, στα ζάρια ή σε ένα πούλι τα "
+"ρίχνει· μόνο ένα κλικ στον κύβο προτείνει διπλασιασμό: δύο κουμπιά, "
+"«Διπλασίασε» και «Άκυρο», εμφανίζονται στο ταμπλό, χωρίς παράθυρο. Όταν ο"
+" κύβος δεν είναι διαθέσιμος, η ρίψη γίνεται αυτόματα."
 
-#: ../../source/manuel_entrainement.rst:581
-msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
-msgstr "Μπροστά σε διπλασιασμό του Bot, η σκακιέρα ρωτά «Αποδοχή» ή «Άρνηση»."
+#: ../../source/manuel_entrainement.rst:587
+msgid ""
+"Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
+"de même sur le plateau."
+msgstr ""
+"Μπροστά σε διπλασιασμό του Bot, τα κουμπιά «Αποδοχή» και «Άρνηση» "
+"εμφανίζονται ομοίως στο ταμπλό."
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1480,7 +1498,7 @@ msgstr ""
 "πούλι μπορεί επίσης να σύρεται προς τον προορισμό του. Περνούν μόνο τα "
 "βήματα μιας νόμιμης κίνησης."
 
-#: ../../source/manuel_entrainement.rst:586
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1490,7 +1508,7 @@ msgstr ""
 "και θαμπώνει κατά το ήμισυ μετά το πρώτο. Η ολοκληρωμένη κίνηση γκριζάρει"
 " όλα τα ζάρια, ακόμη και όσα ο κανόνας δεν επιτρέπει να παιχτούν."
 
-#: ../../source/manuel_entrainement.rst:589
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1502,17 +1520,19 @@ msgstr ""
 "πούλια που παίχτηκαν (και το ``BACKSPACE``)· χωρίς πούλι που παίχτηκε, "
 "ανταλλάσσει τα ζάρια (στα διπλά δεν αλλάζει τίποτα)."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
-"Quand le coup est complet, un halo pulse autour des dés : il se valide "
-"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
-"reprend après."
+"Quand le coup est complet, un liseré fin entoure les dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
+"fond du plateau si le réglage le permet. Le liseré disparaît dès la "
+"validation. Rien ne se reprend après."
 msgstr ""
-"Όταν η κίνηση είναι πλήρης, ένα φωτοστέφανο πάλλεται γύρω από τα ζάρια: "
-"επικυρώνεται με κλικ στα ζάρια, με ``ENTER`` ή με ``SPACE``. Μετά δεν "
-"επαναφέρεται τίποτα."
+"Όταν η κίνηση ολοκληρωθεί, ένα λεπτό περίγραμμα περιβάλλει τα ζάρια: "
+"επικυρώνεται με κλικ στα ζάρια, με ``ENTER`` ή με ``SPACE`` — ή στο φόντο"
+" του ταμπλό αν το επιτρέπει η ρύθμιση. Το περίγραμμα εξαφανίζεται μόλις "
+"γίνει η επικύρωση. Τίποτα δεν παίρνεται πίσω μετά."
 
-#: ../../source/manuel_entrainement.rst:595
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1527,7 +1547,7 @@ msgstr ""
 "φτάσει αυτό που χτυπά. Ένα κλικ ή ένα πλήκτρο ολοκληρώνει αμέσως την "
 "κίνηση."
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1542,7 +1562,7 @@ msgstr ""
 "παύση, ακύρωση. Αυτό το μενού δεν προσφέρει ούτε αξιολόγηση ούτε "
 "επεξεργασία."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1560,7 +1580,7 @@ msgstr ""
 "συνεδρία κλείνει. Υπό ρυθμό που κάνει να χαθεί το ματς, ένα απόθεμα που "
 "εξαντλείται ισοδυναμεί με εγκατάλειψη του ματς από αυτόν τον παίκτη."
 
-#: ../../source/manuel_entrainement.rst:610
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1570,7 +1590,7 @@ msgstr ""
 "συνεχίζεται από το ίδιο σημείο. Η «Ακύρωση ματς» την απορρίπτει, μετά από"
 " επιβεβαίωση: δεν εγγράφεται τίποτα."
 
-#: ../../source/manuel_entrainement.rst:613
+#: ../../source/manuel_entrainement.rst:622
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1579,7 +1599,7 @@ msgstr ""
 "αφαιρεί, όπως το ``B``· μόνο ο σελιδοδείκτης στη γωνία της σκακιέρας το "
 "δείχνει."
 
-#: ../../source/manuel_entrainement.rst:616
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1587,7 +1607,7 @@ msgstr ""
 "Κάθε απόφαση φέρει τη διάρκειά της, με ή χωρίς ρυθμό χρόνου. Μια "
 "εγκατάλειψη δεν έχει καταγεγραμμένη διάρκεια στο Ματς."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:628
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

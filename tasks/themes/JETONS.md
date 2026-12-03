@@ -42,7 +42,7 @@ Néon est écarté.
 4. **Sobriété.** Les aplats (Scores, cartes, séries) sont des tons sourds, mélangés à la
    surface ; aucune saturation qui jure avec l'interface. L'accent est unique par thème.
 5. **Une marque sur le plateau a un liseré.** Aucune couleur ne tient 3:1 à la fois contre
-   les flèches claires et les flèches sombres d'un plateau : chaque marque (flèche, Trace, halo
+   les flèches claires et les flèches sombres d'un plateau : chaque marque (flèche, halo
    des dés, doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
    La marque tient 3:1 contre son liseré, et l'un des deux tient 3:1 contre chaque fond
    (fond, flèches claires et sombres, pions des deux couleurs).
@@ -96,7 +96,7 @@ aplat `--color-danger`, texte `--color-on-danger`).
 | `--color-mark` / `--color-on-mark` | occurrence trouvée dans l'aide intégrée |
 | `--map-better` / `--map-worse` / `--map-neutral` | aplats de la carte des jets (mélangés au neutre) |
 | `--map-play-1..3` / `--map-play-other` | Scores A, B, C, autres (mélangés à la surface, lettre toujours présente) |
-| `--color-on-map` | toute encre posée sur un aplat `--map-*` — lettres, signes, écart d'équité (atténué par la taille, jamais par un gris), pastille de légende ; lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
+| `--color-on-map` | toute encre posée sur un aplat `--map-*` — lettres, signes, écart d'équité (distingué de la lettre par la graisse, jamais par un gris), pastille de légende ; lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
 | `--color-tooltip` / `--color-tooltip-border` | surface et bord d'une bulle d'aide propre à l'application |
 | `--shadow-tooltip` | relief de cette bulle (filet 1 px en Contraste, aucun en Imprimable) |
 
@@ -109,7 +109,7 @@ aplat `--color-danger`, texte `--color-on-danger`).
 | `engine` | flèche de la ligne pointée pendant la transcription |
 | `illegal` | pas illégal — en plus pointillé et cerclé |
 | `halo` (`--board-mark-halo`) | liseré sous toute marque : sombre sur plateau clair, blanc sur plateau sombre |
-| `mark` (`--board-mark`) | Trace du dernier coup du Bot, halo des dés à valider, et toute surbrillance de sélection, de destination ou de glisser à venir |
+| `mark` (`--board-mark`) | halo des dés à valider, et toute surbrillance de sélection, de destination ou de glisser à venir |
 | `doubt` (`--board-doubt`) | ce qu'une lecture de capture n'a pas tranché |
 | `exclude` (`--board-exclude`) | case interdite d'une structure « Sauf » |
 
@@ -273,7 +273,7 @@ Migré dans cette étape (styles partagés) :
 - **Entour de la fenêtre** : `html` sur `--color-page` (il restait crème sous les thèmes sombres).
 - **Chrome partagé** : poignées de redimensionnement, badge et cadre « Sauf » (`App.svelte`),
   `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
-- **Plateau** : flèches, Trace du Bot, doutes de capture, case exclue (canvas, `boardScene.js`,
+- **Plateau** : flèches, doutes de capture, case exclue (canvas, `boardScene.js`,
   `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`).
 - **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
   `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,

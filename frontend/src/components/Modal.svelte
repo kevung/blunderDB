@@ -25,7 +25,7 @@
     let {
         open = false,
         onclose = () => {},
-        // small | medium | large | wide | panel | auto
+        // small | medium | large | wide | panel | sheet | auto
         size = 'medium',
         // base (1000) | raised (1100, above another modal) | top (2000, above everything)
         layer = 'base',
@@ -181,6 +181,13 @@
         height: calc(70vh / var(--ui-scale, 1));
         padding: 0;
         gap: 0;
+    }
+
+    /* A work surface as wide as the window that grows with its content: the overlay
+       scrolls, so nothing is drawn past the box (the document import's sheet). */
+    .size-sheet {
+        width: calc(96vw / var(--ui-scale, 1));
+        max-width: calc(100% - 40px);
     }
 
     .size-auto {

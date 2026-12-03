@@ -192,8 +192,9 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   rangée filtre par cause de doute (pions, videau, dés, trait, score, pips, sens de
   jeu), chacune avec son compte ; l'ordre est fixe et une cause sans entrée reste
   en place, grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les
-  comptes sont ceux des compteurs. La fenêtre prend quatre
-  cinquièmes de l'écran. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
+  comptes sont ceux des compteurs. La planche prend presque toute la largeur de
+  la fenêtre et grandit avec son contenu : les boutons restent dans la fenêtre.
+  Elle s'ouvre sur ce qui reste à traiter. À droite, le diagramme
   d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
   à côté du plateau redessiné dans le sens de jeu du document ; le recadrage garde
   ce que le lecteur cherche autour du cadre : le videau dessiné à côté, les dés et
@@ -204,10 +205,14 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   diagramme dessiné par une police de plateau, lu exactement, n'a pas d'original à
   recadrer : la vignette montre alors le plateau redessiné.
 * **Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page entière ;
-  on y trace coin à coin la zone d'un diagramme que la lecture a manqué, et
+  les pages où la lecture n'a rien trouvé ont aussi leur ligne dans la liste, avec
+  leur **+**. On y trace coin à coin la zone d'un diagramme que la lecture a manqué, et
   **Relire la zone** la fait lire par le même lecteur. L'entrée prend sa place dans
   l'ordre du document, à vérifier comme les autres ; une zone déjà lue est refusée.
-  Les flèches changent de page.
+  Une zone que le lecteur ne sait pas lire (un plateau chargé de flèches, par
+  exemple) devient une entrée sans position, au doute « pions » : le plateau
+  éditable s'ouvre aussitôt sur la position de départ, sous le contexte par défaut
+  du document, et *Entrée* l'écrit et la valide. Les flèches changent de page.
 * **Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui devient
   vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R* rejette un faux
   diagramme, qui n'est jamais importé ; *U* retire tout verdict. Après une
@@ -262,7 +267,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
 * **Entrées complètes** : la case équivaut à ``--accept-complete``.
 * **Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une fois les
   défauts confirmés.
-* **Collection** : vide, elle prend le titre du document.
+* **Collection** : vide, elle prend le titre du document ; le champ propose les
+  collections existantes.
 
 Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du document sous le
 nom du fichier suivi de ``.releve.json`` (``livre.pdf.releve.json``) ; rien n'entre

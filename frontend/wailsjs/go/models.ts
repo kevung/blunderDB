@@ -6415,6 +6415,8 @@ export namespace main {
 	    page_step?: string;
 	    tab_order?: string[];
 	    duel_form?: string;
+	    duel_animation?: string;
+	    duel_click_validate?: boolean;
 	    hidden_tabs?: string[];
 	    table_sorts?: Record<string, TableSort>;
 	    bearoff_ts_path?: string;
@@ -6470,6 +6472,8 @@ export namespace main {
 	        this.page_step = source["page_step"];
 	        this.tab_order = source["tab_order"];
 	        this.duel_form = source["duel_form"];
+	        this.duel_animation = source["duel_animation"];
+	        this.duel_click_validate = source["duel_click_validate"];
 	        this.hidden_tabs = source["hidden_tabs"];
 	        this.table_sorts = this.convertValues(source["table_sorts"], TableSort, true);
 	        this.bearoff_ts_path = source["bearoff_ts_path"];

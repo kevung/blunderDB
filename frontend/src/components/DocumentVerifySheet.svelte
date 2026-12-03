@@ -24,8 +24,13 @@
         drawSample,
         diagramImage,
         positionOfXGID,
-        startAdding
+        startAdding,
+        clearEditRank
     } from '../services/documentImportService.js';
+
+    // Position de départ (plateau XGID) et contexte money sans dés, bas au trait, videau centré.
+    const STARTING_BOARD = '-b----E-C---eE---c-e----B-';
+    const DEFAULT_CONTEXT = '0:0:1:00:0:0:0:0:10';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { modifierSelect } from '../utils/multiSelect.js';
     import { isBareLetter, isLetter } from '../utils/keys.js';
@@ -67,19 +72,50 @@
     const index = $derived(shown.findIndex((e) => e.rank === s.rank));
     const entry = $derived(index >= 0 ? shown[index] : null);
     const selected = $derived(new Set(s.selection));
+    // Les pages où la lecture n'a rien trouvé restent dans la liste, une ligne par suite de pages
+    // vides : c'est là qu'un diagramme manqué s'ajoute.
     const pages = $derived.by(() => {
-        /** @type {{page: number, entries: SheetEntry[]}[]} */
+        /** @type {{page: number, to: number, entries: SheetEntry[]}[]} */
         const out = [];
         for (const e of shown) {
             const last = out[out.length - 1];
             if (last && last.page === e.page) last.entries.push(e);
-            else out.push({ page: e.page, entries: [e] });
+            else out.push({ page: e.page, to: e.page, entries: [e] });
         }
-        return out;
+        if (!s.sheet.some((e) => e.rect)) return out;
+        const read = new Set(s.sheet.map((e) => e.page));
+        /** @type {{page: number, to: number, entries: SheetEntry[]}[]} */
+        const empty = [];
+        for (let p = 1; p <= lastPage; p++) {
+            if (read.has(p)) continue;
+            const last = empty[empty.length - 1];
+            if (last && last.to === p - 1) last.to = p;
+            else empty.push({ page: p, to: p, entries: [] });
+        }
+        return [...out, ...empty].sort((a, b) => a.page - b.page);
     });
-    const lastPage = $derived(s.sheet.length > 0 ? s.sheet[s.sheet.length - 1].page : 1);
+    // La dernière page du document : celle où la lecture s'est arrêtée si elle est partielle,
+    // sinon la dernière du relevé ; les pages vides qui suivent la dernière entrée y comptent.
+    const lastPage = $derived.by(() => {
+        const read = s.sheet.length > 0 ? s.sheet[s.sheet.length - 1].page : 1;
+        try {
+            return Math.max(read, JSON.parse(s.releve || '{}').document?.pages ?? 0, s.summary?.partial?.of ?? 0);
+        } catch {
+            return read;
+        }
+    });
     // Le plateau redessiné suit le sens de jeu du document : ses plateaux de sortie du côté du
     // jan du joueur du bas.
+    // Une entrée sans position (zone non lue) part de la position de départ sous le contexte par
+    // défaut du document : moins de pions à déplacer qu'un plateau vide.
+    const defaultsContext = $derived.by(() => {
+        try {
+            return JSON.parse(s.releve || '{}').document?.defaults?.context || DEFAULT_CONTEXT;
+        } catch {
+            return DEFAULT_CONTEXT;
+        }
+    });
+
     const orientation = $derived.by(() => {
         try {
             const doc = JSON.parse(s.releve || '{}').document ?? {};
@@ -225,11 +261,15 @@
             shownRank = r;
             editing = false;
         }
+        if (s.editRank && s.editRank === r && entry?.rank === r) {
+            clearEditRank();
+            startEdit();
+        }
     });
 
     function startEdit() {
         if (!entry) return;
-        draft = entry.position ? withPrefix(entry.position) : 'XGID=';
+        draft = withPrefix(entry.position || `${STARTING_BOARD}:${defaultsContext}`);
         editing = true;
         queueMicrotask(() => input?.focus());
     }
@@ -477,8 +517,8 @@
         <div class="sheet-list" class:hidden={!!grid} data-testid="document-sheet-list">
             {#each pages as g (g.page)}
                 <div class="sheet-page">
-                    <span class="sheet-page-no"
-                        >p. {g.page}{#if g.entries.some((e) => e.rect)}<button
+                    <span class="sheet-page-no" class:sheet-page-empty={g.entries.length === 0} data-testid="document-sheet-page-{g.page}"
+                        >p. {g.page}{#if g.to > g.page}–{g.to}{/if}{#if g.entries.length === 0 || g.entries.some((e) => e.rect)}<button
                                 type="button"
                                 class="sheet-page-add"
                                 data-testid="document-sheet-add-{g.page}"
@@ -702,6 +742,9 @@
         color: var(--color-text-muted);
         font-size: var(--font-size-small);
     }
+    .sheet-page-empty {
+        font-style: italic;
+    }
     .sheet-cells {
         display: flex;
         flex-wrap: wrap;
@@ -745,8 +788,11 @@
         flex: 1 1 320px;
         max-width: 560px;
     }
+    /* Capped to the redrawn board's height: the verdict buttons stay above the fold. */
     .sheet-origin img {
-        width: 100%;
+        max-width: 100%;
+        max-height: 46vh;
+        width: auto;
         height: auto;
         display: block;
         border: 1px solid var(--color-border);

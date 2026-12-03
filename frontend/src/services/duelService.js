@@ -5,7 +5,18 @@ import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer } from '../../wailsjs/go/database/Database.js';
 import { LegalMoves, StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
 import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
-import { duelStore, duelListStore, duelNowStore, duelAnimatingStore, duelHoldsBoardStore, duelBoardStore, duelFlightStore, duelTraceStore } from '../stores/duelStore.js';
+import {
+    duelStore,
+    duelListStore,
+    duelNowStore,
+    duelAnimatingStore,
+    duelHoldsBoardStore,
+    duelBoardStore,
+    duelFlightStore,
+    duelPendingStore,
+    duelAnimationStore,
+    duelClickValidateStore
+} from '../stores/duelStore.js';
 import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -13,7 +24,7 @@ import { statusBarTextStore, activeTabStore, matchOpenRequestStore, matchPanelRe
 import { newPlay, completedPlay, resetPlay, playHop } from './quizPlay.js';
 import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } from './duel.js';
 import { boardPress, boardContext, canValidateMove, isMine } from './duelBoard.js';
-import { flightTimeline, frameAt, traceOf, scaled } from './duelFlight.js';
+import { flightTimeline, frameAt } from './duelFlight.js';
 import { confirmAction } from './confirmService.js';
 import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
@@ -21,8 +32,11 @@ import { logger } from '../utils/logger.js';
 import { tMsg, translate } from '../i18n';
 import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
 
-/** One frame of a Bot's move on the board, in ms. */
-const FRAME_MS = 450;
+/**
+ * How long the Bot's play stays on the board, its dice shown, when nothing flies: long enough
+ * to read the roll, never a wait the player feels after validating.
+ */
+const SHOWN_MS = 350;
 const TICK_MS = 250;
 /** Keys that only modify another: pressing one is not asking the Bot to hurry. */
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
@@ -35,9 +49,6 @@ let flaggedAt = -1;
 let busy = false;
 /** The pipcount hidden for the Duel being opened: the form's choice when it was started or resumed. */
 let hidePipcount = false;
-/** How the Bot's checkers move, and whether its last play stays marked: the form's choice too. */
-let animation = 'normal';
-let traceOn = true;
 /** The player asked for the Bot's replay to end now: every wait left in it is skipped. */
 let hurry = false;
 /** Ends the wait in progress at once, when one is. */
@@ -103,7 +114,6 @@ export async function startDuel(form, cadences) {
         return;
     }
     hidePipcount = form?.pipcount === false;
-    replayFrom(form);
     await gesture(() => CreateDuel(settings), { fresh: true });
 }
 
@@ -113,7 +123,6 @@ export async function startDuel(form, cadences) {
  */
 export async function resumeDuel(id, form) {
     hidePipcount = form?.pipcount === false;
-    replayFrom(form);
     await gesture(() => OpenDuel(id), { fresh: true });
 }
 
@@ -193,7 +202,8 @@ export function duelBoardContext() {
         human: humanSide(state),
         animating: get(duelAnimatingStore) || busy,
         play: get(quizPlayStore),
-        prompt: get(duelBoardStore).prompt
+        prompt: get(duelBoardStore).prompt,
+        clickValidate: get(duelClickValidateStore)
     };
 }
 
@@ -207,7 +217,6 @@ export function duelBoardPress(hit) {
     if (hurryBotPlay()) return true;
     const action = boardPress(duelBoardContext(), hit);
     if (!action) return true;
-    duelTraceStore.set(null);
     if (action.type === 'roll') decide('roll');
     else if (action.type === 'offerDouble') duelBoardStore.update((b) => ({ ...b, prompt: 'double' }));
     else if (action.type === 'swap') quizPlayStore.update((s) => (s ? { ...s, swapped: !s.swapped } : s));
@@ -224,7 +233,6 @@ export function duelBoardPress(hit) {
 export function duelBoardDrop(from, to) {
     const ctx = duelBoardContext();
     if (!isMine(ctx) || ctx.prompt || ctx.awaiting.kind !== 'move' || !ctx.play) return;
-    duelTraceStore.set(null);
     quizPlayStore.set(playHop({ ...ctx.play, selected: null }, from, to));
 }
 
@@ -296,7 +304,7 @@ async function gesture(call, { fresh = false } = {}) {
         return;
     }
     busy = true;
-    duelTraceStore.set(null);
+    duelPendingStore.set(true);
     // A Duel is a row of the library on screen: a gesture never reaches another one. Without a
     // library it is a row of the backend's scratch library, which no switch can put another under.
     const mark = libraryMark();
@@ -309,6 +317,7 @@ async function gesture(call, { fresh = false } = {}) {
         refused(error);
     } finally {
         busy = false;
+        duelPendingStore.set(false);
     }
 }
 
@@ -333,20 +342,27 @@ async function draw(before, result) {
     duelBoardStore.set({ prompt: null });
 
     const human = humanSide(state);
+    const awaiting = state.ended ? null : state.awaiting;
+    // Asked now, answered while the Bot's play is shown: the player's move is armed the moment
+    // the replay ends, not one more round trip later.
+    const plays = awaiting && awaiting.side === human && awaiting.kind === 'move' ? LegalMoves(awaiting.position) : null;
+    plays?.catch(() => {});
     const frames = before ? framesBetween(before.sheet, result.sheet, human) : [];
     if (frames.length) {
+        const animation = get(duelAnimationStore);
         hurry = false;
         duelAnimatingStore.set(true);
         try {
-            for (const info of frames) {
+            for (const [i, info] of frames.entries()) {
                 /** @type {{from: number, to: number}[]} */
                 const steps = result.sheet?.document?.actions?.[info.index]?.steps ?? [];
+                const flies = animation !== 'off' && steps.length > 0;
                 positionStore.set({ ...info.before, id: 0 });
-                if (animation !== 'off' && steps.length) await fly(flightTimeline(info.before.board, steps, info.side, animation));
-                else await pause(FRAME_MS);
-                positionStore.set({ ...info.before, board: info.after, dice: [0, 0], id: 0 });
-                duelTraceStore.set(traceOn && steps.length ? traceOf(steps) : null);
-                await pause(animation === 'off' ? FRAME_MS : scaled('gap', animation));
+                if (flies) await fly(flightTimeline(info.before.board, steps, info.side, animation));
+                // Without flight the play lands at once, its dice kept up long enough to read.
+                positionStore.set({ ...info.before, board: info.after, ...(flies ? { dice: [0, 0] } : {}), id: 0 });
+                // The last play needs no pause of its own: the player's roll replaces only the dice.
+                if (!flies || i < frames.length - 1) await pause(SHOWN_MS);
             }
         } finally {
             duelFlightStore.set(null);
@@ -362,13 +378,12 @@ async function draw(before, result) {
         return;
     }
     startTicker();
-    const awaiting = state.awaiting;
     if (!awaiting) return;
     positionStore.set({ ...awaiting.position, id: 0 });
-    if (awaiting.side === human && awaiting.kind === 'move') {
+    if (plays) {
         try {
-            const plays = await LegalMoves(awaiting.position);
-            if (get(duelStore)?.state?.revision === state.revision) armBoardMove(newPlay(awaiting.position, plays ?? []), validateMove);
+            const legal = await plays;
+            if (get(duelStore)?.state?.revision === state.revision) armBoardMove(newPlay(awaiting.position, legal ?? []), validateMove);
         } catch (error) {
             logger.error('could not list the legal plays of the Duel:', error);
         }
@@ -433,16 +448,6 @@ export function hurryBotPlay() {
     hurry = true;
     wake?.();
     return true;
-}
-
-/**
- * The replay settings of a Duel started or resumed with `form`.
- * @param {any} form
- */
-function replayFrom(form) {
-    const f = normalizeForm(form);
-    animation = f.animation;
-    traceOn = f.trace;
 }
 
 /**

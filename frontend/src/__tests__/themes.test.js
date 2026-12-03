@@ -162,7 +162,7 @@ describe('contraste AA des jetons', () => {
             }
         });
 
-        // Une marque sur le plateau (flèche, Trace, halo des dés) se détache de son liseré, et
+        // Une marque sur le plateau (flèche, halo des dés) se détache de son liseré, et
         // l'un ou l'autre se détache de chaque fond qu'elle peut croiser.
         test(`${name} : les marques du plateau tiennent 3:1 sur tous ses fonds`, () => {
             const { halo, ...tones } = theme.marks;

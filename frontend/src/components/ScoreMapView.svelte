@@ -395,10 +395,9 @@
     .glyph {
         font-weight: 700;
     }
-    /* Ink on a --map-* fill: a grey would fall under 4,5:1 at 60 %, so it is dimmed by size. */
+    /* Ink on a --map-* fill: a grey would fall under 4,5:1 at 60 %, so it is set apart from the bold glyph by weight alone. */
     .equity {
         font-family: var(--font-family-mono);
-        font-size: 0.85em;
         color: var(--color-on-map);
     }
     /* The side column takes what the grid leaves; too narrow for both, it wraps under the grid

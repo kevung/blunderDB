@@ -546,12 +546,17 @@ Le reste du formulaire :
   jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée.
 * **Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même par
   le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du Duel.
-* **Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente »
-  font glisser les pions du Bot ; « Non » montre son coup en deux temps, avant
-  puis après. Par défaut « Normale », ou « Non » quand le système demande de
-  réduire les animations. **Trace**, cochée par défaut, entoure après chaque
-  coup du Bot les points qu'il a quittés et marque d'un anneau ceux où il a
-  posé, jusqu'à votre geste suivant.
+
+Le comportement du plateau ne fait pas partie de la partie : il se règle dans
+l'onglet **Duel** de la :ref:`configuration <configuration>`.
+
+* **Animation** : « Rapide », « Normale » ou « Lente » font glisser les pions
+  du Bot ; « Non » pose son coup d'un trait, ses dés affichés un instant. Par
+  défaut « Normale », ou « Non » quand le système demande de réduire les
+  animations.
+* **Valider par clic sur le plateau** : décochée par défaut. Cochée, un coup
+  complet se valide aussi par un clic sur le fond du plateau, ailleurs que sur
+  un pion à jouer.
 
 « Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés à
 venir ; ses horloges étaient arrêtées.
@@ -576,9 +581,11 @@ aucune évaluation, aucun candidat. Seules restent la Pile (``B``), le
 pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
 
 * Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les
-  lance ; seul un clic sur le videau propose de doubler, et le plateau demande « Doubler » ou « Annuler ». Quand
+  lance ; seul un clic sur le videau propose de doubler : deux boutons,
+  « Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand
   le videau n'est pas disponible, le lancer est automatique.
-* Face à un double du Bot, le plateau demande « Prendre » ou « Passer ».
+* Face à un double du Bot, les boutons « Prendre » et « Passer » se posent de
+  même sur le plateau.
 * Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, ou
   avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la barre
   entre, un double se joue en quatre clics. Un pion peut aussi se glisser
@@ -590,8 +597,10 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
   dés restant à jouer. Le clic droit sur le plateau reprend tous les pions
   joués (``RETOUR ARRIÈRE`` aussi) ; sans pion joué, il permute les dés (sur
   un double, il ne change rien).
-* Quand le coup est complet, un halo pulse autour des dés : il se valide par
-  un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se reprend après.
+* Quand le coup est complet, un liseré fin entoure les dés : il se valide par
+  un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le fond du
+  plateau si le réglage le permet. Le liseré disparaît dès la validation.
+  Rien ne se reprend après.
 * Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés
   s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, un
   dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche

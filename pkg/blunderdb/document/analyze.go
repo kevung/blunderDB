@@ -240,6 +240,7 @@ func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
 	if len(r.Entries) == 0 {
 		return nil, ErrNoGlyphDiagram
 	}
+	r.Document.Pages = rd.NumPages()
 	if read < rd.NumPages() {
 		if err := markPartial(r, read, rd.NumPages(), opts); err != nil {
 			return nil, err

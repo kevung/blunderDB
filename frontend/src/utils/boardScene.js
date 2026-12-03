@@ -712,56 +712,6 @@ export function drawFlyingCheckers(two, geom, cfg, movers) {
 }
 
 /**
- * The Trace of the Bot's last play: a thin outline along each point it left (display points), a
- * light ring on the top checker of each point it reached. Each lies on the theme's halo, for the
- * same reason as the arrows: the board has both light and dark ground under it.
- *
- * @param {Surface} two
- * @param {BoardMetrics} geom
- * @param {BoardConfig} cfg
- * @param {BoardPosition} position the display position
- * @param {{ from: number[], to: number[] }} trace
- * @param {string} color
- */
-export function drawTrace(two, geom, cfg, position, trace, color) {
-    const cs = geom.checkerSize;
-    const step = cfg.checker.sizeFactor * cs;
-    const width = Math.max(cs * 0.05, 1.5);
-    for (const point of trace.from) {
-        const base = stackSlotCenter(geom, cfg, point, 0);
-        const fifth = stackSlotCenter(geom, cfg, point, 4);
-        if (!base || !fifth) continue;
-        const cy = (base.y + fifth.y) / 2;
-        const h = Math.abs(fifth.y - base.y) + step;
-        const under = two.makeRectangle(base.x, cy, step * 1.04, h);
-        under.fill = 'transparent';
-        under.stroke = boardMarks.halo;
-        under.linewidth = width * 2.5;
-        under.opacity = 0.7;
-        const outline = two.makeRectangle(base.x, cy, step * 1.04, h);
-        outline.fill = 'transparent';
-        outline.stroke = color;
-        outline.linewidth = width;
-        outline.opacity = 0.7;
-    }
-    for (const point of trace.to) {
-        const count = position.board.points[point]?.checkers ?? 0;
-        const top = stackSlotCenter(geom, cfg, point, Math.min(Math.max(count - 1, 0), 4));
-        if (!top) continue;
-        const under = two.makeCircle(top.x, top.y, step * 0.32);
-        under.fill = 'transparent';
-        under.stroke = boardMarks.halo;
-        under.linewidth = width * 2.5;
-        under.opacity = 0.85;
-        const ring = two.makeCircle(top.x, top.y, step * 0.32);
-        ring.fill = 'transparent';
-        ring.stroke = color;
-        ring.linewidth = width;
-        ring.opacity = 0.85;
-    }
-}
-
-/**
  * Arrow colours, the Référence theme's. `candidate`: a line of the analysis outside transcription.
  * `record`: the move written in a transcribed decision. `engine`: a line of the analysis the user
  * points at while transcribing, set apart from the record so the two cannot be mistaken. An
@@ -811,7 +761,7 @@ function markRing(two, x, y, r, colour, width) {
 }
 
 /**
- * The current theme's colours for what is drawn ON the board (arrows, their halo, the Trace,
+ * The current theme's colours for what is drawn ON the board (arrows, their halo,
  * doubts, the excluded point), for every board drawn from now on.
  * @param {BoardMarks} palette
  */

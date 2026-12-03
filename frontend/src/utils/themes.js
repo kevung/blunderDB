@@ -67,7 +67,7 @@ const ARROW_TONES = {
 };
 /**
  * Le reste de ce qui se dessine SUR le plateau suit la même règle de luminance et le même liseré :
- * `mark` (la Trace du Bot, le halo des dés à valider, toute surbrillance de sélection, de
+ * `mark` (le halo des dés à valider, toute surbrillance de sélection, de
  * destination ou de glisser), `doubt` (ce qu'une lecture de capture n'a pas tranché), `exclude`
  * (la case interdite d'une structure « Sauf »). Vert bleuté pour `mark` : ni le bleu de l'analyse
  * ni le vermillon d'un candidat.
@@ -369,7 +369,7 @@ export const THEMES = {
 
     // Monochrome : des gris seulement. Deux exceptions, parce qu'elles portent une information et
     // non une ambiance : le rouge sourd de ce qui détruit, et les flèches du plateau. Le doute et la
-    // case exclue passent en gris : leur forme (anneau, hachures) les distingue déjà de la Trace.
+    // case exclue passent en gris : leur forme (anneau, hachures) les distingue déjà des autres marques.
     mono: {
         scheme: 'dark',
         ui: {
