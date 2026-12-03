@@ -10,6 +10,11 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 afterEach(() => {
     const root = document.documentElement;
@@ -36,12 +41,22 @@ describe('les thèmes nommés', () => {
         }
     });
 
-    test('les quatre thèmes attendus sont là, `system` en tête', () => {
-        expect(THEME_NAMES[0]).toBe(THEME_SYSTEM);
-        expect(THEME_NAMES).toContain('light');
-        expect(THEME_NAMES).toContain('dark');
-        expect(THEME_NAMES).toContain('contrast');
-        expect(THEME_NAMES).toContain('print');
+    test('les huit thèmes attendus sont là, `system` en tête', () => {
+        expect(THEME_NAMES).toEqual([THEME_SYSTEM, 'light', 'cream', 'sober', 'dark', 'night', 'mono', 'contrast', 'print']);
+    });
+
+    test('tokens.css déclare chaque jeton que les thèmes réécrivent', () => {
+        const css = fs.readFileSync(path.join(SRC, 'tokens.css'), 'utf8');
+        for (const token of [...UI_COLOR_TOKENS, '--board-mark', '--board-mark-halo', '--board-doubt', '--board-exclude']) {
+            expect(css, token).toMatch(new RegExp(`^\\s*${token}:`, 'm'));
+        }
+    });
+
+    test('chaque thème a un libellé dans les neuf langues', () => {
+        for (const lang of ['fr', 'en', 'de', 'es', 'it', 'fi', 'el', 'ru', 'ja']) {
+            const config = JSON.parse(fs.readFileSync(path.join(SRC, 'i18n', 'locales', `${lang}.json`), 'utf8')).config;
+            for (const name of THEME_NAMES) expect(config[`theme_${name}`], `${lang} theme_${name}`).toBeTruthy();
+        }
     });
 
     // Un nom inconnu — une configuration écrite par une version future, un
@@ -87,10 +102,11 @@ describe('les thèmes nommés', () => {
     });
 });
 
-// WCAG 2.x contrast of two #rrggbb colours.
-function luminance(hex) {
+// WCAG 2.x contrast of two colours, #rrggbb or rgb()/rgba() (alpha ignored: measured opaque).
+function luminance(colour) {
+    const rgb = colour.startsWith('#') ? [0, 1, 2].map((i) => parseInt(colour.slice(1 + 2 * i, 3 + 2 * i), 16)) : (colour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
     const channel = (/** @type {number} */ i) => {
-        const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+        const c = rgb[i] / 255;
         return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
     return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
@@ -104,15 +120,53 @@ describe('contraste AA des jetons', () => {
     const PAIRS = [
         ['--color-text', '--color-surface'],
         ['--color-text', '--color-surface-alt'],
+        ['--color-text', '--color-chrome'],
+        ['--color-text', '--color-page'],
+        ['--color-text', '--color-selection'],
         ['--color-text-muted', '--color-surface'],
         ['--color-text-muted', '--color-surface-alt'],
+        ['--color-text-muted', '--color-chrome'],
         ['--color-primary', '--color-surface'],
-        ['--color-danger', '--color-surface']
+        ['--color-on-primary', '--color-primary'],
+        ['--color-danger', '--color-surface'],
+        ['--color-on-danger', '--color-danger'],
+        ['--color-warning', '--color-surface'],
+        ['--color-success', '--color-surface'],
+        ['--color-better', '--color-surface'],
+        ['--color-worse', '--color-surface'],
+        ['--color-player1', '--color-surface'],
+        ['--color-player2', '--color-surface'],
+        ['--color-on-mark', '--color-mark']
+    ];
+    // Un élément d'interface (pictogramme, bord de contrôle, anneau de focus) doit 3:1.
+    const UI_PAIRS = [
+        ['--color-icon', '--color-surface'],
+        ['--color-icon', '--color-chrome'],
+        ['--color-control-border', '--color-surface'],
+        ['--color-control-border', '--color-surface-alt'],
+        ['--color-focus', '--color-surface'],
+        ['--color-focus', '--color-page']
     ];
     for (const [name, theme] of Object.entries(THEMES)) {
         test(`${name} : le texte atteint 4,5:1 sur ses fonds`, () => {
             for (const [fg, bg] of PAIRS) {
                 expect(contrast(theme.ui[fg], theme.ui[bg]), `${name} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+            }
+            for (const [fg, bg] of UI_PAIRS) {
+                expect(contrast(theme.ui[fg], theme.ui[bg]), `${name} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        // Une marque sur le plateau (flèche, Trace, halo des dés) se détache de son liseré, et
+        // l'un ou l'autre se détache de chaque fond qu'elle peut croiser.
+        test(`${name} : les marques du plateau tiennent 3:1 sur tous ses fonds`, () => {
+            const { halo, ...tones } = theme.marks;
+            for (const [tone, colour] of Object.entries(tones)) {
+                expect(contrast(colour, halo), `${name} ${tone} sur son liseré`).toBeGreaterThanOrEqual(3);
+                for (const ground of ['background', 'point1', 'point2', 'checker1', 'checker2']) {
+                    const best = Math.max(contrast(colour, theme.board[ground]), contrast(halo, theme.board[ground]));
+                    expect(best, `${name} ${tone} sur ${ground}`).toBeGreaterThanOrEqual(3);
+                }
             }
         });
     }

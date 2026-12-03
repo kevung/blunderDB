@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import { GetTheme, SaveTheme } from '../../wailsjs/go/main/Config.js';
 import { applyThemeTokens, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
 import { applyBoardPalette } from './boardColorsStore.js';
+import { setBoardMarks } from '../utils/boardScene.js';
 import { logger } from '../utils/logger.js';
 
 // Le thème nommé courant. `system` par défaut : un outil
@@ -16,6 +17,8 @@ export const themeStore = writable(THEME_SYSTEM);
  */
 export function applyTheme(name, { withBoard = true } = {}) {
     const theme = applyThemeTokens(name);
+    // The marks follow the theme even when the palette is the user's: they are not in the palette.
+    setBoardMarks(theme.marks);
     if (withBoard) applyBoardPalette(theme.board);
 }
 

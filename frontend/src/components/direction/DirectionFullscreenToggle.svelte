@@ -37,9 +37,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid var(--border-color, #bbb);
+        border: 1px solid var(--color-border);
         border-radius: 6px;
-        background: var(--bg-color, #fff);
+        background: var(--color-surface);
         color: inherit;
         opacity: 0.75;
         cursor: pointer;

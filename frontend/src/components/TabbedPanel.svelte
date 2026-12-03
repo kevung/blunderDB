@@ -544,7 +544,7 @@
         gap: 10px;
         height: 100%;
         min-height: 120px;
-        color: var(--text-secondary, #666);
+        color: var(--color-text-muted);
     }
 
     .panel-spinner {

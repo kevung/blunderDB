@@ -1209,7 +1209,7 @@
         opacity: 0.5;
     }
     .btn-rating.suggested {
-        outline: 2px solid var(--accent, currentColor);
+        outline: 2px solid var(--color-primary);
     }
 
     .board-answer {

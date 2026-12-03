@@ -644,7 +644,7 @@
 
     /* Visual cue while editing the "Except" (exclusion) checker structure. */
     .scrollable-content.exclude-structure-editing {
-        outline: 3px solid #c0392b;
+        outline: 3px solid var(--color-danger);
         outline-offset: -3px;
     }
     .exclude-structure-badge {
@@ -652,8 +652,8 @@
         top: 6px;
         right: 10px;
         z-index: 5;
-        background: #c0392b;
-        color: #fff;
+        background: var(--color-danger);
+        color: var(--color-on-danger);
         font-size: var(--font-size-small);
         font-weight: 700;
         letter-spacing: 0.06em;
@@ -665,7 +665,7 @@
     .resize-handle {
         flex-shrink: 0;
         height: 2px;
-        background: #e0e0e0;
+        background: var(--color-border);
         cursor: ns-resize;
         position: relative;
         z-index: 10;
@@ -679,7 +679,7 @@
 
     .resize-handle:hover,
     .resize-handle:active {
-        background: #aaa;
+        background: var(--color-control-border);
     }
 
     .panel-wrapper {

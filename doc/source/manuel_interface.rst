@@ -602,10 +602,21 @@ blunderDB. Elle est organisée en onze onglets :
   section :ref:`diffusion_controlee`.
 
 L'onglet *Interface* propose d'abord un **thème** : *suivre le système*,
-*clair*, *sombre*, *contraste élevé* ou *imprimable*. Le thème règle les
-couleurs de l'interface et **propose une palette de plateau** — une interface
-sombre autour d'un plateau clair n'est pas un thème sombre, c'est la moitié
-d'un, puisque le plateau occupe l'essentiel de la fenêtre.
+*référence*, *crème léger*, *sobre*, *graphite*, *nuit*, *monochrome*,
+*contraste élevé* ou *imprimable*. Les quatre premiers sont clairs, les trois
+suivants sombres ; *suivre le système* prend *référence* ou *graphite* selon le
+bureau. Le thème règle les couleurs de l'interface et **propose une palette de
+plateau** — une interface sombre autour d'un plateau clair n'est pas un thème
+sombre, c'est la moitié d'un, puisque le plateau occupe l'essentiel de la
+fenêtre.
+
+Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son fond,
+et une couleur ne porte jamais seule une information : mieux et pire ont leurs
+signes ▲ ▼, une case de carte sa lettre, un pas illégal son pointillé. Le rouge
+est réservé à ce qui détruit (supprimer, abandonner) ; *Annuler* reste un
+bouton neutre. Les flèches et les marques dessinées sur le plateau (Trace du
+Bot, halo des dés) sont bordées d'un liseré qui les détache des flèches claires
+comme des sombres.
 
 Vous gardez le dernier mot, et le mécanisme le garantit plutôt que de le
 promettre : l'onglet *Couleurs* continue de régler le plateau directement, et

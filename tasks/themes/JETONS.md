@@ -1,0 +1,273 @@
+# Thèmes et ambiances — les jetons de couleur
+
+Étape 1 du chantier « thèmes et ambiances » : un jeu de jetons **par rôle**, une valeur par
+thème, des contrastes mesurés. La source des valeurs est `frontend/src/utils/themes.js`
+(`THEMES`, `UI_COLOR_TOKENS`) ; `frontend/src/tokens.css` déclare les mêmes jetons avec la
+valeur de la Référence (ce que la page montre avant tout script, et la page du démon).
+`frontend/src/__tests__/themes.test.js` mesure chaque contraste listé ici : une valeur qui
+descend sous son plancher fait échouer la suite. Décisions amont : ADR-0031 (une palette,
+migration progressive), ADR-0038 (un thème porte une palette de plateau, l'utilisateur garde
+le dernier mot).
+
+## Les huit thèmes
+
+| id persisté | libellé (fr) | schéma | ambiance |
+|---|---|---|---|
+| `light` | Référence | clair | l'interface historique, corrigée (mieux/pire lisibles, Scores sourds) |
+| `cream` | Crème léger | clair | la Référence adoucie, plateau presque blanc |
+| `sober` | Sobre | clair | gris bleutés, un seul accent |
+| `dark` | Graphite | sombre | sombre neutre ; c'est lui que `system` choisit sous un bureau sombre |
+| `night` | Nuit | sombre | sombre bleuté |
+| `mono` | Monochrome | sombre | gris seulement, sauf le rouge sourd du destructif et les marques du plateau |
+| `contrast` | Contraste élevé | clair | noir sur blanc, texte ≥ 7:1, frontières noires |
+| `print` | Imprimable | clair | ce qui survit à une imprimante noir et blanc ; le sens est dans la forme |
+
+`system` suit `prefers-color-scheme` (Référence ou Graphite). Les identifiants `light` et `dark`
+sont les clés déjà enregistrées dans les configurations : ils ne suivent pas les libellés.
+Néon est écarté.
+
+## Règles
+
+1. **Jamais la couleur seule.** Une couleur double toujours une forme ou un texte : ▲/▼ pour
+   mieux/pire, la lettre A/B/C dans une case de la carte des Scores, le libellé d'un bouton
+   destructif (« Supprimer », « Abandonner le match »), le pointillé et le cercle d'un pas illégal,
+   le nom du joueur à côté de sa série. Monochrome et Imprimable sont la preuve : tout doit y
+   rester lisible sans teinte.
+2. **Texte ≥ 4,5:1** sur chaque fond où il se pose ; **élément ≥ 3:1** (pictogramme, bord de
+   contrôle, anneau de focus, marque sur le plateau). Mesure WCAG 2.x, couleur opaque (l'alpha
+   des flèches n'est pas compté).
+3. **Rouge = ce qui détruit.** `--color-danger` habille Supprimer, Abandonner/Forfait, Annuler
+   *le match*, Régénérer l'identité. Le bouton **Annuler** d'une boîte de dialogue reste le
+   bouton **neutre**. Le bouton principal est l'action de la boîte, pas l'accent partout.
+4. **Sobriété.** Les aplats (Scores, cartes, séries) sont des tons sourds, mélangés à la
+   surface ; aucune saturation qui jure avec l'interface. L'accent est unique par thème.
+5. **Une marque sur le plateau a un liseré.** Aucune couleur ne tient 3:1 à la fois contre
+   les flèches claires et les flèches sombres d'un plateau : chaque marque (flèche, Trace, halo
+   des dés, doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
+   La marque tient 3:1 contre son liseré, et l'un des deux tient 3:1 contre chaque fond
+   (fond, flèches claires et sombres, pions des deux couleurs).
+6. **Un jeton nouveau** va dans les huit thèmes, dans `UI_COLOR_TOKENS` et dans `tokens.css`
+   (le test l'exige), et ici avec son rôle.
+
+## Jetons par rôle
+
+### Fonds
+
+| jeton | rôle |
+|---|---|
+| `--color-page` | la fenêtre derrière les panneaux, l'entour du plateau (`html`) |
+| `--color-chrome` | barres d'outils, barre d'état, en-têtes de panneau |
+| `--color-surface` | boîtes de dialogue, cartes, lignes de tableau, champs |
+| `--color-surface-alt` | survol, ligne alternée, onglet inactif |
+| `--color-selection` | ligne ou élément sélectionné (le texte reste `--color-text`) |
+| `--color-row-hover` | dérivé : 7 % d'accent dans la surface |
+| `--color-overlay` | voile derrière une boîte modale ou la palette de commandes |
+| `--shadow-elevated` | ombre d'une boîte, d'un menu, d'une liste déroulante (un filet en Contraste/Imprimable) |
+
+### Encres et traits
+
+| jeton | rôle |
+|---|---|
+| `--color-text` | texte courant, titres |
+| `--color-text-muted` | texte secondaire, aide, compteurs (≥ 4,5:1, pas un gris décoratif) |
+| `--color-icon` | pictogrammes (≥ 3:1) |
+| `--color-border` | filet décoratif entre deux zones, sans contraste dû |
+| `--color-control-border` | le bord qui fait d'un champ ou d'un bouton un contrôle (≥ 3:1) |
+| `--color-focus` | anneau de focus clavier, global dans `style.css` (`:focus-visible`) |
+
+### Actions
+
+| jeton | rôle |
+|---|---|
+| `--color-primary` / `--color-on-primary` | accent unique : lien, onglet actif, action principale |
+| `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie ; survol = 85 % danger + 15 % encre |
+
+Les trois boutons : **neutre** (surface, `--color-border`, encre), **principal** (`.primary` :
+encre sur clair, aplat d'accent teinté sur sombre — `Modal.svelte`), **destructif** (`.danger` :
+aplat `--color-danger`, texte `--color-on-danger`).
+
+### États et données
+
+| jeton | rôle |
+|---|---|
+| `--color-warning` / `--color-success` | avertissement, réussite, en texte (toujours avec un mot ou un signe) |
+| `--color-better` / `--color-worse` | mieux / pire en texte, toujours avec ▲ / ▼ |
+| `--color-player1` / `--color-player2` | séries d'un joueur dans les graphiques de match, avec son nom |
+| `--color-mark` / `--color-on-mark` | occurrence trouvée dans l'aide intégrée |
+| `--map-better` / `--map-worse` / `--map-neutral` | aplats de la carte des jets (mélangés au neutre) |
+| `--map-play-1..3` / `--map-play-other` | Scores A, B, C, autres (mélangés à la surface, lettre toujours présente) |
+
+### Sur le plateau (`THEMES[x].marks`, et en CSS `--board-*`)
+
+| clé | rôle |
+|---|---|
+| `candidate` | flèche d'une ligne de l'analyse |
+| `record` | flèche du coup écrit (transcription), neutre |
+| `engine` | flèche de la ligne pointée pendant la transcription |
+| `illegal` | pas illégal — en plus pointillé et cerclé |
+| `halo` (`--board-mark-halo`) | liseré sous toute marque : sombre sur plateau clair, blanc sur plateau sombre |
+| `mark` (`--board-mark`) | Trace du dernier coup du Bot, halo des dés à valider, et toute surbrillance de sélection, de destination ou de glisser à venir |
+| `doubt` (`--board-doubt`) | ce qu'une lecture de capture n'a pas tranché |
+| `exclude` (`--board-exclude`) | case interdite d'une structure « Sauf » |
+
+Teintes d'Okabe-Ito (vermillon, bleu, gris, vert bleuté, orangé) : distinctes pour les trois
+daltonismes courants ; `candidate` et `illegal` ne se distinguent que par la forme (pointillé,
+cercle), ce que la règle 1 exige de toute façon. Les pions en vol de l'animation du Duel
+prennent les couleurs de pions de la palette du plateau, pas de jeton à eux. Les horloges du
+Duel et l'invite centrée sont de l'interface posée sur une surface : `--color-primary`,
+`--shadow-elevated`.
+
+Limite connue : le liseré est choisi par thème (clair ou sombre), pas d'après le fond réel du
+plateau. Un utilisateur qui pose un plateau sombre sous un thème clair via l'onglet Couleurs
+garde le liseré sombre ; dériver le liseré de `background` est la suite naturelle.
+
+## Valeurs par thème
+
+| jeton | light | cream | sober | dark | night | mono | contrast | print |
+|---|---|---|---|---|---|---|---|---|
+| `--color-page` | `#f7f0e6` | `#f8f4ee` | `#eef2f7` | `#1f2023` | `#141a24` | `#1c1c1c` | `#ffffff` | `#ffffff` |
+| `--color-chrome` | `#f5f5f5` | `#f5f5f4` | `#f6f8fb` | `#26272b` | `#1a2230` | `#232323` | `#ededed` | `#ffffff` |
+| `--color-surface` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
+| `--color-surface-alt` | `#f7f7f7` | `#f6f6f6` | `#f4f7fa` | `#292a2f` | `#1c2638` | `#272727` | `#ededed` | `#ffffff` |
+| `--color-selection` | `#fdf3e1` | `#fbf0dc` | `#e3ecf7` | `#3b3527` | `#273a57` | `#3a3a3a` | `#ffe9a8` | `#eeeeee` |
+| `--color-text` | `#333333` | `#333333` | `#26303b` | `#e4e4e6` | `#e3e9f2` | `#e6e6e6` | `#000000` | `#111111` |
+| `--color-text-muted` | `#666666` | `#646464` | `#5a6776` | `#a3a4a9` | `#9aa8bd` | `#a6a6a6` | `#000000` | `#444444` |
+| `--color-icon` | `#444444` | `#4a4a4a` | `#46525f` | `#c4c5ca` | `#c0cbdb` | `#c8c8c8` | `#000000` | `#333333` |
+| `--color-border` | `#dddddd` | `#dedcd8` | `#d8dfe8` | `#3a3c41` | `#2c3749` | `#3a3a3a` | `#000000` | `#999999` |
+| `--color-control-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
+| `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#e6e6e6` | `#0032a0` | `#333333` |
+| `--color-on-primary` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
+| `--color-focus` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
+| `--color-danger` | `#b3261e` | `#b3261e` | `#a8322a` | `#ff8a80` | `#ff8a80` | `#f0a49c` | `#a80000` | `#000000` |
+| `--color-on-danger` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
+| `--color-warning` | `#8a5a00` | `#8a5a00` | `#7d5a10` | `#e6b75c` | `#e6b75c` | `#d9d9d9` | `#5c3b00` | `#333333` |
+| `--color-success` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#d9d9d9` | `#0a5214` | `#333333` |
+| `--color-better` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
+| `--color-worse` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
+| `--color-player1` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
+| `--color-player2` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
+| `--color-mark` | `#ffd54a` | `#ffd54a` | `#f5d77a` | `#ffd54a` | `#ffd54a` | `#d9d9d9` | `#ffd54a` | `#dddddd` |
+| `--color-on-mark` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` |
+| `--map-better` | `#4f8fd6` | `#4f8fd6` | `#5a86bf` | `#3b82d8` | `#3b82d8` | `#d9d9d9` | `#0050c8` | `#555555` |
+| `--map-worse` | `#e08a52` | `#e08a52` | `#d08850` | `#d9622a` | `#d9622a` | `#5a5a5a` | `#c85000` | `#bbbbbb` |
+| `--map-neutral` | `#d6d6d6` | `#dedcd8` | `#dfe5ec` | `#4d4d4d` | `#3a4659` | `#3a3a3a` | `#d0d0d0` | `#eeeeee` |
+| `--map-play-1` | `#9ec5f0` | `#b3ddd2` | `#b0d9d4` | `#5f9c8f` | `#5a9a90` | `#d9d9d9` | `#6fa8dc` | `#d9d9d9` |
+| `--map-play-2` | `#f6c48f` | `#9a8fc9` | `#998fc6` | `#7468a8` | `#7468a8` | `#8c8c8c` | `#f0a150` | `#a6a6a6` |
+| `--map-play-3` | `#a8d8a0` | `#d6b263` | `#d3b46e` | `#ad9050` | `#a98d52` | `#5a5a5a` | `#7cc47f` | `#7a7a7a` |
+| `--map-play-other` | `#d3b4ea` | `#e2e2e2` | `#dfe5ec` | `#3a3c41` | `#2c3749` | `#333333` | `#b4a7d6` | `#f2f2f2` |
+| marks.`candidate` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` |
+| marks.`record` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` |
+| marks.`engine` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` |
+| marks.`illegal` | `#e84882` | `#e84882` | `#e84882` | `#e84882` | `#e84882` | `#e84882` | `#e84882` | `#e84882` |
+| marks.`halo` | `#141414` | `#141414` | `#141414` | `#ffffff` | `#ffffff` | `#ffffff` | `#141414` | `#141414` |
+| marks.`mark` | `#009e73` | `#009e73` | `#009e73` | `#00916a` | `#00916a` | `#8c8c8c` | `#009e73` | `#808080` |
+| marks.`doubt` | `#e69f00` | `#e69f00` | `#e69f00` | `#b87a00` | `#b87a00` | `#b87a00` | `#e69f00` | `#808080` |
+| marks.`exclude` | `#e85a45` | `#e85a45` | `#e85a45` | `#d9503f` | `#d9503f` | `#d9503f` | `#e85a45` | `#777777` |
+
+`--color-overlay` : noir à 50 % (Référence), 40-45 % teinté (Crème, Sobre, Imprimable), 60 %
+(sombres, Contraste). `--shadow-elevated` : ombre portée sur les thèmes clairs et sombres, filet
+plein de 2 px noir (Contraste) ou 1 px gris (Imprimable) — une ombre ne s'imprime pas.
+
+Palette de plateau proposée par chaque thème : `THEMES[x].board` (fond, filet, flèches,
+pions, dés, videau). Les clés `bar`, `num`, `shadow` et les contours de pions de la maquette
+n'ont pas de place dans `BOARD_COLOR_KEYS` (persistées côté Go) : elles attendent une étape
+qui étende la palette persistée.
+
+## Contrastes mesurés
+
+Plancher 4,5:1 pour les paires de texte, 3:1 pour `icon`, `control-border`, `focus` et les
+marques. « plateau (min) » : le pire, sur fond, flèche claire, flèche sombre, pion 1 et pion 2,
+du meilleur de la marque et de son liseré.
+
+| paire | light | cream | sober | dark | night | mono | contrast | print |
+|---|---|---|---|---|---|---|---|---|
+| text/surface | 12.6 | 12.6 | 13.4 | 12.4 | 13.4 | 13.1 | 21.0 | 18.9 |
+| text/surface-alt | 11.8 | 11.7 | 12.4 | 11.3 | 12.4 | 12.0 | 17.9 | 18.9 |
+| text/chrome | 11.6 | 11.6 | 12.6 | 11.8 | 13.1 | 12.6 | 17.9 | 18.9 |
+| text/page | 11.2 | 11.5 | 11.9 | 12.8 | 14.3 | 13.7 | 21.0 | 18.9 |
+| text/selection | 11.5 | 11.2 | 11.2 | 9.6 | 9.4 | 9.1 | 17.5 | 16.3 |
+| text-muted/surface | 5.7 | 5.9 | 5.8 | 6.3 | 6.8 | 6.7 | 21.0 | 9.7 |
+| text-muted/surface-alt | 5.4 | 5.5 | 5.4 | 5.8 | 6.3 | 6.1 | 17.9 | 9.7 |
+| text-muted/chrome | 5.3 | 5.4 | 5.4 | 6.0 | 6.6 | 6.5 | 17.9 | 9.7 |
+| primary/surface | 4.6 | 5.3 | 6.2 | 7.6 | 7.9 | 13.1 | 10.7 | 12.6 |
+| on-primary/primary | 4.6 | 5.3 | 6.2 | 9.1 | 8.9 | 15.1 | 10.7 | 12.6 |
+| danger/surface | 6.5 | 6.5 | 6.7 | 6.9 | 7.2 | 8.1 | 7.9 | 21.0 |
+| on-danger/danger | 6.5 | 6.5 | 6.7 | 8.3 | 8.1 | 9.4 | 7.9 | 21.0 |
+| warning/surface | 5.9 | 5.9 | 6.3 | 8.4 | 8.8 | 11.5 | 10.1 | 12.6 |
+| success/surface | 5.1 | 5.1 | 6.0 | 7.7 | 8.0 | 11.5 | 9.4 | 12.6 |
+| better/surface | 5.8 | 5.8 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
+| worse/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
+| player1/surface | 5.8 | 5.8 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
+| player2/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
+| on-mark/mark | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 15.5 |
+| icon/surface | 9.7 | 8.9 | 8.0 | 9.1 | 10.0 | 9.7 | 21.0 | 12.6 |
+| icon/chrome | 8.9 | 8.1 | 7.5 | 8.7 | 9.7 | 9.4 | 17.9 | 12.6 |
+| control-border/surface | 3.5 | 3.5 | 3.6 | 3.5 | 3.7 | 3.6 | 21.0 | 5.7 |
+| control-border/surface-alt | 3.2 | 3.2 | 3.3 | 3.2 | 3.5 | 3.3 | 17.9 | 5.7 |
+| focus/surface | 4.6 | 5.3 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
+| focus/page | 4.1 | 4.8 | 5.5 | 7.9 | 8.4 | 17.0 | 10.7 | 21.0 |
+| danger-hover/on | 7.5 | 7.5 | 7.6 | 9.0 | 8.8 | 10.2 | 9.7 | 20.6 |
+| mark.candidate/halo | 5.2 | 5.2 | 5.2 | 3.6 | 3.6 | 3.6 | 5.2 | 5.2 |
+| mark.candidate/plateau (min) | 3.5 | 3.5 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
+| mark.record/halo | 5.2 | 5.2 | 5.2 | 3.5 | 3.5 | 3.5 | 5.2 | 5.2 |
+| mark.record/plateau (min) | 3.6 | 3.6 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
+| mark.engine/halo | 5.2 | 5.2 | 5.2 | 3.6 | 3.6 | 3.6 | 5.2 | 5.2 |
+| mark.engine/plateau (min) | 3.5 | 3.5 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
+| mark.illegal/halo | 5.0 | 5.0 | 5.0 | 3.7 | 3.7 | 3.7 | 5.0 | 5.0 |
+| mark.illegal/plateau (min) | 3.4 | 3.4 | 3.2 | 3.1 | 3.0 | 3.2 | 5.7 | 5.7 |
+| mark.mark/halo | 5.4 | 5.4 | 5.4 | 4.0 | 4.0 | 3.4 | 5.4 | 4.7 |
+| mark.mark/plateau (min) | 3.7 | 3.7 | 3.4 | 3.1 | 3.0 | 3.0 | 6.1 | 5.3 |
+| mark.doubt/halo | 8.2 | 8.2 | 8.2 | 3.6 | 3.6 | 3.6 | 8.2 | 4.7 |
+| mark.doubt/plateau (min) | 5.6 | 5.6 | 5.2 | 3.1 | 3.0 | 3.2 | 8.5 | 5.3 |
+| mark.exclude/halo | 5.3 | 5.3 | 5.3 | 4.1 | 4.1 | 4.1 | 5.3 | 4.1 |
+| mark.exclude/plateau (min) | 3.6 | 3.6 | 3.3 | 3.1 | 3.0 | 3.2 | 6.0 | 4.7 |
+
+## Inventaire des surfaces colorées
+
+Migré dans cette étape (styles partagés) :
+
+- **Boutons** des boîtes (`Modal.svelte`) : destructif sur `--color-danger`/`--color-on-danger`,
+  survol dérivé ; `ConfigModal .danger-button` idem.
+- **Modales et palette** : voile `--color-overlay`, ombre `--shadow-elevated` (`Modal`,
+  `CommandPalette`, `ContextMenu`, liste de la barre d'état).
+- **Focus** : un anneau global `--color-focus` (`style.css`), le sélecteur de réglage le suit.
+- **Aide intégrée** : surlignage de recherche `--color-mark`.
+- **Entour de la fenêtre** : `html` sur `--color-page` (il restait crème sous les thèmes sombres).
+- **Chrome partagé** : poignées de redimensionnement, badge et cadre « Sauf » (`App.svelte`),
+  `PickList`, `TabbedPanel`, ligne en édition de `PanelTable`.
+- **Plateau** : flèches, Trace du Bot, doutes de capture, case exclue (canvas, `boardScene.js`,
+  `setBoardMarks` appelé par `themeStore`) ; halo des dés à valider (`DuelBoardPrompt`).
+- **Variables jamais définies** remplacées par leur jeton de rôle : `--player1-color`,
+  `--player2-color`, `--text-muted`, `--text-secondary`, `--color-error`, `--error-color`,
+  `--border-color`, `--panel-bg`, `--bg-color`, `--color-bg`, `--accent`, `--color-accent` ;
+  `--color-warning` et `--color-success` existent désormais.
+
+Infobulles : ce sont des `title` natifs, peints par le système (le `color-scheme` du thème
+décide clair ou sombre) ; seule l'infobulle du graphique de match (`MatchChart .tip`) est à
+nous et passe avec les graphiques. Barre d'état et toasts : déjà sur les jetons.
+
+## Panneaux à migrer, par ordre de priorité
+
+Les composants `Document*.svelte` sont hors de cette étape (un autre chantier les modifie).
+
+1. **Évaluation** — `EvalPanel`, `CandidateMovesTable`, `CubeVerdictTable`, `PositionFactsTable` :
+   les couleurs de verdict et d'erreur deviennent `--color-better/worse`, `--map-*`.
+2. **Recherche et bibliothèque** — `SearchPanel`, `CollectionPanel`, `MetadataPanel`,
+   `ManagePlayersModal`, `EntityAutocomplete`, `GoToPositionModal` (ombre de focus en dur).
+3. **Stats** — `stats/charts/palette.js` (lit les jetons à l'exécution : un canvas ne lit pas
+   `var()`), `gradeBands.js`, `StatsErrorsTab`, `StatsTrainingTab`, `StatsProgressionTab`,
+   `StatsBreakdownsTab`, `utils/canvasTable.js`.
+4. **Matchs** — `MatchSheet`, `MatchInfoBar`, `MatchChart` (infobulle), impressions
+   (`MatchPrintModal`, `PositionPrintModal`, qui devraient forcer Imprimable).
+5. **Entraînement** — `AnkiPanel`, `TrainingPanel`, `ResignLevelModal`.
+6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
+   `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des
+   couleurs fixes : ils se posent sur une image, pas sur un thème).
+7. **Direction de tournoi** — `TableGrid`, `DirectionView`, `ResultCard`, `BracketsView`,
+   `--td-event-*` et `--group-color-*` (déjà des jetons, à décliner par thème).
+8. **Plateau, palette persistée** — étendre `BOARD_COLOR_KEYS` (barre, numéros, contours,
+   ombre) ; texte des compteurs sur pion (`#ffffff`/`#333333` en dur dans `drawCheckers`) ;
+   liseré dérivé du fond réel.
+
+`.color-token-budget` est le plafond des littéraux hexadécimaux restants dans les `<style>` :
+chaque étape l'abaisse.

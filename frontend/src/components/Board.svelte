@@ -509,9 +509,9 @@
         return { from: trace.from.map(screen), to: trace.to.map(screen) };
     }
 
-    // La Trace prend la couleur d'accent du thème : le plateau n'a pas de jeton à lui pour elle.
+    // La Trace prend la marque du thème : celle de tout ce qui se pose sur le plateau.
     function traceColor() {
-        return getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || boardCfg.triangle.stroke;
+        return getComputedStyle(document.documentElement).getPropertyValue('--board-mark').trim() || boardCfg.triangle.stroke;
     }
 
     // Le jet de la carte des jets n'existe que sur le plateau de l'évaluation.

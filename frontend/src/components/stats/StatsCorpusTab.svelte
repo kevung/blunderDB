@@ -275,7 +275,7 @@
         text-decoration: underline dotted;
     }
     .corpus-summary-link:focus-visible {
-        outline: 2px solid var(--color-accent, currentColor);
+        outline: 2px solid var(--color-primary);
     }
     .corpus-tab {
         display: flex;
@@ -299,7 +299,7 @@
         margin-bottom: 4px;
     }
     .corpus-error {
-        color: var(--color-error, #b00020);
+        color: var(--color-danger);
     }
     .corpus-empty,
     .corpus-busy {

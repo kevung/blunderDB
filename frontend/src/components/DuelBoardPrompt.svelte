@@ -77,13 +77,15 @@
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
-    /* The finished move: a rounded outline around both dice, breathing; a click validates. */
+    /* The finished move: a rounded outline around both dice, breathing; a click validates. It is a
+       board mark, on the board's halo ink, so it reads over a light board and a dark one alike. */
     .dice-halo {
         position: absolute;
         transform: translate(-50%, -50%);
         box-sizing: border-box;
         padding: 0;
-        border: 3px solid var(--color-primary);
+        border: 3px solid var(--board-mark);
+        outline: 1.5px solid var(--board-mark-halo);
         border-radius: 12px;
         background: transparent;
         cursor: pointer;
@@ -94,11 +96,11 @@
     @keyframes dice-halo-breath {
         0%,
         100% {
-            box-shadow: 0 0 4px 0 var(--color-primary);
+            box-shadow: 0 0 4px 0 var(--board-mark);
             opacity: 0.65;
         }
         50% {
-            box-shadow: 0 0 14px 3px var(--color-primary);
+            box-shadow: 0 0 14px 3px var(--board-mark);
             opacity: 1;
         }
     }
@@ -106,7 +108,7 @@
     @media (prefers-reduced-motion: reduce) {
         .dice-halo {
             animation: none;
-            box-shadow: 0 0 8px 1px var(--color-primary);
+            box-shadow: 0 0 8px 1px var(--board-mark);
         }
     }
 
@@ -120,7 +122,7 @@
         padding: 0.8em 1.2em;
         border: 2px solid var(--color-primary);
         border-radius: 8px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        box-shadow: var(--shadow-elevated);
         z-index: 5;
     }
 

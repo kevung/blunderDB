@@ -1121,10 +1121,9 @@
         color: var(--color-text);
     }
 
-    .setting-select:focus {
-        outline: none;
-        border-color: #6c757d;
-        box-shadow: 0 0 5px rgba(108, 117, 125, 0.5);
+    .setting-select:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 1px;
     }
 
     .scale-control {
@@ -1137,7 +1136,7 @@
     .setting-range {
         width: 130px;
         cursor: pointer;
-        accent-color: #6c757d;
+        accent-color: var(--color-primary);
     }
 
     .scale-value {
@@ -1156,10 +1155,10 @@
     /* The only destructive action in the dialog, and the only red button. */
     .danger-button {
         padding: 4px 10px;
-        border: 1px solid #b3261e;
+        border: 1px solid var(--color-danger);
         border-radius: 4px;
-        background: #b3261e;
-        color: white;
+        background: var(--color-danger);
+        color: var(--color-on-danger);
         cursor: pointer;
     }
 
@@ -1174,9 +1173,7 @@
     }
 
     .setting-note.ok {
-        /* Green alone falls to 3.3:1 on the dark surface: drawn towards the ink, it
-           keeps its hue and stays above 4.5:1 in every theme. */
-        color: color-mix(in srgb, #1a7f37 70%, var(--color-text));
+        color: var(--color-success);
     }
 
     .setting-input {
