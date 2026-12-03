@@ -103,6 +103,7 @@ describe('les thèmes nommés', () => {
 });
 
 // WCAG 2.x contrast of two colours, #rrggbb or rgb()/rgba() (alpha ignored: measured opaque).
+/** @param {string} colour */
 function luminance(colour) {
     const rgb = colour.startsWith('#') ? [0, 1, 2].map((i) => parseInt(colour.slice(1 + 2 * i, 3 + 2 * i), 16)) : (colour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
     const channel = (/** @type {number} */ i) => {
@@ -111,6 +112,10 @@ function luminance(colour) {
     };
     return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
 }
+/**
+ * @param {string} a
+ * @param {string} b
+ */
 function contrast(a, b) {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
@@ -173,6 +178,11 @@ describe('contraste AA des jetons', () => {
 });
 
 // color-mix(in srgb, a share%, b), as the browser computes it, for #rrggbb inputs.
+/**
+ * @param {string} a
+ * @param {number} share
+ * @param {string} b
+ */
 function mix(a, share, b) {
     const rgb = (/** @type {string} */ c) => [0, 1, 2].map((i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16));
     const [x, y] = [rgb(a), rgb(b)];
