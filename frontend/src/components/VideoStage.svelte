@@ -231,7 +231,7 @@
         min-width: 160px;
         max-width: calc(100% - 206px);
         height: 100%;
-        background: var(--color-text);
+        background: black;
         overflow: hidden;
     }
     .video-stage-resize {
