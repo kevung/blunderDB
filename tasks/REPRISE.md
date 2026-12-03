@@ -1,3 +1,30 @@
+# Reprise — 2026-12-04 (nuit) : passage des panneaux aux thèmes
+
+Planche Composants validée par l'utilisateur le 2026-12-03 (boutons en lavis, plus de halo
+autour des dés du Duel : zone de clic invisible seule). Décisions consignées dans
+`tasks/themes/JETONS.md`. Lots traités par `/traiter-lot`, un ouvrier par lot, revue Opus.
+
+- **Fusionnés et poussés** : lot 0 (boutons en lavis, encre locale du destructif en sombre,
+  dés), 1 (Évaluation, jeton `--color-played`), 2 (Recherche et bibliothèque), 3 (Stats :
+  séries, `--grade-*`, presse-papiers en thème clair fixe), 4 (Matchs, `--color-cube-row`),
+  5 (Entraînement), 6 (Transcription et vidéo). `.color-token-budget` : 62 → 5.
+- **Lot 7, Direction de tournoi** : branche `feat/themes-lot7` (worktree
+  `../blunderDB-themes-lot7`), revue rouge renvoyée à l'ouvrier (« ! » d'épreuve en aplat
+  warning, « en cours » en primary dans BracketsView, commentaire de tokens.css, doublons du
+  bloc tooltip dans « Valeurs par thème » de JETONS.md). Un second rouge = lot rouge.
+- **Lot 8, palette du plateau** : branche `feat/themes-lot8` (worktree `../blunderDB-themes-lot8`),
+  en revue (deux axes : `wailsjs/models.ts` édité à la main, compatibilité de la config,
+  contraste des numéros de points). Les 4 clés nouvelles ne sont pas exposées dans l'onglet
+  Couleurs (libellés dans 9 langues) : à décider.
+- **Restent** ensuite : les 3 derniers littéraux (`App.svelte` ×2, `CommentPanel` ×1) pour
+  atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
+- **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
+  (rouge réservé au destructif) : lui donner son propre jeton ?
+- Un `wails dev` tournait dans le checkout principal : `go.mod`, `go.sum`, `wailsjs/` et
+  `package.json.md5` modifiés, non commités — ne pas les committer.
+
+---
+
 # Reprise — 2026-12-03 (soir)
 
 État de main (1bfd65761) au 3 décembre, pour reprendre depuis GitHub sur un autre poste.
