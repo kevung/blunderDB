@@ -389,7 +389,8 @@
 
     .badge {
         font-size: var(--font-size-small);
-        color: var(--color-primary);
+        font-weight: 600;
+        color: var(--color-text);
     }
 
     .muted {
@@ -456,7 +457,7 @@
     }
 
     .place:focus-visible .box {
-        stroke: var(--color-primary);
+        stroke: var(--color-focus);
         stroke-width: 2;
     }
 
@@ -484,7 +485,7 @@
     }
 
     .place.running .box {
-        stroke: var(--color-primary);
+        stroke: var(--color-text);
         stroke-width: 2;
     }
 
@@ -512,10 +513,10 @@
         flex-direction: column;
         gap: var(--space-1);
         padding: var(--space-2);
-        border: 1px solid var(--color-primary);
+        border: 1px solid var(--color-control-border);
         border-radius: var(--radius);
         background: var(--color-surface);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-elevated);
     }
 
     .correction-head {
@@ -561,7 +562,7 @@
     }
 
     .cross td.running {
-        outline: 2px solid var(--color-primary);
+        outline: 2px solid var(--color-text);
         outline-offset: -2px;
     }
 

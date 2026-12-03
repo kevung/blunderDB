@@ -1147,12 +1147,12 @@
     .tab-dot {
         margin-left: 0.3em;
         font-size: var(--font-size-small);
-        color: var(--color-primary);
+        color: var(--color-text);
     }
 
     .badge.warning {
-        background: var(--color-danger, #b00020);
-        color: #fff;
+        background: transparent;
+        color: var(--color-warning);
         font-weight: 600;
     }
 
@@ -1219,8 +1219,8 @@
         list-style: none;
         margin: 0;
         padding: var(--space-1) var(--space-2);
-        border-bottom: 1px solid var(--color-danger);
-        color: var(--color-danger);
+        border-bottom: 1px solid var(--color-warning);
+        color: var(--color-warning);
         font-size: var(--font-size-small);
     }
 
@@ -1247,7 +1247,7 @@
     }
 
     .waiting .elsewhere {
-        color: var(--color-danger);
+        color: var(--color-warning);
     }
 
     /* Le crédit s'ouvre sous l'en-tête, sans interrompre. */
