@@ -224,7 +224,7 @@
         const c = $activeCollectionStore;
         if (c) {
             view = 'detail';
-            if (c.id !== rowsOf) refreshRows(c.id).catch((error) => logger.error('Error loading collection rows:', error));
+            if (c.id !== rowsOf && !($collectionPositionsStore || []).length) refreshRows(c.id).catch((error) => logger.error('Error loading collection rows:', error));
         } else {
             view = 'list';
             rowsOf = 0;
