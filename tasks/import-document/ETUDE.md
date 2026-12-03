@@ -323,6 +323,38 @@ Banc : `~/bkgm/bancs/import-document/` (git local, `JOURNAL.md` avec sa propre R
 échantillons de mesure des sept livres de développement sont consommés. Réserve intacte : Bagai,
 Jacoby, les deux Magriel, Kageyama « Back Checker » et « Opening Concepts », l'EPUB, le livre FT.
 
+Branche `feat/doc-legende` (#1047, 2026-12-03) : trait et dés lus dans la légende.
+- Trait : la couleur nommée par la légende (« Black to play ») devient le trait lu quand la
+  numérotation imprimée autour du diagramme, lue pour lui seul (`numberedCorner` : couche texte,
+  sinon glyphes comptés, `onesCorner` extrait du vote du document), place le point 1 au jan du
+  joueur nommé (sa rangée, côté du jan du document) : convention de la numérotation pour le
+  joueur au trait. Le second indice recoupe la correspondance couleur → camp, qui dépend des
+  classes et du sens lus. Numérotation de l'autre joueur : doute nommé ; aucune : doute inchangé.
+  Validation de la convention sur les diagrammes à dés dessinés (trait lu sans la légende) :
+  124/125 concordent (BCS 17/18, Endgame 26/26, OC 2017 81/81) ; le désaccord (BCS p. 126) est
+  une numérotation mal lue (BR lue TR), qui laisse le doute.
+- Dés : là où la légende énonce un jet (après play/plays/rolls/rolled), les deux glyphes de fin
+  de ligne, en un mot ou deux (« 1 1 » espacé par une police à empattements), point final
+  écarté (`isStop`, glyphe trop gros pour une marque à 144 dpi), sont lus parmi les faces 1 à 6
+  dont les trous concordent (`rollFigure`) : un 8 ne fait plus barrage à un 3. Le jet reste une
+  seule source (doute nommé, XGID pré-rempli) : aucun recoupement disponible dans ces livres.
+- Essais écartés : six polices libres de plus dans les gabarits (P052, Bookman, Nimbus Roman,
+  DejaVu Serif) n'apportent presque rien sur Robertie ; faces apprises sur le document (moyenne
+  des glyphes lus sûrement) : apprentissage déséquilibré (une face apprise, sa voisine non), des
+  6-5 justes perdus, risque de faux, retiré.
+Mesure `TestMeasureContextOnPages`, réglage seul, 18 PDF, contre main 69eb9ffb0, banc
+`~/bkgm/bancs/import-document/mesure/legende-1047/` : aucun diagramme perdu ni gagné, aucune sûre
+perdue ni changée, aucun état d'entrée changé. Robertie : trait lu 0 → 225, doutes trait 205 → 7,
+jets nommés 70 → 133, jets non lus 135 → 99 (doutes dés 206 → 233 : des légendes « 1 1 »
+n'étaient pas reconnues du tout). Bagai : jets nommés 8 → 15, non lus 19 → 12. Les 16 autres
+PDF : identiques. Doutes trait au total 611 → 413. Contrôle à l'œil : 12 jets Robertie tirés au
+hasard et les 7 jets Bagai neufs, tous justes ; les 22 diagrammes de Robertie p. 20-23 (trait et
+jets) justes. Écarts : Bagai (27 doutes trait) ne gagne rien, sa numérotation n'est lue sur aucun
+diagramme (`labelDigits`, `locate.go`, chantier de la détection) ; FT (263) n'a pas de légende
+(le trait n'est que dans la prose) ; « cube owned » (114) hors légende ; Robertie 99 et Bagai 12
+jets non lus (2, 3 et 5 de leurs polices mal reconnus) ; aucune sûre gagnée (Robertie sans pips,
+jets d'une seule source).
+
 ## Synthèse
 
 - But : lire toutes les positions d'un livre, d'un article ou d'une page web que l'utilisateur

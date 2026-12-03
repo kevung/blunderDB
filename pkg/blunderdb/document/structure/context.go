@@ -295,7 +295,7 @@ func readCube(rd *boardReading, d *Diagram, words []Word, prof Profile, env cont
 func readDice(rd *boardReading, board string, words []Word, prof Profile, env contextEnv, c *Context, add func(string, string, string, ...any)) {
 	near := rd.nearWord(env)
 	if len(rd.dice) == 0 {
-		printedDice(board, words, near, prof, c, add)
+		printedDice(board, words, near, prof, rd.numbered, c, add)
 		if c.Dice[0] == 0 {
 			emptyDiceZone(rd, env, add)
 		}
@@ -373,10 +373,13 @@ func (rd *boardReading) nearWord(env contextEnv) func(Word) bool {
 // the text beside the diagram cites them a second time and names no other
 // roll — a move written out counting only when the rules allow it on the
 // position read for the player on roll. The player on roll is never read
-// from the text alone: a caption's colour gives it as a named doubt, and a
-// roll printed without a player leaves it to the document's defaults, named
-// too. Printed rolls that disagree give nothing but the doubt.
-func printedDice(board string, words []Word, near func(Word) bool, prof Profile, c *Context, add func(string, string, string, ...any)) {
+// from the text alone: a caption's colour is read when the diagram's own
+// numbering (numbered) is that player's, point 1 at their home, as a book
+// numbers its diagrams for the player on roll; otherwise it gives the
+// player as a named doubt, and a roll printed without a player leaves it to
+// the document's defaults, named too. Printed rolls that disagree give
+// nothing but the doubt.
+func printedDice(board string, words []Word, near func(Word) bool, prof Profile, numbered string, c *Context, add func(string, string, string, ...any)) {
 	said := printedRolls(words, near)
 	if len(said) == 0 {
 		return
@@ -398,9 +401,14 @@ func printedDice(board string, words []Word, near func(Word) bool, prof Profile,
 		}
 	}
 	defer func() {
-		if colour != 0 {
+		switch {
+		case colour != 0 && numberedFor(numbered, c.Turn, prof):
+			c.TurnRead = true
+		case colour != 0 && numbered != "":
+			add("turn", "dice in caption", "the player on roll named beside the diagram by colour is not the one the diagram's numbering is printed for: not confirmed")
+		case colour != 0:
 			add("turn", "dice in caption", "the player on roll named beside the diagram by colour only: one source, not confirmed")
-		} else {
+		default:
 			add("turn", "dice in caption", "a roll is printed beside the diagram and no player named: the player on roll is not read")
 		}
 	}()
@@ -415,6 +423,20 @@ func printedDice(board string, words []Word, near func(Word) bool, prof Profile,
 		return
 	}
 	add("dice", "dice in caption", "dice %d-%d named beside the diagram, none drawn: one source, not confirmed", c.Dice[0], c.Dice[1])
+}
+
+// numberedFor tells whether a diagram's numbering, point 1 at corner, is
+// that of the player turn (1 the bottom one, -1 the top one): their home's
+// corner, on their row and the document's home side.
+func numberedFor(corner string, turn int, prof Profile) bool {
+	if len(corner) != 2 || prof.HomeSide == 0 || turn == 0 {
+		return false
+	}
+	row := byte('B')
+	if turn == -1 {
+		row = 'T'
+	}
+	return corner[0] == row && corner[1] == prof.HomeSide
 }
 
 // captionRoll is a roll a caption names, with the class of checkers on roll

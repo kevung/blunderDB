@@ -180,6 +180,9 @@ type Diagram struct {
 	// Context is the cube, dice, player on roll and score as the diagram
 	// prints them, each given only when read (readContext).
 	Context Context
+	// Numbered is the corner of point 1 ("BL"…) by the numbering this
+	// diagram prints, read on its own; "" when it does not say.
+	Numbered string
 }
 
 // NoPipsReason is the reason of the "pips" doubt of a diagram next to which
@@ -465,6 +468,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		if ws == nil {
 			ws = text[rds[i].page]
 		}
+		ds[i].Numbered = rds[i].numbered
 		readContext(rds[i], &ds[i], ws, prof, envs[i])
 	}
 	missingCubes(rds, ds)

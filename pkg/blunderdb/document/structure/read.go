@@ -305,9 +305,12 @@ type boardReading struct {
 	n      int    // slots a column can hold
 	rows   [2]int // points attested in the top and bottom rows
 	digits [2][12]int
-	cubes  []square
-	dice   []square
-	trays  [2]int // borne off in the top and bottom rows' trays, 0 when not read
+	// numbered is the corner of point 1 by this diagram's own numbering
+	// (numberedCorner), "" when it does not say.
+	numbered string
+	cubes    []square
+	dice     []square
+	trays    [2]int // borne off in the top and bottom rows' trays, 0 when not read
 	// inkGrey is the grey this diagram prints its strokes in (paper is 1).
 	inkGrey float64
 	field   [6]float64

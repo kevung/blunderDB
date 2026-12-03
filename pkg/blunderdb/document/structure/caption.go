@@ -2,6 +2,7 @@ package structure
 
 import (
 	_ "embed"
+	"math"
 	"slices"
 	"sort"
 	"strings"
@@ -73,6 +74,26 @@ func captionFigure(figures []template, q *[glyphSide * glyphSide]uint8) int {
 		return -1
 	}
 	return d1
+}
+
+// rollFigure is the face a caption's glyph reads where the caption states a
+// roll (captionRollWords): of the faces 1 to 6 whose holes agree with the
+// glyph's, the best correlation reaches captionFigureScore and leads the
+// others by captionFigureMargin; -1 otherwise. A die has no other face, so
+// a figure the glyph is as like (an 8 for a 3) does not stand against it.
+func rollFigure(figures []template, q *[glyphSide * glyphSide]uint8) int {
+	m := glyphFloats(q, 1)
+	holes, holeY := squareHoles(m)
+	all := figureScores(figures, centred(m))
+	var faces [10]float64
+	for d := range faces {
+		faces[d] = math.Inf(-1)
+		if d < 1 || d > 6 || !slices.Contains(holesOf[d], holes) || (d == 6 && holes == 1 && holeY <= 0.5) {
+			continue
+		}
+		faces[d] = all[d]
+	}
+	return bestFigure(faces, captionFigureScore, captionFigureMargin)
 }
 
 var figureTemplates = sync.OnceValue(func() []template { return templatesOf(figureFont) })
@@ -352,17 +373,89 @@ func captionWords(lines [][][]captionWord, figures []template) []Word {
 	seen := map[[4]int]bool{}
 	for _, ls := range lines {
 		for _, ln := range ls {
-			for _, w := range ln {
-				k := [4]int{w.x0, w.y0, w.x1, w.y1}
+			for _, w := range captionRollWords(ln, figures) {
+				k := [4]int{int(w.X0), int(w.Y0), int(w.X1), int(w.Y1)}
 				if seen[k] {
 					continue
 				}
 				seen[k] = true
-				out = append(out, Word{X0: float64(w.x0), Y0: float64(w.y0), X1: float64(w.x1), Y1: float64(w.y1), Text: captionText(w, figures)})
+				out = append(out, w)
 			}
 		}
 	}
 	return out
+}
+
+// captionTexts are the words of a caption's line as captionText reads them.
+func captionTexts(ln []captionWord, figures []template) []Word {
+	ws := make([]Word, len(ln))
+	for i, w := range ln {
+		ws[i] = Word{X0: float64(w.x0), Y0: float64(w.y0), X1: float64(w.x1), Y1: float64(w.y1), Text: captionText(w, figures)}
+	}
+	return ws
+}
+
+// rollTail finds where a caption's line states a roll not read: after
+// "play", "plays", "rolls" or "rolled", the line ends on two glyphs (its
+// full stop aside, isStop), in one word or two (a typeface may space the
+// figures of "11" as widely as two words), and they do not read as a roll. It gives the index of that tag
+// and the two glyphs, or no glyph.
+func rollTail(ln []captionWord, ws []Word) (int, []captionGlyph) {
+	n := len(ln)
+	if n == 0 || reDiceWord.MatchString(ws[n-1].Text) {
+		return 0, nil
+	}
+	for _, tail := range []int{1, 2} {
+		t := n - 1 - tail
+		if t < 0 || !rePlayTag.MatchString(ws[t].Text) {
+			continue
+		}
+		var gs []captionGlyph
+		for _, w := range ln[t+1:] {
+			gs = append(gs, w.glyphs...)
+		}
+		if len(gs) == 3 && isStop(gs[2], gs[:2]) {
+			gs = gs[:2]
+		}
+		if len(gs) == 2 {
+			return t, gs
+		}
+	}
+	return 0, nil
+}
+
+// isStop tells whether a glyph ending a line is its full stop, drawn too
+// big to be dropped as a mark (lineWords) at a low resolution: under half
+// the height of the figures before it and no wider than they are, sitting
+// on their baseline.
+func isStop(g captionGlyph, figs []captionGlyph) bool {
+	for _, f := range figs {
+		if 2*(g.y1-g.y0) > f.y1-f.y0 || g.x1-g.x0 > f.x1-f.x0 || 2*g.y1 < f.y0+f.y1 {
+			return false
+		}
+	}
+	return true
+}
+
+// captionRollWords reads a caption's line word by word (captionText), then
+// its roll where the line states one (rollTail): each glyph read as a die's
+// face (rollFigure), both read make one word, the roll. Otherwise the words
+// stay as captionText reads them.
+func captionRollWords(ln []captionWord, figures []template) []Word {
+	ws := captionTexts(ln, figures)
+	t, gs := rollTail(ln, ws)
+	if gs == nil {
+		return ws
+	}
+	a, b := rollFigure(figures, &gs[0].q), rollFigure(figures, &gs[1].q)
+	if a < 0 || b < 0 {
+		return ws
+	}
+	last := ws[len(ws)-1]
+	roll := ws[t+1]
+	roll.X1, roll.Y0, roll.Y1 = last.X1, min(roll.Y0, last.Y0), max(roll.Y1, last.Y1)
+	roll.Text = string([]byte{byte('0' + a), byte('0' + b)})
+	return append(ws[:t+1], roll)
 }
 
 // colourOf is the class of checkers a caption's colour word names: 1 the
