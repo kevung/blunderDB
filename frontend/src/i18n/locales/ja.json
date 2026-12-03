@@ -3883,6 +3883,8 @@
         "importCancelled": "読み込みを中止しました。",
         "failed": "文書の取り込みに失敗しました: {err}",
         "summary": "{title}: {entries} 件(確実 {sure}、要確認 {toVerify}、不確か {uncertain})",
+        "partial": "ページ 1–{pages} / {of}",
+        "partialTitle": "読み取りを中止しました:読んだのはこれらのページのみで、すべての項目が要確認です",
         "defaults": "文書の既定値",
         "direction": "プレイの向き: {description}。",
         "confirm": "既定値とプレイの向きを確認",

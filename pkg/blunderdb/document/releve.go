@@ -92,6 +92,20 @@ type Source struct {
 	Calibration *Calibration `json:"calibration,omitempty"`
 	// Defaults is the context of every entry whose context is "default".
 	Defaults *Defaults `json:"defaults,omitempty"`
+	// Partial is set when the reading was stopped before the last page:
+	// the entries are those of the pages read.
+	Partial *Partial `json:"partial,omitempty"`
+}
+
+// Partial is how far a stopped reading went. The reader learns the
+// document's style, its figures and its defaults on every diagram it read,
+// so the whole document may read a page otherwise: no entry of a partial
+// reading is sure or complete, each is verified by a person (markPartial).
+type Partial struct {
+	// Pages is the number of pages read, from the first.
+	Pages int `json:"pages"`
+	// Of is the number of pages of the document.
+	Of int `json:"of"`
 }
 
 // Defaults is the context a document's diagrams share when they do not print

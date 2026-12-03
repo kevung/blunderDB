@@ -216,12 +216,23 @@ type Result struct {
 	Rejected int // components shaped or framed unlike a diagram
 	// Unread are the pages passed over, each with its reason (Page.Unread).
 	Unread []PageError
+	// Read is the number of pages read, from the first: less than the
+	// document's when the context was cancelled after a diagram was found,
+	// and Diagrams are then those of the pages read, the style, figures and
+	// direction of play learned on them alone.
+	Read int
 }
 
 // PageError is a page the reader passed over.
 type PageError struct {
 	Page int // from 0
 	Err  error
+}
+
+// cancelled reports an error that is a context's cancellation, raised while
+// a page was decoded.
+func cancelled(err error) bool {
+	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
 }
 
 // inspectReading, set by the measure only, sees each raw reading.
@@ -311,6 +322,10 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 // ReadHinted is ReadProgress under the hints a person gave (nil for none):
 // they stand for the style learned from the document where they say
 // something, and Result.Profile.Hinted names what they set.
+//
+// A cancelled context stops the reading at the next page; what was read is
+// returned (Result.Read) when it holds a diagram, the context's error
+// otherwise.
 func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int)) (*Result, error) {
 	n := pages.Len()
 	reached := 0
@@ -341,12 +356,21 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	// second pass decodes no page twice: what it needs of a page is its
 	// zones and the figures printed in them, never the page's raster.
 	memo := map[int]*readPage{}
+	// limit is the number of pages the reading covers: the cancellation
+	// stops it at the first page not yet decoded.
+	limit := n
+	var stopped error
 	for i := 0; i < n && len(samples) < minLearned; i++ {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			limit, stopped = i, err
+			break
 		}
 		rp, err := readPageAt(pages, i, cal)
 		if err != nil {
+			if cancelled(err) {
+				limit, stopped = i, err
+				break
+			}
 			return nil, err
 		}
 		memo[i] = rp
@@ -371,6 +395,9 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		samples, ps = inferred, ips
 	}
 	if len(samples) == 0 {
+		if stopped != nil {
+			return nil, stopped
+		}
 		if n > 0 && unread == n {
 			return nil, fmt.Errorf("%w: %w", ErrNoPage, firstUnread)
 		}
@@ -383,15 +410,22 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	res := &Result{Profile: Profile{Rx: geo.rx, Ry: geo.ry, Step: geo.step, LearnedOn: geo.learnedOn}}
 	var rds []*boardReading
 	words := map[int][]Word{}
-	for i := 0; i < n; i++ {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
+	for i := 0; i < limit; i++ {
 		rp := memo[i]
 		delete(memo, i)
 		if rp == nil {
+			// A page the learning already decoded is kept even after a
+			// cancellation: reading it costs no decoding.
+			if ctx.Err() != nil {
+				limit = i
+				break
+			}
 			var err error
 			if rp, err = readPageAt(pages, i, cal); err != nil {
+				if cancelled(err) {
+					limit = i
+					break
+				}
 				return nil, err
 			}
 		}
@@ -491,6 +525,6 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	}
 	prof.PipsInImage = slots != nil
 	prof.Rx, prof.Ry, prof.Step, prof.LearnedOn = geo.rx, geo.ry, geo.step, geo.learnedOn
-	res.Profile, res.Diagrams = prof, ds
+	res.Profile, res.Diagrams, res.Read = prof, ds, limit
 	return res, nil
 }

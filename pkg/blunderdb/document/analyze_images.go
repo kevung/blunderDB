@@ -153,6 +153,11 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 		}
 		r.Entries = append(r.Entries, e)
 	}
+	if res.Read < n {
+		if err := markPartial(r, res.Read, n, opts); err != nil {
+			return nil, err
+		}
+	}
 	if len(r.Entries) == 0 {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the %s: %w", orDefault(what, "page images"), structure.ErrNoDiagram)
 	}
@@ -160,6 +165,30 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 		return nil, err
 	}
 	return r, nil
+}
+
+// markPartial marks r as read on its first pages only, of the document's
+// pages, and takes away every certainty its entries carry: the style,
+// figures, defaults and direction of play were learned on those pages alone,
+// so the whole document may read a diagram otherwise. A person verifies each
+// entry; none is certified by a sample of a family either, since it is read
+// on part of the document. With no entry, the cancellation is the answer.
+func markPartial(r *Releve, pages, of int, opts AnalyzeOptions) error {
+	if len(r.Entries) == 0 {
+		return fmt.Errorf("document: %w", context.Canceled)
+	}
+	r.Document.Partial = &Partial{Pages: pages, Of: of}
+	for i := range r.Entries {
+		e := &r.Entries[i]
+		if e.Checkers == Sure {
+			e.Checkers = ToVerify
+		}
+		e.Complete = false
+	}
+	if opts.Warn != nil {
+		opts.Warn(fmt.Sprintf("stopped after page %d of %d: the %d diagrams read are all to verify", pages, of, len(r.Entries)))
+	}
+	return nil
 }
 
 func orDefault(s, d string) string {

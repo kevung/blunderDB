@@ -36,13 +36,13 @@ func TestAnalyzeProgressImages(t *testing.T) { checkProgress(t, "testdata/sans-p
 func TestAnalyzeProgressCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	pages := 0
-	_, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx, Progress: func(Progress) {
+	r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx, Progress: func(Progress) {
 		if pages++; pages == 1 {
 			cancel()
 		}
 	}})
-	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("err = %v, want context.Canceled", err)
+	if err != nil || r.Document.Partial == nil || r.Document.Partial.Pages != 1 {
+		t.Fatalf("err = %v, want the first page read", err)
 	}
 	if pages != 1 {
 		t.Fatalf("%d reports after cancel, want 1", pages)
@@ -57,5 +57,79 @@ func TestThrottledProgress(t *testing.T) {
 	}
 	if n != 2 {
 		t.Fatalf("%d calls, want first and last", n)
+	}
+}
+
+// A cancelled reading gives back the diagrams of the pages it read, all to
+// verify: the style learned on part of a document may read them otherwise
+// than the whole would.
+func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
+	for _, path := range []string{"testdata/sans-pips", "testdata/xg-diagrammes.pdf"} {
+		t.Run(path, func(t *testing.T) {
+			full, err := AnalyzeFile(path, AnalyzeOptions{Title: "x"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Cancelled at the first page reported, which holds a diagram.
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			read, total := 0, 0
+			r, err := AnalyzeFile(path, AnalyzeOptions{Title: "x", Context: ctx, Progress: func(p Progress) {
+				if read == 0 {
+					read, total = p.Page, p.Pages
+					cancel()
+				}
+			}})
+			if last := full.Entries[len(full.Entries)-1].Page; last <= read {
+				t.Fatalf("fixture has its last diagram on page %d, want one after page %d", last, read)
+			}
+			if err != nil {
+				t.Fatalf("cancelled after %d page: %v, want the pages read", read, err)
+			}
+			if got := r.Document.Partial; got == nil || *got != (Partial{Pages: read, Of: total}) {
+				t.Fatalf("partial = %+v, want %d of %d pages", got, read, total)
+			}
+			var want []Entry
+			for _, e := range full.Entries {
+				if e.Page <= read {
+					want = append(want, e)
+				}
+			}
+			if len(r.Entries) != len(want) {
+				t.Fatalf("%d entries, want the %d of the pages read", len(r.Entries), len(want))
+			}
+			for i, e := range r.Entries {
+				if e.Page != want[i].Page || e.Rank != i+1 || (e.Rect == nil) != (want[i].Rect == nil) || (e.Rect != nil && *e.Rect != *want[i].Rect) {
+					t.Fatalf("entry %d: page %d rect %v, want page %d rect %v", i+1, e.Page, e.Rect, want[i].Page, want[i].Rect)
+				}
+				if r.StateOf(e) == Sure || e.Complete || r.Importable(e, true) || r.FallbackCertified(e, true) {
+					t.Fatalf("entry %d is certified by a partial reading: %+v", i+1, e)
+				}
+			}
+			data, err := r.Encode()
+			if err != nil {
+				t.Fatal(err)
+			}
+			back, err := Decode(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if back.Document.Partial == nil || *back.Document.Partial != *r.Document.Partial {
+				t.Fatalf("partial lost in the JSON: %+v", back.Document.Partial)
+			}
+			back.Entries[0].Verified = true
+			if !back.Importable(back.Entries[0], false) {
+				t.Fatal("a verified entry of a partial reading is not importable")
+			}
+		})
+	}
+}
+
+// Cancelled before a page is read, there is nothing to give back.
+func TestAnalyzeCancelBeforeAnyPage(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want context.Canceled", err)
 	}
 }

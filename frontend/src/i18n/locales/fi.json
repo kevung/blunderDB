@@ -3883,6 +3883,8 @@
         "importCancelled": "Tuonti peruttu.",
         "failed": "Asiakirjan tuonti epäonnistui: {err}",
         "summary": "{title}: {entries} merkintää (varmoja {sure}, tarkistettavia {toVerify}, epävarmoja {uncertain})",
+        "partial": "sivut 1–{pages} / {of}",
+        "partialTitle": "Luku keskeytetty: vain nämä sivut luettiin, jokainen merkintä on tarkistettava",
         "defaults": "Asiakirjan oletukset",
         "direction": "Pelisuunta: {description}.",
         "confirm": "Vahvista oletukset ja pelisuunta",

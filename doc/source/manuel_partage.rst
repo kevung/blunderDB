@@ -268,9 +268,15 @@ Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; l'assista
 pas ``--force``. La fenêtre s'ouvre dès le choix du fichier et nomme l'étape en
 cours (ouverture, lecture, assemblage du relevé). Pendant la lecture, une barre de progression indique la page lue sur le
 total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**, la
-fermeture et la touche Échap arrêtent la lecture ou l'import en cours : l'assistant
-se ferme sur « Lecture annulée » après une lecture, et revient à la revue après un
-import, qui n'a alors rien écrit. La tâche figure aussi dans le panneau des calculs.
+fermeture et la touche Échap arrêtent la lecture ou l'import en cours. Une lecture
+arrêtée garde les entrées des pages déjà lues : l'assistant passe à la revue, marquée
+« ⏸ pages 1–5 / 14 » dans le résumé et sur la planche, et chaque entrée y est à
+vérifier, car le style, les chiffres et les défauts appris sur ces seules pages peuvent
+lire un diagramme autrement que le document entier. Ce relevé partiel n'est gardé à
+côté du document qu'au premier verdict ; sans verdict, rouvrir le document le relit en
+entier. Arrêtée avant le premier diagramme, la lecture ferme l'assistant sur « Lecture
+annulée » ; une relecture sous calibrage arrêtée garde le relevé précédent. Un import
+arrêté revient à la revue sans rien avoir écrit. La tâche figure aussi dans le panneau des calculs.
 Le bilan donne le nombre de positions ajoutées et répétées ; c'est un lien qui ouvre la
 collection, et le focus est sur **Fermer**. Dans la liste d'une collection, la colonne
 **Source** donne la référence écrite par l'import (page et numéro du problème).

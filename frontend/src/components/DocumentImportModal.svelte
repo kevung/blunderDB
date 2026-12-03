@@ -145,6 +145,11 @@
     {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
             {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: tally.sure, toVerify: tally.toVerify, uncertain: tally.uncertain })}
+            {#if summary.partial}
+                <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
+                    >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
+                >
+            {/if}
             {#if offerCalibration}
                 <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
                     >⌖ {$t('documentImport.calibrate.start')}</button
@@ -223,6 +228,11 @@
 </Modal>
 
 <style>
+    .doc-partial {
+        color: var(--color-danger);
+        font-weight: 600;
+        white-space: nowrap;
+    }
     .progress-bar-container {
         width: 100%;
         background-color: var(--color-border);

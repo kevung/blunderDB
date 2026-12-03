@@ -225,6 +225,9 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 // context is known, the document's defaults, the entries whose checkers
 // alone are certified and the complete ones, so none is taken for sure.
 func printCertainties(out io.Writer, s document.Summary) {
+	if p := s.Partial; p != nil {
+		fmt.Fprintf(out, "Partial:    pages 1-%d of %d read, every entry to verify\n", p.Pages, p.Of)
+	}
 	fmt.Fprintf(out, "Context:    read %d, default %d, to verify %d\n", s.ContextRead, s.ContextDefault, s.ContextToVerify)
 	if d := s.Defaults; d != nil {
 		state := "not confirmed: set \"confirmed\": true once the document's diagrams follow them"

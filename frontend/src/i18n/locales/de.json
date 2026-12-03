@@ -3883,6 +3883,8 @@
         "importCancelled": "Import abgebrochen.",
         "failed": "Dokumentimport fehlgeschlagen: {err}",
         "summary": "{title}: {entries} Einträge (sicher {sure}, zu prüfen {toVerify}, unsicher {uncertain})",
+        "partial": "Seiten 1–{pages} / {of}",
+        "partialTitle": "Lesen abgebrochen: nur diese Seiten wurden gelesen, jeder Eintrag ist zu prüfen",
         "defaults": "Standardwerte des Dokuments",
         "direction": "Spielrichtung: {description}.",
         "confirm": "Standardwerte und Spielrichtung bestätigen",

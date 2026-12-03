@@ -148,6 +148,30 @@ describe('the assistant, mounted', () => {
         expect(get(importForegroundStore)).toBe(false);
     });
 
+    test('Cancel while reading keeps the pages read: both the assistant and the sheet count them', async () => {
+        /** @type {(v: any) => void} */
+        const none = () => {};
+        let release = none;
+        const partial = '{"document":{"partial":{"pages":5,"of":14}}}';
+        /** @type {any} */ (db.AnalyzeDocument).mockImplementationOnce(() => new Promise((r) => (release = r)));
+        /** @type {any} */ (db.SummarizeDocumentReleve).mockReset().mockResolvedValue({ ...summary(false), partial: { pages: 5, of: 14 } });
+        /** @type {any} */ (db.SaveDocumentReleve).mockClear();
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        const started = startDocumentImport();
+        await waitFor(() => expect(getByTestId('document-import-reading')).toBeTruthy());
+        await waitFor(() => expect(release).not.toBe(none));
+        cancelDocumentImport();
+        expect(db.CancelImport).toHaveBeenCalled();
+        // Go answers the cancellation with the entries of the pages read.
+        release(partial);
+        await started;
+        await waitFor(() => expect(getByTestId('document-import-partial').textContent).toContain('1–5 / 14'));
+        expect(getByTestId('document-sheet-partial').textContent).toContain('1–5 / 14');
+        expect(getByTestId('document-import-run')).toBeTruthy();
+        // Not kept beside the document: reopening it reads it whole.
+        expect(db.SaveDocumentReleve).not.toHaveBeenCalled();
+    });
+
     test('the window opens before the file is sniffed and names its stage', async () => {
         /** @type {(v: any) => void} */
         const none = () => {};

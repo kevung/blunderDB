@@ -3883,6 +3883,8 @@
         "importCancelled": "Import cancelled.",
         "failed": "Document import failed: {err}",
         "summary": "{title}: {entries} entries (sure {sure}, to verify {toVerify}, uncertain {uncertain})",
+        "partial": "pages 1–{pages} / {of}",
+        "partialTitle": "Reading stopped: only these pages were read, every entry is to verify",
         "defaults": "Defaults of the document",
         "direction": "Direction of play: {description}.",
         "confirm": "Confirm the defaults and the direction of play",

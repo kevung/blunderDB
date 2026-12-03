@@ -45,12 +45,14 @@ type Summary struct {
 	// library identifies them with; Repeated the entries showing one again.
 	Positions int `json:"positions"`
 	Repeated  int `json:"repeated"`
+	// Partial is set when the reading stopped before the last page.
+	Partial *Partial `json:"partial,omitempty"`
 }
 
 // Summarize counts a valid Relevé's entries.
 func Summarize(r *Releve) Summary {
 	r = r.Upgrade()
-	s := Summary{Title: r.Document.Title, Entries: len(r.Entries), Defaults: r.Document.Defaults,
+	s := Summary{Title: r.Document.Title, Entries: len(r.Entries), Defaults: r.Document.Defaults, Partial: r.Document.Partial,
 		Unverified: Unverified(r, false), UnverifiedComplete: Unverified(r, true),
 		Fallback: FallbackRanks(r, false), FallbackComplete: FallbackRanks(r, true)}
 	seen := map[uint64]bool{}

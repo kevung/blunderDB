@@ -3883,6 +3883,8 @@
         "importCancelled": "Importación cancelada.",
         "failed": "Falló la importación del documento: {err}",
         "summary": "{title}: {entries} entradas (seguras {sure}, por verificar {toVerify}, inciertas {uncertain})",
+        "partial": "páginas 1–{pages} / {of}",
+        "partialTitle": "Lectura detenida: solo se leyeron estas páginas, cada entrada está por verificar",
         "defaults": "Valores por defecto del documento",
         "direction": "Sentido de juego: {description}.",
         "confirm": "Confirmar los valores y el sentido de juego",

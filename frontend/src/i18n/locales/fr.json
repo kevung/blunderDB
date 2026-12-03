@@ -3883,6 +3883,8 @@
         "importCancelled": "Import annulé.",
         "failed": "Import du document échoué : {err}",
         "summary": "{title} : {entries} entrées (sûres {sure}, à vérifier {toVerify}, incertaines {uncertain})",
+        "partial": "pages 1–{pages} / {of}",
+        "partialTitle": "Lecture arrêtée : seules ces pages ont été lues, chaque entrée est à vérifier",
         "defaults": "Défauts du document",
         "direction": "Sens de jeu : {description}.",
         "confirm": "Confirmer les défauts et le sens de jeu",

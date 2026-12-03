@@ -134,6 +134,18 @@ async function keep(path, releve) {
     }
 }
 
+/**
+ * Vrai pour un Relevé dont la lecture s'est arrêtée avant la dernière page.
+ * @param {string} releve
+ */
+function isPartial(releve) {
+    try {
+        return !!JSON.parse(releve)?.document?.partial;
+    } catch {
+        return false;
+    }
+}
+
 // Annulation demandée par la personne : l'erreur qui revient du moteur n'en est pas une.
 let cancelRequested = false;
 
@@ -189,7 +201,9 @@ export async function startDocumentImport(given) {
                 patch({ progress: { page: p.page, pages: p.pages, diagrams: p.diagrams, startedAt } });
             });
             const releve = await AnalyzeDocument(path, '', '');
-            await keep(path, releve);
+            // A reading stopped part way is not kept: reopening the document reads it whole,
+            // unless a verdict on one of its entries kept it.
+            if (!isPartial(releve)) await keep(path, releve);
             await load(releve);
         }
     } catch (err) {
@@ -666,6 +680,11 @@ export async function applyCalibration() {
     patch({ phase: 'reading', calibration: null, error: '' });
     try {
         const releve = await AnalyzeDocumentCalibrated(s.path, '', '', JSON.stringify(c));
+        // Stopped part way, the new reading would replace a whole one with its first pages.
+        if (isPartial(releve)) {
+            patch({ phase: 'review' });
+            return;
+        }
         await keep(s.path, releve);
         patch({ sheet: [], filters: [], causes: [], rank: 0, selection: [], undo: null, replay: null });
         await load(releve);

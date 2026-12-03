@@ -76,7 +76,9 @@ Le parcours en trois commandes
 1. ``analyze`` lit le PDF et écrit le relevé (sans ``-o``, il l'écrit sur la
    sortie standard). Quand l'erreur standard est un terminal, il y écrit la
    progression de la lecture (``page 37/212, 54 diagrams``) ; rien n'est écrit
-   dans un script. Il résume ce qu'il a trouvé :
+   dans un script. Ctrl-C arrête la lecture et écrit le relevé des pages lues,
+   chaque entrée à vérifier ; son en-tête porte ``"partial": {"pages": 5, "of": 14}``
+   et le résumé l'annonce par une ligne ``Partial:``. Il résume ce qu'il a trouvé :
 
    .. code-block:: text
 

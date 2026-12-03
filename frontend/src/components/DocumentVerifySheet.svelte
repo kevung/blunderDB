@@ -399,6 +399,11 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <section class="sheet" data-testid="document-sheet" tabindex="-1" role="group" bind:this={box} onclick={keepFocus}>
     <div class="sheet-filters" role="group">
+        {#if s.summary?.partial}
+            <span class="sheet-partial" data-testid="document-sheet-partial" title={$t('documentImport.partialTitle')}
+                >⏸ {$t('documentImport.partial', { pages: s.summary.partial.pages, of: s.summary.partial.of })}</span
+            >
+        {/if}
         <button
             type="button"
             class="sheet-filter"
@@ -590,6 +595,12 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-2);
+    }
+    .sheet-partial {
+        align-self: center;
+        color: var(--color-danger);
+        font-weight: 600;
+        white-space: nowrap;
     }
     .sheet-filters {
         display: flex;

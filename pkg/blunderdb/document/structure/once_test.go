@@ -2,7 +2,6 @@ package structure
 
 import (
 	"context"
-	"errors"
 	"testing"
 )
 
@@ -43,8 +42,15 @@ func TestReadCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	src := &countedPages{memPages: inkBook(t, 0), loads: map[int]int{}, cancelAt: 2, cancel: cancel}
-	if _, err := Read(ctx, src); !errors.Is(err, context.Canceled) {
-		t.Errorf("a cancelled read: %v", err)
+	// The pages loaded before the cancellation are read and given back.
+	res, err := Read(ctx, src)
+	if err != nil || res.Read != 2 || len(res.Diagrams) == 0 {
+		t.Fatalf("a cancelled read: %v, want the 2 pages loaded", err)
+	}
+	for _, d := range res.Diagrams {
+		if d.Page >= 2 {
+			t.Errorf("a diagram of page %d, not loaded", d.Page+1)
+		}
 	}
 	if src.n != 2 {
 		t.Errorf("%d pages loaded after the cancellation at the 2nd", src.n)

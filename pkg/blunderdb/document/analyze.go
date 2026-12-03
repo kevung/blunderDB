@@ -164,9 +164,14 @@ func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
 	boardFont := false
 	sr := newSnowieRead(opts.context())
 	unreadFonts := map[string]bool{}
+	read := rd.NumPages()
 	for n := 1; n <= rd.NumPages(); n++ {
 		if err := opts.context().Err(); err != nil {
-			return nil, fmt.Errorf("document: %w", err)
+			if len(r.Entries) == 0 {
+				return nil, fmt.Errorf("document: %w", err)
+			}
+			read = n - 1
+			break
 		}
 		page, err := rd.Page(n)
 		if err != nil {
@@ -234,6 +239,11 @@ func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
 	}
 	if len(r.Entries) == 0 {
 		return nil, ErrNoGlyphDiagram
+	}
+	if read < rd.NumPages() {
+		if err := markPartial(r, read, rd.NumPages(), opts); err != nil {
+			return nil, err
+		}
 	}
 	if err := r.Validate(); err != nil {
 		return nil, err

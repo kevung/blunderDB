@@ -42,6 +42,11 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 		e.Chapter = chapterOf(outline, e.Page)
 		r.Entries = append(r.Entries, e)
 	}
+	if res.Read < n {
+		if err := markPartial(r, res.Read, n, opts); err != nil {
+			return nil, err
+		}
+	}
 	if len(r.Entries) == 0 {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the PDF's pages: %w", structure.ErrNoDiagram)
 	}
