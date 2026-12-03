@@ -5,7 +5,10 @@ Issue #1043. Chantier d'étude, aucun code applicatif. Outils sous `tasks/tendan
 ## REPRISE
 
 - Étape courante : 3 — Q1-Q3 (videau) calculées et répliquées, `resultats_videau.txt` ;
-  reste Q4 (pions, `outils/pions.py` sur `out/chk_class.csv`) puis rédaction du verdict.
+  Q4 : `outils/pions.py`. Sentinelle 999 trouvée dans 5 coups de pions (≈ 999 000 mp) : les
+  agrégats `pr_seat.csv`/`chk_class.csv` sont refaits avec `decision_error_mp < 100000` et
+  toute la chaîne relancée (les sorties antérieures sont fausses pour quelques joueurs).
+  Puis rédaction du verdict.
 - Chaîne : `outils/_extract` (Go) → `outils/prepare.py` → `out/decisions.npz` →
   `outils/analyse.py` (8 s). Sorties dans `~/src/bench-scale/tendances/out/`.
 - Fin d'étude : supprimer `~/src/bench-scale/tendances/` (copie 14 Go + sorties).
@@ -23,6 +26,9 @@ Issue #1043. Chantier d'étude, aucun code applicatif. Outils sous `tasks/tendan
 - Positions normalisées côté joueur au trait : `score_1` = away du joueur au trait ;
   `0` = post-Crawford (sentinelle). Crawford re-dérivé des scores initiaux des parties.
 - `position.match_length` est NULL : la longueur vient de `match`.
+- Sentinelle 999 présente : 5 coups de pions à ≈ 999 000 mp (matchs 1233, 5404, 5657, 18756,
+  26930). Exclus par `decision_error_mp < 100000`. Les erreurs de videau culminent à 4 715 mp
+  (réelles : équité normalisée au videau avant le double, gammons compris).
 
 ## Méthode
 
