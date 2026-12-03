@@ -1,0 +1,533 @@
+// Outil d'audit jetable : échantillonne les erreurs d'une base, recalcule le
+// plan de jeu et le thème, et imprime des statistiques et des diagrammes
+// compacts. Lecture seule.
+package main
+
+import (
+	"database/sql"
+	"flag"
+	"fmt"
+	"math"
+	"math/rand"
+	"os"
+	"sort"
+	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	_ "modernc.org/sqlite"
+)
+
+type rec struct {
+	posID      int64
+	ml         int
+	pos        domain.Position
+	b          domain.Board // mover = Black
+	stored     int
+	gt         domain.GameType
+	kind       string
+	theme      string
+	errMP      int64
+	played     string
+	best       string
+	blots, bb  int
+	pts, bp    int
+	dWin, dGam float64
+	rules      []string
+	feat       string
+	score      string
+}
+
+func mirror(b *domain.Board) domain.Board {
+	var out domain.Board
+	for i := 0; i <= 25; i++ {
+		pt := b.Points[25-i]
+		switch pt.Color {
+		case domain.Black:
+			out.Points[i] = domain.Point{Checkers: pt.Checkers, Color: domain.White}
+		case domain.White:
+			out.Points[i] = domain.Point{Checkers: pt.Checkers, Color: domain.Black}
+		default:
+			out.Points[i] = domain.Point{Color: domain.None}
+		}
+	}
+	out.Bearoff = [2]int{b.Bearoff[1], b.Bearoff[0]}
+	return out
+}
+
+func anchors(b *domain.Board, c, from, to int) int {
+	n := 0
+	for i := from; i <= to; i++ {
+		if b.Points[i].Color == c && b.Points[i].Checkers >= 2 {
+			n++
+		}
+	}
+	return n
+}
+func blotsIn(b *domain.Board, c, from, to int) int {
+	n := 0
+	for i := from; i <= to; i++ {
+		if b.Points[i].Color == c && b.Points[i].Checkers == 1 {
+			n++
+		}
+	}
+	return n
+}
+func pip(b *domain.Board, c int) int {
+	p := 0
+	if c == domain.Black {
+		p += b.Points[25].Checkers * 25
+		for i := 1; i <= 24; i++ {
+			if b.Points[i].Color == domain.Black {
+				p += b.Points[i].Checkers * i
+			}
+		}
+		return p
+	}
+	p += b.Points[0].Checkers * 25
+	for i := 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.White {
+			p += b.Points[i].Checkers * (25 - i)
+		}
+	}
+	return p
+}
+
+// longest run of made points, with its low end.
+func prime(b *domain.Board, c int) (length, low int) {
+	run := 0
+	for i := 1; i <= 24; i++ {
+		if b.Points[i].Color == c && b.Points[i].Checkers >= 2 {
+			run++
+			if run > length {
+				length, low = run, i-run+1
+			}
+		} else {
+			run = 0
+		}
+	}
+	return
+}
+func onBoard(b *domain.Board, c int) int {
+	n := 0
+	for i := 0; i <= 25; i++ {
+		if b.Points[i].Color == c {
+			n += b.Points[i].Checkers
+		}
+	}
+	return n
+}
+func active(b *domain.Board, c int) int {
+	lo, hi := 3, 25
+	if c == domain.White {
+		lo, hi = 0, 22
+	}
+	n := 0
+	for i := lo; i <= hi; i++ {
+		if b.Points[i].Color == c {
+			n += b.Points[i].Checkers
+		}
+	}
+	return n
+}
+func backmostBlack(b *domain.Board) int {
+	if b.Points[25].Checkers > 0 {
+		return 25
+	}
+	for i := 24; i >= 1; i-- {
+		if b.Points[i].Color == domain.Black && b.Points[i].Checkers > 0 {
+			return i
+		}
+	}
+	return 0
+}
+func backmostWhite(b *domain.Board) int {
+	if b.Points[0].Checkers > 0 {
+		return 0
+	}
+	for i := 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.White && b.Points[i].Checkers > 0 {
+			return i
+		}
+	}
+	return 25
+}
+
+// rules that would match, each independently of the order.
+func matching(b *domain.Board) []string {
+	var r []string
+	if backmostBlack(b) < backmostWhite(b) {
+		return []string{"race"}
+	}
+	if backmostBlack(b) <= 6 && anchors(b, domain.White, 1, 6) > 0 {
+		r = append(r, "bearin")
+	}
+	if active(b, domain.Black) <= 6 {
+		r = append(r, "crunch")
+	}
+	if anchors(b, domain.Black, 19, 24) >= 2 {
+		r = append(r, "backgame")
+	}
+	if anchors(b, domain.Black, 19, 24) == 1 && b.Points[24].Color == domain.Black && b.Points[24].Checkers >= 2 &&
+		pip(b, domain.Black)-pip(b, domain.White) >= 20 {
+		r = append(r, "acepoint")
+	}
+	if anchors(b, domain.Black, 1, 6) >= 3 && (b.Points[0].Checkers > 0 || blotsIn(b, domain.White, 1, 6) > 0) {
+		r = append(r, "blitz")
+	}
+	lb, _ := prime(b, domain.Black)
+	lw, _ := prime(b, domain.White)
+	if lb >= 4 && lw >= 4 && engineTrapped(b) {
+		r = append(r, "primevprime")
+	}
+	if anchors(b, domain.Black, 18, 21) >= 1 {
+		if anchors(b, domain.White, 4, 7) >= 1 {
+			r = append(r, "mutualholding")
+		} else {
+			r = append(r, "holding")
+		}
+	}
+	return r
+}
+
+// engineTrapped reproduces engine.trapped for both sides.
+func engineTrapped(b *domain.Board) bool {
+	tb := false
+	for i := backmostBlack(b) - 1; i >= 1; i-- {
+		if b.Points[i].Color == domain.White && b.Points[i].Checkers >= 2 {
+			tb = true
+			break
+		}
+	}
+	tw := false
+	for i := backmostWhite(b) + 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.Black && b.Points[i].Checkers >= 2 {
+			tw = true
+			break
+		}
+	}
+	return tb && tw
+}
+
+// realTrap: a checker of the other side stands behind the side's longest prime.
+func realTrap(b *domain.Board) bool {
+	lb, lowB := prime(b, domain.Black)
+	lw, lowW := prime(b, domain.White)
+	if lb < 4 || lw < 4 {
+		return false
+	}
+	// White moves upward: a White checker below Black's prime (or on the bar) is trapped.
+	wTrapped := b.Points[0].Checkers > 0
+	for i := 1; i < lowB; i++ {
+		if b.Points[i].Color == domain.White && b.Points[i].Checkers > 0 {
+			wTrapped = true
+		}
+	}
+	highW := lowW + lw - 1
+	bTrapped := b.Points[25].Checkers > 0
+	for i := highW + 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.Black && b.Points[i].Checkers > 0 {
+			bTrapped = true
+		}
+	}
+	return wTrapped && bTrapped
+}
+
+func diagram(b *domain.Board) string {
+	var x, o []string
+	if b.Points[25].Checkers > 0 {
+		x = append(x, fmt.Sprintf("bar:%d", b.Points[25].Checkers))
+	}
+	for i := 24; i >= 1; i-- {
+		if b.Points[i].Color == domain.Black && b.Points[i].Checkers > 0 {
+			x = append(x, fmt.Sprintf("%d:%d", i, b.Points[i].Checkers))
+		}
+	}
+	if b.Points[0].Checkers > 0 {
+		o = append(o, fmt.Sprintf("bar:%d", b.Points[0].Checkers))
+	}
+	for i := 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.White && b.Points[i].Checkers > 0 {
+			o = append(o, fmt.Sprintf("%d:%d", 25-i, b.Points[i].Checkers))
+		}
+	}
+	return fmt.Sprintf("X[%s off%d] O[%s off%d] pips X%d O%d",
+		strings.Join(x, " "), b.Bearoff[0], strings.Join(o, " "), b.Bearoff[1], pip(b, domain.Black), pip(b, domain.White))
+}
+
+func countBlots(b *domain.Board, c int) int { return blotsIn(b, c, 0, 25) }
+func homePts(b *domain.Board, c int) int {
+	if c == domain.Black {
+		return anchors(b, c, 1, 6)
+	}
+	return anchors(b, c, 19, 24)
+}
+
+func main() {
+	dbPath := flag.String("db", "", "")
+	mod := flag.Int("mod", 50, "")
+	rem := flag.Int("rem", 7, "")
+	n := flag.Int("n", 15, "")
+	thr := flag.Int("thr", 50, "")
+	player := flag.String("player", "", "")
+	flag.Parse()
+	db, err := sql.Open("sqlite", "file:"+*dbPath+"?mode=ro")
+	if err != nil {
+		panic(err)
+	}
+	rows, err := db.Query(`SELECT p.id, p.state, COALESCE(p.decision_type,0), COALESCE(p.player_on_roll,0), COALESCE(p.dice_1,0), COALESCE(p.dice_2,0),
+		COALESCE(p.cube_value,1), COALESCE(p.cube_owner,0), COALESCE(p.score_1,0), COALESCE(p.score_2,0), COALESCE(p.match_length,0),
+		COALESCE(p.game_type,0), mv.decision_error_mp, COALESCE(mv.checker_move,''), CASE WHEN p.decision_type=0 THEN a.data END
+		FROM move mv JOIN position p ON p.id = mv.position_id JOIN analysis a ON a.position_id = p.id
+		JOIN game g ON g.id = mv.game_id JOIN match m ON m.id = g.match_id
+		WHERE mv.id % ? = ? AND mv.decision_error_mp >= ?
+		AND (? = '' OR (m.player1_name = ? AND mv.player = 1) OR (m.player2_name = ? AND mv.player = -1))`, *mod, *rem, *thr, *player, *player, *player)
+	if err != nil {
+		panic(err)
+	}
+	var all []*rec
+	for rows.Next() {
+		var id, errMP int64
+		var state string
+		var data []byte
+		var dt, por, d1, d2, cv, co, s1, s2, ml, gt int
+		var played string
+		if err := rows.Scan(&id, &state, &dt, &por, &d1, &d2, &cv, &co, &s1, &s2, &ml, &gt, &errMP, &played, &data); err != nil {
+			panic(err)
+		}
+		pos := engine.ReconstructPosition(id, state, dt, por, d1, d2, cv, co, s1, s2, 0, 0)
+		_ = 0
+		r := &rec{ml: ml, posID: id, pos: pos, stored: gt, errMP: errMP, played: played, theme: "none"}
+		r.gt = engine.ClassifyGameType(&pos)
+		r.b = pos.Board
+		if pos.PlayerOnRoll == domain.White {
+			r.b = mirror(&pos.Board)
+		}
+		r.rules = matching(&r.b)
+		r.score = fmt.Sprintf("%d-%d/%d", s1, s2, ml)
+		if dt == 1 {
+			r.kind = "cube"
+		} else {
+			r.kind = "checker"
+			if ana, err := engine.DecodeAnalysisFromStorage(data); err == nil && ana.CheckerAnalysis != nil && len(ana.CheckerAnalysis.Moves) > 0 {
+				ex := engine.ExplainChecker(&pos, &ana, played)
+				if ex.Theme != "" {
+					r.theme = ex.Theme
+				}
+				moves := ana.CheckerAnalysis.Moves
+				pm := engine.PlayedCandidate(&pos, moves, played)
+				var bm *domain.CheckerMove
+				be := math.Inf(1)
+				for i := range moves {
+					e := 0.0
+					if moves[i].EquityError != nil {
+						e = math.Abs(*moves[i].EquityError)
+					}
+					if e < be {
+						be, bm = e, &moves[i]
+					}
+				}
+				if pm != nil && bm != nil {
+					r.best = bm.Move
+					r.dWin = bm.PlayerWinChance - pm.PlayerWinChance
+					r.dGam = bm.PlayerGammonChance - pm.PlayerGammonChance
+					marks := engine.CandidateMarksHits(moves)
+					if pb, e1 := engine.ResolveBoard(&pos, pm.Move, marks[pm.AnalysisEngine]); e1 == nil {
+						if bb, e2 := engine.ResolveBoard(&pos, bm.Move, marks[bm.AnalysisEngine]); e2 == nil {
+							mv := pos.PlayerOnRoll
+							r.blots, r.bb = countBlots(&pb.Board, mv), countBlots(&bb.Board, mv)
+							r.pts, r.bp = homePts(&pb.Board, mv), homePts(&bb.Board, mv)
+						}
+					}
+				}
+			}
+		}
+		all = append(all, r)
+	}
+	fmt.Fprintf(os.Stderr, "errors sampled: %d\n", len(all))
+
+	// Distribution and stored/recomputed agreement.
+	byGT := map[string][]*rec{}
+	mismatch := 0
+	for _, r := range all {
+		if domain.GameType(r.stored) != r.gt {
+			mismatch++
+		}
+		byGT[r.gt.String()] = append(byGT[r.gt.String()], r)
+	}
+	fmt.Printf("## stored != recomputed game_type: %d / %d\n", mismatch, len(all))
+	keys := make([]string, 0, len(byGT))
+	for k := range byGT {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	fmt.Println("## game type distribution (errors)")
+	for _, k := range keys {
+		fmt.Printf("%-14s %6d %5.1f%%\n", k, len(byGT[k]), 100*float64(len(byGT[k]))/float64(len(all)))
+	}
+
+	// Proxies.
+	fmt.Println("## proxies")
+	for _, k := range keys {
+		l := byGT[k]
+		var a, bcount int
+		for _, r := range l {
+			b := &r.b
+			deficit := pip(b, domain.Black) - pip(b, domain.White)
+			switch k {
+			case "crunch":
+				if b.Bearoff[0] > 0 || onBoard(b, domain.Black) <= 6 {
+					a++
+				}
+				if b.Bearoff[0] >= 6 {
+					bcount++
+				}
+			case "blitz":
+				if b.Points[0].Checkers > 0 {
+					a++
+				}
+				if deficit > 0 { // attacker behind in race
+					bcount++
+				}
+			case "primevprime":
+				if realTrap(b) {
+					a++
+				}
+			case "holding", "mutualholding":
+				if deficit <= -10 {
+					a++
+				}
+			case "backgame":
+				if deficit < 40 {
+					a++
+				}
+			case "contact":
+				if b.Bearoff[0]+b.Bearoff[1] == 0 {
+					a++
+				}
+			}
+		}
+		fmt.Printf("%-14s n=%d a=%d b=%d\n", k, len(l), a, bcount)
+	}
+
+	// Overlaps of independent rules.
+	pair := map[string]int{}
+	multi := 0
+	for _, r := range all {
+		if len(r.rules) > 1 {
+			multi++
+		}
+		for i := 0; i < len(r.rules); i++ {
+			for j := i + 1; j < len(r.rules); j++ {
+				pair[r.rules[i]+"+"+r.rules[j]]++
+			}
+		}
+	}
+	fmt.Printf("## positions matching >1 rule: %d / %d\n", multi, len(all))
+	type kv struct {
+		k string
+		v int
+	}
+	var pl []kv
+	for k, v := range pair {
+		pl = append(pl, kv{k, v})
+	}
+	sort.Slice(pl, func(i, j int) bool { return pl[i].v > pl[j].v })
+	for _, p := range pl {
+		fmt.Printf("%-30s %d\n", p.k, p.v)
+	}
+
+	// Themes.
+	byTheme := map[string][]*rec{}
+	cubeN := 0
+	for _, r := range all {
+		if r.kind == "checker" {
+			byTheme[r.theme] = append(byTheme[r.theme], r)
+		} else {
+			cubeN++
+		}
+	}
+	fmt.Printf("## checker themes (cube errors: %d)\n", cubeN)
+	for _, t := range []string{"gammon", "blots", "point", "passive", "none"} {
+		l := byTheme[t]
+		var c1, c2, c3 int
+		for _, r := range l {
+			switch t {
+			case "gammon":
+				if r.dWin >= r.dGam { // move also loses at least as many wins: gammon is not the reason singled out
+					c1++
+				}
+				if isGammonless(r) {
+					c2++
+				}
+			case "point":
+				if r.bp-r.pts == 1 && r.blots-r.bb >= 1 {
+					c1++
+				}
+			}
+			if t == "gammon" {
+				if r.blots-r.bb >= 2 || r.bp > r.pts {
+					c3++
+				}
+			}
+		}
+		fmt.Printf("%-8s %6d  c1=%d c2=%d c3=%d\n", t, len(l), c1, c2, c3)
+	}
+	// Game type x theme family counts.
+	fam := map[string]int{}
+	for _, r := range all {
+		th := r.theme
+		if r.kind == "cube" {
+			th = "cube"
+		}
+		fam[r.gt.String()+"×"+th]++
+	}
+	ge5 := 0
+	for _, v := range fam {
+		if v >= 5 {
+			ge5++
+		}
+	}
+	fmt.Printf("## families: %d distinct, %d with >=5 errors\n", len(fam), ge5)
+	fmt.Println("## families (gametype x theme), checker themes; cube lumped")
+	var fl []kv
+	for k, v := range fam {
+		fl = append(fl, kv{k, v})
+	}
+	sort.Slice(fl, func(i, j int) bool { return fl[i].v > fl[j].v })
+	for _, p := range fl {
+		fmt.Printf("%-30s %d\n", p.k, p.v)
+	}
+
+	// Samples.
+	rng := rand.New(rand.NewSource(20261203))
+	fmt.Println("## SAMPLES game type")
+	for _, k := range keys {
+		l := byGT[k]
+		rng.Shuffle(len(l), func(i, j int) { l[i], l[j] = l[j], l[i] })
+		fmt.Printf("### %s\n", k)
+		for i := 0; i < *n && i < len(l); i++ {
+			r := l[i]
+			fmt.Printf("%s.%d id=%d %s %s rules=%v\n", k, i+1, r.posID, diagram(&r.b), r.score, r.rules)
+		}
+	}
+	fmt.Println("## SAMPLES theme")
+	for _, t := range []string{"gammon", "blots", "point", "passive"} {
+		l := byTheme[t]
+		rng.Shuffle(len(l), func(i, j int) { l[i], l[j] = l[j], l[i] })
+		fmt.Printf("### %s\n", t)
+		for i := 0; i < *n && i < len(l); i++ {
+			r := l[i]
+			fmt.Printf("%s.%d id=%d %s dice=%d%d %s err=%d played=%q best=%q blots %d/%d pts %d/%d dWin=%.1f dGam=%.1f\n",
+				t, i+1, r.posID, diagram(&r.b), r.pos.Dice[0], r.pos.Dice[1], r.score, r.errMP, r.played, r.best, r.blots, r.bb, r.pts, r.bp, r.dWin, r.dGam)
+		}
+	}
+}
+
+// isGammonless: post-Crawford trailer, or DMP — gammons that cannot change
+// the match for the mover (rough: the mover needs one point, or the match is
+// 1-away/1-away).
+func isGammonless(r *rec) bool {
+	a := r.pos.Score[r.pos.PlayerOnRoll]
+	return a >= 0 && a <= 1
+}

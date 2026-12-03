@@ -1,0 +1,338 @@
+## stored != recomputed game_type: 0 / 16657
+## game type distribution (errors)
+acepoint          567   3.4%
+backgame          527   3.2%
+bearin             68   0.4%
+blitz            4430  26.6%
+contact          7643  45.9%
+crunch            159   1.0%
+holding          1747  10.5%
+mutualholding     723   4.3%
+primevprime       472   2.8%
+race              321   1.9%
+## proxies
+acepoint       n=567 a=0 b=0
+backgame       n=527 a=150 b=0
+bearin         n=68 a=0 b=0
+blitz          n=4430 a=1771 b=1701
+contact        n=7643 a=7500 b=0
+crunch         n=159 a=89 b=45
+holding        n=1747 a=249 b=0
+mutualholding  n=723 a=216 b=0
+primevprime    n=472 a=193 b=0
+race           n=321 a=0 b=0
+## positions matching >1 rule: 2078 / 16657
+blitz+holding                  1007
+blitz+primevprime              393
+backgame+holding               319
+primevprime+holding            135
+acepoint+blitz                 121
+backgame+blitz                 118
+blitz+mutualholding            101
+crunch+blitz                   59
+backgame+mutualholding         53
+acepoint+primevprime           48
+bearin+blitz                   24
+backgame+primevprime           23
+acepoint+holding               22
+primevprime+mutualholding      10
+bearin+primevprime             10
+crunch+holding                 7
+bearin+crunch                  7
+crunch+backgame                3
+crunch+acepoint                3
+crunch+primevprime             2
+crunch+mutualholding           1
+acepoint+mutualholding         1
+## checker themes (cube errors: 4228)
+gammon     1919  c1=387 c2=96 c3=520
+blots      1136  c1=0 c2=0 c3=0
+point       715  c1=250 c2=0 c3=0
+passive    1632  c1=0 c2=0 c3=0
+none       7027  c1=0 c2=0 c3=0
+## families: 58 distinct, 52 with >=5 errors
+## families (gametype x theme), checker themes; cube lumped
+contact×none                   3632
+contact×cube                   1661
+blitz×cube                     1493
+blitz×none                     1370
+blitz×gammon                   874
+holding×none                   754
+contact×passive                736
+contact×gammon                 677
+contact×blots                  524
+mutualholding×none             414
+contact×point                  413
+holding×cube                   360
+blitz×passive                  350
+backgame×none                  288
+acepoint×none                  282
+race×cube                      270
+blitz×blots                    268
+holding×passive                203
+holding×gammon                 193
+primevprime×none               172
+primevprime×cube               152
+holding×blots                  143
+holding×point                  94
+backgame×passive               93
+acepoint×passive               91
+acepoint×cube                  86
+mutualholding×passive          84
+blitz×point                    75
+crunch×cube                    75
+backgame×cube                  65
+mutualholding×blots            61
+primevprime×passive            61
+mutualholding×gammon           59
+acepoint×blots                 55
+mutualholding×cube             54
+crunch×none                    51
+mutualholding×point            51
+backgame×blots                 45
+race×none                      35
+primevprime×gammon             32
+primevprime×blots              30
+acepoint×point                 30
+bearin×none                    29
+primevprime×point              25
+bearin×gammon                  24
+acepoint×gammon                23
+backgame×point                 18
+backgame×gammon                18
+crunch×gammon                  18
+bearin×cube                    12
+race×passive                   11
+crunch×blots                   8
+crunch×point                   4
+crunch×passive                 3
+bearin×point                   3
+race×blots                     2
+race×point                     2
+race×gammon                    1
+## SAMPLES game type
+### acepoint
+acepoint.1 id=5570057 X[bar:1 24:2 22:1 13:3 9:1 8:3 6:4 off0] O[24:1 21:1 20:1 13:2 11:1 10:1 8:3 6:5 off0] pips X191 O166 2-3/0 rules=[acepoint]
+acepoint.2 id=6537007 X[24:2 16:1 13:3 7:2 6:5 2:2 off0] O[24:1 13:2 8:2 7:4 6:5 5:1 off0] pips X151 O129 4-4/0 rules=[acepoint]
+acepoint.3 id=12187557 X[24:2 9:2 8:2 7:2 6:2 5:3 1:2 off0] O[23:1 9:1 7:2 6:3 5:2 4:2 3:2 2:2 off0] pips X125 O92 3-4/0 rules=[acepoint blitz primevprime]
+acepoint.4 id=9981607 X[24:2 13:3 11:1 9:1 8:2 6:4 5:2 off0] O[24:1 13:2 8:2 6:4 5:3 4:3 off0] pips X157 O117 7-7/0 rules=[acepoint]
+acepoint.5 id=3713307 X[bar:1 24:2 23:1 13:3 8:5 6:3 off0] O[23:1 22:1 13:2 10:2 8:1 6:3 5:2 3:3 off0] pips X193 O136 8-7/0 rules=[acepoint]
+acepoint.6 id=5135107 X[24:2 13:3 11:1 9:2 7:2 6:2 5:3 off0] O[23:1 22:1 13:2 8:1 7:2 6:4 5:2 3:2 off0] pips X157 O133 3-2/0 rules=[acepoint]
+acepoint.7 id=8455807 X[24:2 13:3 8:2 7:3 6:5 off0] O[24:2 7:6 6:3 5:2 3:2 off0] pips X154 O124 5-2/0 rules=[acepoint]
+acepoint.8 id=9591757 X[bar:1 24:2 13:4 8:2 6:3 5:3 off0] O[24:1 15:1 10:2 8:2 7:2 6:5 5:2 off0] pips X174 O129 10-11/0 rules=[acepoint]
+acepoint.9 id=3453207 X[bar:1 24:2 13:3 8:3 6:4 5:2 off0] O[13:5 11:1 10:1 8:2 6:4 5:2 off0] pips X170 O136 7-4/0 rules=[acepoint]
+acepoint.10 id=7264907 X[bar:1 24:3 13:1 11:1 9:1 7:3 6:3 5:2 off0] O[24:1 17:1 13:3 8:3 6:4 4:1 3:2 off0] pips X179 O138 5-3/0 rules=[acepoint]
+acepoint.11 id=15351757 X[24:2 13:3 10:1 9:1 8:2 6:4 4:2 off0] O[24:1 13:3 8:2 7:2 6:5 5:2 off0] pips X154 O133 3-3/0 rules=[acepoint]
+acepoint.12 id=12861007 X[24:2 22:1 18:1 13:2 8:2 6:2 4:3 3:2 off0] O[18:3 14:1 6:2 5:3 4:2 2:4 off0] pips X160 O111 6-3/0 rules=[acepoint]
+acepoint.13 id=7889407 X[24:6 8:1 6:2 5:2 3:3 2:1 off0] O[7:2 6:3 5:3 4:3 3:2 2:2 off0] pips X185 O69 4-8/0 rules=[acepoint]
+acepoint.14 id=13908757 X[24:2 11:2 8:3 7:2 6:2 5:2 3:2 off0] O[24:1 23:1 6:3 5:3 4:3 3:4 off0] pips X136 O104 9-9/0 rules=[acepoint blitz primevprime]
+acepoint.15 id=7871557 X[24:2 18:2 13:3 8:3 7:1 6:2 4:2 off0] O[16:2 10:3 9:1 8:2 6:5 2:2 off0] pips X174 O121 6-9/0 rules=[acepoint holding]
+### backgame
+backgame.1 id=11572357 X[24:2 21:2 20:2 18:2 15:1 8:1 6:3 3:2 off0] O[16:2 13:3 8:3 6:4 3:2 2:1 off0] pips X213 O127 9-4/0 rules=[backgame holding]
+backgame.2 id=8534507 X[24:2 20:2 18:2 6:4 4:2 3:1 2:2 off0] O[20:2 14:1 8:3 6:3 4:2 3:4 off0] pips X163 O116 5-2/0 rules=[backgame mutualholding]
+backgame.3 id=6296607 X[24:2 22:2 13:2 10:1 7:2 6:2 5:2 4:2 off0] O[23:1 13:2 10:2 8:3 6:4 4:3 off0] pips X172 O129 5-8/0 rules=[backgame blitz]
+backgame.4 id=899657 X[24:2 21:3 8:1 7:1 6:2 5:2 4:2 3:2 off0] O[24:1 11:2 8:2 6:4 3:3 2:3 off0] pips X162 O101 5-7/0 rules=[backgame blitz holding]
+backgame.5 id=14666657 X[bar:1 23:2 20:2 10:1 8:1 6:2 5:2 4:2 3:2 off0] O[23:1 8:3 7:4 6:4 3:2 1:1 off0] pips X165 O106 5-6/0 rules=[backgame blitz holding]
+backgame.6 id=7879057 X[24:3 21:2 12:2 6:2 5:2 4:2 3:2 off0] O[23:1 12:1 9:2 8:2 7:2 6:5 2:2 off0] pips X174 O117 5-7/0 rules=[backgame blitz primevprime holding]
+backgame.7 id=4749507 X[22:2 20:2 15:1 14:1 13:1 6:2 4:4 1:2 off0] O[20:1 9:2 8:2 7:2 6:2 4:2 2:3 1:1 off0] pips X156 O95 7-8/0 rules=[backgame blitz holding]
+backgame.8 id=13371057 X[24:2 21:2 8:2 7:1 6:3 5:2 4:2 3:1 off0] O[8:3 7:3 6:5 5:2 2:2 off0] pips X152 O89 7-7/0 rules=[backgame holding]
+backgame.9 id=15799307 X[22:3 21:4 20:1 12:1 6:2 5:2 4:2 off0] O[6:5 2:4 1:3 off3] pips X212 O41 7-7/0 rules=[backgame holding]
+backgame.10 id=15450357 X[24:2 22:2 13:3 7:3 6:3 5:2 off0] O[16:2 13:1 9:3 7:2 6:5 4:2 off0] pips X180 O124 6-2/0 rules=[backgame]
+backgame.11 id=11238307 X[24:2 20:2 13:1 11:1 7:2 6:3 4:3 2:1 off0] O[22:1 20:3 13:2 8:1 6:2 4:2 3:2 2:2 off0] pips X158 O146 9-3/0 rules=[backgame mutualholding]
+backgame.12 id=13055307 X[22:2 20:4 7:1 6:2 5:3 4:2 3:1 off0] O[13:1 8:2 7:4 6:5 4:3 off0] pips X169 O99 9-8/0 rules=[backgame holding]
+backgame.13 id=9735807 X[23:2 22:2 7:1 6:2 5:2 4:3 3:1 2:2 off0] O[13:1 8:2 7:3 6:3 5:3 4:3 off0] pips X138 O95 0-2/0 rules=[backgame]
+backgame.14 id=7111557 X[24:2 23:2 13:1 8:4 6:5 3:1 off0] O[bar:1 23:2 13:3 8:2 6:3 5:2 4:2 off0] pips X172 O162 7-5/0 rules=[backgame]
+backgame.15 id=14801657 X[23:2 20:2 8:1 6:2 5:2 4:2 3:3 2:1 off0] O[8:4 6:3 4:6 1:2 off0] pips X135 O76 8-3/0 rules=[backgame holding]
+### bearin
+bearin.1 id=12176657 X[4:3 3:5 2:7 off0] O[24:2 9:1 6:2 5:2 4:2 3:4 2:2 off0] pips X41 O103 4-11/0 rules=[bearin]
+bearin.2 id=7923857 X[4:7 3:5 2:3 off0] O[24:4 13:1 4:2 3:2 2:4 1:2 off0] pips X49 O133 8-7/0 rules=[bearin]
+bearin.3 id=1562707 X[5:3 4:3 3:4 off5] O[24:2 11:1 8:1 5:1 2:3 1:7 off0] pips X39 O85 11-4/0 rules=[bearin]
+bearin.4 id=15564007 X[6:4 5:4 3:3 2:2 1:2 off0] O[21:3 18:1 9:2 8:2 6:2 5:2 4:3 off0] pips X59 O149 9-6/0 rules=[bearin]
+bearin.5 id=14003407 X[5:2 4:2 3:3 off8] O[24:2 23:1 19:1 8:1 6:2 5:2 4:2 3:2 2:2 off0] pips X27 O138 5-1/0 rules=[bearin blitz]
+bearin.6 id=1512257 X[6:2 4:3 3:4 2:3 off3] O[24:4 13:1 10:1 8:2 6:3 5:2 3:2 off0] pips X42 O169 5-3/0 rules=[bearin]
+bearin.7 id=424957 X[6:3 4:2 3:8 off2] O[24:2 20:1 10:1 6:2 5:2 4:2 3:3 2:2 off0] pips X50 O121 6-9/0 rules=[bearin blitz]
+bearin.8 id=2565207 X[6:2 5:2 4:5 3:3 off3] O[24:2 23:3 5:2 4:2 3:2 2:3 1:1 off0] pips X51 O148 2-5/0 rules=[bearin primevprime]
+bearin.9 id=13619507 X[3:2 2:2 1:3 off8] O[bar:2 20:4 8:2 7:1 6:2 4:2 1:2 off0] pips X13 O175 8-9/0 rules=[bearin crunch blitz]
+bearin.10 id=366707 X[6:5 5:4 2:4 1:2 off0] O[21:3 13:2 8:1 6:2 5:3 4:2 3:2 off0] pips X60 O138 4-5/0 rules=[bearin]
+bearin.11 id=1553907 X[6:3 5:4 4:2 3:6 off0] O[23:2 3:2 2:3 1:8 off0] pips X64 O66 4-6/0 rules=[bearin]
+bearin.12 id=4430907 X[5:2 4:3 3:6 off4] O[24:2 18:1 15:1 12:1 6:2 5:2 4:2 3:2 2:2 off0] pips X40 O133 7-7/0 rules=[bearin]
+bearin.13 id=15266157 X[6:4 5:4 4:2 2:3 1:2 off0] O[22:2 6:1 5:2 4:2 3:3 2:3 1:2 off0] pips X60 O85 9-9/0 rules=[bearin]
+bearin.14 id=15155157 X[6:3 5:5 3:2 2:3 off2] O[24:2 21:3 9:1 6:2 5:2 4:2 3:1 2:2 off0] pips X55 O157 12-12/0 rules=[bearin]
+bearin.15 id=1791907 X[5:3 4:5 2:3 off4] O[24:2 22:2 8:1 7:2 6:3 5:2 4:2 2:1 off0] pips X41 O152 5-1/0 rules=[bearin]
+### blitz
+blitz.1 id=7182807 X[bar:2 13:4 8:3 6:2 5:2 4:2 off0] O[24:1 23:1 13:2 10:1 6:4 5:2 3:3 1:1 off0] pips X156 O127 9-7/0 rules=[blitz]
+blitz.2 id=13352707 X[bar:1 13:2 11:1 6:2 5:2 4:3 3:2 1:2 off0] O[23:1 13:2 10:1 8:2 7:3 6:5 5:1 off0] pips X104 O131 4-3/0 rules=[blitz]
+blitz.3 id=10801957 X[24:2 13:3 7:3 6:3 5:2 3:2 off0] O[24:1 23:1 13:4 8:2 6:3 3:2 2:2 off0] pips X142 O143 4-11/0 rules=[blitz]
+blitz.4 id=11277157 X[bar:1 20:2 13:4 7:2 6:2 4:2 2:2 off0] O[20:1 13:2 11:1 8:2 7:1 6:2 4:2 3:2 2:2 off0] pips X155 O110 10-11/0 rules=[blitz holding]
+blitz.5 id=10111057 X[13:3 12:2 8:3 6:3 3:2 1:2 off0] O[bar:1 21:2 20:2 8:3 6:4 5:1 3:2 off0] pips X113 O166 2-9/0 rules=[blitz]
+blitz.6 id=15807607 X[21:1 15:1 14:2 11:2 10:1 7:2 6:2 5:2 2:2 off0] O[bar:1 24:2 22:3 21:3 17:2 6:2 5:2 off0] pips X136 O258 7-3/0 rules=[blitz]
+blitz.7 id=10801357 X[18:2 13:3 11:2 8:2 6:2 5:2 4:2 off0] O[22:1 13:2 10:2 8:3 6:4 5:2 4:1 off0] pips X143 O130 5-9/0 rules=[blitz holding]
+blitz.8 id=521807 X[bar:1 24:2 13:5 6:3 4:2 3:2 off0] O[24:1 13:5 10:1 8:3 6:5 off0] pips X170 O153 9-8/0 rules=[blitz]
+blitz.9 id=9315657 X[22:1 14:2 13:4 8:1 6:2 4:2 3:1 2:2 off0] O[bar:1 24:2 20:4 13:2 8:2 7:1 6:3 off0] pips X137 O220 6-4/0 rules=[blitz]
+blitz.10 id=13801207 X[11:2 7:3 6:2 5:2 3:3 2:2 1:1 off0] O[21:1 13:1 10:1 9:1 6:4 5:1 4:2 2:4 off0] pips X79 O98 2-4/0 rules=[blitz]
+blitz.11 id=8757957 X[21:3 13:2 8:2 6:2 5:2 4:2 3:2 off0] O[24:1 13:3 8:4 6:3 3:3 2:1 off0] pips X141 O124 3-2/0 rules=[blitz holding]
+blitz.12 id=9403707 X[22:1 21:1 13:4 11:1 8:1 6:3 3:2 1:2 off0] O[bar:1 21:1 13:3 8:3 7:2 6:4 1:1 off0] pips X140 O148 11-10/0 rules=[blitz]
+blitz.13 id=9161457 X[22:1 13:3 8:1 6:4 4:2 3:2 1:2 off0] O[bar:1 20:1 14:2 6:2 5:3 4:2 2:2 1:2 off0] pips X109 O114 7-6/0 rules=[blitz]
+blitz.14 id=2447307 X[21:1 20:2 13:2 9:2 6:3 5:2 4:2 3:1 off0] O[24:1 23:2 10:3 8:3 7:2 6:4 off0] pips X144 O162 7-7/0 rules=[blitz holding]
+blitz.15 id=1381807 X[18:2 13:2 8:2 7:1 6:2 5:2 4:2 1:2 off0] O[bar:1 22:1 13:3 11:2 8:3 6:4 5:1 off0] pips X117 O161 9-4/0 rules=[blitz holding]
+### contact
+contact.1 id=12159907 X[14:1 13:3 10:2 6:3 4:2 3:2 2:2 off0] O[13:3 7:3 6:2 5:2 4:3 1:2 off0] pips X109 O96 15-11/0 rules=[]
+contact.2 id=15381807 X[24:2 13:3 8:5 6:3 5:2 off0] O[24:1 21:2 13:4 8:1 7:2 6:3 5:2 off0] pips X155 O168 2-3/0 rules=[]
+contact.3 id=7315857 X[bar:1 24:1 23:1 13:4 8:2 6:4 4:2 off0] O[24:1 16:1 13:5 8:2 6:4 4:2 off0] pips X172 O153 7-6/0 rules=[]
+contact.4 id=2378807 X[bar:1 22:2 11:2 8:3 6:3 3:2 1:2 off0] O[20:2 15:1 12:1 10:1 9:3 8:2 6:3 2:2 off0] pips X141 O142 7-5/0 rules=[]
+contact.5 id=7694057 X[10:2 9:2 8:2 7:2 6:3 5:3 3:1 off0] O[21:3 3:5 2:4 1:3 off0] pips X104 O89 2-3/0 rules=[]
+contact.6 id=15171707 X[23:2 13:2 9:2 8:3 6:4 4:2 off0] O[15:1 13:5 8:2 6:3 5:2 4:2 off0] pips X146 O132 5-6/0 rules=[]
+contact.7 id=13121807 X[24:1 13:2 11:2 8:3 7:2 6:3 4:2 off0] O[22:2 20:2 9:1 8:2 7:2 6:2 5:2 4:2 off0] pips X136 O153 5-13/0 rules=[]
+contact.8 id=4375757 X[16:1 13:2 10:2 8:3 6:3 5:2 4:2 off0] O[18:1 8:1 6:2 5:2 4:5 1:4 off0] pips X122 O72 9-9/0 rules=[]
+contact.9 id=8074407 X[12:1 8:3 6:3 4:3 2:3 1:2 off0] O[20:2 7:2 6:3 5:2 4:2 3:2 2:2 off0] pips X74 O100 3-6/0 rules=[]
+contact.10 id=13679457 X[bar:1 24:1 13:3 8:3 6:4 5:3 off0] O[24:1 23:1 13:4 8:2 7:1 6:3 5:2 4:1 off0] pips X151 O154 9-3/0 rules=[]
+contact.11 id=2348657 X[bar:1 13:2 8:5 7:2 6:5 off0] O[24:1 22:1 13:2 10:1 8:1 6:3 3:2 2:2 1:2 off0] pips X135 O120 2-4/0 rules=[]
+contact.12 id=7167507 X[24:1 14:1 13:4 8:2 6:5 4:2 off0] O[24:1 13:4 10:1 8:2 6:3 5:2 4:2 off0] pips X144 O138 7-7/0 rules=[]
+contact.13 id=835507 X[23:2 8:1 6:2 5:2 4:3 3:2 2:2 1:1 off0] O[6:4 3:2 1:4 off5] pips X99 O34 8-5/0 rules=[]
+contact.14 id=1980657 X[20:1 13:5 8:4 6:5 off0] O[20:2 13:4 8:3 6:4 4:2 off0] pips X147 O148 7-7/0 rules=[]
+contact.15 id=11750557 X[24:1 23:1 13:3 8:2 7:3 6:3 5:2 off0] O[13:3 11:1 9:3 8:3 6:5 off0] pips X151 O131 9-9/0 rules=[]
+### crunch
+crunch.1 id=6872207 X[8:2 7:1 6:2 4:1 2:5 1:4 off0] O[bar:1 22:2 12:1 6:2 5:2 4:3 3:2 1:2 off0] pips X53 O123 6-10/0 rules=[crunch blitz]
+crunch.2 id=6835607 X[bar:1 4:3 3:2 2:2 1:3 off4] O[4:4 3:3 2:4 1:4 off0] pips X50 O37 6-7/0 rules=[crunch]
+crunch.3 id=13562407 X[9:1 8:1 5:3 2:3 1:7 off0] O[bar:1 15:2 6:3 5:3 4:2 3:2 2:2 off0] pips X45 O106 5-8/0 rules=[crunch blitz]
+crunch.4 id=12934507 X[21:4 2:3 1:8 off0] O[9:2 8:2 7:2 6:2 5:3 3:1 2:2 1:1 off0] pips X98 O83 1-7/0 rules=[crunch holding]
+crunch.5 id=11588257 X[16:2 6:2 4:1 2:4 1:6 off0] O[20:1 16:1 7:1 6:2 5:1 4:2 3:2 2:3 1:2 off0] pips X62 O82 8-4/0 rules=[crunch blitz]
+crunch.6 id=16494007 X[bar:1 2:2 1:4 off8] O[22:1 18:1 14:1 13:3 8:3 7:1 6:4 5:1 off0] pips X33 O153 7-5/0 rules=[crunch]
+crunch.7 id=11197857 X[bar:1 20:3 3:1 2:3 1:7 off0] O[17:1 11:2 10:1 8:2 7:2 6:3 4:1 3:1 1:2 off0] pips X101 O106 9-9/0 rules=[crunch holding]
+crunch.8 id=10587907 X[15:1 4:2 3:2 2:2 off8] O[15:2 14:2 11:1 6:1 1:9 off0] pips X33 O84 7-4/0 rules=[crunch]
+crunch.9 id=12870357 X[17:1 13:1 5:2 2:5 1:6 off0] O[bar:1 22:1 21:5 11:2 6:2 5:2 3:2 off0] pips X56 O202 7-5/0 rules=[crunch blitz]
+crunch.10 id=7289107 X[19:1 5:1 1:7 off6] O[17:1 10:1 3:2 2:2 1:9 off0] pips X31 O46 8-11/0 rules=[crunch]
+crunch.11 id=13256607 X[23:2 20:2 12:1 10:1 2:3 1:6 off0] O[7:1 6:3 4:6 3:1 1:4 off0] pips X120 O56 8-7/0 rules=[crunch backgame holding]
+crunch.12 id=10518357 X[bar:1 4:1 3:3 2:5 off5] O[24:1 16:1 3:2 2:2 1:9 off0] pips X48 O59 2-7/0 rules=[crunch]
+crunch.13 id=3203557 X[9:1 2:11 off3] O[24:1 22:1 21:2 20:1 19:2 17:1 13:1 4:2 3:2 2:2 off0] pips X31 O194 7-6/0 rules=[crunch]
+crunch.14 id=12442657 X[4:2 3:3 2:2 1:3 off5] O[bar:1 4:3 3:2 2:4 1:5 off0] pips X24 O56 7-5/0 rules=[crunch blitz]
+crunch.15 id=4251957 X[24:1 23:1 3:2 2:5 1:6 off0] O[17:1 7:2 6:4 5:3 4:2 3:3 off0] pips X69 O87 6-2/0 rules=[crunch]
+### holding
+holding.1 id=13874507 X[21:3 13:2 9:2 8:2 6:2 3:1 2:1 1:2 off0] O[21:1 11:1 8:2 7:2 6:3 3:3 2:2 1:1 off0] pips X142 O94 3-4/0 rules=[holding]
+holding.2 id=12411357 X[21:2 10:1 7:2 6:2 5:2 4:2 3:2 1:2 off0] O[11:2 8:5 7:3 6:4 2:1 off0] pips X104 O109 4-3/0 rules=[holding]
+holding.3 id=16386907 X[23:1 21:2 13:4 8:1 6:4 5:2 3:1 off0] O[bar:1 24:1 13:3 8:2 6:4 5:2 3:2 off0] pips X162 O144 4-2/0 rules=[holding]
+holding.4 id=4351007 X[20:2 13:3 9:1 8:3 6:4 5:2 off0] O[24:1 13:5 8:3 6:4 3:2 off0] pips X146 O143 3-2/0 rules=[holding]
+holding.5 id=5333707 X[24:1 20:2 13:2 8:2 7:2 6:2 5:2 4:2 off0] O[13:2 9:4 6:4 4:2 3:1 2:2 off0] pips X150 O101 11-9/0 rules=[holding]
+holding.6 id=12662607 X[21:2 13:3 8:2 7:2 6:3 5:3 off0] O[24:1 13:3 10:1 9:2 8:3 6:5 off0] pips X144 O145 5-6/0 rules=[holding]
+holding.7 id=14037007 X[23:1 18:2 6:2 5:2 4:3 3:2 2:2 1:1 off0] O[11:2 8:3 6:2 5:2 4:5 1:1 off0] pips X104 O89 6-7/0 rules=[holding]
+holding.8 id=5607107 X[21:2 20:1 10:1 9:3 6:2 5:2 4:2 2:2 off0] O[17:1 13:3 8:3 7:3 6:4 2:1 off0] pips X133 O127 11-4/0 rules=[holding]
+holding.9 id=6731307 X[18:2 10:1 9:1 7:3 6:3 5:3 3:2 off0] O[17:1 13:4 8:4 6:3 5:2 4:1 off0] pips X115 O133 9-7/0 rules=[holding]
+holding.10 id=13355457 X[21:2 10:1 8:1 7:1 6:3 5:1 4:2 3:2 2:1 1:1 off0] O[13:3 11:1 8:3 6:3 5:3 3:1 2:1 off0] pips X107 O112 5-4/0 rules=[holding]
+holding.11 id=11924757 X[23:1 21:3 13:2 11:1 8:3 6:5 off0] O[bar:1 24:1 13:5 10:1 6:3 5:2 3:2 off0] pips X177 O158 5-3/0 rules=[holding]
+holding.12 id=14869407 X[22:1 21:2 13:3 9:1 8:2 7:1 6:2 5:1 3:2 off0] O[15:2 13:4 8:3 6:5 2:1 off0] pips X158 O138 15-12/0 rules=[holding]
+holding.13 id=12988607 X[21:1 18:2 13:4 8:4 6:2 2:2 off0] O[20:1 13:5 11:2 8:3 6:4 off0] pips X157 O155 6-6/0 rules=[holding]
+holding.14 id=5463557 X[21:2 11:3 8:3 7:2 6:3 4:2 off0] O[24:1 23:1 13:1 11:2 8:4 6:4 5:2 off0] pips X139 O148 4-6/0 rules=[holding]
+holding.15 id=14851857 X[18:2 13:3 8:2 7:3 6:2 5:3 off0] O[24:1 13:4 8:4 6:5 4:1 off0] pips X139 O142 4-3/0 rules=[holding]
+### mutualholding
+mutualholding.1 id=7649357 X[21:2 13:3 11:1 10:2 8:3 6:4 off0] O[23:1 20:2 13:3 8:4 6:5 off0] pips X160 O164 16-16/0 rules=[mutualholding]
+mutualholding.2 id=6878257 X[20:2 13:3 8:4 6:3 5:2 1:1 off0] O[18:2 13:2 8:2 7:2 6:5 4:1 3:1 off0] pips X140 O129 11-11/0 rules=[mutualholding]
+mutualholding.3 id=2473607 X[bar:1 18:2 13:1 8:2 6:3 5:2 2:2 1:2 off0] O[21:2 11:1 6:2 5:2 4:5 3:2 2:1 off0] pips X124 O103 11-2/0 rules=[mutualholding]
+mutualholding.4 id=12945207 X[18:3 8:2 7:2 6:2 5:3 3:3 off0] O[21:3 13:2 10:2 6:2 4:1 3:2 2:2 1:1 off0] pips X120 O136 7-7/0 rules=[mutualholding]
+mutualholding.5 id=2628057 X[23:1 21:2 13:3 8:3 6:3 5:2 2:1 off0] O[21:2 18:2 13:1 8:2 7:2 6:5 5:1 off0] pips X158 O156 3-3/0 rules=[mutualholding]
+mutualholding.6 id=6135857 X[20:2 13:4 11:1 8:4 6:2 4:2 off0] O[22:1 20:2 13:4 7:4 6:4 off0] pips X155 O166 7-5/0 rules=[mutualholding]
+mutualholding.7 id=2809007 X[20:2 13:2 7:3 6:4 5:3 3:1 off0] O[21:2 13:2 10:1 8:3 6:2 4:2 3:1 1:2 off0] pips X129 O127 7-7/0 rules=[mutualholding]
+mutualholding.8 id=4063257 X[23:1 20:2 15:1 11:2 8:2 6:3 5:2 1:2 off0] O[18:2 8:3 7:4 6:3 4:2 1:1 off0] pips X146 O115 9-4/0 rules=[mutualholding]
+mutualholding.9 id=14807357 X[20:2 10:2 8:2 6:2 3:2 2:3 1:2 off0] O[20:2 18:2 10:3 6:3 4:3 3:2 off0] pips X102 O142 3-7/0 rules=[mutualholding]
+mutualholding.10 id=13626307 X[22:1 21:2 13:3 8:4 6:5 off0] O[18:2 13:3 9:2 8:3 6:3 5:2 off0] pips X165 O145 7-1/0 rules=[mutualholding]
+mutualholding.11 id=3586907 X[bar:1 23:1 20:2 9:3 8:3 6:3 4:2 off0] O[24:1 20:2 18:1 13:2 11:1 8:2 6:2 4:2 3:2 off0] pips X165 O161 9-11/0 rules=[mutualholding]
+mutualholding.12 id=4757507 X[18:2 17:2 7:3 6:6 2:1 1:1 off0] O[21:1 20:2 15:1 13:2 10:2 9:2 6:3 5:2 off0] pips X130 O168 9-9/0 rules=[mutualholding]
+mutualholding.13 id=12676357 X[bar:1 21:2 13:4 8:3 6:3 4:1 3:1 off0] O[20:2 16:1 13:3 6:2 5:2 3:2 2:1 1:2 off0] pips X168 O127 9-13/0 rules=[mutualholding]
+mutualholding.14 id=6367707 X[21:2 15:1 9:2 8:3 6:3 5:2 1:2 off0] O[21:3 13:2 9:3 8:2 6:2 3:1 2:2 off0] pips X129 O151 8-7/0 rules=[mutualholding]
+mutualholding.15 id=4288407 X[20:2 13:2 8:3 6:2 5:2 4:3 2:1 off0] O[18:2 13:2 9:2 8:2 6:3 4:2 3:1 2:1 off0] pips X126 O127 7-7/0 rules=[mutualholding]
+### primevprime
+primevprime.1 id=14688507 X[13:1 11:1 8:3 7:3 6:3 5:2 1:2 off0] O[22:2 7:1 6:3 5:3 4:2 3:2 2:2 off0] pips X99 O102 4-4/0 rules=[primevprime]
+primevprime.2 id=4327357 X[23:2 17:1 13:2 6:2 5:2 4:2 3:2 2:2 off0] O[16:1 7:2 6:2 5:3 4:3 3:2 1:2 off0] pips X129 O77 5-8/0 rules=[primevprime]
+primevprime.3 id=11875757 X[24:1 18:2 6:2 5:3 4:2 3:2 2:2 1:1 off0] O[8:2 6:2 5:2 4:2 3:3 2:4 off0] pips X106 O63 10-7/0 rules=[primevprime holding]
+primevprime.4 id=16328807 X[23:1 7:2 4:4 3:3 2:3 1:2 off0] O[20:3 14:1 7:2 6:2 5:3 4:2 3:2 off0] pips X70 O129 18-16/0 rules=[primevprime]
+primevprime.5 id=8466657 X[22:1 21:2 13:2 8:3 7:3 6:2 5:2 off0] O[24:1 13:2 11:1 8:3 7:2 6:2 5:2 2:2 off0] pips X157 O125 11-1/0 rules=[primevprime holding]
+primevprime.6 id=126657 X[18:2 16:2 6:2 5:3 4:3 3:2 1:1 off0] O[18:1 8:2 6:2 4:3 3:2 2:2 1:3 off0] pips X114 O71 8-3/0 rules=[primevprime holding]
+primevprime.7 id=3791657 X[24:2 7:2 6:2 5:3 4:3 3:3 off0] O[24:2 6:3 5:3 4:2 3:3 2:2 off0] pips X110 O102 3-2/0 rules=[primevprime]
+primevprime.8 id=10574307 X[22:1 13:2 10:2 8:2 7:2 6:4 5:2 off0] O[21:2 16:1 9:2 8:2 7:2 6:3 5:2 4:1 off0] pips X132 O138 1-3/0 rules=[primevprime]
+primevprime.9 id=10441707 X[16:2 6:1 5:1 4:3 3:2 2:2 1:4 off0] O[13:2 6:2 5:2 4:2 3:2 2:3 1:2 off0] pips X69 O70 6-10/0 rules=[primevprime]
+primevprime.10 id=3093807 X[18:1 13:3 9:1 7:2 6:2 5:2 4:2 2:2 off0] O[24:2 13:2 9:1 8:2 6:2 5:2 4:2 3:2 off0] pips X114 O135 7-2/0 rules=[primevprime]
+primevprime.11 id=3690857 X[13:2 8:3 7:2 6:2 5:3 2:1 1:2 off0] O[21:2 15:1 6:2 5:1 4:2 3:3 2:2 1:2 off0] pips X95 O97 5-2/0 rules=[primevprime]
+primevprime.12 id=1768007 X[16:2 4:3 3:2 2:4 1:4 off0] O[14:2 13:1 8:1 4:2 3:2 2:3 1:4 off0] pips X62 O73 11-10/0 rules=[primevprime]
+primevprime.13 id=15019357 X[17:2 13:2 6:2 5:2 4:2 3:3 2:2 off0] O[15:2 7:1 6:2 4:2 3:2 2:3 1:3 off0] pips X103 O72 3-10/0 rules=[primevprime]
+primevprime.14 id=9192557 X[24:1 21:1 13:3 8:2 7:2 6:3 5:2 2:1 off0] O[21:1 13:4 8:2 7:2 6:3 5:3 off0] pips X144 O136 7-8/0 rules=[primevprime]
+primevprime.15 id=9010857 X[17:1 8:2 7:2 6:2 5:3 4:3 3:2 off0] O[23:2 4:2 3:3 2:5 1:3 off0] pips X92 O76 6-3/0 rules=[primevprime]
+### race
+race.1 id=14798107 X[13:2 4:2 3:2 2:4 1:5 off0] O[8:2 7:1 6:3 5:2 4:2 2:3 1:2 off0] pips X53 O67 6-6/0 rules=[race]
+race.2 id=4899857 X[6:1 5:4 4:1 1:2 off7] O[6:2 5:2 4:2 3:2 off7] pips X32 O36 4-4/0 rules=[race]
+race.3 id=6644357 X[3:3 2:3 1:2 off7] O[6:1 5:1 3:1 2:1 1:2 off9] pips X17 O18 13-11/0 rules=[race]
+race.4 id=8456557 X[5:1 4:2 3:2 2:4 1:5 off1] O[6:2 5:2 4:2 3:1 2:2 1:5 off1] pips X32 O42 8-9/0 rules=[race]
+race.5 id=13947307 X[18:1 6:1 4:2 3:2 2:5 1:4 off0] O[6:2 5:2 4:3 3:4 2:3 off1] pips X52 O52 7-3/0 rules=[race]
+race.6 id=7846807 X[8:5 7:1 6:2 4:3 3:3 2:1 off0] O[10:2 7:1 6:2 5:2 4:2 3:3 2:2 1:1 off0] pips X82 O71 3-6/0 rules=[race]
+race.7 id=1708457 X[6:1 5:4 4:2 3:3 2:2 off3] O[6:3 5:1 4:2 3:3 2:3 1:2 off1] pips X47 O48 5-8/0 rules=[race]
+race.8 id=5875757 X[6:3 5:2 4:3 3:3 2:2 1:2 off0] O[6:2 5:2 4:2 3:2 2:4 1:2 off1] pips X55 O46 7-5/0 rules=[race]
+race.9 id=15648557 X[6:2 5:3 4:2 3:1 off7] O[6:3 5:3 4:2 3:1 off6] pips X38 O44 4-6/0 rules=[race]
+race.10 id=8092657 X[6:4 5:2 4:4 3:2 off3] O[6:4 3:3 2:1 1:2 off5] pips X56 O37 0-5/0 rules=[race]
+race.11 id=8768007 X[6:3 4:2 3:1 2:1 1:1 off7] O[6:2 5:3 2:2 1:2 off6] pips X32 O33 5-6/0 rules=[race]
+race.12 id=1772107 X[8:1 6:4 5:3 4:2 3:2 2:1 1:2 off0] O[8:1 7:2 6:4 5:2 4:1 3:1 2:2 1:2 off0] pips X65 O69 17-13/0 rules=[race]
+race.13 id=12100257 X[1:6 off9] O[5:1 4:1 1:3 off10] pips X6 O12 4-9/0 rules=[race]
+race.14 id=2713007 X[4:3 3:1 2:1 1:3 off7] O[6:2 4:1 3:2 1:1 off9] pips X20 O23 2-3/0 rules=[race]
+race.15 id=4105507 X[10:1 6:2 5:2 3:6 2:1 1:3 off0] O[6:2 5:3 4:3 3:2 2:3 1:2 off0] pips X55 O53 4-6/0 rules=[race]
+## SAMPLES theme
+### gammon
+gammon.1 id=796607 X[24:2 13:4 8:1 7:2 6:4 2:2 off0] O[24:2 13:4 8:3 6:3 5:1 2:2 off0] pips X150 O151 dice=41 8-9/0 err=419 played="13/8" best="24/20* 8/7" blots 0/2 pts 2/2 dWin=9.0 dGam=3.5
+gammon.2 id=2407157 X[22:1 13:4 8:3 7:2 6:5 off0] O[22:1 20:1 13:4 8:3 6:3 5:3 off0] pips X142 O151 dice=42 11-10/0 err=75 played="22/16" best="8/4 6/4" blots 1/1 pts 1/2 dWin=0.9 dGam=4.4
+gammon.3 id=7961557 X[24:1 21:1 13:2 8:2 6:2 4:3 3:2 2:2 off0] O[24:1 13:3 8:2 7:2 6:3 5:2 3:2 off0] pips X121 O127 dice=55 7-3/0 err=131 played="21/6 8/3" best="21/1*" blots 2/2 pts 4/4 dWin=2.4 dGam=4.0
+gammon.4 id=8495107 X[18:1 14:1 13:4 7:2 6:5 5:2 off0] O[24:2 21:1 17:1 13:2 8:3 6:5 3:1 off0] pips X138 O169 dice=55 11-11/0 err=137 played="13/8* 13/3 8/3" best="14/4* 13/8*(2)" blots 2/2 pts 3/2 dWin=3.0 dGam=4.6
+gammon.5 id=16075757 X[17:1 15:1 7:1 5:2 4:2 3:3 2:3 1:2 off0] O[bar:1 19:2 13:1 6:2 4:3 3:2 2:2 1:2 off0] pips X74 O112 dice=42 7-4/0 err=78 played="17/13 15/13" best="15/11 7/5" blots 1/2 pts 5/5 dWin=-0.6 dGam=7.9
+gammon.6 id=3273607 X[24:2 14:1 13:1 12:1 7:2 6:2 5:2 4:2 3:2 off0] O[bar:1 23:1 3:4 2:9 off0] pips X137 O78 dice=53 6-6/0 err=77 played="24/21 13/8" best="13/10 7/2*" blots 5/5 pts 4/4 dWin=1.0 dGam=5.0
+gammon.7 id=1013907 X[bar:1 24:1 20:1 13:3 8:3 6:4 1:2 off0] O[23:1 15:1 13:5 8:3 6:5 off0] pips X158 O157 dice=22 5-3/0 err=78 played="bar/21 24/20" best="bar/23 8/4 6/4" blots 1/3 pts 2/3 dWin=0.2 dGam=5.5
+gammon.8 id=9755457 X[20:2 13:2 10:1 8:4 6:4 4:2 off0] O[24:1 18:1 13:3 8:2 7:2 6:3 4:1 3:2 off0] pips X140 O139 dice=52 7-9/0 err=110 played="10/5 8/6" best="8/1*" blots 1/2 pts 2/2 dWin=2.2 dGam=5.1
+gammon.9 id=12937557 X[22:2 13:3 8:2 6:4 4:1 3:1 2:2 off0] O[20:1 13:3 8:3 6:5 4:2 1:1 off0] pips X134 O122 dice=53 9-8/0 err=218 played="13/8 6/3" best="8/5* 8/3" blots 1/2 pts 3/3 dWin=5.1 dGam=8.1
+gammon.10 id=12558307 X[24:1 22:1 13:4 8:3 6:3 5:1 4:2 off0] O[13:5 8:4 6:6 off0] pips X153 O133 dice=42 7-2/0 err=488 played="24/20 22/20" best="13/11 13/9" blots 1/5 pts 2/2 dWin=12.1 dGam=9.3
+gammon.11 id=8299607 X[bar:1 20:2 13:4 8:3 6:3 5:2 off0] O[22:1 21:2 14:1 13:2 8:2 7:1 6:4 3:2 off0] pips X169 O157 dice=51 7-7/0 err=127 played="bar/20 6/5" best="bar/24 8/3*" blots 0/2 pts 2/2 dWin=2.7 dGam=4.6
+gammon.12 id=6512457 X[18:2 13:2 11:2 8:2 6:2 5:2 3:2 1:1 off0] O[23:1 21:1 13:3 8:4 6:5 5:1 off0] pips X129 O150 dice=43 7-6/0 err=238 played="11/4*" best="8/4* 4/1" blots 3/1 pts 3/4 dWin=5.7 dGam=6.9
+gammon.13 id=14353757 X[24:1 18:2 13:4 8:3 6:5 off0] O[20:1 13:5 11:1 8:2 6:2 4:2 2:2 off0] pips X166 O136 dice=22 9-9/0 err=513 played="24/20 18/14*" best="13/11(2) 6/4(2)" blots 3/1 pts 1/2 dWin=11.0 dGam=6.0
+gammon.14 id=7972757 X[bar:1 13:2 8:3 6:3 5:2 4:2 3:2 off0] O[13:3 6:2 5:1 3:4 2:2 1:3 off0] pips X117 O75 dice=65 7-7/0 err=131 played="bar/20* 20/14" best="bar/20* 13/7" blots 1/3 pts 4/4 dWin=1.4 dGam=11.2
+gammon.15 id=15535957 X[24:1 20:1 15:1 9:2 7:2 6:2 5:2 3:2 1:2 off0] O[bar:1 21:1 15:1 13:4 8:1 7:2 6:3 3:2 off0] pips X121 O159 dice=43 5-1/0 err=64 played="20/17* 17/13" best="24/20 7/4*" blots 3/3 pts 4/4 dWin=2.1 dGam=5.1
+### blots
+blots.1 id=7650357 X[24:1 20:1 13:4 8:3 6:4 3:2 off0] O[14:1 13:4 8:3 7:2 6:5 off0] pips X150 O134 dice=11 2-5/0 err=66 played="8/7(2) 6/5(2)" best="24/20" blots 3/0 pts 3/2 dWin=-2.5 dGam=-4.0
+blots.2 id=7635757 X[bar:1 24:1 9:2 8:3 6:4 5:2 2:2 off0] O[22:1 21:2 13:1 10:1 8:2 6:4 4:2 2:2 off0] pips X129 O139 dice=65 5-2/0 err=309 played="bar/20 9/3*" best="bar/14" blots 4/2 pts 3/3 dWin=8.3 dGam=-4.8
+blots.3 id=16330757 X[19:2 17:1 13:1 9:2 8:2 6:2 5:1 4:2 2:2 off0] O[22:1 7:2 5:2 4:3 3:3 2:2 1:2 off0] pips X131 O73 dice=33 4-1/0 err=273 played="9/3*(2)" best="17/5" blots 3/1 pts 4/4 dWin=13.1 dGam=1.0
+blots.4 id=10169057 X[10:1 9:2 8:3 7:2 6:4 5:3 off0] O[24:1 22:2 21:3 11:1 9:1 8:2 6:3 4:1 3:1 off0] pips X105 O192 dice=32 6-7/0 err=110 played="9/7 8/5" best="10/7 8/6" blots 2/0 pts 2/2 dWin=2.4 dGam=1.7
+blots.5 id=8647157 X[22:1 20:1 13:4 8:4 6:5 off0] O[23:1 22:1 18:1 13:5 8:2 6:3 2:2 off0] pips X156 O166 dice=31 9-9/0 err=96 played="8/7* 6/3*" best="8/5 6/5" blots 4/2 pts 1/2 dWin=2.0 dGam=0.1
+blots.6 id=8642207 X[24:2 18:1 13:2 11:1 8:5 6:4 off0] O[24:1 21:1 13:3 8:1 6:3 5:2 4:2 2:2 off0] pips X167 O132 dice=51 7-5/0 err=133 played="18/17* 6/1*" best="18/17* 11/6" blots 3/1 pts 1/1 dWin=0.1 dGam=0.1
+blots.7 id=7295107 X[23:1 21:1 13:4 8:4 6:5 off0] O[24:1 21:1 13:3 8:4 6:5 1:1 off0] pips X158 O147 dice=52 4-9/0 err=82 played="21/16 6/4*" best="23/21 13/8" blots 3/0 pts 1/1 dWin=-0.7 dGam=-2.2
+blots.8 id=3523607 X[bar:2 13:3 8:3 7:2 6:5 off0] O[24:1 22:1 21:1 13:2 11:1 8:3 6:5 2:1 off0] pips X157 O160 dice=11 16-17/0 err=226 played="bar/23* bar/24 23/22" best="bar/24(2) 6/5(2)" blots 2/0 pts 1/2 dWin=6.5 dGam=-0.4
+blots.9 id=14759507 X[22:2 21:2 17:1 16:1 15:1 12:2 2:2 1:4 off0] O[18:1 6:2 5:3 2:7 1:2 off0] pips X166 O61 dice=65 17-17/0 err=225 played="17/11 12/7*" best="16/10 15/10" blots 5/1 pts 2/2 dWin=4.8 dGam=0.6
+blots.10 id=12625207 X[21:1 20:2 11:2 10:1 9:1 8:2 6:2 5:2 4:2 off0] O[bar:1 23:1 13:2 7:4 6:5 1:2 off0] pips X148 O134 dice=21 3-8/0 err=72 played="11/8" best="21/20 11/9" blots 4/2 pts 3/3 dWin=2.5 dGam=-0.6
+blots.11 id=8381557 X[bar:1 24:1 22:1 13:4 8:2 6:4 4:2 off0] O[20:1 18:1 13:4 8:2 7:2 6:5 off0] pips X171 O150 dice=22 6-9/0 err=74 played="bar/23 13/7*" best="bar/23 24/20 22/20" blots 4/1 pts 2/2 dWin=0.0 dGam=-0.6
+blots.12 id=4082157 X[22:2 12:1 11:1 8:1 7:2 6:5 5:2 4:1 off0] O[6:2 4:2 2:3 1:2 off6] pips X133 O28 dice=43 11-17/0 err=144 played="22/18 7/4" best="8/4 6/3" blots 6/3 pts 3/3 dWin=4.5 dGam=0.0
+blots.13 id=3875807 X[bar:1 24:1 21:2 13:2 8:1 6:2 4:2 3:2 2:2 off0] O[24:1 13:2 8:2 7:2 6:3 5:2 3:3 off0] pips X155 O117 dice=44 4-2/0 err=96 played="bar/21 13/1*" best="bar/21 13/9(2) 8/4" blots 4/1 pts 4/4 dWin=-0.1 dGam=-0.7
+blots.14 id=15118157 X[bar:1 24:1 18:1 13:5 8:2 6:3 2:2 off0] O[24:1 20:1 13:3 8:3 6:5 3:2 off0] pips X170 O143 dice=41 4-6/0 err=100 played="bar/21 6/5*" best="bar/24 18/14" blots 4/1 pts 2/2 dWin=-0.9 dGam=-0.5
+blots.15 id=14423407 X[bar:1 24:1 13:4 10:1 8:3 6:5 off0] O[24:1 13:3 11:1 8:3 7:2 6:5 off0] pips X165 O142 dice=31 7-2/0 err=75 played="bar/22 6/5" best="bar/24 13/10" blots 4/0 pts 1/1 dWin=0.2 dGam=0.7
+### point
+point.1 id=14344607 X[23:1 22:1 20:2 13:2 8:2 7:2 6:5 off0] O[23:1 16:1 14:1 13:2 9:3 8:2 6:3 4:2 off0] pips X171 O148 dice=31 17-25/0 err=64 played="13/9*" best="8/5 6/5" blots 4/3 pts 1/2 dWin=0.9 dGam=0.4
+point.2 id=4208657 X[bar:1 24:2 13:3 8:4 6:5 off0] O[18:2 13:3 10:1 8:2 7:2 6:3 5:2 off0] pips X174 O143 dice=11 3-3/0 err=77 played="bar/23 6/5" best="bar/23 6/5(2)" blots 2/1 pts 1/2 dWin=2.3 dGam=0.6
+point.3 id=5076107 X[20:3 13:1 11:2 8:2 7:2 6:2 4:1 3:2 off0] O[20:2 8:2 7:2 6:2 4:2 3:1 2:2 1:2 off0] pips X147 O99 dice=22 3-5/0 err=250 played="13/7 4/2" best="13/11 8/4 8/6" blots 1/0 pts 2/3 dWin=5.7 dGam=0.0
+point.4 id=9375507 X[24:1 23:1 13:4 11:1 8:3 6:5 off0] O[24:1 23:1 13:4 8:4 6:5 off0] pips X164 O161 dice=33 5-3/0 err=140 played="13/7(2)" best="23/20 11/5 8/5" blots 3/2 pts 1/2 dWin=3.0 dGam=1.9
+point.5 id=4303107 X[24:2 11:2 8:4 7:2 6:5 off0] O[24:1 8:4 7:2 6:4 5:2 3:2 off0] pips X146 O110 dice=63 4-7/0 err=263 played="24/15" best="11/5 8/5" blots 2/1 pts 1/2 dWin=5.5 dGam=2.0
+point.6 id=12958207 X[24:2 13:2 8:2 6:4 5:2 4:2 3:1 off0] O[24:2 13:2 8:2 7:1 6:2 5:2 4:2 3:2 off0] pips X135 O133 dice=22 8-9/0 err=72 played="13/9(2)" best="6/2(2)" blots 1/1 pts 3/4 dWin=3.2 dGam=1.9
+point.7 id=6800707 X[24:1 16:1 13:3 11:2 8:3 6:5 off0] O[18:2 13:2 11:2 8:3 7:1 6:5 off0] pips X155 O145 dice=31 11-7/0 err=77 played="16/13 6/5" best="8/5 6/5" blots 2/2 pts 1/2 dWin=1.6 dGam=1.1
+point.8 id=11123057 X[24:1 13:3 11:1 8:2 6:3 5:3 4:2 off0] O[24:2 13:2 8:4 6:4 5:3 off0] pips X131 O145 dice=52 2-4/0 err=135 played="11/4" best="8/3 5/3" blots 1/3 pts 3/4 dWin=3.3 dGam=2.7
+point.9 id=12831957 X[23:1 22:1 13:4 11:1 8:3 6:5 off0] O[24:1 23:1 13:4 7:4 6:3 4:2 off0] pips X162 O153 dice=31 6-7/0 err=116 played="23/22 13/10" best="8/5 6/5" blots 2/3 pts 1/2 dWin=5.2 dGam=2.5
+point.10 id=376425 X[24:2 13:5 8:3 6:5 off0] O[24:2 13:5 8:3 6:5 off0] pips X167 O167 dice=53 11-8/0 err=83 played="13/8 13/10" best="8/3 6/3" blots 1/0 pts 1/2 dWin=1.6 dGam=1.6
+point.11 id=160157 X[11:1 9:3 8:2 6:2 5:4 4:2 1:1 off0] O[23:2 22:2 7:2 6:2 5:2 4:2 3:1 2:2 off0] pips X95 O141 dice=43 9-9/0 err=86 played="11/4" best="11/8 5/1" blots 1/0 pts 3/4 dWin=3.8 dGam=-1.0
+point.12 id=15284757 X[24:1 23:1 22:1 13:4 8:3 6:3 3:2 off0] O[21:2 13:2 11:2 9:1 8:3 6:5 off0] pips X169 O153 dice=31 6-7/0 err=74 played="24/21 22/21" best="8/5 6/5" blots 1/3 pts 2/3 dWin=2.9 dGam=1.9
+point.13 id=11041657 X[24:2 23:1 13:4 8:2 7:1 6:5 off0] O[22:2 13:4 10:1 8:3 6:5 off0] pips X176 O160 dice=31 5-6/0 err=121 played="23/20 8/7" best="8/5 6/5" blots 2/3 pts 1/2 dWin=2.9 dGam=1.9
+point.14 id=15604607 X[15:1 13:3 10:2 7:2 6:5 4:2 off0] O[23:1 22:2 13:4 9:1 8:2 6:3 4:2 off0] pips X126 O170 dice=44 10-12/0 err=144 played="15/11 13/9(3)" best="15/7 6/2*(2)" blots 1/0 pts 2/3 dWin=1.4 dGam=1.7
+point.15 id=732007 X[bar:1 13:2 8:5 6:4 5:2 2:1 off0] O[21:1 16:2 8:2 7:2 6:3 5:3 3:2 off0] pips X127 O122 dice=42 7-7/0 err=64 played="bar/21 8/6" best="bar/23 6/2" blots 2/1 pts 2/3 dWin=0.6 dGam=-0.5
+### passive
+passive.1 id=8735857 X[12:2 8:2 7:2 6:2 5:2 4:2 2:2 1:1 off0] O[22:2 3:5 2:4 1:4 off0] pips X89 O71 dice=22 5-8/0 err=102 played="12/8(2)" best="12/4" blots 1/2 pts 4/4 dWin=2.7 dGam=3.3
+passive.2 id=5983007 X[20:1 14:1 13:2 11:2 8:2 7:2 6:5 off0] O[21:2 13:2 8:3 6:5 4:2 2:1 off0] pips X142 O132 dice=44 6-5/0 err=251 played="14/2 6/2" best="20/16 14/10 13/9(2)" blots 1/2 pts 2/1 dWin=6.4 dGam=1.9
+passive.3 id=10417857 X[22:2 13:2 10:1 8:2 6:3 4:2 3:3 off0] O[23:1 8:3 7:3 6:2 5:2 4:2 1:2 off0] pips X131 O100 dice=43 0-3/0 err=66 played="10/3" best="13/10 13/9" blots 0/1 pts 3/3 dWin=3.5 dGam=0.9
+passive.4 id=11357557 X[21:2 20:3 13:2 8:2 6:3 4:1 2:2 off0] O[16:2 13:1 8:2 7:2 6:4 2:2 1:2 off0] pips X170 O105 dice=55 7-11/0 err=311 played="21/16(2) 20/10" best="20/15(3) 8/3" blots 2/3 pts 2/2 dWin=6.0 dGam=2.7
+passive.5 id=7879057 X[24:3 21:2 12:2 6:2 5:2 4:2 3:2 off0] O[23:1 12:1 9:2 8:2 7:2 6:5 2:2 off0] pips X174 O117 dice=61 5-7/0 err=81 played="12/5" best="21/14" blots 1/2 pts 4/4 dWin=3.1 dGam=1.3
+passive.6 id=8161107 X[21:2 13:3 10:1 8:4 6:5 off0] O[20:1 13:3 8:3 7:2 6:3 5:3 off0] pips X153 O130 dice=52 9-8/0 err=80 played="10/5* 8/6" best="13/11 10/5*" blots 1/2 pts 1/1 dWin=2.9 dGam=1.1
+passive.7 id=5764757 X[13:2 8:2 7:2 6:4 3:1 2:2 1:2 off0] O[21:2 13:2 8:1 7:1 6:2 5:2 4:2 3:2 2:1 off0] pips X89 O121 dice=63 1-7/0 err=67 played="13/7 6/3" best="13/10 13/7" blots 1/2 pts 4/3 dWin=3.3 dGam=-0.8
+passive.8 id=1828007 X[bar:1 24:1 13:3 9:1 8:1 6:2 5:2 4:2 3:2 off0] O[24:2 11:1 10:1 9:1 8:3 6:3 5:2 3:2 off0] pips X141 O136 dice=31 2-3/0 err=126 played="bar/24 9/6" best="bar/24 13/10" blots 1/3 pts 4/4 dWin=3.3 dGam=1.3
+passive.9 id=2628607 X[18:2 13:1 11:1 6:4 4:2 2:3 1:2 off0] O[22:1 18:2 6:2 5:3 4:2 3:2 2:2 1:1 off0] pips X100 O104 dice=43 2-3/0 err=75 played="13/6" best="18/11" blots 1/2 pts 4/4 dWin=4.4 dGam=0.6
+passive.10 id=9422557 X[bar:1 24:2 13:2 9:2 7:1 6:2 5:2 3:1 2:2 off0] O[17:2 13:2 10:1 6:4 5:2 4:2 2:2 off0] pips X153 O116 dice=51 4-4/0 err=80 played="bar/24 7/2" best="bar/24 9/4" blots 1/4 pts 3/3 dWin=4.5 dGam=0.5
+passive.11 id=7598557 X[13:4 11:1 7:2 6:2 5:2 4:2 2:2 off0] O[24:1 22:1 13:2 8:2 6:2 5:2 4:2 3:3 off0] pips X111 O127 dice=21 3-8/0 err=190 played="7/6 7/5" best="13/10" blots 1/2 pts 4/4 dWin=6.0 dGam=0.2
+passive.12 id=6649357 X[bar:2 22:2 9:1 8:2 6:2 5:2 4:2 3:2 off0] O[11:1 9:2 8:3 7:2 6:2 5:2 4:2 1:1 off0] pips X155 O98 dice=11 4-2/0 err=77 played="bar/24*(2) 8/7(2)" best="bar/24*(2) 8/7 3/2" blots 1/5 pts 4/3 dWin=3.6 dGam=0.3
+passive.13 id=13308907 X[10:2 8:3 7:3 6:5 1:2 off0] O[20:2 8:1 7:1 6:2 5:2 4:3 3:2 2:2 off0] pips X97 O99 dice=52 9-5/0 err=135 played="8/1" best="7/2 6/4" blots 0/2 pts 2/2 dWin=4.3 dGam=0.4
+passive.14 id=5798407 X[13:2 7:1 6:3 5:2 4:3 2:2 1:2 off0] O[16:2 5:2 3:3 2:4 1:4 off0] pips X79 O63 dice=63 17-15/0 err=83 played="7/1 4/1" best="7/1 6/3" blots 0/1 pts 5/5 dWin=3.0 dGam=0.7
+passive.15 id=4488557 X[21:2 10:2 7:3 6:2 5:2 3:2 1:2 off0] O[21:2 9:2 8:2 7:1 6:2 5:2 3:2 2:2 off0] pips X113 O115 dice=52 7-4/0 err=63 played="10/5 10/8" best="7/5 7/2" blots 1/2 pts 4/4 dWin=2.9 dGam=0.9
