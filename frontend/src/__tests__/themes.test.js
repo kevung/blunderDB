@@ -355,3 +355,51 @@ describe('graphiques de Stats : séries et paliers de niveau', () => {
         });
     }
 });
+
+describe('direction de tournoi : épreuves, groupes et avertissements', () => {
+    const EVENTS = [0, 1, 2, 3, 4, 5].map((i) => `--td-event-${i}`);
+    const GROUPS = [1, 2, 3, 4, 5, 6].map((i) => `--group-color-${i}`);
+    const GROUND = ['--color-surface', '--color-surface-alt', '--color-page', '--color-chrome'];
+    /** @param {string[]} colours @param {number} min */
+    const pairwise = (colours, min, label) => {
+        for (let i = 0; i < colours.length; i++) {
+            for (let j = i + 1; j < colours.length; j++) expect(contrast(colours[i], colours[j]), `${label} ${i}/${j}`).toBeGreaterThanOrEqual(min);
+        }
+    };
+    for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : le liseré d'épreuve tient 3:1 et le texte 4,5:1 sur son lavis`, () => {
+            for (const token of EVENTS) {
+                for (const ground of ['--color-surface', '--color-surface-alt']) {
+                    expect(contrast(theme.ui[token], theme.ui[ground]), `${name} ${token} sur ${ground}`).toBeGreaterThanOrEqual(3);
+                    expect(contrast(theme.ui['--color-text'], mix(theme.ui[token], 15, theme.ui[ground])), `${name} ${token} lavis sur ${ground}`).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+        });
+
+        test(`${name} : le texte de groupe tient 4,5:1 sur chaque teinte, la teinte 3:1 sur la surface`, () => {
+            for (const token of GROUPS) {
+                expect(contrast(theme.ui['--group-text'], theme.ui[token]), `${name} ${token}`).toBeGreaterThanOrEqual(4.5);
+                expect(contrast(theme.ui[token], theme.ui['--color-surface']), `${name} ${token} sur la surface`).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        // Sans teinte, seule la clarté sépare les six couleurs.
+        test.runIf(['mono', 'print'].includes(name))(`${name} : épreuves et groupes se distinguent (écart ≥ 1,2:1)`, () => {
+            pairwise(
+                EVENTS.map((t) => theme.ui[t]),
+                1.2,
+                `${name} épreuves`
+            );
+            pairwise(
+                GROUPS.map((t) => theme.ui[t]),
+                1.2,
+                `${name} groupes`
+            );
+        });
+
+        test(`${name} : l'avertissement tient 4,5:1 sur tous les fonds et sous le « ! » de l'épreuve`, () => {
+            for (const ground of GROUND) expect(contrast(theme.ui['--color-warning'], theme.ui[ground]), `${name} warning sur ${ground}`).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(theme.ui['--color-surface'], theme.ui['--color-warning'])).toBeGreaterThanOrEqual(4.5);
+        });
+    }
+});

@@ -111,6 +111,8 @@ son destructif en contour gras souligné.
 | `--color-on-map` | toute encre posée sur un aplat `--map-*` — lettres, signes, écart d'équité (distingué de la lettre par la graisse, jamais par un gris), pastille de légende ; lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
 | `--color-tooltip` / `--color-tooltip-border` | surface et bord d'une bulle d'aide propre à l'application |
 | `--shadow-tooltip` | relief de cette bulle (filet 1 px en Contraste, aucun en Imprimable) |
+| `--td-event-0..5` | couleur d'une épreuve dans la Salle, par rang dans la Rencontre (modulo 6) : liseré 3:1 sur la surface et la surface alternée, texte 4,5:1 sur son lavis à 15 % ; le nom court l'accompagne toujours |
+| `--group-color-1..6` / `--group-text` | teinte d'un groupe de bibliothèques et encre posée dessus (en-tête actif) : 4,5:1, teinte 3:1 sur la surface ; en Monochrome et Imprimable la clarté seule sépare les six (≥ 1,2:1) |
 
 ### Sur le plateau (`THEMES[x].marks`, et en CSS `--board-*`)
 
@@ -216,6 +218,19 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
 | `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
 | `--shadow-tooltip` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 0 0 1px #000000` | `none` |
+| `--group-text` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#111111` | `#000000` | `#ffffff` | `#ffffff` |
+| `--group-color-1` | `#3b6ea8` | `#3b6ea8` | `#3b6ea8` | `#7fb0e8` | `#7fb0e8` | `#777777` | `#0032a0` | `#747474` |
+| `--group-color-2` | `#9a5422` | `#9a5422` | `#9a5422` | `#e0a070` | `#e0a070` | `#8c8c8c` | `#8a2c00` | `#626262` |
+| `--group-color-3` | `#2f7349` | `#2f7349` | `#2f7349` | `#78c08e` | `#78c08e` | `#a2a2a2` | `#006400` | `#505050` |
+| `--group-color-4` | `#8a4f9e` | `#8a4f9e` | `#8a4f9e` | `#c49ae0` | `#c49ae0` | `#bababa` | `#5a1e8c` | `#3f3f3f` |
+| `--group-color-5` | `#a83b5c` | `#a83b5c` | `#a83b5c` | `#e88ea8` | `#e88ea8` | `#d5d5d5` | `#a8004e` | `#2d2d2d` |
+| `--group-color-6` | `#6b7a2e` | `#6b7a2e` | `#6b7a2e` | `#b4c06a` | `#b4c06a` | `#f3f3f3` | `#4a5a00` | `#161616` |
+| `--td-event-0` | `#1976d2` | `#1976d2` | `#1976d2` | `#64b5f6` | `#64b5f6` | `#777777` | `#0032a0` | `#747474` |
+| `--td-event-1` | `#c2571a` | `#c2571a` | `#c2571a` | `#ff9a5c` | `#ff9a5c` | `#8c8c8c` | `#8a2c00` | `#626262` |
+| `--td-event-2` | `#2e7d32` | `#2e7d32` | `#2e7d32` | `#66bb6a` | `#66bb6a` | `#a2a2a2` | `#006400` | `#505050` |
+| `--td-event-3` | `#7b3fa0` | `#7b3fa0` | `#7b3fa0` | `#ba8bdc` | `#ba8bdc` | `#bababa` | `#5a1e8c` | `#3f3f3f` |
+| `--td-event-4` | `#b0306a` | `#b0306a` | `#b0306a` | `#f06292` | `#f06292` | `#d5d5d5` | `#a8004e` | `#2d2d2d` |
+| `--td-event-5` | `#8a6d00` | `#8a6d00` | `#8a6d00` | `#d4b13a` | `#d4b13a` | `#f3f3f3` | `#5c4400` | `#161616` |
 | marks.`candidate` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` |
 | marks.`record` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` |
 | marks.`engine` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` |
@@ -335,8 +350,12 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
 6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
    `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des
    couleurs fixes : ils se posent sur une image, pas sur un thème).
-7. **Direction de tournoi** — `TableGrid`, `DirectionView`, `ResultCard`, `BracketsView`,
-   `--td-event-*` et `--group-color-*` (déjà des jetons, à décliner par thème).
+7. **Direction de tournoi** — fait : `TableGrid`, `DirectionView`, `ResultCard`, `BracketsView`.
+   `--td-event-0..5` et `--group-color-1..6` / `--group-text` sont déclinés par thème (liseré et
+   lavis d'épreuve, teinte de groupe sous son encre ; clarté seule en Monochrome et Imprimable).
+   Cadre des cartes et pastilles flottantes : `--color-control-border` et `--shadow-elevated` ;
+   match lent, bandeau d'avertissements, « ! » d'épreuve, joueur ailleurs : `--color-warning`
+   (mot ou signe présent) ; bouton de résultat choisi : `--color-on-primary`.
 8. **Plateau, palette persistée** — étendre `BOARD_COLOR_KEYS` (barre, numéros, contours,
    ombre) ; texte des compteurs sur pion (`#ffffff`/`#333333` en dur dans `drawCheckers`) ;
    liseré dérivé du fond réel.

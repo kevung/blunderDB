@@ -229,10 +229,10 @@
         flex-direction: column;
         gap: var(--space-1);
         padding: var(--space-2);
-        border: 1px solid var(--color-primary);
+        border: 1px solid var(--color-control-border);
         border-radius: var(--radius);
         background: var(--color-surface);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-elevated);
         text-align: left;
     }
 
@@ -262,7 +262,7 @@
         min-height: 44px;
         font-weight: 600;
         padding: var(--space-1);
-        border: 1px solid var(--color-primary);
+        border: 1px solid var(--color-control-border);
         border-radius: var(--radius);
         background: var(--color-surface-alt);
         color: var(--color-text);
@@ -271,7 +271,7 @@
 
     .winner.chosen {
         background: var(--color-primary);
-        color: var(--color-surface);
+        color: var(--color-on-primary);
     }
 
     .error {
@@ -280,7 +280,7 @@
         color: var(--color-danger);
     }
 
-    .winner:hover:not(:disabled) {
+    .winner:hover:not(:disabled):not(.chosen) {
         background: var(--color-surface);
     }
 

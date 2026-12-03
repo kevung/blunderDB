@@ -61,7 +61,10 @@ export const UI_COLOR_TOKENS = [
     '--color-on-map',
     '--color-tooltip',
     '--color-tooltip-border',
-    '--shadow-tooltip'
+    '--shadow-tooltip',
+    '--group-text',
+    ...[1, 2, 3, 4, 5, 6].map((n) => `--group-color-${n}`),
+    ...[0, 1, 2, 3, 4, 5].map((n) => `--td-event-${n}`)
 ];
 
 /**
@@ -153,7 +156,20 @@ export const THEMES = {
             '--color-on-map': '#000000',
             '--color-tooltip': '#ffffff',
             '--color-tooltip-border': '#8a8a8a',
-            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)',
+            '--group-text': '#ffffff',
+            '--group-color-1': '#3b6ea8',
+            '--group-color-2': '#9a5422',
+            '--group-color-3': '#2f7349',
+            '--group-color-4': '#8a4f9e',
+            '--group-color-5': '#a83b5c',
+            '--group-color-6': '#6b7a2e',
+            '--td-event-0': '#1976d2',
+            '--td-event-1': '#c2571a',
+            '--td-event-2': '#2e7d32',
+            '--td-event-3': '#7b3fa0',
+            '--td-event-4': '#b0306a',
+            '--td-event-5': '#8a6d00'
         },
         board: {
             background: '#f0f0f0',
@@ -218,7 +234,20 @@ export const THEMES = {
             '--color-on-map': '#000000',
             '--color-tooltip': '#ffffff',
             '--color-tooltip-border': '#8c8984',
-            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)',
+            '--group-text': '#ffffff',
+            '--group-color-1': '#3b6ea8',
+            '--group-color-2': '#9a5422',
+            '--group-color-3': '#2f7349',
+            '--group-color-4': '#8a4f9e',
+            '--group-color-5': '#a83b5c',
+            '--group-color-6': '#6b7a2e',
+            '--td-event-0': '#1976d2',
+            '--td-event-1': '#c2571a',
+            '--td-event-2': '#2e7d32',
+            '--td-event-3': '#7b3fa0',
+            '--td-event-4': '#b0306a',
+            '--td-event-5': '#8a6d00'
         },
         board: {
             background: '#fdfcfa',
@@ -283,7 +312,20 @@ export const THEMES = {
             '--color-on-map': '#000000',
             '--color-tooltip': '#ffffff',
             '--color-tooltip-border': '#7d8898',
-            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)',
+            '--group-text': '#ffffff',
+            '--group-color-1': '#3b6ea8',
+            '--group-color-2': '#9a5422',
+            '--group-color-3': '#2f7349',
+            '--group-color-4': '#8a4f9e',
+            '--group-color-5': '#a83b5c',
+            '--group-color-6': '#6b7a2e',
+            '--td-event-0': '#1976d2',
+            '--td-event-1': '#c2571a',
+            '--td-event-2': '#2e7d32',
+            '--td-event-3': '#7b3fa0',
+            '--td-event-4': '#b0306a',
+            '--td-event-5': '#8a6d00'
         },
         board: {
             background: '#fafcfe',
@@ -349,7 +391,20 @@ export const THEMES = {
             '--color-on-map': '#ffffff',
             '--color-tooltip': '#222327',
             '--color-tooltip-border': '#75777e',
-            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)',
+            '--group-text': '#111111',
+            '--group-color-1': '#7fb0e8',
+            '--group-color-2': '#e0a070',
+            '--group-color-3': '#78c08e',
+            '--group-color-4': '#c49ae0',
+            '--group-color-5': '#e88ea8',
+            '--group-color-6': '#b4c06a',
+            '--td-event-0': '#64b5f6',
+            '--td-event-1': '#ff9a5c',
+            '--td-event-2': '#66bb6a',
+            '--td-event-3': '#ba8bdc',
+            '--td-event-4': '#f06292',
+            '--td-event-5': '#d4b13a'
         },
         board: {
             background: '#4a4c52',
@@ -414,7 +469,20 @@ export const THEMES = {
             '--color-on-map': '#ffffff',
             '--color-tooltip': '#172030',
             '--color-tooltip-border': '#6a7a92',
-            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)',
+            '--group-text': '#111111',
+            '--group-color-1': '#7fb0e8',
+            '--group-color-2': '#e0a070',
+            '--group-color-3': '#78c08e',
+            '--group-color-4': '#c49ae0',
+            '--group-color-5': '#e88ea8',
+            '--group-color-6': '#b4c06a',
+            '--td-event-0': '#64b5f6',
+            '--td-event-1': '#ff9a5c',
+            '--td-event-2': '#66bb6a',
+            '--td-event-3': '#ba8bdc',
+            '--td-event-4': '#f06292',
+            '--td-event-5': '#d4b13a'
         },
         board: {
             background: '#3b4a60',
@@ -481,7 +549,20 @@ export const THEMES = {
             '--color-on-map': '#ffffff',
             '--color-tooltip': '#202020',
             '--color-tooltip-border': '#777777',
-            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)',
+            '--group-text': '#000000',
+            '--group-color-1': '#777777',
+            '--group-color-2': '#8c8c8c',
+            '--group-color-3': '#a2a2a2',
+            '--group-color-4': '#bababa',
+            '--group-color-5': '#d5d5d5',
+            '--group-color-6': '#f3f3f3',
+            '--td-event-0': '#777777',
+            '--td-event-1': '#8c8c8c',
+            '--td-event-2': '#a2a2a2',
+            '--td-event-3': '#bababa',
+            '--td-event-4': '#d5d5d5',
+            '--td-event-5': '#f3f3f3'
         },
         board: {
             background: '#4a4a4a',
@@ -548,7 +629,20 @@ export const THEMES = {
             '--color-on-map': '#000000',
             '--color-tooltip': '#ffffff',
             '--color-tooltip-border': '#000000',
-            '--shadow-tooltip': '0 0 0 1px #000000'
+            '--shadow-tooltip': '0 0 0 1px #000000',
+            '--group-text': '#ffffff',
+            '--group-color-1': '#0032a0',
+            '--group-color-2': '#8a2c00',
+            '--group-color-3': '#006400',
+            '--group-color-4': '#5a1e8c',
+            '--group-color-5': '#a8004e',
+            '--group-color-6': '#4a5a00',
+            '--td-event-0': '#0032a0',
+            '--td-event-1': '#8a2c00',
+            '--td-event-2': '#006400',
+            '--td-event-3': '#5a1e8c',
+            '--td-event-4': '#a8004e',
+            '--td-event-5': '#5c4400'
         },
         board: {
             background: '#ffffff',
@@ -615,7 +709,20 @@ export const THEMES = {
             '--color-on-map': '#000000',
             '--color-tooltip': '#ffffff',
             '--color-tooltip-border': '#666666',
-            '--shadow-tooltip': 'none'
+            '--shadow-tooltip': 'none',
+            '--group-text': '#ffffff',
+            '--group-color-1': '#747474',
+            '--group-color-2': '#626262',
+            '--group-color-3': '#505050',
+            '--group-color-4': '#3f3f3f',
+            '--group-color-5': '#2d2d2d',
+            '--group-color-6': '#161616',
+            '--td-event-0': '#747474',
+            '--td-event-1': '#626262',
+            '--td-event-2': '#505050',
+            '--td-event-3': '#3f3f3f',
+            '--td-event-4': '#2d2d2d',
+            '--td-event-5': '#161616'
         },
         board: {
             background: '#ffffff',

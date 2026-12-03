@@ -521,12 +521,12 @@
         z-index: 1000;
         pointer-events: none;
         padding: var(--space-1) var(--space-2);
-        border: 1px solid var(--color-primary);
+        border: 1px solid var(--color-control-border);
         border-radius: var(--radius);
         background: var(--color-surface);
         color: var(--color-text);
         font-weight: 600;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+        box-shadow: var(--shadow-elevated);
     }
 
     .cell.idle {
@@ -535,7 +535,7 @@
     }
 
     .cell.busy {
-        border-color: var(--color-primary);
+        border-color: var(--color-control-border);
         user-select: none;
     }
 
@@ -554,7 +554,7 @@
     /* Un match lent se voit sans qu'on le cherche, et sans clignoter : la couleur d'alerte et
        le temps en gras suffisent. */
     .cell.slow {
-        border-color: var(--color-danger);
+        border-color: var(--color-warning);
     }
 
     /* Deux matchs sur une table : chacun garde sa case, et la case dit qu'il faut en déplacer un. */
@@ -568,7 +568,7 @@
     }
 
     .cell.slow .meta {
-        color: var(--color-danger);
+        color: var(--color-warning);
         font-weight: 600;
     }
 
