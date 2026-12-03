@@ -167,3 +167,55 @@ relevé les connaît.
     sans vignette extraite.
 12. **Provenance visible** (F11) : colonne « source » (page, numéro lu dans la légende) dans la
     liste de collection.
+
+## Essai touche F — 2026-12-03 (main e10d2b5bd)
+
+Même méthode (Xvfb 1600 × 1000, HOME isolé, ALSA nul, xdotool). Documents : Magriel 1976, 33 pages
+de réglage (93, 297-343 réglage seulement) → 68 entrées ; Masterclass, 32 pages de réglage
+(80-130) → 25 entrées. Captures : `~/bkgm/bancs/import-document/ergonomie-2026-12/f/`.
+
+**Interrompu** (plafond d'appels) : filtres de doute (une capture, 29-30, non lue), badge
+« ⏸ » après Annuler (#1044) non essayé — la lecture Masterclass (32 p., texte) finit en 12 s,
+trop vite pour Annuler ; il faut un PDF scanné long (Deep Cube 2).
+
+### Pourquoi F ne se voit pas sur un vrai livre (mesure, pas impression)
+
+Sur les 18 livres de réglage (`mesure/detection/apres8`, 4 507 entrées) : 32 marques gardées,
+**toutes des videaux** (aucun chiffre de pile), 8 dans une famille (`SameShape` ≤ 11 cases),
+**0 famille où deux membres ont une position**. Or `ProposeReplay` saute l'entrée corrigée sans
+position lue (`!ok1`) et les membres sans position (`splitXGID` échoue → ni changés, ni comptés
+dans `Family`). Donc F n'est proposable sur aucun livre de réglage.
+- Masterclass, Woolsey, BCS : familles absentes (distances 13-40 > 11 ; Woolsey 0 marque).
+- Magriel 1976 : la seule famille à 4 (p. 302/310/315/322) n'a que des entrées sans position ;
+  la famille « haut » (p. 93/339) : une avec, une sans.
+- Et ces « videaux » de Magriel 1976 / Magriel-Roberts sont des **pions sortis empilés à côté du
+  cadre** (« OO », « XX ») lus comme un carré [p30, p-07, p-09 dans `docs/`] : la correction juste
+  garde le videau centré, aucune règle n'en naît.
+
+### Mécanisme exercé sur une entrée rendue artificiellement lisible
+
+Relevé retouché à la main (rang 64 : position inventée, valide), correction volontairement
+fausse sur le rang 2 (videau 2 au joueur du bas) [16-17] :
+- **Barre** : « Replay on the family (1 of 1) F » apparaît sous la navigation [18] — mais la
+  planche a déjà avancé à l'entrée suivante : la barre parle d'une correction qu'on ne voit plus.
+- **F** : une écriture, rang 64 passe à `1:1` (videau seul, cube max gardé), reste à vérifier
+  [19, 21] ; barre → « Undo (1) Ctrl+Z ».
+- **Ctrl+Z** : rang 64 rendu tel que lu (`0:0`), barre retirée [22]. Le rang 2 reste corrigé.
+- **Aide** : raccourci `f` et `Ctrl-Z` listés (onglet Shortcuts), paragraphe « Replayed
+  correction » au manuel [25, 26].
+
+### Constats
+
+| # | Gravité | Constat | Proposition |
+|---|---|---|---|
+| F-1 | bloquant | F ne peut jamais être proposé sur le réglage (0 famille à deux membres positionnés ; entrée sans position exclue comme source et comme membre, sans le dire) | appliquer la règle au **champ** même sans position complète (le videau d'une entrée sans position est lisible à part) ; compter ces membres dans « of N » |
+| F-2 | bloquant (en amont) | les « videaux » des familles Magriel sont des pions sortis empilés : la famille naît d'une fausse détection | refuser un carré quand des pions sortis sont comptés au même endroit (le lecteur a déjà « 2 OFF ») |
+| F-3 | gênant | correction écrite sans famille rejouable (rang 2 au 1er passage) : rien ne dit qu'une règle est née mais n'a personne à changer | même barre, grisée : « Rejouer : 0 sur 1 (1 sans position) » |
+| F-4 | gênant | la barre ne dit ni la règle (« videau → 2 bas ») ni les pages touchées ; l'avance a déjà quitté l'entrée corrigée | libellé « Rejouer videau = 2 (bas) sur 1 entrée · p. 30 », pages cliquables |
+| F-5 | gênant | après F, l'entrée changée n'est marquée que par la sélection (cadre bleu sur sa vignette, hors écran) ; aucun repère « rejouée » sur l'entrée | sauter à la 1re entrée changée ; pastille « rejouée depuis p. 1 » tant qu'elle n'est pas jugée |
+| F-6 | mineur | Ctrl+Z défait le rejeu mais la proposition F disparaît (pas de refaire) | garder `replay` après Ctrl+Z |
+| F-7 | mineur | `?` ne fait rien dans la planche : l'aide n'est lisible qu'après fermeture de l'assistant | `?` ouvre l'aide sur `raccourcis_document_sheet` par-dessus la modale |
+| F-8 | mineur | le doute nommé sous le plateau dit « cube » sans sa raison (« carré en haut, chiffres non reconnus ») | raison en `title` ou repliable sous le nom du champ |
+| F-9 | mineur | l'en-tête compte une entrée vérifiée comme « sure 1 » alors que le filtre dit « Verified 1 » | même vocabulaire que les compteurs |
+| F-10 | mineur, à confirmer à la main | une touche envoyée juste après un clic de vignette est perdue (2/2 sous xdotool, sans délai) — `busy` pendant le chargement ? | ignorer `busy` pour la navigation, ou mettre la touche en file |
+| F-11 | mineur | l'éditeur réécrit le dernier champ XGID `10` → `0` au premier clic sur le plateau | garder le champ lu |
