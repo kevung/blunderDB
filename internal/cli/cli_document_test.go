@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -386,5 +387,47 @@ func TestCLI_DocumentVerify(t *testing.T) {
 	})
 	if !strings.Contains(out, "nothing replayed") {
 		t.Errorf("a correction over no kept mark:\n%s", out)
+	}
+}
+
+// document add reads a diagram the analysis missed from a zone of its page
+// into the relevé kept beside the document, at its rank.
+func TestCLI_DocumentAdd(t *testing.T) {
+	cli, _ := setupCLIWithDB(t)
+	dir := filepath.Join(t.TempDir(), "sans-pips")
+	if err := os.CopyFS(dir, os.DirFS("pkg/blunderdb/document/testdata/sans-pips")); err != nil {
+		t.Fatal(err)
+	}
+	r, err := document.AnalyzeFile(dir, document.AnalyzeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	missed := r.Entries[0]
+	r.Entries = r.Entries[1:]
+	for i := range r.Entries {
+		r.Entries[i].Rank = i + 1
+	}
+	if err := document.WriteFile(document.SidecarPath(dir), r); err != nil {
+		t.Fatal(err)
+	}
+	zone := fmt.Sprintf("%g,%g,%g,%g", missed.Rect.X, missed.Rect.Y, missed.Rect.W, missed.Rect.H)
+	page := fmt.Sprint(missed.Page)
+	out := captureOut(t, cli, func() {
+		if err := cli.Run([]string{"document", "add", dir, "--page", page, "--zone", zone}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if want := fmt.Sprintf("rank 1 added on page %d", missed.Page); !strings.Contains(out, want) {
+		t.Errorf("add: want %q in\n%s", want, out)
+	}
+	kept, err := document.LoadSidecar(dir)
+	if err != nil || kept == nil || len(kept.Entries) != len(r.Entries)+1 {
+		t.Fatalf("relevé kept after add: %v", err)
+	}
+	if err := cli.Run([]string{"document", "add", dir, "--page", page, "--zone", zone}); !errors.Is(err, document.ErrAlreadyRead) {
+		t.Errorf("the same zone twice: %v, want ErrAlreadyRead", err)
+	}
+	if err := cli.Run([]string{"document", "add", dir, "--page", page, "--zone", "0.1,0.2"}); err == nil {
+		t.Error("a zone of two numbers was taken")
 	}
 }

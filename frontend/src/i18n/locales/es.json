@@ -3855,6 +3855,11 @@
         }
     },
     "documentImport": {
+        "add": {
+            "start": "Añadir un diagrama omitido en esta página",
+            "hint": "Trace la zona del diagrama, de esquina a esquina.",
+            "apply": "Leer la zona"
+        },
         "calibrate": {
             "start": "Calibrar",
             "offer": "Pocos diagramas leídos: mostrar uno al lector",

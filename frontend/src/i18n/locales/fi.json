@@ -3855,6 +3855,11 @@
         }
     },
     "documentImport": {
+        "add": {
+            "start": "Lisää ohitettu kaavio tälle sivulle",
+            "hint": "Piirrä kaavion alue kulmasta kulmaan.",
+            "apply": "Lue alue"
+        },
         "calibrate": {
             "start": "Kalibroi",
             "offer": "Vähän kaavioita luettu: näytä yksi lukijalle",

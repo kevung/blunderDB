@@ -194,11 +194,18 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   en place, grisée. Le bilan du haut suit les verdicts. La fenêtre prend quatre
   cinquièmes de l'écran. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
   d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
-  à côté du plateau redessiné dans le sens de jeu du document ; les champs à
+  à côté du plateau redessiné dans le sens de jeu du document ; le recadrage garde
+  ce que le lecteur cherche autour du cadre : le videau dessiné à côté, les dés et
+  la légende au-dessus ou au-dessous du diagramme. Les champs à
   comparer sont nommés en rouge sous le plateau. Le repère « 12 / 87 · p. 42 »
   situe l'entrée dans la liste filtrée, et un champ **p.** saute à une page. Un
   diagramme dessiné par une police de plateau, lu exactement, n'a pas d'original à
   recadrer : la vignette montre alors le plateau redessiné.
+* **Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page entière ;
+  on y trace coin à coin la zone d'un diagramme que la lecture a manqué, et
+  **Relire la zone** la fait lire par le même lecteur. L'entrée prend sa place dans
+  l'ordre du document, à vérifier comme les autres ; une zone déjà lue est refusée.
+  Les flèches changent de page.
 * **Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui devient
   vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R* rejette un faux
   diagramme, qui n'est jamais importé ; *U* retire tout verdict. Après une

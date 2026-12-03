@@ -16,6 +16,7 @@ import {
     ProposeDocumentReplay,
     ApplyDocumentReplay,
     DocumentDiagramImage,
+    AddDocumentDiagram,
     ParsePositionText
 } from '../../wailsjs/go/database/Database.js';
 import { OpenDocumentDialog, ReadFileContent } from '../../wailsjs/go/gui/App.js';
@@ -679,4 +680,65 @@ export async function applyCalibration() {
         off();
         patch({ progress: null });
     }
+}
+
+// Un diagramme manqué : une étape temporaire de l'assistant, sur une page entière ; la zone tracée
+// coin à coin est relue par Go avec le même lecteur et l'entrée prend sa place dans le Relevé.
+
+/**
+ * Ouvre l'étape sur une page (de 1).
+ * @param {number} page
+ */
+export async function startAdding(page) {
+    const s = get(documentImportStore);
+    if (!s.path || page < 1) return;
+    try {
+        const image = await DocumentDiagramImage(s.path, page, 0, 0, 1, 1);
+        patch({ adding: { page, image, zone: null }, error: '' });
+    } catch (err) {
+        patch({ error: messageOf(err) });
+    }
+}
+
+/** Quitte l'étape sans rien ajouter. */
+export function cancelAdding() {
+    patch({ adding: null });
+}
+
+/** @param {{x: number, y: number, w: number, h: number}|null} zone */
+export function setAddingZone(zone) {
+    const a = get(documentImportStore).adding;
+    if (a) patch({ adding: { ...a, zone } });
+}
+
+/**
+ * Relit la zone ; l'entrée ajoutée devient l'entrée montrée. Les rangs qui suivent avancent d'un :
+ * la sélection et l'annulation, qui les nomment, sont vidées.
+ * @returns {Promise<boolean>}
+ */
+export async function applyAdding() {
+    const s = get(documentImportStore);
+    const a = s.adding;
+    if (!a?.zone) return false;
+    const z = a.zone;
+    try {
+        const releve = await AddDocumentDiagram(s.path, s.releve, a.page, z.x, z.y, z.w, z.h);
+        patch({ adding: null, selection: [], undo: null, replay: null, filters: [], causes: [] });
+        await load(releve);
+        const added = get(documentImportStore).sheet.find((e) => e.page === a.page && e.rect && overlapping(e.rect, z));
+        if (added) patch({ rank: added.rank });
+        return true;
+    } catch (err) {
+        patch({ error: messageOf(err) });
+        return false;
+    }
+}
+
+/**
+ * Deux rectangles d'une page qui se recouvrent.
+ * @param {{x: number, y: number, w: number, h: number}} a
+ * @param {{x: number, y: number, w: number, h: number}} b
+ */
+function overlapping(a, b) {
+    return Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y);
 }

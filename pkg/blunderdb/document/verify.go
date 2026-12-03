@@ -21,6 +21,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/jpx"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/pdf"
+	"github.com/kevung/blunderdb/pkg/blunderdb/document/structure"
 )
 
 // SheetEntry is one entry of a Relevé as the verification sheet shows it:
@@ -313,12 +314,12 @@ var ErrNoPageImage = errors.New("document: the page has no image to crop")
 // book takes seconds to open. Nothing of it is written anywhere.
 var pageCache struct {
 	sync.Mutex
-	path  string
-	mod   int64
-	pdf   *pdf.Reader
-	doc   *writtenPages
-	page  int
-	image image.Image
+	path string
+	mod  int64
+	pdf  *pdf.Reader
+	doc  *writtenPages
+	page int
+	scan *structure.Page
 }
 
 // DiagramImage crops the diagram at rect on the given page (from 1) of the
@@ -326,6 +327,12 @@ var pageCache struct {
 // them, or a written document (its pictures for pages) — and returns it as a PNG at most maxWidth pixels wide, redrawn from
 // the file each time: no image is kept with the Relevé.
 func DiagramImage(ctx context.Context, path string, page int, rect Rect, maxWidth int) ([]byte, error) {
+	return cropImage(ctx, path, page, rect, maxWidth, contextMarginX, contextMarginY)
+}
+
+// cropImage is DiagramImage with margins of mx and my point widths beside
+// and above and below the diagram.
+func cropImage(ctx context.Context, path string, page int, rect Rect, maxWidth int, mx, my float64) ([]byte, error) {
 	if rect.W <= 0 || rect.H <= 0 || rect.X < 0 || rect.Y < 0 || rect.X+rect.W > 1.0001 || rect.Y+rect.H > 1.0001 {
 		return nil, fmt.Errorf("%w: rect %+v", ErrInvalid, rect)
 	}
@@ -334,13 +341,17 @@ func DiagramImage(ctx context.Context, path string, page int, rect Rect, maxWidt
 		return nil, err
 	}
 	b := img.Bounds()
-	// A margin shows the print around the diagram: the pips, the cube, the
-	// label that a reading may have missed.
-	const margin = 0.04
-	x0 := b.Min.X + int((rect.X-margin*rect.W)*float64(b.Dx()))
-	y0 := b.Min.Y + int((rect.Y-margin*rect.H)*float64(b.Dy()))
-	x1 := b.Min.X + int((rect.X+rect.W*(1+margin))*float64(b.Dx())+0.5)
-	y1 := b.Min.Y + int((rect.Y+rect.H*(1+margin))*float64(b.Dy())+0.5)
+	// The margin is where the reader looks for what a diagram prints beside
+	// its frame, in point widths (a thirteenth of the diagram's width): a
+	// cube drawn outside the frame, the dice, and the caption above or below
+	// that names the player on roll and the decision. A person settles from
+	// the original what the reading left in doubt there.
+	dx := mx * rect.W / 13 * float64(b.Dx())
+	dy := my * rect.W / 13 * float64(b.Dx())
+	x0 := b.Min.X + int(rect.X*float64(b.Dx())-dx)
+	y0 := b.Min.Y + int(rect.Y*float64(b.Dy())-dy)
+	x1 := b.Min.X + int((rect.X+rect.W)*float64(b.Dx())+dx+0.5)
+	y1 := b.Min.Y + int((rect.Y+rect.H)*float64(b.Dy())+dy+0.5)
 	src := image.Rect(x0, y0, x1, y1).Intersect(b)
 	if src.Empty() {
 		return nil, fmt.Errorf("%w: rect %+v outside the page", ErrInvalid, rect)
@@ -359,96 +370,122 @@ func DiagramImage(ctx context.Context, path string, page int, rect Rect, maxWidt
 	return buf.Bytes(), nil
 }
 
+// Margins around a diagram's frame, in point widths: the cube and money
+// sign stand up to 2.5 out beside the field, the caption up to 4 above or
+// below (package structure, extractCaptions).
+const (
+	contextMarginX = 3
+	contextMarginY = 4
+)
+
 func pageImage(ctx context.Context, path string, page int) (image.Image, error) {
-	st, err := os.Stat(path)
+	p, err := pageScan(ctx, path, page)
 	if err != nil {
 		return nil, err
+	}
+	return p.Image, nil
+}
+
+// pageScan is one page (from 1) as the analysis read it: its image, its
+// resolution and the words of its text layer.
+func pageScan(ctx context.Context, path string, page int) (structure.Page, error) {
+	st, err := os.Stat(path)
+	if err != nil {
+		return structure.Page{}, err
 	}
 	pageCache.Lock()
 	defer pageCache.Unlock()
 	if pageCache.path != path || pageCache.mod != st.ModTime().UnixNano() {
-		pageCache.path, pageCache.mod, pageCache.pdf, pageCache.doc, pageCache.page, pageCache.image = path, st.ModTime().UnixNano(), nil, nil, 0, nil
+		pageCache.path, pageCache.mod, pageCache.pdf, pageCache.doc, pageCache.page, pageCache.scan = path, st.ModTime().UnixNano(), nil, nil, 0, nil
 	}
-	if pageCache.page == page && pageCache.image != nil {
-		return pageCache.image, nil
+	if pageCache.page == page && pageCache.scan != nil {
+		return *pageCache.scan, nil
 	}
-	img, err := decodePage(ctx, path, st.IsDir(), page)
+	p, err := decodePage(ctx, path, st.IsDir(), page)
 	if err != nil {
-		return nil, err
+		return structure.Page{}, err
 	}
-	pageCache.page, pageCache.image = page, img
-	return img, nil
+	pageCache.page, pageCache.scan = page, &p
+	return p, nil
 }
 
 // decodePage decodes one page as the analysis read it; the caller holds
 // pageCache.
-func decodePage(ctx context.Context, path string, dir bool, page int) (image.Image, error) {
+func decodePage(ctx context.Context, path string, dir bool, page int) (structure.Page, error) {
+	none := structure.Page{}
 	if page < 1 {
-		return nil, fmt.Errorf("%w: page %d", ErrInvalid, page)
+		return none, fmt.Errorf("%w: page %d", ErrInvalid, page)
 	}
 	if dir || IsPageImage(path) {
 		paths, err := sourcePages(path)
 		if err != nil {
-			return nil, err
+			return none, err
 		}
 		if page > len(paths) {
-			return nil, fmt.Errorf("%w: page %d of %d", ErrInvalid, page, len(paths))
+			return none, fmt.Errorf("%w: page %d of %d", ErrInvalid, page, len(paths))
 		}
 		f := &imageFiles{ctx: ctx, paths: paths[page-1 : page], jpx: jpx.Budget{Left: MaxJPXPixels}}
 		p, err := f.Page(0)
 		if err != nil {
-			return nil, err
+			return none, err
 		}
-		return p.Image, nil
+		if p.Image == nil {
+			return none, fmt.Errorf("%w: %w", ErrNoPageImage, p.Unread)
+		}
+		return p, nil
 	}
 	if IsWrittenDocument(path) {
 		if pageCache.doc == nil {
 			data, err := readDocumentFile(path)
 			if err != nil {
-				return nil, err
+				return none, err
 			}
 			w, err := unpackWritten(path, data)
 			if err != nil {
-				return nil, err
+				return none, err
 			}
 			pageCache.doc = &writtenPages{pics: w.pictures}
 		}
 		if page > pageCache.doc.Len() {
-			return nil, fmt.Errorf("%w: picture %d of %d", ErrInvalid, page, pageCache.doc.Len())
+			return none, fmt.Errorf("%w: picture %d of %d", ErrInvalid, page, pageCache.doc.Len())
 		}
 		p, err := pageCache.doc.Page(page - 1)
 		if err != nil {
-			return nil, err
+			return none, err
 		}
 		if p.Unread != nil {
-			return nil, fmt.Errorf("%w: %w", ErrNoPageImage, p.Unread)
+			return none, fmt.Errorf("%w: %w", ErrNoPageImage, p.Unread)
 		}
-		return p.Image, nil
+		return p, nil
 	}
 	if pageCache.pdf == nil {
 		data, err := os.ReadFile(path)
 		if err != nil {
-			return nil, err
+			return none, err
 		}
 		rd, err := pdf.Open(data, pdf.DefaultLimits)
 		if err != nil {
-			return nil, fmt.Errorf("document: %w", err)
+			return none, fmt.Errorf("document: %w", err)
 		}
 		pageCache.pdf = rd
 	}
 	rd := pageCache.pdf
 	if page > rd.NumPages() {
-		return nil, fmt.Errorf("%w: page %d of %d", ErrInvalid, page, rd.NumPages())
+		return none, fmt.Errorf("%w: page %d of %d", ErrInvalid, page, rd.NumPages())
 	}
 	p, err := rd.Page(page)
 	if err != nil {
-		return nil, fmt.Errorf("document: %w", err)
+		return none, fmt.Errorf("document: %w", err)
 	}
 	sc, err := rd.ScanContext(ctx, p)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrNoPageImage, err)
+		return none, fmt.Errorf("%w: %w", ErrNoPageImage, err)
 	}
-	return sc.Image, nil
+	ws := make([]structure.Word, len(sc.Words))
+	for k, w := range sc.Words {
+		ws[k] = structure.Word{X0: w.X0, Y0: w.Y0, X1: w.X1, Y1: w.Y1, Text: w.Text}
+	}
+	return structure.Page{Image: sc.Image, DPI: sc.DPI, Words: ws}, nil
 }
 
 // rollOf is the player on roll and the dice of a context (an XGID after its

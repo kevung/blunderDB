@@ -41,6 +41,7 @@ func (cli *CLI) runDocument(args []string) error {
 // documentHandlers returns the sub-command table of `blunderdb document`.
 func (cli *CLI) documentHandlers() map[string]func([]string) error {
 	return map[string]func([]string) error{
+		"add":     cli.runDocumentAdd,
 		"analyze": cli.runDocumentAnalyze,
 		"check":   cli.runDocumentCheck,
 		"import":  cli.runDocumentImport,
@@ -68,6 +69,7 @@ func (cli *CLI) printDocumentUsage() {
 	fmt.Fprintln(cli.stdout(), "context (read, default, to-verify, uncertain). An entry is sure only when both are.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "Sub-commands:")
+	fmt.Fprintln(cli.stdout(), "  add      Read a diagram the analysis missed, in a zone of a page, into the relevé")
 	fmt.Fprintln(cli.stdout(), "  analyze  Read the diagrams of a PDF or of page images into a relevé; nothing is written")
 	fmt.Fprintln(cli.stdout(), "  check    Validate a relevé and count its entries; nothing is written")
 	fmt.Fprintln(cli.stdout(), "  import   Import the positions of a relevé into a collection named after the document")
@@ -305,6 +307,57 @@ func (cli *CLI) runDocumentCheck(args []string) error {
 			fmt.Fprintf(out, "  rank %d, %s, %s: %s\n", it.Rank, it.Reference, it.State, it.Note)
 		}
 	}
+	return nil
+}
+
+func (cli *CLI) runDocumentAdd(args []string) error {
+	fs := cli.documentFileFlagSet("add", "<document|releve.json>",
+		"Read the diagram printed in a zone of a page, one the analysis missed, with the same reader, and\n"+
+			"insert it in the relevé at its place in the document: the ranks after it move down by one. The\n"+
+			"zone is x,y,w,h, fractions of the page's width and height from its top left corner. Given a\n"+
+			"document, the relevé kept beside it by the interface's verification sheet is the one changed;\n"+
+			"given that relevé, its document is read beside it. The entry is to verify as any other.\n"+
+			"Nothing is written to a database.",
+		"blunderdb document add book.pdf --page 40 --zone 0.52,0.10,0.40,0.28",
+		"blunderdb document add book.pdf.releve.json --page 40 --zone 0.52,0.10,0.40,0.28")
+	page := fs.Int("page", 0, "Page of the diagram, from 1 (required)")
+	zone := fs.String("zone", "", "Zone of the diagram on its page: x,y,w,h, fractions of the page (required)")
+	path, err := documentFileFlags(fs, args, "document or relevé")
+	if err != nil {
+		return err
+	}
+	if *page < 1 || *zone == "" {
+		fs.Usage()
+		return fmt.Errorf("missing --page or --zone")
+	}
+	var v [4]float64
+	parts := strings.Split(*zone, ",")
+	if len(parts) != 4 {
+		return fmt.Errorf("--zone: %q is not x,y,w,h", *zone)
+	}
+	for i, f := range parts {
+		if v[i], err = strconv.ParseFloat(strings.TrimSpace(f), 64); err != nil {
+			return fmt.Errorf("--zone: %q is not a number", f)
+		}
+	}
+	src := document.SourceFor(path)
+	if src == "" {
+		return fmt.Errorf("no document beside the relevé %s to read the zone from", path)
+	}
+	r, err := readReleve(path)
+	if err != nil {
+		return err
+	}
+	rank, err := document.AddDiagram(context.Background(), r, src, *page, document.Rect{X: v[0], Y: v[1], W: v[2], H: v[3]})
+	if err != nil {
+		return err
+	}
+	dst := document.ReleveFileFor(path)
+	if err := document.WriteFile(dst, r); err != nil {
+		return err
+	}
+	e := r.Entries[rank-1]
+	fmt.Fprintf(cli.stdout(), "%s: rank %d added on page %d (%s), %d entries\n", dst, rank, e.Page, r.StateOf(e), len(r.Entries))
 	return nil
 }
 

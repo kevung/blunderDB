@@ -3318,6 +3318,29 @@ Examples:
   blunderdb delete --db database.db --type match --id 1 --confirm
 ```
 
+### `blunderdb document add`
+
+```
+Usage: blunderdb document add [options] <document|releve.json>
+
+Read the diagram printed in a zone of a page, one the analysis missed, with the same reader, and
+insert it in the relevé at its place in the document: the ranks after it move down by one. The
+zone is x,y,w,h, fractions of the page's width and height from its top left corner. Given a
+document, the relevé kept beside it by the interface's verification sheet is the one changed;
+given that relevé, its document is read beside it. The entry is to verify as any other.
+Nothing is written to a database.
+
+Options:
+  -page int
+    	Page of the diagram, from 1 (required)
+  -zone string
+    	Zone of the diagram on its page: x,y,w,h, fractions of the page (required)
+
+Examples:
+  blunderdb document add book.pdf --page 40 --zone 0.52,0.10,0.40,0.28
+  blunderdb document add book.pdf.releve.json --page 40 --zone 0.52,0.10,0.40,0.28
+```
+
 ### `blunderdb document analyze`
 
 ```

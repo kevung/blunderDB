@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:05+0100\n"
+"POT-Creation-Date: 2026-12-03 03:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -34,10 +34,10 @@ msgid ""
 msgstr "Crea un nuovo file di database con metadati opzionali."
 
 #: ../../source/cli_import_export.rst:15 ../../source/cli_import_export.rst:42
-#: ../../source/cli_import_export.rst:409
-#: ../../source/cli_import_export.rst:533
-#: ../../source/cli_import_export.rst:601
-#: ../../source/cli_import_export.rst:627
+#: ../../source/cli_import_export.rst:410
+#: ../../source/cli_import_export.rst:534
+#: ../../source/cli_import_export.rst:602
+#: ../../source/cli_import_export.rst:628
 msgid "**Options:**"
 msgstr "**Opzioni:**"
 
@@ -459,19 +459,20 @@ msgid ""
 "PDF imprimé par eXtreme Gammon ou des pages d'un livre scanné en images, "
 "en trois commandes (``analyze``, ``check``, ``import``) autour d'un "
 "**relevé** JSON ; ``verify`` y note les entrées comparées à leur "
-"diagramme. Voir :ref:`cli_document`."
+"diagramme, ``add`` y ajoute un diagramme que la lecture a manqué. Voir "
+":ref:`cli_document`."
 msgstr ""
 "Colloca in una collezione, nell'ordine del documento, le posizioni di un "
 "PDF stampato da eXtreme Gammon o le pagine di un libro scansionato in "
 "immagini, in tre comandi (``analyze``, ``check``, ``import``) attorno a "
 "un **relevé** JSON. ``verify`` vi annota le voci confrontate con il loro "
-"diagramma. Vedi :ref:`cli_document`."
+"diagramma, e ``add`` vi aggiunge un diagramma mancato dalla lettura. Vedi :ref:`cli_document`."
 
-#: ../../source/cli_import_export.rst:292
+#: ../../source/cli_import_export.rst:293
 msgid "archive — Archive papier des matchs"
 msgstr "archive — Archivio cartaceo dei match"
 
-#: ../../source/cli_import_export.rst:294
+#: ../../source/cli_import_export.rst:295
 msgid ""
 "Imprime des matchs en codes QR sur des feuilles A4, pour garder une "
 "bibliothèque sur papier en peu de place, et les réimporte depuis la page "
@@ -481,7 +482,7 @@ msgstr ""
 " carta in poco spazio, e li reimporta dalla pagina o da una scansione o "
 "da una foto del foglio."
 
-#: ../../source/cli_import_export.rst:306
+#: ../../source/cli_import_export.rst:307
 msgid ""
 "``export`` écrit le PDF de l'interface quand ``--output`` finit par "
 "``.pdf``, sinon une page HTML autonome, à imprimer ; le serveur rend l'un"
@@ -510,34 +511,34 @@ msgid ""
 "recalculent après l'import. Le tournoi n'est pas gardé : il se redéduit "
 "de l'évènement à l'import."
 msgstr ""
-"``export`` scrive il PDF dell'interfaccia quando ``--output`` termina con "
-"``.pdf``, altrimenti una pagina HTML autonoma da stampare; il server "
+"``export`` scrive il PDF dell'interfaccia quando ``--output`` termina con"
+" ``.pdf``, altrimenti una pagina HTML autonoma da stampare; il server "
 "produce l'uno o l'altra tramite ``/v1/exports.archive`` (``\"format\": "
-"\"pdf\"``). Un match sta in genere in un solo codice (circa 250 byte per un "
-"match a 7 punti), un codice più lungo viene diviso in più codici. Le pagine "
-"stampate dalle versioni precedenti (formato 1, circa un terzo di byte in "
-"più) si leggono ancora. Ogni codice porta l'identificatore dell'archivio, "
-"la sua posizione e una somma di controllo, con correzione d'errore di "
-"livello M; un codice di parità segue ogni gruppo di cinque e ricostruisce "
-"uno di essi divenuto illeggibile. I codici riempiono i quattro quarti del "
-"foglio, con una barra bianca (margine interno) sulle due linee di "
-"piegatura, e una riga sotto ciascuno indica la posizione, i giocatori, la "
-"data e la lunghezza. Un modulo di codice misura 0,6 mm: una scansione a 200 "
-"o 300 dpi si legge anche piegata, un po' storta o rumorosa, una scansione a "
-"150 dpi solo senza rumore né prospettiva; una foto si scatta bene di "
-"fronte, e un foglio stampato con il vecchio modulo da 0,5 mm si legge a 300 "
-"dpi. Senza ``--match``, l'intera libreria viene archiviata. ``--origin`` "
-"stampa una riga di origine a piè di foglio. L'archivio conserva i metadati "
-"del match (giocatori, data e ora, evento, classifiche Elo e di esperienza, "
-"regole Jacoby e Beaver di una sessione money, versione del motore, "
-"trascrittore), le sue mosse, il cubo, i risultati, il commento del match, i "
-"commenti e i contrassegni delle posizioni giocate, e i tempi di decisione e "
-"i riferimenti video quando esistono (un video solo tramite il suo URL). Le "
-"analisi non vengono conservate: si ricalcolano dopo l'importazione. Il "
-"torneo non viene conservato: viene dedotto di nuovo dall'evento "
-"all'importazione."
+"\"pdf\"``). Un match sta in genere in un solo codice (circa 250 byte per "
+"un match a 7 punti), un codice più lungo viene diviso in più codici. Le "
+"pagine stampate dalle versioni precedenti (formato 1, circa un terzo di "
+"byte in più) si leggono ancora. Ogni codice porta l'identificatore "
+"dell'archivio, la sua posizione e una somma di controllo, con correzione "
+"d'errore di livello M; un codice di parità segue ogni gruppo di cinque e "
+"ricostruisce uno di essi divenuto illeggibile. I codici riempiono i "
+"quattro quarti del foglio, con una barra bianca (margine interno) sulle "
+"due linee di piegatura, e una riga sotto ciascuno indica la posizione, i "
+"giocatori, la data e la lunghezza. Un modulo di codice misura 0,6 mm: una"
+" scansione a 200 o 300 dpi si legge anche piegata, un po' storta o "
+"rumorosa, una scansione a 150 dpi solo senza rumore né prospettiva; una "
+"foto si scatta bene di fronte, e un foglio stampato con il vecchio modulo"
+" da 0,5 mm si legge a 300 dpi. Senza ``--match``, l'intera libreria viene"
+" archiviata. ``--origin`` stampa una riga di origine a piè di foglio. "
+"L'archivio conserva i metadati del match (giocatori, data e ora, evento, "
+"classifiche Elo e di esperienza, regole Jacoby e Beaver di una sessione "
+"money, versione del motore, trascrittore), le sue mosse, il cubo, i "
+"risultati, il commento del match, i commenti e i contrassegni delle "
+"posizioni giocate, e i tempi di decisione e i riferimenti video quando "
+"esistono (un video solo tramite il suo URL). Le analisi non vengono "
+"conservate: si ricalcolano dopo l'importazione. Il torneo non viene "
+"conservato: viene dedotto di nuovo dall'evento all'importazione."
 
-#: ../../source/cli_import_export.rst:331
+#: ../../source/cli_import_export.rst:332
 msgid ""
 "``import`` lit la page exportée (les matchs y sont aussi inscrits en "
 "clair, sans lecture optique), le PDF qu'en imprime l'interface (archive, "
@@ -566,7 +567,7 @@ msgstr ""
 "restituisce la pagina e ``/v1/imports.archive`` accetta una pagina, un "
 "PDF o un'immagine caricati."
 
-#: ../../source/cli_import_export.rst:343
+#: ../../source/cli_import_export.rst:344
 msgid ""
 "``import`` lit aussi les codes de réimport d'une liste de positions "
 "imprimée (``sheet --reimport-code``) : le fichier enregistré, ou les "
@@ -586,7 +587,7 @@ msgstr ""
 "``list_positions`` e ``list_positions_known``. L'importazione in blocco "
 "non accetta una lista: la scarta indicandone il motivo."
 
-#: ../../source/cli_import_export.rst:352
+#: ../../source/cli_import_export.rst:353
 msgid ""
 "Dans l'interface, la boîte *Archive papier…* du menu contextuel d'un "
 "match fait l'export et l'import (:ref:`Archive papier… "
@@ -598,11 +599,11 @@ msgstr ""
 "cartaceo… <archive_papier_interface>`); l'importazione si apre anche "
 "dall'elenco dei match vuoto e con il comando ``import_archive``."
 
-#: ../../source/cli_import_export.rst:357
+#: ../../source/cli_import_export.rst:358
 msgid "sheet — Liste de positions imprimable"
 msgstr "sheet — Elenco stampabile di posizioni"
 
-#: ../../source/cli_import_export.rst:359
+#: ../../source/cli_import_export.rst:360
 msgid ""
 "Écrit la liste imprimable de l'interface (:ref:`liste_imprimable`) : "
 "toute une recherche, une collection ou une liste d'identifiants, une "
@@ -632,33 +633,33 @@ msgid ""
 "commande."
 msgstr ""
 "Scrive l'elenco stampabile dell'interfaccia (:ref:`liste_imprimable`): "
-"un'intera ricerca, una raccolta o un elenco di identificatori, una riga per "
-"posizione, in PDF quando ``--output`` termina con ``.pdf`` (il PDF "
-"dell'interfaccia, con le risposte sul retro), altrimenti in un unico file "
-"HTML autonomo che il browser stampa; il server produce l'uno o l'altro "
-"tramite ``/v1/positions.sheet`` (``\"format\": \"pdf\"``). Serve una sola "
-"sorgente: ``--query`` (una ricerca nella grammatica della barra dei "
-"comandi, vedi ``search --query-help``), ``--collection`` (una raccolta viva "
-"viene risolta tramite la sua query) o ``--ids`` (identificatori separati da "
-"virgole, nel loro ordine). Ogni riga riporta il numero, l'ArkID, i pip del "
-"giocatore di turno e dell'avversario, poi l'analisi: la mossa migliore in "
-"grassetto, la seconda e la sua perdita in millesimi, le probabilità di "
-"vittoria e di gammon; per il cubo, l'azione giusta e la perdita delle altre "
-"due. Il documento si estende su tante pagine numerate quante servono; un "
-"commento più lungo di una pagina prosegue sulla successiva. ``--analysis`` "
-"e ``--comments`` sono attivi per impostazione predefinita e si disattivano "
-"con ``=false``; ``--verso`` colloca le analisi (e i commenti) sul retro, "
-"sotto gli stessi numeri; ``--expanded`` scrive gli ArkID nella loro forma "
-"estesa; ``--title`` sostituisce il titolo (per impostazione predefinita la "
-"query o il nome della raccolta); ``--lang`` sceglie la lingua. Oltre 3000 "
-"posizioni, il comando rifiuta e non scrive nulla, come il server. Nulla "
-"viene scritto nel database. Il server la fornisce tramite "
-"``/v1/positions.sheet`` (``ids``, ``query`` o ``collection``), che "
-"restituisce la pagina nel campo ``html``; senza ``options``, o per le "
-"scelte che un oggetto ``options`` non nomina, usa gli stessi valori "
-"predefiniti del comando."
+"un'intera ricerca, una raccolta o un elenco di identificatori, una riga "
+"per posizione, in PDF quando ``--output`` termina con ``.pdf`` (il PDF "
+"dell'interfaccia, con le risposte sul retro), altrimenti in un unico file"
+" HTML autonomo che il browser stampa; il server produce l'uno o l'altro "
+"tramite ``/v1/positions.sheet`` (``\"format\": \"pdf\"``). Serve una sola"
+" sorgente: ``--query`` (una ricerca nella grammatica della barra dei "
+"comandi, vedi ``search --query-help``), ``--collection`` (una raccolta "
+"viva viene risolta tramite la sua query) o ``--ids`` (identificatori "
+"separati da virgole, nel loro ordine). Ogni riga riporta il numero, "
+"l'ArkID, i pip del giocatore di turno e dell'avversario, poi l'analisi: "
+"la mossa migliore in grassetto, la seconda e la sua perdita in millesimi,"
+" le probabilità di vittoria e di gammon; per il cubo, l'azione giusta e "
+"la perdita delle altre due. Il documento si estende su tante pagine "
+"numerate quante servono; un commento più lungo di una pagina prosegue "
+"sulla successiva. ``--analysis`` e ``--comments`` sono attivi per "
+"impostazione predefinita e si disattivano con ``=false``; ``--verso`` "
+"colloca le analisi (e i commenti) sul retro, sotto gli stessi numeri; "
+"``--expanded`` scrive gli ArkID nella loro forma estesa; ``--title`` "
+"sostituisce il titolo (per impostazione predefinita la query o il nome "
+"della raccolta); ``--lang`` sceglie la lingua. Oltre 3000 posizioni, il "
+"comando rifiuta e non scrive nulla, come il server. Nulla viene scritto "
+"nel database. Il server la fornisce tramite ``/v1/positions.sheet`` "
+"(``ids``, ``query`` o ``collection``), che restituisce la pagina nel "
+"campo ``html``; senza ``options``, o per le scelte che un oggetto "
+"``options`` non nomina, usa gli stessi valori predefiniti del comando."
 
-#: ../../source/cli_import_export.rst:384
+#: ../../source/cli_import_export.rst:385
 msgid ""
 "``--reimport-code`` (désactivé par défaut) code les positions par blocs "
 "de 145, chacun en deux codes QR et un code de parité imprimés sur la page"
@@ -674,19 +675,19 @@ msgstr ""
 " una sola pagina, blocco per blocco. Una posizione vi costa circa 13 "
 "byte: il suo ArkID, senza analisi né commento."
 
-#: ../../source/cli_import_export.rst:401
+#: ../../source/cli_import_export.rst:402
 msgid "export — Exporter des données"
 msgstr "export — Esportare dati"
 
-#: ../../source/cli_import_export.rst:403
+#: ../../source/cli_import_export.rst:404
 msgid "Exporte le contenu de la base vers des fichiers."
 msgstr "Esporta il contenuto del database in file."
 
-#: ../../source/cli_import_export.rst:411
+#: ../../source/cli_import_export.rst:412
 msgid "``--db`` — Base source (obligatoire)."
 msgstr "``--db`` — Database di origine (obbligatorio)."
 
-#: ../../source/cli_import_export.rst:412
+#: ../../source/cli_import_export.rst:413
 msgid ""
 "``--type`` — Type d'export: ``database``, ``positions``, ``matches`` ou "
 "``mat`` (export d'un ou plusieurs matchs en transcription Jellyfish "
@@ -696,7 +697,7 @@ msgstr ""
 "``mat`` (export di uno o più match in trascrizione Jellyfish ``.mat``) "
 "(obbligatorio)."
 
-#: ../../source/cli_import_export.rst:415
+#: ../../source/cli_import_export.rst:416
 msgid ""
 "``--file`` — Fichier de sortie (obligatoire, sauf pour ``--type mat`` "
 "utilisé avec ``--dir``)."
@@ -704,7 +705,7 @@ msgstr ""
 "``--file`` — File di output (obbligatorio, tranne che per ``--type mat`` "
 "usato con ``--dir``)."
 
-#: ../../source/cli_import_export.rst:417
+#: ../../source/cli_import_export.rst:418
 msgid ""
 "``--dir`` — Répertoire de sortie pour l'export ``.mat`` par lot "
 "(plusieurs matchs, un fichier par match ; sans ``--match-ids``, tous les "
@@ -714,27 +715,27 @@ msgstr ""
 "match, un file per match; senza ``--match-ids``, vengono esportati tutti "
 "i match)."
 
-#: ../../source/cli_import_export.rst:420
+#: ../../source/cli_import_export.rst:421
 msgid "``--analysis`` — Inclure les analyses (défaut: oui)."
 msgstr "``--analysis`` — Includere le analisi (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:421
+#: ../../source/cli_import_export.rst:422
 msgid "``--comments`` — Inclure les commentaires (défaut: oui)."
 msgstr "``--comments`` — Includere i commenti (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:422
+#: ../../source/cli_import_export.rst:423
 msgid "``--filters`` — Inclure la bibliothèque de filtres (défaut: oui)."
 msgstr "``--filters`` — Includere la libreria di filtri (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:423
+#: ../../source/cli_import_export.rst:424
 msgid "``--played-moves`` — Inclure les coups joués (défaut: oui)."
 msgstr "``--played-moves`` — Includere le mosse giocate (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:424
+#: ../../source/cli_import_export.rst:425
 msgid "``--matches`` — Inclure les matchs (défaut: oui)."
 msgstr "``--matches`` — Includere i match (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:425
+#: ../../source/cli_import_export.rst:426
 msgid ""
 "``--transcriptions`` — Inclure le brouillon de transcription de chaque "
 "match exporté (défaut: oui)."
@@ -742,7 +743,7 @@ msgstr ""
 "``--transcriptions`` — Includere la bozza di trascrizione di ogni match "
 "esportato (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:427
+#: ../../source/cli_import_export.rst:428
 msgid ""
 "``--aliases`` — Inclure les alias de joueurs et d'événements que les "
 "matchs exportés écrivent, pour que la fusion de joueurs les suive "
@@ -752,19 +753,19 @@ msgstr ""
 "esportati scrivono, perché l'unione dei giocatori li segua (predefinito: "
 "sì)."
 
-#: ../../source/cli_import_export.rst:429
+#: ../../source/cli_import_export.rst:430
 msgid "``--collections`` — Inclure les collections (défaut: oui)."
 msgstr "``--collections`` — Includere le collezioni (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:430
+#: ../../source/cli_import_export.rst:431
 msgid "``--tournaments`` — Inclure les tournois (défaut: oui)."
 msgstr "``--tournaments`` — Includere i tornei (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:431
+#: ../../source/cli_import_export.rst:432
 msgid "``--decks`` — Inclure les paquets Anki (défaut: oui)."
 msgstr "``--decks`` — Includere i mazzi Anki (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:432
+#: ../../source/cli_import_export.rst:433
 msgid ""
 "``--lessons`` — Inclure les leçons, avec les collections et les positions"
 " que leurs étapes montrent (défaut: oui)."
@@ -772,7 +773,7 @@ msgstr ""
 "``--lessons`` — Includere le lezioni, con le collezioni e le posizioni "
 "che i loro passaggi mostrano (predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:434
+#: ../../source/cli_import_export.rst:435
 msgid ""
 "``--anki-history`` — Emporter l'historique de révision des paquets "
 "exportés : l'état de chaque carte et le journal de ses révisions (défaut:"
@@ -782,7 +783,7 @@ msgstr ""
 "esportati: lo stato di ogni carta e il registro dei suoi ripassi "
 "(predefinito: sì)."
 
-#: ../../source/cli_import_export.rst:436
+#: ../../source/cli_import_export.rst:437
 msgid ""
 "``--collection-ids`` — IDs de collections à exporter (séparés par des "
 "virgules, vide = toutes)."
@@ -790,7 +791,7 @@ msgstr ""
 "``--collection-ids`` — ID delle collezioni da esportare (separati da "
 "virgole, vuoto = tutte)."
 
-#: ../../source/cli_import_export.rst:438
+#: ../../source/cli_import_export.rst:439
 msgid ""
 "``--match-ids`` — IDs de matchs à exporter (séparés par des virgules, "
 "vide = tous)."
@@ -798,7 +799,7 @@ msgstr ""
 "``--match-ids`` — ID dei match da esportare (separati da virgole, vuoto ="
 " tutti)."
 
-#: ../../source/cli_import_export.rst:439
+#: ../../source/cli_import_export.rst:440
 msgid ""
 "``--tournament-ids`` — IDs de tournois à exporter (séparés par des "
 "virgules, vide = tous)."
@@ -806,7 +807,7 @@ msgstr ""
 "``--tournament-ids`` — ID dei tornei da esportare (separati da virgole, "
 "vuoto = tutti)."
 
-#: ../../source/cli_import_export.rst:441
+#: ../../source/cli_import_export.rst:442
 msgid ""
 "``--deck-ids`` — IDs de paquets Anki à exporter avec leurs positions "
 "(séparés par des virgules, vide = tous)."
@@ -814,7 +815,7 @@ msgstr ""
 "``--deck-ids`` — ID dei mazzi Anki da esportare con le loro posizioni "
 "(separati da virgole, vuoto = tutti)."
 
-#: ../../source/cli_import_export.rst:443
+#: ../../source/cli_import_export.rst:444
 msgid ""
 "``--lesson-ids`` — IDs de leçons à exporter (séparés par des virgules, "
 "vide = toutes)."
@@ -822,7 +823,7 @@ msgstr ""
 "``--lesson-ids`` — ID delle lezioni da esportare (separati da virgole, "
 "vuoto = tutte)."
 
-#: ../../source/cli_import_export.rst:446
+#: ../../source/cli_import_export.rst:447
 msgid ""
 "``--password`` — Enveloppe le résultat dans un conteneur chiffré "
 "(``.dbx``)."
@@ -830,7 +831,7 @@ msgstr ""
 "``--password`` — Avvolge il risultato in un contenitore cifrato "
 "(``.dbx``)."
 
-#: ../../source/cli_import_export.rst:447
+#: ../../source/cli_import_export.rst:448
 msgid ""
 "``--watermark`` — Écrit une déclaration d'origine **signée** dans le "
 "fichier exporté (voir :ref:`diffusion_controlee`)."
@@ -838,7 +839,7 @@ msgstr ""
 "``--watermark`` — Scrive una dichiarazione d'origine **firmata** nel file"
 " esportato (vedere :ref:`diffusion_controlee`)."
 
-#: ../../source/cli_import_export.rst:449
+#: ../../source/cli_import_export.rst:450
 msgid ""
 "``--watermark-note`` — Texte libre associé au filigrane (conditions "
 "d'usage, contact) ; utilisé avec ``--watermark``."
@@ -846,7 +847,7 @@ msgstr ""
 "``--watermark-note`` — Testo libero associato alla filigrana (condizioni "
 "d'uso, contatto); si usa con ``--watermark``."
 
-#: ../../source/cli_import_export.rst:451
+#: ../../source/cli_import_export.rst:452
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (document "
 "résumant l'export: chemin, taille en octets, nombres)."
@@ -855,7 +856,7 @@ msgstr ""
 "documento che riassume l'esportazione: percorso, dimensione in byte, "
 "conteggi)."
 
-#: ../../source/cli_import_export.rst:453
+#: ../../source/cli_import_export.rst:454
 msgid ""
 "``--incremental`` — Avec ``--type database`` : n'exporte que ce qui est "
 "entré dans la bibliothèque depuis le dernier export incrémental vers le "
@@ -874,7 +875,7 @@ msgstr ""
 "rifiutato: il file presente contiene il delta precedente, che l'altra "
 "macchina potrebbe non aver ancora unito."
 
-#: ../../source/cli_import_export.rst:460
+#: ../../source/cli_import_export.rst:461
 msgid ""
 "``--sync-cursor`` — Avec ``--incremental`` : nom du repère lu et avancé, "
 "à la place du dossier de destination."
@@ -882,7 +883,7 @@ msgstr ""
 "``--sync-cursor`` — Con ``--incremental``: nome del segnaposto letto e "
 "fatto avanzare, al posto della cartella di destinazione."
 
-#: ../../source/cli_import_export.rst:462
+#: ../../source/cli_import_export.rst:463
 msgid ""
 "``--plan`` — Avec ``--type database`` ou ``matches`` : compte, famille "
 "par famille, ce que l'export écrirait, sans écrire de fichier (``--file``"
@@ -898,7 +899,7 @@ msgstr ""
 "partirebbero congelate e i mazzi «recherche» la cui sorgente perderebbe "
 "una parte. Con un altro tipo, l'opzione è rifiutata."
 
-#: ../../source/cli_import_export.rst:468
+#: ../../source/cli_import_export.rst:469
 msgid ""
 "``--plan-ids <famille>`` — Comme ``--plan``, mais rend une page des "
 "identifiants derrière un compte : ``positions``, ``comments`` (les "
@@ -916,7 +917,7 @@ msgstr ""
 "``ankiDecks``, ``transcriptions`` o ``filters``. ``--offset`` e "
 "``--limit`` scelgono la pagina (al massimo 1000 identificatori)."
 
-#: ../../source/cli_import_export.rst:474
+#: ../../source/cli_import_export.rst:475
 msgid ""
 "``--type database`` exporte toute la bibliothèque, comme l'export du "
 "serveur et comme la fenêtre d'export quand la liste affichée est la "
@@ -942,12 +943,12 @@ msgstr ""
 "parte solo se partono tutti i match. Anche ``--type matches`` porta con "
 "sé la bozza di ogni match."
 
-#: ../../source/cli_import_export.rst:483
-#: ../../source/cli_import_export.rst:568
+#: ../../source/cli_import_export.rst:484
+#: ../../source/cli_import_export.rst:569
 msgid "**Exemples:**"
 msgstr "**Esempi:**"
 
-#: ../../source/cli_import_export.rst:506
+#: ../../source/cli_import_export.rst:507
 msgid ""
 "Un filigrane est signé avec l'identité d'émetteur locale (voir la "
 "commande ``identity`` ci-dessous) : il est infalsifiable, mais pas "
@@ -971,11 +972,11 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0007-watermarks-"
 "mark-origin-and-nothing-else.md>`__."
 
-#: ../../source/cli_import_export.rst:518
+#: ../../source/cli_import_export.rst:519
 msgid "transfer — Copier d'une bibliothèque à une autre"
 msgstr "transfer — Copiare da una libreria a un'altra"
 
-#: ../../source/cli_import_export.rst:520
+#: ../../source/cli_import_export.rst:521
 msgid ""
 "Copie une partie d'une bibliothèque dans une autre, sans fichier "
 "intermédiaire à manipuler. La sélection est celle de ``export --type "
@@ -995,7 +996,7 @@ msgstr ""
 "presente non viene duplicato. Copiare da A a B e poi da B ad A non crea "
 "quindi alcun duplicato."
 
-#: ../../source/cli_import_export.rst:535
+#: ../../source/cli_import_export.rst:536
 msgid ""
 "``--from`` — Bibliothèque source (obligatoire ; elle doit exister et être"
 " au schéma de cette version de blunderDB). Une bibliothèque plus ancienne"
@@ -1009,7 +1010,7 @@ msgstr ""
 "volta in blunderDB. Viene rifiutata anche una libreria più recente: "
 "aggiornate blunderDB."
 
-#: ../../source/cli_import_export.rst:540
+#: ../../source/cli_import_export.rst:541
 msgid ""
 "``--to`` — Bibliothèque de destination (obligatoire ; créée si elle "
 "n'existe pas). Elle ne peut pas être la source."
@@ -1017,7 +1018,7 @@ msgstr ""
 "``--to`` — Libreria di destinazione (obbligatorio; creata se non esiste)."
 " Non può essere quella di origine."
 
-#: ../../source/cli_import_export.rst:542
+#: ../../source/cli_import_export.rst:543
 msgid ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
@@ -1030,7 +1031,7 @@ msgstr ""
 "un'opzione a ``false`` esclude la sua famiglia (predefinito: sì per "
 "tutte)."
 
-#: ../../source/cli_import_export.rst:546
+#: ../../source/cli_import_export.rst:547
 msgid ""
 "``--collection-ids``, ``--match-ids``, ``--tournament-ids``, ``--deck-"
 "ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint sa "
@@ -1042,7 +1043,7 @@ msgstr ""
 "famiglia a questi elementi e la include. Un ID che l'origine non contiene"
 " è un errore, e non viene copiato nulla."
 
-#: ../../source/cli_import_export.rst:550
+#: ../../source/cli_import_export.rst:551
 msgid ""
 "``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la "
 "source et ce que la destination en a pris)."
@@ -1050,7 +1051,7 @@ msgstr ""
 "``--format`` — ``text`` (predefinito) o ``json`` (ciò che è stato letto "
 "nell'origine e ciò che la destinazione ne ha preso)."
 
-#: ../../source/cli_import_export.rst:553
+#: ../../source/cli_import_export.rst:554
 msgid ""
 "**Quelles positions partent.** Sans liste d'IDs, toutes les positions de "
 "la source partent, rangées ou non. Dès qu'une liste d'IDs est donnée, "
@@ -1072,7 +1073,7 @@ msgstr ""
 "luogo), ma non le altre partite di quel torneo; con "
 "``--tournaments=false``, arriva senza torneo."
 
-#: ../../source/cli_import_export.rst:562
+#: ../../source/cli_import_export.rst:563
 msgid ""
 "Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal "
 "d'import, ni métadonnée de la source ; la destination garde les siennes, "
@@ -1087,7 +1088,7 @@ msgstr ""
 "arriva senza cronologia, e un mazzo con lo stesso nome già presente "
 "mantiene la propria."
 
-#: ../../source/cli_import_export.rst:583
+#: ../../source/cli_import_export.rst:584
 msgid ""
 "Le serveur offre le même transfert entre deux tenants, tiré par le tenant"
 " qui reçoit (voir :ref:`mode_headless_transfert`)."
@@ -1095,11 +1096,11 @@ msgstr ""
 "Il server offre lo stesso trasferimento tra due tenant, tirato dal tenant"
 " che riceve (vedi :ref:`mode_headless_transfert`)."
 
-#: ../../source/cli_import_export.rst:587
+#: ../../source/cli_import_export.rst:588
 msgid "identity — Identité d'émetteur"
 msgstr "identity — Identità di emittente"
 
-#: ../../source/cli_import_export.rst:589
+#: ../../source/cli_import_export.rst:590
 msgid ""
 "Affiche ou déplace votre **identité d'émetteur** : la clé Ed25519 qui "
 "signe chaque filigrane. Elle est créée d'elle-même au premier filigrane "
@@ -1112,19 +1113,19 @@ msgstr ""
 "non c'è nulla da configurare. Appartiene a una persona, non a un "
 "database: tutto ciò che marchi porta una sola impronta pubblica."
 
-#: ../../source/cli_import_export.rst:603
+#: ../../source/cli_import_export.rst:604
 msgid "``--name`` — Change le nom affiché de l'identité."
 msgstr "``--name`` — Cambia il nome visualizzato dell'identità."
 
-#: ../../source/cli_import_export.rst:604
+#: ../../source/cli_import_export.rst:605
 msgid "``--export`` — Exporte l'identité vers un fichier ``.bdbid``."
 msgstr "``--export`` — Esporta l'identità in un file ``.bdbid``."
 
-#: ../../source/cli_import_export.rst:605
+#: ../../source/cli_import_export.rst:606
 msgid "``--import`` — Importe une identité depuis un fichier ``.bdbid``."
 msgstr "``--import`` — Importa un'identità da un file ``.bdbid``."
 
-#: ../../source/cli_import_export.rst:606
+#: ../../source/cli_import_export.rst:607
 msgid ""
 "``--passphrase`` — Phrase de passe optionnelle protégeant le fichier "
 "exporté/importé (l'identité locale, elle, est volontairement non "
@@ -1133,7 +1134,7 @@ msgstr ""
 "``--passphrase`` — Frase segreta facoltativa che protegge il file "
 "esportato/importato (l'identità locale resta volutamente non protetta)."
 
-#: ../../source/cli_import_export.rst:608
+#: ../../source/cli_import_export.rst:609
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (nom, "
 "empreinte, chemin de stockage)."
@@ -1141,7 +1142,7 @@ msgstr ""
 "``--format`` — Formato di output: ``text`` (predefinito) o ``json`` "
 "(nome, impronta, percorso di archiviazione)."
 
-#: ../../source/cli_import_export.rst:611
+#: ../../source/cli_import_export.rst:612
 msgid ""
 "Le fichier exporté permet à quiconque le détient de signer en votre nom —"
 " ne le partagez pas. Renommer ne change qu'un libellé : les fichiers déjà"
@@ -1153,11 +1154,11 @@ msgstr ""
 "marcati conservano il nome con cui sono stati sigillati e continuano a "
 "verificarsi."
 
-#: ../../source/cli_import_export.rst:617
+#: ../../source/cli_import_export.rst:618
 msgid "open — Ouvrir un fichier protégé"
 msgstr "open — Aprire un file protetto"
 
-#: ../../source/cli_import_export.rst:619
+#: ../../source/cli_import_export.rst:620
 msgid ""
 "Transforme un fichier protégé par mot de passe (``.dbx``) en base "
 "ordinaire. Le mot de passe est demandé une seule fois ; ensuite, c'est un"
@@ -1167,15 +1168,15 @@ msgstr ""
 "ordinario. La password viene chiesta una sola volta; poi è un file "
 "normale."
 
-#: ../../source/cli_import_export.rst:629
+#: ../../source/cli_import_export.rst:630
 msgid "``--db`` — Fichier ``.dbx`` à ouvrir (obligatoire)."
 msgstr "``--db`` — File ``.dbx`` da aprire (obbligatorio)."
 
-#: ../../source/cli_import_export.rst:630
+#: ../../source/cli_import_export.rst:631
 msgid "``--password`` — Mot de passe du conteneur (obligatoire)."
 msgstr "``--password`` — Password del contenitore (obbligatoria)."
 
-#: ../../source/cli_import_export.rst:631
+#: ../../source/cli_import_export.rst:632
 msgid ""
 "``--file`` — Chemin de sortie pour la base ordinaire (défaut: même nom, "
 "extension ``.db``)."
@@ -1183,7 +1184,7 @@ msgstr ""
 "``--file`` — Percorso di uscita per il database ordinario (predefinito: "
 "stesso nome, estensione ``.db``)."
 
-#: ../../source/cli_import_export.rst:634
+#: ../../source/cli_import_export.rst:635
 msgid ""
 "Ce que le mot de passe protège : le *transport* du fichier — la copie "
 "égarée dans un dossier de téléchargements, la pièce jointe envoyée par "
