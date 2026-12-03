@@ -398,6 +398,17 @@ func EventsDSNFor(backend, dsn string) string {
 // its own scope.
 func fillMatchStats(ctx context.Context, st storage.Storage, logger *slog.Logger) {
 	start := time.Now()
+	// Plans of play labelled by older rules are relabelled first: the
+	// relabelling drops the match statistics this fill then computes.
+	if r, ok := st.(interface {
+		ReclassifyStaleGameTypes(context.Context, func(done, total int)) (int, error)
+	}); ok {
+		if n, err := r.ReclassifyStaleGameTypes(ctx, nil); err != nil && ctx.Err() == nil {
+			logger.Warn("plans of play relabelling failed; blunderdb repair relabels them", "err", err)
+		} else if n > 0 {
+			logger.Info("plans of play relabelled with the current rules", "positions", n)
+		}
+	}
 	n, err := st.Stats().FillMatchStats(ctx, "", nil)
 	switch {
 	case err != nil && ctx.Err() == nil:

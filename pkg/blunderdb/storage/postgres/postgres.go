@@ -435,9 +435,16 @@ func runGoBackfills(ctx context.Context, conn migrationConn) error {
 // best move index (91 s at 10 M analyses), then the best move column (about
 // an hour at 15 M). They take no lock a request waits on, resume where they
 // stopped, and the search is right without either: a row not reached yet
-// passes the prefilter to its blob. It returns when they end or ctx is done.
+// passes the prefilter to its blob. Then the plans of play, when older rules
+// labelled them (ReclassifyStaleGameTypes). It returns when they end or ctx
+// is done.
 func (s *Storage) BackfillDeferred(ctx context.Context) error {
-	return errors.Join(s.buildBestMoveIndex(ctx), runBestMoveBackfill(ctx, s.pool))
+	err := errors.Join(s.buildBestMoveIndex(ctx), runBestMoveBackfill(ctx, s.pool))
+	if ctx.Err() != nil {
+		return err
+	}
+	_, rerr := s.ReclassifyStaleGameTypes(ctx, nil)
+	return errors.Join(err, rerr)
 }
 
 // bestMoveIndexLockKey keeps two processes from building the index at once:

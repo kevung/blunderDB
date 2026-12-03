@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 )
@@ -1157,6 +1158,12 @@ func Bootstrap(ctx context.Context, db *sql.DB) error {
 		`INSERT OR REPLACE INTO metadata (key, value) VALUES ('database_version', ?)`,
 		domain.DatabaseVersion); err != nil {
 		return fmt.Errorf("sqlite: bootstrap version: %w", err)
+	}
+	// A new file holds no position labelled by older rules.
+	if _, err := db.ExecContext(ctx,
+		`INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)`,
+		sqlshared.GameTypeRulesKey, engine.GameTypeRulesVersion); err != nil {
+		return fmt.Errorf("sqlite: bootstrap plan-of-play rules: %w", err)
 	}
 	return RaiseReaderFloor(ctx, db)
 }

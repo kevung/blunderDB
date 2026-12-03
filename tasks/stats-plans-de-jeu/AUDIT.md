@@ -283,4 +283,4 @@ blitz versés), ace-point et amorces qui y tombent désormais.
   d'incertitude des positions versées.
 - Contact pèse maintenant près des trois quarts des erreurs : la piste C (le découper par des
   critères mesurables) est la suite attendue.
-- Une base existante garde ses anciens libellés jusqu'à `blunderdb repair`.
+- Une base étiquetée par `heuristique_v1` est ré-étiquetée à l'ouverture (clé de métadonnée `game_type_rules`, cache dérivé jamais exporté) : en tâche de fond avec progression sur le bureau, avant la commande en CLI, au démarrage du serveur (SQLite et PostgreSQL).

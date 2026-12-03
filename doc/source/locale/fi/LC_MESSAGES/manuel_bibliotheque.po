@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:38+0100\n"
+"POT-Creation-Date: 2026-12-03 03:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1107,7 +1107,7 @@ msgstr ""
 "päätyy tänne."
 
 #: ../../source/manuel_bibliotheque.rst:476
-#, python-format
+#, no-python-format
 msgid ""
 "Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les "
 "autres sont des **conventions de blunderDB**. La littérature du "
@@ -1132,18 +1132,20 @@ msgid ""
 "Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, "
 "pour que les filtres enregistrés se lisent toujours, mais ces plans ne "
 "sont plus calculés : leurs règles se trompaient sur deux positions sur "
-"cinq ou plus. Après ``blunderdb repair``, ils ne retiennent plus aucune "
-"position, et les positions qu'ils nommaient relèvent de ``holding`` ou de"
-" ``contact``."
+"cinq ou plus. Une base étiquetée par des règles plus anciennes est "
+"ré-étiquetée à l'ouverture, en tâche de fond dans l'interface, avant la "
+"commande en ligne de commande, au démarrage du serveur ; les positions "
+"qu'ils nommaient relèvent alors de ``holding`` ou de ``contact``."
 msgstr ""
-"Tunnisteet ``acepoint``, ``blitz`` ja ``primevprime`` hyväksytään yhä, "
-"jotta tallennetut suodattimet pysyvät luettavina, mutta näitä "
+"Tunnisteet ``acepoint``, ``blitz`` ja ``primevprime`` hyväksytään "
+"edelleen, jotta tallennetut suodattimet pysyvät luettavina, mutta näitä "
 "suunnitelmia ei enää lasketa: niiden säännöt erehtyivät kahdessa asemassa"
-" viidestä tai useammin. ``blunderdb repair`` -komennon jälkeen ne eivät "
-"enää poimi yhtään asemaa, ja niiden nimeämät asemat kuuluvat "
-"suunnitelmaan ``holding`` tai ``contact``."
+" viidestä tai useammassa. Vanhemmilla säännöillä luokiteltu tietokanta "
+"luokitellaan uudelleen avattaessa: taustalla käyttöliittymässä, ennen "
+"komentoa komentorivillä, palvelimen käynnistyessä; asemat, jotka ne "
+"nimesivät, kuuluvat silloin luokkaan ``holding`` tai ``contact``."
 
-#: ../../source/manuel_bibliotheque.rst:491
+#: ../../source/manuel_bibliotheque.rst:493
 msgid ""
 "Une seule étiquette est conservée par position, celle du joueur au trait."
 " Une étiquette dérivée n'est jamais modifiable, jamais exportée comme une"
@@ -1155,7 +1157,7 @@ msgstr ""
 "totuutena, ja tietokanta, jonka suunnitelmia ei ole koskaan laskettu, ei "
 "palauta ``gt:``-haulle mitään — kuten ei ``ph:``-haullekaan."
 
-#: ../../source/manuel_bibliotheque.rst:496
+#: ../../source/manuel_bibliotheque.rst:498
 msgid ""
 "Le filtre **Marquée** retient les positions que vous avez marquées "
 "(*flag*) dans le logiciel d'origine du match. Seul eXtreme Gammon produit"
@@ -1172,7 +1174,7 @@ msgstr ""
 " merkittyä asemaa, tuplauksen ja hyväksynnän/luovutuksen, koska blunderDB"
 " jakaa kahtia sen, minkä lähdetiedosto tallentaa yhtenä päätöksenä."
 
-#: ../../source/manuel_bibliotheque.rst:503
+#: ../../source/manuel_bibliotheque.rst:505
 msgid ""
 "Le marquage n'est pas rétroactif : les matchs déjà présents dans la base "
 "ne portent pas cette information, puisqu'elle n'existe que dans les "
@@ -1190,7 +1192,7 @@ msgstr ""
 "poistaa blunderDB:stä: väliaikaista työlistaa varten käytä mieluummin "
 "kokoelmaa."
 
-#: ../../source/manuel_bibliotheque.rst:511
+#: ../../source/manuel_bibliotheque.rst:513
 msgid ""
 "Le filtre **Commentaire** interroge les commentaires attachés aux "
 "positions selon trois modes exclusifs. *contient le texte* recherche un "
@@ -1210,7 +1212,7 @@ msgstr ""
 "yhdessä virhe- tai päivämääräsuodattimen kanssa laadittaessa luetteloa "
 "siitä, mitä on vielä kommentoitava."
 
-#: ../../source/manuel_bibliotheque.rst:519
+#: ../../source/manuel_bibliotheque.rst:521
 msgid ""
 "Les commentaires importés depuis un fichier de match (XG, GNUbg) comptent"
 " comme des commentaires. Pour ne retenir que les vôtres, ajoutez le jeton"
@@ -1227,7 +1229,7 @@ msgstr ""
 "eivät kuulu tähän: ne kommentoivat ottelua tai turnausta, eivät sen "
 "asemia."
 
-#: ../../source/manuel_bibliotheque.rst:526
+#: ../../source/manuel_bibliotheque.rst:528
 msgid ""
 "Le filtre **Matchs & Tournois** s'appuie sur un sélecteur commun (fenêtre"
 " modale) plutôt que sur la saisie d'identifiants numériques : deux listes"
@@ -1249,7 +1251,7 @@ msgstr ""
 "jäsenottelut ottelulistassa, mikä tekee näkyväksi sen, että turnaus "
 "vastaa otteluidensa joukkoa."
 
-#: ../../source/manuel_bibliotheque.rst:535
+#: ../../source/manuel_bibliotheque.rst:537
 msgid ""
 "La bande du panneau de recherche porte un sélecteur *Critères* (les "
 "filtres) | *Historique* | *Enregistrés* — avec un quatrième segment, "
@@ -1276,7 +1278,7 @@ msgstr ""
 "suorittaaksesi vastaavan haun uudelleen (katso :ref:`annexe_filtres`). "
 "Komento ``history`` (alias ``hi``) avaa hakupaneelin."
 
-#: ../../source/manuel_bibliotheque.rst:548
+#: ../../source/manuel_bibliotheque.rst:550
 msgid ""
 "L'étoile d'un filtre de la bibliothèque l'**épingle**. Les filtres "
 "épinglés s'affichent en pastilles en haut du panneau, quel que soit "
@@ -1298,7 +1300,7 @@ msgstr ""
 "tietokantaan: se seuraa uudelleennimettyä suodatinta, katoaa poistetun "
 "suodattimen mukana eikä kulje kirjaston viennin mukana."
 
-#: ../../source/manuel_bibliotheque.rst:557
+#: ../../source/manuel_bibliotheque.rst:559
 msgid ""
 "Une recherche relancée garde son classement : ``s like42`` classe contre "
 "la position 42, et ``s like`` contre le plateau enregistré avec la "
@@ -1312,7 +1314,7 @@ msgstr ""
 "lautaa ei tallennettu, ei ajeta näytöllä olevaa lautaa vastaan, ja "
 "tilarivi kertoo sen."
 
-#: ../../source/manuel_bibliotheque.rst:563
+#: ../../source/manuel_bibliotheque.rst:565
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste des "
 "filtres disponibles."
@@ -1320,11 +1322,11 @@ msgstr ""
 "Katso saatavilla olevien suodattimien luettelo kohdasta "
 ":ref:`komentoluettelo <cmd_mode>`."
 
-#: ../../source/manuel_bibliotheque.rst:569
+#: ../../source/manuel_bibliotheque.rst:571
 msgid "Imprimer une liste de positions"
 msgstr "Asemaluettelon tulostaminen"
 
-#: ../../source/manuel_bibliotheque.rst:571
+#: ../../source/manuel_bibliotheque.rst:573
 msgid ""
 "Pour étudier loin de l'ordinateur, sur un vrai plateau, une liste de "
 "positions s'imprime à une ligne par position, sans diagramme. **Imprimer "
@@ -1350,7 +1352,7 @@ msgstr ""
 "tulostus sisältää enintään 3000: sen yli ikkuna ilmoittaa asiasta eikä "
 "tulosta mitään; suodata luetteloa pienentääksesi sitä."
 
-#: ../../source/manuel_bibliotheque.rst:583
+#: ../../source/manuel_bibliotheque.rst:585
 msgid ""
 "Chaque ligne donne le numéro, l'ArkID dans une police à chasse fixe, puis"
 " les pips du joueur au trait et de son adversaire, pour vérifier la "
@@ -1386,11 +1388,11 @@ msgstr ""
 "tehtävänä, jonka **Peruuta** pysäyttää. Komentorivillä ``sheet`` "
 "kirjoittaa saman PDF:n tai HTML-sivun. Ikkunan asetukset:"
 
-#: ../../source/manuel_bibliotheque.rst:599
+#: ../../source/manuel_bibliotheque.rst:601
 msgid "**Analyse** (cochée) : l'analyse de chaque position, sur sa ligne."
 msgstr "**Analyysi** (valittu): kunkin aseman analyysi sen rivillä."
 
-#: ../../source/manuel_bibliotheque.rst:600
+#: ../../source/manuel_bibliotheque.rst:602
 msgid ""
 "**Réponses au verso** (décochée) : chaque page de positions est suivie "
 "d'une page d'analyses sous les mêmes numéros ; imprimée en recto verso, "
@@ -1400,7 +1402,7 @@ msgstr ""
 "analyysisivu samoilla numeroilla; kaksipuolisena tulostettuna arkista "
 "tulee kysely."
 
-#: ../../source/manuel_bibliotheque.rst:603
+#: ../../source/manuel_bibliotheque.rst:605
 msgid ""
 "**Commentaires** (cochée) : les commentaires des positions, en entier, "
 "sous leur ligne, au verso avec les réponses. Un commentaire plus long "
@@ -1410,13 +1412,13 @@ msgstr ""
 "kääntöpuolella vastausten kanssa. Sivua pidempi kommentti jatkuu "
 "seuraavalle sivulle."
 
-#: ../../source/manuel_bibliotheque.rst:606
+#: ../../source/manuel_bibliotheque.rst:608
 msgid ""
 "**ArkID développé** (décochée) : la forme développée plutôt que la "
 "compacte."
 msgstr "**Laajennettu ArkID** (ei valittu): laajennettu muoto tiiviin sijaan."
 
-#: ../../source/manuel_bibliotheque.rst:607
+#: ../../source/manuel_bibliotheque.rst:609
 msgid ""
 "**Code de réimport** (décochée) : des codes QR qui portent les positions,"
 " un bloc toutes les 145 positions, imprimé sur la page de la première "
@@ -1438,7 +1440,7 @@ msgstr ""
 " kommentteja; jokainen tallennetaan yksinään tuotuna asemana, eikä "
 "tietokannassa jo olevaa asemaa kahdenneta."
 
-#: ../../source/manuel_bibliotheque.rst:617
+#: ../../source/manuel_bibliotheque.rst:619
 msgid ""
 "L'impression n'écrit rien dans la base. En ligne de commande : ``sheet`` "
 "(:doc:`cli_import_export`)."
@@ -1446,18 +1448,18 @@ msgstr ""
 "Tulostus ei kirjoita mitään tietokantaan. Komentorivillä: ``sheet`` "
 "(:doc:`cli_import_export`)."
 
-#: ../../source/manuel_bibliotheque.rst:623
 #: ../../source/manuel_bibliotheque.rst:625
+#: ../../source/manuel_bibliotheque.rst:627
 msgid "Panneau Collections"
 msgstr "Kokoelmapaneeli"
 
-#: ../../source/manuel_bibliotheque.rst:629
+#: ../../source/manuel_bibliotheque.rst:631
 msgid ""
 "Le panneau Collections : nom, nombre de positions, description, dernière "
 "modification."
 msgstr "Kokoelmat-paneeli: nimi, asemien määrä, kuvaus, viimeisin muokkaus."
 
-#: ../../source/manuel_bibliotheque.rst:632
+#: ../../source/manuel_bibliotheque.rst:634
 msgid ""
 "Dans les panneaux Collections, Tournois, Anki et Transcription, le bouton"
 " **+** de l'en-tête, suivi du nom de ce qu'il crée (**+ Nouvelle "
@@ -1474,7 +1476,7 @@ msgstr ""
 "Kokoelmat- ja Turnaukset-paneeleissa. Otteluluettelossa ⌨-kuvake avaa "
 "ottelun litteroinnin ja ✎-kuvake korjaa sen metatiedot."
 
-#: ../../source/manuel_bibliotheque.rst:640
+#: ../../source/manuel_bibliotheque.rst:642
 msgid ""
 "Le panneau **Collections** (*CTRL-B*) permet de gérer des collections de "
 "positions. Les collections peuvent être créées, renommées et supprimées. "
@@ -1497,7 +1499,7 @@ msgstr ""
 " tai suorita komento ``collection`` näyttääksesi tai piilottaaksesi "
 "paneelin."
 
-#: ../../source/manuel_bibliotheque.rst:651
+#: ../../source/manuel_bibliotheque.rst:653
 msgid ""
 "En tête d'une collection ouverte, le nombre de positions est un lien qui "
 "les remet dans le parcours, depuis la première ; la case **dans cette "
@@ -1509,7 +1511,7 @@ msgstr ""
 "näytetyn aseman kokoelmaan tai poistaa sen. Tyhjä luettelo tarjoaa **+ "
 "Uusi kokoelma** -painikkeen."
 
-#: ../../source/manuel_bibliotheque.rst:656
+#: ../../source/manuel_bibliotheque.rst:658
 msgid ""
 "La **Pile** est la collection du geste « à revoir plus tard » : un "
 "double-clic hors du plateau, la touche *b* ou le bouton marque-page de la"
@@ -1541,7 +1543,7 @@ msgstr ""
 "sinne heti kuten yksinään tuotu asema ja lisätään sitten pinoon. "
 "Komentorivi tekee saman eleen komennolla ``collection pile``."
 
-#: ../../source/manuel_bibliotheque.rst:669
+#: ../../source/manuel_bibliotheque.rst:671
 msgid ""
 "Une collection peut être **vivante** : sa composition n'est plus une "
 "liste faite à la main mais le résultat d'une **recherche**, réévalué "
@@ -1557,7 +1559,7 @@ msgstr ""
 "jo olevan, ja sama painike palauttaa listan. Mitään ei tuhota: sen "
 "sisältämät asemat ovat yhä tallella, kun palaat."
 
-#: ../../source/manuel_bibliotheque.rst:676
+#: ../../source/manuel_bibliotheque.rst:678
 msgid ""
 "Deux critères de provenance se prêtent à une collection qui se range "
 "seule : ``s i`` garde les positions apportées une à une (à la main ou par"
@@ -1570,7 +1572,7 @@ msgstr ""
 "ottelun mukana tulleita, ``s fl`` ne, jotka alkuperäinen ohjelma oli "
 "merkinnyt tuonnissa. Molemmat yhdistyvät mihin tahansa muuhun kriteeriin."
 
-#: ../../source/manuel_bibliotheque.rst:682
+#: ../../source/manuel_bibliotheque.rst:684
 msgid ""
 "Le bouton ❄, visible sur une collection vivante, la **fige** : les "
 "positions que la recherche sélectionne à cet instant deviennent la "
@@ -1583,7 +1585,7 @@ msgstr ""
 "järjestyksessä, ja kysely tyhjennetään. Asemat, jotka kokoelmassa oli "
 "ennen sen muuttumista eläväksi, korvataan."
 
-#: ../../source/manuel_bibliotheque.rst:687
+#: ../../source/manuel_bibliotheque.rst:689
 msgid ""
 "Une collection vivante dont la requête porte un jeton que cette version "
 "ne connaît plus **refuse de s'ouvrir** en le disant, plutôt que de "
@@ -1595,7 +1597,7 @@ msgstr ""
 "palauttaisi koko tietokannan. Se on ainoa vika, jota tallennetulla "
 "suodattimella ei saa olla: laajeta hiljaisuudessa."
 
-#: ../../source/manuel_bibliotheque.rst:692
+#: ../../source/manuel_bibliotheque.rst:694
 msgid ""
 "Une collection vivante ne peut pas porter ``like`` : une collection est "
 "un ensemble, et ce jeton classe. Elle refuse la requête qui le porte, en "
@@ -1609,7 +1611,7 @@ msgstr ""
 "vanhempi tallennettu haku vielä sisältää, hylätään toistettaessa, olipa "
 "se historiasta tai suodatinkirjastosta."
 
-#: ../../source/manuel_bibliotheque.rst:698
+#: ../../source/manuel_bibliotheque.rst:700
 msgid ""
 "Une collection vivante **reste vivante dans un export** de la base : sa "
 "requête voyage avec elle et se réévalue, chez le destinataire, sur les "
@@ -1630,7 +1632,7 @@ msgstr ""
 "tiedoston ulkopuolelle, kokoelma viedään **jäädytettynä** niillä "
 "asemilla, jotka kysely valitsee viennin hetkellä."
 
-#: ../../source/manuel_bibliotheque.rst:707
+#: ../../source/manuel_bibliotheque.rst:709
 msgid ""
 "Une collection vivante dont la base refuse la requête (``like``, une "
 "forme étoilée) part **figée et vide**, dans un export comme dans un "
@@ -1641,7 +1643,7 @@ msgstr ""
 "viedään tai siirretään toiseen tietokantaan **jäädytettynä ja tyhjänä**: "
 "elävänä se vain hylättäisiin siellä uudelleen."
 
-#: ../../source/manuel_bibliotheque.rst:711
+#: ../../source/manuel_bibliotheque.rst:713
 msgid ""
 "Un paquet de répétition espacée fondé sur une collection vivante rejoue "
 "sa requête à chaque ouverture de séance : les positions que la recherche "
@@ -1659,7 +1661,7 @@ msgstr ""
 "järjestyksessä syöttävät pakkaa, ja tilarivi kertoo tämän yhdessä "
 "valittujen asemien todellisen määrän kanssa."
 
-#: ../../source/manuel_bibliotheque.rst:721
+#: ../../source/manuel_bibliotheque.rst:723
 msgid ""
 "Le bouton **Proposer…** de l'en-tête ouvre les **positions de référence**"
 " : une courte liste de positions à étudier, choisie parmi vos erreurs "
@@ -1676,7 +1678,7 @@ msgstr ""
 "opeta mitään muista; viiteasema on usean virheesi keskellä, rakenteeltaan"
 " samankaltaisena, ja sen opetus palvelee kaikkia."
 
-#: ../../source/manuel_bibliotheque.rst:728
+#: ../../source/manuel_bibliotheque.rst:730
 msgid ""
 "Les erreurs sont celles du :ref:`plan d'étude <plan_etude>` : chiffrées "
 "en MWC et rangées par famille (plan de jeu, nature, thème). Deux erreurs "
@@ -1690,7 +1692,7 @@ msgstr ""
 "on enintään 12 nappulaaskelta; tuplauskuution virheen naapureita ovat "
 "vain samassa tilanteessa olevat."
 
-#: ../../source/manuel_bibliotheque.rst:732
+#: ../../source/manuel_bibliotheque.rst:734
 msgid ""
 "Chaque position vaut le **MWC récupérable** (perte moins difficulté) de "
 "ses voisines et d'elle-même : ce que sa leçon rapporterait si elle "
@@ -1708,7 +1710,7 @@ msgstr ""
 "alussa oleva luku on katettu MWC; peruste antaa luvun, joka lasketaan, "
 "kun oppitunti lasketaan puoliksi."
 
-#: ../../source/manuel_bibliotheque.rst:739
+#: ../../source/manuel_bibliotheque.rst:741
 msgid ""
 "La liste est **variée** : une position retenue couvre ses voisines, qui "
 "ne rapportent plus rien aux suivantes, et aucune position proposée n'est "
@@ -1722,7 +1724,7 @@ msgstr ""
 "kokoelmassa olevaa, Anki-korttia tai „opiskelluksi“ merkittyä — ei "
 "koskaan ehdoteta, ja sen naapurien katsotaan olevan katettuja."
 
-#: ../../source/manuel_bibliotheque.rst:745
+#: ../../source/manuel_bibliotheque.rst:747
 msgid ""
 "La **portée** est toute la base, le match en cours, un tournoi ou le "
 "filtre du panneau Statistiques ; le joueur est celui de ce filtre. La "
@@ -1746,11 +1748,11 @@ msgstr ""
 "**tietovisaksi**. Komentorivillä: ``blunderdb collection suggest`` (katso"
 " :ref:`cli_collection`)."
 
-#: ../../source/manuel_bibliotheque.rst:758
+#: ../../source/manuel_bibliotheque.rst:760
 msgid "Leçons"
 msgstr "Oppitunnit"
 
-#: ../../source/manuel_bibliotheque.rst:760
+#: ../../source/manuel_bibliotheque.rst:762
 msgid ""
 "Une **leçon** est une suite d'étapes qu'un coach écrit une fois pour un "
 "élève et lui remet dans un fichier de base (voir la commande ``lesson "
@@ -1766,7 +1768,7 @@ msgstr ""
 " Komento ``le`` luettelee tietokannan oppitunnit tilarivillä; ``le 2`` "
 "avaa oppitunnin 2; ``le edit`` avaa oppituntieditorin."
 
-#: ../../source/manuel_bibliotheque.rst:767
+#: ../../source/manuel_bibliotheque.rst:769
 msgid ""
 "Une **barre de lecture** apparaît alors au-dessus du plateau : nom de la "
 "leçon, numéro de l'étape, titre, puis le texte. *Précédente* et "
@@ -1781,7 +1783,7 @@ msgstr ""
 "näyttää, ja sitä selataan tavallisin elein. *Sulje* poistuu oppitunnilta."
 " Vaihe, jonka kokoelma tai asema on poistettu, säilyttää tekstinsä."
 
-#: ../../source/manuel_bibliotheque.rst:774
+#: ../../source/manuel_bibliotheque.rst:776
 msgid ""
 "La case *Étape faite* de la barre marque l'étape courante comme faite ; "
 "un second clic retire la marque, et la barre compte les étapes faites. "
@@ -1800,7 +1802,7 @@ msgstr ""
 "sisältävän tiedoston tuonti luo oppitunnin; samanniminen jo olemassa "
 "oleva oppitunti jää koskematta."
 
-#: ../../source/manuel_bibliotheque.rst:782
+#: ../../source/manuel_bibliotheque.rst:784
 msgid ""
 "**L'éditeur de leçons** s'ouvre par ``le edit`` (``le edit 2`` sur la "
 "leçon 2) ou par le bouton *Modifier* de la barre de lecture. À gauche, la"
@@ -1838,7 +1840,7 @@ msgstr ""
 "Oppitunteja voi luoda ja muokata myös komentoriviltä tai API:n kautta "
 "(:ref:`headless_lecons`)."
 
-#: ../../source/manuel_bibliotheque.rst:799
+#: ../../source/manuel_bibliotheque.rst:801
 msgid ""
 "Une sauvegarde — l'export de toute la bibliothèque depuis la fenêtre "
 "d'export ou par la ligne de commande — emporte toutes les leçons. Dans la"

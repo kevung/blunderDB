@@ -485,8 +485,10 @@ la base.
 Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, pour
 que les filtres enregistrés se lisent toujours, mais ces plans ne sont plus
 calculés : leurs règles se trompaient sur deux positions sur cinq ou plus.
-Après ``blunderdb repair``, ils ne retiennent plus aucune position, et les
-positions qu'ils nommaient relèvent de ``holding`` ou de ``contact``.
+Une base étiquetée par des règles plus anciennes est ré-étiquetée à
+l'ouverture, en tâche de fond dans l'interface, avant la commande en ligne de
+commande, au démarrage du serveur ; les positions qu'ils nommaient relèvent
+alors de ``holding`` ou de ``contact``.
 
 .. note:: Une seule étiquette est conservée par position, celle du joueur au
    trait. Une étiquette dérivée n'est jamais modifiable, jamais exportée comme

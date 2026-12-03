@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:38+0100\n"
+"POT-Creation-Date: 2026-12-03 03:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1135,7 +1135,7 @@ msgstr ""
 "καταλήγει εδώ."
 
 #: ../../source/manuel_bibliotheque.rst:476
-#, python-format
+#, no-python-format
 msgid ""
 "Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les "
 "autres sont des **conventions de blunderDB**. La littérature du "
@@ -1160,18 +1160,21 @@ msgid ""
 "Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, "
 "pour que les filtres enregistrés se lisent toujours, mais ces plans ne "
 "sont plus calculés : leurs règles se trompaient sur deux positions sur "
-"cinq ou plus. Après ``blunderdb repair``, ils ne retiennent plus aucune "
-"position, et les positions qu'ils nommaient relèvent de ``holding`` ou de"
-" ``contact``."
+"cinq ou plus. Une base étiquetée par des règles plus anciennes est "
+"ré-étiquetée à l'ouverture, en tâche de fond dans l'interface, avant la "
+"commande en ligne de commande, au démarrage du serveur ; les positions "
+"qu'ils nommaient relèvent alors de ``holding`` ou de ``contact``."
 msgstr ""
 "Τα διακριτικά ``acepoint``, ``blitz`` και ``primevprime`` εξακολουθούν να"
-" γίνονται δεκτά, ώστε τα αποθηκευμένα φίλτρα να διαβάζονται ακόμη, αλλά "
-"αυτά τα σχέδια δεν υπολογίζονται πια: οι κανόνες τους σφάλλανε σε δύο "
-"θέσεις στις πέντε ή και περισσότερο. Μετά το ``blunderdb repair``, δεν "
-"κρατούν πλέον καμία θέση, και οι θέσεις που ονόμαζαν υπάγονται στο "
-"``holding`` ή στο ``contact``."
+" γίνονται δεκτά, ώστε τα αποθηκευμένα φίλτρα να διαβάζονται πάντα, αλλά "
+"αυτά τα πλάνα δεν υπολογίζονται πλέον: οι κανόνες τους έκαναν λάθος σε "
+"δύο θέσεις στις πέντε ή περισσότερες. Μια βάση που επισημάνθηκε με "
+"παλαιότερους κανόνες επισημαίνεται ξανά κατά το άνοιγμα: στο παρασκήνιο "
+"στη διεπαφή, πριν από την εντολή στη γραμμή εντολών, κατά την εκκίνηση "
+"του διακομιστή· οι θέσεις που ονόμαζαν ανήκουν τότε στο ``holding`` ή στο"
+" ``contact``."
 
-#: ../../source/manuel_bibliotheque.rst:491
+#: ../../source/manuel_bibliotheque.rst:493
 msgid ""
 "Une seule étiquette est conservée par position, celle du joueur au trait."
 " Une étiquette dérivée n'est jamais modifiable, jamais exportée comme une"
@@ -1183,7 +1186,7 @@ msgstr ""
 "μια βάση της οποίας τα σχέδια δεν υπολογίστηκαν ποτέ δεν επιστρέφει "
 "τίποτα για ``gt:`` — όπως και για ``ph:``."
 
-#: ../../source/manuel_bibliotheque.rst:496
+#: ../../source/manuel_bibliotheque.rst:498
 msgid ""
 "Le filtre **Marquée** retient les positions que vous avez marquées "
 "(*flag*) dans le logiciel d'origine du match. Seul eXtreme Gammon produit"
@@ -1201,7 +1204,7 @@ msgstr ""
 "αποδοχή/πάσο, καθώς το blunderDB χωρίζει στα δύο ό,τι το αρχείο "
 "προέλευσης καταγράφει ως μία απόφαση."
 
-#: ../../source/manuel_bibliotheque.rst:503
+#: ../../source/manuel_bibliotheque.rst:505
 msgid ""
 "Le marquage n'est pas rétroactif : les matchs déjà présents dans la base "
 "ne portent pas cette information, puisqu'elle n'existe que dans les "
@@ -1220,7 +1223,7 @@ msgstr ""
 "για έναν προσωρινό κατάλογο εργασίας, χρησιμοποιήστε καλύτερα μια "
 "συλλογή."
 
-#: ../../source/manuel_bibliotheque.rst:511
+#: ../../source/manuel_bibliotheque.rst:513
 msgid ""
 "Le filtre **Commentaire** interroge les commentaires attachés aux "
 "positions selon trois modes exclusifs. *contient le texte* recherche un "
@@ -1240,7 +1243,7 @@ msgstr ""
 "σε συνδυασμό με φίλτρο σφάλματος ή ημερομηνίας, για να καταρτίσετε τον "
 "κατάλογο όσων απομένουν προς σχολιασμό."
 
-#: ../../source/manuel_bibliotheque.rst:519
+#: ../../source/manuel_bibliotheque.rst:521
 msgid ""
 "Les commentaires importés depuis un fichier de match (XG, GNUbg) comptent"
 " comme des commentaires. Pour ne retenir que les vôtres, ajoutez le jeton"
@@ -1257,7 +1260,7 @@ msgstr ""
 "έναν *αγώνα* ή ένα *τουρνουά* δεν αφορούν αυτό: σχολιάζουν τον αγώνα ή το"
 " τουρνουά, όχι τις θέσεις του."
 
-#: ../../source/manuel_bibliotheque.rst:526
+#: ../../source/manuel_bibliotheque.rst:528
 msgid ""
 "Le filtre **Matchs & Tournois** s'appuie sur un sélecteur commun (fenêtre"
 " modale) plutôt que sur la saisie d'identifiants numériques : deux listes"
@@ -1279,7 +1282,7 @@ msgstr ""
 "γκριζάρει) τους αγώνες-μέλη του στη λίστα αγώνων, καθιστώντας εμφανές ότι"
 " ένα τουρνουά ισοδυναμεί με το σύνολο των αγώνων του."
 
-#: ../../source/manuel_bibliotheque.rst:535
+#: ../../source/manuel_bibliotheque.rst:537
 msgid ""
 "La bande du panneau de recherche porte un sélecteur *Critères* (les "
 "filtres) | *Historique* | *Enregistrés* — avec un quatrième segment, "
@@ -1307,7 +1310,7 @@ msgstr ""
 "να εκτελέσετε ξανά την αντίστοιχη αναζήτηση (βλ. :ref:`annexe_filtres`). "
 "Η εντολή ``history`` (ψευδώνυμο ``hi``) ανοίγει τον πίνακα αναζήτησης."
 
-#: ../../source/manuel_bibliotheque.rst:548
+#: ../../source/manuel_bibliotheque.rst:550
 msgid ""
 "L'étoile d'un filtre de la bibliothèque l'**épingle**. Les filtres "
 "épinglés s'affichent en pastilles en haut du panneau, quel que soit "
@@ -1330,7 +1333,7 @@ msgstr ""
 "που μετονομάζεται, εξαφανίζεται με ένα φίλτρο που διαγράφεται και δεν "
 "ταξιδεύει με την εξαγωγή της βιβλιοθήκης."
 
-#: ../../source/manuel_bibliotheque.rst:557
+#: ../../source/manuel_bibliotheque.rst:559
 msgid ""
 "Une recherche relancée garde son classement : ``s like42`` classe contre "
 "la position 42, et ``s like`` contre le plateau enregistré avec la "
@@ -1344,7 +1347,7 @@ msgstr ""
 "σχεδιαστεί. Μια καταχώριση που δεν κράτησε ταμπλό δεν ξαναεκτελείται με "
 "το ταμπλό της οθόνης, και η γραμμή κατάστασης το αναφέρει."
 
-#: ../../source/manuel_bibliotheque.rst:563
+#: ../../source/manuel_bibliotheque.rst:565
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste des "
 "filtres disponibles."
@@ -1352,11 +1355,11 @@ msgstr ""
 "Ανατρέξτε στο :ref:`λίστα εντολών <cmd_mode>` για τη λίστα των διαθέσιμων"
 " φίλτρων."
 
-#: ../../source/manuel_bibliotheque.rst:569
+#: ../../source/manuel_bibliotheque.rst:571
 msgid "Imprimer une liste de positions"
 msgstr "Εκτύπωση λίστας θέσεων"
 
-#: ../../source/manuel_bibliotheque.rst:571
+#: ../../source/manuel_bibliotheque.rst:573
 msgid ""
 "Pour étudier loin de l'ordinateur, sur un vrai plateau, une liste de "
 "positions s'imprime à une ligne par position, sans diagramme. **Imprimer "
@@ -1384,7 +1387,7 @@ msgstr ""
 " 3000: πάνω από αυτό, το παράθυρο το αναφέρει και δεν εκτυπώνει τίποτα· "
 "φιλτράρετε τη λίστα για να τη μικρύνετε."
 
-#: ../../source/manuel_bibliotheque.rst:583
+#: ../../source/manuel_bibliotheque.rst:585
 msgid ""
 "Chaque ligne donne le numéro, l'ArkID dans une police à chasse fixe, puis"
 " les pips du joueur au trait et de son adversaire, pour vérifier la "
@@ -1421,11 +1424,11 @@ msgstr ""
 "γραμμή εντολών, το ``sheet`` γράφει το ίδιο PDF ή τη σελίδα HTML. Οι "
 "επιλογές του παραθύρου:"
 
-#: ../../source/manuel_bibliotheque.rst:599
+#: ../../source/manuel_bibliotheque.rst:601
 msgid "**Analyse** (cochée) : l'analyse de chaque position, sur sa ligne."
 msgstr "**Ανάλυση** (επιλεγμένη): η ανάλυση κάθε θέσης, στη γραμμή της."
 
-#: ../../source/manuel_bibliotheque.rst:600
+#: ../../source/manuel_bibliotheque.rst:602
 msgid ""
 "**Réponses au verso** (décochée) : chaque page de positions est suivie "
 "d'une page d'analyses sous les mêmes numéros ; imprimée en recto verso, "
@@ -1435,7 +1438,7 @@ msgstr ""
 "ακολουθείται από μια σελίδα αναλύσεων κάτω από τους ίδιους αριθμούς· "
 "εκτυπωμένο διπλής όψης, το φύλλο γίνεται ερωτηματολόγιο."
 
-#: ../../source/manuel_bibliotheque.rst:603
+#: ../../source/manuel_bibliotheque.rst:605
 msgid ""
 "**Commentaires** (cochée) : les commentaires des positions, en entier, "
 "sous leur ligne, au verso avec les réponses. Un commentaire plus long "
@@ -1445,7 +1448,7 @@ msgstr ""
 "γραμμή τους, στην πίσω όψη με τις απαντήσεις. Ένα σχόλιο μεγαλύτερο από "
 "μία σελίδα συνεχίζεται στην επόμενη."
 
-#: ../../source/manuel_bibliotheque.rst:606
+#: ../../source/manuel_bibliotheque.rst:608
 msgid ""
 "**ArkID développé** (décochée) : la forme développée plutôt que la "
 "compacte."
@@ -1453,7 +1456,7 @@ msgstr ""
 "**Αναπτυγμένο ArkID** (μη επιλεγμένη): η αναπτυγμένη μορφή αντί της "
 "συμπαγούς."
 
-#: ../../source/manuel_bibliotheque.rst:607
+#: ../../source/manuel_bibliotheque.rst:609
 msgid ""
 "**Code de réimport** (décochée) : des codes QR qui portent les positions,"
 " un bloc toutes les 145 positions, imprimé sur la page de la première "
@@ -1475,7 +1478,7 @@ msgstr ""
 "αναλύσεις ή σχόλια· κάθε θέση αποθηκεύεται ως θέση που εισάγεται μόνη "
 "της, και μια θέση που υπάρχει ήδη στη βάση δεν διπλασιάζεται."
 
-#: ../../source/manuel_bibliotheque.rst:617
+#: ../../source/manuel_bibliotheque.rst:619
 msgid ""
 "L'impression n'écrit rien dans la base. En ligne de commande : ``sheet`` "
 "(:doc:`cli_import_export`)."
@@ -1483,12 +1486,12 @@ msgstr ""
 "Η εκτύπωση δεν γράφει τίποτα στη βάση δεδομένων. Στη γραμμή εντολών: "
 "``sheet`` (:doc:`cli_import_export`)."
 
-#: ../../source/manuel_bibliotheque.rst:623
 #: ../../source/manuel_bibliotheque.rst:625
+#: ../../source/manuel_bibliotheque.rst:627
 msgid "Panneau Collections"
 msgstr "Πίνακας Συλλογών"
 
-#: ../../source/manuel_bibliotheque.rst:629
+#: ../../source/manuel_bibliotheque.rst:631
 msgid ""
 "Le panneau Collections : nom, nombre de positions, description, dernière "
 "modification."
@@ -1496,7 +1499,7 @@ msgstr ""
 "Ο πίνακας Συλλογών: όνομα, αριθμός θέσεων, περιγραφή, τελευταία "
 "τροποποίηση."
 
-#: ../../source/manuel_bibliotheque.rst:632
+#: ../../source/manuel_bibliotheque.rst:634
 msgid ""
 "Dans les panneaux Collections, Tournois, Anki et Transcription, le bouton"
 " **+** de l'en-tête, suivi du nom de ce qu'il crée (**+ Nouvelle "
@@ -1514,7 +1517,7 @@ msgstr ""
 "αγώνων, το εικονίδιο ⌨ ανοίγει τη μεταγραφή του αγώνα και το εικονίδιο ✎ "
 "διορθώνει τα μεταδεδομένα του."
 
-#: ../../source/manuel_bibliotheque.rst:640
+#: ../../source/manuel_bibliotheque.rst:642
 msgid ""
 "Le panneau **Collections** (*CTRL-B*) permet de gérer des collections de "
 "positions. Les collections peuvent être créées, renommées et supprimées. "
@@ -1538,7 +1541,7 @@ msgstr ""
 "*CTRL-B* ή εκτελέστε την εντολή ``collection`` για να εμφανίσετε ή να "
 "αποκρύψετε τον πίνακα."
 
-#: ../../source/manuel_bibliotheque.rst:651
+#: ../../source/manuel_bibliotheque.rst:653
 msgid ""
 "En tête d'une collection ouverte, le nombre de positions est un lien qui "
 "les remet dans le parcours, depuis la première ; la case **dans cette "
@@ -1550,7 +1553,7 @@ msgstr ""
 " συλλογή** προσθέτει ή αφαιρεί την εμφανιζόμενη θέση. Μια κενή λίστα "
 "προτείνει **+ Νέα συλλογή**."
 
-#: ../../source/manuel_bibliotheque.rst:656
+#: ../../source/manuel_bibliotheque.rst:658
 msgid ""
 "La **Pile** est la collection du geste « à revoir plus tard » : un "
 "double-clic hors du plateau, la touche *b* ou le bouton marque-page de la"
@@ -1583,7 +1586,7 @@ msgstr ""
 "που φέρνει κανείς μόνη της, και κατόπιν μπαίνει στη Στοίβα. Η γραμμή "
 "εντολών κάνει την ίδια χειρονομία με το ``collection pile``."
 
-#: ../../source/manuel_bibliotheque.rst:669
+#: ../../source/manuel_bibliotheque.rst:671
 msgid ""
 "Une collection peut être **vivante** : sa composition n'est plus une "
 "liste faite à la main mais le résultat d'une **recherche**, réévalué "
@@ -1601,7 +1604,7 @@ msgstr ""
 "καταστρέφεται: οι θέσεις που περιείχε είναι ακόμη εκεί όταν γυρίσετε "
 "πίσω."
 
-#: ../../source/manuel_bibliotheque.rst:676
+#: ../../source/manuel_bibliotheque.rst:678
 msgid ""
 "Deux critères de provenance se prêtent à une collection qui se range "
 "seule : ``s i`` garde les positions apportées une à une (à la main ou par"
@@ -1615,7 +1618,7 @@ msgstr ""
 "το λογισμικό προέλευσης είχε σημειώσει κατά την εισαγωγή. Και τα δύο "
 "συνδυάζονται με οποιοδήποτε άλλο κριτήριο."
 
-#: ../../source/manuel_bibliotheque.rst:682
+#: ../../source/manuel_bibliotheque.rst:684
 msgid ""
 "Le bouton ❄, visible sur une collection vivante, la **fige** : les "
 "positions que la recherche sélectionne à cet instant deviennent la "
@@ -1628,7 +1631,7 @@ msgstr ""
 "συνηθισμένης συλλογής, με τη σειρά της αναζήτησης, και το ερώτημα "
 "διαγράφεται. Οι θέσεις που περιείχε πριν γίνει ζωντανή αντικαθίστανται."
 
-#: ../../source/manuel_bibliotheque.rst:687
+#: ../../source/manuel_bibliotheque.rst:689
 msgid ""
 "Une collection vivante dont la requête porte un jeton que cette version "
 "ne connaît plus **refuse de s'ouvrir** en le disant, plutôt que de "
@@ -1640,7 +1643,7 @@ msgstr ""
 "επιστρέψει όλη τη βάση. Είναι η μοναδική βλάβη που ένα αποθηκευμένο "
 "φίλτρο δεν πρέπει να έχει: να διευρύνεται σιωπηλά."
 
-#: ../../source/manuel_bibliotheque.rst:692
+#: ../../source/manuel_bibliotheque.rst:694
 msgid ""
 "Une collection vivante ne peut pas porter ``like`` : une collection est "
 "un ensemble, et ce jeton classe. Elle refuse la requête qui le porte, en "
@@ -1655,7 +1658,7 @@ msgstr ""
 " φέρει ακόμη απορρίπτεται κατά την επανάληψη, από το ιστορικό ή από τη "
 "βιβλιοθήκη φίλτρων."
 
-#: ../../source/manuel_bibliotheque.rst:698
+#: ../../source/manuel_bibliotheque.rst:700
 msgid ""
 "Une collection vivante **reste vivante dans un export** de la base : sa "
 "requête voyage avec elle et se réévalue, chez le destinataire, sur les "
@@ -1677,7 +1680,7 @@ msgstr ""
 "**παγωμένη**, με τις θέσεις που επιλέγει το ερώτημα τη στιγμή της "
 "εξαγωγής."
 
-#: ../../source/manuel_bibliotheque.rst:707
+#: ../../source/manuel_bibliotheque.rst:709
 msgid ""
 "Une collection vivante dont la base refuse la requête (``like``, une "
 "forme étoilée) part **figée et vide**, dans un export comme dans un "
@@ -1688,7 +1691,7 @@ msgstr ""
 "μια αστερισμένη μορφή) εξάγεται ή μεταφέρεται σε άλλη βάση **παγωμένη και"
 " κενή**: ζωντανή, θα απορριπτόταν εκεί ξανά."
 
-#: ../../source/manuel_bibliotheque.rst:711
+#: ../../source/manuel_bibliotheque.rst:713
 msgid ""
 "Un paquet de répétition espacée fondé sur une collection vivante rejoue "
 "sa requête à chaque ouverture de séance : les positions que la recherche "
@@ -1707,7 +1710,7 @@ msgstr ""
 "τροφοδοτούν το πακέτο, και η γραμμή κατάστασης το αναφέρει μαζί με τον "
 "πραγματικό αριθμό των επιλεγμένων θέσεων."
 
-#: ../../source/manuel_bibliotheque.rst:721
+#: ../../source/manuel_bibliotheque.rst:723
 msgid ""
 "Le bouton **Proposer…** de l'en-tête ouvre les **positions de référence**"
 " : une courte liste de positions à étudier, choisie parmi vos erreurs "
@@ -1725,7 +1728,7 @@ msgstr ""
 "κέντρο πολλών λαθών σας, παρόμοιας δομής, και το μάθημά της εξυπηρετεί "
 "όλα."
 
-#: ../../source/manuel_bibliotheque.rst:728
+#: ../../source/manuel_bibliotheque.rst:730
 msgid ""
 "Les erreurs sont celles du :ref:`plan d'étude <plan_etude>` : chiffrées "
 "en MWC et rangées par famille (plan de jeu, nature, thème). Deux erreurs "
@@ -1739,7 +1742,7 @@ msgstr ""
 "βήματα πούλιων απόστασης μεταφοράς· ένα λάθος κύβου έχει ως γείτονες μόνο"
 " όσα έχουν το ίδιο σκορ."
 
-#: ../../source/manuel_bibliotheque.rst:732
+#: ../../source/manuel_bibliotheque.rst:734
 msgid ""
 "Chaque position vaut le **MWC récupérable** (perte moins difficulté) de "
 "ses voisines et d'elle-même : ce que sa leçon rapporterait si elle "
@@ -1758,7 +1761,7 @@ msgstr ""
 " που καλύπτεται· ο λόγος δίνει τον αριθμό που μετράει όταν το μάθημα "
 "μετράει για το μισό."
 
-#: ../../source/manuel_bibliotheque.rst:739
+#: ../../source/manuel_bibliotheque.rst:741
 msgid ""
 "La liste est **variée** : une position retenue couvre ses voisines, qui "
 "ne rapportent plus rien aux suivantes, et aucune position proposée n'est "
@@ -1772,7 +1775,7 @@ msgstr ""
 "με σχόλιο, σε συλλογή, κάρτα Anki ή σημειωμένη ως «μελετημένη» — δεν "
 "προτείνεται ποτέ, και οι γείτονές της θεωρούνται καλυμμένοι."
 
-#: ../../source/manuel_bibliotheque.rst:745
+#: ../../source/manuel_bibliotheque.rst:747
 msgid ""
 "La **portée** est toute la base, le match en cours, un tournoi ou le "
 "filtre du panneau Statistiques ; le joueur est celui de ce filtre. La "
@@ -1796,11 +1799,11 @@ msgstr ""
 "Στη γραμμή εντολών: ``blunderdb collection suggest`` (βλ. "
 ":ref:`cli_collection`)."
 
-#: ../../source/manuel_bibliotheque.rst:758
+#: ../../source/manuel_bibliotheque.rst:760
 msgid "Leçons"
 msgstr "Μαθήματα"
 
-#: ../../source/manuel_bibliotheque.rst:760
+#: ../../source/manuel_bibliotheque.rst:762
 msgid ""
 "Une **leçon** est une suite d'étapes qu'un coach écrit une fois pour un "
 "élève et lui remet dans un fichier de base (voir la commande ``lesson "
@@ -1816,7 +1819,7 @@ msgstr ""
 "``le`` εμφανίζει τα μαθήματα της βάσης στη γραμμή κατάστασης· το ``le 2``"
 " ανοίγει το μάθημα 2· το ``le edit`` ανοίγει τον επεξεργαστή μαθημάτων."
 
-#: ../../source/manuel_bibliotheque.rst:767
+#: ../../source/manuel_bibliotheque.rst:769
 msgid ""
 "Une **barre de lecture** apparaît alors au-dessus du plateau : nom de la "
 "leçon, numéro de l'étape, titre, puis le texte. *Précédente* et "
@@ -1832,7 +1835,7 @@ msgstr ""
 "συνήθεις κινήσεις. Το *Κλείσιμο* εγκαταλείπει το μάθημα. Ένα βήμα του "
 "οποίου η συλλογή ή η θέση έχει διαγραφεί διατηρεί το κείμενό του."
 
-#: ../../source/manuel_bibliotheque.rst:774
+#: ../../source/manuel_bibliotheque.rst:776
 msgid ""
 "La case *Étape faite* de la barre marque l'étape courante comme faite ; "
 "un second clic retire la marque, et la barre compte les étapes faites. "
@@ -1851,7 +1854,7 @@ msgstr ""
 "αρχείου που περιέχει μάθημα το δημιουργεί· ένα μάθημα με το ίδιο όνομα "
 "που υπάρχει ήδη δεν αγγίζεται."
 
-#: ../../source/manuel_bibliotheque.rst:782
+#: ../../source/manuel_bibliotheque.rst:784
 msgid ""
 "**L'éditeur de leçons** s'ouvre par ``le edit`` (``le edit 2`` sur la "
 "leçon 2) ou par le bouton *Modifier* de la barre de lecture. À gauche, la"
@@ -1890,7 +1893,7 @@ msgstr ""
 "εμφάνιζαν. Τα μαθήματα δημιουργούνται και τροποποιούνται επίσης από τη "
 "γραμμή εντολών ή μέσω του API (:ref:`headless_lecons`)."
 
-#: ../../source/manuel_bibliotheque.rst:799
+#: ../../source/manuel_bibliotheque.rst:801
 msgid ""
 "Une sauvegarde — l'export de toute la bibliothèque depuis la fenêtre "
 "d'export ou par la ligne de commande — emporte toutes les leçons. Dans la"
