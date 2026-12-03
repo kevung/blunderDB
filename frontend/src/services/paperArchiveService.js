@@ -152,6 +152,13 @@ export async function splitHTMLDocuments(files) {
  * @param {string[]} pdfs
  */
 export async function importPDFs(pdfs) {
+    // Un seul PDF va droit à l'assistant, qui ouvre sa fenêtre avant de trier le fichier : le
+    // tri lit un livre scanné en entier (des secondes) et ne doit pas laisser le choix sans réponse.
+    if (pdfs.length === 1) {
+        const { startDocumentImport } = await import('./documentImportService.js');
+        await startDocumentImport(pdfs[0]);
+        return;
+    }
     /** @type {string[]} */
     const archives = [];
     /** @type {string[]} */

@@ -9,6 +9,7 @@ const ImportPaperArchive = vi.fn(async (/** @type {any[]} */ ..._a) => ({ import
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () => {}) }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     AnalyzeDocument: (/** @type {any[]} */ ...a) => AnalyzeDocument(...a),
+    CancelImport: vi.fn(async () => {}),
     ImportPaperArchive: (/** @type {any[]} */ ...a) => ImportPaperArchive(...a),
     ExportPaperArchive: vi.fn(),
     SummarizeDocumentReleve: vi.fn(),
@@ -21,6 +22,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAllCollections: vi.fn(async () => [])
 }));
 const OpenDocumentDialog = vi.fn();
+/** @type {{ gate: Promise<boolean> }} */
+const sniff = { gate: Promise.resolve(false) };
 /** @type {{ result: any }} */
 const archiveTask = { result: null };
 vi.mock('../services/longOpService.js', () => ({
@@ -36,7 +39,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
         return 1;
     },
     OpenDocumentDialog: (/** @type {any[]} */ ...a) => OpenDocumentDialog(...a),
-    IsBlunderDBArchive: async (/** @type {string} */ p) => p.includes('feuille'),
+    IsBlunderDBArchive: async (/** @type {string} */ p) => (p.includes('lent') ? sniff.gate : p.includes('feuille')),
     ReadFileContent: vi.fn(),
     OpenPaperArchiveDialog: vi.fn(),
     SaveBoardImageDialog: vi.fn(),
@@ -47,7 +50,9 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () =>
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
 vi.mock('../stores/matchListStore.js', () => ({ matchListStore: { reload: vi.fn() } }));
 
-const { startDocumentImport } = await import('../services/documentImportService.js');
+const { startDocumentImport, cancelDocumentImport } = await import('../services/documentImportService.js');
+const { documentImportStore } = await import('../stores/documentImportStore.js');
+const { get } = await import('svelte/store');
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -69,5 +74,19 @@ describe("l'assistant d'import de document", () => {
         await startDocumentImport('/d/livre.pdf');
         expect(ImportPaperArchive).not.toHaveBeenCalled();
         expect(AnalyzeDocument).toHaveBeenCalled();
+    });
+
+    test('la fenêtre est ouverte pendant le tri, et Annuler y arrête tout', async () => {
+        /** @type {(v: boolean) => void} */
+        let release = () => {};
+        sniff.gate = new Promise((r) => (release = r));
+        const run = startDocumentImport('/d/lent.pdf');
+        await Promise.resolve();
+        expect(get(documentImportStore).phase).toBe('reading');
+        cancelDocumentImport();
+        release(false);
+        await run;
+        expect(AnalyzeDocument).not.toHaveBeenCalled();
+        expect(get(documentImportStore).phase).toBe('idle');
     });
 });

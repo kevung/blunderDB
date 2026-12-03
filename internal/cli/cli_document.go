@@ -319,7 +319,8 @@ func (cli *CLI) runDocumentAdd(args []string) error {
 			"insert it in the relevé at its place in the document: the ranks after it move down by one. The\n"+
 			"zone is x,y,w,h, fractions of the page's width and height from its top left corner. Given a\n"+
 			"document, the relevé kept beside it by the interface's verification sheet is the one changed;\n"+
-			"given that relevé, its document is read beside it. The entry is to verify as any other.\n"+
+			"given that relevé, its document is read beside it. The entry is to verify as any other; a zone\n"+
+			"the reader cannot read is added with no position, to set with 'document verify --position'.\n"+
 			"Nothing is written to a database.",
 		"blunderdb document add book.pdf --page 40 --zone 0.52,0.10,0.40,0.28",
 		"blunderdb document add book.pdf.releve.json --page 40 --zone 0.52,0.10,0.40,0.28")

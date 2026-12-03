@@ -147,6 +147,8 @@ export function initialDocumentImport() {
         selection: [],
         calibration: null,
         adding: null,
+        // Rang d'une entrée ajoutée sans position, dont la planche ouvre le plateau éditable.
+        editRank: 0,
         advance: true,
         undo: null,
         replay: null

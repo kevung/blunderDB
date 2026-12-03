@@ -219,3 +219,33 @@ fausse sur le rang 2 (videau 2 au joueur du bas) [16-17] :
 | F-9 | mineur | l'en-tête compte une entrée vérifiée comme « sure 1 » alors que le filtre dit « Verified 1 » | même vocabulaire que les compteurs |
 | F-10 | mineur, à confirmer à la main | une touche envoyée juste après un clic de vignette est perdue (2/2 sous xdotool, sans délai) — `busy` pendant le chargement ? | ignorer `busy` pour la navigation, ou mettre la touche en file |
 | F-11 | mineur | l'éditeur réécrit le dernier champ XGID `10` → `0` au premier clic sur le plateau | garder le champ lu |
+
+## Essai planche, ajout à la main, annulation — 2026-12-03 (main 825228fac + fix/doc-ergo2)
+
+Xvfb (conteneur Alpine, socket partagé), xdotool, HOME isolé ; fenêtres 1600 × 1000 puis 1100 × 750.
+Documents de réglage seulement : OC 2019 (p. 101-111 hors réserve), Robertie 501 (40 p. puis 119 p.
+de réglage). Captures : `~/bkgm/bancs/import-document/ergonomie-2026-12/g/`.
+
+Vérifié corrigé sur main : B1 (pions éditables), B2 (un seul `XGID=`), B4 (légende et videau
+visibles), F2 (côte à côte), F4 (barre d'état « 1 positions »), F5 (temps restant), F7 (bilan
+cliquable), badge ⏸ « pages 1–12 / 40 » après Annuler sur scan long.
+
+Trouvé et corrigé ici :
+- **Boutons hors de la modale** : la planche utilisait la taille `panel` de `Modal` (hauteur fixe
+  70vh, sans marge) ; le contenu débordait. Nouvelle taille `sheet` (largeur fenêtre, hauteur libre).
+- **Rien à l'écran au début** (Ctrl+I, dépôt) : `importPDFs` triait le PDF (`IsBlunderDBArchive`
+  lit tout le fichier : 2,3 s pour 37 Mo) avant d'ouvrir l'assistant, qui le retriait. Un seul PDF
+  va désormais droit à l'assistant, fenêtre ouverte d'abord.
+- **Annuler sans effet** : pendant ce tri, aucune tâche Go n'est annulable ; `CancelImport` ne
+  touchait rien et la lecture partait quand même. Le drapeau d'annulation est relu avant la lecture.
+- **Diagramme manqué** (OC 2019 p. 5, plateau annoté de flèches) : la page sans entrée n'avait pas
+  de « + » ; la zone tracée finissait sur « no diagram read in the zone shown ». Désormais : les
+  pages sans entrée ont leur ligne et leur « + » ; une zone non lue devient une entrée sans
+  position (doute « checkers ») ; le plateau éditable s'ouvre aussitôt sur la position de départ
+  sous le contexte par défaut ; Entrée écrit et vérifie. Bout en bout : 1 position importée.
+- Pendant l'ajout, le pied « Annuler / Importer » de l'assistant est masqué (deux Annuler).
+- Original plafonné à 46vh : boutons V/E/R au-dessus du pli.
+- Collection : liste des collections existantes au champ, infobulle.
+- Lien du bilan : la collection s'ouvrait vide (lignes non chargées hors du panneau).
+
+Reste : rouvrir un document dont la lecture a été annulée relit depuis la page 1 (pas de reprise).

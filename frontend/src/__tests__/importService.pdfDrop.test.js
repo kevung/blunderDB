@@ -111,6 +111,8 @@ describe('PDF déposé', () => {
         await handleFileDrop(0, 0, ['/d/livre.pdf']);
         expect(ImportPaperArchive).not.toHaveBeenCalled();
         expect(startDocumentImport).toHaveBeenCalledWith('/d/livre.pdf');
+        // The assistant sniffs it with its window open: sniffing here first left seconds unanswered.
+        expect(IsBlunderDBArchive).not.toHaveBeenCalled();
     });
 
     test('Ctrl-I : chaque PDF suit sa route, le reste son import', async () => {

@@ -3910,6 +3910,7 @@
         "acceptComplete": "Einträge mit 15 + 15 zweifelsfrei gelesenen Steinen akzeptieren ({n})",
         "fallback": "Mit dem Kontext der Stellung importieren, wenn er nicht gelesen ist ({n}); zu prüfende Felder stehen in der Referenz",
         "collection": "Sammlung",
+        "collectionTitle": "Sammlung, die die Positionen aufnimmt: ein neuer Name legt sie an, eine bestehende wird ergänzt.",
         "imported": "Sammlung {collection}: {added} Stellungen hinzugefügt, {repeated} wiederholt",
         "importedDetail": "{entries} Einträge, {positions} verschiedene Stellungen ({fresh} neu); vollständig: {complete}, Rückfall: {fallback}",
         "field": {

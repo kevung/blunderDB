@@ -3910,6 +3910,7 @@
         "acceptComplete": "Accepter les entrées de 15 + 15 pions lus sans doute ({n})",
         "fallback": "Importer sous le contexte que porte la position quand il n'est pas lu ({n}), les champs à vérifier nommés dans la référence",
         "collection": "Collection",
+        "collectionTitle": "Collection qui reçoit les positions : un nouveau nom la crée, une collection existante est complétée.",
         "imported": "Collection {collection} : {added} positions ajoutées, {repeated} répétées",
         "importedDetail": "{entries} entrées, {positions} positions distinctes ({fresh} nouvelles) ; complètes : {complete}, repli : {fallback}",
         "field": {

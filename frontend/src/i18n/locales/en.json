@@ -3910,6 +3910,7 @@
         "acceptComplete": "Accept the entries of 15 + 15 checkers read with no doubt ({n})",
         "fallback": "Import under the context the position carries when it is not read ({n}), the fields to check named in the reference",
         "collection": "Collection",
+        "collectionTitle": "Collection that receives the positions: a new name creates it, an existing one is completed.",
         "imported": "Collection {collection}: {added} positions added, {repeated} repeated",
         "importedDetail": "{entries} entries, {positions} distinct positions ({fresh} new); complete: {complete}, fallback: {fallback}",
         "field": {

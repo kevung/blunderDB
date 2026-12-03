@@ -189,11 +189,14 @@ export async function startDocumentImport(given) {
             await archive.importPaperArchive([path]);
             return;
         }
+        // Annuler pendant le tri n'atteint aucune tâche Go : la lecture ne doit pas partir.
+        if (cancelRequested) throw new Error('context canceled');
         if (/\.json$/i.test(path)) {
             const file = await ReadFileContent(path);
             await load(file?.content ?? '');
         } else {
             const kept = await LoadDocumentReleve(path);
+            if (cancelRequested) throw new Error('context canceled');
             if (kept) {
                 await load(kept);
                 return;
@@ -748,6 +751,11 @@ export async function startAdding(page) {
     }
 }
 
+/** La planche a ouvert le plateau éditable de l'entrée ajoutée. */
+export function clearEditRank() {
+    patch({ editRank: 0 });
+}
+
 /** Quitte l'étape sans rien ajouter. */
 export function cancelAdding() {
     patch({ adding: null });
@@ -774,7 +782,9 @@ export async function applyAdding() {
         patch({ adding: null, selection: [], undo: null, replay: null, filters: [], causes: [] });
         await load(releve);
         const added = get(documentImportStore).sheet.find((e) => e.page === a.page && e.rect && overlapping(e.rect, z));
-        if (added) patch({ rank: added.rank });
+        // Une zone que le lecteur n'a pas lue arrive sans position : le plateau éditable s'ouvre
+        // aussitôt, c'est le seul geste qui reste à faire.
+        if (added) patch({ rank: added.rank, editRank: added.position ? 0 : added.rank });
         return true;
     } catch (err) {
         patch({ error: messageOf(err) });
