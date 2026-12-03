@@ -10235,6 +10235,9 @@ components:
           type: boolean
         force:
           type: boolean
+        partial:
+          type: boolean
+          nullable: true
     document_ImportResult:
       type: object
       description: "Opaque: see the Go type document.ImportResult (defined outside internal/server, not expanded here)."
@@ -10813,11 +10816,21 @@ components:
         options:
           $ref: "#/components/schemas/printsheet_MatchOptions"
           nullable: true
+        format:
+          type: string
+          nullable: true
     matchSheetResp:
       type: object
       properties:
         html:
           type: string
+          nullable: true
+        pdf:
+          type: array
+          nullable: true
+          items:
+            type: integer
+            format: int32
     matchTextValuesReq:
       type: object
       properties:
@@ -10961,6 +10974,9 @@ components:
       properties:
         options:
           $ref: "#/components/schemas/printsheet_PositionsOptions"
+          nullable: true
+        format:
+          type: string
           nullable: true
     printsheet_MatchOptions:
       type: object
