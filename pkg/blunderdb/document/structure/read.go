@@ -311,6 +311,9 @@ type boardReading struct {
 	// (numberedCorner), "" when it does not say.
 	numbered string
 	cubes    []square
+	// offMarks are the places beside the field where a square found
+	// is no cube (offMarks), kept to name them.
+	offMarks []string
 	dice     []square
 	trays    [2]int // borne off in the top and bottom rows' trays, 0 when not read
 	// inkGrey is the grey this diagram prints its strokes in (paper is 1).

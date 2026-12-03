@@ -492,6 +492,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 				rd.cubeFigs = append(rd.cubeFigs, n)
 			}
 		}
+		rd.cubes, rd.offMarks = offMarks(rd)
 		rd.numbers = nil
 	}
 	ds, prof := releve(rds, words, img, "", cal)

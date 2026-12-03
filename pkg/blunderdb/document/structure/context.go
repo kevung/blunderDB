@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -129,6 +130,48 @@ func cubeFigures(rd *boardReading) []printedNumber {
 	return out
 }
 
+// offMarks sets apart, from the cubes found, the squares beside the field
+// that are checkers borne off drawn as letters: no figure in them reads a
+// cube's value, their face is not bare, their sides are not drawn
+// (sidesDrawn), and their ink, or that of another such square at the same
+// place of the diagram, reads as a capital X or O (readLetter). A letter
+// alone has ink in the corners of its box as a square has, but a cube,
+// outlined or filled, inks its sides; a figure a cube prints that is not
+// read is no letter, so such a square stays a cube's doubt. What the
+// letters are is not read: their places are kept to name them, a checkers'
+// doubt and not a cube's. The cubes kept are given first.
+func offMarks(rd *boardReading) ([]square, []string) {
+	open := func(k int, s square) bool {
+		if s.place == "middle" || s.blank || s.outline >= 0.5 {
+			return false
+		}
+		for _, n := range rd.cubeFigs {
+			if cubeValues[n.val] && squareOf(rd.cubes, n) == k {
+				return false
+			}
+		}
+		return true
+	}
+	lettered := map[string]bool{}
+	for k, s := range rd.cubes {
+		if s.letter && open(k, s) {
+			lettered[rd.squareKey(s)] = true
+		}
+	}
+	var cubes []square
+	var places []string
+	for k, s := range rd.cubes {
+		if !open(k, s) || !lettered[rd.squareKey(s)] {
+			cubes = append(cubes, s)
+			continue
+		}
+		if !slices.Contains(places, s.place) {
+			places = append(places, s.place)
+		}
+	}
+	return cubes, places
+}
+
 // squareOf is the index of the square holding the number's centre, or -1.
 func squareOf(sqs []square, n printedNumber) int {
 	for i, s := range sqs {
@@ -166,6 +209,9 @@ func readContext(rd *boardReading, d *Diagram, words []Word, prof Profile, env c
 		}
 	}
 	c := &d.Context
+	for _, pl := range rd.offMarks {
+		add("checkers", "marks beside the board", "letters are drawn beside the board on the %s side, no cube (read as X or O, no figure, their sides not drawn): checkers borne off drawn there are not counted", pl)
+	}
 	readCube(rd, d, words, prof, env, c, add)
 	// A doubt about the one cube drawn keeps its face, so that the value a
 	// person reads on it replays on the cubes drawn alike.

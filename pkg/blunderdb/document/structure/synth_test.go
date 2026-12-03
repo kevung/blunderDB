@@ -155,14 +155,20 @@ func (c *canvas) disc(cx, cy, r float64, fill float64) {
 }
 
 type drawOpts struct {
-	pips       bool    // print the pip counts in the text layer
-	cubeTop    bool    // draw a cube on the top side, beside the field
-	cubeBare   bool    // its face bare; otherwise a mark no figure reads
-	p          float64 // point width in pixels
-	numbering  bool
-	hidePipTop bool
-	inkPips    bool // draw the pip counts in the image, figures of inkFont
-	inkFont    int
+	pips     bool // print the pip counts in the text layer
+	cubeTop  bool // draw a cube on the top side, beside the field
+	cubeBare bool // its face bare; otherwise a mark no figure reads
+	// cubeFaint draws the cube's sides pale, only its corners dark, as a
+	// dotted or washed-out outline prints
+	cubeFaint bool
+	// offBesideTop draws that many checkers borne off as letters X stacked
+	// beside the field, on the top side where cubeTop draws its cube.
+	offBesideTop int
+	p            float64 // point width in pixels
+	numbering    bool
+	hidePipTop   bool
+	inkPips      bool // draw the pip counts in the image, figures of inkFont
+	inkFont      int
 	// inkPipsFar puts the counts that many point widths right of the
 	// board instead of left of it, shifted across by inkPipsShift points;
 	// inkPipsLetter writes a W before the top count, a B before the bottom
@@ -346,10 +352,31 @@ func (c *canvas) draw(s synthPos, ox, oy int, o drawOpts) []Word {
 	if o.cubeTop {
 		side := int(0.9 * p)
 		x := d + t + int(0.4*p)
-		c.rect(x, y0+2, x+side, y0+2+side, 0)
+		edge := 0.0
+		if o.cubeFaint {
+			edge = 0.6
+		}
+		c.rect(x, y0+2, x+side, y0+2+side, edge)
 		c.rect(x+2, y0+4, x+side-2, y0+side, 1)
+		if o.cubeFaint {
+			k := side / 6
+			for _, cx := range []int{x, x + side - k} {
+				for _, cy := range []int{y0 + 2, y0 + 2 + side - k} {
+					c.rect(cx, cy, cx+k, cy+k, 0)
+				}
+			}
+		}
 		if !o.cubeBare {
 			c.rect(x+side/2-2, y0+2+side/4, x+side/2+2, y0+2+3*side/4, 0)
+		}
+	}
+	for k := 0; k < o.offBesideTop; k++ {
+		side := int(0.6 * p)
+		x, y := d+t+int(0.4*p), y0+2+k*int(0.8*p)
+		w := max(2, int(0.12*p))
+		for i := 0; i <= side-w; i++ {
+			c.rect(x+i, y+i, x+i+w, y+i+w, 0)
+			c.rect(x+side-w-i, y+i, x+side-i, y+i+w, 0)
 		}
 	}
 	var words []Word
@@ -624,6 +651,48 @@ func TestSyntheticUnconfirmed(t *testing.T) {
 		}
 		if i == 1 && !fields["cube"] {
 			t.Errorf("diagram 2: a cube drawn on the top side is not named: %s", describe(d))
+		}
+	}
+}
+
+// TestSyntheticOffBeside: checkers borne off drawn as letters stacked
+// beside the field, where a cube stands, are no cube: their box has ink in
+// its corners as a square's has, but not along its sides, and their ink
+// reads as an X. They are named a checkers' doubt, never a cube's; a cube
+// drawn there is still named one, its sides drawn dark or pale, its value
+// not read.
+func TestSyntheticOffBeside(t *testing.T) {
+	r := rand.New(rand.NewSource(13))
+	var pages []synthPage
+	for i := 0; i < 4; i++ {
+		o := drawOpts{p: 36, numbering: true}
+		o1, o2 := o, o
+		o1.offBesideTop = 2
+		o2.cubeTop = i < 2
+		o2.cubeFaint = i == 1
+		pages = append(pages, synthPage{pos: []synthPos{randomPos(r), randomPos(r)}, opts: []drawOpts{o1, o2}})
+	}
+	src, want := book(t, pages, 2)
+	res, err := Read(context.Background(), src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Diagrams) != len(want) {
+		t.Fatalf("%d diagrams, want %d", len(res.Diagrams), len(want))
+	}
+	for i, d := range res.Diagrams {
+		var cube, marks bool
+		for _, x := range d.Doubts {
+			cube = cube || x.Field == "cube"
+			marks = marks || x.Field == "checkers" && strings.Contains(x.Reason, "beside the board")
+		}
+		switch {
+		case i%2 == 0 && (cube || !marks):
+			t.Errorf("diagram %d: letters beside the field read as a cube or not named: %s", i+1, describe(d))
+		case (i == 1 || i == 3) && !cube:
+			t.Errorf("diagram %d: a cube drawn on the top side is not named: %s", i+1, describe(d))
+		case i%2 == 1 && marks:
+			t.Errorf("diagram %d: marks beside the board named where none is drawn: %s", i+1, describe(d))
 		}
 	}
 }

@@ -18,6 +18,29 @@ Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagra
 0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
 (OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
 
+Branche `fix/doc-sortis` (#1051, prête à revoir, 2026-12-03, non fusionnée). Constat : les
+« videaux » de Magriel 1976 et Magriel-Roberts sont des pions sortis en lettres X (ou O) empilés à
+côté du cadre ; chaque lettre seule a de l'encre dans ses quatre coins, donc passe pour un carré.
+Premier correctif (a02d36d89, `sidesDrawn` + `offMarks` : carré de côté sans valeur lue, sans face
+nue, côtés < 0,5 → doute `checkers`) : régression, 5 vrais videaux « 2 » à valeur non lue et bord
+pointillé ou pâle (Endgame p. 32, 75, 139 ; Bagai p. 134 ; OC 2019 p. 86) perdaient leur doute de
+videau. Correctif : la case doit en plus se lire comme une lettre X ou O (`readLetter`, gabarits
+`xo.bin` du lecteur de lettres, jamais appris), elle ou une autre case de même place (`squareKey`)
+du même diagramme (une lettre d'une pile mal lue, Magriel 1976 p. 210). Un chiffre non lu n'est
+pas une lettre : le carré reste un doute de videau. Test : `TestSyntheticOffBeside` (lettres X
+refusées ; videau à côtés pâles, coins foncés, marque non lue, gardé en doute de videau : rouge
+sur a02d36d89, vert ensuite). Mesure (passe `lettre_s`, `drive_lettre.sh`, contre `avant_s` =
+6e62627fd, 18 livres de réglage) : 0 diagramme, état, position ni sûre changé ; videau changé
+seulement Magriel-Roberts 10 et Magriel 1976 26 (19 piles + 7 carrés vierges de coin), tous vus à
+l'œil ; Endgame, Bagai, OC 2019 identiques à la base. Les 7 carrés vierges de Magriel 1976
+(p. 123 ×2, 124, 348, 349, 406 ×2) passent du doute « where 1 other diagrams print a value » (la
+« valeur » était une pile de lettres) au centré d'ADR-0121 : même dessin que les 51 videaux
+centrés déjà lus sur la base (coin haut-droite). Règle demandée ensuite (« une face nue en haut ou
+en bas n'est jamais lue centrée ») mesurée (passe `apres_cote`, patch `regle_cote_vierge.patch`
+dans le banc) et NON appliquée : elle perd 185 lectures centrées vraies (Robertie 256 → 114,
+Magriel 1976 51 → 13, Magriel-Roberts 5 → 0, vues à l'œil : carré vide au coin, convention de
+ces livres, le cas même d'ADR-0121). Décision à prendre par l'utilisateur.
+
 Branche `feat/doc-detection` (#1046, en cours, 2026-12-03). Diagnostic page par page des 19
 manqués cités (réglage seulement, `TestDiagnoseLocate` dessine les composantes et leur rejet ;
 banc `~/bkgm/bancs/import-document/mesure/detection/`) : deux causes, aucune propre à un livre.

@@ -616,6 +616,12 @@ type square struct {
 	// shape is a cube's face inside its frame (shapeOf): what a person's
 	// reading of one cube replays on (document.ProposeReplay)
 	shape string
+	// outline is a cube's sides drawn, the least share of the four
+	// (sidesDrawn)
+	outline float64
+	// letter is the square's ink read as a capital X or O (readLetter): a
+	// checker drawn as a letter, whose box has ink in its corners
+	letter bool
 }
 
 // faceShape is the shape of a cube's face, its frame left out.
@@ -688,6 +694,8 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 		case !body && (inBar || (cx < float64(f.a) && cx > float64(f.a)-2.5*p) || (cx > float64(f.d) && cx < float64(f.d)+2.5*p)):
 			sq.blank = bareFace(g, b)
 			sq.shape = faceShape(g, b)
+			sq.outline = sidesDrawn(g, b)
+			_, _, sq.letter = readLetter(b.w(), b.h(), func(x, y int) bool { return lab[(b.y0+y)*ink.w+b.x0+x] == l })
 			switch {
 			case cy < float64(f.y0)+0.3*h:
 				sq.place = "top"
@@ -720,7 +728,7 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			continue
 		}
 		light.x0, light.y0, light.x1, light.y1 = light.x0+px, light.y0+py, light.x1+px, light.y1+py
-		sq := square{aspect: float64(b.w()) / float64(b.h()), x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1), light: light, shape: faceShape(g, b)}
+		sq := square{aspect: float64(b.w()) / float64(b.h()), x0: float64(px + b.x0), y0: float64(py + b.y0), x1: float64(px + b.x1), y1: float64(py + b.y1), light: light, shape: faceShape(g, b), outline: sidesDrawn(g, b)}
 		merged := false
 		for i, c := range cubes {
 			if c.x0 < sq.x1 && sq.x0 < c.x1 && c.y0 < sq.y1 && sq.y0 < c.y1 {
@@ -948,6 +956,60 @@ func bareFace(g *raster, b box) bool {
 		return false
 	}
 	return inside[0] >= paper-0.3*(paper-ink)
+}
+
+// sidesDrawn is the least share, over the four sides of the box, of the
+// middle three fifths of a side along which ink runs within a twelfth of the
+// side's length from the edge: a square drawn, outlined or filled, inks its
+// sides all along; letters or discs of checkers, which the box only touches,
+// leave them mostly paper. A rounded corner is outside the middle measured.
+// Ink is what is darker than halfway between the box's darkest grey and the
+// paper about it, so that a pale or grey square is judged as a dark one.
+func sidesDrawn(g *raster, b box) float64 {
+	s := min(b.w(), b.h())
+	if s < 5 {
+		return 0
+	}
+	k := max(2, trunc(float64(s)/12))
+	m := s / 2
+	var about, inside []float64
+	for y := max(0, b.y0-m); y < min(g.h, b.y1+m); y++ {
+		for x := max(0, b.x0-m); x < min(g.w, b.x1+m); x++ {
+			v := float64(g.at(x, y))
+			about = append(about, v)
+			if b.x0 <= x && x < b.x1 && b.y0 <= y && y < b.y1 {
+				inside = append(inside, v)
+			}
+		}
+	}
+	if len(inside) == 0 {
+		return 0
+	}
+	sort.Float64s(about)
+	sort.Float64s(inside)
+	thr := (about[len(about)*9/10] + inside[len(inside)/50]) / 2
+	dark := func(x, y int) bool {
+		return x >= 0 && y >= 0 && x < g.w && y < g.h && float64(g.at(x, y)) < thr
+	}
+	side := func(n int, at func(i, j int) (int, int)) float64 {
+		lo, hi := n/5, n-n/5
+		c := 0
+		for i := lo; i < hi; i++ {
+			for j := range k {
+				if dark(at(i, j)) {
+					c++
+					break
+				}
+			}
+		}
+		return float64(c) / float64(max(1, hi-lo))
+	}
+	return min(
+		side(b.w(), func(i, j int) (int, int) { return b.x0 + i, b.y0 + j }),
+		side(b.w(), func(i, j int) (int, int) { return b.x0 + i, b.y1 - 1 - j }),
+		side(b.h(), func(i, j int) (int, int) { return b.x0 + j, b.y0 + i }),
+		side(b.h(), func(i, j int) (int, int) { return b.x1 - 1 - j, b.y0 + i }),
+	)
 }
 
 // diePips tells a die's colour (ink over most of its inside) and counts its
