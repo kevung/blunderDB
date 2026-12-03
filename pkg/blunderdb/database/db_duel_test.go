@@ -331,3 +331,31 @@ func TestDuelFacade_NoScratchWhileReplacing(t *testing.T) {
 	}
 	check()
 }
+
+// A gesture whose Service was dropped while it ran (forgetDuels) does not put
+// its Duel at the board: the id names a row of the store it was on, and a
+// later takeBoard would suspend the Duel of that id in the library now open.
+func TestDuelFacade_DroppedServiceLeavesTheBoard(t *testing.T) {
+	check := noTempFile(t)
+	db := NewDatabase()
+	t.Cleanup(func() { _ = db.Close() })
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	st, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
+	if err != nil {
+		t.Fatalf("CreateDuel, no library: %v", err)
+	}
+	db.duelMu.Lock()
+	svc := db.duelSvc
+	db.duelMu.Unlock()
+	db.forgetDuels()
+	if err := db.takeBoard(context.Background(), svc, st.State); err != nil {
+		t.Fatalf("takeBoard: %v", err)
+	}
+	db.duelMu.Lock()
+	board := db.duelBoard
+	db.duelMu.Unlock()
+	if board != 0 {
+		t.Fatalf("a dropped Service put Duel %d at the board", board)
+	}
+	check()
+}

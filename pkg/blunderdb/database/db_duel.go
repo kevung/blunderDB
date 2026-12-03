@@ -187,13 +187,19 @@ func (d *Database) OpenDuel(id int64) (*DuelState, error) {
 // takeBoard puts st at the board and the Duel it replaces in suspense. The
 // Arbiter lets several Duels be open at once; the desktop shows one, and the
 // clocks of the one it left stand still. A Duel ended meanwhile has nothing
-// to suspend, and an ended st leaves the board empty.
+// to suspend, and an ended st leaves the board empty. A svc dropped meanwhile
+// (forgetDuels) leaves the board alone: st names a row of the store it was on,
+// not of the library now open.
 func (d *Database) takeBoard(ctx context.Context, svc *duel.Service, st *duel.State) error {
 	next := st.ID
 	if st.Ended != nil {
 		next = 0
 	}
 	d.duelMu.Lock()
+	if d.duelSvc != svc {
+		d.duelMu.Unlock()
+		return nil
+	}
 	prev := d.duelBoard
 	d.duelBoard = next
 	d.duelMu.Unlock()

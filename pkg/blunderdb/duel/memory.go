@@ -7,6 +7,7 @@ import (
 	"iter"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -29,7 +30,14 @@ type Memory struct {
 	mu     sync.Mutex
 	nextID int64
 	tick   int64
-	rows   map[memoryKey]*storage.Duel
+	rows   map[memoryKey]*memoryRow
+}
+
+// memoryRow is a draft and the rank of its last write, which orders the list
+// where two writes share a timestamp's second.
+type memoryRow struct {
+	storage.Duel
+	tick int64
 }
 
 type memoryKey struct {
@@ -39,7 +47,7 @@ type memoryKey struct {
 
 // NewMemory returns an empty Memory store.
 func NewMemory() *Memory {
-	return &Memory{rows: map[memoryKey]*storage.Duel{}}
+	return &Memory{rows: map[memoryKey]*memoryRow{}}
 }
 
 // Duels returns the store's drafts.
@@ -59,31 +67,28 @@ func (m *Memory) Len() int {
 
 type memoryDuels Memory
 
-// stamp stands for the backend's timestamp: a counter keeps "most recently
-// updated first" exact where two writes fall in the same second.
-func (m *memoryDuels) stamp() string {
+// stamp dates a write as SQLite's CURRENT_TIMESTAMP does — the list shows it —
+// and ranks it, for an order exact within one second.
+func (m *memoryDuels) stamp(row *memoryRow) {
 	m.tick++
-	return fmt.Sprintf("%020d", m.tick)
+	row.UpdatedAt, row.tick = time.Now().UTC().Format("2006-01-02 15:04:05"), m.tick
 }
 
 func (m *memoryDuels) List(_ context.Context, scope string) iter.Seq2[*storage.DuelEntry, error] {
 	m.mu.Lock()
-	var out []*storage.DuelEntry
-	for k, d := range m.rows {
+	var rows []*memoryRow
+	for k, r := range m.rows {
 		if k.scope == scope {
-			out = append(out, &storage.DuelEntry{ID: d.ID, CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
-				FormatVersion: d.FormatVersion, Label: d.Label, Revision: d.Revision, Open: d.Open})
+			c := *r
+			rows = append(rows, &c)
 		}
 	}
 	m.mu.Unlock()
-	slices.SortFunc(out, func(a, b *storage.DuelEntry) int {
-		if c := cmp.Compare(b.UpdatedAt, a.UpdatedAt); c != 0 {
-			return c
-		}
-		return cmp.Compare(b.ID, a.ID)
-	})
+	slices.SortFunc(rows, func(a, b *memoryRow) int { return cmp.Compare(b.tick, a.tick) })
 	return func(yield func(*storage.DuelEntry, error) bool) {
-		for _, e := range out {
+		for _, d := range rows {
+			e := &storage.DuelEntry{ID: d.ID, CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
+				FormatVersion: d.FormatVersion, Label: d.Label, Revision: d.Revision, Open: d.Open}
 			if !yield(e, nil) {
 				return
 			}
@@ -94,11 +99,11 @@ func (m *memoryDuels) List(_ context.Context, scope string) iter.Seq2[*storage.D
 func (m *memoryDuels) Get(_ context.Context, scope string, id int64) (*storage.Duel, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	d, ok := m.rows[memoryKey{scope, id}]
+	r, ok := m.rows[memoryKey{scope, id}]
 	if !ok {
 		return nil, fmt.Errorf("duel %d: %w", id, storage.ErrNotFound)
 	}
-	c := *d
+	c := r.Duel
 	return &c, nil
 }
 
@@ -113,10 +118,10 @@ func (m *memoryDuels) Save(_ context.Context, scope string, d *storage.Duel) (in
 			return 0, fmt.Errorf("save duel: no dice seed: %w", storage.ErrInvalid)
 		}
 		m.nextID++
-		now := m.stamp()
-		row := *d
-		row.ID, row.Revision, row.CreatedAt, row.UpdatedAt = m.nextID, 1, now, now
-		m.rows[memoryKey{scope, row.ID}] = &row
+		row := &memoryRow{Duel: *d}
+		m.stamp(row)
+		row.ID, row.Revision, row.CreatedAt = m.nextID, 1, row.UpdatedAt
+		m.rows[memoryKey{scope, row.ID}] = row
 		d.Revision = 1
 		return row.ID, nil
 	}
@@ -129,7 +134,7 @@ func (m *memoryDuels) Save(_ context.Context, scope string, d *storage.Duel) (in
 	}
 	row.FormatVersion, row.Label, row.Document, row.Open = d.FormatVersion, d.Label, d.Document, d.Open
 	row.Revision++
-	row.UpdatedAt = m.stamp()
+	m.stamp(row)
 	d.Revision = row.Revision
 	return d.ID, nil
 }

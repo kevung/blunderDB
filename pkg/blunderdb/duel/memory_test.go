@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -58,5 +59,50 @@ func TestMemoryStore(t *testing.T) {
 	}
 	if _, err := svc.Get(ctx, "", s.ID); !errors.Is(err, storage.ErrNotFound) {
 		t.Fatalf("a discarded Duel is still found: %v", err)
+	}
+}
+
+// The store dates its drafts as SQLite does — a list shows the date — lists
+// the last written first even within one second, and reports a draft gone.
+func TestMemoryStoreRows(t *testing.T) {
+	ctx := context.Background()
+	duels := NewMemory().Duels()
+	first := &storage.Duel{DiceSeed: "a", Label: "first"}
+	id1, err := duels.Save(ctx, "", first)
+	if err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	id2, err := duels.Save(ctx, "", &storage.Duel{DiceSeed: "b", Label: "second"})
+	if err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	first.ID = id1
+	if _, err := duels.Save(ctx, "", first); err != nil {
+		t.Fatalf("Save again: %v", err)
+	}
+	var ids []int64
+	for e, err := range duels.List(ctx, "") {
+		if err != nil {
+			t.Fatalf("List: %v", err)
+		}
+		for _, stamp := range []string{e.CreatedAt, e.UpdatedAt} {
+			if _, err := time.Parse("2006-01-02 15:04:05", stamp); err != nil {
+				t.Errorf("duel %d dated %q, not as SQLite: %v", e.ID, stamp, err)
+			}
+		}
+		ids = append(ids, e.ID)
+	}
+	if len(ids) != 2 || ids[0] != id1 || ids[1] != id2 {
+		t.Errorf("List order %v, want [%d %d]: the last written first", ids, id1, id2)
+	}
+
+	if _, err := duels.Save(ctx, "", &storage.Duel{ID: id2 + 10, DiceSeed: "c"}); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("Save on an absent id: %v, want ErrNotFound", err)
+	}
+	if _, err := duels.Save(ctx, "other", &storage.Duel{ID: id1}); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("Save on another scope's id: %v, want ErrNotFound", err)
+	}
+	if err := duels.Delete(ctx, "", id2+10); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("Delete on an absent id: %v, want ErrNotFound", err)
 	}
 }
