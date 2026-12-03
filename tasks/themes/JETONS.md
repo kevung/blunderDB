@@ -327,7 +327,11 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    palette du plateau, contour `border`), `MatchChart` (infobulle déjà sur `--color-tooltip`),
    `MatchPrintModal` et `PositionPrintModal` (la feuille est un HTML autonome construit par
    `printsheet`, ouvert dans le navigateur, sans le thème de l'écran).
-5. **Entraînement** — `AnkiPanel`, `TrainingPanel`, `ResignLevelModal`.
+5. **Entraînement** — fait : `AnkiPanel` (pastille d'état de carte : `--color-surface` sous
+   `--color-text-muted`, y compris en révision libre ; touche de note en `--color-text-muted`),
+   `TrainingPanel` (bouton de lancement : encre
+   `--color-on-primary` ; notation fautive : `--color-danger`), `ResignLevelModal` (voile
+   `--color-overlay`, ombre `--shadow-elevated`).
 6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
    `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des
    couleurs fixes : ils se posent sur une image, pas sur un thème).

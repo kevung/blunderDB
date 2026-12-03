@@ -722,7 +722,7 @@
         padding: 2px var(--space-3);
         background: var(--color-primary);
         border-color: var(--color-primary);
-        color: white;
+        color: var(--color-on-primary);
     }
 
     button.launch:disabled {
@@ -738,7 +738,7 @@
     }
 
     .notation.fault {
-        border-color: var(--color-danger, #c00);
+        border-color: var(--color-danger);
     }
 
     .choices {

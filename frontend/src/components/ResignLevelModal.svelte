@@ -68,7 +68,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgb(0 0 0 / 0.35);
+        background: var(--color-overlay);
     }
     .resign-box {
         display: flex;
@@ -79,7 +79,7 @@
         border-radius: 8px;
         background: var(--color-surface);
         color: var(--color-text);
-        box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+        box-shadow: var(--shadow-elevated);
     }
     .resign-title {
         font-weight: 600;
