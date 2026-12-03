@@ -372,12 +372,15 @@ type zone struct {
 	reject string
 	points float64
 	frame  frame
-	crop   *raster // straightened, tightly cropped, neighbours whitened
-	ink    *mask
-	digits [2][12]int
-	cubes  []square // the cubes drawn
-	dice   []square // the dice drawn
-	trays  [2]int   // checkers in the trays of the top and bottom rows, 0 when none is read
+	// inferred: the frame was not drawn plainly (found by its points
+	// alone, or halves paired across what the bar carries).
+	inferred bool
+	crop     *raster // straightened, tightly cropped, neighbours whitened
+	ink      *mask
+	digits   [2][12]int
+	cubes    []square // the cubes drawn
+	dice     []square // the dice drawn
+	trays    [2]int   // checkers in the trays of the top and bottom rows, 0 when none is read
 	// field is the field's frame (a, b, c, d, y0, y1) in the page's pixels,
 	// the straightening neglected: where a cube's figure or a word lies.
 	field [6]float64
@@ -399,13 +402,14 @@ func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 	lab, boxes, _ := label(d)
 	minSide := trunc(0.8 * dpi)
 	type comp struct {
-		ids []int32
-		b   box
+		ids     []int32
+		b       box
+		relaxed bool
 	}
 	var comps []comp
 	for i, b := range boxes {
 		if b.h() >= minSide && b.w() >= minSide {
-			comps = append(comps, comp{[]int32{int32(i + 1)}, b})
+			comps = append(comps, comp{[]int32{int32(i + 1)}, b, false})
 		}
 	}
 	// Two halves drawn each in its own frame, side by side (same height and
@@ -429,7 +433,7 @@ func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 				hu, hv, wu, wv := float64(u.b.h()), float64(v.b.h()), float64(u.b.w()), float64(v.b.w())
 				gap := float64(v.b.x0 - u.b.x1)
 				if math.Abs(hu-hv) <= 0.05*hu && math.Abs(float64(u.b.y0-v.b.y0)) <= 0.05*hu && math.Abs(wu-wv) <= widths*max(wu, wv) && gap >= -overlap*wu && gap <= 0.45*wu {
-					pairs = append(pairs, comp{[]int32{u.ids[0], v.ids[0]}, box{u.b.x0, min(u.b.y0, v.b.y0), v.b.x1, max(u.b.y1, v.b.y1)}})
+					pairs = append(pairs, comp{[]int32{u.ids[0], v.ids[0]}, box{u.b.x0, min(u.b.y0, v.b.y0), v.b.x1, max(u.b.y1, v.b.y1)}, widths > 0.08})
 					used[u.ids[0]], used[v.ids[0]] = true, true
 				}
 			}
@@ -453,7 +457,7 @@ func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 	var found []zone
 	for _, c := range cands {
 		b := c.b
-		z := zone{bbox: b}
+		z := zone{bbox: b, inferred: c.relaxed}
 		if r := float64(b.w()) / float64(b.h()); (r < 0.6 || r > 2.6) && (tpl == nil || !tpl.fits(b, dpi)) {
 			z.reject = "shape"
 			found = append(found, z)
@@ -514,7 +518,7 @@ func locate(g *raster, dpi float64, tpl *fieldTemplate) []zone {
 			// Without two full strokes at the bar, the points alone must
 			// prove the frame, more clearly than a frame whose strokes do.
 			if f, e := frameByPoints(ri, rc); e >= byPointsNeed {
-				fb, ok = f, true
+				fb, ok, z.inferred = f, true, true
 			}
 		}
 		need := 0.4

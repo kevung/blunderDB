@@ -300,14 +300,16 @@ type barDisc struct {
 // boardReading is the raw reading of one diagram, before the document's
 // classes and orientation are known.
 type boardReading struct {
-	cols   []column // top row j=0..11, then bottom row
-	bar    []barDisc
-	n      int    // slots a column can hold
-	rows   [2]int // points attested in the top and bottom rows
-	digits [2][12]int
-	cubes  []square
-	dice   []square
-	trays  [2]int // borne off in the top and bottom rows' trays, 0 when not read
+	// inferred: its zone's frame was inferred (zone.inferred).
+	inferred bool
+	cols     []column // top row j=0..11, then bottom row
+	bar      []barDisc
+	n        int    // slots a column can hold
+	rows     [2]int // points attested in the top and bottom rows
+	digits   [2][12]int
+	cubes    []square
+	dice     []square
+	trays    [2]int // borne off in the top and bottom rows' trays, 0 when not read
 	// inkGrey is the grey this diagram prints its strokes in (paper is 1).
 	inkGrey float64
 	field   [6]float64
@@ -379,7 +381,7 @@ func okBelow(slots []slot, i int, thr float64) bool {
 func readBoard(z zone, geo geometry) boardReading {
 	g, f := z.crop, z.frame
 	gi := hysteresis(g)
-	out := boardReading{rows: rowEvidence(gi, f, g), inkGrey: inkGrey(g, gi)}
+	out := boardReading{rows: rowEvidence(gi, f, g), inkGrey: inkGrey(g, gi), inferred: z.inferred}
 	// Rescaled so a point is pNorm pixels wide.
 	if p := f.pointWidth(); math.Abs(p-pNorm) > 2 {
 		s := pNorm / p

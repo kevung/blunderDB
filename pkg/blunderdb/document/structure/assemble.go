@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 
@@ -679,8 +680,14 @@ func boardString(pts [2]map[int]int, bar [2]int, upper int) (string, bool) {
 // printed pips (text layer, image) and direction of play; home, when set,
 // imposes the corner of class 0's home instead of voting it.
 func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home string, cal *calibration) ([]Diagram, Profile) {
+	// The colours are learned, like the shape, on the diagrams framed
+	// plainly; those framed by inference only stand in when there are none.
+	plain := slices.ContainsFunc(rds, func(rd *boardReading) bool { return !rd.inferred })
 	var means []float64
 	for _, rd := range rds {
+		if plain && rd.inferred {
+			continue
+		}
 		for _, c := range rd.cols {
 			for _, x := range c.discs {
 				means = append(means, x.mean)

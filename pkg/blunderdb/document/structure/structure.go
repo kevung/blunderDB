@@ -330,6 +330,10 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	var samples [][]hole
 	unread, firstUnread := 0, error(nil)
 	var ps []float64
+	// The shape is learned on diagrams whose frame is drawn plainly; those
+	// framed by inference only stand in when the document has none.
+	var inferred [][]hole
+	var ips []float64
 	// The pages the shape is learned on are kept as read, so that the
 	// second pass decodes no page twice: what it needs of a page is its
 	// zones and the figures printed in them, never the page's raster.
@@ -351,9 +355,17 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 			continue
 		}
 		for _, z := range rp.zs {
+			if z.inferred {
+				inferred = append(inferred, holes(z.ink, z.frame))
+				ips = append(ips, z.frame.pointWidth())
+				continue
+			}
 			samples = append(samples, holes(z.ink, z.frame))
 			ps = append(ps, z.frame.pointWidth())
 		}
+	}
+	if len(samples) == 0 {
+		samples, ps = inferred, ips
 	}
 	if len(samples) == 0 {
 		if n > 0 && unread == n {
