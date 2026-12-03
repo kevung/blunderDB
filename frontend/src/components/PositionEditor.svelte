@@ -51,9 +51,21 @@
     }
     const counts = $derived(countsOf(current));
 
+    // Le dernier champ de l'XGID (videau maximal) n'est pas porté par la position lue : il ressort tel
+    // qu'il est entré, sinon un premier geste au plateau le réécrirait à 0.
+    let maxCube = '';
+    /** @param {any} pos */
+    function xgidOf(pos) {
+        const out = generateXGID(pos);
+        if (!maxCube || pos.max_cube) return out;
+        return out.replace(/:[^:]*$/, `:${maxCube}`);
+    }
+
     $effect(() => {
         const given = (xgid ?? '').trim().replace(/^XGID=/i, '');
         if (given === emitted) return;
+        const fields = given.split(':');
+        if (fields.length === 10 && /^\d+$/.test(fields[9])) maxCube = fields[9];
         let live = true;
         positionOfXGID(given).then((pos) => {
             if (!live) return;
@@ -63,7 +75,7 @@
                 return;
             }
             // La position lue n'est pas une correction : seul un geste ou une saisie en émet une.
-            emitted = pos ? generateXGID(pos) : given;
+            emitted = pos ? xgidOf(pos) : given;
             position.set(pos);
         });
         return () => {
@@ -120,7 +132,7 @@
             current = pos ? { ...pos } : null;
             draw();
             if (!pos) return;
-            const next = generateXGID(pos);
+            const next = xgidOf(pos);
             if (next === emitted) return;
             emitted = next;
             onchange?.(next, countsOf(pos));

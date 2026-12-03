@@ -1882,6 +1882,38 @@ export namespace document {
 	        this.h = source["h"];
 	    }
 	}
+	export class ReplayMark {
+	    from: number;
+	    values: ReplayValue[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ReplayMark(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.from = source["from"];
+	        this.values = this.convertValues(source["values"], ReplayValue);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class ReplayValue {
 	    field: string;
 	    point?: number;
@@ -2075,6 +2107,8 @@ export namespace document {
 	    rejected: boolean;
 	    complete: boolean;
 	    fields: string[];
+	    reasons?: Record<string, string>;
+	    replayed?: ReplayMark[];
 	    rect?: Rect;
 	
 	    static createFrom(source: any = {}) {
@@ -2093,6 +2127,8 @@ export namespace document {
 	        this.rejected = source["rejected"];
 	        this.complete = source["complete"];
 	        this.fields = source["fields"];
+	        this.reasons = source["reasons"];
+	        this.replayed = this.convertValues(source["replayed"], ReplayMark);
 	        this.rect = this.convertValues(source["rect"], Rect);
 	    }
 	

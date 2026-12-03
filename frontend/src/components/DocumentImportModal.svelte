@@ -8,6 +8,7 @@
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
     import DocumentCalibrate from './DocumentCalibrate.svelte';
     import DocumentAddDiagram from './DocumentAddDiagram.svelte';
+    import HelpModal from './HelpModal.svelte';
     import { documentImportStore, lowYield } from '../stores/documentImportStore.js';
     import {
         confirmDocument,
@@ -23,9 +24,26 @@
         cancelCalibration,
         cancelAdding
     } from '../services/documentImportService.js';
-    import { TO_TREAT, sheetCategory } from '../stores/documentImportStore.js';
+    import { TO_TREAT } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
+
+    // « ? » ouvre l'aide de la planche par-dessus l'assistant, qui reste ouvert dessous.
+    let helpOpen = $state(false);
+    /** @param {KeyboardEvent} e */
+    function modalKey(e) {
+        if (s.calibration || s.adding) return;
+        if (e.key === '?' && !e.ctrlKey && !e.metaKey && !(e.target instanceof HTMLInputElement)) {
+            e.preventDefault();
+            helpOpen = true;
+            return;
+        }
+        sheet?.handleKey(e);
+    }
+    function closeHelp() {
+        helpOpen = false;
+        queueMicrotask(() => sheet?.focus());
+    }
 
     // The summary ends on Close: Enter dismisses it, as the window's other dialogs.
     /** @param {HTMLElement} node */
@@ -67,19 +85,6 @@
         queueMicrotask(() => sheet?.focus());
     }
 
-    // Le bilan suit les verdicts : une entrée validée n'est plus « à vérifier ».
-    const tally = $derived.by(() => {
-        if (s.sheet.length === 0 || !summary) return summary ?? { sure: 0, toVerify: 0, uncertain: 0 };
-        let toVerify = 0;
-        let uncertain = 0;
-        for (const e of s.sheet) {
-            const c = sheetCategory(e);
-            if (c === 'to-verify' || c === 'complete') toVerify++;
-            else if (c === 'uncertain') uncertain++;
-        }
-        return { sure: s.sheet.length - toVerify - uncertain, toVerify, uncertain };
-    });
-
     function showLeft() {
         setSheetFilters([...TO_TREAT]);
         moveToTreat();
@@ -120,7 +125,7 @@
     onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
     size={s.sheet.length > 0 ? 'panel' : 'wide'}
     label={$t('documentImport.title')}
-    onkeydown={(/** @type {KeyboardEvent} */ e) => (s.calibration || s.adding ? undefined : sheet?.handleKey(e))}
+    onkeydown={modalKey}
 >
     <h2 class="doc-title">{$t('documentImport.title')}</h2>
     {#if s.phase === 'reading'}
@@ -144,7 +149,7 @@
         <DocumentAddDiagram {busy} />
     {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
-            {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: tally.sure, toVerify: tally.toVerify, uncertain: tally.uncertain })}
+            {$t('documentImport.summary', { title: summary.title, entries: summary.entries })}
             {#if summary.partial}
                 <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
                     >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
@@ -226,6 +231,9 @@
         {/if}
     {/snippet}
 </Modal>
+{#if helpOpen}
+    <HelpModal visible={helpOpen} onClose={closeHelp} tab="shortcuts" heading={$t('documentImport.sheet.helpHeading')} layer="raised" />
+{/if}
 
 <style>
     .doc-partial {

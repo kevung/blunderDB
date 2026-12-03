@@ -120,6 +120,38 @@
         return () => mq.removeEventListener?.('change', on);
     });
 
+    // La règle de la dernière correction, dite par sa valeur : « videau 2 (bas) », « figure = 6 ».
+    /** @param {{field: string, value: string}} rule */
+    function ruleLabel(rule) {
+        if (rule.field === 'point') return $t('documentImport.sheet.ruleFigure', { n: rule.value });
+        const [v, o] = rule.value.split(':');
+        const owner = o === '1' ? 'bottom' : o === '-1' ? 'top' : 'centre';
+        return $t('documentImport.sheet.ruleCube', { value: 2 ** Number(v || 0), owner: $t(`documentImport.sheet.owner.${owner}`) });
+    }
+    const replayRules = $derived(s.replay ? s.replay.rules.map(ruleLabel).join(', ') : '');
+    // Les pages touchées par la règle, chacune menant à sa première entrée changée.
+    const replayPages = $derived.by(() => {
+        if (!s.replay) return [];
+        const by = new Map(s.sheet.map((e) => [e.rank, e.page]));
+        /** @type {{page: number, rank: number}[]} */
+        const out = [];
+        for (const c of s.replay.changes) {
+            const page = by.get(c.rank);
+            if (page !== undefined && !out.some((p) => p.page === page)) out.push({ page, rank: c.rank });
+        }
+        return out;
+    });
+    const pageOf = $derived(new Map(s.sheet.map((e) => [e.rank, e.page])));
+    /** @param {SheetEntry} e */
+    const replayedFrom = (e) => (e.replayed?.length ? e.replayed[e.replayed.length - 1].from : 0);
+    // Les valeurs posées par les rejeux : sur une entrée sans position, c'est leur seule lecture.
+    /** @param {SheetEntry} e */
+    const replayedValues = (e) =>
+        (e.replayed ?? [])
+            .flatMap((m) => m.values)
+            .map((v) => (v.field === 'point' ? `${v.point} : ${ruleLabel(v)}` : ruleLabel(v)))
+            .join(', ');
+
     /** @param {string} f */
     function filterLabel(f) {
         return $t(`documentImport.sheet.filter.${f}`);
@@ -363,7 +395,7 @@
         else if (isBareLetter(event, 'u')) many ? judgeSelection('') : withdraw();
         else if (isBareLetter(event, 'e')) startEdit();
         else if (isBareLetter(event, 'n')) moveToTreat();
-        else if (isBareLetter(event, 'f') && s.replay) replayFamily();
+        else if (isBareLetter(event, 'f') && s.replay?.changes.length) replayFamily();
         else if (isBareLetter(event, 'g')) openGrid();
         else if (isBareLetter(event, 's')) openSample();
         else if (isBareLetter(event, 'j') || event.key === 'ArrowDown' || event.key === 'ArrowRight') moveSheet(1);
@@ -494,9 +526,17 @@
                         >
                     {/if}
                     {#if s.replay}
-                        <button type="button" data-testid="document-sheet-replay" disabled={busy} onclick={() => replayFamily()}
-                            >{$t('documentImport.sheet.replay', { n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
+                        <button type="button" data-testid="document-sheet-replay" disabled={busy || s.replay.changes.length === 0} onclick={() => replayFamily()}
+                            >{$t('documentImport.sheet.replay', { rule: replayRules, n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
                         >
+                        {#if s.replay.unread > 0}<span data-testid="document-sheet-replay-unread">{$t('documentImport.sheet.replayUnread', { n: s.replay.unread })}</span>{/if}
+                        {#if s.replay.judged > 0}<span data-testid="document-sheet-replay-judged">{$t('documentImport.sheet.replayJudged', { n: s.replay.judged })}</span>{/if}
+                        <button type="button" class="sheet-link" data-testid="document-sheet-replay-source" onclick={() => s.replay && showSheetEntry(s.replay.rank)}
+                            >{$t('documentImport.sheet.replayFrom', { page: pageOf.get(s.replay.rank) ?? '?' })}</button
+                        >
+                        {#each replayPages as p (p.page)}
+                            <button type="button" class="sheet-link" data-testid="document-sheet-replay-page-{p.page}" onclick={() => showSheetEntry(p.rank)}>p. {p.page}</button>
+                        {/each}
                     {/if}
                     {#if s.undo}
                         <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
@@ -553,10 +593,21 @@
                         </figure>
                     {/if}
                 </div>
-                <p class="sheet-line" data-testid="document-sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</p>
+                <p class="sheet-line" data-testid="document-sheet-state">
+                    <span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}
+                    {#if replayedFrom(entry)}
+                        {@const from = replayedFrom(entry)}
+                        <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}
+                            >↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}</button
+                        >
+                    {/if}
+                </p>
                 {#if doubtsOf(entry).length > 0}
                     <p class="sheet-line" data-testid="document-sheet-fields">
-                        {#each doubtsOf(entry) as f, i (f)}<mark class="sheet-field">{fieldLabel(f)}</mark>{i < doubtsOf(entry).length - 1 ? ', ' : ''}{/each}
+                        {#each doubtsOf(entry) as f, i (f)}<mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>{i <
+                            doubtsOf(entry).length - 1
+                                ? ', '
+                                : ''}{/each}
                     </p>
                 {/if}
                 {#if editing}
@@ -606,6 +657,21 @@
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-1);
+    }
+    .sheet-link {
+        border: none;
+        background: none;
+        padding: 0 var(--space-1);
+        text-decoration: underline;
+        cursor: pointer;
+    }
+    .sheet-replayed {
+        margin-left: var(--space-2);
+        padding: 0 var(--space-1);
+        font-size: var(--font-size-small);
+    }
+    .sheet-field[title]:not([title='']) {
+        cursor: help;
     }
     .sheet-filter.active,
     .sheet-cause.active {

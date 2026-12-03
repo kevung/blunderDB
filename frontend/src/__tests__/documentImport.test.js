@@ -299,7 +299,7 @@ describe('the verification sheet', () => {
         /** @type {any} */ (db.ParsePositionText).mockResolvedValue({ position: null });
     });
 
-    test('the cause chips keep their place and the summary follows the verdicts', async () => {
+    test('the cause chips keep their place and the counters follow the verdicts', async () => {
         const { getByTestId, container } = render(DocumentImportModal, { visible: true });
         await startDocumentImport('/tmp/livre.pdf');
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
@@ -310,7 +310,9 @@ describe('the verification sheet', () => {
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 5'));
         expect(order()).toEqual(['document-sheet-cause-checkers', 'document-sheet-cause-cube', 'document-sheet-cause-dice']);
         expect(/** @type {HTMLButtonElement} */ (getByTestId('document-sheet-cause-cube')).disabled).toBe(true);
-        expect(getByTestId('document-import-summary').textContent).toContain('sure 2, to verify 1');
+        // Une seule façon de compter : l'en-tête ne recompte pas, les compteurs disent « Verified ».
+        expect(getByTestId('document-import-summary').textContent).not.toContain('sure');
+        expect(getByTestId('document-sheet-filter-verified').textContent).toContain('Verified 1');
     });
 
     test('a click on a button hands the focus back to the sheet', async () => {

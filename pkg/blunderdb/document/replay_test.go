@@ -249,3 +249,25 @@ func TestProposeReplayCountsJudged(t *testing.T) {
 		t.Fatalf("%+v; want a rule, 0 of 4, 4 judged", rp)
 	}
 }
+
+// The sheet names why each field is in doubt and, until a verdict, the
+// replays that changed an entry.
+func TestSheetReasonsAndReplayed(t *testing.T) {
+	r, ranks, owned := unreadCubeFamily(t, 0, 2)
+	rp, err := ProposeReplay(r, ranks[0], owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ApplyReplay(r, rp.Changes); err != nil {
+		t.Fatal(err)
+	}
+	r.Entries[ranks[3]-1].Verified = true
+	sheet := Sheet(r)
+	e := sheet[ranks[2]-1]
+	if len(e.Replayed) != 1 || e.Replayed[0].From != ranks[0] || !strings.Contains(e.Reasons["cube"], "value is not read") {
+		t.Fatalf("sheet entry %+v", e)
+	}
+	if len(sheet[ranks[3]-1].Replayed) != 0 {
+		t.Error("a judged entry still shows its replay")
+	}
+}

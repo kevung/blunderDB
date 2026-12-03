@@ -10,7 +10,10 @@
     import { createHelpIndex } from '../utils/helpSearch.js';
     import { GetDatabaseVersion } from '../../wailsjs/go/database/Database'; // Correct import path
 
-    let { visible = false, onClose } = $props();
+    // tab and heading open the help on a section (the heading's text, as the help prints it);
+    // layer raises it above another modal that opened it.
+    /** @type {{ visible?: boolean, onClose: () => void, tab?: string, heading?: string, layer?: string }} */
+    let { visible = false, onClose, tab = '', heading = '', layer = 'base' } = $props();
 
     let activeTab = $state('manual'); // Default active tab
     const tabs = ['manual', 'shortcuts', 'commands', 'about'];
@@ -83,6 +86,18 @@
     }
 
     let aboutHtml = $derived(($help.about || '').replace(/\{appVersion\}/g, escapeHtml(applicationVersion)).replace(/\{dbVersion\}/g, escapeHtml(databaseVersion)));
+
+    // Opened on a section: its tab, then its heading scrolled into view once the bundle is in.
+    $effect(() => {
+        if (visible && tab) activeTab = tab;
+    });
+    $effect(() => {
+        if (!visible || !heading || !$help.ready) return;
+        tick().then(() => {
+            const h = [...(contentArea?.querySelectorAll('h1, h2, h3, h4, h5') ?? [])].find((el) => el.textContent?.trim() === heading);
+            h?.scrollIntoView?.({ block: 'start' });
+        });
+    });
 
     // The help bundle (~1.5 MB uncompressed) loads on open, and again on a language change (cached).
     $effect(() => {
@@ -258,7 +273,7 @@
     }
 </script>
 
-<Modal open={visible} onclose={onClose} size="panel" closeOnOverlay label="Help" onkeydown={handleKeyDown}>
+<Modal open={visible} onclose={onClose} size="panel" {layer} closeOnOverlay label="Help" onkeydown={handleKeyDown}>
     <!-- Tabs -->
     <div class="tab-header">
         <button class={activeTab === 'manual' ? 'active' : ''} onclick={() => switchTab('manual')}>{$t('help.tabManual')}</button>

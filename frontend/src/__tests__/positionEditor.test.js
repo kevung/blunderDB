@@ -39,6 +39,17 @@ describe('PositionEditor', () => {
         expect(getByTestId('position-editor-count-0').textContent).toContain('14');
     });
 
+    test('the last XGID field (max cube) comes out as it went in', async () => {
+        const onchange = vi.fn();
+        const { getByTestId } = render(PositionEditor, { xgid: 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:5:5:0:9:10', orientation: 'right', onchange });
+        await waitFor(() => expect(getByTestId('position-editor-count-0').textContent).toContain('15'));
+        const surface = getByTestId('position-editor-surface');
+        await fireEvent.mouseDown(surface, { clientX: 305, clientY: 235, button: 0 });
+        await fireEvent.mouseUp(surface, { clientX: 305, clientY: 235, button: 0 });
+        await waitFor(() => expect(onchange).toHaveBeenCalledTimes(1));
+        expect(onchange.mock.calls[0][0]).toMatch(/:10$/);
+    });
+
     test('a click lands on the right point when the board is scaled by CSS', async () => {
         const onchange = vi.fn();
         const { getByTestId } = render(PositionEditor, { xgid: 'XGID=given', orientation: 'right', onchange });

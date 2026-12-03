@@ -73,6 +73,8 @@ async function requestReview(releve, acceptComplete, fallback) {
 /** @typedef {import('../stores/documentImportStore.js').SheetFilter} SheetFilter */
 /** @typedef {import('../stores/documentImportStore.js').EntryVerdict} EntryVerdict */
 /** @typedef {import('../stores/documentImportStore.js').ReplayChange} ReplayChange */
+/** @typedef {import('../stores/documentImportStore.js').ReplayRule} ReplayRule */
+/** @typedef {import('../stores/documentImportStore.js').SheetReplay} SheetReplay */
 
 /**
  * @param {string} releve
@@ -386,11 +388,21 @@ export async function setVerdicts(verdicts, how = {}) {
  */
 export async function correctEntry(rank, position) {
     const s = get(documentImportStore);
-    /** @type {{rank: number, family: number, changes: ReplayChange[]}|null} */
+    /** @type {SheetReplay|null} */
     let replay = null;
     try {
         const rp = await ProposeDocumentReplay(s.releve, rank, position);
-        if (rp?.changes?.length) replay = { rank, family: rp.family, changes: /** @type {ReplayChange[]} */ (rp.changes) };
+        // Une règle sans personne à changer se montre aussi : elle dit qu'elle est née, et pourquoi elle ne sert pas.
+        if (rp?.rules?.length) {
+            replay = {
+                rank,
+                family: rp.family ?? 0,
+                judged: rp.judged ?? 0,
+                unread: rp.unread ?? 0,
+                rules: /** @type {ReplayRule[]} */ (rp.rules),
+                changes: /** @type {ReplayChange[]} */ (rp.changes ?? [])
+            };
+        }
     } catch (err) {
         // Une correction tient sans sa règle ; seule l'écriture dit si la position est légale.
         logger.warn('replay not proposed', err);
@@ -401,19 +413,30 @@ export async function correctEntry(rank, position) {
 }
 
 /**
+ * Les changements qui défont ceux d'un rejeu : chaque entrée revient de `to` à `from`, et la marque
+ * laissée par le rejeu s'en va.
+ * @param {ReplayChange[]} changes
+ * @returns {ReplayChange[]}
+ */
+export function invertChanges(changes) {
+    return changes.map((c) => ({ ...c, from: c.to, to: c.from, undo: !c.undo }));
+}
+
+/**
  * Rejoue la dernière correction sur sa famille, en un geste que Ctrl+Z défait ; les entrées changées
- * restent à vérifier.
+ * restent à vérifier, marquées « rejouées », et la planche montre la première.
  * @returns {Promise<boolean>}
  */
 export async function replayFamily() {
     const s = get(documentImportStore);
-    if (!s.replay) return false;
-    const changes = s.replay.changes;
+    if (!s.replay || s.replay.changes.length === 0) return false;
+    const replay = s.replay;
+    const changes = replay.changes;
     try {
         const releve = await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (changes));
-        const back = changes.map((c) => ({ rank: c.rank, from: c.to, to: c.from, fields: c.fields }));
-        patch({ replay: null, undo: { label: '', verdicts: [], changes: back }, selection: changes.map((c) => c.rank) });
+        patch({ replay: null, undo: { label: '', verdicts: [], changes: invertChanges(changes), replay }, selection: changes.map((c) => c.rank) });
         await load(releve, s);
+        showSheetEntry(changes[0].rank);
         return true;
     } catch (err) {
         patch({ replay: null, error: messageOf(err) });
@@ -421,16 +444,22 @@ export async function replayFamily() {
     }
 }
 
-/** Ctrl+Z : rétablit les verdicts d'avant la dernière action de masse, ou défait le dernier rejeu. */
+/**
+ * Ctrl+Z : rétablit les verdicts d'avant la dernière action de masse, ou défait le dernier rejeu, dont la
+ * proposition revient pour le refaire.
+ */
 export async function undoSheet() {
     const s = get(documentImportStore);
     if (!s.undo) return false;
     const verdicts = s.undo.verdicts;
+    const replayed = !!s.undo.changes?.length;
     try {
-        const releve = s.undo.changes?.length
-            ? await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (s.undo.changes))
-            : await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
-        patch({ undo: null, selection: s.undo.changes?.length ? s.undo.changes.map((c) => c.rank) : verdicts.map((v) => v.rank) });
+        const releve = replayed ? await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (s.undo.changes)) : await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
+        patch({
+            undo: null,
+            replay: replayed ? (s.undo.replay ?? null) : s.replay,
+            selection: replayed ? (s.undo.changes ?? []).map((c) => c.rank) : verdicts.map((v) => v.rank)
+        });
         await load(releve, s);
         return true;
     } catch (err) {

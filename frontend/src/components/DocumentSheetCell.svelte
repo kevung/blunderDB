@@ -88,6 +88,7 @@
     {onclick}
 >
     <span class="dot" aria-hidden="true"></span>
+    {#if entry.replayed?.length}<span class="replayed" data-testid="document-sheet-cell-replayed-{entry.rank}" aria-hidden="true">↻</span>{/if}
     {#if image}
         <img src={image} alt={entry.reference} loading="lazy" />
     {:else if asked && svg && !board}
@@ -160,6 +161,14 @@
     .cell.marked {
         border-color: var(--color-danger);
         outline: 2px solid var(--color-danger);
+    }
+    .replayed {
+        position: absolute;
+        top: 0;
+        right: 3px;
+        font-size: var(--font-size-small);
+        line-height: 1;
+        color: var(--color-primary);
     }
     .dot {
         position: absolute;

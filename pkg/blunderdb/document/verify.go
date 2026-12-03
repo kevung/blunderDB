@@ -46,7 +46,13 @@ type SheetEntry struct {
 	// Fields names what to compare, as ReviewItem.Fields does; empty for a
 	// sure entry.
 	Fields []string `json:"fields"`
-	Rect   *Rect    `json:"rect,omitempty"`
+	// Reasons says, for each of Fields, why the reader doubted it: the
+	// doubts' reasons on that field, one per line.
+	Reasons map[string]string `json:"reasons,omitempty"`
+	// Replayed are the replays that changed the entry (Entry.Replayed),
+	// shown until a person gives it a verdict.
+	Replayed []ReplayMark `json:"replayed,omitempty"`
+	Rect     *Rect        `json:"rect,omitempty"`
 }
 
 // Sheet lists every entry of the Relevé, in its order, for the verification
@@ -59,10 +65,37 @@ func Sheet(r *Releve) []SheetEntry {
 		if st != Sure {
 			fields, _ = reviewFields(e)
 		}
+		var replayed []ReplayMark
+		if !e.Verified && !e.Sampled && !e.Rejected {
+			replayed = e.Replayed
+		}
 		out = append(out, SheetEntry{
 			Rank: e.Rank, Page: e.Page, Reference: r.ReferenceOf(e), Position: e.Position,
-			State: st, Verified: e.Verified, Sampled: e.Sampled, Rejected: e.Rejected, Complete: r.CompleteCertified(e), Fields: fields, Rect: e.Rect,
+			State: st, Verified: e.Verified, Sampled: e.Sampled, Rejected: e.Rejected, Complete: r.CompleteCertified(e), Fields: fields,
+			Reasons: doubtReasons(e, fields), Replayed: replayed, Rect: e.Rect,
 		})
+	}
+	return out
+}
+
+// doubtReasons is each named field's reasons, from the doubts it gathers.
+func doubtReasons(e Entry, fields []string) map[string]string {
+	out := map[string]string{}
+	for _, d := range e.Doubts {
+		c, ok := doubtCategory[d.Field]
+		if !ok {
+			c = d.Field
+		}
+		if d.Reason == "" || !slices.Contains(fields, c) || strings.Contains(out[c], d.Reason) {
+			continue
+		}
+		if out[c] != "" {
+			out[c] += "\n"
+		}
+		out[c] += d.Reason
+	}
+	if len(out) == 0 {
+		return nil
 	}
 	return out
 }
