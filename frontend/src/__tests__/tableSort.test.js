@@ -24,3 +24,44 @@ describe('nextSort', () => {
         expect(nextSort('equity', 'desc', 'equity')).toEqual({ column: 'equity', direction: 'asc' });
     });
 });
+
+import { nextSortKeys, sortRank, compareByKeys } from '../utils/tableSort.js';
+
+describe('multi-criteria sort', () => {
+    const eq = [{ column: 'equity', direction: 'desc' }];
+    test('a plain click replaces the criteria', () => {
+        expect(nextSortKeys([...eq, { column: 'engine', direction: 'asc' }], 'move')).toEqual([{ column: 'move', direction: 'asc' }]);
+    });
+    test('a plain click on the only criterion reverses it', () => {
+        expect(nextSortKeys([{ column: 'equity', direction: 'asc' }], 'equity', { defaultDir: 'desc' })).toEqual(eq);
+    });
+    test('shift appends, then reverses', () => {
+        const two = nextSortKeys(eq, 'engine', { additive: true });
+        expect(two).toEqual([...eq, { column: 'engine', direction: 'asc' }]);
+        expect(nextSortKeys(two, 'engine', { additive: true })[1].direction).toBe('desc');
+    });
+    test('ranks only with several criteria', () => {
+        expect(sortRank(eq, 'equity')).toBe(0);
+        const two = [...eq, { column: 'engine', direction: 'asc' }];
+        expect(sortRank(two, 'engine')).toBe(2);
+        expect(sortRank(two, 'move')).toBe(0);
+    });
+    test('compares by criteria in order', () => {
+        const cols = { engine: { key: 'e', type: 'string' }, error: { key: 'x', type: 'number' } };
+        const rows = [
+            { e: 'b', x: 1 },
+            { e: 'a', x: 2 },
+            { e: 'a', x: 1 }
+        ];
+        rows.sort(
+            compareByKeys(
+                [
+                    { column: 'engine', direction: 'asc' },
+                    { column: 'error', direction: 'desc' }
+                ],
+                cols
+            )
+        );
+        expect(rows.map((r) => r.e + r.x)).toEqual(['a2', 'a1', 'b1']);
+    });
+});

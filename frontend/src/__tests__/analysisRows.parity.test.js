@@ -219,7 +219,7 @@ describe('the copied image paints exactly what the tables show', () => {
         const { container } = render(CandidateMovesTable, {
             props: {
                 moves: checkerAnalysis.checkerAnalysis.moves,
-                sortColumn: '',
+                sortKeys: [],
                 isPlayedMove: playedMovePredicate(checkerAnalysis, { matchMode: false }),
                 isMoney: true
             }
@@ -239,7 +239,7 @@ describe('the copied image paints exactly what the tables show', () => {
     });
 
     test('the best move, whose error is absent by construction, reads +0.000 on both surfaces', () => {
-        const { container } = render(CandidateMovesTable, { props: { moves: checkerAnalysis.checkerAnalysis.moves, sortColumn: '' } });
+        const { container } = render(CandidateMovesTable, { props: { moves: checkerAnalysis.checkerAnalysis.moves, sortKeys: [] } });
         const firstRow = [...container.querySelectorAll('tbody tr')[0].querySelectorAll('td')].map((td) => td.textContent.trim());
         expect(firstRow.slice(0, 3)).toEqual(['8/5 6/5', '+0.201', '+0.000']);
         expect(paint(checkerAnalysis).map((p) => p.text)).toContain('+0.000');

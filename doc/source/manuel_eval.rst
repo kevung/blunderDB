@@ -105,6 +105,10 @@ badges, mène au dépôt du moteur
 (réseau Strehl, configuration gammonNet) figure dans les Remerciements de
 l'aide.
 
+Dans le panneau Analyse, un clic sur l'en-tête d'une colonne trie les coups sur elle ; **Maj+clic**
+l'ajoute comme critère suivant (ou inverse son sens si elle en est déjà un) : le rang de chaque
+critère s'affiche dans l'en-tête, et le tri est retenu d'une session à l'autre.
+
 Le panneau **roule** la position comme le panneau Analyse (voir
 :ref:`rollouts`) : *Ctrl+clic* et *Maj+clic* sélectionnent des coups, le
 clic droit ouvre le même menu — rollout, copie de la position et de

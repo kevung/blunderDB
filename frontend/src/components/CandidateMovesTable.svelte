@@ -22,8 +22,7 @@
     // column, which only exists when one has; the full detail is the cell's tooltip.
     let {
         moves = [],
-        sortColumn = 'equity',
-        sortDirection = 'desc',
+        sortKeys = [{ column: 'equity', direction: 'desc' }],
         selectedMove = null,
         isPlayedMove = () => false,
         onSort = () => {},
@@ -114,9 +113,12 @@
     // The equity column never carried an indicator (it is the default sort,
     // and the arrow would sit on it at every opening); the others do.
     /** @param {string} column */
+    // With several criteria every one carries its rank, the equity column included.
     function getSortIndicator(column) {
-        if (column === 'equity' || sortColumn !== column) return '';
-        return sortDirection === 'asc' ? ' ▲' : ' ▼';
+        const key = sortKeys.find((k) => k.column === column);
+        if (!key || (column === 'equity' && sortKeys.length < 2)) return '';
+        const rank = sortKeys.length > 1 ? sortKeys.indexOf(key) + 1 : '';
+        return (key.direction === 'asc' ? ' ▲' : ' ▼') + rank;
     }
 </script>
 
@@ -127,11 +129,12 @@
                 {#each block.columns as column, i (column)}
                     <th
                         class="sortable"
+                        onmousedown={preventShiftExtend}
                         title={block.headerTitles?.[i] || undefined}
-                        class:active-sort={sortColumn === column}
+                        class:active-sort={sortKeys.some((k) => k.column === column)}
                         onclick={(e) => {
                             e.stopPropagation();
-                            onSort(column);
+                            onSort(column, e.shiftKey);
                         }}>{block.header[i]}{getSortIndicator(column)}</th
                     >
                 {/each}

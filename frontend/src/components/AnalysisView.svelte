@@ -16,8 +16,7 @@
         cubeValue = 0,
         onRoll = 0,
         moves = [],
-        sortColumn = 'equity',
-        sortDirection = 'desc',
+        sortKeys = [{ column: 'equity', direction: 'desc' }],
         selectedMove = null,
         isPlayedMove = () => false,
         isPlayedCubeAction = () => false,
@@ -85,7 +84,7 @@
 {/if}
 
 {#if kind === 'checker' && hasMoves}
-    <CandidateMovesTable {moves} {sortColumn} {sortDirection} {selectedMove} {selectedMoves} {rollouts} {position} {isPlayedMove} {onSort} {onRowClick} {onRowContextMenu} {isMoney} />
+    <CandidateMovesTable {moves} {sortKeys} {selectedMove} {selectedMoves} {rollouts} {position} {isPlayedMove} {onSort} {onRowClick} {onRowContextMenu} {isMoney} />
 {/if}
 
 <style>

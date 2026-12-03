@@ -2,7 +2,8 @@
     import { onMount, onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
     import { focusPanelUnlessTyping } from '../utils/panelFocus.js';
-    import { nextSort } from '../utils/tableSort.js';
+    import { nextSortKeys, compareByKeys } from '../utils/tableSort.js';
+    import { viewPrefs } from '../utils/viewPrefs.js';
     import { isLetter, isBareLetter, isRolloutKey } from '../utils/keys.js';
     import { analysisStore, selectedMoveStore } from '../stores/analysisStore'; // Import analysisStore and selectedMoveStore
     import { positionStore, matchContextStore } from '../stores/positionStore'; // Import positionStore and matchContextStore
@@ -62,8 +63,10 @@
     let activeTab = $state('checker'); // 'checker' or 'cube'
 
     // Sorting state for checker analysis table
-    let sortColumn = $state('equity'); // default sort by equity
-    let sortDirection = $state(/** @type {'asc'|'desc'} */ ('desc')); // default highest to lowest
+    const sortPrefs = viewPrefs('analysisSort');
+    const DEFAULT_SORT = [{ column: 'equity', direction: /** @type {'asc'|'desc'} */ ('desc') }];
+    /** @type {{column: string, direction: 'asc'|'desc'}[]} */
+    let sortKeys = $state(sortPrefs.get('all') ?? DEFAULT_SORT);
 
     // Auto-switch tab based on current move type in match mode
     $effect(() => {
@@ -292,36 +295,21 @@
         engine: { key: 'analysisEngine', type: 'string' }
     };
 
-    /** @param {string} column */
-    function handleSort(column) {
-        const next = nextSort(sortColumn, sortDirection, column, {
+    /** @param {string} column @param {boolean} [additive] Shift+click adds a criterion */
+    function handleSort(column, additive = false) {
+        if (!sortableColumns[column]) return;
+        sortKeys = nextSortKeys(sortKeys, column, {
+            additive,
             // Default direction: desc for numeric, asc for string
             defaultDir: /** @type {'asc'|'desc'} */ (sortableColumns[column].type === 'string' ? 'asc' : 'desc')
         });
-        sortColumn = next.column;
-        sortDirection = next.direction;
+        sortPrefs.set('all', sortKeys);
     }
 
     // Reactive sorted moves array
     let sortedMoves = $derived.by(() => {
         if (!analysisData?.checkerAnalysis?.moves) return [];
-        const moves = [...analysisData.checkerAnalysis.moves];
-        const col = sortableColumns[sortColumn];
-        if (!col) return moves;
-        return moves.sort((a, b) => {
-            let va = a[col.key];
-            let vb = b[col.key];
-            if (col.type === 'number') {
-                va = va || 0;
-                vb = vb || 0;
-                return sortDirection === 'asc' ? va - vb : vb - va;
-            } else {
-                va = va || '';
-                vb = vb || '';
-                const cmp = va.localeCompare(vb);
-                return sortDirection === 'asc' ? cmp : -cmp;
-            }
-        });
+        return [...analysisData.checkerAnalysis.moves].sort(compareByKeys(sortKeys, sortableColumns));
     });
 
     // What a rollout from the menu or `r` rolls out (utils/moveSelection.js).
@@ -502,8 +490,7 @@
                 {cubeValue}
                 {onRoll}
                 moves={sortedMoves}
-                {sortColumn}
-                {sortDirection}
+                {sortKeys}
                 selectedMove={$selectedMoveStore}
                 {isPlayedMove}
                 {isPlayedCubeAction}

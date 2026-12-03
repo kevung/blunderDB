@@ -254,6 +254,7 @@ Panneau d'analyse
    "Clic", "Sélectionner/désélectionner un coup (afficher/cacher les flèches)."
    "Ctrl+Clic", "Ajouter ou retirer un coup de la sélection, à rouler ou à réévaluer seule à la profondeur du sélecteur de la bande."
    "Maj+Clic", "Étendre la sélection jusqu'au coup cliqué."
+   "Clic, Maj+clic sur un en-tête", "Trier sur cette colonne ; avec Maj, l'ajouter comme critère suivant ou inverser son sens (le rang du critère s'affiche dans l'en-tête). Le tri est retenu."
    "Clic droit", "Menu du coup : rouler les coups sélectionnés avec le réglage choisi, ou annuler le rollout en cours ; copier la position et l'analyse, ou la position et les coups sélectionnés."
    "HAUT, k", "Sélectionner le coup précédent (lorsqu'un coup est sélectionné)."
    "BAS, j", "Sélectionner le coup suivant (lorsqu'un coup est sélectionné)."

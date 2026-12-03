@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:38+0100\n"
+"POT-Creation-Date: 2026-12-03 02:36+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -1098,6 +1098,20 @@ msgid "Étendre la sélection jusqu'au coup cliqué."
 msgstr "Extend the selection to the clicked move."
 
 #: ../../source/raccourcis.rst:1
+msgid "Clic, Maj+clic sur un en-tête"
+msgstr "Click, Shift+click on a header"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Trier sur cette colonne ; avec Maj, l'ajouter comme critère suivant ou "
+"inverser son sens (le rang du critère s'affiche dans l'en-tête). Le tri "
+"est retenu."
+msgstr ""
+"Sort on this column; with Shift, add it as the next criterion or reverse "
+"its direction (the criterion's rank is shown in the header). The sort is "
+"remembered."
+
+#: ../../source/raccourcis.rst:1
 msgid "Clic droit"
 msgstr "Right-click"
 
@@ -1155,7 +1169,7 @@ msgstr ""
 "selected, close the panel, except in front of the results of an ``ss`` "
 "search: go back from there to the collection or the match."
 
-#: ../../source/raccourcis.rst:267
+#: ../../source/raccourcis.rst:268
 msgid "Panneau Eval"
 msgstr "Eval Panel"
 
@@ -1177,7 +1191,7 @@ msgid ""
 "l'adversaire."
 msgstr "Play the best move of the selected roll and show the opponent's replies."
 
-#: ../../source/raccourcis.rst:287
+#: ../../source/raccourcis.rst:288
 msgid "Panneau des matchs"
 msgstr "Match Panel"
 
@@ -1282,7 +1296,7 @@ msgstr ""
 msgid "Vider la sélection de matchs, sinon désélectionner/fermer le panneau."
 msgstr "Clear the match selection, otherwise deselect/close the panel."
 
-#: ../../source/raccourcis.rst:311
+#: ../../source/raccourcis.rst:312
 msgid "Panneau Anki (répétition espacée)"
 msgstr "Anki panel (spaced repetition)"
 
@@ -1363,7 +1377,7 @@ msgstr ""
 msgid "Arrêter la révision et revenir à la liste des paquets (reprise possible)."
 msgstr "Stop the review and return to the deck list (can resume later)."
 
-#: ../../source/raccourcis.rst:331
+#: ../../source/raccourcis.rst:332
 msgid "Panneau des tournois"
 msgstr "Tournament Panel"
 
@@ -1423,11 +1437,11 @@ msgstr ""
 "clear the match selection, otherwise deselect the tournament, otherwise "
 "close the panel (one step at a time)."
 
-#: ../../source/raccourcis.rst:348
+#: ../../source/raccourcis.rst:349
 msgid "Page Direction"
 msgstr "Direction page"
 
-#: ../../source/raccourcis.rst:350
+#: ../../source/raccourcis.rst:351
 msgid ""
 "Sous la page Direction, *J*, *K*, *HAUT*, *BAS* et *ENTRÉE* vont à la "
 "file des propositions, sauf quand le focus est sur une case de la grille "
@@ -1542,7 +1556,7 @@ msgstr ""
 "drop act on the table of any competition; a swap with another competition"
 " names both in the confirmation."
 
-#: ../../source/raccourcis.rst:372
+#: ../../source/raccourcis.rst:373
 msgid "Panneau des collections"
 msgstr "Collection Panel"
 
@@ -1570,11 +1584,11 @@ msgstr ""
 "Go back to the collection list, otherwise deselect the collection, "
 "otherwise close the panel (one step at a time)."
 
-#: ../../source/raccourcis.rst:387
+#: ../../source/raccourcis.rst:388
 msgid "Panneau Transcription"
 msgstr "Transcription Panel"
 
-#: ../../source/raccourcis.rst:389
+#: ../../source/raccourcis.rst:390
 msgid ""
 "Le panneau prend ces touches lorsqu'il a le focus. Devant la liste des "
 "brouillons il en prend déjà quelques-unes, pour que reprendre le travail "
@@ -2162,7 +2176,7 @@ msgstr ""
 "the theatre, BACKSPACE clears the dice entered (:ref:`details "
 "<transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:451
+#: ../../source/raccourcis.rst:452
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2170,7 +2184,7 @@ msgstr ""
 "A roll that allows no play records the dance on its own, with no extra "
 "keystroke."
 
-#: ../../source/raccourcis.rst:454
+#: ../../source/raccourcis.rst:455
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2188,7 +2202,7 @@ msgstr ""
 "typed, *ALTGR* included on a keyboard that places them that way. Without "
 "a video, these keys keep their usual meaning."
 
-#: ../../source/raccourcis.rst:462
+#: ../../source/raccourcis.rst:463
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2197,7 +2211,7 @@ msgstr ""
 "A permanent indicator, above the triangle and on the theatre-mode bar, "
 "says the effect of ENTER and the digits at the moment. No key is blocked:"
 
-#: ../../source/raccourcis.rst:465
+#: ../../source/raccourcis.rst:466
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2211,7 +2225,7 @@ msgstr ""
 "played costs the two dice and nothing more, its validation being carried "
 "by the first key of the following turn."
 
-#: ../../source/raccourcis.rst:470
+#: ../../source/raccourcis.rst:471
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2223,7 +2237,7 @@ msgstr ""
 "retypes its roll in place and ENTER validates the correction, the cursor "
 "moving on to the next decision. End returns to Entry."
 
-#: ../../source/raccourcis.rst:475
+#: ../../source/raccourcis.rst:476
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2236,7 +2250,7 @@ msgstr ""
 "insertion opens a cell between its two neighbours, and the side is read "
 "from the column. Nothing is recorded before the validation."
 
-#: ../../source/raccourcis.rst:480
+#: ../../source/raccourcis.rst:481
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2248,7 +2262,7 @@ msgstr ""
 "in its turn instead of overwriting the one that follows. The end of the "
 "game or moving the cursor puts an end to it."
 
-#: ../../source/raccourcis.rst:485
+#: ../../source/raccourcis.rst:486
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2260,7 +2274,7 @@ msgstr ""
 " the document. The sentence clears itself and gives the place back to the"
 " expected action."
 
-#: ../../source/raccourcis.rst:490
+#: ../../source/raccourcis.rst:491
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2280,7 +2294,7 @@ msgstr ""
 " flagged “to review” until it is validated. Moving the cursor forward or "
 "back after changing something records the correction on the way."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:499
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2306,7 +2320,7 @@ msgstr ""
 " a roll typed there is inserted for the side it was missing from. The "
 "undo stack lives in memory: it is lost when the draft is closed."
 
-#: ../../source/raccourcis.rst:509
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2316,7 +2330,7 @@ msgstr ""
 "transcript and the draft bar — is described in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:516
+#: ../../source/raccourcis.rst:517
 msgid "Planche-contact"
 msgstr "Contact sheet"
 
@@ -2364,7 +2378,7 @@ msgstr "Open the position on the board and close the sheet."
 msgid "Refermer la planche."
 msgstr "Close the sheet."
 
-#: ../../source/raccourcis.rst:533
+#: ../../source/raccourcis.rst:534
 msgid "Planche de vérification (import de document)"
 msgstr "Verification sheet (document import)"
 
@@ -2445,8 +2459,8 @@ msgid ""
 "Rejouer la dernière correction sur les entrées de sa famille, qui restent"
 " à vérifier."
 msgstr ""
-"Replay the last correction on the entries of its family, which remain to"
-" be verified."
+"Replay the last correction on the entries of its family, which remain to "
+"be verified."
 
 #: ../../source/raccourcis.rst:1
 msgid "g"
@@ -2484,7 +2498,7 @@ msgstr ""
 "Abandon the correction, leave the grid or empty the selection, without "
 "closing the wizard."
 
-#: ../../source/raccourcis.rst:560
+#: ../../source/raccourcis.rst:561
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 
@@ -2989,4 +3003,3 @@ msgstr "Close the help."
 #~ " of the timeline under the video, "
 #~ "play or pause kept (:ref:`details "
 #~ "<transcription_vision>`)."
-
