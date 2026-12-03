@@ -94,7 +94,16 @@
         }
         return [...out, ...empty].sort((a, b) => a.page - b.page);
     });
-    const lastPage = $derived(s.sheet.length > 0 ? s.sheet[s.sheet.length - 1].page : 1);
+    // La dernière page du document : celle où la lecture s'est arrêtée si elle est partielle,
+    // sinon la dernière du relevé ; les pages vides qui suivent la dernière entrée y comptent.
+    const lastPage = $derived.by(() => {
+        const read = s.sheet.length > 0 ? s.sheet[s.sheet.length - 1].page : 1;
+        try {
+            return Math.max(read, JSON.parse(s.releve || '{}').document?.pages ?? 0, s.summary?.partial?.of ?? 0);
+        } catch {
+            return read;
+        }
+    });
     // Le plateau redessiné suit le sens de jeu du document : ses plateaux de sortie du côté du
     // jan du joueur du bas.
     // Une entrée sans position (zone non lue) part de la position de départ sous le contexte par

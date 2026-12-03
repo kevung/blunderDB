@@ -494,4 +494,17 @@ describe('CollectionPanel — a write to the library', () => {
         dbMutationCounterStore.update((n) => n + 1);
         await vi.waitFor(() => expect(indices()).toEqual(['11', '12']));
     });
+
+    test('a collection opened from outside loads its rows, and so does the next one', async () => {
+        serve([201]);
+        activeCollectionStore.set(SAMPLE_COLLECTIONS[0]);
+        render(CollectionPanel, { props: {} });
+        await vi.waitFor(() => expect(ListCollectionPositionIDs).toHaveBeenCalledWith(1, 0, expect.any(Number)));
+        await vi.waitFor(() => expect(get(collectionPositionsStore).map((p) => p.id)).toEqual([201]));
+        // Rows of the first collection are still in the store: the second must not wear them.
+        serve([301, 302]);
+        activeCollectionStore.set(SAMPLE_COLLECTIONS[1]);
+        await vi.waitFor(() => expect(ListCollectionPositionIDs).toHaveBeenCalledWith(2, 0, expect.any(Number)));
+        await vi.waitFor(() => expect(get(collectionPositionsStore).map((p) => p.id)).toEqual([301, 302]));
+    });
 });

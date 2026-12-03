@@ -184,13 +184,14 @@ export async function startDocumentImport(given) {
         openModal(MODAL.DOCUMENT_IMPORT);
         // A sheet or an archive blunderDB printed imports by its codes, not its diagrams.
         const archive = await import('./paperArchiveService.js');
-        if (await archive.isBlunderDBArchive(path)) {
+        const isArchive = await archive.isBlunderDBArchive(path);
+        // Annuler pendant le tri n'atteint aucune tâche Go : ni l'import ni la lecture ne doivent partir.
+        if (cancelRequested) throw new Error('context canceled');
+        if (isArchive) {
             closeDocumentImport();
             await archive.importPaperArchive([path]);
             return;
         }
-        // Annuler pendant le tri n'atteint aucune tâche Go : la lecture ne doit pas partir.
-        if (cancelRequested) throw new Error('context canceled');
         if (/\.json$/i.test(path)) {
             const file = await ReadFileContent(path);
             await load(file?.content ?? '');
@@ -199,6 +200,8 @@ export async function startDocumentImport(given) {
             if (cancelRequested) throw new Error('context canceled');
             if (kept) {
                 await load(kept);
+                // Annuler pendant le chargement du relevé gardé ferme l'assistant.
+                if (cancelRequested) throw new Error('context canceled');
                 return;
             }
             const startedAt = Date.now();
@@ -213,6 +216,7 @@ export async function startDocumentImport(given) {
         }
     } catch (err) {
         if (path && isCancellation(err)) {
+            cancelRequested = false;
             closeDocumentImport();
             setStatusBarMessage(tMsg('documentImport.cancelled'));
             return;

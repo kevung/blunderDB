@@ -187,6 +187,7 @@
        scrolls, so nothing is drawn past the box (the document import's sheet). */
     .size-sheet {
         width: calc(96vw / var(--ui-scale, 1));
+        max-width: calc(100% - 40px);
     }
 
     .size-auto {

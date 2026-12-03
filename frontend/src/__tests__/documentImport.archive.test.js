@@ -89,4 +89,34 @@ describe("l'assistant d'import de document", () => {
         expect(AnalyzeDocument).not.toHaveBeenCalled();
         expect(get(documentImportStore).phase).toBe('idle');
     });
+
+    test('Annuler pendant le tri d’une archive blunderDB n’importe rien', async () => {
+        /** @type {(v: boolean) => void} */
+        let release = () => {};
+        sniff.gate = new Promise((r) => (release = r));
+        const run = startDocumentImport('/d/lent.pdf');
+        await Promise.resolve();
+        cancelDocumentImport();
+        release(true);
+        await run;
+        expect(ImportPaperArchive).not.toHaveBeenCalled();
+        expect(get(documentImportStore).phase).toBe('idle');
+    });
+
+    test('Annuler pendant le chargement d’un relevé gardé ferme l’assistant, et le drapeau retombe', async () => {
+        const db = await import('../../wailsjs/go/database/Database.js');
+        /** @type {() => void} */
+        let release = () => {};
+        vi.mocked(db.LoadDocumentReleve).mockResolvedValueOnce('{"kept":1}');
+        vi.mocked(db.SummarizeDocumentReleve).mockImplementationOnce(() => new Promise((r) => (release = () => r(/** @type {any} */ ({})))));
+        const run = startDocumentImport('/d/livre.pdf');
+        await vi.waitFor(() => expect(db.SummarizeDocumentReleve).toHaveBeenCalled());
+        cancelDocumentImport();
+        release();
+        await run;
+        expect(get(documentImportStore).phase).toBe('idle');
+        // Le drapeau est retombé : la lecture suivante n'est pas annulée d'avance.
+        await startDocumentImport('/d/livre.pdf');
+        expect(AnalyzeDocument).toHaveBeenCalled();
+    });
 });

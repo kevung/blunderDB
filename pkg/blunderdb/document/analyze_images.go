@@ -153,6 +153,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 		}
 		r.Entries = append(r.Entries, e)
 	}
+	r.Document.Pages = n
 	if res.Read < n {
 		if err := markPartial(r, res.Read, n, opts); err != nil {
 			return nil, err
