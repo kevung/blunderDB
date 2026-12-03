@@ -192,6 +192,13 @@ func cubeMatrixGoroutines(workers, ply, pruneK int) CellExec {
 // cubeMatrixCell evaluates one cell. A refusal is recorded in the cell, never
 // returned as an error: one unevaluable score must not cost the whole grid.
 func cubeMatrixCell(pos domain.Position, met *engine.MET, awayOnRoll, awayOpponent int, searcher *Searcher, ply, pruneK int) CubeMatrixCell {
+	// A take/pass position is the doubler's decision, as the Eval panel reads
+	// it (evaluateResponse): the cell is the doubler's, on the answerer's axes.
+	if IsResponsePosition(&pos) {
+		cell := cubeMatrixCell(DoublerPosition(pos), met, awayOpponent, awayOnRoll, searcher, ply, pruneK)
+		cell.AwayOnRoll, cell.AwayOpponent = awayOnRoll, awayOpponent
+		return cell
+	}
 	cell := CubeMatrixCell{AwayOnRoll: awayOnRoll, AwayOpponent: awayOpponent}
 
 	// Dead match point: the cube is worth nothing to either side, so there is

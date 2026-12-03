@@ -197,3 +197,56 @@ func TestScoreMapCell_ZeroEquityIsSerialised(t *testing.T) {
 		t.Fatalf("%s has no equity", b)
 	}
 }
+
+// A take/pass position (a double offered: the answerer on roll, the cube
+// turned in the middle) is the doubler's cube decision at every score, as
+// the Eval panel reads it, on the answerer's axes.
+func TestScoreMap_ResponsePositionIsTheDoublersDecision(t *testing.T) {
+	pos := decodeXGIDForTest(t, "XGID=-b----E-CA--cD---abe---bAA:1:0:1:00:2:0:0:4:0")
+	if !IsResponsePosition(&pos) {
+		t.Fatal("not a take/pass position")
+	}
+	m, err := ComputeScoreMap(context.Background(), pos, nil, 5, 0, 0, LocalExec(2, 0, 0), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doubler, err := ComputeCubeMatrix(context.Background(), DoublerPosition(pos), 5, 0, 0, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for idx, c := range m.Cells {
+		if c.Refused {
+			t.Fatalf("%d/%d refused: %s", c.AwayOnRoll, c.AwayOpponent, c.Reason)
+		}
+		want := doubler.Cells[(c.AwayOpponent-1)*5+c.AwayOnRoll-1]
+		want.AwayOnRoll, want.AwayOpponent = c.AwayOnRoll, c.AwayOpponent
+		if c.AwayOnRoll != idx/5+1 || c.AwayOpponent != idx%5+1 || c.CubeMatrixCell != want {
+			t.Fatalf("cell %d: map %+v, doubler's matrix %+v", idx, c.CubeMatrixCell, want)
+		}
+	}
+
+	// The cube matrix reads it the same way.
+	cm, err := ComputeCubeMatrix(context.Background(), pos, 5, 0, 0, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range cm.Cells {
+		if cm.Cells[i] != m.Cells[i].CubeMatrixCell {
+			t.Fatalf("cell %d: matrix %+v, map %+v", i, cm.Cells[i], m.Cells[i].CubeMatrixCell)
+		}
+	}
+
+	// At the position's own score, the cell is the Eval panel's verdict.
+	state, ok := MatchStateFromPosition(&pos)
+	if !ok {
+		t.Fatal("no match state")
+	}
+	res, err := EvaluatePosition(pos, 0, 0, 0)
+	if err != nil || res.Cube == nil {
+		t.Fatalf("evaluate: %v", err)
+	}
+	here := m.Cells[(min(state.AwayOnRoll, 5)-1)*5+min(state.AwayOpponent, 5)-1]
+	if math.Abs(here.NoDouble-res.Cube.CubefulNoDoubleEquity) > 1e-9 {
+		t.Errorf("own score: no double %.6f, panel %.6f", here.NoDouble, res.Cube.CubefulNoDoubleEquity)
+	}
+}

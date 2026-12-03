@@ -140,6 +140,10 @@
         return kind === 'cube' ? $t(VERDICT_LABELS[cell.verdict].short) : (groupOf(cell)?.letter ?? '');
     }
 
+    /** Why the engine declined the cell, without the engine's own prefix.
+     * @param {any} cell */
+    const refusal = (cell) => String(cell?.reason ?? '').replace(/^gammonnet: (not evaluable: )?/, '');
+
     /** @param {any} cell */
     function slotStyle(cell) {
         const group = groupOf(cell);
@@ -229,7 +233,7 @@
                                             onfocus={() => hover(cell)}
                                             onblur={() => hover(null)}
                                             onclick={() => (detail = cell)}
-                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}`}
+                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}${cell.refused ? ' — ' + refusal(cell) : ''}`}
                                         >
                                             <span class="glyph">{close(cell) && !cell.refused ? '≈ ' : ''}{glyph(cell)}</span>
                                             {#if kind === 'checker' && !cell.refused}
@@ -279,6 +283,7 @@
                         </div>
                         {#if detail.refused}
                             <div>{$t('maps.scores.refused')}</div>
+                            {#if refusal(detail)}<div class="reason">{refusal(detail)}</div>{/if}
                         {:else if kind === 'cube'}
                             {#if detail.verdict === 'dmp'}
                                 <div class="best">{$t('maps.verdict.long.dmp')}</div>
@@ -460,5 +465,8 @@
     }
     .error {
         color: var(--color-danger);
+    }
+    .reason {
+        color: var(--color-text-muted);
     }
 </style>

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 16:22+0100\n"
+"POT-Creation-Date: 2026-12-03 01:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/cli_analyse.rst:4
 msgid "Analyse et moteur"
@@ -59,8 +59,8 @@ msgstr ""
 #: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:197
 #: ../../source/cli_analyse.rst:253 ../../source/cli_analyse.rst:294
 #: ../../source/cli_analyse.rst:320 ../../source/cli_analyse.rst:351
-#: ../../source/cli_analyse.rst:401 ../../source/cli_analyse.rst:448
-#: ../../source/cli_analyse.rst:507 ../../source/cli_analyse.rst:634
+#: ../../source/cli_analyse.rst:401 ../../source/cli_analyse.rst:450
+#: ../../source/cli_analyse.rst:509 ../../source/cli_analyse.rst:636
 msgid "**Options:**"
 msgstr "**Valitsimet:**"
 
@@ -460,7 +460,7 @@ msgstr ""
 "vain aika muuttuu."
 
 #: ../../source/cli_analyse.rst:213 ../../source/cli_analyse.rst:353
-#: ../../source/cli_analyse.rst:403 ../../source/cli_analyse.rst:450
+#: ../../source/cli_analyse.rst:403 ../../source/cli_analyse.rst:452
 msgid ""
 "``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : "
 "``text``)."
@@ -518,9 +518,9 @@ msgstr ""
 
 #: ../../source/cli_analyse.rst:233 ../../source/cli_analyse.rst:268
 #: ../../source/cli_analyse.rst:298 ../../source/cli_analyse.rst:326
-#: ../../source/cli_analyse.rst:371 ../../source/cli_analyse.rst:420
-#: ../../source/cli_analyse.rst:474 ../../source/cli_analyse.rst:522
-#: ../../source/cli_analyse.rst:591 ../../source/cli_analyse.rst:655
+#: ../../source/cli_analyse.rst:371 ../../source/cli_analyse.rst:422
+#: ../../source/cli_analyse.rst:476 ../../source/cli_analyse.rst:524
+#: ../../source/cli_analyse.rst:593 ../../source/cli_analyse.rst:657
 msgid "**Exemples:**"
 msgstr "**Esimerkkejä:**"
 
@@ -669,7 +669,7 @@ msgid ""
 msgstr "``--ply`` — Kunkin ruudun hakusyvyys, ``0`` tai ``2`` (oletus: 2)."
 
 #: ../../source/cli_analyse.rst:358 ../../source/cli_analyse.rst:407
-#: ../../source/cli_analyse.rst:452
+#: ../../source/cli_analyse.rst:454
 msgid ""
 "``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
 " (défaut : 12)."
@@ -749,7 +749,7 @@ msgstr ""
 msgid "``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2)."
 msgstr "``--ply`` — Kunkin ruudun hakusyvyys, 0–2 (oletus: 2)."
 
-#: ../../source/cli_analyse.rst:409 ../../source/cli_analyse.rst:454
+#: ../../source/cli_analyse.rst:409 ../../source/cli_analyse.rst:456
 msgid "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur)."
 msgstr "``--jobs`` — Rinnakkain ajettavat haut (oletus: yksi ydintä kohti)."
 
@@ -758,22 +758,26 @@ msgid ""
 "Le score de la position est remplacé par la grille ; son **videau** est "
 "conservé. Une case où ce videau ne peut pas se trouver — il supposerait "
 "le double d'un joueur à qui la mise précédente donnait déjà le match — "
-"est marquée non évaluable plutôt que recentrée. Avec dés, une case à "
-"1-away contre plus est la partie Crawford, la première jouée à ce score "
-"(``crawford`` vaut ``true`` en JSON, ``C`` en texte) ; une case de videau"
-" reste post-Crawford, comme dans ``cubematrix``, puisque le videau est "
-"mort pendant la partie Crawford. Les équités sont normalisées."
+"est marquée non évaluable plutôt que recentrée. Sans dés, une prise ou "
+"une passe (videau proposé) donne à chaque case la décision du doubleur, "
+"comme ``cubematrix``. Avec dés, une case à 1-away contre plus est la "
+"partie Crawford, la première jouée à ce score (``crawford`` vaut ``true``"
+" en JSON, ``C`` en texte) ; une case de videau reste post-Crawford, comme"
+" dans ``cubematrix``, puisque le videau est mort pendant la partie "
+"Crawford. Les équités sont normalisées."
 msgstr ""
 "Aseman pistetilanne korvataan ruudukolla; sen **kuutio** säilyy. Ruutu, "
 "jossa tämä kuutio ei voi olla — se edellyttäisi tuplausta pelaajalta, "
 "jolle edellinen panos antoi ottelun jo — merkitään ei-arvioitavaksi sen "
-"sijaan, että se keskitettäisiin uudelleen. Nopilla ruutu 1-away-"
-"tilanteessa useampaa vastaan on Crawford-peli, tässä pistetilanteessa "
-"ensimmäinen pelattu (``crawford`` on JSONissa ``true``, tekstissä ``C``);"
-" kuutioruutu pysyy Crawfordin jälkeisenä kuten ``cubematrix``-komennossa,"
-" koska kuutio on kuollut Crawford-pelin aikana. Equityt on normalisoitu."
+"sijaan, että se keskitettäisiin uudelleen. Ilman noppia otto tai hylkäys "
+"(kuutio tarjottu) antaa kullekin ruudulle tuplaajan päätöksen, kuten "
+"``cubematrix``-komento. Nopilla ruutu 1-away-tilanteessa useampaa vastaan"
+" on Crawford-peli, tässä pistetilanteessa ensimmäinen pelattu "
+"(``crawford`` on JSONissa ``true``, tekstissä ``C``); kuutioruutu pysyy "
+"Crawfordin jälkeisenä kuten ``cubematrix``-komennossa, koska kuutio on "
+"kuollut Crawford-pelin aikana. Equityt on normalisoitu."
 
-#: ../../source/cli_analyse.rst:430
+#: ../../source/cli_analyse.rst:432
 msgid ""
 "Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur "
 "coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``."
@@ -782,11 +786,11 @@ msgstr ""
 "paras siirto, ero, toiseksi paras siirto); ilman noppia "
 "``cubematrix``-ruudukko."
 
-#: ../../source/cli_analyse.rst:436
+#: ../../source/cli_analyse.rst:438
 msgid "rolls — Carte des jets"
 msgstr "rolls — Heittokartta"
 
-#: ../../source/cli_analyse.rst:438
+#: ../../source/cli_analyse.rst:440
 msgid ""
 "Donne, pour une position où le joueur au trait n'a pas encore lancé, ce "
 "que fait **chacun des 21 jets** : le meilleur coup, l'équité du joueur "
@@ -801,11 +805,11 @@ msgstr ""
 "**menettämään markkinan**. Puhdas laskenta: tietokantaa ei avata, asema "
 "tulee XGID:nsä tai OGID:nsä kautta. Aseman nopat ohitetaan."
 
-#: ../../source/cli_analyse.rst:451
+#: ../../source/cli_analyse.rst:453
 msgid "``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2)."
 msgstr "``--ply`` — Kunkin heiton hakusyvyys, 0–2 (oletus: 2)."
 
-#: ../../source/cli_analyse.rst:455
+#: ../../source/cli_analyse.rst:457
 msgid ""
 "``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est "
 "alors celle des réponses de l'adversaire."
@@ -813,7 +817,7 @@ msgstr ""
 "``--roll`` — Pelaa ensin tämän heiton (esimerkiksi ``31``): kartta kuvaa "
 "silloin vastustajan vastaukset."
 
-#: ../../source/cli_analyse.rst:457
+#: ../../source/cli_analyse.rst:459
 msgid ""
 "``--move`` — Avec ``--roll`` : le coup joué, n'importe quel coup légal, "
 "pas forcément le meilleur ; vide pour un jet qui danse."
@@ -821,7 +825,7 @@ msgstr ""
 "``--move`` — ``--roll``-valitsimen kanssa: pelattu siirto, mikä tahansa "
 "sallittu siirto, ei välttämättä paras; tyhjä heitolle, joka tanssii."
 
-#: ../../source/cli_analyse.rst:460
+#: ../../source/cli_analyse.rst:462
 msgid ""
 "L'équité suit l'échelle des autres évaluations : points de money en "
 "money, équité normalisée à un score de match. Le poids d'un jet est 1 sur"
@@ -840,7 +844,7 @@ msgstr ""
 "jonka kartta jakaa heitto heitolta; tasolla ``--ply 2`` 3 ply:n haku 2 "
 "ply:n suodattimilla, joka ei ole moottorin julkaistu 3 ply:n taso."
 
-#: ../../source/cli_analyse.rst:468
+#: ../../source/cli_analyse.rst:470
 msgid ""
 "Un jet **perd le marché** quand, après ce jet et le meilleur coup, un "
 "double du joueur serait refusé : la décision de videau du joueur, lue sur"
@@ -856,7 +860,7 @@ msgstr ""
 "tyhjä, kun pelaajalla ei ole pääsyä kuutioon (vastustajan kuutio, "
 "Crawford-peli)."
 
-#: ../../source/cli_analyse.rst:484
+#: ../../source/cli_analyse.rst:486
 msgid ""
 "Sortie ``text`` : une ligne par jet (jet, poids sur 36, équité, marché "
 "``kept`` / ``lost``, meilleur coup), puis la moyenne."
@@ -864,7 +868,7 @@ msgstr ""
 "``text``-tuloste: yksi rivi heittoa kohti (heitto, paino 36:sta, equity, "
 "markkina ``kept`` / ``lost``, paras siirto), sitten keskiarvo."
 
-#: ../../source/cli_analyse.rst:487
+#: ../../source/cli_analyse.rst:489
 msgid ""
 "La commande ne calcule que la carte demandée : le processus s'arrête avec"
 " sa réponse, et le précalcul en fond des réponses, propre à l'application"
@@ -874,11 +878,11 @@ msgstr ""
 " työpöytäsovellukselle ominaisella vastausten taustaesilaskennalla olisi "
 "siellä mitään tarjottavaa."
 
-#: ../../source/cli_analyse.rst:492
+#: ../../source/cli_analyse.rst:494
 msgid "capture — Position depuis une capture d'écran"
 msgstr "capture — Asema kuvakaappauksesta"
 
-#: ../../source/cli_analyse.rst:494
+#: ../../source/cli_analyse.rst:496
 msgid ""
 "Lit la position que montre une capture d'écran d'un plateau eXtreme "
 "Gammon (thème par défaut) : pions, barre, pions sortis (ce qui manque à "
@@ -898,7 +902,7 @@ msgstr ""
 " arvata: piilossa oleva nuoli, pino joka on korkeampi kuin viisi "
 "nappulaa, jotka XG piirtää vierekkäin, lukukelvottomat nopat."
 
-#: ../../source/cli_analyse.rst:509
+#: ../../source/cli_analyse.rst:511
 msgid ""
 "``--format`` — Format de sortie : ``text``, ``json``, ``xgid`` ou "
 "``arkid`` (défaut : ``text``)."
@@ -906,7 +910,7 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text``, ``json``, ``xgid`` tai ``arkid`` "
 "(oletus: ``text``)."
 
-#: ../../source/cli_analyse.rst:510
+#: ../../source/cli_analyse.rst:512
 msgid ""
 "``--db`` et ``--save`` — Enregistre la position dans la base comme "
 "position individuelle."
@@ -914,7 +918,7 @@ msgstr ""
 "``--db`` ja ``--save`` — Tallentaa position tietokantaan yksittäisenä "
 "asemana."
 
-#: ../../source/cli_analyse.rst:512
+#: ../../source/cli_analyse.rst:514
 msgid ""
 "``--score`` — Le score, que la capture ne montre pas : ``money``, ou les "
 "scores Away des deux joueurs, celui du joueur 1 (en bas) d'abord, par "
@@ -924,7 +928,7 @@ msgstr ""
 "molempien pelaajien Away-pisteet, pelaajan 1 (alhaalla) ensin, "
 "esimerkiksi ``2a/5a``."
 
-#: ../../source/cli_analyse.rst:515
+#: ../../source/cli_analyse.rst:517
 msgid ""
 "``--turn`` — Le camp au trait, ``1`` (en bas) ou ``2`` (en haut), quand "
 "aucun dé ne le montre."
@@ -932,7 +936,7 @@ msgstr ""
 "``--turn`` — Vuorossa oleva pelaaja, ``1`` (alhaalla) tai ``2`` "
 "(ylhäällä), kun mikään noppa ei näytä sitä."
 
-#: ../../source/cli_analyse.rst:517
+#: ../../source/cli_analyse.rst:519
 msgid ""
 "``--force`` — Enregistre malgré les doutes de la lecture, une fois le "
 "plateau vérifié. Il ne remplace ni ``--score`` ni ``--turn`` : ``--save``"
@@ -944,7 +948,7 @@ msgstr ""
 "``--save`` kieltäytyy niin kauan kuin pistetilannetta tai vuoroa ilman "
 "noppia ei ole annettu, ja nimeää puuttuvan valitsimen."
 
-#: ../../source/cli_analyse.rst:531
+#: ../../source/cli_analyse.rst:533
 #, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
@@ -957,11 +961,11 @@ msgstr ""
 "suuremman kuvan pienentämisen sijaan ja lukee vain kaksi kuvaa "
 "kerrallaan."
 
-#: ../../source/cli_analyse.rst:536
+#: ../../source/cli_analyse.rst:538
 msgid "bearoff — Bases de sortie"
 msgstr "bearoff — Bearoff-tietokannat"
 
-#: ../../source/cli_analyse.rst:538
+#: ../../source/cli_analyse.rst:540
 msgid ""
 "Fabrique et gère les bases de bearoff. Rien n'est téléchargé et rien "
 "n'est embarqué : une table est calculée ici et vérifiée contre "
@@ -976,7 +980,7 @@ msgstr ""
 "tietokannan kanssa — bearoff-taulukko on aritmetiikkaa pelistä, ei "
 "kenenkään asemista — joten yksikään ei ota ``--db``."
 
-#: ../../source/cli_analyse.rst:551
+#: ../../source/cli_analyse.rst:553
 msgid ""
 "Le domaine s'écrit comme sous ``makebearoff`` : ``6x9`` pour la table "
 "two-sided à neuf pions par joueur, ``os8`` pour la table une face à huit "
@@ -987,7 +991,7 @@ msgstr ""
 " kahdeksan pisteen yksipuoliselle taulukolle (pelkkä ``os`` tarkoittaa "
 "``os6``)."
 
-#: ../../source/cli_analyse.rst:555
+#: ../../source/cli_analyse.rst:557
 msgid ""
 "Les deux familles ne répondent pas à la même question. Une table **deux "
 "faces** élargit le domaine où la probabilité de gain et le verdict de "
@@ -1000,7 +1004,7 @@ msgstr ""
 "ovat tarkkoja; **yksipuolinen** laajentaa sitä, kuinka kaukana kotoa "
 "nappula saa olla ilman että EPC vaikenee (enintään kymmenen pistettä)."
 
-#: ../../source/cli_analyse.rst:560
+#: ../../source/cli_analyse.rst:562
 msgid ""
 "**generate.** Annonce la taille, la mémoire et le temps estimé avant de "
 "commencer, puis affiche le pourcentage et le temps restant mesuré."
@@ -1009,11 +1013,11 @@ msgstr ""
 "aloitusta, sitten näyttää prosenttiosuuden ja mitatun jäljellä olevan "
 "ajan."
 
-#: ../../source/cli_analyse.rst:563
+#: ../../source/cli_analyse.rst:565
 msgid "``--ts`` — Domaine deux faces à calculer, par exemple ``6x9``."
 msgstr "``--ts`` — Laskettava kaksipuolinen alue, esimerkiksi ``6x9``."
 
-#: ../../source/cli_analyse.rst:564
+#: ../../source/cli_analyse.rst:566
 msgid ""
 "``--os`` — Domaine une face à calculer, en nombre de points : 6 à 12. Un "
 "et un seul des deux est requis."
@@ -1021,21 +1025,21 @@ msgstr ""
 "``--os`` — Laskettava yksipuolinen alue pisteiden määränä: 6–12. Näistä "
 "kahdesta tarvitaan täsmälleen yksi."
 
-#: ../../source/cli_analyse.rst:566
+#: ../../source/cli_analyse.rst:568
 msgid "``--cores`` — Cœurs à utiliser (défaut : tous sauf un)."
 msgstr "``--cores`` — Käytettävät ytimet (oletus: kaikki paitsi yksi)."
 
-#: ../../source/cli_analyse.rst:567
+#: ../../source/cli_analyse.rst:569
 msgid ""
 "``--data-dir`` — Où écrire (défaut : le dossier de données de "
 "l'application)."
 msgstr "``--data-dir`` — Minne kirjoitetaan (oletus: sovelluksen datakansio)."
 
-#: ../../source/cli_analyse.rst:568
+#: ../../source/cli_analyse.rst:570
 msgid "``--quiet`` — Pas de ligne de progression."
 msgstr "``--quiet`` — Ei edistymisriviä."
 
-#: ../../source/cli_analyse.rst:570
+#: ../../source/cli_analyse.rst:572
 msgid ""
 "**CTRL-C met en pause.** Le signal est capté : l'état est écrit à côté de"
 " la table et la même commande relancée reprend là où elle s'était "
@@ -1051,7 +1055,7 @@ msgstr ""
 "jatkon pois. Vain kaksipuolinen ajo menee tauolle; yksipuolinen on "
 "peräkkäinen eikä ``--cores`` hyödytä sitä."
 
-#: ../../source/cli_analyse.rst:577
+#: ../../source/cli_analyse.rst:579
 msgid ""
 "**list.** Chiffre chaque domaine — taille, mémoire, temps sur cette "
 "machine — et dit lesquels sont déjà présents, avec leur verdict, et "
@@ -1063,7 +1067,7 @@ msgstr ""
 "tauolla oleva ajo. ``--format json`` skriptiä varten, ``--cores`` arvion "
 "oletuksen muuttamiseen."
 
-#: ../../source/cli_analyse.rst:582
+#: ../../source/cli_analyse.rst:584
 msgid ""
 "**verify.** Répond ``verified`` (les mêmes octets que la référence), "
 "``unverified`` (bien formée, mais aucune empreinte n'est enregistrée pour"
@@ -1076,7 +1080,7 @@ msgstr ""
 " Päättyy virheeseen viimeisessä tapauksessa: tämä komento on tehty "
 "skriptiin pantavaksi."
 
-#: ../../source/cli_analyse.rst:587
+#: ../../source/cli_analyse.rst:589
 msgid ""
 "**delete.** Retire la table, la reprise en attente et les débris d'un "
 "calcul mort. Un domaine par défaut est recalculé au prochain lancement de"
@@ -1086,11 +1090,11 @@ msgstr ""
 " Oletusalue lasketaan uudelleen sovelluksen seuraavalla käynnistyksellä; "
 "laajempaa ei."
 
-#: ../../source/cli_analyse.rst:611
+#: ../../source/cli_analyse.rst:613
 msgid "openingbook — Quel coup à ce score ?"
 msgstr "openingbook — Mikä siirto tällä pistetilanteella?"
 
-#: ../../source/cli_analyse.rst:613
+#: ../../source/cli_analyse.rst:615
 msgid ""
 "L'exercice *Ouverture* du panneau Entraînement (voir "
 ":ref:`panneau_entrainement`) en ligne de commande : le coup d'ouverture "
@@ -1106,11 +1110,11 @@ msgstr ""
 "siirto on oikea (ks. :ref:`metrique_livre_ouverture`). Tietokantaa ei "
 "lueta eikä kirjoiteta."
 
-#: ../../source/cli_analyse.rst:619
+#: ../../source/cli_analyse.rst:621
 msgid "**openingbook status** — Le nombre de lignes du livre et ses scores."
 msgstr "**openingbook status** — Kirjan rivien lukumäärä ja sen pistetilanteet."
 
-#: ../../source/cli_analyse.rst:625
+#: ../../source/cli_analyse.rst:627
 msgid ""
 "**openingbook question** — Tire une question : le jet d'ouverture et le "
 "score, avec le XGID de la position d'ouverture ; avec ``--roll second``, "
@@ -1124,7 +1128,7 @@ msgstr ""
 "tasoissa oleva avaussiirto jättää, sekä tämän siirron ja vastausaseman "
 "XGID:n."
 
-#: ../../source/cli_analyse.rst:636
+#: ../../source/cli_analyse.rst:638
 msgid ""
 "``--roll first|second`` — Le jet posé : ``first`` (l'ouverture, par "
 "défaut) ou ``second`` (la réponse)."
@@ -1132,7 +1136,7 @@ msgstr ""
 "``--roll first|second`` — Pelattava heitto: ``first`` (avaus, oletus) tai"
 " ``second`` (vastaus)."
 
-#: ../../source/cli_analyse.rst:637
+#: ../../source/cli_analyse.rst:639
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
 "(le répondeur à 4 points, l'ouvreur à 2), ``1-2`` (partie Crawford), "
@@ -1142,7 +1146,7 @@ msgstr ""
 "``4-2`` (vastaaja 4 pisteessä, aloittaja 2:ssa), ``1-2`` (Crawford-peli),"
 " ``1-1`` (DMP, kaksoisottelupiste), ``money``."
 
-#: ../../source/cli_analyse.rst:639
+#: ../../source/cli_analyse.rst:641
 msgid ""
 "``--opening <liste>``, ``--reply <liste>`` — Jets d'ouverture ou de "
 "réponse à tirer (``31,65``) ; ``--reply`` avec ``--roll second`` "
@@ -1152,11 +1156,11 @@ msgstr ""
 "vastausheitot (``31,65``); ``--reply`` vain ``--roll second``-valitsimen "
 "kanssa."
 
-#: ../../source/cli_analyse.rst:640
+#: ../../source/cli_analyse.rst:642
 msgid "``--seed <n>`` — Tirage reproductible (0 = au hasard)."
 msgstr "``--seed <n>`` — Toistettavissa oleva arvonta (0 = satunnainen)."
 
-#: ../../source/cli_analyse.rst:641
+#: ../../source/cli_analyse.rst:643
 msgid ""
 "``--book <fichier>`` — Un livre ``.jsonl`` ou ``.jsonl.gz`` à la place du"
 " livre embarqué."
@@ -1164,11 +1168,11 @@ msgstr ""
 "``--book <fichier>`` — ``.jsonl``- tai ``.jsonl.gz``-kirja upotetun "
 "kirjan sijaan."
 
-#: ../../source/cli_analyse.rst:642
+#: ../../source/cli_analyse.rst:644
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — Tulostusmuoto."
 
-#: ../../source/cli_analyse.rst:644
+#: ../../source/cli_analyse.rst:646
 #, no-python-format
 msgid ""
 "**openingbook answer** — Juge un coup et affiche chaque candidat contre "

@@ -171,11 +171,14 @@ describe('ScoreMapView', () => {
         const { container, queryByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
         const tag = app.StartScoreMap.mock.calls.at(-1)[4];
-        cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell: { ...cell, refused: true, reason: 'unreachable' } }));
+        const reason = 'gammonnet: not evaluable: a centred cube at 2 stands only for a double offered, on a cube decision';
+        cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell: { ...cell, refused: true, reason } }));
         await Promise.resolve();
         await fireEvent.click(container.querySelector('.cell:not(.blank)'));
         expect(container.querySelector('.detail')).not.toBeNull();
         expect(queryByText(/^Évaluer|^Evaluate/)).toBeNull();
+        // The detail says why, without the engine's prefix.
+        expect(container.querySelector('.detail .reason')?.textContent).toBe('a centred cube at 2 stands only for a double offered, on a cube decision');
     });
 
     test('a cube map marks its 1-away lines post-Crawford, not Crawford, and frames no post-Crawford score on a Crawford cell', async () => {
