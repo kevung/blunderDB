@@ -619,6 +619,9 @@ type square struct {
 	// outline is a cube's sides drawn, the least share of the four
 	// (sidesDrawn)
 	outline float64
+	// letter is the square's ink read as a capital X or O (readLetter): a
+	// checker drawn as a letter, whose box has ink in its corners
+	letter bool
 }
 
 // faceShape is the shape of a cube's face, its frame left out.
@@ -692,6 +695,7 @@ func squares(g *raster, ink *mask, oy, ox int, f frame, px, py int) ([]square, [
 			sq.blank = bareFace(g, b)
 			sq.shape = faceShape(g, b)
 			sq.outline = sidesDrawn(g, b)
+			_, _, sq.letter = readLetter(b.w(), b.h(), func(x, y int) bool { return lab[(b.y0+y)*ink.w+b.x0+x] == l })
 			switch {
 			case cy < float64(f.y0)+0.3*h:
 				sq.place = "top"
