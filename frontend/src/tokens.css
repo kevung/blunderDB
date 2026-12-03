@@ -109,6 +109,7 @@
     --board-mark: #009e73;
     --board-mark-halo: #141414;
     --board-doubt: #e69f00;
+    --board-shadow: #000000;
     --board-exclude: #e85a45;
 
     /* The palette above is a light one, so the engine is told so: `color-scheme` is what

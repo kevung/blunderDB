@@ -56,6 +56,14 @@ type BoardColors struct {
 	Dice       string `json:"dice"`       // dice face fill
 	DiceDot    string `json:"diceDot"`    // dice pip colour
 	Cube       string `json:"cube"`       // doubling cube face fill
+
+	// The four keys below are filled by the front end from the active theme when
+	// absent, so they stay empty here: a palette saved before they existed must
+	// not be completed with a value the theme would not have chosen.
+	Bar     string `json:"bar,omitempty"`     // bar fill
+	Numbers string `json:"numbers,omitempty"` // point numbers ink
+	Outline string `json:"outline,omitempty"` // checker outline
+	Shadow  string `json:"shadow,omitempty"`  // drop shadow of a board floating over the page
 }
 
 // DefaultBoardColors returns Board.svelte's built-in palette.

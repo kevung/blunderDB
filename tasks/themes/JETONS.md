@@ -337,9 +337,17 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    couleurs fixes : ils se posent sur une image, pas sur un thème).
 7. **Direction de tournoi** — `TableGrid`, `DirectionView`, `ResultCard`, `BracketsView`,
    `--td-event-*` et `--group-color-*` (déjà des jetons, à décliner par thème).
-8. **Plateau, palette persistée** — étendre `BOARD_COLOR_KEYS` (barre, numéros, contours,
-   ombre) ; texte des compteurs sur pion (`#ffffff`/`#333333` en dur dans `drawCheckers`) ;
-   liseré dérivé du fond réel.
+8. **Plateau, palette persistée** — fait : `BOARD_COLOR_KEYS` gagne `bar` (fond de la barre),
+   `numbers` (encre des numéros de points), `outline` (contour des pions, en vol et en pastille)
+   et `shadow` (ombre du plateau flottant, publiée en `--board-shadow`) ; les huit thèmes les
+   déclarent (`bar` = `background`, `outline` = `border`, `numbers` = encre du thème, `shadow`
+   noir). Le texte des compteurs sur pion est `readableInk` du pion qu'il recouvre : noir ou
+   blanc, au moins 4,5:1 quelle que soit la palette. Le liseré des marques était déjà dérivé du
+   fond réellement affiché (`marksForBoard`). Une palette enregistrée avant ces clés se charge
+   telle quelle : côté Go elles restent vides (`omitempty`, jamais complétées) ; côté interface
+   `bar` et `outline` suivent le fond et la bordure de la palette, `numbers` et `shadow` le thème
+   courant (`setThemeBoardColors`), sans rien réécrire tant que l'utilisateur ne modifie pas la
+   palette. Ces quatre clés ne sont pas dans l'onglet Couleurs.
 
 `.color-token-budget` est le plafond des littéraux hexadécimaux restants dans les `<style>` :
 chaque étape l'abaisse.

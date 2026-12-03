@@ -149,14 +149,14 @@
 {#if visible}
     <div class="match-info-bar" data-testid="match-info-bar">
         <span class="player">
-            <span class="disc" style="background:{$boardColorsStore.checker1}; --disc-edge:{$boardColorsStore.border};"></span>
+            <span class="disc" style="background:{$boardColorsStore.checker1}; --disc-edge:{$boardColorsStore.outline};"></span>
             <span class="name"
                 >{#if namesStored}<PlayerStatsLink name={player1Name} />{:else}{player1Name}{/if}</span
             >
         </span>
         <span class="vs">{$t('matchInfo.vs')}</span>
         <span class="player">
-            <span class="disc" style="background:{$boardColorsStore.checker2}; --disc-edge:{$boardColorsStore.border};"></span>
+            <span class="disc" style="background:{$boardColorsStore.checker2}; --disc-edge:{$boardColorsStore.outline};"></span>
             <span class="name"
                 >{#if namesStored}<PlayerStatsLink name={player2Name} />{:else}{player2Name}{/if}</span
             >

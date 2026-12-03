@@ -10,7 +10,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveBoardColors: (/** @type {any[]} */ ...args) => SaveBoardColors(...args)
 }));
 
-import { boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
+import { boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors, setThemeBoardColors } from '../stores/boardColorsStore.js';
 
 describe('boardColorsStore', () => {
     beforeEach(() => {
@@ -37,6 +37,40 @@ describe('boardColorsStore', () => {
         expect(colors.background).toBe('#111111');
         expect(colors.border).toBe(DEFAULT_BOARD_COLORS.border); // blank -> default
         expect(colors.checker1).toBe(DEFAULT_BOARD_COLORS.checker1); // missing -> default
+    });
+
+    test('une palette enregistrée sans les clés nouvelles se charge, sans rien réécrire', async () => {
+        const legacy = {
+            background: '#101010',
+            border: '#202020',
+            point1: '#303030',
+            point2: '#404040',
+            checker1: '#505050',
+            checker2: '#606060',
+            dice: '#707070',
+            diceDot: '#808080',
+            cube: '#909090'
+        };
+        GetBoardColors.mockResolvedValueOnce(legacy);
+        await initBoardColors();
+        const colors = get(boardColorsStore);
+        for (const key of Object.keys(legacy)) expect(colors[key], key).toBe(legacy[key]);
+        expect(colors.bar).toBe('#101010');
+        expect(colors.outline).toBe('#202020');
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+
+    test('numéros et ombre absents prennent la valeur du thème, avant ou après le chargement', async () => {
+        GetBoardColors.mockResolvedValueOnce({ background: '#111111' });
+        await initBoardColors();
+        setThemeBoardColors({ numbers: '#e4e4e6', shadow: '#010101' });
+        expect(get(boardColorsStore).numbers).toBe('#e4e4e6');
+        expect(get(boardColorsStore).shadow).toBe('#010101');
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+        GetBoardColors.mockResolvedValueOnce({ background: '#111111', numbers: '#abcdef' });
+        await initBoardColors();
+        setThemeBoardColors({ numbers: '#e4e4e6' });
+        expect(get(boardColorsStore).numbers).toBe('#abcdef');
     });
 
     test('initBoardColors falls back to defaults on error', async () => {

@@ -8,7 +8,7 @@
  */
 
 import { describe, test, expect, afterEach } from 'vitest';
-import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard } from '../utils/themes.js';
+import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard, readableInk } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +38,36 @@ describe('les thèmes nommés', () => {
             for (const key of BOARD_COLOR_KEYS) {
                 expect(theme.board[key], `${name} n'a pas ${key}`).toBeTruthy();
             }
+        }
+    });
+
+    /** @param {string} hex */
+    const lum = (hex) => {
+        const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    /** @param {string} a @param {string} b */
+    const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+    test('le texte des compteurs tient 4,5:1 contre chaque pion de chaque thème', () => {
+        for (const [name, theme] of Object.entries(THEMES)) {
+            for (const key of ['checker1', 'checker2']) {
+                const ink = readableInk(theme.board[key]);
+                expect(ratio(ink, theme.board[key]), `${name} ${key}`).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+    });
+
+    test('les numéros tiennent 4,5:1 contre la page de chaque thème', () => {
+        for (const [name, theme] of Object.entries(THEMES)) {
+            expect(ratio(theme.board.numbers, theme.ui['--color-page']), name).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    test('la barre et le contour des thèmes suivent le fond et la bordure', () => {
+        for (const [name, theme] of Object.entries(THEMES)) {
+            expect(theme.board.bar, name).toBe(theme.board.background);
+            expect(theme.board.outline, name).toBe(theme.board.border);
         }
     });
 

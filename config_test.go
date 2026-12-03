@@ -74,6 +74,13 @@ func TestBoardColorsWithDefaults(t *testing.T) {
 	}
 }
 
+func TestBoardColorsWithDefaultsLeavesThemeKeysEmpty(t *testing.T) {
+	got := (BoardColors{Background: "#000000"}).withDefaults()
+	if got.Bar != "" || got.Numbers != "" || got.Outline != "" || got.Shadow != "" {
+		t.Errorf("theme-driven keys must stay empty when absent: %+v", got)
+	}
+}
+
 func TestNewConfigHasBoardColors(t *testing.T) {
 	c := NewConfig()
 	if c.BoardColors != DefaultBoardColors() {

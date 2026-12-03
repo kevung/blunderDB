@@ -164,7 +164,11 @@ export const THEMES = {
             checker2: '#ffffff',
             dice: '#ffffff',
             diceDot: '#000000',
-            cube: '#ffffff'
+            cube: '#ffffff',
+            bar: '#f0f0f0',
+            numbers: '#000000',
+            outline: '#333333',
+            shadow: '#000000'
         },
         marks: MARKS_ON_LIGHT
     },
@@ -229,7 +233,11 @@ export const THEMES = {
             checker2: '#ffffff',
             dice: '#ffffff',
             diceDot: '#222222',
-            cube: '#ffffff'
+            cube: '#ffffff',
+            bar: '#fdfcfa',
+            numbers: '#333333',
+            outline: '#333333',
+            shadow: '#000000'
         },
         marks: MARKS_ON_LIGHT
     },
@@ -294,7 +302,11 @@ export const THEMES = {
             checker2: '#ffffff',
             dice: '#ffffff',
             diceDot: '#26303b',
-            cube: '#ffffff'
+            cube: '#ffffff',
+            bar: '#fafcfe',
+            numbers: '#26303b',
+            outline: '#2e3946',
+            shadow: '#000000'
         },
         marks: MARKS_ON_LIGHT
     },
@@ -360,7 +372,11 @@ export const THEMES = {
             checker2: '#f0f0f2',
             dice: '#f0f0f2',
             diceDot: '#18191c',
-            cube: '#f0f0f2'
+            cube: '#f0f0f2',
+            bar: '#4a4c52',
+            numbers: '#e4e4e6',
+            outline: '#16171a',
+            shadow: '#000000'
         },
         marks: MARKS_ON_DARK
     },
@@ -425,7 +441,11 @@ export const THEMES = {
             checker2: '#eef3fa',
             dice: '#eef3fa',
             diceDot: '#0f141c',
-            cube: '#eef3fa'
+            cube: '#eef3fa',
+            bar: '#3b4a60',
+            numbers: '#e3e9f2',
+            outline: '#0d1219',
+            shadow: '#000000'
         },
         marks: MARKS_ON_DARK
     },
@@ -492,7 +512,11 @@ export const THEMES = {
             checker2: '#f2f2f2',
             dice: '#f2f2f2',
             diceDot: '#161616',
-            cube: '#f2f2f2'
+            cube: '#f2f2f2',
+            bar: '#4a4a4a',
+            numbers: '#e6e6e6',
+            outline: '#141414',
+            shadow: '#000000'
         },
         marks: { ...MARKS_ON_DARK, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
     },
@@ -559,7 +583,11 @@ export const THEMES = {
             checker2: '#ffffff',
             dice: '#ffffff',
             diceDot: '#000000',
-            cube: '#ffffff'
+            cube: '#ffffff',
+            bar: '#ffffff',
+            numbers: '#000000',
+            outline: '#000000',
+            shadow: '#000000'
         },
         marks: MARKS_ON_LIGHT
     },
@@ -626,7 +654,11 @@ export const THEMES = {
             checker2: '#ffffff',
             dice: '#ffffff',
             diceDot: '#000000',
-            cube: '#ffffff'
+            cube: '#ffffff',
+            bar: '#ffffff',
+            numbers: '#111111',
+            outline: '#000000',
+            shadow: '#000000'
         },
         marks: { ...MARKS_ON_LIGHT, mark: '#808080', doubt: '#808080', exclude: '#777777' }
     }
@@ -675,6 +707,17 @@ function relativeLuminance(hex) {
         return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     };
     return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/**
+ * L'encre, noire ou blanche, la plus lisible sur un fond : posée sur un pion, elle tient au moins
+ * 4,5:1 quelle que soit la couleur du pion.
+ * @param {string} hex #rrggbb
+ */
+export function readableInk(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex ?? '')) return '#000000';
+    const l = relativeLuminance(hex) + 0.05;
+    return l / 0.05 > 1.05 / l ? '#000000' : '#ffffff';
 }
 
 /**

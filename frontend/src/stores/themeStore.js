@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { GetTheme, SaveTheme } from '../../wailsjs/go/main/Config.js';
 import { applyThemeTokens, applyMarkTokens, marksForBoard, THEMES, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
-import { applyBoardPalette, boardColorsStore } from './boardColorsStore.js';
+import { applyBoardPalette, boardColorsStore, setThemeBoardColors } from './boardColorsStore.js';
 import { setBoardMarks } from '../utils/boardScene.js';
 import { logger } from '../utils/logger.js';
 
@@ -18,6 +18,7 @@ export const themeStore = writable(THEME_SYSTEM);
 export function applyTheme(name, { withBoard = true } = {}) {
     const theme = applyThemeTokens(name);
     themeMarks = theme.marks;
+    setThemeBoardColors(theme.board);
     if (withBoard) applyBoardPalette(theme.board);
     syncBoardMarks();
 }
@@ -36,7 +37,10 @@ let themeMarks = THEMES.light.marks;
 function syncBoardMarks() {
     const marks = marksForBoard(themeMarks, get(boardColorsStore));
     setBoardMarks(marks);
-    if (typeof document !== 'undefined') applyMarkTokens(marks);
+    if (typeof document !== 'undefined') {
+        applyMarkTokens(marks);
+        document.documentElement.style.setProperty('--board-shadow', get(boardColorsStore).shadow);
+    }
     boardMarksStore.set(marks);
 }
 boardColorsStore.subscribe(() => syncBoardMarks());
