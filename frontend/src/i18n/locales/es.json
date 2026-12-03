@@ -2231,7 +2231,8 @@
         "doubletoolate": "Pierde {cost} mp: era un doble, y no lo ofreció ({best}).",
         "doubletooearly": "Pierde {cost} mp: el doble es prematuro, {best}.",
         "taketooloose": "Pierde {cost} mp: la aceptación es demasiado amplia, {best}.",
-        "passtootight": "Pierde {cost} mp: el paso es demasiado estricto, {best}."
+        "passtootight": "Pierde {cost} mp: el paso es demasiado estricto, {best}.",
+        "cashtooearly": "Pierde {cost} mp: cobra demasiado pronto, la partida vale más jugándola ({best})."
     },
     "similar": {
         "noPosition": "No hay posición actual de la que buscar vecinas.",

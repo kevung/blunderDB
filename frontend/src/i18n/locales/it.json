@@ -2231,7 +2231,8 @@
         "doubletoolate": "Perdi {cost} mp: era un raddoppio, e non l'hai offerto ({best}).",
         "doubletooearly": "Perdi {cost} mp: il raddoppio è prematuro, {best}.",
         "taketooloose": "Perdi {cost} mp: la presa è troppo larga, {best}.",
-        "passtootight": "Perdi {cost} mp: il passo è troppo stretto, {best}."
+        "passtootight": "Perdi {cost} mp: il passo è troppo stretto, {best}.",
+        "cashtooearly": "Perdi {cost} mp: incassi troppo presto, la partita vale di più giocandola ({best})."
     },
     "similar": {
         "noPosition": "Nessuna posizione corrente di cui cercare le vicine.",

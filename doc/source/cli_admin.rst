@@ -551,12 +551,16 @@ et leurs coups forcés passent pour des décisions. ``repair`` compare ces colon
 à ce que l'analyse stockée en donne et refait celles qui diffèrent ; le même
 contenu compte alors comme s'il était venu par ``transfer``.
 
-Une analyse importée d'XG ou de BGBlitz par une version antérieure à celle-ci
-range les positions trop bonnes pour doubler sous « No Double », et un coup
-joué qu'XG n'avait pas évalué y porte une erreur d'environ 1 000 points.
-``repair`` relit ces analyses : la position passe sous « Too good to double,
-pass » ou « Too good to double, take », et le coup non évalué sort de l'erreur,
-du PR et des statistiques, comme tout coup que l'analyse ne classe pas.
+Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz par
+une version antérieure à celle-ci range les positions trop bonnes pour doubler
+sous « No Double », et un coup joué qu'XG n'avait pas évalué y porte une erreur
+d'environ 1 000 points. L'analyse affichée est déjà lue corrigée ; les colonnes
+que la recherche et les statistiques interrogent ne changent qu'au recalcul :
+``repair``, la ligne *Colonnes d'analyse* de la maintenance dans l'application,
+ou une montée de version de la base qui les recalcule — jamais la simple
+ouverture. La position passe alors sous « Too good to double, pass » ou « Too
+good to double, take », et le coup non évalué sort de l'erreur, du PR et des
+statistiques, comme tout coup que l'analyse ne classe pas.
 
 .. code-block:: bash
 

@@ -2231,7 +2231,8 @@
         "doubletoolate": "Vous perdez {cost} mp : c'était un double, et vous ne l'avez pas offert ({best}).",
         "doubletooearly": "Vous perdez {cost} mp : le double est prématuré, {best}.",
         "taketooloose": "Vous perdez {cost} mp : la prise est trop large, {best}.",
-        "passtootight": "Vous perdez {cost} mp : le passe est trop serré, {best}."
+        "passtootight": "Vous perdez {cost} mp : le passe est trop serré, {best}.",
+        "cashtooearly": "Vous perdez {cost} mp : vous encaissez trop tôt, la partie vaut plus en la jouant ({best})."
     },
     "similar": {
         "noPosition": "Aucune position courante dont chercher les voisines.",

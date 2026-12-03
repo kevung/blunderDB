@@ -42,6 +42,28 @@ func TestExplainCube_NamesTheDirection(t *testing.T) {
 	}
 }
 
+// TestExplainCube_TooGood: too good is a no double, so any double is the
+// mistake, whatever the label says of the answer; doubling when the opponent
+// would pass cashes a game worth more played on.
+func TestExplainCube_TooGood(t *testing.T) {
+	for _, c := range []struct {
+		best, played, want string
+	}{
+		{"Too good to double, pass", CubeActionDoubleTake, "doubletooearly"},
+		{"Too good to double, pass", CubeActionDoublePass, "cashtooearly"},
+		{"Too good to double, take", CubeActionDoubleTake, "doubletooearly"},
+		{"Too good to double, take", CubeActionDoublePass, "doubletooearly"},
+	} {
+		got := ExplainCube(cubeAna(0, -0.400, -0.200, c.best), c.played)
+		if got.Theme != c.want {
+			t.Errorf("%s, answered %s: theme %q, want %q", c.best, c.played, got.Theme, c.want)
+		}
+	}
+	if got := ExplainCube(cubeAna(0, -0.400, -0.200, "Too good to double, pass"), CubeActionNoDouble); got.Theme != "" {
+		t.Errorf("the right answer explained as %q", got.Theme)
+	}
+}
+
 // TestExplain_StaysSilent: a rule speaks only when it is confident. A cheap
 // decision, or one whose reason is none of the six, produces NO sentence — gnubg leaves its own
 // analysis menu empty in exactly that case.

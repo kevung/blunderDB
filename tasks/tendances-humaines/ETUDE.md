@@ -33,8 +33,9 @@ sorties brutes `resultats_videau.txt` et `resultats_pions.txt` à côté de ce f
   exportés » de gbf n'existe pas ici.
 - **Fausse catégorie** : `analysis.best_cube_action` ne prend que 3/4/5 ; « trop bon » est replié
   dans « No Double ». La catégorie vraie est recalculée depuis ND/DT/DP (ND/prise, D/T, D/P,
-  trop bon). Tout panneau qui lirait la colonne compterait 131 136 positions « trop bon » comme
-  des « pas de double ».
+  trop bon). Tout panneau qui lirait la colonne compterait comme des « pas de double » les « trop
+  bon » : 131 136 décisions comptées (périmètre de l'étude) ; ≈ 330 000 positions de videau
+  concernées.
 - Positions normalisées côté joueur au trait : `score_1` = away du joueur au trait ;
   `0` = post-Crawford (sentinelle). Crawford re-dérivé des scores initiaux des parties
   (première partie où un camp est à L−1 ; les suivantes sont post-Crawford). 71 décisions de

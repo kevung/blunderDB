@@ -327,7 +327,7 @@ func registerPositions(tb *Toolbox) {
 		Played     string `json:"played,omitempty" jsonschema:"the decision to judge (a play like 13/11 6/5, or nd, dt, dp); default: what was played in the match"`
 	}
 	Add(tb, Reads, &sdk.Tool{Name: "explain_error", Title: "Explain an error",
-		Description: "Why a decision was wrong, measured rather than worded: a theme (blots, point, gammon, passive for a checker play; doubletoolate, doubletooearly, taketooloose, passtootight for the cube), its cost in millipoints, the measured differences the theme rests on (blots left, points made, gammon rate) and the best decision. An empty theme means no rule applies confidently or the error is under 60 mp: say so rather than invent a reason."},
+		Description: "Why a decision was wrong, measured rather than worded: a theme (blots, point, gammon, passive for a checker play; doubletoolate, doubletooearly, cashtooearly, taketooloose, passtootight for the cube), its cost in millipoints, the measured differences the theme rests on (blots left, points made, gammon rate) and the best decision. An empty theme means no rule applies confidently or the error is under 60 mp: say so rather than invent a reason."},
 		func(ctx context.Context, req *sdk.CallToolRequest, a explainIn) (any, error) {
 			played := a.Played
 			if played == "" {

@@ -8,6 +8,17 @@ propre issue le jour où il est lancé.
 
 ## Ouvert — Backend
 
+- **BGBlitz : un « No Double » propre écrasé par la relecture du trop bon** — à la lecture,
+  `correctImportedAnalysis` (`engine/analysis_upgrade.go`) renomme en « Too good to double, … »
+  tout « No Double » BGBlitz dont ND > D/P, faute de pouvoir distinguer un ancien blob (trop bon
+  replié) d'un NO_DOUBLE que BGBlitz aurait lui-même rendu avec ces équités. Distinguer
+  demanderait une marque de version dans le blob.
+- **Égalité ND == D/P avec D/T > D/P : libellé « No Double »** — `NoDoubleLabel` ne nomme trop bon
+  que si ND > D/P ; à l'égalité exacte le libellé reste « No Double », la réponse attendue se lit
+  « take », et une passe juste compte un WrongPass à 0 mp (≈ 12 000 positions sur la base BMAB de
+  référence). Défaut antérieur au correctif du trop bon : trancher l'égalité (trop bon/passe ?)
+  puis réparer.
+
 - **Registre des tâches exposé au démon** (ADR-0115) — le registre `pkg/blunderdb/jobs` ne vit
   qu'au bureau ; `serve` garde `analyses.queueStatus` et son registre d'imports. L'exposer en
   lecture demande un contrat par tenant (un tenant n'est pas un groupe) : à décider avant

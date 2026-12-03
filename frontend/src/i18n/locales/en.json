@@ -2231,7 +2231,8 @@
         "doubletoolate": "You lose {cost} mp: this was a double, and you did not offer it ({best}).",
         "doubletooearly": "You lose {cost} mp: the double is premature, {best}.",
         "taketooloose": "You lose {cost} mp: the take is too loose, {best}.",
-        "passtootight": "You lose {cost} mp: the pass is too tight, {best}."
+        "passtootight": "You lose {cost} mp: the pass is too tight, {best}.",
+        "cashtooearly": "You lose {cost} mp: you cash too early, the game is worth more played on ({best})."
     },
     "similar": {
         "noPosition": "No current position to find neighbours of.",

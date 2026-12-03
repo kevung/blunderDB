@@ -2231,7 +2231,8 @@
         "doubletoolate": "Menetät {cost} mp: tämä oli tuplaus, etkä tarjonnut sitä ({best}).",
         "doubletooearly": "Menetät {cost} mp: tuplaus on ennenaikainen, {best}.",
         "taketooloose": "Menetät {cost} mp: hyväksyntä on liian löysä, {best}.",
-        "passtootight": "Menetät {cost} mp: luovutus on liian tiukka, {best}."
+        "passtootight": "Menetät {cost} mp: luovutus on liian tiukka, {best}.",
+        "cashtooearly": "Menetät {cost} mp: kotiutat liian aikaisin, peli on arvokkaampi jatkettuna ({best})."
     },
     "similar": {
         "noPosition": "Ei nykyistä asemaa, jolle etsiä naapureita.",
