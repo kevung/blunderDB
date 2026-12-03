@@ -46,23 +46,23 @@ func correctImportedAnalysis(a *domain.PositionAnalysis) {
 		d.BestCubeAction = NoDoubleLabel(d.CubefulNoDoubleEquity, d.CubefulDoubleTakeEquity, d.CubefulDoublePassEquity)
 	}
 	if ca := a.CheckerAnalysis; ca != nil {
-		ca.Moves = DropUnevaluatedCandidates(ca.Moves)
+		ca.Moves = dropUnevaluatedCandidates(ca.Moves)
 	}
 }
 
-// DropUnevaluatedCandidates returns moves without the candidates XG listed
+// dropUnevaluatedCandidates returns moves without the candidates XG listed
 // unevaluated (IsUnevaluatedEquity). When the first candidate was one, the
 // errors of the others are measured again from the first remaining, the
 // candidates being ranked best first.
-func DropUnevaluatedCandidates(moves []domain.CheckerMove) []domain.CheckerMove {
-	firstDropped, any := false, false
+func dropUnevaluatedCandidates(moves []domain.CheckerMove) []domain.CheckerMove {
+	firstDropped, found := false, false
 	for i, m := range moves {
 		if IsUnevaluatedEquity(m.Equity) {
-			any = true
+			found = true
 			firstDropped = firstDropped || i == 0
 		}
 	}
-	if !any {
+	if !found {
 		return moves
 	}
 	kept := make([]domain.CheckerMove, 0, len(moves)-1)
