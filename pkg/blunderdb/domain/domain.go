@@ -1367,8 +1367,8 @@ const (
 	TypeOver
 	// TypeRace — no contact is possible any more. gnubg's CLASS_RACE boundary.
 	TypeRace
-	// TypeBearIn — the mover is bearing in while the opponent still holds an
-	// anchor in the mover's home board.
+	// TypeBearIn — the mover is bearing in, or off, while the opponent still
+	// holds an anchor in the mover's home board.
 	TypeBearIn
 	// TypeCrunch — the mover has at most engine.CrunchActiveCheckersMax
 	// checkers outside its own points 1 and 2. gnubg's CLASS_CRASHED rule,
@@ -1377,14 +1377,14 @@ const (
 	// TypeBackgame — the mover holds two or more anchors in the opponent's
 	// home board.
 	TypeBackgame
-	// TypeAcePoint — the mover holds the opponent's ace point, and only that,
-	// while behind in the race.
+	// TypeAcePoint, TypeBlitz and TypePrimeVsPrime are no longer produced:
+	// their rules named the wrong plan too often to be kept (the classifier
+	// says why). They keep their values and tokens so a stored row or a saved
+	// filter still reads, until the relabelling pass rewrites the rows: when a
+	// library labelled by older rules is opened or served, or by `blunderdb
+	// repair`.
 	TypeAcePoint
-	// TypeBlitz — the mover is attacking: several home points made, and the
-	// opponent on the bar or with a blot to hit there.
 	TypeBlitz
-	// TypePrimeVsPrime — both sides hold a prime of at least
-	// engine.PrimeLengthMin points with a checker of the other side behind it.
 	TypePrimeVsPrime
 	// TypeMutualHolding — both sides hold a high anchor.
 	TypeMutualHolding

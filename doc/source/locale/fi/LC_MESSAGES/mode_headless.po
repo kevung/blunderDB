@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:06+0100\n"
+"POT-Creation-Date: 2026-12-03 04:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -170,26 +170,26 @@ msgstr ""
 "”XG”, muun tiedoston muistiinpanot sen litteroijan nimellä ja "
 "``.db``-tietokannan muistiinpanot niiden alkuperäisen tekijän nimellä."
 
-#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2662
+#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2668
 msgid "**Options:**"
 msgstr "**Valinnat:**"
 
-#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2604
-#: ../../source/mode_headless.rst:2668
+#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2610
+#: ../../source/mode_headless.rst:2674
 msgid "Option"
 msgstr "Valinta"
 
-#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2605
-#: ../../source/mode_headless.rst:2669
+#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2611
+#: ../../source/mode_headless.rst:2675
 msgid "Défaut"
 msgstr "Oletus"
 
-#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2606
-#: ../../source/mode_headless.rst:2670
+#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2612
+#: ../../source/mode_headless.rst:2676
 msgid "Signification"
 msgstr "Merkitys"
 
-#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2671
+#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2677
 msgid "``--db <chemin>``"
 msgstr "``--db <polku>``"
 
@@ -197,23 +197,23 @@ msgstr "``--db <polku>``"
 #: ../../source/mode_headless.rst:200 ../../source/mode_headless.rst:205
 #: ../../source/mode_headless.rst:210 ../../source/mode_headless.rst:216
 #: ../../source/mode_headless.rst:221 ../../source/mode_headless.rst:227
-#: ../../source/mode_headless.rst:2608 ../../source/mode_headless.rst:2611
-#: ../../source/mode_headless.rst:2614 ../../source/mode_headless.rst:2618
-#: ../../source/mode_headless.rst:2672 ../../source/mode_headless.rst:2682
-#: ../../source/mode_headless.rst:2699 ../../source/mode_headless.rst:2702
-#: ../../source/mode_headless.rst:2705
+#: ../../source/mode_headless.rst:2614 ../../source/mode_headless.rst:2617
+#: ../../source/mode_headless.rst:2620 ../../source/mode_headless.rst:2624
+#: ../../source/mode_headless.rst:2678 ../../source/mode_headless.rst:2688
+#: ../../source/mode_headless.rst:2705 ../../source/mode_headless.rst:2708
+#: ../../source/mode_headless.rst:2711
 msgid "–"
 msgstr "–"
 
-#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2673
+#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2679
 msgid "fichier SQLite (raccourci pour ``--backend sqlite --dsn <chemin>``)"
 msgstr "SQLite-tiedosto (oikotie komennolle ``--backend sqlite --dsn <polku>``)"
 
-#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2674
+#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2680
 msgid "``--backend <type>``"
 msgstr "``--backend <tyyppi>``"
 
-#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2675
+#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2681
 msgid "``sqlite``"
 msgstr "``sqlite``"
 
@@ -221,11 +221,11 @@ msgstr "``sqlite``"
 msgid "backend de stockage : ``sqlite`` ou ``postgres``"
 msgstr "tallennustaustajärjestelmä: ``sqlite`` tai ``postgres``"
 
-#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2677
+#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2683
 msgid "``--dsn <chaîne>``"
 msgstr "``--dsn <merkkijono>``"
 
-#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2678
+#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2684
 msgid "``$BLUNDERDB_DSN``"
 msgstr "``$BLUNDERDB_DSN``"
 
@@ -5529,6 +5529,24 @@ msgstr ""
 
 #: ../../source/mode_headless.rst:2464
 msgid ""
+"**Le ré-étiquetage des plans de jeu exige un rôle qui voit toutes les "
+"lignes** : quand une version change les règles qui classent les positions"
+" par plan de jeu, le démon ré-étiquette au démarrage les positions de "
+"tous les tenants. Un rôle qui ne possède pas les tables et n'a pas "
+"``BYPASSRLS`` n'en voit aucune : le ré-étiquetage n'aboutit pas, les "
+"positions gardent leurs anciens plans, et le démon journalise l'échec à "
+"chaque démarrage."
+msgstr ""
+"**Pelisuunnitelmien uudelleenluokittelu vaatii roolin, joka näkee kaikki "
+"rivit**: kun versio muuttaa sääntöjä, joilla positiot luokitellaan "
+"pelisuunnitelman mukaan, daemon luokittelee käynnistyessään uudelleen "
+"kaikkien tenanttien positiot. Rooli, joka ei omista tauluja eikä sillä "
+"ole ``BYPASSRLS``-oikeutta, ei näe niistä yhtään: uudelleenluokittelu ei "
+"valmistu, positiot säilyttävät vanhat suunnitelmansa ja daemon kirjaa "
+"epäonnistumisen lokiin joka käynnistyksessä."
+
+#: ../../source/mode_headless.rst:2470
+msgid ""
 "**Sur une base déjà peuplée, il n'y a rien à migrer** : la pose des "
 "politiques est du DDL idempotent, rejoué à chaque démarrage après la "
 "migration de schéma. Aucune donnée n'est déplacée, aucune ligne réécrite "
@@ -5540,7 +5558,7 @@ msgstr ""
 " yhtään riviä kirjoiteta uudelleen; valitsimen ``--rls`` käyttöönotto tai"
 " poisto on pelkkä uudelleenkäynnistys."
 
-#: ../../source/mode_headless.rst:2468
+#: ../../source/mode_headless.rst:2474
 msgid ""
 "**Le coût est mesuré** : sur la lecture d'une position, 101,8 µs sans, "
 "177,0 µs avec, soit **+73,8 %** — même conteneur, mêmes lignes, deux "
@@ -5556,11 +5574,11 @@ msgstr ""
 "predikaatista, jonka jokainen kysely ylimääräisenä läpäisee, ei koskaan "
 "datan määrästä."
 
-#: ../../source/mode_headless.rst:2475
+#: ../../source/mode_headless.rst:2481
 msgid "Ouvrir et fermer un tenant"
 msgstr "Tenantin avaaminen ja sulkeminen"
 
-#: ../../source/mode_headless.rst:2477
+#: ../../source/mode_headless.rst:2483
 msgid ""
 "Il n'y a **rien à créer** côté serveur : un tenant n'est pas un "
 "enregistrement, c'est l'entier que portent ses lignes. La base n'a pas de"
@@ -5574,7 +5592,7 @@ msgstr ""
 "avaaminen on merkinnän lisääminen välityspalvelimen vastaavuustaulukkoon,"
 " ja jäsenen ensimmäinen kirjoitus saa hänen tenanttinsa olemaan olemassa."
 
-#: ../../source/mode_headless.rst:2483
+#: ../../source/mode_headless.rst:2489
 msgid ""
 "Un tenant vide répond comme une base vide, sans erreur : "
 "``metadata.counts`` renvoie des zéros et les listes ne renvoient rien."
@@ -5582,7 +5600,7 @@ msgstr ""
 "Tyhjä tenant vastaa kuin tyhjä tietokanta, ilman virhettä: "
 "``metadata.counts`` palauttaa nollia eivätkä listat palauta mitään."
 
-#: ../../source/mode_headless.rst:2486
+#: ../../source/mode_headless.rst:2492
 msgid ""
 "Quand un tenant est décommissionné, ``POST /ops/tenant.purge`` supprime "
 "définitivement toutes ses données (positions, matchs, collections, "
@@ -5616,11 +5634,11 @@ msgstr ""
 "taustajärjestelmän kanssa — SQLite-taustajärjestelmässä, jolla ei ole "
 "tenantin käsitettä, se palauttaa ``invalid``-virheen."
 
-#: ../../source/mode_headless.rst:2501
+#: ../../source/mode_headless.rst:2507
 msgid "Compactage et pool de connexions"
 msgstr "Tiivistys ja yhteyspooli"
 
-#: ../../source/mode_headless.rst:2503
+#: ../../source/mode_headless.rst:2509
 msgid ""
 "``POST /ops/maintenance.vacuum`` compacte le fichier SQLite du daemon — "
 "le pendant de la ligne « Espace récupérable » de l'onglet *Maintenance* "
@@ -5638,7 +5656,7 @@ msgstr ""
 "SQLite-taustajärjestelmällä; PostgreSQL:llä, jossa ei ole tiivistettävää "
 "tiedostoa, se palauttaa ``invalid``-virheen."
 
-#: ../../source/mode_headless.rst:2512
+#: ../../source/mode_headless.rst:2518
 msgid ""
 "Le pool de connexions PostgreSQL se règle par variable d'environnement : "
 "``BLUNDERDB_POSTGRES_MAX_CONNS`` (50 par défaut), "
@@ -5675,7 +5693,7 @@ msgstr ""
 " ja ``_wait_count`` (niiden ``Acquire``-kutsujen kertynyt määrä, joiden "
 "on täytynyt odottaa vapaata yhteyttä)."
 
-#: ../../source/mode_headless.rst:2528
+#: ../../source/mode_headless.rst:2534
 msgid ""
 "``BLUNDERDB_POSTGRES_QUERY_EXEC_MODE`` choisit le mode d'exécution des "
 "requêtes du pool : ``cache_describe`` (par défaut), ``cache_statement``, "
@@ -5697,7 +5715,7 @@ msgstr ""
 "käynnistyksen; yhteys-URL:ssä annettu ``default_query_exec_mode`` ohittaa"
 " muuttujan."
 
-#: ../../source/mode_headless.rst:2538
+#: ../../source/mode_headless.rst:2544
 msgid ""
 "Avec le backend SQLite, le daemon ouvre une connexion par cœur, dix au "
 "moins (le bureau en garde dix). Les requêtes qui parcourent toute la "
@@ -5725,7 +5743,7 @@ msgstr ""
 "pyynnön voi toistaa sellaisenaan. ``--heavy-slots`` asettaa toisen "
 "määrän; PostgreSQL:ssä nämä lukupyynnöt rajataan vain, jos se annetaan."
 
-#: ../../source/mode_headless.rst:2550
+#: ../../source/mode_headless.rst:2556
 msgid ""
 "Au démarrage, un daemon SQLite calcule en arrière-plan les statistiques "
 "par match qui manquent (la ligne ``stats.matches`` de la maintenance) ; "
@@ -5736,11 +5754,11 @@ msgstr ""
 "tilastot (ylläpidon rivi ``stats.matches``); tämän laskennan aikana "
 "saapuva tilastojen luku odottaa sitä ja lukee sitten tuloksen."
 
-#: ../../source/mode_headless.rst:2558
+#: ../../source/mode_headless.rst:2564
 msgid "Migrer une base SQLite vers PostgreSQL"
 msgstr "SQLite-tietokannan siirtäminen PostgreSQL:ään"
 
-#: ../../source/mode_headless.rst:2560
+#: ../../source/mode_headless.rst:2566
 msgid ""
 "``blunderdb migrate`` copie une base SQLite mono-utilisateur vers un "
 "backend PostgreSQL, sous un tenant choisi — l'entier que le reverse-proxy"
@@ -5752,7 +5770,7 @@ msgstr ""
 "jonka käänteisvälityspalvelin lähettää ``X-Tenant-ID``-otsakkeessa tälle "
 "käyttäjälle — tämä on tapa ”ladata” työpöytäkirjasto palvelinasennukseen."
 
-#: ../../source/mode_headless.rst:2576
+#: ../../source/mode_headless.rst:2582
 msgid ""
 "La migration copie les **positions, leurs analyses et commentaires, les "
 "matchs (parties + coups), les tournois (avec leurs liens de match) et les"
@@ -5784,7 +5802,7 @@ msgstr ""
 "migration\"``-tapahtumansa (vaihe/tehty/yhteensä), ennen kuin kopiointi "
 "alkaa."
 
-#: ../../source/mode_headless.rst:2591
+#: ../../source/mode_headless.rst:2597
 msgid ""
 "Pendant la copie, la transaction tient un verrou ``SHARE UPDATE "
 "EXCLUSIVE`` sur les tables de positions, d'analyses, de matchs, de "
@@ -5804,27 +5822,27 @@ msgstr ""
 "``MAINTAIN``-oikeus — muuten ``migrate`` pysähtyy ennen kuin mitään "
 "kopioidaan."
 
-#: ../../source/mode_headless.rst:2607
+#: ../../source/mode_headless.rst:2613
 msgid "``--from <uri>``"
 msgstr "``--from <uri>``"
 
-#: ../../source/mode_headless.rst:2609
+#: ../../source/mode_headless.rst:2615
 msgid "base SQLite source (``sqlite:///<chemin>`` ou un simple chemin)"
 msgstr "lähde-SQLite-tietokanta (``sqlite:///<polku>`` tai pelkkä polku)"
 
-#: ../../source/mode_headless.rst:2610
+#: ../../source/mode_headless.rst:2616
 msgid "``--to <dsn>``"
 msgstr "``--to <dsn>``"
 
-#: ../../source/mode_headless.rst:2612
+#: ../../source/mode_headless.rst:2618
 msgid "DSN PostgreSQL de destination (``postgres://…``)"
 msgstr "kohde-PostgreSQL:n DSN (``postgres://…``)"
 
-#: ../../source/mode_headless.rst:2613
+#: ../../source/mode_headless.rst:2619
 msgid "``--tenant-id <n>``"
 msgstr "``--tenant-id <n>``"
 
-#: ../../source/mode_headless.rst:2615
+#: ../../source/mode_headless.rst:2621
 msgid ""
 "tenant de destination, un entier décimal positif (obligatoire sauf en "
 "``--dry-run`` ; un nom comme ``mon-tenant`` est refusé)"
@@ -5832,23 +5850,23 @@ msgstr ""
 "kohdetenant, positiivinen desimaalikokonaisluku (pakollinen paitsi "
 "``--dry-run``-tilassa; nimi kuten ``mon-tenant`` hylätään)"
 
-#: ../../source/mode_headless.rst:2617
+#: ../../source/mode_headless.rst:2623
 msgid "``--dry-run``"
 msgstr "``--dry-run``"
 
-#: ../../source/mode_headless.rst:2619
+#: ../../source/mode_headless.rst:2625
 msgid "compte ce qui serait copié sans rien écrire"
 msgstr "laskee, mitä kopioitaisiin, kirjoittamatta mitään"
 
-#: ../../source/mode_headless.rst:2620
+#: ../../source/mode_headless.rst:2626
 msgid "``--on-conflict <politique>``"
 msgstr "``--on-conflict <käytäntö>``"
 
-#: ../../source/mode_headless.rst:2621
+#: ../../source/mode_headless.rst:2627
 msgid "``\"\"``"
 msgstr "``\"\"``"
 
-#: ../../source/mode_headless.rst:2622
+#: ../../source/mode_headless.rst:2628
 msgid ""
 "``\"\"`` interrompt si le tenant a déjà des données ; ``skip`` fusionne "
 "(déduplication des positions par hash Zobrist)"
@@ -5856,7 +5874,7 @@ msgstr ""
 "``\"\"`` keskeyttää, jos tenantilla on jo tietoja; ``skip`` yhdistää "
 "(asemien deduplikointi Zobrist-hashin perusteella)"
 
-#: ../../source/mode_headless.rst:2627
+#: ../../source/mode_headless.rst:2633
 msgid ""
 "Ne sont pas migrés les états applicatifs : decks/cartes Anki, "
 "bibliothèque de filtres, historique de recherche et de commandes, et "
@@ -5869,11 +5887,11 @@ msgstr ""
 " määrän lopuksi. Virhe- ja blunder-kynnykset sen sijaan kopioidaan (katso"
 " :ref:`headless_sauvegarde`)."
 
-#: ../../source/mode_headless.rst:2636
+#: ../../source/mode_headless.rst:2642
 msgid "Le dispatcher générique ``call``"
 msgstr "Yleiskäyttöinen ``call``-välittäjä"
 
-#: ../../source/mode_headless.rst:2638
+#: ../../source/mode_headless.rst:2644
 msgid ""
 "En complément des sous-commandes historiques (:ref:`cli`), ``blunderdb "
 "call`` expose **toutes** les opérations de stockage directement, en "
@@ -5887,11 +5905,11 @@ msgstr ""
 " komennon ``POST /v1/<perhe>.<metodi>`` kanssa. Tämä on hyödyllistä "
 "skriptauksessa ja integraatiotesteissä."
 
-#: ../../source/mode_headless.rst:2676
+#: ../../source/mode_headless.rst:2682
 msgid "``sqlite``, ``postgres`` ou ``remote``"
 msgstr "``sqlite``, ``postgres`` tai ``remote``"
 
-#: ../../source/mode_headless.rst:2679
+#: ../../source/mode_headless.rst:2685
 msgid ""
 "chaîne de connexion du backend ; avec ``remote``, l'URL d'un démon "
 "``serve``"
@@ -5899,11 +5917,11 @@ msgstr ""
 "taustajärjestelmän yhteysmerkkijono; ``remote``-arvolla "
 "``serve``-palvelun URL"
 
-#: ../../source/mode_headless.rst:2681
+#: ../../source/mode_headless.rst:2687
 msgid "``--header \"Nom: valeur\"``"
 msgstr "``--header \"Nimi: arvo\"``"
 
-#: ../../source/mode_headless.rst:2683
+#: ../../source/mode_headless.rst:2689
 msgid ""
 "avec ``remote`` : en-tête envoyé au démon à chaque appel, par exemple le "
 "jeton du proxy (répétable)"
@@ -5911,15 +5929,15 @@ msgstr ""
 "``remote``-arvolla: otsake, joka lähetetään palvelulle jokaisessa "
 "kutsussa, esimerkiksi välityspalvelimen tunniste (toistettava)"
 
-#: ../../source/mode_headless.rst:2685
+#: ../../source/mode_headless.rst:2691
 msgid "``--timeout <durée>``"
 msgstr "``--timeout <kesto>``"
 
-#: ../../source/mode_headless.rst:2686
+#: ../../source/mode_headless.rst:2692
 msgid "``1m``"
 msgstr "``1m``"
 
-#: ../../source/mode_headless.rst:2687
+#: ../../source/mode_headless.rst:2693
 msgid ""
 "avec ``remote`` : délai de connexion et d'attente des en-têtes de la "
 "réponse du démon, puis d'un silence du corps (aucun octet reçu pendant "
@@ -5930,15 +5948,15 @@ msgstr ""
 "vastauksen otsakkeita, sitten vaikenevaa runkoa (ei yhtään tavua tänä "
 "aikana); ``0`` pitää oletusarvon, negatiivinen kesto poistaa kaiken rajan"
 
-#: ../../source/mode_headless.rst:2691
+#: ../../source/mode_headless.rst:2697
 msgid "``--scope <n>``"
 msgstr "``--scope <n>``"
 
-#: ../../source/mode_headless.rst:2692
+#: ../../source/mode_headless.rst:2698
 msgid "``1``"
 msgstr "``1``"
 
-#: ../../source/mode_headless.rst:2693
+#: ../../source/mode_headless.rst:2699
 msgid ""
 "tenant, un entier décimal positif (envoyé comme ``X-Tenant-ID`` ; un nom "
 "comme ``alice`` est refusé)"
@@ -5946,40 +5964,40 @@ msgstr ""
 "tenant, positiivinen desimaalikokonaisluku (lähetetään ``X-Tenant-"
 "ID``-otsakkeena; nimi kuten ``alice`` hylätään)"
 
-#: ../../source/mode_headless.rst:2695
+#: ../../source/mode_headless.rst:2701
 msgid "``--json <chaîne>``"
 msgstr "``--json <merkkijono>``"
 
-#: ../../source/mode_headless.rst:2696
+#: ../../source/mode_headless.rst:2702
 #, no-python-brace-format
 msgid "``{}``"
 msgstr "``{}``"
 
-#: ../../source/mode_headless.rst:2697
+#: ../../source/mode_headless.rst:2703
 msgid "corps de la requête au format JSON"
 msgstr "pyynnön runko JSON-muodossa"
 
-#: ../../source/mode_headless.rst:2698
+#: ../../source/mode_headless.rst:2704
 msgid "``--json-file <chemin>``"
 msgstr "``--json-file <polku>``"
 
-#: ../../source/mode_headless.rst:2700
+#: ../../source/mode_headless.rst:2706
 msgid "lit le corps de la requête depuis un fichier"
 msgstr "lukee pyynnön rungon tiedostosta"
 
-#: ../../source/mode_headless.rst:2701
+#: ../../source/mode_headless.rst:2707
 msgid "``--list``"
 msgstr "``--list``"
 
-#: ../../source/mode_headless.rst:2703
+#: ../../source/mode_headless.rst:2709
 msgid "affiche toutes les méthodes ``<famille>.<méthode>`` et quitte"
 msgstr "näyttää kaikki metodit ``<perhe>.<metodi>`` ja lopettaa"
 
-#: ../../source/mode_headless.rst:2704
+#: ../../source/mode_headless.rst:2710
 msgid "``--if-match <version>``"
 msgstr "``--if-match <version>``"
 
-#: ../../source/mode_headless.rst:2706
+#: ../../source/mode_headless.rst:2712
 msgid ""
 "version envoyée en ``If-Match``, exigée par les gestes de direction "
 "(:ref:`headless_direction_gestures`) et de transcription "
@@ -5989,7 +6007,7 @@ msgstr ""
 "johdon toiminnot (:ref:`headless_direction_gestures`) ja litteroinnin "
 "toiminnot (:ref:`headless_transcription`)"
 
-#: ../../source/mode_headless.rst:2710
+#: ../../source/mode_headless.rst:2716
 msgid ""
 "Avec ``--backend remote``, ``call`` ne lit aucune base : ses "
 "gestionnaires passent par l'API ``/v1`` du démon que nomme ``--dsn`` (une"
@@ -6019,7 +6037,7 @@ msgstr ""
 "vastaus tulostetaan sellaisenaan, ja ``call`` ilmoittaa siitä "
 "virhetulosteeseen."
 
-#: ../../source/mode_headless.rst:2722
+#: ../../source/mode_headless.rst:2728
 msgid ""
 "Une méthode dont le stockage n'a pas de route ``/v1`` (une transaction, "
 "un service de Direction, de Rencontre, de Duel, de table de match, de "
@@ -6038,7 +6056,7 @@ msgstr ""
 "``exports.json``, ``exports.plan``, myös inkrementaaliset): kutsu "
 "daemonia suoraan."
 
-#: ../../source/mode_headless.rst:2730
+#: ../../source/mode_headless.rst:2736
 msgid ""
 "``call`` sert les gestes de transcription sans drapeau : il travaille sur"
 " un fichier local, comme la CLI. Chaque appel est un processus neuf, donc"
@@ -6050,7 +6068,7 @@ msgstr ""
 "istuntonsa: ``sessionId`` voidaan jättää pois, eikä kumoamista voi tehdä "
 "kutsusta toiseen."
 
-#: ../../source/mode_headless.rst:2735
+#: ../../source/mode_headless.rst:2741
 #, no-python-brace-format
 msgid ""
 "La réponse JSON (ou le flux NDJSON pour les endpoints ``*.list``) est "
@@ -6072,11 +6090,11 @@ msgstr ""
 "``--if-match``-valitsimelle. ``call`` palvelee Direction-eleet ilman "
 "valitsinta, kuten CLI, koska se ajetaan paikallisesti."
 
-#: ../../source/mode_headless.rst:2747
+#: ../../source/mode_headless.rst:2753
 msgid "Outils pour un assistant IA (MCP)"
 msgstr "Työkalut tekoälyavustajalle (MCP)"
 
-#: ../../source/mode_headless.rst:2749
+#: ../../source/mode_headless.rst:2755
 msgid ""
 "blunderDB n'embarque aucun modèle de langage : il offre ses outils à "
 "l'assistant que vous utilisez déjà (Claude Code, Claude Desktop, un "
@@ -6088,31 +6106,31 @@ msgstr ""
 "Context Protocol* -protokollan kautta. Avustaja hakee, lukee ja selittää;"
 " blunderDB vastaa omilla luvuillaan."
 
-#: ../../source/mode_headless.rst:2754
+#: ../../source/mode_headless.rst:2760
 msgid "Les outils passent par les mêmes gestionnaires que ``/v1`` et ``call`` :"
 msgstr "Työkalut kulkevat samojen käsittelijöiden kautta kuin ``/v1`` ja ``call``:"
 
-#: ../../source/mode_headless.rst:2760
+#: ../../source/mode_headless.rst:2766
 msgid "Outil"
 msgstr "Työkalu"
 
-#: ../../source/mode_headless.rst:2761
+#: ../../source/mode_headless.rst:2767
 msgid "Ce qu'il rend"
 msgstr "Mitä se palauttaa"
 
-#: ../../source/mode_headless.rst:2762
+#: ../../source/mode_headless.rst:2768
 msgid "``database_overview``"
 msgstr "``database_overview``"
 
-#: ../../source/mode_headless.rst:2763
+#: ../../source/mode_headless.rst:2769
 msgid "comptes, période des matchs, version du schéma, joueurs fréquents"
 msgstr "lukumäärät, otteluiden ajanjakso, skeemaversio, usein esiintyvät pelaajat"
 
-#: ../../source/mode_headless.rst:2764
+#: ../../source/mode_headless.rst:2770
 msgid "``search_positions``"
 msgstr "``search_positions``"
 
-#: ../../source/mode_headless.rst:2765
+#: ../../source/mode_headless.rst:2771
 msgid ""
 "positions d'une recherche dans la grammaire de la barre de commande "
 "(décrite dans l'outil), avec sa forme canonique"
@@ -6120,11 +6138,11 @@ msgstr ""
 "komentorivin kieliopilla tehdyn haun asemat (kuvattu työkalussa) "
 "kanonisessa muodossaan"
 
-#: ../../source/mode_headless.rst:2767
+#: ../../source/mode_headless.rst:2773
 msgid "``search_comments``, ``position_comments``, ``saved_searches``"
 msgstr "``search_comments``, ``position_comments``, ``saved_searches``"
 
-#: ../../source/mode_headless.rst:2768
+#: ../../source/mode_headless.rst:2774
 msgid ""
 "commentaires contenant des mots ; tous les commentaires d'une position, "
 "chacun avec son auteur ; recherches enregistrées"
@@ -6132,11 +6150,11 @@ msgstr ""
 "tiettyjä sanoja sisältävät kommentit; position kaikki kommentit, kukin "
 "tekijänsä kanssa; tallennetut haut"
 
-#: ../../source/mode_headless.rst:2770
+#: ../../source/mode_headless.rst:2776
 msgid "``get_position``"
 msgstr "``get_position``"
 
-#: ../../source/mode_headless.rst:2771
+#: ../../source/mode_headless.rst:2777
 msgid ""
 "une position, son analyse (meilleurs coups ou videau), le coup joué et le"
 " commentaire"
@@ -6144,23 +6162,23 @@ msgstr ""
 "asema, sen analyysi (parhaat siirrot tai tuplaus), pelattu siirto ja "
 "kommentti"
 
-#: ../../source/mode_headless.rst:2773
+#: ../../source/mode_headless.rst:2779
 msgid "``explain_error``"
 msgstr "``explain_error``"
 
-#: ../../source/mode_headless.rst:2774
+#: ../../source/mode_headless.rst:2780
 msgid "le thème de l'erreur, son coût en millipoints et la meilleure décision"
 msgstr "virheen teema, sen hinta millipisteinä ja paras ratkaisu"
 
-#: ../../source/mode_headless.rst:2775
+#: ../../source/mode_headless.rst:2781
 msgid "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 msgstr "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 
-#: ../../source/mode_headless.rst:2777
+#: ../../source/mode_headless.rst:2783
 msgid "positions voisines ; lecture d'un XGID ; coups légaux ; EPC de course"
 msgstr "lähellä olevat asemat; XGID:n lukeminen; sallitut siirrot; kisan EPC"
 
-#: ../../source/mode_headless.rst:2778
+#: ../../source/mode_headless.rst:2784
 msgid ""
 "``list_players``, ``player_aliases``, ``player_stats``, "
 "``recurring_errors``, ``training_stats``, ``training_missed``"
@@ -6168,7 +6186,7 @@ msgstr ""
 "``list_players``, ``player_aliases``, ``player_stats``, "
 "``recurring_errors``, ``training_stats``, ``training_missed``"
 
-#: ../../source/mode_headless.rst:2780
+#: ../../source/mode_headless.rst:2786
 msgid ""
 "joueurs ; leurs alias et les graphies proposées ; PR global, pions, "
 "videau, par phase ; erreurs qui reviennent ; PR du quiz et rétention Anki"
@@ -6179,11 +6197,11 @@ msgstr ""
 "muistissapito todelliseen PR:ään verrattuna; tietovisassa epäonnistuneet "
 "asemat"
 
-#: ../../source/mode_headless.rst:2783
+#: ../../source/mode_headless.rst:2789
 msgid "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 msgstr "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 
-#: ../../source/mode_headless.rst:2784
+#: ../../source/mode_headless.rst:2790
 msgid ""
 "face-à-face de deux joueurs ; PR par fenêtre calendaire ; classement par "
 "PR"
@@ -6191,43 +6209,43 @@ msgstr ""
 "kahden pelaajan keskinäiset ottelut; PR kalenteri-ikkunoittain; ranking "
 "PR:n mukaan"
 
-#: ../../source/mode_headless.rst:2786
+#: ../../source/mode_headless.rst:2792
 msgid "``list_matches``, ``get_match``, ``list_tournaments``"
 msgstr "``list_matches``, ``get_match``, ``list_tournaments``"
 
-#: ../../source/mode_headless.rst:2787
+#: ../../source/mode_headless.rst:2793
 msgid "matchs, détail d'un match, tournois"
 msgstr "ottelut, yksittäisen ottelun tiedot, turnaukset"
 
-#: ../../source/mode_headless.rst:2788
+#: ../../source/mode_headless.rst:2794
 msgid "``list_collections``, ``collection_positions``, ``study_decks``"
 msgstr "``list_collections``, ``collection_positions``, ``study_decks``"
 
-#: ../../source/mode_headless.rst:2789
+#: ../../source/mode_headless.rst:2795
 msgid "collections et leurs positions ; paquets de révision"
 msgstr "kokoelmat ja niiden asemat; opiskelupakat"
 
-#: ../../source/mode_headless.rst:2790
+#: ../../source/mode_headless.rst:2796
 msgid "``list_lessons``, ``lesson``"
 msgstr "``list_lessons``, ``lesson``"
 
-#: ../../source/mode_headless.rst:2791
+#: ../../source/mode_headless.rst:2797
 msgid "leçons ; les étapes d'une leçon, dans l'ordre"
 msgstr "oppitunnit; oppitunnin vaiheet järjestyksessä"
 
-#: ../../source/mode_headless.rst:2792
+#: ../../source/mode_headless.rst:2798
 msgid "``quiz_draw``, ``quiz_grade``"
 msgstr "``quiz_draw``, ``quiz_grade``"
 
-#: ../../source/mode_headless.rst:2793
+#: ../../source/mode_headless.rst:2799
 msgid "tire une position sans sa réponse, puis note la réponse donnée"
 msgstr "arpoo aseman ilman vastausta ja arvioi sitten annetun vastauksen"
 
-#: ../../source/mode_headless.rst:2794
+#: ../../source/mode_headless.rst:2800
 msgid "``evaluate``"
 msgstr "``evaluate``"
 
-#: ../../source/mode_headless.rst:2795
+#: ../../source/mode_headless.rst:2801
 msgid ""
 "évaluation gammonNet d'une position donnée en texte, sans l'enregistrer :"
 " meilleurs coups ou décision de videau"
@@ -6235,42 +6253,42 @@ msgstr ""
 "tekstinä annetun aseman gammonNet-arvio tallentamatta sitä: parhaat "
 "siirrot tai tuplauspäätös"
 
-#: ../../source/mode_headless.rst:2797
+#: ../../source/mode_headless.rst:2803
 msgid "``anki_next``"
 msgstr "``anki_next``"
 
-#: ../../source/mode_headless.rst:2798
+#: ../../source/mode_headless.rst:2804
 msgid "la prochaine carte due d'un paquet de révision"
 msgstr "tarkistuspakan seuraava erääntynyt kortti"
 
-#: ../../source/mode_headless.rst:2799
+#: ../../source/mode_headless.rst:2805
 msgid "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 msgstr "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 
-#: ../../source/mode_headless.rst:2800
+#: ../../source/mode_headless.rst:2806
 msgid "transcriptions de matchs ; détail d'une transcription ; son texte ``.mat``"
 msgstr "ottelujen litteroinnit; yhden litteroinnin tiedot; sen ``.mat``-teksti"
 
-#: ../../source/mode_headless.rst:2802
+#: ../../source/mode_headless.rst:2808
 msgid "``direction_list``, ``direction_standings``, ``direction_season``"
 msgstr "``direction_list``, ``direction_standings``, ``direction_season``"
 
-#: ../../source/mode_headless.rst:2803
+#: ../../source/mode_headless.rst:2809
 msgid "tournois dirigés ; classement d'un tournoi ; classement de saison"
 msgstr "johdetut turnaukset; turnauksen sijoitukset; kauden sijoitus"
 
-#: ../../source/mode_headless.rst:2804
+#: ../../source/mode_headless.rst:2810
 msgid "``rollout``"
 msgstr "``rollout``"
 
-#: ../../source/mode_headless.rst:2805
+#: ../../source/mode_headless.rst:2811
 #, no-python-format
 msgid ""
 "rollout d'une position de la base : équité, intervalle à 95 % et JSD par "
 "candidat"
 msgstr "kirjaston aseman rollout: ekvity, 95 %:n väli ja JSD ehdokasta kohti"
 
-#: ../../source/mode_headless.rst:2807
+#: ../../source/mode_headless.rst:2813
 msgid ""
 "``club_matches``, ``club_match_positions``, ``club_comments``, "
 "``club_library``, ``club_library_positions``, ``club_ranking``"
@@ -6278,7 +6296,7 @@ msgstr ""
 "``club_matches``, ``club_match_positions``, ``club_comments``, "
 "``club_library``, ``club_library_positions``, ``club_ranking``"
 
-#: ../../source/mode_headless.rst:2809
+#: ../../source/mode_headless.rst:2815
 msgid ""
 "lectures à travers les tenants que liste le proxy "
 "(:ref:`headless_tenants_lus`) : matchs des élèves, positions d'un match "
@@ -6290,7 +6308,7 @@ msgstr ""
 "kirjoitetut kommentit, jaettu kirjasto, seuran ranking; ilman ``X-Read-"
 "Tenants``-otsaketta vain tämä tenantti"
 
-#: ../../source/mode_headless.rst:2814
+#: ../../source/mode_headless.rst:2820
 msgid ""
 "Seuls ces outils écrivent — ``save_position``, ``comment_position`` (qui "
 "signe de l'argument ``author``, sinon de l'en-tête ``X-User-Name``), "
@@ -6321,7 +6339,7 @@ msgstr ""
 "tarjolla argumentin ``store``, joka tallentaa rolloutin aseman analyysin "
 "viereen. Mikään työkalu ei poista mitään."
 
-#: ../../source/mode_headless.rst:2829
+#: ../../source/mode_headless.rst:2835
 msgid ""
 "**En local**, l'assistant lance ``blunderdb mcp`` sur un fichier (voir "
 ":ref:`cli`). Pour Claude Code :"
@@ -6329,7 +6347,7 @@ msgstr ""
 "**Paikallisesti** avustaja käynnistää komennon ``blunderdb mcp`` "
 "tiedostolle (ks. :ref:`cli`). Claude Codelle:"
 
-#: ../../source/mode_headless.rst:2836
+#: ../../source/mode_headless.rst:2842
 msgid ""
 "**Sur le démon**, les mêmes outils répondent en HTTP sur ``POST /mcp`` "
 "(transport *streamable HTTP*, sans session). Comme ``/v1``, ``/mcp`` "
@@ -6354,7 +6372,7 @@ msgstr ""
 "``/mcp``-pyynnön lisäksi, joka sen kuljettaa. Työkalukutsu maksaa siis "
 "useita pyyntöjä; mitään ei vapauteta."
 
-#: ../../source/mode_headless.rst:2847
+#: ../../source/mode_headless.rst:2853
 msgid ""
 "Comme ``call``, ``blunderdb mcp`` migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."

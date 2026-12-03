@@ -1829,7 +1829,7 @@
         "gameType": "Σχέδιο παιχνιδιού",
         "noGameTypes": "Δεν έχει υπολογιστεί σχέδιο παιχνιδιού. Η εντολή blunderdb repair τα υπολογίζει.",
         "gameType_race": "Κούρσα",
-        "gameType_bearin": "Μάζεμα υπό επαφή",
+        "gameType_bearin": "Μάζεμα ή βγάλσιμο απέναντι σε άγκυρα",
         "gameType_crunch": "Κατάρρευση",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-point",

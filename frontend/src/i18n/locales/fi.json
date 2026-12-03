@@ -1829,7 +1829,7 @@
         "gameType": "Pelisuunnitelma",
         "noGameTypes": "Pelisuunnitelmia ei ole laskettu. Komento blunderdb repair laskee ne.",
         "gameType_race": "Kilpajuoksu",
-        "gameType_bearin": "Kotiutus kontaktissa",
+        "gameType_bearin": "Kotiutus tai poisto ankkuria vastaan",
         "gameType_crunch": "Romahdus",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-point",

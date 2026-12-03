@@ -1829,7 +1829,7 @@
         "gameType": "Piano di gioco",
         "noGameTypes": "Nessun piano di gioco calcolato. Il comando blunderdb repair li calcola.",
         "gameType_race": "Corsa",
-        "gameType_bearin": "Rientro sotto contatto",
+        "gameType_bearin": "Rientro o uscita contro un ancoraggio",
         "gameType_crunch": "Crollo",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-point",

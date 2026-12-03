@@ -108,7 +108,7 @@ func defineSearchFlags(fs *flag.FlagSet) *searchFlags {
 		hasComment:        fs.Bool("has-comment", false, "Only positions carrying a comment (whatever its origin — yours or an imported note)"),
 		noComment:         fs.Bool("no-comment", false, "Only positions carrying no comment"),
 		phase:             fs.String("phase", "", "Only positions in these game phases, comma-separated: opening, middlegame, race, bearoff (derived label, see `blunderdb repair`)"),
-		gameType:          fs.String("game-type", "", "Only positions in these plans of play, comma-separated: race, bearin, crunch, backgame, acepoint, blitz, primevprime, mutualholding, holding, contact (derived label, see `blunderdb repair`)"),
+		gameType:          fs.String("game-type", "", "Only positions in these plans of play, comma-separated: race, bearin, crunch, backgame, mutualholding, holding, contact (derived label, see `blunderdb repair`; acepoint, blitz and primevprime are still accepted but no longer computed)"),
 		commentAuthor:     fs.String("comment-author", "", "Only positions carrying a comment signed by this author (whole name, any case)"),
 		commentOrigin:     fs.String("comment-origin", "", "Only positions carrying a comment from these origins, comma-separated: user, xg, gnubg, bgf, unknown"),
 		player:            fs.String("player", "", "Only matches this player sat in (case-insensitive, '*' as a wildcard); same as the pl\"…\" token"),

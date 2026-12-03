@@ -72,8 +72,9 @@ Recherche des positions dans la base selon des critères combinables.
 * ``--phase <p1,p2>`` — Uniquement les positions de ces phases de jeu :
   ``opening``, ``middlegame``, ``race``, ``bearoff`` (``ph:``).
 * ``--game-type <t1,t2>`` — Uniquement les positions de ces plans de jeu :
-  ``race``, ``bearin``, ``crunch``, ``backgame``, ``acepoint``, ``blitz``,
-  ``primevprime``, ``mutualholding``, ``holding``, ``contact`` (``gt:``).
+  ``race``, ``bearin``, ``crunch``, ``backgame``, ``mutualholding``,
+  ``holding``, ``contact`` (``gt:``). ``acepoint``, ``blitz`` et
+  ``primevprime`` restent acceptés mais ne sont plus calculés.
   Phase et plan sont des étiquettes dérivées du plateau, que
   ``blunderdb repair`` recalcule ; une valeur inconnue fait échouer la
   commande.

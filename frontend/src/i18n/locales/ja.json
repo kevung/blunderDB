@@ -1829,7 +1829,7 @@
         "gameType": "戦型",
         "noGameTypes": "戦型が計算されていません。blunderdb repair コマンドが計算します。",
         "gameType_race": "レース",
-        "gameType_bearin": "接触下のベアイン",
+        "gameType_bearin": "アンカーに対するベアイン・ベアオフ",
         "gameType_crunch": "クランチ",
         "gameType_backgame": "バックゲーム",
         "gameType_acepoint": "エースポイント",
