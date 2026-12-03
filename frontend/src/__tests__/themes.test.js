@@ -314,6 +314,18 @@ describe('graphiques de Stats : séries et paliers de niveau', () => {
             }
         });
 
+        // Sans teinte (Monochrome, Imprimable), seule la clarté sépare les séries ; ailleurs la teinte et le tireté le font.
+        test.runIf(['mono', 'print'].includes(name))(`${name} : les trois séries se distinguent (écart ≥ 1,2:1)`, () => {
+            const s = [theme.ui['--color-primary'], theme.ui['--color-series-2'], theme.ui['--color-series-3']];
+            for (const [i, j] of [
+                [0, 1],
+                [0, 2],
+                [1, 2]
+            ]) {
+                expect(contrast(s[i], s[j]), `${name} série ${i + 1}/${j + 1}`).toBeGreaterThanOrEqual(1.2);
+            }
+        });
+
         // Une bande est son palier à 10 % sur la surface (le texte des axes passe dessus), une
         // pastille de légende à 25 % (le texte courant passe dessus).
         test(`${name} : le texte tient 4,5:1 sur les bandes et les pastilles de niveau`, () => {

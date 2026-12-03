@@ -46,7 +46,9 @@ Néon est écarté.
    doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
    La marque tient 3:1 contre son liseré, et l'un des deux tient 3:1 contre chaque fond
    (fond, flèches claires et sombres, pions des deux couleurs).
-6. **Un jeton nouveau** va dans les huit thèmes, dans `UI_COLOR_TOKENS` et dans `tokens.css`
+6. **Ce qui sort de l'écran suit un thème clair fixe** (Référence), jamais le thème actif : le
+   tableau d'analyse copié dans le presse-papiers et son fond sont posés sur une page inconnue.
+7. **Un jeton nouveau** va dans les huit thèmes, dans `UI_COLOR_TOKENS` et dans `tokens.css`
    (le test l'exige), et ici avec son rôle.
 
 ## Jetons par rôle
@@ -180,14 +182,14 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-worse` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
 | `--color-player1` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-player2` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
-| `--color-series-2` | `#e65100` | `#e65100` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
-| `--color-series-3` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#8a8a8a` | `#0a5214` | `#777777` |
-| `--grade-1` | `#2e7d32` | `#2e7d32` | `#2e7d32` | `#3f9a45` | `#3f9a45` | `#e0e0e0` | `#2e7d32` | `#bdbdbd` |
-| `--grade-2` | `#64a032` | `#64a032` | `#64a032` | `#78b83e` | `#78b83e` | `#c4c4c4` | `#64a032` | `#a0a0a0` |
-| `--grade-3` | `#c8a01e` | `#c8a01e` | `#c8a01e` | `#d9b22c` | `#d9b22c` | `#a8a8a8` | `#c8a01e` | `#838383` |
-| `--grade-4` | `#e67814` | `#e67814` | `#e67814` | `#f08a2a` | `#f08a2a` | `#8c8c8c` | `#e67814` | `#666666` |
-| `--grade-5` | `#c83c1e` | `#c83c1e` | `#c83c1e` | `#e0502f` | `#e0502f` | `#707070` | `#c83c1e` | `#4a4a4a` |
-| `--grade-6` | `#b71c1c` | `#b71c1c` | `#b71c1c` | `#d03030` | `#d03030` | `#545454` | `#b71c1c` | `#2e2e2e` |
+| `--color-series-2` | `#e65100` | `#e65100` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#9e9e9e` | `#7a3300` | `#555555` |
+| `--color-series-3` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#787878` | `#0a5214` | `#777777` |
+| `--grade-1` | `#2e7d32` | `#2e7d32` | `#2e7d32` | `#3f9a45` | `#3f9a45` | `#545454` | `#2e7d32` | `#bdbdbd` |
+| `--grade-2` | `#64a032` | `#64a032` | `#64a032` | `#78b83e` | `#78b83e` | `#707070` | `#64a032` | `#a0a0a0` |
+| `--grade-3` | `#c8a01e` | `#c8a01e` | `#c8a01e` | `#d9b22c` | `#d9b22c` | `#8c8c8c` | `#c8a01e` | `#838383` |
+| `--grade-4` | `#e67814` | `#e67814` | `#e67814` | `#f08a2a` | `#f08a2a` | `#a8a8a8` | `#e67814` | `#666666` |
+| `--grade-5` | `#c83c1e` | `#c83c1e` | `#c83c1e` | `#e0502f` | `#e0502f` | `#c4c4c4` | `#c83c1e` | `#4a4a4a` |
+| `--grade-6` | `#b71c1c` | `#b71c1c` | `#b71c1c` | `#d03030` | `#d03030` | `#e0e0e0` | `#b71c1c` | `#2e2e2e` |
 | `--color-mark` | `#ffd54a` | `#ffd54a` | `#f5d77a` | `#ffd54a` | `#ffd54a` | `#f0f0f0` | `#ffd54a` | `#dddddd` |
 | `--color-on-mark` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` |
 | `--map-better` | `#4f8fd6` | `#4f8fd6` | `#5a86bf` | `#3676c5` | `#3676c5` | `#737373` | `#3675d4` | `#777777` |
@@ -259,8 +261,9 @@ du meilleur de la marque et de son liseré.
 | worse/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
 | player1/surface | 5.8 | 5.8 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
 | player2/surface | 5.1 | 5.1 | 5.1 | 8.0 | 8.3 | 8.7 | 9.1 | 7.5 |
-| series-2, series-3/surface | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 | ≥ 3 |
-| text-muted/bande, text/pastille de niveau | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 | ≥ 4,5 |
+| séries 2 et 3/surface (min) | 3.8 | 3.8 | 5.1 | 7.7 | 8.0 | 3.7 | 9.0 | 4.5 |
+| text-muted/bande de niveau à 10 % (min) | 4.8 | 5.0 | 4.9 | 5.2 | 5.6 | 5.2 | 8.7 | 8.1 |
+| text/pastille de niveau à 25 % (min) | 8.1 | 8.1 | 8.6 | 7.3 | 7.9 | 6.5 | 9.0 | 9.0 |
 | on-mark/mark | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 15.5 |
 | icon/surface | 9.7 | 8.9 | 8.0 | 9.1 | 10.0 | 9.7 | 21.0 | 12.6 |
 | icon/chrome | 8.9 | 8.1 | 7.5 | 8.7 | 9.7 | 9.4 | 17.9 | 12.6 |

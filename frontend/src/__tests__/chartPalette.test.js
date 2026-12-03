@@ -7,13 +7,13 @@ import { GRADE_BANDS } from '../components/stats/gradeBands.js';
 import { tokenAlpha } from '../utils/tokenColors.js';
 
 describe('les graphiques de Stats suivent le thème', () => {
-    test('la palette et l’encre du tableau changent avec le thème appliqué', () => {
+    test('la palette suit le thème appliqué, l’encre du tableau copié reste celle du thème clair', () => {
         applyThemeTokens('light');
         expect(get(chartPalette).primary).toBe(THEMES.light.ui['--color-primary']);
         applyThemeTokens('night');
         expect(get(chartPalette).primary).toBe(THEMES.night.ui['--color-primary']);
         expect(get(chartPalette).series2).toBe(THEMES.night.ui['--color-series-2']);
-        expect(INK.white).toBe(THEMES.night.ui['--color-surface']);
+        expect(INK.white).toBe(THEMES.light.ui['--color-surface']);
     });
 
     test('une bande de niveau est son jeton à faible alpha', () => {

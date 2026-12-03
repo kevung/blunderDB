@@ -52,8 +52,8 @@
                 tooltip: { mode: 'nearest', intersect: true }
             },
             scales: {
-                x: { grid: { color: pal.grid } },
-                y: { grid: { color: pal.grid }, beginAtZero: false }
+                x: { grid: { color: pal.grid }, ticks: { color: pal.textMuted } },
+                y: { grid: { color: pal.grid }, ticks: { color: pal.textMuted }, beginAtZero: false }
             }
         };
 

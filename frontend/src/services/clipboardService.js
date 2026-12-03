@@ -14,6 +14,7 @@ import { logger } from '../utils/logger.js';
 import { cubeDecision, cubeTurnability, isMoneyPosition } from '../utils/cubeDecision.js';
 import { cubeRows, cubeInfoRows, cubeFactRows, checkerRows } from '../utils/analysisRows.js';
 import { playedMovePredicate, playedCubeActionPredicate } from '../utils/playedMarks.js';
+import { THEMES } from '../utils/themes.js';
 import { STRIP, INK, splitWidth, paintTable } from '../utils/canvasTable.js';
 
 /** @typedef {{ xgid: string, analysisType: string, analysisEngineVersion: string, doublingCubeAnalysis: import('../../wailsjs/go/models.js').domain.DoublingCubeAnalysis, checkerAnalysis: { moves: import('../../wailsjs/go/models.js').domain.CheckerMove[] } }} PanelAnalysis */
@@ -333,7 +334,7 @@ export async function copyBoardWithAnalysisImage({ moves: only = [] } = {}) {
             if (!ctx) throw new Error('2D canvas context unavailable');
             ctx.scale(scale, scale);
 
-            ctx.fillStyle = '#f7f0e6';
+            ctx.fillStyle = THEMES.light.ui['--color-page'];
             ctx.fillRect(0, 0, svgWidth, totalHeight);
             ctx.drawImage(img, 0, 0, svgWidth, svgHeight);
             URL.revokeObjectURL(url);
