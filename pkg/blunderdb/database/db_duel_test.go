@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -188,10 +189,32 @@ func TestDuelFacade_MatchOrigin(t *testing.T) {
 	}
 }
 
+// noTempFile points the temporary directory at an empty one and returns the
+// check that nothing was made in it: a Duel without a library lives in memory
+// and writes no file, no directory, no database. Not parallel: it sets the
+// environment.
+func noTempFile(t *testing.T) func() {
+	t.Helper()
+	dir := t.TempDir()
+	for _, v := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(v, dir)
+	}
+	return func() {
+		t.Helper()
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatalf("read the temporary directory: %v", err)
+		}
+		for _, e := range entries {
+			t.Errorf("a Duel without a library made %s in the temporary directory", e.Name())
+		}
+	}
+}
+
 // With no library open, a game against the Bot is played all the same and
 // thrown away at its end; recording it is refused by name, never silently.
 func TestDuelFacade_WithoutLibrary(t *testing.T) {
-	t.Parallel()
+	check := noTempFile(t)
 	db := NewDatabase()
 	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "Kévin"}, {Kind: duel.SideBot, Level: "instant"}}
 
@@ -222,24 +245,55 @@ func TestDuelFacade_WithoutLibrary(t *testing.T) {
 		t.Fatalf("ForfeitDuel = %+v, %v; want it ended, nothing written", ended, err)
 	}
 
-	db.duelMu.Lock()
-	dir := db.duelScratchDir
-	db.duelMu.Unlock()
+	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true}); err != nil {
+		t.Fatalf("a second unrecorded Duel: %v", err)
+	}
+	check()
 	if err := db.Close(); err != nil {
 		t.Fatalf("Close: %v", err)
 	}
-	if _, err := os.Stat(dir); !os.IsNotExist(err) {
-		t.Fatalf("the scratch library outlives the handle: %s (%v)", dir, err)
+	db.duelMu.Lock()
+	scratch, board := db.duelScratch, db.duelBoard
+	db.duelMu.Unlock()
+	if scratch != nil || board != 0 {
+		t.Fatalf("the Duel without a library outlives Close: scratch %v, board %d", scratch != nil, board)
 	}
 	if _, err := db.ListDuels(); err == nil {
 		t.Fatalf("a closed handle lists no Duel")
+	}
+	check()
+}
+
+// Opening a library drops the Duel played without one: it is never carried
+// into the library, and the library's own Duels are what is listed.
+func TestDuelFacade_WithoutLibraryGoesWhenOneOpens(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "lib.db")
+	check := noTempFile(t)
+	db := NewDatabase()
+	t.Cleanup(func() { _ = db.Close() })
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true}); err != nil {
+		t.Fatalf("CreateDuel, no library: %v", err)
+	}
+	check()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatalf("SetupDatabase: %v", err)
+	}
+	db.duelMu.Lock()
+	scratch, board := db.duelScratch, db.duelBoard
+	db.duelMu.Unlock()
+	if scratch != nil || board != 0 {
+		t.Fatalf("the Duel without a library outlives the opening: scratch %v, board %d", scratch != nil, board)
+	}
+	if list, err := db.ListDuels(); err != nil || len(list) != 0 {
+		t.Fatalf("the library lists %+v, %v; want none", list, err)
 	}
 }
 
 // A money session stopped without a library keeps nothing: there is nowhere
 // to keep it.
 func TestDuelFacade_WithoutLibraryStopKeepsNothing(t *testing.T) {
-	t.Parallel()
+	check := noTempFile(t)
 	db := NewDatabase()
 	t.Cleanup(func() { _ = db.Close() })
 	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideExternal, Name: "B"}}
@@ -251,12 +305,13 @@ func TestDuelFacade_WithoutLibraryStopKeepsNothing(t *testing.T) {
 	if err != nil || stopped.State.Ended == nil || stopped.State.Ended.MatchID != 0 {
 		t.Fatalf("StopDuel keep = %+v, %v; want nothing written", stopped, err)
 	}
+	check()
 }
 
-// While a library is being opened, no scratch library is made: it would
-// outlive the switch beside the library coming in.
+// While a library is being opened, no Duel without a library is made: it
+// would outlive the switch beside the library coming in.
 func TestDuelFacade_NoScratchWhileReplacing(t *testing.T) {
-	t.Parallel()
+	check := noTempFile(t)
 	db := NewDatabase()
 	t.Cleanup(func() { _ = db.Close() })
 	if err := db.beginReplace(); err != nil {
@@ -265,13 +320,42 @@ func TestDuelFacade_NoScratchWhileReplacing(t *testing.T) {
 	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
 	_, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
 	db.endReplace()
-	if err == nil {
-		t.Fatalf("CreateDuel during a library switch succeeded")
+	if !errors.Is(err, errLibrarySwitching) {
+		t.Fatalf("CreateDuel during a library switch: %v, want errLibrarySwitching", err)
 	}
 	db.duelMu.Lock()
 	scratch := db.duelScratch
 	db.duelMu.Unlock()
 	if scratch != nil {
-		t.Fatalf("a scratch library was made during a library switch")
+		t.Fatalf("a Duel without a library was made during a library switch")
 	}
+	check()
+}
+
+// A gesture whose Service was dropped while it ran (forgetDuels) does not put
+// its Duel at the board: the id names a row of the store it was on, and a
+// later takeBoard would suspend the Duel of that id in the library now open.
+func TestDuelFacade_DroppedServiceLeavesTheBoard(t *testing.T) {
+	check := noTempFile(t)
+	db := NewDatabase()
+	t.Cleanup(func() { _ = db.Close() })
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	st, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
+	if err != nil {
+		t.Fatalf("CreateDuel, no library: %v", err)
+	}
+	db.duelMu.Lock()
+	svc := db.duelSvc
+	db.duelMu.Unlock()
+	db.forgetDuels()
+	if err := db.takeBoard(context.Background(), svc, st.State); err != nil {
+		t.Fatalf("takeBoard: %v", err)
+	}
+	db.duelMu.Lock()
+	board := db.duelBoard
+	db.duelMu.Unlock()
+	if board != 0 {
+		t.Fatalf("a dropped Service put Duel %d at the board", board)
+	}
+	check()
 }

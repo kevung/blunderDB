@@ -76,7 +76,7 @@ type Options struct {
 // that read a draft another one has since moved is refused with
 // storage.ErrConflict, and nothing of it is written.
 type Service struct {
-	store storage.Storage
+	store Store
 	opts  Options
 	locks duelLocks
 }
@@ -124,7 +124,7 @@ func (l *duelLocks) lock(scope string, id int64) func() {
 }
 
 // New returns a Service over store.
-func New(store storage.Storage, opts Options) *Service {
+func New(store Store, opts Options) *Service {
 	if opts.Sides == nil {
 		opts.Sides = Resolve
 	}
@@ -141,7 +141,7 @@ func New(store storage.Storage, opts Options) *Service {
 // handle with the same rows, ids and revisions (a vacuum by file swap): a Duel
 // in progress stays open, since that is in its row. The caller excludes every
 // other call for its duration, since store is read without a lock.
-func (s *Service) Rebind(store storage.Storage) {
+func (s *Service) Rebind(store Store) {
 	s.store = store
 }
 
