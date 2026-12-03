@@ -64,6 +64,7 @@
     import { registerKeys } from './services/keyDispatch.js';
     import { handleZoomKey } from './services/zoomKeys.js';
     import { initPageStep } from './services/pageStepSetting.js';
+    import { initDuelBoardSettings } from './services/duelBoardSettings.js';
     import { initRolloutChoice } from './services/rolloutService.js';
     import { resizable, clampPanelSize } from './utils/resizeHandle.js';
     import { initTabHeights, panelHeightValue, rememberPanelHeight } from './utils/tabHeights.js';
@@ -431,6 +432,7 @@
 
         initPanelPosition();
         initPageStep();
+        initDuelBoardSettings();
         initRolloutChoice();
         // Before any link into Stats: openStatsFor waits on the same promise.
         initStatsFilter();

@@ -34,6 +34,14 @@ export function GetCommentAuthor() {
   return window['go']['main']['Config']['GetCommentAuthor']();
 }
 
+export function GetDuelAnimation() {
+  return window['go']['main']['Config']['GetDuelAnimation']();
+}
+
+export function GetDuelClickValidate() {
+  return window['go']['main']['Config']['GetDuelClickValidate']();
+}
+
 export function GetDuelForm() {
   return window['go']['main']['Config']['GetDuelForm']();
 }
@@ -180,6 +188,14 @@ export function SaveCommentAuthor(arg1) {
 
 export function SaveConfig(arg1) {
   return window['go']['main']['Config']['SaveConfig'](arg1);
+}
+
+export function SaveDuelAnimation(arg1) {
+  return window['go']['main']['Config']['SaveDuelAnimation'](arg1);
+}
+
+export function SaveDuelClickValidate(arg1) {
+  return window['go']['main']['Config']['SaveDuelClickValidate'](arg1);
 }
 
 export function SaveDuelForm(arg1) {

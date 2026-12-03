@@ -20,6 +20,7 @@ function goStub() {
 import ConfigModal from '../components/ConfigModal.svelte';
 import { get } from 'svelte/store';
 import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.js';
+import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
 
 beforeEach(() => {
     window.go = goStub();
@@ -28,12 +29,12 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ConfigModal tabs', () => {
-    test('eleven tabs in a vertical tablist, each selectable', async () => {
+    test('twelve tabs in a vertical tablist, each selectable', async () => {
         const { container } = render(ConfigModal, { visible: true, onClose: () => {} });
         const list = container.ownerDocument.querySelector('[role="tablist"]');
         expect(must(list).getAttribute('aria-orientation')).toBe('vertical');
         const tabs = [...must(list).querySelectorAll('[role="tab"]')];
-        expect(tabs).toHaveLength(11);
+        expect(tabs).toHaveLength(12);
         expect(tabs[0].getAttribute('aria-selected')).toBe('true');
         await fireEvent.click(tabs[7]);
         expect(tabs[7].getAttribute('aria-selected')).toBe('true');
@@ -48,6 +49,22 @@ describe('ConfigModal tabs', () => {
         await fireEvent.change(select, { target: { value: '10%' } });
         expect(get(pageStepStore)).toBe('10%');
         pageStepStore.set(PAGE_STEP_DEFAULT);
+    });
+
+    test('the Duel tab sets the Bot’s speed and the background-click validation, off by default', async () => {
+        const { container, getByTestId } = render(ConfigModal, { visible: true, onClose: () => {} });
+        const tabs = [...must(container.ownerDocument.querySelector('[role="tablist"]')).querySelectorAll('[role="tab"]')];
+        await fireEvent.click(tabs[2]);
+        const speed = /** @type {HTMLSelectElement} */ (getByTestId('config-duel-animation'));
+        expect([...speed.options].map((o) => o.value)).toEqual(['off', 'fast', 'normal', 'slow']);
+        await fireEvent.change(speed, { target: { value: 'slow' } });
+        expect(get(duelAnimationStore)).toBe('slow');
+        const click = /** @type {HTMLInputElement} */ (getByTestId('config-duel-click-validate'));
+        expect(click.checked).toBe(false);
+        await fireEvent.click(click);
+        expect(get(duelClickValidateStore)).toBe(true);
+        duelAnimationStore.set('normal');
+        duelClickValidateStore.set(false);
     });
 });
 

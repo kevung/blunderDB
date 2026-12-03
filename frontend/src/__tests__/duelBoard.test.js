@@ -92,6 +92,20 @@ describe('boardPress', () => {
         expect(action.play.steps).toEqual([{ from: 8, to: 7, die: 1 }]);
         expect(boardPress(ctx(play), { kind: 'point', point: 1 })).toBeNull();
     });
+
+    test('the background validates a finished move only when the setting asks for it', () => {
+        let play = newPlay(opening, plays31);
+        // Unfinished: the background does nothing, setting or not.
+        expect(boardPress(ctx(play, { clickValidate: true }), { kind: 'none' })).toBeNull();
+        play = playClickedChecker(playClickedChecker(play, 8, [3, 1]), 6, [3, 1]);
+        expect(boardPress(ctx(play), { kind: 'none' })).toBeNull();
+        expect(boardPress(ctx(play), { kind: 'point', point: 13 })).toBeNull();
+        expect(boardPress(ctx(play, { clickValidate: true }), { kind: 'none' })).toEqual({ type: 'validate' });
+        // A point that moves nothing is background too; the cube and the outside are not.
+        expect(boardPress(ctx(play, { clickValidate: true }), { kind: 'point', point: 13 })).toEqual({ type: 'validate' });
+        expect(boardPress(ctx(play, { clickValidate: true }), { kind: 'cube' })).toBeNull();
+        expect(boardPress(ctx(play, { clickValidate: true }), { kind: 'outside' })).toBeNull();
+    });
 });
 
 describe('canValidateMove', () => {

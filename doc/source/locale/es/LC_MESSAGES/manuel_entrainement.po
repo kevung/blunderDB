@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:42+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1360,23 +1360,37 @@ msgstr ""
 "incluso con el botón de la barra de herramientas o ``P``; vuelve al salir"
 " del Duelo."
 
-#: ../../source/manuel_entrainement.rst:549
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
-"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
-"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
-"avant puis après. Par défaut « Normale », ou « Non » quand le système "
-"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
-"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
-" ceux où il a posé, jusqu'à votre geste suivant."
+"Le comportement du plateau ne fait pas partie de la partie : il se règle "
+"dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr ""
-"**Animación** (columna **Tiempo**): «Rápida», «Normal» o «Lenta» hacen "
-"deslizar las fichas del Bot; «No» muestra su movimiento en dos tiempos, "
-"antes y después. Por defecto «Normal», o «No» cuando el sistema pide "
-"reducir las animaciones. **Rastro**, marcado por defecto, rodea tras cada"
-" movimiento del Bot los puntos que dejó y marca con un anillo aquellos "
-"donde colocó, hasta su siguiente gesto."
+"El comportamiento del tablero no forma parte de la partida: se ajusta en "
+"la pestaña **Duelo** de la :ref:`configuración <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:553
+msgid ""
+"**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
+"pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
+"instant. Par défaut « Normale », ou « Non » quand le système demande de "
+"réduire les animations."
+msgstr ""
+"**Animación**: «Rápida», «Normal» o «Lenta» hacen deslizar las fichas del"
+" Bot; «No» coloca su jugada de una vez, con sus dados visibles un "
+"instante. Por defecto «Normal», o «No» cuando el sistema pide reducir las"
+" animaciones."
+
+#: ../../source/manuel_entrainement.rst:557
+msgid ""
+"**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
+"coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
+" que sur un pion à jouer."
+msgstr ""
+"**Validar con clic en el tablero**: desmarcada por defecto. Marcada, una "
+"jugada completa también se valida con un clic en el fondo del tablero, en"
+" cualquier sitio salvo sobre una ficha por jugar."
+
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1384,7 +1398,7 @@ msgstr ""
 "«Reanudar» reabre un Duelo suspendido en el mismo punto, con los mismos "
 "dados por venir; sus relojes estaban detenidos."
 
-#: ../../source/manuel_entrainement.rst:559
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1394,7 +1408,7 @@ msgstr ""
 "lleva, porque sus dados por venir no deben salir por ninguna vía antes "
 "del final. Un Duelo terminado se exporta como cualquier Match."
 
-#: ../../source/manuel_entrainement.rst:563
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1430,23 +1444,27 @@ msgstr ""
 "candidato. Solo quedan la Pila (``B``), el pipcount (``P``, salvo si está"
 " oculto para el Duelo) y la ayuda."
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
-"lance ; seul un clic sur le videau propose de doubler, et le plateau "
-"demande « Doubler » ou « Annuler ». Quand le videau n'est pas disponible,"
-" le lancer est automatique."
+"lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
+"Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand "
+"le videau n'est pas disponible, le lancer est automatique."
 msgstr ""
 "Antes de la tirada, un clic en el tablero, en los dados o en una ficha "
-"los lanza; solo un clic en el cubo propone doblar, y el tablero pregunta "
-"«Doblar» o «Cancelar». Cuando el cubo no está disponible, la tirada es "
-"automática."
+"los lanza; solo un clic en el cubo propone doblar: dos botones, «Doblar» "
+"y «Cancelar», aparecen sobre el tablero, sin ventana. Cuando el cubo no "
+"está disponible, la tirada es automática."
 
-#: ../../source/manuel_entrainement.rst:581
-msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
-msgstr "Ante un doble del Bot, el tablero pregunta «Aceptar» o «Rechazar»."
+#: ../../source/manuel_entrainement.rst:587
+msgid ""
+"Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
+"de même sur le plateau."
+msgstr ""
+"Ante un doble del Bot, los botones «Aceptar» y «Rechazar» aparecen "
+"igualmente sobre el tablero."
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1458,7 +1476,7 @@ msgstr ""
 "barra entra, un doble se juega en cuatro clics. Una ficha también puede "
 "arrastrarse hasta su destino. Solo pasan los pasos de una jugada legal."
 
-#: ../../source/manuel_entrainement.rst:586
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1468,7 +1486,7 @@ msgstr ""
 "y se vela a medias tras el primero. La jugada completa atenúa todos los "
 "dados, incluidos los que la regla no permite jugar."
 
-#: ../../source/manuel_entrainement.rst:589
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1480,17 +1498,19 @@ msgstr ""
 " las fichas jugadas (``RETROCESO`` también); sin ficha jugada, "
 "intercambia los dados (en un doble, no cambia nada)."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
-"Quand le coup est complet, un halo pulse autour des dés : il se valide "
-"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
-"reprend après."
+"Quand le coup est complet, un liseré fin entoure les dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
+"fond du plateau si le réglage le permet. Le liseré disparaît dès la "
+"validation. Rien ne se reprend après."
 msgstr ""
-"Cuando la jugada está completa, un halo late alrededor de los dados: se "
-"valida con un clic en los dados, con ``INTRO`` o con ``ESPACIO``. Después"
-" no se puede recuperar nada."
+"Cuando la jugada está completa, un contorno fino rodea los dados: se "
+"valida con un clic en los dados, con ``ENTRAR`` o con ``ESPACIO`` — o en "
+"el fondo del tablero si el ajuste lo permite. El contorno desaparece en "
+"cuanto se valida. Después no se puede deshacer nada."
 
-#: ../../source/manuel_entrainement.rst:595
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1505,7 +1525,7 @@ msgstr ""
 "llegada la que golpea. Un clic o una tecla termina el movimiento al "
 "instante."
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1519,7 +1539,7 @@ msgstr ""
 "turno, tras confirmación), abandonar el match, ponerlo en pausa, "
 "anularlo. Este menú no ofrece ni evaluación ni edición."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1537,7 +1557,7 @@ msgstr ""
 "el match, una reserva agotada equivale al abandono del match por ese "
 "jugador."
 
-#: ../../source/manuel_entrainement.rst:610
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1547,7 +1567,7 @@ msgstr ""
 "reanuda en el mismo punto. «Anular el match» lo descarta, tras "
 "confirmación: no se guarda nada."
 
-#: ../../source/manuel_entrainement.rst:613
+#: ../../source/manuel_entrainement.rst:622
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1555,7 +1575,7 @@ msgstr ""
 "Un doble clic fuera del tablero pone la posición en la Pila, o la retira,"
 " como ``B``; solo el marcador en la esquina del tablero lo muestra."
 
-#: ../../source/manuel_entrainement.rst:616
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1563,7 +1583,7 @@ msgstr ""
 "Cada decisión lleva su duración, con o sin control de tiempo. Un abandono"
 " no tiene duración registrada en el Match."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:628
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

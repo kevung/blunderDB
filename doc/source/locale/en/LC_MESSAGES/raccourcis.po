@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 14:00+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -899,11 +899,23 @@ msgstr "Click on the dice (move in progress)"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"Coup complet (un liseré fin entoure les dés) : le valider. Sinon : "
 "intervertir les dés restant à jouer."
 msgstr ""
-"Complete move (the dice are ringed by a halo): validate it. Otherwise: "
-"swap the dice still to be played."
+"Complete move (a thin outline surrounds the dice): validate it. "
+"Otherwise: swap the dice still to be played."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic sur le fond du plateau (coup complet)"
+msgstr "Click on the board's background (complete move)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider le coup, si le réglage *Valider par clic sur le plateau* est "
+"coché (Configuration, onglet Duel)."
+msgstr ""
+"Validate the move, if the *Validate by clicking the board* setting is "
+"checked (Settings, Duel tab)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
@@ -925,7 +937,7 @@ msgstr "Right-click outside the board, or outside its move"
 msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 msgstr "Open the Duel menu: Pile, resignation, suspension, stop."
 
-#: ../../source/raccourcis.rst:188
+#: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
 msgstr "View Tabs"
 
@@ -993,7 +1005,7 @@ msgstr "Double-click the tab"
 msgid "Renommer la vue."
 msgstr "Rename the view."
 
-#: ../../source/raccourcis.rst:206
+#: ../../source/raccourcis.rst:207
 msgid "Ligne de commande"
 msgstr "Command Line"
 
@@ -1039,7 +1051,7 @@ msgstr "Hide the list of suggested commands; a second ESC closes the command lin
 msgid "Exécuter la commande, l'inscrire dans l'historique et fermer la ligne."
 msgstr "Run the command, record it in the history and close the line."
 
-#: ../../source/raccourcis.rst:223
+#: ../../source/raccourcis.rst:224
 msgid "Historique de recherche"
 msgstr "Search History"
 
@@ -1059,7 +1071,7 @@ msgstr "Double-click"
 msgid "Exécuter la recherche."
 msgstr "Execute the search."
 
-#: ../../source/raccourcis.rst:236
+#: ../../source/raccourcis.rst:237
 msgid "Bibliothèque de filtres"
 msgstr "Filter Library"
 
@@ -1087,7 +1099,7 @@ msgstr "Click (on a pinned chip)"
 msgid "Exécuter la recherche du filtre épinglé."
 msgstr "Run the pinned filter's search."
 
-#: ../../source/raccourcis.rst:251
+#: ../../source/raccourcis.rst:252
 msgid "Panneau d'analyse"
 msgstr "Analysis Panel"
 
@@ -1187,7 +1199,7 @@ msgstr ""
 "selected, close the panel, except in front of the results of an ``ss`` "
 "search: go back from there to the collection or the match."
 
-#: ../../source/raccourcis.rst:272
+#: ../../source/raccourcis.rst:273
 msgid "Panneau Eval"
 msgstr "Eval Panel"
 
@@ -1209,7 +1221,7 @@ msgid ""
 "l'adversaire."
 msgstr "Play the best move of the selected roll and show the opponent's replies."
 
-#: ../../source/raccourcis.rst:292
+#: ../../source/raccourcis.rst:293
 msgid "Panneau des matchs"
 msgstr "Match Panel"
 
@@ -1314,7 +1326,7 @@ msgstr ""
 msgid "Vider la sélection de matchs, sinon désélectionner/fermer le panneau."
 msgstr "Clear the match selection, otherwise deselect/close the panel."
 
-#: ../../source/raccourcis.rst:316
+#: ../../source/raccourcis.rst:317
 msgid "Panneau Anki (répétition espacée)"
 msgstr "Anki panel (spaced repetition)"
 
@@ -1395,7 +1407,7 @@ msgstr ""
 msgid "Arrêter la révision et revenir à la liste des paquets (reprise possible)."
 msgstr "Stop the review and return to the deck list (can resume later)."
 
-#: ../../source/raccourcis.rst:336
+#: ../../source/raccourcis.rst:337
 msgid "Panneau des tournois"
 msgstr "Tournament Panel"
 
@@ -1455,11 +1467,11 @@ msgstr ""
 "clear the match selection, otherwise deselect the tournament, otherwise "
 "close the panel (one step at a time)."
 
-#: ../../source/raccourcis.rst:353
+#: ../../source/raccourcis.rst:354
 msgid "Page Direction"
 msgstr "Direction page"
 
-#: ../../source/raccourcis.rst:355
+#: ../../source/raccourcis.rst:356
 msgid ""
 "Sous la page Direction, *J*, *K*, *HAUT*, *BAS* et *ENTRÉE* vont à la "
 "file des propositions, sauf quand le focus est sur une case de la grille "
@@ -1574,7 +1586,7 @@ msgstr ""
 "drop act on the table of any competition; a swap with another competition"
 " names both in the confirmation."
 
-#: ../../source/raccourcis.rst:377
+#: ../../source/raccourcis.rst:378
 msgid "Panneau des collections"
 msgstr "Collection Panel"
 
@@ -1602,11 +1614,11 @@ msgstr ""
 "Go back to the collection list, otherwise deselect the collection, "
 "otherwise close the panel (one step at a time)."
 
-#: ../../source/raccourcis.rst:392
+#: ../../source/raccourcis.rst:393
 msgid "Panneau Transcription"
 msgstr "Transcription Panel"
 
-#: ../../source/raccourcis.rst:394
+#: ../../source/raccourcis.rst:395
 msgid ""
 "Le panneau prend ces touches lorsqu'il a le focus. Devant la liste des "
 "brouillons il en prend déjà quelques-unes, pour que reprendre le travail "
@@ -2194,7 +2206,7 @@ msgstr ""
 "the theatre, BACKSPACE clears the dice entered (:ref:`details "
 "<transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:456
+#: ../../source/raccourcis.rst:457
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2202,7 +2214,7 @@ msgstr ""
 "A roll that allows no play records the dance on its own, with no extra "
 "keystroke."
 
-#: ../../source/raccourcis.rst:459
+#: ../../source/raccourcis.rst:460
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2220,7 +2232,7 @@ msgstr ""
 "typed, *ALTGR* included on a keyboard that places them that way. Without "
 "a video, these keys keep their usual meaning."
 
-#: ../../source/raccourcis.rst:467
+#: ../../source/raccourcis.rst:468
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2229,7 +2241,7 @@ msgstr ""
 "A permanent indicator, above the triangle and on the theatre-mode bar, "
 "says the effect of ENTER and the digits at the moment. No key is blocked:"
 
-#: ../../source/raccourcis.rst:470
+#: ../../source/raccourcis.rst:471
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2243,7 +2255,7 @@ msgstr ""
 "played costs the two dice and nothing more, its validation being carried "
 "by the first key of the following turn."
 
-#: ../../source/raccourcis.rst:475
+#: ../../source/raccourcis.rst:476
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2255,7 +2267,7 @@ msgstr ""
 "retypes its roll in place and ENTER validates the correction, the cursor "
 "moving on to the next decision. End returns to Entry."
 
-#: ../../source/raccourcis.rst:480
+#: ../../source/raccourcis.rst:481
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2268,7 +2280,7 @@ msgstr ""
 "insertion opens a cell between its two neighbours, and the side is read "
 "from the column. Nothing is recorded before the validation."
 
-#: ../../source/raccourcis.rst:485
+#: ../../source/raccourcis.rst:486
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2280,7 +2292,7 @@ msgstr ""
 "in its turn instead of overwriting the one that follows. The end of the "
 "game or moving the cursor puts an end to it."
 
-#: ../../source/raccourcis.rst:490
+#: ../../source/raccourcis.rst:491
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2292,7 +2304,7 @@ msgstr ""
 " the document. The sentence clears itself and gives the place back to the"
 " expected action."
 
-#: ../../source/raccourcis.rst:495
+#: ../../source/raccourcis.rst:496
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2312,7 +2324,7 @@ msgstr ""
 " flagged “to review” until it is validated. Moving the cursor forward or "
 "back after changing something records the correction on the way."
 
-#: ../../source/raccourcis.rst:503
+#: ../../source/raccourcis.rst:504
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2338,7 +2350,7 @@ msgstr ""
 " a roll typed there is inserted for the side it was missing from. The "
 "undo stack lives in memory: it is lost when the draft is closed."
 
-#: ../../source/raccourcis.rst:514
+#: ../../source/raccourcis.rst:515
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2348,7 +2360,7 @@ msgstr ""
 "transcript and the draft bar — is described in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:521
+#: ../../source/raccourcis.rst:522
 msgid "Planche-contact"
 msgstr "Contact sheet"
 
@@ -2396,7 +2408,7 @@ msgstr "Open the position on the board and close the sheet."
 msgid "Refermer la planche."
 msgstr "Close the sheet."
 
-#: ../../source/raccourcis.rst:538
+#: ../../source/raccourcis.rst:539
 msgid "Planche de vérification (import de document)"
 msgstr "Verification sheet (document import)"
 
@@ -2520,7 +2532,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Open the help on these shortcuts, over the wizard."
 
-#: ../../source/raccourcis.rst:566
+#: ../../source/raccourcis.rst:567
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 

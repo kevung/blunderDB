@@ -254,17 +254,3 @@ export function frameAt(timeline, t) {
     }
     return { board: boards[0], movers: [], done: false };
 }
-
-/**
- * The points the Trace marks after the Bot's play: where its checkers left from, and where they
- * landed (a checker borne off marks no arrival). A point both left and reached is an arrival.
- *
- * @param {Step[]} steps
- * @returns {{ from: number[], to: number[] }}
- */
-export function traceOf(steps) {
-    const groups = checkerGroups(steps);
-    const to = [...new Set(groups.map((g) => g[g.length - 1].to).filter((p) => p !== OFF))];
-    const from = [...new Set(groups.map((g) => g[0].from))].filter((p) => !to.includes(p));
-    return { from, to };
-}

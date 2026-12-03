@@ -202,7 +202,9 @@ describe('DuelBoardPrompt', () => {
         const { getByTestId, component } = render(DuelBoardPrompt, { props: { anchor: { dx: 120, dy: -30 } } });
         await tick();
         const box = getByTestId('duel-board-prompt');
-        expect(box.classList.contains('centred')).toBe(true);
+        // Buttons on the board, no dialog: the question is the tooltip, not written text.
+        expect(box.getAttribute('title')).toBeTruthy();
+        expect(box.querySelector('.question')).toBeNull();
         expect(box.getAttribute('style')).toContain('calc(50% + 120px)');
         expect(box.getAttribute('style')).toContain('30px');
         expect(component).toBeDefined();
@@ -238,6 +240,22 @@ describe('DuelBoardPrompt', () => {
         expect(container.textContent?.trim()).toBe('');
         await fireEvent.click(halo);
         expect(PlayDuel).toHaveBeenCalledWith(4, 7, expect.objectContaining({ side: 0, kind: 'move' }));
+    });
+
+    test('the outline goes the moment the move is validated, before the Bot answers', async () => {
+        open({ side: 0, kind: 'move', position: opening });
+        quizPlayStore.set(newPlay(opening, plays));
+        /** @type {(v: any) => void} */
+        let answer = () => {};
+        vi.mocked(PlayDuel).mockReturnValueOnce(/** @type {any} */ (new Promise((resolve) => (answer = resolve))));
+        const { queryByTestId, getByTestId } = render(DuelBoardPrompt);
+        duelBoardPress({ kind: 'point', point: 8 });
+        duelBoardPress({ kind: 'point', point: 6 });
+        await tick();
+        await fireEvent.click(getByTestId('duel-dice-halo'));
+        await tick();
+        expect(queryByTestId('duel-dice-halo')).toBeNull();
+        answer(null);
     });
 });
 

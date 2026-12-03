@@ -15,7 +15,8 @@ import { orderedDice, playClickedChecker, diceClick, boardRightClick } from './b
 /**
  * The Duel as the board reads it.
  * The order of the dice is the play's own (`play.swapped`), as in every mode on the grammar.
- * @typedef {{ awaiting: any, human: number, animating: boolean, play: any, prompt: string|null }} DuelBoardContext
+ * `clickValidate`: a click on the board's background validates a finished move (Settings).
+ * @typedef {{ awaiting: any, human: number, animating: boolean, play: any, prompt: string|null, clickValidate?: boolean }} DuelBoardContext
  */
 
 /**
@@ -38,7 +39,8 @@ export function drawnDice(ctx) {
  * A left click on the board, as an action for the Duel to carry out, or null.
  * `roll`, `offerDouble` (asks the on-board confirmation), `swap` (the dice still to play change
  * places), `validate`, `play` (with the next quizPlay state). During the move the clicks follow
- * the grammar every mode shares (ADR-0086, services/boardMove.js).
+ * the grammar every mode shares (ADR-0086, services/boardMove.js); once the move is finished, a
+ * click that moves nothing validates it when the setting asks for it.
  * @param {DuelBoardContext} ctx
  * @param {BoardHit} hit
  * @returns {{ type: 'roll'|'offerDouble'|'swap'|'validate' } | { type: 'play', play: any } | null}
@@ -60,11 +62,12 @@ export function boardPress(ctx, hit) {
         const action = diceClick(ctx.play, drawnDice(ctx));
         return action ? { type: action } : null;
     }
+    const background = ctx.clickValidate && !!completedPlay(ctx.play) ? { type: /** @type {const} */ ('validate') } : null;
     if (hit.kind === 'point') {
         const next = playClickedChecker(ctx.play, hit.point, drawnDice(ctx));
-        return next === ctx.play ? null : { type: 'play', play: next };
+        return next === ctx.play ? background : { type: 'play', play: next };
     }
-    return null;
+    return hit.kind === 'none' ? background : null;
 }
 
 /**

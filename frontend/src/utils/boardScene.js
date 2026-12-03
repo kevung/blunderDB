@@ -713,43 +713,6 @@ export function drawFlyingCheckers(two, geom, cfg, movers) {
 }
 
 /**
- * The Trace of the Bot's last play: a thin outline along each point it left (display points), a
- * light ring on the top checker of each point it reached.
- *
- * @param {Surface} two
- * @param {BoardMetrics} geom
- * @param {BoardConfig} cfg
- * @param {BoardPosition} position the display position
- * @param {{ from: number[], to: number[] }} trace
- * @param {string} color
- */
-export function drawTrace(two, geom, cfg, position, trace, color) {
-    const cs = geom.checkerSize;
-    const step = cfg.checker.sizeFactor * cs;
-    const width = Math.max(cs * 0.05, 1.5);
-    for (const point of trace.from) {
-        const base = stackSlotCenter(geom, cfg, point, 0);
-        const fifth = stackSlotCenter(geom, cfg, point, 4);
-        if (!base || !fifth) continue;
-        const outline = two.makeRectangle(base.x, (base.y + fifth.y) / 2, step * 1.04, Math.abs(fifth.y - base.y) + step);
-        outline.fill = 'transparent';
-        outline.stroke = color;
-        outline.linewidth = width;
-        outline.opacity = 0.7;
-    }
-    for (const point of trace.to) {
-        const count = position.board.points[point]?.checkers ?? 0;
-        const top = stackSlotCenter(geom, cfg, point, Math.min(Math.max(count - 1, 0), 4));
-        if (!top) continue;
-        const ring = two.makeCircle(top.x, top.y, step * 0.32);
-        ring.fill = 'transparent';
-        ring.stroke = color;
-        ring.linewidth = width;
-        ring.opacity = 0.85;
-    }
-}
-
-/**
  * Arrow colours. `candidate`: a line of the analysis outside transcription. `record`: the move
  * written in a transcribed decision. `engine`: a line of the analysis the user points at while
  * transcribing, set apart from the record so the two cannot be mistaken. An illegal step is
