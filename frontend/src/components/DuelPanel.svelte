@@ -308,7 +308,6 @@
                         {:else}
                             <!-- Sans base, le match se joue sans s'enregistrer : la case le dit plutôt que d'échouer. -->
                             <label class="field" title={$t('duel.noDatabase')}><input type="checkbox" checked={false} disabled data-testid="duel-record" /> {$t('duel.record')}</label>
-                            <span class="hint" data-testid="duel-no-database">{$t('duel.noDatabase')}</span>
                         {/if}
                         <label class="field"><input type="checkbox" bind:checked={form.pipcount} data-testid="duel-pipcount" /> {$t('duel.pipcount')}</label>
                     </FormRow>
