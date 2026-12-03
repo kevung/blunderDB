@@ -1151,8 +1151,8 @@
     }
 
     .badge.warning {
-        background: var(--color-warning);
-        color: var(--color-surface);
+        background: transparent;
+        color: var(--color-warning);
         font-weight: 600;
     }
 

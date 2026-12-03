@@ -369,7 +369,7 @@ describe('direction de tournoi : épreuves, groupes et avertissements', () => {
     for (const [name, theme] of Object.entries(THEMES)) {
         test(`${name} : le liseré d'épreuve tient 3:1 et le texte 4,5:1 sur son lavis`, () => {
             for (const token of EVENTS) {
-                for (const ground of ['--color-surface', '--color-surface-alt']) {
+                for (const ground of ['--color-surface', '--color-surface-alt', '--color-page']) {
                     expect(contrast(theme.ui[token], theme.ui[ground]), `${name} ${token} sur ${ground}`).toBeGreaterThanOrEqual(3);
                     expect(contrast(theme.ui['--color-text'], mix(theme.ui[token], 15, theme.ui[ground])), `${name} ${token} lavis sur ${ground}`).toBeGreaterThanOrEqual(4.5);
                 }
@@ -397,9 +397,8 @@ describe('direction de tournoi : épreuves, groupes et avertissements', () => {
             );
         });
 
-        test(`${name} : l'avertissement tient 4,5:1 sur tous les fonds et sous le « ! » de l'épreuve`, () => {
+        test(`${name} : l'avertissement tient 4,5:1 sur tous les fonds (le « ! » de l'épreuve est posé en encre, sans aplat)`, () => {
             for (const ground of GROUND) expect(contrast(theme.ui['--color-warning'], theme.ui[ground]), `${name} warning sur ${ground}`).toBeGreaterThanOrEqual(4.5);
-            expect(contrast(theme.ui['--color-surface'], theme.ui['--color-warning'])).toBeGreaterThanOrEqual(4.5);
         });
     }
 });

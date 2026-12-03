@@ -485,7 +485,7 @@
     }
 
     .place.running .box {
-        stroke: var(--color-primary);
+        stroke: var(--color-text);
         stroke-width: 2;
     }
 
@@ -562,7 +562,7 @@
     }
 
     .cross td.running {
-        outline: 2px solid var(--color-primary);
+        outline: 2px solid var(--color-text);
         outline-offset: -2px;
     }
 

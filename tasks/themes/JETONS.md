@@ -354,8 +354,10 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    `--td-event-0..5` et `--group-color-1..6` / `--group-text` sont déclinés par thème (liseré et
    lavis d'épreuve, teinte de groupe sous son encre ; clarté seule en Monochrome et Imprimable).
    Cadre des cartes et pastilles flottantes : `--color-control-border` et `--shadow-elevated` ;
-   match lent, bandeau d'avertissements, « ! » d'épreuve, joueur ailleurs : `--color-warning`
-   (mot ou signe présent) ; bouton de résultat choisi : `--color-on-primary`.
+   match lent, bandeau d'avertissements, joueur ailleurs : `--color-warning` (mot présent) ;
+   « ! » d'épreuve : encre `--color-warning` semi-grasse, sans aplat ; place ou case « en cours » :
+   trait 2 px en `--color-text` (en alerte : `--color-danger`) ; bouton de résultat choisi :
+   `--color-on-primary`.
 8. **Plateau, palette persistée** — étendre `BOARD_COLOR_KEYS` (barre, numéros, contours,
    ombre) ; texte des compteurs sur pion (`#ffffff`/`#333333` en dur dans `drawCheckers`) ;
    liseré dérivé du fond réel.
