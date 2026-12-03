@@ -1,6 +1,9 @@
 package structure
 
-import "sort"
+import (
+	"math"
+	"sort"
+)
 
 // lightNumber cuts out the figures a cube prints light on its filled face:
 // the square b (in the pixels of g and ink) is filled when ink covers half
@@ -262,6 +265,12 @@ func discLight(g *raster, x, y int, rx, ry float64) (n *printedNumber, fill floa
 	for _, i := range figs {
 		c := comps[i]
 		n.x0, n.y0, n.x1, n.y1 = min(n.x0, c.x0), min(n.y0, c.y0), max(n.x1, c.x1), max(n.y1, c.y1)
+	}
+	// A figure is printed in the middle of the checker: light out toward
+	// its sides is paper seen past a disc found off its centre (the gaps
+	// either side of the stack read as "11").
+	if math.Abs(float64(n.x0-hx))/rx > 0.7 || math.Abs(float64(n.x1-1-hx))/rx > 0.7 {
+		return nil, 0
 	}
 	n.x0, n.y0, n.x1, n.y1 = n.x0+X0, n.y0+Y0, n.x1+X0, n.y1+Y0
 	n.h = n.y1 - n.y0
