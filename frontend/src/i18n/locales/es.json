@@ -1827,7 +1827,7 @@
         "gameType": "Plan de juego",
         "noGameTypes": "Ningún plan de juego calculado. El comando blunderdb repair los calcula.",
         "gameType_race": "Carrera",
-        "gameType_bearin": "Entrada bajo contacto",
+        "gameType_bearin": "Entrada o salida frente a un ancla",
         "gameType_crunch": "Colapso",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-point",

@@ -5304,7 +5304,7 @@ Options:
   -format string
     	Output format: table, json, xgid, arkid (default "table")
   -game-type blunderdb repair
-    	Only positions in these plans of play, comma-separated: race, bearin, crunch, backgame, acepoint, blitz, primevprime, mutualholding, holding, contact (derived label, see blunderdb repair)
+    	Only positions in these plans of play, comma-separated: race, bearin, crunch, backgame, mutualholding, holding, contact (derived label, see blunderdb repair; acepoint, blitz and primevprime are still accepted but no longer computed)
   -has-analysis
     	Only positions with analysis
   -has-comment

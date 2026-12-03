@@ -1827,7 +1827,7 @@
         "gameType": "Spielplan",
         "noGameTypes": "Kein Spielplan berechnet. Der Befehl blunderdb repair berechnet sie.",
         "gameType_race": "Rennen",
-        "gameType_bearin": "Einbringen unter Kontakt",
+        "gameType_bearin": "Einbringen oder Abtragen gegen einen Anker",
         "gameType_crunch": "Crunch",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-Point",

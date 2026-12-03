@@ -22,30 +22,13 @@ import "github.com/kevung/blunderdb/pkg/blunderdb/domain"
 // GameTypeRulesVersion names the calibration of the unsourced thresholds
 // below. It is bumped whenever one of them changes, so a label stored by an
 // older version can be told apart from one this version would produce.
-const GameTypeRulesVersion = "heuristique_v1"
+const GameTypeRulesVersion = "heuristique_v2"
 
 const (
 	// CrunchActiveCheckersMax is gnubg's CLASS_CRASHED threshold, SOURCED:
 	// "you have at most 6 checkers not on points 1 or 2" (Joseph Heled,
 	// on the bug-gnubg list).
 	CrunchActiveCheckersMax = 6
-
-	// BlitzHomePointsMin is how many home-board points the mover must have
-	// made for an attack to be called a blitz. CONVENTION: no published
-	// threshold exists. Three is the point from which the opponent's return
-	// from the bar starts to fail.
-	BlitzHomePointsMin = 3
-
-	// PrimeLengthMin is the length a blockade must reach to count as a prime
-	// in the prime-vs-prime rule. CONVENTION: the literature names four-,
-	// five- and six-primes without saying where the plan begins.
-	PrimeLengthMin = 4
-
-	// AcePointPipDeficitMin is how far behind in the race the mover must be
-	// for a lone ace-point anchor to be called an ace-point GAME rather than
-	// an anchor that happens to be deep. CONVENTION: P5 marks this threshold
-	// as one to calibrate.
-	AcePointPipDeficitMin = 20
 )
 
 // ClassifyGameType returns the plan of play of the side on roll.
@@ -96,29 +79,11 @@ func classifyForBlack(b *domain.Board) domain.GameType {
 		return domain.TypeBackgame
 	}
 
-	// R6 — ace-point game. SOURCED concept (USBGF); the race deficit is a
-	// convention. Holding the opponent's ace point while level or ahead is a
-	// deep anchor, not an ace-point game.
-	if anchorsIn(b, domain.Black, 19, 24) == 1 && anchorAt(b, domain.Black, 24) &&
-		pipOf(b, domain.Black)-pipOf(b, domain.White) >= AcePointPipDeficitMin {
-		return domain.TypeAcePoint
-	}
-
-	// R7 — blitz. SOURCED concept; both thresholds are conventions. The
-	// opponent must have something to answer: a checker on the bar, or a blot
-	// in the mover's home board about to be hit.
-	if homePointsMade(b, domain.Black) >= BlitzHomePointsMin &&
-		(b.Points[domain.WhiteBar].Checkers > 0 || blotsIn(b, domain.White, 1, 6) > 0) {
-		return domain.TypeBlitz
-	}
-
-	// R8 — prime vs prime. SOURCED concept (USBGF); the length is a
-	// convention. Both blockades must actually trap something, or two long
-	// walls facing nothing are just two long walls.
-	if longestPrime(b, domain.Black) >= PrimeLengthMin && longestPrime(b, domain.White) >= PrimeLengthMin &&
-		trapped(b, domain.White) && trapped(b, domain.Black) {
-		return domain.TypePrimeVsPrime
-	}
+	// Blitz, prime-vs-prime and ace-point game are not classified: measured
+	// against judged positions their rules were wrong two times in five or
+	// more (tasks/stats-plans-de-jeu/AUDIT.md), and a wrong name costs a study
+	// plan more than no name. Their tokens stay readable in saved filters; the
+	// positions they named classify as holding or contact.
 
 	// R9 — holding, and mutual holding. SOURCED concept; the span of what
 	// counts as a "high" anchor is P5's proposal (points 18..21 seen from the
@@ -192,15 +157,15 @@ func backmost(b *domain.Board, color int) int {
 }
 
 // activeCheckers counts a side's checkers outside its own points 1 and 2 —
-// gnubg's measure of how much freedom it has left. Borne-off checkers are not
-// counted: they are not on the board, and counting them would make a side that
-// bore off cleanly look crunched.
+// gnubg's measure of how much freedom it has left. Borne-off checkers count as
+// outside points 1 and 2, as in gnubg's rule: a side hit while bearing off has
+// not crashed, it has checkers safely home.
 func activeCheckers(b *domain.Board, color int) int {
 	low, high := 3, domain.NumPoints+1 // Black: everything but 1, 2 and off
 	if color == domain.White {
 		low, high = 0, domain.NumPoints-2
 	}
-	n := 0
+	n := b.Bearoff[color]
 	for i := low; i <= high; i++ {
 		if b.Points[i].Checkers > 0 && b.Points[i].Color == color {
 			n += b.Points[i].Checkers
@@ -221,90 +186,6 @@ func anchorsIn(b *domain.Board, color, from, to int) int {
 	return n
 }
 
-func anchorAt(b *domain.Board, color, point int) bool {
-	return b.Points[point].Color == color && b.Points[point].Checkers >= 2
-}
-
 func hasAnchorIn(b *domain.Board, color, from, to int) bool {
 	return anchorsIn(b, color, from, to) > 0
-}
-
-// homePointsMade counts the points a side has made in its own home board.
-func homePointsMade(b *domain.Board, color int) int {
-	if color == domain.Black {
-		return anchorsIn(b, color, 1, 6)
-	}
-	return anchorsIn(b, color, 19, 24)
-}
-
-// blotsIn counts a side's lone checkers in [from, to].
-func blotsIn(b *domain.Board, color, from, to int) int {
-	n := 0
-	for i := from; i <= to; i++ {
-		if b.Points[i].Color == color && b.Points[i].Checkers == 1 {
-			n++
-		}
-	}
-	return n
-}
-
-// longestPrime is the longest run of consecutive points a side holds.
-func longestPrime(b *domain.Board, color int) int {
-	best, run := 0, 0
-	for i := 1; i <= domain.NumPoints; i++ {
-		if b.Points[i].Color == color && b.Points[i].Checkers >= 2 {
-			run++
-			if run > best {
-				best = run
-			}
-		} else {
-			run = 0
-		}
-	}
-	return best
-}
-
-// trapped reports whether a side still has a checker behind the opponent's
-// blockade — on the bar, or on a point the opponent's rearmost blocking point
-// stands in front of.
-func trapped(b *domain.Board, color int) bool {
-	if color == domain.Black {
-		// Black is trapped by White's points ahead of Black's rearmost checker
-		// (White blocks from below on Black's axis).
-		back := backmost(b, domain.Black)
-		for i := back - 1; i >= 1; i-- {
-			if b.Points[i].Color == domain.White && b.Points[i].Checkers >= 2 {
-				return true
-			}
-		}
-		return false
-	}
-	back := backmost(b, domain.White)
-	for i := back + 1; i <= domain.NumPoints; i++ {
-		if b.Points[i].Color == domain.Black && b.Points[i].Checkers >= 2 {
-			return true
-		}
-	}
-	return false
-}
-
-// pipOf is the side's pip count, borne-off checkers excluded.
-func pipOf(b *domain.Board, color int) int {
-	pips := 0
-	if color == domain.Black {
-		pips += b.Points[domain.BlackBar].Checkers * 25
-		for i := 1; i <= domain.NumPoints; i++ {
-			if b.Points[i].Color == domain.Black {
-				pips += b.Points[i].Checkers * i
-			}
-		}
-		return pips
-	}
-	pips += b.Points[domain.WhiteBar].Checkers * 25
-	for i := 1; i <= domain.NumPoints; i++ {
-		if b.Points[i].Color == domain.White {
-			pips += b.Points[i].Checkers * (domain.NumPoints + 1 - i)
-		}
-	}
-	return pips
 }

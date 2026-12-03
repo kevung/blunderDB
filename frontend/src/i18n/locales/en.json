@@ -1827,7 +1827,7 @@
         "gameType": "Plan of play",
         "noGameTypes": "No plan of play computed. The blunderdb repair command computes them.",
         "gameType_race": "Race",
-        "gameType_bearin": "Bear-in under contact",
+        "gameType_bearin": "Bear-in or bear-off against an anchor",
         "gameType_crunch": "Crunch",
         "gameType_backgame": "Backgame",
         "gameType_acepoint": "Ace-point",
