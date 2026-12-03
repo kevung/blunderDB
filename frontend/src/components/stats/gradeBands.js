@@ -2,18 +2,24 @@
  * Backgammon skill-grade horizontal bands for progression charts.
  *
  * Thresholds follow XG / gnuBG PR conventions.
- * Colours are very low-alpha fills so they remain visible but non-invasive.
+ * Each band names a `--grade-N` token; the chart paints it at low alpha so it stays visible but
+ * non-invasive, and the legend pill at a higher one.
  */
+
+import { tokenAlpha } from '../../utils/tokenColors.js';
+
+/** The share of a band's colour painted behind a chart (the legend pill's 25 % is in its CSS). */
+export const BAND_ALPHA = 0.1;
 
 // `label` is the English name (test oracle); `key` the rendered i18n key
 // under `stats.grade.*`. Upper bounds are excluded: PR 4 is Advanced.
 export const GRADE_BANDS = [
-    { key: 'worldClass', label: 'World Class', min: 0, max: 2, color: 'rgba(46, 125, 50,  0.10)' },
-    { key: 'expert', label: 'Expert', min: 2, max: 4, color: 'rgba(100, 160, 50, 0.09)' },
-    { key: 'advanced', label: 'Advanced', min: 4, max: 6, color: 'rgba(200, 160, 30, 0.09)' },
-    { key: 'intermediate', label: 'Intermediate', min: 6, max: 9, color: 'rgba(230, 120, 20, 0.09)' },
-    { key: 'casual', label: 'Casual', min: 9, max: 12, color: 'rgba(200,  60, 30, 0.09)' },
-    { key: 'beginner', label: 'Beginner', min: 12, max: Infinity, color: 'rgba(183,  28, 28, 0.10)' }
+    { key: 'worldClass', label: 'World Class', min: 0, max: 2, token: '--grade-1' },
+    { key: 'expert', label: 'Expert', min: 2, max: 4, token: '--grade-2' },
+    { key: 'advanced', label: 'Advanced', min: 4, max: 6, token: '--grade-3' },
+    { key: 'intermediate', label: 'Intermediate', min: 6, max: 9, token: '--grade-4' },
+    { key: 'casual', label: 'Casual', min: 9, max: 12, token: '--grade-5' },
+    { key: 'beginner', label: 'Beginner', min: 12, max: Infinity, token: '--grade-6' }
 ];
 
 /**
@@ -74,7 +80,7 @@ export function makeGradeBandPlugin(bands) {
                 const drawBot = Math.min(bottom, Math.max(pxTop, pxBot));
                 if (drawBot <= drawTop) continue; // band off-screen
 
-                ctx.fillStyle = band.color;
+                ctx.fillStyle = tokenAlpha(band.token, BAND_ALPHA);
                 ctx.fillRect(left, drawTop, width, drawBot - drawTop);
             }
 

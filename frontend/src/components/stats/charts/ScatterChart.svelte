@@ -1,6 +1,6 @@
 <script>
     import { loadChart } from './chartjs.js';
-    import { GRIDLINE } from './palette.js';
+    import { chartPalette } from './palette.js';
 
     /**
      * @typedef {Object} ScatterChartProps
@@ -42,7 +42,9 @@
         }
 
         // Read inside the effect: a top-level `const` would freeze the first `datasets`.
+        const pal = $chartPalette;
         const baseOptions = {
+            color: pal.textMuted,
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -50,8 +52,8 @@
                 tooltip: { mode: 'nearest', intersect: true }
             },
             scales: {
-                x: { grid: { color: GRIDLINE } },
-                y: { grid: { color: GRIDLINE }, beginAtZero: false }
+                x: { grid: { color: pal.grid }, ticks: { color: pal.textMuted } },
+                y: { grid: { color: pal.grid }, ticks: { color: pal.textMuted }, beginAtZero: false }
             }
         };
 

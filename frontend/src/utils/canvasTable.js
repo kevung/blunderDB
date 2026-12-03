@@ -1,10 +1,38 @@
 // canvasTable.js — a generic {header?, rows} table rasterizer for a 2D canvas (widths, borders,
 // zebra, section rules); knows nothing of backgammon. Caller: clipboardService's paintAnalysisStrip.
+import { THEMES } from './themes.js';
+
 /** @typedef {{ label: string, cells: (string | null)[], highlight?: boolean, bold?: boolean }} PaintRow */
 /** @typedef {{ bg?: string, bold?: boolean, align?: CanvasTextAlign }} CellStyle */
 
 const STRIP = { rowHeight: 18, padding: 10, cellPad: 4, font: '12px monospace', headerFont: 'bold 12px monospace' };
-const INK = { border: '#ddd', section: '#ccc', header: '#f2f2f2', white: '#ffffff', even: '#fdfdfd', played: '#fff3cd' };
+
+// What leaves the screen (the strip copied to the clipboard) follows a fixed light theme, not the
+// active one: it is pasted on a page of unknown ground.
+const PAPER = THEMES.light.ui;
+const INK = {
+    get border() {
+        return PAPER['--color-border'];
+    },
+    get section() {
+        return PAPER['--color-control-border'];
+    },
+    get header() {
+        return PAPER['--color-chrome'];
+    },
+    get white() {
+        return PAPER['--color-surface'];
+    },
+    get even() {
+        return PAPER['--color-surface-alt'];
+    },
+    get played() {
+        return PAPER['--color-played'];
+    },
+    get text() {
+        return PAPER['--color-text'];
+    }
+};
 
 // splitWidth cuts a width into columns by fraction; the last column absorbs
 // the rounding so the table ends exactly on its right edge.
@@ -34,7 +62,7 @@ function paintCell(ctx, x, y, w, text, { bg = INK.white, bold = false, align = '
     ctx.strokeStyle = INK.border;
     ctx.lineWidth = 0.5;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = INK.text;
     ctx.font = bold ? STRIP.headerFont : STRIP.font;
     ctx.textBaseline = 'middle';
     ctx.textAlign = align;

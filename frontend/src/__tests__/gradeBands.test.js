@@ -30,10 +30,9 @@ describe('GRADE_BANDS', () => {
         }
     });
 
-    test('each band has a color string', () => {
+    test('each band names a --grade-N token', () => {
         for (const band of GRADE_BANDS) {
-            expect(typeof band.color).toBe('string');
-            expect(band.color.length).toBeGreaterThan(0);
+            expect(band.token).toMatch(/^--grade-[1-6]$/);
         }
     });
 });

@@ -278,7 +278,7 @@
         color: var(--color-text-muted);
     }
     .count-error {
-        color: var(--color-danger, #c0392b);
+        color: var(--color-danger);
         cursor: help;
     }
     .empty,
