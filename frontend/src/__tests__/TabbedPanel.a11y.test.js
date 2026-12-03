@@ -48,14 +48,14 @@ afterEach(() => {
 });
 
 describe('TabbedPanel — l’ordre par défaut', () => {
-    // L'onglet Entraînement prend place entre Eval et Anki : l'ordre est celui
-    // de « calculer / retenir » (ADR-0040 règle 1), et c'est un critère
-    // d'acceptation de #320, pas une préférence de rangement.
-    test('Entraînement est entre Eval et Anki, et visible par défaut', () => {
+    // L'ordre suit « calculer / retenir » (ADR-0040 règle 1) : Eval, puis la
+    // Référence qui sert à juger l'évaluation, puis Entraînement et Anki.
+    test('Entraînement suit Eval et Référence, précède Anki, et est visible par défaut', () => {
         const { container } = mount();
         const ids = [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.getAttribute('data-testid'));
         expect(ids).toContain('tab-training');
-        expect(ids.indexOf('tab-training')).toBe(ids.indexOf('tab-eval') + 1);
+        expect(ids.indexOf('tab-reference')).toBe(ids.indexOf('tab-eval') + 1);
+        expect(ids.indexOf('tab-training')).toBe(ids.indexOf('tab-reference') + 1);
         expect(ids.indexOf('tab-anki')).toBe(ids.indexOf('tab-training') + 1);
     });
 });
