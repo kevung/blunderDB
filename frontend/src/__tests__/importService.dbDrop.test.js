@@ -73,9 +73,10 @@ describe('handleDbFileDrop', () => {
             expect(m).not.toBeNull();
             return m;
         });
-        expect(must(message).message).toContain('autre.db');
-        expect(must(message).choices.map((c) => c.label)).toEqual(['Ouvrir', 'Fusionner']);
-        expect(must(message).cancelLabel).toBe('Annuler');
+        const modal = /** @type {any} */ (must(message));
+        expect(modal.message).toContain('autre.db');
+        expect(modal.choices.map((/** @type {{label: string}} */ c) => c.label)).toEqual(['Ouvrir', 'Fusionner']);
+        expect(modal.cancelLabel).toBe('Annuler');
         resolveConfirm('open');
         await done;
         expect(openDatabaseByPath).toHaveBeenCalledWith('/x/autre.db');

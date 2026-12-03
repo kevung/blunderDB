@@ -23,7 +23,7 @@ if (import.meta.env.DEV) {
 // onMount applies the language whatever happens here.
 await startupLanguage(() => GetLanguage());
 
-const app = mount(App, { target: document.getElementById('app') });
+const app = mount(App, { target: /** @type {HTMLElement} */ (document.getElementById('app')) });
 markStartup('mounted');
 
 export default app;

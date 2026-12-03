@@ -50,7 +50,16 @@
     /** @param {number | undefined} d */
     const deltaCell = (d) => (d === undefined ? '' : `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(3)}`);
 
-    let block = $derived(checkerRows(moves, { t: $t, isPlayedMove, showProvenance, baseline, isMoney, projection }));
+    let block = $derived(
+        checkerRows(moves, {
+            t: $t,
+            isPlayedMove: /** @type {(move: any) => boolean} */ (isPlayedMove),
+            showProvenance,
+            baseline,
+            isMoney,
+            projection: /** @type {'judge' | 'identify'} */ (projection)
+        })
+    );
 
     // Each engine of the table writes its hits or never does: a row's play is replayed in its
     // engine's dialect.
@@ -64,12 +73,14 @@
     const spread = (v) => (Number.isFinite(v) ? v.toFixed(3) : '');
 
     /** The cell: equity ± its 95 % half-width, in the scale of the equity column (ADR-0019). */
+    /** @param {any} entry */
     function rolloutCell(entry) {
         if (!entry) return '';
         return `${formatEquity(entry.candidate.equity) ?? ''} ±${spread(entry.candidate.ci95)}`;
     }
 
     /** What the cell's tooltip says: the figures, then the Configuration they came from. */
+    /** @param {any} entry */
     function rolloutTitle(entry) {
         if (!entry) return undefined;
         const c = entry.candidate;
@@ -102,6 +113,7 @@
 
     // The equity column never carried an indicator (it is the default sort,
     // and the arrow would sit on it at every opening); the others do.
+    /** @param {string} column */
     function getSortIndicator(column) {
         if (column === 'equity' || sortColumn !== column) return '';
         return sortDirection === 'asc' ? ' ▲' : ' ▼';

@@ -27,25 +27,30 @@ func (s *analysisStore) BackfillBestMove(ctx context.Context) (int, error) {
 			return done, err
 		}
 		raw := map[int64][]byte{}
-		var ids []int64
-		rows, err := s.db.QueryContext(ctx,
-			`SELECT id, data FROM analysis WHERE best_move IS NULL AND id > ? ORDER BY id LIMIT ?`, last, bestMoveBatch)
-		if err != nil {
-			return done, fmt.Errorf("sqlite: read analyses to derive the best move: %w", err)
-		}
-		for rows.Next() {
-			var id int64
-			var data []byte
-			if err := rows.Scan(&id, &data); err != nil {
-				rows.Close()
-				return done, fmt.Errorf("sqlite: scan analysis to derive the best move: %w", err)
+		ids, err := func() ([]int64, error) {
+			rows, err := s.db.QueryContext(ctx,
+				`SELECT id, data FROM analysis WHERE best_move IS NULL AND id > ? ORDER BY id LIMIT ?`, last, bestMoveBatch)
+			if err != nil {
+				return nil, fmt.Errorf("sqlite: read analyses to derive the best move: %w", err)
 			}
-			raw[id] = data
-			ids = append(ids, id)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return done, fmt.Errorf("sqlite: read analyses to derive the best move: %w", err)
+			defer rows.Close()
+			var ids []int64
+			for rows.Next() {
+				var id int64
+				var data []byte
+				if err := rows.Scan(&id, &data); err != nil {
+					return nil, fmt.Errorf("sqlite: scan analysis to derive the best move: %w", err)
+				}
+				raw[id] = data
+				ids = append(ids, id)
+			}
+			if err := rows.Err(); err != nil {
+				return nil, fmt.Errorf("sqlite: read analyses to derive the best move: %w", err)
+			}
+			return ids, nil
+		}()
+		if err != nil {
+			return done, err
 		}
 		if len(ids) == 0 {
 			break
