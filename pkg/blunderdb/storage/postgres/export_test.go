@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 )
@@ -19,4 +20,15 @@ func BackfillAnalysisBestMove(ctx context.Context, s *Storage, batch, maxBatches
 	bestMoveBatch = batch
 	defer func() { bestMoveBatch = was }()
 	return backfillAnalysisBestMove(ctx, s.pool, maxBatches)
+}
+
+// ErrUnforcedLockTimeout is the error of a pass whose table stayed busy.
+var ErrUnforcedLockTimeout = errUnforcedLockTimeout
+
+// SetGameTypeListPace sets how often, and how far apart, the relabelling
+// tries its tenant listing behind a busy table; the returned func restores it.
+func SetGameTypeListPace(attempts int, backoff time.Duration) func() {
+	a, b := gameTypeListAttempts, gameTypeListBackoff
+	gameTypeListAttempts, gameTypeListBackoff = attempts, backoff
+	return func() { gameTypeListAttempts, gameTypeListBackoff = a, b }
 }

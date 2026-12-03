@@ -36,11 +36,15 @@ const gameTypePendingKey = "game_type_relabel_pending"
 const gameTypeListLockTimeout = "20ms"
 
 // gameTypeListAttempts and gameTypeListBackoff pace the listing's retries
-// behind a busy table: about two minutes in all. Variables for the tests.
+// behind a busy table: backoffs doubling from 50 ms, capped at 20 s, about
+// 65 s of waiting over the attempts. Variables for the tests.
 var (
 	gameTypeListAttempts = 12
 	gameTypeListBackoff  = 50 * time.Millisecond
 )
+
+// gameTypeListLockKey serializes the tenant listings of concurrent passes.
+const gameTypeListLockKey int64 = 0x5f67616d65747970 // "_gametyp"
 
 // gameTypeLogEvery is how many lots pass between two progress lines.
 const gameTypeLogEvery = 200
@@ -183,6 +187,25 @@ func listGameTypeTenants(ctx context.Context, conn beginner) ([]int64, error) {
 		return nil, fmt.Errorf("postgres: begin: %w", err)
 	}
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+	// Two passes of one start (the statistics fill and the deferred
+	// backfills) may both find no cursor: the second to list waits for the
+	// first, then takes its cursor, or finds the rules already recorded,
+	// instead of starting the library over.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, gameTypeListLockKey); err != nil {
+		return nil, fmt.Errorf("postgres: serialize the tenant listing: %w", err)
+	}
+	if stale, err := sqlshared.GameTypesStale(ctx, shared{tx}); err != nil || !stale {
+		return nil, err
+	}
+	var raw string
+	switch err := tx.QueryRow(ctx, `SELECT value FROM metadata WHERE key = $1`, gameTypePendingKey).Scan(&raw); {
+	case err == nil:
+		if cur, perr := parseGameTypeCursor(raw); perr == nil && cur.rules == engine.GameTypeRulesVersion {
+			return cur.tenants, nil
+		}
+	case !errors.Is(err, pgx.ErrNoRows):
+		return nil, fmt.Errorf("postgres: read %s: %w", gameTypePendingKey, err)
+	}
 	forced, blind, err := rlsBinding(ctx, tx, "position")
 	if err != nil {
 		return nil, err
@@ -333,13 +356,15 @@ func commitGameTypeLot(ctx context.Context, tx pgx.Tx) error {
 }
 
 // relabelGameTypeRange relabels the tenant's positions past after, up to
-// sqlshared.GameTypeLot of them, and returns the last id read. The xmin read
-// guards the write: a row another transaction rewrote since carries the
-// labels its writer gave it.
+// sqlshared.GameTypeLot of them, and returns the last id read. The write is
+// guarded by what the labels are computed from, state and player on roll: a
+// row whose other columns a writer changed meanwhile (is_cube_response,
+// flagged, multi_played…) is still relabelled once that writer commits, and
+// only a row whose state changed keeps the labels its writer gave it.
 func relabelGameTypeRange(ctx context.Context, tx pgx.Tx, tenant, after int64) (gameTypeLot, int64, error) {
 	lot := gameTypeLot{tenant: tenant}
 	rows, err := tx.Query(ctx,
-		`SELECT id, xmin::text, state, player_on_roll, game_phase, game_type FROM position
+		`SELECT id, state, player_on_roll, game_phase, game_type FROM position
 		  WHERE tenant_id = $1 AND id > $2 ORDER BY tenant_id, id LIMIT $3`,
 		tenant, after, sqlshared.GameTypeLot)
 	if err != nil {
@@ -347,15 +372,15 @@ func relabelGameTypeRange(ctx context.Context, tx pgx.Tx, tenant, after int64) (
 	}
 	var last int64
 	var ids []int64
-	var xs []string
+	var states [][]byte
+	var onRolls []*int64
 	var phases, types []int32
 	for rows.Next() {
 		var id int64
-		var x string
 		var state []byte
 		var onRoll *int64
 		var storedPhase, storedType int64
-		if err := rows.Scan(&id, &x, &state, &onRoll, &storedPhase, &storedType); err != nil {
+		if err := rows.Scan(&id, &state, &onRoll, &storedPhase, &storedType); err != nil {
 			rows.Close()
 			return lot, 0, fmt.Errorf("postgres: scan a position to relabel: %w", err)
 		}
@@ -363,7 +388,7 @@ func relabelGameTypeRange(ctx context.Context, tx pgx.Tx, tenant, after int64) (
 		last = id
 		phase, gt := sqlshared.GameTypeLabels(string(state), onRoll)
 		if int64(phase) != storedPhase || int64(gt) != storedType {
-			ids, xs = append(ids, id), append(xs, x)
+			ids, states, onRolls = append(ids, id), append(states, state), append(onRolls, onRoll)
 			phases, types = append(phases, int32(phase)), append(types, int32(gt))
 		}
 	}
@@ -378,9 +403,10 @@ func relabelGameTypeRange(ctx context.Context, tx pgx.Tx, tenant, after int64) (
 	// same rows lock them in one order instead of deadlocking.
 	tag, err := tx.Exec(ctx,
 		`UPDATE position p SET game_phase = v.ph, game_type = v.gt
-		   FROM unnest($2::bigint[], $3::text[], $4::int[], $5::int[]) AS v(id, x, ph, gt)
-		  WHERE p.tenant_id = $1 AND p.id = v.id AND p.xmin = v.x::xid`,
-		tenant, ids, xs, phases, types)
+		   FROM unnest($2::bigint[], $3::bytea[], $4::bigint[], $5::int[], $6::int[]) AS v(id, st, on_roll, ph, gt)
+		  WHERE p.tenant_id = $1 AND p.id = v.id
+		    AND p.state = v.st AND p.player_on_roll IS NOT DISTINCT FROM v.on_roll`,
+		tenant, ids, states, onRolls, phases, types)
 	if err != nil {
 		return lot, 0, fmt.Errorf("postgres: relabel the positions: %w", err)
 	}

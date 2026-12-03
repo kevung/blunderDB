@@ -254,6 +254,147 @@ func TestReclassifyGameTypes_ReadersNeverWait(t *testing.T) {
 	}
 }
 
+// TestReclassifyGameTypes_RelabelsARowAnotherWriterTouched: a writer that
+// changes a column the labels do not depend on, between the lot's read and
+// its write, does not make the lot skip the row: once it commits, the row is
+// relabelled.
+func TestReclassifyGameTypes_RelabelsARowAnotherWriterTouched(t *testing.T) {
+	ctx := context.Background()
+	s, conn, ownerDSN := openAsRLSOwner(t)
+	seedStaleGameTypes(t, s, conn, []string{"1"}, 120)
+	// Listed beforehand: the listing would give way to the writer's lock.
+	if _, err := conn.Exec(ctx, `INSERT INTO metadata (key, value) VALUES ($1, $2)`,
+		gameTypePendingKey, engine.GameTypeRulesVersion+" 0 1"); err != nil {
+		t.Fatal(err)
+	}
+	var id int64
+	asTenant(t, conn, "1", func() {
+		if err := conn.QueryRow(ctx, `SELECT min(id) FROM position WHERE game_type = $1`, int(domain.TypeBlitz)).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	writer, err := pgx.Connect(ctx, ownerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writer.Close(ctx)
+	if _, err := writer.Exec(ctx, `SELECT set_config('app.tenant_id', '1', false)`); err != nil {
+		t.Fatal(err)
+	}
+	wtx, err := writer.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer wtx.Rollback(ctx) //nolint:errcheck // rollback after commit is a no-op
+	if _, err := wtx.Exec(ctx, `UPDATE position SET is_cube_response = NOT is_cube_response WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := s.ReclassifyStaleGameTypes(ctx, nil)
+		done <- err
+	}()
+	// The lot has read the row and now waits on the writer's row lock.
+	deadline := time.Now().Add(20 * time.Second)
+	for count(t, conn, `SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%game_phase = v.ph%'`) == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("the lot never waited on the writer")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := wtx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("ReclassifyStaleGameTypes: %v", err)
+	}
+	if w := wrongLabels(t, conn, "1", allIDs); w != 0 {
+		t.Fatalf("%d row(s) wrongly labelled; the row the writer touched was skipped", w)
+	}
+}
+
+// TestReclassifyGameTypes_ListingGivesWayToALongQuery: behind a long query on
+// position, the tenant listing gives way every few milliseconds, so a reader
+// never waits on it much longer; once its attempts are spent the pass returns
+// ErrUnforcedLockTimeout, and the next pass lists and relabels.
+func TestReclassifyGameTypes_ListingGivesWayToALongQuery(t *testing.T) {
+	defer pg.SetGameTypeListPace(3, 30*time.Millisecond)()
+	ctx := context.Background()
+	s, conn, ownerDSN := openAsRLSOwner(t)
+	seedStaleGameTypes(t, s, conn, []string{"1"}, 120)
+
+	holder, err := pgx.Connect(ctx, ownerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer holder.Close(ctx)
+	long, err := holder.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer long.Rollback(ctx) //nolint:errcheck // rollback after commit is a no-op
+	if _, err := long.Exec(ctx, `LOCK TABLE position IN ACCESS SHARE MODE`); err != nil {
+		t.Fatal(err)
+	}
+	reader, err := pgx.Connect(ctx, ownerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close(ctx)
+	if _, err := reader.Exec(ctx, `SELECT set_config('app.tenant_id', '1', false)`); err != nil {
+		t.Fatal(err)
+	}
+
+	done := make(chan error, 1)
+	start := time.Now()
+	go func() {
+		_, err := s.ReclassifyStaleGameTypes(ctx, nil)
+		done <- err
+	}()
+	var passErr error
+	var worst time.Duration
+	reads := 0
+	for running := true; running; {
+		select {
+		case passErr = <-done:
+			running = false
+			continue
+		default:
+		}
+		t0 := time.Now()
+		if _, err := reader.Exec(ctx, `SELECT count(*) FROM position WHERE tenant_id = 1`); err != nil {
+			t.Fatalf("reader: %v", err)
+		}
+		worst = max(worst, time.Since(t0))
+		reads++
+	}
+	elapsed := time.Since(start)
+	if !errors.Is(passErr, pg.ErrUnforcedLockTimeout) {
+		t.Fatalf("pass behind a long query ended with %v, want ErrUnforcedLockTimeout", passErr)
+	}
+	if elapsed < 90*time.Millisecond {
+		t.Fatalf("pass gave up after %s: it did not wait between its 3 attempts", elapsed)
+	}
+	if worst > 60*time.Millisecond {
+		t.Fatalf("a reader waited %s on the listing over %d reads, want about 20 ms at most", worst, reads)
+	}
+	if c := count(t, conn, `SELECT count(*) FROM metadata WHERE key = $1`, gameTypePendingKey); c != 0 {
+		t.Fatal("a listing that never ran left a cursor")
+	}
+
+	if err := long.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ReclassifyStaleGameTypes(ctx, nil); err != nil {
+		t.Fatalf("pass once the query ended: %v", err)
+	}
+	if w := wrongLabels(t, conn, "1", allIDs); w != 0 {
+		t.Fatalf("%d row(s) still wrongly labelled", w)
+	}
+}
+
 // TestMeasureReclassify reports, with BLUNDERDB_RECLASSIFY_MEASURE=rows set,
 // the time per lot and the longest wait of a concurrent reader over a pass
 // on that many positions of three tenants.
