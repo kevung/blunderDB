@@ -262,6 +262,20 @@ describe('encre des cartes, infobulle et liseré', () => {
             }
         });
 
+        // Le mode « Sauf » : encre sur son lavis (bouton actif 16 %, bandeau d'options 10 %), sur les deux fonds.
+        test(`${name} : l'encre « Sauf » tient 4,5:1 sur ses lavis et se distingue du destructif`, () => {
+            const ink = theme.ui['--color-exclude'];
+            for (const base of ['--color-surface', '--color-surface-alt']) {
+                for (const share of [10, 16]) {
+                    const ground = mix(ink, share, theme.ui[base]);
+                    expect(contrast(ink, ground), `${name} ${base} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+            if (name !== 'print') {
+                expect(ink).not.toBe(theme.ui['--color-danger']);
+            }
+        });
+
         test(`${name} : le texte tient 4,5:1 sur l'infobulle`, () => {
             expect(contrast(theme.ui['--color-text'], theme.ui['--color-tooltip'])).toBeGreaterThanOrEqual(4.5);
         });

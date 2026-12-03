@@ -85,6 +85,7 @@ Néon est écarté.
 |---|---|
 | `--color-primary` / `--color-on-primary` | accent unique : lien, onglet actif, action principale |
 | `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie |
+| `--color-exclude` | mode « Sauf » de la Recherche : encre, bord et lavis (10 % bandeau, 16 % bouton et badge), jamais un aplat ; distinct de `--color-danger` (teinte magenta, parente de `--board-exclude`) |
 
 Les trois boutons : **neutre** (surface, `--color-control-border`, encre), **principal**
 (`.primary` : lavis de `--color-primary` sur la surface, 14 % en clair et 26 % en sombre, bord
@@ -179,6 +180,7 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-focus` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-danger` | `#b3261e` | `#b3261e` | `#a8322a` | `#ff8a80` | `#ff8a80` | `#f0a49c` | `#a80000` | `#000000` |
 | `--color-on-danger` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
+| `--color-exclude` | `#a3236b` | `#a3236b` | `#9a2a66` | `#ff8fc8` | `#ff8fc8` | `#f0a8cc` | `#8a0058` | `#444444` |
 | `--color-warning` | `#8a5a00` | `#8a5a00` | `#7d5a10` | `#e6b75c` | `#e6b75c` | `#bfbfbf` | `#5c3b00` | `#333333` |
 | `--color-success` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#e0e0e0` | `#0a5214` | `#333333` |
 | `--color-better` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
@@ -257,6 +259,10 @@ du meilleur de la marque et de son liseré.
 | on-primary/primary | 4.6 | 5.3 | 6.2 | 9.1 | 8.9 | 15.1 | 10.7 | 12.6 |
 | danger/surface | 6.5 | 6.5 | 6.7 | 6.9 | 7.2 | 8.1 | 7.9 | 21.0 |
 | on-danger/danger | 6.5 | 6.5 | 6.7 | 8.3 | 8.1 | 9.4 | 7.9 | 21.0 |
+| exclude/surface | 7.0 | 7.0 | 7.2 | 7.5 | 7.8 | 8.7 | 9.5 | 9.7 |
+| exclude/lavis 10 % | 5.9 | 5.9 | 6.2 | 6.2 | 6.5 | 7.0 | 7.8 | 8.2 |
+| exclude/lavis 16 % (surface) | 5.3 | 5.3 | 5.6 | 5.5 | 5.7 | 6.1 | 6.9 | 7.4 |
+| exclude/lavis 16 % (surface-alt) | 5.0 | 5.0 | 5.2 | 5.0 | 5.3 | 5.6 | 6.2 | 6.7 |
 | encre destructif/lavis repos | 5.4 | 5.4 | 5.5 | 5.8 | 6.2 | 6.1 | 6.2 | 15.9 |
 | encre destructif/lavis survol et appui | 4.7 | 4.7 | 4.8 | 4.9 | 5.2 | 5.1 | 5.3 | 13.1 |
 | warning/surface | 5.9 | 5.9 | 6.3 | 8.4 | 8.8 | 11.5 | 10.1 | 12.6 |

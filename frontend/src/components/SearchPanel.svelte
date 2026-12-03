@@ -1160,8 +1160,8 @@
         background: color-mix(in srgb, var(--color-text) 10%, var(--color-surface));
     }
     .structure-btn.exclude.active {
-        color: var(--color-danger);
-        background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface));
+        color: var(--color-exclude);
+        background: color-mix(in srgb, var(--color-exclude) 16%, var(--color-surface));
     }
     .sub-tab-content {
         flex: 1;
@@ -1220,7 +1220,7 @@
         height: 100%;
     }
     .structure-toggle.exclude-active {
-        border-color: var(--color-danger);
+        border-color: var(--color-exclude);
     }
     .options-row {
         display: flex;
@@ -1235,11 +1235,11 @@
         z-index: 2;
     }
     .options-row.exclude-active {
-        background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+        background: color-mix(in srgb, var(--color-exclude) 10%, var(--color-surface));
     }
     .structure-hint {
         font-size: var(--font-size-small);
-        color: var(--color-danger);
+        color: var(--color-exclude);
     }
     .filter-groups {
         flex: 1;
