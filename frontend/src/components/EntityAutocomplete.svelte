@@ -207,7 +207,7 @@
     }
 
     .input.field:focus {
-        border-color: #99c;
+        border-color: var(--color-focus);
     }
 
     .dropdown {
@@ -216,7 +216,7 @@
         color: var(--color-text);
         border: 1px solid var(--color-border);
         border-radius: 3px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-elevated);
         z-index: 9999;
     }
 
