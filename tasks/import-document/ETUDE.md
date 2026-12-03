@@ -40,9 +40,16 @@ tracé (3e00d16bf). Après ce correctif, Masterclass : +18 diagrammes (18/18 vus
 0 perdue, 0 changée. Version précédente (acb00c8a0), à confirmer sur 3e00d16bf : Magriel/Roberts
 +32 (32/32 vus vrais), OC 2017 +4 (4/4), OC 2019 100 → 253 (29 positions changées, avant le
 correctif d'apprentissage), Woolsey +15 (+10 sûres), Jacoby +5, Olsen +1 (+1 sûre), Robertie, BCS,
-Endgame, Magriel 1976, Boot Camp, Bagai, Deep Cube, FT inchangés. REPRISE : la passe `apres3`
-(3e00d16bf, tous livres sauf Masterclass) tournait ; `compare.py` puis `sheet.py <tag> <livre>`
-pour voir chaque nouveau diagramme (OC 2019, Woolsey, Jacoby, Olsen pas encore vus).
+Endgame, Magriel 1976, Boot Camp, Bagai, Deep Cube, FT inchangés. Passe `apres3` (3e00d16bf, tous
+les livres de réglage, contre f0ce2c952) : 0 diagramme perdu, 0 état changé, 0 position changée,
+0 sûre perdue partout. Gains : Magriel/Roberts 441 → 473, OC 2017 240 → 244, Masterclass
+173 → 191 (+6 sûres), Olsen 230 → 231 (+1 sûre), OC 2019 100 → 253 (les 29 changements ont
+disparu avec le correctif d'apprentissage), Jacoby 65 → 70, Woolsey 142 → 157 (+10 sûres) ;
+autres livres identiques. Vus à l'œil (`sheet.py`) : OC 2019 153/153, Woolsey 15/15, Jacoby 5/5,
+Olsen 1/1 vrais plateaux (flèches et cercles d'annotation compris dans le cadre, plateau entier).
+Main (#1047, 8a882f338) fusionné dans la branche (conflit `read.go` : champs `inferred` et
+`numbered` gardés). Non-régression finale contre 8a882f338 : passes `avant8`/`apres8`
+(`drive8.sh`, worktree de base `blunderDB-detect-base`), en cours.
 
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
