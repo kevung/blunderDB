@@ -53,3 +53,14 @@ describe('normalizeTabId', () => {
         expect(applyTabOrder(defaults, ['stats', 'epc', 'matches', 'training']).map((t) => t.id)).toEqual(['stats', 'eval', 'matches', 'training']);
     });
 });
+
+describe('ordre par défaut du catalogue', () => {
+    test('Référence entre Eval et Entraînement, Autres bases entre Transcription et Métadonnées', async () => {
+        const { TABS } = await import('../services/tabCatalog.js');
+        const ids = TABS.map((t) => t.id);
+        expect(ids.indexOf('reference')).toBe(ids.indexOf('eval') + 1);
+        expect(ids.indexOf('training')).toBe(ids.indexOf('reference') + 1);
+        expect(ids.indexOf('elsewhere')).toBe(ids.indexOf('transcription') + 1);
+        expect(ids.indexOf('metadata')).toBe(ids.indexOf('elsewhere') + 1);
+    });
+});
