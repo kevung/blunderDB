@@ -202,6 +202,58 @@ describe('the verification sheet', () => {
         expect(getByTestId('document-sheet-index').textContent).toBe('1 / 2 · p. 2');
     });
 
+    test('the correction field opens on the entry XGID, prefixed once', async () => {
+        /** @type {any} */ (db.DocumentSheet).mockImplementationOnce(async (/** @type {string} */ r) => sheet(r).map((e) => ({ ...e, position: `XGID=${e.position}` })));
+        const { getByTestId, findByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        await fireEvent.keyDown(getByTestId('document-sheet'), { key: 'e' });
+        expect(/** @type {HTMLInputElement} */ (await findByTestId('document-sheet-xgid')).value).toBe('XGID=p2');
+    });
+
+    test('typing in the XGID field is not rewritten by the board', async () => {
+        const pts = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
+        pts[6] = { checkers: 15, color: 0 };
+        pts[19] = { checkers: 15, color: 1 };
+        /** @type {any} */ (db.ParsePositionText).mockResolvedValue({
+            position: { board: { points: pts, bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [0, 0], score: [0, 0], player_on_roll: 0, decision_type: 0, has_jacoby: 0, has_beaver: 0 }
+        });
+        const { getByTestId, findByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        await fireEvent.keyDown(getByTestId('document-sheet'), { key: 'e' });
+        const input = /** @type {HTMLInputElement} */ (await findByTestId('document-sheet-xgid'));
+        input.focus();
+        await fireEvent.input(input, { target: { value: 'XGID=-b----E-C---eE---b-d----B-:0:0:1:' } });
+        await new Promise((r) => setTimeout(r, 50));
+        expect(input.value).toBe('XGID=-b----E-C---eE---b-d----B-:0:0:1:');
+        /** @type {any} */ (db.ParsePositionText).mockResolvedValue({ position: null });
+    });
+
+    test('the cause chips keep their place and the summary follows the verdicts', async () => {
+        const { getByTestId, container } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const order = () => [...container.querySelectorAll('.sheet-cause')].map((b) => b.getAttribute('data-testid'));
+        expect(order()).toEqual(['document-sheet-cause-checkers', 'document-sheet-cause-cube', 'document-sheet-cause-dice']);
+        expect(getByTestId('document-import-summary').textContent).toContain('2');
+        await fireEvent.keyDown(getByTestId('document-sheet'), { key: 'v' });
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 5'));
+        expect(order()).toEqual(['document-sheet-cause-checkers', 'document-sheet-cause-cube', 'document-sheet-cause-dice']);
+        expect(/** @type {HTMLButtonElement} */ (getByTestId('document-sheet-cause-cube')).disabled).toBe(true);
+        expect(getByTestId('document-import-summary').textContent).toContain('sure 2, to verify 1');
+    });
+
+    test('a click on a button hands the focus back to the sheet', async () => {
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const next = getByTestId('document-sheet-next');
+        next.focus();
+        await fireEvent.click(next);
+        await waitFor(() => expect(document.activeElement).toBe(getByTestId('document-sheet')));
+    });
+
     test('a relevé kept beside the document is taken up again, not read anew', async () => {
         /** @type {any} */ (db.LoadDocumentReleve).mockResolvedValueOnce('{"verified":[2]}');
         const { getByTestId } = render(DocumentImportModal, { visible: true });

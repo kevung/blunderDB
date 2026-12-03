@@ -38,4 +38,28 @@ describe('PositionEditor', () => {
         expect(counts).toEqual({ onBoard: [14, 15], off: [1, 0] });
         expect(getByTestId('position-editor-count-0').textContent).toContain('14');
     });
+
+    test('a click lands on the right point when the board is scaled by CSS', async () => {
+        const onchange = vi.fn();
+        const { getByTestId } = render(PositionEditor, { xgid: 'XGID=given', orientation: 'right', onchange });
+        await waitFor(() => expect(getByTestId('position-editor-count-0').textContent).toContain('15'));
+        const surface = getByTestId('position-editor-surface');
+        // Le dessin 360 x 263 est affiché à 720 x 526 : la boite du SVG est deux fois plus grande.
+        surface.getBoundingClientRect = () => ({ left: 100, top: 50, width: 720, height: 526, right: 820, bottom: 576, x: 100, y: 50, toJSON() {} });
+        await fireEvent.mouseDown(surface, { clientX: 100 + 610, clientY: 50 + 470, button: 0 });
+        await fireEvent.mouseUp(surface, { clientX: 100 + 610, clientY: 50 + 470, button: 0 });
+        await waitFor(() => expect(onchange).toHaveBeenCalledTimes(1));
+    });
+
+    test('a point can be filled on a full side: the count goes over 15 until a checker is removed', async () => {
+        const onchange = vi.fn();
+        const { getByTestId } = render(PositionEditor, { xgid: 'XGID=given', orientation: 'right', onchange });
+        await waitFor(() => expect(getByTestId('position-editor-count-0').textContent).toContain('15'));
+        const surface = getByTestId('position-editor-surface');
+        // Le point 3 (vide), bas du damier, pour le joueur 0 : le clic gauche y pose un pion.
+        await fireEvent.mouseDown(surface, { clientX: 220, clientY: 235, button: 0 });
+        await fireEvent.mouseUp(surface, { clientX: 220, clientY: 235, button: 0 });
+        await waitFor(() => expect(onchange).toHaveBeenCalledTimes(1));
+        expect(onchange.mock.calls[0][1].onBoard[0]).toBe(16);
+    });
 });
