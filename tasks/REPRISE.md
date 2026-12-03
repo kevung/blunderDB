@@ -8,15 +8,11 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   dés), 1 (Évaluation, jeton `--color-played`), 2 (Recherche et bibliothèque), 3 (Stats :
   séries, `--grade-*`, presse-papiers en thème clair fixe), 4 (Matchs, `--color-cube-row`),
   5 (Entraînement), 6 (Transcription et vidéo). `.color-token-budget` : 62 → 5.
-- **Lot 7, Direction de tournoi** : branche `feat/themes-lot7` (worktree
-  `../blunderDB-themes-lot7`), revue rouge renvoyée à l'ouvrier (« ! » d'épreuve en aplat
-  warning, « en cours » en primary dans BracketsView, commentaire de tokens.css, doublons du
-  bloc tooltip dans « Valeurs par thème » de JETONS.md). Un second rouge = lot rouge.
-- **Lot 8, palette du plateau** : branche `feat/themes-lot8` (worktree `../blunderDB-themes-lot8`),
-  en revue (deux axes : `wailsjs/models.ts` édité à la main, compatibilité de la config,
-  contraste des numéros de points). Les 4 clés nouvelles ne sont pas exposées dans l'onglet
-  Couleurs (libellés dans 9 langues) : à décider.
-- **Restent** ensuite : les 3 derniers littéraux (`App.svelte` ×2, `CommentPanel` ×1) pour
+- **Lots 7 (Direction de tournoi) et 8 (palette du plateau)** : fusionnés et poussés après
+  un renvoi de revue chacun. Le lot 8 ajoute `bar` et `outline` à la palette persistée
+  (`omitempty`, une ancienne config se charge telle quelle) ; numéros de points et ombre suivent
+  la page, hors palette. `bar`/`outline` absents de l'onglet Couleurs : à décider.
+- **Restent** ensuite : les 5 derniers littéraux (`App.svelte` ×2, `CommentPanel` ×1, `direction/DirectionView` ×2 — à recompter) pour
   atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
 - **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
   (rouge réservé au destructif) : lui donner son propre jeton ?
