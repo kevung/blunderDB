@@ -383,7 +383,7 @@ export const THEMES = {
             '--color-icon': '#c8c8c8',
             '--color-border': '#3a3a3a',
             '--color-control-border': '#777777',
-            '--color-primary': '#ffffff',
+            '--color-primary': '#d9d9d9',
             '--color-on-primary': '#111111',
             '--color-focus': '#ffffff',
             '--color-danger': '#f0a49c',
@@ -491,7 +491,7 @@ export const THEMES = {
             '--color-chrome': '#ffffff',
             '--color-surface': '#ffffff',
             '--color-surface-alt': '#f2f2f2',
-            '--color-selection': '#eeeeee',
+            '--color-selection': '#dcdcdc',
             '--color-text': '#111111',
             '--color-text-muted': '#444444',
             '--color-icon': '#333333',
@@ -603,8 +603,15 @@ export function isLightBoard(board) {
  * @returns {BoardMarks}
  */
 export function marksForBoard(marks, board) {
-    const halo = isLightBoard(board) ? MARKS_ON_LIGHT.halo : MARKS_ON_DARK.halo;
-    return marks.halo === halo ? marks : { ...marks, halo };
+    const set = isLightBoard(board) ? MARKS_ON_LIGHT : MARKS_ON_DARK;
+    if (marks.halo === set.halo) return marks;
+    // Les tons qui tiennent 3:1 contre un liseré sombre ne tiennent pas contre un blanc, et
+    // inversement : un ton de base suit le jeu du plateau, un gris propre au thème reste.
+    const swapped = /** @type {BoardMarks} */ ({ ...marks, halo: set.halo });
+    for (const key of /** @type {const} */ (['mark', 'doubt', 'exclude'])) {
+        if (marks[key] === MARKS_ON_LIGHT[key] || marks[key] === MARKS_ON_DARK[key]) swapped[key] = set[key];
+    }
+    return swapped;
 }
 
 /**

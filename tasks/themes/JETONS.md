@@ -96,6 +96,9 @@ aplat `--color-danger`, texte `--color-on-danger`).
 | `--color-mark` / `--color-on-mark` | occurrence trouvée dans l'aide intégrée |
 | `--map-better` / `--map-worse` / `--map-neutral` | aplats de la carte des jets (mélangés au neutre) |
 | `--map-play-1..3` / `--map-play-other` | Scores A, B, C, autres (mélangés à la surface, lettre toujours présente) |
+| `--color-on-map` | lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
+| `--color-tooltip` / `--color-tooltip-border` | surface et bord d'une bulle d'aide propre à l'application |
+| `--shadow-tooltip` | relief de cette bulle (filet 1 px en Contraste, aucun en Imprimable) |
 
 ### Sur le plateau (`THEMES[x].marks`, et en CSS `--board-*`)
 
@@ -117,44 +120,75 @@ prennent les couleurs de pions de la palette du plateau, pas de jeton à eux. Le
 Duel et l'invite centrée sont de l'interface posée sur une surface : `--color-primary`,
 `--shadow-elevated`.
 
-Limite connue : le liseré est choisi par thème (clair ou sombre), pas d'après le fond réel du
-plateau. Un utilisateur qui pose un plateau sombre sous un thème clair via l'onglet Couleurs
-garde le liseré sombre ; dériver le liseré de `background` est la suite naturelle.
+Le liseré est déduit du plateau réellement affiché, non du thème : `marksForBoard(marks, board)`
+choisit l'encre opposée à la luminance moyenne du fond et des deux flèches. `themeStore` le
+recalcule à chaque changement de thème ou de palette (`boardColorsStore`) et le publie dans
+`boardMarksStore`, d'où le plateau le lit ; un plateau sombre posé sous un thème clair reçoit donc
+un liseré blanc. Les tons de base (`mark`, `doubt`, `exclude`) suivent le même jeu : sous un
+plateau sombre ils prennent les valeurs de `MARKS_ON_DARK`, car l'ambre du doute (`#e69f00`) ne
+fait que 2,25:1 contre un liseré blanc. Seuls les gris propres à Monochrome et Imprimable restent.
+Le test pose les deux palettes sous les huit thèmes : chaque marque tient 3:1 contre son liseré.
+
+## Valeurs révisées
+
+- **Monochrome** : cinq niveaux étagés pour les aplats des cartes (`--map-*` du plus clair au plus
+  sombre), `--color-primary` gris clair `#d9d9d9` (le blanc fait tomber le survol de l'aplat teinté sous 4,5:1), avertissement et réussite distincts (`#bfbfbf`, `#e0e0e0`) ;
+  le doute et la case exclue passent en gris, leur forme (anneau, hachures) les distingue.
+- **Contraste élevé** : hiérarchie rétablie, `--color-chrome` `#e0e0e0`, `--color-surface-alt`
+  `#f2f2f2`, texte secondaire `#404040` (plus de noir partout).
+- **Imprimable** : fond alterné `#f2f2f2`, ligne choisie `#dcdcdc` (≥ 1,2:1 contre le fond alterné, texte
+toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras souligné,
+  non un aplat (une encre pleine serait celle de l'action principale).
+- **Cartes** : aplats des thèmes sombres assombris, `--map-better` de Contraste et `--map-better`
+  d'Imprimable recalés pour que `--color-on-map` tienne 4,5:1.
+- `--color-border` de Référence passe de `#dddddd` à `#cccccc` (bord de champs non migrés).
 
 ## Valeurs par thème
 
 | jeton | light | cream | sober | dark | night | mono | contrast | print |
 |---|---|---|---|---|---|---|---|---|
 | `--color-page` | `#f7f0e6` | `#f8f4ee` | `#eef2f7` | `#1f2023` | `#141a24` | `#1c1c1c` | `#ffffff` | `#ffffff` |
-| `--color-chrome` | `#f5f5f5` | `#f5f5f4` | `#f6f8fb` | `#26272b` | `#1a2230` | `#232323` | `#ededed` | `#ffffff` |
+| `--color-chrome` | `#f5f5f5` | `#f5f5f4` | `#f6f8fb` | `#26272b` | `#1a2230` | `#232323` | `#e0e0e0` | `#ffffff` |
 | `--color-surface` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
-| `--color-surface-alt` | `#f7f7f7` | `#f6f6f6` | `#f4f7fa` | `#292a2f` | `#1c2638` | `#272727` | `#ededed` | `#ffffff` |
-| `--color-selection` | `#fdf3e1` | `#fbf0dc` | `#e3ecf7` | `#3b3527` | `#273a57` | `#3a3a3a` | `#ffe9a8` | `#eeeeee` |
+| `--color-surface-alt` | `#f7f7f7` | `#f6f6f6` | `#f4f7fa` | `#292a2f` | `#1c2638` | `#272727` | `#f2f2f2` | `#f2f2f2` |
+| `--color-selection` | `#fdf3e1` | `#fbf0dc` | `#e3ecf7` | `#3b3527` | `#273a57` | `#3a3a3a` | `#ffe9a8` | `#dcdcdc` |
 | `--color-text` | `#333333` | `#333333` | `#26303b` | `#e4e4e6` | `#e3e9f2` | `#e6e6e6` | `#000000` | `#111111` |
-| `--color-text-muted` | `#666666` | `#646464` | `#5a6776` | `#a3a4a9` | `#9aa8bd` | `#a6a6a6` | `#000000` | `#444444` |
+| `--color-text-muted` | `#666666` | `#646464` | `#5a6776` | `#a3a4a9` | `#9aa8bd` | `#a6a6a6` | `#404040` | `#444444` |
 | `--color-icon` | `#444444` | `#4a4a4a` | `#46525f` | `#c4c5ca` | `#c0cbdb` | `#c8c8c8` | `#000000` | `#333333` |
 | `--color-border` | `#cccccc` | `#dedcd8` | `#d8dfe8` | `#3a3c41` | `#2c3749` | `#3a3a3a` | `#000000` | `#999999` |
 | `--color-control-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
-| `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#e6e6e6` | `#0032a0` | `#333333` |
+| `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#d9d9d9` | `#0032a0` | `#333333` |
 | `--color-on-primary` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
 | `--color-focus` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-danger` | `#b3261e` | `#b3261e` | `#a8322a` | `#ff8a80` | `#ff8a80` | `#f0a49c` | `#a80000` | `#000000` |
 | `--color-on-danger` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
-| `--color-warning` | `#8a5a00` | `#8a5a00` | `#7d5a10` | `#e6b75c` | `#e6b75c` | `#d9d9d9` | `#5c3b00` | `#333333` |
-| `--color-success` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#d9d9d9` | `#0a5214` | `#333333` |
+| `--color-warning` | `#8a5a00` | `#8a5a00` | `#7d5a10` | `#e6b75c` | `#e6b75c` | `#bfbfbf` | `#5c3b00` | `#333333` |
+| `--color-success` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#e0e0e0` | `#0a5214` | `#333333` |
 | `--color-better` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-worse` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
 | `--color-player1` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-player2` | `#b4500a` | `#b4500a` | `#ad5612` | `#ffa35c` | `#ffa35c` | `#bdbdbd` | `#7a3300` | `#555555` |
-| `--color-mark` | `#ffd54a` | `#ffd54a` | `#f5d77a` | `#ffd54a` | `#ffd54a` | `#d9d9d9` | `#ffd54a` | `#dddddd` |
+| `--color-mark` | `#ffd54a` | `#ffd54a` | `#f5d77a` | `#ffd54a` | `#ffd54a` | `#f0f0f0` | `#ffd54a` | `#dddddd` |
 | `--color-on-mark` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` |
-| `--map-better` | `#4f8fd6` | `#4f8fd6` | `#5a86bf` | `#3b82d8` | `#3b82d8` | `#d9d9d9` | `#0050c8` | `#555555` |
-| `--map-worse` | `#e08a52` | `#e08a52` | `#d08850` | `#d9622a` | `#d9622a` | `#5a5a5a` | `#c85000` | `#bbbbbb` |
-| `--map-neutral` | `#d6d6d6` | `#dedcd8` | `#dfe5ec` | `#4d4d4d` | `#3a4659` | `#3a3a3a` | `#d0d0d0` | `#eeeeee` |
-| `--map-play-1` | `#9ec5f0` | `#b3ddd2` | `#b0d9d4` | `#5f9c8f` | `#5a9a90` | `#d9d9d9` | `#6fa8dc` | `#d9d9d9` |
-| `--map-play-2` | `#f6c48f` | `#9a8fc9` | `#998fc6` | `#7468a8` | `#7468a8` | `#8c8c8c` | `#f0a150` | `#a6a6a6` |
-| `--map-play-3` | `#a8d8a0` | `#d6b263` | `#d3b46e` | `#ad9050` | `#a98d52` | `#5a5a5a` | `#7cc47f` | `#7a7a7a` |
-| `--map-play-other` | `#d3b4ea` | `#e2e2e2` | `#dfe5ec` | `#3a3c41` | `#2c3749` | `#333333` | `#b4a7d6` | `#f2f2f2` |
+| `--map-better` | `#4f8fd6` | `#4f8fd6` | `#5a86bf` | `#3676c5` | `#3676c5` | `#737373` | `#3675d4` | `#777777` |
+| `--map-worse` | `#e08a52` | `#e08a52` | `#d08850` | `#bd5525` | `#bd5525` | `#262626` | `#c85000` | `#bbbbbb` |
+| `--map-neutral` | `#d6d6d6` | `#dedcd8` | `#dfe5ec` | `#4d4d4d` | `#3a4659` | `#444444` | `#d0d0d0` | `#eeeeee` |
+| `--map-play-1` | `#9ec5f0` | `#b3ddd2` | `#b0d9d4` | `#4d7e74` | `#4a7e76` | `#606060` | `#6fa8dc` | `#d9d9d9` |
+| `--map-play-2` | `#f6c48f` | `#9a8fc9` | `#998fc6` | `#7468a8` | `#7468a8` | `#505050` | `#f0a150` | `#a6a6a6` |
+| `--map-play-3` | `#a8d8a0` | `#d6b263` | `#d3b46e` | `#89723f` | `#897242` | `#3c3c3c` | `#7cc47f` | `#7a7a7a` |
+| `--map-play-other` | `#d3b4ea` | `#e2e2e2` | `#dfe5ec` | `#3a3c41` | `#2c3749` | `#2e2e2e` | `#b4a7d6` | `#f2f2f2` |
+| `--color-on-map` | `#000000` | `#000000` | `#000000` | `#ffffff` | `#ffffff` | `#ffffff` | `#000000` | `#000000` |
+| `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
+| `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
+| `--shadow-tooltip` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 0 0 1px #000000` | `none` |
+| `--color-on-map` | `#000000` | `#000000` | `#000000` | `#ffffff` | `#ffffff` | `#ffffff` | `#000000` | `#000000` |
+| `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
+| `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
+| `--shadow-tooltip` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 0 0 1px #000000` | `none` |
+| `--color-on-map` | `#000000` | `#000000` | `#000000` | `#ffffff` | `#ffffff` | `#ffffff` | `#000000` | `#000000` |
+| `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
+| `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
+| `--shadow-tooltip` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 0 0 1px #000000` | `none` |
 | marks.`candidate` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` | `#e0603a` |
 | marks.`record` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` | `#888888` |
 | marks.`engine` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` | `#4a88e0` |

@@ -262,6 +262,7 @@ export const OUTSIDE = [
     'pipcountVisibleStore',
     // Preferences and layout.
     'boardColorsStore',
+    'boardMarksStore',
     'boardOrientationStore',
     'themeStore',
     'uiScaleStore',

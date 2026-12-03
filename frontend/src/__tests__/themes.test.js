@@ -8,7 +8,7 @@
  */
 
 import { describe, test, expect, afterEach } from 'vitest';
-import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens } from '../utils/themes.js';
+import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -170,4 +170,58 @@ describe('contraste AA des jetons', () => {
             }
         });
     }
+});
+
+// color-mix(in srgb, a share%, b), as the browser computes it, for #rrggbb inputs.
+function mix(a, share, b) {
+    const rgb = (/** @type {string} */ c) => [0, 1, 2].map((i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16));
+    const [x, y] = [rgb(a), rgb(b)];
+    return `rgb(${x.map((v, i) => Math.round((v * share) / 100 + (y[i] * (100 - share)) / 100)).join(', ')})`;
+}
+
+describe('encre des cartes, infobulle et liseré', () => {
+    const MAP_TOKENS = UI_COLOR_TOKENS.filter((t) => t.startsWith('--map-'));
+    for (const [name, theme] of Object.entries(THEMES)) {
+        // Une case mélange sa couleur avec la surface de 12 à 60 % : les deux bornes comptent.
+        test(`${name} : l'encre des cartes tient 4,5:1 sur chaque aplat`, () => {
+            for (const token of MAP_TOKENS) {
+                for (const share of [12, 60]) {
+                    const ground = mix(theme.ui[token], share, theme.ui['--color-surface']);
+                    expect(contrast(theme.ui['--color-on-map'], ground), `${name} ${token} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+        });
+
+        test(`${name} : le texte tient 4,5:1 sur l'infobulle`, () => {
+            expect(contrast(theme.ui['--color-text'], theme.ui['--color-tooltip'])).toBeGreaterThanOrEqual(4.5);
+        });
+
+        test(`${name} : le liseré prend l'encre opposée au plateau affiché`, () => {
+            const light = { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' };
+            const dark = { background: '#111111', point1: '#222222', point2: '#333333' };
+            expect(marksForBoard(theme.marks, light).halo).toBe('#141414');
+            expect(marksForBoard(theme.marks, dark).halo).toBe('#ffffff');
+        });
+    }
+
+    for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : toutes les marques tiennent 3:1 contre leur liseré, plateau clair ou sombre`, () => {
+            const boards = {
+                clair: { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                sombre: { background: '#111111', point1: '#222222', point2: '#333333' }
+            };
+            for (const [tint, board] of Object.entries(boards)) {
+                const { halo, ...tones } = marksForBoard(theme.marks, board);
+                for (const [tone, colour] of Object.entries(tones)) {
+                    expect(contrast(colour, halo), `${name} ${tone} sous plateau ${tint}`).toBeGreaterThanOrEqual(3);
+                }
+            }
+        });
+    }
+
+    test('Imprimable : la ligne choisie se distingue du fond alterné (1,2:1)', () => {
+        const { ui } = THEMES.print;
+        expect(contrast(ui['--color-selection'], ui['--color-surface-alt'])).toBeGreaterThanOrEqual(1.2);
+        expect(contrast(ui['--color-text'], ui['--color-selection'])).toBeGreaterThanOrEqual(4.5);
+    });
 });
