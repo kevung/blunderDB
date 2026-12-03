@@ -106,7 +106,7 @@ func requireExactRoundTrip(t *testing.T, name string, a domain.PositionAnalysis)
 		if !isBinaryBlob(blob) || NeedsRecompression(blob) {
 			t.Fatalf("%s %s: not a binary blob", name, level)
 		}
-		back, err := DecodeAnalysisFromStorage(blob)
+		back, err := decodeStoredAnalysisWith(zstdDecoder, blob) // the codec alone, without the read-time corrections
 		if err != nil {
 			t.Fatalf("%s %s: decode: %v", name, level, err)
 		}
@@ -161,7 +161,7 @@ func TestBinaryRoundTripOnLegacyAnalyses(t *testing.T) {
 		if isBinaryBlob(blob) {
 			t.Fatalf("position %d: the legacy corpus holds a binary blob", id)
 		}
-		a, err := DecodeAnalysisFromStorage(blob)
+		a, err := decodeStoredAnalysisWith(zstdDecoder, blob)
 		if err != nil {
 			t.Fatalf("position %d: legacy decode: %v", id, err)
 		}

@@ -551,6 +551,13 @@ et leurs coups forcés passent pour des décisions. ``repair`` compare ces colon
 à ce que l'analyse stockée en donne et refait celles qui diffèrent ; le même
 contenu compte alors comme s'il était venu par ``transfer``.
 
+Une analyse importée d'XG ou de BGBlitz par une version antérieure à celle-ci
+range les positions trop bonnes pour doubler sous « No Double », et un coup
+joué qu'XG n'avait pas évalué y porte une erreur d'environ 1 000 points.
+``repair`` relit ces analyses : la position passe sous « Too good to double,
+pass » ou « Too good to double, take », et le coup non évalué sort de l'erreur,
+du PR et des statistiques, comme tout coup que l'analyse ne classe pas.
+
 .. code-block:: bash
 
    ./blunderdb repair --db <path>
