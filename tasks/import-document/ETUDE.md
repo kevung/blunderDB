@@ -32,6 +32,17 @@ non appariées : Masterclass (pions, videau, pips de la barre collés à une moi
 7 px). Correctif : second appariement, hors gabarit, largeurs à 25 %, rapport < 0,75,
 chevauchement 5 %, le cadre de l'union jugeant. Restant : Robertie p. 39, deux diagrammes
 fondus avec l'ombre grise de la reliure (composante pleine page), non traité.
+Mesure (réglage, `detection/run.sh`, avant = f0ce2c952) : premier passage, 3 faux diagrammes
+(dessins BCS p. 23, Endgame p. 16 et 92) → `frameByPoints` exige un champ bordé de traits en
+haut et en bas (acb00c8a0) ; une sûre Masterclass (p. 268) changeait de lecture par les couleurs
+apprises sur les nouveaux diagrammes → forme et couleurs apprises sur les seuls plateaux à cadre
+tracé (3e00d16bf). Après ce correctif, Masterclass : +18 diagrammes (18/18 vus vrais), +6 sûres,
+0 perdue, 0 changée. Version précédente (acb00c8a0), à confirmer sur 3e00d16bf : Magriel/Roberts
++32 (32/32 vus vrais), OC 2017 +4 (4/4), OC 2019 100 → 253 (29 positions changées, avant le
+correctif d'apprentissage), Woolsey +15 (+10 sûres), Jacoby +5, Olsen +1 (+1 sûre), Robertie, BCS,
+Endgame, Magriel 1976, Boot Camp, Bagai, Deep Cube, FT inchangés. REPRISE : la passe `apres3`
+(3e00d16bf, tous livres sauf Masterclass) tournait ; `compare.py` puis `sheet.py <tag> <livre>`
+pour voir chaque nouveau diagramme (OC 2019, Woolsey, Jacoby, Olsen pas encore vus).
 
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
