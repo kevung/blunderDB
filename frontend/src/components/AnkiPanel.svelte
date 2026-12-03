@@ -1067,7 +1067,7 @@
         border: 1px solid var(--color-primary);
         border-radius: var(--radius);
         background: var(--color-primary);
-        color: white;
+        color: var(--color-on-primary);
         cursor: pointer;
         font-size: var(--font-size-small);
     }
@@ -1119,12 +1119,12 @@
         padding: 1px 6px;
         border-radius: 3px;
         font-weight: 500;
-        background: #f0f0f0;
-        color: #555;
+        background: var(--color-surface-alt);
+        color: var(--color-text-muted);
     }
     .state-cram {
-        background: #17a2b8;
-        color: #fff;
+        background: var(--color-primary);
+        color: var(--color-on-primary);
     }
 
     .review-body {
@@ -1230,7 +1230,7 @@
     }
     .rating-key {
         font-size: var(--font-size-small);
-        color: #aaa;
+        color: var(--color-text-muted);
     }
 
     .settings-body {
