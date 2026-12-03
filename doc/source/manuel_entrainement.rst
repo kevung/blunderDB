@@ -578,12 +578,12 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
   compris ceux que la règle ne permet pas de jouer.
 * Tant que le coup n'est pas complet, un clic sur les dés intervertit les
   dés restant à jouer. Le clic droit sur le plateau reprend tous les pions
-  joués (``RETOUR ARRIÈRE`` aussi) ; sans pion joué, il ouvre le menu du Duel.
-* Le coup complet se valide par un clic sur les dés, par « Valider » sur le
-  plateau, ou par ``ENTRÉE`` ou ``ESPACE``. Rien ne se reprend après.
+  joués (``RETOUR ARRIÈRE`` aussi) ; sans pion joué, il permute les dés (sur
+  un double, il ne change rien).
+* Quand le coup est complet, un halo pulse autour des dés : il se valide par
+  un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se reprend après.
 * Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement.
-* Le clic droit hors du plateau, ou sur le plateau hors de son coup ou sans
-  pion joué, ouvre le menu du Duel : mettre la position sur la Pile ou l'en retirer, abandonner la
+* Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre le menu du Duel : mettre la position sur la Pile ou l'en retirer, abandonner la
   partie pour un simple, un gammon ou un backgammon (à son tour, après
   confirmation), abandonner le match, le mettre en pause, l'annuler. Ce menu
   n'offre ni évaluation ni édition.

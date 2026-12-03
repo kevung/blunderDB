@@ -219,6 +219,7 @@ export function duelBoardDrop(from, to) {
 export function duelBoardContextMenu(hit) {
     const action = boardContext(duelBoardContext(), hit);
     if (action.type === 'reset') resetMove();
+    else if (action.type === 'swap') quizPlayStore.update((s) => (s ? { ...s, swapped: !s.swapped } : s));
     return action.type === 'menu';
 }
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:42+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -903,20 +903,24 @@ msgid "Clic sur les dés (coup en cours)"
 msgstr "Napsautus noppiin (siirto kesken)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Coup complet : le valider. Sinon : intervertir les dés restant à jouer."
+msgid ""
+"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"intervertir les dés restant à jouer."
 msgstr ""
-"Valmis siirto: sen vahvistaminen. Muuten: vielä pelaamatta olevien "
-"noppien vaihto."
+"Valmis siirto (noppien ympärillä on kehä): vahvista se. Muuten: vaihda "
+"vielä pelaamatta olevien noppien paikat."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
 msgstr "Oikea napsautus laudalla (siirto kesken)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Reprendre tous les pions joués ; sans pion joué, ouvrir le menu du Duel."
+msgid ""
+"Reprendre tous les pions joués ; sans pion joué, permuter les dés (sans "
+"effet sur un double)."
 msgstr ""
-"Kaikkien pelattujen nappuloiden takaisinotto; jos nappuloita ei ole "
-"pelattu, Kaksintaistelun valikon avaaminen."
+"Peru kaikki pelatut nappulat; jos nappuloita ei ole pelattu, vaihda "
+"noppien paikat (tuplalla ei vaikutusta)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit hors du plateau, ou hors de son coup"

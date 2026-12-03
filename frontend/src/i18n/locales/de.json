@@ -3293,7 +3293,6 @@
         "awaitAnswer": "Der Bot doppelt: annehmen oder aufgeben?",
         "take": "Annehmen",
         "pass": "Aufgeben",
-        "validate": "Bestätigen",
         "resign": "Partie aufgeben",
         "resignConfirm": "Partie für {n} Punkt(e) aufgeben?",
         "pause": "Match pausieren",

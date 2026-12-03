@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1205,32 +1205,33 @@ msgstr "ダイスは使うと灰色になります。ゾロ目では各ダイス
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
-"joués (``RETOUR ARRIÈRE`` aussi) ; sans pion joué, il ouvre le menu du "
-"Duel."
+"joués (``RETOUR ARRIÈRE`` aussi) ; sans pion joué, il permute les dés "
+"(sur un double, il ne change rien)."
 msgstr ""
-"手が完成していないあいだは、ダイスをクリックすると、まだ使っていないダイスの順序が入れ替わります。盤面を右クリックすると、動かしたチェッカーがすべて戻ります（\\"
-" ``BACKSPACE``\\ でも同じです）。何も動かしていなければ、デュエルのメニューが開きます。"
+"手がまだ完成していないあいだは、ダイスをクリックすると、まだ使っていないダイスが入れ替わります。盤面を右クリックすると、動かしたチェッカーがすべて元に戻ります（``BACKSPACE``"
+" でも同じ）。チェッカーをまだ動かしていなければ、ダイスが入れ替わります（ゾロ目では何も変わりません）。"
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
-"Le coup complet se valide par un clic sur les dés, par « Valider » sur le"
-" plateau, ou par ``ENTRÉE`` ou ``ESPACE``. Rien ne se reprend après."
+"Quand le coup est complet, un halo pulse autour des dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
+"reprend après."
 msgstr ""
-"完成した手は、ダイスのクリック、盤面の「確定」、または\\ ``ENTER``\\ か\\ ``SPACE``\\ "
-"で確定します。そのあとは何も戻せません。"
+"手が完成すると、ダイスの周りで光の輪が脈打ちます。ダイスのクリック、``ENTER``、または ``SPACE`` "
+"で確定します。確定後は何も元に戻せません。"
 
-#: ../../source/manuel_entrainement.rst:584
+#: ../../source/manuel_entrainement.rst:585
 msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
 msgstr "ボットはすぐに応答し、その手は盤上でゆっくり再生されます。"
 
-#: ../../source/manuel_entrainement.rst:585
+#: ../../source/manuel_entrainement.rst:586
 msgid ""
-"Le clic droit hors du plateau, ou sur le plateau hors de son coup ou sans"
-" pion joué, ouvre le menu du Duel : mettre la position sur la Pile ou "
-"l'en retirer, abandonner la partie pour un simple, un gammon ou un "
-"backgammon (à son tour, après confirmation), abandonner le match, le "
-"mettre en pause, l'annuler. Ce menu n'offre ni évaluation ni édition."
-msgstr "盤面の外、自分の手の外の盤面、またはチェッカーをまだ動かしていない盤面を右クリックすると、デュエルのメニューが開きます。局面をパイルに載せる／外す、シングル、ギャモン、バックギャモンでの投了（自分の手番で、確認のあと）、マッチの放棄、一時停止、取り消しです。このメニューには評価も編集もありません。"
+"Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
+"le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
+"abandonner la partie pour un simple, un gammon ou un backgammon (à son "
+"tour, après confirmation), abandonner le match, le mettre en pause, "
+"l'annuler. Ce menu n'offre ni évaluation ni édition."
+msgstr "盤面の外、または自分の手の外の盤面を右クリックすると、デュエルのメニューが開きます。局面をパイルに載せる／外す、シングル、ギャモン、バックギャモンでの投了（自分の手番で、確認のあと）、マッチの放棄、一時停止、取り消しです。このメニューには評価も編集もありません。"
 
 #: ../../source/manuel_entrainement.rst:590
 msgid ""

@@ -3293,7 +3293,6 @@
         "awaitAnswer": "Le Bot double : prendre ou passer ?",
         "take": "Prendre",
         "pass": "Passer",
-        "validate": "Valider",
         "resign": "Abandonner la partie",
         "resignConfirm": "Abandonner la partie pour {n} point(s) ?",
         "pause": "Mettre en pause",
