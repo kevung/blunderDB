@@ -43,17 +43,20 @@ export const duelFoldedStore = writable(false);
 export const duelFlightStore = writable(null);
 
 /**
- * La Trace du dernier coup du Bot : ses points de départ et d'arrivée (indices du modèle),
- * jusqu'au premier geste du joueur. `null` sans Trace.
- * @type {import('svelte/store').Writable<{ from: number[], to: number[] } | null>}
+ * Un geste du joueur est parti vers l'Arbitre et le Bot y répond : le coup validé est posé, le
+ * plateau n'attend plus rien du joueur jusqu'à la réponse.
  */
-export const duelTraceStore = writable(null);
+export const duelPendingStore = writable(false);
 
-// Un Duel qui ne tient plus le plateau rend l'onglet déplié au suivant, et n'y laisse aucune Trace.
+/** Vitesse des pions du Bot (Réglages > Plateau) : l'une de `ANIMATION_SPEEDS`. */
+export const duelAnimationStore = writable('normal');
+
+/** Un clic sur le fond du plateau valide le coup fini (Réglages > Plateau) ; non par défaut. */
+export const duelClickValidateStore = writable(false);
+
+// Un Duel qui ne tient plus le plateau rend l'onglet déplié au suivant.
 duelHoldsBoardStore.subscribe((holds) => {
-    if (holds) return;
-    duelFoldedStore.set(false);
-    duelTraceStore.set(null);
+    if (!holds) duelFoldedStore.set(false);
 });
 
 /**

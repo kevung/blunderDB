@@ -579,12 +579,15 @@ Configuration
 
 Le bouton de configuration (icône en forme de rouage) situé dans la barre
 d'outils, à gauche du bouton d'aide, ouvre la fenêtre de configuration de
-blunderDB. Elle est organisée en onze onglets :
+blunderDB. Elle est organisée en douze onglets :
 
 * **Interface** — thème, langue, échelle d'affichage, position du panneau, pas de
   PageUp / PageDown (10, 50, 100, 500 ou 1 000 positions, ou 10 % de la liste),
   journaux, vérification des mises à jour, votre nom et positions voisines ;
 * **Couleurs** — les couleurs du plateau ;
+* **Duel** — le plateau d'un Duel : la vitesse des pions du Bot et la
+  validation d'un coup complet par un clic sur le fond du plateau (voir le
+  Duel) ;
 * **Bibliothèque** — ce qui appartient à la base ouverte : les seuils
   d'erreur et de blunder, décrits ci-dessous ;
 * **Maintenance** — l'état de santé de la base, une ligne par opération,

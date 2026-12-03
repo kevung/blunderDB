@@ -18,6 +18,10 @@ export function GetCheckForUpdates():Promise<boolean>;
 
 export function GetCommentAuthor():Promise<string>;
 
+export function GetDuelAnimation():Promise<string>;
+
+export function GetDuelClickValidate():Promise<boolean>;
+
 export function GetDuelForm():Promise<string>;
 
 export function GetEpcChallenge():Promise<boolean>;
@@ -91,6 +95,10 @@ export function SaveCheckForUpdates(arg1:boolean):Promise<void>;
 export function SaveCommentAuthor(arg1:string):Promise<void>;
 
 export function SaveConfig(arg1:main.Config):Promise<void>;
+
+export function SaveDuelAnimation(arg1:string):Promise<void>;
+
+export function SaveDuelClickValidate(arg1:boolean):Promise<void>;
 
 export function SaveDuelForm(arg1:string):Promise<void>;
 

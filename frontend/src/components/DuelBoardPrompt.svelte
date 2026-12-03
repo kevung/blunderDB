@@ -1,12 +1,13 @@
 <!--
   DuelBoardPrompt — les confirmations d'un Duel posées sur le plateau (ADR-0072 : le Duel se joue
   au plateau) : Doubler / Annuler après un clic sur le videau, Prendre / Passer quand le Bot
-  double, Valider quand le coup est complet. Rien n'est décidé ici : les gestes partent par
+  double, Valider quand le coup est complet. Des boutons posés sur le damier, sans boîte ni
+  question écrite : la question est l'infobulle. Rien n'est décidé ici : les gestes partent par
   duelService, et l'Arbitre répond.
 -->
 <script>
     import { t } from '../i18n';
-    import { duelStore, duelBoardStore, duelAnimatingStore } from '../stores/duelStore.js';
+    import { duelStore, duelBoardStore, duelAnimatingStore, duelPendingStore } from '../stores/duelStore.js';
     import { quizPlayStore } from '../stores/quizPlayStore.js';
     import { humanSide } from '../services/duel.js';
     import { boardPrompt } from '../services/duelBoard.js';
@@ -29,8 +30,8 @@
         play: $quizPlayStore,
         prompt: $duelBoardStore.prompt
     });
-    let prompt = $derived(boardPrompt(ctx));
-    let complete = $derived(!prompt && ctx.awaiting?.kind === 'move' && ctx.awaiting.side === ctx.human && !ctx.animating && !!ctx.play && !!completedPlay(ctx.play));
+    let prompt = $derived($duelPendingStore ? null : boardPrompt(ctx));
+    let complete = $derived(!prompt && !$duelPendingStore && ctx.awaiting?.kind === 'move' && ctx.awaiting.side === ctx.human && !ctx.animating && !!ctx.play && !!completedPlay(ctx.play));
 </script>
 
 {#if complete}
@@ -50,13 +51,12 @@
 {/if}
 
 {#if prompt}
-    <div class="duel-board-prompt centred" style="left: calc(50% + {anchor.dx}px); top: calc(50% + {anchor.dy}px);" role="group" aria-label={$t('duel.gestures')} data-testid="duel-board-prompt">
+    {@const question = $t(prompt === 'double' ? 'duel.board.doubleQuestion' : 'duel.awaitAnswer')}
+    <div class="duel-board-prompt" style="left: calc(50% + {anchor.dx}px); top: calc(50% + {anchor.dy}px);" role="group" aria-label={question} title={question} data-testid="duel-board-prompt">
         {#if prompt === 'double'}
-            <span class="question">{$t('duel.board.doubleQuestion')}</span>
             <button type="button" class="primary" data-testid="duel-confirm-double" onclick={confirmDouble}>{$t('duel.double')}</button>
             <button type="button" data-testid="duel-cancel-double" onclick={cancelDouble}>{$t('duel.board.cancel')}</button>
         {:else if prompt === 'answer'}
-            <span class="question">{$t('duel.awaitAnswer')}</span>
             <button type="button" class="primary" data-testid="duel-take" onclick={() => decide('take')}>{$t('duel.take')}</button>
             <button type="button" data-testid="duel-pass" onclick={() => decide('pass')}>{$t('duel.pass')}</button>
         {/if}
@@ -64,89 +64,51 @@
 {/if}
 
 <style>
+    /* A cube decision: two buttons side by side in the middle of the right half, where the dice
+       are usually thrown; no box around them, nothing dimmed. */
     .duel-board-prompt {
         position: absolute;
+        transform: translate(-50%, -50%);
         display: flex;
-        align-items: center;
         gap: 0.5em;
-        padding: 0.35em 0.7em;
-        border: 1px solid var(--color-border);
-        border-radius: 4px;
-        background: var(--color-surface);
-        color: var(--color-text);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        z-index: 5;
     }
 
-    /* The finished move: a rounded outline around both dice, breathing; a click validates. */
+    /* The finished move: a thin, still outline around both dice; a click validates. */
     .dice-halo {
         position: absolute;
         transform: translate(-50%, -50%);
         box-sizing: border-box;
         padding: 0;
-        border: 3px solid var(--color-primary);
-        border-radius: 12px;
+        border: 1px solid var(--color-primary);
+        border-radius: 8px;
         background: transparent;
+        opacity: 0.6;
         cursor: pointer;
         z-index: 4;
-        animation: dice-halo-breath 1.8s ease-in-out infinite;
+        transition: opacity 0.15s;
     }
 
-    @keyframes dice-halo-breath {
-        0%,
-        100% {
-            box-shadow: 0 0 4px 0 var(--color-primary);
-            opacity: 0.65;
-        }
-        50% {
-            box-shadow: 0 0 14px 3px var(--color-primary);
-            opacity: 1;
-        }
+    .dice-halo:hover,
+    .dice-halo:focus-visible {
+        opacity: 1;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .dice-halo {
-            animation: none;
-            box-shadow: 0 0 8px 1px var(--color-primary);
-        }
-    }
-
-    /* A cube decision sits in the middle of the right half, where the dice are usually thrown. */
-    .duel-board-prompt.centred {
-        transform: translate(-50%, -50%);
-        flex-wrap: wrap;
-        justify-content: center;
-        max-width: 90%;
-        gap: 0.6em 0.8em;
-        padding: 0.8em 1.2em;
-        border: 2px solid var(--color-primary);
-        border-radius: 8px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-        z-index: 5;
-    }
-
-    .centred .question {
-        flex-basis: 100%;
-        text-align: center;
-        font-size: var(--font-size-title);
-    }
-
-    .centred button {
-        min-width: 6em;
-        padding: 0.45em 1.4em;
-        font-size: var(--font-size-base);
-    }
-
-    .question {
-        font-weight: 600;
-    }
-
-    button {
+    button:not(.dice-halo) {
         cursor: pointer;
-        padding: 0.15em 0.8em;
+        min-width: 5em;
+        padding: 0.3em 0.9em;
         border: 1px solid var(--color-border);
-        border-radius: 3px;
+        border-radius: 4px;
         background: var(--color-surface);
         color: var(--color-text);
+        font-size: var(--font-size-base);
+        opacity: 0.92;
+    }
+
+    button:not(.dice-halo):hover {
+        opacity: 1;
+        border-color: var(--color-primary);
     }
 
     button.primary {

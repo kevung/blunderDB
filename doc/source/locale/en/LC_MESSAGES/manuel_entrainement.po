@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:42+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -1319,23 +1319,37 @@ msgstr ""
 "**Pipcount**: unchecked, the pipcount stays hidden during the Duel, even "
 "through the toolbar button or ``P``; it returns when the Duel ends."
 
-#: ../../source/manuel_entrainement.rst:549
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
-"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
-"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
-"avant puis après. Par défaut « Normale », ou « Non » quand le système "
-"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
-"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
-" ceux où il a posé, jusqu'à votre geste suivant."
+"Le comportement du plateau ne fait pas partie de la partie : il se règle "
+"dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr ""
-"**Animation** (**Time** column): \"Fast\", \"Normal\" or \"Slow\" make "
-"the Bot's checkers glide; \"Off\" shows its move in two steps, before "
-"then after. The default is \"Normal\", or \"Off\" when the system asks to"
-" reduce motion. **Trace**, checked by default, outlines after each Bot "
-"move the points it left and marks with a ring those where it landed, "
-"until your next gesture."
+"The board's behaviour is not part of the game: it is set in the **Duel** "
+"tab of the :ref:`settings <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:553
+msgid ""
+"**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
+"pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
+"instant. Par défaut « Normale », ou « Non » quand le système demande de "
+"réduire les animations."
+msgstr ""
+"**Animation**: \"Fast\", \"Normal\" or \"Slow\" make the Bot's checkers "
+"glide; \"Off\" lays its move down at once, its dice shown for a moment. "
+"The default is \"Normal\", or \"Off\" when the system asks to reduce "
+"motion."
+
+#: ../../source/manuel_entrainement.rst:557
+msgid ""
+"**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
+"coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
+" que sur un pion à jouer."
+msgstr ""
+"**Validate by clicking the board**: unchecked by default. Checked, a "
+"complete move is also validated by a click on the board's background, "
+"anywhere but on a checker to play."
+
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1343,7 +1357,7 @@ msgstr ""
 "\"Resume\" reopens a suspended Duel at the same point, with the same "
 "upcoming dice; its clocks were stopped."
 
-#: ../../source/manuel_entrainement.rst:559
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1353,7 +1367,7 @@ msgstr ""
 " not take it along, because its upcoming dice must leave by no route "
 "before the end. A finished Duel travels like any Match."
 
-#: ../../source/manuel_entrainement.rst:563
+#: ../../source/manuel_entrainement.rst:568
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1388,23 +1402,27 @@ msgstr ""
 "candidate. Only the Pile (``B``), the pipcount (``P``, unless it is "
 "hidden for the Duel) and help remain."
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
-"lance ; seul un clic sur le videau propose de doubler, et le plateau "
-"demande « Doubler » ou « Annuler ». Quand le videau n'est pas disponible,"
-" le lancer est automatique."
+"lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
+"Doubler » et « Annuler », se posent sur le plateau, sans fenêtre. Quand "
+"le videau n'est pas disponible, le lancer est automatique."
 msgstr ""
 "Before the roll, a click on the board, on the dice or on a checker rolls "
-"them; only a click on the cube offers to double, and the board asks "
-"“Double” or “Cancel”. When the cube is not available, the roll is "
-"automatic."
+"them; only a click on the cube offers to double: two buttons, “Double” "
+"and “Cancel”, appear on the board, with no window. When the cube is not "
+"available, the roll is automatic."
 
-#: ../../source/manuel_entrainement.rst:581
-msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
-msgstr "Facing a double from the Bot, the board asks “Take” or “Pass”."
+#: ../../source/manuel_entrainement.rst:587
+msgid ""
+"Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
+"de même sur le plateau."
+msgstr ""
+"Facing a double from the Bot, the “Take” and “Pass” buttons likewise "
+"appear on the board."
 
-#: ../../source/manuel_entrainement.rst:582
+#: ../../source/manuel_entrainement.rst:589
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1416,7 +1434,7 @@ msgstr ""
 "on the bar enters, a double is played in four clicks. A checker can also "
 "be dragged to its destination. Only the steps of a legal move go through."
 
-#: ../../source/manuel_entrainement.rst:586
+#: ../../source/manuel_entrainement.rst:593
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1426,7 +1444,7 @@ msgstr ""
 "steps and is half veiled after the first. A complete move greys out every"
 " die, including those the rules do not allow to be played."
 
-#: ../../source/manuel_entrainement.rst:589
+#: ../../source/manuel_entrainement.rst:596
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1438,17 +1456,19 @@ msgstr ""
 "checkers played (``BACKSPACE`` too); with no checker played, it swaps the"
 " dice (on a double, it changes nothing)."
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:600
 msgid ""
-"Quand le coup est complet, un halo pulse autour des dés : il se valide "
-"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
-"reprend après."
+"Quand le coup est complet, un liseré fin entoure les dés : il se valide "
+"par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
+"fond du plateau si le réglage le permet. Le liseré disparaît dès la "
+"validation. Rien ne se reprend après."
 msgstr ""
-"When the move is complete, a halo pulses around the dice: it is validated"
-" by a click on the dice, by ``ENTER`` or by ``SPACE``. Nothing can be "
-"taken back afterwards."
+"When the move is complete, a thin outline surrounds the dice: it is "
+"validated by a click on the dice, by ``ENTER`` or by ``SPACE`` — or on "
+"the board's background if the setting allows it. The outline disappears "
+"as soon as the move is validated. Nothing can be taken back afterwards."
 
-#: ../../source/manuel_entrainement.rst:595
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1462,7 +1482,7 @@ msgstr ""
 "intermediate point, a hit checker leaves for the bar once the hitter has "
 "arrived. A click or a key finishes the move at once."
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1476,7 +1496,7 @@ msgstr ""
 "confirmation), forfeit the match, pause it, cancel it. This menu offers "
 "neither evaluation nor editing."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1494,7 +1514,7 @@ msgstr ""
 "control that loses the match, a reserve that runs out counts as that "
 "player forfeiting the match."
 
-#: ../../source/manuel_entrainement.rst:610
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1504,7 +1524,7 @@ msgstr ""
 "it stopped. \"Cancel match\" discards it, after confirmation: nothing of "
 "it is written."
 
-#: ../../source/manuel_entrainement.rst:613
+#: ../../source/manuel_entrainement.rst:622
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1513,7 +1533,7 @@ msgstr ""
 "it off, like ``B``; only the bookmark in the corner of the board shows "
 "it."
 
-#: ../../source/manuel_entrainement.rst:616
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1521,7 +1541,7 @@ msgstr ""
 "Each decision carries its duration, with or without a time control. A "
 "resignation has no duration recorded in the Match."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:628
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "

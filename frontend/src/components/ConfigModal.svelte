@@ -64,6 +64,9 @@
     } from '../../wailsjs/go/main/Config.js';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
+    import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
+    import { setDuelAnimation, setDuelClickValidate } from '../services/duelBoardSettings.js';
+    import { ANIMATION_SPEEDS, hopSeconds } from '../services/duelFlight.js';
     import { THEME_NAMES } from '../utils/themes.js';
     import { saveWatchSetting, refreshWatchStatus } from '../services/watchService.js';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
@@ -84,6 +87,7 @@
     const TABS = [
         { id: 'interface', labelKey: 'config.interface' },
         { id: 'colors', labelKey: 'config.colors' },
+        { id: 'duel', labelKey: 'config.duelTitle' },
         { id: 'library', labelKey: 'config.libraryTitle' },
         { id: 'maintenance', labelKey: 'maintenance.title' },
         { id: 'corpus', labelKey: 'config.corpusTitle' },
@@ -95,6 +99,7 @@
         { id: 'identity', labelKey: 'config.identityTitle' }
     ];
     let activeTab = $state('interface');
+    const ANIMATION_LABELS = { off: 'duel.animationOff', fast: 'duel.animationFast', normal: 'duel.animationNormal', slow: 'duel.animationSlow' };
     // The one scrolling box is shared by every tab; each tab's offset is kept aside so a tab
     // reopens where it was left, and a tab never seen starts at the top.
     let tabBody = $state(/** @type {HTMLDivElement | null} */ (null));
@@ -768,6 +773,26 @@
                 {/each}
                 <div class="tab-actions">
                     <button class="secondary-button" onclick={resetBoardColors}>{$t('config.resetColors')}</button>
+                </div>
+            {:else if activeTab === 'duel'}
+                <!-- How a Duel's board behaves: preferences of this machine, not of the match played. -->
+                <div class="setting-row">
+                    <label for="config-duel-animation" title={$t('duel.animationTitle')}>{$t('duel.animation')}</label>
+                    <select id="config-duel-animation" class="setting-select" value={$duelAnimationStore} onchange={(e) => setDuelAnimation(e.currentTarget.value)} data-testid="config-duel-animation">
+                        {#each ANIMATION_SPEEDS as speed (speed)}
+                            <option value={speed} title={speed === 'off' ? undefined : $t('duel.animationHop', { s: hopSeconds(speed) })}>{$t(ANIMATION_LABELS[speed])}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-duel-click-validate" title={$t('config.duelClickValidateTitle')}>{$t('config.duelClickValidate')}</label>
+                    <input
+                        id="config-duel-click-validate"
+                        type="checkbox"
+                        checked={$duelClickValidateStore}
+                        onchange={(e) => setDuelClickValidate(e.currentTarget.checked)}
+                        data-testid="config-duel-click-validate"
+                    />
                 </div>
             {:else if activeTab === 'library'}
                 <!-- Onglet Bibliothèque (ADR-0046) : ce qui suit le fichier, non la machine. -->

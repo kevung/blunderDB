@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 14:00+0100\n"
+"POT-Creation-Date: 2026-12-03 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -905,11 +905,23 @@ msgstr "Щелчок по костям (ход в процессе)"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Coup complet (les dés sont entourés d'un halo) : le valider. Sinon : "
+"Coup complet (un liseré fin entoure les dés) : le valider. Sinon : "
 "intervertir les dés restant à jouer."
 msgstr ""
-"Завершённый ход (кубики обведены ореолом): подтвердить его. Иначе: "
-"поменять местами кубики, которые ещё предстоит сыграть."
+"Завершённый ход (тонкая рамка вокруг кубиков): подтвердить его. Иначе: "
+"поменять местами ещё не сыгранные кубики."
+
+#: ../../source/raccourcis.rst:1
+msgid "Clic sur le fond du plateau (coup complet)"
+msgstr "Щелчок по фону доски (завершённый ход)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider le coup, si le réglage *Valider par clic sur le plateau* est "
+"coché (Configuration, onglet Duel)."
+msgstr ""
+"Подтвердить ход, если включена настройка *Подтверждать щелчком по доске* "
+"(Настройки, вкладка Дуэль)."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic droit sur le plateau (coup en cours)"
@@ -931,7 +943,7 @@ msgstr "Щелчок правой кнопкой вне доски или вне
 msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 msgstr "Открыть меню Дуэли: Стопка, сдача, приостановка, остановка."
 
-#: ../../source/raccourcis.rst:188
+#: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
 msgstr "Вкладки представлений"
 
@@ -999,7 +1011,7 @@ msgstr "Двойной клик по вкладке"
 msgid "Renommer la vue."
 msgstr "Переименовать представление."
 
-#: ../../source/raccourcis.rst:206
+#: ../../source/raccourcis.rst:207
 msgid "Ligne de commande"
 msgstr "Командная строка"
 
@@ -1045,7 +1057,7 @@ msgstr "Скрыть список предложенных команд; вто�
 msgid "Exécuter la commande, l'inscrire dans l'historique et fermer la ligne."
 msgstr "Выполнить команду, записать её в историю и закрыть строку."
 
-#: ../../source/raccourcis.rst:223
+#: ../../source/raccourcis.rst:224
 msgid "Historique de recherche"
 msgstr "История поиска"
 
@@ -1065,7 +1077,7 @@ msgstr "Двойной клик"
 msgid "Exécuter la recherche."
 msgstr "Выполнить поиск."
 
-#: ../../source/raccourcis.rst:236
+#: ../../source/raccourcis.rst:237
 msgid "Bibliothèque de filtres"
 msgstr "Библиотека фильтров"
 
@@ -1093,7 +1105,7 @@ msgstr "Щелчок (по закреплённой метке)"
 msgid "Exécuter la recherche du filtre épinglé."
 msgstr "Выполнить поиск закреплённого фильтра."
 
-#: ../../source/raccourcis.rst:251
+#: ../../source/raccourcis.rst:252
 msgid "Panneau d'analyse"
 msgstr "Панель анализа"
 
@@ -1193,7 +1205,7 @@ msgstr ""
 "закрыть панель, кроме случая результатов поиска ``ss``: вернуться оттуда "
 "к коллекции или матчу."
 
-#: ../../source/raccourcis.rst:272
+#: ../../source/raccourcis.rst:273
 msgid "Panneau Eval"
 msgstr "Панель Eval"
 
@@ -1215,7 +1227,7 @@ msgid ""
 "l'adversaire."
 msgstr "Сыграть лучший ход выбранного броска и показать ответы соперника."
 
-#: ../../source/raccourcis.rst:292
+#: ../../source/raccourcis.rst:293
 msgid "Panneau des matchs"
 msgstr "Панель матчей"
 
@@ -1318,7 +1330,7 @@ msgstr ""
 msgid "Vider la sélection de matchs, sinon désélectionner/fermer le panneau."
 msgstr "Очистить выделение матчей, иначе отменить выбор/закрыть панель."
 
-#: ../../source/raccourcis.rst:316
+#: ../../source/raccourcis.rst:317
 msgid "Panneau Anki (répétition espacée)"
 msgstr "Панель Anki (интервальное повторение)"
 
@@ -1399,7 +1411,7 @@ msgstr ""
 msgid "Arrêter la révision et revenir à la liste des paquets (reprise possible)."
 msgstr "Остановить повторение и вернуться к списку колод (можно продолжить позже)."
 
-#: ../../source/raccourcis.rst:336
+#: ../../source/raccourcis.rst:337
 msgid "Panneau des tournois"
 msgstr "Панель турниров"
 
@@ -1459,11 +1471,11 @@ msgstr ""
 "иначе очистить выделение матчей, иначе снять выбор турнира, иначе закрыть"
 " панель (по шагам)."
 
-#: ../../source/raccourcis.rst:353
+#: ../../source/raccourcis.rst:354
 msgid "Page Direction"
 msgstr "Страница проведения"
 
-#: ../../source/raccourcis.rst:355
+#: ../../source/raccourcis.rst:356
 msgid ""
 "Sous la page Direction, *J*, *K*, *HAUT*, *BAS* et *ENTRÉE* vont à la "
 "file des propositions, sauf quand le focus est sur une case de la grille "
@@ -1579,7 +1591,7 @@ msgstr ""
 "действуют на стол любого состязания; обмен с другим состязанием называет "
 "оба в подтверждении."
 
-#: ../../source/raccourcis.rst:377
+#: ../../source/raccourcis.rst:378
 msgid "Panneau des collections"
 msgstr "Панель коллекций"
 
@@ -1605,11 +1617,11 @@ msgstr ""
 "Вернуться к списку коллекций, иначе снять выбор коллекции, иначе закрыть "
 "панель (по шагам)."
 
-#: ../../source/raccourcis.rst:392
+#: ../../source/raccourcis.rst:393
 msgid "Panneau Transcription"
 msgstr "Панель транскрипции"
 
-#: ../../source/raccourcis.rst:394
+#: ../../source/raccourcis.rst:395
 msgid ""
 "Le panneau prend ces touches lorsqu'il a le focus. Devant la liste des "
 "brouillons il en prend déjà quelques-unes, pour que reprendre le travail "
@@ -2197,7 +2209,7 @@ msgstr ""
 "него. ESC тоже выходит; в режиме кинотеатра BACKSPACE стирает введённые "
 "кости (:ref:`подробнее <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:456
+#: ../../source/raccourcis.rst:457
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2205,7 +2217,7 @@ msgstr ""
 "Бросок, не допускающий ни одного хода, записывает пропуск сам, без "
 "дополнительной клавиши."
 
-#: ../../source/raccourcis.rst:459
+#: ../../source/raccourcis.rst:460
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2223,7 +2235,7 @@ msgstr ""
 "включая *ALTGR* на клавиатуре, которая размещает их так. Без видео эти "
 "клавиши сохраняют обычное значение."
 
-#: ../../source/raccourcis.rst:467
+#: ../../source/raccourcis.rst:468
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2233,7 +2245,7 @@ msgstr ""
 "показывает действие ENTER и цифр в данный момент. Ни одна клавиша не "
 "заблокирована:"
 
-#: ../../source/raccourcis.rst:470
+#: ../../source/raccourcis.rst:471
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2247,7 +2259,7 @@ msgstr ""
 "ничего больше, его подтверждение берёт на себя первая клавиша следующего "
 "хода."
 
-#: ../../source/raccourcis.rst:475
+#: ../../source/raccourcis.rst:476
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2259,7 +2271,7 @@ msgstr ""
 "бросок на месте, а ENTER подтверждает исправление, и курсор переходит к "
 "следующему решению. End возвращает во «Ввод»."
 
-#: ../../source/raccourcis.rst:480
+#: ../../source/raccourcis.rst:481
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2272,7 +2284,7 @@ msgstr ""
 "открывает ячейку между двумя соседними, а сторона читается по столбцу. До"
 " подтверждения ничего не записывается."
 
-#: ../../source/raccourcis.rst:485
+#: ../../source/raccourcis.rst:486
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2284,7 +2296,7 @@ msgstr ""
 " не затирает идущее за ним. Конец партии или перемещение курсора это "
 "прекращает."
 
-#: ../../source/raccourcis.rst:490
+#: ../../source/raccourcis.rst:491
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2296,7 +2308,7 @@ msgstr ""
 "действия» в конце документа. Фраза стирается сама и возвращает место "
 "ожидаемому действию."
 
-#: ../../source/raccourcis.rst:495
+#: ../../source/raccourcis.rst:496
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2316,7 +2328,7 @@ msgstr ""
 "проверку» до подтверждения. Перемещение курсора вперёд или назад после "
 "изменения записывает исправление попутно."
 
-#: ../../source/raccourcis.rst:503
+#: ../../source/raccourcis.rst:504
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2342,7 +2354,7 @@ msgstr ""
 "бросок, набранный там, вставляется за ту сторону, которой он недоставал. "
 "Стек отмены живёт в памяти: он теряется при закрытии черновика."
 
-#: ../../source/raccourcis.rst:514
+#: ../../source/raccourcis.rst:515
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2351,7 +2363,7 @@ msgstr ""
 "Сама панель — список черновиков, создание, ввод, запись и панель "
 "черновика — описана в :ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:521
+#: ../../source/raccourcis.rst:522
 msgid "Planche-contact"
 msgstr "Контактный лист"
 
@@ -2399,7 +2411,7 @@ msgstr "Открыть позицию на доске и закрыть лист
 msgid "Refermer la planche."
 msgstr "Закрыть лист."
 
-#: ../../source/raccourcis.rst:538
+#: ../../source/raccourcis.rst:539
 msgid "Planche de vérification (import de document)"
 msgstr "Лист проверки (импорт документа)"
 
@@ -2525,7 +2537,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Открыть справку по этим клавишам поверх мастера."
 
-#: ../../source/raccourcis.rst:566
+#: ../../source/raccourcis.rst:567
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 

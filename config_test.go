@@ -222,6 +222,8 @@ func TestConfigRoundTripLoadSave(t *testing.T) {
 		GammonNetAutoAnalyze: true,
 		MapMatchLength:       13,
 		CheckForUpdates:      true,
+		DuelAnimation:        "slow",
+		DuelClickValidate:    true,
 		RolloutChoice:        RolloutChoice{Preset: "custom", Custom: &rolloutCustom},
 		StatsFilter: StatsFilterPersisted{
 			PlayerName:       "Kévin Unger",
@@ -271,6 +273,8 @@ func TestConfigRoundTripLoadSave(t *testing.T) {
 		{"GammonNetAutoAnalyze", loaded.GetGammonNetAutoAnalyze(), original.GammonNetAutoAnalyze},
 		{"MapMatchLength", loaded.GetMapMatchLength(), original.MapMatchLength},
 		{"CheckForUpdates", loaded.GetCheckForUpdates(), original.CheckForUpdates},
+		{"DuelAnimation", loaded.GetDuelAnimation(), original.DuelAnimation},
+		{"DuelClickValidate", loaded.GetDuelClickValidate(), original.DuelClickValidate},
 		{"StatsFilter", loaded.GetStatsFilter(), original.StatsFilter},
 		{"RolloutChoice", loaded.GetRolloutChoice(), original.RolloutChoice},
 	}
@@ -339,6 +343,25 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	}
 	if got := loaded.GetCheckForUpdates(); got != false {
 		t.Errorf("GetCheckForUpdates() = %v, want false (opt-in, off by default)", got)
+	}
+	if got := loaded.GetDuelAnimation(); got != "" {
+		t.Errorf("GetDuelAnimation() = %q, want \"\" (never chosen)", got)
+	}
+	if loaded.GetDuelClickValidate() {
+		t.Error("GetDuelClickValidate() = true, want false (off by default)")
+	}
+}
+
+func TestSanitizeDuelAnimation(t *testing.T) {
+	for _, speed := range DuelAnimations {
+		if got := sanitizeDuelAnimation(speed); got != speed {
+			t.Errorf("sanitizeDuelAnimation(%q) = %q, want it kept", speed, got)
+		}
+	}
+	for _, speed := range []string{"", "warp", "Normal"} {
+		if got := sanitizeDuelAnimation(speed); got != "" {
+			t.Errorf("sanitizeDuelAnimation(%q) = %q, want \"\"", speed, got)
+		}
 	}
 }
 
