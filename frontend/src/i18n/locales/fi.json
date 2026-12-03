@@ -960,7 +960,11 @@
         "columnHint": "Rolloutin equity ± 95 %:n luottamusvälin puolileveys; vie osoitin solun päälle nähdäksesi tiedot",
         "gamesCount": "{games}/{max} peliä",
         "cancelHint": "Myös Esc tai R peruuttaa",
-        "settingNote": "Rolloutin asetus, kun se käynnistetään siirtotaulukon hiiren oikealla painikkeella, R-näppäimellä tai rollout-komennolla."
+        "settingNote": "Rolloutin asetus, kun se käynnistetään siirtotaulukon hiiren oikealla painikkeella, R-näppäimellä tai rollout-komennolla.",
+        "stopJsdMark": "päättyi ennenaikaisesti",
+        "stopMaxMark": "{games} peliä",
+        "cubefulBiasMark": "absoluuttinen ekvity vinoutunut",
+        "exactBearoffMark": "tarkka loppupelitaulukko"
     },
     "cube": {
         "verdicts": {
@@ -1205,7 +1209,9 @@
         "frozenMark": "jäädytetty",
         "frozenNote": "{count} elävää kokoelmaa viedään jäädytettyinä: niiden kysely viittaa riveihin, joita tiedosto ei sisällä, joten ne saapuvat luettelona siitä, mitä kysely valitsee nyt. Valitse ”+ niiden asemat”, jotta ne pysyvät eläivinä.",
         "degradedNote": "{count} hakupakan lähteestä menetetään osa.",
-        "tournamentsDetail": "joista {directions} johto(a), {rencontres} ottelu(a)"
+        "tournamentsDetail": "joista {directions} johto(a), {rencontres} ottelu(a)",
+        "frozenNoteMark": "{count} kokoelmaa jäädytetty",
+        "degradedNoteMark": "{count} pakkaa heikentynyt"
     },
     "import": {
         "minimize": "Pienennä",

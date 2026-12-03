@@ -572,7 +572,7 @@
                 })}
             />
             {#if frozenIDs.size > 0}
-                <p class="note" data-testid="export-frozen-note">{$t('export.frozenNote', { count: frozenIDs.size })}</p>
+                <p class="note" data-testid="export-frozen-note" title={$t('export.frozenNote', { count: frozenIDs.size })}>⚠ {$t('export.frozenNoteMark', { count: frozenIDs.size })}</p>
             {/if}
         {/if}
 
@@ -613,7 +613,9 @@
                 describe={(deck) => ({ name: deck.name, count: `(${deck.cardCount})` })}
             />
             {#if degradedDecks.length > 0}
-                <p class="note" data-testid="export-degraded-note">{$t('export.degradedNote', { count: degradedDecks.length })}</p>
+                <p class="note" data-testid="export-degraded-note" title={$t('export.degradedNote', { count: degradedDecks.length })}>
+                    ⚠ {$t('export.degradedNoteMark', { count: degradedDecks.length })}
+                </p>
             {/if}
         {/if}
     {/if}

@@ -34,8 +34,7 @@
 <Modal open={visible} onclose={onCancel} size="medium" compactTitle closeButton={false} onkeydown={handleKeyDown}>
     {#snippet title()}{$t('issuance.protectedTitle')}{/snippet}
     <p class="file">{fileName}</p>
-    <p class="hint">{$t('issuance.protectedHint')}</p>
-    <div class="password-row">
+    <div class="password-row" title={$t('issuance.protectedHint')}>
         <input bind:this={input} bind:value={password} type={passwordVisible ? 'text' : 'password'} aria-label={$t('issuance.passwordLabel')} placeholder={$t('issuance.passwordLabel')} />
         <!-- Same behaviour as the export dialog: revealed only while the button is
              held, never toggled, so a password cannot be left showing on screen. -->
@@ -77,13 +76,6 @@
         font-size: var(--font-size-base);
         color: var(--color-text-muted);
         word-break: break-all;
-    }
-
-    .hint {
-        margin: 0 0 10px;
-        font-size: var(--font-size-base);
-        color: var(--color-text-muted);
-        line-height: 1.35;
     }
 
     .password-row {

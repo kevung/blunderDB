@@ -145,10 +145,9 @@
 
 <div class="suggest" data-testid="reference-suggest">
     <div class="suggest-head">
-        <span class="detail-title">{$t('collection.suggestTitle')}</span>
+        <span class="detail-title" title={$t('collection.suggestHint')}>{$t('collection.suggestTitle')}</span>
         <button class="icon-btn" type="button" onclick={onClose} title={$t('collection.backToCollections')}>←</button>
     </div>
-    <p class="hint">{$t('collection.suggestHint')}</p>
     <p class="hint">{player ? $t('collection.suggestPlayer', { name: player }) : $t('collection.suggestAllPlayers')}</p>
     <div class="controls">
         <label>

@@ -20,11 +20,11 @@
     let { name, count, same = false, live = false, drag } = $props();
 </script>
 
-<header class="split-pane-header">
+<header class="split-pane-header" title={live ? undefined : $t('split.frozenHint')}>
     <span class="chip"></span>
     <span class="name" data-testid="split-name">{name || $t('libraryGroups.unnamed')}</span>
     {#if same}<span class="badge" data-testid="split-same">{$t('split.sameLibrary')}</span>{/if}
-    <span class="hint">{live ? $t('split.liveHint') : $t('split.frozenHint')}</span>
+    {#if live}<span class="hint">{$t('split.liveHint')}</span>{/if}
     <span class="count" data-testid="split-count" title={$t('transfer.dragPosition')} use:libraryDrag={drag}>{count}</span>
     {#if !live}
         <button class="close" title={$t('split.close')} aria-label={$t('split.close')} onclick={() => toggleSplit()}>×</button>
