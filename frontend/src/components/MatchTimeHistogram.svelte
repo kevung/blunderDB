@@ -80,7 +80,7 @@
         gap: 1px;
         padding: 0;
         border: none;
-        border-bottom: 1px solid var(--border-color, currentColor);
+        border-bottom: 1px solid var(--color-border);
         background: none;
         cursor: pointer;
     }
@@ -96,10 +96,10 @@
         min-height: 0;
     }
     .bin.player1 {
-        background: var(--player1-color, currentColor);
+        background: var(--color-player1);
     }
     .bin.player2 {
-        background: var(--player2-color, currentColor);
+        background: var(--color-player2);
         opacity: 0.6;
     }
     .counts {
@@ -109,15 +109,15 @@
         font-variant-numeric: tabular-nums;
     }
     .n.player1 {
-        color: var(--player1-color, inherit);
+        color: var(--color-player1);
     }
     .n.player2 {
-        color: var(--player2-color, inherit);
+        color: var(--color-player2);
     }
     .edge {
         text-align: right;
         transform: translateX(calc(50% + 1px));
-        color: var(--text-muted, inherit);
+        color: var(--color-text-muted);
         white-space: nowrap;
     }
 </style>

@@ -21,10 +21,9 @@ body {
 }
 
 html {
-    /* The board's surround, not the interface's chrome: boardSnapshot.js paints the
-       same colour behind an exported board, so it follows the board palette, not a
-       UI token (ADR-0031, ADR-0038). */
-    background-color: rgba(247, 240, 230, 1);
+    /* The board's surround, which each theme sets with the rest. An exported board keeps the
+       Référence surround (boardSnapshot.js): an image does not carry the reader's theme. */
+    background-color: var(--color-page);
 }
 
 body {
@@ -64,6 +63,13 @@ body {
        pleine largeur, plus les kanji de l'interface japonaise (CJK unifié). Le latin
        reste à Nunito ; la fonte ne se télécharge que si une page l'utilise. */
     unicode-range: U+3000-30FF, U+3400-9FFF, U+FF00-FFEF;
+}
+
+/* One focus ring for every control, in the theme's focus colour: the engine's own ring is blue
+   on every theme, and vanishes on Monochrome. Keyboard only — a click does not draw it. */
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
 }
 
 /* No inherited centring: text starts at the start edge, and the few blocks that are

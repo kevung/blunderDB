@@ -185,7 +185,7 @@
         justify-content: center;
         align-items: flex-start;
         padding-top: calc(12vh / var(--ui-scale, 1));
-        background-color: rgba(0, 0, 0, 0.35);
+        background-color: var(--color-overlay);
     }
 
     .palette {
@@ -197,7 +197,7 @@
         color: var(--color-text);
         border: 1px solid var(--color-border);
         border-radius: var(--radius, 6px);
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--shadow-elevated);
         overflow: hidden;
         /* The app's main container centres its text; a list reads from the left. */
         text-align: left;

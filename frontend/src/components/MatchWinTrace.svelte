@@ -107,7 +107,7 @@
     }
     .line {
         fill: none;
-        stroke: var(--player1-color, currentColor);
+        stroke: var(--color-player1);
         stroke-width: 2;
         stroke-linejoin: round;
         stroke-linecap: round;

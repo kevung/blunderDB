@@ -333,9 +333,9 @@
         gap: 0.2em 0.8em;
     }
     .facts {
-        color: var(--text-muted, #666);
+        color: var(--color-text-muted);
     }
     .error {
-        color: var(--error-color, #b00020);
+        color: var(--color-danger);
     }
 </style>

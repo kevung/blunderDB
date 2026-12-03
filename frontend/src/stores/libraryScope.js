@@ -266,6 +266,7 @@ export const OUTSIDE = [
     'duelAnimationStore',
     'duelClickValidateStore',
     'boardColorsStore',
+    'boardMarksStore',
     'boardOrientationStore',
     'themeStore',
     'uiScaleStore',

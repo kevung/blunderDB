@@ -59,19 +59,45 @@
        These are DESIGN tokens (the UI's own chrome): they are not the board's colours,
        which stay a user preference in boardColorsStore.js / the Configuration "Couleurs"
        tab and are deliberately left out of this system — see docs/adr/0031. */
-    --color-text: #333333; /* body text, headings — 12.6:1 on white */
-    --color-text-muted: #666666; /* secondary text, hints, counts — 5.74:1 on white (WCAG AA);
-                                     replaces #888 (3.54:1) and #999 (2.85:1), both below the
-                                     4.5:1 floor at the smallest size */
-    --color-border: #cccccc; /* the default 1px rule around inputs, cards, list rows */
+    /* Every colour token, by ROLE, with the Référence theme's value: what the page shows before
+       any script runs, and the only values the daemon's web page ever has. themes.js rewrites
+       the whole list on :root for each theme (UI_COLOR_TOKENS); the table, the contrasts and
+       the rule "never colour alone" are in tasks/themes/JETONS.md. */
+    --color-page: #f7f0e6; /* the window behind the panels: the board's surround */
+    --color-chrome: #f5f5f5; /* toolbars, status bar, panel headers */
     --color-surface: #ffffff; /* dialog boxes, cards, table rows */
-    --color-surface-alt: #f5f5f5; /* a hover state or an alternating row over --color-surface */
-    --color-primary: #1976d2; /* the one accent — replaces three competing blues
-                                  (#1976d2, #1a56c4, #1a73e8) */
-    --color-danger: #b3261e; /* destructive actions and validation errors */
+    --color-surface-alt: #f7f7f7; /* a hover state or an alternating row over --color-surface */
+    --color-selection: #fdf3e1; /* the selected row or item, under --color-text */
+    --color-text: #333333; /* body text, headings — 12.6:1 on white */
+    --color-text-muted: #666666; /* secondary text, hints, counts — 5.74:1 on white (WCAG AA) */
+    --color-icon: #444444; /* pictograms, which need 3:1 */
+    --color-border: #cccccc; /* a rule between regions; also every unmigrated field edge, so it stays #ccc until they move to --color-control-border */
+    --color-control-border: #8a8a8a; /* the edge that makes a field or a button a control: 3:1 */
+    --color-primary: #1976d2; /* the one accent: links, the selected tab, a primary action */
+    --color-on-primary: #ffffff; /* text on a --color-primary fill */
+    --color-focus: #1976d2; /* the keyboard focus ring */
+    --color-danger: #b3261e; /* destructive actions and validation errors — never Cancel */
+    --color-on-danger: #ffffff; /* text on a --color-danger fill */
+    --color-warning: #8a5a00; /* a caution, as text */
+    --color-success: #2e7d32; /* a success, as text */
+    --color-better: #1565c0; /* better than the reference, as text, always with ▲ */
+    --color-worse: #b4500a; /* worse than the reference, as text, always with ▼ */
+    --color-player1: #1565c0; /* the first player's series in a match chart */
+    --color-player2: #b4500a; /* the second player's series */
+    --color-mark: #ffd54a; /* a search hit highlighted in running text */
+    --color-on-mark: #000000;
+    --color-overlay: rgba(0, 0, 0, 0.5); /* behind a modal */
+    --shadow-elevated: 0 4px 16px rgba(0, 0, 0, 0.25); /* a dialog, a menu, a palette */
     /* Derived, so every theme gets it: the faint tint of the row under the pointer, lighter than
        the 12% selection tint of PanelTable. */
     --color-row-hover: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+
+    /* What is drawn ON the board in HTML (the dice halo); the canvas reads the same values from
+       themes.js. A mark lies on --board-mark-halo, the ink opposite the board's. */
+    --board-mark: #009e73;
+    --board-mark-halo: #141414;
+    --board-doubt: #e69f00;
+    --board-exclude: #e85a45;
 
     /* The palette above is a light one, so the engine is told so: `color-scheme` is what
        paints the NATIVE controls (buttons, selects, fields, checkboxes, scrollbars) light
@@ -109,24 +135,18 @@
     --group-color-5: #a83b5c;
     --group-color-6: #6b7a2e;
 
-    /* Roll and score maps (ADR-0031): orange for worse, blue for better, a neutral grey between
-       — a daltonism-safe pair. A cell never relies on them alone: its figure, letter or frame
-       says the same. Dark variants below. */
-    --map-worse: #f47230;
-    --map-better: #257de0;
+    /* Roll and score maps (ADR-0031): a daltonism-safe orange/blue pair for worse/better, a
+       neutral grey between, and muted tones for the plays (A, B, C, others). A cell never relies
+       on them alone: its figure, letter or frame says the same. Each theme sets its own. */
+    --map-better: #4f8fd6;
+    --map-worse: #e08a52;
     --map-neutral: #d6d6d6;
-    --map-play-1: #257de0;
-    --map-play-2: #f47230;
-    --map-play-3: #00b894;
-    --map-play-other: #8a8a8a;
-}
-
-:root[data-scheme='dark'] {
-    --map-worse: #d9622a;
-    --map-better: #3b82d8;
-    --map-neutral: #4d4d4d;
-    --map-play-1: #3b82d8;
-    --map-play-2: #d9622a;
-    --map-play-3: #1aa386;
-    --map-play-other: #7a7a7a;
+    --map-play-1: #9ec5f0;
+    --map-play-2: #f6c48f;
+    --map-play-3: #a8d8a0;
+    --map-play-other: #d3b4ea;
+    --color-on-map: #000000; /* letters and signs on a --map-* fill: 4.5:1 on every one */
+    --color-tooltip: #ffffff; /* a custom help bubble's surface */
+    --color-tooltip-border: #8a8a8a; /* its edge */
+    --shadow-tooltip: 0 2px 6px rgba(0, 0, 0, 0.15); /* its lift */
 }

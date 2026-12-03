@@ -20,6 +20,7 @@
     import { boardIsMirrored, labelsFlipped, screenOfModelPoint } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
     import { boardColorsStore } from '../stores/boardColorsStore';
+    import { boardMarksStore } from '../stores/themeStore.js';
     import * as anki from '../services/ankiService.js';
     import { ankiDecksStore } from '../stores/ankiStore.js';
     import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
@@ -138,6 +139,13 @@
     $effect(() => {
         applyPalette(boardCfg, $boardColorsStore);
         invalidateStaticLayer(); // triangles, bar and frame carry the palette
+        if (two && canvas) scheduleRedraw();
+    });
+
+    // Les marques et leur liseré suivent le thème et le bureau, que la palette ne voit pas changer.
+    $effect(() => {
+        void $boardMarksStore;
+        invalidateStaticLayer(); // the excluded cell is drawn there
         if (two && canvas) scheduleRedraw();
     });
 

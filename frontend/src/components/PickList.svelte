@@ -103,7 +103,7 @@
 
     .small-btn:hover {
         background-color: var(--color-surface-alt);
-        border-color: #999;
+        border-color: var(--color-control-border);
     }
 
     .pick-list-items {
