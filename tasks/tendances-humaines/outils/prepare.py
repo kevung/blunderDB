@@ -45,18 +45,25 @@ with open(f"{out}/matches.csv", newline="") as f:
         match_len[m] = int(r["match_length"] or 0)
 
 # PR per seat (countedExpr semantics), then leave-one-match-out per player.
+# The checker-only PR is kept apart: predicting a cube error with a PR that
+# itself counts cube errors would make the level gradient partly circular.
 seat_err = {}
+seat_chk = {}
 tot = defaultdict(lambda: [0, 0])
+tot_chk = defaultdict(lambda: [0, 0])
 with open(f"{out}/pr_seat.csv", newline="") as f:
     for r in csv.DictReader(f):
         k = (int(r["match_id"]), int(r["player"]))
         n = int(r["n_chk"]) + int(r["n_cube"])
         e = int(r["e_chk"]) + int(r["e_cube"])
         seat_err[k] = (n, e)
+        seat_chk[k] = (int(r["n_chk"]), int(r["e_chk"]))
         name = seat_name.get(k, "")
         if name:
             tot[name][0] += n
             tot[name][1] += e
+            tot_chk[name][0] += seat_chk[k][0]
+            tot_chk[name][1] += seat_chk[k][1]
 
 
 def pr_other(k):
@@ -70,6 +77,24 @@ def pr_other(k):
     if n < 1000:
         return np.nan, n
     return 0.5 * e / n, n
+
+
+def pr_other_chk(k):
+    """Checker-only PR of the seat's player on his other matches."""
+    name = seat_name.get(k, "")
+    if not name:
+        return np.nan
+    n, e = tot_chk[name]
+    sn, se = seat_chk.get(k, (0, 0))
+    n, e = n - sn, e - se
+    return 0.5 * e / n if n >= 1000 else np.nan
+
+
+player_id = {}
+
+
+def pid(k):
+    return player_id.setdefault(seat_name.get(k, ""), len(player_id))
 
 
 def pr_match(k):
@@ -142,6 +167,8 @@ with open(f"{out}/cube.csv", newline="") as f:
         cols["n_other"].append(nother)
         cols["pr_match"].append(pr_match(k))
         cols["pr_opp_other"].append(pr_other((m, -pl))[0])
+        cols["pr_other_chk"].append(pr_other_chk(k))
+        cols["pid"].append(pid(k))
 
 arr = {k: np.asarray(v) for k, v in cols.items()}
 np.savez_compressed(f"{out}/decisions.npz", **arr)

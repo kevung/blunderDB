@@ -5,7 +5,10 @@ sorties brutes `resultats_videau.txt` et `resultats_pions.txt` à côté de ce f
 
 ## REPRISE
 
-- État : **étude terminée** (Q1 à Q4 calculées, répliquées, verdict rédigé ci-dessous).
+- État : **contre-expertise faite** (branche `docs/tendances-humaines-2`) : exposition à < 25 mp
+  sortie de l'outil, gradient au PR pions seul, taux par fenêtre, inférence et réplication par
+  joueur, sélection des doubles dans la recommandation, corrections de texte. Q4 inchangée.
+  La recommandation tient, avec la réserve de sélection et des cases « trop bon » plus fragiles.
 - Chaîne reproductible, sur une COPIE de `~/src/bench-scale/bmab-europe.db` (jamais l'original) :
   1. agrégats SQL `pr_seat.csv` (erreurs par match × siège, sémantique `countedExpr`) et
      `chk_class.csv` (pions par match × siège × phase × plan de jeu) — requêtes en annexe ;
@@ -17,7 +20,7 @@ sorties brutes `resultats_videau.txt` et `resultats_pions.txt` à côté de ce f
   3. `python3 outils/prepare.py OUT` → `decisions.npz` ; `python3 outils/analyse.py OUT` (8 s) ;
      `python3 outils/pions.py OUT`.
 - La copie (14 Go) et les sorties intermédiaires de `~/src/bench-scale/tendances/` ont été
-  supprimées en fin d'étude.
+  supprimées en fin d'étude, comme celles de la contre-expertise (`~/src/bench-scale/tendances2/`).
 
 ## Faits du schéma (constatés sur la copie)
 
@@ -113,11 +116,36 @@ Effet du niveau (marge 20–100 mp), du PR < 4 au PR ≥ 10 :
   **fort sur les décisions nettes** (marge ≥ 400 mp : passe fautive 2,8 % → 20,5 %, prise fautive
   2,1 % → 13,5 %).
 
+**Contre la circularité** (le PR total compte les erreurs de videau qu'on prédit) : le gradient
+refait avec un **PR pions seul**, hors match, tient et se renforce — doubles manqués en D/T
+49 % → 82 %, en D/P 22 % → 65 % (PR pions < 4 → ≥ 10 ; 244 et 99 joueurs aux extrémités) ;
+doubles trop tôt toujours plats (7,9 % → 6,2 %).
+
+**Par fenêtre** (une suite de positions D/T ou D/P consécutives d'un joueur, même partie, même
+videau, compte une fois ; 236 306 fenêtres pour 326 612 positions, 1,38 position par fenêtre) :
+
+| tranche (PR total) | < 4 | 4–5,5 | 5,5–7,5 | 7,5–10 | ≥ 10 |
+|---|---|---|---|---|---|
+| 1re position de la fenêtre manquée | 33,9 % | 38,8 % | 46,0 % | 53,5 % | 67,3 % |
+| fenêtre entière manquée (jamais doublé) | 20,3 % | 24,0 % | 29,5 % | 36,6 % | 50,4 % |
+| idem, tranche de PR pions | 21,1 % | 26,7 % | 33,5 % | 41,0 % | 55,5 % |
+
+Le gradient ne vient donc ni du PR total ni du recomptage d'une même fenêtre.
+
+**Effectifs de joueurs** (décideurs distincts, PR total) : 139 (< 4), 351, 502, 422, 233 (≥ 10).
+
 ### Q2 — Cases significatives après correction
 
-Groupe × PR × score × classe : **1 152 cases testées, 626 significatives (BH 5 %), 377 en
-Bonferroni** (58 attendues par hasard au seuil brut). Réplication : 310 cases découvertes sur A,
-**262 confirmées sur B** (85 %).
+Groupe × PR × score × classe, 1 152 cases testées (n ≥ 200, ≥ 10 erreurs attendues, ≥ 20
+joueurs). Un joueur porte beaucoup de décisions : l'inférence retenue est **par joueur**
+(variance Σ_joueurs (O − E)², moitiés coupées par joueur) :
+
+| inférence | significatives BH 5 % | Bonferroni | découvertes sur A | confirmées sur B |
+|---|---|---|---|---|
+| par décision, moitiés par match (première version) | 626 | 377 | 310 | 262 |
+| **par joueur, moitiés par joueur** | **559** | **266** | **248** | **218** (88 %) |
+
+(58 attendues par hasard au seuil brut.)
 
 Les cases les plus fortes sont des **tendances humaines générales**, présentes dans toutes les
 tranches de PR, pas des faiblesses propres à un niveau :
@@ -142,19 +170,23 @@ point de vue du doubleur : gain réalisé = équité après la réponse humaine 
 passe) − ND (l'action optimale contre un répondant parfait). C'est directement
 P(réponse fautive) × écart − coût du double hors norme, sans modèle.
 
-Gain moyen par double (mp), IC 95 %, selon le PR du **répondant** et le coût théorique du double :
+Gain moyen par double (mp), IC 95 % **par joueur** (variance groupée par répondant), selon le PR du **répondant** et le coût théorique du double :
 
 | répondant | ND, coût < 25 | ND, 25–50 | ND, 50–100 | trop bon, < 25 | trop bon, 25–50 |
 |---|---|---|---|---|---|
-| PR < 4 | **+15,5** [+11,9 ; +19,2] | −14,6 | −49,8 | **+9,4** [+5,5 ; +13,3] | −23,9 |
-| 4–5,5 | **+19,7** [+16,3 ; +23,0] | −3,7 (ns) | −44,5 | **+22,8** [+18,3 ; +27,3] | −1,3 (ns) |
-| 5,5–7,5 | **+43,0** [+38,2 ; +47,8] | **+12,9** [+7,0 ; +18,8] | −14,9 | **+38,5** | **+25,0** |
-| 7,5–10 | **+52,6** [+45,9 ; +59,3] | **+36,5** [+26,9 ; +46,1] | +1,4 (ns) | **+55,4** | **+53,5** |
-| ≥ 10 | **+96,3** [+83,4 ; +109,3] | **+83,9** [+66,5 ; +101,4] | **+54,4** [+38,0 ; +70,8] | **+63,4** | **+42,6** |
+| PR < 4 | **+15,5** [+11,5 ; +19,6] | −14,6 | −49,8 | **+9,4** [+4,4 ; +14,4] ¹ | −24,0 |
+| 4–5,5 | **+19,7** [+15,7 ; +23,7] | −3,6 (ns) | −44,8 | **+22,8** [+17,9 ; +27,7] | −1,5 (ns) |
+| 5,5–7,5 | **+43,0** [+37,3 ; +48,7] | **+12,9** [+6,7 ; +19,1] | −14,9 | **+38,5** [+31,8 ; +45,3] | **+25,0** [+13,0 ; +37,0] ¹ |
+| 7,5–10 | **+52,6** [+44,6 ; +60,7] | **+36,5** [+26,4 ; +46,6] | +1,4 (ns) | **+55,4** [+46,3 ; +64,5] | **+53,5** [+36,7 ; +70,3] |
+| ≥ 10 | **+96,3** [+81,5 ; +111,2] | **+83,9** [+63,4 ; +104,4] | **+54,4** [+33,4 ; +75,4] | **+63,4** [+45,2 ; +81,5] | **+42,6** [+19,2 ; +66,1] ¹ |
 
-En gras : > 0 après BH sur les 40 cases. Chaque case positive est retrouvée, même signe, sur les
-deux moitiés A et B. Au-delà de 100 mp de coût, le double hors norme perd dans toutes les
-tranches (−111 à −197 mp).
+En gras : > 0 après BH sur les 40 cases. Répondants distincts par case : 119 à 132 (PR < 4),
+164 à 199 (PR ≥ 10). **Toutes les cases ND positives** restent significativement positives sur
+chacune des deux moitiés de joueurs. ¹ Cases « trop bon » non confirmées sur une moitié :
+PR < 4 / < 25 (B : +6,2 [−0,4 ; +12,8]), 5,5–7,5 / 25–50 (B : +12,8 [−0,8 ; +26,5]), ≥ 10 / 25–50
+(A : +14,8 [−10,0 ; +39,5] ; déjà non significative sur la moitié B par match), ainsi que
+≥ 10 / 50–100 (B : +19,6 [−11,5 ; +50,6]). Au-delà de 100 mp de coût, le double hors norme perd
+dans toutes les tranches (−107 à −197 mp).
 
 **La fenêtre** (ce qu'un panneau d'Éval peut afficher) : P(réponse fautive) dépend de la marge de
 la réponse |DT − DP| et du PR du répondant ; un double hors norme paie si son coût est sous
@@ -170,10 +202,20 @@ le seuil P × marge :
 double hors norme (ND) suscite plus de passes fautives qu'un double juste (D/T) : 22 % contre
 16 % à 200–400 mp — effet de surprise ou sélection des doubles offerts.
 
-**Exposition.** ≈ 1,25 position ND close à coût < 25 mp par joueur et par match, ≈ 0,5 trop bon
-à coût < 25 mp. Ordre de grandeur contre un répondant PR 7,5–10 : 1,25 × 53 + 0,5 × 55 ≈ 90 mp par
-match, soit l'équivalent de **≈ 0,3 point de PR** (148 décisions comptées par joueur et par match) ;
-contre un PR < 4 : ≈ 25 mp, ≈ 0,08 point de PR. Borne haute : voir les limites.
+**Exposition** (calculée par `analyse.py`, coût < 25 mp) : 1,25 position ND close et 0,52 trop
+bon par joueur et par match ; 147,7 décisions comptées par siège. Gain par match = 1,25 × gain
+ND + 0,52 × gain TG :
+
+| répondant | mp par match | équivalent PR |
+|---|---|---|
+| PR < 4 | +24,3 | 0,08 |
+| 4–5,5 | +36,4 | 0,12 |
+| 5,5–7,5 | +73,8 | 0,25 |
+| 7,5–10 | +94,6 | 0,32 |
+| ≥ 10 | +153,3 | 0,52 |
+
+Borne haute, conditionnelle aux positions que des humains ont choisi de doubler : voir les
+limites.
 
 ### Q4 — Choix de pions « pratiques » (bref)
 
@@ -197,7 +239,10 @@ garde que la position jouée. Aucune case exploitable n'est retenue pour les pio
 - **Sélection des doubles offerts** : le gain de Q3 est mesuré sur les positions où un humain a
   doublé (12,7 % des positions ND à coût < 25 mp). Leur composition par plan de jeu est proche
   de l'ensemble (contact 60 % contre 58 %, blitz 19 % contre 18 %), mais le doubleur a pu
-  sentir une passe venir : l'exposition annoncée est une borne haute.
+  sentir une passe venir. Indice : à marge de réponse égale (200–400 mp), un double hors norme
+  suscite 22 % de passes fautives contre 16 % pour un double juste. Les gains de Q3 (dont le
+  +96) valent pour **des positions comme celles que les doubleurs ont choisies**, pas pour toute
+  position ND à coût < 25 mp : l'exposition annoncée est une borne haute.
 - Équités cubeful supposent un jeu ultérieur optimal : les erreurs futures, plus nombreuses chez
   le plus faible et doublées par le videau, ne sont pas comptées (elles favorisent plutôt le plus
   fort des deux).
@@ -211,14 +256,20 @@ garde que la position jouée. Aucune case exploitable n'est retenue pour les pio
    à la fois chiffré, répliqué et actionnable : pour la position à l'écran, ND/DT/DP donnent le
    coût du double hors norme et la marge de la réponse ; une table marge × tranche de PR tirée
    de cette étude donne P(réponse fautive) et le seuil de rentabilité. Contre un adversaire
-   PR ≥ 7,5, un double hors norme de coût < 50 mp rapporte +36 à +96 mp ; contre un PR < 4,
-   seulement sous 25 mp (+15). Afficher le seuil, pas un conseil.
+   PR ≥ 7,5, un double hors norme de coût < 50 mp a rapporté +36 à +96 mp ; contre un PR < 4,
+   seulement sous 25 mp (+15). **Réserve** : ces gains sont mesurés sur les doubles que des
+   humains ont choisi d'offrir (sélection : 22 % de passes fautives contre 16 % pour un double
+   juste à marge égale) ; sur une position quelconque de la fenêtre, attendre moins. Les cases
+   « trop bon » sont moins solides que les cases ND (quatre sur neuf non confirmées sur une moitié
+   de joueurs). Afficher le seuil, pas un conseil ; viser l'ordre de grandeur (≈ 0,1 à 0,5 point
+   de PR par match selon l'adversaire), pas une promesse.
 2. **Carte des erreurs humaines par niveau — utile, à petit prix, sous condition** : recalculer
    la catégorie depuis ND/DT/DP (jamais `best_cube_action`), exclure la sentinelle, séparer le
    post-Crawford, afficher effectifs et IC. Les tendances fortes sont générales (blitz long :
    doubles trop tôt et encaisses trop tôt) ; la vraie variable de niveau est le **double manqué**.
 3. **Entraînement ciblé — oui** : les doubles manqués (D/T, D/P) sont l'erreur qui dépend le plus
-   du niveau ; tirer les positions où le joueur dépasse l'attendu de sa tranche.
+   du niveau, y compris mesuré par un PR pions seul et compté par fenêtre (fenêtre entière
+   manquée : 21 % → 56 %) ; tirer les positions où le joueur dépasse l'attendu de sa tranche.
 4. **Profil d'adversaire individuel — non.** Un joueur a ≈ 24 décisions de videau comptées par
    match : ses taux par case (groupe × marge × score × classe) seraient du bruit. Seule la
    tranche de PR porte l'information ; la saisir (ou la lire de la base) suffit à la fenêtre du
