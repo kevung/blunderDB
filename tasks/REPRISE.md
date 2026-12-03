@@ -1,3 +1,48 @@
+# Reprise — 2026-12-03 (soir)
+
+État de main (1bfd65761) au 3 décembre, pour reprendre depuis GitHub sur un autre poste.
+Rien n'est en cours : aucune branche ouverte, tout est fusionné et poussé.
+
+## Fusionné dans ce lot (pour la 0.64.0)
+
+- Import de document clos : modale qui tient dans la fenêtre, ouverture immédiate, Annuler
+  effectif, ajout manuel de bout en bout, collection de destination ; piles chiffrées. Mesure
+  finale sur la réserve verte : 0 sûre fausse sur 54 (#1052 fermée, rapport en commentaire).
+- Duel : cadence personnalisée ; réglages Animation et « valider par clic sur le fond » dans ⚙ ;
+  Trace retirée ; boutons de videau sur le plateau ; bande de partie (Pile, Abandonner ▾, Pause,
+  Annuler) ; Duel en série (Répéter N, bilan). Résultat d'une partie fixé par l'Arbitre Go
+  (`duel.Ending` : Winner, Result, Points ; `Decision.ResignPoints`).
+- Éval/Scores sans encarts ; phrases d'aide → infobulles.
+- Thèmes, étape 1 : 8 thèmes, jetons par rôle, styles partagés (`tasks/themes/JETONS.md`).
+- Correctif PostgreSQL du ré-étiquetage des plans de jeu (#1038) : lots ensemblistes par tenant,
+  aucun verrou long, curseur de reprise `metadata.game_type_relabel_pending`.
+
+## Avant la release 0.64.0 (décision utilisateur : release complète et propre)
+
+1. Valider la planche « Composants » de la maquette Design (artboards `Comp-*`, page Ambiances).
+2. Basculer tous les panneaux aux nouveaux thèmes, lot par lot selon `tasks/themes/JETONS.md`
+   (un ouvrier par lot, revue, fusion) jusqu'à ne plus avoir de couleur en dur.
+3. Release 0.64.0 (skill `release-blunderdb`), publication avec accord.
+
+## En attente d'une décision de l'utilisateur
+
+- #1049 : journaliser ou non dans `change_log` les positions ré-étiquetées (presque toute la
+  bibliothèque sur une grosse base). Piste : `set_config('blunderdb.applying_at', …)` dans la
+  transaction du lot, comme le rattrapage best_move.
+- Recherche PostgreSQL lente sur le banc BMAB smith (case O3 de gammonGo #3479, moteur
+  1bfd65761) : p95 structure+pips 7,2 s, structure+gain 7,7 s, structure+erreur 4,8 s (cible
+  250 ms), une erreur sur « exact », n < 102 sur les cas structure+. L'accès à smith demande
+  l'accord de l'utilisateur ; dans la 0.64.0 ou après, à trancher.
+
+## Pièges
+
+- Tests PostgreSQL : `-tags postgres`, sinon ils ne tournent pas.
+- Conflits `help/*.bin` : régénérer par `make help` (`.venv/bin` dans le PATH), jamais à la main.
+- Un `git stash` local (« artefacts locaux make dev », go.mod en Wails 2.17.0) n'est que sur le
+  poste d'origine : à jeter.
+
+---
+
 # Reprise — 2026-11-26
 
 État de main au 26 novembre, pour reprendre depuis GitHub sur un autre poste.
