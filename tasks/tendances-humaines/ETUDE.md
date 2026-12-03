@@ -4,13 +4,11 @@ Issue #1043. Chantier d'étude, aucun code applicatif. Outils sous `tasks/tendan
 
 ## REPRISE
 
-- Étape courante : 1 — extraction. Copie faite ; `outils/_extract` (le `_` le tient hors de `./...`) écrit
-  `~/src/bench-scale/tendances/out/cube.csv` (une ligne par décision de videau humaine,
-  équités ND/DT/DP décodées) ; `out/pr_seat.csv` (erreurs par match × siège, sémantique
-  countedExpr) ; `out/games.csv`, `out/matches.csv`.
-- Base : copie `~/src/bench-scale/tendances/bmab-copy.db` (l'original n'est jamais ouvert en écriture).
-  À supprimer en fin d'étude.
-- Prochaine étape : `analyse.py` (PR réel hors match, cases, BH, gain d'exploitation).
+- Étape courante : 3 — Q1-Q3 (videau) calculées et répliquées, `resultats_videau.txt` ;
+  reste Q4 (pions, `outils/pions.py` sur `out/chk_class.csv`) puis rédaction du verdict.
+- Chaîne : `outils/_extract` (Go) → `outils/prepare.py` → `out/decisions.npz` →
+  `outils/analyse.py` (8 s). Sorties dans `~/src/bench-scale/tendances/out/`.
+- Fin d'étude : supprimer `~/src/bench-scale/tendances/` (copie 14 Go + sorties).
 
 ## Faits du schéma (constatés sur la copie)
 
