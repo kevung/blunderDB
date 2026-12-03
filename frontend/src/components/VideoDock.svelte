@@ -217,10 +217,10 @@
     .video-dock-place {
         padding: 0 6px;
         line-height: 1.6;
-        border: 0;
+        border: 1px solid var(--color-control-border);
         border-radius: 3px;
-        background: rgb(0 0 0 / 0.55);
-        color: white;
+        background: var(--color-surface);
+        color: var(--color-text);
         cursor: pointer;
         opacity: 0.7;
     }

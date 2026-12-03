@@ -219,7 +219,7 @@
     .veil-half {
         flex: 1;
         border: 2px dashed transparent;
-        background: rgb(0 0 0 / 0.15);
+        background: var(--color-overlay);
     }
     .veil-half.lit {
         background: color-mix(in srgb, var(--color-primary) 35%, transparent);
