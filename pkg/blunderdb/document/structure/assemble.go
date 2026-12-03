@@ -569,6 +569,8 @@ type rawDoubt struct {
 	class int
 	point int    // the class's own point number for "marked"
 	shape string // the figure's shape for "marked"
+	drawn int    // the checkers drawn, for "figure read"
+	fig   int    // the height the figure states, for "figure read"
 }
 
 type assembled struct {
@@ -619,12 +621,17 @@ func assembleWith(rd *boardReading, cl classes, home0 string) assembled {
 				if !top {
 					col = cb
 				}
-				sh := ""
+				sh, fig := "", 0
 				if n := len(col.discs); n > 0 && col.discs[n-1].marked {
-					sh = col.discs[n-1].shape
+					sh, fig = col.discs[n-1].shape, col.discs[n-1].figure
 				}
-				a.doubts = append(a.doubts, rawDoubt{kind: "marked", j: j, class: k, point: pt, shape: sh})
-				a.marked = append(a.marked, [2]int{k, pt})
+				if fig > n {
+					a.doubts = append(a.doubts, rawDoubt{kind: "figure read", j: j, class: k, point: pt, drawn: n, fig: fig})
+					n = fig
+				} else {
+					a.doubts = append(a.doubts, rawDoubt{kind: "marked", j: j, class: k, point: pt, shape: sh})
+					a.marked = append(a.marked, [2]int{k, pt})
+				}
 			}
 			a.pts[k][pt] = n
 		}
@@ -1042,7 +1049,7 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 	}
 	onlyMarked := true
 	for _, d := range a.doubts {
-		if d.kind != "marked" {
+		if d.kind != "marked" && d.kind != "figure read" {
 			onlyMarked = false
 		}
 	}
@@ -1070,6 +1077,13 @@ func judge(rd *boardReading, cl classes, home0 string, upper int, order string, 
 			if !solved {
 				add("point", classIdx(d.class, d.point), "figure", FigureReason)
 				doubts[len(doubts)-1].Shape = d.shape
+			}
+		case "figure read":
+			figures = append(figures, Figure{Point: classIdx(d.class, d.point), Drawn: d.drawn, Read: d.fig})
+			// The figure is read with figures the document prints elsewhere:
+			// its side's fifteen checkers confirm it, else it stays a doubt.
+			if checkersOf(pts, bar, d.class) != 15 {
+				add("point", classIdx(d.class, d.point), "figure", "a checker bears the figure %d, read as the stack's height, and its side does not then have fifteen checkers", d.fig)
 			}
 		case "bar letters unread":
 			add("bar", 0, "letters unread", "on the bar: "+LettersUnreadReason)
