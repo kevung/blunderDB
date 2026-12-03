@@ -103,6 +103,8 @@ export function Checkpoint():Promise<void>;
 
 export function ClearCommandHistory():Promise<void>;
 
+export function ClearGoal():Promise<void>;
+
 export function ClearMainPlayer():Promise<void>;
 
 export function ClearSessionState():Promise<void>;
@@ -563,6 +565,8 @@ export function LoadExcludePosition(arg1:string):Promise<string>;
 
 export function LoadFilters():Promise<Array<Record<string, any>>>;
 
+export function LoadGoal():Promise<domain.ProgressionGoal>;
+
 export function LoadMetadata():Promise<Record<string, string>>;
 
 export function LoadPosition(arg1:number):Promise<domain.Position>;
@@ -798,6 +802,8 @@ export function SaveIndividualPosition(arg1:domain.Position):Promise<database.In
 export function SaveLastVisitedPosition(arg1:number,arg2:number):Promise<void>;
 
 export function SaveLibrarySettings(arg1:storage.LibrarySettings):Promise<void>;
+
+export function SaveGoal(arg1:number,arg2:number):Promise<domain.ProgressionGoal>;
 
 export function SaveMetadata(arg1:Record<string, string>):Promise<void>;
 

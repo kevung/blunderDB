@@ -158,6 +158,10 @@ export function ClearCommandHistory() {
   return window['go']['database']['Database']['ClearCommandHistory']();
 }
 
+export function ClearGoal() {
+  return window['go']['database']['Database']['ClearGoal']();
+}
+
 export function ClearMainPlayer() {
   return window['go']['database']['Database']['ClearMainPlayer']();
 }
@@ -1078,6 +1082,10 @@ export function LoadFilters() {
   return window['go']['database']['Database']['LoadFilters']();
 }
 
+export function LoadGoal() {
+  return window['go']['database']['Database']['LoadGoal']();
+}
+
 export function LoadMetadata() {
   return window['go']['database']['Database']['LoadMetadata']();
 }
@@ -1548,6 +1556,10 @@ export function SaveLastVisitedPosition(arg1, arg2) {
 
 export function SaveLibrarySettings(arg1) {
   return window['go']['database']['Database']['SaveLibrarySettings'](arg1);
+}
+
+export function SaveGoal(arg1, arg2) {
+  return window['go']['database']['Database']['SaveGoal'](arg1, arg2);
 }
 
 export function SaveMetadata(arg1) {

@@ -10,8 +10,9 @@ import { must } from './helpers/must.js';
 import { describe, test, expect, vi } from 'vitest';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    LoadMetadata: vi.fn(() => Promise.resolve({})),
-    SaveMetadata: vi.fn(() => Promise.resolve(undefined))
+    LoadGoal: vi.fn(() => Promise.resolve(null)),
+    SaveGoal: vi.fn(() => Promise.resolve(null)),
+    ClearGoal: vi.fn(() => Promise.resolve(undefined))
 }));
 
 import { suggestTarget, trend } from '../services/goalService.js';

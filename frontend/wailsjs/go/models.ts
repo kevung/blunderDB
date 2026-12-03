@@ -2145,6 +2145,22 @@ export namespace document {
 
 export namespace domain {
 	
+	export class ProgressionGoal {
+	    target: number;
+	    weeks: number;
+	    setAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProgressionGoal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.target = source["target"];
+	        this.weeks = source["weeks"];
+	        this.setAt = source["setAt"];
+	    }
+	}
 	export class PlayerAlias {
 	    alias: string;
 	    canonical: string;

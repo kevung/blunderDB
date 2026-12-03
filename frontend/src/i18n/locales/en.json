@@ -1817,6 +1817,7 @@
         "goalTitle": "Goal:",
         "goalStated": "PR < {target} within {weeks} weeks ({band}).",
         "goalSet": "Set a goal…",
+        "goalError": "Could not save the goal",
         "goalTarget": "Target PR",
         "goalWeeks": "Weeks",
         "goalPropose": "Suggest",

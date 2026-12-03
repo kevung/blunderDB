@@ -58,15 +58,28 @@
 
     let goalReached = $derived(goal && currentPR > 0 && currentPR <= goal.target);
 
+    /** Le message du dernier enregistrement refusé, vide sinon. */
+    let goalError = $state('');
+
     async function applyGoal() {
-        goal = await saveGoal(Number(goalTarget), Number(goalWeeks));
-        editingGoal = false;
+        try {
+            goal = await saveGoal(Number(goalTarget), Number(goalWeeks));
+            goalError = '';
+            editingGoal = false;
+        } catch (err) {
+            goalError = `${translate('stats.goalError')} : ${err?.message ?? err}`;
+        }
     }
 
     async function removeGoal() {
-        await clearGoal();
-        goal = null;
-        editingGoal = false;
+        try {
+            await clearGoal();
+            goal = null;
+            goalError = '';
+            editingGoal = false;
+        } catch (err) {
+            goalError = `${translate('stats.goalError')} : ${err?.message ?? err}`;
+        }
     }
 
     function proposeTarget() {
@@ -118,7 +131,27 @@
             borderColor: PRIMARY,
             pointRadius: matches.map((m) => clampRadius(m.NumDecisions)),
             pointHoverRadius: matches.map((m) => clampRadius(m.NumDecisions) + 2)
-        }
+        },
+        // La cible, tracée sur toute la période : l'objectif est en PR, la
+        // ligne n'a de sens que dans cette métrique.
+        ...(goal && metric === 'pr' && matches.length > 0
+            ? [
+                  {
+                      label: translate('stats.goalTitle'),
+                      data: [
+                          { x: /** @type {number} */ (parseIsoDayUtc(matches[0].Date)), y: goal.target },
+                          { x: /** @type {number} */ (parseIsoDayUtc(matches[matches.length - 1].Date)), y: goal.target }
+                      ],
+                      showLine: true,
+                      borderColor: PRIMARY,
+                      borderDash: [6, 4],
+                      borderWidth: 1.5,
+                      pointRadius: 0,
+                      pointHoverRadius: 0,
+                      pointHitRadius: 0
+                  }
+              ]
+            : [])
     ]);
 
     const scatterChartOptions = {
@@ -135,7 +168,7 @@
     };
 
     function handleMatchClick(/** @type {number} */ dataIndex, /** @type {number} */ _dsIdx, /** @type {{ clientX?: number, clientY?: number } | null | undefined} */ nativeEvent) {
-        const m = matches[dataIndex];
+        const m = _dsIdx === 0 ? matches[dataIndex] : undefined;
         if (!m) return;
         showMenu(nativeEvent, [
             { label: translate('stats.openMatch'), onClick: () => openMatchInPanel(m.ID) },
@@ -210,6 +243,7 @@
             </p>
         {/if}
     {:else if editingGoal}
+        {#if goalError}<p class="goal-note goal-error" role="alert">{goalError}</p>{/if}
         <p class="goal-line">
             <label for="goal-target">{$t('stats.goalTarget')}</label>
             <input id="goal-target" type="number" step="0.1" min="0" max="30" bind:value={goalTarget} class="goal-input" />
@@ -302,6 +336,10 @@
         margin: 0.2em 0 0 0;
         color: var(--color-text-muted);
         font-size: var(--font-size-small);
+    }
+
+    .goal-error {
+        color: var(--color-danger);
     }
 
     .goal-btn {

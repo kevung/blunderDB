@@ -1817,6 +1817,7 @@
         "goalTitle": "目標：",
         "goalStated": "{weeks} 週間で PR < {target}（{band}）。",
         "goalSet": "目標を決める…",
+        "goalError": "目標を保存できませんでした",
         "goalTarget": "目標 PR",
         "goalWeeks": "週数",
         "goalPropose": "候補",
