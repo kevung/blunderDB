@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -129,6 +130,34 @@ func cubeFigures(rd *boardReading) []printedNumber {
 	return out
 }
 
+// offMarks sets apart, from the cubes found, the squares beside the field
+// that are no cube: no figure in them reads a cube's value, their face is
+// not bare, and their sides are not drawn (sidesDrawn). A document may stack
+// the checkers borne off beside the board, letters or discs whose box has
+// ink in its corners as a square's has; a cube, outlined or filled, inks its
+// sides. What they are is not read: their places are kept to name them, a
+// checkers' doubt and not a cube's. The cubes kept are given first.
+func offMarks(rd *boardReading) ([]square, []string) {
+	var cubes []square
+	var places []string
+	for k, s := range rd.cubes {
+		valued := false
+		for _, n := range rd.cubeFigs {
+			if cubeValues[n.val] && squareOf(rd.cubes, n) == k {
+				valued = true
+			}
+		}
+		if s.place == "middle" || s.blank || valued || s.outline >= 0.5 {
+			cubes = append(cubes, s)
+			continue
+		}
+		if !slices.Contains(places, s.place) {
+			places = append(places, s.place)
+		}
+	}
+	return cubes, places
+}
+
 // squareOf is the index of the square holding the number's centre, or -1.
 func squareOf(sqs []square, n printedNumber) int {
 	for i, s := range sqs {
@@ -166,6 +195,9 @@ func readContext(rd *boardReading, d *Diagram, words []Word, prof Profile, env c
 		}
 	}
 	c := &d.Context
+	for _, pl := range rd.offMarks {
+		add("checkers", "marks beside the board", "marks are drawn beside the board on the %s side, no cube (no figure read in them, their sides not drawn): checkers borne off drawn there are not counted", pl)
+	}
 	readCube(rd, d, words, prof, env, c, add)
 	// A doubt about the one cube drawn keeps its face, so that the value a
 	// person reads on it replays on the cubes drawn alike.
