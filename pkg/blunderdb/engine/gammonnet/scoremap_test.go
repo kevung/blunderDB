@@ -100,6 +100,17 @@ func TestScoreMap_UnreachableCubeIsRefused(t *testing.T) {
 		if c.Refused && !strings.Contains(c.Reason, ErrNotEvaluable.Error()) {
 			t.Errorf("%d/%d: reason %q does not name a refusal", c.AwayOnRoll, c.AwayOpponent, c.Reason)
 		}
+		// The interface words the reason from its code, in its own language.
+		wantCode := ""
+		switch {
+		case (c.AwayOnRoll == 1) != (c.AwayOpponent == 1):
+			wantCode = "crawford_cube"
+		case c.AwayOpponent <= 2:
+			wantCode = "dead_double"
+		}
+		if c.ReasonCode != wantCode || (wantCode != "" && c.ReasonCube != 4) || (wantCode == "dead_double" && c.ReasonAway != c.AwayOpponent) {
+			t.Errorf("%d/%d: code %q cube %d away %d, want %q", c.AwayOnRoll, c.AwayOpponent, c.ReasonCode, c.ReasonCube, c.ReasonAway, wantCode)
+		}
 	}
 }
 

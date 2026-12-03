@@ -362,7 +362,9 @@ XGID ou son OGID (OpenGammon).
 
 Le score propre à la position est ignoré — la grille le remplace — mais son
 **videau** est conservé : la question posée est « à quel score retournerais-je
-*ce* videau ». La grille est post-Crawford d'un bout à l'autre.
+*ce* videau ». Une prise ou une passe (videau proposé) est lue comme la
+décision du doubleur, à son videau d'avant le double. La grille est
+post-Crawford d'un bout à l'autre.
 
 Chaque case est une recherche à part entière, parce que le moteur tient compte
 du score : une seule recherche relue à travers des équités de match

@@ -3779,6 +3779,11 @@
             "legend": "Jugadas",
             "close": "Cerrar",
             "refused": "Rechazado",
+            "reason": {
+                "crawford_cube": "Un cubo en {value} no puede darse en la partida Crawford, donde nadie dobla.",
+                "centred_cube": "Un cubo centrado en {value} solo representa un doble ofrecido, en una decisión de cubo.",
+                "dead_double": "Un cubo en {value} supone un doble de un jugador a {away}-away, que ya ganaba el match con la apuesta de {held}."
+            },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
             "error": "Error"

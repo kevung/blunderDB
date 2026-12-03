@@ -3779,6 +3779,11 @@
             "legend": "Plays",
             "close": "Close",
             "refused": "Refused",
+            "reason": {
+                "crawford_cube": "A cube at {value} cannot stand in the Crawford game, where nobody doubles.",
+                "centred_cube": "A centred cube at {value} stands only for a double offered, on a cube decision.",
+                "dead_double": "A cube at {value} means a double by a player {away}-away, who already held the match at {held}."
+            },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
             "error": "Error"

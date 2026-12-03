@@ -39,6 +39,14 @@ type CubeMatrixCell struct {
 	// "no double". Reason says why, for the tooltip.
 	Refused bool   `json:"refused,omitempty"`
 	Reason  string `json:"reason,omitempty"`
+	// ReasonCode names a refusal the interface translates, Reason staying
+	// the text for the CLI: "crawford_cube", "centred_cube" or
+	// "dead_double", with ReasonCube the cube's value and, for a dead
+	// double, ReasonAway the doubler's away score. Empty for any other
+	// refusal.
+	ReasonCode string `json:"reasonCode,omitempty"`
+	ReasonCube int    `json:"reasonCube,omitempty"`
+	ReasonAway int    `json:"reasonAway,omitempty"`
 }
 
 // CubeMatrix is the grid for one position at one match length.

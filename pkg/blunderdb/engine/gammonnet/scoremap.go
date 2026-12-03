@@ -2,6 +2,7 @@ package gammonnet
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sort"
@@ -212,27 +213,45 @@ func cubeReachableAt(pos *domain.Position, awayOnRoll, awayOpponent int, crawfor
 	}
 	value := 1 << uint(pos.Cube.Value)
 	if crawford {
-		return fmt.Errorf("%w: a cube at %d cannot stand in the Crawford game, where nobody doubles", ErrNotEvaluable, value)
+		return &cubeRefusal{code: "crawford_cube", cube: value,
+			text: fmt.Sprintf("a cube at %d cannot stand in the Crawford game, where nobody doubles", value)}
 	}
 	var doublerAway int
 	switch pos.Cube.Owner {
 	case pos.PlayerOnRoll:
 		doublerAway = awayOpponent
 	case domain.None:
-		return fmt.Errorf("%w: a centred cube at %d stands only for a double offered, on a cube decision", ErrNotEvaluable, value)
+		return &cubeRefusal{code: "centred_cube", cube: value,
+			text: fmt.Sprintf("a centred cube at %d stands only for a double offered, on a cube decision", value)}
 	default:
 		doublerAway = awayOnRoll
 	}
 	if value/2 >= doublerAway {
-		return fmt.Errorf("%w: a cube at %d means a double by a player %d-away, who already held the match at %d", ErrNotEvaluable, value, doublerAway, value/2)
+		return &cubeRefusal{code: "dead_double", cube: value, away: doublerAway,
+			text: fmt.Sprintf("a cube at %d means a double by a player %d-away, who already held the match at %d", value, doublerAway, value/2)}
 	}
 	return nil
 }
+
+// cubeRefusal is cubeReachableAt's ErrNotEvaluable, carrying the code and
+// the numbers the interface words the reason with in its own language.
+type cubeRefusal struct {
+	code       string
+	cube, away int
+	text       string
+}
+
+func (r *cubeRefusal) Error() string { return ErrNotEvaluable.Error() + ": " + r.text }
+func (r *cubeRefusal) Unwrap() error { return ErrNotEvaluable }
 
 func refusedCell(onRoll, opponent, depth int, err error) ScoreMapCell {
 	c := ScoreMapCell{Ply: depth}
 	c.AwayOnRoll, c.AwayOpponent = onRoll, opponent
 	c.Refused, c.Reason = true, err.Error()
+	var r *cubeRefusal
+	if errors.As(err, &r) {
+		c.ReasonCode, c.ReasonCube, c.ReasonAway = r.code, r.cube, r.away
+	}
 	c.stopped = IsCanceled(err)
 	return c
 }

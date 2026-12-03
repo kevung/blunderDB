@@ -17,6 +17,15 @@
     import ScoreCellDetail from './ScoreCellDetail.svelte';
     import { t } from '../i18n';
 
+    // The refusals the engine names by code (CubeMatrixCell.ReasonCode), written out so the
+    // translation catalogue can be audited against them.
+    /** @type {Record<string, string>} */
+    const REFUSAL_LABELS = {
+        crawford_cube: 'maps.scores.reason.crawford_cube',
+        centred_cube: 'maps.scores.reason.centred_cube',
+        dead_double: 'maps.scores.reason.dead_double'
+    };
+
     let { active = true } = $props();
 
     const MAX_PLY = 2;
@@ -140,9 +149,12 @@
         return kind === 'cube' ? $t(VERDICT_LABELS[cell.verdict].short) : (groupOf(cell)?.letter ?? '');
     }
 
-    /** Why the engine declined the cell, without the engine's own prefix.
+    /** Why the engine declined the cell, worded from its code; '' for a refusal without one.
      * @param {any} cell */
-    const refusal = (cell) => String(cell?.reason ?? '').replace(/^gammonnet: (not evaluable: )?/, '');
+    const refusal = (cell) => {
+        const key = REFUSAL_LABELS[cell?.reasonCode ?? ''];
+        return key ? $t(key, { value: cell.reasonCube, away: cell.reasonAway, held: cell.reasonCube / 2 }) : '';
+    };
 
     /** @param {any} cell */
     function slotStyle(cell) {
@@ -233,7 +245,7 @@
                                             onfocus={() => hover(cell)}
                                             onblur={() => hover(null)}
                                             onclick={() => (detail = cell)}
-                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}${cell.refused ? ' — ' + refusal(cell) : ''}`}
+                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}${refusal(cell) ? ' — ' + refusal(cell) : ''}`}
                                         >
                                             <span class="glyph">{close(cell) && !cell.refused ? '≈ ' : ''}{glyph(cell)}</span>
                                             {#if kind === 'checker' && !cell.refused}

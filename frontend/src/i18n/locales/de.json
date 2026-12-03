@@ -3779,6 +3779,11 @@
             "legend": "Züge",
             "close": "Schließen",
             "refused": "Abgelehnt",
+            "reason": {
+                "crawford_cube": "Ein Doppler auf {value} ist im Crawford-Spiel unmöglich, dort doppelt niemand.",
+                "centred_cube": "Ein zentrierter Doppler auf {value} steht nur für ein angebotenes Doppel, bei einer Dopplungsentscheidung.",
+                "dead_double": "Ein Doppler auf {value} setzt ein Doppel eines Spielers voraus, der {away}-away stand und mit dem Einsatz {held} das Match schon gewann."
+            },
             "crawford": "Crawford",
             "postCrawford": "Post-Crawford",
             "error": "Fehler"

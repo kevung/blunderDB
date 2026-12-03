@@ -171,14 +171,17 @@ describe('ScoreMapView', () => {
         const { container, queryByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
         const tag = app.StartScoreMap.mock.calls.at(-1)[4];
-        const reason = 'gammonnet: not evaluable: a centred cube at 2 stands only for a double offered, on a cube decision';
-        cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell: { ...cell, refused: true, reason } }));
+        const refusal = { refused: true, reason: 'gammonnet: not evaluable: a cube at 4 means…', reasonCode: 'dead_double', reasonCube: 4, reasonAway: 2 };
+        cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell: { ...cell, ...refusal } }));
         await Promise.resolve();
         await fireEvent.click(container.querySelector('.cell:not(.blank)'));
         expect(container.querySelector('.detail')).not.toBeNull();
         expect(queryByText(/^Évaluer|^Evaluate/)).toBeNull();
-        // The detail says why, without the engine's prefix.
-        expect(container.querySelector('.detail .reason')?.textContent).toBe('a centred cube at 2 stands only for a double offered, on a cube decision');
+        // The detail says why, in the interface's language, not the engine's text.
+        const why = container.querySelector('.detail .reason')?.textContent ?? '';
+        expect(why).toMatch(/4/);
+        expect(why).toMatch(/2-away/);
+        expect(why).not.toMatch(/gammonnet|not evaluable/);
     });
 
     test('a cube map marks its 1-away lines post-Crawford, not Crawford, and frames no post-Crawford score on a Crawford cell', async () => {
