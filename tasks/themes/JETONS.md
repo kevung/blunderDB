@@ -361,10 +361,14 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
 8. **Plateau, palette persistée** — fait : `BOARD_COLOR_KEYS` gagne `bar` (fond de la barre) et
    `outline` (contour des pions, en vol et en pastille) ; les huit thèmes les déclarent
    (`bar` = `background`, `outline` = `border`). Les numéros de points et l'ombre décrivent la
-   page, non le plateau : hors palette persistée. Les numéros prennent `--color-text` du thème
-   (`setBoardNumbers`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
-   export d'image, presse-papiers) impose `BOARD_NUMBERS_INK`, l'encre lisible sur
-   `BOARD_BACKGROUND` (classe `board-number` pour repeindre un instantané). `--board-shadow`
+   page, non le plateau : hors palette persistée. Tout texte posé sur la page autour du plateau
+   (numéros de points, comptes de pips, pions sortis, scores) prend `--color-text` du thème
+   (`setPageInk`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
+   export d'image, presse-papiers) impose `BOARD_PAGE_INK`, l'encre lisible sur
+   `BOARD_BACKGROUND` (classe `board-page-text` pour repeindre un instantané). La valeur du
+   videau est `readableInk` de `cube`. `boardTextContrast.test.js` retrouve le fond de chaque
+   texte par la géométrie de la scène et exige 4,5:1, sous les huit thèmes et avec une palette
+   du schéma opposé. `--board-shadow`
    (noir) est déclaré avec les `--board-*` de `tokens.css`. Le texte des compteurs sur pion est
    `readableInk` du pion qu'il recouvre : noir ou blanc, au moins 4,5:1 quelle que soit la
    palette. Le liseré des marques était déjà dérivé du fond réellement affiché

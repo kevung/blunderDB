@@ -1,6 +1,6 @@
 import { logger } from '../utils/logger.js';
 import { readableInk } from '../utils/themes.js';
-import { NUMBER_CLASS } from '../utils/boardScene.js';
+import { PAGE_TEXT_CLASS } from '../utils/boardScene.js';
 
 // Un seul rendu du plateau : UNE fonction copie le SVG de two.js (clone,
 // styles calculés recopiés en attributs, sérialisation) pour tous les
@@ -21,7 +21,7 @@ const STYLE_PROPS =
 export const BOARD_BACKGROUND = '#f7f0e6';
 
 /** L'encre des numéros sur ce fond : ils ne suivent pas le thème de l'écran. */
-export const BOARD_NUMBERS_INK = readableInk(BOARD_BACKGROUND);
+export const BOARD_PAGE_INK = readableInk(BOARD_BACKGROUND);
 
 /**
  * Prend une copie autonome du plateau affiché.
@@ -64,7 +64,7 @@ export function snapshotBoardSVG() {
     background.setAttribute('height', String(height));
     background.setAttribute('fill', BOARD_BACKGROUND);
     clone.insertBefore(background, clone.firstChild);
-    for (const number of clone.querySelectorAll(`.${NUMBER_CLASS}`)) /** @type {SVGElement} */ (number).style.setProperty('fill', BOARD_NUMBERS_INK);
+    for (const number of clone.querySelectorAll(`.${PAGE_TEXT_CLASS}`)) /** @type {SVGElement} */ (number).style.setProperty('fill', BOARD_PAGE_INK);
 
     return { svg: new XMLSerializer().serializeToString(clone), width, height };
 }
