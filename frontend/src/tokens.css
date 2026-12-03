@@ -71,7 +71,7 @@
     --color-text: #333333; /* body text, headings — 12.6:1 on white */
     --color-text-muted: #666666; /* secondary text, hints, counts — 5.74:1 on white (WCAG AA) */
     --color-icon: #444444; /* pictograms, which need 3:1 */
-    --color-border: #dddddd; /* a decorative rule between regions: no contrast owed */
+    --color-border: #cccccc; /* a rule between regions; also every unmigrated field edge, so it stays #ccc until they move to --color-control-border */
     --color-control-border: #8a8a8a; /* the edge that makes a field or a button a control: 3:1 */
     --color-primary: #1976d2; /* the one accent: links, the selected tab, a primary action */
     --color-on-primary: #ffffff; /* text on a --color-primary fill */
@@ -145,4 +145,8 @@
     --map-play-2: #f6c48f;
     --map-play-3: #a8d8a0;
     --map-play-other: #d3b4ea;
+    --color-on-map: #000000; /* letters and signs on a --map-* fill: 4.5:1 on every one */
+    --color-tooltip: #ffffff; /* a custom help bubble's surface */
+    --color-tooltip-border: #8a8a8a; /* its edge */
+    --shadow-tooltip: 0 2px 6px rgba(0, 0, 0, 0.15); /* its lift */
 }

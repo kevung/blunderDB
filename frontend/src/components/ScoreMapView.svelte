@@ -372,7 +372,7 @@
         border: 2px solid transparent;
         border-radius: var(--radius);
         background: var(--color-surface-alt);
-        color: var(--color-text);
+        color: var(--color-on-map);
         padding: 0;
         cursor: pointer;
     }

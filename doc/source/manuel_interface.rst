@@ -603,8 +603,8 @@ blunderDB. Elle est organisée en onze onglets :
 
 L'onglet *Interface* propose d'abord un **thème** : *suivre le système*,
 *référence*, *crème léger*, *sobre*, *graphite*, *nuit*, *monochrome*,
-*contraste élevé* ou *imprimable*. Les quatre premiers sont clairs, les trois
-suivants sombres ; *suivre le système* prend *référence* ou *graphite* selon le
+*contraste élevé* ou *imprimable*. *Graphite*, *nuit* et *monochrome* sont
+sombres, les autres clairs ; *suivre le système* prend *référence* ou *graphite* selon le
 bureau. Le thème règle les couleurs de l'interface et **propose une palette de
 plateau** — une interface sombre autour d'un plateau clair n'est pas un thème
 sombre, c'est la moitié d'un, puisque le plateau occupe l'essentiel de la

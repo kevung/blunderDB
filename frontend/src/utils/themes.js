@@ -44,7 +44,11 @@ export const UI_COLOR_TOKENS = [
     '--map-play-1',
     '--map-play-2',
     '--map-play-3',
-    '--map-play-other'
+    '--map-play-other',
+    '--color-on-map',
+    '--color-tooltip',
+    '--color-tooltip-border',
+    '--shadow-tooltip'
 ];
 
 /**
@@ -99,7 +103,7 @@ export const THEMES = {
             '--color-text': '#333333',
             '--color-text-muted': '#666666',
             '--color-icon': '#444444',
-            '--color-border': '#dddddd',
+            '--color-border': '#cccccc',
             '--color-control-border': '#8a8a8a',
             '--color-primary': '#1976d2',
             '--color-on-primary': '#ffffff',
@@ -122,7 +126,11 @@ export const THEMES = {
             '--map-play-1': '#9ec5f0',
             '--map-play-2': '#f6c48f',
             '--map-play-3': '#a8d8a0',
-            '--map-play-other': '#d3b4ea'
+            '--map-play-other': '#d3b4ea',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#8a8a8a',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
         },
         board: {
             background: '#f0f0f0',
@@ -173,7 +181,11 @@ export const THEMES = {
             '--map-play-1': '#b3ddd2',
             '--map-play-2': '#9a8fc9',
             '--map-play-3': '#d6b263',
-            '--map-play-other': '#e2e2e2'
+            '--map-play-other': '#e2e2e2',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#8c8984',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
         },
         board: {
             background: '#fdfcfa',
@@ -224,7 +236,11 @@ export const THEMES = {
             '--map-play-1': '#b0d9d4',
             '--map-play-2': '#998fc6',
             '--map-play-3': '#d3b46e',
-            '--map-play-other': '#dfe5ec'
+            '--map-play-other': '#dfe5ec',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#7d8898',
+            '--shadow-tooltip': '0 2px 6px rgba(0, 0, 0, 0.15)'
         },
         board: {
             background: '#fafcfe',
@@ -270,13 +286,17 @@ export const THEMES = {
             '--color-on-mark': '#000000',
             '--color-overlay': 'rgba(0, 0, 0, 0.6)',
             '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
-            '--map-better': '#3b82d8',
-            '--map-worse': '#d9622a',
+            '--map-better': '#3676c5',
+            '--map-worse': '#bd5525',
             '--map-neutral': '#4d4d4d',
-            '--map-play-1': '#5f9c8f',
+            '--map-play-1': '#4d7e74',
             '--map-play-2': '#7468a8',
-            '--map-play-3': '#ad9050',
-            '--map-play-other': '#3a3c41'
+            '--map-play-3': '#89723f',
+            '--map-play-other': '#3a3c41',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#222327',
+            '--color-tooltip-border': '#75777e',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
         },
         board: {
             background: '#4a4c52',
@@ -321,13 +341,17 @@ export const THEMES = {
             '--color-on-mark': '#000000',
             '--color-overlay': 'rgba(0, 5, 15, 0.6)',
             '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
-            '--map-better': '#3b82d8',
-            '--map-worse': '#d9622a',
+            '--map-better': '#3676c5',
+            '--map-worse': '#bd5525',
             '--map-neutral': '#3a4659',
-            '--map-play-1': '#5a9a90',
+            '--map-play-1': '#4a7e76',
             '--map-play-2': '#7468a8',
-            '--map-play-3': '#a98d52',
-            '--map-play-other': '#2c3749'
+            '--map-play-3': '#897242',
+            '--map-play-other': '#2c3749',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#172030',
+            '--color-tooltip-border': '#6a7a92',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
         },
         board: {
             background: '#3b4a60',
@@ -344,7 +368,8 @@ export const THEMES = {
     },
 
     // Monochrome : des gris seulement. Deux exceptions, parce qu'elles portent une information et
-    // non une ambiance : le rouge sourd de ce qui détruit, et les flèches du plateau.
+    // non une ambiance : le rouge sourd de ce qui détruit, et les flèches du plateau. Le doute et la
+    // case exclue passent en gris : leur forme (anneau, hachures) les distingue déjà de la Trace.
     mono: {
         scheme: 'dark',
         ui: {
@@ -358,28 +383,32 @@ export const THEMES = {
             '--color-icon': '#c8c8c8',
             '--color-border': '#3a3a3a',
             '--color-control-border': '#777777',
-            '--color-primary': '#e6e6e6',
+            '--color-primary': '#ffffff',
             '--color-on-primary': '#111111',
             '--color-focus': '#ffffff',
             '--color-danger': '#f0a49c',
             '--color-on-danger': '#111111',
-            '--color-warning': '#d9d9d9',
-            '--color-success': '#d9d9d9',
+            '--color-warning': '#bfbfbf',
+            '--color-success': '#e0e0e0',
             '--color-better': '#ffffff',
             '--color-worse': '#bdbdbd',
             '--color-player1': '#ffffff',
             '--color-player2': '#bdbdbd',
-            '--color-mark': '#d9d9d9',
+            '--color-mark': '#f0f0f0',
             '--color-on-mark': '#000000',
             '--color-overlay': 'rgba(0, 0, 0, 0.6)',
             '--shadow-elevated': '0 4px 16px rgba(0, 0, 0, 0.5)',
-            '--map-better': '#d9d9d9',
-            '--map-worse': '#5a5a5a',
-            '--map-neutral': '#3a3a3a',
-            '--map-play-1': '#d9d9d9',
-            '--map-play-2': '#8c8c8c',
-            '--map-play-3': '#5a5a5a',
-            '--map-play-other': '#333333'
+            '--map-better': '#737373',
+            '--map-worse': '#262626',
+            '--map-neutral': '#444444',
+            '--map-play-1': '#606060',
+            '--map-play-2': '#505050',
+            '--map-play-3': '#3c3c3c',
+            '--map-play-other': '#2e2e2e',
+            '--color-on-map': '#ffffff',
+            '--color-tooltip': '#202020',
+            '--color-tooltip-border': '#777777',
+            '--shadow-tooltip': '0 2px 8px rgba(0, 0, 0, 0.5)'
         },
         board: {
             background: '#4a4a4a',
@@ -392,7 +421,7 @@ export const THEMES = {
             diceDot: '#161616',
             cube: '#f2f2f2'
         },
-        marks: { ...MARKS_ON_DARK, mark: '#8c8c8c' }
+        marks: { ...MARKS_ON_DARK, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
     },
 
     // Contraste élevé : du noir sur du blanc, un seul accent, et des frontières qui se voient. Ce
@@ -402,12 +431,12 @@ export const THEMES = {
         scheme: 'light',
         ui: {
             '--color-page': '#ffffff',
-            '--color-chrome': '#ededed',
+            '--color-chrome': '#e0e0e0',
             '--color-surface': '#ffffff',
-            '--color-surface-alt': '#ededed',
+            '--color-surface-alt': '#f2f2f2',
             '--color-selection': '#ffe9a8',
             '--color-text': '#000000',
-            '--color-text-muted': '#000000',
+            '--color-text-muted': '#404040',
             '--color-icon': '#000000',
             '--color-border': '#000000',
             '--color-control-border': '#000000',
@@ -426,13 +455,17 @@ export const THEMES = {
             '--color-on-mark': '#000000',
             '--color-overlay': 'rgba(0, 0, 0, 0.6)',
             '--shadow-elevated': '0 0 0 2px #000000',
-            '--map-better': '#0050c8',
+            '--map-better': '#3675d4',
             '--map-worse': '#c85000',
             '--map-neutral': '#d0d0d0',
             '--map-play-1': '#6fa8dc',
             '--map-play-2': '#f0a150',
             '--map-play-3': '#7cc47f',
-            '--map-play-other': '#b4a7d6'
+            '--map-play-other': '#b4a7d6',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#000000',
+            '--shadow-tooltip': '0 0 0 1px #000000'
         },
         board: {
             background: '#ffffff',
@@ -457,7 +490,7 @@ export const THEMES = {
             '--color-page': '#ffffff',
             '--color-chrome': '#ffffff',
             '--color-surface': '#ffffff',
-            '--color-surface-alt': '#ffffff',
+            '--color-surface-alt': '#f2f2f2',
             '--color-selection': '#eeeeee',
             '--color-text': '#111111',
             '--color-text-muted': '#444444',
@@ -479,13 +512,17 @@ export const THEMES = {
             '--color-on-mark': '#000000',
             '--color-overlay': 'rgba(0, 0, 0, 0.4)',
             '--shadow-elevated': '0 0 0 1px #666666',
-            '--map-better': '#555555',
+            '--map-better': '#777777',
             '--map-worse': '#bbbbbb',
             '--map-neutral': '#eeeeee',
             '--map-play-1': '#d9d9d9',
             '--map-play-2': '#a6a6a6',
             '--map-play-3': '#7a7a7a',
-            '--map-play-other': '#f2f2f2'
+            '--map-play-other': '#f2f2f2',
+            '--color-on-map': '#000000',
+            '--color-tooltip': '#ffffff',
+            '--color-tooltip-border': '#666666',
+            '--shadow-tooltip': 'none'
         },
         board: {
             background: '#ffffff',
@@ -530,11 +567,53 @@ export function applyThemeTokens(name) {
     for (const token of UI_COLOR_TOKENS) {
         root.style.setProperty(token, theme.ui[token]);
     }
-    for (const [token, key] of Object.entries(MARK_TOKENS)) {
-        root.style.setProperty(token, theme.marks[/** @type {keyof BoardMarks} */ (key)]);
-    }
+    applyMarkTokens(theme.marks);
     root.style.colorScheme = theme.scheme;
     root.dataset.theme = resolved;
     root.dataset.scheme = theme.scheme;
     return theme;
+}
+
+/** @param {string} hex #rrggbb */
+function relativeLuminance(hex) {
+    const channel = (/** @type {number} */ i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/**
+ * Le plateau réellement affiché est-il clair ? La palette de l'utilisateur peut contredire celle
+ * du thème (elle prime au démarrage et quand le bureau bascule) : c'est elle qui décide, par la
+ * moyenne des deux flèches et du fond, là où se posent les marques.
+ * @param {Record<string, string>} board
+ */
+export function isLightBoard(board) {
+    const keys = ['background', 'point1', 'point2'].filter((k) => /^#[0-9a-f]{6}$/i.test(board?.[k] ?? ''));
+    if (keys.length === 0) return true;
+    return keys.reduce((sum, k) => sum + relativeLuminance(board[k]), 0) / keys.length > 0.18;
+}
+
+/**
+ * Les marques du thème, le liseré pris dans l'encre opposée au plateau affiché : un liseré de même
+ * encre que le plateau ne détache plus rien.
+ * @param {BoardMarks} marks
+ * @param {Record<string, string>} board
+ * @returns {BoardMarks}
+ */
+export function marksForBoard(marks, board) {
+    const halo = isLightBoard(board) ? MARKS_ON_LIGHT.halo : MARKS_ON_DARK.halo;
+    return marks.halo === halo ? marks : { ...marks, halo };
+}
+
+/**
+ * Expose les marques en CSS, pour ce qui se pose sur le plateau en HTML (halo des dés).
+ * @param {BoardMarks} marks
+ */
+export function applyMarkTokens(marks) {
+    const root = document.documentElement;
+    for (const [token, key] of Object.entries(MARK_TOKENS)) {
+        root.style.setProperty(token, marks[/** @type {keyof BoardMarks} */ (key)]);
+    }
 }

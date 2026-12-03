@@ -133,7 +133,7 @@ garde le liseré sombre ; dériver le liseré de `background` est la suite natur
 | `--color-text` | `#333333` | `#333333` | `#26303b` | `#e4e4e6` | `#e3e9f2` | `#e6e6e6` | `#000000` | `#111111` |
 | `--color-text-muted` | `#666666` | `#646464` | `#5a6776` | `#a3a4a9` | `#9aa8bd` | `#a6a6a6` | `#000000` | `#444444` |
 | `--color-icon` | `#444444` | `#4a4a4a` | `#46525f` | `#c4c5ca` | `#c0cbdb` | `#c8c8c8` | `#000000` | `#333333` |
-| `--color-border` | `#dddddd` | `#dedcd8` | `#d8dfe8` | `#3a3c41` | `#2c3749` | `#3a3a3a` | `#000000` | `#999999` |
+| `--color-border` | `#cccccc` | `#dedcd8` | `#d8dfe8` | `#3a3c41` | `#2c3749` | `#3a3a3a` | `#000000` | `#999999` |
 | `--color-control-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
 | `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#e6e6e6` | `#0032a0` | `#333333` |
 | `--color-on-primary` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |

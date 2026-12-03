@@ -262,7 +262,7 @@
        belong to each modal's template. */
     .modal-footer :global(button) {
         padding: 8px 16px;
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--color-control-border);
         border-radius: 4px;
         background-color: var(--color-surface);
         color: var(--color-text);
@@ -324,6 +324,16 @@
         color: var(--color-on-danger);
     }
 
+    /* Imprimable is black and white: a filled danger would match the filled primary but for its
+       label, so the destructive action is drawn in outline, bold and underlined instead. */
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger),
+    :global(:root[data-theme='print']) .modal-footer :global(button.danger:hover:not(:disabled)) {
+        background-color: var(--color-surface);
+        color: var(--color-danger);
+        border-width: 2px;
+        font-weight: 700;
+        text-decoration: underline;
+    }
     .modal-footer :global(button.danger:hover:not(:disabled)) {
         background-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
         border-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));

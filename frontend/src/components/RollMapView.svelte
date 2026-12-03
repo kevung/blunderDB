@@ -604,7 +604,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: var(--color-text);
+        color: var(--color-on-map);
         border: 2px solid transparent;
         border-radius: var(--radius);
         cursor: pointer;

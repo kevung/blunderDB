@@ -272,11 +272,11 @@
         max-width: 100%;
         box-sizing: border-box;
         padding: 4px 8px;
-        background: var(--color-surface, transparent);
-        color: var(--color-text, inherit);
-        border: 1px solid var(--color-border, currentColor);
+        background: var(--color-tooltip);
+        color: var(--color-text);
+        border: 1px solid var(--color-tooltip-border);
         border-radius: var(--radius, 4px);
-        box-shadow: 0 2px 6px color-mix(in srgb, var(--color-text) 15%, transparent);
+        box-shadow: var(--shadow-tooltip);
         pointer-events: none;
         z-index: 5;
     }
