@@ -143,9 +143,8 @@ describe('DuelPanel', () => {
         expect(container.textContent).not.toMatch(/équité|equity|%/i);
     });
 
-    test('one Resign menu: the game at 1, 2 or 3 times the cube, or the match', async () => {
-        // The cube holds its exponent: 1 is a cube of 2.
-        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } } });
+    test('one Resign menu: the game for the points the Arbiter names, or the match', async () => {
+        openDuel({ side: 0, kind: 'cube', position: { cube: { value: 1 } }, resignPoints: [2, 4, 6] });
         const { getByTestId, getByText } = render(DuelPanel);
         await tick();
         await fireEvent.click(getByTestId('duel-resign'));

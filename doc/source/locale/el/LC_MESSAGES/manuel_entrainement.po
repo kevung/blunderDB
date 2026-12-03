@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:05+0100\n"
+"POT-Creation-Date: 2026-12-03 18:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1564,15 +1564,19 @@ msgid ""
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
 "retire. « Abandonner ▾ » ouvre un seul menu : la partie en simple, en "
 "gammon ou en backgammon (1, 2 ou 3 fois le videau, à son tour, après "
-"confirmation), ou « Le match… »."
+"confirmation), ou « Le match… ». En argent sous la règle Jacoby, videau "
+"au centre, chacun ne vaut qu'un simple, comme une partie jouée jusqu'au "
+"bout."
 msgstr ""
 "Το ταμπλό δεν έχει μενού κατά τη διάρκεια μιας Μονομαχίας: εκτός της "
 "κίνησής του, το δεξί κλικ δεν κάνει τίποτα. Το «☆ Στοίβα» βάζει τη θέση "
 "στη Στοίβα ή την αφαιρεί. Η «Εγκατάλειψη ▾» ανοίγει ένα μόνο μενού: την "
 "παρτίδα ως απλή, gammon ή backgammon (1, 2 ή 3 φορές τον κύβο, στη σειρά "
-"του, μετά από επιβεβαίωση), ή «Το ματς…»."
+"του, μετά από επιβεβαίωση), ή «Το ματς…». Στο παιχνίδι με χρήματα με τον "
+"κανόνα Jacoby, με τον κύβο στο κέντρο, καθεμία αξίζει μόνο μια απλή, όπως"
+" μια παρτίδα παιγμένη ως το τέλος."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:620
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1589,7 +1593,7 @@ msgstr ""
 "χαθεί το ματς, ένα εξαντλημένο απόθεμα ισοδυναμεί με εγκατάλειψη του ματς"
 " από αυτόν τον παίκτη."
 
-#: ../../source/manuel_entrainement.rst:625
+#: ../../source/manuel_entrainement.rst:626
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1599,7 +1603,7 @@ msgstr ""
 "συνεχίζεται από το ίδιο σημείο. Η «Ακύρωση ματς» την απορρίπτει, μετά από"
 " επιβεβαίωση: τίποτα δεν γράφεται."
 
-#: ../../source/manuel_entrainement.rst:628
+#: ../../source/manuel_entrainement.rst:629
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1608,7 +1612,7 @@ msgstr ""
 "αφαιρεί, όπως το ``B``· μόνο ο σελιδοδείκτης στη γωνία της σκακιέρας το "
 "δείχνει."
 
-#: ../../source/manuel_entrainement.rst:631
+#: ../../source/manuel_entrainement.rst:632
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1616,7 +1620,7 @@ msgstr ""
 "Κάθε απόφαση φέρει τη διάρκειά της, με ή χωρίς ρυθμό χρόνου. Μια "
 "εγκατάλειψη δεν έχει καταγεγραμμένη διάρκεια στο Ματς."
 
-#: ../../source/manuel_entrainement.rst:634
+#: ../../source/manuel_entrainement.rst:635
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1626,11 +1630,11 @@ msgstr ""
 "ανοίγει σε αυτό. Στη γραμμή εντολών, το ``blunderdb duel`` οδηγεί την "
 "ίδια Μονομαχία (βλ. :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:641
+#: ../../source/manuel_entrainement.rst:642
 msgid "Duel en série"
 msgstr "Μονομαχία σε σειρά"
 
-#: ../../source/manuel_entrainement.rst:643
+#: ../../source/manuel_entrainement.rst:644
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1646,7 +1650,7 @@ msgstr ""
 "ματς», γίνεται Ματς της βάσης και ξεκινά η ανάλυσή της· χωρίς ανοιχτή "
 "βάση, η σειρά παίζεται στη μνήμη και τίποτα δεν γράφεται."
 
-#: ../../source/manuel_entrainement.rst:650
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1658,7 +1662,7 @@ msgstr ""
 " «Διακοπή σειράς» αντικαθιστά την «Ακύρωση ματς»: μετά από επιβεβαίωση, η"
 " τρέχουσα παρτίδα απορρίπτεται και εμφανίζεται ο απολογισμός."
 
-#: ../../source/manuel_entrainement.rst:654
+#: ../../source/manuel_entrainement.rst:655
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1675,23 +1679,27 @@ msgstr ""
 " φεύγετε από την καρτέλα Μονομαχία: στην επιστροφή, η «Επόμενη παρτίδα ▶»"
 " περιμένει το κλικ."
 
-#: ../../source/manuel_entrainement.rst:660
+#: ../../source/manuel_entrainement.rst:661
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
 "son écart (perte d'équité). Ces deux colonnes viennent de l'analyse du "
-"Match : les parties s'analysent l'une après l'autre, chaque ligne se "
-"remplit quand la sienne se termine, et reste vide pour une partie non "
-"enregistrée."
+"Match : un lot d'analyse à la fois, qui prend les parties terminées "
+"depuis le précédent et attend qu'une autre analyse en cours finisse ; "
+"chaque ligne se remplit quand le sien se termine, et reste vide pour une "
+"partie non enregistrée. Une analyse annulée ou en échec laisse « — » ; "
+"l'annuler arrête aussi celles qui attendaient."
 msgstr ""
 "Η λίστα **Σειρά** δίνει για κάθε παρτίδα τον αριθμό της, τον νικητή, τον "
 "τύπο και τους πόντους, τον αριθμό λαθών του παίκτη και το χειρότερο λάθος"
 " του με τη διαφορά του (απώλεια equity). Αυτές οι δύο στήλες προέρχονται "
-"από την ανάλυση του Ματς: οι παρτίδες αναλύονται η μία μετά την άλλη, "
-"κάθε γραμμή γεμίζει όταν τελειώσει η δική της ανάλυση και μένει κενή για "
-"μια παρτίδα που δεν έχει καταγραφεί."
+"από την ανάλυση του Ματς: μία δέσμη ανάλυσης τη φορά, που παίρνει τις "
+"παρτίδες που τελείωσαν από την προηγούμενη και περιμένει να τελειώσει μια"
+" άλλη ανάλυση σε εξέλιξη· κάθε γραμμή γεμίζει όταν τελειώσει η δέσμη της "
+"και μένει κενή για μια παρτίδα που δεν έχει καταγραφεί. Μια ανάλυση που "
+"ακυρώθηκε ή απέτυχε αφήνει «—»· η ακύρωσή της σταματά και όσες περίμεναν."
 
-#: ../../source/manuel_entrainement.rst:665
+#: ../../source/manuel_entrainement.rst:669
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1701,7 +1709,7 @@ msgstr ""
 "που κερδήθηκαν, τους πόντους και τα gammon κάθε πλευράς, και το μέσο "
 "λάθος: τη μέση απώλεια ανά απόφαση του παίκτη, στις αναλυμένες παρτίδες."
 
-#: ../../source/manuel_entrainement.rst:668
+#: ../../source/manuel_entrainement.rst:672
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1713,7 +1721,7 @@ msgstr ""
 "η σειρά συνεχίζεται. Η διακοπή της σειράς εκείνη τη στιγμή αφήνει την "
 "παρτίδα ανάμεσα στις Μονομαχίες σε αναστολή, όπου συνεχίζεται μόνη της."
 
-#: ../../source/manuel_entrainement.rst:673
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."

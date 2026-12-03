@@ -3432,6 +3432,7 @@
             "errors": "{n} Fehler",
             "pendingTitle": "Gezählt, sobald die Analyse fertig ist",
             "unrecordedTitle": "Partie nicht gespeichert: keine Analyse",
+            "unanalysedTitle": "Analyse abgebrochen",
             "close": "Schließen",
             "tallyWon": "Gewonnen",
             "tallyPoints": "Punkte",

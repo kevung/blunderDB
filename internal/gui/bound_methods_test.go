@@ -146,6 +146,8 @@ var boundAppMethods = []string{
 	"QueueGammonNetBatchIn",
 	"StartGammonNetBatch",
 	"StartGammonNetMatchBatch",
+	"StartGammonNetMatchesBatch",
+	"GammonNetBatchRunning",
 	"StartGammonNetStaleBatch",
 	"StartMaintenance",
 	"StartExportDatabase",

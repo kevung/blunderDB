@@ -51,6 +51,7 @@ export function repeatOf(form) {
  * @property {number|null} blunders
  * @property {{ notation: string, loss: number } | null} worst  the human's worst decision
  * @property {number[] | null} losses every human decision's loss, null until analysed
+ * @property {boolean} [unanalysed] its analysis was cancelled or failed: it will not come
  */
 
 /**
@@ -144,6 +145,15 @@ export function gameErrors(grades, decisions, human, sheet) {
  */
 export function withErrors(series, matchId, found) {
     return { ...series, games: series.games.map((g) => (g.matchId === matchId ? { ...g, ...found } : g)) };
+}
+
+/**
+ * The games whose analysis was cancelled or failed: they wait for it no more.
+ * @param {ReturnType<typeof newSeries>} series
+ * @param {number[]} matchIds
+ */
+export function withoutAnalysis(series, matchIds) {
+    return { ...series, games: series.games.map((g) => (matchIds.includes(g.matchId) && g.errors === null ? { ...g, unanalysed: true } : g)) };
 }
 
 /**

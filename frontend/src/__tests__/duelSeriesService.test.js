@@ -1,6 +1,6 @@
 /**
  * Un Duel en série : chaque fin de partie est comptée d'après l'Arbitre, les analyses passent
- * l'une après l'autre, le compte à rebours ne part jamais dans le dos du joueur, et la pause garde
+ * un lot à la fois sans jamais en annuler un autre, le compte à rebours ne part jamais dans le dos du joueur, et la pause garde
  * la partie dans sa série.
  */
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -18,7 +18,12 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetMatchMoveGrades: vi.fn(() => Promise.resolve([])),
     GetMatchDecisionLosses: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(() => Promise.resolve([])), StartGammonNetMatchBatch: vi.fn(() => Promise.resolve()) }));
+vi.mock('../../wailsjs/go/gui/App.js', () => ({
+    LegalMoves: vi.fn(() => Promise.resolve([])),
+    StartGammonNetMatchBatch: vi.fn(() => Promise.resolve()),
+    StartGammonNetMatchesBatch: vi.fn(() => Promise.resolve()),
+    GammonNetBatchRunning: vi.fn(() => Promise.resolve(false))
+}));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
     GetGammonNetPruneK: vi.fn(() => Promise.resolve(0)),
@@ -31,12 +36,15 @@ vi.mock('../services/confirmService.js', async (importOriginal) => ({ ...(await 
 
 import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, PlayDuel, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
-import { StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
+import { StartGammonNetMatchesBatch, GammonNetBatchRunning } from '../../wailsjs/go/gui/App.js';
 import { confirmAction } from '../services/confirmService.js';
 import { duelStore, duelSeriesStore } from '../stores/duelStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
 import { newSeries } from '../services/duelSeries.js';
-import { decide, suspendDuel, resumeSeriesGame, confirmStopSeries, seriesAnalysisEnded, forgetDuel } from '../services/duelService.js';
+import { decide, suspendDuel, resumeSeriesGame, confirmStopSeries, seriesAnalysisEnded, forgetDuel, closeSeries } from '../services/duelService.js';
+
+/** The Matches of each batch started. */
+const batches = () => vi.mocked(StartGammonNetMatchesBatch).mock.calls.map((c) => c[0]);
 
 const sides = [{ kind: 'external' }, { kind: 'bot' }];
 
@@ -79,17 +87,69 @@ describe('a series', () => {
         expect(game.sheet.actions[0].notation).toBe('13/7 8/7');
     });
 
-    test('the analyses run one after the other; a cancelled one goes back in the queue', async () => {
+    test('one batch at a time: the games ended meanwhile go together in the next', async () => {
         openDuel(1);
         await endGame(11, { winner: 0, result: 'gammon', points: 2 });
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
         openDuel(2);
         await endGame(12, { winner: 0, result: 'single', points: 1 });
-        await vi.waitFor(() => expect(vi.mocked(StartGammonNetMatchBatch).mock.calls.map((c) => c[0])).toEqual([11]));
-        await seriesAnalysisEnded(false);
-        await vi.waitFor(() => expect(vi.mocked(StartGammonNetMatchBatch).mock.calls.map((c) => c[0])).toEqual([11, 12]));
-        await seriesAnalysisEnded(true);
-        expect(GetMatchMoveGrades).toHaveBeenCalledWith(12);
-        await vi.waitFor(() => expect(vi.mocked(StartGammonNetMatchBatch).mock.calls.map((c) => c[0])).toEqual([11, 12, 11]));
+        openDuel(3);
+        await endGame(13, { winner: 0, result: 'single', points: 1 });
+        expect(batches()).toEqual([[11]]);
+        await seriesAnalysisEnded('done', { matches: [11] });
+        expect(GetMatchMoveGrades).toHaveBeenCalledWith(11);
+        await vi.waitFor(() => expect(batches()).toEqual([[11], [12, 13]]));
+    });
+
+    test('a cancellation starts nothing again: its games and those waiting show no analysis', async () => {
+        openDuel(1);
+        await endGame(11, { winner: 0, result: 'gammon', points: 2 });
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
+        openDuel(2);
+        await endGame(12, { winner: 0, result: 'single', points: 1 });
+        await seriesAnalysisEnded('cancelled', { matches: [11] });
+        await vi.advanceTimersByTimeAsync(10);
+        expect(batches()).toEqual([[11]]);
+        expect(get(duelSeriesStore).games.map((/** @type {any} */ g) => g.unanalysed)).toEqual([true, true]);
+    });
+
+    test('a batch started elsewhere: the queue waits for its end, and ignores its events', async () => {
+        vi.mocked(GammonNetBatchRunning).mockResolvedValueOnce(true);
+        openDuel(1);
+        await endGame(11, { winner: 0, result: 'single', points: 1 });
+        await vi.waitFor(() => expect(GammonNetBatchRunning).toHaveBeenCalled());
+        await vi.advanceTimersByTimeAsync(10);
+        expect(batches()).toEqual([]);
+        await seriesAnalysisEnded('cancelled', { matches: [7] });
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
+        await seriesAnalysisEnded('done', { matches: [7] });
+        expect(GetMatchMoveGrades).not.toHaveBeenCalled();
+        expect(get(duelSeriesStore).games[0].unanalysed).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(10);
+        expect(batches()).toEqual([[11]]);
+    });
+
+    test('a failed batch: its game shows no analysis, the queue goes on', async () => {
+        openDuel(1);
+        await endGame(11, { winner: 0, result: 'single', points: 1 });
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
+        openDuel(2);
+        await endGame(12, { winner: 0, result: 'single', points: 1 });
+        await seriesAnalysisEnded('error', { message: 'boom', matches: [11] });
+        expect(get(duelSeriesStore).games[0].unanalysed).toBe(true);
+        await vi.waitFor(() => expect(batches()).toEqual([[11], [12]]));
+    });
+
+    test('closing the series empties its queue', async () => {
+        openDuel(1);
+        await endGame(11, { winner: 0, result: 'single', points: 1 });
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
+        openDuel(2);
+        await endGame(12, { winner: 0, result: 'single', points: 1 });
+        closeSeries();
+        await seriesAnalysisEnded('done', { matches: [11] });
+        await vi.advanceTimersByTimeAsync(10);
+        expect(batches()).toEqual([[11]]);
     });
 
     test('a game analysed without an error counts 0, a money game included', async () => {
@@ -97,7 +157,8 @@ describe('a series', () => {
         await endGame(11, { winner: 0, result: 'single', points: 1 });
         vi.mocked(GetMatchDecisionLosses).mockResolvedValueOnce(/** @type {any} */ ([{ move_id: 1, player: 0, game_number: 1, move_number: 0, mwc_loss: null }]));
         vi.mocked(GetMatchMoveGrades).mockResolvedValueOnce(/** @type {any} */ ([{ move_id: 1, error_mp: 0, grade: '' }]));
-        await seriesAnalysisEnded(true);
+        await vi.waitFor(() => expect(batches()).toEqual([[11]]));
+        await seriesAnalysisEnded('done', { matches: [11] });
         await vi.waitFor(() => expect(get(duelSeriesStore).games[0].errors).toBe(0));
     });
 

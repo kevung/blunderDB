@@ -17,8 +17,8 @@ const (
 // so that every client shows the same result. The winner is the Side ahead
 // once the games are counted — for a single game, its winner — and the
 // points are those it took; on a tie, the last game's winner. The kind is
-// the last finished game's: a forfeit, a resignation's level, a pass a
-// single, otherwise the points over the cube the game ended on. Nothing
+// the last finished game's: a forfeit, a pass a single, otherwise — a
+// resignation too — the points over the cube the game ended on. Nothing
 // finished: Winner -1.
 func outcome(games []transcript.GameInfo, actions []transcript.Action, infos []transcript.ActionInfo) (winner int, result string, points int) {
 	var won [2]int
@@ -53,6 +53,11 @@ func lastGameResult(g *transcript.GameInfo, actions []transcript.Action, infos [
 	case transcript.KindForfeit:
 		return ResultForfeit
 	case transcript.KindResign:
+		// The points the Arbiter scored, not the level asked: under the Jacoby
+		// rule a gammon resigned is a single, as one played out.
+		if g.Last < len(infos) {
+			return resultOfLevel(g.PointsWon / (1 << infos[g.Last].Before.Cube.Value))
+		}
 		return resultOfLevel(a.Level)
 	case transcript.KindPass:
 		return ResultSingle

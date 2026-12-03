@@ -615,7 +615,8 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
   droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en retire.
   « Abandonner ▾ » ouvre un seul menu : la partie en simple, en gammon ou en
   backgammon (1, 2 ou 3 fois le videau, à son tour, après confirmation), ou
-  « Le match… ».
+  « Le match… ». En argent sous la règle Jacoby, videau au centre, chacun ne
+  vaut qu'un simple, comme une partie jouée jusqu'au bout.
 * « Le match… » cède le match entier, à tout moment et après
   confirmation : la partie en cours va à l'adversaire pour les points qui le
   portent à la longueur, et le Match s'écrit gagné par lui. En argent, la
@@ -660,8 +661,11 @@ n'en est écrit.
 * La liste **Série** donne pour chaque partie son numéro, le gagnant, le type
   et les points, le nombre d'erreurs du joueur et sa pire erreur avec son
   écart (perte d'équité). Ces deux colonnes viennent de l'analyse du Match :
-  les parties s'analysent l'une après l'autre, chaque ligne se remplit quand
-  la sienne se termine, et reste vide pour une partie non enregistrée.
+  un lot d'analyse à la fois, qui prend les parties terminées depuis le
+  précédent et attend qu'une autre analyse en cours finisse ; chaque ligne
+  se remplit quand le sien se termine, et reste vide pour une partie non
+  enregistrée. Une analyse annulée ou en échec laisse « — » ; l'annuler
+  arrête aussi celles qui attendaient.
 * À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,
   les points et les gammons de part et d'autre, et l'erreur moyenne : la
   perte moyenne par décision du joueur, sur les parties analysées.

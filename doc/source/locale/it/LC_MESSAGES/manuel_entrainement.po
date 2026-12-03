@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:05+0100\n"
+"POT-Creation-Date: 2026-12-03 18:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1544,15 +1544,18 @@ msgid ""
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
 "retire. « Abandonner ▾ » ouvre un seul menu : la partie en simple, en "
 "gammon ou en backgammon (1, 2 ou 3 fois le videau, à son tour, après "
-"confirmation), ou « Le match… »."
+"confirmation), ou « Le match… ». En argent sous la règle Jacoby, videau "
+"au centre, chacun ne vaut qu'un simple, comme une partie jouée jusqu'au "
+"bout."
 msgstr ""
 "Il tavoliere non ha menu durante un Duello: fuori dalla sua mossa, il "
 "clic destro non fa nulla. «☆ Pila» mette la posizione nella Pila o la "
 "toglie. «Abbandona ▾» apre un solo menu: la partita come semplice, gammon"
 " o backgammon (1, 2 o 3 volte il cubo, al proprio turno, dopo conferma), "
-"oppure «Il match…»."
+"oppure «Il match…». A soldi con la regola Jacoby e il cubo al centro, "
+"ciascuna vale solo una semplice, come una partita giocata fino in fondo."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:620
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1569,7 +1572,7 @@ msgstr ""
 "match, una riserva esaurita equivale all'abbandono del match da parte di "
 "quel giocatore."
 
-#: ../../source/manuel_entrainement.rst:625
+#: ../../source/manuel_entrainement.rst:626
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1579,7 +1582,7 @@ msgstr ""
 "dallo stesso punto. «Annulla il match» lo scarta, dopo conferma: non ne "
 "viene scritto nulla."
 
-#: ../../source/manuel_entrainement.rst:628
+#: ../../source/manuel_entrainement.rst:629
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1588,7 +1591,7 @@ msgstr ""
 " toglie, come ``B``; solo il segnalibro all'angolo della scacchiera lo "
 "mostra."
 
-#: ../../source/manuel_entrainement.rst:631
+#: ../../source/manuel_entrainement.rst:632
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1596,7 +1599,7 @@ msgstr ""
 "Ogni decisione porta la sua durata, con o senza cadenza. Un abbandono non"
 " ha una durata registrata nel Match."
 
-#: ../../source/manuel_entrainement.rst:634
+#: ../../source/manuel_entrainement.rst:635
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1606,11 +1609,11 @@ msgstr ""
 "Partite si apre su di esso. Da riga di comando, ``blunderdb duel`` pilota"
 " lo stesso Duello (vedi :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:641
+#: ../../source/manuel_entrainement.rst:642
 msgid "Duel en série"
 msgstr "Duello in serie"
 
-#: ../../source/manuel_entrainement.rst:643
+#: ../../source/manuel_entrainement.rst:644
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1626,7 +1629,7 @@ msgstr ""
 "spuntato, diventa un Match della base e la sua analisi parte; senza base "
 "aperta, la serie si gioca in memoria e non ne viene scritto nulla."
 
-#: ../../source/manuel_entrainement.rst:650
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1638,7 +1641,7 @@ msgstr ""
 "sostituisce «Annulla il match»: dopo conferma, la partita in corso viene "
 "scartata e il bilancio viene mostrato."
 
-#: ../../source/manuel_entrainement.rst:654
+#: ../../source/manuel_entrainement.rst:655
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1654,23 +1657,27 @@ msgstr ""
 "sospende quella partenza, come uscire dalla scheda Duello: al ritorno, "
 "«Partita successiva ▶» attende il clic."
 
-#: ../../source/manuel_entrainement.rst:660
+#: ../../source/manuel_entrainement.rst:661
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
 "son écart (perte d'équité). Ces deux colonnes viennent de l'analyse du "
-"Match : les parties s'analysent l'une après l'autre, chaque ligne se "
-"remplit quand la sienne se termine, et reste vide pour une partie non "
-"enregistrée."
+"Match : un lot d'analyse à la fois, qui prend les parties terminées "
+"depuis le précédent et attend qu'une autre analyse en cours finisse ; "
+"chaque ligne se remplit quand le sien se termine, et reste vide pour une "
+"partie non enregistrée. Une analyse annulée ou en échec laisse « — » ; "
+"l'annuler arrête aussi celles qui attendaient."
 msgstr ""
 "L'elenco **Serie** dà per ogni partita il suo numero, il vincitore, il "
 "tipo e i punti, il numero di errori del giocatore e il suo errore "
 "peggiore con il suo scarto (perdita di equity). Queste due colonne "
-"provengono dall'analisi del Match: le partite si analizzano una dopo "
-"l'altra, ogni riga si riempie quando termina la sua, e resta vuota per "
-"una partita non registrata."
+"provengono dall'analisi del Match: un lotto di analisi alla volta, che "
+"prende le partite terminate dal precedente e attende che finisca un'altra"
+" analisi in corso; ogni riga si riempie quando termina il suo lotto, e "
+"resta vuota per una partita non registrata. Un'analisi annullata o "
+"fallita lascia «—»; annullarla ferma anche quelle in attesa."
 
-#: ../../source/manuel_entrainement.rst:665
+#: ../../source/manuel_entrainement.rst:669
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1680,7 +1687,7 @@ msgstr ""
 " i punti e i gammon dell'una e dell'altra parte, e l'errore medio: la "
 "perdita media per decisione del giocatore, sulle partite analizzate."
 
-#: ../../source/manuel_entrainement.rst:668
+#: ../../source/manuel_entrainement.rst:672
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1692,7 +1699,7 @@ msgstr ""
 "continua. Fermare la serie in quel momento lascia la partita tra i Duelli"
 " sospesi, dove riprende da sola."
 
-#: ../../source/manuel_entrainement.rst:673
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."

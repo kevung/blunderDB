@@ -3432,6 +3432,7 @@
             "errors": "{n} error(s)",
             "pendingTitle": "Counted once the analysis is done",
             "unrecordedTitle": "Game not recorded: no analysis",
+            "unanalysedTitle": "Analysis stopped",
             "close": "Close",
             "tallyWon": "Won",
             "tallyPoints": "Points",

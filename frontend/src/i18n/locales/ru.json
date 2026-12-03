@@ -3432,6 +3432,7 @@
             "errors": "ошибок: {n}",
             "pendingTitle": "Считаются после окончания анализа",
             "unrecordedTitle": "Партия не записана: анализа нет",
+            "unanalysedTitle": "Анализ прерван",
             "close": "Закрыть",
             "tallyWon": "Выиграно",
             "tallyPoints": "Очки",

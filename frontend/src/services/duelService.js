@@ -3,7 +3,7 @@
 // Arbiter decides: every state comes back from it, the board included.
 import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
-import { LegalMoves, StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
+import { GammonNetBatchRunning, LegalMoves, StartGammonNetMatchBatch, StartGammonNetMatchesBatch } from '../../wailsjs/go/gui/App.js';
 import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
 import {
     duelStore,
@@ -27,7 +27,7 @@ import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } 
 import { boardPress, boardContext, canValidateMove, isMine } from './duelBoard.js';
 import { flightTimeline, frameAt } from './duelFlight.js';
 import { confirmAction } from './confirmService.js';
-import { repeatOf, newSeries, gameOutcome, recordGame, gameErrors, withErrors, cubeMultiplier, NEXT_DELAY_S } from './duelSeries.js';
+import { repeatOf, newSeries, gameOutcome, recordGame, gameErrors, withErrors, withoutAnalysis, cubeMultiplier, NEXT_DELAY_S } from './duelSeries.js';
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
@@ -186,6 +186,7 @@ export async function confirmStopSeries() {
 /** Leaves the series' balance for the form. */
 export function closeSeries() {
     stopCountdown();
+    dropAnalyses();
     duelSeriesStore.set(null);
 }
 
@@ -219,12 +220,16 @@ function startCountdown() {
     }, 1000);
 }
 
-// ── The series' analyses, one after the other ────────────────────────────────
+// ── The series' analyses ─────────────────────────────────────────────────────
 
-/** The recorded games of the series still to analyse: starting a batch cancels the running one. */
+/** The most games waiting for their analysis; beyond, the oldest go without one. */
+const ANALYSIS_QUEUE_MAX = 64;
+/** The recorded games of the series waiting for a batch of their own. */
 let analysisQueue = /** @type {number[]} */ ([]);
-/** The Match whose analysis runs for the series, 0 none. */
-let analysing = 0;
+/** The Matches of the series' batch in flight, none when it runs no batch. */
+let analysing = /** @type {number[]} */ ([]);
+/** A start under way: a second one would cancel the first. */
+let starting = false;
 /** @type {(() => void) | null} */
 let unlistenAnalysis = null;
 
@@ -232,49 +237,89 @@ let unlistenAnalysis = null;
 function queueAnalysis(matchID) {
     listenAnalysis();
     analysisQueue.push(matchID);
-    if (!analysing) pumpAnalysis();
-}
-
-async function pumpAnalysis() {
-    const next = analysisQueue.shift();
-    if (!next) return;
-    analysing = next;
-    try {
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await StartGammonNetMatchBatch(next, ply, pruneK, 0);
-    } catch (error) {
-        analysing = 0;
-        logger.error('the analysis of a finished Duel failed to start:', error);
-        pumpAnalysis();
-    }
+    if (analysisQueue.length > ANALYSIS_QUEUE_MAX) markUnanalysed(analysisQueue.splice(0, analysisQueue.length - ANALYSIS_QUEUE_MAX));
+    pumpAnalysis();
 }
 
 /**
- * A batch ended: done, the series' Match it analysed gets its errors; cancelled, it goes back in
- * the queue. Then the next one starts.
- * @param {boolean} done
+ * Starts one batch over every game waiting, unless a batch runs — the series' or another one,
+ * which starting would cancel: the queue then waits for the next batch to end.
  */
-export async function seriesAnalysisEnded(done) {
-    const finished = analysing;
-    analysing = 0;
-    if (finished && done) await readSeriesErrors(finished);
-    else if (finished && get(duelSeriesStore)?.games.some((/** @type {any} */ g) => g.matchId === finished)) analysisQueue.push(finished);
-    // The games left keep their analysis even once the series is closed: they are Matches.
+async function pumpAnalysis() {
+    if (starting || analysing.length || !analysisQueue.length) return;
+    starting = true;
+    let started = false;
+    try {
+        if (await GammonNetBatchRunning()) return;
+        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
+        if (!analysisQueue.length) return;
+        analysing = analysisQueue.splice(0);
+        await StartGammonNetMatchesBatch(analysing, ply, pruneK, 0);
+        started = true;
+    } catch (error) {
+        logger.error('the analysis of the series failed to start:', error);
+        markUnanalysed(analysing);
+        analysing = [];
+    } finally {
+        starting = false;
+    }
+    // A batch so short it ended before its start returned found the start under way: the games
+    // queued meanwhile go now.
+    if (started && !analysing.length) pumpAnalysis();
+}
+
+/**
+ * A batch ended. The series' own: done, its games get their errors; cancelled or failed, they
+ * show none, and a cancellation also drops the games waiting — the user stopped the analyses,
+ * nothing starts them again. Another batch's end only frees the way for the queue.
+ * @param {'done'|'cancelled'|'error'} how
+ * @param {any} payload the event's, naming the Matches the batch analysed
+ */
+export async function seriesAnalysisEnded(how, payload) {
+    const ids = /** @type {number[]} */ (payload?.matches ?? []);
+    const ours = analysing.length > 0 && ids.length === analysing.length && ids.every((id) => analysing.includes(id));
+    if (ours) {
+        const batch = analysing;
+        analysing = [];
+        if (how === 'done') {
+            await Promise.all(batch.map((id) => readSeriesErrors(id)));
+        } else {
+            markUnanalysed(batch);
+            if (how === 'cancelled') {
+                markUnanalysed(analysisQueue);
+                analysisQueue = [];
+                return;
+            }
+        }
+    }
     pumpAnalysis();
+}
+
+/**
+ * Games whose analysis will not come: they show « — » rather than wait for it.
+ * @param {number[]} ids
+ */
+function markUnanalysed(ids) {
+    if (!ids.length) return;
+    duelSeriesStore.update((s) => (s ? withoutAnalysis(s, ids) : s));
 }
 
 function listenAnalysis() {
     if (unlistenAnalysis) return;
     try {
-        const offDone = EventsOn('gammonnet-batch:done', () => seriesAnalysisEnded(true));
-        const offCancelled = EventsOn('gammonnet-batch:cancelled', () => seriesAnalysisEnded(false));
-        unlistenAnalysis = () => {
-            offDone?.();
-            offCancelled?.();
-        };
+        const offs = /** @type {const} */ (['done', 'cancelled', 'error']).map((how) => EventsOn(`gammonnet-batch:${how}`, (/** @type {any} */ p) => seriesAnalysisEnded(how, p)));
+        unlistenAnalysis = () => offs.forEach((off) => off?.());
     } catch (error) {
         logger.error('could not follow the analyses of the series:', error);
     }
+}
+
+/** Forgets the series' analyses: the batch in flight runs on, its games being Matches. */
+function dropAnalyses() {
+    analysisQueue = [];
+    analysing = [];
+    unlistenAnalysis?.();
+    unlistenAnalysis = null;
 }
 
 /**
@@ -334,14 +379,16 @@ export async function resumeDuel(id, form) {
 export async function suspendDuel() {
     const duel = get(duelStore);
     if (!duel?.state) return;
+    let suspended = false;
     try {
         await SuspendDuel(duel.state.id);
+        suspended = true;
     } catch (error) {
         logger.error('could not suspend the Duel:', error);
     }
     // A Duel put in suspense stays in its series: resumed, the series plays on.
     stopCountdown();
-    duelSeriesStore.update((series) => (series ? { ...series, countdown: 0, suspendedId: duel.state.id } : series));
+    duelSeriesStore.update((series) => (series ? { ...series, countdown: 0, ...(suspended ? { suspendedId: duel.state.id } : {}) } : series));
     await leave({ restoreBoard: true });
     await refreshDuels();
 }
@@ -473,8 +520,7 @@ export function cancelDouble() {
 export async function resignDuel(level) {
     const state = get(duelStore)?.state;
     if (!state?.awaiting || state.awaiting.side !== humanSide(state)) return;
-    const points = level * cubeMultiplier(state.awaiting.position);
-    const go = await confirmAction(translate('duel.resignConfirm', { n: points }), { confirmLabel: translate('duel.resign') });
+    const go = await confirmAction(translate('duel.resignConfirm', { n: state.awaiting.resignPoints?.[level - 1] ?? level }), { confirmLabel: translate('duel.resign') });
     if (go) await decide('resign', level);
 }
 
@@ -704,8 +750,7 @@ export function forgetDuel() {
     stopTicker();
     stopCountdown();
     duelSeriesStore.set(null);
-    analysisQueue = [];
-    analysing = 0;
+    dropAnalyses();
     duelPipcountHiddenStore.set(false);
     if (get(duelStore)) quizPlayStore.set(null);
     duelStore.set(null);

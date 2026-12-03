@@ -533,6 +533,17 @@ func (s *Service) Forfeit(ctx context.Context, scope string, id, revision int64,
 // alone.
 func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *game, keep bool) (*State, error) {
 	parts := g.parts()
+	forfeited := g.forfeitedBy()
+	// Losing on time loses the match: the player out of time gives it up, so
+	// the Match is written won with its final score, never short of its
+	// length, and a Duel thrown away names the same winner. A money session
+	// has no match to give and ends as it stands.
+	if g.timeLost() && g.doc.Header.MatchLength > 0 && !g.finished() && len(parts.Games) > 0 {
+		if err := g.forfeit(g.doc.Clock.OverTime - 1); err != nil {
+			return nil, err
+		}
+		parts = g.parts()
+	}
 	// Over time before anything was played leaves no Match to write.
 	if keep && len(parts.Games) == 0 && g.timeLost() {
 		keep = false
@@ -542,7 +553,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 			return nil, err
 		}
 		st := state(row, g)
-		st.Ended, st.Awaiting = st.withOutcome(&Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: g.forfeitedBy()}), nil
+		st.Ended, st.Awaiting = st.withOutcome(&Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: forfeited}), nil
 		return st, nil
 	}
 
@@ -550,16 +561,6 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	// which writes no Move.
 	if len(parts.Games) == 0 {
 		return nil, fmt.Errorf("duel %d: nothing played to keep: %w", row.ID, storage.ErrInvalid)
-	}
-	forfeited := g.forfeitedBy()
-	// Losing on time loses the match: the player out of time gives it up, so
-	// the Match is written won with its final score, never short of its
-	// length. A money session has no match to give and ends as it stands.
-	if g.timeLost() && g.doc.Header.MatchLength > 0 && !g.finished() {
-		if err := g.forfeit(g.doc.Clock.OverTime - 1); err != nil {
-			return nil, err
-		}
-		parts = g.parts()
 	}
 	header := *parts.Match
 	header.MatchHash, header.CanonicalHash = transcription.MatchHashes(parts)

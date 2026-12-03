@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:05+0100\n"
+"POT-Creation-Date: 2026-12-03 18:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1276,12 +1276,14 @@ msgid ""
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
 "retire. « Abandonner ▾ » ouvre un seul menu : la partie en simple, en "
 "gammon ou en backgammon (1, 2 ou 3 fois le videau, à son tour, après "
-"confirmation), ou « Le match… »."
+"confirmation), ou « Le match… ». En argent sous la règle Jacoby, videau "
+"au centre, chacun ne vaut qu'un simple, comme une partie jouée jusqu'au "
+"bout."
 msgstr ""
 "デュエル中、盤面にメニューはありません。自分の手番以外では、右クリックは何もしません。「☆ パイル」は局面をパイルに追加するか、外します。「投了 "
-"▾」は1つのメニューを開きます。ゲームをシングル、ギャモン、バックギャモンで(キューブの1倍、2倍、3倍、自分の手番で、確認のあとに)投了するか、「マッチ…」です。"
+"▾」は1つのメニューを開きます。ゲームをシングル、ギャモン、バックギャモンで(キューブの1倍、2倍、3倍、自分の手番で、確認のあとに)投了するか、「マッチ…」です。マネーゲームでジャコビー・ルールのもと、キューブが中央にあるときは、いずれも最後まで打ったゲームと同じくシングルにしかなりません。"
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:620
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1291,7 +1293,7 @@ msgid ""
 "match, une réserve épuisée vaut l'abandon du match par ce joueur."
 msgstr "「マッチ…」はマッチ全体を、いつでも、確認のあとに放棄します。進行中のゲームは、相手を長さに到達させるポイントとともに相手のものになり、マッチは相手の勝ちとして書き込まれます。マネーでは、進行中のゲームはキューブの値(ジャコビールールの有無を問わず)のシングルとして負けとなり、セッションは終了します。マッチに負けることになる持ち時間では、持ち時間を使い切ると、そのプレイヤーがマッチを放棄したことになります。"
 
-#: ../../source/manuel_entrainement.rst:625
+#: ../../source/manuel_entrainement.rst:626
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1300,7 +1302,7 @@ msgstr ""
 "「⏸ "
 "一時停止」はデュエルを保留にし、時計は止まります。同じ地点から再開します。「マッチを取り消す」は確認のあとにデュエルを破棄します。何も書き込まれません。"
 
-#: ../../source/manuel_entrainement.rst:628
+#: ../../source/manuel_entrainement.rst:629
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1308,13 +1310,13 @@ msgstr ""
 "盤面の外でダブルクリックすると、\\ ``B``\\ "
 "と同じように局面がパイルに載り、または外れます。それを示すのは、盤面の隅のブックマークだけです。"
 
-#: ../../source/manuel_entrainement.rst:631
+#: ../../source/manuel_entrainement.rst:632
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
 msgstr "各判断は、持ち時間の有無にかかわらず所要時間を持ちます。投了にはマッチに記録される所要時間がありません。"
 
-#: ../../source/manuel_entrainement.rst:634
+#: ../../source/manuel_entrainement.rst:635
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1323,11 +1325,11 @@ msgstr ""
 "終了するとマッチが書き込まれ、その分析が始まり、マッチタブがそのマッチで開きます。コマンドラインでは、``blunderdb duel``\\ "
 "が同じデュエルを操作します（:ref:`cli_duel`\\ を参照）。"
 
-#: ../../source/manuel_entrainement.rst:641
+#: ../../source/manuel_entrainement.rst:642
 msgid "Duel en série"
 msgstr "シリーズのデュエル"
 
-#: ../../source/manuel_entrainement.rst:643
+#: ../../source/manuel_entrainement.rst:644
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1339,7 +1341,7 @@ msgstr ""
 "\\ **繰り返し**\\ "
 "を1回より多くすると、「対局」がシリーズを開始します。同じ設定と同じ開始局面(初期局面または盤面の局面)の同じデュエルを、ゲームごとに繰り返し対局します。各ゲームは通常のデュエルです。「マッチを保存」にチェックがあれば、データベースのマッチとなって解析が始まります。データベースを開いていなければ、シリーズはメモリ上で対局され、何も書き込まれません。"
 
-#: ../../source/manuel_entrainement.rst:650
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1349,7 +1351,7 @@ msgstr ""
 "シリーズ中、バンドには「ゲーム N / 10」(無限では「∞」)と現在の集計、たとえば「Kevin 2 – Bot "
 "1」が加わります。「シリーズを終了」は「マッチを取り消す」に代わります。確認のあと、進行中のゲームは破棄され、集計が表示されます。"
 
-#: ../../source/manuel_entrainement.rst:654
+#: ../../source/manuel_entrainement.rst:655
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1363,26 +1365,28 @@ msgstr ""
 "▶」は次のゲームを開始し、3秒後には自動で始まります。「ゲームを見直す」はそのマッチシートを表示し、デュエルのタブを離れるときと同じようにこの自動開始を保留にします。戻ったときは、「次のゲーム"
 " ▶」はクリックを待ちます。"
 
-#: ../../source/manuel_entrainement.rst:660
+#: ../../source/manuel_entrainement.rst:661
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
 "son écart (perte d'équité). Ces deux colonnes viennent de l'analyse du "
-"Match : les parties s'analysent l'une après l'autre, chaque ligne se "
-"remplit quand la sienne se termine, et reste vide pour une partie non "
-"enregistrée."
+"Match : un lot d'analyse à la fois, qui prend les parties terminées "
+"depuis le précédent et attend qu'une autre analyse en cours finisse ; "
+"chaque ligne se remplit quand le sien se termine, et reste vide pour une "
+"partie non enregistrée. Une analyse annulée ou en échec laisse « — » ; "
+"l'annuler arrête aussi celles qui attendaient."
 msgstr ""
 "\\ **シリーズ**\\ "
-"の一覧には、ゲームごとに番号、勝者、種類とポイント、プレイヤーのエラー数と最悪のエラーおよびその差(エクイティの損失)が表示されます。この2つの列はマッチの解析から得られます。ゲームは1つずつ順に解析され、各行はそのゲームの解析が終わると埋まり、記録されていないゲームでは空のままです。"
+"の一覧には、ゲームごとに番号、勝者、種類とポイント、プレイヤーのエラー数と最悪のエラーおよびその差(エクイティの損失)が表示されます。この2つの列はマッチの解析から得られます。解析は一度に1バッチで、前のバッチ以降に終わったゲームをまとめ、実行中の別の解析があればその終了を待ちます。各行はそのバッチが終わると埋まり、記録されていないゲームでは空のままです。取り消された、または失敗した解析は「—」を残し、取り消すと待機中の解析も止まります。"
 
-#: ../../source/manuel_entrainement.rst:665
+#: ../../source/manuel_entrainement.rst:669
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
 "perte moyenne par décision du joueur, sur les parties analysées."
 msgstr "シリーズの終了時または終了操作のとき、集計には両者の勝ったゲーム、ポイント、ギャモン、そして平均エラー(解析済みのゲームにおける、プレイヤーの1判断あたりの平均損失)が示されます。"
 
-#: ../../source/manuel_entrainement.rst:668
+#: ../../source/manuel_entrainement.rst:672
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1392,7 +1396,7 @@ msgstr ""
 "「⏸ "
 "一時停止」は、ゲームをシリーズから外さずに保留にします。パネルの「再開」で同じ地点から開き直され、シリーズは続きます。このときシリーズを終了すると、ゲームは「中断中のデュエル」に残り、そこで自動的に再開されます。"
 
-#: ../../source/manuel_entrainement.rst:673
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."

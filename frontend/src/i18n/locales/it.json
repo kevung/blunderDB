@@ -3432,6 +3432,7 @@
             "errors": "{n} errore/i",
             "pendingTitle": "Contati a analisi finita",
             "unrecordedTitle": "Partita non registrata: nessuna analisi",
+            "unanalysedTitle": "Analisi interrotta",
             "close": "Chiudi",
             "tallyWon": "Vinte",
             "tallyPoints": "Punti",

@@ -3432,6 +3432,7 @@
             "errors": "{n} エラー",
             "pendingTitle": "解析が終わると数えられます",
             "unrecordedTitle": "記録されていないゲーム：解析なし",
+            "unanalysedTitle": "解析は中断されました",
             "close": "閉じる",
             "tallyWon": "勝ち",
             "tallyPoints": "ポイント",

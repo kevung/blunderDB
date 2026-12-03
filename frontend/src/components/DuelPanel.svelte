@@ -55,7 +55,7 @@
         holdSeriesCountdown,
         resumeSeriesGame
     } from '../services/duelService.js';
-    import { REPEAT_CHOICES, CUSTOM_REPEAT, MAX_REPEAT, canRepeat, repeatOf, seriesTally, formatLoss, cubeMultiplier } from '../services/duelSeries.js';
+    import { REPEAT_CHOICES, CUSTOM_REPEAT, MAX_REPEAT, canRepeat, repeatOf, seriesTally, formatLoss } from '../services/duelSeries.js';
     import { onPileStore, togglePile } from '../services/pileService.js';
     import ContextMenu from './ContextMenu.svelte';
     import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
@@ -155,10 +155,11 @@
     let resignMenu = $state(null);
     /** @type {HTMLButtonElement | null} */
     let resignButton = $state(null);
-    let cube = $derived(cubeMultiplier(awaiting?.position));
+    // The points as the Arbiter scores them, the Jacoby rule included; no Decision posed, the
+    // levels themselves, the menu being disabled.
     let resignItems = $derived([
         ...[1, 2, 3].map((level) => ({
-            label: $t(level === 1 ? 'duel.menu.resignSingle' : level === 2 ? 'duel.menu.resignGammon' : 'duel.menu.resignBackgammon', { n: level * cube }),
+            label: $t(level === 1 ? 'duel.menu.resignSingle' : level === 2 ? 'duel.menu.resignGammon' : 'duel.menu.resignBackgammon', { n: awaiting?.resignPoints?.[level - 1] ?? level }),
             disabled: !mine,
             onClick: () => resignDuel(/** @type {1|2|3} */ (level))
         })),
@@ -392,8 +393,8 @@
                                 <td class="num">{g.number}</td>
                                 <td>{winnerName(g)}</td>
                                 <td>{g.winner < 0 ? '—' : `${kindLabel(g.result)}, ${g.points}`}</td>
-                                <td title={g.errors === null ? $t(g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}
-                                    >{g.errors === null ? '…' : $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) })}</td
+                                <td title={g.errors === null ? $t(g.unanalysed ? 'duel.series.unanalysedTitle' : g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}
+                                    >{g.errors !== null ? $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) }) : g.unanalysed ? '—' : '…'}</td
                                 >
                                 <td class="worst">{g.worst ? `${g.worst.notation} (${formatLoss(g.worst.loss)})` : ''}</td>
                             </tr>

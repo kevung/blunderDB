@@ -3432,6 +3432,7 @@
             "errors": "{n} error(es)",
             "pendingTitle": "Se cuentan al terminar el análisis",
             "unrecordedTitle": "Partida no guardada: sin análisis",
+            "unanalysedTitle": "Análisis interrumpido",
             "close": "Cerrar",
             "tallyWon": "Ganadas",
             "tallyPoints": "Puntos",

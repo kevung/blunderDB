@@ -2,6 +2,8 @@ package gui
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -113,7 +115,7 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	cores := gammonnet.ProcessCores()
 	searching := make(chan struct{})
 	done := make(chan struct{})
-	a.runGammonNetBatch(0, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		defer close(done)
 		s, err := gammonnet.NewBatchSearcher(2, 0)
 		if err != nil {
@@ -179,5 +181,57 @@ func TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation(t *testing.T) 
 				t.Fatalf("stopping took %s, the grace is %s", elapsed, shutdownJobGrace)
 			}
 		})
+	}
+}
+
+// A batch scoped to Matches names them in every event, so a caller waiting
+// on its own Matches tells them from a batch started elsewhere; while it
+// runs, GammonNetBatchRunning says so, and a library batch names none.
+func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
+	a := memoryApp(t)
+	events := recordEvents(a, nil)
+	ids := []int64{11, 12}
+	a.StartGammonNetMatchesBatch(ids, 2, 0, 0)
+	if !a.GammonNetBatchRunning() {
+		t.Error("a batch just started is not running")
+	}
+	for {
+		e, seen := lastEvent(t, events)
+		if !strings.HasPrefix(e.name, "gammonnet-batch:") || e.name == "gammonnet-batch:waiting" {
+			continue
+		}
+		p, ok := e.payload.(map[string]any)
+		if !ok {
+			t.Fatalf("%s payload %T, want a map", e.name, e.payload)
+		}
+		if got, _ := p["matches"].([]int64); !slices.Equal(got, ids) {
+			t.Errorf("%s names matches %v, want %v", e.name, p["matches"], ids)
+		}
+		if e.name == "gammonnet-batch:progress" {
+			continue
+		}
+		if e.name != "gammonnet-batch:done" && e.name != "gammonnet-batch:error" {
+			t.Fatalf("events %v ended with %s", seen, e.name)
+		}
+		break
+	}
+	waitIdle := time.After(10 * time.Second)
+	for a.GammonNetBatchRunning() {
+		select {
+		case <-waitIdle:
+			t.Fatal("the batch ended but still runs")
+		case <-time.After(time.Millisecond):
+		}
+	}
+
+	a.StartGammonNetBatch(2, 0, 0)
+	for {
+		e, _ := lastEvent(t, events)
+		if e.name == "gammonnet-batch:done" || e.name == "gammonnet-batch:error" || e.name == "gammonnet-batch:cancelled" {
+			if got, _ := e.payload.(map[string]any)["matches"].([]int64); got == nil || len(got) != 0 {
+				t.Errorf("a library batch names matches %v, want none", got)
+			}
+			return
+		}
 	}
 }

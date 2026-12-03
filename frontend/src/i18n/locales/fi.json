@@ -3432,6 +3432,7 @@
             "errors": "{n} virhe(ttä)",
             "pendingTitle": "Lasketaan, kun analyysi on valmis",
             "unrecordedTitle": "Peliä ei tallennettu: ei analyysia",
+            "unanalysedTitle": "Analyysi keskeytyi",
             "close": "Sulje",
             "tallyWon": "Voitetut",
             "tallyPoints": "Pisteet",
