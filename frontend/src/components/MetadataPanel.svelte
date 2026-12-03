@@ -221,7 +221,7 @@
     /* The only colour in the panel: a watermark that does not verify must catch the eye. */
     .mark {
         font-weight: 600;
-        color: color-mix(in srgb, #1a7f37 70%, var(--color-text));
+        color: var(--color-success);
     }
 
     .mark.invalid {

@@ -157,7 +157,7 @@
 
     .input-field:focus {
         outline: none;
-        border-color: #6c757d; /* Sober grey color */
-        box-shadow: 0 0 5px rgba(108, 117, 125, 0.5); /* Slight shadow for focus */
+        border-color: var(--color-focus);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 35%, transparent);
     }
 </style>

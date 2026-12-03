@@ -1160,8 +1160,8 @@
         background: color-mix(in srgb, var(--color-text) 10%, var(--color-surface));
     }
     .structure-btn.exclude.active {
-        color: #fff;
-        background: #c0392b;
+        color: var(--color-danger);
+        background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface));
     }
     .sub-tab-content {
         flex: 1;
@@ -1220,7 +1220,7 @@
         height: 100%;
     }
     .structure-toggle.exclude-active {
-        border-color: #c0392b;
+        border-color: var(--color-danger);
     }
     .options-row {
         display: flex;
@@ -1276,7 +1276,7 @@
     .filter-checkbox input[type='checkbox'] {
         margin: 0;
         cursor: pointer;
-        accent-color: #6c757d;
+        accent-color: var(--color-primary);
     }
     .filter-label {
         font-size: var(--font-size-base);
@@ -1313,10 +1313,10 @@
         font-size: var(--font-size-base);
         font-weight: 600;
         background: var(--color-primary);
-        color: white;
+        color: var(--color-on-primary);
     }
     .btn-search:hover {
-        background: color-mix(in srgb, var(--color-primary) 85%, black);
+        background: color-mix(in srgb, var(--color-primary) 85%, var(--color-text));
     }
     .no-results {
         display: flex;
@@ -1549,7 +1549,7 @@
         white-space: nowrap;
     }
 
-    /* 15 % of the ink over the surface: #e0e0e0 in the light theme, and a
+    /* 15 % of the ink over the surface: light grey in the light theme, and a
        grey that stays below the ink in the dark one — a literal light grey left a
        disabled field light on a dark panel, its text in the scheme's grey. */
     input:disabled {

@@ -1089,7 +1089,7 @@
 
     /* Row states (the rows are PanelTable's elements) */
     .collection-panel :global(tr.in-collection) {
-        border-left: 3px solid #4a8;
+        border-left: 3px solid var(--color-success);
     }
     .collection-panel :global(tr.current),
     .collection-panel :global(tr.multi-selected) {
@@ -1136,7 +1136,7 @@
     }
 
     .collection-panel :global(th.toggle-header) {
-        color: color-mix(in srgb, #44aa88 50%, var(--color-text));
+        color: color-mix(in srgb, var(--color-success) 50%, var(--color-text));
     }
     .toggle-cell {
         text-align: center;
@@ -1146,7 +1146,7 @@
         margin: 0;
         width: 15px;
         height: 15px;
-        accent-color: #4a8;
+        accent-color: var(--color-success);
     }
 
     /* Add row */

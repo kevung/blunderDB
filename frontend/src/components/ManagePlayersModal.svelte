@@ -504,9 +504,9 @@
     }
 
     .use-btn:hover {
-        background: #e8f5e9;
-        border-color: #4caf50;
-        color: #2e7d32;
+        background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
+        border-color: var(--color-success);
+        color: var(--color-success);
     }
 
     .state-msg {
@@ -542,7 +542,7 @@
     .error-msg {
         font-size: var(--font-size-small);
         color: var(--color-danger);
-        background: #ffebee;
+        background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
         padding: 4px 8px;
         border-radius: 3px;
     }
