@@ -3854,6 +3854,11 @@
         }
     },
     "documentImport": {
+        "add": {
+            "start": "Ajouter un diagramme manqué sur cette page",
+            "hint": "Tracez la zone du diagramme, coin à coin.",
+            "apply": "Relire la zone"
+        },
         "calibrate": {
             "start": "Calibrer",
             "offer": "Peu de diagrammes lus : en montrer un au lecteur",

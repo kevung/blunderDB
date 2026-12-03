@@ -3854,6 +3854,11 @@
         }
     },
     "documentImport": {
+        "add": {
+            "start": "Add a missed diagram on this page",
+            "hint": "Draw the diagram's zone, corner to corner.",
+            "apply": "Read the zone"
+        },
         "calibrate": {
             "start": "Calibrate",
             "offer": "Few diagrams read: show the reader one of them",

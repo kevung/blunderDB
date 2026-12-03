@@ -14,6 +14,10 @@ export function AddDirectionNote(arg1, arg2) {
   return window['go']['database']['Database']['AddDirectionNote'](arg1, arg2);
 }
 
+export function AddDocumentDiagram(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
+  return window['go']['database']['Database']['AddDocumentDiagram'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
 export function AddLessonStep(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['database']['Database']['AddLessonStep'](arg1, arg2, arg3, arg4, arg5);
 }

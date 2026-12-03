@@ -233,16 +233,44 @@ func (d *Database) ApplyDocumentReplay(path, releveJSON string, changes []docume
 	return string(out), nil
 }
 
+// AddDocumentDiagram reads the diagram a person showed in the zone (x, y,
+// w, h, fractions of the page) of the given page of the document opened at
+// path — one its reading missed — with the same reader, inserts it in the
+// Relevé at its place in the document (the ranks after it move down by one)
+// and returns the Relevé as JSON text, also written where
+// SaveDocumentReleve writes it. It reads and writes no database.
+func (d *Database) AddDocumentDiagram(path, releveJSON string, page int, x, y, w, h float64) (string, error) {
+	src := document.SourceFor(path)
+	if src == "" {
+		return "", document.ErrNoPageImage
+	}
+	r, err := document.Decode([]byte(releveJSON))
+	if err != nil {
+		return "", err
+	}
+	if _, err := document.AddDiagram(context.Background(), r, src, page, document.Rect{X: x, Y: y, W: w, H: h}); err != nil {
+		return "", err
+	}
+	out, err := r.Encode()
+	if err != nil {
+		return "", err
+	}
+	if err := document.WriteFile(document.ReleveFileFor(path), r); err != nil {
+		return string(out), fmt.Errorf("the diagram is kept until the import but could not be saved: %w", err)
+	}
+	return string(out), nil
+}
+
 // DocumentDiagramImage crops the diagram at the rectangle (fractions of the
 // page) of the given page of what the person opened at path, from its
-// document, and returns it as a PNG data URL at most 480 pixels wide. It is
+// document, and returns it as a PNG data URL at most 640 pixels wide. It is
 // redrawn from the file each time and never stored.
 func (d *Database) DocumentDiagramImage(path string, page int, x, y, w, h float64) (string, error) {
 	src := document.SourceFor(path)
 	if src == "" {
 		return "", document.ErrNoPageImage
 	}
-	png, err := document.DiagramImage(context.Background(), src, page, document.Rect{X: x, Y: y, W: w, H: h}, 480)
+	png, err := document.DiagramImage(context.Background(), src, page, document.Rect{X: x, Y: y, W: w, H: h}, 640)
 	if err != nil {
 		return "", err
 	}

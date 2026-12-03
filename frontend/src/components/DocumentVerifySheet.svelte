@@ -23,7 +23,8 @@
         setSheetAdvance,
         drawSample,
         diagramImage,
-        positionOfXGID
+        positionOfXGID,
+        startAdding
     } from '../services/documentImportService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { modifierSelect } from '../utils/multiSelect.js';
@@ -407,7 +408,16 @@
         <div class="sheet-list" data-testid="document-sheet-list">
             {#each pages as g (g.page)}
                 <div class="sheet-page">
-                    <span class="sheet-page-no">p. {g.page}</span>
+                    <span class="sheet-page-no"
+                        >p. {g.page}{#if g.entries.some((e) => e.rect)}<button
+                                type="button"
+                                class="sheet-page-add"
+                                data-testid="document-sheet-add-{g.page}"
+                                title={$t('documentImport.add.start')}
+                                aria-label={$t('documentImport.add.start')}
+                                onclick={() => startAdding(g.page)}>+</button
+                            >{/if}</span
+                    >
                     <div class="sheet-cells">
                         {#each g.entries as e (e.rank)}
                             <DocumentSheetCell entry={e} current={e.rank === s.rank} selected={selected.has(e.rank)} stateLabel={filterLabel(sheetCategory(e))} onclick={(ev) => clickCell(e, ev)} />
@@ -570,6 +580,11 @@
         overflow-y: auto;
         border-right: 1px solid var(--color-border);
         padding-right: var(--space-1);
+    }
+    .sheet-page-add {
+        margin-left: var(--space-1);
+        padding: 0 var(--space-1);
+        line-height: 1;
     }
     .sheet-page-no {
         color: var(--color-text-muted);

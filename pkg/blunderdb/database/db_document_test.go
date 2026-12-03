@@ -101,3 +101,43 @@ func TestDocumentReplayProposesNothingWithoutAMark(t *testing.T) {
 		t.Fatalf("a change whose entry moved since: %v, want ErrInvalid", err)
 	}
 }
+
+func TestAddDocumentDiagramIsKeptBesideTheDocument(t *testing.T) {
+	d := newTestDB(t)
+	dir := filepath.Join(t.TempDir(), "sans-pips")
+	if err := os.CopyFS(dir, os.DirFS("pkg/blunderdb/document/testdata/sans-pips")); err != nil {
+		t.Fatal(err)
+	}
+	releve, err := d.AnalyzeDocument(dir, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := document.Decode([]byte(releve))
+	if err != nil {
+		t.Fatal(err)
+	}
+	missed := r.Entries[0]
+	r.Entries = r.Entries[1:]
+	for i := range r.Entries {
+		r.Entries[i].Rank = i + 1
+	}
+	without, err := r.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := d.AddDocumentDiagram(dir, string(without), missed.Page, missed.Rect.X, missed.Rect.Y, missed.Rect.W, missed.Rect.H)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := d.LoadDocumentReleve(dir)
+	if err != nil || kept != out {
+		t.Fatalf("the added diagram was not kept beside the document: %v", err)
+	}
+	sheet, err := d.DocumentSheet(out)
+	if err != nil || len(sheet) != len(r.Entries)+1 || sheet[0].Page != missed.Page {
+		t.Fatalf("sheet after the addition: %d entries, %v", len(sheet), err)
+	}
+	if _, err := d.AddDocumentDiagram(dir, out, missed.Page, missed.Rect.X, missed.Rect.Y, missed.Rect.W, missed.Rect.H); !errors.Is(err, document.ErrAlreadyRead) {
+		t.Errorf("the same zone twice: %v, want ErrAlreadyRead", err)
+	}
+}

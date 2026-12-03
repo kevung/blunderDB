@@ -319,7 +319,8 @@ func TestWrittenCaptionPipsConfirm(t *testing.T) {
 		t.Fatal("the picture already prints its pips")
 	}
 	dir := t.TempDir()
-	crop, err := DiagramImage(t.Context(), writtenPNGs[e.Page-1], 1, *e.Rect, 0)
+	// The diagram alone, the captions written around it by the test.
+	crop, err := cropImage(t.Context(), writtenPNGs[e.Page-1], 1, *e.Rect, 0, 0.5, 0.5)
 	if err != nil {
 		t.Fatal(err)
 	}

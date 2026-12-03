@@ -257,6 +257,7 @@ var databaseParity = map[string]parityEntry{
 	"ApplyDocumentReplay":               {CLI: "document verify", Why: whyDocumentSheet},
 	"LoadDocumentReleve":                {CLI: "document check", Why: whyDocumentSheet},
 	"SaveDocumentReleve":                {CLI: "document verify", Why: whyDocumentSheet},
+	"AddDocumentDiagram":                {CLI: "document add", Why: whyDocumentSheet},
 	"DocumentDiagramImage":              {Why: whyDocumentSheet + "; the CLI has no screen to show a cropped diagram on"},
 	"ImportLessonMarkdown":              {Server: "/v1/lessons.importMarkdown", Why: "Database.ImportLessonMarkdown serves the desktop, whose interface has no gesture for it yet; the CLI has no verb for it yet"},
 	"LessonHTMLCtx":                     {Why: whyCtxVariant},

@@ -186,6 +186,21 @@ si un rang est inconnu. Donné à la place du relevé, le document fait écrire 
 gardé à côté de lui. La commande affiche le fichier écrit et l'avancement :
 ``releve.json: verified 3 of 6 entries, sampled 0, rejected 0 (sure 3, to verify 2, uncertain 1)``.
 
+``add`` ajoute au relevé un diagramme que la lecture a manqué, lu dans une zone
+de sa page par le même lecteur :
+
+.. code-block:: bash
+
+   ./blunderdb document add livre.pdf --page 40 --zone 0.52,0.10,0.40,0.28
+
+``--page`` est la page, à partir de 1 ; ``--zone`` est ``x,y,w,h``, en fractions
+de la largeur et de la hauteur de la page depuis son coin haut gauche. L'entrée
+prend sa place dans l'ordre du document et les rangs qui la suivent avancent d'un ;
+elle est à vérifier comme les autres. Une zone déjà lue est refusée, de même
+qu'une zone où aucun diagramme n'est lu. Donné le document, la commande écrit dans
+le relevé gardé à côté de lui ; donné ce relevé, elle lit le document à côté. Elle
+affiche ``livre.pdf.releve.json: rank 5 added on page 40 (to-verify), 88 entries``.
+
 On relit un relevé en ouvrant le PDF à la page de l'entrée. On y corrige la
 position (le XGID), on marque ``"verified": true`` une entrée contrôlée, on
 retire une entrée en renumérotant les rangs. Un relevé se vérifie en plusieurs

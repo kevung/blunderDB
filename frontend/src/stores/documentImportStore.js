@@ -28,6 +28,13 @@ import { writable } from 'svelte/store';
  * @property {{rank: number, family: number, changes: ReplayChange[]}|null} replay la dernière correction, devenue une règle que
  *   la famille de l'entrée corrigée peut rejouer (ProposeDocumentReplay) ; null quand elle ne se généralise pas
  * @property {Calibrating|null} calibration l'étape temporaire du repli assisté, null hors d'elle
+ * @property {Adding|null} adding l'étape temporaire qui ajoute un diagramme manqué, null hors d'elle
+ */
+
+/**
+ * Un diagramme que la lecture a manqué : la personne en désigne la zone sur la page entière, que
+ * Go relit avec le même lecteur (AddDocumentDiagram) ; la zone est en fractions de la page.
+ * @typedef {{page: number, image: string, zone: {x: number, y: number, w: number, h: number}|null}} Adding
  */
 
 /**
@@ -134,6 +141,7 @@ export function initialDocumentImport() {
         rank: 0,
         selection: [],
         calibration: null,
+        adding: null,
         advance: true,
         undo: null,
         replay: null

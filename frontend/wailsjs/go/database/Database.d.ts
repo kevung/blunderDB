@@ -31,6 +31,8 @@ export function AddComment(arg1:number,arg2:string):Promise<void>;
 
 export function AddDirectionNote(arg1:number,arg2:string):Promise<service.DirectionView>;
 
+export function AddDocumentDiagram(arg1:string,arg2:string,arg3:number,arg4:number,arg5:number,arg6:number,arg7:number):Promise<string>;
+
 export function AddLessonStep(arg1:number,arg2:string,arg3:string,arg4:number,arg5:number):Promise<number>;
 
 export function AddMatchToTournament(arg1:number,arg2:number):Promise<void>;

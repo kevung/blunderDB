@@ -3854,6 +3854,11 @@
         }
     },
     "documentImport": {
+        "add": {
+            "start": "Übersehenes Diagramm auf dieser Seite hinzufügen",
+            "hint": "Ziehen Sie den Bereich des Diagramms von Ecke zu Ecke.",
+            "apply": "Bereich lesen"
+        },
         "calibrate": {
             "start": "Kalibrieren",
             "offer": "Wenige Diagramme gelesen: dem Leser eines zeigen",

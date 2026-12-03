@@ -7,6 +7,7 @@
     import Modal from './Modal.svelte';
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
     import DocumentCalibrate from './DocumentCalibrate.svelte';
+    import DocumentAddDiagram from './DocumentAddDiagram.svelte';
     import { documentImportStore, lowYield } from '../stores/documentImportStore.js';
     import {
         confirmDocument,
@@ -18,7 +19,8 @@
         setSheetFilters,
         moveToTreat,
         startCalibration,
-        cancelCalibration
+        cancelCalibration,
+        cancelAdding
     } from '../services/documentImportService.js';
     import { TO_TREAT } from '../stores/documentImportStore.js';
 
@@ -83,10 +85,10 @@
 
 <Modal
     open={visible}
-    onclose={() => (s.calibration ? cancelCalibration() : cancelDocumentImport())}
+    onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
     size="wide"
     label={$t('documentImport.title')}
-    onkeydown={(/** @type {KeyboardEvent} */ e) => (s.calibration ? undefined : sheet?.handleKey(e))}
+    onkeydown={(/** @type {KeyboardEvent} */ e) => (s.calibration || s.adding ? undefined : sheet?.handleKey(e))}
 >
     <h2 class="doc-title">{$t('documentImport.title')}</h2>
     {#if s.phase === 'reading'}
@@ -106,6 +108,8 @@
     {#if s.calibration}
         <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
         <DocumentCalibrate {busy} />
+    {:else if s.adding}
+        <DocumentAddDiagram {busy} />
     {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
             {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: summary.sure, toVerify: summary.toVerify, uncertain: summary.uncertain })}
