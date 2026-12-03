@@ -25,6 +25,12 @@ func (f frame) shift(dx, dy int) frame {
 // by the scan falls back on the first band inked at 60 %, an erased frame on
 // the first row of ink.
 func fieldRows(ink *mask) (int, int) {
+	y0, y1, _ := fieldRowsStroked(ink)
+	return y0, y1
+}
+
+// fieldRowsStroked is fieldRows, telling whether both bounds are strokes.
+func fieldRowsStroked(ink *mask) (int, int, bool) {
 	H, W := ink.h, ink.w
 	v := ink.thicken(true)
 	run := longestRuns(v, false)
@@ -86,7 +92,7 @@ func fieldRows(ink *mask) (int, int) {
 	} else {
 		y1 = last + 1
 	}
-	return y0, y1
+	return y0, y1, top >= 0 && bot >= 0
 }
 
 type line struct{ lo, hi int }
@@ -170,15 +176,16 @@ const byPointsNeed = 0.5
 
 // frameByPoints frames a field whose bar is not drawn as two full strokes (a
 // faint line, one hidden behind the checkers stacked beside it, a single
-// stroke): between two vertical strokes at least 60 % of the zone apart and
+// stroke): within a field bounded above and below by strokes, between two
+// vertical strokes at least 60 % of the zone apart and
 // 80 % of the field's height (a half board is about half as wide as tall), the
 // two halves are taken equal and the bar's width is the one whose 24 columns
 // look most like points, the middle of the best widths. It returns that frame
 // and its evidence.
 func frameByPoints(ink *mask, gray *raster) (frame, float64) {
 	H, W := ink.h, ink.w
-	y0, y1 := fieldRows(ink)
-	if float64(y1-y0) < 0.5*float64(H) {
+	y0, y1, stroked := fieldRowsStroked(ink)
+	if !stroked || float64(y1-y0) < 0.5*float64(H) {
 		return frame{}, 0
 	}
 	lines := verticalLines(ink, y0, y1)
