@@ -242,6 +242,19 @@ describe('DuelBoardPrompt', () => {
         expect(PlayDuel).toHaveBeenCalledWith(4, 7, expect.objectContaining({ side: 0, kind: 'move' }));
     });
 
+    test('take and pass go the moment one is clicked, before the Bot answers', async () => {
+        open({ side: 0, kind: 'answer', position: opening });
+        /** @type {(v: any) => void} */
+        let answer = () => {};
+        vi.mocked(PlayDuel).mockReturnValueOnce(/** @type {any} */ (new Promise((resolve) => (answer = resolve))));
+        const { queryByTestId, getByTestId } = render(DuelBoardPrompt);
+        await tick();
+        await fireEvent.click(getByTestId('duel-take'));
+        await tick();
+        expect(queryByTestId('duel-board-prompt')).toBeNull();
+        answer(null);
+    });
+
     test('the outline goes the moment the move is validated, before the Bot answers', async () => {
         open({ side: 0, kind: 'move', position: opening });
         quizPlayStore.set(newPlay(opening, plays));

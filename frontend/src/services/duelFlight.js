@@ -35,15 +35,6 @@ const SCALE = { fast: 0.55, normal: 1, slow: 1.7 };
 export const TIMING = Object.freeze({ dice: 300, hop: 280, stop: 90, gap: 120, hit: 170 });
 
 /**
- * One of TIMING's durations at `speed`, in ms.
- * @param {keyof typeof TIMING} what
- * @param {string} speed
- */
-export function scaled(what, speed) {
-    return TIMING[what] * (SCALE[/** @type {keyof typeof SCALE} */ (speed)] ?? 1);
-}
-
-/**
  * Seconds per hop at `speed`, for the setting's tooltip.
  * @param {string} speed
  */

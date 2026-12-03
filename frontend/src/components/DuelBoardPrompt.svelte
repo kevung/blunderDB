@@ -30,7 +30,7 @@
         play: $quizPlayStore,
         prompt: $duelBoardStore.prompt
     });
-    let prompt = $derived(boardPrompt(ctx));
+    let prompt = $derived($duelPendingStore ? null : boardPrompt(ctx));
     let complete = $derived(!prompt && !$duelPendingStore && ctx.awaiting?.kind === 'move' && ctx.awaiting.side === ctx.human && !ctx.animating && !!ctx.play && !!completedPlay(ctx.play));
 </script>
 
