@@ -35,9 +35,25 @@ export const tabOpensDuringDuel = (tab) => tab === 'duel' || tab === 'reference'
 /** L'onglet Duel est replié (Ctrl+H) : horloges et score restent dans la barre d'état. */
 export const duelFoldedStore = writable(false);
 
-// Un Duel qui ne tient plus le plateau rend l'onglet déplié au suivant.
+/**
+ * Le coup du Bot en vol (`duelFlight.js`, `Frame`) : le damier sous les pions qui volent, et
+ * ceux-ci. `null` hors du rejeu.
+ * @type {import('svelte/store').Writable<import('../services/duelFlight.js').Frame | null>}
+ */
+export const duelFlightStore = writable(null);
+
+/**
+ * La Trace du dernier coup du Bot : ses points de départ et d'arrivée (indices du modèle),
+ * jusqu'au premier geste du joueur. `null` sans Trace.
+ * @type {import('svelte/store').Writable<{ from: number[], to: number[] } | null>}
+ */
+export const duelTraceStore = writable(null);
+
+// Un Duel qui ne tient plus le plateau rend l'onglet déplié au suivant, et n'y laisse aucune Trace.
 duelHoldsBoardStore.subscribe((holds) => {
-    if (!holds) duelFoldedStore.set(false);
+    if (holds) return;
+    duelFoldedStore.set(false);
+    duelTraceStore.set(null);
 });
 
 /**

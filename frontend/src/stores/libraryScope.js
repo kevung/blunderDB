@@ -255,6 +255,8 @@ export const OUTSIDE = [
     // The tab shown in the reference panel: static tables, the same in every library.
     'referenceSectionStore',
     'duelAnimatingStore',
+    'duelFlightStore',
+    'duelTraceStore',
     'duelPipcountHiddenStore',
     'showPipcountStore',
     'pipcountVisibleStore',

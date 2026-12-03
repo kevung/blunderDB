@@ -5,7 +5,7 @@ import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer } from '../../wailsjs/go/database/Database.js';
 import { LegalMoves, StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
 import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
-import { duelStore, duelListStore, duelNowStore, duelAnimatingStore, duelHoldsBoardStore, duelBoardStore } from '../stores/duelStore.js';
+import { duelStore, duelListStore, duelNowStore, duelAnimatingStore, duelHoldsBoardStore, duelBoardStore, duelFlightStore, duelTraceStore } from '../stores/duelStore.js';
 import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -13,6 +13,7 @@ import { statusBarTextStore, activeTabStore, matchOpenRequestStore, matchPanelRe
 import { newPlay, completedPlay, resetPlay, playHop } from './quizPlay.js';
 import { humanSide, framesBetween, clockView, normalizeForm, settingsFromForm } from './duel.js';
 import { boardPress, boardContext, canValidateMove, isMine } from './duelBoard.js';
+import { flightTimeline, frameAt, traceOf, scaled } from './duelFlight.js';
 import { confirmAction } from './confirmService.js';
 import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
@@ -23,6 +24,8 @@ import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary } from '../
 /** One frame of a Bot's move on the board, in ms. */
 const FRAME_MS = 450;
 const TICK_MS = 250;
+/** Keys that only modify another: pressing one is not asking the Bot to hurry. */
+const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
 
 /** @type {ReturnType<typeof setInterval> | null} */
 let ticker = null;
@@ -32,6 +35,14 @@ let flaggedAt = -1;
 let busy = false;
 /** The pipcount hidden for the Duel being opened: the form's choice when it was started or resumed. */
 let hidePipcount = false;
+/** How the Bot's checkers move, and whether its last play stays marked: the form's choice too. */
+let animation = 'normal';
+let traceOn = true;
+/** The player asked for the Bot's replay to end now: every wait left in it is skipped. */
+let hurry = false;
+/** Ends the wait in progress at once, when one is. */
+/** @type {(() => void) | null} */
+let wake = null;
 
 // ── The form, remembered from one Duel to the next ───────────────────────────
 
@@ -92,6 +103,7 @@ export async function startDuel(form, cadences) {
         return;
     }
     hidePipcount = form?.pipcount === false;
+    replayFrom(form);
     await gesture(() => CreateDuel(settings), { fresh: true });
 }
 
@@ -101,6 +113,7 @@ export async function startDuel(form, cadences) {
  */
 export async function resumeDuel(id, form) {
     hidePipcount = form?.pipcount === false;
+    replayFrom(form);
     await gesture(() => OpenDuel(id), { fresh: true });
 }
 
@@ -191,8 +204,10 @@ export function duelBoardContext() {
  */
 export function duelBoardPress(hit) {
     if (!get(duelHoldsBoardStore)) return false;
+    if (hurryBotPlay()) return true;
     const action = boardPress(duelBoardContext(), hit);
     if (!action) return true;
+    duelTraceStore.set(null);
     if (action.type === 'roll') decide('roll');
     else if (action.type === 'offerDouble') duelBoardStore.update((b) => ({ ...b, prompt: 'double' }));
     else if (action.type === 'swap') quizPlayStore.update((s) => (s ? { ...s, swapped: !s.swapped } : s));
@@ -209,6 +224,7 @@ export function duelBoardPress(hit) {
 export function duelBoardDrop(from, to) {
     const ctx = duelBoardContext();
     if (!isMine(ctx) || ctx.prompt || ctx.awaiting.kind !== 'move' || !ctx.play) return;
+    duelTraceStore.set(null);
     quizPlayStore.set(playHop({ ...ctx.play, selected: null }, from, to));
 }
 
@@ -280,6 +296,7 @@ async function gesture(call, { fresh = false } = {}) {
         return;
     }
     busy = true;
+    duelTraceStore.set(null);
     // A Duel is a row of the library on screen: a gesture never reaches another one. Without a
     // library it is a row of the backend's scratch library, which no switch can put another under.
     const mark = libraryMark();
@@ -318,16 +335,24 @@ async function draw(before, result) {
     const human = humanSide(state);
     const frames = before ? framesBetween(before.sheet, result.sheet, human) : [];
     if (frames.length) {
+        hurry = false;
         duelAnimatingStore.set(true);
         try {
             for (const info of frames) {
+                /** @type {{from: number, to: number}[]} */
+                const steps = result.sheet?.document?.actions?.[info.index]?.steps ?? [];
                 positionStore.set({ ...info.before, id: 0 });
-                await pause(FRAME_MS);
+                if (animation !== 'off' && steps.length) await fly(flightTimeline(info.before.board, steps, info.side, animation));
+                else await pause(FRAME_MS);
                 positionStore.set({ ...info.before, board: info.after, dice: [0, 0], id: 0 });
-                await pause(FRAME_MS);
+                duelTraceStore.set(traceOn && steps.length ? traceOf(steps) : null);
+                await pause(animation === 'off' ? FRAME_MS : scaled('gap', animation));
             }
         } finally {
+            duelFlightStore.set(null);
             duelAnimatingStore.set(false);
+            hurry = false;
+            wake = null;
         }
     }
 
@@ -350,9 +375,74 @@ async function draw(before, result) {
     }
 }
 
-/** @param {number} ms */
+/**
+ * A wait of the Bot's replay, cut short by hurryBotPlay().
+ * @param {number} ms
+ */
 function pause(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    if (hurry) return Promise.resolve();
+    return new Promise((resolve) => {
+        const done = () => {
+            clearTimeout(timer);
+            wake = null;
+            resolve(undefined);
+        };
+        const timer = setTimeout(done, ms);
+        wake = done;
+    });
+}
+
+/**
+ * The Bot's checkers flown one frame at a time, until they land or the player hurries them. A
+ * timer backs the frames up: a hidden window gets none, and the Duel must not wait on it.
+ * @param {import('./duelFlight.js').Timeline} timeline
+ */
+function fly(timeline) {
+    if (hurry) return Promise.resolve();
+    const frame = globalThis.requestAnimationFrame ?? ((/** @type {() => void} */ cb) => setTimeout(cb, 16));
+    const start = performance.now();
+    return new Promise((resolve) => {
+        let over = false;
+        const done = () => {
+            if (over) return;
+            over = true;
+            clearTimeout(backstop);
+            wake = null;
+            duelFlightStore.set(null);
+            resolve(undefined);
+        };
+        const backstop = setTimeout(done, timeline.total + 1000);
+        const tick = () => {
+            if (over) return;
+            const view = frameAt(timeline, performance.now() - start);
+            if (view.done) return done();
+            duelFlightStore.set(view);
+            frame(tick);
+        };
+        wake = done;
+        tick();
+    });
+}
+
+/**
+ * A click or a key during the Bot's replay: the play ends at once, never a wait imposed. Rend
+ * `true` when there was one to end.
+ */
+export function hurryBotPlay() {
+    if (!get(duelAnimatingStore)) return false;
+    hurry = true;
+    wake?.();
+    return true;
+}
+
+/**
+ * The replay settings of a Duel started or resumed with `form`.
+ * @param {any} form
+ */
+function replayFrom(form) {
+    const f = normalizeForm(form);
+    animation = f.animation;
+    traceOn = f.trace;
 }
 
 /**
@@ -438,6 +528,8 @@ function tick() {
  */
 export function duelKeyGuard(event) {
     if (!get(duelHoldsBoardStore)) return false;
+    // Any key ends the Bot's replay; what it does next finds no play armed, so it plays nothing.
+    if (!MODIFIER_KEYS.has(event.key)) hurryBotPlay();
     if (event.code === 'Space' && !event.ctrlKey && !event.altKey && !event.metaKey) {
         const field = /** @type {HTMLElement|null} */ (event.target);
         // A field keeps its space; anywhere else it never scrolls the page nor presses a focused button.

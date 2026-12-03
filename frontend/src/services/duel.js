@@ -1,6 +1,13 @@
 // duel.js — the pure part of the Duel tab (ADR-0072, ADR-0073): the creation form, the clocks
 // read from the Arbiter's state, and what changed between two states. No store, no binding.
 
+import { ANIMATION_SPEEDS } from './duelFlight.js';
+
+/** The system asks for no motion: read once per form, absent outside a browser. */
+function prefersReducedMotion() {
+    return typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** The Bot's levels, the analysis's own (ADR-0072 rule 7). */
 export const BOT_LEVELS = ['instant', 'normal', 'thorough'];
 
@@ -42,7 +49,9 @@ export const DEFAULT_FORM = Object.freeze({
     timeOut: 'continue',
     player: '',
     record: true,
-    pipcount: true
+    pipcount: true,
+    animation: 'normal',
+    trace: true
 });
 
 /**
@@ -105,6 +114,9 @@ export function normalizeForm(saved) {
     f.player = typeof f.player === 'string' ? f.player : '';
     f.record = f.record !== false;
     f.pipcount = f.pipcount !== false;
+    // Never chosen yet: no motion for whoever asked the system for none.
+    f.animation = ANIMATION_SPEEDS.includes(saved?.animation) ? saved.animation : prefersReducedMotion() ? 'off' : DEFAULT_FORM.animation;
+    f.trace = f.trace !== false;
     return f;
 }
 

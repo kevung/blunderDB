@@ -544,6 +544,12 @@ Le reste du formulaire :
   jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée.
 * **Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même par
   le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du Duel.
+* **Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente »
+  font glisser les pions du Bot ; « Non » montre son coup en deux temps, avant
+  puis après. Par défaut « Normale », ou « Non » quand le système demande de
+  réduire les animations. **Trace**, cochée par défaut, entoure après chaque
+  coup du Bot les points qu'il a quittés et marque d'un anneau ceux où il a
+  posé, jusqu'à votre geste suivant.
 
 « Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés à
 venir ; ses horloges étaient arrêtées.
@@ -584,7 +590,11 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
   un double, il ne change rien).
 * Quand le coup est complet, un halo pulse autour des dés : il se valide par
   un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se reprend après.
-* Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement.
+* Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés
+  s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, un
+  dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche
+  intermédiaire, un pion frappé part vers la barre une fois le frappeur
+  arrivé. Un clic ou une touche termine le coup aussitôt.
 * Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre le menu du Duel : mettre la position sur la Pile ou l'en retirer, abandonner la
   partie pour un simple, un gammon ou un backgammon (à son tour, après
   confirmation), abandonner le match, le mettre en pause, l'annuler. Ce menu

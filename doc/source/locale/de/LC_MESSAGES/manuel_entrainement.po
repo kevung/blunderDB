@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:31+0100\n"
+"POT-Creation-Date: 2026-12-03 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1390,7 +1390,23 @@ msgstr ""
 "Duells verborgen, auch über die Schaltfläche der Werkzeugleiste oder "
 "``P``; er kehrt mit dem Ende des Duells zurück."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:547
+msgid ""
+"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
+"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
+"avant puis après. Par défaut « Normale », ou « Non » quand le système "
+"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
+"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
+" ceux où il a posé, jusqu'à votre geste suivant."
+msgstr ""
+"**Animation** (Spalte **Zeit**): „Schnell“, „Normal“ oder „Langsam“ "
+"lassen die Steine des Bots gleiten; „Aus“ zeigt seinen Zug in zwei "
+"Schritten, vorher und nachher. Standard ist „Normal“, oder „Aus“, wenn "
+"das System reduzierte Bewegung verlangt. **Spur**, standardmäßig "
+"aktiviert, umrandet nach jedem Zug des Bots die verlassenen Felder und "
+"markiert die erreichten mit einem Ring, bis zu Ihrer nächsten Geste."
+
+#: ../../source/manuel_entrainement.rst:554
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1398,7 +1414,7 @@ msgstr ""
 "„Fortsetzen“ öffnet ein unterbrochenes Duell am selben Punkt wieder, mit "
 "denselben kommenden Würfen; seine Uhren waren angehalten."
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:557
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1409,7 +1425,7 @@ msgstr ""
 " keinem Weg hinausgelangen dürfen. Ein beendetes Duell wird wie jedes "
 "Match exportiert."
 
-#: ../../source/manuel_entrainement.rst:555
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1445,7 +1461,7 @@ msgstr ""
 "Auswertung, kein Kandidat. Nur der Stapel (``B``), der Pipcount (``P``, "
 "außer wenn er für das Duell verborgen ist) und die Hilfe bleiben."
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1457,11 +1473,11 @@ msgstr ""
 "das Brett fragt „Doppeln“ oder „Abbrechen“. Wenn der Doppler nicht "
 "verfügbar ist, erfolgt der Wurf automatisch."
 
-#: ../../source/manuel_entrainement.rst:573
+#: ../../source/manuel_entrainement.rst:579
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr "Bei einem Doppeln des Bots fragt das Brett „Annehmen“ oder „Aufgeben“."
 
-#: ../../source/manuel_entrainement.rst:574
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1474,7 +1490,7 @@ msgstr ""
 "Ein Stein kann auch an sein Ziel gezogen werden. Nur die Schritte eines "
 "legalen Zugs gehen durch."
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:584
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1485,7 +1501,7 @@ msgstr ""
 "Der vollständige Zug graut alle Würfel aus, auch jene, die die Regel "
 "nicht spielen lässt."
 
-#: ../../source/manuel_entrainement.rst:581
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1497,7 +1513,7 @@ msgstr ""
 " alle gespielten Steine zurück (ebenso ``RÜCKTASTE``); ohne gespielten "
 "Stein vertauscht er die Würfel (bei einem Pasch ändert er nichts)."
 
-#: ../../source/manuel_entrainement.rst:585
+#: ../../source/manuel_entrainement.rst:591
 msgid ""
 "Quand le coup est complet, un halo pulse autour des dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
@@ -1507,13 +1523,22 @@ msgstr ""
 "wird per Klick auf die Würfel, mit ``EINGABE`` oder mit ``LEERTASTE`` "
 "bestätigt. Danach lässt sich nichts mehr zurücknehmen."
 
-#: ../../source/manuel_entrainement.rst:587
-msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
+#: ../../source/manuel_entrainement.rst:593
+msgid ""
+"Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
+"s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
+"un dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche"
+" intermédiaire, un pion frappé part vers la barre une fois le frappeur "
+"arrivé. Un clic ou une touche termine le coup aussitôt."
 msgstr ""
-"Der Bot antwortet sofort; seine Züge werden auf dem Brett langsam "
-"nachgespielt."
+"Der Bot antwortet sofort; seine Züge werden auf dem Brett nachgespielt. "
+"Seine Würfel erscheinen zuerst allein, dann gleiten seine Steine einzeln "
+"in der Reihenfolge des Zugs, ein Würfel nach dem anderen: Ein Stein, der "
+"zwei Würfel spielt, hält kurz auf dem Zwischenfeld, ein geschlagener "
+"Stein geht zur Bar, sobald der schlagende angekommen ist. Ein Klick oder "
+"eine Taste beendet den Zug sofort."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:598
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1527,7 +1552,7 @@ msgstr ""
 "(am Zug, nach Bestätigung), das Match aufgeben, es pausieren, es "
 "abbrechen. Dieses Menü bietet weder Auswertung noch Bearbeitung."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:602
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1545,7 +1570,7 @@ msgstr ""
 "endet. Unter einer Bedenkzeit, die das Match verlieren lässt, gilt eine "
 "abgelaufene Reserve als Aufgabe des Matches durch diesen Spieler."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1555,7 +1580,7 @@ msgstr ""
 "derselben Stelle fortgesetzt. „Match abbrechen“ verwirft es nach "
 "Bestätigung: Nichts davon wird gespeichert."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:611
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1564,7 +1589,7 @@ msgstr ""
 "oder nimmt sie davon herunter, wie ``B``; nur das Lesezeichen in der Ecke"
 " des Bretts zeigt es."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1572,7 +1597,7 @@ msgstr ""
 "Jede Entscheidung trägt ihre Dauer, mit oder ohne Bedenkzeit. Eine "
 "Aufgabe hat keine im Match gespeicherte Dauer."
 
-#: ../../source/manuel_entrainement.rst:607
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1764,3 +1789,9 @@ msgstr ""
 
 #~ msgid "Le formulaire, un réglage par ligne :"
 #~ msgstr "Das Formular, eine Einstellung pro Zeile:"
+
+#~ msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
+#~ msgstr ""
+#~ "Der Bot antwortet sofort; seine Züge "
+#~ "werden auf dem Brett langsam "
+#~ "nachgespielt."

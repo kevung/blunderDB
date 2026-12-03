@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:31+0100\n"
+"POT-Creation-Date: 2026-12-03 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1024,8 +1024,8 @@ msgid ""
 " plateau ne les demande pas :"
 msgstr ""
 "デュエルを開いていないとき、パネルにはデュエル間で記憶されるフォームと、中断中のデュエルがあればその一覧が表示されます。フォームは、設定を要約し右端に「対局」を置くヘッダーバンドの下に、四つの列"
-" — **対局**、**開始**、**プレイヤー**、**時間** — "
-"で並びます。**開始**\\ に応じた選択肢は、盤面の局面が必要としない間は灰色で表示されます:"
+" — **対局**、**開始**、**プレイヤー**、**時間** — で並びます。**開始**\\ "
+"に応じた選択肢は、盤面の局面が必要としない間は灰色で表示されます:"
 
 #: ../../source/manuel_entrainement.rst:506
 msgid ""
@@ -1136,13 +1136,26 @@ msgstr ""
 "\\ **ピップカウント**\\ :チェックを外すと、ツールバーのボタンや\\ ``P``\\ "
 "を使っても、デュエルの間ピップカウントは隠れたままです。デュエルを出ると元に戻ります。"
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:547
+msgid ""
+"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
+"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
+"avant puis après. Par défaut « Normale », ou « Non » quand le système "
+"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
+"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
+" ceux où il a posé, jusqu'à votre geste suivant."
+msgstr ""
+"**アニメーション**\\ （\\ **時間**\\ 列）：「速い」「普通」「遅い」は Bot の駒を滑らせて動かします。「なし」は手を前と後の "
+"2 段階で示します。既定は「普通」、システムが動きの低減を求める場合は「なし」です。\\ **軌跡**\\ は既定でオンで、Bot "
+"の各手の後、駒が離れたポイントを枠で囲み、置いたポイントに輪を付けます。次の操作まで表示されます。"
+
+#: ../../source/manuel_entrainement.rst:554
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
 msgstr "「再開」は、中断中のデュエルを同じ時点、同じ今後のサイコロで開き直します。時計は止まっていました。"
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:557
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1151,7 +1164,7 @@ msgstr ""
 "中断中のデュエルはそのデータベースから出ません。データベースのエクスポートはそれを含みません。今後のダイスは終了前にどの経路からも出てはならないためです。終了したデュエルは他の"
 " Match と同じようにエクスポートされます。"
 
-#: ../../source/manuel_entrainement.rst:555
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1177,7 +1190,7 @@ msgstr ""
 "<panneau_reference>`\\ を除く)は開かず、エンジンは沈黙します。評価も候補も出ません。残るのはパイル(\\ ``B``\\ "
 ")、ピップカウント(\\ ``P``\\ 。デュエルのために隠している場合を除く)、ヘルプだけです。"
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1185,11 +1198,11 @@ msgid ""
 " le lancer est automatique."
 msgstr "ロールの前は、盤面、ダイス、またはチェッカーをクリックすると振られます。キューブをクリックしたときだけダブルを提案し、盤面が「ダブル」か「キャンセル」かを尋ねます。キューブが使えないときは、ロールは自動です。"
 
-#: ../../source/manuel_entrainement.rst:573
+#: ../../source/manuel_entrainement.rst:579
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr "ボットのダブルを受けると、盤面が「テイク」か「パス」かを尋ねます。"
 
-#: ../../source/manuel_entrainement.rst:574
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1197,14 +1210,14 @@ msgid ""
 "glisser vers sa destination. Seuls passent les pas d'un coup légal."
 msgstr "チェッカーをクリックすると、まだ空いている左のダイスですぐに動かし、左のダイスで動かせないときはもう一方で動かします。バーのチェッカーはエンターし、ゾロ目は4回のクリックで動かします。チェッカーは目的地へドラッグすることもできます。合法な手の歩だけが通ります。"
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:584
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
 "compris ceux que la règle ne permet pas de jouer."
 msgstr "ダイスは使うと灰色になります。ゾロ目では各ダイスが2歩に当たり、1歩目で半分だけ薄くなります。手が完成するとすべてのダイスが灰色になり、ルール上使えないダイスも含みます。"
 
-#: ../../source/manuel_entrainement.rst:581
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1214,7 +1227,7 @@ msgstr ""
 "手がまだ完成していないあいだは、ダイスをクリックすると、まだ使っていないダイスが入れ替わります。盤面を右クリックすると、動かしたチェッカーがすべて元に戻ります（``BACKSPACE``"
 " でも同じ）。チェッカーをまだ動かしていなければ、ダイスが入れ替わります（ゾロ目では何も変わりません）。"
 
-#: ../../source/manuel_entrainement.rst:585
+#: ../../source/manuel_entrainement.rst:591
 msgid ""
 "Quand le coup est complet, un halo pulse autour des dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
@@ -1223,11 +1236,18 @@ msgstr ""
 "手が完成すると、ダイスの周りで光の輪が脈打ちます。ダイスのクリック、``ENTER``、または ``SPACE`` "
 "で確定します。確定後は何も元に戻せません。"
 
-#: ../../source/manuel_entrainement.rst:587
-msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
-msgstr "ボットはすぐに応答し、その手は盤上でゆっくり再生されます。"
+#: ../../source/manuel_entrainement.rst:593
+msgid ""
+"Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
+"s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
+"un dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche"
+" intermédiaire, un pion frappé part vers la barre une fois le frappeur "
+"arrivé. Un clic ou une touche termine le coup aussitôt."
+msgstr ""
+"Bot はすぐに応じ、その手は盤上で再生されます。まずダイスだけが表示され、続いて駒が手の順に 1 つずつ、ダイス 1 つ分ずつ滑ります。2 "
+"つのダイスを使う駒は中間のポイントで一瞬止まり、ヒットされた駒はヒットした駒の到着後にバーへ向かいます。クリックかキーで手は即座に終わります。"
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:598
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1236,7 +1256,7 @@ msgid ""
 "l'annuler. Ce menu n'offre ni évaluation ni édition."
 msgstr "盤面の外、または自分の手の外の盤面を右クリックすると、デュエルのメニューが開きます。局面をパイルに載せる／外す、シングル、ギャモン、バックギャモンでの投了（自分の手番で、確認のあと）、マッチの放棄、一時停止、取り消しです。このメニューには評価も編集もありません。"
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:602
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1247,14 +1267,14 @@ msgid ""
 "joueur."
 msgstr "「マッチを放棄」は、確認のあと、いつでもマッチ全体を放棄します。進行中のゲームは、相手をマッチの長さに届かせるポイントで相手のものとなり、マッチは相手の勝ちとして保存されます。マネーゲームでは、進行中のゲームはキューブの値でのシングル負け（ジャコビールールの有無を問いません）となり、セッションが終わります。マッチを失う持ち時間設定で持ち時間が尽きると、そのプレイヤーがマッチを放棄したものとみなされます。"
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
 ": rien n'en est écrit."
 msgstr "「マッチを一時停止」はデュエルを保留にし、時計を止めます。同じところから再開できます。「マッチを取り消す」は確認のあとデュエルを破棄し、何も保存しません。"
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:611
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1262,13 +1282,13 @@ msgstr ""
 "盤面の外でダブルクリックすると、\\ ``B``\\ "
 "と同じように局面がパイルに載り、または外れます。それを示すのは、盤面の隅のブックマークだけです。"
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
 msgstr "各判断は、持ち時間の有無にかかわらず所要時間を持ちます。投了にはマッチに記録される所要時間がありません。"
 
-#: ../../source/manuel_entrainement.rst:607
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1419,3 +1439,6 @@ msgstr ""
 
 #~ msgid "Le formulaire, un réglage par ligne :"
 #~ msgstr "フォームは 1 行に 1 つの設定です。"
+
+#~ msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
+#~ msgstr "ボットはすぐに応答し、その手は盤上でゆっくり再生されます。"

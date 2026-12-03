@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:31+0100\n"
+"POT-Creation-Date: 2026-12-03 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1358,7 +1358,23 @@ msgstr ""
 "Duello, anche con il pulsante della barra degli strumenti o ``P``; "
 "ricompare all'uscita dal Duello."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:547
+msgid ""
+"**Animation** (colonne **Temps**) : « Rapide », « Normale » ou « Lente » "
+"font glisser les pions du Bot ; « Non » montre son coup en deux temps, "
+"avant puis après. Par défaut « Normale », ou « Non » quand le système "
+"demande de réduire les animations. **Trace**, cochée par défaut, entoure "
+"après chaque coup du Bot les points qu'il a quittés et marque d'un anneau"
+" ceux où il a posé, jusqu'à votre geste suivant."
+msgstr ""
+"**Animazione** (colonna **Tempo**): «Veloce», «Normale» o «Lenta» fanno "
+"scorrere le pedine del Bot; «No» mostra la sua mossa in due tempi, prima "
+"e dopo. Predefinita «Normale», oppure «No» quando il sistema chiede di "
+"ridurre le animazioni. **Traccia**, attiva per impostazione predefinita, "
+"contorna dopo ogni mossa del Bot le punte che ha lasciato e segna con un "
+"anello quelle dove ha posato, fino al vostro gesto successivo."
+
+#: ../../source/manuel_entrainement.rst:554
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1366,7 +1382,7 @@ msgstr ""
 "«Riprendi» riapre un Duello sospeso nello stesso punto, con gli stessi "
 "dadi a venire; i suoi orologi erano fermi."
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:557
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1377,7 +1393,7 @@ msgstr ""
 "nessuna via prima della fine. Un Duello terminato si esporta come "
 "qualsiasi Match."
 
-#: ../../source/manuel_entrainement.rst:555
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1413,7 +1429,7 @@ msgstr ""
 "candidato. Restano solo la Pila (``B``), il pipcount (``P``, salvo se è "
 "nascosto per il Duello) e la guida."
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler, et le plateau "
@@ -1425,13 +1441,13 @@ msgstr ""
 "chiede «Raddoppia» o «Annulla». Quando il cubo non è disponibile, il "
 "lancio è automatico."
 
-#: ../../source/manuel_entrainement.rst:573
+#: ../../source/manuel_entrainement.rst:579
 msgid "Face à un double du Bot, le plateau demande « Prendre » ou « Passer »."
 msgstr ""
 "Di fronte a un raddoppio del Bot, la scacchiera chiede «Accetta» o "
 "«Rifiuta»."
 
-#: ../../source/manuel_entrainement.rst:574
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1444,7 +1460,7 @@ msgstr ""
 " può anche essere trascinata verso la sua destinazione. Passano solo i "
 "passi di una mossa legale."
 
-#: ../../source/manuel_entrainement.rst:578
+#: ../../source/manuel_entrainement.rst:584
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1454,7 +1470,7 @@ msgstr ""
 "passi e si vela a metà dopo il primo. La mossa completa attenua tutti i "
 "dadi, compresi quelli che la regola non permette di giocare."
 
-#: ../../source/manuel_entrainement.rst:581
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1466,7 +1482,7 @@ msgstr ""
 "giocate (anche ``BACKSPACE``); senza pedine giocate, scambia i dadi (su "
 "un doppio, non cambia nulla)."
 
-#: ../../source/manuel_entrainement.rst:585
+#: ../../source/manuel_entrainement.rst:591
 msgid ""
 "Quand le coup est complet, un halo pulse autour des dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE``. Rien ne se "
@@ -1476,13 +1492,22 @@ msgstr ""
 "con un clic sui dadi, con ``INVIO`` o con ``SPAZIO``. Dopo, nulla si "
 "riprende."
 
-#: ../../source/manuel_entrainement.rst:587
-msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
+#: ../../source/manuel_entrainement.rst:593
+msgid ""
+"Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
+"s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
+"un dé à la fois : un pion qui joue deux dés marque un arrêt sur la flèche"
+" intermédiaire, un pion frappé part vers la barre une fois le frappeur "
+"arrivé. Un clic ou une touche termine le coup aussitôt."
 msgstr ""
-"Il Bot risponde subito; le sue mosse vengono rigiocate sul tavoliere, "
-"lentamente."
+"Il Bot risponde subito; le sue mosse sono riprodotte sul tavoliere. I "
+"suoi dadi compaiono da soli, poi le sue pedine scorrono una alla volta "
+"nell'ordine della mossa, un dado alla volta: una pedina che gioca due "
+"dadi si ferma sulla punta intermedia, una pedina colpita va alla barra "
+"una volta arrivata quella che colpisce. Un clic o un tasto conclude "
+"subito la mossa."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:598
 msgid ""
 "Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
 "le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
@@ -1497,7 +1522,7 @@ msgstr ""
 "metterlo in pausa, annullarlo. Questo menu non offre né valutazione né "
 "modifica."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:602
 msgid ""
 "« Abandonner le match » cède le match entier, à tout moment et après "
 "confirmation : la partie en cours va à l'adversaire pour les points qui "
@@ -1515,7 +1540,7 @@ msgstr ""
 "fa perdere il match, una riserva esaurita vale l'abbandono del match da "
 "parte di quel giocatore."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
 "reprend au même point. « Annuler le match » le jette, après confirmation "
@@ -1525,7 +1550,7 @@ msgstr ""
 " punto. «Annulla il match» lo scarta, dopo conferma: non viene salvato "
 "nulla."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:611
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1534,7 +1559,7 @@ msgstr ""
 " toglie, come ``B``; solo il segnalibro all'angolo della scacchiera lo "
 "mostra."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1542,7 +1567,7 @@ msgstr ""
 "Ogni decisione porta la sua durata, con o senza cadenza. Un abbandono non"
 " ha una durata registrata nel Match."
 
-#: ../../source/manuel_entrainement.rst:607
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1735,3 +1760,9 @@ msgstr ""
 
 #~ msgid "Le formulaire, un réglage par ligne :"
 #~ msgstr "Il modulo, un'impostazione per riga:"
+
+#~ msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
+#~ msgstr ""
+#~ "Il Bot risponde subito; le sue "
+#~ "mosse vengono rigiocate sul tavoliere, "
+#~ "lentamente."

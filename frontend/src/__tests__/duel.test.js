@@ -45,6 +45,19 @@ describe('normalizeForm', () => {
     test('survives garbage', () => {
         expect(normalizeForm('nope')).toEqual(normalizeForm(null));
     });
+
+    test('the Bot animates at normal speed with its Trace, unless the system asks for no motion', () => {
+        expect(normalizeForm(null)).toMatchObject({ animation: 'normal', trace: true });
+        expect(normalizeForm({ animation: 'slow', trace: false })).toMatchObject({ animation: 'slow', trace: false });
+        const matchMedia = globalThis.matchMedia;
+        globalThis.matchMedia = /** @type {any} */ ((/** @type {string} */ q) => ({ matches: q.includes('reduce') }));
+        try {
+            expect(normalizeForm(null).animation).toBe('off');
+            expect(normalizeForm({ animation: 'fast' }).animation).toBe('fast');
+        } finally {
+            globalThis.matchMedia = matchMedia;
+        }
+    });
 });
 
 describe('settingsFromForm', () => {

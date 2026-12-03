@@ -6,7 +6,8 @@
     import { rollPreviewStore } from '../stores/mapStore.js';
     import { isResponseCubeAction } from '../utils/cubeAction.js';
     import { parseMoveNotation, mirrorPosition, boardMetrics } from '../utils/boardGeometry.js';
-    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame } from '../utils/boardScene.js';
+    import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame, flightSpot, drawFlyingCheckers, drawTrace } from '../utils/boardScene.js';
+    import { arcPoint } from '../services/duelFlight.js';
     import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
     import { attachBoardInteractions } from '../utils/boardInteractions.js';
     import { resetBoard, resetEvalBoard, startingBoard as startingBoardFor } from '../services/boardReset.js';
@@ -33,7 +34,7 @@
     import { positionContext } from '../services/positionActions.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import { onPileStore, refreshPileState, togglePile } from '../services/pileService.js';
-    import { duelHoldsBoardStore, duelStore } from '../stores/duelStore.js';
+    import { duelHoldsBoardStore, duelStore, duelFlightStore, duelTraceStore } from '../stores/duelStore.js';
     import { duelBoardPress, duelBoardDrop, duelBoardContextMenu, duelBoardContext, suspendDuel, confirmForfeitDuel, confirmCancelDuel, resignDuel } from '../services/duelService.js';
     import { isMine } from '../services/duelBoard.js';
     import DuelBoardPrompt from './DuelBoardPrompt.svelte';
@@ -399,6 +400,9 @@
         // Quiz : seul le damier suit le coup en cours ; le reste vient de la position.
         const play = get(quizPlayStore);
         let position = play ? { ...stored, board: play.board } : stored;
+        // Le coup du Bot en vol : le damier sous ses pions, qui sont dessinés par-dessus.
+        const flight = duelFlight();
+        if (flight) position = { ...position, board: flight.board };
         // Grammaire d'ADR-0086 : le jet du coup, dans l'ordre que le joueur a choisi (le dé de
         // gauche est celui qu'un clic joue).
         if (play && get(quizPlayValidateStore)) position = { ...position, dice: orderedDice(play.rolled ?? position.dice, !!play.swapped) };
@@ -464,6 +468,50 @@
         const preview = rollPreview();
         if (preview) return { moves: screenMoves(parseMoveNotation(preview.move), flipped), tone: 'candidate' };
         return { moves: screenMoves(parseMoveNotation(selectedMove), flipped), tone: 'candidate' };
+    }
+
+    // Le rejeu et la Trace du Bot n'existent que sur le plateau d'un Duel.
+    function duelFlight() {
+        return mode === 'DUEL' ? get(duelFlightStore) : null;
+    }
+
+    /**
+     * Les pions du Bot en vol, placés à l'écran le long de leur saut ; le miroir change leurs
+     * points et leurs couleurs. Un pion frappé vole plus bas : il ne passe pas au-dessus du jeu.
+     * @param {BoardMetrics} geom
+     * @param {boolean} mirrored
+     */
+    function flyingCheckers(geom, mirrored) {
+        const flight = duelFlight();
+        if (!flight) return [];
+        /** @param {{ point: number, slot: number }} spot */
+        const screen = (spot) => ({ point: spot.point < 0 ? spot.point : screenOfModelPoint(spot.point, mirrored), slot: spot.slot });
+        return flight.movers.flatMap((mover) => {
+            const color = mirrored ? 1 - mover.color : mover.color;
+            const a = flightSpot(geom, boardCfg, screen(mover.from), color);
+            const b = flightSpot(geom, boardCfg, screen(mover.to), color);
+            if (!a || !b) return [];
+            const lift = geom.checkerSize * (mover.hit ? 0.3 : 0.7);
+            return [{ color, at: arcPoint(a, b, mover.progress, lift, geom.originY) }];
+        });
+    }
+
+    /**
+     * La Trace en points d'écran, absente pendant le rejeu.
+     * @param {boolean} mirrored
+     */
+    function duelTrace(mirrored) {
+        if (mode !== 'DUEL' || duelFlight()) return null;
+        const trace = get(duelTraceStore);
+        if (!trace) return null;
+        /** @param {number} p */
+        const screen = (p) => screenOfModelPoint(p, mirrored);
+        return { from: trace.from.map(screen), to: trace.to.map(screen) };
+    }
+
+    // La Trace prend la couleur d'accent du thème : le plateau n'a pas de jeton à lui pour elle.
+    function traceColor() {
+        return getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || boardCfg.triangle.stroke;
     }
 
     // Le jet de la carte des jets n'existe que sur le plateau de l'évaluation.
@@ -551,6 +599,10 @@
             doubts: captureDoubts(displayIsMirrored(position)),
             diceUsed: playedDice(position)
         });
+        const mirrored = displayMirrored();
+        const trace = duelTrace(mirrored);
+        if (trace) drawTrace(layerOf(two, dynamic), geom, boardCfg, position, trace, traceColor());
+        drawFlyingCheckers(layerOf(two, dynamic), geom, boardCfg, flyingCheckers(geom, mirrored));
 
         two.update();
     }

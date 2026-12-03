@@ -676,6 +676,80 @@ export function drawCaptureDoubts(two, geom, cfg, position, doubts, offered) {
 }
 
 /**
+ * Where a checker of the Bot's replay sits on screen: a display point and slot (a stack never
+ * draws past its fifth), or the bearoff count of its colour for one borne off.
+ *
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ * @param {{ point: number, slot: number }} spot
+ * @param {number} color the display colour, 0 at the bottom
+ * @returns {Pt | null}
+ */
+export function flightSpot(geom, cfg, spot, color) {
+    if (spot.point === BEAROFF_POINT) {
+        const side = sideLayout(geom, cfg, 0);
+        return { x: side.bearoffX, y: color === 0 ? side.bearoff1Y : side.bearoff2Y };
+    }
+    return stackSlotCenter(geom, cfg, spot.point, Math.min(spot.slot, 4));
+}
+
+/**
+ * The Bot's checkers in flight, drawn over everything else on the board: each already placed on
+ * screen along its hop, in its display colour.
+ *
+ * @param {Surface} two
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ * @param {{ color: number, at: Pt }[]} movers
+ */
+export function drawFlyingCheckers(two, geom, cfg, movers) {
+    const radius = (cfg.checker.sizeFactor * geom.checkerSize) / 2;
+    for (const mover of movers) {
+        const checker = two.makeCircle(mover.at.x, mover.at.y, radius);
+        checker.fill = cfg.checker.colors[mover.color];
+        checker.stroke = cfg.triangle.stroke;
+        checker.linewidth = cfg.checker.linewidth;
+    }
+}
+
+/**
+ * The Trace of the Bot's last play: a thin outline along each point it left (display points), a
+ * light ring on the top checker of each point it reached.
+ *
+ * @param {Surface} two
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ * @param {BoardPosition} position the display position
+ * @param {{ from: number[], to: number[] }} trace
+ * @param {string} color
+ */
+export function drawTrace(two, geom, cfg, position, trace, color) {
+    const cs = geom.checkerSize;
+    const step = cfg.checker.sizeFactor * cs;
+    const width = Math.max(cs * 0.05, 1.5);
+    for (const point of trace.from) {
+        const base = stackSlotCenter(geom, cfg, point, 0);
+        const fifth = stackSlotCenter(geom, cfg, point, 4);
+        if (!base || !fifth) continue;
+        const outline = two.makeRectangle(base.x, (base.y + fifth.y) / 2, step * 1.04, Math.abs(fifth.y - base.y) + step);
+        outline.fill = 'transparent';
+        outline.stroke = color;
+        outline.linewidth = width;
+        outline.opacity = 0.7;
+    }
+    for (const point of trace.to) {
+        const count = position.board.points[point]?.checkers ?? 0;
+        const top = stackSlotCenter(geom, cfg, point, Math.min(Math.max(count - 1, 0), 4));
+        if (!top) continue;
+        const ring = two.makeCircle(top.x, top.y, step * 0.32);
+        ring.fill = 'transparent';
+        ring.stroke = color;
+        ring.linewidth = width;
+        ring.opacity = 0.85;
+    }
+}
+
+/**
  * Arrow colours. `candidate`: a line of the analysis outside transcription. `record`: the move
  * written in a transcribed decision. `engine`: a line of the analysis the user points at while
  * transcribing, set apart from the record so the two cannot be mistaken. An illegal step is

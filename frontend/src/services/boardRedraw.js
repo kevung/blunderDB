@@ -12,7 +12,7 @@ import { searchOfferedCubeStore } from '../stores/searchExcludePositionStore.js'
 import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
 import { pipcountVisibleStore } from '../stores/uiStore.js';
 import { transcriptionArrowsStore, transcriptionBoardSwapStore } from '../stores/transcriptionStore.js';
-import { duelBoardStore } from '../stores/duelStore.js';
+import { duelBoardStore, duelFlightStore, duelTraceStore } from '../stores/duelStore.js';
 import { captureDoubtsStore } from '../stores/captureStore.js';
 import { rollPreviewStore } from '../stores/mapStore.js';
 
@@ -43,6 +43,10 @@ export const BOARD_REDRAW_TRIGGERS = Object.freeze([
     Object.freeze({ name: 'transcriptionArrows', store: transcriptionArrowsStore }),
     // L'ordre des dés d'un Duel, que le joueur intervertit.
     Object.freeze({ name: 'duelBoard', store: duelBoardStore }),
+    // Les pions du Bot en vol, une image par frame.
+    Object.freeze({ name: 'duelFlight', store: duelFlightStore }),
+    // La Trace du dernier coup du Bot.
+    Object.freeze({ name: 'duelTrace', store: duelTraceStore }),
     // Les doutes d'une lecture de capture : les points et le videau cerclés.
     Object.freeze({ name: 'captureDoubts', store: captureDoubtsStore }),
     // Le jet choisi dans la carte des jets : ses dés et les flèches de son coup.
