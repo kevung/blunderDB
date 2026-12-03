@@ -7,13 +7,13 @@ import { render, cleanup, waitFor } from '@testing-library/svelte';
 
 const image = vi.fn();
 vi.mock('../services/documentImportService.js', () => ({
-    diagramImage: (...a) => image(...a),
+    diagramImage: (/** @type {any[]} */ ...a) => image(...a),
     positionOfXGID: vi.fn(async () => ({}))
 }));
 vi.mock('../services/diagramService.js', () => ({ renderPositionSVG: () => '<svg data-x="1"></svg>' }));
 import DocumentSheetCell from '../components/DocumentSheetCell.svelte';
 
-const entry = { rank: 1, page: 1, reference: 'p. 1, Problem 1', position: 'XGID=x', state: 'sure', fields: [] };
+const entry = { rank: 1, page: 1, reference: 'p. 1, Problem 1', position: 'XGID=x', state: /** @type {const} */ ('sure'), verified: false, fields: [] };
 
 describe('DocumentSheetCell', () => {
     afterEach(() => cleanup());
