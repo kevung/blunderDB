@@ -99,7 +99,7 @@ describe('the board’s gestures reach the Arbiter', () => {
         expect(PlayDuel).toHaveBeenCalledWith(4, 7, { side: 0, kind: 'double' });
     });
 
-    test('checkers move on the board, a right click takes them back, then swaps the dice; the menu stays outside', () => {
+    test('checkers move on the board, a right click takes them back, then swaps the dice; no menu, even outside', () => {
         open({ side: 0, kind: 'move', position: opening });
         quizPlayStore.set(newPlay(opening, plays));
         duelBoardPress({ kind: 'point', point: 8 });
@@ -110,8 +110,8 @@ describe('the board’s gestures reach the Arbiter', () => {
         expect(/** @type {any} */ (get(quizPlayStore)).swapped).toBe(true);
         expect(duelBoardContextMenu({ kind: 'point', point: 13 })).toBe(false);
         expect(/** @type {any} */ (get(quizPlayStore)).swapped).toBe(false);
-        // Outside the frame: the menu.
-        expect(duelBoardContextMenu({ kind: 'outside' })).toBe(true);
+        // Outside the frame: no menu either, the gestures are in the panel's strip.
+        expect(duelBoardContextMenu({ kind: 'outside' })).toBe(false);
     });
 
     test('a click on the dice swaps them, before or during the play; a take-back keeps the order', () => {

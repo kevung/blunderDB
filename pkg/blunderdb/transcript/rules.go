@@ -188,6 +188,17 @@ func (s *state) gamePoints(winner int) int {
 	return base * cubeValue(s.cube)
 }
 
+// resignPoints is what a resignation at level (1 a single, 2 a gammon, 3 a
+// backgammon, clamped) gives the opponent: the level times the cube, a single
+// when the Jacoby rule holds.
+func (s *state) resignPoints(level int) int {
+	level = min(max(level, 1), 3)
+	if s.jacobyOnly() {
+		level = 1
+	}
+	return level * cubeValue(s.cube)
+}
+
 // jacobyOnly reports whether a gammon or a backgammon counts as a single game: the
 // Jacoby rule of a money session, under a cube nobody has turned yet.
 func (s *state) jacobyOnly() bool {
@@ -373,17 +384,7 @@ func (s *state) step(i int, a Action) ActionInfo {
 		// HasPosition stays false.
 		info.Before = s.position(a.Side, [2]int{}, domain.CubeAction, s.cube)
 		info.After = s.board
-		level := a.Level
-		if level < 1 {
-			level = 1
-		}
-		if level > 3 {
-			level = 3
-		}
-		if s.jacobyOnly() {
-			level = 1
-		}
-		s.endGame(opponent(a.Side), level*cubeValue(s.cube))
+		s.endGame(opponent(a.Side), s.resignPoints(a.Level))
 
 	case KindForfeit:
 		s.ensureGame()

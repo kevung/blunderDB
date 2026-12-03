@@ -33,7 +33,7 @@ import { lessonStore, lessonStepIndexStore, lessonDoneStore, lessonEditorTargetS
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiDeckStatsStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore, ankiAnswerShownStore } from './ankiStore.js';
 import { studyQueueStore, studyQueueIndexStore, studyQueueBacklogStore, studyQueueLastMarkedStore, studyQueueActiveStore } from './studyQueueStore.js';
 import { quizPlayStore, quizPlayValidateStore } from './quizPlayStore.js';
-import { duelStore, duelListStore, duelFoldedStore, duelBoardStore } from './duelStore.js';
+import { duelStore, duelListStore, duelFoldedStore, duelBoardStore, duelSeriesStore } from './duelStore.js';
 import { collectionsStore, selectedCollectionStore, collectionPositionsStore, activeCollectionStore } from './collectionStore.js';
 import { tournamentsStore, selectedTournamentStore, tournamentMatchesStore, tournamentIDsFilterStore } from './tournamentStore.js';
 import { searchHistoryStore, lastSearchStore } from './searchHistoryStore.js';
@@ -96,6 +96,8 @@ export const PHOTOGRAPHED = {
     duelStore: [duelStore, () => null],
     duelFoldedStore: [duelFoldedStore, () => false],
     duelBoardStore: [duelBoardStore, () => ({ prompt: null })],
+    // A series between two games: its games are this library's Matches.
+    duelSeriesStore: [duelSeriesStore, () => null],
     // Where the user was in this library.
     lastSearchStore: [lastSearchStore, () => null],
     lastVisitedMatchStore: [lastVisitedMatchStore, () => ({ matchID: null, currentIndex: 0, gameNumber: 1 })],

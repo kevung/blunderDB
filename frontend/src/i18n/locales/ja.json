@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "パイルに追加",
             "pileOff": "パイルから外す",
-            "resignSingle": "シングルで投了（{n} 点）",
-            "resignGammon": "ギャモンで投了（{n} 点）",
-            "resignBackgammon": "バックギャモンで投了（{n} 点）"
+            "resignSingle": "ゲーム、シングル · {n} 点",
+            "resignGammon": "ゲーム、ギャモン · {n} 点",
+            "resignBackgammon": "ゲーム、バックギャモン · {n} 点",
+            "forfeitMatch": "マッチ…"
         },
         "board": {
             "doubleQuestion": "ダブルしますか？",
@@ -3395,7 +3396,51 @@
         "animationSlow": "遅い",
         "animationHop": "1 ホップ {s} 秒",
         "summaryMatch": "{n}ポイントマッチ",
-        "summaryBot": "Bot {level}"
+        "summaryBot": "Bot {level}",
+        "pile": "パイル",
+        "resignMenu": "投了",
+        "resignTitle": "ゲーム（キューブの1・2・3倍）またはマッチ全体",
+        "pauseShort": "一時停止",
+        "cancelTitle": "マッチを破棄：何も記録されません",
+        "prompt": {
+            "move": "あなたの手番：{dice}",
+            "cube": "あなたの番：ダイスかキューブ",
+            "answer": "ボットがダブル"
+        },
+        "series": {
+            "repeat": "繰り返し",
+            "repeatTitle": "各ゲームは同じ局面から始まります",
+            "repeatMoneyTitle": "マネーでは「1ゲームのみ」が必要です",
+            "times": "{n} 回",
+            "loop": "無限",
+            "custom": "その他…",
+            "game": "ゲーム {n} / {total}",
+            "over": "シリーズ終了 · {n} ゲーム",
+            "stop": "シリーズを終了",
+            "stopTitle": "進行中のゲームは破棄され、集計は残ります",
+            "stopConfirm": "シリーズを終了しますか？進行中のゲームは破棄されます。",
+            "next": "次のゲーム",
+            "nextTitle": "同じ局面から再開し、少し待つと自動で始まります",
+            "review": "ゲームを見直す",
+            "won": "ゲーム {n} 勝ち — {kind}、{points} 点",
+            "lost": "ゲーム {n} 負け — {kind}、{points} 点",
+            "noResult": "ゲーム {n} 結果なし",
+            "single": "シングル",
+            "gammon": "ギャモン",
+            "backgammon": "バックギャモン",
+            "list": "シリーズ",
+            "errors": "{n} エラー",
+            "pendingTitle": "解析が終わると数えられます",
+            "unrecordedTitle": "記録されていないゲーム：解析なし",
+            "unanalysedTitle": "解析は中断されました",
+            "close": "閉じる",
+            "tallyWon": "勝ち",
+            "tallyPoints": "ポイント",
+            "tallyGammons": "ギャモン",
+            "meanError": "平均エラー",
+            "meanErrorTitle": "解析済みゲームでの1判断あたりの平均損失",
+            "forfeit": "マッチ放棄"
+        }
     },
     "mwc7": {
         "name": "MWC損失（7ポイント換算）",

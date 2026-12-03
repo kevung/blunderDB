@@ -146,12 +146,12 @@ describe('boardContext', () => {
         expect(boardContext(ctx(newPlay(double, plays31), { awaiting: { side: 0, kind: 'move', position: double } }), { kind: 'point', point: 13 })).toEqual({ type: 'none' });
     });
 
-    test('outside the frame, or at any other moment: the Duel’s menu', () => {
+    test('outside the frame, or at any other moment: nothing, the Duel has no board menu', () => {
         const play = playClickedChecker(newPlay(opening, plays31), 8, [3, 1]);
-        expect(boardContext(ctx(play), { kind: 'outside' })).toEqual({ type: 'menu' });
-        expect(boardContext(ctx(play), { kind: 'die', index: 0 })).toEqual({ type: 'menu' });
-        expect(boardContext(ctx(play, { human: 1 }), { kind: 'point', point: 8 })).toEqual({ type: 'menu' });
-        expect(boardContext(ctx(null, { awaiting: { side: 0, kind: 'cube', position: opening } }), { kind: 'point', point: 8 })).toEqual({ type: 'menu' });
+        expect(boardContext(ctx(play), { kind: 'outside' })).toEqual({ type: 'none' });
+        expect(boardContext(ctx(play), { kind: 'die', index: 0 })).toEqual({ type: 'none' });
+        expect(boardContext(ctx(play, { human: 1 }), { kind: 'point', point: 8 })).toEqual({ type: 'none' });
+        expect(boardContext(ctx(null, { awaiting: { side: 0, kind: 'cube', position: opening } }), { kind: 'point', point: 8 })).toEqual({ type: 'none' });
     });
 });
 

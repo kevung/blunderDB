@@ -1,6 +1,8 @@
 // duel.js — the pure part of the Duel tab (ADR-0072, ADR-0073): the creation form, the clocks
 // read from the Arbiter's state, and what changed between two states. No store, no binding.
 
+import { normalizeRepeat } from './duelSeries.js';
+
 /** The Bot's levels, the analysis's own (ADR-0072 rule 7). */
 export const BOT_LEVELS = ['instant', 'normal', 'thorough'];
 
@@ -36,6 +38,7 @@ export const DEFAULT_FORM = Object.freeze({
     reroll: false,
     afterCube: false,
     singleGame: false,
+    repeat: 1,
     side: 0,
     level: 'normal',
     cadence: '',
@@ -95,6 +98,7 @@ export function normalizeForm(saved) {
     f.reroll = false;
     f.afterCube = false;
     f.singleGame = !!f.singleGame;
+    f.repeat = normalizeRepeat(f.repeat);
     f.side = f.side === 1 ? 1 : 0;
     if (!BOT_LEVELS.includes(f.level)) f.level = DEFAULT_FORM.level;
     f.cadences = (Array.isArray(f.cadences) ? f.cadences : []).map(savedCadence).filter(Boolean);

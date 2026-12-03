@@ -150,8 +150,8 @@ type GameInfo struct {
 	// two differ exactly where the first Action carries a ScoreMismatch.
 	Declared     bool   `json:"declared"`
 	DerivedScore [2]int `json:"derived_score"`
-	// Winner is the encoding of domain.Game.Winner: 1 = player 1, -1 = player 2,
-	// 0 = the game is unfinished.
+	// Winner is the Side that won the game: 0 = player 1 (domain.Black),
+	// 1 = player 2 (domain.White), -1 = nobody, the game unfinished.
 	Winner    int  `json:"winner"`
 	PointsWon int  `json:"points_won"`
 	Crawford  bool `json:"crawford"`

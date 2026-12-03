@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "Put on the Pile",
             "pileOff": "Take off the Pile",
-            "resignSingle": "Resign a single game ({n} pt)",
-            "resignGammon": "Resign a gammon ({n} pts)",
-            "resignBackgammon": "Resign a backgammon ({n} pts)"
+            "resignSingle": "The game, single · {n} pt",
+            "resignGammon": "The game, gammon · {n} pts",
+            "resignBackgammon": "The game, backgammon · {n} pts",
+            "forfeitMatch": "The match…"
         },
         "board": {
             "doubleQuestion": "Double?",
@@ -3395,7 +3396,51 @@
         "animationSlow": "Slow",
         "animationHop": "{s} s per hop",
         "summaryMatch": "Match to {n}",
-        "summaryBot": "Bot {level}"
+        "summaryBot": "Bot {level}",
+        "pile": "Pile",
+        "resignMenu": "Resign",
+        "resignTitle": "The game, at 1, 2 or 3 times the cube, or the whole match",
+        "pauseShort": "Pause",
+        "cancelTitle": "Throw the match away: nothing of it is written",
+        "prompt": {
+            "move": "Your move: {dice}",
+            "cube": "Your turn: dice or cube",
+            "answer": "The Bot doubles"
+        },
+        "series": {
+            "repeat": "Repeat",
+            "repeatTitle": "Every game starts again from the same position",
+            "repeatMoneyTitle": "At money play, a series needs « Single game »",
+            "times": "{n} times",
+            "loop": "Endless",
+            "custom": "Other…",
+            "game": "game {n} / {total}",
+            "over": "series over · {n} games",
+            "stop": "Stop the series",
+            "stopTitle": "The game in progress is thrown away; the balance stays",
+            "stopConfirm": "Stop the series? The game in progress is thrown away.",
+            "next": "Next game",
+            "nextTitle": "Starts again from the same position; starts on its own after a short delay",
+            "review": "Review the game",
+            "won": "Game {n} won — {kind}, {points} pts",
+            "lost": "Game {n} lost — {kind}, {points} pts",
+            "noResult": "Game {n} without a result",
+            "single": "single",
+            "gammon": "gammon",
+            "backgammon": "backgammon",
+            "list": "Series",
+            "errors": "{n} error(s)",
+            "pendingTitle": "Counted once the analysis is done",
+            "unrecordedTitle": "Game not recorded: no analysis",
+            "unanalysedTitle": "Analysis stopped",
+            "close": "Close",
+            "tallyWon": "Won",
+            "tallyPoints": "Points",
+            "tallyGammons": "Gammons",
+            "meanError": "Mean error",
+            "meanErrorTitle": "Mean loss per decision, over the analysed games",
+            "forfeit": "match forfeited"
+        }
     },
     "mwc7": {
         "name": "MWC loss (7-pt eq.)",

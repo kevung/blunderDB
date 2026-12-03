@@ -4230,6 +4230,7 @@ export namespace duel {
 	    position: domain.Position;
 	    // Go type: time
 	    since: any;
+	    resignPoints: number[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Decision(source);
@@ -4241,6 +4242,7 @@ export namespace duel {
 	        this.kind = source["kind"];
 	        this.position = this.convertValues(source["position"], domain.Position);
 	        this.since = this.convertValues(source["since"], null);
+	        this.resignPoints = source["resignPoints"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -4281,6 +4283,9 @@ export namespace duel {
 	    discarded?: boolean;
 	    forfeited?: number;
 	    overTime?: number;
+	    winner: number;
+	    result?: string;
+	    points: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Ending(source);
@@ -4293,6 +4298,9 @@ export namespace duel {
 	        this.discarded = source["discarded"];
 	        this.forfeited = source["forfeited"];
 	        this.overTime = source["overTime"];
+	        this.winner = source["winner"];
+	        this.result = source["result"];
+	        this.points = source["points"];
 	    }
 	}
 	export class LevelInfo {

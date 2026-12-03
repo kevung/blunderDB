@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:56+0100\n"
+"POT-Creation-Date: 2026-12-03 17:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -950,8 +950,8 @@ msgid "Clic droit hors du plateau, ou hors de son coup"
 msgstr "Clic derecho fuera del tablero, o fuera de su jugada"
 
 #: ../../source/raccourcis.rst:1
-msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
-msgstr "Abrir el menú del Duelo: Pila, abandono, suspensión, parada."
+msgid "Rien : Pile, abandon, pause et arrêt sont dans la bande du panneau Duel."
+msgstr "Nada: Pila, abandono, pausa y detención están en la banda del panel Duelo."
 
 #: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
@@ -3099,3 +3099,6 @@ msgstr "Cerrar la ayuda."
 #~ " de la línea de tiempo bajo el"
 #~ " vídeo, conservando la reproducción o "
 #~ "la pausa (:ref:`detalle <transcription_vision>`)."
+
+#~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
+#~ msgstr "Abrir el menú del Duelo: Pila, abandono, suspensión, parada."

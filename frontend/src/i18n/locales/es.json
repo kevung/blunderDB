@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "Poner en la Pila",
             "pileOff": "Retirar de la Pila",
-            "resignSingle": "Abandonar una partida simple ({n} pt)",
-            "resignGammon": "Abandonar un gammon ({n} pts)",
-            "resignBackgammon": "Abandonar un backgammon ({n} pts)"
+            "resignSingle": "La partida, sencilla · {n} pt",
+            "resignGammon": "La partida, gammon · {n} pts",
+            "resignBackgammon": "La partida, backgammon · {n} pts",
+            "forfeitMatch": "El match…"
         },
         "board": {
             "doubleQuestion": "¿Doblar?",
@@ -3395,7 +3396,51 @@
         "animationSlow": "Lenta",
         "animationHop": "{s} s por salto",
         "summaryMatch": "Match a {n}",
-        "summaryBot": "Bot {level}"
+        "summaryBot": "Bot {level}",
+        "pile": "Pila",
+        "resignMenu": "Abandonar",
+        "resignTitle": "La partida, a 1, 2 o 3 veces el cubo, o el match entero",
+        "pauseShort": "Pausa",
+        "cancelTitle": "Descartar el match: no se guarda nada",
+        "prompt": {
+            "move": "Su turno: {dice}",
+            "cube": "Su turno: dados o cubo",
+            "answer": "El Bot dobla"
+        },
+        "series": {
+            "repeat": "Repetir",
+            "repeatTitle": "Cada partida vuelve a empezar desde la misma posición",
+            "repeatMoneyTitle": "En dinero, la serie requiere «Una sola partida»",
+            "times": "{n} veces",
+            "loop": "Sin fin",
+            "custom": "Otro…",
+            "game": "partida {n} / {total}",
+            "over": "serie terminada · {n} partidas",
+            "stop": "Detener la serie",
+            "stopTitle": "La partida en curso se descarta; el balance queda",
+            "stopConfirm": "¿Detener la serie? La partida en curso se descarta.",
+            "next": "Siguiente partida",
+            "nextTitle": "Vuelve a la misma posición; empieza sola tras un breve plazo",
+            "review": "Revisar la partida",
+            "won": "Partida {n} ganada — {kind}, {points} pts",
+            "lost": "Partida {n} perdida — {kind}, {points} pts",
+            "noResult": "Partida {n} sin resultado",
+            "single": "sencilla",
+            "gammon": "gammon",
+            "backgammon": "backgammon",
+            "list": "Serie",
+            "errors": "{n} error(es)",
+            "pendingTitle": "Se cuentan al terminar el análisis",
+            "unrecordedTitle": "Partida no guardada: sin análisis",
+            "unanalysedTitle": "Análisis interrumpido",
+            "close": "Cerrar",
+            "tallyWon": "Ganadas",
+            "tallyPoints": "Puntos",
+            "tallyGammons": "Gammons",
+            "meanError": "Error medio",
+            "meanErrorTitle": "Pérdida media por decisión, en las partidas analizadas",
+            "forfeit": "match abandonado"
+        }
     },
     "mwc7": {
         "name": "Pérdida MWC (eq. 7 pts)",

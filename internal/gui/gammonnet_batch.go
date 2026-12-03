@@ -17,14 +17,16 @@ import (
 // with the CLI and daemon; this file is the GUI shell and its events:
 //
 //	gammonnet-batch:waiting   {job, ply, group}
-//	gammonnet-batch:progress  {done, total, ply, group}
-//	gammonnet-batch:done      {evaluated, refused, failed, group}
-//	gammonnet-batch:cancelled {group}
-//	gammonnet-batch:error     {message, group}
+//	gammonnet-batch:progress  {done, total, ply, group, matches}
+//	gammonnet-batch:done      {evaluated, refused, failed, group, matches}
+//	gammonnet-batch:cancelled {group, matches}
+//	gammonnet-batch:error     {message, group, matches}
 //
 // group is the library group the batch analyses: it runs on a handle borrowed
 // from that library (libraries.go), so it keeps analysing it when another
-// group comes on screen.
+// group comes on screen. matches names the Matches a batch scoped to them
+// analyses, empty for the library's: a batch started replaces the one in
+// flight, so a caller waiting on its own Matches recognises its events.
 
 // batchRun is the work of one batch, on the library handle it is given.
 // ctx carries the batch's task (taskFrom), at whose checkpoint the batch
@@ -66,20 +68,20 @@ func (a *App) batchYield(ctx context.Context) func() {
 // another task writes the library it waits its turn in the library's queue
 // (ADR-0115).
 func (a *App) StartGammonNetBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
 }
 
 // QueueGammonNetBatch is StartGammonNetBatch for the analysis an import
 // starts on its own.
 func (a *App) QueueGammonNetBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
 }
 
 // QueueGammonNetBatchIn is QueueGammonNetBatch for the library of group, on
 // screen or not: an import that finished in a group the user left analyses
 // that group's library, not the one shown.
 func (a *App) QueueGammonNetBatchIn(group, ply, pruneK, candidates int) {
-	a.runGammonNetBatch(group, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+	a.runGammonNetBatch(group, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
 }
 
 func (a *App) missingBatch(ply, pruneK, candidates int) batchRun {
@@ -92,7 +94,7 @@ func (a *App) missingBatch(ply, pruneK, candidates int) batchRun {
 // StartGammonNetStaleBatch re-runs gammonNet on every position whose analysis
 // is entirely its own but stale: another EngineVersion, or another depth.
 func (a *App) StartGammonNetStaleBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, ply, jobs.GammonNetStale, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
+	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetStale, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
 		return db.AnalyzeStaleGammonNet(ctx, ply, pruneK, candidates, goruntime.NumCPU(),
 			a.batchYield(ctx), onProgress)
 	})
@@ -102,10 +104,44 @@ func (a *App) StartGammonNetStaleBatch(ply, pruneK, candidates int) {
 // batch a transcription's or a duel's save starts (ADR-0045 §8). The caller
 // sets depth.
 func (a *App) StartGammonNetMatchBatch(matchID int64, ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, ply, jobs.GammonNetMatch, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
-		return db.AnalyzeMatchWithGammonNet(ctx, matchID, ply, pruneK, candidates, goruntime.NumCPU(),
-			a.batchYield(ctx), onProgress)
+	a.StartGammonNetMatchesBatch([]int64{matchID}, ply, pruneK, candidates)
+}
+
+// StartGammonNetMatchesBatch is StartGammonNetMatchBatch for several matches
+// in one batch, one after the other: a Duel series analyses the games it
+// left without an analysis at once, rather than each batch cancelling the
+// last. Progress counts across them.
+func (a *App) StartGammonNetMatchesBatch(matchIDs []int64, ply, pruneK, candidates int) {
+	ids := append([]int64{}, matchIDs...)
+	a.runGammonNetBatch(0, ids, ply, jobs.GammonNetMatch, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
+		var sum database.GammonNetBatchSummary
+		var doneBefore, totalBefore int
+		for _, id := range ids {
+			var total int
+			part, err := db.AnalyzeMatchWithGammonNet(ctx, id, ply, pruneK, candidates, goruntime.NumCPU(),
+				a.batchYield(ctx), func(d, t int) {
+					total = t
+					onProgress(doneBefore+d, totalBefore+t)
+				})
+			sum.Evaluated += part.Evaluated
+			sum.Refused += part.Refused
+			sum.Failed += part.Failed
+			if err != nil {
+				return sum, err
+			}
+			doneBefore += total
+			totalBefore += total
+		}
+		return sum, nil
 	})
+}
+
+// GammonNetBatchRunning reports whether a batch is in flight, a cancelled one
+// still stopping included: starting another would cancel it.
+func (a *App) GammonNetBatchRunning() bool {
+	a.gnBatchMu.Lock()
+	defer a.gnBatchMu.Unlock()
+	return a.gnBatchDone != nil
 }
 
 // runGammonNetBatch is the shell every batch shares: run does the work, this
@@ -115,7 +151,7 @@ func (a *App) StartGammonNetMatchBatch(matchID int64, ply, pruneK, candidates in
 // for the library preempts it: the run stops at its next position, the batch
 // goes back into the queue behind that task and, once its turn comes again,
 // runs anew over what is still missing.
-func (a *App) runGammonNetBatch(group, ply int, kind jobs.Kind, run batchRun) {
+func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.Kind, run batchRun) {
 	if a.db == nil {
 		return
 	}
@@ -123,9 +159,12 @@ func (a *App) runGammonNetBatch(group, ply int, kind jobs.Kind, run batchRun) {
 	// it to stop.
 	a.libs.mu.Lock()
 	defer a.libs.mu.Unlock()
+	if matches == nil {
+		matches = []int64{}
+	}
 	group, db, err := a.borrowLibraryLocked(group)
 	if err != nil {
-		a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group})
+		a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group, "matches": matches})
 		return
 	}
 
@@ -169,7 +208,7 @@ func (a *App) runGammonNetBatch(group, ply int, kind jobs.Kind, run batchRun) {
 			var part database.GammonNetBatchSummary
 			part, err = run(context.WithValue(runCtx, taskKey{}, bt), db, func(done, total int) {
 				task.Progress(done, total)
-				a.emitBatch("gammonnet-batch:progress", map[string]int{"done": done, "total": total, "ply": ply, "group": group})
+				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": done, "total": total, "ply": ply, "group": group, "matches": matches})
 			})
 			stopRun()
 			summary.Evaluated += part.Evaluated
@@ -197,17 +236,18 @@ func (a *App) runGammonNetBatch(group, ply int, kind jobs.Kind, run batchRun) {
 
 		if err != nil {
 			if ctx.Err() != nil || errors.Is(err, context.Canceled) {
-				a.emitBatch("gammonnet-batch:cancelled", map[string]int{"group": group})
+				a.emitBatch("gammonnet-batch:cancelled", map[string]any{"group": group, "matches": matches})
 				return
 			}
-			a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group})
+			a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group, "matches": matches})
 			return
 		}
-		a.emitBatch("gammonnet-batch:done", map[string]int{
+		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
 			"refused":   summary.Refused,
 			"failed":    summary.Failed,
 			"group":     group,
+			"matches":   matches,
 		})
 	}()
 }

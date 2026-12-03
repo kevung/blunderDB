@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:56+0100\n"
+"POT-Creation-Date: 2026-12-03 17:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -867,8 +867,8 @@ msgid "Clic droit hors du plateau, ou hors de son coup"
 msgstr "盤面の外、または自分の手の外で右クリック"
 
 #: ../../source/raccourcis.rst:1
-msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
-msgstr "デュエルのメニューを開く：パイル、投了、中断、終了。"
+msgid "Rien : Pile, abandon, pause et arrêt sont dans la bande du panneau Duel."
+msgstr "なし:パイル、投了、一時停止、終了はデュエルパネルのバンドにあります。"
 
 #: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
@@ -2674,3 +2674,6 @@ msgstr "ヘルプを閉じる。"
 #~ msgstr ""
 #~ "動画の下のタイムラインで、次 / 前のマーカーへ移動します。再生・一時停止の状態は保たれます(:ref:`詳細"
 #~ " <transcription_vision>`)。"
+
+#~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
+#~ msgstr "デュエルのメニューを開く：パイル、投了、中断、終了。"

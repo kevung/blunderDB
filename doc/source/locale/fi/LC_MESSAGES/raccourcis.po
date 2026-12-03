@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:56+0100\n"
+"POT-Creation-Date: 2026-12-03 17:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -939,8 +939,10 @@ msgid "Clic droit hors du plateau, ou hors de son coup"
 msgstr "Oikea napsautus laudan ulkopuolella tai siirron ulkopuolella"
 
 #: ../../source/raccourcis.rst:1
-msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
-msgstr "Kaksintaistelun valikon avaaminen: Pino, luovutus, keskeytys, lopetus."
+msgid "Rien : Pile, abandon, pause et arrêt sont dans la bande du panneau Duel."
+msgstr ""
+"Ei mitään: Pino, luovutus, tauko ja lopetus ovat Kaksintaistelu-paneelin "
+"kaistalla."
 
 #: ../../source/raccourcis.rst:189
 msgid "Onglets de vues"
@@ -3041,3 +3043,6 @@ msgstr "Sulje ohje."
 #~ "seuraavaan / edelliseen merkkiin, toisto "
 #~ "tai tauko säilyy (:ref:`lisätietoja "
 #~ "<transcription_vision>`)."
+
+#~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
+#~ msgstr "Kaksintaistelun valikon avaaminen: Pino, luovutus, keskeytys, lopetus."

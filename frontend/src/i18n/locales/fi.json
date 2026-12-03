@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "Lisää pinoon",
             "pileOff": "Poista pinosta",
-            "resignSingle": "Luovuta yksinkertainen peli ({n} p)",
-            "resignGammon": "Luovuta gammon ({n} p)",
-            "resignBackgammon": "Luovuta backgammon ({n} p)"
+            "resignSingle": "Peli, yksinkertainen · {n} p",
+            "resignGammon": "Peli, gammon · {n} p",
+            "resignBackgammon": "Peli, backgammon · {n} p",
+            "forfeitMatch": "Ottelu…"
         },
         "board": {
             "doubleQuestion": "Tuplataanko?",
@@ -3395,7 +3396,51 @@
         "animationSlow": "Hidas",
         "animationHop": "{s} s / hyppy",
         "summaryMatch": "Ottelu {n} pisteeseen",
-        "summaryBot": "Botti {level}"
+        "summaryBot": "Botti {level}",
+        "pile": "Pino",
+        "resignMenu": "Luovuta",
+        "resignTitle": "Peli 1, 2 tai 3 kertaa kuution arvolla, tai koko ottelu",
+        "pauseShort": "Tauko",
+        "cancelTitle": "Hylkää ottelu: mitään ei tallenneta",
+        "prompt": {
+            "move": "Sinun siirtosi: {dice}",
+            "cube": "Sinun vuorosi: nopat tai kuutio",
+            "answer": "Botti tuplaa"
+        },
+        "series": {
+            "repeat": "Toista",
+            "repeatTitle": "Jokainen peli alkaa samasta asemasta",
+            "repeatMoneyTitle": "Rahapelissä sarja vaatii valinnan ”Vain yksi peli”",
+            "times": "{n} kertaa",
+            "loop": "Loputtomasti",
+            "custom": "Muu…",
+            "game": "peli {n} / {total}",
+            "over": "sarja päättyi · {n} peliä",
+            "stop": "Lopeta sarja",
+            "stopTitle": "Käynnissä oleva peli hylätään; yhteenveto jää",
+            "stopConfirm": "Lopetetaanko sarja? Käynnissä oleva peli hylätään.",
+            "next": "Seuraava peli",
+            "nextTitle": "Alkaa samasta asemasta; käynnistyy itse hetken kuluttua",
+            "review": "Katso peli",
+            "won": "Peli {n} voitettu — {kind}, {points} p",
+            "lost": "Peli {n} hävitty — {kind}, {points} p",
+            "noResult": "Peli {n} ilman tulosta",
+            "single": "yksinkertainen",
+            "gammon": "gammon",
+            "backgammon": "backgammon",
+            "list": "Sarja",
+            "errors": "{n} virhe(ttä)",
+            "pendingTitle": "Lasketaan, kun analyysi on valmis",
+            "unrecordedTitle": "Peliä ei tallennettu: ei analyysia",
+            "unanalysedTitle": "Analyysi keskeytyi",
+            "close": "Sulje",
+            "tallyWon": "Voitetut",
+            "tallyPoints": "Pisteet",
+            "tallyGammons": "Gammonit",
+            "meanError": "Keskivirhe",
+            "meanErrorTitle": "Keskimääräinen menetys päätöstä kohden analysoiduissa peleissä",
+            "forfeit": "ottelu luovutettu"
+        }
     },
     "mwc7": {
         "name": "MWC-tappio (7 pisteen ekv.)",

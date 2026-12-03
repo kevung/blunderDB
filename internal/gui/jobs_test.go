@@ -70,11 +70,11 @@ func memoryApp(t *testing.T) *App {
 // A batch that panics ends in error and gives its library to the next one.
 func TestPanickedTask_GivesItsLibraryToTheNext(t *testing.T) {
 	a := memoryApp(t)
-	a.runGammonNetBatch(0, 2, jobs.GammonNetMissing, func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
 		panic("boom")
 	})
 	ran := make(chan struct{})
-	a.runGammonNetBatch(0, 2, jobs.GammonNetStale, func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetStale, func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
 		close(ran)
 		return database.GammonNetBatchSummary{}, nil
 	})
@@ -92,7 +92,7 @@ func TestPanickedTask_GivesItsLibraryToTheNext(t *testing.T) {
 func TestRequestedTask_PreemptsTheBackgroundBatch(t *testing.T) {
 	a := memoryApp(t)
 	var runs atomic.Int32
-	a.runGammonNetBatch(0, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		if runs.Add(1) > 1 {
 			return database.GammonNetBatchSummary{Evaluated: 1}, nil
 		}

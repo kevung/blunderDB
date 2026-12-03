@@ -384,6 +384,13 @@ func (m Machine) Finished() (bool, int) {
 	return true, m.s.winner()
 }
 
+// ResignPoints is what resigning a single, a gammon and a backgammon gives
+// the opponent in the game being played: the clients show it as the Machine
+// scores it, the Jacoby rule included.
+func (m Machine) ResignPoints() [3]int {
+	return [3]int{m.s.resignPoints(1), m.s.resignPoints(2), m.s.resignPoints(3)}
+}
+
 // Header is the session the Machine plays under, its money ceiling filled in.
 func (m Machine) Header() Header { return m.s.header }
 

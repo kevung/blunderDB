@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:56+0100\n"
+"POT-Creation-Date: 2026-12-03 18:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1084,14 +1084,19 @@ msgid ""
 "et le score du plateau ne font qu'un : changer l'un change l'autre, et un"
 " plateau en argent fait une session en argent. **Une seule partie** "
 "arrête le Duel à la fin de sa première partie, pour s'entraîner à un "
-"score : le Match écrit ne compte que cette partie."
+"score : le Match écrit ne compte que cette partie. **Répéter** (1 fois, "
+"5, 10, 25, en boucle, ou « Autre… » pour un nombre libre) rejoue le même "
+"Duel en série, chaque partie repartant de la même position de départ "
+"(voir :ref:`duel_serie`) ; en argent, la série demande « Une seule partie"
+" »."
 msgstr ""
-"\\ **スコア**\\ :各プレイヤーに足りないポイントで、既定はマッチ長(マッチの開始)です。「1 "
-"(クロフォード)」はクロフォードゲーム、「1 "
-"(ポストクロフォード)」はそれに続くゲームです。盤面から始める場合、これらのフィールドと盤面のスコアは同じものです。一方を変えるともう一方も変わり、マネーの盤面はマネーのセッションになります。\\"
-" **1 ゲームのみ**\\ は、スコアを練習するために、最初のゲームの終わりでデュエルを止めます。書き込まれるマッチはそのゲームだけを数えます。"
+"**スコア**:各プレイヤーに残っているポイント。既定ではマッチの長さ(マッチの開始時)です。「1(クロフォード)」はクロフォードゲーム、「1(ポストクロフォード)」はそれに続くゲームです。盤面から始める場合、これらの欄と盤面のスコアは同一のものです。一方を変えると他方も変わり、マネーの盤面はマネーのセッションになります。\\"
+" **1ゲームのみ**\\ は、スコアを練習するために最初のゲームの終了でデュエルを止めます。書き込まれるマッチはそのゲームだけを数えます。\\ "
+"**繰り返し**\\ "
+"(1回、5、10、25、無限、または自由な数を指定する「その他…」)は同じデュエルをシリーズとして再び対局し、各ゲームは同じ開始局面から始まります(:ref:`duel_serie`"
+" を参照)。マネーでは、シリーズに「1ゲームのみ」が必要です。"
 
-#: ../../source/manuel_entrainement.rst:532
+#: ../../source/manuel_entrainement.rst:535
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1110,7 +1115,7 @@ msgstr ""
 " 2 "
 "つの数値がメニューの持ち時間としてユーザー設定に保存されます。「削除」は選んだ保存済みの持ち時間を取り除きます。マネーのセッションは持ち時間なしでプレイします。"
 
-#: ../../source/manuel_entrainement.rst:541
+#: ../../source/manuel_entrainement.rst:544
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1121,7 +1126,7 @@ msgstr ""
 " 、\\ ``thorough``\\ "
 "。解析と同じ）。セレクターは各レベルの深さを示します（例：「instant（0手読み）」「normal（2手読み、枝刈りあり）」）。深いほど強く、遅くなります。"
 
-#: ../../source/manuel_entrainement.rst:545
+#: ../../source/manuel_entrainement.rst:548
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1129,7 +1134,7 @@ msgstr ""
 "**あなたの名前**\\ と\\ "
 "**マッチを保存**：チェックを外すと、終了したデュエルはマッチにならず破棄されます。データベースが開いていない場合、このチェックボックスはグレー表示になります。"
 
-#: ../../source/manuel_entrainement.rst:547
+#: ../../source/manuel_entrainement.rst:550
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1138,13 +1143,13 @@ msgstr ""
 "\\ **ピップカウント**\\ :チェックを外すと、ツールバーのボタンや\\ ``P``\\ "
 "を使っても、デュエルの間ピップカウントは隠れたままです。デュエルを出ると元に戻ります。"
 
-#: ../../source/manuel_entrainement.rst:550
+#: ../../source/manuel_entrainement.rst:553
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
 msgstr "盤面のふるまいは対局の一部ではありません。\\ :ref:`設定 <configuration>`\\ の **デュエル** タブで設定します。"
 
-#: ../../source/manuel_entrainement.rst:553
+#: ../../source/manuel_entrainement.rst:556
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1154,20 +1159,20 @@ msgstr ""
 "**アニメーション**\\ ：「速い」「普通」「遅い」では Bot "
 "のチェッカーが滑るように動きます。「なし」では手を一度に置き、ダイスを一瞬表示します。既定は「普通」、システムが動きの軽減を求めている場合は「なし」です。"
 
-#: ../../source/manuel_entrainement.rst:557
+#: ../../source/manuel_entrainement.rst:560
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
 " que sur un pion à jouer."
 msgstr "**盤面クリックで確定**\\ ：既定ではオフです。オンにすると、完成した手は盤面の背景（動かせるチェッカー以外の場所）をクリックしても確定します。"
 
-#: ../../source/manuel_entrainement.rst:561
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
 msgstr "「再開」は、中断中のデュエルを同じ時点、同じ今後のサイコロで開き直します。時計は止まっていました。"
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:567
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1176,33 +1181,36 @@ msgstr ""
 "中断中のデュエルはそのデータベースから出ません。データベースのエクスポートはそれを含みません。今後のダイスは終了前にどの経路からも出てはならないためです。終了したデュエルは他の"
 " Match と同じようにエクスポートされます。"
 
-#: ../../source/manuel_entrainement.rst:568
+#: ../../source/manuel_entrainement.rst:571
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
-"court ; sa bande d'en-tête nomme les joueurs, dit ce qui est attendu, et "
-"porte à droite « Abandonner le match », « Mettre en pause », « Annuler le"
-" match ». Un match en points ne s'enregistre qu'entier : il n'y a pas "
-"d'arrêt qui garde un match inachevé. Le score et le videau sont ceux du "
-"plateau ; le score et les horloges restent dans la barre d'état quand "
-"l'onglet est replié. L'empreinte SHA-256 du germe des dés, publiée par "
-"l'Arbitre dès la création, se lit dans l'infobulle de l'invite de la "
-"bande d'en-tête, puis avec le germe dans l'origine du Match terminé. Le "
-"plateau passe en mode **DUEL** : la bibliothèque ne se parcourt plus, "
-"l'édition, le panneau Eval et les autres onglets ne s'ouvrent pas, hormis"
-" le :ref:`panneau Données de référence <panneau_reference>`, et le moteur"
-" se tait — aucune évaluation, aucun candidat. Seules restent la Pile "
-"(``B``), le pipcount (``P``, sauf s'il est masqué pour le Duel) et "
-"l'aide."
+"court ; sa bande d'en-tête nomme les joueurs, donne le match et le score,"
+" dit ce qui est attendu (« À vous de jouer : 6-5 », le détail des clics "
+"en infobulle), et porte à droite « ☆ Pile », « Abandonner ▾ », « ⏸ Pause "
+"» et, à l'écart, « Annuler le match ». Un match en points ne s'enregistre"
+" qu'entier : il n'y a pas d'arrêt qui garde un match inachevé. Le videau "
+"est celui du plateau ; le score et les horloges restent dans la barre "
+"d'état quand l'onglet est replié. L'empreinte SHA-256 du germe des dés, "
+"publiée par l'Arbitre dès la création, se lit dans l'infobulle de "
+"l'invite de la bande d'en-tête, puis avec le germe dans l'origine du "
+"Match terminé. Le plateau passe en mode **DUEL** : la bibliothèque ne se "
+"parcourt plus, l'édition, le panneau Eval et les autres onglets ne "
+"s'ouvrent pas, hormis le :ref:`panneau Données de référence "
+"<panneau_reference>`, et le moteur se tait — aucune évaluation, aucun "
+"candidat. Seules restent la Pile (``B``), le pipcount (``P``, sauf s'il "
+"est masqué pour le Duel) et l'aide."
 msgstr ""
-"デュエルは盤面上で対局します。パネルには、トランスクリプトと同じ2列のマッチシートと、持ち時間が進行中のときは時計が表示されます。ヘッダーバンドには、プレイヤー名、次に求められる操作が示され、右側に「マッチを放棄」「マッチを一時停止」「マッチを取り消す」が置かれます。ポイントマッチは最後まで終えたものだけが保存されます。未完のマッチを保存する終了はありません。スコアとキューブは盤面のものです。タブを折りたたんでも、スコアと時計はステータスバーに残ります。作成時に審判が公開したダイスのシードの"
+"デュエルは盤面上で対局します。パネルには、トランスクリプトと同じ2列のマッチシートと、持ち時間が進行中のときは時計が表示されます。ヘッダーバンドには、プレイヤー名、マッチとスコア、次に求められる操作(「あなたの手番：6-5」。クリックの詳細はツールチップ)が示され、右側に「☆"
+" パイル」「投了 ▾」「⏸ "
+"一時停止」、離れて「マッチを取り消す」が置かれます。ポイントマッチは最後まで終えたものだけが保存されます。未完のマッチを保存する終了はありません。キューブは盤面のものです。タブを折りたたんでも、スコアと時計はステータスバーに残ります。作成時に審判が公開したダイスのシードの"
 " SHA-256 "
 "フィンガープリントは、ヘッダーバンドの案内のツールチップに表示され、終了したマッチの出自にもシードとともに表示されます。盤面は\\ "
 "**デュエル**\\ モードになります。ライブラリは閲覧できず、編集、Eval パネル、ほかのタブ(\\ :ref:`参照データパネル "
 "<panneau_reference>`\\ を除く)は開かず、エンジンは沈黙します。評価も候補も出ません。残るのはパイル(\\ ``B``\\ "
 ")、ピップカウント(\\ ``P``\\ 。デュエルのために隠している場合を除く)、ヘルプだけです。"
 
-#: ../../source/manuel_entrainement.rst:583
+#: ../../source/manuel_entrainement.rst:588
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1210,13 +1218,13 @@ msgid ""
 "le videau n'est pas disponible, le lancer est automatique."
 msgstr "ロール前は、盤面、ダイス、チェッカーのいずれかをクリックするとダイスを振ります。キューブをクリックした場合だけダブルを提案し、「ダブル」と「キャンセル」の二つのボタンがウィンドウなしで盤面に表示されます。キューブが使えない場合、ロールは自動です。"
 
-#: ../../source/manuel_entrainement.rst:587
+#: ../../source/manuel_entrainement.rst:592
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
 msgstr "Bot のダブルに対しては、「テイク」と「パス」のボタンが同じように盤面に表示されます。"
 
-#: ../../source/manuel_entrainement.rst:589
+#: ../../source/manuel_entrainement.rst:594
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1224,14 +1232,14 @@ msgid ""
 "glisser vers sa destination. Seuls passent les pas d'un coup légal."
 msgstr "チェッカーをクリックすると、まだ空いている左のダイスですぐに動かし、左のダイスで動かせないときはもう一方で動かします。バーのチェッカーはエンターし、ゾロ目は4回のクリックで動かします。チェッカーは目的地へドラッグすることもできます。合法な手の歩だけが通ります。"
 
-#: ../../source/manuel_entrainement.rst:593
+#: ../../source/manuel_entrainement.rst:598
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
 "compris ceux que la règle ne permet pas de jouer."
 msgstr "ダイスは使うと灰色になります。ゾロ目では各ダイスが2歩に当たり、1歩目で半分だけ薄くなります。手が完成するとすべてのダイスが灰色になり、ルール上使えないダイスも含みます。"
 
-#: ../../source/manuel_entrainement.rst:596
+#: ../../source/manuel_entrainement.rst:601
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1241,7 +1249,7 @@ msgstr ""
 "手がまだ完成していないあいだは、ダイスをクリックすると、まだ使っていないダイスが入れ替わります。盤面を右クリックすると、動かしたチェッカーがすべて元に戻ります（``BACKSPACE``"
 " でも同じ）。チェッカーをまだ動かしていなければ、ダイスが入れ替わります（ゾロ目では何も変わりません）。"
 
-#: ../../source/manuel_entrainement.rst:600
+#: ../../source/manuel_entrainement.rst:605
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1251,7 +1259,7 @@ msgstr ""
 "手が完成すると、ダイスを細い枠が囲みます。ダイスのクリック、\\ ``ENTER``\\ 、\\ ``SPACE``\\ "
 "で確定します。設定で許可されていれば盤面の背景のクリックでも確定します。確定すると枠は消えます。確定後は取り消せません。"
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1262,34 +1270,39 @@ msgstr ""
 "Bot はすぐに応じ、その手は盤上で再生されます。まずダイスだけが表示され、続いて駒が手の順に 1 つずつ、ダイス 1 つ分ずつ滑ります。2 "
 "つのダイスを使う駒は中間のポイントで一瞬止まり、ヒットされた駒はヒットした駒の到着後にバーへ向かいます。クリックかキーで手は即座に終わります。"
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
-"Le clic droit hors du plateau, ou sur le plateau hors de son coup, ouvre "
-"le menu du Duel : mettre la position sur la Pile ou l'en retirer, "
-"abandonner la partie pour un simple, un gammon ou un backgammon (à son "
-"tour, après confirmation), abandonner le match, le mettre en pause, "
-"l'annuler. Ce menu n'offre ni évaluation ni édition."
-msgstr "盤面の外、または自分の手の外の盤面を右クリックすると、デュエルのメニューが開きます。局面をパイルに載せる／外す、シングル、ギャモン、バックギャモンでの投了（自分の手番で、確認のあと）、マッチの放棄、一時停止、取り消しです。このメニューには評価も編集もありません。"
+"Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
+"droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
+"retire. « Abandonner ▾ » ouvre un seul menu : la partie en simple, en "
+"gammon ou en backgammon (1, 2 ou 3 fois le videau, à son tour, après "
+"confirmation), ou « Le match… ». En argent sous la règle Jacoby, videau "
+"au centre, chacun ne vaut qu'un simple, comme une partie jouée jusqu'au "
+"bout."
+msgstr ""
+"デュエル中、盤面にメニューはありません。自分の手番以外では、右クリックは何もしません。「☆ パイル」は局面をパイルに追加するか、外します。「投了 "
+"▾」は1つのメニューを開きます。ゲームをシングル、ギャモン、バックギャモンで(キューブの1倍、2倍、3倍、自分の手番で、確認のあとに)投了するか、「マッチ…」です。マネーゲームでジャコビー・ルールのもと、キューブが中央にあるときは、いずれも最後まで打ったゲームと同じくシングルにしかなりません。"
 
-#: ../../source/manuel_entrainement.rst:613
+#: ../../source/manuel_entrainement.rst:620
 msgid ""
-"« Abandonner le match » cède le match entier, à tout moment et après "
-"confirmation : la partie en cours va à l'adversaire pour les points qui "
-"le portent à la longueur, et le Match s'écrit gagné par lui. En argent, "
-"la partie en cours est perdue en simple, à la valeur du videau (avec ou "
-"sans règle Jacoby), et la session se clôt. Sous une cadence qui fait "
-"perdre le match, une réserve épuisée vaut l'abandon du match par ce "
-"joueur."
-msgstr "「マッチを放棄」は、確認のあと、いつでもマッチ全体を放棄します。進行中のゲームは、相手をマッチの長さに届かせるポイントで相手のものとなり、マッチは相手の勝ちとして保存されます。マネーゲームでは、進行中のゲームはキューブの値でのシングル負け（ジャコビールールの有無を問いません）となり、セッションが終わります。マッチを失う持ち時間設定で持ち時間が尽きると、そのプレイヤーがマッチを放棄したものとみなされます。"
+"« Le match… » cède le match entier, à tout moment et après confirmation :"
+" la partie en cours va à l'adversaire pour les points qui le portent à la"
+" longueur, et le Match s'écrit gagné par lui. En argent, la partie en "
+"cours est perdue en simple, à la valeur du videau (avec ou sans règle "
+"Jacoby), et la session se clôt. Sous une cadence qui fait perdre le "
+"match, une réserve épuisée vaut l'abandon du match par ce joueur."
+msgstr "「マッチ…」はマッチ全体を、いつでも、確認のあとに放棄します。進行中のゲームは、相手を長さに到達させるポイントとともに相手のものになり、マッチは相手の勝ちとして書き込まれます。マネーでは、進行中のゲームはキューブの値(ジャコビールールの有無を問わず)のシングルとして負けとなり、セッションは終了します。マッチに負けることになる持ち時間では、持ち時間を使い切ると、そのプレイヤーがマッチを放棄したことになります。"
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:626
 msgid ""
-"« Mettre en pause » met le Duel en suspens, horloges arrêtées ; il se "
-"reprend au même point. « Annuler le match » le jette, après confirmation "
-": rien n'en est écrit."
-msgstr "「マッチを一時停止」はデュエルを保留にし、時計を止めます。同じところから再開できます。「マッチを取り消す」は確認のあとデュエルを破棄し、何も保存しません。"
+"« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
+"même point. « Annuler le match » le jette, après confirmation : rien n'en"
+" est écrit."
+msgstr ""
+"「⏸ "
+"一時停止」はデュエルを保留にし、時計は止まります。同じ地点から再開します。「マッチを取り消す」は確認のあとにデュエルを破棄します。何も書き込まれません。"
 
-#: ../../source/manuel_entrainement.rst:622
+#: ../../source/manuel_entrainement.rst:629
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1297,13 +1310,13 @@ msgstr ""
 "盤面の外でダブルクリックすると、\\ ``B``\\ "
 "と同じように局面がパイルに載り、または外れます。それを示すのは、盤面の隅のブックマークだけです。"
 
-#: ../../source/manuel_entrainement.rst:625
+#: ../../source/manuel_entrainement.rst:632
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
 msgstr "各判断は、持ち時間の有無にかかわらず所要時間を持ちます。投了にはマッチに記録される所要時間がありません。"
 
-#: ../../source/manuel_entrainement.rst:628
+#: ../../source/manuel_entrainement.rst:635
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1311,6 +1324,85 @@ msgid ""
 msgstr ""
 "終了するとマッチが書き込まれ、その分析が始まり、マッチタブがそのマッチで開きます。コマンドラインでは、``blunderdb duel``\\ "
 "が同じデュエルを操作します（:ref:`cli_duel`\\ を参照）。"
+
+#: ../../source/manuel_entrainement.rst:642
+msgid "Duel en série"
+msgstr "シリーズのデュエル"
+
+#: ../../source/manuel_entrainement.rst:644
+msgid ""
+"Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
+"Duel, mêmes réglages et même position de départ (la position initiale ou "
+"celle du plateau), rejoué partie après partie. Chaque partie est un Duel "
+"ordinaire : avec « Enregistrer le match » coché, elle devient un Match de"
+" la base et son analyse se lance ; sans base ouverte, la série se joue en"
+" mémoire et rien n'en est écrit."
+msgstr ""
+"\\ **繰り返し**\\ "
+"を1回より多くすると、「対局」がシリーズを開始します。同じ設定と同じ開始局面(初期局面または盤面の局面)の同じデュエルを、ゲームごとに繰り返し対局します。各ゲームは通常のデュエルです。「マッチを保存」にチェックがあれば、データベースのマッチとなって解析が始まります。データベースを開いていなければ、シリーズはメモリ上で対局され、何も書き込まれません。"
+
+#: ../../source/manuel_entrainement.rst:651
+msgid ""
+"Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
+"le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
+"remplace « Annuler le match » : après confirmation, la partie en cours "
+"est jetée et le bilan s'affiche."
+msgstr ""
+"シリーズ中、バンドには「ゲーム N / 10」(無限では「∞」)と現在の集計、たとえば「Kevin 2 – Bot "
+"1」が加わります。「シリーズを終了」は「マッチを取り消す」に代わります。確認のあと、進行中のゲームは破棄され、集計が表示されます。"
+
+#: ../../source/manuel_entrainement.rst:655
+msgid ""
+"Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
+"simple, gammon, backgammon ou abandon du match, points), tel que "
+"l'Arbitre le rend. « Partie suivante ▶ » lance la suivante, qui part d"
+"'elle-même au bout de trois secondes ; « Revoir la partie » montre sa "
+"feuille de match et suspend ce départ, comme quitter l'onglet Duel : au "
+"retour, « Partie suivante ▶ » attend le clic."
+msgstr ""
+"ゲームとゲームの間、挿入欄に結果(勝ちか負けか、シングル、ギャモン、バックギャモン、マッチ放棄、ポイント)が審判の返すとおりに表示されます。「次のゲーム"
+" "
+"▶」は次のゲームを開始し、3秒後には自動で始まります。「ゲームを見直す」はそのマッチシートを表示し、デュエルのタブを離れるときと同じようにこの自動開始を保留にします。戻ったときは、「次のゲーム"
+" ▶」はクリックを待ちます。"
+
+#: ../../source/manuel_entrainement.rst:661
+msgid ""
+"La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
+"type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
+"son écart (perte d'équité). Ces deux colonnes viennent de l'analyse du "
+"Match : un lot d'analyse à la fois, qui prend les parties terminées "
+"depuis le précédent et attend qu'une autre analyse en cours finisse ; "
+"chaque ligne se remplit quand le sien se termine, et reste vide pour une "
+"partie non enregistrée. Une analyse annulée ou en échec laisse « — » ; "
+"l'annuler arrête aussi celles qui attendaient."
+msgstr ""
+"\\ **シリーズ**\\ "
+"の一覧には、ゲームごとに番号、勝者、種類とポイント、プレイヤーのエラー数と最悪のエラーおよびその差(エクイティの損失)が表示されます。この2つの列はマッチの解析から得られます。解析は一度に1バッチで、前のバッチ以降に終わったゲームをまとめ、実行中の別の解析があればその終了を待ちます。各行はそのバッチが終わると埋まり、記録されていないゲームでは空のままです。取り消された、または失敗した解析は「—」を残し、取り消すと待機中の解析も止まります。"
+
+#: ../../source/manuel_entrainement.rst:669
+msgid ""
+"À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
+" les points et les gammons de part et d'autre, et l'erreur moyenne : la "
+"perte moyenne par décision du joueur, sur les parties analysées."
+msgstr "シリーズの終了時または終了操作のとき、集計には両者の勝ったゲーム、ポイント、ギャモン、そして平均エラー(解析済みのゲームにおける、プレイヤーの1判断あたりの平均損失)が示されます。"
+
+#: ../../source/manuel_entrainement.rst:672
+msgid ""
+"« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
+"Reprendre », dans le panneau, la rouvre au même point et la série "
+"continue. Arrêter la série à ce moment laisse la partie parmi les Duels "
+"en suspens, où elle se reprend seule."
+msgstr ""
+"「⏸ "
+"一時停止」は、ゲームをシリーズから外さずに保留にします。パネルの「再開」で同じ地点から開き直され、シリーズは続きます。このときシリーズを終了すると、ゲームは「中断中のデュエル」に残り、そこで自動的に再開されます。"
+
+#: ../../source/manuel_entrainement.rst:677
+msgid ""
+"La série est propre au panneau : en ligne de commande, chaque partie se "
+"crée comme un Duel (``blunderdb duel create``)."
+msgstr ""
+"シリーズはパネル固有のものです。コマンドラインでは、各ゲームがデュエルとして作成されます(\\ ``blunderdb duel "
+"create``\\ )。"
 
 #~ msgid "Panneau Données de référence"
 #~ msgstr "参照データパネル"
@@ -1457,3 +1549,22 @@ msgstr ""
 
 #~ msgid "Le Bot répond aussitôt ; ses coups sont rejoués au plateau, lentement."
 #~ msgstr "ボットはすぐに応答し、その手は盤上でゆっくり再生されます。"
+
+#~ msgid ""
+#~ "Le clic droit hors du plateau, ou"
+#~ " sur le plateau hors de son "
+#~ "coup, ouvre le menu du Duel : "
+#~ "mettre la position sur la Pile ou"
+#~ " l'en retirer, abandonner la partie "
+#~ "pour un simple, un gammon ou un"
+#~ " backgammon (à son tour, après "
+#~ "confirmation), abandonner le match, le "
+#~ "mettre en pause, l'annuler. Ce menu "
+#~ "n'offre ni évaluation ni édition."
+#~ msgstr "盤面の外、または自分の手の外の盤面を右クリックすると、デュエルのメニューが開きます。局面をパイルに載せる／外す、シングル、ギャモン、バックギャモンでの投了（自分の手番で、確認のあと）、マッチの放棄、一時停止、取り消しです。このメニューには評価も編集もありません。"
+
+#~ msgid ""
+#~ "Mettre la partie en pause la sort"
+#~ " de la série : reprise, elle se"
+#~ " joue seule."
+#~ msgstr "ゲームを一時停止すると、そのゲームはシリーズから外れます。再開後は単独で対局されます。"

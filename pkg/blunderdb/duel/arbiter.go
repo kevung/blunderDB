@@ -202,19 +202,23 @@ func (g *game) awaiting() *Decision {
 		return nil
 	}
 	n := g.m.Next()
+	var d *Decision
 	switch {
 	case n.Expects == transcript.KindTake:
-		return &Decision{Side: n.Side, Kind: DecideAnswer, Position: n.Position}
+		d = &Decision{Side: n.Side, Kind: DecideAnswer, Position: n.Position}
 	case g.doc.Dice != [2]int{}:
 		pos := n.Position
 		pos.PlayerOnRoll = g.doc.DiceSide
 		pos.Dice = [2]int{max(g.doc.Dice[0], g.doc.Dice[1]), min(g.doc.Dice[0], g.doc.Dice[1])}
 		pos.DecisionType = domain.CheckerAction
-		return &Decision{Side: g.doc.DiceSide, Kind: DecideMove, Position: pos}
+		d = &Decision{Side: g.doc.DiceSide, Kind: DecideMove, Position: pos}
 	case g.m.CubeAvailable():
-		return &Decision{Side: n.Side, Kind: DecideCube, Position: n.Position}
+		d = &Decision{Side: n.Side, Kind: DecideCube, Position: n.Position}
+	default:
+		return nil
 	}
-	return nil
+	d.ResignPoints = g.m.ResignPoints()
+	return d
 }
 
 // roll puts the next roll on the board: the Start's own when it carries one,

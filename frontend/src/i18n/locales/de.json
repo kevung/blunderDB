@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "Auf den Stapel legen",
             "pileOff": "Vom Stapel nehmen",
-            "resignSingle": "Einfaches Spiel aufgeben ({n} Pkt.)",
-            "resignGammon": "Gammon aufgeben ({n} Pkt.)",
-            "resignBackgammon": "Backgammon aufgeben ({n} Pkt.)"
+            "resignSingle": "Die Partie, einfach · {n} Pkt.",
+            "resignGammon": "Die Partie, Gammon · {n} Pkt.",
+            "resignBackgammon": "Die Partie, Backgammon · {n} Pkt.",
+            "forfeitMatch": "Das Match…"
         },
         "board": {
             "doubleQuestion": "Doppeln?",
@@ -3395,7 +3396,51 @@
         "animationSlow": "Langsam",
         "animationHop": "{s} s pro Sprung",
         "summaryMatch": "Match auf {n}",
-        "summaryBot": "Bot {level}"
+        "summaryBot": "Bot {level}",
+        "pile": "Stapel",
+        "resignMenu": "Aufgeben",
+        "resignTitle": "Die Partie zum 1-, 2- oder 3-fachen Dopplerwert, oder das ganze Match",
+        "pauseShort": "Pause",
+        "cancelTitle": "Match verwerfen: nichts davon wird gespeichert",
+        "prompt": {
+            "move": "Ihr Zug: {dice}",
+            "cube": "Sie sind dran: Würfel oder Doppler",
+            "answer": "Der Bot doppelt"
+        },
+        "series": {
+            "repeat": "Wiederholen",
+            "repeatTitle": "Jede Partie beginnt wieder mit derselben Stellung",
+            "repeatMoneyTitle": "Im Geldspiel braucht eine Serie „Nur eine Partie“",
+            "times": "{n}-mal",
+            "loop": "Endlos",
+            "custom": "Andere…",
+            "game": "Partie {n} / {total}",
+            "over": "Serie beendet · {n} Partien",
+            "stop": "Serie beenden",
+            "stopTitle": "Die laufende Partie wird verworfen; die Bilanz bleibt",
+            "stopConfirm": "Serie beenden? Die laufende Partie wird verworfen.",
+            "next": "Nächste Partie",
+            "nextTitle": "Beginnt mit derselben Stellung; startet nach kurzer Wartezeit von selbst",
+            "review": "Partie ansehen",
+            "won": "Partie {n} gewonnen — {kind}, {points} Pkt.",
+            "lost": "Partie {n} verloren — {kind}, {points} Pkt.",
+            "noResult": "Partie {n} ohne Ergebnis",
+            "single": "einfach",
+            "gammon": "Gammon",
+            "backgammon": "Backgammon",
+            "list": "Serie",
+            "errors": "{n} Fehler",
+            "pendingTitle": "Gezählt, sobald die Analyse fertig ist",
+            "unrecordedTitle": "Partie nicht gespeichert: keine Analyse",
+            "unanalysedTitle": "Analyse abgebrochen",
+            "close": "Schließen",
+            "tallyWon": "Gewonnen",
+            "tallyPoints": "Punkte",
+            "tallyGammons": "Gammons",
+            "meanError": "Mittlerer Fehler",
+            "meanErrorTitle": "Mittlerer Verlust pro Entscheidung, über die analysierten Partien",
+            "forfeit": "Match aufgegeben"
+        }
     },
     "mwc7": {
         "name": "MWC-Verlust (7-Punkte-Äq.)",

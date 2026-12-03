@@ -162,6 +162,10 @@ export function FolderWatchStatus() {
   return window['go']['gui']['App']['FolderWatchStatus']();
 }
 
+export function GammonNetBatchRunning() {
+  return window['go']['gui']['App']['GammonNetBatchRunning']();
+}
+
 export function GenerateBearoffQuestion(arg1) {
   return window['go']['gui']['App']['GenerateBearoffQuestion'](arg1);
 }
@@ -460,6 +464,10 @@ export function StartGammonNetBatch(arg1, arg2, arg3) {
 
 export function StartGammonNetMatchBatch(arg1, arg2, arg3, arg4) {
   return window['go']['gui']['App']['StartGammonNetMatchBatch'](arg1, arg2, arg3, arg4);
+}
+
+export function StartGammonNetMatchesBatch(arg1, arg2, arg3, arg4) {
+  return window['go']['gui']['App']['StartGammonNetMatchesBatch'](arg1, arg2, arg3, arg4);
 }
 
 export function StartGammonNetStaleBatch(arg1, arg2, arg3) {

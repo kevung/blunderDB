@@ -1,17 +1,19 @@
 <!--
   DuelPanel — l'onglet Duel (ADR-0072, ADR-0073), sur le patron de l'Entraînement : sans Duel
   ouvert, le formulaire et les Duels en suspens ; avec un Duel, les horloges d'une Cadence, la
-  feuille de match (la vue de la Transcription), la pause et l'arrêt. Les gestes du jeu sont au
-  plateau, et le score y est déjà ; l'empreinte du germe se lit avec l'origine du Match. Le moteur se tait : aucune
-  évaluation n'est montrée tant que le Duel court (règle 9).
+  feuille de match (la vue de la Transcription). La bande porte les joueurs, le match et le score,
+  l'invite, puis la Pile, l'abandon (un seul menu), la pause et l'arrêt : le plateau n'a pas de menu
+  pendant un Duel. En série, la bande compte les parties et le bilan ; entre deux parties, un encart
+  donne le résultat et la suivante. L'empreinte du germe se lit avec l'origine du Match. Le moteur
+  se tait : aucune évaluation n'est montrée tant que le Duel court (règle 9).
 -->
 <script>
-    import { onMount, untrack } from 'svelte';
+    import { onMount, onDestroy, untrack } from 'svelte';
     import { get } from 'svelte/store';
     import { t } from '../i18n';
-    import { duelStore, duelListStore, duelAnimatingStore, duelHoldsBoardStore } from '../stores/duelStore.js';
+    import { duelStore, duelListStore, duelAnimatingStore, duelHoldsBoardStore, duelSeriesStore } from '../stores/duelStore.js';
     import { databasePathStore, libraryChangedStore } from '../stores/databaseStore.js';
-    import { statusBarModeStore } from '../stores/uiStore.js';
+    import { statusBarModeStore, activeTabStore } from '../stores/uiStore.js';
     import { positionStore } from '../stores/positionStore.js';
     import {
         BOT_LEVELS,
@@ -32,9 +34,30 @@
         formFromBoard,
         boardFromForm,
         boardHasDice,
-        boardCubeDecision
+        boardCubeDecision,
+        scoreline
     } from '../services/duel.js';
-    import { loadDuelForm, saveDuelForm, duelOffer, refreshDuels, startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.js';
+    import {
+        loadDuelForm,
+        saveDuelForm,
+        duelOffer,
+        refreshDuels,
+        startDuel,
+        resumeDuel,
+        suspendDuel,
+        confirmForfeitDuel,
+        confirmCancelDuel,
+        resignDuel,
+        nextSeriesGame,
+        reviewSeriesGame,
+        confirmStopSeries,
+        closeSeries,
+        holdSeriesCountdown,
+        resumeSeriesGame
+    } from '../services/duelService.js';
+    import { REPEAT_CHOICES, CUSTOM_REPEAT, MAX_REPEAT, canRepeat, repeatOf, seriesTally, formatLoss } from '../services/duelSeries.js';
+    import { onPileStore, togglePile } from '../services/pileService.js';
+    import ContextMenu from './ContextMenu.svelte';
     import { enterEvalOnDisplayed, exitEvalMode } from '../services/modeMachine.js';
     import TranscriptView from './TranscriptView.svelte';
     import DuelClocks from './DuelClocks.svelte';
@@ -50,17 +73,103 @@
     let human = $derived(humanSide(duel));
     let awaiting = $derived(duel?.awaiting ?? null);
     let mine = $derived(!!awaiting && awaiting.side === human && !$duelAnimatingStore);
+    let series = $derived($duelSeriesStore);
     let players = $derived(duel ? [duel.header?.player1 || $t('duel.player1'), duel.header?.player2 || $t('duel.player2')] : null);
     /** @type {import('../../wailsjs/go/models').duel.LevelInfo[]} */
     let levels = $state([]);
+    // The strip's prompt is short; what to click is the tooltip's.
+    let botTurn = $derived($duelAnimatingStore || (!!awaiting && !mine));
     let hint = $derived.by(() => {
-        if ($duelAnimatingStore || (awaiting && !mine)) return $t('duel.botPlaying');
+        if (botTurn) return $t('duel.botPlaying');
+        if (awaiting?.kind === 'cube') return $t('duel.prompt.cube');
+        if (awaiting?.kind === 'answer') return $t('duel.prompt.answer');
+        if (awaiting?.kind === 'move') {
+            const dice = awaiting.position?.dice ?? [];
+            return dice[0] > 0 ? $t('duel.prompt.move', { dice: `${dice[0]}-${dice[1]}` }) : $t('duel.hint.move');
+        }
+        return '';
+    });
+    let hintHelp = $derived.by(() => {
+        if (botTurn) return '';
         if (awaiting?.kind === 'cube') return $t('duel.hint.cube');
         if (awaiting?.kind === 'answer') return $t('duel.hint.answer');
         if (awaiting?.kind === 'move') return $t('duel.hint.move');
         return '';
     });
-    let hintTitle = $derived([hint, duel?.fingerprint ? $t('duel.fingerprintTitle', { fingerprint: duel.fingerprint }) : ''].filter(Boolean).join('\n') || undefined);
+    let hintTitle = $derived([hint, hintHelp, duel?.fingerprint ? $t('duel.fingerprintTitle', { fingerprint: duel.fingerprint }) : ''].filter(Boolean).join('\n') || undefined);
+    let score = $derived(duel ? scoreline(duel) : null);
+    let matchLine = $derived(
+        score
+            ? [
+                  score.length > 0 ? $t('duel.summaryMatch', { n: score.length }) : $t('duel.moneySession'),
+                  `${score.score[0]}-${score.score[1]}`,
+                  series ? $t('duel.series.game', { n: series.games.length + 1, total: series.total || '∞' }) : ''
+              ]
+                  .filter(Boolean)
+                  .join(' · ')
+            : ''
+    );
+
+    // ── A series ──
+    let tally = $derived(series ? seriesTally(series) : null);
+    /** "Kevin 2 – Bot 1", from the series' players. */
+    let seriesScore = $derived(series && tally ? `${series.names[series.human]} ${tally.won[0]} – ${series.names[1 - series.human]} ${tally.won[1]}` : '');
+    let lastGame = $derived(series?.games.at(-1) ?? null);
+    let customRepeat = $state(false);
+    let repeatValue = $derived(customRepeat || !REPEAT_CHOICES.includes(form.repeat) ? CUSTOM_REPEAT : String(form.repeat));
+
+    /** @param {number} n */
+    function repeatLabel(n) {
+        return n === 0 ? $t('duel.series.loop') : $t('duel.series.times', { n });
+    }
+
+    /** @param {Event} e */
+    function repeatChosen(e) {
+        const v = /** @type {HTMLSelectElement} */ (e.currentTarget).value;
+        customRepeat = v === CUSTOM_REPEAT;
+        if (!customRepeat) form.repeat = Number(v);
+        else if (REPEAT_CHOICES.includes(form.repeat)) form.repeat = 2;
+    }
+
+    /** @type {Record<string, string>} */
+    const RESULT_LABELS = { single: 'duel.series.single', gammon: 'duel.series.gammon', backgammon: 'duel.series.backgammon', forfeit: 'duel.series.forfeit' };
+
+    /** @param {string} result */
+    function kindLabel(result) {
+        return $t(RESULT_LABELS[result] ?? 'duel.series.single');
+    }
+
+    /** @param {any} g a series game */
+    function winnerName(g) {
+        return g.winner < 0 ? '—' : series.names[g.winner];
+    }
+
+    /** @param {any} g */
+    function resultTitle(g) {
+        const key = g.winner < 0 ? 'duel.series.noResult' : g.winner === series.human ? 'duel.series.won' : 'duel.series.lost';
+        return $t(key, { n: g.number, kind: kindLabel(g.result), points: g.points });
+    }
+
+    // ── Abandonner ▾ ──
+    /** @type {{ x: number, y: number } | null} */
+    let resignMenu = $state(null);
+    /** @type {HTMLButtonElement | null} */
+    let resignButton = $state(null);
+    // The points as the Arbiter scores them, the Jacoby rule included; no Decision posed, the
+    // levels themselves, the menu being disabled.
+    let resignItems = $derived([
+        ...[1, 2, 3].map((level) => ({
+            label: $t(level === 1 ? 'duel.menu.resignSingle' : level === 2 ? 'duel.menu.resignGammon' : 'duel.menu.resignBackgammon', { n: awaiting?.resignPoints?.[level - 1] ?? level }),
+            disabled: !mine,
+            onClick: () => resignDuel(/** @type {1|2|3} */ (level))
+        })),
+        { label: $t('duel.menu.forfeitMatch'), separatorBefore: true, onClick: () => confirmForfeitDuel() }
+    ]);
+
+    function openResignMenu() {
+        const r = resignButton?.getBoundingClientRect();
+        resignMenu = r ? { x: r.left, y: r.bottom } : { x: 0, y: 0 };
+    }
     let lengthChoices = Array.from({ length: MAX_MATCH_LENGTH }, (_, i) => i + 1);
 
     // The board, while the launcher starts from it: Eval's scratch board.
@@ -83,8 +192,11 @@
                   ? chosen.preset
                       ? $t(PRESET_LABELS[chosen.name] ?? chosen.name)
                       : chosen.name
-                  : $t('duel.noCadence')
-        ].join(' · ')
+                  : $t('duel.noCadence'),
+            repeatOf(form) === 1 ? '' : repeatOf(form) === 0 ? '×∞' : `×${repeatOf(form)}`
+        ]
+            .filter(Boolean)
+            .join(' · ')
     );
 
     // Another library brought forward: its Duels, not the previous one's.
@@ -93,9 +205,16 @@
         if ($libraryChangedStore !== libraryAtMount) refreshDuels();
     });
 
+    // The next game of a series never starts behind the player's back: leaving the tab, or the
+    // panel going, holds the countdown; « Partie suivante » waits on the return.
+    onDestroy(() => holdSeriesCountdown());
+    $effect(() => {
+        if ($activeTabStore !== 'duel') untrack(() => holdSeriesCountdown());
+    });
+
     onMount(async () => {
         refreshDuels();
-        form = await loadDuelForm();
+        form = normalizeForm(await loadDuelForm());
         loaded = true;
         const offer = await duelOffer();
         cadences = offer?.cadences ?? [];
@@ -174,19 +293,33 @@
 
 <div class="duel-panel" data-testid="duel-panel">
     {#if duel}
-        <!-- Les gestes du jeu sont au plateau ; la bande dit ce qui est attendu et porte l'arrêt. -->
+        <!-- Tout geste hors du coup est dans la bande : le plateau n'a pas de menu pendant un Duel. -->
         <PanelHeader title={players ? `${players[0]} – ${players[1]}` : $t('tabbedPanel.duel')}>
+            <span class="match" data-testid="duel-match">{matchLine}</span>
+            {#if series}<span class="match" data-testid="duel-series-score">{seriesScore}</span>{/if}
             <!-- Published before the first roll (ADR-0072 rule 8): the seed revealed with the Match must hash back to it; shown as a tooltip only. -->
             <!-- The strip may cut the hint short: its tooltip gives it whole, with the fingerprint. -->
             <span class="prompt" data-testid="duel-hint" title={hintTitle}>{hint}</span>
             {#snippet actions()}
                 <span class="gestures">
-                    <button type="button" class="danger" onclick={confirmForfeitDuel}>{$t('duel.forfeit')}</button>
-                    <button type="button" onclick={suspendDuel}>{$t('duel.pause')}</button>
-                    <button type="button" class="danger" onclick={confirmCancelDuel}>{$t('duel.cancel')}</button>
+                    <button type="button" onclick={() => togglePile()} title={$t($onPileStore ? 'duel.menu.pileOff' : 'duel.menu.pileOn')} data-testid="duel-pile"
+                        ><span aria-hidden="true">{$onPileStore ? '★' : '☆'}</span> {$t('duel.pile')}</button
+                    >
+                    <button type="button" bind:this={resignButton} onclick={openResignMenu} aria-haspopup="menu" title={$t('duel.resignTitle')} data-testid="duel-resign"
+                        >{$t('duel.resignMenu')} ▾</button
+                    >
+                    <button type="button" onclick={suspendDuel} title={$t('duel.pause')} data-testid="duel-pause"><span aria-hidden="true">⏸</span> {$t('duel.pauseShort')}</button>
+                    {#if series}
+                        <button type="button" class="quiet" onclick={confirmStopSeries} title={$t('duel.series.stopTitle')} data-testid="duel-series-stop">{$t('duel.series.stop')}</button>
+                    {:else}
+                        <button type="button" class="quiet" onclick={confirmCancelDuel} title={$t('duel.cancelTitle')} data-testid="duel-cancel">{$t('duel.cancel')}</button>
+                    {/if}
                 </span>
             {/snippet}
         </PanelHeader>
+        {#if resignMenu}
+            <ContextMenu x={resignMenu.x} y={resignMenu.y} items={resignItems} onClose={() => (resignMenu = null)} returnFocus={resignButton} testid="duel-resign-menu" />
+        {/if}
 
         <div class="body">
             {#if duel.clock}
@@ -195,6 +328,80 @@
                 </div>
             {/if}
             <TranscriptView annotated={open.sheet} {players} />
+        </div>
+    {:else if series}
+        <PanelHeader title={`${series.names[0]} – ${series.names[1]}`}>
+            <span class="match">{series.done ? $t('duel.series.over', { n: series.games.length }) : $t('duel.series.game', { n: series.games.length, total: series.total || '∞' })}</span>
+            <span class="match" data-testid="duel-series-score">{seriesScore}</span>
+            {#snippet actions()}
+                <span class="gestures">
+                    {#if series.done}
+                        <button type="button" onclick={closeSeries} data-testid="duel-series-close">{$t('duel.series.close')}</button>
+                    {:else}
+                        <button type="button" class="quiet" onclick={confirmStopSeries} title={$t('duel.series.stopTitle')} data-testid="duel-series-stop">{$t('duel.series.stop')}</button>
+                    {/if}
+                </span>
+            {/snippet}
+        </PanelHeader>
+
+        <div class="body series" data-testid="duel-series">
+            {#if series.done}
+                <!-- Le bilan de la série. -->
+                <dl class="tally" data-testid="duel-series-tally">
+                    <div>
+                        <dt>{$t('duel.series.tallyWon')}</dt>
+                        <dd>{tally?.won[0]} / {tally?.played}</dd>
+                    </div>
+                    <div>
+                        <dt>{$t('duel.series.tallyPoints')}</dt>
+                        <dd>{tally?.points[0]} – {tally?.points[1]}</dd>
+                    </div>
+                    <div>
+                        <dt>{$t('duel.series.tallyGammons')}</dt>
+                        <dd>{tally?.gammons[0]} – {tally?.gammons[1]}</dd>
+                    </div>
+                    <div title={$t('duel.series.meanErrorTitle')}>
+                        <dt>{$t('duel.series.meanError')}</dt>
+                        <dd>{tally?.meanError == null ? '—' : formatLoss(tally.meanError)}</dd>
+                    </div>
+                </dl>
+            {:else if series.suspendedId}
+                <div class="interlude" data-testid="duel-series-suspended">
+                    <span>{$t('duel.series.game', { n: series.games.length + 1, total: series.total || '∞' })}</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="launch" onclick={resumeSeriesGame} data-testid="duel-series-resume">{$t('duel.resume')} <span aria-hidden="true">▶</span></button>
+                </div>
+            {:else if lastGame}
+                <div class="interlude" data-testid="duel-series-interlude">
+                    <strong class:lost={lastGame.winner !== series.human}>{resultTitle(lastGame)}</strong>
+                    <span class="spacer"></span>
+                    <button type="button" class="launch" onclick={nextSeriesGame} title={$t('duel.series.nextTitle')} data-testid="duel-series-next"
+                        >{$t('duel.series.next')} <span aria-hidden="true">▶</span>{#if series.countdown > 0}<span class="countdown"> {series.countdown}</span>{/if}</button
+                    >
+                    <button type="button" onclick={reviewSeriesGame} aria-pressed={!!series.reviewing} data-testid="duel-series-review">{$t('duel.series.review')}</button>
+                </div>
+            {/if}
+            {#if series.reviewing && lastGame?.sheet}
+                <TranscriptView annotated={lastGame.sheet} players={series.names} />
+            {/if}
+            <section class="series-list">
+                <h3>{$t('duel.series.list')}</h3>
+                <table data-testid="duel-series-list">
+                    <tbody>
+                        {#each series.games as g (g.number)}
+                            <tr>
+                                <td class="num">{g.number}</td>
+                                <td>{winnerName(g)}</td>
+                                <td>{g.winner < 0 ? '—' : `${kindLabel(g.result)}, ${g.points}`}</td>
+                                <td title={g.errors === null ? $t(g.unanalysed ? 'duel.series.unanalysedTitle' : g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}
+                                    >{g.errors !== null ? $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) }) : g.unanalysed ? '—' : '…'}</td
+                                >
+                                <td class="worst">{g.worst ? `${g.worst.notation} (${formatLoss(g.worst.loss)})` : ''}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </section>
         </div>
     {:else}
         <PanelHeader title={$t('tabbedPanel.duel')}>
@@ -250,6 +457,18 @@
                             {/each}
                         </div>
                         <label class="field"><input type="checkbox" bind:checked={form.singleGame} data-testid="duel-single-game" /> {$t('duel.singleGame')}</label>
+                        <div class="row" title={canRepeat(form) ? $t('duel.series.repeatTitle') : $t('duel.series.repeatMoneyTitle')}>
+                            <label class="field"
+                                >{$t('duel.series.repeat')}
+                                <select value={repeatValue} onchange={repeatChosen} disabled={!canRepeat(form)} data-testid="duel-repeat">
+                                    {#each REPEAT_CHOICES as n (n)}<option value={String(n)}>{repeatLabel(n)}</option>{/each}
+                                    <option value={CUSTOM_REPEAT}>{$t('duel.series.custom')}</option>
+                                </select>
+                            </label>
+                            {#if repeatValue === CUSTOM_REPEAT && canRepeat(form)}
+                                <input type="number" min="2" max={MAX_REPEAT} step="1" bind:value={form.repeat} aria-label={$t('duel.series.repeat')} data-testid="duel-repeat-count" />
+                            {/if}
+                        </div>
                     </fieldset>
 
                     <fieldset class="col">
@@ -466,11 +685,13 @@
 
     .hint,
     .summary,
+    .match,
     .prompt {
         color: var(--color-text-muted);
     }
 
     .summary,
+    .match,
     .prompt {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -502,11 +723,81 @@
         padding: 2px var(--space-3, 12px);
         background: var(--color-primary);
         border-color: var(--color-primary);
-        color: white;
+        color: var(--color-on-primary);
     }
 
     button.danger {
         color: var(--color-danger);
+    }
+
+    /* Stopping is out of the way, at the end of the strip: no border, muted. */
+    button.quiet {
+        margin-inline-start: var(--space-3);
+        border-color: transparent;
+        background: transparent;
+        color: var(--color-text-muted);
+    }
+
+    button.quiet:hover {
+        color: var(--color-danger);
+    }
+
+    .interlude {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2);
+        margin-top: var(--space-2);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background: var(--color-surface-alt);
+    }
+
+    .interlude .lost {
+        color: var(--color-danger);
+    }
+
+    .countdown {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tally {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin: var(--space-2) 0 0;
+    }
+
+    .tally dt {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-small);
+    }
+
+    .tally dd {
+        margin: 0;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .series-list table {
+        border-collapse: collapse;
+        margin-top: var(--space-1);
+    }
+
+    .series-list td {
+        padding: 1px var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        white-space: nowrap;
+    }
+
+    .series-list td.num {
+        color: var(--color-text-muted);
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .series-list td.worst {
+        color: var(--color-text-muted);
     }
 
     button:disabled {

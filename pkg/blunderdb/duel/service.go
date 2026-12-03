@@ -188,6 +188,19 @@ type Ending struct {
 	Forfeited int `json:"forfeited,omitempty"`
 	// OverTime is the player (1 or 2) whose reserve ran out first, 0 none.
 	OverTime int `json:"overTime,omitempty"`
+	// Winner is the Side (0 or 1) that won the Duel, -1 when no game was
+	// finished; Result how (ResultSingle, ResultGammon, ResultBackgammon of
+	// its last game, or ResultForfeit), Points the points Winner took. Set
+	// whether the Match is written or thrown away.
+	Winner int    `json:"winner"`
+	Result string `json:"result,omitempty"`
+	Points int    `json:"points"`
+}
+
+// withOutcome fills the Ending's result from the state it ends.
+func (st *State) withOutcome(e *Ending) *Ending {
+	e.Winner, e.Result, e.Points = outcome(st.Games, st.Actions, st.Sheet.Actions)
+	return e
 }
 
 // Summary is a Duel as a list shows it, open or in suspense.
@@ -520,6 +533,17 @@ func (s *Service) Forfeit(ctx context.Context, scope string, id, revision int64,
 // alone.
 func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *game, keep bool) (*State, error) {
 	parts := g.parts()
+	forfeited := g.forfeitedBy()
+	// Losing on time loses the match: the player out of time gives it up, so
+	// the Match is written won with its final score, never short of its
+	// length, and a Duel thrown away names the same winner. A money session
+	// has no match to give and ends as it stands.
+	if g.timeLost() && g.doc.Header.MatchLength > 0 && !g.finished() && len(parts.Games) > 0 {
+		if err := g.forfeit(g.doc.Clock.OverTime - 1); err != nil {
+			return nil, err
+		}
+		parts = g.parts()
+	}
 	// Over time before anything was played leaves no Match to write.
 	if keep && len(parts.Games) == 0 && g.timeLost() {
 		keep = false
@@ -529,7 +553,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 			return nil, err
 		}
 		st := state(row, g)
-		st.Ended, st.Awaiting = &Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: g.forfeitedBy()}, nil
+		st.Ended, st.Awaiting = st.withOutcome(&Ending{Discarded: true, OverTime: g.doc.Clock.OverTime, Forfeited: forfeited}), nil
 		return st, nil
 	}
 
@@ -537,16 +561,6 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	// which writes no Move.
 	if len(parts.Games) == 0 {
 		return nil, fmt.Errorf("duel %d: nothing played to keep: %w", row.ID, storage.ErrInvalid)
-	}
-	forfeited := g.forfeitedBy()
-	// Losing on time loses the match: the player out of time gives it up, so
-	// the Match is written won with its final score, never short of its
-	// length. A money session has no match to give and ends as it stands.
-	if g.timeLost() && g.doc.Header.MatchLength > 0 && !g.finished() {
-		if err := g.forfeit(g.doc.Clock.OverTime - 1); err != nil {
-			return nil, err
-		}
-		parts = g.parts()
 	}
 	header := *parts.Match
 	header.MatchHash, header.CanonicalHash = transcription.MatchHashes(parts)
@@ -601,7 +615,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	}
 	st := state(row, g)
 	st.Awaiting = nil
-	st.Ended = &Ending{MatchID: res.MatchID, DiceSeed: g.seed, OverTime: origin.OverTime, Forfeited: forfeited}
+	st.Ended = st.withOutcome(&Ending{MatchID: res.MatchID, DiceSeed: g.seed, OverTime: origin.OverTime, Forfeited: forfeited})
 	return st, nil
 }
 

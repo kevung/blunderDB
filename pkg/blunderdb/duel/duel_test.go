@@ -169,6 +169,10 @@ func TestDuelEndsIntoAMatch(t *testing.T) {
 	if s.Ended.MatchID == 0 || s.Ended.Discarded {
 		t.Fatalf("Ended = %+v, want a Match", s.Ended)
 	}
+	if e := s.Ended; (e.Winner != domain.Black && e.Winner != domain.White) || e.Points != s.Score[e.Winner] || e.Points == 0 ||
+		(e.Result != ResultSingle && e.Result != ResultGammon && e.Result != ResultBackgammon) {
+		t.Errorf("Ended = %+v, score %v: the winner, its points and the kind of its game", e, s.Score)
+	}
 	if fp, _ := Fingerprint(s.Ended.DiceSeed); fp != fingerprint {
 		t.Errorf("the revealed seed does not match the fingerprint published at creation")
 	}
@@ -506,6 +510,9 @@ func TestDuelForfeit(t *testing.T) {
 	if out.Score != [2]int{0, 5} {
 		t.Errorf("score after a forfeit = %v, want 0-5", out.Score)
 	}
+	if e := out.Ended; e.Winner != domain.White || e.Result != ResultForfeit || e.Points != 5 {
+		t.Errorf("Ended = %+v; player 2 wins 5 points by forfeit, never a single", e)
+	}
 	games, err := gamesOf(st, out.Ended.MatchID)
 	if err != nil || len(games) != 1 || games[0].Winner != domain.WinnerPlayer2 || games[0].PointsWon != 5 {
 		t.Errorf("games = %+v, %v; player 2 wins the game for the match", games, err)
@@ -549,5 +556,78 @@ func TestDuelForfeitMoney(t *testing.T) {
 		if err != nil || len(games) != 1 || games[0].Winner != domain.WinnerPlayer2 || int(games[0].PointsWon) != tc.want {
 			t.Errorf("jacoby %v: games = %+v, %v; want player 2 for %d", tc.jacoby, games, err, tc.want)
 		}
+	}
+}
+
+// TestDuelResignUnderJacoby: at money play under the Jacoby rule, the cube in
+// the centre, a gammon resigned is scored and shown as a single for 1 point,
+// as one played out; the Decision names those points before the resignation,
+// so clients show what the Arbiter will score.
+func TestDuelResignUnderJacoby(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name   string
+		set    Settings
+		points [3]int
+		result string
+	}{
+		{"money, Jacoby", Settings{Jacoby: true}, [3]int{1, 1, 1}, ResultSingle},
+		{"a match", Settings{MatchLength: 7}, [3]int{1, 2, 3}, ""},
+	} {
+		st := newStore(t)
+		svc := newService(t, st, 4)
+		tc.set.Sides = [2]SideSpec{external("A"), external("B")}
+		s, err := svc.Create(ctx, "", tc.set)
+		if err != nil {
+			t.Fatalf("%s: Create: %v", tc.name, err)
+		}
+		for range 2 {
+			if s, err = svc.Play(ctx, "", s.ID, s.Revision, answer(*s.Awaiting)); err != nil {
+				t.Fatalf("%s: Play: %v", tc.name, err)
+			}
+		}
+		if s.Awaiting == nil || s.Awaiting.ResignPoints != tc.points {
+			t.Fatalf("%s: awaiting %+v; want resign points %v", tc.name, s.Awaiting, tc.points)
+		}
+		if tc.set.MatchLength > 0 {
+			continue
+		}
+		loser := s.Awaiting.Side
+		if s, err = svc.Play(ctx, "", s.ID, s.Revision, Play{Side: loser, Kind: PlayResign, Level: 2}); err != nil {
+			t.Fatalf("%s: resign: %v", tc.name, err)
+		}
+		if s, err = svc.Stop(ctx, "", s.ID, s.Revision, true); err != nil || s.Ended == nil {
+			t.Fatalf("%s: Stop: %+v, %v", tc.name, s, err)
+		}
+		if e := s.Ended; e.Winner != 1-loser || e.Result != tc.result || e.Points != tc.points[1] {
+			t.Errorf("%s: Ended = %+v; want side %d, %q for %d", tc.name, e, 1-loser, tc.result, tc.points[1])
+		}
+	}
+}
+
+// TestLoseOnTimeDiscarded: the same loss on time ends with the same winner
+// whether the Duel's Match is written or thrown away.
+func TestLoseOnTimeDiscarded(t *testing.T) {
+	ctx := context.Background()
+	var winners [2]int
+	for i, discard := range []bool{false, true} {
+		st := newStore(t)
+		c := newClock()
+		svc := clockedService(t, st, c)
+		cad := Cadence{Reserve: 10, Delay: 2, TimeOut: TimeLoseMatch}
+		s, err := svc.Create(ctx, "", Settings{MatchLength: 5, Cadence: &cad, DiscardAtEnd: discard, Sides: [2]SideSpec{external("A"), external("B")}})
+		if err != nil {
+			t.Fatalf("Create: %v", err)
+		}
+		s = playAfter(t, svc, c, s, 3, answer(*s.Awaiting))
+		late := s.Awaiting.Side
+		end := playAfter(t, svc, c, s, 13, answer(*s.Awaiting))
+		if end.Ended == nil || end.Ended.Discarded != discard || end.Ended.Winner != 1-late || end.Ended.Points != 5 {
+			t.Fatalf("discard %v: ended %+v; want side %d the winner for 5", discard, end.Ended, 1-late)
+		}
+		winners[i] = end.Ended.Winner
+	}
+	if winners[0] != winners[1] {
+		t.Errorf("winners %v: kept or discarded, the same", winners)
 	}
 }

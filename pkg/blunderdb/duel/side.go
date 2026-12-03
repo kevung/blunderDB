@@ -34,6 +34,9 @@ type Decision struct {
 	// a Cadence starts the Side's clock from (ADR-0073). On a resumed Duel it
 	// is the instant of the resumption, the clocks having stood still.
 	Since time.Time `json:"since"`
+	// ResignPoints is what resigning a single, a gammon or a backgammon would
+	// give the opponent, as the Arbiter scores it: clients show it as is.
+	ResignPoints [3]int `json:"resignPoints"`
 }
 
 // PlayKind is what a Side does.

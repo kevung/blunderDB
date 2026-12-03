@@ -3370,9 +3370,10 @@
         "menu": {
             "pileOn": "Προσθήκη στη στοίβα",
             "pileOff": "Αφαίρεση από τη στοίβα",
-            "resignSingle": "Παραίτηση από απλή παρτίδα ({n} π.)",
-            "resignGammon": "Παραίτηση με gammon ({n} π.)",
-            "resignBackgammon": "Παραίτηση με backgammon ({n} π.)"
+            "resignSingle": "Η παρτίδα, απλή · {n} π.",
+            "resignGammon": "Η παρτίδα, gammon · {n} π.",
+            "resignBackgammon": "Η παρτίδα, backgammon · {n} π.",
+            "forfeitMatch": "Το ματς…"
         },
         "board": {
             "doubleQuestion": "Διπλασιασμός;",
@@ -3395,7 +3396,51 @@
         "animationSlow": "Αργή",
         "animationHop": "{s} δ ανά άλμα",
         "summaryMatch": "Αγώνας στους {n}",
-        "summaryBot": "Bot {level}"
+        "summaryBot": "Bot {level}",
+        "pile": "Στοίβα",
+        "resignMenu": "Εγκατάλειψη",
+        "resignTitle": "Η παρτίδα, 1, 2 ή 3 φορές τον κύβο, ή ολόκληρο το ματς",
+        "pauseShort": "Παύση",
+        "cancelTitle": "Απόρριψη του ματς: τίποτα δεν καταγράφεται",
+        "prompt": {
+            "move": "Η σειρά σας: {dice}",
+            "cube": "Η σειρά σας: ζάρια ή κύβος",
+            "answer": "Το Bot διπλασιάζει"
+        },
+        "series": {
+            "repeat": "Επανάληψη",
+            "repeatTitle": "Κάθε παρτίδα ξεκινά από την ίδια θέση",
+            "repeatMoneyTitle": "Σε χρήματα, η σειρά απαιτεί «Μία μόνο παρτίδα»",
+            "times": "{n} φορές",
+            "loop": "Συνεχώς",
+            "custom": "Άλλο…",
+            "game": "παρτίδα {n} / {total}",
+            "over": "τέλος σειράς · {n} παρτίδες",
+            "stop": "Διακοπή σειράς",
+            "stopTitle": "Η τρέχουσα παρτίδα απορρίπτεται· ο απολογισμός μένει",
+            "stopConfirm": "Διακοπή της σειράς; Η τρέχουσα παρτίδα απορρίπτεται.",
+            "next": "Επόμενη παρτίδα",
+            "nextTitle": "Ξεκινά από την ίδια θέση· αυτόματα μετά από λίγο",
+            "review": "Επισκόπηση παρτίδας",
+            "won": "Παρτίδα {n} κερδισμένη — {kind}, {points} π.",
+            "lost": "Παρτίδα {n} χαμένη — {kind}, {points} π.",
+            "noResult": "Παρτίδα {n} χωρίς αποτέλεσμα",
+            "single": "απλή",
+            "gammon": "gammon",
+            "backgammon": "backgammon",
+            "list": "Σειρά",
+            "errors": "{n} λάθη",
+            "pendingTitle": "Μετρώνται μόλις τελειώσει η ανάλυση",
+            "unrecordedTitle": "Παρτίδα μη καταγεγραμμένη: χωρίς ανάλυση",
+            "unanalysedTitle": "Η ανάλυση διακόπηκε",
+            "close": "Κλείσιμο",
+            "tallyWon": "Νίκες",
+            "tallyPoints": "Πόντοι",
+            "tallyGammons": "Gammon",
+            "meanError": "Μέσο λάθος",
+            "meanErrorTitle": "Μέση απώλεια ανά απόφαση, στις αναλυμένες παρτίδες",
+            "forfeit": "εγκατάλειψη ματς"
+        }
     },
     "mwc7": {
         "name": "Απώλεια MWC (ισοδ. 7 πόντων)",
