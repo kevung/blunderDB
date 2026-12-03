@@ -290,6 +290,13 @@ func (s *Storage) Migrate(ctx context.Context) error {
 	if err := setDatabaseVersion(ctx, conn); err != nil {
 		return err
 	}
+	// A new database holds no position labelled by older rules: without the
+	// key, its first BackfillDeferred would relabel every row it gained since.
+	if fresh {
+		if err := sqlshared.FinishGameTypeRules(ctx, shared{conn}); err != nil {
+			return err
+		}
+	}
 	return sqlshared.RaiseReaderFloor(ctx, shared{conn})
 }
 

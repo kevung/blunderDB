@@ -45,6 +45,11 @@ func CountPositions(ctx context.Context, db Execer) (int, error) {
 // returns the last id read (0 once no row is left) and how many rows changed.
 // Every tenant's rows are read: a label depends on its row alone, so the
 // caller must be able to see them all.
+//
+// A lot that changes rows drops every match statistic in the same
+// transaction, since the plan of play is one of their dimensions: a pass
+// interrupted after it leaves no statistic computed under the older plans,
+// and the pass that resumes it finds nothing left to change.
 func ReclassifyGameTypeLot(ctx context.Context, db Execer, after int64) (last int64, changed int, err error) {
 	type todoRow struct {
 		id    int64
@@ -93,6 +98,9 @@ func ReclassifyGameTypeLot(ctx context.Context, db Execer, after int64) (last in
 				return fmt.Errorf("position %d: %w", r.id, err)
 			}
 		}
+		if _, err := tx.Exec(ctx, `DELETE FROM match_stats`); err != nil {
+			return fmt.Errorf("invalidate match stats: %w", err)
+		}
 		return nil
 	})
 	if err != nil {
@@ -102,17 +110,10 @@ func ReclassifyGameTypeLot(ctx context.Context, db Execer, after int64) (last in
 }
 
 // FinishGameTypeRules records that every row now carries this binary's
-// labels, and drops the match statistics when some changed, since the plan of
-// play is one of their dimensions (the next reader or fill recomputes them).
-func FinishGameTypeRules(ctx context.Context, db Execer, changed bool) error {
-	return db.Transact(ctx, func(tx Execer) error {
-		if changed {
-			if _, err := tx.Exec(ctx, `DELETE FROM match_stats`); err != nil {
-				return errf(tx, "invalidate match stats", err)
-			}
-		}
-		return recordGameTypeRules(ctx, tx)
-	})
+// labels. The statistics they invalidated were dropped by the lots that
+// changed them (ReclassifyGameTypeLot).
+func FinishGameTypeRules(ctx context.Context, db Execer) error {
+	return recordGameTypeRules(ctx, db)
 }
 
 // recordGameTypeRules writes this binary's rules as the ones the stored
@@ -161,5 +162,5 @@ func ReclassifyStaleGameTypes(ctx context.Context, db Execer, progress func(done
 		}
 		after = last
 	}
-	return changed, FinishGameTypeRules(ctx, db, changed > 0)
+	return changed, FinishGameTypeRules(ctx, db)
 }

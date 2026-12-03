@@ -10,12 +10,10 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 )
 
-// gameTypeLotTables and gameTypeFinishTables are the tables the plan-of-play relabelling reads or
-// writes: the positions, then the match statistics it invalidates.
-var (
-	gameTypeLotTables    = []string{"position"}
-	gameTypeFinishTables = []string{"match_stats", "match_stats_cell"}
-)
+// gameTypeLotTables are the tables a lot of the plan-of-play relabelling
+// reads or writes: the positions, and the match statistics a lot that changes
+// rows drops in the same transaction.
+var gameTypeLotTables = []string{"position", "match_stats", "match_stats_cell"}
 
 // errGameTypesHidden reports that the relabelling role cannot see every
 // tenant's rows: the metadata row is shared by the tenants, so recording the
@@ -82,11 +80,11 @@ func (s *Storage) ReclassifyStaleGameTypes(ctx context.Context, progress func(do
 	}
 	// The rules are recorded only inside a transaction that sees every row:
 	// checked after the commit, a blind role would already have written them.
-	_, err = inUnforcedTxSeeing(ctx, conn, gameTypeFinishTables, func(tx pgx.Tx, complete bool) error {
+	_, err = inUnforcedTxSeeing(ctx, conn, gameTypeLotTables, func(tx pgx.Tx, complete bool) error {
 		if !complete {
 			return errGameTypesHidden
 		}
-		return sqlshared.FinishGameTypeRules(ctx, shared{tx}, changed > 0)
+		return sqlshared.FinishGameTypeRules(ctx, shared{tx})
 	})
 	return changed, err
 }

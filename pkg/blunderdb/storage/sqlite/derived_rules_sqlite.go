@@ -35,6 +35,6 @@ func (s *Storage) ReclassifyGameTypeLot(ctx context.Context, after int64) (int64
 }
 
 // FinishGameTypeRules closes a lot-by-lot pass (sqlshared.FinishGameTypeRules).
-func (s *Storage) FinishGameTypeRules(ctx context.Context, changed bool) error {
-	return sqlshared.FinishGameTypeRules(ctx, s.shared(), changed)
+func (s *Storage) FinishGameTypeRules(ctx context.Context) error {
+	return sqlshared.FinishGameTypeRules(ctx, s.shared())
 }

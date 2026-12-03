@@ -19,7 +19,7 @@ type gameTypeRelabeller interface {
 	GameTypesStale(ctx context.Context) (bool, error)
 	CountPositions(ctx context.Context) (int, error)
 	ReclassifyGameTypeLot(ctx context.Context, after int64) (int64, int, error)
-	FinishGameTypeRules(ctx context.Context, changed bool) error
+	FinishGameTypeRules(ctx context.Context) error
 }
 
 // gameTypesStale reports whether the open, writable library needs its plans
@@ -69,7 +69,7 @@ func (d *Database) relabelGameTypeLots(ctx context.Context, keep func() bool, pr
 		}
 		last, n, err := r.ReclassifyGameTypeLot(ctx, after)
 		if err == nil && last == 0 {
-			err = r.FinishGameTypeRules(ctx, changed > 0)
+			err = r.FinishGameTypeRules(ctx)
 			d.mu.RUnlock()
 			return changed, err
 		}

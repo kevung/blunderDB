@@ -1,6 +1,8 @@
 package database
 
 import (
+	"context"
+	"errors"
 	"path/filepath"
 	"testing"
 
@@ -119,4 +121,38 @@ func TestRepair_RecordsCurrentRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertCurrentGameTypes(t, d)
+}
+
+func countMatchStats(t *testing.T, d *Database) int {
+	t.Helper()
+	var n int
+	if err := d.db.QueryRow(`SELECT COUNT(*) FROM match_stats`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// TestRelabel_InterruptedPassStillDropsStats: a pass stopped after a lot has
+// relabelled rows, then run again to its end, finds nothing left to change;
+// the statistics computed under the older plans must not survive it.
+func TestRelabel_InterruptedPassStillDropsStats(t *testing.T) {
+	d := libraryLabelledByOlderRules(t, "interrupted.db")
+	if _, err := d.db.Exec(`INSERT OR IGNORE INTO match_stats (match_id, seat) SELECT id, 1 FROM match`); err != nil {
+		t.Fatal(err)
+	}
+	if countMatchStats(t, d) == 0 {
+		t.Fatal("fixture holds no match statistics")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if _, err := d.relabelGameTypeLots(ctx, nil, func(int, int) { cancel() }); !errors.Is(err, context.Canceled) {
+		t.Fatalf("interrupted pass ended with %v, want context.Canceled", err)
+	}
+	if n, err := RelabelStaleGameTypes(d); err != nil || n != 0 {
+		t.Fatalf("resumed pass relabelled %d (%v); want nothing left", n, err)
+	}
+	assertCurrentGameTypes(t, d)
+	if n := countMatchStats(t, d); n != 0 {
+		t.Fatalf("%d match statistics row(s) still computed under the older plans", n)
+	}
 }

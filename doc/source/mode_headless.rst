@@ -2461,6 +2461,12 @@ reste en place dans les deux cas.
   sans un mot, et l'isolation redevient celle du code applicatif seul. Ce même
   rôle doit en revanche posséder les tables, puisque c'est lui qui exécute les
   ``ALTER TABLE`` et les ``CREATE POLICY``.
+* **Le ré-étiquetage des plans de jeu exige un rôle qui voit toutes les
+  lignes** : quand une version change les règles qui classent les positions par
+  plan de jeu, le démon ré-étiquette au démarrage les positions de tous les
+  tenants. Un rôle qui ne possède pas les tables et n'a pas ``BYPASSRLS`` n'en
+  voit aucune : le ré-étiquetage n'aboutit pas, les positions gardent leurs
+  anciens plans, et le démon journalise l'échec à chaque démarrage.
 * **Sur une base déjà peuplée, il n'y a rien à migrer** : la pose des politiques
   est du DDL idempotent, rejoué à chaque démarrage après la migration de schéma.
   Aucune donnée n'est déplacée, aucune ligne réécrite ; activer ou retirer
