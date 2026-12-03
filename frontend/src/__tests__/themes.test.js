@@ -304,3 +304,24 @@ describe("pastilles de régime de l'évaluation et ligne du coup joué", () => {
         });
     }
 });
+
+describe('feuille de match : ligne de videau et résultat de partie', () => {
+    for (const [name, theme] of Object.entries(THEMES)) {
+        const ui = theme.ui;
+        // Miroir de `.cube-row`, `.cube-action` et `.game-result` de MatchSheet.
+        test(`${name} : texte et action de videau tiennent 4,5:1 sur le lavis d'avertissement`, () => {
+            for (const share of [12, 20]) {
+                const ground = mix(ui['--color-warning'], share, ui['--color-surface']);
+                expect(contrast(ui['--color-text'], ground), `${name} texte sur ${share} %`).toBeGreaterThanOrEqual(4.5);
+                const action = mix(ui['--color-warning'], 65, ui['--color-text']);
+                expect(contrast(action, ground), `${name} action sur ${share} %`).toBeGreaterThanOrEqual(4.5);
+            }
+        });
+        test(`${name} : le résultat de partie tient 4,5:1 sur la surface et la ligne alternée`, () => {
+            const ink = mix(ui['--color-success'], 60, ui['--color-text']);
+            for (const ground of [ui['--color-surface'], ui['--color-surface-alt'], ui['--color-chrome']]) {
+                expect(contrast(ink, ground), `${name} sur ${ground}`).toBeGreaterThanOrEqual(4.5);
+            }
+        });
+    }
+});

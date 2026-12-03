@@ -306,8 +306,7 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
 3. **Stats** — `stats/charts/palette.js` (lit les jetons à l'exécution : un canvas ne lit pas
    `var()`), `gradeBands.js`, `StatsErrorsTab`, `StatsTrainingTab`, `StatsProgressionTab`,
    `StatsBreakdownsTab`, `utils/canvasTable.js`.
-4. **Matchs** — `MatchSheet`, `MatchInfoBar`, `MatchChart` (infobulle), impressions
-   (`MatchPrintModal`, `PositionPrintModal`, qui devraient forcer Imprimable).
+4. **Matchs** — fait : `MatchSheet` (ligne de videau : lavis de `--color-warning` ; résultat de partie : `--color-success`), `MatchInfoBar` (le disque est un pion : palette du plateau, contour `border`), `MatchChart` (infobulle déjà sur `--color-tooltip`), `MatchPrintModal` et `PositionPrintModal` (le PDF est dessiné par le moteur Go, sans lien avec le thème de l'écran : il est déjà celui de l'impression).
 5. **Entraînement** — `AnkiPanel`, `TrainingPanel`, `ResignLevelModal`.
 6. **Transcription et vidéo** — `TranscriptionTheatre`, `TranscriptionModeBadge`, `VideoStage`,
    `VideoPane`, `VideoDock`, `VideoCalibration` (ses repères sur l'image vidéo gardent des

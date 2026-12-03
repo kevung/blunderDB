@@ -88,6 +88,6 @@
         margin: 0;
     }
     .print-warning {
-        color: var(--color-danger, #b00020);
+        color: var(--color-danger);
     }
 </style>
