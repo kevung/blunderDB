@@ -85,7 +85,7 @@ Néon est écarté.
 |---|---|
 | `--color-primary` / `--color-on-primary` | accent unique : lien, onglet actif, action principale |
 | `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie |
-| `--color-exclude` | mode « Sauf » de la Recherche : encre, bord et lavis (10 % bandeau, 16 % bouton et badge), jamais un aplat ; distinct de `--color-danger` (teinte magenta, parente de `--board-exclude`) |
+| `--color-exclude` | mode « Sauf » de la Recherche : encre, bord et lavis (10 % bandeau, 16 % bouton et badge), jamais un aplat ; jeton propre au mode Sauf, distinct de `--color-danger` par la teinte (ΔE Lab ≥ 20 testé) ; la case exclue du plateau (`--board-exclude`) garde son corail, harmonisation laissée à l'utilisateur |
 
 Les trois boutons : **neutre** (surface, `--color-control-border`, encre), **principal**
 (`.primary` : lavis de `--color-primary` sur la surface, 14 % en clair et 26 % en sombre, bord
