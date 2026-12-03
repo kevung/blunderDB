@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 23:38+0200\n"
+"POT-Creation-Date: 2026-12-03 07:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -1221,11 +1221,27 @@ msgstr ""
 "Clicking a bar loads the positions matching that cube action, **only "
 "those with an error** (drill-down)."
 
-#: ../../source/manuel_stats.rst:532
+#: ../../source/manuel_stats.rst:531
+msgid ""
+"Une position est *TooGood* quand ne pas doubler vaut plus qu'encaisser, "
+"quel que soit le programme qui l'a analysée. Dans une base importée par "
+"une version antérieure, ces positions restent sous *NoDouble* tant que "
+"les colonnes d'analyse ne sont pas recalculées — ligne *Colonnes "
+"d'analyse* de la maintenance, ou ``blunderdb repair`` ; l'ouverture de la"
+" base ne le fait pas."
+msgstr ""
+"A position is *TooGood* when not doubling is worth more than cashing, "
+"whichever program analysed it. In a database imported by an earlier "
+"version, these positions stay under *NoDouble* as long as the analysis "
+"columns are not recomputed — the *Analysis columns* line of the "
+"maintenance, or ``blunderdb repair``; opening the database does not do "
+"it."
+
+#: ../../source/manuel_stats.rst:538
 msgid "Direction des erreurs de videau"
 msgstr "Direction of cube errors"
 
-#: ../../source/manuel_stats.rst:534
+#: ../../source/manuel_stats.rst:540
 msgid ""
 "La répartition ci-dessus indique *combien* coûtent les décisions de "
 "videau ; ce tableau indique dans *quel sens* elles se trompent."
@@ -1233,7 +1249,7 @@ msgstr ""
 "The breakdown above says *how much* cube decisions cost; this table says "
 "in *which direction* they go wrong."
 
-#: ../../source/manuel_stats.rst:537
+#: ../../source/manuel_stats.rst:543
 msgid ""
 "Une position de videau porte deux décisions prises par deux joueurs "
 "différents, présentées ici en deux lignes :"
@@ -1241,7 +1257,7 @@ msgstr ""
 "A cube position carries two decisions taken by two different players, "
 "presented here as two rows:"
 
-#: ../../source/manuel_stats.rst:540
+#: ../../source/manuel_stats.rst:546
 msgid ""
 "**Offrir** — le joueur qui tient le videau double ou ne double pas. Ses "
 "erreurs sont les **doubles manqués** (il fallait doubler) et les "
@@ -1251,7 +1267,7 @@ msgstr ""
 " are the **missed doubles** (a double was called for) and the **premature"
 " doubles** (it was not)."
 
-#: ../../source/manuel_stats.rst:544
+#: ../../source/manuel_stats.rst:550
 msgid ""
 "**Répondre** — le joueur à qui le videau est offert prend ou passe. Ses "
 "erreurs sont les **passes à tort** (une prise correcte a été passée) et "
@@ -1261,7 +1277,7 @@ msgstr ""
 "errors are the **wrong passes** (a correct take was passed) and the "
 "**wrong takes** (a correct pass was taken)."
 
-#: ../../source/manuel_stats.rst:548
+#: ../../source/manuel_stats.rst:554
 msgid ""
 "Les deux lignes restent séparées à dessein : un joueur peut parfaitement "
 "doubler tard *et* prendre large, et un indicateur unique appellerait cela"
@@ -1271,7 +1287,7 @@ msgstr ""
 "double late *and* take loosely, and a single figure would call that "
 "\"balanced\" while losing both halves of the information."
 
-#: ../../source/manuel_stats.rst:552
+#: ../../source/manuel_stats.rst:558
 msgid ""
 "Chaque case affiche le nombre de décisions ; l'infobulle donne l'équité "
 "perdue cumulée. Cliquer sur une case charge les positions "
@@ -1281,7 +1297,7 @@ msgstr ""
 "equity lost. Clicking a cell loads the matching positions. A cell at zero"
 " is not clickable."
 
-#: ../../source/manuel_stats.rst:557
+#: ../../source/manuel_stats.rst:563
 msgid ""
 "Ce tableau compte des décisions, il ne porte pas de jugement. À partir de"
 " quel écart une tendance mérite d'être nommée dépend de l'effectif et "
@@ -1291,11 +1307,11 @@ msgstr ""
 "tendency deserves to be named depends on the sample size and on a point "
 "of reference, neither of which the engine holds."
 
-#: ../../source/manuel_stats.rst:562
+#: ../../source/manuel_stats.rst:568
 msgid "Répartition Checker / Cube"
 msgstr "Checker / Cube comparison"
 
-#: ../../source/manuel_stats.rst:564
+#: ../../source/manuel_stats.rst:570
 msgid ""
 "Un diagramme comparatif place côte à côte le PR des coups joués et des "
 "décisions de videau. Cliquer sur une barre charge les positions du sous-"
@@ -1304,11 +1320,11 @@ msgstr ""
 "A comparison chart places checker plays and cube decisions side by side. "
 "Clicking a bar loads the positions in the subset with an error."
 
-#: ../../source/manuel_stats.rst:569
+#: ../../source/manuel_stats.rst:575
 msgid "Histogramme des magnitudes d'erreur"
 msgstr "Error magnitude histogram"
 
-#: ../../source/manuel_stats.rst:571
+#: ../../source/manuel_stats.rst:577
 msgid ""
 "Un histogramme distribue les erreurs selon leur magnitude en millipoints "
 "(mpt, tranches : 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Cliquer sur une"
@@ -1318,11 +1334,11 @@ msgstr ""
 " 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Clicking a bar loads the "
 "positions in the bucket."
 
-#: ../../source/manuel_stats.rst:578
+#: ../../source/manuel_stats.rst:584
 msgid "Entraînement dans le temps"
 msgstr "Training over time"
 
-#: ../../source/manuel_stats.rst:580
+#: ../../source/manuel_stats.rst:586
 msgid ""
 "L'onglet **Entraînement** met côte à côte, sur les mêmes fenêtres "
 "calendaires — la **semaine** ou le **mois**, au choix — trois séries qui "
@@ -1332,7 +1348,7 @@ msgstr ""
 "the **week** or the **month**, as you choose — three series that measure "
 "progress in three ways:"
 
-#: ../../source/manuel_stats.rst:584
+#: ../../source/manuel_stats.rst:590
 msgid ""
 "le **PR du quiz** : celui des sessions de l'exercice Décision du panneau "
 "Entraînement, pondéré par le nombre de décisions jugées. Il est calculé "
@@ -1342,7 +1358,7 @@ msgstr ""
 "panel, weighted by the number of decisions judged. It is computed on the "
 "real PR scale, so it is comparable to it;"
 
-#: ../../source/manuel_stats.rst:587
+#: ../../source/manuel_stats.rst:593
 msgid ""
 "le **PR des matchs** du filtre courant, pondéré par le nombre de "
 "décisions ;"
@@ -1350,7 +1366,7 @@ msgstr ""
 "the **match PR** of the current filter, weighted by the number of "
 "decisions;"
 
-#: ../../source/manuel_stats.rst:588
+#: ../../source/manuel_stats.rst:594
 msgid ""
 "la **rétention Anki** : la part des révisions de cartes déjà apprises "
 "notées *Difficile* ou mieux, lue sur l'axe de droite (en %)."
@@ -1358,7 +1374,7 @@ msgstr ""
 "the **Anki retention**: the share of reviews of already learned cards "
 "graded *Hard* or better, read on the right axis (in %)."
 
-#: ../../source/manuel_stats.rst:591
+#: ../../source/manuel_stats.rst:597
 msgid ""
 "Sous le graphique, le **PR du quiz par plan de jeu** range les décisions "
 "du quiz tirées de positions de la bibliothèque, les pires plans d'abord, "
@@ -1368,7 +1384,7 @@ msgstr ""
 " drawn from library positions, the worst plans first, with the PR of the "
 "last window in which the plan was played."
 
-#: ../../source/manuel_stats.rst:595
+#: ../../source/manuel_stats.rst:601
 msgid ""
 "Entre parenthèses, le nombre de décisions ou de révisions derrière chaque"
 " valeur : une fenêtre sans échantillon n'a pas de valeur — un tiret, pas "
@@ -1387,11 +1403,11 @@ msgstr ""
 "existing journals. On the command line: ``blunderdb stats training`` (see"
 " :ref:`cli_stats`)."
 
-#: ../../source/manuel_stats.rst:603
+#: ../../source/manuel_stats.rst:609
 msgid "Onglet Ventilations"
 msgstr "Breakdowns tab"
 
-#: ../../source/manuel_stats.rst:605
+#: ../../source/manuel_stats.rst:611
 msgid ""
 "L'onglet **Ventilations** découpe les mêmes décisions que les chiffres "
 "globaux selon quatre axes. Aucun d'eux ne redéfinit ce qui compte comme "
@@ -1401,7 +1417,7 @@ msgstr ""
 " along four axes. None of them redefines what counts as a decision: that "
 "would be a second PR wearing the same name."
 
-#: ../../source/manuel_stats.rst:609
+#: ../../source/manuel_stats.rst:615
 msgid ""
 "**Par phase de partie** — ouverture, milieu de partie, course, sortie des"
 " pions. C'est ce qui répond à « mon PR en course contre mon PR en contact"
@@ -1416,7 +1432,7 @@ msgstr ""
 "phases were never computed files everything under *Unclassified*, and "
 "``blunderdb repair`` fills it in."
 
-#: ../../source/manuel_stats.rst:615
+#: ../../source/manuel_stats.rst:621
 msgid ""
 "**Par plan de jeu** — course, blitz, tenue, backgame, amorce contre "
 "amorce… C'est la ventilation pour laquelle le classificateur existe : « "
@@ -1429,7 +1445,7 @@ msgstr ""
 "most?”, plan by plan. The same derived label as the phase, the same "
 "caveats, and ``blunderdb repair`` fills it the same way."
 
-#: ../../source/manuel_stats.rst:621
+#: ../../source/manuel_stats.rst:627
 msgid ""
 "**Par étiquette** — les ``#mot`` écrits dans les commentaires. Une "
 "position peut en porter plusieurs : **ces lignes ne s'additionnent pas au"
@@ -1440,7 +1456,7 @@ msgstr ""
 "several: **these rows do not sum to the total**, and the panel says so "
 "under the table. A tag labels; it does not partition."
 
-#: ../../source/manuel_stats.rst:626
+#: ../../source/manuel_stats.rst:632
 msgid ""
 "**Par score** — l'écart au but des deux camps, lu du côté du joueur au "
 "trait, donc du côté de celui qui décide. La ligne *Money* est la partie "
@@ -1453,7 +1469,7 @@ msgstr ""
 "count still visible** rather than hidden: too few to read, but the "
 "omission stays auditable."
 
-#: ../../source/manuel_stats.rst:631
+#: ../../source/manuel_stats.rst:637
 msgid ""
 "Les colonnes **Positions** et **Bourdes** comptent des positions "
 "distinctes, et chaque chiffre est un lien : un clic charge exactement ces"
@@ -1471,7 +1487,7 @@ msgstr ""
 " **Decisions** column counts it each time, because it is the denominator "
 "of the PR."
 
-#: ../../source/manuel_stats.rst:638
+#: ../../source/manuel_stats.rst:644
 msgid ""
 "Chaque ligne porte son **intervalle de confiance à 95 %** (colonne *IC 95"
 " %*), qui remplace le seuil fixe de dix décisions : il dit ce que vaut un"
@@ -1504,7 +1520,7 @@ msgstr ""
 "not yet justify a study plan. The dashboard's overall PR carries the same"
 " interval, under its card."
 
-#: ../../source/manuel_stats.rst:653
+#: ../../source/manuel_stats.rst:659
 msgid ""
 "Dans la ventilation par score, un score post-Crawford est lu comme 1-away"
 " : la partie Crawford et les parties post-Crawford au même score tombent "
@@ -1514,11 +1530,11 @@ msgstr ""
 "Crawford game and the post-Crawford games at the same score fall into the"
 " same cell."
 
-#: ../../source/manuel_stats.rst:658
+#: ../../source/manuel_stats.rst:664
 msgid "Étude et jeu réel"
 msgstr "Study and real play"
 
-#: ../../source/manuel_stats.rst:660
+#: ../../source/manuel_stats.rst:666
 msgid ""
 "La commande ``blunderdb list --type study --days 30`` met côte à côte, "
 "plan de jeu par plan de jeu, trois nombres : combien de **positions "
@@ -1530,7 +1546,7 @@ msgstr ""
 "positions** were revised over the period, what the PR was **before** it, "
 "what the PR is **since**."
 
-#: ../../source/manuel_stats.rst:665
+#: ../../source/manuel_stats.rst:671
 msgid ""
 "Trois nombres, et pas un quatrième. Il n'y a **ni colonne de gain ni "
 "flèche**, parce que rien ici ne contrôle quoi que ce soit : le joueur a "
@@ -1546,7 +1562,7 @@ msgstr ""
 "would claim a causality these data do not carry. The numbers themselves "
 "are exact."
 
-#: ../../source/manuel_stats.rst:672
+#: ../../source/manuel_stats.rst:678
 msgid ""
 "Les révisions sont comptées en **positions distinctes** : une carte revue"
 " quatre fois dans le mois est une position étudiée, et compter les "
@@ -1562,11 +1578,11 @@ msgstr ""
 " resting on fewer than ten decisions shows ``—``, with its sample visible"
 " beside it."
 
-#: ../../source/manuel_stats.rst:680
+#: ../../source/manuel_stats.rst:686
 msgid "Onglet Joueurs"
 msgstr "Players tab"
 
-#: ../../source/manuel_stats.rst:682
+#: ../../source/manuel_stats.rst:688
 msgid ""
 "Les cinq onglets précédents décrivent **un** joueur ; l'onglet "
 "**Joueurs** les compare tous. Il affiche une ligne par joueur de la base,"
@@ -1578,17 +1594,17 @@ msgstr ""
 "answers the need of an organiser following a whole competition rather "
 "than one particular player."
 
-#: ../../source/manuel_stats.rst:687
+#: ../../source/manuel_stats.rst:693
 msgid "Onglet Joueurs du panneau Stats"
 msgstr "Players tab of the Stats panel"
 
-#: ../../source/manuel_stats.rst:691
+#: ../../source/manuel_stats.rst:697
 msgid ""
 "L'onglet Joueurs : une ligne par joueur, triable par n'importe quelle "
 "colonne."
 msgstr "The Players tab: one row per player, sortable by any column."
 
-#: ../../source/manuel_stats.rst:694
+#: ../../source/manuel_stats.rst:700
 msgid "Colonnes, dans l'ordre :"
 msgstr "Columns, in order:"
 
@@ -1697,11 +1713,11 @@ msgstr ""
 "Average luck per roll, in millipoints (mpt), signed: positive if the dice"
 " were favourable."
 
-#: ../../source/manuel_stats.rst:710
+#: ../../source/manuel_stats.rst:716
 msgid "Utilisation :"
 msgstr "Use:"
 
-#: ../../source/manuel_stats.rst:712
+#: ../../source/manuel_stats.rst:718
 msgid ""
 "**Trier** — cliquez sur un en-tête de colonne. Le tableau s'ouvre trié "
 "par PR croissant, meilleur joueur en tête, et retient d'une session à "
@@ -1715,7 +1731,7 @@ msgstr ""
 "whichever way the sort goes: a zero for lack of data is not a perfect "
 "performance."
 
-#: ../../source/manuel_stats.rst:717
+#: ../../source/manuel_stats.rst:723
 msgid ""
 "**Filtrer par colonne** — la ligne de champs sous les en-têtes filtre "
 "chaque colonne : un morceau de nom pour le texte, une borne pour les "
@@ -1738,7 +1754,7 @@ msgstr ""
 "breakdowns, corpus, recurring errors, thinking time, training, bias, "
 "study effect — are sorted and filtered the same way."
 
-#: ../../source/manuel_stats.rst:727
+#: ../../source/manuel_stats.rst:733
 msgid ""
 "**Ouvrir le détail d'un joueur** — cliquez sur une ligne. Le joueur est "
 "sélectionné dans la barre de filtres et l'affichage bascule sur l'onglet "
@@ -1747,7 +1763,7 @@ msgstr ""
 "**Open a player's detail** — click a row. The player is selected in the "
 "filter bar and the display switches to the Dashboard tab."
 
-#: ../../source/manuel_stats.rst:730
+#: ../../source/manuel_stats.rst:736
 msgid ""
 "**Ouvrir ses décisions** — le nombre de décisions ouvre leurs positions, "
 "sous les filtres du tableau. Le nombre de matchs et le bilan V–D restent "
@@ -1759,7 +1775,7 @@ msgstr ""
 "remain plain numbers: they also count matches without any analysed "
 "decision, which no match list reproduces."
 
-#: ../../source/manuel_stats.rst:734
+#: ../../source/manuel_stats.rst:740
 msgid ""
 "**Restreindre la période** — les filtres de dates, de tournois et de "
 "longueur de match s'appliquent normalement, ce qui permet de borner le "
@@ -1769,7 +1785,7 @@ msgstr ""
 "apply as usual, which makes it possible to bound the table to the dates "
 "of a competition."
 
-#: ../../source/manuel_stats.rst:737
+#: ../../source/manuel_stats.rst:743
 msgid ""
 "**Comparer deux joueurs** — cochez la case de la première colonne sur "
 "deux lignes. Un bloc apparaît au-dessus du tableau et met leurs "
@@ -1782,7 +1798,7 @@ msgstr ""
 "ticking a third player replaces the older of the two. The box does not "
 "select the row: ticking compares, clicking opens the detail."
 
-#: ../../source/manuel_stats.rst:741
+#: ../../source/manuel_stats.rst:747
 msgid ""
 "**Voir les positions où l'un a mieux joué** — le bouton du bloc de "
 "comparaison liste les positions que les deux joueurs ont eu à jouer et où"
@@ -1799,7 +1815,7 @@ msgstr ""
 "position. *Open these positions* loads them into the analysis view. The "
 "command line and the server give the same list (``stats contrast``)."
 
-#: ../../source/manuel_stats.rst:747
+#: ../../source/manuel_stats.rst:753
 msgid ""
 "**Coups non chiffrés** — un coup qu'aucun candidat de l'analyse ne nomme "
 "n'a pas d'erreur : la liste le laisse de côté, et le bloc en donne le "
@@ -1808,7 +1824,7 @@ msgstr ""
 "**Unpriced plays** — a play that no candidate of the analysis names has "
 "no error: the list leaves it out, and the block gives their number."
 
-#: ../../source/manuel_stats.rst:750
+#: ../../source/manuel_stats.rst:756
 msgid ""
 "Dans ce bloc, **seuls les taux reçoivent un verdict**, et le meilleur des"
 " deux est mis en gras. Trois indicateurs n'en reçoivent jamais, et il "
@@ -1831,7 +1847,7 @@ msgstr ""
 " dec.* line, which does compare, and leaves the count beside it as "
 "context."
 
-#: ../../source/manuel_stats.rst:760
+#: ../../source/manuel_stats.rst:766
 msgid ""
 "Une égalité n'est pas une victoire : elle n'est mise en gras d'aucun "
 "côté. Un taux qui n'a rien derrière lui s'affiche « — » et ne départage "
@@ -1840,7 +1856,7 @@ msgstr ""
 "A tie is not a win: it is set in bold on neither side. A rate with "
 "nothing behind it shows as “—” and decides nothing."
 
-#: ../../source/manuel_stats.rst:764
+#: ../../source/manuel_stats.rst:770
 msgid ""
 "Dans cet onglet, le choix du **type de décision** est désactivé : le "
 "tableau ventile déjà les décisions de pions et de videau en colonnes "
@@ -1853,7 +1869,7 @@ msgstr ""
 "of the filter bar stays active: the table always shows all the players, "
 "and this player's row is highlighted and scrolled into view."
 
-#: ../../source/manuel_stats.rst:770
+#: ../../source/manuel_stats.rst:776
 msgid ""
 "Deux vues de corpus figurent dans l'onglet **Corpus** du panneau, en "
 "ligne de commande et par l'API du démon (voir :ref:`cli_stats`) : le "
@@ -1884,7 +1900,7 @@ msgstr ""
 "not accept it: while it is active, they refuse to compute. Like the rest "
 "of the bar, it is kept from one session to the next."
 
-#: ../../source/manuel_stats.rst:784
+#: ../../source/manuel_stats.rst:790
 msgid ""
 "Dans l'onglet Corpus, chaque ligne ouvre ce qu'elle résume. Le bilan du "
 "face-à-face ouvre ses matchs dans le panneau Matchs, qui porte alors le "
@@ -1906,7 +1922,7 @@ msgstr ""
 "match before opening its list; the ``m`` command then reopens the match "
 "at the saved move."
 
-#: ../../source/manuel_stats.rst:794
+#: ../../source/manuel_stats.rst:800
 msgid ""
 "Un tiret (« — ») signale une valeur **jamais mesurée**, à ne pas "
 "confondre avec zéro. C'est notamment le cas de la colonne Chance pour "
@@ -1927,11 +1943,11 @@ msgstr ""
 "match must be deleted, then imported again. Formats that do not carry it "
 "(BGF, Jellyfish ``.mat``) never will."
 
-#: ../../source/manuel_stats.rst:804
+#: ../../source/manuel_stats.rst:810
 msgid "Règle d'agrégation"
 msgstr "Aggregation rule"
 
-#: ../../source/manuel_stats.rst:807
+#: ../../source/manuel_stats.rst:813
 msgid ""
 "Le PR d'un tournoi (ou d'un sous-ensemble quelconque) est calculé par la "
 "règle **somme/somme** — jamais comme moyenne des PR individuels des "
@@ -1940,11 +1956,11 @@ msgstr ""
 "The PR of a tournament (or any subset) is computed using the **sum/sum** "
 "rule — never as an average of individual match PRs."
 
-#: ../../source/manuel_stats.rst:811
+#: ../../source/manuel_stats.rst:817
 msgid "Formule :"
 msgstr "Formula:"
 
-#: ../../source/manuel_stats.rst:813
+#: ../../source/manuel_stats.rst:819
 msgid ""
 "PR_{tournoi} = 500 \\times \\frac{\\sum_{i} "
 "\\text{erreur}_i}{\\text{nombre total de décisions}}"
@@ -1952,27 +1968,27 @@ msgstr ""
 "PR_{tournament} = 500 \\times \\frac{\\sum_{i} "
 "\\text{error}_i}{\\text{total number of decisions}}"
 
-#: ../../source/manuel_stats.rst:817
+#: ../../source/manuel_stats.rst:823
 msgid "**Exemple :** un joueur dispute deux matchs dans un tournoi —"
 msgstr "**Example:** a player plays two matches in a tournament —"
 
-#: ../../source/manuel_stats.rst:819
+#: ../../source/manuel_stats.rst:825
 msgid "Match A : 10 décisions, 0,100 d'équité perdue → PR = 5,0"
 msgstr "Match A: 10 decisions, 0.100 of lost equity → PR = 5.0"
 
-#: ../../source/manuel_stats.rst:820
+#: ../../source/manuel_stats.rst:826
 msgid "Match B : 90 décisions, 0,540 d'équité perdue → PR = 3,0"
 msgstr "Match B: 90 decisions, 0.540 of lost equity → PR = 3.0"
 
-#: ../../source/manuel_stats.rst:822
+#: ../../source/manuel_stats.rst:828
 msgid "Moyenne naïve des PR : (5,0 + 3,0) / 2 = **4,0** *(incorrect)*"
 msgstr "Naive average of PRs: (5.0 + 3.0) / 2 = **4.0** *(incorrect)*"
 
-#: ../../source/manuel_stats.rst:824
+#: ../../source/manuel_stats.rst:830
 msgid "Règle somme/somme : 500 × 0,640 / (10 + 90) = **3,2** *(correct)*"
 msgstr "Sum/sum rule: 500 × 0.640 / (10 + 90) = **3.2** *(correct)*"
 
-#: ../../source/manuel_stats.rst:826
+#: ../../source/manuel_stats.rst:832
 msgid ""
 "La règle somme/somme est la seule qui résiste à la variation de longueur "
 "des matchs (un match en 21 points pèse plus qu'un match en 1 point)."
@@ -1980,11 +1996,11 @@ msgstr ""
 "The sum/sum rule is the only one that handles varying match lengths "
 "correctly (a 21-point match carries more weight than a 1-point match)."
 
-#: ../../source/manuel_stats.rst:830
+#: ../../source/manuel_stats.rst:836
 msgid "MWC : limitations"
 msgstr "MWC: limitations"
 
-#: ../../source/manuel_stats.rst:832
+#: ../../source/manuel_stats.rst:838
 msgid ""
 "Par défaut, le MWC cost est calculé à partir de la **MET Kazaross-XG2**, "
 "table de référence de facto dans le backgammon compétitif. Les résultats "
@@ -2005,7 +2021,7 @@ msgstr ""
 "side; beyond that, it is extended by a Zadeh table computed the same way "
 "as GNUbg's, up to 64."
 
-#: ../../source/manuel_stats.rst:841
+#: ../../source/manuel_stats.rst:847
 msgid ""
 "Les positions *money-game* (sans score de match) sont **exclues** du "
 "calcul MWC. Si votre base de données contient beaucoup de positions "
@@ -2015,7 +2031,7 @@ msgstr ""
 "MWC computation. If your database contains many money-game positions, the"
 " MWC cost may be underestimated or unavailable."
 
-#: ../../source/manuel_stats.rst:845
+#: ../../source/manuel_stats.rst:851
 msgid ""
 "Le MWC cost est cumulatif sur l'ensemble du jeu de données filtré — pas "
 "un indicateur par décision. Il mesure l'impact total de vos erreurs sur "

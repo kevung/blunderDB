@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/xgparser/xgparser"
 )
 
@@ -645,7 +646,7 @@ func computeBestCubeAction(cubefulNoDouble, cubefulDoubleTake, cubefulDoublePass
 	}
 
 	bestEquity := cubefulNoDouble
-	bestAction := "No Double"
+	bestAction := engine.NoDoubleLabel(cubefulNoDouble, cubefulDoubleTake, cubefulDoublePass)
 	if effectiveDoubleEquity > cubefulNoDouble {
 		bestEquity = effectiveDoubleEquity
 		if cubefulDoubleTake <= cubefulDoublePass {
@@ -699,6 +700,16 @@ func buildCheckerAnalysis(analyses []xgparser.CheckerAnalysis, initialPosition *
 		CreationDate:          time.Now(),
 		LastModifiedDate:      time.Now(),
 	}
+
+	// XG appends a played move it never evaluated at equity -1000: a marker,
+	// not an equity, which would charge the play ≈ 1000 points.
+	evaluated := make([]xgparser.CheckerAnalysis, 0, len(analyses))
+	for _, analysis := range analyses {
+		if !engine.IsUnevaluatedEquity(float64(analysis.Equity)) {
+			evaluated = append(evaluated, analysis)
+		}
+	}
+	analyses = evaluated
 
 	checkerMoves := make([]domain.CheckerMove, 0, len(analyses))
 	for i, analysis := range analyses {

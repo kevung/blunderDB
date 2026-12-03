@@ -365,12 +365,21 @@ func AnalysisContentKey(a *domain.PositionAnalysis) ([]byte, error) {
 	return json.Marshal(&c)
 }
 
-// DecodeAnalysisFromStorage decodes a stored blob of any format.
+// DecodeAnalysisFromStorage decodes a stored blob of any format, read as the
+// importers write it today (correctImportedAnalysis).
 func DecodeAnalysisFromStorage(data []byte) (domain.PositionAnalysis, error) {
 	return decodeAnalysisWith(zstdDecoder, data)
 }
 
 func decodeAnalysisWith(dec *zstd.Decoder, data []byte) (domain.PositionAnalysis, error) {
+	a, err := decodeStoredAnalysisWith(dec, data)
+	if err == nil {
+		correctImportedAnalysis(&a)
+	}
+	return a, err
+}
+
+func decodeStoredAnalysisWith(dec *zstd.Decoder, data []byte) (domain.PositionAnalysis, error) {
 	if isBinaryBlob(data) {
 		return decodeBinaryBlobWith(dec, data)
 	}

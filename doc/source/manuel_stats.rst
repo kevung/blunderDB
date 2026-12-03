@@ -528,6 +528,12 @@ indique également le nombre de décisions et le taux de blunders en infobulle.
 Cliquer sur une barre charge les positions correspondant à cette action de
 videau, **uniquement celles avec une erreur** (drill-down).
 
+Une position est *TooGood* quand ne pas doubler vaut plus qu'encaisser, quel
+que soit le programme qui l'a analysée. Dans une base importée par une version
+antérieure, ces positions restent sous *NoDouble* tant que les colonnes
+d'analyse ne sont pas recalculées — ligne *Colonnes d'analyse* de la
+maintenance, ou ``blunderdb repair`` ; l'ouverture de la base ne le fait pas.
+
 Direction des erreurs de videau
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

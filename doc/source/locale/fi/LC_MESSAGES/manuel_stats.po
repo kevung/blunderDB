@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 23:38+0200\n"
+"POT-Creation-Date: 2026-12-03 07:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1227,11 +1227,27 @@ msgstr ""
 "Pylvään napsauttaminen lataa kyseistä kuutiotoimea vastaavat asemat, "
 "**vain ne, joissa on virhe** (drill-down)."
 
-#: ../../source/manuel_stats.rst:532
+#: ../../source/manuel_stats.rst:531
+msgid ""
+"Une position est *TooGood* quand ne pas doubler vaut plus qu'encaisser, "
+"quel que soit le programme qui l'a analysée. Dans une base importée par "
+"une version antérieure, ces positions restent sous *NoDouble* tant que "
+"les colonnes d'analyse ne sont pas recalculées — ligne *Colonnes "
+"d'analyse* de la maintenance, ou ``blunderdb repair`` ; l'ouverture de la"
+" base ne le fait pas."
+msgstr ""
+"Asema on *TooGood*, kun tuplaamatta jättäminen on arvokkaampaa kuin "
+"kotiuttaminen, riippumatta siitä, mikä ohjelma sen analysoi. Aiemman "
+"version tuomassa tietokannassa nämä asemat pysyvät kohdassa *NoDouble*, "
+"kunnes analyysisarakkeet lasketaan uudelleen — ylläpidon rivi "
+"*Analyysisarakkeet* tai ``blunderdb repair``; tietokannan avaaminen ei "
+"sitä tee."
+
+#: ../../source/manuel_stats.rst:538
 msgid "Direction des erreurs de videau"
 msgstr "Kuutiovirheiden suunta"
 
-#: ../../source/manuel_stats.rst:534
+#: ../../source/manuel_stats.rst:540
 msgid ""
 "La répartition ci-dessus indique *combien* coûtent les décisions de "
 "videau ; ce tableau indique dans *quel sens* elles se trompent."
@@ -1239,7 +1255,7 @@ msgstr ""
 "Yllä oleva jakauma kertoo, *paljonko* kuutiopäätökset maksavat; tämä "
 "taulukko kertoo, *mihin suuntaan* ne menevät pieleen."
 
-#: ../../source/manuel_stats.rst:537
+#: ../../source/manuel_stats.rst:543
 msgid ""
 "Une position de videau porte deux décisions prises par deux joueurs "
 "différents, présentées ici en deux lignes :"
@@ -1247,7 +1263,7 @@ msgstr ""
 "Kuutioasemaan liittyy kaksi eri pelaajan tekemää päätöstä, jotka "
 "esitetään tässä kahtena rivinä:"
 
-#: ../../source/manuel_stats.rst:540
+#: ../../source/manuel_stats.rst:546
 msgid ""
 "**Offrir** — le joueur qui tient le videau double ou ne double pas. Ses "
 "erreurs sont les **doubles manqués** (il fallait doubler) et les "
@@ -1257,7 +1273,7 @@ msgstr ""
 "tuplaamatta. Hänen virheitään ovat **jääneet tuplaukset** (olisi pitänyt "
 "tuplata) ja **ennenaikaiset tuplaukset** (ei olisi pitänyt)."
 
-#: ../../source/manuel_stats.rst:544
+#: ../../source/manuel_stats.rst:550
 msgid ""
 "**Répondre** — le joueur à qui le videau est offert prend ou passe. Ses "
 "erreurs sont les **passes à tort** (une prise correcte a été passée) et "
@@ -1268,7 +1284,7 @@ msgstr ""
 "vastaanotto luovutettiin) ja **virheelliset vastaanotot** (oikea luovutus"
 " otettiin vastaan)."
 
-#: ../../source/manuel_stats.rst:548
+#: ../../source/manuel_stats.rst:554
 msgid ""
 "Les deux lignes restent séparées à dessein : un joueur peut parfaitement "
 "doubler tard *et* prendre large, et un indicateur unique appellerait cela"
@@ -1278,7 +1294,7 @@ msgstr ""
 "tuplata myöhään *ja* ottaa vastaan löysästi, ja yksi ainoa tunnusluku "
 "kutsuisi sitä ”tasapainoiseksi” ja hukkaisi tiedon molemmat puoliskot."
 
-#: ../../source/manuel_stats.rst:552
+#: ../../source/manuel_stats.rst:558
 msgid ""
 "Chaque case affiche le nombre de décisions ; l'infobulle donne l'équité "
 "perdue cumulée. Cliquer sur une case charge les positions "
@@ -1288,7 +1304,7 @@ msgstr ""
 "menetetyn equityn. Ruudun napsautus lataa vastaavat asemat. Nollassa "
 "oleva ruutu ei ole napsautettava."
 
-#: ../../source/manuel_stats.rst:557
+#: ../../source/manuel_stats.rst:563
 msgid ""
 "Ce tableau compte des décisions, il ne porte pas de jugement. À partir de"
 " quel écart une tendance mérite d'être nommée dépend de l'effectif et "
@@ -1298,11 +1314,11 @@ msgstr ""
 "taipumus ansaitsee nimen, riippuu otoskoosta ja vertailukohdasta, eivätkä"
 " ne ole moottorin tietoja."
 
-#: ../../source/manuel_stats.rst:562
+#: ../../source/manuel_stats.rst:568
 msgid "Répartition Checker / Cube"
 msgstr "Checker / Cube -vertailu"
 
-#: ../../source/manuel_stats.rst:564
+#: ../../source/manuel_stats.rst:570
 msgid ""
 "Un diagramme comparatif place côte à côte le PR des coups joués et des "
 "décisions de videau. Cliquer sur une barre charge les positions du sous-"
@@ -1311,11 +1327,11 @@ msgstr ""
 "Vertailukaavio asettaa rinnakkain pelinappulasiirtojen ja kuutiopäätösten"
 " PR:n. Pylvään napsauttaminen lataa osajoukon asemat, joissa on virhe."
 
-#: ../../source/manuel_stats.rst:569
+#: ../../source/manuel_stats.rst:575
 msgid "Histogramme des magnitudes d'erreur"
 msgstr "Virheiden suuruusjakauman histogrammi"
 
-#: ../../source/manuel_stats.rst:571
+#: ../../source/manuel_stats.rst:577
 msgid ""
 "Un histogramme distribue les erreurs selon leur magnitude en millipoints "
 "(mpt, tranches : 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Cliquer sur une"
@@ -1325,11 +1341,11 @@ msgstr ""
 "luokat: 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Pylvään napsauttaminen "
 "lataa luokan asemat."
 
-#: ../../source/manuel_stats.rst:578
+#: ../../source/manuel_stats.rst:584
 msgid "Entraînement dans le temps"
 msgstr "Harjoittelu ajan myötä"
 
-#: ../../source/manuel_stats.rst:580
+#: ../../source/manuel_stats.rst:586
 msgid ""
 "L'onglet **Entraînement** met côte à côte, sur les mêmes fenêtres "
 "calendaires — la **semaine** ou le **mois**, au choix — trois séries qui "
@@ -1339,7 +1355,7 @@ msgstr ""
 "ikkunoissa — valintasi mukaan **viikko** tai **kuukausi** — kolme sarjaa,"
 " jotka mittaavat edistymistä kolmella tavalla:"
 
-#: ../../source/manuel_stats.rst:584
+#: ../../source/manuel_stats.rst:590
 msgid ""
 "le **PR du quiz** : celui des sessions de l'exercice Décision du panneau "
 "Entraînement, pondéré par le nombre de décisions jugées. Il est calculé "
@@ -1349,13 +1365,13 @@ msgstr ""
 "painotettuna arvioitujen päätösten määrällä. Se lasketaan todellisen PR:n"
 " asteikolla, joten se on vertailukelpoinen sen kanssa;"
 
-#: ../../source/manuel_stats.rst:587
+#: ../../source/manuel_stats.rst:593
 msgid ""
 "le **PR des matchs** du filtre courant, pondéré par le nombre de "
 "décisions ;"
 msgstr "nykyisen suodattimen **otteluiden PR**, painotettuna päätösten määrällä;"
 
-#: ../../source/manuel_stats.rst:588
+#: ../../source/manuel_stats.rst:594
 msgid ""
 "la **rétention Anki** : la part des révisions de cartes déjà apprises "
 "notées *Difficile* ou mieux, lue sur l'axe de droite (en %)."
@@ -1363,7 +1379,7 @@ msgstr ""
 "**Ankin pysyvyys**: jo opittujen korttien kertausten osuus, jotka on "
 "arvioitu *Vaikea* tai paremmaksi, luettuna oikealta akselilta (%)."
 
-#: ../../source/manuel_stats.rst:591
+#: ../../source/manuel_stats.rst:597
 msgid ""
 "Sous le graphique, le **PR du quiz par plan de jeu** range les décisions "
 "du quiz tirées de positions de la bibliothèque, les pires plans d'abord, "
@@ -1373,7 +1389,7 @@ msgstr ""
 "asemista arvotut visan päätökset, huonoimmat suunnitelmat ensin, sekä "
 "viimeisen ikkunan PR:n, jossa suunnitelmaa pelattiin."
 
-#: ../../source/manuel_stats.rst:595
+#: ../../source/manuel_stats.rst:601
 msgid ""
 "Entre parenthèses, le nombre de décisions ou de révisions derrière chaque"
 " valeur : une fenêtre sans échantillon n'a pas de valeur — un tiret, pas "
@@ -1391,11 +1407,11 @@ msgstr ""
 " lisää: kolme sarjaa luetaan olemassa olevista lokeista. Komentorivillä: "
 "``blunderdb stats training`` (katso :ref:`cli_stats`)."
 
-#: ../../source/manuel_stats.rst:603
+#: ../../source/manuel_stats.rst:609
 msgid "Onglet Ventilations"
 msgstr "Erittelyt-välilehti"
 
-#: ../../source/manuel_stats.rst:605
+#: ../../source/manuel_stats.rst:611
 msgid ""
 "L'onglet **Ventilations** découpe les mêmes décisions que les chiffres "
 "globaux selon quatre axes. Aucun d'eux ne redéfinit ce qui compte comme "
@@ -1405,7 +1421,7 @@ msgstr ""
 "laskevat, neljälle akselille. Yksikään niistä ei määrittele uudelleen, "
 "mikä on päätös: se olisi toinen PR samalla nimellä."
 
-#: ../../source/manuel_stats.rst:609
+#: ../../source/manuel_stats.rst:615
 msgid ""
 "**Par phase de partie** — ouverture, milieu de partie, course, sortie des"
 " pions. C'est ce qui répond à « mon PR en course contre mon PR en contact"
@@ -1421,7 +1437,7 @@ msgstr ""
 "laskettu, sijoittaa kaiken kohtaan *Luokittelematon*, ja ``blunderdb "
 "repair`` täyttää sen."
 
-#: ../../source/manuel_stats.rst:615
+#: ../../source/manuel_stats.rst:621
 msgid ""
 "**Par plan de jeu** — course, blitz, tenue, backgame, amorce contre "
 "amorce… C'est la ventilation pour laquelle le classificateur existe : « "
@@ -1435,7 +1451,7 @@ msgstr ""
 "johdettu merkintä kuin vaiheella, samat varaukset, ja ``blunderdb "
 "repair`` täyttää sen samoin."
 
-#: ../../source/manuel_stats.rst:621
+#: ../../source/manuel_stats.rst:627
 msgid ""
 "**Par étiquette** — les ``#mot`` écrits dans les commentaires. Une "
 "position peut en porter plusieurs : **ces lignes ne s'additionnent pas au"
@@ -1446,7 +1462,7 @@ msgstr ""
 "olla useita: **nämä rivit eivät summaudu kokonaismäärään**, ja paneeli "
 "sanoo sen taulukon alla. Merkintä nimeää, se ei jaa osiin."
 
-#: ../../source/manuel_stats.rst:626
+#: ../../source/manuel_stats.rst:632
 msgid ""
 "**Par score** — l'écart au but des deux camps, lu du côté du joueur au "
 "trait, donc du côté de celui qui décide. La ligne *Money* est la partie "
@@ -1459,7 +1475,7 @@ msgstr ""
 "näkyvissä**, eikä piilotettu: liian vähän luettavaksi, mutta puute pysyy "
 "tarkistettavana."
 
-#: ../../source/manuel_stats.rst:631
+#: ../../source/manuel_stats.rst:637
 msgid ""
 "Les colonnes **Positions** et **Bourdes** comptent des positions "
 "distinctes, et chaque chiffre est un lien : un clic charge exactement ces"
@@ -1476,7 +1492,7 @@ msgstr ""
 "pelattu asema (esimerkiksi avaus) lasketaan siinä vain kerran; "
 "**Päätökset**-sarake laskee sen joka kerta, koska se on PR:n nimittäjä."
 
-#: ../../source/manuel_stats.rst:638
+#: ../../source/manuel_stats.rst:644
 msgid ""
 "Chaque ligne porte son **intervalle de confiance à 95 %** (colonne *IC 95"
 " %*), qui remplace le seuil fixe de dix décisions : il dit ce que vaut un"
@@ -1509,7 +1525,7 @@ msgstr ""
 "heikkous; rivi, jolla on leveä väli, ei vielä oikeuta opintosuunnitelmaa."
 " Koontinäytön kokonais-PR:llä on sama väli kortin alla."
 
-#: ../../source/manuel_stats.rst:653
+#: ../../source/manuel_stats.rst:659
 msgid ""
 "Dans la ventilation par score, un score post-Crawford est lu comme 1-away"
 " : la partie Crawford et les parties post-Crawford au même score tombent "
@@ -1519,11 +1535,11 @@ msgstr ""
 "tilanteeksi: Crawford-peli ja Crawford-jälkeiset pelit samalla "
 "pistetilanteella päätyvät samaan soluun."
 
-#: ../../source/manuel_stats.rst:658
+#: ../../source/manuel_stats.rst:664
 msgid "Étude et jeu réel"
 msgstr "Harjoittelu ja oikea peli"
 
-#: ../../source/manuel_stats.rst:660
+#: ../../source/manuel_stats.rst:666
 msgid ""
 "La commande ``blunderdb list --type study --days 30`` met côte à côte, "
 "plan de jeu par plan de jeu, trois nombres : combien de **positions "
@@ -1535,7 +1551,7 @@ msgstr ""
 "jaksolla kerrattiin, mikä PR oli **ennen** sitä, mikä PR on **sen "
 "jälkeen**."
 
-#: ../../source/manuel_stats.rst:665
+#: ../../source/manuel_stats.rst:671
 msgid ""
 "Trois nombres, et pas un quatrième. Il n'y a **ni colonne de gain ni "
 "flèche**, parce que rien ici ne contrôle quoi que ce soit : le joueur a "
@@ -1551,7 +1567,7 @@ msgstr ""
 "sarake väittäisi syy-yhteyttä, jota nämä tiedot eivät kanna. Luvut sen "
 "sijaan ovat tarkkoja."
 
-#: ../../source/manuel_stats.rst:672
+#: ../../source/manuel_stats.rst:678
 msgid ""
 "Les révisions sont comptées en **positions distinctes** : une carte revue"
 " quatre fois dans le mois est une position étudiée, et compter les "
@@ -1566,11 +1582,11 @@ msgstr ""
 "sijaan lasketaan kaikki — jokainen tehtiin kerran. Alle kymmeneen "
 "päätökseen nojaava PR näkyy merkkinä ``—``, otoskoko näkyvissä vieressä."
 
-#: ../../source/manuel_stats.rst:680
+#: ../../source/manuel_stats.rst:686
 msgid "Onglet Joueurs"
 msgstr "Pelaajat-välilehti"
 
-#: ../../source/manuel_stats.rst:682
+#: ../../source/manuel_stats.rst:688
 msgid ""
 "Les cinq onglets précédents décrivent **un** joueur ; l'onglet "
 "**Joueurs** les compare tous. Il affiche une ligne par joueur de la base,"
@@ -1582,11 +1598,11 @@ msgstr ""
 "tietokannan pelaajaa kohti, mikä vastaa koko kilpailua seuraavan "
 "järjestäjän tarpeeseen yksittäisen pelaajan sijaan."
 
-#: ../../source/manuel_stats.rst:687
+#: ../../source/manuel_stats.rst:693
 msgid "Onglet Joueurs du panneau Stats"
 msgstr "Stats-paneelin Players-välilehti"
 
-#: ../../source/manuel_stats.rst:691
+#: ../../source/manuel_stats.rst:697
 msgid ""
 "L'onglet Joueurs : une ligne par joueur, triable par n'importe quelle "
 "colonne."
@@ -1594,7 +1610,7 @@ msgstr ""
 "Players-välilehti: yksi rivi per pelaaja, lajiteltavissa minkä tahansa "
 "sarakkeen mukaan."
 
-#: ../../source/manuel_stats.rst:694
+#: ../../source/manuel_stats.rst:700
 msgid "Colonnes, dans l'ordre :"
 msgstr "Sarakkeet järjestyksessä:"
 
@@ -1701,11 +1717,11 @@ msgstr ""
 "Keskimääräinen tuuri heittoa kohden, millipisteinä (mpt), etumerkillä: "
 "positiivinen, jos nopat olivat suotuisat."
 
-#: ../../source/manuel_stats.rst:710
+#: ../../source/manuel_stats.rst:716
 msgid "Utilisation :"
 msgstr "Käyttö:"
 
-#: ../../source/manuel_stats.rst:712
+#: ../../source/manuel_stats.rst:718
 msgid ""
 "**Trier** — cliquez sur un en-tête de colonne. Le tableau s'ouvre trié "
 "par PR croissant, meilleur joueur en tête, et retient d'une session à "
@@ -1719,7 +1735,7 @@ msgstr ""
 "alimpina järjestyssuunnasta riippumatta: tiedon puutteesta johtuva nolla "
 "ei ole täydellinen suoritus."
 
-#: ../../source/manuel_stats.rst:717
+#: ../../source/manuel_stats.rst:723
 msgid ""
 "**Filtrer par colonne** — la ligne de champs sous les en-têtes filtre "
 "chaque colonne : un morceau de nom pour le texte, une borne pour les "
@@ -1743,7 +1759,7 @@ msgstr ""
 "harjoittelu, vinouma, opiskelun vaikutus — järjestetään ja suodatetaan "
 "samalla tavalla."
 
-#: ../../source/manuel_stats.rst:727
+#: ../../source/manuel_stats.rst:733
 msgid ""
 "**Ouvrir le détail d'un joueur** — cliquez sur une ligne. Le joueur est "
 "sélectionné dans la barre de filtres et l'affichage bascule sur l'onglet "
@@ -1752,7 +1768,7 @@ msgstr ""
 "**Avaa pelaajan tiedot** — napsauta riviä. Pelaaja valitaan "
 "suodatinpalkissa ja näkymä vaihtuu Yleiskatsaus-välilehdelle."
 
-#: ../../source/manuel_stats.rst:730
+#: ../../source/manuel_stats.rst:736
 msgid ""
 "**Ouvrir ses décisions** — le nombre de décisions ouvre leurs positions, "
 "sous les filtres du tableau. Le nombre de matchs et le bilan V–D restent "
@@ -1764,7 +1780,7 @@ msgstr ""
 " ne laskevat myös ottelut, joissa ei ole analysoitua päätöstä, eikä "
 "mikään otteluluettelo toista niitä."
 
-#: ../../source/manuel_stats.rst:734
+#: ../../source/manuel_stats.rst:740
 msgid ""
 "**Restreindre la période** — les filtres de dates, de tournois et de "
 "longueur de match s'appliquent normalement, ce qui permet de borner le "
@@ -1774,7 +1790,7 @@ msgstr ""
 "toimivat tavalliseen tapaan, joten taulukon voi rajata yhden kilpailun "
 "päiviin."
 
-#: ../../source/manuel_stats.rst:737
+#: ../../source/manuel_stats.rst:743
 msgid ""
 "**Comparer deux joueurs** — cochez la case de la première colonne sur "
 "deux lignes. Un bloc apparaît au-dessus du tableau et met leurs "
@@ -1787,7 +1803,7 @@ msgstr ""
 " vastakkain; kolmannen pelaajan rastittaminen korvaa vanhemman kahdesta. "
 "Ruutu ei valitse riviä: rastitus vertaa, napsautus avaa tiedot."
 
-#: ../../source/manuel_stats.rst:741
+#: ../../source/manuel_stats.rst:747
 msgid ""
 "**Voir les positions où l'un a mieux joué** — le bouton du bloc de "
 "comparaison liste les positions que les deux joueurs ont eu à jouer et où"
@@ -1804,7 +1820,7 @@ msgstr ""
 " *Avaa nämä paikat* lataa ne analyysinäkymään. Komentorivi ja palvelin "
 "antavat saman listan (``stats contrast``)."
 
-#: ../../source/manuel_stats.rst:747
+#: ../../source/manuel_stats.rst:753
 msgid ""
 "**Coups non chiffrés** — un coup qu'aucun candidat de l'analyse ne nomme "
 "n'a pas d'erreur : la liste le laisse de côté, et le bloc en donne le "
@@ -1814,7 +1830,7 @@ msgstr ""
 "ehdokas ei nimeä, ei ole virhettä: luettelo jättää sen pois, ja lohko "
 "kertoo niiden määrän."
 
-#: ../../source/manuel_stats.rst:750
+#: ../../source/manuel_stats.rst:756
 msgid ""
 "Dans ce bloc, **seuls les taux reçoivent un verdict**, et le meilleur des"
 " deux est mis en gras. Trois indicateurs n'en reçoivent jamais, et il "
@@ -1837,7 +1853,7 @@ msgstr ""
 "*Blunderit / 100 päät.*, joka on vertailukelpoinen, ja jättää määrän "
 "viereen taustaksi."
 
-#: ../../source/manuel_stats.rst:760
+#: ../../source/manuel_stats.rst:766
 msgid ""
 "Une égalité n'est pas une victoire : elle n'est mise en gras d'aucun "
 "côté. Un taux qui n'a rien derrière lui s'affiche « — » et ne départage "
@@ -1847,7 +1863,7 @@ msgstr ""
 "Suhdeluku, jonka takana ei ole mitään, näkyy merkkinä ”—” eikä ratkaise "
 "mitään."
 
-#: ../../source/manuel_stats.rst:764
+#: ../../source/manuel_stats.rst:770
 msgid ""
 "Dans cet onglet, le choix du **type de décision** est désactivé : le "
 "tableau ventile déjà les décisions de pions et de videau en colonnes "
@@ -1860,7 +1876,7 @@ msgstr ""
 "Suodatinpalkin pelaaja pysyy aktiivisena: taulukko näyttää aina kaikki "
 "pelaajat, ja tämän pelaajan rivi korostetaan ja tuodaan näkyviin."
 
-#: ../../source/manuel_stats.rst:770
+#: ../../source/manuel_stats.rst:776
 msgid ""
 "Deux vues de corpus figurent dans l'onglet **Corpus** du panneau, en "
 "ligne de commande et par l'API du démon (voir :ref:`cli_stats`) : le "
@@ -1892,7 +1908,7 @@ msgstr ""
 "aktiivinen, ne kieltäytyvät laskemasta. Kuten muu palkki, se säilyy "
 "istunnosta toiseen."
 
-#: ../../source/manuel_stats.rst:784
+#: ../../source/manuel_stats.rst:790
 msgid ""
 "Dans l'onglet Corpus, chaque ligne ouvre ce qu'elle résume. Le bilan du "
 "face-à-face ouvre ses matchs dans le panneau Matchs, qui porte alors le "
@@ -1914,7 +1930,7 @@ msgstr ""
 "olevasta ottelusta ennen luettelonsa avaamista; komento ``m`` avaa "
 "ottelun sen jälkeen uudelleen tallennetun siirron kohdalla."
 
-#: ../../source/manuel_stats.rst:794
+#: ../../source/manuel_stats.rst:800
 msgid ""
 "Un tiret (« — ») signale une valeur **jamais mesurée**, à ne pas "
 "confondre avec zéro. C'est notamment le cas de la colonne Chance pour "
@@ -1936,11 +1952,11 @@ msgstr ""
 "uudelleen. Muodot, jotka eivät sitä kuljeta (BGF, Jellyfish ``.mat``), "
 "eivät sitä koskaan tarjoa."
 
-#: ../../source/manuel_stats.rst:804
+#: ../../source/manuel_stats.rst:810
 msgid "Règle d'agrégation"
 msgstr "Yhdistämissääntö"
 
-#: ../../source/manuel_stats.rst:807
+#: ../../source/manuel_stats.rst:813
 msgid ""
 "Le PR d'un tournoi (ou d'un sous-ensemble quelconque) est calculé par la "
 "règle **somme/somme** — jamais comme moyenne des PR individuels des "
@@ -1950,11 +1966,11 @@ msgstr ""
 "**summa/summa**-säännöllä — ei koskaan yksittäisten otteluiden PR:ien "
 "keskiarvona."
 
-#: ../../source/manuel_stats.rst:811
+#: ../../source/manuel_stats.rst:817
 msgid "Formule :"
 msgstr "Kaava:"
 
-#: ../../source/manuel_stats.rst:813
+#: ../../source/manuel_stats.rst:819
 msgid ""
 "PR_{tournoi} = 500 \\times \\frac{\\sum_{i} "
 "\\text{erreur}_i}{\\text{nombre total de décisions}}"
@@ -1962,27 +1978,27 @@ msgstr ""
 "PR_{turnaus} = 500 \\times \\frac{\\sum_{i} "
 "\\text{virhe}_i}{\\text{päätösten kokonaismäärä}}"
 
-#: ../../source/manuel_stats.rst:817
+#: ../../source/manuel_stats.rst:823
 msgid "**Exemple :** un joueur dispute deux matchs dans un tournoi —"
 msgstr "**Esimerkki:** pelaaja pelaa kaksi ottelua turnauksessa —"
 
-#: ../../source/manuel_stats.rst:819
+#: ../../source/manuel_stats.rst:825
 msgid "Match A : 10 décisions, 0,100 d'équité perdue → PR = 5,0"
 msgstr "Ottelu A: 10 päätöstä, 0,100 ekviteettiä menetetty → PR = 5,0"
 
-#: ../../source/manuel_stats.rst:820
+#: ../../source/manuel_stats.rst:826
 msgid "Match B : 90 décisions, 0,540 d'équité perdue → PR = 3,0"
 msgstr "Ottelu B: 90 päätöstä, 0,540 ekviteettiä menetetty → PR = 3,0"
 
-#: ../../source/manuel_stats.rst:822
+#: ../../source/manuel_stats.rst:828
 msgid "Moyenne naïve des PR : (5,0 + 3,0) / 2 = **4,0** *(incorrect)*"
 msgstr "Naiivi PR:ien keskiarvo: (5,0 + 3,0) / 2 = **4,0** *(virheellinen)*"
 
-#: ../../source/manuel_stats.rst:824
+#: ../../source/manuel_stats.rst:830
 msgid "Règle somme/somme : 500 × 0,640 / (10 + 90) = **3,2** *(correct)*"
 msgstr "Summa/summa-sääntö: 500 × 0,640 / (10 + 90) = **3,2** *(oikein)*"
 
-#: ../../source/manuel_stats.rst:826
+#: ../../source/manuel_stats.rst:832
 msgid ""
 "La règle somme/somme est la seule qui résiste à la variation de longueur "
 "des matchs (un match en 21 points pèse plus qu'un match en 1 point)."
@@ -1991,11 +2007,11 @@ msgstr ""
 "vaihtelevat pituudet (21 pisteen ottelu painaa enemmän kuin 1 pisteen "
 "ottelu)."
 
-#: ../../source/manuel_stats.rst:830
+#: ../../source/manuel_stats.rst:836
 msgid "MWC : limitations"
 msgstr "MWC: rajoitukset"
 
-#: ../../source/manuel_stats.rst:832
+#: ../../source/manuel_stats.rst:838
 msgid ""
 "Par défaut, le MWC cost est calculé à partir de la **MET Kazaross-XG2**, "
 "table de référence de facto dans le backgammon compétitif. Les résultats "
@@ -2017,7 +2033,7 @@ msgstr ""
 "sitä jatketaan Zadehin taulukolla, joka lasketaan kuten GNUbg:ssä, 64 "
 "pisteeseen asti."
 
-#: ../../source/manuel_stats.rst:841
+#: ../../source/manuel_stats.rst:847
 msgid ""
 "Les positions *money-game* (sans score de match) sont **exclues** du "
 "calcul MWC. Si votre base de données contient beaucoup de positions "
@@ -2027,7 +2043,7 @@ msgstr ""
 "pois** MWC-laskennasta. Jos tietokantasi sisältää paljon money-game-"
 "asemia, MWC cost voi olla aliarvioitu tai ei käytettävissä."
 
-#: ../../source/manuel_stats.rst:845
+#: ../../source/manuel_stats.rst:851
 msgid ""
 "Le MWC cost est cumulatif sur l'ensemble du jeu de données filtré — pas "
 "un indicateur par décision. Il mesure l'impact total de vos erreurs sur "

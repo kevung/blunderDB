@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 23:38+0200\n"
+"POT-Creation-Date: 2026-12-03 07:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1241,11 +1241,27 @@ msgstr ""
 "Cliccando su una barra si caricano le posizioni corrispondenti a "
 "quell'azione di cubo, **solo quelle con un errore** (drill-down)."
 
-#: ../../source/manuel_stats.rst:532
+#: ../../source/manuel_stats.rst:531
+msgid ""
+"Une position est *TooGood* quand ne pas doubler vaut plus qu'encaisser, "
+"quel que soit le programme qui l'a analysée. Dans une base importée par "
+"une version antérieure, ces positions restent sous *NoDouble* tant que "
+"les colonnes d'analyse ne sont pas recalculées — ligne *Colonnes "
+"d'analyse* de la maintenance, ou ``blunderdb repair`` ; l'ouverture de la"
+" base ne le fait pas."
+msgstr ""
+"Una posizione è *TooGood* quando non raddoppiare vale più che incassare, "
+"qualunque sia il programma che l'ha analizzata. In un database importato "
+"da una versione precedente, queste posizioni restano sotto *NoDouble* "
+"finché le colonne di analisi non vengono ricalcolate — riga *Colonne di "
+"analisi* della manutenzione, o ``blunderdb repair``; l'apertura del "
+"database non lo fa."
+
+#: ../../source/manuel_stats.rst:538
 msgid "Direction des erreurs de videau"
 msgstr "Direzione degli errori di cubo"
 
-#: ../../source/manuel_stats.rst:534
+#: ../../source/manuel_stats.rst:540
 msgid ""
 "La répartition ci-dessus indique *combien* coûtent les décisions de "
 "videau ; ce tableau indique dans *quel sens* elles se trompent."
@@ -1253,7 +1269,7 @@ msgstr ""
 "La ripartizione qui sopra indica *quanto* costano le decisioni di cubo; "
 "questa tabella indica in *quale senso* sbagliano."
 
-#: ../../source/manuel_stats.rst:537
+#: ../../source/manuel_stats.rst:543
 msgid ""
 "Une position de videau porte deux décisions prises par deux joueurs "
 "différents, présentées ici en deux lignes :"
@@ -1261,7 +1277,7 @@ msgstr ""
 "Una posizione di cubo porta due decisioni prese da due giocatori diversi,"
 " presentate qui in due righe:"
 
-#: ../../source/manuel_stats.rst:540
+#: ../../source/manuel_stats.rst:546
 msgid ""
 "**Offrir** — le joueur qui tient le videau double ou ne double pas. Ses "
 "erreurs sont les **doubles manqués** (il fallait doubler) et les "
@@ -1271,7 +1287,7 @@ msgstr ""
 "errori sono i **doppi mancati** (bisognava raddoppiare) e i **doppi "
 "prematuri** (non bisognava)."
 
-#: ../../source/manuel_stats.rst:544
+#: ../../source/manuel_stats.rst:550
 msgid ""
 "**Répondre** — le joueur à qui le videau est offert prend ou passe. Ses "
 "erreurs sont les **passes à tort** (une prise correcte a été passée) et "
@@ -1281,7 +1297,7 @@ msgstr ""
 " I suoi errori sono i **pass errati** (una presa corretta è stata "
 "passata) e le **prese errate** (un pass corretto è stato preso)."
 
-#: ../../source/manuel_stats.rst:548
+#: ../../source/manuel_stats.rst:554
 msgid ""
 "Les deux lignes restent séparées à dessein : un joueur peut parfaitement "
 "doubler tard *et* prendre large, et un indicateur unique appellerait cela"
@@ -1291,7 +1307,7 @@ msgstr ""
 "raddoppiare tardi *e* prendere largo, e un indicatore unico chiamerebbe "
 "ciò «equilibrato» perdendo entrambe le metà dell'informazione."
 
-#: ../../source/manuel_stats.rst:552
+#: ../../source/manuel_stats.rst:558
 msgid ""
 "Chaque case affiche le nombre de décisions ; l'infobulle donne l'équité "
 "perdue cumulée. Cliquer sur une case charge les positions "
@@ -1301,7 +1317,7 @@ msgstr ""
 "perduta cumulata. Fare clic su una casella carica le posizioni "
 "corrispondenti. Una casella a zero non è cliccabile."
 
-#: ../../source/manuel_stats.rst:557
+#: ../../source/manuel_stats.rst:563
 msgid ""
 "Ce tableau compte des décisions, il ne porte pas de jugement. À partir de"
 " quel écart une tendance mérite d'être nommée dépend de l'effectif et "
@@ -1311,11 +1327,11 @@ msgstr ""
 "scarto una tendenza meriti di essere nominata dipende dalla numerosità e "
 "da un punto di riferimento, che non sono dati del motore."
 
-#: ../../source/manuel_stats.rst:562
+#: ../../source/manuel_stats.rst:568
 msgid "Répartition Checker / Cube"
 msgstr "Confronto Checker / Cube"
 
-#: ../../source/manuel_stats.rst:564
+#: ../../source/manuel_stats.rst:570
 msgid ""
 "Un diagramme comparatif place côte à côte le PR des coups joués et des "
 "décisions de videau. Cliquer sur une barre charge les positions du sous-"
@@ -1325,11 +1341,11 @@ msgstr ""
 "delle decisioni di cubo. Cliccando su una barra si caricano le posizioni "
 "del sottoinsieme con errore."
 
-#: ../../source/manuel_stats.rst:569
+#: ../../source/manuel_stats.rst:575
 msgid "Histogramme des magnitudes d'erreur"
 msgstr "Istogramma delle magnitudo d'errore"
 
-#: ../../source/manuel_stats.rst:571
+#: ../../source/manuel_stats.rst:577
 msgid ""
 "Un histogramme distribue les erreurs selon leur magnitude en millipoints "
 "(mpt, tranches : 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Cliquer sur une"
@@ -1339,11 +1355,11 @@ msgstr ""
 "millesimi di punto (fasce: 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). "
 "Cliccando su una barra si caricano le posizioni della fascia."
 
-#: ../../source/manuel_stats.rst:578
+#: ../../source/manuel_stats.rst:584
 msgid "Entraînement dans le temps"
 msgstr "Allenamento nel tempo"
 
-#: ../../source/manuel_stats.rst:580
+#: ../../source/manuel_stats.rst:586
 msgid ""
 "L'onglet **Entraînement** met côte à côte, sur les mêmes fenêtres "
 "calendaires — la **semaine** ou le **mois**, au choix — trois séries qui "
@@ -1353,7 +1369,7 @@ msgstr ""
 " la **settimana** o il **mese**, a scelta — tre serie che misurano il "
 "progresso in tre modi:"
 
-#: ../../source/manuel_stats.rst:584
+#: ../../source/manuel_stats.rst:590
 msgid ""
 "le **PR du quiz** : celui des sessions de l'exercice Décision du panneau "
 "Entraînement, pondéré par le nombre de décisions jugées. Il est calculé "
@@ -1363,7 +1379,7 @@ msgstr ""
 "pannello Allenamento, ponderato per il numero di decisioni giudicate. È "
 "calcolato sulla scala del PR reale, quindi è confrontabile con esso;"
 
-#: ../../source/manuel_stats.rst:587
+#: ../../source/manuel_stats.rst:593
 msgid ""
 "le **PR des matchs** du filtre courant, pondéré par le nombre de "
 "décisions ;"
@@ -1371,7 +1387,7 @@ msgstr ""
 "il **PR delle partite** del filtro corrente, ponderato per il numero di "
 "decisioni;"
 
-#: ../../source/manuel_stats.rst:588
+#: ../../source/manuel_stats.rst:594
 msgid ""
 "la **rétention Anki** : la part des révisions de cartes déjà apprises "
 "notées *Difficile* ou mieux, lue sur l'axe de droite (en %)."
@@ -1379,7 +1395,7 @@ msgstr ""
 "la **ritenzione Anki**: la quota di ripassi di carte già apprese valutati"
 " *Difficile* o meglio, letta sull'asse destro (in %)."
 
-#: ../../source/manuel_stats.rst:591
+#: ../../source/manuel_stats.rst:597
 msgid ""
 "Sous le graphique, le **PR du quiz par plan de jeu** range les décisions "
 "du quiz tirées de positions de la bibliothèque, les pires plans d'abord, "
@@ -1390,7 +1406,7 @@ msgstr ""
 "per primi, con il PR dell'ultima finestra in cui il piano è stato "
 "giocato."
 
-#: ../../source/manuel_stats.rst:595
+#: ../../source/manuel_stats.rst:601
 msgid ""
 "Entre parenthèses, le nombre de décisions ou de révisions derrière chaque"
 " valeur : une fenêtre sans échantillon n'a pas de valeur — un tiret, pas "
@@ -1409,11 +1425,11 @@ msgstr ""
 "tre serie sono rilette dai diari esistenti. Da riga di comando: "
 "``blunderdb stats training`` (vedi :ref:`cli_stats`)."
 
-#: ../../source/manuel_stats.rst:603
+#: ../../source/manuel_stats.rst:609
 msgid "Onglet Ventilations"
 msgstr "Scheda Ripartizioni"
 
-#: ../../source/manuel_stats.rst:605
+#: ../../source/manuel_stats.rst:611
 msgid ""
 "L'onglet **Ventilations** découpe les mêmes décisions que les chiffres "
 "globaux selon quatre axes. Aucun d'eux ne redéfinit ce qui compte comme "
@@ -1423,7 +1439,7 @@ msgstr ""
 "cifre globali lungo quattro assi. Nessuno di essi ridefinisce cosa conta "
 "come decisione: sarebbe un secondo PR con lo stesso nome."
 
-#: ../../source/manuel_stats.rst:609
+#: ../../source/manuel_stats.rst:615
 msgid ""
 "**Par phase de partie** — ouverture, milieu de partie, course, sortie des"
 " pions. C'est ce qui répond à « mon PR en course contre mon PR en contact"
@@ -1438,7 +1454,7 @@ msgstr ""
 " base le cui fasi non sono mai state calcolate mette tutto sotto *Non "
 "classificata*, e ``blunderdb repair`` la riempie."
 
-#: ../../source/manuel_stats.rst:615
+#: ../../source/manuel_stats.rst:621
 msgid ""
 "**Par plan de jeu** — course, blitz, tenue, backgame, amorce contre "
 "amorce… C'est la ventilation pour laquelle le classificateur existe : « "
@@ -1451,7 +1467,7 @@ msgstr ""
 "di più?», piano per piano. La stessa etichetta derivata della fase, le "
 "stesse riserve, e ``blunderdb repair`` la riempie allo stesso modo."
 
-#: ../../source/manuel_stats.rst:621
+#: ../../source/manuel_stats.rst:627
 msgid ""
 "**Par étiquette** — les ``#mot`` écrits dans les commentaires. Une "
 "position peut en porter plusieurs : **ces lignes ne s'additionnent pas au"
@@ -1463,7 +1479,7 @@ msgstr ""
 "pannello lo dice sotto la tabella. Un'etichetta qualifica, non "
 "partiziona."
 
-#: ../../source/manuel_stats.rst:626
+#: ../../source/manuel_stats.rst:632
 msgid ""
 "**Par score** — l'écart au but des deux camps, lu du côté du joueur au "
 "trait, donc du côté de celui qui décide. La ligne *Money* est la partie "
@@ -1476,7 +1492,7 @@ msgstr ""
 "con il suo effettivo visibile** invece che nascosta: troppo poco per "
 "essere letta, ma l'omissione resta verificabile."
 
-#: ../../source/manuel_stats.rst:631
+#: ../../source/manuel_stats.rst:637
 msgid ""
 "Les colonnes **Positions** et **Bourdes** comptent des positions "
 "distinctes, et chaque chiffre est un lien : un clic charge exactement ces"
@@ -1494,7 +1510,7 @@ msgstr ""
 "una sola volta; la colonna **Decisioni** la conta ogni volta, perché è il"
 " denominatore del PR."
 
-#: ../../source/manuel_stats.rst:638
+#: ../../source/manuel_stats.rst:644
 msgid ""
 "Chaque ligne porte son **intervalle de confiance à 95 %** (colonne *IC 95"
 " %*), qui remplace le seuil fixe de dix décisions : il dit ce que vaut un"
@@ -1528,7 +1544,7 @@ msgstr ""
 "lavoro. Il PR globale della dashboard porta lo stesso intervallo, sotto "
 "la sua scheda."
 
-#: ../../source/manuel_stats.rst:653
+#: ../../source/manuel_stats.rst:659
 msgid ""
 "Dans la ventilation par score, un score post-Crawford est lu comme 1-away"
 " : la partie Crawford et les parties post-Crawford au même score tombent "
@@ -1538,11 +1554,11 @@ msgstr ""
 " 1-away: la partita Crawford e le partite post-Crawford allo stesso "
 "punteggio finiscono nella stessa cella."
 
-#: ../../source/manuel_stats.rst:658
+#: ../../source/manuel_stats.rst:664
 msgid "Étude et jeu réel"
 msgstr "Studio e gioco reale"
 
-#: ../../source/manuel_stats.rst:660
+#: ../../source/manuel_stats.rst:666
 msgid ""
 "La commande ``blunderdb list --type study --days 30`` met côte à côte, "
 "plan de jeu par plan de jeu, trois nombres : combien de **positions "
@@ -1554,7 +1570,7 @@ msgstr ""
 "state ripassate nel periodo, quale era il PR **prima**, quale è il PR "
 "**da allora**."
 
-#: ../../source/manuel_stats.rst:665
+#: ../../source/manuel_stats.rst:671
 msgid ""
 "Trois nombres, et pas un quatrième. Il n'y a **ni colonne de gain ni "
 "flèche**, parce que rien ici ne contrôle quoi que ce soit : le joueur a "
@@ -1570,7 +1586,7 @@ msgstr ""
 " effetto affermerebbe una causalità che questi dati non portano. I "
 "numeri, invece, sono esatti."
 
-#: ../../source/manuel_stats.rst:672
+#: ../../source/manuel_stats.rst:678
 msgid ""
 "Les révisions sont comptées en **positions distinctes** : une carte revue"
 " quatre fois dans le mois est une position étudiée, et compter les "
@@ -1586,11 +1602,11 @@ msgstr ""
 " PR che poggia su meno di dieci decisioni mostra ``—``, con il suo "
 "campione visibile accanto."
 
-#: ../../source/manuel_stats.rst:680
+#: ../../source/manuel_stats.rst:686
 msgid "Onglet Joueurs"
 msgstr "Scheda Giocatori"
 
-#: ../../source/manuel_stats.rst:682
+#: ../../source/manuel_stats.rst:688
 msgid ""
 "Les cinq onglets précédents décrivent **un** joueur ; l'onglet "
 "**Joueurs** les compare tous. Il affiche une ligne par joueur de la base,"
@@ -1602,11 +1618,11 @@ msgstr ""
 "database, il che risponde all'esigenza di un organizzatore che segue "
 "un'intera competizione anziché un giocatore in particolare."
 
-#: ../../source/manuel_stats.rst:687
+#: ../../source/manuel_stats.rst:693
 msgid "Onglet Joueurs du panneau Stats"
 msgstr "Scheda Giocatori del pannello Stats"
 
-#: ../../source/manuel_stats.rst:691
+#: ../../source/manuel_stats.rst:697
 msgid ""
 "L'onglet Joueurs : une ligne par joueur, triable par n'importe quelle "
 "colonne."
@@ -1614,7 +1630,7 @@ msgstr ""
 "La scheda Giocatori: una riga per giocatore, ordinabile per qualsiasi "
 "colonna."
 
-#: ../../source/manuel_stats.rst:694
+#: ../../source/manuel_stats.rst:700
 msgid "Colonnes, dans l'ordre :"
 msgstr "Colonne, nell'ordine:"
 
@@ -1724,11 +1740,11 @@ msgstr ""
 "Fortuna media per lancio, in millesimi di punto, con segno: positiva se i"
 " dadi sono stati favorevoli."
 
-#: ../../source/manuel_stats.rst:710
+#: ../../source/manuel_stats.rst:716
 msgid "Utilisation :"
 msgstr "Utilizzo:"
 
-#: ../../source/manuel_stats.rst:712
+#: ../../source/manuel_stats.rst:718
 msgid ""
 "**Trier** — cliquez sur un en-tête de colonne. Le tableau s'ouvre trié "
 "par PR croissant, meilleur joueur en tête, et retient d'une session à "
@@ -1743,7 +1759,7 @@ msgstr ""
 " verso dell'ordinamento: uno zero per mancanza di dati non è una "
 "prestazione perfetta."
 
-#: ../../source/manuel_stats.rst:717
+#: ../../source/manuel_stats.rst:723
 msgid ""
 "**Filtrer par colonne** — la ligne de champs sous les en-têtes filtre "
 "chaque colonne : un morceau de nom pour le texte, une borne pour les "
@@ -1767,7 +1783,7 @@ msgstr ""
 "ricorrenti, tempo di riflessione, allenamento, bias, effetto dello studio"
 " — si ordinano e si filtrano allo stesso modo."
 
-#: ../../source/manuel_stats.rst:727
+#: ../../source/manuel_stats.rst:733
 msgid ""
 "**Ouvrir le détail d'un joueur** — cliquez sur une ligne. Le joueur est "
 "sélectionné dans la barre de filtres et l'affichage bascule sur l'onglet "
@@ -1777,7 +1793,7 @@ msgstr ""
 "giocatore viene selezionato nella barra dei filtri e la visualizzazione "
 "passa alla scheda Cruscotto."
 
-#: ../../source/manuel_stats.rst:730
+#: ../../source/manuel_stats.rst:736
 msgid ""
 "**Ouvrir ses décisions** — le nombre de décisions ouvre leurs positions, "
 "sous les filtres du tableau. Le nombre de matchs et le bilan V–D restent "
@@ -1789,7 +1805,7 @@ msgstr ""
 "bilancio V–S restano semplici numeri: contano anche le partite senza "
 "decisione analizzata, che nessun elenco di partite riproduce."
 
-#: ../../source/manuel_stats.rst:734
+#: ../../source/manuel_stats.rst:740
 msgid ""
 "**Restreindre la période** — les filtres de dates, de tournois et de "
 "longueur de match s'appliquent normalement, ce qui permet de borner le "
@@ -1799,7 +1815,7 @@ msgstr ""
 "match si applicano normalmente, il che consente di delimitare la tabella "
 "alle date di una competizione."
 
-#: ../../source/manuel_stats.rst:737
+#: ../../source/manuel_stats.rst:743
 msgid ""
 "**Comparer deux joueurs** — cochez la case de la première colonne sur "
 "deux lignes. Un bloc apparaît au-dessus du tableau et met leurs "
@@ -1813,7 +1829,7 @@ msgstr ""
 "vecchio dei due. La casella non seleziona la riga: spuntare confronta, "
 "cliccare apre il dettaglio."
 
-#: ../../source/manuel_stats.rst:741
+#: ../../source/manuel_stats.rst:747
 msgid ""
 "**Voir les positions où l'un a mieux joué** — le bouton du bloc de "
 "comparaison liste les positions que les deux joueurs ont eu à jouer et où"
@@ -1831,7 +1847,7 @@ msgstr ""
 "queste posizioni* le carica nella vista di analisi. La riga di comando e "
 "il server danno lo stesso elenco (``stats contrast``)."
 
-#: ../../source/manuel_stats.rst:747
+#: ../../source/manuel_stats.rst:753
 msgid ""
 "**Coups non chiffrés** — un coup qu'aucun candidat de l'analyse ne nomme "
 "n'a pas d'erreur : la liste le laisse de côté, et le bloc en donne le "
@@ -1841,7 +1857,7 @@ msgstr ""
 "nomina non ha errore: l'elenco la esclude e il blocco ne indica il "
 "numero."
 
-#: ../../source/manuel_stats.rst:750
+#: ../../source/manuel_stats.rst:756
 msgid ""
 "Dans ce bloc, **seuls les taux reçoivent un verdict**, et le meilleur des"
 " deux est mis en gras. Trois indicateurs n'en reçoivent jamais, et il "
@@ -1864,7 +1880,7 @@ msgstr ""
 "blocco aggiunge una riga *Blunder / 100 dec.* che invece si confronta, e "
 "lascia il conteggio accanto come contesto."
 
-#: ../../source/manuel_stats.rst:760
+#: ../../source/manuel_stats.rst:766
 msgid ""
 "Une égalité n'est pas une victoire : elle n'est mise en gras d'aucun "
 "côté. Un taux qui n'a rien derrière lui s'affiche « — » et ne départage "
@@ -1873,7 +1889,7 @@ msgstr ""
 "Un pari non è una vittoria: non è messo in grassetto da nessuna parte. Un"
 " tasso senza nulla dietro si mostra come «—» e non decide nulla."
 
-#: ../../source/manuel_stats.rst:764
+#: ../../source/manuel_stats.rst:770
 msgid ""
 "Dans cet onglet, le choix du **type de décision** est désactivé : le "
 "tableau ventile déjà les décisions de pions et de videau en colonnes "
@@ -1887,7 +1903,7 @@ msgstr ""
 "mostra sempre tutti i giocatori, e la riga di questo viene evidenziata e "
 "portata in vista."
 
-#: ../../source/manuel_stats.rst:770
+#: ../../source/manuel_stats.rst:776
 msgid ""
 "Deux vues de corpus figurent dans l'onglet **Corpus** du panneau, en "
 "ligne de commande et par l'API du démon (voir :ref:`cli_stats`) : le "
@@ -1919,7 +1935,7 @@ msgstr ""
 "rifiutano di calcolarsi. Come il resto della barra, viene conservato da "
 "una sessione all'altra."
 
-#: ../../source/manuel_stats.rst:784
+#: ../../source/manuel_stats.rst:790
 msgid ""
 "Dans l'onglet Corpus, chaque ligne ouvre ce qu'elle résume. Le bilan du "
 "face-à-face ouvre ses matchs dans le panneau Matchs, qui porte alors le "
@@ -1942,7 +1958,7 @@ msgstr ""
 "partita in corso prima di aprire il proprio elenco; il comando ``m`` "
 "riapre poi la partita alla mossa salvata."
 
-#: ../../source/manuel_stats.rst:794
+#: ../../source/manuel_stats.rst:800
 msgid ""
 "Un tiret (« — ») signale une valeur **jamais mesurée**, à ne pas "
 "confondre avec zéro. C'est notamment le cas de la colonne Chance pour "
@@ -1964,11 +1980,11 @@ msgstr ""
 " I formati che non la trasportano (BGF, Jellyfish ``.mat``) non la "
 "forniranno mai."
 
-#: ../../source/manuel_stats.rst:804
+#: ../../source/manuel_stats.rst:810
 msgid "Règle d'agrégation"
 msgstr "Regola di aggregazione"
 
-#: ../../source/manuel_stats.rst:807
+#: ../../source/manuel_stats.rst:813
 msgid ""
 "Le PR d'un tournoi (ou d'un sous-ensemble quelconque) est calculé par la "
 "règle **somme/somme** — jamais comme moyenne des PR individuels des "
@@ -1977,11 +1993,11 @@ msgstr ""
 "Il PR di un torneo (o di un qualsiasi sottoinsieme) è calcolato con la "
 "regola **somma/somma** — mai come media dei PR individuali dei match."
 
-#: ../../source/manuel_stats.rst:811
+#: ../../source/manuel_stats.rst:817
 msgid "Formule :"
 msgstr "Formula:"
 
-#: ../../source/manuel_stats.rst:813
+#: ../../source/manuel_stats.rst:819
 msgid ""
 "PR_{tournoi} = 500 \\times \\frac{\\sum_{i} "
 "\\text{erreur}_i}{\\text{nombre total de décisions}}"
@@ -1989,27 +2005,27 @@ msgstr ""
 "PR_{torneo} = 500 \\times \\frac{\\sum_{i} "
 "\\text{errore}_i}{\\text{numero totale di decisioni}}"
 
-#: ../../source/manuel_stats.rst:817
+#: ../../source/manuel_stats.rst:823
 msgid "**Exemple :** un joueur dispute deux matchs dans un tournoi —"
 msgstr "**Esempio:** un giocatore disputa due match in un torneo —"
 
-#: ../../source/manuel_stats.rst:819
+#: ../../source/manuel_stats.rst:825
 msgid "Match A : 10 décisions, 0,100 d'équité perdue → PR = 5,0"
 msgstr "Match A: 10 decisioni, 0,100 di equità persa → PR = 5,0"
 
-#: ../../source/manuel_stats.rst:820
+#: ../../source/manuel_stats.rst:826
 msgid "Match B : 90 décisions, 0,540 d'équité perdue → PR = 3,0"
 msgstr "Match B: 90 decisioni, 0,540 di equità persa → PR = 3,0"
 
-#: ../../source/manuel_stats.rst:822
+#: ../../source/manuel_stats.rst:828
 msgid "Moyenne naïve des PR : (5,0 + 3,0) / 2 = **4,0** *(incorrect)*"
 msgstr "Media ingenua dei PR: (5,0 + 3,0) / 2 = **4,0** *(errato)*"
 
-#: ../../source/manuel_stats.rst:824
+#: ../../source/manuel_stats.rst:830
 msgid "Règle somme/somme : 500 × 0,640 / (10 + 90) = **3,2** *(correct)*"
 msgstr "Regola somma/somma: 500 × 0,640 / (10 + 90) = **3,2** *(corretto)*"
 
-#: ../../source/manuel_stats.rst:826
+#: ../../source/manuel_stats.rst:832
 msgid ""
 "La règle somme/somme est la seule qui résiste à la variation de longueur "
 "des matchs (un match en 21 points pèse plus qu'un match en 1 point)."
@@ -2018,11 +2034,11 @@ msgstr ""
 "di lunghezza dei match (un match a 21 punti pesa più di un match a 1 "
 "punto)."
 
-#: ../../source/manuel_stats.rst:830
+#: ../../source/manuel_stats.rst:836
 msgid "MWC : limitations"
 msgstr "MWC: limitazioni"
 
-#: ../../source/manuel_stats.rst:832
+#: ../../source/manuel_stats.rst:838
 msgid ""
 "Par défaut, le MWC cost est calculé à partir de la **MET Kazaross-XG2**, "
 "table de référence de facto dans le backgammon compétitif. Les résultats "
@@ -2044,7 +2060,7 @@ msgstr ""
 "fare per parte; oltre, è prolungata da una tabella di Zadeh calcolata "
 "come quella di GNUbg, fino a 64."
 
-#: ../../source/manuel_stats.rst:841
+#: ../../source/manuel_stats.rst:847
 msgid ""
 "Les positions *money-game* (sans score de match) sont **exclues** du "
 "calcul MWC. Si votre base de données contient beaucoup de positions "
@@ -2054,7 +2070,7 @@ msgstr ""
 " calcolo MWC. Se il database contiene molte posizioni money-game, il MWC "
 "cost potrebbe essere sottostimato o non disponibile."
 
-#: ../../source/manuel_stats.rst:845
+#: ../../source/manuel_stats.rst:851
 msgid ""
 "Le MWC cost est cumulatif sur l'ensemble du jeu de données filtré — pas "
 "un indicateur par décision. Il mesure l'impact total de vos erreurs sur "

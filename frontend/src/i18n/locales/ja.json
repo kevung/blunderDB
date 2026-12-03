@@ -2231,7 +2231,8 @@
         "doubletoolate": "{cost} mp の損：ダブルすべき局面で、出していません（{best}）。",
         "doubletooearly": "{cost} mp の損：ダブルが早すぎます。{best}。",
         "taketooloose": "{cost} mp の損：テイクが甘すぎます。{best}。",
-        "passtootight": "{cost} mp の損：パスが固すぎます。{best}。"
+        "passtootight": "{cost} mp の損：パスが固すぎます。{best}。",
+        "cashtooearly": "{cost} mp の損：キャッシュが早すぎます。プレーを続けた方が価値があります（{best}）。"
     },
     "similar": {
         "noPosition": "近い局面を探す対象の局面がありません。",

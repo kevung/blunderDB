@@ -136,7 +136,8 @@ func ExplainCube(ana *domain.PositionAnalysis, played string) Explanation {
 	}
 	c := ana.DoublingCubeAnalysis
 	var err float64
-	switch strings.ToLower(strings.TrimSpace(played)) {
+	played = strings.ToLower(strings.TrimSpace(played))
+	switch played {
 	case CubeActionNoDouble:
 		err = c.CubefulNoDoubleError
 	case CubeActionDoubleTake:
@@ -152,6 +153,22 @@ func ExplainCube(ana *domain.PositionAnalysis, played string) Explanation {
 	}
 	best := strings.ToLower(c.BestCubeAction)
 	out := Explanation{CostMP: cost, Best: c.BestCubeAction}
+	// Too good is a no double whose label also names the answer to a double:
+	// it is read before the generic rules, whose "double" / "take" / "pass"
+	// would match its words and name the wrong direction.
+	if strings.HasPrefix(best, "too good") {
+		switch {
+		case played == CubeActionNoDouble:
+			return Explanation{}
+		case played == CubeActionDoublePass && strings.Contains(best, "pass"):
+			// The opponent would pass: doubling cashes a game worth more
+			// played on.
+			out.Theme = "cashtooearly"
+		default:
+			out.Theme = "doubletooearly"
+		}
+		return out
+	}
 	switch {
 	case played == CubeActionNoDouble && strings.Contains(best, "double"):
 		out.Theme = "doubletoolate"

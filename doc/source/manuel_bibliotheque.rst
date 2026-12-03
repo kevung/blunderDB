@@ -36,7 +36,8 @@ là où 13/7 8/7 n'en laisse qu'un. » Elle est produite par six règles
 mesurables — l'exposition, un point du jan fait ou manqué, les chances de
 gammon abandonnées, une sécurité qui coûte plus qu'elle ne rapporte, et les
 deux sens d'une erreur de videau (doubler trop tard ou trop tôt, prendre trop
-large ou passer trop serré).
+large ou passer trop serré, encaisser trop tôt une position trop bonne pour
+doubler).
 
 La règle qui compte est celle du **silence** : la phrase n'apparaît que si une
 règle s'applique de façon confiante, et sur une erreur qui dépasse le seuil à

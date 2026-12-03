@@ -434,7 +434,13 @@ func buildBGFCubeAnalysis(equity, cubeDecision map[string]interface{}, playedCub
 		} else if stateOther == "REJECT" {
 			cube.BestCubeAction = "Double, Pass"
 		}
-	} else if stateOnMove == "TO_GOOD" || stateOnMove == "NO_DOUBLE" {
+	} else if stateOnMove == "TO_GOOD" {
+		if stateOther == "ACCEPT" {
+			cube.BestCubeAction = "Too good to double, take"
+		} else {
+			cube.BestCubeAction = "Too good to double, pass"
+		}
+	} else if stateOnMove == "NO_DOUBLE" {
 		cube.BestCubeAction = "No Double"
 	}
 

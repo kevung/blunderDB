@@ -297,6 +297,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"MatchEquityTable/KeptByTrash", testMETKeptByTrash},
 		{"ActionLabel/ReadBackVerbatim", testActionLabelsReadBackVerbatim},
 		{"ActionLabel/SelectsByBestCubeAction", testActionLabelSelectsByBestCubeAction},
+		{"Repair/LabelsTooGood", testRepairLabelsTooGood},
 		{"Analysis/ReencodeSkipsBinary", testReencodeSkipsBinary},
 		{"Rencontre/TableSettings", testTableSettingsRencontre},
 		{"Rencontre/TournamentTableSettings", testTableSettingsTournament},

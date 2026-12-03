@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 23:38+0200\n"
+"POT-Creation-Date: 2026-12-03 07:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -34,17 +34,17 @@ msgstr "Muestra los metadatos y las estadísticas de una base de datos."
 #: ../../source/cli_admin.rst:15 ../../source/cli_admin.rst:102
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
 #: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
-#: ../../source/cli_admin.rst:416 ../../source/cli_admin.rst:558
-#: ../../source/cli_admin.rst:654 ../../source/cli_admin.rst:684
-#: ../../source/cli_admin.rst:727
+#: ../../source/cli_admin.rst:416 ../../source/cli_admin.rst:569
+#: ../../source/cli_admin.rst:665 ../../source/cli_admin.rst:695
+#: ../../source/cli_admin.rst:738
 msgid "**Options:**"
 msgstr "**Opciones:**"
 
 #: ../../source/cli_admin.rst:17 ../../source/cli_admin.rst:104
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
 #: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
-#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:560
-#: ../../source/cli_admin.rst:656
+#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
+#: ../../source/cli_admin.rst:667
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — Base de datos (obligatorio)."
 
@@ -75,8 +75,8 @@ msgstr ""
 "umbral)."
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:663
-#: ../../source/cli_admin.rst:755
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:674
+#: ../../source/cli_admin.rst:766
 msgid "**Exemples:**"
 msgstr "**Ejemplos:**"
 
@@ -380,7 +380,7 @@ msgstr ""
 
 #: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
 #: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:429
-#: ../../source/cli_admin.rst:635 ../../source/cli_admin.rst:696
+#: ../../source/cli_admin.rst:646 ../../source/cli_admin.rst:707
 msgid "**Exemple:**"
 msgstr "**Ejemplo:**"
 
@@ -846,7 +846,33 @@ msgstr ""
 "rehace las que difieren; el mismo contenido cuenta entonces como si "
 "hubiera llegado por ``transfer``."
 
-#: ../../source/cli_admin.rst:561
+#: ../../source/cli_admin.rst:554
+msgid ""
+"Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz "
+"par une version antérieure à celle-ci range les positions trop bonnes "
+"pour doubler sous « No Double », et un coup joué qu'XG n'avait pas évalué"
+" y porte une erreur d'environ 1 000 points. L'analyse affichée est déjà "
+"lue corrigée ; les colonnes que la recherche et les statistiques "
+"interrogent ne changent qu'au recalcul : ``repair``, la ligne *Colonnes "
+"d'analyse* de la maintenance dans l'application, ou une montée de version"
+" de la base qui les recalcule — jamais la simple ouverture. La position "
+"passe alors sous « Too good to double, pass » ou « Too good to double, "
+"take », et le coup non évalué sort de l'erreur, du PR et des "
+"statistiques, comme tout coup que l'analyse ne classe pas."
+msgstr ""
+"Un análisis importado de XG, de GNU Backgammon, de HedgeHog o de BGBlitz "
+"por una versión anterior a esta clasifica las posiciones demasiado buenas"
+" para doblar bajo «No Double», y un movimiento jugado que XG no había "
+"evaluado lleva allí un error de unos 1 000 puntos. El análisis mostrado "
+"ya se lee corregido; las columnas que consultan la búsqueda y las "
+"estadísticas solo cambian al recalcular: ``repair``, la línea *Columnas "
+"de análisis* del mantenimiento en la aplicación, o una subida de versión "
+"de la base que las recalcula — nunca la simple apertura. La posición pasa"
+" entonces a «Too good to double, pass» o «Too good to double, take», y el"
+" movimiento no evaluado sale del error, del PR y de las estadísticas, "
+"como todo movimiento que el análisis no clasifica."
+
+#: ../../source/cli_admin.rst:572
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` — un "
 "compteur par passe : ``repaired`` (colonnes d'analyse), ``phases`` "
@@ -864,11 +890,11 @@ msgstr ""
 "posición). Cada uno indica el número de filas realmente modificadas. Con "
 "``--stats`` se añade ``match_stats`` (partidos recalculados)."
 
-#: ../../source/cli_admin.rst:568
+#: ../../source/cli_admin.rst:579
 msgid "``--stats`` — Recalcule aussi, de zéro, les statistiques par match."
 msgstr "``--stats`` — Recalcula además, desde cero, las estadísticas por partido."
 
-#: ../../source/cli_admin.rst:569
+#: ../../source/cli_admin.rst:580
 msgid ""
 "``--duplicates`` — Ne lance aucune des passes : liste les paires de "
 "matchs que les dés disent identiques, sans rien fusionner (voir ci-"
@@ -878,7 +904,7 @@ msgstr ""
 "partidos que los dados señalan como idénticos, sin fusionar nada (véase "
 "más abajo)."
 
-#: ../../source/cli_admin.rst:572
+#: ../../source/cli_admin.rst:583
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -902,7 +928,7 @@ msgstr ""
 "una vez, en su primera apertura. ``--stats`` las rehace todas: el recurso"
 " si esta contabilidad llegara a fallar."
 
-#: ../../source/cli_admin.rst:582
+#: ../../source/cli_admin.rst:593
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -942,7 +968,7 @@ msgstr ""
 "la huella de los dados la recibe de paso; es la única escritura de este "
 "modo."
 
-#: ../../source/cli_admin.rst:598
+#: ../../source/cli_admin.rst:609
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -964,7 +990,7 @@ msgstr ""
 "partir de las jugadas del partido. Corregir la lectura no cambia nada en "
 "las filas ya escritas; este comando las rehace."
 
-#: ../../source/cli_admin.rst:608
+#: ../../source/cli_admin.rst:619
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -1014,7 +1040,7 @@ msgstr ""
 "marcador guardado y no prueba nada. Cualquier otra posición sin partida "
 "se deja tal cual: nada contradice lo que su marcador anuncia."
 
-#: ../../source/cli_admin.rst:630
+#: ../../source/cli_admin.rst:641
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -1026,11 +1052,11 @@ msgstr ""
 "mero hecho de abrir una base no es algo que una herramienta deba hacer a "
 "espaldas de su usuario."
 
-#: ../../source/cli_admin.rst:646
+#: ../../source/cli_admin.rst:657
 msgid "delete — Supprimer des données"
 msgstr "delete — Eliminar datos"
 
-#: ../../source/cli_admin.rst:648
+#: ../../source/cli_admin.rst:659
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
@@ -1038,19 +1064,19 @@ msgstr ""
 "Elimina una partida y todos los datos asociados (juegos, jugadas, "
 "análisis)."
 
-#: ../../source/cli_admin.rst:657
+#: ../../source/cli_admin.rst:668
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — Tipo de eliminación: ``match`` (obligatorio)."
 
-#: ../../source/cli_admin.rst:658
+#: ../../source/cli_admin.rst:669
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — ID del elemento a eliminar (obligatorio)."
 
-#: ../../source/cli_admin.rst:659
+#: ../../source/cli_admin.rst:670
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — Eliminar sin pedir confirmación."
 
-#: ../../source/cli_admin.rst:660
+#: ../../source/cli_admin.rst:671
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -1059,11 +1085,11 @@ msgstr ""
 "``--format`` — Formato de salida: ``text`` (por defecto) o ``json`` "
 "(``{\"match_id\": N, \"deleted\": true}``)."
 
-#: ../../source/cli_admin.rst:672
+#: ../../source/cli_admin.rst:683
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — Sondear un demonio"
 
-#: ../../source/cli_admin.rst:674
+#: ../../source/cli_admin.rst:685
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -1078,7 +1104,7 @@ msgstr ""
 "esquema obsoleto o nada escucha en la dirección. No se abre ningún "
 "archivo de base de datos."
 
-#: ../../source/cli_admin.rst:686
+#: ../../source/cli_admin.rst:697
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -1089,7 +1115,7 @@ msgstr ""
 "o con un host genérico (``0.0.0.0``, ``[::]``) se sondea en la interfaz "
 "de bucle local."
 
-#: ../../source/cli_admin.rst:689
+#: ../../source/cli_admin.rst:700
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
@@ -1097,7 +1123,7 @@ msgstr ""
 "``--timeout`` — Tiempo tras el cual la sonda abandona (``2s`` por "
 "defecto)."
 
-#: ../../source/cli_admin.rst:691
+#: ../../source/cli_admin.rst:702
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -1109,7 +1135,7 @@ msgstr ""
 "desde ``cmd/serve`` también lo entiende. Sirve igualmente en un script o "
 "en una unidad systemd."
 
-#: ../../source/cli_admin.rst:705
+#: ../../source/cli_admin.rst:716
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -1117,11 +1143,11 @@ msgstr ""
 "En caso de fallo se muestra el motivo, que ``docker inspect`` reproduce "
 "para un contenedor ``unhealthy``:"
 
-#: ../../source/cli_admin.rst:713
+#: ../../source/cli_admin.rst:724
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — Ofrecer la base a un asistente de IA"
 
-#: ../../source/cli_admin.rst:715
+#: ../../source/cli_admin.rst:726
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1141,11 +1167,11 @@ msgstr ""
 " ``--write``. La lista completa y el equivalente HTTP del demonio: "
 ":ref:`headless_mcp`."
 
-#: ../../source/cli_admin.rst:729
+#: ../../source/cli_admin.rst:740
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — Archivo de base de datos (obligatorio)."
 
-#: ../../source/cli_admin.rst:730
+#: ../../source/cli_admin.rst:741
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
@@ -1153,7 +1179,7 @@ msgstr ""
 "``--write`` — Ofrece también las herramientas que escriben: guardar una "
 "posición, comentarla, crear y llenar una colección. Nada se borra."
 
-#: ../../source/cli_admin.rst:733
+#: ../../source/cli_admin.rst:744
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
@@ -1161,15 +1187,15 @@ msgstr ""
 "Como ``call``, el comando migra el esquema de una base antigua al "
 "abrirla, incluso sin ``--write``."
 
-#: ../../source/cli_admin.rst:736
+#: ../../source/cli_admin.rst:747
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**Ejemplo:** declarar la base en Claude Code."
 
-#: ../../source/cli_admin.rst:743
+#: ../../source/cli_admin.rst:754
 msgid "completion — Complétion shell"
 msgstr "completion — Autocompletado de shell"
 
-#: ../../source/cli_admin.rst:745
+#: ../../source/cli_admin.rst:756
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1185,7 +1211,7 @@ msgstr ""
 "por tanto en el autocompletado en cuanto se conecta, sin nada que "
 "mantener a mano."
 
-#: ../../source/cli_admin.rst:769
+#: ../../source/cli_admin.rst:780
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1203,11 +1229,11 @@ msgstr ""
 "repositorio, así que el autocompletado nunca puede desviarse de la tabla "
 "de subcomandos."
 
-#: ../../source/cli_admin.rst:777
+#: ../../source/cli_admin.rst:788
 msgid "version — Afficher la version"
 msgstr "version — Mostrar la versión"
 
-#: ../../source/cli_admin.rst:779
+#: ../../source/cli_admin.rst:790
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "

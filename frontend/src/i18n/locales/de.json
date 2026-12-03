@@ -2231,7 +2231,8 @@
         "doubletoolate": "Sie verlieren {cost} mp: Das war ein Doppel, und Sie haben es nicht angeboten ({best}).",
         "doubletooearly": "Sie verlieren {cost} mp: Das Doppel ist verfrüht, {best}.",
         "taketooloose": "Sie verlieren {cost} mp: Die Annahme ist zu locker, {best}.",
-        "passtootight": "Sie verlieren {cost} mp: Die Aufgabe ist zu eng, {best}."
+        "passtootight": "Sie verlieren {cost} mp: Die Aufgabe ist zu eng, {best}.",
+        "cashtooearly": "Sie verlieren {cost} mp: Sie kassieren zu früh, das Weiterspielen ist mehr wert ({best})."
     },
     "similar": {
         "noPosition": "Keine aktuelle Stellung, zu der Nachbarn gesucht werden könnten.",
