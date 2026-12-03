@@ -265,3 +265,23 @@ func BenchmarkSuggestReferences(b *testing.B) {
 		}
 	}
 }
+
+// An analysis stored with too good folded into "No Double", in the merged
+// verdict and in the engine's own view alike, reads one verdict: the lesson
+// is not unstable on the answer to the double.
+func TestReferenceLessonTooGoodStoredAsNoDouble(t *testing.T) {
+	xg := domain.DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "4-ply", BestCubeAction: "No Double",
+		CubefulNoDoubleEquity: 1.2, CubefulDoubleTakeEquity: 1.6, CubefulDoublePassEquity: 1.0}
+	blob, err := engine.EncodeAnalysisForStorage(&domain.PositionAnalysis{AnalysisType: "DoublingCube",
+		DoublingCubeAnalysis: &xg, AllCubeAnalyses: []domain.DoublingCubeAnalysis{xg}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ana, err := engine.DecodeAnalysisFromStorage(blob)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, unstable, _ := ReferenceLesson(&ana, "cube", engine.CubePass, nil); unstable {
+		t.Fatal("one engine's verdict read as two: lesson marked unstable")
+	}
+}

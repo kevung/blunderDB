@@ -31,22 +31,35 @@ func NoDoubleLabel(nd, dt, dp float64) string {
 }
 
 // foldsTooGood is the set of engines whose importers wrote too good as "No
-// Double": their stored label is read from the equities instead. The other
-// producers name too good themselves.
-var foldsTooGood = map[string]bool{"XG": true, "BGBlitz": true}
+// Double": XG, GNUbg and HedgeHog through the shared computeBestCubeAction of
+// ingest, BGBlitz through its own mapping. Their stored label is read from the
+// equities instead. The other producers (gammonNet, its rollouts, pasted
+// text) name too good themselves.
+var foldsTooGood = map[string]bool{"XG": true, "GNUbg": true, "HedgeHog": true, "BGBlitz": true}
 
 // correctImportedAnalysis reads a stored analysis as the importers write it
 // today, so that a blob written before them yields the same columns once
 // `blunderdb repair` recomputes them: a too-good verdict folded into "No
 // Double" gets its own label, and XG's unevaluated candidates are dropped —
 // the played move among them is then unscored, as any play the analysis
-// does not rank.
+// does not rank. The per-engine views get the same reading as the merged
+// one, or the two would disagree on the same engine's verdict.
 func correctImportedAnalysis(a *domain.PositionAnalysis) {
-	if d := a.DoublingCubeAnalysis; d != nil && d.BestCubeAction == "No Double" && foldsTooGood[d.AnalysisEngine] {
-		d.BestCubeAction = NoDoubleLabel(d.CubefulNoDoubleEquity, d.CubefulDoubleTakeEquity, d.CubefulDoublePassEquity)
+	correctCubeLabel(a.DoublingCubeAnalysis)
+	for i := range a.AllCubeAnalyses {
+		correctCubeLabel(&a.AllCubeAnalyses[i])
 	}
 	if ca := a.CheckerAnalysis; ca != nil {
 		ca.Moves = dropUnevaluatedCandidates(ca.Moves)
+	}
+	for i := range a.AllCheckerAnalyses {
+		a.AllCheckerAnalyses[i].Moves = dropUnevaluatedCandidates(a.AllCheckerAnalyses[i].Moves)
+	}
+}
+
+func correctCubeLabel(d *domain.DoublingCubeAnalysis) {
+	if d != nil && d.BestCubeAction == "No Double" && foldsTooGood[d.AnalysisEngine] {
+		d.BestCubeAction = NoDoubleLabel(d.CubefulNoDoubleEquity, d.CubefulDoubleTakeEquity, d.CubefulDoublePassEquity)
 	}
 }
 

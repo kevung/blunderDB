@@ -3,6 +3,11 @@ package ingest
 import (
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/gnubgparser"
+	"github.com/kevung/ogxmparser"
+	"github.com/kevung/ogxmparser/ogid"
 	"github.com/kevung/xgparser/xgparser"
 )
 
@@ -92,6 +97,46 @@ func TestXGCheckerAnalysisDropsUnevaluatedCandidate(t *testing.T) {
 	for _, m := range pa.CheckerAnalysis.Moves {
 		if m.Equity <= -999 || (m.EquityError != nil && *m.EquityError > 10) {
 			t.Fatalf("sentinel kept: %+v", m)
+		}
+	}
+}
+
+// Every importer that labels a cube decision names too good today, and a blob
+// one of them wrote before — too good folded into "No Double" — reads with
+// the same label: `repair` aligns an old base with a new import of the same
+// engine instead of mixing the two conventions.
+func TestEveryCubeImporterTooGoodReadsAlike(t *testing.T) {
+	const nd, dt, dp = 1.2, 1.6, 1.0
+	eq := func(v float64) *float64 { return &v }
+	before := ogid.New()
+	hh := ogxmCubeAnalysis(&ogxmAnalysis{block: &ogxmparser.Analysis{Currency: ogxmparser.CubefulMoney}},
+		&ogxmparser.CubeDecision{NoDoubleEquity: eq(nd), DoubleTakeEquity: eq(dt), DoublePassEquity: eq(dp)},
+		&before, domain.Black, 0, false)
+	xg := buildDoublingCubeAnalysis(cubeAnalysisParams{Engine: "XG",
+		CubefulNoDoubleEquity: nd, CubefulDoubleTakeEquity: dt, CubefulDoublePassEquity: dp})
+	gnu := buildGnuBGCubeAnalysis(&gnubgparser.CubeAnalysis{CubefulNoDouble: nd, CubefulDoubleTake: dt, CubefulDoublePass: dp}, "")
+	bgb := buildBGFCubeAnalysis(map[string]interface{}{}, map[string]interface{}{"stateOnMove": "TO_GOOD", "stateOther": "REJECT",
+		"eqNoDouble": nd, "eqDoubleTake": dt, "eqDoublePass": dp}, "")
+	const want = "Too good to double, pass"
+	for _, d := range []*domain.DoublingCubeAnalysis{&xg, gnu.DoublingCubeAnalysis, hh, bgb.DoublingCubeAnalysis} {
+		if d == nil {
+			t.Fatal("importer produced no cube analysis")
+		}
+		if d.BestCubeAction != want {
+			t.Errorf("%s import: %q, want %q", d.AnalysisEngine, d.BestCubeAction, want)
+		}
+		old := *d
+		old.BestCubeAction = "No Double"
+		blob, err := engine.EncodeAnalysisForStorage(&domain.PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &old})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := engine.DecodeAnalysisFromStorage(blob)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if l := got.DoublingCubeAnalysis.BestCubeAction; l != want {
+			t.Errorf("%s blob stored as No Double reads %q, want %q", d.AnalysisEngine, l, want)
 		}
 	}
 }
