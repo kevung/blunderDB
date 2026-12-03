@@ -12,6 +12,14 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   un renvoi de revue chacun. Le lot 8 ajoute `bar` et `outline` à la palette persistée
   (`omitempty`, une ancienne config se charge telle quelle) ; numéros de points et ombre suivent
   la page, hors palette. `bar`/`outline` absents de l'onglet Couleurs : à décider.
+- **Décisions du 2026-12-04** : « Sauf » a son propre jeton (oui), `bar`/`outline` dans
+  l'onglet Couleurs (oui), lavande des lignes de videau (validée). En cours, chacun dans son
+  worktree : `fix/plateau-texte-sombre` (pips, scores et pions sortis illisibles en thème
+  sombre, Opus), `feat/themes-sauf` (`--color-exclude` magenta, second passage de revue),
+  `feat/couleurs-barre-contour` (onglet Couleurs, i18n, doc). Maquette « Plateaux sombres »
+  demandée sur l'artefact Design 13bd537e (pions noirs indiscernables du fond en thème sombre) :
+  les palettes de plateau sombres attendent la validation de l'utilisateur.
+- **À proposer** : harmoniser la case exclue du plateau (corail) avec le magenta de « Sauf ».
 - **Restent** ensuite : les 3 derniers littéraux (`.color-token-budget` = 3 ; `CommentPanel`, `direction/TableGrid`, `App.svelte`) pour
   atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
 - **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
