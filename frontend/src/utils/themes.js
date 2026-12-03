@@ -383,7 +383,7 @@ export const THEMES = {
             '--color-icon': '#c8c8c8',
             '--color-border': '#3a3a3a',
             '--color-control-border': '#777777',
-            '--color-primary': '#d9d9d9',
+            '--color-primary': '#bfbfbf',
             '--color-on-primary': '#111111',
             '--color-focus': '#ffffff',
             '--color-danger': '#f0a49c',

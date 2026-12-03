@@ -395,9 +395,11 @@
     .glyph {
         font-weight: 700;
     }
+    /* Ink on a --map-* fill: a grey would fall under 4,5:1 at 60 %, so it is dimmed by size. */
     .equity {
         font-family: var(--font-family-mono);
-        color: var(--color-text-muted);
+        font-size: 0.85em;
+        color: var(--color-on-map);
     }
     /* The side column takes what the grid leaves; too narrow for both, it wraps under the grid
        (the wrapping follows the panel's width, not the window's) and scrolls rather than clip. */
@@ -442,6 +444,7 @@
         min-width: 28px;
         text-align: center;
         font-weight: 700;
+        color: var(--color-on-map);
         border-radius: var(--radius);
         padding: 0 2px;
     }

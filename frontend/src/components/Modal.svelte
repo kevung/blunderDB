@@ -299,7 +299,8 @@
        l'issue 402). Le bouton principal y reste sombre, et c'est l'accent qui le distingue du
        bouton neutre voisin — un fond teinté d'accent, un filet d'accent, l'encre du
        thème. Survol et appui renforcent la teinte ; l'encre y tient au-dessus de
-       4,5:1, ce que primary-button-theme.spec.js mesure dans chaque thème. */
+       4,5:1 (repos, survol, appui), ce que themes.test.js calcule et que
+       primary-button-theme.spec.js mesure dans chaque thème. */
     :global(:root[data-scheme='dark']) .modal-footer :global(button.primary) {
         background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
         border-color: var(--color-primary);

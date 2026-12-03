@@ -202,6 +202,24 @@ describe('encre des cartes, infobulle et liseré', () => {
             }
         });
 
+        // La carte des jets mélange better/worse jusqu'à 70 % au neutre.
+        test(`${name} : l'encre des cartes tient 4,5:1 sur la carte des jets`, () => {
+            for (const token of ['--map-better', '--map-worse']) {
+                const ground = mix(theme.ui[token], 70, theme.ui['--map-neutral']);
+                expect(contrast(theme.ui['--color-on-map'], ground), `${name} ${token}`).toBeGreaterThanOrEqual(4.5);
+            }
+            expect(contrast(theme.ui['--color-on-map'], theme.ui['--map-neutral'])).toBeGreaterThanOrEqual(4.5);
+        });
+
+        // Le bouton principal des schémas sombres : fond teinté d'accent de 22, 34 et 44 %.
+        test(`${name} : l'encre du bouton principal tient 4,5:1 au repos, au survol et à l'appui`, () => {
+            if (theme.scheme !== 'dark') return;
+            for (const share of [22, 34, 44]) {
+                const ground = mix(theme.ui['--color-primary'], share, theme.ui['--color-surface']);
+                expect(contrast(theme.ui['--color-text'], ground), `${name} à ${share} %`).toBeGreaterThanOrEqual(4.5);
+            }
+        });
+
         test(`${name} : le texte tient 4,5:1 sur l'infobulle`, () => {
             expect(contrast(theme.ui['--color-text'], theme.ui['--color-tooltip'])).toBeGreaterThanOrEqual(4.5);
         });
@@ -234,4 +252,23 @@ describe('encre des cartes, infobulle et liseré', () => {
         expect(contrast(ui['--color-selection'], ui['--color-surface-alt'])).toBeGreaterThanOrEqual(1.2);
         expect(contrast(ui['--color-text'], ui['--color-selection'])).toBeGreaterThanOrEqual(4.5);
     });
+});
+
+describe('texte posé sur un aplat de carte', () => {
+    // Tout texte d'une case ou d'une pastille de carte a l'encre `--color-on-map`, la seule dont
+    // le contraste est mesuré ci-dessus : un gris (`--color-text-muted`) tomberait sous 4,5:1.
+    for (const [file, selectors] of [
+        ['ScoreMapView.svelte', ['.cell', '.equity', '.glyph', '.chip']],
+        ['RollMapView.svelte', ['.cell']]
+    ]) {
+        test(`${file} : ${selectors.join(', ')} n'ont pas d'autre encre`, () => {
+            const css = fs.readFileSync(path.join(SRC, 'components', file), 'utf8');
+            for (const sel of selectors) {
+                const rule = css.match(new RegExp(`^\\s+${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'm'));
+                expect(rule, `${file} ${sel}`).not.toBeNull();
+                const ink = rule[1].match(/(?<![-\w])color:\s*([^;]+);/);
+                if (ink) expect(ink[1].trim(), `${file} ${sel}`).toBe('var(--color-on-map)');
+            }
+        });
+    }
 });

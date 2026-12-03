@@ -96,7 +96,7 @@ aplat `--color-danger`, texte `--color-on-danger`).
 | `--color-mark` / `--color-on-mark` | occurrence trouvée dans l'aide intégrée |
 | `--map-better` / `--map-worse` / `--map-neutral` | aplats de la carte des jets (mélangés au neutre) |
 | `--map-play-1..3` / `--map-play-other` | Scores A, B, C, autres (mélangés à la surface, lettre toujours présente) |
-| `--color-on-map` | lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
+| `--color-on-map` | toute encre posée sur un aplat `--map-*` — lettres, signes, écart d'équité (atténué par la taille, jamais par un gris), pastille de légende ; lettres et signes posés sur un aplat `--map-*` : 4,5:1 sur chacun, aux deux bornes du mélange avec la surface (12 % et 60 %) |
 | `--color-tooltip` / `--color-tooltip-border` | surface et bord d'une bulle d'aide propre à l'application |
 | `--shadow-tooltip` | relief de cette bulle (filet 1 px en Contraste, aucun en Imprimable) |
 
@@ -132,7 +132,7 @@ Le test pose les deux palettes sous les huit thèmes : chaque marque tient 3:1 c
 ## Valeurs révisées
 
 - **Monochrome** : cinq niveaux étagés pour les aplats des cartes (`--map-*` du plus clair au plus
-  sombre), `--color-primary` gris clair `#d9d9d9` (le blanc fait tomber le survol de l'aplat teinté sous 4,5:1), avertissement et réussite distincts (`#bfbfbf`, `#e0e0e0`) ;
+  sombre), `--color-primary` gris `#bfbfbf` (plus clair, l'aplat teinté du bouton principal tombe sous 4,5:1 au survol ou à l'appui ; le test calcule les trois états), avertissement et réussite distincts (`#bfbfbf`, `#e0e0e0`) ;
   le doute et la case exclue passent en gris, leur forme (anneau, hachures) les distingue.
 - **Contraste élevé** : hiérarchie rétablie, `--color-chrome` `#e0e0e0`, `--color-surface-alt`
   `#f2f2f2`, texte secondaire `#404040` (plus de noir partout).
@@ -157,7 +157,7 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-icon` | `#444444` | `#4a4a4a` | `#46525f` | `#c4c5ca` | `#c0cbdb` | `#c8c8c8` | `#000000` | `#333333` |
 | `--color-border` | `#cccccc` | `#dedcd8` | `#d8dfe8` | `#3a3c41` | `#2c3749` | `#3a3a3a` | `#000000` | `#999999` |
 | `--color-control-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
-| `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#d9d9d9` | `#0032a0` | `#333333` |
+| `--color-primary` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#bfbfbf` | `#0032a0` | `#333333` |
 | `--color-on-primary` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
 | `--color-focus` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-danger` | `#b3261e` | `#b3261e` | `#a8322a` | `#ff8a80` | `#ff8a80` | `#f0a49c` | `#a80000` | `#000000` |
@@ -177,6 +177,10 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--map-play-2` | `#f6c48f` | `#9a8fc9` | `#998fc6` | `#7468a8` | `#7468a8` | `#505050` | `#f0a150` | `#a6a6a6` |
 | `--map-play-3` | `#a8d8a0` | `#d6b263` | `#d3b46e` | `#89723f` | `#897242` | `#3c3c3c` | `#7cc47f` | `#7a7a7a` |
 | `--map-play-other` | `#d3b4ea` | `#e2e2e2` | `#dfe5ec` | `#3a3c41` | `#2c3749` | `#2e2e2e` | `#b4a7d6` | `#f2f2f2` |
+| `--color-on-map` | `#000000` | `#000000` | `#000000` | `#ffffff` | `#ffffff` | `#ffffff` | `#000000` | `#000000` |
+| `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
+| `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
+| `--shadow-tooltip` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 6px rgba(0, 0, 0, 0.15)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 2px 8px rgba(0, 0, 0, 0.5)` | `0 0 0 1px #000000` | `none` |
 | `--color-on-map` | `#000000` | `#000000` | `#000000` | `#ffffff` | `#ffffff` | `#ffffff` | `#000000` | `#000000` |
 | `--color-tooltip` | `#ffffff` | `#ffffff` | `#ffffff` | `#222327` | `#172030` | `#202020` | `#ffffff` | `#ffffff` |
 | `--color-tooltip-border` | `#8a8a8a` | `#8c8984` | `#7d8898` | `#75777e` | `#6a7a92` | `#777777` | `#000000` | `#666666` |
