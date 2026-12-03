@@ -221,7 +221,8 @@ case à cocher (au clavier comme à la souris) : la décocher masque ses marques
 sur les trois graphiques, car le réglage est commun, et le survol, le clic et
 les flèches ne tombent plus que sur les décisions de l'autre joueur (un clic
 prend la décision visible la plus proche). Le dernier joueur coché ne se
-décoche pas, et chaque match s'ouvre avec les deux joueurs cochés. Hors de l'interface, ``match --format json`` ajoute ``decision_losses``
+décoche pas. Le réglage est retenu par match : un match s'ouvre avec les joueurs
+comme vous l'aviez laissé, et les deux cochés la première fois. Hors de l'interface, ``match --format json`` ajoute ``decision_losses``
 (une entrée par coup, ``mwc_loss`` valant ``null`` pour un coup non noté),
 ``--format text`` une ligne « MWC loss » par coup noté et ``--format summary`` le
 total par joueur.

@@ -9,7 +9,10 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/svelte';
 import MatchCharts from '../components/MatchCharts.svelte';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    localStorage.clear();
+});
 
 // Six decisions of 10 px: players 0,1,0,1,1,0.
 const movePositions = [0, 1, 0, 1, 1, 0].map((p, i) => ({
@@ -127,5 +130,22 @@ describe('only the decisions of the player left answer', () => {
         await fireEvent.keyDown(t, { key: 'Enter' });
         expect(onselect).toHaveBeenCalledTimes(1);
         expect(onselect).toHaveBeenCalledWith(2);
+    });
+});
+
+describe('legend memory', () => {
+    test('a match gets back the players it was left with', async () => {
+        localStorage.clear();
+        const first = mount({ matchId: 7 });
+        await fireEvent.click(toggle('Bob', 1));
+        expect(bars(plots()[0])).toBe(3);
+        first.unmount();
+        cleanup();
+        mount({ matchId: 7 });
+        expect(bars(plots()[0])).toBe(3);
+        expect(toggle('Bob').getAttribute('aria-pressed')).toBe('false');
+        cleanup();
+        mount({ matchId: 8 });
+        expect(bars(plots()[0])).toBe(6);
     });
 });

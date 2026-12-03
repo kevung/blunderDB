@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 05:05+0100\n"
+"POT-Creation-Date: 2026-12-03 02:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -177,26 +177,26 @@ msgid ""
 "bibliothèque ; une réflexion de 30 secondes ou plus est écrite en "
 "italique à côté du coup."
 msgstr ""
-"**Print…**, in the context menu of a match in the list or in the ⋯ menu of "
-"its sheet, prints the match on an A4 sheet (Ctrl+click adds or removes a "
-"match from the selection, Shift+click selects a range: the command, like "
-"*Paper archive…*, then takes the whole selection, 100 matches at most, in a "
-"single task), without any diagram. An options dialog opens first; the sheet "
-"is then saved as an A4 PDF and opened in the system viewer, which prints "
-"it; the PDF is the same on Linux, Windows and macOS, and the Latin, Greek, "
-"Cyrillic and Japanese scripts are embedded in it. A player name in another "
-"script prints readably: Korean romanized, any other character under its "
-"code point (``[U+0645]``). The dialog closes as soon as the file is chosen: "
-"the sheet is built as a task of the Jobs panel, with its progress and its "
-"**Cancel** button, and the status bar says when it is ready. The header "
-"gives the players, the final score, the length, the event, the round, the "
-"date, the number of games and moves, then for each player their PR, their "
-"errors, their blunders and their time when the match has one. The "
-"transcript follows, game by game (score in away, winner and points, "
-"duration): one move number per line, the two players side by side, over "
-"several columns. ``?`` marks an error, underlined ``??`` a blunder, at the "
-"library's thresholds; a thinking time of 30 seconds or more is written in "
-"italics next to the move."
+"**Print…**, in the context menu of a match in the list or in the ⋯ menu "
+"of its sheet, prints the match on an A4 sheet (Ctrl+click adds or removes"
+" a match from the selection, Shift+click selects a range: the command, "
+"like *Paper archive…*, then takes the whole selection, 100 matches at "
+"most, in a single task), without any diagram. An options dialog opens "
+"first; the sheet is then saved as an A4 PDF and opened in the system "
+"viewer, which prints it; the PDF is the same on Linux, Windows and macOS,"
+" and the Latin, Greek, Cyrillic and Japanese scripts are embedded in it. "
+"A player name in another script prints readably: Korean romanized, any "
+"other character under its code point (``[U+0645]``). The dialog closes as"
+" soon as the file is chosen: the sheet is built as a task of the Jobs "
+"panel, with its progress and its **Cancel** button, and the status bar "
+"says when it is ready. The header gives the players, the final score, the"
+" length, the event, the round, the date, the number of games and moves, "
+"then for each player their PR, their errors, their blunders and their "
+"time when the match has one. The transcript follows, game by game (score "
+"in away, winner and points, duration): one move number per line, the two "
+"players side by side, over several columns. ``?`` marks an error, "
+"underlined ``??`` a blunder, at the library's thresholds; a thinking time"
+" of 30 seconds or more is written in italics next to the move."
 
 #: ../../source/manuel_matchs.rst:88
 msgid ""
@@ -338,31 +338,31 @@ msgid ""
 "l'export écrit le même PDF, ou la page HTML, et l'import lit l'un et "
 "l'autre."
 msgstr ""
-"**Paper archive…**, in the context menu of a match in the list, opens the "
-"paper archive dialog: A4 pages of QR codes, without text, that keep matches "
-"on paper. **Export…** writes the archive page of this match, of the "
-"selected matches (100 at most), of the N matches of the filtered list or of "
-"the whole library, saves it as a PDF and opens it, which prints it. "
-"**Import…** reads one or several archive pages: the exported PDF or HTML "
-"file, or scans and photos (PNG, JPEG) of its sheets, in any number and in "
-"any order. A PDF printed by blunderDB — archive, match sheet or position "
-"list with reimport codes — carries its codes as an attached file: it is "
-"read back without any image reading. Dropped on the window or chosen "
-"through **Import… (Ctrl+I)**, such a PDF is imported the same way into the "
-"open database; any other PDF, a position book for example, opens the "
-"document import assistant (:ref:`assistant_import_document`). A scan at 200 "
-"or 300 dpi reads even folded, slightly crooked or noisy; at 150 dpi, noise "
-"and perspective no longer pass. A photo is best taken squarely, straight "
-"on. An unreadable code is rebuilt from its parity code when possible; the "
-"status bar gives the matches imported, the duplicates and the missing "
-"codes. The matches go through the ordinary import, and the analyses are "
-"recomputed afterwards. Export and import both close the dialog as soon as "
-"they start and run as a task of the Jobs panel : its bar follows the "
-"matches encoded or the files read and then the matches written, **Cancel** "
-"stops it without leaving a file or a half-written match, and you keep "
-"working meanwhile. On the command line: ``archive`` "
-"(:doc:`cli_import_export`), whose export writes the same PDF, or the HTML "
-"page, and whose import reads both."
+"**Paper archive…**, in the context menu of a match in the list, opens the"
+" paper archive dialog: A4 pages of QR codes, without text, that keep "
+"matches on paper. **Export…** writes the archive page of this match, of "
+"the selected matches (100 at most), of the N matches of the filtered list"
+" or of the whole library, saves it as a PDF and opens it, which prints "
+"it. **Import…** reads one or several archive pages: the exported PDF or "
+"HTML file, or scans and photos (PNG, JPEG) of its sheets, in any number "
+"and in any order. A PDF printed by blunderDB — archive, match sheet or "
+"position list with reimport codes — carries its codes as an attached "
+"file: it is read back without any image reading. Dropped on the window or"
+" chosen through **Import… (Ctrl+I)**, such a PDF is imported the same way"
+" into the open database; any other PDF, a position book for example, "
+"opens the document import assistant (:ref:`assistant_import_document`). A"
+" scan at 200 or 300 dpi reads even folded, slightly crooked or noisy; at "
+"150 dpi, noise and perspective no longer pass. A photo is best taken "
+"squarely, straight on. An unreadable code is rebuilt from its parity code"
+" when possible; the status bar gives the matches imported, the duplicates"
+" and the missing codes. The matches go through the ordinary import, and "
+"the analyses are recomputed afterwards. Export and import both close the "
+"dialog as soon as they start and run as a task of the Jobs panel : its "
+"bar follows the matches encoded or the files read and then the matches "
+"written, **Cancel** stops it without leaving a file or a half-written "
+"match, and you keep working meanwhile. On the command line: ``archive`` "
+"(:doc:`cli_import_export`), whose export writes the same PDF, or the HTML"
+" page, and whose import reads both."
 
 #: ../../source/manuel_matchs.rst:153
 msgid ""
@@ -501,11 +501,12 @@ msgid ""
 "graphiques, car le réglage est commun, et le survol, le clic et les "
 "flèches ne tombent plus que sur les décisions de l'autre joueur (un clic "
 "prend la décision visible la plus proche). Le dernier joueur coché ne se "
-"décoche pas, et chaque match s'ouvre avec les deux joueurs cochés. Hors "
-"de l'interface, ``match --format json`` ajoute ``decision_losses`` (une "
-"entrée par coup, ``mwc_loss`` valant ``null`` pour un coup non noté), "
-"``--format text`` une ligne « MWC loss » par coup noté et ``--format "
-"summary`` le total par joueur."
+"décoche pas. Le réglage est retenu par match : un match s'ouvre avec les "
+"joueurs comme vous l'aviez laissé, et les deux cochés la première fois. "
+"Hors de l'interface, ``match --format json`` ajoute ``decision_losses`` "
+"(une entrée par coup, ``mwc_loss`` valant ``null`` pour un coup non "
+"noté), ``--format text`` une ligne « MWC loss » par coup noté et "
+"``--format summary`` le total par joueur."
 msgstr ""
 "When the match is analysed, the transcript adds the **MWC** column, the "
 "match-winning chances the decision cost, as a percentage: ``0`` for a "
@@ -531,14 +532,15 @@ msgstr ""
 "(by keyboard as well as by mouse): unticking it hides their marks on all "
 "three charts, the setting being shared, and hovering, clicking and the "
 "arrow keys then land only on the other player's decisions (a click takes "
-"the closest visible decision). The last ticked player cannot be unticked,"
-" and every match opens with both players ticked. Outside the interface, "
+"the closest visible decision). The last ticked player cannot be unticked."
+" The setting is kept per match: a match opens with the players as you "
+"left them, and with both ticked the first time. Outside the interface, "
 "``match --format json`` adds ``decision_losses`` (one entry per play, "
 "``mwc_loss`` being ``null`` for an unrated play), ``--format text`` an "
 "\"MWC loss\" line per rated play and ``--format summary`` the total per "
 "player."
 
-#: ../../source/manuel_matchs.rst:229
+#: ../../source/manuel_matchs.rst:230
 msgid ""
 "**Chances de gagner le match.** Sous les graphiques de perte, un "
 "troisième graphique trace les chances de gagner le match du premier "
@@ -561,7 +563,7 @@ msgstr ""
 "other charts; the tooltip gives the chances before and after the "
 "decision. A money game has no such chart."
 
-#: ../../source/manuel_matchs.rst:239
+#: ../../source/manuel_matchs.rst:240
 msgid ""
 "**Difficulté et erreurs évitables.** Une perte dit ce qu'un coup a coûté,"
 " pas s'il était difficile de trouver le bon. La colonne **Diff.**, à côté"
@@ -600,7 +602,7 @@ msgstr ""
 " gives the average error of a player of about PR 6; this is a prior for a"
 " strong player, fixed before any results were examined."
 
-#: ../../source/manuel_matchs.rst:256
+#: ../../source/manuel_matchs.rst:257
 msgid ""
 "À lire ainsi : une décision évidente, ou forcée, a une difficulté proche "
 "de ``0`` sans qu'aucun seuil la mette à part ; une décision serrée, où "
@@ -627,7 +629,7 @@ msgstr ""
 "times. On the per-decision chart, the difficulty is a horizontal tick on "
 "each bar: a bar that rises far above its tick signals an avoidable error."
 
-#: ../../source/manuel_matchs.rst:268
+#: ../../source/manuel_matchs.rst:269
 msgid ""
 "Le tableau de l'onglet **Détails** donne, pour chaque joueur, sa perte "
 "MWC totale (celle de la liste des matchs), le nombre de décisions notées "
@@ -651,7 +653,7 @@ msgstr ""
 " under 0.5%: on a match that is too easy it would only measure noise, the"
 " excess remains."
 
-#: ../../source/manuel_matchs.rst:278
+#: ../../source/manuel_matchs.rst:279
 msgid ""
 "Pourquoi la regarder : le PR et la perte MWC mêlent deux choses, la "
 "qualité du jeu et la difficulté des positions rencontrées. Un adversaire "
@@ -674,7 +676,7 @@ msgstr ""
 "difficult decisions are a matter of deeper work (rollouts, principles, "
 "reference positions) and weigh less in judging a match."
 
-#: ../../source/manuel_matchs.rst:288
+#: ../../source/manuel_matchs.rst:289
 msgid ""
 "Incertitude et limites : la difficulté dépend d'un modèle de joueur et de"
 " τ, fixés une fois ; changer l'un change tous les chiffres. Elle ne "
@@ -707,7 +709,7 @@ msgstr ""
 "“Avoidable error” lines, ``--format summary`` the difficulty, the excess,"
 " the ratio and the number of avoidable errors."
 
-#: ../../source/manuel_matchs.rst:305
+#: ../../source/manuel_matchs.rst:306
 msgid ""
 "**Bilan du match.** Le bilan répond, pour chaque joueur, aux trois "
 "questions qu'on se pose après un match : qu'est-ce que je revois, ai-je "
@@ -720,7 +722,7 @@ msgstr ""
 " the dice or the play, and do my errors come from haste or from a gap in "
 "knowledge? The thresholds were fixed before any results were examined."
 
-#: ../../source/manuel_matchs.rst:310
+#: ../../source/manuel_matchs.rst:311
 msgid ""
 "En tête de la fiche, au-dessus des onglets, une synthèse place les "
 "joueurs côte à côte (l'un sous l'autre quand le panneau est étroit) : le "
@@ -744,7 +746,7 @@ msgstr ""
 "to 7 pts and the luck; **Review**, the decisions to review and the split "
 "of errors between hasty and considered ones:"
 
-#: ../../source/manuel_matchs.rst:320
+#: ../../source/manuel_matchs.rst:321
 msgid ""
 "**PR et perte de MWC ramenée à 7 pts, avec leur intervalle à 95 %**, "
 "calculé en rééchantillonnant les parties du match. La perte ramenée à 7 "
@@ -764,7 +766,7 @@ msgstr ""
 "match is not enough to judge a level: compare it with your other matches "
 "rather than concluding from a single value."
 
-#: ../../source/manuel_matchs.rst:328
+#: ../../source/manuel_matchs.rst:329
 #, no-python-format
 msgid ""
 "**Résultat ajusté de la chance**, pour un match terminé. Le *résultat* "
@@ -792,7 +794,7 @@ msgstr ""
 "luck, an unanalysed roll); with no measured roll at all, or for a money "
 "game, the line does not appear."
 
-#: ../../source/manuel_matchs.rst:339
+#: ../../source/manuel_matchs.rst:340
 msgid ""
 "**Trois décisions à revoir** : parmi vos erreurs (seuil de la base), "
 "celles dont la *part évitable* de la perte, perte − difficulté, est la "
@@ -808,7 +810,7 @@ msgstr ""
 "review first what was within reach. A click on the decision displays it, "
 "like a row of the statement."
 
-#: ../../source/manuel_matchs.rst:345
+#: ../../source/manuel_matchs.rst:346
 msgid ""
 "**Erreurs précipitées et réfléchies**, quand le match a gardé la durée "
 "des décisions : une erreur jouée plus vite que la médiane de vos "
@@ -828,7 +830,7 @@ msgstr ""
 "positions); a considered majority, for knowledge (study the family of "
 "positions)."
 
-#: ../../source/manuel_matchs.rst:353
+#: ../../source/manuel_matchs.rst:354
 msgid ""
 "L'onglet **Détails** se termine sur le tableau des pertes et de la "
 "difficulté décrit plus haut. ``match --format summary`` imprime le même "
@@ -838,7 +840,7 @@ msgstr ""
 "above. ``match --format summary`` prints the same review, and the server "
 "serves it through ``/v1/stats.matchReview``."
 
-#: ../../source/manuel_matchs.rst:357
+#: ../../source/manuel_matchs.rst:358
 msgid ""
 "Quand le match a gardé la durée de ses décisions (un match joué contre un"
 " bot), la transcription ajoute trois colonnes alignées sur les chiffres :"
@@ -913,7 +915,7 @@ msgstr ""
 "the mean error and the share of blunders. A decision whose error is not "
 "recorded is counted without entering the mean."
 
-#: ../../source/manuel_matchs.rst:390
+#: ../../source/manuel_matchs.rst:391
 msgid ""
 "La colonne **Positions** compte les positions distinctes de ces décisions"
 " et les ouvre d'un clic. Le tableau et ses liens lisent toutes les "
@@ -923,7 +925,7 @@ msgstr ""
 " and opens them with a click. The table and its links read every timed "
 "decision of the database, without the panel's filter."
 
-#: ../../source/manuel_matchs.rst:394
+#: ../../source/manuel_matchs.rst:395
 msgid ""
 "Un match joué ici, issu d'un Duel, porte son origine dans l'onglet "
 "**Infos** de sa fiche, sous le titre **Provenance**, sur une ligne, même "
@@ -953,7 +955,7 @@ msgstr ""
 "played here has no origin, and its **Info** tab does not have this "
 "heading."
 
-#: ../../source/manuel_matchs.rst:406
+#: ../../source/manuel_matchs.rst:407
 msgid ""
 "L'onglet **Infos** de la fiche rappelle l'en-tête du match. Il y ajoute "
 "ce que le fichier source dit des joueurs et de la session, quand il le "
@@ -984,7 +986,7 @@ msgstr ""
 "this author beside the comment, and the export copies it along; editing "
 "the comment signs it with **Your name** (settings)."
 
-#: ../../source/manuel_matchs.rst:420
+#: ../../source/manuel_matchs.rst:421
 msgid ""
 "La ligne **Fichier source** porte le bouton ⟲ quand le match en nomme un "
 ": il relit ce fichier et réécrit les positions, les analyses et les "
@@ -1015,7 +1017,7 @@ msgstr ""
 " the same, and ``match repair --list`` finds the matches that differ from"
 " their file."
 
-#: ../../source/manuel_matchs.rst:433
+#: ../../source/manuel_matchs.rst:434
 msgid ""
 "Un match transcrit depuis une vidéo en porte la **source** : une URL "
 "http(s) (YouTube, par exemple) ou le chemin d'un fichier. La ligne "
@@ -1048,7 +1050,7 @@ msgstr ""
 " there with the packages to install (see :ref:`telecharge_install`). A "
 "match without a source does not change."
 
-#: ../../source/manuel_matchs.rst:447
+#: ../../source/manuel_matchs.rst:448
 msgid ""
 "Le bouton **Gérer les joueurs** de la barre d'outils du panneau ouvre une"
 " fenêtre listant tous les joueurs de la base, chacun avec son nombre de "
@@ -1075,7 +1077,7 @@ msgstr ""
 "imports record the canonical name. Clicking an alias (*×*) removes it and"
 " undoes the merge, as in the **Corpus** tab of the settings."
 
-#: ../../source/manuel_matchs.rst:460
+#: ../../source/manuel_matchs.rst:461
 msgid ""
 "L'étoile (☆) d'une ligne désigne le **joueur principal**, celui à qui "
 "appartient la base, mémorisé dans la base et toujours en tête de la "
@@ -1102,7 +1104,7 @@ msgstr ""
 "gammonNet keeps its places. A match with an open transcription draft, or "
 "played in blunderDB, is not swapped: their number is shown separately."
 
-#: ../../source/manuel_matchs.rst:472
+#: ../../source/manuel_matchs.rst:473
 msgid ""
 "Une fusion qui touche le joueur principal — un alias ajouté à son nom, ou"
 " son nom fusionné dans un autre, qui le désigne — n'inverse rien d'elle-"
@@ -1120,7 +1122,7 @@ msgstr ""
 " (★) reopens this banner; otherwise it removes the main player, without "
 "swapping anything back."
 
-#: ../../source/manuel_matchs.rst:479
+#: ../../source/manuel_matchs.rst:480
 msgid ""
 "Lorsqu'un match est ouvert, une **barre d'informations** apparaît au-"
 "dessus du plateau : elle rappelle les joueurs en présence (*joueur 1* "
@@ -1143,7 +1145,7 @@ msgstr ""
 "\"+N\" badge listing the others on hover. A position imported on its own,"
 " which no match references, shows nothing."
 
-#: ../../source/manuel_matchs.rst:489
+#: ../../source/manuel_matchs.rst:490
 msgid ""
 "Les onglets **Recherche** et **Eval** remplacent le plateau par un "
 "plateau de travail : un bandeau en haut du plateau le dit (« Plateau de "
@@ -1157,7 +1159,7 @@ msgstr ""
 "position that is not on screen. Returning to the analysis restores the "
 "studied position."
 
-#: ../../source/manuel_matchs.rst:495
+#: ../../source/manuel_matchs.rst:496
 msgid ""
 "À l'ouverture d'une base contenant des matchs, le panneau **Matchs** est "
 "affiché d'emblée et la revue débute directement sur la première position,"
@@ -1167,7 +1169,7 @@ msgstr ""
 "shown right away and the review starts directly on the first position, so"
 " you can begin navigating immediately."
 
-#: ../../source/manuel_matchs.rst:499
+#: ../../source/manuel_matchs.rst:500
 msgid ""
 "Une base de données ne peut être ouverte en écriture que par une seule "
 "fenêtre à la fois. Si vous ouvrez une base déjà ouverte dans une autre "
@@ -1180,15 +1182,15 @@ msgstr ""
 "**read-only**: navigation, search and analysis remain possible, but any "
 "modification is disabled and the title bar shows \"[read-only]\"."
 
-#: ../../source/manuel_matchs.rst:505 ../../source/manuel_matchs.rst:1073
+#: ../../source/manuel_matchs.rst:506 ../../source/manuel_matchs.rst:1074
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Refer to :ref:`raccourcis` for available shortcuts."
 
-#: ../../source/manuel_matchs.rst:510
+#: ../../source/manuel_matchs.rst:511
 msgid "Panneau Transcription"
 msgstr "Transcription Panel"
 
-#: ../../source/manuel_matchs.rst:512
+#: ../../source/manuel_matchs.rst:513
 msgid ""
 "Le panneau **Transcription** (*CTRL-MAJ-T*, commande ``transcribe`` ou "
 "``tr``) sert à taper un match qu'on a sous les yeux — une feuille de "
@@ -1204,7 +1206,7 @@ msgstr ""
 "reopens, and it enters neither the statistics nor the searches until it "
 "has been saved as a match."
 
-#: ../../source/manuel_matchs.rst:519
+#: ../../source/manuel_matchs.rst:520
 msgid ""
 "Le panneau s'ouvre sur la **liste des brouillons** de la base : date de "
 "dernière modification, joueurs, longueur, nombre d'actions, et le match "
@@ -1224,7 +1226,7 @@ msgstr ""
 " a draft of it, opened at once; a refused file shows the reason and "
 "creates nothing."
 
-#: ../../source/manuel_matchs.rst:528
+#: ../../source/manuel_matchs.rst:529
 msgid ""
 "La liste se parcourt aussi au clavier : *BAS* et *HAUT* (ou *j* et *k*) "
 "déplacent le surlignage, *ENTREE* ouvre le brouillon surligné, *n* déplie"
@@ -1238,7 +1240,7 @@ msgstr ""
 "recently modified one: picking up yesterday's work therefore takes two "
 "keys, *CTRL-SHIFT-T* then *ENTER*."
 
-#: ../../source/manuel_matchs.rst:534
+#: ../../source/manuel_matchs.rst:535
 msgid ""
 "Le formulaire ne demande qu'une chose : la **longueur du match**. La "
 "valeur ``0`` désigne une partie d'argent et fait apparaître les cases "
@@ -1253,7 +1255,7 @@ msgstr ""
 "database holds none. Player names are not asked for: the draft names the "
 "sides *Player 1* and *Player 2*, and the list shows “Unnamed”."
 
-#: ../../source/manuel_matchs.rst:541
+#: ../../source/manuel_matchs.rst:542
 msgid ""
 "Tout ce qui se déduit de ce qui a été tapé — la longueur du match (ou « "
 "Argent »), le score, la mention *Crawford* lorsque la partie en cours "
@@ -1272,7 +1274,7 @@ msgstr ""
 " wonders who is on roll. The expected action is spelled out in the "
 "**status bar**: \"Kévin's dice\", \"Alice's answer to the double\"."
 
-#: ../../source/manuel_matchs.rst:549
+#: ../../source/manuel_matchs.rst:550
 msgid ""
 "La **barre du brouillon**, en tête du panneau, se lit en trois groupes. À"
 " gauche, **Brouillons** ramène à la liste. Au centre, ce qui sert pendant"
@@ -1288,7 +1290,7 @@ msgstr ""
 "itself and the **⋯** menu. In a narrow panel, the typing controls move to"
 " a second line."
 
-#: ../../source/manuel_matchs.rst:555
+#: ../../source/manuel_matchs.rst:556
 msgid ""
 "Le **joueur 1 reste en bas du plateau**, quel que soit le camp au trait. "
 "Un match qui se transcrit est une partie qui se déroule : le trait change"
@@ -1312,7 +1314,7 @@ msgstr ""
 "confused with the *Swap players* button of the Metadata pane, which swaps"
 " the two players in the document itself."
 
-#: ../../source/manuel_matchs.rst:565
+#: ../../source/manuel_matchs.rst:566
 msgid ""
 "Le bouton **Métadonnées** de la barre déplie l'en-tête du brouillon, à "
 "tout moment : les noms des deux joueurs — autocomplétés depuis les "
@@ -1337,7 +1339,7 @@ msgstr ""
 "the two names, gives every action to the opposite camp and turns the "
 "board around: it is the same match, read from the other side."
 
-#: ../../source/manuel_matchs.rst:577
+#: ../../source/manuel_matchs.rst:578
 msgid ""
 "L'événement et le lieu proposent ceux des matchs déjà en base, les plus "
 "fréquents d'abord ; le transcripteur propose les noms de joueurs. Choisir"
@@ -1349,7 +1351,7 @@ msgstr ""
 "Choosing a suggestion fills only its own field, and a text absent from "
 "the list stays as typed."
 
-#: ../../source/manuel_matchs.rst:581
+#: ../../source/manuel_matchs.rst:582
 msgid ""
 "Ouvert, le formulaire prend la place de la saisie : les dés, la palette "
 "et les candidats sont masqués, la transcription reste visible, la vidéo "
@@ -1359,7 +1361,7 @@ msgstr ""
 "and the candidates are hidden, the transcript stays visible, and the "
 "video stays in place. The same button, or *Esc*, brings the entry back."
 
-#: ../../source/manuel_matchs.rst:585
+#: ../../source/manuel_matchs.rst:586
 msgid ""
 "La **longueur du match** se change dans ce même volet, à tout moment : le"
 " score, la partie Crawford et le référentiel — les parties d'argent "
@@ -1381,7 +1383,7 @@ msgstr ""
 " be analysed, and the old ones disappear as soon as nothing holds them "
 "any more."
 
-#: ../../source/manuel_matchs.rst:594
+#: ../../source/manuel_matchs.rst:595
 msgid ""
 "Sous la barre, le brouillon occupe trois régions : la **palette** des "
 "cibles souris, les **coups candidats** et le **transcript**. Elles se "
@@ -1411,7 +1413,7 @@ msgstr ""
 "the first candidate row, and at least five candidates can be read without"
 " scrolling anything."
 
-#: ../../source/manuel_matchs.rst:607
+#: ../../source/manuel_matchs.rst:608
 msgid ""
 "La palette montre les deux dés au fur et à mesure de leur saisie ; un "
 "clic dessus les efface, comme *RETOUR ARRIERE*. Une partie commence par "
@@ -1438,7 +1440,7 @@ msgstr ""
 "action entered after the end of a game bears the same mark: it stays in "
 "the finished game, does not open a new one, and is deleted by hand."
 
-#: ../../source/manuel_matchs.rst:619
+#: ../../source/manuel_matchs.rst:620
 msgid ""
 "Dès que le second dé tombe, tous les **coups légaux** du jet sont listés,"
 " classés par le moteur embarqué, le premier présélectionné. Il ne dessine"
@@ -1459,7 +1461,7 @@ msgstr ""
 "never written to the library. When the engine is unavailable the plays "
 "are listed unranked and the list says so at its head."
 
-#: ../../source/manuel_matchs.rst:627
+#: ../../source/manuel_matchs.rst:628
 msgid ""
 "Un jet sans aucun coup légal enregistre la **danse** de lui-même : la "
 "main passe à l'adversaire sans coup à taper. Quand le jet dansant importe"
@@ -1475,7 +1477,7 @@ msgstr ""
 "from the bar. Off the bar, or against a home board that lets every roll "
 "enter, it enters nothing and the status bar says so."
 
-#: ../../source/manuel_matchs.rst:634
+#: ../../source/manuel_matchs.rst:635
 msgid ""
 "La **molette** sélectionne le candidat suivant ou précédent, au-dessus de"
 " la liste comme au-dessus du damier : le regard reste sur le plateau et "
@@ -1488,7 +1490,7 @@ msgstr ""
 "past, which recognises a play faster than reading its notation. A click "
 "on a row selects it, a double-click validates it."
 
-#: ../../source/manuel_matchs.rst:639
+#: ../../source/manuel_matchs.rst:640
 msgid ""
 "Un indicateur, à gauche des cases du jet — et sur la barre du mode "
 "théâtre —, dit ce que fait la frappe à l'instant : **Saisie** au bout du "
@@ -1516,7 +1518,7 @@ msgstr ""
 " the positions that follow are recalculated. END returns to the end of "
 "the document."
 
-#: ../../source/manuel_matchs.rst:651
+#: ../../source/manuel_matchs.rst:652
 msgid ""
 "Le triangle des vingt et un jets est posé sous les deux cases du jet, à "
 "côté du clavier et non à sa place : deux chiffres restent deux fois plus "
@@ -1529,7 +1531,7 @@ msgstr ""
 "hand on the mouse. One cell per roll, never two: 3-1 and 1-3 are the same"
 " roll."
 
-#: ../../source/manuel_matchs.rst:656
+#: ../../source/manuel_matchs.rst:657
 msgid ""
 "Tout coup joué au plateau commence par le jet, tapé au clavier ou cliqué "
 "au triangle : sans dés saisis, le damier ne joue rien. Les deux dés "
@@ -1562,7 +1564,7 @@ msgstr ""
 "with the move being played; they return when the move is taken back or "
 "recorded."
 
-#: ../../source/manuel_matchs.rst:670
+#: ../../source/manuel_matchs.rst:671
 msgid ""
 "Le coup achevé n'est enregistré que par une validation : un clic sur les "
 "dés grisés, ENTREE, ou le jet suivant — un chiffre ou une case du "
@@ -1574,7 +1576,7 @@ msgstr ""
 "— which records it first with the dice as they were typed. On a reviewed "
 "action, it replaces it."
 
-#: ../../source/manuel_matchs.rst:675
+#: ../../source/manuel_matchs.rst:676
 msgid ""
 "Un coup illégal se transcrit tel qu'il a été joué, sans bouton ni "
 "changement de mode. Un glissé qu'aucun coup légal n'offre pose le pion là"
@@ -1595,7 +1597,7 @@ msgstr ""
 "entered, the steps and the board reached. Backspace undoes the last step;"
 " undoing the only step outside the rules brings the list back."
 
-#: ../../source/manuel_matchs.rst:684
+#: ../../source/manuel_matchs.rst:685
 msgid ""
 "Le coup se tape aussi au clavier, dans le transcript. Un double-clic sur "
 "la cellule d'un coup — ou d'une danse, d'un coup non consigné — la change"
@@ -1624,7 +1626,7 @@ msgstr ""
 "cell of the entry in progress opens the same way, as soon as both its "
 "dice are entered."
 
-#: ../../source/manuel_matchs.rst:697
+#: ../../source/manuel_matchs.rst:698
 msgid ""
 "Un coup saisi par le glissé libre ou par la notation qui se trouve être "
 "légal reste un coup ordinaire — la comparaison se fait sur le plateau "
@@ -1638,7 +1640,7 @@ msgstr ""
 "move\" in the transcript, and the ``.mat`` export warns before writing "
 "the file, without ever refusing."
 
-#: ../../source/manuel_matchs.rst:703
+#: ../../source/manuel_matchs.rst:704
 msgid ""
 "Le plateau obtenu par un coup hors des règles vaut pour la position où il"
 " a été joué. Quand une correction plus haut dans le transcript change "
@@ -1650,7 +1652,7 @@ msgstr ""
 "position, the move's steps are replayed from the new one, and every "
 "position that follows carries the correction."
 
-#: ../../source/manuel_matchs.rst:708
+#: ../../source/manuel_matchs.rst:709
 msgid ""
 "Les flèches du plateau sont celles du coup écrit dans la décision sous le"
 " curseur, en gris, rejoué sur la position qu'elle a. Un pas qui ne s'y "
@@ -1676,7 +1678,7 @@ msgstr ""
 "the list draws its arrows, in blue, only when hovered or chosen with the "
 "wheel, the keys or a click."
 
-#: ../../source/manuel_matchs.rst:717
+#: ../../source/manuel_matchs.rst:718
 msgid ""
 "Sur la ligne des dés, la rangée **Doubler**, **Prendre**, **Passer**, "
 "**Abandonner** reprend à la souris les quatre gestes de videau : ce sont,"
@@ -1715,7 +1717,7 @@ msgstr ""
 "it does not answer — take and pass are two symmetric answers and live "
 "together in the row, one click each."
 
-#: ../../source/manuel_matchs.rst:736
+#: ../../source/manuel_matchs.rst:737
 msgid ""
 "La **barre d'état** dit ce que le brouillon attend, en un mot : la danse "
 "enregistrée d'office, le premier coup d'une partie, la réponse attendue à"
@@ -1735,7 +1737,7 @@ msgstr ""
 " behind it is flagged at the head of the transcript instead, where the "
 "offending cell is."
 
-#: ../../source/manuel_matchs.rst:744
+#: ../../source/manuel_matchs.rst:745
 msgid ""
 "Une partie se termine par une passe, par une résignation ou par la sortie"
 " du quinzième pion (simple, gammon ou backgammon, multiplié par la valeur"
@@ -1759,7 +1761,7 @@ msgstr ""
 "abandoned Duel. It carries its video marker and is cancelled like a "
 "resignation."
 
-#: ../../source/manuel_matchs.rst:754
+#: ../../source/manuel_matchs.rst:755
 msgid ""
 "Le score d'une partie est celui que donnent les parties précédentes, sauf"
 " s'il a été annoncé autrement à la table. Un double-clic sur le score de "
@@ -1786,7 +1788,7 @@ msgstr ""
 "“inconsistent declared score”. In money play there is no score to "
 "declare."
 
-#: ../../source/manuel_matchs.rst:766
+#: ../../source/manuel_matchs.rst:767
 msgid ""
 "Un transcript repris en cours de match peut commencer après la partie "
 "Crawford. Lorsque la première partie s'ouvre avec un joueur à un point du"
@@ -1809,7 +1811,7 @@ msgstr ""
 "[Crawford \"PostCrawford\"]`` header line that blunderDB reads back; "
 "gnubg ignores it and counts that first game as the Crawford game."
 
-#: ../../source/manuel_matchs.rst:776
+#: ../../source/manuel_matchs.rst:777
 msgid ""
 "Le transcript occupe la moitié droite du panneau : une colonne par "
 "joueur, une ligne par tour, l'action de videau et la fin de partie dans "
@@ -1847,7 +1849,7 @@ msgstr ""
 "typed — a deleted decision, for instance. Games fold away; the cursor's "
 "is open."
 
-#: ../../source/manuel_matchs.rst:792
+#: ../../source/manuel_matchs.rst:793
 msgid ""
 "**Ce qui est en train d'être tapé se dessine dans le transcript**, en "
 "pointillés, à la place exacte où il sera écrit : les dés au fur et à "
@@ -1867,7 +1869,7 @@ msgstr ""
 "before the validation; what is read and what the document will say never "
 "diverge."
 
-#: ../../source/manuel_matchs.rst:801
+#: ../../source/manuel_matchs.rst:802
 msgid ""
 "Corriger, c'est taper sur la cellule où l'on est. Le curseur posé sur une"
 " action, un chiffre en recommence le jet sur place, et les quatre gestes "
@@ -1894,7 +1896,7 @@ msgstr ""
 "Announcing it, that first play keeps the score its game started at: if "
 "the end of the resumed game gives another one, the difference is marked."
 
-#: ../../source/manuel_matchs.rst:813
+#: ../../source/manuel_matchs.rst:814
 msgid ""
 "Revenir sur la **dernière** action, c'est revenir là où la transcription "
 "s'écrit. Un chiffre tapé sur elle en corrige encore le jet, mais une fois"
@@ -1908,7 +1910,7 @@ msgstr ""
 "it and opens the following decision; ENTER validates it likewise. The "
 "following decisions are then added after it, as the first time."
 
-#: ../../source/manuel_matchs.rst:819
+#: ../../source/manuel_matchs.rst:820
 msgid ""
 "Taper un **autre jet** sur le **premier coup** d'une partie décide à "
 "nouveau qui commence : le dé du joueur 1 se tape en premier, celui du "
@@ -1932,7 +1934,7 @@ msgstr ""
 " that order does not name is marked “inconsistent dice”. The rest of the "
 "game keeps its sides."
 
-#: ../../source/manuel_matchs.rst:829
+#: ../../source/manuel_matchs.rst:830
 msgid ""
 "Une **insertion au milieu du document continue d'insérer** : la "
 "validation ouvre une cellule vide à la suite, et l'action suivante "
@@ -1950,7 +1952,7 @@ msgstr ""
 "the next game. The end of the game, or moving the cursor, puts an end to "
 "the insertion: the cursor then lands on the next game's first play."
 
-#: ../../source/manuel_matchs.rst:837
+#: ../../source/manuel_matchs.rst:838
 msgid ""
 "**Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la"
 " précédente, prête à être corrigée : sur une cellule écrite, l'action "
@@ -1968,7 +1970,7 @@ msgstr ""
 " keep their side, and the double turn a deletion leaves is marked without"
 " the cursor being brought back to it."
 
-#: ../../source/manuel_matchs.rst:844
+#: ../../source/manuel_matchs.rst:845
 msgid ""
 "Un clic droit sur une cellule ouvre les corrections de cette action — "
 "insérer avant, insérer après, supprimer, changer de camp — et amène le "
@@ -1985,7 +1987,7 @@ msgstr ""
 " elsewhere: a button acting on \"the action under the cursor\" would aim "
 "at a cell one may not see, where the right click names its own."
 
-#: ../../source/manuel_matchs.rst:851
+#: ../../source/manuel_matchs.rst:852
 msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
@@ -2011,7 +2013,7 @@ msgstr ""
 "the database after each action, and returning to the list leaves it to be"
 " resumed later."
 
-#: ../../source/manuel_matchs.rst:862
+#: ../../source/manuel_matchs.rst:863
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2026,7 +2028,7 @@ msgstr ""
 "\"**Export.mat**\", which writes that same file to disk. The two arrows "
 "**↶** and **↷** undo and redo, like *CTRL-Z* and *CTRL-SHIFT-Z*."
 
-#: ../../source/manuel_matchs.rst:869
+#: ../../source/manuel_matchs.rst:870
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2042,7 +2044,7 @@ msgstr ""
 "to be analysed, and the batch that restarts covers only that match, never"
 " the whole library."
 
-#: ../../source/manuel_matchs.rst:875
+#: ../../source/manuel_matchs.rst:876
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2054,7 +2056,7 @@ msgstr ""
 "played, with the warning that gnubg and XG will flag it (\\\"Invalid "
 "move\\\") and diverge afterwards."
 
-#: ../../source/manuel_matchs.rst:880
+#: ../../source/manuel_matchs.rst:881
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2075,7 +2077,7 @@ msgstr ""
 " not: before opening, a dialog says up to how many, and that finishing "
 "the draft may lose them."
 
-#: ../../source/manuel_matchs.rst:889
+#: ../../source/manuel_matchs.rst:890
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2115,7 +2117,7 @@ msgstr ""
 "cursor stays at the end of the transcript, ready for typing, and follows "
 "the playback only once it enters another action."
 
-#: ../../source/manuel_matchs.rst:908
+#: ../../source/manuel_matchs.rst:909
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2127,7 +2129,7 @@ msgstr ""
 "Service <https://www.youtube.com/t/terms>`_: blunderDB extracts no image "
 "from it."
 
-#: ../../source/manuel_matchs.rst:912
+#: ../../source/manuel_matchs.rst:913
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2160,7 +2162,7 @@ msgstr ""
 " the panel: the input keys, the video keys and *CTRL-LEFT* / *CTRL-"
 "RIGHT*, which rotate the board, keep their effect."
 
-#: ../../source/manuel_matchs.rst:926
+#: ../../source/manuel_matchs.rst:927
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2182,7 +2184,7 @@ msgstr ""
 "session to the next, and the width stays that of the video, whichever "
 "side it is on. The handle and the button leave the keyboard to the panel."
 
-#: ../../source/manuel_matchs.rst:937
+#: ../../source/manuel_matchs.rst:938
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2238,7 +2240,7 @@ msgstr ""
 "theatre mode changes the screen. The mode exists only in Transcription, "
 "with a video attached."
 
-#: ../../source/manuel_matchs.rst:963
+#: ../../source/manuel_matchs.rst:964
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2280,7 +2282,7 @@ msgstr ""
 "corner of the video when it is not 1×, and a new source starts again at "
 "1×."
 
-#: ../../source/manuel_matchs.rst:981
+#: ../../source/manuel_matchs.rst:982
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2295,7 +2297,7 @@ msgstr ""
 "as in the YouTube frame. The angle is kept for the draft, on this "
 "computer only; it is not written to the database."
 
-#: ../../source/manuel_matchs.rst:987
+#: ../../source/manuel_matchs.rst:988
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2325,7 +2327,7 @@ msgstr ""
 "second before the roll of that action, or before its action if the roll "
 "has no instant; a paused player stays paused."
 
-#: ../../source/manuel_matchs.rst:1000
+#: ../../source/manuel_matchs.rst:1001
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2375,7 +2377,7 @@ msgstr ""
 "roll, then returns to the end of the transcript: the digits open the next"
 " roll there, and the indicator says so."
 
-#: ../../source/manuel_matchs.rst:1022
+#: ../../source/manuel_matchs.rst:1023
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2401,7 +2403,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (the latter comes from RPM Fusion) —"
 " see :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1034
+#: ../../source/manuel_matchs.rst:1035
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2414,7 +2416,7 @@ msgstr ""
 " instant, at the same speed, playing or paused as before. After three "
 "reloads to no effect, the pane says so and offers to retry."
 
-#: ../../source/manuel_matchs.rst:1039
+#: ../../source/manuel_matchs.rst:1040
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2445,7 +2447,7 @@ msgstr ""
 "transcription. The original is neither modified nor deleted, and a sound "
 "copy already there is reused without a new repair."
 
-#: ../../source/manuel_matchs.rst:1050
+#: ../../source/manuel_matchs.rst:1051
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2455,7 +2457,7 @@ msgstr ""
 " seeks with the reason and the command that repairs the file, ready to "
 "copy:"
 
-#: ../../source/manuel_matchs.rst:1057
+#: ../../source/manuel_matchs.rst:1058
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2466,7 +2468,7 @@ msgstr ""
 "the match or the transcription. The pane offers the same command when it "
 "gives up after its three reloads on a ``.webm`` or an ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1061
+#: ../../source/manuel_matchs.rst:1062
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2484,7 +2486,7 @@ msgstr ""
 "installed H.264 decoder (for example ``openh264dec``, or a hardware "
 "decoder):"
 
-#: ../../source/manuel_matchs.rst:1071
+#: ../../source/manuel_matchs.rst:1072
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -2625,4 +2627,3 @@ msgstr ""
 #~ "prints at once the matches the "
 #~ "list displays, one sheet per match "
 #~ "in a single document."
-
