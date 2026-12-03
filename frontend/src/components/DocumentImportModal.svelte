@@ -12,6 +12,7 @@
         confirmDocument,
         setChoice,
         runDocumentImport,
+        openImportedCollection,
         closeDocumentImport,
         cancelDocumentImport,
         isWrittenDocument,
@@ -23,6 +24,12 @@
     import { TO_TREAT, sheetCategory } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
+
+    // The summary ends on Close: Enter dismisses it, as the window's other dialogs.
+    /** @param {HTMLElement} node */
+    function focusOnMount(node) {
+        node.focus();
+    }
     /** @type {any} */
     let sheet = $state();
 
@@ -32,6 +39,10 @@
     // La liste des refus et l'offre du repli viennent de Go (document.Review) ; ici, l'affichage seul.
     const refused = $derived(s.review.refused ?? []);
     const unconfirmed = $derived(!!defaults && (!defaults.confirmed || (!!defaults.direction && !defaults.direction.confirmed)));
+    // The stage the reading is in, named: opening (nothing counted yet), reading, finishing
+    // (the last page is done, the Relevé is being assembled).
+    const stage = $derived(!s.progress || s.progress.pages <= 0 ? 'opening' : s.progress.page >= s.progress.pages ? 'finishing' : 'reading');
+    const stageKey = { opening: 'documentImport.stage.opening', reading: 'documentImport.stage.reading', finishing: 'documentImport.stage.finishing' };
     const busy = $derived(s.phase === 'reading' || s.phase === 'importing');
     const percent = $derived(s.progress && s.progress.pages > 0 ? Math.round((s.progress.page / s.progress.pages) * 100) : 0);
     // Le temps restant se tire de la vitesse moyenne depuis le début ; muet avant deux pages.
@@ -111,7 +122,7 @@
 >
     <h2 class="doc-title">{$t('documentImport.title')}</h2>
     {#if s.phase === 'reading'}
-        <p data-testid="document-import-reading">{$t('documentImport.reading')}</p>
+        <p data-testid="document-import-reading" data-stage={stage}>{$t(stageKey[stage])}</p>
         {#if s.progress && s.progress.pages > 0}
             <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
             <p class="doc-progress" data-testid="document-import-progress">
@@ -186,7 +197,9 @@
     {/if}
     {#if s.phase === 'done' && s.result}
         <p data-testid="document-import-done">
-            {$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}
+            <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
+                >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
+            >
         </p>
         {#if s.result.left > 0 || s.result.rejected > 0}
             <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
@@ -197,7 +210,7 @@
     {/if}
     {#snippet footer()}
         {#if s.phase === 'done'}
-            <button type="button" class="primary" data-testid="document-import-close" onclick={closeDocumentImport}>{$t('common.close')}</button>
+            <button type="button" class="primary" data-testid="document-import-close" use:focusOnMount onclick={closeDocumentImport}>{$t('common.close')}</button>
         {:else}
             <button type="button" data-testid="document-import-cancel" onclick={cancelDocumentImport}>{$t('common.cancel')}</button>
             <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runCount', { n: importable })}</button>
@@ -233,6 +246,15 @@
         border: none;
         padding: 0;
         margin: var(--space-2) 0;
+    }
+    .doc-link {
+        background: none;
+        border: none;
+        padding: 0;
+        color: var(--color-primary);
+        text-decoration: underline;
+        cursor: pointer;
+        text-align: left;
     }
     .doc-error,
     .doc-refused {

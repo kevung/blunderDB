@@ -13,6 +13,9 @@
     let near = $state(false);
     let image = $state('');
     let svg = $state('');
+    // The original answered: a diagram drawn with a board font has none to crop, and the
+    // redrawn board stands in its place rather than an empty frame.
+    let asked = $state(false);
     const category = $derived(sheetCategory(entry));
 
     $effect(() => {
@@ -39,8 +42,11 @@
         const e = entry;
         if (!near) return;
         let live = true;
+        asked = false;
         diagramImage(e).then((url) => {
-            if (live) image = url;
+            if (!live) return;
+            image = url;
+            asked = true;
         });
         return () => {
             live = false;
@@ -50,7 +56,8 @@
     $effect(() => {
         const xgid = entry.position;
         const side = orientation;
-        if (!board || !near) return;
+        const stand = asked && !image;
+        if (!(board || stand) || !near) return;
         let live = true;
         positionOfXGID(xgid).then((pos) => {
             if (live) svg = pos ? renderPositionSVG(pos, { width: 240, height: 175, orientation: side }) : '';
@@ -83,6 +90,11 @@
     <span class="dot" aria-hidden="true"></span>
     {#if image}
         <img src={image} alt={entry.reference} loading="lazy" />
+    {:else if asked && svg && !board}
+        <span class="read stand" data-testid="document-sheet-redrawn">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
+            {@html svg}
+        </span>
     {:else}
         <span class="ref">{entry.reference}</span>
     {/if}

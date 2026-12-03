@@ -557,6 +557,8 @@ export function LoadCommandHistory():Promise<Array<string>>;
 
 export function LoadComment(arg1:number):Promise<string>;
 
+export function LoadCommentsOf(arg1:Array<number>):Promise<Record<number, string>>;
+
 export function LoadDocumentReleve(arg1:string):Promise<string>;
 
 export function LoadEditPosition(arg1:string):Promise<string>;
