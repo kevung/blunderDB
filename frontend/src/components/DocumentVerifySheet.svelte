@@ -48,12 +48,20 @@
         return c;
     });
     // Les causes de doute de ce qui reste à traiter, chacune avec son compte.
+    // L'ordre est fixe et une puce reste à sa place quand son compte tombe à 0 : un clic fait de
+    // mémoire vise toujours la même.
+    const CAUSE_ORDER = ['checkers', 'cube', 'dice', 'turn', 'score', 'pips', 'orientation', 'diagram', 'context'];
+    // Le sens de jeu confirmé n'est plus un doute de chaque entrée.
+    const directionConfirmed = $derived(!!s.summary?.defaults?.direction?.confirmed);
+    /** @param {SheetEntry} e */
+    const doubtsOf = (e) => (directionConfirmed ? e.fields.filter((f) => f !== 'orientation') : e.fields);
     const causes = $derived.by(() => {
-        /** @type {Map<string, number>} */
-        // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local to the derivation, never mutated after
-        const c = new Map();
-        for (const e of s.sheet) if (toTreat(e)) for (const f of e.fields) c.set(f, (c.get(f) ?? 0) + 1);
-        return [...c.entries()];
+        /** @type {Record<string, number>} */
+        const c = {};
+        for (const e of s.sheet) for (const f of doubtsOf(e)) c[f] = (c[f] ?? 0) + (toTreat(e) ? 1 : 0);
+        const known = CAUSE_ORDER.filter((f) => f in c);
+        const others = Object.keys(c).filter((f) => !CAUSE_ORDER.includes(f));
+        return [...known, ...others].map((f) => /** @type {[string, number]} */ ([f, c[f]]));
     });
     const shown = $derived(shownEntries(s.sheet, s.filters, s.causes));
     const index = $derived(shown.findIndex((e) => e.rank === s.rank));
@@ -153,8 +161,14 @@
     }
 
     /** @param {string} xgid */
+    const withPrefix = (xgid) => (/^XGID=/i.test(xgid) ? xgid : `XGID=${xgid}`);
+
+    // Pendant la frappe dans le champ, le plateau le suit sans le réécrire : il ne renvoie son XGID
+    // que pour un geste au plateau.
+    /** @param {string} xgid */
     function boardEdited(xgid) {
-        draft = `XGID=${xgid}`;
+        if (input && document.activeElement === input) return;
+        draft = withPrefix(xgid);
     }
 
     $effect(() => {
@@ -183,7 +197,7 @@
 
     function startEdit() {
         if (!entry) return;
-        draft = entry.position ? `XGID=${entry.position}` : 'XGID=';
+        draft = entry.position ? withPrefix(entry.position) : 'XGID=';
         editing = true;
         queueMicrotask(() => input?.focus());
     }
@@ -317,6 +331,22 @@
         return true;
     }
 
+    // Un bouton ou une case cliqués dans la planche lui rendent le focus, sauf si le geste en a
+    // donné un à un champ (Éditer).
+    /** @param {MouseEvent} e */
+    function keepFocus(e) {
+        if (!(e.target instanceof Element) || !e.target.closest('button, input[type="checkbox"]')) return;
+        queueMicrotask(() => {
+            const a = document.activeElement;
+            if (!(a instanceof HTMLInputElement && a.type !== 'checkbox')) box?.focus();
+        });
+    }
+
+    /** Rend le focus à la planche : un bouton cliqué, ou disparu, ne doit pas emporter ses touches. */
+    export function focus() {
+        box?.focus();
+    }
+
     /** @param {KeyboardEvent} event */
     export function handleKey(event) {
         if (busy || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
@@ -366,7 +396,8 @@
     }
 </script>
 
-<section class="sheet" data-testid="document-sheet" tabindex="-1" bind:this={box}>
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<section class="sheet" data-testid="document-sheet" tabindex="-1" role="group" bind:this={box} onclick={keepFocus}>
     <div class="sheet-filters" role="group">
         <button
             type="button"
@@ -398,6 +429,7 @@
                     class="sheet-cause"
                     class:active={s.causes.includes(c)}
                     aria-pressed={s.causes.includes(c)}
+                    disabled={n === 0 && !s.causes.includes(c)}
                     data-testid="document-sheet-cause-{c}"
                     onclick={() => toggleSheetCause(c)}>{fieldLabel(c)} {n}</button
                 >
@@ -405,7 +437,7 @@
         </div>
     {/if}
     <div class="sheet-body">
-        <div class="sheet-list" data-testid="document-sheet-list">
+        <div class="sheet-list" class:hidden={!!grid} data-testid="document-sheet-list">
             {#each pages as g (g.page)}
                 <div class="sheet-page">
                     <span class="sheet-page-no"
@@ -510,16 +542,16 @@
                             <PositionEditor xgid={draft} {orientation} label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
                         </figure>
                     {:else}
-                        <figure class="sheet-read" class:doubt={entry.fields.length > 0 && toTreat(entry)} class:rejected={entry.rejected} data-testid="document-sheet-board">
+                        <figure class="sheet-read" class:doubt={doubtsOf(entry).length > 0 && toTreat(entry)} class:rejected={entry.rejected} data-testid="document-sheet-board">
                             <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
                             {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
                         </figure>
                     {/if}
                 </div>
                 <p class="sheet-line" data-testid="document-sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</p>
-                {#if entry.fields.length > 0}
+                {#if doubtsOf(entry).length > 0}
                     <p class="sheet-line" data-testid="document-sheet-fields">
-                        {#each entry.fields as f, i (f)}<mark class="sheet-field">{fieldLabel(f)}</mark>{i < entry.fields.length - 1 ? ', ' : ''}{/each}
+                        {#each doubtsOf(entry) as f, i (f)}<mark class="sheet-field">{fieldLabel(f)}</mark>{i < doubtsOf(entry).length - 1 ? ', ' : ''}{/each}
                     </p>
                 {/if}
                 {#if editing}
@@ -586,6 +618,9 @@
         padding: 0 var(--space-1);
         line-height: 1;
     }
+    .sheet-list.hidden {
+        display: none;
+    }
     .sheet-page-no {
         color: var(--color-text-muted);
         font-size: var(--font-size-small);
@@ -630,8 +665,8 @@
     }
     .sheet-boards figure {
         margin: 0;
-        width: 360px;
-        max-width: 100%;
+        flex: 1 1 320px;
+        max-width: 560px;
     }
     .sheet-origin img {
         width: 100%;

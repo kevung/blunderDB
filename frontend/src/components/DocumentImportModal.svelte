@@ -22,7 +22,7 @@
         cancelCalibration,
         cancelAdding
     } from '../services/documentImportService.js';
-    import { TO_TREAT } from '../stores/documentImportStore.js';
+    import { TO_TREAT, sheetCategory } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
     /** @type {any} */
@@ -47,6 +47,27 @@
     // acceptent) ; le reste attend une autre séance, compté à côté.
     const importable = $derived(Math.max(0, (summary?.entries ?? 0) - (summary?.rejected ?? 0) - refused.length));
     const canImport = $derived(s.phase === 'review' && importable > 0);
+
+    // Un bouton ou une case cliqués gardent le focus, ou le perdent en disparaissant : la planche
+    // le reprend pour que V, E, N... continuent d'agir.
+    /** @param {MouseEvent} e */
+    function refocus(e) {
+        if (!(e.target instanceof Element) || !e.target.closest('button, input[type="checkbox"]')) return;
+        queueMicrotask(() => sheet?.focus());
+    }
+
+    // Le bilan suit les verdicts : une entrée validée n'est plus « à vérifier ».
+    const tally = $derived.by(() => {
+        if (s.sheet.length === 0 || !summary) return summary ?? { sure: 0, toVerify: 0, uncertain: 0 };
+        let toVerify = 0;
+        let uncertain = 0;
+        for (const e of s.sheet) {
+            const c = sheetCategory(e);
+            if (c === 'to-verify' || c === 'complete') toVerify++;
+            else if (c === 'uncertain') uncertain++;
+        }
+        return { sure: s.sheet.length - toVerify - uncertain, toVerify, uncertain };
+    });
 
     function showLeft() {
         setSheetFilters([...TO_TREAT]);
@@ -86,7 +107,7 @@
 <Modal
     open={visible}
     onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
-    size="wide"
+    size={s.sheet.length > 0 ? 'panel' : 'wide'}
     label={$t('documentImport.title')}
     onkeydown={(/** @type {KeyboardEvent} */ e) => (s.calibration || s.adding ? undefined : sheet?.handleKey(e))}
 >
@@ -112,7 +133,7 @@
         <DocumentAddDiagram {busy} />
     {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
-            {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: summary.sure, toVerify: summary.toVerify, uncertain: summary.uncertain })}
+            {$t('documentImport.summary', { title: summary.title, entries: summary.entries, sure: tally.sure, toVerify: tally.toVerify, uncertain: tally.uncertain })}
             {#if offerCalibration}
                 <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
                     >⌖ {$t('documentImport.calibrate.start')}</button
@@ -120,26 +141,24 @@
             {/if}
         </p>
         {#if defaults}
-            <section class="doc-block" data-testid="document-import-defaults">
-                <h3>{$t('documentImport.defaults')}</h3>
-                <p>{defaults.description} ({defaults.context})</p>
-                {#if defaults.confirmed}
-                    <p>{$t('documentImport.defaultsConfirmed')}</p>
-                {:else}
-                    <p>{$t('documentImport.defaultsAsk')}</p>
-                {/if}
-                {#if defaults.direction}
-                    <p data-testid="document-import-direction">
-                        {$t('documentImport.direction', { description: defaults.direction.description })}
-                        {defaults.direction.confirmed ? $t('documentImport.directionConfirmed') : $t('documentImport.directionAsk')}
-                    </p>
-                {/if}
-                {#if unconfirmed}
-                    <button type="button" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.confirm')}</button>
-                {/if}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+            <section class="doc-block doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
+                <p>
+                    <strong>{$t('documentImport.defaults')}</strong>
+                    {defaults.description} ({defaults.context})
+                    {#if defaults.direction}
+                        <span data-testid="document-import-direction">
+                            · {$t('documentImport.direction', { description: defaults.direction.description })}
+                        </span>
+                    {/if}
+                    {#if unconfirmed}
+                        <button type="button" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.confirm')}</button>
+                    {/if}
+                </p>
             </section>
         {/if}
-        <fieldset class="doc-choices">
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+        <fieldset class="doc-choices" onclick={refocus}>
             <label>
                 <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
                 {$t('documentImport.acceptComplete', { n: summary.complete })}
@@ -210,10 +229,6 @@
     .doc-title {
         margin: 0 0 var(--space-2);
         font-size: var(--font-size-dialog-title);
-    }
-    .doc-block h3 {
-        margin: var(--space-2) 0 var(--space-1);
-        font-size: var(--font-size-base);
     }
     .doc-choices {
         display: flex;

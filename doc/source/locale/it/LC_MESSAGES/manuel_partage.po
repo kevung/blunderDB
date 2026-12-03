@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 03:12+0100\n"
+"POT-Creation-Date: 2026-12-03 03:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -437,16 +437,18 @@ msgstr ""
 #: ../../source/manuel_partage.rst:183
 msgid ""
 "**Défauts et sens de jeu** : le contexte par défaut du document et le "
-"sens de jeu supposé sont décrits. Un seul bouton les confirme pour tout "
-"le document, après contrôle sur quelques diagrammes ; rien n'est confirmé"
-" sans ce geste."
+"sens de jeu supposé sont décrits sur une ligne. Un seul bouton les "
+"confirme pour tout le document, après contrôle sur quelques diagrammes ; "
+"rien n'est confirmé sans ce geste. Une fois le sens de jeu confirmé, il "
+"n'est plus un doute de chaque entrée."
 msgstr ""
 "**Valori predefiniti e senso di gioco**: sono descritti il contesto "
-"predefinito del documento e il senso di gioco supposto. Un solo pulsante "
-"li conferma per tutto il documento, dopo aver controllato alcuni "
-"diagrammi; nulla è confermato senza questo gesto."
+"predefinito del documento e il senso di gioco supposto su una riga. Un "
+"solo pulsante li conferma per tutto il documento, dopo aver controllato "
+"alcuni diagrammi; nulla è confermato senza questo gesto. Una volta "
+"confermato il senso di gioco, non è più un dubbio di ogni voce."
 
-#: ../../source/manuel_partage.rst:186
+#: ../../source/manuel_partage.rst:187
 msgid ""
 "**Planche de vérification** : à gauche, les vignettes de tous les "
 "diagrammes, dans l'ordre du document et groupées par page, chacune avec "
@@ -454,35 +456,41 @@ msgid ""
 "sans doute), **À vérifier**, **Incertaines**, **Vérifiées**, **Par "
 "échantillon** et **Rejetées**. Ces compteurs filtrent la liste et se "
 "cumulent ; **Toutes** les retire. Une seconde rangée filtre par cause de "
-"doute (dés, videau, score, pions…), chacune avec son compte. La planche "
-"s'ouvre sur ce qui reste à traiter. À droite, le diagramme d'origine, "
-"recadré depuis le fichier et chargé à l'approche de l'écran, est placé à "
-"côté du plateau redessiné dans le sens de jeu du document ; le recadrage "
-"garde ce que le lecteur cherche autour du cadre : le videau dessiné à "
-"côté, les dés et la légende au-dessus ou au-dessous du diagramme. Les "
-"champs à comparer sont nommés en rouge sous le plateau. Le repère « 12 / "
-"87 · p. 42 » situe l'entrée dans la liste filtrée, et un champ **p.** "
-"saute à une page. Un diagramme dessiné par une police de plateau, lu "
-"exactement, n'a pas de vignette."
+"doute (pions, videau, dés, trait, score, pips, sens de jeu), chacune avec"
+" son compte ; l'ordre est fixe et une cause sans entrée reste en place, "
+"grisée. Le bilan du haut suit les verdicts. La fenêtre prend quatre "
+"cinquièmes de l'écran. La planche s'ouvre sur ce qui reste à traiter. À "
+"droite, le diagramme d'origine, recadré depuis le fichier et chargé à "
+"l'approche de l'écran, est placé à côté du plateau redessiné dans le sens"
+" de jeu du document ; le recadrage garde ce que le lecteur cherche autour"
+" du cadre : le videau dessiné à côté, les dés et la légende au-dessus ou "
+"au-dessous du diagramme. Les champs à comparer sont nommés en rouge sous "
+"le plateau. Le repère « 12 / 87 · p. 42 » situe l'entrée dans la liste "
+"filtrée, et un champ **p.** saute à une page. Un diagramme dessiné par "
+"une police de plateau, lu exactement, n'a pas de vignette."
 msgstr ""
 "**Foglio di verifica**: a sinistra, le miniature di tutti i diagrammi, "
 "nell'ordine del documento e raggruppate per pagina, ciascuna con un "
 "indicatore di stato: **Sicure**, **15 + 15** (quindici pedine per lato "
 "lette senza dubbio), **Da verificare**, **Incerte**, **Verificate**, "
-"**Per campione** e **Rifiutate**. Questi contatori filtrano l'elenco e si"
-" sommano; **Tutte** li toglie. Una seconda riga filtra per causa di "
-"dubbio (dadi, cubo, punteggio, pedine…), ciascuna con il proprio "
-"conteggio. Il foglio si apre su ciò che resta da trattare. A destra, il "
-"diagramma originale, ritagliato dal file e caricato quando si avvicina "
-"allo schermo, è posto accanto alla scacchiera ridisegnata nel senso di "
-"gioco del documento; il ritaglio mantiene ciò che il lettore cerca "
-"intorno al riquadro: il cubo disegnato accanto, i dadi e la legenda sopra"
-" o sotto il diagramma. I campi da confrontare sono nominati in rosso "
-"sotto la scacchiera. Il riferimento «12 / 87 · p. 42» colloca la voce "
-"nell'elenco filtrato, e un campo **p.** salta a una pagina. Un diagramma "
-"disegnato con un font da scacchiera e letto esattamente non ha miniatura."
+"**Per campione** e **Rifiutate**. Questi contatori filtrano l'elenco e "
+"si sommano; **Tutte** li toglie. Una seconda riga filtra per causa di "
+"dubbio (pedine, cubo, dadi, giocatore di turno, punteggio, pip, senso "
+"di gioco), ciascuna con il proprio conteggio; l'ordine è fisso e una "
+"causa senza voci resta al suo posto, in grigio. Il riepilogo in alto "
+"segue i verdetti. La finestra occupa quattro quinti dello schermo. Il "
+"foglio si apre su ciò che resta da trattare. A destra, il diagramma "
+"originale, ritagliato dal file e caricato quando si avvicina allo "
+"schermo, è posto accanto alla scacchiera ridisegnata nel senso di gioco "
+"del documento; il ritaglio mantiene ciò che il lettore cerca intorno al "
+"riquadro: il cubo disegnato accanto, i dadi e la legenda sopra o sotto "
+"il diagramma. I campi da confrontare sono nominati in rosso sotto la "
+"scacchiera. Il riferimento «12 / 87 · p. 42» colloca la voce "
+"nell'elenco filtrato, e un campo **p.** salta a una pagina. Un "
+"diagramma disegnato con un font da scacchiera e letto esattamente non "
+"ha miniatura."
 
-#: ../../source/manuel_partage.rst:200
+#: ../../source/manuel_partage.rst:203
 msgid ""
 "**Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page "
 "entière ; on y trace coin à coin la zone d'un diagramme que la lecture a "
@@ -497,7 +505,7 @@ msgstr ""
 "verificare come le altre; una zona già letta viene rifiutata. Le frecce "
 "cambiano pagina."
 
-#: ../../source/manuel_partage.rst:205
+#: ../../source/manuel_partage.rst:208
 msgid ""
 "**Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui "
 "devient vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R*"
@@ -509,10 +517,12 @@ msgid ""
 "(:ref:`edition_positions`) : pions des deux camps, barre, videau, dés, "
 "trait et score ; le compte de pions de chaque camp, sortis compris, "
 "s'affiche dessous, avec le XGID, qui suit le plateau et que le plateau "
-"suit. *Entrée* écrit la correction et valide l'entrée, *Échap* ou "
-"**Annuler** l'abandonne sans fermer l'assistant. *J* ou les flèches "
-"droite et bas passent à l'entrée suivante, *K* ou les flèches gauche et "
-"haut à la précédente, *Début* et *Fin* à la première et à la dernière "
+"suit sans réécrire le champ pendant la frappe. Un camp déjà à quinze "
+"pions accepte un pion de plus, dont le compte passe en rouge. *Entrée* "
+"écrit la correction et valide l'entrée, *Échap* ou **Annuler** "
+"l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas "
+"passent à l'entrée suivante, *K* ou les flèches gauche et haut à la "
+"précédente, *Début* et *Fin* à la première et à la dernière "
 "(:ref:`raccourcis_document_sheet`)."
 msgstr ""
 "**Tastiera del foglio**: *V* (o *Spazio*) convalida la voce, che diventa "
@@ -526,13 +536,15 @@ msgstr ""
 " pedine dei due lati, barra, cubo, dadi, giocatore di turno e punteggio; "
 "il conteggio delle pedine di ogni lato, comprese quelle uscite, è "
 "mostrato sotto, con l'XGID, che segue la scacchiera e che la scacchiera "
-"segue. *Invio* scrive la correzione e convalida la voce, *Esc* o "
-"**Annulla** la abbandona senza chiudere la procedura guidata. *J* o le "
-"frecce destra e giù passano alla voce successiva, *K* o le frecce "
-"sinistra e su alla precedente, *Home* e *Fine* alla prima e all'ultima "
+"segue senza riscrivere il campo durante la digitazione. Un lato già a "
+"quindici pedine ne accetta una in più, e il suo conteggio diventa rosso. "
+"*Invio* scrive la correzione e convalida la voce, *Esc* o **Annulla** la "
+"abbandona senza chiudere la procedura guidata. *J* o le frecce destra e "
+"giù passano alla voce successiva, *K* o le frecce sinistra e su alla "
+"precedente, *Home* e *Fine* alla prima e all'ultima "
 "(:ref:`raccourcis_document_sheet`)."
 
-#: ../../source/manuel_partage.rst:218
+#: ../../source/manuel_partage.rst:222
 msgid ""
 "**Sélection et actions de masse** : un clic sur une vignette la montre ; "
 "*Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une "
@@ -548,21 +560,23 @@ msgstr ""
 "voci in un'unica scrittura; *Ctrl+Z* annulla l'ultima azione di massa o "
 "l'ultima ripetizione; *Esc* svuota la selezione."
 
-#: ../../source/manuel_partage.rst:224
+#: ../../source/manuel_partage.rst:228
 msgid ""
 "**Grille** : *G* montre douze paires, original et plateau redessiné "
-"(seize sur un grand écran), à partir de l'entrée courante. Les flèches "
-"déplacent le curseur, *Espace* marque un écart, *Entrée* valide le reste "
-"et passe aux paires suivantes ; les entrées marquées restent à vérifier, "
+"(seize sur un grand écran), à partir de l'entrée courante ; la liste des "
+"vignettes se masque le temps de la grille. Les flèches déplacent le "
+"curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux "
+"paires suivantes ; les entrées marquées restent à vérifier, "
 "sélectionnées."
 msgstr ""
 "**Griglia**: *G* mostra dodici coppie, originale e scacchiera ridisegnata"
-" (sedici su uno schermo grande), a partire dalla voce corrente. Le frecce"
-" spostano il cursore, *Spazio* segna una discrepanza, *Invio* convalida "
-"il resto e passa alle coppie successive; le voci segnate restano da "
+" (sedici su uno schermo grande), a partire dalla voce corrente. L'elenco "
+"delle miniature è nascosto per tutta la durata della griglia. Le frecce "
+"spostano il cursore, *Spazio* segna una discrepanza, *Invio* convalida il"
+" resto e passa alle coppie successive; le voci segnate restano da "
 "verificare, selezionate."
 
-#: ../../source/manuel_partage.rst:228
+#: ../../source/manuel_partage.rst:233
 msgid ""
 "**Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui "
 "reste à traiter dans la sélection, ou dans la liste filtrée —, vingt au-"
@@ -580,7 +594,7 @@ msgstr ""
 " e reversibile come ogni verdetto. Una sola discrepanza lascia la "
 "famiglia da verificare."
 
-#: ../../source/manuel_partage.rst:234
+#: ../../source/manuel_partage.rst:239
 msgid ""
 "**Correction rejouée** : quand une correction écrite change un champ dont"
 " le doute tient à une marque gardée à la lecture — le chiffre d'un pion "
@@ -604,7 +618,7 @@ msgstr ""
 "cambiata; una pila non prende mai meno pedine di quante ne disegna, né un"
 " lato più di quindici. Senza segno conservato, non viene proposto nulla."
 
-#: ../../source/manuel_partage.rst:243
+#: ../../source/manuel_partage.rst:248
 msgid ""
 "**Import** : le bouton compte les entrées importées — sûres, vérifiées, "
 "par échantillon, et celles qu'acceptent les deux cases ci-dessous. Les "
@@ -619,11 +633,11 @@ msgstr ""
 "stesso relevé aggiunge solo ciò che è stato accettato nel frattempo "
 "(``document import --partial``)."
 
-#: ../../source/manuel_partage.rst:248
+#: ../../source/manuel_partage.rst:253
 msgid "**Entrées complètes** : la case équivaut à ``--accept-complete``."
 msgstr "**Voci complete**: la casella equivale a ``--accept-complete``."
 
-#: ../../source/manuel_partage.rst:249
+#: ../../source/manuel_partage.rst:254
 msgid ""
 "**Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une"
 " fois les défauts confirmés."
@@ -631,11 +645,11 @@ msgstr ""
 "**Ripiego**: la casella equivale a ``--fallback``; è offerta solo dopo la"
 " conferma dei valori predefiniti."
 
-#: ../../source/manuel_partage.rst:251
+#: ../../source/manuel_partage.rst:256
 msgid "**Collection** : vide, elle prend le titre du document."
 msgstr "**Raccolta**: se vuota, prende il titolo del documento."
 
-#: ../../source/manuel_partage.rst:253
+#: ../../source/manuel_partage.rst:258
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -656,7 +670,7 @@ msgstr ""
 "verifica, con le miniature finché il documento è accanto. L'importazione "
 "accetta le voci verificate."
 
-#: ../../source/manuel_partage.rst:261
+#: ../../source/manuel_partage.rst:266
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. Pendant la lecture, une barre de "
@@ -678,11 +692,11 @@ msgstr ""
 " non ha scritto nulla. L'attività compare anche nel pannello dei calcoli."
 " Il bilancio indica il numero di posizioni aggiunte e ripetute."
 
-#: ../../source/manuel_partage.rst:272
+#: ../../source/manuel_partage.rst:277
 msgid "Panneau Métadonnées"
 msgstr "Pannello Metadati"
 
-#: ../../source/manuel_partage.rst:274
+#: ../../source/manuel_partage.rst:279
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -697,7 +711,7 @@ msgstr ""
 "modificano sul posto e si salvano uscendo dal campo; la versione è in "
 "sola lettura. Accessibile anche tramite il comando ``meta``."
 
-#: ../../source/manuel_partage.rst:280
+#: ../../source/manuel_partage.rst:285
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -707,11 +721,11 @@ msgstr ""
 ":ref:`diffusion_controlee`. Un database ordinario non mostra questa "
 "sezione."
 
-#: ../../source/manuel_partage.rst:286
+#: ../../source/manuel_partage.rst:291
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "Distribuire un database: origine e password"
 
-#: ../../source/manuel_partage.rst:288
+#: ../../source/manuel_partage.rst:293
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -723,7 +737,7 @@ msgstr ""
 "**al momento dell'esportazione**: contrassegnare il file con la sua "
 "origine e proteggerlo con una password."
 
-#: ../../source/manuel_partage.rst:295
+#: ../../source/manuel_partage.rst:300
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -736,11 +750,11 @@ msgstr ""
 "parte viene annotato chi lo ha aperto, quando, né da dove proviene il suo"
 " contenuto."
 
-#: ../../source/manuel_partage.rst:301
+#: ../../source/manuel_partage.rst:306
 msgid "Marquer une base de son origine"
 msgstr "Contrassegnare un database con la sua origine"
 
-#: ../../source/manuel_partage.rst:303
+#: ../../source/manuel_partage.rst:308
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -774,11 +788,11 @@ msgstr ""
 "libreria si legge normalmente; le modifiche attendono la fine della "
 "scrittura, perché il file sia un'immagine coerente del database."
 
-#: ../../source/manuel_partage.rst:318
+#: ../../source/manuel_partage.rst:323
 msgid "Neuf points méritent l'attention :"
 msgstr "Nove punti meritano attenzione:"
 
-#: ../../source/manuel_partage.rst:320
+#: ../../source/manuel_partage.rst:325
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -793,7 +807,7 @@ msgstr ""
 "cui queste posizioni sono state giocate; ogni match spuntato parte con "
 "tutte le sue posizioni. Dalla libreria, l'ambito è la libreria."
 
-#: ../../source/manuel_partage.rst:325
+#: ../../source/manuel_partage.rst:330
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -805,7 +819,7 @@ msgstr ""
 " la loro cronologia di ripasso, e le trascrizioni in corso partono con il"
 " resto."
 
-#: ../../source/manuel_partage.rst:329
+#: ../../source/manuel_partage.rst:334
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -821,7 +835,7 @@ msgstr ""
 "conteggi sono quelli di ciò che è nuovo (vedere :ref:`Sincronizzare due "
 "macchine <synchroniser_deux_machines>`)."
 
-#: ../../source/manuel_partage.rst:335
+#: ../../source/manuel_partage.rst:340
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -841,7 +855,7 @@ msgstr ""
 "collegamento web parte così com'è. Anche il file da cui un match è stato "
 "importato parte solo con il suo nome."
 
-#: ../../source/manuel_partage.rst:342
+#: ../../source/manuel_partage.rst:347
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -853,7 +867,7 @@ msgstr ""
 " e il destinatario legge un giocatore unito come uno solo. Un alias che "
 "non nomina nessuno dei match esportati resta da voi."
 
-#: ../../source/manuel_partage.rst:346
+#: ../../source/manuel_partage.rst:351
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -876,7 +890,7 @@ msgstr ""
 "seleziona oggi, e l'elenco la segnala in rosso come «congelata» con una "
 "nota; spuntando *+ le loro posizioni* resta viva."
 
-#: ../../source/manuel_partage.rst:355
+#: ../../source/manuel_partage.rst:360
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -896,7 +910,7 @@ msgstr ""
 "uscita della Direzione resta da voi. La Direzione si ritrova aprendo il "
 "file, oppure importandolo in un altro database."
 
-#: ../../source/manuel_partage.rst:363
+#: ../../source/manuel_partage.rst:368
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -910,7 +924,7 @@ msgstr ""
 " su un'altra macchina. È deselezionata per un elenco, spuntata per la "
 "libreria."
 
-#: ../../source/manuel_partage.rst:367
+#: ../../source/manuel_partage.rst:372
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -924,7 +938,7 @@ msgstr ""
 " il suo numero viene rinumerato per il file; se ne designa uno che non "
 "parte, resta da voi."
 
-#: ../../source/manuel_partage.rst:373
+#: ../../source/manuel_partage.rst:378
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -934,7 +948,7 @@ msgstr ""
 " le date di creazione e di aggiunta che hanno da voi, non con la data "
 "dell'esportazione."
 
-#: ../../source/manuel_partage.rst:377
+#: ../../source/manuel_partage.rst:382
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -942,11 +956,11 @@ msgstr ""
 "I campi *Utente*, *Descrizione* e *Data di creazione* descrivono il "
 "**file prodotto**; sono precompilati a partire dal database di origine."
 
-#: ../../source/manuel_partage.rst:380
+#: ../../source/manuel_partage.rst:385
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "Spuntare **Filigrana** fa comparire due campi:"
 
-#: ../../source/manuel_partage.rst:382
+#: ../../source/manuel_partage.rst:387
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -958,7 +972,7 @@ msgstr ""
 "finché è vuoto, è bordato di rosso e il pulsante di esportazione resta "
 "inattivo."
 
-#: ../../source/manuel_partage.rst:385
+#: ../../source/manuel_partage.rst:390
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
@@ -966,7 +980,7 @@ msgstr ""
 "**Nota**, facoltativa — condizioni d'uso, indirizzo di contatto, la "
 "richiesta di non ridistribuire."
 
-#: ../../source/manuel_partage.rst:388
+#: ../../source/manuel_partage.rst:393
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -980,7 +994,7 @@ msgstr ""
 "distribuito è un normale database SQLite e blunderDB è software libero. "
 "Non impedisce nulla: dice da dove viene il file."
 
-#: ../../source/manuel_partage.rst:394
+#: ../../source/manuel_partage.rst:399
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -996,11 +1010,11 @@ msgstr ""
 "termine dell'esportazione, quanti dei vostri commenti sono stati firmati;"
 " un'esportazione senza contrassegno non ne firma nessuno."
 
-#: ../../source/manuel_partage.rst:401
+#: ../../source/manuel_partage.rst:406
 msgid "Identité d'émetteur"
 msgstr "Identità dell'emittente"
 
-#: ../../source/manuel_partage.rst:403
+#: ../../source/manuel_partage.rst:408
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -1014,7 +1028,7 @@ msgstr ""
 "file recano la stessa impronta pubblica, nella forma "
 "``A3F1-9C24-7B05-E1D8``."
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:413
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -1028,7 +1042,7 @@ msgstr ""
 "protetto da una passphrase. **Questo file permette di firmare a tuo nome:"
 " non condividerlo.**"
 
-#: ../../source/manuel_partage.rst:414
+#: ../../source/manuel_partage.rst:419
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -1038,7 +1052,7 @@ msgstr ""
 "scheda *Identità dell'emittente* mostra il tuo nome e la tua impronta e "
 "propone *Salva identità…*, *Carica identità…* e *Rigenera…*."
 
-#: ../../source/manuel_partage.rst:420
+#: ../../source/manuel_partage.rst:425
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -1051,7 +1065,7 @@ msgstr ""
 "firmare con la tua vecchia impronta, e quei contrassegni resteranno "
 "validi."
 
-#: ../../source/manuel_partage.rst:425
+#: ../../source/manuel_partage.rst:430
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
@@ -1060,7 +1074,7 @@ msgstr ""
 "Ciò che ti protegge dopo una fuga non è il software: è pubblicare la tua "
 "nuova impronta e disconoscere la vecchia presso i tuoi destinatari."
 
-#: ../../source/manuel_partage.rst:429
+#: ../../source/manuel_partage.rst:434
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
@@ -1068,11 +1082,11 @@ msgstr ""
 "La rigenerazione sovrascrive la chiave attuale; blunderDB propone di "
 "salvarla prima di sostituirla."
 
-#: ../../source/manuel_partage.rst:433
+#: ../../source/manuel_partage.rst:438
 msgid "Protéger une base par un mot de passe"
 msgstr "Proteggere un database con una password"
 
-#: ../../source/manuel_partage.rst:435
+#: ../../source/manuel_partage.rst:440
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1082,7 +1096,7 @@ msgstr ""
 "protetto; l'icona a forma di occhio la mostra **finché la si tiene "
 "premuta** e la nasconde di nuovo appena la si rilascia."
 
-#: ../../source/manuel_partage.rst:439
+#: ../../source/manuel_partage.rst:444
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1098,7 +1112,7 @@ msgstr ""
 " password e installa accanto un database ordinario; dopo non viene più "
 "chiesto nulla."
 
-#: ../../source/manuel_partage.rst:446
+#: ../../source/manuel_partage.rst:451
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1112,7 +1126,7 @@ msgstr ""
 "se intendi trasmetterlo — e l'eliminazione avviene solo dopo un'apertura "
 "riuscita."
 
-#: ../../source/manuel_partage.rst:453
+#: ../../source/manuel_partage.rst:458
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1124,7 +1138,7 @@ msgstr ""
 "download o un allegato inoltrato per errore. Non protegge da colui al "
 "quale hai dato la password."
 
-#: ../../source/manuel_partage.rst:458
+#: ../../source/manuel_partage.rst:463
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
@@ -1132,7 +1146,7 @@ msgstr ""
 "La password viene verificata a **ogni** apertura, anche quando il file è "
 "già stato aperto in precedenza su quel computer."
 
-#: ../../source/manuel_partage.rst:461
+#: ../../source/manuel_partage.rst:466
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1148,7 +1162,7 @@ msgstr ""
 "come tale, e così pure qualsiasi alterazione del file cifrato — non si "
 "ottiene mai in silenzio un database corrotto."
 
-#: ../../source/manuel_partage.rst:468
+#: ../../source/manuel_partage.rst:473
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
@@ -1156,11 +1170,11 @@ msgstr ""
 "L'intestazione del file protetto resta **in chiaro**: la sua origine "
 "rimane leggibile senza la password."
 
-#: ../../source/manuel_partage.rst:472
+#: ../../source/manuel_partage.rst:477
 msgid "Lire l'origine d'un fichier"
 msgstr "Leggere l'origine di un file"
 
-#: ../../source/manuel_partage.rst:474
+#: ../../source/manuel_partage.rst:479
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1172,11 +1186,11 @@ msgstr ""
 "in sola lettura, che indica ciò che è stato iscritto, da chi, quando, e "
 "lo stato della firma:"
 
-#: ../../source/manuel_partage.rst:479
+#: ../../source/manuel_partage.rst:484
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "«✓ marcato da voi»: il file porta il vostro marchio, intatto;"
 
-#: ../../source/manuel_partage.rst:481
+#: ../../source/manuel_partage.rst:486
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
@@ -1185,15 +1199,15 @@ msgstr ""
 "chiave — confronta la sua impronta con quella che l'autore ti ha "
 "comunicato;"
 
-#: ../../source/manuel_partage.rst:483
+#: ../../source/manuel_partage.rst:488
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr "«⚠ firma non valida»: il documento è stato modificato o contraffatto."
 
-#: ../../source/manuel_partage.rst:485
+#: ../../source/manuel_partage.rst:490
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "Questa sezione non compare in un database ordinario."
 
-#: ../../source/manuel_partage.rst:487
+#: ../../source/manuel_partage.rst:492
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1207,11 +1221,11 @@ msgstr ""
 " le opzioni ``--watermark`` e ``--password`` di ``export``, nonché per "
 "``identity`` e ``open``."
 
-#: ../../source/manuel_partage.rst:496
+#: ../../source/manuel_partage.rst:501
 msgid "Publier une base pour d'autres"
 msgstr "Pubblicare una base per altri"
 
-#: ../../source/manuel_partage.rst:498
+#: ../../source/manuel_partage.rst:503
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1227,7 +1241,7 @@ msgstr ""
 "registrato nulla, e non ci sarebbe quindi nulla da comunicare a un "
 "servizio, anche se esistesse."
 
-#: ../../source/manuel_partage.rst:504
+#: ../../source/manuel_partage.rst:509
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
@@ -1235,13 +1249,13 @@ msgstr ""
 "Ciò che rende una base pubblicata utilizzabile da un altro si riduce a "
 "quattro campi, tutti già presenti:"
 
-#: ../../source/manuel_partage.rst:507
+#: ../../source/manuel_partage.rst:512
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**Utente** — chi l'ha costituita, con il nome che vuoi veder citato."
 
-#: ../../source/manuel_partage.rst:508
+#: ../../source/manuel_partage.rst:513
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
@@ -1251,7 +1265,7 @@ msgstr ""
 "elenco: «240 decisioni di cubo al punteggio, commentate, livello "
 "intermedio»."
 
-#: ../../source/manuel_partage.rst:510
+#: ../../source/manuel_partage.rst:515
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1261,7 +1275,7 @@ msgstr ""
 "stato prodotto. È la prima cosa che il destinatario legge nel pannello "
 "*Metadati*."
 
-#: ../../source/manuel_partage.rst:513
+#: ../../source/manuel_partage.rst:518
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1271,7 +1285,7 @@ msgstr ""
 "confrontandola che il destinatario verifica che il file viene da te e non"
 " da qualcuno che ha ripreso il tuo nome."
 
-#: ../../source/manuel_partage.rst:517
+#: ../../source/manuel_partage.rst:522
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1281,7 +1295,7 @@ msgstr ""
 "semplicemente anonima, e il pannello *Metadati* non mostra allora alcuna "
 "sezione *Provenienza*."
 
-#: ../../source/manuel_partage.rst:521
+#: ../../source/manuel_partage.rst:526
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"
@@ -1331,3 +1345,4 @@ msgstr ""
 #~ "con il diagramma. Quelle che le "
 #~ "scelte correnti non coprono sono in "
 #~ "grassetto."
+

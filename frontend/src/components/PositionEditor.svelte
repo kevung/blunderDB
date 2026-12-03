@@ -105,7 +105,9 @@
             stores: {
                 position,
                 structureMode: writable('none'),
-                activeTab: writable('analysis'),
+                // Comme la structure de recherche : un camp déjà à 15 pions accepte un pion de plus (le compte
+                // passe en rouge), sans quoi il faudrait en retirer un avant de pouvoir en poser.
+                activeTab: writable('search'),
                 offeredCube: writable(false),
                 // Ni Pile ni menu contextuel : ce plateau n'est pas celui de l'application.
                 anyModalOpen: writable(true)

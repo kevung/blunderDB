@@ -259,6 +259,8 @@ export async function runDocumentImport() {
         } catch (err) {
             logger.warn('collections not refreshed after the document import:', err);
         }
+        // La barre d'état compte les positions de la base : l'import vient d'en ajouter.
+        void import('../stores/libraryCountsStore.js').then((m) => m.refreshLibraryCounts()).catch((err) => logger.warn('counts not refreshed after the document import:', err));
         patch({ phase: 'done', result });
     } catch (err) {
         if (isCancellation(err)) {

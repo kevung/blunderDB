@@ -14,6 +14,10 @@ réglage). Copie sur le dépôt privé du banc. Un ouvrier ne lit, ne rend ni ne
 de réglage. Consigne de l'utilisateur : robustesse sur des documents inconnus, aucune règle propre
 à un livre, mesure sur tous les livres de réglage, doute nommé plutôt que lecture.
 
+Remesure d'ensemble (2026-12-03, `REMESURE-2026-12.md`) : réglage, 4 261 diagrammes, 1 754 sûres,
+0 sûre fausse vue (Deep Cube 1 043/1 043, 29/29 à l'œil) ; premier défaut : la détection
+(OC 2019 environ 7 diagrammes sur 10 manqués, Masterclass pages de quiz).
+
 Fusionné (chaque branche revue en vert, souvent après un ou deux renvois) :
 - #999, #1001 (ADR-0121) : videau vierge lu centré seulement s'il est dessiné ainsi au même
   endroit sur au moins trois autres diagrammes et si aucune valeur n'y est imprimée ailleurs ;

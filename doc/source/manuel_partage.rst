@@ -181,15 +181,18 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   qui est gardé dans l'en-tête du relevé (:ref:`cli_document_calibration`) ; *Échap*
   ou **Annuler** quitte l'étape sans fermer l'assistant.
 * **Défauts et sens de jeu** : le contexte par défaut du document et le sens de jeu
-  supposé sont décrits. Un seul bouton les confirme pour tout le document, après
-  contrôle sur quelques diagrammes ; rien n'est confirmé sans ce geste.
+  supposé sont décrits sur une ligne. Un seul bouton les confirme pour tout le
+  document, après contrôle sur quelques diagrammes ; rien n'est confirmé sans ce
+  geste. Une fois le sens de jeu confirmé, il n'est plus un doute de chaque entrée.
 * **Planche de vérification** : à gauche, les vignettes de tous les diagrammes,
   dans l'ordre du document et groupées par page, chacune avec une pastille d'état :
   **Sûres**, **15 + 15** (quinze pions par camp lus sans doute), **À vérifier**,
   **Incertaines**, **Vérifiées**, **Par échantillon** et **Rejetées**. Ces
   compteurs filtrent la liste et se cumulent ; **Toutes** les retire. Une seconde
-  rangée filtre par cause de doute (dés, videau, score, pions…), chacune avec son
-  compte. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
+  rangée filtre par cause de doute (pions, videau, dés, trait, score, pips, sens de
+  jeu), chacune avec son compte ; l'ordre est fixe et une cause sans entrée reste
+  en place, grisée. Le bilan du haut suit les verdicts. La fenêtre prend quatre
+  cinquièmes de l'écran. La planche s'ouvre sur ce qui reste à traiter. À droite, le diagramme
   d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
   à côté du plateau redessiné dans le sens de jeu du document ; le recadrage garde
   ce que le lecteur cherche autour du cadre : le videau dessiné à côté, les dés et
@@ -211,7 +214,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   éditable, aux gestes du mode EDIT (:ref:`edition_positions`) : pions des deux
   camps, barre, videau, dés, trait et score ; le compte de pions de chaque camp,
   sortis compris, s'affiche dessous, avec le XGID, qui suit le plateau et que le
-  plateau suit. *Entrée* écrit la correction et valide l'entrée, *Échap* ou
+  plateau suit sans réécrire le champ pendant la frappe. Un camp déjà à quinze pions
+  accepte un pion de plus, dont le compte passe en rouge. *Entrée* écrit la correction et valide l'entrée, *Échap* ou
   **Annuler** l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas
   passent à l'entrée suivante, *K* ou les flèches gauche et haut à la précédente,
   *Début* et *Fin* à la première et à la dernière (:ref:`raccourcis_document_sheet`).
@@ -222,7 +226,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   *Ctrl+Z* annule la dernière action de masse ou le dernier rejeu ; *Échap* vide
   la sélection.
 * **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
-  un grand écran), à partir de l'entrée courante. Les flèches déplacent le
+  un grand écran), à partir de l'entrée courante ; la liste des vignettes se
+  masque le temps de la grille. Les flèches déplacent le
   curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
   suivantes ; les entrées marquées restent à vérifier, sélectionnées.
 * **Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui reste
