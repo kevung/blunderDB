@@ -222,3 +222,23 @@ func TestNumberedCorner(t *testing.T) {
 		t.Errorf("one-glyph numbers on the bottom left: %q", got)
 	}
 }
+
+// TestCaptionRollSpaced: a roll whose figures are spaced as two words is read
+// as one roll where the caption states it; a figure no die bears is not
+// read as a face.
+func TestCaptionRollSpaced(t *testing.T) {
+	for text, want := range map[string]string{
+		"Problem 12: Black to play 6 5.": "? 12 black to play 65",
+		"Problem 12: Black to play 81.":  "? 12 black to play 81",
+		"Problem 12: Black to play 1 8.": "? 12 black to play 1 8",
+	} {
+		g, b := captionPage(t, goregular.TTF, text)
+		var got []string
+		for _, w := range captionWords([][][]captionWord{extractCaptions(g, b)}, captionFigures(nil)) {
+			got = append(got, w.Text)
+		}
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("%q read %q", text, s)
+		}
+	}
+}
