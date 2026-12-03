@@ -358,9 +358,19 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    « ! » d'épreuve : encre `--color-warning` semi-grasse, sans aplat ; place ou case « en cours » :
    trait 2 px en `--color-text` (en alerte : `--color-danger`) ; bouton de résultat choisi :
    `--color-on-primary`.
-8. **Plateau, palette persistée** — étendre `BOARD_COLOR_KEYS` (barre, numéros, contours,
-   ombre) ; texte des compteurs sur pion (`#ffffff`/`#333333` en dur dans `drawCheckers`) ;
-   liseré dérivé du fond réel.
+8. **Plateau, palette persistée** — fait : `BOARD_COLOR_KEYS` gagne `bar` (fond de la barre) et
+   `outline` (contour des pions, en vol et en pastille) ; les huit thèmes les déclarent
+   (`bar` = `background`, `outline` = `border`). Les numéros de points et l'ombre décrivent la
+   page, non le plateau : hors palette persistée. Les numéros prennent `--color-text` du thème
+   (`setBoardNumbers`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
+   export d'image, presse-papiers) impose `BOARD_NUMBERS_INK`, l'encre lisible sur
+   `BOARD_BACKGROUND` (classe `board-number` pour repeindre un instantané). `--board-shadow`
+   (noir) est déclaré avec les `--board-*` de `tokens.css`. Le texte des compteurs sur pion est
+   `readableInk` du pion qu'il recouvre : noir ou blanc, au moins 4,5:1 quelle que soit la
+   palette. Le liseré des marques était déjà dérivé du fond réellement affiché
+   (`marksForBoard`). Une palette enregistrée avant `bar` et `outline` se charge telle quelle :
+   côté Go ils restent vides (`omitempty`), côté interface ils suivent le fond et la bordure de la
+   palette, sans rien réécrire. Ces deux clés ne sont pas dans l'onglet Couleurs.
 
 `.color-token-budget` est le plafond des littéraux hexadécimaux restants dans les `<style>` :
 chaque étape l'abaisse.

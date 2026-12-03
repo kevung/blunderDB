@@ -39,6 +39,33 @@ describe('boardColorsStore', () => {
         expect(colors.checker1).toBe(DEFAULT_BOARD_COLORS.checker1); // missing -> default
     });
 
+    test('une palette enregistrée sans les clés nouvelles se charge, sans rien réécrire', async () => {
+        const legacy = {
+            background: '#101010',
+            border: '#202020',
+            point1: '#303030',
+            point2: '#404040',
+            checker1: '#505050',
+            checker2: '#606060',
+            dice: '#707070',
+            diceDot: '#808080',
+            cube: '#909090'
+        };
+        GetBoardColors.mockResolvedValueOnce(legacy);
+        await initBoardColors();
+        const colors = get(boardColorsStore);
+        for (const key of Object.keys(legacy)) expect(colors[key], key).toBe(legacy[key]);
+        expect(colors.bar).toBe('#101010');
+        expect(colors.outline).toBe('#202020');
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+
+    test('la palette enregistrée ne porte jamais les clés de la page', async () => {
+        resetBoardColors();
+        expect(Object.keys(must(SaveBoardColors.mock.calls[0][0]))).not.toContain('numbers');
+        expect(Object.keys(get(boardColorsStore))).not.toContain('shadow');
+    });
+
     test('initBoardColors falls back to defaults on error', async () => {
         GetBoardColors.mockRejectedValueOnce(new Error('boom'));
         await initBoardColors();

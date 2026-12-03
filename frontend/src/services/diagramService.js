@@ -5,7 +5,7 @@ import { boardMetrics } from '../utils/boardGeometry.js';
 import { layerOf, drawStaticScene, drawDynamicScene, drawFrame } from '../utils/boardScene.js';
 import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
 import { boardColorsStore } from '../stores/boardColorsStore.js';
-import { BOARD_BACKGROUND } from './boardSnapshot.js';
+import { BOARD_BACKGROUND, BOARD_NUMBERS_INK } from './boardSnapshot.js';
 
 // Dessiner une position quelconque hors écran (diagrammes du rapport) : une
 // seconde surface two.js exécute les mêmes fonctions de scène, donc le même
@@ -32,6 +32,7 @@ export function renderPositionSVG(
 ) {
     const cfg = applyPalette(defaultBoardConfig(), get(boardColorsStore));
     cfg.orientation = orientation;
+    cfg.numbers = BOARD_NUMBERS_INK;
     const geom = boardMetrics(width, height, cfg.widthFactor);
 
     const two = new Two({ type: Two.Types.svg, width, height });

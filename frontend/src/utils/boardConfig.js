@@ -14,6 +14,7 @@ export function defaultBoardConfig() {
         orientation: 'right',
         fill: '#f0f0f0',
         stroke: '#333333',
+        bar: '#f0f0f0',
         linewidth: 3,
         triangle: {
             fill1: '#d9d9d9',
@@ -28,6 +29,7 @@ export function defaultBoardConfig() {
         checker: {
             sizeFactor: 0.97,
             colors: ['#333333', '#ffffff'],
+            outline: '#333333',
             linewidth: 2.5
         },
         dice: {
@@ -49,10 +51,12 @@ export function applyPalette(cfg, colors) {
     if (!colors) return cfg;
     cfg.fill = colors.background;
     cfg.stroke = colors.border;
+    cfg.bar = colors.bar ?? colors.background;
     cfg.triangle.fill1 = colors.point1;
     cfg.triangle.fill2 = colors.point2;
     cfg.triangle.stroke = colors.border;
     cfg.checker.colors = [colors.checker1, colors.checker2];
+    cfg.checker.outline = colors.outline ?? colors.border;
     cfg.dice.fill = colors.dice;
     cfg.dice.dot = colors.diceDot;
     cfg.cube.fill = colors.cube;

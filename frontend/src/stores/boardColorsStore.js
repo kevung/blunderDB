@@ -13,8 +13,14 @@ export const DEFAULT_BOARD_COLORS = {
     checker2: '#ffffff',
     dice: '#ffffff',
     diceDot: '#000000',
-    cube: '#ffffff'
+    cube: '#ffffff',
+    bar: '#f0f0f0',
+    outline: '#333333'
 };
+
+// Les clés qu'une palette enregistrée avant leur existence n'a pas : la barre et le contour
+// suivent le fond et la bordure de cette palette, ce qui était leur rendu.
+const DERIVED_FROM = /** @type {const} */ ({ bar: 'background', outline: 'border' });
 
 /** @typedef {keyof typeof DEFAULT_BOARD_COLORS} BoardColorKey */
 /** @typedef {Partial<Record<BoardColorKey, string>>} BoardColorsInput */
@@ -27,12 +33,17 @@ export const boardColorsStore = writable({ ...DEFAULT_BOARD_COLORS });
 /** @param {BoardColorsInput | null | undefined} colors */
 function sanitize(colors) {
     const out = { ...DEFAULT_BOARD_COLORS };
+    const given = /** @type {Set<string>} */ (new Set());
     if (colors && typeof colors === 'object') {
         for (const key of BOARD_COLOR_KEYS) {
             if (typeof colors[key] === 'string' && colors[key].trim() !== '') {
                 out[key] = colors[key];
+                given.add(key);
             }
         }
+    }
+    for (const [key, from] of Object.entries(DERIVED_FROM)) {
+        if (!given.has(key)) out[/** @type {BoardColorKey} */ (key)] = out[from];
     }
     return out;
 }

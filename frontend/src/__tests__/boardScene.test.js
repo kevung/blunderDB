@@ -75,7 +75,7 @@ function makeCfg(overrides = {}) {
         stroke: '#333333',
         triangle: { fill1: '#d9d9d9', fill2: '#a6a6a6', stroke: '#333333', linewidth: 1.3 },
         label: { size: 20, distanceToBoard: 0.3 },
-        checker: { sizeFactor: 0.97, colors: ['#333333', '#ffffff'], linewidth: 2.5 },
+        checker: { sizeFactor: 0.97, colors: ['#333333', '#ffffff'], outline: '#333333', linewidth: 2.5 },
         dice: { fill: '#ffffff', dot: '#000000' },
         cube: { fill: '#ffffff' },
         ...overrides
@@ -288,6 +288,28 @@ describe('drawCheckers', () => {
         expect(count.args[1]).toBeCloseTo(fifth.x, 6);
         expect(count.args[2]).toBeCloseTo(fifth.y, 6);
         expect(count.fill).toBe('#ffffff'); // white on a dark checker
+    });
+
+    test('the count follows the checker it sits on, in any palette', () => {
+        for (const [colors, ink] of [
+            [
+                ['#f4d03f', '#1a1a1a'],
+                ['#000000', '#ffffff']
+            ],
+            [
+                ['#222222', '#ffe9a8'],
+                ['#ffffff', '#000000']
+            ]
+        ]) {
+            const cfg = makeCfg({ checker: { ...makeCfg().checker, colors } });
+            for (const color of [0, 1]) {
+                const two = recorder();
+                const pos = emptyPos();
+                pos.board.points[4] = { checkers: 7, color };
+                drawCheckers(two, geom, cfg, pos);
+                expect(two.of('text')[0].fill).toBe(ink[color]);
+            }
+        }
     });
 
     test('bar checkers stack outward from the middle, and are painted exactly once each', () => {

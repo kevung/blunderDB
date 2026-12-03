@@ -270,7 +270,7 @@
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 8px;
-        box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+        box-shadow: 0 6px 24px color-mix(in srgb, var(--board-shadow) 45%, transparent);
     }
     .theatre-board {
         overflow: hidden;

@@ -6311,6 +6311,8 @@ export namespace main {
 	    dice: string;
 	    diceDot: string;
 	    cube: string;
+	    bar?: string;
+	    outline?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new BoardColors(source);
@@ -6327,6 +6329,8 @@ export namespace main {
 	        this.dice = source["dice"];
 	        this.diceDot = source["diceDot"];
 	        this.cube = source["cube"];
+	        this.bar = source["bar"];
+	        this.outline = source["outline"];
 	    }
 	}
 	export class TableSort {

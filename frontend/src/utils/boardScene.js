@@ -6,7 +6,10 @@
 // position; drawFrame() goes on top so the outline keeps its linewidth over the checkers.
 
 import { computePipCount } from './boardGeometry.js';
-import { THEMES } from './themes.js';
+import { THEMES, readableInk } from './themes.js';
+
+/** La classe des numéros de points, pour qu'un export les repeigne sur son propre fond. */
+export const NUMBER_CLASS = 'board-number';
 
 /** @typedef {import('./boardGeometry.js').BoardMetrics} BoardMetrics */
 /** @typedef {import('./boardGeometry.js').BoardPosition} BoardPosition */
@@ -185,6 +188,8 @@ export function drawLabels(two, geom, cfg, flip) {
         t.size = size;
         t.alignment = 'center';
         t.baseline = bottom ? 'top' : 'middle';
+        t.fill = cfg.numbers ?? boardNumbers;
+        t.className = NUMBER_CLASS;
     }
 }
 
@@ -197,7 +202,7 @@ export function drawLabels(two, geom, cfg, flip) {
  */
 export function drawBar(two, geom, cfg) {
     const bar = two.makeRectangle(geom.originX, geom.originY, geom.checkerSize, geom.boardHeight);
-    bar.fill = cfg.fill;
+    bar.fill = cfg.bar;
     bar.stroke = cfg.stroke;
     bar.linewidth = 3.5;
     return bar;
@@ -301,7 +306,7 @@ export function drawCheckers(two, geom, cfg, position) {
             const { x, y } = /** @type {Pt} */ (stackSlotCenter(geom, cfg, index, i));
             const checker = two.makeCircle(x, y, radius);
             checker.fill = cfg.checker.colors[point.color];
-            checker.stroke = cfg.triangle.stroke;
+            checker.stroke = cfg.checker.outline;
             checker.linewidth = cfg.checker.linewidth;
             if (i === 4 && point.checkers > 5) {
                 const text = two.makeText(point.checkers.toString(), x, y);
@@ -309,9 +314,8 @@ export function drawCheckers(two, geom, cfg, position) {
                 text.alignment = 'center';
                 text.baseline = 'middle';
                 text.weight = 'bold';
-                // Contrast against the checker it sits on.
-                if (point.color === 0) text.fill = '#ffffff';
-                else if (point.color === 1) text.fill = '#333333';
+                // Contrast against the checker it sits on, whatever the palette.
+                text.fill = readableInk(cfg.checker.colors[point.color]);
             }
         }
     });
@@ -706,7 +710,7 @@ export function drawFlyingCheckers(two, geom, cfg, movers) {
     for (const mover of movers) {
         const checker = two.makeCircle(mover.at.x, mover.at.y, radius);
         checker.fill = cfg.checker.colors[mover.color];
-        checker.stroke = cfg.triangle.stroke;
+        checker.stroke = cfg.checker.outline;
         checker.linewidth = cfg.checker.linewidth;
     }
 }
@@ -725,6 +729,17 @@ export const ARROW_COLORS = Object.freeze({
     engine: THEMES.light.marks.engine
 });
 export const ILLEGAL_ARROW_COLOR = THEMES.light.marks.illegal;
+
+/**
+ * L'encre des numéros de points sur le plateau affiché : ils sont posés sur la page, pas sur le
+ * plateau. Un rendu hors écran qui peint son propre fond la remplace par `cfg.numbers`.
+ */
+let boardNumbers = THEMES.light.ui['--color-text'];
+
+/** @param {string} ink */
+export function setBoardNumbers(ink) {
+    boardNumbers = ink;
+}
 
 /** @typedef {import('./themes.js').BoardMarks} BoardMarks */
 /** @type {BoardMarks} */

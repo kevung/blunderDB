@@ -74,6 +74,13 @@ func TestBoardColorsWithDefaults(t *testing.T) {
 	}
 }
 
+func TestBoardColorsWithDefaultsLeavesDerivedKeysEmpty(t *testing.T) {
+	got := (BoardColors{Background: "#000000"}).withDefaults()
+	if got.Bar != "" || got.Outline != "" {
+		t.Errorf("derived keys must stay empty when absent: %+v", got)
+	}
+}
+
 func TestNewConfigHasBoardColors(t *testing.T) {
 	c := NewConfig()
 	if c.BoardColors != DefaultBoardColors() {
