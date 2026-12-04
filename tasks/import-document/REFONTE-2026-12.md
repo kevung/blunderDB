@@ -52,3 +52,26 @@ Grille, Bande, Lecture, Parcours).
 - Par champ : extrait = diagramme recadré dans sa page, pas le seul champ.
 - Pas d'annulation (Ctrl+Z) d'une écriture de contexte de masse.
 - La touche E (corriger) disparaît : l'édition est toujours en place. Raccourcis nouveaux : lot C.
+
+## Lot C : saisie au clavier (branche `feat/import-doc-clavier`)
+
+- Logique des touches pure dans `frontend/src/utils/documentSheetKeys.js` (`feedKey`, trois
+  modes dés / score / page), testée sans DOM ; la planche applique l'action sur son brouillon
+  et valide par `validate()` (donc `correctEntry` ou le verdict, rejeu par famille compris).
+- Indicateur au-dessus des plateaux : mode, chiffres tapés, Entrée (légende), `.` (dernière
+  correction de videau/trait/score, jamais les dés), groupes de la file et place de l'entrée.
+- File par cause (`causeQueue`) : dés, videau, trait, score, pions… ; elle ne décide que de la
+  suivante après une validation au clavier ou au bouton passée par `validateAndAdvance`.
+- Légende : lue dans `entry.reasons` (« dice N-N named beside the diagram ») ; la lecture a déjà
+  posé ce jet dans l'XGID, Entrée l'accepte. Aucune donnée neuve du backend (lot B).
+
+### Écarts
+
+- Pas de panneau latéral de file (le cadre 900×600 n'a pas la place) : la file se lit dans
+  l'indicateur.
+- `P` ne porte que le score (le contexte qui tient sur une page) ; pas de proposition
+  automatique aux pages suivantes du chapitre.
+- Légende : seulement le jet et le trait que le lecteur nomme déjà dans ses doutes ; « on roll »,
+  score ou videau en prose attendent le lot B.
+- Hors du périmètre validé : `E` (ligne de saisie), `?` existait, Ctrl+Maj+Z, défaire de toute
+  action unitaire.
