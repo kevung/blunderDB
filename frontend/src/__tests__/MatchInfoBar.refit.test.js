@@ -31,7 +31,7 @@ let pendingFrames;
 function flushFrames() {
     const frames = [...pendingFrames];
     pendingFrames = [];
-    for (const cb of frames) cb();
+    for (const cb of frames) cb(0);
 }
 
 /** @type {number} */
@@ -40,7 +40,7 @@ const onResize = () => resizes++;
 
 beforeEach(() => {
     pendingFrames = [];
-    vi.stubGlobal('requestAnimationFrame', (/** @type {Function} */ cb) => pendingFrames.push(cb));
+    vi.stubGlobal('requestAnimationFrame', (/** @type {FrameRequestCallback} */ cb) => pendingFrames.push(cb));
     resizes = 0;
     window.addEventListener('resize', onResize);
     matchContextStore.set({ ...NO_MATCH });

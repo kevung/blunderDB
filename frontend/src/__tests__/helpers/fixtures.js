@@ -63,3 +63,6 @@ export const tableCellOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<DirectoryImport>) => DirectoryImport} */
 export const directoryImportOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').storage.PileToggle>) => import('../../../wailsjs/go/models').storage.PileToggle} */
+export const pileToggleOf = partial;

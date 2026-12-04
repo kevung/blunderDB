@@ -37,7 +37,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     SaveBoardImageDialog: vi.fn(),
     OpenLocalPage: vi.fn(),
     SaveBoardSVG: vi.fn(),
-    IsBlunderDBArchive: (/** @type {any[]} */ ...a) => IsBlunderDBArchive(...a)
+    IsBlunderDBArchive: (/** @type {string} */ p) => IsBlunderDBArchive(p)
 }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SaveIndividualPosition: vi.fn(),
@@ -73,7 +73,7 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), 
 const setStatusBarMessage = vi.fn();
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: (/** @type {any[]} */ ...a) => setStatusBarMessage(...a) }));
 const ImportPaperArchive = vi.fn();
-const IsBlunderDBArchive = vi.fn(async (/** @type {string} */ p, /** @type {any[]} */ ..._rest) => !p.includes('livre'));
+const IsBlunderDBArchive = vi.fn(async (/** @type {string} */ p) => !p.includes('livre'));
 const startDocumentImport = vi.fn();
 const OpenPositionFilesDialog = vi.fn();
 vi.mock('../services/documentImportService.js', () => ({ startDocumentImport: (/** @type {any[]} */ ...a) => startDocumentImport(...a) }));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { must } from './helpers/must.js';
 import { blunderRate, compareRows } from '../services/playerComparison.js';
 
 /** Une ligne de la table Joueurs, avec ce qu'on veut dessus. */
@@ -22,7 +23,7 @@ function row(over = {}) {
     };
 }
 
-const lineOf = (/** @type {{ key: string }[]} */ lines, /** @type {string} */ key) => lines.find((l) => l.key === key);
+const lineOf = (/** @type {import('../services/playerComparison.js').ComparisonLine[]} */ lines, /** @type {string} */ key) => must(lines.find((l) => l.key === key));
 
 describe('playerComparison — ce qui reçoit un verdict', () => {
     it('donne la ligne au plus petit PR', () => {

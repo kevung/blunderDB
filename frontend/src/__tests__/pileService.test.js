@@ -8,6 +8,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
 
+import { pileToggleOf } from './helpers/fixtures.js';
 import { IsPositionOnPile, TogglePile, GetAllCollections } from '../../wailsjs/go/database/Database.js';
 import { collectionsStore } from '../stores/collectionStore.js';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
@@ -32,7 +33,7 @@ describe('pileService', () => {
     it('keeps the marker of a draft already on the Pile when the board re-emits it', async () => {
         const draft = emptyPosition();
         positionStore.set(draft);
-        vi.mocked(TogglePile).mockResolvedValue({ onPile: true, brought: true });
+        vi.mocked(TogglePile).mockResolvedValue(pileToggleOf({ onPile: true, brought: true }));
         await togglePile();
         expect(get(onPileStore)).toBe(true);
         // The backend finds the draft by its hash, though its id is still 0.
@@ -44,7 +45,7 @@ describe('pileService', () => {
     });
 
     it('sends the displayed position to the backend and shows the answer', async () => {
-        vi.mocked(TogglePile).mockResolvedValue({ onPile: true, brought: false });
+        vi.mocked(TogglePile).mockResolvedValue(pileToggleOf({ onPile: true, brought: false }));
         await togglePile();
         expect(TogglePile).toHaveBeenCalledWith(get(positionStore));
         expect(get(onPileStore)).toBe(true);

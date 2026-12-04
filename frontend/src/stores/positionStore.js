@@ -179,4 +179,5 @@ export const lastVisitedMatchStore = writable({
 });
 
 // Internal clipboard for copy/paste position to search board
+/** @type {import('svelte/store').Writable<PositionData | null>} */
 export const clipboardPositionStore = writable(null);
