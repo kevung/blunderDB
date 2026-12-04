@@ -6,13 +6,16 @@
 160 Mo), base **`bmab_full`**, rôle `bdb` sous RLS, tenant 1 : 15 625 009 positions, 15 623 468
 analyses, 16 584 350 coups. Chargement par `outils/charge.py` (COPY), 76 index reconstruits par
 `indexes.sql`, séquences remises au max, `VACUUM ANALYZE`. Le conteneur et `serve` sont arrêtés ;
-la base porte désormais la migration 078.
+la base porte la migration des index couvrants, renumérotée **079** après la fusion de main (sa
+078 est `078_blunder_count_match_triggers`) : la ligne `078_search_covering_indexes` de
+`schema_migrations` a été renommée `079_…` à la main, puis `serve` (arbre fusionné, binaire
+`serve-D`) a appliqué la 078 de main et porté la base en 2.62.0.
 
 Banc : `outils/banc.py`, 102 requêtes par cas (mêmes graines que `bmab-filtres.py`), search.find
 limit 25 en direct, `--cap 1e9 --timeout 600` : aucun cas coupé, n = 102 partout.
 
 - A : main d1929b837 (aw/AW inclus, 14b2a613d), limiteur de débit par défaut.
-- C : `perf/recherche-pg`, migration 078 appliquée, `--rate-limit-rps 0`.
+- C : `perf/recherche-pg`, migration 079 (ex-078) appliquée, `--rate-limit-rps 0`.
 
 ## Avant / après (ms)
 
@@ -61,7 +64,7 @@ requête : sans plafond, main est bien plus lent.
 - **score / score_adverse** p95 ~0,8 s (classe « f », `aw>1..3` / `aw<6..12`), un peu plus haut
   qu'en A : bruit de cache probable (index plus gros).
 
-## Coût de la migration 078
+## Coût de la migration 079
 
 `idx_move_plays` 738 Mo (remplace `idx_move_position`, 343 Mo), 36 s ; `idx_position_structure_walk`
 remplace `idx_position_structure` (+ pip_diff), 20 s. Index seuls : `DatabaseVersion` inchangé
