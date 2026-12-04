@@ -159,9 +159,11 @@ jobs:
               go test -timeout 1200s -race -count=1 -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt
           # document/structure leaves `rest` for the race detector and the
-          # atomic counters: it is single-threaded pixel arithmetic (no
-          # goroutine outside its skipped measure tests), so -race checks
-          # nothing there, yet it takes the package from 61 s to over 20
+          # atomic counters: its pixel arithmetic is single-threaded, and the
+          # goroutines that read pages ahead (structure/ahead.go) are run
+          # under -race by the `document` shard, whose scanned documents are
+          # read with several workers. -race on the package itself takes it
+          # from 61 s to over 20
           # minutes at GOMAXPROCS=2 (one test, 7 s plain, 42 s with atomic
           # counters, past 14 minutes with both). Plain with `set` counters
           # it runs in about a minute.

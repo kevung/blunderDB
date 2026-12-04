@@ -162,7 +162,11 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 			"When the reading finds few diagrams or leaves most uncertain, --calibration reads the\n"+
 			"document again under what a person showed on one of its pages (JSON: page, field,\n"+
 			"bottom and top checkers, home side, a stack and its count, where the pips are printed),\n"+
-			"or under the calibration a former relevé keeps; the new relevé keeps it in its header.",
+			"or under the calibration a former relevé keeps; the new relevé keeps it in its header.\n\n"+
+			"A scanned book's pages are read several at once: half the processors, as many as the\n"+
+			"available memory holds (some 600 MB each), at most 4. The variable\n"+
+			"BLUNDERDB_DOCUMENT_WORKERS sets their number (1 reads one page at a time); the relevé is\n"+
+			"the same whatever it is.",
 		"blunderdb document analyze book.pdf -o releve.json",
 		"blunderdb document analyze pages/ -o releve.json --title \"My book\"",
 		"blunderdb document analyze notes.docx -o releve.json",

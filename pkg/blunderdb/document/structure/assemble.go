@@ -1283,3 +1283,17 @@ func chooseHome(hyps []string, votes map[string]int, pipSum map[string]float64, 
 	}
 	return home0, assumed, false
 }
+
+// pipSlotsOf are the places of the pip counts learned under the corner of
+// home that gathers the most voters, the first in corners' order on a tie.
+func pipSlotsOf(rds []*boardReading, all [][]printedNumber, cal *calibration) []pipSlot {
+	var slots []pipSlot
+	voters := 0
+	for _, h := range corners {
+		bare, _ := releve(rds, nil, nil, h, cal)
+		if s, v := learnPipSlots(all, bare); s != nil && v > voters {
+			slots, voters = s, v
+		}
+	}
+	return slots
+}

@@ -92,6 +92,11 @@ Le parcours en trois commandes
    le nom du fichier ; ``--title`` et ``--author`` les remplacent. Le chapitre
    de chaque entrée vient des signets du PDF.
 
+   Les pages d'un livre scanné sont lues plusieurs à la fois : la moitié des
+   processeurs, autant que la mémoire disponible en tient (quelque 600 Mo
+   chacune), quatre au plus. La variable ``BLUNDERDB_DOCUMENT_WORKERS`` en fixe
+   le nombre (``1`` les lit une à une) ; le relevé est le même quel qu'il soit.
+
 2. ``check`` valide le relevé et compte ses entrées, sans lire ni écrire de
    base. Il liste aussi, après le décompte, les entrées à vérifier (rang, page,
    état et champs à comparer au diagramme) ; ``--format json`` donne les mêmes

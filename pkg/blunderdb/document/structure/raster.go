@@ -100,9 +100,9 @@ func (r *raster) quantized() []float64 {
 	return q
 }
 
-// normalize divides the page by its paper: the maximum over blocks of 4
-// pixels, a 25-block maximum filter, a 9-block mean, enlarged back. A binding
-// shadow or a yellowed page becomes white paper.
+// normalize divides the page by its paper, in place: the maximum over
+// blocks of 4 pixels, a 25-block maximum filter, a 9-block mean, enlarged
+// back. A binding shadow or a yellowed page becomes white paper.
 func normalize(g *raster) *raster {
 	h4, w4 := g.h/4, g.w/4
 	if h4 == 0 || w4 == 0 {
@@ -125,13 +125,37 @@ func normalize(g *raster) *raster {
 	for i := range bg {
 		bg[i] = float64(float32(bg[i]))
 	}
-	up := resample(bg, w4, h4, g.w, g.h, triangle, 1, false)
-	out := newRaster(g.w, g.h)
-	for i, v := range g.p {
-		d := max(float32(up[i]), 0.05)
-		out.p[i] = min(max(v/d, 0), 1)
+	// The paper enlarged back as resample does it, rows first, then each
+	// row of the page divided as soon as it is enlarged: no full-size plane
+	// of the paper is held. The sums are taken in resample's order, and
+	// its rounding to float32 of each pass is the storage's.
+	cx := resampleCoeffs(w4, g.w, triangle, 1)
+	nx := make([]float32, g.w*h4)
+	for y := 0; y < h4; y++ {
+		for xx, c := range cx {
+			s := 0.0
+			for i, k := range c.k {
+				s += k * bg[y*w4+c.lo+i]
+			}
+			nx[y*g.w+xx] = float32(s)
+		}
 	}
-	return out
+	row := make([]float64, g.w)
+	for yy, c := range resampleCoeffs(h4, g.h, triangle, 1) {
+		clear(row)
+		for i, k := range c.k {
+			src := nx[(c.lo+i)*g.w : (c.lo+i+1)*g.w]
+			for x, v := range src {
+				row[x] += k * float64(v)
+			}
+		}
+		p := g.p[yy*g.w : (yy+1)*g.w]
+		for x, v := range p {
+			d := max(float32(row[x]), 0.05)
+			p[x] = min(max(v/d, 0), 1)
+		}
+	}
+	return g
 }
 
 // windowFilter is the maximum (or minimum) over a k×k window centred on each
@@ -235,39 +259,47 @@ func lanczos(x float64) float64 {
 	return 0
 }
 
+// coeffs are the weights of one output pixel of a resampling, over the
+// input pixels from lo.
+type coeffs struct {
+	lo int
+	k  []float64
+}
+
+// resampleCoeffs are the weights of each of out pixels resampled from in,
+// each centred on its own place in the input, the kernel widened when
+// shrinking.
+func resampleCoeffs(in, out int, kernel func(float64) float64, support float64) []coeffs {
+	scale := float64(in) / float64(out)
+	fs := max(scale, 1)
+	sup := support * fs
+	cs := make([]coeffs, out)
+	for xx := 0; xx < out; xx++ {
+		center := (float64(xx) + 0.5) * scale
+		lo := max(int(center-sup+0.5), 0)
+		hi := min(int(center+sup+0.5), in)
+		k := make([]float64, max(hi-lo, 0))
+		s := 0.0
+		for x := range k {
+			k[x] = kernel((float64(x+lo) - center + 0.5) / fs)
+			s += k[x]
+		}
+		if s != 0 {
+			for x := range k {
+				k[x] /= s
+			}
+		}
+		cs[xx] = coeffs{lo, k}
+	}
+	return cs
+}
+
 // resample resizes v (w×h) to ow×oh by a separable convolution, rows first,
 // each output pixel centred on its own place in the input, the kernel widened
 // when shrinking. bytes rounds and clips each pass to 0..255, as an 8-bit
 // image would.
 func resample(v []float64, w, h, ow, oh int, kernel func(float64) float64, support float64, bytes bool) []float64 {
-	type coeffs struct {
-		lo int
-		k  []float64
-	}
-	pre := func(in, out int) []coeffs {
-		scale := float64(in) / float64(out)
-		fs := max(scale, 1)
-		sup := support * fs
-		cs := make([]coeffs, out)
-		for xx := 0; xx < out; xx++ {
-			center := (float64(xx) + 0.5) * scale
-			lo := max(int(center-sup+0.5), 0)
-			hi := min(int(center+sup+0.5), in)
-			k := make([]float64, max(hi-lo, 0))
-			s := 0.0
-			for x := range k {
-				k[x] = kernel((float64(x+lo) - center + 0.5) / fs)
-				s += k[x]
-			}
-			if s != 0 {
-				for x := range k {
-					k[x] /= s
-				}
-			}
-			cs[xx] = coeffs{lo, k}
-		}
-		return cs
-	}
+	pre := func(in, out int) []coeffs { return resampleCoeffs(in, out, kernel, support) }
 	clip := func(x float64) float64 {
 		if !bytes {
 			return float64(float32(x))

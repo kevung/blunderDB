@@ -3372,6 +3372,11 @@ document again under what a person showed on one of its pages (JSON: page, field
 bottom and top checkers, home side, a stack and its count, where the pips are printed),
 or under the calibration a former relevé keeps; the new relevé keeps it in its header.
 
+A scanned book's pages are read several at once: half the processors, as many as the
+available memory holds (some 600 MB each), at most 4. The variable
+BLUNDERDB_DOCUMENT_WORKERS sets their number (1 reads one page at a time); the relevé is
+the same whatever it is.
+
 Options:
   -author string
     	Author of the document (default: the document's metadata)

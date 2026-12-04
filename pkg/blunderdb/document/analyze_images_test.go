@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"hash/crc32"
 	"image"
 	"image/color"
@@ -478,35 +479,88 @@ func TestAnalyzeFilePNGNamedJP2(t *testing.T) {
 // call on: a document's decoding is stopped in its course.
 type errAfter struct {
 	context.Context
-	calls, n int
+	calls atomic.Int64
+	n     int64
 }
 
 func (c *errAfter) Err() error {
-	if c.calls++; c.calls >= c.n {
+	if c.calls.Add(1) >= c.n {
 		return context.Canceled
 	}
 	return nil
 }
 
 // A document of JPEG 2000 pages is stopped by its context while a page is
-// decoded, not once the document is read.
+// decoded, not once the document is read, also when the context says so
+// through Err alone and pages are read by several workers.
 func TestAnalyzeFileCancelledInJPEG2000(t *testing.T) {
+	dir := jp2Pages(t, 3)
+	ctx := &errAfter{Context: context.Background(), n: 20}
+	const workers = 4
+	if _, err := AnalyzeFile(dir, AnalyzeOptions{Context: ctx, Workers: workers}); !errors.Is(err, context.Canceled) {
+		t.Errorf("a cancelled document: %v", err)
+	}
+	// Each worker, and the reader, may check once more after the check
+	// that first reports the cancellation.
+	if calls := ctx.calls.Load(); calls > ctx.n+workers+1 {
+		t.Errorf("%d checks of the context after its cancellation", calls-ctx.n)
+	}
+}
+
+// jp2Pages is a directory of n copies of the JPEG 2000 page.
+func jp2Pages(t *testing.T, n int) string {
+	t.Helper()
 	jp2, err := os.ReadFile("testdata/jpx/p001.jp2")
 	if err != nil {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	for _, name := range []string{"p001.jp2", "p002.jp2", "p003.jp2"} {
-		if err := os.WriteFile(filepath.Join(dir, name), jp2, 0o644); err != nil {
+	for i := range n {
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("p%03d.jp2", i+1)), jp2, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	ctx := &errAfter{Context: context.Background(), n: 20}
-	if _, err := AnalyzeFile(dir, AnalyzeOptions{Context: ctx}); !errors.Is(err, context.Canceled) {
-		t.Errorf("a cancelled document: %v", err)
+	return dir
+}
+
+// The pixel budget of JPEG 2000 files is a page's: one wide enough for a
+// page and not for two reads every page, by one worker or by four; one
+// narrower than a page refuses the document alike.
+func TestAnalyzeFileJPEG2000BudgetPerPage(t *testing.T) {
+	jp2, err := os.ReadFile("testdata/jpx/p001.jp2")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if ctx.calls != ctx.n {
-		t.Errorf("%d checks of the context after its cancellation", ctx.calls-ctx.n)
+	_, info, err := jpx.Decode(context.Background(), jp2, 0, 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := int64(info.Width) * int64(info.Height)
+	dir := jp2Pages(t, 3)
+	read := func(budget int64, workers int) (*Releve, error) {
+		saved := jpxPagePixels
+		jpxPagePixels = budget
+		defer func() { jpxPagePixels = saved }()
+		return AnalyzeFile(dir, AnalyzeOptions{Title: "x", Workers: workers})
+	}
+	one, err := read(page*3/2, 1)
+	if err != nil {
+		t.Fatalf("one worker, a page and a half: %v", err)
+	}
+	if len(one.Entries) == 0 {
+		t.Fatal("no diagram read")
+	}
+	four, err := read(page*3/2, 4)
+	if err != nil {
+		t.Fatalf("four workers, a page and a half: %v", err)
+	}
+	if !reflect.DeepEqual(four, one) {
+		t.Error("four workers read another relevé than one")
+	}
+	_, err1 := read(page/2, 1)
+	_, err4 := read(page/2, 4)
+	if !errors.Is(err1, jpx.ErrBudget) || !errors.Is(err4, jpx.ErrBudget) || err1.Error() != err4.Error() {
+		t.Errorf("half a page: one worker %v, four %v", err1, err4)
 	}
 }
 
@@ -571,5 +625,24 @@ func TestStructureEntryRollRead(t *testing.T) {
 	}
 	if g := r.Entries[0]; g.RollRead || g.Context != ContextToVerify {
 		t.Errorf("roll corrected: %+v", g)
+	}
+}
+
+// A scanned document read by several workers gives the relevé one worker
+// gives; under -race, this is where the reading ahead is watched.
+func TestAnalyzeFileWorkersSameReleve(t *testing.T) {
+	read := func(workers int) *Releve {
+		r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Title: "x", Workers: workers})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	one := read(1)
+	if len(one.Entries) == 0 {
+		t.Fatal("no diagram read")
+	}
+	if three := read(3); !reflect.DeepEqual(three, one) {
+		t.Error("three workers read another relevé than one")
 	}
 }

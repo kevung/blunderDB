@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/jpx/internal/j2k"
 )
@@ -17,8 +18,8 @@ var (
 	ErrUnsupported = errors.New("jpeg 2000: unsupported")
 	// ErrMalformed: bytes that are not a JPEG 2000 image.
 	ErrMalformed = errors.New("jpeg 2000: malformed")
-	// ErrBudget: the pixels a document may decode in JPEG 2000 are spent.
-	ErrBudget = errors.New("jpeg 2000: pixel budget of the document exhausted")
+	// ErrBudget: the pixels a budget allows decoding in JPEG 2000 are spent.
+	ErrBudget = errors.New("jpeg 2000: pixel budget exhausted")
 )
 
 func unsupported(format string, a ...any) error {
@@ -44,6 +45,20 @@ type Info struct {
 // everything.
 type Budget struct{ Left int64 }
 
+// spend takes n pixels from the budget, which decoders running at once on
+// one document share; false, the budget untouched, when fewer are left.
+func (b *Budget) spend(n int64) bool {
+	for {
+		left := atomic.LoadInt64(&b.Left)
+		if n > left {
+			return false
+		}
+		if atomic.CompareAndSwapInt64(&b.Left, left, left-n) {
+			return true
+		}
+	}
+}
+
 // Decode parses data, spends its pixels from budget, and decodes it,
 // checking ctx as it goes. width and height, when positive, are the
 // dimensions the container announces: another reference grid is refused.
@@ -56,11 +71,9 @@ func Decode(ctx context.Context, data []byte, width, height int, budget *Budget)
 		return nil, info, unsupported("the image is %d×%d, its container says %d×%d", info.Width, info.Height, width, height)
 	}
 	if budget != nil {
-		n := int64(info.Width) * int64(info.Height)
-		if n > budget.Left {
+		if !budget.spend(int64(info.Width) * int64(info.Height)) {
 			return nil, info, ErrBudget
 		}
-		budget.Left -= n
 	}
 	img, err := decodeSafe(ctx, im)
 	return img, info, err

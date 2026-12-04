@@ -86,6 +86,7 @@ func (r *Reader) Scan(p Page) (*Scan, error) {
 
 // ScanContext is Scan, whose JPEG 2000 and JBIG2 decodes stop with ctx.
 func (r *Reader) ScanContext(ctx context.Context, p Page) (sc *Scan, err error) {
+	r.coldPage()
 	r.ctx = ctx
 	defer func() { r.ctx = nil }()
 	defer func() {
@@ -479,7 +480,7 @@ func (r *Reader) jbig2Samples(data []byte, parm Dict, w, h int) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	p, _, err := jbig2.Decode(r.ctx, data, g, w, h, &r.jbig2)
+	p, _, err := jbig2.Decode(r.ctx, data, g, w, h, &r.spent.jbig2)
 	if err != nil {
 		return nil, err
 	}
@@ -588,7 +589,7 @@ func (r *Reader) jpxPlane(data []byte, dict Dict, w, h int, stencil bool) (*plan
 	if err := r.jpxDictRefusal(dict); err != nil {
 		return nil, err
 	}
-	img, info, err := jpx.Decode(r.ctx, data, w, h, &r.jpx)
+	img, info, err := jpx.Decode(r.ctx, data, w, h, &r.spent.jpx)
 	if err != nil {
 		return nil, err
 	}
