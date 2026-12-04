@@ -70,7 +70,7 @@ export async function initTheme() {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
         const query = window.matchMedia('(prefers-color-scheme: dark)');
         const listener = () => {
-            if (get(themeStore) === THEME_SYSTEM) applyTheme(THEME_SYSTEM, { withBoard: false });
+            if (get(themeStore) === THEME_SYSTEM) useThemeBoard(applyTheme(THEME_SYSTEM, { withBoard: false }).board);
         };
         if (typeof query.addEventListener === 'function') query.addEventListener('change', listener);
     }
