@@ -50,7 +50,7 @@ describe('the help corpus is safe to inject with {@html}', () => {
         const bundle = readHelpBundle(lang);
         for (const tab of TABS) {
             const placeholders = bundle[tab].match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) ?? [];
-            const unexpected = placeholders.filter((p) => !ALLOWED_PLACEHOLDERS.has(p));
+            const unexpected = placeholders.filter((/** @type {string} */ p) => !ALLOWED_PLACEHOLDERS.has(p));
             expect(unexpected, `${lang}/${tab}: unknown placeholder(s) ${unexpected.join(', ')} — HelpModal only escapes appVersion/dbVersion`).toEqual([]);
             if (tab !== 'about') {
                 expect(placeholders, `${lang}/${tab}: version placeholders belong to the About tab only`).toEqual([]);

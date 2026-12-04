@@ -40,7 +40,7 @@ const onResize = () => resizes++;
 
 beforeEach(() => {
     pendingFrames = [];
-    vi.stubGlobal('requestAnimationFrame', (cb) => pendingFrames.push(cb));
+    vi.stubGlobal('requestAnimationFrame', (/** @type {Function} */ cb) => pendingFrames.push(cb));
     resizes = 0;
     window.addEventListener('resize', onResize);
     matchContextStore.set({ ...NO_MATCH });

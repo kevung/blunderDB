@@ -59,7 +59,7 @@ vi.mock('../stores/positionStore.js', () => {
         positionsStore: {
             subscribe: store.subscribe,
             set: store.set,
-            setIds: (ids) => store.set(ids)
+            setIds: (/** @type {number[]} */ ids) => store.set(ids)
         }
     };
 });

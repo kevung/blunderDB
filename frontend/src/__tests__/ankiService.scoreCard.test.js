@@ -34,14 +34,14 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAllCollections: vi.fn(() => Promise.resolve([])),
     LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, f) => f() } }));
+vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
 import { positionStore, positionsStore } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { SOURCE_SCORES, isScoreCard, scoreCardAways, sourceLabel, showCard, createDeck, syncDeckCards, nextCramCard } from '../services/ankiService.js';
 
-const scoreCard = (key) => ({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
+const scoreCard = (/** @type {string} */ key) => ({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
 const positionCard = () => ({ card: { id: 2, state: 0, kind: 'position', key: '10', positionId: 10 }, position: { id: 10, board: [] } });
 
 beforeEach(() => {

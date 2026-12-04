@@ -26,7 +26,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([])),
     ListPositionIDs: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, f) => f() } }));
+vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
 import { logger } from '../utils/logger.js';
@@ -54,7 +54,7 @@ import {
     nextCramCard
 } from '../services/ankiService.js';
 
-const card = (id, posId) => ({ card: { id, state: 0 }, position: { id: posId, board: [] } });
+const card = (/** @type {number} */ id, /** @type {number} */ posId) => ({ card: { id, state: 0 }, position: { id: posId, board: [] } });
 
 beforeEach(() => {
     vi.clearAllMocks();

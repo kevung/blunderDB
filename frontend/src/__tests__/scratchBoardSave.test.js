@@ -78,7 +78,7 @@ function emptyPoints() {
     return Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
 }
 
-function libraryPosition(id) {
+function libraryPosition(/** @type {number} */ id) {
     const points = emptyPoints();
     points[6] = { checkers: 5, color: 0 };
     points[19] = { checkers: 5, color: 1 };

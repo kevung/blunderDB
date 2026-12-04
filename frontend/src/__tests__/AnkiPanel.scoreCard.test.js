@@ -45,7 +45,7 @@ import { activeTabStore } from '../stores/uiStore.js';
 
 const DECK = { id: 1, name: 'Fiches de score', description: '', sourceType: 'scores', sourceId: 0, cardCount: 36, newCount: 36, dueCount: 36 };
 
-function reviewingScore(key) {
+function reviewingScore(/** @type {string} */ key) {
     ankiDecksStore.set([DECK]);
     selectedAnkiDeckStore.set(DECK);
     ankiReviewCardStore.set({ card: { id: 5, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });

@@ -25,7 +25,7 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const KNOWN_GAPS = new Set([]);
 
-function sourceFiles(dir) {
+function sourceFiles(/** @type {string} */ dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sourceFiles(full);
@@ -48,8 +48,8 @@ function usedKeys() {
     return [...keys].sort();
 }
 
-function resolve(dictionary, key) {
-    return key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), dictionary);
+function resolve(/** @type {Record<string, unknown>} */ dictionary, /** @type {string} */ key) {
+    return key.split('.').reduce((/** @type {Record<string, unknown> | undefined} */ node, /** @type {string} */ part) => (node == null ? undefined : node[part]), dictionary);
 }
 
 describe('translation keys', () => {

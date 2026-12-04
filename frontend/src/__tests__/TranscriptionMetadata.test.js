@@ -71,7 +71,7 @@ beforeEach(() => {
     ]);
     /** @type {any} */ (GetAllTournaments).mockResolvedValue(TOURNAMENTS);
     // Des chaînes déjà classées : le Go rend les noms, pas leurs effectifs.
-    /** @type {any} */ (GetMatchTextValues).mockImplementation(async (field) => (field === 'event' ? ['Open de Paris', 'Masters de Lyon'] : ['Paris', 'Lyon']));
+    /** @type {any} */ (GetMatchTextValues).mockImplementation(async (/** @type {string} */ field) => (field === 'event' ? ['Open de Paris', 'Masters de Lyon'] : ['Paris', 'Lyon']));
 });
 
 afterEach(cleanup);

@@ -16,7 +16,7 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-function layout(input, { top, bottom, innerHeight = 600 }) {
+function layout(/** @type {HTMLElement} */ input, { top, bottom, innerHeight = 600 }) {
     input.getBoundingClientRect = () => ({ top, bottom, left: 10, right: 210, width: 200, height: bottom - top });
     window.innerHeight = innerHeight;
 }
@@ -29,7 +29,7 @@ async function mount(props = {}) {
     return { ...result, input };
 }
 
-const options = (container) => Array.from(container.querySelectorAll('.option')).map((el) => el.textContent.trim());
+const options = (/** @type {HTMLElement} */ container) => Array.from(container.querySelectorAll('.option')).map((el) => el.textContent.trim());
 
 describe('EntityAutocomplete', () => {
     test('opens on focus with every item, then narrows the list as the user types', async () => {
@@ -54,9 +54,10 @@ describe('EntityAutocomplete', () => {
         const onSelect = vi.fn();
         const { container, input } = await mount({
             items,
-            key: (m) => m.id,
-            label: (m) => `${m.player1_name} vs ${m.player2_name}`,
-            filter: (m, q) => m.player1_name.toLowerCase().includes(q.toLowerCase()) || m.player2_name.toLowerCase().includes(q.toLowerCase()),
+            key: (/** @type {{ id: number, player1_name: string, player2_name: string }} */ m) => m.id,
+            label: (/** @type {{ id: number, player1_name: string, player2_name: string }} */ m) => `${m.player1_name} vs ${m.player2_name}`,
+            filter: (/** @type {{ id: number, player1_name: string, player2_name: string }} */ m, /** @type {string} */ q) =>
+                m.player1_name.toLowerCase().includes(q.toLowerCase()) || m.player2_name.toLowerCase().includes(q.toLowerCase()),
             onSelect
         });
         await fireEvent.focus(input);

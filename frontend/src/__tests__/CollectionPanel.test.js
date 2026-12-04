@@ -23,7 +23,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     RemovePositionFromCollection: vi.fn().mockResolvedValue(undefined),
     CountCollectionPositions: vi.fn().mockResolvedValue(0),
     ListCollectionPositionIDs: vi.fn().mockResolvedValue([]),
-    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((id) => ({ id })))),
+    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((/** @type {number} */ id) => ({ id })))),
     SetCollectionFilter: vi.fn().mockResolvedValue(undefined),
     FreezeCollection: vi.fn().mockResolvedValue(0),
     ReorderCollectionPositions: vi.fn().mockResolvedValue(undefined),
@@ -35,7 +35,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     LoadAnalysis: vi.fn().mockResolvedValue(null)
 }));
 
-vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn().mockResolvedValue(true), confirmModalStore: { subscribe: (run) => (run(null), () => {}) } }));
+vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn().mockResolvedValue(true), confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 
 import {
     CreateCollection,

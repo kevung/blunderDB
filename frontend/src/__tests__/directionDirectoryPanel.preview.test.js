@@ -47,7 +47,7 @@ describe("l'aperçu de l'annuaire", () => {
 
         await fireEvent.click(getByTestId('direction-directory-confirm'));
         expect(onImport).toHaveBeenCalledTimes(1);
-        expect(onImport.mock.calls[0][0].map((r) => r.name)).toEqual(['Hugo Andrieu', 'Léa Bonnet']);
+        expect(onImport.mock.calls[0][0].map((/** @type {{ name: string }} */ r) => r.name)).toEqual(['Hugo Andrieu', 'Léa Bonnet']);
     });
 
     test('un doublon coché est inscrit quand même', async () => {

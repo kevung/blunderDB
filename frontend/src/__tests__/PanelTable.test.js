@@ -29,7 +29,7 @@ function mount(props = {}) {
 }
 
 describe('stepSelection', () => {
-    const key = (r) => r.id;
+    const key = (/** @type {{ id: number }} */ r) => r.id;
     test('steps from the selected row and stops at both ends', () => {
         expect(stepSelection(ROWS, key, 1, 1)).toBe(ROWS[1]);
         expect(stepSelection(ROWS, key, 2, -1)).toBe(ROWS[0]);
@@ -44,7 +44,7 @@ describe('stepSelection', () => {
 });
 
 describe('navigationDelta', () => {
-    const ev = (key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
+    const ev = (/** @type {string} */ key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
     test('j/ArrowDown step forward, k/ArrowUp back, anything else is not navigation', () => {
         expect(navigationDelta(ev('j'))).toBe(1);
         expect(navigationDelta(ev('ArrowDown'))).toBe(1);
@@ -127,8 +127,8 @@ describe('PanelTable', () => {
 
     test('rowClass and rowAttrs decorate the rows', () => {
         const { container } = mount({
-            rowClass: (r) => (r.id === 1 ? 'editing-row' : ''),
-            rowAttrs: (r) => ({ title: `row ${r.id}`, tabindex: 0 })
+            rowClass: (/** @type {{ id: number }} */ r) => (r.id === 1 ? 'editing-row' : ''),
+            rowAttrs: (/** @type {{ id: number }} */ r) => ({ title: `row ${r.id}`, tabindex: 0 })
         });
         const rows = container.querySelectorAll('tbody tr');
         expect(rows[0].classList.contains('editing-row')).toBe(true);
@@ -228,8 +228,8 @@ describe('virtualization', () => {
         });
         const data = trs.filter((tr) => !tr.classList.contains('spacer'));
         const lead = trs.indexOf(data[0]);
-        const down = (y) => new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientY: y, clientX: 0 });
-        const win = (type, y) => window.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, clientX: 20 }));
+        const down = (/** @type {number} */ y) => new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientY: y, clientX: 0 });
+        const win = (/** @type {string} */ type, /** @type {number} */ y) => window.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, clientX: 20 }));
         const names = data.map((tr) => tr.textContent);
         const from = 12;
         const to = 15;

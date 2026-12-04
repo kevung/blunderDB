@@ -48,7 +48,7 @@ const REPO_ROOT = path.join(__dirname, '../../..');
 // labels `.. _cmd_filter:`. Reading it from the source rather than hard-coding
 // "Filtres de recherche" means renaming that section is an editorial change,
 // not a broken test — while moving or deleting the anchor still fails here.
-function frenchTitleOfAnchor(rstFile, anchor) {
+function frenchTitleOfAnchor(/** @type {string} */ rstFile, /** @type {string} */ anchor) {
     const lines = fs.readFileSync(path.join(REPO_ROOT, 'doc/source', rstFile), 'utf8').split('\n');
     const at = lines.findIndex((l) => l.trim() === `.. _${anchor}:`);
     expect(at, `${rstFile} has no \`.. _${anchor}:\` anchor`).toBeGreaterThanOrEqual(0);
@@ -68,7 +68,7 @@ const FILTER_HEADING = frenchTitleOfAnchor('cmd_mode.rst', 'cmd_filter');
 // immediately precedes it (or '' if none). jsdom repairs the occasional
 // malformed markup in the source (e.g. an attribute wrapped onto its own
 // line), so this is more robust than a regex over the raw string.
-function tablesByHeading(html) {
+function tablesByHeading(/** @type {string} */ html) {
     const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
     const map = new Map();
     for (const table of doc.querySelectorAll('table')) {
@@ -81,7 +81,7 @@ function tablesByHeading(html) {
     return map;
 }
 
-function firstColumnLabels(table) {
+function firstColumnLabels(/** @type {HTMLElement} */ table) {
     return [...table.querySelectorAll('tbody tr')].map((row) => row.querySelector('td')?.textContent.trim() ?? '');
 }
 
@@ -89,7 +89,7 @@ function firstColumnLabels(table) {
 // deliberately not commands — commandVocabulary.js excludes them too (see its
 // header comment) — and `blunders, bl [n]` documents an optional argument
 // inline; strip it before comparing against the vocabulary's bare `blunders, bl`.
-function commandLabelsOf(commandsHtml) {
+function commandLabelsOf(/** @type {string} */ commandsHtml) {
     return [...tablesByHeading(commandsHtml).entries()]
         .filter(([heading]) => heading !== FILTER_HEADING)
         .flatMap(([, table]) => firstColumnLabels(table))
@@ -99,7 +99,7 @@ function commandLabelsOf(commandsHtml) {
 
 // The vocabulary's canonical label for a command, in the same "name, alias1,
 // alias2" shape the help tables use (e.g. `write!, wr!, w!`).
-function vocabLabel(cmd) {
+function vocabLabel(/** @type {string} */ cmd) {
     return cmd.name + (cmd.aliases.length ? ', ' + cmd.aliases.join(', ') : '');
 }
 
@@ -113,9 +113,9 @@ const booleanFilterTokens = () => {
 // command with aliases. A group is accepted only if every member is such an
 // entry, so a mistyped or stale member still fails.
 const aliasless = new Set(COMMANDS.filter((c) => c.aliases.length === 0).map((c) => c.name));
-const groupMembers = (label) => {
-    const parts = label.split(',').map((p) => p.trim());
-    return parts.length > 1 && parts.every((p) => aliasless.has(p)) ? parts : null;
+const groupMembers = (/** @type {string} */ label) => {
+    const parts = label.split(',').map((/** @type {string} */ p) => p.trim());
+    return parts.length > 1 && parts.every((/** @type {string} */ p) => aliasless.has(p)) ? parts : null;
 };
 
 describe('help ↔ commandVocabulary sync (fr.js)', () => {
@@ -143,7 +143,7 @@ describe('help ↔ parseFilters sync (fr.js)', () => {
         expect(filterTable, `no table under the "${FILTER_HEADING}" heading in the commands tab`).toBeTruthy();
         // Rows combine aliases in one cell (e.g. `cube, cub, cu, c`); split each
         // on commas so every individual token can be checked on its own.
-        const documentedTokens = new Set(firstColumnLabels(filterTable).flatMap((label) => label.split(',').map((t) => t.trim())));
+        const documentedTokens = new Set(firstColumnLabels(filterTable).flatMap((label) => label.split(',').map((/** @type {string} */ t) => t.trim())));
 
         const missing = tokens.filter((tok) => !documentedTokens.has(tok));
         expect(missing, `Filter tokens checked via filters.includes(...) but missing from the cmd_mode.rst filter table: ${missing.join(', ')}`).toEqual([]);
@@ -161,7 +161,7 @@ describe('help translations stay structurally in sync', () => {
     // shortcut or manual section could still silently miss a language).
     const TABS = ['manual', 'shortcuts', 'commands', 'about'];
     const COUNTED = ['h3', 'li', 'tr'];
-    const shape = (html) => {
+    const shape = (/** @type {string} */ html) => {
         const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
         return Object.fromEntries(COUNTED.map((tag) => [tag, doc.querySelectorAll(tag).length]));
     };

@@ -38,7 +38,7 @@ vi.mock('../stores/databaseStore.js', () => {
 vi.mock('../stores/positionStore.js', () => {
     const { writable } = require('svelte/store');
     const store = writable([]);
-    return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (ids) => store.set(ids) } };
+    return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (/** @type {number[]} */ ids) => store.set(ids) } };
 });
 
 // Import after mocks
@@ -110,12 +110,12 @@ const EMPTY_RESULT = {
 
 // ── Helper: isolated metric display logic ─────────────────────────────────────
 
-function cardValue(result, metric, kind) {
+function cardValue(result, /** @type {string} */ metric, /** @type {string} */ kind) {
     if (!result) return '—';
-    function fmtPR(v) {
+    function fmtPR(/** @type {number} */ v) {
         return v == null || isNaN(v) ? '—' : v.toFixed(2);
     }
-    function fmtMWC(v) {
+    function fmtMWC(/** @type {number} */ v) {
         return v == null || isNaN(v) ? '—' : (v * 100).toFixed(2) + '%';
     }
     if (metric === 'pr') {
@@ -135,7 +135,7 @@ function rollingAvail(result, /** @type {number} */ n) {
     return result.Totals.NumDecisions >= n;
 }
 
-function fmtBlunderError(entry, metric) {
+function fmtBlunderError(entry, /** @type {string} */ metric) {
     if (metric === 'mwc' && entry.MWCLoss > 0) return (entry.MWCLoss * 100).toFixed(2) + '%';
     if (entry.ErrorMP == null) return '—';
     return (entry.ErrorMP / 1000).toFixed(3);

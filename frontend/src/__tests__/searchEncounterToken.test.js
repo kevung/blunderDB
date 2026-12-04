@@ -33,14 +33,14 @@ vi.mock('../services/databaseService.js', () => ({
     warningMessageStore: { subscribe: vi.fn(), set: vi.fn(), update: vi.fn() }
 }));
 vi.mock('../services/sessionService.js', () => ({ saveSessionState: vi.fn() }));
-vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (run) => (run(null), () => {}) } }));
+vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 
 import { processCommand, initCommandProcessor } from '../commandProcessor.js';
 import { loadPositionsByFilters } from '../services/positionService.js';
 import { statusBarModeStore, currentPositionIndexStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
-async function searchFromCommandBar(command) {
+async function searchFromCommandBar(/** @type {string} */ command) {
     let pending;
     initCommandProcessor({
         onLoadPositionsByFilters: (opts) => {

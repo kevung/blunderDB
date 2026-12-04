@@ -81,7 +81,7 @@ import * as positionService from '../services/positionService.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function makePosition(id, bearoff = [3, 3]) {
+function makePosition(/** @type {number} */ id, bearoff = [3, 3]) {
     return {
         id,
         board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff },
@@ -377,7 +377,7 @@ describe('MATCH → EVAL → MATCH', () => {
         const order = [];
         for (const [name, store] of Object.entries({ statusBarModeStore, positionStore })) {
             const orig = store.set;
-            vi.spyOn(store, 'set').mockImplementation((v) => {
+            vi.spyOn(store, 'set').mockImplementation((/** @type {unknown} */ v) => {
                 order.push(name);
                 orig(v);
             });
