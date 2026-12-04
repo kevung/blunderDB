@@ -3,7 +3,7 @@
 // rest of the app reads. The panel keeps UI state and status messages.
 // Pure helpers first, then the functions calling Wails and writing stores.
 
-/** @typedef {Partial<import('../../wailsjs/go/models').domain.AnkiDeck> & { id: number }} Deck */
+/** @typedef {Partial<Omit<import('../../wailsjs/go/models').domain.AnkiDeck, 'sessionLimit'>> & { id: number, sessionLimit?: number | null }} Deck */
 /** @typedef {Partial<import('../../wailsjs/go/models').domain.AnkiReviewCard> & Pick<import('../../wailsjs/go/models').domain.AnkiReviewCard, 'card' | 'position'>} Card */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
 
@@ -101,7 +101,7 @@ function parseLegacyIds(/** @type {string} */ text) {
  * search it replays, or the library), and the deck is filled from that.
  *
  * @param {{ command?: string, position?: string } | null} lastSearch
- * @param {number[]} positionIds
+ * @param {import('../stores/positionList.js').IdList} positionIds
  * @param {{ payload: any } | { library: true } | null} [list]
  * @returns {string}
  */
@@ -154,7 +154,7 @@ export function sourceLabel(
 export const SOURCE_SCORES = 'scores';
 
 /** A card that asks about a score rather than about a position. */
-export function isScoreCard(/** @type {Card} */ card) {
+export function isScoreCard(/** @type {Card | null | undefined} */ card) {
     return card?.card?.kind === 'score';
 }
 
@@ -162,7 +162,7 @@ export function isScoreCard(/** @type {Card} */ card) {
  * The two aways of a score card, smaller first, or null. Read from the key:
  * the deck states its scores, the view only renders.
  */
-export function scoreCardAways(/** @type {Card} */ card) {
+export function scoreCardAways(/** @type {Card | null | undefined} */ card) {
     const key = card?.card?.key ?? '';
     const [a, b] = key.split(':').map((/** @type {string} */ n) => Number.parseInt(n, 10));
     if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
@@ -304,7 +304,7 @@ export async function syncAllDecksAndReload() {
 
 /**
  * Create a deck and fill it from its source.
- * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: number[], origin?: any }} spec
+ * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: import('../stores/positionList.js').IdList, origin?: any }} spec
  * @returns {Promise<number>} the new deck's id
  */
 export async function createDeck({ name, sourceType, sourceId, lastSearch = null, positionIds = [], origin = null }) {
@@ -446,7 +446,7 @@ export async function startSession(/** @type {Deck} */ deck, { cram = false } = 
  * Le chaînage ordonne les cartes dues sans avancer aucune échéance, pour ne
  * pas fausser FSRS. Pas de chaînage en cram (tirage aléatoire).
  *
- * @returns {Promise<object | null>} the next card, or null when the session is over
+ * @returns {Promise<Card | null>} the next card, or null when the session is over
  */
 export async function reviewCard(/** @type {Card} */ card, /** @type {number} */ rating, { cram = false } = {}) {
     const next = await ReviewAnkiCard(card.card.id, rating);

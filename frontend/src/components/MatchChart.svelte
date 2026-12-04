@@ -80,7 +80,7 @@
         const r = /** @type {HTMLElement} */ (e.currentTarget).getBoundingClientRect();
         active = true;
         pointer = { x: toCssPx(e.clientX - r.left), y: toCssPx(e.clientY - r.top) };
-        const i = indexAt(e, movePositions.length, visible);
+        const i = indexAt({ clientX: e.clientX, currentTarget: /** @type {HTMLElement} */ (e.currentTarget) }, movePositions.length, visible);
         if (i !== null) onfocus(i);
     }
 

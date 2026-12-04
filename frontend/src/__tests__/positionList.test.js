@@ -13,8 +13,12 @@ import { createPositionList } from '../stores/positionList.js';
 
 const pos = (/** @type {number} */ id) => ({ id, board: { bearoff: [id, id] } });
 
+/**
+ * @param {Partial<Parameters<typeof createPositionList>[0]>} [options]
+ * @param {{ known?: Set<number> }} [extra]
+ */
 function makeList(options = {}, { known } = {}) {
-    const loader = vi.fn(async (ids) => ids.filter((/** @type {number} */ id) => !known || known.has(id)).map(pos));
+    const loader = vi.fn(async (/** @type {number[]} */ ids) => ids.filter((/** @type {number} */ id) => !known || known.has(id)).map(pos));
     const list = createPositionList({ loader, ...options });
     return { list, loader };
 }

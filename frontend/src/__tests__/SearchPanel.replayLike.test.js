@@ -21,9 +21,9 @@ import { get } from 'svelte/store';
 
 const bindings = vi.hoisted(() => ({
     SaveSearchHistory: vi.fn(() => Promise.resolve()),
-    LoadSearchHistory: vi.fn(() => Promise.resolve([])),
+    LoadSearchHistory: vi.fn(() => Promise.resolve(/** @type {object[]} */ ([]))),
     DeleteSearchHistoryEntry: vi.fn(() => Promise.resolve()),
-    LoadFilters: vi.fn(() => Promise.resolve([])),
+    LoadFilters: vi.fn(() => Promise.resolve(/** @type {object[]} */ ([]))),
     DeleteFilter: vi.fn(() => Promise.resolve()),
     LoadEditPosition: vi.fn(() => Promise.resolve(null)),
     LoadExcludePosition: vi.fn(() => Promise.resolve(null)),

@@ -7,14 +7,4 @@
     let { optionsStore, metadataStore } = $props();
 </script>
 
-<ExportDatabaseModal
-    visible={true}
-    mode="metadata"
-    positionCount={3}
-    bind:metadata={$metadataStore}
-    bind:exportOptions={$optionsStore}
-    matches={[]}
-    onCancel={() => {}}
-    onExport={() => {}}
-    onClose={() => {}}
-/>
+<ExportDatabaseModal visible={true} mode="metadata" positionCount={3} bind:metadata={$metadataStore} bind:exportOptions={$optionsStore} matches={[]} onCancel={() => {}} onExport={() => {}} />

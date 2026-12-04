@@ -27,7 +27,7 @@ import { positionsStore } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
 // Any property read on the callbacks object means a branch tried to dispatch.
-function trackingCallbacks(touched) {
+function trackingCallbacks(/** @type {Set<string>} */ touched) {
     return new Proxy(
         {},
         {
@@ -39,6 +39,7 @@ function trackingCallbacks(touched) {
     );
 }
 
+/** @type {import('svelte/store').Readable<unknown>[]} */
 const OBSERVED = [activeModal, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
 
 describe('commandVocabulary ↔ commandProcessor sync', () => {

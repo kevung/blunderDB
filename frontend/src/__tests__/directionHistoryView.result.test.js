@@ -11,12 +11,13 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 
 import HistoryView from '../components/direction/HistoryView.svelte';
+import { historyEntryOf } from './helpers/fixtures.js';
 
 afterEach(cleanup);
 
 /** @param {Record<string, any>} fields */
 function renderResult(fields) {
-    const entries = [{ kind: 'result', a: 'pa', b: 'pb', aName: 'Alice', bName: 'Bob', winner: 'pa', winnerName: 'Alice', matchId: 'M1', ...fields }];
+    const entries = [historyEntryOf({ kind: 'result', a: 'pa', b: 'pb', aName: 'Alice', bName: 'Bob', winner: 'pa', winnerName: 'Alice', matchId: 'M1', ...fields })];
     return render(HistoryView, { props: { entries } }).container.textContent || '';
 }
 

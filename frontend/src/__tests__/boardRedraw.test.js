@@ -20,6 +20,7 @@ import { showPipcountStore, pipcountVisibleStore } from '../stores/uiStore.js';
 import { transcriptionBoardSwapStore } from '../stores/transcriptionStore.js';
 import { trainingSessionStore } from '../stores/trainingTabStore.js';
 import { newSession, askQuestion, reveal } from '../services/trainingTab.js';
+import { must } from './helpers/must.js';
 
 /** Une question de Pions déjà bâtie, sans plateau ni Wails. */
 function pipsQuestion() {
@@ -89,7 +90,7 @@ describe('le masque du pipcount pendant une question de Pions', () => {
         expect(schedule, 'le masque doit REPEINDRE, pas seulement se calculer').toHaveBeenCalled();
 
         schedule.mockClear();
-        trainingSessionStore.set(reveal(get(trainingSessionStore), 3000));
+        trainingSessionStore.set(reveal(must(get(trainingSessionStore)), 3000));
         expect(get(pipcountVisibleStore)).toBe(true);
         expect(schedule, '« Révéler » doit repeindre').toHaveBeenCalled();
 
@@ -101,7 +102,7 @@ describe('le masque du pipcount pendant une question de Pions', () => {
         trainingSessionStore.set(askQuestion(newSession({ exercise: 'pips', seedSource: 'board' }), pipsQuestion(), 0));
         expect(get(pipcountVisibleStore)).toBe(false);
 
-        trainingSessionStore.set(reveal(get(trainingSessionStore), 1000));
+        trainingSessionStore.set(reveal(must(get(trainingSessionStore)), 1000));
         expect(get(pipcountVisibleStore), 'une vérité qui ne s’affiche pas ne se vérifie pas').toBe(true);
         expect(get(showPipcountStore), 'un masque, pas un réglage').toBe(false);
 

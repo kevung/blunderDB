@@ -63,7 +63,7 @@ export const COMMANDS = [
  * The entries whose name or an alias starts with the typed text. Only the first token is
  * completed, never position numbers (`12`) or tags (`#blunder`).
  *
- * @param {string} text the current command-line input
+ * @param {string | null | undefined} text the current command-line input
  * @returns {Array<{name: string, aliases: string[]}>}
  */
 export function getCommandSuggestions(text) {

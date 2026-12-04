@@ -24,10 +24,11 @@ import StatsDashboardTab from '../components/stats/StatsDashboardTab.svelte';
 import { positionsStore } from '../stores/positionStore.js';
 import { activeTabStore, matchOpenRequestStore } from '../stores/uiStore.js';
 import { GetPositionIDsByStatsSelection } from '../../wailsjs/go/database/Database.js';
+import { statsResultOf } from './helpers/fixtures.js';
 
 // The same position can be a top blunder in two matches: its id alone is not a row key.
 const blunder = (/** @type {number} */ matchID) => ({ PositionID: 42, MatchID: matchID, TournamentID: 1, ErrorMP: 900, MWCLoss: 0.1, DecisionType: 0, MatchDate: '2025-01-01', PlayerNames: 'A vs B' });
-const result = {
+const result = statsResultOf({
     Totals: { NumPositions: 10, NumMatches: 2, NumTournaments: 1, NumDecisions: 20 },
     PRGlobal: 4,
     PRChecker: 4,
@@ -36,7 +37,7 @@ const result = {
     MWCAvailable: false,
     PerTournament: [],
     TopBlunders: [blunder(1), blunder(2)]
-};
+});
 
 afterEach(() => {
     cleanup();

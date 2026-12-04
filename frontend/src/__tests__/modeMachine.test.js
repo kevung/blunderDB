@@ -376,13 +376,20 @@ describe('MATCH → EVAL → MATCH', () => {
         enterEvalMode();
         /** @type {string[]} */
         const order = [];
-        for (const [name, store] of Object.entries({ statusBarModeStore, positionStore })) {
+        /**
+         * @template T
+         * @param {string} name
+         * @param {{ set: (value: T) => void }} store
+         */
+        const recordSet = (name, store) => {
             const orig = store.set;
-            vi.spyOn(store, 'set').mockImplementation((/** @type {never} */ v) => {
+            vi.spyOn(store, 'set').mockImplementation((value) => {
                 order.push(name);
-                orig(v);
+                orig(value);
             });
-        }
+        };
+        recordSet('statusBarModeStore', statusBarModeStore);
+        recordSet('positionStore', positionStore);
 
         await exitEvalMode();
 

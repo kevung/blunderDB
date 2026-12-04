@@ -17,6 +17,7 @@ const scopes = Object.entries(SHORTCUTS);
  * @returns {[string, import('../services/shortcutMap.js').ScopeDecl, string, import('../services/shortcutMap.js').ScopeDecl][]}
  */
 function concurrentPairs() {
+    /** @type {[string, import('../services/shortcutMap.js').ScopeDecl, string, import('../services/shortcutMap.js').ScopeDecl][]} */
     const pairs = [];
     for (let i = 0; i < scopes.length; i++) {
         for (let j = i + 1; j < scopes.length; j++) {
@@ -31,7 +32,7 @@ function concurrentPairs() {
 
 describe('shortcutMap', () => {
     test('every scope has a known tier and well-formed chords', () => {
-        const tiers = new Set(Object.values(TIER));
+        const tiers = new Set(/** @type {number[]} */ (Object.values(TIER)));
         for (const [name, decl] of scopes) {
             expect(tiers.has(decl.tier), name).toBe(true);
             for (const chord of decl.keys) expect(chord, `${name}: ${chord}`).toMatch(CHORD);

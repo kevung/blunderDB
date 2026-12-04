@@ -46,11 +46,11 @@ function baseView(/** @type {number} */ id) {
         name: `#${id}`,
         list: /** @type {import('./positionList.js').ListSnapshot | null} */ (null),
         positionId: /** @type {number | null} */ (null),
-        origin: LIBRARY_ORIGIN,
+        origin: /** @type {import('./listOriginStore.js').ListOrigin} */ (LIBRARY_ORIGIN),
         positionIndex: 0,
         position: /** @type {ReturnType<typeof emptyPosition> | null} */ (emptyPosition()),
         analysis: createDefaultAnalysis(),
-        selectedMove: null,
+        selectedMove: /** @type {string | null} */ (null),
         activeTab: 'matches',
         commentText: '',
         mode: 'NORMAL',
@@ -347,6 +347,7 @@ function createViewStore() {
 
             // Side by side: each replay reads at most a first window, as a search does.
             const lists = await Promise.all(data.views.map(async (/** @type {any} */ sv) => (await resolveListFn(sv.origin || LIBRARY_ORIGIN)) || { ids: [] }));
+            /** @type {ViewState[]} */
             const restoredViews = [];
             for (const [i, sv] of data.views.entries()) {
                 const origin = sv.origin || LIBRARY_ORIGIN;
@@ -384,7 +385,8 @@ function createViewStore() {
                     commentText: sv.commentText || '',
                     mode,
                     previousMode,
-                    matchContext: createDefaultMatchContext()
+                    matchContext: createDefaultMatchContext(),
+                    evalContext: null
                 });
             }
 

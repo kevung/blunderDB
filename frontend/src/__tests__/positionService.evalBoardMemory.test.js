@@ -73,7 +73,7 @@ function libraryPosition(id = 42) {
 }
 
 /** How many checkers the board carries, as a cheap identity for these tests. */
-function checkerSignature(position) {
+function checkerSignature(/** @type {import("../stores/positionStore.js").PositionData} */ position) {
     return position.board.points
         .map((/** @type {{ checkers: number }} */ p, /** @type {number} */ i) => (p.checkers ? `${i}:${p.checkers}` : ''))
         .filter(Boolean)

@@ -49,7 +49,7 @@ test('malicious databaseVersion/applicationVersion render as inert text in the A
     // values did not.
     expect(document.querySelector('.tab-content img')).toBeNull();
     expect(document.querySelector('.tab-content script')).toBeNull();
-    expect(window.__pwned).toBeUndefined();
+    expect(Reflect.get(window, '__pwned')).toBeUndefined();
 
     // The escaped source text is still visible to the user, just as text, not markup.
     expect(must(document.querySelector('.tab-content')).textContent).toContain('<img src=x onerror=alert(1)>');

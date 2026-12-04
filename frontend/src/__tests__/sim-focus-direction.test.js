@@ -4,6 +4,7 @@ import { tick } from 'svelte';
 
 import ProposalList from '../components/direction/ProposalList.svelte';
 import TableGrid from '../components/direction/TableGrid.svelte';
+import { tableCellOf } from './helpers/fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -32,7 +33,7 @@ describe('le focus ne retombe pas sur body', () => {
     });
 
     test('après la fermeture de la fiche de résultat, le focus est sur une case de table', async () => {
-        const cells = [{ table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 }];
+        const cells = [tableCellOf({ table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 })];
         const { container, getByTestId } = render(TableGrid, { props: { cells, onResult: vi.fn() } });
         await fireEvent.click(getByTestId('direction-table-1'));
         await tick();

@@ -371,7 +371,7 @@
                         // Update only the cube analysis part
                         analysisStore.update((current) => ({
                             ...current,
-                            doublingCubeAnalysis: cubeAnalysis.doublingCubeAnalysis,
+                            doublingCubeAnalysis: cubeAnalysis.doublingCubeAnalysis ?? null,
                             playedCubeAction: cubeAnalysis.playedCubeAction || ''
                         }));
 

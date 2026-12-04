@@ -17,7 +17,7 @@
  * panel's navigation keys silently doing nothing.
  */
 
-import { checkerMoveOf } from './helpers/fixtures.js';
+import { analysisOf, checkerMoveOf } from './helpers/fixtures.js';
 import { setMatchContext } from './helpers/matchContext.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -43,12 +43,14 @@ describe('AnalysisPanel: selectedMoveStore does not survive leaving the tab', ()
         selectedMoveStore.set(null);
         databasePathStore.set('/fake/db.sqlite');
         setMatchContext({ isMatchMode: false, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
-        analysisStore.set({
-            checkerAnalysis: {
-                moves: [checkerMoveOf({ move: '8/5 6/5', equity: 0.1 }), checkerMoveOf({ move: '24/21 13/11', equity: -0.05 })]
-            },
-            analysisType: 'CheckerMove'
-        });
+        analysisStore.set(
+            analysisOf({
+                checkerAnalysis: {
+                    moves: [checkerMoveOf({ move: '8/5 6/5', equity: 0.1 }), checkerMoveOf({ move: '24/21 13/11', equity: -0.05 })]
+                },
+                analysisType: 'CheckerMove'
+            })
+        );
         window.addEventListener('keydown', handleKeyDown);
     });
 

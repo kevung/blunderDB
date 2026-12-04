@@ -8,7 +8,7 @@
  * — a score card leaves the board exactly as the user left it, where showing
  * the previous card's position would be the very lie showCard exists to stop.
  */
-import { positionOf } from './helpers/fixtures.js';
+import { positionOf, reviewCardOf } from './helpers/fixtures.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -69,7 +69,7 @@ describe('a card that asks about a score', () => {
     test('reports an unreadable key rather than guessing a score', () => {
         expect(scoreCardAways(scoreCard(''))).toBeNull();
         expect(scoreCardAways(scoreCard('three:five'))).toBeNull();
-        expect(scoreCardAways({ card: {} })).toBeNull();
+        expect(scoreCardAways(reviewCardOf({ card: {} }))).toBeNull();
     });
 
     test('leaves the board alone when it is shown', async () => {

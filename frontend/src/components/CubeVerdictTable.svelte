@@ -20,7 +20,7 @@
         decision,
         cubeAnalysis = null,
         cubeValue = 0,
-        isPlayedCubeAction = () => false,
+        isPlayedCubeAction = /** @type {(action: string) => boolean} */ (() => false),
         engineVersionFallback = '',
         showInfo = true,
         masked = false,

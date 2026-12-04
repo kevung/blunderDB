@@ -7,7 +7,7 @@ const SaveBoardColors = vi.fn((/** @type {Record<string, string>} */ _colors) =>
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetBoardColors: (/** @type {any[]} */ ...args) => GetBoardColors(...args),
-    SaveBoardColors: (/** @type {any[]} */ ...args) => SaveBoardColors(...args)
+    SaveBoardColors: (/** @type {Record<string, string>} */ colors) => SaveBoardColors(colors)
 }));
 
 import { THEMES } from '../utils/themes.js';
@@ -57,7 +57,7 @@ describe('boardColorsStore', () => {
         GetBoardColors.mockResolvedValueOnce(legacy);
         await initBoardColors();
         const colors = get(boardColorsStore);
-        for (const key of Object.keys(legacy)) expect(colors[key], key).toBe(legacy[key]);
+        for (const key of Object.keys(legacy)) expect(/** @type {Record<string, string>} */ (colors)[key], key).toBe(/** @type {Record<string, string>} */ (legacy)[key]);
         expect(colors.bar).toBe('#101010');
         expect(colors.outline).toBe('#202020');
         expect(must(SaveBoardColors.mock.calls.at(-1))[0]).toEqual({ ...legacy, set: Object.keys(legacy) });

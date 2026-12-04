@@ -73,6 +73,7 @@ import { statusBarTextStore, dbMutationCounterStore, activeTabStore } from '../s
 import { tournamentsStore, selectedTournamentStore, tournamentMatchesStore, tournamentOpenRequestStore, tournamentIDsFilterStore } from '../stores/tournamentStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { matchContextStore } from '../stores/positionStore.js';
+import { matchOf } from './helpers/fixtures.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -216,7 +217,7 @@ describe('TournamentPanel — list view', () => {
     });
 
     test('double-clicking a tournament row opens its matches (detail view)', async () => {
-        vi.mocked(GetTournamentMatches).mockResolvedValue([{ id: 501, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, comment: '' }]);
+        vi.mocked(GetTournamentMatches).mockResolvedValue([matchOf({ id: 501, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, comment: '' })]);
         renderOpen();
         const row = (await screen.findByText('Blunder Cup')).closest('tr');
 
@@ -489,6 +490,7 @@ describe('TournamentPanel — focus after creation', () => {
     test('creating a tournament puts the focus on its new row, not on body', async () => {
         vi.mocked(CreateTournament).mockImplementation(async () => {
             vi.mocked(GetAllTournaments).mockResolvedValue([...SAMPLE_TOURNAMENTS, aTournament({ id: 3, name: 'Zeta Trophy' })]);
+            return 3;
         });
         renderOpen();
         await screen.findByText('Blunder Cup');

@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { get } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 
 const ReadCaptureFile = vi.fn();
 const ReadCaptureData = vi.fn();
@@ -11,16 +11,13 @@ const setStatusBarMessage = vi.fn();
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ ReadCaptureFile, ReadCaptureData, SaveIndividualPosition }));
 vi.mock('../services/modeMachine.js', () => ({ enterEditMode }));
 vi.mock('../services/importService.js', () => ({ applyPositionToBoard }));
-vi.mock('../stores/duelStore.js', async () => {
-    const { writable } = await import('svelte/store');
-    return { duelHoldsBoardStore: writable(false) };
-});
+const duelHoldsBoardStore = writable(false);
+vi.mock('../stores/duelStore.js', () => ({ duelHoldsBoardStore }));
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage }));
 
 const { showCaptureOnBoard, importCaptureFile, importCaptureBlob, imageOfPaste, isCaptureFile } = await import('../services/captureService.js');
 const { statusBarModeStore } = await import('../stores/uiStore.js');
 const { captureDoubtsStore } = await import('../stores/captureStore.js');
-const { duelHoldsBoardStore } = await import('../stores/duelStore.js');
 const { translate, resolveStatusMessage } = await import('../i18n');
 
 /** The last status line, as the status bar shows it (English). */

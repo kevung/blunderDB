@@ -42,7 +42,8 @@ describe('EvalPanel eval-escalation effect', () => {
     /** @type {string[]} */
     let svelteErrors;
     /** @type {(() => void) | undefined} */
-    let restore;
+    /** @type {() => void} */
+    let restore = () => {};
 
     beforeEach(() => {
         vi.useFakeTimers();
