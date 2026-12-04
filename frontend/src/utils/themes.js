@@ -90,9 +90,9 @@ const ARROW_TONES = {
  * ni le vermillon d'un candidat.
  */
 /** Sur un plateau clair, le liseré est sombre. */
-const MARKS_ON_LIGHT = Object.freeze({ ...ARROW_TONES, halo: '#141414', mark: '#009e73', doubt: '#e69f00', exclude: '#e85a45' });
+const MARKS_ON_LIGHT = Object.freeze({ ...ARROW_TONES, halo: '#141414', mark: '#009e73', doubt: '#e69f00', exclude: '#d94fd6' });
 /** Sur un plateau sombre, le liseré est clair. */
-const MARKS_ON_DARK = Object.freeze({ ...ARROW_TONES, halo: '#ffffff', mark: '#00916a', doubt: '#b87a00', exclude: '#d9503f' });
+const MARKS_ON_DARK = Object.freeze({ ...ARROW_TONES, halo: '#ffffff', mark: '#00916a', doubt: '#b87a00', exclude: '#b335b2' });
 
 /** Les marques exposées aussi en CSS, pour ce qui se pose sur le plateau en HTML (halo des dés). */
 const MARK_TOKENS = { '--board-mark': 'mark', '--board-mark-halo': 'halo', '--board-doubt': 'doubt', '--board-exclude': 'exclude' };

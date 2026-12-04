@@ -491,7 +491,7 @@ describe('drawScores / drawBearoff / drawPipCounts', () => {
 
     test('pip counts of the opening position are 167 each, on the left', () => {
         const two = recorder();
-        drawPipCounts(two, geom, startPos());
+        drawPipCounts(two, geom, makeCfg(), startPos());
         expect(two.of('text').map((t) => t.args[0])).toEqual(['pip: 167', 'pip: 167']);
         for (const t of two.of('text')) expect(t.args[1]).toBeLessThan(geom.originX - geom.boardWidth / 2);
     });

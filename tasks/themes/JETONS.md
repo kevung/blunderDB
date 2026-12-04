@@ -85,7 +85,7 @@ Néon est écarté.
 |---|---|
 | `--color-primary` / `--color-on-primary` | accent unique : lien, onglet actif, action principale |
 | `--color-danger` / `--color-on-danger` | action destructive, erreur de saisie |
-| `--color-exclude` | mode « Sauf » de la Recherche : encre, bord et lavis (10 % bandeau, 16 % bouton et badge), jamais un aplat ; jeton propre au mode Sauf, distinct de `--color-danger` par la teinte (ΔE Lab ≥ 20 testé) ; la case exclue du plateau (`--board-exclude`) garde son corail, harmonisation laissée à l'utilisateur |
+| `--color-exclude` | mode « Sauf » de la Recherche : encre, bord et lavis (10 % bandeau, 16 % bouton et badge), jamais un aplat ; jeton propre au mode Sauf, distinct de `--color-danger` par la teinte (ΔE Lab ≥ 20 testé) ; la case exclue du plateau (`--board-exclude`) en est le pendant (voir Marques) |
 
 Les trois boutons : **neutre** (surface, `--color-control-border`, encre), **principal**
 (`.primary` : lavis de `--color-primary` sur la surface, 14 % en clair et 26 % en sombre, bord
@@ -143,6 +143,8 @@ un liseré blanc. Les tons de base (`mark`, `doubt`, `exclude`) suivent le même
 plateau sombre ils prennent les valeurs de `MARKS_ON_DARK`, car l'ambre du doute (`#e69f00`) ne
 fait que 2,25:1 contre un liseré blanc. Seuls les gris propres à Monochrome et Imprimable restent.
 Le test pose les deux palettes sous les huit thèmes : chaque marque tient 3:1 contre son liseré.
+
+La case exclue est le pendant du mode « Sauf » : même magenta que `--color-exclude` (`#d94fd6` sur plateau clair, `#b335b2` sur sombre, éclairci pour tenir 3:1 contre le liseré et les pions noirs), de sorte que le bouton « Sauf » et la case hachurée se répondent. Elle reste distincte du rose d'`illegal` (`#e84882`, ΔE Lab ≈ 45, plancher testé à 30) et des autres marques (≥ 58). Monochrome et Imprimable gardent leurs gris.
 
 ## Valeurs révisées
 
@@ -228,7 +230,7 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | marks.`halo` | `#141414` | `#141414` | `#141414` | `#ffffff` | `#ffffff` | `#ffffff` | `#141414` | `#141414` |
 | marks.`mark` | `#009e73` | `#009e73` | `#009e73` | `#00916a` | `#00916a` | `#8c8c8c` | `#009e73` | `#808080` |
 | marks.`doubt` | `#e69f00` | `#e69f00` | `#e69f00` | `#b87a00` | `#b87a00` | `#b87a00` | `#e69f00` | `#808080` |
-| marks.`exclude` | `#e85a45` | `#e85a45` | `#e85a45` | `#d9503f` | `#d9503f` | `#d9503f` | `#e85a45` | `#777777` |
+| marks.`exclude` | `#d94fd6` | `#d94fd6` | `#d94fd6` | `#b335b2` | `#b335b2` | `#666666` | `#d94fd6` | `#777777` |
 
 `--color-overlay` : noir à 50 % (Référence), 40-45 % teinté (Crème, Sobre, Imprimable), 60 %
 (sombres, Contraste). `--shadow-elevated` : ombre portée sur les thèmes clairs et sombres, filet
@@ -311,8 +313,8 @@ du meilleur de la marque et de son liseré.
 | mark.mark/plateau (min) | 3.7 | 3.7 | 3.4 | 3.1 | 3.0 | 3.0 | 6.1 | 5.3 |
 | mark.doubt/halo | 8.2 | 8.2 | 8.2 | 3.6 | 3.6 | 3.6 | 8.2 | 4.7 |
 | mark.doubt/plateau (min) | 5.6 | 5.6 | 5.2 | 3.1 | 3.0 | 3.2 | 8.5 | 5.3 |
-| mark.exclude/halo | 5.3 | 5.3 | 5.3 | 4.1 | 4.1 | 4.1 | 5.3 | 4.1 |
-| mark.exclude/plateau (min) | 3.6 | 3.6 | 3.3 | 3.1 | 3.0 | 3.2 | 6.0 | 4.7 |
+| mark.exclude/halo | 5.3 | 5.3 | 5.3 | 5.2 | 5.2 | 5.7 | 5.3 | 4.1 |
+| mark.exclude/plateau (min) | 3.6 | 3.6 | 3.4 | 3.2 | 3.0 | 3.2 | 6.0 | 4.7 |
 
 ## Inventaire des surfaces colorées
 
@@ -385,10 +387,14 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
 8. **Plateau, palette persistée** — fait : `BOARD_COLOR_KEYS` gagne `bar` (fond de la barre) et
    `outline` (contour des pions, en vol et en pastille) ; les huit thèmes les déclarent
    (`bar` = `background`, `outline` = `border`). Les numéros de points et l'ombre décrivent la
-   page, non le plateau : hors palette persistée. Les numéros prennent `--color-text` du thème
-   (`setBoardNumbers`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
-   export d'image, presse-papiers) impose `BOARD_NUMBERS_INK`, l'encre lisible sur
-   `BOARD_BACKGROUND` (classe `board-number` pour repeindre un instantané). `--board-shadow`
+   page, non le plateau : hors palette persistée. Tout texte posé sur la page autour du plateau
+   (numéros de points, comptes de pips, pions sortis, scores) prend `--color-text` du thème
+   (`setPageInk`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
+   export d'image, presse-papiers) impose `BOARD_PAGE_INK`, l'encre lisible sur
+   `BOARD_BACKGROUND` (classe `board-page-text` pour repeindre un instantané). La valeur du
+   videau est `readableInk` de `cube`. `boardTextContrast.test.js` retrouve le fond de chaque
+   texte par la géométrie de la scène et exige 4,5:1, sous les huit thèmes et avec une palette
+   du schéma opposé. `--board-shadow`
    (noir) est déclaré avec les `--board-*` de `tokens.css`. Le texte des compteurs sur pion est
    `readableInk` du pion qu'il recouvre : noir ou blanc, au moins 4,5:1 quelle que soit la
    palette. Le liseré des marques était déjà dérivé du fond réellement affiché

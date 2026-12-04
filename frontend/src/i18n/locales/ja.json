@@ -44,6 +44,8 @@
         "colorDice": "ダイス",
         "colorDiceDot": "ダイスの目",
         "colorCube": "ダブリングキューブ",
+        "colorBar": "バー",
+        "colorOutline": "チェッカーの輪郭",
         "resetColors": "デフォルトに戻す",
         "identityTitle": "発行者の識別情報",
         "identityIntro": "透かしの署名に使う鍵です。データベースではなくあなたに属し、初めてファイルを記載したときに自動で作成されます。",

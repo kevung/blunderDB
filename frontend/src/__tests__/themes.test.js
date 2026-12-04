@@ -10,7 +10,7 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard, readableInk } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
-import { BOARD_BACKGROUND, BOARD_NUMBERS_INK } from '../services/boardSnapshot.js';
+import { BOARD_BACKGROUND, BOARD_PAGE_INK } from '../services/boardSnapshot.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,7 @@ describe('les thèmes nommés', () => {
         for (const [name, theme] of Object.entries(THEMES)) {
             expect(ratio(theme.ui['--color-text'], theme.ui['--color-page']), name).toBeGreaterThanOrEqual(4.5);
         }
-        expect(ratio(BOARD_NUMBERS_INK, BOARD_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(BOARD_PAGE_INK, BOARD_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
     });
 
     test('la barre suit le fond ; le contour des pions suit la bordure, sauf sur les tapis clairs', () => {
@@ -332,6 +332,30 @@ describe('encre des cartes, infobulle et liseré', () => {
             const dark = { background: '#111111', point1: '#222222', point2: '#333333' };
             expect(marksForBoard(theme.marks, light).halo).toBe('#141414');
             expect(marksForBoard(theme.marks, dark).halo).toBe('#ffffff');
+        });
+    }
+
+    for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : la case exclue se distingue des autres marques (ΔE Lab ≥ 30)`, () => {
+            const rgba = (/** @type {string} */ c) =>
+                c.startsWith('#')
+                    ? c
+                    : '#' +
+                      (c.match(/\d+/g) ?? [])
+                          .slice(0, 3)
+                          .map((v) => Number(v).toString(16).padStart(2, '0'))
+                          .join('');
+            for (const board of [
+                { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                { background: '#111111', point1: '#222222', point2: '#333333' }
+            ]) {
+                const marks = marksForBoard(theme.marks, board);
+                // Monochrome et Imprimable : gris propres, sans teinte à distinguer.
+                if (/^#(..)\1\1$/.test(marks.exclude)) continue;
+                for (const other of ['candidate', 'record', 'engine', 'illegal', 'mark', 'doubt']) {
+                    expect(deltaE(rgba(marks.exclude), rgba(marks[/** @type {'candidate'} */ (other)])), `${name} exclude/${other}`).toBeGreaterThanOrEqual(30);
+                }
+            }
         });
     }
 

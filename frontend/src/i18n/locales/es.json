@@ -44,6 +44,8 @@
         "colorDice": "Dados",
         "colorDiceDot": "Puntos de los dados",
         "colorCube": "Cubo de doblaje",
+        "colorBar": "Barra",
+        "colorOutline": "Contorno de las fichas",
         "resetColors": "Restablecer",
         "identityTitle": "Identidad del emisor",
         "identityIntro": "La clave con la que se firman sus marcas. Le pertenece a usted, no a una base de datos, y se crea sola la primera vez que marca un archivo.",
