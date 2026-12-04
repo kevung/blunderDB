@@ -606,8 +606,12 @@ func deslant(m []float64) []float64 {
 	}
 	yc /= float64(len(ys))
 	best, bestScore := 0.0, -1.0
+	// A column's index stays within 40 ± (glyphSide + 0.4·glyphSide): a
+	// fixed array holds the projection; its counts are whole, so the sum of
+	// their squares does not depend on the order they are added in.
+	var hist [128]float64
 	for _, s := range shears {
-		hist := map[int]float64{}
+		clear(hist[:])
 		for i := range xs {
 			hist[roundHalfEven(xs[i]+s*(ys[i]-yc)+40)]++
 		}
@@ -997,7 +1001,7 @@ func glyphFloats(q *[glyphSide * glyphSide]uint8, scale float64) []float64 {
 // Each figure is prepared and correlated with the fixed templates once, on
 // up to workers goroutines; a round only correlates it with the templates
 // the previous round learned. step, when not nil, is told after each
-// diagram of each of the four passes (numbersPasses).
+// diagram of each of the five passes (numbersPasses).
 func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 	var nums [][]*printedNumber
 	for i := range all {
@@ -1074,14 +1078,14 @@ func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 		base = append(base, template{digit: d, v: unitVector(meanOf(samples[d])), learned: true, weight: median(weights[d])})
 	}
 	base = append(base, fontTemplates()...)
-	for _, us := range perDiagram {
-		for _, u := range us {
+	eachDiagram(len(nums), workers, tick, func(i int) {
+		for _, u := range perDiagram[i] {
 			u.dots = make([]float64, len(base))
 			for t := range base {
 				u.dots[t] = dot(base[t].v, u.u)
 			}
 		}
-	}
+	})
 	hnum := 1.0
 	if len(heights) > 0 {
 		hnum = median(heights)
@@ -1155,7 +1159,7 @@ func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 }
 
 // numbersPasses is how many times readNumbers calls its step per diagram.
-const numbersPasses = 4
+const numbersPasses = 5
 
 // eachDiagram runs f on 0..n-1 over up to workers goroutines, calling tick
 // after each, from one goroutine at a time.
