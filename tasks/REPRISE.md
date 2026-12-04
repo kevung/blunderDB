@@ -50,8 +50,8 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
 - **Piège** : sous plusieurs ouvriers, la machine sature (charge 45-68) et vitest échoue par délais
   et budgets de temps ; relancer seuls les fichiers en échec avant de conclure.
-- **Restent** ensuite : les 3 derniers littéraux (`.color-token-budget` = 3 ; `CommentPanel`, `direction/TableGrid`, `App.svelte`) pour
-  atteindre zéro, puis la release 0.64.0 (accord de l'utilisateur).
+- **Littéraux à zéro FUSIONNÉ** (`.color-token-budget` = 0) : voile de dépôt en `--color-primary`/`--color-on-primary`,
+  message en édition de `CommentPanel` en `--color-mark`. Reste la release 0.64.0 (accord de l'utilisateur).
 - **Question ouverte à l'utilisateur** : le mode « Sauf » de la Recherche est en `--color-danger`
   (rouge réservé au destructif) : lui donner son propre jeton ?
 - Un `wails dev` tournait dans le checkout principal : `go.mod`, `go.sum`, `wailsjs/` et
