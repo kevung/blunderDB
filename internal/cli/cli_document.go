@@ -383,23 +383,38 @@ func (cli *CLI) runDocumentVerify(args []string) error {
 			"position (a false detection, never imported). --replay, with --position, makes the correction a\n"+
 			"rule when the field it changes is a doubt over a mark the reader kept (a figure on a stack, a\n"+
 			"cube's face): the entries of the same doubt over the same mark are read again under it, that\n"+
-			"field only, and stay to verify. Nothing is written to a database.",
+			"field only, and stay to verify. --dice, --cube, --turn and --score set those context fields on\n"+
+			"every entry named (XGID spelling), which become verified; with --to-verify they correct the\n"+
+			"reading only, leave judged entries as they are and the others to verify. --pages names the\n"+
+			"entries by the pages of their diagrams instead of --rank. Nothing is written to a database.",
 		"blunderdb document verify releve.json --rank 12",
 		"blunderdb document verify releve.json --rank 3,4,9",
 		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\"",
 		"blunderdb document verify releve.json --rank 12 --undo",
 		"blunderdb document verify releve.json --rank 20,21,22 --sampled",
 		"blunderdb document verify book.pdf --rank 7 --reject",
-		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\" --replay")
+		"blunderdb document verify book.pdf --rank 12 --position \"XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10\" --replay",
+		"blunderdb document verify book.pdf --rank 3,4,9 --dice 63 --cube 1:-1",
+		"blunderdb document verify book.pdf --pages 120-148 --score 2:0:0:5 --to-verify")
 	ranks := fs.String("rank", "", "Ranks of the entries, separated by commas (required)")
 	position := fs.String("position", "", "The correct position of the entry, as an XGID")
 	undo := fs.Bool("undo", false, "Withdraw the verdict: the entries are no longer verified, sampled or rejected")
 	sampled := fs.Bool("sampled", false, "Record the entries validated by sample")
 	reject := fs.Bool("reject", false, "Record the entries rejected: no position, never imported")
 	replay := fs.Bool("replay", false, "Replay the correction given by --position on the entries of its family")
+	pages := fs.String("pages", "", "Pages of the entries' diagrams, first-last, instead of --rank")
+	var patch document.ContextPatch
+	fs.StringVar(&patch.Dice, "dice", "", "Set the dice of the entries: two digits, 00 for none")
+	fs.StringVar(&patch.Cube, "cube", "", "Set the cube of the entries: its value as a power of two and its owner (1 bottom, -1 top, 0 centred), as 1:-1")
+	fs.StringVar(&patch.Turn, "turn", "", "Set the player on roll of the entries: 1 the bottom player, -1 the top one")
+	fs.StringVar(&patch.Score, "score", "", "Set the score of the entries: bottom:top:crawford:length, length 0 for money play")
+	toVerify := fs.Bool("to-verify", false, "With a context field, correct the reading only: the entries stay to verify")
 	path, err := documentFileFlags(fs, args, "relevé or document")
 	if err != nil {
 		return err
+	}
+	if !patch.Empty() || *pages != "" {
+		return cli.runDocumentContext(fs, path, *ranks, *pages, patch, !*toVerify)
 	}
 	var list []int
 	for _, f := range strings.Split(*ranks, ",") {
@@ -552,6 +567,54 @@ func (cli *CLI) runDocumentImport(args []string) error {
 	if res.Rejected > 0 {
 		fmt.Fprintf(out, "Rejected: %d entries, never imported\n", res.Rejected)
 	}
+	return nil
+}
+
+// runDocumentContext sets context fields on entries named by rank or by
+// the pages of their diagrams (document verify --dice/--cube/--turn/--score).
+func (cli *CLI) runDocumentContext(fs *flag.FlagSet, path, ranks, pages string, patch document.ContextPatch, verified bool) error {
+	if patch.Empty() {
+		fs.Usage()
+		return fmt.Errorf("--pages names the entries a context field is set on: give --dice, --cube, --turn or --score")
+	}
+	if (ranks == "") == (pages == "") {
+		return fmt.Errorf("give --rank or --pages, not both")
+	}
+	r, err := readReleve(path)
+	if err != nil {
+		return err
+	}
+	var list []int
+	if pages != "" {
+		a, b, ok := strings.Cut(pages, "-")
+		first, err1 := strconv.Atoi(strings.TrimSpace(a))
+		last, err2 := strconv.Atoi(strings.TrimSpace(b))
+		if !ok || err1 != nil || err2 != nil || first < 1 || last < first {
+			return fmt.Errorf("--pages: %q is not first-last", pages)
+		}
+		list = document.RanksOnPages(r, first, last)
+	} else {
+		for _, f := range strings.Split(ranks, ",") {
+			n, err := strconv.Atoi(strings.TrimSpace(f))
+			if err != nil || n < 1 {
+				return fmt.Errorf("--rank: %q is not a rank", f)
+			}
+			list = append(list, n)
+		}
+	}
+	changed, err := document.SetContext(r, list, patch, verified)
+	if err != nil {
+		return err
+	}
+	dst := document.ReleveFileFor(path)
+	if err := document.WriteFile(dst, r); err != nil {
+		return err
+	}
+	state := "verified"
+	if !verified {
+		state = "to verify"
+	}
+	fmt.Fprintf(cli.stdout(), "%s: context set on %d of %d entries, %s: %s\n", dst, len(changed), len(list), state, joinRanks(changed))
 	return nil
 }
 

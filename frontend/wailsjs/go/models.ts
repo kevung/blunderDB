@@ -1757,6 +1757,24 @@ export namespace direction {
 
 export namespace document {
 	
+	export class ContextPatch {
+	    dice?: string;
+	    cube?: string;
+	    turn?: string;
+	    score?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ContextPatch(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dice = source["dice"];
+	        this.cube = source["cube"];
+	        this.turn = source["turn"];
+	        this.score = source["score"];
+	    }
+	}
 	export class Direction {
 	    home: string;
 	    description?: string;

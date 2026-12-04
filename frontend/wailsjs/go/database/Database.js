@@ -1658,6 +1658,10 @@ export function SetDirectionTables(arg1, arg2) {
   return window['go']['database']['Database']['SetDirectionTables'](arg1, arg2);
 }
 
+export function SetDocumentContext(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
+  return window['go']['database']['Database']['SetDocumentContext'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
 export function SetDocumentVerdicts(arg1, arg2, arg3) {
   return window['go']['database']['Database']['SetDocumentVerdicts'](arg1, arg2, arg3);
 }

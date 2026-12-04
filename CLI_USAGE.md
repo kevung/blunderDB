@@ -3467,9 +3467,18 @@ sample with their family (imported, never counted as verified); --reject records
 position (a false detection, never imported). --replay, with --position, makes the correction a
 rule when the field it changes is a doubt over a mark the reader kept (a figure on a stack, a
 cube's face): the entries of the same doubt over the same mark are read again under it, that
-field only, and stay to verify. Nothing is written to a database.
+field only, and stay to verify. --dice, --cube, --turn and --score set those context fields on
+every entry named (XGID spelling), which become verified; with --to-verify they correct the
+reading only, leave judged entries as they are and the others to verify. --pages names the
+entries by the pages of their diagrams instead of --rank. Nothing is written to a database.
 
 Options:
+  -cube string
+    	Set the cube of the entries: its value as a power of two and its owner (1 bottom, -1 top, 0 centred), as 1:-1
+  -dice string
+    	Set the dice of the entries: two digits, 00 for none
+  -pages string
+    	Pages of the entries' diagrams, first-last, instead of --rank
   -position string
     	The correct position of the entry, as an XGID
   -rank string
@@ -3480,6 +3489,12 @@ Options:
     	Replay the correction given by --position on the entries of its family
   -sampled
     	Record the entries validated by sample
+  -score string
+    	Set the score of the entries: bottom:top:crawford:length, length 0 for money play
+  -to-verify
+    	With a context field, correct the reading only: the entries stay to verify
+  -turn string
+    	Set the player on roll of the entries: 1 the bottom player, -1 the top one
   -undo
     	Withdraw the verdict: the entries are no longer verified, sampled or rejected
 
@@ -3491,6 +3506,8 @@ Examples:
   blunderdb document verify releve.json --rank 20,21,22 --sampled
   blunderdb document verify book.pdf --rank 7 --reject
   blunderdb document verify book.pdf --rank 12 --position "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:5:10" --replay
+  blunderdb document verify book.pdf --rank 3,4,9 --dice 63 --cube 1:-1
+  blunderdb document verify book.pdf --pages 120-148 --score 2:0:0:5 --to-verify
 ```
 
 ### `blunderdb duel contribute`

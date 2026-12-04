@@ -488,3 +488,41 @@ func TestCLI_DocumentVerifyReplayUnread(t *testing.T) {
 		t.Errorf("unread member: %+v", e)
 	}
 }
+
+func TestCLI_DocumentVerifyContext(t *testing.T) {
+	cli, _ := setupCLIWithDB(t)
+	data, err := os.ReadFile("pkg/blunderdb/document/testdata/xg-diagrammes.pdf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pdf := filepath.Join(t.TempDir(), "livre.pdf")
+	if err := os.WriteFile(pdf, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, err := document.AnalyzeFile(pdf, document.AnalyzeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := document.WriteFile(document.SidecarPath(pdf), r); err != nil {
+		t.Fatal(err)
+	}
+	page := r.Entries[0].Page
+	out := captureOut(t, cli, func() {
+		if err := cli.Run([]string{"document", "verify", pdf, "--pages", fmt.Sprintf("%d-%d", page, page), "--score", "2:0:0:5", "--to-verify"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if !strings.Contains(out, "to verify") {
+		t.Errorf("context on a page range:\n%s", out)
+	}
+	got, err := document.LoadSidecar(pdf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := got.Entries[0]; e.Verified || !strings.Contains(e.Position, ":2:0:0:5:") {
+		t.Errorf("entry after the range: %+v", e)
+	}
+	if err := cli.Run([]string{"document", "verify", pdf, "--pages", "1-1"}); err == nil {
+		t.Error("--pages without a context field accepted")
+	}
+}

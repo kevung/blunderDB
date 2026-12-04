@@ -16,9 +16,9 @@
     import { positionOfXGID } from '../services/documentImportService.js';
 
     /** @typedef {{ onBoard: [number, number], off: [number, number] }} CheckerCounts */
-    /** @type {{ xgid: string, orientation?: 'left'|'right', width?: number, height?: number, label?: string, onchange?: (xgid: string, counts: CheckerCounts) => void }}
+    /** @type {{ xgid: string, orientation?: 'left'|'right', width?: number, height?: number, label?: string, counting?: boolean, onchange?: (xgid: string, counts: CheckerCounts) => void }}
      */
-    let { xgid, orientation = 'right', width = 360, height = 263, label = '', onchange = undefined } = $props();
+    let { xgid, orientation = 'right', width = 360, height = 263, label = '', counting = false, onchange = undefined } = $props();
 
     const position = writable(/** @type {any} */ (null));
     let root = $state(/** @type {HTMLDivElement|undefined} */ (undefined));
@@ -111,6 +111,8 @@
         svg.style.background = 'var(--color-page)';
         const detach = attachBoardInteractions(/** @type {any} */ (svg), {
             getMode: () => 'EDIT',
+            // A reading is corrected stack by stack: a click adds one checker (applyCheckerStep).
+            counting: () => counting,
             getSize: () => ({ width, height }),
             cfg,
             getCubeBox: () => cubeBox,
