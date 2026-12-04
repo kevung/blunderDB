@@ -355,7 +355,7 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 // returned (Result.Read) when it holds a diagram, the context's error
 // otherwise.
 func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int)) (*Result, error) {
-	return ReadParallel(ctx, pages, hints, onPage, 1)
+	return ReadParallel(ctx, pages, hints, onPage, nil, 1)
 }
 
 // ReadParallel is ReadHinted reading up to workers pages at once when the
@@ -363,7 +363,12 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 // a cancellation keeps are the same whatever their number, the pages being
 // read ahead and taken in order. Each worker holds a page's images and
 // rasters while it reads it: workers bounds that memory.
-func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), workers int) (*Result, error) {
+//
+// onFinish, when not nil, is told how far the end of the reading is, once
+// every page is read: done steps of total, from 0, the figures of the whole
+// document learned and every diagram's context read, of the diagrams
+// found.
+func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int) (*Result, error) {
 	n := pages.Len()
 	reached := 0
 	report := func(done, diagrams int) {
@@ -508,7 +513,17 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 	for i, rd := range rds {
 		all[i] = rd.numbers
 	}
-	digits := readNumbers(all)
+	finished, finishing := 0, (numbersPasses+1)*len(rds)
+	step := func() {
+		finished++
+		if onFinish != nil {
+			onFinish(finished, finishing, len(rds))
+		}
+	}
+	if onFinish != nil {
+		onFinish(0, finishing, len(rds))
+	}
+	digits := readNumbers(all, workers, step)
 	slots := pipSlotsOf(rds, all, cal)
 	trace.Event("corners", nil)
 	stretch := 1.0
@@ -556,6 +571,10 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 		}
 		ds[i].Numbered = rds[i].numbered
 		readContext(rds[i], &ds[i], ws, prof, envs[i])
+		step()
+	}
+	if onFinish != nil && finished < finishing {
+		onFinish(finishing, finishing, len(rds))
 	}
 	missingCubes(rds, ds)
 	trace.Event("assembled", nil)

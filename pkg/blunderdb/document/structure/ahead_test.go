@@ -47,7 +47,9 @@ func TestReadParallelSameReading(t *testing.T) {
 	read := func(workers int) (*Result, []step) {
 		var steps []step
 		res, err := ReadParallel(context.Background(), forkedPages{src, new(atomic.Int64)}, nil,
-			func(done, diagrams int) { steps = append(steps, step{done, diagrams}) }, workers)
+			func(done, diagrams int) { steps = append(steps, step{done, diagrams}) },
+			// The end of the reading counts its steps alike, as negatives.
+			func(done, total, _ int) { steps = append(steps, step{-done, -total}) }, workers)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -87,7 +89,7 @@ func TestReadParallelCancelled(t *testing.T) {
 		if done == at {
 			cancel()
 		}
-	}, 4)
+	}, nil, 4)
 	if err != nil || res.Read != at || len(res.Diagrams) == 0 {
 		t.Fatalf("a cancelled read: %v, want the %d pages handed over", err, at)
 	}

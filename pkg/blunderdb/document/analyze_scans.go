@@ -22,7 +22,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if n > structure.MaxPages {
 		return nil, fmt.Errorf("document: %d pages, at most %d", n, structure.MaxPages)
 	}
-	res, err := structure.ReadParallel(opts.context(), pdfScans{opts.context(), rd, n}, opts.Calibration.hints(), opts.pageHook(n), opts.workers())
+	res, err := structure.ReadParallel(opts.context(), pdfScans{opts.context(), rd, n}, opts.Calibration.hints(), opts.pageHook(n), opts.finishHook(), opts.workers())
 	if errors.Is(err, structure.ErrNoPage) && errors.Is(err, pdf.ErrNoPageImage) {
 		return nil, fmt.Errorf("%w; %w", ErrNoGlyphDiagram, err)
 	}
