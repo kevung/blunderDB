@@ -185,8 +185,6 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
   gammonNet en `purego` ~40 min, au-delà des délais locaux usuels. Pour exécuter le noyau arm64
   sans machine dédiée, un `qemu-aarch64` statique (tiré de l'image `tonistiigi/binfmt`) suffit,
   en passant le binaire deux fois (`qemu-aarch64 BIN BIN -test.run …`, argv0 en premier).
-- **`TestImportStoredRowsAreStable` dans `test-postgres`** (déjà proposé) — environ 35 s ; aurait
-  signalé dès la PR les deux rouges du nightly.
 - **Test de tenant manquant sur `/v1/positions.sheet`.**
 - **Liaisons wailsjs à régénérer en entier** — dérive antérieure.
 
@@ -232,6 +230,7 @@ MWC par décision (#597), M1 (L₇, #598) et M3 (difficulté par décision, #599
 
 ## Historique — items faits
 
+- **2026-12-04 — `TestImportStoredRowsAreStable` dans `test-postgres`** : shard `import-rows` de `build.yml`, à chaque PR (environ 20 s).
 - **2026-10-31 — CLI sur `io.Writer`** : sortie standard via `CLI.out` (défaut `os.Stdout`), `captureOut` remplace `captureStdout` (#866). Reste : poser `t.Parallel()` test par test.
 - **2026-10-31 — Blobs « Double No »** : sans objet. Graphie XG légitime, lue comme No Double par `CanonicalCubeAction` et le front ; réparer coûterait le décodage de tous les blobs (≈15,6 M sur BMAB). Le doublon de graphies dans `PlayedCubeActions` est réglé par #865.
 - **2026-10-31 — la fiche de `MatchPanel` extraite dans `MatchSheet`** (#863) : le panneau Tournois
