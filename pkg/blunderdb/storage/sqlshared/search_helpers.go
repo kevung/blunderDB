@@ -263,6 +263,26 @@ func multiPlayedPlayer1Positions(ctx context.Context, db Execer, scope string) (
 	return ids, nil
 }
 
+// loadAnalyses is loadAnalysis for many positions in one batched query per
+// chunk of ids: a position absent from the map has no analysis, or one that
+// does not decode. Position ids are unique across tenants, as for comments.
+func loadAnalyses(ctx context.Context, db Execer, positionIDs []int64) (map[int64]*domain.PositionAnalysis, error) {
+	out := make(map[int64]*domain.PositionAnalysis, len(positionIDs))
+	err := forEachIDBatch(ctx, db, positionIDs, `SELECT position_id, data FROM analysis WHERE position_id IN `, ``,
+		func(rows Rows) error {
+			var id int64
+			var data []byte
+			if err := rows.Scan(&id, &data); err != nil {
+				return err
+			}
+			if a, err := engine.DecodeAnalysisFromStorage(data); err == nil {
+				out[id] = &a
+			}
+			return nil
+		})
+	return out, err
+}
+
 // loadAnalysis returns a position's decoded analysis, or nil when it has none
 // or the blob does not decode — the same answer the search scan gives a row
 // it could not decode.
