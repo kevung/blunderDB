@@ -12,6 +12,7 @@
 
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
+import { partial } from './helpers/partial.js';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -58,7 +59,7 @@ vi.mock('../stores/databaseStore.js', () => {
 
 vi.mock('../stores/positionStore.js', () => {
     const { writable } = require('svelte/store');
-    const store = writable([]);
+    const store = writable(/** @type {number[]} */ ([]));
     return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (/** @type {number[]} */ ids) => store.set(ids) } };
 });
 
@@ -76,7 +77,9 @@ import { positionsStore } from '../stores/positionStore.js';
 
 // ── Fixture ───────────────────────────────────────────────────────────────────
 
-const SAMPLE_RESULT = {
+/** @typedef {import('../stores/statsStore.js').StatsResult} StatsResult */
+const statsResult = /** @type {(v: import('./helpers/partial.js').DeepPartial<StatsResult>) => StatsResult} */ (partial);
+const SAMPLE_RESULT = statsResult({
     Totals: { NumPositions: 300, NumMatches: 8, NumTournaments: 3, NumDecisions: 300 },
     PRGlobal: 4.5,
     PRChecker: 4.0,
@@ -122,7 +125,7 @@ const SAMPLE_RESULT = {
             PlayerNames: 'Alice vs Bob'
         }
     ]
-};
+});
 
 // ── Reset helpers ─────────────────────────────────────────────────────────────
 

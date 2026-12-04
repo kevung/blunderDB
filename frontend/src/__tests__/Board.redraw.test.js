@@ -40,6 +40,16 @@ import { get } from 'svelte/store';
 // makeXxx() returns, and add()/remove()/children on groups. A bag object with
 // a stub `translation` covers the shapes; groups keep a real children list so
 // "empty the dynamic layer" is exercised, not stubbed away.
+/** @typedef {{ translation: { set: () => void }, size?: number }} FakeShape */
+/** @typedef {{ children: FakeShape[], add: (shape: FakeShape) => void, remove: (shapes: Iterable<FakeShape>) => void }} FakeGroup */
+/**
+ * @typedef {{
+ *   width: number, height: number, renderer: { setSize: import('vitest').Mock },
+ *   clear: import('vitest').Mock, update: import('vitest').Mock, makePath: import('vitest').Mock,
+ *   makeText: import('vitest').Mock<(content: string, x: number) => FakeShape>, groups: FakeGroup[]
+ * }} FakeTwoInstance
+ */
+/** @type {FakeTwoInstance[]} */
 const twoInstances = [];
 
 vi.mock('two.js', () => {
@@ -47,6 +57,7 @@ vi.mock('two.js', () => {
         return { translation: { set: () => {} } };
     }
     class FakeTwo {
+        /** @param {{ width?: number, height?: number }} [params] */
         constructor(params) {
             this.width = params?.width ?? 0;
             this.height = params?.height ?? 0;
@@ -54,7 +65,8 @@ vi.mock('two.js', () => {
             this.clear = vi.fn();
             this.update = vi.fn();
             this.makePath = vi.fn(makeFakeShape);
-            this.makeText = vi.fn(makeFakeShape);
+            this.makeText = /** @type {import('vitest').Mock<(content: string, x: number) => FakeShape>} */ (vi.fn(makeFakeShape));
+            /** @type {FakeGroup[]} */
             this.groups = []; // in creation order: static, dynamic, frame (see Board.svelte)
             twoInstances.push(this);
         }
@@ -62,6 +74,7 @@ vi.mock('two.js', () => {
             return this;
         }
         makeGroup() {
+            /** @type {FakeGroup} */
             const group = {
                 children: [],
                 add(shape) {
@@ -154,8 +167,8 @@ async function mountBoard() {
     return { ...rendered, two: twoInstances[0] };
 }
 
-const paints = (two) => two.update.mock.calls.length;
-const rebuilds = (two) => two.clear.mock.calls.length;
+const paints = (/** @type {FakeTwoInstance} */ two) => two.update.mock.calls.length;
+const rebuilds = (/** @type {FakeTwoInstance} */ two) => two.clear.mock.calls.length;
 
 describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12)', () => {
     beforeEach(() => {
@@ -429,8 +442,8 @@ describe('Board — side labels stay inside the canvas', () => {
         cleanup();
         twoInstances.length = 0;
         vi.unstubAllGlobals();
-        delete HTMLElement.prototype.clientWidth;
-        delete HTMLElement.prototype.clientHeight;
+        Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
+        Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
     });
 
     // The window sizes of the review; the board panel is narrower than the window.

@@ -20,7 +20,7 @@ const COLUMNS = [
     { key: 'actions', actions: true }
 ];
 // A raw snippet renders a single element; one cell is enough to see the rows.
-const cells = createRawSnippet((getRow) => ({ render: () => `<td class="name-cell">${getRow().name}</td>` }));
+const cells = createRawSnippet(/** @param {() => { name: string }} getRow */ (getRow) => ({ render: () => `<td class="name-cell">${getRow().name}</td>` }));
 
 afterEach(cleanup);
 
@@ -44,7 +44,7 @@ describe('stepSelection', () => {
 });
 
 describe('navigationDelta', () => {
-    const ev = (/** @type {string} */ key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
+    const ev = (/** @type {string} */ key, extra = {}) => new KeyboardEvent('keydown', { key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
     test('j/ArrowDown step forward, k/ArrowUp back, anything else is not navigation', () => {
         expect(navigationDelta(ev('j'))).toBe(1);
         expect(navigationDelta(ev('ArrowDown'))).toBe(1);
@@ -140,6 +140,7 @@ describe('PanelTable', () => {
     test('navigate() selects the next row and scrolls it into view once rendered', async () => {
         const onSelect = vi.fn();
         const { container, component } = mount({ selectedKey: 1, onSelect });
+        /** @type {Element[]} */
         const scrolled = [];
         container.querySelectorAll('tbody tr').forEach((tr) => (tr.scrollIntoView = vi.fn(() => scrolled.push(tr))));
 
@@ -224,7 +225,7 @@ describe('virtualization', () => {
         const trs = [...container.querySelectorAll('tbody > tr')];
         // Lay the rendered rows out one under the other, spacers included.
         trs.forEach((tr, i) => {
-            tr.getBoundingClientRect = () => ({ top: i * 28, bottom: (i + 1) * 28, left: 0, right: 100, height: 28, width: 100 });
+            tr.getBoundingClientRect = () => ({ top: i * 28, bottom: (i + 1) * 28, left: 0, right: 100, height: 28, width: 100, x: 0, y: i * 28, toJSON: () => ({}) });
         });
         const data = trs.filter((tr) => !tr.classList.contains('spacer'));
         const lead = trs.indexOf(data[0]);
@@ -269,6 +270,7 @@ describe('a table with a view id (ADR-0090)', () => {
         { id: 2, name: 'Bob', n: 50 },
         { id: 3, name: 'Cid', n: 500 }
     ];
+    /** @type {{ key: string, label: string, sortable: boolean, filter: 'text' | 'number', defaultDir?: string }[]} */
     const VIEW_COLUMNS = [
         { key: 'name', label: 'Name', sortable: true, filter: 'text' },
         { key: 'n', label: 'N', sortable: true, filter: 'number', defaultDir: 'desc' }

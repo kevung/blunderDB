@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { partial } from './helpers/partial.js';
 import { get } from 'svelte/store';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
@@ -37,7 +38,7 @@ vi.mock('../stores/databaseStore.js', () => {
 
 vi.mock('../stores/positionStore.js', () => {
     const { writable } = require('svelte/store');
-    const store = writable([]);
+    const store = writable(/** @type {number[]} */ ([]));
     return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (/** @type {number[]} */ ids) => store.set(ids) } };
 });
 
@@ -49,7 +50,9 @@ import { activeTabStore } from '../stores/uiStore.js';
 
 // ── Sample data ───────────────────────────────────────────────────────────────
 
-const SAMPLE_RESULT = {
+/** @typedef {import('../stores/statsStore.js').StatsResult} StatsResult */
+const statsResult = /** @type {(v: import('./helpers/partial.js').DeepPartial<StatsResult>) => StatsResult} */ (partial);
+const SAMPLE_RESULT = statsResult({
     Totals: { NumPositions: 100, NumMatches: 10, NumTournaments: 3, NumDecisions: 250 },
     PRGlobal: 4.25,
     PRChecker: 3.8,
@@ -58,7 +61,7 @@ const SAMPLE_RESULT = {
     MWCGlobal: 0.0512,
     MWCChecker: 0.031,
     MWCCube: 0.0202,
-    MWCRolling: null,
+    MWCRolling: undefined,
     MWCAvailable: true,
     PerTournament: [],
     PerMatch: [],
@@ -88,9 +91,9 @@ const SAMPLE_RESULT = {
             PlayerNames: 'Alice vs Bob'
         }
     ]
-};
+});
 
-const EMPTY_RESULT = {
+const EMPTY_RESULT = statsResult({
     Totals: { NumPositions: 0, NumMatches: 0, NumTournaments: 0, NumDecisions: 0 },
     PRGlobal: 0,
     PRChecker: 0,
@@ -99,18 +102,18 @@ const EMPTY_RESULT = {
     MWCGlobal: 0,
     MWCChecker: 0,
     MWCCube: 0,
-    MWCRolling: null,
+    MWCRolling: undefined,
     MWCAvailable: false,
     PerTournament: [],
     PerMatch: [],
     CubeActionBreakdown: [],
     ErrorHistogram: [],
     TopBlunders: []
-};
+});
 
 // ── Helper: isolated metric display logic ─────────────────────────────────────
 
-function cardValue(result, /** @type {string} */ metric, /** @type {string} */ kind) {
+function cardValue(/** @type {StatsResult | null} */ result, /** @type {string} */ metric, /** @type {string} */ kind) {
     if (!result) return '—';
     function fmtPR(/** @type {number} */ v) {
         return v == null || isNaN(v) ? '—' : v.toFixed(2);
@@ -130,18 +133,21 @@ function cardValue(result, /** @type {string} */ metric, /** @type {string} */ k
     return '—';
 }
 
-function rollingAvail(result, /** @type {number} */ n) {
+/** @param {StatsResult | null} result */
+const cardResult = (result) => result;
+
+function rollingAvail(/** @type {StatsResult | null} */ result, /** @type {number} */ n) {
     if (!result || !result.Totals) return false;
     return result.Totals.NumDecisions >= n;
 }
 
-function fmtBlunderError(entry, /** @type {string} */ metric) {
+function fmtBlunderError(/** @type {StatsResult['TopBlunders'][number]} */ entry, /** @type {string} */ metric) {
     if (metric === 'mwc' && entry.MWCLoss > 0) return (entry.MWCLoss * 100).toFixed(2) + '%';
     if (entry.ErrorMP == null) return '—';
     return (entry.ErrorMP / 1000).toFixed(3);
 }
 
-function decisionLabel(entry) {
+function decisionLabel(/** @type {StatsResult['TopBlunders'][number]} */ entry) {
     return entry.DecisionType === 1 ? 'Cube' : 'Checker';
 }
 
@@ -237,7 +243,7 @@ describe('StatsDashboardTab — empty state condition', () => {
     });
 
     test('null result triggers empty state', () => {
-        const result = null;
+        const result = cardResult(null);
         expect(!result || result.Totals.NumDecisions === 0).toBe(true);
     });
 });

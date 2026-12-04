@@ -18,11 +18,11 @@ const bindings = vi.hoisted(() => ({
     SaveSearchHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
     LoadSearchHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
     DeleteSearchHistoryEntry: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
-    LoadFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    LoadFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {unknown[]} */ ([]))),
     SetFilterPinned: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
     DeleteFilter: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
-    LoadEditPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
-    LoadExcludePosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    LoadEditPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {string | null} */ (null))),
+    LoadExcludePosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {string | null} */ (null))),
     CountPositionsByFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
     SearchPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
     CancelSearch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
@@ -181,7 +181,7 @@ describe('ALT-n pose la question du double-clic', () => {
         let pending;
         const { container } = render(SearchPanel, {
             props: {
-                onLoadPositionsByFilters: (o) => (pending = loadPositionsByFilters(o)),
+                onLoadPositionsByFilters: (/** @type {Parameters<typeof loadPositionsByFilters>[0]} */ o) => (pending = loadPositionsByFilters(o)),
                 onAddToFilterLibrary: vi.fn()
             }
         });
@@ -204,7 +204,7 @@ describe('ALT-n pose la question du double-clic', () => {
         expect(bindings.SearchPositionIDs).toHaveBeenCalledTimes(1);
         const fromAlt = bindings.SearchPositionIDs.mock.calls[0];
         expect(fromAlt).toEqual(fromPanel);
-        expect(must(fromAlt[0]).filter.board.points[6].checkers).toBe(5);
+        expect(/** @type {{ filter: { board: { points: { checkers: number }[] } } }} */ (fromAlt[0]).filter.board.points[6].checkers).toBe(5);
     });
 });
 

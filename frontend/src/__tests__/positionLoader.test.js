@@ -54,7 +54,7 @@ vi.mock('../stores/databaseStore.js', () => {
 // loadPositionsFromSelection only ever calls setIds() on it now (D.8, #208).
 vi.mock('../stores/positionStore.js', () => {
     const { writable } = require('svelte/store');
-    const store = writable([]);
+    const store = writable(/** @type {number[]} */ ([]));
     return {
         positionsStore: {
             subscribe: store.subscribe,
