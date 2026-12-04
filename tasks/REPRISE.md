@@ -24,9 +24,13 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   flèches à 1,1:1 contre le tapis (seul le liseré contraste) ; un utilisateur qui avait déjà
   Graphite/Nuit/Monochrome garde l'ancien tapis enregistré (migration ?) ; le fond gris est
   désormais imprimé/exporté. `isLightBoard` passe à clair pour ces thèmes (marge faible : 0,19 / 0,18).
-- **En cours** : `feat/recherche-aw-score-partie` (ouvrier Opus) — suite de #965, cas
-  `ml:17 aw:12` (intersection clairsemée), piste `aw` → `game.initial_score_*`, mesure sur
-  `~/src/bench-scale/pg965`. Pas d'issue (création non autorisée).
+- **En attente de décision** : `feat/recherche-aw-score-partie` (fe9912c0d, worktree
+  `../blunderDB-recherche-aw-score`, non fusionnée) — suite de #965 : `awayGameCond`
+  (`sqlshared/search_corpus.go`) écarte les parties dont le score initial ne peut satisfaire
+  `aw`/`AW`. `ml:17 aw:12` 626/646 → 81/84 ms ; empreintes identiques ; contrat des deux
+  backends vert. Régression `ml:11 aw<3` 9 → 26 ms. **Non strictement exact** : `Positions.Update`
+  peut réécrire le score d'une position jouée dans un match (aucun cas dans BMAB). Choix :
+  accepter, faire tenir la règle par `Update`, ou marqueur (schéma).
 - **Suite demandée** : fluidité, suivi et vitesse de l'import de document — commencer par mesurer
   (temps et mémoire par phase et par page sur un livre long), inventorier ce qui reste des
   propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
