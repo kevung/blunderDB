@@ -1979,6 +1979,26 @@ func growScanned(positions []domain.Position, scanned []scannedRow) ([]domain.Po
 	return p, r
 }
 
+// loadRescoredAnalyses reads, in one query, the analyses Go re-scores and the
+// scan did not fetch: a read each cost a millisecond apiece on a structure
+// that keeps thousands of opening positions.
+func (s *SearchStore) loadRescoredAnalyses(ctx context.Context, f domain.SearchFilters, ids []int64, scanned []scannedRow, moves map[int64]player1Moves) (map[int64]*domain.PositionAnalysis, error) {
+	var rescored []int64
+	for i, id := range ids {
+		if scanned[i].ana == nil && (moves[id].plays > 1 || f.DecisionTimeFilter != "") {
+			rescored = append(rescored, id)
+		}
+	}
+	if len(rescored) == 0 {
+		return nil, nil
+	}
+	out, err := loadAnalyses(ctx, s.DB, rescored)
+	if err != nil {
+		return nil, errf(s.DB, "search preload analyses", err)
+	}
+	return out, nil
+}
+
 // applyGoFilters runs the Go-side predicates buildWhere could not push to
 // SQL against each scanned row (and, for MirrorFilter, its mirror image
 // too), preloading per-family batch queries first. The survivors are kept in
@@ -2009,19 +2029,8 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 			if err != nil {
 				return nil, errf(s.DB, "search preload player-1 moves", err)
 			}
-			// The positions Go re-scores whose blob the scan did not fetch: one
-			// query for all of them, where a read each cost a millisecond apiece
-			// on a structure that keeps thousands of opening positions.
-			var rescored []int64
-			for i, id := range ids {
-				if scanned[i].ana == nil && (player1MovesByID[id].plays > 1 || f.DecisionTimeFilter != "") {
-					rescored = append(rescored, id)
-				}
-			}
-			if len(rescored) > 0 {
-				if rescoredAnalyses, err = loadAnalyses(ctx, s.DB, rescored); err != nil {
-					return nil, errf(s.DB, "search preload analyses", err)
-				}
+			if rescoredAnalyses, err = s.loadRescoredAnalyses(ctx, f, ids, scanned, player1MovesByID); err != nil {
+				return nil, err
 			}
 		}
 	}
