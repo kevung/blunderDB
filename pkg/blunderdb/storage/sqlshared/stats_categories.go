@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"runtime"
 	"strings"
 	"sync"
 
@@ -58,7 +59,7 @@ func (s *StatsStore) categoryRows(ctx context.Context, scope string, filter stor
 		}
 	}
 	var rows []storage.CategoryRow
-	threshold, err := s.scanCategoryRows(ctx, scope, filter, func(r storage.CategoryRow) { rows = append(rows, r) })
+	threshold, err := s.scanCategoryRows(ctx, scope, filter, "", func(r storage.CategoryRow) { rows = append(rows, r) })
 	if err == nil && cacheable {
 		recentCategoryRows.put(key, categoryRowsEntry{rows: rows, threshold: threshold})
 	}
@@ -109,13 +110,17 @@ func (c *categoryRowsCache) put(key string, e categoryRowsEntry) {
 
 // scanCategoryRows hands every counted decision of the filter to fn, placed
 // and, when it is an error, themed. It returns the library's Error threshold.
-func (s *StatsStore) scanCategoryRows(ctx context.Context, scope string, filter storage.StatsFilter, fn func(storage.CategoryRow)) (int, error) {
+// part, when not empty, is one more predicate, ANDed to the filter's.
+func (s *StatsStore) scanCategoryRows(ctx context.Context, scope string, filter storage.StatsFilter, part string, fn func(storage.CategoryRow)) (int, error) {
 	settings, err := librarySettings(ctx, s.DB, scope)
 	if err != nil {
 		return 0, errf(s.DB, "categories settings", err)
 	}
 	threshold := settings.ErrorThresholdMP
 	whereSQL, args := s.buildStatsWhereClause(scope, filter)
+	if part != "" {
+		whereSQL += " AND " + part
+	}
 	// Only an error reads the analysis row, a checker error for its theme, a
 	// cube error for the best action: on SQLite that column is stored after
 	// the blob (Dialect.AnalysisHolds), and reading it for every decision
@@ -132,58 +137,131 @@ func (s *StatsStore) scanCategoryRows(ctx context.Context, scope string, filter 
 		return 0, errf(s.DB, "categories query", err)
 	}
 	defer rows.Close()
-	for rows.Next() {
-		var id, errMP, matchID int64
-		var state, data []byte
-		var onRoll, dice1, dice2, gameType, phase, decisionType int
-		var checkerMove, cubeAction, bestCube, day string
-		if err := rows.Scan(&id, &state, &onRoll, &dice1, &dice2, &gameType, &phase, &decisionType, &errMP,
-			&checkerMove, &cubeAction, &bestCube, &data, &matchID, &day); err != nil {
-			return 0, errf(s.DB, "categories scan", err)
-		}
-		pos, ok := positionOfState(string(state))
-		if !ok {
-			continue
-		}
-		pos.ID = id
-		pos.PlayerOnRoll = onRoll
-		pos.Dice = [2]int{dice1, dice2}
-		ph := domain.GamePhase(phase)
-		if phase < 0 {
-			ph = engine.ClassifyGamePhase(&pos)
-		}
-		board := storage.OrientForRoller(pos.Board, onRoll)
-		r := storage.CategoryRow{
-			PositionID: id, MatchID: matchID, Day: day,
-			Structure: storage.CategoryStructure(&board, ph),
-			PipBand:   storage.CategoryPipBand(storage.RollerPipGap(&board)),
-			Phase:     storage.CategoryPhaseToken(ph),
-			GameType:  domain.GameType(gameType).String(),
-			ErrorMP:   errMP,
-			IsError:   errMP >= int64(threshold),
-			Kind:      "checker",
-		}
-		if decisionType == 1 {
-			r.Kind = "cube"
-		}
-		if r.IsError {
-			r.Theme = storage.RecurringThemeNone
-			if decisionType == 1 {
-				r.Theme = cubeTheme(bestCube, cubeAction)
-			} else if data != nil {
-				if ana, err := engine.DecodeAnalysisFromStorage(data); err == nil {
-					if theme := engine.ExplainChecker(&pos, &ana, checkerMove).Theme; theme != "" {
-						r.Theme = theme
+	// Placing a decision (its board decoded, an error explained) costs more
+	// than reading it: a library's millions of decisions are placed by a pool
+	// of workers, in batches handed back to fn in the order they were read.
+	type batch struct {
+		raw []categoryRaw
+		out chan []storage.CategoryRow
+	}
+	jobs := make(chan batch)
+	order := make(chan batch, 4*categoryWorkers)
+	var wg sync.WaitGroup
+	for range categoryWorkers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for b := range jobs {
+				placed := make([]storage.CategoryRow, 0, len(b.raw))
+				for i := range b.raw {
+					if r, ok := b.raw[i].place(threshold); ok {
+						placed = append(placed, r)
 					}
 				}
+				b.out <- placed
+			}
+		}()
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for b := range order {
+			for _, r := range <-b.out {
+				fn(r)
 			}
 		}
-		fn(r)
+	}()
+	dispatch := func(raw []categoryRaw) {
+		b := batch{raw: raw, out: make(chan []storage.CategoryRow, 1)}
+		order <- b
+		jobs <- b
+	}
+	var scanErr error
+	cur := make([]categoryRaw, 0, categoryBatch)
+	for rows.Next() {
+		var c categoryRaw
+		if err := rows.Scan(&c.id, &c.state, &c.onRoll, &c.dice1, &c.dice2, &c.gameType, &c.phase, &c.decisionType, &c.errMP,
+			&c.checkerMove, &c.cubeAction, &c.bestCube, &c.data, &c.matchID, &c.day); err != nil {
+			scanErr = errf(s.DB, "categories scan", err)
+			break
+		}
+		if cur = append(cur, c); len(cur) == categoryBatch {
+			dispatch(cur)
+			cur = make([]categoryRaw, 0, categoryBatch)
+		}
+	}
+	if scanErr == nil && len(cur) > 0 {
+		dispatch(cur)
+	}
+	close(jobs)
+	close(order)
+	wg.Wait()
+	<-done
+	if scanErr != nil {
+		return 0, scanErr
 	}
 	if err := rows.Err(); err != nil {
 		return 0, errf(s.DB, "categories rows", err)
 	}
 	return threshold, nil
+}
+
+var categoryWorkers = max(1, min(runtime.NumCPU()-1, 8))
+
+const categoryBatch = 512
+
+// More than one part runs concurrent queries on s.DB, which a backend binding
+// a transaction per request may refuse: to be checked before raising it.
+const categoryReferenceParts = 1
+
+// categoryRaw is one decision as read, before it is placed.
+type categoryRaw struct {
+	id, errMP, matchID                                  int64
+	state, data                                         []byte
+	onRoll, dice1, dice2, gameType, phase, decisionType int
+	checkerMove, cubeAction, bestCube, day              string
+}
+
+// place reads the decision's board and, for an error, its theme.
+func (c *categoryRaw) place(threshold int) (storage.CategoryRow, bool) {
+	pos, ok := positionOfState(string(c.state))
+	if !ok {
+		return storage.CategoryRow{}, false
+	}
+	pos.ID = c.id
+	pos.PlayerOnRoll = c.onRoll
+	pos.Dice = [2]int{c.dice1, c.dice2}
+	ph := domain.GamePhase(c.phase)
+	if c.phase < 0 {
+		ph = engine.ClassifyGamePhase(&pos)
+	}
+	board := storage.OrientForRoller(pos.Board, c.onRoll)
+	r := storage.CategoryRow{
+		PositionID: c.id, MatchID: c.matchID, Day: c.day,
+		Structure: storage.CategoryStructure(&board, ph),
+		PipBand:   storage.CategoryPipBand(storage.RollerPipGap(&board)),
+		Phase:     storage.CategoryPhaseToken(ph),
+		GameType:  domain.GameType(c.gameType).String(),
+		ErrorMP:   c.errMP,
+		IsError:   c.errMP >= int64(threshold),
+		Kind:      "checker",
+	}
+	if c.decisionType == 1 {
+		r.Kind = "cube"
+	}
+	if r.IsError {
+		r.Theme = storage.RecurringThemeNone
+		if c.decisionType == 1 {
+			r.Theme = cubeTheme(c.bestCube, c.cubeAction)
+		} else if c.data != nil {
+			if ana, err := engine.DecodeAnalysisFromStorage(c.data); err == nil {
+				if theme := engine.ExplainChecker(&pos, &ana, c.checkerMove).Theme; theme != "" {
+					r.Theme = theme
+				}
+			}
+		}
+	}
+	return r, true
 }
 
 // categoryReferenceVersion changes with the rules that place a decision, so
@@ -221,11 +299,31 @@ func (s *StatsStore) categoryReference(ctx context.Context, scope string, thresh
 			return &c.CategoryReference, nil
 		}
 	}
-	acc := storage.NewCategoryAccumulator()
-	if _, err := s.scanCategoryRows(ctx, scope, storage.StatsFilter{DecisionType: -1}, acc.Add); err != nil {
-		return nil, err
+	// The library is read in parts by match, side by side: one reader is the
+	// bottleneck once the decisions are placed by a pool. Parts are merged in
+	// their order, so the float sums do not depend on which finished first.
+	accs := make([]*storage.CategoryAccumulator, categoryReferenceParts)
+	errs := make([]error, categoryReferenceParts)
+	var wg sync.WaitGroup
+	for k := range categoryReferenceParts {
+		accs[k] = storage.NewCategoryAccumulator()
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			part := fmt.Sprintf("m.id %% %d = %d", categoryReferenceParts, k)
+			_, errs[k] = s.scanCategoryRows(ctx, scope, storage.StatsFilter{DecisionType: -1}, part, accs[k].Add)
+		}()
 	}
-	ref := storage.CategoryReference{Aggs: acc.Aggs()}
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return nil, err
+		}
+	}
+	for _, a := range accs[1:] {
+		accs[0].Merge(a)
+	}
+	ref := storage.CategoryReference{Aggs: accs[0].Aggs()}
 	if !cacheable || RefusesWrites(ctx, s.DB) {
 		return &ref, nil
 	}

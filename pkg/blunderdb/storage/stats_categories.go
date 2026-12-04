@@ -284,6 +284,21 @@ func (c *CategoryAccumulator) Add(r CategoryRow) {
 	}
 }
 
+// Merge folds o's sums into c.
+func (c *CategoryAccumulator) Merge(o *CategoryAccumulator) {
+	for k, b := range o.acc {
+		a := c.acc[k]
+		if a == nil {
+			a = &CategoryAgg{}
+			c.acc[k] = a
+		}
+		a.Decisions += b.Decisions
+		a.SumErrorMP += b.SumErrorMP
+		a.SumSqMP += b.SumSqMP
+		a.Errors += b.Errors
+	}
+}
+
 // Aggs returns the sums per key.
 func (c *CategoryAccumulator) Aggs() map[string]CategoryAgg {
 	out := make(map[string]CategoryAgg, len(c.acc))
