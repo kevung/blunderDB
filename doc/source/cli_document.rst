@@ -513,6 +513,31 @@ jamais une entrée fausse déclarée sûre. Le relevé garde le profil dans son 
 entier. Le lecteur à glyphes (police de plateau) n'apprend aucun style et
 n'emploie pas le profil ; ``analyze`` le dit sur l'erreur standard.
 
+Vérifier pendant la lecture : ``--live``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``--live encours.json`` écrit, pendant la lecture, le relevé des pages déjà lues
+dans ce fichier, réécrit au fil des pages ; ``document verify`` y pose des
+verdicts sans attendre la fin. À la fin, ``analyze`` reprend dans le relevé écrit
+par ``-o`` les verdicts, les corrections et le contexte confirmé de ce fichier, et
+dit combien sur la ligne ``Carried``.
+
+.. code-block:: bash
+
+   ./blunderdb document analyze livre.pdf -o releve.json --live encours.json
+   ./blunderdb document verify encours.json --rank 3
+
+Le relevé en cours porte ``document.partial.live``. Un livre dessiné avec une
+police de plateau donne ses entrées telles que la fin les rendra. Un livre scanné
+les donne une fois la forme du pion apprise sur ses premiers diagrammes, avec le
+contexte par défaut et le sens de jeu proposés ; chaque entrée y reste provisoire
+(``document.partial.provisional``) : les chiffres du document, la place des pips,
+la couleur des pions, le sens de jeu et le contexte s'apprennent sur tous ses
+diagrammes et peuvent encore la changer. Une entrée provisoire n'entre en base
+que sur un verdict. Un verdict porte sur le diagramme : la position acceptée le
+suit dans le relevé final ; un contexte confirmé que la fin apprend autrement est
+à confirmer de nouveau. Le relevé final est celui d'une lecture sans ``--live``.
+
 .. _cli_document_complete:
 
 Quinze et quinze sans doute
