@@ -37,7 +37,7 @@ export function nearestVisible(i, visible) {
  * The decision under a pointer. With `visible`, a decision of a hidden player
  * gives the closest visible one, and `null` when none is visible.
  *
- * @param {MouseEvent} e a pointer event on the plot
+ * @param {{ clientX: number, currentTarget: { getBoundingClientRect: () => { left: number, width: number } } }} e a pointer event on the plot
  * @param {number} count decisions on the axis
  * @param {readonly number[]} [visible]
  * @returns {number | null}

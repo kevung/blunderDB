@@ -34,7 +34,7 @@ describe('WarningModal with choices — Enter', () => {
 
     test('on Cancel, cancels', async () => {
         const { container, onChoose, onClose } = mount();
-        const cancel = [...container.querySelectorAll('.modal-footer button')].find((b) => !b.dataset.testid);
+        const cancel = [...container.querySelectorAll('.modal-footer button')].find((b) => !(/** @type {HTMLElement} */ (b).dataset.testid));
         /** @type {HTMLElement} */ (must(cancel)).focus();
         await fireEvent.keyDown(must(cancel), { key: 'Enter' });
         expect(onClose).toHaveBeenCalledOnce();

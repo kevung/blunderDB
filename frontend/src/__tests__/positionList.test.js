@@ -11,15 +11,19 @@ import { describe, test, expect, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { createPositionList } from '../stores/positionList.js';
 
-const pos = (id) => ({ id, board: { bearoff: [id, id] } });
+const pos = (/** @type {number} */ id) => ({ id, board: { bearoff: [id, id] } });
 
+/**
+ * @param {Partial<Parameters<typeof createPositionList>[0]>} [options]
+ * @param {{ known?: Set<number> }} [extra]
+ */
 function makeList(options = {}, { known } = {}) {
-    const loader = vi.fn(async (ids) => ids.filter((id) => !known || known.has(id)).map(pos));
+    const loader = vi.fn(async (/** @type {number[]} */ ids) => ids.filter((/** @type {number} */ id) => !known || known.has(id)).map(pos));
     const list = createPositionList({ loader, ...options });
     return { list, loader };
 }
 
-const idsFrom = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const idsFrom = (/** @type {number} */ from, /** @type {number} */ to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe('list value and lookups', () => {
     test('starts empty and publishes { ids, length }', () => {

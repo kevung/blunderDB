@@ -73,7 +73,7 @@ describe('XGID contract corpus (GUI generateXGID / computePipCount vs Go DecodeX
 // X, so a position carrying `0` still re-encodes into an XGID that means what
 // it says: one point away, Crawford behind, so a live cube.
 describe('the post-Crawford sentinel re-encodes as a distance', () => {
-    const base = corpus.cases.find((c) => c.position.score[0] > 0 && c.position.score[1] > 0);
+    const base = corpus.cases.find((/** @type {{ position: { score: number[] } }} */ c) => c.position.score[0] > 0 && c.position.score[1] > 0);
 
     test('away [0, 5] is a 5-point match at 4-0, not at 5-0', () => {
         const position = structuredClone(base.position);

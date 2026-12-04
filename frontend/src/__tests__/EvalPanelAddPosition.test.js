@@ -68,6 +68,7 @@ const addButton = (container) => /** @type {HTMLButtonElement} */ (container.que
 // The board the Eval panel opens on the first time: the default bearoff,
 // fifteen top checkers borne off. Taken before any test runs, because leaving
 // the panel remembers the board it was left on (lastEvalBoard).
+/** @type {import('../stores/positionStore.js').PositionData} */
 let defaultBoard;
 beforeAll(async () => {
     statusBarModeStore.set('NORMAL');

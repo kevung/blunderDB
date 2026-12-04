@@ -30,9 +30,9 @@ afterEach(() => {
     outside.remove();
 });
 
-function tab(target, shiftKey = false) {
+function tab(/** @type {Element | null} */ target, shiftKey = false) {
     const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
-    target.dispatchEvent(event);
+    must(target).dispatchEvent(event);
     return event;
 }
 
@@ -122,19 +122,19 @@ describe('Modal — closing', () => {
         const onclose = vi.fn();
         const { container, rerender } = render(ModalFixture, { props: { open: true, onclose } });
 
-        const click = async (el) => {
+        const click = async (/** @type {Element} */ el) => {
             await fireEvent.mouseDown(el);
             await fireEvent.mouseUp(el);
             await fireEvent.click(el);
         };
-        await click(container.querySelector('.modal-scroll'));
+        await click(must(container.querySelector('.modal-scroll')));
         expect(onclose).not.toHaveBeenCalled();
 
         await rerender({ open: true, onclose, closeOnOverlay: true });
-        await click(container.querySelector('.modal-box'));
-        await click(container.querySelector('#first'));
+        await click(must(container.querySelector('.modal-box')));
+        await click(must(container.querySelector('#first')));
         expect(onclose).not.toHaveBeenCalled();
-        await click(container.querySelector('.modal-scroll'));
+        await click(must(container.querySelector('.modal-scroll')));
         expect(onclose).toHaveBeenCalledTimes(1);
     });
 

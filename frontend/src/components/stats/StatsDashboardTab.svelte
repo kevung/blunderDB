@@ -8,6 +8,8 @@
     import { fmtMwc7, fmtMwc7Interval, mwc7Tooltip } from '../../utils/mwc7.js';
     import { fmtPRInterval } from '../../utils/interval.js';
     import StatsStudyPlan from './StatsStudyPlan.svelte';
+    import StatsCategories from './StatsCategories.svelte';
+    import StatsCategoryGoal from './StatsCategoryGoal.svelte';
     import StatsStudyEffect from './StatsStudyEffect.svelte';
     import StatsBiases from './StatsBiases.svelte';
     import EmptyState from '../panels/EmptyState.svelte';
@@ -18,13 +20,13 @@
     const ROLLING_NS = [5, 10, 50, 100, 250, 500, 1000];
 
     /** Format a PR value (millipoint → display). Returns '—' for unavailable. */
-    function fmtPR(val) {
+    function fmtPR(/** @type {number | null | undefined} */ val) {
         if (val == null || isNaN(val)) return '—';
         return val.toFixed(2);
     }
 
     /** Format a MWC cumulative loss. Returns '—' for unavailable. */
-    function fmtMWC(val) {
+    function fmtMWC(/** @type {number | null | undefined} */ val) {
         if (val == null || isNaN(val)) return '—';
         return (val * 100).toFixed(2) + '%';
     }
@@ -44,7 +46,7 @@
     }
 
     /** Return the display value for a main card based on current metric. */
-    function cardValue(kind) {
+    function cardValue(/** @type {string} */ kind) {
         if (!result) return '—';
         if (metric === 'pr') {
             if (kind === 'all') return fmtPR(result.PRGlobal);
@@ -86,7 +88,7 @@
     }
 
     /** Format an error from a blunder entry. */
-    function fmtBlunderError(entry) {
+    function fmtBlunderError(/** @type {import("../../../wailsjs/go/models").database.BlunderEntry} */ entry) {
         if (metric === 'mwc' && entry.MWCLoss > 0) return (entry.MWCLoss * 100).toFixed(2) + '%';
         if (entry.ErrorMP == null) return '—';
         return (entry.ErrorMP / 1000).toFixed(3);
@@ -102,7 +104,7 @@
         return result?.Totals?.NumDecisions ?? 0;
     }
 
-    async function openCard(kind) {
+    async function openCard(/** @type {string} */ kind) {
         const filter = drillDownFilter();
         await loadPositionsFromStatsSelection(filter, { Kind: kind, OnlyWithError: false });
     }
@@ -176,6 +178,9 @@
     <!-- ── Study plan: what to work on now (ADR-0077). First after the
          headline: it is the one block that ends in an action. ── -->
     <StatsStudyPlan />
+
+    <StatsCategoryGoal />
+    <StatsCategories />
 
     <!-- ── Top blunders ─────────────────────────────────────────── -->
     {#if result.TopBlunders && result.TopBlunders.length > 0}

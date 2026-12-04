@@ -10,12 +10,12 @@ import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
 const calls = {
-    SetSkipDuplicates: vi.fn(() => Promise.resolve()),
-    ListAliases: vi.fn(() => Promise.resolve([])),
-    SetAlias: vi.fn(() => Promise.resolve()),
-    RemoveAlias: vi.fn(() => Promise.resolve(true)),
-    SuggestAliases: vi.fn(() => Promise.resolve([{ canonical: 'Alice', aliases: ['alice'] }])),
-    FindDuplicateMatches: vi.fn(() =>
+    SetSkipDuplicates: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    ListAliases: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {{ alias: string, canonical: string }[]} */ ([]))),
+    SetAlias: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    RemoveAlias: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(true)),
+    SuggestAliases: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([{ canonical: 'Alice', aliases: ['alice'] }])),
+    FindDuplicateMatches: vi.fn((/** @type {unknown[]} */ ..._args) =>
         Promise.resolve([
             {
                 kind: 'same_dice',
@@ -43,12 +43,12 @@ const calls = {
     )
 };
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SetSkipDuplicates: (/** @type {any[]} */ ...a) => calls.SetSkipDuplicates(...a),
-    ListAliases: (/** @type {any[]} */ ...a) => calls.ListAliases(...a),
-    SetAlias: (/** @type {any[]} */ ...a) => calls.SetAlias(...a),
-    RemoveAlias: (/** @type {any[]} */ ...a) => calls.RemoveAlias(...a),
-    SuggestAliases: (/** @type {any[]} */ ...a) => calls.SuggestAliases(...a),
-    FindDuplicateMatches: (/** @type {any[]} */ ...a) => calls.FindDuplicateMatches(...a)
+    SetSkipDuplicates: (/** @type {unknown[]} */ ...a) => calls.SetSkipDuplicates(...a),
+    ListAliases: (/** @type {unknown[]} */ ...a) => calls.ListAliases(...a),
+    SetAlias: (/** @type {unknown[]} */ ...a) => calls.SetAlias(...a),
+    RemoveAlias: (/** @type {unknown[]} */ ...a) => calls.RemoveAlias(...a),
+    SuggestAliases: (/** @type {unknown[]} */ ...a) => calls.SuggestAliases(...a),
+    FindDuplicateMatches: (/** @type {unknown[]} */ ...a) => calls.FindDuplicateMatches(...a)
 }));
 
 import CorpusSettings from '../components/CorpusSettings.svelte';

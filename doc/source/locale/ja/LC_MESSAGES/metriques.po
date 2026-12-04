@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 01:42+0100\n"
+"POT-Creation-Date: 2026-12-04 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1052,10 +1052,107 @@ msgid "**XG et gnuBG.** Ni l'un ni l'autre ne propose de plan d'étude."
 msgstr "**XG と gnuBG。** どちらも学習プランを提供しません。"
 
 #: ../../source/metriques.rst:541
+msgid "Catégories mesurables"
+msgstr "測定可能なカテゴリ"
+
+#: ../../source/metriques.rst:543
+msgid ""
+"**La question.** Dans quel genre de position est-ce que je perds, par "
+"rapport à mon propre niveau ? Les plans de jeu nommés se trompent "
+"souvent, et la catégorie résiduelle « contact » réunit les trois quarts "
+"des erreurs sans rien en dire. Les catégories mesurables découpent le jeu"
+" par des critères lus sur le plateau, exacts par construction. Les écrans"
+" : :ref:`categories_mesurables`."
+msgstr ""
+"**問い。**\\ "
+"自分の水準と比べて、どんなポジションで失点しているか。名前付きのゲームプランはしばしば外れ、残余の「コンタクト」カテゴリはエラーの 4 分の 3 "
+"を含みながら何も教えてくれません。測定可能なカテゴリは、盤面から読み取る基準でゲームを分け、構成上正確です。画面：:ref:`categories_mesurables`。"
+
+#: ../../source/metriques.rst:549
+msgid ""
+"**Ce qui compte.** Les décisions comptées du PR (voir "
+":ref:`metrique_pr`). Une erreur est une décision qui coûte au moins le "
+"seuil d'erreur de la bibliothèque."
+msgstr ""
+"**対象。**\\ PRで数える判断（:ref:`metrique_pr` "
+"を参照）。エラーとは、ライブラリのエラーしきい値以上のコストがかかる判断です。"
+
+#: ../../source/metriques.rst:553
+msgid ""
+"**Définition.** Une décision prend une structure (ouverture, course, "
+"sortie, vous sur la barre, l'adversaire sur la barre, puis ancres tenues "
+"0, 1 ou ≥ 2 × ancres subies 0 ou ≥ 1, testées dans cet ordre) et une "
+"tranche d'écart de pips (≥ 20 d'avance, 6 à 19, ±5, 6 à 19 de retard, ≥ "
+"20). Une erreur prend en plus son thème. Une famille croise structure, "
+"nature de décision et thème."
+msgstr ""
+"**定義。**\\ 判断には構造（オープニング、レース、ベアオフ、自分がバー、相手がバー、続いて保持アンカー 0、1、2 以上 × 受けるアンカー"
+" 0、1 以上、この順に判定）とピップ差の区分（20 以上リード、6〜19、±5、6〜19 ビハインド、20 "
+"以上）が付きます。エラーにはさらにテーマが付きます。ファミリーは、構造、判断の種類、テーマの組み合わせです。"
+
+#: ../../source/metriques.rst:559
+msgid ""
+"**Formules.** Avec *N* les décisions du filtre, *n* celles de la "
+"structure d'une famille et *S* la somme de ses erreurs en millièmes de "
+"point :"
+msgstr "**式。**\\ *N* をフィルタの判断数、*n* をファミリーの構造の判断数、*S* をそのエラーの合計（千分の一ポイント）とすると："
+
+#: ../../source/metriques.rst:562
+msgid "PR de la famille = 500 × *S* / 1000 / *n* ;"
+msgstr "ファミリーのPR = 500 × *S* / 1000 / *n*；"
+
+#: ../../source/metriques.rst:563
+#, no-python-format
+msgid ""
+"PR en jeu = 500 × *S* / 1000 / *N*, qui s'additionne jusqu'au PR du "
+"filtre ; son intervalle à 95 % est 1,96 fois l'écart type de la moyenne ;"
+msgstr "寄与PR = 500 × *S* / 1000 / *N*。合計はフィルタのPRになります。95 % 区間は平均の標準偏差の 1.96 倍です。"
+
+#: ../../source/metriques.rst:565
+msgid ""
+"écart = (PR de la famille − PR de la base × *r*) × *n* / *N*, où *r* est "
+"le PR du joueur sur le PR de la base. L'unité est le point de PR total."
+msgstr ""
+"超過 = (ファミリーのPR − データベースのPR × *r*) × *n* / *N*。*r* "
+"はプレイヤーのPR対データベースのPRの比です。単位は全体PRのポイントです。"
+
+#: ../../source/metriques.rst:568
+msgid ""
+"**Lecture.** Un écart positif dit que vous perdez là plus que la base à "
+"votre niveau : c'est une faiblesse relative, à viser. Un écart négatif "
+"est une force."
+msgstr "**読み方。**\\ 超過が正なら、あなたの水準のデータベースよりそこで多く失っています。相対的な弱点で、狙うべき対象です。超過が負なら強みです。"
+
+#: ../../source/metriques.rst:571
+#, no-python-format
+msgid ""
+"**Précision.** Un critère lu sur le plateau est exact. Un thème porte la "
+"part de 15 positions jugées qu'il nomme bien, les douteuses comptées "
+"justes : « gammon sous-estimé » 80 %, « trop de blots » et « point non "
+"fait » et « trop passif » 100 %. Une famille sous 85 % ou sous 5 erreurs "
+"est masquée."
+msgstr ""
+"**精度。**\\ 盤面から読み取る基準は正確です。テーマには、正しく名付けた 15 "
+"件の判定済みポジションの割合が付きます（疑わしいものは正解として数えます）：「ギャモンの過小評価」80 "
+"%、「ブロットが多すぎる」「ポイントを作らなかった」「消極的すぎる」は 100 %。85 % 未満、またはエラー 5 "
+"件未満のファミリーは非表示です。"
+
+#: ../../source/metriques.rst:576
+msgid ""
+"**Limites.** La référence est la base entière ; elle se garde en cache et"
+" se recalcule quand le nombre de gaffes ou les dernières décisions "
+"changent. Une précision mesurée sur 15 positions a une marge large. XG et"
+" gnubg n'ont pas d'équivalent : ils classent par phase ou par type de "
+"coup, pas par structure."
+msgstr ""
+"**限界。**\\ 基準はデータベース全体です。キャッシュされ、ブランダー数や最新の判断が変わると再計算されます。15 "
+"件のポジションで測った精度には大きな誤差幅があります。XG と gnubg に同等の機能はなく、構造ではなくフェーズや手の種類で分類します。"
+
+#: ../../source/metriques.rst:584
 msgid "Positions de référence"
 msgstr "基準局面"
 
-#: ../../source/metriques.rst:543
+#: ../../source/metriques.rst:586
 msgid ""
 "**La question.** Quelles positions mettre dans une collection pour "
 "travailler le plan ? Les dix pires erreurs donnent souvent dix variantes "
@@ -1068,7 +1165,7 @@ msgstr ""
 "の変形になります。良い基準局面は、あなたの回避可能な誤りの多くの中心にあり、明確な教訓を持ち、まだ学習されていないものです。画面：:ref:`基準局面"
 " <positions_reference>`。"
 
-#: ../../source/metriques.rst:549
+#: ../../source/metriques.rst:592
 msgid ""
 "**Définition.** Les candidates sont les erreurs chiffrées et thématisées "
 "du filtre, réunies par position ; l'excès d'une position est la somme des"
@@ -1080,11 +1177,11 @@ msgstr ""
 "の合計です。同じファミリー（キューブでは同じスコアも）の 2 つの候補は、輸送距離で ρ = 12 チェッカーステップ以内にあるとき\\ "
 "**近傍**\\ です（ダイスの 1 振りは 8 から 16 に相当します）。"
 
-#: ../../source/metriques.rst:555
+#: ../../source/metriques.rst:598
 msgid "**La formule.** Le gain d'une candidate p est"
 msgstr "**式。** 候補 p のゲインは"
 
-#: ../../source/metriques.rst:557
+#: ../../source/metriques.rst:600
 msgid ""
 "G(p) = c(p) \\times \\sum_{q \\,\\in\\, \\text{voisinage}(p),\\ q\\ "
 "\\text{non couverte}} \\text{excès}(q)"
@@ -1092,7 +1189,7 @@ msgstr ""
 "G(p) = c(p) \\times \\sum_{q \\,\\in\\, \\text{voisinage}(p),\\ q\\ "
 "\\text{non couverte}} \\text{excès}(q)"
 
-#: ../../source/metriques.rst:561
+#: ../../source/metriques.rst:604
 msgid ""
 "en fraction de MWC : la représentativité, la fréquence et le coût "
 "évitable en une seule quantité. c(p) part de 1 et est multiplié par ½ si "
@@ -1107,7 +1204,7 @@ msgstr ""
 "（別のキューブ解析の深さまたはロールアウトで異なる判定になる）なら ½ 倍します。両方が重なると ¼ "
 "です。確認するロールアウトは何も引き上げません。ゲインが同じときの順位決めに使います。"
 
-#: ../../source/metriques.rst:569
+#: ../../source/metriques.rst:612
 msgid ""
 "**Sélection.** Gloutonne par gain marginal : chaque position retenue "
 "couvre ses voisines, qui ne rapportent plus rien aux suivantes, et ses "
@@ -1119,11 +1216,11 @@ msgstr ""
 "限界ゲインによる貪欲法です。選ばれた各局面は近傍をカバーし、近傍は後続の局面には何ももたらさなくなります。ほぼ重複する局面は、ファミリーの外でも除外されます。すでに扱った局面（コメント、Anki"
 " カード、コレクション、「学習済み」マーク）は提案されず、すでに選ばれたものとして数えます。"
 
-#: ../../source/metriques.rst:575
+#: ../../source/metriques.rst:618
 msgid "**Unité.** Le MWC couvert, en pourcentage."
 msgstr "**単位。** カバーした MWC。パーセンテージ。"
 
-#: ../../source/metriques.rst:577
+#: ../../source/metriques.rst:620
 msgid ""
 "**Limites.** Le rayon et les facteurs sont fixés, pas appris. La distance"
 " de transport compare des structures de pions, pas des idées : deux "
@@ -1133,16 +1230,16 @@ msgstr ""
 "半径と係数は固定されており、学習されたものではありません。輸送距離は考え方ではなくチェッカー構造を比較します。同じ教訓でも構造が離れた 2 "
 "つの局面は互いをカバーしません。"
 
-#: ../../source/metriques.rst:581 ../../source/metriques.rst:623
-#: ../../source/metriques.rst:704
+#: ../../source/metriques.rst:624 ../../source/metriques.rst:666
+#: ../../source/metriques.rst:747
 msgid "**XG et gnuBG.** Pas d'équivalent."
 msgstr "**XG と gnuBG。** 同等のものはありません。"
 
-#: ../../source/metriques.rst:587
+#: ../../source/metriques.rst:630
 msgid "Avant/après l'étude"
 msgstr "学習の前後"
 
-#: ../../source/metriques.rst:589
+#: ../../source/metriques.rst:632
 msgid ""
 "**La question.** Ce que j'ai travaillé me coûte-t-il moins en match réel "
 "? Sans mesure, l'étude se juge à l'impression ; une famille qui ne bouge "
@@ -1152,7 +1249,7 @@ msgstr ""
 "**問い。** "
 "取り組んだことは、実戦で私のコストを減らしたか。測定がなければ、学習は印象で判断されます。努力しても動かないファミリーは、方法を変える必要があることを示します。画面：:ref:`avant_apres_etude`。"
 
-#: ../../source/metriques.rst:594
+#: ../../source/metriques.rst:637
 msgid ""
 "**Définition.** Chaque famille thématisée du filtre est mesurée, celles "
 "du plan comme celles « à confirmer ». Une famille est **étudiée** au jour"
@@ -1168,7 +1265,7 @@ msgstr ""
 "の復習、クイズへの回答が該当します。カードの作成や局面のコレクションへの整理は該当しません。\\ *前*\\ "
 "ウィンドウは、その日より厳密に前の日付のマッチ、\\ *後*\\ は厳密に後のマッチで、当日と日付のないマッチは除外されます。"
 
-#: ../../source/metriques.rst:602
+#: ../../source/metriques.rst:645
 msgid ""
 "**La formule.** Dans chaque fenêtre, le taux de perte r = Σℓ / N : ℓ les "
 "pertes des erreurs de la famille, N les décisions comptées en match du "
@@ -1178,7 +1275,7 @@ msgstr ""
 "**式。** 各窓で、損失率 r = Σℓ / N。ℓ はファミリーの誤りの損失、N "
 "は同じゲームプランかつ同じ種類のマッチでカウントされた判断です（テーマは誤りにしか存在しません）。ゲインとその区間："
 
-#: ../../source/metriques.rst:607
+#: ../../source/metriques.rst:650
 msgid ""
 "\\Delta = r_\\text{avant} - r_\\text{après}, \\qquad\n"
 "\\Delta \\pm 1{,}96 \\sqrt{\\frac{\\sum "
@@ -1190,7 +1287,7 @@ msgstr ""
 "\\ell^2_\\text{avant}}{N^2_\\text{avant}}\n"
 "+ \\frac{\\sum \\ell^2_\\text{après}}{N^2_\\text{après}}}"
 
-#: ../../source/metriques.rst:613
+#: ../../source/metriques.rst:656
 msgid ""
 "**Verdict.** Au moins **30 décisions** dans chaque fenêtre, sinon « "
 "insuffisant ». « En progrès » si la borne basse de Δ est positive, « en "
@@ -1199,11 +1296,11 @@ msgstr ""
 "**判定。** 各窓に少なくとも **30 判断**。なければ「不十分」です。Δ "
 "の下限が正なら「改善」、上限が負なら「悪化」、それ以外は「不確定」です。"
 
-#: ../../source/metriques.rst:617
+#: ../../source/metriques.rst:660
 msgid "**Unité.** Points de MWC pour 100 décisions."
 msgstr "**単位。** 100 判断あたりの MWC ポイント。"
 
-#: ../../source/metriques.rst:619
+#: ../../source/metriques.rst:662
 msgid ""
 "**Limites.** Un changement, pas un effet. Une famille est étudiée *parce "
 "qu'elle* coûtait : la régression vers la moyenne gonfle le gain. Rien ne "
@@ -1212,11 +1309,11 @@ msgstr ""
 "**限界。** "
 "変化であって効果ではありません。ファミリーはコストがかかったから学習されます。平均への回帰がゲインを膨らませます。相手、フォーマット、ダイスは何も統制されません。"
 
-#: ../../source/metriques.rst:629
+#: ../../source/metriques.rst:672
 msgid "Biais signés"
 msgstr "符号付きバイアス"
 
-#: ../../source/metriques.rst:631
+#: ../../source/metriques.rst:674
 msgid ""
 "**La question.** Dans quel sens est-ce que je me trompe ? « Vous prenez "
 "trop » se corrige mieux qu'un PR : la règle à revoir est nommée. Les "
@@ -1225,7 +1322,7 @@ msgstr ""
 "**問い。** 私はどちらの方向に間違えているか。「テイクしすぎ」は PR "
 "より修正しやすい指摘です。見直すべき規則に名前が付くからです。画面：:ref:`biais_signes`。"
 
-#: ../../source/metriques.rst:635
+#: ../../source/metriques.rst:678
 msgid ""
 "**La formule.** Chaque décision comptée porte x = +1 (erreur par excès "
 "d'audace), −1 (par excès de prudence) ou 0. Avec P et M les deux comptes "
@@ -1234,7 +1331,7 @@ msgstr ""
 "**式。** カウントされた各判断は x = +1（強気すぎる誤り）、−1（慎重すぎる誤り）、または 0 を持ちます。N 判断における 2 "
 "つのカウントを P と M とすると："
 
-#: ../../source/metriques.rst:639
+#: ../../source/metriques.rst:682
 msgid ""
 "B = \\frac{P - M}{N}, \\qquad\n"
 "B \\pm 1{,}96 \\sqrt{\\frac{(P + M)/N - B^2}{N}}"
@@ -1242,7 +1339,7 @@ msgstr ""
 "B = \\frac{P - M}{N}, \\qquad\n"
 "B \\pm 1{,}96 \\sqrt{\\frac{(P + M)/N - B^2}{N}}"
 
-#: ../../source/metriques.rst:644
+#: ../../source/metriques.rst:687
 msgid ""
 "Au moins **20 décisions** ; « trop » si la borne basse est positive, « "
 "pas assez » si la borne haute est négative, « équilibré » sinon. Le coût "
@@ -1252,7 +1349,7 @@ msgstr ""
 "少なくとも **20 判断**。下限が正なら「多すぎ」、上限が負なら「足りない」、それ以外は「均衡」です。P と M のコスト (mpt) "
 "がカウントに添えられます。符号とコストは、そのマッチで指した手のものです。"
 
-#: ../../source/metriques.rst:649
+#: ../../source/metriques.rst:692
 msgid ""
 "**Prise / refus** : sur les réponses au videau ; P = prises fautives, M ="
 " refus fautifs. B est exactement votre taux de prise moins celui du bot "
@@ -1261,7 +1358,7 @@ msgstr ""
 "**テイク / パス**：キューブへの応答について。P = 誤ったテイク、M = 誤ったパス。B "
 "は、同じ局面での自分のテイク率からボットのテイク率を引いた値そのものです。"
 
-#: ../../source/metriques.rst:652
+#: ../../source/metriques.rst:695
 msgid ""
 "**Doubles** : sur les décisions de videau du porteur comptées au PR ; P ="
 " doubles prématurés (pas de double, ou trop bon), M = doubles manqués. Le"
@@ -1272,7 +1369,7 @@ msgstr ""
 "逃したダブル。バイアスはスコアのセルごと（自分の残り点数、相手の残り点数。ポスト・クロフォードは 1 "
 "として扱う。マネーゲームは別）にも示されます。"
 
-#: ../../source/metriques.rst:656
+#: ../../source/metriques.rst:699
 msgid ""
 "**Blots** : sur les coups de pions avec contact ; x est le signe de (vos "
 "blots après le coup joué − vos blots après le meilleur coup). Un coup est"
@@ -1282,11 +1379,11 @@ msgstr ""
 "**ブロット**：接触のあるチェッカー移動について。x は（指した手の後の自分のブロット数 − "
 "最善手の後の自分のブロット数）の符号です。手は残す盤面で識別します。見つからない手はカウントから外れ、その割合が表示されます。"
 
-#: ../../source/metriques.rst:661
+#: ../../source/metriques.rst:704
 msgid "**Unité.** Une différence de proportions, sans unité."
 msgstr "**単位。** 割合の差。単位なし。"
 
-#: ../../source/metriques.rst:663
+#: ../../source/metriques.rst:706
 msgid ""
 "**Limites.** La plupart des cases de score restent muettes : c'est la "
 "réponse honnête. Le biais des blots compte les blots sans peser leur "
@@ -1295,7 +1392,7 @@ msgstr ""
 "**限界。** "
 "スコアのセルの大半は沈黙したままです。それが誠実な答えです。ブロットのバイアスは、露出度を考慮せずにブロットを数え、除外された手は中立な抽出ではありません。"
 
-#: ../../source/metriques.rst:667
+#: ../../source/metriques.rst:710
 msgid ""
 "**XG et gnuBG.** Pas d'équivalent ; XG et gnuBG comptent les erreurs de "
 "videau par type (double manqué, prise fautive…) sans intervalle ni "
@@ -1304,11 +1401,11 @@ msgstr ""
 "**XG と gnuBG。** 同等のものはありません。XG と gnuBG "
 "はキューブの誤りをタイプ別（逃したダブル、誤ったテイクなど）に数えますが、区間も判定もありません。"
 
-#: ../../source/metriques.rst:674
+#: ../../source/metriques.rst:717
 msgid "Bilan du tournoi"
 msgstr "トーナメントの総括"
 
-#: ../../source/metriques.rst:676
+#: ../../source/metriques.rst:719
 msgid ""
 "**La question.** Ai-je joué à mon niveau, et sinon, où cela a-t-il cédé :"
 " les dernières rondes, les longues fins de match, les scores où un point "
@@ -1318,7 +1415,7 @@ msgstr ""
 "**問い。** 自分のレベルでプレイできたか。そうでなければ、どこで崩れたか。最終ラウンドか、長いマッチ終盤か、1 "
 "点が勝負を決めるスコアか、時計か。画面：:ref:`トーナメントの総括 <bilan_tournoi>`。"
 
-#: ../../source/metriques.rst:680
+#: ../../source/metriques.rst:723
 msgid ""
 "**Définition.** Le joueur est par défaut le joueur principal s'il a joué "
 "dans le tournoi, sinon le plus présent dans ses matchs. Le **niveau "
@@ -1334,7 +1431,7 @@ msgstr ""
 "のポイントマッチでのプレイヤーで、トーナメントのマッチは除きます。**5 マッチ**\\ 以上が必要です。トーナメントと通常のレベルにはそれぞれ "
 "PR と L₇ があり、マッチによる区間 (:ref:`metrique_intervalles`) が付きます。"
 
-#: ../../source/metriques.rst:687
+#: ../../source/metriques.rst:730
 msgid ""
 "**La formule.** Δ = tournoi − habituel, d'écart-type √(σₜ² + σₕ²), chaque"
 " σ lu sur la demi-largeur haute de son intervalle. « Moins bien » si la "
@@ -1347,7 +1444,7 @@ msgstr ""
 "の下限が正なら「悪い」、上限が負なら「良い」、それ以外は「いつもどおり」です。判定には区間と、両側それぞれ少なくとも **20 判断**\\ "
 "が必要です。なければ「不十分」で、数値は表示されます。"
 
-#: ../../source/metriques.rst:693
+#: ../../source/metriques.rst:736
 msgid ""
 "**Ventilations**, en PR : par ronde, chaque match face au PR habituel "
 "global ; puis, chaque case face à la même case du niveau habituel, par "
@@ -1361,7 +1458,7 @@ msgstr ""
 "手ごとの区間:疲労)、スコア別(DMP、クロフォードゲーム、ポストクロフォード、その他)、ペース別(マッチでのあなたの所要時間の中央値の前後)に分けます。トーナメントに限定した学習プランのファミリーは最大"
 " 3 つです。"
 
-#: ../../source/metriques.rst:699
+#: ../../source/metriques.rst:742
 msgid ""
 "**Limites.** Un tournoi de trois matchs ne dit presque jamais « moins "
 "bien » : c'est voulu. Les deux côtés sont traités comme indépendants, ce "
@@ -1372,12 +1469,12 @@ msgstr ""
 "**限界。** 3 "
 "マッチのトーナメントが「悪い」と言うことはほとんどありません。意図したものです。両側は独立として扱われ、それが区間を広げます。規則は慎重です。時計の持ち時間は手ごとには記録されないため、残り時間によるプレッシャーは測れません。"
 
-#: ../../source/metriques.rst:709
+#: ../../source/metriques.rst:752
 #, no-python-format
 msgid "Livre d'ouverture : écart, IC 95 % et égalité"
 msgstr "オープニングブック：差、95 % 信頼区間、同等"
 
-#: ../../source/metriques.rst:711
+#: ../../source/metriques.rst:754
 msgid ""
 "**La question.** À ce score, quel coup jouer avec ce jet d'ouverture, et "
 "quelle réponse ? Et mon coup est-il vraiment moins bon, ou seulement "
@@ -1391,7 +1488,7 @@ msgstr ""
 " :ref:`トレーニングパネル <panneau_entrainement>` の練習\\ *オープニング*\\ "
 "です。スコアが最初の手をどう動かすかを学ぶためのもので、マネーゲームの表では学べません。"
 
-#: ../../source/metriques.rst:717
+#: ../../source/metriques.rst:760
 msgid ""
 "**Définition.** Le livre range, pour chaque position et chaque score, les"
 " meilleurs candidats d'un rollout cubeful de blunderDB, avec leur équité "
@@ -1406,7 +1503,7 @@ msgstr ""
 "**スコアで正規化したエクイティ**\\ （±1 = "
 "センターのキューブ、マネーゲームではポイント）で表します。ロールアウトのキューブモデルは二つの手に同じように影響するため、ブックは差だけを示し、絶対的なエクイティは示しません。"
 
-#: ../../source/metriques.rst:725
+#: ../../source/metriques.rst:768
 msgid ""
 "**La formule.** σ(écart) = √(σ²meilleur + σ²coup), les deux estimations "
 "prises indépendantes ; l'**IC 95 %** de l'écart est ± 1,96·σ(écart). Un "
@@ -1420,7 +1517,7 @@ msgstr ""
 "は、打ち切りロールアウトの完全な 2 "
 "プライのロールアウトに対して測定された偏りです。最善手は自分自身と同等です。判断として数えるのは、打った各手で、オープニングと返しは別々です。"
 
-#: ../../source/metriques.rst:732
+#: ../../source/metriques.rst:775
 msgid ""
 "**Comment le lire.** « À égalité » n'affirme pas que deux coups se valent"
 " ; il dit que le livre ne peut pas les départager — tout coup du groupe "
@@ -1430,7 +1527,7 @@ msgstr ""
 "**読み方。** "
 "「同等」は二つの手が等価だと主張するものではありません。ブックが両者を区別できないという意味であり、上位グループのどの手も良い返しです。信頼区間を超える差は、本当の差です。"
 
-#: ../../source/metriques.rst:736
+#: ../../source/metriques.rst:779
 msgid ""
 "**Incertitude et limites.** Les dés communs du rollout corrèlent "
 "positivement les deux estimations : les supposer indépendantes surestime "
@@ -1445,7 +1542,7 @@ msgstr ""
 "を過大評価するので、このルールは慎重な側に倒れます。高速設定（対局数が少ない、打ち切りロールアウト）で計算したブックは σ "
 "が大きくなり、上位グループは自然に広がります。画面は分析の下に対局数と設定を表示します。ブックの候補にない手は、数値の差なしで誤りと数えます。ブックはグリッドにあるスコアのみを対象とします。"
 
-#: ../../source/metriques.rst:744
+#: ../../source/metriques.rst:787
 msgid ""
 "**XG et gnuBG.** Les tables d'ouverture publiées (bkgm.com) sont des "
 "rollouts d'argent ; XG et gnuBG roulent une position à la demande mais ne"

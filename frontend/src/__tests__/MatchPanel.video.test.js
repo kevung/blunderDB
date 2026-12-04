@@ -7,6 +7,7 @@
  * nothing changes on screen.
  */
 
+import { setMatchContext } from './helpers/matchContext.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
@@ -56,7 +57,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { ListMatches, SetMatchVideoSource } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 import VideoStageHarness from './fixtures/VideoStageHarness.svelte';
@@ -93,7 +94,7 @@ describe('MatchPanel — View in the video', () => {
     afterEach(() => {
         cleanup();
         lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 

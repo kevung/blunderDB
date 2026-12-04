@@ -14,7 +14,7 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOff: () => {}
 }));
 const commands = vi.hoisted(() => /** @type {string[]} */ ([]));
-vi.mock('../commandProcessor.js', () => ({ processCommand: (c) => commands.push(c) }));
+vi.mock('../commandProcessor.js', () => ({ processCommand: (/** @type {string} */ c) => commands.push(c) }));
 
 import { openSearchView, showPositionById, initMCPHost, MCP_WRITES_COALESCED_MS } from '../services/mcpHostService.js';
 import { viewStore } from '../stores/viewStore.js';

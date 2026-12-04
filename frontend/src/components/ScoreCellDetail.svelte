@@ -9,7 +9,7 @@
     function remember(key, value) {
         memory.delete(key);
         memory.set(key, value);
-        if (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value);
+        if (memory.size > MEMORY_MAX) memory.delete(/** @type {string} */ (memory.keys().next().value));
     }
 </script>
 

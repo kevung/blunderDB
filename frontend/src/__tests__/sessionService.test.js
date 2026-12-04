@@ -52,7 +52,7 @@ import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { groupSwitchingStore } from '../stores/groupActivityStore.js';
 
-const pos = (id) => ({ id, board: { points: [], bearoff: [0, 0] }, dice: [1, 2], score: [0, 0] });
+const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [0, 0] }, dice: [1, 2], score: [0, 0] });
 const library = [pos(1), pos(2), pos(3)];
 const searchBoard = { board: { points: [{ checkers: 2, color: 0 }] } };
 
@@ -96,7 +96,7 @@ describe('restoreSessionState', () => {
         expect(setStatusBarMessage).not.toHaveBeenCalled();
     });
 
-    const viewsOf = (view) => JSON.stringify({ nextViewId: 2, activeViewId: 1, views: [{ id: 1, name: '#1', positionIndex: 0, ...view }] });
+    const viewsOf = (/** @type {Record<string, unknown>} */ view) => JSON.stringify({ nextViewId: 2, activeViewId: 1, views: [{ id: 1, name: '#1', positionIndex: 0, ...view }] });
 
     test('session de recherche : la requête est rejouée, la position courante retrouvée par id', async () => {
         const payload = { searchText: 'p>10' };

@@ -10,12 +10,11 @@ export default defineConfig({
     globalSetup: './tests/e2e/global-setup.js',
     timeout: 10000,
     expect: { timeout: 2000 },
-    // CI runners are shared/noisy; retry a flaky run twice there instead of
-    // failing the whole job outright. Local runs stay retry-free so a real
-    // failure is never masked on a dev machine.
-    retries: process.env.CI ? 2 : 0,
-    // Unbounded parallelism on a shared CI runner is what made retries needed
-    // in the first place: cap at 2 workers there. A dev machine
+    // No retry anywhere: a retry turns an unstable test into a green one, and the suite is
+    // checked stable by repeated runs instead (--repeat-each).
+    retries: 0,
+    // Unbounded parallelism on a shared CI runner makes timing-sensitive tests fail:
+    // cap at 2 workers there. A dev machine
     // keeps Playwright's own default (CPU count / 2).
     workers: process.env.CI ? 2 : undefined,
     use: {

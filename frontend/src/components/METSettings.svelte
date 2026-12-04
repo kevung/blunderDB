@@ -7,7 +7,7 @@
 
     // The library's match equity table (ADR-0068): Kazaross-XG2 by default,
     // or a gnubg .xml imported here. Choosing one rewrites no analysis.
-    let tables = $state([]);
+    let tables = $state(/** @type {import('../../wailsjs/go/models').domain.MatchEquityTable[]} */ ([]));
     let busy = $state(false);
     let error = $state('');
     let notice = $state('');
@@ -25,7 +25,7 @@
 
     onMount(load);
 
-    async function onChoose(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
+    async function onChoose(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
         const id = Number(event.currentTarget.value);
         error = '';
         try {

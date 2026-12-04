@@ -14,7 +14,8 @@ vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() 
 
 import { statusBarTextStore, currentPositionIndexStore } from '../stores/uiStore.js';
 import { positionsStore } from '../stores/positionStore.js';
-import { analysisStore } from '../stores/analysisStore.js';
+import { analysisStore, emptyAnalysis } from '../stores/analysisStore.js';
+import { analysisOf } from './helpers/fixtures.js';
 import { tableData as metTable } from '../stores/metTable';
 import { takePoint2LiveTable } from '../stores/takePoint2LiveTable';
 import { gammonValue2Table } from '../stores/gammonValue2Table';
@@ -24,14 +25,14 @@ import { showDatesAndMetadata } from '../services/positionService.js';
 import { showDatesAndMetadata as direct } from '../services/metadataStatus.js';
 import { formatDateTime } from '../utils/format.js';
 
-function setPosition(score, cubeValue) {
+function setPosition(/** @type {number[]} */ score, /** @type {number} */ cubeValue) {
     positionsStore.set([{ id: 1, score, cube: { owner: -1, value: cubeValue } }]);
     currentPositionIndexStore.set(0);
 }
 
 beforeEach(() => {
     statusBarTextStore.set('');
-    analysisStore.set({ creationDate: '2026-09-01T10:00:00Z', lastModifiedDate: '2026-09-02T11:30:00Z' });
+    analysisStore.set(analysisOf({ creationDate: '2026-09-01T10:00:00Z', lastModifiedDate: '2026-09-02T11:30:00Z' }));
 });
 
 describe('showDatesAndMetadata', () => {
@@ -80,7 +81,7 @@ describe('showDatesAndMetadata', () => {
     });
 
     test('sans analyse datée : message « pas de base »', () => {
-        analysisStore.set({});
+        analysisStore.set(emptyAnalysis());
         setPosition([5, 5], 0);
         showDatesAndMetadata();
         expect(get(statusBarTextStore)).not.toContain('met:');

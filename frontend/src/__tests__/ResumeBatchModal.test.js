@@ -8,7 +8,7 @@ import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 
 const mocks = vi.hoisted(() => ({
     ListImportBatches: vi.fn(),
-    pickFilesToResumeFromFolder: vi.fn(() => Promise.resolve(['/d/a.xg'])),
+    pickFilesToResumeFromFolder: vi.fn(/** @type {() => Promise<string[] | null>} */ (() => Promise.resolve(['/d/a.xg']))),
     pickFilesToResume: vi.fn(() => Promise.resolve(['/d/b.xg'])),
     resumeImportBatch: vi.fn(() => Promise.resolve())
 }));

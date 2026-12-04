@@ -99,7 +99,10 @@ describe('h/l depuis tout état', () => {
 });
 
 /** Un document de `n` Actions, le Cursor en `cursor`, sans trou. */
-const doc = (/** @type {number} */ n, /** @type {number} */ cursor) => ({ cursor, actions: Array.from({ length: n }, () => ({ kind: 'checker' })) });
+const doc = (/** @type {number} */ n, /** @type {number} */ cursor) => ({
+    cursor,
+    actions: Array.from({ length: n }, () => /** @type {{ kind: string, inconsistencies?: { kind: string }[] }} */ ({ kind: 'checker' }))
+});
 
 describe('cursorCommands — le clic sur une cellule', () => {
     test('un clic lointain est un seul geste, quelle que soit la distance', () => {

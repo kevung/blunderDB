@@ -325,6 +325,59 @@ celles des trois familles de tête. Le plan suit le filtre du panneau : réglez
 le joueur pour obtenir *votre* plan. En ligne de commande :
 ``blunderdb stats plan`` (voir :ref:`cli_stats`).
 
+.. _categories_mesurables:
+
+Catégories mesurables
+^^^^^^^^^^^^^^^^^^^^^
+
+La carte **Catégories mesurables** classe vos décisions par des critères lus
+sur le plateau, chacun affiché en étiquette, puis par le thème de chaque
+erreur. Elle répond à « dans quel genre de position est-ce que je perds, par
+rapport à mon propre niveau ? ».
+
+* La **structure** est une partition, testée dans cet ordre : ouverture,
+  course, sortie, vous sur la barre, l'adversaire sur la barre, puis les
+  ancres que vous tenez dans le jan adverse (0, 1, 2 ou plus) croisées avec
+  celles que vous subissez dans le vôtre (0, 1 ou plus).
+* L'**écart de pips** est compté en pips absolus : avance de 20 ou plus,
+  avance de 6 à 19, écart de ±5, retard de 6 à 19, retard de 20 ou plus.
+* Le **thème** d'une erreur est celui des erreurs récurrentes ; une erreur
+  sans thème reste une ligne nommée par sa seule structure.
+
+Chaque étiquette porte un badge de **précision** : « exact » pour un critère lu
+sur le plateau, sinon la part de positions jugées que la règle nomme bien ; le
+survol donne la part de douteux, comptés justes. Une ligne est masquée quand
+son thème est juste moins de 85 % du temps ou qu'elle compte moins de
+5 erreurs ; « N masquées » les montre en grisé.
+
+Le bouton **Grouper par** choisit les lignes : structure × thème (par défaut),
+structure, phase, écart de pips ou thème. Les puces **Plan de jeu** restreignent
+la carte à un plan nommé, avec sa précision. Chaque ligne donne :
+
+* ses **erreurs** et ses **décisions**, deux nombres qui ouvrent leurs
+  positions ;
+* le **PR de la catégorie** (ses erreurs sur les décisions de sa structure) et
+  celui de la base au même endroit ;
+* le **PR en jeu** : la part de votre PR total qui s'y perd, avec son
+  intervalle à 95 % ; ces parts s'additionnent jusqu'à votre PR ;
+* l'**écart** : votre PR de la catégorie moins celui de la base multiplié par
+  votre PR sur celui de la base, ramené en points de votre PR total. Un écart
+  positif est une faiblesse relative, même quand vous jouez mieux que la base
+  partout.
+
+La carte **Objectif** au-dessus reprend la cible et l'échéance de l'onglet
+Progression : PR glissant sur vos 10 derniers matchs, tendance des 30 derniers
+en PR par semaine, projection à l'échéance et ligne de cible. Cocher **Viser**
+sur une ligne d'écart positif remplit la jauge de l'écart à combler.
+
+L'onglet **Ventilations** montre les mêmes décisions en matrice structure ×
+écart de pips, colorée par l'écart, le PR en jeu ou le PR de la case.
+
+La référence de la base se calcule une fois sur toutes ses décisions, en fond :
+le panneau montre déjà les lignes du joueur, avec une barre de progression, et
+la commande ``stats categories`` l'attend. Elle se garde ensuite dans la base
+comme un cache dérivé, jamais exporté ; elle se recalcule après un import.
+
 .. _avant_apres_etude:
 
 Avant/après l'étude

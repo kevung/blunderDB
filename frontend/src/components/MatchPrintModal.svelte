@@ -46,7 +46,7 @@
     }
 </script>
 
-<Modal {open} {onclose} size="small" label={$t('matchSheet.title')}>
+<Modal {open} onclose={() => onclose()} size="small" label={$t('matchSheet.title')}>
     <h2 class="print-title">{$t('matchSheet.title')}</h2>
     <div class="print-options" data-testid="match-print-options">
         {#each BOXES as box (box.key)}

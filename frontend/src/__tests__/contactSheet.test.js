@@ -20,14 +20,14 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { currentPositionIndexStore, statusBarModeStore, activeModal, MODAL } from '../stores/uiStore.js';
 import { must } from './helpers/must.js';
 
-function position(id) {
+function position(/** @type {number} */ id) {
     const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
     points[6] = { checkers: 5, color: 0 };
     points[19] = { checkers: 5, color: 1 };
     return { id, board: { points, bearoff: [10, 10] }, cube: { owner: -1, value: 0 }, dice: [3, 1], score: [-1, -1], player_on_roll: 0, decision_type: 0 };
 }
 
-const key = (k, extra = {}) => ({ key: k, ...extra });
+const key = (/** @type {string} */ k, extra = {}) => ({ key: k, ...extra });
 
 describe('pages et clavier', () => {
     test('découpe la liste en pages', () => {

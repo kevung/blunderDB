@@ -40,6 +40,7 @@ func (cli *CLI) runStats(args []string) error {
 // map, like handlers(), so the parity test can walk it.
 func (cli *CLI) statsHandlers() map[string]func([]string) error {
 	return map[string]func([]string) error{
+		"categories":  cli.runStatsCategories,
 		"contrast":    cli.runStatsContrast,
 		"h2h":         cli.runStatsH2H,
 		"ranking":     cli.runStatsRanking,
@@ -78,6 +79,7 @@ func (cli *CLI) printStatsUsage() {
 	fmt.Fprintln(cli.stdout(), "Statistics computed apart from `list --type stats`.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "Sub-commands:")
+	fmt.Fprintln(cli.stdout(), "  categories Decisions by structure, pip gap and theme, against the library at the player's level")
 	fmt.Fprintln(cli.stdout(), "  contrast   Positions two players both decided, one played well and the other did not")
 	fmt.Fprintln(cli.stdout(), "  h2h        Two players against each other: common matches, PR of each, record")
 	fmt.Fprintln(cli.stdout(), "  ranking    Players ranked by PR above a floor of counted decisions")

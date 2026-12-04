@@ -1,22 +1,25 @@
 import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 
-const countPositions = vi.fn(() => Promise.resolve(12));
+const countPositions = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(12));
 // The full-surface mock: StatusBar starts the background match-stats fill once a library is
 // loaded, and a binding missing from a partial mock would reject outside any test.
 vi.mock('../../wailsjs/go/database/Database.js', async () => {
     const { createDatabaseMock } = await import('../__mocks__/wails.js');
     return createDatabaseMock({
-        LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-        GetDatabaseStatsEstimate: vi.fn(() => Promise.resolve({ position_count: 10, match_count: 1, blunder_count: 340, approximate: [] })),
-        GetLibrarySettings: vi.fn(() => Promise.resolve({ errorThresholdMP: 80, blunderThresholdMP: 175 })),
+        LoadCommandHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+        GetDatabaseStatsEstimate: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve({ position_count: 10, match_count: 1, blunder_count: 340, approximate: [] })),
+        GetLibrarySettings: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve({ errorThresholdMP: 80, blunderThresholdMP: 175 })),
         CountPositionsByFilters: (/** @type {any[]} */ ...a) => countPositions(...a),
-        CountPositions: vi.fn(() => Promise.resolve(10)),
-        ListPositionIDs: vi.fn(() => Promise.resolve([]))
+        CountPositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(10)),
+        ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([]))
     });
 });
-vi.mock('../../wailsjs/go/gui/App.js', () => ({ ListJobs: vi.fn(() => Promise.resolve([])), JobCores: vi.fn(() => Promise.resolve(null)) }));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn(() => () => {}) }));
+vi.mock('../../wailsjs/go/gui/App.js', () => ({
+    ListJobs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    JobCores: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null))
+}));
+vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn((/** @type {unknown[]} */ ..._args) => () => {}) }));
 const processCommand = vi.fn();
 vi.mock('../commandProcessor.js', () => ({ processCommand: (/** @type {any[]} */ ...a) => processCommand(...a) }));
 

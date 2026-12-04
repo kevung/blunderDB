@@ -264,9 +264,11 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   dans le relevé, au compteur **À reprendre**, qui mène à la suivante à traiter ;
   un import ultérieur du même relevé n'ajoute que ce qui a été accepté depuis
   (``document import --partial``).
-* **Entrées complètes** : la case équivaut à ``--accept-complete``.
+* **Entrées complètes** : la case équivaut à ``--accept-complete`` ; son compte montre
+  ces entrées sur la planche.
 * **Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une fois les
-  défauts confirmés.
+  défauts confirmés. Son compte sélectionne les entrées concernées sur la planche,
+  comme le nombre d'entrées du résumé les montre toutes.
 * **Collection** : vide, elle prend le titre du document ; le champ propose les
   collections existantes.
 
@@ -283,7 +285,10 @@ pas ``--force``. La fenêtre s'ouvre dès le choix du fichier et nomme l'étape 
 cours (ouverture, examen du document, lecture, assemblage du relevé). Dès l'ouverture, une barre de
 progression compte les pages examinées : chaque page est d'abord parcourue à la recherche de diagrammes
 dessinés avec une police de plateau, puis, pour un livre scanné, lue depuis la première. Pendant la
-lecture, la barre indique la page lue sur le total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**, la
+lecture, la barre indique la page lue sur le total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé.
+Après la dernière page d'un livre scanné, l'assemblage du relevé apprend les chiffres du
+document et lit le contexte de chaque diagramme : la barre repart de zéro et donne son
+pourcentage, les diagrammes trouvés et le temps restant. **Annuler**, la
 fermeture et la touche Échap arrêtent la lecture ou l'import en cours. Une lecture
 arrêtée garde les entrées des pages déjà lues : l'assistant passe à la revue, marquée
 « ⏸ pages 1–5 / 14 » dans le résumé et sur la planche, et chaque entrée y est à
@@ -296,6 +301,11 @@ arrêté revient à la revue sans rien avoir écrit. La tâche figure aussi dans
 Le bilan donne le nombre de positions ajoutées et répétées ; c'est un lien qui ouvre la
 collection, et le focus est sur **Fermer**. Dans la liste d'une collection, la colonne
 **Source** donne la référence écrite par l'import (page et numéro du problème).
+
+Les pages déjà lues d'une lecture arrêtée restent dans un cache local, sous ``blunderDB``
+dans le dossier de cache de l'utilisateur, borné en taille : relire le même fichier les reprend
+au lieu de les relire, pour le même relevé qu'une lecture d'une traite, et ce cache s'efface
+à la fin d'une lecture menée à son terme.
 
 .. _panneau_metadata:
 

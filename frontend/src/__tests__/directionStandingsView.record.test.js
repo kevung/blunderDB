@@ -6,11 +6,12 @@ import { test, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 
 import StandingsView from '../components/direction/StandingsView.svelte';
+import { standingsViewOf } from './helpers/fixtures.js';
 
 afterEach(() => cleanup());
 
 test('chaque ligne porte victoires–défaites', () => {
-    const view = {
+    const view = standingsViewOf({
         finished: false,
         pool: 0,
         retained: 0,
@@ -25,7 +26,7 @@ test('chaque ligne porte victoires–défaites', () => {
                 ]
             }
         ]
-    };
+    });
     const { container } = render(StandingsView, { props: { view, running: 0 } });
     const cells = [...container.querySelectorAll('tbody td.record')].map((td) => td.textContent?.trim());
     expect(cells).toEqual(['4–1', '3–0']);

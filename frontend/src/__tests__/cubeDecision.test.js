@@ -24,7 +24,7 @@ const liveCube = {
     bestCubeAction: 'No Double'
 };
 
-const keys = (d) => d.options.map((o) => o.key);
+const keys = (/** @type {{ options: { key: string }[] }} */ d) => d.options.map((/** @type {{ key: string }} */ o) => o.key);
 
 describe('cubeDecision — shape', () => {
     test('always the three canonical options, in canonical order, whatever the source', () => {
@@ -121,7 +121,7 @@ describe('cubeDecision — verdict source', () => {
 });
 
 describe('cubeTurnability', () => {
-    const at = (score, owner, onRoll = 0) => cubeTurnability({ score, cube: { owner, value: 0 }, player_on_roll: onRoll });
+    const at = (/** @type {number[]} */ score, /** @type {number} */ owner, onRoll = 0) => cubeTurnability({ score, cube: { owner }, player_on_roll: onRoll });
 
     test('money play with a centred cube: nothing in the way', () => {
         expect(at([-1, -1], -1)).toBeNull();
@@ -177,7 +177,7 @@ describe('isMoneyPosition', () => {
 // sentinels — which is why it lives here, beside the two other functions that
 // read them, and is tested without a grid.
 describe('currentScoreCell', () => {
-    const at = (score, onRoll, len) => currentScoreCell({ score, player_on_roll: onRoll }, len);
+    const at = (/** @type {number[]} */ score, /** @type {number} */ onRoll, /** @type {number} */ len) => currentScoreCell({ score, player_on_roll: onRoll }, len);
 
     test('the cell is the away pair, rows held by the player on roll', () => {
         expect(at([4, 6], 0, 7)).toEqual({ awayOnRoll: 4, awayOpponent: 6 });

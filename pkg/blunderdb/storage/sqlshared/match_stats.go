@@ -170,7 +170,7 @@ func (s *StatsStore) computeMatchStatsRows(ctx context.Context, db Execer, scope
 	}
 
 	pTenant, pArgs := d.TenantFilter("p", scope)
-	analysed := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL`
+	analysed := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL`
 	where := analysed + ` AND ` + countedExpr(d)
 	whereArgs := append(append([]any{}, pArgs...), ids...)
 	// Every read names its tenant, not only through row-level security: a
@@ -812,4 +812,19 @@ func (s *StatsStore) MatchSeries(ctx context.Context, scope string, filter stora
 		return nil, err
 	}
 	return res.PerMatch, nil
+}
+
+// readConcurrency is implemented by an Execer that can say how many reads it
+// runs side by side.
+type readConcurrency interface {
+	ReadConcurrency() int
+}
+
+// ReadConcurrency is how many reads db runs side by side: a pool's
+// connections, one for a transaction or a handle that cannot say.
+func ReadConcurrency(db Execer) int {
+	if c, ok := db.(readConcurrency); ok {
+		return max(1, c.ReadConcurrency())
+	}
+	return 1
 }

@@ -17,6 +17,10 @@ import DirectionSettings from '../components/direction/DirectionSettings.svelte'
 afterEach(cleanup);
 
 /** @param {object[]} phases */
+/**
+ * @param {import('../stores/directionStore').PhaseConfig[]} phases
+ * @returns {import('../stores/directionStore').DirectionConfig}
+ */
 const configOf = (phases) => ({ name: 'Open', tables: { count: 8 }, phases });
 const q = (/** @type {Element} */ c, /** @type {string} */ id) => /** @type {HTMLInputElement | null} */ (c.querySelector(`[data-testid="${id}"]`));
 

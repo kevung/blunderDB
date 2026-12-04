@@ -35,7 +35,7 @@ describe('ExportDatabaseModal lessons', () => {
             lessonIDs: []
         };
         const onExport = vi.fn();
-        const { container, getByText } = render(ExportDatabaseModal, { visible: true, exportOptions: options, onExport });
+        const { container, getByText } = render(ExportDatabaseModal, { visible: true, exportOptions: options, onCancel: () => {}, onExport });
         const box = container.querySelector('#export-lessons');
         await waitFor(() => expect(/** @type {HTMLButtonElement | HTMLInputElement} */ (must(box)).disabled).toBe(false));
 

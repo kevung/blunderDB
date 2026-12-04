@@ -22,7 +22,7 @@
     // côté base (même réponse que `stats contrast` et le serveur), à la demande
     // seulement — elles rejouent chaque coup des deux joueurs.
     /** @type {any} */
-    let contrast = $state(null);
+    let contrast = $state(/** @type {import('../../../wailsjs/go/models').storage.PlayerContrast | null} */ (null));
     let contrastLoading = $state(false);
     let contrastError = $state('');
 
@@ -41,13 +41,13 @@
             contrast = await PlayerContrast(a.name, b.name, get(statsFilterStore));
         } catch (err) {
             contrast = null;
-            contrastError = /** @type {any} */ (err)?.message ?? String(err);
+            contrastError = err instanceof Error ? err.message : String(err);
         } finally {
             contrastLoading = false;
         }
     }
 
-    let contrastPositions = $derived(contrast?.positions ?? []);
+    let contrastPositions = $derived(/** @type {import('../../../wailsjs/go/models').storage.ContrastPosition[]} */ (contrast?.positions ?? []));
     let wellByA = $derived(contrastPositions.filter((p) => p.well_played === 'a').length);
     let wellByB = $derived(contrastPositions.length - wellByA);
 

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { setMatchContext } from './helpers/matchContext.js';
 import { get } from 'svelte/store';
 
 // PageUp / PageDown move by pageStepStore positions, clamp at the ends, and keep
@@ -9,14 +10,14 @@ vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() 
 vi.mock('../services/positionService.js', () => ({ showPosition: vi.fn(async () => {}) }));
 
 const { pagePosition } = await import('../services/positionNavigation.js');
-const { positionsStore, matchContextStore } = await import('../stores/positionStore.js');
+const { positionsStore } = await import('../stores/positionStore.js');
 const { currentPositionIndexStore, pageStepStore, pageStepSize, statusBarModeStore } = await import('../stores/uiStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
 
 beforeEach(() => {
     databasePathStore.set('/tmp/a.db');
     statusBarModeStore.set('NORMAL');
-    matchContextStore.set({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0 });
+    setMatchContext({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0 });
     pageStepStore.set(100);
     positionsStore.set(Array.from({ length: 250 }, (_, i) => ({ id: i + 1 })));
     currentPositionIndexStore.set(120);

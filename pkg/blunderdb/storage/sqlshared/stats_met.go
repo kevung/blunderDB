@@ -20,7 +20,7 @@ func currentMETExpr(d Dialect, scope string) (string, []any) {
 // m) was valued with the current table.
 func metComparableDecision(d Dialect, scope string) (string, []any) {
 	cur, args := currentMETExpr(d, scope)
-	return `(` + matchIsMoney + ` OR a.met_id IS NOT DISTINCT FROM ` + cur + `)`, args
+	return `(` + matchIsMoney + ` OR ` + d.AnalysisHolds("a", "p", func(a string) string { return a + `.met_id IS NOT DISTINCT FROM ` + cur }) + `)`, args
 }
 
 // metComparableMatch keeps a match (alias m) every analysis of which was

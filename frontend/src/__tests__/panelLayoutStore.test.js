@@ -2,9 +2,9 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
 const GetPanelPosition = vi.fn();
-const SavePanelPosition = vi.fn(() => Promise.resolve(undefined));
+const SavePanelPosition = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(undefined));
 const GetPanelWidth = vi.fn();
-const SavePanelWidth = vi.fn(() => Promise.resolve(undefined));
+const SavePanelWidth = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(undefined));
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetPanelPosition: (/** @type {any[]} */ ...args) => GetPanelPosition(...args),

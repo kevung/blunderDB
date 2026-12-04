@@ -61,7 +61,7 @@ const TWO = at('2-ply', [
 
 /** Answers the search the last Start* call started. @param {any} result @param {any} start */
 async function answer(result, start) {
-    const tag = start.mock.calls.at(-1)[4];
+    const tag = must(start.mock.calls.at(-1))[4];
     handlers['gammonnet-eval:done']({ ...result, metId: 0, tag });
     await tick();
 }

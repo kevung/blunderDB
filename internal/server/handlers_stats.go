@@ -133,6 +133,16 @@ func (s *Server) statsRoutes() []route {
 		{http.MethodPost, "/v1/stats.studyPlan", rpc(func(ctx context.Context, scope string, req statsComputeReq) (*storage.StudyPlan, error) {
 			return ss().StudyPlan(ctx, scope, req.Filter)
 		})},
+		// Les catégories mesurables du filtre : structure, écart de pips et
+		// thème, comparés à la base ramenée au niveau du joueur.
+		{http.MethodPost, "/v1/stats.categories", rpc(func(ctx context.Context, scope string, req storage.CategoryRequest) (*storage.CategoryStats, error) {
+			return ss().CategoryStats(ctx, scope, req)
+		})},
+		// Les positions d'une catégorie : ses erreurs, ou ses décisions.
+		{http.MethodPost, "/v1/stats.categoryPositions", rpc(func(ctx context.Context, scope string, req storage.CategoryPositionsRequest) (idsResp, error) {
+			ids, err := ss().CategoryPositionIDs(ctx, scope, req.CategoryRequest, req.Key, req.ErrorsOnly)
+			return idsResp{PositionIDs: ids}, err
+		})},
 		// Avant/après l'étude de chaque famille étudiée (ADR-0079).
 		{http.MethodPost, "/v1/stats.studyEffect", rpc(func(ctx context.Context, scope string, req statsComputeReq) (*storage.StudyEffect, error) {
 			return ss().StudyEffect(ctx, scope, req.Filter)

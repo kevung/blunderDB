@@ -188,7 +188,7 @@ let _statsSeq = 0;
  * database state (no recalculation on every tab activation).
  *
  * @param {any} filter          - StatsFilter object
- * @param {string} invalidationKey - value of statsInvalidationKeyStore
+ * @param {string} [invalidationKey] - value of statsInvalidationKeyStore
  */
 export async function refreshStats(filter, invalidationKey) {
     const key = JSON.stringify(filter) + '||' + invalidationKey;
@@ -233,7 +233,7 @@ let _playerSeq = 0;
  * identical table.
  *
  * @param {any} filter          - StatsFilter object
- * @param {string} invalidationKey - value of statsInvalidationKeyStore
+ * @param {string} [invalidationKey] - value of statsInvalidationKeyStore
  */
 export async function refreshPlayerTable(filter, invalidationKey) {
     const key =
@@ -285,7 +285,7 @@ let _recurringSeq = 0;
  * tabs must not pay.
  *
  * @param {any} filter          - StatsFilter object
- * @param {string} invalidationKey - value of statsInvalidationKeyStore
+ * @param {string} [invalidationKey] - value of statsInvalidationKeyStore
  */
 export async function refreshRecurringErrors(filter, invalidationKey) {
     const key = JSON.stringify(filter) + '||' + invalidationKey;
@@ -422,7 +422,7 @@ export function invalidateTrainingStats() {
  * ComputeStats, and only while its tab is open.
  *
  * @param {any} filter          - StatsFilter object (it restricts the matches only)
- * @param {string} invalidationKey - value of statsInvalidationKeyStore
+ * @param {string} [invalidationKey] - value of statsInvalidationKeyStore
  * @param {string} window          - `week` or `month`
  */
 export async function refreshTrainingStats(filter, invalidationKey, window) {

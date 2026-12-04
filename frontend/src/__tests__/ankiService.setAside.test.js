@@ -7,6 +7,8 @@
  * shortcut, since it already advances — would record a grade for a card the
  * user explicitly declined to grade.
  */
+import { partial } from './helpers/partial.js';
+import { mayResolveNull } from './helpers/nullable.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -22,8 +24,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SyncAnkiDeckWithPositions: vi.fn(() => Promise.resolve()),
     GetAnkiDeckStats: vi.fn(() => Promise.resolve({ dueCount: 1, totalCount: 2 })),
     CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
-    ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([].indexOf(id))),
+    ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve(/** @type {number[]} */ ([]).slice(offset, limit > 0 ? offset + limit : undefined))),
+    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
     GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
     ReviewAnkiCard: vi.fn(() => Promise.resolve(null)),
@@ -34,10 +36,13 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAllCollections: vi.fn(() => Promise.resolve([])),
     LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, f) => f() } }));
+vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
 import { suspendCard, buryCard, removeCard } from '../services/ankiService.js';
+
+/** @type {(v: import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').domain.AnkiReviewCard>) => import('../../wailsjs/go/models').domain.AnkiReviewCard} */
+const reviewCard = partial;
 import { ankiReviewCardStore } from '../stores/ankiStore.js';
 
 const deck = { id: 7, name: 'deck' };
@@ -47,8 +52,8 @@ describe('setting a card aside', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         ankiReviewCardStore.set(card);
-        vi.mocked(db.GetNextAnkiCard).mockResolvedValue(null);
-        vi.mocked(db.GetRandomAnkiCard).mockResolvedValue(null);
+        mayResolveNull(vi.mocked(db.GetNextAnkiCard)).mockResolvedValue(null);
+        mayResolveNull(vi.mocked(db.GetRandomAnkiCard)).mockResolvedValue(null);
     });
 
     test('suspend calls the right backend and never grades', async () => {
@@ -70,7 +75,7 @@ describe('setting a card aside', () => {
     });
 
     test('the session moves on to the next due card', async () => {
-        const next = { card: { id: 43 }, position: { id: 101 } };
+        const next = reviewCard({ card: { id: 43 }, position: { id: 101 } });
         vi.mocked(db.GetNextAnkiCard).mockResolvedValue(next);
         const got = await buryCard(card, deck);
         expect(db.GetNextAnkiCard).toHaveBeenCalledWith(7);
@@ -85,7 +90,7 @@ describe('setting a card aside', () => {
     });
 
     test('cramming draws at random, never the card just set aside', async () => {
-        const next = { card: { id: 44 }, position: { id: 102 } };
+        const next = reviewCard({ card: { id: 44 }, position: { id: 102 } });
         vi.mocked(db.GetRandomAnkiCard).mockResolvedValue(next);
         await removeCard(card, deck, { cram: true });
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(7, 100);

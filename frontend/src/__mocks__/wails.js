@@ -21,7 +21,12 @@ import * as AppModule from '../../wailsjs/go/gui/App.js';
 import * as ConfigModule from '../../wailsjs/go/main/Config.js';
 import * as RuntimeModule from '../../wailsjs/runtime/runtime.js';
 
+/**
+ * @param {object} realModule
+ * @param {Record<string, import('vitest').Mock>} overrides
+ */
 function mockAll(realModule, overrides) {
+    /** @type {Record<string, import('vitest').Mock>} */
     const mock = {};
     for (const name of Object.keys(realModule)) {
         mock[name] = overrides[name] ?? vi.fn().mockResolvedValue(undefined);
@@ -55,7 +60,7 @@ export function createRuntimeMock(overrides = {}) {
 export function useLibrary(db, ids) {
     db.CountPositions.mockImplementation(async () => ids.length);
     db.ListPositionIDs.mockImplementation(async (offset = 0, limit = 0) => (limit > 0 ? ids.slice(offset, offset + limit) : ids.slice(offset)));
-    db.IndexOfPosition.mockImplementation(async (id) => ids.indexOf(id));
+    db.IndexOfPosition.mockImplementation(async (/** @type {number} */ id) => ids.indexOf(id));
 }
 
 // Exposed only so wailsMock.sync.test.js can compare the real modules'

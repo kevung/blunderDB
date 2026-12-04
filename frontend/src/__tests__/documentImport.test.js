@@ -126,6 +126,15 @@ describe('the assistant, mounted', () => {
         await fireEvent.click(getByTestId('document-import-complete'));
         await waitFor(() => expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', true, true));
 
+        // Each count of entries shows its entries in the sheet.
+        expect(getByTestId('document-import-show-fallback').textContent).toBe('1');
+        await fireEvent.click(getByTestId('document-import-show-fallback'));
+        await waitFor(() => expect(get(documentImportStore).selection).toEqual([2]));
+        expect(get(documentImportStore).rank).toBe(2);
+        await fireEvent.click(getByTestId('document-import-show-all'));
+        await waitFor(() => expect(get(documentImportStore).selection).toEqual([]));
+        expect(get(documentImportStore).filters).toEqual([]);
+
         await fireEvent.click(getByTestId('document-import-run'));
         await waitFor(() => expect(getByTestId('document-import-done')).toBeTruthy());
         expect(db.ImportDocumentReleve).toHaveBeenCalledWith('{"releve":2}', '', true, true, false, true);
@@ -191,6 +200,11 @@ describe('the assistant, mounted', () => {
         await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('reading'));
         events['document-analyze:progress']({ page: 14, pages: 14, diagrams: 20 });
         await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('finishing'));
+        // The end of a scanned book's reading counts its own steps, on the diagrams found.
+        events['document-analyze:progress']({ stage: 'finish', page: 25, pages: 100, diagrams: 20 });
+        await waitFor(() => expect(getByTestId('document-import-progress').textContent).toContain('25 %'));
+        expect(getByTestId('document-import-reading').dataset.stage).toBe('finishing');
+        expect(getByTestId('document-import-progress').textContent).toContain('20');
         await waitFor(() => expect(release).not.toBe(none));
         release('{"releve":1}');
         await started;

@@ -8,6 +8,7 @@
  * mocked here; the stores it reads and writes are the real Svelte stores.
  */
 
+import { lessonOf } from './helpers/fixtures.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -275,7 +276,7 @@ describe('openDatabase', () => {
 // ── openDatabaseByPath ────────────────────────────────────────────────────────
 
 describe('a Lesson being read', () => {
-    const lesson = { id: 1, name: 'L', steps: [{ id: 1 }, { id: 2 }] };
+    const lesson = lessonOf({ id: 1, name: 'L', steps: [{ id: 1 }, { id: 2 }] });
 
     test('is dropped when another database is opened', async () => {
         lessonStore.set(lesson);
@@ -433,7 +434,7 @@ describe('openDatabaseByPath', () => {
         /** @type {string[]} */
         const order = [];
         vi.mocked(OpenLibrary).mockImplementation(async () => void order.push('open'));
-        vi.mocked(refreshLibraryCounts).mockImplementation(() => void order.push('counts'));
+        vi.mocked(refreshLibraryCounts).mockImplementation(async () => void order.push('counts'));
 
         await openDatabaseByPath('/tmp/counts.db');
 

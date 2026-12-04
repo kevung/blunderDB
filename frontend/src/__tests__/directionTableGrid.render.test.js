@@ -11,12 +11,13 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 
 import TableGrid from '../components/direction/TableGrid.svelte';
+import { tableCellOf } from './helpers/fixtures.js';
 
 afterEach(cleanup);
 
 describe('la grille des tables', () => {
     test('un match qui vient de commencer affiche zéro minute, pas NaN', () => {
-        const cells = [{ table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 }];
+        const cells = [tableCellOf({ table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 })];
         const { container } = render(TableGrid, { props: { cells } });
         const meta = /** @type {HTMLElement} */ (container.querySelector('.cell .meta'));
         expect(meta.textContent).not.toContain('NaN');
@@ -27,9 +28,9 @@ describe('la grille des tables', () => {
     // quand même occuper une case, sous « sans table », et ne pas compter comme une table.
     test('un match sans table a sa case « sans table », hors du compte des tables', () => {
         const cells = [
-            { table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 },
-            { table: 0, free: false, unavailable: false, reserved: false, noTable: true, matchId: 'M2', a: 'c', b: 'd', aName: 'Chloé', bName: 'David', length: 5 },
-            { table: 0, free: false, unavailable: false, reserved: false, noTable: true, matchId: 'M3', a: 'e', b: 'f', aName: 'Émile', bName: 'Fanny', length: 5 }
+            tableCellOf({ table: 1, free: false, unavailable: false, reserved: false, matchId: 'M1', a: 'a', b: 'b', aName: 'Alice', bName: 'Bob', length: 7 }),
+            tableCellOf({ table: 0, free: false, unavailable: false, reserved: false, noTable: true, matchId: 'M2', a: 'c', b: 'd', aName: 'Chloé', bName: 'David', length: 5 }),
+            tableCellOf({ table: 0, free: false, unavailable: false, reserved: false, noTable: true, matchId: 'M3', a: 'e', b: 'f', aName: 'Émile', bName: 'Fanny', length: 5 })
         ];
         const { container, getByTestId } = render(TableGrid, { props: { cells } });
         expect(container.querySelectorAll('.cell')).toHaveLength(3);

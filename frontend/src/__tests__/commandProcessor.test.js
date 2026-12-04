@@ -347,7 +347,7 @@ describe('parseFilters', () => {
 
     // -- multi-word quoted values must not leak into range filters (bug 3) -----
     // Mirror the real command flow: strip the quoted region, then split.
-    const tokenize = (cmd) =>
+    const tokenize = (/** @type {string} */ cmd) =>
         stripQuotedTokens(cmd.slice(1).trim())
             .split(' ')
             .map((f) => f.trim());
@@ -458,7 +458,7 @@ describe('parseFilters', () => {
 // processCommand — needs store + callback mocking
 // ---------------------------------------------------------------------------
 describe('processCommand', () => {
-    /** @type {Record<string, ReturnType<typeof vi.fn>>} */
+    /** @type {Record<string, import('vitest').Mock<(opts: Record<string, unknown>) => unknown>>} */
     let callbacks;
 
     beforeEach(() => {

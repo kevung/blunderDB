@@ -112,7 +112,7 @@ describe('computePipCount', () => {
 
 // Réplique des formules de drawCheckers() (Board.svelte) : centre de la
 // colonne du point `index` en coordonnées de dessin.
-function drawnColumnCenter(/** @type {number} */ index, width, height, widthFactor, orientation) {
+function drawnColumnCenter(/** @type {number} */ index, /** @type {number} */ width, /** @type {number} */ height, /** @type {number} */ widthFactor, /** @type {'left' | 'right'} */ orientation) {
     const boardWidth = widthFactor * width;
     const boardHeight = (11 / 13) * boardWidth;
     const cs = boardHeight / 11;
@@ -135,7 +135,7 @@ describe('checkerPointAndCountAt — cohérence clic ↔ dessin', () => {
     const W = 1000,
         H = 700,
         WF = 0.75;
-    for (const orientation of ['right', 'left']) {
+    for (const orientation of /** @type {const} */ (['right', 'left'])) {
         test(`chaque point dessiné est retrouvé au clic (orientation ${orientation})`, () => {
             for (let pt = 1; pt <= 24; pt++) {
                 const { x, y } = drawnColumnCenter(pt, W, H, WF, orientation);

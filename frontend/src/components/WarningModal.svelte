@@ -8,6 +8,14 @@
      * onConfirm/onClose are required. With `choices`, Enter activates the focused
      * button, the primary one on open.
      */
+    /**
+     * @type {{
+     *   message?: string, visible?: boolean, onClose?: () => void, mode?: string, onConfirm?: () => void,
+     *   confirmLabel?: string, cancelLabel?: string,
+     *   choices?: { value: string, label: string, primary?: boolean }[],
+     *   onChoose?: (value: string) => void, tone?: string
+     * }}
+     */
     let { message = '', visible = false, onClose = () => {}, mode = 'info', onConfirm = () => {}, confirmLabel = '', cancelLabel = '', choices = [], onChoose = () => {}, tone = 'danger' } = $props();
 
     function handleKeyDown(/** @type {KeyboardEvent} */ event) {
@@ -25,7 +33,7 @@
     }
 
     /** The primary choice takes the focus on open, so a bare Enter still answers with it. */
-    function focusOnOpen(node) {
+    function focusOnOpen(/** @type {HTMLElement} */ node) {
         queueMicrotask(() => node.focus());
     }
 </script>

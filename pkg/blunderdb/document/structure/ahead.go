@@ -27,6 +27,7 @@ type Forker interface {
 type ahead struct {
 	pages   Pages
 	cal     *calibration
+	cache   PageCache
 	n       int
 	workers int
 	geo     atomic.Pointer[geometry]
@@ -47,8 +48,8 @@ type pageResult struct {
 // fork of pages) when pages can be forked and workers is more than one;
 // otherwise each page is read when the reader asks for it. stop must be
 // called once the reading is over.
-func lookahead(ctx context.Context, pages Pages, cal *calibration, workers int) *ahead {
-	a := &ahead{pages: pages, cal: cal, n: pages.Len()}
+func lookahead(ctx context.Context, pages Pages, cal *calibration, workers int, cache PageCache) *ahead {
+	a := &ahead{pages: pages, cal: cal, cache: cache, n: pages.Len()}
 	f, ok := pages.(Forker)
 	if !ok || workers < 2 || a.n < 2 {
 		return a
@@ -92,7 +93,7 @@ func (a *ahead) work(ctx context.Context, pages Pages) {
 			a.cancel()
 			return
 		}
-		rp, err := readPageAt(pages, i, a.cal)
+		rp, err := readPageAt(pages, i, a.cal, a.cache)
 		if err == nil {
 			if g := a.geo.Load(); g != nil {
 				rp.readBoards(*g, i)
@@ -105,7 +106,7 @@ func (a *ahead) work(ctx context.Context, pages Pages) {
 // page returns page i, read; the pages are asked for in order, each once.
 func (a *ahead) page(i int) (*readPage, error) {
 	if a.done == nil {
-		return readPageAt(a.pages, i, a.cal)
+		return readPageAt(a.pages, i, a.cal, a.cache)
 	}
 	var r pageResult
 	select {

@@ -15,7 +15,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     AssistantPresets: () => Promise.resolve([{ id: 'ollama', name: 'Ollama', baseURL: 'http://localhost:11434/v1', model: 'm', remote: false, needsKey: false }]),
-    AssistantAsk: (req) => {
+    AssistantAsk: (/** @type {{ text: string }} */ req) => {
         state.asked.push(req);
         return Promise.resolve({
             entries: [
@@ -26,7 +26,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
             pending: { tool: 'create_collection', title: 'Create a collection', args: '{"name":"Videau"}' }
         });
     },
-    AssistantConfirm: (accept) => {
+    AssistantConfirm: (/** @type {boolean} */ accept) => {
         state.confirmed.push(accept);
         return Promise.resolve({ entries: [{ kind: 'error', tool: 'create_collection', text: 'declined' }] });
     },

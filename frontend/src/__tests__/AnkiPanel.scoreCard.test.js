@@ -25,7 +25,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAnkiDeckStats: vi.fn(() => Promise.resolve({ newCount: 36, learningCount: 0, reviewCount: 0, totalCount: 36, dueCount: 36 })),
     CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
     ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([].indexOf(id))),
+    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
     GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
     ReviewAnkiCard: vi.fn(() => Promise.resolve(null)),
@@ -39,13 +39,13 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 import AnkiPanel from '../components/AnkiPanel.svelte';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore, ankiAnswerShownStore } from '../stores/ankiStore.js';
 import { analysisStore, selectedMoveStore, emptyAnalysis } from '../stores/analysisStore.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
 
 const DECK = { id: 1, name: 'Fiches de score', description: '', sourceType: 'scores', sourceId: 0, cardCount: 36, newCount: 36, dueCount: 36 };
 
-function reviewingScore(key) {
+function reviewingScore(/** @type {string} */ key) {
     ankiDecksStore.set([DECK]);
     selectedAnkiDeckStore.set(DECK);
     ankiReviewCardStore.set({ card: { id: 5, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
@@ -57,7 +57,7 @@ beforeEach(() => {
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('search');
     positionsStore.set([]);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     ankiReviewActionStore.set(null);
     ankiPausedSessionStore.set(null);
     ankiAnswerShownStore.set(false);

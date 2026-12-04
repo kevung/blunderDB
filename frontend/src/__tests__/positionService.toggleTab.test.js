@@ -53,6 +53,7 @@ import {
     togglePipcount
 } from '../services/positionService.js';
 
+/** @type {[() => void, string][]} */
 const NAMED = [
     [toggleAnalysisPanel, 'analysis'],
     [toggleCommentPanel, 'comments'],

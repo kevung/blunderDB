@@ -3,7 +3,7 @@
 // rest of the app reads. The panel keeps UI state and status messages.
 // Pure helpers first, then the functions calling Wails and writing stores.
 
-/** @typedef {Partial<import('../../wailsjs/go/models').domain.AnkiDeck> & { id: number }} Deck */
+/** @typedef {Partial<Omit<import('../../wailsjs/go/models').domain.AnkiDeck, 'sessionLimit'>> & { id: number, sessionLimit?: number | null }} Deck */
 /** @typedef {Partial<import('../../wailsjs/go/models').domain.AnkiReviewCard> & Pick<import('../../wailsjs/go/models').domain.AnkiReviewCard, 'card' | 'position'>} Card */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
 
@@ -101,7 +101,7 @@ function parseLegacyIds(/** @type {string} */ text) {
  * search it replays, or the library), and the deck is filled from that.
  *
  * @param {{ command?: string, position?: string } | null} lastSearch
- * @param {number[]} positionIds
+ * @param {import('../stores/positionList.js').IdList} positionIds
  * @param {{ payload: any } | { library: true } | null} [list]
  * @returns {string}
  */
@@ -132,7 +132,11 @@ export function stateLabel(/** @type {number} */ state, /** @type {Translate} */
 }
 
 /** What a deck draws its cards from, as shown in the deck list. */
-export function sourceLabel(/** @type {Deck} */ deck, /** @type {{ id: number, name: string }[]} */ collections = [], /** @type {Translate} */ t) {
+export function sourceLabel(
+    /** @type {Partial<import("../../wailsjs/go/models").domain.AnkiDeck>} */ deck,
+    /** @type {{ id: number, name: string }[]} */ collections = [],
+    /** @type {Translate} */ t
+) {
     if (deck.sourceType === 'collection') {
         const coll = collections.find((c) => c.id === deck.sourceId);
         return coll ? coll.name : t('anki.sourceCollectionN', { id: deck.sourceId });
@@ -150,7 +154,7 @@ export function sourceLabel(/** @type {Deck} */ deck, /** @type {{ id: number, n
 export const SOURCE_SCORES = 'scores';
 
 /** A card that asks about a score rather than about a position. */
-export function isScoreCard(/** @type {Card} */ card) {
+export function isScoreCard(/** @type {Card | null | undefined} */ card) {
     return card?.card?.kind === 'score';
 }
 
@@ -158,7 +162,7 @@ export function isScoreCard(/** @type {Card} */ card) {
  * The two aways of a score card, smaller first, or null. Read from the key:
  * the deck states its scores, the view only renders.
  */
-export function scoreCardAways(/** @type {Card} */ card) {
+export function scoreCardAways(/** @type {Card | null | undefined} */ card) {
     const key = card?.card?.key ?? '';
     const [a, b] = key.split(':').map((/** @type {string} */ n) => Number.parseInt(n, 10));
     if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
@@ -179,7 +183,7 @@ export function resumedSessionCount(/** @type {{ deckId: number, sessionCount: n
  * other than 0 (ADR-0026 rule 3) — otherwise the button is inactive. A null
  * limit is no limit.
  */
-export function canStudy(/** @type {import("../../wailsjs/go/models").domain.AnkiDeckStats | null | undefined} */ stats, /** @type {Deck} */ deck) {
+export function canStudy(/** @type {Pick<import("../../wailsjs/go/models").domain.AnkiDeckStats, "dueCount" | "totalCount"> | null | undefined} */ stats, /** @type {Deck | null} */ deck = null) {
     if (!stats || stats.dueCount <= 0) return false;
     return sessionLimitOf(deck) !== 0;
 }
@@ -187,7 +191,7 @@ export function canStudy(/** @type {import("../../wailsjs/go/models").domain.Ank
 /**
  * The session limit, or null for none. `0` is a limit, hence no `||`.
  */
-export function sessionLimitOf(/** @type {Deck} */ deck) {
+export function sessionLimitOf(/** @type {Deck | null} */ deck = null) {
     const v = deck?.sessionLimit;
     return v === null || v === undefined ? null : v;
 }
@@ -202,7 +206,7 @@ export function sessionLimitReached(/** @type {Deck} */ deck, /** @type {number}
     return limit !== null && count >= limit;
 }
 
-export function canCram(/** @type {import("../../wailsjs/go/models").domain.AnkiDeckStats | null | undefined} */ stats) {
+export function canCram(/** @type {Pick<import("../../wailsjs/go/models").domain.AnkiDeckStats, "dueCount" | "totalCount"> | null | undefined} */ stats) {
     return !!stats && stats.totalCount > 0;
 }
 
@@ -300,7 +304,7 @@ export async function syncAllDecksAndReload() {
 
 /**
  * Create a deck and fill it from its source.
- * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: number[], origin?: any }} spec
+ * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: import('../stores/positionList.js').IdList, origin?: any }} spec
  * @returns {Promise<number>} the new deck's id
  */
 export async function createDeck({ name, sourceType, sourceId, lastSearch = null, positionIds = [], origin = null }) {
@@ -382,7 +386,10 @@ export async function resetDeck(/** @type {number} */ deckId) {
 }
 
 /** Save FSRS parameters and refresh the selected deck from the reloaded list. */
-export async function saveDeckParams(/** @type {number} */ deckId, { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }) {
+export async function saveDeckParams(
+    /** @type {number} */ deckId,
+    /** @type {{ requestRetention: number, maximumInterval: number, enableFuzz: boolean, sessionLimit?: number | null }} */ { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }
+) {
     await UpdateAnkiDeckParams(deckId, requestRetention, maximumInterval, enableFuzz, sessionLimit);
     const decks = await loadDecks();
     const updated = decks.find((d) => d.id === deckId);
@@ -439,7 +446,7 @@ export async function startSession(/** @type {Deck} */ deck, { cram = false } = 
  * Le chaînage ordonne les cartes dues sans avancer aucune échéance, pour ne
  * pas fausser FSRS. Pas de chaînage en cram (tirage aléatoire).
  *
- * @returns {Promise<object | null>} the next card, or null when the session is over
+ * @returns {Promise<Card | null>} the next card, or null when the session is over
  */
 export async function reviewCard(/** @type {Card} */ card, /** @type {number} */ rating, { cram = false } = {}) {
     const next = await ReviewAnkiCard(card.card.id, rating);
@@ -480,8 +487,8 @@ export function isNothingToUndo(/** @type {unknown} */ error) {
  * the scheduler is told nothing. Cram advances with another random card,
  * never the one just seen.
  *
- * @param {object} card the card under review
- * @param {object} deck the deck being reviewed
+ * @param {Card} card the card under review
+ * @param {Deck} deck the deck being reviewed
  * @param {boolean} cram whether this is a cram session
  */
 async function setAsideAndAdvance(card, deck, cram) {

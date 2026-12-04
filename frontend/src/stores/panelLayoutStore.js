@@ -15,6 +15,7 @@ export const DEFAULT_PANEL_POSITION = PANEL_BOTTOM;
 const AUTO_TO_SIDE_ASPECT = 1.45;
 const AUTO_TO_BOTTOM_ASPECT = 1.3;
 
+/** @param {string} pos */
 function sanitize(pos) {
     return pos === PANEL_SIDE || pos === PANEL_AUTO ? pos : PANEL_BOTTOM;
 }
@@ -59,6 +60,7 @@ export async function initPanelPosition() {
 
 // Commit a new mode: update the store and persist it. The layout reflow and the
 // board re-fit follow reactively from effectivePositionStore.
+/** @param {string} pos */
 export function setPanelPosition(pos) {
     const next = sanitize(pos);
     panelPositionStore.set(next);
@@ -88,6 +90,7 @@ export async function initPanelSize() {
 
 // Persist the panel width reached at the end of a resize-handle drag (called
 // on mouseup, not on every intermediate pixel — see App.svelte). Heights are per tab: tabHeights.js.
+/** @param {number} width */
 export function savePanelWidth(width) {
     panelWidthStore.set(width);
     SavePanelWidth(width).catch((err) => logger.error('Failed to save panel width:', err));

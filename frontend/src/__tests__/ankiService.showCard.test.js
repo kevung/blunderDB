@@ -9,6 +9,7 @@
  * the stored analysis the answer only once this path is fixed.
  */
 import { must } from './helpers/must.js';
+import { mayResolveNull } from './helpers/nullable.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -34,7 +35,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAllCollections: vi.fn(() => Promise.resolve([])),
     LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, f) => f() } }));
+vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
 import { showPosition } from '../services/positionService.js';
@@ -43,8 +44,9 @@ import { ankiAnswerShownStore } from '../stores/ankiStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { positionsStore } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
+import { domain } from '../../wailsjs/go/models.js';
 
-const card = (id) => ({ card: { id: id * 100, state: 0 }, position: { id } });
+const card = (/** @type {number} */ id) => domain.AnkiReviewCard.createFrom({ card: { id: id * 100, state: 0 }, position: { id } });
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -124,7 +126,7 @@ describe('session walking', () => {
     });
 
     test('the end of a session displays nothing', async () => {
-        vi.mocked(db.ReviewAnkiCard).mockResolvedValueOnce(null);
+        mayResolveNull(vi.mocked(db.ReviewAnkiCard)).mockResolvedValueOnce(null);
         const next = await reviewCard(card(10), 3);
         expect(next).toBeNull();
         expect(showPosition).not.toHaveBeenCalled();

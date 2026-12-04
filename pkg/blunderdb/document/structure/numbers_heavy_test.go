@@ -147,7 +147,7 @@ func TestMisreadNeverTeaches(t *testing.T) {
 			twos = append(twos, drawn{int(size), thicken})
 		}
 	}
-	readNumbers(all)
+	readNumbers(all, 1, nil)
 	if testing.Verbose() {
 		var vs []int
 		for _, n := range all {

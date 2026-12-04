@@ -32,7 +32,8 @@ func (fakeDialect) Bool(col string, v bool) string {
 	}
 	return col + " = 0"
 }
-func (fakeDialect) BoolAsInt(col string) string { return col }
+func (fakeDialect) BoolAsInt(col string) string                                { return col }
+func (fakeDialect) AnalysisHolds(a, _ string, pred func(string) string) string { return pred(a) }
 func (fakeDialect) BoolArg(v bool) any {
 	if v {
 		return 1

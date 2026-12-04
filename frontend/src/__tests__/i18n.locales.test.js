@@ -27,16 +27,16 @@ import { readHelpBundle } from './helpers/helpBundles.js';
 const locales = { en, fi, el, ja, de, es, fr, it, ru };
 
 // Flatten a nested dictionary into a map of dotted-key -> string value.
-function flatten(dict, prefix = '', out = {}) {
+function flatten(/** @type {Record<string, unknown>} */ dict, prefix = '', /** @type {Record<string, unknown>} */ out = {}) {
     for (const [k, v] of Object.entries(dict)) {
         const nk = prefix ? `${prefix}.${k}` : k;
-        if (v && typeof v === 'object') flatten(v, nk, out);
+        if (v && typeof v === 'object') flatten(/** @type {Record<string, unknown>} */ (v), nk, out);
         else out[nk] = v;
     }
     return out;
 }
 
-function placeholders(str) {
+function placeholders(/** @type {unknown} */ str) {
     const set = new Set();
     if (typeof str === 'string') {
         const re = /\{(\w+)\}/g;

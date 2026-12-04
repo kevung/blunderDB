@@ -8,7 +8,9 @@ import { tMsg } from '../i18n';
  * that triggers a destructive action instead of replacing it. null, or
  * { message, confirmLabel, cancelLabel } while pending.
  */
-export const confirmModalStore = writable(null);
+/** @typedef {{ message: string, confirmLabel: string, cancelLabel: string, choices: {value: string, label: string, primary?: boolean}[], tone: 'danger' | 'primary' }} ConfirmRequest */
+
+export const confirmModalStore = writable(/** @type {ConfirmRequest | null} */ (null));
 
 /** @type {((result: unknown) => void) | null} */
 let pendingResolve = null;
@@ -61,6 +63,7 @@ export async function chooseAction(message, choices, { cancelLabel = '' } = {}) 
     return typeof answer === 'string' ? answer : null;
 }
 
+/** @param {unknown} result */
 export function resolveConfirm(result) {
     confirmModalStore.set(null);
     const resolve = pendingResolve;

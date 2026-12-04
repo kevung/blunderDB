@@ -12,7 +12,7 @@
     import { renderConfigChange, renderLockReason } from './labels.js';
 
     /** @typedef {import('../../stores/directionStore.js').DirectionConfig} DirectionConfig */
-    /** @typedef {import('../../../wailsjs/go/models').tournoi.PhaseConfig} PhaseConfig */
+    /** @typedef {import('../../stores/directionStore').PhaseConfig} PhaseConfig */
     /** @typedef {import('../../../wailsjs/go/models').service.PhaseLock} PhaseLock */
     /** @typedef {import('../../../wailsjs/go/models').service.ConfigChange} ConfigChange */
     /**

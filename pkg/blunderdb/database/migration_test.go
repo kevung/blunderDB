@@ -5036,7 +5036,7 @@ func TestMigrate_2_43_0_to_2_44_0_BlunderCountTriggers(t *testing.T) {
 	if _, err := d.db.Exec(`UPDATE metadata SET value = '2.43.0' WHERE key = 'database_version'`); err != nil {
 		t.Fatal(err)
 	}
-	for _, table := range []string{"position", "analysis", "move", "action_label"} {
+	for _, table := range []string{"position", "analysis", "move", "action_label", "match"} {
 		for _, op := range []string{"insert", "update", "delete"} {
 			if _, err := d.db.Exec(`DROP TRIGGER IF EXISTS blunder_count_forget_` + table + `_` + op); err != nil {
 				t.Fatal(err)
@@ -5056,8 +5056,8 @@ func TestMigrate_2_43_0_to_2_44_0_BlunderCountTriggers(t *testing.T) {
 		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
 	}
 	var n int
-	if err := d.db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'blunder_count_forget_%'`).Scan(&n); err != nil || n != 12 {
-		t.Fatalf("blunder count triggers after migration = %d, %v; want 12", n, err)
+	if err := d.db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'blunder_count_forget_%'`).Scan(&n); err != nil || n != 15 {
+		t.Fatalf("blunder count triggers after migration = %d, %v; want 15", n, err)
 	}
 	if _, err := d.GetDatabaseStats(); err != nil {
 		t.Fatalf("stats: %v", err)
@@ -5078,6 +5078,83 @@ func TestMigrate_2_43_0_to_2_44_0_BlunderCountTriggers(t *testing.T) {
 	}
 	if cached() {
 		t.Error("a write to position left the cached count in place")
+	}
+}
+
+// TestMigrate_2_61_0_to_2_62_0_MatchTriggers opens a 2.61.0 library, whose
+// match carries no blunder count trigger, and checks the migration installs
+// them: a write to a column the stats read takes the cached count (and the
+// epoch it dates) away, a visit recorded on the match leaves it.
+func TestMigrate_2_61_0_to_2_62_0_MatchTriggers(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2610.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.ImportXGMatch(filepath.Join("testdata", "test.xg")); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []string{"insert", "update", "delete"} {
+		if _, err := d.db.Exec(`DROP TRIGGER IF EXISTS blunder_count_forget_match_` + op); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := d.db.Exec(`UPDATE metadata SET value = '2.61.0' WHERE key = 'database_version'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.61.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
+	}
+	var n int
+	if err := d.db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'blunder_count_forget_match_%'`).Scan(&n); err != nil || n != 3 {
+		t.Fatalf("match triggers after migration = %d, %v; want 3", n, err)
+	}
+	cached := func() bool {
+		var c int
+		if err := d.db.QueryRow(`SELECT COUNT(*) FROM metadata WHERE key = 'blunder_count'`).Scan(&c); err != nil {
+			t.Fatal(err)
+		}
+		return c == 1
+	}
+	count := func() {
+		if _, err := d.GetDatabaseStats(); err != nil {
+			t.Fatalf("stats: %v", err)
+		}
+		if !cached() {
+			t.Fatal("the count was not cached")
+		}
+	}
+	count()
+	if _, err := d.db.Exec(`UPDATE match SET last_visited_position = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if !cached() {
+		t.Error("a visit recorded on the match took the cached count away")
+	}
+	if _, err := d.db.Exec(`UPDATE match SET player1_name = player1_name`); err != nil {
+		t.Fatal(err)
+	}
+	if !cached() {
+		t.Error("a match rewritten unchanged took the cached count away")
+	}
+	if _, err := d.db.Exec(`INSERT INTO tournament (name) VALUES ('Open')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.Exec(`UPDATE match SET tournament_id = (SELECT MAX(id) FROM tournament)`); err != nil {
+		t.Fatal(err)
+	}
+	if cached() {
+		t.Error("a match attached to a tournament left the cached count in place")
 	}
 }
 

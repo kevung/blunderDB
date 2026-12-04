@@ -1,4 +1,5 @@
 <script>
+    import StatsCategoryMatrix from './StatsCategoryMatrix.svelte';
     // Les ventilations, plus celle par plan de jeu : les mêmes décisions que
     // les chiffres globaux, découpées par phase de partie, par étiquette et
     // par score. Aucune d'elles ne redéfinit ce qui compte comme une décision
@@ -61,6 +62,7 @@
      * The counts of one row: null while they are read, 'missing' when the
      * reply has no such row — the two reads disagree, which must show.
      * @param {string} dim @param {string} key
+     * @returns {{ Positions: number, Blunders: number } | 'missing' | null}
      */
     function countOf(dim, key) {
         if (counts == null) return null;
@@ -160,6 +162,8 @@
 </script>
 
 <div class="breakdowns">
+    <StatsCategoryMatrix />
+
     {#snippet countCell(/** @type {string} */ dim, /** @type {string} */ key, /** @type {boolean} */ onlyBlunders, /** @type {number} */ decisions)}
         {@const c = countOf(dim, key)}
         {@const n = c == null || c === 'missing' ? null : onlyBlunders ? c.Blunders : c.Positions}

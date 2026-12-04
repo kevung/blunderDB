@@ -11,7 +11,7 @@
      * @property {(dataIndex: number, datasetIndex: number, nativeEvent: MouseEvent) => void} [onPointClick]
      */
 
-    let { labels, datasets, options = {}, plugins = [], onPointClick } = $props();
+    let { labels, datasets, options = {}, plugins = [], onPointClick = undefined } = $props();
 
     /** @type {HTMLCanvasElement} */
     let canvas;
@@ -45,6 +45,7 @@
 
         // Read inside the effect: a top-level `const` would freeze the first `datasets`.
         const pal = $chartPalette;
+        /** @type {import('chart.js').ChartOptions<'line'>} */
         const baseOptions = {
             color: pal.textMuted,
             responsive: true,
@@ -85,16 +86,25 @@
     });
 
     /** Shallow-merge two option objects (one level deep). */
+    /**
+     * @template {Record<string, unknown>} T
+     * @param {T} base
+     * @param {Record<string, unknown>} override
+     * @returns {T}
+     */
     function deepMerge(base, override) {
+        /** @type {Record<string, unknown>} */
         const result = { ...base };
         for (const key of Object.keys(override)) {
-            if (override[key] && typeof override[key] === 'object' && !Array.isArray(override[key]) && base[key]) {
-                result[key] = deepMerge(base[key], override[key]);
+            const over = override[key];
+            const under = base[key];
+            if (over && typeof over === 'object' && !Array.isArray(over) && under) {
+                result[key] = deepMerge(/** @type {Record<string, unknown>} */ (under), /** @type {Record<string, unknown>} */ (over));
             } else {
-                result[key] = override[key];
+                result[key] = over;
             }
         }
-        return result;
+        return /** @type {T} */ (result);
     }
 </script>
 

@@ -3,7 +3,10 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     LoadTrainingMissed: vi.fn(() => Promise.resolve([12, 7]))
 }));
-vi.mock('../i18n', () => ({ tMsg: (/** @type {string} */ key, /** @type {any} */ values) => `${key} ${JSON.stringify(values ?? {})}` }));
+vi.mock('../i18n', () => {
+    const text = (/** @type {string} */ key, /** @type {any} */ values) => `${key} ${JSON.stringify(values ?? {})}`;
+    return { tMsg: text, translate: text };
+});
 vi.mock('../services/recurringStudy.js', () => ({
     quizOnIds: vi.fn(() => Promise.resolve(true)),
     deckFromIds: vi.fn(() => Promise.resolve(true)),

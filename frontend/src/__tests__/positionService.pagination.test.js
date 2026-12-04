@@ -12,7 +12,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
 const bindings = vi.hoisted(() => {
-    const pos = (id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
+    const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
     return {
         ListPositionIDs: vi.fn(() => Promise.resolve([])),
         CountPositions: vi.fn(() => Promise.resolve(0)),
@@ -41,7 +41,7 @@ vi.mock('../services/databaseService.js', () => ({
     warningMessageStore: { subscribe: vi.fn(), set: vi.fn(), update: vi.fn() }
 }));
 vi.mock('../services/sessionService.js', () => ({ saveSessionState: vi.fn() }));
-vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (run) => (run(null), () => {}) } }));
+vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 
 import { statusBarModeStore, currentPositionIndexStore } from '../stores/uiStore.js';
 import { positionsStore } from '../stores/positionStore.js';

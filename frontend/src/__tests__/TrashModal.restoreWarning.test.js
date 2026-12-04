@@ -35,15 +35,17 @@ import { setStatusBarMessage } from '../services/databaseService.js';
 import { get } from 'svelte/store';
 import { t, tMsg } from '../i18n';
 import { dbMutationCounterStore, matchPanelRefreshTriggerStore } from '../stores/uiStore';
+import { must } from './helpers/must.js';
+import { trashRestoreOf } from './helpers/fixtures.js';
 
-async function restoreOnce(result) {
-    vi.mocked(RestoreFromTrash).mockResolvedValueOnce(result);
+async function restoreOnce(/** @type {import("./helpers/partial.js").DeepPartial<import("../../wailsjs/go/models").domain.TrashRestore>} */ result) {
+    vi.mocked(RestoreFromTrash).mockResolvedValueOnce(trashRestoreOf(result));
     const { findByText } = render(TrashModal, { props: { visible: true, onClose: () => {} } });
     await findByText(ENTRY.label);
     const button = await findByText(get(t)('trash.restore'));
     await fireEvent.click(button);
     await waitFor(() => expect(setStatusBarMessage).toHaveBeenCalled());
-    return vi.mocked(setStatusBarMessage).mock.calls.at(-1)[0];
+    return must(vi.mocked(setStatusBarMessage).mock.calls.at(-1))[0];
 }
 
 describe('TrashModal restore warnings', () => {

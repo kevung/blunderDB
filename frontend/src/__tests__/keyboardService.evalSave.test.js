@@ -53,7 +53,7 @@ vi.mock('../services/positionService.js', () => ({
 const { handleKeyDown } = await import('../services/keyboardService.js');
 const { activeTabStore, statusBarModeStore } = await import('../stores/uiStore.js');
 
-function ctrl(key) {
+function ctrl(/** @type {string} */ key) {
     const event = new KeyboardEvent('keydown', { key, code: `Key${key.toUpperCase()}`, ctrlKey: true, cancelable: true, bubbles: true });
     handleKeyDown(event);
     return event;

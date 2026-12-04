@@ -7595,6 +7595,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/storage_BreakdownPositionCounts"
+  /v1/stats.categories:
+    post:
+      operationId: stats.categories
+      tags: [stats]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/storage_CategoryRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/storage_CategoryStats"
+                nullable: true
+  /v1/stats.categoryPositions:
+    post:
+      operationId: stats.categoryPositions
+      tags: [stats]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/storage_CategoryPositionsRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/idsResp"
   /v1/stats.compute:
     post:
       operationId: stats.compute
@@ -11490,6 +11525,15 @@ components:
     storage_BreakdownPositionCounts:
       type: object
       description: "Opaque: see the Go type storage.BreakdownPositionCounts (defined outside internal/server, not expanded here)."
+    storage_CategoryPositionsRequest:
+      type: object
+      description: "Opaque: see the Go type storage.CategoryPositionsRequest (defined outside internal/server, not expanded here)."
+    storage_CategoryRequest:
+      type: object
+      description: "Opaque: see the Go type storage.CategoryRequest (defined outside internal/server, not expanded here)."
+    storage_CategoryStats:
+      type: object
+      description: "Opaque: see the Go type storage.CategoryStats (defined outside internal/server, not expanded here)."
     storage_ClubPlayer:
       type: object
       description: "Opaque: see the Go type storage.ClubPlayer (defined outside internal/server, not expanded here)."

@@ -6,6 +6,7 @@
  * would — its own moves loaded first, never those of the match last shown.
  */
 
+import { setMatchContext } from './helpers/matchContext.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import { get } from 'svelte/store';
@@ -50,7 +51,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { matchOpenRequestStore, activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { GetMatchMovePositions, SaveLastVisitedPosition } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 
@@ -64,7 +65,7 @@ describe('MatchPanel — a match requested from the command palette', () => {
     afterEach(() => {
         cleanup();
         matchOpenRequestStore.set(null);
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 

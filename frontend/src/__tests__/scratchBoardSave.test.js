@@ -16,30 +16,31 @@
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
+import { database, domain } from '../../wailsjs/go/models.js';
 
 const db = vi.hoisted(() => ({
     SaveIndividualPosition: vi.fn(),
-    UpdatePosition: vi.fn(() => Promise.resolve()),
-    SaveAnalysis: vi.fn(() => Promise.resolve()),
-    SaveDisplayedEvaluation: vi.fn(() => Promise.resolve('written')),
-    SaveComment: vi.fn(() => Promise.resolve()),
-    LoadComment: vi.fn(() => Promise.resolve('')),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    ListPositionIDs: vi.fn(() => Promise.resolve([])),
-    CountPositions: vi.fn(() => Promise.resolve(0)),
-    IndexOfPosition: vi.fn(() => Promise.resolve(-1)),
-    CountPositionsWithoutAnalysis: vi.fn(() => Promise.resolve(0)),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    GetLastVisitedMatch: vi.fn(() => Promise.resolve(null)),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve([])),
-    LoadPositionsByIDs: vi.fn(() => Promise.resolve([]))
+    UpdatePosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    SaveAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    SaveDisplayedEvaluation: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('written')),
+    SaveComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('')),
+    LoadAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    CountPositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    IndexOfPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(-1)),
+    CountPositionsWithoutAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    SaveLastVisitedPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    GetLastVisitedMatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    GetMatchMovePositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    LoadPositionsByIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([]))
 }));
 const config = vi.hoisted(() => ({
-    GetGammonNetAutoAnalyze: vi.fn(() => Promise.resolve(false)),
-    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn(() => Promise.resolve(12))
+    GetGammonNetAutoAnalyze: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(false)),
+    GetGammonNetAnalysisPly: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(2)),
+    GetGammonNetPruneK: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(12))
 }));
-const app = vi.hoisted(() => ({ QueueGammonNetBatch: vi.fn(() => Promise.resolve()) }));
+const app = vi.hoisted(() => ({ QueueGammonNetBatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()) }));
 const status = vi.hoisted(() => ({ setStatusBarMessage: vi.fn() }));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => db);
@@ -78,7 +79,7 @@ function emptyPoints() {
     return Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
 }
 
-function libraryPosition(id) {
+function libraryPosition(/** @type {number} */ id) {
     const points = emptyPoints();
     points[6] = { checkers: 5, color: 0 };
     points[19] = { checkers: 5, color: 1 };
@@ -96,7 +97,7 @@ function libraryPosition(id) {
 }
 
 /** What the user draws on the Search panel: a valid board, nothing like the studied one. */
-function drawBoard(position) {
+function drawBoard(/** @type {import('../stores/positionStore.js').PositionData} */ position) {
     const points = emptyPoints();
     points[1] = { checkers: 2, color: 0 };
     points[24] = { checkers: 2, color: 1 };
@@ -116,8 +117,8 @@ function studiedAnalysis(/** @type {number} */ positionId) {
         player2: 'Bob',
         analysisType: 'CheckerMove',
         analysisEngineVersion: 'XG 2.19',
-        checkerAnalysis: { moves: [{ index: 0, move: '13/8 13/11', equity: 0.1 }] },
-        allCubeAnalyses: [{ analysisEngine: 'XG', bestCubeAction: 'No double' }],
+        checkerAnalysis: { moves: [domain.CheckerMove.createFrom({ index: 0, move: '13/8 13/11', equity: 0.1 })] },
+        allCubeAnalyses: [domain.DoublingCubeAnalysis.createFrom({ analysisEngine: 'XG', bestCubeAction: 'No double' })],
         playedMoves: ['13/8 13/11'],
         playedCubeActions: ['No double']
     };
@@ -133,7 +134,7 @@ function lastStatus() {
 async function openSearchFromLibrary() {
     const ids = [11, 12, 13, 14];
     const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
     await openLibraryOf(ids);
     await positionsStore.getPosition(2);
     currentPositionIndexStore.set(2);
@@ -168,7 +169,7 @@ describe('saving the Search scratch board', () => {
         await saveCurrentPosition();
 
         expect(db.SaveAnalysis).toHaveBeenCalledTimes(1);
-        const [id, sent] = db.SaveAnalysis.mock.calls[0];
+        const [id, sent] = /** @type {[number, import('../stores/analysisStore.js').AnalysisRecord]} */ (db.SaveAnalysis.mock.calls[0]);
         expect(id).toBe(99);
         expect(must(sent).playedMoves ?? []).toEqual([]);
         expect(must(sent).playedCubeActions ?? []).toEqual([]);
@@ -240,7 +241,7 @@ describe('saving the Search scratch board', () => {
     });
 
     test('entered from a match, leaving the panel returns to the same match position', async () => {
-        const movePositions = [{ position: libraryPosition(21) }, { position: libraryPosition(22) }];
+        const movePositions = [domain.MatchMovePosition.createFrom({ position: libraryPosition(21) }), domain.MatchMovePosition.createFrom({ position: libraryPosition(22) })];
         positionsStore.setIds([21, 22], { reset: true });
         currentPositionIndexStore.set(1);
         positionStore.set(libraryPosition(22));
@@ -279,7 +280,7 @@ describe('saving the Search scratch board', () => {
         // the "is it the library?" check alone cannot tell from the library.
         const ids = [11, 12, 13, 14];
         const positions = ids.map(libraryPosition);
-        const collection = { id: 4, name: 'Backgames' };
+        const collection = database.Collection.createFrom({ id: 4, name: 'Backgames' });
         collectionPositionsStore.set(positions);
         activeCollectionStore.set(collection);
         await openCollectionOf(handleOpenCollection, collection, positions);
@@ -357,7 +358,7 @@ describe('the list behind the Eval board', () => {
     test('entered from the library, the saved id joins the list the exit puts back', async () => {
         const ids = [11, 12, 13, 14];
         const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-        positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+        positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
         await openLibraryOf(ids);
         await positionsStore.getPosition(2);
         currentPositionIndexStore.set(2);
@@ -379,7 +380,7 @@ describe('the list behind the Eval board', () => {
         matchContextStore.set({
             isMatchMode: true,
             matchID: 5,
-            movePositions: [{ position: libraryPosition(21) }, { position: libraryPosition(22) }],
+            movePositions: [domain.MatchMovePosition.createFrom({ position: libraryPosition(21) }), domain.MatchMovePosition.createFrom({ position: libraryPosition(22) })],
             currentIndex: 1,
             player1Name: 'A',
             player2Name: 'B'
@@ -393,7 +394,7 @@ describe('the list behind the Eval board', () => {
     test('entered from a collection holding the whole library, nothing joins, and leaving returns to the collection (#406)', async () => {
         const ids = [11, 12, 13, 14];
         const positions = ids.map(libraryPosition);
-        const collection = { id: 4, name: 'Backgames' };
+        const collection = database.Collection.createFrom({ id: 4, name: 'Backgames' });
         collectionPositionsStore.set(positions);
         activeCollectionStore.set(collection);
         await openCollectionOf(handleOpenCollection, collection, positions);
@@ -414,7 +415,7 @@ describe('the list behind the Eval board', () => {
 async function openEvalFromLibrary() {
     const ids = [11, 12, 13, 14];
     const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
     await openLibraryOf(ids);
     await positionsStore.getPosition(2);
     currentPositionIndexStore.set(2);
@@ -442,7 +443,7 @@ describe('saving the Eval scratch board (#399)', () => {
 
         expect(sentId).toBe(0);
         expect(db.SaveAnalysis).toHaveBeenCalledTimes(1);
-        const [, sent] = db.SaveAnalysis.mock.calls[0];
+        const [, sent] = /** @type {[number, import('../stores/analysisStore.js').AnalysisRecord]} */ (db.SaveAnalysis.mock.calls[0]);
         expect(must(sent).playedMoves ?? []).toEqual([]);
         expect(must(sent).allCubeAnalyses ?? []).toEqual([]);
         expect(must(sent).checkerAnalysis?.moves ?? []).toEqual([]);
@@ -491,7 +492,7 @@ describe('saving the Eval scratch board (#399)', () => {
 
     test('sent from a match (Évaluer cette position), added, then left: back to the match at the same move', async () => {
         db.SaveIndividualPosition.mockResolvedValue({ id: 22, existed: true });
-        const movePositions = [{ position: libraryPosition(21) }, { position: libraryPosition(22) }];
+        const movePositions = [domain.MatchMovePosition.createFrom({ position: libraryPosition(21) }), domain.MatchMovePosition.createFrom({ position: libraryPosition(22) })];
         positionsStore.setIds([21, 22], { reset: true });
         currentPositionIndexStore.set(1);
         positionStore.set(libraryPosition(22));

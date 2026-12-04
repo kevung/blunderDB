@@ -7,6 +7,7 @@
  */
 
 import { must } from './helpers/must.js';
+import { partial } from './helpers/partial.js';
 import { describe, test, expect } from 'vitest';
 import {
     formatEquity,
@@ -56,7 +57,12 @@ describe('formatChance — the single probability rule', () => {
     });
 });
 
-const storedCube = {
+/** @typedef {import('../utils/analysisRows.js').CubeAnalysis} CubeAnalysis */
+/** @typedef {import('../utils/analysisRows.js').CheckerMove} CheckerMove */
+const cubeAnalysis = /** @type {(v: import('./helpers/partial.js').DeepPartial<CubeAnalysis>) => CubeAnalysis} */ (partial);
+const checkerMove = /** @type {(v: import('./helpers/partial.js').DeepPartial<CheckerMove>) => CheckerMove} */ (partial);
+
+const storedCube = cubeAnalysis({
     analysisDepth: 'XG Roller++',
     analysisEngine: 'eXtreme Gammon 2.19',
     playerWinChances: 72.15,
@@ -74,7 +80,7 @@ const storedCube = {
     cubefulDoublePassEquity: 1.0,
     cubefulDoublePassError: 0,
     bestCubeAction: 'Double/Take'
-};
+});
 
 describe('cubeRows', () => {
     test("a stored record: the three named rows, formatted, and the record's own verdict verbatim", () => {
@@ -167,7 +173,7 @@ describe('cubeInfoRows / cubeFactRows', () => {
             { label: 'analysis.analysisDepth', cells: ['XG Roller++'] },
             { label: 'analysis.engine', cells: ['eXtreme Gammon 2.19'] }
         ]);
-        expect(cubeInfoRows({ analysisDepth: '3-ply' }, { t, engineFallback: 'GNU 1.08' })[1].cells).toEqual(['GNU 1.08']);
+        expect(cubeInfoRows(cubeAnalysis({ analysisDepth: '3-ply' }), { t, engineFallback: 'GNU 1.08' })[1].cells).toEqual(['GNU 1.08']);
         expect(cubeInfoRows(null, { t }).map((r) => r.cells)).toEqual([[''], ['']]);
     });
 
@@ -328,11 +334,11 @@ describe('checkerRows', () => {
     });
 
     test('every other absent value is a dash — never measured, never a zero', () => {
-        expect(checkerRows([{ move: '8/5 6/5' }], { t }).rows[0].cells).toEqual([DASH, '+0.000', DASH, DASH, DASH, DASH, DASH, DASH, '', '']);
+        expect(checkerRows([checkerMove({ move: '8/5 6/5' })], { t }).rows[0].cells).toEqual([DASH, '+0.000', DASH, DASH, DASH, DASH, DASH, DASH, '', '']);
     });
 
     test('a zero equity or error is a measured +0.000', () => {
-        expect(checkerRows([{ move: 'x', equity: 0, equityError: 0 }], { t }).rows[0].cells.slice(0, 2)).toEqual(['+0.000', '+0.000']);
+        expect(checkerRows([checkerMove({ move: 'x', equity: 0, equityError: 0 })], { t }).rows[0].cells.slice(0, 2)).toEqual(['+0.000', '+0.000']);
     });
 
     test('the played move is highlighted, the order given is the order returned', () => {
@@ -342,7 +348,7 @@ describe('checkerRows', () => {
     });
 
     test('the move cell is rewritten for reading, the move object is not', () => {
-        const row = checkerRows([{ move: '18/14 24/18', index: 0 }], { t }).rows[0];
+        const row = checkerRows([checkerMove({ move: '18/14 24/18', index: 0 })], { t }).rows[0];
         expect(row.label).toBe('24/14');
         expect(row.move.move).toBe('18/14 24/18');
     });
@@ -352,7 +358,7 @@ describe('checkerRows', () => {
         const block = checkerRows(moves, { t, baseline });
         expect(must(block.baseline).label).toBe('eval.baseline');
         expect(must(block.baseline).cells).toEqual(['+0.050', '', '52.00', '8.00', '0.00', '48.00', '7.00', '0.00', '', '']);
-        expect(must(checkerRows(moves, { t, baseline: { ...baseline, cubelessEquity: null }, showProvenance: false }).baseline).cells).toEqual([
+        expect(must(checkerRows(moves, { t, baseline: { ...baseline, cubelessEquity: undefined }, showProvenance: false }).baseline).cells).toEqual([
             DASH,
             '',
             '52.00',

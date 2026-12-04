@@ -13,13 +13,16 @@ import { SuggestReferencePositions } from '../../wailsjs/go/database/Database.js
 import { collectionFromIds, quizOnIds } from '../services/recurringStudy.js';
 import { statsFilterStore } from '../stores/statsStore.js';
 import { must } from './helpers/must.js';
+import { partial } from './helpers/partial.js';
 
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
 });
 
-const ref = (id, extra = {}) => ({
+/** @typedef {import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').storage.ReferenceSuggestions>} PartialProposal */
+const suggestions = /** @type {(v: PartialProposal) => import('../../wailsjs/go/models').storage.ReferenceSuggestions} */ (partial);
+const ref = (/** @type {number} */ id, extra = {}) => ({
     PositionID: id,
     GameType: 'holding',
     Kind: 'checker',
@@ -37,7 +40,7 @@ const ref = (id, extra = {}) => ({
     ...extra
 });
 
-const proposal = {
+const proposal = suggestions({
     NumDecisions: 500,
     ThresholdMP: 50,
     Radius: 12,
@@ -45,7 +48,7 @@ const proposal = {
     Candidates: 30,
     Handled: 2,
     References: [ref(7), ref(9, { Kind: 'cube', Theme: 'offer_missed', AwayOnRoll: 3, AwayOpponent: 5, RolledOut: true, GapMP: 120 })]
-};
+});
 
 describe('ReferenceSuggest', () => {
     test('asks the engine for the Statistics player over the whole library, then words each reason', async () => {
@@ -83,7 +86,7 @@ describe('ReferenceSuggest', () => {
     });
 
     test('says so when nothing is left to propose', async () => {
-        vi.mocked(SuggestReferencePositions).mockResolvedValue({ ...proposal, References: [] });
+        vi.mocked(SuggestReferencePositions).mockResolvedValue(suggestions({ ...proposal, References: [] }));
         render(ReferenceSuggest);
         await fireEvent.click(screen.getByTestId('suggest-run'));
         await waitFor(() => expect(screen.getByTestId('reference-suggest').textContent).toMatch(/30/));

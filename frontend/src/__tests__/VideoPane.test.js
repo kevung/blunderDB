@@ -14,7 +14,7 @@ import { flushSync } from 'svelte';
 const REMUX = "ffmpeg -i '/v/round2.webm' -map 0 -c copy -cluster_time_limit 30000 '/v/round2.remux.webm'";
 const gui = vi.hoisted(() => ({
     kind: 'file',
-    mediaError: null,
+    mediaError: /** @type {Error | null} */ (null),
     faulty: /** @type {number[]} */ ([]),
     /** @type {() => Promise<any>} */
     repair: () => Promise.resolve({ noFFmpeg: true })
@@ -62,12 +62,13 @@ describe('VideoPane', () => {
 
     test('an answer that arrives after the pane closed is released at once', async () => {
         vi.mocked(ReleaseMedia).mockClear();
+        /** @type {((url: string) => void) | undefined} */
         let answer;
         vi.mocked(MediaURL).mockImplementationOnce(() => new Promise((r) => (answer = r)));
         const { unmount } = render(VideoPane, { props: { source: '/v/late.mp4' } });
         await vi.waitFor(() => expect(answer).toBeDefined());
         unmount();
-        answer('http://127.0.0.1:1/media/late');
+        must(answer)('http://127.0.0.1:1/media/late');
         await vi.waitFor(() => expect(ReleaseMedia).toHaveBeenCalledWith('http://127.0.0.1:1/media/late'));
     });
 

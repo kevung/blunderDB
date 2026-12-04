@@ -15,28 +15,28 @@ import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
 const bindings = vi.hoisted(() => ({
-    SaveSearchHistory: vi.fn(() => Promise.resolve()),
-    LoadSearchHistory: vi.fn(() => Promise.resolve([])),
-    DeleteSearchHistoryEntry: vi.fn(() => Promise.resolve()),
-    LoadFilters: vi.fn(() => Promise.resolve([])),
-    SetFilterPinned: vi.fn(() => Promise.resolve()),
-    DeleteFilter: vi.fn(() => Promise.resolve()),
-    LoadEditPosition: vi.fn(() => Promise.resolve(null)),
-    LoadExcludePosition: vi.fn(() => Promise.resolve(null)),
-    CountPositionsByFilters: vi.fn(() => Promise.resolve(0)),
-    SearchPositionIDs: vi.fn(() => Promise.resolve([])),
-    CancelSearch: vi.fn(() => Promise.resolve()),
-    RankPositionIDsByFilters: vi.fn(() => Promise.resolve([])),
-    LoadPositionsByIDs: vi.fn(() => Promise.resolve([])),
-    ListPositionIDs: vi.fn(() => Promise.resolve([])),
-    SaveComment: vi.fn(() => Promise.resolve())
+    SaveSearchHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadSearchHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    DeleteSearchHistoryEntry: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {unknown[]} */ ([]))),
+    SetFilterPinned: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    DeleteFilter: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadEditPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {string | null} */ (null))),
+    LoadExcludePosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {string | null} */ (null))),
+    CountPositionsByFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    SearchPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    CancelSearch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    RankPositionIDsByFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    LoadPositionsByIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    SaveComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve())
 }));
 
 vi.mock('../../wailsjs/go/database/Database.js', async (importOriginal) => ({ ...(await importOriginal()), ...bindings }));
 vi.mock('../../wailsjs/go/main/Config.js', async (importOriginal) => ({
     ...(await importOriginal()),
-    GetLikeLimit: vi.fn(() => Promise.resolve(10)),
-    GetLikeMaxDistance: vi.fn(() => Promise.resolve(0))
+    GetLikeLimit: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(10)),
+    GetLikeMaxDistance: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0))
 }));
 vi.mock('../services/databaseService.js', () => ({
     setStatusBarMessage: vi.fn(),
@@ -46,7 +46,10 @@ vi.mock('../services/databaseService.js', () => ({
     warningMessageStore: { subscribe: vi.fn(), set: vi.fn(), update: vi.fn() }
 }));
 vi.mock('../services/sessionService.js', () => ({ saveSessionState: vi.fn() }));
-vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (run) => (run(null), () => {}) } }));
+vi.mock('../services/confirmService.js', () => ({
+    confirmAction: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(true)),
+    confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) }
+}));
 
 import SearchPanel from '../components/SearchPanel.svelte';
 import { handleKeyDown, pinnedFilterDigit, isAlwaysGlobal } from '../services/keyboardService.js';
@@ -178,7 +181,7 @@ describe('ALT-n pose la question du double-clic', () => {
         let pending;
         const { container } = render(SearchPanel, {
             props: {
-                onLoadPositionsByFilters: (o) => (pending = loadPositionsByFilters(o)),
+                onLoadPositionsByFilters: (/** @type {Parameters<typeof loadPositionsByFilters>[0]} */ o) => (pending = loadPositionsByFilters(o)),
                 onAddToFilterLibrary: vi.fn()
             }
         });
@@ -201,7 +204,7 @@ describe('ALT-n pose la question du double-clic', () => {
         expect(bindings.SearchPositionIDs).toHaveBeenCalledTimes(1);
         const fromAlt = bindings.SearchPositionIDs.mock.calls[0];
         expect(fromAlt).toEqual(fromPanel);
-        expect(must(fromAlt[0]).filter.board.points[6].checkers).toBe(5);
+        expect(/** @type {{ filter: { board: { points: { checkers: number }[] } } }} */ (fromAlt[0]).filter.board.points[6].checkers).toBe(5);
     });
 });
 

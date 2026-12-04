@@ -6,6 +6,8 @@
  * throughout. A card whose position has no stored analysis says so plainly
  * instead of offering a mask that reveals nothing.
  */
+import { explanationOf, positionOf } from './helpers/fixtures.js';
+import { partial } from './helpers/partial.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
@@ -73,15 +75,18 @@ const CUBE_ANALYSIS = {
     }
 };
 
-const POSITION = { id: 10, dice: [6, 1], player_on_roll: 0, cube: { value: 0, owner: -1 }, score: [-1, -1] };
+const POSITION = positionOf({ id: 10, dice: [6, 1], player_on_roll: 0, cube: { value: 0, owner: -1 }, score: [-1, -1] });
 
-function reviewing(analysis) {
+/** @typedef {Parameters<typeof analysisStore.set>[0]} AnalysisState */
+const analysisOf = /** @type {(v: import('./helpers/partial.js').DeepPartial<AnalysisState>) => AnalysisState} */ (partial);
+
+function reviewing(/** @type {import('./helpers/partial.js').DeepPartial<AnalysisState>} */ analysis) {
     ankiDecksStore.set([DECK]);
     selectedAnkiDeckStore.set(DECK);
     ankiReviewCardStore.set({ card: { id: 5, state: 0 }, position: POSITION });
     ankiViewModeStore.set('review');
     positionStore.set(POSITION);
-    analysisStore.set(analysis);
+    analysisStore.set(analysisOf(analysis));
 }
 
 beforeEach(() => {
@@ -145,7 +150,7 @@ describe('the answer of a review card', () => {
     });
 
     test('no rule applies: the back says nothing more', async () => {
-        vi.mocked(ExplainDecision).mockResolvedValueOnce({ theme: '' });
+        vi.mocked(ExplainDecision).mockResolvedValueOnce(explanationOf({ theme: '' }));
         reviewing(CHECKER_ANALYSIS);
         const { container } = render(AnkiPanel);
         await settle();

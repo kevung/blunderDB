@@ -1,4 +1,5 @@
 import { must } from './helpers/must.js';
+import { partial } from './helpers/partial.js';
 import { describe, test, expect } from 'vitest';
 import {
     compareValues,
@@ -179,35 +180,38 @@ describe('match stats cell formatters', () => {
 });
 
 describe('MATCH_STAT_ROWS', () => {
-    const sample = {
-        pr: 4.5,
-        pr_checker: 3.2,
-        pr_cube: 6.1,
-        total_decisions: 100,
-        checker_decisions: 80,
-        double_decisions: 12,
-        take_decisions: 8,
-        total_errors: 20,
-        total_blunders: 5,
-        total_equity_error: 1.234,
-        mwc_loss: 0.042,
-        checker_errors: 12,
-        checker_blunders: 3,
-        checker_equity_error: 0.8,
-        checker_mwc_loss: 0.03,
-        double_errors: 4,
-        double_blunders: 1,
-        double_equity_error: 0.3,
-        double_mwc_loss: 0.01,
-        take_errors: 4,
-        take_blunders: 1,
-        take_equity_error: 0.13,
-        take_mwc_loss: 0.011
-    };
+    const sample =
+        /** @type {(v: import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').database.MatchPlayerDetailStats>) => import('../../wailsjs/go/models').database.MatchPlayerDetailStats} */ (
+            partial
+        )({
+            pr: 4.5,
+            pr_checker: 3.2,
+            pr_cube: 6.1,
+            total_decisions: 100,
+            checker_decisions: 80,
+            double_decisions: 12,
+            take_decisions: 8,
+            total_errors: 20,
+            total_blunders: 5,
+            total_equity_error: 1.234,
+            mwc_loss: 0.042,
+            checker_errors: 12,
+            checker_blunders: 3,
+            checker_equity_error: 0.8,
+            checker_mwc_loss: 0.03,
+            double_errors: 4,
+            double_blunders: 1,
+            double_equity_error: 0.3,
+            double_mwc_loss: 0.01,
+            take_errors: 4,
+            take_blunders: 1,
+            take_equity_error: 0.13,
+            take_mwc_loss: 0.011
+        });
 
     test('every metric row has a label + fmt; sections have just a section key', () => {
         for (const row of MATCH_STAT_ROWS) {
-            if (row.section) {
+            if ('section' in row) {
                 expect(typeof row.section).toBe('string');
             } else {
                 expect(typeof row.label).toBe('string');
@@ -218,15 +222,15 @@ describe('MATCH_STAT_ROWS', () => {
     });
 
     test('the four section headers are present in order', () => {
-        const sections = MATCH_STAT_ROWS.filter((r) => r.section).map((r) => r.section);
+        const sections = MATCH_STAT_ROWS.flatMap((r) => ('section' in r ? [r.section] : []));
         expect(sections).toEqual(['match.performanceRating', 'match.totalErrors', 'match.checkerPlay', 'match.cubePlay']);
     });
 
     test('overall PR row formats the sample correctly', () => {
-        const overall = MATCH_STAT_ROWS.find((r) => r.label === 'match.overallPr');
-        expect(must(overall).fmt(sample)).toBe('4.50');
-        expect(must(overall).valClass).toBe('pr-val');
-        expect(must(overall).bullet).toBe(true);
+        const overall = must(MATCH_STAT_ROWS.flatMap((r) => ('label' in r && r.label === 'match.overallPr' ? [r] : []))[0]);
+        expect(overall.fmt(sample)).toBe('4.50');
+        expect(overall.valClass).toBe('pr-val');
+        expect(overall.bullet).toBe(true);
     });
 });
 

@@ -3,7 +3,8 @@ import { test, expect, vi, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 
 /** @type {((value?: unknown) => void) | undefined} */
-let release;
+/** @type {(v?: unknown) => void} */
+let release = () => {};
 vi.mock('../../wailsjs/go/database/Database.js', async (importOriginal) => {
     const orig = await importOriginal();
     return Object.fromEntries(Object.keys(/** @type {object} */ (orig)).map((k) => [k, vi.fn().mockResolvedValue(null)]));

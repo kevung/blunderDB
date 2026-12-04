@@ -1374,6 +1374,14 @@ class GeneratedAPI(BaseClient):
         "POST /v1/stats.breakdownPositionCounts — JSON."
         return self._call("/v1/stats.breakdownPositionCounts", payload)
 
+    def stats_categories(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/stats.categories — JSON."
+        return self._call("/v1/stats.categories", payload)
+
+    def stats_category_positions(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/stats.categoryPositions — JSON."
+        return self._call("/v1/stats.categoryPositions", payload)
+
     def stats_compute(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/stats.compute — JSON."
         return self._call("/v1/stats.compute", payload)
