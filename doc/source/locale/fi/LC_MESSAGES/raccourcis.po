@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:34+0100\n"
+"POT-Creation-Date: 2026-12-04 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -2433,11 +2433,11 @@ msgstr "v, VÄLILYÖNTI"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
-"retirer la validation."
+"Valider l'entrée, corrections comprises, ou toute la sélection ; sur une "
+"entrée vérifiée, retirer la validation."
 msgstr ""
-"Vahvista merkintä tai koko valinta; tarkistetulla merkinnällä poista "
-"vahvistus."
+"Hyväksy merkintä korjauksineen tai koko valinta; tarkistetulla "
+"merkinnällä poista hyväksyntä."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -2450,8 +2450,16 @@ msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
 msgstr "Poista merkinnän tai koko valinnan päätös."
 
 #: ../../source/raccourcis.rst:1
-msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
-msgstr "Korjaa merkintä muokattavalla laudalla; ENTER kirjoittaa korjauksen."
+msgid "Clic, clic droit (plateau)"
+msgstr "Napsautus, oikea napsautus (lauta)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser un pion de plus, en retirer un ; Maj+clic pose le pion de l'autre "
+"camp, la molette monte ou descend la pile."
+msgstr ""
+"Lisää nappula, poista yksi; Vaihto+napsautus asettaa toisen puolen "
+"nappulan, rulla nostaa tai laskee pinoa."
 
 #: ../../source/raccourcis.rst:1
 msgid "n"
@@ -2536,12 +2544,8 @@ msgid "Valider les paires non marquées."
 msgstr "Vahvista merkitsemättömät parit."
 
 #: ../../source/raccourcis.rst:1
-msgid ""
-"Abandonner la correction, quitter la grille ou vider la sélection, sans "
-"fermer l'assistant."
-msgstr ""
-"Hylkää korjaus, poistu ruudukosta tai tyhjennä valinta sulkematta "
-"ohjattua toimintoa."
+msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
+msgstr "Poistu ruudukosta tai tyhjennä valinta sulkematta ohjattua toimintoa."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
@@ -3046,3 +3050,6 @@ msgstr "Sulje ohje."
 
 #~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 #~ msgstr "Kaksintaistelun valikon avaaminen: Pino, luovutus, keskeytys, lopetus."
+
+#~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+#~ msgstr "Korjaa merkintä muokattavalla laudalla; ENTER kirjoittaa korjauksen."

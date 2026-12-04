@@ -253,6 +253,7 @@ var databaseParity = map[string]parityEntry{
 	"DocumentSheet":                     {CLI: "document check", Why: whyDocumentAssistant},
 	"VerifyDocumentEntry":               {CLI: "document verify", Why: whyDocumentSheet},
 	"SetDocumentVerdicts":               {CLI: "document verify", Why: whyDocumentSheet},
+	"SetDocumentContext":                {CLI: "document verify", Why: whyDocumentSheet},
 	"ProposeDocumentReplay":             {CLI: "document verify", Why: whyDocumentSheet},
 	"ApplyDocumentReplay":               {CLI: "document verify", Why: whyDocumentSheet},
 	"LoadDocumentReleve":                {CLI: "document check", Why: whyDocumentSheet},

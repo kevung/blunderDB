@@ -13,6 +13,7 @@ import {
     SaveDocumentReleve,
     VerifyDocumentEntry,
     SetDocumentVerdicts,
+    SetDocumentContext,
     ProposeDocumentReplay,
     ApplyDocumentReplay,
     DocumentDiagramImage,
@@ -21,7 +22,7 @@ import {
 } from '../../wailsjs/go/database/Database.js';
 import { OpenDocumentDialog, ReadFileContent } from '../../wailsjs/go/gui/App.js';
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
-import { documentImportStore, initialDocumentImport, shownEntries, toTreat, verdictOf, TO_TREAT } from '../stores/documentImportStore.js';
+import { documentImportStore, initialDocumentImport, shownEntries, toTreat, verdictOf, SHEET_GROUPS } from '../stores/documentImportStore.js';
 import { openModal, closeModal, MODAL } from '../stores/uiStore.js';
 import { setStatusBarMessage } from './databaseService.js';
 import { readOfLibrary, importForegroundStore } from '../stores/groupActivityStore.js';
@@ -97,7 +98,7 @@ async function load(releve, choices = get(documentImportStore), advanceFrom = 0)
 
 /** @param {SheetEntry[]} entries */
 function firstFilters(entries) {
-    return entries.some(toTreat) ? [...TO_TREAT] : [];
+    return entries.some(toTreat) ? [...SHEET_GROUPS['to-verify']] : [];
 }
 
 /**
@@ -556,6 +557,43 @@ export function jumpToPage(page) {
     const shown = shownSheet();
     const e = shown.find((x) => x.page >= page) ?? shown[shown.length - 1];
     if (e) patch({ rank: e.rank });
+}
+
+/**
+ * L'étape montrée : la vérification ou l'import. Revenir à la vérification peut nommer le
+ * filtre et la sélection qui montrent les entrées d'un compte de l'étape Import.
+ * @param {'verify'|'import'} step
+ * @param {{filters?: SheetFilter[], selection?: number[]}} [show]
+ */
+export function setStep(step, show = {}) {
+    patch({ step });
+    if (show.filters) refilter({ filters: show.filters });
+    if (show.selection) {
+        patch({ selection: show.selection });
+        if (show.selection.length > 0) patch({ rank: show.selection[0] });
+    }
+}
+
+/**
+ * Pose des champs de contexte (document.ContextPatch) sur des entrées, par Go en une écriture :
+ * nommées par leurs rangs, ou par les pages de leurs diagrammes quand aucun rang n'est donné.
+ * Validées, elles deviennent vérifiées avec leur position corrigée ; sinon les entrées jugées
+ * restent telles quelles et les autres à vérifier.
+ * @param {{ranks?: number[], pages?: [number, number], patch: {dice?: string, cube?: string, turn?: string, score?: string}, verified: boolean}} how
+ * @returns {Promise<boolean>}
+ */
+export async function setContext(how) {
+    const s = get(documentImportStore);
+    const [first, last] = how.pages ?? [0, 0];
+    try {
+        const releve = await SetDocumentContext(s.path, s.releve, how.ranks ?? [], first, last, /** @type {any} */ (how.patch), how.verified);
+        if (how.verified && (how.ranks?.length ?? 0) > 1) patch({ selection: [] });
+        await load(releve, s);
+        return true;
+    } catch (err) {
+        patch({ error: messageOf(err) });
+        return false;
+    }
 }
 
 /** @param {number[]} ranks */

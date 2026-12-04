@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:34+0100\n"
+"POT-Creation-Date: 2026-12-04 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -2485,11 +2485,11 @@ msgstr "v, LEERTASTE"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
-"retirer la validation."
+"Valider l'entrée, corrections comprises, ou toute la sélection ; sur une "
+"entrée vérifiée, retirer la validation."
 msgstr ""
-"Den Eintrag oder die ganze Auswahl bestätigen; bei einem geprüften "
-"Eintrag die Bestätigung zurücknehmen."
+"Den Eintrag samt Korrekturen oder die ganze Auswahl bestätigen; bei einem"
+" geprüften Eintrag die Bestätigung zurücknehmen."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -2504,10 +2504,16 @@ msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
 msgstr "Das Urteil des Eintrags oder der ganzen Auswahl zurücknehmen."
 
 #: ../../source/raccourcis.rst:1
-msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+msgid "Clic, clic droit (plateau)"
+msgstr "Klick, Rechtsklick (Brett)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser un pion de plus, en retirer un ; Maj+clic pose le pion de l'autre "
+"camp, la molette monte ou descend la pile."
 msgstr ""
-"Den Eintrag auf einem bearbeitbaren Brett korrigieren; EINGABE schreibt "
-"die Korrektur."
+"Einen Stein mehr setzen, einen wegnehmen; Umschalt+Klick setzt den Stein "
+"der Gegenseite, das Mausrad erhöht oder verringert den Stapel."
 
 #: ../../source/raccourcis.rst:1
 msgid "n"
@@ -2594,12 +2600,10 @@ msgid "Valider les paires non marquées."
 msgstr "Die nicht markierten Paare bestätigen."
 
 #: ../../source/raccourcis.rst:1
-msgid ""
-"Abandonner la correction, quitter la grille ou vider la sélection, sans "
-"fermer l'assistant."
+msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
 msgstr ""
-"Die Korrektur verwerfen, das Raster verlassen oder die Auswahl leeren, "
-"ohne den Assistenten zu schließen."
+"Das Raster verlassen oder die Auswahl leeren, ohne den Assistenten zu "
+"schließen."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
@@ -3133,3 +3137,9 @@ msgstr "Hilfe schließen."
 
 #~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 #~ msgstr "Das Duell-Menü öffnen: Stapel, Aufgabe, Unterbrechung, Ende."
+
+#~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+#~ msgstr ""
+#~ "Den Eintrag auf einem bearbeitbaren "
+#~ "Brett korrigieren; EINGABE schreibt die "
+#~ "Korrektur."

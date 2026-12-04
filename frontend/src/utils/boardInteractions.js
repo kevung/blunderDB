@@ -19,7 +19,7 @@ const MAX_CUBE_VALUE = 6; // log2 exponent: 64
 /** @typedef {import('./boardGeometry.js').BoardMetrics} BoardMetrics */
 /** @typedef {import('./boardGeometry.js').BoardPosition} BoardPosition */
 /** @typedef {import('./boardConfig.js').BoardConfig} BoardConfig */
-/** @typedef {{ x: number, y: number, button: number }} PressPoint */
+/** @typedef {{ x: number, y: number, button: number, shift?: boolean }} PressPoint */
 
 /** @param {string} mode */
 function isEditable(mode) {
@@ -167,6 +167,36 @@ export function applyCheckerEdit(pos, point, count, button, isSearchStructure) {
 }
 
 /**
+ * One checker more or less on `point`, for a reading corrected stack by stack: the point keeps
+ * its owner, an empty one takes colour 0, and `other` gives it to the other colour (one checker
+ * replaces the stack it finds). Bars are colour-fixed; a colour never exceeds 15 on the board.
+ * @param {BoardPosition} pos
+ * @param {number} point
+ * @param {number} delta +1 or -1
+ * @param {boolean} other
+ */
+export function applyCheckerStep(pos, point, delta, other) {
+    const p = pos.board.points[point];
+    if (!p) return pos;
+    const owner = p.checkers > 0 && (p.color === 0 || p.color === 1) ? p.color : -1;
+    let color = point === 0 ? 1 : point === 25 ? 0 : owner === -1 ? 0 : owner;
+    if (other && point !== 0 && point !== 25) color = 1 - color;
+    let n = color === owner ? p.checkers : 0;
+    if (delta < 0) {
+        if (color !== owner) return pos;
+        n = Math.max(0, n - 1);
+    } else {
+        const elsewhere = pos.board.points.reduce((acc, q, i) => (i !== point && q.color === color ? acc + q.checkers : acc), 0);
+        if (elsewhere + n >= 15) return pos;
+        n += 1;
+    }
+    pos.board.points = pos.board.points.map((q, i) => (i !== point ? q : n === 0 ? { checkers: 0, color: -1 } : { checkers: n, color }));
+    const onBoard = [0, 1].map((c) => pos.board.points.reduce((acc, q) => acc + (q.color === c ? q.checkers : 0), 0));
+    pos.board.bearoff = [Math.max(0, 15 - onBoard[0]), Math.max(0, 15 - onBoard[1])];
+    return pos;
+}
+
+/**
  * Cube click. EVAL: only the owner matters (money equities are in cube units), so clicks cycle
  * centred → bottom → top owns (right-click backwards). Offered cube (take/pass search): edit the
  * value, centred, at least a double. EDIT: a centred cube is taken by the clicking side; the
@@ -257,6 +287,9 @@ function stepDie(value, button) {
  *   duel                 optional { holds(), press(hit), drop(from, to), context(hit) }: while
  *                        a Duel holds the board, every click is its own (services/duelBoard.js)
  *   logger               optional, `.log(...)`
+ *   counting()           optional: true, a click on a point adds one checker, a right click
+ *                        removes one, Shift gives it to the other colour, the wheel counts
+ *                        (applyCheckerStep) — a reading corrected stack by stack
  *
  * @param {HTMLElement} canvas
  * @param {any} deps
@@ -480,7 +513,7 @@ export function attachBoardInteractions(canvas, deps) {
         }
         if (!editable()) return;
         const { x, y } = toDrawing(event);
-        startMousePos = { x, y, button: event.button };
+        startMousePos = { x, y, button: event.button, shift: event.shiftKey };
         cubeClick(event, x, y);
         sideControlsClick(event, x, y);
     }
@@ -538,6 +571,12 @@ export function attachBoardInteractions(canvas, deps) {
         const start = checkerAt(startPos.x, startPos.y);
         const end = checkerAt(endPos.x, endPos.y);
         if (start.checkerPoint === -1 && end.checkerPoint === -1) return; // outside the board
+        if (deps.counting?.()) {
+            if (start.checkerPoint !== end.checkerPoint) return;
+            const delta = startPos.button === 2 ? -1 : 1;
+            stores.position.update((/** @type {BoardPosition} */ pos) => applyCheckerStep(pos, start.checkerPoint, delta, !!startPos.shift));
+            return;
+        }
         const count = Math.max(start.checkerCount, end.checkerCount);
         const from = Math.min(start.checkerPoint, end.checkerPoint);
         const to = Math.max(start.checkerPoint, end.checkerPoint);
@@ -617,7 +656,18 @@ export function attachBoardInteractions(canvas, deps) {
         deps.openContextMenu({ x: event.clientX, y: event.clientY });
     }
 
+    /** @param {WheelEvent} event */
+    function onWheel(event) {
+        if (!deps.counting?.() || !editable() || event.deltaY === 0) return;
+        const { x, y } = toDrawing(event);
+        const { checkerPoint } = checkerAt(x, y);
+        if (checkerPoint === -1) return;
+        event.preventDefault();
+        stores.position.update((/** @type {BoardPosition} */ pos) => applyCheckerStep(pos, checkerPoint, event.deltaY < 0 ? 1 : -1, event.shiftKey));
+    }
+
     canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('dblclick', onDoubleClick);
@@ -629,6 +679,7 @@ export function attachBoardInteractions(canvas, deps) {
         container?.removeEventListener('dblclick', onMarginDoubleClick);
         container?.removeEventListener('contextmenu', onMarginContextMenu);
         canvas.removeEventListener('mousedown', onMouseDown);
+        canvas.removeEventListener('wheel', onWheel);
         canvas.removeEventListener('mousemove', onMouseMove);
         canvas.removeEventListener('mouseup', onMouseUp);
         canvas.removeEventListener('dblclick', onDoubleClick);

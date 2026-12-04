@@ -197,6 +197,35 @@ func (d *Database) SetDocumentVerdicts(path, releveJSON string, verdicts []docum
 	return string(out), nil
 }
 
+// SetDocumentContext sets the context fields of the patch on the entries of
+// the given ranks — or, when ranks is empty, on those whose diagram sits on
+// a page from firstPage to lastPage — and returns the Relevé as JSON text,
+// written where SaveDocumentReleve writes it when path is not empty.
+// Verified, each entry becomes verified with its patched position; otherwise
+// the judged ones are left as they are and the others stay to verify.
+func (d *Database) SetDocumentContext(path, releveJSON string, ranks []int, firstPage, lastPage int, patch document.ContextPatch, verified bool) (string, error) {
+	r, err := document.Decode([]byte(releveJSON))
+	if err != nil {
+		return "", err
+	}
+	if len(ranks) == 0 {
+		ranks = document.RanksOnPages(r, firstPage, lastPage)
+	}
+	if _, err := document.SetContext(r, ranks, patch, verified); err != nil {
+		return "", err
+	}
+	out, err := r.Encode()
+	if err != nil {
+		return "", err
+	}
+	if path != "" {
+		if err := document.WriteFile(document.ReleveFileFor(path), r); err != nil {
+			return string(out), fmt.Errorf("the context is kept until the import but could not be saved: %w", err)
+		}
+	}
+	return string(out), nil
+}
+
 // ProposeDocumentReplay is what correcting the entry of the given rank to
 // position would replay on the rest of its family (document.ProposeReplay),
 // before anything is written: a correction becomes a rule only when the

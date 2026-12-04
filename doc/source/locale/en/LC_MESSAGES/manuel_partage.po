@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:32+0100\n"
+"POT-Creation-Date: 2026-12-04 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -425,66 +425,91 @@ msgstr ""
 
 #: ../../source/manuel_partage.rst:183
 msgid ""
-"**Défauts et sens de jeu** : le contexte par défaut du document et le "
-"sens de jeu supposé sont décrits sur une ligne. Un seul bouton les "
-"confirme pour tout le document, après contrôle sur quelques diagrammes ; "
-"rien n'est confirmé sans ce geste. Une fois le sens de jeu confirmé, il "
-"n'est plus un doute de chaque entrée."
+"**Trois étapes** : l'en-tête montre **1 Lecture**, **2 Vérification** et "
+"**3 Import**. Le pied de la vérification dit l'avancement (« 160 "
+"vérifiées sur 240 · 38 à vérifier ») et mène à l'import par **Continuer "
+"vers l'import →** ; l'étape Import revient en arrière par **← "
+"Vérification**."
 msgstr ""
-"**Defaults and direction of play**: the document's default context and "
-"the assumed direction of play are described on one line. One button "
-"confirms them for the whole document, after checking a few diagrams; "
-"nothing is confirmed without this gesture. Once the direction of play is "
-"confirmed, it is no longer a doubt of every entry."
+"**Three steps**: the header shows **1 Reading**, **2 Verification** and "
+"**3 Import**. The foot of the verification gives the progress (\"160 "
+"verified of 240 · 38 to verify\") and leads to the import with **Continue"
+" to import →**; the Import step goes back with **← Verification**."
 
 #: ../../source/manuel_partage.rst:187
 msgid ""
+"**Défauts et sens de jeu** : une ligne « Quand le diagramme ne l'imprime "
+"pas : » dit le contexte par défaut en pastilles — videau, dés, trait, "
+"score, et le sens de jeu suivi de « supposé » ou « confirmé » ; un champ "
+"que le document imprime n'en a pas. **C'est juste** les confirme pour "
+"tout le document, après contrôle sur quelques diagrammes ; rien n'est "
+"confirmé sans ce geste. Une fois le sens de jeu confirmé, il n'est plus "
+"un doute de chaque entrée. **Modifier** ouvre la vue **Par champ**, sa "
+"plage couvrant tout le document."
+msgstr ""
+"**Defaults and direction of play**: a line \"When the diagram does not "
+"print it:\" gives the default context as badges — cube, dice, player on "
+"roll, score, and the direction of play followed by \"assumed\" or "
+"\"confirmed\"; a field that the document prints has none. **That's "
+"right** confirms them for the whole document, after checking a few "
+"diagrams; nothing is confirmed without this gesture. Once the direction "
+"of play is confirmed, it is no longer a doubt of each entry. **Change** "
+"opens the **By field** view, its range covering the whole document."
+
+#: ../../source/manuel_partage.rst:194
+msgid ""
 "**Planche de vérification** : à gauche, les vignettes de tous les "
 "diagrammes, dans l'ordre du document et groupées par page, chacune avec "
-"une pastille d'état : **Sûres**, **15 + 15** (quinze pions par camp lus "
-"sans doute), **À vérifier**, **Incertaines**, **Vérifiées**, **Par "
-"échantillon** et **Rejetées**. Ces compteurs filtrent la liste et se "
-"cumulent ; **Toutes** les retire. Une seconde rangée filtre par cause de "
-"doute (pions, videau, dés, trait, score, pips, sens de jeu), chacune avec"
-" son compte ; l'ordre est fixe et une cause sans entrée reste en place, "
-"grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les "
-"comptes sont ceux des compteurs. La planche prend presque toute la "
-"largeur de la fenêtre et grandit avec son contenu : les boutons restent "
-"dans la fenêtre. Elle s'ouvre sur ce qui reste à traiter. À droite, le "
-"diagramme d'origine, recadré depuis le fichier et chargé à l'approche de "
-"l'écran, est placé à côté du plateau redessiné dans le sens de jeu du "
-"document ; le recadrage garde ce que le lecteur cherche autour du cadre :"
-" le videau dessiné à côté, les dés et la légende au-dessus ou au-dessous "
-"du diagramme. Les champs à comparer sont nommés en rouge sous le plateau "
-"; survolé, un champ dit la raison du doute. Le repère « 12 / 87 · p. 42 »"
-" situe l'entrée dans la liste filtrée, et un champ **p.** saute à une "
-"page. Un diagramme dessiné par une police de plateau, lu exactement, n'a "
-"pas d'original à recadrer : la vignette montre alors le plateau "
-"redessiné."
+"une pastille d'état. Cinq filtres les montrent : **À vérifier** (à "
+"vérifier et incertaines), **Vérifiées** (vérifiées et par échantillon), "
+"**Sûres, non vues** (sûres, et quinze pions par camp lus sans doute), "
+"**Rejetées** et **Toutes** ; chaque entrée est sous un filtre. **Doute "
+"sur** filtre ensuite par cause de doute (pions, videau, dés, trait, "
+"score, pips, sens de jeu), chacune avec son compte ; l'ordre est fixe et "
+"une cause sans entrée reste en place, grisée. L'en-tête ne donne que le "
+"titre et le nombre d'entrées : les comptes sont ceux des compteurs. La "
+"planche prend presque toute la largeur de la fenêtre et grandit avec son "
+"contenu : les boutons restent dans la fenêtre. Elle s'ouvre sur ce qui "
+"reste à traiter. À droite, le diagramme d'origine, recadré depuis le "
+"fichier et chargé à l'approche de l'écran, est placé à côté de la "
+"position lue, redessinée dans le sens de jeu du document, aux deux "
+"tailles de fenêtre ; le recadrage garde ce que le lecteur cherche autour "
+"du cadre : le videau dessiné à côté, les dés et la légende au-dessus ou "
+"au-dessous du diagramme. Sous les deux plateaux, une ligne de champs — "
+"dés, trait, videau, score — entoure de pointillés orange ceux qui sont "
+"douteux ; survolé, un champ dit la raison du doute. Le total des pions («"
+" Pions 15 + 15 ✓ ») et les pips suivent chaque geste. Le repère « p. 42 ·"
+" 12 / 87 » situe l'entrée dans la liste filtrée, et un champ **Aller à la"
+" p.** saute à une page. Un diagramme dessiné par une police de plateau, "
+"lu exactement, n'a pas d'original à recadrer : la vignette montre alors "
+"le plateau redessiné."
 msgstr ""
 "**Verification sheet**: on the left, the thumbnails of all the diagrams, "
-"in document order and grouped by page, each with a status badge: "
-"**Sure**, **15 + 15** (fifteen checkers per side read without doubt), "
-"**To verify**, **Uncertain**, **Verified**, **By sample** and "
-"**Rejected**. These counters filter the list and accumulate; **All** "
-"removes them. A second row filters by cause of doubt (checkers, cube, "
-"dice, player on roll, score, pips, direction of play), each with its "
-"count; the order is fixed and a cause with no entry stays in place, "
+"in document order and grouped by page, each with a status badge. Five "
+"filters show them: **To verify** (to verify and uncertain), **Verified** "
+"(verified and by sample), **Sure, not seen** (sure, and fifteen checkers "
+"per side read without doubt), **Rejected** and **All**; every entry falls"
+" under one filter. **Doubt on** then filters by cause of doubt (checkers,"
+" cube, dice, player on roll, score, pips, direction of play), each with "
+"its count; the order is fixed and a cause with no entry stays in place, "
 "greyed out. The header gives only the title and the number of entries: "
 "the counts are those of the counters. The sheet takes almost the full "
 "width of the window and grows with its content: the buttons stay in the "
-"window. The sheet opens on what remains to be handled. On the right, the "
+"window. It opens on what remains to be handled. On the right, the "
 "original diagram, cropped from the file and loaded as it nears the "
-"screen, is placed next to the board redrawn in the document's direction "
-"of play; the crop keeps what the reader looks for around the frame: the "
-"cube drawn beside it, the dice and the legend above or below the diagram."
-" The fields to compare are named in red under the board; hovered, a field"
-" gives the reason for the doubt. The marker \"12 / 87 · p. 42\" locates "
-"the entry in the filtered list, and a **p.** field jumps to a page. A "
-"diagram drawn by a board font and read exactly has no original to crop: "
-"the thumbnail then shows the redrawn board."
+"screen, is placed next to the position read, redrawn in the document's "
+"direction of play, at both window sizes; the crop keeps what the reader "
+"looks for around the frame: the cube drawn beside it, the dice and the "
+"legend above or below the diagram. Under the two boards, a row of fields "
+"— dice, player on roll, cube, score — outlines in dotted orange those "
+"that are in doubt; hovered, a field gives the reason for the doubt. The "
+"checker total (\"Checkers 15 + 15 ✓\") and the pips follow each gesture. "
+"The marker \"p. 42 · 12 / 87\" locates the entry in the filtered list, "
+"and a **Go to p.** field jumps to a page. A diagram drawn by a board font"
+" and read exactly has no original to crop: the thumbnail then shows the "
+"redrawn board."
 
-#: ../../source/manuel_partage.rst:207
+#: ../../source/manuel_partage.rst:216
 msgid ""
 "**Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page "
 "entière ; les pages où la lecture n'a rien trouvé ont aussi leur ligne "
@@ -493,10 +518,9 @@ msgid ""
 " le même lecteur. L'entrée prend sa place dans l'ordre du document, à "
 "vérifier comme les autres ; une zone déjà lue est refusée. Une zone que "
 "le lecteur ne sait pas lire (un plateau chargé de flèches, par exemple) "
-"devient une entrée sans position, au doute « pions » : le plateau "
-"éditable s'ouvre aussitôt sur la position de départ, sous le contexte par"
-" défaut du document, et *Entrée* l'écrit et la valide. Les flèches "
-"changent de page."
+"devient une entrée sans position, au doute « pions » : le plateau se "
+"montre sur la position de départ, sous le contexte par défaut du "
+"document, et **Valider** l'écrit. Les flèches changent de page."
 msgstr ""
 "**Missed diagram**: the **+** button next to \"p. 42\" opens the whole "
 "page; the pages where the reading found nothing also have their line in "
@@ -505,67 +529,75 @@ msgstr ""
 "the same reader. The entry takes its place in document order, to be "
 "verified like the others; a zone already read is refused. A zone the "
 "reader cannot read (a board loaded with arrows, for example) becomes an "
-"entry without a position, with the doubt \"checkers\": the editable board"
-" opens at once on the starting position, under the document's default "
-"context, and *Enter* writes and validates it. The arrows change page."
+"entry without a position, with the doubt \"checkers\": the board is shown"
+" on the starting position, under the document's default context, and "
+"**Verify** writes it. The arrows change page."
 
-#: ../../source/manuel_partage.rst:216
+#: ../../source/manuel_partage.rst:225
+msgid ""
+"**Position lue éditable en place** : un clic sur une flèche pose un pion "
+"de plus, un clic droit en retire un, *Maj+clic* pose le pion de l'autre "
+"camp, la molette monte ou descend la pile ; les champs sous les plateaux "
+"changent dés, trait, videau et score. Un camp n'a jamais plus de quinze "
+"pions. La position corrigée s'encadre de bleu ; **Valider, corrections "
+"comprises** écrit la correction et valide l'entrée."
+msgstr ""
+"**Read position editable in place**: a click on a point adds a checker, a"
+" right click removes one, *Shift+click* places the checker of the other "
+"side, the wheel raises or lowers the stack; the fields under the boards "
+"change dice, player on roll, cube and score. A side never has more than "
+"fifteen checkers. The corrected position is framed in blue; **Validate, "
+"corrections included** writes the correction and validates the entry."
+
+#: ../../source/manuel_partage.rst:231
 msgid ""
 "**Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui "
 "devient vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R*"
 " rejette un faux diagramme, qui n'est jamais importé ; *U* retire tout "
 "verdict. Après une validation ou une correction écrite, la planche passe "
-"à la suivante à traiter, tant que la case **Avancer** est cochée ; *N* y "
-"va directement, en sautant les sûres et les entrées jugées. *E* remplace "
-"le plateau redessiné par un plateau éditable, aux gestes du mode EDIT "
-"(:ref:`edition_positions`) : pions des deux camps, barre, videau, dés, "
-"trait et score ; le compte de pions de chaque camp, sortis compris, "
-"s'affiche dessous, avec le XGID, qui suit le plateau et que le plateau "
-"suit sans réécrire le champ pendant la frappe. Un camp déjà à quinze "
-"pions accepte un pion de plus, dont le compte passe en rouge. *Entrée* "
-"écrit la correction et valide l'entrée, *Échap* ou **Annuler** "
-"l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas "
-"passent à l'entrée suivante, *K* ou les flèches gauche et haut à la "
-"précédente, *Début* et *Fin* à la première et à la dernière "
+"à la suivante à traiter, tant que la case **Puis la suivante** est cochée"
+" ; *N* (**Suivante à vérifier**) y va directement, en sautant les sûres "
+"et les entrées jugées. *J* ou les flèches droite et bas passent à "
+"l'entrée suivante, *K* ou les flèches gauche et haut à la précédente, "
+"*Début* et *Fin* à la première et à la dernière "
 "(:ref:`raccourcis_document_sheet`)."
 msgstr ""
 "**Sheet keyboard**: *V* (or *Space*) validates the entry, which becomes "
 "verified; on a verified entry, *V* removes the validation. *R* rejects a "
 "false diagram, which is never imported; *U* removes any verdict. After a "
 "validation or a written correction, the sheet moves to the next entry to "
-"handle, as long as the **Advance** box is checked; *N* goes there "
-"directly, skipping the sure entries and those already judged. *E* "
-"replaces the redrawn board with an editable board, with the gestures of "
-"EDIT mode (:ref:`edition_positions`): checkers of both sides, bar, cube, "
-"dice, player on roll and score; the checker count of each side, borne-off"
-" ones included, is shown below, with the XGID, which follows the board "
-"and which the board follows without rewriting the field while you type. A"
-" side already at fifteen checkers accepts one more, and its count turns "
-"red. *Enter* writes the correction and validates the entry, *Esc* or "
-"**Cancel** abandons it without closing the wizard. *J* or the right and "
-"down arrows go to the next entry, *K* or the left and up arrows to the "
-"previous one, *Home* and *End* to the first and the last "
-"(:ref:`raccourcis_document_sheet`)."
+"handle, as long as the **Then the next** box is checked; *N* (**Next to "
+"verify**) goes there directly, skipping the sure entries and the judged "
+"ones. *J* or the right and down arrows go to the next entry, *K* or the "
+"left and up arrows to the previous one, *Home* and *End* to the first and"
+" the last (:ref:`raccourcis_document_sheet`)."
 
-#: ../../source/manuel_partage.rst:230
+#: ../../source/manuel_partage.rst:239
 msgid ""
 "**Sélection et actions de masse** : un clic sur une vignette la montre ; "
 "*Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une "
 "vignette, *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection,"
-" *V*, *U* et *R* valident, retirent le verdict ou rejettent toutes ses "
-"entrées en une écriture ; *Ctrl+Z* annule la dernière action de masse ou "
-"le dernier rejeu ; *Échap* vide la sélection. *?* ouvre l'aide sur les "
-"raccourcis de la planche, par-dessus l'assistant."
+" une barre de masse propose dés, videau, trait et score, chacun « "
+"inchangé » d'abord : **Appliquer et valider** les pose sur toutes ses "
+"entrées et les valide, en une écriture (``document verify --dice``, "
+"``--cube``, ``--turn``, ``--score``). *V*, *U* et *R* valident, retirent "
+"le verdict ou rejettent toutes ses entrées en une écriture ; *Ctrl+Z* "
+"annule la dernière action de masse ou le dernier rejeu ; *Échap* vide la "
+"sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus "
+"l'assistant."
 msgstr ""
 "**Selection and mass actions**: a click on a thumbnail shows it; "
 "*Shift+click* selects a range, *Ctrl+click* adds or removes a thumbnail, "
-"*Ctrl+A* selects the whole filtered list. On a selection, *V*, *U* and "
-"*R* validate, remove the verdict of, or reject all its entries in one "
-"write; *Ctrl+Z* undoes the last mass action or the last replay; *Esc* "
-"empties the selection. *?* opens the help on the sheet shortcuts, over "
-"the wizard."
+"*Ctrl+A* selects the whole filtered list. On a selection, a mass bar "
+"offers dice, cube, player on roll and score, each \"unchanged\" at first:"
+" **Apply and validate** sets them on all its entries and validates them, "
+"in one write (``document verify --dice``, ``--cube``, ``--turn``, "
+"``--score``). *V*, *U* and *R* validate, remove the verdict of or reject "
+"all its entries in one write; *Ctrl+Z* undoes the last mass action or the"
+" last replay; *Esc* empties the selection. *?* opens the help on the "
+"sheet shortcuts, over the wizard."
 
-#: ../../source/manuel_partage.rst:237
+#: ../../source/manuel_partage.rst:249
 msgid ""
 "**Grille** : *G* montre douze paires, original et plateau redessiné "
 "(seize sur un grand écran), à partir de l'entrée courante ; la liste des "
@@ -580,7 +612,27 @@ msgstr ""
 " a discrepancy, *Enter* validates the rest and moves on to the next "
 "pairs; the marked entries stay to be verified, selected."
 
-#: ../../source/manuel_partage.rst:242
+#: ../../source/manuel_partage.rst:254
+msgid ""
+"**Par champ** : la vue montre, pour un champ (dés, videau, trait, score),"
+" une ligne par entrée qui en doute : son diagramme recadré dans sa page, "
+"et la saisie du champ ; une saisie complète valide l'entrée, cochée sans "
+"quitter la liste. À côté, **Contexte d'une plage de pages** pose dés, "
+"videau, trait ou score sur les entrées non jugées de la page *a* à la "
+"page *b*, qui restent à vérifier (``document verify --pages a-b --to-"
+"verify``) ; **Rejouer une correction** y reprend la dernière règle "
+"proposée."
+msgstr ""
+"**By field**: the view shows, for one field (dice, cube, player on roll, "
+"score), one row per entry that doubts it: its diagram cropped within its "
+"page, and the input for the field; a complete input validates the entry, "
+"ticked without leaving the list. Beside it, **Context of a page range** "
+"sets dice, cube, player on roll or score on the unjudged entries from "
+"page *a* to page *b*, which remain to be verified (``document verify "
+"--pages a-b --to-verify``); **Replay a correction** takes up the last "
+"proposed rule there."
+
+#: ../../source/manuel_partage.rst:261
 msgid ""
 "**Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui "
 "reste à traiter dans la sélection, ou dans la liste filtrée —, vingt au-"
@@ -598,7 +650,7 @@ msgstr ""
 " reversible like any verdict. A single discrepancy leaves the family to "
 "be verified."
 
-#: ../../source/manuel_partage.rst:248
+#: ../../source/manuel_partage.rst:267
 msgid ""
 "**Correction rejouée** : quand une correction écrite change un champ dont"
 " le doute tient à une marque gardée à la lecture — le chiffre d'un pion "
@@ -632,48 +684,43 @@ msgstr ""
 "takes fewer checkers than it draws, nor a side more than fifteen. With no"
 " mark kept, nothing is offered."
 
-#: ../../source/manuel_partage.rst:262
+#: ../../source/manuel_partage.rst:281
 msgid ""
-"**Import** : le bouton compte les entrées importées — sûres, vérifiées, "
-"par échantillon, et celles qu'acceptent les deux cases ci-dessous. Les "
-"autres restent dans le relevé, au compteur **À reprendre**, qui mène à la"
-" suivante à traiter ; un import ultérieur du même relevé n'ajoute que ce "
-"qui a été accepté depuis (``document import --partial``)."
+"**Étape Import** : « Quelles entrées importer ? » compte **Vérifiées par "
+"vous** (vérifiées et par échantillon, toujours importées), **Sûres, pas "
+"encore vues** (une case cochée d'abord, qui équivaut à ``--accept-"
+"complete`` pour les entrées de quinze pions par camp lus sans doute), "
+"**Pions sûrs, contexte non lu** (une case qui équivaut à ``--fallback``, "
+"offerte une fois les défauts confirmés), **Encore à vérifier** (non "
+"importées) et **Rejetées**. Chaque compte ramène à la vérification, "
+"filtrée sur ses entrées. Les entrées non importées restent dans le relevé"
+" ; un import ultérieur du même relevé n'ajoute que ce qui a été accepté "
+"depuis (``document import --partial``)."
 msgstr ""
-"**Import**: the button counts the entries imported — sure, verified, by "
-"sample, and those accepted by the two boxes below. The others stay in the"
-" report, at the **Left to verify** counter, which leads to the next one "
-"to handle; a later import of the same report adds only what has been "
-"accepted since (``document import --partial``)."
+"**Import step**: \"Which entries to import?\" counts **Verified by you** "
+"(verified and by sample, always imported), **Sure, not seen yet** (a box "
+"ticked first, equivalent to ``--accept-complete`` for the entries of "
+"fifteen checkers per side read without doubt), **Sure checkers, context "
+"not read** (a box equivalent to ``--fallback``, offered once the defaults"
+" are confirmed), **Still to verify** (not imported) and **Rejected**. "
+"Each count leads back to the verification, filtered on its entries. "
+"Entries not imported stay in the report; a later import of the same "
+"report adds only what has been accepted since (``document import "
+"--partial``)."
 
-#: ../../source/manuel_partage.rst:267
-msgid ""
-"**Entrées complètes** : la case équivaut à ``--accept-complete`` ; son "
-"compte montre ces entrées sur la planche."
-msgstr ""
-"**Complete entries**: the box is equivalent to ``--accept-complete``. Its"
-" count shows those entries on the sheet."
-
-#: ../../source/manuel_partage.rst:269
-msgid ""
-"**Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une"
-" fois les défauts confirmés. Son compte sélectionne les entrées "
-"concernées sur la planche, comme le nombre d'entrées du résumé les montre"
-" toutes."
-msgstr ""
-"**Fallback**: the box is equivalent to ``--fallback``; it is offered only"
-" once the defaults are confirmed. Its count selects the entries concerned"
-" on the sheet, as the number of entries in the summary shows them all."
-
-#: ../../source/manuel_partage.rst:272
+#: ../../source/manuel_partage.rst:290
 msgid ""
 "**Collection** : vide, elle prend le titre du document ; le champ propose"
-" les collections existantes."
+" les collections existantes et dit si la collection est nouvelle. Le "
+"grand total compte les positions importées, détaillées par sorte, et "
+"**Importer N positions** les importe."
 msgstr ""
 "**Collection**: when empty, it takes the document's title; the field "
-"suggests the existing collections."
+"offers the existing collections and says whether the collection is new. "
+"The grand total counts the positions imported, detailed by kind, and "
+"**Import N positions** imports them."
 
-#: ../../source/manuel_partage.rst:275
+#: ../../source/manuel_partage.rst:295
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -693,7 +740,7 @@ msgstr ""
 "relevé itself also resumes the verification, with the thumbnails as long "
 "as the document is beside it. The import accepts the verified entries."
 
-#: ../../source/manuel_partage.rst:283
+#: ../../source/manuel_partage.rst:303
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. La fenêtre s'ouvre dès le choix du "
@@ -752,7 +799,7 @@ msgstr ""
 "collection's list, the **Source** column gives the reference written by "
 "the import (page and problem number)."
 
-#: ../../source/manuel_partage.rst:305
+#: ../../source/manuel_partage.rst:325
 msgid ""
 "Les pages déjà lues d'une lecture arrêtée restent dans un cache local, "
 "sous ``blunderDB`` dans le dossier de cache de l'utilisateur, borné en "
@@ -766,11 +813,11 @@ msgstr ""
 "same review as a reading done in one go, and this cache is erased at the "
 "end of a reading carried through."
 
-#: ../../source/manuel_partage.rst:313
+#: ../../source/manuel_partage.rst:333
 msgid "Panneau Métadonnées"
 msgstr "Metadata Panel"
 
-#: ../../source/manuel_partage.rst:315
+#: ../../source/manuel_partage.rst:335
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -785,7 +832,7 @@ msgstr ""
 "place and saved when leaving the field; the version is read-only. Also "
 "accessible via the ``meta`` command."
 
-#: ../../source/manuel_partage.rst:321
+#: ../../source/manuel_partage.rst:341
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -795,11 +842,11 @@ msgstr ""
 ":ref:`diffusion_controlee`. An ordinary database does not show that "
 "section."
 
-#: ../../source/manuel_partage.rst:327
+#: ../../source/manuel_partage.rst:347
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "Handing out a database: origin and password"
 
-#: ../../source/manuel_partage.rst:329
+#: ../../source/manuel_partage.rst:349
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -811,7 +858,7 @@ msgstr ""
 "time**: marking the file with its origin, and protecting it with a "
 "password."
 
-#: ../../source/manuel_partage.rst:336
+#: ../../source/manuel_partage.rst:356
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -823,11 +870,11 @@ msgstr ""
 " any other, and nothing anywhere logs who opened it, when, or where its "
 "contents came from."
 
-#: ../../source/manuel_partage.rst:342
+#: ../../source/manuel_partage.rst:362
 msgid "Marquer une base de son origine"
 msgstr "Marking a database with its origin"
 
-#: ../../source/manuel_partage.rst:344
+#: ../../source/manuel_partage.rst:364
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -860,11 +907,11 @@ msgstr ""
 "normally; modifications wait for the end of the write, so that the file "
 "is a consistent image of the database."
 
-#: ../../source/manuel_partage.rst:359
+#: ../../source/manuel_partage.rst:379
 msgid "Neuf points méritent l'attention :"
 msgstr "Nine points deserve attention:"
 
-#: ../../source/manuel_partage.rst:361
+#: ../../source/manuel_partage.rst:381
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -879,7 +926,7 @@ msgstr ""
 "these positions were played; each ticked match leaves with all its "
 "positions. From the library, the scope is the library."
 
-#: ../../source/manuel_partage.rst:366
+#: ../../source/manuel_partage.rst:386
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -891,7 +938,7 @@ msgstr ""
 "their review history, and the transcriptions in progress leave with the "
 "rest."
 
-#: ../../source/manuel_partage.rst:370
+#: ../../source/manuel_partage.rst:390
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -907,7 +954,7 @@ msgstr ""
 "what is new (see :ref:`Synchronising two machines "
 "<synchroniser_deux_machines>`)."
 
-#: ../../source/manuel_partage.rst:376
+#: ../../source/manuel_partage.rst:396
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -927,7 +974,7 @@ msgstr ""
 " The file from which a match was imported likewise leaves only by its "
 "name."
 
-#: ../../source/manuel_partage.rst:383
+#: ../../source/manuel_partage.rst:403
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -939,7 +986,7 @@ msgstr ""
 "the recipient reads a merged player as one. An alias that names no one "
 "from the exported matches stays with you."
 
-#: ../../source/manuel_partage.rst:387
+#: ../../source/manuel_partage.rst:407
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -962,7 +1009,7 @@ msgstr ""
 "marks it “frozen” in red with a note; ticking *+ their positions* keeps "
 "it living."
 
-#: ../../source/manuel_partage.rst:396
+#: ../../source/manuel_partage.rst:416
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -982,7 +1029,7 @@ msgstr ""
 "Direction's output folder stays with you. The Direction is found again by"
 " opening the file, or by importing it into another database."
 
-#: ../../source/manuel_partage.rst:404
+#: ../../source/manuel_partage.rst:424
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -995,7 +1042,7 @@ msgstr ""
 "its reviews: a backup, or your decks moved to another machine. It is "
 "unticked for a list, ticked for the library."
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:428
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -1009,7 +1056,7 @@ msgstr ""
 "renumbered for the file; if it designates one that does not leave, it "
 "stays with you."
 
-#: ../../source/manuel_partage.rst:414
+#: ../../source/manuel_partage.rst:434
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -1019,7 +1066,7 @@ msgstr ""
 " leave with the creation and addition dates they bear on your side, not "
 "with the export date."
 
-#: ../../source/manuel_partage.rst:418
+#: ../../source/manuel_partage.rst:438
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -1027,11 +1074,11 @@ msgstr ""
 "The *User*, *Description* and *Creation date* fields describe the "
 "**produced file**; they are prefilled from the source database."
 
-#: ../../source/manuel_partage.rst:421
+#: ../../source/manuel_partage.rst:441
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "Ticking **Watermark** reveals two fields:"
 
-#: ../../source/manuel_partage.rst:423
+#: ../../source/manuel_partage.rst:443
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -1043,7 +1090,7 @@ msgstr ""
 "**mandatory**: as long as it is empty, it is outlined in red and the "
 "export button stays inactive."
 
-#: ../../source/manuel_partage.rst:426
+#: ../../source/manuel_partage.rst:446
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
@@ -1051,7 +1098,7 @@ msgstr ""
 "**Note**, optional — terms of use, a contact address, a request not to "
 "pass the file on."
 
-#: ../../source/manuel_partage.rst:429
+#: ../../source/manuel_partage.rst:449
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -1065,7 +1112,7 @@ msgstr ""
 "ordinary SQLite database, and blunderDB is free software. It prevents "
 "nothing: it says where the file came from."
 
-#: ../../source/manuel_partage.rst:435
+#: ../../source/manuel_partage.rst:455
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -1081,11 +1128,11 @@ msgstr ""
 "end of the export, how many of your comments were signed; an export "
 "without a mark signs none."
 
-#: ../../source/manuel_partage.rst:442
+#: ../../source/manuel_partage.rst:462
 msgid "Identité d'émetteur"
 msgstr "Issuer identity"
 
-#: ../../source/manuel_partage.rst:444
+#: ../../source/manuel_partage.rst:464
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -1098,7 +1145,7 @@ msgstr ""
 "person rather than to a database: every file you mark carries the same "
 "public fingerprint, of the form ``A3F1-9C24-7B05-E1D8``."
 
-#: ../../source/manuel_partage.rst:449
+#: ../../source/manuel_partage.rst:469
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -1112,7 +1159,7 @@ msgstr ""
 "a passphrase. **That file lets anyone holding it sign in your name: do "
 "not share it.**"
 
-#: ../../source/manuel_partage.rst:455
+#: ../../source/manuel_partage.rst:475
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -1122,7 +1169,7 @@ msgstr ""
 "tab shows your name and fingerprint, and offers *Save identity…*, *Load "
 "identity…* and *Regenerate…*."
 
-#: ../../source/manuel_partage.rst:461
+#: ../../source/manuel_partage.rst:481
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -1134,7 +1181,7 @@ msgstr ""
 " leaked, whoever holds it can keep signing under your old fingerprint, "
 "and those marks stay valid."
 
-#: ../../source/manuel_partage.rst:466
+#: ../../source/manuel_partage.rst:486
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
@@ -1143,7 +1190,7 @@ msgstr ""
 "What protects you after a leak is not software: it is publishing your new"
 " fingerprint and disowning the old one to your recipients."
 
-#: ../../source/manuel_partage.rst:470
+#: ../../source/manuel_partage.rst:490
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
@@ -1151,11 +1198,11 @@ msgstr ""
 "Regenerating overwrites the current key; blunderDB offers to save it "
 "before replacing it."
 
-#: ../../source/manuel_partage.rst:474
+#: ../../source/manuel_partage.rst:494
 msgid "Protéger une base par un mot de passe"
 msgstr "Protecting a database with a password"
 
-#: ../../source/manuel_partage.rst:476
+#: ../../source/manuel_partage.rst:496
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1165,7 +1212,7 @@ msgstr ""
 "eye icon reveals it **while it is held down**, and masks it again as soon"
 " as it is released."
 
-#: ../../source/manuel_partage.rst:480
+#: ../../source/manuel_partage.rst:500
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1180,7 +1227,7 @@ msgstr ""
 "``.dbx`` alike. blunderDB then asks for the password and installs an "
 "ordinary database alongside; after that nothing more is asked."
 
-#: ../../source/manuel_partage.rst:487
+#: ../../source/manuel_partage.rst:507
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1193,7 +1240,7 @@ msgstr ""
 "default — the protected file is yours to keep if you mean to pass it on —"
 " and the deletion only happens after a successful open."
 
-#: ../../source/manuel_partage.rst:494
+#: ../../source/manuel_partage.rst:514
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1205,7 +1252,7 @@ msgstr ""
 "forwarded by mistake. It does not protect you from whoever you gave the "
 "password to."
 
-#: ../../source/manuel_partage.rst:499
+#: ../../source/manuel_partage.rst:519
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
@@ -1213,7 +1260,7 @@ msgstr ""
 "The password is checked on **every** open, including when the file has "
 "already been opened on this machine before."
 
-#: ../../source/manuel_partage.rst:502
+#: ../../source/manuel_partage.rst:522
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1229,7 +1276,7 @@ msgstr ""
 "tampering with the encrypted file — you never silently end up with a "
 "corrupt database."
 
-#: ../../source/manuel_partage.rst:509
+#: ../../source/manuel_partage.rst:529
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
@@ -1237,11 +1284,11 @@ msgstr ""
 "The protected file's header stays **in the clear**: its origin remains "
 "readable without the password."
 
-#: ../../source/manuel_partage.rst:513
+#: ../../source/manuel_partage.rst:533
 msgid "Lire l'origine d'un fichier"
 msgstr "Reading a file's origin"
 
-#: ../../source/manuel_partage.rst:515
+#: ../../source/manuel_partage.rst:535
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1253,11 +1300,11 @@ msgstr ""
 " read-only, stating what was written, by whom, when, and how the "
 "signature checks out:"
 
-#: ../../source/manuel_partage.rst:520
+#: ../../source/manuel_partage.rst:540
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "“✓ marked by you”: the file carries your mark, intact;"
 
-#: ../../source/manuel_partage.rst:522
+#: ../../source/manuel_partage.rst:542
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
@@ -1265,15 +1312,15 @@ msgstr ""
 "“✓ signature verified”: the mark is intact and comes from another key — "
 "compare its fingerprint with the one the producer gave you;"
 
-#: ../../source/manuel_partage.rst:524
+#: ../../source/manuel_partage.rst:544
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr "“⚠ invalid signature”: the document has been altered or forged."
 
-#: ../../source/manuel_partage.rst:526
+#: ../../source/manuel_partage.rst:546
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "This section does not appear on an ordinary database."
 
-#: ../../source/manuel_partage.rst:528
+#: ../../source/manuel_partage.rst:548
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1287,11 +1334,11 @@ msgstr ""
 " for ``export``'s ``--watermark`` and ``--password`` options, and for "
 "``identity`` and ``open``."
 
-#: ../../source/manuel_partage.rst:537
+#: ../../source/manuel_partage.rst:557
 msgid "Publier une base pour d'autres"
 msgstr "Publishing a database for others"
 
-#: ../../source/manuel_partage.rst:539
+#: ../../source/manuel_partage.rst:559
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1306,7 +1353,7 @@ msgstr ""
 "nothing is ever recorded on the side of whoever receives a file, so there"
 " would be nothing to report to a service even if one existed."
 
-#: ../../source/manuel_partage.rst:545
+#: ../../source/manuel_partage.rst:565
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
@@ -1314,13 +1361,13 @@ msgstr ""
 "What makes a published database usable by someone else comes down to four"
 " fields, all of them already there:"
 
-#: ../../source/manuel_partage.rst:548
+#: ../../source/manuel_partage.rst:568
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**User** — who built it, under the name you want cited."
 
-#: ../../source/manuel_partage.rst:549
+#: ../../source/manuel_partage.rst:569
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
@@ -1329,7 +1376,7 @@ msgstr ""
 "**Description** — what the database holds, in one sentence that fits in a"
 " list: “240 cube decisions at a score, commented, intermediate level”."
 
-#: ../../source/manuel_partage.rst:551
+#: ../../source/manuel_partage.rst:571
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1338,7 +1385,7 @@ msgstr ""
 "**Origin** (of the watermark) — what this file is and who it was produced"
 " for. It is the first thing the recipient reads in the *Metadata* panel."
 
-#: ../../source/manuel_partage.rst:554
+#: ../../source/manuel_partage.rst:574
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1348,7 +1395,7 @@ msgstr ""
 "comparing it is how the recipient checks the file comes from you and not "
 "from someone who took your name."
 
-#: ../../source/manuel_partage.rst:558
+#: ../../source/manuel_partage.rst:578
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1358,7 +1405,7 @@ msgstr ""
 "simply anonymous, and the *Metadata* panel then shows no *Origin* "
 "section."
 
-#: ../../source/manuel_partage.rst:562
+#: ../../source/manuel_partage.rst:582
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"
@@ -1406,3 +1453,61 @@ msgstr ""
 #~ "naming the fields to compare with "
 #~ "the diagram. Those the current choices"
 #~ " do not cover are in bold."
+
+#~ msgid ""
+#~ "**Import** : le bouton compte les "
+#~ "entrées importées — sûres, vérifiées, "
+#~ "par échantillon, et celles qu'acceptent "
+#~ "les deux cases ci-dessous. Les "
+#~ "autres restent dans le relevé, au "
+#~ "compteur **À reprendre**, qui mène à "
+#~ "la suivante à traiter ; un import"
+#~ " ultérieur du même relevé n'ajoute "
+#~ "que ce qui a été accepté depuis"
+#~ " (``document import --partial``)."
+#~ msgstr ""
+#~ "**Import**: the button counts the "
+#~ "entries imported — sure, verified, by"
+#~ " sample, and those accepted by the"
+#~ " two boxes below. The others stay "
+#~ "in the report, at the **Left to"
+#~ " verify** counter, which leads to the"
+#~ " next one to handle; a later "
+#~ "import of the same report adds "
+#~ "only what has been accepted since "
+#~ "(``document import --partial``)."
+
+#~ msgid ""
+#~ "**Entrées complètes** : la case équivaut"
+#~ " à ``--accept-complete`` ; son compte"
+#~ " montre ces entrées sur la planche."
+#~ msgstr ""
+#~ "**Complete entries**: the box is "
+#~ "equivalent to ``--accept-complete``. Its "
+#~ "count shows those entries on the "
+#~ "sheet."
+
+#~ msgid ""
+#~ "**Repli** : la case équivaut à "
+#~ "``--fallback`` ; elle n'est offerte "
+#~ "qu'une fois les défauts confirmés. Son"
+#~ " compte sélectionne les entrées concernées"
+#~ " sur la planche, comme le nombre "
+#~ "d'entrées du résumé les montre toutes."
+#~ msgstr ""
+#~ "**Fallback**: the box is equivalent to"
+#~ " ``--fallback``; it is offered only "
+#~ "once the defaults are confirmed. Its "
+#~ "count selects the entries concerned on"
+#~ " the sheet, as the number of "
+#~ "entries in the summary shows them "
+#~ "all."
+
+#~ msgid ""
+#~ "**Collection** : vide, elle prend le "
+#~ "titre du document ; le champ "
+#~ "propose les collections existantes."
+#~ msgstr ""
+#~ "**Collection**: when empty, it takes the"
+#~ " document's title; the field suggests "
+#~ "the existing collections."

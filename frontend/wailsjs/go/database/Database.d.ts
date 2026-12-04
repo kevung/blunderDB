@@ -853,6 +853,8 @@ export function SetDirectionStrings(arg1:string,arg2:string):Promise<void>;
 
 export function SetDirectionTables(arg1:number,arg2:Array<domain.TableSetting>):Promise<service.DirectionView>;
 
+export function SetDocumentContext(arg1:string,arg2:string,arg3:Array<number>,arg4:number,arg5:number,arg6:document.ContextPatch,arg7:boolean):Promise<string>;
+
 export function SetDocumentVerdicts(arg1:string,arg2:string,arg3:Array<document.EntryVerdict>):Promise<string>;
 
 export function SetEventRooms(arg1:number,arg2:number,arg3:Array<string>):Promise<service.RencontreView>;

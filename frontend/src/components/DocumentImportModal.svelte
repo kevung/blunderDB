@@ -8,27 +8,24 @@
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
     import DocumentCalibrate from './DocumentCalibrate.svelte';
     import DocumentAddDiagram from './DocumentAddDiagram.svelte';
+    import DocumentImportStep from './DocumentImportStep.svelte';
+    import { parseContext, awayOf } from '../utils/xgidContext.js';
     import HelpModal from './HelpModal.svelte';
-    import { collectionsStore } from '../stores/collectionStore.js';
-    import { documentImportStore, lowYield } from '../stores/documentImportStore.js';
+    import { documentImportStore, lowYield, toTreat } from '../stores/documentImportStore.js';
     import {
         confirmDocument,
-        setChoice,
         runDocumentImport,
         openImportedCollection,
         closeDocumentImport,
         cancelDocumentImport,
         isWrittenDocument,
         setSheetFilters,
-        toggleSheetFilter,
         setSheetSelection,
-        showSheetEntry,
-        moveToTreat,
+        setStep,
         startCalibration,
         cancelCalibration,
         cancelAdding
     } from '../services/documentImportService.js';
-    import { TO_TREAT } from '../stores/documentImportStore.js';
 
     let { visible = false } = $props();
 
@@ -103,22 +100,6 @@
         setSheetSelection([]);
         sheet?.focus();
     }
-    function showComplete() {
-        toggleSheetFilter('complete', true);
-        moveToTreat();
-        sheet?.focus();
-    }
-    function showFallback() {
-        setSheetFilters([]);
-        setSheetSelection([...fallbackRanks]);
-        showSheetEntry(fallbackRanks[0]);
-        sheet?.focus();
-    }
-
-    function showLeft() {
-        setSheetFilters([...TO_TREAT]);
-        moveToTreat();
-    }
     /** @param {string} f a field code of a doubt, as document.ReviewItem names it */
     function fieldLabel(f) {
         switch (f) {
@@ -144,7 +125,47 @@
                 return f;
         }
     }
-    const fallbackRanks = $derived(s.review.fallbackRanks ?? []);
+    // Le contexte par défaut dit en mots, une pastille par champ que le document n'imprime pas.
+    const directionConfirmed = $derived(!!defaults?.direction?.confirmed);
+    const contextPills = $derived.by(() => {
+        const c = defaults ? parseContext(defaults.context) : null;
+        /** @type {{label: string, assumed?: boolean}[]} */
+        const out = [];
+        if (!c) return out;
+        const printed = new Set(defaults?.printed ?? []);
+        if (!printed.has('cube'))
+            out.push({
+                label:
+                    c.owner === 0
+                        ? $t('documentImport.ctx.cubeCentred')
+                        : $t('documentImport.ctx.cube', { value: 2 ** c.cube, owner: $t(`documentImport.sheet.owner.${c.owner === 1 ? 'bottom' : 'top'}`) })
+            });
+        if (!printed.has('dice')) {
+            out.push({ label: c.dice === '00' ? $t('documentImport.ctx.noDice') : $t('documentImport.ctx.dice', { a: c.dice[0], b: c.dice[1] }) });
+            out.push({ label: c.turn === -1 ? $t('documentImport.ctx.turnTop') : $t('documentImport.ctx.turnBottom') });
+        }
+        if (!printed.has('score')) {
+            const away = awayOf(c);
+            out.push({ label: away ? $t('documentImport.ctx.score', away) : $t('documentImport.ctx.money') });
+        }
+        if (defaults?.direction) out.push({ label: defaults.direction.home === 'left' ? $t('documentImport.ctx.homeLeft') : $t('documentImport.ctx.homeRight'), assumed: true });
+        return out;
+    });
+    const pages = $derived.by(() => {
+        try {
+            return JSON.parse(s.releve || '{}').document?.pages ?? 0;
+        } catch {
+            return 0;
+        }
+    });
+    const verifiedCount = $derived(s.sheet.filter((e) => e.verified || e.sampled).length);
+    const leftCount = $derived(s.sheet.filter(toTreat).length);
+    const reviewing = $derived(!!summary && (s.phase === 'review' || s.phase === 'importing') && !s.calibration && !s.adding);
+    const step = $derived(s.phase === 'reading' || !summary ? 1 : s.step === 'import' ? 3 : 2);
+    // « Modifier » le contexte : la vue Par champ, sa plage couvrant tout le document.
+    function modifyDefaults() {
+        sheet?.openRange();
+    }
     // Le repli assisté n'est proposé que sur un rendement bas, et sur un document : un Relevé
     // ouvert seul n'a pas de pages à montrer.
     const offerCalibration = $derived(s.phase === 'review' && !s.calibration && !!s.path && !/\.json$/i.test(s.path) && lowYield(summary));
@@ -153,145 +174,138 @@
 <Modal
     open={visible}
     onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
-    size={s.sheet.length > 0 || s.adding || s.calibration ? 'sheet' : 'wide'}
+    size={s.sheet.length > 0 || s.adding || s.calibration ? 'frame' : 'wide'}
     label={$t('documentImport.title')}
     onkeydown={modalKey}
 >
-    <h2 class="doc-title">{$t('documentImport.title')}</h2>
-    {#if s.phase === 'reading'}
-        <p data-testid="document-import-reading" data-stage={stage}>{$t(stageKey[stage])}</p>
-        {#if s.progress && s.progress.pages > 0}
-            <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
-            <p class="doc-progress" data-testid="document-import-progress">
-                {$t(
-                    s.progress.stage === 'finish'
-                        ? 'documentImport.progressFinish'
-                        : stage === 'examining'
-                          ? 'documentImport.progressExamined'
-                          : isWrittenDocument(s.path)
-                            ? 'documentImport.progressPictures'
-                            : 'documentImport.progress',
-                    {
-                        page: s.progress.page,
-                        pages: s.progress.pages,
-                        diagrams: s.progress.diagrams,
-                        percent
-                    }
-                )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
-            </p>
-        {/if}
-    {/if}
-    {#if s.error}
-        <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
-    {/if}
-    {#if s.calibration}
-        <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
-        <DocumentCalibrate {busy} />
-    {:else if s.adding}
-        <DocumentAddDiagram {busy} />
-    {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
-        <p class="doc-counts" data-testid="document-import-summary">
-            <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
-                >{$t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
-            >
-            {#if summary.partial}
-                <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
-                    >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
-                >
-            {/if}
-            {#if offerCalibration}
-                <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
-                    >⌖ {$t('documentImport.calibrate.start')}</button
-                >
-            {/if}
-        </p>
-        {#if defaults}
-            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <section class="doc-block doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
-                <p>
-                    <strong>{$t('documentImport.defaults')}</strong>
-                    {defaults.description} ({defaults.context})
-                    {#if defaults.direction}
-                        <span data-testid="document-import-direction">
-                            · {$t('documentImport.direction', { description: defaults.direction.description })}
-                        </span>
+    <header class="doc-head">
+        <div class="doc-head-title">
+            <h2 class="doc-title">{$t('documentImport.title')}</h2>
+            {#if summary}
+                <span class="doc-subtitle" data-testid="document-import-summary">
+                    <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
+                        >{pages > 0
+                            ? $t('documentImport.subtitle', { title: summary.title, entries: summary.entries, pages })
+                            : $t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
+                    >
+                    {#if summary.partial}
+                        <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
+                            >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
+                        >
                     {/if}
-                    {#if unconfirmed}
-                        <button type="button" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.confirm')}</button>
+                    {#if offerCalibration}
+                        <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
+                            >⌖ {$t('documentImport.calibrate.start')}</button
+                        >
                     {/if}
+                </span>
+            {/if}
+        </div>
+        <ol class="doc-steps" data-testid="document-import-steps">
+            {#each [1, 2, 3] as n (n)}
+                <li class:done={n < step} class:current={n === step} aria-current={n === step ? 'step' : undefined} data-testid="document-import-step-{n}">
+                    {n < step ? '✓ ' : ''}{n}
+                    {$t(n === 1 ? 'documentImport.steps.reading' : n === 2 ? 'documentImport.steps.verify' : 'documentImport.steps.import')}
+                </li>
+            {/each}
+        </ol>
+    </header>
+    <div class="doc-frame">
+        {#if s.phase === 'reading'}
+            <p data-testid="document-import-reading" data-stage={stage}>{$t(stageKey[stage])}</p>
+            {#if s.progress && s.progress.pages > 0}
+                <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
+                <p class="doc-progress" data-testid="document-import-progress">
+                    {$t(
+                        s.progress.stage === 'finish'
+                            ? 'documentImport.progressFinish'
+                            : stage === 'examining'
+                              ? 'documentImport.progressExamined'
+                              : isWrittenDocument(s.path)
+                                ? 'documentImport.progressPictures'
+                                : 'documentImport.progress',
+                        {
+                            page: s.progress.page,
+                            pages: s.progress.pages,
+                            diagrams: s.progress.diagrams,
+                            percent
+                        }
+                    )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
                 </p>
-            </section>
+            {/if}
         {/if}
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <fieldset class="doc-choices" onclick={refocus}>
-            <span class="doc-choice">
-                <label>
-                    <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
-                    {$t('documentImport.acceptComplete')}
-                </label>
-                <button type="button" class="doc-link doc-count" data-testid="document-import-show-complete" disabled={!summary.complete || s.sheet.length === 0} onclick={showComplete}
-                    >{summary.complete}</button
-                >
-            </span>
-            <span class="doc-choice">
-                <label>
-                    <input
-                        type="checkbox"
-                        data-testid="document-import-fallback"
-                        checked={s.fallback}
-                        disabled={fallbackRanks.length === 0}
-                        onchange={(e) => setChoice('fallback', e.currentTarget.checked)}
-                    />
-                    {$t('documentImport.fallback')}
-                </label>
-                <button type="button" class="doc-link doc-count" data-testid="document-import-show-fallback" disabled={fallbackRanks.length === 0 || s.sheet.length === 0} onclick={showFallback}
-                    >{fallbackRanks.length}</button
-                >
-            </span>
-            <label class="doc-collection" title={$t('documentImport.collectionTitle')}>
-                {$t('documentImport.collection')}
-                <input
-                    type="text"
-                    list="document-import-collections"
-                    data-testid="document-import-collection"
-                    value={s.collection}
-                    placeholder={summary.title}
-                    oninput={(e) => setChoice('collection', e.currentTarget.value)}
-                />
-                <datalist id="document-import-collections">
-                    {#each $collectionsStore ?? [] as c (c.id)}<option value={c.name}></option>{/each}
-                </datalist>
-            </label>
-        </fieldset>
-        <section class="doc-block">
+        {#if s.error}
+            <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
+        {/if}
+        {#if s.calibration}
+            <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
+            <DocumentCalibrate {busy} />
+        {:else if s.adding}
+            <DocumentAddDiagram {busy} />
+        {:else if reviewing && s.step === 'import'}
+            <DocumentImportStep {contextPills} {directionConfirmed} {importable} />
+        {:else if reviewing}
+            {#if defaults}
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                <section class="doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
+                    <strong>{$t('documentImport.whenUnprinted')}</strong>
+                    {#each contextPills as p (p.label)}
+                        <span class="doc-pill" class:assumed={p.assumed && !directionConfirmed} data-testid={p.assumed ? 'document-import-direction' : undefined}
+                            >{p.label}{#if p.assumed}
+                                · {directionConfirmed ? $t('documentImport.ctx.confirmed') : $t('documentImport.ctx.assumed')}{/if}</span
+                        >
+                    {/each}
+                    <span class="doc-spacer"></span>
+                    <button type="button" data-testid="document-import-modify" disabled={busy || s.sheet.length === 0} onclick={modifyDefaults}>{$t('documentImport.modify')}</button>
+                    {#if unconfirmed}
+                        <button type="button" class="primary" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.itsRight')}</button>
+                    {/if}
+                </section>
+            {/if}
             {#if s.sheet.length > 0}
                 <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
             {/if}
-            {#if refused.length > 0}
-                <button type="button" class="doc-refused" data-testid="document-import-refused" title={refused.join(', ')} onclick={showLeft}>{$t('documentImport.left', { n: refused.length })}</button
-                >
-            {/if}
-        </section>
-    {/if}
-    {#if s.phase === 'done' && s.result}
-        <p data-testid="document-import-done">
-            <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
-                >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
-            >
-        </p>
-        {#if s.result.left > 0 || s.result.rejected > 0}
-            <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
         {/if}
-        <p>
-            {$t('documentImport.importedDetail', { entries: s.result.entries, positions: s.result.positions, fresh: s.result.newPositions, complete: s.result.complete, fallback: s.result.fallback })}
-        </p>
-    {/if}
+        {#if s.phase === 'done' && s.result}
+            <p data-testid="document-import-done">
+                <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
+                    >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
+                >
+            </p>
+            {#if s.result.left > 0 || s.result.rejected > 0}
+                <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
+            {/if}
+            <p>
+                {$t('documentImport.importedDetail', {
+                    entries: s.result.entries,
+                    positions: s.result.positions,
+                    fresh: s.result.newPositions,
+                    complete: s.result.complete,
+                    fallback: s.result.fallback
+                })}
+            </p>
+        {/if}
+    </div>
     {#snippet footer()}
         {#if s.phase === 'done'}
             <button type="button" class="primary" data-testid="document-import-close" use:focusOnMount onclick={closeDocumentImport}>{$t('common.close')}</button>
         {:else if !s.adding && !s.calibration}
+            {#if reviewing}
+                <div class="doc-footer-progress" data-testid="document-import-progress-footer">
+                    <div class="progress-bar-container"><div class="progress-bar" style="width: {s.sheet.length ? Math.round((verifiedCount / s.sheet.length) * 100) : 0}%"></div></div>
+                    <span>{$t('documentImport.footer', { verified: verifiedCount, entries: s.sheet.length, left: leftCount })}</span>
+                </div>
+            {/if}
+            {#if reviewing && s.step === 'import'}
+                <button type="button" data-testid="document-import-back" onclick={() => setStep('verify')}>{$t('documentImport.toVerify')}</button>
+            {/if}
             <button type="button" data-testid="document-import-cancel" onclick={cancelDocumentImport}>{$t('common.cancel')}</button>
-            <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runCount', { n: importable })}</button>
+            {#if reviewing && s.step === 'import'}
+                <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runPositions', { n: importable })}</button
+                >
+            {:else}
+                <button type="button" class="primary" data-testid="document-import-next" disabled={!reviewing} onclick={() => setStep('import')}>{$t('documentImport.toImport')}</button>
+            {/if}
         {/if}
     {/snippet}
 </Modal>
@@ -300,6 +314,102 @@
 {/if}
 
 <style>
+    /* The work area takes the height the title and the footer leave; what does not fit
+       scrolls in its own column, never the window. */
+    .doc-frame {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+    .doc-frame > p {
+        margin: 0;
+    }
+    .doc-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3, 12px);
+        margin-bottom: var(--space-1);
+    }
+    .doc-head-title {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .doc-subtitle {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        gap: var(--space-2);
+    }
+    .doc-subtitle .doc-link {
+        color: inherit;
+    }
+    .doc-steps {
+        display: flex;
+        gap: var(--space-1);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+    .doc-steps li {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--color-surface-alt);
+        color: var(--color-text-muted);
+    }
+    .doc-steps li.done {
+        color: var(--color-primary);
+    }
+    .doc-steps li.current {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: 600;
+    }
+    .doc-defaults {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-surface-alt);
+    }
+    .doc-defaults strong {
+        font-size: var(--font-size-small);
+    }
+    .doc-pill {
+        padding: 1px 8px;
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-surface);
+    }
+    .doc-pill.assumed {
+        border-color: var(--color-warning, var(--color-danger));
+        color: var(--color-warning, var(--color-danger));
+    }
+    .doc-spacer {
+        flex: 1;
+    }
+    .doc-footer-progress {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        color: var(--color-text-muted);
+    }
+    .doc-footer-progress .progress-bar-container {
+        width: 160px;
+        height: 6px;
+    }
     .doc-partial {
         color: var(--color-danger);
         font-weight: 600;
@@ -322,16 +432,8 @@
         color: var(--color-text-muted);
     }
     .doc-title {
-        margin: 0 0 var(--space-2);
+        margin: 0;
         font-size: var(--font-size-dialog-title);
-    }
-    .doc-choices {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-        border: none;
-        padding: 0;
-        margin: var(--space-2) 0;
     }
     .doc-link {
         background: none;
@@ -342,18 +444,12 @@
         cursor: pointer;
         text-align: left;
     }
-    .doc-choice {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-1);
-    }
     .doc-link:disabled {
         color: inherit;
         text-decoration: none;
         cursor: default;
     }
-    .doc-error,
-    .doc-refused {
+    .doc-error {
         color: var(--color-danger, inherit);
     }
 </style>

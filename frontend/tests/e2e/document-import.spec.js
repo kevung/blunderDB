@@ -23,7 +23,7 @@ const review = (confirmed, fallback) => ({
     fallbackRanks: confirmed ? [2] : []
 });
 
-test('un document se lit, se confirme une fois et s’importe sous le repli', async ({ page }) => {
+test('trois étapes : le document se lit, se vérifie, se confirme une fois et s’importe sous le repli', async ({ page }) => {
     await installWailsMock(
         page,
         openLibraryMock({
@@ -45,11 +45,20 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
     await page.locator('.command-input').fill('import_document');
     await page.keyboard.press('Enter');
 
-    await expect(page.getByTestId('document-sheet-fields')).toContainText('cube');
-    // L'import prend déjà la sûre ; celle que Go refuse attend, comptée à côté.
-    await expect(page.getByTestId('document-import-run')).toContainText('(1)');
+    // Étape 2, la vérification : le champ douteux est entouré là où il se corrige.
+    await expect(page.getByTestId('document-import-step-2')).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByTestId('document-import-step-1')).toContainText('✓');
+    await expect(page.getByTestId('document-sheet-fields-label-cube')).toHaveClass(/doubt/);
+    await expect(page.getByTestId('document-import-run')).toHaveCount(0);
+
+    // Étape 3, l'import : la sûre est prise ; celle que Go refuse attend, comptée.
+    await page.getByTestId('document-import-next').click();
+    await expect(page.getByTestId('document-import-step-3')).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByTestId('document-import-run')).toContainText('1');
     await expect(page.getByTestId('document-import-refused')).toContainText('1');
     await expect(page.getByTestId('document-import-fallback')).toBeDisabled();
+    await page.getByTestId('document-import-back').click();
+    await expect(page.getByTestId('document-import-step-2')).toHaveAttribute('aria-current', 'step');
 
     // Le backend factice rend désormais le Relevé confirmé.
     await page.evaluate(
@@ -64,8 +73,9 @@ test('un document se lit, se confirme une fois et s’importe sous le repli', as
     const confirms = await getWailsCalls(page, 'ConfirmDocumentReleve');
     expect(confirms.map((c) => c.args)).toEqual([['{"r":1}']]);
 
+    await page.getByTestId('document-import-next').click();
     await page.getByTestId('document-import-fallback').check();
-    await page.getByTestId('document-import-complete').check();
+    await expect(page.getByTestId('document-import-complete')).toBeChecked();
     await page.getByTestId('document-import-complete').uncheck();
     await expect(page.getByTestId('document-import-run')).toBeEnabled();
     await page.getByTestId('document-import-run').click();

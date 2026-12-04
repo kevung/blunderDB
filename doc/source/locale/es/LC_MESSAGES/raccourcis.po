@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:34+0100\n"
+"POT-Creation-Date: 2026-12-04 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/raccourcis.rst:4
 msgid "Raccourcis clavier"
@@ -2464,11 +2464,11 @@ msgstr "v, ESPACIO"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, "
-"retirer la validation."
+"Valider l'entrée, corrections comprises, ou toute la sélection ; sur une "
+"entrée vérifiée, retirer la validation."
 msgstr ""
-"Validar la entrada, o toda la selección; en una entrada verificada, "
-"retirar la validación."
+"Validar la entrada, con correcciones, o toda la selección; en una entrada"
+" verificada, retirar la validación."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -2483,8 +2483,16 @@ msgid "Retirer le verdict de l'entrée, ou de toute la sélection."
 msgstr "Retirar el veredicto de la entrada, o de toda la selección."
 
 #: ../../source/raccourcis.rst:1
-msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
-msgstr "Corregir la entrada en un tablero editable; INTRO escribe la corrección."
+msgid "Clic, clic droit (plateau)"
+msgstr "Clic, clic derecho (tablero)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser un pion de plus, en retirer un ; Maj+clic pose le pion de l'autre "
+"camp, la molette monte ou descend la pile."
+msgstr ""
+"Poner una ficha más, quitar una; Mayús+clic pone la ficha del otro bando,"
+" la rueda sube o baja la pila."
 
 #: ../../source/raccourcis.rst:1
 msgid "n"
@@ -2571,12 +2579,8 @@ msgid "Valider les paires non marquées."
 msgstr "Validar los pares no marcados."
 
 #: ../../source/raccourcis.rst:1
-msgid ""
-"Abandonner la correction, quitter la grille ou vider la sélection, sans "
-"fermer l'assistant."
-msgstr ""
-"Abandonar la corrección, salir de la cuadrícula o vaciar la selección, "
-"sin cerrar el asistente."
+msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
+msgstr "Salir de la cuadrícula o vaciar la selección, sin cerrar el asistente."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
@@ -3102,3 +3106,8 @@ msgstr "Cerrar la ayuda."
 
 #~ msgid "Ouvrir le menu du Duel : Pile, abandon, suspension, arrêt."
 #~ msgstr "Abrir el menú del Duelo: Pila, abandono, suspensión, parada."
+
+#~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+#~ msgstr ""
+#~ "Corregir la entrada en un tablero "
+#~ "editable; INTRO escribe la corrección."

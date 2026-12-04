@@ -123,7 +123,7 @@ describe('the replay bar', () => {
     test('the doubt names its reason; ? opens the sheet help above the assistant', async () => {
         const { getByTestId, findByText } = await mounted(null);
         await fireEvent.click(getByTestId('document-sheet-cell-1'));
-        await waitFor(() => expect(getByTestId('document-sheet-field-cube').getAttribute('title')).toContain('value is not read'));
+        await waitFor(() => expect(getByTestId('document-sheet-fields-label-cube').getAttribute('title')).toContain('value is not read'));
         await fireEvent.keyDown(getByTestId('document-sheet'), { key: '?' });
         expect(await findByText('Verification sheet (document import)')).toBeTruthy();
         expect(getByTestId('document-sheet')).toBeTruthy();
