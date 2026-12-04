@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:42+0100\n"
+"POT-Creation-Date: 2026-12-04 22:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2516,6 +2516,84 @@ msgstr ""
 "der Gegenseite, das Mausrad erhöht oder verringert den Stapel."
 
 #: ../../source/raccourcis.rst:1
+msgid "1 … 6, 1 … 6"
+msgstr "1 … 6, 1 … 6"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Taper les deux dés de l'entrée : le second chiffre valide et passe à la "
+"suivante de la file."
+msgstr ""
+"Die beiden Würfel des Eintrags tippen: die zweite Ziffer bestätigt und "
+"springt zum nächsten Eintrag der Warteschlange."
+
+#: ../../source/raccourcis.rst:1
+msgid "0"
+msgstr "0"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider l'entrée sans dés et passer à la suivante de la file."
+msgstr ""
+"Den Eintrag ohne Würfel bestätigen und zum nächsten der Warteschlange "
+"springen."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la "
+"légende, et passer à la suivante de la file."
+msgstr ""
+"Den Eintrag so bestätigen, wie er gezeigt wird, mit den von der Legende "
+"vorgeschlagenen Würfeln, und zum nächsten der Warteschlange springen."
+
+#: ../../source/raccourcis.rst:1
+msgid "."
+msgstr "."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Refaire sur l'entrée la dernière correction de videau, de trait ou de "
+"score, valider et passer à la suivante."
+msgstr ""
+"Die letzte Korrektur von Doppler, Zugrecht oder Spielstand auf dem "
+"Eintrag wiederholen, bestätigen und zum nächsten springen."
+
+#: ../../source/raccourcis.rst:1
+msgid "Changer le camp au trait."
+msgstr "Den Spieler am Zug wechseln."
+
+#: ../../source/raccourcis.rst:1
+msgid "c, Maj+c"
+msgstr "c, Umschalt+c"
+
+#: ../../source/raccourcis.rst:1
+msgid "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+msgstr "Nächster, vorheriger Doppler: zentriert, 2 unten, 2 oben, 4 unten …"
+
+#: ../../source/raccourcis.rst:1
+msgid "m, puis deux chiffres"
+msgstr "m, dann zwei Ziffern"
+
+#: ../../source/raccourcis.rst:1
+msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+msgstr ""
+"Spielstand in verbleibenden Punkten, unten dann oben; m dann 0: freies "
+"Spiel."
+
+#: ../../source/raccourcis.rst:1
+msgid "p, puis une page et ENTREE"
+msgstr "p, dann eine Seite und EINGABE"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser le score de l'entrée sur les entrées non jugées qui la suivent, "
+"jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à "
+"vérifier."
+msgstr ""
+"Den Spielstand des Eintrags auf die darauf folgenden unbeurteilten "
+"Einträge setzen, bis zum Ende seiner Seite oder bis zur getippten Seite; "
+"sie bleiben zu prüfen."
+
+#: ../../source/raccourcis.rst:1
 msgid "n"
 msgstr "n"
 
@@ -2600,16 +2678,19 @@ msgid "Valider les paires non marquées."
 msgstr "Die nicht markierten Paare bestätigen."
 
 #: ../../source/raccourcis.rst:1
-msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
+msgid ""
+"Abandonner un score ou une page en cours de saisie, quitter la grille ou "
+"vider la sélection, sans fermer l'assistant."
 msgstr ""
-"Das Raster verlassen oder die Auswahl leeren, ohne den Assistenten zu "
+"Einen Spielstand oder eine Seite während der Eingabe verwerfen, das "
+"Raster verlassen oder die Auswahl leeren, ohne den Assistenten zu "
 "schließen."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Die Hilfe zu diesen Tastenkürzeln über dem Assistenten öffnen."
 
-#: ../../source/raccourcis.rst:567
+#: ../../source/raccourcis.rst:575
 msgid "Panneau d'aide"
 msgstr "Hilfe-Fenster"
 

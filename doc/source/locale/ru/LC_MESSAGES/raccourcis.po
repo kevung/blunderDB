@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:42+0100\n"
+"POT-Creation-Date: 2026-12-04 22:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2452,6 +2452,81 @@ msgstr ""
 "колесо увеличивает или уменьшает стопку."
 
 #: ../../source/raccourcis.rst:1
+msgid "1 … 6, 1 … 6"
+msgstr "1 … 6, 1 … 6"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Taper les deux dés de l'entrée : le second chiffre valide et passe à la "
+"suivante de la file."
+msgstr ""
+"Ввести два кубика записи: вторая цифра подтверждает и переходит к "
+"следующей в очереди."
+
+#: ../../source/raccourcis.rst:1
+msgid "0"
+msgstr "0"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider l'entrée sans dés et passer à la suivante de la file."
+msgstr "Подтвердить запись без кубиков и перейти к следующей в очереди."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la "
+"légende, et passer à la suivante de la file."
+msgstr ""
+"Подтвердить запись как она показана, с кубиками, предложенными подписью, "
+"и перейти к следующей в очереди."
+
+#: ../../source/raccourcis.rst:1
+msgid "."
+msgstr "."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Refaire sur l'entrée la dernière correction de videau, de trait ou de "
+"score, valider et passer à la suivante."
+msgstr ""
+"Повторить на записи последнее исправление куба, очереди хода или счёта, "
+"подтвердить и перейти к следующей."
+
+#: ../../source/raccourcis.rst:1
+msgid "Changer le camp au trait."
+msgstr "Сменить сторону, которой ходить."
+
+#: ../../source/raccourcis.rst:1
+msgid "c, Maj+c"
+msgstr "c, Shift+c"
+
+#: ../../source/raccourcis.rst:1
+msgid "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+msgstr "Следующий, предыдущий куб: в центре, 2 внизу, 2 вверху, 4 внизу…"
+
+#: ../../source/raccourcis.rst:1
+msgid "m, puis deux chiffres"
+msgstr "m, затем две цифры"
+
+#: ../../source/raccourcis.rst:1
+msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+msgstr ""
+"Счёт в оставшихся очках, сначала нижний, затем верхний; m, затем 0: "
+"свободная партия."
+
+#: ../../source/raccourcis.rst:1
+msgid "p, puis une page et ENTREE"
+msgstr "p, затем страница и ENTER"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser le score de l'entrée sur les entrées non jugées qui la suivent, "
+"jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à "
+"vérifier."
+msgstr ""
+"Поставить счёт записи на следующие за ней неоценённые записи до конца её "
+"страницы или до введённой страницы; они остаются на проверку."
+
+#: ../../source/raccourcis.rst:1
 msgid "n"
 msgstr "n"
 
@@ -2534,14 +2609,18 @@ msgid "Valider les paires non marquées."
 msgstr "Подтвердить неотмеченные пары."
 
 #: ../../source/raccourcis.rst:1
-msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
-msgstr "Выйти из сетки или очистить выделение, не закрывая мастер."
+msgid ""
+"Abandonner un score ou une page en cours de saisie, quitter la grille ou "
+"vider la sélection, sans fermer l'assistant."
+msgstr ""
+"Отменить вводимый счёт или страницу, выйти из сетки или очистить "
+"выделение, не закрывая мастер."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Открыть справку по этим клавишам поверх мастера."
 
-#: ../../source/raccourcis.rst:567
+#: ../../source/raccourcis.rst:575
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 

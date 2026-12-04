@@ -547,6 +547,14 @@ Planche de vérification (import de document)
    "r", "Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais importé."
    "u", "Retirer le verdict de l'entrée, ou de toute la sélection."
    "Clic, clic droit (plateau)", "Poser un pion de plus, en retirer un ; Maj+clic pose le pion de l'autre camp, la molette monte ou descend la pile."
+   "1 … 6, 1 … 6", "Taper les deux dés de l'entrée : le second chiffre valide et passe à la suivante de la file."
+   "0", "Valider l'entrée sans dés et passer à la suivante de la file."
+   "ENTREE", "Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la légende, et passer à la suivante de la file."
+   ".", "Refaire sur l'entrée la dernière correction de videau, de trait ou de score, valider et passer à la suivante."
+   "t", "Changer le camp au trait."
+   "c, Maj+c", "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+   "m, puis deux chiffres", "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+   "p, puis une page et ENTREE", "Poser le score de l'entrée sur les entrées non jugées qui la suivent, jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à vérifier."
    "n", "Aller à la prochaine entrée à traiter."
    "j, k, flèches", "Entrée suivante, entrée précédente."
    "Début, Fin", "Première, dernière entrée de la liste filtrée."
@@ -558,7 +566,7 @@ Planche de vérification (import de document)
    "s", "Tirer un échantillon de la famille et le montrer en grille."
    "Espace (grille)", "Marquer un écart sur la paire du curseur."
    "ENTREE (grille)", "Valider les paires non marquées."
-   "Esc", "Quitter la grille ou vider la sélection, sans fermer l'assistant."
+   "Esc", "Abandonner un score ou une page en cours de saisie, quitter la grille ou vider la sélection, sans fermer l'assistant."
    "?", "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 
 .. _raccourcis_help_panel:

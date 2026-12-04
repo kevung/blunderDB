@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:42+0100\n"
+"POT-Creation-Date: 2026-12-04 22:12+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2447,6 +2447,82 @@ msgstr ""
 "side, the wheel raises or lowers the stack."
 
 #: ../../source/raccourcis.rst:1
+msgid "1 … 6, 1 … 6"
+msgstr "1 … 6, 1 … 6"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Taper les deux dés de l'entrée : le second chiffre valide et passe à la "
+"suivante de la file."
+msgstr ""
+"Type the two dice of the entry: the second digit validates and moves to "
+"the next one in the queue."
+
+#: ../../source/raccourcis.rst:1
+msgid "0"
+msgstr "0"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider l'entrée sans dés et passer à la suivante de la file."
+msgstr "Validate the entry without dice and move to the next one in the queue."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la "
+"légende, et passer à la suivante de la file."
+msgstr ""
+"Validate the entry as shown, with the dice suggested by the caption, and "
+"move to the next one in the queue."
+
+#: ../../source/raccourcis.rst:1
+msgid "."
+msgstr "."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Refaire sur l'entrée la dernière correction de videau, de trait ou de "
+"score, valider et passer à la suivante."
+msgstr ""
+"Redo on the entry the last cube, side-to-move or score correction, "
+"validate and move to the next one."
+
+#: ../../source/raccourcis.rst:1
+msgid "Changer le camp au trait."
+msgstr "Change the side to move."
+
+#: ../../source/raccourcis.rst:1
+msgid "c, Maj+c"
+msgstr "c, Shift+c"
+
+#: ../../source/raccourcis.rst:1
+msgid "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+msgstr ""
+"Next, previous cube: centred, 2 at the bottom, 2 at the top, 4 at the "
+"bottom…"
+
+#: ../../source/raccourcis.rst:1
+msgid "m, puis deux chiffres"
+msgstr "m, then two digits"
+
+#: ../../source/raccourcis.rst:1
+msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+msgstr "Score in points to go, bottom then top; m then 0: unlimited game."
+
+#: ../../source/raccourcis.rst:1
+msgid "p, puis une page et ENTREE"
+msgstr "p, then a page and ENTER"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser le score de l'entrée sur les entrées non jugées qui la suivent, "
+"jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à "
+"vérifier."
+msgstr ""
+"Apply the score of the entry to the unjudged entries that follow it, up "
+"to the end of its page or up to the typed page; they remain to be "
+"verified."
+
+#: ../../source/raccourcis.rst:1
 msgid "n"
 msgstr "n"
 
@@ -2529,14 +2605,18 @@ msgid "Valider les paires non marquées."
 msgstr "Validate the unmarked pairs."
 
 #: ../../source/raccourcis.rst:1
-msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
-msgstr "Leave the grid or empty the selection, without closing the wizard."
+msgid ""
+"Abandonner un score ou une page en cours de saisie, quitter la grille ou "
+"vider la sélection, sans fermer l'assistant."
+msgstr ""
+"Abandon a score or a page being typed, leave the grid or empty the "
+"selection, without closing the wizard."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Open the help on these shortcuts, over the wizard."
 
-#: ../../source/raccourcis.rst:567
+#: ../../source/raccourcis.rst:575
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 

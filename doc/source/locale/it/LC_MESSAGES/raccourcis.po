@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:42+0100\n"
+"POT-Creation-Date: 2026-12-04 22:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -2499,6 +2499,82 @@ msgstr ""
 "dell'altro lato, la rotella alza o abbassa la pila."
 
 #: ../../source/raccourcis.rst:1
+msgid "1 … 6, 1 … 6"
+msgstr "1 … 6, 1 … 6"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Taper les deux dés de l'entrée : le second chiffre valide et passe à la "
+"suivante de la file."
+msgstr ""
+"Digitare i due dadi della voce: la seconda cifra convalida e passa alla "
+"successiva della coda."
+
+#: ../../source/raccourcis.rst:1
+msgid "0"
+msgstr "0"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider l'entrée sans dés et passer à la suivante de la file."
+msgstr "Convalidare la voce senza dadi e passare alla successiva della coda."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la "
+"légende, et passer à la suivante de la file."
+msgstr ""
+"Convalidare la voce così come è mostrata, con i dadi proposti dalla "
+"didascalia, e passare alla successiva della coda."
+
+#: ../../source/raccourcis.rst:1
+msgid "."
+msgstr "."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Refaire sur l'entrée la dernière correction de videau, de trait ou de "
+"score, valider et passer à la suivante."
+msgstr ""
+"Ripetere sulla voce l'ultima correzione di cubo, di turno o di punteggio,"
+" convalidare e passare alla successiva."
+
+#: ../../source/raccourcis.rst:1
+msgid "Changer le camp au trait."
+msgstr "Cambiare il lato che ha il tratto."
+
+#: ../../source/raccourcis.rst:1
+msgid "c, Maj+c"
+msgstr "c, Maiusc+c"
+
+#: ../../source/raccourcis.rst:1
+msgid "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+msgstr "Cubo successivo, precedente: centrato, 2 in basso, 2 in alto, 4 in basso…"
+
+#: ../../source/raccourcis.rst:1
+msgid "m, puis deux chiffres"
+msgstr "m, poi due cifre"
+
+#: ../../source/raccourcis.rst:1
+msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+msgstr ""
+"Punteggio in punti mancanti, in basso poi in alto; m poi 0: partita "
+"libera."
+
+#: ../../source/raccourcis.rst:1
+msgid "p, puis une page et ENTREE"
+msgstr "p, poi una pagina e INVIO"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser le score de l'entrée sur les entrées non jugées qui la suivent, "
+"jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à "
+"vérifier."
+msgstr ""
+"Applicare il punteggio della voce alle voci non giudicate che la seguono,"
+" fino alla fine della sua pagina o fino alla pagina digitata; restano da "
+"verificare."
+
+#: ../../source/raccourcis.rst:1
 msgid "n"
 msgstr "n"
 
@@ -2583,16 +2659,19 @@ msgid "Valider les paires non marquées."
 msgstr "Convalidare le coppie non segnate."
 
 #: ../../source/raccourcis.rst:1
-msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
+msgid ""
+"Abandonner un score ou une page en cours de saisie, quitter la grille ou "
+"vider la sélection, sans fermer l'assistant."
 msgstr ""
-"Uscire dalla griglia o svuotare la selezione, senza chiudere la procedura"
-" guidata."
+"Abbandonare un punteggio o una pagina in corso di digitazione, uscire "
+"dalla griglia o svuotare la selezione, senza chiudere la procedura "
+"guidata."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Aprire l'aiuto su queste scorciatoie, sopra la procedura guidata."
 
-#: ../../source/raccourcis.rst:567
+#: ../../source/raccourcis.rst:575
 msgid "Panneau d'aide"
 msgstr "Pannello di aiuto"
 

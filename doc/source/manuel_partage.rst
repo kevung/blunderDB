@@ -236,6 +236,23 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   y va directement, en sautant les sûres et les entrées jugées. *J* ou les flèches droite et bas
   passent à l'entrée suivante, *K* ou les flèches gauche et haut à la précédente,
   *Début* et *Fin* à la première et à la dernière (:ref:`raccourcis_document_sheet`).
+* **Saisie à la chaîne** : un indicateur au-dessus des plateaux dit ce que font
+  les touches à l'instant (dés, score ou page) et ce qui est déjà tapé. Les deux
+  chiffres des dés valident l'entrée, *0* la valide sans dés, *Entrée* la valide
+  telle qu'elle est montrée : quand la légende imprimée nomme le jet
+  (« Black to play 6-3 »), ses dés sont déjà dans la position lue et l'indicateur
+  les rappelle. *T* change le camp au trait, *C* et *Maj+C* font tourner le videau,
+  *M* suivi de deux chiffres pose le score en points restants (*M* *0* : partie
+  libre) ; *P*, puis une page et *Entrée*, pose ce score sur les entrées non jugées
+  qui suivent, jusqu'au bout de la page ou jusqu'à la page tapée. *.* refait la
+  dernière correction de videau, de trait ou de score et valide. Chaque validation
+  au clavier est celle du bouton **Valider** : une correction devient une règle
+  que *F* rejoue sur sa famille. Après elle, la planche passe à la suivante de la
+  **file** : les entrées à traiter groupées par cause de doute (dés, puis videau,
+  trait, score, pions), dans l'ordre du livre au sein d'un groupe ; l'indicateur
+  montre ses groupes et la place de l'entrée. La file change l'ordre de
+  traitement, jamais celui de la collection. Dans un champ de saisie, les touches
+  restent au champ.
 * **Sélection et actions de masse** : un clic sur une vignette la montre ;
   *Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une vignette,
   *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, une barre de masse

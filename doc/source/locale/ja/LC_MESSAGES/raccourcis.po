@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:42+0100\n"
+"POT-Creation-Date: 2026-12-04 22:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2206,6 +2206,71 @@ msgid ""
 msgstr "駒を 1 つ増やす、1 つ減らす。Shift+クリックは相手側の駒を置き、ホイールでスタックを増減します。"
 
 #: ../../source/raccourcis.rst:1
+msgid "1 … 6, 1 … 6"
+msgstr "1 … 6, 1 … 6"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Taper les deux dés de l'entrée : le second chiffre valide et passe à la "
+"suivante de la file."
+msgstr "エントリの2つのダイスを入力します。2つ目の数字で確定し、キューの次へ進みます。"
+
+#: ../../source/raccourcis.rst:1
+msgid "0"
+msgstr "0"
+
+#: ../../source/raccourcis.rst:1
+msgid "Valider l'entrée sans dés et passer à la suivante de la file."
+msgstr "ダイスなしでエントリを確定し、キューの次へ進みます。"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Valider l'entrée telle qu'elle est montrée, avec les dés proposés par la "
+"légende, et passer à la suivante de la file."
+msgstr "凡例が示すダイスのまま、表示どおりにエントリを確定し、キューの次へ進みます。"
+
+#: ../../source/raccourcis.rst:1
+msgid "."
+msgstr "."
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Refaire sur l'entrée la dernière correction de videau, de trait ou de "
+"score, valider et passer à la suivante."
+msgstr "エントリに直前のキューブ、手番、スコアの修正をもう一度適用して確定し、次へ進みます。"
+
+#: ../../source/raccourcis.rst:1
+msgid "Changer le camp au trait."
+msgstr "手番の側を切り替えます。"
+
+#: ../../source/raccourcis.rst:1
+msgid "c, Maj+c"
+msgstr "c, Shift+c"
+
+#: ../../source/raccourcis.rst:1
+msgid "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
+msgstr "次、前のキューブ：中央、下に2、上に2、下に4…"
+
+#: ../../source/raccourcis.rst:1
+msgid "m, puis deux chiffres"
+msgstr "m、続けて2桁の数字"
+
+#: ../../source/raccourcis.rst:1
+msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+msgstr "残りポイントでのスコア（下、続いて上）。m、続けて0：フリーゲーム。"
+
+#: ../../source/raccourcis.rst:1
+msgid "p, puis une page et ENTREE"
+msgstr "p、続けてページと ENTER"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Poser le score de l'entrée sur les entrées non jugées qui la suivent, "
+"jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à "
+"vérifier."
+msgstr "エントリのスコアを、その後に続く未判定のエントリへ、そのページの終わりまで、または入力したページまで適用します。これらは確認待ちのままです。"
+
+#: ../../source/raccourcis.rst:1
 msgid "n"
 msgstr "n"
 
@@ -2286,14 +2351,16 @@ msgid "Valider les paires non marquées."
 msgstr "記録していない組を確定します。"
 
 #: ../../source/raccourcis.rst:1
-msgid "Quitter la grille ou vider la sélection, sans fermer l'assistant."
-msgstr "グリッドを閉じる、または選択を空にします。ウィザードは閉じません。"
+msgid ""
+"Abandonner un score ou une page en cours de saisie, quitter la grille ou "
+"vider la sélection, sans fermer l'assistant."
+msgstr "入力中のスコアやページを取りやめ、グリッドを抜けるか選択を空にします。ウィザードは閉じません。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "これらのショートカットのヘルプを、ウィザードの上に開きます。"
 
-#: ../../source/raccourcis.rst:567
+#: ../../source/raccourcis.rst:575
 msgid "Panneau d'aide"
 msgstr "ヘルプパネル"
 
