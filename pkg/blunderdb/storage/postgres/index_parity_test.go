@@ -42,6 +42,9 @@ const sqliteSchemaSource = "../sqlite/schema_sqlite.go"
 var sqliteOnlyIndexes = []string{
 	// PostgreSQL's analysis key leads with the tenant: idx_analysis_tenant_position.
 	"idx_analysis_position",
+	// PostgreSQL reads a position's moves from idx_move_plays, which it leads and
+	// which covers the plays a move-error search re-scores.
+	"idx_move_position",
 	// PostgreSQL covers it with idx_move_game_position, for row-level security.
 	"idx_move_game",
 	// PostgreSQL reads the win rates from idx_analysis_win1/2, five times lighter for the same
@@ -61,7 +64,7 @@ var sqliteOnlyIndexes = []string{
 var postgresOnlyIndexes = []string{
 	// See idx_analysis_position above.
 	"idx_analysis_tenant_position_key",
-	"idx_position_structure",
+	"idx_position_structure_walk",
 	// The covering indexes kept by SQLite, narrowed here (see above).
 	"idx_analysis_win1",
 	// The move-pattern search narrows by it under RLS; SQLite reads the joined row.
@@ -69,6 +72,8 @@ var postgresOnlyIndexes = []string{
 	"idx_analysis_win2",
 	// SQLite has no row-level security to read the tenant for.
 	"idx_move_game_position",
+	// See idx_move_position above.
+	"idx_move_plays",
 	// SQLite's change_log is keyed by its seq (INTEGER PRIMARY KEY): the
 	// primary key is the index.
 	"idx_change_log_seq",

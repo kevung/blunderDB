@@ -72,6 +72,10 @@ type searchWhereClause struct {
 	likeTarget *domain.Position
 	// structure is set by masks on the checkers: predicates no statistics describe.
 	structure bool
+	// structureWalk is the part of where that the structure writes, on columns of
+	// idx_position_structure_walk only, with its arguments: "" without a structure.
+	structureWalk     string
+	structureWalkArgs []any
 	// blackFloor is what a structure asks of black's checkers, for a read in pip order
 	// (pipBandWindow); nil without one.
 	blackFloor *blackFloor
@@ -105,7 +109,7 @@ func (s *SearchStore) appendRowFlagClauses(f domain.SearchFilters, where *string
 }
 
 // appendRateClauses adds the win, gammon and backgammon rate filters of both players.
-func (s *SearchStore) appendRateClauses(ctx context.Context, scope string, f domain.SearchFilters, where *strings.Builder, argsp *[]any) error {
+func (s *SearchStore) appendRateClauses(ctx context.Context, scope string, f domain.SearchFilters, structure bool, where *strings.Builder, argsp *[]any) error {
 	args := *argsp
 	defer func() { *argsp = args }()
 	// Win/gammon rate as `p.id IN (SELECT position_id FROM analysis …)`,
@@ -123,7 +127,10 @@ func (s *SearchStore) appendRateClauses(ctx context.Context, scope string, f dom
 		aTenant, aArgs := s.DB.TenantFilter("", scope)
 		sub := "SELECT position_id FROM analysis WHERE " + aTenant + winGammonWhere.String()
 		subArgs := append(append([]any{}, aArgs...), winGammonArgs...)
-		if err := s.narrowToIDs(ctx, sub, subArgs, where, &args, s.commonAnalysisClause(aTenant+winGammonWhere.String(), subArgs, where, &args)); err != nil {
+		if s.probesRateWalk(ctx, scope, structure, sub, subArgs) {
+			where.WriteString(" AND (SELECT 1 FROM analysis WHERE position_id = p.id AND " + aTenant + winGammonWhere.String() + ") = 1")
+			args = append(args, subArgs...)
+		} else if err := s.narrowToIDs(ctx, sub, subArgs, where, &args, s.commonAnalysisClause(aTenant+winGammonWhere.String(), subArgs, where, &args)); err != nil {
 			return err
 		}
 	}
@@ -141,13 +148,46 @@ func (s *SearchStore) appendRateClauses(ctx context.Context, scope string, f dom
 		aTenant, aArgs := s.DB.TenantFilter("", scope)
 		sub := "SELECT position_id FROM analysis WHERE " + aTenant + winGammon2Where.String()
 		subArgs := append(append([]any{}, aArgs...), winGammon2Args...)
-		if err := s.narrowToIDs(ctx, sub, subArgs, where, &args, s.commonAnalysisClause(aTenant+winGammon2Where.String(), subArgs, where, &args)); err != nil {
+		if s.probesRateWalk(ctx, scope, structure, sub, subArgs) {
+			where.WriteString(" AND (SELECT 1 FROM analysis WHERE position_id = p.id AND " + aTenant + winGammon2Where.String() + ") = 1")
+			args = append(args, subArgs...)
+		} else if err := s.narrowToIDs(ctx, sub, subArgs, where, &args, s.commonAnalysisClause(aTenant+winGammon2Where.String(), subArgs, where, &args)); err != nil {
 			return err
 		}
 	}
 	BMin, BMax, BHasMin, BHasMax := searchfilter.ParseFloatFilterExpr(f.Player2BackgammonRateFilter, "B")
 	searchfilter.AppendIntRangeSQL("a.player2_backgammon_rate", int(math.Round(BMin*100)), int(math.Round(BMax*100)), BHasMin, BHasMax, where, &args)
 	return nil
+}
+
+// ratePageRows is the page a rate probe is sized for: a few pages of the list.
+const ratePageRows = 100
+
+// probesRateWalk tells that a rate condition of a structure search is better
+// probed, one analysis read per position the masks keep, than named. Named, the
+// planner reads every analysis the rate keeps from the rate index and its heap,
+// then the masks of each: R reads for R rows, seconds past a hundred thousand.
+// Probed, the walk in id order reads the masks from idx_position_structure_walk
+// alone and probes the survivors until the page is full, about page·T/R probes
+// for T analyses when the masks keep much: the walk wins once R² exceeds
+// page·T. Both are one-column estimates, which the planner makes well. Under
+// narrowLimit the list stays: it is read whole and costs nothing. A counting
+// reader keeps the join, which reads every survivor at once.
+func (s *SearchStore) probesRateWalk(ctx context.Context, scope string, structure bool, sub string, subArgs []any) bool {
+	p, ok := s.DB.(idWalkProber)
+	if !structure || !ok || !p.ProbesIDWalk() || narrowLimit.Load() < 0 {
+		return false
+	}
+	if _, counts := ctx.Value(countingKey{}).(bool); counts {
+		return false
+	}
+	rows, err := p.EstimateRows(ctx, sub, subArgs...)
+	if err != nil || rows <= float64(narrowLimit.Load()) {
+		return false
+	}
+	own, ownArgs := s.DB.TenantFilter("", scope)
+	total, err := p.EstimateRows(ctx, "SELECT 1 FROM analysis WHERE "+own, ownArgs...)
+	return err == nil && rows*rows > ratePageRows*total
 }
 
 // commonAnalysisClause writes a common condition on the analysis. SQLite materialises an IN
@@ -426,6 +466,10 @@ func (s *SearchStore) appendMoveErrorClause(ctx context.Context, scope string, f
 		recheckWith(positionErrExpr)
 		return true, "", nil
 	}
+	if s.manyErrorRows(ctx, own, ownArgs, cond, bound) {
+		recheck()
+		return true, "", nil
+	}
 	branch := func(decision, col string) string {
 		return `SELECT an.position_id FROM analysis an JOIN position q ON q.id = an.position_id` + andSameTenant(s.DB, "q", "an") + ` WHERE ` + tenant + ` AND ` + decision + ` AND an.` + col + cond
 	}
@@ -438,6 +482,29 @@ func (s *SearchStore) appendMoveErrorClause(ctx context.Context, scope string, f
 		"SELECT * FROM (SELECT id FROM position WHERE " + own + " AND " + s.DB.Bool("multi_played", true) + stop + "multi"
 	subArgs := append(append(append(append(append([]any{}, tenantArgs...), bound...), tenantArgs...), bound...), ownArgs...)
 	return true, "", s.narrowToIDs(ctx, sub, subArgs, where, argsp, recheck)
+}
+
+// manyErrorRowsFactor is how many times narrowLimit the analyses past an error
+// threshold must be estimated before the probe of the narrowing list is spared;
+// never under manyErrorRowsFloor, below which the probe costs nothing worth sparing.
+const (
+	manyErrorRowsFactor = 10
+	manyErrorRowsFloor  = 50000
+)
+
+// manyErrorRows tells, from the planner's estimate, that far more analyses pass
+// the error threshold than a narrowing list holds. The probe that would find it
+// out reads its rows by the error indexes, a heap fetch of the analysis and one of
+// the position each, a second and more on a large library, to fall back on the
+// recheck anyway. Two single-column ranges are what the planner estimates well.
+func (s *SearchStore) manyErrorRows(ctx context.Context, own string, ownArgs []any, cond string, bound []any) bool {
+	p, ok := s.DB.(idWalkProber)
+	if !ok || !p.ProbesIDWalk() || narrowLimit.Load() < 0 {
+		return false
+	}
+	args := append(append(append([]any{}, ownArgs...), bound...), bound...)
+	rows, err := p.EstimateRows(ctx, "SELECT 1 FROM analysis WHERE "+own+" AND (best_move_equity_error"+cond+" OR cube_error"+cond+")", args...)
+	return err == nil && rows > float64(max(manyErrorRowsFactor*narrowLimit.Load(), manyErrorRowsFloor))
 }
 
 // probedErrExpr is positionErrExpr read by one probe of analysis per position
@@ -498,16 +565,65 @@ func (s *SearchStore) readsBlunderWindows(ctx context.Context, f domain.SearchFi
 // walked until it has filled the window by itself, and the window is the head
 // of the two. Named in the clause instead, the candidates are hashed whole by
 // every statement, and a search settled in Go sends one per chunk.
-func (s *SearchStore) blunderWindow(ctx context.Context, wc searchWhereClause, filter string, args []any, limit, offset int) ([]int64, error) {
+//
+// With a structure, the candidates are first met on two indexes alone: the
+// blunder index and idx_position_structure_walk, which the planner walks
+// together in id order, either one probing the other. Joined to the rows
+// directly, it takes the masks for one row in forty thousand, reads every
+// position from the heap and probes each, tens of seconds on a full library;
+// the rows are now read for the candidates only. start, a resumed walk's
+// lower bound, bounds that inner walk too.
+func (s *SearchStore) blunderWindow(ctx context.Context, wc searchWhereClause, filter string, args []any, start string, startArgs []any, limit, offset int) ([]int64, error) {
 	tenant, tenantArgs := s.DB.TenantFilter("a", wc.scope)
 	stop := " LIMIT " + strconv.Itoa(limit+offset) + ") AS "
-	from := "(SELECT * FROM (SELECT p.id FROM analysis a JOIN position p ON p.id = a.position_id" + andSameTenant(s.DB, "p", "a") +
-		" WHERE " + tenant + " AND (a.best_move_equity_error >= " + wc.blunder + " OR a.cube_error >= " + wc.blunder + ")" +
-		" AND " + s.DB.Bool("p.multi_played", false) + " AND " + filter + " ORDER BY a.position_id" + stop + "single" +
+	blunders := "(a.best_move_equity_error >= " + wc.blunder + " OR a.cube_error >= " + wc.blunder + ")"
+	single := "SELECT p.id FROM analysis a JOIN position p ON p.id = a.position_id" + andSameTenant(s.DB, "p", "a")
+	order := "a.position_id"
+	var walkArgs []any
+	if wc.structureWalk != "" {
+		pTenant, pArgs := s.DB.TenantFilter("p", wc.scope)
+		bound := ""
+		if strings.Count(start, afterID)*len(afterID) == len(start) {
+			bound = start
+		} else {
+			startArgs = nil
+		}
+		// The LIMIT keeps the walk a subquery of its own, planned on index columns alone.
+		walk := "SELECT p.id FROM position p WHERE " + pTenant + wc.structureWalk + bound +
+			" AND EXISTS (SELECT 1 FROM analysis a WHERE a.position_id = p.id" + andSameTenant(s.DB, "a", "p") + " AND " + s.walkedBlunders(ctx, wc) + ")" +
+			" ORDER BY p.id LIMIT " + strconv.Itoa(math.MaxInt32)
+		single = "SELECT p.id FROM (" + walk + ") c JOIN position p ON p.id = c.id JOIN analysis a ON a.position_id = p.id" + andSameTenant(s.DB, "a", "p")
+		order = "c.id"
+		walkArgs = append(append(append(walkArgs, pArgs...), wc.structureWalkArgs...), startArgs...)
+	}
+	from := "(SELECT * FROM (" + single +
+		" WHERE " + tenant + " AND " + blunders +
+		" AND " + s.DB.Bool("p.multi_played", false) + " AND " + filter + " ORDER BY " + order + stop + "single" +
 		" UNION ALL SELECT * FROM (SELECT p.id FROM position p LEFT JOIN analysis a ON a.position_id = p.id" + andSameTenant(s.DB, "a", "p") +
 		" WHERE " + s.DB.Bool("p.multi_played", true) + " AND " + filter + " ORDER BY p.id" + stop + "multi) p"
-	both := append(append(append([]any{}, tenantArgs...), args...), args...)
+	both := append(append(append(append([]any{}, walkArgs...), tenantArgs...), args...), args...)
 	return s.readIDs(ctx, from, "1=1", "p.id", "", both, limit, offset, nil)
+}
+
+// walkedBlunders is the condition the structure walk of blunderWindow probes.
+// Near the blunder floor it is the floor itself, the predicate of
+// idx_analysis_blunder, read on that index alone; the threshold is checked on
+// the rows joined after. A threshold met by few analyses is written as it is:
+// the planner then gathers them by the error indexes, sorts a few thousand ids
+// and probes their masks, where the floor would walk every blunder.
+func (s *SearchStore) walkedBlunders(ctx context.Context, wc searchWhereClause) string {
+	floor := "(a.best_move_equity_error >= " + strconv.Itoa(blunderFloor) + " OR a.cube_error >= " + strconv.Itoa(blunderFloor) + ")"
+	exact := "(a.best_move_equity_error >= " + wc.blunder + " OR a.cube_error >= " + wc.blunder + ")"
+	p, ok := s.DB.(idWalkProber)
+	if !ok || wc.blunder == strconv.Itoa(blunderFloor) {
+		return floor
+	}
+	tenant, args := s.DB.TenantFilter("a", wc.scope)
+	rows, err := p.EstimateRows(ctx, "SELECT 1 FROM analysis a WHERE "+tenant+" AND "+exact, args...)
+	if err != nil || rows > blunderListLimit {
+		return floor
+	}
+	return floor + " AND " + exact
 }
 
 // neutralMasks: atomic so a test can have the masks that ask nothing written as
@@ -644,6 +760,8 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 	}
 
 	var bitboardTight, structure bool
+	var structureWalk string
+	var structureWalkArgs []any
 	if useSQLFilters {
 		if f.DecisionTypeFilter {
 			where.WriteString(" AND p.decision_type = ? AND p.player_on_roll = ?")
@@ -702,7 +820,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 		}
 
 		pMin, pMax, pHasMin, pHasMax := searchfilter.ParseIntFilterExpr(f.PipCountFilter, "p")
-		searchfilter.AppendIntRangeSQL("p.pip_diff", pMin, pMax, pHasMin, pHasMax, &where, &args)
+		searchfilter.AppendIntRangeSQL(s.pipDiffColumn(effInclude, f.ExcludeFilter), pMin, pMax, pHasMin, pHasMax, &where, &args)
 		PMin, PMax, PHasMin, PHasMax := searchfilter.ParseIntFilterExpr(f.Player1AbsolutePipCountFilter, "P")
 		searchfilter.AppendIntRangeSQL("p.pip_1", PMin, PMax, PHasMin, PHasMax, &where, &args)
 		oMin, oMax, oHasMin, oHasMax := searchfilter.ParseIntFilterExpr(f.Player1CheckerOffFilter, "o")
@@ -716,7 +834,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 
 		// How many times the position was MET: the move rows that reach it. A
 		// correlated subquery rather than a denormalised column that every
-		// import would have to keep true; idx_move_position answers it.
+		// import would have to keep true; idx_move_position (idx_move_plays on PostgreSQL) answers it.
 		if f.EncounterFilter != "" {
 			nMin, nMax, nHasMin, nHasMax := searchfilter.ParseIntFilterExpr(f.EncounterFilter, "n")
 			countSQL, countArgs := s.encounterCountSQL(scope, f, aliases)
@@ -731,7 +849,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 			}
 		}
 
-		if err := s.appendRateClauses(ctx, scope, f, &where, &args); err != nil {
+		if err := s.appendRateClauses(ctx, scope, f, searchfilter.HasBoardFilter(effInclude.Board) || searchfilter.HasBoardFilter(f.ExcludeFilter.Board), &where, &args); err != nil {
 			return searchWhereClause{}, err
 		}
 		var err error
@@ -749,6 +867,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 			}
 		}
 
+		walkFrom, walkArgsFrom := where.Len(), len(args)
 		if searchfilter.HasBoardFilter(effInclude.Board) {
 			occ1Req, pt1Req, occ2Req, pt2Req, tight := engine.CheckerStructureMasks(effInclude)
 			bitboardTight, structure = tight, true
@@ -796,6 +915,8 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 			structure = true
 			appendMaskClauses(&where, &args, [4]uint32{eSingle1, eMade1, eSingle2, eMade2}, false)
 		}
+		structureWalk = where.String()[walkFrom:]
+		structureWalkArgs = append([]any{}, args[walkArgsFrom:]...)
 	}
 
 	// A text or tag filter can only match a position that carries comment
@@ -810,20 +931,22 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 
 	lists.write(s, &where, &args)
 	return searchWhereClause{
-		scope:         scope,
-		where:         where.String(),
-		args:          args,
-		needAnalysis:  needAnalysis,
-		useSQLFilters: useSQLFilters,
-		bitboardTight: bitboardTight,
-		structure:     structure,
-		blackFloor:    black1,
-		moveErrorInGo: moveErrorInGo,
-		blunder:       blunder,
-		matchWalk:     probe.walked(where.String(), args),
-		matchRest:     probe.rest(where.String(), args),
-		effInclude:    effInclude,
-		likeTarget:    likeTarget,
+		scope:             scope,
+		where:             where.String(),
+		args:              args,
+		needAnalysis:      needAnalysis,
+		useSQLFilters:     useSQLFilters,
+		bitboardTight:     bitboardTight,
+		structure:         structure,
+		structureWalk:     structureWalk,
+		structureWalkArgs: structureWalkArgs,
+		blackFloor:        black1,
+		moveErrorInGo:     moveErrorInGo,
+		blunder:           blunder,
+		matchWalk:         probe.walked(where.String(), args),
+		matchRest:         probe.rest(where.String(), args),
+		effInclude:        effInclude,
+		likeTarget:        likeTarget,
 	}, nil
 }
 
@@ -1085,7 +1208,7 @@ func (s *SearchStore) windowIDs(ctx context.Context, f domain.SearchFilters, wc 
 			}
 		}
 		if wc.blunder != "" {
-			return s.blunderWindow(ctx, wc, filter, args, limit, offset)
+			return s.blunderWindow(ctx, wc, filter, args, start, startArgs, limit, offset)
 		}
 		order := "p.id"
 		if atIDs {
@@ -1098,7 +1221,7 @@ func (s *SearchStore) windowIDs(ctx context.Context, f domain.SearchFilters, wc 
 			if err != nil || len(ids) == limit {
 				return ids, err
 			}
-			if tried && s.fewRowsExpected(ctx, plain, filter, args) {
+			if tried && !walksStructureIndex(wc, filter) && s.fewRowsExpected(ctx, plain, filter, args) {
 				order = sortedIDOrder
 			}
 		}
@@ -1165,6 +1288,46 @@ func (s *SearchStore) windowIDs(ctx context.Context, f domain.SearchFilters, wc 
 		}
 	}
 	return append(ids, tail...), nil
+}
+
+// pipDiffColumn is the pip difference as a structure search compares it. Beside
+// masks, on PostgreSQL, it is written so that no index gives it: the planner,
+// taking each mask for one row in two hundred, otherwise reads the pip band by
+// idx_position_pip_diff and fetches every row of it from the heap, seconds for a
+// band of a few hundred thousand rows; idx_position_structure_walk carries the
+// column, and the walk in id order reads the masks and the band from the index
+// alone, stopping at the page.
+func (s *SearchStore) pipDiffColumn(include, exclude domain.Position) string {
+	if s.DB.Name() == "sqlite" || !searchfilter.HasBoardFilter(include.Board) && !searchfilter.HasBoardFilter(exclude.Board) {
+		return "p.pip_diff"
+	}
+	return "p.pip_diff + 0"
+}
+
+// structureWalkColumns are the columns of position that idx_position_structure_walk
+// carries: a filter that reads no other is decided on the index alone.
+var structureWalkColumns = map[string]bool{
+	"tenant_id": true, "id": true, "occupancy_1": true, "point_mask_1": true,
+	"occupancy_2": true, "point_mask_2": true, "pip_1": true, "pip_2": true, "pip_diff": true,
+}
+
+var positionColumn = regexp.MustCompile(`\bp\.(\w+)`)
+
+// walksStructureIndex tells whether a structure filter is decided on
+// idx_position_structure_walk alone. Such a walk in id order never reads the
+// heap: at worst a pass over the index, never the fetch of each row of an
+// indexed band, which the planner's estimate (a mask is one row in two hundred
+// to it) would otherwise choose to sort.
+func walksStructureIndex(wc searchWhereClause, filter string) bool {
+	if !wc.structure || strings.Contains(filter, "SELECT") || readsAnalysis.MatchString(filter) {
+		return false
+	}
+	for _, m := range positionColumn.FindAllStringSubmatch(filter, -1) {
+		if !structureWalkColumns[m[1]] {
+			return false
+		}
+	}
+	return true
 }
 
 // afterID resumes a walk in id order.
@@ -1816,6 +1979,26 @@ func growScanned(positions []domain.Position, scanned []scannedRow) ([]domain.Po
 	return p, r
 }
 
+// loadRescoredAnalyses reads, in one query, the analyses Go re-scores and the
+// scan did not fetch: a read each cost a millisecond apiece on a structure
+// that keeps thousands of opening positions.
+func (s *SearchStore) loadRescoredAnalyses(ctx context.Context, f domain.SearchFilters, ids []int64, scanned []scannedRow, moves map[int64]player1Moves) (map[int64]*domain.PositionAnalysis, error) {
+	var rescored []int64
+	for i, id := range ids {
+		if scanned[i].ana == nil && (moves[id].plays > 1 || f.DecisionTimeFilter != "") {
+			rescored = append(rescored, id)
+		}
+	}
+	if len(rescored) == 0 {
+		return nil, nil
+	}
+	out, err := loadAnalyses(ctx, s.DB, rescored)
+	if err != nil {
+		return nil, errf(s.DB, "search preload analyses", err)
+	}
+	return out, nil
+}
+
 // applyGoFilters runs the Go-side predicates buildWhere could not push to
 // SQL against each scanned row (and, for MirrorFilter, its mirror image
 // too), preloading per-family batch queries first. The survivors are kept in
@@ -1827,6 +2010,7 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 	// after the cursor is drained.
 	var commentTexts map[int64]string
 	var player1MovesByID map[int64]player1Moves
+	var rescoredAnalyses map[int64]*domain.PositionAnalysis
 	if f.SearchText != "" || f.TagFilter != "" || f.MoveErrorFilter != "" {
 		ids := make([]int64, len(positions))
 		for i := range positions {
@@ -1844,6 +2028,9 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 			player1MovesByID, err = loadPlayer1MovesWhere(ctx, s.DB, ids, decisionTimeBounds(f.DecisionTimeFilter, "move"))
 			if err != nil {
 				return nil, errf(s.DB, "search preload player-1 moves", err)
+			}
+			if rescoredAnalyses, err = s.loadRescoredAnalyses(ctx, f, ids, scanned, player1MovesByID); err != nil {
+				return nil, err
 			}
 		}
 	}
@@ -1941,7 +2128,7 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 				// beside a time filter by that of the plays the time keeps; its
 				// blob may not have been fetched with the scan, so load it now.
 				if ana == nil {
-					ana = loadAnalysis(ctx, s.DB, wc.scope, pos.ID)
+					ana = rescoredAnalyses[pos.ID]
 				}
 				if !matchesMoveErrorFilterPreloaded(ana, player1MovesByID[pos.ID], f.MoveErrorFilter) {
 					return false, nil
