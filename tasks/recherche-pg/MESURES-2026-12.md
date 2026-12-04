@@ -52,17 +52,67 @@ requête : sans plafond, main est bien plus lent.
   et `idx_position_structure_walk` (structure + pip_diff) : marche par id sur l'index seul, au pire
   un passage de l'index (~2 s à froid), 68 ms dans le cas cité.
 
+## Structure+gain et structure+erreur (E, 17b0c32cb)
+
+E : arbre fusionné, binaire `serve-H`, n = 102, `--rate-limit-rps 0`, même base. **Identité** :
+les empreintes des ids renvoyés (`h` de `banc.py`) sont identiques à C sur les 1 224 requêtes
+des 12 cas (0 écart, 0 erreur).
+
+| cas | C p50 | C p95 | C max | E p50 | E p95 | E max |
+|---|---:|---:|---:|---:|---:|---:|
+| structure+pips | 8 | 155 | 1 890 | 8 | 156 | 2 122 |
+| structure+gain | 678 | 14 706 | 28 599 | 9 | **2 283** | 8 473 |
+| structure+erreur | 161 | 6 667 | 44 522 | 98 | **2 380** | 10 326 |
+| erreur | 60 | 1 379 | 2 948 | 37 | **379** | 928 |
+| exact | 13 | 88 | 6 262 | 14 | 84 | 20 674 |
+| joueur | 98 | 225 | 494 | 96 | 222 | 529 |
+| blotv | 4 | 21 | 27 | 4 | 22 | 36 |
+| structure | 4 | 8 | 62 | 4 | 7 | 57 |
+| score (aw) | 5 | 806 | 1 134 | 5 | 809 | 1 056 |
+| score_adverse (AW) | 4 | 824 | 1 667 | 4 | 752 | 1 528 |
+| joueur+score | 91 | 435 | 689 | 87 | 435 | 702 |
+| longueur+score | 61 | 324 | 1 568 | 52 | 314 | 1 630 |
+
+- **structure+gain** : un taux courant était `p.id IN (analyse par taux)`, lu par
+  `idx_analysis_win1` et le tas (w77-81 : 294 000 lignes, 27 s, EXPLAIN `g1.sql`). Il devient une
+  sonde scalaire `(SELECT 1 FROM analysis WHERE position_id = p.id AND …) = 1` : la marche lit les
+  masques sur `idx_position_structure_walk` seul et sonde les survivants (15 ms, `g2.sql`).
+  Choix sur les estimations d'une colonne (`probesRateWalk`) : sonde quand R > narrowLimit et
+  R² > 100·T (T analyses du tenant), sinon la liste ou le sous-ensemble comme avant ; un lecteur
+  qui compte garde la jointure. La lecture triée par l'index du taux n'est jamais la bonne au-delà
+  de la liste : ~70 µs de tas par ligne, R ≥ 5 000.
+- **structure+erreur** (seuil ≥ 100, `blunderWindow`) : le planificateur prenait les masques pour
+  1/40 000, lisait `position` en entier et sondait l'index des blunders 7,8 M fois (23 s,
+  `e1.sql`). La branche « single » rencontre d'abord ses candidats sur deux index seuls (sous-requête
+  `structureWalk` + `EXISTS` sur `idx_analysis_blunder`), puis lit les lignes : 18 ms (`e2.sql`).
+  Seuil rare (estimation ≤ 50 000, `walkedBlunders`) : le seuil est écrit tel quel, le planificateur
+  rassemble les analyses par les index d'erreur, trie et sonde (E>448 : 1,2 s à froid au lieu de
+  12,8 s).
+- **erreur** : les analyses des positions jouées de plusieurs façons, recalculées en Go, étaient
+  lues une à une (6 577 lectures, 6,5 s sur une structure d'ouverture) ; un lot (`loadAnalyses`).
+
 ## Reste au-dessus de 250 ms
 
-- **structure+gain** p95 14,7 s : `p.id IN (analyse par taux)` lu par `idx_analysis_win1` puis le
-  tas d'analysis (196 000 lignes, 14 s) et une sonde de l'index de structure par ligne. La marche
-  par id avec sonde scalaire du taux par survivant des masques (forme de `probedErrExpr`) trouverait
-  la page en quelques milliers de sondes, mais pour un taux rare et une structure courante elle en
-  ferait des millions : choisir entre les deux sur l'estimation du taux seul (une colonne, fiable).
-- **structure+erreur** p95 6,7 s, max 44 s : le filtre porte une sous-requête scalaire, la marche
-  n'est pas sondée (`probesIDWalk` refuse `SELECT`) et le planificateur trie. Même remède.
-- **score / score_adverse** p95 ~0,8 s (classe « f », `aw>1..3` / `aw<6..12`), un peu plus haut
-  qu'en A : bruit de cache probable (index plus gros).
+- **structure+gain** p95 2,3 s : taux « r » (w>96 à w>99, 500 000+ analyses) corrélés
+  négativement à la structure : 175 000 sondes pour 25 lignes (`g3.sql`, 3,2 s). La sonde lit le
+  tas d'analysis ; un index couvrant `(tenant_id, position_id) INCLUDE (taux)` la rendrait
+  index-only, gain attendu modeste (le cache de 704 Mo ne le tient pas).
+- **structure+erreur** p95 2,4 s, max 10 s (n° 48, E>448 sur 6-8-13-24) : 12 332 des 14 265
+  positions jouées de plusieurs façons ont cette structure ; Go les rejette presque toutes, et la
+  boucle par morceaux relance 8 fois la fenêtre (~1,2 s chacune, sondes de l'index de structure
+  hors cache).
+- **exact** n° 1 et 61 (2 réponses) : 6 à 19 s selon le cache, même SQL qu'en C — sept passages
+  complets de l'index de structure (2 591 candidats, tous rejetés en Go sauf 2).
+- **aw/AW** ~0,8 s : **pas le code**. Trois passes successives sur l'arbre courant : 770 / 854 /
+  767 ms (aw), 754 / 755 / 763 (AW) ; trois passes avec `serve-A` (main d1929b837) sur la même
+  base : 797 / 762 / 774, 753 / 744 / 749. La hausse 599 → 806 vient de l'état de la base : la
+  lecture triée `score_1 = 16` (72 592 lignes, `idx_position_score_cube` mené par `match_length`,
+  21 000 pages de tas) tient en 47 ms à chaud, 660 ms via `serve` ; les index plus gros de la 079
+  (`idx_move_plays` 738 Mo, `idx_position_structure_walk` 876 Mo) évincent ces pages d'un cache de
+  704 Mo. Piste : un index `(tenant_id, score_1, id)` donnerait la page sans tri ni tas.
+
+Outils : `outils/rejoue.py` rejoue des requêtes du banc (empreinte des ids comprise) ; `qb.sh`
+sur le banc ouvre psql en `bdb` sous RLS (tenant 1).
 
 ## Coût de la migration 079
 
