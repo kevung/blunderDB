@@ -697,7 +697,7 @@
                     <label for="config-language">{$t('config.language')}</label>
                     <select id="config-language" class="setting-select" value={$language} onchange={onLanguageChange}>
                         {#each LOCALES as code (code)}
-                            <option value={code}>{LANGUAGE_LABELS[code]}</option>
+                            <option value={code}>{LANGUAGE_LABELS[/** @type {keyof typeof LANGUAGE_LABELS} */ (code)]}</option>
                         {/each}
                     </select>
                 </div>
@@ -770,7 +770,13 @@
                 {#each COLOR_SETTINGS as setting (setting.key)}
                     <div class="setting-row">
                         <label for={`config-color-${setting.key}`}>{$t(setting.labelKey)}</label>
-                        <input id={`config-color-${setting.key}`} type="color" class="setting-color" value={$boardColorsStore[setting.key]} oninput={(e) => onColorChange(setting.key, e)} />
+                        <input
+                            id={`config-color-${setting.key}`}
+                            type="color"
+                            class="setting-color"
+                            value={$boardColorsStore[/** @type {keyof typeof $boardColorsStore} */ (setting.key)]}
+                            oninput={(e) => onColorChange(setting.key, e)}
+                        />
                     </div>
                 {/each}
                 <div class="tab-actions">

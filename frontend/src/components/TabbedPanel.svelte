@@ -82,13 +82,17 @@
         }
     });
 
+    /** @type {number | null} */
     let draggedIndex = $state(null);
+    /** @type {number | null} */
     let dragOverIndex = $state(null);
     let isDragging = $state(false);
     let dragStartX = 0;
     /** @type {HTMLElement | undefined} */
     let tabBarEl;
+    /** @type {{ x: number, y: number, items: { label: string, onClick: () => void }[] } | null} */
     let tabMenu = $state(null);
+    /** @type {{ x: number, y: number, items: { label: string, onClick: () => void }[] } | null} */
     let hiddenMenu = $state(null);
 
     // Roving tabindex, ARIA manual activation: arrows move focus without
@@ -99,6 +103,7 @@
         if (idx !== -1) rovingIndex = idx;
     });
 
+    /** @param {string} tabId */
     function selectTab(tabId) {
         activeTabStore.set(tabId);
     }
@@ -149,6 +154,7 @@
         tabBarEl.scrollLeft += e.deltaY;
     }
 
+    /** @param {number} clientX */
     function getTabIndexAtX(clientX) {
         if (!tabBarEl) return null;
         const buttons = tabBarEl.children;
@@ -190,7 +196,7 @@
                     const moved = tabs.find((tab) => tab.id === draggedId);
                     const reordered = tabs.filter((tab) => tab.id !== draggedId);
                     const insertAt = reordered.findIndex((tab) => tab.id === overId);
-                    reordered.splice(insertAt === -1 ? reordered.length : insertAt, 0, moved);
+                    reordered.splice(insertAt === -1 ? reordered.length : insertAt, 0, /** @type {NonNullable<typeof moved>} */ (moved));
                     tabs = reordered;
                     SaveTabOrder(tabs.map((tab) => tab.id)).catch((err) => logger.error('Failed to save the tab order:', err));
                 }
@@ -224,6 +230,7 @@
         };
     }
 
+    /** @param {string} tabId */
     function hideTab(tabId) {
         const wasActive = get(activeTabStore) === tabId;
         hiddenIds.add(tabId);
@@ -231,6 +238,7 @@
         if (wasActive && visibleTabs.length > 0) activeTabStore.set(visibleTabs[0].id);
     }
 
+    /** @param {string} tabId */
     function showTab(tabId) {
         hiddenIds.delete(tabId);
         SaveHiddenTabs([...hiddenIds]).catch((err) => logger.error('Failed to save hidden tabs:', err));

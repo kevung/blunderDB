@@ -31,6 +31,7 @@ import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { evalViewStore, mapMatchLengthStore } from '../stores/mapStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { sendPositionToEval } from '../services/modeMachine.js';
+import { must } from './helpers/must.js';
 
 function cells(n) {
     const out = [];
@@ -69,7 +70,7 @@ describe('ScoreMapView', () => {
     test('hovering a cell shows its play, a click opens its detail and Evaluate goes back to the decision', async () => {
         const { container, getByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell }));
         await Promise.resolve();
         const first = container.querySelector('.cell:not(.blank)');
@@ -105,7 +106,7 @@ describe('ScoreMapView', () => {
         app.EvaluatePositionImmediate.mockResolvedValue({ moves: [candidate('24/18 13/11', 0.1)] });
         const { container, getByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell }));
         await Promise.resolve();
         await openCell(container, 1);
@@ -123,7 +124,7 @@ describe('ScoreMapView', () => {
         app.EvaluatePositionImmediate.mockImplementation(async (pos) => ({ moves: [candidate(pos.score[0] === 2 ? '6/3 6/2' : '8/4 8/5', 0.1)] }));
         const { container, getByText, queryByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell }));
         await Promise.resolve();
         await openCell(container, 2);
@@ -149,7 +150,7 @@ describe('ScoreMapView', () => {
     test('a refusal is shown, not a grid', async () => {
         const { container } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        handlers['gammonnet-scoremap:error']({ tag: app.StartScoreMap.mock.calls.at(-1)[4], message: 'nope' });
+        handlers['gammonnet-scoremap:error']({ tag: must(app.StartScoreMap.mock.calls.at(-1))[4], message: 'nope' });
         await Promise.resolve();
         expect(container.querySelector('[role="alert"]').textContent).toContain('nope');
     });
@@ -170,7 +171,7 @@ describe('ScoreMapView', () => {
     test('an impossible cell opens its detail without Evaluate', async () => {
         const { container, queryByText } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         const refusal = { refused: true, reason: 'gammonnet: not evaluable: a cube at 4 means…', reasonCode: 'dead_double', reasonCube: 4, reasonAway: 2 };
         cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell: { ...cell, ...refusal } }));
         await Promise.resolve();
@@ -188,7 +189,7 @@ describe('ScoreMapView', () => {
         positionStore.set({ ...emptyPosition(), score: [0, 3], dice: [0, 0] });
         const { container } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         const cube = cells(3).map((c) => ({ ...c, crawford: false, verdict: 'no_double', noDouble: 0.1, doubleTake: 0.3, doublePass: 1, move: undefined }));
         cube.forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell }));
         await Promise.resolve();
@@ -203,7 +204,7 @@ describe('ScoreMapView', () => {
         positionStore.set({ ...emptyPosition(), score: [0, 3], dice: [3, 1] });
         const { container } = render(ScoreMapView, { active: true });
         await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
-        const tag = app.StartScoreMap.mock.calls.at(-1)[4];
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[4];
         cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, cell }));
         await Promise.resolve();
         expect(container.querySelectorAll('.cell.here')).toHaveLength(0);

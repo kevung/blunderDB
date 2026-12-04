@@ -11,7 +11,7 @@ const bindings = vi.hoisted(() => ({
     ListPositionIDs: vi.fn(() => Promise.resolve([])),
     CountPositions: vi.fn(() => Promise.resolve(0)),
     IndexOfPosition: vi.fn(() => Promise.resolve(-1)),
-    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((id) => ({ id })))),
+    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((/** @type {number} */ id) => ({ id })))),
     CountPositionsByFilters: vi.fn(),
     SearchPositionIDs: vi.fn(),
     IndexOfPositionByFilters: vi.fn(),
@@ -45,7 +45,7 @@ const flush = async () => {
     for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 const size = () => positionsStore.firstPageSize();
-const firstPage = (base) => Array.from({ length: size() }, (_, i) => base + i);
+const firstPage = (/** @type {number} */ base) => Array.from({ length: size() }, (_, i) => base + i);
 
 // Two views, each a search result known by its first page, each showing a position past it.
 const SESSION = JSON.stringify({
@@ -56,6 +56,7 @@ const SESSION = JSON.stringify({
         { id: 2, name: '#2', origin: { kind: 'search', payload: { searchText: 'b' } }, positionId: 2, positionIndex: 0 }
     ]
 });
+/** @type {Record<string, number>} */
 const BASE = { a: 10_000, b: 20_000 };
 /** @param {any} origin */
 const resolveList = async (origin) => {

@@ -20,7 +20,7 @@ const COLUMNS = [
     { key: 'actions', actions: true }
 ];
 // A raw snippet renders a single element; one cell is enough to see the rows.
-const cells = createRawSnippet((getRow) => ({ render: () => `<td class="name-cell">${getRow().name}</td>` }));
+const cells = createRawSnippet(/** @param {() => { name: string }} getRow */ (getRow) => ({ render: () => `<td class="name-cell">${getRow().name}</td>` }));
 
 afterEach(cleanup);
 
@@ -29,7 +29,7 @@ function mount(props = {}) {
 }
 
 describe('stepSelection', () => {
-    const key = (r) => r.id;
+    const key = (/** @type {{ id: number }} */ r) => r.id;
     test('steps from the selected row and stops at both ends', () => {
         expect(stepSelection(ROWS, key, 1, 1)).toBe(ROWS[1]);
         expect(stepSelection(ROWS, key, 2, -1)).toBe(ROWS[0]);
@@ -44,7 +44,7 @@ describe('stepSelection', () => {
 });
 
 describe('navigationDelta', () => {
-    const ev = (key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
+    const ev = (/** @type {string} */ key, extra = {}) => new KeyboardEvent('keydown', { key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
     test('j/ArrowDown step forward, k/ArrowUp back, anything else is not navigation', () => {
         expect(navigationDelta(ev('j'))).toBe(1);
         expect(navigationDelta(ev('ArrowDown'))).toBe(1);
@@ -100,7 +100,7 @@ describe('PanelTable', () => {
         const { container } = mount();
         const btn = container.querySelector('th .sort-btn');
         expect(must(btn).hasAttribute('tabindex')).toBe(false);
-        expect(must(btn).tabIndex).toBeGreaterThanOrEqual(0);
+        expect(/** @type {HTMLElement} */ (must(btn)).tabIndex).toBeGreaterThanOrEqual(0);
     });
 
     test('a non-sortable header ignores clicks', async () => {
@@ -127,8 +127,8 @@ describe('PanelTable', () => {
 
     test('rowClass and rowAttrs decorate the rows', () => {
         const { container } = mount({
-            rowClass: (r) => (r.id === 1 ? 'editing-row' : ''),
-            rowAttrs: (r) => ({ title: `row ${r.id}`, tabindex: 0 })
+            rowClass: (/** @type {{ id: number }} */ r) => (r.id === 1 ? 'editing-row' : ''),
+            rowAttrs: (/** @type {{ id: number }} */ r) => ({ title: `row ${r.id}`, tabindex: 0 })
         });
         const rows = container.querySelectorAll('tbody tr');
         expect(rows[0].classList.contains('editing-row')).toBe(true);
@@ -140,6 +140,7 @@ describe('PanelTable', () => {
     test('navigate() selects the next row and scrolls it into view once rendered', async () => {
         const onSelect = vi.fn();
         const { container, component } = mount({ selectedKey: 1, onSelect });
+        /** @type {Element[]} */
         const scrolled = [];
         container.querySelectorAll('tbody tr').forEach((tr) => (tr.scrollIntoView = vi.fn(() => scrolled.push(tr))));
 
@@ -224,12 +225,12 @@ describe('virtualization', () => {
         const trs = [...container.querySelectorAll('tbody > tr')];
         // Lay the rendered rows out one under the other, spacers included.
         trs.forEach((tr, i) => {
-            tr.getBoundingClientRect = () => ({ top: i * 28, bottom: (i + 1) * 28, left: 0, right: 100, height: 28, width: 100 });
+            tr.getBoundingClientRect = () => ({ top: i * 28, bottom: (i + 1) * 28, left: 0, right: 100, height: 28, width: 100, x: 0, y: i * 28, toJSON: () => ({}) });
         });
         const data = trs.filter((tr) => !tr.classList.contains('spacer'));
         const lead = trs.indexOf(data[0]);
-        const down = (y) => new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientY: y, clientX: 0 });
-        const win = (type, y) => window.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, clientX: 20 }));
+        const down = (/** @type {number} */ y) => new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientY: y, clientX: 0 });
+        const win = (/** @type {string} */ type, /** @type {number} */ y) => window.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, clientX: 20 }));
         const names = data.map((tr) => tr.textContent);
         const from = 12;
         const to = 15;
@@ -269,6 +270,7 @@ describe('a table with a view id (ADR-0090)', () => {
         { id: 2, name: 'Bob', n: 50 },
         { id: 3, name: 'Cid', n: 500 }
     ];
+    /** @type {{ key: string, label: string, sortable: boolean, filter: 'text' | 'number', defaultDir?: string }[]} */
     const VIEW_COLUMNS = [
         { key: 'name', label: 'Name', sortable: true, filter: 'text' },
         { key: 'n', label: 'N', sortable: true, filter: 'number', defaultDir: 'desc' }

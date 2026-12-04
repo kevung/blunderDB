@@ -85,7 +85,7 @@
         filter.trim()
             ? entries.filter((e) => {
                   const q = filter.trim().toLowerCase();
-                  return [e.playerName, e.aName, e.bName, e.winnerName, e.matchId, e.text].filter(Boolean).some((s) => s.toLowerCase().includes(q));
+                  return [e.playerName, e.aName, e.bName, e.winnerName, e.matchId, e.text].filter(Boolean).some((s) => s?.toLowerCase().includes(q));
               })
             : entries
     );

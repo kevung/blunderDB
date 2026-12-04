@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 09:36+0100\n"
+"POT-Creation-Date: 2026-12-04 16:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_partage.rst:4
 msgid "Import, origine et partage"
@@ -679,18 +679,26 @@ msgstr ""
 "--partial``)."
 
 #: ../../source/manuel_partage.rst:267
-msgid "**Entrées complètes** : la case équivaut à ``--accept-complete``."
-msgstr "**Πλήρεις καταχωρήσεις**: το πλαίσιο ισοδυναμεί με ``--accept-complete``."
+msgid ""
+"**Entrées complètes** : la case équivaut à ``--accept-complete`` ; son "
+"compte montre ces entrées sur la planche."
+msgstr ""
+"**Πλήρεις καταχωρήσεις**: το πλαίσιο ισοδυναμεί με ``--accept-complete``."
+" Ο αριθμός της δείχνει αυτές τις εγγραφές στο φύλλο."
 
-#: ../../source/manuel_partage.rst:268
+#: ../../source/manuel_partage.rst:269
 msgid ""
 "**Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une"
-" fois les défauts confirmés."
+" fois les défauts confirmés. Son compte sélectionne les entrées "
+"concernées sur la planche, comme le nombre d'entrées du résumé les montre"
+" toutes."
 msgstr ""
 "**Εναλλακτική**: το πλαίσιο ισοδυναμεί με ``--fallback``· προσφέρεται "
-"μόνο αφού επιβεβαιωθούν οι προεπιλογές."
+"μόνο αφού επιβεβαιωθούν οι προεπιλογές. Ο αριθμός της επιλέγει τις "
+"σχετικές εγγραφές στο φύλλο, όπως ο αριθμός των εγγραφών της σύνοψης τις "
+"δείχνει όλες."
 
-#: ../../source/manuel_partage.rst:270
+#: ../../source/manuel_partage.rst:272
 msgid ""
 "**Collection** : vide, elle prend le titre du document ; le champ propose"
 " les collections existantes."
@@ -698,7 +706,7 @@ msgstr ""
 "**Συλλογή**: όταν είναι κενή, παίρνει τον τίτλο του εγγράφου· το πεδίο "
 "προτείνει τις υπάρχουσες συλλογές."
 
-#: ../../source/manuel_partage.rst:273
+#: ../../source/manuel_partage.rst:275
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -719,7 +727,7 @@ msgstr ""
 "επίσης τον έλεγχο, με τις μικρογραφίες όσο το έγγραφο βρίσκεται δίπλα. Η "
 "εισαγωγή δέχεται τις ελεγμένες καταχωρήσεις."
 
-#: ../../source/manuel_partage.rst:281
+#: ../../source/manuel_partage.rst:283
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. La fenêtre s'ouvre dès le choix du "
@@ -729,22 +737,26 @@ msgid ""
 "recherche de diagrammes dessinés avec une police de plateau, puis, pour "
 "un livre scanné, lue depuis la première. Pendant la lecture, la barre "
 "indique la page lue sur le total (l'image lue, pour un document rédigé), "
-"les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**,"
-" la fermeture et la touche Échap arrêtent la lecture ou l'import en "
-"cours. Une lecture arrêtée garde les entrées des pages déjà lues : "
-"l'assistant passe à la revue, marquée « ⏸ pages 1–5 / 14 » dans le résumé"
-" et sur la planche, et chaque entrée y est à vérifier, car le style, les "
-"chiffres et les défauts appris sur ces seules pages peuvent lire un "
-"diagramme autrement que le document entier. Ce relevé partiel n'est gardé"
-" à côté du document qu'au premier verdict ; sans verdict, rouvrir le "
-"document le relit en entier. Arrêtée avant le premier diagramme, la "
-"lecture ferme l'assistant sur « Lecture annulée » ; une relecture sous "
-"calibrage arrêtée garde le relevé précédent. Un import arrêté revient à "
-"la revue sans rien avoir écrit. La tâche figure aussi dans le panneau des"
-" calculs. Le bilan donne le nombre de positions ajoutées et répétées ; "
-"c'est un lien qui ouvre la collection, et le focus est sur **Fermer**. "
-"Dans la liste d'une collection, la colonne **Source** donne la référence "
-"écrite par l'import (page et numéro du problème)."
+"les diagrammes trouvés jusque-là et le temps restant estimé. Après la "
+"dernière page d'un livre scanné, l'assemblage du relevé apprend les "
+"chiffres du document et lit le contexte de chaque diagramme : la barre "
+"repart de zéro et donne son pourcentage, les diagrammes trouvés et le "
+"temps restant. **Annuler**, la fermeture et la touche Échap arrêtent la "
+"lecture ou l'import en cours. Une lecture arrêtée garde les entrées des "
+"pages déjà lues : l'assistant passe à la revue, marquée « ⏸ pages 1–5 / "
+"14 » dans le résumé et sur la planche, et chaque entrée y est à vérifier,"
+" car le style, les chiffres et les défauts appris sur ces seules pages "
+"peuvent lire un diagramme autrement que le document entier. Ce relevé "
+"partiel n'est gardé à côté du document qu'au premier verdict ; sans "
+"verdict, rouvrir le document le relit en entier. Arrêtée avant le premier"
+" diagramme, la lecture ferme l'assistant sur « Lecture annulée » ; une "
+"relecture sous calibrage arrêtée garde le relevé précédent. Un import "
+"arrêté revient à la revue sans rien avoir écrit. La tâche figure aussi "
+"dans le panneau des calculs. Le bilan donne le nombre de positions "
+"ajoutées et répétées ; c'est un lien qui ouvre la collection, et le focus"
+" est sur **Fermer**. Dans la liste d'une collection, la colonne "
+"**Source** donne la référence écrite par l'import (page et numéro du "
+"problème)."
 msgstr ""
 "Το κουμπί **Εισαγωγή** μένει γκριζαρισμένο όσο μια καταχώρηση "
 "απορρίπτεται· ο βοηθός δεν προσφέρει ``--force``. Το παράθυρο ανοίγει "
@@ -755,30 +767,49 @@ msgstr ""
 "έπειτα, για σαρωμένο βιβλίο, διαβάζεται από την πρώτη. Κατά την ανάγνωση,"
 " η γραμμή δείχνει τη σελίδα που διαβάστηκε επί του συνόλου (την εικόνα "
 "που διαβάστηκε, για γραπτό έγγραφο), τα διαγράμματα που βρέθηκαν ως τότε "
-"και τον εκτιμώμενο χρόνο που απομένει. Το **Ακύρωση**, το κλείσιμο και το"
-" πλήκτρο Escape σταματούν την τρέχουσα ανάγνωση ή εισαγωγή. Μια ανάγνωση "
-"που σταμάτησε κρατά τις καταχωρήσεις των σελίδων που ήδη διαβάστηκαν: ο "
-"βοηθός περνά στην επισκόπηση, σημειωμένη «⏸ σελίδες 1–5 / 14» στη σύνοψη "
-"και στο φύλλο ελέγχου, και κάθε καταχώρηση εκεί είναι προς έλεγχο, γιατί "
-"το ύφος, τα ψηφία και οι προεπιλογές που μαθεύτηκαν μόνο σε αυτές τις "
-"σελίδες μπορεί να διαβάσουν ένα διάγραμμα αλλιώς από ό,τι ολόκληρο το "
-"έγγραφο. Αυτή η μερική καταγραφή φυλάσσεται δίπλα στο έγγραφο μόνο με την"
-" πρώτη ετυμηγορία· χωρίς ετυμηγορία, το ξανάνοιγμα του εγγράφου το "
-"διαβάζει ολόκληρο. Αν σταματήσει πριν από το πρώτο διάγραμμα, η ανάγνωση "
-"κλείνει τον βοηθό με «Η ανάγνωση ακυρώθηκε»· μια επανανάγνωση με "
-"βαθμονόμηση που σταμάτησε κρατά την προηγούμενη καταγραφή. Μια εισαγωγή "
-"που σταμάτησε επιστρέφει στην επισκόπηση χωρίς να έχει γράψει τίποτα. Η "
-"εργασία εμφανίζεται επίσης στον πίνακα υπολογισμών. Ο απολογισμός δίνει "
-"τον αριθμό των θέσεων που προστέθηκαν και επαναλήφθηκαν· είναι σύνδεσμος "
-"που ανοίγει τη συλλογή, και η εστίαση είναι στο **Κλείσιμο**. Στη λίστα "
-"μιας συλλογής, η στήλη **Πηγή** δίνει την αναφορά που έγραψε η εισαγωγή "
+"και τον εκτιμώμενο χρόνο που απομένει. Το Μετά την τελευταία σελίδα ενός "
+"σαρωμένου βιβλίου, η συναρμολόγηση της καταγραφής μαθαίνει τα ψηφία του "
+"εγγράφου και διαβάζει το πλαίσιο κάθε διαγράμματος: η μπάρα ξεκινά ξανά "
+"από το μηδέν και δείχνει το ποσοστό της, τα διαγράμματα που βρέθηκαν και "
+"τον χρόνο που απομένει. **Ακύρωση**, το κλείσιμο και το πλήκτρο Escape "
+"σταματούν την τρέχουσα ανάγνωση ή εισαγωγή. Μια ανάγνωση που σταμάτησε "
+"κρατά τις καταχωρήσεις των σελίδων που ήδη διαβάστηκαν: ο βοηθός περνά "
+"στην επισκόπηση, σημειωμένη «⏸ σελίδες 1–5 / 14» στη σύνοψη και στο φύλλο"
+" ελέγχου, και κάθε καταχώρηση εκεί είναι προς έλεγχο, γιατί το ύφος, τα "
+"ψηφία και οι προεπιλογές που μαθεύτηκαν μόνο σε αυτές τις σελίδες μπορεί "
+"να διαβάσουν ένα διάγραμμα αλλιώς από ό,τι ολόκληρο το έγγραφο. Αυτή η "
+"μερική καταγραφή φυλάσσεται δίπλα στο έγγραφο μόνο με την πρώτη "
+"ετυμηγορία· χωρίς ετυμηγορία, το ξανάνοιγμα του εγγράφου το διαβάζει "
+"ολόκληρο. Αν σταματήσει πριν από το πρώτο διάγραμμα, η ανάγνωση κλείνει "
+"τον βοηθό με «Η ανάγνωση ακυρώθηκε»· μια επανανάγνωση με βαθμονόμηση που "
+"σταμάτησε κρατά την προηγούμενη καταγραφή. Μια εισαγωγή που σταμάτησε "
+"επιστρέφει στην επισκόπηση χωρίς να έχει γράψει τίποτα. Η εργασία "
+"εμφανίζεται επίσης στον πίνακα υπολογισμών. Ο απολογισμός δίνει τον "
+"αριθμό των θέσεων που προστέθηκαν και επαναλήφθηκαν· είναι σύνδεσμος που "
+"ανοίγει τη συλλογή, και η εστίαση είναι στο **Κλείσιμο**. Στη λίστα μιας "
+"συλλογής, η στήλη **Πηγή** δίνει την αναφορά που έγραψε η εισαγωγή "
 "(σελίδα και αριθμός προβλήματος)."
 
-#: ../../source/manuel_partage.rst:303
+#: ../../source/manuel_partage.rst:305
+msgid ""
+"Les pages déjà lues d'une lecture arrêtée restent dans un cache local, "
+"sous ``blunderDB`` dans le dossier de cache de l'utilisateur, borné en "
+"taille : relire le même fichier les reprend au lieu de les relire, pour "
+"le même relevé qu'une lecture d'une traite, et ce cache s'efface à la fin"
+" d'une lecture menée à son terme."
+msgstr ""
+"Οι σελίδες που έχουν ήδη διαβαστεί από μια διακοπείσα ανάγνωση παραμένουν"
+" σε μια τοπική κρυφή μνήμη, κάτω από το ``blunderDB`` στον φάκελο κρυφής "
+"μνήμης του χρήστη, με όριο μεγέθους: η εκ νέου ανάγνωση του ίδιου αρχείου"
+" τις ανακτά αντί να τις ξαναδιαβάσει, με την ίδια καταγραφή όπως μια "
+"ανάγνωση μονορούφι, και η κρυφή μνήμη διαγράφεται στο τέλος μιας "
+"ανάγνωσης που ολοκληρώνεται."
+
+#: ../../source/manuel_partage.rst:313
 msgid "Panneau Métadonnées"
 msgstr "Πίνακας Μεταδεδομένων"
 
-#: ../../source/manuel_partage.rst:305
+#: ../../source/manuel_partage.rst:315
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -794,7 +825,7 @@ msgstr ""
 " φεύγετε από το πεδίο· η έκδοση είναι μόνο για ανάγνωση. Προσβάσιμο και "
 "μέσω της εντολής ``meta``."
 
-#: ../../source/manuel_partage.rst:311
+#: ../../source/manuel_partage.rst:321
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -804,11 +835,11 @@ msgstr ""
 ":ref:`diffusion_controlee`. Μια συνηθισμένη βάση δεν εμφανίζει αυτή την "
 "ενότητα."
 
-#: ../../source/manuel_partage.rst:317
+#: ../../source/manuel_partage.rst:327
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "Διανομή μιας βάσης: προέλευση και κωδικός πρόσβασης"
 
-#: ../../source/manuel_partage.rst:319
+#: ../../source/manuel_partage.rst:329
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -820,7 +851,7 @@ msgstr ""
 " την εξαγωγή**: να σημάνει το αρχείο με την προέλευσή του και να το "
 "προστατεύσει με κωδικό πρόσβασης."
 
-#: ../../source/manuel_partage.rst:326
+#: ../../source/manuel_partage.rst:336
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -833,11 +864,11 @@ msgstr ""
 "άλλης, και πουθενά δεν καταγράφεται ποιος την άνοιξε, πότε, ούτε από πού "
 "προέρχεται το περιεχόμενό της."
 
-#: ../../source/manuel_partage.rst:332
+#: ../../source/manuel_partage.rst:342
 msgid "Marquer une base de son origine"
 msgstr "Σήμανση μιας βάσης με την προέλευσή της"
 
-#: ../../source/manuel_partage.rst:334
+#: ../../source/manuel_partage.rst:344
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -871,11 +902,11 @@ msgstr ""
 "βιβλιοθήκη διαβάζεται κανονικά· οι τροποποιήσεις περιμένουν το τέλος της "
 "εγγραφής, ώστε το αρχείο να είναι συνεπές στιγμιότυπο της βάσης."
 
-#: ../../source/manuel_partage.rst:349
+#: ../../source/manuel_partage.rst:359
 msgid "Neuf points méritent l'attention :"
 msgstr "Εννέα σημεία αξίζουν προσοχή:"
 
-#: ../../source/manuel_partage.rst:351
+#: ../../source/manuel_partage.rst:361
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -891,7 +922,7 @@ msgstr ""
 " κάθε αγώνας που είναι τσεκαρισμένος φεύγει με όλες τις θέσεις του. Από "
 "τη βιβλιοθήκη, το εύρος είναι η βιβλιοθήκη."
 
-#: ../../source/manuel_partage.rst:356
+#: ../../source/manuel_partage.rst:366
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -903,7 +934,7 @@ msgstr ""
 "τράπουλες Anki με το ιστορικό επανάληψής τους, και οι μεταγραφές που "
 "βρίσκονται σε εξέλιξη φεύγουν μαζί με τα υπόλοιπα."
 
-#: ../../source/manuel_partage.rst:360
+#: ../../source/manuel_partage.rst:370
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -919,7 +950,7 @@ msgstr ""
 "είναι εκείνα του νέου υλικού (βλ. :ref:`Συγχρονισμός δύο υπολογιστών "
 "<synchroniser_deux_machines>`)."
 
-#: ../../source/manuel_partage.rst:366
+#: ../../source/manuel_partage.rst:376
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -939,7 +970,7 @@ msgstr ""
 "ένας σύνδεσμος ιστού φεύγει ως έχει. Το αρχείο από το οποίο εισήχθη ένας "
 "αγώνας φεύγει επίσης μόνο με το όνομά του."
 
-#: ../../source/manuel_partage.rst:373
+#: ../../source/manuel_partage.rst:383
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -952,7 +983,7 @@ msgstr ""
 "ως έναν. Ένα ψευδώνυμο που δεν ονομάζει κανέναν από τους εξαγόμενους "
 "αγώνες μένει σε εσάς."
 
-#: ../../source/manuel_partage.rst:377
+#: ../../source/manuel_partage.rst:387
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -976,7 +1007,7 @@ msgstr ""
 "λίστα την επισημαίνει με κόκκινο «παγωμένη» μαζί με μια σημείωση· αν "
 "τσεκάρετε *+ οι θέσεις τους*, μένει ζωντανή."
 
-#: ../../source/manuel_partage.rst:386
+#: ../../source/manuel_partage.rst:396
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -996,7 +1027,7 @@ msgstr ""
 "τουρνουά της· ο φάκελος εξόδου της Διεύθυνσης μένει σε εσάς. Η Διεύθυνση "
 "βρίσκεται ανοίγοντας το αρχείο ή εισάγοντάς το σε άλλη βάση."
 
-#: ../../source/manuel_partage.rst:394
+#: ../../source/manuel_partage.rst:404
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -1010,7 +1041,7 @@ msgstr ""
 "ασφαλείας, ή οι τράπουλές σας μεταφερμένες σε άλλο μηχάνημα. Είναι "
 "ξετσεκαρισμένο για μια λίστα, τσεκαρισμένο για τη βιβλιοθήκη."
 
-#: ../../source/manuel_partage.rst:398
+#: ../../source/manuel_partage.rst:408
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -1024,7 +1055,7 @@ msgstr ""
 "αγώνα ή ένα τουρνουά με τον αριθμό του αριθμείται εκ νέου για το αρχείο· "
 "αν υποδεικνύει κάτι που δεν φεύγει, μένει σε εσάς."
 
-#: ../../source/manuel_partage.rst:404
+#: ../../source/manuel_partage.rst:414
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -1034,7 +1065,7 @@ msgstr ""
 "και τα τουρνουά φεύγουν με τις ημερομηνίες δημιουργίας και προσθήκης που "
 "φέρουν σε εσάς, όχι με την ημερομηνία της εξαγωγής."
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:418
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -1042,11 +1073,11 @@ msgstr ""
 "Τα πεδία *Χρήστης*, *Περιγραφή* και *Ημερομηνία δημιουργίας* περιγράφουν "
 "το **παραγόμενο αρχείο**· είναι προσυμπληρωμένα από τη βάση προέλευσης."
 
-#: ../../source/manuel_partage.rst:411
+#: ../../source/manuel_partage.rst:421
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "Η επιλογή **Υδατογράφημα** εμφανίζει δύο πεδία:"
 
-#: ../../source/manuel_partage.rst:413
+#: ../../source/manuel_partage.rst:423
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -1058,7 +1089,7 @@ msgstr ""
 "είναι **υποχρεωτικό**: όσο είναι κενό, περιβάλλεται από κόκκινο "
 "περίγραμμα και το κουμπί εξαγωγής παραμένει ανενεργό."
 
-#: ../../source/manuel_partage.rst:416
+#: ../../source/manuel_partage.rst:426
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
@@ -1066,7 +1097,7 @@ msgstr ""
 "**Σημείωση**, προαιρετική — όροι χρήσης, διεύθυνση επικοινωνίας, ένα "
 "αίτημα να μην αναδιανεμηθεί."
 
-#: ../../source/manuel_partage.rst:419
+#: ../../source/manuel_partage.rst:429
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -1081,7 +1112,7 @@ msgstr ""
 "SQLite και το blunderDB είναι ελεύθερο λογισμικό. Δεν εμποδίζει τίποτε: "
 "λέει από πού προέρχεται το αρχείο."
 
-#: ../../source/manuel_partage.rst:425
+#: ../../source/manuel_partage.rst:435
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -1097,11 +1128,11 @@ msgstr ""
 "εξαγωγής, πόσα από τα σχόλιά σας υπογράφηκαν· μια εξαγωγή χωρίς σήμανση "
 "δεν υπογράφει κανένα."
 
-#: ../../source/manuel_partage.rst:432
+#: ../../source/manuel_partage.rst:442
 msgid "Identité d'émetteur"
 msgstr "Ταυτότητα εκδότη"
 
-#: ../../source/manuel_partage.rst:434
+#: ../../source/manuel_partage.rst:444
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -1115,7 +1146,7 @@ msgstr ""
 "σας τα αρχεία φέρουν το ίδιο δημόσιο αποτύπωμα, της μορφής "
 "``A3F1-9C24-7B05-E1D8``."
 
-#: ../../source/manuel_partage.rst:439
+#: ../../source/manuel_partage.rst:449
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -1130,7 +1161,7 @@ msgstr ""
 "**Το αρχείο αυτό επιτρέπει την υπογραφή στο όνομά σας: μην το "
 "μοιράζεστε.**"
 
-#: ../../source/manuel_partage.rst:445
+#: ../../source/manuel_partage.rst:455
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -1140,7 +1171,7 @@ msgstr ""
 "*Ταυτότητα εκδότη* εμφανίζει το όνομα και το αποτύπωμά σας και προσφέρει "
 "*Αποθήκευση ταυτότητας…*, *Φόρτωση ταυτότητας…* και *Αναδημιουργία…*."
 
-#: ../../source/manuel_partage.rst:451
+#: ../../source/manuel_partage.rst:461
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -1153,7 +1184,7 @@ msgstr ""
 "μπορεί να συνεχίσει να υπογράφει με το παλιό σας αποτύπωμα, και οι "
 "σημάνσεις αυτές θα παραμένουν έγκυρες."
 
-#: ../../source/manuel_partage.rst:456
+#: ../../source/manuel_partage.rst:466
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
@@ -1163,7 +1194,7 @@ msgstr ""
 "να δημοσιοποιήσετε το νέο σας αποτύπωμα και να αποκηρύξετε το παλιό "
 "απέναντι στους παραλήπτες σας."
 
-#: ../../source/manuel_partage.rst:460
+#: ../../source/manuel_partage.rst:470
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
@@ -1171,11 +1202,11 @@ msgstr ""
 "Η αναδημιουργία αντικαθιστά το τρέχον κλειδί· το blunderDB προτείνει να "
 "το αποθηκεύσετε πριν το αντικαταστήσει."
 
-#: ../../source/manuel_partage.rst:464
+#: ../../source/manuel_partage.rst:474
 msgid "Protéger une base par un mot de passe"
 msgstr "Προστασία μιας βάσης με κωδικό πρόσβασης"
 
-#: ../../source/manuel_partage.rst:466
+#: ../../source/manuel_partage.rst:476
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1185,7 +1216,7 @@ msgstr ""
 "προστατευμένου αρχείου· το εικονίδιο σε σχήμα ματιού τον εμφανίζει **όσο "
 "το κρατάτε πατημένο** και τον κρύβει ξανά μόλις το αφήσετε."
 
-#: ../../source/manuel_partage.rst:470
+#: ../../source/manuel_partage.rst:480
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1201,7 +1232,7 @@ msgstr ""
 "τότε τον κωδικό και εγκαθιστά δίπλα μια συνηθισμένη βάση· μετά δεν "
 "ζητείται τίποτε άλλο."
 
-#: ../../source/manuel_partage.rst:477
+#: ../../source/manuel_partage.rst:487
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1215,7 +1246,7 @@ msgstr ""
 "παραμένει δικό σας αν σκοπεύετε να το διαβιβάσετε — και η διαγραφή "
 "γίνεται μόνο μετά από επιτυχές άνοιγμα."
 
-#: ../../source/manuel_partage.rst:484
+#: ../../source/manuel_partage.rst:494
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1227,7 +1258,7 @@ msgstr ""
 "συνημμένο που προωθήθηκε κατά λάθος. Δεν προστατεύει από εκείνον στον "
 "οποίο δώσατε τον κωδικό."
 
-#: ../../source/manuel_partage.rst:489
+#: ../../source/manuel_partage.rst:499
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
@@ -1235,7 +1266,7 @@ msgstr ""
 "Ο κωδικός επαληθεύεται σε **κάθε** άνοιγμα, ακόμη και όταν το αρχείο έχει"
 " ήδη ανοιχτεί προηγουμένως σε αυτόν τον υπολογιστή."
 
-#: ../../source/manuel_partage.rst:492
+#: ../../source/manuel_partage.rst:502
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1251,7 +1282,7 @@ msgstr ""
 " ως τέτοιος, όπως και κάθε αλλοίωση του κρυπτογραφημένου αρχείου — ποτέ "
 "δεν καταλήγει κανείς σιωπηλά με κατεστραμμένη βάση."
 
-#: ../../source/manuel_partage.rst:499
+#: ../../source/manuel_partage.rst:509
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
@@ -1259,11 +1290,11 @@ msgstr ""
 "Η κεφαλίδα του προστατευμένου αρχείου παραμένει **μη κρυπτογραφημένη**: η"
 " προέλευσή του παραμένει αναγνώσιμη χωρίς τον κωδικό."
 
-#: ../../source/manuel_partage.rst:503
+#: ../../source/manuel_partage.rst:513
 msgid "Lire l'origine d'un fichier"
 msgstr "Ανάγνωση της προέλευσης ενός αρχείου"
 
-#: ../../source/manuel_partage.rst:505
+#: ../../source/manuel_partage.rst:515
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1275,11 +1306,11 @@ msgstr ""
 "μια ενότητα **Προέλευση**, μόνο για ανάγνωση, που δείχνει τι "
 "καταχωρήθηκε, από ποιον, πότε, και την κατάσταση της υπογραφής:"
 
-#: ../../source/manuel_partage.rst:510
+#: ../../source/manuel_partage.rst:520
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "«✓ σημάνθηκε από εσάς»: το αρχείο φέρει τη δική σας σήμανση, ανέπαφη·"
 
-#: ../../source/manuel_partage.rst:512
+#: ../../source/manuel_partage.rst:522
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
@@ -1288,15 +1319,15 @@ msgstr ""
 "άλλο κλειδί — συγκρίνετε το αποτύπωμά της με εκείνο που σας γνωστοποίησε "
 "ο δημιουργός·"
 
-#: ../../source/manuel_partage.rst:514
+#: ../../source/manuel_partage.rst:524
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr "«⚠ μη έγκυρη υπογραφή»: το έγγραφο τροποποιήθηκε ή πλαστογραφήθηκε."
 
-#: ../../source/manuel_partage.rst:516
+#: ../../source/manuel_partage.rst:526
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "Η ενότητα αυτή δεν εμφανίζεται σε μια συνηθισμένη βάση."
 
-#: ../../source/manuel_partage.rst:518
+#: ../../source/manuel_partage.rst:528
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1311,11 +1342,11 @@ msgstr ""
 "``--password`` της ``export``, καθώς και για τις ``identity`` και "
 "``open``."
 
-#: ../../source/manuel_partage.rst:527
+#: ../../source/manuel_partage.rst:537
 msgid "Publier une base pour d'autres"
 msgstr "Δημοσίευση μιας βάσης για άλλους"
 
-#: ../../source/manuel_partage.rst:529
+#: ../../source/manuel_partage.rst:539
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1332,7 +1363,7 @@ msgstr ""
 " θα υπήρχε λοιπόν τίποτα να αναφερθεί σε μια υπηρεσία, ακόμη κι αν "
 "υπήρχε."
 
-#: ../../source/manuel_partage.rst:535
+#: ../../source/manuel_partage.rst:545
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
@@ -1340,13 +1371,13 @@ msgstr ""
 "Αυτό που κάνει μια δημοσιευμένη βάση χρήσιμη σε κάποιον άλλο περιορίζεται"
 " σε τέσσερα πεδία, όλα ήδη παρόντα:"
 
-#: ../../source/manuel_partage.rst:538
+#: ../../source/manuel_partage.rst:548
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**Χρήστης** — ποιος τη συγκρότησε, με το όνομα που θέλετε να αναφέρεται."
 
-#: ../../source/manuel_partage.rst:539
+#: ../../source/manuel_partage.rst:549
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
@@ -1355,7 +1386,7 @@ msgstr ""
 "**Περιγραφή** — τι περιέχει η βάση, σε μία φράση που χωράει σε μια λίστα:"
 " «240 αποφάσεις κύβου στο σκορ, σχολιασμένες, ενδιάμεσο επίπεδο»."
 
-#: ../../source/manuel_partage.rst:541
+#: ../../source/manuel_partage.rst:551
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1365,7 +1396,7 @@ msgstr ""
 "ποιον παρήχθη. Είναι το πρώτο που διαβάζει ο παραλήπτης στον πίνακα "
 "*Μεταδεδομένα*."
 
-#: ../../source/manuel_partage.rst:544
+#: ../../source/manuel_partage.rst:554
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1375,7 +1406,7 @@ msgstr ""
 "συγκρίνοντάς το ο παραλήπτης επαληθεύει ότι το αρχείο προέρχεται από εσάς"
 " και όχι από κάποιον που πήρε το όνομά σας."
 
-#: ../../source/manuel_partage.rst:548
+#: ../../source/manuel_partage.rst:558
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1385,7 +1416,7 @@ msgstr ""
 "είναι απλώς ανώνυμη, και ο πίνακας *Μεταδεδομένα* δεν εμφανίζει τότε "
 "καμία ενότητα *Προέλευση*."
 
-#: ../../source/manuel_partage.rst:552
+#: ../../source/manuel_partage.rst:562
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"

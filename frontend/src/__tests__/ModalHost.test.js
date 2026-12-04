@@ -5,6 +5,7 @@
  * one dialog and that Escape closes it — the wiring the move could have
  * broken (a lost onClose, a table id not matching its MODAL key).
  */
+import { must } from './helpers/must.js';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
@@ -32,11 +33,16 @@ import { confirmModalStore, confirmAction } from '../services/confirmService.js'
 beforeEach(() => {
     window.go = goStub();
     // HelpModal fades in; jsdom has no Web Animations API.
-    Element.prototype.animate ??= () => {
-        const anim = { cancel() {}, finished: Promise.resolve(), onfinish: null };
-        setTimeout(() => anim.onfinish?.(), 0);
-        return anim;
-    };
+    if (typeof Element.prototype.animate !== 'function') {
+        Object.defineProperty(Element.prototype, 'animate', {
+            configurable: true,
+            value: () => {
+                const anim = { cancel() {}, finished: Promise.resolve(), onfinish: /** @type {(() => void) | null} */ (null) };
+                setTimeout(() => anim.onfinish?.(), 0);
+                return anim;
+            }
+        });
+    }
     activeModal.set(null);
 });
 
@@ -46,13 +52,13 @@ afterEach(() => {
     confirmModalStore.set(null);
 });
 
-function dialogs(container) {
+function dialogs(/** @type {Element} */ container) {
     return container.querySelectorAll('[role="dialog"]');
 }
 
 /** Send Escape where the modal listens: a focused field, else the overlay (bubbles to window). */
-async function pressEscape(container) {
-    const overlay = container.querySelector('[role="dialog"]');
+async function pressEscape(/** @type {Element} */ container) {
+    const overlay = must(container.querySelector('[role="dialog"]'));
     const focused = document.activeElement;
     const target = focused && overlay.contains(focused) ? focused : overlay.querySelector('input, button') || overlay;
     await fireEvent.keyDown(target, { key: 'Escape' });

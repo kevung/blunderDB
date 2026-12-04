@@ -31,6 +31,7 @@ import { lessonEditorTargetStore } from '../stores/lessonStore.js';
 import { dbMutationCounterStore } from '../stores/uiStore.js';
 import { libraryReplaced } from '../stores/groupActivityStore.js';
 import { positionStore } from '../stores/positionStore.js';
+import { partial } from './helpers/partial.js';
 import { must } from './helpers/must.js';
 
 const lesson = {
@@ -53,20 +54,20 @@ beforeEach(() => {
     api.GetAllCollections.mockResolvedValue([{ id: 5, name: 'Prime collection' }]);
     api.CreateLesson.mockResolvedValue(3);
     lessonEditorTargetStore.set(2);
-    positionStore.set({ id: 77 });
+    positionStore.set(/** @type {(v: { id: number }) => import('../stores/positionStore.js').PositionData} */ (partial)({ id: 77 }));
 });
 
 afterEach(() => cleanup());
 
 describe('LessonEditorModal', () => {
     test('opens on the targeted lesson and shows its steps', async () => {
-        const { container } = render(LessonEditorModal, { visible: true });
+        const { container } = render(LessonEditorModal, { visible: true, onClose: () => {} });
         await waitFor(() => expect(container.querySelectorAll('.step').length).toBe(2));
         expect(api.GetLesson).toHaveBeenCalledWith(2);
     });
 
     test('creates a lesson and appends a step', async () => {
-        const { container, getByText } = render(LessonEditorModal, { visible: true });
+        const { container, getByText } = render(LessonEditorModal, { visible: true, onClose: () => {} });
         await waitFor(() => expect(container.querySelectorAll('.step').length).toBe(2));
         const input = container.querySelector('.new input');
         await fireEvent.input(must(input), { target: { value: 'Nouvelle' } });
@@ -78,7 +79,7 @@ describe('LessonEditorModal', () => {
     });
 
     test('attaching the board position keeps the collection, and saving sends both', async () => {
-        const { container } = render(LessonEditorModal, { visible: true });
+        const { container } = render(LessonEditorModal, { visible: true, onClose: () => {} });
         await waitFor(() => expect(container.querySelectorAll('.step').length).toBe(2));
         const first = container.querySelectorAll('.step')[0];
         const buttons = [...first.querySelectorAll('button')];
@@ -88,7 +89,7 @@ describe('LessonEditorModal', () => {
     });
 
     test('moving a step down reorders the lesson', async () => {
-        const { container } = render(LessonEditorModal, { visible: true });
+        const { container } = render(LessonEditorModal, { visible: true, onClose: () => {} });
         await waitFor(() => expect(container.querySelectorAll('.step').length).toBe(2));
         const down = container.querySelectorAll('.step')[0].querySelectorAll('.row button')[1];
         await fireEvent.click(down);

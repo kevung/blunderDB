@@ -54,7 +54,7 @@
     }
 </script>
 
-<Modal {open} {onclose} size="small" label={$t('paperArchive.title')}>
+<Modal {open} onclose={() => onclose()} size="small" label={$t('paperArchive.title')}>
     <h2 class="archive-title">{$t('paperArchive.title')}</h2>
     <p class="archive-note">{$t('paperArchive.note')}</p>
     <fieldset class="archive-scope" data-testid="paper-archive-scope">

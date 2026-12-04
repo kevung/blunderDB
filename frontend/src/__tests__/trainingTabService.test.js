@@ -9,6 +9,7 @@
  * qui part vers la base ou vers le plateau — pas sur un rendu.
  */
 import { must } from './helpers/must.js';
+import { partial } from './helpers/partial.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -74,6 +75,12 @@ import {
 // Les modules simulés, typés comme tels : `vi.mocked` dit au vérificateur que
 // `mockResolvedValue` existe là où le module réel n'a qu'une fonction.
 const db = vi.mocked(dbModule);
+// Le binding annonce un Position ; Go renvoie nil pour une position absente.
+// Une question refusée ne porte que son motif : le reste du binding n'existe pas.
+const refused = /** @type {(v: import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').race.BearoffQuestion>) => import('../../wailsjs/go/models').race.BearoffQuestion} */ (
+    partial
+);
+const loadPosition = /** @type {import('vitest').Mock<(id: number) => Promise<import('../../wailsjs/go/models').domain.Position | null>>} */ (db.LoadPosition);
 const app = vi.mocked(appModule);
 const importService = vi.mocked(importServiceModule);
 const statusBar = vi.mocked(databaseServiceModule);
@@ -141,8 +148,8 @@ beforeEach(() => {
     // n'a pas consommée fuirait dans le suivant et le ferait échouer là où il
     // n'y a rien. Le préchargement en consomme une de plus qu'avant, donc la
     // fuite est devenue certaine plutôt que rare.
-    db.LoadPosition.mockReset();
-    db.LoadPosition.mockResolvedValue(null);
+    loadPosition.mockReset();
+    loadPosition.mockResolvedValue(null);
     db.LoadPositionsByIDs.mockReset();
     db.LoadPositionsByIDs.mockResolvedValue([]);
     app.GenerateBearoffQuestion.mockReset();
@@ -222,7 +229,7 @@ describe('une session de Pions sur le plateau', () => {
         schedule.mockClear();
 
         expect(await startTrainingSession({ exercise: 'pips', seedSource: 'board' })).toBe(true);
-        expect(current().question.numbers.map((/** @type {number} */ n) => n.type)).toEqual(['pips.bottom', 'pips.top']);
+        expect(current().question.numbers.map((/** @type {{ type: string }} */ n) => n.type)).toEqual(['pips.bottom', 'pips.top']);
         expect(get(pipcountVisibleStore), 'le plateau porte la réponse').toBe(false);
         expect(schedule, 'masquer sans repeindre ne masque rien').toHaveBeenCalled();
 
@@ -258,13 +265,13 @@ describe('quand la question suivante ne peut pas être posée', () => {
     // qui échoue. D'où les deux « Suivante » ci-dessous.
     test('la session reste ouverte, le dit, et « Terminer » enregistre ce qui a été répondu', async () => {
         positionsStore.setIds([7]);
-        db.LoadPosition.mockResolvedValue(board());
+        loadPosition.mockResolvedValue(board());
         expect(await startTrainingSession({ exercise: 'pips', seedSource: 'library' })).toBe(true);
         revealQuestion();
         markFault(0);
 
         // Plus aucune position ne se charge.
-        db.LoadPosition.mockResolvedValue(null);
+        loadPosition.mockResolvedValue(null);
         await nextTrainingQuestion();
         revealQuestion();
         await nextTrainingQuestion();
@@ -284,16 +291,16 @@ describe('quand la question suivante ne peut pas être posée', () => {
 
     test('« Réessayer » repose une question sans rien enregistrer de plus', async () => {
         positionsStore.setIds([7]);
-        db.LoadPosition.mockResolvedValue(board());
+        loadPosition.mockResolvedValue(board());
         await startTrainingSession({ exercise: 'pips', seedSource: 'library' });
         revealQuestion();
-        db.LoadPosition.mockResolvedValue(null);
+        loadPosition.mockResolvedValue(null);
         await nextTrainingQuestion();
         revealQuestion();
         await nextTrainingQuestion();
         expect(current().question).toBeNull();
 
-        db.LoadPosition.mockResolvedValue(board());
+        loadPosition.mockResolvedValue(board());
         await retryTrainingQuestion();
         const session = current();
         expect(session.question).not.toBeNull();
@@ -351,7 +358,7 @@ describe('fabriquer n’est pas montrer', () => {
     // pour absorber l'appel supplémentaire au lieu de le contester.
     test('Pions / base : deux questions fabriquées, une seule montrée', async () => {
         positionsStore.setIds([7, 8, 9, 10]);
-        db.LoadPosition.mockResolvedValue(board());
+        loadPosition.mockResolvedValue(board());
         const { moves, unsubscribe } = recordIndexMoves();
         expect(await startTrainingSession({ exercise: 'pips', seedSource: 'library' })).toBe(true);
         await flush();
@@ -411,7 +418,7 @@ describe('une question tirée de la base laisse l’onglet ouvert (ADR-0040 règ
     // position est déjà dans la liste parcourue, puisqu'elle y a été tirée ; il
     // suffit de la pointer.
     test.each([
-        ['pips', () => db.LoadPosition.mockResolvedValue(board())],
+        ['pips', () => loadPosition.mockResolvedValue(board())],
         [
             'bearoff',
             () => {
@@ -580,7 +587,7 @@ describe('une session de Bearoff', () => {
 
     // ADR-0041 règle 3 : le refus NOMME le domaine, et rien ne démarre.
     test('une graine hors domaine refuse en le nommant, et rien ne démarre', async () => {
-        app.GenerateBearoffQuestion.mockResolvedValue({ generated: false, refusal: 'notBearoff', source: 'board' });
+        app.GenerateBearoffQuestion.mockResolvedValue(refused({ generated: false, refusal: 'notBearoff', source: 'board' }));
         expect(await startTrainingSession({ exercise: 'bearoff', seedSource: 'board' })).toBe(false);
         expect(get(trainingSessionStore)).toBeNull();
         expect(get(trainingRefusalStore)).toBe('notBearoff');
@@ -601,8 +608,8 @@ describe('une session de Bearoff', () => {
     test('la source « base » tire jusqu’à trouver un bearoff, et laisse le moteur juger', async () => {
         positionsStore.setIds([7, 8, 9, 10]);
         loadCandidatesInBatch();
-        app.GenerateBearoffQuestion.mockResolvedValueOnce({ generated: false, refusal: 'notBearoff' })
-            .mockResolvedValueOnce({ generated: false, refusal: 'notBearoff' })
+        app.GenerateBearoffQuestion.mockResolvedValueOnce(refused({ generated: false, refusal: 'notBearoff' }))
+            .mockResolvedValueOnce(refused({ generated: false, refusal: 'notBearoff' }))
             .mockResolvedValue(generated());
         expect(await startTrainingSession({ exercise: 'bearoff', seedSource: 'library' })).toBe(true);
         expect(app.GenerateBearoffQuestion.mock.calls[0][0].source).toBe('library');
@@ -612,7 +619,7 @@ describe('une session de Bearoff', () => {
     test('une base sans course refuse en nommant le domaine, pas « aucune question »', async () => {
         positionsStore.setIds([7, 8, 9]);
         loadCandidatesInBatch();
-        app.GenerateBearoffQuestion.mockResolvedValue({ generated: false, refusal: 'notBearoff' });
+        app.GenerateBearoffQuestion.mockResolvedValue(refused({ generated: false, refusal: 'notBearoff' }));
         expect(await startTrainingSession({ exercise: 'bearoff', seedSource: 'library' })).toBe(false);
         expect(get(trainingRefusalStore)).toBe('notBearoff');
     });
@@ -777,7 +784,7 @@ describe('une session d’Évaluation (#322)', () => {
             expect(await startTrainingSession({ exercise, seedSource: 'library' })).toBe(true);
             expect(db.LoadPosition, 'plus de chargement une à une').not.toHaveBeenCalled();
             expect([...db.LoadPositionsByIDs.mock.calls[0][0]].sort((a, b) => a - b)).toEqual([7, 8, 9, 10]);
-            expect(generator().mock.calls[0][0].seed.id, 'seule la présente est soumise au moteur').toBe(9);
+            expect(must(generator().mock.calls[0][0].seed).id, 'seule la présente est soumise au moteur').toBe(9);
             expect(current().question.positionId).toBe(9);
         });
     });
@@ -802,7 +809,7 @@ describe('une session de Décision (#323)', () => {
     function library(analyses) {
         positionsStore.setIds(Object.keys(analyses).map(Number));
         db.LoadAnalysis.mockImplementation((/** @type {any} */ id) => Promise.resolve(analyses[id] ?? null));
-        db.LoadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...board(), id }));
+        loadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...board(), id }));
         app.LegalMoves.mockResolvedValue(/** @type {any} */ ([PLAY]));
     }
 
@@ -849,7 +856,7 @@ describe('une session de Décision (#323)', () => {
             indexOf: async (id) => (id >= 1 && id <= total ? id - 1 : -1)
         });
         db.LoadAnalysis.mockResolvedValue(/** @type {any} */ (CUBE));
-        db.LoadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...board(), id }));
+        loadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...board(), id }));
         // Every draw lands on the same 120 ranks: once they are read, only a walk finds the rest.
         let k = 0;
         const random = vi.spyOn(Math, 'random').mockImplementation(() => ((k++ % 120) + 0.5) / total);
@@ -1006,7 +1013,7 @@ describe('une session de Décision (#323)', () => {
             const barPos = board();
             barPos.board.points[25] = { checkers: 1, color: 0 };
             barPos.board.points[24] = { checkers: 1, color: 0 };
-            db.LoadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...barPos, dice: [6, 3], id }));
+            loadPosition.mockImplementation((/** @type {any} */ id) => Promise.resolve({ ...barPos, dice: [6, 3], id }));
             app.LegalMoves.mockResolvedValue(
                 /** @type {any} */ ([
                     {

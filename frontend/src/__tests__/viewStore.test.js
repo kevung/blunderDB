@@ -72,7 +72,7 @@ describe('viewStore — default position shape (regression)', () => {
     test('the initial view (id 1) has a Board.svelte-shaped position, not a bare number array', async () => {
         const views = get(ctx.viewStore.views);
         expect(views).toHaveLength(1);
-        const points = views[0].position.board.points;
+        const points = must(views[0].position).board.points;
 
         expect(Array.isArray(points)).toBe(true);
         expect(points).toHaveLength(26);
@@ -273,7 +273,7 @@ describe('viewStore — serialize/deserialize round trip', () => {
             window: async (/** @type {number} */ o, /** @type {number} */ l) => library.slice(o, o + l),
             indexOf: async (/** @type {number} */ id) => library.indexOf(id)
         };
-        const listIds = async (origin) => (origin.kind === 'library' ? { source, length: library.length } : { ids: [] });
+        const listIds = async (/** @type {{ kind: string }} */ origin) => (origin.kind === 'library' ? { source, length: library.length } : { ids: [] });
         const ok = await ctx.viewStore.deserialize(json, listIds);
         expect(ok).toBe(true);
 

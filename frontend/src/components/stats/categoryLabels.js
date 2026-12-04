@@ -60,7 +60,7 @@ export function groupChips(t, g) {
     return chips;
 }
 
-/** @param {number} x @param {number} [d] */
+/** @param {number|null|undefined} x @param {number} [d] */
 export function fmt(x, d = 2) {
     return x == null || !isFinite(x) ? '—' : x.toFixed(d);
 }

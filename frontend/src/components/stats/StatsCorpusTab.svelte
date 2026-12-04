@@ -13,18 +13,18 @@
     import PanelTable from '../panels/PanelTable.svelte';
     import { readOfLibrary, isLibraryLeft } from '../../stores/groupActivityStore.js';
 
-    /** @type {{ filter: object }} */
+    /** @type {{ filter: import('../../stores/statsStore.js').StatsFilterState }} */
     let { filter } = $props();
 
-    let players = $state([]);
+    let players = $state(/** @type {string[]} */ ([]));
     // The filter's player is the obvious first side of a head-to-head.
     let playerA = $state(untrack(() => /** @type {any} */ (filter)?.playerName ?? ''));
     let playerB = $state('');
-    let h2h = $state(/** @type {any} */ (null));
+    let h2h = $state(/** @type {import('../../../wailsjs/go/models').storage.HeadToHead | null} */ (null));
     let h2hError = $state('');
 
     let months = $state(3);
-    let windows = $state(null);
+    let windows = $state(/** @type {import('../../../wailsjs/go/models').storage.WindowStats[] | null} */ (null));
     let windowsError = $state('');
 
     let busy = $state('');
@@ -35,8 +35,12 @@
             .catch(() => (players = []));
     });
 
-    const fmt = (v) => (Number.isFinite(v) ? v.toFixed(2) : '—');
+    const fmt = (/** @type {number} */ v) => (Number.isFinite(v) ? v.toFixed(2) : '—');
 
+    /**
+     * @param {string} kind
+     * @param {() => Promise<void>} fn
+     */
     async function run(kind, fn) {
         busy = kind;
         try {
@@ -54,7 +58,7 @@
                 h2h = await HeadToHead(playerA, playerB, filter);
             } catch (err) {
                 h2h = null;
-                h2hError = err?.message ?? String(err);
+                h2hError = err instanceof Error ? err.message : String(err);
             }
         });
     }
@@ -67,7 +71,7 @@
             } catch (err) {
                 if (isLibraryLeft(err)) return;
                 windows = null;
-                windowsError = err?.message ?? String(err);
+                windowsError = err instanceof Error ? err.message : String(err);
             }
         });
     }
@@ -152,10 +156,16 @@
      * @param {string} title
      * @param {() => void} open
      */
+    /**
+     * @param {string} testid
+     * @param {string} title
+     * @param {() => void} open
+     */
     function rowControl(testid, title, open) {
         return { 'data-testid': testid, role: 'button', tabindex: 0, title, onkeydown: (/** @type {KeyboardEvent} */ e) => onRowKey(e, open) };
     }
 
+    /** @param {number} o */
     function outcomeLabel(o) {
         if (o > 0) return playerA;
         if (o < 0) return playerB;
@@ -183,7 +193,7 @@
                         class="corpus-summary-link"
                         data-testid="corpus-h2h-summary"
                         title={$t('stats.corpus.openMatches')}
-                        onclick={() => openMatchListInPanel(h2h.matches.map((m) => m.id))}
+                        onclick={() => openMatchListInPanel((h2h?.matches ?? []).map((m) => m.id))}
                         >{$t('stats.corpus.h2hSummary', { a: h2h.player_a, b: h2h.player_b, winsA: h2h.wins_a, winsB: h2h.wins_b, prA: fmt(h2h.pr_a), prB: fmt(h2h.pr_b) })}</button
                     >
                 {:else}

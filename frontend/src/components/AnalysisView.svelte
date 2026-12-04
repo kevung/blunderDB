@@ -35,7 +35,9 @@
     // Facts table shared with EvalPanel (ADR-0017 rule 5), fed by the record.
     // Stored chances are percentages [0,100]; the table takes fractions [0,1],
     // so divide here rather than touch the stored scale.
+    /** @param {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis} cubeAnalysis */
     function cubeFacts(cubeAnalysis) {
+        /** @param {number | null | undefined} x */
         const frac = (x) => (x == null ? null : x / 100);
         return moverFactsToSides(
             {
@@ -53,12 +55,14 @@
     // are shown one under the other, XG first, then GNUbg, then the rest.
     let cubeAnalysesList = $derived.by(() => {
         if (!analysis) return [];
+        /** @type {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis[]} */
         let list = [];
         if (analysis.allCubeAnalyses && analysis.allCubeAnalyses.length > 0) {
             list = [...analysis.allCubeAnalyses];
         } else if (analysis.doublingCubeAnalysis) {
             list = [analysis.doublingCubeAnalysis];
         }
+        /** @param {string | undefined} engine */
         const enginePriority = (engine) => {
             const e = (engine || '').toLowerCase();
             if (e === 'xg') return 0;

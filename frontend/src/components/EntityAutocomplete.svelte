@@ -1,4 +1,4 @@
-<script>
+<script generics="T">
     import { toCssPx } from '../utils/uiZoom.js';
     // A text field with a filtered dropdown, mouse and keyboard (arrows, Enter).
     // position:fixed from the input's rect to escape overflow:auto containers;
@@ -9,17 +9,26 @@
     // The listbox's id, which the combobox names in aria-controls.
     const listId = $props.id();
 
+    /**
+     * @type {{
+     *   value?: string, items?: T[], label?: (item: T) => string, key?: (item: T) => string | number,
+     *   filter?: (item: T, query: string) => boolean, onSelect?: (item: T) => void,
+     *   onSubmit?: (text: string) => void, onCancel?: () => void, onDismiss?: () => void, onFocus?: () => void,
+     *   fillOnSelect?: boolean, placement?: string, maxHeight?: number, blurDelay?: number,
+     *   autofocus?: boolean, placeholder?: string, id?: string, variant?: string, item?: import('svelte').Snippet<[T]>
+     * }}
+     */
     let {
         /** The typed text (bindable). */
         value = $bindable(''),
         /** Entities to choose from. */
         items = [],
         /** Text shown for an item; also what `value` becomes on selection. */
-        label = (item) => item?.name ?? String(item),
+        label = (item) => /** @type {{name?: string} | null | undefined} */ (item)?.name ?? String(item),
         /** Keeps the list keyed; defaults to the label. */
         key = (item) => label(item),
         /** Which items match the typed text. Empty text matches everything. */
-        filter = (item, /** @type {string} */ query) => label(item).toLowerCase().includes(query.toLowerCase()),
+        filter = (item, query) => label(item).toLowerCase().includes(query.toLowerCase()),
         /** An item was picked (mouse or Enter on a highlighted row). */
         onSelect = undefined,
         /** Enter with nothing highlighted: the typed text itself is the answer. */
@@ -45,6 +54,7 @@
         item = undefined
     } = $props();
 
+    /** @type {HTMLInputElement | null} */
     let inputEl = $state(null);
     let open = $state(false);
     let active = $state(-1);
@@ -80,6 +90,7 @@
         open = true;
     }
 
+    /** @param {T} entry */
     function pick(entry) {
         onSelect?.(entry);
         if (fillOnSelect) {
@@ -107,6 +118,7 @@
         }, blurDelay);
     }
 
+    /** @param {number} delta */
     async function moveActive(delta) {
         if (!open) show();
         await tick();

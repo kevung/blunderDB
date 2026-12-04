@@ -28,8 +28,8 @@
     import { transferHistoryStore } from '../stores/transferBasketStore.js';
     import { undoPaneCopy } from '../services/transferService.js';
 
-    /** @type {function(string): void} */
-    let { onCommand = (_cmd) => {} } = $props();
+    /** @type {{ onCommand?: (cmd: string) => void }} */
+    let { onCommand = () => {} } = $props();
 
     let inputEl = $state();
     // The chip hidden at this many copies; a new copy shows it again.
@@ -81,6 +81,7 @@
         });
     }
 
+    /** @param {number} step */
     function cycleSuggestion(step) {
         if (suggestions.length === 0) return;
         applySuggestion(selectedSuggestion);

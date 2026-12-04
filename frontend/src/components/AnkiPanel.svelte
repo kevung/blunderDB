@@ -144,7 +144,7 @@
     let settingsBoardAnswer = $state(false);
     let boardAnswerWas = false;
     // Deck log measurement; null until loaded, unavailable below the sample floor.
-    let retention = $state(null);
+    let retention = $state(/** @type {import('../../wailsjs/go/models').domain.AnkiRetention | null} */ (null));
 
     const deckColumns = $derived([
         { key: 'name', label: $t('anki.colName') },
@@ -588,7 +588,7 @@
     </span>
 {/snippet}
 
-{#snippet icon(name, size = 14)}
+{#snippet icon(/** @type {string} */ name, size = 14)}
     <svg width={size} height={size} aria-hidden="true"><use href="#anki-icon-{name}" /></svg>
 {/snippet}
 

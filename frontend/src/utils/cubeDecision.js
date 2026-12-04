@@ -122,7 +122,7 @@ function bestFromLabel(/** @type {string | undefined} */ label) {
  * `{ state, options, verdict, best }`; options are always the three canonical rows with
  * `equity`/`error` null until a value lands (ADR-0017 rule 3).
  * @param {object}  args
- * @param {{ money?: any } | null=} args.race         race.Eval currently on display (displayRace), when the position is a race
+ * @param {{ money?: any, regime?: string, win_prob?: number } | null=} args.race         race.Eval currently on display (displayRace), when the position is a race
  * @param {boolean=} args.isRace      whether the position is a pure bearoff at all
  * @param {Partial<import('../../wailsjs/go/models').domain.DoublingCubeAnalysis> | null=} args.cubeAnalysis domain.DoublingCubeAnalysis from the live evaluation
  * @param {string=} args.verdictKey   the live evaluation's typed verdict (ADR-0020 rule 3)

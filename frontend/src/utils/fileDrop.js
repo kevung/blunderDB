@@ -16,12 +16,16 @@
  */
 import { OnFileDrop, OnFileDropOff } from '../../wailsjs/runtime/runtime.js';
 
+/**
+ * @param {HTMLElement} _node
+ * @param {{ onDrop: Function, onOverlayChange: Function }} params
+ */
 export function fileDrop(_node, params) {
     let current = params;
     let overlayShown = false;
     let dragCounter = 0;
 
-    function setOverlay(visible) {
+    function setOverlay(/** @type {boolean} */ visible) {
         if (visible === overlayShown) return;
         overlayShown = visible;
         current.onOverlayChange(visible);
@@ -52,7 +56,7 @@ export function fileDrop(_node, params) {
     window.addEventListener('drop', onDrop);
 
     return {
-        update(next) {
+        update(/** @type {typeof params} */ next) {
             current = next;
         },
         destroy() {

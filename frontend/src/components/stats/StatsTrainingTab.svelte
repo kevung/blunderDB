@@ -14,13 +14,14 @@
     import { narrowToPeriod } from '../../utils/statsWindow.js';
     import CountLink from '../panels/CountLink.svelte';
 
-    /** @type {{ data: { Window: string, Sessions: Array<object>, Periods: Array<object> }|null, loading?: boolean, error?: string|null, period?: string }} */
+    /** @type {{ data: { Window: string, Sessions: Array<object>, Periods: Array<object>, Themes?: Array<object> }|null, loading?: boolean, error?: string|null, period?: string }} */
     let { data = null, loading = false, error = null, period = $bindable('week') } = $props();
 
     let periods = $derived(/** @type {any[]} */ (data?.Periods ?? []));
     let sessions = $derived(data?.Sessions ?? []);
     let themes = $derived(data?.Themes ?? []);
 
+    /** @param {string} theme */
     function themeLabel(theme) {
         const key = `stats.gameType_${theme}`;
         const label = $t(key);
@@ -33,7 +34,7 @@
         loadPositionsFromStatsSelection(f, { Kind: 'all', OnlyWithError: false });
     }
 
-    const orNull = (/** @type {number} */ count, value) => (count > 0 ? value : null);
+    const orNull = (/** @type {number} */ count, /** @type {number} */ value) => (count > 0 ? value : null);
 
     let labels = $derived(periods.map((p) => p.Start));
     let datasets = $derived([
@@ -75,7 +76,7 @@
         }
     };
 
-    const fmt = (/** @type {number} */ count, value, digits = 2) => (count > 0 ? value.toFixed(digits) : '–');
+    const fmt = (/** @type {number} */ count, /** @type {number} */ value, digits = 2) => (count > 0 ? value.toFixed(digits) : '–');
 
     /** @param {any} th */
     const lastPeriod = (th) => th.Periods[th.Periods.length - 1];

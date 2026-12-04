@@ -10,13 +10,22 @@ import { normalizeCubeAction } from './cubeAction.js';
  * Normalize a move string for comparison by sorting individual moves:
  * "5/2 5/4" and "5/4 5/2" are the same move written in a different order.
  */
+/**
+ * @typedef {object} PlayedRecord
+ * @property {string} [playedMove]
+ * @property {string[]} [playedMoves]
+ * @property {string} [playedCubeAction]
+ * @property {string[]} [playedCubeActions]
+ */
+
+/** @param {string | null | undefined} move */
 export function normalizeMoveString(move) {
     if (!move) return '';
     return move.split(' ').sort().join(' ');
 }
 
 /**
- * @param {object} analysis stored record (analysisStore's shape)
+ * @param {PlayedRecord | null | undefined} analysis stored record (analysisStore's shape)
  * @param {{ matchMode?: boolean }} opts
  * @returns {(move: {move?: string}) => boolean}
  */
@@ -30,7 +39,7 @@ export function playedMovePredicate(analysis, { matchMode = false } = {}) {
             return normalizeMoveString(analysis.playedMove) === normalized;
         }
 
-        if (analysis?.playedMoves?.length > 0) {
+        if (analysis?.playedMoves && analysis.playedMoves.length > 0) {
             if (analysis.playedMoves.some((played) => normalizeMoveString(played) === normalized)) return true;
         }
         // Fallback to the deprecated single field for records written before it
@@ -41,7 +50,7 @@ export function playedMovePredicate(analysis, { matchMode = false } = {}) {
 }
 
 /**
- * @param {object} analysis stored record (analysisStore's shape)
+ * @param {PlayedRecord | null | undefined} analysis stored record (analysisStore's shape)
  * @param {{ matchMode?: boolean }} opts
  * @returns {(action: string) => boolean}
  */

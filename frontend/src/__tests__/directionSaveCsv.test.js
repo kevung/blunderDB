@@ -8,10 +8,11 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
 import StandingsView from '../components/direction/StandingsView.svelte';
 import DirectoryPanel from '../components/direction/DirectoryPanel.svelte';
+import { standingsViewOf } from './helpers/fixtures.js';
 
 afterEach(cleanup);
 
-const VIEW = { finished: false, pool: 0, retained: 0, payable: 0, entrants: 4, sections: [] };
+const VIEW = standingsViewOf({ finished: false, pool: 0, retained: 0, payable: 0, entrants: 4, sections: [] });
 
 describe('enregistrer le classement', () => {
     test('le bouton est à côté de la copie et appelle onSave, pas onCSV', async () => {

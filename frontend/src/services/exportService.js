@@ -179,6 +179,7 @@ export function scopeDefaults(library) {
 // exportMatchMat exports one match to a .mat file: server-built file name (as
 // in the CLI), written straight to the chosen path, no modal. Cancel is a
 // silent no-op; a write failure raises an alert and a status message.
+/** @param {{ id?: number | null } | null | undefined} match */
 export async function exportMatchMat(match) {
     if (!match || match.id == null) return;
     try {

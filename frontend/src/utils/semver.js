@@ -3,7 +3,7 @@
 
 /**
  * Parses "X.Y.Z" into [X, Y, Z], or null.
- * @param {string} v
+ * @param {string | null | undefined} v
  * @returns {[number, number, number] | null}
  */
 export function parseVersion(v) {
@@ -16,8 +16,8 @@ export function parseVersion(v) {
 /**
  * Whether `candidate` is strictly newer than `current`, both "X.Y.Z"; false (never throws) for
  * anything unparsable.
- * @param {string} candidate
- * @param {string} current
+ * @param {string | null | undefined} candidate
+ * @param {string | null | undefined} current
  * @returns {boolean}
  */
 export function isNewerVersion(candidate, current) {

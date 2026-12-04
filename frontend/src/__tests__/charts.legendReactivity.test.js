@@ -18,7 +18,7 @@ import { render, cleanup } from '@testing-library/svelte';
 /** @type {any} */
 let lastConfig = null;
 class FakeChart {
-    constructor(_canvas, config) {
+    constructor(/** @type {HTMLCanvasElement} */ _canvas, /** @type {object} */ config) {
         lastConfig = config;
     }
     destroy() {}
@@ -46,11 +46,11 @@ async function waitForChart() {
     throw new Error('chart was never constructed');
 }
 
-const CASES = [
+const CASES = /** @type {const} */ ([
     ['BarChart', BarChart, { labels: ['a'], datasets: [{ data: [1] }] }, { labels: ['a'], datasets: [{ data: [1] }, { data: [2] }] }],
     ['LineChart', LineChart, { labels: ['a'], datasets: [{ data: [1] }] }, { labels: ['a'], datasets: [{ data: [1] }, { data: [2] }] }],
     ['ScatterChart', ScatterChart, { datasets: [{ data: [{ x: 1, y: 1 }] }] }, { datasets: [{ data: [{ x: 1, y: 1 }] }, { data: [{ x: 2, y: 2 }] }] }]
-];
+]);
 
 describe.each(CASES)('%s — legend reflects the current dataset count', (_name, Component, oneSeries, twoSeries) => {
     test('legend is hidden with one series, then appears once a second series is added', async () => {

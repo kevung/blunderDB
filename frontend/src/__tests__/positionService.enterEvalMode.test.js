@@ -48,7 +48,7 @@ vi.mock('../services/databaseService.js', () => ({
 
 // ── Stores réels (partagés avec positionService via le cache de modules) ──────
 import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore, activeTabStore } from '../stores/uiStore.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -56,6 +56,7 @@ import { LoadAnalysis } from '../../wailsjs/go/database/Database.js';
 
 // ── Module testé ──────────────────────────────────────────────────────────────
 import { enterEvalMode, exitEvalMode, sendPositionToEval } from '../services/positionService.js';
+import { domain } from '../../wailsjs/go/models.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -85,9 +86,9 @@ function resetStores() {
     statusBarModeStore.set('NORMAL');
     statusBarTextStore.set('');
     currentPositionIndexStore.set(0);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
-    epcDataStore.set({ bottomEPC: null, topEPC: null, error: null });
+    epcDataStore.set({ bottomEPC: null, topEPC: null, race: null, error: null });
 }
 
 /**
@@ -96,11 +97,17 @@ function resetStores() {
  * Les espions appellent l'implémentation originale pour que get() soit à jour.
  * Retourne les spy objects pour permettre mockClear() dans les tests.
  */
+/**
+ * @param {Record<string, { set: (value: never) => void }>} storeMap
+ * @param {Array<{ store: string, value: unknown }>} callOrder
+ * @returns {Record<string, import('vitest').MockInstance>}
+ */
 function installSetSpies(storeMap, callOrder) {
+    /** @type {Record<string, import('vitest').MockInstance>} */
     const spies = {};
     for (const [name, store] of Object.entries(storeMap)) {
         const origSet = store.set; // référence à l'implémentation originale
-        spies[name] = vi.spyOn(store, 'set').mockImplementation((v) => {
+        spies[name] = vi.spyOn(store, 'set').mockImplementation((/** @type {never} */ v) => {
             callOrder.push({ store: name, value: v });
             origSet(v); // propagation réelle : get() reste cohérent
         });
@@ -113,6 +120,7 @@ function installSetSpies(storeMap, callOrder) {
 describe('enterEvalMode — ordre des set', () => {
     /** @type {Array<{ store: string, value: unknown }>} */
     let callOrder;
+    /** @type {Record<string, import('vitest').MockInstance>} */
     let spies;
 
     beforeEach(() => {
@@ -171,6 +179,7 @@ describe('enterEvalMode — ordre des set', () => {
 describe('exitEvalMode — ordre des set', () => {
     /** @type {Array<{ store: string, value: unknown }>} */
     let callOrder;
+    /** @type {Record<string, import('vitest').MockInstance>} */
     let spies;
 
     beforeEach(() => {
@@ -211,7 +220,7 @@ describe('exitEvalMode — ordre des set', () => {
         // Sans ce rechargement, le panneau d’analyse restait vide après un aller-retour
         // position → EVAL → analyse (l’effet de nav ne redessine plus en mode match).
         vi.mocked(LoadAnalysis).mockClear();
-        vi.mocked(LoadAnalysis).mockResolvedValueOnce({ positionId: 99, checkerAnalysis: { moves: [] } });
+        vi.mocked(LoadAnalysis).mockResolvedValueOnce(domain.PositionAnalysis.createFrom({ positionId: 99, checkerAnalysis: { moves: [] } }));
 
         await exitEvalMode();
 

@@ -12,6 +12,8 @@ import { ComputeStats } from '../../wailsjs/go/database/Database.js';
 import { statsFilterStore, statsResultStore, statsLoadingStore, statsErrorStore, statsMetricStore, refreshStats } from '../stores/statsStore.js';
 
 import { openPanels, PANEL, openPanel, closePanel, activeTabStore } from '../stores/uiStore.js';
+import { statsResultOf } from './helpers/fixtures.js';
+import { must } from './helpers/must.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -74,7 +76,7 @@ describe('StatsPanel — refreshStats integration', () => {
     beforeEach(() => {
         resetStores();
         vi.resetAllMocks();
-        vi.mocked(ComputeStats).mockResolvedValue({ prGlobal: 2.5, totals: { numDecisions: 5 } });
+        vi.mocked(ComputeStats).mockResolvedValue(statsResultOf({ PRGlobal: 2.5, Totals: { NumDecisions: 5 } }));
     });
 
     test('refreshStats populates statsResultStore', async () => {
@@ -82,7 +84,7 @@ describe('StatsPanel — refreshStats integration', () => {
         await refreshStats(filter);
         const result = get(statsResultStore);
         expect(result).not.toBeNull();
-        expect(result.prGlobal).toBe(2.5);
+        expect(must(result).PRGlobal).toBe(2.5);
     });
 
     test('refreshStats clears loading flag on success', async () => {

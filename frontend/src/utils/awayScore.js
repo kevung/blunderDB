@@ -6,6 +6,7 @@
 // pointsAway is the DISTANCE an away score means: one point for either
 // sentinel, the number itself otherwise. Money play (-1) has no distance and
 // comes back unchanged, for the caller to recognise as it already must.
+/** @param {number} away */
 export function pointsAway(away) {
     return away === 0 ? 1 : away;
 }

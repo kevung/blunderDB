@@ -33,11 +33,12 @@ import { positionStore } from '../stores/positionStore.js';
 import { commentTextStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
-const pos = (id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
+const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
 
 // A reply the test resolves by hand, at the moment of its choosing.
 function deferred() {
-    let resolve;
+    /** @type {(value?: unknown) => void} */
+    let resolve = () => {};
     const promise = new Promise((r) => (resolve = r));
     return { promise, resolve };
 }
@@ -58,7 +59,7 @@ describe('showPosition', () => {
 
     test('une analyse périmée, arrivée après la suivante, est ignorée', async () => {
         const replies = { 1: deferred(), 2: deferred() };
-        bindings.LoadPositionView.mockImplementation((id) => replies[id].promise);
+        bindings.LoadPositionView.mockImplementation((/** @type {1 | 2} */ id) => replies[id].promise);
 
         const first = showPosition(pos(1));
         const second = showPosition(pos(2));

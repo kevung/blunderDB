@@ -12,11 +12,11 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import MinMaxFilterRow from '../components/MinMaxFilterRow.svelte';
 
-function nums(container) {
-    return [...container.querySelectorAll('input[type="number"]')];
+function nums(/** @type {HTMLElement} */ container) {
+    return /** @type {HTMLInputElement[]} */ ([...container.querySelectorAll('input[type="number"]')]);
 }
-function radios(container) {
-    return [...container.querySelectorAll('input[type="radio"]')];
+function radios(/** @type {HTMLElement} */ container) {
+    return /** @type {HTMLInputElement[]} */ ([...container.querySelectorAll('input[type="radio"]')]);
 }
 
 describe('MinMaxFilterRow', () => {

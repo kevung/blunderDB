@@ -37,6 +37,10 @@ const CHROME_TOKEN_SCOPES = {
     '--font-size-video-overlay': [/^components\/VideoPane\.svelte$/]
 };
 
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function svelteFiles(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
@@ -71,7 +75,7 @@ describe('one type scale (ADR-0008)', () => {
     const all = declarations();
     const sizes = all.filter((d) => d.property === 'font-size');
     const shorthands = all.filter((d) => d.property === 'font');
-    const where = (d) => `${d.file}:${d.line} ${d.property}: ${d.value}`;
+    const where = (/** @type {{ file: string, line: number, property: string, value: string }} */ d) => `${d.file}:${d.line} ${d.property}: ${d.value}`;
 
     test('style.css declares the scale', () => {
         expect(tokens).toContain('--font-size-base');
@@ -95,8 +99,8 @@ describe('one type scale (ADR-0008)', () => {
     test('the chrome tokens stay where ADR-0008 places them', () => {
         const offenders = sizes.filter((d) => {
             const m = /^var\((--font-size-[\w-]+)\)$/.exec(d.value);
-            const scopes = m && CHROME_TOKEN_SCOPES[m[1]];
-            return scopes && !scopes.some((re) => re.test(d.file));
+            const scopes = m && CHROME_TOKEN_SCOPES[/** @type {keyof typeof CHROME_TOKEN_SCOPES} */ (m[1])];
+            return scopes && !scopes.some((/** @type {RegExp} */ re) => re.test(d.file));
         });
         expect(offenders.map(where), 'chrome token used outside its named exception').toEqual([]);
     });

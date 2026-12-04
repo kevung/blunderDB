@@ -24,6 +24,8 @@ import ExportModalHost from './fixtures/ExportModalHost.svelte';
 
 afterEach(cleanup);
 
+/** @typedef {ReturnType<typeof baseOptions> & { includeTranscriptions?: boolean }} Options */
+
 function baseOptions() {
     return {
         includeAnalysis: true,
@@ -44,7 +46,7 @@ function baseOptions() {
     };
 }
 
-function mount(exportOptions) {
+function mount(/** @type {Options} */ exportOptions) {
     return render(ExportDatabaseModal, {
         props: {
             visible: true,
@@ -54,15 +56,15 @@ function mount(exportOptions) {
             exportOptions,
             matches: [],
             onCancel: () => {},
-            onExport: () => {},
-            onClose: () => {}
+            onExport: () => {}
         }
     });
 }
 
 // Typing a word one character at a time is the whole point: a mirror that re-seeds on each
 // keystroke keeps only the last character, and the element loses focus every time.
-async function typeInto(input, /** @type {string} */ text) {
+async function typeInto(/** @type {Element | null} */ element, /** @type {string} */ text) {
+    const input = /** @type {HTMLInputElement} */ (must(element));
     for (const char of text) {
         await fireEvent.input(input, { target: { value: input.value + char } });
         await tick();
@@ -72,7 +74,7 @@ async function typeInto(input, /** @type {string} */ text) {
 // The real parent binds the options to a store (App.svelte). Mounting the modal directly
 // with a plain prop hides the interaction that broke typing, so this second suite drives it
 // exactly as the application does.
-function mountThroughStore(options) {
+function mountThroughStore(/** @type {Options} */ options) {
     const optionsStore = writable(options);
     const metadataStore = writable({ user: '', description: '', dateOfCreation: '' });
     return { ...render(ExportModalHost, { props: { optionsStore, metadataStore } }), optionsStore };

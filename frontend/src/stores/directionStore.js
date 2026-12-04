@@ -72,7 +72,7 @@ import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary } from './g
 
 /** @typedef {import('../../wailsjs/go/models').service.DirectionView} DirectionView */
 /** @typedef {import('../../wailsjs/go/models').service.DirectionSummary} DirectionSummary */
-/** @typedef {import('../../wailsjs/go/models').tournoi.PhaseConfig} PhaseConfig */
+/** @typedef {Omit<import('../../wailsjs/go/models').tournoi.PhaseConfig, 'convertValues'>} PhaseConfig Une phase en JSON simple, sans la méthode de la classe du binding. */
 /** @typedef {import('../../wailsjs/go/models').tournoi.TableRule} TableRule */
 /** @typedef {import('../../wailsjs/go/models').tournoi.Retention} Retention */
 /** @typedef {import('../../wailsjs/go/models').tournoi.PrizeScale} PrizeScale */
@@ -208,7 +208,7 @@ async function refreshRencontreEpreuves(rencontreId, activeView) {
         /** @type {Record<number, DirectionView>} */
         const views = {};
         for (const m of members) {
-            if (m.tournamentId === activeView.tournamentId) {
+            if (activeView && m.tournamentId === activeView.tournamentId) {
                 views[m.tournamentId] = activeView;
                 continue;
             }
@@ -1111,8 +1111,8 @@ export async function hallGrid() {
  * sont rejouées, pour que chaque onglet dise vrai.
  *
  * @template T
- * @param {() => Promise<T>} fn
- * @returns {Promise<T>}
+ * @param {() => Promise<T | null>} fn
+ * @returns {Promise<T | null>}
  */
 async function hallGesture(fn) {
     const v = await directed(fn);

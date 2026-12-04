@@ -80,7 +80,7 @@ func TestNumbersReadOrAbstain(t *testing.T) {
 	}
 	g := normalize(fromImage(c.image()))
 	nums := extractNumbers(g, box{100, 100, 100 + 13*85, 100 + 11*85})
-	readNumbers([][]printedNumber{nums})
+	readNumbers([][]printedNumber{nums}, 1, nil)
 	read, wrong := 0, 0
 	for _, n := range nums {
 		if n.val < 0 {
@@ -267,7 +267,7 @@ func TestLetterBeforeNumber(t *testing.T) {
 	}
 	g := normalize(fromImage(c.image()))
 	nums := extractNumbers(g, box{150, 100, 150 + 13*85, 100 + 8*85})
-	readNumbers([][]printedNumber{nums})
+	readNumbers([][]printedNumber{nums}, 1, nil)
 	got := map[int]bool{}
 	for _, n := range nums {
 		if n.val >= 0 {

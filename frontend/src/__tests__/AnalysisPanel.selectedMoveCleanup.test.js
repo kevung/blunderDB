@@ -17,6 +17,8 @@
  * panel's navigation keys silently doing nothing.
  */
 
+import { analysisOf, checkerMoveOf } from './helpers/fixtures.js';
+import { setMatchContext } from './helpers/matchContext.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
@@ -32,7 +34,6 @@ vi.mock('../services/positionService.js', async () => {
 
 const { handleKeyDown } = await import('../services/keyboardService.js');
 const { selectedMoveStore, analysisStore } = await import('../stores/analysisStore.js');
-const { matchContextStore } = await import('../stores/positionStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
 const AnalysisPanel = (await import('../components/AnalysisPanel.svelte')).default;
 
@@ -41,16 +42,15 @@ describe('AnalysisPanel: selectedMoveStore does not survive leaving the tab', ()
         vi.clearAllMocks();
         selectedMoveStore.set(null);
         databasePathStore.set('/fake/db.sqlite');
-        matchContextStore.set({ isMatchMode: false, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
-        analysisStore.set({
-            checkerAnalysis: {
-                moves: [
-                    { move: '8/5 6/5', equity: 0.1 },
-                    { move: '24/21 13/11', equity: -0.05 }
-                ]
-            },
-            analysisType: 'CheckerMove'
-        });
+        setMatchContext({ isMatchMode: false, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
+        analysisStore.set(
+            analysisOf({
+                checkerAnalysis: {
+                    moves: [checkerMoveOf({ move: '8/5 6/5', equity: 0.1 }), checkerMoveOf({ move: '24/21 13/11', equity: -0.05 })]
+                },
+                analysisType: 'CheckerMove'
+            })
+        );
         window.addEventListener('keydown', handleKeyDown);
     });
 

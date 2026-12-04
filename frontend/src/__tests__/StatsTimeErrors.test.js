@@ -6,7 +6,7 @@ const ROWS = [
     { player: 'Alice', bucket: 0, decisions: 4, scored: 4, mean_error_mp: 12.34, blunders: 1, positions: 3 },
     { player: 'Alice', bucket: 3, decisions: 2, scored: 0, mean_error_mp: 0, blunders: 0, positions: 0 }
 ];
-const GetTimeErrors = vi.fn(() => Promise.resolve(ROWS));
+const GetTimeErrors = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(ROWS));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ GetTimeErrors: (/** @type {any[]} */ ...a) => GetTimeErrors(...a) }));
 const load = vi.fn();
 vi.mock('../services/positionLoader.js', () => ({ loadPositionsFromStatsSelection: (/** @type {any[]} */ ...a) => load(...a) }));

@@ -1,4 +1,5 @@
-import { must } from './helpers/must.js';
+import { setMatchContext } from './helpers/matchContext.js';
+import { partial } from './helpers/partial.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -11,7 +12,7 @@ const loadAllPositions = vi.fn();
 
 // The backend pipeline, played by the one-file mocks: same outcomes, one call.
 const ImportFiles = vi.fn(async (paths) => {
-    const summary = { succeeded: 0, skipped: 0, failed: 0, errors: [], hadMatches: false, lastPositionID: 0, cancelled: false };
+    const summary = { succeeded: 0, skipped: 0, failed: 0, errors: /** @type {{ file: string, message: string }[]} */ ([]), hadMatches: false, lastPositionID: 0, cancelled: false };
     for (const path of paths) {
         try {
             if (path.endsWith('.xgp')) {
@@ -23,7 +24,7 @@ const ImportFiles = vi.fn(async (paths) => {
             summary.succeeded++;
         } catch (error) {
             summary.failed++;
-            summary.errors.push({ file: path, message: must(error).message });
+            summary.errors.push({ file: path, message: error instanceof Error ? error.message : String(error) });
         }
     }
     return summary;
@@ -81,9 +82,13 @@ beforeEach(() => {
     activeTabStore.set('analysis');
     currentPositionIndexStore.set(5);
     statusBarModeStore.set('EDIT');
-    matchContextStore.set({ isMatchMode: true, matchID: 9, movePositions: [1, 2], currentIndex: 1, player1Name: 'a', player2Name: 'b' });
-    positionStore.set({ id: 77, board: {} });
+    setMatchContext({ isMatchMode: true, matchID: 9, movePositions: [matchMove({ move_id: 1 }), matchMove({ move_id: 2 })], currentIndex: 1, player1Name: 'a', player2Name: 'b' });
+    positionStore.set(positionData({ id: 77 }));
 });
+
+/** @typedef {import('../../wailsjs/go/models').domain.MatchMovePosition} MatchMovePosition */
+const matchMove = /** @type {(v: import('./helpers/partial.js').DeepPartial<MatchMovePosition>) => MatchMovePosition} */ (partial);
+const positionData = /** @type {(v: import('./helpers/partial.js').DeepPartial<import('../stores/positionStore.js').PositionData>) => import('../stores/positionStore.js').PositionData} */ (partial);
 
 describe('importWatchedFiles', () => {
     test('a match and a position leave mode, tab, index, match context and board alone', async () => {

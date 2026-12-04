@@ -1,5 +1,7 @@
 # Reprise — 2026-12-04 (après-midi) : programme avant la 0.64.0
 
+État de reprise aussi en issue GitHub #1056 (mise à jour à chaque fusion) ; branches en cours poussées.
+
 Décisions de l'utilisateur (2026-12-04) :
 - Mode « Sauf » : sa propre couleur, accordée à la case exclue du plateau → ouvrier `style/sauf-couleur`.
 - #1049 : NON (fermée, pas de journalisation des positions ré-étiquetées).
@@ -9,6 +11,7 @@ Décisions de l'utilisateur (2026-12-04) :
   de `ERGONOMIE-2026-12.md` → ouvrier `feat/import-doc-fin-ergonomie`.
 - Hygiène des types : résorber au maximum les ~1070 erreurs svelte-check → lot par zone, après
   `fix/ci-main-vert` (CI de main rouge : commentaires, budget de types, 4 e2e).
+- Audit des tests : tout validé, voir `tasks/audit-tests-2026-12/DECISION.md` (D maintenant, le reste après 0.64.0).
 - #1039 : maquette C VALIDÉE (recos acceptées, décisions en commentaire de #1039) → ouvrier `feat/stats-piste-c`.
 
 ---

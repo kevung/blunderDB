@@ -40,7 +40,7 @@ const { showCommandInputStore, activeTabStore, activeModal } = await import('../
 const { ankiViewModeStore, ankiAnswerShownStore, ankiReviewActionStore } = await import('../stores/ankiStore.js');
 const { get } = await import('svelte/store');
 
-function press(init) {
+function press(/** @type {KeyboardEventInit} */ init) {
     const event = new KeyboardEvent('keydown', { cancelable: true, bubbles: true, ...init });
     handleKeyDown(event);
     return event;

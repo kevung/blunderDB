@@ -6,6 +6,8 @@
  * player above the games, with the turns past the Cadence's reserve.
  */
 
+import { originOf } from './helpers/fixtures.js';
+import { setMatchContext } from './helpers/matchContext.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
@@ -59,7 +61,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { ListMatches, GetMatchOrigin } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 import { openTab } from './matchTabHelper.js';
@@ -89,11 +91,11 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
     afterEach(() => {
         cleanup();
         lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 
-    const col = (container, /** @type {string} */ name, game = 0) =>
+    const col = (/** @type {HTMLElement} */ container, /** @type {string} */ name, game = 0) =>
         [...container.querySelectorAll('details.game-section')[game].querySelectorAll(`[data-testid="move-time-${name}"]`)].map((c) => c.textContent.trim());
 
     test('cube, play and clock are three columns, a time not taken reads as a dash', async () => {
@@ -116,11 +118,13 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
     });
 
     test('under a Cadence the clock column shows the reserve left, and the metadata state the cadence and the bank', async () => {
-        vi.mocked(GetMatchOrigin).mockResolvedValueOnce({
-            dice_seed: 'ab',
-            cadence_settings: { name: 'rapid-2+12', reserve: 120, delay: 12, timeOut: 'lose_match' },
-            clock: { start: [120000, 120000], remaining: [117000, 120000, 100000, 0, 0] }
-        });
+        vi.mocked(GetMatchOrigin).mockResolvedValueOnce(
+            originOf({
+                dice_seed: 'ab',
+                cadence_settings: { name: 'rapid-2+12', reserve: 120, delay: 12, timeOut: 'lose_match' },
+                clock: { start: [120000, 120000], remaining: [117000, 120000, 100000, 0, 0] }
+            })
+        );
         const container = await openTranscript();
         expect(col(container, 'clock')).toEqual(['1:57', '2:00', '1:40']);
         expect(must(container.querySelector('[data-testid="header-cadence"]')).textContent).toContain('2:00');
@@ -134,7 +138,7 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
         const container = await openTranscript();
         const summary = container.querySelector('[data-testid="match-times"]');
         expect(summary).not.toBeNull();
-        expect(must(summary.querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
+        expect(must(must(summary).querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
         const bob = [...must(summary).querySelectorAll('tbody tr')][1];
         expect([...bob.querySelectorAll('td')].slice(1, 4).map((c) => c.textContent)).toEqual(['', '', '']);
     });

@@ -25,7 +25,7 @@ describe('nearestVisible', () => {
 });
 
 describe('indexAt on the visible decisions', () => {
-    const at = (x) => ({ clientX: x, currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 60 }) } });
+    const at = (/** @type {number} */ x) => ({ clientX: x, currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 60 }) } });
     test('clicking over a hidden decision takes the closest visible one', () => {
         // 6 decisions of 10 px: x=15 is index 1, hidden when only player 0 is shown.
         expect(indexAt(at(15), 6, [0, 2, 5])).toBe(0);

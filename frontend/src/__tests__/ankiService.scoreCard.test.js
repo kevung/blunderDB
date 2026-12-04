@@ -8,6 +8,7 @@
  * — a score card leaves the board exactly as the user left it, where showing
  * the previous card's position would be the very lie showCard exists to stop.
  */
+import { positionOf, reviewCardOf } from './helpers/fixtures.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -22,7 +23,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAnkiDeckRetention: vi.fn(() => Promise.resolve(null)),
     CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
     ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([].indexOf(id))),
+    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
     GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetLinkedAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
@@ -34,19 +35,20 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAllCollections: vi.fn(() => Promise.resolve([])),
     LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([]))
 }));
-vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, f) => f() } }));
+vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { SOURCE_SCORES, isScoreCard, scoreCardAways, sourceLabel, showCard, createDeck, syncDeckCards, nextCramCard } from '../services/ankiService.js';
+import { domain } from '../../wailsjs/go/models.js';
 
-const scoreCard = (key) => ({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
-const positionCard = () => ({ card: { id: 2, state: 0, kind: 'position', key: '10', positionId: 10 }, position: { id: 10, board: [] } });
+const scoreCard = (/** @type {string} */ key) => domain.AnkiReviewCard.createFrom({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
+const positionCard = () => domain.AnkiReviewCard.createFrom({ card: { id: 2, state: 0, kind: 'position', key: '10', positionId: 10 }, position: { id: 10, board: [] } });
 
 beforeEach(() => {
     vi.clearAllMocks();
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     currentPositionIndexStore.set(-1);
 });
@@ -67,11 +69,11 @@ describe('a card that asks about a score', () => {
     test('reports an unreadable key rather than guessing a score', () => {
         expect(scoreCardAways(scoreCard(''))).toBeNull();
         expect(scoreCardAways(scoreCard('three:five'))).toBeNull();
-        expect(scoreCardAways({ card: {} })).toBeNull();
+        expect(scoreCardAways(reviewCardOf({ card: {} }))).toBeNull();
     });
 
     test('leaves the board alone when it is shown', async () => {
-        positionStore.set({ id: 99 });
+        positionStore.set(positionOf({ id: 99 }));
         await showCard(scoreCard('3:5'));
         expect(get(positionStore)).toEqual({ id: 99 });
         expect(get(currentPositionIndexStore)).toBe(-1);

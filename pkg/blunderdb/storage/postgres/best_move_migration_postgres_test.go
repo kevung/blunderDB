@@ -85,6 +85,9 @@ func TestMigrate_BestMoveBackfillRewritesNothingElse(t *testing.T) {
 				st.xmins = append(st.xmins, x)
 			}
 			rows.Close()
+			if err := rows.Err(); err != nil {
+				t.Fatal(err)
+			}
 			if err := conn.QueryRow(ctx, `SELECT (SELECT count(*) FROM change_log), (SELECT count(*) FROM match_stats),
 				        (SELECT best_move FROM analysis WHERE position_id = $1)`, pending[scope]).Scan(&st.journal, &st.stats, &st.pending); err != nil {
 				t.Fatal(err)

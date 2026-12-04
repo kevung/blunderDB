@@ -45,7 +45,7 @@ describe('normalizeTabId', () => {
     test('tout autre identifiant revient tel quel', () => {
         expect(normalizeTabId('eval')).toBe('eval');
         expect(normalizeTabId('stats')).toBe('stats');
-        expect(normalizeTabId(undefined)).toBe(undefined);
+        expect(/** @type {(id?: string) => string | undefined} */ (normalizeTabId)(undefined)).toBe(undefined);
     });
 
     test('un ordre enregistré avec `epc` place Eval là où il était', () => {

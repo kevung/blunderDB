@@ -2,6 +2,33 @@
     import Modal from './Modal.svelte';
     import { t } from '../i18n';
 
+    /**
+     * @typedef {{ path: string, size?: number, outcome: string, matchId?: number, error?: string }} JournalEntry
+     * @typedef {{ filesDone: number, filesTotal: number, imported: number, duplicates: number, failed: number, positions: number, bytesRead: number, bytesTotal: number, positionsPerSec: number, etaSeconds: number, currentFile: string, done: boolean }} Progress
+     */
+
+    /**
+     * @type {{
+     *     visible?: boolean,
+     *     mode?: string,
+     *     totalFiles?: number,
+     *     currentIndex?: number,
+     *     currentFile?: string,
+     *     results?: { succeeded: number, failed: number, skipped: number, errors: { file: string, message: string }[] },
+     *     report?: import('../../wailsjs/go/models').domain.ImportReport | null,
+     *     progress?: Progress | null,
+     *     journal?: JournalEntry[],
+     *     interrupted?: boolean,
+     *     onResume?: () => void,
+     *     onOpenMatch?: (matchId: number) => void,
+     *     onClose?: () => void,
+     *     onCancel?: () => void,
+     *     onMinimize?: () => void,
+     *     onOpenPosition?: (positionId: number) => void,
+     *     onAnalyzeRemaining?: () => void,
+     *     onStartStudyQueue?: () => void
+     * }}
+     */
     let {
         visible = false,
         mode = 'idle',
@@ -128,7 +155,7 @@
                         {/if}
                     </span>
                 </div>
-                {#if report.analysesDropped > 0}
+                {#if (report.analysesDropped ?? 0) > 0}
                     <div class="report-line">
                         <span class="report-label">{$t('import.reportDroppedAnalyses', { n: report.analysesDropped })}</span>
                     </div>
@@ -177,7 +204,7 @@
                         {#if e.outcome === 'error'}
                             <span class="journal-error">{e.error}</span>
                         {:else if e.matchId}
-                            <button class="report-action" onclick={() => onOpenMatch?.(e.matchId)}>{$t('import.journalOpenMatch', { id: e.matchId })}</button>
+                            <button class="report-action" onclick={() => onOpenMatch?.(e.matchId ?? 0)}>{$t('import.journalOpenMatch', { id: e.matchId })}</button>
                         {/if}
                     </div>
                 {/each}

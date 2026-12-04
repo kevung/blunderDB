@@ -88,7 +88,7 @@ describe('keyDispatch', () => {
 
     test.each([
         ['an app modal', () => activeModal.set(MODAL.HELP)],
-        ['the confirm dialog', () => confirmModalStore.set({ message: 'sure?' })]
+        ['the confirm dialog', () => confirmModalStore.set({ message: 'sure?', confirmLabel: 'OK', cancelLabel: 'Cancel', choices: [], tone: 'primary' })]
     ])('while %s is open, no bubble-phase scope runs', (_, open) => {
         open();
         const search = reg('search');

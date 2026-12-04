@@ -8,14 +8,15 @@ import { describe, test, expect, vi, beforeEach, afterEach, onTestFinished } fro
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
+import { analysisOf, checkerMoveOf } from './helpers/fixtures.js';
 
 const FAST = { truncation: 7, min_games: 108, max_games: 216, jsd_limit: 3, ply: 0, candidates: 5, seed: 1, workers: 0 };
 const STANDARD = { truncation: 11, min_games: 324, max_games: 1296, jsd_limit: 3, ply: 0, candidates: 5, seed: 1, workers: 0 };
 
 /** @type {Record<string, (e?: any) => void>} */
 const handlers = {};
-const startRollout = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve());
-const startIDs = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve());
+const startRollout = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve(/** @type {number | undefined} */ (undefined)));
+const startIDs = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve(/** @type {number | undefined} */ (undefined)));
 const cancelRollout = vi.fn((/** @type {any[]} */ ..._args) => {});
 const countIDs = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve(42));
 const rolloutStatus = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve(/** @type {Record<string, any>} */ ({ running: false })));
@@ -53,7 +54,7 @@ vi.mock('../services/confirmService.js', async (importOriginal) => ({ ...(await 
 const { positionStore } = await import('../stores/positionStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
 const { rolloutStore, rolloutChoiceStore, idleRollout } = await import('../stores/rolloutStore.js');
-const { analysisStore, selectedMoveStore } = await import('../stores/analysisStore.js');
+const { analysisStore, selectedMoveStore, emptyAnalysis } = await import('../stores/analysisStore.js');
 const { statusBarTextStore } = await import('../stores/uiStore.js');
 const { activeGroupId, groupSwitchingStore, libraryReplaced } = await import('../stores/groupActivityStore.js');
 const RolloutResults = (await import('../components/RolloutResults.svelte')).default;
@@ -90,19 +91,19 @@ beforeEach(() => {
     displayedIDs.mockReturnValue([3, 5, 8]);
     loadRollouts.mockResolvedValue([]);
     rolloutStatus.mockResolvedValue({ running: false });
-    analysisStore.set({ analysisType: '', checkerAnalysis: null, doublingCubeAnalysis: null });
+    analysisStore.set(emptyAnalysis());
     selectedMoveStore.set(null);
 });
 afterEach(() => cleanup());
 
 const MOVES = [
-    { move: '13/7* 8/7', equity: 0.13, equityError: 0, analysisDepth: '3', analysisEngine: 'XG' },
-    { move: '24/18 13/11', equity: 0.05, equityError: -0.08, analysisDepth: '3', analysisEngine: 'XG' },
-    { move: '13/11 13/7', equity: 0.01, equityError: -0.12, analysisDepth: '3', analysisEngine: 'XG' }
+    checkerMoveOf({ move: '13/7* 8/7', equity: 0.13, equityError: 0, analysisDepth: '3', analysisEngine: 'XG' }),
+    checkerMoveOf({ move: '24/18 13/11', equity: 0.05, equityError: -0.08, analysisDepth: '3', analysisEngine: 'XG' }),
+    checkerMoveOf({ move: '13/11 13/7', equity: 0.01, equityError: -0.12, analysisDepth: '3', analysisEngine: 'XG' })
 ];
 
 function withCheckerAnalysis() {
-    analysisStore.set({ analysisType: 'CheckerMove', checkerAnalysis: { moves: MOVES }, doublingCubeAnalysis: null });
+    analysisStore.set(analysisOf({ analysisType: 'CheckerMove', checkerAnalysis: { moves: MOVES } }));
 }
 
 /** The row of a play in the candidate moves table. */

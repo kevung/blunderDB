@@ -59,7 +59,7 @@ const { handleKeyDown } = await import('../services/keyboardService.js');
 const { activeTabStore } = await import('../stores/uiStore.js');
 
 /** Dispatch a Ctrl-combo and report whether the WebView default survived. */
-function ctrl(key, extra = {}) {
+function ctrl(/** @type {string} */ key, extra = {}) {
     const event = new KeyboardEvent('keydown', { key, ctrlKey: true, cancelable: true, bubbles: true, ...extra });
     handleKeyDown(event);
     return { defaultPrevented: event.defaultPrevented };

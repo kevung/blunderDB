@@ -24,7 +24,7 @@ afterEach(() => {
 // [i*ROW_HEIGHT, (i+1)*ROW_HEIGHT).
 const ROW_HEIGHT = 20;
 
-function layoutRows(rows) {
+function layoutRows(/** @type {Element[]} */ rows) {
     rows.forEach((row, /** @type {number} */ i) => {
         row.getBoundingClientRect = () => ({
             top: i * ROW_HEIGHT,
@@ -32,12 +32,15 @@ function layoutRows(rows) {
             left: 0,
             right: 100,
             height: ROW_HEIGHT,
-            width: 100
+            width: 100,
+            x: 0,
+            y: i * ROW_HEIGHT,
+            toJSON: () => ({})
         });
     });
 }
 
-function buildTable(rowLabels) {
+function buildTable(/** @type {string[]} */ rowLabels) {
     container = document.createElement('tbody');
     for (const label of rowLabels) {
         const tr = document.createElement('tr');
@@ -49,12 +52,12 @@ function buildTable(rowLabels) {
     return container;
 }
 
-function pointerEvent(type, opts = {}) {
+function pointerEvent(/** @type {string} */ type, opts = {}) {
     return new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX: 0, clientY: 0, button: 0, ...opts });
 }
 
 // Drags row `fromIdx` to the vertical position of row `toIdx` and releases.
-function drag(node, fromIdx, toIdx) {
+function drag(/** @type {HTMLElement} */ node, /** @type {number} */ fromIdx, /** @type {number} */ toIdx) {
     const rows = Array.from(node.children);
     const fromRow = rows[fromIdx];
     fromRow.dispatchEvent(pointerEvent('pointerdown', { clientX: 0, clientY: fromIdx * ROW_HEIGHT + 5 }));

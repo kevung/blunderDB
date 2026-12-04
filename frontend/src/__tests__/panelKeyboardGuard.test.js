@@ -73,7 +73,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { tournamentsStore } from '../stores/tournamentStore.js';
 
-/** @type {ReturnType<typeof vi.fn>} */
+/** @type {import('vitest').Mock<(event: KeyboardEvent) => void>} */
 let windowSpy;
 /** @type {() => void} */
 let unregisterSpy;
@@ -94,12 +94,12 @@ afterEach(() => {
 });
 
 /** Dispatch a keydown targeted at `document` itself — never matches the editable-field check. */
-function keyOnDocument(opts) {
+function keyOnDocument(/** @type {KeyboardEventInit} */ opts) {
     document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...opts }));
 }
 
 /** Dispatch a keydown on a focused, throwaway <input> so event.target is editable. */
-function keyInEditableField(opts) {
+function keyInEditableField(/** @type {KeyboardEventInit} */ opts) {
     const input = document.createElement('input');
     document.body.appendChild(input);
     input.focus();

@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest';
 import { modifierSelect, idsFor } from '../utils/multiSelect.js';
 
 const rows = [1, 2, 3, 4, 5].map((id) => ({ id }));
-/** @param {Parameters<typeof modifierSelect>} args */
+/** @param {[{ id: number }[], (row: { id: number }) => number, Set<number>, number | null, { id: number }, { ctrlKey?: boolean, metaKey?: boolean, shiftKey?: boolean }, number?]} args */
 const ms = (...args) => /** @type {{ keys: Set<number>, anchor: number }} */ (modifierSelect(...args));
 const key = (/** @type {{ id: number }} */ r) => r.id;
 

@@ -17,17 +17,18 @@ func checkProgress(t *testing.T, path string) {
 	if len(got) == 0 {
 		t.Fatal("no progress reported")
 	}
-	// The pages examined come first, then the pages read, each stage never
-	// going back.
-	prev, stage := 0, got[0].Stage
+	// The pages examined come first, then the pages read, then the end of
+	// the reading, each stage never going back.
+	next := map[string]string{StageExamine: "", "": StageFinish}
+	prev, stage, first := 0, got[0].Stage, got[0]
 	for _, p := range got {
 		if p.Stage != stage {
-			if stage != StageExamine || p.Stage != "" {
+			if next[stage] != p.Stage {
 				t.Fatalf("stage %q after %q", p.Stage, stage)
 			}
-			stage, prev = p.Stage, 0
+			stage, prev, first = p.Stage, 0, p
 		}
-		if p.Page < prev || p.Page > p.Pages || p.Pages != got[0].Pages {
+		if p.Page < prev || p.Page > p.Pages || p.Pages != first.Pages {
 			t.Fatalf("progress not monotone or inconsistent: %+v after page %d", p, prev)
 		}
 		prev = p.Page
@@ -61,7 +62,11 @@ func TestAnalyzeProgressImages(t *testing.T) { checkProgress(t, "testdata/sans-p
 func TestAnalyzeProgressCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	pages := 0
-	r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx, Progress: func(Progress) {
+	// The end of the reading still runs on the pages read, and says so.
+	r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx, Progress: func(p Progress) {
+		if p.Stage == StageFinish {
+			return
+		}
 		if pages++; pages == 1 {
 			cancel()
 		}

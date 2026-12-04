@@ -128,6 +128,10 @@ const DYNAMIC_PREFIXES = [
     'training.opening.modes.'
 ];
 
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function sourceFiles(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
@@ -139,8 +143,8 @@ function sourceFiles(dir) {
 // One blob of every source file's text (i18n/index.js excluded — it's the engine, not a
 // consumer, and its generic string handling would make every key look "used").
 const allSource = sourceFiles(SRC)
-    .filter((f) => !f.includes(path.join('i18n', 'index.js')))
-    .map((f) => fs.readFileSync(f, 'utf8'))
+    .filter((/** @type {string} */ f) => !f.includes(path.join('i18n', 'index.js')))
+    .map((/** @type {string} */ f) => fs.readFileSync(f, 'utf8'))
     .join('\n');
 
 // Every quoted token of the sources, collected once: a key is referenced exactly when it
@@ -148,15 +152,15 @@ const allSource = sourceFiles(SRC)
 // for each of the ~2000 keys.
 const quotedTokens = new Set(allSource.match(/(?<=')[^'"\s]+(?=')|(?<=")[^'"\s]+(?=")/g));
 
-function isReferenced(key) {
+function isReferenced(/** @type {string} */ key) {
     return quotedTokens.has(key);
 }
 
 // Flatten a nested dictionary into a flat list of dotted leaf keys.
-function leafKeys(dict, prefix = '', out = []) {
+function leafKeys(/** @type {Record<string, unknown>} */ dict, prefix = '', /** @type {string[]} */ out = []) {
     for (const [k, v] of Object.entries(dict)) {
         const nk = prefix ? `${prefix}.${k}` : k;
-        if (v && typeof v === 'object') leafKeys(v, nk, out);
+        if (v && typeof v === 'object') leafKeys(/** @type {Record<string, unknown>} */ (v), nk, out);
         else out.push(nk);
     }
     return out;

@@ -32,6 +32,7 @@ export async function listLessons() {
 }
 
 /** Ouvre la leçon id à sa première étape. */
+/** @param {number} id */
 export async function openLesson(id) {
     try {
         const lesson = await GetLesson(id);
@@ -86,6 +87,7 @@ async function loadDoneSteps(/** @type {number} */ lessonId) {
  * Le geste « étape faite » (ADR-0069) : le seul qui écrive la progression, et seulement dans
  * la base ouverte. Un second clic retire la marque.
  */
+/** @param {number} stepId */
 export async function toggleStepDone(stepId) {
     const lesson = get(lessonStore);
     if (!lesson) return;

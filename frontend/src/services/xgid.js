@@ -9,6 +9,7 @@
 // Jacoby/Beaver bitmask (bit 0, bit 1) in a money game, chosen by game type.
 import { pointsAway } from '../utils/awayScore.js';
 
+/** @param {import('../stores/positionStore.js').PositionData} position */
 export function generateXGID(position) {
     const { board, cube, dice, score, player_on_roll, decision_type, has_jacoby, has_beaver, max_cube } = position;
 

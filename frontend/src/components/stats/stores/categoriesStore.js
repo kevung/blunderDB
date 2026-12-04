@@ -18,12 +18,12 @@ export const categoriesAimedStore = writable(/** @type {Set<string>} */ (new Set
 /** @type {string|null} */
 let _cachedKey = null;
 let _seq = 0;
-/** @type {{ filter: any, key: number } | null} */
+/** @type {{ filter: any, key: string|number } | null} */
 let _last = null;
 
 /**
  * @param {any} filter
- * @param {number} invalidationKey
+ * @param {string|number} invalidationKey
  */
 export async function refreshCategories(filter, invalidationKey) {
     _last = { filter, key: invalidationKey };

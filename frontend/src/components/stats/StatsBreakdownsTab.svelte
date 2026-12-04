@@ -62,6 +62,7 @@
      * The counts of one row: null while they are read, 'missing' when the
      * reply has no such row — the two reads disagree, which must show.
      * @param {string} dim @param {string} key
+     * @returns {{ Positions: number, Blunders: number } | 'missing' | null}
      */
     function countOf(dim, key) {
         if (counts == null) return null;

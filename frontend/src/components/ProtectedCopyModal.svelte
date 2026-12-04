@@ -5,6 +5,7 @@
     import Modal from './Modal.svelte';
     import { t } from '../i18n';
 
+    /** @type {{ visible?: boolean, fileName?: string, error?: string, onSubmit?: (password: string, removeContainer: boolean) => void, onCancel?: () => void }} */
     let { visible = false, fileName = '', error = '', onSubmit = () => {}, onCancel = () => {} } = $props();
 
     let password = $state('');
@@ -13,6 +14,7 @@
     // two names, which is a nuisance — but the protected file is theirs to keep if they
     // want to pass it on, so the box starts unticked.
     let removeContainer = $state(false);
+    /** @type {HTMLInputElement | null} */
     let input = $state(null);
 
     $effect(() => {

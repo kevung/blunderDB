@@ -303,7 +303,7 @@ describe('quitter les résultats d’une sous-recherche ramène au mode d’orig
         vi.mocked(SearchPositionIDs).mockImplementation(async (p, offset, limit) => (p?.restrictToPositionIDs ? resultIds : displayedIds.slice(offset, limit > 0 ? offset + limit : undefined)));
     }
 
-    async function subSearch(command, resultIds) {
+    async function subSearch(/** @type {string} */ command, /** @type {number[]} */ resultIds) {
         // A sub-search asks for the ids of its results; a plain search is browsed by windows.
         const plain = !command.startsWith('ss');
         if (plain) {

@@ -26,12 +26,12 @@
         // A count opens what it counts (ADR-0085 rule 7).
         onOpenPositions = undefined,
         onOpenMatches = undefined,
-        metadata = {
+        metadata = $bindable({
             user: '',
             description: '',
             dateOfCreation: ''
-        },
-        exportOptions: exportOptionsProp = {
+        }),
+        exportOptions: exportOptionsProp = $bindable({
             includeAnalysis: true,
             includeComments: true,
             includeFilterLibrary: false,
@@ -46,7 +46,7 @@
             collectionIDs: [],
             includeLessons: false,
             lessonIDs: []
-        },
+        }),
         matches = [],
         decks = [],
         // The backend's preview: planFor(options) counts what the file would hold, and

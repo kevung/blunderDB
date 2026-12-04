@@ -17,7 +17,7 @@ import { cubeDecision } from '../utils/cubeDecision.js';
 
 const money = { cubeless: 0.4, no_double: 0.55, double_take: 0.71, double_pass: 1.0, verdict: 'double_take' };
 
-function renderWith(props) {
+function renderWith(/** @type {Record<string, unknown>} */ props) {
     return render(CubeVerdictTable, {
         props: { decision: cubeDecision({ isRace: true, race: { money } }), showInfo: false, ...props }
     });

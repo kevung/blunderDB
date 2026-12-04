@@ -4,11 +4,12 @@
  * drag-over highlight counter; the business logic (classifying and importing
  * the dropped paths) stays in importService and is only a callback here.
  */
+import { must } from './helpers/must.js';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const runtime = vi.hoisted(() => ({ dropCallback: null, OnFileDrop: vi.fn(), OnFileDropOff: vi.fn() }));
+const runtime = vi.hoisted(() => ({ dropCallback: /** @type {Function | null} */ (null), OnFileDrop: vi.fn(), OnFileDropOff: vi.fn() }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
-    OnFileDrop: (cb, useDropTarget) => {
+    OnFileDrop: (/** @type {Function} */ cb, /** @type {boolean} */ useDropTarget) => {
         runtime.OnFileDrop(cb, useDropTarget);
         runtime.dropCallback = cb;
     },
@@ -19,7 +20,8 @@ import { fileDrop } from '../utils/fileDrop.js';
 
 /** @type {HTMLElement} */
 let node;
-let action;
+/** @type {ReturnType<typeof fileDrop> | null} */
+let action = null;
 
 beforeEach(() => {
     runtime.dropCallback = null;
@@ -35,7 +37,7 @@ afterEach(() => {
     node.remove();
 });
 
-function drag(type) {
+function drag(/** @type {string} */ type) {
     const ev = new Event(type, { bubbles: true, cancelable: true });
     window.dispatchEvent(ev);
     return ev;
@@ -47,7 +49,7 @@ describe('fileDrop', () => {
         action = fileDrop(node, { onDrop, onOverlayChange: vi.fn() });
         expect(runtime.OnFileDrop).toHaveBeenCalledTimes(1);
         expect(runtime.OnFileDrop.mock.calls[0][1]).toBe(false);
-        runtime.dropCallback(10, 20, ['/tmp/a.xg']);
+        must(runtime.dropCallback)(10, 20, ['/tmp/a.xg']);
         expect(onDrop).toHaveBeenCalledWith(10, 20, ['/tmp/a.xg']);
     });
 
@@ -99,7 +101,7 @@ describe('fileDrop', () => {
         const onOverlayChange = vi.fn();
         action = fileDrop(node, { onDrop: first, onOverlayChange });
         action.update({ onDrop: second, onOverlayChange });
-        runtime.dropCallback(0, 0, ['/x.db']);
+        must(runtime.dropCallback)(0, 0, ['/x.db']);
         expect(first).not.toHaveBeenCalled();
         expect(second).toHaveBeenCalledWith(0, 0, ['/x.db']);
 

@@ -44,6 +44,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { ListMatches, GetMatchByID, UpdateMatchComment } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 import { openTab } from './matchTabHelper.js';
+import { matchOf } from './helpers/fixtures.js';
 
 /**
  * The list is loaded once at mount, by the visibility effect, whose load clears
@@ -56,14 +57,14 @@ async function settle() {
     for (let i = 0; i < 4; i++) await tick();
 }
 
-async function select(container, /** @type {string} */ name) {
-    const cell = () => [...container.querySelectorAll('tbody tr td')].find((td) => td.textContent.includes(name));
+async function select(/** @type {HTMLElement} */ container, /** @type {string} */ name) {
+    const cell = () => [...container.querySelectorAll('tbody tr td')].find((td) => td.textContent?.includes(name));
     await vi.waitFor(() => expect(cell()).toBeTruthy());
-    await fireEvent.click(cell());
+    await fireEvent.click(must(cell()));
     await vi.waitFor(() => expect(container.querySelector('.detail-pane')).not.toBeNull());
     await openTab(container, 'info');
     for (let i = 0; i < 4; i++) await tick();
-    return container.querySelector('.detail-pane').textContent;
+    return must(container.querySelector('.detail-pane')).textContent;
 }
 
 describe('MatchPanel — the author of the match comment', () => {
@@ -94,7 +95,7 @@ describe('MatchPanel — the author of the match comment', () => {
         const { container } = render(MatchPanel);
         await settle();
         await select(container, 'Alice');
-        vi.mocked(GetMatchByID).mockResolvedValue({ id: 7, comment: 'Revised', comment_author: 'Ivy' });
+        vi.mocked(GetMatchByID).mockResolvedValue(matchOf({ id: 7, comment: 'Revised', comment_author: 'Ivy' }));
         await fireEvent.click(must(container.querySelector('.match-comment-display')));
         await tick();
         const input = container.querySelector('.match-comment-input');
