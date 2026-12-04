@@ -587,7 +587,8 @@ func awayBeyond(f domain.SearchFilters, length int) bool {
 // filters neither way holds no position they admit, and its moves need not be
 // read. The filters stay on the position: the condition only narrows the games.
 // An edit in place keeps that true: GuardPlayedScore.
-// A game whose score or length is unknown is kept.
+// A game whose score or length is unknown, or whose score is past its
+// length, is kept.
 func awayGameCond(f domain.SearchFilters) (string, []any) {
 	if f.AwayFilter == "" && f.OpponentAwayFilter == "" {
 		return "", nil
@@ -616,6 +617,9 @@ func awayGameCond(f domain.SearchFilters) (string, []any) {
 	var b strings.Builder
 	var args []any
 	b.WriteString(" AND (g.initial_score_1 IS NULL OR g.initial_score_2 IS NULL OR mt.match_length IS NULL")
+	// A score at or past the length gives no distance: the importer stored
+	// whatever the file said, so the game is kept and the position decides.
+	b.WriteString(" OR (mt.match_length > 0 AND (g.initial_score_1 >= mt.match_length OR g.initial_score_2 >= mt.match_length))")
 	for _, seats := range [2][2]string{{"1", "2"}, {"2", "1"}} {
 		b.WriteString(" OR (1=1")
 		for i, side := range sides {

@@ -141,6 +141,9 @@ func testSearchAwayAcrossGames(t *testing.T, s storage.Storage) {
 		{[2]int32{8, 7}, 1, [2]int{domain.Crawford, 2}},
 		{[2]int32{7, 8}, 1, [2]int{2, domain.PostCrawford}},
 		{[2]int32{8, 0}, 1, [2]int{domain.Crawford, 9}},
+		// A score past the length, as some match files carry: the game says
+		// nothing of its distances, so its position answers by its own score.
+		{[2]int32{10, 6}, 1, [2]int{domain.PostCrawford, 3}},
 	}
 	ids := make([]int64, len(games))
 	for i, g := range games {
@@ -176,10 +179,11 @@ func testSearchAwayAcrossGames(t *testing.T, s storage.Storage) {
 		{domain.SearchFilters{OpponentAwayFilter: "AW:5"}, pick(1)},
 		{domain.SearchFilters{AwayFilter: "aw:3", OpponentAwayFilter: "AW:5"}, pick(1)},
 		{domain.SearchFilters{AwayFilter: "aw:5", OpponentAwayFilter: "AW:5"}, pick()},
-		{domain.SearchFilters{AwayFilter: "aw:1"}, pick(3, 5)},
+		{domain.SearchFilters{AwayFilter: "aw:1"}, pick(3, 5, 6)},
 		{domain.SearchFilters{OpponentAwayFilter: "AW:1"}, pick(4)},
-		{domain.SearchFilters{AwayFilter: "aw<3"}, pick(1, 3, 4, 5)},
-		{domain.SearchFilters{AwayFilter: "aw<2"}, pick(3, 4, 5)},
+		{domain.SearchFilters{AwayFilter: "aw<3"}, pick(1, 3, 4, 5, 6)},
+		{domain.SearchFilters{AwayFilter: "aw<2"}, pick(3, 4, 5, 6)},
+		{domain.SearchFilters{AwayFilter: "aw:1", OpponentAwayFilter: "AW:3"}, pick(6)},
 		{domain.SearchFilters{OpponentAwayFilter: "AW:2"}, pick(3)},
 		{domain.SearchFilters{AwayFilter: "aw>4"}, pick(0, 2)},
 		{domain.SearchFilters{AwayFilter: "aw:4,6"}, pick(2)},
