@@ -543,10 +543,10 @@ Planche de vérification (import de document)
    :widths: 7, 20
    :align: center
 
-   "v, Espace", "Valider l'entrée, ou toute la sélection ; sur une entrée vérifiée, retirer la validation."
+   "v, Espace", "Valider l'entrée, corrections comprises, ou toute la sélection ; sur une entrée vérifiée, retirer la validation."
    "r", "Rejeter l'entrée, ou toute la sélection : un faux diagramme, jamais importé."
    "u", "Retirer le verdict de l'entrée, ou de toute la sélection."
-   "e", "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
+   "Clic, clic droit (plateau)", "Poser un pion de plus, en retirer un ; Maj+clic pose le pion de l'autre camp, la molette monte ou descend la pile."
    "n", "Aller à la prochaine entrée à traiter."
    "j, k, flèches", "Entrée suivante, entrée précédente."
    "Début, Fin", "Première, dernière entrée de la liste filtrée."
@@ -558,7 +558,7 @@ Planche de vérification (import de document)
    "s", "Tirer un échantillon de la famille et le montrer en grille."
    "Espace (grille)", "Marquer un écart sur la paire du curseur."
    "ENTREE (grille)", "Valider les paires non marquées."
-   "Esc", "Abandonner la correction, quitter la grille ou vider la sélection, sans fermer l'assistant."
+   "Esc", "Quitter la grille ou vider la sélection, sans fermer l'assistant."
    "?", "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 
 .. _raccourcis_help_panel:

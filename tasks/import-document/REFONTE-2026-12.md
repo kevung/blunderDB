@@ -35,5 +35,20 @@ Grille, Bande, Lecture, Parcours).
 
 - [x] Go : SetContext + CLI + liaison GUI (commit cff503f7d).
 - [x] Front : étapes, pastilles, filtres, édition en place, barre de masse, Par champ, Import.
-- [ ] e2e : trois étapes, édition en place, barre de masse ; cadre aux deux tailles.
-- [ ] Doc utilisateur + `.po` + `make help`.
+- [x] Front (5e179392d) puis cadre à 900×600 (0c0f84604) : liste des pages 150 px, navigation
+  sur une ligne, « Puis la suivante » ; la position lue garde ≥ 200 px de large (assertion
+  ajoutée à `document-sheet-frame.spec.js`, ~270 px mesurés).
+- [x] e2e : `document-import.spec.js` (trois étapes), `document-sheet-edit.spec.js` (édition en
+  place : clic droit, clic, molette, Valider ; rejeu de famille), `document-sheet-mass.spec.js`
+  (barre de masse → SetDocumentContext, Par champ + plage de pages). 7/7 verts.
+- [x] Doc utilisateur (manuel_partage, raccourcis, cli_document) + huit `.po` (traduits par un sous-agent Sonnet ; grec et finnois à relire) + `make help`.
+
+## Écarts connus
+
+- La grille garde ses marques (Espace) ; la barre de masse de la maquette Grille n'y est pas :
+  elle vit sur la sélection de la vue Une à une.
+- « Modifier » ne réécrit pas les défauts du relevé : il pose le contexte sur la plage du
+  document (entrées non jugées, laissées à vérifier) ; les pastilles restent celles des défauts.
+- Par champ : extrait = diagramme recadré dans sa page, pas le seul champ.
+- Pas d'annulation (Ctrl+Z) d'une écriture de contexte de masse.
+- La touche E (corriger) disparaît : l'édition est toujours en place. Raccourcis nouveaux : lot C.

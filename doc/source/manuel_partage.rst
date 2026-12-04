@@ -180,28 +180,37 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   marque ceux qui sont faits. **Relire** relit tout le document sous ce profil,
   qui est gardé dans l'en-tête du relevé (:ref:`cli_document_calibration`) ; *Échap*
   ou **Annuler** quitte l'étape sans fermer l'assistant.
-* **Défauts et sens de jeu** : le contexte par défaut du document et le sens de jeu
-  supposé sont décrits sur une ligne. Un seul bouton les confirme pour tout le
-  document, après contrôle sur quelques diagrammes ; rien n'est confirmé sans ce
-  geste. Une fois le sens de jeu confirmé, il n'est plus un doute de chaque entrée.
+* **Trois étapes** : l'en-tête montre **1 Lecture**, **2 Vérification** et
+  **3 Import**. Le pied de la vérification dit l'avancement (« 160 vérifiées sur
+  240 · 38 à vérifier ») et mène à l'import par **Continuer vers l'import →** ;
+  l'étape Import revient en arrière par **← Vérification**.
+* **Défauts et sens de jeu** : une ligne « Quand le diagramme ne l'imprime pas : »
+  dit le contexte par défaut en pastilles — videau, dés, trait, score, et le sens
+  de jeu suivi de « supposé » ou « confirmé » ; un champ que le document imprime
+  n'en a pas. **C'est juste** les confirme pour tout le document, après contrôle sur
+  quelques diagrammes ; rien n'est confirmé sans ce geste. Une fois le sens de jeu
+  confirmé, il n'est plus un doute de chaque entrée. **Modifier** ouvre la vue
+  **Par champ**, sa plage couvrant tout le document.
 * **Planche de vérification** : à gauche, les vignettes de tous les diagrammes,
-  dans l'ordre du document et groupées par page, chacune avec une pastille d'état :
-  **Sûres**, **15 + 15** (quinze pions par camp lus sans doute), **À vérifier**,
-  **Incertaines**, **Vérifiées**, **Par échantillon** et **Rejetées**. Ces
-  compteurs filtrent la liste et se cumulent ; **Toutes** les retire. Une seconde
-  rangée filtre par cause de doute (pions, videau, dés, trait, score, pips, sens de
-  jeu), chacune avec son compte ; l'ordre est fixe et une cause sans entrée reste
-  en place, grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les
+  dans l'ordre du document et groupées par page, chacune avec une pastille d'état.
+  Cinq filtres les montrent : **À vérifier** (à vérifier et incertaines),
+  **Vérifiées** (vérifiées et par échantillon), **Sûres, non vues** (sûres, et quinze
+  pions par camp lus sans doute), **Rejetées** et **Toutes** ; chaque entrée est sous
+  un filtre. **Doute sur** filtre ensuite par cause de doute (pions, videau, dés,
+  trait, score, pips, sens de jeu), chacune avec son compte ; l'ordre est fixe et
+  une cause sans entrée reste en place, grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les
   comptes sont ceux des compteurs. La planche prend presque toute la largeur de
   la fenêtre et grandit avec son contenu : les boutons restent dans la fenêtre.
   Elle s'ouvre sur ce qui reste à traiter. À droite, le diagramme
   d'origine, recadré depuis le fichier et chargé à l'approche de l'écran, est placé
-  à côté du plateau redessiné dans le sens de jeu du document ; le recadrage garde
+  à côté de la position lue, redessinée dans le sens de jeu du document, aux deux
+  tailles de fenêtre ; le recadrage garde
   ce que le lecteur cherche autour du cadre : le videau dessiné à côté, les dés et
-  la légende au-dessus ou au-dessous du diagramme. Les champs à
-  comparer sont nommés en rouge sous le plateau ; survolé, un champ dit la raison
-  du doute. Le repère « 12 / 87 · p. 42 »
-  situe l'entrée dans la liste filtrée, et un champ **p.** saute à une page. Un
+  la légende au-dessus ou au-dessous du diagramme. Sous les deux plateaux, une
+  ligne de champs — dés, trait, videau, score — entoure de pointillés orange ceux
+  qui sont douteux ; survolé, un champ dit la raison du doute. Le total des pions
+  (« Pions 15 + 15 ✓ ») et les pips suivent chaque geste. Le repère « p. 42 · 12 / 87 »
+  situe l'entrée dans la liste filtrée, et un champ **Aller à la p.** saute à une page. Un
   diagramme dessiné par une police de plateau, lu exactement, n'a pas d'original à
   recadrer : la vignette montre alors le plateau redessiné.
 * **Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page entière ;
@@ -211,25 +220,28 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   l'ordre du document, à vérifier comme les autres ; une zone déjà lue est refusée.
   Une zone que le lecteur ne sait pas lire (un plateau chargé de flèches, par
   exemple) devient une entrée sans position, au doute « pions » : le plateau
-  éditable s'ouvre aussitôt sur la position de départ, sous le contexte par défaut
-  du document, et *Entrée* l'écrit et la valide. Les flèches changent de page.
+  se montre sur la position de départ, sous le contexte par défaut du document, et
+  **Valider** l'écrit. Les flèches changent de page.
+* **Position lue éditable en place** : un clic sur une flèche pose un pion de plus,
+  un clic droit en retire un, *Maj+clic* pose le pion de l'autre camp, la molette
+  monte ou descend la pile ; les champs sous les plateaux changent dés, trait,
+  videau et score. Un camp n'a jamais plus de quinze pions. La position corrigée
+  s'encadre de bleu ; **Valider, corrections comprises** écrit la correction et
+  valide l'entrée.
 * **Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui devient
   vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R* rejette un faux
   diagramme, qui n'est jamais importé ; *U* retire tout verdict. Après une
   validation ou une correction écrite, la planche passe à la suivante à traiter,
-  tant que la case **Avancer** est cochée ; *N* y va directement, en sautant les
-  sûres et les entrées jugées. *E* remplace le plateau redessiné par un plateau
-  éditable, aux gestes du mode EDIT (:ref:`edition_positions`) : pions des deux
-  camps, barre, videau, dés, trait et score ; le compte de pions de chaque camp,
-  sortis compris, s'affiche dessous, avec le XGID, qui suit le plateau et que le
-  plateau suit sans réécrire le champ pendant la frappe. Un camp déjà à quinze pions
-  accepte un pion de plus, dont le compte passe en rouge. *Entrée* écrit la correction et valide l'entrée, *Échap* ou
-  **Annuler** l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas
+  tant que la case **Puis la suivante** est cochée ; *N* (**Suivante à vérifier**)
+  y va directement, en sautant les sûres et les entrées jugées. *J* ou les flèches droite et bas
   passent à l'entrée suivante, *K* ou les flèches gauche et haut à la précédente,
   *Début* et *Fin* à la première et à la dernière (:ref:`raccourcis_document_sheet`).
 * **Sélection et actions de masse** : un clic sur une vignette la montre ;
   *Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une vignette,
-  *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, *V*, *U* et *R*
+  *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, une barre de masse
+  propose dés, videau, trait et score, chacun « inchangé » d'abord : **Appliquer et
+  valider** les pose sur toutes ses entrées et les valide, en une écriture
+  (``document verify --dice``, ``--cube``, ``--turn``, ``--score``). *V*, *U* et *R*
   valident, retirent le verdict ou rejettent toutes ses entrées en une écriture ;
   *Ctrl+Z* annule la dernière action de masse ou le dernier rejeu ; *Échap* vide
   la sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus
@@ -239,6 +251,13 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   masque le temps de la grille. Les flèches déplacent le
   curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
   suivantes ; les entrées marquées restent à vérifier, sélectionnées.
+* **Par champ** : la vue montre, pour un champ (dés, videau, trait, score), une
+  ligne par entrée qui en doute : son diagramme recadré dans sa page, et la saisie
+  du champ ; une saisie complète valide l'entrée, cochée sans quitter la liste.
+  À côté, **Contexte d'une plage de pages** pose dés, videau, trait ou score sur les
+  entrées non jugées de la page *a* à la page *b*, qui restent à vérifier
+  (``document verify --pages a-b --to-verify``) ; **Rejouer une correction** y
+  reprend la dernière règle proposée.
 * **Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui reste
   à traiter dans la sélection, ou dans la liste filtrée —, vingt au-delà de deux
   cents, et les montre en grille. Sans écart, les entrées vues sont vérifiées et
@@ -259,18 +278,19 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   telles qu'elles étaient lues et redonne la proposition. Une entrée déjà jugée
   n'est pas changée ; une pile ne prend jamais moins de pions qu'elle n'en
   dessine, ni un camp plus de quinze. Sans marque gardée, rien n'est proposé.
-* **Import** : le bouton compte les entrées importées — sûres, vérifiées, par
-  échantillon, et celles qu'acceptent les deux cases ci-dessous. Les autres restent
-  dans le relevé, au compteur **À reprendre**, qui mène à la suivante à traiter ;
-  un import ultérieur du même relevé n'ajoute que ce qui a été accepté depuis
-  (``document import --partial``).
-* **Entrées complètes** : la case équivaut à ``--accept-complete`` ; son compte montre
-  ces entrées sur la planche.
-* **Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une fois les
-  défauts confirmés. Son compte sélectionne les entrées concernées sur la planche,
-  comme le nombre d'entrées du résumé les montre toutes.
+* **Étape Import** : « Quelles entrées importer ? » compte **Vérifiées par vous**
+  (vérifiées et par échantillon, toujours importées), **Sûres, pas encore vues**
+  (une case cochée d'abord, qui équivaut à ``--accept-complete`` pour les entrées
+  de quinze pions par camp lus sans doute), **Pions sûrs, contexte non lu** (une
+  case qui équivaut à ``--fallback``, offerte une fois les défauts confirmés),
+  **Encore à vérifier** (non importées) et **Rejetées**. Chaque compte ramène à la
+  vérification, filtrée sur ses entrées. Les entrées non importées restent dans le
+  relevé ; un import ultérieur du même relevé n'ajoute que ce qui a été accepté
+  depuis (``document import --partial``).
 * **Collection** : vide, elle prend le titre du document ; le champ propose les
-  collections existantes.
+  collections existantes et dit si la collection est nouvelle. Le grand total
+  compte les positions importées, détaillées par sorte, et **Importer N positions**
+  les importe.
 
 Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du document sous le
 nom du fichier suivi de ``.releve.json`` (``livre.pdf.releve.json``) ; rien n'entre

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:32+0100\n"
+"POT-Creation-Date: 2026-12-04 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -445,69 +445,95 @@ msgstr ""
 
 #: ../../source/manuel_partage.rst:183
 msgid ""
-"**Défauts et sens de jeu** : le contexte par défaut du document et le "
-"sens de jeu supposé sont décrits sur une ligne. Un seul bouton les "
-"confirme pour tout le document, après contrôle sur quelques diagrammes ; "
-"rien n'est confirmé sans ce geste. Une fois le sens de jeu confirmé, il "
-"n'est plus un doute de chaque entrée."
+"**Trois étapes** : l'en-tête montre **1 Lecture**, **2 Vérification** et "
+"**3 Import**. Le pied de la vérification dit l'avancement (« 160 "
+"vérifiées sur 240 · 38 à vérifier ») et mène à l'import par **Continuer "
+"vers l'import →** ; l'étape Import revient en arrière par **← "
+"Vérification**."
 msgstr ""
-"**Προεπιλογές και φορά παιχνιδιού**: περιγράφονται το προεπιλεγμένο "
-"πλαίσιο του εγγράφου και η υποτιθέμενη φορά παιχνιδιού σε μία γραμμή. Ένα"
-" κουμπί τα επιβεβαιώνει για όλο το έγγραφο, μετά από έλεγχο σε μερικά "
-"διαγράμματα· τίποτα δεν επιβεβαιώνεται χωρίς αυτή την κίνηση. Μόλις "
-"επιβεβαιωθεί η φορά παιχνιδιού, παύει να είναι αμφιβολία κάθε εγγραφής."
+"**Τρία βήματα**: η κεφαλίδα δείχνει **1 Ανάγνωση**, **2 Έλεγχος** και **3"
+" Εισαγωγή**. Το υποσέλιδο του ελέγχου λέει την πρόοδο (\"160 ελεγμένες "
+"από 240 · 38 προς έλεγχο\") και οδηγεί στην εισαγωγή με **Συνέχεια στην "
+"εισαγωγή →**· το βήμα Εισαγωγή επιστρέφει με **← Έλεγχος**."
 
 #: ../../source/manuel_partage.rst:187
 msgid ""
+"**Défauts et sens de jeu** : une ligne « Quand le diagramme ne l'imprime "
+"pas : » dit le contexte par défaut en pastilles — videau, dés, trait, "
+"score, et le sens de jeu suivi de « supposé » ou « confirmé » ; un champ "
+"que le document imprime n'en a pas. **C'est juste** les confirme pour "
+"tout le document, après contrôle sur quelques diagrammes ; rien n'est "
+"confirmé sans ce geste. Une fois le sens de jeu confirmé, il n'est plus "
+"un doute de chaque entrée. **Modifier** ouvre la vue **Par champ**, sa "
+"plage couvrant tout le document."
+msgstr ""
+"**Προεπιλογές και φορά του παιχνιδιού**: μια γραμμή «Όταν το διάγραμμα "
+"δεν το αναγράφει:» δίνει το προεπιλεγμένο πλαίσιο ως ετικέτες — κύβος, "
+"ζάρια, παίκτης που παίζει, σκορ και η φορά του παιχνιδιού ακολουθούμενη "
+"από «υποτιθέμενη» ή «επιβεβαιωμένη»· ένα πεδίο που το έγγραφο εκτυπώνει "
+"δεν έχει καμία. Το **Σωστό** τις επιβεβαιώνει για όλο το έγγραφο, μετά "
+"από έλεγχο σε μερικά διαγράμματα· τίποτα δεν επιβεβαιώνεται χωρίς αυτή "
+"την κίνηση. Όταν η φορά του παιχνιδιού επιβεβαιωθεί, παύει να είναι "
+"αμφιβολία κάθε εγγραφής. Η **Αλλαγή** ανοίγει την προβολή **Ανά πεδίο**, "
+"με το εύρος της να καλύπτει όλο το έγγραφο."
+
+#: ../../source/manuel_partage.rst:194
+msgid ""
 "**Planche de vérification** : à gauche, les vignettes de tous les "
 "diagrammes, dans l'ordre du document et groupées par page, chacune avec "
-"une pastille d'état : **Sûres**, **15 + 15** (quinze pions par camp lus "
-"sans doute), **À vérifier**, **Incertaines**, **Vérifiées**, **Par "
-"échantillon** et **Rejetées**. Ces compteurs filtrent la liste et se "
-"cumulent ; **Toutes** les retire. Une seconde rangée filtre par cause de "
-"doute (pions, videau, dés, trait, score, pips, sens de jeu), chacune avec"
-" son compte ; l'ordre est fixe et une cause sans entrée reste en place, "
-"grisée. L'en-tête ne donne que le titre et le nombre d'entrées : les "
-"comptes sont ceux des compteurs. La planche prend presque toute la "
-"largeur de la fenêtre et grandit avec son contenu : les boutons restent "
-"dans la fenêtre. Elle s'ouvre sur ce qui reste à traiter. À droite, le "
-"diagramme d'origine, recadré depuis le fichier et chargé à l'approche de "
-"l'écran, est placé à côté du plateau redessiné dans le sens de jeu du "
-"document ; le recadrage garde ce que le lecteur cherche autour du cadre :"
-" le videau dessiné à côté, les dés et la légende au-dessus ou au-dessous "
-"du diagramme. Les champs à comparer sont nommés en rouge sous le plateau "
-"; survolé, un champ dit la raison du doute. Le repère « 12 / 87 · p. 42 »"
-" situe l'entrée dans la liste filtrée, et un champ **p.** saute à une "
-"page. Un diagramme dessiné par une police de plateau, lu exactement, n'a "
-"pas d'original à recadrer : la vignette montre alors le plateau "
-"redessiné."
+"une pastille d'état. Cinq filtres les montrent : **À vérifier** (à "
+"vérifier et incertaines), **Vérifiées** (vérifiées et par échantillon), "
+"**Sûres, non vues** (sûres, et quinze pions par camp lus sans doute), "
+"**Rejetées** et **Toutes** ; chaque entrée est sous un filtre. **Doute "
+"sur** filtre ensuite par cause de doute (pions, videau, dés, trait, "
+"score, pips, sens de jeu), chacune avec son compte ; l'ordre est fixe et "
+"une cause sans entrée reste en place, grisée. L'en-tête ne donne que le "
+"titre et le nombre d'entrées : les comptes sont ceux des compteurs. La "
+"planche prend presque toute la largeur de la fenêtre et grandit avec son "
+"contenu : les boutons restent dans la fenêtre. Elle s'ouvre sur ce qui "
+"reste à traiter. À droite, le diagramme d'origine, recadré depuis le "
+"fichier et chargé à l'approche de l'écran, est placé à côté de la "
+"position lue, redessinée dans le sens de jeu du document, aux deux "
+"tailles de fenêtre ; le recadrage garde ce que le lecteur cherche autour "
+"du cadre : le videau dessiné à côté, les dés et la légende au-dessus ou "
+"au-dessous du diagramme. Sous les deux plateaux, une ligne de champs — "
+"dés, trait, videau, score — entoure de pointillés orange ceux qui sont "
+"douteux ; survolé, un champ dit la raison du doute. Le total des pions («"
+" Pions 15 + 15 ✓ ») et les pips suivent chaque geste. Le repère « p. 42 ·"
+" 12 / 87 » situe l'entrée dans la liste filtrée, et un champ **Aller à la"
+" p.** saute à une page. Un diagramme dessiné par une police de plateau, "
+"lu exactement, n'a pas d'original à recadrer : la vignette montre alors "
+"le plateau redessiné."
 msgstr ""
 "**Φύλλο ελέγχου**: αριστερά, οι μικρογραφίες όλων των διαγραμμάτων, με τη"
-" σειρά του εγγράφου και ομαδοποιημένες ανά σελίδα, καθεμία με ένα σήμα "
-"κατάστασης: **Βέβαιες**, **15 + 15** (δεκαπέντε πούλια ανά πλευρά "
-"διαβασμένα χωρίς αμφιβολία), **Προς έλεγχο**, **Αβέβαιες**, "
-"**Ελεγμένες**, **Με δείγμα** και **Απορριφθείσες**. Αυτοί οι μετρητές "
-"φιλτράρουν τη λίστα και συσσωρεύονται· το **Όλες** τους αφαιρεί. Μια "
-"δεύτερη σειρά φιλτράρει ανά αιτία αμφιβολίας (πούλια, κύβος, ζάρια, "
-"παίκτης που παίζει, σκορ, pips, φορά παιχνιδιού), καθεμία με τον αριθμό "
-"της· η σειρά είναι σταθερή και μια αιτία χωρίς εγγραφή μένει στη θέση "
-"της, γκριζαρισμένη. Η επικεφαλίδα δίνει μόνο τον τίτλο και τον αριθμό των"
-" εγγραφών: οι αριθμοί είναι εκείνοι των μετρητών. Το φύλλο καταλαμβάνει "
-"σχεδόν όλο το πλάτος του παραθύρου και μεγαλώνει με το περιεχόμενό του: "
-"τα κουμπιά μένουν μέσα στο παράθυρο. Το φύλλο ανοίγει σε ό,τι μένει να "
-"επεξεργαστεί. Δεξιά, το αρχικό διάγραμμα, κομμένο από το αρχείο και "
-"φορτωμένο καθώς πλησιάζει την οθόνη, τοποθετείται δίπλα στο ταμπλό που "
-"σχεδιάστηκε ξανά με τη φορά παιχνιδιού του εγγράφου· το κόψιμο κρατά ό,τι"
-" ψάχνει ο αναγνώστης γύρω από το πλαίσιο: τον κύβο που είναι σχεδιασμένος"
-" δίπλα, τα ζάρια και το υπόμνημα πάνω ή κάτω από το διάγραμμα. Τα πεδία "
-"προς σύγκριση ονομάζονται με κόκκινο κάτω από το ταμπλό· όταν περνά το "
-"ποντίκι από πάνω, ένα πεδίο λέει τον λόγο της αμφιβολίας. Η ένδειξη «12 /"
-" 87 · p. 42» τοποθετεί την εγγραφή στη φιλτραρισμένη λίστα, και ένα πεδίο"
-" **p.** μεταβαίνει σε μια σελίδα. Ένα διάγραμμα που σχεδιάστηκε με "
-"γραμματοσειρά ταμπλό και διαβάστηκε επακριβώς δεν έχει πρωτότυπο προς "
-"περικοπή: η μικρογραφία δείχνει τότε το ταμπλό που σχεδιάστηκε ξανά."
+" σειρά του εγγράφου και ομαδοποιημένες ανά σελίδα, καθεμία με μια ετικέτα"
+" κατάστασης. Πέντε φίλτρα τις δείχνουν: **Προς έλεγχο** (προς έλεγχο και "
+"αβέβαιες), **Ελεγμένες** (ελεγμένες και με δείγμα), **Βέβαιες, αθέατες** "
+"(βέβαιες, και δεκαπέντε πούλια ανά στρατόπεδο που διαβάστηκαν χωρίς "
+"αμφιβολία), **Απορριφθείσες** και **Όλες**· κάθε εγγραφή ανήκει σε ένα "
+"φίλτρο. Το **Αμφιβολία για** φιλτράρει στη συνέχεια ανά αιτία αμφιβολίας "
+"(πούλια, κύβος, ζάρια, παίκτης που παίζει, σκορ, pips, φορά του "
+"παιχνιδιού), καθεμία με τη μέτρησή της· η σειρά είναι σταθερή και μια "
+"αιτία χωρίς εγγραφές μένει στη θέση της, γκριζαρισμένη. Η κεφαλίδα δίνει "
+"μόνο τον τίτλο και τον αριθμό των εγγραφών: οι μετρήσεις είναι εκείνες "
+"των μετρητών. Το φύλλο καταλαμβάνει σχεδόν όλο το πλάτος του παραθύρου "
+"και μεγαλώνει με το περιεχόμενό του: τα κουμπιά μένουν μέσα στο παράθυρο."
+" Ανοίγει σε ό,τι μένει να γίνει. Δεξιά, το αρχικό διάγραμμα, κομμένο από "
+"το αρχείο και φορτωμένο όταν πλησιάζει την οθόνη, τοποθετείται δίπλα στη "
+"θέση που διαβάστηκε, ξανασχεδιασμένη στη φορά του παιχνιδιού του "
+"εγγράφου, και στα δύο μεγέθη παραθύρου· το κόψιμο κρατά ό,τι ψάχνει ο "
+"αναγνώστης γύρω από το πλαίσιο: τον κύβο σχεδιασμένο δίπλα, τα ζάρια και "
+"το υπόμνημα πάνω ή κάτω από το διάγραμμα. Κάτω από τα δύο ταμπλό, μια "
+"γραμμή πεδίων — ζάρια, παίκτης που παίζει, κύβος, σκορ — περιβάλλει με "
+"πορτοκαλί τελείες όσα είναι αμφίβολα· όταν περάσει το ποντίκι, ένα πεδίο "
+"λέει τον λόγο της αμφιβολίας. Το σύνολο των πουλιών («Πούλια 15 + 15 ✓») "
+"και τα pips ακολουθούν κάθε κίνηση. Η ένδειξη «σ. 42 · 12 / 87» τοποθετεί"
+" την εγγραφή στη φιλτραρισμένη λίστα, και ένα πεδίο **Μετάβαση σε σ.** "
+"πηδά σε μια σελίδα. Ένα διάγραμμα σχεδιασμένο από γραμματοσειρά ταμπλό "
+"και διαβασμένο επακριβώς δεν έχει πρωτότυπο προς κόψιμο: η μικρογραφία "
+"δείχνει τότε το ξανασχεδιασμένο ταμπλό."
 
-#: ../../source/manuel_partage.rst:207
+#: ../../source/manuel_partage.rst:216
 msgid ""
 "**Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page "
 "entière ; les pages où la lecture n'a rien trouvé ont aussi leur ligne "
@@ -516,84 +542,92 @@ msgid ""
 " le même lecteur. L'entrée prend sa place dans l'ordre du document, à "
 "vérifier comme les autres ; une zone déjà lue est refusée. Une zone que "
 "le lecteur ne sait pas lire (un plateau chargé de flèches, par exemple) "
-"devient une entrée sans position, au doute « pions » : le plateau "
-"éditable s'ouvre aussitôt sur la position de départ, sous le contexte par"
-" défaut du document, et *Entrée* l'écrit et la valide. Les flèches "
-"changent de page."
+"devient une entrée sans position, au doute « pions » : le plateau se "
+"montre sur la position de départ, sous le contexte par défaut du "
+"document, et **Valider** l'écrit. Les flèches changent de page."
 msgstr ""
-"**Διάγραμμα που διέφυγε**: το κουμπί **+** δίπλα στο «p. 42» ανοίγει "
-"ολόκληρη τη σελίδα· οι σελίδες όπου η ανάγνωση δεν βρήκε τίποτα έχουν κι "
-"αυτές τη γραμμή τους στη λίστα, με το **+** τους. Εκεί χαράσσεται, από "
-"γωνία σε γωνία, η περιοχή ενός διαγράμματος που διέφυγε από την ανάγνωση,"
-" και το **Ανάγνωση της περιοχής** την δίνει για ανάγνωση στον ίδιο "
-"αναγνώστη. Η εγγραφή παίρνει τη θέση της με τη σειρά του εγγράφου, προς "
-"έλεγχο όπως οι άλλες· μια περιοχή που έχει ήδη διαβαστεί απορρίπτεται. "
-"Μια περιοχή που ο αναγνώστης δεν μπορεί να διαβάσει (ένα ταμπλό γεμάτο "
-"βέλη, για παράδειγμα) γίνεται εγγραφή χωρίς θέση, με την αμφιβολία "
-"«πούλια»: το επεξεργάσιμο ταμπλό ανοίγει αμέσως στην αρχική θέση, υπό το "
-"προεπιλεγμένο πλαίσιο του εγγράφου, και το *Enter* την γράφει και την "
-"επικυρώνει. Τα βέλη αλλάζουν σελίδα."
+"**Διάγραμμα που ξέφυγε**: το κουμπί **+** δίπλα στο «σ. 42» ανοίγει "
+"ολόκληρη τη σελίδα· οι σελίδες όπου η ανάγνωση δεν βρήκε τίποτα έχουν "
+"επίσης τη γραμμή τους στη λίστα, με το δικό τους **+**. Εκεί σχεδιάζεται,"
+" από γωνία σε γωνία, η περιοχή ενός διαγράμματος που ξέφυγε από την "
+"ανάγνωση, και η **Ανάγνωση της περιοχής** την κάνει να διαβαστεί από τον "
+"ίδιο αναγνώστη. Η εγγραφή παίρνει τη θέση της με τη σειρά του εγγράφου, "
+"προς έλεγχο όπως οι άλλες· μια περιοχή που έχει ήδη διαβαστεί "
+"απορρίπτεται. Μια περιοχή που ο αναγνώστης δεν μπορεί να διαβάσει (ένα "
+"ταμπλό γεμάτο βέλη, για παράδειγμα) γίνεται εγγραφή χωρίς θέση, με την "
+"αμφιβολία «πούλια»: το ταμπλό δείχνει την αρχική θέση, κάτω από το "
+"προεπιλεγμένο πλαίσιο του εγγράφου, και η **Επικύρωση** την γράφει. Τα "
+"βέλη αλλάζουν σελίδα."
 
-#: ../../source/manuel_partage.rst:216
+#: ../../source/manuel_partage.rst:225
+msgid ""
+"**Position lue éditable en place** : un clic sur une flèche pose un pion "
+"de plus, un clic droit en retire un, *Maj+clic* pose le pion de l'autre "
+"camp, la molette monte ou descend la pile ; les champs sous les plateaux "
+"changent dés, trait, videau et score. Un camp n'a jamais plus de quinze "
+"pions. La position corrigée s'encadre de bleu ; **Valider, corrections "
+"comprises** écrit la correction et valide l'entrée."
+msgstr ""
+"**Θέση που διαβάστηκε, επεξεργάσιμη επιτόπου**: ένα κλικ σε ένα βέλος "
+"βάζει ένα πούλι ακόμη, ένα δεξί κλικ βγάζει ένα, το *Shift+κλικ* βάζει το"
+" πούλι του άλλου στρατοπέδου, ο τροχός ανεβάζει ή κατεβάζει τη στήλη· τα "
+"πεδία κάτω από τα ταμπλό αλλάζουν ζάρια, παίκτη που παίζει, κύβο και "
+"σκορ. Ένα στρατόπεδο δεν έχει ποτέ πάνω από δεκαπέντε πούλια. Η "
+"διορθωμένη θέση πλαισιώνεται με μπλε· η **Επικύρωση, με τις διορθώσεις** "
+"γράφει τη διόρθωση και επικυρώνει την εγγραφή."
+
+#: ../../source/manuel_partage.rst:231
 msgid ""
 "**Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui "
 "devient vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R*"
 " rejette un faux diagramme, qui n'est jamais importé ; *U* retire tout "
 "verdict. Après une validation ou une correction écrite, la planche passe "
-"à la suivante à traiter, tant que la case **Avancer** est cochée ; *N* y "
-"va directement, en sautant les sûres et les entrées jugées. *E* remplace "
-"le plateau redessiné par un plateau éditable, aux gestes du mode EDIT "
-"(:ref:`edition_positions`) : pions des deux camps, barre, videau, dés, "
-"trait et score ; le compte de pions de chaque camp, sortis compris, "
-"s'affiche dessous, avec le XGID, qui suit le plateau et que le plateau "
-"suit sans réécrire le champ pendant la frappe. Un camp déjà à quinze "
-"pions accepte un pion de plus, dont le compte passe en rouge. *Entrée* "
-"écrit la correction et valide l'entrée, *Échap* ou **Annuler** "
-"l'abandonne sans fermer l'assistant. *J* ou les flèches droite et bas "
-"passent à l'entrée suivante, *K* ou les flèches gauche et haut à la "
-"précédente, *Début* et *Fin* à la première et à la dernière "
+"à la suivante à traiter, tant que la case **Puis la suivante** est cochée"
+" ; *N* (**Suivante à vérifier**) y va directement, en sautant les sûres "
+"et les entrées jugées. *J* ou les flèches droite et bas passent à "
+"l'entrée suivante, *K* ou les flèches gauche et haut à la précédente, "
+"*Début* et *Fin* à la première et à la dernière "
 "(:ref:`raccourcis_document_sheet`)."
 msgstr ""
 "**Πληκτρολόγιο του φύλλου**: το *V* (ή το *Space*) επικυρώνει την "
-"εγγραφή, που γίνεται ελεγμένη· σε μια ελεγμένη εγγραφή, το *V* αφαιρεί "
-"την επικύρωση. Το *R* απορρίπτει ένα ψευδές διάγραμμα, που δεν εισάγεται "
+"εγγραφή, που γίνεται ελεγμένη· σε ελεγμένη εγγραφή, το *V* αφαιρεί την "
+"επικύρωση. Το *R* απορρίπτει ένα ψεύτικο διάγραμμα, που δεν εισάγεται "
 "ποτέ· το *U* αφαιρεί κάθε κρίση. Μετά από μια επικύρωση ή μια γραμμένη "
-"διόρθωση, το φύλλο περνά στην επόμενη εγγραφή προς επεξεργασία, εφόσον το"
-" πλαίσιο **Προώθηση** είναι επιλεγμένο· το *N* πηγαίνει εκεί απευθείας, "
-"προσπερνώντας τις βέβαιες εγγραφές και τις ήδη κριθείσες. Το *E* "
-"αντικαθιστά το ταμπλό που σχεδιάστηκε ξανά με ένα επεξεργάσιμο ταμπλό, με"
-" τις κινήσεις της λειτουργίας EDIT (:ref:`edition_positions`): πούλια και"
-" των δύο πλευρών, μπάρα, κύβος, ζάρια, παίκτης που παίζει και σκορ· ο "
-"αριθμός πουλιών κάθε πλευράς, συμπεριλαμβανομένων των βγαλμένων, "
-"εμφανίζεται από κάτω, μαζί με το XGID, που ακολουθεί το ταμπλό και που το"
-" ταμπλό ακολουθεί χωρίς να ξαναγράφει το πεδίο κατά την πληκτρολόγηση. "
-"Μια πλευρά που έχει ήδη δεκαπέντε πούλια δέχεται ένα ακόμη, και ο αριθμός"
-" της γίνεται κόκκινος. Το *Enter* γράφει τη διόρθωση και επικυρώνει την "
-"εγγραφή, το *Esc* ή το **Άκυρο** την εγκαταλείπει χωρίς να κλείσει τον "
-"οδηγό. Το *J* ή τα βέλη δεξιά και κάτω πηγαίνουν στην επόμενη εγγραφή, το"
-" *K* ή τα βέλη αριστερά και πάνω στην προηγούμενη, τα *Home* και *End* "
-"στην πρώτη και στην τελευταία (:ref:`raccourcis_document_sheet`)."
+"διόρθωση, το φύλλο περνά στην επόμενη προς επεξεργασία, εφόσον το πλαίσιο"
+" **Μετά η επόμενη** είναι τσεκαρισμένο· το *N* (**Επόμενη προς έλεγχο**) "
+"πηγαίνει εκεί απευθείας, παραλείποντας τις βέβαιες και τις κριθείσες "
+"εγγραφές. Το *J* ή τα βέλη δεξιά και κάτω περνούν στην επόμενη εγγραφή, "
+"το *K* ή τα βέλη αριστερά και πάνω στην προηγούμενη, το *Home* και το "
+"*End* στην πρώτη και στην τελευταία (:ref:`raccourcis_document_sheet`)."
 
-#: ../../source/manuel_partage.rst:230
+#: ../../source/manuel_partage.rst:239
 msgid ""
 "**Sélection et actions de masse** : un clic sur une vignette la montre ; "
 "*Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une "
 "vignette, *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection,"
-" *V*, *U* et *R* valident, retirent le verdict ou rejettent toutes ses "
-"entrées en une écriture ; *Ctrl+Z* annule la dernière action de masse ou "
-"le dernier rejeu ; *Échap* vide la sélection. *?* ouvre l'aide sur les "
-"raccourcis de la planche, par-dessus l'assistant."
+" une barre de masse propose dés, videau, trait et score, chacun « "
+"inchangé » d'abord : **Appliquer et valider** les pose sur toutes ses "
+"entrées et les valide, en une écriture (``document verify --dice``, "
+"``--cube``, ``--turn``, ``--score``). *V*, *U* et *R* valident, retirent "
+"le verdict ou rejettent toutes ses entrées en une écriture ; *Ctrl+Z* "
+"annule la dernière action de masse ou le dernier rejeu ; *Échap* vide la "
+"sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus "
+"l'assistant."
 msgstr ""
 "**Επιλογή και μαζικές ενέργειες**: ένα κλικ σε μια μικρογραφία την "
 "εμφανίζει· το *Shift+κλικ* επιλέγει ένα εύρος, το *Ctrl+κλικ* προσθέτει ή"
 " αφαιρεί μια μικρογραφία, το *Ctrl+A* επιλέγει ολόκληρη τη φιλτραρισμένη "
-"λίστα. Σε μια επιλογή, τα *V*, *U* και *R* επικυρώνουν, αφαιρούν την "
-"κρίση ή απορρίπτουν όλες τις εγγραφές της με μία εγγραφή· το *Ctrl+Z* "
-"αναιρεί την τελευταία μαζική ενέργεια ή την τελευταία επανάληψη· το *Esc*"
-" αδειάζει την επιλογή. Το *?* ανοίγει τη βοήθεια για τις συντομεύσεις του"
-" φύλλου, πάνω από τον οδηγό."
+"λίστα. Σε μια επιλογή, μια μαζική γραμμή προτείνει ζάρια, κύβο, παίκτη "
+"που παίζει και σκορ, καθένα αρχικά «αμετάβλητο»: η **Εφαρμογή και "
+"επικύρωση** τα ορίζει σε όλες τις εγγραφές της και τις επικυρώνει, με μία"
+" εγγραφή (``document verify --dice``, ``--cube``, ``--turn``, "
+"``--score``). Τα *V*, *U* και *R* επικυρώνουν, αφαιρούν την κρίση ή "
+"απορρίπτουν όλες τις εγγραφές της με μία εγγραφή· το *Ctrl+Z* αναιρεί την"
+" τελευταία μαζική ενέργεια ή την τελευταία επανάληψη· το *Esc* αδειάζει "
+"την επιλογή. Το *?* ανοίγει τη βοήθεια για τις συντομεύσεις του φύλλου, "
+"πάνω από τον οδηγό."
 
-#: ../../source/manuel_partage.rst:237
+#: ../../source/manuel_partage.rst:249
 msgid ""
 "**Grille** : *G* montre douze paires, original et plateau redessiné "
 "(seize sur un grand écran), à partir de l'entrée courante ; la liste des "
@@ -609,7 +643,28 @@ msgstr ""
 "επικυρώνει τα υπόλοιπα και περνά στα επόμενα ζεύγη· οι σημειωμένες "
 "εγγραφές μένουν προς έλεγχο, επιλεγμένες."
 
-#: ../../source/manuel_partage.rst:242
+#: ../../source/manuel_partage.rst:254
+msgid ""
+"**Par champ** : la vue montre, pour un champ (dés, videau, trait, score),"
+" une ligne par entrée qui en doute : son diagramme recadré dans sa page, "
+"et la saisie du champ ; une saisie complète valide l'entrée, cochée sans "
+"quitter la liste. À côté, **Contexte d'une plage de pages** pose dés, "
+"videau, trait ou score sur les entrées non jugées de la page *a* à la "
+"page *b*, qui restent à vérifier (``document verify --pages a-b --to-"
+"verify``) ; **Rejouer une correction** y reprend la dernière règle "
+"proposée."
+msgstr ""
+"**Ανά πεδίο**: η προβολή δείχνει, για ένα πεδίο (ζάρια, κύβος, παίκτης "
+"που παίζει, σκορ), μία γραμμή ανά εγγραφή που το αμφισβητεί: το διάγραμμά"
+" της κομμένο μέσα στη σελίδα της και την εισαγωγή του πεδίου· μια πλήρης "
+"εισαγωγή επικυρώνει την εγγραφή, με τσεκάρισμα χωρίς έξοδο από τη λίστα. "
+"Δίπλα, το **Πλαίσιο εύρους σελίδων** ορίζει ζάρια, κύβο, παίκτη που "
+"παίζει ή σκορ στις μη κριθείσες εγγραφές από τη σελίδα *a* έως τη σελίδα "
+"*b*, που μένουν προς έλεγχο (``document verify --pages a-b --to-"
+"verify``)· η **Επανάληψη διόρθωσης** ξαναπαίρνει εκεί τον τελευταίο "
+"προτεινόμενο κανόνα."
+
+#: ../../source/manuel_partage.rst:261
 msgid ""
 "**Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui "
 "reste à traiter dans la sélection, ou dans la liste filtrée —, vingt au-"
@@ -627,7 +682,7 @@ msgstr ""
 " με βέβαιη ή ελεγμένη εγγραφή, και αναστρέφεται όπως κάθε κρίση. Μία μόνο"
 " απόκλιση αφήνει την οικογένεια προς έλεγχο."
 
-#: ../../source/manuel_partage.rst:248
+#: ../../source/manuel_partage.rst:267
 msgid ""
 "**Correction rejouée** : quand une correction écrite change un champ dont"
 " le doute tient à une marque gardée à la lecture — le chiffre d'un pion "
@@ -663,50 +718,45 @@ msgstr ""
 "πούλια από όσα σχεδιάζει, ούτε μια πλευρά περισσότερα από δεκαπέντε. "
 "Χωρίς κρατημένο σημάδι, δεν προτείνεται τίποτα."
 
-#: ../../source/manuel_partage.rst:262
+#: ../../source/manuel_partage.rst:281
 msgid ""
-"**Import** : le bouton compte les entrées importées — sûres, vérifiées, "
-"par échantillon, et celles qu'acceptent les deux cases ci-dessous. Les "
-"autres restent dans le relevé, au compteur **À reprendre**, qui mène à la"
-" suivante à traiter ; un import ultérieur du même relevé n'ajoute que ce "
-"qui a été accepté depuis (``document import --partial``)."
+"**Étape Import** : « Quelles entrées importer ? » compte **Vérifiées par "
+"vous** (vérifiées et par échantillon, toujours importées), **Sûres, pas "
+"encore vues** (une case cochée d'abord, qui équivaut à ``--accept-"
+"complete`` pour les entrées de quinze pions par camp lus sans doute), "
+"**Pions sûrs, contexte non lu** (une case qui équivaut à ``--fallback``, "
+"offerte une fois les défauts confirmés), **Encore à vérifier** (non "
+"importées) et **Rejetées**. Chaque compte ramène à la vérification, "
+"filtrée sur ses entrées. Les entrées non importées restent dans le relevé"
+" ; un import ultérieur du même relevé n'ajoute que ce qui a été accepté "
+"depuis (``document import --partial``)."
 msgstr ""
-"**Εισαγωγή**: το κουμπί μετρά τις εγγραφές που εισάγονται — βέβαιες, "
-"ελεγμένες, με δείγμα, και όσες δέχονται τα δύο πλαίσια από κάτω. Οι "
-"υπόλοιπες μένουν στο relevé, στον μετρητή **Για έλεγχο**, που οδηγεί στην"
-" επόμενη προς επεξεργασία· μια μεταγενέστερη εισαγωγή του ίδιου relevé "
-"προσθέτει μόνο ό,τι έγινε αποδεκτό έκτοτε (``document import "
+"**Βήμα Εισαγωγή**: το «Ποιες εγγραφές να εισαχθούν;» μετρά τις "
+"**Ελεγμένες από εσάς** (ελεγμένες και με δείγμα, εισάγονται πάντα), τις "
+"**Βέβαιες, δεν τις είδατε ακόμη** (ένα πλαίσιο που τσεκάρεται πρώτο, "
+"ισοδύναμο με το ``--accept-complete`` για τις εγγραφές με δεκαπέντε "
+"πούλια ανά στρατόπεδο που διαβάστηκαν χωρίς αμφιβολία), τα **Βέβαια "
+"πούλια, πλαίσιο αδιάβαστο** (ένα πλαίσιο ισοδύναμο με το ``--fallback``, "
+"που προσφέρεται όταν επιβεβαιωθούν οι προεπιλογές), τις **Ακόμη προς "
+"έλεγχο** (δεν εισάγονται) και τις **Απορριφθείσες**. Κάθε μέτρηση "
+"επιστρέφει στον έλεγχο, φιλτραρισμένο στις εγγραφές της. Οι εγγραφές που "
+"δεν εισάγονται μένουν στο relevé· μια μεταγενέστερη εισαγωγή του ίδιου "
+"relevé προσθέτει μόνο όσα έγιναν δεκτά από τότε (``document import "
 "--partial``)."
 
-#: ../../source/manuel_partage.rst:267
-msgid ""
-"**Entrées complètes** : la case équivaut à ``--accept-complete`` ; son "
-"compte montre ces entrées sur la planche."
-msgstr ""
-"**Πλήρεις καταχωρήσεις**: το πλαίσιο ισοδυναμεί με ``--accept-complete``."
-" Ο αριθμός της δείχνει αυτές τις εγγραφές στο φύλλο."
-
-#: ../../source/manuel_partage.rst:269
-msgid ""
-"**Repli** : la case équivaut à ``--fallback`` ; elle n'est offerte qu'une"
-" fois les défauts confirmés. Son compte sélectionne les entrées "
-"concernées sur la planche, comme le nombre d'entrées du résumé les montre"
-" toutes."
-msgstr ""
-"**Εναλλακτική**: το πλαίσιο ισοδυναμεί με ``--fallback``· προσφέρεται "
-"μόνο αφού επιβεβαιωθούν οι προεπιλογές. Ο αριθμός της επιλέγει τις "
-"σχετικές εγγραφές στο φύλλο, όπως ο αριθμός των εγγραφών της σύνοψης τις "
-"δείχνει όλες."
-
-#: ../../source/manuel_partage.rst:272
+#: ../../source/manuel_partage.rst:290
 msgid ""
 "**Collection** : vide, elle prend le titre du document ; le champ propose"
-" les collections existantes."
+" les collections existantes et dit si la collection est nouvelle. Le "
+"grand total compte les positions importées, détaillées par sorte, et "
+"**Importer N positions** les importe."
 msgstr ""
 "**Συλλογή**: όταν είναι κενή, παίρνει τον τίτλο του εγγράφου· το πεδίο "
-"προτείνει τις υπάρχουσες συλλογές."
+"προτείνει τις υπάρχουσες συλλογές και λέει αν η συλλογή είναι νέα. Το "
+"γενικό σύνολο μετρά τις θέσεις που εισάγονται, αναλυμένες ανά είδος, και "
+"η **Εισαγωγή N θέσεων** τις εισάγει."
 
-#: ../../source/manuel_partage.rst:275
+#: ../../source/manuel_partage.rst:295
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -727,7 +777,7 @@ msgstr ""
 "επίσης τον έλεγχο, με τις μικρογραφίες όσο το έγγραφο βρίσκεται δίπλα. Η "
 "εισαγωγή δέχεται τις ελεγμένες καταχωρήσεις."
 
-#: ../../source/manuel_partage.rst:283
+#: ../../source/manuel_partage.rst:303
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. La fenêtre s'ouvre dès le choix du "
@@ -790,7 +840,7 @@ msgstr ""
 "συλλογής, η στήλη **Πηγή** δίνει την αναφορά που έγραψε η εισαγωγή "
 "(σελίδα και αριθμός προβλήματος)."
 
-#: ../../source/manuel_partage.rst:305
+#: ../../source/manuel_partage.rst:325
 msgid ""
 "Les pages déjà lues d'une lecture arrêtée restent dans un cache local, "
 "sous ``blunderDB`` dans le dossier de cache de l'utilisateur, borné en "
@@ -805,11 +855,11 @@ msgstr ""
 "ανάγνωση μονορούφι, και η κρυφή μνήμη διαγράφεται στο τέλος μιας "
 "ανάγνωσης που ολοκληρώνεται."
 
-#: ../../source/manuel_partage.rst:313
+#: ../../source/manuel_partage.rst:333
 msgid "Panneau Métadonnées"
 msgstr "Πίνακας Μεταδεδομένων"
 
-#: ../../source/manuel_partage.rst:315
+#: ../../source/manuel_partage.rst:335
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -825,7 +875,7 @@ msgstr ""
 " φεύγετε από το πεδίο· η έκδοση είναι μόνο για ανάγνωση. Προσβάσιμο και "
 "μέσω της εντολής ``meta``."
 
-#: ../../source/manuel_partage.rst:321
+#: ../../source/manuel_partage.rst:341
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -835,11 +885,11 @@ msgstr ""
 ":ref:`diffusion_controlee`. Μια συνηθισμένη βάση δεν εμφανίζει αυτή την "
 "ενότητα."
 
-#: ../../source/manuel_partage.rst:327
+#: ../../source/manuel_partage.rst:347
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "Διανομή μιας βάσης: προέλευση και κωδικός πρόσβασης"
 
-#: ../../source/manuel_partage.rst:329
+#: ../../source/manuel_partage.rst:349
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -851,7 +901,7 @@ msgstr ""
 " την εξαγωγή**: να σημάνει το αρχείο με την προέλευσή του και να το "
 "προστατεύσει με κωδικό πρόσβασης."
 
-#: ../../source/manuel_partage.rst:336
+#: ../../source/manuel_partage.rst:356
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -864,11 +914,11 @@ msgstr ""
 "άλλης, και πουθενά δεν καταγράφεται ποιος την άνοιξε, πότε, ούτε από πού "
 "προέρχεται το περιεχόμενό της."
 
-#: ../../source/manuel_partage.rst:342
+#: ../../source/manuel_partage.rst:362
 msgid "Marquer une base de son origine"
 msgstr "Σήμανση μιας βάσης με την προέλευσή της"
 
-#: ../../source/manuel_partage.rst:344
+#: ../../source/manuel_partage.rst:364
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -902,11 +952,11 @@ msgstr ""
 "βιβλιοθήκη διαβάζεται κανονικά· οι τροποποιήσεις περιμένουν το τέλος της "
 "εγγραφής, ώστε το αρχείο να είναι συνεπές στιγμιότυπο της βάσης."
 
-#: ../../source/manuel_partage.rst:359
+#: ../../source/manuel_partage.rst:379
 msgid "Neuf points méritent l'attention :"
 msgstr "Εννέα σημεία αξίζουν προσοχή:"
 
-#: ../../source/manuel_partage.rst:361
+#: ../../source/manuel_partage.rst:381
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -922,7 +972,7 @@ msgstr ""
 " κάθε αγώνας που είναι τσεκαρισμένος φεύγει με όλες τις θέσεις του. Από "
 "τη βιβλιοθήκη, το εύρος είναι η βιβλιοθήκη."
 
-#: ../../source/manuel_partage.rst:366
+#: ../../source/manuel_partage.rst:386
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -934,7 +984,7 @@ msgstr ""
 "τράπουλες Anki με το ιστορικό επανάληψής τους, και οι μεταγραφές που "
 "βρίσκονται σε εξέλιξη φεύγουν μαζί με τα υπόλοιπα."
 
-#: ../../source/manuel_partage.rst:370
+#: ../../source/manuel_partage.rst:390
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -950,7 +1000,7 @@ msgstr ""
 "είναι εκείνα του νέου υλικού (βλ. :ref:`Συγχρονισμός δύο υπολογιστών "
 "<synchroniser_deux_machines>`)."
 
-#: ../../source/manuel_partage.rst:376
+#: ../../source/manuel_partage.rst:396
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -970,7 +1020,7 @@ msgstr ""
 "ένας σύνδεσμος ιστού φεύγει ως έχει. Το αρχείο από το οποίο εισήχθη ένας "
 "αγώνας φεύγει επίσης μόνο με το όνομά του."
 
-#: ../../source/manuel_partage.rst:383
+#: ../../source/manuel_partage.rst:403
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -983,7 +1033,7 @@ msgstr ""
 "ως έναν. Ένα ψευδώνυμο που δεν ονομάζει κανέναν από τους εξαγόμενους "
 "αγώνες μένει σε εσάς."
 
-#: ../../source/manuel_partage.rst:387
+#: ../../source/manuel_partage.rst:407
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -1007,7 +1057,7 @@ msgstr ""
 "λίστα την επισημαίνει με κόκκινο «παγωμένη» μαζί με μια σημείωση· αν "
 "τσεκάρετε *+ οι θέσεις τους*, μένει ζωντανή."
 
-#: ../../source/manuel_partage.rst:396
+#: ../../source/manuel_partage.rst:416
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -1027,7 +1077,7 @@ msgstr ""
 "τουρνουά της· ο φάκελος εξόδου της Διεύθυνσης μένει σε εσάς. Η Διεύθυνση "
 "βρίσκεται ανοίγοντας το αρχείο ή εισάγοντάς το σε άλλη βάση."
 
-#: ../../source/manuel_partage.rst:404
+#: ../../source/manuel_partage.rst:424
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -1041,7 +1091,7 @@ msgstr ""
 "ασφαλείας, ή οι τράπουλές σας μεταφερμένες σε άλλο μηχάνημα. Είναι "
 "ξετσεκαρισμένο για μια λίστα, τσεκαρισμένο για τη βιβλιοθήκη."
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:428
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -1055,7 +1105,7 @@ msgstr ""
 "αγώνα ή ένα τουρνουά με τον αριθμό του αριθμείται εκ νέου για το αρχείο· "
 "αν υποδεικνύει κάτι που δεν φεύγει, μένει σε εσάς."
 
-#: ../../source/manuel_partage.rst:414
+#: ../../source/manuel_partage.rst:434
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -1065,7 +1115,7 @@ msgstr ""
 "και τα τουρνουά φεύγουν με τις ημερομηνίες δημιουργίας και προσθήκης που "
 "φέρουν σε εσάς, όχι με την ημερομηνία της εξαγωγής."
 
-#: ../../source/manuel_partage.rst:418
+#: ../../source/manuel_partage.rst:438
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -1073,11 +1123,11 @@ msgstr ""
 "Τα πεδία *Χρήστης*, *Περιγραφή* και *Ημερομηνία δημιουργίας* περιγράφουν "
 "το **παραγόμενο αρχείο**· είναι προσυμπληρωμένα από τη βάση προέλευσης."
 
-#: ../../source/manuel_partage.rst:421
+#: ../../source/manuel_partage.rst:441
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "Η επιλογή **Υδατογράφημα** εμφανίζει δύο πεδία:"
 
-#: ../../source/manuel_partage.rst:423
+#: ../../source/manuel_partage.rst:443
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -1089,7 +1139,7 @@ msgstr ""
 "είναι **υποχρεωτικό**: όσο είναι κενό, περιβάλλεται από κόκκινο "
 "περίγραμμα και το κουμπί εξαγωγής παραμένει ανενεργό."
 
-#: ../../source/manuel_partage.rst:426
+#: ../../source/manuel_partage.rst:446
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
@@ -1097,7 +1147,7 @@ msgstr ""
 "**Σημείωση**, προαιρετική — όροι χρήσης, διεύθυνση επικοινωνίας, ένα "
 "αίτημα να μην αναδιανεμηθεί."
 
-#: ../../source/manuel_partage.rst:429
+#: ../../source/manuel_partage.rst:449
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -1112,7 +1162,7 @@ msgstr ""
 "SQLite και το blunderDB είναι ελεύθερο λογισμικό. Δεν εμποδίζει τίποτε: "
 "λέει από πού προέρχεται το αρχείο."
 
-#: ../../source/manuel_partage.rst:435
+#: ../../source/manuel_partage.rst:455
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -1128,11 +1178,11 @@ msgstr ""
 "εξαγωγής, πόσα από τα σχόλιά σας υπογράφηκαν· μια εξαγωγή χωρίς σήμανση "
 "δεν υπογράφει κανένα."
 
-#: ../../source/manuel_partage.rst:442
+#: ../../source/manuel_partage.rst:462
 msgid "Identité d'émetteur"
 msgstr "Ταυτότητα εκδότη"
 
-#: ../../source/manuel_partage.rst:444
+#: ../../source/manuel_partage.rst:464
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -1146,7 +1196,7 @@ msgstr ""
 "σας τα αρχεία φέρουν το ίδιο δημόσιο αποτύπωμα, της μορφής "
 "``A3F1-9C24-7B05-E1D8``."
 
-#: ../../source/manuel_partage.rst:449
+#: ../../source/manuel_partage.rst:469
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -1161,7 +1211,7 @@ msgstr ""
 "**Το αρχείο αυτό επιτρέπει την υπογραφή στο όνομά σας: μην το "
 "μοιράζεστε.**"
 
-#: ../../source/manuel_partage.rst:455
+#: ../../source/manuel_partage.rst:475
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -1171,7 +1221,7 @@ msgstr ""
 "*Ταυτότητα εκδότη* εμφανίζει το όνομα και το αποτύπωμά σας και προσφέρει "
 "*Αποθήκευση ταυτότητας…*, *Φόρτωση ταυτότητας…* και *Αναδημιουργία…*."
 
-#: ../../source/manuel_partage.rst:461
+#: ../../source/manuel_partage.rst:481
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -1184,7 +1234,7 @@ msgstr ""
 "μπορεί να συνεχίσει να υπογράφει με το παλιό σας αποτύπωμα, και οι "
 "σημάνσεις αυτές θα παραμένουν έγκυρες."
 
-#: ../../source/manuel_partage.rst:466
+#: ../../source/manuel_partage.rst:486
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
@@ -1194,7 +1244,7 @@ msgstr ""
 "να δημοσιοποιήσετε το νέο σας αποτύπωμα και να αποκηρύξετε το παλιό "
 "απέναντι στους παραλήπτες σας."
 
-#: ../../source/manuel_partage.rst:470
+#: ../../source/manuel_partage.rst:490
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
@@ -1202,11 +1252,11 @@ msgstr ""
 "Η αναδημιουργία αντικαθιστά το τρέχον κλειδί· το blunderDB προτείνει να "
 "το αποθηκεύσετε πριν το αντικαταστήσει."
 
-#: ../../source/manuel_partage.rst:474
+#: ../../source/manuel_partage.rst:494
 msgid "Protéger une base par un mot de passe"
 msgstr "Προστασία μιας βάσης με κωδικό πρόσβασης"
 
-#: ../../source/manuel_partage.rst:476
+#: ../../source/manuel_partage.rst:496
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1216,7 +1266,7 @@ msgstr ""
 "προστατευμένου αρχείου· το εικονίδιο σε σχήμα ματιού τον εμφανίζει **όσο "
 "το κρατάτε πατημένο** και τον κρύβει ξανά μόλις το αφήσετε."
 
-#: ../../source/manuel_partage.rst:480
+#: ../../source/manuel_partage.rst:500
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1232,7 +1282,7 @@ msgstr ""
 "τότε τον κωδικό και εγκαθιστά δίπλα μια συνηθισμένη βάση· μετά δεν "
 "ζητείται τίποτε άλλο."
 
-#: ../../source/manuel_partage.rst:487
+#: ../../source/manuel_partage.rst:507
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1246,7 +1296,7 @@ msgstr ""
 "παραμένει δικό σας αν σκοπεύετε να το διαβιβάσετε — και η διαγραφή "
 "γίνεται μόνο μετά από επιτυχές άνοιγμα."
 
-#: ../../source/manuel_partage.rst:494
+#: ../../source/manuel_partage.rst:514
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1258,7 +1308,7 @@ msgstr ""
 "συνημμένο που προωθήθηκε κατά λάθος. Δεν προστατεύει από εκείνον στον "
 "οποίο δώσατε τον κωδικό."
 
-#: ../../source/manuel_partage.rst:499
+#: ../../source/manuel_partage.rst:519
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
@@ -1266,7 +1316,7 @@ msgstr ""
 "Ο κωδικός επαληθεύεται σε **κάθε** άνοιγμα, ακόμη και όταν το αρχείο έχει"
 " ήδη ανοιχτεί προηγουμένως σε αυτόν τον υπολογιστή."
 
-#: ../../source/manuel_partage.rst:502
+#: ../../source/manuel_partage.rst:522
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1282,7 +1332,7 @@ msgstr ""
 " ως τέτοιος, όπως και κάθε αλλοίωση του κρυπτογραφημένου αρχείου — ποτέ "
 "δεν καταλήγει κανείς σιωπηλά με κατεστραμμένη βάση."
 
-#: ../../source/manuel_partage.rst:509
+#: ../../source/manuel_partage.rst:529
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
@@ -1290,11 +1340,11 @@ msgstr ""
 "Η κεφαλίδα του προστατευμένου αρχείου παραμένει **μη κρυπτογραφημένη**: η"
 " προέλευσή του παραμένει αναγνώσιμη χωρίς τον κωδικό."
 
-#: ../../source/manuel_partage.rst:513
+#: ../../source/manuel_partage.rst:533
 msgid "Lire l'origine d'un fichier"
 msgstr "Ανάγνωση της προέλευσης ενός αρχείου"
 
-#: ../../source/manuel_partage.rst:515
+#: ../../source/manuel_partage.rst:535
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1306,11 +1356,11 @@ msgstr ""
 "μια ενότητα **Προέλευση**, μόνο για ανάγνωση, που δείχνει τι "
 "καταχωρήθηκε, από ποιον, πότε, και την κατάσταση της υπογραφής:"
 
-#: ../../source/manuel_partage.rst:520
+#: ../../source/manuel_partage.rst:540
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "«✓ σημάνθηκε από εσάς»: το αρχείο φέρει τη δική σας σήμανση, ανέπαφη·"
 
-#: ../../source/manuel_partage.rst:522
+#: ../../source/manuel_partage.rst:542
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
@@ -1319,15 +1369,15 @@ msgstr ""
 "άλλο κλειδί — συγκρίνετε το αποτύπωμά της με εκείνο που σας γνωστοποίησε "
 "ο δημιουργός·"
 
-#: ../../source/manuel_partage.rst:524
+#: ../../source/manuel_partage.rst:544
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr "«⚠ μη έγκυρη υπογραφή»: το έγγραφο τροποποιήθηκε ή πλαστογραφήθηκε."
 
-#: ../../source/manuel_partage.rst:526
+#: ../../source/manuel_partage.rst:546
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "Η ενότητα αυτή δεν εμφανίζεται σε μια συνηθισμένη βάση."
 
-#: ../../source/manuel_partage.rst:528
+#: ../../source/manuel_partage.rst:548
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1342,11 +1392,11 @@ msgstr ""
 "``--password`` της ``export``, καθώς και για τις ``identity`` και "
 "``open``."
 
-#: ../../source/manuel_partage.rst:537
+#: ../../source/manuel_partage.rst:557
 msgid "Publier une base pour d'autres"
 msgstr "Δημοσίευση μιας βάσης για άλλους"
 
-#: ../../source/manuel_partage.rst:539
+#: ../../source/manuel_partage.rst:559
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1363,7 +1413,7 @@ msgstr ""
 " θα υπήρχε λοιπόν τίποτα να αναφερθεί σε μια υπηρεσία, ακόμη κι αν "
 "υπήρχε."
 
-#: ../../source/manuel_partage.rst:545
+#: ../../source/manuel_partage.rst:565
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
@@ -1371,13 +1421,13 @@ msgstr ""
 "Αυτό που κάνει μια δημοσιευμένη βάση χρήσιμη σε κάποιον άλλο περιορίζεται"
 " σε τέσσερα πεδία, όλα ήδη παρόντα:"
 
-#: ../../source/manuel_partage.rst:548
+#: ../../source/manuel_partage.rst:568
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**Χρήστης** — ποιος τη συγκρότησε, με το όνομα που θέλετε να αναφέρεται."
 
-#: ../../source/manuel_partage.rst:549
+#: ../../source/manuel_partage.rst:569
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
@@ -1386,7 +1436,7 @@ msgstr ""
 "**Περιγραφή** — τι περιέχει η βάση, σε μία φράση που χωράει σε μια λίστα:"
 " «240 αποφάσεις κύβου στο σκορ, σχολιασμένες, ενδιάμεσο επίπεδο»."
 
-#: ../../source/manuel_partage.rst:551
+#: ../../source/manuel_partage.rst:571
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1396,7 +1446,7 @@ msgstr ""
 "ποιον παρήχθη. Είναι το πρώτο που διαβάζει ο παραλήπτης στον πίνακα "
 "*Μεταδεδομένα*."
 
-#: ../../source/manuel_partage.rst:554
+#: ../../source/manuel_partage.rst:574
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1406,7 +1456,7 @@ msgstr ""
 "συγκρίνοντάς το ο παραλήπτης επαληθεύει ότι το αρχείο προέρχεται από εσάς"
 " και όχι από κάποιον που πήρε το όνομά σας."
 
-#: ../../source/manuel_partage.rst:558
+#: ../../source/manuel_partage.rst:578
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1416,7 +1466,7 @@ msgstr ""
 "είναι απλώς ανώνυμη, και ο πίνακας *Μεταδεδομένα* δεν εμφανίζει τότε "
 "καμία ενότητα *Προέλευση*."
 
-#: ../../source/manuel_partage.rst:562
+#: ../../source/manuel_partage.rst:582
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"
@@ -1466,3 +1516,60 @@ msgstr ""
 #~ " προς σύγκριση με το διάγραμμα. Όσες"
 #~ " δεν καλύπτονται από τις τρέχουσες "
 #~ "επιλογές είναι με έντονα γράμματα."
+
+#~ msgid ""
+#~ "**Import** : le bouton compte les "
+#~ "entrées importées — sûres, vérifiées, "
+#~ "par échantillon, et celles qu'acceptent "
+#~ "les deux cases ci-dessous. Les "
+#~ "autres restent dans le relevé, au "
+#~ "compteur **À reprendre**, qui mène à "
+#~ "la suivante à traiter ; un import"
+#~ " ultérieur du même relevé n'ajoute "
+#~ "que ce qui a été accepté depuis"
+#~ " (``document import --partial``)."
+#~ msgstr ""
+#~ "**Εισαγωγή**: το κουμπί μετρά τις "
+#~ "εγγραφές που εισάγονται — βέβαιες, "
+#~ "ελεγμένες, με δείγμα, και όσες δέχονται"
+#~ " τα δύο πλαίσια από κάτω. Οι "
+#~ "υπόλοιπες μένουν στο relevé, στον "
+#~ "μετρητή **Για έλεγχο**, που οδηγεί στην"
+#~ " επόμενη προς επεξεργασία· μια "
+#~ "μεταγενέστερη εισαγωγή του ίδιου relevé "
+#~ "προσθέτει μόνο ό,τι έγινε αποδεκτό "
+#~ "έκτοτε (``document import --partial``)."
+
+#~ msgid ""
+#~ "**Entrées complètes** : la case équivaut"
+#~ " à ``--accept-complete`` ; son compte"
+#~ " montre ces entrées sur la planche."
+#~ msgstr ""
+#~ "**Πλήρεις καταχωρήσεις**: το πλαίσιο "
+#~ "ισοδυναμεί με ``--accept-complete``. Ο "
+#~ "αριθμός της δείχνει αυτές τις εγγραφές"
+#~ " στο φύλλο."
+
+#~ msgid ""
+#~ "**Repli** : la case équivaut à "
+#~ "``--fallback`` ; elle n'est offerte "
+#~ "qu'une fois les défauts confirmés. Son"
+#~ " compte sélectionne les entrées concernées"
+#~ " sur la planche, comme le nombre "
+#~ "d'entrées du résumé les montre toutes."
+#~ msgstr ""
+#~ "**Εναλλακτική**: το πλαίσιο ισοδυναμεί με "
+#~ "``--fallback``· προσφέρεται μόνο αφού "
+#~ "επιβεβαιωθούν οι προεπιλογές. Ο αριθμός "
+#~ "της επιλέγει τις σχετικές εγγραφές στο"
+#~ " φύλλο, όπως ο αριθμός των εγγραφών"
+#~ " της σύνοψης τις δείχνει όλες."
+
+#~ msgid ""
+#~ "**Collection** : vide, elle prend le "
+#~ "titre du document ; le champ "
+#~ "propose les collections existantes."
+#~ msgstr ""
+#~ "**Συλλογή**: όταν είναι κενή, παίρνει "
+#~ "τον τίτλο του εγγράφου· το πεδίο "
+#~ "προτείνει τις υπάρχουσες συλλογές."

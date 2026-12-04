@@ -181,6 +181,8 @@ l'ordre du document :
    ./blunderdb document verify releve.json --rank 20,21,22 --sampled
    ./blunderdb document verify releve.json --rank 7 --reject
    ./blunderdb document verify livre.pdf --rank 12 --position "XGID=..." --replay
+   ./blunderdb document verify livre.pdf --rank 3,4,9 --dice 63 --cube 1:-1
+   ./blunderdb document verify livre.pdf --pages 120-148 --score 2:0:0:5 --to-verify
 
 ``--rank`` nomme les entrées, séparées par des virgules ; elles deviennent
 vérifiées. ``--position`` remplace la lecture d'une seule entrée par le XGID
@@ -196,7 +198,17 @@ une entrée sans position reçoit la valeur seule (``replayed`` dans le relevé)
 une entrée déjà jugée n'est pas changée. La commande affiche
 ``Replay: cube 1:1; 7 of the 9 other entries of the family changed (2 without position, 1 judged left as they are), to verify:``
 suivi des rangs, ou ``nothing replayed``. Les verdicts d'une commande s'écrivent ensemble, ou aucun
-si un rang est inconnu. Donné à la place du relevé, le document fait écrire dans le relevé
+si un rang est inconnu. ``--dice`` (deux chiffres, ``00`` sans dés), ``--cube``
+(puissance de deux et propriétaire, ``1`` en bas, ``-1`` en haut, ``0`` centré :
+``1:-1``), ``--turn`` (``1`` le joueur du bas, ``-1`` celui du haut) et ``--score``
+(``bas:haut:crawford:longueur``, longueur ``0`` en money) posent ces champs, dans
+l'écriture du XGID, sur toutes les entrées nommées, qui deviennent vérifiées ; avec
+``--to-verify``, ils corrigent la lecture seulement : les entrées jugées restent
+telles quelles, les autres à vérifier, et une entrée sans position n'est pas
+changée. ``--pages a-b`` nomme les entrées par les pages de leurs diagrammes, à la
+place de ``--rank``. La commande affiche alors
+``context set on 29 of 31 entries, to verify:`` suivi des rangs changés.
+Donné à la place du relevé, le document fait écrire dans le relevé
 gardé à côté de lui. La commande affiche le fichier écrit et l'avancement :
 ``releve.json: verified 3 of 6 entries, sampled 0, rejected 0 (sure 3, to verify 2, uncertain 1)``.
 
