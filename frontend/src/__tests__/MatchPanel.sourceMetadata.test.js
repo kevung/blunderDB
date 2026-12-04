@@ -57,6 +57,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { ListMatches } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 import { openTab } from './matchTabHelper.js';
+import { must } from './helpers/must.js';
 
 /**
  * The list is loaded once at mount, by the visibility effect, whose load clears
@@ -70,13 +71,13 @@ async function settle() {
 }
 
 async function select(/** @type {HTMLElement} */ container, /** @type {string} */ name) {
-    const cell = () => [...container.querySelectorAll('tbody tr td')].find((td) => td.textContent.includes(name));
+    const cell = () => [...container.querySelectorAll('tbody tr td')].find((td) => td.textContent?.includes(name));
     await vi.waitFor(() => expect(cell()).toBeTruthy());
-    await fireEvent.click(cell());
+    await fireEvent.click(must(cell()));
     await vi.waitFor(() => expect(container.querySelector('.detail-pane')).not.toBeNull());
     await openTab(container, 'info');
     for (let i = 0; i < 4; i++) await tick();
-    return container.querySelector('.detail-pane').textContent;
+    return must(container.querySelector('.detail-pane')).textContent;
 }
 
 describe('MatchPanel — the source metadata on the match sheet', () => {

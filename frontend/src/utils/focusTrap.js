@@ -6,7 +6,9 @@ const focusableSelector = 'a[href], button:not([disabled]), textarea, input:not(
 // reports null, which would drop every element in the tests.
 /** @param {Element} el */
 function isVisible(el) {
-    for (/** @type {Element | null} */ let node = el; node instanceof Element; node = node.parentElement) {
+    /** @type {Element | null} */
+    let node = el;
+    for (; node instanceof Element; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (style.display === 'none' || style.visibility === 'hidden') return false;
     }

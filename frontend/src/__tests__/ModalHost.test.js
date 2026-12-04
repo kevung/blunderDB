@@ -33,7 +33,7 @@ import { confirmModalStore, confirmAction } from '../services/confirmService.js'
 beforeEach(() => {
     window.go = goStub();
     // HelpModal fades in; jsdom has no Web Animations API.
-    if (!Element.prototype.animate) {
+    if (typeof Element.prototype.animate !== 'function') {
         Object.defineProperty(Element.prototype, 'animate', {
             configurable: true,
             value: () => {

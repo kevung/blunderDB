@@ -24,7 +24,7 @@ import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.
 
 // jsdom has no Web Animations API.
 function stubAnimate() {
-    if (Element.prototype.animate) return;
+    if (typeof Element.prototype.animate === 'function') return;
     Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: () => ({ cancel() {}, finished: Promise.resolve(), onfinish: null }) });
 }
 

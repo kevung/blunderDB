@@ -458,7 +458,7 @@ describe('parseFilters', () => {
 // processCommand — needs store + callback mocking
 // ---------------------------------------------------------------------------
 describe('processCommand', () => {
-    /** @type {Record<string, import('vitest').Mock<(...args: unknown[]) => unknown>>} */
+    /** @type {Record<string, import('vitest').Mock<(opts: Record<string, unknown>) => unknown>>} */
     let callbacks;
 
     beforeEach(() => {

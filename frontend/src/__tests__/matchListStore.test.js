@@ -95,7 +95,8 @@ describe('createMatchList', () => {
     });
 
     test('an older answer never overwrites a newer one', async () => {
-        let release;
+        /** @type {(v?: unknown) => void} */
+        let release = () => {};
         const slow = new Promise((resolve) => (release = resolve));
         const list = vi
             .fn()

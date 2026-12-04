@@ -166,7 +166,7 @@ describe('le volet des métadonnées', () => {
         expect(picked.Kind).toBe('set_header');
         expect(picked.Header[key]).toBe(proposed);
         // Aucune inférence : les deux autres champs gardent leur valeur.
-        for (const other of ['event', 'location', 'transcriber'].filter((k) => k !== key)) {
+        for (const other of /** @type {('event' | 'location' | 'transcriber')[]} */ (['event', 'location', 'transcriber']).filter((k) => k !== key)) {
             expect(picked.Header[other]).toBe(header[other]);
         }
 

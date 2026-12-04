@@ -73,7 +73,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { tournamentsStore } from '../stores/tournamentStore.js';
 
-/** @type {ReturnType<typeof vi.fn>} */
+/** @type {import('vitest').Mock<(event: KeyboardEvent) => void>} */
 let windowSpy;
 /** @type {() => void} */
 let unregisterSpy;
