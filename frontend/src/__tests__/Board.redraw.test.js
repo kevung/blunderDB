@@ -301,7 +301,7 @@ describe('Board — the static layer survives a redraw', () => {
         expect(paints(two)).toBe(2);
         expect(rebuilds(two)).toBe(1); // no two.clear(): triangles and labels kept
         expect(two.groups).toHaveLength(3); // same three groups, none recreated
-        expect(staticLayer.children).toHaveLength(49);
+        expect(staticLayer.children).toHaveLength(50);
         // Nothing triangle-shaped was created: a static rebuild would have added
         // 24 triangles and 24 labels. (The arrowheads themselves are makePath
         // calls too, but jsdom gives the board no size, every slot collapses to
@@ -315,7 +315,7 @@ describe('Board — the static layer survives a redraw', () => {
         const { two } = await mountBoard();
         const [staticLayer, dynamicLayer, frameLayer] = two.groups;
         expect(two.groups).toHaveLength(3);
-        expect(staticLayer.children).toHaveLength(24 + 24 + 1); // triangles, labels, bar
+        expect(staticLayer.children).toHaveLength(24 + 24 + 2); // triangles, labels, bar
         expect(frameLayer.children).toHaveLength(1);
 
         const position = emptyPosition();
@@ -333,7 +333,7 @@ describe('Board — the static layer survives a redraw', () => {
         flushFrame();
         expect(two.groups).toHaveLength(3);
         expect(dynamicLayer.children).toHaveLength(filled);
-        expect(staticLayer.children).toHaveLength(49);
+        expect(staticLayer.children).toHaveLength(50);
         expect(rebuilds(two)).toBe(1);
     });
 

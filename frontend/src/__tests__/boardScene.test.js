@@ -154,12 +154,12 @@ const near = (/** @type {number} */ v) => expect.closeTo(v, 6);
 // ── Static scene ────────────────────────────────────────────────────────────
 
 describe('drawStaticScene — triangles, labels, bar', () => {
-    test('paints 24 triangles, 24 labels and the bar', () => {
+    test('paints background, 24 triangles, 24 labels and the bar', () => {
         const two = recorder();
         drawStaticScene(two, geom, makeCfg(), false);
         expect(two.of('path')).toHaveLength(24);
         expect(two.of('text')).toHaveLength(24);
-        expect(two.of('rect')).toHaveLength(1);
+        expect(two.of('rect')).toHaveLength(2);
         expect(two.of('circle')).toHaveLength(0);
     });
 

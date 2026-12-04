@@ -418,17 +418,17 @@ export const THEMES = {
             '--td-event-5': '#d4b13a'
         },
         board: {
-            background: '#4a4c52',
+            background: '#8c8e92',
             border: '#16171a',
-            point1: '#6a6d74',
-            point2: '#8e9199',
-            checker1: '#18191c',
-            checker2: '#f0f0f2',
+            point1: '#5f6165',
+            point2: '#77797d',
+            checker1: '#0b0b0d',
+            checker2: '#f8f8fa',
             dice: '#f0f0f2',
             diceDot: '#18191c',
             cube: '#f0f0f2',
-            bar: '#4a4c52',
-            outline: '#16171a'
+            bar: '#8c8e92',
+            outline: '#434549'
         },
         marks: MARKS_ON_DARK
     },
@@ -499,17 +499,17 @@ export const THEMES = {
             '--td-event-5': '#d4b13a'
         },
         board: {
-            background: '#3b4a60',
+            background: '#808fa8',
             border: '#0d1219',
-            point1: '#5d6f8a',
-            point2: '#8395b0',
-            checker1: '#0f141c',
-            checker2: '#eef3fa',
+            point1: '#53627b',
+            point2: '#697891',
+            checker1: '#090d13',
+            checker2: '#f4f8fd',
             dice: '#eef3fa',
             diceDot: '#0f141c',
             cube: '#eef3fa',
-            bar: '#3b4a60',
-            outline: '#0d1219'
+            bar: '#808fa8',
+            outline: '#37465f'
         },
         marks: MARKS_ON_DARK
     },
@@ -582,17 +582,17 @@ export const THEMES = {
             '--td-event-5': '#f3f3f3'
         },
         board: {
-            background: '#4a4a4a',
+            background: '#8e8e8e',
             border: '#141414',
-            point1: '#6b6b6b',
-            point2: '#909090',
-            checker1: '#161616',
-            checker2: '#f2f2f2',
+            point1: '#616161',
+            point2: '#797979',
+            checker1: '#0b0b0b',
+            checker2: '#f8f8f8',
             dice: '#f2f2f2',
             diceDot: '#161616',
             cube: '#f2f2f2',
-            bar: '#4a4a4a',
-            outline: '#141414'
+            bar: '#8e8e8e',
+            outline: '#454545'
         },
         marks: { ...MARKS_ON_DARK, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
     },

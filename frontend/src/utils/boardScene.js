@@ -224,6 +224,20 @@ export function drawFrame(two, geom, cfg) {
 }
 
 /**
+ * The board's own colour, under the triangles: without it the page shows through the points.
+ *
+ * @param {Surface} two
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ */
+export function drawBackground(two, geom, cfg) {
+    const ground = two.makeRectangle(geom.originX, geom.originY, geom.boardWidth, geom.boardHeight);
+    ground.fill = cfg.fill;
+    ground.stroke = 'transparent';
+    return ground;
+}
+
+/**
  * Everything that survives a position change: triangles, labels, bar.
  *
  * @param {Surface} two
@@ -232,6 +246,7 @@ export function drawFrame(two, geom, cfg) {
  * @param {boolean} flip
  */
 export function drawStaticScene(two, geom, cfg, flip) {
+    drawBackground(two, geom, cfg);
     drawLabels(two, geom, cfg, flip);
     drawTriangles(two, geom, cfg);
     drawBar(two, geom, cfg);

@@ -239,6 +239,24 @@ pions, dés, videau). Les clés `bar`, `num`, `shadow` et les contours de pions 
 n'ont pas de place dans `BOARD_COLOR_KEYS` (persistées côté Go) : elles attendent une étape
 qui étende la palette persistée.
 
+### Plateaux des thèmes sombres : le tapis clair
+
+Graphite, Nuit et Monochrome posent leur plateau en gris moyen (« tapis clair ») au lieu d'un
+fond sombre : les pions noirs et blancs s'y détachent tous deux, ce que ne permettait pas un
+fond proche du pion noir. Le fond du plateau est désormais peint (sous les pointes). Le plateau
+devient clair au sens de `isLightBoard` : le liseré des marques suit (`marksForBoard`).
+Aucun jeton d'interface ne change.
+
+| thème | fond | point1 | point2 | pion 1 | pion 2 | contour | bordure |
+|---|---|---|---|---|---|---|---|
+| Graphite | `#8c8e92` | `#5f6165` | `#77797d` | `#0b0b0d` | `#f8f8fa` | `#434549` | `#16171a` |
+| Nuit | `#808fa8` | `#53627b` | `#697891` | `#090d13` | `#f4f8fd` | `#37465f` | `#0d1219` |
+| Monochrome | `#8e8e8e` | `#616161` | `#797979` | `#0b0b0b` | `#f8f8f8` | `#454545` | `#141414` |
+
+Mesuré par `themes.test.js` sous les huit thèmes : pion ≥ 3:1 contre fond, point1 et point2 ;
+contour ≥ 2:1 contre chaque pion (la pile se lit pion par pion) ; flèches ≥ 1,3:1 contre le
+fond ; marques ≥ 3:1 sur leur liseré.
+
 ## Contrastes mesurés
 
 Plancher 4,5:1 pour les paires de texte, 3:1 pour `icon`, `control-border`, `focus` et les

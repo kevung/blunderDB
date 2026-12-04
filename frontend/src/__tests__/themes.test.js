@@ -66,10 +66,10 @@ describe('les thèmes nommés', () => {
         expect(ratio(BOARD_NUMBERS_INK, BOARD_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
     });
 
-    test('la barre et le contour des thèmes suivent le fond et la bordure', () => {
+    test('la barre suit le fond ; le contour des pions suit la bordure, sauf sur les tapis clairs', () => {
         for (const [name, theme] of Object.entries(THEMES)) {
             expect(theme.board.bar, name).toBe(theme.board.background);
-            expect(theme.board.outline, name).toBe(theme.board.border);
+            if (!OWN_OUTLINE.includes(name)) expect(theme.board.outline, name).toBe(theme.board.border);
         }
     });
 
@@ -227,6 +227,32 @@ describe('contraste AA des jetons', () => {
                     const best = Math.max(contrast(colour, theme.board[ground]), contrast(halo, theme.board[ground]));
                     expect(best, `${name} ${tone} sur ${ground}`).toBeGreaterThanOrEqual(3);
                 }
+            }
+        });
+    }
+});
+
+const OWN_OUTLINE = ['dark', 'night', 'mono'];
+
+describe('plateaux : tapis clair des thèmes sombres', () => {
+    for (const name of OWN_OUTLINE) {
+        const theme = THEMES[name];
+        const b = theme.board;
+        test(`${name} : pions 3:1 contre fond et pointes, pile distincte par son contour`, () => {
+            for (const checker of [b.checker1, b.checker2]) {
+                for (const ground of [b.background, b.point1, b.point2]) {
+                    expect(contrast(checker, ground), `${name} ${checker} sur ${ground}`).toBeGreaterThanOrEqual(3);
+                }
+                expect(contrast(b.outline, checker), `${name} contour/${checker}`).toBeGreaterThanOrEqual(2);
+            }
+        });
+
+        test(`${name} : flèches 1,3:1 contre le fond (par le liseré), marques 3:1 sur leur liseré`, () => {
+            const { halo, ...tones } = marksForBoard(theme.marks, b);
+            for (const [tone, colour] of Object.entries(tones)) {
+                // Les flèches ont une luminance voisine de celle du tapis : c'est le liseré qui les détache.
+                expect(Math.max(contrast(colour, b.background), contrast(halo, b.background)), `${name} ${tone}/fond`).toBeGreaterThanOrEqual(1.3);
+                expect(contrast(colour, halo), `${name} ${tone}/liseré`).toBeGreaterThanOrEqual(3);
             }
         });
     }
