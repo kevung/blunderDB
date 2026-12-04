@@ -20,17 +20,17 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   dans l'onglet Couleurs ; valeur de thème suivie sans être figée, `pinned` = réglages seuls,
   tenue au redémarrage et à la réinitialisation) puis `feat/plateaux-sombres-b` (tapis clair pour
   Graphite, Nuit, Monochrome ; fond du plateau peint ; bascule du bureau sous `system`).
-- **Décisions en attente de l'utilisateur (plateaux B)** : contour de Nuit `#37465f` (2:1) ;
-  flèches à 1,1:1 contre le tapis (seul le liseré contraste) ; un utilisateur qui avait déjà
-  Graphite/Nuit/Monochrome garde l'ancien tapis enregistré (migration ?) ; le fond gris est
-  désormais imprimé/exporté. `isLightBoard` passe à clair pour ces thèmes (marge faible : 0,19 / 0,18).
-- **En attente de décision** : `feat/recherche-aw-score-partie` (fe9912c0d, worktree
-  `../blunderDB-recherche-aw-score`, non fusionnée) — suite de #965 : `awayGameCond`
-  (`sqlshared/search_corpus.go`) écarte les parties dont le score initial ne peut satisfaire
-  `aw`/`AW`. `ml:17 aw:12` 626/646 → 81/84 ms ; empreintes identiques ; contrat des deux
-  backends vert. Régression `ml:11 aw<3` 9 → 26 ms. **Non strictement exact** : `Positions.Update`
-  peut réécrire le score d'une position jouée dans un match (aucun cas dans BMAB). Choix :
-  accepter, faire tenir la règle par `Update`, ou marqueur (schéma).
+- **Décisions de l'utilisateur (plateaux B, 2026-12-04)**, maquette page « Plateaux B — à trancher »
+  (artefact Design 13bd537e) : flèches de coups foncées (`#a8381a`, `#3d3d3d`, `#2c5aa8`) à liseré
+  blanc sur les tapis moyens ; contour de Nuit `#37465f` validé ; migration des palettes enregistrées
+  identiques à l'ancienne palette du thème (toute couleur modifiée → intacte) ; impression toujours
+  dans la palette « Imprimable » (copie et export d'image gardent l'écran). Ouvrier Opus sur
+  `feat/plateaux-b-decisions`.
+- **En revue** : `feat/recherche-aw-score-partie` (55160a066, worktree `../blunderDB-recherche-aw-score`) —
+  `awayGameCond` (`ml:17 aw:12` p95 646 → 84 ms ; `ml:11 aw<3` 11 → 27 ms accepté) ; option 2 décidée
+  par l'utilisateur : `Positions.Update` refuse (`ErrScoreOfPlayedPosition`) de changer les distances
+  d'une position jouée (échange des scores et Crawford → post-Crawford permis), message, i18n, doc.
+  Revue Opus en cours (tous les chemins d'écriture, orientation, exception BMAB), puis fusion.
 - **Suite demandée** : fluidité, suivi et vitesse de l'import de document — commencer par mesurer
   (temps et mémoire par phase et par page sur un livre long), inventorier ce qui reste des
   propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
