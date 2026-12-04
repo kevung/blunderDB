@@ -102,6 +102,9 @@ def gen(name, i, rnd, P):
     sys.exit("filtre inconnu " + name)
 
 
+_gen = gen
+
+
 def build(case, n, P):
     rnd = random.Random(sum(map(ord, "+".join(case))) + 13 * len(case))
     perms = [list(range(n)) for _ in case]
@@ -130,7 +133,7 @@ def gen2(name, i, rnd, P):
     k = "rmf"[i % 3]
     if name == "blotv":
         return {"player1OutfieldBlotFilter": {"r": "bo>%d" % rnd.randint(4, 5), "m": "bo>%d" % rnd.randint(2, 3), "f": "bo>0"}[k]}, {}, k
-    return gen(name, i, rnd, P)
+    return _gen(name, i, rnd, P)
 
 
 def build2(case, n, P):

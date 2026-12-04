@@ -426,6 +426,10 @@ func (s *SearchStore) appendMoveErrorClause(ctx context.Context, scope string, f
 		recheckWith(positionErrExpr)
 		return true, "", nil
 	}
+	if s.manyErrorRows(ctx, own, ownArgs, cond, bound) {
+		recheck()
+		return true, "", nil
+	}
 	branch := func(decision, col string) string {
 		return `SELECT an.position_id FROM analysis an JOIN position q ON q.id = an.position_id` + andSameTenant(s.DB, "q", "an") + ` WHERE ` + tenant + ` AND ` + decision + ` AND an.` + col + cond
 	}
@@ -438,6 +442,25 @@ func (s *SearchStore) appendMoveErrorClause(ctx context.Context, scope string, f
 		"SELECT * FROM (SELECT id FROM position WHERE " + own + " AND " + s.DB.Bool("multi_played", true) + stop + "multi"
 	subArgs := append(append(append(append(append([]any{}, tenantArgs...), bound...), tenantArgs...), bound...), ownArgs...)
 	return true, "", s.narrowToIDs(ctx, sub, subArgs, where, argsp, recheck)
+}
+
+// manyErrorRowsFactor is how many times narrowLimit the analyses past an error
+// threshold must be estimated before the probe of the narrowing list is spared.
+const manyErrorRowsFactor = 10
+
+// manyErrorRows tells, from the planner's estimate, that far more analyses pass
+// the error threshold than a narrowing list holds. The probe that would find it
+// out reads its rows by the error indexes, a heap fetch of the analysis and one of
+// the position each, a second and more on a large library, to fall back on the
+// recheck anyway. Two single-column ranges are what the planner estimates well.
+func (s *SearchStore) manyErrorRows(ctx context.Context, own string, ownArgs []any, cond string, bound []any) bool {
+	p, ok := s.DB.(idWalkProber)
+	if !ok || !p.ProbesIDWalk() || narrowLimit.Load() < 0 {
+		return false
+	}
+	args := append(append(append([]any{}, ownArgs...), bound...), bound...)
+	rows, err := p.EstimateRows(ctx, "SELECT 1 FROM analysis WHERE "+own+" AND (best_move_equity_error"+cond+" OR cube_error"+cond+")", args...)
+	return err == nil && rows > float64(manyErrorRowsFactor*narrowLimit.Load())
 }
 
 // probedErrExpr is positionErrExpr read by one probe of analysis per position
@@ -702,7 +725,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 		}
 
 		pMin, pMax, pHasMin, pHasMax := searchfilter.ParseIntFilterExpr(f.PipCountFilter, "p")
-		searchfilter.AppendIntRangeSQL("p.pip_diff", pMin, pMax, pHasMin, pHasMax, &where, &args)
+		searchfilter.AppendIntRangeSQL(s.pipDiffColumn(effInclude, f.ExcludeFilter), pMin, pMax, pHasMin, pHasMax, &where, &args)
 		PMin, PMax, PHasMin, PHasMax := searchfilter.ParseIntFilterExpr(f.Player1AbsolutePipCountFilter, "P")
 		searchfilter.AppendIntRangeSQL("p.pip_1", PMin, PMax, PHasMin, PHasMax, &where, &args)
 		oMin, oMax, oHasMin, oHasMax := searchfilter.ParseIntFilterExpr(f.Player1CheckerOffFilter, "o")
@@ -716,7 +739,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 
 		// How many times the position was MET: the move rows that reach it. A
 		// correlated subquery rather than a denormalised column that every
-		// import would have to keep true; idx_move_position answers it.
+		// import would have to keep true; idx_move_position (idx_move_plays on PostgreSQL) answers it.
 		if f.EncounterFilter != "" {
 			nMin, nMax, nHasMin, nHasMax := searchfilter.ParseIntFilterExpr(f.EncounterFilter, "n")
 			countSQL, countArgs := s.encounterCountSQL(scope, f, aliases)
@@ -1098,7 +1121,7 @@ func (s *SearchStore) windowIDs(ctx context.Context, f domain.SearchFilters, wc 
 			if err != nil || len(ids) == limit {
 				return ids, err
 			}
-			if tried && s.fewRowsExpected(ctx, plain, filter, args) {
+			if tried && !walksStructureIndex(wc, filter) && s.fewRowsExpected(ctx, plain, filter, args) {
 				order = sortedIDOrder
 			}
 		}
@@ -1165,6 +1188,46 @@ func (s *SearchStore) windowIDs(ctx context.Context, f domain.SearchFilters, wc 
 		}
 	}
 	return append(ids, tail...), nil
+}
+
+// pipDiffColumn is the pip difference as a structure search compares it. Beside
+// masks, on PostgreSQL, it is written so that no index gives it: the planner,
+// taking each mask for one row in two hundred, otherwise reads the pip band by
+// idx_position_pip_diff and fetches every row of it from the heap, seconds for a
+// band of a few hundred thousand rows; idx_position_structure_walk carries the
+// column, and the walk in id order reads the masks and the band from the index
+// alone, stopping at the page.
+func (s *SearchStore) pipDiffColumn(include, exclude domain.Position) string {
+	if s.DB.Name() == "sqlite" || !searchfilter.HasBoardFilter(include.Board) && !searchfilter.HasBoardFilter(exclude.Board) {
+		return "p.pip_diff"
+	}
+	return "p.pip_diff + 0"
+}
+
+// structureWalkColumns are the columns of position that idx_position_structure_walk
+// carries: a filter that reads no other is decided on the index alone.
+var structureWalkColumns = map[string]bool{
+	"tenant_id": true, "id": true, "occupancy_1": true, "point_mask_1": true,
+	"occupancy_2": true, "point_mask_2": true, "pip_1": true, "pip_2": true, "pip_diff": true,
+}
+
+var positionColumn = regexp.MustCompile(`\bp\.(\w+)`)
+
+// walksStructureIndex tells whether a structure filter is decided on
+// idx_position_structure_walk alone. Such a walk in id order never reads the
+// heap: at worst a pass over the index, never the fetch of each row of an
+// indexed band, which the planner's estimate (a mask is one row in two hundred
+// to it) would otherwise choose to sort.
+func walksStructureIndex(wc searchWhereClause, filter string) bool {
+	if !wc.structure || strings.Contains(filter, "SELECT") || readsAnalysis.MatchString(filter) {
+		return false
+	}
+	for _, m := range positionColumn.FindAllStringSubmatch(filter, -1) {
+		if !structureWalkColumns[m[1]] {
+			return false
+		}
+	}
+	return true
 }
 
 // afterID resumes a walk in id order.
