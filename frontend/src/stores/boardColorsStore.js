@@ -1,4 +1,4 @@
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import { GetBoardColors, SaveBoardColors } from '../../wailsjs/go/main/Config.js';
 import { logger } from '../utils/logger.js';
 
@@ -29,10 +29,12 @@ export const BOARD_COLOR_KEYS = /** @type {BoardColorKey[]} */ (Object.keys(DEFA
 
 export const boardColorsStore = writable({ ...DEFAULT_BOARD_COLORS });
 
-// Les clés dérivées que l'utilisateur a réglées : les autres suivent leur source et ne sont pas
-// enregistrées, pour qu'une palette jamais réglée reste telle qu'elle était écrite.
+// `pinned` : les clés dérivées que l'utilisateur a réglées, seules enregistrées. `themed` : ce que
+// la palette appliquée donne pour les autres ; sans réglage ni valeur de thème, une clé suit sa source.
 /** @type {Set<string>} */
 let pinned = new Set();
+/** @type {Record<string, string>} */
+let themed = {};
 
 /** @param {Record<string, string>} palette */
 function persistable(palette) {
@@ -44,6 +46,13 @@ function persistable(palette) {
 /** @param {Record<string, string>} palette */
 function save(palette) {
     SaveBoardColors(persistable(palette)).catch((err) => logger.error('Failed to save board colors:', err));
+}
+
+/** @param {Record<string, string>} palette */
+function resolveDerived(palette) {
+    for (const [key, from] of Object.entries(DERIVED_FROM)) {
+        if (!pinned.has(key)) palette[key] = themed[key] ?? palette[from];
+    }
 }
 
 // Keep only known keys and fall back to defaults for missing/empty values.
@@ -59,26 +68,22 @@ function sanitize(colors) {
             }
         }
     }
-    for (const [key, from] of Object.entries(DERIVED_FROM)) {
-        if (!given.has(key)) out[/** @type {BoardColorKey} */ (key)] = out[from];
-    }
-    // Une clé égale à sa source n'est pas un réglage : elle continue de la suivre.
-    pinned = new Set(
-        Object.entries(DERIVED_FROM)
-            .filter(([key, from]) => given.has(key) && out[/** @type {BoardColorKey} */ (key)] !== out[from])
-            .map(([key]) => key)
-    );
-    return out;
+    return { out, given };
 }
 
 // Load persisted colours at startup. Falls back to defaults on any error.
 export async function initBoardColors() {
     try {
         const persisted = await GetBoardColors();
-        boardColorsStore.set(sanitize(persisted));
+        const { out, given } = sanitize(persisted);
+        pinned = new Set(Object.keys(DERIVED_FROM).filter((key) => given.has(key)));
+        themed = {};
+        resolveDerived(out);
+        boardColorsStore.set(out);
     } catch (err) {
         logger.error('Failed to load board colors, using defaults:', err);
         pinned = new Set();
+        themed = {};
         boardColorsStore.set({ ...DEFAULT_BOARD_COLORS });
     }
 }
@@ -93,9 +98,7 @@ export function setBoardColor(key, value) {
     boardColorsStore.update((current) => {
         const next = { ...current, [key]: value };
         if (key in DERIVED_FROM) pinned.add(key);
-        for (const [derived, from] of Object.entries(DERIVED_FROM)) {
-            if (!pinned.has(derived)) /** @type {Record<string, string>} */ (next)[derived] = next[/** @type {BoardColorKey} */ (from)];
-        }
+        resolveDerived(next);
         save(next);
         return next;
     });
@@ -105,14 +108,23 @@ export function setBoardColor(key, value) {
 export function resetBoardColors() {
     const next = { ...DEFAULT_BOARD_COLORS };
     pinned = new Set();
+    themed = {};
     boardColorsStore.set(next);
     save(next);
 }
 
-// Applique et persiste la palette d'un thème ; l'onglet Couleurs garde le dernier mot (ADR-0038).
+// Applique la palette d'un thème ; une barre ou un contour réglés par l'utilisateur sont conservés,
+// et la valeur du thème pour les autres n'est jamais enregistrée. L'onglet Couleurs garde le dernier mot (ADR-0038).
 /** @param {BoardColorsInput} colors */
 export function applyBoardPalette(colors) {
-    const next = sanitize(colors);
-    boardColorsStore.set(next);
-    save(next);
+    const { out, given } = sanitize(colors);
+    const current = /** @type {Record<string, string>} */ (get(boardColorsStore));
+    themed = {};
+    for (const key of Object.keys(DERIVED_FROM)) {
+        if (given.has(key) && !pinned.has(key)) themed[key] = out[/** @type {BoardColorKey} */ (key)];
+        if (pinned.has(key)) out[/** @type {BoardColorKey} */ (key)] = current[key];
+    }
+    resolveDerived(out);
+    boardColorsStore.set(out);
+    save(out);
 }

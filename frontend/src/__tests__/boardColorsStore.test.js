@@ -120,14 +120,12 @@ describe('boardColorsStore', () => {
         expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('bar');
     });
 
-    test.each(['dark', 'night', 'contrast'])('le thème %s ne fige ni la barre ni le contour, avant comme après redémarrage', async (name) => {
-        const board = /** @type {any} */ (THEMES)[name]?.board ?? THEMES.light.board;
+    test.each(['dark', 'night', 'contrast'])("le thème %s ne fige ni la barre ni le contour, et rien n'en est enregistré", async (name) => {
+        const board = /** @type {any} */ (THEMES)[name].board;
         applyBoardPalette(board);
-        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('bar');
+        expect(get(boardColorsStore).bar).toBe(board.bar ?? board.background);
+        expect(get(boardColorsStore).outline).toBe(board.outline ?? board.border);
         setBoardColor('background', '#123456');
-        setBoardColor('border', '#654321');
-        expect(get(boardColorsStore).bar).toBe('#123456');
-        expect(get(boardColorsStore).outline).toBe('#654321');
         const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
         expect(Object.keys(saved)).not.toContain('bar');
         expect(Object.keys(saved)).not.toContain('outline');
@@ -135,5 +133,31 @@ describe('boardColorsStore', () => {
         await initBoardColors();
         setBoardColor('background', '#abcdef');
         expect(get(boardColorsStore).bar).toBe('#abcdef');
+    });
+
+    test("une valeur de thème pour la barre ou le contour n'est ni figée ni enregistrée, et ne survit pas au thème", () => {
+        const graphite = { ...DEFAULT_BOARD_COLORS, background: '#101010', border: '#16171a', bar: '#101010', outline: '#434549' };
+        const reference = { ...DEFAULT_BOARD_COLORS, background: '#f0f0f0', border: '#333333', bar: '#f0f0f0', outline: '#333333' };
+        applyBoardPalette(graphite);
+        expect(get(boardColorsStore).outline).toBe('#434549');
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('outline');
+        applyBoardPalette(reference);
+        expect(get(boardColorsStore).outline).toBe('#333333');
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('outline');
+        applyBoardPalette({ ...reference, border: '#444444', outline: '' });
+        expect(get(boardColorsStore).outline).toBe('#444444');
+    });
+
+    test("un contour réglé par l'utilisateur survit au changement de thème et à un redémarrage", async () => {
+        applyBoardPalette({ ...DEFAULT_BOARD_COLORS, border: '#16171a', outline: '#434549' });
+        setBoardColor('outline', '#ff0000');
+        applyBoardPalette({ ...DEFAULT_BOARD_COLORS, border: '#333333', outline: '#333333' });
+        expect(get(boardColorsStore).outline).toBe('#ff0000');
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(saved.outline).toBe('#ff0000');
+        GetBoardColors.mockResolvedValueOnce(saved);
+        await initBoardColors();
+        setBoardColor('border', '#222222');
+        expect(get(boardColorsStore).outline).toBe('#ff0000');
     });
 });
