@@ -373,9 +373,10 @@ sur une ligne d'écart positif remplit la jauge de l'écart à combler.
 L'onglet **Ventilations** montre les mêmes décisions en matrice structure ×
 écart de pips, colorée par l'écart, le PR en jeu ou le PR de la case.
 
-La référence de la base se calcule une fois sur toutes ses décisions, puis se
-garde dans la base comme un cache dérivé, jamais exporté ; elle se recalcule
-après un import.
+La référence de la base se calcule une fois sur toutes ses décisions, en fond :
+le panneau montre déjà les lignes du joueur, avec une barre de progression, et
+la commande ``stats categories`` l'attend. Elle se garde ensuite dans la base
+comme un cache dérivé, jamais exporté ; elle se recalcule après un import.
 
 .. _avant_apres_etude:
 
