@@ -33,11 +33,9 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   (2) « Opening » : progression immédiate + passes préalables supprimées — ouvrier sur
   `feat/import-doc-ouverture`, (3) lecture des pages en parallèle + `normalize` allégé, relevé
   identique octet pour octet sur les 18 livres. Mesures à lancer après la revue de la recherche.
-- **En revue** : `feat/recherche-aw-score-partie` (55160a066, worktree `../blunderDB-recherche-aw-score`) —
-  `awayGameCond` (`ml:17 aw:12` p95 646 → 84 ms ; `ml:11 aw<3` 11 → 27 ms accepté) ; option 2 décidée
-  par l'utilisateur : `Positions.Update` refuse (`ErrScoreOfPlayedPosition`) de changer les distances
-  d'une position jouée (échange des scores et Crawford → post-Crawford permis), message, i18n, doc.
-  Revue Opus en cours (tous les chemins d'écriture, orientation, exception BMAB), puis fusion.
+- **Recherche `aw` FUSIONNÉE** (14b2a613d) : `awayGameCond` + refus `ErrScoreOfPlayedPosition` ; la revue a
+  corrigé les parties au score initial ≥ longueur (BMAB match 18214), gardées. p95 non remesuré après ce
+  correctif ; recette mochy de #965 à rejouer côté gammonGo.
 - **Suite demandée** : fluidité, suivi et vitesse de l'import de document — commencer par mesurer
   (temps et mémoire par phase et par page sur un livre long), inventorier ce qui reste des
   propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
