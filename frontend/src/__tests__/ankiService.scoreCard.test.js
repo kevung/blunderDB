@@ -8,6 +8,7 @@
  * — a score card leaves the board exactly as the user left it, where showing
  * the previous card's position would be the very lie showCard exists to stop.
  */
+import { positionOf } from './helpers/fixtures.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -22,7 +23,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAnkiDeckRetention: vi.fn(() => Promise.resolve(null)),
     CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
     ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([].indexOf(id))),
+    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
     GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetLinkedAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
@@ -72,7 +73,7 @@ describe('a card that asks about a score', () => {
     });
 
     test('leaves the board alone when it is shown', async () => {
-        positionStore.set({ id: 99 });
+        positionStore.set(positionOf({ id: 99 }));
         await showCard(scoreCard('3:5'));
         expect(get(positionStore)).toEqual({ id: 99 });
         expect(get(currentPositionIndexStore)).toBe(-1);

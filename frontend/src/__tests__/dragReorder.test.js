@@ -24,7 +24,7 @@ afterEach(() => {
 // [i*ROW_HEIGHT, (i+1)*ROW_HEIGHT).
 const ROW_HEIGHT = 20;
 
-function layoutRows(/** @type {string[]} */ rows) {
+function layoutRows(/** @type {Element[]} */ rows) {
     rows.forEach((row, /** @type {number} */ i) => {
         row.getBoundingClientRect = () => ({
             top: i * ROW_HEIGHT,
@@ -32,7 +32,10 @@ function layoutRows(/** @type {string[]} */ rows) {
             left: 0,
             right: 100,
             height: ROW_HEIGHT,
-            width: 100
+            width: 100,
+            x: 0,
+            y: i * ROW_HEIGHT,
+            toJSON: () => ({})
         });
     });
 }

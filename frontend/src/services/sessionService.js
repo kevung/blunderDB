@@ -63,6 +63,7 @@ function starredToken(payload) {
     return `like${target}${order}*`;
 }
 
+/** @param {{ kind: string, payload?: Parameters<typeof starredToken>[0] } | null | undefined} origin */
 async function resolveOriginList(origin) {
     const starred = origin && origin.kind === 'search' && origin.payload ? starredToken(origin.payload) : '';
     if (starred) starredOnRestore ||= starred;

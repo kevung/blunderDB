@@ -110,7 +110,9 @@ describe('AnkiPanel', () => {
         ankiDeckStatsStore.set(spread);
         // Opening a counter refreshes the stats: they keep every counter non-zero, so each stays a link.
         vi.mocked(db.GetAnkiDeckStats).mockResolvedValue(spread);
-        onTestFinished(() => vi.mocked(db.GetAnkiDeckStats).mockResolvedValue({ newCount: 2, learningCount: 0, reviewCount: 1, totalCount: 3, dueCount: 2 }));
+        onTestFinished(() => {
+            vi.mocked(db.GetAnkiDeckStats).mockResolvedValue({ newCount: 2, learningCount: 0, reviewCount: 1, totalCount: 3, dueCount: 2 });
+        });
         const { container } = render(AnkiPanel);
         await settle();
 

@@ -6,6 +6,7 @@
  * service. The service is mocked so no Wails backend is needed.
  */
 
+import { lessonOf } from './helpers/fixtures.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
@@ -23,14 +24,14 @@ vi.mock('../services/lessonService.js', () => service);
 import LessonBar from '../components/LessonBar.svelte';
 import { lessonStore, lessonStepIndexStore, lessonDoneStore } from '../stores/lessonStore.js';
 
-const lesson = {
+const lesson = lessonOf({
     id: 1,
     name: 'Prime vs prime',
     steps: [
         { id: 10, title: 'Timing', text: 'Count the pips.', collectionId: 3, positionId: 0 },
         { id: 11, title: 'Escape', text: '', collectionId: 0, positionId: 7 }
     ]
-};
+});
 
 beforeEach(() => {
     lessonStore.set(null);

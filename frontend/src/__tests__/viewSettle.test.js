@@ -56,6 +56,7 @@ const SESSION = JSON.stringify({
         { id: 2, name: '#2', origin: { kind: 'search', payload: { searchText: 'b' } }, positionId: 2, positionIndex: 0 }
     ]
 });
+/** @type {Record<string, number>} */
 const BASE = { a: 10_000, b: 20_000 };
 /** @param {any} origin */
 const resolveList = async (origin) => {

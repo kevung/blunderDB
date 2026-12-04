@@ -120,7 +120,11 @@ const DYNAMIC_PREFIXES = [
     'training.opening.modes.'
 ];
 
-function sourceFiles(/** @type {string} */ dir) {
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
+function sourceFiles(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sourceFiles(full);
@@ -145,10 +149,10 @@ function isReferenced(/** @type {string} */ key) {
 }
 
 // Flatten a nested dictionary into a flat list of dotted leaf keys.
-function leafKeys(/** @type {Record<string, unknown>} */ dict, prefix = '', out = []) {
+function leafKeys(/** @type {Record<string, unknown>} */ dict, prefix = '', /** @type {string[]} */ out = []) {
     for (const [k, v] of Object.entries(dict)) {
         const nk = prefix ? `${prefix}.${k}` : k;
-        if (v && typeof v === 'object') leafKeys(v, nk, out);
+        if (v && typeof v === 'object') leafKeys(/** @type {Record<string, unknown>} */ (v), nk, out);
         else out.push(nk);
     }
     return out;

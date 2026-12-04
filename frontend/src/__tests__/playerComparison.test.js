@@ -22,7 +22,7 @@ function row(over = {}) {
     };
 }
 
-const lineOf = (lines, key) => lines.find((l) => l.key === key);
+const lineOf = (/** @type {{ key: string }[]} */ lines, /** @type {string} */ key) => lines.find((l) => l.key === key);
 
 describe('playerComparison — ce qui reçoit un verdict', () => {
     it('donne la ligne au plus petit PR', () => {

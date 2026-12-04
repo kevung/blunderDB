@@ -1,4 +1,3 @@
-import { must } from './helpers/must.js';
 import { librariesWrittenStore } from '../stores/groupActivityStore.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
@@ -21,7 +20,7 @@ const loadAllPositions = vi.fn();
 
 // The backend pipeline, played by the one-file mocks: same outcomes, one call.
 const ImportFiles = vi.fn(async (paths) => {
-    const summary = { succeeded: 0, skipped: 0, failed: 0, errors: [], hadMatches: false, lastPositionID: 0, cancelled: false };
+    const summary = { succeeded: 0, skipped: 0, failed: 0, errors: /** @type {{ file: string, message: string }[]} */ ([]), hadMatches: false, lastPositionID: 0, cancelled: false };
     for (const path of paths) {
         try {
             if (path.endsWith('.xgp')) {
@@ -33,7 +32,7 @@ const ImportFiles = vi.fn(async (paths) => {
             summary.succeeded++;
         } catch (error) {
             summary.failed++;
-            summary.errors.push({ file: path, message: must(error).message });
+            summary.errors.push({ file: path, message: error instanceof Error ? error.message : String(error) });
         }
     }
     return summary;
@@ -88,6 +87,7 @@ const { fileImportResultsStore, fileImportModeStore } = await import('../stores/
 // The rows the fake backend holds; the fake loadAllPositions hands them to the
 // store exactly like positionService.js does (and lands on the matches tab).
 /** @type {Array<{ id: number, xgid: string }>} */
+/** @type {{ id: number, xgid?: string }[]} */
 let rows = [];
 let nextID = 1;
 

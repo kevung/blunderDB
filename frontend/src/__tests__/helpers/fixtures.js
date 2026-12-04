@@ -25,3 +25,6 @@ export const originOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<PositionData>) => PositionData} */
 export const positionOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').domain.Lesson>) => import('../../../wailsjs/go/models').domain.Lesson} */
+export const lessonOf = partial;

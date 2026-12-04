@@ -96,7 +96,7 @@ describe('restoreSessionState', () => {
         expect(setStatusBarMessage).not.toHaveBeenCalled();
     });
 
-    const viewsOf = (view) => JSON.stringify({ nextViewId: 2, activeViewId: 1, views: [{ id: 1, name: '#1', positionIndex: 0, ...view }] });
+    const viewsOf = (/** @type {Record<string, unknown>} */ view) => JSON.stringify({ nextViewId: 2, activeViewId: 1, views: [{ id: 1, name: '#1', positionIndex: 0, ...view }] });
 
     test('session de recherche : la requête est rejouée, la position courante retrouvée par id', async () => {
         const payload = { searchText: 'p>10' };
