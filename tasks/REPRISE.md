@@ -1,3 +1,19 @@
+# Reprise — 2026-12-04 (après-midi) : programme avant la 0.64.0
+
+Décisions de l'utilisateur (2026-12-04) :
+- Mode « Sauf » : sa propre couleur, accordée à la case exclue du plateau → ouvrier `style/sauf-couleur`.
+- #1049 : NON (fermée, pas de journalisation des positions ré-étiquetées).
+- Recherche PostgreSQL lente : à traiter AVANT la 0.64.0, banc `ssh unger@192.168.1.18` (`~/bmab-banc`),
+  avec la remesure de `aw` → ouvrier `perf/recherche-pg`.
+- Import de document AVANT la release : fin de lecture visible et plus rapide (`readNumbers`) + reste
+  de `ERGONOMIE-2026-12.md` → ouvrier `feat/import-doc-fin-ergonomie`.
+- Hygiène des types : résorber au maximum les ~1070 erreurs svelte-check → lot par zone, après
+  `fix/ci-main-vert` (CI de main rouge : commentaires, budget de types, 4 e2e).
+- #1039 : maquette C présentée (`../blunderDB-stats-maquette-c/tasks/stats-plans-de-jeu/maquette-c/`),
+  11 décisions de `DECISIONS.md` attendues de l'utilisateur.
+
+---
+
 # Reprise — 2026-12-04 (nuit) : passage des panneaux aux thèmes
 
 Planche Composants validée par l'utilisateur le 2026-12-03 (boutons en lavis, plus de halo
