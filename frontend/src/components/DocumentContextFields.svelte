@@ -142,10 +142,6 @@
         gap: 4px;
         white-space: nowrap;
     }
-    select,
-    input {
-        font: inherit;
-    }
     .away {
         width: 3.2em;
     }

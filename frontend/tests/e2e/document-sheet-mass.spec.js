@@ -21,7 +21,7 @@ const sheet = Array.from({ length: N }, (_, i) => ({
 const summary = { title: 'Livre', entries: N, sure: 0, toVerify: N, uncertain: 0, complete: 0, defaults: null };
 const review = { items: [], refused: sheet.map((e) => e.rank), fallbackRanks: [] };
 
-test('Ctrl+A puis V juge la liste filtrée en une écriture ; la grille montre douze paires', async ({ page }) => {
+test('la barre de masse corrige les dés de la sélection et la valide ; Ctrl+A puis V juge ; Par champ pose un contexte sur une plage', async ({ page }) => {
     await installWailsMock(
         page,
         openLibraryMock({
@@ -35,7 +35,8 @@ test('Ctrl+A puis V juge la liste filtrée en une écriture ; la grille montre d
                 SaveDocumentReleve: '/tmp/livre.pdf.releve.json',
                 DocumentDiagramImage: '',
                 ParsePositionText: { position: positionA },
-                SetDocumentVerdicts: '{"r":2}'
+                SetDocumentVerdicts: '{"r":2}',
+                SetDocumentContext: '{"r":5}'
             }
         })
     );
@@ -45,14 +46,28 @@ test('Ctrl+A puis V juge la liste filtrée en une écriture ; la grille montre d
     await page.locator('.command-input').fill('import_document');
     await page.keyboard.press('Enter');
 
-    await expect(page.getByTestId('document-sheet-index')).toHaveText('1 / 30 · p. 1');
+    await expect(page.getByTestId('document-sheet-index')).toHaveText('p. 1 · 1 / 30');
     await expect(page.getByTestId('document-sheet-cell-30')).toHaveCount(1);
     // Une cause de doute filtre : les dés seuls.
     await page.getByTestId('document-sheet-cause-dice').click();
-    await expect(page.getByTestId('document-sheet-index')).toHaveText('1 / 15 · p. 1');
+    await expect(page.getByTestId('document-sheet-index')).toHaveText('p. 1 · 1 / 15');
     await page.getByTestId('document-sheet').focus();
     await page.keyboard.press('Control+a');
     await expect(page.getByTestId('document-sheet-selection')).toContainText('15');
+    // La barre de masse : des dés posés sur les quinze, validées en une écriture.
+    await page.getByTestId('document-sheet-mass-fields-die1').selectOption('6');
+    await page.getByTestId('document-sheet-mass-fields-die2').selectOption('3');
+    await expect(page.getByTestId('document-sheet-mass-verify')).toContainText('Apply');
+    await page.getByTestId('document-sheet-mass-verify').click();
+    await expect.poll(async () => (await getWailsCalls(page, 'SetDocumentContext')).length).toBe(1);
+    const [ctx] = await getWailsCalls(page, 'SetDocumentContext');
+    expect(ctx.args[2]).toHaveLength(15);
+    expect(ctx.args[5]).toEqual({ dice: '63' });
+    expect(ctx.args[6]).toBe(true);
+    await expect(page.getByTestId('document-sheet-selection')).toHaveCount(0);
+
+    await page.getByTestId('document-sheet').focus();
+    await page.keyboard.press('Control+a');
     await page.keyboard.press('v');
     await expect.poll(async () => (await getWailsCalls(page, 'SetDocumentVerdicts')).length).toBe(1);
     const [call] = await getWailsCalls(page, 'SetDocumentVerdicts');
@@ -66,4 +81,17 @@ test('Ctrl+A puis V juge la liste filtrée en une écriture ; la grille montre d
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('document-sheet-grid')).toHaveCount(0);
     await expect(page.getByTestId('document-sheet')).toBeVisible();
+
+    // Par champ : une ligne par entrée douteuse sur les dés, et le contexte d'une plage de pages.
+    await page.getByTestId('document-sheet-view-field').click();
+    await expect(page.getByTestId('document-sheet-band')).toBeVisible();
+    await expect(page.getByTestId('document-sheet-band-rows').locator('.sheet-band-row')).toHaveCount(15);
+    await page.getByTestId('document-sheet-range-fields-score').selectOption('money');
+    await page.getByTestId('document-sheet-range-apply').click();
+    await expect.poll(async () => (await getWailsCalls(page, 'SetDocumentContext')).length).toBe(2);
+    const range = (await getWailsCalls(page, 'SetDocumentContext'))[1].args;
+    expect(range[2]).toEqual([]);
+    expect(range[3]).toBe(1);
+    expect(range[5]).toEqual({ score: '0:0:0:0' });
+    expect(range[6]).toBe(false);
 });

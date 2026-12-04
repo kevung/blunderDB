@@ -330,7 +330,7 @@
         display: flex;
         align-items: center;
         gap: var(--space-3, 12px);
-        margin-bottom: var(--space-2);
+        margin-bottom: var(--space-1);
     }
     .doc-head-title {
         flex: 1;
@@ -370,7 +370,7 @@
     }
     .doc-steps li.current {
         background: var(--color-primary);
-        color: var(--color-on-primary, #fff);
+        color: var(--color-on-primary);
         font-weight: 600;
     }
     .doc-defaults {

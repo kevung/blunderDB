@@ -611,8 +611,12 @@
                         {$t('documentImport.sheet.goToPage')}
                         <input type="number" min="1" max={lastPage} data-testid="document-sheet-page" onkeydown={pageKey} />
                     </label>
-                    <button type="button" data-testid="document-sheet-sample-open" disabled={busy || family.length === 0} onclick={openSample}
-                        >{$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })} <kbd>S</kbd></button
+                    <button
+                        type="button"
+                        data-testid="document-sheet-sample-open"
+                        title={$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })}
+                        disabled={busy || family.length === 0}
+                        onclick={openSample}>{$t('documentImport.sheet.sampleShort')} <kbd>S</kbd></button
                     >
                 {/if}
             </div>
@@ -654,7 +658,7 @@
                                 >
                             {/each}
                         </div>
-                        <div class="sheet-band-rows">
+                        <div class="sheet-band-rows" data-testid="document-sheet-band-rows">
                             {#each bandRows as e (e.rank)}
                                 <div class="sheet-band-row" class:done={e.verified} data-testid="document-sheet-band-row-{e.rank}">
                                     <button type="button" class="sheet-link" onclick={() => ((view = 'one'), showSheetEntry(e.rank))}>{e.reference}</button>
@@ -789,9 +793,9 @@
                         >{$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd></button
                     >
                     <span class="sheet-grow"></span>
-                    <label>
+                    <label title={$t('documentImport.sheet.advanceAfter')}>
                         <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
-                        {$t('documentImport.sheet.advanceAfter')}
+                        {$t('documentImport.sheet.advanceShort')}
                     </label>
                 </div>
             {/if}
@@ -863,7 +867,7 @@
         min-height: 0;
     }
     .sheet-list {
-        flex: 0 0 220px;
+        flex: 0 0 150px;
         overflow-y: auto;
         border-right: 1px solid var(--color-border);
         padding-right: var(--space-1);
@@ -905,7 +909,7 @@
         gap: var(--space-2);
     }
     .sheet-jump input {
-        width: 5em;
+        width: 4em;
     }
     .sheet-index {
         color: var(--color-text-muted);
@@ -956,15 +960,21 @@
         min-height: 0;
         container-type: size;
         overflow: hidden;
-        border: 2px solid transparent;
-        border-radius: 6px;
-        box-sizing: border-box;
     }
-    .sheet-read.doubt .sheet-editor {
-        border-color: var(--color-warning, var(--color-danger));
+    .sheet-editor :global(.surface) {
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+        border-radius: 4px;
+        width: fit-content;
     }
-    .sheet-read.dirty .sheet-editor {
-        border-color: var(--color-primary);
+    .sheet-read.doubt .sheet-editor :global(.surface) {
+        outline-color: var(--color-warning, var(--color-danger));
+    }
+    .sheet-read.dirty .sheet-editor :global(.surface) {
+        outline-color: var(--color-primary);
+    }
+    .sheet-fields :global(select) {
+        max-width: 9em;
     }
     .sheet-read.rejected {
         opacity: 0.35;

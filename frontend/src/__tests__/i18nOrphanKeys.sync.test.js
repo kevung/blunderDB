@@ -48,6 +48,8 @@ const DYNAMIC_PREFIXES = [
     'documentImport.sheet.filter.',
     // DocumentVerifySheet: `documentImport.sheet.owner.${owner}`
     'documentImport.sheet.owner.',
+    // DocumentVerifySheet: `documentImport.group.${group}`
+    'documentImport.group.',
     'status.captureField.', // services/captureService.js: the field name Go's capture reading sends
     'keyNames.', // utils/keyNames.js: t(`keyNames.${key}`)
     'sync.error.', // services/syncService.js: the kind of failure Go reports

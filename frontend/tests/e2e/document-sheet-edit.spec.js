@@ -47,40 +47,37 @@ async function openSheet(page, more = {}) {
     await expect(page.getByTestId('document-sheet-reference')).toHaveText('p. 2, Problem 1');
 }
 
-test('Échap annule la correction, où que soit le focus, sans fermer l’assistant', async ({ page }) => {
-    await openSheet(page);
-    await page.getByTestId('document-sheet-edit').click();
-    await expect(page.getByTestId('document-sheet-xgid')).toBeFocused();
-    await page.getByTestId('position-editor-surface').click({ position: { x: 5, y: 5 } });
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('document-sheet-editor')).toHaveCount(0);
-    await expect(page.getByTestId('document-sheet-board')).toBeVisible();
-    // Hors correction, Échap ferme l'assistant comme toute modale.
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('document-sheet')).toHaveCount(0);
-});
+// Le point 1 du camp du bas (deux pions), sous l'orientation 'right' : en bas à droite du
+// damier. Coordonnées du dessin 360 × 263.
+async function onPointOne(page) {
+    const box = await page.getByTestId('position-editor-surface').boundingBox();
+    return { x: box.x + (box.width * 305) / 360, y: box.y + (box.height * 235) / 263 };
+}
 
-test('un clic sur le plateau corrige la position, Entrée l’écrit', async ({ page }) => {
+test('la position lue s’édite sur place : clic droit −1, clic +1, molette ; Valider écrit', async ({ page }) => {
     await openSheet(page);
-    await page.keyboard.press('e');
+    await expect(page.getByTestId('document-sheet-edit')).toHaveCount(0);
     await expect(page.getByTestId('position-editor-count-0')).toContainText('15');
-    const surface = page.getByTestId('position-editor-surface');
-    const box = await surface.boundingBox();
-    // Le point 1 du camp du bas (deux pions), sous l'orientation 'right' : en bas à droite du
-    // damier ; un clic sur son premier pion n'en laisse qu'un. Coordonnées du dessin 360 × 263.
-    const before = await page.getByTestId('document-sheet-xgid').inputValue();
-    await page.mouse.click(box.x + (box.width * 305) / 360, box.y + (box.height * 235) / 263);
-    await expect(page.getByTestId('document-sheet-xgid')).not.toHaveValue(before);
+    const at = await onPointOne(page);
+    await page.mouse.click(at.x, at.y, { button: 'right' });
     await expect(page.getByTestId('position-editor-count-0')).toContainText('14');
     await expect(page.getByTestId('position-editor-count-0')).toContainText('1 OFF');
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('document-sheet-editor')).toHaveCount(0);
-    await expect(page.getByTestId('document-sheet')).toBeVisible();
-    const calls = await getWailsCalls(page, 'VerifyDocumentEntry');
-    expect(calls).toHaveLength(1);
-    expect(calls[0].args.slice(2, 4)).toEqual([1, true]);
-    expect(calls[0].args[4]).toMatch(/^XGID=/);
-    expect(calls[0].args[4]).not.toBe(before);
+    await expect(page.getByTestId('document-sheet-board')).toHaveClass(/dirty/);
+    await page.mouse.click(at.x, at.y);
+    await expect(page.getByTestId('position-editor-count-0')).toContainText('15');
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(0, 100);
+    await expect(page.getByTestId('position-editor-count-0')).toContainText('14');
+    await page.getByTestId('document-sheet-verify').click();
+    await expect.poll(async () => (await getWailsCalls(page, 'VerifyDocumentEntry')).length).toBe(1);
+    const [call] = await getWailsCalls(page, 'VerifyDocumentEntry');
+    expect(call.args.slice(2, 4)).toEqual([1, true]);
+    expect(call.args[4]).toMatch(/^XGID=/);
+    expect(call.args[4]).not.toBe('XGID=p1');
+    // Hors sélection, Échap ferme l'assistant comme toute modale.
+    await page.getByTestId('document-sheet').focus();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('document-sheet')).toHaveCount(0);
 });
 
 test('une correction devenue règle se rejoue sur sa famille en un geste, que Ctrl+Z défait', async ({ page }) => {
@@ -89,9 +86,9 @@ test('une correction devenue règle se rejoue sur sa famille en un geste, que Ct
         { rank: 9, from: 'b', to: 'B', fields: ['point 6'] }
     ];
     await openSheet(page, { ProposeDocumentReplay: { rank: 1, rules: [{ field: 'point' }], family: 3, changes }, ApplyDocumentReplay: '{"r":4}' });
-    await page.keyboard.press('e');
-    await expect(page.getByTestId('document-sheet-xgid')).toBeFocused();
-    await page.keyboard.press('Enter');
+    const at = await onPointOne(page);
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    await page.getByTestId('document-sheet-verify').click();
     await expect(page.getByTestId('document-sheet-replay')).toContainText('2');
     await expect(page.getByTestId('document-sheet-replay')).toContainText('3');
     const [proposed] = await getWailsCalls(page, 'ProposeDocumentReplay');
@@ -114,9 +111,9 @@ test('une correction devenue règle se rejoue sur sa famille en un geste, que Ct
 
 test('une correction sans cause identifiée ne propose rien', async ({ page }) => {
     await openSheet(page, { ProposeDocumentReplay: { rank: 1, rules: [], family: 0, changes: [] } });
-    await page.keyboard.press('e');
-    await expect(page.getByTestId('document-sheet-xgid')).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('document-sheet-editor')).toHaveCount(0);
+    const at = await onPointOne(page);
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    await page.getByTestId('document-sheet-verify').click();
+    await expect.poll(async () => (await getWailsCalls(page, 'VerifyDocumentEntry')).length).toBe(1);
     await expect(page.getByTestId('document-sheet-replay')).toHaveCount(0);
 });

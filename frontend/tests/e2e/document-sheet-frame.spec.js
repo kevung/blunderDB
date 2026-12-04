@@ -82,8 +82,11 @@ for (const size of [
         const read = await page.getByTestId('document-sheet-board').boundingBox();
         expect(origin.x + origin.width).toBeLessThanOrEqual(read.x + 1);
         expect(Math.abs(origin.y - read.y)).toBeLessThan(60);
+        // La position lue reste utilisable : un plateau d'au moins 200 px de large.
+        const board = await page.getByTestId('position-editor-surface').boundingBox();
+        expect(board.width).toBeGreaterThanOrEqual(200);
         // Les boutons du pied restent dans la fenêtre.
-        const run = await page.getByTestId('document-import-run').boundingBox();
+        const run = await page.getByTestId('document-import-next').boundingBox();
         expect(run.y + run.height).toBeLessThanOrEqual(size.height);
     });
 }

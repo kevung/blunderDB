@@ -170,9 +170,6 @@
         gap: 2px;
         margin-bottom: var(--space-3, 12px);
     }
-    .field input {
-        font: inherit;
-    }
     .total {
         display: flex;
         flex-direction: column;
