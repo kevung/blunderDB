@@ -6,13 +6,18 @@
     import { formatDate } from '../utils/matchTable.js';
     import { GetAllMatches, GetAllTournaments } from '../../wailsjs/go/database/Database.js';
 
+    /** @type {{ visible?: boolean, matchIDsSelected?: number[], tournamentIDsSelected?: number[], onApply: (matchIDs: number[], tournamentIDs: number[]) => void, onCancel: () => void }} */
     let { visible = false, matchIDsSelected = [], tournamentIDsSelected = [], onApply, onCancel } = $props();
 
+    /** @type {import('../../wailsjs/go/models').domain.Match[]} */
     let matches = $state([]);
+    /** @type {import('../../wailsjs/go/models').domain.Tournament[]} */
     let tournaments = $state([]);
     let matchFilterText = $state('');
     let tournamentFilterText = $state('');
+    /** @type {number[]} */
     let localMatchIDs = $state([]);
+    /** @type {number[]} */
     let localTournamentIDs = $state([]);
 
     // Fetch a fresh match/tournament list on every open, pruning any

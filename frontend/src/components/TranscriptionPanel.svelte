@@ -124,7 +124,7 @@
     /**
      * Une commande de la machine à touches, ou celle d'un coup posé par ses pas.
      *
-     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean}} PanelCommand
+     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean}} PanelCommand
      */
     /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
 

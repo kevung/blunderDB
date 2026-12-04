@@ -104,11 +104,11 @@
     import { initOutsideWrites, stopOutsideWrites } from './services/outsideWritesService.js';
     import { initTheme } from './stores/themeStore.js';
 
-    /** @type {HTMLElement | undefined} */
+    /** @type {HTMLElement} */
     let mainArea;
     // The Direction view (and everything under direction/) is a separate chunk,
     // fetched the first time the Tournoi tab shows it; the board stays up meanwhile.
-    let DirectionViewComponent = $state(null);
+    let DirectionViewComponent = $state(/** @type {import('svelte').Component<Record<string, never>> | null} */ (null));
     $effect(() => {
         if ($directionPageShownStore && !DirectionViewComponent) {
             import('./components/direction/DirectionView.svelte')
@@ -254,11 +254,11 @@
     // ── UI event handlers ──────────────────────────────────────────
 
     // Resize-handle drag (utils/resizeHandle.js).
-    function setPanelSize(/** @type {number} */ size, side) {
+    function setPanelSize(/** @type {number} */ size, /** @type {boolean} */ side) {
         if (side) panelWidth = size;
         else panelHeight = size;
     }
-    function savePanelSize(/** @type {number} */ size, side) {
+    function savePanelSize(/** @type {number} */ size, /** @type {boolean} */ side) {
         if (side) savePanelWidth(size);
         else rememberPanelHeight(size);
     }
@@ -269,7 +269,7 @@
     function handleWheel(/** @type {WheelEvent} */ event) {
         if ($isAnyModalOpen || $statusBarModeStore === 'EDIT' || $statusBarModeStore === 'EVAL' || $duelHoldsBoardStore) return;
         // La page Direction remplace le plateau dans la même zone : la molette y défile.
-        if (!isOnBoard(event.target)) return;
+        if (!isOnBoard(/** @type {Element | null} */ (event.target))) return;
         // En TRANSCRIBE, la molette au-dessus du plateau parcourt les candidats (ADR-0048
         // décision 11) au lieu de changer de position, contre laquelle le panneau se battrait.
         if ($statusBarModeStore === 'TRANSCRIBE') {
@@ -319,7 +319,7 @@
     // `train` ouvre l'onglet Entraînement ; `train <exercice>` l'ouvre ET démarre (alias dans
     // `exerciseForCommand`). La commande lit la MÊME source mémorisée que le lanceur (ADR-0041
     // règle 2) : le manuel promet la mémoire sans réserve.
-    async function startTrainingCommand(drill) {
+    async function startTrainingCommand(/** @type {string | undefined} */ drill) {
         const wanted = String(drill || '').trim();
         if (!wanted) {
             // Ouvrir, jamais refermer (`cmd_mode.rst` dit « Ouvre »).
@@ -505,7 +505,12 @@
 
 <svelte:window bind:innerHeight={windowHeight} bind:innerWidth={windowWidth} />
 
-<main class="main-container" class:td-fullscreen={$directionFullscreenStore} bind:this={mainArea} use:fileDrop={{ onDrop: handleFileDrop, onOverlayChange: (visible) => (showDropOverlay = visible) }}>
+<main
+    class="main-container"
+    class:td-fullscreen={$directionFullscreenStore}
+    bind:this={mainArea}
+    use:fileDrop={{ onDrop: handleFileDrop, onOverlayChange: (/** @type {boolean} */ visible) => (showDropOverlay = visible) }}
+>
     {#if showDropOverlay}
         <div class="drop-overlay" transition:fade={{ duration: 150 }}>
             <div class="drop-overlay-content">
@@ -582,7 +587,7 @@
 
     <CommandPalette />
 
-    <div class="chrome"><StatusBar onCommand={(cmd) => processCommand(cmd)} /></div>
+    <div class="chrome"><StatusBar onCommand={(/** @type {string} */ cmd) => processCommand(cmd)} /></div>
 
     <DirectionFullscreenToggle />
 

@@ -117,7 +117,7 @@
     function addPhase() {
         if (!config) return;
         const last = config.phases[config.phases.length - 1];
-        config.phases = [...config.phases, { kind: 'bracket', length: last?.length || 7 }];
+        config.phases = [...config.phases, /** @type {PhaseConfig} */ ({ kind: 'bracket', length: last?.length || 7 })];
     }
 
     /** @param {number} i */

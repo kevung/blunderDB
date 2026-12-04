@@ -277,7 +277,13 @@
 
         <!-- Provenance: which engine analysed the decisions, and how deep -->
         <label class="fb-label" for="fb-engine">{$t('stats.engineLabel')}</label>
-        <select id="fb-engine" class="fb-select" title={$t('stats.engineHint')} value={filter.analysisEngine} onchange={(e) => apply({ analysisEngine: e.target.value })}>
+        <select
+            id="fb-engine"
+            class="fb-select"
+            title={$t('stats.engineHint')}
+            value={filter.analysisEngine}
+            onchange={(e) => apply({ analysisEngine: /** @type {HTMLSelectElement} */ (e.target).value })}
+        >
             <option value="">{$t('stats.engineAny')}</option>
             {#each engineOptions as eng (eng)}
                 <option value={eng} title={eng}>{ENGINE_NAMES[eng] ?? eng}</option>
@@ -291,7 +297,7 @@
             min="0"
             value={filter.minAnalysisDepth}
             title={$t('stats.minDepthHint')}
-            onchange={(e) => apply({ minAnalysisDepth: Math.max(0, Number(e.target.value) || 0) })}
+            onchange={(e) => apply({ minAnalysisDepth: Math.max(0, Number(/** @type {HTMLInputElement} */ (e.target).value) || 0) })}
         />
 
         <!-- Reset -->

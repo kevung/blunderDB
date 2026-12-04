@@ -490,7 +490,7 @@
 
     /** @type {(m: string, w: string, a: number, b: number, note: string) => Promise<boolean>} */
     const onResult = (m, w, a, b, note) => act(() => enterResult(m, w, a, b, note), 'direction.result.error');
-    /** @type {(m: string, w: string, note: string) => Promise<boolean>} */
+    /** @type {(m: string, w: string, note: string, cell?: unknown, withdrawLoser?: string) => Promise<boolean>} */
     const onForfeit = async (/** @type {string} */ m, /** @type {string} */ w, /** @type {string} */ note, /** @type {unknown} */ _cell, /** @type {string | undefined} */ withdrawLoser) =>
         act(async () => {
             if ((await enterForfeit(m, w, note)) === null) return null;

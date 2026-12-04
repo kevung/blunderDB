@@ -198,7 +198,7 @@
             // Une paire garde ses personnes ; seule sa cote d'entrée se corrige ici.
             await onUpdatePair(
                 editing.id,
-                members.map((m) => ({ name: m.name, club: m.club || '', rating: m.rating || 0 })),
+                members.map((/** @type {{ name: string, club?: string, rating?: number }} */ m) => ({ name: m.name, club: m.club || '', rating: m.rating || 0 })),
                 num(editing.rating)
             );
             editing = null;

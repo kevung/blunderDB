@@ -7,6 +7,7 @@
     // table than the library's current one, left out of the statistics. Read
     // each time the analysis changes; nothing is written.
     let { positionId = 0, analysis = null } = $props();
+    /** @type {import('../../wailsjs/go/models').mets.Status | null} */
     let status = $state(null);
 
     $effect(() => {
