@@ -50,40 +50,57 @@ type AnalyzeOptions struct {
 	// style; the structure reader reads under it and the Relevé keeps it.
 	// The glyph reader, which learns no style, does not use it.
 	Calibration *Calibration `json:"calibration,omitempty"`
-	// Progress, when set, receives the pages read so far after each page
-	// (never decreasing, the last one always delivered); wrap it with
+	// Progress, when set, receives the pages done so far after each page,
+	// from the moment the document is open: first the pages examined
+	// (Stage StageExamine), then the pages read (never decreasing within a
+	// stage, the last one of each always delivered); wrap it with
 	// ThrottledProgress to bound its rate.
 	Progress func(Progress) `json:"-"`
 }
 
 // Progress is how far a reading has gone: Page of Pages done, Diagrams found
-// so far.
+// so far, in Stage.
 type Progress struct {
-	Page     int `json:"page"`
-	Pages    int `json:"pages"`
-	Diagrams int `json:"diagrams"`
+	// Stage is StageExamine while every page's drawing is examined for a
+	// board font, before a scanned book's pages are read; "" while they are
+	// read.
+	Stage    string `json:"stage,omitempty"`
+	Page     int    `json:"page"`
+	Pages    int    `json:"pages"`
+	Diagrams int    `json:"diagrams"`
 }
 
+// StageExamine is the stage in which the drawing of every page is examined
+// for diagrams drawn with a board font. A document drawn with one is read
+// in the same pass; a scanned book is read afterwards, from its first page.
+const StageExamine = "examine"
+
 // ThrottledProgress wraps f so that it is called at most once per interval,
-// except for the final report (Page == Pages), which is always delivered.
+// except for the first report of a stage and the final one of a stage
+// (Page == Pages), which are always delivered.
 func ThrottledProgress(f func(Progress), interval time.Duration) func(Progress) {
 	if f == nil {
 		return nil
 	}
 	var last time.Time
+	stage := ""
 	return func(p Progress) {
 		now := time.Now()
-		if p.Page < p.Pages && !last.IsZero() && now.Sub(last) < interval {
+		if p.Page < p.Pages && !last.IsZero() && p.Stage == stage && now.Sub(last) < interval {
 			return
 		}
-		last = now
+		last, stage = now, p.Stage
 		f(p)
 	}
 }
 
 func (o AnalyzeOptions) report(page, pages, diagrams int) {
+	o.reportStage("", page, pages, diagrams)
+}
+
+func (o AnalyzeOptions) reportStage(stage string, page, pages, diagrams int) {
 	if o.Progress != nil {
-		o.Progress(Progress{Page: page, Pages: pages, Diagrams: diagrams})
+		o.Progress(Progress{Stage: stage, Page: page, Pages: pages, Diagrams: diagrams})
 	}
 }
 
@@ -112,7 +129,9 @@ func AnalyzePDFFile(path string, opts AnalyzeOptions) (*Releve, error) {
 	}
 	defer func() { _ = f.Close() }()
 	limit := pdf.DefaultLimits.MaxFileSize
-	data, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
+	// The fingerprint is taken as the bytes come in: the file is read once.
+	h := sha256.New()
+	data, err := io.ReadAll(io.TeeReader(io.LimitReader(f, int64(limit)+1), h))
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +141,9 @@ func AnalyzePDFFile(path string, opts AnalyzeOptions) (*Releve, error) {
 	if opts.FileName == "" {
 		opts.FileName = path
 	}
-	return AnalyzePDF(data, opts)
+	var sum [sha256.Size]byte
+	h.Sum(sum[:0])
+	return analyzePDF(data, sum, opts)
 }
 
 // AnalyzePDF reads every diagram a PDF draws with eXtreme Gammon's board
@@ -138,11 +159,18 @@ func AnalyzePDFFile(path string, opts AnalyzeOptions) (*Releve, error) {
 // on; otherwise it is to-verify, or uncertain when the diagram is malformed,
 // with each doubt named.
 func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
+	return analyzePDF(data, sha256.Sum256(data), opts)
+}
+
+// analyzePDF is AnalyzePDF given the SHA-256 of data.
+func analyzePDF(data []byte, sum [sha256.Size]byte, opts AnalyzeOptions) (*Releve, error) {
 	rd, err := pdf.Open(data, pdf.DefaultLimits)
 	if err != nil {
 		return nil, fmt.Errorf("document: %w", err)
 	}
-	sum := sha256.Sum256(data)
+	// The window has something to show as soon as the document is open:
+	// examining a long book's pages takes seconds before its first is read.
+	opts.reportStage(StageExamine, 0, rd.NumPages(), 0)
 	title, author := rd.Info()
 	if t := strings.TrimSpace(opts.Title); t != "" {
 		title = t
@@ -214,11 +242,13 @@ func AnalyzePDF(data []byte, opts AnalyzeOptions) (*Releve, error) {
 			e.Chapter = chapterOf(outline, n)
 			r.Entries = append(r.Entries, e)
 		}
-		// A scanned book has no entry here: its progress is the structure
-		// reader's, so as not to count its pages twice.
+		// Until a board font shows, the pages are only examined: a scanned
+		// book's reading, the structure reader's, counts them again.
+		stage := StageExamine
 		if boardFont || len(r.Entries) > 0 {
-			opts.report(n, rd.NumPages(), len(r.Entries))
+			stage = ""
 		}
+		opts.reportStage(stage, n, rd.NumPages(), len(r.Entries))
 	}
 	if len(r.Entries) == 0 && !boardFont {
 		return analyzeScans(rd, r, opts, outline)

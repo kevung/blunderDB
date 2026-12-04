@@ -181,6 +181,12 @@ describe('the assistant, mounted', () => {
         const started = startDocumentImport();
         await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('opening'));
         expect(get(activeModal)).toBe(MODAL.DOCUMENT_IMPORT);
+        // As soon as the document is open, its pages are counted while they are examined.
+        events['document-analyze:progress']({ stage: 'examine', page: 0, pages: 14, diagrams: 0 });
+        await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('examining'));
+        events['document-analyze:progress']({ stage: 'examine', page: 14, pages: 14, diagrams: 0 });
+        await waitFor(() => expect(getByTestId('document-import-progress').textContent).toContain('14 / 14'));
+        expect(getByTestId('document-import-reading').dataset.stage).toBe('examining');
         events['document-analyze:progress']({ page: 3, pages: 14, diagrams: 2 });
         await waitFor(() => expect(getByTestId('document-import-reading').dataset.stage).toBe('reading'));
         events['document-analyze:progress']({ page: 14, pages: 14, diagrams: 20 });

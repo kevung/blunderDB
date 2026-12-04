@@ -3951,6 +3951,7 @@
         "title": "Импорт документа",
         "progress": "страница {page} / {pages} · диаграмм: {diagrams}",
         "progressPictures": "изображение {page} / {pages} · диаграмм: {diagrams}",
+        "progressExamined": "просмотрено страниц: {page} / {pages}",
         "eta": "осталось {eta}",
         "cancelled": "Чтение отменено.",
         "importCancelled": "Импорт отменён.",
@@ -4025,9 +4026,10 @@
         "left": "Осталось проверить: {n}",
         "importedLeft": "Осталось проверить: {left}; отклонено: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "Открытие документа…",
+            "examining": "Просмотр документа…",
             "reading": "Чтение документа…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Сборка Relevé…"
         },
         "openCollection": "Open the collection"
     }

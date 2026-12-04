@@ -190,7 +190,11 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 	// A script's standard error stays quiet: the progress shows on a terminal only.
 	if st, err := os.Stderr.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
 		opts.Progress = document.ThrottledProgress(func(p document.Progress) {
-			fmt.Fprintf(os.Stderr, "\rpage %d/%d, %d diagrams\033[K", p.Page, p.Pages, p.Diagrams)
+			if p.Stage == document.StageExamine {
+				fmt.Fprintf(os.Stderr, "\rexamining page %d/%d\033[K", p.Page, p.Pages)
+			} else {
+				fmt.Fprintf(os.Stderr, "\rpage %d/%d, %d diagrams\033[K", p.Page, p.Pages, p.Diagrams)
+			}
 			if p.Page == p.Pages {
 				fmt.Fprintln(os.Stderr)
 			}

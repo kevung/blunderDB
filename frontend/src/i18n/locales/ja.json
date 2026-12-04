@@ -3951,6 +3951,7 @@
         "title": "文書を取り込む",
         "progress": "{page} / {pages} ページ · 図 {diagrams} 件",
         "progressPictures": "画像 {page} / {pages} · 図 {diagrams} 件",
+        "progressExamined": "{page} / {pages} ページを確認済み",
         "eta": "残り {eta}",
         "cancelled": "読み取りを中止しました。",
         "importCancelled": "読み込みを中止しました。",
@@ -4025,9 +4026,10 @@
         "left": "未確認: {n}",
         "importedLeft": "未確認: {left}、却下: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "文書を開いています…",
+            "examining": "文書を調べています…",
             "reading": "文書を読み取っています…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Relevé をまとめています…"
         },
         "openCollection": "Open the collection"
     }

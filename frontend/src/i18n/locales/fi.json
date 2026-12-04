@@ -3951,6 +3951,7 @@
         "title": "Tuo asiakirja",
         "progress": "sivu {page} / {pages} · {diagrams} kaaviota",
         "progressPictures": "kuva {page} / {pages} · {diagrams} kaaviota",
+        "progressExamined": "sivu {page} / {pages} tutkittu",
         "eta": "{eta} jäljellä",
         "cancelled": "Lukeminen peruttu.",
         "importCancelled": "Tuonti peruttu.",
@@ -4025,9 +4026,10 @@
         "left": "Tarkistettavana: {n}",
         "importedLeft": "Tarkistettavana: {left}; hylätty: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "Avataan asiakirjaa…",
+            "examining": "Tutkitaan asiakirjaa…",
             "reading": "Luetaan asiakirjaa…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Kootaan Relevé-luetteloa…"
         },
         "openCollection": "Open the collection"
     }

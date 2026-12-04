@@ -3951,6 +3951,7 @@
         "title": "Import a document",
         "progress": "page {page} / {pages} · {diagrams} diagrams",
         "progressPictures": "picture {page} / {pages} · {diagrams} diagrams",
+        "progressExamined": "page {page} / {pages} examined",
         "eta": "{eta} left",
         "cancelled": "Reading cancelled.",
         "importCancelled": "Import cancelled.",
@@ -4026,6 +4027,7 @@
         "importedLeft": "Left to verify: {left}; rejected: {rejected}",
         "stage": {
             "opening": "Opening the document…",
+            "examining": "Examining the document…",
             "reading": "Reading the document…",
             "finishing": "Assembling the Relevé…"
         },

@@ -165,6 +165,24 @@ export function isWrittenDocument(path) {
 }
 
 /**
+ * Suit la progression d'une lecture jusqu'à l'appel de la fonction rendue. Le temps restant se
+ * compte depuis le début de l'étape en cours : l'examen des pages précède leur lecture et ne
+ * dure pas autant par page.
+ */
+function followProgress() {
+    let stage = '';
+    let startedAt = Date.now();
+    return EventsOn('document-analyze:progress', (/** @type {{stage?: string, page: number, pages: number, diagrams: number}} */ p) => {
+        const next = p.stage ?? '';
+        if (next !== stage) {
+            stage = next;
+            startedAt = Date.now();
+        }
+        patch({ progress: { stage, page: p.page, pages: p.pages, diagrams: p.diagrams, startedAt } });
+    });
+}
+
+/**
  * Lit un document (PDF, document rédigé, image, dossier d'images ou Relevé .json) et ouvre l'assistant.
  * Sans chemin, la personne le choisit dans la boîte de fichiers.
  * @param {string} [given]
@@ -204,10 +222,7 @@ export async function startDocumentImport(given) {
                 if (cancelRequested) throw new Error('context canceled');
                 return;
             }
-            const startedAt = Date.now();
-            off = EventsOn('document-analyze:progress', (/** @type {{page: number, pages: number, diagrams: number}} */ p) => {
-                patch({ progress: { page: p.page, pages: p.pages, diagrams: p.diagrams, startedAt } });
-            });
+            off = followProgress();
             const releve = await AnalyzeDocument(path, '', '');
             // A reading stopped part way is not kept: reopening the document reads it whole,
             // unless a verdict on one of its entries kept it.
@@ -709,10 +724,7 @@ export async function applyCalibration() {
     const c = s.calibration && calibrationOf(s.calibration);
     if (!c) return;
     cancelRequested = false;
-    const startedAt = Date.now();
-    const off = EventsOn('document-analyze:progress', (/** @type {{page: number, pages: number, diagrams: number}} */ p) => {
-        patch({ progress: { page: p.page, pages: p.pages, diagrams: p.diagrams, startedAt } });
-    });
+    const off = followProgress();
     patch({ phase: 'reading', calibration: null, error: '' });
     try {
         const releve = await AnalyzeDocumentCalibrated(s.path, '', '', JSON.stringify(c));

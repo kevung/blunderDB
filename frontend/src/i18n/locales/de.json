@@ -3951,6 +3951,7 @@
         "title": "Dokument importieren",
         "progress": "Seite {page} / {pages} · {diagrams} Diagramme",
         "progressPictures": "Bild {page} / {pages} · {diagrams} Diagramme",
+        "progressExamined": "Seite {page} / {pages} untersucht",
         "eta": "noch {eta}",
         "cancelled": "Lesen abgebrochen.",
         "importCancelled": "Import abgebrochen.",
@@ -4025,9 +4026,10 @@
         "left": "Noch zu prüfen: {n}",
         "importedLeft": "Noch zu prüfen: {left}; verworfen: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "Dokument wird geöffnet…",
+            "examining": "Dokument wird untersucht…",
             "reading": "Dokument wird gelesen…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Relevé wird zusammengestellt…"
         },
         "openCollection": "Open the collection"
     }

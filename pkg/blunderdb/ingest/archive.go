@@ -500,6 +500,13 @@ func IsArchiveFile(path string) bool {
 	default:
 		return false
 	}
+	// Neither marker anywhere means no archive: the payload element opens
+	// with the first, and an attachment's dictionary names the second. A
+	// book without either is answered in one streamed pass, without holding
+	// it or running a pattern over every object.
+	if marked, err := containsAny(path, archiveMarkers); err != nil || !marked {
+		return false
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return false
@@ -512,4 +519,49 @@ func IsArchiveFile(path string) bool {
 	}
 	frames, err := ReadArchive(data)
 	return err == nil && len(frames) > 0
+}
+
+// archiveMarkers are literals every archive file holds in its raw bytes:
+// the opening of arkqr's payload element, and the type pdfattach requires
+// of an attached file's dictionary.
+var archiveMarkers = [][]byte{
+	[]byte(`<script type="application/vnd.blunderdb.archive"`),
+	[]byte("/EmbeddedFile"),
+}
+
+// markerChunk is how much containsAny reads at a time.
+var markerChunk = 1 << 20
+
+// containsAny reports whether the file at path holds one of markers,
+// reading it in chunks that overlap by the longest marker less one byte, so
+// a marker straddling two reads is still found.
+func containsAny(path string, markers [][]byte) (bool, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = f.Close() }()
+	keep := 0
+	for _, m := range markers {
+		keep = max(keep, len(m)-1)
+	}
+	buf := make([]byte, keep+markerChunk)
+	carried := 0
+	for {
+		n, err := io.ReadFull(f, buf[carried:])
+		window := buf[:carried+n]
+		for _, m := range markers {
+			if bytes.Contains(window, m) {
+				return true, nil
+			}
+		}
+		if err == io.EOF || err == io.ErrUnexpectedEOF {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		carried = min(keep, len(window))
+		copy(buf, window[len(window)-carried:])
+	}
 }

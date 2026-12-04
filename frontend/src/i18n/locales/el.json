@@ -3951,6 +3951,7 @@
         "title": "Εισαγωγή εγγράφου",
         "progress": "σελίδα {page} / {pages} · {diagrams} διαγράμματα",
         "progressPictures": "εικόνα {page} / {pages} · {diagrams} διαγράμματα",
+        "progressExamined": "σελίδα {page} / {pages} εξετάστηκε",
         "eta": "απομένουν {eta}",
         "cancelled": "Η ανάγνωση ακυρώθηκε.",
         "importCancelled": "Η εισαγωγή ακυρώθηκε.",
@@ -4025,9 +4026,10 @@
         "left": "Για έλεγχο: {n}",
         "importedLeft": "Για έλεγχο: {left}· απορρίφθηκαν: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "Άνοιγμα του εγγράφου…",
+            "examining": "Εξέταση του εγγράφου…",
             "reading": "Ανάγνωση του εγγράφου…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Συγκέντρωση του Relevé…"
         },
         "openCollection": "Open the collection"
     }
