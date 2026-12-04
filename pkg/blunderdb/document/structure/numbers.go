@@ -1091,16 +1091,18 @@ func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 		big bool
 	}
 	var auto []template
-	scored := make([]float64, 0, len(base)+32)
 	for round := 0; round < 3; round++ {
 		ts := append(append([]template(nil), base...), auto...)
 		acc, accW := map[key][][]float64{}, map[key][]float64{}
 		var keys []key
-		for _, ps := range nums {
-			for _, x := range ps {
-				x.val = -1
+		// Each figure is read on its own; what is learned from them is
+		// gathered afterwards, in the document's order.
+		reads := make([][][]int, len(nums))
+		eachDiagram(len(nums), workers, tick, func(i int) {
+			scored := make([]float64, 0, len(ts))
+			reads[i] = make([][]int, len(nums[i]))
+			for j, x := range nums[i] {
 				read := make([]int, len(x.glyphs))
-				all := true
 				for k := range x.glyphs {
 					u := units[&x.glyphs[k]]
 					scored = append(scored[:0], u.dots...)
@@ -1108,8 +1110,15 @@ func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 						scored = append(scored, dot(t.v, u.u))
 					}
 					read[k] = readFigureScored(ts, scored, u.holes, u.holeY)
-					all = all && read[k] >= 0
 				}
+				reads[i][j] = read
+			}
+		})
+		for i, ps := range nums {
+			for j, x := range ps {
+				x.val = -1
+				read := reads[i][j]
+				all := !slices.Contains(read, -1)
 				// A number in a cube's square is not alone, its square
 				// standing round it, nor one after a letter: it is read,
 				// never learned from.
@@ -1134,7 +1143,6 @@ func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 					accW[kk] = append(accW[kk], u.weight)
 				}
 			}
-			tick()
 		}
 		auto = auto[:0:0]
 		for _, k := range keys {
