@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.64.0" date="2026-12-05">
+      <description>
+        <ul>
+          <li>Document import in three steps: position editable in place, bulk corrections, verification while reading, keyboard entry</li>
+          <li>Wider diagram detection: dice, light cube digits, X and O checkers, captions; same PDF export on Linux, Windows and macOS</li>
+          <li>Stats: measurable categories, reliable game plans only, "too good to double" recognised</li>
+          <li>Faster PostgreSQL search, multi-column sorting, eight themes and a Colours tab</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.63.1" date="2026-11-28">
       <description>
         <p>An engine embedded in another server on PostgreSQL now builds the move-pattern index and fills the best moves of the stored analyses after it starts, as the standalone server does.</p>
