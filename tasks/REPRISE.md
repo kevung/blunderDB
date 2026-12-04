@@ -28,7 +28,11 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   `boardTone` sombre/moyen/clair, `MARKS_ON_MID` (illégal `#a3245c`), migration dans
   `initBoardColors` ; l'impression ne dessine aucun plateau (`printsheet`), rien à faire.
   Fragile : tapis B à 0,19 pour un seuil de 0,18.
-- **En cours** : diagnostic de l'import de document (sans mesure) → `tasks/import-document/DIAGNOSTIC-2026-12-04.md`.
+- **Import de document** : diagnostic fait (`tasks/import-document/DIAGNOSTIC-2026-12-04.md`). Décision de
+  l'utilisateur (2026-12-04) : enchaîner (1) mesures sur machine calme (Robertie 501, Magriel 1976),
+  (2) « Opening » : progression immédiate + passes préalables supprimées — ouvrier sur
+  `feat/import-doc-ouverture`, (3) lecture des pages en parallèle + `normalize` allégé, relevé
+  identique octet pour octet sur les 18 livres. Mesures à lancer après la revue de la recherche.
 - **En revue** : `feat/recherche-aw-score-partie` (55160a066, worktree `../blunderDB-recherche-aw-score`) —
   `awayGameCond` (`ml:17 aw:12` p95 646 → 84 ms ; `ml:11 aw<3` 11 → 27 ms accepté) ; option 2 décidée
   par l'utilisateur : `Positions.Update` refuse (`ErrScoreOfPlayedPosition`) de changer les distances
