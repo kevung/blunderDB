@@ -11,6 +11,7 @@ export const MAX_ORIGIN_PAYLOAD_BYTES = 32 * 1024;
 
 export const listOriginStore = writable(LIBRARY_ORIGIN);
 
+/** @param {unknown} payload */
 export function searchOrigin(payload) {
     try {
         const copy = JSON.parse(JSON.stringify(payload));

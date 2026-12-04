@@ -34,7 +34,7 @@ export function resizable(node, params) {
     /** @type {(() => void) | null} */
     let cleanupDrag = null;
 
-    function clamp(side, /** @type {number} */ size) {
+    function clamp(/** @type {boolean} */ side, /** @type {number} */ size) {
         if (current.clamp) return current.clamp(size);
         // Sizes are CSS pixels of the zoomed UI, the window and the pointer are window pixels.
         return clampPanelSize(side, size, toCssPx(side ? window.innerWidth : window.innerHeight));
@@ -86,7 +86,7 @@ export function resizable(node, params) {
     node.addEventListener('mousedown', onMouseDown);
 
     return {
-        update(next) {
+        update(/** @type {typeof params} */ next) {
             current = next;
         },
         destroy() {

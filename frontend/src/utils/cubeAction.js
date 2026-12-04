@@ -5,10 +5,12 @@
 // 'double' | 'take' | 'pass'); a standalone Take/Pass maps onto the combined Double/… row.
 // The separators are dropped like engine.CanonicalCubeAction does ("Double, Take" is how the
 // BGF import writes it), and "too good to double" is a no-double: the position is played on.
+/** @param {string | null | undefined} action */
 function squash(action) {
     return (action || '').toLowerCase().replace(/[\s/,._-]+/g, '');
 }
 
+/** @param {string | null | undefined} action */
 export function normalizeCubeAction(action) {
     const s = squash(action);
     if (s.includes('toogood')) return ['nodouble'];
@@ -24,6 +26,7 @@ export function normalizeCubeAction(action) {
 
 // isResponseCubeAction: true for a pure take/pass response, false for any doubling decision
 // (including "Double/Take", "No Double"). Mirrors Go engine.IsResponseCubeAction.
+/** @param {string | null | undefined} action */
 export function isResponseCubeAction(action) {
     const s = squash(action);
     if (s.includes('double') || s.includes('toogood')) return false; // double, double/take, double/pass, nodouble, redouble

@@ -23,6 +23,7 @@ import { referenceSectionStore } from '../stores/referenceStore.js';
 //               (search's query board is a scratch board, like Eval's), or
 //               on generated questions (training, which then records nothing),
 //               or on static tables (reference)
+/** @type {Readonly<Record<string, { tab: string, silent?: boolean, withoutDb?: boolean, guard?: () => string | null }>>} */
 const TAB_TOGGLES = Object.freeze({
     analysis: { tab: 'analysis' },
     comments: {
@@ -59,7 +60,7 @@ let previousTab = null;
  * needs none, or toggle BACK to the previous tab if it is already showing
  * ("Afficher/cacher").
  */
-export function toggleTab(id) {
+export function toggleTab(/** @type {string} */ id) {
     const entry = TAB_TOGGLES[id];
     if (!entry) throw new Error(`toggleTab: unknown tab '${id}'`);
     logger.log(`toggleTab ${id}`);

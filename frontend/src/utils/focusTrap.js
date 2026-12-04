@@ -4,6 +4,7 @@ const focusableSelector = 'a[href], button:not([disabled]), textarea, input:not(
 // focusableSelector. `display` does not inherit, so every ancestor up to `node` is checked.
 // Not `offsetParent === null`: it also flips for `position: fixed` elements, and jsdom always
 // reports null, which would drop every element in the tests.
+/** @param {Element} el */
 function isVisible(el) {
     for (let node = el; node instanceof Element; node = node.parentElement) {
         const style = getComputedStyle(node);
@@ -12,12 +13,14 @@ function isVisible(el) {
     return true;
 }
 
+/** @param {Element} node @returns {HTMLElement[]} */
 function focusableIn(node) {
-    return [...node.querySelectorAll(focusableSelector)].filter(isVisible);
+    return /** @type {HTMLElement[]} */ ([...node.querySelectorAll(focusableSelector)].filter(isVisible));
 }
 
+/** @param {HTMLElement} node */
 export function trapFocus(node) {
-    const previouslyFocused = document.activeElement;
+    const previouslyFocused = /** @type {HTMLElement | null} */ (document.activeElement);
 
     function handleKeydown(/** @type {KeyboardEvent} */ e) {
         if (e.key !== 'Tab') return;
