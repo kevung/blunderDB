@@ -371,3 +371,16 @@ func (x *xgid) apply(rule ReplayRule, d capture.Doubt) (string, bool) {
 	}
 	return "", false
 }
+
+// holds reports whether the position already draws what v sets.
+func (x xgid) holds(v ReplayValue) bool {
+	switch v.Field {
+	case "point":
+		c := x.boardAt(v.Point)
+		return c != '-' && strconv.Itoa(height(c)) == v.Value
+	case "cube":
+		val, owner, ok := strings.Cut(v.Value, ":")
+		return ok && len(x.ctx) >= 2 && x.ctx[0] == val && x.ctx[1] == owner
+	}
+	return false
+}

@@ -178,6 +178,10 @@ func SetVerdicts(r *Releve, verdicts []EntryVerdict) error {
 			if e.RollRead && rollOf(positionContext(p)) != rollOf(positionContext(e.Position)) {
 				e.RollRead = false
 			}
+			if e.Corrected == nil && p != strings.TrimPrefix(e.Position, "XGID=") {
+				read := e.Position
+				e.Corrected = &read
+			}
 			e.Position = p
 			if r.Version >= 2 && e.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.CoversEntry(e)) {
 				e.Context = ContextToVerify

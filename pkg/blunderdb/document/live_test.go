@@ -105,7 +105,7 @@ func TestLiveReadingSameReleve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Entries != 2 || len(c.Lost) != 0 || !c.Defaults || c.DefaultsChanged {
+	if c.Entries+c.Reread != 2 || len(c.Lost) != 0 || !c.Defaults || c.DefaultsChanged {
 		t.Fatalf("carried %+v", c)
 	}
 	byPage := func(e Entry) Entry {
@@ -117,8 +117,10 @@ func TestLiveReadingSameReleve(t *testing.T) {
 		t.Fatalf("entry of page %d not in the final relevé", e.Page)
 		return Entry{}
 	}
-	if fa := byPage(a); !fa.Verified || fa.Position != a.Position {
-		t.Errorf("verified entry carried as %+v", fa)
+	// The verdict holds only where the final reading reads what was
+	// verified; elsewhere the entry is to verify again.
+	if fa := byPage(a); fa.Verified != (fa.Position == a.Position) || c.Reread != btoi(!fa.Verified) {
+		t.Errorf("verified entry carried as %+v, %+v", fa, c)
 	}
 	if fb := byPage(b); !fb.Rejected {
 		t.Errorf("rejected entry carried as %+v", fb)
@@ -170,4 +172,11 @@ func TestLiveGlyphReading(t *testing.T) {
 			}
 		}
 	}
+}
+
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }

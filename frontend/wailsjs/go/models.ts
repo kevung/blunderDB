@@ -214,6 +214,7 @@ export namespace database {
 	export class CarriedDocument {
 	    releve: string;
 	    carried: document.Carried;
+	    warning?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new CarriedDocument(source);
@@ -223,6 +224,7 @@ export namespace database {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.releve = source["releve"];
 	        this.carried = this.convertValues(source["carried"], document.Carried);
+	        this.warning = source["warning"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1791,6 +1793,7 @@ export namespace document {
 	
 	export class Carried {
 	    entries: number;
+	    reread: number;
 	    lost: number[];
 	    defaults: boolean;
 	    direction: boolean;
@@ -1804,6 +1807,7 @@ export namespace document {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.entries = source["entries"];
+	        this.reread = source["reread"];
 	        this.lost = source["lost"];
 	        this.defaults = source["defaults"];
 	        this.direction = source["direction"];
@@ -2201,6 +2205,7 @@ export namespace document {
 	    fields: string[];
 	    reasons?: Record<string, string>;
 	    replayed?: ReplayMark[];
+	    corrected?: string;
 	    rect?: Rect;
 	
 	    static createFrom(source: any = {}) {
@@ -2222,6 +2227,7 @@ export namespace document {
 	        this.fields = source["fields"];
 	        this.reasons = source["reasons"];
 	        this.replayed = this.convertValues(source["replayed"], ReplayMark);
+	        this.corrected = source["corrected"];
 	        this.rect = this.convertValues(source["rect"], Rect);
 	    }
 	

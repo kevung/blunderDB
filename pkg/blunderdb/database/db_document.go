@@ -103,35 +103,41 @@ func SetDocumentLive(d *Database, f func(releveJSON string)) {
 	d.documentLive.Store(&f)
 }
 
-// CarriedDocument is a Relevé with what CarryDocumentVerdicts brought into it.
+// CarriedDocument is a Relevé with what CarryDocumentVerdicts brought into
+// it. Warning says why nothing was brought when the verdicts could not be
+// carried: the Relevé is then the reading as it came.
 type CarriedDocument struct {
 	Releve  string           `json:"releve"`
 	Carried document.Carried `json:"carried"`
+	Warning string           `json:"warning,omitempty"`
 }
 
 // CarryDocumentVerdicts brings into the Relevé a reading returned the
 // verdicts a person gave on a former Relevé of the same document — a live
 // one of the same reading, or a reading stopped and started again
 // (document.CarryVerdicts) — and returns it as JSON text, also written where
-// SaveDocumentReleve writes it when path is not empty.
+// SaveDocumentReleve writes it when path is not empty. Verdicts that cannot
+// be carried never cost the reading: the Relevé comes back without them,
+// with a Warning.
 func (d *Database) CarryDocumentVerdicts(path, releveJSON, formerJSON string) (CarriedDocument, error) {
 	r, err := document.Decode([]byte(releveJSON))
 	if err != nil {
 		return CarriedDocument{}, err
 	}
+	var c document.Carried
+	var warning string
 	former, err := document.Decode([]byte(formerJSON))
-	if err != nil {
-		return CarriedDocument{}, err
+	if err == nil {
+		c, err = document.CarryVerdicts(r, former)
 	}
-	c, err := document.CarryVerdicts(r, former)
 	if err != nil {
-		return CarriedDocument{}, err
+		c, warning = document.Carried{}, err.Error()
 	}
 	out, err := r.Encode()
 	if err != nil {
 		return CarriedDocument{}, err
 	}
-	res := CarriedDocument{Releve: string(out), Carried: c}
+	res := CarriedDocument{Releve: string(out), Carried: c, Warning: warning}
 	if path != "" {
 		if err := document.WriteFile(document.ReleveFileFor(path), r); err != nil {
 			return res, fmt.Errorf("the verdicts are kept until the import but could not be saved: %w", err)

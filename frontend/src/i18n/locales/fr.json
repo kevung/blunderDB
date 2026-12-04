@@ -4194,7 +4194,10 @@
             "provisionalTitle": "Peut encore changer à la fin de la lecture",
             "carried": "Repris de la lecture : {n} entrées jugées",
             "lost": "{n} perdues, absentes de la lecture finale (rangs {ranks})",
-            "changed": "le contexte par défaut a changé : il est reproposé"
+            "changed": "le contexte par défaut a changé : il est reproposé",
+            "reread": "{n} à revérifier : la lecture finale les lit autrement, leur verdict est retiré",
+            "carryFailed": "Les décisions prises pendant la lecture n'ont pas pu être reprises : {err}",
+            "stale": "La planche ne suit plus la lecture, ses décisions sont gardées : {err}"
         }
     }
 }

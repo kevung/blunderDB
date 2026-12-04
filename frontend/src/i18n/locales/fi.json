@@ -4194,7 +4194,10 @@
             "provisionalTitle": "Voi vielä muuttua lukemisen lopussa",
             "carried": "Siirretty lukemisesta: {n} arvioitua merkintää",
             "lost": "{n} kadonnut, puuttuu lopullisesta lukemisesta (sijat {ranks})",
-            "changed": "oletuskonteksti muuttui: se ehdotetaan uudelleen"
+            "changed": "oletuskonteksti muuttui: se ehdotetaan uudelleen",
+            "reread": "{n} tarkistettava uudelleen: lopullinen luku lukee ne toisin, niiden arvio poistetaan",
+            "carryFailed": "Lukemisen aikana tehtyjä päätöksiä ei voitu siirtää: {err}",
+            "stale": "Taulukko ei enää seuraa lukemista; sen päätökset säilytetään: {err}"
         }
     }
 }

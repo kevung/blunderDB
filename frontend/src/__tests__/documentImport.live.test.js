@@ -84,4 +84,37 @@ describe('vérifier pendant la lecture', () => {
         expect(Database.CarryDocumentVerdicts).not.toHaveBeenCalled();
         expect(get(documentImportStore).live).toBeNull();
     });
+
+    test('un report refusé pendant la lecture garde la planche et ses décisions, et le dit', async () => {
+        followLive();
+        await receiveLive(liveReleve(4));
+        await setLiveVerdicts([{ rank: 1, verdict: 'verified' }]);
+        const held = /** @type {any} */ (get(documentImportStore).live).releve;
+        vi.mocked(Database.CarryDocumentVerdicts).mockResolvedValueOnce(/** @type {any} */ ({ releve: liveReleve(8), carried: {}, warning: 'boom' }));
+        await receiveLive(liveReleve(8));
+        const s = get(documentImportStore);
+        expect(s.live?.releve).toBe(held);
+        expect(s.liveWarning).toContain('boom');
+        await receiveLive(liveReleve(9));
+        expect(get(documentImportStore).liveWarning).toBeNull();
+    });
+
+    test('un report qui échoue à la fin rend le Relevé final et le dit ; les entrées relues sont comptées', async () => {
+        followLive();
+        await receiveLive(liveReleve(4));
+        await setLiveVerdicts([{ rank: 1, verdict: 'verified' }]);
+        vi.mocked(Database.CarryDocumentVerdicts).mockRejectedValueOnce(new Error('boom'));
+        expect(await carryLive('{"final":1}')).toBe('{"final":1}');
+        expect(get(documentImportStore).carried?.warning).toBe('boom');
+
+        await receiveLive(liveReleve(4));
+        await setLiveVerdicts([{ rank: 1, verdict: 'verified' }]);
+        vi.mocked(Database.CarryDocumentVerdicts).mockResolvedValueOnce(
+            /** @type {any} */ ({ releve: '{"final":2}', carried: { entries: 1, reread: 2, lost: [], defaults: false, direction: false, defaultsChanged: false, directionChanged: false } })
+        );
+        expect(await carryLive('{"final":2}')).toBe('{"final":2}');
+        const c = get(documentImportStore).carried;
+        expect(c?.reread).toBe(2);
+        expect(c?.warning).toBe('');
+    });
 });

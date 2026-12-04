@@ -4194,7 +4194,10 @@
             "provisionalTitle": "May still change when the reading ends",
             "carried": "Carried from the reading: {n} judged entries",
             "lost": "{n} lost, missing from the final reading (ranks {ranks})",
-            "changed": "the default context changed: it is proposed again"
+            "changed": "the default context changed: it is proposed again",
+            "reread": "{n} to verify again: the final reading reads them otherwise, their verdict is withdrawn",
+            "carryFailed": "The decisions taken during the reading could not be carried: {err}",
+            "stale": "The board no longer follows the reading; its decisions are kept: {err}"
         }
     }
 }

@@ -170,6 +170,9 @@ l'ordre du document :
   ``cube`` ou ``point``, ``point``, ``value``) ; sur une entrée sans position,
   c'est la seule lecture de ces champs. Absent tant qu'aucun rejeu ne l'a
   changée ; une version de blunderDB qui ne le connaît pas refuse le relevé.
+* ``corrected`` — présent quand une personne a écrit sa propre position à la place
+  de la lecture : la lecture qu'elle a remplacée (vide si le lecteur n'en avait
+  pas). Une version de blunderDB qui ne le connaît pas refuse le relevé.
 
 ``verify`` écrit le verdict d'une personne dans le relevé, sans base :
 
@@ -546,9 +549,16 @@ contexte par défaut et le sens de jeu proposés ; chaque entrée y reste provis
 (``document.partial.provisional``) : les chiffres du document, la place des pips,
 la couleur des pions, le sens de jeu et le contexte s'apprennent sur tous ses
 diagrammes et peuvent encore la changer. Une entrée provisoire n'entre en base
-que sur un verdict. Un verdict porte sur le diagramme : la position acceptée le
-suit dans le relevé final ; un contexte confirmé que la fin apprend autrement est
-à confirmer de nouveau. Le relevé final est celui d'une lecture sans ``--live``.
+que sur un verdict. Un verdict ne vaut que pour la position vue : il suit dans le
+relevé final quand la fin lit la même position (ou, pour une correction, la lecture
+corrigée) ; sinon l'entrée garde la lecture finale, sans verdict, à vérifier de
+nouveau, et la ligne ``Carried`` les compte. Une correction garde le plateau saisi,
+son contexte par défaut recalculé. Un rejet suit toujours. Les rejeux se reposent
+sur la lecture finale quand ses doutes les appellent encore. Un contexte confirmé
+que la fin apprend autrement est à confirmer de nouveau. Des verdicts qui ne se
+reportent pas ne coûtent jamais la lecture : le relevé final est écrit sans eux,
+avec un avertissement sur l'erreur standard. Le relevé final est celui d'une
+lecture sans ``--live``.
 
 .. _cli_document_complete:
 

@@ -332,10 +332,14 @@ Les entrées des pages déjà lues se vérifient sans attendre la fin : sous la 
 redessiné. *V* valide l'entrée montrée, *R* la rejette, *U* retire le verdict, *J* et
 *K* passent à la suivante et à la précédente ; **C'est juste** confirme le contexte
 par défaut dès qu'il est appris. Une entrée marquée *provisoire* peut encore changer
-aux étapes de fin de lecture. À la fin, les verdicts suivent dans le relevé final ;
-une ligne dit combien d'entrées jugées ont été reprises, lesquelles sont perdues
-parce que la lecture finale n'a plus leur diagramme, et si le contexte par défaut,
-appris autrement, est proposé de nouveau.
+aux étapes de fin de lecture. À la fin, les verdicts suivent dans le relevé final
+quand la lecture finale donne la position jugée ; une ligne dit combien d'entrées
+jugées ont été reprises, combien sont à revérifier parce que la lecture finale les
+lit autrement (leur verdict est retiré), lesquelles sont perdues parce que la
+lecture finale n'a plus leur diagramme, et si le contexte par défaut, appris
+autrement, est proposé de nouveau. Si les décisions ne peuvent être reprises, le
+relevé final s'ouvre sans elles et la ligne le dit ; si la planche ne peut plus
+suivre la lecture, un message le dit au-dessus d'elle.
 
 **Annuler**, la
 fermeture et la touche Échap arrêtent la lecture ou l'import en cours. Une lecture

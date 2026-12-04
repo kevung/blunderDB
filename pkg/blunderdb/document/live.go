@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/capture"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/structure"
 )
 
@@ -92,6 +94,11 @@ type Carried struct {
 	// Entries counts the entries that took a person's decision: a verdict,
 	// a correction or a replay.
 	Entries int `json:"entries"`
+	// Reread counts the decided entries the new reading reads otherwise
+	// than the position the person decided on: they keep the new reading
+	// (or the board the person wrote), lose their verdict and are to verify
+	// again.
+	Reread int `json:"reread"`
 	// Lost are the ranks, in the former reading, of the decided entries
 	// whose diagram the new reading does not hold.
 	Lost []int `json:"lost"`
@@ -113,14 +120,26 @@ var ErrOtherDocument = errors.New("document: the relevés are not of the same do
 // (AnalyzeOptions.Live), or a reading stopped then started again.
 //
 // An entry is matched to its diagram by its page and its place on the page
-// (Rect), else by its order on the page. A decided entry — verified,
-// validated by sample, rejected, or changed by a replay — gives its new
-// counterpart its position and its verdict: a person compared that
-// position with the diagram, whatever the rest of the reading learned. Its
-// replay marks follow, their ranks renumbered. The confirmation of the
-// defaults or of the direction of play is carried only to the same
-// defaults or the same direction: a person confirmed what they saw. All or
-// nothing: on an error, r is as it was.
+// (Rect), else by its order on the page. A verdict holds only for the
+// position it was given on — the one a person compared with the diagram,
+// or the one a sample stood for — so no entry is ever made of the person's
+// position and the new reading's certainties:
+//
+//   - a rejection is carried alone: the diagram is no position to keep,
+//     whatever is read on it;
+//   - the replays an entry took are laid again on the new reading, on the
+//     doubts that called for them; when they no longer apply, the entry
+//     keeps the new reading;
+//   - a verification or a sample is carried when the new reading, replays
+//     laid, is the position decided on, or, for a correction, the reading
+//     the person corrected. Otherwise the entry keeps the new reading and
+//     no verdict, to verify again (Carried.Reread); a corrected entry keeps
+//     the board the person wrote, its context under the new defaults when
+//     it was under the former ones, its checkers to verify.
+//
+// The confirmation of the defaults or of the direction of play is carried
+// only to the same defaults or the same direction: a person confirmed what
+// they saw. All or nothing: on an error, r is as it was.
 func CarryVerdicts(dst, former *Releve) (Carried, error) {
 	var c Carried
 	if dst.Document.SHA256 != former.Document.SHA256 {
@@ -156,16 +175,21 @@ func CarryVerdicts(dst, former *Releve) (Carried, error) {
 			c.Lost = append(c.Lost, e.Rank)
 			continue
 		}
-		n := &r.Entries[j]
-		n.Position, n.Verified, n.Sampled, n.Rejected = e.Position, e.Verified, e.Sampled, e.Rejected
-		n.Replayed = nil
+		f := r.Entries[j]
+		var marks []ReplayMark
 		for _, m := range e.Replayed {
-			if from, ok := rank[m.From]; ok && from != n.Rank {
+			if from, ok := rank[m.From]; ok && from != f.Rank {
 				m.From = from
-				n.Replayed = append(n.Replayed, m)
+				marks = append(marks, m)
 			}
 		}
-		c.Entries++
+		n, held := r.carryEntry(e, f, marks)
+		r.Entries[j] = n
+		if held {
+			c.Entries++
+		} else {
+			c.Reread++
+		}
 	}
 	if d, fd := r.Document.Defaults, former.Document.Defaults; d != nil && fd != nil && fd.Confirmed {
 		if d.Context == fd.Context && slices.Equal(d.Printed, fd.Printed) {
@@ -186,6 +210,119 @@ func CarryVerdicts(dst, former *Releve) (Carried, error) {
 	}
 	*dst = r
 	return c, nil
+}
+
+// carryEntry is the entry f of the new reading with what a person decided
+// on e, its former reading; marks are e's replays, their ranks those of the
+// new reading. It reports whether the decision held: false when the entry
+// is left to verify again. The entry returned is always one r accepts.
+func (r *Releve) carryEntry(e, f Entry, marks []ReplayMark) (Entry, bool) {
+	if e.Rejected {
+		f.Verified, f.Sampled, f.Rejected = false, false, true
+		return f, true
+	}
+	base, replayed := relay(r, f, e.Replayed, marks)
+	if !replayed {
+		base = f
+	}
+	if !e.Verified && !e.Sampled {
+		return base, replayed
+	}
+	held := e.Corrected == nil && replayed && samePosition(base.Position, e.Position)
+	if e.Corrected != nil && samePosition(base.Position, *e.Corrected) {
+		// The reading the person corrected is read again: their
+		// correction stands as it was written.
+		n := base
+		n.Position, n.Context, n.RollRead, n.Corrected = e.Position, e.Context, e.RollRead, e.Corrected
+		n.Verified, n.Sampled = e.Verified, e.Sampled
+		n.Replayed = marks
+		if r.validateEntry(n) == nil {
+			return n, true
+		}
+	}
+	if held {
+		n := base
+		n.Verified, n.Sampled = e.Verified, e.Sampled
+		if r.validateEntry(n) == nil {
+			return n, true
+		}
+	}
+	if e.Corrected != nil {
+		if n, ok := r.rewritten(e, base); ok {
+			return n, false
+		}
+	}
+	return base, false
+}
+
+// rewritten is the board a person wrote on e laid on the new reading base,
+// without its verdict: a context the person left under the former defaults
+// takes the new reading's, any other stays theirs, to verify; the checkers,
+// not the reader's, are to verify.
+func (r *Releve) rewritten(e, base Entry) (Entry, bool) {
+	mine, ok := splitXGID(e.Position)
+	if !ok {
+		return Entry{}, false
+	}
+	n := base
+	n.Verified, n.Sampled, n.Replayed = false, false, nil
+	n.Checkers, n.Complete = ToVerify, false
+	read := base.Position
+	n.Corrected = &read
+	if theirs, ok := splitXGID(base.Position); ok && e.Context == ContextDefault {
+		mine.ctx = theirs.ctx
+	} else {
+		n.Context, n.RollRead = ContextToVerify, false
+	}
+	n.Position = mine.String()
+	if samePosition(n.Position, base.Position) {
+		return Entry{}, false
+	}
+	return n, r.validateEntry(n) == nil
+}
+
+// relay lays the replay values of a former reading again on the entry f of
+// a new reading, each on a doubt of f that names its field, and gives f the
+// marks: false when one no longer applies, f then unchanged.
+func relay(r *Releve, f Entry, former, marks []ReplayMark) (Entry, bool) {
+	if len(former) == 0 {
+		return f, true
+	}
+	if f.Position == "" {
+		// The values are the only reading of their fields.
+		f.Replayed = marks
+		return f, r.validateEntry(f) == nil
+	}
+	x, ok := splitXGID(f.Position)
+	if !ok {
+		return f, false
+	}
+	for _, m := range former {
+		for _, v := range m.Values {
+			i := slices.IndexFunc(f.Doubts, func(d capture.Doubt) bool {
+				return d.Field == v.Field && (v.Field == "cube" || d.Point == v.Point)
+			})
+			if i < 0 {
+				return f, false
+			}
+			if _, changed := x.apply(ReplayRule{Field: v.Field, Value: v.Value}, f.Doubts[i]); !changed && !x.holds(v) {
+				return f, false
+			}
+		}
+	}
+	n := f
+	n.Position = x.String()
+	n.Replayed = marks
+	if r.Version >= 2 && n.Context == ContextDefault && (r.Document.Defaults == nil || !r.Document.Defaults.CoversEntry(n)) {
+		n.Context = ContextToVerify
+	}
+	return n, r.validateEntry(n) == nil
+}
+
+// samePosition reports two XGIDs of one position, prefix aside.
+func samePosition(a, b string) bool {
+	trim := func(s string) string { return strings.TrimPrefix(strings.TrimSpace(s), "XGID=") }
+	return trim(a) == trim(b)
 }
 
 // diagramKeys names each entry's diagram by its page and its place on it,

@@ -70,17 +70,23 @@ export function receiveLive(incoming) {
         try {
             const cur = get(documentImportStore).live;
             let releve = incoming;
-            if (liveDecided(cur)) releve = (await CarryDocumentVerdicts('', incoming, /** @type {any} */ (cur).releve)).releve;
-            patch({ live: await liveOf(releve) });
+            if (liveDecided(cur)) {
+                const res = await CarryDocumentVerdicts('', incoming, /** @type {any} */ (cur).releve);
+                // Sans ses décisions, le Relevé livré les perdrait : la planche garde le précédent et le dit.
+                if (res.warning) throw new Error(res.warning);
+                releve = res.releve;
+            }
+            patch({ live: await liveOf(releve), liveWarning: null });
         } catch (err) {
             logger.warn('a live relevé could not be received:', err);
+            patch({ liveWarning: messageOf(err) });
         }
     });
 }
 
 /** Suit les Relevés livrés pendant la lecture jusqu'à l'appel de la fonction rendue. */
 export function followLive() {
-    patch({ live: null, carried: null });
+    patch({ live: null, carried: null, liveWarning: null });
     return EventsOn('document-analyze:live', (/** @type {string} */ releve) => {
         receiveLive(releve);
     });
@@ -120,13 +126,29 @@ export function carryLive(releve) {
             patch({ live: null });
             return releve;
         }
-        const res = await CarryDocumentVerdicts('', releve, /** @type {any} */ (cur).releve);
-        patch({ live: null, carried: /** @type {any} */ (res.carried) });
-        return res.releve;
+        // Un report qui échoue ne coûte jamais la lecture : le Relevé final passe sans les décisions, et le dit.
+        try {
+            const res = await CarryDocumentVerdicts('', releve, /** @type {any} */ (cur).releve);
+            patch({ live: null, liveWarning: null, carried: /** @type {any} */ ({ ...res.carried, warning: res.warning ?? '' }) });
+            return res.releve;
+        } catch (err) {
+            logger.warn('the verdicts given during the reading could not be carried:', err);
+            patch({
+                live: null,
+                liveWarning: null,
+                carried: { entries: 0, reread: 0, lost: null, defaults: false, direction: false, defaultsChanged: false, directionChanged: false, warning: messageOf(err) }
+            });
+            return releve;
+        }
     });
 }
 
 /** Le report des décisions prises pendant la lecture, une fois lu, s'efface. */
 export function dismissCarried() {
     patch({ carried: null });
+}
+
+/** @param {unknown} err */
+function messageOf(err) {
+    return err instanceof Error ? err.message : String(err);
 }

@@ -215,20 +215,17 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 	}
 	var carried *document.Carried
 	if *live != "" {
-		if former, err := readReleveFile(*live); err == nil {
-			// A file left by the reading of another document is not this
-			// reading's to fail on.
-			c, err := document.CarryVerdicts(r, former)
-			switch {
-			case errors.Is(err, document.ErrOtherDocument):
-				warn(fmt.Sprintf("%s: %v, its verdicts are not carried", *live, err))
-			case err != nil:
-				return fmt.Errorf("the verdicts of %s: %w", *live, err)
-			default:
+		// Verdicts that cannot be carried never cost the reading: the
+		// Relevé is written without them.
+		former, err := readReleveFile(*live)
+		if err == nil {
+			var c document.Carried
+			if c, err = document.CarryVerdicts(r, former); err == nil {
 				carried = &c
 			}
-		} else if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("the verdicts of %s: %w", *live, err)
+		}
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			warn(fmt.Sprintf("%s: its verdicts are not carried: %v", *live, err))
 		}
 	}
 	data, err := r.Encode()
@@ -255,6 +252,9 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 			fmt.Fprintf(out, ", %d on diagrams no longer read (ranks %v)", len(c.Lost), c.Lost)
 		}
 		fmt.Fprintln(out)
+		if c.Reread > 0 {
+			fmt.Fprintf(out, "            %d read otherwise at the end, their verdicts withdrawn: verify them again\n", c.Reread)
+		}
 		if c.DefaultsChanged || c.DirectionChanged {
 			fmt.Fprintln(out, "            the defaults or direction confirmed were read otherwise: confirm them again")
 		}
@@ -268,7 +268,7 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 func keepLiveReleve(path string, lr *document.Releve, warn func(string)) {
 	if former, err := readReleveFile(path); err == nil {
 		if _, err := document.CarryVerdicts(lr, former); err != nil {
-			warn(fmt.Sprintf("%s: its verdicts are not carried: %v", path, err))
+			warn(fmt.Sprintf("%s: not updated, its verdicts are not carried: %v", path, err))
 			return
 		}
 	}

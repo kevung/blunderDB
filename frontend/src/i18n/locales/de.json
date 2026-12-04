@@ -4194,7 +4194,10 @@
             "provisionalTitle": "Kann sich am Ende des Lesens noch ändern",
             "carried": "Aus dem Lesen übernommen: {n} beurteilte Einträge",
             "lost": "{n} verloren, fehlen im endgültigen Lesen (Ränge {ranks})",
-            "changed": "der Standardkontext hat sich geändert: er wird erneut vorgeschlagen"
+            "changed": "der Standardkontext hat sich geändert: er wird erneut vorgeschlagen",
+            "reread": "{n} erneut zu prüfen: Das endgültige Lesen liest sie anders, ihr Urteil wird zurückgenommen",
+            "carryFailed": "Die während des Lesens getroffenen Entscheidungen konnten nicht übernommen werden: {err}",
+            "stale": "Die Tafel folgt dem Lesen nicht mehr, ihre Entscheidungen bleiben erhalten: {err}"
         }
     }
 }

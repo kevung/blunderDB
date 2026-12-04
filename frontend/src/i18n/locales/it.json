@@ -4194,7 +4194,10 @@
             "provisionalTitle": "Può ancora cambiare alla fine della lettura",
             "carried": "Ripreso dalla lettura: {n} voci giudicate",
             "lost": "{n} perse, assenti dalla lettura finale (ranghi {ranks})",
-            "changed": "il contesto predefinito è cambiato: viene riproposto"
+            "changed": "il contesto predefinito è cambiato: viene riproposto",
+            "reread": "{n} da riverificare: la lettura finale le legge diversamente, il loro verdetto è ritirato",
+            "carryFailed": "Le decisioni prese durante la lettura non sono state riprese: {err}",
+            "stale": "Il foglio non segue più la lettura; le sue decisioni sono conservate: {err}"
         }
     }
 }

@@ -4194,7 +4194,10 @@
             "provisionalTitle": "Aún puede cambiar al final de la lectura",
             "carried": "Recuperado de la lectura: {n} entradas juzgadas",
             "lost": "{n} perdidas, ausentes de la lectura final (rangos {ranks})",
-            "changed": "el contexto por defecto ha cambiado: se vuelve a proponer"
+            "changed": "el contexto por defecto ha cambiado: se vuelve a proponer",
+            "reread": "{n} por volver a verificar: la lectura final las lee de otro modo, se retira su veredicto",
+            "carryFailed": "No se pudieron recuperar las decisiones tomadas durante la lectura: {err}",
+            "stale": "La planilla ya no sigue la lectura; sus decisiones se conservan: {err}"
         }
     }
 }

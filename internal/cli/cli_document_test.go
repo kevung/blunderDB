@@ -367,6 +367,33 @@ func TestCLI_DocumentAnalyzeLive(t *testing.T) {
 	}
 }
 
+// Verdicts document analyze --live cannot carry never cost the reading: the
+// relevé is written without them.
+func TestCLI_DocumentAnalyzeLiveCarryFails(t *testing.T) {
+	cli, _ := setupCLIWithDB(t)
+	dir := t.TempDir()
+	releve, live := filepath.Join(dir, "releve.json"), filepath.Join(dir, "live.json")
+	other, err := document.Decode(mustRead(t, exampleReleve))
+	if err != nil {
+		t.Fatal(err)
+	}
+	other.Document.SHA256 = strings.Repeat("0", 64)
+	other.Entries[0].Verified, other.Entries[0].Sampled, other.Entries[0].Rejected = false, false, true
+	if err := document.WriteFile(live, other); err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"document", "analyze", "pkg/blunderdb/document/testdata/xg-diagrammes.pdf", "-o", releve, "--live", live}
+	out := captureOut(t, cli, func() {
+		if err := cli.Run(args); err != nil {
+			t.Fatal(err)
+		}
+	})
+	r, err := document.Decode(mustRead(t, releve))
+	if err != nil || r.Entries[0].Rejected || strings.Contains(out, "Carried:") {
+		t.Fatalf("relevé %v: %+v\n%s", err, r.Entries[0], out)
+	}
+}
+
 // document verify writes the verdict in the relevé; given the document, it
 // changes the relevé kept beside it, which document check then reads.
 func TestCLI_DocumentVerify(t *testing.T) {

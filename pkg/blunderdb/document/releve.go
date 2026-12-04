@@ -232,6 +232,11 @@ type Entry struct {
 	// Replayed are the replays that changed the entry since it was read, in
 	// order: a person sees where its fields come from until a verdict.
 	Replayed []ReplayMark `json:"replayed,omitempty"`
+	// Corrected is set when a person wrote their own position in place of
+	// the reading: it holds the reading they replaced, empty when the
+	// reader had none. A later reading of the same diagram tells by it
+	// whether the person saw what it reads (CarryVerdicts).
+	Corrected *string `json:"corrected,omitempty"`
 }
 
 // Rect is where the diagram sits on its page, as fractions of the page's

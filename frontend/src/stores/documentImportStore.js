@@ -35,6 +35,7 @@ import { writable } from 'svelte/store';
  * @property {Adding|null} adding l'étape temporaire qui ajoute un diagramme manqué, null hors d'elle
  * @property {LiveReading|null} live le Relevé des pages lues pendant la lecture, vérifiable avant la fin ; null hors d'elle
  * @property {LiveCarried|null} carried ce que le Relevé final a repris des décisions prises pendant la lecture
+ * @property {string|null} liveWarning l'erreur qui dit pourquoi la planche de lecture ne suit plus les Relevés livrés ; null quand elle les suit
  */
 
 /**
@@ -46,10 +47,11 @@ import { writable } from 'svelte/store';
  */
 
 /**
- * Ce que CarryDocumentVerdicts a porté : les entrées décidées, les rangs perdus (diagramme
- * absent de la lecture finale), le contexte et le sens de jeu confirmés, ou à reconfirmer
- * quand la lecture finale les a appris autrement.
- * @typedef {{entries: number, lost: number[]|null, defaults: boolean, direction: boolean, defaultsChanged: boolean, directionChanged: boolean}} LiveCarried
+ * Ce que CarryDocumentVerdicts a porté : les entrées décidées, celles que la lecture finale lit
+ * autrement (`reread`, leur verdict retiré), les rangs perdus (diagramme absent de la lecture
+ * finale), le contexte et le sens de jeu confirmés, ou à reconfirmer quand la lecture finale les
+ * a appris autrement ; `warning` dit pourquoi rien n'a été porté.
+ * @typedef {{entries: number, reread: number, lost: number[]|null, defaults: boolean, direction: boolean, defaultsChanged: boolean, directionChanged: boolean, warning?: string}} LiveCarried
  */
 
 /**
@@ -204,7 +206,8 @@ export function initialDocumentImport() {
         undo: null,
         replay: null,
         live: null,
-        carried: null
+        carried: null,
+        liveWarning: null
     };
 }
 

@@ -238,6 +238,9 @@
                     )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
                 </p>
             {/if}
+            {#if s.liveWarning}
+                <p class="doc-error" role="alert" data-testid="document-import-live-stale">{$t('documentImport.live.stale', { err: s.liveWarning })}</p>
+            {/if}
             <DocumentLiveSheet bind:this={liveSheet} orientation={s.live?.defaults?.direction?.home === 'left' ? 'left' : 'right'} />
         {/if}
         {#if s.error}
@@ -269,8 +272,15 @@
                 </section>
             {/if}
             {#if s.carried && s.phase === 'review'}
-                <p class="doc-carried" role="status" data-testid="document-import-carried">
-                    {$t('documentImport.live.carried', { n: s.carried.entries })}
+                <p class="doc-carried" role={s.carried.warning ? 'alert' : 'status'} data-testid="document-import-carried">
+                    {#if s.carried.warning}
+                        <span data-testid="document-import-carried-failed">{$t('documentImport.live.carryFailed', { err: s.carried.warning })}</span>
+                    {:else}
+                        {$t('documentImport.live.carried', { n: s.carried.entries })}
+                    {/if}
+                    {#if s.carried.reread}
+                        <span data-testid="document-import-carried-reread">· {$t('documentImport.live.reread', { n: s.carried.reread })}</span>
+                    {/if}
                     {#if s.carried.lost?.length}
                         <span data-testid="document-import-carried-lost">· {$t('documentImport.live.lost', { n: s.carried.lost.length, ranks: s.carried.lost.join(', ') })}</span>
                     {/if}
