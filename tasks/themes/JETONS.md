@@ -144,7 +144,9 @@ plateau sombre ils prennent les valeurs de `MARKS_ON_DARK`, car l'ambre du doute
 fait que 2,25:1 contre un liseré blanc. Seuls les gris propres à Monochrome et Imprimable restent.
 Le test pose les deux palettes sous les huit thèmes : chaque marque tient 3:1 contre son liseré.
 
-La case exclue est le pendant du mode « Sauf » : même magenta que `--color-exclude` (`#d94fd6` sur plateau clair, `#b335b2` sur sombre, éclairci pour tenir 3:1 contre le liseré et les pions noirs), de sorte que le bouton « Sauf » et la case hachurée se répondent. Elle reste distincte du rose d'`illegal` (`#e84882`, ΔE Lab ≈ 45, plancher testé à 30) et des autres marques (≥ 58). Monochrome et Imprimable gardent leurs gris.
+**Décision (2026-12-04)** : le mode « Sauf » a sa propre couleur, accordée à la case exclue : même teinte orchidée (≈ 301°, saturation ≈ 50 %), seule la luminance change pour tenir l'encre sur le lavis. Thèmes clairs `#822b81`, contraste élevé `#632162`, thèmes sombres `#de9cdd` (anciens prunes `#a3236b`/`#9a2a66`/`#ff8fc8`/`#8a0058`). Monochrome et Imprimable gardent leurs gris, comme leur case exclue. Aucun élément du mode Sauf n'utilise `--color-danger`.
+
+La case exclue est le pendant du mode « Sauf » : même magenta que `--color-exclude` (`#d94fd6` sur plateau clair, `#b335b2` sur sombre ; l'encre du bouton en est la même teinte, ajustée en luminance, éclairci pour tenir 3:1 contre le liseré et les pions noirs), de sorte que le bouton « Sauf » et la case hachurée se répondent. Elle reste distincte du rose d'`illegal` (`#e84882`, ΔE Lab ≈ 45, plancher testé à 30) et des autres marques (≥ 58). Monochrome et Imprimable gardent leurs gris.
 
 ## Valeurs révisées
 
@@ -182,7 +184,7 @@ toujours à 4,5:1 dessus ; testé) ; l'action destructive est un contour gras so
 | `--color-focus` | `#1976d2` | `#1f6fb5` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
 | `--color-danger` | `#b3261e` | `#b3261e` | `#a8322a` | `#ff8a80` | `#ff8a80` | `#f0a49c` | `#a80000` | `#000000` |
 | `--color-on-danger` | `#ffffff` | `#ffffff` | `#ffffff` | `#111111` | `#0f141c` | `#111111` | `#ffffff` | `#ffffff` |
-| `--color-exclude` | `#a3236b` | `#a3236b` | `#9a2a66` | `#ff8fc8` | `#ff8fc8` | `#f0a8cc` | `#8a0058` | `#444444` |
+| `--color-exclude` | `#822b81` | `#822b81` | `#822b81` | `#de9cdd` | `#de9cdd` | `#f0a8cc` | `#632162` | `#444444` |
 | `--color-warning` | `#8a5a00` | `#8a5a00` | `#7d5a10` | `#e6b75c` | `#e6b75c` | `#bfbfbf` | `#5c3b00` | `#333333` |
 | `--color-success` | `#2e7d32` | `#2e7d32` | `#2f6f45` | `#7cc68a` | `#7cc68a` | `#e0e0e0` | `#0a5214` | `#333333` |
 | `--color-better` | `#1565c0` | `#1565c0` | `#2f62a3` | `#7ab8ff` | `#7ab8ff` | `#ffffff` | `#0032a0` | `#000000` |
@@ -300,10 +302,10 @@ du meilleur de la marque et de son liseré.
 | on-primary/primary | 4.6 | 5.3 | 6.2 | 9.1 | 8.9 | 15.1 | 10.7 | 12.6 |
 | danger/surface | 6.5 | 6.5 | 6.7 | 6.9 | 7.2 | 8.1 | 7.9 | 21.0 |
 | on-danger/danger | 6.5 | 6.5 | 6.7 | 8.3 | 8.1 | 9.4 | 7.9 | 21.0 |
-| exclude/surface | 7.0 | 7.0 | 7.2 | 7.5 | 7.8 | 8.7 | 9.5 | 9.7 |
-| exclude/lavis 10 % | 5.9 | 5.9 | 6.2 | 6.2 | 6.5 | 7.0 | 7.8 | 8.2 |
-| exclude/lavis 16 % (surface) | 5.3 | 5.3 | 5.6 | 5.5 | 5.7 | 6.1 | 6.9 | 7.4 |
-| exclude/lavis 16 % (surface-alt) | 5.0 | 5.0 | 5.2 | 5.0 | 5.3 | 5.6 | 6.2 | 6.7 |
+| exclude/surface | 8.0 | 8.0 | 8.0 | 7.4 | 7.7 | 8.7 | 10.9 | 9.7 |
+| exclude/lavis 10 % | 6.8 | 6.8 | 6.8 | 6.1 | 6.4 | 7.0 | 9.1 | 8.2 |
+| exclude/lavis 16 % (surface) | 6.2 | 6.2 | 6.2 | 5.4 | 5.6 | 6.1 | 8.1 | 7.4 |
+| exclude/lavis 16 % (surface-alt) | 5.8 | 5.7 | 5.7 | 4.9 | 5.2 | 5.6 | 7.4 | 6.7 |
 | encre destructif/lavis repos | 5.4 | 5.4 | 5.5 | 5.8 | 6.2 | 6.1 | 6.2 | 15.9 |
 | encre destructif/lavis survol et appui | 4.7 | 4.7 | 4.8 | 4.9 | 5.2 | 5.1 | 5.3 | 13.1 |
 | warning/surface | 5.9 | 5.9 | 6.3 | 8.4 | 8.8 | 11.5 | 10.1 | 12.6 |
