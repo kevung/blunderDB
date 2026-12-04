@@ -16,4 +16,5 @@ func TestDocumentImport_Postgres(t *testing.T) {
 	ctx := storage.WithTenant(context.Background(), 1)
 	storagetest.CheckDocumentImport(t, s, ctx, "1")
 	storagetest.CheckDocumentImportAtomic(t, s, ctx, "1")
+	storagetest.CheckDocumentOrder(t, s, ctx, "1")
 }

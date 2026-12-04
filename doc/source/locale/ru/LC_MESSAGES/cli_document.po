@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 10:36+0100\n"
+"POT-Creation-Date: 2026-12-04 21:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -18,7 +18,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/cli_document.rst:4
 msgid "Importer les positions d'un document"
@@ -1375,18 +1375,23 @@ msgstr "Что попадает в базу"
 #: ../../source/cli_document.rst:681
 msgid ""
 "Seules les positions entrent, dans l'ordre du document, dans une "
-"collection au nom du document (ou de ``--collection``). Chaque position "
-"entre comme une position apportée seule, et la bibliothèque la reconnaît "
-"par son identité : une position qu'elle a déjà n'est pas dupliquée (``new"
-" in the library`` compte celles qui lui manquaient)."
+"collection au nom du document (ou de ``--collection``). Quel que soit le "
+"nombre de séances d'import, les positions du document y restent dans "
+"l'ordre du relevé entier ; celles qui n'en viennent pas passent avant, "
+"dans leur ordre. Chaque position entre comme une position apportée seule,"
+" et la bibliothèque la reconnaît par son identité : une position qu'elle "
+"a déjà n'est pas dupliquée (``new in the library`` compte celles qui lui "
+"manquaient)."
 msgstr ""
-"Попадают только позиции, в порядке документа, в коллекцию с именем "
-"документа (или ``--collection``). Каждая позиция попадает как позиция, "
-"внесённая отдельно, и библиотека узнаёт её по идентичности: позиция, "
-"которая у неё уже есть, не дублируется (``new in the library`` считает "
-"те, которых ей не хватало)."
+"Попадают только позиции, в порядке документа, в коллекцию с названием "
+"документа (или с именем из ``--collection``). Сколько бы ни было сеансов "
+"импорта, позиции документа остаются в порядке всего relevé; позиции, не "
+"происходящие из него, идут перед ними в своём порядке. Каждая позиция "
+"попадает как позиция, внесённая отдельно, и библиотека узнаёт её по "
+"идентичности: уже имеющаяся позиция не дублируется (``new in the "
+"library`` считает те, которых ей не хватало)."
 
-#: ../../source/cli_document.rst:687
+#: ../../source/cli_document.rst:689
 msgid ""
 "La **description** de la collection porte le titre, l'auteur, l'édition "
 "et l'adresse du document, un par ligne. Une collection existante du même "
@@ -1399,7 +1404,7 @@ msgstr ""
 "получает недостающие ей позиции и сохраняет своё описание, если оно есть;"
 " динамическая коллекция (заданная запросом) отклоняется."
 
-#: ../../source/cli_document.rst:691
+#: ../../source/cli_document.rst:693
 msgid ""
 "Chaque position porte un **commentaire** qui donne sa référence, après le"
 " titre du document : ``Mon livre — p. 146, Problem 191``."
@@ -1407,7 +1412,7 @@ msgstr ""
 "Каждая позиция несёт **комментарий** со своей ссылкой, после названия "
 "документа: ``Mon livre — p. 146, Problem 191``."
 
-#: ../../source/cli_document.rst:694
+#: ../../source/cli_document.rst:696
 msgid ""
 "Rien d'autre n'entre, jamais : ni image, ni rectangle, ni texte de "
 "l'auteur. Un import interrompu ou refusé n'écrit rien : c'est une seule "
@@ -1417,11 +1422,11 @@ msgstr ""
 " текста автора. Прерванный или отклонённый импорт ничего не записывает: "
 "это одна транзакция."
 
-#: ../../source/cli_document.rst:698
+#: ../../source/cli_document.rst:700
 msgid "Une position répétée"
 msgstr "Повторяющаяся позиция"
 
-#: ../../source/cli_document.rst:700
+#: ../../source/cli_document.rst:702
 msgid ""
 "Quand le document montre deux fois la même position, elle n'entre qu'une "
 "fois dans la collection, à sa première apparition. Son commentaire cite "
@@ -1433,11 +1438,11 @@ msgstr ""
 "каждую ссылку: ``Mon livre — p. 2, Problem 1; p. 4``. ``repeated`` "
 "считает эти повторы."
 
-#: ../../source/cli_document.rst:706
+#: ../../source/cli_document.rst:708
 msgid "Réimporter"
 msgstr "Повторный импорт"
 
-#: ../../source/cli_document.rst:708
+#: ../../source/cli_document.rst:710
 msgid ""
 "Réimporter le même relevé n'ajoute rien : aucune position nouvelle, rien "
 "dans la collection (``added to the collection: 0``), et le commentaire de"
@@ -1449,11 +1454,11 @@ msgstr ""
 "ссылкой переписывается, только если его ссылки изменились, и никогда не "
 "удваивается. Поэтому импорт можно продолжить после исправления relevé."
 
-#: ../../source/cli_document.rst:714
+#: ../../source/cli_document.rst:716
 msgid "Le démon"
 msgstr "Демон"
 
-#: ../../source/cli_document.rst:716
+#: ../../source/cli_document.rst:718
 msgid ""
 "Le démon ``serve`` importe un relevé sous ``/v1/documents.importReleve`` "
 "avec les mêmes règles ; il n'analyse aucun document (voir "

@@ -3,10 +3,12 @@ package document
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -195,6 +197,7 @@ func Import(ctx context.Context, st storage.Storage, scope string, r *Releve, op
 	}
 	r = r.Upgrade()
 	r, rejected := r.without(func(e Entry) bool { return e.Rejected })
+	book := r
 	left := 0
 	if opts.Partial && !opts.Force {
 		refused := map[int]bool{}
@@ -242,7 +245,7 @@ func Import(ctx context.Context, st storage.Storage, scope string, r *Releve, op
 		return ImportResult{}, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	res, err := importTx(ctx, tx, scope, r, name, fallback)
+	res, err := importTx(ctx, tx, scope, r, book, name, fallback)
 	if err != nil {
 		return ImportResult{}, err
 	}
@@ -273,7 +276,7 @@ func (r *Releve) without(drop func(Entry) bool) (*Releve, int) {
 	return &c, len(r.Entries) - len(kept)
 }
 
-func importTx(ctx context.Context, st storage.Stores, scope string, r *Releve, name string, fallback map[int]bool) (ImportResult, error) {
+func importTx(ctx context.Context, st storage.Stores, scope string, r, book *Releve, name string, fallback map[int]bool) (ImportResult, error) {
 	res := ImportResult{Collection: name, Entries: len(r.Entries)}
 	cid, created, err := documentCollection(ctx, st, scope, name, r.Document.Description())
 	if err != nil {
@@ -329,6 +332,9 @@ func importTx(ctx context.Context, st storage.Stores, scope string, r *Releve, n
 		}
 	}
 	res.Added = len(add)
+	if err := orderLikeBook(ctx, st, scope, cid, book); err != nil {
+		return res, err
+	}
 
 	prefix := r.Document.commentPrefix()
 	for _, id := range order {
@@ -337,6 +343,58 @@ func importTx(ctx context.Context, st storage.Stores, scope string, r *Releve, n
 		}
 	}
 	return res, nil
+}
+
+// orderLikeBook puts the collection's positions that the whole Relevé shows
+// in the order of the book, a position shown twice at its first appearance,
+// whatever sitting imported them. The other positions of the collection come
+// first and keep their relative order: they were there before the book's.
+// Whole, not what this import adds: positions of an earlier sitting are
+// found again by their hash, not by the entries this import writes.
+func orderLikeBook(ctx context.Context, st storage.Stores, scope string, cid int64, book *Releve) error {
+	members, err := st.Collections().PositionIDs(ctx, scope, cid, storage.ListOpts{})
+	if err != nil {
+		return err
+	}
+	held := make(map[int64]bool, len(members))
+	for _, id := range members {
+		held[id] = true
+	}
+	var hashes []uint64
+	for _, e := range book.Entries {
+		if e.Position == "" {
+			continue
+		}
+		pos, err := ParsePosition(e.Position)
+		if err != nil {
+			return fmt.Errorf("%w: rank %d: %w", ErrInvalid, e.Rank, err)
+		}
+		norm := pos.NormalizeForStorage()
+		hashes = append(hashes, engine.ZobristHash(&norm))
+	}
+	ids, err := st.Positions().ExistsMany(ctx, scope, hashes)
+	if err != nil {
+		return err
+	}
+	inBook := map[int64]bool{}
+	var bookOrder []int64
+	for _, h := range hashes {
+		if id, ok := ids[h]; ok && held[id] && !inBook[id] {
+			inBook[id] = true
+			bookOrder = append(bookOrder, id)
+		}
+	}
+	want := make([]int64, 0, len(members))
+	for _, id := range members {
+		if !inBook[id] {
+			want = append(want, id)
+		}
+	}
+	want = append(want, bookOrder...)
+	if slices.Equal(want, members) {
+		return nil
+	}
+	return st.Collections().ReorderPositions(ctx, scope, cid, want)
 }
 
 // documentCollection finds the Collection called name or creates it with the

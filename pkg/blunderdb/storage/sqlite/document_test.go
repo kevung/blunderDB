@@ -16,3 +16,8 @@ func TestDocumentImportAtomic_SQLite(t *testing.T) {
 	s, _ := openLib(t)
 	storagetest.CheckDocumentImportAtomic(t, s, context.Background(), "")
 }
+
+func TestDocumentOrder_SQLite(t *testing.T) {
+	s, _ := openLib(t)
+	storagetest.CheckDocumentOrder(t, s, context.Background(), "")
+}

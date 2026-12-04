@@ -3,6 +3,7 @@ package storagetest
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -226,4 +227,102 @@ type failAddPositions struct{ storage.CollectionStore }
 
 func (failAddPositions) AddPositions(context.Context, string, int64, []int64) error {
 	return errors.New("membership refused")
+}
+
+// CheckDocumentOrder: whatever the sittings an import is made in, the
+// Collection holds the document's positions in the order of the book, a
+// position shown twice at its first appearance, the Collection's other
+// positions first in their own order.
+func CheckDocumentOrder(t *testing.T, s storage.Storage, ctx context.Context, scope string) {
+	t.Helper()
+	dice := []string{"21", "31", "41", "51", "61", "32"}
+	xgid := func(k int) string { return "XGID=-b----E-C---eE---c-e----B-:0:0:1:" + dice[k] + ":0:0:0:7:10" }
+	build := func(title string, positions []int, verified map[int]bool) *document.Releve {
+		r := &document.Releve{Format: document.Format, Version: document.Version, Document: document.Source{Title: title}}
+		for i, k := range positions {
+			e := document.Entry{Rank: i + 1, Page: i + 1, Position: xgid(k), Context: document.ContextRead, Checkers: document.Sure}
+			if !verified[i+1] {
+				e.Checkers = document.ToVerify
+			}
+			r.Entries = append(r.Entries, e)
+		}
+		return r
+	}
+	members := func(cid int64) []string {
+		ids, err := s.Collections().PositionIDs(ctx, scope, cid, storage.ListOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, id := range ids {
+			p, err := s.Positions().Load(ctx, scope, id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for k := range dice {
+				w, _ := document.ParsePosition(xgid(k))
+				if engine.ZobristHash(p) == engine.ZobristHash(&w) {
+					out = append(out, dice[k])
+				}
+			}
+		}
+		return out
+	}
+	check := func(label string, cid int64, want ...string) {
+		t.Helper()
+		if got := members(cid); !slices.Equal(got, want) {
+			t.Errorf("%s: collection order %v, want %v", label, got, want)
+		}
+	}
+	sittings := func(r *document.Releve, title string) int64 {
+		t.Helper()
+		res, err := document.Import(ctx, s, scope, r, document.ImportOptions{Partial: true})
+		if err != nil {
+			t.Fatalf("%s: first sitting: %v", title, err)
+		}
+		for i := range r.Entries {
+			r.Entries[i].Checkers = document.Sure
+		}
+		if _, err := document.Import(ctx, s, scope, r, document.ImportOptions{Partial: true}); err != nil {
+			t.Fatalf("%s: second sitting: %v", title, err)
+		}
+		return res.CollectionID
+	}
+
+	// Ranks 2, 4, 6 are sure, then 1, 3, 5.
+	r := build("Ordre A", []int{0, 1, 2, 3, 4, 5}, map[int]bool{2: true, 4: true, 6: true})
+	check("A", sittings(r, "A"), dice...)
+
+	// Rank 5 shows rank 2 again; it keeps its first appearance.
+	r = build("Ordre B", []int{0, 1, 2, 3, 1, 5}, map[int]bool{2: true, 4: true, 6: true})
+	check("B", sittings(r, "B"), "21", "31", "41", "51", "32")
+
+	// Positions that do not come from the document stay first, in order.
+	col, err := s.Collections().Create(ctx, scope, "Ordre C", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var foreign []int64
+	for _, k := range []int{5, 0} {
+		p, _ := document.ParsePosition(xgid(k))
+		id, err := s.Positions().Save(ctx, scope, &p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		foreign = append(foreign, id)
+	}
+	if err := s.Collections().AddPositions(ctx, scope, col, foreign); err != nil {
+		t.Fatal(err)
+	}
+	r = build("Ordre C", []int{1, 2, 3}, map[int]bool{2: true})
+	if _, err := document.Import(ctx, s, scope, r, document.ImportOptions{Partial: true, Collection: "Ordre C"}); err != nil {
+		t.Fatal(err)
+	}
+	for i := range r.Entries {
+		r.Entries[i].Checkers = document.Sure
+	}
+	if _, err := document.Import(ctx, s, scope, r, document.ImportOptions{Partial: true, Collection: "Ordre C"}); err != nil {
+		t.Fatal(err)
+	}
+	check("C", col, "32", "21", "31", "41", "51")
 }

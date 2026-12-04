@@ -679,7 +679,9 @@ Ce qui entre en base
 --------------------
 
 Seules les positions entrent, dans l'ordre du document, dans une collection au
-nom du document (ou de ``--collection``). Chaque position entre comme une position
+nom du document (ou de ``--collection``). Quel que soit le nombre de séances
+d'import, les positions du document y restent dans l'ordre du relevé entier ;
+celles qui n'en viennent pas passent avant, dans leur ordre. Chaque position entre comme une position
 apportée seule, et la bibliothèque la reconnaît par son identité : une position
 qu'elle a déjà n'est pas dupliquée (``new in the library`` compte celles qui lui
 manquaient).
