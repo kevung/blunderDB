@@ -50,10 +50,11 @@ func (shared) Bool(col string, v bool) string {
 	}
 	return col + " = FALSE"
 }
-func (shared) BoolAsInt(col string) string { return "CASE WHEN " + col + " THEN 1 ELSE 0 END" }
-func (shared) BoolArg(v bool) any          { return v }
-func (shared) Bigint(expr string) string   { return "CAST(" + expr + " AS BIGINT)" }
-func (shared) ILike() string               { return "ILIKE" }
+func (shared) BoolAsInt(col string) string                                { return "CASE WHEN " + col + " THEN 1 ELSE 0 END" }
+func (shared) AnalysisHolds(a, _ string, pred func(string) string) string { return pred(a) }
+func (shared) BoolArg(v bool) any                                         { return v }
+func (shared) Bigint(expr string) string                                  { return "CAST(" + expr + " AS BIGINT)" }
+func (shared) ILike() string                                              { return "ILIKE" }
 
 // BitsSet — see sqlshared.Dialect. The text is the predicate of the
 // idx_position_blot_* partial indexes: the planner matches it to them.

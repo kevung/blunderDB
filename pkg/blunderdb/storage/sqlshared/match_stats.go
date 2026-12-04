@@ -170,7 +170,7 @@ func (s *StatsStore) computeMatchStatsRows(ctx context.Context, db Execer, scope
 	}
 
 	pTenant, pArgs := d.TenantFilter("p", scope)
-	analysed := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL`
+	analysed := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL`
 	where := analysed + ` AND ` + countedExpr(d)
 	whereArgs := append(append([]any{}, pArgs...), ids...)
 	// Every read names its tenant, not only through row-level security: a

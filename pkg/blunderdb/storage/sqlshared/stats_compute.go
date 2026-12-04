@@ -135,6 +135,9 @@ func (s *StatsStore) run(ctx context.Context, scope string, filter storage.Stats
 			defer ts.dropSelection(ctx)
 			q.join = join
 			ts = &StatsStore{DB: selectionExecer{tx}}
+			// Over the copy, the analysis predicates read its own columns
+			// (selectionExecer.AnalysisHolds).
+			q.whereSQL, q.baseArgs = ts.buildStatsWhereClause(scope, filter)
 		}
 
 		for _, pass := range direct {

@@ -58,14 +58,18 @@ func (s *StatsStore) scanCategoryRows(ctx context.Context, scope string, filter 
 	}
 	threshold := settings.ErrorThresholdMP
 	whereSQL, args := s.buildStatsWhereClause(scope, filter)
-	// Only a checker error needs its analysis decoded, for its theme.
+	// Only an error reads the analysis row, a checker error for its theme, a
+	// cube error for the best action: on SQLite that column is stored after
+	// the blob (Dialect.AnalysisHolds), and reading it for every decision
+	// would cost more than the rest of the query.
 	rows, err := s.DB.Query(ctx,
 		`SELECT p.id, p.state, COALESCE(p.player_on_roll, 0), COALESCE(p.dice_1, 0), COALESCE(p.dice_2, 0),
 			COALESCE(p.game_type, 0), COALESCE(p.game_phase, -1), p.decision_type, COALESCE(`+statsErrExpr+`, 0),
-			COALESCE(mv.checker_move, ''), `+ActionLabelOrEmptyFor(s.DB, "mv.cube_action")+`, `+ActionLabelOrEmptyFor(s.DB, "a.best_cube_action")+`,
+			COALESCE(mv.checker_move, ''), `+ActionLabelOrEmptyFor(s.DB, "mv.cube_action")+`,
+			CASE WHEN p.decision_type = 1 AND `+statsErrExpr+` >= ? THEN `+ActionLabelOrEmptyFor(s.DB, "a.best_cube_action")+` ELSE '' END,
 			CASE WHEN p.decision_type = 0 AND `+statsErrExpr+` >= ? THEN a.data END,
 			m.id, `+s.DB.DateText("m.match_date")+` `+statsBaseJoin(s.DB)+whereSQL,
-		append([]any{threshold}, args...)...)
+		append([]any{threshold, threshold}, args...)...)
 	if err != nil {
 		return 0, errf(s.DB, "categories query", err)
 	}

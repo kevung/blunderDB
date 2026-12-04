@@ -159,7 +159,7 @@ var ErrUnexpectedActionType = errors.New("unexpected type for an action code")
 func writeMatchStatsCells(ctx context.Context, tx Execer, scope, ph string, ids []any, settings storage.LibrarySettings) error {
 	d := tx
 	pTenant, pArgs := d.TenantFilter("p", scope)
-	where := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(d)
+	where := ` WHERE ` + pTenant + ` AND g.match_id IN (` + ph + `) AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(d)
 	cells := map[cellKey]*cellSums{}
 	positions := map[cellPosition]int64{} // → its phase dimension
 	add := func(k cellKey, errMP int64, loss float64) {

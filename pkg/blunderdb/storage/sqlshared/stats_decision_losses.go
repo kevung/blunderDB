@@ -29,7 +29,7 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 	rows, err := s.DB.Query(ctx,
 		`SELECT mv.id, g.game_number, mv.move_number, COALESCE(mv.player, 0), `+ActionLabelOrEmptyFor(s.DB, "mv.move_type")+`,
 			`+ActionLabelOrEmptyFor(s.DB, "mv.cube_action")+`, COALESCE(mv.position_id, 0), a.data,
-			CASE WHEN a.position_id IS NOT NULL AND (`+statsErrExpr+`) IS NOT NULL AND `+countedExpr(s.DB)+` THEN 1 ELSE 0 END,
+			CASE WHEN a.id IS NOT NULL AND (`+statsErrExpr+`) IS NOT NULL AND `+countedExpr(s.DB)+` THEN 1 ELSE 0 END,
 			COALESCE(`+statsErrExpr+`, 0), COALESCE(p.score_1, 0), COALESCE(p.score_2, 0),
 			`+cubeMultiplierExpr+`, COALESCE(p.match_length, m.match_length, 0), mv.luck_mp, mv.decision_ms,
 			CASE WHEN p.id IS NULL THEN 0 ELSE 1 END

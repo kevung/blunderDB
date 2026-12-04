@@ -32,7 +32,7 @@ import (
 // selectionCols are the columns of statsBaseJoin the passes read, by alias.
 var selectionCols = []struct{ alias, cols string }{
 	{"p", "id, decision_type, cube_value, cube_owner, game_phase, game_type, match_length, score_1, score_2"},
-	{"a", "position_id, analysis_depth, analysis_engine, best_cube_action, best_move_equity_error, cube_error, is_close_cube, is_forced, met_id"},
+	{"a", "id, position_id, analysis_depth, analysis_engine, best_cube_action, best_move_equity_error, cube_error, is_close_cube, is_forced, met_id"},
 	{"mv", "id, position_id, game_id, cube_action, decision_error_mp, is_close_cube, luck_mp, move_number, player"},
 	{"g", "id, match_id, game_number"},
 }
@@ -63,6 +63,12 @@ func onSelection(query string) string {
 // selectionExecer is the transaction the passes run on, with every query that
 // reads the selection rewritten by onSelection.
 type selectionExecer struct{ Execer }
+
+// AnalysisHolds reads the flat copy's own column: the copy carries the
+// analysis columns, so the probe a backend may prefer on its tables is moot.
+func (e selectionExecer) AnalysisHolds(a, _ string, pred func(string) string) string {
+	return pred(a)
+}
 
 func (e selectionExecer) Exec(ctx context.Context, query string, args ...any) (int64, error) {
 	return e.Execer.Exec(ctx, onSelection(query), args...)

@@ -52,6 +52,9 @@ func (shared) Bool(col string, v bool) string {
 	return col + " = 0"
 }
 func (shared) BoolAsInt(col string) string { return col }
+func (shared) AnalysisHolds(_, pos string, pred func(string) string) string {
+	return "EXISTS (SELECT 1 FROM analysis ah WHERE ah.position_id = " + pos + ".id AND " + pred("ah") + ")"
+}
 func (shared) BoolArg(v bool) any {
 	if v {
 		return 1
