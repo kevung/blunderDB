@@ -22,6 +22,35 @@ export const DEFAULT_BOARD_COLORS = {
 // suivent le fond et la bordure de cette palette, ce qui était leur rendu.
 const DERIVED_FROM = /** @type {const} */ ({ bar: 'background', outline: 'border' });
 
+// Les palettes que Graphite, Nuit et Monochrome donnaient avant leur tapis moyen. Choisir un thème
+// enregistre sa palette entière : une palette enregistrée identique à l'une d'elles est celle d'un
+// thème, jamais un réglage, et ne doit pas cacher le plateau qui la remplace. La barre et le contour
+// suivaient le fond et la bordure.
+const SUPERSEDED_THEME_BOARDS = Object.freeze([
+    // Graphite, des versions publiées.
+    { background: '#2a2a2a', border: '#8a8a8a', point1: '#3d3d3d', point2: '#565656', checker1: '#111111', checker2: '#dcdcdc', dice: '#dcdcdc', diceDot: '#111111', cube: '#dcdcdc' },
+    // Graphite, Nuit et Monochrome au tapis sombre.
+    { background: '#4a4c52', border: '#16171a', point1: '#6a6d74', point2: '#8e9199', checker1: '#18191c', checker2: '#f0f0f2', dice: '#f0f0f2', diceDot: '#18191c', cube: '#f0f0f2' },
+    { background: '#3b4a60', border: '#0d1219', point1: '#5d6f8a', point2: '#8395b0', checker1: '#0f141c', checker2: '#eef3fa', dice: '#eef3fa', diceDot: '#0f141c', cube: '#eef3fa' },
+    { background: '#4a4a4a', border: '#141414', point1: '#6b6b6b', point2: '#909090', checker1: '#161616', checker2: '#f2f2f2', dice: '#f2f2f2', diceDot: '#161616', cube: '#f2f2f2' }
+]);
+
+/**
+ * La palette enregistrée est-elle exactement celle d'un thème remplacé ? Une barre ou un contour
+ * absents sont tolérés ; présents, ils doivent suivre le fond et la bordure.
+ * @param {BoardColorsInput | null | undefined} persisted
+ */
+function isSupersededThemeBoard(persisted) {
+    if (!persisted || typeof persisted !== 'object') return false;
+    const value = (/** @type {string} */ key) => {
+        const v = /** @type {Record<string, unknown>} */ (persisted)[key];
+        return typeof v === 'string' ? v.trim().toLowerCase() : '';
+    };
+    return SUPERSEDED_THEME_BOARDS.some(
+        (board) => Object.entries(board).every(([key, v]) => value(key) === v) && Object.entries(DERIVED_FROM).every(([key, from]) => value(key) === '' || value(key) === board[from])
+    );
+}
+
 /** @typedef {keyof typeof DEFAULT_BOARD_COLORS} BoardColorKey */
 /** @typedef {Partial<Record<BoardColorKey, string>>} BoardColorsInput */
 
@@ -84,10 +113,19 @@ function themePalette(colors) {
 
 // Load persisted colours at startup. Falls back to defaults on any error. A saved bar or outline
 // equal to what the current theme gives is not a setting: older builds saved the whole palette,
-// theme values included. Call it after `useThemeBoard`, which tells what the theme gives.
+// theme values included; neither is a whole palette a superseded theme gave. Call it after
+// `useThemeBoard`, which tells what the theme gives.
 export async function initBoardColors() {
     try {
         const persisted = await GetBoardColors();
+        if (themeBoard && isSupersededThemeBoard(persisted)) {
+            // Non réglée : le plateau du thème courant, enregistré pour ne plus reconnaître l'ancien.
+            pinned = new Set();
+            const next = { ...DEFAULT_BOARD_COLORS, ...themeBoard };
+            boardColorsStore.set(next);
+            save(next);
+            return;
+        }
         const { out, given } = sanitize(persisted);
         pinned = new Set();
         /** @type {Record<string, string>} */

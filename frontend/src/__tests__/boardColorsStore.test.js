@@ -207,3 +207,89 @@ describe('boardColorsStore', () => {
         expect(saved.bar).toBe('#ff00ff');
     });
 });
+
+describe('palettes enregistrées des thèmes remplacés', () => {
+    // La palette de Graphite des versions publiées, telle que Config.go la rend (sans barre ni contour).
+    const OLD_GRAPHITE = {
+        background: '#2a2a2a',
+        border: '#8a8a8a',
+        point1: '#3d3d3d',
+        point2: '#565656',
+        checker1: '#111111',
+        checker2: '#dcdcdc',
+        dice: '#dcdcdc',
+        diceDot: '#111111',
+        cube: '#dcdcdc'
+    };
+    const OLD_NIGHT = {
+        background: '#3b4a60',
+        border: '#0d1219',
+        point1: '#5d6f8a',
+        point2: '#8395b0',
+        checker1: '#0f141c',
+        checker2: '#eef3fa',
+        dice: '#eef3fa',
+        diceDot: '#0f141c',
+        cube: '#eef3fa'
+    };
+    // Enregistrée, la palette du thème n'a ni barre ni contour : ils suivent le thème sans être figés.
+    const graphiteBoard = Object.fromEntries(Object.entries(THEMES.dark.board).filter(([key]) => key !== 'bar' && key !== 'outline'));
+
+    beforeEach(() => {
+        useThemeBoard({});
+        resetBoardColors();
+        GetBoardColors.mockReset();
+        SaveBoardColors.mockClear();
+    });
+
+    test("l'ancienne palette exacte d'un thème cède au plateau du thème courant, et l'enregistre", async () => {
+        useThemeBoard(THEMES.dark.board);
+        GetBoardColors.mockResolvedValueOnce(OLD_GRAPHITE);
+        await initBoardColors();
+        expect(get(boardColorsStore)).toEqual(THEMES.dark.board);
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0]).toEqual(graphiteBoard);
+    });
+
+    test('une barre et un contour qui suivent le fond et la bordure sont tolérés, en majuscules aussi', async () => {
+        useThemeBoard(THEMES.night.board);
+        GetBoardColors.mockResolvedValueOnce({ ...OLD_NIGHT, background: '#3B4A60', bar: '#3b4a60', outline: '#0d1219' });
+        await initBoardColors();
+        expect(get(boardColorsStore).background).toBe(THEMES.night.board.background);
+    });
+
+    test('la migration est idempotente : la palette enregistrée ensuite se charge telle quelle', async () => {
+        useThemeBoard(THEMES.dark.board);
+        GetBoardColors.mockResolvedValueOnce(OLD_GRAPHITE);
+        await initBoardColors();
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        SaveBoardColors.mockClear();
+        GetBoardColors.mockResolvedValueOnce(saved);
+        await initBoardColors();
+        expect(get(boardColorsStore)).toEqual(THEMES.dark.board);
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+
+    test("une seule couleur modifiée par l'utilisateur : rien ne change", async () => {
+        useThemeBoard(THEMES.dark.board);
+        GetBoardColors.mockResolvedValueOnce({ ...OLD_GRAPHITE, checker1: '#123456' });
+        await initBoardColors();
+        expect(get(boardColorsStore)).toMatchObject({ ...OLD_GRAPHITE, checker1: '#123456' });
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+
+    test("une barre réglée par l'utilisateur : rien ne change", async () => {
+        useThemeBoard(THEMES.dark.board);
+        GetBoardColors.mockResolvedValueOnce({ ...OLD_GRAPHITE, bar: '#ff00ff' });
+        await initBoardColors();
+        expect(get(boardColorsStore)).toMatchObject({ ...OLD_GRAPHITE, bar: '#ff00ff' });
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+
+    test('une config sans palette : rien ne change', async () => {
+        useThemeBoard(THEMES.dark.board);
+        GetBoardColors.mockResolvedValueOnce(undefined);
+        await initBoardColors();
+        expect(get(boardColorsStore).background).toBe(DEFAULT_BOARD_COLORS.background);
+        expect(SaveBoardColors).not.toHaveBeenCalled();
+    });
+});
