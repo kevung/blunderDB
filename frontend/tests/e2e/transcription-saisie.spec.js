@@ -9,9 +9,11 @@ import { test, expect } from '@playwright/test';
 import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 import { installTranscriptionEngine, resetGestures, sentGestures } from './helpers/transcriptionDraft.js';
+import { THEMES } from '../../src/utils/themes.js';
 
-const ENGINE = 'rgba(52, 120, 246, 0.85)';
-const RECORD = 'rgba(110, 110, 110, 0.9)';
+// Les couleurs du thème Référence sur son plateau clair, celui qu'ouvre le navigateur de test.
+const ENGINE = THEMES.light.marks.engine;
+const RECORD = THEMES.light.marks.record;
 
 /**
  * Les flèches dessinées d'une couleur, en une empreinte comparable.

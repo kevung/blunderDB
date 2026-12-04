@@ -760,7 +760,7 @@ let pageInk = THEMES.light.ui['--color-text'];
 
 /**
  * Habille un texte posé hors du plateau : l'encre de la page, et la classe qu'un export repeint.
- * @param {{ fill: string, className: string }} t
+ * @param {{ fill: unknown, className: string }} t
  * @param {{ pageInk?: string }} cfg
  */
 function onPage(t, cfg) {

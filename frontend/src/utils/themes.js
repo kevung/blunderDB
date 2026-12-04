@@ -2,8 +2,8 @@
 // plateau, pour que la liste des jetons ne soit écrite qu'une fois. Un thème propose aussi une
 // palette de plateau (une interface sombre autour d'un plateau clair n'est qu'une moitié de
 // thème), mais l'onglet Couleurs garde le dernier mot (ADR-0031, ADR-0038). Les jetons sont
-// nommés par RÔLE, pas par teinte : leur table et leurs contrastes sont dans
-// tasks/themes/JETONS.md.
+// nommés par RÔLE, pas par teinte : un composant demande « le texte discret », jamais « le gris »,
+// pour qu'un thème change une teinte sans toucher aux composants.
 
 /** Émis sur `document` quand les jetons d'un thème viennent d'être écrits : ce que lit un canvas. */
 export const THEME_EVENT = 'blunderdb:theme';

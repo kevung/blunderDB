@@ -16,7 +16,7 @@ import { writable } from 'svelte/store';
  * @property {string} collection
  * @property {any} result
  * @property {string} error
- * @property {{page: number, pages: number, diagrams: number, startedAt: number}|null} progress la lecture en cours, rendue par `document-analyze:progress`
+ * @property {{stage?: string, page: number, pages: number, diagrams: number, startedAt: number}|null} progress la lecture en cours, rendue par `document-analyze:progress`
  * @property {SheetEntry[]} sheet chaque entrée du Relevé, telle que la rend DocumentSheet
  * @property {SheetFilter[]} filters les compteurs cochés sur la planche, cumulés (aucun : toutes les entrées)
  * @property {string[]} causes les causes de doute cochées, cumulées (aucune : toutes)
