@@ -483,6 +483,7 @@ func searchContractCases() []contractCase {
 		{"Search/FilterByAway", testSearchFilterByAway},
 		{"Search/AwayBeyondMatchLength", testSearchAwayBeyondMatchLength},
 		{"Search/AwayAcrossGames", testSearchAwayAcrossGames},
+		{"Positions/EditScoreOfPlayedPosition", testEditScoreOfPlayedPosition},
 		{"Search/FilterByMargin", testSearchFilterByMargin},
 		{"Search/FilterByDecisionType", testSearchFilterByDecisionType},
 		{"Search/FilterByCubeResponse", testSearchFilterByCubeResponse},

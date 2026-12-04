@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:43+0100\n"
+"POT-Creation-Date: 2026-12-04 09:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_interface.rst:4
 msgid "Prise en main et interface"
@@ -2783,7 +2783,7 @@ msgstr ""
 " (katso :ref:`cmd_positions`)."
 
 #: ../../source/manuel_interface.rst:1177
-#: ../../source/manuel_interface.rst:1190
+#: ../../source/manuel_interface.rst:1196
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Katso saatavilla olevat pikanäppäimet kohdasta :ref:`raccourcis`."
 
@@ -2805,11 +2805,26 @@ msgstr ""
 "ja vuoron jakaumaa voi muokata hiirellä (katso "
 ":ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1195
+#: ../../source/manuel_interface.rst:1190
+msgid ""
+"La mise à jour d'une position (``write!``) ne change pas le score d'une "
+"position jouée dans un match : ce score est celui de la partie, et les "
+"filtres ``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et"
+" le passage de la partie Crawford aux parties d'après restent permis ; "
+"pour la même position à un autre score, l'enregistrer comme nouvelle "
+"position (*CTRL-S*)."
+msgstr ""
+"Aseman päivitys (``write!``) ei muuta ottelussa pelatun aseman "
+"tilannetta: tilanne on pelin, ja suodattimet ``aw`` ja ``AW`` lukevat sen"
+" sieltä. Sallittuja ovat vain kahden tilanteen vaihto keskenään ja "
+"siirtyminen Crawford-pelistä sen jälkeisiin peleihin; saman aseman "
+"toisella tilanteella voi tallentaa uutena asemana (*CTRL-S*)."
+
+#: ../../source/manuel_interface.rst:1201
 msgid "La ligne de commande"
 msgstr "Komentorivi"
 
-#: ../../source/manuel_interface.rst:1197
+#: ../../source/manuel_interface.rst:1203
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2828,7 +2843,7 @@ msgstr ""
 " komentorivin käyttöön, joka mahdollistaa blunderDB:n tehokkaan ja "
 "sujuvan käytön, erityisesti asemahakutoiminnoissa."
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1212
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -2837,7 +2852,7 @@ msgstr ""
 "Avaa komentorivi painamalla *VÄLILYÖNTI*-näppäintä. Lähetä kysely ja "
 "sulje komentorivi painamalla *ENTER*-näppäintä."
 
-#: ../../source/manuel_interface.rst:1210
+#: ../../source/manuel_interface.rst:1216
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2848,7 +2863,7 @@ msgstr ""
 "ovat kelvollisia, ja muuttaa tarvittaessa tietokannan tilaa välittömästi."
 " Käyttäjältä ei vaadita erillisiä tallennustoimia."
 
-#: ../../source/manuel_interface.rst:1215
+#: ../../source/manuel_interface.rst:1221
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -2856,11 +2871,11 @@ msgstr ""
 "Katso komentorivillä käytettävissä olevien komentojen luettelo kohdasta "
 ":ref:`komentoluettelo <cmd_mode>`."
 
-#: ../../source/manuel_interface.rst:1221
+#: ../../source/manuel_interface.rst:1227
 msgid "La palette de commandes"
 msgstr "Komentopaletti"
 
-#: ../../source/manuel_interface.rst:1223
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2876,7 +2891,7 @@ msgstr ""
 "aksenteista riippumatta: ”tlkt” löytää tilannekartan, ”lyon” Lyonin "
 "turnauksen ottelut."
 
-#: ../../source/manuel_interface.rst:1230
+#: ../../source/manuel_interface.rst:1236
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2890,7 +2905,7 @@ msgstr ""
 "kuin kaksoisnapsautuksella kirjastossa; ottelu avautuu kuin "
 "kaksoisnapsautuksella Otteluiden paneelissa."
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1241
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

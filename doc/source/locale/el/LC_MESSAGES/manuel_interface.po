@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:43+0100\n"
+"POT-Creation-Date: 2026-12-04 09:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_interface.rst:4
 msgid "Prise en main et interface"
@@ -2872,7 +2872,7 @@ msgstr ""
 "της γραμμής εντολών (βλ. :ref:`cmd_positions`)."
 
 #: ../../source/manuel_interface.rst:1177
-#: ../../source/manuel_interface.rst:1190
+#: ../../source/manuel_interface.rst:1196
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -2894,11 +2894,26 @@ msgstr ""
 "πουλιών, ο κύβος (cube), το σκορ και η σειρά μπορούν να τροποποιηθούν με "
 "τη βοήθεια του ποντικιού (βλ. :ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1195
+#: ../../source/manuel_interface.rst:1190
+msgid ""
+"La mise à jour d'une position (``write!``) ne change pas le score d'une "
+"position jouée dans un match : ce score est celui de la partie, et les "
+"filtres ``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et"
+" le passage de la partie Crawford aux parties d'après restent permis ; "
+"pour la même position à un autre score, l'enregistrer comme nouvelle "
+"position (*CTRL-S*)."
+msgstr ""
+"Η ενημέρωση μιας θέσης (``write!``) δεν αλλάζει το σκορ μιας θέσης που "
+"παίχτηκε σε αγώνα: αυτό το σκορ είναι της παρτίδας, και τα φίλτρα ``aw`` "
+"και ``AW`` το διαβάζουν εκεί. Επιτρέπονται μόνο η αντιμετάθεση των δύο "
+"σκορ και το πέρασμα από την παρτίδα Crawford στις επόμενες παρτίδες· για "
+"την ίδια θέση σε άλλο σκορ, αποθηκεύστε την ως νέα θέση (*CTRL-S*)."
+
+#: ../../source/manuel_interface.rst:1201
 msgid "La ligne de commande"
 msgstr "Η γραμμή εντολών"
 
-#: ../../source/manuel_interface.rst:1197
+#: ../../source/manuel_interface.rst:1203
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2917,7 +2932,7 @@ msgstr ""
 " χρήση της γραμμής εντολών, η οποία επιτρέπει μια ισχυρή και ομαλή χρήση "
 "του blunderDB, ιδίως για τις λειτουργίες αναζήτησης θέσεων."
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1212
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -2927,7 +2942,7 @@ msgstr ""
 "υποβάλετε ένα ερώτημα και να κλείσετε τη γραμμή εντολών, πατήστε το "
 "πλήκτρο *ENTER*."
 
-#: ../../source/manuel_interface.rst:1210
+#: ../../source/manuel_interface.rst:1216
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2939,7 +2954,7 @@ msgstr ""
 "βάσης δεδομένων εφόσον χρειάζεται. Δεν απαιτούνται ρητές ενέργειες "
 "αποθήκευσης από την πλευρά του χρήστη."
 
-#: ../../source/manuel_interface.rst:1215
+#: ../../source/manuel_interface.rst:1221
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -2947,11 +2962,11 @@ msgstr ""
 "Ανατρέξτε στο :ref:`λίστα εντολών <cmd_mode>` για τη λίστα των διαθέσιμων"
 " εντολών στη γραμμή εντολών."
 
-#: ../../source/manuel_interface.rst:1221
+#: ../../source/manuel_interface.rst:1227
 msgid "La palette de commandes"
 msgstr "Η παλέτα εντολών"
 
-#: ../../source/manuel_interface.rst:1223
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2967,7 +2982,7 @@ msgstr ""
 "δίπλα-δίπλα, χωρίς διάκριση πεζών-κεφαλαίων ή τόνων: το «χρσκ» βρίσκει "
 "τον χάρτη σκορ, το «lyon» τους αγώνες ενός τουρνουά της Λυόν."
 
-#: ../../source/manuel_interface.rst:1230
+#: ../../source/manuel_interface.rst:1236
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2981,7 +2996,7 @@ msgstr ""
 "με διπλό κλικ στη βιβλιοθήκη· ένας αγώνας ανοίγει όπως με διπλό κλικ στο "
 "πάνελ Αγώνων."
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1241
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

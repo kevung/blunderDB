@@ -32,7 +32,7 @@ vi.mock('../services/databaseService.js', () => ({
     warningMessageStore: { subscribe: vi.fn(), set: vi.fn(), update: vi.fn() }
 }));
 
-import { duplicatePositionId } from '../services/positionService.js';
+import { duplicatePositionId, scoreOfPlayedPosition } from '../services/positionService.js';
 
 describe('duplicatePositionId', () => {
     test('reads the existing id out of the backend refusal', () => {
@@ -44,5 +44,13 @@ describe('duplicatePositionId', () => {
         expect(duplicatePositionId(new Error('sqlite: update position: database is locked'))).toBeNull();
         expect(duplicatePositionId('UNIQUE constraint failed: position.zobrist_hash')).toBeNull();
         expect(duplicatePositionId(undefined)).toBeNull();
+    });
+});
+
+describe('scoreOfPlayedPosition', () => {
+    test('recognises the refusal to rewrite the score of a played position', () => {
+        expect(scoreOfPlayedPosition(new Error("sqlite: update position: storage: invalid argument: the position was played in a match, its score is the game's"))).toBe(true);
+        expect(scoreOfPlayedPosition(new Error('sqlite: update position: database is locked'))).toBe(false);
+        expect(scoreOfPlayedPosition(undefined)).toBe(false);
     });
 });

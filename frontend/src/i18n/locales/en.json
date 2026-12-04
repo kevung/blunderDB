@@ -1630,6 +1630,7 @@
         "matchAlreadyImported": "This match has already been imported",
         "positionAlreadyExists": "This position already exists",
         "positionAlreadyExistsWithId": "This position already exists (no. {id}); the update was refused",
+        "scoreOfPlayedPosition": "This position was played in a match: its score is the game's; the update was refused",
         "updateOnlyEdit": "Update is only possible in edit mode",
         "failedRenderBoard": "Failed to render board image",
         "errorImportingBgblitzMatch": "Error importing BGBlitz match: {error}",

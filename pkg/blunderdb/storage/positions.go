@@ -51,6 +51,8 @@ type PositionStore interface {
 	SetIndividuallyImported(ctx context.Context, scope string, id int64, value bool) error
 
 	// Update overwrites the stored position with the same id as p.
+	// ErrScoreOfPlayedPosition when p would give a position played in a
+	// match other distances to victory than its game's; the row is left as it was.
 	Update(ctx context.Context, scope string, p *domain.Position) error
 
 	// Load returns the position with the given id, or ErrNotFound.

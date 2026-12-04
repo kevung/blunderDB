@@ -2,6 +2,7 @@ package storagetest
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"testing"
 
@@ -201,5 +202,75 @@ func testSearchAwayAcrossGames(t *testing.T, s storage.Storage) {
 				t.Errorf("%s%s aw %q AW %q: Find %v, FindIDs %v, want %v", f.MatchLengthFilter, f.PlayerFilter, f.AwayFilter, f.OpponentAwayFilter, got, window, c.want)
 			}
 		}
+	}
+}
+
+// testEditScoreOfPlayedPosition pins the rule the away search across games
+// rests on: the score of a position played in a match is its game's. An edit
+// giving it other distances is refused and leaves the row as it was; the
+// sides swapped, or one Crawford sentinel for the other, are the same
+// distances; a position played nowhere takes any score, and is found by it.
+func testEditScoreOfPlayedPosition(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	matchID, err := s.Matches().Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 9})
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: 1, InitialScore: [2]int32{8, 4}, Winner: 1, PointsWon: 1})
+	if err != nil {
+		t.Fatalf("CreateGame: %v", err)
+	}
+	played := domain.InitializePosition()
+	played.DecisionType = domain.CheckerAction
+	played.Score = [2]int{domain.Crawford, 5}
+	id, err := s.Positions().Save(ctx, "", &played)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	mv := domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker", PositionID: id, Player: 1, CheckerMove: "13/11 6/4"}
+	if _, err := s.Matches().CreateMove(ctx, "", &mv); err != nil {
+		t.Fatalf("CreateMove: %v", err)
+	}
+	match := func(aw string) []int64 {
+		return searchIDs(t, s, domain.SearchFilters{MatchLengthFilter: "ml:9", AwayFilter: aw})
+	}
+
+	edited := played
+	edited.ID = id
+	edited.Score = [2]int{3, 5}
+	if err := s.Positions().Update(ctx, "", &edited); !errors.Is(err, storage.ErrScoreOfPlayedPosition) {
+		t.Fatalf("Update of a played position's score: got %v, want ErrScoreOfPlayedPosition", err)
+	}
+	if got := match("aw:1"); !slices.Equal(got, []int64{id}) {
+		t.Errorf("after the refused edit, ml:9 aw:1 = %v, want [%d]", got, id)
+	}
+	if got := match("aw:3"); len(got) != 0 {
+		t.Errorf("after the refused edit, ml:9 aw:3 = %v, want none", got)
+	}
+
+	for _, score := range [][2]int{{domain.PostCrawford, 5}, {5, domain.Crawford}} {
+		edited.Score = score
+		if err := s.Positions().Update(ctx, "", &edited); err != nil {
+			t.Fatalf("Update to the same distances %v: %v", score, err)
+		}
+	}
+	if got := match("aw:5"); !slices.Equal(got, []int64{id}) {
+		t.Errorf("sides swapped, ml:9 aw:5 = %v, want [%d]", got, id)
+	}
+
+	alone := domain.InitializePosition()
+	alone.DecisionType = domain.CheckerAction
+	alone.Score = [2]int{7, 7}
+	aloneID, err := s.Positions().Save(ctx, "", &alone)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	alone.ID = aloneID
+	alone.Score = [2]int{4, 6}
+	if err := s.Positions().Update(ctx, "", &alone); err != nil {
+		t.Fatalf("Update of a position played nowhere: %v", err)
+	}
+	if got := searchIDs(t, s, domain.SearchFilters{AwayFilter: "aw:4", OpponentAwayFilter: "AW:6"}); !slices.Equal(got, []int64{aloneID}) {
+		t.Errorf("aw:4 AW:6 = %v, want [%d]", got, aloneID)
 	}
 }

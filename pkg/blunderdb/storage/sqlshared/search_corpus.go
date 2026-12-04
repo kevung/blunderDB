@@ -586,8 +586,7 @@ func awayBeyond(f domain.SearchFilters, length int) bool {
 // one stored as either Crawford sentinel. So a game whose two distances meet the
 // filters neither way holds no position they admit, and its moves need not be
 // read. The filters stay on the position: the condition only narrows the games.
-// A position whose scores an edit rewrote in place (Positions.Update) no longer
-// carries its games' distances, and the narrowing misses it.
+// An edit in place keeps that true: GuardPlayedScore.
 // A game whose score or length is unknown is kept.
 func awayGameCond(f domain.SearchFilters) (string, []any) {
 	if f.AwayFilter == "" && f.OpponentAwayFilter == "" {

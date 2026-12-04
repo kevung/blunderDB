@@ -116,7 +116,8 @@ func statsMatchRebuild(t *testing.T, s storage.Storage, label string) {
 }
 
 // testMatchStatsPositionUpdateInvalidates: rewriting a position rewrites the
-// scores, phase and decision type the cells count by.
+// cube, phase and decision type the cells count by (the distances of a played
+// position stay its game's: Positions/EditScoreOfPlayedPosition).
 func testMatchStatsPositionUpdateInvalidates(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
 	_, pos := statsFixtureMatch(t, s, 0, "Ann", "Abe")
@@ -125,11 +126,11 @@ func testMatchStatsPositionUpdateInvalidates(t *testing.T, s storage.Storage) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p.Score = [2]int{2, 5}
+	p.Cube = domain.Cube{Owner: domain.Black, Value: 2}
 	if err := s.Positions().Update(ctx, "", p); err != nil {
 		t.Fatal(err)
 	}
-	statsMatchRebuild(t, s, "after the score edit")
+	statsMatchRebuild(t, s, "after the cube edit")
 }
 
 // testMatchStatsBestCubeActionInvalidates: the best cube action is the key of

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:43+0100\n"
+"POT-Creation-Date: 2026-12-04 09:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_interface.rst:4
 msgid "Prise en main et interface"
@@ -2306,7 +2306,7 @@ msgstr ""
 "コマンドに相当します（:ref:`cmd_positions` を参照）。"
 
 #: ../../source/manuel_interface.rst:1177
-#: ../../source/manuel_interface.rst:1190
+#: ../../source/manuel_interface.rst:1196
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
@@ -2326,11 +2326,25 @@ msgstr ""
 "キーを押すと検索パネルが開き、ボード上のポジションを編集して、データベースに追加したり、検索するポジションの構造を定義したりできます。チェッカーの配置、キューブ、スコア、手番はマウスで変更できます（:ref:`guide_edit_position`"
 " を参照）。"
 
-#: ../../source/manuel_interface.rst:1195
+#: ../../source/manuel_interface.rst:1190
+msgid ""
+"La mise à jour d'une position (``write!``) ne change pas le score d'une "
+"position jouée dans un match : ce score est celui de la partie, et les "
+"filtres ``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et"
+" le passage de la partie Crawford aux parties d'après restent permis ; "
+"pour la même position à un autre score, l'enregistrer comme nouvelle "
+"position (*CTRL-S*)."
+msgstr ""
+"局面の更新（\\ ``write!``\\ ）は、マッチで打たれた局面のスコアを変更しません。そのスコアはゲームのものであり、フィルター\\ "
+"``aw``\\ と\\ ``AW``\\ "
+"はそこから読み取ります。許されるのは二つのスコアの入れ替えと、クロフォードゲームからその後のゲームへの移行だけです。同じ局面を別のスコアで扱うには、新しい局面として保存します（\\"
+" *CTRL-S*\\ ）。"
+
+#: ../../source/manuel_interface.rst:1201
 msgid "La ligne de commande"
 msgstr "コマンドライン"
 
-#: ../../source/manuel_interface.rst:1197
+#: ../../source/manuel_interface.rst:1203
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2345,14 +2359,14 @@ msgstr ""
 "のすべての機能を実行できます。データベースに対する一般的な操作、ポジションのナビゲーション、分析やコメントの表示、フィルターに基づくポジションの検索などです。インターフェースにある程度慣れたら、特にポジション検索機能において"
 " blunderDB を強力かつ快適に使用できるコマンドラインを徐々に使うことをお勧めします。"
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1212
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
 " *ENTREE*."
 msgstr "コマンドラインを開くには、\\ *スペース* キーを押します。リクエストを送信してコマンドラインを閉じるには、\\ *Enter* キーを押します。"
 
-#: ../../source/manuel_interface.rst:1210
+#: ../../source/manuel_interface.rst:1216
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2362,17 +2376,17 @@ msgstr ""
 "blunderDB "
 "は、ユーザーが送信したリクエストが有効である限りそれを実行し、必要に応じてデータベースの状態を即座に変更します。ユーザーによる明示的な保存操作はありません。"
 
-#: ../../source/manuel_interface.rst:1215
+#: ../../source/manuel_interface.rst:1221
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
 msgstr "コマンドラインで利用可能なコマンドの一覧については :ref:`コマンド一覧 <cmd_mode>` を参照してください。"
 
-#: ../../source/manuel_interface.rst:1221
+#: ../../source/manuel_interface.rst:1227
 msgid "La palette de commandes"
 msgstr "コマンドパレット"
 
-#: ../../source/manuel_interface.rst:1223
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2384,7 +2398,7 @@ msgstr ""
 "コマンドパレット（\\ *CTRL-SHIFT-P*\\ "
 "）は、どこを探せばよいか分からなくなったものを、おおよその名前で見つけます。コマンドラインのコマンド、タブ、ライブラリのフィルター、マッチなどです。入力した文字は順番どおりに現れればよく、隣り合っている必要はなく、大文字小文字やアクセントは区別されません。「スマ」はスコアマップを、「lyon」はリヨンのトーナメントのマッチを見つけます。"
 
-#: ../../source/manuel_interface.rst:1230
+#: ../../source/manuel_interface.rst:1236
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2396,7 +2410,7 @@ msgstr ""
 " ``ss`` "
 "はフィルターを書き込めるようにコマンドラインを開きます。フィルターはライブラリでダブルクリックしたときと同じように実行され、マッチはマッチパネルでダブルクリックしたときと同じように開きます。"
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1241
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

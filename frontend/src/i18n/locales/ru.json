@@ -1630,6 +1630,7 @@
         "matchAlreadyImported": "Этот матч уже импортирован",
         "positionAlreadyExists": "Эта позиция уже существует",
         "positionAlreadyExistsWithId": "Эта позиция уже существует (№ {id}); обновление отклонено",
+        "scoreOfPlayedPosition": "Эта позиция сыграна в матче: её счёт — счёт партии; обновление отклонено",
         "updateOnlyEdit": "Обновление возможно только в режиме редактирования",
         "failedRenderBoard": "Не удалось отрендерить изображение доски",
         "errorImportingBgblitzMatch": "Ошибка импорта матча BGBlitz: {error}",

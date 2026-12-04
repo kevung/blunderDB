@@ -318,6 +318,9 @@ func (s *positionStore) Update(ctx context.Context, scope string, p *domain.Posi
 	// are what match_stats and its cells count by: the matches reaching the
 	// position lose their rows in the same transaction.
 	err := withTx(ctx, s.db, func(tx execer) error {
+		if err := sqlshared.GuardPlayedScore(ctx, binder{tx}.shared(), scope, p.ID, [2]int{int(cols.Score1), int(cols.Score2)}); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, positionUpdateSQL,
 			engine.EncodeBoardState(p.Board),
 			int64(cols.ZobristHash), cols.DecisionType, p.PlayerOnRoll, cols.Dice1, cols.Dice2,
