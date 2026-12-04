@@ -8,7 +8,7 @@
  * Anciens identifiants d'onglet encore présents dans un état enregistré, et
  * leur nom actuel (`epc` → `eval` ; la mesure EPC garde son nom).
  */
-const LEGACY_TAB_IDS = Object.freeze({ epc: 'eval' });
+const LEGACY_TAB_IDS = /** @type {Readonly<Record<string, string>>} */ (Object.freeze({ epc: 'eval' }));
 
 /**
  * L'identifiant d'onglet actuel d'un identifiant relu depuis un état

@@ -386,7 +386,10 @@ export async function resetDeck(/** @type {number} */ deckId) {
 }
 
 /** Save FSRS parameters and refresh the selected deck from the reloaded list. */
-export async function saveDeckParams(/** @type {number} */ deckId, { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }) {
+export async function saveDeckParams(
+    /** @type {number} */ deckId,
+    /** @type {{ requestRetention: number, maximumInterval: number, enableFuzz: boolean, sessionLimit?: number | null }} */ { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }
+) {
     await UpdateAnkiDeckParams(deckId, requestRetention, maximumInterval, enableFuzz, sessionLimit);
     const decks = await loadDecks();
     const updated = decks.find((d) => d.id === deckId);
@@ -484,8 +487,8 @@ export function isNothingToUndo(/** @type {unknown} */ error) {
  * the scheduler is told nothing. Cram advances with another random card,
  * never the one just seen.
  *
- * @param {object} card the card under review
- * @param {object} deck the deck being reviewed
+ * @param {Card} card the card under review
+ * @param {Deck} deck the deck being reviewed
  * @param {boolean} cram whether this is a cram session
  */
 async function setAsideAndAdvance(card, deck, cram) {
