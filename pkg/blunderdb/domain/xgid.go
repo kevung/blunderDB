@@ -250,8 +250,14 @@ func EncodeXGID(pos *Position) string {
 			field7 = 1
 		}
 	}
+	// No ceiling stated is written as 10, XG's own "no limit": a 0 there means
+	// a ceiling of 1, which XG reports as an invalid cube.
+	maxCube := pos.MaxCube
+	if maxCube == 0 {
+		maxCube = 10
+	}
 	return fmt.Sprintf("%s:%d:%d:%d:%s:%d:%d:%d:%d:%d", EncodeXGIDBoard(pos),
-		pos.Cube.Value, cubeOwner, turn, dice, score1, score2, field7, matchLength, pos.MaxCube)
+		pos.Cube.Value, cubeOwner, turn, dice, score1, score2, field7, matchLength, maxCube)
 }
 
 // EncodeXGIDBoard renders the 26-character board portion of an XGID from a

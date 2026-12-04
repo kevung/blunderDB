@@ -255,13 +255,14 @@ func sourceXGIDSaysOnePointMatch(ctx context.Context, db Execer, scope string, p
 // blunderDBOnePointEncoding is the XGID an older blunderDB encoder wrote for a
 // stored [0, 0]: domain.EncodeXGID's string (pinned to generateXGID by
 // testdata/xgid_corpus.json) with today's 2-point match at 1-1 put back to the
-// 1-point match at 0-0 it wrote then.
+// 1-point match at 0-0 it wrote then, and its cube ceiling written as stored
+// (0 when none was stated, where today's encoder writes 10).
 func blunderDBOnePointEncoding(pos *domain.Position) string {
 	fields := strings.Split(domain.EncodeXGID(pos), ":")
 	if len(fields) != 10 {
 		return ""
 	}
-	fields[5], fields[6], fields[8] = "0", "0", "1"
+	fields[5], fields[6], fields[8], fields[9] = "0", "0", "1", strconv.Itoa(pos.MaxCube)
 	return strings.Join(fields, ":")
 }
 

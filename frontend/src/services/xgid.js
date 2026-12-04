@@ -44,8 +44,10 @@ export function generateXGID(position) {
     const field7 = isMoneyGame ? (has_jacoby ? 1 : 0) | (has_beaver ? 2 : 0) : isCrawford;
     const playerOnRoll = player_on_roll === 0 ? 1 : -1;
     // Field 9 (max cube): carried back out unchanged — reported, never acted
-    // on, but dropping it would rewrite the pasted ruleset. 0 = none stated.
-    const maxCube = max_cube || 0;
+    // on, but dropping it would rewrite the pasted ruleset. None stated is
+    // written as 10, XG's own "no limit": a 0 there is a ceiling of 1, which
+    // XG reports as an invalid cube.
+    const maxCube = max_cube || 10;
 
     return `${positionPart}:${cubeValue}:${cubeOwner}:${playerOnRoll}:${dicePart}:${actualScore1}:${actualScore2}:${field7}:${matchLength}:${maxCube}`;
 }
