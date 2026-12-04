@@ -181,6 +181,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Stats/RecurringErrors", testStatsRecurringErrors},
 		{"Stats/StudyPlan", testStatsStudyPlan},
 		{"Stats/Categories", testStatsCategories},
+		{"Stats/CategoriesState", testStatsCategoriesState},
 		{"Stats/SuggestReferences", testStatsSuggestReferences},
 		{"Stats/StudyEffect", testStatsStudyEffect},
 		{"Stats/DirectionalBiases", testStatsDirectionalBiases},

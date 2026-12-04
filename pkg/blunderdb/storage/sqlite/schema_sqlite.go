@@ -1014,8 +1014,18 @@ func blunderCountTriggers() []string {
 	var out []string
 	for _, table := range sqlshared.BlunderCountTriggerTables {
 		for _, op := range []string{"INSERT", "UPDATE", "DELETE"} {
+			event, when := op, ""
+			if table == "match" && op == "UPDATE" {
+				cols := sqlshared.BlunderCountMatchColumns
+				changed := make([]string, len(cols))
+				for i, c := range cols {
+					changed[i] = `OLD.` + c + ` IS NOT NEW.` + c
+				}
+				event = `UPDATE OF ` + strings.Join(cols, ", ")
+				when = ` WHEN ` + strings.Join(changed, " OR ")
+			}
 			out = append(out, `CREATE TRIGGER IF NOT EXISTS blunder_count_forget_`+table+`_`+strings.ToLower(op)+
-				` AFTER `+op+` ON `+table+` BEGIN DELETE FROM metadata WHERE key = '`+storage.LibrarySettingBlunderCountKey+`'; END`)
+				` AFTER `+event+` ON `+table+when+` BEGIN DELETE FROM metadata WHERE key = '`+storage.LibrarySettingBlunderCountKey+`'; END`)
 		}
 	}
 	return out

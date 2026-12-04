@@ -3,6 +3,7 @@ package sqlshared
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"runtime"
@@ -22,55 +23,141 @@ type cachedCategoryReference struct {
 	storage.CategoryReference
 }
 
+// categoryState names what a library's categories are read from: its
+// analysed rows (writeEpoch), the Error threshold that makes a decision an
+// error, and the current match equity table that makes a match-play decision
+// comparable (metComparableDecision). A cache derived from those reads holds
+// while the state it was read under is current. cacheable is false when no
+// write epoch can be vouched for.
+type categoryState struct {
+	epoch     string
+	threshold int
+	met       string
+}
+
+func (c categoryState) key() string {
+	return fmt.Sprintf("%d:%s:%s", c.threshold, c.met, c.epoch)
+}
+
+func readCategoryState(ctx context.Context, db Execer, scope string) (st categoryState, cacheable bool, err error) {
+	// The epoch first: a write landing after it changes the next one.
+	st.epoch, cacheable, err = writeEpoch(ctx, db, scope)
+	if err != nil {
+		return st, false, err
+	}
+	settings, err := librarySettings(ctx, db, scope)
+	if err != nil {
+		return st, false, err
+	}
+	st.threshold = settings.ErrorThresholdMP
+	tenant, targs := db.TenantFilter("mt", scope)
+	var id int64
+	var digest string
+	switch err := db.QueryRow(ctx, `SELECT mt.id, COALESCE(mt.digest, '') FROM match_equity_table mt WHERE `+tenant+
+		` AND mt.is_current = 1 ORDER BY mt.id LIMIT 1`, targs...).Scan(&id, &digest); {
+	case errors.Is(err, ErrNoRows):
+		st.met = "builtin"
+	case err != nil:
+		return st, false, err
+	default:
+		st.met = fmt.Sprintf("%d-%s", id, digest)
+	}
+	return st, cacheable, nil
+}
+
 // categoryReference is the library's aggregates over all its counted
 // decisions. Reading millions of decisions takes a while, so the result is
 // cached in the library's settings (storage.LibrarySettingCategoryReferenceKey,
 // a derived row that no export carries, ADR-0007), valid while its token
-// holds: the rules' version, the Error threshold and the write epoch
-// (writeEpoch), which every write to the analysed rows changes.
+// holds: the rules' version and the categoryState it was read under.
 //
 // A missing reference is computed in the background (categoryReferenceJobs),
 // so that the filter's own categories are shown meanwhile: the call returns a
 // nil reference and the share already read, unless wait asks for the result.
-// Without an epoch to vouch for it, the reference is computed on the spot and
-// not cached: no key could tell a later call that it still holds.
-func (s *StatsStore) categoryReference(ctx context.Context, scope string, threshold int, wait bool) (*storage.CategoryReference, float64, error) {
-	epoch, cacheable, err := writeEpoch(ctx, s.DB, scope)
+//
+// Without an epoch to vouch for a cached reference:
+//   - a read-only handle writes nothing, so its rows only change under another
+//     process: the reference is computed once in the background and held for
+//     the handle's life (its Background), never written;
+//   - a writable one is in the middle of a write (on PostgreSQL the count's
+//     lock is taken), which ends soon: the reference is pending, and the next
+//     call finds an epoch. Waiting computes it on the spot, uncached;
+//   - a handle without a Background (a transaction) computes on the spot,
+//     since nothing may outlive the call.
+//
+// The on-the-spot computations read under the caller's context.
+func (s *StatsStore) categoryReference(ctx context.Context, scope string, wait bool) (*storage.CategoryReference, float64, error) {
+	for {
+		ref, progress, superseded, err := s.categoryReferenceOnce(ctx, scope, wait)
+		// A waiting call whose job was superseded reads the state again and
+		// joins the newer job, rather than restarting its own older one.
+		if !superseded || !wait {
+			return ref, progress, err
+		}
+	}
+}
+
+func (s *StatsStore) categoryReferenceOnce(ctx context.Context, scope string, wait bool) (ref *storage.CategoryReference, progress float64, superseded bool, err error) {
+	st, cacheable, err := readCategoryState(ctx, s.DB, scope)
 	if err != nil {
-		return nil, 0, errf(s.DB, "categories reference epoch", err)
+		return nil, 0, false, errf(s.DB, "categories reference state", err)
 	}
-	if !cacheable {
+	bg := backgroundOf(s.DB)
+	onTheSpot := func() (*storage.CategoryReference, float64, bool, error) {
 		ref, err := s.computeCategoryReference(ctx, scope, categoryReferenceReaders(s.DB), nil)
-		return ref, 1, err
+		if err != nil {
+			return nil, 0, false, err
+		}
+		return ref, 1, false, nil
 	}
-	token := fmt.Sprintf("%s:%d:%s", categoryReferenceVersion, threshold, epoch)
-	if ref := s.storedCategoryReference(ctx, scope, token); ref != nil {
-		return ref, 1, nil
+	if bg == nil {
+		return onTheSpot()
 	}
-	job := categoryReferenceJobs.start(ctx, s.DB, scope+"\x00"+token, func(jctx context.Context, progress func(float64)) (*storage.CategoryReference, error) {
+	token := categoryReferenceVersion + ":" + st.key()
+	switch {
+	case cacheable:
+		if ref := s.storedCategoryReference(ctx, scope, token); ref != nil {
+			return ref, 1, false, nil
+		}
+	case RefusesWrites(ctx, s.DB):
+		token = categoryReferenceVersion + ":" + st.key() + ":read-only"
+	case wait:
+		return onTheSpot()
+	default:
+		return nil, 0, false, nil
+	}
+	job := categoryReferenceJobs.start(ctx, bg, scope, token, func(jctx context.Context, progress func(float64)) (*storage.CategoryReference, error) {
 		ref, err := s.computeCategoryReference(jctx, scope, categoryReferenceReaders(s.DB), progress)
-		if err == nil {
-			s.storeCategoryReference(jctx, scope, token, ref)
+		if err == nil && cacheable {
+			s.storeCategoryReference(jctx, scope, token, st.epoch, ref)
 		}
 		return ref, err
 	})
+	if job == nil {
+		return nil, 0, false, fmt.Errorf("categories reference: library closed: %w", context.Canceled)
+	}
 	if wait {
 		select {
 		case <-job.done:
 		case <-ctx.Done():
-			return nil, 0, ctx.Err()
+			return nil, 0, false, ctx.Err()
 		}
 	}
 	select {
 	case <-job.done:
-		if job.err != nil {
-			categoryReferenceJobs.forget(job)
-			return nil, 0, job.err
-		}
-		return job.ref, 1, nil
 	default:
-		return nil, job.progress(), nil
+		return nil, job.progress(), false, nil
 	}
+	if job.err == nil {
+		return job.ref, 1, false, nil
+	}
+	// A job cancelled under a live caller was superseded by a newer state or
+	// stopped with its library: it is no longer listed, and the next call
+	// starts afresh.
+	if errors.Is(job.err, context.Canceled) && ctx.Err() == nil {
+		return nil, 0, true, nil
+	}
+	return nil, 0, false, job.err
 }
 
 func (s *StatsStore) categoryReferenceWhere(scope string) (table, where string, args []any) {
@@ -98,9 +185,11 @@ func (s *StatsStore) storedCategoryReference(ctx context.Context, scope, token s
 	return &c.CategoryReference
 }
 
-// storeCategoryReference writes ref under token. A failed write, or a library
-// that refuses writes, leaves the reference uncached: it is still right.
-func (s *StatsStore) storeCategoryReference(ctx context.Context, scope, token string, ref *storage.CategoryReference) {
+// storeCategoryReference writes ref under token, if the write epoch it was
+// read under is still the library's: a reference read before a write must
+// not take the place of one read after it. A failed write, or a library that
+// refuses writes, leaves the reference uncached: it is still right.
+func (s *StatsStore) storeCategoryReference(ctx context.Context, scope, token, epoch string, ref *storage.CategoryReference) {
 	if RefusesWrites(ctx, s.DB) {
 		return
 	}
@@ -116,9 +205,30 @@ func (s *StatsStore) storeCategoryReference(ctx context.Context, scope, token st
 		conflict = append([]string{s.DB.ScopeColumn()}, conflict...)
 		args = append([]any{s.DB.ScopeArg(scope)}, args...)
 	}
-	_, _ = s.DB.Exec(ctx, `INSERT INTO `+table+` (`+strings.Join(cols, ", ")+`) VALUES (`+
-		strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")+`)
-		ON CONFLICT (`+strings.Join(conflict, ", ")+`) DO UPDATE SET value = EXCLUDED.value`, args...)
+	_ = s.DB.Transact(ctx, func(tx Execer) error {
+		// On SQLite a write committed since this read makes the upsert fail
+		// (the snapshot is stale); on PostgreSQL the window left is the
+		// statement's.
+		ctable, cwhere, cargs := blunderCountWhere(tx, scope)
+		var v string
+		if err := tx.QueryRow(ctx, `SELECT COALESCE(value,'') FROM `+ctable+` WHERE `+cwhere, cargs...).Scan(&v); err != nil {
+			return err
+		}
+		if !strings.HasSuffix(v, ":"+epoch) {
+			return nil
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO `+table+` (`+strings.Join(cols, ", ")+`) VALUES (`+
+			strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")+`)
+			ON CONFLICT (`+strings.Join(conflict, ", ")+`) DO UPDATE SET value = EXCLUDED.value`, args...)
+		return err
+	})
+}
+
+// StoreCategoryReference is the cache write of categoryReference, for the
+// backends' tests: ref is written under token only while epoch is the
+// library's write epoch.
+func StoreCategoryReference(ctx context.Context, db Execer, scope, token, epoch string, ref *storage.CategoryReference) {
+	(&StatsStore{DB: db}).storeCategoryReference(ctx, scope, token, epoch, ref)
 }
 
 // categoryReferenceChunks is how many position-id ranges the library is read
@@ -197,8 +307,9 @@ func (s *StatsStore) computeCategoryReference(ctx context.Context, scope string,
 
 // categoryReferenceJob is one reference being computed, or computed.
 type categoryReferenceJob struct {
-	key  string
-	done chan struct{}
+	token  string
+	done   chan struct{}
+	cancel context.CancelFunc
 	// share is the part read, as float64 bits, set while the job runs.
 	share atomic.Uint64
 	ref   *storage.CategoryReference
@@ -210,60 +321,76 @@ func (j *categoryReferenceJob) progress() float64 {
 	return min(0.99, math.Float64frombits(j.share.Load()))
 }
 
-// categoryReferenceJobs runs each reference once per process, whoever asks
-// for it: the panel asking again while it is computed finds it running, and
-// a library that refuses the cache write finds it done. Keyed by scope and
-// token, whose write epoch is drawn per library: a write to the library makes
-// a new key, and the job under the old one is left to finish unread.
-var categoryReferenceJobs = referenceJobs{max: 8}
+// categoryReferenceJobs holds, per library (its Background) and scope, the
+// reference of the latest state asked for: the panel asking again while it
+// is computed finds it running, and a library that refuses the cache write
+// finds it done. A call under a newer token cancels the job of the older one,
+// so that the full reads do not pile up while an import writes. A job that
+// fails or is cancelled leaves the list, so that the next call starts afresh.
+var categoryReferenceJobs referenceJobs
+
+type referenceSlot struct {
+	bg    *Background
+	scope string
+}
 
 type referenceJobs struct {
 	mu   sync.Mutex
-	max  int
-	jobs []*categoryReferenceJob
+	jobs map[referenceSlot]*categoryReferenceJob
 }
 
-// start finds the job under key, or starts it under db's Background (stopped
-// when the library is closed), with ctx's values but not its cancellation: the
-// call that starts it returns long before it ends.
-func (r *referenceJobs) start(ctx context.Context, db Execer, key string, run func(context.Context, func(float64)) (*storage.CategoryReference, error)) *categoryReferenceJob {
+// start finds the job of scope under token, or starts it under bg (stopped
+// when the library is closed), with ctx's values but not its cancellation:
+// the call that starts it returns long before it ends. It returns nil once bg
+// is stopped.
+func (r *referenceJobs) start(ctx context.Context, bg *Background, scope, token string, run func(context.Context, func(float64)) (*storage.CategoryReference, error)) *categoryReferenceJob {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, j := range r.jobs {
-		if j.key == key {
+	if r.jobs == nil {
+		r.jobs = make(map[referenceSlot]*categoryReferenceJob)
+	}
+	for slot := range r.jobs {
+		if slot.bg.stopped() {
+			delete(r.jobs, slot)
+		}
+	}
+	slot := referenceSlot{bg: bg, scope: scope}
+	if j := r.jobs[slot]; j != nil {
+		if j.token == token {
 			return j
 		}
+		j.cancel()
+		delete(r.jobs, slot)
 	}
-	j := &categoryReferenceJob{key: key, done: make(chan struct{})}
-	if !runInBackground(ctx, db, func(jctx context.Context) {
-		defer close(j.done)
-		j.ref, j.err = run(jctx, func(share float64) { j.share.Store(math.Float64bits(share)) })
-	}) {
-		j.err = fmt.Errorf("categories reference: %w", context.Canceled)
-		close(j.done)
-		return j
-	}
-	r.jobs = append(r.jobs, j)
-	// The oldest finished jobs go first; one still running stays until done.
-	for i := 0; len(r.jobs) > r.max && i < len(r.jobs); {
-		select {
-		case <-r.jobs[i].done:
-			r.jobs = append(r.jobs[:i], r.jobs[i+1:]...)
-		default:
-			i++
+	jobCtx, cancel := context.WithCancel(context.Background())
+	j := &categoryReferenceJob{token: token, done: make(chan struct{}), cancel: cancel}
+	if !bg.Go(ctx, func(jctx context.Context) {
+		jctx, stop := context.WithCancel(jctx)
+		defer stop()
+		defer context.AfterFunc(jobCtx, stop)()
+		ref, err := run(jctx, func(share float64) { j.share.Store(math.Float64bits(share)) })
+		if err == nil {
+			err = jctx.Err()
 		}
+		j.ref, j.err = ref, err
+		if err != nil {
+			r.drop(slot, j)
+		}
+		close(j.done)
+	}) {
+		cancel()
+		return nil
 	}
+	r.jobs[slot] = j
 	return j
 }
 
-// forget drops a failed job, so that the next call starts afresh.
-func (r *referenceJobs) forget(j *categoryReferenceJob) {
+// drop takes j out of slot, unless a newer job holds it.
+func (r *referenceJobs) drop(slot referenceSlot, j *categoryReferenceJob) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for i, k := range r.jobs {
-		if k == j {
-			r.jobs = append(r.jobs[:i], r.jobs[i+1:]...)
-			return
-		}
+	if r.jobs[slot] == j {
+		delete(r.jobs, slot)
 	}
+	j.cancel()
 }

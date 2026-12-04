@@ -60,15 +60,19 @@ type backgrounder interface {
 	Background() *Background
 }
 
-// runInBackground runs f under db's Background, or, for a handle without one
-// (a transaction), in a plain goroutine whose context only keeps ctx's
-// values. It reports false when db's library is closed.
-func runInBackground(ctx context.Context, db Execer, f func(context.Context)) bool {
+// backgroundOf is db's Background, nil for a handle without one (a
+// transaction): work started there would outlive the transaction, and nothing
+// would stop it.
+func backgroundOf(db Execer) *Background {
 	if b, ok := db.(backgrounder); ok {
-		if bg := b.Background(); bg != nil {
-			return bg.Go(ctx, f)
-		}
+		return b.Background()
 	}
-	go f(context.WithoutCancel(ctx))
-	return true
+	return nil
+}
+
+// stopped reports whether Stop was called.
+func (b *Background) stopped() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.closed
 }

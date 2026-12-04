@@ -23,7 +23,7 @@ func (s *StatsStore) CategoryStats(ctx context.Context, scope string, req storag
 	if err != nil {
 		return nil, err
 	}
-	ref, progress, err := s.categoryReference(ctx, scope, threshold, req.WaitReference)
+	ref, progress, err := s.categoryReference(ctx, scope, req.WaitReference)
 	if err != nil {
 		return nil, err
 	}
@@ -49,14 +49,14 @@ func (s *StatsStore) categoryRows(ctx context.Context, scope string, filter stor
 	if err != nil {
 		return nil, 0, fmt.Errorf("categoryRows aliases: %w", err)
 	}
-	epoch, cacheable, err := writeEpoch(ctx, s.DB, scope)
+	st, cacheable, err := readCategoryState(ctx, s.DB, scope)
 	if err != nil {
-		return nil, 0, errf(s.DB, "categories epoch", err)
+		return nil, 0, errf(s.DB, "categories state", err)
 	}
 	key := ""
 	if cacheable {
 		f, _ := json.Marshal(filter)
-		key = epoch + "\x00" + scope + "\x00" + string(f)
+		key = st.key() + "\x00" + scope + "\x00" + string(f)
 		if c, ok := recentCategoryRows.get(key); ok {
 			return c.rows, c.threshold, nil
 		}
@@ -71,8 +71,9 @@ func (s *StatsStore) categoryRows(ctx context.Context, scope string, filter stor
 
 // recentCategoryRows keeps the rows of the last few filters, so that opening
 // the positions behind a count, right after the counts, reads no decision
-// again. An entry is keyed by the write epoch it was read under (writeEpoch):
-// a write to the analysed rows makes it unreachable. The rows stay in this
+// again. An entry is keyed by the state it was read under (categoryState): a
+// write to the analysed rows, a new Error threshold or a new current match
+// equity table makes it unreachable. The rows stay in this
 // process's memory, never in the library.
 var recentCategoryRows = categoryRowsCache{max: 4}
 

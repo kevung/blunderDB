@@ -26,8 +26,15 @@ import (
 // so an epoch read twice names the same rows.
 
 // BlunderCountTriggerTables are the tables whose writes can change the blunder
-// count; the schema puts one trigger per write kind on each.
-var BlunderCountTriggerTables = []string{"position", "analysis", "move", "action_label"}
+// count, or what the caches dated by writeEpoch read; the schema puts one
+// trigger per write kind on each. match is there for the stats, whose filters
+// and rows read some of its columns: only an update of
+// BlunderCountMatchColumns that changes one of them fires, so that a visit
+// recorded on the match (last_visited_position) recounts nothing.
+var BlunderCountTriggerTables = []string{"position", "analysis", "move", "action_label", "match"}
+
+// BlunderCountMatchColumns are the match columns a stats filter or row reads.
+var BlunderCountMatchColumns = []string{"tournament_id", "player1_name", "player2_name", "match_date", "match_length"}
 
 // cachedOrRecountedBlunders answers from the cache when it holds for the
 // library's threshold, and otherwise counts and caches.
