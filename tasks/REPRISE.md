@@ -1,5 +1,7 @@
 # Reprise — 2026-12-04 (après-midi) : programme avant la 0.64.0
 
+État de reprise aussi en issue GitHub #1056 (mise à jour à chaque fusion) ; branches en cours poussées.
+
 Décisions de l'utilisateur (2026-12-04) :
 - Mode « Sauf » : sa propre couleur, accordée à la case exclue du plateau → ouvrier `style/sauf-couleur`.
 - #1049 : NON (fermée, pas de journalisation des positions ré-étiquetées).
