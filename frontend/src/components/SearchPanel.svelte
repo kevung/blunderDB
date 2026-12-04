@@ -419,7 +419,7 @@
                 filters: activeFilters.length > 0 ? transformedFilters : [],
                 includeCube: parsed.incCube,
                 includeScore: parsed.incScore,
-                ...numericArgs((/** @type {string} */ short) => parsed[`${short}Filter`]),
+                ...numericArgs((/** @type {string} */ short) => /** @type {Record<string, unknown>} */ (parsed)[`${short}Filter`]),
                 // Only 'contains' sends text; a stale disabled box must not add a content filter.
                 searchText: commentMode === 'contains' && searchText ? `t"${searchText}"` : '',
                 decisionTypeFilter: parsed.dtFilter,
@@ -500,7 +500,7 @@
         }
     }
 
-    function executeSearch(/** @type {{ command: string, position: string, excludePosition?: string, timestamp: number }} */ search) {
+    function executeSearch(/** @type {{ command: string, position: string, excludePosition?: string, timestamp?: number }} */ search) {
         if (search.position) {
             positionStore.set(JSON.parse(search.position));
         }

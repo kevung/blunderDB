@@ -11,7 +11,7 @@
      * @property {(dataIndex: number, datasetIndex: number, nativeEvent: MouseEvent) => void} [onPointClick]
      */
 
-    let { labels, datasets, options = {}, plugins = [], onPointClick } = $props();
+    let { labels, datasets, options = {}, plugins = [], onPointClick = undefined } = $props();
 
     /** @type {HTMLCanvasElement} */
     let canvas;

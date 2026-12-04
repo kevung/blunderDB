@@ -155,7 +155,9 @@
 
     async function toggleLiving() {
         if (!activeCollection) return;
-        const query = activeCollection.filterQuery ? '' : /** @type {{ command?: string } | null} */ (get(lastSearchStore)?.command || '').trim();
+        /** @type {{ command?: string } | null} */
+        const last = get(lastSearchStore);
+        const query = activeCollection.filterQuery ? '' : (last?.command || '').trim();
         if (!activeCollection.filterQuery && !query) {
             statusBarTextStore.set(tMsg('collection.livingNeedsSearch'));
             return;
