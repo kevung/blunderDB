@@ -889,6 +889,13 @@ export function duplicatePositionId(error) {
     return m ? Number(m[1]) : null;
 }
 
+// The refusal storage.ErrScoreOfPlayedPosition: the score of a position played in a
+// match is its game's. Its message is part of the contract.
+/** @param {unknown} error */
+export function scoreOfPlayedPosition(error) {
+    return String(error).includes('the position was played in a match, its score is');
+}
+
 export async function updatePosition() {
     // During a group switch the backend may already be bound to the library coming: the board
     // shown belongs to the one leaving.
@@ -972,6 +979,8 @@ export async function updatePosition() {
         const existing = duplicatePositionId(error);
         if (existing !== null) {
             setStatusBarMessage(tMsg('status.positionAlreadyExistsWithId', { id: existing }));
+        } else if (scoreOfPlayedPosition(error)) {
+            setStatusBarMessage(tMsg('status.scoreOfPlayedPosition'));
         } else {
             setStatusBarMessage(tMsg('status.errorUpdatingPosition'));
         }

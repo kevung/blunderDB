@@ -1198,6 +1198,12 @@ ou pour définir une structure de position à rechercher.
 La distribution des pions, du videau, du score, et du trait peuvent être
 modifiés à l'aide de la souris (voir :ref:`guide_edit_position`).
 
+La mise à jour d'une position (``write!``) ne change pas le score d'une
+position jouée dans un match : ce score est celui de la partie, et les filtres
+``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et le passage de
+la partie Crawford aux parties d'après restent permis ; pour la même position à
+un autre score, l'enregistrer comme nouvelle position (*CTRL-S*).
+
 .. tip:: Se référer à :ref:`raccourcis` pour les raccourcis disponibles.
 
 .. _ligne_commande:

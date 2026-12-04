@@ -1632,6 +1632,7 @@
         "matchAlreadyImported": "Esta partida ya ha sido importada",
         "positionAlreadyExists": "Esta posición ya existe",
         "positionAlreadyExistsWithId": "Esta posición ya existe (n.º {id}); la actualización se ha rechazado",
+        "scoreOfPlayedPosition": "Esta posición se jugó en un partido: su marcador es el de la partida; se rechazó la actualización",
         "updateOnlyEdit": "Actualizar solo es posible en modo de edición",
         "failedRenderBoard": "No se pudo renderizar la imagen del tablero",
         "errorImportingBgblitzMatch": "Error al importar la partida BGBlitz: {error}",

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 09:20+0100\n"
+"POT-Creation-Date: 2026-12-04 09:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -2766,7 +2766,7 @@ msgstr ""
 ":ref:`cmd_positions`)."
 
 #: ../../source/manuel_interface.rst:1188
-#: ../../source/manuel_interface.rst:1201
+#: ../../source/manuel_interface.rst:1207
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Refer to :ref:`raccourcis` for available shortcuts."
 
@@ -2788,11 +2788,26 @@ msgstr ""
 "score, and the turn can be modified using the mouse (see "
 ":ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1201
+msgid ""
+"La mise à jour d'une position (``write!``) ne change pas le score d'une "
+"position jouée dans un match : ce score est celui de la partie, et les "
+"filtres ``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et"
+" le passage de la partie Crawford aux parties d'après restent permis ; "
+"pour la même position à un autre score, l'enregistrer comme nouvelle "
+"position (*CTRL-S*)."
+msgstr ""
+"Updating a position (``write!``) does not change the score of a position "
+"played in a match: that score is the game's, and the ``aw`` and ``AW`` "
+"filters read it there. Only swapping the two scores and moving from the "
+"Crawford game to the games after it remain allowed; for the same position"
+" at another score, save it as a new position (*CTRL-S*)."
+
+#: ../../source/manuel_interface.rst:1212
 msgid "La ligne de commande"
 msgstr "The command line"
 
-#: ../../source/manuel_interface.rst:1208
+#: ../../source/manuel_interface.rst:1214
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2811,7 +2826,7 @@ msgstr ""
 "to gradually use the command line for a powerful and smooth use of "
 "blunderDB, especially for position search functionalities."
 
-#: ../../source/manuel_interface.rst:1217
+#: ../../source/manuel_interface.rst:1223
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -2820,7 +2835,7 @@ msgstr ""
 "To open the command line, press the *SPACE* key. To submit a query and "
 "close the command line, press the *ENTER* key."
 
-#: ../../source/manuel_interface.rst:1221
+#: ../../source/manuel_interface.rst:1227
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2831,7 +2846,7 @@ msgstr ""
 " and immediately modifies the state of the database if necessary. There "
 "are no explicit save actions required from the user."
 
-#: ../../source/manuel_interface.rst:1226
+#: ../../source/manuel_interface.rst:1232
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -2839,11 +2854,11 @@ msgstr ""
 "Refer to :ref:`list of commands <cmd_mode>` for the list of available "
 "commands in the command line."
 
-#: ../../source/manuel_interface.rst:1232
+#: ../../source/manuel_interface.rst:1238
 msgid "La palette de commandes"
 msgstr "The command palette"
 
-#: ../../source/manuel_interface.rst:1234
+#: ../../source/manuel_interface.rst:1240
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2858,7 +2873,7 @@ msgstr ""
 "necessarily side by side, regardless of case and accents: \"scmp\" finds "
 "the score map, \"lyon\" the matches of a Lyon tournament."
 
-#: ../../source/manuel_interface.rst:1241
+#: ../../source/manuel_interface.rst:1247
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2871,7 +2886,7 @@ msgstr ""
 "filters in it; a filter runs as from a double-click in the library; a "
 "match opens as from a double-click in the Matches panel."
 
-#: ../../source/manuel_interface.rst:1246
+#: ../../source/manuel_interface.rst:1252
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

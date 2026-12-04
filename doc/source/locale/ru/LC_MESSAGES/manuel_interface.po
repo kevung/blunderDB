@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 09:20+0100\n"
+"POT-Creation-Date: 2026-12-04 09:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2776,7 +2776,7 @@ msgstr ""
 ":ref:`cmd_positions`)."
 
 #: ../../source/manuel_interface.rst:1188
-#: ../../source/manuel_interface.rst:1201
+#: ../../source/manuel_interface.rst:1207
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Смотрите :ref:`raccourcis` для доступных горячих клавиш."
 
@@ -2797,11 +2797,26 @@ msgstr ""
 "позиции для поиска. Распределение шашек, куб, счёт и право хода можно "
 "изменять с помощью мыши (см. :ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1201
+msgid ""
+"La mise à jour d'une position (``write!``) ne change pas le score d'une "
+"position jouée dans un match : ce score est celui de la partie, et les "
+"filtres ``aw`` et ``AW`` le lisent là. Seuls l'échange des deux scores et"
+" le passage de la partie Crawford aux parties d'après restent permis ; "
+"pour la même position à un autre score, l'enregistrer comme nouvelle "
+"position (*CTRL-S*)."
+msgstr ""
+"Обновление позиции (``write!``) не меняет счёт позиции, сыгранной в "
+"матче: этот счёт — счёт партии, и фильтры ``aw`` и ``AW`` читают его там."
+" Разрешены только обмен двух счетов и переход от партии Кроуфорда к "
+"последующим партиям; ту же позицию при другом счёте сохраните как новую "
+"позицию (*CTRL-S*)."
+
+#: ../../source/manuel_interface.rst:1212
 msgid "La ligne de commande"
 msgstr "Командная строка"
 
-#: ../../source/manuel_interface.rst:1208
+#: ../../source/manuel_interface.rst:1214
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2819,7 +2834,7 @@ msgstr ""
 " интерфейса рекомендуется постепенно использовать командную строку для "
 "мощной и плавной работы с blunderDB, особенно для функций поиска позиций."
 
-#: ../../source/manuel_interface.rst:1217
+#: ../../source/manuel_interface.rst:1223
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -2828,7 +2843,7 @@ msgstr ""
 "Для открытия командной строки нажмите клавишу *ПРОБЕЛ*. Для отправки "
 "запроса и закрытия командной строки нажмите клавишу *ENTER*."
 
-#: ../../source/manuel_interface.rst:1221
+#: ../../source/manuel_interface.rst:1227
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2839,7 +2854,7 @@ msgstr ""
 "немедленно изменяет состояние базы данных при необходимости. Явное "
 "сохранение пользователем не требуется."
 
-#: ../../source/manuel_interface.rst:1226
+#: ../../source/manuel_interface.rst:1232
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -2847,11 +2862,11 @@ msgstr ""
 "Смотрите :ref:`список команд <cmd_mode>` для списка команд, доступных в "
 "командной строке."
 
-#: ../../source/manuel_interface.rst:1232
+#: ../../source/manuel_interface.rst:1238
 msgid "La palette de commandes"
 msgstr "Палитра команд"
 
-#: ../../source/manuel_interface.rst:1234
+#: ../../source/manuel_interface.rst:1240
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2866,7 +2881,7 @@ msgstr ""
 "обязательно подряд, без учёта регистра и диакритики: «ксч» находит карту "
 "счетов, «lyon» — матчи турнира в Лионе."
 
-#: ../../source/manuel_interface.rst:1241
+#: ../../source/manuel_interface.rst:1247
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2879,7 +2894,7 @@ msgstr ""
 "чтобы вписать в неё фильтры; фильтр запускается как двойным щелчком в "
 "библиотеке; матч открывается как двойным щелчком в панели матчей."
 
-#: ../../source/manuel_interface.rst:1246
+#: ../../source/manuel_interface.rst:1252
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

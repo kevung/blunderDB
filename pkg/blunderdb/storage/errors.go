@@ -49,6 +49,11 @@ var (
 	// seed contributions) names the seats as they were played (ADR-0072
 	// rule 5).
 	ErrSwapPlayedHere = fmt.Errorf("%w: the match was played here, under arbitration", ErrInvalid)
+	// ErrScoreOfPlayedPosition — PositionStore.Update would give a position
+	// played in a match other distances to victory than its game's: the
+	// score of a played position is the game's, and the search reads it there.
+	// The message is part of the contract: the GUI recognises the refusal by it.
+	ErrScoreOfPlayedPosition = fmt.Errorf("%w: the position was played in a match, its score is the game's", ErrInvalid)
 )
 
 // DuplicatePositionError is what PositionStore.Update returns when the edited

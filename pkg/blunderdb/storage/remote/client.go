@@ -280,7 +280,7 @@ func refused(method string, status int, message string) error {
 
 // namedRefusals are the storage errors that wrap a sentinel with a message of
 // their own; the daemon sends that message, so it names the refusal back.
-var namedRefusals = []error{storage.ErrNoReviewToUndo, storage.ErrSwapDraftOpen, storage.ErrSwapPlayedHere}
+var namedRefusals = []error{storage.ErrNoReviewToUndo, storage.ErrSwapDraftOpen, storage.ErrSwapPlayedHere, storage.ErrScoreOfPlayedPosition}
 
 func envelopeError(method, code, message string, details map[string]any) error {
 	for _, r := range namedRefusals {
