@@ -22,6 +22,15 @@
     import { trapFocus } from '../utils/focusTrap.js';
     import { t } from '../i18n';
 
+    /**
+     * @type {{
+     *   open?: boolean, onclose?: () => void, size?: string, layer?: string,
+     *   closeOnOverlay?: boolean, closeOnEscape?: boolean, closeButton?: boolean,
+     *   label?: string, compactTitle?: boolean, align?: string,
+     *   onkeydown?: (event: KeyboardEvent) => void,
+     *   title?: import('svelte').Snippet, children: import('svelte').Snippet, footer?: import('svelte').Snippet
+     * }}
+     */
     let {
         open = false,
         onclose = () => {},
@@ -64,14 +73,14 @@
     // the box may close.
     let pressedOutside = false;
 
-    function handleMouseDown(event) {
-        pressedOutside = !!box && !box.contains(event.target);
+    function handleMouseDown(/** @type {MouseEvent} */ event) {
+        pressedOutside = !!box && !box.contains(/** @type {Node} */ (event.target));
     }
 
-    function handleClick(event) {
+    function handleClick(/** @type {MouseEvent} */ event) {
         const pressed = pressedOutside;
         pressedOutside = false;
-        if (closeOnOverlay && pressed && box && !box.contains(event.target)) onclose();
+        if (closeOnOverlay && pressed && box && !box.contains(/** @type {Node} */ (event.target))) onclose();
     }
 </script>
 

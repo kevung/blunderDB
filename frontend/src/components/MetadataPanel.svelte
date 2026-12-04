@@ -18,6 +18,7 @@
 
     // The origin block appears only when this database was watermarked by its producer. An
     // ordinary database shows the panel exactly as it always was. See ADR-0007.
+    /** @type {import('../../wailsjs/go/models').domain.IssuanceInfo | null} */
     let issuance = $state(null);
 
     async function loadMetadata() {
@@ -41,11 +42,13 @@
         }
     }
 
+    /** @param {import('../../wailsjs/go/models').domain.WatermarkInfo} watermark */
     function verdictOf(watermark) {
         if (!watermark.signatureValid) return $t('issuance.signatureInvalid');
         return watermark.issuedByYou ? $t('issuance.signatureYours') : $t('issuance.signatureValid');
     }
 
+    /** @param {string | undefined} stamp */
     function shortDate(stamp) {
         return stamp && stamp.length >= 10 ? stamp.slice(0, 10) : (stamp ?? '');
     }

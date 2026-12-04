@@ -14,10 +14,12 @@
     import { groupIdsStore } from '../stores/groupActivityStore.js';
     import PlayerStatsLink from './PlayerStatsLink.svelte';
 
-    let match = $state(null);
+    let match = $state(/** @type {import('../../wailsjs/go/models').domain.Match | null} */ (null));
     // Other matches this position also came from (provenance is one-to-many).
+    /** @type {import('../../wailsjs/go/models').domain.Match[]} */
     let otherMatches = $state([]);
     // Cache key: 'm<id>' in match mode, 'p<id>' for a studied position's provenance.
+    /** @type {string | null} */
     let loadedKey = $state(null);
 
     // Cached by key: navigating within a match or redrawing does not refetch.
@@ -76,6 +78,7 @@
     /** A name links to its statistics once a stored match carries it; a transcription's does not yet. */
     let namesStored = $derived(!!match);
 
+    /** @param {string | null | undefined} value */
     function formatDate(value) {
         if (!value) return '';
         const d = new Date(value);
@@ -93,7 +96,7 @@
             match?.location,
             match?.round,
             formatDate(match?.match_date),
-            match?.match_length > 0 ? `${match.match_length}${$t('matchInfo.points')}` : ''
+            match && match.match_length > 0 ? `${match.match_length}${$t('matchInfo.points')}` : ''
         ];
         const seen = new SvelteSet();
         const out = [];

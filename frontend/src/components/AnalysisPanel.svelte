@@ -165,7 +165,7 @@
     }
 
     /** Right-click elsewhere in the panel: the selection, or the whole position (its cube decision). */
-    function handleContentContextMenu(/** @type {Event} */ event) {
+    function handleContentContextMenu(/** @type {MouseEvent} */ event) {
         if (event.defaultPrevented || $analysisMaskStore) return;
         openPanelMenu(event, rolloutSelection());
     }
@@ -211,7 +211,7 @@
     function handleKeyDown(/** @type {KeyboardEvent} */ event) {
         // A field of the rollout settings keeps its own keys (the arrows are not move navigation)
         // and its own Escape, which only leaves the field.
-        if (event.target?.matches?.('input, select, textarea')) return;
+        if (/** @type {HTMLElement | null} */ (event.target)?.matches?.('input, select, textarea')) return;
         if (event.key === 'Escape') {
             // A running rollout is stopped first, then the selection cleared. What the panel
             // closes itself, it claims (preventDefault), so the global dispatcher leaves it be.
@@ -329,6 +329,7 @@
     let isPlayedMove = $derived(playedMovePredicate(analysisData, { matchMode: matchCtx.isMatchMode }));
     let isPlayedCubeAction = $derived(playedCubeActionPredicate(analysisData, { matchMode: matchCtx.isMatchMode }));
 
+    /** @param {string} tab */
     async function switchTab(tab) {
         activeTab = tab;
 
@@ -402,6 +403,7 @@
     }
 
     // Enhanced switch with position restore
+    /** @param {string} tab */
     async function handleTabSwitch(tab) {
         if (tab === activeTab) return;
 
@@ -413,14 +415,16 @@
     }
 
     // Handle click in analysis content to toggle between checker and cube
+    /** @param {MouseEvent} event */
     function handleContentClick(event) {
         // Only toggle if both analyses available (MATCH mode)
         if (!showTabs) return;
 
         // Check if clicking on table header (TH) or on a header row
-        const clickedTH = event.target.closest('th');
-        const clickedRow = event.target.closest('tr');
-        const clickedDataRow = clickedRow && clickedRow.parentElement.tagName === 'TBODY' && !clickedTH;
+        const target = /** @type {HTMLElement} */ (event.target);
+        const clickedTH = target.closest('th');
+        const clickedRow = target.closest('tr');
+        const clickedDataRow = clickedRow && clickedRow.parentElement?.tagName === 'TBODY' && !clickedTH;
 
         // If clicking a sortable checker table header, don't toggle tabs
         if (clickedTH && clickedTH.closest('.checker-table')) {
