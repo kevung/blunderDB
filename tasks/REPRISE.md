@@ -33,8 +33,11 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   (2) « Opening » : progression immédiate + passes préalables supprimées — ouvrier sur
   `feat/import-doc-ouverture`, (3) lecture des pages en parallèle + `normalize` allégé, relevé
   identique octet pour octet sur les 18 livres. (2) FUSIONNÉ (936c6dede, premier signal 2,5 s → 0,13 s).
-  (1)+(3) EN COURS : ouvrier Opus sur `feat/import-doc-parallele` (worktree
-  `../blunderDB-import-doc-parallele`), rapport `tasks/import-document/MESURES-2026-12-04.md`.
+  (1)+(3) : ouvrier Opus sur `feat/import-doc-parallele` (worktree `../blunderDB-import-doc-parallele`),
+  verdict vert à 1112b7750 (×2,6 ; Magriel 2,1 Go à 4 ouvriers ; 17/18 identiques, Masterclass déjà
+  en échec sur main → #1055). Revue Opus : RENVOYÉ (budgets de décodage dépensés dans l'ordre
+  d'exécution → relevé non déterministe au dépassement ; `ahead.page()` bloquant à l'annulation ;
+  mémoire inconnue hors Linux/cgroup ; contexte annulé par `Err()` seul). Correction EN COURS, puis fusion.
 - **Plateau sous `system` FUSIONNÉ** (bug utilisateur : appli claire, plateau sombre) : palette affichée =
   plateau du thème résolu + réglages de l'utilisateur (`BoardColors.Set`, Go `config.go`) ; ADR-0038
   point 3 amendé. Copie des fichiers `wails dev` non commités : scratchpad `wails-local/local.diff`
