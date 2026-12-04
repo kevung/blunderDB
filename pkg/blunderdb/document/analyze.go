@@ -79,6 +79,11 @@ type Progress struct {
 // in the same pass; a scanned book is read afterwards, from its first page.
 const StageExamine = "examine"
 
+// StageFinish is the end of a scanned book's reading, once its last page is
+// read: the document's figures learned and each diagram's context read.
+// Page and Pages count its steps, Diagrams the diagrams found.
+const StageFinish = "finish"
+
 // ThrottledProgress wraps f so that it is called at most once per interval,
 // except for the first report of a stage and the final one of a stage
 // (Page == Pages), which are always delivered.
@@ -114,6 +119,15 @@ func (o AnalyzeOptions) pageHook(pages int) func(done, diagrams int) {
 		return nil
 	}
 	return func(done, diagrams int) { o.report(done, pages, diagrams) }
+}
+
+// finishHook adapts the progress to the structure reader's end of reading,
+// whose diagrams are those the pages gave.
+func (o AnalyzeOptions) finishHook() func(done, total, diagrams int) {
+	if o.Progress == nil {
+		return nil
+	}
+	return func(done, total, diagrams int) { o.reportStage(StageFinish, done, total, diagrams) }
 }
 
 func (o AnalyzeOptions) context() context.Context {

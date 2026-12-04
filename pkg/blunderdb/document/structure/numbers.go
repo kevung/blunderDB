@@ -5,6 +5,8 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"sync"
+	"sync/atomic"
 )
 
 // Numbers printed around a diagram, read from the image itself: the pip
@@ -604,8 +606,12 @@ func deslant(m []float64) []float64 {
 	}
 	yc /= float64(len(ys))
 	best, bestScore := 0.0, -1.0
+	// A column's index stays within 40 ± (glyphSide + 0.4·glyphSide): a
+	// fixed array holds the projection; its counts are whole, so the sum of
+	// their squares does not depend on the order they are added in.
+	var hist [128]float64
 	for _, s := range shears {
-		hist := map[int]float64{}
+		clear(hist[:])
 		for i := range xs {
 			hist[roundHalfEven(xs[i]+s*(ys[i]-yc)+40)]++
 		}
@@ -781,14 +787,41 @@ func bestFigure(best [10]float64, least, margin float64) int {
 // figureScore, leads every other figure by figureMargin, is a fair win
 // (fairWin), and the figure's holes agree (a 6 holed low, a 9 high).
 func readFigure(ts []template, u []float64, holes int, holeY float64) int {
-	d1 := bestFigure(figureScores(ts, u), figureScore, figureMargin)
-	if d1 < 0 || !fairWin(ts, u, d1) || !slices.Contains(holesOf[d1], holes) {
+	dots := make([]float64, len(ts))
+	for i := range ts {
+		dots[i] = dot(ts[i].v, u)
+	}
+	return readFigureScored(ts, dots, holes, holeY)
+}
+
+// readFigureScored is readFigure given the correlations of the figure with
+// each template of ts (dots[i] = dot(ts[i].v, u)), so that they are worked
+// out once for templates that serve again.
+func readFigureScored(ts []template, dots []float64, holes int, holeY float64) int {
+	d1 := bestFigure(scoresOf(ts, dots, false), figureScore, figureMargin)
+	if d1 < 0 || !fairWin(ts, dots, d1) || !slices.Contains(holesOf[d1], holes) {
 		return -1
 	}
 	if (d1 == 6 || d1 == 9) && holeY >= 0 && (holeY > 0.5) != (d1 == 6) {
 		return -1
 	}
 	return d1
+}
+
+// scoresOf is figureScores from the correlations dots, over the typefaces'
+// templates only when fontsOnly.
+func scoresOf(ts []template, dots []float64, fontsOnly bool) [10]float64 {
+	var best [10]float64
+	for i := range best {
+		best[i] = math.Inf(-1)
+	}
+	for i, t := range ts {
+		if fontsOnly && t.learned {
+			continue
+		}
+		best[t.digit] = max(best[t.digit], dots[i])
+	}
+	return best
 }
 
 // fairWin tells whether d, read from the templates ts, did not win only
@@ -802,14 +835,15 @@ func readFigure(ts []template, u []float64, holes int, holeY float64) int {
 // a typeface 2 of the winner's weight proves nothing about how this
 // document draws its 2s, and a numbering's light 2 nothing about its heavy
 // ones — so the guard holds when the numbering taught all ten figures.
-func fairWin(ts []template, u []float64, d int) bool {
+// dots are the correlations of the figure with each template of ts.
+func fairWin(ts []template, dots []float64, d int) bool {
 	var win *template
 	best := math.Inf(-1)
 	for i := range ts {
 		if ts[i].digit != d {
 			continue
 		}
-		if s := dot(ts[i].v, u); s > best {
+		if s := dots[i]; s > best {
 			best, win = s, &ts[i]
 		}
 	}
@@ -817,15 +851,12 @@ func fairWin(ts []template, u []float64, d int) bool {
 		return true
 	}
 	var like [10]bool
-	var fonts []template
 	for _, t := range ts {
 		if t.learned {
 			like[t.digit] = like[t.digit] || likeWeight(t.weight, win.weight)
-		} else {
-			fonts = append(fonts, t)
 		}
 	}
-	fs := figureScores(fonts, u)
+	fs := scoresOf(ts, dots, true)
 	for e := range fs {
 		if e != d && !like[e] && fs[e] > fs[d]-figureMargin {
 			return false
@@ -961,13 +992,17 @@ func glyphFloats(q *[glyphSide * glyphSide]uint8, scale float64) []float64 {
 	return m
 }
 
-// readNumbers reads every number of the document, setting val. Templates:
-// the document's numbering labelled by its shape, the embedded typefaces,
-// then, over three rounds, the figures of the numbers read entirely outside
-// the numbering, by size class. No pip count takes part.
-// readNumbers reads the numbers printed around the diagrams and gives the
-// document's figures as it learned them, to read other figures by.
-func readNumbers(all [][]printedNumber) []template {
+// readNumbers reads every number of the document, setting val, and gives
+// the document's figures as it learned them, to read other figures by.
+// Templates: the document's numbering labelled by its shape, the embedded
+// typefaces, then, over three rounds, the figures of the numbers read
+// entirely outside the numbering, by size class. No pip count takes part.
+//
+// Each figure is prepared and correlated with the fixed templates once, on
+// up to workers goroutines; a round only correlates it with the templates
+// the previous round learned. step, when not nil, is told after each
+// diagram of each of the five passes (numbersPasses).
+func readNumbers(all [][]printedNumber, workers int, step func()) []template {
 	var nums [][]*printedNumber
 	for i := range all {
 		var ps []*printedNumber
@@ -976,26 +1011,44 @@ func readNumbers(all [][]printedNumber) []template {
 		}
 		nums = append(nums, ps)
 	}
+	tick := func() {
+		if step != nil {
+			step()
+		}
+	}
+	// One unit per figure, in the diagrams' order, prepared in parallel:
+	// each depends on its figure alone.
 	type unit struct {
 		u      []float64
 		holes  int
 		holeY  float64
 		weight float64
+		dots   []float64 // its correlation with each fixed template, in order
 	}
-	cache := map[*[glyphSide * glyphSide]uint8]unit{}
-	get := func(q *[glyphSide * glyphSide]uint8) unit {
-		if u, ok := cache[q]; ok {
-			return u
+	units := map[*[glyphSide * glyphSide]uint8]*unit{}
+	perDiagram := make([][]*unit, len(nums))
+	glyphsOf := make([][]*[glyphSide * glyphSide]uint8, len(nums))
+	for i, ps := range nums {
+		for _, x := range ps {
+			for k := range x.glyphs {
+				u := &unit{}
+				units[&x.glyphs[k]] = u
+				perDiagram[i] = append(perDiagram[i], u)
+				glyphsOf[i] = append(glyphsOf[i], &x.glyphs[k])
+			}
 		}
-		m := glyphFloats(q, 1)
-		h, hy := squareHoles(m)
-		for i := range m {
-			m[i] /= 255
-		}
-		u := unit{unitVector(m), h, hy, strokeWeight(m, 1)}
-		cache[q] = u
-		return u
 	}
+	eachDiagram(len(nums), workers, tick, func(i int) {
+		for k, q := range glyphsOf[i] {
+			m := glyphFloats(q, 1)
+			h, hy := squareHoles(m)
+			for j := range m {
+				m[j] /= 255
+			}
+			u := perDiagram[i][k]
+			u.u, u.holes, u.holeY, u.weight = unitVector(m), h, hy, strokeWeight(m, 1)
+		}
+	})
 	samples, weights := map[int][][]float64{}, map[int][]float64{}
 	var order []int
 	numbered := map[*printedNumber]bool{}
@@ -1011,7 +1064,7 @@ func readNumbers(all [][]printedNumber) []template {
 				if _, ok := samples[d]; !ok {
 					order = append(order, d)
 				}
-				u := get(&l.n.glyphs[k])
+				u := units[&l.n.glyphs[k]]
 				samples[d] = append(samples[d], u.u)
 				weights[d] = append(weights[d], u.weight)
 			}
@@ -1025,6 +1078,14 @@ func readNumbers(all [][]printedNumber) []template {
 		base = append(base, template{digit: d, v: unitVector(meanOf(samples[d])), learned: true, weight: median(weights[d])})
 	}
 	base = append(base, fontTemplates()...)
+	eachDiagram(len(nums), workers, tick, func(i int) {
+		for _, u := range perDiagram[i] {
+			u.dots = make([]float64, len(base))
+			for t := range base {
+				u.dots[t] = dot(base[t].v, u.u)
+			}
+		}
+	})
 	hnum := 1.0
 	if len(heights) > 0 {
 		hnum = median(heights)
@@ -1038,16 +1099,30 @@ func readNumbers(all [][]printedNumber) []template {
 		ts := append(append([]template(nil), base...), auto...)
 		acc, accW := map[key][][]float64{}, map[key][]float64{}
 		var keys []key
-		for _, ps := range nums {
-			for _, x := range ps {
-				x.val = -1
+		// Each figure is read on its own; what is learned from them is
+		// gathered afterwards, in the document's order.
+		reads := make([][][]int, len(nums))
+		eachDiagram(len(nums), workers, tick, func(i int) {
+			scored := make([]float64, 0, len(ts))
+			reads[i] = make([][]int, len(nums[i]))
+			for j, x := range nums[i] {
 				read := make([]int, len(x.glyphs))
-				all := true
 				for k := range x.glyphs {
-					u := get(&x.glyphs[k])
-					read[k] = readFigure(ts, u.u, u.holes, u.holeY)
-					all = all && read[k] >= 0
+					u := units[&x.glyphs[k]]
+					scored = append(scored[:0], u.dots...)
+					for _, t := range auto {
+						scored = append(scored, dot(t.v, u.u))
+					}
+					read[k] = readFigureScored(ts, scored, u.holes, u.holeY)
 				}
+				reads[i][j] = read
+			}
+		})
+		for i, ps := range nums {
+			for j, x := range ps {
+				x.val = -1
+				read := reads[i][j]
+				all := !slices.Contains(read, -1)
 				// A number in a cube's square is not alone, its square
 				// standing round it, nor one after a letter: it is read,
 				// never learned from.
@@ -1067,7 +1142,7 @@ func readNumbers(all [][]printedNumber) []template {
 					if _, ok := acc[kk]; !ok {
 						keys = append(keys, kk)
 					}
-					u := get(&x.glyphs[k])
+					u := units[&x.glyphs[k]]
 					acc[kk] = append(acc[kk], u.u)
 					accW[kk] = append(accW[kk], u.weight)
 				}
@@ -1081,6 +1156,37 @@ func readNumbers(all [][]printedNumber) []template {
 		}
 	}
 	return append(append([]template(nil), base...), auto...)
+}
+
+// numbersPasses is how many times readNumbers calls its step per diagram.
+const numbersPasses = 5
+
+// eachDiagram runs f on 0..n-1 over up to workers goroutines, calling tick
+// after each, from one goroutine at a time.
+func eachDiagram(n, workers int, tick func(), f func(i int)) {
+	if workers < 2 || n < 2 {
+		for i := range n {
+			f(i)
+			tick()
+		}
+		return
+	}
+	var next atomic.Int64
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for range min(workers, n) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := int(next.Add(1) - 1); i < n; i = int(next.Add(1) - 1) {
+				f(i)
+				mu.Lock()
+				tick()
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
 }
 
 func meanOf(vs [][]float64) []float64 {

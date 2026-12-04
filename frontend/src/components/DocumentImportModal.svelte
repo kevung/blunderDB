@@ -20,6 +20,9 @@
         cancelDocumentImport,
         isWrittenDocument,
         setSheetFilters,
+        toggleSheetFilter,
+        setSheetSelection,
+        showSheetEntry,
         moveToTreat,
         startCalibration,
         cancelCalibration,
@@ -62,8 +65,10 @@
     const unconfirmed = $derived(!!defaults && (!defaults.confirmed || (!!defaults.direction && !defaults.direction.confirmed)));
     // The stage the reading is in, named: opening (nothing counted yet), examining (every page's
     // drawing searched for a board font, before a scanned book is read), reading, finishing (the
-    // last page is done, the Relevé is being assembled).
-    const stage = $derived(!s.progress || s.progress.pages <= 0 ? 'opening' : s.progress.stage === 'examine' ? 'examining' : s.progress.page >= s.progress.pages ? 'finishing' : 'reading');
+    // last page is done, the Relevé is being assembled; a scanned book counts its steps).
+    const stage = $derived(
+        !s.progress || s.progress.pages <= 0 ? 'opening' : s.progress.stage === 'examine' ? 'examining' : s.progress.stage === 'finish' || s.progress.page >= s.progress.pages ? 'finishing' : 'reading'
+    );
     const stageKey = {
         opening: 'documentImport.stage.opening',
         examining: 'documentImport.stage.examining',
@@ -90,6 +95,24 @@
     function refocus(e) {
         if (!(e.target instanceof Element) || !e.target.closest('button, input[type="checkbox"]')) return;
         queueMicrotask(() => sheet?.focus());
+    }
+
+    // Chaque compte d'entrées montre ses entrées dans la planche.
+    function showAll() {
+        setSheetFilters([]);
+        setSheetSelection([]);
+        sheet?.focus();
+    }
+    function showComplete() {
+        toggleSheetFilter('complete', true);
+        moveToTreat();
+        sheet?.focus();
+    }
+    function showFallback() {
+        setSheetFilters([]);
+        setSheetSelection([...fallbackRanks]);
+        showSheetEntry(fallbackRanks[0]);
+        sheet?.focus();
     }
 
     function showLeft() {
@@ -140,11 +163,21 @@
         {#if s.progress && s.progress.pages > 0}
             <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
             <p class="doc-progress" data-testid="document-import-progress">
-                {$t(stage === 'examining' ? 'documentImport.progressExamined' : isWrittenDocument(s.path) ? 'documentImport.progressPictures' : 'documentImport.progress', {
-                    page: s.progress.page,
-                    pages: s.progress.pages,
-                    diagrams: s.progress.diagrams
-                })}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
+                {$t(
+                    s.progress.stage === 'finish'
+                        ? 'documentImport.progressFinish'
+                        : stage === 'examining'
+                          ? 'documentImport.progressExamined'
+                          : isWrittenDocument(s.path)
+                            ? 'documentImport.progressPictures'
+                            : 'documentImport.progress',
+                    {
+                        page: s.progress.page,
+                        pages: s.progress.pages,
+                        diagrams: s.progress.diagrams,
+                        percent
+                    }
+                )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
             </p>
         {/if}
     {/if}
@@ -158,7 +191,9 @@
         <DocumentAddDiagram {busy} />
     {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
         <p class="doc-counts" data-testid="document-import-summary">
-            {$t('documentImport.summary', { title: summary.title, entries: summary.entries })}
+            <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
+                >{$t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
+            >
             {#if summary.partial}
                 <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
                     >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
@@ -189,20 +224,30 @@
         {/if}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <fieldset class="doc-choices" onclick={refocus}>
-            <label>
-                <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
-                {$t('documentImport.acceptComplete', { n: summary.complete })}
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    data-testid="document-import-fallback"
-                    checked={s.fallback}
-                    disabled={fallbackRanks.length === 0}
-                    onchange={(e) => setChoice('fallback', e.currentTarget.checked)}
-                />
-                {$t('documentImport.fallback', { n: fallbackRanks.length })}
-            </label>
+            <span class="doc-choice">
+                <label>
+                    <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
+                    {$t('documentImport.acceptComplete')}
+                </label>
+                <button type="button" class="doc-link doc-count" data-testid="document-import-show-complete" disabled={!summary.complete || s.sheet.length === 0} onclick={showComplete}
+                    >{summary.complete}</button
+                >
+            </span>
+            <span class="doc-choice">
+                <label>
+                    <input
+                        type="checkbox"
+                        data-testid="document-import-fallback"
+                        checked={s.fallback}
+                        disabled={fallbackRanks.length === 0}
+                        onchange={(e) => setChoice('fallback', e.currentTarget.checked)}
+                    />
+                    {$t('documentImport.fallback')}
+                </label>
+                <button type="button" class="doc-link doc-count" data-testid="document-import-show-fallback" disabled={fallbackRanks.length === 0 || s.sheet.length === 0} onclick={showFallback}
+                    >{fallbackRanks.length}</button
+                >
+            </span>
             <label class="doc-collection" title={$t('documentImport.collectionTitle')}>
                 {$t('documentImport.collection')}
                 <input
@@ -296,6 +341,16 @@
         text-decoration: underline;
         cursor: pointer;
         text-align: left;
+    }
+    .doc-choice {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-1);
+    }
+    .doc-link:disabled {
+        color: inherit;
+        text-decoration: none;
+        cursor: default;
     }
     .doc-error,
     .doc-refused {
