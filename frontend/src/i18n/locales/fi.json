@@ -705,7 +705,7 @@
         "suggestDefaultName": "Viitteet {date}",
         "browsePositions": "Selaa näitä asemia",
         "inThisCollection": "tässä kokoelmassa",
-        "colSource": "Source"
+        "colSource": "Lähde"
     },
     "tournament": {
         "addMatchPlaceholder": "Lisää ottelu…",
@@ -1446,8 +1446,8 @@
         "exported": "Ottelu viety .mat-tiedostoon.",
         "exportFailed": "Vienti epäonnistui: {error}",
         "stateNoMatch": "uusi ottelu",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "ei ottelua",
+        "matModal": ".mat-teksti",
         "clearDice": "Tyhjennä syötettävä heitto",
         "notice": {
             "nothingToUndo": "Ei mitään kumottavaa",
@@ -4113,7 +4113,7 @@
             "reading": "Luetaan asiakirjaa…",
             "finishing": "Kootaan Relevé-luetteloa…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Avaa kokoelma",
         "steps": {
             "reading": "Luku",
             "verify": "Tarkistus",

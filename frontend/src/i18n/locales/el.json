@@ -705,7 +705,7 @@
         "suggestDefaultName": "Αναφορές {date}",
         "browsePositions": "Περιήγηση σε αυτές τις θέσεις",
         "inThisCollection": "σε αυτή τη συλλογή",
-        "colSource": "Source"
+        "colSource": "Πηγή"
     },
     "tournament": {
         "addMatchPlaceholder": "Προσθήκη αγώνα…",
@@ -1446,8 +1446,8 @@
         "exported": "Ο αγώνας εξήχθη σε .mat.",
         "exportFailed": "Η εξαγωγή απέτυχε: {error}",
         "stateNoMatch": "νέο match",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "κανένας αγώνας",
+        "matModal": "Κείμενο .mat",
         "clearDice": "Εκκαθάριση της ρίψης που εισάγεται",
         "notice": {
             "nothingToUndo": "Τίποτα για αναίρεση",
@@ -4113,7 +4113,7 @@
             "reading": "Ανάγνωση του εγγράφου…",
             "finishing": "Συγκέντρωση του Relevé…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Άνοιγμα συλλογής",
         "steps": {
             "reading": "Ανάγνωση",
             "verify": "Έλεγχος",

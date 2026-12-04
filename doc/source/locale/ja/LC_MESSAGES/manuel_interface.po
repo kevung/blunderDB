@@ -1262,7 +1262,7 @@ msgid ""
 "Une version antérieure enregistrait la palette entière, sans dire quelles"
 " couleurs vous aviez choisies. Au premier démarrage, une couleur égale à "
 "celle qu'un thème, actuel ou ancien, donne au même élément est tenue pour"
-" celle du thème et le suit désormais ; toute autre est la vôtre et reste."
+" celle du thème et le suit ensuite ; toute autre est la vôtre et reste."
 msgstr "以前のバージョンはパレット全体を保存し、どの色をあなたが選んだかを記録していませんでした。初回起動時、現在または以前のテーマが同じ要素に与える色と等しい色はテーマの色とみなされ、以後テーマに従います。それ以外の色はあなたの色として残ります。"
 
 #: ../../source/manuel_interface.rst:641

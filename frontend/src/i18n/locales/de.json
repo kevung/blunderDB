@@ -705,7 +705,7 @@
         "suggestDefaultName": "Referenzen {date}",
         "browsePositions": "Diese Stellungen durchblättern",
         "inThisCollection": "in dieser Sammlung",
-        "colSource": "Source"
+        "colSource": "Quelle"
     },
     "tournament": {
         "addMatchPlaceholder": "Match hinzufügen…",
@@ -1446,8 +1446,8 @@
         "exported": "Match als .mat exportiert.",
         "exportFailed": "Export fehlgeschlagen: {error}",
         "stateNoMatch": "neues Match",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "kein Match",
+        "matModal": ".mat-Text",
         "clearDice": "Die eingegebene Wurfzahl löschen",
         "notice": {
             "nothingToUndo": "Nichts zum Rückgängigmachen",
@@ -4113,7 +4113,7 @@
             "reading": "Dokument wird gelesen…",
             "finishing": "Relevé wird zusammengestellt…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Sammlung öffnen",
         "steps": {
             "reading": "Lesen",
             "verify": "Prüfung",

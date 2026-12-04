@@ -705,7 +705,7 @@
         "suggestDefaultName": "Riferimenti {date}",
         "browsePositions": "Scorri queste posizioni",
         "inThisCollection": "in questa collezione",
-        "colSource": "Source"
+        "colSource": "Fonte"
     },
     "tournament": {
         "addMatchPlaceholder": "Aggiungi match…",
@@ -1446,8 +1446,8 @@
         "exported": "Partita esportata in .mat.",
         "exportFailed": "Esportazione non riuscita: {error}",
         "stateNoMatch": "nuovo match",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "nessun match",
+        "matModal": "Testo .mat",
         "clearDice": "Cancella il tiro in corso di inserimento",
         "notice": {
             "nothingToUndo": "Niente da annullare",
@@ -4113,7 +4113,7 @@
             "reading": "Lettura del documento…",
             "finishing": "Composizione del Relevé…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Apri la collezione",
         "steps": {
             "reading": "Lettura",
             "verify": "Verifica",

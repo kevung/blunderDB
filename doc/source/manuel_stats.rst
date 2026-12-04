@@ -671,8 +671,8 @@ ce serait un second PR sous le même nom.
   une base dont les phases n'ont jamais été calculées range tout sous *Non
   classée*, et ``blunderdb repair`` la remplit.
 
-* **Par plan de jeu** — course, blitz, tenue, backgame, amorce contre
-  amorce… C'est la ventilation pour laquelle le classificateur existe : « où
+* **Par plan de jeu** — course, tenue, tenue mutuelle, effondrement,
+  backgame… C'est la ventilation pour laquelle le classificateur existe : « où
   est-ce que je perds le plus ? », plan par plan. Même étiquette dérivée que
   la phase, mêmes réserves, et ``blunderdb repair`` la remplit de la même
   façon.

@@ -705,7 +705,7 @@
         "suggestDefaultName": "Эталоны {date}",
         "browsePositions": "Просмотреть эти позиции",
         "inThisCollection": "в этой коллекции",
-        "colSource": "Source"
+        "colSource": "Источник"
     },
     "tournament": {
         "addMatchPlaceholder": "Добавить матч…",
@@ -1446,8 +1446,8 @@
         "exported": "Матч экспортирован в .mat.",
         "exportFailed": "Не удалось экспортировать: {error}",
         "stateNoMatch": "новый матч",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "нет матча",
+        "matModal": "Текст .mat",
         "clearDice": "Очистить вводимый бросок",
         "notice": {
             "nothingToUndo": "Нечего отменять",
@@ -4113,7 +4113,7 @@
             "reading": "Чтение документа…",
             "finishing": "Сборка Relevé…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Открыть коллекцию",
         "steps": {
             "reading": "Чтение",
             "verify": "Проверка",

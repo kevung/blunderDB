@@ -705,7 +705,7 @@
         "suggestDefaultName": "参照 {date}",
         "browsePositions": "これらの局面を表示",
         "inThisCollection": "このコレクションに含む",
-        "colSource": "Source"
+        "colSource": "出典"
     },
     "tournament": {
         "addMatchPlaceholder": "マッチを追加…",
@@ -1446,8 +1446,8 @@
         "exported": "マッチを .mat に書き出しました。",
         "exportFailed": "書き出しに失敗しました：{error}",
         "stateNoMatch": "新しいマッチ",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "マッチなし",
+        "matModal": ".mat テキスト",
         "clearDice": "入力中のダイスをクリア",
         "notice": {
             "nothingToUndo": "元に戻す操作はありません",
@@ -4113,7 +4113,7 @@
             "reading": "文書を読み取っています…",
             "finishing": "Relevé をまとめています…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "コレクションを開く",
         "steps": {
             "reading": "読み取り",
             "verify": "確認",

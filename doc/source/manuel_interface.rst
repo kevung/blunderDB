@@ -636,7 +636,7 @@ le système*, quand le bureau passe du clair au sombre. Voir
 Une version antérieure enregistrait la palette entière, sans dire quelles
 couleurs vous aviez choisies. Au premier démarrage, une couleur égale à celle
 qu'un thème, actuel ou ancien, donne au même élément est tenue pour celle du
-thème et le suit désormais ; toute autre est la vôtre et reste.
+thème et le suit ensuite ; toute autre est la vôtre et reste.
 
 *Suivre le système* est le réglage par défaut : il obéit à la préférence
 clair/sombre du bureau, y compris lorsqu'elle change en cours de session. Un

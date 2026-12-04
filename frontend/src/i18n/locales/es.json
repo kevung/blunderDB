@@ -705,7 +705,7 @@
         "suggestDefaultName": "Referencias {date}",
         "browsePositions": "Recorrer estas posiciones",
         "inThisCollection": "en esta colección",
-        "colSource": "Source"
+        "colSource": "Origen"
     },
     "tournament": {
         "addMatchPlaceholder": "Añadir partida…",
@@ -1446,8 +1446,8 @@
         "exported": "Partido exportado a .mat.",
         "exportFailed": "Error al exportar: {error}",
         "stateNoMatch": "match nuevo",
-        "noMatch": "no match",
-        "matModal": ".mat text",
+        "noMatch": "ningún partido",
+        "matModal": "Texto .mat",
         "clearDice": "Borrar la tirada que se está introduciendo",
         "notice": {
             "nothingToUndo": "Nada que deshacer",
@@ -4113,7 +4113,7 @@
             "reading": "Leyendo el documento…",
             "finishing": "Componiendo el Relevé…"
         },
-        "openCollection": "Open the collection",
+        "openCollection": "Abrir la colección",
         "steps": {
             "reading": "Lectura",
             "verify": "Verificación",
