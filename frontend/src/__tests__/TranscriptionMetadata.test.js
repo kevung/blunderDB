@@ -22,6 +22,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { GetAllPlayerNames, GetAllTournaments, GetMatchTextValues } from '../../wailsjs/go/database/Database.js';
 import TranscriptionMetadata from '../components/TranscriptionMetadata.svelte';
+import { must } from './helpers/must.js';
 
 const TOURNAMENTS = [
     { id: 3, name: 'Open de Paris' },
@@ -144,7 +145,7 @@ describe('le volet des métadonnées', () => {
         await fireEvent.input(field, { target: { value: 'Zoé Martin' } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header.player1).toBe('Zoé Martin');
+        expect(must(apply.mock.calls.at(-1))[0].Header.player1).toBe('Zoé Martin');
     });
 
     test.each([
@@ -161,7 +162,7 @@ describe('le volet des métadonnées', () => {
         await tick();
         await fireEvent.mouseDown(screen.getByText(proposed));
         await tick();
-        const picked = apply.mock.calls.at(-1)[0];
+        const picked = must(apply.mock.calls.at(-1))[0];
         expect(picked.Kind).toBe('set_header');
         expect(picked.Header[key]).toBe(proposed);
         // Aucune inférence : les deux autres champs gardent leur valeur.
@@ -173,7 +174,7 @@ describe('le volet des métadonnées', () => {
         await fireEvent.input(field, { target: { value: free } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header[key]).toBe(free);
+        expect(must(apply.mock.calls.at(-1))[0].Header[key]).toBe(free);
     });
 
     test('perdre le focus écrit le texte libre, sans geste de plus', async () => {
@@ -217,21 +218,21 @@ describe('le volet des métadonnées', () => {
         await fireEvent.input(field, { target: { value: 'Championnat de Lyon' } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header.tournament_id).toBe(4);
+        expect(must(apply.mock.calls.at(-1))[0].Header.tournament_id).toBe(4);
 
         // Un nom que la bibliothèque ne connaît pas ne détache pas en silence :
         // le tournoi du brouillon reste, et le volet le dit.
         await fireEvent.input(field, { target: { value: 'Un tournoi qui n’existe pas' } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header.tournament_id).toBe(3);
+        expect(must(apply.mock.calls.at(-1))[0].Header.tournament_id).toBe(3);
         expect(screen.getByRole('alert').textContent).toMatch(/Un tournoi qui n’existe pas/);
 
         // Vider le champ détache : c'est ce que l'enregistrement lira.
         await fireEvent.input(field, { target: { value: '' } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header.tournament_id).toBeUndefined();
+        expect(must(apply.mock.calls.at(-1))[0].Header.tournament_id).toBeUndefined();
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
@@ -241,7 +242,7 @@ describe('le volet des métadonnées', () => {
         await fireEvent.input(field, { target: { value: 'Inconnu' } });
         await fireEvent.keyDown(field, { key: 'Enter' });
         await tick();
-        expect(apply.mock.calls.at(-1)[0].Header.tournament_id).toBeUndefined();
+        expect(must(apply.mock.calls.at(-1))[0].Header.tournament_id).toBeUndefined();
         expect(screen.getByRole('alert').textContent).toMatch(/Inconnu/);
     });
 

@@ -31,7 +31,8 @@ vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @typ
 import * as db from '../../wailsjs/go/database/Database.js';
 import { logger } from '../utils/logger.js';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiDeckStatsStore, ankiViewModeStore } from '../stores/ankiStore.js';
-import { positionsStore, positionStore } from '../stores/positionStore.js';
+import { positionsStore, positionStore, emptyPosition } from '../stores/positionStore.js';
+import { domain } from '../../wailsjs/go/models.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
 import {
     parseSourceCommand,
@@ -54,7 +55,7 @@ import {
     nextCramCard
 } from '../services/ankiService.js';
 
-const card = (/** @type {number} */ id, /** @type {number} */ posId) => ({ card: { id, state: 0 }, position: { id: posId, board: [] } });
+const card = (/** @type {number} */ id, /** @type {number} */ posId) => domain.AnkiReviewCard.createFrom({ card: { id, state: 0 }, position: { id: posId, board: [] } });
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -64,7 +65,7 @@ beforeEach(() => {
     ankiDeckStatsStore.set(null);
     ankiViewModeStore.set('list');
     positionsStore.set([]);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     currentPositionIndexStore.set(-1);
 });
 
@@ -176,7 +177,7 @@ describe('syncing', () => {
             { id: 1, name: 'a', sourceType: 'collection' },
             { id: 2, name: 'b', sourceType: 'collection' }
         ];
-        vi.mocked(db.GetAllAnkiDecks).mockResolvedValue(decks);
+        vi.mocked(db.GetAllAnkiDecks).mockResolvedValue(decks.map((d) => domain.AnkiDeck.createFrom(d)));
         /** @type {import('vitest').Mock} */ (db.SyncAnkiDeck).mockImplementation((id) => (id === 1 ? Promise.reject(new Error('x')) : Promise.resolve()));
         await syncAllDecksAndReload();
         expect(db.SyncAnkiDeck).toHaveBeenCalledTimes(2);
@@ -210,13 +211,13 @@ describe('deck lifecycle', () => {
         const payload = { gamePhaseFilter: 'bearoff' };
         vi.mocked(db.LoadPositionIDsByFilters).mockResolvedValueOnce([4, 5, 6]);
         await createDeck({ name: 'P', sourceType: 'search', sourceId: 0, lastSearch: null, positionIds: [], origin: { kind: 'search', payload } });
-        expect(JSON.parse(vi.mocked(db.CreateAnkiDeck).mock.calls.at(-1)[4])).toEqual({ ids: [], payload });
+        expect(JSON.parse(must(vi.mocked(db.CreateAnkiDeck).mock.calls.at(-1))[4])).toEqual({ ids: [], payload });
         expect(db.LoadPositionIDsByFilters).toHaveBeenLastCalledWith(payload);
         expect(db.SyncAnkiDeckWithPositions).toHaveBeenLastCalledWith(42, [4, 5, 6]);
 
         vi.mocked(db.ListPositionIDs).mockResolvedValueOnce([1, 2, 3]);
         await createDeck({ name: 'L', sourceType: 'search', sourceId: 0, lastSearch: null, positionIds: [], origin: { kind: 'library' } });
-        expect(JSON.parse(vi.mocked(db.CreateAnkiDeck).mock.calls.at(-1)[4])).toEqual({ ids: [], library: true });
+        expect(JSON.parse(must(vi.mocked(db.CreateAnkiDeck).mock.calls.at(-1))[4])).toEqual({ ids: [], library: true });
         expect(db.SyncAnkiDeckWithPositions).toHaveBeenLastCalledWith(42, [1, 2, 3]);
         positionsStore.setIds([]);
     });
@@ -243,7 +244,7 @@ describe('deck lifecycle', () => {
 
     test('saveDeckParams updates, reloads and refreshes the selected deck object', async () => {
         selectedAnkiDeckStore.set({ id: 5, requestRetention: 0.9 });
-        vi.mocked(db.GetAllAnkiDecks).mockResolvedValueOnce([{ id: 5, requestRetention: 0.95 }]);
+        vi.mocked(db.GetAllAnkiDecks).mockResolvedValueOnce([domain.AnkiDeck.createFrom({ id: 5, requestRetention: 0.95 })]);
         await saveDeckParams(5, { requestRetention: 0.95, maximumInterval: 100, enableFuzz: false });
         expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(5, 0.95, 100, false, null);
         expect(get(selectedAnkiDeckStore)).toEqual({ id: 5, requestRetention: 0.95 });

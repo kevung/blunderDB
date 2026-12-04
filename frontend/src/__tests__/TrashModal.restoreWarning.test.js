@@ -35,6 +35,7 @@ import { setStatusBarMessage } from '../services/databaseService.js';
 import { get } from 'svelte/store';
 import { t, tMsg } from '../i18n';
 import { dbMutationCounterStore, matchPanelRefreshTriggerStore } from '../stores/uiStore';
+import { must } from './helpers/must.js';
 
 async function restoreOnce(result) {
     vi.mocked(RestoreFromTrash).mockResolvedValueOnce(result);
@@ -43,7 +44,7 @@ async function restoreOnce(result) {
     const button = await findByText(get(t)('trash.restore'));
     await fireEvent.click(button);
     await waitFor(() => expect(setStatusBarMessage).toHaveBeenCalled());
-    return vi.mocked(setStatusBarMessage).mock.calls.at(-1)[0];
+    return must(vi.mocked(setStatusBarMessage).mock.calls.at(-1))[0];
 }
 
 describe('TrashModal restore warnings', () => {
