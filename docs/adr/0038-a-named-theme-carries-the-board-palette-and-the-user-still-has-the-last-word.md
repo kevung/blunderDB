@@ -19,9 +19,10 @@ user's preference, not the product's chrome (ADR-0031 rule 2), and that remains 
 2. **Choosing a theme writes its board palette through the existing
    `boardColorsStore`/`SaveBoardColors` path.** Nothing new persists or reads it.
 3. **The user has the last word, by mechanism.** The *Couleurs* tab still edits the board palette
-   directly, and a colour set after choosing a theme stays. Start-up applies the theme's
-   interface tokens only, never its board palette — rewriting it at every launch would erase the
-   user's colours.
+   directly, and a colour set after choosing a theme stays. Superseded on this point: the shown
+   palette is the resolved theme's board with the user's own settings laid over it, recomputed at
+   start-up, on a theme change and when `system` follows the desktop; only the settings are the
+   user's (`BoardColors.Set`), so recomputing never erases a chosen colour.
 4. **`system` is the default.** It follows `prefers-color-scheme`, including changes
    mid-session.
 

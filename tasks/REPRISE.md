@@ -32,7 +32,13 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   l'utilisateur (2026-12-04) : enchaîner (1) mesures sur machine calme (Robertie 501, Magriel 1976),
   (2) « Opening » : progression immédiate + passes préalables supprimées — ouvrier sur
   `feat/import-doc-ouverture`, (3) lecture des pages en parallèle + `normalize` allégé, relevé
-  identique octet pour octet sur les 18 livres. Mesures à lancer après la revue de la recherche.
+  identique octet pour octet sur les 18 livres. (2) FUSIONNÉ (936c6dede, premier signal 2,5 s → 0,13 s).
+  (1)+(3) EN COURS : ouvrier Opus sur `feat/import-doc-parallele` (worktree
+  `../blunderDB-import-doc-parallele`), rapport `tasks/import-document/MESURES-2026-12-04.md`.
+- **Plateau sous `system` FUSIONNÉ** (bug utilisateur : appli claire, plateau sombre) : palette affichée =
+  plateau du thème résolu + réglages de l'utilisateur (`BoardColors.Set`, Go `config.go`) ; ADR-0038
+  point 3 amendé. Copie des fichiers `wails dev` non commités : scratchpad `wails-local/local.diff`
+  (régénérés par `wails dev`, inutile de les restaurer).
 - **Recherche `aw` FUSIONNÉE** (14b2a613d) : `awayGameCond` + refus `ErrScoreOfPlayedPosition` ; la revue a
   corrigé les parties au score initial ≥ longueur (BMAB match 18214), gardées. p95 non remesuré après ce
   correctif ; recette mochy de #965 à rejouer côté gammonGo.
