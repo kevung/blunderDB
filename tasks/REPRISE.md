@@ -16,15 +16,17 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   case exclue du plateau en magenta (`MARKS_ON_LIGHT/DARK`) ; texte du plateau en thème sombre
   (pips, scores, sortis, videau : encre explicite, C-X C-X par `snapshotBoardSVG`, test
   `boardTextContrast`). Décision : lavande des lignes de videau validée.
-- **En cours, non fusionnés** :
-  - `feat/couleurs-barre-contour` (worktree `../blunderDB-couleurs-barre-contour`) : `bar`/`outline`
-    dans l'onglet Couleurs, 9 langues, doc et .po ; deux renvois de revue, le dernier demande de
-    distinguer valeur de thème et réglage de l'utilisateur (`pinned` = réglages seuls), requis par
-    la proposition B où `outline` ≠ `border`. À revoir puis fusionner.
-  - `feat/plateaux-sombres-b` (worktree `../blunderDB-plateaux-sombres-b`) : proposition B
-    « tapis clair » choisie par l'utilisateur sur la maquette (artefact Design 13bd537e, page
-    plateaux-sombres) pour Graphite, Nuit, Monochrome ; peint enfin le fond du plateau. À revoir
-    (Opus), fusionner après `feat/couleurs-barre-contour`.
+- **2026-12-04 (jour), fusionnés et poussés** : `feat/couleurs-barre-contour` (barre et contour
+  dans l'onglet Couleurs ; valeur de thème suivie sans être figée, `pinned` = réglages seuls,
+  tenue au redémarrage et à la réinitialisation) puis `feat/plateaux-sombres-b` (tapis clair pour
+  Graphite, Nuit, Monochrome ; fond du plateau peint ; bascule du bureau sous `system`).
+- **Décisions en attente de l'utilisateur (plateaux B)** : contour de Nuit `#37465f` (2:1) ;
+  flèches à 1,1:1 contre le tapis (seul le liseré contraste) ; un utilisateur qui avait déjà
+  Graphite/Nuit/Monochrome garde l'ancien tapis enregistré (migration ?) ; le fond gris est
+  désormais imprimé/exporté. `isLightBoard` passe à clair pour ces thèmes (marge faible : 0,19 / 0,18).
+- **En cours** : `feat/recherche-aw-score-partie` (ouvrier Opus) — suite de #965, cas
+  `ml:17 aw:12` (intersection clairsemée), piste `aw` → `game.initial_score_*`, mesure sur
+  `~/src/bench-scale/pg965`. Pas d'issue (création non autorisée).
 - **Suite demandée** : fluidité, suivi et vitesse de l'import de document — commencer par mesurer
   (temps et mémoire par phase et par page sur un livre long), inventorier ce qui reste des
   propositions de `tasks/import-document/ERGONOMIE-2026-12.md`, puis proposer un lot chiffré.
