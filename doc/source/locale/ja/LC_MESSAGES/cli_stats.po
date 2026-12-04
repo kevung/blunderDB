@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 22:11+0200\n"
+"POT-Creation-Date: 2026-12-04 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -38,8 +38,8 @@ msgstr ""
 "タブにある「繰り返されるミス」の表です（\\ :ref:`stats`\\ を参照）。全体の統計は引き続き ``list --type "
 "stats`` で取得します。"
 
-#: ../../source/cli_stats.rst:20 ../../source/cli_stats.rst:152
-#: ../../source/cli_stats.rst:265 ../../source/cli_stats.rst:320
+#: ../../source/cli_stats.rst:20 ../../source/cli_stats.rst:177
+#: ../../source/cli_stats.rst:290 ../../source/cli_stats.rst:345
 msgid "**Options:**"
 msgstr "**オプション：**"
 
@@ -117,9 +117,9 @@ msgstr ""
 "フィールド)。説明文が判断を下すのは60 mp以上、つまり\\ *ミス*\\ のしきい値より上だけだからです。*COST (PR)* "
 "列は、そのグループがフィルターの PR に占める割合です。"
 
-#: ../../source/cli_stats.rst:49 ../../source/cli_stats.rst:164
-#: ../../source/cli_stats.rst:228 ../../source/cli_stats.rst:273
-#: ../../source/cli_stats.rst:289 ../../source/cli_stats.rst:333
+#: ../../source/cli_stats.rst:49 ../../source/cli_stats.rst:189
+#: ../../source/cli_stats.rst:253 ../../source/cli_stats.rst:298
+#: ../../source/cli_stats.rst:314 ../../source/cli_stats.rst:358
 msgid "**Exemples:**"
 msgstr "**例：**"
 
@@ -141,7 +141,7 @@ msgstr ""
 "``Tentative``）。テーマのない誤りと MWC "
 "のない誤り（フリーゲーム）は数えられるだけです（``Unthemed``、``Unpriced``）。"
 
-#: ../../source/cli_stats.rst:71
+#: ../../source/cli_stats.rst:71 ../../source/cli_stats.rst:98
 msgid "Mêmes options de filtre que ``stats recurring``, plus :"
 msgstr "``stats recurring`` と同じフィルターオプションに加えて、次があります。"
 
@@ -178,6 +178,51 @@ msgstr ""
 
 #: ../../source/cli_stats.rst:89
 msgid ""
+"**stats categories** — Les catégories mesurables du filtre, comme la "
+"carte du tableau de bord (voir :ref:`categories_mesurables`) : structure,"
+" écart de pips et thème de chaque erreur, avec la précision du thème et "
+"l'écart à la base ramenée au niveau du joueur."
+msgstr ""
+"**stats categories**\\ ——\\ "
+"フィルタの測定可能なカテゴリを、ダッシュボードのカードと同様に表示します（:ref:`categories_mesurables` "
+"を参照）。各エラーの構造、ピップ差、テーマに加え、テーマの精度と、プレイヤーの水準に換算したデータベースとの差を示します。"
+
+#: ../../source/cli_stats.rst:100
+msgid ""
+"``--group-by <axe>`` — ``fam`` (structure × thème, défaut), ``st``, "
+"``phase``, ``pip``, ``cell`` (structure × écart de pips) ou ``theme``."
+msgstr ""
+"``--group-by <軸>`` — ``fam``\\ （構造 × "
+"テーマ、既定）、\\ ``st``、``phase``、``pip``、``cell``\\ （構造 × ピップ差）、\\ ``theme`` のいずれか。"
+
+#: ../../source/cli_stats.rst:102
+msgid ""
+"``--plan <plan>`` — Un plan de jeu : ``race``, ``bearin``, ``holding``, "
+"``mutualholding``, ``backgame`` ou ``crunch``."
+msgstr ""
+"``--plan <プラン>`` — "
+"ゲームプラン：``race``、``bearin``、``holding``、``mutualholding``、``backgame``、``crunch``"
+" のいずれか。"
+
+#: ../../source/cli_stats.rst:104
+msgid "``--hidden`` — Liste aussi les groupes masqués."
+msgstr "``--hidden`` — 非表示のグループも一覧に含めます。"
+
+#: ../../source/cli_stats.rst:105
+msgid "``--limit <n>`` — Nombre de groupes affichés en texte (défaut 20)."
+msgstr "``--limit <n>`` — テキストで表示するグループ数（既定 20）。"
+
+#: ../../source/cli_stats.rst:106
+msgid ""
+"``--positions <clé>`` (``--errors``) — Les identifiants des positions "
+"d'un groupe, par exemple ``st:bar_self`` : ses décisions, ou ses seules "
+"erreurs."
+msgstr ""
+"``--positions <キー>``\\ （``--errors``） — グループのポジション "
+"ID。例：``st:bar_self``。そのグループの判断、またはエラーのみ。"
+
+#: ../../source/cli_stats.rst:114
+msgid ""
 "**stats effect** — L'avant/après de chaque famille étudiée, comme la "
 "carte *Avant/après l'étude* du tableau de bord (voir "
 ":ref:`avant_apres_etude`) : la date de la première action d'étude sur "
@@ -192,7 +237,7 @@ msgstr ""
 "MWC 損失率、ゲインとその 95 % 区間、そして判定（\\ ``improved``\\ 、\\ ``worse``\\ 、\\ "
 "``undetermined``\\ 、ウィンドウあたり 30 判断未満は ``insufficient``\\ ）を示します。"
 
-#: ../../source/cli_stats.rst:100
+#: ../../source/cli_stats.rst:125
 #, no-python-format
 msgid ""
 "**stats biases** — Les biais signés du filtre, comme la carte *Biais "
@@ -210,7 +255,7 @@ msgstr ""
 " ``insufficient``\\ ）を示します。フリーゲームには専用の ``money`` 行があり、ポストクロフォードのスコアは 1 "
 "ポイントとして読みます。再現できなかったチェッカームーブの割合は表の下に示されます。"
 
-#: ../../source/cli_stats.rst:112
+#: ../../source/cli_stats.rst:137
 msgid ""
 "Mêmes options de filtre que ``stats recurring`` (``--player``, "
 "``--opponent``, ``--tournament``, ``--from``, ``--to``, ``--decision-"
@@ -220,7 +265,7 @@ msgstr ""
 "、\\ ``--tournament``\\ 、\\ ``--from``\\ 、\\ ``--to``\\ 、\\ ``--decision-"
 "type``\\ 、\\ ``--format``\\ ）。"
 
-#: ../../source/cli_stats.rst:120
+#: ../../source/cli_stats.rst:145
 #, no-python-format
 msgid ""
 "**stats tournament** — Le bilan d'un tournoi pour un joueur, comme le "
@@ -241,7 +286,7 @@ msgstr ""
 "判断未満の場合、または普段のマッチが 5 未満の場合は "
 "``insufficient``）が付き、続いてトーナメントのミスの類型が最大三つ示されます。"
 
-#: ../../source/cli_stats.rst:133
+#: ../../source/cli_stats.rst:158
 msgid ""
 "Sans ``--player``, le joueur est le plus présent dans les matchs du "
 "tournoi. ``--player`` se répète pour passer plusieurs joueurs en un "
@@ -255,7 +300,7 @@ msgstr ""
 "人以上なら指定した順のリストになります。プレーヤー数が変わるスクリプトは、常にリストを返す ``stats.tournamentReviews``"
 " ルート (または ``GetTournamentReviews``) を使います。"
 
-#: ../../source/cli_stats.rst:144
+#: ../../source/cli_stats.rst:169
 msgid ""
 "**stats training** — Le PR du quiz Décision, le PR des matchs et la "
 "rétention Anki, repliés par fenêtre calendaire, comme l'onglet "
@@ -264,11 +309,11 @@ msgstr ""
 "**stats training** — 判断クイズの PR、マッチの PR、Anki の定着率を、Stats パネルの *トレーニング* "
 "タブと同様に、暦のウィンドウごとにまとめて表示します(:ref:`stats` を参照)。"
 
-#: ../../source/cli_stats.rst:154
+#: ../../source/cli_stats.rst:179
 msgid "``--window week|month`` — La fenêtre calendaire (défaut ``week``)."
 msgstr "``--window week|month`` — 暦のウィンドウ(既定は ``week``)。"
 
-#: ../../source/cli_stats.rst:155
+#: ../../source/cli_stats.rst:180
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le filtre "
@@ -278,7 +323,7 @@ msgstr ""
 "DD>``\\ 、\\ ``--to <YYYY-MM-DD>``\\ 、\\ ``--decision-type "
 "all|checker|cube`` — マッチのフィルタ。クイズと Anki のジャーナルにはプレイヤーがありません。"
 
-#: ../../source/cli_stats.rst:158
+#: ../../source/cli_stats.rst:183
 msgid ""
 "``--format text|json`` — Le JSON porte aussi la liste des sessions de "
 "quiz ; le texte et le JSON donnent le PR du quiz par plan de jeu."
@@ -286,13 +331,13 @@ msgstr ""
 "``--format text|json`` — JSON にはクイズのセッション一覧も含まれます。テキストと JSON "
 "のどちらも、プレイプラン別のクイズPRを出力します。"
 
-#: ../../source/cli_stats.rst:161
+#: ../../source/cli_stats.rst:186
 msgid ""
 "Chaque série garde son nombre d'échantillons : une fenêtre sans décision "
 "y est un tiret en texte, un compte nul en JSON, jamais un zéro."
 msgstr "各系列はサンプル数を保持します。判断のないウィンドウは、テキストでは破線、JSON ではカウント 0 となり、値としてのゼロにはなりません。"
 
-#: ../../source/cli_stats.rst:171
+#: ../../source/cli_stats.rst:196
 msgid ""
 "**stats h2h** — Deux joueurs l'un contre l'autre : les matchs qu'ils ont "
 "disputés ensemble, le PR de chacun dans chaque match et sur l'ensemble, "
@@ -301,7 +346,7 @@ msgstr ""
 "**stats h2h** — 2 人のプレイヤーの直接対決です。2 人が一緒に戦ったマッチ、各マッチおよび全体での各自の "
 "PR、最後まで行われたマッチの勝敗を示します。"
 
-#: ../../source/cli_stats.rst:179
+#: ../../source/cli_stats.rst:204
 msgid ""
 "**stats contrast** — Les positions que deux joueurs ont tous deux eu à "
 "jouer et où l'un a bien joué (sous le seuil Erreur) et l'autre non, "
@@ -313,7 +358,7 @@ msgstr ""
 "2人のプレイヤーがどちらも打った局面のうち、一方がうまく打ち（エラーのしきい値未満）、もう一方がそうでなかったもの。差が大きい順に並びます。プレイヤーは、その局面での最悪の手で判定されます。\\"
 " ``--limit N``\\ はテキストの先頭N行を残し、JSONは\\ ``position_id``\\ を含むすべてを返します。"
 
-#: ../../source/cli_stats.rst:189
+#: ../../source/cli_stats.rst:214
 msgid ""
 "**stats windows** — Le PR sur une fenêtre calendaire glissante : une "
 "ligne par mois, chacune couvrant ce mois et les précédents de la fenêtre "
@@ -322,7 +367,7 @@ msgstr ""
 "**stats windows** — 移動するカレンダー期間での PR です。月ごとに 1 "
 "行で、各行はその月と期間内のそれ以前の月を対象にします( ``--window month`` 、 ``quarter`` 、または月数)。"
 
-#: ../../source/cli_stats.rst:193
+#: ../../source/cli_stats.rst:218
 msgid ""
 "``--by-phase`` découpe chaque fenêtre par phase de jeu (ouverture, milieu"
 " de partie, course, sortie…) : sous chaque ligne, une ligne par phase "
@@ -339,7 +384,7 @@ msgstr ""
 "``stats.prByWindow``\\ リクエストに ``\"byPhase\": true``\\ が含まれるとき、これらを "
 "``per_phase``\\ で返します。"
 
-#: ../../source/cli_stats.rst:204
+#: ../../source/cli_stats.rst:229
 msgid ""
 "**stats ranking** — Le classement des joueurs par PR, le plus bas en "
 "tête, parmi ceux qui ont au moins ``--min-decisions`` décisions comptées "
@@ -350,7 +395,7 @@ msgstr ""
 "decisions`` 以上(既定は 500)のプレイヤーが対象です。PR が等しい 2 人は同じ順位になります。 ``--limit N`` "
 "は上位 N 人を残します。"
 
-#: ../../source/cli_stats.rst:212
+#: ../../source/cli_stats.rst:237
 msgid ""
 "**stats engines** — Les moteurs d'analyse présents dans la base, sous le "
 "nom exact que ``--engine`` attend ; le même choix que le menu *Moteur* du"
@@ -359,7 +404,7 @@ msgstr ""
 "**stats engines** — データベースにある解析エンジンを、``--engine`` が受け付ける正確な名前で表示します。Stats"
 " パネルの *エンジン* メニューと同じ選択肢です。"
 
-#: ../../source/cli_stats.rst:220
+#: ../../source/cli_stats.rst:245
 msgid ""
 "**Options communes:** ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube``, ``--format "
@@ -375,7 +420,7 @@ msgstr ""
 "<n>`` (解析の最小深度)があり、 ``list --type stats`` と ``list --type players`` "
 "も受け付けます。 ``h2h`` と ``windows`` はマッチごとの統計を読むため、各判断に対して働く出所フィルタは拒否します。"
 
-#: ../../source/cli_stats.rst:238
+#: ../../source/cli_stats.rst:263
 msgid ""
 "**stats matches** — Les matchs qu'un chiffre du corpus compte : ceux où "
 "le joueur (tout joueur sans ``--player``) a une décision comptée sous le "
@@ -386,7 +431,7 @@ msgstr ""
 "なしでは全プレイヤー)に数えられた判断があるマッチを、古いものから新しいものへ並べます。その識別子は ``list --type matches "
 "--ids`` に渡せます。"
 
-#: ../../source/cli_stats.rst:248
+#: ../../source/cli_stats.rst:273
 msgid ""
 "**stats tournaments** — Les tournois que compte le nombre de tournois du "
 "Tableau de bord : ceux qui portent une décision comptée du joueur (de "
@@ -396,7 +441,7 @@ msgstr ""
 "ダッシュボードのトーナメント数が数えるトーナメント：フィルターのもとでプレイヤー（``--player`` "
 "がなければ任意のプレイヤー）のカウントされた判断を含むもの、ID 順。"
 
-#: ../../source/cli_stats.rst:257
+#: ../../source/cli_stats.rst:282
 msgid ""
 "**stats progression** — Le PR de chaque match par ordre de date, le PR de"
 " chaque tournoi et le PR glissant sur les N dernières décisions : "
@@ -405,7 +450,7 @@ msgstr ""
 "**stats progression** — 各マッチの PR を日付順に、各トーナメントの PR と直近 N 件の判断の移動 PR "
 "を表示します。Stats パネルの *Progression* タブに相当します(:ref:`stats` を参照)。"
 
-#: ../../source/cli_stats.rst:267
+#: ../../source/cli_stats.rst:292
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le même "
@@ -415,13 +460,13 @@ msgstr ""
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — ``list "
 "--type stats`` と同じフィルタです。"
 
-#: ../../source/cli_stats.rst:270
+#: ../../source/cli_stats.rst:295
 msgid ""
 "``--format text|json`` — Le JSON porte les matchs, les tournois et les PR"
 " glissants."
 msgstr "``--format text|json`` — JSON にはマッチ、トーナメント、移動 PR が含まれます。"
 
-#: ../../source/cli_stats.rst:280
+#: ../../source/cli_stats.rst:305
 msgid ""
 "**stats breakdown** — Le PR du filtre ventilé par phase de jeu, plan de "
 "jeu, étiquette de commentaire, score (away contre away) et action de "
@@ -433,7 +478,7 @@ msgstr ""
 "を、ゲームのフェーズ、ゲームプラン、コメントタグ、スコア(アウェイ対アウェイ)、キューブアクションごとに分け、キューブミスの方向も示します。Stats"
 " パネルの *内訳* タブに相当します(:ref:`stats` を参照)。オプションは ``stats progression`` と同じです。"
 
-#: ../../source/cli_stats.rst:296
+#: ../../source/cli_stats.rst:321
 msgid ""
 "**stats summary** — Le niveau du filtre sans aucun identifiant : "
 "effectifs, PR (pions, videau) et son intervalle à 95 %, perte de MWC par "
@@ -453,7 +498,7 @@ msgstr ""
 " ``--player``、``--tournament``、``--from``、``--to``、``--decision-"
 "type``、``--format`` で、``--window`` はありません。"
 
-#: ../../source/cli_stats.rst:311
+#: ../../source/cli_stats.rst:336
 msgid ""
 "**stats report** — Le rapport HTML du panneau Stats (voir "
 ":ref:`rapport_html`) : les indicateurs du filtre et ses dix décisions les"
@@ -466,15 +511,15 @@ msgstr ""
 "として印刷できる単一の自己完結ファイルにまとめます。HTTP デーモンは同じジェネレーターから、ルート \\ ``stats.report``\\"
 " で提供します。"
 
-#: ../../source/cli_stats.rst:322
+#: ../../source/cli_stats.rst:347
 msgid "``--html`` — Obligatoire : le HTML est le seul format."
 msgstr "``--html`` — 必須:HTML が唯一の形式です。"
 
-#: ../../source/cli_stats.rst:323
+#: ../../source/cli_stats.rst:348
 msgid "``--output <fichier>`` — Le fichier écrit (défaut : la sortie standard)."
 msgstr "``--output <fichier>`` — 書き出すファイルです(デフォルト:標準出力)。"
 
-#: ../../source/cli_stats.rst:324
+#: ../../source/cli_stats.rst:349
 msgid ""
 "``--lang <code>`` — La langue du rapport : ``fr``, ``en``, ``de``, "
 "``el``, ``es``, ``fi``, ``it``, ``ja`` ou ``ru`` (défaut ``en``)."
@@ -483,7 +528,7 @@ msgstr ""
 "レポートの言語:``fr``、``en``、``de``、``el``、``es``、``fi``、``it``、``ja``、``ru``\\ "
 "(デフォルトは ``en``)。"
 
-#: ../../source/cli_stats.rst:326
+#: ../../source/cli_stats.rst:351
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le filtre :"
@@ -493,7 +538,7 @@ msgstr ""
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — "
 "フィルタ:レポートはその対象範囲を明示します。"
 
-#: ../../source/cli_stats.rst:330
+#: ../../source/cli_stats.rst:355
 msgid ""
 "Les diagrammes y sont dessinés avec la palette par défaut ; seule "
 "l'application graphique emploie la palette du plateau choisie à l'écran."

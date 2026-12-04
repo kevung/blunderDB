@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 22:11+0200\n"
+"POT-Creation-Date: 2026-12-04 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -38,8 +38,8 @@ msgstr ""
 "first: the *Recurring errors* table of the Errors tab of the Stats panel "
 "(see :ref:`stats`). Global statistics remain under ``list --type stats``."
 
-#: ../../source/cli_stats.rst:20 ../../source/cli_stats.rst:152
-#: ../../source/cli_stats.rst:265 ../../source/cli_stats.rst:320
+#: ../../source/cli_stats.rst:20 ../../source/cli_stats.rst:177
+#: ../../source/cli_stats.rst:290 ../../source/cli_stats.rst:345
 msgid "**Options:**"
 msgstr "**Options:**"
 
@@ -128,9 +128,9 @@ msgstr ""
 " mp, above the *Error* threshold. The *COST (PR)* column is the share of "
 "the filter's PR that the group represents."
 
-#: ../../source/cli_stats.rst:49 ../../source/cli_stats.rst:164
-#: ../../source/cli_stats.rst:228 ../../source/cli_stats.rst:273
-#: ../../source/cli_stats.rst:289 ../../source/cli_stats.rst:333
+#: ../../source/cli_stats.rst:49 ../../source/cli_stats.rst:189
+#: ../../source/cli_stats.rst:253 ../../source/cli_stats.rst:298
+#: ../../source/cli_stats.rst:314 ../../source/cli_stats.rst:358
 msgid "**Exemples:**"
 msgstr "**Examples:**"
 
@@ -154,7 +154,7 @@ msgstr ""
 "without a theme and those without MWC (free game) are only counted "
 "(``Unthemed``, ``Unpriced``)."
 
-#: ../../source/cli_stats.rst:71
+#: ../../source/cli_stats.rst:71 ../../source/cli_stats.rst:98
 msgid "Mêmes options de filtre que ``stats recurring``, plus :"
 msgstr "Same filter options as ``stats recurring``, plus:"
 
@@ -193,6 +193,51 @@ msgstr ""
 
 #: ../../source/cli_stats.rst:89
 msgid ""
+"**stats categories** — Les catégories mesurables du filtre, comme la "
+"carte du tableau de bord (voir :ref:`categories_mesurables`) : structure,"
+" écart de pips et thème de chaque erreur, avec la précision du thème et "
+"l'écart à la base ramenée au niveau du joueur."
+msgstr ""
+"**stats categories** — The measurable categories of the filter, like the "
+"dashboard card (see :ref:`categories_mesurables`): structure, pip gap and"
+" theme of each error, with the theme's accuracy and the gap to the "
+"database scaled to the player's level."
+
+#: ../../source/cli_stats.rst:100
+msgid ""
+"``--group-by <axe>`` — ``fam`` (structure × thème, défaut), ``st``, "
+"``phase``, ``pip``, ``cell`` (structure × écart de pips) ou ``theme``."
+msgstr ""
+"``--group-by <axis>`` — ``fam`` (structure × theme, default), ``st``, "
+"``phase``, ``pip``, ``cell`` (structure × pip gap) or ``theme``."
+
+#: ../../source/cli_stats.rst:102
+msgid ""
+"``--plan <plan>`` — Un plan de jeu : ``race``, ``bearin``, ``holding``, "
+"``mutualholding``, ``backgame`` ou ``crunch``."
+msgstr ""
+"``--plan <plan>`` — A plan of play: ``race``, ``bearin``, ``holding``, "
+"``mutualholding``, ``backgame`` or ``crunch``."
+
+#: ../../source/cli_stats.rst:104
+msgid "``--hidden`` — Liste aussi les groupes masqués."
+msgstr "``--hidden`` — Also lists the hidden groups."
+
+#: ../../source/cli_stats.rst:105
+msgid "``--limit <n>`` — Nombre de groupes affichés en texte (défaut 20)."
+msgstr "``--limit <n>`` — Number of groups shown in text (default 20)."
+
+#: ../../source/cli_stats.rst:106
+msgid ""
+"``--positions <clé>`` (``--errors``) — Les identifiants des positions "
+"d'un groupe, par exemple ``st:bar_self`` : ses décisions, ou ses seules "
+"erreurs."
+msgstr ""
+"``--positions <key>`` (``--errors``) — The position identifiers of a "
+"group, for example ``st:bar_self``: its decisions, or only its errors."
+
+#: ../../source/cli_stats.rst:114
+msgid ""
 "**stats effect** — L'avant/après de chaque famille étudiée, comme la "
 "carte *Avant/après l'étude* du tableau de bord (voir "
 ":ref:`avant_apres_etude`) : la date de la première action d'étude sur "
@@ -209,7 +254,7 @@ msgstr ""
 "verdict (``improved``, ``worse``, ``undetermined``, ``insufficient`` "
 "under 30 decisions per window)."
 
-#: ../../source/cli_stats.rst:100
+#: ../../source/cli_stats.rst:125
 #, no-python-format
 msgid ""
 "**stats biases** — Les biais signés du filtre, comme la carte *Biais "
@@ -228,7 +273,7 @@ msgstr ""
 "row and a post-Crawford score is read as 1 point; the share of checker "
 "plays that could not be replayed is given under the table."
 
-#: ../../source/cli_stats.rst:112
+#: ../../source/cli_stats.rst:137
 msgid ""
 "Mêmes options de filtre que ``stats recurring`` (``--player``, "
 "``--opponent``, ``--tournament``, ``--from``, ``--to``, ``--decision-"
@@ -238,7 +283,7 @@ msgstr ""
 " ``--tournament``, ``--from``, ``--to``, ``--decision-type``, "
 "``--format``)."
 
-#: ../../source/cli_stats.rst:120
+#: ../../source/cli_stats.rst:145
 #, no-python-format
 msgid ""
 "**stats tournament** — Le bilan d'un tournoi pour un joueur, comme le "
@@ -261,7 +306,7 @@ msgstr ""
 "interval, under 20 decisions on one side or under 5 usual matches), then "
 "at most three error families of the tournament."
 
-#: ../../source/cli_stats.rst:133
+#: ../../source/cli_stats.rst:158
 msgid ""
 "Sans ``--player``, le joueur est le plus présent dans les matchs du "
 "tournoi. ``--player`` se répète pour passer plusieurs joueurs en un "
@@ -277,7 +322,7 @@ msgstr ""
 "``stats.tournamentReviews`` route (or ``GetTournamentReviews``), which "
 "always returns a list."
 
-#: ../../source/cli_stats.rst:144
+#: ../../source/cli_stats.rst:169
 msgid ""
 "**stats training** — Le PR du quiz Décision, le PR des matchs et la "
 "rétention Anki, repliés par fenêtre calendaire, comme l'onglet "
@@ -287,11 +332,11 @@ msgstr ""
 "retention, folded by calendar window, like the *Training* tab of the "
 "Stats panel (see :ref:`stats`)."
 
-#: ../../source/cli_stats.rst:154
+#: ../../source/cli_stats.rst:179
 msgid "``--window week|month`` — La fenêtre calendaire (défaut ``week``)."
 msgstr "``--window week|month`` — The calendar window (default ``week``)."
 
-#: ../../source/cli_stats.rst:155
+#: ../../source/cli_stats.rst:180
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le filtre "
@@ -301,7 +346,7 @@ msgstr ""
 "``--to <YYYY-MM-DD>``, ``--decision-type all|checker|cube`` — The match "
 "filter; the quiz and Anki journals carry no player."
 
-#: ../../source/cli_stats.rst:158
+#: ../../source/cli_stats.rst:183
 msgid ""
 "``--format text|json`` — Le JSON porte aussi la liste des sessions de "
 "quiz ; le texte et le JSON donnent le PR du quiz par plan de jeu."
@@ -309,7 +354,7 @@ msgstr ""
 "``--format text|json`` — The JSON also carries the list of quiz sessions;"
 " text and JSON both give the quiz PR by plan of play."
 
-#: ../../source/cli_stats.rst:161
+#: ../../source/cli_stats.rst:186
 msgid ""
 "Chaque série garde son nombre d'échantillons : une fenêtre sans décision "
 "y est un tiret en texte, un compte nul en JSON, jamais un zéro."
@@ -317,7 +362,7 @@ msgstr ""
 "Each series keeps its sample count: a window without decisions is a dash "
 "in text and a zero count in JSON, never a zero value."
 
-#: ../../source/cli_stats.rst:171
+#: ../../source/cli_stats.rst:196
 msgid ""
 "**stats h2h** — Deux joueurs l'un contre l'autre : les matchs qu'ils ont "
 "disputés ensemble, le PR de chacun dans chaque match et sur l'ensemble, "
@@ -327,7 +372,7 @@ msgstr ""
 "together, each one's PR in every match and overall, and the record of the"
 " matches played to completion."
 
-#: ../../source/cli_stats.rst:179
+#: ../../source/cli_stats.rst:204
 msgid ""
 "**stats contrast** — Les positions que deux joueurs ont tous deux eu à "
 "jouer et où l'un a bien joué (sous le seuil Erreur) et l'autre non, "
@@ -341,7 +386,7 @@ msgstr ""
 " ``--limit N`` keeps the first N lines of the text; the JSON gives "
 "everything, with the ``position_id`` values."
 
-#: ../../source/cli_stats.rst:189
+#: ../../source/cli_stats.rst:214
 msgid ""
 "**stats windows** — Le PR sur une fenêtre calendaire glissante : une "
 "ligne par mois, chacune couvrant ce mois et les précédents de la fenêtre "
@@ -351,7 +396,7 @@ msgstr ""
 " each covering that month and the preceding ones of the window "
 "(``--window month``, ``quarter`` or a number of months)."
 
-#: ../../source/cli_stats.rst:193
+#: ../../source/cli_stats.rst:218
 msgid ""
 "``--by-phase`` découpe chaque fenêtre par phase de jeu (ouverture, milieu"
 " de partie, course, sortie…) : sous chaque ligne, une ligne par phase "
@@ -369,7 +414,7 @@ msgstr ""
 "``per_phase`` when the ``stats.prByWindow`` request carries "
 "``\"byPhase\": true``."
 
-#: ../../source/cli_stats.rst:204
+#: ../../source/cli_stats.rst:229
 msgid ""
 "**stats ranking** — Le classement des joueurs par PR, le plus bas en "
 "tête, parmi ceux qui ont au moins ``--min-decisions`` décisions comptées "
@@ -380,7 +425,7 @@ msgstr ""
 "those with at least ``--min-decisions`` counted decisions (500 by "
 "default); two equal PRs share a rank. ``--limit N`` keeps the first N."
 
-#: ../../source/cli_stats.rst:212
+#: ../../source/cli_stats.rst:237
 msgid ""
 "**stats engines** — Les moteurs d'analyse présents dans la base, sous le "
 "nom exact que ``--engine`` attend ; le même choix que le menu *Moteur* du"
@@ -390,7 +435,7 @@ msgstr ""
 "the exact name ``--engine`` expects; the same choice as the *Engine* menu"
 " of the Stats panel."
 
-#: ../../source/cli_stats.rst:220
+#: ../../source/cli_stats.rst:245
 msgid ""
 "**Options communes:** ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube``, ``--format "
@@ -408,7 +453,7 @@ msgstr ""
 "``h2h`` and ``windows`` read the per-match statistics and refuse the "
 "provenance filter, which applies to each decision."
 
-#: ../../source/cli_stats.rst:238
+#: ../../source/cli_stats.rst:263
 msgid ""
 "**stats matches** — Les matchs qu'un chiffre du corpus compte : ceux où "
 "le joueur (tout joueur sans ``--player``) a une décision comptée sous le "
@@ -420,7 +465,7 @@ msgstr ""
 "the filter, from oldest to most recent. Their identifiers are passed to "
 "``list --type matches --ids``."
 
-#: ../../source/cli_stats.rst:248
+#: ../../source/cli_stats.rst:273
 msgid ""
 "**stats tournaments** — Les tournois que compte le nombre de tournois du "
 "Tableau de bord : ceux qui portent une décision comptée du joueur (de "
@@ -430,7 +475,7 @@ msgstr ""
 "counts: those holding a counted decision of the player (of any player "
 "without ``--player``) under the filter, by ID."
 
-#: ../../source/cli_stats.rst:257
+#: ../../source/cli_stats.rst:282
 msgid ""
 "**stats progression** — Le PR de chaque match par ordre de date, le PR de"
 " chaque tournoi et le PR glissant sur les N dernières décisions : "
@@ -440,7 +485,7 @@ msgstr ""
 "each tournament and the rolling PR over the last N decisions: the "
 "*Progression* tab of the Stats panel (see :ref:`stats`)."
 
-#: ../../source/cli_stats.rst:267
+#: ../../source/cli_stats.rst:292
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le même "
@@ -450,7 +495,7 @@ msgstr ""
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — The same "
 "filter as ``list --type stats``."
 
-#: ../../source/cli_stats.rst:270
+#: ../../source/cli_stats.rst:295
 msgid ""
 "``--format text|json`` — Le JSON porte les matchs, les tournois et les PR"
 " glissants."
@@ -458,7 +503,7 @@ msgstr ""
 "``--format text|json`` — The JSON carries the matches, the tournaments "
 "and the rolling PRs."
 
-#: ../../source/cli_stats.rst:280
+#: ../../source/cli_stats.rst:305
 msgid ""
 "**stats breakdown** — Le PR du filtre ventilé par phase de jeu, plan de "
 "jeu, étiquette de commentaire, score (away contre away) et action de "
@@ -471,7 +516,7 @@ msgstr ""
 "the direction of cube errors: the *Breakdowns* tab of the Stats panel "
 "(see :ref:`stats`). The options are those of ``stats progression``."
 
-#: ../../source/cli_stats.rst:296
+#: ../../source/cli_stats.rst:321
 msgid ""
 "**stats summary** — Le niveau du filtre sans aucun identifiant : "
 "effectifs, PR (pions, videau) et son intervalle à 95 %, perte de MWC par "
@@ -494,7 +539,7 @@ msgstr ""
 "``--player``, ``--tournament``, ``--from``, ``--to``, ``--decision-type``"
 " and ``--format``; there is no ``--window``."
 
-#: ../../source/cli_stats.rst:311
+#: ../../source/cli_stats.rst:336
 msgid ""
 "**stats report** — Le rapport HTML du panneau Stats (voir "
 ":ref:`rapport_html`) : les indicateurs du filtre et ses dix décisions les"
@@ -508,15 +553,15 @@ msgstr ""
 "browser prints to PDF. The HTTP daemon serves it at the ``stats.report`` "
 "route, from the same generator."
 
-#: ../../source/cli_stats.rst:322
+#: ../../source/cli_stats.rst:347
 msgid "``--html`` — Obligatoire : le HTML est le seul format."
 msgstr "``--html`` — Required: HTML is the only format."
 
-#: ../../source/cli_stats.rst:323
+#: ../../source/cli_stats.rst:348
 msgid "``--output <fichier>`` — Le fichier écrit (défaut : la sortie standard)."
 msgstr "``--output <fichier>`` — The file written (default: standard output)."
 
-#: ../../source/cli_stats.rst:324
+#: ../../source/cli_stats.rst:349
 msgid ""
 "``--lang <code>`` — La langue du rapport : ``fr``, ``en``, ``de``, "
 "``el``, ``es``, ``fi``, ``it``, ``ja`` ou ``ru`` (défaut ``en``)."
@@ -524,7 +569,7 @@ msgstr ""
 "``--lang <code>`` — The report language: ``fr``, ``en``, ``de``, ``el``, "
 "``es``, ``fi``, ``it``, ``ja`` or ``ru`` (default ``en``)."
 
-#: ../../source/cli_stats.rst:326
+#: ../../source/cli_stats.rst:351
 msgid ""
 "``--player <nom>``, ``--tournament <ids>``, ``--from <AAAA-MM-JJ>``, "
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — Le filtre :"
@@ -534,7 +579,7 @@ msgstr ""
 "``--to <AAAA-MM-JJ>``, ``--decision-type all|checker|cube`` — The filter:"
 " the report names its scope."
 
-#: ../../source/cli_stats.rst:330
+#: ../../source/cli_stats.rst:355
 msgid ""
 "Les diagrammes y sont dessinés avec la palette par défaut ; seule "
 "l'application graphique emploie la palette du plateau choisie à l'écran."
