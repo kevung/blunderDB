@@ -24,8 +24,11 @@ autour des dés du Duel : zone de clic invisible seule). Décisions consignées 
   (artefact Design 13bd537e) : flèches de coups foncées (`#a8381a`, `#3d3d3d`, `#2c5aa8`) à liseré
   blanc sur les tapis moyens ; contour de Nuit `#37465f` validé ; migration des palettes enregistrées
   identiques à l'ancienne palette du thème (toute couleur modifiée → intacte) ; impression toujours
-  dans la palette « Imprimable » (copie et export d'image gardent l'écran). Ouvrier Opus sur
-  `feat/plateaux-b-decisions`.
+  dans la palette « Imprimable » (copie et export d'image gardent l'écran). FUSIONNÉ (a900f744a) :
+  `boardTone` sombre/moyen/clair, `MARKS_ON_MID` (illégal `#a3245c`), migration dans
+  `initBoardColors` ; l'impression ne dessine aucun plateau (`printsheet`), rien à faire.
+  Fragile : tapis B à 0,19 pour un seuil de 0,18.
+- **En cours** : diagnostic de l'import de document (sans mesure) → `tasks/import-document/DIAGNOSTIC-2026-12-04.md`.
 - **En revue** : `feat/recherche-aw-score-partie` (55160a066, worktree `../blunderDB-recherche-aw-score`) —
   `awayGameCond` (`ml:17 aw:12` p95 646 → 84 ms ; `ml:11 aw<3` 11 → 27 ms accepté) ; option 2 décidée
   par l'utilisateur : `Positions.Update` refuse (`ErrScoreOfPlayedPosition`) de changer les distances
