@@ -7,6 +7,7 @@
  * where the blunders are.
  */
 
+import { setMatchContext } from './helpers/matchContext.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
@@ -59,7 +60,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { libraryCountsStore } from '../stores/libraryCountsStore.js';
 import { ListMatches, GetMatchMoveGrades } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
@@ -89,7 +90,7 @@ describe('MatchPanel — the Transcript carries the grade of every Move (#287)',
     afterEach(() => {
         cleanup();
         lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 
@@ -115,7 +116,7 @@ describe('MatchPanel — the Transcript carries the grade of every Move (#287)',
         const sections = [...container.querySelectorAll('details.game-section')];
         expect(/** @type {HTMLDetailsElement} */ (sections[1]).open, 'game 2 is collapsed').toBe(false);
 
-        const marks = (section) => [...section.querySelectorAll('summary .game-marks')].map((m) => m.textContent.trim());
+        const marks = (/** @type {Element} */ section) => [...section.querySelectorAll('summary .game-marks')].map((m) => must(m.textContent).trim());
         expect(marks(sections[0])).toEqual(['1 ??', '1 ?']);
         expect(marks(sections[1])).toEqual(['1 ??']);
     });
@@ -123,7 +124,7 @@ describe('MatchPanel — the Transcript carries the grade of every Move (#287)',
     test('a change of the library counter (thresholds moved, import landed) re-reads the grades', async () => {
         await openTranscript();
         const before = vi.mocked(GetMatchMoveGrades).mock.calls.length;
-        libraryCountsStore.set({ positions: 1, blunders: 2, matches: 1 });
+        libraryCountsStore.set({ positions: 1, blunders: 2, matches: 1, approximate: { positions: false, matches: false }, blunderThresholdMP: 0 });
         await vi.waitFor(() => expect(vi.mocked(GetMatchMoveGrades).mock.calls.length).toBeGreaterThan(before));
         expect(GetMatchMoveGrades).toHaveBeenLastCalledWith(7);
     });

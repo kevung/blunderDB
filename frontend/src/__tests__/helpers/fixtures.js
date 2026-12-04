@@ -1,0 +1,24 @@
+import { partial } from './partial.js';
+
+/**
+ * Typed fixture builders: each takes the fields a test reads and returns the
+ * binding's model, so the literal is checked against the model's field types.
+ *
+ * @typedef {import('../../../wailsjs/go/models').domain.AnkiReviewCard} AnkiReviewCard
+ * @typedef {import('../../../wailsjs/go/models').domain.CheckerMove} CheckerMove
+ * @typedef {import('../../../wailsjs/go/models').domain.MatchMovePosition} MatchMovePosition
+ * @typedef {import('../../../wailsjs/go/models').duel.Origin} Origin
+ * @typedef {import('../../stores/positionStore.js').PositionData} PositionData
+ */
+
+/** @type {(v: import('./partial.js').DeepPartial<AnkiReviewCard>) => AnkiReviewCard} */
+export const reviewCardOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<CheckerMove>) => CheckerMove} */
+export const checkerMoveOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<MatchMovePosition>) => MatchMovePosition} */
+export const matchMoveOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<Origin>) => Origin} */
+export const originOf = partial;

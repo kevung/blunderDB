@@ -5,24 +5,30 @@
  * the revealed seed with its fingerprint; an imported match carries none.
  */
 
+import { setMatchContext } from './helpers/matchContext.js';
 import { must } from './helpers/must.js';
+import { partial } from './helpers/partial.js';
+import { mayResolveNull } from './helpers/nullable.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
 const MATCH = { id: 7, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, match_date: '2026-01-15', game_count: 2 };
 
-const MOVES = [
+/** @typedef {import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').domain.MatchMovePosition>} PartialMove */
+const movePositions = /** @type {(v: PartialMove[]) => import('../../wailsjs/go/models').domain.MatchMovePosition[]} */ (partial);
+const origin = /** @type {(v: import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').duel.Origin>) => import('../../wailsjs/go/models').duel.Origin} */ (partial);
+const MOVES = movePositions([
     { move_id: 101, game_number: 1, move_number: 1, move_type: 'checker', player_on_roll: 0, position: { dice: [3, 1] }, checker_move: '8/5 6/5', decision_ms: 5200, cube_decision_ms: 1000 },
     { move_id: 102, game_number: 1, move_number: 2, move_type: 'checker', player_on_roll: 1, position: { dice: [6, 5] }, checker_move: '24/13' },
     { move_id: 103, game_number: 1, move_number: 3, move_type: 'cube', player_on_roll: 0, position: { dice: [0, 0] }, cube_action: 'Double', decision_ms: 12000 },
     { move_id: 201, game_number: 2, move_number: 1, move_type: 'checker', player_on_roll: 0, position: { dice: [5, 2] }, checker_move: '13/8 13/11' },
     { move_id: 202, game_number: 2, move_number: 2, move_type: 'checker', player_on_roll: 1, position: { dice: [4, 4] }, checker_move: '24/20(2)' }
-];
+]);
 
 const SEED = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff';
 const FINGERPRINT = 'f0e1d2c3b4a5968778695a4b3c2d1e0ff0e1d2c3b4a5968778695a4b3c2d1e0f';
-const ORIGIN = {
+const ORIGIN = origin({
     match_id: 7,
     start: '',
     dice_seed: SEED,
@@ -33,7 +39,7 @@ const ORIGIN = {
     bot_engine: 'v0.9.0',
     cadence: '{"name":"rapid-3+12","reserve":180,"delay":12}',
     cadence_settings: { name: 'rapid-3+12', reserve: 180, delay: 12 }
-};
+});
 
 const SUMMARY = {
     has_cadence: true,
@@ -73,7 +79,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { ListMatches, GetMatchOrigin, GetMatchMovePositions, GetGamesByMatch } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 
@@ -105,7 +111,7 @@ describe('MatchPanel — the origin of a match played here', () => {
     afterEach(() => {
         cleanup();
         lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 
@@ -124,7 +130,7 @@ describe('MatchPanel — the origin of a match played here', () => {
     });
 
     test('a match lost on time says so, not that it was stopped', async () => {
-        vi.mocked(GetMatchOrigin).mockImplementation(() => Promise.resolve({ ...ORIGIN, lost_on_time: true, cadence_settings: { ...ORIGIN.cadence_settings, timeOut: 'lose_match' } }));
+        vi.mocked(GetMatchOrigin).mockImplementation(() => Promise.resolve(origin({ ...ORIGIN, lost_on_time: true, cadence_settings: { ...ORIGIN.cadence_settings, timeOut: 'lose_match' } })));
         const container = await openTranscript();
         const line = container.querySelector('[data-testid="match-origin"]');
         expect(must(must(line).querySelector('[data-testid="origin-lost-on-time"]')).textContent).toContain('Bob');
@@ -139,7 +145,7 @@ describe('MatchPanel — the origin of a match played here', () => {
     });
 
     test('a match not played here draws no origin', async () => {
-        vi.mocked(GetMatchOrigin).mockImplementation(() => Promise.resolve(null));
+        mayResolveNull(vi.mocked(GetMatchOrigin)).mockImplementation(() => Promise.resolve(null));
         const container = await openTranscript();
         expect(GetMatchOrigin).toHaveBeenCalledWith(7);
         expect(container.querySelector('[data-testid="match-origin"]')).toBeNull();

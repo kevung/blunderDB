@@ -6,6 +6,7 @@
  * collapse normally.
  */
 
+import { setMatchContext } from './helpers/matchContext.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
@@ -50,7 +51,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { lastVisitedMatchStore, matchContextStore } from '../stores/positionStore.js';
+import { lastVisitedMatchStore } from '../stores/positionStore.js';
 import { ListMatches } from '../../wailsjs/go/database/Database.js';
 import MatchPanel from '../components/MatchPanel.svelte';
 import { must } from './helpers/must.js';
@@ -73,7 +74,7 @@ describe('MatchPanel — every game of the transcript collapses, game 1 included
     afterEach(() => {
         cleanup();
         lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
-        matchContextStore.set({ isMatchMode: false, matchID: null, currentIndex: 0 });
+        setMatchContext({ isMatchMode: false, matchID: null, currentIndex: 0 });
         activeTabStore.set('analysis');
     });
 
@@ -124,7 +125,7 @@ describe('MatchPanel — every game of the transcript collapses, game 1 included
         for (let i = 0; i < 4; i++) await tick();
 
         // Enter match mode on the first move — game 1.
-        matchContextStore.set({ isMatchMode: true, matchID: 7, currentIndex: 0 });
+        setMatchContext({ isMatchMode: true, matchID: 7, currentIndex: 0 });
         await vi.waitFor(() => expect(container.querySelector('details.game-section')).not.toBeNull());
         for (let i = 0; i < 4; i++) await tick();
 
@@ -162,7 +163,7 @@ describe('MatchPanel — every game of the transcript collapses, game 1 included
         await vi.waitFor(() => expect(container.querySelector('[data-testid="match-detail-header"]')).not.toBeNull());
         for (let i = 0; i < 4; i++) await tick();
 
-        matchContextStore.set({ isMatchMode: true, matchID: 7, currentIndex: 0 });
+        setMatchContext({ isMatchMode: true, matchID: 7, currentIndex: 0 });
         await vi.waitFor(() => expect(container.querySelector('details.game-section')).not.toBeNull());
         for (let i = 0; i < 4; i++) await tick();
 
@@ -170,7 +171,7 @@ describe('MatchPanel — every game of the transcript collapses, game 1 included
         expect(/** @type {HTMLDetailsElement} */ (sections()[1]).open, 'game 2 starts collapsed').toBe(false);
 
         // Step forward into game 2 (moves 0-1 are game 1, 2-3 are game 2).
-        matchContextStore.set({ isMatchMode: true, matchID: 7, currentIndex: 2 });
+        setMatchContext({ isMatchMode: true, matchID: 7, currentIndex: 2 });
         for (let i = 0; i < 6; i++) await tick();
 
         expect(/** @type {HTMLDetailsElement} */ (sections()[1]).open, 'stepping into game 2 opens it').toBe(true);
