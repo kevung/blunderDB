@@ -445,8 +445,12 @@ func (s *SearchStore) appendMoveErrorClause(ctx context.Context, scope string, f
 }
 
 // manyErrorRowsFactor is how many times narrowLimit the analyses past an error
-// threshold must be estimated before the probe of the narrowing list is spared.
-const manyErrorRowsFactor = 10
+// threshold must be estimated before the probe of the narrowing list is spared;
+// never under manyErrorRowsFloor, below which the probe costs nothing worth sparing.
+const (
+	manyErrorRowsFactor = 10
+	manyErrorRowsFloor  = 50000
+)
 
 // manyErrorRows tells, from the planner's estimate, that far more analyses pass
 // the error threshold than a narrowing list holds. The probe that would find it
@@ -460,7 +464,7 @@ func (s *SearchStore) manyErrorRows(ctx context.Context, own string, ownArgs []a
 	}
 	args := append(append(append([]any{}, ownArgs...), bound...), bound...)
 	rows, err := p.EstimateRows(ctx, "SELECT 1 FROM analysis WHERE "+own+" AND (best_move_equity_error"+cond+" OR cube_error"+cond+")", args...)
-	return err == nil && rows > float64(manyErrorRowsFactor*narrowLimit.Load())
+	return err == nil && rows > float64(max(manyErrorRowsFactor*narrowLimit.Load(), manyErrorRowsFloor))
 }
 
 // probedErrExpr is positionErrExpr read by one probe of analysis per position
