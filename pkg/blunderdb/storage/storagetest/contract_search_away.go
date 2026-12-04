@@ -116,3 +116,90 @@ func testSearchAwayBeyondMatchLength(t *testing.T, s storage.Storage) {
 		}
 	}
 }
+
+// testSearchAwayAcrossGames pins the away filters joined to a match-level one
+// over games played at different scores: each position answers by its own
+// score, whichever player is on roll, the Crawford game and the games after it
+// standing one point away, whatever the games read to find it.
+func testSearchAwayAcrossGames(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	matchID, err := s.Matches().Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 9})
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	// Each game starts on a score; its position carries the two distances, the
+	// player on roll's first.
+	games := []struct {
+		initial [2]int32
+		player  int
+		score   [2]int
+	}{
+		{[2]int32{0, 0}, 1, [2]int{9, 9}},
+		{[2]int32{4, 6}, 2, [2]int{3, 5}},
+		{[2]int32{4, 6}, 1, [2]int{5, 3}},
+		{[2]int32{8, 7}, 1, [2]int{domain.Crawford, 2}},
+		{[2]int32{7, 8}, 1, [2]int{2, domain.PostCrawford}},
+		{[2]int32{8, 0}, 1, [2]int{domain.Crawford, 9}},
+	}
+	ids := make([]int64, len(games))
+	for i, g := range games {
+		gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: int32(i + 1), InitialScore: g.initial, Winner: 1, PointsWon: 1})
+		if err != nil {
+			t.Fatalf("CreateGame: %v", err)
+		}
+		p := domain.InitializePosition()
+		p.DecisionType = domain.CheckerAction
+		p.Score = g.score
+		if ids[i], err = s.Positions().Save(ctx, "", &p); err != nil {
+			t.Fatalf("Save position: %v", err)
+		}
+		mv := domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker", PositionID: ids[i], Player: int32(g.player), CheckerMove: "13/11 6/4"}
+		if _, err := s.Matches().CreateMove(ctx, "", &mv); err != nil {
+			t.Fatalf("CreateMove: %v", err)
+		}
+	}
+	pick := func(is ...int) []int64 {
+		out := []int64{}
+		for _, i := range is {
+			out = append(out, ids[i])
+		}
+		return out
+	}
+	for _, c := range []struct {
+		f    domain.SearchFilters
+		want []int64
+	}{
+		{domain.SearchFilters{AwayFilter: "aw:9"}, pick(0)},
+		{domain.SearchFilters{AwayFilter: "aw:5"}, pick(2)},
+		{domain.SearchFilters{AwayFilter: "aw:3"}, pick(1)},
+		{domain.SearchFilters{OpponentAwayFilter: "AW:5"}, pick(1)},
+		{domain.SearchFilters{AwayFilter: "aw:3", OpponentAwayFilter: "AW:5"}, pick(1)},
+		{domain.SearchFilters{AwayFilter: "aw:5", OpponentAwayFilter: "AW:5"}, pick()},
+		{domain.SearchFilters{AwayFilter: "aw:1"}, pick(3, 5)},
+		{domain.SearchFilters{OpponentAwayFilter: "AW:1"}, pick(4)},
+		{domain.SearchFilters{AwayFilter: "aw<3"}, pick(1, 3, 4, 5)},
+		{domain.SearchFilters{AwayFilter: "aw<2"}, pick(3, 4, 5)},
+		{domain.SearchFilters{OpponentAwayFilter: "AW:2"}, pick(3)},
+		{domain.SearchFilters{AwayFilter: "aw>4"}, pick(0, 2)},
+		{domain.SearchFilters{AwayFilter: "aw:4,6"}, pick(2)},
+		{domain.SearchFilters{AwayFilter: "aw:4"}, pick()},
+		{domain.SearchFilters{OpponentAwayFilter: "AW:9"}, pick(0, 5)},
+	} {
+		for _, match := range []domain.SearchFilters{
+			{MatchLengthFilter: "ml:9"},
+			{PlayerFilter: `pl"A"`},
+			{PlayerFilter: `pl"B"`},
+		} {
+			f := c.f
+			f.MatchLengthFilter, f.PlayerFilter = match.MatchLengthFilter, match.PlayerFilter
+			got := searchIDs(t, s, f)
+			window, err := s.Search().FindIDs(ctx, "", f, storage.ListOpts{Limit: 24})
+			if err != nil {
+				t.Fatalf("FindIDs(%+v): %v", f, err)
+			}
+			if !slices.Equal(got, c.want) || !slices.Equal(window, got) && len(got)+len(window) > 0 {
+				t.Errorf("%s%s aw %q AW %q: Find %v, FindIDs %v, want %v", f.MatchLengthFilter, f.PlayerFilter, f.AwayFilter, f.OpponentAwayFilter, got, window, c.want)
+			}
+		}
+	}
+}

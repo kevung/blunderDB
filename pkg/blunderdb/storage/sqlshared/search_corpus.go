@@ -168,6 +168,12 @@ func (s *SearchStore) appendMatchLevelClause(ctx context.Context, scope string, 
 		}
 	}
 
+	// The match-level side is read from its games; the away filters, said of the
+	// game, keep the moves read to the games that can hold a position they admit.
+	awayGames, awayArgs := awayGameCond(f)
+	cond.WriteString(awayGames)
+	condArgs = append(condArgs, awayArgs...)
+
 	mtTenant, mtArgs := s.DB.TenantFilter("mt", scope)
 	joined := " FROM move mv" +
 		" JOIN game g ON mv.game_id = g.id" +
@@ -570,4 +576,56 @@ func awayBeyond(f domain.SearchFilters, length int) bool {
 		}
 	}
 	return false
+}
+
+// awayGameCond renders the away filters of f on the score a game starts on,
+// " AND (…)" or "" without them. A game's score holds for every move of it, and
+// a position played in a game carries the game's two distances to victory, the
+// player on roll's first: its stored scores are the distances to the length of
+// the match from the game's initial scores, one way or the other, a distance of
+// one stored as either Crawford sentinel. So a game whose two distances meet the
+// filters neither way holds no position they admit, and its moves need not be
+// read. The filters stay on the position: the condition only narrows the games.
+// A position whose scores an edit rewrote in place (Positions.Update) no longer
+// carries its games' distances, and the narrowing misses it.
+// A game whose score or length is unknown is kept.
+func awayGameCond(f domain.SearchFilters) (string, []any) {
+	if f.AwayFilter == "" && f.OpponentAwayFilter == "" {
+		return "", nil
+	}
+	type bounds struct {
+		lo, hi int
+		hasHi  bool
+	}
+	var sides [2]*bounds
+	for i, side := range []struct{ tok, prefix string }{{f.AwayFilter, "aw"}, {f.OpponentAwayFilter, "AW"}} {
+		if side.tok == "" {
+			continue
+		}
+		lo, hi, hasLo, hasHi, ok := domain.AwayFilterBounds(side.tok, side.prefix)
+		if !ok {
+			// A malformed token admits nothing; appendAwayClauses says so.
+			return "", nil
+		}
+		// Both sentinels are one point away, and no side is nearer.
+		if !hasLo || lo < 1 {
+			lo = 1
+		}
+		sides[i] = &bounds{lo, hi, hasHi}
+	}
+	distance := func(seat string) string { return "(mt.match_length - g.initial_score_" + seat + ")" }
+	var b strings.Builder
+	var args []any
+	b.WriteString(" AND (g.initial_score_1 IS NULL OR g.initial_score_2 IS NULL OR mt.match_length IS NULL")
+	for _, seats := range [2][2]string{{"1", "2"}, {"2", "1"}} {
+		b.WriteString(" OR (1=1")
+		for i, side := range sides {
+			if side != nil {
+				searchfilter.AppendIntRangeSQL(distance(seats[i]), side.lo, side.hi, true, side.hasHi, &b, &args)
+			}
+		}
+		b.WriteString(")")
+	}
+	b.WriteString(")")
+	return b.String(), args
 }
