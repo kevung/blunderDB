@@ -358,6 +358,52 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	return ReadParallel(ctx, pages, hints, onPage, nil, 1)
 }
 
+// finishSteps counts the steps of the end of a reading for its onFinish:
+// numbersPasses per diagram while the figures are learned, one per diagram
+// while the contexts are read.
+type finishSteps struct {
+	done, total, diagrams int
+	on                    func(done, total, diagrams int)
+}
+
+func startFinish(on func(done, total, diagrams int), diagrams int) *finishSteps {
+	f := &finishSteps{total: (numbersPasses + 1) * diagrams, diagrams: diagrams, on: on}
+	if on != nil {
+		on(0, f.total, diagrams)
+	}
+	return f
+}
+
+func (f *finishSteps) step() {
+	f.done++
+	if f.on != nil {
+		f.on(f.done, f.total, f.diagrams)
+	}
+}
+
+// end reports the last step, should a diagram have given no context.
+func (f *finishSteps) end() {
+	if f.on != nil && f.done < f.total {
+		f.done = f.total
+		f.on(f.done, f.total, f.diagrams)
+	}
+}
+
+// readContexts reads each diagram's context, in the words of its page or,
+// without a text layer, those read in its captions; step after each.
+func readContexts(rds []*boardReading, ds []Diagram, words, text map[int][]Word, prof Profile, step func()) {
+	envs := contextEnvs(rds)
+	for i := range ds {
+		ws := words[rds[i].page]
+		if ws == nil {
+			ws = text[rds[i].page]
+		}
+		ds[i].Numbered = rds[i].numbered
+		readContext(rds[i], &ds[i], ws, prof, envs[i])
+		step()
+	}
+}
+
 // ReadParallel is ReadHinted reading up to workers pages at once when the
 // pages can be forked (Forker): the result, the progress reported and what
 // a cancellation keeps are the same whatever their number, the pages being
@@ -513,17 +559,8 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 	for i, rd := range rds {
 		all[i] = rd.numbers
 	}
-	finished, finishing := 0, (numbersPasses+1)*len(rds)
-	step := func() {
-		finished++
-		if onFinish != nil {
-			onFinish(finished, finishing, len(rds))
-		}
-	}
-	if onFinish != nil {
-		onFinish(0, finishing, len(rds))
-	}
-	digits := readNumbers(all, workers, step)
+	fin := startFinish(onFinish, len(rds))
+	digits := readNumbers(all, workers, fin.step)
 	slots := pipSlotsOf(rds, all, cal)
 	trace.Event("corners", nil)
 	stretch := 1.0
@@ -563,19 +600,8 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 	for pg, ls := range captions {
 		text[pg] = captionWords(ls, captionFigures(digits))
 	}
-	envs := contextEnvs(rds)
-	for i := range ds {
-		ws := words[rds[i].page]
-		if ws == nil {
-			ws = text[rds[i].page]
-		}
-		ds[i].Numbered = rds[i].numbered
-		readContext(rds[i], &ds[i], ws, prof, envs[i])
-		step()
-	}
-	if onFinish != nil && finished < finishing {
-		onFinish(finishing, finishing, len(rds))
-	}
+	readContexts(rds, ds, words, text, prof, fin.step)
+	fin.end()
 	missingCubes(rds, ds)
 	trace.Event("assembled", nil)
 	if inspectSources != nil {
