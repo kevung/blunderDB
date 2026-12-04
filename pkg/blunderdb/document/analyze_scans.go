@@ -22,7 +22,8 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if n > structure.MaxPages {
 		return nil, fmt.Errorf("document: %d pages, at most %d", n, structure.MaxPages)
 	}
-	res, err := readPagesCached(pdfScans{opts.context(), rd, n}, n, r.Document.SHA256, opts)
+	chapter := func(page int) string { return chapterOf(outline, page) }
+	res, err := readPagesCached(pdfScans{opts.context(), rd, n}, n, r.Document.SHA256, opts, opts.liveStructure(r, n, chapter))
 	if errors.Is(err, structure.ErrNoPage) && errors.Is(err, pdf.ErrNoPageImage) {
 		return nil, fmt.Errorf("%w; %w", ErrNoGlyphDiagram, err)
 	}
@@ -35,15 +36,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if opts.Warn != nil && len(res.Unread) > 0 {
 		opts.Warn(unreadSummary(res.Unread))
 	}
-	r.Document.Profile = structureProfile(res.Profile)
-	r.Document.Calibration = opts.Calibration
-	r.Document.Defaults = learnDefaults(res.Diagrams, res.Profile)
-	for _, d := range res.Diagrams {
-		e := structureEntry(d, len(r.Entries)+1, r.Document.Defaults)
-		e.Chapter = chapterOf(outline, e.Page)
-		r.Entries = append(r.Entries, e)
-	}
-	r.Document.Pages = n
+	fillStructure(r, res, n, opts.Calibration, chapter)
 	if res.Read < n {
 		if err := markPartial(r, res.Read, n, opts); err != nil {
 			return nil, err

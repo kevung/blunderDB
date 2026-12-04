@@ -126,9 +126,6 @@ func AnalyzeWrittenFile(path string, opts AnalyzeOptions) (*Releve, error) {
 			return nil, fmt.Errorf("%w (%s)", err, s)
 		}
 	}
-	if r != nil {
-		r.Document.Pictures = true
-	}
 	return r, err
 }
 

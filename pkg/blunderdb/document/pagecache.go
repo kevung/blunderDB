@@ -197,8 +197,9 @@ func (c *readingCache) remove() {
 
 // readPagesCached reads the pages of the document of fingerprint sum with
 // the structure reader, through its cache: kept when the reading is
-// cancelled, removed once it has gone to its end.
-func readPagesCached(src structure.Pages, n int, sum string, opts AnalyzeOptions) (*structure.Result, error) {
+// cancelled, removed once it has gone to its end. live, when set, receives
+// the partial results (structure.ReadCached).
+func readPagesCached(src structure.Pages, n int, sum string, opts AnalyzeOptions, live func(*structure.Result)) (*structure.Result, error) {
 	ctx := opts.context()
 	hints := opts.Calibration.hints()
 	cache := openPageCache(sum, hints)
@@ -206,7 +207,7 @@ func readPagesCached(src structure.Pages, n int, sum string, opts AnalyzeOptions
 	if cache != nil {
 		pc = cache
 	}
-	res, err := structure.ReadCached(ctx, src, hints, opts.pageHook(n), opts.finishHook(), opts.workers(), pc)
+	res, err := structure.ReadCached(ctx, src, hints, opts.pageHook(n), opts.finishHook(), opts.workers(), pc, live)
 	if ctx.Err() == nil {
 		cache.remove()
 	}

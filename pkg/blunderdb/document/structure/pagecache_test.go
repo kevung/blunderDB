@@ -65,7 +65,7 @@ func TestReadCachedResumed(t *testing.T) {
 			if done == c.stop {
 				cancel()
 			}
-		}, nil, c.workers, cache)
+		}, nil, c.workers, cache, nil)
 		cancel()
 		if err != nil {
 			t.Fatal(err)
@@ -74,7 +74,7 @@ func TestReadCachedResumed(t *testing.T) {
 			t.Fatalf("%+v: %d pages cached, %d read of %d", c, len(cache.pages), part.Read, src.Len())
 		}
 		pages := &loggedPages{memPages: src, loads: make([]atomic.Int64, src.Len())}
-		got, err := ReadCached(context.Background(), pages, nil, nil, nil, c.workers, cache)
+		got, err := ReadCached(context.Background(), pages, nil, nil, nil, c.workers, cache, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

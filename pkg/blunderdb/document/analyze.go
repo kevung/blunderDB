@@ -57,6 +57,17 @@ type AnalyzeOptions struct {
 	// stage, the last one of each always delivered); wrap it with
 	// ThrottledProgress to bound its rate.
 	Progress func(Progress) `json:"-"`
+	// Live, when set, receives as the reading goes the Relevé of the pages
+	// read so far, its Partial marked Live, which a person may verify
+	// before the end; CarryVerdicts then brings the verdicts into the
+	// Relevé the reading returns, which is the same with Live or without.
+	// A document drawn with a board font gives its entries as they are
+	// read, at most once a second; a scanned book gives them once the
+	// checker's shape is learned, with its defaults and direction of play,
+	// each entry provisional (Partial.Provisional). The calls come one at a
+	// time, from another goroutine for a scanned book, never once the
+	// reading has returned; each Relevé is the callee's to keep.
+	Live func(*Releve) `json:"-"`
 	// Workers is how many pages of a scanned document are read at once;
 	// 0 lets DefaultWorkers choose. The relevé is the same whatever it is.
 	Workers int `json:"-"`
@@ -211,6 +222,7 @@ func analyzePDF(data []byte, sum [sha256.Size]byte, opts AnalyzeOptions) (*Relev
 	boardFont := false
 	sr := newSnowieRead(opts.context())
 	unreadFonts := map[string]bool{}
+	live := opts.liveGlyphs()
 	read := rd.NumPages()
 	for n := 1; n <= rd.NumPages(); n++ {
 		if err := opts.context().Err(); err != nil {
@@ -268,6 +280,9 @@ func analyzePDF(data []byte, sum [sha256.Size]byte, opts AnalyzeOptions) (*Relev
 			stage = ""
 		}
 		opts.reportStage(stage, n, rd.NumPages(), len(r.Entries))
+		if len(entries) > 0 && n < rd.NumPages() {
+			live.offer(r, n, rd.NumPages())
+		}
 	}
 	trace.Event("examined", map[string]any{"entries": len(r.Entries)})
 	if len(r.Entries) == 0 && !boardFont {

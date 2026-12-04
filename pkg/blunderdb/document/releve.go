@@ -109,6 +109,17 @@ type Partial struct {
 	Pages int `json:"pages"`
 	// Of is the number of pages of the document.
 	Of int `json:"of"`
+	// Live is set on a Relevé delivered while the reading goes on
+	// (AnalyzeOptions.Live): its entries are not downgraded as a stopped
+	// reading's are, and a person's verdicts on it are carried into the
+	// Relevé the reading returns (CarryVerdicts).
+	Live bool `json:"live,omitempty"`
+	// Provisional names the steps of a live reading still to come that
+	// learn on every diagram of the document, so that a page read later
+	// may read an entry otherwise (StructureProvisional); empty when every
+	// entry is read as the end of the reading will give it. While it is
+	// set, an entry is imported on a person's verdict only.
+	Provisional []string `json:"provisional,omitempty"`
 }
 
 // Defaults is the context a document's diagrams share when they do not print
@@ -327,7 +338,16 @@ func (r *Releve) Importable(e Entry, acceptComplete bool) bool {
 	if e.Rejected {
 		return false
 	}
+	if r.provisional() {
+		return e.Verified || e.Sampled
+	}
 	return e.Verified || e.Sampled || r.StateOf(e) == Sure || (acceptComplete && r.CompleteCertified(e))
+}
+
+// provisional reports a live Relevé whose entries the rest of the reading
+// may still change.
+func (r *Releve) provisional() bool {
+	return r.Document.Partial != nil && len(r.Document.Partial.Provisional) > 0
 }
 
 // FallbackCertified reports an entry an import accepts under its fallback
@@ -340,7 +360,7 @@ func (r *Releve) Importable(e Entry, acceptComplete bool) bool {
 // quotes every doubt on the context (FallbackNote).
 func (r *Releve) FallbackCertified(e Entry, acceptComplete bool) bool {
 	d := r.Document.Defaults
-	if r.Version < 2 || d == nil || !d.Confirmed || e.Verified || e.Rejected || e.Position == "" || e.Context != ContextToVerify || r.Importable(e, acceptComplete) {
+	if r.Version < 2 || d == nil || !d.Confirmed || r.provisional() || e.Verified || e.Rejected || e.Position == "" || e.Context != ContextToVerify || r.Importable(e, acceptComplete) {
 		return false
 	}
 	return e.Checkers == Sure || (acceptComplete && e.Complete && e.Checkers == ToVerify && r.DirectionCertified(e))

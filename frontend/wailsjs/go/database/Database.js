@@ -130,6 +130,10 @@ export function CancelSearch() {
   return window['go']['database']['Database']['CancelSearch']();
 }
 
+export function CarryDocumentVerdicts(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['CarryDocumentVerdicts'](arg1, arg2, arg3);
+}
+
 export function CategoryPositionIDs(arg1, arg2, arg3, arg4) {
   return window['go']['database']['Database']['CategoryPositionIDs'](arg1, arg2, arg3, arg4);
 }

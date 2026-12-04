@@ -247,6 +247,7 @@ var databaseParity = map[string]parityEntry{
 	"ImportDocumentReleve":              {CLI: "document import", Server: "/v1/documents.importReleve"},
 	"AnalyzeDocument":                   {CLI: "document analyze", Why: whyDocumentAnalysis},
 	"AnalyzeDocumentCalibrated":         {CLI: "document analyze", Why: whyDocumentAnalysis},
+	"CarryDocumentVerdicts":             {CLI: "document analyze", Why: whyDocumentSheet},
 	"SummarizeDocumentReleve":           {CLI: "document check", Why: whyDocumentAssistant},
 	"ReviewDocumentReleve":              {CLI: "document check", Why: whyDocumentAssistant},
 	"ConfirmDocumentReleve":             {CLI: "document check", Why: whyDocumentAssistant},
