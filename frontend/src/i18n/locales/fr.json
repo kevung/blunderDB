@@ -2033,6 +2033,7 @@
         "catHiddenPrecision": "précision < {p} %",
         "catHiddenErrors": "< {n} erreurs",
         "catLoading": "Calcul des catégories…",
+        "catReference": "Référence de la base",
         "catEmpty": "Aucune décision comptée.",
         "catBase": "base {pr}",
         "catPlans": "Plan de jeu",

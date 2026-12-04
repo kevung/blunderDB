@@ -2033,6 +2033,7 @@
         "catHiddenPrecision": "精度 < {p}%",
         "catHiddenErrors": "< {n}エラー",
         "catLoading": "カテゴリを計算中…",
+        "catReference": "データベースの基準",
         "catEmpty": "集計対象の判断がありません。",
         "catBase": "データベース {pr}",
         "catPlans": "ゲームプラン",

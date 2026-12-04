@@ -55,6 +55,9 @@
                 <button type="button" class:on={axis === a} data-testid="cat-axis-{a}" onclick={() => (axis = a)}>{$t(`stats.catAxis_${a}`)}</button>
             {/each}
         </span>
+        {#if res?.ReferencePending}
+            <progress class="ref-progress" data-testid="cat-ref-progress" max="1" value={res.ReferenceProgress} title={$t('stats.catReference')} aria-label={$t('stats.catReference')}></progress>
+        {/if}
     </header>
     {#if res?.Plans?.length}
         <div class="plans" role="group" aria-label={$t('stats.catPlans')}>
@@ -168,6 +171,10 @@
         justify-content: space-between;
         gap: 8px;
         flex-wrap: wrap;
+    }
+    .ref-progress {
+        width: 120px;
+        height: 6px;
     }
     .seg {
         display: inline-flex;

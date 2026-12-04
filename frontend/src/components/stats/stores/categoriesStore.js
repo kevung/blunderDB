@@ -39,6 +39,7 @@ export async function refreshCategories(filter, invalidationKey) {
         if (seq !== _seq) return;
         categoriesFilterStore.set(filter);
         categoriesStore.set(res);
+        if (res?.ReferencePending) followReference(filter, plan, seq);
     } catch (err) {
         if (seq !== _seq) return;
         _cachedKey = null;
@@ -47,6 +48,32 @@ export async function refreshCategories(filter, invalidationKey) {
     } finally {
         if (seq === _seq) categoriesLoadingStore.set(false);
     }
+}
+
+/** How often the panel asks again while the library's reference is computed. */
+export const REFERENCE_POLL_MS = 1000;
+
+/**
+ * Ask again, without the loading state, until the library's reference is there: the player's
+ * own rows stay shown meanwhile, and the backend reads them from its cache.
+ * @param {any} filter
+ * @param {string} plan
+ * @param {number} seq
+ */
+function followReference(filter, plan, seq) {
+    setTimeout(async () => {
+        if (seq !== _seq) return;
+        try {
+            const res = await ComputeCategoryStats(filter, plan);
+            if (seq !== _seq) return;
+            categoriesStore.set(res);
+            if (res?.ReferencePending) followReference(filter, plan, seq);
+        } catch (err) {
+            if (seq !== _seq) return;
+            _cachedKey = null;
+            categoriesErrorStore.set(/** @type {any} */ (err)?.message ?? String(err));
+        }
+    }, REFERENCE_POLL_MS);
 }
 
 /**

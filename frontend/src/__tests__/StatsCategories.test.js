@@ -18,7 +18,7 @@ import StatsCategories from '../components/stats/StatsCategories.svelte';
 import StatsCategoryGoal from '../components/stats/StatsCategoryGoal.svelte';
 import StatsCategoryMatrix from '../components/stats/StatsCategoryMatrix.svelte';
 import CategoryPrecisionBadge from '../components/stats/CategoryPrecisionBadge.svelte';
-import { categoriesStore, categoriesFilterStore, categoriesAimedStore, refreshCategories, setCategoriesPlan } from '../components/stats/stores/categoriesStore.js';
+import { categoriesStore, categoriesFilterStore, categoriesAimedStore, refreshCategories, setCategoriesPlan, REFERENCE_POLL_MS } from '../components/stats/stores/categoriesStore.js';
 import { ComputeCategoryStats, CategoryPositionIDs } from '../../wailsjs/go/database/Database.js';
 import { loadPositionsFromSelection } from '../services/positionLoader.js';
 
@@ -88,6 +88,27 @@ describe('StatsCategories', () => {
         setCategoriesPlan('holding');
         expect(ComputeCategoryStats).toHaveBeenLastCalledWith({ PlayerName: 'A' }, 'holding');
         setCategoriesPlan('');
+    });
+
+    test('while the reference is computed, the rows are shown with a progress bar until it is there', async () => {
+        vi.useFakeTimers();
+        try {
+            const pending = { ...res, ReferencePending: true, ReferenceProgress: 0.4, BasePR: 0, Ratio: 0 };
+            vi.mocked(ComputeCategoryStats)
+                .mockResolvedValueOnce(/** @type {any} */ (pending))
+                .mockResolvedValueOnce(/** @type {any} */ (res));
+            render(StatsCategories);
+            await refreshCategories({ PlayerName: 'B' }, 2);
+            await tick();
+            expect(screen.getAllByTestId('cat-row')).toHaveLength(1);
+            expect(/** @type {HTMLProgressElement} */ (screen.getByTestId('cat-ref-progress')).value).toBeCloseTo(0.4);
+            await vi.advanceTimersByTimeAsync(REFERENCE_POLL_MS);
+            await tick();
+            expect(ComputeCategoryStats).toHaveBeenCalledTimes(2);
+            expect(screen.queryByTestId('cat-ref-progress')).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 

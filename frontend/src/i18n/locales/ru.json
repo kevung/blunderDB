@@ -2033,6 +2033,7 @@
         "catHiddenPrecision": "точность < {p} %",
         "catHiddenErrors": "< {n} ошибок",
         "catLoading": "Вычисление категорий…",
+        "catReference": "Эталон базы",
         "catEmpty": "Нет учтённых решений.",
         "catBase": "база {pr}",
         "catPlans": "План игры",

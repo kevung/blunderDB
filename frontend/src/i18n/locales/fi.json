@@ -2033,6 +2033,7 @@
         "catHiddenPrecision": "tarkkuus < {p} %",
         "catHiddenErrors": "< {n} virhettä",
         "catLoading": "Lasketaan luokkia…",
+        "catReference": "Tietokannan vertailutaso",
         "catEmpty": "Ei laskettuja päätöksiä.",
         "catBase": "kanta {pr}",
         "catPlans": "Pelisuunnitelma",

@@ -2033,6 +2033,7 @@
         "catHiddenPrecision": "ακρίβεια < {p}%",
         "catHiddenErrors": "< {n} λάθη",
         "catLoading": "Υπολογισμός κατηγοριών…",
+        "catReference": "Αναφορά της βάσης",
         "catEmpty": "Καμία μετρημένη απόφαση.",
         "catBase": "βάση {pr}",
         "catPlans": "Σχέδιο παιχνιδιού",
