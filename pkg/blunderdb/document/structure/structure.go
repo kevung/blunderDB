@@ -509,7 +509,7 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 		all[i] = rd.numbers
 	}
 	digits := readNumbers(all)
-	slots := pipSlotsOf(rds, all, cal, workers > 1)
+	slots := pipSlotsOf(rds, all, cal)
 	trace.Event("corners", nil)
 	stretch := 1.0
 	if geo.rx > 0.03 && geo.ry > 0.03 {
