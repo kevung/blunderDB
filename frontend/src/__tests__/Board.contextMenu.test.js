@@ -25,7 +25,7 @@ vi.mock('two.js', () => {
         return { translation: { set: () => {} } };
     }
     class FakeTwo {
-        constructor(params) {
+        constructor(/** @type {Record<string, unknown>} */ params) {
             this.width = params?.width ?? 0;
             this.height = params?.height ?? 0;
             this.renderer = { setSize: vi.fn() };

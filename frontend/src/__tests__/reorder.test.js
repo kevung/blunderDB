@@ -43,8 +43,8 @@ describe('moveUp / moveDown', () => {
 });
 
 describe('createReorder', () => {
-    function setup(list) {
-        const set = vi.fn((next) => (list = next));
+    function setup(/** @type {string[]} */ list) {
+        const set = vi.fn((/** @type {string[]} */ next) => (list = next));
         const persist = vi.fn(() => Promise.resolve());
         const order = createReorder({ get: () => list, set, persist, label: 'things' });
         return { order, set, persist, current: () => list };

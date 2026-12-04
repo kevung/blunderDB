@@ -14,6 +14,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 
 import { collectionsStore } from '../stores/collectionStore';
+import { collectionOf } from './helpers/fixtures.js';
 import ExportDatabaseModal from '../components/ExportDatabaseModal.svelte';
 
 afterEach(cleanup);
@@ -181,7 +182,7 @@ describe('the preview, when it goes stale', () => {
     });
 
     test('a collection that leaves frozen is marked and noted', async () => {
-        collectionsStore.set([{ id: 9, name: 'Live', positionCount: 4 }]);
+        collectionsStore.set([collectionOf({ id: 9, name: 'Live', positionCount: 4 })]);
         const planFor = async () => ({ ...mk(0), collections: 1, frozenCollections: [{ id: 9, name: 'Live' }] });
         const { findByTestId, container } = render(ExportDatabaseModal, {
             visible: true,

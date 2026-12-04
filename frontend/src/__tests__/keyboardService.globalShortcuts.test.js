@@ -53,6 +53,7 @@ function press(/** @type {string} */ key, extra = {}) {
     return event;
 }
 
+/** @type {HTMLElement[]} */
 let mounted = [];
 
 beforeEach(() => {

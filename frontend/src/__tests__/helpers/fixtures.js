@@ -28,3 +28,15 @@ export const positionOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').domain.Lesson>) => import('../../../wailsjs/go/models').domain.Lesson} */
 export const lessonOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../stores/analysisStore.js').AnalysisRecord>) => import('../../stores/analysisStore.js').AnalysisRecord} */
+export const analysisOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').domain.Match>) => import('../../../wailsjs/go/models').domain.Match} */
+export const matchOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').domain.TrashRestore>) => import('../../../wailsjs/go/models').domain.TrashRestore} */
+export const trashRestoreOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').database.Collection>) => import('../../../wailsjs/go/models').database.Collection} */
+export const collectionOf = partial;

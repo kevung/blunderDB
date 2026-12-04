@@ -10,7 +10,7 @@
 import { describe, test, expect } from 'vitest';
 import { sessionLimitOf, sessionLimitReached, canStudy } from '../services/ankiService.js';
 
-const deck = (sessionLimit) => ({ id: 1, sessionLimit });
+const deck = (/** @type {number | undefined} */ sessionLimit) => ({ id: 1, sessionLimit });
 
 describe('sessionLimitOf', () => {
     test('null and undefined are no limit', () => {
@@ -51,7 +51,7 @@ describe('sessionLimitReached', () => {
 });
 
 describe('canStudy', () => {
-    const stats = (dueCount) => ({ dueCount, totalCount: 10 });
+    const stats = (/** @type {number} */ dueCount) => ({ dueCount, totalCount: 10 });
 
     test('needs due cards, as before', () => {
         expect(canStudy(stats(0), deck(null))).toBe(false);

@@ -12,7 +12,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetMCPHost: () => Promise.resolve({ on: false, port: 0, write: false }),
     GetAssistant: () => Promise.resolve({ on: false, preset: 'groq', baseURL: '', model: '', remoteAck: '' }),
     SaveAssistant: () => Promise.resolve(),
-    SaveMCPHost: (s) => {
+    SaveMCPHost: (/** @type {{ on: boolean }} */ s) => {
         calls.saved.push(s);
         return Promise.resolve();
     }
@@ -26,7 +26,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
         ]),
     AssistantHasKey: () => Promise.resolve(true),
     AssistantSetKey: () => Promise.resolve(),
-    ConfigureMCPHost: (c) => {
+    ConfigureMCPHost: (/** @type {{ enabled: boolean; port: number; write: boolean }} */ c) => {
         calls.configured.push(c);
         return Promise.resolve({ running: c.enabled, url: c.enabled ? `http://127.0.0.1:${c.port}/mcp` : '', write: c.write, error: '' });
     }

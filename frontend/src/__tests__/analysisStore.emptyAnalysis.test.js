@@ -7,6 +7,7 @@
 import { describe, test, expect } from 'vitest';
 import { get } from 'svelte/store';
 import { analysisStore, emptyAnalysis } from '../stores/analysisStore.js';
+import { must } from './helpers/must.js';
 
 describe('emptyAnalysis', () => {
     test('is the store initial value', () => {
@@ -28,6 +29,6 @@ describe('emptyAnalysis', () => {
         expect(a.allCubeAnalyses).toEqual([]);
         expect(a.playedMoves).toEqual([]);
         expect(a.playedCubeActions).toEqual([]);
-        expect(Object.keys(a.doublingCubeAnalysis)).toHaveLength(18);
+        expect(Object.keys(must(a.doublingCubeAnalysis))).toHaveLength(18);
     });
 });
