@@ -82,6 +82,13 @@ async function settle() {
     for (let i = 0; i < 5; i++) await tick();
 }
 
+/** The status bar holds a message descriptor here, never a bare string. */
+function statusMessage() {
+    const said = get(statusBarTextStore);
+    if (typeof said === 'string') throw new Error(`expected a message descriptor, got "${said}"`);
+    return said;
+}
+
 describe('the study button', () => {
     test('is inactive on a deck limited to zero, cards due or not', async () => {
         ankiDecksStore.set([deckWith(0)]);
@@ -121,9 +128,9 @@ describe('reaching the limit', () => {
         // The status bar holds a tMsg descriptor, so the KEY is what to assert:
         // it must be the limit's own message, never the ordinary completion one
         // that would claim the queue ran dry.
-        const said = get(statusBarTextStore);
+        const said = statusMessage();
         expect(said.i18nKey).toBe('anki.sessionLimitReached');
-        expect(said.i18nParams.count).toBe(1);
+        expect(must(said.i18nParams).count).toBe(1);
     });
 
     test('a session without a limit runs on while cards remain', async () => {
@@ -150,11 +157,13 @@ describe('grading faster than the board loads', () => {
         selectedAnkiDeckStore.set(deck);
         ankiReviewCardStore.set(CARD(1));
         ankiViewModeStore.set('review');
-        vi.mocked(db.ReviewAnkiCard).mockImplementation((/** @type {number} */ id) => Promise.resolve(id === 1 ? CARD(2) : null));
+        /** @type {import('vitest').Mock<(id: number) => Promise<import('../../wailsjs/go/models').domain.AnkiReviewCard | null>>} */ (vi.mocked(db.ReviewAnkiCard)).mockImplementation(
+            (/** @type {number} */ id) => Promise.resolve(id === 1 ? CARD(2) : null)
+        );
         // The second card is on screen, its board still loading.
-        /** @type {(v?: unknown) => void} */
+        /** @type {(value?: void) => void} */
         let release = () => {};
-        vi.mocked(showPosition).mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+        vi.mocked(showPosition).mockImplementationOnce(() => new Promise((/** @type {(value?: void) => void} */ resolve) => (release = resolve)));
 
         const { container } = render(AnkiPanel);
         await settle();
@@ -166,9 +175,9 @@ describe('grading faster than the board loads', () => {
         release();
         await settle();
 
-        const said = get(statusBarTextStore);
+        const said = statusMessage();
         expect(said.i18nKey).toBe('anki.reviewComplete');
-        expect(said.i18nParams.count).toBe(2);
+        expect(must(said.i18nParams).count).toBe(2);
     });
 });
 

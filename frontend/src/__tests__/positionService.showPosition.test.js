@@ -37,7 +37,8 @@ const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [
 
 // A reply the test resolves by hand, at the moment of its choosing.
 function deferred() {
-    let resolve;
+    /** @type {(value?: unknown) => void} */
+    let resolve = () => {};
     const promise = new Promise((r) => (resolve = r));
     return { promise, resolve };
 }
@@ -58,7 +59,7 @@ describe('showPosition', () => {
 
     test('une analyse périmée, arrivée après la suivante, est ignorée', async () => {
         const replies = { 1: deferred(), 2: deferred() };
-        bindings.LoadPositionView.mockImplementation((id) => replies[id].promise);
+        bindings.LoadPositionView.mockImplementation((/** @type {1 | 2} */ id) => replies[id].promise);
 
         const first = showPosition(pos(1));
         const second = showPosition(pos(2));

@@ -55,7 +55,7 @@ async function searchFromCommandBar(/** @type {string} */ command) {
     expect(pending, `${command} never reached loadPositionsByFilters`).toBeDefined();
     await pending;
     expect(bindings.SearchPositionIDs).toHaveBeenCalledTimes(1);
-    return bindings.SearchPositionIDs.mock.calls[0][0];
+    return /** @type {{ encounterFilter: string, noContactFilter: boolean }} */ (bindings.SearchPositionIDs.mock.calls[0][0]);
 }
 
 beforeEach(() => {

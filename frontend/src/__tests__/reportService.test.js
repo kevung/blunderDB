@@ -6,10 +6,11 @@
  * fournit — le filtre courant, la langue, un diagramme par décision.
  */
 
-import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 
+/** @type {{ TopBlunders?: { PositionID: number, ErrorMP: number, DecisionType: number }[] }} */
 let stats = {};
+/** @type {unknown[]} */
 let positions = [];
 const StatsReportHTML = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('<!doctype html><html></html>'));
 
@@ -62,7 +63,8 @@ describe('le rapport HTML', () => {
         const [filter, lang, diagrams] = StatsReportHTML.mock.calls[0];
         expect(filter).toBeDefined();
         expect(typeof lang).toBe('string');
-        expect(Object.keys(diagrams)).toEqual(['7']);
-        expect(must(diagrams)[7]).toContain('<svg');
+        const svgs = /** @type {Record<string, string>} */ (diagrams);
+        expect(Object.keys(svgs)).toEqual(['7']);
+        expect(svgs[7]).toContain('<svg');
     });
 });

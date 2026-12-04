@@ -99,7 +99,7 @@ function commandLabelsOf(/** @type {string} */ commandsHtml) {
 
 // The vocabulary's canonical label for a command, in the same "name, alias1,
 // alias2" shape the help tables use (e.g. `write!, wr!, w!`).
-function vocabLabel(/** @type {string} */ cmd) {
+function vocabLabel(/** @type {{ name: string, aliases: string[] }} */ cmd) {
     return cmd.name + (cmd.aliases.length ? ', ' + cmd.aliases.join(', ') : '');
 }
 
