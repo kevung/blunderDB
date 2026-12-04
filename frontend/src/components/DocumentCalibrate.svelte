@@ -132,18 +132,20 @@
             </span>
         </div>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="cal-page-image" bind:this={surface} onmousedown={down} onmousemove={move} onmouseup={up} onmouseleave={up}>
-            <img src={c.image} alt={$t('documentImport.calibrate.page', { page: c.page })} draggable="false" />
-            <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-                {#if m.field}<rect class="mk-field" x={m.field.x} y={m.field.y} width={m.field.w} height={m.field.h} />{/if}
-                {#if drag}<rect class="mk-field" x={drag.x} y={drag.y} width={drag.w} height={drag.h} />{/if}
-                {#if homeMark}<rect class="mk-home" x={homeMark.x} y={homeMark.y} width={homeMark.w} height={homeMark.h} />{/if}
-                {#if m.bottom}<circle class="mk-bottom" cx={m.bottom.x} cy={m.bottom.y} r="0.008" />{/if}
-                {#if m.top}<circle class="mk-top" cx={m.top.x} cy={m.top.y} r="0.008" />{/if}
-                {#if m.stackBase && m.stackTop}<line class="mk-stack" x1={m.stackBase.x} y1={m.stackBase.y} x2={m.stackTop.x} y2={m.stackTop.y} />{/if}
-                {#if m.stackBase}<circle class="mk-stack" cx={m.stackBase.x} cy={m.stackBase.y} r="0.005" />{/if}
-                {#if m.pips}<circle class="mk-pips" cx={m.pips.x} cy={m.pips.y} r="0.008" />{/if}
-            </svg>
+        <div class="cal-stage">
+            <div class="cal-page-image" bind:this={surface} onmousedown={down} onmousemove={move} onmouseup={up} onmouseleave={up}>
+                <img src={c.image} alt={$t('documentImport.calibrate.page', { page: c.page })} draggable="false" />
+                <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                    {#if m.field}<rect class="mk-field" x={m.field.x} y={m.field.y} width={m.field.w} height={m.field.h} />{/if}
+                    {#if drag}<rect class="mk-field" x={drag.x} y={drag.y} width={drag.w} height={drag.h} />{/if}
+                    {#if homeMark}<rect class="mk-home" x={homeMark.x} y={homeMark.y} width={homeMark.w} height={homeMark.h} />{/if}
+                    {#if m.bottom}<circle class="mk-bottom" cx={m.bottom.x} cy={m.bottom.y} r="0.008" />{/if}
+                    {#if m.top}<circle class="mk-top" cx={m.top.x} cy={m.top.y} r="0.008" />{/if}
+                    {#if m.stackBase && m.stackTop}<line class="mk-stack" x1={m.stackBase.x} y1={m.stackBase.y} x2={m.stackTop.x} y2={m.stackTop.y} />{/if}
+                    {#if m.stackBase}<circle class="mk-stack" cx={m.stackBase.x} cy={m.stackBase.y} r="0.005" />{/if}
+                    {#if m.pips}<circle class="mk-pips" cx={m.pips.x} cy={m.pips.y} r="0.008" />{/if}
+                </svg>
+            </div>
         </div>
         <div class="cal-actions">
             <button type="button" data-testid="document-calibrate-cancel" onclick={cancelCalibration}>{$t('common.cancel')}</button>
@@ -153,6 +155,21 @@
 {/if}
 
 <style>
+    .cal {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    /* The page is sized by this box (container units), so it fits the height left. */
+    .cal-stage {
+        flex: 1;
+        min-height: 0;
+        container-type: size;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
     .cal-bar {
         display: flex;
         flex-wrap: wrap;
@@ -178,14 +195,14 @@
     .cal-page-image {
         position: relative;
         display: inline-block;
-        max-width: 100%;
+        max-width: 100cqw;
         cursor: crosshair;
         user-select: none;
     }
     .cal-page-image img {
         display: block;
         max-width: 100%;
-        max-height: 70vh;
+        max-height: 100cqh;
     }
     .cal-page-image svg {
         position: absolute;

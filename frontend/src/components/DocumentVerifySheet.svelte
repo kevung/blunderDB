@@ -686,6 +686,8 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-2);
+        flex: 1;
+        min-height: 0;
     }
     .sheet-partial {
         align-self: center;
@@ -721,11 +723,12 @@
     .sheet-body {
         display: flex;
         gap: var(--space-2);
-        align-items: flex-start;
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
     }
     .sheet-list {
         flex: 0 0 220px;
-        max-height: 60vh;
         overflow-y: auto;
         border-right: 1px solid var(--color-border);
         padding-right: var(--space-1);
@@ -754,6 +757,7 @@
     .sheet-main {
         flex: 1 1 auto;
         min-width: 0;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         gap: var(--space-2);
@@ -774,28 +778,37 @@
     .sheet-grid {
         display: grid;
         gap: var(--space-1);
-        max-height: 60vh;
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
+        align-content: start;
     }
+    /* The two boards stay side by side and shrink to the height left. */
     .sheet-boards {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: var(--space-2);
-        align-items: flex-start;
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
     }
     .sheet-boards figure {
         margin: 0;
-        flex: 1 1 320px;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
         max-width: 560px;
     }
-    /* Capped to the redrawn board's height: the verdict buttons stay above the fold. */
+    .sheet-origin {
+        display: flex;
+    }
     .sheet-origin img {
-        max-width: 100%;
-        max-height: 46vh;
-        width: auto;
-        height: auto;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: left top;
         display: block;
-        border: 1px solid var(--color-border);
+        min-height: 0;
     }
     .sheet-read {
         border: 2px solid transparent;
@@ -809,10 +822,22 @@
     .sheet-read.rejected {
         opacity: 0.35;
     }
+    /* The board is sized by its figure (container units): the drawing keeps its ratio and
+       takes the width or the height left, whichever is smaller. */
+    .sheet-read {
+        box-sizing: border-box;
+        container-type: size;
+        overflow: hidden;
+    }
     .sheet-read :global(svg) {
-        width: 100%;
+        width: min(100cqw, 100cqh * 360 / 263);
         height: auto;
+        aspect-ratio: 360 / 263;
         display: block;
+    }
+    /* The editor's counts sit under its drawing. */
+    .sheet-read.editing :global(svg) {
+        width: min(100cqw, (100cqh - 3em) * 360 / 263);
     }
     .sheet-noimage {
         display: flex;

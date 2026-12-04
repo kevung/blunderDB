@@ -192,11 +192,12 @@
         gap: 0;
     }
 
-    /* A work surface as wide as the window that grows with its content: the overlay
-       scrolls, so nothing is drawn past the box (the document import's sheet). */
-    .size-sheet {
+    /* A work surface that takes the whole window: the content lays itself out in the height
+       left, so the overlay never scrolls (the document import's sheet). */
+    .size-frame {
         width: calc(96vw / var(--ui-scale, 1));
         max-width: calc(100% - 40px);
+        height: calc((100vh - 40px) / var(--ui-scale, 1));
     }
 
     .size-auto {

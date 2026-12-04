@@ -103,9 +103,8 @@ describe('a missed diagram', () => {
         await startDocumentImport();
         await waitFor(() => expect(getByTestId('document-sheet-add-2')).toBeTruthy());
 
-        // A sheet takes the window's width and grows with it: a fixed-height frame let the
-        // sheet and its buttons spill out of the box.
-        expect(document.querySelector('.modal-box.size-sheet')).toBeTruthy();
+        // The sheet takes the whole window: the work area scrolls inside the frame.
+        expect(document.querySelector('.modal-box.size-frame')).toBeTruthy();
         await fireEvent.click(getByTestId('document-sheet-add-2'));
         await waitFor(() => expect(getByTestId('document-add')).toBeTruthy());
         expect(db.DocumentDiagramImage).toHaveBeenLastCalledWith('/tmp/livre.pdf', 2, 0, 0, 1, 1);

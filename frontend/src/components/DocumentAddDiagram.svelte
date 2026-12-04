@@ -69,11 +69,13 @@
             </span>
         </div>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="add-page-image" data-testid="document-add-surface" bind:this={surface} onmousedown={down} onmousemove={move} onmouseup={up} onmouseleave={up}>
-            <img src={a.image} alt={$t('documentImport.calibrate.page', { page: a.page })} draggable="false" />
-            <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-                {#if zone}<rect class="mk-zone" x={zone.x} y={zone.y} width={zone.w} height={zone.h} />{/if}
-            </svg>
+        <div class="add-stage">
+            <div class="add-page-image" data-testid="document-add-surface" bind:this={surface} onmousedown={down} onmousemove={move} onmouseup={up} onmouseleave={up}>
+                <img src={a.image} alt={$t('documentImport.calibrate.page', { page: a.page })} draggable="false" />
+                <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                    {#if zone}<rect class="mk-zone" x={zone.x} y={zone.y} width={zone.w} height={zone.h} />{/if}
+                </svg>
+            </div>
         </div>
         <div class="add-actions">
             <button type="button" data-testid="document-add-cancel" onclick={cancelAdding}>{$t('common.cancel')}</button>
@@ -83,6 +85,21 @@
 {/if}
 
 <style>
+    .add {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    /* The page is sized by this box (container units), so it fits the height left. */
+    .add-stage {
+        flex: 1;
+        min-height: 0;
+        container-type: size;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
     .add-bar {
         display: flex;
         flex-wrap: wrap;
@@ -99,14 +116,14 @@
     .add-page-image {
         position: relative;
         display: inline-block;
-        max-width: 100%;
+        max-width: 100cqw;
         cursor: crosshair;
         user-select: none;
     }
     .add-page-image img {
         display: block;
         max-width: 100%;
-        max-height: 70vh;
+        max-height: 100cqh;
     }
     .add-page-image svg {
         position: absolute;

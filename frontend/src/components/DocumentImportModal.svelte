@@ -153,139 +153,148 @@
 <Modal
     open={visible}
     onclose={() => (s.calibration ? cancelCalibration() : s.adding ? cancelAdding() : cancelDocumentImport())}
-    size={s.sheet.length > 0 || s.adding || s.calibration ? 'sheet' : 'wide'}
+    size={s.sheet.length > 0 || s.adding || s.calibration ? 'frame' : 'wide'}
     label={$t('documentImport.title')}
     onkeydown={modalKey}
 >
     <h2 class="doc-title">{$t('documentImport.title')}</h2>
-    {#if s.phase === 'reading'}
-        <p data-testid="document-import-reading" data-stage={stage}>{$t(stageKey[stage])}</p>
-        {#if s.progress && s.progress.pages > 0}
-            <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
-            <p class="doc-progress" data-testid="document-import-progress">
-                {$t(
-                    s.progress.stage === 'finish'
-                        ? 'documentImport.progressFinish'
-                        : stage === 'examining'
-                          ? 'documentImport.progressExamined'
-                          : isWrittenDocument(s.path)
-                            ? 'documentImport.progressPictures'
-                            : 'documentImport.progress',
-                    {
-                        page: s.progress.page,
-                        pages: s.progress.pages,
-                        diagrams: s.progress.diagrams,
-                        percent
-                    }
-                )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
-            </p>
-        {/if}
-    {/if}
-    {#if s.error}
-        <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
-    {/if}
-    {#if s.calibration}
-        <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
-        <DocumentCalibrate {busy} />
-    {:else if s.adding}
-        <DocumentAddDiagram {busy} />
-    {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
-        <p class="doc-counts" data-testid="document-import-summary">
-            <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
-                >{$t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
-            >
-            {#if summary.partial}
-                <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
-                    >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
-                >
-            {/if}
-            {#if offerCalibration}
-                <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
-                    >⌖ {$t('documentImport.calibrate.start')}</button
-                >
-            {/if}
-        </p>
-        {#if defaults}
-            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <section class="doc-block doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
-                <p>
-                    <strong>{$t('documentImport.defaults')}</strong>
-                    {defaults.description} ({defaults.context})
-                    {#if defaults.direction}
-                        <span data-testid="document-import-direction">
-                            · {$t('documentImport.direction', { description: defaults.direction.description })}
-                        </span>
-                    {/if}
-                    {#if unconfirmed}
-                        <button type="button" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.confirm')}</button>
-                    {/if}
+    <div class="doc-frame">
+        {#if s.phase === 'reading'}
+            <p data-testid="document-import-reading" data-stage={stage}>{$t(stageKey[stage])}</p>
+            {#if s.progress && s.progress.pages > 0}
+                <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
+                <p class="doc-progress" data-testid="document-import-progress">
+                    {$t(
+                        s.progress.stage === 'finish'
+                            ? 'documentImport.progressFinish'
+                            : stage === 'examining'
+                              ? 'documentImport.progressExamined'
+                              : isWrittenDocument(s.path)
+                                ? 'documentImport.progressPictures'
+                                : 'documentImport.progress',
+                        {
+                            page: s.progress.page,
+                            pages: s.progress.pages,
+                            diagrams: s.progress.diagrams,
+                            percent
+                        }
+                    )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
                 </p>
+            {/if}
+        {/if}
+        {#if s.error}
+            <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
+        {/if}
+        {#if s.calibration}
+            <!-- Échap et la croix quittent l'étape, pas l'assistant (onclose ci-dessus). -->
+            <DocumentCalibrate {busy} />
+        {:else if s.adding}
+            <DocumentAddDiagram {busy} />
+        {:else if summary && (s.phase === 'review' || s.phase === 'importing')}
+            <p class="doc-counts" data-testid="document-import-summary">
+                <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
+                    >{$t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
+                >
+                {#if summary.partial}
+                    <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
+                        >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
+                    >
+                {/if}
+                {#if offerCalibration}
+                    <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
+                        >⌖ {$t('documentImport.calibrate.start')}</button
+                    >
+                {/if}
+            </p>
+            {#if defaults}
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                <section class="doc-block doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
+                    <p>
+                        <strong>{$t('documentImport.defaults')}</strong>
+                        {defaults.description} ({defaults.context})
+                        {#if defaults.direction}
+                            <span data-testid="document-import-direction">
+                                · {$t('documentImport.direction', { description: defaults.direction.description })}
+                            </span>
+                        {/if}
+                        {#if unconfirmed}
+                            <button type="button" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.confirm')}</button>
+                        {/if}
+                    </p>
+                </section>
+            {/if}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+            <fieldset class="doc-choices" onclick={refocus}>
+                <span class="doc-choice">
+                    <label>
+                        <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
+                        {$t('documentImport.acceptComplete')}
+                    </label>
+                    <button type="button" class="doc-link doc-count" data-testid="document-import-show-complete" disabled={!summary.complete || s.sheet.length === 0} onclick={showComplete}
+                        >{summary.complete}</button
+                    >
+                </span>
+                <span class="doc-choice">
+                    <label>
+                        <input
+                            type="checkbox"
+                            data-testid="document-import-fallback"
+                            checked={s.fallback}
+                            disabled={fallbackRanks.length === 0}
+                            onchange={(e) => setChoice('fallback', e.currentTarget.checked)}
+                        />
+                        {$t('documentImport.fallback')}
+                    </label>
+                    <button type="button" class="doc-link doc-count" data-testid="document-import-show-fallback" disabled={fallbackRanks.length === 0 || s.sheet.length === 0} onclick={showFallback}
+                        >{fallbackRanks.length}</button
+                    >
+                </span>
+                <label class="doc-collection" title={$t('documentImport.collectionTitle')}>
+                    {$t('documentImport.collection')}
+                    <input
+                        type="text"
+                        list="document-import-collections"
+                        data-testid="document-import-collection"
+                        value={s.collection}
+                        placeholder={summary.title}
+                        oninput={(e) => setChoice('collection', e.currentTarget.value)}
+                    />
+                    <datalist id="document-import-collections">
+                        {#each $collectionsStore ?? [] as c (c.id)}<option value={c.name}></option>{/each}
+                    </datalist>
+                </label>
+            </fieldset>
+            <section class="doc-block">
+                {#if s.sheet.length > 0}
+                    <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
+                {/if}
+                {#if refused.length > 0}
+                    <button type="button" class="doc-refused" data-testid="document-import-refused" title={refused.join(', ')} onclick={showLeft}
+                        >{$t('documentImport.left', { n: refused.length })}</button
+                    >
+                {/if}
             </section>
         {/if}
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <fieldset class="doc-choices" onclick={refocus}>
-            <span class="doc-choice">
-                <label>
-                    <input type="checkbox" data-testid="document-import-complete" checked={s.acceptComplete} onchange={(e) => setChoice('acceptComplete', e.currentTarget.checked)} />
-                    {$t('documentImport.acceptComplete')}
-                </label>
-                <button type="button" class="doc-link doc-count" data-testid="document-import-show-complete" disabled={!summary.complete || s.sheet.length === 0} onclick={showComplete}
-                    >{summary.complete}</button
+        {#if s.phase === 'done' && s.result}
+            <p data-testid="document-import-done">
+                <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
+                    >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
                 >
-            </span>
-            <span class="doc-choice">
-                <label>
-                    <input
-                        type="checkbox"
-                        data-testid="document-import-fallback"
-                        checked={s.fallback}
-                        disabled={fallbackRanks.length === 0}
-                        onchange={(e) => setChoice('fallback', e.currentTarget.checked)}
-                    />
-                    {$t('documentImport.fallback')}
-                </label>
-                <button type="button" class="doc-link doc-count" data-testid="document-import-show-fallback" disabled={fallbackRanks.length === 0 || s.sheet.length === 0} onclick={showFallback}
-                    >{fallbackRanks.length}</button
-                >
-            </span>
-            <label class="doc-collection" title={$t('documentImport.collectionTitle')}>
-                {$t('documentImport.collection')}
-                <input
-                    type="text"
-                    list="document-import-collections"
-                    data-testid="document-import-collection"
-                    value={s.collection}
-                    placeholder={summary.title}
-                    oninput={(e) => setChoice('collection', e.currentTarget.value)}
-                />
-                <datalist id="document-import-collections">
-                    {#each $collectionsStore ?? [] as c (c.id)}<option value={c.name}></option>{/each}
-                </datalist>
-            </label>
-        </fieldset>
-        <section class="doc-block">
-            {#if s.sheet.length > 0}
-                <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
+            </p>
+            {#if s.result.left > 0 || s.result.rejected > 0}
+                <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
             {/if}
-            {#if refused.length > 0}
-                <button type="button" class="doc-refused" data-testid="document-import-refused" title={refused.join(', ')} onclick={showLeft}>{$t('documentImport.left', { n: refused.length })}</button
-                >
-            {/if}
-        </section>
-    {/if}
-    {#if s.phase === 'done' && s.result}
-        <p data-testid="document-import-done">
-            <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
-                >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
-            >
-        </p>
-        {#if s.result.left > 0 || s.result.rejected > 0}
-            <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
+            <p>
+                {$t('documentImport.importedDetail', {
+                    entries: s.result.entries,
+                    positions: s.result.positions,
+                    fresh: s.result.newPositions,
+                    complete: s.result.complete,
+                    fallback: s.result.fallback
+                })}
+            </p>
         {/if}
-        <p>
-            {$t('documentImport.importedDetail', { entries: s.result.entries, positions: s.result.positions, fresh: s.result.newPositions, complete: s.result.complete, fallback: s.result.fallback })}
-        </p>
-    {/if}
+    </div>
     {#snippet footer()}
         {#if s.phase === 'done'}
             <button type="button" class="primary" data-testid="document-import-close" use:focusOnMount onclick={closeDocumentImport}>{$t('common.close')}</button>
@@ -300,6 +309,27 @@
 {/if}
 
 <style>
+    /* The work area takes the height the title and the footer leave; what does not fit
+       scrolls in its own column, never the window. */
+    .doc-frame {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+    .doc-frame > p,
+    .doc-frame > .doc-defaults p,
+    .doc-frame > .doc-choices {
+        margin: 0;
+    }
+    .doc-frame > .doc-block:last-child {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
     .doc-partial {
         color: var(--color-danger);
         font-weight: 600;
