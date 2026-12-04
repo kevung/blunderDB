@@ -56,3 +56,57 @@ L'index `idx_analysis_is_forced` est partiel (`WHERE is_forced = 1`) : il ne cou
 6. Invalidation de la référence : remplacer le jeton (nombre de gaffes et identifiants max) par
    un vrai marqueur de changement, par exemple un compteur de révision des analyses tenu par
    trigger, ou le journal.
+
+## Référence en fond et lecture parallèle (2026-12-04)
+
+Copie en écriture de la base (`stats-c-copy.db`, 15 Go), même joueur. La base dépasse la
+mémoire du poste (14 Go, environ 5 Go de cache disque libre) : chaque calcul de la référence
+lit **8 Go sur le disque** (mesuré par `/proc/<pid>/io`), quel que soit le nombre de lecteurs.
+Charge (`uptime`) relevée avant chaque mesure ; d'autres sessions tournaient sur le poste.
+
+Tailles (dbstat) : `analysis` 6,1 Go, `position` 2,7 Go, `move` 0,9 Go. Les plages
+d'identifiants de position sont équilibrées : la plus chargée (positions d'ouverture) porte
+2,5 fois la moyenne des coups, 4 % du total.
+
+### Référence seule, même code, nombre de lecteurs imposé
+
+| Lecteurs × placeurs par lecteur | Charge avant | Temps | CPU utilisateur |
+|---|---:|---:|---:|
+| 1 × 8 | 12,0 | 1 min 54 s | 2 min 42 s |
+| 8 × 8 | 3,8 | 1 min 05 s | 5 min 13 s |
+| 4 × 8 | 5,4 | **1 min 00 s** | 4 min 13 s |
+| 8 × 2 | 6,4 | 1 min 03 s | 4 min 46 s |
+| 12 × 2 | 5,9 | 1 min 04 s | 4 min 46 s |
+| 6 × 3 | 5,6 | 1 min 04 s | 4 min 51 s |
+| 8 × 8 (deux passes) | 5,2 puis 6,3 | 1 min 06 s, 1 min 06 s | — |
+
+Au-delà de quatre lecteurs le temps ne baisse plus : le disque borne. Réglage retenu :
+`min(4, cœurs/2, connexions du pool − 2)` lecteurs, 256 plages. Base de la référence
+identique à un et à huit lecteurs : 9 842 274 décisions, PR 6,8656022988183425.
+Mémoire résidente maximale : 1,65 Go avec huit lecteurs.
+
+Avant (un seul lecteur, découpage `m.id % 1`) : 2 min 05 s. Après : 1 min 00 s à charge
+modérée. L'objectif « moins d'une minute » est atteint de justesse, pas au-delà, tant que la
+base ne tient pas en mémoire.
+
+### Parcours du panneau, réglage retenu (charge 4,6 → 5,8)
+
+| Étape | Temps |
+|---|---:|
+| Catégories du joueur, référence absente (rend aussitôt, progression 0) | 4,2 s |
+| Clic sur un compte pendant le calcul | 30 ms |
+| Plan d'étude pendant le calcul | 2,8 s |
+| Erreurs récurrentes pendant le calcul | 5,3 s |
+| Référence prête, depuis le premier appel | 1 min 04 s |
+| Catégories ensuite (référence en cache) | 30 ms |
+
+Le reste de l'outil répond pendant le calcul, plus lentement : il partage le disque. Sous
+forte charge (11 à 22, première mesure à huit lecteurs), le plan d'étude a pris 9,9 s et
+les erreurs récurrentes 29 s pendant le calcul.
+
+### 64 ou 256 plages
+
+Mesures faites sous une charge de 14 à 23 (une autre session occupait cinq cœurs) :
+64 plages 1 min 33 s et 2 min 01 s, 256 plages 1 min 47 s. L'écart reste dans le bruit ;
+256 plages font avancer la barre de progression régulièrement (à 64, elle restait à 0
+pendant les douze premières secondes).
