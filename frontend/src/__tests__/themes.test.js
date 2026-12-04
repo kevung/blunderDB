@@ -8,7 +8,7 @@
  */
 
 import { describe, test, expect, afterEach } from 'vitest';
-import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard, readableInk } from '../utils/themes.js';
+import { THEMES, THEME_NAMES, THEME_SYSTEM, UI_COLOR_TOKENS, resolveTheme, applyThemeTokens, marksForBoard, boardTone, readableInk } from '../utils/themes.js';
 import { BOARD_COLOR_KEYS } from '../stores/boardColorsStore.js';
 import { BOARD_BACKGROUND, BOARD_PAGE_INK } from '../services/boardSnapshot.js';
 import fs from 'node:fs';
@@ -258,6 +258,77 @@ describe('plateaux : tapis clair des thèmes sombres', () => {
     }
 });
 
+describe('marques sur un tapis de luminance moyenne', () => {
+    const LIGHT = { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' };
+    const DARK = { background: '#111111', point1: '#222222', point2: '#333333' };
+    // Les jeux clair et sombre d'avant le tapis moyen : un plateau clair ou sombre n'en change pas.
+    const ON_LIGHT = {
+        candidate: 'rgba(224, 96, 58, 0.9)',
+        record: 'rgba(136, 136, 136, 0.9)',
+        engine: 'rgba(74, 136, 224, 0.9)',
+        illegal: 'rgba(232, 72, 130, 0.95)',
+        halo: '#141414',
+        mark: '#009e73',
+        doubt: '#e69f00',
+        exclude: '#d94fd6'
+    };
+    const ON_DARK = { ...ON_LIGHT, halo: '#ffffff', mark: '#00916a', doubt: '#b87a00', exclude: '#b335b2' };
+
+    test('la clarté du plateau : les tapis des thèmes sombres sont moyens, les autres clairs', () => {
+        for (const name of OWN_OUTLINE) expect(boardTone(THEMES[name].board), name).toBe('mid');
+        for (const name of ['light', 'cream', 'sober', 'contrast', 'print']) expect(boardTone(THEMES[name].board), name).toBe('light');
+        expect(boardTone(DARK)).toBe('dark');
+        expect(boardTone({})).toBe('light');
+    });
+
+    test('un plateau sombre garde les anciens plateaux des thèmes sombres', () => {
+        // Les palettes d'avant le tapis moyen, qu'un utilisateur peut avoir gardées.
+        for (const board of [
+            { background: '#4a4c52', point1: '#6a6d74', point2: '#8e9199' },
+            { background: '#3b4a60', point1: '#5d6f8a', point2: '#8395b0' },
+            { background: '#4a4a4a', point1: '#6b6b6b', point2: '#909090' }
+        ]) {
+            expect(boardTone(board)).toBe('dark');
+        }
+    });
+
+    for (const [name, theme] of Object.entries(THEMES)) {
+        test(`${name} : sur un plateau clair ou sombre, les marques de base ne changent pas`, () => {
+            const own = (/** @type {Record<string, string>} */ marks) =>
+                Object.fromEntries(Object.entries(marks).filter(([k]) => !(name === 'mono' || name === 'print') || !['mark', 'doubt', 'exclude'].includes(k)));
+            expect(own(marksForBoard(theme.marks, LIGHT))).toEqual(own(ON_LIGHT));
+            expect(own(marksForBoard(theme.marks, DARK))).toEqual(own(ON_DARK));
+        });
+
+        test(`${name} : sur un tapis moyen, flèches foncées à liseré blanc`, () => {
+            const marks = marksForBoard(theme.marks, { background: '#8c8c8c', point1: '#5f5f5f', point2: '#777777' });
+            expect(marks.halo).toBe('#ffffff');
+            expect([marks.candidate, marks.record, marks.engine]).toEqual(['#a8381a', '#3d3d3d', '#2c5aa8']);
+        });
+    }
+
+    for (const name of OWN_OUTLINE) {
+        const b = THEMES[name].board;
+        test(`${name} : flèches 1,8:1 contre le tapis par leur remplissage, liseré 3:1 contre tapis et pointes`, () => {
+            const { halo, ...tones } = marksForBoard(THEMES[name].marks, b);
+            for (const tone of ['candidate', 'record', 'engine', 'illegal']) {
+                expect(contrast(tones[/** @type {'candidate'} */ (tone)], b.background), `${name} ${tone}/fond`).toBeGreaterThanOrEqual(1.8);
+            }
+            for (const ground of [b.background, b.point1, b.point2]) {
+                expect(contrast(halo, ground), `${name} liseré/${ground}`).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        test(`${name} : les tons des flèches se distinguent entre eux (ΔE Lab ≥ 30)`, () => {
+            const m = marksForBoard(THEMES[name].marks, b);
+            const tones = [m.candidate, m.record, m.engine, m.illegal];
+            for (let i = 0; i < tones.length; i++) {
+                for (let j = i + 1; j < tones.length; j++) expect(deltaE(tones[i], tones[j]), `${tones[i]}/${tones[j]}`).toBeGreaterThanOrEqual(30);
+            }
+        });
+    }
+});
+
 // color-mix(in srgb, a share%, b), as the browser computes it, for #rrggbb inputs.
 /**
  * @param {string} a
@@ -347,6 +418,7 @@ describe('encre des cartes, infobulle et liseré', () => {
                           .join('');
             for (const board of [
                 { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                { background: '#8c8c8c', point1: '#5f5f5f', point2: '#777777' },
                 { background: '#111111', point1: '#222222', point2: '#333333' }
             ]) {
                 const marks = marksForBoard(theme.marks, board);
@@ -363,6 +435,7 @@ describe('encre des cartes, infobulle et liseré', () => {
         test(`${name} : toutes les marques tiennent 3:1 contre leur liseré, plateau clair ou sombre`, () => {
             const boards = {
                 clair: { background: '#ffffff', point1: '#eeeeee', point2: '#dddddd' },
+                moyen: { background: '#8c8c8c', point1: '#5f5f5f', point2: '#777777' },
                 sombre: { background: '#111111', point1: '#222222', point2: '#333333' }
             };
             for (const [tint, board] of Object.entries(boards)) {

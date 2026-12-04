@@ -93,6 +93,23 @@ const ARROW_TONES = {
 const MARKS_ON_LIGHT = Object.freeze({ ...ARROW_TONES, halo: '#141414', mark: '#009e73', doubt: '#e69f00', exclude: '#d94fd6' });
 /** Sur un plateau sombre, le liseré est clair. */
 const MARKS_ON_DARK = Object.freeze({ ...ARROW_TONES, halo: '#ffffff', mark: '#00916a', doubt: '#b87a00', exclude: '#b335b2' });
+/**
+ * Sur un plateau de luminance moyenne, des flèches de luminance ≈ 0,2 se fondent dans le tapis et
+ * ses pointes : leur remplissage passe au foncé opaque (mêmes teintes, ≈ 2:1 et plus contre le
+ * tapis) et le liseré au blanc, qui tient 3:1 contre le tapis et 6:1 contre la pointe foncée.
+ * L'illégal reste un rose framboise, plus foncé lui aussi, que sa teinte sépare du vermillon du
+ * candidat comme du magenta de la case exclue. Les autres marques sont celles du liseré blanc.
+ */
+const MARKS_ON_MID = Object.freeze({
+    ...MARKS_ON_DARK,
+    candidate: '#a8381a',
+    record: '#3d3d3d',
+    engine: '#2c5aa8',
+    illegal: '#a3245c'
+});
+
+/** Les jeux de marques, par clarté du plateau affiché (`boardTone`). */
+const MARK_SETS = Object.freeze({ light: MARKS_ON_LIGHT, mid: MARKS_ON_MID, dark: MARKS_ON_DARK });
 
 /** Les marques exposées aussi en CSS, pour ce qui se pose sur le plateau en HTML (halo des dés). */
 const MARK_TOKENS = { '--board-mark': 'mark', '--board-mark-halo': 'halo', '--board-doubt': 'doubt', '--board-exclude': 'exclude' };
@@ -430,7 +447,7 @@ export const THEMES = {
             bar: '#8c8e92',
             outline: '#434549'
         },
-        marks: MARKS_ON_DARK
+        marks: MARKS_ON_MID
     },
 
     // Nuit : le sombre bleuté.
@@ -511,7 +528,7 @@ export const THEMES = {
             bar: '#808fa8',
             outline: '#37465f'
         },
-        marks: MARKS_ON_DARK
+        marks: MARKS_ON_MID
     },
 
     // Monochrome : des gris seulement. Deux exceptions, parce qu'elles portent une information et
@@ -594,7 +611,7 @@ export const THEMES = {
             bar: '#8e8e8e',
             outline: '#454545'
         },
-        marks: { ...MARKS_ON_DARK, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
+        marks: { ...MARKS_ON_MID, mark: '#8c8c8c', doubt: '#7a7a7a', exclude: '#666666' }
     },
 
     // Contraste élevé : du noir sur du blanc, un seul accent, et des frontières qui se voient. Ce
@@ -821,34 +838,38 @@ export function readableInk(hex) {
 }
 
 /**
- * Le plateau réellement affiché est-il clair ? La palette de l'utilisateur peut contredire celle
- * du thème (elle prime au démarrage et quand le bureau bascule) : c'est elle qui décide, par la
- * moyenne des deux flèches et du fond, là où se posent les marques.
+ * La clarté du plateau réellement affiché. La palette de l'utilisateur peut contredire celle du
+ * thème (elle prime au démarrage et quand le bureau bascule) : c'est elle qui décide, par la
+ * moyenne des deux flèches et du fond, là où se posent les marques. Sous 0,18 le liseré blanc
+ * tient mieux que le sombre ; au-delà de 0,4 le liseré sombre tient 7:1 et le blanc moins de
+ * 2,3:1 ; entre les deux, le tapis a la luminance des flèches claires.
  * @param {Record<string, string>} board
+ * @returns {'light' | 'mid' | 'dark'}
  */
-export function isLightBoard(board) {
+export function boardTone(board) {
     const keys = ['background', 'point1', 'point2'].filter((k) => /^#[0-9a-f]{6}$/i.test(board?.[k] ?? ''));
-    if (keys.length === 0) return true;
-    return keys.reduce((sum, k) => sum + relativeLuminance(board[k]), 0) / keys.length > 0.18;
+    if (keys.length === 0) return 'light';
+    const mean = keys.reduce((sum, k) => sum + relativeLuminance(board[k]), 0) / keys.length;
+    if (mean <= 0.18) return 'dark';
+    return mean > 0.4 ? 'light' : 'mid';
 }
 
 /**
- * Les marques du thème, le liseré pris dans l'encre opposée au plateau affiché : un liseré de même
- * encre que le plateau ne détache plus rien.
+ * Les marques du thème, prises dans le jeu de la clarté du plateau affiché : un liseré de même
+ * encre que le plateau ne détache plus rien, une flèche de la luminance du tapis non plus.
  * @param {BoardMarks} marks
  * @param {Record<string, string>} board
  * @returns {BoardMarks}
  */
 export function marksForBoard(marks, board) {
-    const set = isLightBoard(board) ? MARKS_ON_LIGHT : MARKS_ON_DARK;
-    if (marks.halo === set.halo) return marks;
-    // Les tons qui tiennent 3:1 contre un liseré sombre ne tiennent pas contre un blanc, et
-    // inversement : un ton de base suit le jeu du plateau, un gris propre au thème reste.
-    const swapped = /** @type {BoardMarks} */ ({ ...marks, halo: set.halo });
-    for (const key of /** @type {const} */ (['mark', 'doubt', 'exclude'])) {
-        if (marks[key] === MARKS_ON_LIGHT[key] || marks[key] === MARKS_ON_DARK[key]) swapped[key] = set[key];
+    const set = MARK_SETS[boardTone(board)];
+    // Un ton de base suit le jeu du plateau ; un ton propre au thème (les gris de Monochrome et
+    // d'Imprimable) reste.
+    const out = /** @type {BoardMarks} */ ({ ...marks, halo: set.halo });
+    for (const key of /** @type {const} */ (['candidate', 'record', 'engine', 'illegal', 'mark', 'doubt', 'exclude'])) {
+        if (Object.values(MARK_SETS).some((s) => s[key] === marks[key])) out[key] = set[key];
     }
-    return swapped;
+    return Object.keys(out).every((k) => out[/** @type {keyof BoardMarks} */ (k)] === marks[/** @type {keyof BoardMarks} */ (k)]) ? marks : out;
 }
 
 /**
