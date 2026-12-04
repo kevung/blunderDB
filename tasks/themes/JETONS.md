@@ -249,6 +249,27 @@ fond proche du pion noir. Le fond du plateau est désormais peint (sous les poin
 devient clair au sens de `isLightBoard` : le liseré des marques suit (`marksForBoard`).
 Aucun jeton d'interface ne change.
 
+**Marques sur un tapis moyen.** `boardTone` classe le plateau affiché (moyenne de luminance du
+fond et des deux pointes) : sombre ≤ 0,18, clair > 0,4, moyen entre les deux. Le seuil sombre
+est celui d'avant, ce qui garde les marques des plateaux clairs et sombres (test de
+non-régression). Sur un tapis moyen, `marksForBoard` prend un troisième jeu, `MARKS_ON_MID` :
+remplissage foncé opaque, candidat `#a8381a`, coup joué `#3d3d3d`, moteur `#2c5aa8`, illégal
+`#a3245c` (framboise foncé : 2,1:1 contre le tapis, 7,1:1 contre le liseré, ΔE ≥ 30 contre les
+trois autres et contre la case exclue), liseré `#ffffff` ; `mark`, `doubt`, `exclude` sont ceux
+du liseré blanc. Les gris propres à Monochrome restent (≥ 3,4:1 sur le blanc). Une palette
+réglée par l'utilisateur dans ces tons prend le même jeu.
+
+**Migration des palettes enregistrées.** Choisir un thème enregistrait sa palette entière.
+`initBoardColors` reconnaît une palette exactement égale à celle que Graphite (versions
+publiées : fond `#2a2a2a`), ou Graphite, Nuit, Monochrome au tapis sombre posaient (barre et
+contour absents ou égaux au fond et à la bordure, casse ignorée) : non réglée, elle prend le
+plateau du thème courant, enregistré une fois. Toute couleur modifiée la garde.
+
+**Impression.** Aucune impression ne dessine de plateau : les feuilles (positions, match,
+archive papier) sont des PDF bâtis en Go, une position écrite en ArkID et en code de réimport
+(`printsheet/doc.go`). La palette « Imprimable » n'a donc aucun chemin d'impression à servir ;
+copie et export d'image gardent le rendu écran.
+
 | thème | fond | point1 | point2 | pion 1 | pion 2 | contour | bordure |
 |---|---|---|---|---|---|---|---|
 | Graphite | `#8c8e92` | `#5f6165` | `#77797d` | `#0b0b0d` | `#f8f8fa` | `#434549` | `#16171a` |
@@ -301,20 +322,20 @@ du meilleur de la marque et de son liseré.
 | control-border/surface-alt | 3.2 | 3.2 | 3.3 | 3.2 | 3.5 | 3.3 | 17.9 | 5.7 |
 | focus/surface | 4.6 | 5.3 | 6.2 | 7.6 | 7.9 | 16.3 | 10.7 | 21.0 |
 | focus/page | 4.1 | 4.8 | 5.5 | 7.9 | 8.4 | 17.0 | 10.7 | 21.0 |
-| mark.candidate/halo | 5.2 | 5.2 | 5.2 | 3.6 | 3.6 | 3.6 | 5.2 | 5.2 |
-| mark.candidate/plateau (min) | 3.5 | 3.5 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
-| mark.record/halo | 5.2 | 5.2 | 5.2 | 3.5 | 3.5 | 3.5 | 5.2 | 5.2 |
-| mark.record/plateau (min) | 3.6 | 3.6 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
-| mark.engine/halo | 5.2 | 5.2 | 5.2 | 3.6 | 3.6 | 3.6 | 5.2 | 5.2 |
-| mark.engine/plateau (min) | 3.5 | 3.5 | 3.3 | 3.1 | 3.0 | 3.2 | 5.9 | 5.9 |
-| mark.illegal/halo | 5.0 | 5.0 | 5.0 | 3.7 | 3.7 | 3.7 | 5.0 | 5.0 |
-| mark.illegal/plateau (min) | 3.4 | 3.4 | 3.2 | 3.1 | 3.0 | 3.2 | 5.7 | 5.7 |
+| mark.candidate/halo | 5.2 | 5.2 | 5.2 | 6.5 | 6.5 | 6.5 | 5.2 | 5.2 |
+| mark.candidate/plateau (min) | 3.6 | 3.6 | 3.3 | 3.3 | 3.3 | 3.3 | 5.9 | 5.9 |
+| mark.record/halo | 5.2 | 5.2 | 5.2 | 10.9 | 10.9 | 10.9 | 5.2 | 5.2 |
+| mark.record/plateau (min) | 3.6 | 3.6 | 3.3 | 3.3 | 3.3 | 3.3 | 5.9 | 5.9 |
+| mark.engine/halo | 5.2 | 5.2 | 5.2 | 6.7 | 6.7 | 6.7 | 5.2 | 5.2 |
+| mark.engine/plateau (min) | 3.5 | 3.5 | 3.3 | 3.3 | 3.3 | 3.3 | 5.9 | 5.9 |
+| mark.illegal/halo | 5.0 | 5.0 | 5.0 | 7.1 | 7.1 | 7.1 | 5.0 | 5.0 |
+| mark.illegal/plateau (min) | 3.4 | 3.4 | 3.2 | 3.3 | 3.3 | 3.3 | 5.7 | 5.7 |
 | mark.mark/halo | 5.4 | 5.4 | 5.4 | 4.0 | 4.0 | 3.4 | 5.4 | 4.7 |
-| mark.mark/plateau (min) | 3.7 | 3.7 | 3.4 | 3.1 | 3.0 | 3.0 | 6.1 | 5.3 |
-| mark.doubt/halo | 8.2 | 8.2 | 8.2 | 3.6 | 3.6 | 3.6 | 8.2 | 4.7 |
-| mark.doubt/plateau (min) | 5.6 | 5.6 | 5.2 | 3.1 | 3.0 | 3.2 | 8.5 | 5.3 |
+| mark.mark/plateau (min) | 3.7 | 3.7 | 3.4 | 3.3 | 3.3 | 3.2 | 6.1 | 5.3 |
+| mark.doubt/halo | 8.2 | 8.2 | 8.2 | 3.6 | 3.6 | 4.3 | 8.2 | 4.7 |
+| mark.doubt/plateau (min) | 5.6 | 5.6 | 5.2 | 3.3 | 3.3 | 3.3 | 8.5 | 5.3 |
 | mark.exclude/halo | 5.3 | 5.3 | 5.3 | 5.2 | 5.2 | 5.7 | 5.3 | 4.1 |
-| mark.exclude/plateau (min) | 3.6 | 3.6 | 3.4 | 3.2 | 3.0 | 3.2 | 6.0 | 4.7 |
+| mark.exclude/plateau (min) | 3.6 | 3.6 | 3.4 | 3.3 | 3.3 | 3.3 | 6.0 | 4.7 |
 
 ## Inventaire des surfaces colorées
 

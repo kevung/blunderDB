@@ -621,6 +621,10 @@ bouton neutre. Les flèches et les marques dessinées sur le plateau (Trace du
 Bot, halo des dés) sont bordées d'un liseré qui les détache des flèches claires
 comme des sombres.
 
+Sur un plateau de teinte moyenne, celui de *graphite*, *nuit* et *monochrome* ou
+une palette réglée dans ces tons, les flèches sont foncées et leur liseré blanc :
+une flèche claire s'y fondrait dans le tapis.
+
 Vous gardez le dernier mot, et le mécanisme le garantit plutôt que de le
 promettre : l'onglet *Couleurs* continue de régler le plateau directement, et
 une couleur choisie après le thème est la vôtre. Au démarrage, seuls les
@@ -628,6 +632,11 @@ jetons de l'interface sont appliqués, jamais la palette du plateau — celle qu
 vous avez réglée est déjà chargée, et la réécrire à chaque lancement
 effacerait votre travail une session à la fois. Voir
 `ADR-0038 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0038-a-named-theme-carries-the-board-palette-and-the-user-still-has-the-last-word.md>`__.
+
+Une palette enregistrée qui est exactement celle qu'un thème sombre posait dans
+une version antérieure, au plateau plus sombre, n'est pas un réglage : au
+démarrage, elle cède au plateau du thème courant. Une seule couleur modifiée
+suffit à la garder telle quelle.
 
 *Suivre le système* est le réglage par défaut : il obéit à la préférence
 clair/sombre du bureau, y compris lorsqu'elle change en cours de session. Un
