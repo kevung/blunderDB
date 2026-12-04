@@ -36,7 +36,8 @@
     import PositionEditor from './PositionEditor.svelte';
     import DocumentSheetCell from './DocumentSheetCell.svelte';
     import DocumentContextFields from './DocumentContextFields.svelte';
-    import { parseContext, patchXgid, checkerTotals } from '../utils/xgidContext.js';
+    import { parseContext, patchXgid, checkerTotals, scoreField, awayOf } from '../utils/xgidContext.js';
+    import { initialKeyState, feedKey, cycleCube, fixOf, causeQueue, nextInQueue, captionProposal } from '../utils/documentSheetKeys.js';
 
     /** @typedef {import('../stores/documentImportStore.js').SheetEntry} SheetEntry */
     /** @typedef {import('../stores/documentImportStore.js').Verdict} Verdict */
@@ -265,11 +266,93 @@
     }
 
     // Valider enregistre la lecture telle qu'elle est montrée : corrigée, elle passe par la
-    // correction (et sa règle de rejeu) ; sinon, c'est un verdict.
+    // correction (et sa règle de rejeu) ; sinon, c'est un verdict. Le contexte changé par une
+    // correction devient ce que « . » refait sur l'entrée suivante.
     async function validate() {
+        if (!entry) return false;
+        if (!dirty) return verifyEntry(entry.rank, !entry.verified);
+        const before = entry.position ? patchOf(entry) : {};
+        const fix = fixOf(before, draftPatch);
+        const ok = await correctEntry(entry.rank, draft);
+        if (ok && fix) lastFix = fix;
+        return ok;
+    }
+
+    // La saisie à la chaîne (documentSheetKeys.js) : l'indicateur montre son mode ; la dernière
+    // touche utile valide par les mêmes appels que la souris, puis passe à la suivante de la file.
+    let keys = $state(initialKeyState());
+    /** @type {{cube?: string, turn?: string, score?: string}|null} */
+    let lastFix = $state(null);
+    // La file des entrées à traiter, par cause de doute : le même geste se répète.
+    const QUEUE_ORDER = ['dice', 'cube', 'turn', 'score', 'checkers', 'pips', 'orientation', 'diagram', 'context'];
+    const queue = $derived(causeQueue(shown.filter(toTreat), doubtsOf, QUEUE_ORDER));
+    const queueAt = $derived(entry ? queue.entries.findIndex((e) => e.rank === entry.rank) : -1);
+    const caption = $derived(entry && toTreat(entry) ? captionProposal(entry) : null);
+    // Une autre entrée repart en mode dés, sans chiffre tapé.
+    const shownRank = $derived(entry?.rank ?? 0);
+    $effect(() => {
+        void shownRank;
+        keys = initialKeyState();
+    });
+    $effect(() => {
+        if (keys.mode !== 'dice' || keys.typed) return closeOnEscape(() => (keys = initialKeyState()));
+    });
+
+    /** @param {{cube?: string, turn?: string, score?: string}} fix */
+    function fixLabel(fix) {
+        /** @type {string[]} */
+        const out = [];
+        if (fix.cube) out.push(ruleLabel({ field: 'cube', value: fix.cube }));
+        if (fix.turn) out.push(`${fieldLabel('turn')} ${$t(`documentImport.sheet.owner.${fix.turn === '-1' ? 'top' : 'bottom'}`)}`);
+        if (fix.score) {
+            const a = awayOf(/** @type {any} */ (parseContext(`0:0:1:00:${fix.score}:10`)));
+            out.push(a ? $t('documentImport.ctx.score', a) : $t('documentImport.ctx.money'));
+        }
+        return out.join(', ');
+    }
+
+    /** Valide l'entrée montrée et passe à la suivante de la file ; une entrée déjà vérifiée et inchangée reste vérifiée. */
+    async function validateAndAdvance() {
         if (!entry) return;
-        if (dirty) await correctEntry(entry.rank, draft);
-        else verifyEntry(entry.rank, !entry.verified);
+        const next = nextInQueue(queue.entries, entry.rank);
+        const ok = entry.verified && !dirty ? true : await validate();
+        if (ok && s.advance && next) showSheetEntry(next.rank);
+    }
+
+    // P : le score de l'entrée montrée posé sur les entrées non jugées qui la suivent, jusqu'à la
+    // fin de sa page ou jusqu'à la page tapée ; elles restent à vérifier.
+    /** @param {number} page */
+    function keepScore(page) {
+        if (!entry || !draftPatch.score) return;
+        const last = Math.max(entry.page, page || entry.page);
+        const ranks = s.sheet.filter((e) => e.rank > entry.rank && e.page <= last && e.position && !e.verified && !e.sampled && !e.rejected).map((e) => e.rank);
+        if (ranks.length > 0) setContext({ ranks, patch: { score: draftPatch.score }, verified: false });
+    }
+
+    /**
+     * Une touche de la saisie à la chaîne ; faux quand elle n'en est pas.
+     * @param {KeyboardEvent} event
+     */
+    function typingKey(event) {
+        // Entrée sur un bouton qui a le focus reste à ce bouton.
+        if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return false;
+        const r = feedKey(keys, event);
+        if (!r) return false;
+        keys = r.state;
+        const a = r.action;
+        if (a.type === 'dice') {
+            draft = patchXgid(draft, { dice: a.dice });
+            validateAndAdvance();
+        } else if (a.type === 'turn') draft = patchXgid(draft, { turn: draftPatch.turn === '-1' ? '1' : '-1' });
+        else if (a.type === 'cube') draft = patchXgid(draft, { cube: cycleCube(draftPatch.cube ?? '0:0', a.step) });
+        else if (a.type === 'score') draft = patchXgid(draft, { score: scoreField(a.away) });
+        else if (a.type === 'page') keepScore(a.page);
+        else if (a.type === 'redo') {
+            if (!lastFix) return true;
+            draft = patchXgid(draft, lastFix);
+            validateAndAdvance();
+        } else if (a.type === 'accept') validateAndAdvance();
+        return true;
     }
 
     function toggle() {
@@ -421,6 +504,7 @@
         if (mod && isLetter(event, 'z')) undoSheet();
         else if (mod && isLetter(event, 'a') && !grid) selectAll();
         else if (grid) done = gridKey(event);
+        else if (view === 'one' && entry && !many && typingKey(event)) done = true;
         else if (isBareLetter(event, 'v') || event.key === ' ') many ? judgeSelection('verified') : toggle();
         else if (isBareLetter(event, 'r')) many ? judgeSelection('rejected') : toggleReject();
         else if (isBareLetter(event, 'u')) many ? judgeSelection('') : withdraw();
@@ -739,6 +823,31 @@
                     {/each}
                 </div>
             {:else if entry}
+                <div class="sheet-typing" class:pending={keys.mode !== 'dice' || keys.typed} data-testid="document-sheet-typing" aria-live="polite">
+                    <span class="sheet-typing-mode" data-testid="document-sheet-typing-mode">{$t(`documentImport.sheet.keys.mode.${keys.mode}`)}{keys.typed ? ` · ${keys.typed}_` : ''}</span>
+                    {#if keys.mode === 'score'}
+                        <span><kbd>1</kbd>…<kbd>9</kbd> <kbd>1</kbd>…<kbd>9</kbd> {$t('documentImport.sheet.keys.score')}</span>
+                    {:else if keys.mode === 'page'}
+                        <span><kbd>↵</kbd> {$t('documentImport.sheet.keys.page', { page: keys.typed || entry.page })}</span>
+                    {:else}
+                        <span><kbd>1</kbd>…<kbd>6</kbd> {$t('documentImport.sheet.keys.dice')}</span>
+                        <span
+                            ><kbd>↵</kbd>
+                            {caption?.dice ? $t('documentImport.sheet.keys.acceptCaption', { dice: `${caption.dice[0]}-${caption.dice[1]}` }) : $t('documentImport.sheet.keys.accept')}</span
+                        >
+                        {#if lastFix}
+                            <span data-testid="document-sheet-typing-redo"><kbd>.</kbd> {$t('documentImport.sheet.keys.redo', { fix: fixLabel(lastFix) })}</span>
+                        {/if}
+                        <span class="sheet-muted"><kbd>T</kbd> <kbd>C</kbd> <kbd>M</kbd> <kbd>P</kbd></span>
+                    {/if}
+                    <span class="sheet-grow"></span>
+                    {#if queue.entries.length > 0}
+                        <span class="sheet-muted" data-testid="document-sheet-queue"
+                            >{$t('documentImport.sheet.keys.queue')}
+                            {queue.groups.map(([c, n]) => `${fieldLabel(c)} ${n}`).join(' → ')}{queueAt >= 0 ? ` · ${queueAt + 1} / ${queue.entries.length}` : ''}</span
+                        >
+                    {/if}
+                </div>
                 <div class="sheet-boards">
                     <figure class="sheet-origin">
                         <figcaption>{$t('documentImport.sheet.inBook')}</figcaption>
@@ -902,6 +1011,25 @@
         gap: var(--space-2);
     }
     .sheet-nav,
+    /* L'indicateur de saisie : une ligne, qui dit ce que font les touches à l'instant. */
+    .sheet-typing {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 0.85em;
+    }
+    .sheet-typing-mode {
+        padding: 0 var(--space-1);
+        border-radius: 4px;
+        font-weight: 600;
+        background: var(--color-surface-alt);
+    }
+    .sheet-typing.pending .sheet-typing-mode {
+        background: var(--color-warning);
+        color: #fff;
+    }
     .sheet-bar {
         display: flex;
         flex-wrap: wrap;

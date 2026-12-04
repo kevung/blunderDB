@@ -4090,7 +4090,21 @@
             "unchanged": "sin cambio",
             "applyValidate": "Aplicar y validar",
             "sampleShort": "Muestra",
-            "advanceShort": "Luego la siguiente"
+            "advanceShort": "Luego la siguiente",
+            "keys": {
+                "mode": {
+                    "dice": "ENTRADA · DADOS",
+                    "score": "ENTRADA · MARCADOR",
+                    "page": "ENTRADA · PÁGINA"
+                },
+                "dice": "dos dados: validar y pasar a la siguiente",
+                "accept": "validar tal cual",
+                "acceptCaption": "aceptar la leyenda {dice}",
+                "redo": "repetir «{fix}»",
+                "score": "puntos que faltan, abajo y luego arriba; 0: money",
+                "page": "mantener este marcador hasta la p. {page}",
+                "queue": "Cola:"
+            }
         },
         "importedLeft": "Por revisar: {left}; rechazadas: {rejected}",
         "stage": {

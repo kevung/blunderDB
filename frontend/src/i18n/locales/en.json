@@ -4090,7 +4090,21 @@
             "unchanged": "unchanged",
             "applyValidate": "Apply and validate",
             "sampleShort": "Sample",
-            "advanceShort": "Then the next"
+            "advanceShort": "Then the next",
+            "keys": {
+                "mode": {
+                    "dice": "ENTRY · DICE",
+                    "score": "ENTRY · SCORE",
+                    "page": "ENTRY · PAGE"
+                },
+                "dice": "two dice: validate, then the next",
+                "accept": "validate as is",
+                "acceptCaption": "keep the caption {dice}",
+                "redo": "redo “{fix}”",
+                "score": "points to go, bottom then top; 0: money",
+                "page": "keep this score up to p. {page}",
+                "queue": "Queue:"
+            }
         },
         "importedLeft": "Left to verify: {left}; rejected: {rejected}",
         "stage": {

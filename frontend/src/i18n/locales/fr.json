@@ -4090,7 +4090,21 @@
             "unchanged": "inchangé",
             "applyValidate": "Appliquer et valider",
             "sampleShort": "Échantillon",
-            "advanceShort": "Puis la suivante"
+            "advanceShort": "Puis la suivante",
+            "keys": {
+                "mode": {
+                    "dice": "SAISIE · DÉS",
+                    "score": "SAISIE · SCORE",
+                    "page": "SAISIE · PAGE"
+                },
+                "dice": "deux dés : valider, puis la suivante",
+                "accept": "valider tel quel",
+                "acceptCaption": "garder la légende {dice}",
+                "redo": "refaire « {fix} »",
+                "score": "points restants du bas puis du haut ; 0 : money",
+                "page": "garder ce score jusqu'à la p. {page}",
+                "queue": "File :"
+            }
         },
         "importedLeft": "À reprendre : {left} ; rejetées : {rejected}",
         "stage": {

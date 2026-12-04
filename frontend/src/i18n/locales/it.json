@@ -4090,7 +4090,21 @@
             "unchanged": "invariato",
             "applyValidate": "Applica e convalida",
             "sampleShort": "Campione",
-            "advanceShort": "Poi la successiva"
+            "advanceShort": "Poi la successiva",
+            "keys": {
+                "mode": {
+                    "dice": "INSERIMENTO · DADI",
+                    "score": "INSERIMENTO · PUNTEGGIO",
+                    "page": "INSERIMENTO · PAGINA"
+                },
+                "dice": "due dadi: convalida, poi la successiva",
+                "accept": "convalida così com'è",
+                "acceptCaption": "tieni la didascalia {dice}",
+                "redo": "ripeti «{fix}»",
+                "score": "punti mancanti, sotto poi sopra; 0: money",
+                "page": "tieni questo punteggio fino a p. {page}",
+                "queue": "Coda:"
+            }
         },
         "importedLeft": "Da riprendere: {left}; rifiutate: {rejected}",
         "stage": {

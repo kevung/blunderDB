@@ -4090,7 +4090,21 @@
             "unchanged": "unverändert",
             "applyValidate": "Anwenden und bestätigen",
             "sampleShort": "Stichprobe",
-            "advanceShort": "Dann die nächste"
+            "advanceShort": "Dann die nächste",
+            "keys": {
+                "mode": {
+                    "dice": "EINGABE · WÜRFEL",
+                    "score": "EINGABE · SPIELSTAND",
+                    "page": "EINGABE · SEITE"
+                },
+                "dice": "zwei Würfel: bestätigen, dann die nächste",
+                "accept": "so bestätigen",
+                "acceptCaption": "Bildunterschrift {dice} übernehmen",
+                "redo": "„{fix}“ wiederholen",
+                "score": "fehlende Punkte unten, dann oben; 0: Money",
+                "page": "diesen Spielstand bis S. {page} behalten",
+                "queue": "Warteschlange:"
+            }
         },
         "importedLeft": "Noch zu prüfen: {left}; verworfen: {rejected}",
         "stage": {

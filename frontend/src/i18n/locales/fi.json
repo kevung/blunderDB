@@ -4090,7 +4090,21 @@
             "unchanged": "ennallaan",
             "applyValidate": "Käytä ja hyväksy",
             "sampleShort": "Otos",
-            "advanceShort": "Sitten seuraava"
+            "advanceShort": "Sitten seuraava",
+            "keys": {
+                "mode": {
+                    "dice": "SYÖTTÖ · NOPAT",
+                    "score": "SYÖTTÖ · TILANNE",
+                    "page": "SYÖTTÖ · SIVU"
+                },
+                "dice": "kaksi noppaa: hyväksy ja siirry seuraavaan",
+                "accept": "hyväksy sellaisenaan",
+                "acceptCaption": "pidä kuvateksti {dice}",
+                "redo": "toista ”{fix}”",
+                "score": "puuttuvat pisteet, alhaalla sitten ylhäällä; 0: money",
+                "page": "pidä tämä tilanne sivulle {page} asti",
+                "queue": "Jono:"
+            }
         },
         "importedLeft": "Tarkistettavana: {left}; hylätty: {rejected}",
         "stage": {

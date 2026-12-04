@@ -4090,7 +4090,21 @@
             "unchanged": "変更なし",
             "applyValidate": "適用して確定",
             "sampleShort": "サンプル",
-            "advanceShort": "続けて次へ"
+            "advanceShort": "続けて次へ",
+            "keys": {
+                "mode": {
+                    "dice": "入力 · ダイス",
+                    "score": "入力 · スコア",
+                    "page": "入力 · ページ"
+                },
+                "dice": "ダイス2つ：確定して次へ",
+                "accept": "そのまま確定",
+                "acceptCaption": "キャプションの {dice} を採用",
+                "redo": "「{fix}」を再適用",
+                "score": "残りポイント、下側→上側；0：マネー",
+                "page": "このスコアを p. {page} まで適用",
+                "queue": "キュー："
+            }
         },
         "importedLeft": "未確認: {left}、却下: {rejected}",
         "stage": {
