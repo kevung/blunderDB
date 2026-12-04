@@ -39,6 +39,7 @@ function trackingCallbacks(/** @type {Set<string>} */ touched) {
     );
 }
 
+/** @type {import('svelte/store').Readable<unknown>[]} */
 const OBSERVED = [activeModal, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
 
 describe('commandVocabulary ↔ commandProcessor sync', () => {

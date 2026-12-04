@@ -40,3 +40,26 @@ export const trashRestoreOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').database.Collection>) => import('../../../wailsjs/go/models').database.Collection} */
 export const collectionOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').engine.Explanation>) => import('../../../wailsjs/go/models').engine.Explanation} */
+export const explanationOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').domain.AnkiDeck>) => import('../../../wailsjs/go/models').domain.AnkiDeck} */
+export const ankiDeckOf = partial;
+
+/** @typedef {import('../../../wailsjs/go/models').service.HistoryEntry} HistoryEntry */
+/** @typedef {import('../../../wailsjs/go/models').service.StandingsView} StandingsView */
+/** @typedef {import('../../../wailsjs/go/models').service.TableCell} TableCell */
+/** @typedef {import('../../../wailsjs/go/models').service.DirectoryImport} DirectoryImport */
+
+/** @type {(v: import('./partial.js').DeepPartial<HistoryEntry>) => HistoryEntry} */
+export const historyEntryOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<StandingsView>) => StandingsView} */
+export const standingsViewOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<TableCell>) => TableCell} */
+export const tableCellOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<DirectoryImport>) => DirectoryImport} */
+export const directoryImportOf = partial;

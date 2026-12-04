@@ -6,7 +6,7 @@
  * throughout. A card whose position has no stored analysis says so plainly
  * instead of offering a mask that reveals nothing.
  */
-import { positionOf } from './helpers/fixtures.js';
+import { explanationOf, positionOf } from './helpers/fixtures.js';
 import { partial } from './helpers/partial.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -150,7 +150,7 @@ describe('the answer of a review card', () => {
     });
 
     test('no rule applies: the back says nothing more', async () => {
-        vi.mocked(ExplainDecision).mockResolvedValueOnce({ theme: '' });
+        vi.mocked(ExplainDecision).mockResolvedValueOnce(explanationOf({ theme: '' }));
         reviewing(CHECKER_ANALYSIS);
         const { container } = render(AnkiPanel);
         await settle();

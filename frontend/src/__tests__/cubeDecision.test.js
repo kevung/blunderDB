@@ -121,7 +121,7 @@ describe('cubeDecision — verdict source', () => {
 });
 
 describe('cubeTurnability', () => {
-    const at = (/** @type {number[]} */ score, /** @type {number} */ owner, onRoll = 0) => cubeTurnability({ score, cube: { owner, value: 0 }, player_on_roll: onRoll });
+    const at = (/** @type {number[]} */ score, /** @type {number} */ owner, onRoll = 0) => cubeTurnability({ score, cube: { owner }, player_on_roll: onRoll });
 
     test('money play with a centred cube: nothing in the way', () => {
         expect(at([-1, -1], -1)).toBeNull();

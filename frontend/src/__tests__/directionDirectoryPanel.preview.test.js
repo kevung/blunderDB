@@ -11,10 +11,11 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
 import DirectoryPanel from '../components/direction/DirectoryPanel.svelte';
+import { directoryImportOf } from './helpers/fixtures.js';
 
 afterEach(cleanup);
 
-const PREVIEW = {
+const PREVIEW = directoryImportOf({
     rows: [
         { name: 'Hugo Andrieu', club: 'Lyon', rating: 5, entries: 0 },
         { name: 'Léa Bonnet', club: 'Lyon', rating: 4, entries: 0 }
@@ -22,9 +23,9 @@ const PREVIEW = {
     errors: [{ line: 3, code: 'noSeparator', text: 'ligne sans séparateur' }],
     skipped: [],
     warnings: [{ line: 4, code: 'duplicate', firstLine: 1, row: { name: 'Hugo Andrieu', club: 'Lyon', rating: 5, entries: 0 } }]
-};
+});
 
-async function openPreview(onImport) {
+async function openPreview(/** @type {(rows: unknown[]) => void} */ onImport) {
     const utils = render(DirectoryPanel, { props: { onParse: async () => structuredClone(PREVIEW), onImport } });
     await fireEvent.click(utils.getByTestId('direction-directory-toggle'));
     await fireEvent.input(utils.getByTestId('direction-directory-paste'), { target: { value: 'x' } });

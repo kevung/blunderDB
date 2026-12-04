@@ -10,12 +10,13 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
 import HistoryView from '../components/direction/HistoryView.svelte';
+import { historyEntryOf } from './helpers/fixtures.js';
 
 afterEach(cleanup);
 
 const ENTRIES = [
-    { seq: 3, kind: 'result', matchId: 'M1', a: 'ha', b: 'lb', aName: 'Hugo Andrieu', bName: 'Léa Bonnet', winner: 'ha', winnerName: 'Hugo Andrieu', correctable: true },
-    { seq: 5, kind: 'result', matchId: 'M2', a: 'mc', b: 'nd', aName: 'Marc Colin', bName: 'Nadia Dubois', winner: 'mc', winnerName: 'Marc Colin', correctable: true }
+    historyEntryOf({ seq: 3, kind: 'result', matchId: 'M1', a: 'ha', b: 'lb', aName: 'Hugo Andrieu', bName: 'Léa Bonnet', winner: 'ha', winnerName: 'Hugo Andrieu', correctable: true }),
+    historyEntryOf({ seq: 5, kind: 'result', matchId: 'M2', a: 'mc', b: 'nd', aName: 'Marc Colin', bName: 'Nadia Dubois', winner: 'mc', winnerName: 'Marc Colin', correctable: true })
 ];
 
 describe("corriger un résultat depuis l'historique", () => {

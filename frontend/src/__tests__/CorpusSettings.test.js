@@ -11,7 +11,7 @@ import { get } from 'svelte/store';
 
 const calls = {
     SetSkipDuplicates: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
-    ListAliases: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    ListAliases: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(/** @type {{ alias: string, canonical: string }[]} */ ([]))),
     SetAlias: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
     RemoveAlias: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(true)),
     SuggestAliases: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([{ canonical: 'Alice', aliases: ['alice'] }])),

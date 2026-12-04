@@ -40,10 +40,11 @@ import AnkiPanel from '../components/AnkiPanel.svelte';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiDeckStatsStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore } from '../stores/ankiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
+import { ankiDeckOf } from './helpers/fixtures.js';
 
 const DECKS = [
-    { id: 1, name: 'Alpha', description: 'first', sourceType: 'collection', sourceId: 7, cardCount: 3, newCount: 2, dueCount: 2 },
-    { id: 2, name: 'Beta', description: '', sourceType: 'search', sourceCommand: JSON.stringify({ command: 's e>0.1', ids: [1] }), cardCount: 1, newCount: 0, dueCount: 0 }
+    ankiDeckOf({ id: 1, name: 'Alpha', description: 'first', sourceType: 'collection', sourceId: 7, cardCount: 3, newCount: 2, dueCount: 2 }),
+    ankiDeckOf({ id: 2, name: 'Beta', description: '', sourceType: 'search', sourceCommand: JSON.stringify({ command: 's e>0.1', ids: [1] }), cardCount: 1, newCount: 0, dueCount: 0 })
 ];
 
 beforeEach(() => {

@@ -135,7 +135,7 @@ describe('checkerPointAndCountAt — cohérence clic ↔ dessin', () => {
     const W = 1000,
         H = 700,
         WF = 0.75;
-    for (const orientation of ['right', 'left']) {
+    for (const orientation of /** @type {const} */ (['right', 'left'])) {
         test(`chaque point dessiné est retrouvé au clic (orientation ${orientation})`, () => {
             for (let pt = 1; pt <= 24; pt++) {
                 const { x, y } = drawnColumnCenter(pt, W, H, WF, orientation);

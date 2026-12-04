@@ -25,7 +25,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     GetAnkiDeckStats: vi.fn(() => Promise.resolve({ newCount: 36, learningCount: 0, reviewCount: 0, totalCount: 36, dueCount: 36 })),
     CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
     ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([].indexOf(id))),
+    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
     GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
     GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
     ReviewAnkiCard: vi.fn(() => Promise.resolve(null)),

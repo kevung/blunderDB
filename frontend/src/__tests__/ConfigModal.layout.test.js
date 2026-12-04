@@ -22,9 +22,15 @@ import { get } from 'svelte/store';
 import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.js';
 import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
 
+// jsdom has no Web Animations API.
+function stubAnimate() {
+    if (Element.prototype.animate) return;
+    Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: () => ({ cancel() {}, finished: Promise.resolve(), onfinish: null }) });
+}
+
 beforeEach(() => {
     window.go = goStub();
-    Element.prototype.animate ??= () => ({ cancel() {}, finished: Promise.resolve(), onfinish: null });
+    stubAnimate();
 });
 afterEach(() => cleanup());
 
@@ -99,7 +105,7 @@ describe('ConfigModal scroll', () => {
             expect(must(body).scrollTop).toBe(40);
         } finally {
             if (desc) Object.defineProperty(Element.prototype, 'scrollTop', desc);
-            else delete Element.prototype.scrollTop;
+            else Reflect.deleteProperty(Element.prototype, 'scrollTop');
         }
     });
 });

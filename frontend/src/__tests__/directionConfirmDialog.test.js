@@ -28,6 +28,7 @@ vi.mock('../stores/rencontreStore.js', () => ({
 import HistoryView from '../components/direction/HistoryView.svelte';
 import RencontrePanel from '../components/direction/RencontrePanel.svelte';
 import { listRencontres, trashRencontre } from '../stores/rencontreStore.js';
+import { historyEntryOf } from './helpers/fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -36,7 +37,7 @@ afterEach(() => {
 
 test("annuler un match depuis l'historique se confirme", async () => {
     const onCancel = vi.fn();
-    const entries = [{ seq: 4, kind: 'match_started', matchId: 'M1', a: 'ha', b: 'lb', aName: 'Hugo', bName: 'Léa', cancellable: true, correctable: false }];
+    const entries = [historyEntryOf({ seq: 4, kind: 'match_started', matchId: 'M1', a: 'ha', b: 'lb', aName: 'Hugo', bName: 'Léa', cancellable: true, correctable: false })];
     const { container } = render(HistoryView, { props: { entries, onCancel } });
     const btn = /** @type {Element} */ (container.querySelector('[data-testid="direction-history-4"] button'));
     await fireEvent.click(btn);

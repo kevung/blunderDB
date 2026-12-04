@@ -9,6 +9,7 @@
  * the stored analysis the answer only once this path is fixed.
  */
 import { must } from './helpers/must.js';
+import { mayResolveNull } from './helpers/nullable.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -125,7 +126,7 @@ describe('session walking', () => {
     });
 
     test('the end of a session displays nothing', async () => {
-        vi.mocked(db.ReviewAnkiCard).mockResolvedValueOnce(null);
+        mayResolveNull(vi.mocked(db.ReviewAnkiCard)).mockResolvedValueOnce(null);
         const next = await reviewCard(card(10), 3);
         expect(next).toBeNull();
         expect(showPosition).not.toHaveBeenCalled();

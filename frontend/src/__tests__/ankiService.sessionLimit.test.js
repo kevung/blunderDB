@@ -10,7 +10,7 @@
 import { describe, test, expect } from 'vitest';
 import { sessionLimitOf, sessionLimitReached, canStudy } from '../services/ankiService.js';
 
-const deck = (/** @type {number | undefined} */ sessionLimit) => ({ id: 1, sessionLimit });
+const deck = (/** @type {number | null | undefined} */ sessionLimit) => ({ id: 1, sessionLimit });
 
 describe('sessionLimitOf', () => {
     test('null and undefined are no limit', () => {

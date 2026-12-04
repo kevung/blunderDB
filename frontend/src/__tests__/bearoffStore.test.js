@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { remainingSeconds } from '../stores/bearoffStore.js';
+import { must } from './helpers/must.js';
 
 // The remaining time shown during a generation is MEASURED, not a second
 // estimate: the whole point of the Bearoff tab's progress line is that the
@@ -29,6 +30,6 @@ describe('remainingSeconds', () => {
         const progress = { done: 500, total: 1000, startedAt: 0, firstDone: 0 };
         const early = remainingSeconds(progress, 10_000);
         const later = remainingSeconds(progress, 20_000);
-        expect(later).toBeGreaterThan(early);
+        expect(must(later)).toBeGreaterThan(must(early));
     });
 });

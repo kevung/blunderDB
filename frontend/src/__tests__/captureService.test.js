@@ -20,7 +20,7 @@ vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage }));
 const { showCaptureOnBoard, importCaptureFile, importCaptureBlob, imageOfPaste, isCaptureFile } = await import('../services/captureService.js');
 const { statusBarModeStore } = await import('../stores/uiStore.js');
 const { captureDoubtsStore } = await import('../stores/captureStore.js');
-const { duelHoldsBoardStore } = await import('../stores/duelStore.js');
+const { duelHoldsBoardStore } = /** @type {{ duelHoldsBoardStore: import('svelte/store').Writable<boolean> }} */ (await import('../stores/duelStore.js'));
 const { translate, resolveStatusMessage } = await import('../i18n');
 
 /** The last status line, as the status bar shows it (English). */
