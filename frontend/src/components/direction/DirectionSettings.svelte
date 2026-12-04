@@ -12,7 +12,7 @@
     import { renderConfigChange, renderLockReason } from './labels.js';
 
     /** @typedef {import('../../stores/directionStore.js').DirectionConfig} DirectionConfig */
-    /** @typedef {import('../../../wailsjs/go/models').tournoi.PhaseConfig} PhaseConfig */
+    /** @typedef {import('../../stores/directionStore').PhaseConfig} PhaseConfig */
     /** @typedef {import('../../../wailsjs/go/models').service.PhaseLock} PhaseLock */
     /** @typedef {import('../../../wailsjs/go/models').service.ConfigChange} ConfigChange */
     /**
@@ -117,7 +117,7 @@
     function addPhase() {
         if (!config) return;
         const last = config.phases[config.phases.length - 1];
-        config.phases = [...config.phases, /** @type {PhaseConfig} */ ({ kind: 'bracket', length: last?.length || 7 })];
+        config.phases = [...config.phases, { kind: 'bracket', length: last?.length || 7 }];
     }
 
     /** @param {number} i */
