@@ -7,6 +7,8 @@ import { writable } from 'svelte/store';
  *
  * @typedef {Object} DocumentImportState
  * @property {'idle'|'reading'|'review'|'importing'|'done'} phase
+ * @property {'verify'|'import'} step l'étape montrée une fois le document lu : la vérification, puis
+ *   l'import, qui a son écran à lui
  * @property {string} path
  * @property {string} releve
  * @property {any} summary
@@ -74,8 +76,37 @@ export function lowYield(summary) {
 /** Les compteurs de la planche, dans l'ordre où elle les montre. */
 export const SHEET_FILTERS = /** @type {const} */ (['to-verify', 'uncertain', 'complete', 'sure', 'verified', 'sampled', 'rejected']);
 
-/** Ce qui reste à traiter : ni sûr, ni jugé par une personne. */
-export const TO_TREAT = /** @type {SheetFilter[]} */ (['to-verify', 'uncertain', 'complete']);
+/**
+ * Ce qui reste à traiter : ni sûr, ni jugé par une personne. Une entrée de 15 + 15 pions lus
+ * sans doute (complete) n'en est pas : l'import la prend sur une case, avec les sûres.
+ */
+export const TO_TREAT = /** @type {SheetFilter[]} */ (['to-verify', 'uncertain']);
+
+/**
+ * Les filtres que la planche montre, chacun réunissant des compteurs ; ensemble, ils couvrent
+ * chaque compteur une fois, pour que toute entrée reste joignable par un filtre.
+ * @typedef {'to-verify'|'verified'|'unseen'|'rejected'} SheetGroup
+ * @type {Record<SheetGroup, SheetFilter[]>}
+ */
+export const SHEET_GROUPS = {
+    'to-verify': TO_TREAT,
+    verified: ['verified', 'sampled'],
+    unseen: ['sure', 'complete'],
+    rejected: ['rejected']
+};
+
+/**
+ * Le filtre dont les compteurs sont exactement ceux cochés ; '' pour aucun (toutes les entrées)
+ * ou pour un mélange qu'aucun filtre ne nomme.
+ * @param {SheetFilter[]} filters
+ * @returns {SheetGroup|''}
+ */
+export function groupOfFilters(filters) {
+    for (const [g, fs] of Object.entries(SHEET_GROUPS)) {
+        if (fs.length === filters.length && fs.every((f) => filters.includes(f))) return /** @type {SheetGroup} */ (g);
+    }
+    return '';
+}
 
 /**
  * Le compteur d'une entrée : un verdict l'emporte sur l'état lu ; une entrée à vérifier
@@ -131,11 +162,13 @@ export function sampleSize(n) {
 export function initialDocumentImport() {
     return {
         phase: 'idle',
+        step: 'verify',
         path: '',
         releve: '',
         summary: null,
         review: { items: [], refused: [], fallbackRanks: [] },
-        acceptComplete: false,
+        // Les sûres non vues s'importent par défaut : l'étape Import les montre sur une case.
+        acceptComplete: true,
         fallback: false,
         collection: '',
         result: null,

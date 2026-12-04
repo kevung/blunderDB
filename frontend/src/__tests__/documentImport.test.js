@@ -105,39 +105,48 @@ describe('the assistant, mounted', () => {
         await startDocumentImport();
         expect(get(activeModal)).toBe(MODAL.DOCUMENT_IMPORT);
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
-        expect(getByTestId('document-sheet-fields').textContent).toContain('cube, dice');
+        // The fields in doubt are outlined where they are edited.
+        expect(getByTestId('document-sheet-fields-cube').closest('label')?.classList.contains('doubt')).toBe(true);
+        expect(getByTestId('document-sheet-fields-die1').closest('label')?.classList.contains('doubt')).toBe(true);
+        expect(getByTestId('document-sheet-fields-turn').closest('label')?.classList.contains('doubt')).toBe(false);
         expect(db.SaveDocumentReleve).toHaveBeenCalledWith('/tmp/livre.pdf', '{"releve":1}');
-        // The sure entry imports now; the one Go refuses waits, counted beside the button.
+        // Import is a step of its own: the sure entry imports; the one Go refuses waits, counted.
+        expect(queryByTestId('document-import-run')).toBeNull();
+        await fireEvent.click(getByTestId('document-import-next'));
         expect(getByTestId('document-import-run').textContent).toContain('1');
         expect(getByTestId('document-import-refused').textContent).toContain('1');
         expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-fallback')).disabled).toBe(true);
         expect(get(importForegroundStore)).toBe(false);
+        await fireEvent.click(getByTestId('document-import-back'));
 
         await fireEvent.click(getByTestId('document-import-confirm'));
         await waitFor(() => expect(queryByTestId('document-import-confirm')).toBeNull());
         expect(db.ConfirmDocumentReleve).toHaveBeenCalledWith('{"releve":1}');
         expect(db.ConfirmDocumentReleve).toHaveBeenCalledTimes(1);
 
+        await fireEvent.click(getByTestId('document-import-next'));
         await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('document-import-fallback')).disabled).toBe(false));
         await fireEvent.click(getByTestId('document-import-fallback'));
         await waitFor(() => expect(getByTestId('document-import-run').textContent).toContain('2'));
-        expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', false, true);
+        expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', true, true);
 
         await fireEvent.click(getByTestId('document-import-complete'));
-        await waitFor(() => expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', true, true));
+        await waitFor(() => expect(db.ReviewDocumentReleve).toHaveBeenLastCalledWith('{"releve":2}', false, true));
 
-        // Each count of entries shows its entries in the sheet.
+        // Each count of entries goes back to the verification, on its entries.
         expect(getByTestId('document-import-show-fallback').textContent).toBe('1');
         await fireEvent.click(getByTestId('document-import-show-fallback'));
         await waitFor(() => expect(get(documentImportStore).selection).toEqual([2]));
         expect(get(documentImportStore).rank).toBe(2);
+        expect(get(documentImportStore).step).toBe('verify');
         await fireEvent.click(getByTestId('document-import-show-all'));
         await waitFor(() => expect(get(documentImportStore).selection).toEqual([]));
         expect(get(documentImportStore).filters).toEqual([]);
 
+        await fireEvent.click(getByTestId('document-import-next'));
         await fireEvent.click(getByTestId('document-import-run'));
         await waitFor(() => expect(getByTestId('document-import-done')).toBeTruthy());
-        expect(db.ImportDocumentReleve).toHaveBeenCalledWith('{"releve":2}', '', true, true, false, true);
+        expect(db.ImportDocumentReleve).toHaveBeenCalledWith('{"releve":2}', '', false, true, false, true);
         expect(get(importForegroundStore)).toBe(false);
     });
 
@@ -153,7 +162,7 @@ describe('the assistant, mounted', () => {
         await waitFor(() => expect(release).not.toBe(none));
         release('{"releve":1}');
         await started;
-        await waitFor(() => expect(getByTestId('document-import-run')).toBeTruthy());
+        await waitFor(() => expect(getByTestId('document-import-next')).toBeTruthy());
         expect(get(importForegroundStore)).toBe(false);
     });
 
@@ -176,7 +185,7 @@ describe('the assistant, mounted', () => {
         await started;
         await waitFor(() => expect(getByTestId('document-import-partial').textContent).toContain('1–5 / 14'));
         expect(getByTestId('document-sheet-partial').textContent).toContain('1–5 / 14');
-        expect(getByTestId('document-import-run')).toBeTruthy();
+        expect(getByTestId('document-import-next')).toBeTruthy();
         // Not kept beside the document: reopening it reads it whole.
         expect(db.SaveDocumentReleve).not.toHaveBeenCalled();
     });
@@ -224,7 +233,8 @@ describe('the assistant, mounted', () => {
         });
         const { getByTestId } = render(DocumentImportModal, { visible: true });
         await startDocumentImport();
-        await waitFor(() => expect(getByTestId('document-import-run')).toBeTruthy());
+        await waitFor(() => expect(getByTestId('document-import-next')).toBeTruthy());
+        await fireEvent.click(getByTestId('document-import-next'));
         await fireEvent.click(getByTestId('document-import-run'));
         await waitFor(() => expect(getByTestId('document-import-done')).toBeTruthy());
         expect(document.activeElement).toBe(getByTestId('document-import-close'));
@@ -262,7 +272,7 @@ describe('the verification sheet', () => {
     });
     afterEach(() => cleanup());
 
-    test('the thumbnail beside the board; V verifies and moves on; E corrects; the counters filter', async () => {
+    test('the thumbnail beside the board; V verifies and moves on; the filters group the counters', async () => {
         const { getByTestId, findByTestId } = render(DocumentImportModal, { visible: true });
         await startDocumentImport('/tmp/livre.pdf');
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
@@ -278,45 +288,26 @@ describe('the verification sheet', () => {
         // The entry has no rectangle: no thumbnail, the board alone.
         expect(getByTestId('document-sheet-noimage')).toBeTruthy();
 
-        await fireEvent.keyDown(box, { key: 'e' });
-        const input = /** @type {HTMLInputElement} */ (await findByTestId('document-sheet-xgid'));
-        await fireEvent.input(input, { target: { value: 'XGID=corrige' } });
-        await fireEvent.keyDown(input, { key: 'Enter' });
-        expect(db.VerifyDocumentEntry).toHaveBeenLastCalledWith('/tmp/livre.pdf', expect.any(String), 3, true, 'XGID=corrige');
-
-        // The counters add up: the sure entries join the list, Home goes to its first.
-        await fireEvent.click(getByTestId('document-sheet-filter-sure'));
+        // Each filter shows its entries: the sure ones not seen, Home goes to their first.
+        await fireEvent.click(getByTestId('document-sheet-filter-unseen'));
         await fireEvent.keyDown(box, { key: 'Home' });
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 2, Problem 1'));
-        expect(getByTestId('document-sheet-index').textContent).toBe('1 / 2 · p. 2');
+        expect(getByTestId('document-sheet-index').textContent).toBe('p. 2 · 1 / 1');
     });
 
-    test('the correction field opens on the entry XGID, prefixed once', async () => {
-        /** @type {any} */ (db.DocumentSheet).mockImplementationOnce(async (/** @type {string} */ r) => sheet(r).map((e) => ({ ...e, position: `XGID=${e.position}` })));
-        const { getByTestId, findByTestId } = render(DocumentImportModal, { visible: true });
+    test('the read position is edited in place: a field changed, Validate writes the correction', async () => {
+        const start = '-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10';
+        /** @type {any} */ (db.DocumentSheet).mockImplementationOnce(async (/** @type {string} */ r) => sheet(r).map((e) => ({ ...e, position: `XGID=${start}` })));
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
         await startDocumentImport('/tmp/livre.pdf');
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
-        await fireEvent.keyDown(getByTestId('document-sheet'), { key: 'e' });
-        expect(/** @type {HTMLInputElement} */ (await findByTestId('document-sheet-xgid')).value).toBe('XGID=p2');
-    });
-
-    test('typing in the XGID field is not rewritten by the board', async () => {
-        const pts = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
-        pts[6] = { checkers: 15, color: 0 };
-        pts[19] = { checkers: 15, color: 1 };
-        /** @type {any} */ (db.ParsePositionText).mockResolvedValue({
-            position: { board: { points: pts, bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [0, 0], score: [0, 0], player_on_roll: 0, decision_type: 0, has_jacoby: 0, has_beaver: 0 }
-        });
-        const { getByTestId, findByTestId } = render(DocumentImportModal, { visible: true });
-        await startDocumentImport('/tmp/livre.pdf');
-        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
-        await fireEvent.keyDown(getByTestId('document-sheet'), { key: 'e' });
-        const input = /** @type {HTMLInputElement} */ (await findByTestId('document-sheet-xgid'));
-        input.focus();
-        await fireEvent.input(input, { target: { value: 'XGID=-b----E-C---eE---b-d----B-:0:0:1:' } });
-        await new Promise((r) => setTimeout(r, 50));
-        expect(input.value).toBe('XGID=-b----E-C---eE---b-d----B-:0:0:1:');
-        /** @type {any} */ (db.ParsePositionText).mockResolvedValue({ position: null });
+        expect(getByTestId('document-sheet-totals').textContent).toContain('15 + 15');
+        expect(getByTestId('document-sheet-verify').textContent).toContain('Validate');
+        await fireEvent.change(getByTestId('document-sheet-fields-turn'), { target: { value: '-1' } });
+        await fireEvent.change(getByTestId('document-sheet-fields-die1'), { target: { value: '6' } });
+        await fireEvent.change(getByTestId('document-sheet-fields-die2'), { target: { value: '3' } });
+        await fireEvent.click(getByTestId('document-sheet-verify'));
+        await waitFor(() => expect(db.VerifyDocumentEntry).toHaveBeenLastCalledWith('/tmp/livre.pdf', '{"releve":1}', 2, true, 'XGID=-b----E-C---eE---c-e----B-:0:0:-1:63:0:0:0:0:10'));
     });
 
     test('the cause chips keep their place and the counters follow the verdicts', async () => {
@@ -386,7 +377,7 @@ describe('mass verdicts', () => {
             { rank: 3, verdict: '' },
             { rank: 4, verdict: '' }
         ]);
-        await waitFor(() => expect(getByTestId('document-sheet-filter-to-verify').textContent).toContain('2'));
+        await waitFor(() => expect(getByTestId('document-sheet-filter-to-verify').textContent).toContain('3'));
         // Escape empties the selection Ctrl+Z gave back, the assistant stays open.
         await fireEvent.keyDown(window, { key: 'Escape' });
         await waitFor(() => expect(() => getByTestId('document-sheet-selection')).toThrow());

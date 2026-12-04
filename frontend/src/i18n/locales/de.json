@@ -4084,7 +4084,22 @@
                 "top": "oben",
                 "centre": "mittig"
             },
-            "helpHeading": "Prüfbogen (Dokumentimport)"
+            "helpHeading": "Prüfbogen (Dokumentimport)",
+            "goToPage": "Zu S.",
+            "inBook": "Im Buch",
+            "readHint": "Gelesene Stellung · Klick: + Stein · Rechtsklick: − Stein",
+            "validate": "Bestätigen, mit Korrekturen",
+            "nextToVerify": "Nächste zu prüfen",
+            "advanceAfter": "Nach Bestätigen zur nächsten",
+            "checkers": "Steine {a} + {b}",
+            "firstDie": "Erster Würfel",
+            "secondDie": "Zweiter Würfel",
+            "turnBottom": "Unterer Spieler",
+            "turnTop": "Oberer Spieler",
+            "awayBottom": "Punkte, die dem unteren Spieler fehlen",
+            "awayTop": "Punkte, die dem oberen Spieler fehlen",
+            "unchanged": "unverändert",
+            "applyValidate": "Anwenden und bestätigen"
         },
         "runCount": "Importieren ({n})",
         "left": "Noch zu prüfen: {n}",
@@ -4095,6 +4110,82 @@
             "reading": "Dokument wird gelesen…",
             "finishing": "Relevé wird zusammengestellt…"
         },
-        "openCollection": "Open the collection"
+        "openCollection": "Open the collection",
+        "steps": {
+            "reading": "Lesen",
+            "verify": "Prüfung",
+            "import": "Import"
+        },
+        "subtitle": "{title} · {entries} Diagramme auf {pages} Seiten",
+        "toImport": "Weiter zum Import →",
+        "toVerify": "← Prüfung",
+        "runPositions": "{n} Positionen importieren",
+        "footer": "{verified} von {entries} geprüft · {left} zu prüfen",
+        "whenUnprinted": "Wenn das Diagramm es nicht angibt:",
+        "modify": "Ändern",
+        "itsRight": "Stimmt",
+        "ctx": {
+            "cubeCentred": "Würfel in der Mitte",
+            "cube": "Würfel {value} · {owner}",
+            "noDice": "Ohne Würfel",
+            "dice": "Würfel {a}-{b}",
+            "turnBottom": "Am Zug: unterer Spieler",
+            "turnTop": "Am Zug: oberer Spieler",
+            "money": "Money",
+            "score": "{bottom} away / {top} away",
+            "homeRight": "Unteres Heimfeld rechts",
+            "homeLeft": "Unteres Heimfeld links",
+            "assumed": "angenommen",
+            "confirmed": "bestätigt"
+        },
+        "group": {
+            "to-verify": "Zu prüfen",
+            "verified": "Geprüft",
+            "unseen": "Sicher, ungesehen",
+            "rejected": "Verworfen",
+            "all": "Alle"
+        },
+        "doubtOn": "Zweifel bei",
+        "view": {
+            "label": "Ansicht",
+            "one": "Einzeln",
+            "grid": "Raster",
+            "field": "Nach Feld"
+        },
+        "range": {
+            "title": "Kontext eines Seitenbereichs",
+            "pages": "Seiten",
+            "to": "bis",
+            "last": "Letzte Seite",
+            "apply": "Auf {n} Einträge anwenden",
+            "replay": "Korrektur wiederholen"
+        },
+        "band": {
+            "entry": "Eintrag",
+            "page": "Seite",
+            "read": "Gelesen",
+            "crop": "Diagramm aus seiner Seite",
+            "done": "{field}: {n} von {total} korrigiert · beim Tippen bestätigt",
+            "none": "Kein zweifelhafter Eintrag in diesem Feld."
+        },
+        "step": {
+            "title": "Welche Einträge importieren?",
+            "verified": "Von Ihnen geprüft",
+            "verifiedNote": "Immer importiert.",
+            "unseen": "Sicher, noch nicht gesehen",
+            "unseenNote": "15 + 15 Steine und Kontext zweifelsfrei gelesen.",
+            "fallback": "Steine sicher, Kontext nicht gelesen",
+            "fallbackNote": "Mit dem Standardkontext importiert; die Referenz nennt die zu prüfenden Felder.",
+            "left": "Noch zu prüfen",
+            "leftNote": "Nicht importiert.",
+            "leftLink": "{n} · prüfen",
+            "where": "Wohin?",
+            "collectionNew": "Neue Sammlung · in der Reihenfolge des Buchs, auch bei mehreren Importen",
+            "collectionKept": "Bestehende Sammlung, in Buchreihenfolge ergänzt",
+            "defaults": "Standardkontext",
+            "total": "Positionen in „{name}“ importiert",
+            "breakdown": "{verified} geprüft + {unseen} sicher",
+            "breakdownFallback": "+ {n} mit Standardkontext"
+        }
     }
 }

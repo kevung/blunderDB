@@ -4084,7 +4084,22 @@
                 "top": "ylhäällä",
                 "centre": "keskellä"
             },
-            "helpHeading": "Tarkistuslevy (asiakirjan tuonti)"
+            "helpHeading": "Tarkistuslevy (asiakirjan tuonti)",
+            "goToPage": "Siirry s.",
+            "inBook": "Kirjassa",
+            "readHint": "Luettu asema · napsautus: + nappula · oikea: − nappula",
+            "validate": "Hyväksy korjauksineen",
+            "nextToVerify": "Seuraava tarkistettava",
+            "advanceAfter": "Hyväksynnän jälkeen seuraavaan",
+            "checkers": "Nappulat {a} + {b}",
+            "firstDie": "Ensimmäinen noppa",
+            "secondDie": "Toinen noppa",
+            "turnBottom": "Alapelaaja",
+            "turnTop": "Yläpelaaja",
+            "awayBottom": "Alapelaajalta puuttuvat pisteet",
+            "awayTop": "Yläpelaajalta puuttuvat pisteet",
+            "unchanged": "ennallaan",
+            "applyValidate": "Käytä ja hyväksy"
         },
         "runCount": "Tuo ({n})",
         "left": "Tarkistettavana: {n}",
@@ -4095,6 +4110,82 @@
             "reading": "Luetaan asiakirjaa…",
             "finishing": "Kootaan Relevé-luetteloa…"
         },
-        "openCollection": "Open the collection"
+        "openCollection": "Open the collection",
+        "steps": {
+            "reading": "Luku",
+            "verify": "Tarkistus",
+            "import": "Tuonti"
+        },
+        "subtitle": "{title} · {entries} kaaviota {pages} sivulla",
+        "toImport": "Jatka tuontiin →",
+        "toVerify": "← Tarkistus",
+        "runPositions": "Tuo {n} asemaa",
+        "footer": "{verified}/{entries} tarkistettu · {left} tarkistamatta",
+        "whenUnprinted": "Kun kaavio ei sitä kerro:",
+        "modify": "Muuta",
+        "itsRight": "Pitää paikkansa",
+        "ctx": {
+            "cubeCentred": "Kuutio keskellä",
+            "cube": "Kuutio {value} · {owner}",
+            "noDice": "Ei nopparia",
+            "dice": "Nopat {a}-{b}",
+            "turnBottom": "Vuorossa: alapelaaja",
+            "turnTop": "Vuorossa: yläpelaaja",
+            "money": "Money",
+            "score": "{bottom} away / {top} away",
+            "homeRight": "Alakoti oikealla",
+            "homeLeft": "Alakoti vasemmalla",
+            "assumed": "oletettu",
+            "confirmed": "vahvistettu"
+        },
+        "group": {
+            "to-verify": "Tarkistettavat",
+            "verified": "Tarkistetut",
+            "unseen": "Varmat, katsomatta",
+            "rejected": "Hylätyt",
+            "all": "Kaikki"
+        },
+        "doubtOn": "Epävarma",
+        "view": {
+            "label": "Näkymä",
+            "one": "Yksi kerrallaan",
+            "grid": "Ruudukko",
+            "field": "Kentittäin"
+        },
+        "range": {
+            "title": "Sivuvälin tilanne",
+            "pages": "Sivut",
+            "to": "–",
+            "last": "Viimeinen sivu",
+            "apply": "Käytä {n} merkintään",
+            "replay": "Toista korjaus"
+        },
+        "band": {
+            "entry": "Merkintä",
+            "page": "Sivu",
+            "read": "Luettu",
+            "crop": "Kaavio rajattuna sivultaan",
+            "done": "{field}: {n}/{total} korjattu · hyväksytään kirjoitettaessa",
+            "none": "Ei epävarmoja merkintöjä tässä kentässä."
+        },
+        "step": {
+            "title": "Mitkä merkinnät tuodaan?",
+            "verified": "Itse tarkistamasi",
+            "verifiedNote": "Tuodaan aina.",
+            "unseen": "Varmat, ei vielä katsottu",
+            "unseenNote": "15 + 15 nappulaa ja tilanne luettu varmasti.",
+            "fallback": "Nappulat varmat, tilanne lukematta",
+            "fallbackNote": "Tuodaan oletustilanteella; viite nimeää tarkistettavat kentät.",
+            "left": "Vielä tarkistamatta",
+            "leftNote": "Ei tuoda.",
+            "leftLink": "{n} · tarkista",
+            "where": "Minne?",
+            "collectionNew": "Uusi kokoelma · kirjan järjestyksessä, vaikka tuotaisiin osissa",
+            "collectionKept": "Olemassa oleva kokoelma täydennetään kirjan järjestyksessä",
+            "defaults": "Oletustilanne",
+            "total": "asemaa tuodaan kokoelmaan ”{name}”",
+            "breakdown": "{verified} tarkistettua + {unseen} varmaa",
+            "breakdownFallback": "+ {n} oletustilanteella"
+        }
     }
 }

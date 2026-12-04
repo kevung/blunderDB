@@ -4,14 +4,13 @@
     // redessiné dans le même sens, ou la grille qui en compare plusieurs d'un coup. Chaque
     // verdict, seul ou en lot, est écrit dans le Relevé par Go (SetDocumentVerdicts).
     import { t } from '../i18n';
-    import { documentImportStore, sheetCategory, shownEntries, toTreat, sampleSize, SHEET_FILTERS } from '../stores/documentImportStore.js';
+    import { documentImportStore, sheetCategory, shownEntries, toTreat, sampleSize, SHEET_GROUPS, groupOfFilters } from '../stores/documentImportStore.js';
     import {
         verifyEntry,
         setVerdicts,
         undoSheet,
         correctEntry,
         replayFamily,
-        toggleSheetFilter,
         setSheetFilters,
         toggleSheetCause,
         moveSheet,
@@ -21,9 +20,9 @@
         showSheetEntry,
         setSheetSelection,
         setSheetAdvance,
+        setContext,
         drawSample,
         diagramImage,
-        positionOfXGID,
         startAdding,
         clearEditRank
     } from '../services/documentImportService.js';
@@ -31,12 +30,13 @@
     // Position de départ (plateau XGID) et contexte money sans dés, bas au trait, videau centré.
     const STARTING_BOARD = '-b----E-C---eE---c-e----B-';
     const DEFAULT_CONTEXT = '0:0:1:00:0:0:0:0:10';
-    import { renderPositionSVG } from '../services/diagramService.js';
     import { modifierSelect } from '../utils/multiSelect.js';
     import { isBareLetter, isLetter } from '../utils/keys.js';
     import { closeOnEscape } from '../services/escapeService.js';
     import PositionEditor from './PositionEditor.svelte';
     import DocumentSheetCell from './DocumentSheetCell.svelte';
+    import DocumentContextFields from './DocumentContextFields.svelte';
+    import { parseContext, patchXgid, checkerTotals } from '../utils/xgidContext.js';
 
     /** @typedef {import('../stores/documentImportStore.js').SheetEntry} SheetEntry */
     /** @typedef {import('../stores/documentImportStore.js').Verdict} Verdict */
@@ -46,12 +46,19 @@
     let { fieldLabel, busy = false } = $props();
 
     const s = $derived($documentImportStore);
+    // Chaque filtre compte les entrées de ses compteurs (SHEET_GROUPS).
+    const GROUPS = /** @type {(keyof typeof SHEET_GROUPS)[]} */ (['to-verify', 'verified', 'unseen', 'rejected']);
     const counts = $derived.by(() => {
         /** @type {Record<string, number>} */
-        const c = Object.fromEntries(SHEET_FILTERS.map((f) => [f, 0]));
-        for (const e of s.sheet) c[sheetCategory(e)]++;
+        const c = Object.fromEntries(GROUPS.map((g) => [g, 0]));
+        for (const e of s.sheet) {
+            const k = sheetCategory(e);
+            const g = GROUPS.find((x) => SHEET_GROUPS[x].includes(k));
+            if (g) c[g]++;
+        }
         return c;
     });
+    const activeGroup = $derived(groupOfFilters(s.filters));
     // Les causes de doute de ce qui reste à traiter, chacune avec son compte.
     // L'ordre est fixe et une puce reste à sa place quand son compte tombe à 0 : un clic fait de
     // mémoire vise toujours la même.
@@ -126,11 +133,11 @@
         }
     });
 
-    let editing = $state(false);
-    let draft = $state('');
     let image = $state('');
-    let svg = $state('');
-    let input = $state(/** @type {HTMLInputElement|undefined} */ (undefined));
+    // La vue : une entrée à la fois (la grille en est une variante), ou un champ sur toutes ses
+    // entrées douteuses.
+    /** @type {'one'|'field'} */
+    let view = $state('one');
     /** @type {number|null} */
     let anchor = null;
 
@@ -211,76 +218,62 @@
     // Échap annule la correction, quitte la grille ou vide la sélection, et rien d'autre : sans
     // ces entrées, il atteindrait Modal.svelte et fermerait l'assistant.
     $effect(() => {
-        if (editing) return closeOnEscape(stopEdit);
-    });
-    $effect(() => {
         if (grid) return closeOnEscape(closeGrid);
     });
     $effect(() => {
-        if (s.selection.length > 0 && !editing && !grid) return closeOnEscape(() => setSheetSelection([]));
+        if (s.selection.length > 0 && !grid) return closeOnEscape(() => setSheetSelection([]));
     });
 
-    // Le champ ou le plateau qui avait le focus disparaît avec la correction : la planche le
-    // reprend, pour que ses touches et l'Échap de la modale lui parviennent encore.
     let box = $state(/** @type {HTMLElement|undefined} */ (undefined));
-    function stopEdit() {
-        editing = false;
-        queueMicrotask(() => box?.focus());
-    }
 
     /** @param {string} xgid */
     const withPrefix = (xgid) => (/^XGID=/i.test(xgid) ? xgid : `XGID=${xgid}`);
+    /** @param {string} xgid */
+    const bare = (xgid) => xgid.replace(/^XGID=/i, '');
 
-    // Pendant la frappe dans le champ, le plateau le suit sans le réécrire : il ne renvoie son XGID
-    // que pour un geste au plateau.
+    // La position lue, éditable en place : le brouillon part de la lecture (ou, sans position, de
+    // la position de départ sous le contexte par défaut) et se réécrit à chaque geste ou champ.
+    const base = $derived(entry ? withPrefix(entry.position || `${STARTING_BOARD}:${defaultsContext}`) : '');
+    let draft = $derived(base);
+    const dirty = $derived(!!entry && (!entry.position || bare(draft) !== bare(base)));
+    const draftContext = $derived(parseContext(draft));
+    const draftPatch = $derived(
+        draftContext
+            ? {
+                  dice: draftContext.dice,
+                  cube: `${draftContext.cube}:${draftContext.owner}`,
+                  turn: String(draftContext.turn),
+                  score: `${draftContext.bottom}:${draftContext.top}:${draftContext.crawford}:${draftContext.length}`
+              }
+            : {}
+    );
+    const totals = $derived(checkerTotals(draft));
+
+    // Une entrée ajoutée sans position s'ouvre déjà éditable : la demande est simplement consommée.
+    $effect(() => {
+        if (s.editRank && s.editRank === s.rank) clearEditRank();
+    });
+
     /** @param {string} xgid */
     function boardEdited(xgid) {
-        if (input && document.activeElement === input) return;
         draft = withPrefix(xgid);
     }
 
-    $effect(() => {
-        if (editing) return;
-        const xgid = entry?.position ?? '';
-        const side = orientation;
-        let live = true;
-        positionOfXGID(xgid).then((pos) => {
-            if (!live) return;
-            svg = pos ? renderPositionSVG(pos, { width: 360, height: 263, orientation: side }) : '';
-        });
-        return () => {
-            live = false;
-        };
-    });
-
-    // Changer d'entrée abandonne une correction non écrite ; une erreur rendue par Go, non.
-    let shownRank = 0;
-    $effect(() => {
-        const r = s.rank;
-        if (r !== shownRank) {
-            shownRank = r;
-            editing = false;
-        }
-        if (s.editRank && s.editRank === r && entry?.rank === r) {
-            clearEditRank();
-            startEdit();
-        }
-    });
-
-    function startEdit() {
-        if (!entry) return;
-        draft = withPrefix(entry.position || `${STARTING_BOARD}:${defaultsContext}`);
-        editing = true;
-        queueMicrotask(() => input?.focus());
+    /** @param {{dice?: string, cube?: string, turn?: string, score?: string}} p */
+    function fieldsEdited(p) {
+        draft = patchXgid(draft, p);
     }
 
-    async function writeCorrection() {
+    // Valider enregistre la lecture telle qu'elle est montrée : corrigée, elle passe par la
+    // correction (et sa règle de rejeu) ; sinon, c'est un verdict.
+    async function validate() {
         if (!entry) return;
-        if (await correctEntry(entry.rank, draft)) stopEdit();
+        if (dirty) await correctEntry(entry.rank, draft);
+        else verifyEntry(entry.rank, !entry.verified);
     }
 
     function toggle() {
-        if (entry) verifyEntry(entry.rank, !entry.verified);
+        validate();
     }
 
     function toggleReject() {
@@ -421,19 +414,16 @@
 
     /** @param {KeyboardEvent} event */
     export function handleKey(event) {
-        if (busy || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+        if (busy || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
         const mod = (event.ctrlKey || event.metaKey) && !event.altKey;
         const many = s.selection.length > 1;
         let done = true;
         if (mod && isLetter(event, 'z')) undoSheet();
-        else if (mod && isLetter(event, 'a') && !grid && !editing) selectAll();
+        else if (mod && isLetter(event, 'a') && !grid) selectAll();
         else if (grid) done = gridKey(event);
-        else if (editing && event.key === 'Enter') writeCorrection();
-        else if (editing && isBareLetter(event, 'e')) input?.focus();
         else if (isBareLetter(event, 'v') || event.key === ' ') many ? judgeSelection('verified') : toggle();
         else if (isBareLetter(event, 'r')) many ? judgeSelection('rejected') : toggleReject();
         else if (isBareLetter(event, 'u')) many ? judgeSelection('') : withdraw();
-        else if (isBareLetter(event, 'e')) startEdit();
         else if (isBareLetter(event, 'n')) moveToTreat();
         else if (isBareLetter(event, 'f') && s.replay?.changes.length) replayFamily();
         else if (isBareLetter(event, 'g')) openGrid();
@@ -449,14 +439,6 @@
         }
     }
 
-    /** @param {KeyboardEvent} event */
-    function inputKey(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            writeCorrection();
-        }
-    }
-
     /** @param {KeyboardEvent & {currentTarget: HTMLInputElement}} event */
     function pageKey(event) {
         if (event.key !== 'Enter') return;
@@ -465,6 +447,79 @@
         if (Number.isInteger(n) && n > 0) jumpToPage(n);
         event.currentTarget.value = '';
         box?.focus();
+    }
+    // La barre de masse : des champs « inchangés » posés sur la sélection, qui est validée.
+    /** @type {{dice?: string, cube?: string, turn?: string, score?: string}} */
+    let massPatch = $state({});
+    const massEmpty = $derived(!massPatch.dice && !massPatch.cube && !massPatch.turn && !massPatch.score);
+    async function applySelection() {
+        if (massEmpty) judgeSelection('verified');
+        else if (await setContext({ ranks: [...s.selection], patch: $state.snapshot(massPatch), verified: true })) massPatch = {};
+    }
+
+    // La vue Par champ : les entrées douteuses sur un champ, figées à l'ouverture pour que la ligne
+    // validée à la saisie reste montrée, cochée.
+    const BAND_FIELDS = ['dice', 'cube', 'turn', 'score'];
+    let bandField = $state('dice');
+    /** @type {number[]} */
+    let bandRanks = $state([]);
+    const bandCounts = $derived(Object.fromEntries(BAND_FIELDS.map((f) => [f, s.sheet.filter((e) => toTreat(e) && doubtsOf(e).includes(f)).length])));
+    const bandRows = $derived.by(() => {
+        const by = new Map(s.sheet.map((e) => [e.rank, e]));
+        return /** @type {SheetEntry[]} */ (bandRanks.map((r) => by.get(r)).filter(Boolean));
+    });
+    /** @param {string} f */
+    function openBand(f) {
+        view = 'field';
+        grid = null;
+        bandField = f;
+        bandRanks = s.sheet.filter((e) => toTreat(e) && e.position && doubtsOf(e).includes(f)).map((e) => e.rank);
+        if (rangeFrom === 0) {
+            rangeFrom = s.sheet[0]?.page ?? 1;
+            rangeTo = lastPage;
+        }
+    }
+    /** @param {SheetEntry} e */
+    function patchOf(e) {
+        const c = parseContext(e.position);
+        if (!c) return {};
+        return { dice: c.dice, cube: `${c.cube}:${c.owner}`, turn: String(c.turn), score: `${c.bottom}:${c.top}:${c.crawford}:${c.length}` };
+    }
+    /**
+     * Une saisie complète dans la bande valide l'entrée avec son champ corrigé.
+     * @param {SheetEntry} e
+     * @param {{dice?: string, cube?: string, turn?: string, score?: string}} p
+     */
+    function bandEdited(e, p) {
+        const f = /** @type {'dice'|'cube'|'turn'|'score'} */ (bandField);
+        if (!p[f]) return;
+        setContext({ ranks: [e.rank], patch: { [f]: p[f] }, verified: true });
+    }
+    /** @type {Record<string, string>} */
+    let crops = $state({});
+    $effect(() => {
+        for (const e of bandRows) {
+            if (crops[e.rank] !== undefined) continue;
+            crops[e.rank] = '';
+            diagramImage(e).then((url) => (crops[e.rank] = url));
+        }
+    });
+
+    // Le contexte d'une plage de pages : corrige la lecture des entrées non jugées, qui restent à vérifier.
+    let rangeFrom = $state(0);
+    let rangeTo = $state(0);
+    /** @type {{dice?: string, cube?: string, turn?: string, score?: string}} */
+    let rangePatch = $state({});
+    const rangeCount = $derived(s.sheet.filter((e) => e.page >= rangeFrom && e.page <= rangeTo && e.position && !e.verified && !e.sampled && !e.rejected).length);
+    async function applyRange() {
+        if (await setContext({ pages: [rangeFrom, rangeTo], patch: $state.snapshot(rangePatch), verified: false })) rangePatch = {};
+    }
+
+    /** « Modifier » le contexte par défaut : la plage couvre tout le document. */
+    export function openRange() {
+        rangeFrom = s.sheet[0]?.page ?? 1;
+        rangeTo = lastPage;
+        openBand(BAND_FIELDS.find((f) => bandCounts[f] > 0) ?? 'dice');
     }
 </script>
 
@@ -476,30 +531,28 @@
                 >⏸ {$t('documentImport.partial', { pages: s.summary.partial.pages, of: s.summary.partial.of })}</span
             >
         {/if}
+        {#each GROUPS as g (g)}
+            <button
+                type="button"
+                class="sheet-filter"
+                class:active={activeGroup === g}
+                aria-pressed={activeGroup === g}
+                data-testid="document-sheet-filter-{g}"
+                disabled={counts[g] === 0 && activeGroup !== g}
+                onclick={() => setSheetFilters([...SHEET_GROUPS[g]])}>{$t(`documentImport.group.${g}`)} {counts[g]}</button
+            >
+        {/each}
         <button
             type="button"
             class="sheet-filter"
             class:active={s.filters.length === 0}
             aria-pressed={s.filters.length === 0}
             data-testid="document-sheet-filter-all"
-            onclick={() => setSheetFilters([])}>{$t('documentImport.sheet.all')} {s.sheet.length}</button
+            onclick={() => setSheetFilters([])}>{$t('documentImport.group.all')} {s.sheet.length}</button
         >
-        {#each SHEET_FILTERS as f (f)}
-            {#if counts[f] > 0 || f === 'to-verify' || f === 'verified'}
-                <button
-                    type="button"
-                    class="sheet-filter"
-                    class:active={s.filters.includes(f)}
-                    aria-pressed={s.filters.includes(f)}
-                    data-testid="document-sheet-filter-{f}"
-                    disabled={counts[f] === 0}
-                    onclick={() => toggleSheetFilter(f)}><span class="dot {f}" aria-hidden="true"></span>{filterLabel(f)} {counts[f]}</button
-                >
-            {/if}
-        {/each}
-    </div>
-    {#if causes.length > 0}
-        <div class="sheet-filters" role="group">
+        {#if causes.length > 0}
+            <span class="sheet-sep" aria-hidden="true"></span>
+            <span class="sheet-muted">{$t('documentImport.doubtOn')}</span>
             {#each causes as [c, n] (c)}
                 <button
                     type="button"
@@ -511,10 +564,10 @@
                     onclick={() => toggleSheetCause(c)}>{fieldLabel(c)} {n}</button
                 >
             {/each}
-        </div>
-    {/if}
+        {/if}
+    </div>
     <div class="sheet-body">
-        <div class="sheet-list" class:hidden={!!grid} data-testid="document-sheet-list">
+        <div class="sheet-list" class:hidden={!!grid || view === 'field'} data-testid="document-sheet-list">
             {#each pages as g (g.page)}
                 <div class="sheet-page">
                     <span class="sheet-page-no" class:sheet-page-empty={g.entries.length === 0} data-testid="document-sheet-page-{g.page}"
@@ -537,28 +590,39 @@
         </div>
         <div class="sheet-main">
             <div class="sheet-nav">
-                <button type="button" data-testid="document-sheet-prev" disabled={index <= 0} onclick={() => moveSheet(-1)} title="K">‹</button>
-                {#if entry}
-                    <strong data-testid="document-sheet-reference">{entry.reference}</strong>
-                    <span class="sheet-index" data-testid="document-sheet-index">{index + 1} / {shown.length} · p. {entry.page}</span>
+                <span class="sheet-views" role="group" aria-label={$t('documentImport.view.label')}>
+                    <button type="button" aria-pressed={view === 'one' && !grid} data-testid="document-sheet-view-one" onclick={() => ((view = 'one'), closeGrid())}
+                        >{$t('documentImport.view.one')}</button
+                    >
+                    <button type="button" aria-pressed={!!grid} data-testid="document-sheet-grid-open" disabled={shown.length === 0} onclick={() => ((view = 'one'), openGrid())}
+                        >{$t('documentImport.view.grid')} <kbd>G</kbd></button
+                    >
+                    <button type="button" aria-pressed={view === 'field'} data-testid="document-sheet-view-field" onclick={() => openBand(bandField)}>{$t('documentImport.view.field')}</button>
+                </span>
+                {#if view === 'one'}
+                    <button type="button" data-testid="document-sheet-prev" disabled={index <= 0} onclick={() => moveSheet(-1)} title="K" aria-label="‹">‹</button>
+                    {#if entry}
+                        <strong data-testid="document-sheet-reference">{entry.reference}</strong>
+                        <span class="sheet-index" data-testid="document-sheet-index">p. {entry.page} · {index + 1} / {shown.length}</span>
+                    {/if}
+                    <button type="button" data-testid="document-sheet-next" disabled={index >= shown.length - 1} onclick={() => moveSheet(1)} title="J" aria-label="›">›</button>
+                    <span class="sheet-grow"></span>
+                    <label class="sheet-jump">
+                        {$t('documentImport.sheet.goToPage')}
+                        <input type="number" min="1" max={lastPage} data-testid="document-sheet-page" onkeydown={pageKey} />
+                    </label>
+                    <button type="button" data-testid="document-sheet-sample-open" disabled={busy || family.length === 0} onclick={openSample}
+                        >{$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })} <kbd>S</kbd></button
+                    >
                 {/if}
-                <button type="button" data-testid="document-sheet-next" disabled={index >= shown.length - 1} onclick={() => moveSheet(1)} title="J">›</button>
-                <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}>{$t('documentImport.sheet.next')} <kbd>N</kbd></button>
-                <label class="sheet-jump">
-                    p.
-                    <input type="number" min="1" max={lastPage} data-testid="document-sheet-page" onkeydown={pageKey} />
-                </label>
-                <label>
-                    <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
-                    {$t('documentImport.sheet.advance')}
-                </label>
             </div>
-            {#if s.selection.length > 1 || s.undo || s.replay}
-                <div class="sheet-bar" data-testid="document-sheet-mass">
+            {#if view === 'one' && (s.selection.length > 1 || s.undo || s.replay)}
+                <div class="sheet-bar sheet-mass" data-testid="document-sheet-mass">
                     {#if s.selection.length > 1}
-                        <span data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: s.selection.length })}</span>
-                        <button type="button" data-testid="document-sheet-mass-verify" disabled={busy} onclick={() => judgeSelection('verified')}
-                            >{$t('documentImport.sheet.verify')} <kbd>V</kbd></button
+                        <strong data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: s.selection.length })}</strong>
+                        <DocumentContextFields patch={massPatch} unchanged testid="document-sheet-mass-fields" disabled={busy} onchange={(p) => (massPatch = p)} />
+                        <button type="button" class="primary" data-testid="document-sheet-mass-verify" disabled={busy} onclick={applySelection}
+                            >{massEmpty ? $t('documentImport.sheet.verify') : $t('documentImport.sheet.applyValidate')} <kbd>V</kbd></button
                         >
                         <button type="button" data-testid="document-sheet-mass-unverify" disabled={busy} onclick={() => judgeSelection('')}>{$t('documentImport.sheet.withdraw')} <kbd>U</kbd></button>
                         <button type="button" data-testid="document-sheet-mass-reject" disabled={busy} onclick={() => judgeSelection('rejected')}
@@ -566,17 +630,7 @@
                         >
                     {/if}
                     {#if s.replay}
-                        <button type="button" data-testid="document-sheet-replay" disabled={busy || s.replay.changes.length === 0} onclick={() => replayFamily()}
-                            >{$t('documentImport.sheet.replay', { rule: replayRules, n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
-                        >
-                        {#if s.replay.unread > 0}<span data-testid="document-sheet-replay-unread">{$t('documentImport.sheet.replayUnread', { n: s.replay.unread })}</span>{/if}
-                        {#if s.replay.judged > 0}<span data-testid="document-sheet-replay-judged">{$t('documentImport.sheet.replayJudged', { n: s.replay.judged })}</span>{/if}
-                        <button type="button" class="sheet-link" data-testid="document-sheet-replay-source" onclick={() => s.replay && showSheetEntry(s.replay.rank)}
-                            >{$t('documentImport.sheet.replayFrom', { page: pageOf.get(s.replay.rank) ?? '?' })}</button
-                        >
-                        {#each replayPages as p (p.page)}
-                            <button type="button" class="sheet-link" data-testid="document-sheet-replay-page-{p.page}" onclick={() => showSheetEntry(p.rank)}>p. {p.page}</button>
-                        {/each}
+                        {@render replayBar()}
                     {/if}
                     {#if s.undo}
                         <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
@@ -585,7 +639,74 @@
                     {/if}
                 </div>
             {/if}
-            {#if grid}
+            {#if view === 'field'}
+                <div class="sheet-band" data-testid="document-sheet-band">
+                    <div class="sheet-band-main">
+                        <div class="sheet-bar" role="group" aria-label={$t('documentImport.field.context')}>
+                            {#each BAND_FIELDS as f (f)}
+                                <button
+                                    type="button"
+                                    class="sheet-filter"
+                                    class:active={bandField === f}
+                                    aria-pressed={bandField === f}
+                                    data-testid="document-sheet-band-{f}"
+                                    onclick={() => openBand(f)}>{fieldLabel(f)} {bandCounts[f]}</button
+                                >
+                            {/each}
+                        </div>
+                        <div class="sheet-band-rows">
+                            {#each bandRows as e (e.rank)}
+                                <div class="sheet-band-row" class:done={e.verified} data-testid="document-sheet-band-row-{e.rank}">
+                                    <button type="button" class="sheet-link" onclick={() => ((view = 'one'), showSheetEntry(e.rank))}>{e.reference}</button>
+                                    <span class="sheet-muted">p. {e.page}</span>
+                                    <span class="sheet-crop" title={$t('documentImport.band.crop')}
+                                        >{#if crops[e.rank]}<img src={crops[e.rank]} alt={e.reference} />{/if}</span
+                                    >
+                                    <span class="sheet-band-fields">
+                                        <DocumentContextFields
+                                            patch={patchOf(e)}
+                                            only={bandField}
+                                            doubts={e.verified ? [] : [bandField]}
+                                            testid="document-sheet-band-fields-{e.rank}"
+                                            disabled={busy}
+                                            onchange={(p) => bandEdited(e, p)}
+                                        />
+                                    </span>
+                                    <span class="sheet-ok" aria-hidden="true">{e.verified ? '✓' : ''}</span>
+                                </div>
+                            {:else}
+                                <p class="sheet-muted">{$t('documentImport.band.none')}</p>
+                            {/each}
+                        </div>
+                        <p class="sheet-line sheet-muted" data-testid="document-sheet-band-done">
+                            {$t('documentImport.band.done', { field: fieldLabel(bandField), n: bandRows.filter((e) => e.verified).length, total: bandRows.length })}
+                        </p>
+                    </div>
+                    <aside class="sheet-aside" data-testid="document-sheet-range">
+                        <strong>{$t('documentImport.range.title')}</strong>
+                        <span class="sheet-range-pages">
+                            <label>{$t('documentImport.range.pages')} <input type="number" min="1" max={lastPage} data-testid="document-sheet-range-from" bind:value={rangeFrom} /></label>
+                            {$t('documentImport.range.to')}
+                            <input type="number" min="1" max={lastPage} aria-label={$t('documentImport.range.last')} data-testid="document-sheet-range-to" bind:value={rangeTo} />
+                        </span>
+                        <span class="sheet-range-fields">
+                            <DocumentContextFields patch={rangePatch} unchanged testid="document-sheet-range-fields" disabled={busy} onchange={(p) => (rangePatch = p)} />
+                        </span>
+                        <button
+                            type="button"
+                            class="primary"
+                            data-testid="document-sheet-range-apply"
+                            disabled={busy || rangeCount === 0 || (!rangePatch.dice && !rangePatch.cube && !rangePatch.turn && !rangePatch.score)}
+                            onclick={applyRange}>{$t('documentImport.range.apply', { n: rangeCount })}</button
+                        >
+                        {#if s.replay}
+                            <hr />
+                            <strong>{$t('documentImport.range.replay')}</strong>
+                            {@render replayBar()}
+                        {/if}
+                    </aside>
+                </div>
+            {:else if grid}
                 <div class="sheet-bar">
                     {#if grid.sample}
                         <strong data-testid="document-sheet-sample">{$t('documentImport.sheet.sampleOf', { k: grid.ranks.length, n: grid.sample.length })}</strong>
@@ -616,69 +737,83 @@
             {:else if entry}
                 <div class="sheet-boards">
                     <figure class="sheet-origin">
+                        <figcaption>{$t('documentImport.sheet.inBook')}</figcaption>
                         {#if image}
                             <img src={image} alt={entry.reference} data-testid="document-sheet-image" />
                         {:else}
                             <div class="sheet-noimage" data-testid="document-sheet-noimage">—</div>
                         {/if}
                     </figure>
-                    {#if editing}
-                        <figure class="sheet-read editing" data-testid="document-sheet-editor">
-                            <PositionEditor xgid={draft} {orientation} label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
-                        </figure>
-                    {:else}
-                        <figure class="sheet-read" class:doubt={doubtsOf(entry).length > 0 && toTreat(entry)} class:rejected={entry.rejected} data-testid="document-sheet-board">
-                            <!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG rendu par diagramService depuis une position, sans texte venu du document -->
-                            {#if svg}{@html svg}{:else}<div class="sheet-noimage">?</div>{/if}
-                        </figure>
-                    {/if}
+                    <figure class="sheet-read" class:doubt={doubtsOf(entry).length > 0 && toTreat(entry)} class:dirty class:rejected={entry.rejected} data-testid="document-sheet-board">
+                        <figcaption>{$t('documentImport.sheet.readHint')}</figcaption>
+                        <div class="sheet-editor" data-testid="document-sheet-editor">
+                            {#key entry.rank}
+                                <PositionEditor xgid={draft} {orientation} counting label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
+                            {/key}
+                        </div>
+                    </figure>
                 </div>
-                <p class="sheet-line" data-testid="document-sheet-state">
-                    <span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}
+                <div class="sheet-bar sheet-fields" data-testid="document-sheet-state">
+                    <span class="sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</span>
                     {#if replayedFrom(entry)}
                         {@const from = replayedFrom(entry)}
                         <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}
                             >↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}</button
                         >
                     {/if}
-                </p>
-                {#if doubtsOf(entry).length > 0}
-                    <p class="sheet-line" data-testid="document-sheet-fields">
-                        {#each doubtsOf(entry) as f, i (f)}<mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>{i <
-                            doubtsOf(entry).length - 1
-                                ? ', '
-                                : ''}{/each}
-                    </p>
-                {/if}
-                {#if editing}
-                    <input class="sheet-xgid" type="text" data-testid="document-sheet-xgid" bind:this={input} bind:value={draft} onkeydown={inputKey} spellcheck="false" />
-                {/if}
-                <div class="sheet-bar">
-                    <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy || !entry.position} onclick={toggle}>
-                        {entry.verified ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.verify')} <kbd>V</kbd>
-                    </button>
-                    {#if editing}
-                        <button type="button" data-testid="document-sheet-write" disabled={busy} onclick={writeCorrection}>{$t('documentImport.sheet.write')} <kbd>↵</kbd></button>
-                        <button type="button" data-testid="document-sheet-cancel-edit" onclick={stopEdit}>{$t('common.cancel')} <kbd>Esc</kbd></button>
-                    {:else}
-                        <button type="button" data-testid="document-sheet-edit" disabled={busy} onclick={startEdit}>{$t('documentImport.sheet.edit')} <kbd>E</kbd></button>
-                        <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
-                            >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
+                    <DocumentContextFields
+                        patch={draftPatch}
+                        doubts={toTreat(entry) ? doubtsOf(entry) : []}
+                        reasons={entry.reasons ?? {}}
+                        testid="document-sheet-fields"
+                        disabled={busy}
+                        onchange={fieldsEdited}
+                    />
+                    {#if totals}
+                        <span class="sheet-totals" class:ok={totals[0] === 15 && totals[1] === 15} data-testid="document-sheet-totals"
+                            >{$t('documentImport.sheet.checkers', { a: totals[0], b: totals[1] })}{totals[0] === 15 && totals[1] === 15 ? ' ✓' : ''}</span
                         >
                     {/if}
+                    {#each doubtsOf(entry).filter((f) => !['dice', 'cube', 'turn', 'score'].includes(f)) as f (f)}
+                        <mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>
+                    {/each}
                 </div>
-            {/if}
-            {#if !grid}
                 <div class="sheet-bar">
-                    <button type="button" data-testid="document-sheet-grid-open" disabled={shown.length === 0} onclick={openGrid}>{$t('documentImport.sheet.grid')} <kbd>G</kbd></button>
-                    <button type="button" data-testid="document-sheet-sample-open" disabled={busy || family.length === 0} onclick={openSample}
-                        >{$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })} <kbd>S</kbd></button
+                    <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy} onclick={validate}>
+                        {entry.verified && !dirty ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.validate')} <kbd>V</kbd>
+                    </button>
+                    <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
+                        >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
                     >
+                    <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}
+                        >{$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd></button
+                    >
+                    <span class="sheet-grow"></span>
+                    <label>
+                        <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
+                        {$t('documentImport.sheet.advanceAfter')}
+                    </label>
                 </div>
             {/if}
         </div>
     </div>
 </section>
+
+{#snippet replayBar()}
+    {#if s.replay}
+        <button type="button" data-testid="document-sheet-replay" disabled={busy || s.replay.changes.length === 0} onclick={() => replayFamily()}
+            >{$t('documentImport.sheet.replay', { rule: replayRules, n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
+        >
+        {#if s.replay.unread > 0}<span data-testid="document-sheet-replay-unread">{$t('documentImport.sheet.replayUnread', { n: s.replay.unread })}</span>{/if}
+        {#if s.replay.judged > 0}<span data-testid="document-sheet-replay-judged">{$t('documentImport.sheet.replayJudged', { n: s.replay.judged })}</span>{/if}
+        <button type="button" class="sheet-link" data-testid="document-sheet-replay-source" onclick={() => s.replay && showSheetEntry(s.replay.rank)}
+            >{$t('documentImport.sheet.replayFrom', { page: pageOf.get(s.replay.rank) ?? '?' })}</button
+        >
+        {#each replayPages as p (p.page)}
+            <button type="button" class="sheet-link" data-testid="document-sheet-replay-page-{p.page}" onclick={() => showSheetEntry(p.rank)}>p. {p.page}</button>
+        {/each}
+    {/if}
+{/snippet}
 
 <style>
     .sheet {
@@ -783,61 +918,160 @@
         overflow-y: auto;
         align-content: start;
     }
-    /* The two boards stay side by side and shrink to the height left. */
+    /* The book and the reading stay side by side, two equal columns that shrink to the height
+       left; each drawing keeps its ratio inside its column (container units). */
     .sheet-boards {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: var(--space-2);
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3, 12px);
         flex: 1;
         min-height: 0;
     }
     .sheet-boards figure {
         margin: 0;
-        flex: 1 1 0;
         min-width: 0;
         min-height: 0;
-        max-width: 560px;
-    }
-    .sheet-origin {
         display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    figcaption {
+        font-size: var(--font-size-small);
+        font-weight: 600;
+        color: var(--color-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .sheet-origin img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        object-position: left top;
-        display: block;
+        flex: 1;
         min-height: 0;
+        width: 100%;
+        object-fit: contain;
+        object-position: center top;
+        display: block;
     }
-    .sheet-read {
+    .sheet-editor {
+        flex: 1;
+        min-height: 0;
+        container-type: size;
+        overflow: hidden;
         border: 2px solid transparent;
+        border-radius: 6px;
+        box-sizing: border-box;
     }
-    .sheet-read.editing {
-        border-color: var(--color-text);
+    .sheet-read.doubt .sheet-editor {
+        border-color: var(--color-warning, var(--color-danger));
     }
-    .sheet-read.doubt {
-        border-color: var(--color-danger);
+    .sheet-read.dirty .sheet-editor {
+        border-color: var(--color-primary);
     }
     .sheet-read.rejected {
         opacity: 0.35;
     }
-    /* The board is sized by its figure (container units): the drawing keeps its ratio and
-       takes the width or the height left, whichever is smaller. */
-    .sheet-read {
-        box-sizing: border-box;
-        container-type: size;
-        overflow: hidden;
-    }
-    .sheet-read :global(svg) {
-        width: min(100cqw, 100cqh * 360 / 263);
+    /* The editor's counts sit under its drawing. */
+    .sheet-editor :global(svg) {
+        width: min(100cqw, (100cqh - 1.8em) * 360 / 263);
         height: auto;
         aspect-ratio: 360 / 263;
         display: block;
     }
-    /* The editor's counts sit under its drawing. */
-    .sheet-read.editing :global(svg) {
-        width: min(100cqw, (100cqh - 3em) * 360 / 263);
+    .sheet-fields {
+        row-gap: var(--space-1);
+    }
+    .sheet-state {
+        font-weight: 600;
+    }
+    .sheet-totals {
+        color: var(--color-text-muted);
+    }
+    .sheet-totals.ok {
+        color: var(--color-success, var(--color-primary));
+    }
+    .sheet-grow {
+        flex: 1;
+    }
+    .sheet-muted {
+        color: var(--color-text-muted);
+    }
+    .sheet-sep {
+        width: 1px;
+        height: 1.4em;
+        background: var(--color-border);
+        margin: 0 var(--space-1);
+    }
+    .sheet-cause {
+        border-style: dashed;
+    }
+    .sheet-views {
+        display: inline-flex;
+    }
+    .sheet-views button[aria-pressed='true'] {
+        font-weight: 600;
+        border-color: var(--color-text);
+    }
+    .sheet-mass {
+        padding: var(--space-1) var(--space-2);
+        border-radius: 6px;
+        background: var(--color-surface-alt);
+    }
+    .sheet-band {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 15rem;
+        gap: var(--space-3, 12px);
+    }
+    .sheet-band-main {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+    .sheet-band-rows {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+    .sheet-band-row {
+        display: grid;
+        grid-template-columns: minmax(6em, 10em) 4em 6em 1fr 1.5em;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 2px 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+    .sheet-band-row.done {
+        opacity: 0.6;
+    }
+    .sheet-crop img {
+        height: 3em;
+        width: 100%;
+        object-fit: contain;
+        display: block;
+    }
+    .sheet-band-fields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+    }
+    .sheet-aside {
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-2);
+        border-left: 1px solid var(--color-border);
+    }
+    .sheet-range-pages input {
+        width: 4.5em;
+    }
+    .sheet-range-fields {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
     }
     .sheet-noimage {
         display: flex;
@@ -854,10 +1088,6 @@
         background: none;
         color: var(--color-danger, inherit);
         font-weight: 600;
-    }
-    .sheet-xgid {
-        font-family: var(--font-mono, monospace);
-        width: 100%;
     }
     .dot {
         display: inline-block;

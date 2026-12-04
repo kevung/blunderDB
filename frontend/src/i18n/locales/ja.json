@@ -4084,7 +4084,22 @@
                 "top": "上",
                 "centre": "中央"
             },
-            "helpHeading": "確認シート(ドキュメントのインポート)"
+            "helpHeading": "確認シート(ドキュメントのインポート)",
+            "goToPage": "ページへ",
+            "inBook": "本の図",
+            "readHint": "読み取った局面 · クリック：+1 · 右クリック：−1",
+            "validate": "修正を含めて確定",
+            "nextToVerify": "次の要確認",
+            "advanceAfter": "確定後に次へ",
+            "checkers": "駒 {a} + {b}",
+            "firstDie": "1 個目のダイス",
+            "secondDie": "2 個目のダイス",
+            "turnBottom": "下のプレイヤー",
+            "turnTop": "上のプレイヤー",
+            "awayBottom": "下のプレイヤーの残りポイント",
+            "awayTop": "上のプレイヤーの残りポイント",
+            "unchanged": "変更なし",
+            "applyValidate": "適用して確定"
         },
         "runCount": "インポート ({n})",
         "left": "未確認: {n}",
@@ -4095,6 +4110,82 @@
             "reading": "文書を読み取っています…",
             "finishing": "Relevé をまとめています…"
         },
-        "openCollection": "Open the collection"
+        "openCollection": "Open the collection",
+        "steps": {
+            "reading": "読み取り",
+            "verify": "確認",
+            "import": "インポート"
+        },
+        "subtitle": "{title} · {pages} ページに {entries} 図",
+        "toImport": "インポートへ進む →",
+        "toVerify": "← 確認",
+        "runPositions": "{n} 局面をインポート",
+        "footer": "{entries} 中 {verified} 確認済み · 未確認 {left}",
+        "whenUnprinted": "図に記載がない場合：",
+        "modify": "変更",
+        "itsRight": "正しい",
+        "ctx": {
+            "cubeCentred": "キューブ中央",
+            "cube": "キューブ {value} · {owner}",
+            "noDice": "ダイスなし",
+            "dice": "ダイス {a}-{b}",
+            "turnBottom": "手番：下のプレイヤー",
+            "turnTop": "手番：上のプレイヤー",
+            "money": "マネー",
+            "score": "{bottom} away / {top} away",
+            "homeRight": "下のインナーボードは右",
+            "homeLeft": "下のインナーボードは左",
+            "assumed": "推定",
+            "confirmed": "確認済み"
+        },
+        "group": {
+            "to-verify": "要確認",
+            "verified": "確認済み",
+            "unseen": "確実・未確認",
+            "rejected": "却下",
+            "all": "すべて"
+        },
+        "doubtOn": "疑わしい項目",
+        "view": {
+            "label": "表示",
+            "one": "1 件ずつ",
+            "grid": "グリッド",
+            "field": "項目別"
+        },
+        "range": {
+            "title": "ページ範囲の状況",
+            "pages": "ページ",
+            "to": "〜",
+            "last": "最終ページ",
+            "apply": "{n} 件に適用",
+            "replay": "修正を再適用"
+        },
+        "band": {
+            "entry": "項目",
+            "page": "ページ",
+            "read": "読み取り",
+            "crop": "ページから切り出した図",
+            "done": "{field}：{total} 中 {n} 修正 · 入力時に確定",
+            "none": "この項目に疑わしい項目はありません。"
+        },
+        "step": {
+            "title": "どの項目をインポートしますか？",
+            "verified": "自分で確認済み",
+            "verifiedNote": "常にインポート。",
+            "unseen": "確実・まだ未確認",
+            "unseenNote": "15 + 15 個の駒と状況を確実に読み取り。",
+            "fallback": "駒は確実・状況は未読",
+            "fallbackNote": "既定の状況でインポート。参照に見直す項目を記載。",
+            "left": "未確認のまま",
+            "leftNote": "インポートしない。",
+            "leftLink": "{n} · 確認",
+            "where": "どこへ？",
+            "collectionNew": "新しいコレクション · 分割してインポートしても本の順序どおり",
+            "collectionKept": "既存のコレクションに本の順序で追加",
+            "defaults": "既定の状況",
+            "total": "局面を「{name}」へインポート",
+            "breakdown": "確認済み {verified} + 確実 {unseen}",
+            "breakdownFallback": "+ 既定の状況で {n}"
+        }
     }
 }

@@ -4084,7 +4084,22 @@
                 "top": "top",
                 "centre": "centred"
             },
-            "helpHeading": "Verification sheet (document import)"
+            "helpHeading": "Verification sheet (document import)",
+            "goToPage": "Go to p.",
+            "inBook": "In the book",
+            "readHint": "Position read · click: + checker · right click: − checker",
+            "validate": "Validate, corrections included",
+            "nextToVerify": "Next to verify",
+            "advanceAfter": "After Validate, go to the next",
+            "checkers": "Checkers {a} + {b}",
+            "firstDie": "First die",
+            "secondDie": "Second die",
+            "turnBottom": "Bottom player",
+            "turnTop": "Top player",
+            "awayBottom": "Points the bottom player needs",
+            "awayTop": "Points the top player needs",
+            "unchanged": "unchanged",
+            "applyValidate": "Apply and validate"
         },
         "runCount": "Import ({n})",
         "left": "Left to verify: {n}",
@@ -4095,6 +4110,82 @@
             "reading": "Reading the document…",
             "finishing": "Assembling the Relevé…"
         },
-        "openCollection": "Open the collection"
+        "openCollection": "Open the collection",
+        "steps": {
+            "reading": "Reading",
+            "verify": "Verification",
+            "import": "Import"
+        },
+        "subtitle": "{title} · {entries} diagrams on {pages} pages",
+        "toImport": "Continue to import →",
+        "toVerify": "← Verification",
+        "runPositions": "Import {n} positions",
+        "footer": "{verified} verified of {entries} · {left} to verify",
+        "whenUnprinted": "When the diagram does not print it:",
+        "modify": "Change",
+        "itsRight": "That's right",
+        "ctx": {
+            "cubeCentred": "Centred cube",
+            "cube": "Cube {value} · {owner}",
+            "noDice": "No dice",
+            "dice": "Dice {a}-{b}",
+            "turnBottom": "On roll: bottom player",
+            "turnTop": "On roll: top player",
+            "money": "Money",
+            "score": "{bottom}-away / {top}-away",
+            "homeRight": "Bottom home board on the right",
+            "homeLeft": "Bottom home board on the left",
+            "assumed": "assumed",
+            "confirmed": "confirmed"
+        },
+        "group": {
+            "to-verify": "To verify",
+            "verified": "Verified",
+            "unseen": "Sure, not seen",
+            "rejected": "Rejected",
+            "all": "All"
+        },
+        "doubtOn": "Doubt on",
+        "view": {
+            "label": "View",
+            "one": "One by one",
+            "grid": "Grid",
+            "field": "By field"
+        },
+        "range": {
+            "title": "Context of a page range",
+            "pages": "Pages",
+            "to": "to",
+            "last": "Last page",
+            "apply": "Apply to {n} entries",
+            "replay": "Replay a correction"
+        },
+        "band": {
+            "entry": "Entry",
+            "page": "Page",
+            "read": "Read",
+            "crop": "Diagram cropped from its page",
+            "done": "{field}: {n} corrected of {total} · validated as typed",
+            "none": "No doubtful entry on this field."
+        },
+        "step": {
+            "title": "Which entries to import?",
+            "verified": "Verified by you",
+            "verifiedNote": "Always imported.",
+            "unseen": "Sure, not seen yet",
+            "unseenNote": "15 + 15 checkers and context read without any doubt.",
+            "fallback": "Sure checkers, context not read",
+            "fallbackNote": "Imported with the default context; the reference names the fields to review.",
+            "left": "Still to verify",
+            "leftNote": "Not imported.",
+            "leftLink": "{n} · verify",
+            "where": "Where?",
+            "collectionNew": "New collection · in the order of the book, even imported in several goes",
+            "collectionKept": "Existing collection, completed in the order of the book",
+            "defaults": "Default context",
+            "total": "positions imported into “{name}”",
+            "breakdown": "{verified} verified + {unseen} sure",
+            "breakdownFallback": "+ {n} under the default context"
+        }
     }
 }

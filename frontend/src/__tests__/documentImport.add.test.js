@@ -149,6 +149,7 @@ describe('a missed diagram', () => {
         await fireEvent.click(getByTestId('document-add-apply'));
         await waitFor(() => expect(getByTestId('document-sheet-editor')).toBeTruthy());
         expect(get(documentImportStore).rank).toBe(1);
-        expect(/** @type {HTMLInputElement} */ (getByTestId('document-sheet-xgid')).value).toMatch(/^XGID=-b----E-C---eE---c-e----B-:/);
+        // No position read: the board in place starts from the starting position.
+        expect(getByTestId('document-sheet-totals').textContent).toContain('15 + 15');
     });
 });

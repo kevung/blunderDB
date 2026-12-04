@@ -4084,7 +4084,22 @@
                 "top": "alto",
                 "centre": "centrato"
             },
-            "helpHeading": "Foglio di verifica (importazione di documento)"
+            "helpHeading": "Foglio di verifica (importazione di documento)",
+            "goToPage": "Vai a p.",
+            "inBook": "Nel libro",
+            "readHint": "Posizione letta · clic: + pedina · clic destro: − pedina",
+            "validate": "Convalida, correzioni incluse",
+            "nextToVerify": "Prossima da verificare",
+            "advanceAfter": "Dopo la convalida, vai alla successiva",
+            "checkers": "Pedine {a} + {b}",
+            "firstDie": "Primo dado",
+            "secondDie": "Secondo dado",
+            "turnBottom": "Giocatore in basso",
+            "turnTop": "Giocatore in alto",
+            "awayBottom": "Punti mancanti al giocatore in basso",
+            "awayTop": "Punti mancanti al giocatore in alto",
+            "unchanged": "invariato",
+            "applyValidate": "Applica e convalida"
         },
         "runCount": "Importa ({n})",
         "left": "Da riprendere: {n}",
@@ -4095,6 +4110,82 @@
             "reading": "Lettura del documento…",
             "finishing": "Composizione del Relevé…"
         },
-        "openCollection": "Open the collection"
+        "openCollection": "Open the collection",
+        "steps": {
+            "reading": "Lettura",
+            "verify": "Verifica",
+            "import": "Importazione"
+        },
+        "subtitle": "{title} · {entries} diagrammi su {pages} pagine",
+        "toImport": "Continua all'importazione →",
+        "toVerify": "← Verifica",
+        "runPositions": "Importa {n} posizioni",
+        "footer": "{verified} verificate su {entries} · {left} da verificare",
+        "whenUnprinted": "Quando il diagramma non lo riporta:",
+        "modify": "Modifica",
+        "itsRight": "È corretto",
+        "ctx": {
+            "cubeCentred": "Cubo al centro",
+            "cube": "Cubo {value} · {owner}",
+            "noDice": "Senza dadi",
+            "dice": "Dadi {a}-{b}",
+            "turnBottom": "Di turno: giocatore in basso",
+            "turnTop": "Di turno: giocatore in alto",
+            "money": "Money",
+            "score": "{bottom} away / {top} away",
+            "homeRight": "Casa in basso a destra",
+            "homeLeft": "Casa in basso a sinistra",
+            "assumed": "presunto",
+            "confirmed": "confermato"
+        },
+        "group": {
+            "to-verify": "Da verificare",
+            "verified": "Verificate",
+            "unseen": "Sicure, non viste",
+            "rejected": "Scartate",
+            "all": "Tutte"
+        },
+        "doubtOn": "Dubbio su",
+        "view": {
+            "label": "Vista",
+            "one": "Una alla volta",
+            "grid": "Griglia",
+            "field": "Per campo"
+        },
+        "range": {
+            "title": "Contesto di un intervallo di pagine",
+            "pages": "Pagine",
+            "to": "a",
+            "last": "Ultima pagina",
+            "apply": "Applica a {n} voci",
+            "replay": "Ripeti una correzione"
+        },
+        "band": {
+            "entry": "Voce",
+            "page": "Pagina",
+            "read": "Letto",
+            "crop": "Diagramma ritagliato dalla pagina",
+            "done": "{field}: {n} corrette su {total} · convalidate alla digitazione",
+            "none": "Nessuna voce dubbia su questo campo."
+        },
+        "step": {
+            "title": "Quali voci importare?",
+            "verified": "Verificate da te",
+            "verifiedNote": "Sempre importate.",
+            "unseen": "Sicure, non ancora viste",
+            "unseenNote": "15 + 15 pedine e contesto letti senza alcun dubbio.",
+            "fallback": "Pedine sicure, contesto non letto",
+            "fallbackNote": "Importate con il contesto predefinito; il riferimento nomina i campi da rivedere.",
+            "left": "Ancora da verificare",
+            "leftNote": "Non importate.",
+            "leftLink": "{n} · verifica",
+            "where": "Dove?",
+            "collectionNew": "Nuova collezione · nell'ordine del libro, anche importata in più volte",
+            "collectionKept": "Collezione esistente, completata nell'ordine del libro",
+            "defaults": "Contesto predefinito",
+            "total": "posizioni importate in «{name}»",
+            "breakdown": "{verified} verificate + {unseen} sicure",
+            "breakdownFallback": "+ {n} con il contesto predefinito"
+        }
     }
 }
