@@ -21,6 +21,10 @@ const importProgressEvent = "import-files:progress"
 // documentProgressEvent carries a document reading's document.Progress.
 const documentProgressEvent = "document-analyze:progress"
 
+// documentLiveEvent carries, as JSON text, the Relevé of the pages a
+// document reading has read so far (database.SetDocumentLive).
+const documentLiveEvent = "document-analyze:live"
+
 // importProgress is one progress event: the pipeline's counts and the group.
 type importProgress struct {
 	ingest.BatchProgress

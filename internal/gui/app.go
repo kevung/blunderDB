@@ -156,6 +156,7 @@ func NewApp(db *database.Database) *App {
 		database.SetMatchStatsFillReport(db, a.matchStatsFillReport())
 		database.SetTaskTracker(db, a.trackDirectTask)
 		database.SetDocumentProgress(db, func(p document.Progress) { a.emitBatch(documentProgressEvent, p) })
+		database.SetDocumentLive(db, func(releve string) { a.emitBatch(documentLiveEvent, releve) })
 		database.SetBlunderCountReady(db, func() {
 			if a.ctx != nil {
 				runtime.EventsEmit(a.ctx, blunderCountReadyEvent)

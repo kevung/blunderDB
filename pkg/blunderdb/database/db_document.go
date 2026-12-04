@@ -64,6 +64,13 @@ func (d *Database) AnalyzeDocumentCalibrated(path, title, author, calibrationJSO
 		if hook := d.documentProgress.Load(); hook != nil {
 			opts.Progress = document.ThrottledProgress(*hook, 250*time.Millisecond)
 		}
+		if hook := d.documentLive.Load(); hook != nil {
+			opts.Live = func(lr *document.Releve) {
+				if out, err := lr.Encode(); err == nil {
+					(*hook)(string(out))
+				}
+			}
+		}
 		r, err := document.AnalyzeFile(path, opts)
 		if err != nil {
 			return "", err
@@ -82,6 +89,55 @@ func SetDocumentProgress(d *Database, f func(document.Progress)) {
 		return
 	}
 	d.documentProgress.Store(&f)
+}
+
+// SetDocumentLive registers where AnalyzeDocument delivers, as JSON text,
+// the Relevé of the pages read so far while the reading goes on (nil
+// removes it): a person verifies them before the end, then
+// CarryDocumentVerdicts brings the verdicts into the Relevé it returns.
+func SetDocumentLive(d *Database, f func(releveJSON string)) {
+	if f == nil {
+		d.documentLive.Store(nil)
+		return
+	}
+	d.documentLive.Store(&f)
+}
+
+// CarriedDocument is a Relevé with what CarryDocumentVerdicts brought into it.
+type CarriedDocument struct {
+	Releve  string           `json:"releve"`
+	Carried document.Carried `json:"carried"`
+}
+
+// CarryDocumentVerdicts brings into the Relevé a reading returned the
+// verdicts a person gave on a former Relevé of the same document — a live
+// one of the same reading, or a reading stopped and started again
+// (document.CarryVerdicts) — and returns it as JSON text, also written where
+// SaveDocumentReleve writes it when path is not empty.
+func (d *Database) CarryDocumentVerdicts(path, releveJSON, formerJSON string) (CarriedDocument, error) {
+	r, err := document.Decode([]byte(releveJSON))
+	if err != nil {
+		return CarriedDocument{}, err
+	}
+	former, err := document.Decode([]byte(formerJSON))
+	if err != nil {
+		return CarriedDocument{}, err
+	}
+	c, err := document.CarryVerdicts(r, former)
+	if err != nil {
+		return CarriedDocument{}, err
+	}
+	out, err := r.Encode()
+	if err != nil {
+		return CarriedDocument{}, err
+	}
+	res := CarriedDocument{Releve: string(out), Carried: c}
+	if path != "" {
+		if err := document.WriteFile(document.ReleveFileFor(path), r); err != nil {
+			return res, fmt.Errorf("the verdicts are kept until the import but could not be saved: %w", err)
+		}
+	}
+	return res, nil
 }
 
 // SummarizeDocumentReleve counts the entries of a Relevé by certainty and

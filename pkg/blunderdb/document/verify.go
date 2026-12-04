@@ -39,6 +39,9 @@ type SheetEntry struct {
 	// (Entry.Sampled, Entry.Rejected).
 	Sampled  bool `json:"sampled"`
 	Rejected bool `json:"rejected"`
+	// Provisional is set while the reading goes on and may still read the
+	// entry otherwise (Partial.Provisional).
+	Provisional bool `json:"provisional,omitempty"`
 	// Complete is an entry an import accepts as a whole when complete
 	// entries are (Releve.CompleteCertified).
 	Complete bool `json:"complete"`
@@ -71,7 +74,7 @@ func Sheet(r *Releve) []SheetEntry {
 		out = append(out, SheetEntry{
 			Rank: e.Rank, Page: e.Page, Reference: r.ReferenceOf(e), Position: e.Position,
 			State: st, Verified: e.Verified, Sampled: e.Sampled, Rejected: e.Rejected, Complete: r.CompleteCertified(e), Fields: fields,
-			Reasons: doubtReasons(e, fields), Replayed: replayed, Rect: e.Rect,
+			Reasons: doubtReasons(e, fields), Replayed: replayed, Rect: e.Rect, Provisional: r.provisional(),
 		})
 	}
 	return out

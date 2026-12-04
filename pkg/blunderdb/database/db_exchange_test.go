@@ -130,6 +130,7 @@ func TestExchange_EveryFieldIsPlaced(t *testing.T) {
 		"tracker": true,
 		// Where a document reading reports, whichever library it is read for.
 		"documentProgress": true,
+		"documentLive":     true,
 		// A test seam of the handle's own vacuum.
 		"beforeSwapRename": true,
 	}
