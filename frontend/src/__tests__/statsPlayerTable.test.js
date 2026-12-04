@@ -21,10 +21,12 @@ vi.mock('../stores/databaseStore.js', () => {
 // Import after mocks
 import { GetPlayerTable } from '../../wailsjs/go/database/Database.js';
 import { refreshPlayerTable, playerTableStore, playerTableErrorStore } from '../stores/statsStore.js';
+import { playerRowOf } from './helpers/fixtures.js';
+import { mayResolveNull } from './helpers/nullable.js';
 
 const ROWS = [
-    { name: 'Alice', matches: 2, wins: 1, losses: 1, decisions: 40, pr: 4.2, luck_known: true, luck_rate_mp: 12, luck_rolls: 100 },
-    { name: 'Bob', matches: 1, wins: 0, losses: 1, decisions: 20, pr: 6.8, luck_known: false, luck_rate_mp: 0, luck_rolls: 0 }
+    playerRowOf({ name: 'Alice', matches: 2, wins: 1, losses: 1, decisions: 40, pr: 4.2, luck_known: true, luck_rate_mp: 12, luck_rolls: 100 }),
+    playerRowOf({ name: 'Bob', matches: 1, wins: 0, losses: 1, decisions: 20, pr: 6.8, luck_known: false, luck_rate_mp: 0, luck_rolls: 0 })
 ];
 
 const baseFilter = {
@@ -86,7 +88,7 @@ describe('refreshPlayerTable', () => {
     });
 
     test('an empty database yields an empty table, not a null one', async () => {
-        vi.mocked(GetPlayerTable).mockResolvedValue(null);
+        mayResolveNull(vi.mocked(GetPlayerTable)).mockResolvedValue(null);
         await refreshPlayerTable(baseFilter, 'key-7');
         expect(get(playerTableStore)).toEqual([]);
     });

@@ -66,3 +66,9 @@ export const directoryImportOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').storage.PileToggle>) => import('../../../wailsjs/go/models').storage.PileToggle} */
 export const pileToggleOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').database.PlayerRow>) => import('../../../wailsjs/go/models').database.PlayerRow} */
+export const playerRowOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<import('../../../wailsjs/go/models').database.StatsResult>) => import('../../../wailsjs/go/models').database.StatsResult} */
+export const statsResultOf = partial;

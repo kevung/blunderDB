@@ -35,6 +35,7 @@ const BUDGET_PATH = path.join(FRONTEND_ROOT, '.color-token-budget');
 const HEX_COLOR = /#[0-9a-fA-F]{3,8}\b/g;
 const STYLE_BLOCK = /<style[^>]*>([\s\S]*?)<\/style>/g;
 
+/** @returns {string[]} */
 function svelteFiles(/** @type {string} */ dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);

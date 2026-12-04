@@ -101,7 +101,7 @@ function parseLegacyIds(/** @type {string} */ text) {
  * search it replays, or the library), and the deck is filled from that.
  *
  * @param {{ command?: string, position?: string } | null} lastSearch
- * @param {number[]} positionIds
+ * @param {import('../stores/positionList.js').IdList} positionIds
  * @param {{ payload: any } | { library: true } | null} [list]
  * @returns {string}
  */
@@ -304,7 +304,7 @@ export async function syncAllDecksAndReload() {
 
 /**
  * Create a deck and fill it from its source.
- * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: number[], origin?: any }} spec
+ * @param {{ name: string, sourceType: string, sourceId: number, lastSearch?: any, positionIds?: import('../stores/positionList.js').IdList, origin?: any }} spec
  * @returns {Promise<number>} the new deck's id
  */
 export async function createDeck({ name, sourceType, sourceId, lastSearch = null, positionIds = [], origin = null }) {

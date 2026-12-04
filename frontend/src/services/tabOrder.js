@@ -13,8 +13,8 @@ const LEGACY_TAB_IDS = /** @type {Readonly<Record<string, string>>} */ (Object.f
 /**
  * L'identifiant d'onglet actuel d'un identifiant relu depuis un état
  * enregistré ; tout autre valeur revient telle quelle.
- * @param {string | undefined} id
- * @returns {string | undefined}
+ * @param {string} id
+ * @returns {string}
  */
 export function normalizeTabId(id) {
     return typeof id === 'string' && Object.hasOwn(LEGACY_TAB_IDS, id) ? LEGACY_TAB_IDS[id] : id;

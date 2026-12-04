@@ -3,7 +3,7 @@
  * model with a cast of the identity function, so the object literal is checked
  * against the model's field types rather than against its full shape:
  *
- *   const statsResult = /** @type {(v: DeepPartial<StatsResult>) => StatsResult} *\/ (partial);
+ *   export const statsResultOf = partial; // and give it its type in fixtures.js
  *
  * @template T
  * @typedef {T extends (infer U)[] ? DeepPartial<U>[] : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T} DeepPartial
