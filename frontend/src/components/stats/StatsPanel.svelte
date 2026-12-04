@@ -1,4 +1,5 @@
 <script>
+    import { refreshCategories } from './stores/categoriesStore.js';
     import { logger } from '../../utils/logger.js';
     import {
         statsFilterStore,
@@ -109,6 +110,15 @@
         const key = $statsInvalidationKeyStore;
         if (!$databaseLoadedStore || $statsTabStore !== 'dashboard') return;
         logger.perf('StatsPanel:refreshStudyPlan', () => refreshStudyPlan(filter, key));
+    });
+
+    // The measurable categories read every counted decision's board: fetched only while the
+    // dashboard (the list) or the breakdowns (the matrix) are open.
+    $effect(() => {
+        const filter = $statsFilterStore;
+        const key = $statsInvalidationKeyStore;
+        if (!$databaseLoadedStore || ($statsTabStore !== 'dashboard' && $statsTabStore !== 'breakdowns')) return;
+        logger.perf('StatsPanel:refreshCategories', () => refreshCategories(filter, key));
     });
 
     // Before/after the study and the signed biases replay analyses as well (ADR-0079).

@@ -844,6 +844,15 @@ type StatsStore interface {
 	// BuildStudyPlan.
 	StudyPlan(ctx context.Context, scope string, filter StatsFilter) (*StudyPlan, error)
 
+	// CategoryStats places the filter's counted decisions by structure, pip
+	// gap and theme, against the library at the player's level. See
+	// BuildCategoryStats.
+	CategoryStats(ctx context.Context, scope string, req CategoryRequest) (*CategoryStats, error)
+
+	// CategoryPositionIDs are the positions behind one group of
+	// CategoryStats: its errors, or the decisions it is counted over.
+	CategoryPositionIDs(ctx context.Context, scope string, req CategoryRequest, key string, errorsOnly bool) ([]int64, error)
+
 	// SuggestReferences proposes the reference positions of a filter: those
 	// whose lesson covers the most recoverable MWC of their neighbouring
 	// errors, near-duplicates and handled positions left out (ADR-0080). See

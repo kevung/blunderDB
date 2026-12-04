@@ -130,6 +130,10 @@ export function CancelSearch() {
   return window['go']['database']['Database']['CancelSearch']();
 }
 
+export function CategoryPositionIDs(arg1, arg2, arg3, arg4) {
+  return window['go']['database']['Database']['CategoryPositionIDs'](arg1, arg2, arg3, arg4);
+}
+
 export function CheckConstraints() {
   return window['go']['database']['Database']['CheckConstraints']();
 }
@@ -204,6 +208,14 @@ export function CommitImportDatabaseCapped(arg1, arg2) {
 
 export function CompareWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['database']['Database']['CompareWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
+export function ComputeCategoryStats(arg1, arg2) {
+  return window['go']['database']['Database']['ComputeCategoryStats'](arg1, arg2);
+}
+
+export function ComputeCategoryStatsCtx(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['ComputeCategoryStatsCtx'](arg1, arg2, arg3);
 }
 
 export function ComputeDirectionalBiases(arg1) {
@@ -1554,6 +1566,10 @@ export function SaveFilter(arg1, arg2) {
   return window['go']['database']['Database']['SaveFilter'](arg1, arg2);
 }
 
+export function SaveGoal(arg1, arg2) {
+  return window['go']['database']['Database']['SaveGoal'](arg1, arg2);
+}
+
 export function SaveIndividualPosition(arg1) {
   return window['go']['database']['Database']['SaveIndividualPosition'](arg1);
 }
@@ -1564,10 +1580,6 @@ export function SaveLastVisitedPosition(arg1, arg2) {
 
 export function SaveLibrarySettings(arg1) {
   return window['go']['database']['Database']['SaveLibrarySettings'](arg1);
-}
-
-export function SaveGoal(arg1, arg2) {
-  return window['go']['database']['Database']['SaveGoal'](arg1, arg2);
 }
 
 export function SaveMetadata(arg1) {

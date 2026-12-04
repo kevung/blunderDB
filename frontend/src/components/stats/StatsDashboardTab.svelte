@@ -8,6 +8,8 @@
     import { fmtMwc7, fmtMwc7Interval, mwc7Tooltip } from '../../utils/mwc7.js';
     import { fmtPRInterval } from '../../utils/interval.js';
     import StatsStudyPlan from './StatsStudyPlan.svelte';
+    import StatsCategories from './StatsCategories.svelte';
+    import StatsCategoryGoal from './StatsCategoryGoal.svelte';
     import StatsStudyEffect from './StatsStudyEffect.svelte';
     import StatsBiases from './StatsBiases.svelte';
     import EmptyState from '../panels/EmptyState.svelte';
@@ -176,6 +178,9 @@
     <!-- ── Study plan: what to work on now (ADR-0077). First after the
          headline: it is the one block that ends in an action. ── -->
     <StatsStudyPlan />
+
+    <StatsCategoryGoal />
+    <StatsCategories />
 
     <!-- ── Top blunders ─────────────────────────────────────────── -->
     {#if result.TopBlunders && result.TopBlunders.length > 0}

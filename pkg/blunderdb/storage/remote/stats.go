@@ -185,6 +185,25 @@ func (s statsStore) RecurringErrors(ctx context.Context, scope string, filter st
 	return r, nil
 }
 
+func (s statsStore) CategoryStats(ctx context.Context, scope string, req storage.CategoryRequest) (*storage.CategoryStats, error) {
+	var r *storage.CategoryStats
+	if err := s.c.call(ctx, scope, "stats.categories", req, &r); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func (s statsStore) CategoryPositionIDs(ctx context.Context, scope string, req storage.CategoryRequest, key string, errorsOnly bool) ([]int64, error) {
+	var r struct {
+		PositionIDs []int64 `json:"PositionIDs"`
+	}
+	body := storage.CategoryPositionsRequest{CategoryRequest: req, Key: key, ErrorsOnly: errorsOnly}
+	if err := s.c.call(ctx, scope, "stats.categoryPositions", body, &r); err != nil {
+		return nil, err
+	}
+	return r.PositionIDs, nil
+}
+
 func (s statsStore) StudyPlan(ctx context.Context, scope string, filter storage.StatsFilter) (*storage.StudyPlan, error) {
 	var r *storage.StudyPlan
 	if err := s.c.call(ctx, scope, "stats.studyPlan", statsFilterReq{filter}, &r); err != nil {

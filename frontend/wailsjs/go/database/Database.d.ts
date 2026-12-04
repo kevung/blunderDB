@@ -89,6 +89,8 @@ export function CancelMatch(arg1:number,arg2:string):Promise<service.DirectionVi
 
 export function CancelSearch():Promise<void>;
 
+export function CategoryPositionIDs(arg1:database.StatsFilter,arg2:string,arg3:string,arg4:boolean):Promise<Array<number>>;
+
 export function CheckConstraints():Promise<Array<database.ConstraintViolation>>;
 
 export function CheckCounters():Promise<database.CounterDrift>;
@@ -126,6 +128,10 @@ export function CommitImportDatabase(arg1:string):Promise<Record<string, any>>;
 export function CommitImportDatabaseCapped(arg1:string,arg2:number):Promise<Record<string, any>>;
 
 export function CompareWithGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:number,arg7:any):Promise<gammonnet.AnalysisComparison>;
+
+export function ComputeCategoryStats(arg1:database.StatsFilter,arg2:string):Promise<storage.CategoryStats>;
+
+export function ComputeCategoryStatsCtx(arg1:context.Context,arg2:database.StatsFilter,arg3:string):Promise<storage.CategoryStats>;
 
 export function ComputeDirectionalBiases(arg1:database.StatsFilter):Promise<storage.DirectionalBiases>;
 
@@ -801,13 +807,13 @@ export function SaveExcludePosition(arg1:string,arg2:string):Promise<void>;
 
 export function SaveFilter(arg1:string,arg2:string):Promise<void>;
 
+export function SaveGoal(arg1:number,arg2:number):Promise<domain.ProgressionGoal>;
+
 export function SaveIndividualPosition(arg1:domain.Position):Promise<database.IndividualSaveResult>;
 
 export function SaveLastVisitedPosition(arg1:number,arg2:number):Promise<void>;
 
 export function SaveLibrarySettings(arg1:storage.LibrarySettings):Promise<void>;
-
-export function SaveGoal(arg1:number,arg2:number):Promise<domain.ProgressionGoal>;
 
 export function SaveMetadata(arg1:Record<string, string>):Promise<void>;
 

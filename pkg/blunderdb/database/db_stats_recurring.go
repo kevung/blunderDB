@@ -79,3 +79,26 @@ func (d *Database) ComputeDirectionalBiasesCtx(ctx context.Context, filter Stats
 	defer d.mu.RUnlock()
 	return d.store.Stats().DirectionalBiases(ctx, "", toStorageStatsFilter(filter))
 }
+
+// ComputeCategoryStats places the filter's decisions by structure, pip gap
+// and theme against the library at the player's level
+// (storage.StatsStore.CategoryStats); gameType narrows it to one plan of play.
+func (d *Database) ComputeCategoryStats(filter StatsFilter, gameType string) (*storage.CategoryStats, error) {
+	return d.ComputeCategoryStatsCtx(context.Background(), filter, gameType)
+}
+
+// ComputeCategoryStatsCtx is ComputeCategoryStats with a caller-supplied context.
+func (d *Database) ComputeCategoryStatsCtx(ctx context.Context, filter StatsFilter, gameType string) (*storage.CategoryStats, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return d.store.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: toStorageStatsFilter(filter), GameType: gameType})
+}
+
+// CategoryPositionIDs are the positions behind one group of
+// ComputeCategoryStats: its errors, or the decisions it is counted over.
+func (d *Database) CategoryPositionIDs(filter StatsFilter, gameType, key string, errorsOnly bool) ([]int64, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return d.store.Stats().CategoryPositionIDs(context.Background(), "",
+		storage.CategoryRequest{Filter: toStorageStatsFilter(filter), GameType: gameType}, key, errorsOnly)
+}
