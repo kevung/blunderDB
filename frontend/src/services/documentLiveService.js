@@ -125,3 +125,8 @@ export function carryLive(releve) {
         return res.releve;
     });
 }
+
+/** Le report des décisions prises pendant la lecture, une fois lu, s'efface. */
+export function dismissCarried() {
+    patch({ carried: null });
+}

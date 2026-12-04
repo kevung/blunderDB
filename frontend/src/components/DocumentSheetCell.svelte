@@ -2,6 +2,7 @@
     // Une entrée de la planche en petit : la vignette du diagramme d'origine, et, dans la
     // grille, le plateau redessiné à côté. Rien n'est demandé à Go avant que la cellule
     // n'approche de l'écran : un livre compte des centaines de diagrammes.
+    import { t } from '../i18n';
     import { diagramImage, positionOfXGID } from '../services/documentImportService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { sheetCategory } from '../stores/documentImportStore.js';
@@ -88,6 +89,7 @@
     {onclick}
 >
     <span class="dot" aria-hidden="true"></span>
+    {#if entry.provisional}<span class="provisional" data-testid="document-sheet-cell-provisional-{entry.rank}" title={$t('documentImport.live.provisionalTitle')}>~</span>{/if}
     {#if entry.replayed?.length}<span class="replayed" data-testid="document-sheet-cell-replayed-{entry.rank}" aria-hidden="true">↻</span>{/if}
     {#if image}
         <img src={image} alt={entry.reference} loading="lazy" />
@@ -179,6 +181,13 @@
         border-radius: 50%;
         border: 1px solid var(--color-surface);
         background: var(--color-text-muted);
+    }
+    .provisional {
+        position: absolute;
+        top: 0;
+        right: 16px;
+        color: var(--color-warning);
+        font-weight: 700;
     }
     .sure .dot {
         background: var(--color-primary);

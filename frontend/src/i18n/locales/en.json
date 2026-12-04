@@ -4186,6 +4186,15 @@
             "total": "positions imported into “{name}”",
             "breakdown": "{verified} verified + {unseen} sure",
             "breakdownFallback": "+ {n} under the default context"
+        },
+        "live": {
+            "title": "Verify while reading",
+            "count": "{n} entries on {pages} pages read · {judged} judged",
+            "provisional": "provisional",
+            "provisionalTitle": "May still change when the reading ends",
+            "carried": "Carried from the reading: {n} judged entries",
+            "lost": "{n} lost, missing from the final reading (ranks {ranks})",
+            "changed": "the default context changed: it is proposed again"
         }
     }
 }

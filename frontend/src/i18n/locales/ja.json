@@ -4186,6 +4186,15 @@
             "total": "局面を「{name}」へインポート",
             "breakdown": "確認済み {verified} + 確実 {unseen}",
             "breakdownFallback": "+ 既定の状況で {n}"
+        },
+        "live": {
+            "title": "読み取り中に確認",
+            "count": "読み取り済み {pages} ページに {n} 件 · 判定済み {judged}",
+            "provisional": "暫定",
+            "provisionalTitle": "読み取りの最後にまだ変わる可能性があります",
+            "carried": "読み取り中の判定を引き継ぎ：{n} 件",
+            "lost": "{n} 件が最終読み取りにありません（順位 {ranks}）",
+            "changed": "既定の状況が変わりました。再度提案します"
         }
     }
 }

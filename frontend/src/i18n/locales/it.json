@@ -4186,6 +4186,15 @@
             "total": "posizioni importate in «{name}»",
             "breakdown": "{verified} verificate + {unseen} sicure",
             "breakdownFallback": "+ {n} con il contesto predefinito"
+        },
+        "live": {
+            "title": "Verifica durante la lettura",
+            "count": "{n} voci su {pages} pagine lette · {judged} giudicate",
+            "provisional": "provvisoria",
+            "provisionalTitle": "Può ancora cambiare alla fine della lettura",
+            "carried": "Ripreso dalla lettura: {n} voci giudicate",
+            "lost": "{n} perse, assenti dalla lettura finale (ranghi {ranks})",
+            "changed": "il contesto predefinito è cambiato: viene riproposto"
         }
     }
 }

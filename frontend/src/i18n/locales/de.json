@@ -4186,6 +4186,15 @@
             "total": "Positionen in „{name}“ importiert",
             "breakdown": "{verified} geprüft + {unseen} sicher",
             "breakdownFallback": "+ {n} mit Standardkontext"
+        },
+        "live": {
+            "title": "Während des Lesens prüfen",
+            "count": "{n} Einträge auf {pages} gelesenen Seiten · {judged} beurteilt",
+            "provisional": "vorläufig",
+            "provisionalTitle": "Kann sich am Ende des Lesens noch ändern",
+            "carried": "Aus dem Lesen übernommen: {n} beurteilte Einträge",
+            "lost": "{n} verloren, fehlen im endgültigen Lesen (Ränge {ranks})",
+            "changed": "der Standardkontext hat sich geändert: er wird erneut vorgeschlagen"
         }
     }
 }

@@ -139,7 +139,12 @@ export async function installWailsMock(page, overrides = {}) {
                     LogError: noop,
                     LogFatal: noop,
                     // Events
-                    EventsOnMultiple: () => noop, // retourne une fonction de désabonnement
+                    // Garde le dernier abonné de chaque événement : une spec l'appelle par
+                    // window.__wailsEvents[nom](charge) pour simuler une émission de Go.
+                    EventsOnMultiple: (name, cb) => {
+                        (window.__wailsEvents ||= {})[name] = cb;
+                        return noop;
+                    },
                     EventsOff: noop,
                     EventsEmit: noop,
                     // File drop

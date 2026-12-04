@@ -325,7 +325,19 @@ dessinés avec une police de plateau, puis, pour un livre scanné, lue depuis la
 lecture, la barre indique la page lue sur le total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé.
 Après la dernière page d'un livre scanné, l'assemblage du relevé apprend les chiffres du
 document et lit le contexte de chaque diagramme : la barre repart de zéro et donne son
-pourcentage, les diagrammes trouvés et le temps restant. **Annuler**, la
+pourcentage, les diagrammes trouvés et le temps restant.
+
+Les entrées des pages déjà lues se vérifient sans attendre la fin : sous la barre,
+**Vérifier pendant la lecture** les liste avec leur diagramme et le plateau
+redessiné. *V* valide l'entrée montrée, *R* la rejette, *U* retire le verdict, *J* et
+*K* passent à la suivante et à la précédente ; **C'est juste** confirme le contexte
+par défaut dès qu'il est appris. Une entrée marquée *provisoire* peut encore changer
+aux étapes de fin de lecture. À la fin, les verdicts suivent dans le relevé final ;
+une ligne dit combien d'entrées jugées ont été reprises, lesquelles sont perdues
+parce que la lecture finale n'a plus leur diagramme, et si le contexte par défaut,
+appris autrement, est proposé de nouveau.
+
+**Annuler**, la
 fermeture et la touche Échap arrêtent la lecture ou l'import en cours. Une lecture
 arrêtée garde les entrées des pages déjà lues : l'assistant passe à la revue, marquée
 « ⏸ pages 1–5 / 14 » dans le résumé et sur la planche, et chaque entrée y est à

@@ -4186,6 +4186,15 @@
             "total": "posiciones importadas en «{name}»",
             "breakdown": "{verified} verificadas + {unseen} seguras",
             "breakdownFallback": "+ {n} con el contexto por defecto"
+        },
+        "live": {
+            "title": "Verificar durante la lectura",
+            "count": "{n} entradas en {pages} páginas leídas · {judged} juzgadas",
+            "provisional": "provisional",
+            "provisionalTitle": "Aún puede cambiar al final de la lectura",
+            "carried": "Recuperado de la lectura: {n} entradas juzgadas",
+            "lost": "{n} perdidas, ausentes de la lectura final (rangos {ranks})",
+            "changed": "el contexto por defecto ha cambiado: se vuelve a proponer"
         }
     }
 }

@@ -6,6 +6,8 @@
     import { t } from '../i18n';
     import Modal from './Modal.svelte';
     import DocumentVerifySheet from './DocumentVerifySheet.svelte';
+    import DocumentLiveSheet from './DocumentLiveSheet.svelte';
+    import { dismissCarried } from '../services/documentLiveService.js';
     import DocumentCalibrate from './DocumentCalibrate.svelte';
     import DocumentAddDiagram from './DocumentAddDiagram.svelte';
     import DocumentImportStep from './DocumentImportStep.svelte';
@@ -39,7 +41,8 @@
             helpOpen = true;
             return;
         }
-        sheet?.handleKey(e);
+        if (s.phase === 'reading') liveSheet?.handleKey(e);
+        else sheet?.handleKey(e);
     }
     function closeHelp() {
         helpOpen = false;
@@ -53,6 +56,8 @@
     }
     /** @type {any} */
     let sheet = $state();
+    /** @type {any} */
+    let liveSheet = $state();
 
     const s = $derived($documentImportStore);
     const summary = $derived(s.summary);
@@ -233,6 +238,7 @@
                     )}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
                 </p>
             {/if}
+            <DocumentLiveSheet bind:this={liveSheet} orientation={s.live?.defaults?.direction?.home === 'left' ? 'left' : 'right'} />
         {/if}
         {#if s.error}
             <p class="doc-error" role="alert" data-testid="document-import-error">{s.error}</p>
@@ -261,6 +267,18 @@
                         <button type="button" class="primary" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.itsRight')}</button>
                     {/if}
                 </section>
+            {/if}
+            {#if s.carried && s.phase === 'review'}
+                <p class="doc-carried" role="status" data-testid="document-import-carried">
+                    {$t('documentImport.live.carried', { n: s.carried.entries })}
+                    {#if s.carried.lost?.length}
+                        <span data-testid="document-import-carried-lost">· {$t('documentImport.live.lost', { n: s.carried.lost.length, ranks: s.carried.lost.join(', ') })}</span>
+                    {/if}
+                    {#if s.carried.defaultsChanged || s.carried.directionChanged}
+                        <span data-testid="document-import-carried-changed">· {$t('documentImport.live.changed')}</span>
+                    {/if}
+                    <button type="button" class="doc-link" data-testid="document-import-carried-close" onclick={dismissCarried}>{$t('common.close')}</button>
+                </p>
             {/if}
             {#if s.sheet.length > 0}
                 <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
@@ -426,6 +444,13 @@
         height: 100%;
         background-color: var(--color-text);
         transition: width 0.2s ease;
+    }
+    .doc-carried {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1);
     }
     .doc-progress {
         margin: var(--space-2) 0;

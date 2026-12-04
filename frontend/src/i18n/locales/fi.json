@@ -4186,6 +4186,15 @@
             "total": "asemaa tuodaan kokoelmaan ”{name}”",
             "breakdown": "{verified} tarkistettua + {unseen} varmaa",
             "breakdownFallback": "+ {n} oletustilanteella"
+        },
+        "live": {
+            "title": "Tarkista lukemisen aikana",
+            "count": "{n} merkintää {pages} luetulla sivulla · {judged} arvioitu",
+            "provisional": "alustava",
+            "provisionalTitle": "Voi vielä muuttua lukemisen lopussa",
+            "carried": "Siirretty lukemisesta: {n} arvioitua merkintää",
+            "lost": "{n} kadonnut, puuttuu lopullisesta lukemisesta (sijat {ranks})",
+            "changed": "oletuskonteksti muuttui: se ehdotetaan uudelleen"
         }
     }
 }
