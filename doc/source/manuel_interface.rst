@@ -626,17 +626,17 @@ une palette réglée dans ces tons, les flèches sont foncées et leur liseré b
 une flèche claire s'y fondrait dans le tapis.
 
 Vous gardez le dernier mot, et le mécanisme le garantit plutôt que de le
-promettre : l'onglet *Couleurs* continue de régler le plateau directement, et
-une couleur choisie après le thème est la vôtre. Au démarrage, seuls les
-jetons de l'interface sont appliqués, jamais la palette du plateau — celle que
-vous avez réglée est déjà chargée, et la réécrire à chaque lancement
-effacerait votre travail une session à la fois. Voir
+promettre : le plateau affiché est celui du thème, sur lequel se posent les
+couleurs que vous avez choisies dans l'onglet *Couleurs*. Seules celles-ci sont
+enregistrées comme les vôtres, et aucun thème ne les remplace ; toute autre
+couleur suit le thème — au démarrage, au changement de thème et, sous *suivre
+le système*, quand le bureau passe du clair au sombre. Voir
 `ADR-0038 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0038-a-named-theme-carries-the-board-palette-and-the-user-still-has-the-last-word.md>`__.
 
-Une palette enregistrée qui est exactement celle qu'un thème sombre posait dans
-une version antérieure, au plateau plus sombre, n'est pas un réglage : au
-démarrage, elle cède au plateau du thème courant. Une seule couleur modifiée
-suffit à la garder telle quelle.
+Une version antérieure enregistrait la palette entière, sans dire quelles
+couleurs vous aviez choisies. Au premier démarrage, une couleur égale à celle
+qu'un thème, actuel ou ancien, donne au même élément est tenue pour celle du
+thème et le suit désormais ; toute autre est la vôtre et reste.
 
 *Suivre le système* est le réglage par défaut : il obéit à la préférence
 clair/sombre du bureau, y compris lorsqu'elle change en cours de session. Un
@@ -728,10 +728,11 @@ L'onglet *Couleurs* permet de personnaliser les couleurs du
 plateau. Chaque élément dispose de son propre sélecteur de couleur : le fond,
 la bordure, les flèches claires et foncées, les pions du joueur 1 et du joueur
 2, les dés, les points des dés, le videau, la barre et le contour des pions.
-Tant qu'on n'a pas réglé la barre ni le contour, ils suivent le fond et la
-bordure. Le bouton *Réinitialiser* rétablit l'ensemble des couleurs par défaut
-et ce suivi. Comme la langue, les couleurs choisies sont
-conservées d'une session à l'autre.
+Un élément que vous n'avez pas réglé suit le thème ; la barre et le contour
+suivent le fond et la bordure quand le thème ne les distingue pas. Le bouton
+*Réinitialiser* efface vos réglages : le plateau redevient celui du thème.
+Comme la langue, les couleurs choisies sont conservées d'une session à
+l'autre.
 
 L'onglet *Bearoff* gère les tables de sortie du panneau Eval (voir
 :ref:`panneau_epc`). Elles ne sont **ni embarquées dans l'exécutable, ni

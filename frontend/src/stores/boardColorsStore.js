@@ -1,6 +1,7 @@
-import { get, writable } from 'svelte/store';
+import { writable } from 'svelte/store';
 import { GetBoardColors, SaveBoardColors } from '../../wailsjs/go/main/Config.js';
 import { logger } from '../utils/logger.js';
+import { THEMES } from '../utils/themes.js';
 
 // User-customisable board palette. Defaults mirror the historical hard-coded
 // values in Board.svelte (and DefaultBoardColors() in config.go).
@@ -22,10 +23,9 @@ export const DEFAULT_BOARD_COLORS = {
 // suivent le fond et la bordure de cette palette, ce qui était leur rendu.
 const DERIVED_FROM = /** @type {const} */ ({ bar: 'background', outline: 'border' });
 
-// Les palettes que Graphite, Nuit et Monochrome donnaient avant leur tapis moyen. Choisir un thème
-// enregistre sa palette entière : une palette enregistrée identique à l'une d'elles est celle d'un
-// thème, jamais un réglage, et ne doit pas cacher le plateau qui la remplace. La barre et le contour
-// suivaient le fond et la bordure.
+// Les palettes que Graphite, Nuit et Monochrome donnaient avant leur tapis moyen. Une ancienne
+// configuration enregistrait la palette entière du thème choisi : leurs valeurs sont celles d'un
+// thème, jamais un réglage. La barre et le contour suivaient le fond et la bordure.
 const SUPERSEDED_THEME_BOARDS = Object.freeze([
     // Graphite, des versions publiées.
     { background: '#2a2a2a', border: '#8a8a8a', point1: '#3d3d3d', point2: '#565656', checker1: '#111111', checker2: '#dcdcdc', dice: '#dcdcdc', diceDot: '#111111', cube: '#dcdcdc' },
@@ -35,21 +35,8 @@ const SUPERSEDED_THEME_BOARDS = Object.freeze([
     { background: '#4a4a4a', border: '#141414', point1: '#6b6b6b', point2: '#909090', checker1: '#161616', checker2: '#f2f2f2', dice: '#f2f2f2', diceDot: '#161616', cube: '#f2f2f2' }
 ]);
 
-/**
- * La palette enregistrée est-elle exactement celle d'un thème remplacé ? Une barre ou un contour
- * absents sont tolérés ; présents, ils doivent suivre le fond et la bordure.
- * @param {BoardColorsInput | null | undefined} persisted
- */
-function isSupersededThemeBoard(persisted) {
-    if (!persisted || typeof persisted !== 'object') return false;
-    const value = (/** @type {string} */ key) => {
-        const v = /** @type {Record<string, unknown>} */ (persisted)[key];
-        return typeof v === 'string' ? v.trim().toLowerCase() : '';
-    };
-    return SUPERSEDED_THEME_BOARDS.some(
-        (board) => Object.entries(board).every(([key, v]) => value(key) === v) && Object.entries(DERIVED_FROM).every(([key, from]) => value(key) === '' || value(key) === board[from])
-    );
-}
+/** @param {unknown} v */
+const norm = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
 
 /** @typedef {keyof typeof DEFAULT_BOARD_COLORS} BoardColorKey */
 /** @typedef {Partial<Record<BoardColorKey, string>>} BoardColorsInput */
@@ -58,31 +45,47 @@ export const BOARD_COLOR_KEYS = /** @type {BoardColorKey[]} */ (Object.keys(DEFA
 
 export const boardColorsStore = writable({ ...DEFAULT_BOARD_COLORS });
 
-// `pinned` : les clés dérivées que l'utilisateur a réglées, seules enregistrées. `themeBoard` : la
-// palette du thème courant. Une clé non réglée prend la valeur du thème quand il la distingue de sa
-// source ; sinon elle suit la source de la palette affichée, réglée ou non.
-/** @type {Set<string>} */
-let pinned = new Set();
+// La palette affichée = le plateau du thème résolu + les réglages de l'utilisateur. `settings` : les
+// couleurs réglées dans l'onglet Couleurs, seules tenues pour siennes ; toute autre clé suit le
+// thème. `themeBoard` : la palette du thème résolu (null avant le premier thème : la palette par
+// défaut). Une barre ou un contour non réglés prennent la valeur du thème quand il la distingue
+// de sa source ; sinon ils suivent la source affichée, réglée ou non.
+/** @type {Record<string, string>} */
+let settings = {};
 /** @type {Record<string, string> | null} */
 let themeBoard = null;
 
+function compose() {
+    const base = themeBoard ?? themePalette({});
+    const out = { ...DEFAULT_BOARD_COLORS };
+    for (const key of BOARD_COLOR_KEYS) if (!(key in DERIVED_FROM)) out[key] = settings[key] ?? base[key];
+    for (const [key, from] of /** @type {[BoardColorKey, BoardColorKey][]} */ (Object.entries(DERIVED_FROM))) {
+        out[key] = settings[key] ?? (base[key] !== base[from] ? base[key] : out[from]);
+    }
+    return out;
+}
+
+// Ce qui est enregistré : la palette affichée, que lit une version antérieure, et `set`, la liste
+// des clés réglées, qui seule dit à celle-ci ce qui est un réglage. Une barre ou un contour non
+// réglés restent absents : une version antérieure les ferait suivre le fond et la bordure.
 /** @param {Record<string, string>} palette */
 function persistable(palette) {
+    /** @type {Record<string, string | string[]>} */
     const out = { ...palette };
-    for (const key of Object.keys(DERIVED_FROM)) if (!pinned.has(key)) delete out[key];
+    for (const key of Object.keys(DERIVED_FROM)) if (!(key in settings)) delete out[key];
+    out.set = Object.keys(settings);
     return out;
 }
 
 /** @param {Record<string, string>} palette */
 function save(palette) {
-    SaveBoardColors(persistable(palette)).catch((err) => logger.error('Failed to save board colors:', err));
+    SaveBoardColors(/** @type {any} */ (persistable(palette))).catch((/** @type {unknown} */ err) => logger.error('Failed to save board colors:', err));
 }
 
-/** @param {Record<string, string>} palette */
-function resolveDerived(palette) {
-    for (const [key, from] of Object.entries(DERIVED_FROM)) {
-        if (!pinned.has(key)) palette[key] = themeBoard && themeBoard[key] !== themeBoard[from] ? themeBoard[key] : palette[from];
-    }
+function publish() {
+    const next = compose();
+    boardColorsStore.set(next);
+    return next;
 }
 
 // Keep only known keys and fall back to defaults for missing/empty values.
@@ -111,92 +114,90 @@ function themePalette(colors) {
     return palette;
 }
 
-// Load persisted colours at startup. Falls back to defaults on any error. A saved bar or outline
-// equal to what the current theme gives is not a setting: older builds saved the whole palette,
-// theme values included; neither is a whole palette a superseded theme gave. Call it after
-// `useThemeBoard`, which tells what the theme gives.
+// Les valeurs qu'un thème connu, actuel ou remplacé, donne à chaque clé.
+function knownThemeValues() {
+    const boards = [...Object.values(THEMES).map((t) => t.board), ...SUPERSEDED_THEME_BOARDS, DEFAULT_BOARD_COLORS].map((b) => themePalette(b));
+    if (themeBoard) boards.push(themeBoard);
+    /** @type {Record<string, Set<string>>} */
+    const known = {};
+    for (const key of BOARD_COLOR_KEYS) known[key] = new Set(boards.map((b) => norm(b[key])));
+    return known;
+}
+
+// Une configuration antérieure enregistrait la palette entière, valeurs du thème comprises, sans dire
+// lesquelles l'utilisateur avait réglées. Une clé égale à la valeur qu'un thème connu donne à cette
+// clé est tenue pour celle d'un thème : une couleur choisie au sélecteur ne retombe pas par hasard
+// sur la valeur exacte d'un thème pour la même clé. Toute autre valeur est un réglage, conservé.
+// Une barre ou un contour égaux à leur source enregistrée la suivaient : ils la suivent encore.
+/**
+ * @param {Record<string, string>} out
+ * @param {Set<string>} given
+ */
+function legacySettings(out, given) {
+    const known = knownThemeValues();
+    /** @type {Record<string, string>} */
+    const found = {};
+    for (const key of BOARD_COLOR_KEYS) {
+        if (!given.has(key) || known[key].has(norm(out[key]))) continue;
+        const from = /** @type {Record<string, BoardColorKey>} */ (DERIVED_FROM)[key];
+        if (from && norm(out[key]) === norm(out[from])) continue;
+        found[key] = out[key];
+    }
+    return found;
+}
+
+// Load persisted colours at startup; call it after `useThemeBoard`, which tells what the theme
+// gives. A configuration that lists its settings is read as such; an older one is sorted by
+// `legacySettings` and rewritten once in the new form. Falls back to the theme on any error.
 export async function initBoardColors() {
     try {
-        const persisted = await GetBoardColors();
-        if (themeBoard && isSupersededThemeBoard(persisted)) {
-            // Non réglée : le plateau du thème courant, enregistré pour ne plus reconnaître l'ancien.
-            pinned = new Set();
-            const next = { ...DEFAULT_BOARD_COLORS, ...themeBoard };
-            boardColorsStore.set(next);
-            save(next);
+        const persisted = /** @type {(BoardColorsInput & {set?: unknown}) | null | undefined} */ (await GetBoardColors());
+        const { out, given } = sanitize(persisted);
+        if (persisted && Array.isArray(persisted.set)) {
+            settings = {};
+            for (const key of persisted.set) if (given.has(key)) settings[key] = out[/** @type {BoardColorKey} */ (key)];
+            publish();
             return;
         }
-        const { out, given } = sanitize(persisted);
-        pinned = new Set();
-        /** @type {Record<string, string>} */
-        const following = { ...out };
-        resolveDerived(following);
-        pinned = new Set(
-            Object.keys(DERIVED_FROM).filter((key) => {
-                const value = out[/** @type {BoardColorKey} */ (key)];
-                return given.has(key) && value !== following[key] && value !== themeBoard?.[key];
-            })
-        );
-        resolveDerived(out);
-        boardColorsStore.set(out);
+        settings = legacySettings(out, given);
+        const next = publish();
+        if (given.size > 0) save(next);
     } catch (err) {
         logger.error('Failed to load board colors, using defaults:', err);
-        pinned = new Set();
-        const next = { ...DEFAULT_BOARD_COLORS };
-        resolveDerived(next);
-        boardColorsStore.set(next);
+        settings = {};
+        publish();
     }
 }
 
-// Ce que le thème courant donne à la barre et au contour, sans appliquer sa palette ni rien
-// enregistrer : au démarrage, la palette de l'utilisateur prime, mais une clé qu'il n'a pas
-// réglée suit le thème.
+// Le plateau du thème résolu, sans rien enregistrer : au démarrage et quand le bureau bascule sous
+// `system`. Les réglages de l'utilisateur priment, le reste suit le thème.
 /** @param {BoardColorsInput} colors */
 export function useThemeBoard(colors) {
     themeBoard = themePalette(colors);
-    boardColorsStore.update((current) => {
-        const next = { ...current };
-        resolveDerived(next);
-        return next;
-    });
+    publish();
 }
 
-// Update a single colour and persist the whole palette.
+// Règle une couleur : elle devient un réglage de l'utilisateur, qui prime sur tout thème.
 /**
  * @param {string} key
  * @param {string} value
  */
 export function setBoardColor(key, value) {
     if (!(/** @type {string[]} */ (BOARD_COLOR_KEYS).includes(key))) return;
-    boardColorsStore.update((current) => {
-        const next = { ...current, [key]: value };
-        if (key in DERIVED_FROM) pinned.add(key);
-        resolveDerived(next);
-        save(next);
-        return next;
-    });
+    settings = { ...settings, [key]: value };
+    save(publish());
 }
 
-// Restore the default palette and persist it; the bar and outline go back to the current theme.
+// Efface les réglages : le plateau redevient celui du thème courant.
 export function resetBoardColors() {
-    const next = { ...DEFAULT_BOARD_COLORS };
-    pinned = new Set();
-    resolveDerived(next);
-    boardColorsStore.set(next);
-    save(next);
+    settings = {};
+    save(publish());
 }
 
-// Applique la palette d'un thème ; une barre ou un contour réglés par l'utilisateur sont conservés,
-// et la valeur du thème pour les autres n'est jamais enregistrée. L'onglet Couleurs garde le dernier mot (ADR-0038).
+// Applique la palette d'un thème choisi ; les réglages de l'utilisateur sont conservés et la
+// valeur du thème n'est jamais enregistrée comme un réglage. L'onglet Couleurs garde le dernier mot (ADR-0038).
 /** @param {BoardColorsInput} colors */
 export function applyBoardPalette(colors) {
-    const { out } = sanitize(colors);
-    const current = /** @type {Record<string, string>} */ (get(boardColorsStore));
     themeBoard = themePalette(colors);
-    for (const key of Object.keys(DERIVED_FROM)) {
-        if (pinned.has(key)) out[/** @type {BoardColorKey} */ (key)] = current[key];
-    }
-    resolveDerived(out);
-    boardColorsStore.set(out);
-    save(out);
+    save(publish());
 }

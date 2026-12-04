@@ -62,6 +62,14 @@ type BoardColors struct {
 	// must not be completed with a value of its own.
 	Bar     string `json:"bar,omitempty"`     // bar fill
 	Outline string `json:"outline,omitempty"` // checker outline
+
+	// Set lists the keys the user chose in the Colours tab; every other key
+	// follows the theme. Nil in a config written before it existed: the front
+	// end then sorts the saved palette itself. Kept without omitempty so that
+	// an empty list (no setting) is told apart from that absence. An older
+	// reader ignores it and renders the palette fields, which hold the board
+	// last shown.
+	Set []string `json:"set"`
 }
 
 // DefaultBoardColors returns Board.svelte's built-in palette.

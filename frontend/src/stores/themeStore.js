@@ -10,8 +10,8 @@ import { logger } from '../utils/logger.js';
 export const themeStore = writable(THEME_SYSTEM);
 
 /**
- * Applique un thème : jetons de l'interface, puis palette du plateau. `withBoard` à false (au
- * démarrage) laisse primer la palette persistée de l'utilisateur.
+ * Applique un thème : jetons de l'interface, puis plateau du thème sous les réglages de
+ * l'utilisateur. `withBoard` à false (démarrage, bascule du bureau) n'enregistre rien.
  * @param {string} name
  * @param {{withBoard?: boolean}} [opts]
  */
@@ -48,8 +48,8 @@ function syncBoardMarks() {
 boardColorsStore.subscribe(() => syncBoardMarks());
 
 /**
- * Charge le thème persisté et l'applique, sans toucher à la palette réglée ; à appeler avant
- * `initBoardColors`, qui compare la palette enregistrée à ce que donne le thème.
+ * Charge le thème persisté et l'applique ; à appeler avant `initBoardColors`, qui pose les
+ * réglages de l'utilisateur sur le plateau de ce thème.
  */
 export async function initTheme() {
     let name = THEME_SYSTEM;
@@ -60,10 +60,8 @@ export async function initTheme() {
     }
     if (!THEME_NAMES.includes(name)) name = THEME_SYSTEM;
     themeStore.set(name);
-    // Sans la palette : celle que l'utilisateur a réglée est déjà chargée par
-    // initBoardColors, et la réécrire au démarrage effacerait son travail à
-    // chaque lancement.
-    // La barre et le contour que l'utilisateur n'a pas réglés suivent tout de même le thème.
+    // Le plateau du thème résolu, sans rien enregistrer : les couleurs que l'utilisateur a
+    // réglées priment, toutes les autres suivent le thème.
     useThemeBoard(applyTheme(name, { withBoard: false }).board);
 
     // `system` suit le bureau, y compris quand il change en cours de session.

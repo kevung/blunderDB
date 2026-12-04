@@ -42,7 +42,7 @@ describe('boardColorsStore', () => {
         expect(colors.checker1).toBe(DEFAULT_BOARD_COLORS.checker1); // missing -> default
     });
 
-    test('une palette enregistrée sans les clés nouvelles se charge, sans rien réécrire', async () => {
+    test('une ancienne palette sans les clés nouvelles se charge, ses couleurs tenues pour des réglages et réécrites comme tels', async () => {
         const legacy = {
             background: '#101010',
             border: '#202020',
@@ -60,7 +60,7 @@ describe('boardColorsStore', () => {
         for (const key of Object.keys(legacy)) expect(colors[key], key).toBe(legacy[key]);
         expect(colors.bar).toBe('#101010');
         expect(colors.outline).toBe('#202020');
-        expect(SaveBoardColors).not.toHaveBeenCalled();
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0]).toEqual({ ...legacy, set: Object.keys(legacy) });
     });
 
     test('la palette enregistrée ne porte jamais les clés de la page', async () => {
@@ -94,7 +94,7 @@ describe('boardColorsStore', () => {
         const persisted = { ...DEFAULT_BOARD_COLORS };
         delete (/** @type {any} */ (persisted).bar);
         delete (/** @type {any} */ (persisted).outline);
-        expect(SaveBoardColors).toHaveBeenCalledWith(persisted);
+        expect(SaveBoardColors).toHaveBeenCalledWith({ ...persisted, set: [] });
     });
 
     test("la barre et le contour suivent le fond et la bordure tant qu'ils ne sont pas réglés, sans être enregistrés", () => {
@@ -247,7 +247,7 @@ describe('palettes enregistrées des thèmes remplacés', () => {
         GetBoardColors.mockResolvedValueOnce(OLD_GRAPHITE);
         await initBoardColors();
         expect(get(boardColorsStore)).toEqual(THEMES.dark.board);
-        expect(must(SaveBoardColors.mock.calls.at(-1))[0]).toEqual(graphiteBoard);
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0]).toEqual({ ...graphiteBoard, set: [] });
     });
 
     test('une barre et un contour qui suivent le fond et la bordure sont tolérés, en majuscules aussi', async () => {
@@ -269,27 +269,42 @@ describe('palettes enregistrées des thèmes remplacés', () => {
         expect(SaveBoardColors).not.toHaveBeenCalled();
     });
 
-    test("une seule couleur modifiée par l'utilisateur : rien ne change", async () => {
+    test("une seule couleur modifiée par l'utilisateur : elle seule reste, le reste suit le thème", async () => {
         useThemeBoard(THEMES.dark.board);
         GetBoardColors.mockResolvedValueOnce({ ...OLD_GRAPHITE, checker1: '#123456' });
         await initBoardColors();
-        expect(get(boardColorsStore)).toMatchObject({ ...OLD_GRAPHITE, checker1: '#123456' });
-        expect(SaveBoardColors).not.toHaveBeenCalled();
+        expect(get(boardColorsStore)).toEqual({ ...THEMES.dark.board, checker1: '#123456' });
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0].set).toEqual(['checker1']);
     });
 
-    test("une barre réglée par l'utilisateur : rien ne change", async () => {
+    test("une barre réglée par l'utilisateur : elle seule reste", async () => {
         useThemeBoard(THEMES.dark.board);
         GetBoardColors.mockResolvedValueOnce({ ...OLD_GRAPHITE, bar: '#ff00ff' });
         await initBoardColors();
-        expect(get(boardColorsStore)).toMatchObject({ ...OLD_GRAPHITE, bar: '#ff00ff' });
+        expect(get(boardColorsStore)).toEqual({ ...THEMES.dark.board, bar: '#ff00ff' });
+        expect(must(SaveBoardColors.mock.calls.at(-1))[0].set).toEqual(['bar']);
+    });
+
+    test('une palette entière du thème courant, sans liste de réglages : aucun réglage', async () => {
+        useThemeBoard(THEMES.night.board);
+        GetBoardColors.mockResolvedValueOnce({ ...THEMES.dark.board });
+        await initBoardColors();
+        expect(get(boardColorsStore)).toEqual(THEMES.night.board);
+    });
+
+    test('la liste des réglages fait foi, même pour une valeur égale à celle d’un thème', async () => {
+        useThemeBoard(THEMES.night.board);
+        GetBoardColors.mockResolvedValueOnce({ ...THEMES.dark.board, set: ['point1'] });
+        await initBoardColors();
+        expect(get(boardColorsStore)).toEqual({ ...THEMES.night.board, point1: THEMES.dark.board.point1 });
         expect(SaveBoardColors).not.toHaveBeenCalled();
     });
 
-    test('une config sans palette : rien ne change', async () => {
+    test('une config sans palette : le plateau du thème, rien enregistré', async () => {
         useThemeBoard(THEMES.dark.board);
         GetBoardColors.mockResolvedValueOnce(undefined);
         await initBoardColors();
-        expect(get(boardColorsStore).background).toBe(DEFAULT_BOARD_COLORS.background);
+        expect(get(boardColorsStore)).toEqual(THEMES.dark.board);
         expect(SaveBoardColors).not.toHaveBeenCalled();
     });
 });

@@ -57,7 +57,7 @@ func TestBoardColorsWithDefaults(t *testing.T) {
 	// A zero-value struct (e.g. an old config without board_colors) must be
 	// fully populated with defaults.
 	got := (BoardColors{}).withDefaults()
-	if got != DefaultBoardColors() {
+	if !reflect.DeepEqual(got, DefaultBoardColors()) {
 		t.Errorf("zero value not defaulted: %+v", got)
 	}
 
@@ -83,14 +83,14 @@ func TestBoardColorsWithDefaultsLeavesDerivedKeysEmpty(t *testing.T) {
 
 func TestNewConfigHasBoardColors(t *testing.T) {
 	c := NewConfig()
-	if c.BoardColors != DefaultBoardColors() {
+	if !reflect.DeepEqual(c.BoardColors, DefaultBoardColors()) {
 		t.Errorf("NewConfig missing default board colors: %+v", c.BoardColors)
 	}
 }
 
 func TestGetBoardColorsDefaultsEmpty(t *testing.T) {
 	c := &Config{}
-	if c.GetBoardColors() != DefaultBoardColors() {
+	if !reflect.DeepEqual(c.GetBoardColors(), DefaultBoardColors()) {
 		t.Errorf("GetBoardColors did not default empty config")
 	}
 }
@@ -312,7 +312,7 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	if got := loaded.GetLanguage(); got != "en" {
 		t.Errorf("GetLanguage() = %q, want default %q", got, "en")
 	}
-	if got := loaded.GetBoardColors(); got != DefaultBoardColors() {
+	if got := loaded.GetBoardColors(); !reflect.DeepEqual(got, DefaultBoardColors()) {
 		t.Errorf("GetBoardColors() = %+v, want defaults", got)
 	}
 	if got := loaded.GetUIScale(); got != DefaultUIScale {
@@ -802,5 +802,30 @@ func TestSyncSettingsSurviveARestartAndHoldNoToken(t *testing.T) {
 	}
 	if got := loaded.GetSync(); got.Server != "https://sync.example.org/api" || !got.Auto {
 		t.Errorf("reloaded sync setting = %+v", got)
+	}
+}
+
+// The list of the user's settings survives a save, empty included, and a reader
+// that predates it still decodes the palette.
+func TestBoardColorsSetRoundTrip(t *testing.T) {
+	for _, set := range [][]string{{"checker1", "bar"}, {}} {
+		raw, err := json.Marshal(BoardColors{Background: "#123456", Set: set}.withDefaults())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var back BoardColors
+		if err := json.Unmarshal(raw, &back); err != nil {
+			t.Fatal(err)
+		}
+		if back.Set == nil || !reflect.DeepEqual(back.Set, set) {
+			t.Errorf("set %v came back as %v", set, back.Set)
+		}
+		var older struct {
+			Background string `json:"background"`
+			Bar        string `json:"bar,omitempty"`
+		}
+		if err := json.Unmarshal(raw, &older); err != nil || older.Background != "#123456" {
+			t.Errorf("an older reader cannot decode %s: %v", raw, err)
+		}
 	}
 }
