@@ -69,7 +69,8 @@ const XGID = 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10';
 const row = (/** @type {import('@playwright/test').Page} */ page, /** @type {string} */ move) => page.locator(`.eval-panel tr[data-move="${move}"]`);
 const status = (/** @type {import('@playwright/test').Page} */ page) => page.locator('[data-testid="status-bar-message"]');
 
-test('the Eval panel works end to end without a database', async ({ page }) => {
+/** Opens the app with no database, on the Eval tab, and pastes the XGID: the engine evaluates it. */
+async function openEvalWithPastedPosition(/** @type {import('@playwright/test').Page} */ page) {
     await installWailsMock(page, {
         app: {
             EvaluatePositionImmediate: { moves: MOVES, preRoll: null },
@@ -90,10 +91,14 @@ test('the Eval panel works end to end without a database', async ({ page }) => {
     await page.click('[data-testid="tab-eval"]');
     await expect(page.locator('[data-testid="tab-eval"]')).toHaveClass(/active/);
 
-    // Paste an XGID onto the scratch board: the engine evaluates it.
     await page.keyboard.press('Control+v');
     await expect(status(page)).toHaveText(en.status.positionPastedClipboard);
     await expect(row(page, '8/5 6/5')).toBeVisible({ timeout: 4000 });
+    return startupCalls;
+}
+
+test('the Eval panel rolls out picked plays in memory and copies the position as text', async ({ page }) => {
+    const startupCalls = await openEvalWithPastedPosition(page);
 
     // Pick two plays and roll them out from the menu: in memory, nothing stored.
     await row(page, '8/5 6/5').click();
@@ -112,6 +117,12 @@ test('the Eval panel works end to end without a database', async ({ page }) => {
     await expect(status(page)).toHaveText(en.status.positionCopied);
     const texts = await getWailsCalls(page, 'ClipboardSetText');
     expect(texts.at(-1)?.args[0]).toContain('XGID=');
+
+    expect(await impureDatabaseCalls(page, startupCalls)).toEqual([]);
+});
+
+test('the Eval panel copies and saves the board as an image, and adding to a library asks for one', async ({ page }) => {
+    const startupCalls = await openEvalWithPastedPosition(page);
 
     // C-X: the board image; C-X C-X: the board with the evaluation.
     await page.keyboard.press('Control+x');
@@ -133,6 +144,12 @@ test('the Eval panel works end to end without a database', async ({ page }) => {
     // Adding the board to a library still asks for one.
     await page.keyboard.press('Control+s');
     await expect(status(page)).toHaveText(en.commands.noDatabaseOpened);
+
+    expect(await impureDatabaseCalls(page, startupCalls)).toEqual([]);
+});
+
+test('the scratch board comes back after a visit to the search board', async ({ page }) => {
+    const startupCalls = await openEvalWithPastedPosition(page);
 
     // EVAL → EDIT (the search board) → EVAL: the scratch board comes back.
     await page.click('[data-testid="tab-search"]');
