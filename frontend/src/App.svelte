@@ -702,7 +702,7 @@
         right: 0;
         bottom: 0;
         z-index: 10000;
-        background: rgba(30, 60, 114, 0.85);
+        background: color-mix(in srgb, var(--color-primary) 85%, transparent);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -714,13 +714,13 @@
         flex-direction: column;
         align-items: center;
         gap: 12px;
-        color: #ffffff;
+        color: var(--color-on-primary);
         /* Reuses the dialog-title token rather than a bespoke overlay size — see
            docs/adr/0008. */
         font-size: var(--font-size-dialog-title);
         font-weight: 600;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-        border: 3px dashed rgba(255, 255, 255, 0.6);
+        border: 3px dashed color-mix(in srgb, var(--color-on-primary) 60%, transparent);
         border-radius: 16px;
         padding: 40px 60px;
     }
@@ -728,7 +728,7 @@
     .drop-icon {
         width: 48px;
         height: 48px;
-        color: #ffffff;
+        color: var(--color-on-primary);
         opacity: 0.9;
     }
 

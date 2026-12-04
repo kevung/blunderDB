@@ -560,7 +560,7 @@
         background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-alt));
     }
     .msg.editing {
-        background: color-mix(in srgb, #ffc107 10%, var(--color-surface));
+        background: color-mix(in srgb, var(--color-mark) 10%, var(--color-surface));
         cursor: default;
         border-radius: 6px;
     }
