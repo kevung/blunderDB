@@ -22,3 +22,6 @@ export const matchMoveOf = partial;
 
 /** @type {(v: import('./partial.js').DeepPartial<Origin>) => Origin} */
 export const originOf = partial;
+
+/** @type {(v: import('./partial.js').DeepPartial<PositionData>) => PositionData} */
+export const positionOf = partial;

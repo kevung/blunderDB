@@ -16,8 +16,8 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-function layout(/** @type {HTMLElement} */ input, { top, bottom, innerHeight = 600 }) {
-    input.getBoundingClientRect = () => ({ top, bottom, left: 10, right: 210, width: 200, height: bottom - top });
+function layout(/** @type {HTMLElement} */ input, /** @type {{ top: number, bottom: number, innerHeight?: number }} */ { top, bottom, innerHeight = 600 }) {
+    input.getBoundingClientRect = () => ({ top, bottom, left: 10, right: 210, width: 200, height: bottom - top, x: 10, y: top, toJSON: () => ({}) });
     window.innerHeight = innerHeight;
 }
 
@@ -180,7 +180,7 @@ describe('EntityAutocomplete', () => {
     });
 
     test('a custom item snippet renders each option', async () => {
-        const item = createRawSnippet((getEntry) => ({ render: () => `<b>${getEntry().name} · ${getEntry().pts}pt</b>` }));
+        const item = createRawSnippet(/** @param {() => { name: string, pts: number }} getEntry */ (getEntry) => ({ render: () => `<b>${getEntry().name} · ${getEntry().pts}pt</b>` }));
         const { container, input } = await mount({ items: [{ name: 'X', pts: 7 }], item });
         await fireEvent.focus(input);
         expect(options(container)).toEqual(['X · 7pt']);

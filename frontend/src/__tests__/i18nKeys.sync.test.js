@@ -23,9 +23,13 @@ import { LOCALES } from '../i18n/index.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const KNOWN_GAPS = new Set([]);
+const KNOWN_GAPS = new Set(/** @type {string[]} */ ([]));
 
-function sourceFiles(/** @type {string} */ dir) {
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
+function sourceFiles(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sourceFiles(full);
@@ -49,7 +53,13 @@ function usedKeys() {
 }
 
 function resolve(/** @type {Record<string, unknown>} */ dictionary, /** @type {string} */ key) {
-    return key.split('.').reduce((/** @type {Record<string, unknown> | undefined} */ node, /** @type {string} */ part) => (node == null ? undefined : node[part]), dictionary);
+    /** @type {unknown} */
+    let node = dictionary;
+    for (const part of key.split('.')) {
+        if (node == null || typeof node !== 'object') return undefined;
+        node = /** @type {Record<string, unknown>} */ (node)[part];
+    }
+    return node;
 }
 
 describe('translation keys', () => {

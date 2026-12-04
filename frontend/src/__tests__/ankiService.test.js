@@ -71,6 +71,9 @@ beforeEach(() => {
 
 const tk = (/** @type {string} */ k) => k;
 
+/** The card a session call returned; the service types it as a bare object. */
+const reviewed = (/** @type {object | null} */ result) => /** @type {import('../../wailsjs/go/models').domain.AnkiReviewCard} */ (must(result));
+
 describe('pure helpers', () => {
     test('parseSourceCommand reads the JSON document and the legacy comma list', () => {
         expect(parseSourceCommand(JSON.stringify({ command: 's e>0.1', position: '{"cube":1}', ids: [1, 2] }))).toEqual({ command: 's e>0.1', position: { cube: 1 }, ids: [1, 2] });
@@ -258,10 +261,10 @@ describe('sessions', () => {
         vi.mocked(db.GetNextAnkiCard).mockResolvedValueOnce(card(1, 11));
         const first = await startSession(deck);
         expect(db.SyncAnkiDeck).toHaveBeenCalledWith(5);
-        expect(must(first).card.id).toBe(1);
+        expect(reviewed(first).card.id).toBe(1);
         expect(get(ankiReviewCardStore)).toEqual(first);
         expect(get(positionStore)).toEqual({ id: 11, board: [] });
-        expect(get(positionStore)).not.toBe(must(first).position); // a copy: the board edits its own object
+        expect(get(positionStore)).not.toBe(reviewed(first).position); // a copy: the board edits its own object
         expect(get(currentPositionIndexStore)).toBe(1);
     });
 
@@ -272,17 +275,17 @@ describe('sessions', () => {
         vi.mocked(db.GetRandomAnkiCard).mockResolvedValueOnce(card(2, 10));
         const c = await startSession(deck, { cram: true });
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(5, 0);
-        expect(must(c).card.id).toBe(2);
+        expect(reviewed(c).card.id).toBe(2);
     });
 
     test('reviewCard grades the card and shows the next one; the session ends on null', async () => {
         vi.mocked(db.ReviewAnkiCard).mockResolvedValueOnce(card(2, 10));
         const next = await reviewCard(card(1, 11), 3);
         expect(db.ReviewAnkiCard).toHaveBeenCalledWith(1, 3);
-        expect(must(next).card.id).toBe(2);
+        expect(reviewed(next).card.id).toBe(2);
         expect(get(ankiReviewCardStore)).toEqual(next);
 
-        expect(await reviewCard(next, 4)).toBeNull();
+        expect(await reviewCard(reviewed(next), 4)).toBeNull();
         expect(get(ankiReviewCardStore)).toBeNull();
     });
 
@@ -291,6 +294,6 @@ describe('sessions', () => {
         const next = await nextCramCard(deck, card(1, 11));
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(5, 11);
         expect(db.ReviewAnkiCard).not.toHaveBeenCalled();
-        expect(must(next).card.id).toBe(3);
+        expect(reviewed(next).card.id).toBe(3);
     });
 });

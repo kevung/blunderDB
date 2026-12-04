@@ -9,6 +9,7 @@
  * every Wails binding mocked and the real Svelte stores driving the component.
  */
 
+import { positionOf } from './helpers/fixtures.js';
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent, within } from '@testing-library/svelte';
@@ -230,7 +231,7 @@ describe('CollectionPanel — list view', () => {
     });
 
     test('toggling a collection checkbox for the current position adds it', async () => {
-        positionStore.set({ id: 55 });
+        positionStore.set(positionOf({ id: 55 }));
         render(CollectionPanel, { props: {} });
         const row = (await screen.findByText('Backgames')).closest('tr');
         const checkbox = within(must(row)).getByRole('checkbox');
@@ -285,7 +286,7 @@ describe('CollectionPanel — detail view', () => {
         render(CollectionPanel, { props: { onOpenCollection: vi.fn() } });
         await tick();
 
-        const removeBtn = within(must(document.querySelectorAll('tbody tr')[0])).getByTitle(/remove from collection/i);
+        const removeBtn = within(/** @type {HTMLElement} */ (must(document.querySelectorAll('tbody tr')[0]))).getByTitle(/remove from collection/i);
         await fireEvent.click(removeBtn);
 
         await vi.waitFor(() => expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.writeDropped')));
@@ -300,7 +301,7 @@ describe('CollectionPanel — detail view', () => {
 
         const rows = document.querySelectorAll('tbody tr');
         const firstRow = rows[0];
-        const removeBtn = within(firstRow).getByTitle(/remove from collection/i);
+        const removeBtn = within(/** @type {HTMLElement} */ (firstRow)).getByTitle(/remove from collection/i);
         await fireEvent.click(removeBtn);
 
         expect(RemovePositionFromCollection).toHaveBeenCalledWith(1, 201);
@@ -380,9 +381,9 @@ describe('CollectionPanel — a partly loaded collection', () => {
         const rows = [...document.querySelectorAll('tbody tr:not(.spacer)')];
         const last = rows.find((r) => r.querySelector('.idx-cell')?.textContent === '500');
         expect(last).toBeTruthy();
-        expect(/** @type {HTMLButtonElement | HTMLInputElement} */ (within(must(last)).getByTitle(/move down/i)).disabled).toBe(true);
+        expect(/** @type {HTMLButtonElement | HTMLInputElement} */ (within(/** @type {HTMLElement} */ (must(last))).getByTitle(/move down/i)).disabled).toBe(true);
         const before = rows.find((r) => r.querySelector('.idx-cell')?.textContent === '499');
-        expect(/** @type {HTMLButtonElement | HTMLInputElement} */ (within(must(before)).getByTitle(/move down/i)).disabled).toBe(false);
+        expect(/** @type {HTMLButtonElement | HTMLInputElement} */ (within(/** @type {HTMLElement} */ (must(before))).getByTitle(/move down/i)).disabled).toBe(false);
     });
 });
 
