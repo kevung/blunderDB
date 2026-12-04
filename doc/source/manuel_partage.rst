@@ -302,6 +302,11 @@ Le bilan donne le nombre de positions ajoutées et répétées ; c'est un lien q
 collection, et le focus est sur **Fermer**. Dans la liste d'une collection, la colonne
 **Source** donne la référence écrite par l'import (page et numéro du problème).
 
+Les pages déjà lues d'une lecture arrêtée restent dans un cache local, sous ``blunderDB``
+dans le dossier de cache de l'utilisateur, borné en taille : relire le même fichier les reprend
+au lieu de les relire, pour le même relevé qu'une lecture d'une traite, et ce cache s'efface
+à la fin d'une lecture menée à son terme.
+
 .. _panneau_metadata:
 
 Panneau Métadonnées

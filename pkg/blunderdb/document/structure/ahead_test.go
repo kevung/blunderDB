@@ -121,7 +121,7 @@ func TestLookaheadCancelledNeverWaits(t *testing.T) {
 	done, cancel := context.WithCancel(context.Background())
 	cancel()
 	for name, ctx := range map[string]context.Context{"Done": done, "Err": cancelledErr{context.Background()}} {
-		a := lookahead(ctx, forkedPages{src, new(atomic.Int64)}, cal, 4)
+		a := lookahead(ctx, forkedPages{src, new(atomic.Int64)}, cal, 4, nil)
 		if a.done == nil {
 			t.Fatal("the pages are not read ahead")
 		}

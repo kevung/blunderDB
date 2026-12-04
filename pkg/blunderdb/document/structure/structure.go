@@ -304,11 +304,54 @@ type readPage struct {
 	// boards are the zones' checkers, read once the document's geometry
 	// is learned (readBoards); nil before.
 	boards []boardReading
+	// holes are each zone's checker holes, kept once the checker is
+	// learned on the page: a page taken back from a cache has no ink left
+	// to find them in.
+	holes [][]hole
+	// geo is the geometry the boards of a page taken back from a cache
+	// were read with; cached says it was taken back.
+	geo    *geometry
+	cached bool
+}
+
+// findHoles finds the checker holes of each zone, unless they are known.
+func (rp *readPage) findHoles() {
+	if rp.holes != nil {
+		return
+	}
+	rp.holes = make([][]hole, len(rp.zs))
+	for k, z := range rp.zs {
+		rp.holes[k] = holes(z.ink, z.frame)
+	}
+}
+
+// readings appends to rds the readings of the page's boards, page i, each
+// with what its zone and the page found around it.
+func (rp *readPage) readings(i int, rds []*boardReading) []*boardReading {
+	for k, z := range rp.zs {
+		rd := rp.boards[k]
+		rd.digits, rd.cubes, rd.dice, rd.field, rd.trays = z.digits, z.cubes, z.dice, z.field, z.trays
+		rd.marks, rd.money = z.marks, z.money
+		rd.page, rd.bbox, rd.pageW, rd.pageH = i, z.bbox, rp.w, rp.h
+		rd.numbers = rp.numbers[k]
+		if k < len(rp.captions) {
+			rd.captions = rp.captions[k]
+		}
+		rds = append(rds, &rd)
+		if inspectReading != nil {
+			inspectReading(&rd)
+		}
+	}
+	return rds
 }
 
 // readPageAt loads page i and reads its zones; an unread page is returned
 // with pg.Unread set and no error.
-func readPageAt(pages Pages, i int, cal *calibration) (*readPage, error) {
+func readPageAt(pages Pages, i int, cal *calibration, cache PageCache) (*readPage, error) {
+	if rp := loadCachedPage(cache, i); rp != nil {
+		trace.Event("page", map[string]any{"page": i + 1, "cached": true})
+		return rp, nil
+	}
 	g, pg, took, err := loadPageTimed(pages, i)
 	if errors.Is(err, errUnread) {
 		trace.Event("page", map[string]any{"page": i + 1, "scan": took[0], "unread": true})
@@ -415,6 +458,10 @@ func readContexts(rds []*boardReading, ds []Diagram, words, text map[int][]Word,
 // document learned and every diagram's context read, of the diagrams
 // found.
 func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int) (*Result, error) {
+	return readPages(ctx, pages, hints, onPage, onFinish, workers, nil)
+}
+
+func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int, cache PageCache) (*Result, error) {
 	n := pages.Len()
 	reached := 0
 	report := func(done, diagrams int) {
@@ -433,7 +480,7 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 	if err != nil {
 		return nil, err
 	}
-	src := lookahead(ctx, pages, cal, workers)
+	src := lookahead(ctx, pages, cal, workers, cache)
 	defer src.stop()
 	var samples [][]hole
 	unread, firstUnread := 0, error(nil)
@@ -463,6 +510,17 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 			}
 			return nil, err
 		}
+		if rp.cached && len(rp.zs) > 0 && rp.holes == nil {
+			// Stored by a reading that learned the checker elsewhere: its
+			// ink is needed, and only the page has it.
+			if rp, err = readPageAt(pages, i, cal, nil); err != nil {
+				if cancelled(err) {
+					limit, stopped = i, err
+					break
+				}
+				return nil, err
+			}
+		}
 		memo[i] = rp
 		report(i+1, len(samples)+len(rp.zs))
 		if rp.pg.Unread != nil {
@@ -471,13 +529,14 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 			}
 			continue
 		}
-		for _, z := range rp.zs {
+		rp.findHoles()
+		for k, z := range rp.zs {
 			if z.inferred {
-				inferred = append(inferred, holes(z.ink, z.frame))
+				inferred = append(inferred, rp.holes[k])
 				ips = append(ips, z.frame.pointWidth())
 				continue
 			}
-			samples = append(samples, holes(z.ink, z.frame))
+			samples = append(samples, rp.holes[k])
 			ps = append(ps, z.frame.pointWidth())
 		}
 	}
@@ -521,29 +580,28 @@ func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(do
 				return nil, err
 			}
 		}
-		pg, zs := rp.pg, rp.zs
-		if pg.Unread != nil {
-			res.Unread = append(res.Unread, PageError{i, pg.Unread})
+		if rp.cached && rp.geo != nil && *rp.geo != geo {
+			// Its boards were read under another geometry: only the page
+			// can read them under this one.
+			var err error
+			if rp, err = readPageAt(pages, i, cal, nil); err != nil {
+				if cancelled(err) {
+					limit = i
+					break
+				}
+				return nil, err
+			}
+		}
+		if rp.pg.Unread != nil {
+			res.Unread = append(res.Unread, PageError{i, rp.pg.Unread})
 			continue
 		}
 		res.Rejected += rp.rejected
 		rp.readBoards(geo, i)
-		for k, z := range zs {
-			rd := rp.boards[k]
-			rd.digits, rd.cubes, rd.dice, rd.field, rd.trays = z.digits, z.cubes, z.dice, z.field, z.trays
-			rd.marks, rd.money = z.marks, z.money
-			rd.page, rd.bbox, rd.pageW, rd.pageH = i, z.bbox, rp.w, rp.h
-			rd.numbers = rp.numbers[k]
-			if k < len(rp.captions) {
-				rd.captions = rp.captions[k]
-			}
-			rds = append(rds, &rd)
-			if inspectReading != nil {
-				inspectReading(&rd)
-			}
-		}
-		if len(zs) > 0 && len(pg.Words) > 0 {
-			words[i] = pg.Words
+		storePage(cache, i, rp, geo)
+		rds = rp.readings(i, rds)
+		if len(rp.zs) > 0 && len(rp.pg.Words) > 0 {
+			words[i] = rp.pg.Words
 		}
 		report(i+1, len(rds))
 	}

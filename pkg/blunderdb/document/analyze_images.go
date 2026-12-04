@@ -129,7 +129,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 	if title == "" || title == "." {
 		title = "Untitled document"
 	}
-	res, err := structure.ReadParallel(opts.context(), src, opts.Calibration.hints(), opts.pageHook(n), opts.finishHook(), opts.workers())
+	res, err := readPagesCached(src, n, sum, opts)
 	if errors.Is(err, structure.ErrNoDiagram) {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the %s: %w", orDefault(what, "page images"), err)
 	}
