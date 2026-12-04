@@ -2,10 +2,12 @@ package structure
 
 import (
 	"context"
+	"errors"
 	"math/rand"
 	"reflect"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // forkedPages are pages drawn in memory that workers read at once; loading
@@ -96,5 +98,49 @@ func TestReadParallelCancelled(t *testing.T) {
 	}
 	if n := loading.Load(); n != 0 {
 		t.Errorf("%d pages still loading after the reading returned", n)
+	}
+}
+
+// cancelledErr is a context cancelled through Err alone: its Done never
+// closes.
+type cancelledErr struct{ context.Context }
+
+func (cancelledErr) Err() error { return context.Canceled }
+
+// TestLookaheadCancelledNeverWaits: under a context cancelled before the
+// workers start, whether through Done or through Err alone, the reader asks
+// for every page and is answered at once, with the cancellation.
+func TestLookaheadCancelledNeverWaits(t *testing.T) {
+	src := inkBook(t, 0)
+	cal, err := calibrate(src, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done, cancel := context.WithCancel(context.Background())
+	cancel()
+	for name, ctx := range map[string]context.Context{"Done": done, "Err": cancelledErr{context.Background()}} {
+		a := lookahead(ctx, forkedPages{src, new(atomic.Int64)}, cal, 4)
+		if a.done == nil {
+			t.Fatal("the pages are not read ahead")
+		}
+		answered := make(chan error)
+		go func() {
+			var last error
+			for i := range a.n {
+				if _, err := a.page(i); err != nil {
+					last = err
+				}
+			}
+			answered <- last
+		}()
+		select {
+		case err := <-answered:
+			if !errors.Is(err, context.Canceled) {
+				t.Errorf("%s: the last page answers %v", name, err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatalf("%s: the reader still waits for a page", name)
+		}
+		a.stop()
 	}
 }

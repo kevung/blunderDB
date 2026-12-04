@@ -18,8 +18,8 @@ var (
 	ErrUnsupported = errors.New("jpeg 2000: unsupported")
 	// ErrMalformed: bytes that are not a JPEG 2000 image.
 	ErrMalformed = errors.New("jpeg 2000: malformed")
-	// ErrBudget: the pixels a document may decode in JPEG 2000 are spent.
-	ErrBudget = errors.New("jpeg 2000: pixel budget of the document exhausted")
+	// ErrBudget: the pixels a budget allows decoding in JPEG 2000 are spent.
+	ErrBudget = errors.New("jpeg 2000: pixel budget exhausted")
 )
 
 func unsupported(format string, a ...any) error {

@@ -86,6 +86,7 @@ func (r *Reader) Scan(p Page) (*Scan, error) {
 
 // ScanContext is Scan, whose JPEG 2000 and JBIG2 decodes stop with ctx.
 func (r *Reader) ScanContext(ctx context.Context, p Page) (sc *Scan, err error) {
+	r.coldPage()
 	r.ctx = ctx
 	defer func() { r.ctx = nil }()
 	defer func() {

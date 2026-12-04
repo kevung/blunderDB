@@ -108,7 +108,7 @@ func AnalyzeImages(paths []string, opts AnalyzeOptions) (*Releve, error) {
 		}
 		h.Write(data)
 	}
-	src := &imageFiles{ctx: opts.context(), paths: paths, jpx: &jpx.Budget{Left: MaxJPXPixels}}
+	src := &imageFiles{ctx: opts.context(), paths: paths}
 	return releveOfPages(src, len(paths), hex.EncodeToString(h.Sum(nil)), opts, nil, "")
 }
 
@@ -305,20 +305,24 @@ func structureProfile(p structure.Profile) *Profile {
 type imageFiles struct {
 	ctx   context.Context
 	paths []string
-	jpx   *jpx.Budget
 }
 
-// MaxJPXPixels bounds the pixels a document decodes from JPEG 2000 files.
+// MaxJPXPixels bounds the pixels one page decodes from a JPEG 2000 file.
 // Their costliest coded data measured takes about 0.2 µs a pixel, some
 // quarter of an hour for the whole budget: AnalyzeOptions.Context, read
-// within each decode, is the real bound.
+// within each decode, is the real bound. A budget a page, not a document:
+// whether a page is refused depends on it alone, however many pages are
+// read at once.
 const MaxJPXPixels = 4_000_000_000
+
+// jpxPagePixels is MaxJPXPixels, lowered by the tests that reach it.
+var jpxPagePixels int64 = MaxJPXPixels
 
 func (f *imageFiles) Len() int { return len(f.paths) }
 
-// Fork reads the same files under ctx, spending the same budget.
+// Fork reads the same files under ctx.
 func (f *imageFiles) Fork(ctx context.Context) structure.Pages {
-	return &imageFiles{ctx: ctx, paths: f.paths, jpx: f.jpx}
+	return &imageFiles{ctx: ctx, paths: f.paths}
 }
 
 func (f *imageFiles) Page(i int) (structure.Page, error) {
@@ -327,7 +331,7 @@ func (f *imageFiles) Page(i int) (structure.Page, error) {
 		return structure.Page{}, err
 	}
 	if isJPEG2000(f.paths[i]) {
-		img, info, err := jpx.Decode(f.ctx, data, 0, 0, f.jpx)
+		img, info, err := jpx.Decode(f.ctx, data, 0, 0, &jpx.Budget{Left: jpxPagePixels})
 		if err != nil {
 			return structure.Page{}, fmt.Errorf("%s: %w", f.paths[i], err)
 		}

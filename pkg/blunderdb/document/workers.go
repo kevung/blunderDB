@@ -3,6 +3,7 @@ package document
 import (
 	"bufio"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -33,7 +34,8 @@ const WorkersEnv = "BLUNDERDB_DOCUMENT_WORKERS"
 // says nothing: the variable WorkersEnv when it holds a positive number;
 // otherwise half the processors (the image decoders already use them all),
 // as many as the available memory holds after a reserve, at most
-// maxWorkers, at least one.
+// maxWorkers, at least one. Where the memory cannot be known, two: a
+// worker more than one at most.
 func DefaultWorkers() int {
 	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(WorkersEnv))); err == nil && v > 0 {
 		return min(v, 64)
@@ -41,6 +43,8 @@ func DefaultWorkers() int {
 	n := min(runtime.GOMAXPROCS(0)/2, maxWorkers)
 	if avail, ok := availableMemory(); ok {
 		n = min(n, int((avail-memoryReserve)/workerMemory))
+	} else {
+		n = min(n, 2)
 	}
 	return max(n, 1)
 }
@@ -52,9 +56,59 @@ func (o AnalyzeOptions) workers() int {
 	return DefaultWorkers()
 }
 
-// availableMemory is the memory the system can still give, from
-// /proc/meminfo; false where it cannot be read.
+// availableMemory is the memory the process can still have: what the system
+// can still give (/proc/meminfo), within what its cgroup v2 may still use
+// when it is limited (a container sees the host's meminfo); false where it
+// cannot be read.
 func availableMemory() (int64, bool) {
+	avail, ok := systemMemory()
+	if !ok {
+		return 0, false
+	}
+	if left, ok := cgroupMemory("/proc/self/cgroup", "/sys/fs/cgroup"); ok {
+		avail = min(avail, left)
+	}
+	return avail, true
+}
+
+// cgroupMemory is what the cgroup v2 of the process, named in cgroupFile
+// under the hierarchy mounted at root, may still use: memory.max less
+// memory.current. False without a cgroup v2 or without a limit ("max").
+func cgroupMemory(cgroupFile, root string) (int64, bool) {
+	data, err := os.ReadFile(cgroupFile)
+	if err != nil {
+		return 0, false
+	}
+	var dir string
+	found := false
+	for _, line := range strings.Split(string(data), "\n") {
+		if rest, ok := strings.CutPrefix(line, "0::"); ok {
+			dir, found = filepath.Join(root, rest), true
+			break
+		}
+	}
+	if !found {
+		return 0, false
+	}
+	read := func(name string) (int64, bool) {
+		b, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			return 0, false
+		}
+		v, err := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64)
+		return v, err == nil
+	}
+	limit, ok := read("memory.max")
+	if !ok {
+		return 0, false
+	}
+	used, _ := read("memory.current")
+	return max(limit-used, 0), true
+}
+
+// systemMemory is the memory the system can still give, from
+// /proc/meminfo; false where it cannot be read.
+func systemMemory() (int64, bool) {
 	f, err := os.Open("/proc/meminfo")
 	if err != nil {
 		return 0, false

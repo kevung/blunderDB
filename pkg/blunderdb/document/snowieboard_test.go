@@ -527,8 +527,8 @@ func TestSnowieCancelledBetweenDiagrams(t *testing.T) {
 	if _, err := AnalyzePDF(data, AnalyzeOptions{Context: ctx}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("a cancelled document: %v", err)
 	}
-	if ctx.calls != ctx.n {
-		t.Errorf("%d checks of the context after its cancellation", ctx.calls-ctx.n)
+	if ctx.calls.Load() != ctx.n {
+		t.Errorf("%d checks of the context after its cancellation", ctx.calls.Load()-ctx.n)
 	}
 }
 

@@ -39,7 +39,8 @@ type Limits struct {
 	MaxFileSize int
 	// MaxStreamSize is the largest decoded stream, in bytes.
 	MaxStreamSize int
-	// MaxDecoded is the sum of every stream the reader decodes, in bytes.
+	// MaxDecoded is the sum of every stream the reader decodes, in bytes:
+	// since Open, and anew for each page ScanContext composes.
 	MaxDecoded int64
 	// MaxPages is the largest page count.
 	MaxPages int
@@ -48,14 +49,14 @@ type Limits struct {
 	// MaxGlyphs is the most glyphs one page may draw.
 	MaxGlyphs int
 	// MaxJPXPixels is the sum of the pixels of the JPEG 2000 images the
-	// reader decodes, spent before each decode. The costliest coded data
+	// reader decodes for one page, spent before each decode. The costliest coded data
 	// measured, every code-block with all its passes, takes about 0.2 µs a
 	// pixel on one core; a count of zero bit-planes is bounded by the band's, so the
 	// packet headers cannot cost more. The context of ScanContext stops a
 	// decode in progress (see package jpx for where it is read).
 	MaxJPXPixels int64
-	// MaxJBIG2Pixels is the sum of the pixels the reader decodes in JBIG2:
-	// each page and region, spent before its decode, then each symbol a
+	// MaxJBIG2Pixels is the sum of the pixels the reader decodes in JBIG2
+	// for one page: each page and region, spent before its decode, then each symbol a
 	// dictionary decodes and each symbol a text region places (see package
 	// jbig2).
 	MaxJBIG2Pixels int64
@@ -97,7 +98,8 @@ type Reader struct {
 	fonts     map[int]*Font
 	objStm    map[int][]byte
 	pages     []Page
-	// spent is what the file has decoded, shared by the reader and its forks.
+	// spent is what the reader has decoded: since the last page composed
+	// when it composes pages (ScanContext), since Open otherwise.
 	spent *spent
 	// ctx is the context of the Scan in progress, which a JPEG 2000
 	// decode checks as it goes.
@@ -119,7 +121,7 @@ func Open(data []byte, lim Limits) (r *Reader, err error) {
 	if !bytes.Contains(head, []byte("%PDF-")) {
 		return nil, ErrNotPDF
 	}
-	r = &Reader{data: data, lim: lim, cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}, spent: &spent{jpx: jpx.Budget{Left: lim.MaxJPXPixels}, jbig2: jbig2.Budget{Left: lim.MaxJBIG2Pixels}}}
+	r = &Reader{data: data, lim: lim, cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}, spent: newSpent(lim)}
 	if err := r.readXref(); err != nil || r.rootDict() == nil {
 		r.xref, r.trailer = nil, nil
 		r.cache = map[int]Object{}
@@ -139,22 +141,36 @@ func Open(data []byte, lim Limits) (r *Reader, err error) {
 	return r, nil
 }
 
-// spent is what a file has decoded, against its Limits: a reader and its
-// forks spend from one, so a file decodes no more read at once by several
-// goroutines than by one.
+// spent is what a reader has decoded, against its Limits.
 type spent struct {
 	decoded atomic.Int64
 	jpx     jpx.Budget
 	jbig2   jbig2.Budget
 }
 
+func newSpent(lim Limits) *spent {
+	return &spent{jpx: jpx.Budget{Left: lim.MaxJPXPixels}, jbig2: jbig2.Budget{Left: lim.MaxJBIG2Pixels}}
+}
+
+// coldPage readies the reader to compose a page as if it had read nothing
+// else: its caches emptied and its budgets whole. What a page decodes, and so
+// whether a limit refuses it, then depends on the page alone, never on the
+// pages the same reader composed before, nor on how a document's pages are
+// shared among forks. Object streams and fonts are decoded again for each
+// page: a scanned page's are small beside its images.
+func (r *Reader) coldPage() {
+	r.cache, r.resolving, r.fonts, r.objStm = map[int]Object{}, map[int]bool{}, map[int]*Font{}, map[int][]byte{}
+	r.spent = newSpent(r.lim)
+}
+
 // Fork returns a reader of the same file for another goroutine. It shares
 // what no reading changes (the file's bytes, its cross-reference, trailer
-// and pages) and what the file may still decode; its caches of objects and
-// fonts are its own. Neither reader may be used before Open has returned.
+// and pages); its caches and budgets are its own. Neither reader may be used
+// before Open has returned.
 func (r *Reader) Fork() *Reader {
-	return &Reader{data: r.data, lim: r.lim, xref: r.xref, trailer: r.trailer, pages: r.pages, spent: r.spent,
-		cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}}
+	f := &Reader{data: r.data, lim: r.lim, xref: r.xref, trailer: r.trailer, pages: r.pages}
+	f.coldPage()
+	return f
 }
 
 func (r *Reader) rootDict() Dict {

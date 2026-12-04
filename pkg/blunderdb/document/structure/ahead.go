@@ -33,6 +33,7 @@ type ahead struct {
 	done    []chan pageResult // nil when the pages are read on the reader's goroutine
 	window  chan struct{}
 	next    atomic.Int64
+	ctx     context.Context // the workers', cancelled by stop or with the reader's
 	cancel  context.CancelFunc
 	wg      sync.WaitGroup
 }
@@ -54,7 +55,8 @@ func lookahead(ctx context.Context, pages Pages, cal *calibration, workers int) 
 	}
 	workers = min(workers, a.n)
 	a.workers = workers
-	ctx, a.cancel = context.WithCancel(ctx)
+	inner, cancel := context.WithCancel(ctx)
+	a.ctx, a.cancel = workerContext{inner, ctx}, cancel
 	a.done = make([]chan pageResult, a.n)
 	for i := range a.done {
 		a.done[i] = make(chan pageResult, 1)
@@ -64,7 +66,7 @@ func lookahead(ctx context.Context, pages Pages, cal *calibration, workers int) 
 	a.window = make(chan struct{}, 2*workers)
 	for range workers {
 		a.wg.Add(1)
-		go a.work(ctx, f.Fork(ctx))
+		go a.work(a.ctx, f.Fork(a.ctx))
 	}
 	return a
 }
@@ -79,6 +81,15 @@ func (a *ahead) work(ctx context.Context, pages Pages) {
 		}
 		i := int(a.next.Add(1) - 1)
 		if i >= a.n {
+			return
+		}
+		// A page taken is always handed over, if only as the reason it
+		// was not read: the reader may be waiting for it. A context that
+		// says so through Err alone closes no Done: cancelling the
+		// workers' own stops the reader waiting for the pages after.
+		if err := ctx.Err(); err != nil {
+			a.done[i] <- pageResult{nil, err}
+			a.cancel()
 			return
 		}
 		rp, err := readPageAt(pages, i, a.cal)
@@ -96,9 +107,34 @@ func (a *ahead) page(i int) (*readPage, error) {
 	if a.done == nil {
 		return readPageAt(a.pages, i, a.cal)
 	}
-	r := <-a.done[i]
+	var r pageResult
+	select {
+	case r = <-a.done[i]:
+	default:
+		// The workers may have stopped before taking page i: a
+		// cancellation never leaves the reader waiting for it.
+		select {
+		case r = <-a.done[i]:
+		case <-a.ctx.Done():
+			return nil, a.ctx.Err()
+		}
+	}
 	<-a.window
 	return r.rp, r.err
+}
+
+// workerContext is the workers' context: cancelled by stop, and by the
+// reader's context, also when that one says so through Err alone.
+type workerContext struct {
+	context.Context
+	reader context.Context
+}
+
+func (c workerContext) Err() error {
+	if err := c.reader.Err(); err != nil {
+		return err
+	}
+	return c.Context.Err()
 }
 
 // learned gives the workers the geometry the boards are read with, so that

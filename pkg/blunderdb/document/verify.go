@@ -19,7 +19,6 @@ import (
 
 	"golang.org/x/image/draw"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/document/jpx"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/pdf"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/structure"
 )
@@ -457,7 +456,7 @@ func decodePage(ctx context.Context, path string, dir bool, page int) (structure
 		if page > len(paths) {
 			return none, fmt.Errorf("%w: page %d of %d", ErrInvalid, page, len(paths))
 		}
-		f := &imageFiles{ctx: ctx, paths: paths[page-1 : page], jpx: &jpx.Budget{Left: MaxJPXPixels}}
+		f := &imageFiles{ctx: ctx, paths: paths[page-1 : page]}
 		p, err := f.Page(0)
 		if err != nil {
 			return none, err
