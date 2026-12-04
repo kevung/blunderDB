@@ -2,8 +2,8 @@ import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
-const GetBoardColors = vi.fn();
-const SaveBoardColors = vi.fn(() => Promise.resolve(undefined));
+const GetBoardColors = vi.fn((/** @type {any[]} */ ..._args) => Promise.resolve(/** @type {any} */ (undefined)));
+const SaveBoardColors = vi.fn((/** @type {Record<string, string>} */ _colors) => Promise.resolve(undefined));
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetBoardColors: (/** @type {any[]} */ ...args) => GetBoardColors(...args),
@@ -11,10 +11,12 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
 }));
 
 import { THEMES } from '../utils/themes.js';
-import { applyBoardPalette, boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors } from '../stores/boardColorsStore.js';
+import { applyBoardPalette, boardColorsStore, DEFAULT_BOARD_COLORS, initBoardColors, setBoardColor, resetBoardColors, useThemeBoard } from '../stores/boardColorsStore.js';
 
 describe('boardColorsStore', () => {
     beforeEach(() => {
+        useThemeBoard({});
+        resetBoardColors();
         GetBoardColors.mockReset();
         SaveBoardColors.mockClear();
         boardColorsStore.set({ ...DEFAULT_BOARD_COLORS });
@@ -159,5 +161,49 @@ describe('boardColorsStore', () => {
         await initBoardColors();
         setBoardColor('border', '#222222');
         expect(get(boardColorsStore).outline).toBe('#ff0000');
+    });
+
+    // Un thème qui distingue le contour de la bordure, comme le tapis clair des plateaux sombres.
+    const tapis = { ...DEFAULT_BOARD_COLORS, background: '#2b2d31', border: '#16171a', bar: '#3a3c41', outline: '#434549' };
+
+    test('au redémarrage, la barre et le contour non réglés reprennent la valeur du thème', async () => {
+        applyBoardPalette(tapis);
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(Object.keys(saved)).not.toContain('outline');
+        boardColorsStore.set({ ...DEFAULT_BOARD_COLORS });
+        useThemeBoard({});
+        // Ordre du démarrage : le thème, puis la palette enregistrée.
+        useThemeBoard(tapis);
+        GetBoardColors.mockResolvedValueOnce(saved);
+        await initBoardColors();
+        expect(get(boardColorsStore).outline).toBe('#434549');
+        expect(get(boardColorsStore).bar).toBe('#3a3c41');
+        setBoardColor('border', '#000000');
+        expect(get(boardColorsStore).outline).toBe('#434549');
+        expect(Object.keys(must(SaveBoardColors.mock.calls.at(-1))[0])).not.toContain('outline');
+    });
+
+    test('réinitialiser rend la barre et le contour au thème courant', () => {
+        applyBoardPalette(tapis);
+        setBoardColor('outline', '#ff0000');
+        setBoardColor('bar', '#00ff00');
+        resetBoardColors();
+        expect(get(boardColorsStore).outline).toBe('#434549');
+        expect(get(boardColorsStore).bar).toBe('#3a3c41');
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(Object.keys(saved)).not.toContain('outline');
+        expect(Object.keys(saved)).not.toContain('bar');
+    });
+
+    test("une barre ou un contour enregistrés égaux au thème ne sont pas des réglages de l'utilisateur", async () => {
+        useThemeBoard(tapis);
+        GetBoardColors.mockResolvedValueOnce({ ...tapis, outline: '#434549', bar: '#ff00ff' });
+        await initBoardColors();
+        applyBoardPalette({ ...tapis, outline: '#555555' });
+        expect(get(boardColorsStore).outline).toBe('#555555');
+        expect(get(boardColorsStore).bar).toBe('#ff00ff');
+        const saved = must(SaveBoardColors.mock.calls.at(-1))[0];
+        expect(Object.keys(saved)).not.toContain('outline');
+        expect(saved.bar).toBe('#ff00ff');
     });
 });

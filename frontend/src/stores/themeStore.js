@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { GetTheme, SaveTheme } from '../../wailsjs/go/main/Config.js';
 import { applyThemeTokens, applyMarkTokens, marksForBoard, THEMES, THEME_SYSTEM, THEME_NAMES } from '../utils/themes.js';
-import { applyBoardPalette, boardColorsStore } from './boardColorsStore.js';
+import { applyBoardPalette, boardColorsStore, useThemeBoard } from './boardColorsStore.js';
 import { setBoardMarks, setBoardNumbers } from '../utils/boardScene.js';
 import { logger } from '../utils/logger.js';
 
@@ -21,6 +21,7 @@ export function applyTheme(name, { withBoard = true } = {}) {
     themeNumbers = theme.ui['--color-text'];
     if (withBoard) applyBoardPalette(theme.board);
     syncBoardMarks();
+    return theme;
 }
 
 /**
@@ -46,7 +47,10 @@ function syncBoardMarks() {
 }
 boardColorsStore.subscribe(() => syncBoardMarks());
 
-/** Charge le thème persisté et l'applique, sans toucher à la palette. */
+/**
+ * Charge le thème persisté et l'applique, sans toucher à la palette réglée ; à appeler avant
+ * `initBoardColors`, qui compare la palette enregistrée à ce que donne le thème.
+ */
 export async function initTheme() {
     let name = THEME_SYSTEM;
     try {
@@ -59,7 +63,8 @@ export async function initTheme() {
     // Sans la palette : celle que l'utilisateur a réglée est déjà chargée par
     // initBoardColors, et la réécrire au démarrage effacerait son travail à
     // chaque lancement.
-    applyTheme(name, { withBoard: false });
+    // La barre et le contour que l'utilisateur n'a pas réglés suivent tout de même le thème.
+    useThemeBoard(applyTheme(name, { withBoard: false }).board);
 
     // `system` suit le bureau, y compris quand il change en cours de session.
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
