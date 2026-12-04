@@ -17,8 +17,16 @@ func checkProgress(t *testing.T, path string) {
 	if len(got) == 0 {
 		t.Fatal("no progress reported")
 	}
-	prev := 0
+	// The pages examined come first, then the pages read, each stage never
+	// going back.
+	prev, stage := 0, got[0].Stage
 	for _, p := range got {
+		if p.Stage != stage {
+			if stage != StageExamine || p.Stage != "" {
+				t.Fatalf("stage %q after %q", p.Stage, stage)
+			}
+			stage, prev = p.Stage, 0
+		}
 		if p.Page < prev || p.Page > p.Pages || p.Pages != got[0].Pages {
 			t.Fatalf("progress not monotone or inconsistent: %+v after page %d", p, prev)
 		}
@@ -30,7 +38,24 @@ func checkProgress(t *testing.T, path string) {
 	}
 }
 
-func TestAnalyzeProgressPDF(t *testing.T)    { checkProgress(t, "testdata/xg-diagrammes.pdf") }
+func TestAnalyzeProgressPDF(t *testing.T) { checkProgress(t, "testdata/xg-diagrammes.pdf") }
+
+// A PDF says how many pages it has as soon as it is open, before any page is
+// examined: the window is never left without a stage to show.
+func TestAnalyzeProgressPDFStartsOnOpening(t *testing.T) {
+	var first *Progress
+	_, err := AnalyzeFile("testdata/xg-diagrammes.pdf", AnalyzeOptions{Title: "x", Progress: func(p Progress) {
+		if first == nil {
+			first = &p
+		}
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first == nil || first.Stage != StageExamine || first.Page != 0 || first.Pages == 0 {
+		t.Fatalf("first report = %+v, want the pages examined, none yet, of the total", first)
+	}
+}
 func TestAnalyzeProgressImages(t *testing.T) { checkProgress(t, "testdata/sans-pips") }
 
 func TestAnalyzeProgressCancel(t *testing.T) {
@@ -58,6 +83,16 @@ func TestThrottledProgress(t *testing.T) {
 	if n != 2 {
 		t.Fatalf("%d calls, want first and last", n)
 	}
+	// A new stage shows at once, however soon it follows.
+	var stages []string
+	g := ThrottledProgress(func(p Progress) { stages = append(stages, p.Stage) }, time.Hour)
+	g(Progress{Stage: StageExamine, Page: 0, Pages: 10})
+	g(Progress{Stage: StageExamine, Page: 1, Pages: 10})
+	g(Progress{Page: 1, Pages: 10})
+	g(Progress{Page: 2, Pages: 10})
+	if len(stages) != 2 || stages[0] != StageExamine || stages[1] != "" {
+		t.Fatalf("stages delivered = %q, want the examination then the reading", stages)
+	}
 }
 
 // A cancelled reading gives back the diagrams of the pages it read, all to
@@ -70,12 +105,12 @@ func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// Cancelled at the first page reported, which holds a diagram.
+			// Cancelled at the first page read, which holds a diagram.
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			read, total := 0, 0
 			r, err := AnalyzeFile(path, AnalyzeOptions{Title: "x", Context: ctx, Progress: func(p Progress) {
-				if read == 0 {
+				if read == 0 && p.Stage == "" {
 					read, total = p.Page, p.Pages
 					cancel()
 				}

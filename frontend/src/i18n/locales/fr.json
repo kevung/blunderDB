@@ -3950,6 +3950,7 @@
         "title": "Importer un document",
         "progress": "page {page} / {pages} · {diagrams} diagrammes",
         "progressPictures": "image {page} / {pages} · {diagrams} diagrammes",
+        "progressExamined": "page {page} / {pages} examinée",
         "eta": "{eta} restantes",
         "cancelled": "Lecture annulée.",
         "importCancelled": "Import annulé.",
@@ -4025,6 +4026,7 @@
         "importedLeft": "À reprendre : {left} ; rejetées : {rejected}",
         "stage": {
             "opening": "Ouverture du document…",
+            "examining": "Examen du document…",
             "reading": "Lecture du document…",
             "finishing": "Assemblage du relevé…"
         },

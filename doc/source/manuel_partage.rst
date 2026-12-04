@@ -280,8 +280,10 @@ accepte les entrées vérifiées.
 
 Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; l'assistant n'offre
 pas ``--force``. La fenêtre s'ouvre dès le choix du fichier et nomme l'étape en
-cours (ouverture, lecture, assemblage du relevé). Pendant la lecture, une barre de progression indique la page lue sur le
-total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**, la
+cours (ouverture, examen du document, lecture, assemblage du relevé). Dès l'ouverture, une barre de
+progression compte les pages examinées : chaque page est d'abord parcourue à la recherche de diagrammes
+dessinés avec une police de plateau, puis, pour un livre scanné, lue depuis la première. Pendant la
+lecture, la barre indique la page lue sur le total (l'image lue, pour un document rédigé), les diagrammes trouvés jusque-là et le temps restant estimé. **Annuler**, la
 fermeture et la touche Échap arrêtent la lecture ou l'import en cours. Une lecture
 arrêtée garde les entrées des pages déjà lues : l'assistant passe à la revue, marquée
 « ⏸ pages 1–5 / 14 » dans le résumé et sur la planche, et chaque entrée y est à

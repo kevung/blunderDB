@@ -3950,6 +3950,7 @@
         "title": "Importar un documento",
         "progress": "página {page} / {pages} · {diagrams} diagramas",
         "progressPictures": "imagen {page} / {pages} · {diagrams} diagramas",
+        "progressExamined": "página {page} / {pages} examinada",
         "eta": "faltan {eta}",
         "cancelled": "Lectura cancelada.",
         "importCancelled": "Importación cancelada.",
@@ -4024,9 +4025,10 @@
         "left": "Por revisar: {n}",
         "importedLeft": "Por revisar: {left}; rechazadas: {rejected}",
         "stage": {
-            "opening": "Opening the document…",
+            "opening": "Abriendo el documento…",
+            "examining": "Examinando el documento…",
             "reading": "Leyendo el documento…",
-            "finishing": "Assembling the Relevé…"
+            "finishing": "Componiendo el Relevé…"
         },
         "openCollection": "Open the collection"
     }

@@ -60,10 +60,16 @@
     // La liste des refus et l'offre du repli viennent de Go (document.Review) ; ici, l'affichage seul.
     const refused = $derived(s.review.refused ?? []);
     const unconfirmed = $derived(!!defaults && (!defaults.confirmed || (!!defaults.direction && !defaults.direction.confirmed)));
-    // The stage the reading is in, named: opening (nothing counted yet), reading, finishing
-    // (the last page is done, the Relevé is being assembled).
-    const stage = $derived(!s.progress || s.progress.pages <= 0 ? 'opening' : s.progress.page >= s.progress.pages ? 'finishing' : 'reading');
-    const stageKey = { opening: 'documentImport.stage.opening', reading: 'documentImport.stage.reading', finishing: 'documentImport.stage.finishing' };
+    // The stage the reading is in, named: opening (nothing counted yet), examining (every page's
+    // drawing searched for a board font, before a scanned book is read), reading, finishing (the
+    // last page is done, the Relevé is being assembled).
+    const stage = $derived(!s.progress || s.progress.pages <= 0 ? 'opening' : s.progress.stage === 'examine' ? 'examining' : s.progress.page >= s.progress.pages ? 'finishing' : 'reading');
+    const stageKey = {
+        opening: 'documentImport.stage.opening',
+        examining: 'documentImport.stage.examining',
+        reading: 'documentImport.stage.reading',
+        finishing: 'documentImport.stage.finishing'
+    };
     const busy = $derived(s.phase === 'reading' || s.phase === 'importing');
     const percent = $derived(s.progress && s.progress.pages > 0 ? Math.round((s.progress.page / s.progress.pages) * 100) : 0);
     // Le temps restant se tire de la vitesse moyenne depuis le début ; muet avant deux pages.
@@ -134,9 +140,11 @@
         {#if s.progress && s.progress.pages > 0}
             <div class="progress-bar-container"><div class="progress-bar" style="width: {percent}%"></div></div>
             <p class="doc-progress" data-testid="document-import-progress">
-                {$t(isWrittenDocument(s.path) ? 'documentImport.progressPictures' : 'documentImport.progress', { page: s.progress.page, pages: s.progress.pages, diagrams: s.progress.diagrams })}{eta
-                    ? ` · ${$t('documentImport.eta', { eta })}`
-                    : ''}
+                {$t(stage === 'examining' ? 'documentImport.progressExamined' : isWrittenDocument(s.path) ? 'documentImport.progressPictures' : 'documentImport.progress', {
+                    page: s.progress.page,
+                    pages: s.progress.pages,
+                    diagrams: s.progress.diagrams
+                })}{eta ? ` · ${$t('documentImport.eta', { eta })}` : ''}
             </p>
         {/if}
     {/if}
