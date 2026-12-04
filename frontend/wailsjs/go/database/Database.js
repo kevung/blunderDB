@@ -214,8 +214,8 @@ export function ComputeCategoryStats(arg1, arg2) {
   return window['go']['database']['Database']['ComputeCategoryStats'](arg1, arg2);
 }
 
-export function ComputeCategoryStatsCtx(arg1, arg2, arg3) {
-  return window['go']['database']['Database']['ComputeCategoryStatsCtx'](arg1, arg2, arg3);
+export function ComputeCategoryStatsCtx(arg1, arg2, arg3, arg4) {
+  return window['go']['database']['Database']['ComputeCategoryStatsCtx'](arg1, arg2, arg3, arg4);
 }
 
 export function ComputeDirectionalBiases(arg1) {

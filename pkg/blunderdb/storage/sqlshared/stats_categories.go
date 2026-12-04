@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"runtime"
-	"strings"
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -24,11 +23,15 @@ func (s *StatsStore) CategoryStats(ctx context.Context, scope string, req storag
 	if err != nil {
 		return nil, err
 	}
-	ref, err := s.categoryReference(ctx, scope, threshold)
+	ref, progress, err := s.categoryReference(ctx, scope, threshold, req.WaitReference)
 	if err != nil {
 		return nil, err
 	}
-	return storage.BuildCategoryStats(rows, ref, req.GameType, threshold), nil
+	out := storage.BuildCategoryStats(rows, ref, req.GameType, threshold)
+	if ref == nil {
+		out.ReferencePending, out.ReferenceProgress = true, progress
+	}
+	return out, nil
 }
 
 // CategoryPositionIDs are the positions behind one group of CategoryStats:
@@ -210,10 +213,6 @@ var categoryWorkers = max(1, min(runtime.NumCPU()-1, 8))
 
 const categoryBatch = 512
 
-// More than one part runs concurrent queries on s.DB, which a backend binding
-// a transaction per request may refuse: to be checked before raising it.
-const categoryReferenceParts = 1
-
 // categoryRaw is one decision as read, before it is placed.
 type categoryRaw struct {
 	id, errMP, matchID                                  int64
@@ -262,85 +261,4 @@ func (c *categoryRaw) place(threshold int) (storage.CategoryRow, bool) {
 		}
 	}
 	return r, true
-}
-
-// categoryReferenceVersion changes with the rules that place a decision, so
-// that a reference computed under older rules is recomputed.
-const categoryReferenceVersion = "1"
-
-type cachedCategoryReference struct {
-	Token string `json:"token"`
-	storage.CategoryReference
-}
-
-// categoryReference is the library's aggregates over all its counted
-// decisions. Reading millions of decisions takes a while, so the result is
-// cached in the library's settings (storage.LibrarySettingCategoryReferenceKey,
-// a derived row that no export carries, ADR-0007), valid while its token
-// holds: the rules' version, the Error threshold and the write epoch
-// (writeEpoch), which every write to the analysed rows changes. Without an
-// epoch to vouch for it, the reference is computed and not cached.
-func (s *StatsStore) categoryReference(ctx context.Context, scope string, threshold int) (*storage.CategoryReference, error) {
-	epoch, cacheable, err := writeEpoch(ctx, s.DB, scope)
-	if err != nil {
-		return nil, errf(s.DB, "categories reference epoch", err)
-	}
-	token := fmt.Sprintf("%s:%d:%s", categoryReferenceVersion, threshold, epoch)
-	table, scoped := s.DB.LibrarySettingsTable()
-	where, wargs := `key = ?`, []any{storage.LibrarySettingCategoryReferenceKey}
-	if scoped {
-		where = s.DB.ScopeColumn() + ` = ? AND ` + where
-		wargs = append([]any{s.DB.ScopeArg(scope)}, wargs...)
-	}
-	var raw string
-	if err := s.DB.QueryRow(ctx, `SELECT COALESCE(value, '') FROM `+table+` WHERE `+where, wargs...).Scan(&raw); err == nil {
-		var c cachedCategoryReference
-		if cacheable && json.Unmarshal([]byte(raw), &c) == nil && c.Token == token && c.Aggs != nil {
-			return &c.CategoryReference, nil
-		}
-	}
-	// The library is read in parts by match, side by side: one reader is the
-	// bottleneck once the decisions are placed by a pool. Parts are merged in
-	// their order, so the float sums do not depend on which finished first.
-	accs := make([]*storage.CategoryAccumulator, categoryReferenceParts)
-	errs := make([]error, categoryReferenceParts)
-	var wg sync.WaitGroup
-	for k := range categoryReferenceParts {
-		accs[k] = storage.NewCategoryAccumulator()
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			part := fmt.Sprintf("m.id %% %d = %d", categoryReferenceParts, k)
-			_, errs[k] = s.scanCategoryRows(ctx, scope, storage.StatsFilter{DecisionType: -1}, part, accs[k].Add)
-		}()
-	}
-	wg.Wait()
-	for _, err := range errs {
-		if err != nil {
-			return nil, err
-		}
-	}
-	for _, a := range accs[1:] {
-		accs[0].Merge(a)
-	}
-	ref := storage.CategoryReference{Aggs: accs[0].Aggs()}
-	if !cacheable || RefusesWrites(ctx, s.DB) {
-		return &ref, nil
-	}
-	value, err := json.Marshal(cachedCategoryReference{Token: token, CategoryReference: ref})
-	if err != nil {
-		return nil, fmt.Errorf("categories reference marshal: %w", err)
-	}
-	cols, conflict := []string{"key", "value"}, []string{"key"}
-	args := []any{storage.LibrarySettingCategoryReferenceKey, string(value)}
-	if scoped {
-		cols = append([]string{s.DB.ScopeColumn()}, cols...)
-		conflict = append([]string{s.DB.ScopeColumn()}, conflict...)
-		args = append([]any{s.DB.ScopeArg(scope)}, args...)
-	}
-	// A failed write leaves the reference uncached: it is still right.
-	_, _ = s.DB.Exec(ctx, `INSERT INTO `+table+` (`+strings.Join(cols, ", ")+`) VALUES (`+
-		strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")+`)
-		ON CONFLICT (`+strings.Join(conflict, ", ")+`) DO UPDATE SET value = EXCLUDED.value`, args...)
-	return &ref, nil
 }

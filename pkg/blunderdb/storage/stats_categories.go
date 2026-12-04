@@ -385,6 +385,11 @@ type CategoryReference struct {
 type CategoryRequest struct {
 	Filter   StatsFilter `json:"Filter"`
 	GameType string      `json:"GameType,omitempty"`
+	// WaitReference waits for the library's reference when it is not ready.
+	// Without it the reference is computed in the background and the
+	// categories come back at once, ReferencePending, for the caller to ask
+	// again: the first reference reads every decision of the library.
+	WaitReference bool `json:"WaitReference,omitempty"`
 }
 
 // CategoryPositionsRequest asks for the positions behind one group.
@@ -410,6 +415,11 @@ type CategoryStats struct {
 	Plans    []CategoryPlan  `json:"Plans"`
 	Matches  []CategoryMatch `json:"Matches"`
 	Trend    CategoryTrend   `json:"Trend"`
+	// ReferencePending is set while the library's reference is computed in
+	// the background: the Base and excess fields are then empty, and
+	// ReferenceProgress is the share of it already read, in [0, 1).
+	ReferencePending  bool    `json:"ReferencePending"`
+	ReferenceProgress float64 `json:"ReferenceProgress"`
 }
 
 // FilterCategoryRows keeps the rows of one plan of play ("" keeps all).

@@ -9123,6 +9123,8 @@ export namespace storage {
 	    Plans: CategoryPlan[];
 	    Matches: CategoryMatch[];
 	    Trend: CategoryTrend;
+	    ReferencePending: boolean;
+	    ReferenceProgress: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new CategoryStats(source);
@@ -9143,6 +9145,8 @@ export namespace storage {
 	        this.Plans = this.convertValues(source["Plans"], CategoryPlan);
 	        this.Matches = this.convertValues(source["Matches"], CategoryMatch);
 	        this.Trend = this.convertValues(source["Trend"], CategoryTrend);
+	        this.ReferencePending = source["ReferencePending"];
+	        this.ReferenceProgress = source["ReferenceProgress"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -813,3 +813,18 @@ func (s *StatsStore) MatchSeries(ctx context.Context, scope string, filter stora
 	}
 	return res.PerMatch, nil
 }
+
+// readConcurrency is implemented by an Execer that can say how many reads it
+// runs side by side.
+type readConcurrency interface {
+	ReadConcurrency() int
+}
+
+// ReadConcurrency is how many reads db runs side by side: a pool's
+// connections, one for a transaction or a handle that cannot say.
+func ReadConcurrency(db Execer) int {
+	if c, ok := db.(readConcurrency); ok {
+		return max(1, c.ReadConcurrency())
+	}
+	return 1
+}

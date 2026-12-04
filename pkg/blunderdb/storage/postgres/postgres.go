@@ -116,6 +116,7 @@ func openPool(ctx context.Context, dsn string, opts *storage.Options) (*Storage,
 		return nil, fmt.Errorf("postgres: ping: %w", err)
 	}
 
+	backgrounds.Store(pool, sqlshared.NewBackground())
 	return &Storage{binder: binder{db: pool}, pool: pool}, nil
 }
 
@@ -195,6 +196,9 @@ func (s *Storage) DatabaseSizeBytes(ctx context.Context) (int64, error) {
 // Close shuts the connection pool down.
 func (s *Storage) Close() error {
 	if s.pool != nil {
+		if bg, ok := backgrounds.LoadAndDelete(s.pool); ok {
+			bg.(*sqlshared.Background).Stop()
+		}
 		s.pool.Close()
 	}
 	return nil

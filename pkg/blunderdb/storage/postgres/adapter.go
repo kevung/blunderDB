@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -349,4 +350,28 @@ func (r pgRow) Scan(dest ...any) error {
 		return sqlshared.ErrNoRows
 	}
 	return err
+}
+
+// ReadConcurrency is the pool's connection cap (sqlshared.ReadConcurrency): a
+// transaction runs one statement at a time.
+func (a shared) ReadConcurrency() int {
+	if pool, ok := a.db.(*pgxpool.Pool); ok {
+		return int(pool.Config().MaxConns)
+	}
+	return 1
+}
+
+// backgrounds holds each pool's background work (sqlshared.Background),
+// stopped by Storage.Close before the pool. Keyed by pool, so that a binder
+// keeps to its one field; a transaction has none.
+var backgrounds sync.Map // *pgxpool.Pool -> *sqlshared.Background
+
+// Background is the pool's background work, nil over a transaction.
+func (a shared) Background() *sqlshared.Background {
+	if pool, ok := a.db.(*pgxpool.Pool); ok {
+		if bg, ok := backgrounds.Load(pool); ok {
+			return bg.(*sqlshared.Background)
+		}
+	}
+	return nil
 }

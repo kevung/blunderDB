@@ -441,6 +441,15 @@ func (d *Database) Checkpoint() error {
 	return err
 }
 
+// closeHandle stops the store's background work, then closes the handle: a
+// read left running would keep the file open past the close.
+func (d *Database) closeHandle() error {
+	if d.store != nil {
+		_ = d.store.Close()
+	}
+	return d.db.Close()
+}
+
 // Close closes the underlying connection and clears it. It is safe to call
 // when the connection is already nil or closed.
 func (d *Database) Close() error {
@@ -470,7 +479,7 @@ func (d *Database) Close() error {
 	if !wasReadOnly {
 		_, _ = d.db.Exec(`PRAGMA optimize`)
 	}
-	err := d.db.Close()
+	err := d.closeHandle()
 	d.db = nil
 	return err
 }
@@ -510,7 +519,7 @@ func (d *Database) setup(path string, erase bool) (err error) {
 	// Close the currently opened database, if any. Best-effort: the handle is
 	// replaced below regardless, but a failure deserves a log line.
 	if d.db != nil {
-		if err := d.db.Close(); err != nil {
+		if err := d.closeHandle(); err != nil {
 			slog.Warn("closing the previously open database failed", "err", err)
 		}
 		// Closed: never left behind for a caller to reach ("sql: database is closed").
@@ -524,7 +533,7 @@ func (d *Database) setup(path string, erase bool) (err error) {
 	defer func() {
 		if err != nil {
 			if d.db != nil {
-				d.db.Close()
+				_ = d.closeHandle()
 				d.db = nil
 			}
 			d.releaseFileLock()
@@ -637,7 +646,7 @@ func (d *Database) openDatabase(ctx context.Context, path string, progress func(
 	// Close the currently opened database, if any. Best-effort: the handle is
 	// replaced below regardless, but a failure deserves a log line.
 	if d.db != nil {
-		if err := d.db.Close(); err != nil {
+		if err := d.closeHandle(); err != nil {
 			slog.Warn("closing the previously open database failed", "err", err)
 		}
 		// Closed: never left behind for a caller to reach ("sql: database is closed").
@@ -658,7 +667,7 @@ func (d *Database) openDatabase(ctx context.Context, path string, progress func(
 	defer func() {
 		if err != nil {
 			if d.db != nil {
-				d.db.Close()
+				_ = d.closeHandle()
 				d.db = nil
 			}
 			d.releaseFileLock()

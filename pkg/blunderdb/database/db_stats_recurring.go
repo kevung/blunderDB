@@ -83,15 +83,18 @@ func (d *Database) ComputeDirectionalBiasesCtx(ctx context.Context, filter Stats
 // ComputeCategoryStats places the filter's decisions by structure, pip gap
 // and theme against the library at the player's level
 // (storage.StatsStore.CategoryStats); gameType narrows it to one plan of play.
+// It does not wait for the library's reference: while that is computed in the
+// background, the result is ReferencePending and the panel asks again.
 func (d *Database) ComputeCategoryStats(filter StatsFilter, gameType string) (*storage.CategoryStats, error) {
-	return d.ComputeCategoryStatsCtx(context.Background(), filter, gameType)
+	return d.ComputeCategoryStatsCtx(context.Background(), filter, gameType, false)
 }
 
-// ComputeCategoryStatsCtx is ComputeCategoryStats with a caller-supplied context.
-func (d *Database) ComputeCategoryStatsCtx(ctx context.Context, filter StatsFilter, gameType string) (*storage.CategoryStats, error) {
+// ComputeCategoryStatsCtx is ComputeCategoryStats with a caller-supplied
+// context; waitReference waits for the library's reference instead.
+func (d *Database) ComputeCategoryStatsCtx(ctx context.Context, filter StatsFilter, gameType string, waitReference bool) (*storage.CategoryStats, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	return d.store.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: toStorageStatsFilter(filter), GameType: gameType})
+	return d.store.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: toStorageStatsFilter(filter), GameType: gameType, WaitReference: waitReference})
 }
 
 // CategoryPositionIDs are the positions behind one group of

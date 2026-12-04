@@ -131,7 +131,7 @@ export function CompareWithGammonNet(arg1:context.Context,arg2:number,arg3:numbe
 
 export function ComputeCategoryStats(arg1:database.StatsFilter,arg2:string):Promise<storage.CategoryStats>;
 
-export function ComputeCategoryStatsCtx(arg1:context.Context,arg2:database.StatsFilter,arg3:string):Promise<storage.CategoryStats>;
+export function ComputeCategoryStatsCtx(arg1:context.Context,arg2:database.StatsFilter,arg3:string,arg4:boolean):Promise<storage.CategoryStats>;
 
 export function ComputeDirectionalBiases(arg1:database.StatsFilter):Promise<storage.DirectionalBiases>;
 

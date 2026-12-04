@@ -80,7 +80,8 @@ func (cli *CLI) runStatsCategories(args []string) error {
 		}
 	}, func(ctx context.Context) error {
 		var err error
-		res, err = cli.db.ComputeCategoryStatsCtx(ctx, filter, *plan)
+		// A command prints once: it waits for the library's reference.
+		res, err = cli.db.ComputeCategoryStatsCtx(ctx, filter, *plan, true)
 		return err
 	})
 	if err != nil {

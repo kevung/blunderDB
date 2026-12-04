@@ -21,28 +21,31 @@ func testStatsCategories(t *testing.T, s storage.Storage) {
 	if _, err := s.Stats().DateRange(ctx, ""); errors.Is(err, storage.ErrInternal) {
 		t.Skip("Stats not implemented on this backend")
 	}
-	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7,
-		MatchDate: time.Date(2025, 6, 1, 0, 0, 0, 0, time.UTC)}
-	matchID, err := s.Matches().Save(ctx, "", &m)
-	if err != nil {
-		t.Fatalf("Save match: %v", err)
-	}
-	gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: 1})
-	if err != nil {
-		t.Fatalf("CreateGame: %v", err)
-	}
-	for slot := 0; slot < 6; slot++ {
-		statsCheckerDecision(t, s, gameID, slot, 1, "24/18 13/11", 0.100+0.020*float64(slot), 8)
-	}
-	statsCubeDecision(t, s, gameID, 6, 1, "No Double", "Double, Take", 0.40, 0.55, 1.00)
-	statsCubeDecision(t, s, gameID, 7, 1, "No Double", "Double, Take", 0.40, 0.60, 1.00)
-	rewritten := statsCheckerDecision(t, s, gameID, 8, 1, "24/14", 0.080, 0)
-	statsCheckerDecision(t, s, gameID, 9, -1, "24/14", 0.010, 0) // Bob's
+	rewritten := SeedCategoryDecisions(t, s)
 
+	// Without waiting, the filter's own figures come back at once; the
+	// reference either is ready or is being computed, never half there.
 	req := storage.CategoryRequest{Filter: storage.StatsFilter{DecisionType: -1, PlayerName: "Alice"}}
-	res, err := s.Stats().CategoryStats(ctx, "", req)
+	first, err := s.Stats().CategoryStats(ctx, "", req)
 	if err != nil {
 		t.Fatalf("CategoryStats: %v", err)
+	}
+	if first.NumDecisions != 9 {
+		t.Errorf("NumDecisions without waiting = %d; want 9", first.NumDecisions)
+	}
+	if first.ReferencePending && (first.BaseDecisions != 0 || first.ReferenceProgress < 0 || first.ReferenceProgress >= 1) {
+		t.Errorf("pending reference: BaseDecisions %d, progress %v", first.BaseDecisions, first.ReferenceProgress)
+	}
+	if !first.ReferencePending && first.BaseDecisions != 10 {
+		t.Errorf("ready reference: BaseDecisions %d; want 10", first.BaseDecisions)
+	}
+	req.WaitReference = true
+	res, err := s.Stats().CategoryStats(ctx, "", req)
+	if err != nil {
+		t.Fatalf("CategoryStats (waiting): %v", err)
+	}
+	if res.ReferencePending {
+		t.Fatalf("waiting still left the reference pending")
 	}
 	if res.NumDecisions != 9 || res.BaseDecisions != 10 {
 		t.Fatalf("NumDecisions %d, BaseDecisions %d; want 9, 10", res.NumDecisions, res.BaseDecisions)
@@ -89,9 +92,12 @@ func testStatsCategories(t *testing.T, s storage.Storage) {
 		t.Errorf("CategoryPositionIDs(decisions) = %v, %v", all, err)
 	}
 
-	again, err := s.Stats().CategoryStats(ctx, "", req)
+	again, err := s.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: req.Filter})
 	if err != nil {
 		t.Fatalf("CategoryStats (cached reference): %v", err)
+	}
+	if again.ReferencePending {
+		t.Errorf("a computed reference is pending again without a write")
 	}
 	if again.BaseDecisions != res.BaseDecisions || again.BasePR != res.BasePR {
 		t.Errorf("cached reference %d/%v, computed %d/%v", again.BaseDecisions, again.BasePR, res.BaseDecisions, res.BasePR)
@@ -118,11 +124,37 @@ func testStatsCategories(t *testing.T, s storage.Storage) {
 			after.PR, res.PR, after.BaseDecisions, after.BasePR, res.BaseDecisions, res.BasePR)
 	}
 
-	plan, err := s.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: req.Filter, GameType: "backgame"})
+	plan, err := s.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: req.Filter, GameType: "backgame", WaitReference: true})
 	if err != nil {
 		t.Fatalf("CategoryStats (plan): %v", err)
 	}
 	if plan.GameType != "backgame" || plan.NumDecisions > res.NumDecisions {
 		t.Errorf("plan filter: %+v", plan)
 	}
+}
+
+// SeedCategoryDecisions saves the decisions testStatsCategories counts: ten,
+// nine of them Alice's, over one match. It returns the position whose
+// analysis that test rewrites in place.
+func SeedCategoryDecisions(t *testing.T, s storage.Storage) int64 {
+	t.Helper()
+	ctx := context.Background()
+	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7,
+		MatchDate: time.Date(2025, 6, 1, 0, 0, 0, 0, time.UTC)}
+	matchID, err := s.Matches().Save(ctx, "", &m)
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: 1})
+	if err != nil {
+		t.Fatalf("CreateGame: %v", err)
+	}
+	for slot := 0; slot < 6; slot++ {
+		statsCheckerDecision(t, s, gameID, slot, 1, "24/18 13/11", 0.100+0.020*float64(slot), 8)
+	}
+	statsCubeDecision(t, s, gameID, 6, 1, "No Double", "Double, Take", 0.40, 0.55, 1.00)
+	statsCubeDecision(t, s, gameID, 7, 1, "No Double", "Double, Take", 0.40, 0.60, 1.00)
+	rewritten := statsCheckerDecision(t, s, gameID, 8, 1, "24/14", 0.080, 0)
+	statsCheckerDecision(t, s, gameID, 9, -1, "24/14", 0.010, 0) // Bob's
+	return rewritten
 }

@@ -23,6 +23,7 @@ type shared struct {
 	probe *writeProbe
 	stmts *poolStmts
 	cols  *columnProbe
+	bg    *sqlshared.Background
 }
 
 var _ sqlshared.Execer = shared{}
@@ -256,3 +257,19 @@ func (r sqlRow) Scan(dest ...any) error {
 	}
 	return err
 }
+
+// ReadConcurrency is the pool's open-connection cap (sqlshared.ReadConcurrency):
+// a transaction or a pinned connection reads one statement at a time.
+func (a shared) ReadConcurrency() int {
+	db, ok := a.db.(*sql.DB)
+	if !ok {
+		return 1
+	}
+	if n := db.Stats().MaxOpenConnections; n > 0 {
+		return n
+	}
+	return 64
+}
+
+// Background is the library's background work (sqlshared.Background).
+func (a shared) Background() *sqlshared.Background { return a.bg }
