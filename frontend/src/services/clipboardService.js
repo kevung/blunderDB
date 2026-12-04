@@ -24,22 +24,22 @@ import { STRIP, INK, splitWidth, paintTable } from '../utils/canvasTable.js';
 // path }; throws only if every rung fails.
 /** @param {HTMLCanvasElement} canvas */
 async function writeCanvasToClipboard(canvas) {
+    // The PNG is encoded synchronously: `canvas.toBlob` may never call back (seen in headless
+    // Chromium), which would leave the copy pending with no message and no fallback.
+    const base64Data = canvas.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
     // Rung 1: native WebView clipboard.
     try {
         if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
-            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-            if (blob) {
-                await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
-                return { method: 'clipboard' };
-            }
+            const bytes = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+            const blob = new Blob([bytes], { type: 'image/png' });
+            await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+            return { method: 'clipboard' };
         }
     } catch (err) {
         logger.log('Native clipboard image write unavailable, falling back to backend:', err);
     }
     // Rung 2+: Go backend. Returns the saved file path when it fell back to a
     // file, or an empty string when it reached the system clipboard.
-    const dataUrl = canvas.toDataURL('image/png');
-    const base64Data = dataUrl.replace(/^data:image\/png;base64,/, '');
     const savedPath = await CopyImageToClipboard(base64Data);
     return savedPath ? { method: 'file', path: savedPath } : { method: 'clipboard' };
 }

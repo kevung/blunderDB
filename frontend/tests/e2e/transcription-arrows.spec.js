@@ -9,9 +9,11 @@ import { test, expect } from '@playwright/test';
 import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 import { installTranscriptionEngine, resetGestures, sentGestures } from './helpers/transcriptionDraft.js';
+import { THEMES } from '../../src/utils/themes.js';
 
-const ILLEGAL = 'rgba(214, 0, 0, 0.95)';
-const ENGINE = 'rgba(52, 120, 246, 0.85)';
+// Les couleurs du thème Référence sur son plateau clair, celui qu'ouvre le navigateur de test.
+const ILLEGAL = THEMES.light.marks.illegal;
+const ENGINE = THEMES.light.marks.engine;
 const SHOTS = process.env.BLUNDERDB_E2E_SHOTS || '';
 
 /** @param {import('@playwright/test').Page} page @param {string} color */
