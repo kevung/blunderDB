@@ -79,6 +79,7 @@ export function trend(series, pointsAhead) {
 }
 
 /** Le nom de bande d'un PR, pour dire une cible en mots. */
+/** @param {number} pr */
 export function bandKeyForPR(pr) {
     return bandForPR(pr).key;
 }

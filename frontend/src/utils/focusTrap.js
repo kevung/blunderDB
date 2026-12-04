@@ -20,7 +20,8 @@ function focusableIn(node) {
 
 /** @param {HTMLElement} node */
 export function trapFocus(node) {
-    const previouslyFocused = /** @type {HTMLElement | null} */ (document.activeElement);
+    /** @type {(Element & { focus?: () => void }) | null} */
+    const previouslyFocused = document.activeElement;
 
     function handleKeydown(/** @type {KeyboardEvent} */ e) {
         if (e.key !== 'Tab') return;

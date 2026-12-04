@@ -13,9 +13,8 @@ const LEGACY_TAB_IDS = Object.freeze({ epc: 'eval' });
 /**
  * L'identifiant d'onglet actuel d'un identifiant relu depuis un état
  * enregistré ; tout autre valeur revient telle quelle.
- * @template V
- * @param {V} id
- * @returns {V | string}
+ * @param {string} id
+ * @returns {string}
  */
 export function normalizeTabId(id) {
     return typeof id === 'string' && Object.hasOwn(LEGACY_TAB_IDS, id) ? LEGACY_TAB_IDS[id] : id;

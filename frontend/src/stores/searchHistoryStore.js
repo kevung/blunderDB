@@ -13,4 +13,4 @@ export const searchHistoryStore = writable([]);
 
 // Store for the last executed search (command + position JSON string)
 // Used by AnkiPanel to create search-based decks
-export const lastSearchStore = writable(null);
+export const lastSearchStore = writable(/** @type {{ command: string, position: string } | null} */ (null));

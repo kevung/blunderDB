@@ -12,7 +12,7 @@ export function emptyAnalysis() {
         checkerAnalysis: {
             moves: /** @type {import('../../wailsjs/go/models').domain.CheckerMove[]} */ ([])
         },
-        doublingCubeAnalysis: {
+        doublingCubeAnalysis: /** @type {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis | null} */ ({
             analysisDepth: '',
             playerWinChances: 0,
             playerGammonChances: 0,
@@ -31,7 +31,7 @@ export function emptyAnalysis() {
             bestCubeAction: '',
             wrongPassPercentage: 0,
             wrongTakePercentage: 0
-        },
+        }),
         allCubeAnalyses: /** @type {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis[]} */ ([]),
         playedMove: '', // Deprecated: for backward compatibility
         playedCubeAction: '', // Deprecated: for backward compatibility

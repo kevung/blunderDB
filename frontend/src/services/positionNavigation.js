@@ -16,7 +16,7 @@ function saveCurrentMatchPosition() {
     if (get(statusBarModeStore) === 'MATCH' && get(matchContextStore).isMatchMode) {
         const matchCtx = get(matchContextStore);
         const currentMovePos = matchCtx.movePositions[matchCtx.currentIndex];
-        if (currentMovePos) {
+        if (currentMovePos && matchCtx.matchID != null) {
             lastVisitedMatchStore.set({
                 matchID: matchCtx.matchID,
                 currentIndex: matchCtx.currentIndex,
