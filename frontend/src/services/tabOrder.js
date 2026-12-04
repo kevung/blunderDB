@@ -8,13 +8,13 @@
  * Anciens identifiants d'onglet encore présents dans un état enregistré, et
  * leur nom actuel (`epc` → `eval` ; la mesure EPC garde son nom).
  */
-const LEGACY_TAB_IDS = Object.freeze({ epc: 'eval' });
+const LEGACY_TAB_IDS = /** @type {Readonly<Record<string, string>>} */ (Object.freeze({ epc: 'eval' }));
 
 /**
  * L'identifiant d'onglet actuel d'un identifiant relu depuis un état
  * enregistré ; tout autre valeur revient telle quelle.
- * @param {unknown} id
- * @returns {unknown}
+ * @param {string} id
+ * @returns {string}
  */
 export function normalizeTabId(id) {
     return typeof id === 'string' && Object.hasOwn(LEGACY_TAB_IDS, id) ? LEGACY_TAB_IDS[id] : id;
@@ -29,14 +29,19 @@ export function normalizeTabId(id) {
 export function applyTabOrder(defaults, order) {
     if (!Array.isArray(order) || order.length === 0) return [...defaults];
     const byId = new Map(defaults.map((tab) => [tab.id, tab]));
-    const ordered = order.map((id) => byId.get(normalizeTabId(id))).filter(Boolean);
+    /** @type {T[]} */
+    const ordered = [];
+    for (const id of order) {
+        const tab = byId.get(normalizeTabId(id));
+        if (tab) ordered.push(tab);
+    }
     defaults.forEach((tab, index) => {
         if (ordered.some((t) => t.id === tab.id)) return;
         // Après le plus proche voisin de gauche encore présent ; à la fin s'il
         // n'en reste aucun (l'utilisateur a tout réarrangé devant lui).
         let at = ordered.length;
         for (let i = index - 1; i >= 0; i--) {
-            const position = ordered.findIndex((t) => t.id === defaults[i].id);
+            const position = ordered.findIndex((t) => t.id === defaults[i]?.id);
             if (position !== -1) {
                 at = position + 1;
                 break;

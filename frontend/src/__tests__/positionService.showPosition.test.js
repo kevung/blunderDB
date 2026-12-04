@@ -33,7 +33,7 @@ import { positionStore } from '../stores/positionStore.js';
 import { commentTextStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
-const pos = (id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
+const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [1, 2], score: [3, 3], player_on_roll: 0, decision_type: 0 });
 
 // A reply the test resolves by hand, at the moment of its choosing.
 function deferred() {

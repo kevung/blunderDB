@@ -123,12 +123,12 @@ let nextFrameId = 0;
 function stubRaf() {
     pendingFrames = new Map();
     nextFrameId = 0;
-    vi.stubGlobal('requestAnimationFrame', (cb) => {
+    vi.stubGlobal('requestAnimationFrame', (/** @type {Function} */ cb) => {
         const id = ++nextFrameId;
         pendingFrames.set(id, cb);
         return id;
     });
-    vi.stubGlobal('cancelAnimationFrame', (id) => {
+    vi.stubGlobal('cancelAnimationFrame', (/** @type {number} */ id) => {
         pendingFrames.delete(id);
     });
 }
@@ -389,7 +389,7 @@ describe('Board — selectedMoveStore is reset only when the position id changes
         vi.unstubAllGlobals();
     });
 
-    async function mountOnPosition(id) {
+    async function mountOnPosition(/** @type {number} */ id) {
         await mountBoard();
         const position = emptyPosition();
         position.id = id;

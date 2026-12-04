@@ -94,12 +94,12 @@ afterEach(() => {
 });
 
 /** Dispatch a keydown targeted at `document` itself — never matches the editable-field check. */
-function keyOnDocument(opts) {
+function keyOnDocument(/** @type {KeyboardEventInit} */ opts) {
     document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...opts }));
 }
 
 /** Dispatch a keydown on a focused, throwaway <input> so event.target is editable. */
-function keyInEditableField(opts) {
+function keyInEditableField(/** @type {KeyboardEventInit} */ opts) {
     const input = document.createElement('input');
     document.body.appendChild(input);
     input.focus();

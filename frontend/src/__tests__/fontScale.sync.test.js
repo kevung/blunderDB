@@ -37,7 +37,7 @@ const CHROME_TOKEN_SCOPES = {
     '--font-size-video-overlay': [/^components\/VideoPane\.svelte$/]
 };
 
-function svelteFiles(dir) {
+function svelteFiles(/** @type {string} */ dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return entry.name === '__tests__' ? [] : svelteFiles(full);
@@ -96,7 +96,7 @@ describe('one type scale (ADR-0008)', () => {
         const offenders = sizes.filter((d) => {
             const m = /^var\((--font-size-[\w-]+)\)$/.exec(d.value);
             const scopes = m && CHROME_TOKEN_SCOPES[m[1]];
-            return scopes && !scopes.some((re) => re.test(d.file));
+            return scopes && !scopes.some((/** @type {RegExp} */ re) => re.test(d.file));
         });
         expect(offenders.map(where), 'chrome token used outside its named exception').toEqual([]);
     });

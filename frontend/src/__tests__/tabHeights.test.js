@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 
-const saved = vi.fn(() => Promise.resolve());
+const saved = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve());
 let stored = {};
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetTabPanelHeights: () => Promise.resolve(stored),

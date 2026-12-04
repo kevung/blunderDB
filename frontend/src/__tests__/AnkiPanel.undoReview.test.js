@@ -43,9 +43,10 @@ import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiDeckSta
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarTextStore } from '../stores/uiStore.js';
 import { libraryReplaced } from '../stores/groupActivityStore.js';
+import { domain } from '../../wailsjs/go/models.js';
 
 const POSITION = { id: 10, dice: [6, 1], cube: { value: 0, owner: -1 }, score: [-1, -1], player_on_roll: 0 };
-const CARD = (id) => ({ card: { id, state: 0 }, position: { ...POSITION, id: 10 + id } });
+const CARD = (id) => domain.AnkiReviewCard.createFrom({ card: { id, state: 0 }, position: { ...POSITION, id: 10 + id } });
 
 const deckWith = (sessionLimit) => ({
     id: 1,

@@ -28,7 +28,7 @@ export const TIER = Object.freeze({
 });
 
 /** The tiers dispatched in the capture phase, before any element handler. */
-export const CAPTURE_TIERS = new Set([TIER.OVERLAY, TIER.CAPTURE]);
+export const CAPTURE_TIERS = /** @type {Set<number>} */ (new Set([TIER.OVERLAY, TIER.CAPTURE]));
 
 /** @param {string} prefix @param {number} from @param {number} to */
 const digits = (prefix, from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`);

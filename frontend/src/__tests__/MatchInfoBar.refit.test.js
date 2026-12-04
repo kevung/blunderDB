@@ -21,7 +21,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 
 import MatchInfoBar from '../components/MatchInfoBar.svelte';
-import { matchContextStore, positionStore } from '../stores/positionStore.js';
+import { matchContextStore, positionStore, emptyPosition } from '../stores/positionStore.js';
 
 const NO_MATCH = { isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' };
 const IN_MATCH = { ...NO_MATCH, isMatchMode: true, matchID: 7, player1Name: 'Alice', player2Name: 'Bob' };
@@ -40,11 +40,11 @@ const onResize = () => resizes++;
 
 beforeEach(() => {
     pendingFrames = [];
-    vi.stubGlobal('requestAnimationFrame', (cb) => pendingFrames.push(cb));
+    vi.stubGlobal('requestAnimationFrame', (/** @type {Function} */ cb) => pendingFrames.push(cb));
     resizes = 0;
     window.addEventListener('resize', onResize);
     matchContextStore.set({ ...NO_MATCH });
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
 });
 
 afterEach(() => {

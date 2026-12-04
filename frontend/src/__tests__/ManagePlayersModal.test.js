@@ -18,7 +18,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
-const MergePlayers = vi.fn(() => Promise.resolve());
+const MergePlayers = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve());
 const GetAllPlayerNames = vi.hoisted(() => vi.fn());
 const ListAliases = vi.hoisted(() => vi.fn());
 const RemoveAlias = vi.hoisted(() => vi.fn());

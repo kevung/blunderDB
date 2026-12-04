@@ -14,10 +14,10 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 
-const SaveLanguage = vi.fn(() => Promise.resolve(undefined));
+const SaveLanguage = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(undefined));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveLanguage: (/** @type {any[]} */ ...args) => SaveLanguage(...args),
-    GetLanguage: vi.fn(() => Promise.resolve('en'))
+    GetLanguage: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('en'))
 }));
 
 import { t, language, setLanguage, initLanguage, FALLBACK_LOCALE, tMsg, resolveStatusMessage } from '../i18n';

@@ -4,7 +4,7 @@
 // les trois gestes sont ceux des erreurs récurrentes.
 
 import { LoadTrainingMissed } from '../../wailsjs/go/database/Database.js';
-import { tMsg } from '../i18n';
+import { tMsg, translate } from '../i18n';
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { quizOnIds, deckFromIds, collectionFromIds } from './recurringStudy.js';
 import { logger } from '../utils/logger.js';
@@ -26,7 +26,7 @@ export async function missedDecisionIds() {
 
 /** Le nom d'un paquet ou d'une collection de ratés : daté, pour qu'un second ne se confonde pas avec le premier. */
 export function missedStudyName(now = new Date()) {
-    return tMsg('training.missedStudyName', { date: now.toISOString().slice(0, 10) });
+    return translate('training.missedStudyName', { date: now.toISOString().slice(0, 10) });
 }
 
 /** Reprendre mes ratés : ils deviennent la liste parcourue et l'exercice Décision repart dessus. */

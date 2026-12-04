@@ -28,7 +28,7 @@ function makeSource(total = MILLION) {
     };
 }
 
-const pos = (id) => ({ id });
+const pos = (/** @type {number} */ id) => ({ id });
 
 function makePaged(options = {}) {
     const loader = vi.fn(async (ids) => ids.map(pos));

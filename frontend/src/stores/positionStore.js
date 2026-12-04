@@ -1,9 +1,26 @@
 import { writable } from 'svelte/store';
 import { createPositionList } from './positionList.js';
 
+/**
+ * @typedef {object} PositionData the plain shape of a position (what domain.Position carries, minus its methods)
+ * @property {number} id
+ * @property {{ points: { checkers: number, color: number }[], bearoff: number[] }} board
+ * @property {{ owner: number, value: number }} cube
+ * @property {number[]} dice
+ * @property {number[]} score
+ * @property {number} player_on_roll
+ * @property {number} decision_type
+ * @property {number} [has_jacoby]
+ * @property {number} [has_beaver]
+ * @property {number} [max_cube]
+ * @property {boolean} [individually_imported]
+ * @property {boolean} [flagged]
+ */
+
 // emptyPosition() is the canonical "nothing loaded yet" position: 26 empty points
 // ({checkers, color: -1}), no cube owner, no score. A factory with freshly allocated points (not
 // Array(26).fill({...}), which shares one object), so callers mutating in place never collide.
+/** @returns {PositionData} */
 export function emptyPosition() {
     return {
         id: 0,

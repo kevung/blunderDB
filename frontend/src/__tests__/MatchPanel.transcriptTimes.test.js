@@ -93,7 +93,7 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
         activeTabStore.set('analysis');
     });
 
-    const col = (container, /** @type {string} */ name, game = 0) =>
+    const col = (/** @type {HTMLElement} */ container, /** @type {string} */ name, game = 0) =>
         [...container.querySelectorAll('details.game-section')[game].querySelectorAll(`[data-testid="move-time-${name}"]`)].map((c) => c.textContent.trim());
 
     test('cube, play and clock are three columns, a time not taken reads as a dash', async () => {
@@ -134,7 +134,7 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
         const container = await openTranscript();
         const summary = container.querySelector('[data-testid="match-times"]');
         expect(summary).not.toBeNull();
-        expect(must(summary.querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
+        expect(must(must(summary).querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
         const bob = [...must(summary).querySelectorAll('tbody tr')][1];
         expect([...bob.querySelectorAll('td')].slice(1, 4).map((c) => c.textContent)).toEqual(['', '', '']);
     });

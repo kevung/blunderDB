@@ -911,7 +911,7 @@ export async function handleOpenCollection(collection, source) {
 
     statusBarModeStore.set(MODE.COLLECTION);
     if (first) {
-        positionStore.set(first);
+        positionStore.set(/** @type {import('../stores/positionStore.js').PositionData} */ (first));
         loadAnalysisForPosition(first);
     }
     currentPositionIndexStore.set(0);

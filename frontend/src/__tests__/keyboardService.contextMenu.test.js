@@ -60,7 +60,7 @@ describe('flèches et menu contextuel', () => {
         document.body.innerHTML = '';
     });
 
-    const press = (key) => handleKeyDown(new KeyboardEvent('keydown', { key, code: key, cancelable: true, bubbles: true }));
+    const press = (/** @type {string} */ key) => handleKeyDown(new KeyboardEvent('keydown', { key, code: key, cancelable: true, bubbles: true }));
 
     test('sans menu, la flèche droite parcourt le plateau', () => {
         press('ArrowRight');

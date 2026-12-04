@@ -47,8 +47,8 @@ function perf(label, fn) {
         performance.clearMarks(`${mark}-end`);
         performance.clearMeasures(label);
     };
-    if (result && typeof result.then === 'function') {
-        return result.finally(finish);
+    if (result instanceof Promise) {
+        return /** @type {T} */ (/** @type {unknown} */ (result.finally(finish)));
     }
     finish();
     return result;

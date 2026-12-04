@@ -52,7 +52,7 @@ import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { groupSwitchingStore } from '../stores/groupActivityStore.js';
 
-const pos = (id) => ({ id, board: { points: [], bearoff: [0, 0] }, dice: [1, 2], score: [0, 0] });
+const pos = (/** @type {number} */ id) => ({ id, board: { points: [], bearoff: [0, 0] }, dice: [1, 2], score: [0, 0] });
 const library = [pos(1), pos(2), pos(3)];
 const searchBoard = { board: { points: [{ checkers: 2, color: 0 }] } };
 

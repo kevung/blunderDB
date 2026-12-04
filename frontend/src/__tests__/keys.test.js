@@ -12,7 +12,7 @@
 import { describe, test, expect } from 'vitest';
 import { isLetter, isShiftLetter, isBareLetter } from '../utils/keys.js';
 
-function key(k, mods = {}) {
+function key(/** @type {string} */ k, mods = {}) {
     return new KeyboardEvent('keydown', { key: k, ...mods });
 }
 

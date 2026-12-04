@@ -16,12 +16,12 @@ import { describe, test, expect } from 'vitest';
 import { boardIsMirrored, labelsFlipped, screenOfModelPoint, screenOfNotationPoint } from '../services/boardOrientation.js';
 
 /** Une position dont seul le camp au trait nous intéresse ici. */
-function pos(playerOnRoll) {
+function pos(/** @type {number} */ playerOnRoll) {
     return { player_on_roll: playerOnRoll };
 }
 
 /** Le contexte du mode Match, à l'index d'un coup joué par `playerOnRoll`. */
-function matchAt(playerOnRoll) {
+function matchAt(/** @type {number} */ playerOnRoll) {
     return { isMatchMode: true, currentIndex: 0, movePositions: [{ player_on_roll: playerOnRoll }] };
 }
 
@@ -76,7 +76,7 @@ describe('les deux numérotations ne se convertissent pas de la même façon', (
     // `domain.pointLabel` écrit les notations RELATIVEMENT au camp au trait
     // (25-idx pour le joueur 2). Les deux coïncident quand le joueur 1 a le
     // trait ; le joueur 2 les sépare.
-    const transcribing = (side) => ({ mode: 'TRANSCRIBE', position: { player_on_roll: side }, transcriptionSwap: false });
+    const transcribing = (/** @type {number} */ side) => ({ mode: 'TRANSCRIBE', position: { player_on_roll: side }, transcriptionSwap: false });
 
     test('trait au joueur 1 : les deux numérotations sont la même', () => {
         const mirrored = boardIsMirrored(transcribing(0));

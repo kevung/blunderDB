@@ -59,7 +59,7 @@ vi.mock('../stores/databaseStore.js', () => {
 vi.mock('../stores/positionStore.js', () => {
     const { writable } = require('svelte/store');
     const store = writable([]);
-    return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (ids) => store.set(ids) } };
+    return { positionsStore: { subscribe: store.subscribe, set: store.set, setIds: (/** @type {number[]} */ ids) => store.set(ids) } };
 });
 
 // ── Imports (after mocks) ─────────────────────────────────────────────────────

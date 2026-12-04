@@ -24,7 +24,7 @@ import { showDatesAndMetadata } from '../services/positionService.js';
 import { showDatesAndMetadata as direct } from '../services/metadataStatus.js';
 import { formatDateTime } from '../utils/format.js';
 
-function setPosition(score, cubeValue) {
+function setPosition(/** @type {number[]} */ score, /** @type {number} */ cubeValue) {
     positionsStore.set([{ id: 1, score, cube: { owner: -1, value: cubeValue } }]);
     currentPositionIndexStore.set(0);
 }

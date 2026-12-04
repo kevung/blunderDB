@@ -9,7 +9,7 @@ import { must } from './helpers/must.js';
 import { describe, test, expect, afterEach } from 'vitest';
 import { trapFocus } from '../utils/focusTrap.js';
 
-function keydown(target, key, opts = {}) {
+function keydown(/** @type {HTMLElement} */ target, /** @type {string} */ key, opts = {}) {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opts });
     target.dispatchEvent(event);
     return event;

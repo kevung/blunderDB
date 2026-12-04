@@ -132,7 +132,11 @@ export function stateLabel(/** @type {number} */ state, /** @type {Translate} */
 }
 
 /** What a deck draws its cards from, as shown in the deck list. */
-export function sourceLabel(/** @type {Deck} */ deck, /** @type {{ id: number, name: string }[]} */ collections = [], /** @type {Translate} */ t) {
+export function sourceLabel(
+    /** @type {Partial<import("../../wailsjs/go/models").domain.AnkiDeck>} */ deck,
+    /** @type {{ id: number, name: string }[]} */ collections = [],
+    /** @type {Translate} */ t
+) {
     if (deck.sourceType === 'collection') {
         const coll = collections.find((c) => c.id === deck.sourceId);
         return coll ? coll.name : t('anki.sourceCollectionN', { id: deck.sourceId });
@@ -179,7 +183,7 @@ export function resumedSessionCount(/** @type {{ deckId: number, sessionCount: n
  * other than 0 (ADR-0026 rule 3) — otherwise the button is inactive. A null
  * limit is no limit.
  */
-export function canStudy(/** @type {import("../../wailsjs/go/models").domain.AnkiDeckStats | null | undefined} */ stats, /** @type {Deck} */ deck) {
+export function canStudy(/** @type {Pick<import("../../wailsjs/go/models").domain.AnkiDeckStats, "dueCount" | "totalCount"> | null | undefined} */ stats, /** @type {Deck | null} */ deck = null) {
     if (!stats || stats.dueCount <= 0) return false;
     return sessionLimitOf(deck) !== 0;
 }
@@ -187,7 +191,7 @@ export function canStudy(/** @type {import("../../wailsjs/go/models").domain.Ank
 /**
  * The session limit, or null for none. `0` is a limit, hence no `||`.
  */
-export function sessionLimitOf(/** @type {Deck} */ deck) {
+export function sessionLimitOf(/** @type {Deck | null} */ deck = null) {
     const v = deck?.sessionLimit;
     return v === null || v === undefined ? null : v;
 }
@@ -202,7 +206,7 @@ export function sessionLimitReached(/** @type {Deck} */ deck, /** @type {number}
     return limit !== null && count >= limit;
 }
 
-export function canCram(/** @type {import("../../wailsjs/go/models").domain.AnkiDeckStats | null | undefined} */ stats) {
+export function canCram(/** @type {Pick<import("../../wailsjs/go/models").domain.AnkiDeckStats, "dueCount" | "totalCount"> | null | undefined} */ stats) {
     return !!stats && stats.totalCount > 0;
 }
 
@@ -382,7 +386,10 @@ export async function resetDeck(/** @type {number} */ deckId) {
 }
 
 /** Save FSRS parameters and refresh the selected deck from the reloaded list. */
-export async function saveDeckParams(/** @type {number} */ deckId, { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }) {
+export async function saveDeckParams(
+    /** @type {number} */ deckId,
+    /** @type {{ requestRetention: number, maximumInterval: number, enableFuzz: boolean, sessionLimit?: number | null }} */ { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }
+) {
     await UpdateAnkiDeckParams(deckId, requestRetention, maximumInterval, enableFuzz, sessionLimit);
     const decks = await loadDecks();
     const updated = decks.find((d) => d.id === deckId);
@@ -480,8 +487,8 @@ export function isNothingToUndo(/** @type {unknown} */ error) {
  * the scheduler is told nothing. Cram advances with another random card,
  * never the one just seen.
  *
- * @param {object} card the card under review
- * @param {object} deck the deck being reviewed
+ * @param {Card} card the card under review
+ * @param {Deck} deck the deck being reviewed
  * @param {boolean} cram whether this is a cram session
  */
 async function setAsideAndAdvance(card, deck, cram) {

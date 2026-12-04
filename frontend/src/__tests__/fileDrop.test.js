@@ -8,7 +8,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const runtime = vi.hoisted(() => ({ dropCallback: null, OnFileDrop: vi.fn(), OnFileDropOff: vi.fn() }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
-    OnFileDrop: (cb, useDropTarget) => {
+    OnFileDrop: (/** @type {Function} */ cb, /** @type {boolean} */ useDropTarget) => {
         runtime.OnFileDrop(cb, useDropTarget);
         runtime.dropCallback = cb;
     },
@@ -35,7 +35,7 @@ afterEach(() => {
     node.remove();
 });
 
-function drag(type) {
+function drag(/** @type {string} */ type) {
     const ev = new Event(type, { bubbles: true, cancelable: true });
     window.dispatchEvent(ev);
     return ev;

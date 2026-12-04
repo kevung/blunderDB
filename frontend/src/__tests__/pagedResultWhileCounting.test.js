@@ -19,7 +19,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SearchPositionIDs: vi.fn((_f, offset = 0, limit = 0) => Promise.resolve(all.slice(offset, limit > 0 ? offset + limit : undefined))),
     CountPositionsByFilters: vi.fn(() => new Promise(() => {})),
     IndexOfPositionByFilters: vi.fn(() => Promise.resolve(-1)),
-    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((id) => ({ id })))),
+    LoadPositionsByIDs: vi.fn((ids) => Promise.resolve(ids.map((/** @type {number} */ id) => ({ id })))),
     ExportDatabase: vi.fn(() => Promise.resolve()),
     CollectionCoverage: vi.fn(() => Promise.resolve({})),
     LoadMetadata: vi.fn(() => Promise.resolve({})),

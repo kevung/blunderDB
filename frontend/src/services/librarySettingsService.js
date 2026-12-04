@@ -21,6 +21,7 @@ export const THRESHOLD_PRESETS = [
 ];
 
 /** Millipoints → équité, l'unité affichée. */
+/** @param {number | string | null | undefined} mp */
 export function mpToEquity(mp) {
     return (Number(mp) || 0) / 1000;
 }
@@ -29,6 +30,7 @@ export function mpToEquity(mp) {
  * Équité → millipoints, arrondi à l'entier (une saisie plus fine est arrondie,
  * pas refusée).
  */
+/** @param {number | string | null | undefined} equity */
 export function equityToMP(equity) {
     return Math.round((Number(equity) || 0) * 1000);
 }

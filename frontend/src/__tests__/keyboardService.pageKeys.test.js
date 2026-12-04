@@ -56,7 +56,7 @@ vi.mock('../services/positionService.js', () => ({
 
 const { handleKeyDown } = await import('../services/keyboardService.js');
 
-function press(key) {
+function press(/** @type {string} */ key) {
     const event = new KeyboardEvent('keydown', { key, code: key, cancelable: true, bubbles: true });
     handleKeyDown(event);
     return event;

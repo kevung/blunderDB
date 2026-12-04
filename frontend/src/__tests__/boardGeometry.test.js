@@ -112,7 +112,7 @@ describe('computePipCount', () => {
 
 // Réplique des formules de drawCheckers() (Board.svelte) : centre de la
 // colonne du point `index` en coordonnées de dessin.
-function drawnColumnCenter(/** @type {number} */ index, width, height, widthFactor, orientation) {
+function drawnColumnCenter(/** @type {number} */ index, /** @type {number} */ width, /** @type {number} */ height, /** @type {number} */ widthFactor, /** @type {'left' | 'right'} */ orientation) {
     const boardWidth = widthFactor * width;
     const boardHeight = (11 / 13) * boardWidth;
     const cs = boardHeight / 11;

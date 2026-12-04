@@ -11,7 +11,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 let stats = {};
 let positions = [];
-const StatsReportHTML = vi.fn(() => Promise.resolve('<!doctype html><html></html>'));
+const StatsReportHTML = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('<!doctype html><html></html>'));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     ComputeStats: () => Promise.resolve(stats),
@@ -19,14 +19,14 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     StatsReportHTML: (/** @type {any[]} */ ...args) => StatsReportHTML(...args)
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    SaveBoardImageDialog: vi.fn(() => Promise.resolve('')),
-    SaveBoardSVG: vi.fn(() => Promise.resolve(undefined))
+    SaveBoardImageDialog: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('')),
+    SaveBoardSVG: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(undefined))
 }));
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
 
 import { buildReportHTML } from '../services/reportService.js';
 
-function samplePosition(id) {
+function samplePosition(/** @type {number} */ id) {
     const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
     points[6] = { checkers: 5, color: 0 };
     points[19] = { checkers: 5, color: 1 };

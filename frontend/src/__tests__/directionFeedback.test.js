@@ -26,7 +26,7 @@ import { AddParticipant, WriteDirectionPage, CloseDirection, Standings } from '.
 import { OpenLocalPage } from '../../wailsjs/go/gui/App.js';
 import { t } from '../i18n';
 
-const tr = (/** @type {string} */ k, /** @type {any} */ p) => get(t)(k, p);
+const tr = (/** @type {string} */ k, /** @type {Record<string, unknown> | undefined} */ p = undefined) => get(t)(k, p);
 
 const baseView = { tournamentId: 1, state: 'draft', config: { phases: [], tables: { count: 0 } }, proposals: [], running: [], warnings: [], players: [], outputDir: '/tmp/out' };
 

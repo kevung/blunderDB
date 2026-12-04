@@ -39,7 +39,7 @@ vi.mock('../services/databaseService.js', () => ({
 }));
 
 import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore } from '../stores/uiStore.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { enterEvalMode, exitEvalMode, sendPositionToEval } from '../services/positionService.js';
 
@@ -75,7 +75,7 @@ function libraryPosition(id = 42) {
 /** How many checkers the board carries, as a cheap identity for these tests. */
 function checkerSignature(position) {
     return position.board.points
-        .map((p, /** @type {number} */ i) => (p.checkers ? `${i}:${p.checkers}` : ''))
+        .map((/** @type {{ checkers: number }} */ p, /** @type {number} */ i) => (p.checkers ? `${i}:${p.checkers}` : ''))
         .filter(Boolean)
         .join(',');
 }
@@ -84,7 +84,7 @@ beforeEach(() => {
     statusBarModeStore.set('NORMAL');
     statusBarTextStore.set('');
     currentPositionIndexStore.set(0);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     epcDataStore.set({ bottomEPC: null, topEPC: null, race: null, error: null });
     vi.clearAllMocks();

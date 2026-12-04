@@ -14,7 +14,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 
 // showPosition fuses analysis and comment into one call; the tests keep steering the analysis through LoadAnalysis.
-const loadAnalysisMock = vi.hoisted(() => vi.fn(() => Promise.resolve(null)));
+const loadAnalysisMock = vi.hoisted(() => vi.fn((/** @type {number} */ _id) => Promise.resolve(null)));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     ListPositionIDs: vi.fn(() => Promise.resolve([])),
@@ -53,8 +53,9 @@ import { useLibrary } from '../__mocks__/wails.js';
 const serveLibrary = (/** @type {number[]} */ ids) => useLibrary({ CountPositions, ListPositionIDs, IndexOfPosition }, ids);
 import { setStatusBarMessage } from '../services/databaseService.js';
 import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore, activeTabStore, openPanels, openPanel, PANEL } from '../stores/uiStore.js';
-import { positionStore, positionsStore, matchContextStore, lastVisitedMatchStore, listedIds } from '../stores/positionStore.js';
-import { analysisStore, selectedMoveStore } from '../stores/analysisStore.js';
+import { positionStore, positionsStore, matchContextStore, lastVisitedMatchStore, listedIds, emptyPosition } from '../stores/positionStore.js';
+import { analysisStore, selectedMoveStore, emptyAnalysis } from '../stores/analysisStore.js';
+import { database, domain } from '../../wailsjs/go/models.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeCollectionStore, collectionPositionsStore, selectedCollectionStore } from '../stores/collectionStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
@@ -81,7 +82,7 @@ import * as positionService from '../services/positionService.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function makePosition(id, bearoff = [3, 3]) {
+function makePosition(/** @type {number} */ id, bearoff = [3, 3]) {
     return {
         id,
         board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff },
@@ -100,9 +101,9 @@ function makeMatchContext(currentIndex = 1) {
         isMatchMode: true,
         matchID: 7,
         movePositions: [
-            { position: makePosition(101), move_number: 0, game_number: 1, move_type: 'checker', checker_move: '', cube_action: '' },
-            { position: makePosition(102), move_number: 1, game_number: 1, move_type: 'checker', checker_move: '8/5 6/5', cube_action: '' },
-            { position: makePosition(103), move_number: 2, game_number: 1, move_type: 'checker', checker_move: '24/21', cube_action: '' }
+            domain.MatchMovePosition.createFrom({ position: makePosition(101), move_number: 0, game_number: 1, move_type: 'checker', checker_move: '', cube_action: '' }),
+            domain.MatchMovePosition.createFrom({ position: makePosition(102), move_number: 1, game_number: 1, move_type: 'checker', checker_move: '8/5 6/5', cube_action: '' }),
+            domain.MatchMovePosition.createFrom({ position: makePosition(103), move_number: 2, game_number: 1, move_type: 'checker', checker_move: '24/21', cube_action: '' })
         ],
         currentIndex,
         player1Name: 'Alice',
@@ -139,17 +140,17 @@ function resetStores() {
     statusBarTextStore.set('');
     activeTabStore.set('analysis');
     currentPositionIndexStore.set(-1);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     matchContextStore.set({ ...NO_MATCH });
-    analysisStore.set({ checkerAnalysis: { moves: [] } });
+    analysisStore.set({ ...emptyAnalysis(), checkerAnalysis: { moves: [] } });
     selectedMoveStore.set(null);
     activeTabStore.set('analysis');
     activeCollectionStore.set(null);
     selectedCollectionStore.set(null);
     collectionPositionsStore.set([]);
     lastSearchStore.set(null);
-    lastVisitedMatchStore.set(null);
+    lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
 }
 
 beforeEach(() => {
@@ -195,7 +196,7 @@ describe('positionService ré-exporte les transitions', () => {
 describe('NORMAL → EDIT → NORMAL', () => {
     test('enterEditMode vide le damier, efface le coup sélectionné', async () => {
         setLibrary();
-        selectedMoveStore.set({ move: '8/5 6/5' });
+        selectedMoveStore.set('8/5 6/5');
 
         await enterEditMode();
 
@@ -262,7 +263,7 @@ describe('MATCH → EDIT → MATCH (bug 2 : l’onglet recherche ne perd pas la 
     test('exitEditMode restaure la partie et réaffiche le coup étudié (analyse rechargée)', async () => {
         setMatch(1);
         await enterEditMode();
-        vi.mocked(LoadAnalysis).mockResolvedValueOnce({ positionId: 102, checkerAnalysis: { moves: [{ move: '8/5 6/5' }] } });
+        vi.mocked(LoadAnalysis).mockResolvedValueOnce(domain.PositionAnalysis.createFrom({ positionId: 102, checkerAnalysis: { moves: [{ move: '8/5 6/5' }] } }));
 
         await exitEditMode();
 
@@ -316,7 +317,7 @@ describe('NORMAL → EVAL → NORMAL', () => {
     test('exitEvalMode restaure la liste et l’index, recharge l’analyse, vide le contexte', async () => {
         const lib = setLibrary();
         enterEvalMode();
-        vi.mocked(LoadAnalysis).mockResolvedValueOnce({ positionId: 2, checkerAnalysis: { moves: [] } });
+        vi.mocked(LoadAnalysis).mockResolvedValueOnce(domain.PositionAnalysis.createFrom({ positionId: 2, checkerAnalysis: { moves: [] } }));
 
         await exitEvalMode();
 
@@ -361,7 +362,7 @@ describe('MATCH → EVAL → MATCH', () => {
     test('exitEvalMode repasse par showPosition : l’analyse est rechargée alors que l’effet de nav ne redessine plus en MATCH (bug 1)', async () => {
         setMatch(2);
         enterEvalMode();
-        vi.mocked(LoadAnalysis).mockResolvedValueOnce({ positionId: 103, checkerAnalysis: { moves: [{ move: '24/21' }] } });
+        vi.mocked(LoadAnalysis).mockResolvedValueOnce(domain.PositionAnalysis.createFrom({ positionId: 103, checkerAnalysis: { moves: [{ move: '24/21' }] } }));
 
         await exitEvalMode();
 
@@ -377,7 +378,7 @@ describe('MATCH → EVAL → MATCH', () => {
         const order = [];
         for (const [name, store] of Object.entries({ statusBarModeStore, positionStore })) {
             const orig = store.set;
-            vi.spyOn(store, 'set').mockImplementation((v) => {
+            vi.spyOn(store, 'set').mockImplementation((/** @type {never} */ v) => {
                 order.push(name);
                 orig(v);
             });
@@ -582,7 +583,7 @@ describe('toggleMatchMode', () => {
     test('NORMAL → MATCH : reprend la dernière partie visitée à son dernier coup', async () => {
         setLibrary();
         const ctx = makeMatchContext();
-        vi.mocked(GetLastVisitedMatch).mockResolvedValueOnce({ id: 7, player1_name: 'Alice', player2_name: 'Bob', last_visited_position: 2 });
+        vi.mocked(GetLastVisitedMatch).mockResolvedValueOnce(domain.Match.createFrom({ id: 7, player1_name: 'Alice', player2_name: 'Bob', last_visited_position: 2 }));
         vi.mocked(GetMatchMovePositions).mockResolvedValueOnce(ctx.movePositions);
 
         await toggleMatchMode();
@@ -597,7 +598,7 @@ describe('toggleMatchMode', () => {
     test('depuis EVAL : le brouillon est abandonné, son contexte oublié', async () => {
         setLibrary();
         enterEvalMode();
-        vi.mocked(GetLastVisitedMatch).mockResolvedValueOnce({ id: 7, player1_name: 'Alice', player2_name: 'Bob', last_visited_position: 0 });
+        vi.mocked(GetLastVisitedMatch).mockResolvedValueOnce(domain.Match.createFrom({ id: 7, player1_name: 'Alice', player2_name: 'Bob', last_visited_position: 0 }));
         vi.mocked(GetMatchMovePositions).mockResolvedValueOnce(makeMatchContext().movePositions);
 
         await toggleMatchMode();
@@ -660,10 +661,10 @@ describe('COLLECTION → NORMAL', () => {
         const lib = [makePosition(1), makePosition(2), makePosition(3)];
         await openCollectionOf(handleOpenCollection, { name: 'Backgames' }, [lib[1], lib[2]]);
         openPanel(PANEL.COLLECTION);
-        activeCollectionStore.set({ id: 4 });
-        selectedCollectionStore.set({ id: 4 });
+        activeCollectionStore.set(database.Collection.createFrom({ id: 4 }));
+        selectedCollectionStore.set(database.Collection.createFrom({ id: 4 }));
         positionService.setSearchState('s', {}, true);
-        lastSearchStore.set({ command: 's' });
+        lastSearchStore.set({ command: 's', position: '' });
         serveLibrary(lib.map((p) => p.id));
 
         await exitCollectionMode();
@@ -696,7 +697,7 @@ describe('COLLECTION → NORMAL', () => {
 // ── COLLECTION → brouillon → COLLECTION (#406) ────────────────────────────────
 
 describe('COLLECTION → brouillon → COLLECTION (#406 : un plateau brouillon ne fait pas quitter la collection)', () => {
-    const COLLECTION = Object.freeze({ id: 4, name: 'Backgames' });
+    const COLLECTION = Object.freeze(database.Collection.createFrom({ id: 4, name: 'Backgames' }));
 
     /**
      * Ce que fait CollectionPanel.openCollection() : les trois stores du

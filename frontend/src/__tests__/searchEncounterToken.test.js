@@ -13,18 +13,18 @@ import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 const bindings = vi.hoisted(() => ({
-    SaveComment: vi.fn(() => Promise.resolve()),
-    ClearCommandHistory: vi.fn(() => Promise.resolve()),
-    SaveSearchHistory: vi.fn(() => Promise.resolve()),
-    ListPositionIDs: vi.fn(() => Promise.resolve([])),
-    LoadPositionsByIDs: vi.fn(() => Promise.resolve([])),
-    CountPositionsByFilters: vi.fn(() => Promise.resolve(0)),
-    SearchPositionIDs: vi.fn(() => Promise.resolve([])),
-    CancelSearch: vi.fn(() => Promise.resolve()),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    LoadComment: vi.fn(() => Promise.resolve('')),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    GetLastVisitedMatch: vi.fn(() => Promise.resolve(null))
+    SaveComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    ClearCommandHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    SaveSearchHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    LoadPositionsByIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    CountPositionsByFilters: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    SearchPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    CancelSearch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    LoadComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('')),
+    SaveLastVisitedPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    GetLastVisitedMatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null))
 }));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => bindings);
@@ -33,14 +33,17 @@ vi.mock('../services/databaseService.js', () => ({
     warningMessageStore: { subscribe: vi.fn(), set: vi.fn(), update: vi.fn() }
 }));
 vi.mock('../services/sessionService.js', () => ({ saveSessionState: vi.fn() }));
-vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(() => Promise.resolve(true)), confirmModalStore: { subscribe: (run) => (run(null), () => {}) } }));
+vi.mock('../services/confirmService.js', () => ({
+    confirmAction: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(true)),
+    confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) }
+}));
 
 import { processCommand, initCommandProcessor } from '../commandProcessor.js';
 import { loadPositionsByFilters } from '../services/positionService.js';
 import { statusBarModeStore, currentPositionIndexStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
-async function searchFromCommandBar(command) {
+async function searchFromCommandBar(/** @type {string} */ command) {
     let pending;
     initCommandProcessor({
         onLoadPositionsByFilters: (opts) => {

@@ -19,7 +19,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const ref = (id, extra = {}) => ({
+const ref = (/** @type {number} */ id, extra = {}) => ({
     PositionID: id,
     GameType: 'holding',
     Kind: 'checker',

@@ -96,7 +96,7 @@ describe('makeGradeBandPlugin', () => {
             },
             chartArea: { top: 0, bottom: 300, left: 0, right: 400 },
             scales: {
-                y: { getPixelForValue: (v) => 300 - v * 10 }
+                y: { getPixelForValue: (/** @type {number} */ v) => 300 - v * 10 }
             }
         };
         expect(() => plugin.beforeDraw(mockChart)).not.toThrow();

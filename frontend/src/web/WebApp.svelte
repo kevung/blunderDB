@@ -10,12 +10,16 @@
     // code de la Direction donne aux joueurs, et la seule que le bureau sert sur le réseau du club.
     // Un `tournoi` qui n'est pas un numéro n'ouvre pas l'application complète : l'adresse voulait
     // un affichage, la page dit qu'elle n'en a pas.
+    /** @typedef {import('../stores/positionStore.js').PositionData} PositionData */
+    /** @typedef {{ doublingCubeAnalysis?: { bestCubeAction?: string } | null, checkerAnalysis?: { moves?: { move: string, equity?: number, equityError?: number }[] } }} Analysis */
+    /** @typedef {{ card: { id: number }, position: PositionData, analysis?: Analysis }} Card */
+
     const kioskAsked = new URLSearchParams(window.location.search).has('tournoi');
     const kioskTournament = Number(new URLSearchParams(window.location.search).get('tournoi')) || 0;
 
     let query = $state('');
-    let positions = $state([]);
-    let analyses = $state({});
+    let positions = $state(/** @type {PositionData[]} */ ([]));
+    let analyses = $state(/** @type {Record<number, Analysis>} */ ({}));
     let index = $state(0);
     let error = $state('');
     let busy = $state(false);
@@ -26,9 +30,9 @@
     let tournamentId = $state(0);
 
     // La révision : la carte courante, et si la réponse est dévoilée.
-    let decks = $state([]);
+    let decks = $state(/** @type {{ id: number, name?: string, sourceType?: string }[]} */ ([]));
     let deckId = $state(0);
-    let card = $state(null);
+    let card = $state(/** @type {Card | null} */ (null));
     let revealed = $state(false);
 
     let current = $derived(positions[index] || null);
@@ -36,13 +40,13 @@
     let boardSVG = $derived(current ? renderPositionSVG(current, { width: 460, height: 340 }) : '');
     let cardSVG = $derived(card ? renderPositionSVG(card.position, { width: 460, height: 340 }) : '');
 
-    async function run(action) {
+    async function run(/** @type {() => Promise<void>} */ action) {
         busy = true;
         error = '';
         try {
             await action();
         } catch (e) {
-            error = String(e.message || e);
+            error = String(/** @type {{ message?: string }} */ (e).message || e);
         } finally {
             busy = false;
         }
@@ -54,7 +58,7 @@
             // pas de langage de recherche à lui, ce qui est la raison pour
             // laquelle il ne peut pas en avoir un qui dérive.
             const rows = (await call('search.query', { query: query.trim(), limit: 200 })) || [];
-            positions = rows.map((row) => row.position || row).filter(Boolean);
+            positions = rows.map((/** @type {{ position?: PositionData }} */ row) => row.position || row).filter(Boolean);
             analyses = {};
             for (const row of rows) {
                 if (row?.analysis && row?.position?.id) analyses[row.position.id] = row.analysis;
@@ -68,7 +72,7 @@
         await run(async () => {
             // Pas de paquets de fiches de score (ADR-0042) : leur carte n'est pas une position,
             // et le front web ne dessine qu'un damier (ADR-0039).
-            decks = ((await call('anki.listDecks')) || []).filter((deck) => deck.sourceType !== 'scores');
+            decks = ((await call('anki.listDecks')) || []).filter((/** @type {{ sourceType?: string }} */ deck) => deck.sourceType !== 'scores');
             if (decks.length > 0 && !deckId) deckId = decks[0].id;
         });
     }
@@ -82,6 +86,7 @@
 
     async function grade(/** @type {number} */ rating) {
         await run(async () => {
+            if (!card) return;
             await call('anki.reviewCard', { cardId: card.card.id, rating });
             // L'autre moitié d'une décision de videau vient tout de suite
             // quand elle est due — la même règle que sur le bureau,
@@ -100,11 +105,11 @@
         });
     }
 
-    function moveRows(analysis) {
+    function moveRows(/** @type {Analysis | undefined} */ analysis) {
         return analysis?.checkerAnalysis?.moves || [];
     }
 
-    function fmt(value, digits = 3) {
+    function fmt(/** @type {unknown} */ value, digits = 3) {
         return typeof value === 'number' ? value.toFixed(digits) : '—';
     }
 </script>

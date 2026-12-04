@@ -36,7 +36,7 @@ import { handleKeyDown, isAlwaysGlobal, panelKeyGuard } from '../services/keyboa
 import { activeTabStore } from '../stores/uiStore.js';
 
 /** Give the document a focused element inside a panel of class `className`. */
-function focusInside(className) {
+function focusInside(/** @type {string} */ className) {
     const panel = document.createElement('div');
     panel.className = className;
     const inner = document.createElement('div');
@@ -47,7 +47,7 @@ function focusInside(className) {
     return panel;
 }
 
-function press(key, extra = {}) {
+function press(/** @type {string} */ key, extra = {}) {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra });
     handleKeyDown(event);
     return event;
