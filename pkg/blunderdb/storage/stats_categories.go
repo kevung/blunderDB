@@ -184,8 +184,8 @@ func judged(right, wrong, doubtful int) CategoryPrecision {
 	return CategoryPrecision{Precision: float64(right+doubtful) / float64(n), Doubtful: float64(doubtful) / float64(n), Judged: n}
 }
 
-// themePrecisions are the checker themes judged on 15 positions each
-// (tasks/stats-plans-de-jeu/AUDIT.md §2): right, wrong, doubtful.
+// themePrecisions are the checker themes judged by hand on 15 positions
+// each: right, wrong, doubtful.
 var themePrecisions = map[string]CategoryPrecision{
 	"gammon":  judged(9, 3, 3),
 	"blots":   judged(12, 0, 3),
