@@ -535,6 +535,49 @@ aucune. R hérite des limites de ℓ et d (MET, troncature des candidats).
 **XG et gnuBG.** Ni l'un ni l'autre ne propose de plan d'étude.
 
 
+.. _metrique_categories:
+
+Catégories mesurables
+---------------------
+
+**La question.** Dans quel genre de position est-ce que je perds, par rapport
+à mon propre niveau ? Les plans de jeu nommés se trompent souvent, et la
+catégorie résiduelle « contact » réunit les trois quarts des erreurs sans rien
+en dire. Les catégories mesurables découpent le jeu par des critères lus sur
+le plateau, exacts par construction. Les écrans : :ref:`categories_mesurables`.
+
+**Ce qui compte.** Les décisions comptées du PR (voir :ref:`metrique_pr`). Une
+erreur est une décision qui coûte au moins le seuil d'erreur de la
+bibliothèque.
+
+**Définition.** Une décision prend une structure (ouverture, course, sortie,
+vous sur la barre, l'adversaire sur la barre, puis ancres tenues 0, 1 ou ≥ 2
+× ancres subies 0 ou ≥ 1, testées dans cet ordre) et une tranche d'écart de
+pips (≥ 20 d'avance, 6 à 19, ±5, 6 à 19 de retard, ≥ 20). Une erreur prend en
+plus son thème. Une famille croise structure, nature de décision et thème.
+
+**Formules.** Avec *N* les décisions du filtre, *n* celles de la structure
+d'une famille et *S* la somme de ses erreurs en millièmes de point :
+
+* PR de la famille = 500 × *S* / 1000 / *n* ;
+* PR en jeu = 500 × *S* / 1000 / *N*, qui s'additionne jusqu'au PR du filtre ;
+  son intervalle à 95 % est 1,96 fois l'écart type de la moyenne ;
+* écart = (PR de la famille − PR de la base × *r*) × *n* / *N*, où *r* est le
+  PR du joueur sur le PR de la base. L'unité est le point de PR total.
+
+**Lecture.** Un écart positif dit que vous perdez là plus que la base à votre
+niveau : c'est une faiblesse relative, à viser. Un écart négatif est une force.
+
+**Précision.** Un critère lu sur le plateau est exact. Un thème porte la part
+de 15 positions jugées qu'il nomme bien, les douteuses comptées justes :
+« gammon sous-estimé » 80 %, « trop de blots » et « point non fait » et
+« trop passif » 100 %. Une famille sous 85 % ou sous 5 erreurs est masquée.
+
+**Limites.** La référence est la base entière ; elle se garde en cache et se
+recalcule quand le nombre de gaffes ou les dernières décisions changent. Une
+précision mesurée sur 15 positions a une marge large. XG et gnubg n'ont pas
+d'équivalent : ils classent par phase ou par type de coup, pas par structure.
+
 .. _metrique_positions_reference:
 
 Positions de référence

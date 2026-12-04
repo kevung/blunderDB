@@ -35,6 +35,9 @@ type binder struct {
 	stmts *poolStmts
 	// cols is nil on a binder over a transaction, which asks each time.
 	cols *columnProbe
+	// bg is the library's background work, stopped by Close; nil on a
+	// binder over a transaction.
+	bg *sqlshared.Background
 }
 
 func (b binder) Positions() storage.PositionStore     { return &positionStore{b.db, b.shared(), b.stmts} }

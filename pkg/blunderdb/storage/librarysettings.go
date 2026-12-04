@@ -67,6 +67,12 @@ const (
 	// issuance.CarriedMetadataKeys, the recipient recounting their own copy.
 	LibrarySettingBlunderCountKey = "blunder_count"
 
+	// LibrarySettingCategoryReferenceKey caches the library's aggregates by
+	// category, the reference of the Stats categories (CategoryReference),
+	// with the token it holds for. Derived from the library's own rows and
+	// left outside issuance.CarriedMetadataKeys, like the blunder count.
+	LibrarySettingCategoryReferenceKey = "category_reference"
+
 	// MaintenanceKeyPrefix starts the key of every row of the maintenance
 	// journal (ADR-0088): one row per operation, its last requested run. The
 	// rows sit beside the thresholds because, like them, they belong to the

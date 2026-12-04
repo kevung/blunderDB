@@ -58,9 +58,9 @@ const positionErrExpr = "CASE WHEN p.decision_type = 1 THEN a.cube_error ELSE a.
 //     against the move's action).
 //
 // A function of the dialect because the two flags are INTEGER 0/1 on SQLite,
-// BOOLEAN on PostgreSQL.
+// BOOLEAN on PostgreSQL, and SQLite reads is_forced apart (Dialect.AnalysisHolds).
 func countedExpr(d Dialect) string {
-	return "((p.decision_type = 0 AND " + d.Bool("a.is_forced", false) + " AND mv.decision_error_mp IS NOT NULL) OR (p.decision_type = 1 AND (mv.cube_action IN (" + activeCubeActionCodes + ") OR mv.is_close_cube = 1)))"
+	return "((p.decision_type = 0 AND " + d.AnalysisHolds("a", "p", func(a string) string { return d.Bool(a+".is_forced", false) }) + " AND mv.decision_error_mp IS NOT NULL) OR (p.decision_type = 1 AND (mv.cube_action IN (" + activeCubeActionCodes + ") OR mv.is_close_cube = 1)))"
 }
 
 // activeCubeActionCodes lists the codes of the fixed labels that name a
@@ -200,15 +200,19 @@ func snowieER(sumErrMP int64, nMovesBoth int) float64 {
 // of them played in the match, whichever side moved: the Snowie denominator
 // counts both players' moves (see Compute).
 //
-// Both forms bind the names twice, so the arguments do not depend on the form.
+// The seat-aware form repeats the match-level form before its own: that term
+// reads the match alone, so the planner starts from the player's matches.
+// Without it, SQLite may walk every game of the library and test the player
+// last (seen at 38 s where 1 s is enough, once an error threshold is added).
 func playerFilterClause(names []string, seatAware bool) (clause string, args []any) {
 	ph := strings.TrimSuffix(strings.Repeat("?,", len(names)), ",")
+	clause = "(m.player1_name IN (" + ph + ") OR m.player2_name IN (" + ph + "))"
+	binds := 2
 	if seatAware {
-		clause = "((m.player1_name IN (" + ph + ") AND mv.player = 1) OR (m.player2_name IN (" + ph + ") AND mv.player = -1))"
-	} else {
-		clause = "(m.player1_name IN (" + ph + ") OR m.player2_name IN (" + ph + "))"
+		clause = "(" + clause + " AND ((m.player1_name IN (" + ph + ") AND mv.player = 1) OR (m.player2_name IN (" + ph + ") AND mv.player = -1)))"
+		binds = 4
 	}
-	for range 2 {
+	for range binds {
 		for _, n := range names {
 			args = append(args, n)
 		}
@@ -278,7 +282,11 @@ func (s *StatsStore) buildBaseWhereClauseSeat(scope string, filter storage.Stats
 	clauses = append(clauses, metClause)
 	args = append(args, metArgs...)
 
-	clauses = append(clauses, "a.position_id IS NOT NULL")
+	// "Analysed" reads the analysis's rowid, not its position_id: on SQLite
+	// the latter makes the planner fetch the analysis row of every decision
+	// (about 30 s for one player's 100 000 decisions of a
+	// 10-million-decision library, against 2 s through the index).
+	clauses = append(clauses, "a.id IS NOT NULL")
 	clauses = append(clauses, "("+statsErrExpr+") IS NOT NULL")
 
 	whereSQL = " WHERE " + strings.Join(clauses, " AND ")
@@ -511,7 +519,7 @@ func (s *StatsStore) countedIDs(ctx context.Context, scope string, filter storag
 func (s *StatsStore) PositionIDsByTournament(ctx context.Context, scope string, tournamentID int64) ([]int64, error) {
 	tenant, args := s.DB.TenantFilter("p", scope)
 	query := "SELECT DISTINCT p.id " + statsBaseJoin(s.DB) +
-		" WHERE " + tenant + " AND m.tournament_id = ? AND a.position_id IS NOT NULL AND (" + statsErrExpr + ") IS NOT NULL"
+		" WHERE " + tenant + " AND m.tournament_id = ? AND a.id IS NOT NULL AND (" + statsErrExpr + ") IS NOT NULL"
 	rows, err := s.DB.Query(ctx, query, append(args, tournamentID)...)
 	if err != nil {
 		return nil, fmt.Errorf("PositionIDsByTournament: %w", err)
@@ -524,7 +532,7 @@ func (s *StatsStore) PositionIDsByTournament(ctx context.Context, scope string, 
 func (s *StatsStore) PositionIDsByMatch(ctx context.Context, scope string, matchID int64) ([]int64, error) {
 	tenant, args := s.DB.TenantFilter("p", scope)
 	query := "SELECT DISTINCT p.id " + statsBaseJoin(s.DB) +
-		" WHERE " + tenant + " AND m.id = ? AND a.position_id IS NOT NULL AND (" + statsErrExpr + ") IS NOT NULL"
+		" WHERE " + tenant + " AND m.id = ? AND a.id IS NOT NULL AND (" + statsErrExpr + ") IS NOT NULL"
 	rows, err := s.DB.Query(ctx, query, append(args, matchID)...)
 	if err != nil {
 		return nil, fmt.Errorf("PositionIDsByMatch: %w", err)
@@ -741,7 +749,7 @@ func (s *StatsStore) MatchDetail(ctx context.Context, scope string, matchID int6
 		` + cubeMultiplierExpr + `,
 		COALESCE(p.match_length, m.match_length, 0), mv.game_id, COALESCE(m.match_length, 0) ` +
 		statsBaseJoin(s.DB) +
-		` WHERE ` + tenant + ` AND m.id = ? AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(s.DB) +
+		` WHERE ` + tenant + ` AND m.id = ? AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(s.DB) +
 		// The losses are summed in floating point, which is not associative:
 		// a fixed order keeps the same match giving the same figures to the
 		// last bit, whatever plan or heap order the backend picks.
@@ -872,7 +880,7 @@ func (s *StatsStore) MatchDetail(ctx context.Context, scope string, matchID int6
 		snowieRows, snowieErr := s.DB.Query(ctx,
 			`SELECT mv.player, p.decision_type, (`+statsErrExpr+`) as err_mp `+
 				statsBaseJoin(s.DB)+
-				` WHERE `+tenant+` AND m.id = ? AND a.position_id IS NOT NULL AND (`+statsErrExpr+`) IS NOT NULL`,
+				` WHERE `+tenant+` AND m.id = ? AND a.id IS NOT NULL AND (`+statsErrExpr+`) IS NOT NULL`,
 			append(append([]any{}, targs...), matchID)...)
 		if snowieErr != nil {
 			return nil, fmt.Errorf("MatchDetail snowie query: %w", snowieErr)
@@ -987,7 +995,7 @@ func (s *StatsStore) matchBadgesDirect(ctx context.Context, scope string, matchI
 		COALESCE(p.score_1, 0), COALESCE(p.score_2, 0), mv.player,
 		` + cubeMultiplierExpr + `, COALESCE(p.match_length, m.match_length, 0), mv.game_id, COALESCE(m.match_length, 0) ` +
 		statsBaseJoin(s.DB) +
-		` WHERE ` + tenant + ` AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(s.DB)
+		` WHERE ` + tenant + ` AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL AND ` + countedExpr(s.DB)
 	if len(matchIDs) > 0 {
 		ph := strings.TrimSuffix(strings.Repeat("?,", len(matchIDs)), ",")
 		query += ` AND g.match_id IN (` + ph + `)`
@@ -1088,7 +1096,7 @@ func (s *StatsStore) tournamentBadgesDirect(ctx context.Context, scope, main str
 		COALESCE(CASE WHEN mv.player = 1 THEN m.player1_name ELSE m.player2_name END, ''),
 		g.match_id ` +
 		statsBaseJoin(s.DB) +
-		` WHERE ` + tenant + ` AND a.position_id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL
+		` WHERE ` + tenant + ` AND a.id IS NOT NULL AND (` + statsErrExpr + `) IS NOT NULL
 		AND m.tournament_id IS NOT NULL AND ` + countedExpr(s.DB)
 
 	rows, err := s.DB.Query(ctx, query, targs...)

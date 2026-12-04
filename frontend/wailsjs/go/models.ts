@@ -1864,6 +1864,20 @@ export namespace document {
 	        this.left = source["left"];
 	    }
 	}
+	export class Partial {
+	    pages: number;
+	    of: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Partial(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.pages = source["pages"];
+	        this.of = source["of"];
+	    }
+	}
 	export class Rect {
 	    x: number;
 	    y: number;
@@ -1881,38 +1895,6 @@ export namespace document {
 	        this.w = source["w"];
 	        this.h = source["h"];
 	    }
-	}
-	export class ReplayMark {
-	    from: number;
-	    values: ReplayValue[];
-	
-	    static createFrom(source: any = {}) {
-	        return new ReplayMark(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.from = source["from"];
-	        this.values = this.convertValues(source["values"], ReplayValue);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
 	}
 	export class ReplayValue {
 	    field: string;
@@ -2010,6 +1992,39 @@ export namespace document {
 	        this.judged = source["judged"];
 	        this.unread = source["unread"];
 	        this.changes = this.convertValues(source["changes"], ReplayChange);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class ReplayMark {
+	    from: number;
+	    values: ReplayValue[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ReplayMark(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.from = source["from"];
+	        this.values = this.convertValues(source["values"], ReplayValue);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2172,6 +2187,7 @@ export namespace document {
 	    fallbackComplete: number[];
 	    positions: number;
 	    repeated: number;
+	    partial?: Partial;
 	
 	    static createFrom(source: any = {}) {
 	        return new Summary(source);
@@ -2200,6 +2216,7 @@ export namespace document {
 	        this.fallbackComplete = source["fallbackComplete"];
 	        this.positions = source["positions"];
 	        this.repeated = source["repeated"];
+	        this.partial = this.convertValues(source["partial"], Partial);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2225,22 +2242,6 @@ export namespace document {
 
 export namespace domain {
 	
-	export class ProgressionGoal {
-	    target: number;
-	    weeks: number;
-	    setAt: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new ProgressionGoal(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.target = source["target"];
-	        this.weeks = source["weeks"];
-	        this.setAt = source["setAt"];
-	    }
-	}
 	export class PlayerAlias {
 	    alias: string;
 	    canonical: string;
@@ -3815,6 +3816,22 @@ export namespace domain {
 	        this.game_number = source["game_number"];
 	        this.move_number = source["move_number"];
 	        this.move_id = source["move_id"];
+	    }
+	}
+	export class ProgressionGoal {
+	    target: number;
+	    weeks: number;
+	    setAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProgressionGoal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.target = source["target"];
+	        this.weeks = source["weeks"];
+	        this.setAt = source["setAt"];
 	    }
 	}
 	
@@ -8939,6 +8956,218 @@ export namespace storage {
 	        this.aliases = source["aliases"];
 	    }
 	}
+	export class CategoryPrecision {
+	    Exact: boolean;
+	    Precision: number;
+	    Doubtful: number;
+	    Judged: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryPrecision(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Exact = source["Exact"];
+	        this.Precision = source["Precision"];
+	        this.Doubtful = source["Doubtful"];
+	        this.Judged = source["Judged"];
+	    }
+	}
+	export class CategoryGroup {
+	    Key: string;
+	    Axis: string;
+	    Structure?: string;
+	    PipBand?: string;
+	    Phase?: string;
+	    Kind?: string;
+	    Theme?: string;
+	    Decisions: number;
+	    Errors: number;
+	    PR: number;
+	    Contribution: number;
+	    CI: number;
+	    BasePR?: number;
+	    Excess?: number;
+	    Precision: CategoryPrecision;
+	    Hidden: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryGroup(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Key = source["Key"];
+	        this.Axis = source["Axis"];
+	        this.Structure = source["Structure"];
+	        this.PipBand = source["PipBand"];
+	        this.Phase = source["Phase"];
+	        this.Kind = source["Kind"];
+	        this.Theme = source["Theme"];
+	        this.Decisions = source["Decisions"];
+	        this.Errors = source["Errors"];
+	        this.PR = source["PR"];
+	        this.Contribution = source["Contribution"];
+	        this.CI = source["CI"];
+	        this.BasePR = source["BasePR"];
+	        this.Excess = source["Excess"];
+	        this.Precision = this.convertValues(source["Precision"], CategoryPrecision);
+	        this.Hidden = source["Hidden"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class CategoryMatch {
+	    MatchID: number;
+	    Date: string;
+	    Decisions: number;
+	    SumErrorMP: number;
+	    PR: number;
+	    RollingPR: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryMatch(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.MatchID = source["MatchID"];
+	        this.Date = source["Date"];
+	        this.Decisions = source["Decisions"];
+	        this.SumErrorMP = source["SumErrorMP"];
+	        this.PR = source["PR"];
+	        this.RollingPR = source["RollingPR"];
+	    }
+	}
+	export class CategoryPlan {
+	    GameType: string;
+	    Errors: number;
+	    Precision: CategoryPrecision;
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.GameType = source["GameType"];
+	        this.Errors = source["Errors"];
+	        this.Precision = this.convertValues(source["Precision"], CategoryPrecision);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class CategoryTrend {
+	    SlopePerWeek: number;
+	    From: string;
+	    To: string;
+	    Matches: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryTrend(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.SlopePerWeek = source["SlopePerWeek"];
+	        this.From = source["From"];
+	        this.To = source["To"];
+	        this.Matches = source["Matches"];
+	    }
+	}
+	export class CategoryStats {
+	    NumDecisions: number;
+	    ThresholdMP: number;
+	    MinErrors: number;
+	    MinPrecision: number;
+	    PR: number;
+	    BasePR: number;
+	    BaseDecisions: number;
+	    Ratio: number;
+	    GameType: string;
+	    Groups: CategoryGroup[];
+	    Plans: CategoryPlan[];
+	    Matches: CategoryMatch[];
+	    Trend: CategoryTrend;
+	    ReferencePending: boolean;
+	    ReferenceProgress: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CategoryStats(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.NumDecisions = source["NumDecisions"];
+	        this.ThresholdMP = source["ThresholdMP"];
+	        this.MinErrors = source["MinErrors"];
+	        this.MinPrecision = source["MinPrecision"];
+	        this.PR = source["PR"];
+	        this.BasePR = source["BasePR"];
+	        this.BaseDecisions = source["BaseDecisions"];
+	        this.Ratio = source["Ratio"];
+	        this.GameType = source["GameType"];
+	        this.Groups = this.convertValues(source["Groups"], CategoryGroup);
+	        this.Plans = this.convertValues(source["Plans"], CategoryPlan);
+	        this.Matches = this.convertValues(source["Matches"], CategoryMatch);
+	        this.Trend = this.convertValues(source["Trend"], CategoryTrend);
+	        this.ReferencePending = source["ReferencePending"];
+	        this.ReferenceProgress = source["ReferenceProgress"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class CollectionCopyResult {
 	    id: number;
 	    copied: number;

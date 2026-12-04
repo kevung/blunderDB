@@ -86,6 +86,31 @@ Mêmes options de filtre que ``stats recurring``, plus :
    ./blunderdb stats plan --db base.db --player "Alice" --quiz --format json
    ./blunderdb stats plan --db base.db --family 2 --queue
 
+**stats categories** — Les catégories mesurables du filtre, comme la carte du
+tableau de bord (voir :ref:`categories_mesurables`) : structure, écart de pips
+et thème de chaque erreur, avec la précision du thème et l'écart à la base
+ramenée au niveau du joueur.
+
+.. code-block:: bash
+
+   ./blunderdb stats categories --db <fichier> [options]
+
+Mêmes options de filtre que ``stats recurring``, plus :
+
+* ``--group-by <axe>`` — ``fam`` (structure × thème, défaut), ``st``,
+  ``phase``, ``pip``, ``cell`` (structure × écart de pips) ou ``theme``.
+* ``--plan <plan>`` — Un plan de jeu : ``race``, ``bearin``, ``holding``,
+  ``mutualholding``, ``backgame`` ou ``crunch``.
+* ``--hidden`` — Liste aussi les groupes masqués.
+* ``--limit <n>`` — Nombre de groupes affichés en texte (défaut 20).
+* ``--positions <clé>`` (``--errors``) — Les identifiants des positions d'un
+  groupe, par exemple ``st:bar_self`` : ses décisions, ou ses seules erreurs.
+
+.. code-block:: bash
+
+   ./blunderdb stats categories --db base.db --player "Alice"
+   ./blunderdb stats categories --db base.db --player "Alice" --group-by cell --format json
+
 **stats effect** — L'avant/après de chaque famille étudiée, comme la carte
 *Avant/après l'étude* du tableau de bord (voir :ref:`avant_apres_etude`) : la
 date de la première action d'étude sur l'une de ses positions, le taux de perte

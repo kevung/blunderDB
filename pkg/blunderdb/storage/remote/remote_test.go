@@ -198,6 +198,7 @@ var covered = map[string]bool{
 	"Stats/AnalysisEngines":                                  true,
 	"Stats/MatchTextValues":                                  true,
 	"Stats/BreakdownPositions":                               true,
+	"Stats/Categories":                                       true,
 	"Stats/BreakdownPositions/decision_type":                 true,
 	"Stats/BreakdownPositions/no_filter":                     true,
 	"Stats/BreakdownPositions/other_decision":                true,

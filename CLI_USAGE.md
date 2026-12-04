@@ -5572,6 +5572,52 @@ Examples:
   blunderdb stats breakdown --db database.db --format json
 ```
 
+### `blunderdb stats categories`
+
+```
+Usage: blunderdb stats categories --db <file> [options]
+
+Place the filter's decisions by criteria read on the board: the structure
+(opening, a checker on the bar, anchors held x suffered, race, bear-off) and
+the pip gap, crossed with the theme of each error. A theme shows its measured
+precision; a group is hidden below 85% precision or 5 errors.
+Excess compares the group to the library's PR there, scaled to the player's
+level, in PR points of the player's total.
+
+Options:
+  -db string
+    	Path to the database file (required)
+  -decision-type string
+    	Decision type: all, checker, or cube (default "all")
+  -errors
+    	With --positions: the group's errors only, not every decision it is counted over
+  -format string
+    	Output format: text or json (default "text")
+  -from string
+    	Start date filter YYYY-MM-DD
+  -group-by string
+    	Groups listed: fam (structure x theme), st, phase, pip, cell (structure x pips) or theme (default "fam")
+  -hidden
+    	Also list the groups hidden by default (theme precision or errors too low)
+  -limit int
+    	Maximum number of groups shown (text only; 0 = all) (default 20)
+  -plan string
+    	Only this plan of play: race, bearin, holding, mutualholding, backgame or crunch
+  -player string
+    	Only this player's decisions
+  -positions string
+    	Print the position ids of this group key (e.g. "fam:h1s0|checker:blots") instead
+  -to string
+    	End date filter YYYY-MM-DD
+  -tournament string
+    	Filter by tournament IDs, comma-separated
+
+Examples:
+  blunderdb stats categories --db database.db --player "Alice"
+  blunderdb stats categories --db database.db --player "Alice" --group-by cell --format json
+  blunderdb stats categories --db database.db --player "Alice" --positions "st:bar_self" --errors
+```
+
 ### `blunderdb stats contrast`
 
 ```

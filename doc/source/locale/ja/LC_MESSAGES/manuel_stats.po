@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:04+0100\n"
+"POT-Creation-Date: 2026-12-04 16:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -663,10 +663,125 @@ msgstr ""
 "です（:ref:`cli_stats` を参照）。"
 
 #: ../../source/manuel_stats.rst:331
+msgid "Catégories mesurables"
+msgstr "測定可能なカテゴリ"
+
+#: ../../source/manuel_stats.rst:333
+msgid ""
+"La carte **Catégories mesurables** classe vos décisions par des critères "
+"lus sur le plateau, chacun affiché en étiquette, puis par le thème de "
+"chaque erreur. Elle répond à « dans quel genre de position est-ce que je "
+"perds, par rapport à mon propre niveau ? »."
+msgstr ""
+"**測定可能なカテゴリ**\\ "
+"カードは、盤面から読み取れる基準で判断を分類し、各基準をラベルとして表示します。その後、各エラーのテーマで分類します。「自分の水準と比べて、どんなポジションで失点しているか」に答えます。"
+
+#: ../../source/manuel_stats.rst:338
+msgid ""
+"La **structure** est une partition, testée dans cet ordre : ouverture, "
+"course, sortie, vous sur la barre, l'adversaire sur la barre, puis les "
+"ancres que vous tenez dans le jan adverse (0, 1, 2 ou plus) croisées avec"
+" celles que vous subissez dans le vôtre (0, 1 ou plus)."
+msgstr ""
+"**構造**\\ "
+"は区分であり、次の順に判定します：オープニング、レース、ベアオフ、自分がバー、相手がバー、続いて、相手のホームボードで保持するアンカー（0、1、2"
+" 以上）と、自分のホームボードで受けるアンカー（0、1 以上）の組み合わせ。"
+
+#: ../../source/manuel_stats.rst:342
+msgid ""
+"L'**écart de pips** est compté en pips absolus : avance de 20 ou plus, "
+"avance de 6 à 19, écart de ±5, retard de 6 à 19, retard de 20 ou plus."
+msgstr "**ピップ差**\\ は絶対ピップで数えます：20 以上のリード、6〜19 のリード、±5 の差、6〜19 のビハインド、20 以上のビハインド。"
+
+#: ../../source/manuel_stats.rst:344
+msgid ""
+"Le **thème** d'une erreur est celui des erreurs récurrentes ; une erreur "
+"sans thème reste une ligne nommée par sa seule structure."
+msgstr "エラーの\\ **テーマ**\\ は、繰り返すエラーのテーマです。テーマのないエラーは、構造のみで名付けた行として残ります。"
+
+#: ../../source/manuel_stats.rst:347
+#, no-python-format
+msgid ""
+"Chaque étiquette porte un badge de **précision** : « exact » pour un "
+"critère lu sur le plateau, sinon la part de positions jugées que la règle"
+" nomme bien ; le survol donne la part de douteux, comptés justes. Une "
+"ligne est masquée quand son thème est juste moins de 85 % du temps ou "
+"qu'elle compte moins de 5 erreurs ; « N masquées » les montre en grisé."
+msgstr ""
+"各ラベルには\\ **精度**\\ "
+"バッジが付きます：盤面から読み取った基準は「正確」、それ以外は、ルールが正しく名付けた判定済みポジションの割合です。ホバーすると、正解として数えた疑わしいものの割合が表示されます。テーマの正答率が"
+" 85 % 未満、またはエラーが 5 件未満の行は非表示になり、「N件非表示」でグレー表示されます。"
+
+#: ../../source/manuel_stats.rst:353
+msgid ""
+"Le bouton **Grouper par** choisit les lignes : structure × thème (par "
+"défaut), structure, phase, écart de pips ou thème. Les puces **Plan de "
+"jeu** restreignent la carte à un plan nommé, avec sa précision. Chaque "
+"ligne donne :"
+msgstr ""
+"**グループ化**\\ ボタンで行を選びます：構造 × テーマ（既定）、構造、フェーズ、ピップ差、テーマ。**ゲームプラン**\\ "
+"チップは、カードを名前付きのプランとその精度に絞り込みます。各行には次が表示されます："
+
+#: ../../source/manuel_stats.rst:357
+msgid ""
+"ses **erreurs** et ses **décisions**, deux nombres qui ouvrent leurs "
+"positions ;"
+msgstr "**エラー**\\ と\\ **判断**\\ の数。どちらもクリックでそのポジションを開きます。"
+
+#: ../../source/manuel_stats.rst:359
+msgid ""
+"le **PR de la catégorie** (ses erreurs sur les décisions de sa structure)"
+" et celui de la base au même endroit ;"
+msgstr "**カテゴリのPR**\\ （その構造の判断数に対するエラー）と、同じ箇所のデータベースのPR。"
+
+#: ../../source/manuel_stats.rst:361
+msgid ""
+"le **PR en jeu** : la part de votre PR total qui s'y perd, avec son "
+"intervalle à 95 % ; ces parts s'additionnent jusqu'à votre PR ;"
+msgstr "**寄与PR**：そこで失う、全体PRに占める割合と 95 % 区間。これらの割合の合計があなたのPRになります。"
+
+#: ../../source/manuel_stats.rst:363
+msgid ""
+"l'**écart** : votre PR de la catégorie moins celui de la base multiplié "
+"par votre PR sur celui de la base, ramené en points de votre PR total. Un"
+" écart positif est une faiblesse relative, même quand vous jouez mieux "
+"que la base partout."
+msgstr "**超過**：カテゴリのPRから、データベースのPRにあなたのPR対データベースPRの比を掛けた値を引いたもので、全体PRのポイントに換算します。超過が正なら、すべてでデータベースより上手く打っていても、相対的な弱点です。"
+
+#: ../../source/manuel_stats.rst:368
+msgid ""
+"La carte **Objectif** au-dessus reprend la cible et l'échéance de "
+"l'onglet Progression : PR glissant sur vos 10 derniers matchs, tendance "
+"des 30 derniers en PR par semaine, projection à l'échéance et ligne de "
+"cible. Cocher **Viser** sur une ligne d'écart positif remplit la jauge de"
+" l'écart à combler."
+msgstr ""
+"上の\\ **目標**\\ カードは、Progression タブの目標と期限を引き継ぎます：直近 10 マッチの移動PR、直近 30 "
+"マッチの週あたりPRの傾向、期限時点の予測、目標線。超過が正の行で\\ **狙う**\\ をオンにすると、埋めるべき差がゲージに表示されます。"
+
+#: ../../source/manuel_stats.rst:373
+msgid ""
+"L'onglet **Ventilations** montre les mêmes décisions en matrice structure"
+" × écart de pips, colorée par l'écart, le PR en jeu ou le PR de la case."
+msgstr "**内訳**\\ タブは、同じ判断を構造 × ピップ差のマトリクスで表示し、超過、寄与PR、またはセルのPRで色分けします。"
+
+#: ../../source/manuel_stats.rst:376
+msgid ""
+"La référence de la base se calcule une fois sur toutes ses décisions, en "
+"fond : le panneau montre déjà les lignes du joueur, avec une barre de "
+"progression, et la commande ``stats categories`` l'attend. Elle se garde "
+"ensuite dans la base comme un cache dérivé, jamais exporté ; elle se "
+"recalcule après un import."
+msgstr ""
+"データベースの基準は、すべての判断に対してバックグラウンドで一度だけ計算されます。その間もパネルにはプレイヤーの行が進捗バーとともに表示され、\\"
+" ``stats categories``\\ "
+"コマンドは計算の完了を待ちます。その後、基準は派生キャッシュとしてデータベースに保存され、エクスポートされることはありません。インポートの後に再計算されます。"
+
+#: ../../source/manuel_stats.rst:384
 msgid "Avant/après l'étude"
 msgstr "学習の前後"
 
-#: ../../source/manuel_stats.rst:333
+#: ../../source/manuel_stats.rst:386
 msgid ""
 "La carte **Avant/après l'étude** ferme la boucle du plan : ce que vous "
 "avez travaillé coûte-t-il moins en match réel ? Sans elle, l'étude se "
@@ -677,7 +792,7 @@ msgstr ""
 "**学習の前後**\\ "
 "カードはプランの輪を閉じます。取り組んだことは、実戦のマッチで損失を減らしたでしょうか。このカードがなければ学習は印象で判断されます。あるなら、作業をしても動かないファミリーは方法を変えるべきだと教え、改善したファミリーはプランの席を譲れます。"
 
-#: ../../source/manuel_stats.rst:339
+#: ../../source/manuel_stats.rst:392
 msgid ""
 "Une famille (celle du plan) est **étudiée** à la date de la première "
 "action d'étude sur l'une de ses positions : la marque « étudiée » de la "
@@ -688,7 +803,7 @@ msgstr ""
 "になります。学習キューの「学習済み」マーク、Anki "
 "の復習、クイズの回答がそれにあたります。カードを作ることや、ポジションをコレクションに入れることは含まれません。"
 
-#: ../../source/manuel_stats.rst:343
+#: ../../source/manuel_stats.rst:396
 msgid ""
 "Pour chaque famille étudiée, la carte compare deux **fenêtres** : les "
 "matchs joués avant ce jour et ceux joués après (le jour même est écarté)."
@@ -701,7 +816,7 @@ msgstr ""
 "は、ファミリーの誤りで失われた MWC を、同じプランと同じ種類のすべての判断に対する割合で表したもので、100 判断あたりの MWC "
 "ポイントで示されます。"
 
-#: ../../source/manuel_stats.rst:348
+#: ../../source/manuel_stats.rst:401
 msgid ""
 "Le **gain** est le taux d'avant moins celui d'après, avec son intervalle "
 "à 95 %. Le verdict n'est « en progrès » (ou « en recul ») que si chaque "
@@ -712,14 +827,14 @@ msgstr ""
 "区間が付きます。判定が「改善」（または「悪化」）になるのは、各ウィンドウが少なくとも **30 判断**\\ "
 "を含み、区間がゼロを含まない場合だけです。それ以外は「判定不能」または「判断数不足」のままです。"
 
-#: ../../source/manuel_stats.rst:353
+#: ../../source/manuel_stats.rst:406
 msgid ""
 "À côté de chaque fenêtre, la colonne **Positions** compte les positions "
 "distinctes de ses décisions et les ouvre d'un clic ; le nombre entre "
 "parenthèses reste celui des décisions, dénominateur du taux."
 msgstr "各期間の横の **局面** 列は、その決定の異なる局面を数え、クリックで開きます。括弧内の数は引き続き決定数で、率の分母です。"
 
-#: ../../source/manuel_stats.rst:357
+#: ../../source/manuel_stats.rst:410
 msgid ""
 "C'est un changement, pas un effet : une famille est étudiée parce qu'elle"
 " coûtait, et une part du gain est une régression vers la moyenne ; rien "
@@ -729,11 +844,11 @@ msgstr ""
 "これは変化であって効果ではありません。ファミリーは損失が大きかったから学習されるのであり、ゲインの一部は平均への回帰です。対戦相手、フォーマット、サイコロは何も統制されていません。コマンドラインでは"
 " ``blunderdb stats effect`` です（\\ :ref:`cli_stats` を参照）。"
 
-#: ../../source/manuel_stats.rst:365
+#: ../../source/manuel_stats.rst:418
 msgid "Biais signés"
 msgstr "符号付きバイアス"
 
-#: ../../source/manuel_stats.rst:367
+#: ../../source/manuel_stats.rst:420
 msgid ""
 "La carte **Biais signés** dit dans quel sens vous vous trompez, pas "
 "seulement combien. « Vous prenez trop » se corrige mieux qu'un PR : la "
@@ -746,7 +861,7 @@ msgstr ""
 "よりも直しやすいものです。見直すべきルールが名指しされるからです。各バイアスは、一方向の誤り判断の割合から、もう一方向の誤り判断の割合を引いたもので、95"
 " % 区間が付きます。傾向が名指しされるのは、\\ **20 判断**\\ 以上で、区間がゼロを含まない場合だけです。"
 
-#: ../../source/manuel_stats.rst:373
+#: ../../source/manuel_stats.rst:426
 msgid ""
 "**Prise / refus** — sur les réponses au videau : prises fautives (le bot "
 "refuse) moins refus fautifs (le bot prend). C'est exactement votre taux "
@@ -755,7 +870,7 @@ msgstr ""
 "**テイク／パス** — "
 "キューブへの応答について：誤ったテイク（ボットはパス）から誤ったパス（ボットはテイク）を引いたもの。同じポジションでのあなたのテイク率からボットのテイク率を引いた値と完全に一致します。"
 
-#: ../../source/manuel_stats.rst:376
+#: ../../source/manuel_stats.rst:429
 msgid ""
 "**Doubles** — sur les décisions de doubler : doubles prématurés (le bot "
 "ne double pas, ou la position est trop bonne pour doubler) moins doubles "
@@ -768,7 +883,7 @@ msgstr ""
 " **スコア別**\\ （あなたの away、相手の away。ポストクロフォードのスコアは 1 "
 "ポイントとして数えます。フリーゲームは別枠）にも示されます。判断数が十分あるスコアが対象です。"
 
-#: ../../source/manuel_stats.rst:381
+#: ../../source/manuel_stats.rst:434
 msgid ""
 "**Blots** — sur les coups de pions avec contact : les coups qui laissent "
 "plus de blots que le meilleur coup moins ceux qui en laissent moins. Un "
@@ -781,7 +896,7 @@ msgstr ""
 "**ブロット** — "
 "接触のあるチェッカームーブについて：最善手よりブロットを多く残す手から、少なく残す手を引いたもの。手は、表記にかかわらず、残るボードで識別されます（「13/7(2)」、「8/5*/4」）。ムーブジェネレーターがなお再現できない手は除外され、除外された手の割合は表の下に示されます。バイアスはブロットの露出を重みづけせずに数えます。射程外のブロットも、露出したブロットと同じ一つとして数えられます。"
 
-#: ../../source/manuel_stats.rst:389
+#: ../../source/manuel_stats.rst:442
 msgid ""
 "À côté de chaque compte, son coût en millipoints dit si le penchant coûte"
 " ; une position jouée dans plusieurs matchs y compte avec le coup joué "
@@ -791,7 +906,7 @@ msgstr ""
 "各カウントの横に、ミリポイント単位のコストがあり、その傾向が損失につながるかどうかがわかります。複数のマッチで指された局面は、それぞれで指された手とともに数えられます。バイアスはパネルのフィルターに従います。コマンドラインでは"
 " ``blunderdb stats biases`` です（\\ :ref:`cli_stats` を参照）。"
 
-#: ../../source/manuel_stats.rst:394
+#: ../../source/manuel_stats.rst:447
 msgid ""
 "Chaque compte de décisions (toutes, d'un sens, de l'autre) est suivi "
 "d'une colonne **Positions** : les positions distinctes de ces décisions, "
@@ -801,11 +916,11 @@ msgstr ""
 "各決定数（すべて、一方向、もう一方向）の後には **局面** "
 "列が続きます。それらの決定の異なる局面で、クリックで開きます。複数のマッチで打たれた局面は、マッチごとに一つの決定として数えられますが、局面としては一つです。"
 
-#: ../../source/manuel_stats.rst:400
+#: ../../source/manuel_stats.rst:453
 msgid "PR glissant sur N dernières décisions"
 msgstr "直近 N 回の判断にわたる移動 PR"
 
-#: ../../source/manuel_stats.rst:402
+#: ../../source/manuel_stats.rst:455
 msgid ""
 "Une ligne de valeurs PR (ou MWC) calculées sur les *N* dernières "
 "décisions (N = 5, 10, 50, 100, 250, 500, 1000) permet de mesurer la "
@@ -815,15 +930,15 @@ msgstr ""
 "直近 *N* 回の判断（N = 5、10、50、100、250、500、1000）について計算された PR（または "
 "MWC）値の列により、最近の傾向を把握できます。グレー表示の値は、利用可能な判断数を超える N に対応します。"
 
-#: ../../source/manuel_stats.rst:407
+#: ../../source/manuel_stats.rst:460
 msgid "Cliquer sur une valeur charge les *N* dernières positions correspondantes."
 msgstr "値をクリックすると、対応する直近 *N* 件のポジションが読み込まれます。"
 
-#: ../../source/manuel_stats.rst:410
+#: ../../source/manuel_stats.rst:463
 msgid "Top blunders"
 msgstr "Top blunders"
 
-#: ../../source/manuel_stats.rst:412
+#: ../../source/manuel_stats.rst:465
 msgid ""
 "La liste des 10 pires erreurs (ou MWC cost), triées par magnitude "
 "décroissante. Cliquer sur une ligne charge la position concernée dans le "
@@ -832,15 +947,15 @@ msgstr ""
 "最悪のエラー（または MWC cost）上位 10 "
 "件のリストで、大きさの降順に並べられています。行をクリックすると、該当するポジションが分析パネルに読み込まれます。"
 
-#: ../../source/manuel_stats.rst:416
+#: ../../source/manuel_stats.rst:469
 msgid "Onglet Progression"
 msgstr "Progression タブ"
 
-#: ../../source/manuel_stats.rst:418
+#: ../../source/manuel_stats.rst:471
 msgid "L'onglet **Progression** présente l'évolution du niveau dans le temps."
 msgstr "**Progression** タブは、時間の経過に伴うレベルの推移を示します。"
 
-#: ../../source/manuel_stats.rst:420
+#: ../../source/manuel_stats.rst:473
 msgid ""
 "En tête de l'onglet, un **objectif** : « PR < 5 d'ici douze semaines ». "
 "Une cible, une échéance, et une tendance qui dit où l'on va — rien de "
@@ -850,7 +965,7 @@ msgstr ""
 "タブの先頭に\\ **目標**\\ があります。「12 週間で PR < "
 "5」。目標、期限、そしてどこへ向かっているかを告げる傾向。それだけです。採点したり、褒めたり、催促したりし始める目標は、別の機能であってこれではありません。"
 
-#: ../../source/manuel_stats.rst:425
+#: ../../source/manuel_stats.rst:478
 msgid ""
 "Le bouton **Proposer** suggère une cible à partir du niveau actuel : la "
 "borne basse de la bande où vous êtes, c'est-à-dire l'entrée dans la bande"
@@ -860,7 +975,7 @@ msgstr ""
 "**候補**\\ "
 "ボタンは、現在の水準から目標を提案します。いまいる帯の下限、つまり次の帯への入り口です。「少し良く」では何にも根ざしませんが、段位を提案すれば意味があります。中級から上級に上がることは、目に見えるし語れます。"
 
-#: ../../source/manuel_stats.rst:430
+#: ../../source/manuel_stats.rst:483
 msgid ""
 "La **tendance** est un ajustement par les moindres carrés sur le PR de "
 "vos matchs, projeté à l'échéance. Elle refuse de se prononcer sous trois "
@@ -871,7 +986,7 @@ msgstr ""
 "**傾向**\\ は、あなたのマッチの PR に最小二乗法をあてはめ、期限まで延ばしたものです。3 マッチ未満では何も言いません。2 "
 "点の間に直線を引くのは、支えられない主張だからです。そして文言は毎回そう述べます——\\ *傾向は予測ではありません*\\ 。"
 
-#: ../../source/manuel_stats.rst:436
+#: ../../source/manuel_stats.rst:489
 msgid ""
 "L'objectif est enregistré dans les **métadonnées de la base**, pas dans "
 "la configuration : il porte sur cette bibliothèque-là, et suit donc le "
@@ -883,11 +998,11 @@ msgstr ""
 "に保存されます。そのライブラリについての事柄なので、マシンではなくファイルに従います。スキーマの変更はありません。``metadata`` "
 "はすでにキーと値の表で、``blunderdb info`` からもデーモンからも読めます。"
 
-#: ../../source/manuel_stats.rst:442
+#: ../../source/manuel_stats.rst:495
 msgid "Courbe par tournoi"
 msgstr "トーナメントごとの曲線"
 
-#: ../../source/manuel_stats.rst:444
+#: ../../source/manuel_stats.rst:497
 msgid ""
 "Un graphique en ligne affiche le PR (ou MWC) de chaque tournoi : un point"
 " par tournoi, étiqueté de son nom, dans l'ordre chronologique de sa date "
@@ -897,27 +1012,27 @@ msgstr ""
 "折れ線グラフは各トーナメントの PR（または MWC）を表示します。トーナメントごとに 1 "
 "点、名前をラベルとし、日付（なければ最も古いマッチの日付）の時系列順に並びます（Y 軸：指標の値）。色の帯がレベルのしきい値を示します。"
 
-#: ../../source/manuel_stats.rst:449
+#: ../../source/manuel_stats.rst:502
 msgid ""
 "Cliquer sur un point du graphique ouvre un menu contextuel avec deux "
 "options :"
 msgstr "グラフ上の点をクリックすると、2 つのオプションを持つコンテキストメニューが開きます："
 
-#: ../../source/manuel_stats.rst:451
+#: ../../source/manuel_stats.rst:504
 msgid "**Ouvrir le tournoi** — ouvre le tournoi dans le panneau Tournois."
 msgstr "**トーナメントを開く** — トーナメントパネルでトーナメントを開きます。"
 
-#: ../../source/manuel_stats.rst:452
+#: ../../source/manuel_stats.rst:505
 msgid ""
 "**Ouvrir les positions** — charge toutes les positions du tournoi dans le"
 " panneau d'analyse."
 msgstr "**ポジションを開く** — トーナメントのすべてのポジションを分析パネルに読み込みます。"
 
-#: ../../source/manuel_stats.rst:456
+#: ../../source/manuel_stats.rst:509
 msgid "Scatter plot par match"
 msgstr "マッチごとの散布図"
 
-#: ../../source/manuel_stats.rst:458
+#: ../../source/manuel_stats.rst:511
 msgid ""
 "Un nuage de points représente chaque match (axe X : date, axe Y : PR ou "
 "MWC). La taille du point est proportionnelle au nombre de décisions dans "
@@ -926,41 +1041,41 @@ msgstr ""
 "散布図は各マッチを表します（X 軸：日付、Y 軸：PR または "
 "MWC）。点の大きさはマッチ内の判断の数に比例します。日付のないマッチは表示されません。"
 
-#: ../../source/manuel_stats.rst:462
+#: ../../source/manuel_stats.rst:515
 msgid "Cliquer sur un point ouvre un menu contextuel :"
 msgstr "点をクリックするとコンテキストメニューが開きます："
 
-#: ../../source/manuel_stats.rst:464
+#: ../../source/manuel_stats.rst:517
 msgid "**Ouvrir le match** — ouvre le match dans le panneau des matchs."
 msgstr "**対局を開く** — マッチパネルでマッチを開きます。"
 
-#: ../../source/manuel_stats.rst:465
+#: ../../source/manuel_stats.rst:518
 msgid ""
 "**Ouvrir les positions** — charge toutes les positions du match dans le "
 "panneau d'analyse."
 msgstr "**ポジションを開く** — マッチのすべてのポジションを分析パネルに読み込みます。"
 
-#: ../../source/manuel_stats.rst:469
+#: ../../source/manuel_stats.rst:522
 msgid "Onglet Erreurs"
 msgstr "Erreurs タブ"
 
-#: ../../source/manuel_stats.rst:471
+#: ../../source/manuel_stats.rst:524
 msgid "L'onglet **Erreurs** décompose les sources d'erreurs."
 msgstr "**Erreurs** タブはエラーの原因を分解して示します。"
 
-#: ../../source/manuel_stats.rst:473
+#: ../../source/manuel_stats.rst:526
 msgid "Onglet Erreurs du panneau Stats"
 msgstr "Stats パネルの Errors タブ"
 
-#: ../../source/manuel_stats.rst:477
+#: ../../source/manuel_stats.rst:530
 msgid "L'onglet Erreurs : répartition du PR par action de videau."
 msgstr "Errors タブ：キューブアクション別の PR 内訳。"
 
-#: ../../source/manuel_stats.rst:480
+#: ../../source/manuel_stats.rst:533
 msgid "Erreurs récurrentes"
 msgstr "繰り返されるミス"
 
-#: ../../source/manuel_stats.rst:482
+#: ../../source/manuel_stats.rst:535
 msgid ""
 "En tête de l'onglet, un tableau regroupe les erreurs du filtre courant — "
 "donc celles d'un seul joueur quand un joueur est filtré — par **plan de "
@@ -972,19 +1087,19 @@ msgstr ""
 "**テーマ**\\ "
 "ごとにまとめ、コストの大きい順に並べます。「どこで最も失っているか」に答える表で、たとえば「ホールド・ブロットが多すぎる」のように表示されます。"
 
-#: ../../source/manuel_stats.rst:487
+#: ../../source/manuel_stats.rst:540
 msgid ""
 "Une **erreur** est une décision comptée dont le coût atteint le seuil "
 "*Erreur* de la bibliothèque."
 msgstr "\\ **ミス**\\ とは、コストがライブラリの「ミス」しきい値に達した、カウント対象の判断です。"
 
-#: ../../source/manuel_stats.rst:489
+#: ../../source/manuel_stats.rst:542
 msgid ""
 "Le **plan de jeu** est celui du joueur au trait, tel que l'onglet "
 "Ventilations le présente."
 msgstr "\\ **プラン**\\ は手番のプレイヤーのもので、内訳タブが示すものと同じです。"
 
-#: ../../source/manuel_stats.rst:491
+#: ../../source/manuel_stats.rst:544
 msgid ""
 "Le **thème** d'un coup de pions est celui que nomment les règles de la "
 "phrase d'explication du :ref:`panneau Analyse <panneau_analyse>` : gammon"
@@ -996,7 +1111,7 @@ msgstr ""
 "チェッカープレイの\\ **テーマ**\\ は、\\ :ref:`分析パネル <panneau_analyse>`\\ "
 "の説明文のルールが挙げるものです。ギャモン過小評価、ブロットが多すぎる、ポイント未形成、消極的すぎる、のいずれかです。キューブ判断のテーマはミスの向きで、後述のキューブミスの方向と同じです。ダブル見逃し、早すぎるダブル、誤ったパス、誤ったテイクがあります。"
 
-#: ../../source/manuel_stats.rst:497
+#: ../../source/manuel_stats.rst:550
 msgid ""
 "Une erreur qu'aucune règle ne nomme avec assurance n'est pas devinée : "
 "elle sort du classement et apparaît à part, sous le tableau, en une ligne"
@@ -1009,7 +1124,7 @@ msgstr ""
 "どのルールも確信をもって名付けられないミスは、推測されません。順位から外れ、表の下にプランごとに1行で別に表示されます(「テーマ未特定:N件のミス、コストX」)。これもクリックできます。この残りは最も重いことがしばしばです。説明文が判断を下すのは60"
 " mp以上、つまり\\ *ミス*\\ のしきい値より上だけなので、他と一緒に順位付けすると、何も語らない表の先頭に立ってしまうからです。"
 
-#: ../../source/manuel_stats.rst:503
+#: ../../source/manuel_stats.rst:556
 msgid ""
 "Le **coût** est la part du PR du filtre que le groupe représente : la "
 "formule du PR appliquée aux erreurs du groupe, rapportée à toutes les "
@@ -1018,7 +1133,7 @@ msgstr ""
 "\\ **コスト**\\ は、そのグループがフィルターの PR に占める割合です。グループのミスに PR "
 "の式を適用し、カウント対象のすべての判断で割ったものです。したがって、グループのコストの合計が PR を超えることはありません。"
 
-#: ../../source/manuel_stats.rst:507
+#: ../../source/manuel_stats.rst:560
 msgid ""
 "Cliquer sur un groupe, ou sur son nombre d'erreurs, charge ses positions,"
 " de la plus coûteuse à la moins coûteuse. Le thème est recalculé à chaque"
@@ -1029,7 +1144,7 @@ msgstr ""
 "グループ、またはそのミス数をクリックすると、そのポジションがコストの大きい順に読み込まれます。テーマは表示のたびに再計算され、保存されません。プランと同様、派生したラベルであり編集できません。コマンドラインでは"
 " ``blunderdb stats recurring`` を使います（\\ :ref:`cli_stats`\\ を参照）。"
 
-#: ../../source/manuel_stats.rst:512
+#: ../../source/manuel_stats.rst:565
 msgid ""
 "Chaque ligne propose trois gestes pour passer de l'erreur à l'étude : "
 "**Quiz sur ce groupe** lance l'exercice Décision du panneau "
@@ -1046,11 +1161,11 @@ msgstr ""
 "**最悪の3グループのクイズ**\\ は、最もコストの高い3グループのポジションから20個を無作為に引きます。コマンドラインでは、``stats "
 "recurring --quiz`` がこれらのポジションを引き、``--deck`` がデッキを作成します。"
 
-#: ../../source/manuel_stats.rst:522
+#: ../../source/manuel_stats.rst:575
 msgid "Répartition par action de videau"
 msgstr "キューブのアクションごとの内訳"
 
-#: ../../source/manuel_stats.rst:524
+#: ../../source/manuel_stats.rst:577
 msgid ""
 "Un diagramme en barres affiche le PR (ou MWC) pour chaque type de "
 "décision de videau : *NoDouble*, *DoubleTake*, *DoublePass*, *TooGood*. "
@@ -1060,13 +1175,13 @@ msgstr ""
 "棒グラフが各種のキューブの判断について PR（または MWC）を表示します：\\ *NoDouble*\\ 、\\ *DoubleTake*\\ "
 "、\\ *DoublePass*\\ 、\\ *TooGood*\\ 。各バーはツールチップで判断数とブランダー率も示します。"
 
-#: ../../source/manuel_stats.rst:528
+#: ../../source/manuel_stats.rst:581
 msgid ""
 "Cliquer sur une barre charge les positions correspondant à cette action "
 "de videau, **uniquement celles avec une erreur** (drill-down)."
 msgstr "バーをクリックすると、そのキューブのアクションに対応するポジションのうち **エラーがあるものだけ** が読み込まれます（ドリルダウン）。"
 
-#: ../../source/manuel_stats.rst:531
+#: ../../source/manuel_stats.rst:584
 msgid ""
 "Une position est *TooGood* quand ne pas doubler vaut plus qu'encaisser, "
 "quel que soit le programme qui l'a analysée. Dans une base importée par "
@@ -1080,23 +1195,23 @@ msgstr ""
 "に残ります。再計算はメンテナンスの\\ *解析列*\\ 行、または\\ ``blunderdb repair``\\ "
 "で行われ、データベースを開くだけでは行われません。"
 
-#: ../../source/manuel_stats.rst:538
+#: ../../source/manuel_stats.rst:591
 msgid "Direction des erreurs de videau"
 msgstr "キューブエラーの方向"
 
-#: ../../source/manuel_stats.rst:540
+#: ../../source/manuel_stats.rst:593
 msgid ""
 "La répartition ci-dessus indique *combien* coûtent les décisions de "
 "videau ; ce tableau indique dans *quel sens* elles se trompent."
 msgstr "上の内訳はキューブの判断が\\ *どれだけ*\\ 損をしたかを示します。この表は\\ *どの方向*\\ に誤ったかを示します。"
 
-#: ../../source/manuel_stats.rst:543
+#: ../../source/manuel_stats.rst:596
 msgid ""
 "Une position de videau porte deux décisions prises par deux joueurs "
 "différents, présentées ici en deux lignes :"
 msgstr "キューブ局面には、別々のプレイヤーが下す2つの判断があり、ここでは2行に分けて示します。"
 
-#: ../../source/manuel_stats.rst:546
+#: ../../source/manuel_stats.rst:599
 msgid ""
 "**Offrir** — le joueur qui tient le videau double ou ne double pas. Ses "
 "erreurs sont les **doubles manqués** (il fallait doubler) et les "
@@ -1105,7 +1220,7 @@ msgstr ""
 "**提示**\\ — キューブを持つ側がダブルするか、しないか。その誤りは\\ **見送ったダブル**\\ （ダブルすべきだった）と\\ "
 "**早すぎたダブル**\\ （すべきでなかった）です。"
 
-#: ../../source/manuel_stats.rst:550
+#: ../../source/manuel_stats.rst:603
 msgid ""
 "**Répondre** — le joueur à qui le videau est offert prend ou passe. Ses "
 "erreurs sont les **passes à tort** (une prise correcte a été passée) et "
@@ -1114,32 +1229,32 @@ msgstr ""
 "**応答**\\ — キューブを差し出された側がテイクするかパスするか。その誤りは\\ **誤ったパス**\\ "
 "（正しくはテイクだったのにパスした）と\\ **誤ったテイク**\\ （正しくはパスだったのにテイクした）です。"
 
-#: ../../source/manuel_stats.rst:554
+#: ../../source/manuel_stats.rst:607
 msgid ""
 "Les deux lignes restent séparées à dessein : un joueur peut parfaitement "
 "doubler tard *et* prendre large, et un indicateur unique appellerait cela"
 " « équilibré » en perdant les deux moitiés de l'information."
 msgstr "2行を分けているのは意図的です。同じ人が遅めにダブルし、かつ緩めにテイクすることは十分にありえます。単一の指標ではそれを「バランスが取れている」と呼び、情報の両半分を失ってしまいます。"
 
-#: ../../source/manuel_stats.rst:558
+#: ../../source/manuel_stats.rst:611
 msgid ""
 "Chaque case affiche le nombre de décisions ; l'infobulle donne l'équité "
 "perdue cumulée. Cliquer sur une case charge les positions "
 "correspondantes. Une case à zéro n'est pas cliquable."
 msgstr "各セルには判断の件数が表示され、ツールチップには失ったエクイティの累計が出ます。セルをクリックすると該当する局面が読み込まれます。ゼロのセルはクリックできません。"
 
-#: ../../source/manuel_stats.rst:563
+#: ../../source/manuel_stats.rst:616
 msgid ""
 "Ce tableau compte des décisions, il ne porte pas de jugement. À partir de"
 " quel écart une tendance mérite d'être nommée dépend de l'effectif et "
 "d'un point de référence, qui ne sont pas des données du moteur."
 msgstr "この表は判断を数えるだけで、評価は下しません。どれだけの偏りから傾向と呼ぶに値するかは、母数と基準点しだいであり、そのどちらもエンジンの持つデータではありません。"
 
-#: ../../source/manuel_stats.rst:568
+#: ../../source/manuel_stats.rst:621
 msgid "Répartition Checker / Cube"
 msgstr "Checker / Cube の内訳"
 
-#: ../../source/manuel_stats.rst:570
+#: ../../source/manuel_stats.rst:623
 msgid ""
 "Un diagramme comparatif place côte à côte le PR des coups joués et des "
 "décisions de videau. Cliquer sur une barre charge les positions du sous-"
@@ -1148,11 +1263,11 @@ msgstr ""
 "比較図が、プレイした手の PR とキューブの判断の PR "
 "を並べて表示します。バーをクリックすると、エラーがある部分集合のポジションが読み込まれます。"
 
-#: ../../source/manuel_stats.rst:575
+#: ../../source/manuel_stats.rst:628
 msgid "Histogramme des magnitudes d'erreur"
 msgstr "エラーの大きさのヒストグラム"
 
-#: ../../source/manuel_stats.rst:577
+#: ../../source/manuel_stats.rst:630
 msgid ""
 "Un histogramme distribue les erreurs selon leur magnitude en millipoints "
 "(mpt, tranches : 0–5, 5–10, 10–25, 25–50, 50–100, ≥ 100). Cliquer sur une"
@@ -1161,11 +1276,11 @@ msgstr ""
 "ヒストグラムが、ミリポイント（mpt）で表した大きさに従ってエラーを分布させます（区分：0–5、5–10、10–25、25–50、50–100、≥"
 " 100）。バーをクリックすると、その区分のポジションが読み込まれます。"
 
-#: ../../source/manuel_stats.rst:584
+#: ../../source/manuel_stats.rst:637
 msgid "Entraînement dans le temps"
 msgstr "時間経過でのトレーニング"
 
-#: ../../source/manuel_stats.rst:586
+#: ../../source/manuel_stats.rst:639
 msgid ""
 "L'onglet **Entraînement** met côte à côte, sur les mêmes fenêtres "
 "calendaires — la **semaine** ou le **mois**, au choix — trois séries qui "
@@ -1174,7 +1289,7 @@ msgstr ""
 "**トレーニング** タブは、同じ暦のウィンドウ(**週** または "
 "**月**、選択可)の上に、進歩を三つの方法で測る三つの系列を並べて表示します。"
 
-#: ../../source/manuel_stats.rst:590
+#: ../../source/manuel_stats.rst:643
 msgid ""
 "le **PR du quiz** : celui des sessions de l'exercice Décision du panneau "
 "Entraînement, pondéré par le nombre de décisions jugées. Il est calculé "
@@ -1183,19 +1298,19 @@ msgstr ""
 "**クイズの PR**:トレーニングパネルの判断練習のセッションの PR で、判定した判断の数で重み付けされます。実際の PR "
 "と同じ尺度で計算されるため、比較できます。"
 
-#: ../../source/manuel_stats.rst:593
+#: ../../source/manuel_stats.rst:646
 msgid ""
 "le **PR des matchs** du filtre courant, pondéré par le nombre de "
 "décisions ;"
 msgstr "現在のフィルタの **マッチの PR**\\ (判断の数で重み付け)。"
 
-#: ../../source/manuel_stats.rst:594
+#: ../../source/manuel_stats.rst:647
 msgid ""
 "la **rétention Anki** : la part des révisions de cartes déjà apprises "
 "notées *Difficile* ou mieux, lue sur l'axe de droite (en %)."
 msgstr "**Anki の定着率**:すでに学習済みのカードの復習のうち、*難しい* 以上と評価されたものの割合で、右軸(%)で読みます。"
 
-#: ../../source/manuel_stats.rst:597
+#: ../../source/manuel_stats.rst:650
 msgid ""
 "Sous le graphique, le **PR du quiz par plan de jeu** range les décisions "
 "du quiz tirées de positions de la bibliothèque, les pires plans d'abord, "
@@ -1204,7 +1319,7 @@ msgstr ""
 "グラフの下の\\ **プレイプラン別のクイズPR**\\ "
 "は、ライブラリの局面から出題されたクイズの判断を、悪いプランから順に並べ、そのプランを最後にプレイしたウィンドウのPRとともに示します。"
 
-#: ../../source/manuel_stats.rst:601
+#: ../../source/manuel_stats.rst:654
 msgid ""
 "Entre parenthèses, le nombre de décisions ou de révisions derrière chaque"
 " valeur : une fenêtre sans échantillon n'a pas de valeur — un tiret, pas "
@@ -1220,11 +1335,11 @@ msgstr ""
 "のジャーナルはあなた自身のもので、プレイヤーを持ちません。追加で記録されるものはなく、三つの系列は既存のジャーナルから読み直されます。コマンドラインでは"
 " ``blunderdb stats training`` を使います（\\ :ref:`cli_stats`\\ を参照）。"
 
-#: ../../source/manuel_stats.rst:609
+#: ../../source/manuel_stats.rst:662
 msgid "Onglet Ventilations"
 msgstr "内訳タブ"
 
-#: ../../source/manuel_stats.rst:611
+#: ../../source/manuel_stats.rst:664
 msgid ""
 "L'onglet **Ventilations** découpe les mêmes décisions que les chiffres "
 "globaux selon quatre axes. Aucun d'eux ne redéfinit ce qui compte comme "
@@ -1234,7 +1349,7 @@ msgstr ""
 "タブは、全体の数字が数えるのと同じ判断を四つの軸で切り分けます。どの軸も「何を判断と数えるか」を定義し直しません。それをすれば同じ名前の二つ目の "
 "PR になってしまいます。"
 
-#: ../../source/manuel_stats.rst:615
+#: ../../source/manuel_stats.rst:668
 msgid ""
 "**Par phase de partie** — ouverture, milieu de partie, course, sortie des"
 " pions. C'est ce qui répond à « mon PR en course contre mon PR en contact"
@@ -1247,7 +1362,7 @@ msgstr ""
 "PR」に答えるのがこれである。ラベルは盤面から計算される\\ （:ref:`panneau_recherche` を参照\\ "
 "）。段階が一度も計算されていないデータベースはすべてを\\ *未分類*\\ に入れ、``blunderdb repair`` がそれを埋める。"
 
-#: ../../source/manuel_stats.rst:621
+#: ../../source/manuel_stats.rst:674
 msgid ""
 "**Par plan de jeu** — course, blitz, tenue, backgame, amorce contre "
 "amorce… C'est la ventilation pour laquelle le classificateur existe : « "
@@ -1259,7 +1374,7 @@ msgstr ""
 "レース、ブリッツ、ホールディング、バックゲーム、プライム対プライム……。分類器が存在する理由そのものの内訳です。「どこで最も失っているか」を戦型ごとに示します。フェーズと同じ派生ラベルで、留保も同じ、``blunderdb"
 " repair`` が同じように埋めます。"
 
-#: ../../source/manuel_stats.rst:627
+#: ../../source/manuel_stats.rst:680
 msgid ""
 "**Par étiquette** — les ``#mot`` écrits dans les commentaires. Une "
 "position peut en porter plusieurs : **ces lignes ne s'additionnent pas au"
@@ -1269,7 +1384,7 @@ msgstr ""
 "**タグ別**\\ ——コメントに書かれた ``#語``\\ 。一つの局面が複数持つことがあり、\\ **これらの行は合計に一致しない**\\ "
 "。パネルは表の下にそう書く。タグは性質を述べるものであって、分割するものではない。"
 
-#: ../../source/manuel_stats.rst:632
+#: ../../source/manuel_stats.rst:685
 msgid ""
 "**Par score** — l'écart au but des deux camps, lu du côté du joueur au "
 "trait, donc du côté de celui qui décide. La ligne *Money* est la partie "
@@ -1280,7 +1395,7 @@ msgstr ""
 "行はマネープレイである。判断が十件未満のセルは隠さず\\ **件数を見せたまま灰色にする**\\ "
 "：読むには少なすぎるが、省略は検証可能なままである。"
 
-#: ../../source/manuel_stats.rst:637
+#: ../../source/manuel_stats.rst:690
 msgid ""
 "Les colonnes **Positions** et **Bourdes** comptent des positions "
 "distinctes, et chaque chiffre est un lien : un clic charge exactement ces"
@@ -1296,7 +1411,7 @@ msgstr ""
 "は、少なくとも一つの判断が大悪手であるポジションを数えます。複数のマッチで指されたポジション(たとえばオープニング)はここでは一度だけ数えられますが、\\"
 " **判断**\\ 列は毎回数えます。PR の分母だからです。"
 
-#: ../../source/manuel_stats.rst:644
+#: ../../source/manuel_stats.rst:697
 msgid ""
 "Chaque ligne porte son **intervalle de confiance à 95 %** (colonne *IC 95"
 " %*), qui remplace le seuil fixe de dix décisions : il dit ce que vaut un"
@@ -1324,7 +1439,7 @@ msgstr ""
 "を上回り続ける局面群は確立した弱点であり、区間が広い行はまだ学習計画の根拠になりません。ダッシュボードの全体の PR "
 "も、カードの下に同じ区間を持ちます。"
 
-#: ../../source/manuel_stats.rst:659
+#: ../../source/manuel_stats.rst:712
 msgid ""
 "Dans la ventilation par score, un score post-Crawford est lu comme 1-away"
 " : la partie Crawford et les parties post-Crawford au même score tombent "
@@ -1333,11 +1448,11 @@ msgstr ""
 "スコア別の内訳では、ポストクロフォードのスコアは 1-away "
 "として読まれます。同じスコアのクロフォードゲームとポストクロフォードのゲームは、同じセルに入ります。"
 
-#: ../../source/manuel_stats.rst:664
+#: ../../source/manuel_stats.rst:717
 msgid "Étude et jeu réel"
 msgstr "学習と実戦"
 
-#: ../../source/manuel_stats.rst:666
+#: ../../source/manuel_stats.rst:719
 msgid ""
 "La commande ``blunderdb list --type study --days 30`` met côte à côte, "
 "plan de jeu par plan de jeu, trois nombres : combien de **positions "
@@ -1347,7 +1462,7 @@ msgstr ""
 "``blunderdb list --type study --days 30`` は、戦型ごとに三つの数を並べます。その期間に復習した "
 "**異なる局面** の数、その期間の **前** の PR、その **後** の PR です。"
 
-#: ../../source/manuel_stats.rst:671
+#: ../../source/manuel_stats.rst:724
 msgid ""
 "Trois nombres, et pas un quatrième. Il n'y a **ni colonne de gain ni "
 "flèche**, parce que rien ici ne contrôle quoi que ce soit : le joueur a "
@@ -1357,7 +1472,7 @@ msgid ""
 "causalité que ces données ne portent pas. Les nombres, eux, sont exacts."
 msgstr "三つの数だけで、四つ目はありません。**増減の列も矢印もありません**。ここでは何一つ条件を揃えていないからです。相手が強くなったのかもしれず、形式を変えたのかもしれず、今月はレースを多く打っただけかもしれません。並べて読むのは読者の仕事です。効果を告げる列は、これらのデータが持たない因果を主張することになります。数そのものは正確です。"
 
-#: ../../source/manuel_stats.rst:678
+#: ../../source/manuel_stats.rst:731
 msgid ""
 "Les révisions sont comptées en **positions distinctes** : une carte revue"
 " quatre fois dans le mois est une position étudiée, et compter les "
@@ -1370,11 +1485,11 @@ msgstr ""
 "の数で数えます。ひと月に四回復習したカードは学習した局面が一つであり、繰り返しを数えれば詰め込みのひと月が網羅のひと月に見えてしまいます。一方 "
 "PR の判断はすべて数えます。どれも一度ずつ下されたからです。十未満の判断に基づく PR は ``—`` と表示され、その母数が隣に見えます。"
 
-#: ../../source/manuel_stats.rst:686
+#: ../../source/manuel_stats.rst:739
 msgid "Onglet Joueurs"
 msgstr "プレイヤータブ"
 
-#: ../../source/manuel_stats.rst:688
+#: ../../source/manuel_stats.rst:741
 msgid ""
 "Les cinq onglets précédents décrivent **un** joueur ; l'onglet "
 "**Joueurs** les compare tous. Il affiche une ligne par joueur de la base,"
@@ -1384,17 +1499,17 @@ msgstr ""
 "前の五つのタブは **一人の** プレイヤーを説明します。\\ **Players** "
 "タブはそれらすべてを比較します。データベースのプレイヤーごとに一行を表示し、特定のプレイヤーではなく大会全体を追う主催者のニーズに応えます。"
 
-#: ../../source/manuel_stats.rst:693
+#: ../../source/manuel_stats.rst:746
 msgid "Onglet Joueurs du panneau Stats"
 msgstr "Stats パネルの Players タブ"
 
-#: ../../source/manuel_stats.rst:697
+#: ../../source/manuel_stats.rst:750
 msgid ""
 "L'onglet Joueurs : une ligne par joueur, triable par n'importe quelle "
 "colonne."
 msgstr "Players タブ：プレイヤーごとに一行、どの列でも並べ替え可能。"
 
-#: ../../source/manuel_stats.rst:700
+#: ../../source/manuel_stats.rst:753
 msgid "Colonnes, dans l'ordre :"
 msgstr "列（左から順に）："
 
@@ -1493,11 +1608,11 @@ msgid ""
 " dés ont été favorables."
 msgstr "1 ロールあたりの平均の運。ミリポイント（mpt）単位の符号付きで、正なら出目に恵まれたことを意味します。"
 
-#: ../../source/manuel_stats.rst:716
+#: ../../source/manuel_stats.rst:769
 msgid "Utilisation :"
 msgstr "使い方："
 
-#: ../../source/manuel_stats.rst:718
+#: ../../source/manuel_stats.rst:771
 msgid ""
 "**Trier** — cliquez sur un en-tête de colonne. Le tableau s'ouvre trié "
 "par PR croissant, meilleur joueur en tête, et retient d'une session à "
@@ -1508,7 +1623,7 @@ msgstr ""
 "**並べ替え**\\ — 列見出しをクリックします。表は PR "
 "の昇順、つまり最良のプレイヤーを先頭にして開き、最後に選んだ並べ替えをセッションをまたいで記憶します。何も測定されていないプレイヤーは、並べ替えの向きにかかわらず最下部に留まります。データがないゆえのゼロは、完璧な成績ではないからです。"
 
-#: ../../source/manuel_stats.rst:723
+#: ../../source/manuel_stats.rst:776
 msgid ""
 "**Filtrer par colonne** — la ligne de champs sous les en-têtes filtre "
 "chaque colonne : un morceau de nom pour le texte, une borne pour les "
@@ -1526,14 +1641,14 @@ msgstr ""
 " **ランキング** は次のように読みます。PR で並べ替え、*判断数* 列を ``>=500`` で絞り込みます。Stats "
 "パネルのすべての表（内訳、コーパス、繰り返される誤り、思考時間、トレーニング、バイアス、学習の効果）は、同じ方法で並べ替えと絞り込みができます。"
 
-#: ../../source/manuel_stats.rst:733
+#: ../../source/manuel_stats.rst:786
 msgid ""
 "**Ouvrir le détail d'un joueur** — cliquez sur une ligne. Le joueur est "
 "sélectionné dans la barre de filtres et l'affichage bascule sur l'onglet "
 "Tableau de bord."
 msgstr "**プレイヤーの詳細を開く**\\ — 行をクリックします。そのプレイヤーがフィルタバーで選択され、表示は ダッシュボード タブに切り替わります。"
 
-#: ../../source/manuel_stats.rst:736
+#: ../../source/manuel_stats.rst:789
 msgid ""
 "**Ouvrir ses décisions** — le nombre de décisions ouvre leurs positions, "
 "sous les filtres du tableau. Le nombre de matchs et le bilan V–D restent "
@@ -1543,14 +1658,14 @@ msgstr ""
 "**自分の判断を開く** — "
 "判断数は、表のフィルターのもとでそのポジションを開きます。マッチ数と勝敗の成績は単なる数値のままです。分析済みの判断がないマッチも数えており、それを再現するマッチ一覧はないためです。"
 
-#: ../../source/manuel_stats.rst:740
+#: ../../source/manuel_stats.rst:793
 msgid ""
 "**Restreindre la période** — les filtres de dates, de tournois et de "
 "longueur de match s'appliquent normalement, ce qui permet de borner le "
 "tableau aux dates d'une compétition."
 msgstr "**期間を絞る**\\ — 日付、トーナメント、マッチ長のフィルタは通常どおり効くので、表を大会の開催日に限定できます。"
 
-#: ../../source/manuel_stats.rst:743
+#: ../../source/manuel_stats.rst:796
 msgid ""
 "**Comparer deux joueurs** — cochez la case de la première colonne sur "
 "deux lignes. Un bloc apparaît au-dessus du tableau et met leurs "
@@ -1561,7 +1676,7 @@ msgstr ""
 "**2人のプレイヤーを比較する** —— "
 "2つの行で、最初の列のチェックボックスをオンにします。表の上にブロックが現れ、両者の指標を向かい合わせに並べます。3人目をチェックすると、古いほうが置き換わります。チェックボックスは行を選択しません。チェックは比較、クリックは詳細です。"
 
-#: ../../source/manuel_stats.rst:747
+#: ../../source/manuel_stats.rst:800
 msgid ""
 "**Voir les positions où l'un a mieux joué** — le bouton du bloc de "
 "comparaison liste les positions que les deux joueurs ont eu à jouer et où"
@@ -1576,14 +1691,14 @@ msgstr ""
 " *これらの局面を開く*\\ はそれらを分析ビューに読み込みます。コマンドラインとサーバーも同じ一覧を返します（\\ ``stats "
 "contrast``\\ ）。"
 
-#: ../../source/manuel_stats.rst:753
+#: ../../source/manuel_stats.rst:806
 msgid ""
 "**Coups non chiffrés** — un coup qu'aucun candidat de l'analyse ne nomme "
 "n'a pas d'erreur : la liste le laisse de côté, et le bloc en donne le "
 "nombre."
 msgstr "**評価されない手** — 解析のどの候補にも含まれない手にはエラーがありません。リストはその手を除外し、ブロックがその数を示します。"
 
-#: ../../source/manuel_stats.rst:756
+#: ../../source/manuel_stats.rst:809
 msgid ""
 "Dans ce bloc, **seuls les taux reçoivent un verdict**, et le meilleur des"
 " deux est mis en gras. Trois indicateurs n'en reçoivent jamais, et il "
@@ -1603,14 +1718,14 @@ msgstr ""
 "は生のままでは比べられません——1000回の判断で12回は、100回で10回より良いのです。そこでブロックは\\ *ブランダー / 100 "
 "判断*\\ の行を加えます。こちらは比較でき、回数はその横に文脈として残ります。"
 
-#: ../../source/manuel_stats.rst:766
+#: ../../source/manuel_stats.rst:819
 msgid ""
 "Une égalité n'est pas une victoire : elle n'est mise en gras d'aucun "
 "côté. Un taux qui n'a rien derrière lui s'affiche « — » et ne départage "
 "rien."
 msgstr "同点は勝ちではありません。どちらの側も太字にはなりません。裏づけのない比率は「—」と表示され、何も決めません。"
 
-#: ../../source/manuel_stats.rst:770
+#: ../../source/manuel_stats.rst:823
 msgid ""
 "Dans cet onglet, le choix du **type de décision** est désactivé : le "
 "tableau ventile déjà les décisions de pions et de videau en colonnes "
@@ -1621,7 +1736,7 @@ msgstr ""
 "このタブでは、\\ **判断タイプ**\\ "
 "の選択は無効です。表がすでにチェッカーとキューブの判断を別々の列に分けているためです。フィルターバーのプレイヤーは有効なままです。表は常にすべてのプレイヤーを表示し、そのプレイヤーの行が強調されて画面内に移動します。"
 
-#: ../../source/manuel_stats.rst:776
+#: ../../source/manuel_stats.rst:829
 msgid ""
 "Deux vues de corpus figurent dans l'onglet **Corpus** du panneau, en "
 "ligne de commande et par l'API du démon (voir :ref:`cli_stats`) : le "
@@ -1647,7 +1762,7 @@ msgstr ""
 "欄）は、統計をそのように分析された判断に限定します。これは判断ごとに適用され、影響を受ける数字は判断から再計算されます。直接対決とウィンドウごとの"
 " PR はこれを受け付けず、有効な間は計算を拒否します。バーのほかの部分と同様に、セッションをまたいで保持されます。"
 
-#: ../../source/manuel_stats.rst:790
+#: ../../source/manuel_stats.rst:843
 msgid ""
 "Dans l'onglet Corpus, chaque ligne ouvre ce qu'elle résume. Le bilan du "
 "face-à-face ouvre ses matchs dans le panneau Matchs, qui porte alors le "
@@ -1665,7 +1780,7 @@ msgstr ""
 " パネルのポジション数は、どのタブでも、一覧を開く前にまず進行中のマッチを離れます。その後 ``m`` "
 "コマンドで、保存された手からマッチを開き直せます。"
 
-#: ../../source/manuel_stats.rst:800
+#: ../../source/manuel_stats.rst:853
 msgid ""
 "Un tiret (« — ») signale une valeur **jamais mesurée**, à ne pas "
 "confondre avec zéro. C'est notamment le cas de la colonne Chance pour "
@@ -1682,11 +1797,11 @@ msgstr ""
 "より前にインポートしたすべての対戦の「運」列がこれにあたります。当時は運が保存されておらず、後から復元する手立てもありません。元ファイルを再インポートするだけでは足りません。インポートは重複と判断し、新たに付いた学習マークだけを適用します（レポートにその数が出ます）。対戦を削除してから、あらためてインポートしてください。運を運ばない形式（BGF、Jellyfish"
 " の ``.mat``）からは決して得られません。"
 
-#: ../../source/manuel_stats.rst:810
+#: ../../source/manuel_stats.rst:863
 msgid "Règle d'agrégation"
 msgstr "集計ルール"
 
-#: ../../source/manuel_stats.rst:813
+#: ../../source/manuel_stats.rst:866
 msgid ""
 "Le PR d'un tournoi (ou d'un sous-ensemble quelconque) est calculé par la "
 "règle **somme/somme** — jamais comme moyenne des PR individuels des "
@@ -1695,11 +1810,11 @@ msgstr ""
 "トーナメント（または任意の部分集合）の PR は **合計／合計** ルールで計算されます。各マッチの個別 PR "
 "の平均としては決して計算されません。"
 
-#: ../../source/manuel_stats.rst:817
+#: ../../source/manuel_stats.rst:870
 msgid "Formule :"
 msgstr "計算式："
 
-#: ../../source/manuel_stats.rst:819
+#: ../../source/manuel_stats.rst:872
 msgid ""
 "PR_{tournoi} = 500 \\times \\frac{\\sum_{i} "
 "\\text{erreur}_i}{\\text{nombre total de décisions}}"
@@ -1707,37 +1822,37 @@ msgstr ""
 "PR_{tournoi} = 500 \\times \\frac{\\sum_{i} "
 "\\text{erreur}_i}{\\text{nombre total de décisions}}"
 
-#: ../../source/manuel_stats.rst:823
+#: ../../source/manuel_stats.rst:876
 msgid "**Exemple :** un joueur dispute deux matchs dans un tournoi —"
 msgstr "**例：** あるプレイヤーがトーナメントで 2 つのマッチを戦う —"
 
-#: ../../source/manuel_stats.rst:825
+#: ../../source/manuel_stats.rst:878
 msgid "Match A : 10 décisions, 0,100 d'équité perdue → PR = 5,0"
 msgstr "マッチ A：10 回の決定、失われたエクイティ 0,100 → PR = 5,0"
 
-#: ../../source/manuel_stats.rst:826
+#: ../../source/manuel_stats.rst:879
 msgid "Match B : 90 décisions, 0,540 d'équité perdue → PR = 3,0"
 msgstr "マッチ B：90 回の決定、失われたエクイティ 0,540 → PR = 3,0"
 
-#: ../../source/manuel_stats.rst:828
+#: ../../source/manuel_stats.rst:881
 msgid "Moyenne naïve des PR : (5,0 + 3,0) / 2 = **4,0** *(incorrect)*"
 msgstr "PR の単純平均：(5,0 + 3,0) / 2 = **4,0** *(誤り)*"
 
-#: ../../source/manuel_stats.rst:830
+#: ../../source/manuel_stats.rst:883
 msgid "Règle somme/somme : 500 × 0,640 / (10 + 90) = **3,2** *(correct)*"
 msgstr "合計／合計ルール：500 × 0,640 / (10 + 90) = **3,2** *(正しい)*"
 
-#: ../../source/manuel_stats.rst:832
+#: ../../source/manuel_stats.rst:885
 msgid ""
 "La règle somme/somme est la seule qui résiste à la variation de longueur "
 "des matchs (un match en 21 points pèse plus qu'un match en 1 point)."
 msgstr "合計／合計ルールは、マッチ長のばらつきに耐えられる唯一のルールです（21 ポイントのマッチは 1 ポイントのマッチより重みがあります）。"
 
-#: ../../source/manuel_stats.rst:836
+#: ../../source/manuel_stats.rst:889
 msgid "MWC : limitations"
 msgstr "MWC：制限事項"
 
-#: ../../source/manuel_stats.rst:838
+#: ../../source/manuel_stats.rst:891
 msgid ""
 "Par défaut, le MWC cost est calculé à partir de la **MET Kazaross-XG2**, "
 "table de référence de facto dans le backgammon compétitif. Les résultats "
@@ -1754,7 +1869,7 @@ msgstr ""
 "を使うソフトウェアとは結果を直接比較できません。これは、内蔵の評価エンジンがスコアに応じたキューブの判断に使うのと同じテーブルで、同じ入口から読み出されます。統計とエンジンがこの点で食い違うことはありません。各サイド25ポイントまでは固有の値を持ち、それを超える分は"
 " GNUbg と同じように計算された Zadeh のテーブルで64まで延長されます。"
 
-#: ../../source/manuel_stats.rst:847
+#: ../../source/manuel_stats.rst:900
 msgid ""
 "Les positions *money-game* (sans score de match) sont **exclues** du "
 "calcul MWC. Si votre base de données contient beaucoup de positions "
@@ -1763,7 +1878,7 @@ msgstr ""
 "*money-game* のポジション（マッチスコアなし）は MWC の計算から **除外** されます。データベースに money-game "
 "のポジションが多く含まれている場合、MWC cost は過小評価されるか、利用できないことがあります。"
 
-#: ../../source/manuel_stats.rst:851
+#: ../../source/manuel_stats.rst:904
 msgid ""
 "Le MWC cost est cumulatif sur l'ensemble du jeu de données filtré — pas "
 "un indicateur par décision. Il mesure l'impact total de vos erreurs sur "

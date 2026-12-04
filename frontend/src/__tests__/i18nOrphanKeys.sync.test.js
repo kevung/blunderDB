@@ -36,6 +36,14 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Prefixes of keys built at runtime by string concatenation, so no literal scan can ever see
 // the full leaf key used. Every subkey under one of these is assumed live.
 const DYNAMIC_PREFIXES = [
+    // stats/categoryLabels.js and the category components: a token the backend sends
+    'stats.catAxis_',
+    'stats.catSt_',
+    'stats.catHeld_',
+    'stats.catSuff_',
+    'stats.catPhase_',
+    'stats.catPip_',
+    'stats.catMetric_',
     // DocumentVerifySheet: `documentImport.sheet.filter.${category}`
     'documentImport.sheet.filter.',
     // DocumentVerifySheet: `documentImport.sheet.owner.${owner}`

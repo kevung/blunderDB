@@ -149,6 +149,16 @@ type Dialect interface {
 	// there; PostgreSQL's BOOLEAN columns take TRUE/FALSE.
 	Bool(col string, v bool) string
 
+	// AnalysisHolds renders pred over the analysis of the position aliased
+	// pos, that analysis being joined as a; pred receives the alias to
+	// qualify its columns with. PostgreSQL tests the joined row. SQLite
+	// tests it in a correlated probe by position_id (one analysis per
+	// position, idx_analysis_position): there, a column stored after the
+	// analysis blob read on the joined row costs about 35 s over one
+	// player's 150 000 decisions of a 10-million-decision library, the same
+	// test in the probe about 2 s.
+	AnalysisHolds(a, pos string, pred func(alias string) string) string
+
 	// BoolAsInt renders a boolean-shaped column in a SELECT list so the same
 	// Go int destination scans it on both backends: unchanged on SQLite
 	// (already INTEGER 0/1), a CASE on PostgreSQL (native BOOLEAN).

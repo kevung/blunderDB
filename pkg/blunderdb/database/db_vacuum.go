@@ -127,7 +127,7 @@ func (d *Database) vacuumBySwap(ctx context.Context, local storage.LocalFile) (b
 	}
 
 	_, _ = d.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
-	if err := d.db.Close(); err != nil {
+	if err := d.closeHandle(); err != nil {
 		slog.Warn("vacuum: closing the database before the swap", "err", err)
 	}
 	d.db = nil

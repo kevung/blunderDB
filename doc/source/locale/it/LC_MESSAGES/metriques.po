@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 01:42+0100\n"
+"POT-Creation-Date: 2026-12-04 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1237,10 +1237,126 @@ msgid "**XG et gnuBG.** Ni l'un ni l'autre ne propose de plan d'étude."
 msgstr "**XG e gnuBG.** Nessuno dei due propone un piano di studio."
 
 #: ../../source/metriques.rst:541
+msgid "Catégories mesurables"
+msgstr "Categorie misurabili"
+
+#: ../../source/metriques.rst:543
+msgid ""
+"**La question.** Dans quel genre de position est-ce que je perds, par "
+"rapport à mon propre niveau ? Les plans de jeu nommés se trompent "
+"souvent, et la catégorie résiduelle « contact » réunit les trois quarts "
+"des erreurs sans rien en dire. Les catégories mesurables découpent le jeu"
+" par des critères lus sur le plateau, exacts par construction. Les écrans"
+" : :ref:`categories_mesurables`."
+msgstr ""
+"**La domanda.** In che tipo di posizione perdo, rispetto al mio livello? "
+"I piani di gioco denominati sbagliano spesso, e la categoria residua "
+"«contatto» riunisce tre quarti degli errori senza dirne nulla. Le "
+"categorie misurabili dividono il gioco secondo criteri letti sulla "
+"tavola, esatti per costruzione. Le schermate: "
+":ref:`categories_mesurables`."
+
+#: ../../source/metriques.rst:549
+msgid ""
+"**Ce qui compte.** Les décisions comptées du PR (voir "
+":ref:`metrique_pr`). Une erreur est une décision qui coûte au moins le "
+"seuil d'erreur de la bibliothèque."
+msgstr ""
+"**Cosa conta.** Le decisioni contate del PR (vedi :ref:`metrique_pr`). Un"
+" errore è una decisione che costa almeno la soglia di errore della "
+"libreria."
+
+#: ../../source/metriques.rst:553
+msgid ""
+"**Définition.** Une décision prend une structure (ouverture, course, "
+"sortie, vous sur la barre, l'adversaire sur la barre, puis ancres tenues "
+"0, 1 ou ≥ 2 × ancres subies 0 ou ≥ 1, testées dans cet ordre) et une "
+"tranche d'écart de pips (≥ 20 d'avance, 6 à 19, ±5, 6 à 19 de retard, ≥ "
+"20). Une erreur prend en plus son thème. Une famille croise structure, "
+"nature de décision et thème."
+msgstr ""
+"**Definizione.** Una decisione assume una struttura (apertura, corsa, "
+"uscita, lei sulla barra, l'avversario sulla barra, poi ancore tenute 0, 1"
+" o ≥ 2 × ancore subite 0 o ≥ 1, verificate in quest'ordine) e una fascia "
+"di differenza di pip (≥ 20 di vantaggio, da 6 a 19, ±5, da 6 a 19 di "
+"svantaggio, ≥ 20). Un errore assume inoltre il suo tema. Una famiglia "
+"incrocia struttura, natura della decisione e tema."
+
+#: ../../source/metriques.rst:559
+msgid ""
+"**Formules.** Avec *N* les décisions du filtre, *n* celles de la "
+"structure d'une famille et *S* la somme de ses erreurs en millièmes de "
+"point :"
+msgstr ""
+"**Formule.** Con *N* le decisioni del filtro, *n* quelle della struttura "
+"di una famiglia e *S* la somma dei suoi errori in millesimi di punto:"
+
+#: ../../source/metriques.rst:562
+msgid "PR de la famille = 500 × *S* / 1000 / *n* ;"
+msgstr "PR della famiglia = 500 × *S* / 1000 / *n*;"
+
+#: ../../source/metriques.rst:563
+#, no-python-format
+msgid ""
+"PR en jeu = 500 × *S* / 1000 / *N*, qui s'additionne jusqu'au PR du "
+"filtre ; son intervalle à 95 % est 1,96 fois l'écart type de la moyenne ;"
+msgstr ""
+"PR in gioco = 500 × *S* / 1000 / *N*, che si somma fino al PR del filtro;"
+" il suo intervallo al 95 % è 1,96 volte la deviazione standard della "
+"media;"
+
+#: ../../source/metriques.rst:565
+msgid ""
+"écart = (PR de la famille − PR de la base × *r*) × *n* / *N*, où *r* est "
+"le PR du joueur sur le PR de la base. L'unité est le point de PR total."
+msgstr ""
+"scarto = (PR della famiglia − PR della base × *r*) × *n* / *N*, dove *r* "
+"è il PR del giocatore sul PR della base. L'unità è il punto di PR totale."
+
+#: ../../source/metriques.rst:568
+msgid ""
+"**Lecture.** Un écart positif dit que vous perdez là plus que la base à "
+"votre niveau : c'est une faiblesse relative, à viser. Un écart négatif "
+"est une force."
+msgstr ""
+"**Lettura.** Uno scarto positivo dice che lì perde più della base al suo "
+"livello: è una debolezza relativa, da puntare. Uno scarto negativo è un "
+"punto di forza."
+
+#: ../../source/metriques.rst:571
+#, no-python-format
+msgid ""
+"**Précision.** Un critère lu sur le plateau est exact. Un thème porte la "
+"part de 15 positions jugées qu'il nomme bien, les douteuses comptées "
+"justes : « gammon sous-estimé » 80 %, « trop de blots » et « point non "
+"fait » et « trop passif » 100 %. Une famille sous 85 % ou sous 5 erreurs "
+"est masquée."
+msgstr ""
+"**Precisione.** Un criterio letto sulla tavola è esatto. Un tema porta la"
+" quota di 15 posizioni giudicate che nomina correttamente, le dubbie "
+"contate come giuste: «gammon sottovalutato» 80 %, «troppi blot», «punto "
+"non fatto» e «troppo passivo» 100 %. Una famiglia sotto l'85 % o sotto 5 "
+"errori è nascosta."
+
+#: ../../source/metriques.rst:576
+msgid ""
+"**Limites.** La référence est la base entière ; elle se garde en cache et"
+" se recalcule quand le nombre de gaffes ou les dernières décisions "
+"changent. Une précision mesurée sur 15 positions a une marge large. XG et"
+" gnubg n'ont pas d'équivalent : ils classent par phase ou par type de "
+"coup, pas par structure."
+msgstr ""
+"**Limiti.** Il riferimento è l'intera base; è conservato in cache e "
+"ricalcolato quando cambia il numero di gravi errori o le ultime "
+"decisioni. Una precisione misurata su 15 posizioni ha un margine ampio. "
+"XG e gnubg non hanno equivalente: classificano per fase o per tipo di "
+"mossa, non per struttura."
+
+#: ../../source/metriques.rst:584
 msgid "Positions de référence"
 msgstr "Posizioni di riferimento"
 
-#: ../../source/metriques.rst:543
+#: ../../source/metriques.rst:586
 msgid ""
 "**La question.** Quelles positions mettre dans une collection pour "
 "travailler le plan ? Les dix pires erreurs donnent souvent dix variantes "
@@ -1256,7 +1372,7 @@ msgstr ""
 "studiata. Le schermate: :ref:`posizioni di riferimento "
 "<positions_reference>`."
 
-#: ../../source/metriques.rst:549
+#: ../../source/metriques.rst:592
 msgid ""
 "**Définition.** Les candidates sont les erreurs chiffrées et thématisées "
 "du filtre, réunies par position ; l'excès d'une position est la somme des"
@@ -1271,11 +1387,11 @@ msgstr ""
 "una distanza di trasporto di al più ρ = 12 passi di pedina (un tiro di "
 "dadi ne vale da 8 a 16)."
 
-#: ../../source/metriques.rst:555
+#: ../../source/metriques.rst:598
 msgid "**La formule.** Le gain d'une candidate p est"
 msgstr "**La formula.** Il guadagno di una candidata p è"
 
-#: ../../source/metriques.rst:557
+#: ../../source/metriques.rst:600
 msgid ""
 "G(p) = c(p) \\times \\sum_{q \\,\\in\\, \\text{voisinage}(p),\\ q\\ "
 "\\text{non couverte}} \\text{excès}(q)"
@@ -1283,7 +1399,7 @@ msgstr ""
 "G(p) = c(p) \\times \\sum_{q \\,\\in\\, \\text{voisinage}(p),\\ q\\ "
 "\\text{non couverte}} \\text{excès}(q)"
 
-#: ../../source/metriques.rst:561
+#: ../../source/metriques.rst:604
 msgid ""
 "en fraction de MWC : la représentativité, la fréquence et le coût "
 "évitable en une seule quantité. c(p) part de 1 et est multiplié par ½ si "
@@ -1301,7 +1417,7 @@ msgstr ""
 "quando le due si sommano. Un rollout che conferma non innalza nulla: "
 "decide a parità di guadagno."
 
-#: ../../source/metriques.rst:569
+#: ../../source/metriques.rst:612
 msgid ""
 "**Sélection.** Gloutonne par gain marginal : chaque position retenue "
 "couvre ses voisines, qui ne rapportent plus rien aux suivantes, et ses "
@@ -1315,11 +1431,11 @@ msgstr ""
 "posizione già trattata (commento, scheda Anki, collezione, marca "
 "«studiata») non viene mai proposta e conta come già scelta."
 
-#: ../../source/metriques.rst:575
+#: ../../source/metriques.rst:618
 msgid "**Unité.** Le MWC couvert, en pourcentage."
 msgstr "**Unità.** Il MWC coperto, in percentuale."
 
-#: ../../source/metriques.rst:577
+#: ../../source/metriques.rst:620
 msgid ""
 "**Limites.** Le rayon et les facteurs sont fixés, pas appris. La distance"
 " de transport compare des structures de pions, pas des idées : deux "
@@ -1329,16 +1445,16 @@ msgstr ""
 "di trasporto confronta strutture di pedine, non idee: due posizioni con "
 "la stessa lezione ma di struttura lontana non si coprono."
 
-#: ../../source/metriques.rst:581 ../../source/metriques.rst:623
-#: ../../source/metriques.rst:704
+#: ../../source/metriques.rst:624 ../../source/metriques.rst:666
+#: ../../source/metriques.rst:747
 msgid "**XG et gnuBG.** Pas d'équivalent."
 msgstr "**XG e gnuBG.** Nessun equivalente."
 
-#: ../../source/metriques.rst:587
+#: ../../source/metriques.rst:630
 msgid "Avant/après l'étude"
 msgstr "Prima/dopo lo studio"
 
-#: ../../source/metriques.rst:589
+#: ../../source/metriques.rst:632
 msgid ""
 "**La question.** Ce que j'ai travaillé me coûte-t-il moins en match réel "
 "? Sans mesure, l'étude se juge à l'impression ; une famille qui ne bouge "
@@ -1350,7 +1466,7 @@ msgstr ""
 " muove nonostante il lavoro dice che bisogna cambiare metodo. Le "
 "schermate: :ref:`avant_apres_etude`."
 
-#: ../../source/metriques.rst:594
+#: ../../source/metriques.rst:637
 msgid ""
 "**Définition.** Chaque famille thématisée du filtre est mesurée, celles "
 "du plan comme celles « à confirmer ». Une famille est **étudiée** au jour"
@@ -1369,7 +1485,7 @@ msgstr ""
 "*dopo*: strettamente dopo; il giorno stesso e i match senza data sono "
 "scartati."
 
-#: ../../source/metriques.rst:602
+#: ../../source/metriques.rst:645
 msgid ""
 "**La formule.** Dans chaque fenêtre, le taux de perte r = Σℓ / N : ℓ les "
 "pertes des erreurs de la famille, N les décisions comptées en match du "
@@ -1381,7 +1497,7 @@ msgstr ""
 "dello stesso piano di gioco e della stessa natura (il tema esiste solo "
 "per un errore). Il guadagno e il suo intervallo:"
 
-#: ../../source/metriques.rst:607
+#: ../../source/metriques.rst:650
 msgid ""
 "\\Delta = r_\\text{avant} - r_\\text{après}, \\qquad\n"
 "\\Delta \\pm 1{,}96 \\sqrt{\\frac{\\sum "
@@ -1393,7 +1509,7 @@ msgstr ""
 "\\ell^2_\\text{avant}}{N^2_\\text{avant}}\n"
 "+ \\frac{\\sum \\ell^2_\\text{après}}{N^2_\\text{après}}}"
 
-#: ../../source/metriques.rst:613
+#: ../../source/metriques.rst:656
 msgid ""
 "**Verdict.** Au moins **30 décisions** dans chaque fenêtre, sinon « "
 "insuffisant ». « En progrès » si la borne basse de Δ est positive, « en "
@@ -1404,11 +1520,11 @@ msgstr ""
 "«in regresso» se il limite superiore è negativo, «indeterminato» "
 "altrimenti."
 
-#: ../../source/metriques.rst:617
+#: ../../source/metriques.rst:660
 msgid "**Unité.** Points de MWC pour 100 décisions."
 msgstr "**Unità.** Punti di MWC per 100 decisioni."
 
-#: ../../source/metriques.rst:619
+#: ../../source/metriques.rst:662
 msgid ""
 "**Limites.** Un changement, pas un effet. Une famille est étudiée *parce "
 "qu'elle* coûtait : la régression vers la moyenne gonfle le gain. Rien ne "
@@ -1418,11 +1534,11 @@ msgstr ""
 "*perché* costava: la regressione verso la media gonfia il guadagno. Nulla"
 " controlla gli avversari, il formato né i dadi."
 
-#: ../../source/metriques.rst:629
+#: ../../source/metriques.rst:672
 msgid "Biais signés"
 msgstr "Distorsioni con segno"
 
-#: ../../source/metriques.rst:631
+#: ../../source/metriques.rst:674
 msgid ""
 "**La question.** Dans quel sens est-ce que je me trompe ? « Vous prenez "
 "trop » se corrige mieux qu'un PR : la règle à revoir est nommée. Les "
@@ -1432,7 +1548,7 @@ msgstr ""
 "meglio di un PR: la regola da rivedere è nominata. Le schermate: "
 ":ref:`biais_signes`."
 
-#: ../../source/metriques.rst:635
+#: ../../source/metriques.rst:678
 msgid ""
 "**La formule.** Chaque décision comptée porte x = +1 (erreur par excès "
 "d'audace), −1 (par excès de prudence) ou 0. Avec P et M les deux comptes "
@@ -1442,7 +1558,7 @@ msgstr ""
 "di audacia), −1 (per eccesso di prudenza) o 0. Con P e M i due conteggi "
 "su N decisioni:"
 
-#: ../../source/metriques.rst:639
+#: ../../source/metriques.rst:682
 msgid ""
 "B = \\frac{P - M}{N}, \\qquad\n"
 "B \\pm 1{,}96 \\sqrt{\\frac{(P + M)/N - B^2}{N}}"
@@ -1450,7 +1566,7 @@ msgstr ""
 "B = \\frac{P - M}{N}, \\qquad\n"
 "B \\pm 1{,}96 \\sqrt{\\frac{(P + M)/N - B^2}{N}}"
 
-#: ../../source/metriques.rst:644
+#: ../../source/metriques.rst:687
 msgid ""
 "Au moins **20 décisions** ; « trop » si la borne basse est positive, « "
 "pas assez » si la borne haute est négative, « équilibré » sinon. Le coût "
@@ -1462,7 +1578,7 @@ msgstr ""
 "altrimenti. Il costo di P e di M (in mpt) accompagna i conteggi. Il segno"
 " e il costo sono quelli della mossa giocata nel suo match."
 
-#: ../../source/metriques.rst:649
+#: ../../source/metriques.rst:692
 msgid ""
 "**Prise / refus** : sur les réponses au videau ; P = prises fautives, M ="
 " refus fautifs. B est exactement votre taux de prise moins celui du bot "
@@ -1472,7 +1588,7 @@ msgstr ""
 "sbagliate, M = rifiuti sbagliati. B è esattamente il vostro tasso di "
 "accettazione meno quello del bot sulle stesse posizioni."
 
-#: ../../source/metriques.rst:652
+#: ../../source/metriques.rst:695
 msgid ""
 "**Doubles** : sur les décisions de videau du porteur comptées au PR ; P ="
 " doubles prématurés (pas de double, ou trop bon), M = doubles manqués. Le"
@@ -1485,7 +1601,7 @@ msgstr ""
 "punti rimanenti, quelli dell'avversario; post-Crawford contato come 1; la"
 " partita a denaro a parte)."
 
-#: ../../source/metriques.rst:656
+#: ../../source/metriques.rst:699
 msgid ""
 "**Blots** : sur les coups de pions avec contact ; x est le signe de (vos "
 "blots après le coup joué − vos blots après le meilleur coup). Un coup est"
@@ -1497,11 +1613,11 @@ msgstr ""
 "mossa è riconosciuta dalla tavola che lascia; una mossa non trovata esce "
 "dal conteggio, e la sua quota viene mostrata."
 
-#: ../../source/metriques.rst:661
+#: ../../source/metriques.rst:704
 msgid "**Unité.** Une différence de proportions, sans unité."
 msgstr "**Unità.** Una differenza di proporzioni, senza unità."
 
-#: ../../source/metriques.rst:663
+#: ../../source/metriques.rst:706
 msgid ""
 "**Limites.** La plupart des cases de score restent muettes : c'est la "
 "réponse honnête. Le biais des blots compte les blots sans peser leur "
@@ -1511,7 +1627,7 @@ msgstr ""
 "risposta onesta. La distorsione dei blot conta i blot senza pesarne "
 "l'esposizione, e le mosse scartate non sono un'estrazione neutra."
 
-#: ../../source/metriques.rst:667
+#: ../../source/metriques.rst:710
 msgid ""
 "**XG et gnuBG.** Pas d'équivalent ; XG et gnuBG comptent les erreurs de "
 "videau par type (double manqué, prise fautive…) sans intervalle ni "
@@ -1521,11 +1637,11 @@ msgstr ""
 " per tipo (raddoppio mancato, accettazione sbagliata…) senza intervallo "
 "né verdetto."
 
-#: ../../source/metriques.rst:674
+#: ../../source/metriques.rst:717
 msgid "Bilan du tournoi"
 msgstr "Bilancio del torneo"
 
-#: ../../source/metriques.rst:676
+#: ../../source/metriques.rst:719
 msgid ""
 "**La question.** Ai-je joué à mon niveau, et sinon, où cela a-t-il cédé :"
 " les dernières rondes, les longues fins de match, les scores où un point "
@@ -1537,7 +1653,7 @@ msgstr ""
 "decide, l'orologio? Le schermate: :ref:`bilancio del torneo "
 "<bilan_tournoi>`."
 
-#: ../../source/metriques.rst:680
+#: ../../source/metriques.rst:723
 msgid ""
 "**Définition.** Le joueur est par défaut le joueur principal s'il a joué "
 "dans le tournoi, sinon le plus présent dans ses matchs. Le **niveau "
@@ -1555,7 +1671,7 @@ msgstr ""
 "match**. Il torneo e il livello abituale hanno ciascuno il proprio PR e "
 "il proprio L₇, con l'intervallo per match (:ref:`metrique_intervalles`)."
 
-#: ../../source/metriques.rst:687
+#: ../../source/metriques.rst:730
 msgid ""
 "**La formule.** Δ = tournoi − habituel, d'écart-type √(σₜ² + σₕ²), chaque"
 " σ lu sur la demi-largeur haute de son intervalle. « Moins bien » si la "
@@ -1571,7 +1687,7 @@ msgstr ""
 "intervallo e almeno **20 decisioni** per parte; altrimenti "
 "«insufficiente», con le cifre visibili."
 
-#: ../../source/metriques.rst:693
+#: ../../source/metriques.rst:736
 msgid ""
 "**Ventilations**, en PR : par ronde, chaque match face au PR habituel "
 "global ; puis, chaque case face à la même case du niveau habituel, par "
@@ -1587,7 +1703,7 @@ msgstr ""
 " ritmo (da una parte e dall'altra della mediana dei vostri tempi nel "
 "match). Al massimo tre famiglie del piano di studio ristretto al torneo."
 
-#: ../../source/metriques.rst:699
+#: ../../source/metriques.rst:742
 msgid ""
 "**Limites.** Un tournoi de trois matchs ne dit presque jamais « moins "
 "bien » : c'est voulu. Les deux côtés sont traités comme indépendants, ce "
@@ -1600,12 +1716,12 @@ msgstr ""
 " la regola è prudente. La riserva dell'orologio non è registrata mossa "
 "per mossa: la pressione del tempo rimasto non si può misurare."
 
-#: ../../source/metriques.rst:709
+#: ../../source/metriques.rst:752
 #, no-python-format
 msgid "Livre d'ouverture : écart, IC 95 % et égalité"
 msgstr "Libro d'apertura: scarto, IC 95 % e parità"
 
-#: ../../source/metriques.rst:711
+#: ../../source/metriques.rst:754
 msgid ""
 "**La question.** À ce score, quel coup jouer avec ce jet d'ouverture, et "
 "quelle réponse ? Et mon coup est-il vraiment moins bon, ou seulement "
@@ -1621,7 +1737,7 @@ msgstr ""
 " il punteggio sposta le prime mosse — ciò che nessuna tabella di gioco a "
 "soldi insegna."
 
-#: ../../source/metriques.rst:717
+#: ../../source/metriques.rst:760
 msgid ""
 "**Définition.** Le livre range, pour chaque position et chaque score, les"
 " meilleurs candidats d'un rollout cubeful de blunderDB, avec leur équité "
@@ -1639,7 +1755,7 @@ msgstr ""
 "mostra solo scarti, mai un'equity assoluta, perché il modello di cubo del"
 " rollout pesa allo stesso modo su entrambe le mosse."
 
-#: ../../source/metriques.rst:725
+#: ../../source/metriques.rst:768
 msgid ""
 "**La formule.** σ(écart) = √(σ²meilleur + σ²coup), les deux estimations "
 "prises indépendantes ; l'**IC 95 %** de l'écart est ± 1,96·σ(écart). Un "
@@ -1656,7 +1772,7 @@ msgstr ""
 "conta come decisione: ogni mossa giocata, l'apertura e la risposta a "
 "parte."
 
-#: ../../source/metriques.rst:732
+#: ../../source/metriques.rst:775
 msgid ""
 "**Comment le lire.** « À égalité » n'affirme pas que deux coups se valent"
 " ; il dit que le livre ne peut pas les départager — tout coup du groupe "
@@ -1668,7 +1784,7 @@ msgstr ""
 "gruppo di testa è dunque una buona risposta. Uno scarto oltre il suo IC è"
 " una vera differenza."
 
-#: ../../source/metriques.rst:736
+#: ../../source/metriques.rst:779
 msgid ""
 "**Incertitude et limites.** Les dés communs du rollout corrèlent "
 "positivement les deux estimations : les supposer indépendantes surestime "
@@ -1688,7 +1804,7 @@ msgstr ""
 "sbagliata senza scarto quantificato. Il libro copre solo i punteggi della"
 " sua griglia."
 
-#: ../../source/metriques.rst:744
+#: ../../source/metriques.rst:787
 msgid ""
 "**XG et gnuBG.** Les tables d'ouverture publiées (bkgm.com) sont des "
 "rollouts d'argent ; XG et gnuBG roulent une position à la demande mais ne"
