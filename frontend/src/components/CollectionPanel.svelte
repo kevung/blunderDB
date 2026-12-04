@@ -503,7 +503,7 @@
 
     /**
      * @param {Collection} collection
-     * @param {Event} event
+     * @param {Event} [event]
      */
     async function deleteCollection(collection, event) {
         event?.stopPropagation();
@@ -989,7 +989,7 @@
                 onNearEnd={loadMoreRows}
                 columns={positionColumns}
                 rowClass={(_position, index) => [$currentPositionIndexStore === index ? 'current' : '', selectedPositionIndices.has(index) ? 'multi-selected' : ''].join(' ')}
-                onSelect={(_position, index, e) => selectAndDisplayPosition(index, e)}
+                onSelect={(_position, index, e) => selectAndDisplayPosition(index, /** @type {MouseEvent} */ (e))}
                 rowMenu={positionRowMenu}
                 rowMenuSettled={(row) => refreshStudied(row.id)}
                 onReorder={handlePositionReorder}
