@@ -37,7 +37,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { SOURCE_SCORES, isScoreCard, scoreCardAways, sourceLabel, showCard, createDeck, syncDeckCards, nextCramCard } from '../services/ankiService.js';
 
@@ -46,7 +46,7 @@ const positionCard = () => ({ card: { id: 2, state: 0, kind: 'position', key: '1
 
 beforeEach(() => {
     vi.clearAllMocks();
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     currentPositionIndexStore.set(-1);
 });

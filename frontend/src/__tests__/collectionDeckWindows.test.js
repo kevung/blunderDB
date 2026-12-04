@@ -28,7 +28,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
-import { positionsStore, positionStore, collectionSource, deckSource } from '../stores/positionStore.js';
+import { positionsStore, positionStore, collectionSource, deckSource, emptyPosition } from '../stores/positionStore.js';
 import { handleOpenCollection } from '../services/modeMachine.js';
 import { selectDeck } from '../services/ankiService.js';
 import { statusBarModeStore, currentPositionIndexStore } from '../stores/uiStore.js';
@@ -36,7 +36,7 @@ import { statusBarModeStore, currentPositionIndexStore } from '../stores/uiStore
 beforeEach(() => {
     vi.clearAllMocks();
     positionsStore.set([]);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     statusBarModeStore.set('NORMAL');
     currentPositionIndexStore.set(-1);
 });

@@ -75,7 +75,7 @@ import CollectionPanel from '../components/CollectionPanel.svelte';
 import { collectionsStore, selectedCollectionStore, collectionPositionsStore, activeCollectionStore } from '../stores/collectionStore.js';
 import { statusBarTextStore, statusBarModeStore, currentPositionIndexStore, dbMutationCounterStore, activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { positionStore } from '../stores/positionStore.js';
+import { positionStore, emptyPosition } from '../stores/positionStore.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -89,7 +89,7 @@ function resetStores() {
     statusBarModeStore.set('NORMAL');
     currentPositionIndexStore.set(0);
     databasePathStore.set('/fake/db.sqlite');
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
 }
 
 /** @param {Partial<import('../../wailsjs/go/models').database.Collection>} fields */
@@ -241,7 +241,7 @@ describe('CollectionPanel — list view', () => {
     });
 
     test('no current position: the toggle checkbox is not rendered at all', async () => {
-        positionStore.set(null);
+        positionStore.set(emptyPosition());
         render(CollectionPanel, { props: {} });
         const row = (await screen.findByText('Backgames')).closest('tr');
 

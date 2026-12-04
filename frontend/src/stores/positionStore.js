@@ -10,9 +10,9 @@ import { createPositionList } from './positionList.js';
  * @property {number[]} score
  * @property {number} player_on_roll
  * @property {number} decision_type
- * @property {number} has_jacoby
- * @property {number} has_beaver
- * @property {number} max_cube
+ * @property {number} [has_jacoby]
+ * @property {number} [has_beaver]
+ * @property {number} [max_cube]
  * @property {boolean} [individually_imported]
  * @property {boolean} [flagged]
  */

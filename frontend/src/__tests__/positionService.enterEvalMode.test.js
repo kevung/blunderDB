@@ -48,7 +48,7 @@ vi.mock('../services/databaseService.js', () => ({
 
 // ── Stores réels (partagés avec positionService via le cache de modules) ──────
 import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore, activeTabStore } from '../stores/uiStore.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -85,7 +85,7 @@ function resetStores() {
     statusBarModeStore.set('NORMAL');
     statusBarTextStore.set('');
     currentPositionIndexStore.set(0);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     epcDataStore.set({ bottomEPC: null, topEPC: null, error: null });
 }

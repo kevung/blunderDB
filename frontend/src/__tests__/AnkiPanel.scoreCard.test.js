@@ -39,7 +39,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 import AnkiPanel from '../components/AnkiPanel.svelte';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore, ankiAnswerShownStore } from '../stores/ankiStore.js';
 import { analysisStore, selectedMoveStore, emptyAnalysis } from '../stores/analysisStore.js';
-import { positionStore, positionsStore } from '../stores/positionStore.js';
+import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
 
@@ -57,7 +57,7 @@ beforeEach(() => {
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('search');
     positionsStore.set([]);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     ankiReviewActionStore.set(null);
     ankiPausedSessionStore.set(null);
     ankiAnswerShownStore.set(false);

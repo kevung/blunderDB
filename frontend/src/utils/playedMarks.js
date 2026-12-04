@@ -39,7 +39,7 @@ export function playedMovePredicate(analysis, { matchMode = false } = {}) {
             return normalizeMoveString(analysis.playedMove) === normalized;
         }
 
-        if (analysis?.playedMoves?.length > 0) {
+        if (analysis?.playedMoves && analysis.playedMoves.length > 0) {
             if (analysis.playedMoves.some((played) => normalizeMoveString(played) === normalized)) return true;
         }
         // Fallback to the deprecated single field for records written before it

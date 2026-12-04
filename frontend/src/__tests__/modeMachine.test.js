@@ -53,7 +53,7 @@ import { useLibrary } from '../__mocks__/wails.js';
 const serveLibrary = (/** @type {number[]} */ ids) => useLibrary({ CountPositions, ListPositionIDs, IndexOfPosition }, ids);
 import { setStatusBarMessage } from '../services/databaseService.js';
 import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore, activeTabStore, openPanels, openPanel, PANEL } from '../stores/uiStore.js';
-import { positionStore, positionsStore, matchContextStore, lastVisitedMatchStore, listedIds } from '../stores/positionStore.js';
+import { positionStore, positionsStore, matchContextStore, lastVisitedMatchStore, listedIds, emptyPosition } from '../stores/positionStore.js';
 import { analysisStore, selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeCollectionStore, collectionPositionsStore, selectedCollectionStore } from '../stores/collectionStore.js';
@@ -139,7 +139,7 @@ function resetStores() {
     statusBarTextStore.set('');
     activeTabStore.set('analysis');
     currentPositionIndexStore.set(-1);
-    positionStore.set(null);
+    positionStore.set(emptyPosition());
     positionsStore.set([]);
     matchContextStore.set({ ...NO_MATCH });
     analysisStore.set({ checkerAnalysis: { moves: [] } });
