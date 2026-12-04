@@ -281,6 +281,7 @@
     // La saisie à la chaîne (documentSheetKeys.js) : l'indicateur montre son mode ; la dernière
     // touche utile valide par les mêmes appels que la souris, puis passe à la suivante de la file.
     let keys = $state(initialKeyState());
+    const MODE_LABEL = { dice: 'documentImport.sheet.keys.mode.dice', score: 'documentImport.sheet.keys.mode.score', page: 'documentImport.sheet.keys.mode.page' };
     /** @type {{cube?: string, turn?: string, score?: string}|null} */
     let lastFix = $state(null);
     // La file des entrées à traiter, par cause de doute : le même geste se répète.
@@ -824,7 +825,7 @@
                 </div>
             {:else if entry}
                 <div class="sheet-typing" class:pending={keys.mode !== 'dice' || keys.typed} data-testid="document-sheet-typing" aria-live="polite">
-                    <span class="sheet-typing-mode" data-testid="document-sheet-typing-mode">{$t(`documentImport.sheet.keys.mode.${keys.mode}`)}{keys.typed ? ` · ${keys.typed}_` : ''}</span>
+                    <span class="sheet-typing-mode" data-testid="document-sheet-typing-mode">{$t(MODE_LABEL[keys.mode])}{keys.typed ? ` · ${keys.typed}_` : ''}</span>
                     {#if keys.mode === 'score'}
                         <span><kbd>1</kbd>…<kbd>9</kbd> <kbd>1</kbd>…<kbd>9</kbd> {$t('documentImport.sheet.keys.score')}</span>
                     {:else if keys.mode === 'page'}
@@ -1018,7 +1019,7 @@
         gap: var(--space-2);
         white-space: nowrap;
         overflow: hidden;
-        font-size: 0.85em;
+        font-size: var(--font-size-small);
     }
     .sheet-typing-mode {
         padding: 0 var(--space-1);
@@ -1028,7 +1029,7 @@
     }
     .sheet-typing.pending .sheet-typing-mode {
         background: var(--color-warning);
-        color: #fff;
+        color: var(--color-surface);
     }
     .sheet-bar {
         display: flex;
