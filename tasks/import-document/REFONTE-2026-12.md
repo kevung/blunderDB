@@ -75,3 +75,13 @@ Grille, Bande, Lecture, Parcours).
   score ou videau en prose attendent le lot B.
 - Hors du périmètre validé : `E` (ligne de saisie), `?` existait, Ctrl+Maj+Z, défaire de toute
   action unitaire.
+
+## Affichage du lot B (même branche)
+
+- `DocumentLiveSheet.svelte` sous la barre de lecture : liste des entrées livrées, paire
+  diagramme/plateau (`DocumentSheetCell`), V/R/U/J/K, « C'est juste » (`confirmLiveContext`).
+- Entrée provisoire : mention dans la liste et `~` sur la vignette de la planche.
+- Fin de lecture : ligne `document-import-carried` (repris, perdus, contexte reproposé), fermable.
+- Écarts : pendant la lecture, verdicts seulement (pas de correction ni de saisie à la chaîne,
+  le service live n'a pas de correction) ; le contexte reproposé n'est qu'annoncé, les pastilles
+  et « C'est juste » de l'étape Vérification restent le moyen de le confirmer.
