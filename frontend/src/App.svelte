@@ -423,10 +423,9 @@
         }
         markStartup('language');
 
-        initBoardColors();
-
-        // Les jetons seulement : la palette de l'utilisateur vient d'être chargée et primerait.
-        initTheme();
+        // Le thème d'abord : la palette enregistrée se lit contre ce qu'il donne à la barre et au
+        // contour. Sans attendre la suite du démarrage.
+        initTheme().finally(() => initBoardColors());
 
         initUIScale();
 

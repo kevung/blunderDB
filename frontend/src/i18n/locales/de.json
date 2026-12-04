@@ -44,6 +44,8 @@
         "colorDice": "Würfel",
         "colorDiceDot": "Würfelaugen",
         "colorCube": "Dopplerwürfel",
+        "colorBar": "Bar",
+        "colorOutline": "Steinumriss",
         "resetColors": "Zurücksetzen",
         "identityTitle": "Ausstelleridentität",
         "identityIntro": "Der Schlüssel, mit dem Ihre Wasserzeichen signiert werden. Er gehört Ihnen, nicht einer Datenbank, und entsteht von selbst, wenn Sie zum ersten Mal eine Datei kennzeichnen.",
