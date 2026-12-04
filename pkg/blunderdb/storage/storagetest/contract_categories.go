@@ -36,7 +36,7 @@ func testStatsCategories(t *testing.T, s storage.Storage) {
 	}
 	statsCubeDecision(t, s, gameID, 6, 1, "No Double", "Double, Take", 0.40, 0.55, 1.00)
 	statsCubeDecision(t, s, gameID, 7, 1, "No Double", "Double, Take", 0.40, 0.60, 1.00)
-	statsCheckerDecision(t, s, gameID, 8, 1, "24/14", 0.080, 0)
+	rewritten := statsCheckerDecision(t, s, gameID, 8, 1, "24/14", 0.080, 0)
 	statsCheckerDecision(t, s, gameID, 9, -1, "24/14", 0.010, 0) // Bob's
 
 	req := storage.CategoryRequest{Filter: storage.StatsFilter{DecisionType: -1, PlayerName: "Alice"}}
@@ -96,6 +96,28 @@ func testStatsCategories(t *testing.T, s storage.Storage) {
 	if again.BaseDecisions != res.BaseDecisions || again.BasePR != res.BasePR {
 		t.Errorf("cached reference %d/%v, computed %d/%v", again.BaseDecisions, again.BasePR, res.BaseDecisions, res.BasePR)
 	}
+
+	// A rewrite in place keeps every id and the blunder count: the figures
+	// and the reference must still follow it.
+	zero, worse := 0.0, 0.090
+	if err := s.Analyses().Save(ctx, "", rewritten, &domain.PositionAnalysis{
+		PlayedMoves: []string{"24/14"},
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+			{Move: "8/5 6/5", Equity: 0.50, EquityError: &zero, PlayerWinChance: 55, PlayerGammonChance: 20},
+			{Move: "24/14", Equity: 0.50 - worse, EquityError: &worse, PlayerWinChance: 55, PlayerGammonChance: 20},
+		}},
+	}); err != nil {
+		t.Fatalf("rewrite analysis: %v", err)
+	}
+	after, err := s.Stats().CategoryStats(ctx, "", req)
+	if err != nil {
+		t.Fatalf("CategoryStats (after rewrite): %v", err)
+	}
+	if after.PR <= res.PR || after.BasePR <= res.BasePR || after.BaseDecisions != res.BaseDecisions {
+		t.Errorf("after an in-place rewrite: PR %v (was %v), reference %d/%v (was %d/%v); want both PRs up",
+			after.PR, res.PR, after.BaseDecisions, after.BasePR, res.BaseDecisions, res.BasePR)
+	}
+
 	plan, err := s.Stats().CategoryStats(ctx, "", storage.CategoryRequest{Filter: req.Filter, GameType: "backgame"})
 	if err != nil {
 		t.Fatalf("CategoryStats (plan): %v", err)

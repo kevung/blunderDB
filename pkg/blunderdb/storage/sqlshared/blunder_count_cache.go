@@ -2,6 +2,8 @@ package sqlshared
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"strconv"
 	"strings"
 
@@ -12,12 +14,16 @@ import (
 // settings table (LibrarySettingsTable: metadata on a single-library SQLite
 // file, the tenant-scoped library_settings on PostgreSQL, under RLS and purged
 // with the tenant) as the row storage.LibrarySettingBlunderCountKey, value
-// "<threshold>:<count>", valid only at the threshold it names.
+// "<threshold>:<count>:<epoch>", valid only at the threshold it names.
 //
 // Triggers on BlunderCountTriggerTables delete the row on every write that
 // could change the count, whatever path the write takes. A present row is
 // therefore never stale — provided the triggers exist, which the reader checks
 // before believing it.
+//
+// The same row dates the library's analysed rows for the caches derived from
+// them (writeEpoch): its epoch is drawn afresh each time the row is written,
+// so an epoch read twice names the same rows.
 
 // BlunderCountTriggerTables are the tables whose writes can change the blunder
 // count; the schema puts one trigger per write kind on each.
@@ -64,7 +70,7 @@ func cachedOrRecountedBlunders(ctx context.Context, db Execer, scope string) (in
 		if lockedOut {
 			return nil
 		}
-		query, args := blunderCountUpsert(tx, scope, strconv.Itoa(threshold)+":"+strconv.Itoa(c))
+		query, args := blunderCountUpsert(tx, scope, strconv.Itoa(threshold)+":"+strconv.Itoa(c)+":"+newEpoch())
 		_, err = tx.Exec(ctx, query, args...)
 		return err
 	})
@@ -108,15 +114,81 @@ func cachedBlunderCount(ctx context.Context, db Execer, scope string, threshold 
 	if err := db.QueryRow(ctx, `SELECT COALESCE(value,'') FROM `+table+` WHERE `+where, args...).Scan(&v); err != nil {
 		return 0, false
 	}
-	at, count, ok := strings.Cut(v, ":")
-	if !ok || at != strconv.Itoa(threshold) {
-		return 0, false
-	}
-	n, err := strconv.Atoi(count)
-	if err != nil || n < 0 || !blunderCountTriggersInPlace(ctx, db) {
+	n, _, ok := parseBlunderCount(v, threshold)
+	if !ok || !blunderCountTriggersInPlace(ctx, db) {
 		return 0, false
 	}
 	return n, true
+}
+
+// parseBlunderCount reads a cache row's value at threshold. A row an older
+// binary wrote carries no epoch: its count holds, its epoch is "".
+func parseBlunderCount(v string, threshold int) (count int, epoch string, ok bool) {
+	parts := strings.SplitN(v, ":", 3)
+	if len(parts) < 2 || parts[0] != strconv.Itoa(threshold) {
+		return 0, "", false
+	}
+	n, err := strconv.Atoi(parts[1])
+	if err != nil || n < 0 {
+		return 0, "", false
+	}
+	if len(parts) == 3 {
+		epoch = parts[2]
+	}
+	return n, epoch, true
+}
+
+func newEpoch() string {
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// writeEpoch names the state of the library's analysed rows: it changes with
+// every write to BlunderCountTriggerTables, whatever path the write takes,
+// and is drawn at random, so it also tells two libraries apart. A cache
+// derived from those rows holds while the epoch it was computed under is
+// current. ok is false when no epoch can be vouched for (a read-only
+// connection without a row, triggers missing, a write in flight on
+// PostgreSQL): the caller then computes without caching. Read the epoch
+// before the rows it dates: a write landing in between deletes the row, and
+// the next epoch differs.
+func writeEpoch(ctx context.Context, db Execer, scope string) (epoch string, ok bool, err error) {
+	settings, err := librarySettings(ctx, db, scope)
+	if err != nil {
+		return "", false, err
+	}
+	table, where, args := blunderCountWhere(db, scope)
+	readOnly := RefusesWrites(ctx, db)
+	read := func() (string, bool, error) {
+		// A reader that cannot write the row would recount every analysis
+		// for nothing: it only reads the row a writer left.
+		if !readOnly {
+			if _, err := cachedOrRecountedBlunders(ctx, db, scope); err != nil {
+				return "", false, err
+			}
+		}
+		var v string
+		if err := db.QueryRow(ctx, `SELECT COALESCE(value,'') FROM `+table+` WHERE `+where, args...).Scan(&v); err != nil {
+			return "", false, nil
+		}
+		_, epoch, ok := parseBlunderCount(v, settings.BlunderThresholdMP)
+		return epoch, ok, nil
+	}
+	epoch, ok, err = read()
+	if err != nil || (ok && epoch == "" && !readOnly) {
+		// A row without an epoch is forgotten, so that it is counted
+		// again and written with one; forgetting a cache row is always safe.
+		if err == nil {
+			if _, err = db.Exec(ctx, `DELETE FROM `+table+` WHERE `+where, args...); err == nil {
+				epoch, ok, err = read()
+			}
+		}
+	}
+	if err != nil || !ok || epoch == "" || !blunderCountTriggersInPlace(ctx, db) {
+		return "", false, err
+	}
+	return epoch, true, nil
 }
 
 // blunderCountTriggersInPlace reports whether every invalidating trigger

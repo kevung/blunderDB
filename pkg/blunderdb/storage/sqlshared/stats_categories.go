@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -44,9 +45,66 @@ func (s *StatsStore) categoryRows(ctx context.Context, scope string, filter stor
 	if err != nil {
 		return nil, 0, fmt.Errorf("categoryRows aliases: %w", err)
 	}
+	epoch, cacheable, err := writeEpoch(ctx, s.DB, scope)
+	if err != nil {
+		return nil, 0, errf(s.DB, "categories epoch", err)
+	}
+	key := ""
+	if cacheable {
+		f, _ := json.Marshal(filter)
+		key = epoch + "\x00" + scope + "\x00" + string(f)
+		if c, ok := recentCategoryRows.get(key); ok {
+			return c.rows, c.threshold, nil
+		}
+	}
 	var rows []storage.CategoryRow
 	threshold, err := s.scanCategoryRows(ctx, scope, filter, func(r storage.CategoryRow) { rows = append(rows, r) })
+	if err == nil && cacheable {
+		recentCategoryRows.put(key, categoryRowsEntry{rows: rows, threshold: threshold})
+	}
 	return rows, threshold, err
+}
+
+// recentCategoryRows keeps the rows of the last few filters, so that opening
+// the positions behind a count, right after the counts, reads no decision
+// again. An entry is keyed by the write epoch it was read under (writeEpoch):
+// a write to the analysed rows makes it unreachable. The rows stay in this
+// process's memory, never in the library.
+var recentCategoryRows = categoryRowsCache{max: 4}
+
+type categoryRowsEntry struct {
+	rows      []storage.CategoryRow
+	threshold int
+}
+
+type categoryRowsCache struct {
+	mu      sync.Mutex
+	max     int
+	keys    []string
+	entries map[string]categoryRowsEntry
+}
+
+func (c *categoryRowsCache) get(key string) (categoryRowsEntry, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e, ok := c.entries[key]
+	return e, ok
+}
+
+func (c *categoryRowsCache) put(key string, e categoryRowsEntry) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.entries == nil {
+		c.entries = make(map[string]categoryRowsEntry)
+	}
+	if _, ok := c.entries[key]; !ok {
+		c.keys = append(c.keys, key)
+	}
+	c.entries[key] = e
+	for len(c.keys) > c.max {
+		delete(c.entries, c.keys[0])
+		c.keys = c.keys[1:]
+	}
 }
 
 // scanCategoryRows hands every counted decision of the filter to fn, placed
@@ -138,19 +196,18 @@ type cachedCategoryReference struct {
 }
 
 // categoryReference is the library's aggregates over all its counted
-// decisions. Reading millions of decisions takes minutes, so the result is
+// decisions. Reading millions of decisions takes a while, so the result is
 // cached in the library's settings (storage.LibrarySettingCategoryReferenceKey,
 // a derived row that no export carries, ADR-0007), valid while its token
-// holds: the rules' version, the Error threshold, the cached blunder count,
-// which every write to the analysed rows forgets, and the highest move and
-// analysis ids. A rewrite in place that leaves the blunder count and the ids
-// as they were goes unseen: the reference is a scale, not a figure the player
-// reads, and it is recomputed at the next import.
+// holds: the rules' version, the Error threshold and the write epoch
+// (writeEpoch), which every write to the analysed rows changes. Without an
+// epoch to vouch for it, the reference is computed and not cached.
 func (s *StatsStore) categoryReference(ctx context.Context, scope string, threshold int) (*storage.CategoryReference, error) {
-	token, err := s.categoryReferenceToken(ctx, scope, threshold)
+	epoch, cacheable, err := writeEpoch(ctx, s.DB, scope)
 	if err != nil {
-		return nil, err
+		return nil, errf(s.DB, "categories reference epoch", err)
 	}
+	token := fmt.Sprintf("%s:%d:%s", categoryReferenceVersion, threshold, epoch)
 	table, scoped := s.DB.LibrarySettingsTable()
 	where, wargs := `key = ?`, []any{storage.LibrarySettingCategoryReferenceKey}
 	if scoped {
@@ -160,7 +217,7 @@ func (s *StatsStore) categoryReference(ctx context.Context, scope string, thresh
 	var raw string
 	if err := s.DB.QueryRow(ctx, `SELECT COALESCE(value, '') FROM `+table+` WHERE `+where, wargs...).Scan(&raw); err == nil {
 		var c cachedCategoryReference
-		if json.Unmarshal([]byte(raw), &c) == nil && c.Token == token && c.Aggs != nil {
+		if cacheable && json.Unmarshal([]byte(raw), &c) == nil && c.Token == token && c.Aggs != nil {
 			return &c.CategoryReference, nil
 		}
 	}
@@ -169,7 +226,7 @@ func (s *StatsStore) categoryReference(ctx context.Context, scope string, thresh
 		return nil, err
 	}
 	ref := storage.CategoryReference{Aggs: acc.Aggs()}
-	if RefusesWrites(ctx, s.DB) {
+	if !cacheable || RefusesWrites(ctx, s.DB) {
 		return &ref, nil
 	}
 	value, err := json.Marshal(cachedCategoryReference{Token: token, CategoryReference: ref})
@@ -188,21 +245,4 @@ func (s *StatsStore) categoryReference(ctx context.Context, scope string, thresh
 		strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")+`)
 		ON CONFLICT (`+strings.Join(conflict, ", ")+`) DO UPDATE SET value = EXCLUDED.value`, args...)
 	return &ref, nil
-}
-
-func (s *StatsStore) categoryReferenceToken(ctx context.Context, scope string, threshold int) (string, error) {
-	blunders, err := cachedOrRecountedBlunders(ctx, s.DB, scope)
-	if err != nil {
-		return "", errf(s.DB, "categories reference blunders", err)
-	}
-	var maxMove, maxAnalysis int64
-	mt, margs := s.DB.TenantFilter("mv", scope)
-	if err := s.DB.QueryRow(ctx, `SELECT COALESCE(MAX(mv.id), 0) FROM move mv WHERE `+mt, margs...).Scan(&maxMove); err != nil {
-		return "", errf(s.DB, "categories reference moves", err)
-	}
-	at, aargs := s.DB.TenantFilter("a", scope)
-	if err := s.DB.QueryRow(ctx, `SELECT COALESCE(MAX(a.id), 0) FROM analysis a WHERE `+at, aargs...).Scan(&maxAnalysis); err != nil {
-		return "", errf(s.DB, "categories reference analyses", err)
-	}
-	return fmt.Sprintf("%s:%d:%d:%d:%d", categoryReferenceVersion, threshold, blunders, maxMove, maxAnalysis), nil
 }
