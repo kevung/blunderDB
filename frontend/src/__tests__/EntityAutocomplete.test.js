@@ -155,7 +155,7 @@ describe('EntityAutocomplete', () => {
         const { container, input } = await mount();
         layout(input, { top: 100, bottom: 120, innerHeight: 600 });
         await fireEvent.focus(input);
-        let style = must(container.querySelector('.dropdown')).style;
+        let style = /** @type {HTMLElement} */ (must(container.querySelector('.dropdown'))).style;
         expect(style.position).toBe('fixed');
         expect(style.top).toBe('120px');
         expect(style.bottom).toBe('');
@@ -164,7 +164,7 @@ describe('EntityAutocomplete', () => {
         // 40px left under the input, 560px above: flip.
         layout(input, { top: 540, bottom: 560, innerHeight: 600 });
         await fireEvent.input(input, { target: { value: '' } });
-        style = must(container.querySelector('.dropdown')).style;
+        style = /** @type {HTMLElement} */ (must(container.querySelector('.dropdown'))).style;
         expect(style.bottom).toBe('60px');
         expect(style.top).toBe('');
         expect(style.maxHeight).toBe('120px');
@@ -174,7 +174,7 @@ describe('EntityAutocomplete', () => {
         const { container, input } = await mount({ placement: 'above', maxHeight: 90 });
         layout(input, { top: 100, bottom: 120, innerHeight: 600 });
         await fireEvent.focus(input);
-        const style = must(container.querySelector('.dropdown')).style;
+        const style = /** @type {HTMLElement} */ (must(container.querySelector('.dropdown'))).style;
         expect(style.bottom).toBe('500px');
         expect(style.maxHeight).toBe('90px');
     });

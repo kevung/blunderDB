@@ -134,7 +134,7 @@ describe('MatchPanel — the Transcript carries the time of every decision', () 
         const container = await openTranscript();
         const summary = container.querySelector('[data-testid="match-times"]');
         expect(summary).not.toBeNull();
-        expect(must(summary.querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
+        expect(must(must(summary).querySelector('[data-testid="overrun-0"]')).textContent).toBe('●');
         const bob = [...must(summary).querySelectorAll('tbody tr')][1];
         expect([...bob.querySelectorAll('td')].slice(1, 4).map((c) => c.textContent)).toEqual(['', '', '']);
     });

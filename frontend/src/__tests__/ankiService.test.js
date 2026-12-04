@@ -291,6 +291,6 @@ describe('sessions', () => {
         const next = await nextCramCard(deck, card(1, 11));
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(5, 11);
         expect(db.ReviewAnkiCard).not.toHaveBeenCalled();
-        expect(next.card.id).toBe(3);
+        expect(must(next).card.id).toBe(3);
     });
 });

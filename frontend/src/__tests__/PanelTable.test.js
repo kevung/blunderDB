@@ -100,7 +100,7 @@ describe('PanelTable', () => {
         const { container } = mount();
         const btn = container.querySelector('th .sort-btn');
         expect(must(btn).hasAttribute('tabindex')).toBe(false);
-        expect(must(btn).tabIndex).toBeGreaterThanOrEqual(0);
+        expect(/** @type {HTMLElement} */ (must(btn)).tabIndex).toBeGreaterThanOrEqual(0);
     });
 
     test('a non-sortable header ignores clicks', async () => {
