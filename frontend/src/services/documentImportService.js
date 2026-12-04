@@ -21,6 +21,7 @@ import {
 } from '../../wailsjs/go/database/Database.js';
 import { OpenDocumentDialog, ReadFileContent } from '../../wailsjs/go/gui/App.js';
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
+import { followLive, carryLive } from './documentLiveService.js';
 import { documentImportStore, initialDocumentImport, shownEntries, toTreat, verdictOf, TO_TREAT } from '../stores/documentImportStore.js';
 import { openModal, closeModal, MODAL } from '../stores/uiStore.js';
 import { setStatusBarMessage } from './databaseService.js';
@@ -222,8 +223,13 @@ export async function startDocumentImport(given) {
                 if (cancelRequested) throw new Error('context canceled');
                 return;
             }
-            off = followProgress();
-            const releve = await AnalyzeDocument(path, '', '');
+            const offProgress = followProgress();
+            const offLive = followLive();
+            off = () => {
+                offProgress();
+                offLive();
+            };
+            const releve = await carryLive(await AnalyzeDocument(path, '', ''));
             // A reading stopped part way is not kept: reopening the document reads it whole,
             // unless a verdict on one of its entries kept it.
             if (!isPartial(releve)) await keep(path, releve);

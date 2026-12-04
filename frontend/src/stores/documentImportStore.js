@@ -31,6 +31,23 @@ import { writable } from 'svelte/store';
  *   (ProposeDocumentReplay), même quand elle n'a personne à changer ; null quand elle ne se généralise pas
  * @property {Calibrating|null} calibration l'étape temporaire du repli assisté, null hors d'elle
  * @property {Adding|null} adding l'étape temporaire qui ajoute un diagramme manqué, null hors d'elle
+ * @property {LiveReading|null} live le Relevé des pages lues pendant la lecture, vérifiable avant la fin ; null hors d'elle
+ * @property {LiveCarried|null} carried ce que le Relevé final a repris des décisions prises pendant la lecture
+ */
+
+/**
+ * Pendant la lecture, le Relevé des pages lues (`document-analyze:live`). `provisional` nomme les
+ * étapes de fin de lecture qui peuvent encore changer ses entrées (vide : chaque entrée est
+ * lue comme la fin la rendra) ; chaque entrée de `sheet` porte alors `provisional`. `defaults`
+ * propose le contexte par défaut et le sens de jeu dès qu'ils sont appris.
+ * @typedef {{releve: string, sheet: SheetEntry[], pages: number, of: number, provisional: string[], defaults: any}} LiveReading
+ */
+
+/**
+ * Ce que CarryDocumentVerdicts a porté : les entrées décidées, les rangs perdus (diagramme
+ * absent de la lecture finale), le contexte et le sens de jeu confirmés, ou à reconfirmer
+ * quand la lecture finale les a appris autrement.
+ * @typedef {{entries: number, lost: number[]|null, defaults: boolean, direction: boolean, defaultsChanged: boolean, directionChanged: boolean}} LiveCarried
  */
 
 /**
@@ -68,7 +85,7 @@ export function lowYield(summary) {
  * @typedef {{field: string, reason: string, shape: string, value: string}} ReplayRule
  * @typedef {{rank: number, family: number, judged: number, unread: number, rules: ReplayRule[], changes: ReplayChange[]}} SheetReplay
  * @typedef {{from: number, values: ReplayValue[]}} ReplayMark
- * @typedef {{rank: number, page: number, reference: string, position: string, state: 'sure'|'to-verify'|'uncertain', verified: boolean, sampled?: boolean, rejected?: boolean, complete?: boolean, fields: string[], reasons?: Record<string, string>, replayed?: ReplayMark[], rect?: {x: number, y: number, w: number, h: number}}} SheetEntry
+ * @typedef {{rank: number, page: number, reference: string, position: string, state: 'sure'|'to-verify'|'uncertain', verified: boolean, sampled?: boolean, rejected?: boolean, complete?: boolean, fields: string[], reasons?: Record<string, string>, replayed?: ReplayMark[], rect?: {x: number, y: number, w: number, h: number}, provisional?: boolean}} SheetEntry
  */
 
 /** Les compteurs de la planche, dans l'ordre où elle les montre. */
@@ -152,7 +169,9 @@ export function initialDocumentImport() {
         editRank: 0,
         advance: true,
         undo: null,
-        replay: null
+        replay: null,
+        live: null,
+        carried: null
     };
 }
 

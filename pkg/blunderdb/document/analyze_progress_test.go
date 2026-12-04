@@ -3,6 +3,7 @@ package document
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -126,7 +127,7 @@ func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
 			if err != nil {
 				t.Fatalf("cancelled after %d page: %v, want the pages read", read, err)
 			}
-			if got := r.Document.Partial; got == nil || *got != (Partial{Pages: read, Of: total}) {
+			if got := r.Document.Partial; got == nil || !reflect.DeepEqual(*got, Partial{Pages: read, Of: total}) {
 				t.Fatalf("partial = %+v, want %d of %d pages", got, read, total)
 			}
 			var want []Entry
@@ -154,7 +155,7 @@ func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if back.Document.Partial == nil || *back.Document.Partial != *r.Document.Partial {
+			if back.Document.Partial == nil || !reflect.DeepEqual(*back.Document.Partial, *r.Document.Partial) {
 				t.Fatalf("partial lost in the JSON: %+v", back.Document.Partial)
 			}
 			back.Entries[0].Verified = true

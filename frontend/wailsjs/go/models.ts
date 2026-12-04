@@ -211,6 +211,38 @@ export namespace database {
 	        this.PlayerNames = source["PlayerNames"];
 	    }
 	}
+	export class CarriedDocument {
+	    releve: string;
+	    carried: document.Carried;
+	
+	    static createFrom(source: any = {}) {
+	        return new CarriedDocument(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.releve = source["releve"];
+	        this.carried = this.convertValues(source["carried"], document.Carried);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class Collection {
 	    id: number;
 	    name: string;
@@ -1757,6 +1789,28 @@ export namespace direction {
 
 export namespace document {
 	
+	export class Carried {
+	    entries: number;
+	    lost: number[];
+	    defaults: boolean;
+	    direction: boolean;
+	    defaultsChanged: boolean;
+	    directionChanged: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Carried(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.entries = source["entries"];
+	        this.lost = source["lost"];
+	        this.defaults = source["defaults"];
+	        this.direction = source["direction"];
+	        this.defaultsChanged = source["defaultsChanged"];
+	        this.directionChanged = source["directionChanged"];
+	    }
+	}
 	export class Direction {
 	    home: string;
 	    description?: string;
@@ -1867,6 +1921,8 @@ export namespace document {
 	export class Partial {
 	    pages: number;
 	    of: number;
+	    live?: boolean;
+	    provisional?: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Partial(source);
@@ -1876,6 +1932,8 @@ export namespace document {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.pages = source["pages"];
 	        this.of = source["of"];
+	        this.live = source["live"];
+	        this.provisional = source["provisional"];
 	    }
 	}
 	export class Rect {
@@ -2120,6 +2178,7 @@ export namespace document {
 	    verified: boolean;
 	    sampled: boolean;
 	    rejected: boolean;
+	    provisional?: boolean;
 	    complete: boolean;
 	    fields: string[];
 	    reasons?: Record<string, string>;
@@ -2140,6 +2199,7 @@ export namespace document {
 	        this.verified = source["verified"];
 	        this.sampled = source["sampled"];
 	        this.rejected = source["rejected"];
+	        this.provisional = source["provisional"];
 	        this.complete = source["complete"];
 	        this.fields = source["fields"];
 	        this.reasons = source["reasons"];

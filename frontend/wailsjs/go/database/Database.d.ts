@@ -89,6 +89,8 @@ export function CancelMatch(arg1:number,arg2:string):Promise<service.DirectionVi
 
 export function CancelSearch():Promise<void>;
 
+export function CarryDocumentVerdicts(arg1:string,arg2:string,arg3:string):Promise<database.CarriedDocument>;
+
 export function CategoryPositionIDs(arg1:database.StatsFilter,arg2:string,arg3:string,arg4:boolean):Promise<Array<number>>;
 
 export function CheckConstraints():Promise<Array<database.ConstraintViolation>>;

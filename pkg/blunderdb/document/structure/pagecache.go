@@ -34,8 +34,12 @@ type PageCache interface {
 // the same as without a cache: a page is stored once its boards are read,
 // with the geometry they were read with, and taken back only under that
 // geometry.
-func ReadCached(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int, cache PageCache) (*Result, error) {
-	return readPages(ctx, pages, hints, onPage, onFinish, workers, cache)
+//
+// onPartial, when set, receives as the reading goes the result of the pages
+// read so far (Result.Read of them), assembled apart from the reading
+// (startLive): what the reading returns is the same with it or without.
+func ReadCached(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int, cache PageCache, onPartial func(*Result)) (*Result, error) {
+	return readPages(ctx, pages, hints, onPage, onFinish, workers, cache, onPartial)
 }
 
 // pageMagic opens a page stored in a cache; the version after it changes
@@ -50,7 +54,19 @@ func storePage(cache PageCache, i int, rp *readPage, geo geometry) {
 	if cache == nil || rp.cached || rp.pg.Unread != nil || rp.pg.Image != nil {
 		return
 	}
+	data, err := pageSnapshot(rp, geo)
+	if err != nil {
+		return
+	}
+	cache.Store(i, data)
+}
+
+// pageSnapshot encodes rp, its boards read with geo, without the rasters
+// of its zones: decoded, it is a copy of the page sharing nothing with it,
+// whose boards are read.
+func pageSnapshot(rp *readPage, geo geometry) ([]byte, error) {
 	c := *rp
+	c.cached, c.pg.Image = false, nil
 	c.zs = make([]zone, len(rp.zs))
 	copy(c.zs, rp.zs)
 	for k := range c.zs {
@@ -59,11 +75,7 @@ func storePage(cache PageCache, i int, rp *readPage, geo geometry) {
 	if len(c.zs) > 0 {
 		c.geo = &geo
 	}
-	data, err := encodePage(&c)
-	if err != nil {
-		return
-	}
-	cache.Store(i, data)
+	return encodePage(&c)
 }
 
 // loadCachedPage takes page i back from cache, nil when it holds none that

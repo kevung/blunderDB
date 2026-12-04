@@ -140,6 +140,9 @@ type Database struct {
 	// documentProgress receives the progress of AnalyzeDocument (the desktop
 	// emits it as an event); see SetDocumentProgress.
 	documentProgress atomic.Pointer[func(document.Progress)]
+	// documentLive receives the live Relevés of AnalyzeDocument, as JSON
+	// text (the desktop emits each as an event); see SetDocumentLive.
+	documentLive atomic.Pointer[func(string)]
 }
 
 // ErrDatabaseChanged refuses a background job's write once another database

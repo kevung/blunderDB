@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -176,6 +177,7 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 	title := fs.String("title", "", "Title of the document (default: the document's metadata, else the file or folder name)")
 	author := fs.String("author", "", "Author of the document (default: the document's metadata)")
 	calibration := fs.String("calibration", "", "Read under this calibration: a JSON file, or a relevé that keeps one")
+	live := fs.String("live", "", "While reading, keep the relevé of the pages read so far in this file, to verify before the end (document verify); its verdicts are carried into the relevé read")
 	path, err := documentFileFlags(fs, args, "document")
 	if err != nil {
 		return err
@@ -204,9 +206,30 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 			}
 		}, 250*time.Millisecond)
 	}
+	if *live != "" {
+		opts.Live = func(lr *document.Releve) { keepLiveReleve(*live, lr, warn) }
+	}
 	r, err := document.AnalyzeFile(path, opts)
 	if err != nil {
 		return err
+	}
+	var carried *document.Carried
+	if *live != "" {
+		if former, err := readReleveFile(*live); err == nil {
+			// A file left by the reading of another document is not this
+			// reading's to fail on.
+			c, err := document.CarryVerdicts(r, former)
+			switch {
+			case errors.Is(err, document.ErrOtherDocument):
+				warn(fmt.Sprintf("%s: %v, its verdicts are not carried", *live, err))
+			case err != nil:
+				return fmt.Errorf("the verdicts of %s: %w", *live, err)
+			default:
+				carried = &c
+			}
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("the verdicts of %s: %w", *live, err)
+		}
 	}
 	data, err := r.Encode()
 	if err != nil {
@@ -226,7 +249,40 @@ func (cli *CLI) runDocumentAnalyze(args []string) error {
 	printCertainties(out, s)
 	fmt.Fprintf(out, "Positions:  %d distinct, %d repeated\n", s.Positions, s.Repeated)
 	fmt.Fprintf(out, "Relevé:     %s\n", *output)
+	if c := carried; c != nil {
+		fmt.Fprintf(out, "Carried:    %d decisions from %s", c.Entries, *live)
+		if len(c.Lost) > 0 {
+			fmt.Fprintf(out, ", %d on diagrams no longer read (ranks %v)", len(c.Lost), c.Lost)
+		}
+		fmt.Fprintln(out)
+		if c.DefaultsChanged || c.DirectionChanged {
+			fmt.Fprintln(out, "            the defaults or direction confirmed were read otherwise: confirm them again")
+		}
+	}
 	return nil
+}
+
+// keepLiveReleve writes the live relevé lr to path, with the verdicts a
+// person gave on the one it replaces: the file is verified while the
+// reading writes it again.
+func keepLiveReleve(path string, lr *document.Releve, warn func(string)) {
+	if former, err := readReleveFile(path); err == nil {
+		if _, err := document.CarryVerdicts(lr, former); err != nil {
+			warn(fmt.Sprintf("%s: its verdicts are not carried: %v", path, err))
+			return
+		}
+	}
+	if err := document.WriteFile(path, lr); err != nil {
+		warn(fmt.Sprintf("%s: %v", path, err))
+	}
+}
+
+func readReleveFile(path string) (*document.Releve, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return document.Decode(data)
 }
 
 // printCertainties names what the state of the entries rests on: how their

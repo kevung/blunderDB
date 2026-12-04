@@ -3382,6 +3382,8 @@ Options:
     	Author of the document (default: the document's metadata)
   -calibration string
     	Read under this calibration: a JSON file, or a relevé that keeps one
+  -live string
+    	While reading, keep the relevé of the pages read so far in this file, to verify before the end (document verify); its verdicts are carried into the relevé read
   -o string
     	Write the relevé to this file (default: standard output)
   -title string

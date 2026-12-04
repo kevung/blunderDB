@@ -129,7 +129,10 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 	if title == "" || title == "." {
 		title = "Untitled document"
 	}
-	res, err := readPagesCached(src, n, sum, opts)
+	r := &Releve{Format: Format, Version: Version, Document: Source{
+		Title: title, Author: strings.TrimSpace(opts.Author), SHA256: sum, Pictures: what == "pictures",
+	}}
+	res, err := readPagesCached(src, n, sum, opts, opts.liveStructure(r, n, chapter))
 	if errors.Is(err, structure.ErrNoDiagram) {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the %s: %w", orDefault(what, "page images"), err)
 	}
@@ -141,19 +144,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 			opts.Warn(s)
 		}
 	}
-	r := &Releve{Format: Format, Version: Version, Document: Source{
-		Title: title, Author: strings.TrimSpace(opts.Author), SHA256: sum,
-		Profile: structureProfile(res.Profile), Defaults: learnDefaults(res.Diagrams, res.Profile),
-		Calibration: opts.Calibration,
-	}}
-	for _, d := range res.Diagrams {
-		e := structureEntry(d, len(r.Entries)+1, r.Document.Defaults)
-		if chapter != nil {
-			e.Chapter = chapter(e.Page)
-		}
-		r.Entries = append(r.Entries, e)
-	}
-	r.Document.Pages = n
+	fillStructure(r, res, n, opts.Calibration, chapter)
 	if res.Read < n {
 		if err := markPartial(r, res.Read, n, opts); err != nil {
 			return nil, err

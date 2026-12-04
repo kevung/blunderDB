@@ -458,10 +458,10 @@ func readContexts(rds []*boardReading, ds []Diagram, words, text map[int][]Word,
 // document learned and every diagram's context read, of the diagrams
 // found.
 func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int) (*Result, error) {
-	return readPages(ctx, pages, hints, onPage, onFinish, workers, nil)
+	return readPages(ctx, pages, hints, onPage, onFinish, workers, nil, nil)
 }
 
-func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int, cache PageCache) (*Result, error) {
+func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), onFinish func(done, total, diagrams int), workers int, cache PageCache, onPartial func(*Result)) (*Result, error) {
 	n := pages.Len()
 	reached := 0
 	report := func(done, diagrams int) {
@@ -558,6 +558,7 @@ func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done,
 		return nil, ErrNoCheckerShape
 	}
 	src.learned(geo, memo)
+	live := startLive(onPartial, geo, cal, workers)
 	res := &Result{Profile: Profile{Rx: geo.rx, Ry: geo.ry, Step: geo.step, LearnedOn: geo.learnedOn}}
 	var rds []*boardReading
 	words := map[int][]Word{}
@@ -594,18 +595,33 @@ func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done,
 		}
 		if rp.pg.Unread != nil {
 			res.Unread = append(res.Unread, PageError{i, rp.pg.Unread})
+			live.unread(i, rp.pg.Unread)
 			continue
 		}
 		res.Rejected += rp.rejected
 		rp.readBoards(geo, i)
 		storePage(cache, i, rp, geo)
+		live.add(i, rp, geo)
 		rds = rp.readings(i, rds)
 		if len(rp.zs) > 0 && len(rp.pg.Words) > 0 {
 			words[i] = rp.pg.Words
 		}
 		report(i+1, len(rds))
+		live.offer(i + 1)
 	}
 	trace.Event("pages", map[string]any{"read": limit, "diagrams": len(rds)})
+	live.close()
+	ds, prof := assembleDocument(rds, words, geo, cal, workers, startFinish(onFinish, len(rds)), true)
+	res.Profile, res.Diagrams, res.Read = prof, ds, limit
+	return res, nil
+}
+
+// assembleDocument reads what the whole document teaches — its figures, the places
+// of its pip counts, the colours of its checkers, its direction of play —
+// on the readings rds, then each diagram's pips and context under it. The
+// readings are consumed: a reading assembled once is not assembled again.
+// fin counts the steps; inspect calls the test hook on the sources.
+func assembleDocument(rds []*boardReading, words map[int][]Word, geo geometry, cal *calibration, workers int, fin *finishSteps, inspect bool) ([]Diagram, Profile) {
 	// A document drawing no filled checker may draw letters: read, they
 	// stand for its discs.
 	readLetterDocument(rds)
@@ -617,7 +633,6 @@ func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done,
 	for i, rd := range rds {
 		all[i] = rd.numbers
 	}
-	fin := startFinish(onFinish, len(rds))
 	digits := readNumbers(all, workers, fin.step)
 	slots := pipSlotsOf(rds, all, cal)
 	trace.Event("corners", nil)
@@ -662,13 +677,12 @@ func readPages(ctx context.Context, pages Pages, hints *Hints, onPage func(done,
 	fin.end()
 	missingCubes(rds, ds)
 	trace.Event("assembled", nil)
-	if inspectSources != nil {
+	if inspect && inspectSources != nil {
 		text, _ := releve(rds, words, nil, "", cal)
 		image, _ := releve(rds, nil, img, "", cal)
 		inspectSources(text, image, ds)
 	}
 	prof.PipsInImage = slots != nil
 	prof.Rx, prof.Ry, prof.Step, prof.LearnedOn = geo.rx, geo.ry, geo.step, geo.learnedOn
-	res.Profile, res.Diagrams, res.Read = prof, ds, limit
-	return res, nil
+	return ds, prof
 }

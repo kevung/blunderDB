@@ -330,6 +330,43 @@ func TestCLI_DocumentAnalyze(t *testing.T) {
 	}
 }
 
+// document analyze --live keeps the relevé of the pages read in a file a
+// person verifies while the reading goes on; the verdicts written there are
+// carried into the relevé the reading writes.
+func TestCLI_DocumentAnalyzeLive(t *testing.T) {
+	cli, _ := setupCLIWithDB(t)
+	dir := t.TempDir()
+	releve, live := filepath.Join(dir, "releve.json"), filepath.Join(dir, "live.json")
+	args := []string{"document", "analyze", "pkg/blunderdb/document/testdata/xg-diagrammes.pdf", "-o", releve, "--live", live}
+	captureOut(t, cli, func() {
+		if err := cli.Run(args); err != nil {
+			t.Fatal(err)
+		}
+	})
+	lr, err := document.Decode(mustRead(t, live))
+	if err != nil || lr.Document.Partial == nil || !lr.Document.Partial.Live || len(lr.Entries) == 0 {
+		t.Fatalf("live relevé %v: %+v", err, lr)
+	}
+	if err := document.SetVerdicts(lr, []document.EntryVerdict{{Rank: 1, Verdict: document.VerdictRejected}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := document.WriteFile(live, lr); err != nil {
+		t.Fatal(err)
+	}
+	out := captureOut(t, cli, func() {
+		if err := cli.Run(args); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if !strings.Contains(out, "Carried:    1 decisions from") {
+		t.Errorf("analyze --live:\n%s", out)
+	}
+	r, err := document.Decode(mustRead(t, releve))
+	if err != nil || !r.Entries[0].Rejected || r.Document.Partial != nil {
+		t.Fatalf("relevé %v: %+v", err, r.Entries[0])
+	}
+}
+
 // document verify writes the verdict in the relevé; given the document, it
 // changes the relevé kept beside it, which document check then reads.
 func TestCLI_DocumentVerify(t *testing.T) {
