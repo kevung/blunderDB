@@ -27,9 +27,10 @@ import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js
 import { hideAnkiAnswer } from '../stores/ankiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { GradeQuizChecker } from '../../wailsjs/go/database/Database.js';
+import { domain } from '../../wailsjs/go/models.js';
 
 const board = { points: Array.from({ length: 26 }, () => ({ color: -1, checkers: 0 })), bearoff: [0, 0] };
-const card = (/** @type {number} */ id, extra = {}) => ({ card: { id }, position: { id: 10, board, dice: [3, 1], decision_type: 0, player_on_roll: 0, ...extra } });
+const card = (/** @type {number} */ id, extra = {}) => domain.AnkiReviewCard.createFrom({ card: { id }, position: { id: 10, board, dice: [3, 1], decision_type: 0, player_on_roll: 0, ...extra } });
 
 describe('la note proposée', () => {
     test('une bonne réponse rapide est Facile, lente Bien', () => {

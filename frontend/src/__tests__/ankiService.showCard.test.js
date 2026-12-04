@@ -43,8 +43,9 @@ import { ankiAnswerShownStore } from '../stores/ankiStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { positionsStore } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
+import { domain } from '../../wailsjs/go/models.js';
 
-const card = (/** @type {number} */ id) => ({ card: { id: id * 100, state: 0 }, position: { id } });
+const card = (/** @type {number} */ id) => domain.AnkiReviewCard.createFrom({ card: { id: id * 100, state: 0 }, position: { id } });
 
 beforeEach(() => {
     vi.clearAllMocks();

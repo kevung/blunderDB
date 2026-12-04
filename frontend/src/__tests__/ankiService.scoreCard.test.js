@@ -40,9 +40,10 @@ import * as db from '../../wailsjs/go/database/Database.js';
 import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { SOURCE_SCORES, isScoreCard, scoreCardAways, sourceLabel, showCard, createDeck, syncDeckCards, nextCramCard } from '../services/ankiService.js';
+import { domain } from '../../wailsjs/go/models.js';
 
-const scoreCard = (/** @type {string} */ key) => ({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
-const positionCard = () => ({ card: { id: 2, state: 0, kind: 'position', key: '10', positionId: 10 }, position: { id: 10, board: [] } });
+const scoreCard = (/** @type {string} */ key) => domain.AnkiReviewCard.createFrom({ card: { id: 1, state: 0, kind: 'score', key, positionId: 0 }, position: { id: 0 } });
+const positionCard = () => domain.AnkiReviewCard.createFrom({ card: { id: 2, state: 0, kind: 'position', key: '10', positionId: 10 }, position: { id: 10, board: [] } });
 
 beforeEach(() => {
     vi.clearAllMocks();

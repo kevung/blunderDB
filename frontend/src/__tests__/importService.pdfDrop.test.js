@@ -69,7 +69,7 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetGammonNetAnalysisPly: vi.fn(),
     GetGammonNetPruneK: vi.fn()
 }));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn(() => () => {}) }));
+vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn((/** @type {unknown[]} */ ..._args) => () => {}) }));
 const setStatusBarMessage = vi.fn();
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: (/** @type {any[]} */ ...a) => setStatusBarMessage(...a) }));
 const ImportPaperArchive = vi.fn();

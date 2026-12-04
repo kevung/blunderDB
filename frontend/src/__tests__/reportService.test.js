@@ -11,7 +11,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 let stats = {};
 let positions = [];
-const StatsReportHTML = vi.fn(() => Promise.resolve('<!doctype html><html></html>'));
+const StatsReportHTML = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('<!doctype html><html></html>'));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     ComputeStats: () => Promise.resolve(stats),
@@ -19,8 +19,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     StatsReportHTML: (/** @type {any[]} */ ...args) => StatsReportHTML(...args)
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    SaveBoardImageDialog: vi.fn(() => Promise.resolve('')),
-    SaveBoardSVG: vi.fn(() => Promise.resolve(undefined))
+    SaveBoardImageDialog: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('')),
+    SaveBoardSVG: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(undefined))
 }));
 vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
 

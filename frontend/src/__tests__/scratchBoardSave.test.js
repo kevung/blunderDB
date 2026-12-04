@@ -19,27 +19,27 @@ import { get } from 'svelte/store';
 
 const db = vi.hoisted(() => ({
     SaveIndividualPosition: vi.fn(),
-    UpdatePosition: vi.fn(() => Promise.resolve()),
-    SaveAnalysis: vi.fn(() => Promise.resolve()),
-    SaveDisplayedEvaluation: vi.fn(() => Promise.resolve('written')),
-    SaveComment: vi.fn(() => Promise.resolve()),
-    LoadComment: vi.fn(() => Promise.resolve('')),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    ListPositionIDs: vi.fn(() => Promise.resolve([])),
-    CountPositions: vi.fn(() => Promise.resolve(0)),
-    IndexOfPosition: vi.fn(() => Promise.resolve(-1)),
-    CountPositionsWithoutAnalysis: vi.fn(() => Promise.resolve(0)),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    GetLastVisitedMatch: vi.fn(() => Promise.resolve(null)),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve([])),
-    LoadPositionsByIDs: vi.fn(() => Promise.resolve([]))
+    UpdatePosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    SaveAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    SaveDisplayedEvaluation: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('written')),
+    SaveComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    LoadComment: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('')),
+    LoadAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    CountPositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    IndexOfPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(-1)),
+    CountPositionsWithoutAnalysis: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(0)),
+    SaveLastVisitedPosition: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()),
+    GetLastVisitedMatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null)),
+    GetMatchMovePositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    LoadPositionsByIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([]))
 }));
 const config = vi.hoisted(() => ({
-    GetGammonNetAutoAnalyze: vi.fn(() => Promise.resolve(false)),
-    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn(() => Promise.resolve(12))
+    GetGammonNetAutoAnalyze: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(false)),
+    GetGammonNetAnalysisPly: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(2)),
+    GetGammonNetPruneK: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(12))
 }));
-const app = vi.hoisted(() => ({ QueueGammonNetBatch: vi.fn(() => Promise.resolve()) }));
+const app = vi.hoisted(() => ({ QueueGammonNetBatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()) }));
 const status = vi.hoisted(() => ({ setStatusBarMessage: vi.fn() }));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => db);
@@ -133,7 +133,7 @@ function lastStatus() {
 async function openSearchFromLibrary() {
     const ids = [11, 12, 13, 14];
     const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
     await openLibraryOf(ids);
     await positionsStore.getPosition(2);
     currentPositionIndexStore.set(2);
@@ -357,7 +357,7 @@ describe('the list behind the Eval board', () => {
     test('entered from the library, the saved id joins the list the exit puts back', async () => {
         const ids = [11, 12, 13, 14];
         const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-        positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+        positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
         await openLibraryOf(ids);
         await positionsStore.getPosition(2);
         currentPositionIndexStore.set(2);
@@ -414,7 +414,7 @@ describe('the list behind the Eval board', () => {
 async function openEvalFromLibrary() {
     const ids = [11, 12, 13, 14];
     const byId = new Map(ids.map((id) => [id, libraryPosition(id)]));
-    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter(Boolean));
+    positionsStore.setLoader(async (wanted) => wanted.map((id) => byId.get(id)).filter((p) => p !== undefined));
     await openLibraryOf(ids);
     await positionsStore.getPosition(2);
     currentPositionIndexStore.set(2);
