@@ -110,7 +110,7 @@ describe('les thèmes nommés', () => {
     // et des cases blancs sur sa surface sombre ; l'inverse, des contrôles
     // sombres sur une surface claire. La clarté de la surface tranche.
     test('le schéma de chaque thème suit la clarté de sa surface', () => {
-        const luminance = (hex) => {
+        const luminance = (/** @type {string} */ hex) => {
             const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
@@ -370,6 +370,7 @@ describe('encre des cartes, infobulle et liseré', () => {
                 '--color-primary': dark ? [26, 34, 42] : [14, 22, 30],
                 '--color-danger': dark ? [24, 32, 32] : [12, 20, 20]
             };
+            /** @type {Record<string, string>} */
             const ink = {
                 '--color-primary': theme.ui['--color-text'],
                 '--color-danger': dark ? mix(theme.ui['--color-danger'], 50, theme.ui['--color-text']) : theme.ui['--color-danger']
@@ -457,16 +458,16 @@ describe('encre des cartes, infobulle et liseré', () => {
 describe('texte posé sur un aplat de carte', () => {
     // Tout texte d'une case ou d'une pastille de carte a l'encre `--color-on-map`, la seule dont
     // le contraste est mesuré ci-dessus : un gris (`--color-text-muted`) tomberait sous 4,5:1.
-    for (const [file, selectors] of [
+    for (const [file, selectors] of /** @type {[string, string[]][]} */ ([
         ['ScoreMapView.svelte', ['.cell', '.equity', '.glyph', '.chip']],
         ['RollMapView.svelte', ['.cell']]
-    ]) {
+    ])) {
         test(`${file} : ${selectors.join(', ')} n'ont pas d'autre encre`, () => {
             const css = fs.readFileSync(path.join(SRC, 'components', file), 'utf8');
             for (const sel of selectors) {
                 const rule = css.match(new RegExp(`^\\s+${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'm'));
                 expect(rule, `${file} ${sel}`).not.toBeNull();
-                const ink = rule[1].match(/(?<![-\w])color:\s*([^;]+);/);
+                const ink = /** @type {RegExpMatchArray} */ (rule)[1].match(/(?<![-\w])color:\s*([^;]+);/);
                 if (ink) expect(ink[1].trim(), `${file} ${sel}`).toBe('var(--color-on-map)');
             }
         });
@@ -550,7 +551,7 @@ describe('direction de tournoi : épreuves, groupes et avertissements', () => {
     const EVENTS = [0, 1, 2, 3, 4, 5].map((i) => `--td-event-${i}`);
     const GROUPS = [1, 2, 3, 4, 5, 6].map((i) => `--group-color-${i}`);
     const GROUND = ['--color-surface', '--color-surface-alt', '--color-page', '--color-chrome'];
-    /** @param {string[]} colours @param {number} min */
+    /** @param {string[]} colours @param {number} min @param {string} label */
     const pairwise = (colours, min, label) => {
         for (let i = 0; i < colours.length; i++) {
             for (let j = i + 1; j < colours.length; j++) expect(contrast(colours[i], colours[j]), `${label} ${i}/${j}`).toBeGreaterThanOrEqual(min);

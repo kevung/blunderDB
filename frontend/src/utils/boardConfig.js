@@ -2,7 +2,7 @@
 // les diagrammes du rapport (rendus hors écran avec les mêmes fonctions de
 // scène) partagent ce littéral pour ne jamais faire diverger deux palettes.
 
-/** @typedef {ReturnType<typeof defaultBoardConfig>} BoardConfig */
+/** @typedef {ReturnType<typeof defaultBoardConfig> & { pageInk?: string }} BoardConfig */
 
 /**
  * Une configuration NEUVE à chaque appel : l'appelant la mute (applyPalette), et deux plateaux

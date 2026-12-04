@@ -81,7 +81,7 @@ func classifyForBlack(b *domain.Board) domain.GameType {
 
 	// Blitz, prime-vs-prime and ace-point game are not classified: measured
 	// against judged positions their rules were wrong two times in five or
-	// more (tasks/stats-plans-de-jeu/AUDIT.md), and a wrong name costs a study
+	// more, and a wrong name costs a study
 	// plan more than no name. Their tokens stay readable in saved filters; the
 	// positions they named classify as holding or contact.
 
