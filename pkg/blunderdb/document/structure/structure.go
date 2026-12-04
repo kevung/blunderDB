@@ -61,8 +61,10 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/capture"
+	"github.com/kevung/blunderdb/pkg/blunderdb/document/internal/trace"
 )
 
 // MaxPixels bounds one page image: a letter page at 300 dpi is 8.4 million
@@ -244,24 +246,37 @@ var inspectReading func(*boardReading)
 func image2Rect(b box) image.Rectangle { return image.Rect(b.x0, b.y0, b.x1, b.y1) }
 
 func loadPage(pages Pages, i int) (*raster, Page, error) {
+	g, pg, _, err := loadPageTimed(pages, i)
+	return g, pg, err
+}
+
+// loadPageTimed is loadPage also giving how long the page took to compose
+// and to normalise, for the trace.
+func loadPageTimed(pages Pages, i int) (*raster, Page, [2]time.Duration, error) {
+	var took [2]time.Duration
+	t0 := time.Now()
 	pg, err := pages.Page(i)
+	took[0] = time.Since(t0)
 	if err != nil {
-		return nil, pg, err
+		return nil, pg, took, err
 	}
 	if pg.Unread != nil {
-		return nil, pg, errUnread
+		return nil, pg, took, errUnread
 	}
 	if pg.Image == nil {
-		return nil, pg, fmt.Errorf("%w: page %d has no image", ErrPage, i+1)
+		return nil, pg, took, fmt.Errorf("%w: page %d has no image", ErrPage, i+1)
 	}
 	b := pg.Image.Bounds()
 	if b.Dx() < 32 || b.Dy() < 32 || b.Dx()*b.Dy() > MaxPixels || b.Dx() > 40_000 || b.Dy() > 40_000 {
-		return nil, pg, fmt.Errorf("%w: page %d is %d×%d pixels", ErrPage, i+1, b.Dx(), b.Dy())
+		return nil, pg, took, fmt.Errorf("%w: page %d is %d×%d pixels", ErrPage, i+1, b.Dx(), b.Dy())
 	}
 	if pg.DPI < 50 || pg.DPI > 1200 {
-		return nil, pg, fmt.Errorf("%w: page %d at %.0f dpi, want 50 to 1200", ErrPage, i+1, pg.DPI)
+		return nil, pg, took, fmt.Errorf("%w: page %d at %.0f dpi, want 50 to 1200", ErrPage, i+1, pg.DPI)
 	}
-	return normalize(fromImage(pg.Image)), pg, nil
+	t1 := time.Now()
+	g := normalize(fromImage(pg.Image))
+	took[1] = time.Since(t1)
+	return g, pg, took, nil
 }
 
 func diagramsOf(g *raster, dpi float64, tpl *fieldTemplate) ([]zone, int) {
@@ -286,13 +301,17 @@ type readPage struct {
 	numbers  [][]printedNumber
 	captions [][][]captionWord
 	w, h     int
+	// boards are the zones' checkers, read once the document's geometry
+	// is learned (readBoards); nil before.
+	boards []boardReading
 }
 
 // readPageAt loads page i and reads its zones; an unread page is returned
 // with pg.Unread set and no error.
 func readPageAt(pages Pages, i int, cal *calibration) (*readPage, error) {
-	g, pg, err := loadPage(pages, i)
+	g, pg, took, err := loadPageTimed(pages, i)
 	if errors.Is(err, errUnread) {
+		trace.Event("page", map[string]any{"page": i + 1, "scan": took[0], "unread": true})
 		return &readPage{pg: pg}, nil
 	}
 	if err != nil {
@@ -300,12 +319,18 @@ func readPageAt(pages Pages, i int, cal *calibration) (*readPage, error) {
 	}
 	pg.Image = nil
 	rp := &readPage{pg: pg, w: g.w, h: g.h}
+	t0 := time.Now()
 	rp.zs, rp.rejected = diagramsOf(g, pg.DPI, cal.template())
+	t1 := time.Now()
 	for _, z := range rp.zs {
 		rp.numbers = append(rp.numbers, extractNumbers(g, z.bbox))
 		if len(pg.Words) == 0 {
 			rp.captions = append(rp.captions, extractCaptions(g, z.bbox))
 		}
+	}
+	if trace.On() {
+		trace.Event("page", map[string]any{"page": i + 1, "scan": took[0], "normalize": took[1],
+			"locate": t1.Sub(t0), "figures": time.Since(t1), "zones": len(rp.zs), "w": g.w, "h": g.h})
 	}
 	return rp, nil
 }
@@ -330,6 +355,15 @@ func ReadProgress(ctx context.Context, pages Pages, onPage func(done, diagrams i
 // returned (Result.Read) when it holds a diagram, the context's error
 // otherwise.
 func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int)) (*Result, error) {
+	return ReadParallel(ctx, pages, hints, onPage, 1)
+}
+
+// ReadParallel is ReadHinted reading up to workers pages at once when the
+// pages can be forked (Forker): the result, the progress reported and what
+// a cancellation keeps are the same whatever their number, the pages being
+// read ahead and taken in order. Each worker holds a page's images and
+// rasters while it reads it: workers bounds that memory.
+func ReadParallel(ctx context.Context, pages Pages, hints *Hints, onPage func(done, diagrams int), workers int) (*Result, error) {
 	n := pages.Len()
 	reached := 0
 	report := func(done, diagrams int) {
@@ -348,6 +382,8 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 	if err != nil {
 		return nil, err
 	}
+	src := lookahead(ctx, pages, cal, workers)
+	defer src.stop()
 	var samples [][]hole
 	unread, firstUnread := 0, error(nil)
 	var ps []float64
@@ -368,7 +404,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 			limit, stopped = i, err
 			break
 		}
-		rp, err := readPageAt(pages, i, cal)
+		rp, err := src.page(i)
 		if err != nil {
 			if cancelled(err) {
 				limit, stopped = i, err
@@ -406,10 +442,12 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		}
 		return nil, ErrNoDiagram
 	}
+	trace.Event("learned", map[string]any{"samples": len(samples)})
 	geo, ok := estimateGeometry(samples, ps, cal.stackStep())
 	if !ok {
 		return nil, ErrNoCheckerShape
 	}
+	src.learned(geo, memo)
 	res := &Result{Profile: Profile{Rx: geo.rx, Ry: geo.ry, Step: geo.step, LearnedOn: geo.learnedOn}}
 	var rds []*boardReading
 	words := map[int][]Word{}
@@ -424,7 +462,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 				break
 			}
 			var err error
-			if rp, err = readPageAt(pages, i, cal); err != nil {
+			if rp, err = src.page(i); err != nil {
 				if cancelled(err) {
 					limit = i
 					break
@@ -438,8 +476,9 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 			continue
 		}
 		res.Rejected += rp.rejected
+		rp.readBoards(geo, i)
 		for k, z := range zs {
-			rd := readBoard(z, geo)
+			rd := rp.boards[k]
 			rd.digits, rd.cubes, rd.dice, rd.field, rd.trays = z.digits, z.cubes, z.dice, z.field, z.trays
 			rd.marks, rd.money = z.marks, z.money
 			rd.page, rd.bbox, rd.pageW, rd.pageH = i, z.bbox, rp.w, rp.h
@@ -457,6 +496,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		}
 		report(i+1, len(rds))
 	}
+	trace.Event("pages", map[string]any{"read": limit, "diagrams": len(rds)})
 	// A document drawing no filled checker may draw letters: read, they
 	// stand for its discs.
 	readLetterDocument(rds)
@@ -469,14 +509,8 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		all[i] = rd.numbers
 	}
 	digits := readNumbers(all)
-	var slots []pipSlot
-	voters := 0
-	for _, h := range corners {
-		bare, _ := releve(rds, nil, nil, h, cal)
-		if s, v := learnPipSlots(all, bare); s != nil && v > voters {
-			slots, voters = s, v
-		}
-	}
+	slots := pipSlotsOf(rds, all, cal, workers > 1)
+	trace.Event("corners", nil)
 	stretch := 1.0
 	if geo.rx > 0.03 && geo.ry > 0.03 {
 		stretch = (geo.rx - 0.03) / (geo.ry - 0.03)
@@ -499,6 +533,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		rd.cubes, rd.offMarks = offMarks(rd)
 		rd.numbers = nil
 	}
+	trace.Event("figures", nil)
 	ds, prof := releve(rds, words, img, "", cal)
 	// A page without a text layer gives the words read in its captions,
 	// to the context only: the pips are read in the image.
@@ -523,6 +558,7 @@ func ReadHinted(ctx context.Context, pages Pages, hints *Hints, onPage func(done
 		readContext(rds[i], &ds[i], ws, prof, envs[i])
 	}
 	missingCubes(rds, ds)
+	trace.Event("assembled", nil)
 	if inspectSources != nil {
 		text, _ := releve(rds, words, nil, "", cal)
 		image, _ := releve(rds, nil, img, "", cal)

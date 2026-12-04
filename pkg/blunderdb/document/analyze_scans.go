@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/document/internal/trace"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/pdf"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/structure"
 )
@@ -21,7 +22,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if n > structure.MaxPages {
 		return nil, fmt.Errorf("document: %d pages, at most %d", n, structure.MaxPages)
 	}
-	res, err := structure.ReadHinted(opts.context(), pdfScans{opts.context(), rd, n}, opts.Calibration.hints(), opts.pageHook(n))
+	res, err := structure.ReadParallel(opts.context(), pdfScans{opts.context(), rd, n}, opts.Calibration.hints(), opts.pageHook(n), opts.workers())
 	if errors.Is(err, structure.ErrNoPage) && errors.Is(err, pdf.ErrNoPageImage) {
 		return nil, fmt.Errorf("%w; %w", ErrNoGlyphDiagram, err)
 	}
@@ -54,6 +55,7 @@ func analyzeScans(rd *pdf.Reader, r *Releve, opts AnalyzeOptions, outline []pdf.
 	if err := r.Validate(); err != nil {
 		return nil, err
 	}
+	trace.Event("done", map[string]any{"entries": len(r.Entries)})
 	return r, nil
 }
 
@@ -99,6 +101,11 @@ type pdfScans struct {
 }
 
 func (s pdfScans) Len() int { return s.n }
+
+// Fork reads the same pages through a reader of their own, under ctx.
+func (s pdfScans) Fork(ctx context.Context) structure.Pages {
+	return pdfScans{ctx, s.r.Fork(), s.n}
+}
 
 func (s pdfScans) Page(i int) (structure.Page, error) {
 	p, err := s.r.Page(i + 1)

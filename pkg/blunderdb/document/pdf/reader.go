@@ -10,6 +10,7 @@ import (
 	"io"
 	"regexp"
 	"strconv"
+	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/jbig2"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/jpx"
@@ -93,12 +94,11 @@ type Reader struct {
 	trailer   Dict
 	cache     map[int]Object
 	resolving map[int]bool
-	decoded   int64
 	fonts     map[int]*Font
 	objStm    map[int][]byte
 	pages     []Page
-	jpx       jpx.Budget
-	jbig2     jbig2.Budget
+	// spent is what the file has decoded, shared by the reader and its forks.
+	spent *spent
 	// ctx is the context of the Scan in progress, which a JPEG 2000
 	// decode checks as it goes.
 	ctx context.Context
@@ -119,7 +119,7 @@ func Open(data []byte, lim Limits) (r *Reader, err error) {
 	if !bytes.Contains(head, []byte("%PDF-")) {
 		return nil, ErrNotPDF
 	}
-	r = &Reader{data: data, lim: lim, cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}, jpx: jpx.Budget{Left: lim.MaxJPXPixels}, jbig2: jbig2.Budget{Left: lim.MaxJBIG2Pixels}}
+	r = &Reader{data: data, lim: lim, cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}, spent: &spent{jpx: jpx.Budget{Left: lim.MaxJPXPixels}, jbig2: jbig2.Budget{Left: lim.MaxJBIG2Pixels}}}
 	if err := r.readXref(); err != nil || r.rootDict() == nil {
 		r.xref, r.trailer = nil, nil
 		r.cache = map[int]Object{}
@@ -137,6 +137,24 @@ func Open(data []byte, lim Limits) (r *Reader, err error) {
 		return nil, err
 	}
 	return r, nil
+}
+
+// spent is what a file has decoded, against its Limits: a reader and its
+// forks spend from one, so a file decodes no more read at once by several
+// goroutines than by one.
+type spent struct {
+	decoded atomic.Int64
+	jpx     jpx.Budget
+	jbig2   jbig2.Budget
+}
+
+// Fork returns a reader of the same file for another goroutine. It shares
+// what no reading changes (the file's bytes, its cross-reference, trailer
+// and pages) and what the file may still decode; its caches of objects and
+// fonts are its own. Neither reader may be used before Open has returned.
+func (r *Reader) Fork() *Reader {
+	return &Reader{data: r.data, lim: r.lim, xref: r.xref, trailer: r.trailer, pages: r.pages, spent: r.spent,
+		cache: map[int]Object{}, resolving: map[int]bool{}, fonts: map[int]*Font{}, objStm: map[int][]byte{}}
 }
 
 func (r *Reader) rootDict() Dict {
@@ -607,8 +625,7 @@ func (r *Reader) Decode(s *Stream) (out []byte, err error) {
 	if codec != "" {
 		return nil, fmt.Errorf("%w: %s", ErrUnsupported, codec)
 	}
-	r.decoded += int64(len(data))
-	if r.decoded > r.lim.MaxDecoded {
+	if r.spent.decoded.Add(int64(len(data))) > r.lim.MaxDecoded {
 		return nil, fmt.Errorf("%w: the file decodes to more than %d bytes", ErrTooLarge, r.lim.MaxDecoded)
 	}
 	return data, nil

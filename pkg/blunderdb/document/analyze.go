@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/document/internal/trace"
 	"github.com/kevung/blunderdb/pkg/blunderdb/document/pdf"
 )
 
@@ -56,6 +57,9 @@ type AnalyzeOptions struct {
 	// stage, the last one of each always delivered); wrap it with
 	// ThrottledProgress to bound its rate.
 	Progress func(Progress) `json:"-"`
+	// Workers is how many pages of a scanned document are read at once;
+	// 0 lets DefaultWorkers choose. The relevé is the same whatever it is.
+	Workers int `json:"-"`
 }
 
 // Progress is how far a reading has gone: Page of Pages done, Diagrams found
@@ -171,6 +175,7 @@ func analyzePDF(data []byte, sum [sha256.Size]byte, opts AnalyzeOptions) (*Relev
 	// The window has something to show as soon as the document is open:
 	// examining a long book's pages takes seconds before its first is read.
 	opts.reportStage(StageExamine, 0, rd.NumPages(), 0)
+	trace.Event("open", map[string]any{"pages": rd.NumPages()})
 	title, author := rd.Info()
 	if t := strings.TrimSpace(opts.Title); t != "" {
 		title = t
@@ -250,6 +255,7 @@ func analyzePDF(data []byte, sum [sha256.Size]byte, opts AnalyzeOptions) (*Relev
 		}
 		opts.reportStage(stage, n, rd.NumPages(), len(r.Entries))
 	}
+	trace.Event("examined", map[string]any{"entries": len(r.Entries)})
 	if len(r.Entries) == 0 && !boardFont {
 		return analyzeScans(rd, r, opts, outline)
 	}

@@ -502,7 +502,10 @@ func TestAnalyzeFileCancelledInJPEG2000(t *testing.T) {
 		}
 	}
 	ctx := &errAfter{Context: context.Background(), n: 20}
-	if _, err := AnalyzeFile(dir, AnalyzeOptions{Context: ctx}); !errors.Is(err, context.Canceled) {
+	// One worker: errAfter counts the checks of a single goroutine, and
+	// cancels through Err alone, which a context derived for workers does
+	// not consult.
+	if _, err := AnalyzeFile(dir, AnalyzeOptions{Context: ctx, Workers: 1}); !errors.Is(err, context.Canceled) {
 		t.Errorf("a cancelled document: %v", err)
 	}
 	if ctx.calls != ctx.n {
@@ -571,5 +574,24 @@ func TestStructureEntryRollRead(t *testing.T) {
 	}
 	if g := r.Entries[0]; g.RollRead || g.Context != ContextToVerify {
 		t.Errorf("roll corrected: %+v", g)
+	}
+}
+
+// A scanned document read by several workers gives the relevé one worker
+// gives; under -race, this is where the reading ahead is watched.
+func TestAnalyzeFileWorkersSameReleve(t *testing.T) {
+	read := func(workers int) *Releve {
+		r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Title: "x", Workers: workers})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	one := read(1)
+	if len(one.Entries) == 0 {
+		t.Fatal("no diagram read")
+	}
+	if three := read(3); !reflect.DeepEqual(three, one) {
+		t.Error("three workers read another relevé than one")
 	}
 }

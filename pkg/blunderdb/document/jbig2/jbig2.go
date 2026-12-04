@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync/atomic"
 )
 
 var (
@@ -36,6 +37,20 @@ type Info struct {
 // regions, each symbol of its dictionaries and each symbol its text regions
 // place. The zero value allows nothing; a nil *Budget allows everything.
 type Budget struct{ Left int64 }
+
+// spend takes n pixels from the budget, which decoders running at once on
+// one document share; false, the budget untouched, when fewer are left.
+func (b *Budget) spend(n int64) bool {
+	for {
+		left := atomic.LoadInt64(&b.Left)
+		if n > left {
+			return false
+		}
+		if atomic.CompareAndSwapInt64(&b.Left, left, left-n) {
+			return true
+		}
+	}
+}
 
 // Page is a decoded page: rows of Stride bytes, the most significant bit
 // first, a 1 bit black.
@@ -100,10 +115,9 @@ func (dc *decoder) spend(n int64) error {
 	if dc.budget == nil {
 		return nil
 	}
-	if n > dc.budget.Left {
+	if !dc.budget.spend(n) {
 		return ErrBudget
 	}
-	dc.budget.Left -= n
 	return nil
 }
 

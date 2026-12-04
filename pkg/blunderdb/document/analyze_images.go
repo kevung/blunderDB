@@ -108,7 +108,7 @@ func AnalyzeImages(paths []string, opts AnalyzeOptions) (*Releve, error) {
 		}
 		h.Write(data)
 	}
-	src := &imageFiles{ctx: opts.context(), paths: paths, jpx: jpx.Budget{Left: MaxJPXPixels}}
+	src := &imageFiles{ctx: opts.context(), paths: paths, jpx: &jpx.Budget{Left: MaxJPXPixels}}
 	return releveOfPages(src, len(paths), hex.EncodeToString(h.Sum(nil)), opts, nil, "")
 }
 
@@ -129,7 +129,7 @@ func releveOfPages(src structure.Pages, n int, sum string, opts AnalyzeOptions, 
 	if title == "" || title == "." {
 		title = "Untitled document"
 	}
-	res, err := structure.ReadHinted(opts.context(), src, opts.Calibration.hints(), opts.pageHook(n))
+	res, err := structure.ReadParallel(opts.context(), src, opts.Calibration.hints(), opts.pageHook(n), opts.workers())
 	if errors.Is(err, structure.ErrNoDiagram) {
 		return nil, fmt.Errorf("document: no backgammon diagram found in the %s: %w", orDefault(what, "page images"), err)
 	}
@@ -305,7 +305,7 @@ func structureProfile(p structure.Profile) *Profile {
 type imageFiles struct {
 	ctx   context.Context
 	paths []string
-	jpx   jpx.Budget
+	jpx   *jpx.Budget
 }
 
 // MaxJPXPixels bounds the pixels a document decodes from JPEG 2000 files.
@@ -316,13 +316,18 @@ const MaxJPXPixels = 4_000_000_000
 
 func (f *imageFiles) Len() int { return len(f.paths) }
 
+// Fork reads the same files under ctx, spending the same budget.
+func (f *imageFiles) Fork(ctx context.Context) structure.Pages {
+	return &imageFiles{ctx: ctx, paths: f.paths, jpx: f.jpx}
+}
+
 func (f *imageFiles) Page(i int) (structure.Page, error) {
 	data, err := readBounded(f.paths[i])
 	if err != nil {
 		return structure.Page{}, err
 	}
 	if isJPEG2000(f.paths[i]) {
-		img, info, err := jpx.Decode(f.ctx, data, 0, 0, &f.jpx)
+		img, info, err := jpx.Decode(f.ctx, data, 0, 0, f.jpx)
 		if err != nil {
 			return structure.Page{}, fmt.Errorf("%s: %w", f.paths[i], err)
 		}

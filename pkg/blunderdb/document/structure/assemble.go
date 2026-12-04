@@ -850,7 +850,13 @@ func releve(rds []*boardReading, words map[int][]Word, img []*[2]int, home strin
 				}
 			}
 		}
-		rd.numbered = numberedCorner(rd, fs[i].num)
+		// Only the relevé itself (no corner imposed) numbers the readings:
+		// the corners tried for the pips' places run at once on the same
+		// readings, and their numbering, read without words, would be
+		// replaced anyway.
+		if home == "" {
+			rd.numbered = numberedCorner(rd, fs[i].num)
+		}
 		for _, s := range []byte("GDLB") {
 			n := len(fs[i].side[s])
 			if (s == 'L' || s == 'B') && n == 2 || (s == 'G' || s == 'D') && n >= 2 && !trayCounts(fs[i].side[s]) {
