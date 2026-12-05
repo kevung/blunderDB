@@ -16,7 +16,7 @@ import (
 func TestGenerateLibraryIsScopedByTenant(t *testing.T) {
 	ts := newPostgresTestServer(t)
 	pos := domain.InitializePosition()
-	resp := postTenant(t, ts, "11", "/v1/positions.save", positionReq{Position: &pos})
+	resp := postAs(t, ts, "11", "/v1/positions.save", positionReq{Position: &pos})
 	var saved positionSaveResp
 	if err := json.NewDecoder(resp.Body).Decode(&saved); err != nil {
 		t.Fatal(err)
@@ -27,7 +27,7 @@ func TestGenerateLibraryIsScopedByTenant(t *testing.T) {
 		tenant string
 		status int
 	}{{"11", http.StatusOK}, {"12", http.StatusNotFound}} {
-		r := postTenant(t, ts, c.tenant, "/v1/training.generateBearoff", body)
+		r := postAs(t, ts, c.tenant, "/v1/training.generateBearoff", body)
 		r.Body.Close()
 		if r.StatusCode != c.status {
 			t.Errorf("tenant %s: status %d, want %d", c.tenant, r.StatusCode, c.status)

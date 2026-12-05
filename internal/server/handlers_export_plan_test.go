@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -36,26 +35,14 @@ func TestExportPlanAgreesWithExportReport(t *testing.T) {
 	if _, err := st.Transcriptions().Save(ctx, testTenant, &storage.Transcription{MatchID: matchID, Label: "brouillon", Document: `{"header":{}}`}); err != nil {
 		t.Fatal(err)
 	}
-	p := domain.InitializePosition()
-	posID, err := st.Positions().Save(ctx, testTenant, &p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	deck, err := st.Anki().CreateDeck(ctx, testTenant, "Ouvertures", "", domain.AnkiSourceSearch, 0, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := st.Anki().SyncWithPositions(ctx, testTenant, deck, []int64{posID}); err != nil {
-		t.Fatal(err)
-	}
 
+	// One body is enough here: the plan/report agreement per scope is the
+	// storage contract's (storagetest testExportPlanMatchesReport).
 	for _, tc := range []struct {
 		name string
 		req  any
 	}{
 		{"whole tenant", nil},
-		{"decks named", shareBody("deckIDs", deck)},
-		{"drafts off", map[string]any{"includeTranscriptions": false}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var plan ingest.ExportPlan

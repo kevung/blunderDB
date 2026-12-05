@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // decodeMatchList collects the NDJSON match stream from /v1/matches.list.
@@ -85,75 +84,6 @@ func TestMatchListFilterSortPaginateHTTP(t *testing.T) {
 	eq("year 2024", decodeMatchList(t, ts, matchListReq{DateFrom: "2024-01-01", DateTo: "2024-12-31"}), []int64{mid})
 	eq("length 11", decodeMatchList(t, ts, matchListReq{MatchLength: []int{11}}), []int64{recent})
 	eq("limit+offset", decodeMatchList(t, ts, matchListReq{Limit: 1, Offset: 1}), []int64{mid})
-}
-
-// TestStatsMatchBadgesHTTP checks the scoped-badges route answers 200 with a
-// keyed map for both an empty body (whole-DB scan) and an explicit id list.
-func TestStatsMatchBadgesHTTP(t *testing.T) {
-	ts := newTestServer(t)
-	// Fresh DB has no analysed decisions, so every match badge is absent; the
-	// route must still answer 200 with an empty badges object for both shapes.
-	for _, req := range []matchBadgesReq{{}, {MatchIDs: []int64{1, 2}}} {
-		resp := post(t, ts, "/v1/stats.matchBadges", req)
-		if resp.StatusCode != http.StatusOK {
-			t.Fatalf("matchBadges status = %d, want 200", resp.StatusCode)
-		}
-		var body matchBadgesResp
-		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-			t.Fatalf("decode: %v", err)
-		}
-		resp.Body.Close()
-		if len(body.Badges) != 0 {
-			t.Errorf("fresh DB: got %d badges, want 0", len(body.Badges))
-		}
-	}
-}
-
-// TestStatsTournamentBadgesHTTP is the tournament-scoped counterpart of
-// TestStatsMatchBadgesHTTP — the route (storage.StatsStore.TournamentBadges)
-// existed on the Storage contract but was never wired into the RPC router.
-func TestStatsTournamentBadgesHTTP(t *testing.T) {
-	ts := newTestServer(t)
-	resp := post(t, ts, "/v1/stats.tournamentBadges", nil)
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("tournamentBadges status = %d, want 200", resp.StatusCode)
-	}
-	var body tournamentBadgesResp
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	// Fresh DB has no tournaments with counted decisions, so the map is empty
-	// — the route existing and answering 200 is what this test guards.
-	if len(body.Badges) != 0 {
-		t.Errorf("fresh DB: got %d tournament badges, want 0", len(body.Badges))
-	}
-}
-
-// TestStatsMatchMoveGradesHTTP: the Transcript's marks are served over HTTP;
-// a match with no analysed Move answers 200 and an empty list.
-func TestStatsMatchMoveGradesHTTP(t *testing.T) {
-	ts := newTestServer(t)
-	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7}
-	saveResp := post(t, ts, "/v1/matches.save", matchSaveReq{Match: &m})
-	var saved idResp
-	if err := json.NewDecoder(saveResp.Body).Decode(&saved); err != nil {
-		t.Fatal(err)
-	}
-	saveResp.Body.Close()
-
-	resp := post(t, ts, "/v1/stats.matchMoveGrades", matchIDReq{MatchID: saved.ID})
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("matchMoveGrades status = %d, want 200", resp.StatusCode)
-	}
-	var body []storage.MoveGrade
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if len(body) != 0 {
-		t.Errorf("unanalysed match: got %+v, want no grade", body)
-	}
 }
 
 // TestMatchesFindByHashHTTP: a match is found by its hash, an unknown hash

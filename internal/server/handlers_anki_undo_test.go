@@ -10,8 +10,8 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
-// TestUndoReviewRoute grades a card then undoes the grade over HTTP: the
-// card comes back as it was, and a second undo is the named 409.
+// TestUndoReviewRoute: undoing a card with no review is the named 409; the
+// restore itself is the storage contract's (testAnkiUndoReviewRestoresState).
 func TestUndoReviewRoute(t *testing.T) {
 	ts := newTestServer(t)
 	decode := func(path string, req, v any) {
@@ -37,17 +37,10 @@ func TestUndoReviewRoute(t *testing.T) {
 	var card domain.AnkiReviewCard
 	decode("/v1/anki.nextCard", deckIDReq{DeckID: deck.ID}, &card)
 
-	decode("/v1/anki.reviewCard", reviewCardReq{CardID: card.Card.ID, Rating: 3}, nil)
-	var restored domain.AnkiReviewCard
-	decode("/v1/anki.undoReview", cardIDReq{CardID: card.Card.ID}, &restored)
-	if restored.Card != card.Card {
-		t.Errorf("restored card = %+v, want %+v", restored.Card, card.Card)
-	}
-
 	resp := post(t, ts, "/v1/anki.undoReview", cardIDReq{CardID: card.Card.ID})
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusConflict || !strings.Contains(string(body), "the card has no review to undo") {
-		t.Errorf("second undo = %d %s, want 409 naming the refusal", resp.StatusCode, body)
+		t.Errorf("undo without review = %d %s, want 409 naming the refusal", resp.StatusCode, body)
 	}
 }

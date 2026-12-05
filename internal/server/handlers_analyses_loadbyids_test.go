@@ -1,14 +1,12 @@
 package server
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"testing"
 
-	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
@@ -22,7 +20,7 @@ func saveAnalysedPosition(t *testing.T, ts *httptest.Server, tenant string, n in
 	p := domain.InitializePosition()
 	p.DecisionType = domain.CheckerAction
 	p.Score = [2]int{n, 0}
-	resp := postAsTenant(t, ts, tenant, "/v1/positions.save", positionReq{Position: &p})
+	resp := postAs(t, ts, tenant, "/v1/positions.save", positionReq{Position: &p})
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("positions.save status = %d, want 200", resp.StatusCode)
@@ -35,7 +33,7 @@ func saveAnalysedPosition(t *testing.T, ts *httptest.Server, tenant string, n in
 		return saved.ID
 	}
 	a := &domain.PositionAnalysis{XGID: analysisXGID(saved.ID), AnalysisType: "XG Roller++"}
-	resp2 := postAsTenant(t, ts, tenant, "/v1/analyses.save", analysisSaveReq{PositionID: saved.ID, Analysis: a})
+	resp2 := postAs(t, ts, tenant, "/v1/analyses.save", analysisSaveReq{PositionID: saved.ID, Analysis: a})
 	defer resp2.Body.Close()
 	if resp2.StatusCode != http.StatusOK {
 		t.Fatalf("analyses.save status = %d, want 200", resp2.StatusCode)
@@ -47,28 +45,10 @@ func analysisXGID(id int64) string { return "xgid-" + itoa64(id) }
 
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
 
-// postAsTenant is post (handlers_domain_test.go) under the tenant given. The
-// postgres-tagged postTenant is not reachable from this untagged file.
-func postAsTenant(t *testing.T, ts *httptest.Server, tenant, path string, body any) *http.Response {
-	t.Helper()
-	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(body); err != nil {
-		t.Fatal(err)
-	}
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+path, &buf)
-	req.Header.Set(middleware.TenantHeader, tenant)
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return resp
-}
-
 // loadAnalysesByIDs posts analyses.loadByIds and decodes the answer.
 func loadAnalysesByIDs(t *testing.T, ts *httptest.Server, tenant string, ids []int64) []domain.PositionAnalysis {
 	t.Helper()
-	resp := postAsTenant(t, ts, tenant, "/v1/analyses.loadByIds", idsReq{IDs: ids})
+	resp := postAs(t, ts, tenant, "/v1/analyses.loadByIds", idsReq{IDs: ids})
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("analyses.loadByIds status = %d, want 200", resp.StatusCode)

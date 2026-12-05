@@ -121,13 +121,13 @@ func daemonAnalysisParity(t *testing.T, ts *httptest.Server, st storage.Stores, 
 	t.Helper()
 	pid := seedPlayedPosition(t, st, tenant)
 	for _, a := range parityAnalyses() {
-		resp := postAsTenant(t, ts, tenant, "/v1/analyses.merge", analysisSaveReq{PositionID: pid, Analysis: &a})
+		resp := postAs(t, ts, tenant, "/v1/analyses.merge", analysisSaveReq{PositionID: pid, Analysis: &a})
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
 			t.Fatalf("analyses.merge status = %d, want 200", resp.StatusCode)
 		}
 	}
-	resp := postAsTenant(t, ts, tenant, "/v1/analyses.load", analysisLoadReq{PositionID: pid, WithPlayed: true})
+	resp := postAs(t, ts, tenant, "/v1/analyses.load", analysisLoadReq{PositionID: pid, WithPlayed: true})
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("analyses.load status = %d, want 200", resp.StatusCode)
@@ -191,13 +191,13 @@ func TestAnalysesSaveLoad_DefaultsUnchanged(t *testing.T) {
 	ts, srv := newTestServerAndHandler(t)
 	pid := seedPlayedPosition(t, srv.opts.Storage, testTenant)
 	for _, a := range parityAnalyses() {
-		resp := postAsTenant(t, ts, testTenant, "/v1/analyses.save", analysisSaveReq{PositionID: pid, Analysis: &a})
+		resp := postAs(t, ts, testTenant, "/v1/analyses.save", analysisSaveReq{PositionID: pid, Analysis: &a})
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
 			t.Fatalf("analyses.save status = %d, want 200", resp.StatusCode)
 		}
 	}
-	resp := postAsTenant(t, ts, testTenant, "/v1/analyses.load", positionIDReq{PositionID: pid})
+	resp := postAs(t, ts, testTenant, "/v1/analyses.load", positionIDReq{PositionID: pid})
 	defer resp.Body.Close()
 	var got domain.PositionAnalysis
 	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
