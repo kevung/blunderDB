@@ -95,6 +95,10 @@ vers lui : c'est dans cet antivirus qu'il faut consulter la quarantaine et
 ajouter une exception pour le chemin de blunderDB. L'élément peut avoir été
 bloqué sans apparaître en quarantaine.
 
+Si l'antivirus bloque l'exécutable, la variante ``-noupx`` (non compressée),
+publiée à côté de la version principale (``blunderDB-windows-<version>-noupx.exe``),
+est souvent moins signalée.
+
 Windows Defender est connu pour déclencher des faux positifs. Ce problème est
 explicitement mentionné dans la FAQ du site officiel de Golang (
 https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains projets

@@ -79,9 +79,9 @@ installer download + hash check and a Defender/SmartScreen scan.
 
 What to expect from review:
 
-- **Unsigned binary.** The `.exe` carries no Authenticode
-  signature (see the Windows security appendix in the user docs). winget-pkgs
-  accepts it, but it can trip the automated
+- **Unsigned, UPX-compressed binary.** The `.exe` carries no Authenticode
+  signature (see the Windows security appendix in the user docs) and is packed
+  with UPX. Both are accepted by winget-pkgs, but either can trip the automated
   malware scan into a false positive; the reviewers then ask for a
   Defender submission ("false positive" report at
   <https://www.microsoft.com/wdsi/filesubmission>) before merging.

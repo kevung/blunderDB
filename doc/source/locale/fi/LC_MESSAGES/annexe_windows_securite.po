@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:42+0100\n"
+"POT-Creation-Date: 2026-12-05 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -216,6 +216,16 @@ msgstr ""
 
 #: ../../source/annexe_windows_securite.rst:98
 msgid ""
+"Si l'antivirus bloque l'exécutable, la variante ``-noupx`` (non "
+"compressée), publiée à côté de la version principale (``blunderDB-"
+"windows-<version>-noupx.exe``), est souvent moins signalée."
+msgstr ""
+"Jos virustorjunta estää suoritettavan tiedoston, pääversion rinnalla "
+"julkaistua ``-noupx``-varianttia (pakkaamaton, ``blunderDB-"
+"windows-<version>-noupx.exe``) merkitään usein harvemmin epäilyttäväksi."
+
+#: ../../source/annexe_windows_securite.rst:102
+msgid ""
 "Windows Defender est connu pour déclencher des faux positifs. Ce problème"
 " est explicitement mentionné dans la FAQ du site officiel de Golang ( "
 "https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains "
@@ -228,7 +238,7 @@ msgstr ""
 "kielellä ohjelmoitujen projektien GitHub-tiketeissä ( "
 "https://github.com/golang/vscode-go/issues/3182 )."
 
-#: ../../source/annexe_windows_securite.rst:103
+#: ../../source/annexe_windows_securite.rst:107
 msgid ""
 "Exclure un fichier de l'analyse antivirus n'est pas un geste anodin : "
 "l'exclusion porte sur un chemin, et tout fichier placé ensuite à cet "
@@ -242,7 +252,7 @@ msgstr ""
 "ladatun tiedoston SHA-256-tiiviste (seuraava osio): juuri se, eikä "
 "poikkeus, todistaa, että suoritat todella julkaistun binäärin."
 
-#: ../../source/annexe_windows_securite.rst:109
+#: ../../source/annexe_windows_securite.rst:113
 msgid ""
 "Si vous souhaitez malgré tout empêcher la Sécurité Windows d’analyser "
 "blunderDB :"
@@ -250,27 +260,27 @@ msgstr ""
 "Jos haluat tästä huolimatta estää Windowsin suojausta tarkistamasta "
 "blunderDB:tä:"
 
-#: ../../source/annexe_windows_securite.rst:112
+#: ../../source/annexe_windows_securite.rst:116
 msgid "**Ouvrir la Sécurité Windows** :"
 msgstr "**Avaa Windowsin suojaus**:"
 
-#: ../../source/annexe_windows_securite.rst:114
+#: ../../source/annexe_windows_securite.rst:118
 msgid "Allez dans **Démarrer** et tapez **Sécurité Windows**."
 msgstr "Mene **Käynnistä**-valikkoon ja kirjoita **Windowsin suojaus**."
 
-#: ../../source/annexe_windows_securite.rst:119
+#: ../../source/annexe_windows_securite.rst:123
 msgid "**Aller à \"Protection contre les virus et menaces\"** :"
 msgstr "**Siirry kohtaan \"Virus- ja uhkien suojaus\"**:"
 
-#: ../../source/annexe_windows_securite.rst:121
+#: ../../source/annexe_windows_securite.rst:125
 msgid "Cliquez sur **Protection contre les virus et menaces**."
 msgstr "Napsauta **Virus- ja uhkien suojaus**."
 
-#: ../../source/annexe_windows_securite.rst:126
+#: ../../source/annexe_windows_securite.rst:130
 msgid "**Gérer les paramètres** :"
 msgstr "**Hallinnoi asetuksia**:"
 
-#: ../../source/annexe_windows_securite.rst:128
+#: ../../source/annexe_windows_securite.rst:132
 msgid ""
 "Faites défiler vers le bas et cliquez sur **Gérer les paramètres** sous "
 "Paramètres de protection contre les virus et menaces."
@@ -278,11 +288,11 @@ msgstr ""
 "Vieritä alaspäin ja napsauta **Hallinnoi asetuksia** kohdassa Virus- ja "
 "uhkien suojauksen asetukset."
 
-#: ../../source/annexe_windows_securite.rst:133
+#: ../../source/annexe_windows_securite.rst:137
 msgid "**Ajouter ou supprimer des exclusions** :"
 msgstr "**Lisää tai poista poikkeuksia**:"
 
-#: ../../source/annexe_windows_securite.rst:135
+#: ../../source/annexe_windows_securite.rst:139
 msgid ""
 "Faites défiler jusqu’à la section **Exclusions** et cliquez sur **Ajouter"
 " ou supprimer des exclusions**."
@@ -290,11 +300,11 @@ msgstr ""
 "Vieritä **Poikkeukset**-osioon ja napsauta **Lisää tai poista "
 "poikkeuksia**."
 
-#: ../../source/annexe_windows_securite.rst:140
+#: ../../source/annexe_windows_securite.rst:144
 msgid "**Ajouter une exclusion** :"
 msgstr "**Lisää poikkeus**:"
 
-#: ../../source/annexe_windows_securite.rst:142
+#: ../../source/annexe_windows_securite.rst:146
 msgid ""
 "Cliquez sur **Ajouter une exclusion** et sélectionnez **Fichier**. "
 "Naviguez ensuite jusqu’à l’exécutable que vous souhaitez exclure et "
@@ -303,11 +313,11 @@ msgstr ""
 "Napsauta **Lisää poikkeus** ja valitse **Tiedosto**. Siirry sitten "
 "suoritettavaan tiedostoon, jonka haluat sulkea pois, ja valitse se."
 
-#: ../../source/annexe_windows_securite.rst:158
+#: ../../source/annexe_windows_securite.rst:162
 msgid "Vérifier l'intégrité du téléchargement (SHA256)"
 msgstr "Latauksen eheyden tarkistus (SHA256)"
 
-#: ../../source/annexe_windows_securite.rst:160
+#: ../../source/annexe_windows_securite.rst:164
 msgid ""
 "Chaque binaire publié sur la page des *releases* est accompagné d'un "
 "fichier ``.sha256`` contenant son empreinte cryptographique. Vérifier "
@@ -321,11 +331,11 @@ msgstr ""
 " ole muutettu, mikä on hyödyllinen takuu silloin, kun "
 "koodiallekirjoitusta ei ole."
 
-#: ../../source/annexe_windows_securite.rst:165
+#: ../../source/annexe_windows_securite.rst:169
 msgid "Sous Windows (PowerShell), dans le dossier de téléchargement :"
 msgstr "Windowsissa (PowerShell), latauskansiossa:"
 
-#: ../../source/annexe_windows_securite.rst:171
+#: ../../source/annexe_windows_securite.rst:175
 msgid ""
 "Comparez la valeur affichée avec celle du fichier ``blunderDB-"
 "windows-<version>.exe.sha256``. Les deux doivent être identiques."
@@ -333,6 +343,6 @@ msgstr ""
 "Vertaa näytettyä arvoa tiedoston ``blunderDB-"
 "windows-<version>.exe.sha256`` arvoon. Niiden on oltava identtiset."
 
-#: ../../source/annexe_windows_securite.rst:174
+#: ../../source/annexe_windows_securite.rst:178
 msgid "Sous Linux ou macOS :"
 msgstr "Linuxissa tai macOS:ssä:"

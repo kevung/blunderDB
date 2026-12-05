@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:42+0100\n"
+"POT-Creation-Date: 2026-12-05 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -196,6 +196,15 @@ msgstr ""
 
 #: ../../source/annexe_windows_securite.rst:98
 msgid ""
+"Si l'antivirus bloque l'exécutable, la variante ``-noupx`` (non "
+"compressée), publiée à côté de la version principale (``blunderDB-"
+"windows-<version>-noupx.exe``), est souvent moins signalée."
+msgstr ""
+"ウイルス対策ソフトが実行ファイルをブロックする場合は、通常版と並んで公開されている ``-noupx`` 版(非圧縮、``blunderDB-"
+"windows-<version>-noupx.exe``)のほうが検出されにくいことがよくあります。"
+
+#: ../../source/annexe_windows_securite.rst:102
+msgid ""
 "Windows Defender est connu pour déclencher des faux positifs. Ce problème"
 " est explicitement mentionné dans la FAQ du site officiel de Golang ( "
 "https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains "
@@ -206,7 +215,7 @@ msgstr ""
 "FAQ（https://go.dev/doc/faq#virus）や、Go でプログラムされた一部のプロジェクトの GitHub "
 "チケット（https://github.com/golang/vscode-go/issues/3182）で明示的に言及されています。"
 
-#: ../../source/annexe_windows_securite.rst:103
+#: ../../source/annexe_windows_securite.rst:107
 msgid ""
 "Exclure un fichier de l'analyse antivirus n'est pas un geste anodin : "
 "l'exclusion porte sur un chemin, et tout fichier placé ensuite à cet "
@@ -218,64 +227,64 @@ msgstr ""
 " SHA-256 "
 "ハッシュを確認してください（次の節）。公開されたバイナリを実際に実行していることを保証するのは、除外設定ではなくこのハッシュです。"
 
-#: ../../source/annexe_windows_securite.rst:109
+#: ../../source/annexe_windows_securite.rst:113
 msgid ""
 "Si vous souhaitez malgré tout empêcher la Sécurité Windows d’analyser "
 "blunderDB :"
 msgstr "それでも Windows セキュリティによる blunderDB のスキャンを防ぎたい場合："
 
-#: ../../source/annexe_windows_securite.rst:112
+#: ../../source/annexe_windows_securite.rst:116
 msgid "**Ouvrir la Sécurité Windows** :"
 msgstr "**Windows セキュリティを開く**\\ ："
 
-#: ../../source/annexe_windows_securite.rst:114
+#: ../../source/annexe_windows_securite.rst:118
 msgid "Allez dans **Démarrer** et tapez **Sécurité Windows**."
 msgstr "**スタート** に移動し、\\ **Windows セキュリティ** と入力します。"
 
-#: ../../source/annexe_windows_securite.rst:119
+#: ../../source/annexe_windows_securite.rst:123
 msgid "**Aller à \"Protection contre les virus et menaces\"** :"
 msgstr "**「ウイルスと脅威からの保護」に移動する**\\ ："
 
-#: ../../source/annexe_windows_securite.rst:121
+#: ../../source/annexe_windows_securite.rst:125
 msgid "Cliquez sur **Protection contre les virus et menaces**."
 msgstr "**ウイルスと脅威からの保護** をクリックします。"
 
-#: ../../source/annexe_windows_securite.rst:126
+#: ../../source/annexe_windows_securite.rst:130
 msgid "**Gérer les paramètres** :"
 msgstr "**設定の管理**\\ ："
 
-#: ../../source/annexe_windows_securite.rst:128
+#: ../../source/annexe_windows_securite.rst:132
 msgid ""
 "Faites défiler vers le bas et cliquez sur **Gérer les paramètres** sous "
 "Paramètres de protection contre les virus et menaces."
 msgstr "下にスクロールして、ウイルスと脅威からの保護の設定の下にある **設定の管理** をクリックします。"
 
-#: ../../source/annexe_windows_securite.rst:133
+#: ../../source/annexe_windows_securite.rst:137
 msgid "**Ajouter ou supprimer des exclusions** :"
 msgstr "**除外の追加または削除**\\ ："
 
-#: ../../source/annexe_windows_securite.rst:135
+#: ../../source/annexe_windows_securite.rst:139
 msgid ""
 "Faites défiler jusqu’à la section **Exclusions** et cliquez sur **Ajouter"
 " ou supprimer des exclusions**."
 msgstr "**除外** セクションまでスクロールし、\\ **除外の追加または削除** をクリックします。"
 
-#: ../../source/annexe_windows_securite.rst:140
+#: ../../source/annexe_windows_securite.rst:144
 msgid "**Ajouter une exclusion** :"
 msgstr "**除外の追加**\\ ："
 
-#: ../../source/annexe_windows_securite.rst:142
+#: ../../source/annexe_windows_securite.rst:146
 msgid ""
 "Cliquez sur **Ajouter une exclusion** et sélectionnez **Fichier**. "
 "Naviguez ensuite jusqu’à l’exécutable que vous souhaitez exclure et "
 "sélectionnez-le."
 msgstr "**除外の追加** をクリックして **ファイル** を選択します。次に、除外したい実行ファイルに移動して選択します。"
 
-#: ../../source/annexe_windows_securite.rst:158
+#: ../../source/annexe_windows_securite.rst:162
 msgid "Vérifier l'intégrité du téléchargement (SHA256)"
 msgstr "ダウンロードの整合性を確認する（SHA256）"
 
-#: ../../source/annexe_windows_securite.rst:160
+#: ../../source/annexe_windows_securite.rst:164
 msgid ""
 "Chaque binaire publié sur la page des *releases* est accompagné d'un "
 "fichier ``.sha256`` contenant son empreinte cryptographique. Vérifier "
@@ -286,11 +295,11 @@ msgstr ""
 "*releases* ページで公開される各バイナリには、その暗号学的ハッシュ値を含む ``.sha256`` "
 "ファイルが付属しています。このハッシュ値を確認することで、ダウンロードしたファイルが本物であり改ざんされていないことを保証でき、コード署名がない場合に有用な保証となります。"
 
-#: ../../source/annexe_windows_securite.rst:165
+#: ../../source/annexe_windows_securite.rst:169
 msgid "Sous Windows (PowerShell), dans le dossier de téléchargement :"
 msgstr "Windows（PowerShell）の場合、ダウンロードフォルダーで："
 
-#: ../../source/annexe_windows_securite.rst:171
+#: ../../source/annexe_windows_securite.rst:175
 msgid ""
 "Comparez la valeur affichée avec celle du fichier ``blunderDB-"
 "windows-<version>.exe.sha256``. Les deux doivent être identiques."
@@ -298,6 +307,6 @@ msgstr ""
 "表示された値を ``blunderDB-windows-<バージョン>.exe.sha256`` "
 "ファイルの値と比較してください。両者は一致している必要があります。"
 
-#: ../../source/annexe_windows_securite.rst:174
+#: ../../source/annexe_windows_securite.rst:178
 msgid "Sous Linux ou macOS :"
 msgstr "Linux または macOS の場合："

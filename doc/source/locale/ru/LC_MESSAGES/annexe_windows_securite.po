@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:42+0100\n"
+"POT-Creation-Date: 2026-12-05 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -218,6 +218,16 @@ msgstr ""
 
 #: ../../source/annexe_windows_securite.rst:98
 msgid ""
+"Si l'antivirus bloque l'exécutable, la variante ``-noupx`` (non "
+"compressée), publiée à côté de la version principale (``blunderDB-"
+"windows-<version>-noupx.exe``), est souvent moins signalée."
+msgstr ""
+"Если антивирус блокирует исполняемый файл, вариант ``-noupx`` (без "
+"сжатия), опубликованный рядом с основной версией (``blunderDB-"
+"windows-<version>-noupx.exe``), часто вызывает меньше срабатываний."
+
+#: ../../source/annexe_windows_securite.rst:102
+msgid ""
 "Windows Defender est connu pour déclencher des faux positifs. Ce problème"
 " est explicitement mentionné dans la FAQ du site officiel de Golang ( "
 "https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains "
@@ -229,7 +239,7 @@ msgstr ""
 "(https://go.dev/doc/faq#virus) или в тикетах GitHub некоторых проектов на"
 " Go (https://github.com/golang/vscode-go/issues/3182)."
 
-#: ../../source/annexe_windows_securite.rst:103
+#: ../../source/annexe_windows_securite.rst:107
 msgid ""
 "Exclure un fichier de l'analyse antivirus n'est pas un geste anodin : "
 "l'exclusion porte sur un chemin, et tout fichier placé ensuite à cet "
@@ -244,7 +254,7 @@ msgstr ""
 "подтверждает, что вы запускаете действительно опубликованный двоичный "
 "файл."
 
-#: ../../source/annexe_windows_securite.rst:109
+#: ../../source/annexe_windows_securite.rst:113
 msgid ""
 "Si vous souhaitez malgré tout empêcher la Sécurité Windows d’analyser "
 "blunderDB :"
@@ -252,27 +262,27 @@ msgstr ""
 "Если вы всё же хотите запретить Безопасности Windows анализировать "
 "blunderDB:"
 
-#: ../../source/annexe_windows_securite.rst:112
+#: ../../source/annexe_windows_securite.rst:116
 msgid "**Ouvrir la Sécurité Windows** :"
 msgstr "**Откройте Безопасность Windows**:"
 
-#: ../../source/annexe_windows_securite.rst:114
+#: ../../source/annexe_windows_securite.rst:118
 msgid "Allez dans **Démarrer** et tapez **Sécurité Windows**."
 msgstr "Нажмите **Пуск** и введите **Безопасность Windows**."
 
-#: ../../source/annexe_windows_securite.rst:119
+#: ../../source/annexe_windows_securite.rst:123
 msgid "**Aller à \"Protection contre les virus et menaces\"** :"
 msgstr "**Перейдите в «Защита от вирусов и угроз»**:"
 
-#: ../../source/annexe_windows_securite.rst:121
+#: ../../source/annexe_windows_securite.rst:125
 msgid "Cliquez sur **Protection contre les virus et menaces**."
 msgstr "Нажмите **Защита от вирусов и угроз**."
 
-#: ../../source/annexe_windows_securite.rst:126
+#: ../../source/annexe_windows_securite.rst:130
 msgid "**Gérer les paramètres** :"
 msgstr "**Управление параметрами**:"
 
-#: ../../source/annexe_windows_securite.rst:128
+#: ../../source/annexe_windows_securite.rst:132
 msgid ""
 "Faites défiler vers le bas et cliquez sur **Gérer les paramètres** sous "
 "Paramètres de protection contre les virus et menaces."
@@ -280,11 +290,11 @@ msgstr ""
 "Прокрутите вниз и нажмите **Управление параметрами** в разделе «Параметры"
 " защиты от вирусов и угроз»."
 
-#: ../../source/annexe_windows_securite.rst:133
+#: ../../source/annexe_windows_securite.rst:137
 msgid "**Ajouter ou supprimer des exclusions** :"
 msgstr "**Добавьте или удалите исключения**:"
 
-#: ../../source/annexe_windows_securite.rst:135
+#: ../../source/annexe_windows_securite.rst:139
 msgid ""
 "Faites défiler jusqu’à la section **Exclusions** et cliquez sur **Ajouter"
 " ou supprimer des exclusions**."
@@ -292,11 +302,11 @@ msgstr ""
 "Прокрутите до раздела **Исключения** и нажмите **Добавить или удалить "
 "исключения**."
 
-#: ../../source/annexe_windows_securite.rst:140
+#: ../../source/annexe_windows_securite.rst:144
 msgid "**Ajouter une exclusion** :"
 msgstr "**Добавьте исключение**:"
 
-#: ../../source/annexe_windows_securite.rst:142
+#: ../../source/annexe_windows_securite.rst:146
 msgid ""
 "Cliquez sur **Ajouter une exclusion** et sélectionnez **Fichier**. "
 "Naviguez ensuite jusqu’à l’exécutable que vous souhaitez exclure et "
@@ -305,11 +315,11 @@ msgstr ""
 "Нажмите **Добавить исключение** и выберите **Файл**. Затем перейдите к "
 "исполняемому файлу, который вы хотите исключить, и выберите его."
 
-#: ../../source/annexe_windows_securite.rst:158
+#: ../../source/annexe_windows_securite.rst:162
 msgid "Vérifier l'intégrité du téléchargement (SHA256)"
 msgstr "Проверка целостности загрузки (SHA256)"
 
-#: ../../source/annexe_windows_securite.rst:160
+#: ../../source/annexe_windows_securite.rst:164
 msgid ""
 "Chaque binaire publié sur la page des *releases* est accompagné d'un "
 "fichier ``.sha256`` contenant son empreinte cryptographique. Vérifier "
@@ -323,11 +333,11 @@ msgstr ""
 "файл подлинный и не был изменён, что является полезной гарантией при "
 "отсутствии подписи кода."
 
-#: ../../source/annexe_windows_securite.rst:165
+#: ../../source/annexe_windows_securite.rst:169
 msgid "Sous Windows (PowerShell), dans le dossier de téléchargement :"
 msgstr "В Windows (PowerShell), в папке загрузок:"
 
-#: ../../source/annexe_windows_securite.rst:171
+#: ../../source/annexe_windows_securite.rst:175
 msgid ""
 "Comparez la valeur affichée avec celle du fichier ``blunderDB-"
 "windows-<version>.exe.sha256``. Les deux doivent être identiques."
@@ -335,6 +345,6 @@ msgstr ""
 "Сравните отображаемое значение со значением из файла ``blunderDB-"
 "windows-<version>.exe.sha256``. Они должны быть идентичны."
 
-#: ../../source/annexe_windows_securite.rst:174
+#: ../../source/annexe_windows_securite.rst:178
 msgid "Sous Linux ou macOS :"
 msgstr "В Linux или macOS:"
