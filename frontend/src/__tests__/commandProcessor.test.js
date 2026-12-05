@@ -594,3 +594,19 @@ describe('processCommand', () => {
         expect(statusText()).toBe('Search in results is not available in current mode.');
     });
 });
+
+describe('arkid', () => {
+    test.each([['arkid ?'], ['arkid?'], ['help arkid'], ['h arkid']])('`%s` opens the ArkID sheet', async (form) => {
+        const { activeModal, MODAL } = await import('../stores/uiStore.js');
+        activeModal.set(null);
+        processCommand(form);
+        expect(get(activeModal)).toBe(MODAL.ARKID);
+    });
+
+    test('`arkid` copies the ArkID', () => {
+        const onCopyArkID = vi.fn();
+        initCommandProcessor(/** @type {any} */ ({ onCopyArkID }));
+        processCommand('arkid');
+        expect(onCopyArkID).toHaveBeenCalledOnce();
+    });
+});

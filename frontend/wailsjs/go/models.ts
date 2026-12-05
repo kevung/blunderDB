@@ -6378,6 +6378,22 @@ export namespace jobs {
 
 export namespace main {
 	
+	export class ArkIDDisplay {
+	    bar?: string;
+	    form?: string;
+	    labels?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ArkIDDisplay(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.bar = source["bar"];
+	        this.form = source["form"];
+	        this.labels = source["labels"];
+	    }
+	}
 	export class AssistantSettings {
 	    on: boolean;
 	    preset: string;
@@ -6530,6 +6546,7 @@ export namespace main {
 	    duel_form?: string;
 	    duel_animation?: string;
 	    duel_click_validate?: boolean;
+	    arkid_display: ArkIDDisplay;
 	    hidden_tabs?: string[];
 	    table_sorts?: Record<string, TableSort>;
 	    bearoff_ts_path?: string;
@@ -6587,6 +6604,7 @@ export namespace main {
 	        this.duel_form = source["duel_form"];
 	        this.duel_animation = source["duel_animation"];
 	        this.duel_click_validate = source["duel_click_validate"];
+	        this.arkid_display = this.convertValues(source["arkid_display"], ArkIDDisplay);
 	        this.hidden_tabs = source["hidden_tabs"];
 	        this.table_sorts = this.convertValues(source["table_sorts"], TableSort, true);
 	        this.bearoff_ts_path = source["bearoff_ts_path"];

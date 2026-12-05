@@ -49,6 +49,23 @@ perdre l'identité d'une position (ADR-0001).
 
 - Aucun changement de schéma, aucun changement de l'empreinte (`engine.init` intact).
 - Le bestiaire est de la documentation traduite par langue, pas du code : les lettres sont
-  les mêmes partout.
+  les mêmes partout. Le français et l'anglais sont aussi une donnée de l'interface (voir
+  l'amendement).
 - Une position qu'aucun ArkID ne sait écrire (argent pour un seul joueur, plus de quinze pions
   par camp) est refusée avec une erreur ; elle n'est jamais tronquée.
+
+## Amendement — le bestiaire français et anglais est aussi une donnée de l'interface
+
+La conséquence « le bestiaire est de la documentation, pas du code » ne tient plus pour deux
+langues. L'interface montre l'animal d'une lettre (fiche ArkID, survol d'un point du plateau
+principal) : le bestiaire français et l'anglais sont une donnée du frontend
+(`frontend/src/utils/arkBestiary.js`), et toute autre langue de l'interface lit l'anglais,
+dont les initiales sont celles des lettres. Les autres traductions du glossaire restent de la
+documentation.
+
+Le glossaire reste le texte de référence : `arkBestiary.test.js` compare la table de
+`glossaire.rst` et ses `msgstr` anglais à la donnée, et échoue dès qu'ils divergent.
+
+L'ArkID affiché et sa forme développée viennent de l'encodeur du domaine (`App.ArkID`) ; le
+découpage en champs pour la coloration se fait en frontend sur la chaîne écrite, parce qu'il
+est purement lexical et que la grammaire de l'écriture est fixée ici.

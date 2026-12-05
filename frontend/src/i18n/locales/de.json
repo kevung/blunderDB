@@ -176,7 +176,19 @@
         "commentAuthorNote": "Signiert die Kommentare, die Sie schreiben. Leer: unsigniert.",
         "assistantTitle": "Assistent und MCP",
         "corpusTitle": "Korpus",
-        "syncTitle": "Synchronisierung"
+        "syncTitle": "Synchronisierung",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID über dem Brett",
+        "arkidBar_never": "nie",
+        "arkidBar_always": "immer",
+        "arkidForm": "Form",
+        "arkidForm_compact": "kompakt",
+        "arkidForm_expanded": "ausführlich",
+        "boardLabels": "Punktbeschriftung",
+        "boardLabels_numbers": "Zahlen",
+        "boardLabels_letters": "ArkID-Buchstaben",
+        "boardLabels_both": "beides",
+        "arkidOpenSheet": "Übersicht öffnen"
     },
     "toolbar": {
         "importDocument": "Dokument importieren…",
@@ -3131,6 +3143,7 @@
             "comment": "Kommentare anzeigen",
             "quit": "blunderDB beenden",
             "help": "Hilfe",
+            "arkid": "ArkID kopieren; „arkid ?“ öffnet die ArkID-Übersicht",
             "trash": "Papierkorb",
             "resume": "Unterbrochenen Import fortsetzen",
             "e": "Alle Positionen laden",
@@ -4057,6 +4070,7 @@
             "unverify": "Bestätigung zurücknehmen",
             "editor": "Zu korrigierendes Brett",
             "selected": "{n} ausgewählt",
+            "selectAll": "Alle auswählen",
             "withdraw": "Urteil zurücknehmen",
             "reject": "Verwerfen",
             "unreject": "Verwerfen aufheben",
@@ -4129,6 +4143,7 @@
         "runPositions": "{n} Positionen importieren",
         "footer": "{verified} von {entries} geprüft · {left} zu prüfen",
         "whenUnprinted": "Wenn das Diagramm es nicht angibt:",
+        "defaultsShort": "Kontext",
         "modify": "Ändern",
         "itsRight": "Stimmt",
         "ctx": {
@@ -4202,6 +4217,32 @@
             "reread": "{n} erneut zu prüfen: Das endgültige Lesen liest sie anders, ihr Urteil wird zurückgenommen",
             "carryFailed": "Die während des Lesens getroffenen Entscheidungen konnten nicht übernommen werden: {err}",
             "stale": "Die Tafel folgt dem Lesen nicht mehr, ihre Entscheidungen bleiben erhalten: {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "ArkID-Übersicht",
+        "expanded": "Ausführliche Form",
+        "unavailable": "Keine ArkID für diese Stellung",
+        "bestiary": "Tierliste",
+        "rules": "Lesen",
+        "bar": "Bar",
+        "cube": "Doppler",
+        "rule1": "Kleinbuchstaben: Spieler am Zug · GROSSBUCHSTABEN: Gegner",
+        "rule2": "Punkte nach dem Spieler am Zug nummeriert · abgetragen: 15 minus die Anzahl",
+        "rule3": "X?: Doppler angeboten, annehmen oder aufgeben",
+        "fieldName": {
+            "score": "Stand",
+            "dice": "Würfel",
+            "cube": "Doppler",
+            "gates": "Tore",
+            "rest": "Rest"
+        },
+        "field": {
+            "score": "Punkte bis zum Ziel: Spieler am Zug, dann Gegner · [$] Geldspiel · c Crawford",
+            "dice": "zu spielende Würfel, der größere zuerst · fehlen bei einer Dopplerentscheidung",
+            "cube": "x Spieler am Zug, X Gegner, dann der Exponent über 1 · nichts: in der Mitte",
+            "gates": "Punkte mit zwei oder mehr Steinen",
+            "rest": "Steine über zwei hinaus, 1 für einen einzelnen Stein, die Anzahl auf der Bar"
         }
     }
 }

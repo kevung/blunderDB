@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:10+0100\n"
+"POT-Creation-Date: 2026-12-06 00:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2572,8 +2572,10 @@ msgid "Ctrl+A"
 msgstr "CTRL-A"
 
 #: ../../source/raccourcis.rst:1
-msgid "Sélectionner toute la liste filtrée."
-msgstr "Valitse koko suodatettu luettelo."
+msgid ""
+"Sélectionner toute la liste filtrée, comme le bouton « Tout sélectionner "
+"»."
+msgstr "Valitse koko suodatettu luettelo, kuten painike ”Valitse kaikki”."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ctrl+Z"
@@ -2620,8 +2622,10 @@ msgid "ENTREE (grille)"
 msgstr "ENTER (ruudukko)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Valider les paires non marquées."
-msgstr "Vahvista merkitsemättömät parit."
+msgid ""
+"Valider les paires non marquées et montrer celles qui suivent la dernière"
+" montrée."
+msgstr "Hyväksy merkitsemättömät parit ja näytä viimeksi näytettyä seuraavat."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -3137,3 +3141,6 @@ msgstr "Sulje ohje."
 
 #~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
 #~ msgstr "Korjaa merkintä muokattavalla laudalla; ENTER kirjoittaa korjauksen."
+
+#~ msgid "Valider les paires non marquées."
+#~ msgstr "Vahvista merkitsemättömät parit."

@@ -282,6 +282,8 @@ export const OUTSIDE = [
     'searchOfferedCubeStore',
     'metaStore',
     'pageStepStore',
+    'arkidDisplayStore',
+    'arkHighlightStore',
     'configInitialTabStore',
     'videoPlacementStore',
     'videoSideStore',

@@ -113,6 +113,7 @@ func TestConfigRoundTripLoadSave(t *testing.T) {
 		MapMatchLength:       13,
 		CheckForUpdates:      true,
 		DuelAnimation:        "slow",
+		ArkIDDisplay:         ArkIDDisplay{Bar: "always", Form: "expanded", Labels: "both"},
 		DuelClickValidate:    true,
 		RolloutChoice:        RolloutChoice{Preset: "custom", Custom: &rolloutCustom},
 		StatsFilter: StatsFilterPersisted{
@@ -165,6 +166,7 @@ func TestConfigRoundTripLoadSave(t *testing.T) {
 		{"CheckForUpdates", loaded.GetCheckForUpdates(), original.CheckForUpdates},
 		{"DuelAnimation", loaded.GetDuelAnimation(), original.DuelAnimation},
 		{"DuelClickValidate", loaded.GetDuelClickValidate(), original.DuelClickValidate},
+		{"ArkIDDisplay", loaded.GetArkIDDisplay(), original.ArkIDDisplay},
 		{"StatsFilter", loaded.GetStatsFilter(), original.StatsFilter},
 		{"RolloutChoice", loaded.GetRolloutChoice(), original.RolloutChoice},
 	}
@@ -239,6 +241,9 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	}
 	if loaded.GetDuelClickValidate() {
 		t.Error("GetDuelClickValidate() = true, want false (off by default)")
+	}
+	if got, want := loaded.GetArkIDDisplay(), (ArkIDDisplay{Bar: "never", Form: "compact", Labels: "numbers"}); got != want {
+		t.Errorf("GetArkIDDisplay() = %+v, want %+v (nothing shown by default)", got, want)
 	}
 }
 
@@ -678,6 +683,9 @@ func TestClampsAndSanitizers(t *testing.T) {
 		{"sanitizePanelPosition", sanitizePanelPosition, []string{PanelPositionBottom, PanelPositionSide, PanelPositionAuto}, []string{"", "sideways"}, DefaultPanelPosition},
 		{"sanitizePageStep", sanitizePageStep, PageSteps, []string{"", "0", "-10", "7", "10 %", "abc"}, DefaultPageStep},
 		{"sanitizeDuelAnimation", sanitizeDuelAnimation, DuelAnimations, []string{"", "warp", "Normal"}, ""},
+		{"sanitizeArkIDDisplay.Bar", func(v string) string { return sanitizeArkIDDisplay(ArkIDDisplay{Bar: v}).Bar }, ArkIDBars, []string{"", "Always"}, "never"},
+		{"sanitizeArkIDDisplay.Form", func(v string) string { return sanitizeArkIDDisplay(ArkIDDisplay{Form: v}).Form }, ArkIDForms, []string{"", "short"}, "compact"},
+		{"sanitizeArkIDDisplay.Labels", func(v string) string { return sanitizeArkIDDisplay(ArkIDDisplay{Labels: v}).Labels }, BoardLabels, []string{"", "Letters"}, "numbers"},
 	}
 	for _, f := range strs {
 		for _, in := range f.kept {

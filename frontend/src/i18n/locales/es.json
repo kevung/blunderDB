@@ -176,7 +176,19 @@
         "commentAuthorNote": "Firma los comentarios que escribe. Vacío: sin firma.",
         "assistantTitle": "Asistente y MCP",
         "corpusTitle": "Corpus",
-        "syncTitle": "Sincronización"
+        "syncTitle": "Sincronización",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID sobre el tablero",
+        "arkidBar_never": "nunca",
+        "arkidBar_always": "siempre",
+        "arkidForm": "Forma",
+        "arkidForm_compact": "compacta",
+        "arkidForm_expanded": "desarrollada",
+        "boardLabels": "Etiquetas de los puntos",
+        "boardLabels_numbers": "números",
+        "boardLabels_letters": "letras ArkID",
+        "boardLabels_both": "ambos",
+        "arkidOpenSheet": "Abrir la ficha"
     },
     "toolbar": {
         "importDocument": "Importar un documento…",
@@ -3131,6 +3143,7 @@
             "comment": "Mostrar los comentarios",
             "quit": "Cerrar blunderDB",
             "help": "Ayuda",
+            "arkid": "Copiar el ArkID; «arkid ?» abre la ficha ArkID",
             "trash": "Papelera",
             "resume": "Reanudar una importación interrumpida",
             "e": "Cargar todas las posiciones",
@@ -4057,6 +4070,7 @@
             "unverify": "Retirar la validación",
             "editor": "Tablero a corregir",
             "selected": "{n} seleccionadas",
+            "selectAll": "Seleccionar todo",
             "withdraw": "Retirar el veredicto",
             "reject": "Rechazar",
             "unreject": "Anular el rechazo",
@@ -4129,6 +4143,7 @@
         "runPositions": "Importar {n} posiciones",
         "footer": "{verified} verificadas de {entries} · {left} por verificar",
         "whenUnprinted": "Cuando el diagrama no lo indica:",
+        "defaultsShort": "Contexto",
         "modify": "Modificar",
         "itsRight": "Es correcto",
         "ctx": {
@@ -4202,6 +4217,32 @@
             "reread": "{n} por volver a verificar: la lectura final las lee de otro modo, se retira su veredicto",
             "carryFailed": "No se pudieron recuperar las decisiones tomadas durante la lectura: {err}",
             "stale": "La planilla ya no sigue la lectura; sus decisiones se conservan: {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "Ficha ArkID",
+        "expanded": "Forma desarrollada",
+        "unavailable": "Ningún ArkID para esta posición",
+        "bestiary": "Bestiario",
+        "rules": "Lectura",
+        "bar": "barra",
+        "cube": "cubo",
+        "rule1": "minúsculas: jugador al turno · MAYÚSCULAS: adversario",
+        "rule2": "puntos numerados por el jugador al turno · fichas sacadas: 15 menos el total",
+        "rule3": "X?: cubo ofrecido, aceptar o rechazar",
+        "fieldName": {
+            "score": "Marcador",
+            "dice": "Dados",
+            "cube": "Cubo",
+            "gates": "Puertas",
+            "rest": "Resto"
+        },
+        "field": {
+            "score": "puntos para ganar: jugador al turno, luego adversario · [$] dinero · c Crawford",
+            "dice": "dados por jugar, el mayor primero · ausentes en una decisión de cubo",
+            "cube": "x jugador al turno, X adversario, luego el exponente mayor que 1 · nada: en el centro",
+            "gates": "puntos con dos fichas o más",
+            "rest": "fichas más allá de dos, 1 para una ficha sola, el número en la barra"
         }
     }
 }

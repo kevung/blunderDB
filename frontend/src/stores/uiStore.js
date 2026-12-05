@@ -79,7 +79,8 @@ export const MODAL = {
     JOBS: 'jobs',
     LOG: 'log',
     CONTACT_SHEET: 'contactSheet',
-    DOCUMENT_IMPORT: 'documentImport'
+    DOCUMENT_IMPORT: 'documentImport',
+    ARKID: 'arkid'
 };
 
 // ── Panel identifiers (can be open simultaneously) ──

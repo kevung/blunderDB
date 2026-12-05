@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:10+0100\n"
+"POT-Creation-Date: 2026-12-06 00:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2305,8 +2305,10 @@ msgid "Ctrl+A"
 msgstr "CTRL-A"
 
 #: ../../source/raccourcis.rst:1
-msgid "Sélectionner toute la liste filtrée."
-msgstr "絞り込んだリスト全体を選択します。"
+msgid ""
+"Sélectionner toute la liste filtrée, comme le bouton « Tout sélectionner "
+"»."
+msgstr "絞り込んだリスト全体を選択します。「すべて選択」ボタンと同じです。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Ctrl+Z"
@@ -2349,8 +2351,10 @@ msgid "ENTREE (grille)"
 msgstr "ENTER (グリッド)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Valider les paires non marquées."
-msgstr "記録していない組を確定します。"
+msgid ""
+"Valider les paires non marquées et montrer celles qui suivent la dernière"
+" montrée."
+msgstr "記録していない組を確定し、最後に表示した組の次の組を表示します。"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -2753,3 +2757,6 @@ msgstr "ヘルプを閉じる。"
 
 #~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
 #~ msgstr "編集可能な盤でエントリを修正します。ENTER で修正を書き込みます。"
+
+#~ msgid "Valider les paires non marquées."
+#~ msgstr "記録していない組を確定します。"

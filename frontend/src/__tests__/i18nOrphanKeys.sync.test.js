@@ -36,6 +36,13 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Prefixes of keys built at runtime by string concatenation, so no literal scan can ever see
 // the full leaf key used. Every subkey under one of these is assumed live.
 const DYNAMIC_PREFIXES = [
+    // ConfigModal's ArkID tab: one option label per offered value
+    'config.arkidBar_',
+    'config.arkidForm_',
+    'config.boardLabels_',
+    // ArkIDSheetModal: one name and one line per field of the notation
+    'arkid.fieldName.',
+    'arkid.field.',
     // stats/categoryLabels.js and the category components: a token the backend sends
     'stats.catAxis_',
     'stats.catSt_',

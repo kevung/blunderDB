@@ -176,7 +176,19 @@
         "commentAuthorNote": "あなたが書くコメントに署名します。空欄：署名なし。",
         "assistantTitle": "アシスタントと MCP",
         "corpusTitle": "コーパス",
-        "syncTitle": "同期"
+        "syncTitle": "同期",
+        "arkidTitle": "ArkID",
+        "arkidBar": "盤の上に ArkID を表示",
+        "arkidBar_never": "表示しない",
+        "arkidBar_always": "常に表示",
+        "arkidForm": "形式",
+        "arkidForm_compact": "短縮形",
+        "arkidForm_expanded": "展開形",
+        "boardLabels": "ポイントのラベル",
+        "boardLabels_numbers": "番号",
+        "boardLabels_letters": "ArkID の文字",
+        "boardLabels_both": "両方",
+        "arkidOpenSheet": "解説を開く"
     },
     "toolbar": {
         "importDocument": "文書を読み込む…",
@@ -3131,6 +3143,7 @@
             "comment": "コメントを表示",
             "quit": "blunderDB を終了",
             "help": "ヘルプ",
+            "arkid": "ArkID をコピー。「arkid ?」で ArkID の解説を開く",
             "trash": "ゴミ箱",
             "resume": "中断したインポートを再開",
             "e": "すべてのポジションを読み込む",
@@ -4057,6 +4070,7 @@
             "unverify": "確認を取り消す",
             "editor": "修正する盤面",
             "selected": "{n} 件選択",
+            "selectAll": "すべて選択",
             "withdraw": "判定を取り消す",
             "reject": "却下",
             "unreject": "却下を取り消す",
@@ -4129,6 +4143,7 @@
         "runPositions": "{n} 局面をインポート",
         "footer": "{entries} 中 {verified} 確認済み · 未確認 {left}",
         "whenUnprinted": "図に記載がない場合：",
+        "defaultsShort": "コンテキスト",
         "modify": "変更",
         "itsRight": "正しい",
         "ctx": {
@@ -4202,6 +4217,32 @@
             "reread": "{n} 件を再確認：最終の読み取りが異なるため判定を取り消し",
             "carryFailed": "読み取り中の判定を引き継げませんでした：{err}",
             "stale": "一覧は読み取りに追従していません。判定は保持されています：{err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "ArkID の解説",
+        "expanded": "展開形",
+        "unavailable": "この局面の ArkID はありません",
+        "bestiary": "動物表",
+        "rules": "読み方",
+        "bar": "バー",
+        "cube": "キューブ",
+        "rule1": "小文字：手番のプレイヤー · 大文字：相手",
+        "rule2": "ポイントは手番のプレイヤーから数える · ベアオフ済み：15 から合計を引く",
+        "rule3": "X?：キューブの提案、テイクかパス",
+        "fieldName": {
+            "score": "スコア",
+            "dice": "ダイス",
+            "cube": "キューブ",
+            "gates": "ゲート",
+            "rest": "残り"
+        },
+        "field": {
+            "score": "勝利までの点数：手番のプレイヤー、次に相手 · [$] マネー · c クロフォード",
+            "dice": "振ったダイス、大きい方が先 · キューブ判断では無し",
+            "cube": "x 手番のプレイヤー、X 相手、1 を超えるときは指数 · 無し：センター",
+            "gates": "2 枚以上のチェッカーがあるポイント",
+            "rest": "2 枚を超えるチェッカー、1 枚だけなら 1、バーはその枚数"
         }
     }
 }

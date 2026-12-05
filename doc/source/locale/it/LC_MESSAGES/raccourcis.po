@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:10+0100\n"
+"POT-Creation-Date: 2026-12-06 00:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -2611,8 +2611,10 @@ msgid "Ctrl+A"
 msgstr "CTRL-A"
 
 #: ../../source/raccourcis.rst:1
-msgid "Sélectionner toute la liste filtrée."
-msgstr "Selezionare tutto l'elenco filtrato."
+msgid ""
+"Sélectionner toute la liste filtrée, comme le bouton « Tout sélectionner "
+"»."
+msgstr "Selezionare tutto l'elenco filtrato, come il pulsante «Seleziona tutto»."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ctrl+Z"
@@ -2659,8 +2661,12 @@ msgid "ENTREE (grille)"
 msgstr "INVIO (griglia)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Valider les paires non marquées."
-msgstr "Convalidare le coppie non segnate."
+msgid ""
+"Valider les paires non marquées et montrer celles qui suivent la dernière"
+" montrée."
+msgstr ""
+"Convalidare le coppie non segnate e mostrare quelle che seguono l'ultima "
+"mostrata."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -3191,3 +3197,6 @@ msgstr "Chiudi la guida."
 #~ msgstr ""
 #~ "Correggere la voce su una scacchiera "
 #~ "modificabile; INVIO scrive la correzione."
+
+#~ msgid "Valider les paires non marquées."
+#~ msgstr "Convalidare le coppie non segnate."

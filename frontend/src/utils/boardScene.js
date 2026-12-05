@@ -5,6 +5,7 @@
 // drawStaticScene() depends only on geometry, palette and label flip; drawDynamicScene() on the
 // position; drawFrame() goes on top so the outline keeps its linewidth over the checkers.
 
+import { pointLabel } from './arkBestiary.js';
 import { computePipCount } from './boardGeometry.js';
 import { THEMES, readableInk } from './themes.js';
 
@@ -171,23 +172,26 @@ export function drawTriangles(two, geom, cfg) {
 }
 
 /**
- * The 24 point numbers under (1-12) or over (13-24) each column. `flip` numbers the board from
- * player 2's side (point p reads 25-p).
+ * The 24 point labels under (1-12) or over (13-24) each column. `flip` numbers the board from
+ * player 2's side (point p reads 25-p). `labels` names them by number (every drawing but the
+ * main board), by ArkID letter, or both.
  *
  * @param {Surface} two
  * @param {BoardMetrics} geom
  * @param {BoardConfig} cfg
  * @param {boolean} flip
+ * @param {string} [labels] 'numbers', 'letters' or 'both'
  */
-export function drawLabels(two, geom, cfg, flip) {
+export function drawLabels(two, geom, cfg, flip, labels = 'numbers') {
     const { originY, boardHeight, checkerSize } = geom;
     const offset = 0.5 * boardHeight + cfg.label.distanceToBoard * checkerSize;
     // The numbers sit in the strip between board and canvas edge, under a 1-12 baseline 'top'.
     const strip = (geom.height - boardHeight) / 2 - cfg.label.distanceToBoard * checkerSize;
-    const size = Math.max(0, Math.min(fittedTextSize(['24'], 0.9 * checkerSize, cfg.label.size), strip));
+    const widest = labels === 'both' ? 'Y24' : '24';
+    const size = Math.max(0, Math.min(fittedTextSize([widest], 0.9 * checkerSize, cfg.label.size), strip));
     for (let p = 1; p <= 24; p++) {
         const bottom = p <= 12;
-        const t = two.makeText((flip ? 25 - p : p).toString(), pointColumnX(geom, cfg.orientation, p), bottom ? originY + offset : originY - offset);
+        const t = two.makeText(pointLabel(p, flip, labels), pointColumnX(geom, cfg.orientation, p), bottom ? originY + offset : originY - offset);
         t.size = size;
         t.alignment = 'center';
         t.baseline = bottom ? 'top' : 'middle';
@@ -246,10 +250,11 @@ export function drawBackground(two, geom, cfg) {
  * @param {BoardMetrics} geom
  * @param {BoardConfig} cfg
  * @param {boolean} flip
+ * @param {string} [labels] how the points are labelled, drawLabels
  */
-export function drawStaticScene(two, geom, cfg, flip) {
+export function drawStaticScene(two, geom, cfg, flip, labels = 'numbers') {
     drawBackground(two, geom, cfg);
-    drawLabels(two, geom, cfg, flip);
+    drawLabels(two, geom, cfg, flip, labels);
     drawTriangles(two, geom, cfg);
     drawBar(two, geom, cfg);
 }
@@ -701,6 +706,34 @@ export function drawCaptureDoubts(two, geom, cfg, position, doubts, offered) {
 }
 
 /**
+ * Shades the square an ArkID letter names: a point's column of five checkers, a bar's half, or
+ * the cube. `target` is a display index (arkBestiary.arkTarget).
+ *
+ * @param {Surface} two
+ * @param {BoardMetrics} geom
+ * @param {BoardConfig} cfg
+ * @param {BoardPosition} position
+ * @param {{ point: number } | { cube: true }} target
+ * @param {boolean} offered
+ */
+export function drawHighlight(two, geom, cfg, position, target, offered) {
+    const cs = geom.checkerSize;
+    const width = Math.max(cs * 0.08, 2);
+    if ('cube' in target) {
+        const box = cubeBox(geom, position, offered);
+        markRing(two, box.x, box.y, box.size * 0.75, boardMarks.doubt, width);
+        return;
+    }
+    const first = stackSlotCenter(geom, cfg, target.point, 0);
+    const last = stackSlotCenter(geom, cfg, target.point, 4);
+    if (!first || !last) return;
+    const shade = two.makeRectangle(first.x, (first.y + last.y) / 2, cs, Math.abs(last.y - first.y) + cs);
+    shade.fill = withAlpha(boardMarks.doubt, 0.3);
+    shade.stroke = boardMarks.doubt;
+    shade.linewidth = width;
+}
+
+/**
  * Where a checker of the Bot's replay sits on screen: a display point and slot (a stack never
  * draws past its fifth), or the bearoff count of its colour for one borne off.
  *
@@ -911,7 +944,7 @@ export function drawMoveArrows(two, geom, cfg, position, moves, tone = 'candidat
  * @param {BoardMetrics} geom
  * @param {BoardConfig} cfg
  * @param {BoardPosition} position
- * @param {{ text?: SceneText, offeredCube?: boolean, showPipcount?: boolean, diceUsed?: (boolean|number)[] | null, moves?: StepMove[] | null, arrows?: { moves: StepMove[], tone: ArrowTone } | null, doubts?: { points: number[], cube: boolean } | null}} [opts]
+ * @param {{ text?: SceneText, offeredCube?: boolean, showPipcount?: boolean, diceUsed?: (boolean|number)[] | null, moves?: StepMove[] | null, arrows?: { moves: StepMove[], tone: ArrowTone } | null, doubts?: { points: number[], cube: boolean } | null, highlight?: { point: number } | { cube: true } | null}} [opts]
  * @returns {CubeBox}
  */
 export function drawDynamicScene(two, geom, cfg, position, opts = {}) {
@@ -924,5 +957,6 @@ export function drawDynamicScene(two, geom, cfg, position, opts = {}) {
     if (opts.arrows) drawMoveArrows(two, geom, cfg, position, opts.arrows.moves, opts.arrows.tone);
     else drawMoveArrows(two, geom, cfg, position, opts.moves);
     if (opts.doubts) drawCaptureDoubts(two, geom, cfg, position, opts.doubts, !!opts.offeredCube);
+    if (opts.highlight) drawHighlight(two, geom, cfg, position, opts.highlight, !!opts.offeredCube);
     return box;
 }

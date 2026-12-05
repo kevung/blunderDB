@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function AssistantConsentURL():Promise<string>;
 
+export function GetArkIDDisplay():Promise<main.ArkIDDisplay>;
+
 export function GetAssistant():Promise<main.AssistantSettings>;
 
 export function GetBearoffCores():Promise<number>;
@@ -81,6 +83,8 @@ export function GetUIScale():Promise<number>;
 export function GetWatchFolder():Promise<main.WatchFolderSettings>;
 
 export function LoadConfig():Promise<main.Config>;
+
+export function SaveArkIDDisplay(arg1:main.ArkIDDisplay):Promise<void>;
 
 export function SaveAssistant(arg1:main.AssistantSettings):Promise<void>;
 

@@ -13,6 +13,11 @@
     import { SvelteSet } from 'svelte/reactivity';
     import { groupIdsStore } from '../stores/groupActivityStore.js';
     import PlayerStatsLink from './PlayerStatsLink.svelte';
+    import { ArkID } from '../../wailsjs/go/gui/App.js';
+    import { arkidDisplayStore, arkHighlightStore } from '../stores/arkidStore.js';
+    import { splitArkID } from '../utils/arkBestiary.js';
+    import { copyArkID } from '../services/clipboardService.js';
+    import { openModal, MODAL } from '../stores/uiStore.js';
 
     let match = $state(/** @type {import('../../wailsjs/go/models').domain.Match | null} */ (null));
     // Other matches this position also came from (provenance is one-to-many).
@@ -134,7 +139,45 @@
     // while a transcription draft is open.
     // Hidden while the board shows a scratch board (search, evaluation): the bar would describe
     // a position that is not on screen.
-    let visible = $derived(!$boardBannerKeyStore && (($matchContextStore.isMatchMode && !!$matchContextStore.matchID) || !!match || !!draftInfo));
+    let matchVisible = $derived(!$boardBannerKeyStore && (($matchContextStore.isMatchMode && !!$matchContextStore.matchID) || !!match || !!draftInfo));
+
+    // The ArkID of the position on the board, when the settings ask for it: on a scratch board
+    // too, whose position is the one on screen.
+    let arkOn = $derived($arkidDisplayStore.bar === 'always');
+    let arkExpanded = $derived($arkidDisplayStore.form === 'expanded');
+    let arkid = $state('');
+    $effect(() => {
+        if (!arkOn) {
+            arkid = '';
+            return;
+        }
+        const pos = /** @type {any} */ ($positionStore);
+        let stale = false;
+        ArkID(pos, arkExpanded)
+            .then((s) => {
+                if (!stale) arkid = s;
+            })
+            .catch(() => {
+                if (!stale) arkid = '';
+            });
+        return () => {
+            stale = true;
+        };
+    });
+    // Each character of the ArkID, with the letter it designates on the board: the squares of the
+    // gates and the rest, the cube's x. A score's c (Crawford) designates nothing.
+    let arkChars = $derived(
+        splitArkID(arkid).flatMap((f) =>
+            [...f.text].map((ch) => ({
+                ch,
+                field: f.field,
+                letter: (f.field === 'gates' || f.field === 'rest') && /[a-zA-Z]/.test(ch) ? ch : f.field === 'cube' && /[xX]/.test(ch) ? 'X' : null
+            }))
+        )
+    );
+    $effect(() => () => arkHighlightStore.set(null));
+
+    let visible = $derived(matchVisible || (arkOn && !!arkid));
 
     // With several libraries open the bar's place is kept even when it has nothing to say, so that
     // moving from one group to another never moves the board.
@@ -151,30 +194,47 @@
 
 {#if visible}
     <div class="match-info-bar" data-testid="match-info-bar">
-        <span class="player">
-            <span class="disc" style="background:{$boardColorsStore.checker1}; --disc-edge:{$boardColorsStore.outline};"></span>
-            <span class="name"
-                >{#if namesStored}<PlayerStatsLink name={player1Name} />{:else}{player1Name}{/if}</span
-            >
-        </span>
-        <span class="vs">{$t('matchInfo.vs')}</span>
-        <span class="player">
-            <span class="disc" style="background:{$boardColorsStore.checker2}; --disc-edge:{$boardColorsStore.outline};"></span>
-            <span class="name"
-                >{#if namesStored}<PlayerStatsLink name={player2Name} />{:else}{player2Name}{/if}</span
-            >
-        </span>
-        {#if metaParts.length > 0}
-            <span class="sep">·</span>
-            <span class="meta">{metaParts.join(' · ')}</span>
+        {#if matchVisible}
+            <span class="player">
+                <span class="disc" style="background:{$boardColorsStore.checker1}; --disc-edge:{$boardColorsStore.outline};"></span>
+                <span class="name"
+                    >{#if namesStored}<PlayerStatsLink name={player1Name} />{:else}{player1Name}{/if}</span
+                >
+            </span>
+            <span class="vs">{$t('matchInfo.vs')}</span>
+            <span class="player">
+                <span class="disc" style="background:{$boardColorsStore.checker2}; --disc-edge:{$boardColorsStore.outline};"></span>
+                <span class="name"
+                    >{#if namesStored}<PlayerStatsLink name={player2Name} />{:else}{player2Name}{/if}</span
+                >
+            </span>
+            {#if metaParts.length > 0}
+                <span class="sep">·</span>
+                <span class="meta">{metaParts.join(' · ')}</span>
+            {/if}
+            {#if otherMatches.length > 0}
+                <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>
+            {/if}
+            {#if draftInfo}
+                <span class="sep">·</span>
+                <span class="meta" data-testid="match-info-draft">{draftParts.join(' · ')}</span>
+                <span class="on-roll">{draftInfo.onRoll}</span>
+            {/if}
         {/if}
-        {#if otherMatches.length > 0}
-            <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>
-        {/if}
-        {#if draftInfo}
-            <span class="sep">·</span>
-            <span class="meta" data-testid="match-info-draft">{draftParts.join(' · ')}</span>
-            <span class="on-roll">{draftInfo.onRoll}</span>
+        {#if arkOn && arkid}
+            <span class="arkid-pill" data-testid="arkid-pill">
+                <button
+                    type="button"
+                    class="arkid-copy"
+                    title={$t('actions.copyArkID')}
+                    onclick={() => copyArkID(arkExpanded)}
+                    onpointerover={(e) => arkHighlightStore.set(/** @type {HTMLElement} */ (e.target).dataset?.letter ?? null)}
+                    onpointerleave={() => arkHighlightStore.set(null)}
+                    >{#each arkChars as c, i (i)}<span class="f-{c.field}" class:hl={c.letter !== null && c.letter === $arkHighlightStore} data-letter={c.letter ?? undefined}>{c.ch}</span
+                        >{/each}</button
+                >
+                <button type="button" class="arkid-info" title={$t('arkid.sheetTitle')} aria-label={$t('arkid.sheetTitle')} onclick={() => openModal(MODAL.ARKID)}>ⓘ</button>
+            </span>
         {/if}
     </div>
 {:else if reserved}
@@ -243,6 +303,60 @@
     .meta {
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .arkid-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .arkid-copy,
+    .arkid-info {
+        border: none;
+        background: none;
+        padding: 0 3px;
+        cursor: pointer;
+        color: var(--color-text);
+    }
+
+    .arkid-copy {
+        font-family: var(--font-family-mono);
+        font-weight: 600;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-alt));
+    }
+
+    .arkid-copy:hover {
+        background: color-mix(in srgb, var(--color-text) 14%, var(--color-surface-alt));
+    }
+
+    .arkid-info {
+        color: var(--color-text-muted);
+    }
+
+    .arkid-copy .hl {
+        background: var(--color-mark);
+        color: var(--color-on-mark);
+        border-radius: 2px;
+    }
+
+    .f-score {
+        color: var(--color-primary);
+    }
+    .f-dice {
+        color: var(--color-series-2);
+    }
+    .f-cube {
+        color: var(--color-series-3);
+    }
+    .f-gates {
+        color: var(--color-success);
+    }
+    .f-rest {
+        color: var(--color-warning);
     }
 
     .more {

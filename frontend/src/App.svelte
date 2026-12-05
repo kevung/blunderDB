@@ -65,6 +65,7 @@
     import { handleZoomKey } from './services/zoomKeys.js';
     import { initPageStep } from './services/pageStepSetting.js';
     import { initImageExport } from './services/imageExportSetting.js';
+    import { initArkIDDisplay } from './services/arkidSettings.js';
     import { initDuelBoardSettings } from './services/duelBoardSettings.js';
     import { initRolloutChoice } from './services/rolloutService.js';
     import { resizable, clampPanelSize } from './utils/resizeHandle.js';
@@ -408,7 +409,8 @@
             toggleTournamentPanel,
             toggleMatchMode,
             onToggleStats: () => toggleStatsPanel(),
-            onLoadBlunders: loadWorstBlunders
+            onLoadBlunders: loadWorstBlunders,
+            onCopyArkID: () => import('./services/clipboardService.js').then((m) => m.copyArkID())
         });
         unregisterZoomKeys = registerKeys('zoom', handleZoomKey);
         unregisterGlobalKeys = registerKeys('global', handleKeyDown);
@@ -433,6 +435,7 @@
         initPanelPosition();
         initPageStep();
         initImageExport();
+        initArkIDDisplay();
         initDuelBoardSettings();
         initRolloutChoice();
         // Before any link into Stats: openStatsFor waits on the same promise.
