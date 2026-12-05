@@ -4,11 +4,11 @@ import {domain} from '../models';
 import {gui} from '../models';
 import {assistant} from '../models';
 import {rollout} from '../models';
-import {ingest} from '../models';
 import {race} from '../models';
 import {training} from '../models';
 import {jobs} from '../models';
 import {openingbook} from '../models';
+import {gammonnet} from '../models';
 import {printsheet} from '../models';
 
 export function ActivateLibraryGroup(arg1:number):Promise<void>;
@@ -191,7 +191,7 @@ export function PickTranscriptionFile():Promise<string>;
 
 export function PickTranscriptionVideo():Promise<string>;
 
-export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<any>,arg3:number,arg4:number,arg5:number,arg6:number):Promise<void>;
+export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<gammonnet.RollMapRow>,arg3:number,arg4:number,arg5:number,arg6:number):Promise<void>;
 
 export function QueueGammonNetBatch(arg1:number,arg2:number,arg3:number):Promise<void>;
 

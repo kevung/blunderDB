@@ -2205,7 +2205,6 @@ export namespace document {
 	    fields: string[];
 	    reasons?: Record<string, string>;
 	    replayed?: ReplayMark[];
-	    corrected?: string;
 	    rect?: Rect;
 	
 	    static createFrom(source: any = {}) {
@@ -2227,7 +2226,6 @@ export namespace document {
 	        this.fields = source["fields"];
 	        this.reasons = source["reasons"];
 	        this.replayed = this.convertValues(source["replayed"], ReplayMark);
-	        this.corrected = source["corrected"];
 	        this.rect = this.convertValues(source["rect"], Rect);
 	    }
 	
