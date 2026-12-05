@@ -4053,6 +4053,7 @@
             "unverify": "Annulla la convalida",
             "editor": "Tavoliere da correggere",
             "selected": "{n} selezionate",
+            "selectAll": "Seleziona tutto",
             "withdraw": "Ritira il verdetto",
             "reject": "Rifiuta",
             "unreject": "Annulla il rifiuto",
@@ -4125,6 +4126,7 @@
         "runPositions": "Importa {n} posizioni",
         "footer": "{verified} verificate su {entries} · {left} da verificare",
         "whenUnprinted": "Quando il diagramma non lo riporta:",
+        "defaultsShort": "Contesto",
         "modify": "Modifica",
         "itsRight": "È corretto",
         "ctx": {

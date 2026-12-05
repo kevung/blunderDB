@@ -132,6 +132,10 @@
     }
     // Le contexte par défaut dit en mots, une pastille par champ que le document n'imprime pas.
     const directionConfirmed = $derived(!!defaults?.direction?.confirmed);
+    // Once the document's defaults and direction are confirmed, their band folds into a button
+    // of the sheet's toolbar.
+    let defaultsOpen = $state(false);
+    const defaultsShown = $derived(unconfirmed || defaultsOpen || s.sheet.length === 0);
     const contextPills = $derived.by(() => {
         const c = defaults ? parseContext(defaults.context) : null;
         /** @type {{label: string, assumed?: boolean}[]} */
@@ -254,7 +258,7 @@
         {:else if reviewing && s.step === 'import'}
             <DocumentImportStep {contextPills} {directionConfirmed} {importable} />
         {:else if reviewing}
-            {#if defaults}
+            {#if defaults && defaultsShown}
                 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                 <section class="doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
                     <strong>{$t('documentImport.whenUnprinted')}</strong>
@@ -268,6 +272,8 @@
                     <button type="button" data-testid="document-import-modify" disabled={busy || s.sheet.length === 0} onclick={modifyDefaults}>{$t('documentImport.modify')}</button>
                     {#if unconfirmed}
                         <button type="button" class="primary" data-testid="document-import-confirm" disabled={busy} onclick={() => confirmDocument()}>{$t('documentImport.itsRight')}</button>
+                    {:else}
+                        <button type="button" data-testid="document-import-defaults-fold" aria-label={$t('common.close')} title={$t('common.close')} onclick={() => (defaultsOpen = false)}>▴</button>
                     {/if}
                 </section>
             {/if}
@@ -291,7 +297,18 @@
                 </p>
             {/if}
             {#if s.sheet.length > 0}
-                <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy} />
+                <DocumentVerifySheet bind:this={sheet} {fieldLabel} {busy}>
+                    {#snippet toolbarEnd()}
+                        {#if defaults && !defaultsShown}
+                            <button
+                                type="button"
+                                data-testid="document-import-defaults-open"
+                                title="{$t('documentImport.whenUnprinted')} {contextPills.map((p) => p.label).join(' · ')}"
+                                onclick={() => (defaultsOpen = true)}>{$t('documentImport.defaultsShort')} ▾</button
+                            >
+                        {/if}
+                    {/snippet}
+                </DocumentVerifySheet>
             {/if}
         {/if}
         {#if s.phase === 'done' && s.result}

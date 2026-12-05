@@ -4053,6 +4053,7 @@
             "unverify": "Retirar la validación",
             "editor": "Tablero a corregir",
             "selected": "{n} seleccionadas",
+            "selectAll": "Seleccionar todo",
             "withdraw": "Retirar el veredicto",
             "reject": "Rechazar",
             "unreject": "Anular el rechazo",
@@ -4125,6 +4126,7 @@
         "runPositions": "Importar {n} posiciones",
         "footer": "{verified} verificadas de {entries} · {left} por verificar",
         "whenUnprinted": "Cuando el diagrama no lo indica:",
+        "defaultsShort": "Contexto",
         "modify": "Modificar",
         "itsRight": "Es correcto",
         "ctx": {

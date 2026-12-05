@@ -190,9 +190,13 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   n'en a pas. **C'est juste** les confirme pour tout le document, après contrôle sur
   quelques diagrammes ; rien n'est confirmé sans ce geste. Une fois le sens de jeu
   confirmé, il n'est plus un doute de chaque entrée. **Modifier** ouvre la vue
-  **Par champ**, sa plage couvrant tout le document.
+  **Par champ**, sa plage couvrant tout le document. Défauts et sens de jeu
+  confirmés, la ligne se replie dans le bouton **Contexte ▾** au bout de la barre
+  de la planche, qui la rouvre ; **▴** la replie.
 * **Planche de vérification** : à gauche, les vignettes de tous les diagrammes,
-  dans l'ordre du document et groupées par page, chacune avec une pastille d'état.
+  dans l'ordre du document et groupées par page, chacune avec une pastille d'état ;
+  quand la hauteur manque, chaque page tient sur une ligne, vignettes réduites.
+  Filtres et navigation partagent une ligne quand la largeur le permet.
   Cinq filtres les montrent : **À vérifier** (à vérifier et incertaines),
   **Vérifiées** (vérifiées et par échantillon), **Sûres, non vues** (sûres, et quinze
   pions par camp lus sans doute), **Rejetées** et **Toutes** ; chaque entrée est sous
@@ -255,7 +259,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   restent au champ.
 * **Sélection et actions de masse** : un clic sur une vignette la montre ;
   *Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une vignette,
-  *Ctrl+A* sélectionne toute la liste filtrée. Sur une sélection, une barre de masse
+  *Ctrl+A* ou le bouton **Tout sélectionner** sélectionne toute la liste filtrée ;
+  le bouton, enfoncé, vide la sélection. Sur une sélection, une barre de masse
   propose dés, videau, trait et score, chacun « inchangé » d'abord : **Appliquer et
   valider** les pose sur toutes ses entrées et les valide, en une écriture
   (``document verify --dice``, ``--cube``, ``--turn``, ``--score``). *V*, *U* et *R*
@@ -264,11 +269,13 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   videau, de trait, de score ou de pages, ou le dernier rejeu ; *Échap* vide
   la sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus
   l'assistant.
-* **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
-  un grand écran), à partir de l'entrée courante ; la liste des vignettes se
+* **Grille** : *G* montre des paires, original et plateau redessiné, à partir de
+  l'entrée courante : trois colonnes (quatre sur un grand écran), et autant de
+  rangées que la hauteur en tient sans défilement ; la liste des vignettes se
   masque le temps de la grille. Les flèches déplacent le
   curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
-  suivantes ; les entrées marquées restent à vérifier, sélectionnées. Dès qu'une paire
+  qui suivent la dernière montrée ; les entrées marquées restent à vérifier,
+  sélectionnées. Dès qu'une paire
   est marquée, la barre de masse s'ouvre aussi dans la grille et agit sur les paires
   marquées : dés, videau, trait et score, et boutons de verdict.
 * **Par champ** : la vue montre, pour un champ (dés, videau, trait, score), une
@@ -280,7 +287,8 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   reprend la dernière règle proposée.
 * **Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui reste
   à traiter dans la sélection, ou dans la liste filtrée —, vingt au-delà de deux
-  cents, et les montre en grille. Sans écart, les entrées vues sont vérifiées et
+  cents, et les montre toutes en grille, qui défile au besoin. Sans écart, les
+  entrées vues sont vérifiées et
   le reste de la famille passe en **Par échantillon** : importé, compté à part,
   jamais confondu avec une entrée sûre ou vérifiée, et réversible comme tout
   verdict. Un seul écart laisse la famille à vérifier.

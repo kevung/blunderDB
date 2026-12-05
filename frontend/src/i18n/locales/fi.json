@@ -4053,6 +4053,7 @@
             "unverify": "Peru hyväksyntä",
             "editor": "Korjattava lauta",
             "selected": "{n} valittu",
+            "selectAll": "Valitse kaikki",
             "withdraw": "Peru tuomio",
             "reject": "Hylkää",
             "unreject": "Peru hylkäys",
@@ -4125,6 +4126,7 @@
         "runPositions": "Tuo {n} asemaa",
         "footer": "{verified}/{entries} tarkistettu · {left} tarkistamatta",
         "whenUnprinted": "Kun kaavio ei sitä kerro:",
+        "defaultsShort": "Konteksti",
         "modify": "Muuta",
         "itsRight": "Pitää paikkansa",
         "ctx": {

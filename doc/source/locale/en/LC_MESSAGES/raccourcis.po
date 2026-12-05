@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:10+0100\n"
+"POT-Creation-Date: 2026-12-06 00:02+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2557,8 +2557,10 @@ msgid "Ctrl+A"
 msgstr "CTRL-A"
 
 #: ../../source/raccourcis.rst:1
-msgid "Sélectionner toute la liste filtrée."
-msgstr "Select the whole filtered list."
+msgid ""
+"Sélectionner toute la liste filtrée, comme le bouton « Tout sélectionner "
+"»."
+msgstr "Select the whole filtered list, like the \"Select all\" button."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ctrl+Z"
@@ -2603,8 +2605,10 @@ msgid "ENTREE (grille)"
 msgstr "ENTER (grid)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Valider les paires non marquées."
-msgstr "Validate the unmarked pairs."
+msgid ""
+"Valider les paires non marquées et montrer celles qui suivent la dernière"
+" montrée."
+msgstr "Validate the unmarked pairs and show those following the last one shown."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -3129,3 +3133,6 @@ msgstr "Close the help."
 
 #~ msgid "Corriger l'entrée sur un plateau éditable ; ENTREE écrit la correction."
 #~ msgstr "Correct the entry on an editable board; ENTER writes the correction."
+
+#~ msgid "Valider les paires non marquées."
+#~ msgstr "Validate the unmarked pairs."

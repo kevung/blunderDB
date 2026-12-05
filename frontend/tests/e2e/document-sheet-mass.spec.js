@@ -22,6 +22,8 @@ const summary = { title: 'Livre', entries: N, sure: 0, toVerify: N, uncertain: 0
 const review = { items: [], refused: sheet.map((e) => e.rank), fallbackRanks: [] };
 
 test('la barre de masse corrige les dés de la sélection et la valide ; Ctrl+A puis V juge ; Par champ pose un contexte sur une plage', async ({ page }) => {
+    // Three writes, two grids and a range: longer than the suite's default budget.
+    test.setTimeout(30000);
     await installWailsMock(
         page,
         openLibraryMock({
@@ -66,8 +68,9 @@ test('la barre de masse corrige les dés de la sélection et la valide ; Ctrl+A 
     expect(ctx.args[6]).toBe(true);
     await expect(page.getByTestId('document-sheet-selection')).toHaveCount(0);
 
-    await page.getByTestId('document-sheet').focus();
-    await page.keyboard.press('Control+a');
+    // The toolbar button selects what the filters show, like Ctrl+A.
+    await page.getByTestId('document-sheet-select-all').click();
+    await expect(page.getByTestId('document-sheet-select-all')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('v');
     await expect.poll(async () => (await getWailsCalls(page, 'SetDocumentVerdicts')).length).toBe(1);
     const [call] = await getWailsCalls(page, 'SetDocumentVerdicts');
@@ -77,7 +80,19 @@ test('la barre de masse corrige les dés de la sélection et la valide ; Ctrl+A 
 
     await page.getByTestId('document-sheet-cause-dice').click();
     await page.keyboard.press('g');
-    await expect(page.getByTestId('document-sheet-grid').locator('button')).toHaveCount(12);
+    // The grid shows the rows its height holds, whole, without scrolling.
+    const grid = page.getByTestId('document-sheet-grid');
+    await expect(grid.locator('button svg').first()).toBeVisible();
+    await expect.poll(() => grid.evaluate((g) => g.scrollHeight <= g.clientHeight + 1)).toBe(true);
+    const ranks = async () => await grid.locator('button').evaluateAll((cells) => cells.map((c) => Number(c.dataset.testid?.split('-').pop())));
+    const first = await ranks();
+    expect(first.length % 3).toBe(0);
+    expect(first.length).toBeLessThan(15);
+    // Enter validates the pairs shown; the next grid starts after the last of them.
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await getWailsCalls(page, 'SetDocumentVerdicts')).length).toBe(2);
+    expect((await getWailsCalls(page, 'SetDocumentVerdicts'))[1].args[2]).toEqual(first.map((rank) => ({ rank, verdict: 'verified' })));
+    await expect.poll(async () => (await ranks())[0]).toBeGreaterThan(first[first.length - 1]);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('document-sheet-grid')).toHaveCount(0);
     await expect(page.getByTestId('document-sheet')).toBeVisible();
