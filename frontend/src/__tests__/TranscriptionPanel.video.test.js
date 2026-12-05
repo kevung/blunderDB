@@ -39,7 +39,7 @@ import { setVideoPlacement } from '../stores/videoStageStore.js';
 import VideoStageHarness from './fixtures/VideoStageHarness.svelte';
 import { fakeVideo } from './fixtures/fakeVideo.js';
 import { registerKeys } from '../services/keyDispatch.js';
-import { blankPosition as POSITION, gestures, settle } from './helpers/transcriptionPanel.js';
+import { gestures, settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
 
 // Stands for keyboardService.handleKeyDown, the global tier App.svelte registers: what
 // reaches it is what the panel let through.
@@ -57,32 +57,7 @@ let source = 'C:/videos/match.mov';
 let entry = null;
 
 /** The annotated document the engine returns, the Cursor where it was asked. */
-function annotated(/** @type {number} */ cursor) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: source || undefined }, actions: ACTIONS, cursor },
-        actions: ACTIONS.map((a, index) => ({
-            index,
-            side: a.side,
-            kind: a.kind,
-            before: POSITION(a.dice),
-            has_position: true,
-            notation: index === 0 ? '8/5 6/5' : '13/8 13/11',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: [],
-            roll_tick_ms: index === 0 ? 70000 : undefined,
-            tick_ms: index === 0 ? 76000 : 90000,
-            decision_ms: index === 0 ? 6500 : undefined
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: 1 }],
-        entry,
-        next: { expects: 'checker', side: 0, position: POSITION([0, 0]), crawford: false },
-        score: [0, 0],
-        cursor
-    };
-}
+const annotated = (/** @type {number} */ cursor) => twoPlayDraft(ACTIONS, cursor, source, entry);
 
 const PLAYS = [{ notation: '24/23 13/11' }, { notation: '8/5 6/5' }];
 const RANKED = [
