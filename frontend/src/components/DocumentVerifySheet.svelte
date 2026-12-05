@@ -1234,9 +1234,6 @@
     .sheet-read.dirty .sheet-editor :global(.surface) {
         outline-color: var(--color-primary);
     }
-    .sheet-mass :global(select) {
-        max-width: 6.5em;
-    }
     .sheet-fields :global(select) {
         max-width: 9em;
     }

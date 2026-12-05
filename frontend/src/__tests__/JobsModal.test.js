@@ -163,7 +163,7 @@ describe('JobsModal', () => {
         expect((await findByTestId('jobs-ended-toggle')).getAttribute('aria-expanded')).toBe('true');
         expect(getAllByTestId('job-row')).toHaveLength(2);
         await fireEvent.click(await findByTestId('jobs-clear-ended'));
-        expect(mocks.RemoveJob.mock.calls.map((c) => c[0])).toEqual([4, 5]);
+        expect(mocks.RemoveJob.mock.calls.map((c) => /** @type {unknown[]} */ (c)[0])).toEqual([4, 5]);
     });
 
     test('pastille de bibliothèque et compteur fait / total', async () => {
