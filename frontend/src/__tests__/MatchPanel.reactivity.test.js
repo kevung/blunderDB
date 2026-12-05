@@ -58,14 +58,16 @@ describe('MatchPanel — the list loads once per opening and per refresh while o
     afterEach(cleanup);
 
     // A number in a script is the count of loads expected at that point.
-    test.each([
-        ['closed at mount: nothing is loaded', [0]],
-        ['opened: one load', ['open', 1]],
-        ['closed then reopened: a second load', ['open', 1, 'close', 'open', 2]],
-        ['five alternate openings: five loads', ['open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 5]],
-        ['a refresh while open reloads', ['open', 1, 'refresh', 2]],
-        ['a refresh while closed loads nothing', ['refresh', 0]]
-    ])('%s', async (_, /** @type {(keyof typeof STEPS | number)[]} */ script) => {
+    test.each(
+        /** @type {[string, (keyof typeof STEPS | number)[]][]} */ ([
+            ['closed at mount: nothing is loaded', [0]],
+            ['opened: one load', ['open', 1]],
+            ['closed then reopened: a second load', ['open', 1, 'close', 'open', 2]],
+            ['five alternate openings: five loads', ['open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 5]],
+            ['a refresh while open reloads', ['open', 1, 'refresh', 2]],
+            ['a refresh while closed loads nothing', ['refresh', 0]]
+        ])
+    )('%s', async (_, script) => {
         render(MatchPanel);
         await tick();
         for (const step of script) {

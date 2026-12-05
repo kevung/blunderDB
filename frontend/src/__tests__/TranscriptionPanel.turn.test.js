@@ -51,8 +51,6 @@ const RANKED = [
 
 const openedPanel = () => openDraft();
 
-/** Les gestes envoyés au moteur, dans l'ordre. */
-
 beforeEach(() => {
     vi.clearAllMocks();
     /** @type {any} */ (ListTranscriptions).mockResolvedValue([]);

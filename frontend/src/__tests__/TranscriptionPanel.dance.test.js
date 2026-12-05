@@ -62,8 +62,6 @@ let closed = new Set([5, 6]);
 /** @param {any} pos */
 const legalMoves = (pos) => Promise.resolve(onBar(pos) && closed.has(pos.dice[0]) && closed.has(pos.dice[1]) ? [] : PLAYS);
 
-/** @param {string} code @param {Document | Element} [target] */
-
 async function openedPanel() {
     transcriptionStore.set(state(annotated()));
     render(TranscriptionPanel);
