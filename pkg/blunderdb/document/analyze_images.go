@@ -226,6 +226,12 @@ func structureEntry(d structure.Diagram, rank int, defaults *Defaults) Entry {
 	// A roll read on both faces and cited beside the diagram is the
 	// entry's own reading, as a printed field is: two sources agree.
 	e.RollRead = d.Context.DiceCited && d.Context.DiceRead && d.Context.TurnRead
+	if e.RollRead && (d.Context.Dice[0] <= 0 || d.Context.Dice[1] <= 0) {
+		// Both faces flagged as read but not a roll: the position has no dice
+		// to carry, so the entry goes to review with the dice in doubt.
+		e.RollRead = false
+		e.Doubts = append(e.Doubts, capture.Doubt{Field: "dice", Reason: "dice cited and read, but no roll came out of them"})
+	}
 	if !d.Context.Read && !defaults.covers(tail, e.RollRead) && !drawnContext(e.Doubts) {
 		e.Doubts = append(e.Doubts, capture.Doubt{Field: "context", Reason: "context read in part (" + tail + "), outside the document's defaults: the rest is not read"})
 	}
@@ -247,6 +253,8 @@ func structureEntry(d structure.Diagram, rank int, defaults *Defaults) Entry {
 		}
 	}
 	if e.Position == "" {
+		// No position carries the roll: it is not a reading of the entry.
+		e.RollRead = false
 		e.Checkers = Uncertain
 		if d.Board == "" {
 			e.Doubts = append(e.Doubts, doubtPosition(errors.New("the reading is not a position")))
