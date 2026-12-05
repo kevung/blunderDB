@@ -69,6 +69,8 @@ describe('MatchPanel — the list loads once per opening and per refresh while o
         ])
     )('%s', async (_, script) => {
         render(MatchPanel);
+        // Two ticks: the visibility effect's async load would land on the second.
+        await tick();
         await tick();
         for (const step of script) {
             if (typeof step === 'number') {

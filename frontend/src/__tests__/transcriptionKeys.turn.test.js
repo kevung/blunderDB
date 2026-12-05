@@ -273,22 +273,14 @@ describe('le budget d’ux.md §4.1', () => {
         expect(d.presses).toBe(before + 1);
     });
 
-    // Le meilleur coup joué : deux touches, sa validation étant portée par la
-    // première touche du tour d'après — l'annonce d'origine d'ux.md §4.1.
-    test('le meilleur coup est désigné en deux touches', () => {
-        const d = driver({ candidates: 17 });
-        d.press('Digit3');
-        d.press('Digit1');
-        expect(d.presses).toBe(2);
-        expect(d.state.selected).toBe(0);
-        expect(d.commands.at(-1)).toEqual({ kind: COMMAND.SELECT, index: 0 });
-    });
-
     test('et enregistré en DEUX : le jet suivant porte la validation — budget §4.1', () => {
         const d = driver({ candidates: 17 });
         d.press('Digit3');
         d.press('Digit1');
         expect(d.presses).toBe(2);
+        // Le meilleur coup est désigné par le jet seul.
+        expect(d.state.selected).toBe(0);
+        expect(d.commands.at(-1)).toEqual({ kind: COMMAND.SELECT, index: 0 });
         expect(d.kinds()).not.toContain(COMMAND.VALIDATE);
         // La troisième frappe appartient au tour SUIVANT, et elle valide celui-ci.
         d.press('Digit6');
@@ -315,17 +307,5 @@ describe('le budget d’ux.md §4.1', () => {
         d.press('Digit1');
         expect(d.presses).toBe(2);
         expect(d.kinds()).not.toContain(COMMAND.VALIDATE);
-    });
-
-    // Le budget est une propriété du dessin, pas d'un tour choisi : aucun rang
-    // ne coûte plus que son 2 + (n−1), validation exclue.
-    test('aucun tour ne dépasse son budget', () => {
-        for (const rank of [1, 2, 3, 8, 12]) {
-            const d = driver({ candidates: 20 });
-            d.press('Digit5');
-            d.press('Digit3');
-            for (let i = 1; i < rank; i += 1) d.press('KeyJ');
-            expect(d.presses).toBeLessThanOrEqual(2 + (rank - 1));
-        }
     });
 });

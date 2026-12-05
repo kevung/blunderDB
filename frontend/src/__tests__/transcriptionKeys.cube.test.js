@@ -73,16 +73,6 @@ describe('le videau, ligne à ligne d’ux.md §3', () => {
         expect(d.commands).toEqual([]);
     });
 
-    // ux.md §4.2, mesuré et non estimé.
-    test('budget : double + prise = 2 touches', () => {
-        const d = driver();
-        d.press('KeyD');
-        d.expects('take');
-        d.press('KeyT');
-        expect(d.presses).toBe(2);
-        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.TAKE]);
-    });
-
     test('budget : redouble = 2 touches, la partie reprenant après la prise', () => {
         const d = driver({ candidates: 5 });
         d.press('KeyD');
@@ -90,6 +80,7 @@ describe('le videau, ligne à ligne d’ux.md §3', () => {
         d.press('KeyT');
         d.expects('checker');
         expect(d.presses).toBe(2);
+        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.TAKE]);
         // Et le tour repart sur des dés : le doubleur rejoue.
         d.press('Digit6');
         expect(d.state.phase).toBe(PHASE.DIE1);
