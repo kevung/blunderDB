@@ -131,6 +131,9 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
 
 ## Ouvert — Frontend
 
+- **Recherche dans l'aide intégrée très lente** (signalé le 2026-12-06, prochaine session) — elle
+  semble relancée à chaque caractère tapé et peut figer toute l'application. À mesurer sous
+  WebKitGTK (pas seulement Chromium) avant de corriger : coût d'une recherche, ce qui la déclenche.
 - **Import de document en plusieurs fois** (demandé le 2026-12-06, prochaine session) — comme pour
   les transcriptions : arrêter une vérification en cours et la reprendre plus tard, là où on
   l'avait laissée. À voir : ce que le relevé (`.releve.json`) garde déjà, comment le rouvrir
