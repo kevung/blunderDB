@@ -1,6 +1,9 @@
 package printsheet
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -19,7 +22,7 @@ func TestCubeChoices_EveryStoredLabel(t *testing.T) {
 			CubefulDoublePassError: 0.100,
 		}
 	}
-	for _, label := range domain.ActionLabels() {
+	for _, label := range append(domain.ActionLabels(), corpusCubeLabels(t)...) {
 		t.Run(label, func(t *testing.T) {
 			var e ListEntry
 			cubeChoices(&e, d(label))
@@ -45,7 +48,9 @@ func TestCubeChoices_EveryStoredLabel(t *testing.T) {
 			l := strings.ToLower(label)
 			want := ""
 			switch {
-			case strings.Contains(l, "too good"), strings.Contains(l, "no double"),
+			case strings.Contains(l, "too good"), strings.Contains(l, "trop bon"),
+				strings.Contains(l, "pas de double"), strings.Contains(l, "pas de redouble"),
+				strings.Contains(l, "no double"),
 				strings.Contains(l, "nodouble"), strings.Contains(l, "no redouble"):
 				want = cubeNoDouble
 			case strings.Contains(l, "double"):
@@ -67,4 +72,41 @@ func TestCubeChoices_EveryStoredLabel(t *testing.T) {
 			}
 		})
 	}
+}
+
+// corpusCubeLabels returns the bestCubeAction labels the parsers actually
+// store, as the shared parse corpus records them.
+func corpusCubeLabels(t *testing.T) []string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "testdata", "parse_corpus.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	var labels []string
+	var walk func(v any)
+	walk = func(v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			for k, e := range x {
+				if s, ok := e.(string); ok && k == "bestCubeAction" {
+					labels = append(labels, s)
+				} else {
+					walk(e)
+				}
+			}
+		case []any:
+			for _, e := range x {
+				walk(e)
+			}
+		}
+	}
+	walk(doc)
+	if len(labels) == 0 {
+		t.Fatal("no bestCubeAction in the parse corpus")
+	}
+	return labels
 }

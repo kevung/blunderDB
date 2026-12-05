@@ -673,9 +673,10 @@ func BestCubeVerdict(bestCubeAction string) (CubeVerdict, bool) {
 	switch {
 	case s == "":
 		return CubeVerdict{}, false
-	case strings.Contains(s, "toogood"):
+	case strings.Contains(s, "toogood") || strings.Contains(s, "tropbon"):
 		return CubeVerdict{ShouldDouble: false, ShouldPass: pass}, true
-	case strings.Contains(s, "nodouble") || strings.Contains(s, "noredouble") || strings.Contains(s, "doubleno"):
+	case strings.Contains(s, "nodouble") || strings.Contains(s, "noredouble") || strings.Contains(s, "doubleno") ||
+		strings.Contains(s, "pasdedouble") || strings.Contains(s, "pasderedouble"):
 		return CubeVerdict{ShouldDouble: false, ShouldPass: false}, true
 	case strings.Contains(s, "double"):
 		return CubeVerdict{ShouldDouble: true, ShouldPass: pass}, true
