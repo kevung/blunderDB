@@ -37,6 +37,13 @@ func (s *Searcher) stopped() bool {
 	return f != nil && f.stop.Load()
 }
 
+// markStopped sets the current binding's flag, as its context's hook does.
+func (s *Searcher) markStopped() {
+	if f := s.stop.flag.Load(); f != nil {
+		f.stop.Store(true)
+	}
+}
+
 // stopDone is the done channel of the current binding; nil (never ready)
 // without one.
 func (s *Searcher) stopDone() <-chan struct{} {

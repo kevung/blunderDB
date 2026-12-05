@@ -142,6 +142,36 @@ func TestCoresResumeWaitsForTheClaimantsTokens(t *testing.T) {
 	<-parked
 }
 
+// A parked goroutine woken by its context unwinds at once, the claimant still
+// running on the token it was lent, and takes that token back on no account:
+// what runs never exceeds the budget, and every token comes back.
+func TestCoresCancelledParkedUnwindsOnItsLentToken(t *testing.T) {
+	c := NewCores(1)
+	release := holdBackground(t, c)
+	end := c.Claim()
+	defer end()
+	done := make(chan struct{})
+	unwound := make(chan bool, 1)
+	go func() { unwound <- c.yield(done) }()
+	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
+	lent := c.Hold()
+	close(done)
+	if !<-unwound {
+		t.Fatal("the cancelled goroutine was not told to unwind")
+	}
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
+	}
+	release()
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
+	}
+	lent()
+	if c.heldNow() != 0 || c.parkedNow() != 0 {
+		t.Fatalf("held %d, parked %d once every token is back", c.heldNow(), c.parkedNow())
+	}
+}
+
 // A background goroutine parked or waiting under a claim ends as soon as its
 // context does, not when the claim ends.
 func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
@@ -171,10 +201,19 @@ func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
 		waiting <- err
 	}()
 	waitCores(t, c, "the search to park", func() bool { return c.parkedNow() > 0 })
+	// The claimant runs on every token, the lent one included, through the
+	// cancellation: the search unwinds without waiting for one.
+	lent := []func(){c.Hold(), c.Hold()}
 
 	cancel()
 	if err := <-done; !IsCanceled(err) {
 		t.Fatalf("parked search returned %v, want ErrCanceled", err)
+	}
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
+	}
+	for _, give := range lent {
+		give()
 	}
 	if err := <-waiting; err == nil {
 		t.Fatal("a background Hold under the claim outlived its context")

@@ -880,8 +880,11 @@ func (s *Searcher) positionEquity(pos *Position, depth, level int, state *MatchS
 // pos's own — unswapped, since pos and its mover are unchanged by which dice
 // came up.
 func (s *Searcher) oneRoll(pos *Position, depth, level, r int, state *MatchState, owner CubeOwner, cands []Candidate) (float64, bool) {
-	if s.yieldTo != nil {
-		s.yieldTo.yield(s.stopDone())
+	if s.yieldTo != nil && s.yieldTo.yield(s.stopDone()) {
+		// Woken by the context before its hook set the flag: set it here,
+		// so not one evaluation runs on the forfeited token and the search
+		// still reports ErrCanceled.
+		s.markStopped()
 	}
 	if s.stopped() {
 		return 0, false

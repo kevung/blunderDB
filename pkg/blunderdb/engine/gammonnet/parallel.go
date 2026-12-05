@@ -84,6 +84,10 @@ type Cores struct {
 	// lift is closed when the parked goroutines resume; nil while none is
 	// parked and no claim is open.
 	lift chan struct{}
+	// forfeit of the parked tokens belong to goroutines their context woke
+	// while the token was lent: they unwind without taking it back, so the
+	// token stays lent until the next one given back retires it.
+	forfeit int
 	// claimed mirrors claims > 0 for the roll checkpoint's lock-free read.
 	claimed atomic.Bool
 	// changed holds one pending signal once a token was taken or given
@@ -159,11 +163,11 @@ func (c *Cores) backgroundBarredLocked() bool { return c.claims > 0 || c.parked 
 // While goroutines wait to resume, nobody else is served: the tokens freeing
 // up are theirs.
 func (c *Cores) grantLocked() {
-	if c.claims == 0 && c.parked > 0 {
-		if c.held > c.cap {
+	if c.claims == 0 && c.lift != nil {
+		if c.parked > 0 && c.held > c.cap {
 			return
 		}
-		c.parked = 0
+		c.parked, c.forfeit = 0, 0
 		close(c.lift)
 		c.lift = nil
 	}
@@ -199,9 +203,6 @@ func (c *Cores) Claim() (release func()) {
 			c.claims--
 			if c.claims == 0 {
 				c.claimed.Store(false)
-				if c.parked == 0 {
-					c.lift = nil
-				}
 			}
 			c.grantLocked()
 			c.mu.Unlock()
@@ -214,15 +215,17 @@ func (c *Cores) Claim() (release func()) {
 // open, until the parked goroutines resume or done (its search's context)
 // fires. Its token stays counted as held, lent meanwhile: on resuming it
 // takes no token, so a parked helper never waits for one the fork that lent
-// it holds. Woken by done, it runs only to unwind its cancelled search.
-func (c *Cores) yield(done <-chan struct{}) {
+// it holds. Woken by done, it reports true and its search must unwind
+// without evaluating anything more: it does so at once, on no core of the
+// budget, its token staying lent to the claimant (forfeit).
+func (c *Cores) yield(done <-chan struct{}) (canceled bool) {
 	if !c.claimed.Load() {
-		return
+		return false
 	}
 	c.mu.Lock()
 	if c.claims == 0 {
 		c.mu.Unlock()
-		return
+		return false
 	}
 	lift := c.lift
 	c.parked++
@@ -231,14 +234,14 @@ func (c *Cores) yield(done <-chan struct{}) {
 	c.signal()
 	select {
 	case <-lift:
+		return false
 	case <-done:
 		c.mu.Lock()
 		if c.lift == lift {
-			c.parked--
-			c.grantLocked()
+			c.forfeit++
 		}
 		c.mu.Unlock()
-		c.signal()
+		return true
 	}
 }
 
@@ -285,6 +288,12 @@ func (c *Cores) tryTake(background bool) bool {
 func (c *Cores) give() {
 	c.mu.Lock()
 	c.held--
+	if c.forfeit > 0 {
+		// A forfeited token is still run by the claimant: the first one
+		// given back, whoever's, retires it, so what runs never grows.
+		c.forfeit--
+		c.parked--
+	}
 	c.grantLocked()
 	c.mu.Unlock()
 	c.signal()
