@@ -25,6 +25,7 @@ func TestDecodeCorrectsImportedVerdicts(t *testing.T) {
 		{cube("XG", 1.2, 0.9, 1.0), "Too good to double, take"},
 		{cube("BGBlitz", 1.2, 1.6, 1.0), "Too good to double, pass"},
 		{cube("XG", 0.6, 0.4, 1.0), "No Double"},
+		{cube("XG", 1.0, 1.6, 1.0), "Too good to double, pass"},
 	} {
 		blob, err := EncodeAnalysisForStorage(&c.a)
 		if err != nil {
