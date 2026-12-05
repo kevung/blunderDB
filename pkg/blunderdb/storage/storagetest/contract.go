@@ -107,6 +107,11 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Match/ListFilterSortPaginate", testMatchListFilterSortPaginate},
 		{"Match/ZeroDateSortsByImportDate", testMatchZeroDateSortsByImportDate},
 		{"Tournament/AddRemoveMatch", testTournamentAddRemoveMatch},
+		{"Tournament/CRUD", testTournamentCRUD},
+		{"Tournament/MatchMembership", testTournamentMatchMembership},
+		{"Tournament/SetMatchByName", testTournamentSetMatchByName},
+		{"Match/Update", testMatchUpdate},
+		{"Match/MovesByMatch", testMatchMovesByMatch},
 		{"Tournament/EffectiveDate", testTournamentEffectiveDate},
 		{"Tournament/Origin", testTournamentOrigin},
 		{"Tournament/FinishedTranscriptionIsFiled", testTournamentFinishedTranscriptionIsFiled},
@@ -151,6 +156,15 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Anki/DeckIDWindows", testAnkiDeckIDWindows},
 		{"Anki/FilteredWindowsMatchCounters", testAnkiFilteredWindowsMatchCounters},
 		{"Anki/DrawOrderInterleavesTies", testAnkiDrawOrderInterleavesTies},
+		{"Anki/DeckCRUD", testAnkiDeckCRUD},
+		{"Anki/SyncFromCollection", testAnkiSyncFromCollection},
+		{"Anki/SyncMissingDeck", testAnkiSyncMissingDeck},
+		{"Anki/ReviewMissingCard", testAnkiReviewMissingCard},
+		{"Anki/Retention", testAnkiRetention},
+		{"Anki/NewDeckMaximumInterval", testAnkiNewDeckMaximumInterval},
+		{"Anki/SuspendBuryRemove", testAnkiSuspendBuryRemove},
+		{"Anki/Forecast", testAnkiForecast},
+		{"Anki/ReviewLog", testAnkiReviewLog},
 		{"Filter/SaveAndList", testFilterSaveAndList},
 		{"Filter/Pins", testFilterPins},
 		{"History/SaveLoadClear", testCommandHistory},
@@ -513,4 +527,18 @@ func searchContractCases() []contractCase {
 		{"Search/TagFilterIsDelimited", testTagSearchIsDelimited},
 		{"Search/CommentRestrictionLosesNothing", testCommentRestrictionLosesNothing},
 	}
+}
+
+// saveDecisionPos stores the starting position with the given decision type
+// and returns its id; the decision type is part of the Zobrist hash, so
+// distinct types yield distinct rows.
+func saveDecisionPos(t *testing.T, s storage.Storage, decision int) int64 {
+	t.Helper()
+	p := domain.InitializePosition()
+	p.DecisionType = decision
+	id, err := s.Positions().Save(context.Background(), "", &p)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	return id
 }
