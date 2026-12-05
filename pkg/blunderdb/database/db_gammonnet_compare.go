@@ -98,10 +98,15 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 	for w := 0; w < jobs; w++ {
 		go func() {
 			defer wg.Done()
-			searcher, err := gammonnet.NewBatchSearcher(ply, pruneK)
+			// A comparison is background work like the analysis batch: its
+			// searcher parks behind a visible computation's claim and its
+			// positions take background tokens, so the claim gets its cores
+			// and the parked batch resumes without waiting for a comparison.
+			searcher, unbind, err := newYieldingBatchSearcher(ctx, ply, pruneK)
 			if err != nil {
 				slog.Warn("gammonnet comparison: building the shared searcher failed; this worker falls back to one per position", "error", err)
-				searcher = nil
+			} else {
+				defer unbind()
 			}
 			for {
 				if ctx.Err() != nil {
@@ -112,9 +117,22 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 					return
 				}
 				id := ids[i]
-				release := gammonnet.HoldCore()
-				sample := gammonnet.CompareOne(positionsByID[id], storedByID[id], id, searcher, ply, pruneK, candidates)
+				release, err := gammonnet.ProcessCores().HoldBackground(ctx)
+				if err != nil {
+					return
+				}
+				own, ownUnbind := searcher, func() {}
+				if own == nil {
+					if s, u, err := newYieldingBatchSearcher(ctx, ply, pruneK); err == nil {
+						own, ownUnbind = s, u
+					}
+				}
+				sample := gammonnet.CompareOne(positionsByID[id], storedByID[id], id, own, ply, pruneK, candidates)
+				ownUnbind()
 				release()
+				if sample.Canceled() {
+					return
+				}
 				results <- sample
 			}
 		}()
