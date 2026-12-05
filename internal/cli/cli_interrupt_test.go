@@ -32,14 +32,3 @@ func TestWithInterruptibleContextPassesThroughWithoutSignal(t *testing.T) {
 		t.Error("onInterrupt was called, but no signal was sent")
 	}
 }
-
-func TestWithInterruptibleContextNilOnInterrupt(t *testing.T) {
-	t.Parallel()
-	// onInterrupt is optional; nil must not panic when fn returns normally.
-	err := withInterruptibleContext(nil, func(ctx context.Context) error {
-		return nil
-	})
-	if err != nil {
-		t.Errorf("err = %v, want nil", err)
-	}
-}

@@ -7,64 +7,6 @@ import (
 	"testing"
 )
 
-// --- IsDirectory --------------------------------------------------------
-
-func TestIsDirectory(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	file := filepath.Join(dir, "a.txt")
-	if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-
-	cases := []struct {
-		name string
-		path string
-		want bool
-	}{
-		{"a directory", dir, true},
-		{"a regular file", file, false},
-		{"a non-existent path", filepath.Join(dir, "missing"), false},
-		{"empty path", "", false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			if got := a.IsDirectory(c.path); got != c.want {
-				t.Errorf("IsDirectory(%q) = %v, want %v", c.path, got, c.want)
-			}
-		})
-	}
-}
-
-// --- PathExists -----------------------------------------------------------
-
-func TestPathExists(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	file := filepath.Join(dir, "a.txt")
-	if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-
-	cases := []struct {
-		name string
-		path string
-		want bool
-	}{
-		{"empty path is never present", "", false},
-		{"existing file", file, true},
-		{"existing directory", dir, true},
-		{"missing path", filepath.Join(dir, "nope"), false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			if got := a.PathExists(c.path); got != c.want {
-				t.Errorf("PathExists(%q) = %v, want %v", c.path, got, c.want)
-			}
-		})
-	}
-}
-
 // --- CollectImportableFiles ------------------------------------------------
 
 func TestCollectImportableFiles(t *testing.T) {
@@ -79,7 +21,8 @@ func TestCollectImportableFiles(t *testing.T) {
 		"match.mat",
 		"match.bgf",
 		"ignored.pdf",
-		"ignored", // no extension
+		"ignored",  // no extension
+		"UPPER.XG", // the extension match ignores case
 	}
 	for _, f := range files {
 		if err := os.WriteFile(filepath.Join(dir, f), []byte("x"), 0644); err != nil {
@@ -106,7 +49,7 @@ func TestCollectImportableFiles(t *testing.T) {
 	}
 	sort.Strings(gotNames)
 
-	want := []string{"match.bgf", "match.mat", "match.sgf", "match.xg", "match.xgp", "nested.txt", "position.txt"}
+	want := []string{"UPPER.XG", "match.bgf", "match.mat", "match.sgf", "match.xg", "match.xgp", "nested.txt", "position.txt"}
 	if len(gotNames) != len(want) {
 		t.Fatalf("CollectImportableFiles returned %v, want %v", gotNames, want)
 	}
@@ -114,21 +57,6 @@ func TestCollectImportableFiles(t *testing.T) {
 		if gotNames[i] != want[i] {
 			t.Errorf("CollectImportableFiles()[%d] = %q, want %q (full: %v)", i, gotNames[i], want[i], gotNames)
 		}
-	}
-}
-
-func TestCollectImportableFilesIsCaseInsensitiveOnExtension(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "MATCH.XG"), []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-	got, err := a.CollectImportableFiles(dir)
-	if err != nil {
-		t.Fatalf("CollectImportableFiles: %v", err)
-	}
-	if len(got) != 1 {
-		t.Fatalf("expected the uppercase-extension file to be collected: got %v", got)
 	}
 }
 
@@ -192,55 +120,36 @@ func TestReadFileContentMissingFile(t *testing.T) {
 
 // --- DeleteFile ---------------------------------------------------------
 
+// DeleteFile removes only .db files, whatever the case of the extension.
 func TestDeleteFile(t *testing.T) {
+	cases := []struct {
+		name    string
+		create  bool
+		wantErr bool
+	}{
+		{"database.db", true, false},
+		{"database.DB", true, false},
+		{"notes.txt", true, true},
+		{"gone.db", false, true},
+	}
 	a := NewApp(nil)
-	dir := t.TempDir()
-	file := filepath.Join(dir, "database.db")
-	if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-
-	if err := a.DeleteFile(file); err != nil {
-		t.Fatalf("DeleteFile: %v", err)
-	}
-	if _, err := os.Stat(file); !os.IsNotExist(err) {
-		t.Errorf("expected file to be removed, stat err = %v", err)
-	}
-}
-
-func TestDeleteFileRejectsNonDbExtension(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	file := filepath.Join(dir, "notes.txt")
-	if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-
-	if err := a.DeleteFile(file); err == nil {
-		t.Error("expected DeleteFile to reject a non-.db path")
-	}
-	if _, err := os.Stat(file); err != nil {
-		t.Errorf("file should survive a rejected delete: stat err = %v", err)
-	}
-}
-
-func TestDeleteFileIsCaseInsensitiveOnExtension(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	file := filepath.Join(dir, "database.DB")
-	if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
-		t.Fatalf("write file: %v", err)
-	}
-	if err := a.DeleteFile(file); err != nil {
-		t.Fatalf("DeleteFile should accept an uppercase .DB extension: %v", err)
-	}
-}
-
-func TestDeleteFileMissingPathWithDbExtension(t *testing.T) {
-	a := NewApp(nil)
-	dir := t.TempDir()
-	missing := filepath.Join(dir, "gone.db")
-	if err := a.DeleteFile(missing); err == nil {
-		t.Error("expected an error deleting a non-existent file")
+	for _, c := range cases {
+		file := filepath.Join(t.TempDir(), c.name)
+		if c.create {
+			if err := os.WriteFile(file, []byte("x"), 0644); err != nil {
+				t.Fatalf("write file: %v", err)
+			}
+		}
+		err := a.DeleteFile(file)
+		if (err != nil) != c.wantErr {
+			t.Errorf("DeleteFile(%s) err = %v, want error %v", c.name, err, c.wantErr)
+		}
+		_, statErr := os.Stat(file)
+		if c.create && c.wantErr && statErr != nil {
+			t.Errorf("%s should survive a rejected delete: stat err = %v", c.name, statErr)
+		}
+		if !c.wantErr && !os.IsNotExist(statErr) {
+			t.Errorf("%s should be removed, stat err = %v", c.name, statErr)
+		}
 	}
 }

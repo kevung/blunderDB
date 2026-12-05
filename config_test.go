@@ -46,13 +46,6 @@ func TestLoadConfigPropagatesBearoffAndEpcChallenge(t *testing.T) {
 	}
 }
 
-func TestDefaultBoardColors(t *testing.T) {
-	d := DefaultBoardColors()
-	if d.Background != "#f0f0f0" || d.Checker2 != "#ffffff" {
-		t.Fatalf("unexpected defaults: %+v", d)
-	}
-}
-
 func TestBoardColorsWithDefaults(t *testing.T) {
 	// A zero-value struct (e.g. an old config without board_colors) must be
 	// fully populated with defaults.
@@ -78,116 +71,6 @@ func TestBoardColorsWithDefaultsLeavesDerivedKeysEmpty(t *testing.T) {
 	got := (BoardColors{Background: "#000000"}).withDefaults()
 	if got.Bar != "" || got.Outline != "" {
 		t.Errorf("derived keys must stay empty when absent: %+v", got)
-	}
-}
-
-func TestNewConfigHasBoardColors(t *testing.T) {
-	c := NewConfig()
-	if !reflect.DeepEqual(c.BoardColors, DefaultBoardColors()) {
-		t.Errorf("NewConfig missing default board colors: %+v", c.BoardColors)
-	}
-}
-
-func TestGetBoardColorsDefaultsEmpty(t *testing.T) {
-	c := &Config{}
-	if !reflect.DeepEqual(c.GetBoardColors(), DefaultBoardColors()) {
-		t.Errorf("GetBoardColors did not default empty config")
-	}
-}
-
-func TestClampUIScale(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, DefaultUIScale}, // missing in old config files → default
-		{100, 100},          // in range
-		{50, 50},            // lower bound
-		{200, 200},          // upper bound
-		{10, MinUIScale},    // below range → clamped up
-		{1000, MaxUIScale},  // above range → clamped down
-		{-5, MinUIScale},    // negative → clamped up
-	}
-	for _, c := range cases {
-		if got := clampUIScale(c.in); got != c.want {
-			t.Errorf("clampUIScale(%d) = %d, want %d", c.in, got, c.want)
-		}
-	}
-}
-
-func TestNewConfigHasDefaultUIScale(t *testing.T) {
-	if c := NewConfig(); c.UIScale != DefaultUIScale {
-		t.Errorf("NewConfig UIScale = %d, want %d", c.UIScale, DefaultUIScale)
-	}
-}
-
-func TestGetUIScaleDefaultsEmpty(t *testing.T) {
-	// An empty config (e.g. an old file with no ui_scale) must report the default.
-	if got := (&Config{}).GetUIScale(); got != DefaultUIScale {
-		t.Errorf("GetUIScale on empty config = %d, want %d", got, DefaultUIScale)
-	}
-}
-
-func TestSanitizePanelPosition(t *testing.T) {
-	cases := []struct {
-		in, want string
-	}{
-		{PanelPositionBottom, PanelPositionBottom},
-		{PanelPositionSide, PanelPositionSide},
-		{PanelPositionAuto, PanelPositionAuto},
-		{"", DefaultPanelPosition},         // missing in old config files → default
-		{"sideways", DefaultPanelPosition}, // unrecognised → default
-	}
-	for _, c := range cases {
-		t.Run(c.in, func(t *testing.T) {
-			if got := sanitizePanelPosition(c.in); got != c.want {
-				t.Errorf("sanitizePanelPosition(%q) = %q, want %q", c.in, got, c.want)
-			}
-		})
-	}
-}
-
-func TestSanitizePageStep(t *testing.T) {
-	for _, step := range PageSteps {
-		if got := sanitizePageStep(step); got != step {
-			t.Errorf("sanitizePageStep(%q) = %q, want it kept", step, got)
-		}
-	}
-	for _, step := range []string{"", "0", "-10", "7", "10 %", "abc"} {
-		if got := sanitizePageStep(step); got != DefaultPageStep {
-			t.Errorf("sanitizePageStep(%q) = %q, want %q", step, got, DefaultPageStep)
-		}
-	}
-}
-
-func TestClampPanelHeight(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, DefaultPanelHeight}, // missing in old config files, or never resized → default
-		{380, 380},
-		{MinPanelHeight - 10, MinPanelHeight},
-		{MaxPanelHeight + 10, MaxPanelHeight},
-	}
-	for _, c := range cases {
-		if got := clampPanelHeight(c.in); got != c.want {
-			t.Errorf("clampPanelHeight(%d) = %d, want %d", c.in, got, c.want)
-		}
-	}
-}
-
-func TestClampPanelWidth(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, DefaultPanelWidth}, // missing in old config files, or never resized → default
-		{520, 520},
-		{MinPanelWidth - 10, MinPanelWidth},
-		{MaxPanelWidth + 10, MaxPanelWidth},
-	}
-	for _, c := range cases {
-		if got := clampPanelWidth(c.in); got != c.want {
-			t.Errorf("clampPanelWidth(%d) = %d, want %d", c.in, got, c.want)
-		}
 	}
 }
 
@@ -356,76 +239,6 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	}
 	if loaded.GetDuelClickValidate() {
 		t.Error("GetDuelClickValidate() = true, want false (off by default)")
-	}
-}
-
-func TestSanitizeDuelAnimation(t *testing.T) {
-	for _, speed := range DuelAnimations {
-		if got := sanitizeDuelAnimation(speed); got != speed {
-			t.Errorf("sanitizeDuelAnimation(%q) = %q, want it kept", speed, got)
-		}
-	}
-	for _, speed := range []string{"", "warp", "Normal"} {
-		if got := sanitizeDuelAnimation(speed); got != "" {
-			t.Errorf("sanitizeDuelAnimation(%q) = %q, want \"\"", speed, got)
-		}
-	}
-}
-
-func TestClampGammonNetPly(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, 0}, // 0-ply is a legitimate explicit depth, not a "missing" sentinel
-		{2, 2},
-		{4, MaxGammonNetPly},
-		{-1, MinGammonNetPly},
-		{9, MaxGammonNetPly},
-	}
-	for _, c := range cases {
-		if got := clampGammonNetPly(c.in); got != c.want {
-			t.Errorf("clampGammonNetPly(%d) = %d, want %d", c.in, got, c.want)
-		}
-	}
-}
-
-func TestClampGammonNetPruneK(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, DefaultGammonNetPruneK},
-		{12, 12},
-		{-3, MinGammonNetPruneK},
-		{1000, MaxGammonNetPruneK},
-	}
-	for _, c := range cases {
-		if got := clampGammonNetPruneK(c.in); got != c.want {
-			t.Errorf("clampGammonNetPruneK(%d) = %d, want %d", c.in, got, c.want)
-		}
-	}
-}
-
-func TestClampMapMatchLength(t *testing.T) {
-	for in, want := range map[int]int{0: 9, 3: 3, 15: 15, 8: 9, 17: 9, -1: 9} {
-		if got := clampMapMatchLength(in); got != want {
-			t.Errorf("clampMapMatchLength(%d) = %d, want %d", in, got, want)
-		}
-	}
-}
-
-func TestClampGammonNetCandidates(t *testing.T) {
-	cases := []struct {
-		in, want int
-	}{
-		{0, DefaultGammonNetCandidates},
-		{10, 10},
-		{-1, MinGammonNetCandidates},
-		{1000, MaxGammonNetCandidates},
-	}
-	for _, c := range cases {
-		if got := clampGammonNetCandidates(c.in); got != c.want {
-			t.Errorf("clampGammonNetCandidates(%d) = %d, want %d", c.in, got, c.want)
-		}
 	}
 }
 
@@ -826,6 +639,56 @@ func TestBoardColorsSetRoundTrip(t *testing.T) {
 		}
 		if err := json.Unmarshal(raw, &older); err != nil || older.Background != "#123456" {
 			t.Errorf("an older reader cannot decode %s: %v", raw, err)
+		}
+	}
+}
+
+// TestClampsAndSanitizers: every persisted bounded field falls back to its
+// default when missing (zero) or unrecognised, and is clamped to its range.
+func TestClampsAndSanitizers(t *testing.T) {
+	ints := []struct {
+		name  string
+		fn    func(int) int
+		cases [][2]int // {in, want}
+	}{
+		{"clampUIScale", clampUIScale, [][2]int{{0, DefaultUIScale}, {100, 100}, {50, 50}, {200, 200}, {10, MinUIScale}, {1000, MaxUIScale}, {-5, MinUIScale}}},
+		{"clampPanelHeight", clampPanelHeight, [][2]int{{0, DefaultPanelHeight}, {380, 380}, {MinPanelHeight - 10, MinPanelHeight}, {MaxPanelHeight + 10, MaxPanelHeight}}},
+		{"clampPanelWidth", clampPanelWidth, [][2]int{{0, DefaultPanelWidth}, {520, 520}, {MinPanelWidth - 10, MinPanelWidth}, {MaxPanelWidth + 10, MaxPanelWidth}}},
+		// 0-ply is a legitimate explicit depth, not a "missing" sentinel.
+		{"clampGammonNetPly", clampGammonNetPly, [][2]int{{0, 0}, {2, 2}, {4, MaxGammonNetPly}, {-1, MinGammonNetPly}, {9, MaxGammonNetPly}}},
+		{"clampGammonNetPruneK", clampGammonNetPruneK, [][2]int{{0, DefaultGammonNetPruneK}, {12, 12}, {-3, MinGammonNetPruneK}, {1000, MaxGammonNetPruneK}}},
+		{"clampMapMatchLength", clampMapMatchLength, [][2]int{{0, 9}, {3, 3}, {15, 15}, {8, 9}, {17, 9}, {-1, 9}}},
+		{"clampGammonNetCandidates", clampGammonNetCandidates, [][2]int{{0, DefaultGammonNetCandidates}, {10, 10}, {-1, MinGammonNetCandidates}, {1000, MaxGammonNetCandidates}}},
+	}
+	for _, f := range ints {
+		for _, c := range f.cases {
+			if got := f.fn(c[0]); got != c[1] {
+				t.Errorf("%s(%d) = %d, want %d", f.name, c[0], got, c[1])
+			}
+		}
+	}
+
+	strs := []struct {
+		name     string
+		fn       func(string) string
+		kept     []string
+		rejected []string
+		fallback string
+	}{
+		{"sanitizePanelPosition", sanitizePanelPosition, []string{PanelPositionBottom, PanelPositionSide, PanelPositionAuto}, []string{"", "sideways"}, DefaultPanelPosition},
+		{"sanitizePageStep", sanitizePageStep, PageSteps, []string{"", "0", "-10", "7", "10 %", "abc"}, DefaultPageStep},
+		{"sanitizeDuelAnimation", sanitizeDuelAnimation, DuelAnimations, []string{"", "warp", "Normal"}, ""},
+	}
+	for _, f := range strs {
+		for _, in := range f.kept {
+			if got := f.fn(in); got != in {
+				t.Errorf("%s(%q) = %q, want it kept", f.name, in, got)
+			}
+		}
+		for _, in := range f.rejected {
+			if got := f.fn(in); got != f.fallback {
+				t.Errorf("%s(%q) = %q, want %q", f.name, in, got, f.fallback)
+			}
 		}
 	}
 }

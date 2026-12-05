@@ -40,47 +40,34 @@ func validPositionLine(t *testing.T) string {
 	return string(data)
 }
 
-func TestCLI_ImportPosition_NoneImportedIsAnError(t *testing.T) {
+// TestCLI_ImportPosition_ExitStatus: a position import fails when it imports
+// nothing, and a partial failure succeeds unless --fail-on-error is set.
+func TestCLI_ImportPosition_ExitStatus(t *testing.T) {
 	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	path := writePositionFile(t, "not json", "also not json")
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "position", "--file", path})
-	if err == nil {
-		t.Fatal("expected an error when zero positions were imported (#176)")
+	valid := validPositionLine(t)
+	cases := []struct {
+		name        string
+		lines       []string
+		failOnError bool
+		wantErr     bool
+	}{
+		{name: "none imported", lines: []string{"not json", "also not json"}, wantErr: true},
+		{name: "empty file", wantErr: true},
+		{name: "partial failure", lines: []string{valid, "garbage line"}},
+		{name: "partial failure with --fail-on-error", lines: []string{valid, "garbage line"}, failOnError: true, wantErr: true},
 	}
-}
-
-func TestCLI_ImportPosition_EmptyFileIsAnError(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	path := writePositionFile(t)
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "position", "--file", path})
-	if err == nil {
-		t.Fatal("expected an error when a position file imports nothing")
-	}
-}
-
-func TestCLI_ImportPosition_PartialFailureDefaultsToSuccess(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	path := writePositionFile(t, validPositionLine(t), "garbage line")
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "position", "--file", path})
-	if err != nil {
-		t.Fatalf("a partial failure without --fail-on-error must still succeed: %v", err)
-	}
-}
-
-func TestCLI_ImportPosition_FailOnErrorFailsPartialImport(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	path := writePositionFile(t, validPositionLine(t), "garbage line")
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "position", "--file", path, "--fail-on-error"})
-	if err == nil {
-		t.Fatal("expected --fail-on-error to fail a partially-failed import")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cli, dbPath := setupCLIWithDB(t)
+			args := []string{"import", "--db", dbPath, "--type", "position", "--file", writePositionFile(t, tc.lines...)}
+			if tc.failOnError {
+				args = append(args, "--fail-on-error")
+			}
+			if err := cli.Run(args); (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, want error %v", err, tc.wantErr)
+			}
+		})
 	}
 }
 
@@ -108,90 +95,52 @@ func TestCLI_ImportPosition_JSON(t *testing.T) {
 	}
 }
 
-func TestCLI_ImportBatch_NoFilesIsAnError(t *testing.T) {
+// TestCLI_ImportBatch_ExitStatus: a batch import fails when no file is
+// imported, succeeds when it only meets duplicates (the nominal night of a cron
+// job) or a partial failure, unless --fail-on-error is set.
+func TestCLI_ImportBatch_ExitStatus(t *testing.T) {
 	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	emptyDir := tempDir(t)
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", emptyDir})
-	if err == nil {
-		t.Fatal("expected an error when a batch import directory has no supported files")
-	}
-}
-
-func TestCLI_ImportBatch_AllFailedIsAnError(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	dir := tempDir(t)
-	if err := os.WriteFile(filepath.Join(dir, "bad.xg"), []byte("not a real match file"), 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", dir})
-	if err == nil {
-		t.Fatal("expected an error when every file in a batch import failed")
-	}
-}
-
-func TestCLI_ImportBatch_DuplicatesOnlyIsASuccess(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	dir := tempDir(t)
-	src, err := os.ReadFile("testdata/test.xg")
-	if err != nil {
-		t.Fatalf("ReadFile: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "match.xg"), src, 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", dir}); err != nil {
-		t.Fatalf("first import: %v", err)
-	}
-	// The nominal night of a cron job: the same folder, nothing new.
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", dir}); err != nil {
-		t.Fatalf("re-importing an already-imported directory must be a success, got: %v", err)
-	}
-}
-
-func TestCLI_ImportBatch_PartialFailureDefaultsToSuccess(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	dir := tempDir(t)
-	if err := os.WriteFile(filepath.Join(dir, "bad.xg"), []byte("not a real match file"), 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
 	good, err := os.ReadFile(testdataPath("test.xg"))
 	if err != nil {
 		t.Fatalf("reading fixture: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "good.xg"), good, 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
+	bad := []byte("not a real match file")
+	cases := []struct {
+		name        string
+		files       map[string][]byte
+		twice       bool
+		failOnError bool
+		wantErr     bool
+	}{
+		{name: "no files", wantErr: true},
+		{name: "all failed", files: map[string][]byte{"bad.xg": bad}, wantErr: true},
+		{name: "duplicates only", files: map[string][]byte{"match.xg": good}, twice: true},
+		{name: "partial failure", files: map[string][]byte{"bad.xg": bad, "good.xg": good}},
+		{name: "partial failure with --fail-on-error", files: map[string][]byte{"bad.xg": bad, "good.xg": good}, failOnError: true, wantErr: true},
 	}
-
-	err = cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", dir})
-	if err != nil {
-		t.Fatalf("a batch with at least one success must not fail by default: %v", err)
-	}
-}
-
-func TestCLI_ImportBatch_FailOnErrorFailsPartialImport(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	dir := tempDir(t)
-	if err := os.WriteFile(filepath.Join(dir, "bad.xg"), []byte("not a real match file"), 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-	good, err := os.ReadFile(testdataPath("test.xg"))
-	if err != nil {
-		t.Fatalf("reading fixture: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "good.xg"), good, 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-
-	err = cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", dir, "--fail-on-error"})
-	if err == nil {
-		t.Fatal("expected --fail-on-error to fail a batch with at least one failure")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cli, dbPath := setupCLIWithDB(t)
+			dir := tempDir(t)
+			for name, data := range tc.files {
+				if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+					t.Fatalf("WriteFile: %v", err)
+				}
+			}
+			args := []string{"import", "--db", dbPath, "--type", "batch", "--dir", dir}
+			if tc.failOnError {
+				args = append(args, "--fail-on-error")
+			}
+			if tc.twice {
+				if err := cli.Run(args); err != nil {
+					t.Fatalf("first import: %v", err)
+				}
+			}
+			if err := cli.Run(args); (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, want error %v", err, tc.wantErr)
+			}
+		})
 	}
 }
 

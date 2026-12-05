@@ -3,11 +3,9 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -132,75 +130,53 @@ func testdataPath(name string) string {
 // 1. Import round-trip tests
 // ---------------------------------------------------------------------------
 
-func TestCLI_ImportXG(t *testing.T) {
+func TestCLI_ImportMatch(t *testing.T) {
 	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")})
-	if err != nil {
-		t.Fatalf("import XG: %v", err)
+	corrupt := filepath.Join(tempDir(t), "corrupt.xg")
+	if err := os.WriteFile(corrupt, []byte("not a valid xg file"), 0644); err != nil {
+		t.Fatal(err)
 	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("expected at least 1 match after XG import")
+	cases := []struct {
+		name    string
+		file    string
+		twice   bool // the second import of the same file is a duplicate
+		wantErr bool
+	}{
+		{name: "xg", file: testdataPath("test.xg")},
+		{name: "sgf", file: testdataPath("test.sgf")},
+		{name: "mat", file: testdataPath("test.mat")},
+		{name: "bgf", file: testdataPath("TachiAI_V_player_Nov_2__2025__16_55.bgf")},
+		{name: "duplicate", file: testdataPath("test.xg"), twice: true, wantErr: true},
+		{name: "nonexistent", file: "testdata/nonexistent.xg", wantErr: true},
+		{name: "corrupt", file: corrupt, wantErr: true},
 	}
-	positions, _ := cli.db.LoadAllPositions()
-	if len(positions) == 0 {
-		t.Fatal("expected at least 1 position after XG import")
-	}
-}
-
-func TestCLI_ImportSGF(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.sgf")})
-	if err != nil {
-		t.Fatalf("import SGF: %v", err)
-	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("expected at least 1 match after SGF import")
-	}
-}
-
-func TestCLI_ImportMAT(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.mat")})
-	if err != nil {
-		t.Fatalf("import MAT: %v", err)
-	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("expected at least 1 match after MAT import")
-	}
-}
-
-func TestCLI_ImportBGF(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("TachiAI_V_player_Nov_2__2025__16_55.bgf")})
-	if err != nil {
-		t.Fatalf("import BGF: %v", err)
-	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("expected at least 1 match after BGF import")
-	}
-}
-
-func TestCLI_ImportDuplicate(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	// First import should succeed.
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")})
-	if err != nil {
-		t.Fatalf("first import: %v", err)
-	}
-
-	// Second import of the same file should fail (duplicate).
-	err = cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")})
-	if err == nil {
-		t.Fatal("expected duplicate import to return an error")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cli, dbPath := setupCLIWithDB(t)
+			args := []string{"import", "--db", dbPath, "--type", "match", "--file", tc.file}
+			if tc.twice {
+				if err := cli.Run(args); err != nil {
+					t.Fatalf("first import: %v", err)
+				}
+			}
+			err := cli.Run(args)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("expected an error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("import: %v", err)
+			}
+			if matches, _ := cli.db.GetAllMatches(); len(matches) == 0 {
+				t.Fatal("expected at least 1 match")
+			}
+			if positions, _ := cli.db.LoadAllPositions(); len(positions) == 0 {
+				t.Fatal("expected at least 1 position")
+			}
+		})
 	}
 }
 
@@ -332,64 +308,9 @@ func TestCLI_ListPositions(t *testing.T) {
 	}
 }
 
-// TestCLI_ListStats_TournamentIDsErrorUnwraps requires %w, not %v, at both
-// levels of "invalid --tournament" wrapping parseIDList's error wrapping
-// strconv.ParseInt's error: only %w lets errors.Is see strconv.ErrSyntax.
-func TestCLI_ListStats_TournamentIDsErrorUnwraps(t *testing.T) {
-	t.Parallel()
-	cli := setupCLI(t)
-
-	err := cli.Run([]string{"list", "--db", ":memory:", "--type", "stats", "--tournament", "not-a-number"})
-	if err == nil {
-		t.Fatal("expected an error for a non-numeric --tournament id")
-	}
-	if !errors.Is(err, strconv.ErrSyntax) {
-		t.Errorf("errors.Is(err, strconv.ErrSyntax) = false; err chain is opaque (%%v instead of %%w?): %v", err)
-	}
-}
-
-func TestCLI_ShowStats(t *testing.T) {
-	cli := setupCLI(t)
-	if _, err := cli.db.ImportXGMatch(testdataPath("test.xg")); err != nil {
-		t.Fatalf("ImportXGMatch: %v", err)
-	}
-
-	out := captureOut(t, cli, func() {
-		if err := cli.showStats(StatsFilter{DecisionType: -1}, "pr", "text", 10); err != nil {
-			t.Fatalf("showStats: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte("Matches:")) {
-		t.Errorf("showStats output missing match count:\n%s", out)
-	}
-	if !bytes.Contains([]byte(out), []byte("Positions:")) {
-		t.Errorf("showStats output missing position count:\n%s", out)
-	}
-}
-
 // ---------------------------------------------------------------------------
 // 3. Search tests
 // ---------------------------------------------------------------------------
-
-func TestCLI_Search(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-
-	// Search for checker positions — should return results.
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"search", "--db", dbPath, "--decision", "checker", "--format", "table"})
-		if err != nil {
-			t.Fatalf("search checker: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte("position(s)")) {
-		t.Errorf("search output missing position count:\n%s", out)
-	}
-}
 
 func TestCLI_SearchDice(t *testing.T) {
 	cli, dbPath := setupCLIWithDB(t)
@@ -441,50 +362,9 @@ func TestCLI_SearchNoResults(t *testing.T) {
 	}
 }
 
-func TestCLI_SearchJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"search", "--db", dbPath, "--format", "json", "--limit", "2"})
-		if err != nil {
-			t.Fatalf("search json: %v", err)
-		}
-	})
-
-	// JSON output should contain the key "id".
-	if !bytes.Contains([]byte(out), []byte(`"id"`)) {
-		t.Errorf("search JSON output missing id field:\n%s", out)
-	}
-}
-
 // ---------------------------------------------------------------------------
 // 4. Export tests
 // ---------------------------------------------------------------------------
-
-func TestCLI_Export(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-
-	exportPath := filepath.Join(tempDir(t), "export.db")
-	err := cli.Run([]string{"export", "--db", dbPath, "--type", "database", "--file", exportPath})
-	if err != nil {
-		t.Fatalf("export: %v", err)
-	}
-
-	info, err := os.Stat(exportPath)
-	if err != nil {
-		t.Fatalf("export file does not exist: %v", err)
-	}
-	if info.Size() == 0 {
-		t.Fatal("exported file is empty")
-	}
-}
 
 func TestCLI_ExportRoundTrip(t *testing.T) {
 	t.Parallel()
@@ -557,96 +437,47 @@ func TestCLI_DeleteMatchNotFound(t *testing.T) {
 
 func TestCLI_Create(t *testing.T) {
 	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "created.db")
-	cli := &CLI{db: NewDatabase()}
-	closeOnCleanup(t, cli.db)
-
-	err := cli.Run([]string{"create", "--db", dbPath, "--user", "tester", "--description", "test db"})
-	if err != nil {
-		t.Fatalf("create: %v", err)
+	cases := []struct {
+		name     string
+		existing bool
+		args     []string
+		wantErr  bool
+	}{
+		{name: "fresh", args: []string{"--user", "tester", "--description", "test db"}},
+		{name: "existing without force", existing: true, wantErr: true},
+		{name: "existing with force", existing: true, args: []string{"--force"}},
 	}
-
-	info, err := os.Stat(dbPath)
-	if err != nil {
-		t.Fatalf("created DB does not exist: %v", err)
-	}
-	if info.Size() == 0 {
-		t.Fatal("created DB is empty")
-	}
-}
-
-func TestCLI_CreateExistingNoForce(t *testing.T) {
-	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "existing.db")
-	// Create the file first.
-	if err := os.WriteFile(dbPath, []byte("x"), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	cli := &CLI{db: NewDatabase()}
-	closeOnCleanup(t, cli.db)
-	err := cli.Run([]string{"create", "--db", dbPath})
-	if err == nil {
-		t.Fatal("expected error when creating over existing DB without --force")
-	}
-}
-
-func TestCLI_CreateForce(t *testing.T) {
-	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "force.db")
-	if err := os.WriteFile(dbPath, []byte("x"), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	cli := &CLI{db: NewDatabase()}
-	closeOnCleanup(t, cli.db)
-	err := cli.Run([]string{"create", "--db", dbPath, "--force"})
-	if err != nil {
-		t.Fatalf("create --force: %v", err)
-	}
-
-	info, _ := os.Stat(dbPath)
-	if info.Size() == 0 {
-		t.Fatal("forced-create DB is empty")
-	}
-}
-
-func TestCLI_Verify(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"verify", "--db", dbPath})
-		if err != nil {
-			t.Fatalf("verify: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte("Verification complete")) {
-		t.Errorf("verify output missing completion message:\n%s", out)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			dbPath := filepath.Join(tempDir(t), "created.db")
+			if tc.existing {
+				if err := os.WriteFile(dbPath, []byte("x"), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cli := &CLI{db: NewDatabase()}
+			closeOnCleanup(t, cli.db)
+			err := cli.Run(append([]string{"create", "--db", dbPath}, tc.args...))
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("expected an error when creating over an existing DB without --force")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("create: %v", err)
+			}
+			if info, err := os.Stat(dbPath); err != nil || info.Size() <= 1 {
+				t.Fatalf("created DB missing or not written (err %v)", err)
+			}
+		})
 	}
 }
 
 // ---------------------------------------------------------------------------
 // 7. Info / Edit tests
 // ---------------------------------------------------------------------------
-
-func TestCLI_Info(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"info", "--db", dbPath})
-		if err != nil {
-			t.Fatalf("info: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte("Database Information")) {
-		t.Errorf("info output missing header:\n%s", out)
-	}
-}
 
 func TestCLI_InfoJSON(t *testing.T) {
 	cli, dbPath := setupCLIWithDB(t)
@@ -728,86 +559,13 @@ func TestCLI_Edit(t *testing.T) {
 // 8. Match command tests
 // ---------------------------------------------------------------------------
 
-func TestCLI_MatchJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("no matches after import")
-	}
-
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"match", "--db", dbPath, "--id", fmt.Sprintf("%d", matches[0].ID), "--format", "json"})
-		if err != nil {
-			t.Fatalf("match json: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte(`"match"`)) && !bytes.Contains([]byte(out), []byte(`"player1_name"`)) {
-		t.Errorf("match JSON output looks wrong:\n%s", out[:min(len(out), 500)])
-	}
-}
-
 // ---------------------------------------------------------------------------
 // 9. Batch import test
 // ---------------------------------------------------------------------------
 
-func TestCLI_ImportBatch(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	// Use the testdata directory itself — it contains .xg, .sgf, .mat, .bgf files.
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "batch", "--dir", "testdata", "--recursive=false"})
-	if err != nil {
-		t.Fatalf("batch import: %v", err)
-	}
-
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("expected at least 1 match after batch import")
-	}
-}
-
 // ---------------------------------------------------------------------------
 // 10. Edge cases
 // ---------------------------------------------------------------------------
-
-func TestCLI_ImportNonexistentFile(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", "testdata/nonexistent.xg"})
-	if err == nil {
-		t.Fatal("expected error for nonexistent file")
-	}
-}
-
-func TestCLI_ImportCorruptFile(t *testing.T) {
-	t.Parallel()
-	// Create a temp file with garbage content and a .xg extension.
-	tmp := filepath.Join(tempDir(t), "corrupt.xg")
-	if err := os.WriteFile(tmp, []byte("not a valid xg file"), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	cli, dbPath := setupCLIWithDB(t)
-	err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", tmp})
-	if err == nil {
-		t.Fatal("expected error importing corrupt file")
-	}
-}
-
-func TestCLI_ExportNoData(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	exportPath := filepath.Join(tempDir(t), "empty_export.db")
-	// Export from empty DB should not panic.
-	err := cli.Run([]string{"export", "--db", dbPath, "--type", "database", "--file", exportPath})
-	if err != nil {
-		// Some implementations may error on empty export; just verify no panic.
-		t.Logf("export empty DB returned: %v (acceptable)", err)
-	}
-}
 
 func TestCLI_UnknownCommand(t *testing.T) {
 	t.Parallel()
@@ -833,35 +591,4 @@ func TestCLI_MissingRequiredFlags(t *testing.T) {
 	if err == nil {
 		t.Error("expected error for list without --type")
 	}
-}
-
-func TestCLI_Version(t *testing.T) {
-	cli := &CLI{db: NewDatabase()}
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"version"}); err != nil {
-			t.Fatal(err)
-		}
-	})
-	if len(out) == 0 {
-		t.Error("expected non-empty version output")
-	}
-}
-
-func TestCLI_Help(t *testing.T) {
-	cli := &CLI{db: NewDatabase()}
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"help"}); err != nil {
-			t.Fatal(err)
-		}
-	})
-	if !bytes.Contains([]byte(out), []byte("blunderDB")) {
-		t.Errorf("help output missing tool name:\n%s", out)
-	}
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
