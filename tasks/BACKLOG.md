@@ -131,6 +131,13 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
 
 ## Ouvert — Frontend
 
+- **Import de document en plusieurs fois** (demandé le 2026-12-06, prochaine session) — comme pour
+  les transcriptions : arrêter une vérification en cours et la reprendre plus tard, là où on
+  l'avait laissée. À voir : ce que le relevé (`.releve.json`) garde déjà, comment le rouvrir
+  depuis l'interface, et ce qui le signale comme inachevé.
+- **Numéros du bas du plateau collés au séparateur** (demandé le 2026-12-06) — un peu d'espace
+  entre les numéros des points du bas et le séparateur qui délimite le plateau des panneaux.
+
 
 
 ## Ouvert — Tests / CI
