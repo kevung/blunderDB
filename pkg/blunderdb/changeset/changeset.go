@@ -182,7 +182,8 @@ func normalize(at string) (string, error) {
 // cursor and loads the content of the creates and updates. An object that
 // vanished between the journal read and the content read is left out: its
 // delete is a later entry. ErrCursorStale when the cursor belongs to a journal
-// this one is not: export from the zero Cursor instead.
+// this one is not: export from the zero Cursor instead. A write made after a
+// record taken as made now leaves dated past it (pastClamped).
 func Export(ctx context.Context, s storage.Stores, scope string, after storage.Cursor, limit int) (Set, error) {
 	journal, uuids, err := providers(s)
 	if err != nil {
@@ -257,6 +258,9 @@ func Export(ctx context.Context, s storage.Stores, scope string, after storage.C
 			read++
 			run.ReadXid, run.ReadSeq = c.Xid, c.Seq
 			rec := Record{Change: c}
+			if rec.ChangedAt, err = pastClamped(ctx, journal, scope, c); err != nil {
+				return Set{}, err
+			}
 			if c.Op == storage.ChangeCreate || c.Op == storage.ChangeUpdate {
 				ok, err := loadPayload(ctx, s, uuids, scope, &rec)
 				if err != nil {
@@ -879,6 +883,42 @@ func placeCollection(ctx context.Context, s storage.Stores, scope string, id int
 		return err
 	}
 	return nil
+}
+
+// pastClamped is the date c leaves with. A record this library took as made
+// now (Import, clamped) is held by its writer at a date still ahead: a write
+// made here after it, dated past the clamp only, would lose there and the two
+// would hold different content for good. The marker is written after the
+// entry of the record it remembers, so an entry with a later seq was written
+// since: it leaves dated past the remembered date. The entry the marker covers
+// leaves as held, or the two sides would raise each other at every round.
+func pastClamped(ctx context.Context, journal storage.ChangeJournalStore, scope string, c storage.Change) (string, error) {
+	m, err := journal.Entry(ctx, scope, futureMarker(c.UUID))
+	if errors.Is(err, storage.ErrNotFound) {
+		return c.ChangedAt, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if m.Seq > c.Seq {
+		return c.ChangedAt, nil
+	}
+	future, err := normalize(m.ChangedAt)
+	if err != nil {
+		return "", err
+	}
+	at, err := normalize(c.ChangedAt)
+	if err != nil {
+		return "", err
+	}
+	if at > future {
+		return c.ChangedAt, nil
+	}
+	t, err := time.Parse(storage.ChangedAtLayout, future)
+	if err != nil {
+		return "", err
+	}
+	return t.Add(time.Millisecond).Format(storage.ChangedAtLayout), nil
 }
 
 // markerFamily seeds the key of the journal entry that remembers a future-dated
