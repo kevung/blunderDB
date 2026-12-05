@@ -19,7 +19,7 @@ vi.mock('../../wailsjs/go/database/Database.js', async (importOriginal) => {
 
 import * as DB from '../../wailsjs/go/database/Database.js';
 import DirectionView from '../components/direction/DirectionView.svelte';
-import { directionStore, openDirectionIdStore, restoreDirection, closeDirection, forgetDirection, directionSessionState } from '../stores/directionStore.js';
+import { directionStore, directionJumpStore, openDirectionIdStore, restoreDirection, closeDirection, forgetDirection, directionSessionState } from '../stores/directionStore.js';
 import { resolveConfirm } from '../services/confirmService.js';
 import { statusBarTextStore, activeTabStore } from '../stores/uiStore.js';
 import { t } from '../i18n';
@@ -152,6 +152,35 @@ describe('l’appariement manuel', () => {
         await fireEvent.click(byText(form, tr('direction.proposals.launch')));
         await flush();
         expect(status()).toMatchObject({ i18nKey: 'direction.proposals.errorManual' });
+    });
+});
+
+// directionSearch.test.js tient la résolution vers directionJumpStore ; ici, son application.
+describe('la recherche rapide appliquée à la vue', () => {
+    afterEach(() => directionJumpStore.set(null));
+
+    test('un joueur libre ouvre l’onglet Joueurs, filtré sur son nom', async () => {
+        await mount();
+        directionJumpStore.set(/** @type {any} */ ({ kind: 'player', tournamentId: 1, name: 'Bruno', seq: 1 }));
+        await flush();
+        expect(screen.getByTestId('direction-tab-players').classList.contains('active')).toBe(true);
+        expect(/** @type {HTMLInputElement} */ (screen.getByTestId('direction-player-filter')).value).toBe('Bruno');
+        expect(get(directionJumpStore)).toBeNull();
+    });
+
+    test('une table sans « ouvrir » prend le focus sans ouvrir la fiche ; avec, elle l’ouvre', async () => {
+        vi.mocked(DB.TableGrid).mockResolvedValue(/** @type {any} */ ([cell]));
+        await mount({ ...base, running: [{ matchId: 'm1' }] });
+        await goTab('players');
+        directionJumpStore.set(/** @type {any} */ ({ kind: 'table', tournamentId: 1, table: 3, open: false, seq: 1 }));
+        await flush();
+        expect(screen.getByTestId('direction-tab-direction').classList.contains('active')).toBe(true);
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('direction-table-3');
+        expect(screen.queryByTestId('direction-result-card')).toBeNull();
+
+        directionJumpStore.set(/** @type {any} */ ({ kind: 'table', tournamentId: 1, table: 3, open: true, seq: 2 }));
+        await flush();
+        expect(screen.getByTestId('direction-result-card')).toBeTruthy();
     });
 });
 

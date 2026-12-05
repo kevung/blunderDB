@@ -1,8 +1,9 @@
 /**
  * direction-search.spec.js — la recherche rapide de la Direction.
  *
- * Le parcours réel, du `/` à la fiche : la résolution de chaque sorte d'entrée (table, joueur
- * libre, épreuve) et la garde du champ de saisie sont tenues par directionSearch.test.js.
+ * Le parcours réel, du `/` à la fiche. directionSearch.test.js tient la résolution de chaque
+ * sorte d'entrée vers directionJumpStore et la garde du champ de saisie ; directionView.test.js
+ * tient son application dans la vue (onglet Joueurs filtré, table focalisée sans ou avec fiche).
  */
 
 import { test, expect } from '@playwright/test';
