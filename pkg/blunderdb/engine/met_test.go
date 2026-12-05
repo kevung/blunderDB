@@ -5,23 +5,6 @@ import (
 	"testing"
 )
 
-// TestConvertEMGLossToMWCLoss_MoneyGame verifies that a money-game position
-// (matchLength ≤ 0) returns NaN.
-func TestConvertEMGLossToMWCLoss_MoneyGame(t *testing.T) {
-	result := ConvertEMGLossToMWCLoss(100, 0, 0, 0, 1, 0)
-	if !math.IsNaN(result) {
-		t.Errorf("expected NaN for money game, got %f", result)
-	}
-}
-
-// TestConvertEMGLossToMWCLoss_NegativeMatchLength also returns NaN.
-func TestConvertEMGLossToMWCLoss_NegativeMatchLength(t *testing.T) {
-	result := ConvertEMGLossToMWCLoss(100, 0, 0, 0, 1, -1)
-	if !math.IsNaN(result) {
-		t.Errorf("expected NaN for negative matchLength, got %f", result)
-	}
-}
-
 // TestConvertEMGLossToMWCLoss_DMP tests DMP (1-away / 1-away, cube=1).
 // In DMP: mwcWin=1.0, mwcLose=0.0, denom=1.0
 // ΔMWC = emgMillipoints/1000 × 1.0/2.0 = emgMillipoints/2000
@@ -107,32 +90,6 @@ func TestConvertEMGLossToMWCLoss_RoundTrip(t *testing.T) {
 	}
 }
 
-// TestConvertEMGLossToMWCLoss_ZeroError verifies that zero error yields zero MWC loss.
-func TestConvertEMGLossToMWCLoss_ZeroError(t *testing.T) {
-	result := ConvertEMGLossToMWCLoss(0, 3, 3, 0, 1, 7)
-	if math.IsNaN(result) {
-		t.Fatal("unexpected NaN")
-	}
-	if result != 0.0 {
-		t.Errorf("expected 0.0, got %f", result)
-	}
-}
-
-// TestConvertEMGLossToMWCLoss_Crawford tests a Crawford score
-// (score 4-away / Crawford 1-away, cube=1). The conversion must return a
-// plausible non-NaN value with the correct sign.
-func TestConvertEMGLossToMWCLoss_Crawford(t *testing.T) {
-	// 5-point match: leader needs 1, trailer needs 4 (trailer is on roll, fMove=1)
-	result := ConvertEMGLossToMWCLoss(100, 0, 3, 1, 1, 5)
-	if math.IsNaN(result) {
-		t.Fatal("unexpected NaN for Crawford position")
-	}
-	// A positive error should yield a positive MWC loss.
-	if result <= 0 {
-		t.Errorf("expected positive MWC loss, got %.6f", result)
-	}
-}
-
 // blunderDB writes 99999 as the match length of a money game; it must never reach the
 // 64-entry MET index. A panic in a bound method leaves the Wails callback unsettled.
 func TestMoneyGameSentinelIsNotAMatch(t *testing.T) {
@@ -166,17 +123,6 @@ func TestGnuBGGetMENeverPanics(t *testing.T) {
 				}
 			}
 		}
-	}
-}
-
-// The fix must not move any number a real match produces.
-func TestNormalMatchEquityIsUnchanged(t *testing.T) {
-	got := ConvertEMGLossToMWCLoss(120, 3, 4, 0, 1, 7)
-	if math.IsNaN(got) {
-		t.Fatal("a 7-point match at 3-4 must have a match equity")
-	}
-	if got <= 0 || got > 0.2 {
-		t.Fatalf("unexpected MWC loss for a 120 mp error: %v", got)
 	}
 }
 

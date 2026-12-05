@@ -10,190 +10,79 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// B.8 (#176): --format json on the nine commands that lacked it. Each test
-// only checks that stdout is a single valid JSON document carrying the
-// expected shape — the human-readable text path already has its own
-// coverage elsewhere.
-
-func TestCLI_VacuumJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"vacuum", "--db", dbPath, "--format", "json"}); err != nil {
-			t.Fatalf("vacuum json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
+// TestCLI_CommandsJSON: with --format json, stdout is a single valid JSON
+// document carrying the command's result; the text path is covered elsewhere.
+func TestCLI_CommandsJSON(t *testing.T) {
+	cases := []struct {
+		name string
+		seed bool
+		args func(dbPath, dir string, matchID int64) []string
+		ok   func(r map[string]any) bool
+	}{
+		{name: "vacuum",
+			args: func(db, _ string, _ int64) []string { return []string{"vacuum", "--db", db} },
+			ok: func(r map[string]any) bool {
+				b, _ := r["size_before"].(float64)
+				a, _ := r["size_after"].(float64)
+				return b > 0 && a > 0
+			}},
+		{name: "verify",
+			args: func(db, _ string, _ int64) []string { return []string{"verify", "--db", db} },
+			ok:   func(r map[string]any) bool { return r["stats"] != nil }},
+		{name: "create",
+			args: func(_, dir string, _ int64) []string {
+				return []string{"create", "--db", dir + "/created.db", "--user", "Alice"}
+			},
+			ok: func(r map[string]any) bool { return r["user"] == "Alice" }},
+		{name: "edit",
+			args: func(db, _ string, _ int64) []string { return []string{"edit", "--db", db, "--user", "Bob"} },
+			ok:   func(r map[string]any) bool { c, _ := r["changes"].([]any); return len(c) == 1 }},
+		{name: "delete", seed: true,
+			args: func(db, _ string, id int64) []string {
+				return []string{"delete", "--db", db, "--type", "match", "--id", fmt.Sprint(id), "--confirm"}
+			},
+			ok: func(r map[string]any) bool { return r["deleted"] == true }},
+		{name: "export positions", seed: true,
+			args: func(db, dir string, _ int64) []string {
+				return []string{"export", "--db", db, "--type", "positions", "--file", dir + "/positions.txt"}
+			},
+			ok: func(r map[string]any) bool { n, _ := r["positions"].(float64); return n > 0 }},
+		{name: "analyze nothing to do",
+			args: func(db, _ string, _ int64) []string { return []string{"analyze", "--db", db} },
+			ok:   func(r map[string]any) bool { n, ok := r["total"].(float64); return ok && n == 0 }},
 	}
-	var result struct {
-		SizeBefore int64 `json:"size_before"`
-		SizeAfter  int64 `json:"size_after"`
-	}
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if result.SizeBefore == 0 || result.SizeAfter == 0 {
-		t.Errorf("unexpected vacuum json: %+v", result)
-	}
-}
-
-func TestCLI_VerifyJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"verify", "--db", dbPath, "--format", "json"}); err != nil {
-			t.Fatalf("verify json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result verifyResult
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if result.Stats == nil {
-		t.Errorf("unexpected verify json: %+v", result)
-	}
-}
-
-func TestCLI_CreateJSON(t *testing.T) {
-	dbPath := tempDir(t) + "/created.db"
-	cli := &CLI{db: NewDatabase()}
-	closeOnCleanup(t, cli.db)
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"create", "--db", dbPath, "--user", "Alice", "--format", "json"}); err != nil {
-			t.Fatalf("create json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result struct {
-		Path string `json:"path"`
-		User string `json:"user"`
-	}
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if result.User != "Alice" {
-		t.Errorf("unexpected create json: %+v", result)
-	}
-}
-
-func TestCLI_EditJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"edit", "--db", dbPath, "--user", "Bob", "--format", "json"}); err != nil {
-			t.Fatalf("edit json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result struct {
-		Changes []string `json:"changes"`
-	}
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if len(result.Changes) != 1 {
-		t.Errorf("unexpected edit json: %+v", result)
-	}
-}
-
-func TestCLI_DeleteJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-	matches, _ := cli.db.GetAllMatches()
-	if len(matches) == 0 {
-		t.Fatal("no matches after import")
-	}
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"delete", "--db", dbPath, "--type", "match",
-			"--id", fmt.Sprintf("%d", matches[0].ID), "--confirm", "--format", "json"}); err != nil {
-			t.Fatalf("delete json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result struct {
-		MatchID int64 `json:"match_id"`
-		Deleted bool  `json:"deleted"`
-	}
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if !result.Deleted {
-		t.Errorf("unexpected delete json: %+v", result)
-	}
-}
-
-func TestCLI_ExportPositionsJSON(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-	outFile := tempDir(t) + "/positions.txt"
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"export", "--db", dbPath, "--type", "positions", "--file", outFile, "--format", "json"}); err != nil {
-			t.Fatalf("export json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result struct {
-		File      string `json:"file"`
-		Positions int    `json:"positions"`
-	}
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if result.Positions == 0 {
-		t.Errorf("unexpected export json: %+v", result)
-	}
-}
-
-func TestCLI_AnalyzeJSON_NothingToDo(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"analyze", "--db", dbPath, "--format", "json"}); err != nil {
-			t.Fatalf("analyze json: %v", err)
-		}
-	})
-
-	trimmed := bytes.TrimSpace([]byte(out))
-	if !json.Valid(trimmed) {
-		t.Fatalf("stdout is not a single valid JSON document:\n%s", out)
-	}
-	var result analyzeResult
-	if err := json.Unmarshal(trimmed, &result); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if result.Total != 0 {
-		t.Errorf("unexpected analyze json: %+v", result)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Created before the database so that its cleanup runs after the
+			// database is closed.
+			dir := tempDir(t)
+			cli, dbPath := setupCLIWithDB(t)
+			var matchID int64
+			if tc.seed {
+				if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
+					t.Fatalf("import: %v", err)
+				}
+				matches, _ := cli.db.GetAllMatches()
+				if len(matches) == 0 {
+					t.Fatal("no matches after import")
+				}
+				matchID = matches[0].ID
+			}
+			args := append(tc.args(dbPath, dir, matchID), "--format", "json")
+			out := captureOut(t, cli, func() {
+				if err := cli.Run(args); err != nil {
+					t.Fatalf("%v: %v", args, err)
+				}
+			})
+			trimmed := bytes.TrimSpace([]byte(out))
+			var result map[string]any
+			if !json.Valid(trimmed) || json.Unmarshal(trimmed, &result) != nil {
+				t.Fatalf("stdout is not a single JSON object:\n%s", out)
+			}
+			if !tc.ok(result) {
+				t.Errorf("unexpected %s json: %s", tc.name, trimmed)
+			}
+		})
 	}
 }
 
@@ -247,47 +136,6 @@ func TestParseSearchFlags_MutuallyExclusiveComments(t *testing.T) {
 	_, _, err := (&CLI{}).parseSearchFlags([]string{"--db", "database.db", "--has-comment", "--no-comment"})
 	if err == nil {
 		t.Fatal("expected an error for --has-comment and --no-comment together")
-	}
-}
-
-func TestRenderResults_Formats(t *testing.T) {
-	t.Parallel()
-	cli, dbPath := setupCLIWithDB(t)
-	if err := cli.Run([]string{"import", "--db", dbPath, "--type", "match", "--file", testdataPath("test.xg")}); err != nil {
-		t.Fatalf("import: %v", err)
-	}
-	positions, err := cli.db.LoadAllPositions()
-	if err != nil || len(positions) == 0 {
-		t.Fatalf("LoadAllPositions: %v (n=%d)", err, len(positions))
-	}
-	one := positions[:1]
-	analyses := map[int64]*PositionAnalysis{}
-	if a, err := cli.db.LoadAnalysis(one[0].ID); err == nil {
-		analyses[one[0].ID] = a
-	}
-
-	var tableBuf bytes.Buffer
-	if err := renderResults(&tableBuf, one, analyses, nil, "table"); err != nil {
-		t.Fatalf("renderResults table: %v", err)
-	}
-	if !bytes.Contains(tableBuf.Bytes(), []byte("ID")) {
-		t.Errorf("table output missing header:\n%s", tableBuf.String())
-	}
-
-	var jsonBuf bytes.Buffer
-	if err := renderResults(&jsonBuf, one, analyses, nil, "json"); err != nil {
-		t.Fatalf("renderResults json: %v", err)
-	}
-	if !json.Valid(bytes.TrimSpace(jsonBuf.Bytes())) {
-		t.Errorf("json output is not valid JSON:\n%s", jsonBuf.String())
-	}
-
-	var xgidBuf bytes.Buffer
-	if err := renderResults(&xgidBuf, one, analyses, nil, "xgid"); err != nil {
-		t.Fatalf("renderResults xgid: %v", err)
-	}
-	if got := strings.TrimSpace(xgidBuf.String()); !strings.HasPrefix(got, "XGID=") || strings.Count(got, ":") != 9 || strings.Contains(got, "\n") {
-		t.Errorf("xgid output is not one XGID per position: %q", got)
 	}
 }
 

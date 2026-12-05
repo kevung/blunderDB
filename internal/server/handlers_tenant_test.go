@@ -15,11 +15,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/internal/server/metrics"
-	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	pg "github.com/kevung/blunderdb/pkg/blunderdb/storage/postgres"
 	"github.com/testcontainers/testcontainers-go"
@@ -100,29 +98,6 @@ func postgresDSN(t *testing.T) string {
 	return dsn
 }
 
-// postTenant POSTs body (nil for none) under the given tenant header.
-func postTenant(t *testing.T, ts *httptest.Server, tenant, path string, body any) *http.Response {
-	t.Helper()
-	var reader *strings.Reader
-	if body != nil {
-		buf, err := json.Marshal(body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		reader = strings.NewReader(string(buf))
-	} else {
-		reader = strings.NewReader("")
-	}
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+path, reader)
-	req.Header.Set(middleware.TenantHeader, tenant)
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return resp
-}
-
 // TestTenantPurgeEndpoint seeds a position for tenant "1", purges it through
 // POST /ops/tenant.purge, and confirms both the HTTP response ({"ok":true})
 // and that the position is actually gone (a subsequent positions.load 404s).
@@ -130,7 +105,7 @@ func TestTenantPurgeEndpoint(t *testing.T) {
 	ts := newPostgresTestServer(t)
 
 	p := domain.InitializePosition()
-	saveResp := postTenant(t, ts, "1", "/v1/positions.save", positionReq{Position: &p})
+	saveResp := postAs(t, ts, "1", "/v1/positions.save", positionReq{Position: &p})
 	defer saveResp.Body.Close()
 	if saveResp.StatusCode != http.StatusOK {
 		t.Fatalf("seed save status = %d, want 200", saveResp.StatusCode)
@@ -143,7 +118,7 @@ func TestTenantPurgeEndpoint(t *testing.T) {
 		t.Fatal("seed save returned id 0")
 	}
 
-	purgeResp := postTenant(t, ts, "1", "/ops/tenant.purge", nil)
+	purgeResp := postAs(t, ts, "1", "/ops/tenant.purge", nil)
 	defer purgeResp.Body.Close()
 	if purgeResp.StatusCode != http.StatusOK {
 		t.Fatalf("purge status = %d, want 200", purgeResp.StatusCode)
@@ -156,7 +131,7 @@ func TestTenantPurgeEndpoint(t *testing.T) {
 		t.Fatalf("purge body.OK = %v, want true", purgeBody.OK)
 	}
 
-	loadResp := postTenant(t, ts, "1", "/v1/positions.load", idReq(saved))
+	loadResp := postAs(t, ts, "1", "/v1/positions.load", idReq(saved))
 	defer loadResp.Body.Close()
 	if loadResp.StatusCode != http.StatusNotFound {
 		t.Fatalf("post-purge load status = %d, want 404 (position should be gone)", loadResp.StatusCode)
@@ -169,7 +144,7 @@ func TestTenantIsolationNamed(t *testing.T) {
 	ts := newPostgresTestServer(t)
 
 	p := domain.InitializePosition()
-	saveResp := postTenant(t, ts, "1", "/v1/positions.save", positionReq{Position: &p})
+	saveResp := postAs(t, ts, "1", "/v1/positions.save", positionReq{Position: &p})
 	defer saveResp.Body.Close()
 	if saveResp.StatusCode != http.StatusOK {
 		t.Fatalf("tenant 1 save status = %d, want 200", saveResp.StatusCode)
@@ -179,20 +154,20 @@ func TestTenantIsolationNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ownResp := postTenant(t, ts, "1", "/v1/positions.load", idReq(saved))
+	ownResp := postAs(t, ts, "1", "/v1/positions.load", idReq(saved))
 	defer ownResp.Body.Close()
 	if ownResp.StatusCode != http.StatusOK {
 		t.Fatalf("tenant 1 load of its own position: status %d, want 200", ownResp.StatusCode)
 	}
 
-	otherResp := postTenant(t, ts, "2", "/v1/positions.load", idReq(saved))
+	otherResp := postAs(t, ts, "2", "/v1/positions.load", idReq(saved))
 	defer otherResp.Body.Close()
 	if otherResp.StatusCode != http.StatusNotFound {
 		t.Fatalf("tenant 2 load of tenant 1's position: status %d, want 404", otherResp.StatusCode)
 	}
 
 	for _, named := range []string{"alice", "bob", "default"} {
-		resp := postTenant(t, ts, named, "/v1/positions.load", idReq(saved))
+		resp := postAs(t, ts, named, "/v1/positions.load", idReq(saved))
 		var env errorEnvelope
 		err := json.NewDecoder(resp.Body).Decode(&env)
 		resp.Body.Close()

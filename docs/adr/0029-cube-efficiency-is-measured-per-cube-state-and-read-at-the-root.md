@@ -44,5 +44,5 @@ cube verdicts flipped, 0 of 60 best moves changed.
 
 ## Guard
 
-`pkg/blunderdb/engine/gammonnet/cube_efficiency_measure_test.go` (`BLUNDERDB_MEASURE_CUBEX`,
+`pkg/blunderdb/engine/gammonnet/cube_efficiency_measure_test.go` (`-tags measure`, `BLUNDERDB_MEASURE_CUBEX`,
 and the gate depth replay behind `BLUNDERDB_MEASURE_GATE_DEPTH`); `cube_gold_test.go`.

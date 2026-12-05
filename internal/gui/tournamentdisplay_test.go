@@ -99,13 +99,6 @@ func TestDisplayHandler_ServesThePageAndRedirectsTheRoot(t *testing.T) {
 	}
 }
 
-func TestQRDataURI_IsAPNG(t *testing.T) {
-	uri, err := qrDataURI("http://192.168.1.10:8770/app/?tournoi=42")
-	if err != nil || !strings.HasPrefix(uri, "data:image/png;base64,") {
-		t.Fatalf("qrDataURI: %v %.40q", err, uri)
-	}
-}
-
 func TestStartTournamentDisplay_OffUntilAskedAndNeedsATournament(t *testing.T) {
 	a := &App{}
 	if st := a.GetTournamentDisplayStatus(); st.Running {

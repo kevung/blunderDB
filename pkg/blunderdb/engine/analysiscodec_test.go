@@ -22,58 +22,45 @@ func dca() *domain.DoublingCubeAnalysis {
 
 func approx(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
-// TestCubeActionError_DoublingDecisions is the regression guard for the bug
-// where a doubler's action was either dropped ("Double") or scored with the
-// opponent's response error ("Double/Pass" → pass error). All doubling
-// decisions must use min(DoubleTakeError, DoublePassError).
-func TestCubeActionError_DoublingDecisions(t *testing.T) {
-	d := dca()
-	want := math.Min(d.CubefulDoubleTakeError, d.CubefulDoublePassError) // -0.250
-	for _, action := range []string{"Double", "Double/Take", "Double/Pass", "DoubleTake", "Redouble", "double"} {
-		got, ok := CubeActionError(d, action)
-		if !ok {
-			t.Fatalf("CubeActionError(%q) ok=false, want true (doubling decisions must be retained)", action)
-		}
-		if !approx(got, want) {
-			t.Errorf("CubeActionError(%q) = %v, want %v", action, got, want)
-		}
-	}
-}
-
-// TestCubeActionError_NoDouble covers every spelling of "the cube stayed put".
+// TestCubeActionError scores each spelling of each cube action.
 //
-// "Double No" is not a typo: it is what the XG importer writes into
-// PlayedCubeActions for a no-double, alongside "No Double". Normalised, it reads
-// "doubleno", which does NOT contain "nodouble" — a naive match scores it as a
-// double that never happened.
-
-func TestCubeActionError_NoDouble(t *testing.T) {
+// Every doubling decision uses min(DoubleTakeError, DoublePassError): a
+// doubler's action was once dropped ("Double") or scored with the opponent's
+// response error ("Double/Pass" → pass error).
+//
+// "Double No" is not a typo: it is what the XG importer writes for a
+// no-double, alongside "No Double". Normalised, it reads "doubleno", which does
+// NOT contain "nodouble" — a naive match scores it as a double that never
+// happened.
+func TestCubeActionError(t *testing.T) {
 	d := dca()
-	for _, action := range []string{"No Double", "NoDouble", "nd", "ND", "Double No", "double no"} {
-		got, ok := CubeActionError(d, action)
-		if !ok || !approx(got, d.CubefulNoDoubleError) {
-			t.Errorf("CubeActionError(%q) = (%v,%v), want (%v,true)", action, got, ok, d.CubefulNoDoubleError)
+	double := math.Min(d.CubefulDoubleTakeError, d.CubefulDoublePassError)
+	minEq := math.Min(d.CubefulDoubleTakeEquity, d.CubefulDoublePassEquity)
+	take := minEq - d.CubefulDoubleTakeEquity
+	pass := minEq - d.CubefulDoublePassEquity
+	for _, tc := range []struct {
+		want    float64
+		actions []string
+	}{
+		{double, []string{"Double", "Double/Take", "Double/Pass", "DoubleTake", "Redouble", "double"}},
+		{d.CubefulNoDoubleError, []string{"No Double", "NoDouble", "nd", "ND", "Double No", "double no"}},
+		{take, []string{"Take", "take", "dt"}},
+		{pass, []string{"Pass", "Drop", "dp"}},
+	} {
+		for _, action := range tc.actions {
+			got, ok := CubeActionError(d, action)
+			if !ok || !approx(got, tc.want) {
+				t.Errorf("CubeActionError(%q) = (%v,%v), want (%v,true)", action, got, ok, tc.want)
+			}
 		}
 	}
-}
-
-func TestCubeActionError_Responses(t *testing.T) {
-	d := dca()
-	minEq := math.Min(d.CubefulDoubleTakeEquity, d.CubefulDoublePassEquity) // 0.510
-	wantTake := minEq - d.CubefulDoubleTakeEquity                           // 0.510 - 0.640
-	wantPass := minEq - d.CubefulDoublePassEquity                           // 0.510 - 0.510 = 0
-
-	for _, action := range []string{"Take", "take", "dt"} {
-		got, ok := CubeActionError(d, action)
-		if !ok || !approx(got, wantTake) {
-			t.Errorf("CubeActionError(%q) = (%v,%v), want (%v,true)", action, got, ok, wantTake)
+	for _, action := range []string{"", "   ", "garbage"} {
+		if _, ok := CubeActionError(d, action); ok {
+			t.Errorf("CubeActionError(%q) ok=true, want false", action)
 		}
 	}
-	for _, action := range []string{"Pass", "Drop", "dp"} {
-		got, ok := CubeActionError(d, action)
-		if !ok || !approx(got, wantPass) {
-			t.Errorf("CubeActionError(%q) = (%v,%v), want (%v,true)", action, got, ok, wantPass)
-		}
+	if _, ok := CubeActionError(nil, "Double"); ok {
+		t.Error("CubeActionError(nil, ...) ok=true, want false")
 	}
 }
 
@@ -136,18 +123,6 @@ func TestBestCubeVerdict(t *testing.T) {
 			t.Errorf("BestCubeVerdict(%q) = {double:%v pass:%v}, want {double:%v pass:%v}",
 				tc.best, got.ShouldDouble, got.ShouldPass, tc.wantDouble, tc.wantPass)
 		}
-	}
-}
-
-func TestCubeActionError_Unrecognized(t *testing.T) {
-	d := dca()
-	for _, action := range []string{"", "   ", "garbage"} {
-		if _, ok := CubeActionError(d, action); ok {
-			t.Errorf("CubeActionError(%q) ok=true, want false", action)
-		}
-	}
-	if _, ok := CubeActionError(nil, "Double"); ok {
-		t.Error("CubeActionError(nil, ...) ok=true, want false")
 	}
 }
 

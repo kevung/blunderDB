@@ -24,66 +24,31 @@ func initialBoard() domain.Board {
 	return b
 }
 
-func TestOccupancyMasks_InitialPosition(t *testing.T) {
-	b := initialBoard()
-	occ1, occ2, pt1, pt2 := OccupancyMasks(&b)
-
-	// Black (occ1) should have bits at 6, 8, 13, 24.
-	wantOcc1 := uint32(1<<6 | 1<<8 | 1<<13 | 1<<24)
-	if occ1 != wantOcc1 {
-		t.Errorf("occ1 got 0x%08x, want 0x%08x", occ1, wantOcc1)
-	}
-
-	// White (occ2) should have bits at 1, 12, 17, 19.
-	wantOcc2 := uint32(1<<1 | 1<<12 | 1<<17 | 1<<19)
-	if occ2 != wantOcc2 {
-		t.Errorf("occ2 got 0x%08x, want 0x%08x", occ2, wantOcc2)
-	}
-
-	// Black point mask: all Black points have ≥2 checkers (min is 3 on point 8).
-	wantPt1 := wantOcc1
-	if pt1 != wantPt1 {
-		t.Errorf("pt1 got 0x%08x, want 0x%08x", pt1, wantPt1)
-	}
-
-	// White point mask: all White points have ≥2 checkers (min is 3 on point 17).
-	wantPt2 := wantOcc2
-	if pt2 != wantPt2 {
-		t.Errorf("pt2 got 0x%08x, want 0x%08x", pt2, wantPt2)
-	}
-}
-
-func TestOccupancyMasks_SingleBlot(t *testing.T) {
-	// A blot (1 checker) should appear in occ but not in pt.
-	var b domain.Board
-	b.Points[10] = domain.Point{Checkers: 1, Color: domain.Black}
-
-	occ1, occ2, pt1, pt2 := OccupancyMasks(&b)
-
-	if occ1 != 1<<10 {
-		t.Errorf("occ1 got 0x%08x, want 0x%08x", occ1, uint32(1<<10))
-	}
-	if pt1 != 0 {
-		t.Errorf("pt1 should be 0 for a blot, got 0x%08x", pt1)
-	}
-	if occ2 != 0 || pt2 != 0 {
-		t.Errorf("occ2/pt2 should be zero")
-	}
-}
-
-func TestOccupancyMasks_FivePrime(t *testing.T) {
-	// Black 5-prime on points 11-15 — each point with 2 checkers.
-	var b domain.Board
+// TestOccupancyMasks: occ marks every occupied point, pt only the made ones
+// (two checkers or more), one mask per colour.
+func TestOccupancyMasks(t *testing.T) {
+	var blot, prime domain.Board
+	blot.Points[10] = domain.Point{Checkers: 1, Color: domain.Black}
 	for i := 11; i <= 15; i++ {
-		b.Points[i] = domain.Point{Checkers: 2, Color: domain.Black}
+		prime.Points[i] = domain.Point{Checkers: 2, Color: domain.Black}
 	}
-
-	_, _, pt1, _ := OccupancyMasks(&b)
-
-	// Bits 11..15 must all be set in pt1.
-	const primeMask = uint32(1<<11 | 1<<12 | 1<<13 | 1<<14 | 1<<15) // 0xF800
-	if pt1&primeMask != primeMask {
-		t.Errorf("5-prime not detected: pt1=0x%08x, expected bits 11-15 set (mask 0x%08x)", pt1, primeMask)
+	blackStart := uint32(1<<6 | 1<<8 | 1<<13 | 1<<24)
+	whiteStart := uint32(1<<1 | 1<<12 | 1<<17 | 1<<19)
+	const fivePrime = uint32(1<<11 | 1<<12 | 1<<13 | 1<<14 | 1<<15)
+	for _, tc := range []struct {
+		name                 string
+		board                domain.Board
+		occ1, occ2, pt1, pt2 uint32
+	}{
+		{"initial position", initialBoard(), blackStart, whiteStart, blackStart, whiteStart},
+		{"a blot is not a point", blot, 1 << 10, 0, 0, 0},
+		{"five-prime", prime, fivePrime, 0, fivePrime, 0},
+	} {
+		occ1, occ2, pt1, pt2 := OccupancyMasks(&tc.board)
+		if occ1 != tc.occ1 || occ2 != tc.occ2 || pt1 != tc.pt1 || pt2 != tc.pt2 {
+			t.Errorf("%s: occ 0x%08x/0x%08x pt 0x%08x/0x%08x, want occ 0x%08x/0x%08x pt 0x%08x/0x%08x",
+				tc.name, occ1, occ2, pt1, pt2, tc.occ1, tc.occ2, tc.pt1, tc.pt2)
+		}
 	}
 }
 

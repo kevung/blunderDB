@@ -107,26 +107,29 @@ func TestIdempotency_ReplayRestoresHeaders(t *testing.T) {
 	}
 }
 
-// TestIdempotency_ServerErrorNotCached: a 5xx committed nothing a retry
-// should be stuck with; the next attempt with the same key runs for real.
-func TestIdempotency_ServerErrorNotCached(t *testing.T) {
-	s := bareIdempotencyServer()
-	var calls atomic.Int32
-	h := s.withIdempotency(func(w http.ResponseWriter, r *http.Request) {
-		if calls.Add(1) == 1 {
-			w.WriteHeader(http.StatusInternalServerError)
-			return
+// TestIdempotency_FailureNotCached: neither a 4xx nor a 5xx committed
+// anything a retry should be stuck with; the next attempt with the same key
+// runs for real.
+func TestIdempotency_FailureNotCached(t *testing.T) {
+	for _, failure := range []int{http.StatusBadRequest, http.StatusInternalServerError} {
+		s := bareIdempotencyServer()
+		var calls atomic.Int32
+		h := s.withIdempotency(func(w http.ResponseWriter, r *http.Request) {
+			if calls.Add(1) == 1 {
+				w.WriteHeader(failure)
+				return
+			}
+			_, _ = w.Write([]byte("ok"))
+		})
+		h(httptest.NewRecorder(), idemRequest("k", `{}`))
+		rec := httptest.NewRecorder()
+		h(rec, idemRequest("k", `{}`))
+		if rec.Code != http.StatusOK || calls.Load() != 2 {
+			t.Errorf("retry after %d: status %d, calls %d; want 200 and 2", failure, rec.Code, calls.Load())
 		}
-		_, _ = w.Write([]byte("ok"))
-	})
-	h(httptest.NewRecorder(), idemRequest("k", `{}`))
-	rec := httptest.NewRecorder()
-	h(rec, idemRequest("k", `{}`))
-	if rec.Code != http.StatusOK || calls.Load() != 2 {
-		t.Errorf("retry after 5xx: status %d, calls %d; want 200 and 2", rec.Code, calls.Load())
-	}
-	if rec.Header().Get(idempotencyReplayedHeader) != "" {
-		t.Error("retry after 5xx was marked as a replay")
+		if rec.Header().Get(idempotencyReplayedHeader) != "" {
+			t.Errorf("retry after %d was marked as a replay", failure)
+		}
 	}
 }
 

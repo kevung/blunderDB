@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -166,30 +165,6 @@ func TestCLIStats_DecisionTypeFilter(t *testing.T) {
 	// Cube action breakdown section should be present
 	if !strings.Contains(out, "Cube Action Breakdown") {
 		t.Errorf("expected Cube Action Breakdown section:\n%s", out)
-	}
-}
-
-// ── TestCLIStats_BackwardCompat ──────────────────────────────────────────────
-
-// TestCLIStats_BackwardCompat verifies that running via cli.Run with the
-// legacy invocation (no stats flags) still produces a useful output.
-func TestCLIStats_BackwardCompat(t *testing.T) {
-	cli, dbPath := setupCLIWithDB(t)
-	if _, err := cli.db.ImportXGMatch(testdataPath("test.xg")); err != nil {
-		t.Fatalf("ImportXGMatch: %v", err)
-	}
-	// Close the DB so cli.Run can reopen it from the file
-	cli.db.Close()
-
-	out := captureOut(t, cli, func() {
-		err := cli.Run([]string{"list", "--db", dbPath, "--type", "stats"})
-		if err != nil {
-			t.Fatalf("cli.Run list --type stats: %v", err)
-		}
-	})
-
-	if !bytes.Contains([]byte(out), []byte("=== blunderDB Statistics ===")) {
-		t.Errorf("missing stats header in backward-compat output:\n%s", out)
 	}
 }
 

@@ -19,7 +19,7 @@ func TestPositionsListFieldsDecksIsolationPostgres(t *testing.T) {
 	_ = putInDeck(t, ts, b, "Pile B", posB)
 	// B asks its deck for A's position too: whatever B's deck makes of it, it
 	// must not reach A's list fields.
-	resp := postAsTenant(t, ts, b, "/v1/anki.syncWithPositions", deckSyncPositionsReq{DeckID: deckA, PositionIDs: []int64{posA, posB}})
+	resp := postAs(t, ts, b, "/v1/anki.syncWithPositions", deckSyncPositionsReq{DeckID: deckA, PositionIDs: []int64{posA, posB}})
 	resp.Body.Close()
 
 	got := postListFields(t, ts, a, []int64{posA, posB})

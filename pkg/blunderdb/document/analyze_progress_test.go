@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func checkProgress(t *testing.T, path string) {
+func checkProgress(t *testing.T, path string) []Progress {
 	t.Helper()
 	var got []Progress
 	_, err := AnalyzeFile(path, AnalyzeOptions{Title: "x", Progress: func(p Progress) { got = append(got, p) }})
@@ -38,47 +38,19 @@ func checkProgress(t *testing.T, path string) {
 	if last.Page != last.Pages {
 		t.Fatalf("last report %+v is not the total", last)
 	}
+	return got
 }
-
-func TestAnalyzeProgressPDF(t *testing.T) { checkProgress(t, "testdata/xg-diagrammes.pdf") }
 
 // A PDF says how many pages it has as soon as it is open, before any page is
 // examined: the window is never left without a stage to show.
-func TestAnalyzeProgressPDFStartsOnOpening(t *testing.T) {
-	var first *Progress
-	_, err := AnalyzeFile("testdata/xg-diagrammes.pdf", AnalyzeOptions{Title: "x", Progress: func(p Progress) {
-		if first == nil {
-			first = &p
-		}
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if first == nil || first.Stage != StageExamine || first.Page != 0 || first.Pages == 0 {
+func TestAnalyzeProgressPDF(t *testing.T) {
+	first := checkProgress(t, "testdata/xg-diagrammes.pdf")[0]
+	if first.Stage != StageExamine || first.Page != 0 || first.Pages == 0 {
 		t.Fatalf("first report = %+v, want the pages examined, none yet, of the total", first)
 	}
 }
-func TestAnalyzeProgressImages(t *testing.T) { checkProgress(t, "testdata/sans-pips") }
 
-func TestAnalyzeProgressCancel(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	pages := 0
-	// The end of the reading still runs on the pages read, and says so.
-	r, err := AnalyzeFile("testdata/sans-pips", AnalyzeOptions{Context: ctx, Progress: func(p Progress) {
-		if p.Stage == StageFinish {
-			return
-		}
-		if pages++; pages == 1 {
-			cancel()
-		}
-	}})
-	if err != nil || r.Document.Partial == nil || r.Document.Partial.Pages != 1 {
-		t.Fatalf("err = %v, want the first page read", err)
-	}
-	if pages != 1 {
-		t.Fatalf("%d reports after cancel, want 1", pages)
-	}
-}
+func TestAnalyzeProgressImages(t *testing.T) { checkProgress(t, "testdata/sans-pips") }
 
 func TestThrottledProgress(t *testing.T) {
 	n := 0
@@ -114,11 +86,14 @@ func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
 			// Cancelled at the first page read, which holds a diagram.
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			read, total := 0, 0
+			read, total, after := 0, 0, 0
 			r, err := AnalyzeFile(path, AnalyzeOptions{Title: "x", Context: ctx, Progress: func(p Progress) {
-				if read == 0 && p.Stage == "" {
+				switch {
+				case read == 0 && p.Stage == "":
 					read, total = p.Page, p.Pages
 					cancel()
+				case read != 0 && p.Stage != StageFinish:
+					after++
 				}
 			}})
 			if last := full.Entries[len(full.Entries)-1].Page; last <= read {
@@ -126,6 +101,10 @@ func TestAnalyzeCancelKeepsPagesRead(t *testing.T) {
 			}
 			if err != nil {
 				t.Fatalf("cancelled after %d page: %v, want the pages read", read, err)
+			}
+			// Only the end of the reading reports once cancelled.
+			if after != 0 {
+				t.Fatalf("%d page reports after cancel, want none", after)
 			}
 			if got := r.Document.Partial; got == nil || !reflect.DeepEqual(*got, Partial{Pages: read, Of: total}) {
 				t.Fatalf("partial = %+v, want %d of %d pages", got, read, total)

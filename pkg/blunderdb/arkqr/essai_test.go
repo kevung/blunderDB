@@ -7,12 +7,8 @@ import (
 	"image/jpeg"
 	"math"
 	"math/rand/v2"
-	"os"
 	"reflect"
-	"strconv"
-	"strings"
 	"testing"
-	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
@@ -464,57 +460,4 @@ func TestEssaiArchiveSeuilsDeReference(t *testing.T) {
 			}
 		}
 	}
-}
-
-// TestEssaiArchiveGrille measures, for every resolution and every defect, the
-// strongest level still read whole, and prints the table. It takes minutes:
-// BLUNDERDB_ESSAI_GRILLE=1 go test ./pkg/blunderdb/arkqr -run Grille -v -timeout 1h
-// BLUNDERDB_ESSAI_MODULE sets the module in millimetres (today's by default).
-func TestEssaiArchiveGrille(t *testing.T) {
-	if os.Getenv("BLUNDERDB_ESSAI_GRILLE") == "" {
-		t.Skip("grille complète : BLUNDERDB_ESSAI_GRILLE=1")
-	}
-	mod := moduleMM
-	if v := os.Getenv("BLUNDERDB_ESSAI_MODULE"); v != "" {
-		var err error
-		if mod, err = strconv.ParseFloat(v, 64); err != nil {
-			t.Fatal(err)
-		}
-	}
-	sheets, matches, tranches := archiveSheets(t, mod)
-	var tab strings.Builder
-	fmt.Fprintf(&tab, "module %g mm, %d feuilles\n%-12s", mod, len(sheets), "défaut")
-	dpis := []float64{150, 200, 300}
-	for _, dpi := range dpis {
-		fmt.Fprintf(&tab, " | %-34s", fmt.Sprintf("%.0f dpi (dernier lu / premier perdu)", dpi))
-	}
-	tab.WriteString("\n")
-	rows := map[string][]string{}
-	for _, dpi := range dpis {
-		t0 := time.Now()
-		base := rasteriseAll(sheets, dpi)
-		ok, n, why := readBack(base.images(), matches, tranches)
-		t.Logf("%.0f dpi sans défaut: %v (%d codes, %s) %v", dpi, ok, n, why, time.Since(t0))
-		for _, d := range defects {
-			last, first := "aucun", "-"
-			for _, lv := range d.levels {
-				ok, n, why := readBack(base.damage(d, lv, dpi), matches, tranches)
-				t.Logf("%.0f dpi %s %g: %v (%d codes) %s", dpi, d.name, lv, ok, n, why)
-				if !ok {
-					first = fmt.Sprintf("%g", lv)
-					break
-				}
-				last = fmt.Sprintf("%g", lv)
-			}
-			rows[d.name] = append(rows[d.name], fmt.Sprintf("%s / %s %s", last, first, d.unit))
-		}
-	}
-	for _, d := range defects {
-		fmt.Fprintf(&tab, "%-12s", d.name)
-		for _, c := range rows[d.name] {
-			fmt.Fprintf(&tab, " | %-34s", c)
-		}
-		tab.WriteString("\n")
-	}
-	t.Log("\n" + tab.String())
 }

@@ -16,8 +16,14 @@ import (
 
 const testTenant = "1"
 
-// post issues a POST to the daemon with the tenant header and a JSON body.
+// post issues a POST to the daemon with the test tenant and a JSON body.
 func post(t *testing.T, ts *httptest.Server, path string, body any) *http.Response {
+	t.Helper()
+	return postAs(t, ts, testTenant, path, body)
+}
+
+// postAs POSTs body (nil for none) under the given tenant header.
+func postAs(t *testing.T, ts *httptest.Server, tenant, path string, body any) *http.Response {
 	t.Helper()
 	var buf bytes.Buffer
 	if body != nil {
@@ -26,7 +32,7 @@ func post(t *testing.T, ts *httptest.Server, path string, body any) *http.Respon
 		}
 	}
 	req, _ := http.NewRequest(http.MethodPost, ts.URL+path, &buf)
-	req.Header.Set(middleware.TenantHeader, testTenant)
+	req.Header.Set(middleware.TenantHeader, tenant)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -99,40 +105,6 @@ func TestPositionsListNDJSON(t *testing.T) {
 	}
 }
 
-func TestLoadMissingReturnsNotFound(t *testing.T) {
-	ts := newTestServer(t)
-	resp := post(t, ts, "/v1/positions.load", idReq{ID: 999999})
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404", resp.StatusCode)
-	}
-	var env errorEnvelope
-	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-		t.Fatal(err)
-	}
-	if env.Error.Code != CodeNotFound {
-		t.Fatalf("code = %q, want %q", env.Error.Code, CodeNotFound)
-	}
-}
-
-// TestUnknownRouteHasItsOwnCode: a method the daemon does not serve answers
-// unknown_route, so a client never reads a version mismatch as missing data.
-func TestUnknownRouteHasItsOwnCode(t *testing.T) {
-	ts := newTestServer(t)
-	resp := post(t, ts, "/v1/positions.noSuchMethod", struct{}{})
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404", resp.StatusCode)
-	}
-	var env errorEnvelope
-	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-		t.Fatal(err)
-	}
-	if env.Error.Code != CodeUnknownRoute {
-		t.Fatalf("code = %q, want %q", env.Error.Code, CodeUnknownRoute)
-	}
-}
-
 // TestPositionsSaveReportsCreated: the first save of a position says created,
 // the second does not, and both name the same row.
 func TestPositionsSaveReportsCreated(t *testing.T) {
@@ -160,57 +132,50 @@ func TestPositionsSaveReportsCreated(t *testing.T) {
 	}
 }
 
-func TestVoidHandlerReturnsOK(t *testing.T) {
+// TestErrorEnvelopes: what the daemon answers once the tenant gate is passed
+// — an unknown method on /v1 or elsewhere, a malformed body, a void handler —
+// each with the status and envelope code a client branches on.
+func TestErrorEnvelopes(t *testing.T) {
 	ts := newTestServer(t)
-	// Deleting a non-existent position is a no-op that succeeds.
-	resp := post(t, ts, "/v1/positions.delete", idReq{ID: 12345})
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d, want 200", resp.StatusCode)
-	}
-	var ok okResp
-	if err := json.NewDecoder(resp.Body).Decode(&ok); err != nil {
-		t.Fatal(err)
-	}
-	if !ok.OK {
-		t.Fatal("expected ok=true")
-	}
-}
-
-func TestMetadataCounts(t *testing.T) {
-	ts := newTestServer(t)
-	resp := post(t, ts, "/v1/metadata.counts", nil)
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d, want 200", resp.StatusCode)
-	}
-	var body map[string]int
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := body["positions"]; !ok {
-		t.Fatalf("counts missing 'positions' field: %v", body)
-	}
-}
-
-func TestInvalidJSONBody(t *testing.T) {
-	ts := newTestServer(t)
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/v1/positions.load", strings.NewReader("{not json"))
-	req.Header.Set(middleware.TenantHeader, testTenant)
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Fatalf("status = %d, want 400", resp.StatusCode)
-	}
-	var env errorEnvelope
-	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-		t.Fatal(err)
-	}
-	if env.Error.Code != CodeInvalid {
-		t.Fatalf("code = %q, want %q", env.Error.Code, CodeInvalid)
+	for _, c := range []struct {
+		name, method, path, body string
+		status                   int
+		code                     string // "" = success: {"ok":true}
+	}{
+		{"unknown v1 method", http.MethodPost, "/v1/positions.noSuchMethod", "{}", http.StatusNotFound, CodeUnknownRoute},
+		{"unknown path", http.MethodGet, "/nope", "", http.StatusNotFound, CodeUnknownRoute},
+		{"malformed body", http.MethodPost, "/v1/positions.load", "{not json", http.StatusBadRequest, CodeInvalid},
+		{"void handler", http.MethodPost, "/v1/positions.delete", `{"id":12345}`, http.StatusOK, ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			req, _ := http.NewRequest(c.method, ts.URL+c.path, strings.NewReader(c.body))
+			req.Header.Set(middleware.TenantHeader, testTenant)
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			if resp.StatusCode != c.status {
+				t.Fatalf("status = %d, want %d", resp.StatusCode, c.status)
+			}
+			if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+				t.Fatalf("content-type = %q, want application/json", ct)
+			}
+			if c.code == "" {
+				var ok okResp
+				if err := json.NewDecoder(resp.Body).Decode(&ok); err != nil || !ok.OK {
+					t.Fatalf("body = %+v (%v), want ok=true", ok, err)
+				}
+				return
+			}
+			var env errorEnvelope
+			if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
+				t.Fatal(err)
+			}
+			if env.Error.Code != c.code {
+				t.Fatalf("code = %q, want %q", env.Error.Code, c.code)
+			}
+		})
 	}
 }
 

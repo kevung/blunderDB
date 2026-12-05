@@ -56,6 +56,20 @@ func startPostgres(t *testing.T) string {
 // seedSQLite builds a populated SQLite source: a real XG match (positions,
 // analyses, comments, match/games/moves, auto-linked tournament) plus a
 // collection, and returns the open store and its counts.
+// openPG opens the PostgreSQL at dsn as a migrated, empty destination.
+func openPG(t *testing.T, dsn string) *postgres.Storage {
+	t.Helper()
+	dst, err := postgres.Open(context.Background(), dsn, nil)
+	if err != nil {
+		t.Fatalf("open postgres: %v", err)
+	}
+	t.Cleanup(func() { dst.Close() })
+	if err := dst.Migrate(context.Background()); err != nil {
+		t.Fatalf("migrate dst schema: %v", err)
+	}
+	return dst
+}
+
 func seedSQLite(t *testing.T) (storage.Storage, storage.Counts, int) {
 	t.Helper()
 	ctx := context.Background()
@@ -164,14 +178,7 @@ func TestMigrateSQLiteToPostgres(t *testing.T) {
 	src, srcCounts, srcColls := seedSQLite(t)
 
 	dsn := startPostgres(t)
-	dst, err := postgres.Open(ctx, dsn, nil)
-	if err != nil {
-		t.Fatalf("open postgres: %v", err)
-	}
-	defer dst.Close()
-	if err := dst.Migrate(ctx); err != nil {
-		t.Fatalf("migrate dst schema: %v", err)
-	}
+	dst := openPG(t, dsn)
 
 	rep, err := migrate.Run(ctx, src, dst, "1", migrate.Options{})
 	if err != nil {
@@ -227,44 +234,21 @@ func TestMigrateDryRun(t *testing.T) {
 }
 
 func TestMigrateCarriesMETs_Postgres(t *testing.T) {
-	ctx := context.Background()
-	dst, err := postgres.Open(ctx, startPostgres(t), nil)
-	if err != nil {
-		t.Fatalf("open postgres: %v", err)
-	}
-	defer dst.Close()
-	if err := dst.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
+	dst := openPG(t, startPostgres(t))
 	checkMETsMigrated(t, dst, "1")
 }
 
 // TestMigrateAcrossBatches_Postgres runs the batch-boundary check into
 // PostgreSQL, whose SaveMany pipelines what SQLite loops over.
 func TestMigrateAcrossBatches_Postgres(t *testing.T) {
-	ctx := context.Background()
-	dst, err := postgres.Open(ctx, startPostgres(t), nil)
-	if err != nil {
-		t.Fatalf("open postgres: %v", err)
-	}
-	defer dst.Close()
-	if err := dst.Migrate(ctx); err != nil {
-		t.Fatalf("migrate dst schema: %v", err)
-	}
+	dst := openPG(t, startPostgres(t))
 	migrate.CheckCopiesAcrossBatches(t, dst)
 }
 
 func TestMigrateMatchesAcrossChunks_Postgres(t *testing.T) {
 	ctx := context.Background()
 	dsn := startPostgres(t)
-	dst, err := postgres.Open(ctx, dsn, nil)
-	if err != nil {
-		t.Fatalf("open postgres: %v", err)
-	}
-	defer dst.Close()
-	if err := dst.Migrate(ctx); err != nil {
-		t.Fatalf("migrate dst schema: %v", err)
-	}
+	dst := openPG(t, dsn)
 	migrate.CheckCopiesMatchesAcrossChunks(t, dst)
 
 	// The copy reached RefreshStats, not only its type assertion: the manual

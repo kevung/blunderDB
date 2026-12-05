@@ -7,27 +7,38 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
-// TestParsePositionReadsGNUbgID: the three ways a GNUbg identifier is pasted
-// reach the same decoder, and the response names the format read.
-func TestParsePositionReadsGNUbgID(t *testing.T) {
-	const id = "4HPwATDgc/ABMA:cIkFAAAAAAAE"
-	want, err := domain.DecodeGNUbgID(id)
+// An ArkID or a GNUbg identifier reaches its decoder however it is pasted,
+// and the response names the format read.
+func TestParsePositionReadsArkIDAndGNUbgID(t *testing.T) {
+	const ark, gnubg = "[34]65:x2(ySQmLhfA)S3Qm3L3hf3", "4HPwATDgc/ABMA:cIkFAAAAAAAE"
+	wantArk, err := domain.DecodeArkID(ark)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, text := range []string{
-		id,
-		"GNU Backgammon  Position ID: 4HPwATDgc/ABMA\n                 Match ID   : cIkFAAAAAAAE\n",
-		"set gnubgid " + id,
-	} {
-		res, err := ParsePosition(text)
+	wantGNUbg, err := domain.DecodeGNUbgID(gnubg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		text, format string
+		want         domain.Position
+	}{
+		{ark, FormatArkID, wantArk},
+		{"ArkID=[34]65:x2(ymhf)m3hf3(SQLA)S3QL3\n", FormatArkID, wantArk},
+		{"look at this\n  " + ark + "  \nthanks", FormatArkID, wantArk},
+		{gnubg, FormatGNUbgID, wantGNUbg},
+		{"GNU Backgammon  Position ID: 4HPwATDgc/ABMA\n                 Match ID   : cIkFAAAAAAAE\n", FormatGNUbgID, wantGNUbg},
+		{"set gnubgid " + gnubg, FormatGNUbgID, wantGNUbg},
+	}
+	for _, c := range cases {
+		res, err := ParsePosition(c.text)
 		if err != nil {
-			t.Fatalf("ParsePosition(%q): %v", text, err)
+			t.Fatalf("ParsePosition(%q): %v", c.text, err)
 		}
-		if res.Format != FormatGNUbgID || res.Position != want {
-			t.Errorf("ParsePosition(%q) = %s %+v", text, res.Format, res.Position)
+		if res.Format != c.format || res.Position != c.want {
+			t.Errorf("ParsePosition(%q) = %s %+v", c.text, res.Format, res.Position)
 		}
-		if res.Analysis == nil || res.Analysis.AnalysisType != "" {
+		if c.format == FormatGNUbgID && (res.Analysis == nil || res.Analysis.AnalysisType != "") {
 			t.Errorf("a GNUbg ID carries no analysis, got %+v", res.Analysis)
 		}
 	}

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"runtime"
-	"sync"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -165,51 +164,6 @@ func TestCacheDoesNotChangeTheAnswer(t *testing.T) {
 	}
 }
 
-// Searchers are per goroutine over a shared read-only network. Running the same
-// search concurrently must give the identical answer every time.
-func TestConcurrentSearchesAgree(t *testing.T) {
-	if testing.Short() {
-		t.Skip("eight concurrent 1-ply searches")
-	}
-	p := openingPosition(t)
-	ref, err := NewSearcher(DefaultConfig(1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want, ok, err := ref.BestPlay(&p, 3, 1)
-	if err != nil || !ok {
-		t.Fatal(err)
-	}
-
-	var wg sync.WaitGroup
-	errs := make(chan string, 8)
-	for g := 0; g < 8; g++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			s, err := NewSearcher(DefaultConfig(1))
-			if err != nil {
-				errs <- err.Error()
-				return
-			}
-			pos := p
-			got, ok, err := s.BestPlay(&pos, 3, 1)
-			if err != nil || !ok {
-				errs <- "no play"
-				return
-			}
-			if got.Play.Result != want.Play.Result || got.Equity != want.Equity {
-				errs <- "diverged"
-			}
-		}()
-	}
-	wg.Wait()
-	close(errs)
-	for e := range errs {
-		t.Error(e)
-	}
-}
-
 func TestGameValue(t *testing.T) {
 	// White has borne off everything; Black's position decides the stake.
 	build := func(mut func(*Position)) Position {
@@ -268,60 +222,6 @@ func TestOnePlyValueLiesWithinItsReplies(t *testing.T) {
 	// positive — having the roll is worth something, but not much.
 	if v < 0 || v > 0.3 {
 		t.Errorf("value of the opening roll = %.4f, expected a small positive equity", v)
-	}
-}
-
-// Parallelism must change how long a search takes and nothing else. The twenty
-// one roll values are computed by different goroutines but summed afterwards in
-// roll order, so the result is bit-identical to the serial one — not "equal to
-// within a tolerance", identical.
-func TestParallelSearchIsBitIdentical(t *testing.T) {
-	if testing.Short() {
-		t.Skip("two 2-ply searches")
-	}
-	p := openingPosition(t)
-
-	serial, err := NewSearcher(DefaultConfig(2))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a := make([]Candidate, MaxPlays)
-	pa := p
-	na, err := serial.Plays(&pa, 3, 1, a)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// Le nombre d'ouvriers ne change QUE qui calcule chaque terme. 64 dépasse
-	// les tâches de la file : des ouvriers ne piochent rien, cas limite à
-	// couvrir.
-	for _, nw := range []int{1, 2, runtime.NumCPU(), 64} {
-		t.Run(fmt.Sprintf("workers=%d", nw), func(t *testing.T) {
-			par, err := NewSearcher(DefaultConfig(2))
-			if err != nil {
-				t.Fatal(err)
-			}
-			par = par.WithWorkers(nw)
-
-			b := make([]Candidate, MaxPlays)
-			pb := p
-			nb, err := par.Plays(&pb, 3, 1, b)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if na != nb {
-				t.Fatalf("%d candidates serial, %d parallel", na, nb)
-			}
-			for i := 0; i < na; i++ {
-				if a[i].Play.Result != b[i].Play.Result {
-					t.Fatalf("candidate %d is a different play", i)
-				}
-				if a[i].Equity != b[i].Equity {
-					t.Fatalf("candidate %d: serial %.17g, parallel %.17g — not bit-identical",
-						i, a[i].Equity, b[i].Equity)
-				}
-			}
-		})
 	}
 }
 

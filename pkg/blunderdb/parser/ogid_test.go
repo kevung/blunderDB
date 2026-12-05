@@ -61,13 +61,15 @@ func TestParsePositionReadsOGID(t *testing.T) {
 }
 
 // TestParsePositionStillRefusesNonIdentifiers guards the other half: reading
-// OGID must not turn every colon-separated line into a position.
+// OGID must not turn every colon-separated line into a position, and a bad
+// ArkID is judged by its decoder, not let through by the router.
 func TestParsePositionStillRefusesNonIdentifiers(t *testing.T) {
 	for _, text := range []string{
 		"bonjour",
 		"12:34:56",
 		"a:b:c",
 		"Position-ID: 4HPwATDgc/ABMA",
+		"[34]65:f3", // an ArkID point of three checkers without a gate
 	} {
 		if _, err := ParsePosition(text); err == nil {
 			t.Errorf("ParsePosition(%q) accepted a non-identifier", text)

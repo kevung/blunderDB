@@ -433,38 +433,28 @@ func TestContainerRejectsOrdinaryFiles(t *testing.T) {
 	}
 }
 
-func TestDefaultUnwrapPath(t *testing.T) {
-	got := DefaultUnwrapPath(filepath.Join("dir", "cours-mars"+ContainerExtension))
-	if want := filepath.Join("dir", "cours-mars.db"); got != want {
-		t.Fatalf("got %q, want %q", got, want)
-	}
-}
-
-// A container does not have to be named .dbx — blunderDB recognises one by its magic bytes.
-// Unwrapping one that is called .db must not land on the container itself.
-func TestDefaultUnwrapPathNeverOverwritesTheContainer(t *testing.T) {
-	for _, name := range []string{"cours.db", "cours", "cours.dbx"} {
-		container := filepath.Join("dir", name)
-		got := DefaultUnwrapPath(container)
-		if got == filepath.Clean(container) {
-			t.Fatalf("%s would unwrap onto itself", name)
-		}
-		if filepath.Ext(got) != ".db" {
-			t.Fatalf("%s unwrapped to %q, expected a .db file", name, got)
-		}
-	}
-}
-
-func TestProtectedPath(t *testing.T) {
-	cases := map[string]string{
+// A container does not have to be named .dbx: blunderDB recognises one by its
+// magic bytes. Protecting a database names the container, and unwrapping one
+// names a .db that is never the container itself.
+func TestContainerPaths(t *testing.T) {
+	for in, want := range map[string]string{
 		"cours.db":  "cours" + ContainerExtension,
 		"cours":     "cours" + ContainerExtension,
 		"cours.dbx": "cours" + ContainerExtension,
 		"cours.DBX": "cours.DBX",
-	}
-	for in, want := range cases {
+	} {
 		if got := ProtectedPath(in); got != want {
-			t.Fatalf("ProtectedPath(%q) = %q, want %q", in, got, want)
+			t.Errorf("ProtectedPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if got, want := DefaultUnwrapPath(filepath.Join("dir", "cours-mars"+ContainerExtension)), filepath.Join("dir", "cours-mars.db"); got != want {
+		t.Errorf("DefaultUnwrapPath = %q, want %q", got, want)
+	}
+	for _, name := range []string{"cours.db", "cours", "cours.dbx"} {
+		container := filepath.Join("dir", name)
+		got := DefaultUnwrapPath(container)
+		if got == filepath.Clean(container) || filepath.Ext(got) != ".db" {
+			t.Errorf("%s unwraps to %q, want another .db file", name, got)
 		}
 	}
 }
@@ -523,21 +513,6 @@ func TestProtectedIdentityFileRecordsItsDerivationParameters(t *testing.T) {
 	}
 }
 
-func TestCarriedTranscriptVideoSource(t *testing.T) {
-	for in, want := range map[string]string{
-		"https://youtu.be/abc":          "https://youtu.be/abc",
-		" http://example.org/v.mp4 ":    "http://example.org/v.mp4",
-		"/home/kevin/Vidéos/finale.mp4": "finale.mp4",
-		`C:\Users\kevin\demi.mkv`:       "demi.mkv",
-		"seul.webm":                     "seul.webm",
-		"":                              "",
-	} {
-		if got := CarriedTranscriptVideoSource(in); got != want {
-			t.Errorf("CarriedTranscriptVideoSource(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
 func TestCarriedVideoSourceAndFileName(t *testing.T) {
 	for in, want := range map[string]string{
 		"https://youtu.be/abc":                                                        "https://youtu.be/abc",
@@ -553,9 +528,14 @@ func TestCarriedVideoSourceAndFileName(t *testing.T) {
 		"/home/kevin/Vidéos/finale.mp4":                                               "finale.mp4",
 		"file:///home/kevin/demi.mkv":                                                 "demi.mkv",
 		"/home/kevin/Vidéos/":                                                         "",
+		`C:\Users\kevin\demi.mkv`:                                                     "demi.mkv",
+		" http://example.org/v.mp4 ":                                                  "http://example.org/v.mp4",
 		"   ":                                                                         "",
 	} {
 		got := CarriedVideoSource(&in)
+		if flat := CarriedTranscriptVideoSource(in); flat != want {
+			t.Errorf("CarriedTranscriptVideoSource(%q) = %q, want %q", in, flat, want)
+		}
 		if (got == nil) != (want == "") || (got != nil && *got != want) {
 			t.Errorf("CarriedVideoSource(%q) = %v, want %q", in, got, want)
 		}

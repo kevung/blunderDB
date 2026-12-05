@@ -53,7 +53,7 @@ func TestGammonNetMaps_CachePerTenant(t *testing.T) {
 		srv.maps = gammonnet.NewMapCache(gammonnet.DefaultMapCacheBytes)
 		ask := func(tenant string) int {
 			t.Helper()
-			r := postAsTenant(t, ts, tenant, path, req)
+			r := postAs(t, ts, tenant, path, req)
 			r.Body.Close()
 			if r.StatusCode != http.StatusOK {
 				t.Fatalf("%s tenant %s: status %d", path, tenant, r.StatusCode)

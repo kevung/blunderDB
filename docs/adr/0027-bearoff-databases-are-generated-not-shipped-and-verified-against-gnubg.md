@@ -72,4 +72,4 @@ dead; and for win probability the convolution estimator (ADR-0009 rule 3) is thi
 
 ## Guard
 `pkg/blunderdb/engine/bearoffgen/twosided_test.go`, `onesided_test.go`, `verify_test.go`,
-`checkpoint_test.go`; `pkg/blunderdb/engine/gammonnet/bearoff_floor_measure_test.go`.
+`checkpoint_test.go`; `pkg/blunderdb/engine/gammonnet/bearoff_floor_measure_test.go` (`-tags measure`).

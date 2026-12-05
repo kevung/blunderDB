@@ -1,35 +1,13 @@
 package server
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
-	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
-
-// postAs POSTs body (nil for none) under the given tenant header; the untagged
-// twin of postTenant, so the SQLite tests run on the default path.
-func postAs(t *testing.T, ts *httptest.Server, tenant, path string, body any) *http.Response {
-	t.Helper()
-	var buf bytes.Buffer
-	if body != nil {
-		if err := json.NewEncoder(&buf).Encode(body); err != nil {
-			t.Fatal(err)
-		}
-	}
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+path, &buf)
-	req.Header.Set(middleware.TenantHeader, tenant)
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return resp
-}
 
 // TestSessionScopedByTenant: tenant 1 saves a session, tenant 2 loads an
 // empty one, tenant 1 reads its own back (SQLite backend).

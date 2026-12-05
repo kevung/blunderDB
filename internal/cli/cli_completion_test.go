@@ -5,61 +5,36 @@ import (
 	"testing"
 )
 
-func TestCLI_CompletionBash(t *testing.T) {
-	cli := &CLI{db: NewDatabase()}
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"completion", "bash"}); err != nil {
-			t.Fatalf("completion bash: %v", err)
+func TestCLI_Completion(t *testing.T) {
+	cases := []struct {
+		args []string
+		want []string // markers of the generated script; nil means an error
+	}{
+		{[]string{"bash"}, []string{"complete -F _blunderdb_completions blunderdb", " import "}},
+		{[]string{"zsh"}, []string{"#compdef blunderdb blunderDB"}},
+		{[]string{"fish"}, []string{"complete -c blunderdb"}},
+		{[]string{"powershell"}, nil},
+		{nil, nil},
+		{[]string{"bash", "zsh"}, nil},
+	}
+	for _, tc := range cases {
+		cli := &CLI{db: NewDatabase()}
+		var err error
+		out := captureOut(t, cli, func() { err = cli.Run(append([]string{"completion"}, tc.args...)) })
+		if tc.want == nil {
+			if err == nil {
+				t.Errorf("completion %v: expected an error", tc.args)
+			}
+			continue
 		}
-	})
-	if !strings.Contains(out, "complete -F _blunderdb_completions blunderdb") {
-		t.Errorf("bash completion script looks wrong:\n%s", out)
-	}
-	if !strings.Contains(out, " import ") {
-		t.Errorf("bash completion script does not list the import command:\n%s", out)
-	}
-}
-
-func TestCLI_CompletionZsh(t *testing.T) {
-	cli := &CLI{db: NewDatabase()}
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"completion", "zsh"}); err != nil {
-			t.Fatalf("completion zsh: %v", err)
+		if err != nil {
+			t.Fatalf("completion %v: %v", tc.args, err)
 		}
-	})
-	if !strings.Contains(out, "#compdef blunderdb blunderDB") {
-		t.Errorf("zsh completion script looks wrong:\n%s", out)
-	}
-}
-
-func TestCLI_CompletionFish(t *testing.T) {
-	cli := &CLI{db: NewDatabase()}
-	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"completion", "fish"}); err != nil {
-			t.Fatalf("completion fish: %v", err)
+		for _, w := range tc.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("completion %v lacks %q:\n%s", tc.args, w, out)
+			}
 		}
-	})
-	if !strings.Contains(out, "complete -c blunderdb") {
-		t.Errorf("fish completion script looks wrong:\n%s", out)
-	}
-}
-
-func TestCLI_CompletionUnknownShell(t *testing.T) {
-	t.Parallel()
-	cli := &CLI{db: NewDatabase()}
-	if err := cli.Run([]string{"completion", "powershell"}); err == nil {
-		t.Fatal("expected an error for an unsupported shell")
-	}
-}
-
-func TestCLI_CompletionRequiresOneArg(t *testing.T) {
-	t.Parallel()
-	cli := &CLI{db: NewDatabase()}
-	if err := cli.Run([]string{"completion"}); err == nil {
-		t.Fatal("expected an error when no shell name is given")
-	}
-	if err := cli.Run([]string{"completion", "bash", "zsh"}); err == nil {
-		t.Fatal("expected an error when more than one shell name is given")
 	}
 }
 

@@ -48,5 +48,5 @@ read while candidate moves are ranked by the network, whose leaves do not consul
   measurement could do it.
 
 ## Guard
-`pkg/blunderdb/engine/gammonnet/eval_measure_test.go` (`BLUNDERDB_EVAL_MEASURE=1`; extends to
+`pkg/blunderdb/engine/gammonnet/eval_measure_test.go` (`-tags measure`, `BLUNDERDB_EVAL_MEASURE=1`; extends to
 TS-06-11 when `BLUNDERDB_TS11_PATH` is set).

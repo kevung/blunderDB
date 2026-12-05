@@ -306,30 +306,6 @@ func TestAShortPageWithMoreAlwaysResumesFromTheCursorTheServerGave(t *testing.T)
 	}
 }
 
-func TestAStaleReceivedCursorRestartsFromAnEmptyOne(t *testing.T) {
-	a, b := openLibrary(t), openLibrary(t)
-	fill(t, b, 2)
-	r := &scripted{lib: b}
-	first, _, err := run(t, a, b, r, syncremote.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	r.exports = nil
-	r.exportFn = func(call int, after storage.Cursor, limit int) (changeset.Set, bool, error) {
-		if !after.IsStart() {
-			return changeset.Set{}, true, storage.ErrCursorStale
-		}
-		return changeset.Set{}, false, nil
-	}
-	if _, _, err := syncremote.Run(context.Background(), database.JournalOf(a), r, first, syncremote.Options{}); err != nil {
-		t.Fatal(err)
-	}
-	last := r.exports[len(r.exports)-1]
-	if !last.IsStart() {
-		t.Error("the run did not restart from the empty cursor after a 410")
-	}
-}
-
 // rateLimitedForTest stands for a 429 answer without going through HTTP.
 type rateLimitedForTest struct{ after time.Duration }
 

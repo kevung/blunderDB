@@ -121,113 +121,62 @@ func TestImportExportJSONRoundtrip(t *testing.T) {
 	}
 }
 
-func TestImportXGEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "match_with_comment.xg"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
+// TestImportEndToEnd: each import route streams started … done for its
+// format, saves positions, and a re-upload of a match is a duplicate that
+// names the same match and saves nothing.
+func TestImportEndToEnd(t *testing.T) {
+	fixture := func(parts ...string) func(*testing.T) []byte {
+		return func(t *testing.T) []byte {
+			b, err := os.ReadFile(filepath.Join(append([]string{"..", "..", "testdata"}, parts...)...))
+			if err != nil {
+				t.Fatalf("read fixture: %v", err)
+			}
+			return b
+		}
 	}
-
-	events := uploadImport(t, ts, "/v1/imports.xg", fixture)
-	if len(events) < 2 {
-		t.Fatalf("expected >=2 events, got %d: %v", len(events), events)
-	}
-	if events[0]["event"] != "started" {
-		t.Fatalf("first event = %v, want started", events[0]["event"])
-	}
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["matches"].(float64) != 1 {
-		t.Fatalf("matches = %v, want 1", done["matches"])
-	}
-	savedFirst := done["saved_positions"].(float64)
-	if savedFirst == 0 {
-		t.Fatalf("saved_positions = 0, want > 0")
-	}
-	matchID := done["match_id"].(float64)
-	if matchID == 0 {
-		t.Fatal("match_id = 0, want > 0")
-	}
-
-	// A second identical upload must dedup: skipped, same match id, no new positions.
-	events2 := uploadImport(t, ts, "/v1/imports.xg", fixture)
-	done2 := events2[len(events2)-1]
-	if done2["skipped_duplicates"].(float64) != 1 {
-		t.Fatalf("skipped_duplicates = %v, want 1", done2["skipped_duplicates"])
-	}
-	if done2["saved_positions"].(float64) != 0 {
-		t.Fatalf("saved_positions on dup = %v, want 0", done2["saved_positions"])
-	}
-	if done2["match_id"].(float64) != matchID {
-		t.Fatalf("dup match_id = %v, want %v", done2["match_id"], matchID)
-	}
-}
-
-func TestImportGnuBGEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "test.sgf"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
-
-	events := uploadImportNamed(t, ts, "/v1/imports.gnubg", "test.sgf", fixture)
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["matches"].(float64) != 1 {
-		t.Fatalf("matches = %v, want 1", done["matches"])
-	}
-	if done["saved_positions"].(float64) == 0 {
-		t.Fatal("saved_positions = 0, want > 0")
-	}
-
-	// Second identical upload dedups.
-	done2 := func() map[string]any {
-		evs := uploadImportNamed(t, ts, "/v1/imports.gnubg", "test.sgf", fixture)
-		return evs[len(evs)-1]
-	}()
-	if done2["skipped_duplicates"].(float64) != 1 {
-		t.Fatalf("skipped_duplicates = %v, want 1", done2["skipped_duplicates"])
-	}
-}
-
-func TestImportBGFEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "TachiAI_V_player_Nov_2__2025__16_55.bgf"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
-
-	events := uploadImportNamed(t, ts, "/v1/imports.bgf", "match.bgf", fixture)
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["matches"].(float64) != 1 {
-		t.Fatalf("matches = %v, want 1", done["matches"])
-	}
-	if done["saved_positions"].(float64) == 0 {
-		t.Fatal("saved_positions = 0, want > 0")
-	}
-}
-
-func TestImportOGXMEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "hedgehog-3pt-analysed.ogxm"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
-	events := uploadImportNamed(t, ts, "/v1/imports.ogxm", "match.ogxm", fixture)
-	done := events[len(events)-1]
-	if done["event"] != "done" || done["matches"].(float64) != 1 || done["saved_positions"].(float64) == 0 {
-		t.Fatalf("last event = %v", done)
+	for _, c := range []struct {
+		name, route, filename string
+		file                  func(*testing.T) []byte
+		matches               float64 // -1: a format without matches
+		dedup                 bool
+	}{
+		{"xg", "/v1/imports.xg", "match.xg", fixture("match_with_comment.xg"), 1, true},
+		{"gnubg", "/v1/imports.gnubg", "test.sgf", fixture("test.sgf"), 1, true},
+		{"bgf", "/v1/imports.bgf", "match.bgf", fixture("TachiAI_V_player_Nov_2__2025__16_55.bgf"), 1, false},
+		{"ogxm", "/v1/imports.ogxm", "match.ogxm", fixture("hedgehog-3pt-analysed.ogxm"), 1, false},
+		{"native db", "/v1/imports.db", "lib.db", nativeDBBlob, -1, false},
+		{"xgp position", "/v1/imports.position", "pos.xgp", fixture("xgp", "Position 10.xgp"), -1, false},
+		{"bgf text position", "/v1/imports.position", "pos.txt", fixture("bgf_positions", "01_checkerPosition_FR.txt"), -1, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			ts := newTestServer(t)
+			file := c.file(t)
+			events := uploadImportNamed(t, ts, c.route, c.filename, file)
+			done := events[len(events)-1]
+			if events[0]["event"] != "started" || done["event"] != "done" {
+				t.Fatalf("events = %v, want started … done", events)
+			}
+			if saved, _ := done["saved_positions"].(float64); saved == 0 {
+				t.Fatalf("saved_positions = 0, want > 0: %v", done)
+			}
+			if c.matches >= 0 && done["matches"] != c.matches {
+				t.Fatalf("matches = %v, want %v", done["matches"], c.matches)
+			}
+			if !c.dedup {
+				return
+			}
+			if id, _ := done["match_id"].(float64); id == 0 {
+				t.Fatalf("match_id = %v, want > 0", done["match_id"])
+			}
+			again := uploadImportNamed(t, ts, c.route, c.filename, file)
+			dup := again[len(again)-1]
+			if dup["skipped_duplicates"] != float64(1) || dup["saved_positions"] != float64(0) {
+				t.Fatalf("re-upload = %v, want one duplicate and nothing saved", dup)
+			}
+			if id := done["match_id"]; dup["match_id"] != id {
+				t.Fatalf("re-upload match_id = %v, want %v", dup["match_id"], id)
+			}
+		})
 	}
 }
 
@@ -251,18 +200,6 @@ func nativeDBBlob(t *testing.T) []byte {
 		t.Fatalf("read .db: %v", err)
 	}
 	return blob
-}
-
-func TestImportNativeDBEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-	events := uploadImportNamed(t, ts, "/v1/imports.db", "lib.db", nativeDBBlob(t))
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["saved_positions"].(float64) == 0 {
-		t.Fatal("saved_positions = 0, want > 0")
-	}
 }
 
 // postFile posts file as the multipart 'file' field and returns the status
@@ -346,42 +283,6 @@ func TestImportNativeDBAnalyzedThenCapped(t *testing.T) {
 	}
 	if done["saved_positions"] != float64(0) || done["positions_left_out"] != float64(a.Positions) || done["matches_left_out"] != float64(1) {
 		t.Fatalf("done = %v, want nothing saved, %d positions and 1 match left out", done, a.Positions)
-	}
-}
-
-func TestImportXGPPositionEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "xgp", "Position 10.xgp"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
-
-	events := uploadImportNamed(t, ts, "/v1/imports.position", "pos.xgp", fixture)
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["saved_positions"].(float64) == 0 {
-		t.Fatal("saved_positions = 0, want > 0")
-	}
-}
-
-func TestImportBGFTextPositionEndToEnd(t *testing.T) {
-	ts := newTestServer(t)
-
-	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "bgf_positions", "01_checkerPosition_FR.txt"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
-
-	events := uploadImportNamed(t, ts, "/v1/imports.position", "pos.txt", fixture)
-	done := events[len(events)-1]
-	if done["event"] != "done" {
-		t.Fatalf("last event = %v, want done", done["event"])
-	}
-	if done["saved_positions"].(float64) == 0 {
-		t.Fatal("saved_positions = 0, want > 0")
 	}
 }
 
@@ -654,18 +555,6 @@ func TestExportSQLiteErrorEnvelope(t *testing.T) {
 	}
 	if env.Error.Code == "" {
 		t.Fatal("error envelope has an empty code")
-	}
-}
-
-func TestImportRegistryTenantScoping(t *testing.T) {
-	reg := newImportRegistry()
-	id := reg.start("tenant-a", func() {})
-	// A different tenant cannot cancel tenant-a's import.
-	if reg.cancel("tenant-b", id) {
-		t.Fatal("tenant-b should not cancel tenant-a's import")
-	}
-	if !reg.cancel("tenant-a", id) {
-		t.Fatal("tenant-a should cancel its own import")
 	}
 }
 

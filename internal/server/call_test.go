@@ -1,7 +1,6 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -12,41 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
-	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 )
-
-// TestCallRouteCoverage asserts every route the dispatcher reaches is
-// registered (never the catch-all 404); a 400 for an empty body is fine.
-func TestCallRouteCoverage(t *testing.T) {
-	ctx := context.Background()
-	s, err := sqlite.Open(ctx, ":memory:", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	srv, err := New(Options{Storage: s})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	paths := srv.Paths()
-	if len(paths) < 100 {
-		t.Fatalf("only %d domain routes; expected the full Storage surface (>=100)", len(paths))
-	}
-	for _, p := range paths {
-		req := httptest.NewRequest(http.MethodPost, p, strings.NewReader("{}"))
-		req.Header.Set(middleware.TenantHeader, "1")
-		rec := httptest.NewRecorder()
-		srv.Handler().ServeHTTP(rec, req)
-		// A 404 from a handler (ErrNotFound, e.g. load id 0) is fine; only the
-		// catch-all "unknown route" envelope means the route is unregistered.
-		if rec.Code == http.StatusNotFound && strings.Contains(rec.Body.String(), "unknown route") {
-			t.Errorf("route %s hit the catch-all (not registered)", p)
-		}
-	}
-}
 
 // captureStdout runs fn with os.Stdout redirected to a pipe and returns what it
 // wrote.

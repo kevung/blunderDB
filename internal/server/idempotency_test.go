@@ -137,35 +137,6 @@ func TestIdempotency_ScopedByTenant(t *testing.T) {
 	}
 }
 
-// TestIdempotency_FailedAttemptNotCached: a non-2xx (here a 400 from
-// decodeJSON) is not cached, so a fixed retry with the same key gets a real
-// attempt instead of a replayed failure.
-func TestIdempotency_FailedAttemptNotCached(t *testing.T) {
-	ts, _ := idempotencyTestServer(t)
-
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/v1/collections.create", strings.NewReader(`{not valid json`))
-	req.Header.Set(middleware.TenantHeader, "1")
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set(IdempotencyKeyHeader, "retry-after-fix")
-	resp1, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("first attempt: %v", err)
-	}
-	resp1.Body.Close()
-	if resp1.StatusCode != http.StatusBadRequest {
-		t.Fatalf("first (malformed) attempt: status %d, want %d", resp1.StatusCode, http.StatusBadRequest)
-	}
-
-	resp2 := createCollection(t, ts, "1", "retry-after-fix", "Now With A Name")
-	defer resp2.Body.Close()
-	if resp2.StatusCode != http.StatusOK {
-		t.Fatalf("retry with a fixed request: status %d", resp2.StatusCode)
-	}
-	if resp2.Header.Get(idempotencyReplayedHeader) == "true" {
-		t.Error("the failed first attempt was replayed instead of genuinely retried")
-	}
-}
-
 // TestIdempotencyStore_ExpiresAfterTTL guards the store's own TTL logic in
 // isolation, without going through HTTP.
 func TestIdempotencyStore_ExpiresAfterTTL(t *testing.T) {

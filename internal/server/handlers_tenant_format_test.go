@@ -1,8 +1,6 @@
-// The tenant-format tests below run against the SQLite-backed test server,
-// so they need neither PostgreSQL nor Docker and run on the default
-// `go test ./...` path. The PostgreSQL counterpart, TestTenantIsolationNamed
-// (handlers_tenant_test.go, tagged `//go:build postgres`), covers the part
-// SQLite cannot: positions written by one tenant being invisible to another.
+// The tenant tests below run against the SQLite-backed test server, so they
+// need neither PostgreSQL nor Docker. The value grammar itself is tabled in
+// middleware/tenant_test.go; here only the wiring through the daemon is held.
 package server
 
 import (
@@ -19,24 +17,19 @@ import (
 // code=invalid with a message naming the expected format (ADR-0005).
 func TestTenantHeaderNamedIsRejected(t *testing.T) {
 	ts := newTestServer(t)
-	for _, tenant := range []string{"alice", "default", "mon-tenant", "0", "-1", "007", "1.0"} {
-		t.Run(tenant, func(t *testing.T) {
-			resp := doPost(t, ts.URL+"/v1/metadata.counts", tenant, "{}")
-			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusBadRequest {
-				t.Fatalf("status = %d, want 400", resp.StatusCode)
-			}
-			var env errorEnvelope
-			if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-				t.Fatal(err)
-			}
-			if env.Error.Code != CodeInvalid {
-				t.Errorf("code = %q, want %q", env.Error.Code, CodeInvalid)
-			}
-			if !strings.Contains(env.Error.Message, storage.TenantFormat) {
-				t.Errorf("message = %q, want it to name %q", env.Error.Message, storage.TenantFormat)
-			}
-		})
+	{
+		resp := doPost(t, ts.URL+"/v1/metadata.counts", "alice", "{}")
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest {
+			t.Fatalf("status = %d, want 400", resp.StatusCode)
+		}
+		var env errorEnvelope
+		if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
+			t.Fatal(err)
+		}
+		if env.Error.Code != CodeInvalid || !strings.Contains(env.Error.Message, storage.TenantFormat) {
+			t.Errorf("envelope = %+v, want code %q naming %q", env.Error, CodeInvalid, storage.TenantFormat)
+		}
 	}
 
 	// The numeric spelling the proxy is expected to send still passes.

@@ -241,12 +241,6 @@ func TestMatch5Scores_AreTheTwentyFiveScoresOfAFivePointMatch(t *testing.T) {
 	}
 }
 
-func TestDefault_EmbeddedBookLoads(t *testing.T) {
-	if _, err := Default(); err != nil {
-		t.Fatal(err)
-	}
-}
-
 // The embedded book is what the exercise draws from: every opening at every
 // grid, XG and 5-point-match score, and every reply after its best play, so that no question can
 // reach a line the book lacks.

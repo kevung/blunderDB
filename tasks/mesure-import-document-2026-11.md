@@ -1,5 +1,8 @@
 # Mesure de l'import de document sur les livres réels — 2026-11-26
 
+Les sondes citées ici (`TestMeasure*`, `TestDiagnoseLocate`, `TestGenerateWords`) sont sous l'étiquette
+de build `measure` : `go test -tags measure -run <sonde> ./pkg/blunderdb/document/...`.
+
 Issue #996. Lecteur mesuré : `main` à 03755df32 (Relevé v2, lecture du contexte par le lecteur de
 structure, défaut de contexte appris #991). Comparaison : le même lecteur juste avant #991
 (2bde8b2a5). Aucune modification du lecteur dans cette branche.

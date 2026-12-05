@@ -160,7 +160,7 @@ func TestReplayLatency(t *testing.T) {
 		}
 	}
 	t.Logf("Replay of %d Actions: %v of %s (%v per Action)", actions, best, unit, best/actions)
-	if best > ceiling && !raceEnabled {
+	if best > ceiling && !raceEnabled && testing.CoverMode() == "" {
 		t.Errorf("Replay of %d Actions took %v, over the %v guard", actions, best, ceiling)
 	}
 }

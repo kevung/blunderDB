@@ -115,20 +115,6 @@ func TestDuelGesturesAbsentWithoutTheFlag(t *testing.T) {
 	}
 }
 
-// A side the build does not offer is the client's request, not a failure.
-func TestDuelCreateUnknownSideIsInvalid(t *testing.T) {
-	st, err := sqlite.Open(context.Background(), ":memory:", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { st.Close() })
-	ts := duelServerOn(t, st, true)
-	status, body := gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 1, "sides": []any{map[string]any{"kind": "bot:3"}, map[string]any{}}})
-	if status != http.StatusBadRequest {
-		t.Errorf("create with a bot side nothing resolves: status %d, want 400 (%s)", status, body)
-	}
-}
-
 // Two clients that read the same revision: the first plays, the second is
 // refused though the Duel was already open when its request came — the check
 // sits with the Action, not with the opening.
@@ -157,15 +143,21 @@ func TestDuelSecondClientOnTheSameRevisionIsRefused(t *testing.T) {
 	}
 }
 
-// An Action names its Side: one left out is not player 1.
-func TestDuelActWithoutASideIsInvalid(t *testing.T) {
+// Requests the client got wrong are a 400, not a failure: a side the build
+// does not offer, and an Action that names no Side (one left out is not
+// player 1).
+func TestDuelInvalidRequests(t *testing.T) {
 	st, err := sqlite.Open(context.Background(), ":memory:", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
 	ts := duelServerOn(t, st, true)
-	status, body := gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 3})
+	status, body := gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 1, "sides": []any{map[string]any{"kind": "bot:3"}, map[string]any{}}})
+	if status != http.StatusBadRequest {
+		t.Errorf("create with a bot side nothing resolves: status %d, want 400 (%s)", status, body)
+	}
+	status, body = gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 3})
 	c := duelState(t, status, body)
 	plays := domain.LegalMoves(&c.Awaiting.Position)
 	if status, _ := gesture(t, ts, testTenant, "/v1/duels.act", c.Revision, map[string]any{"id": c.ID, "play": map[string]any{"kind": "move", "steps": plays[0].Steps}}); status != http.StatusBadRequest {

@@ -118,7 +118,7 @@ func TestInspectRefuses(t *testing.T) {
 		if !errors.Is(err, ErrUnsupported) {
 			t.Errorf("%s: %v", name, err)
 		}
-		if time.Since(start) > time.Second {
+		if time.Since(start) > time.Duration(slack())*time.Second {
 			t.Errorf("%s: refused after %v", name, time.Since(start))
 		}
 	}
