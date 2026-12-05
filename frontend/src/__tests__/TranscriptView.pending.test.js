@@ -16,15 +16,7 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 
 import TranscriptView from '../components/TranscriptView.svelte';
-
-const POSITION = () => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { openGame, transcriptOf } from './helpers/transcript.js';
 
 const ROWS = [
     { action: { side: 0, kind: 'opening', dice: [3, 1] }, notation: '' },
@@ -40,27 +32,7 @@ const ROWS = [
  * @param {any} gameOver
  */
 function annotated(entry, cursor = 0, gameOver = {}) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: ROWS.map((r) => r.action), cursor },
-        actions: ROWS.map((r, index) => ({
-            index,
-            side: r.action.side,
-            kind: r.action.kind,
-            before: POSITION(),
-            has_position: r.action.kind !== 'opening',
-            notation: r.notation,
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: []
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: 4, ...gameOver }],
-        next: { expects: 'checker', side: 0, position: POSITION(), crawford: false },
-        entry,
-        score: [0, 0],
-        cursor
-    };
+    return transcriptOf(ROWS, [openGame(ROWS.length, gameOver)], { cursor, entry });
 }
 
 const ENTRY = (/** @type {any} */ over) => ({ at: 0, replacing: true, side: 0, dice: [0, 0], selected: false, review: false, kind: 'checker', ...over });

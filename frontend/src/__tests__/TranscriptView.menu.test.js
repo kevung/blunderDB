@@ -12,39 +12,10 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
 import TranscriptView from '../components/TranscriptView.svelte';
-
-const POSITION = (dice = [0, 0]) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { openGame, transcriptOf } from './helpers/transcript.js';
 
 /** @param {any[]} rows */
-function annotatedOf(rows) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: rows.map((r) => r.action), cursor: 0 },
-        actions: rows.map((r, index) => ({
-            index,
-            side: r.action.side,
-            kind: r.action.kind,
-            before: POSITION(r.action.dice ?? [0, 0]),
-            has_position: r.action.kind !== 'opening',
-            notation: r.notation ?? '',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: []
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: 1, points_won: 2, crawford: false, finished: true, first: 0, last: rows.length - 1 }],
-        next: { expects: 'checker', side: 0, position: POSITION(), crawford: false },
-        score: [0, 0],
-        cursor: 0
-    };
-}
+const annotatedOf = (rows) => transcriptOf(rows, [openGame(rows.length, { winner: 1, points_won: 2, finished: true })]);
 
 const ORDINARY = annotatedOf([
     { action: { side: 0, kind: 'opening', dice: [3, 1] } },

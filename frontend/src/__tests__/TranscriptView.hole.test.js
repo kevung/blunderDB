@@ -14,15 +14,7 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
 import TranscriptView from '../components/TranscriptView.svelte';
 import { cursorStop, currentStop, cursorCommands, COMMAND } from '../services/transcriptionKeys.js';
-
-const POSITION = () => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { transcriptOf } from './helpers/transcript.js';
 
 const DOUBLE_TURN = [{ kind: 'double_turn', detail: '' }];
 
@@ -41,27 +33,12 @@ function holed(double, entry = null, cursor = 0) {
         { side: double, kind: 'checker', dice: [6, 4] }
     ];
     if (double === 0) rows.splice(2, 1); // Kévin joue deux fois : 1 puis 2
-    return {
-        document: { header: { match_length: 7 }, actions: rows, cursor },
-        actions: rows.map((a, index) => ({
-            index,
-            side: a.side,
-            kind: a.kind,
-            before: POSITION(),
-            has_position: a.kind !== 'opening',
-            notation: '',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: index > 1 && rows[index - 1].side === a.side ? DOUBLE_TURN : []
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: rows.length - 1 }],
-        next: { expects: 'checker', side: 0, position: POSITION(), crawford: false },
-        score: [0, 0],
-        cursor,
-        entry
-    };
+    const flaws = (/** @type {any} */ a, /** @type {number} */ index) => (index > 1 && rows[index - 1].side === a.side ? DOUBLE_TURN : []);
+    return transcriptOf(
+        rows.map((action, index) => ({ action, flaws: flaws(action, index) })),
+        undefined,
+        { header: { match_length: 7 }, cursor, entry }
+    );
 }
 
 const columnOf = (/** @type {any} */ cell) => [...cell.closest('tr').children].indexOf(cell.closest('td'));

@@ -8,18 +8,9 @@ import { fireEvent, render } from '@testing-library/svelte';
 import { ApplyTranscriptionGesture } from '../../../wailsjs/go/database/Database.js';
 import TranscriptionPanel from '../../components/TranscriptionPanel.svelte';
 import { transcriptionStore } from '../../stores/transcriptionStore.js';
+import { blankPosition } from './transcript.js';
 
-/** A position with no checker, the cube centred, `dice` rolled, at 7-away all. */
-export function blankPosition(/** @type {number[]} */ dice = [0, 0]) {
-    return {
-        board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-        cube: { owner: -1, value: 0 },
-        dice,
-        score: [7, 7],
-        player_on_roll: 0,
-        decision_type: 0
-    };
-}
+export { blankPosition };
 
 /**
  * A draft with nothing transcribed, as the engine renders it: everything the panel shows comes
