@@ -13,13 +13,6 @@ package cputime
 
 import "time"
 
-// Process returns the user and system time consumed so far by every thread of
-// the current process. ok is false where the platform does not expose it; a
-// caller then falls back to the wall clock.
-func Process() (spent time.Duration, ok bool) {
-	return process()
-}
-
 // Clock measures a stretch of work: processor time where the platform has it,
 // wall time otherwise.
 type Clock struct {

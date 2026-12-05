@@ -319,31 +319,6 @@ func boardKey(p *Position) string {
 	return b.String()
 }
 
-// stepUsesDie reports whether step s corresponds to moving exactly `die` pips.
-func stepUsesDie(s CheckerStep, mover, die int) bool {
-	switch {
-	case s.From == BlackBar:
-		return 25-s.To == die
-	case s.From == WhiteBar:
-		return s.To == die
-	case s.To == Off:
-		// Bear-off may be exact or overage; treat as using `die` if the pip need
-		// is <= die (overage), without checking the board allows the overage.
-		var need int
-		if mover == Black {
-			need = s.From
-		} else {
-			need = 25 - s.From
-		}
-		return die >= need
-	default:
-		if mover == Black {
-			return s.From-s.To == die
-		}
-		return s.To-s.From == die
-	}
-}
-
 // notation renders the play in the standard MOVER-RELATIVE form every
 // backgammon notation uses ("24/18", regardless of colour: 24 always names
 // the mover's own back checkers) — bar / off / * hit, collapsing identical
@@ -426,11 +401,3 @@ func pointLabel(mover, idx int) string {
 // plays the generator produced; this is the same rule for the plays it did not,
 // such as an illegal move a transcription records (ADR-0044).
 func Notation(steps []CheckerStep, mover int) string { return notation(steps, mover) }
-
-// StepUsesDie reports whether one step is a move of exactly `die` pips — a
-// bear-off counting as such whenever the die covers the distance, which is the
-// overage rule, whether or not overage is allowed on the board. A transcription
-// uses it to tell whether a play still matches its roll after the roll was
-// corrected. The larger-die rule does not: it needs the die a step actually
-// consumed, which a bear-off's geometry does not tell.
-func StepUsesDie(s CheckerStep, mover, die int) bool { return stepUsesDie(s, mover, die) }

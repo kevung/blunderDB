@@ -33,9 +33,9 @@ func CheckReaderFloor(ctx context.Context, db Execer) error {
 	return storage.CheckReaderFloor(floor)
 }
 
-// RaiseReaderFloor records storage.RaisedReaderFloor on a database open for
-// writing. It writes only when the value changes: an open with nothing to
-// raise leaves the database as it was.
+// RaiseReaderFloor raises the stored reader floor to domain.MinReaderVersion
+// on a database open for writing, never lowering it. It writes only when
+// the value changes: an open with nothing to raise leaves the database as it was.
 func RaiseReaderFloor(ctx context.Context, db Execer) error {
 	return RaiseReaderFloorTo(ctx, db, domain.MinReaderVersion)
 }

@@ -64,12 +64,6 @@ type (
 	EntrySuggestion     = service.EntrySuggestion
 )
 
-// PairLabel is the Participant's name for a pair: "A / B", in the order the pair was entered.
-func PairLabel(members []PairMember) string { return service.PairLabel(members) }
-
-// PairRating is the rating a pair enters with.
-func PairRating(members []PairMember) float64 { return service.PairRating(members) }
-
 // PageWarning reports a display page a gesture could not rewrite.
 type PageWarning = service.PageWarning
 

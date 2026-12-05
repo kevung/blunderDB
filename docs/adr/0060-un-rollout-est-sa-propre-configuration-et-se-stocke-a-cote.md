@@ -85,7 +85,7 @@ de videau, et ses intervalles sont optimistes.
    longue ; à d'autres réglages, il s'ajoute. Les coups roulés entrent dans la `Signature` (les
    `Candidates` meilleurs, ou l'ensemble des coups nommés, sans ordre) : deux rollouts de coups
    différents sont deux Configurations. Chaque écriture d'analyse (`SaveAnalysis`, le balayage
-   gammonNet de `serve`, `rollouts.SaveAnalysis`) reprend les rollouts existants, pour qu'un
+   gammonNet de `serve` par `rollouts.SaveValuedAnalysis`) reprend les rollouts existants, pour qu'un
    appelant qui les ignore ne les efface pas ; un import passe par
    `domain.MergeImportedAnalysis` : l'analyse importée ne s'écrit que si la position n'a pas
    d'analyse principale (`HasPrimary`, ADR-0013 ; un rollout seul n'en est pas une, et

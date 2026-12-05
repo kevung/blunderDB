@@ -204,14 +204,6 @@ func AnalysisMatchesMarginFilter(filter string, ana *domain.PositionAnalysis, is
 	return (!hasMin || millipoints >= mn) && (!hasMax || millipoints <= mx)
 }
 
-// PlayerName unwraps the player filter the frontend sends whole (`pl"Name"` or
-// `pl!"Name"`), as t"…" and m"…" are unwrapped where read. A bare name, as the
-// CLI and the server pass it, is returned unchanged.
-func PlayerName(filter string) string {
-	name, _ := PlayerSpec(filter)
-	return name
-}
-
 // PlayerSpec reads a player filter: the name, and whether only the decisions
 // that player took are wanted (`pl!"Name"`) rather than every decision of the
 // matches they played.

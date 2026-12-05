@@ -14,7 +14,7 @@
 // Deliberately, the string filters keep the token whole — SearchText is
 // `t"blunder"`, not `blunder`; MovePatternFilter is `m"13/11"`. That is the
 // shape the storage backends already parse (searchfilter.ParseSearchTextKeywords,
-// searchfilter.AnalysisMatchesMovePattern, searchfilter.PlayerName), and the
+// searchfilter.AnalysisMatchesMovePattern, searchfilter.PlayerSpec), and the
 // shape the frontend has always sent. Format is the exact inverse, so
 // Parse(Format(f)) == f for every filter this grammar can express.
 //
@@ -43,7 +43,6 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -760,17 +759,4 @@ var Unrepresentable = map[string]string{
 	"RestrictToPositionIDs": "an internal narrowing (search within a result set), not a user filter",
 	"ExcludePositionIDs":    "an internal narrowing (rows a caller hides), not a user filter",
 	"Sort":                  "set by the caller; a Go-only token would fork the grammar",
-}
-
-// Tokens returns every token prefix the grammar understands, sorted. Used by
-// the CLI's --query help and by the parity test.
-func Tokens() []string {
-	out := make([]string, 0, len(FieldTokens))
-	for _, tok := range FieldTokens {
-		if tok != "" {
-			out = append(out, tok)
-		}
-	}
-	sort.Strings(out)
-	return out
 }

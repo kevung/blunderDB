@@ -31,9 +31,6 @@ type CapPlan struct {
 	Decks       map[int64]bool
 }
 
-// Empty reports whether the plan leaves nothing out.
-func (p CapPlan) Empty() bool { return len(p.Positions) == 0 }
-
 // PlanCap decides what an import capped at max positions leaves out:
 //
 //  1. the source positions past the first max, in ascending source id;

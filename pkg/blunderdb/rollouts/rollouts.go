@@ -49,13 +49,6 @@ func Store(ctx context.Context, st storage.Storage, scope string, positionID int
 	}, nil)
 }
 
-// SaveAnalysis writes a over positionID's analysis and keeps the rollouts
-// stored there: they are analyses of their own, which a caller writing an
-// Evaluation knows nothing of (ADR-0060).
-func SaveAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis) error {
-	return update(ctx, st, scope, positionID, replaceKeepingRollouts(a), nil)
-}
-
 // SaveValuedAnalysis writes a gammonNet verdict valued with the match equity
 // table metID (0: the built-in one) by gammonnet.SupersedeEntries, the rule
 // the CLI and the GUI write by: gammonNet's earlier entries go, the rest of
@@ -74,14 +67,6 @@ func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, p
 	}, func(tx storage.Tx) error {
 		return tx.MatchEquityTables().TagAnalyses(ctx, scope, metID, []int64{positionID})
 	})
-}
-
-func replaceKeepingRollouts(a *domain.PositionAnalysis) func(*domain.PositionAnalysis) {
-	return func(existing *domain.PositionAnalysis) {
-		rollouts := domain.MergeRollouts(existing.Rollouts, a.Rollouts)
-		*existing = *a
-		existing.Rollouts = rollouts
-	}
 }
 
 // update reads positionID's analysis, an empty one when it has none, lets

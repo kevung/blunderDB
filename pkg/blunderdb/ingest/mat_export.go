@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"strings"
 	"unicode"
 
@@ -81,16 +80,6 @@ func firstGamePostCrawford(ctx context.Context, s storage.Storage, scope string,
 		return false, err
 	}
 	return pos.Score[0] == domain.PostCrawford || pos.Score[1] == domain.PostCrawford, nil
-}
-
-// ExportMatchMAT reads a stored match and writes its .mat transcript to w.
-func ExportMatchMAT(ctx context.Context, s storage.Storage, scope string, matchID int64, w io.Writer) error {
-	m, games, moves, err := ReadMatchForMAT(ctx, s, scope, matchID)
-	if err != nil {
-		return err
-	}
-	_, err = io.WriteString(w, RenderMAT(m, games, moves))
-	return err
 }
 
 // SuggestMATFilename builds a filesystem-friendly default name for a match's

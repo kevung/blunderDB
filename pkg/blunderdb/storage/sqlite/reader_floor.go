@@ -14,9 +14,9 @@ func CheckReaderFloor(ctx context.Context, db *sql.DB) error {
 	return sqlshared.CheckReaderFloor(ctx, binder{db: db}.shared())
 }
 
-// RaiseReaderFloor records storage.RaisedReaderFloor on a database open for
-// writing. It writes only when the value changes: an open with nothing to
-// raise leaves the file as it was.
+// RaiseReaderFloor raises the stored reader floor to domain.MinReaderVersion
+// on a database open for writing, never lowering it. It writes only when
+// the value changes: an open with nothing to raise leaves the file as it was.
 func RaiseReaderFloor(ctx context.Context, db *sql.DB) error {
 	return sqlshared.RaiseReaderFloor(ctx, binder{db: db}.shared())
 }
