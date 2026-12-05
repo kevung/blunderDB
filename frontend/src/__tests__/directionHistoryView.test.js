@@ -1,11 +1,8 @@
 /**
- * « Corriger » dans l'Historique de la direction (#436, D5.3).
- *
- * Le bouton ne faisait que basculer sur la page Direction : le match étant fini, il n'était
- * plus sur la grille, et aucune fiche ne s'ouvrait. Corriger un résultat ancien n'avait aucun
- * chemin. Il ouvre désormais, sur la ligne choisie, le même panneau que la dernière décision.
+ * L'Historique de la direction. « Corriger » ouvre, sur la ligne choisie, le même panneau que la
+ * dernière décision. Le moteur encode les scores avec `omitempty` : un côté absent est un zéro
+ * omis, et les deux absents disent qu'aucun score n'a été saisi (« 0–0 » serait faux).
  */
-
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
@@ -56,5 +53,52 @@ describe("corriger un résultat depuis l'historique", () => {
         expect(container.querySelector('.correct')).not.toBeNull();
         await fireEvent.click(button);
         expect(container.querySelector('.correct')).toBeNull();
+    });
+});
+
+/** @param {Record<string, any>} fields */
+function renderResult(fields) {
+    const entries = [historyEntryOf({ kind: 'result', a: 'pa', b: 'pb', aName: 'Alice', bName: 'Bob', winner: 'pa', winnerName: 'Alice', matchId: 'M1', ...fields })];
+    return render(HistoryView, { props: { entries } }).container.textContent || '';
+}
+
+describe("le résultat d'un match dans l'historique", () => {
+    test('la ligne nomme les deux joueurs, le perdant que le vainqueur soit A ou B', () => {
+        expect(renderResult({})).toContain('Bob');
+        const text = renderResult({ winner: 'pb', winnerName: 'Bob' });
+        expect(text).toContain('Bob wins against Alice');
+        expect(renderResult({ forfeit: true })).toContain('against Bob');
+        expect(renderResult({ kind: 'result_corrected' })).toContain('against Bob');
+    });
+
+    test('un côté absent est un zéro omis : 7–0', () => {
+        const text = renderResult({ scoreA: 7 });
+        expect(text).not.toContain('undefined');
+        expect(text).toContain('7–0');
+    });
+
+    test("l'autre côté absent aussi : 0–7", () => {
+        const text = renderResult({ scoreB: 7 });
+        expect(text).not.toContain('undefined');
+        expect(text).toContain('0–7');
+    });
+
+    test('sans aucun score saisi, la ligne nomme le vainqueur sans inventer de score', () => {
+        const text = renderResult({});
+        expect(text).toContain('Alice');
+        expect(text).not.toContain('undefined');
+        expect(text).not.toContain('0–0');
+    });
+
+    test('un score complet reste tel quel', () => {
+        const text = renderResult({ scoreA: 7, scoreB: 5 });
+        expect(text).toContain('7–5');
+    });
+
+    test('un forfait garde sa phrase, sans score', () => {
+        const text = renderResult({ forfeit: true });
+        expect(text).toContain('Alice');
+        expect(text).not.toContain('undefined');
+        expect(text).not.toContain('–0');
     });
 });

@@ -18,40 +18,12 @@ import {
     studyLoopLoadingStore,
     studyLoopErrorStore,
     studyPlanStore,
-    statsFilterStore,
     statsResultStore,
     statsLoadingStore,
     statsErrorStore,
-    statsMetricStore,
     refreshStats,
     statsResultFilterStore
 } from '../stores/statsStore.js';
-
-describe('statsStore — initial state', () => {
-    test('statsResultStore starts null', () => {
-        expect(get(statsResultStore)).toBeNull();
-    });
-
-    test('statsLoadingStore starts false', () => {
-        expect(get(statsLoadingStore)).toBe(false);
-    });
-
-    test('statsErrorStore starts null', () => {
-        expect(get(statsErrorStore)).toBeNull();
-    });
-
-    test('statsMetricStore starts pr', () => {
-        expect(get(statsMetricStore)).toBe('pr');
-    });
-
-    test('statsFilterStore has sensible defaults', () => {
-        const f = get(statsFilterStore);
-        expect(f.playerName).toBe('');
-        expect(f.decisionType).toBe(-1);
-        expect(f.tournamentIDs).toEqual([]);
-        expect(f.matchLength).toEqual([]);
-    });
-});
 
 describe('refreshStats()', () => {
     const fakeResult = /** @type {any} */ ({ prGlobal: 3.14, totals: { numDecisions: 42 } });

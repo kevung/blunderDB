@@ -1,20 +1,9 @@
 /**
- * StatsProgressionTab.render.test.js
- *
- * StatsProgressionTab.test.js (D.13, #214) never rendered
- * `StatsProgressionTab.svelte` — its "dataset construction"/"empty state"/
- * "single tournament fallback" describe blocks reimplemented the component's
- * own helpers as local copies (`buildTourDatasets`, `truncateLabel`, …) and
- * asserted against those copies, and its "drill-down" blocks called
- * `positionLoader.js` directly, already covered by `positionLoader.test.js`.
- * None of that ever touched the real file, which is why it showed 0%
- * coverage. The genuinely independent parts (gradeBands.js) moved to
- * `gradeBands.test.js`; this file renders the actual component (chart.js
- * mocked out, the same way `StatsErrorsTab.render.test.js` does) so the real
- * template and its click/drill-down wiring are what gets exercised.
+ * The real StatsProgressionTab (chart.js mocked out): its datasets, its click and drill-down
+ * wiring, and the progression goal (read at mount, drawn as a target line, a refused save shown).
  */
 
-import { describe, test, expect, vi, afterEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent } from '@testing-library/svelte';
 
 /** @type {any} */
@@ -41,12 +30,21 @@ vi.mock('../services/positionLoader.js', () => ({
     openMatchInPanel: vi.fn()
 }));
 
+const db = vi.hoisted(() => ({
+    LoadGoal: vi.fn(),
+    SaveGoal: vi.fn(),
+    ClearGoal: vi.fn()
+}));
+vi.mock('../../wailsjs/go/database/Database.js', () => db);
+
 import StatsProgressionTab from '../components/stats/StatsProgressionTab.svelte';
 import { loadPositionsFromTournament, openTournamentInPanel, openMatchInPanel } from '../services/positionLoader.js';
 import { partial } from './helpers/partial.js';
 
 /** @typedef {import('../stores/statsStore.js').StatsResult} statsResult_T */
 const statsResult = /** @type {(v: import('./helpers/partial.js').DeepPartial<statsResult_T>) => statsResult_T} */ (partial);
+
+beforeEach(() => db.LoadGoal.mockResolvedValue(null));
 
 afterEach(() => {
     cleanup();
@@ -206,5 +204,47 @@ describe('StatsProgressionTab — grade legend', () => {
         const pills = document.querySelectorAll('.grade-pill');
         expect(pills).toHaveLength(6);
         expect(pills[0].textContent).toContain('World Class');
+    });
+});
+
+const GOAL_RESULT = /** @type {any} */ (
+    partial({
+        PerTournament: [],
+        PerMatch: [
+            { ID: 10, Date: '2025-01-15T12:00:00Z', PR: 3.2, MWC: 0.019, NumDecisions: 40 },
+            { ID: 11, Date: '2025-02-20T15:30:00Z', PR: 5.0, MWC: 0.031, NumDecisions: 28 }
+        ]
+    })
+);
+
+describe('StatsProgressionTab — objectif', () => {
+    test("relit l'objectif enregistré et trace la ligne de cible", async () => {
+        db.LoadGoal.mockResolvedValue({ target: 4, weeks: 8, setAt: '2025-01-01' });
+        render(StatsProgressionTab, { props: { result: GOAL_RESULT, metric: 'pr' } });
+
+        await waitFor(() => lastScatterConfig?.data.datasets.length === 2);
+        const line = lastScatterConfig.data.datasets[1];
+        expect(line.data.map((/** @type {any} */ p) => p.y)).toEqual([4, 4]);
+        expect(line.showLine).toBe(true);
+    });
+
+    test('sans objectif, pas de ligne de cible', async () => {
+        db.LoadGoal.mockResolvedValue(null);
+        render(StatsProgressionTab, { props: { result: GOAL_RESULT, metric: 'pr' } });
+        await waitFor(() => lastScatterConfig);
+        expect(lastScatterConfig.data.datasets).toHaveLength(1);
+    });
+
+    test("un enregistrement refusé affiche l'erreur et laisse le formulaire ouvert", async () => {
+        db.LoadGoal.mockResolvedValue(null);
+        db.SaveGoal.mockRejectedValue(new Error('boom'));
+        render(StatsProgressionTab, { props: { result: GOAL_RESULT, metric: 'pr' } });
+
+        await fireEvent.click(await screen.findByText(/set a goal/i));
+        await fireEvent.click(screen.getByText('Apply'));
+
+        const alert = await screen.findByRole('alert');
+        expect(alert.textContent).toContain('boom');
+        expect(screen.getByLabelText(/weeks/i)).toBeTruthy();
     });
 });

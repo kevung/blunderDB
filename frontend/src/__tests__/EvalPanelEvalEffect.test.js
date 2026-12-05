@@ -5,7 +5,7 @@
  * evalMoves/evalCubeAnalysis, which the same effect writes. Reading a $state
  * an effect just wrote is the fcde0243 class of bug
  * (effect_update_depth_exceeded, StatsFilterBar.svelte): once Svelte gives
- * up, nothing on the page updates again. See StatsFilterBarNoDb.test.js for
+ * up, nothing on the page updates again. See StatsFilterBar.test.js for
  * the precedent this test follows.
  */
 
@@ -54,7 +54,7 @@ describe('EvalPanel eval-escalation effect', () => {
         positionStore.set(emptyPosition());
         svelteErrors = [];
         // effect_update_depth_exceeded reaches console.error inside Svelte's
-        // flush, not the test body — same technique as StatsFilterBarNoDb.
+        // flush, not the test body — same technique as StatsFilterBar.test.js.
         const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
             svelteErrors.push(args.map(String).join(' '));
         });

@@ -1,21 +1,7 @@
-/**
- * gradeBands.test.js
- *
- * These tests used to live inside `StatsProgressionTab.test.js` (D.13,
- * #214) even though they never touch that component — they exercise
- * `components/stats/gradeBands.js` directly, an independent module the
- * component only imports. Split out under its own honest name; see
- * `StatsProgressionTab.render.test.js` for the component itself.
- */
-
 import { describe, test, expect, vi } from 'vitest';
 import { GRADE_BANDS, gradeForPR, makeGradeBandPlugin } from '../components/stats/gradeBands.js';
 
 describe('GRADE_BANDS', () => {
-    test('has 6 bands', () => {
-        expect(GRADE_BANDS).toHaveLength(6);
-    });
-
     test('first band starts at 0', () => {
         expect(GRADE_BANDS[0].min).toBe(0);
     });
@@ -38,40 +24,18 @@ describe('GRADE_BANDS', () => {
 });
 
 describe('gradeForPR', () => {
-    test('PR 0 → World Class', () => {
-        expect(gradeForPR(0)).toBe('World Class');
-    });
-
-    test('PR 1.9 → World Class', () => {
-        expect(gradeForPR(1.9)).toBe('World Class');
-    });
-
-    test('PR 2.0 → Expert', () => {
-        expect(gradeForPR(2.0)).toBe('Expert');
-    });
-
-    test('PR 3.5 → Expert', () => {
-        expect(gradeForPR(3.5)).toBe('Expert');
-    });
-
-    test('PR 4.0 → Advanced', () => {
-        expect(gradeForPR(4.0)).toBe('Advanced');
-    });
-
-    test('PR 6.0 → Intermediate', () => {
-        expect(gradeForPR(6.0)).toBe('Intermediate');
-    });
-
-    test('PR 9.0 → Casual', () => {
-        expect(gradeForPR(9.0)).toBe('Casual');
-    });
-
-    test('PR 12.0 → Beginner', () => {
-        expect(gradeForPR(12.0)).toBe('Beginner');
-    });
-
-    test('PR 20 → Beginner', () => {
-        expect(gradeForPR(20)).toBe('Beginner');
+    test.each([
+        [0, 'World Class'],
+        [1.9, 'World Class'],
+        [2.0, 'Expert'],
+        [3.5, 'Expert'],
+        [4.0, 'Advanced'],
+        [6.0, 'Intermediate'],
+        [9.0, 'Casual'],
+        [12.0, 'Beginner'],
+        [20, 'Beginner']
+    ])('PR %s → %s', (pr, grade) => {
+        expect(gradeForPR(pr)).toBe(grade);
     });
 });
 

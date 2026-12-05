@@ -2,6 +2,8 @@
  * DirectionView.svelte, vue montée en entier : chaque geste du directeur (file, appariement
  * manuel, saisie de résultat, table, annulation, inscription, retrait, clôture, remarque) appelle
  * le bon binding avec les bons arguments, et ce qui s'affiche suit la vue que le service rend.
+ * L'onglet d'une Direction se choisit pour son tournoi : celui où elle fut laissée, sinon celui
+ * de son état — jamais celui d'un autre tournoi, et il survit à un rechargement.
  */
 import { must } from './helpers/must.js';
 import { test, expect, vi, afterEach, beforeEach, describe } from 'vitest';
@@ -17,9 +19,9 @@ vi.mock('../../wailsjs/go/database/Database.js', async (importOriginal) => {
 
 import * as DB from '../../wailsjs/go/database/Database.js';
 import DirectionView from '../components/direction/DirectionView.svelte';
-import { directionStore, openDirectionIdStore } from '../stores/directionStore.js';
+import { directionStore, openDirectionIdStore, restoreDirection, closeDirection, forgetDirection, directionSessionState } from '../stores/directionStore.js';
 import { resolveConfirm } from '../services/confirmService.js';
-import { statusBarTextStore } from '../stores/uiStore.js';
+import { statusBarTextStore, activeTabStore } from '../stores/uiStore.js';
 import { t } from '../i18n';
 import { HoldLibrary } from '../stores/libraryHold.js';
 
@@ -57,12 +59,14 @@ const status = () => /** @type {any} */ (get(statusBarTextStore));
 const byText = (/** @type {Element} */ root, /** @type {string} */ label) => /** @type {HTMLElement} */ (must([...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)));
 
 beforeEach(() => {
+    forgetDirection();
     statusBarTextStore.set('');
     for (const f of Object.values(DB)) vi.mocked(f).mockReset().mockResolvedValue(null);
 });
 afterEach(() => {
     cleanup();
     resolveConfirm(false);
+    closeDirection();
     directionStore.set(null);
     openDirectionIdStore.set(null);
 });
@@ -295,6 +299,7 @@ describe('classement et historique', () => {
         await mount({ ...base, running: [{ matchId: 'm1' }] });
         await goTab('standings');
         await fireEvent.click(screen.getByTestId('direction-standings-close'));
+        expect(screen.getByTestId('direction-standings-confirm').textContent).toContain('1');
         await fireEvent.click(screen.getByTestId('direction-standings-confirm-cancel'));
         await flush();
         expect(DB.CloseDirection).not.toHaveBeenCalled();
@@ -312,5 +317,100 @@ describe('classement et historique', () => {
         await fireEvent.submit(form);
         await flush();
         expect(DB.AddDirectionNote).toHaveBeenCalledWith(1, 'pause café');
+    });
+});
+
+describe('suppression', () => {
+    test('supprimer la direction se confirme ; refuser ne supprime rien', async () => {
+        openDirectionIdStore.set(1);
+        render(DirectionView);
+        directionStore.set(/** @type {any} */ ({ tournamentId: 1, state: 'running', config: { phases: [], tables: { count: 0 } }, proposals: [], running: [], warnings: [] }));
+        await tick();
+        await fireEvent.click(screen.getByTestId('direction-tab-settings'));
+        const del = /** @type {HTMLElement} */ (document.querySelector('.actions button.danger'));
+        expect(del).not.toBeNull();
+
+        await fireEvent.click(del);
+        await answerConfirm(false);
+        expect(DB.DeleteDirection).not.toHaveBeenCalled();
+
+        await fireEvent.click(del);
+        await answerConfirm(true);
+        await vi.waitFor(() => expect(DB.DeleteDirection).toHaveBeenCalledWith(1));
+    });
+});
+
+describe('l’onglet', () => {
+    test('un tournoi en cours, chargé après le montage, ouvre l’onglet Direction', async () => {
+        openDirectionIdStore.set(1);
+        directionStore.set(null);
+        render(DirectionView);
+        await tick();
+
+        directionStore.set(/** @type {any} */ ({ tournamentId: 1, state: 'running', config: { phases: [], tables: { count: 0 } }, proposals: [], running: [], warnings: [] }));
+        await tick();
+
+        expect(screen.getByTestId('direction-tab-direction').classList.contains('active')).toBe(true);
+    });
+
+    const viewOf = (/** @type {number} */ id, /** @type {string} */ state) =>
+        /** @type {any} */ ({ tournamentId: id, state, config: { phases: [], tables: { count: 0 } }, proposals: [], running: [], warnings: [] });
+    const active = () => document.querySelector('[data-testid^="direction-tab-"].active')?.getAttribute('data-testid');
+
+    test('une autre Direction ouverte sans fermer la première ne reprend pas son onglet', async () => {
+        openDirectionIdStore.set(1);
+        directionStore.set(viewOf(1, 'draft'));
+        render(DirectionView);
+        await tick();
+        screen.getByTestId('direction-tab-standings').click();
+        await tick();
+        expect(active()).toBe('direction-tab-standings');
+
+        openDirectionIdStore.set(2);
+        directionStore.set(viewOf(2, 'draft'));
+        await tick();
+        await tick();
+        expect(active()).toBe('direction-tab-players');
+    });
+
+    test('rouverte après démontage, une Direction retrouve son onglet', async () => {
+        openDirectionIdStore.set(1);
+        directionStore.set(viewOf(1, 'running'));
+        const first = render(DirectionView);
+        await tick();
+        screen.getByTestId('direction-tab-standings').click();
+        await tick();
+        first.unmount();
+
+        render(DirectionView);
+        await tick();
+        await tick();
+        expect(active()).toBe('direction-tab-standings');
+    });
+
+    test('après un rechargement, la dernière Direction se rouvre', async () => {
+        vi.mocked(DB.ListDirections).mockResolvedValue(/** @type {any} */ ([{ tournamentId: 7 }]));
+        activeTabStore.set('matches');
+
+        await restoreDirection({ openId: 7, tabs: { 7: 'standings' } });
+
+        expect(get(openDirectionIdStore)).toBe(7);
+        expect(get(activeTabStore)).toBe('tournaments');
+        expect(directionSessionState().tabs[7]).toBe('standings');
+    });
+
+    test('une Direction fermée ne se rouvre pas, ni celle dont le tournoi a disparu', async () => {
+        vi.mocked(DB.ListDirections).mockResolvedValue(/** @type {any} */ ([{ tournamentId: 7 }]));
+        await restoreDirection({ openId: null, tabs: {} });
+        expect(get(openDirectionIdStore)).toBeNull();
+        await restoreDirection({ openId: 9, tabs: {} });
+        expect(get(openDirectionIdStore)).toBeNull();
+    });
+
+    test('changer de base oublie la Direction et sa mémoire', async () => {
+        openDirectionIdStore.set(1);
+        forgetDirection();
+        expect(get(openDirectionIdStore)).toBeNull();
+        expect(directionSessionState()).toEqual({ openId: null, tabs: {} });
     });
 });

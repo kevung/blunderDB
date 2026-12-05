@@ -11,7 +11,7 @@ import { openLibraryMock } from './helpers/fixtures.js';
 import { installDirectionEngine } from './helpers/directionEngine.js';
 
 // Dock à sa hauteur par défaut : sans elle, le mock rend null et le dock prend une hauteur
-// automatique qui écrase la page Direction (voir direction-hall-768.spec.js).
+// automatique qui écrase la page Direction (voir direction-hall.spec.js).
 const DOCK = { GetPanelPosition: 'bottom' };
 
 const ROOM = {

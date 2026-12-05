@@ -26,6 +26,10 @@ describe('directionDrag', () => {
         expect(dropAction({ matchId: 'm1', table: 1 }, { matchId: 'm2', table: 2 })).toEqual({ kind: 'swap', matchId: 'm1', table: 2, from: 1, to: 2 });
     });
 
+    it("un match sans table sur une table occupée n'est pas un échange « Table 0 ↔ N »", () => {
+        expect(dropAction(/** @type {any} */ ({ matchId: 'm1', table: 0, noTable: true }), { matchId: 'm2', table: 7 })).toEqual({ kind: 'move', matchId: 'm1', table: 7 });
+    });
+
     it("déposé sur lui-même, ou hors d'une case, rien ne se passe", () => {
         expect(dropAction({ matchId: 'm1', table: 1 }, { matchId: 'm1', table: 1 })).toEqual({ kind: 'none' });
         expect(dropAction({ matchId: 'm1', table: 1 }, null)).toEqual({ kind: 'none' });
