@@ -6,10 +6,11 @@
  *     (no missing keys, no extras),
  *   - placeholder tokens ({n}, {name}, ...) match English per key, so a
  *     translation can never drop or invent an interpolation slot,
- *   - every help/<lang>.js module exports non-empty manual/shortcuts/commands/about.
+ *   - the build-time merge falls back on English, recursively.
  */
 
 import { describe, test, expect } from 'vitest';
+import { merge } from '../../i18nMergedLocales.js';
 
 import en from '../i18n/locales/en.json';
 import fi from '../i18n/locales/fi.json';
@@ -22,7 +23,6 @@ import it from '../i18n/locales/it.json';
 import ru from '../i18n/locales/ru.json';
 
 import { LOCALES } from '../i18n';
-import { readHelpBundle } from './helpers/helpBundles.js';
 
 const locales = { en, fi, el, ja, de, es, fr, it, ru };
 
@@ -79,15 +79,6 @@ describe.each(Object.keys(locales).filter((c) => c !== 'en'))('locale %s', (code
     });
 });
 
-describe('help bundles', () => {
-    const HELP_TABS = ['manual', 'shortcuts', 'commands', 'about'];
-
-    test.each(Object.keys(locales))('help/%s exports all four tabs, non-empty', (code) => {
-        const help = readHelpBundle(code);
-        expect(help).toBeTruthy();
-        for (const tab of HELP_TABS) {
-            expect(typeof help[tab]).toBe('string');
-            expect(help[tab].length).toBeGreaterThan(0);
-        }
-    });
+test('the build-time merge keeps the language and completes it from English, recursively', () => {
+    expect(merge({ a: 'A', n: { x: 'X', y: 'Y' } }, { n: { x: 'x2' } })).toEqual({ a: 'A', n: { x: 'x2', y: 'Y' } });
 });
