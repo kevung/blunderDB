@@ -97,7 +97,7 @@
         onclick={handleClick}
         use:trapFocus
     >
-        <div class="modal-scroll" class:fill={size === 'tall'}>
+        <div class="modal-scroll" class:fill={size === 'tall' || size === 'frame'}>
             <div class="modal-box size-{size} align-{align}" bind:this={box}>
                 {#if title}
                     <h2 class="modal-title" class:compact={compactTitle} id={titleId}>{@render title()}</h2>
@@ -207,11 +207,13 @@
     }
 
     /* A work surface that takes the whole window: the content lays itself out in the height
-       left, so the overlay never scrolls (the document import's sheet). */
+       left, so the overlay never scrolls (the document import's sheet). Its height is the
+       overlay's, through a percentage: viewport units minus the padding do not survive the
+       --ui-scale zoom in WebKitGTK. */
     .size-frame {
         width: calc(96vw / var(--ui-scale, 1));
         max-width: calc(100% - 40px);
-        height: calc((100vh - 40px) / var(--ui-scale, 1));
+        height: 100%;
     }
 
     .size-auto {

@@ -455,6 +455,9 @@
     function selectAll() {
         setSheetSelection(shown.map((e) => e.rank));
     }
+    // Several entries selected: the mass bar stands in for the one-entry editing rows, and the
+    // boards keep the height.
+    const manySelected = $derived(!grid && s.selection.length > 1);
     const allSelected = $derived(shown.length > 1 && s.selection.length === shown.length && shown.every((e) => selected.has(e.rank)));
     function toggleAll() {
         if (allSelected) setSheetSelection([]);
@@ -720,6 +723,7 @@
                     >
                 {/each}
             {/if}
+            {@render toolbarEnd?.()}
         </div>
         <div class="sheet-nav">
             <button type="button" class="sheet-filter" aria-pressed={allSelected} data-testid="document-sheet-select-all" disabled={!!grid || view !== 'one' || shown.length < 2} onclick={toggleAll}
@@ -753,7 +757,6 @@
                     onclick={openSample}>{$t('documentImport.sheet.sampleShort')} <kbd>S</kbd></button
                 >
             {/if}
-            {@render toolbarEnd?.()}
         </div>
     </div>
     <div class="sheet-body">
@@ -906,31 +909,33 @@
                     {/each}
                 </div>
             {:else if entry}
-                <div class="sheet-typing" class:pending={keys.mode !== 'dice' || keys.typed} data-testid="document-sheet-typing" aria-live="polite">
-                    <span class="sheet-typing-mode" data-testid="document-sheet-typing-mode">{$t(MODE_LABEL[keys.mode])}{keys.typed ? ` · ${keys.typed}_` : ''}</span>
-                    {#if keys.mode === 'score'}
-                        <span><kbd>1</kbd>…<kbd>9</kbd> <kbd>1</kbd>…<kbd>9</kbd> {$t('documentImport.sheet.keys.score')}</span>
-                    {:else if keys.mode === 'page'}
-                        <span><kbd>↵</kbd> {$t('documentImport.sheet.keys.page', { page: keys.typed || entry.page })}</span>
-                    {:else}
-                        <span><kbd>1</kbd>…<kbd>6</kbd> {$t('documentImport.sheet.keys.dice')}</span>
-                        <span
-                            ><kbd>↵</kbd>
-                            {caption?.dice ? $t('documentImport.sheet.keys.acceptCaption', { dice: `${caption.dice[0]}-${caption.dice[1]}` }) : $t('documentImport.sheet.keys.accept')}</span
-                        >
-                        {#if lastFix}
-                            <span data-testid="document-sheet-typing-redo"><kbd>.</kbd> {$t('documentImport.sheet.keys.redo', { fix: fixLabel(lastFix) })}</span>
+                {#if !manySelected}
+                    <div class="sheet-typing" class:pending={keys.mode !== 'dice' || keys.typed} data-testid="document-sheet-typing" aria-live="polite">
+                        <span class="sheet-typing-mode" data-testid="document-sheet-typing-mode">{$t(MODE_LABEL[keys.mode])}{keys.typed ? ` · ${keys.typed}_` : ''}</span>
+                        {#if keys.mode === 'score'}
+                            <span><kbd>1</kbd>…<kbd>9</kbd> <kbd>1</kbd>…<kbd>9</kbd> {$t('documentImport.sheet.keys.score')}</span>
+                        {:else if keys.mode === 'page'}
+                            <span><kbd>↵</kbd> {$t('documentImport.sheet.keys.page', { page: keys.typed || entry.page })}</span>
+                        {:else}
+                            <span><kbd>1</kbd>…<kbd>6</kbd> {$t('documentImport.sheet.keys.dice')}</span>
+                            <span
+                                ><kbd>↵</kbd>
+                                {caption?.dice ? $t('documentImport.sheet.keys.acceptCaption', { dice: `${caption.dice[0]}-${caption.dice[1]}` }) : $t('documentImport.sheet.keys.accept')}</span
+                            >
+                            {#if lastFix}
+                                <span data-testid="document-sheet-typing-redo"><kbd>.</kbd> {$t('documentImport.sheet.keys.redo', { fix: fixLabel(lastFix) })}</span>
+                            {/if}
+                            <span class="sheet-muted"><kbd>T</kbd> <kbd>C</kbd> <kbd>M</kbd> <kbd>P</kbd></span>
                         {/if}
-                        <span class="sheet-muted"><kbd>T</kbd> <kbd>C</kbd> <kbd>M</kbd> <kbd>P</kbd></span>
-                    {/if}
-                    <span class="sheet-grow"></span>
-                    {#if queue.entries.length > 0}
-                        <span class="sheet-muted" data-testid="document-sheet-queue"
-                            >{$t('documentImport.sheet.keys.queue')}
-                            {queue.groups.map(([c, n]) => `${fieldLabel(c)} ${n}`).join(' → ')}{queueAt >= 0 ? ` · ${queueAt + 1} / ${queue.entries.length}` : ''}</span
-                        >
-                    {/if}
-                </div>
+                        <span class="sheet-grow"></span>
+                        {#if queue.entries.length > 0}
+                            <span class="sheet-muted" data-testid="document-sheet-queue"
+                                >{$t('documentImport.sheet.keys.queue')}
+                                {queue.groups.map(([c, n]) => `${fieldLabel(c)} ${n}`).join(' → ')}{queueAt >= 0 ? ` · ${queueAt + 1} / ${queue.entries.length}` : ''}</span
+                            >
+                        {/if}
+                    </div>
+                {/if}
                 <div class="sheet-boards">
                     <figure class="sheet-origin">
                         <figcaption>{$t('documentImport.sheet.inBook')}</figcaption>
@@ -954,47 +959,49 @@
                         </div>
                     </figure>
                 </div>
-                <div class="sheet-bar sheet-fields" data-testid="document-sheet-state">
-                    <span class="sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</span>
-                    {#if replayedFrom(entry)}
-                        {@const from = replayedFrom(entry)}
-                        <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}
-                            >↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}</button
+                {#if !manySelected}
+                    <div class="sheet-bar sheet-fields" data-testid="document-sheet-state">
+                        <span class="sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</span>
+                        {#if replayedFrom(entry)}
+                            {@const from = replayedFrom(entry)}
+                            <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}
+                                >↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}</button
+                            >
+                        {/if}
+                        <DocumentContextFields
+                            patch={draftPatch}
+                            doubts={toTreat(entry) ? doubtsOf(entry) : []}
+                            reasons={entry.reasons ?? {}}
+                            testid="document-sheet-fields"
+                            disabled={busy}
+                            onchange={fieldsEdited}
+                        />
+                        {#if totals}
+                            <span class="sheet-totals" class:ok={totals[0] === 15 && totals[1] === 15} data-testid="document-sheet-totals"
+                                >{$t('documentImport.sheet.checkers', { a: totals[0], b: totals[1] })}{totals[0] === 15 && totals[1] === 15 ? ' ✓' : ''}</span
+                            >
+                        {/if}
+                        {#each doubtsOf(entry).filter((f) => !['dice', 'cube', 'turn', 'score'].includes(f)) as f (f)}
+                            <mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>
+                        {/each}
+                    </div>
+                    <div class="sheet-bar">
+                        <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy} onclick={validate}>
+                            {entry.verified && !dirty ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.validate')} <kbd>V</kbd>
+                        </button>
+                        <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
+                            >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
                         >
-                    {/if}
-                    <DocumentContextFields
-                        patch={draftPatch}
-                        doubts={toTreat(entry) ? doubtsOf(entry) : []}
-                        reasons={entry.reasons ?? {}}
-                        testid="document-sheet-fields"
-                        disabled={busy}
-                        onchange={fieldsEdited}
-                    />
-                    {#if totals}
-                        <span class="sheet-totals" class:ok={totals[0] === 15 && totals[1] === 15} data-testid="document-sheet-totals"
-                            >{$t('documentImport.sheet.checkers', { a: totals[0], b: totals[1] })}{totals[0] === 15 && totals[1] === 15 ? ' ✓' : ''}</span
+                        <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}
+                            >{$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd></button
                         >
-                    {/if}
-                    {#each doubtsOf(entry).filter((f) => !['dice', 'cube', 'turn', 'score'].includes(f)) as f (f)}
-                        <mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>
-                    {/each}
-                </div>
-                <div class="sheet-bar">
-                    <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy} onclick={validate}>
-                        {entry.verified && !dirty ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.validate')} <kbd>V</kbd>
-                    </button>
-                    <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
-                        >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
-                    >
-                    <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}
-                        >{$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd></button
-                    >
-                    <span class="sheet-grow"></span>
-                    <label title={$t('documentImport.sheet.advanceAfter')}>
-                        <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
-                        {$t('documentImport.sheet.advanceShort')}
-                    </label>
-                </div>
+                        <span class="sheet-grow"></span>
+                        <label title={$t('documentImport.sheet.advanceAfter')}>
+                            <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
+                            {$t('documentImport.sheet.advanceShort')}
+                        </label>
+                    </div>
+                {/if}
             {/if}
         </div>
     </div>
@@ -1227,6 +1234,9 @@
     .sheet-read.dirty .sheet-editor :global(.surface) {
         outline-color: var(--color-primary);
     }
+    .sheet-mass :global(select) {
+        max-width: 6.5em;
+    }
     .sheet-fields :global(select) {
         max-width: 9em;
     }
@@ -1275,6 +1285,7 @@
         border-color: var(--color-text);
     }
     .sheet-mass {
+        gap: var(--space-1) var(--space-2);
         padding: var(--space-1) var(--space-2);
         border-radius: 6px;
         background: var(--color-surface-alt);

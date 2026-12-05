@@ -56,6 +56,10 @@ test('la barre de masse corrige les dés de la sélection et la valide ; Ctrl+A 
     await page.getByTestId('document-sheet').focus();
     await page.keyboard.press('Control+a');
     await expect(page.getByTestId('document-sheet-selection')).toContainText('15');
+    // The mass bar stands in for the one-entry rows; the boards stay in view.
+    await expect(page.getByTestId('document-sheet-state')).toHaveCount(0);
+    await expect(page.getByTestId('document-sheet-typing')).toHaveCount(0);
+    await expect(page.getByTestId('position-editor-surface')).toBeInViewport();
     // La barre de masse : des dés posés sur les quinze, validées en une écriture.
     await page.getByTestId('document-sheet-mass-fields-die1').selectOption('6');
     await page.getByTestId('document-sheet-mass-fields-die2').selectOption('3');
