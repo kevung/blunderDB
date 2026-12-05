@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:12+0100\n"
+"POT-Creation-Date: 2026-12-05 01:10+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2565,8 +2565,10 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse ou le dernier rejeu."
-msgstr "Undo the last mass action or the last replay."
+msgid ""
+"Annuler la dernière action de masse (verdicts ou contexte posé) ou le "
+"dernier rejeu."
+msgstr "Undo the last mass action (verdicts or context set) or the last replay."
 
 #: ../../source/raccourcis.rst:1
 msgid ""

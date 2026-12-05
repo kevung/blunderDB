@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:12+0100\n"
+"POT-Creation-Date: 2026-12-05 01:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2634,8 +2634,12 @@ msgid "Ctrl+Z"
 msgstr "CTRL-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler la dernière action de masse ou le dernier rejeu."
-msgstr "Αναίρεση της τελευταίας μαζικής ενέργειας ή της τελευταίας επανάληψης."
+msgid ""
+"Annuler la dernière action de masse (verdicts ou contexte posé) ou le "
+"dernier rejeu."
+msgstr ""
+"Αναίρεση της τελευταίας μαζικής ενέργειας (κρίσεις ή ορισμένο πλαίσιο) ή "
+"της τελευταίας επανάληψης."
 
 #: ../../source/raccourcis.rst:1
 msgid ""

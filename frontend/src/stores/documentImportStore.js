@@ -26,8 +26,8 @@ import { writable } from 'svelte/store';
  * @property {number} editRank l'entrée dont le plateau éditable s'ouvre au prochain rendu (0 : aucune)
  * @property {number[]} selection les entrées sélectionnées pour une action de masse
  * @property {boolean} advance après un verdict, la planche passe à la suivante à traiter
- * @property {{label: string, verdicts: EntryVerdict[], changes?: ReplayChange[], replay?: SheetReplay|null}|null} undo les verdicts
- *   d'avant la dernière action de masse, ou les changements qui défont la dernière correction rejouée (et sa proposition, rendue
+ * @property {{label: string, verdicts: EntryVerdict[], changes?: ReplayChange[], replay?: SheetReplay|null, releve?: string, count?: number}|null} undo les verdicts
+ *   d'avant la dernière action de masse, le Relevé d'avant la dernière écriture de contexte de masse (releve, sur count entrées), ou les changements qui défont la dernière correction rejouée (et sa proposition, rendue
  *   par Ctrl+Z pour la refaire)
  * @property {SheetReplay|null} replay la dernière correction, devenue une règle que la famille de l'entrée corrigée peut rejouer
  *   (ProposeDocumentReplay), même quand elle n'a personne à changer ; null quand elle ne se généralise pas

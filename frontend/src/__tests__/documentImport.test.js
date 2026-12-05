@@ -65,6 +65,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
         for (const l of list) if (l.verdict) v[l.verdict].push(l.rank);
         return JSON.stringify({ v, ...v });
     }),
+    SetDocumentContext: vi.fn(async () => '{"ctx":1,"more":true}'),
     DocumentDiagramImage: vi.fn(async () => 'data:image/png;base64,AAAA'),
     ParsePositionText: vi.fn(async () => ({ position: null }))
 }));
@@ -426,6 +427,48 @@ describe('mass verdicts', () => {
             { rank: 2, verdict: 'verified' },
             { rank: 4, verdict: 'verified' }
         ]);
+    });
+
+    test('a context written to the selection is taken back by Ctrl+Z, the relevé of before put back', async () => {
+        /** @type {any} */ (db.SetDocumentContext).mockClear();
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+        await fireEvent.change(getByTestId('document-sheet-mass-fields-cube'), { target: { value: '1:1' } });
+        await fireEvent.click(getByTestId('document-sheet-mass-verify'));
+        await waitFor(() => expect(db.SetDocumentContext).toHaveBeenCalledTimes(1));
+        expect(/** @type {any} */ (db.SetDocumentContext).mock.calls[0][2]).toEqual([2, 3, 4]);
+        const before = get(documentImportStore).undo?.releve;
+        expect(before).toBe('{"more":true}');
+        /** @type {any} */ (db.SaveDocumentReleve).mockClear();
+        await fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+        await waitFor(() => expect(get(documentImportStore).undo).toBeNull());
+        expect(db.SaveDocumentReleve).toHaveBeenCalledWith('/tmp/livre.pdf', before);
+        expect(get(documentImportStore).releve).toBe(before);
+        expect(db.SetDocumentVerdicts).not.toHaveBeenCalled();
+    });
+
+    test('in the grid the mass bar writes a context to the marked thumbnails', async () => {
+        /** @type {any} */ (db.SetDocumentContext).mockClear();
+        const { getByTestId, queryByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'g' });
+        expect(queryByTestId('document-sheet-mass')).toBeNull();
+        await fireEvent.keyDown(box, { key: ' ' });
+        await fireEvent.keyDown(box, { key: 'ArrowRight' });
+        await fireEvent.keyDown(box, { key: ' ' });
+        expect(getByTestId('document-sheet-selection').textContent).toContain('2');
+        await fireEvent.change(getByTestId('document-sheet-mass-fields-cube'), { target: { value: '2:1' } });
+        await fireEvent.click(getByTestId('document-sheet-mass-verify'));
+        await waitFor(() => expect(db.SetDocumentContext).toHaveBeenCalledTimes(1));
+        expect(/** @type {any} */ (db.SetDocumentContext).mock.calls[0][2]).toEqual([2, 3]);
+        expect(/** @type {any} */ (db.SetDocumentContext).mock.calls[0][5]).toEqual({ cube: '2:1' });
+        expect(getByTestId('document-sheet-grid')).toBeTruthy();
+        await waitFor(() => expect(queryByTestId('document-sheet-selection')).toBeNull());
     });
 });
 

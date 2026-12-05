@@ -260,14 +260,17 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   valider** les pose sur toutes ses entrées et les valide, en une écriture
   (``document verify --dice``, ``--cube``, ``--turn``, ``--score``). *V*, *U* et *R*
   valident, retirent le verdict ou rejettent toutes ses entrées en une écriture ;
-  *Ctrl+Z* annule la dernière action de masse ou le dernier rejeu ; *Échap* vide
+  *Ctrl+Z* annule la dernière action de masse, y compris une écriture de dés, de
+  videau, de trait, de score ou de pages, ou le dernier rejeu ; *Échap* vide
   la sélection. *?* ouvre l'aide sur les raccourcis de la planche, par-dessus
   l'assistant.
 * **Grille** : *G* montre douze paires, original et plateau redessiné (seize sur
   un grand écran), à partir de l'entrée courante ; la liste des vignettes se
   masque le temps de la grille. Les flèches déplacent le
   curseur, *Espace* marque un écart, *Entrée* valide le reste et passe aux paires
-  suivantes ; les entrées marquées restent à vérifier, sélectionnées.
+  suivantes ; les entrées marquées restent à vérifier, sélectionnées. Dès qu'une paire
+  est marquée, la barre de masse s'ouvre aussi dans la grille et agit sur les paires
+  marquées : dés, videau, trait et score, et boutons de verdict.
 * **Par champ** : la vue montre, pour un champ (dés, videau, trait, score), une
   ligne par entrée qui en doute : son diagramme recadré dans sa page, et la saisie
   du champ ; une saisie complète valide l'entrée, cochée sans quitter la liste.

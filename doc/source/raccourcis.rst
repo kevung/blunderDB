@@ -560,7 +560,7 @@ Planche de vérification (import de document)
    "Début, Fin", "Première, dernière entrée de la liste filtrée."
    "Clic, Maj+clic, Ctrl+clic", "Montrer une vignette ; sélectionner une plage ; ajouter ou retirer une vignette."
    "Ctrl+A", "Sélectionner toute la liste filtrée."
-   "Ctrl+Z", "Annuler la dernière action de masse ou le dernier rejeu."
+   "Ctrl+Z", "Annuler la dernière action de masse (verdicts ou contexte posé) ou le dernier rejeu."
    "f", "Rejouer la dernière correction sur les entrées de sa famille, lues ou non, qui restent à vérifier ; montrer la première entrée changée."
    "g", "Ouvrir ou fermer la grille de paires."
    "s", "Tirer un échantillon de la famille et le montrer en grille."

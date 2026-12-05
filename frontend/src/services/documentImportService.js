@@ -482,7 +482,15 @@ export async function undoSheet() {
     if (!s.undo) return false;
     const verdicts = s.undo.verdicts;
     const replayed = !!s.undo.changes?.length;
+    const before = s.undo.releve;
     try {
+        if (before !== undefined) {
+            // Une écriture de contexte ne se défait pas par des verdicts : le Relevé d'avant est remis tel quel.
+            await keep(s.path, before);
+            patch({ undo: null });
+            await load(before, s);
+            return true;
+        }
         const releve = replayed ? await ApplyDocumentReplay(s.path, s.releve, /** @type {any} */ (s.undo.changes)) : await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
         patch({
             undo: null,
@@ -593,7 +601,11 @@ export async function setContext(how) {
     const [first, last] = how.pages ?? [0, 0];
     try {
         const releve = await SetDocumentContext(s.path, s.releve, how.ranks ?? [], first, last, /** @type {any} */ (how.patch), how.verified);
-        if (how.verified && (how.ranks?.length ?? 0) > 1) patch({ selection: [] });
+        const mass = (how.ranks?.length ?? 0) > 1 || !!how.pages;
+        if (mass) {
+            const n = how.pages ? s.sheet.filter((e) => e.page >= first && e.page <= last).length : (how.ranks?.length ?? 0);
+            patch({ undo: { label: '', verdicts: [], releve: s.releve, count: n }, ...(how.verified ? { selection: [] } : {}) });
+        }
         await load(releve, s);
         return true;
     } catch (err) {

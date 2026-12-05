@@ -374,8 +374,10 @@
      * @param {Verdict} verdict
      */
     function judgeSelection(verdict) {
+        const ranks = massRanks;
+        if (grid) grid.marked = [];
         setVerdicts(
-            s.selection.map((rank) => ({ rank, verdict })),
+            ranks.map((rank) => ({ rank, verdict })),
             { mass: true }
         );
     }
@@ -537,9 +539,17 @@
     /** @type {{dice?: string, cube?: string, turn?: string, score?: string}} */
     let massPatch = $state({});
     const massEmpty = $derived(!massPatch.dice && !massPatch.cube && !massPatch.turn && !massPatch.score);
+    // Dans la liste, la barre agit sur la sélection ; dans la grille, sur les vignettes marquées.
+    const massRanks = $derived(grid ? [...grid.marked] : [...s.selection]);
     async function applySelection() {
         if (massEmpty) judgeSelection('verified');
-        else if (await setContext({ ranks: [...s.selection], patch: $state.snapshot(massPatch), verified: true })) massPatch = {};
+        else {
+            const ranks = massRanks;
+            if (await setContext({ ranks, patch: $state.snapshot(massPatch), verified: true })) {
+                massPatch = {};
+                if (grid) grid.marked = grid.marked.filter((r) => !ranks.includes(r));
+            }
+        }
     }
 
     // La vue Par champ : les entrées douteuses sur un champ, figées à l'ouverture pour que la ligne
@@ -705,10 +715,10 @@
                     >
                 {/if}
             </div>
-            {#if view === 'one' && (s.selection.length > 1 || s.undo || s.replay)}
+            {#if view === 'one' && (massRanks.length > (grid ? 0 : 1) || s.undo || s.replay)}
                 <div class="sheet-bar sheet-mass" data-testid="document-sheet-mass">
-                    {#if s.selection.length > 1}
-                        <strong data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: s.selection.length })}</strong>
+                    {#if massRanks.length > (grid ? 0 : 1)}
+                        <strong data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: massRanks.length })}</strong>
                         <DocumentContextFields patch={massPatch} unchanged testid="document-sheet-mass-fields" disabled={busy} onchange={(p) => (massPatch = p)} />
                         <button type="button" class="primary" data-testid="document-sheet-mass-verify" disabled={busy} onclick={applySelection}
                             >{massEmpty ? $t('documentImport.sheet.verify') : $t('documentImport.sheet.applyValidate')} <kbd>V</kbd></button
@@ -723,7 +733,7 @@
                     {/if}
                     {#if s.undo}
                         <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
-                            >{$t('documentImport.sheet.undo', { n: s.undo.changes?.length || s.undo.verdicts.length })} <kbd>Ctrl+Z</kbd></button
+                            >{$t('documentImport.sheet.undo', { n: s.undo.count ?? (s.undo.changes?.length || s.undo.verdicts.length) })} <kbd>Ctrl+Z</kbd></button
                         >
                     {/if}
                 </div>
