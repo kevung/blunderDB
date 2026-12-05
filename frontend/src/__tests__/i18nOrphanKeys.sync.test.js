@@ -72,6 +72,7 @@ const DYNAMIC_PREFIXES = [
     'tournamentReview.pressure_', // the pressure cells, by key
     'tournamentReview.clock_', // the pace cells, by key
     'config.theme_',
+    'config.imageExport_',
     'config.thresholdPreset_',
     'explain.',
     'stats.gameType_',

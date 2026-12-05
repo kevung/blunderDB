@@ -273,6 +273,9 @@ type Config struct {
 	// ids persisted before the themes were renamed Référence and Graphite.
 	// The palettes live in frontend utils/themes.js only.
 	Theme string `json:"theme,omitempty"`
+	// ImageExport is the palette of an exported board image: "screen" (the
+	// theme shown, the default) or "light" (the light theme whatever is shown).
+	ImageExport string `json:"image_export,omitempty"`
 
 	// Watched folder: files appearing in it are imported while blunderDB
 	// runs. Off by default. An interval of 0 means watch.DefaultInterval;
@@ -564,6 +567,7 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.AssistantModel, c.AssistantRemoteAck = config.AssistantModel, config.AssistantRemoteAck
 	c.AssistantWrite = config.AssistantWrite
 	c.SyncServer, c.SyncAuto = config.SyncServer, config.SyncAuto
+	c.Theme, c.ImageExport = config.Theme, config.ImageExport
 	c.ConfigVersion = config.ConfigVersion
 
 	if migrating {
@@ -1084,6 +1088,30 @@ func (c *Config) GetTheme() string {
 // SaveTheme persists the chosen interface theme.
 func (c *Config) SaveTheme(name string) error {
 	c.Theme = name
+	return c.SaveConfig(c)
+}
+
+// Image export palettes; anything else reads as ImageExportScreen.
+const (
+	ImageExportScreen = "screen"
+	ImageExportLight  = "light"
+)
+
+// GetImageExport returns the palette exported board images are painted in.
+func (c *Config) GetImageExport() string {
+	if c.ImageExport == ImageExportLight {
+		return ImageExportLight
+	}
+	return ImageExportScreen
+}
+
+// SaveImageExport persists the palette of exported board images, coerced to
+// a known value.
+func (c *Config) SaveImageExport(mode string) error {
+	c.ImageExport = ImageExportScreen
+	if mode == ImageExportLight {
+		c.ImageExport = ImageExportLight
+	}
 	return c.SaveConfig(c)
 }
 

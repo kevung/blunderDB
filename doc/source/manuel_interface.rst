@@ -584,7 +584,7 @@ Le bouton de configuration (icône en forme de rouage) situé dans la barre
 d'outils, à gauche du bouton d'aide, ouvre la fenêtre de configuration de
 blunderDB. Elle est organisée en douze onglets :
 
-* **Interface** — thème, langue, échelle d'affichage, position du panneau, pas de
+* **Interface** — thème, palette des images exportées, langue, échelle d'affichage, position du panneau, pas de
   PageUp / PageDown (10, 50, 100, 500 ou 1 000 positions, ou 10 % de la liste),
   journaux, vérification des mises à jour, votre nom et positions voisines ;
 * **Couleurs** — les couleurs du plateau ;
@@ -615,6 +615,12 @@ bureau. Le thème règle les couleurs de l'interface et **propose une palette de
 plateau** — une interface sombre autour d'un plateau clair n'est pas un thème
 sombre, c'est la moitié d'un, puisque le plateau occupe l'essentiel de la
 fenêtre.
+
+Une image du plateau (*CTRL-X*, *CTRL-X CTRL-X*, *Enregistrer l'image*) a une
+seule palette, que règle **Images exportées** : *comme à l'écran*, par défaut,
+peint le plateau, le texte autour et la bande d'analyse aux couleurs du thème
+affiché ; *fond clair* les peint tous dans celles de *référence*, quel que soit
+le thème.
 
 Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son fond,
 et une couleur ne porte jamais seule une information : mieux et pire ont leurs

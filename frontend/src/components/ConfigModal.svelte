@@ -68,6 +68,8 @@
     import { setDuelAnimation, setDuelClickValidate } from '../services/duelBoardSettings.js';
     import { ANIMATION_SPEEDS, hopSeconds } from '../services/duelFlight.js';
     import { THEME_NAMES } from '../utils/themes.js';
+    import { IMAGE_EXPORT_MODES } from '../utils/exportPalette.js';
+    import { imageExportStore, setImageExport } from '../services/imageExportSetting.js';
     import { saveWatchSetting, refreshWatchStatus } from '../services/watchService.js';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import { onDestroy } from 'svelte';
@@ -693,6 +695,14 @@
                     </select>
                 </div>
                 <p class="setting-note">{$t('config.themeNote')}</p>
+                <div class="setting-row">
+                    <label for="config-image-export">{$t('config.imageExport')}</label>
+                    <select id="config-image-export" class="setting-select" value={$imageExportStore} onchange={(e) => setImageExport(e.currentTarget.value)}>
+                        {#each IMAGE_EXPORT_MODES as mode (mode)}
+                            <option value={mode}>{$t(`config.imageExport_${mode}`)}</option>
+                        {/each}
+                    </select>
+                </div>
                 <div class="setting-row">
                     <label for="config-language">{$t('config.language')}</label>
                     <select id="config-language" class="setting-select" value={$language} onchange={onLanguageChange}>

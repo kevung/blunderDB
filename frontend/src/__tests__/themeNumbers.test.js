@@ -1,12 +1,15 @@
-// L'encre des numéros de points suit le thème de la page, jamais la palette du plateau ; les
-// rendus qui peignent leur propre fond (diagramme, export) gardent l'encre de ce fond.
+// L'encre des numéros de points suit le thème de la page, jamais la palette du plateau ; le
+// diagramme de rapport garde l'encre de son fond fixe, l'export d'image la palette qu'il peint.
 import { describe, test, expect, vi } from 'vitest';
+import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetBoardColors: vi.fn(),
     SaveBoardColors: vi.fn(() => Promise.resolve(undefined)),
     GetTheme: vi.fn(),
-    SaveTheme: vi.fn(() => Promise.resolve(undefined))
+    SaveTheme: vi.fn(() => Promise.resolve(undefined)),
+    GetImageExport: vi.fn(),
+    SaveImageExport: vi.fn(() => Promise.resolve(undefined))
 }));
 
 import { applyTheme } from '../stores/themeStore.js';
@@ -66,28 +69,34 @@ describe("l'encre des numéros", () => {
     });
 });
 
-test("l'export d'image repeint les numéros à l'encre de son fond", () => {
+/** @param {string} svg @param {string} hex the fill, whether serialised as hex or rgb() */
+function hasFill(svg, hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return svg.includes(`fill: ${hex}`) || svg.includes(`fill: rgb(${r}, ${g}, ${b})`);
+}
+
+test("l'export d'image a la palette de l'écran : fond de page et encre du texte du thème", () => {
+    applyTheme('night', { withBoard: false });
     document.body.innerHTML = `<div id="backgammon-board"><svg width="10" height="10"><text class="${PAGE_TEXT_CLASS}" style="fill: rgb(230, 230, 230)">7</text></svg></div>`;
     const snapshot = /** @type {any} */ (snapshotBoardSVG());
-    expect(snapshot.svg).toMatch(/fill: (#000000|rgb\(0, 0, 0\))/);
-    expect(snapshot.svg).not.toContain('230, 230, 230');
+    expect(snapshot.background).toBe(THEMES.night.ui['--color-page']);
+    expect(snapshot.svg).toContain(THEMES.night.ui['--color-page']);
+    expect(hasFill(snapshot.svg, THEMES.night.ui['--color-text'])).toBe(true);
+    expect(snapshot.svg).not.toContain(BOARD_BACKGROUND);
 });
 
-test("la copie plateau et analyse repeint les textes de la page à l'encre de son fond", async () => {
-    const { copyBoardWithAnalysisImage } = await import('../services/clipboardService.js');
-    const { statusBarModeStore } = await import('../stores/uiStore.js');
-    const { evalAnalysisStore } = await import('../stores/analysisStore.js');
-    statusBarModeStore.set('EVAL');
-    evalAnalysisStore.set(/** @type {any} */ ({ analysisType: 'DoublingCube', doublingCubeAnalysis: { bestCubeAction: 'No double' } }));
-    document.body.innerHTML = `<div id="backgammon-board"><svg width="10" height="10"><text class="${PAGE_TEXT_CLASS}" style="fill: rgb(230, 230, 230)">pip: 167</text></svg></div>`;
-    /** @type {Blob[]} */
-    const blobs = [];
-    const createObjectURL = vi.fn((/** @type {Blob} */ b) => (blobs.push(b), 'blob:board'));
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-    await copyBoardWithAnalysisImage();
-    expect(blobs).toHaveLength(1);
-    const svg = await blobs[0].text();
-    expect(svg).toMatch(/fill: (#000000|rgb\(0, 0, 0\))/);
-    expect(svg).not.toContain('230, 230, 230');
-    expect(svg).toContain(BOARD_BACKGROUND);
+test("en fond clair, plateau, pourtour et bande prennent le thème clair, quel que soit l'écran", async () => {
+    applyTheme('night');
+    const { imageExportStore, imageExportLook } = await import('../services/imageExportSetting.js');
+    const { boardColorsStore } = await import('../stores/boardColorsStore.js');
+    const onScreen = get(boardColorsStore).checker1;
+    imageExportStore.set('light');
+    document.body.innerHTML = `<div id="backgammon-board"><svg width="10" height="10"><circle style="fill: ${onScreen}"></circle><text class="${PAGE_TEXT_CLASS}" style="fill: rgb(230, 230, 230)">7</text></svg></div>`;
+    const look = imageExportLook();
+    const snapshot = /** @type {any} */ (snapshotBoardSVG(look));
+    expect(look.palette.surface).toBe(THEMES.light.ui['--color-surface']);
+    expect(snapshot.background).toBe(THEMES.light.ui['--color-page']);
+    expect(hasFill(snapshot.svg, THEMES.light.board.checker1)).toBe(true);
+    expect(hasFill(snapshot.svg, THEMES.light.ui['--color-text'])).toBe(true);
+    imageExportStore.set('screen');
 });

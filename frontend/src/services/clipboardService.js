@@ -1,7 +1,7 @@
 import { tMsg, translate } from '../i18n';
 import { get } from 'svelte/store';
 import { CopyImageToClipboard, GnubgID, ArkID, SaveBoardImageDialog, SaveBoardSVG, SaveBoardPNG } from '../../wailsjs/go/gui/App.js';
-import { BOARD_BACKGROUND, snapshotBoardSVG, svgToCanvas, snapshotToPNGBase64, boardImageFilename, logSnapshotFailure } from './boardSnapshot.js';
+import { snapshotBoardSVG, svgToCanvas, snapshotToPNGBase64, boardImageFilename, logSnapshotFailure } from './boardSnapshot.js';
 import { ClipboardSetText } from '../../wailsjs/runtime/runtime.js';
 
 import { positionStore, clipboardPositionStore } from '../stores/positionStore.js';
@@ -14,7 +14,9 @@ import { logger } from '../utils/logger.js';
 import { cubeDecision, cubeTurnability, isMoneyPosition } from '../utils/cubeDecision.js';
 import { cubeRows, cubeInfoRows, cubeFactRows, checkerRows } from '../utils/analysisRows.js';
 import { playedMovePredicate, playedCubeActionPredicate } from '../utils/playedMarks.js';
-import { STRIP, INK, splitWidth, paintTable } from '../utils/canvasTable.js';
+import { STRIP_FONT, stripFont, measureColumns, tableHeight, paintTable } from '../utils/canvasTable.js';
+import { exportPalette, exportFontFamily } from '../utils/exportPalette.js';
+import { imageExportLook } from './imageExportSetting.js';
 
 /** @typedef {{ xgid: string, analysisType: string, analysisEngineVersion: string, doublingCubeAnalysis: import('../../wailsjs/go/models.js').domain.DoublingCubeAnalysis, checkerAnalysis: { moves: import('../../wailsjs/go/models.js').domain.CheckerMove[] } }} PanelAnalysis */
 
@@ -219,7 +221,7 @@ export async function copyBoardImage() {
     try {
         // Un seul rendu : la copie du plateau vient de snapshotBoardSVG
         // comme l'export en fichier, plutôt que d'un bloc réécrit ici.
-        const snapshot = snapshotBoardSVG();
+        const snapshot = snapshotBoardSVG(imageExportLook());
         if (!snapshot) {
             setStatusBarMessage(tMsg('status.boardSvgNotFound'));
             return;
@@ -279,9 +281,10 @@ export async function copyBoardWithAnalysisImage({ moves: only = [] } = {}) {
             return;
         }
 
-        // The same copy as every other board export: its own background, and the text around the
-        // board repainted in that background's ink rather than the on-screen theme's.
-        const snapshot = snapshotBoardSVG();
+        // The same copy as every other board export, in the same palette as the strip under it.
+        const look = imageExportLook();
+        const { palette } = look;
+        const snapshot = snapshotBoardSVG(look);
         if (!snapshot) {
             setStatusBarMessage(tMsg('status.boardSvgNotFound'));
             return;
@@ -293,21 +296,22 @@ export async function copyBoardWithAnalysisImage({ moves: only = [] } = {}) {
         const img = new Image();
         img.onload = async () => {
             const scale = 2;
-            const stripHeight = STRIP.padding * 2 + STRIP.rowHeight * strip.rows;
-            const totalHeight = svgHeight + stripHeight;
             const canvas = document.createElement('canvas');
             canvas.width = svgWidth * scale;
-            canvas.height = totalHeight * scale;
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('2D canvas context unavailable');
+            const layout = analysisStripLayout(ctx, { analysis, position, isMatchMode: get(matchContextStore).isMatchMode, width: svgWidth, only, palette });
+            const stripHeight = layout?.height ?? 0;
+            // Setting the height resets the context, scale included.
+            canvas.height = (svgHeight + stripHeight) * scale;
             ctx.scale(scale, scale);
 
-            ctx.fillStyle = BOARD_BACKGROUND;
-            ctx.fillRect(0, 0, svgWidth, totalHeight);
+            ctx.fillStyle = palette.page;
+            ctx.fillRect(0, 0, svgWidth, svgHeight);
             ctx.drawImage(img, 0, 0, svgWidth, svgHeight);
             URL.revokeObjectURL(url);
 
-            paintAnalysisStrip(ctx, { analysis, position, isMatchMode: get(matchContextStore).isMatchMode, y: svgHeight + STRIP.padding, width: svgWidth, only });
+            layout?.paint(ctx, svgHeight);
 
             try {
                 const res = await writeCanvasToClipboard(canvas);
@@ -379,19 +383,24 @@ export function analysisStrip(analysis, only = []) {
     return null;
 }
 
-// paintAnalysisStrip paints the strip at y. Exported for the parity test:
-// what it hands fillText is what the DOM tables show.
+// The strip's inner margin, and the gap between the cube blocks.
+const STRIP_PAD = 12;
+const STRIP_GUTTER = 20;
+
 /**
- * @param {CanvasRenderingContext2D} ctx
- * @param {{ analysis: any, position: any, isMatchMode?: boolean, y: number, width: number, only?: string[] }} params
+ * The tables the strip shows, in painting order, with where each stands from left to right.
+ *
+ * @param {any} analysis
+ * @param {any} position
+ * @param {{ isMatchMode: boolean, only: string[] }} opts
+ * @returns {{ tables: import('../utils/canvasTable.js').StripTable[], slots: number[] } | null}
  */
-export function paintAnalysisStrip(ctx, { analysis, position, isMatchMode = false, y, width, only = [] }) {
+function stripTables(analysis, position, { isMatchMode, only }) {
     const strip = analysisStrip(analysis, only);
-    if (!strip) return;
+    if (!strip) return null;
     const t = translate;
-    // ADR-0016 point 6: the same referential the DOM tables read
-    // off position, so the copied image's equity header never drifts from
-    // the screen's.
+    // ADR-0016 point 6: the same referential the DOM tables read off position, so the copied
+    // image's equity header never drifts from the screen's.
     const isMoney = isMoneyPosition(position);
 
     if (strip.kind === 'cube') {
@@ -399,19 +408,26 @@ export function paintAnalysisStrip(ctx, { analysis, position, isMatchMode = fals
         // A live evaluation brings the panel's own decision (race regime included).
         const decision = analysis.decision ?? cubeDecision({ cubeAnalysis: cube, turnability: cubeTurnability(position) ?? undefined, stored: true });
         const block = cubeRows(decision, { t, cubeValue: position?.cube?.value ?? 0, isPlayedCubeAction: playedCubeActionPredicate(analysis, { matchMode: isMatchMode }), isMoney });
-        const third = Math.floor(width / 3);
-
-        paintTable(ctx, 0, y, splitWidth(third, [1, 1, 1]), cubeFactRows(cube), { boldLabels: true });
-        paintTable(ctx, third, y, splitWidth(third, [0.4, 0.3, 0.3]), { header: block.header, rows: [...block.rows, { label: block.verdict.label, cells: [block.verdict.text], bold: true }] });
-        paintTable(
-            ctx,
-            third * 2,
-            y,
-            splitWidth(width - third * 2, [0.5, 0.5]),
-            { rows: cubeInfoRows(cube, { t, engineFallback: analysis.analysisEngineVersion }) },
-            { boldLabels: true, labelBg: INK.header }
-        );
-        return;
+        const facts = cubeFactRows(cube);
+        /** @type {CanvasTextAlign[]} */
+        const three = ['left', 'right', 'right'];
+        return {
+            // Painted facts first, the decision and its provenance last (the parity test reads
+            // them as one run); shown decision first, facts, provenance.
+            tables: [
+                { header: facts.header, align: three, rows: facts.rows.map((r) => ({ cells: [r.label, ...r.cells] })), labelColumn: true },
+                {
+                    header: block.header,
+                    align: three,
+                    rows: [
+                        ...block.rows.map((r) => ({ cells: [r.label, ...r.cells], played: r.highlight, best: r.best })),
+                        { cells: [block.verdict.label, block.verdict.text], verdict: true, muted: block.verdict.unavailable }
+                    ]
+                },
+                { align: ['left', 'right'], rows: cubeInfoRows(cube, { t, engineFallback: analysis.analysisEngineVersion }).map((r) => ({ cells: [r.label, ...r.cells] })), labelColumn: true }
+            ],
+            slots: [1, 0, 2]
+        };
     }
 
     const kept = stripMoves(analysis, only);
@@ -419,10 +435,87 @@ export function paintAnalysisStrip(ctx, { analysis, position, isMatchMode = fals
         kept.map((k) => k.move),
         { t, isPlayedMove: playedMovePredicate(analysis, { matchMode: isMatchMode }), isMoney }
     );
-    // A chosen subset has gaps in its ranking: each row says where it stands.
-    if (only?.length) block.rows = block.rows.map((row, i) => ({ ...row, label: `${kept[i].rank}. ${row.label}` }));
-    const widths = splitWidth(width, [0.18, 0.08, 0.08, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.1, 0.14]);
-    paintTable(ctx, 0, y, widths, block, { leftLabels: true, zebra: true, sections: [0, 2, 5, 8] });
+    // The rank among all candidates: a chosen subset has gaps in its ranking.
+    return {
+        tables: [
+            {
+                header: ['#', ...block.header],
+                align: ['right', 'left', ...block.header.slice(1).map(() => /** @type {CanvasTextAlign} */ ('right'))],
+                rows: block.rows.map((row, i) => ({ cells: [String(kept[i].rank), row.label, .../** @type {string[]} */ (row.cells)], played: row.highlight, best: kept[i].rank === 1 })),
+                labelColumn: true,
+                zebra: true,
+                sections: [3, 6, 9]
+            }
+        ],
+        slots: [0]
+    };
+}
+
+/**
+ * Lays the analysis strip out across `width`: every column at its content, the slack shared in
+ * proportion so the strip spans the board, the font shrunk when the content is wider than the
+ * board. Null when there is nothing to paint.
+ *
+ * @param {CanvasRenderingContext2D} ctx used to measure text
+ * @param {{ analysis: any, position: any, isMatchMode?: boolean, width: number, only?: string[], palette?: import('../utils/exportPalette.js').ExportPalette }} params
+ * @returns {{ height: number, paint: (ctx: CanvasRenderingContext2D, y: number) => void } | null}
+ */
+export function analysisStripLayout(ctx, { analysis, position, isMatchMode = false, width, only = [], palette = exportPalette() }) {
+    const built = stripTables(analysis, position, { isMatchMode, only });
+    if (!built) return null;
+    const { tables, slots } = built;
+    const family = exportFontFamily();
+    const room = width - 2 * STRIP_PAD - STRIP_GUTTER * (tables.length - 1);
+
+    let font = stripFont(STRIP_FONT.base, family);
+    let natural = tables.map((tb) => measureColumns(ctx, tb, font));
+    const total = (/** @type {number[][]} */ ws) => ws.flat().reduce((a, b) => a + b, 0);
+    if (total(natural) > room) {
+        font = stripFont(Math.max(STRIP_FONT.min, Math.floor((STRIP_FONT.base * room * 10) / total(natural)) / 10), family);
+        natural = tables.map((tb) => measureColumns(ctx, tb, font));
+    }
+    const ratio = room / total(natural);
+    const widths = natural.map((ws) => ws.map((w) => Math.floor(w * ratio)));
+    // The rounding goes to the last column shown, so the strip ends on its margin.
+    const last = slots.indexOf(tables.length - 1);
+    const lastWidths = widths[last];
+    lastWidths[lastWidths.length - 1] += room - total(widths);
+
+    const height = 2 * STRIP_PAD + Math.max(...tables.map((tb) => tableHeight(tb, font)));
+    return {
+        height,
+        paint(target, y) {
+            target.fillStyle = palette.surface;
+            target.fillRect(0, y, width, height);
+            target.strokeStyle = palette.border;
+            target.lineWidth = 1;
+            target.beginPath();
+            target.moveTo(0, y + 0.5);
+            target.lineTo(width, y + 0.5);
+            target.stroke();
+            const order = slots.map((_, i) => slots.indexOf(i));
+            /** @type {number[]} */
+            const xs = [];
+            let x = STRIP_PAD;
+            for (const i of order) {
+                xs[i] = x;
+                x += widths[i].reduce((a, b) => a + b, 0) + STRIP_GUTTER;
+            }
+            tables.forEach((tb, i) => paintTable(target, xs[i], y + STRIP_PAD, widths[i], tb, { palette, font }));
+        }
+    };
+}
+
+// paintAnalysisStrip paints the strip at y and returns its height. Exported for the parity
+// test: what it hands fillText is what the DOM tables show.
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ analysis: any, position: any, isMatchMode?: boolean, y: number, width: number, only?: string[], palette?: import('../utils/exportPalette.js').ExportPalette }} params
+ */
+export function paintAnalysisStrip(ctx, { y, ...params }) {
+    const layout = analysisStripLayout(ctx, params);
+    layout?.paint(ctx, y);
+    return layout?.height ?? 0;
 }
 
 /**
@@ -433,7 +526,7 @@ export function paintAnalysisStrip(ctx, { analysis, position, isMatchMode = fals
  * @param {'svg'|'png'} format
  */
 export async function exportBoardImage(format) {
-    const snapshot = snapshotBoardSVG();
+    const snapshot = snapshotBoardSVG(imageExportLook());
     if (!snapshot) {
         setStatusBarMessage(tMsg('status.boardSvgNotFound'));
         return;

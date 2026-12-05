@@ -692,3 +692,34 @@ func TestClampsAndSanitizers(t *testing.T) {
 		}
 	}
 }
+
+// TestThemeAndImageExportSurviveReload: both are read through the receiver,
+// which LoadConfig fills field by field.
+func TestThemeAndImageExportSurviveReload(t *testing.T) {
+	isolateXDGConfig(t)
+
+	c := NewConfig()
+	if err := c.SaveTheme("night"); err != nil {
+		t.Fatalf("SaveTheme: %v", err)
+	}
+	if err := c.SaveImageExport(ImageExportLight); err != nil {
+		t.Fatalf("SaveImageExport: %v", err)
+	}
+
+	loaded := &Config{}
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if got := loaded.GetTheme(); got != "night" {
+		t.Errorf("GetTheme() after reload = %q, want night", got)
+	}
+	if got := loaded.GetImageExport(); got != ImageExportLight {
+		t.Errorf("GetImageExport() after reload = %q, want %q", got, ImageExportLight)
+	}
+	if err := loaded.SaveImageExport("sepia"); err != nil {
+		t.Fatalf("SaveImageExport: %v", err)
+	}
+	if got := loaded.GetImageExport(); got != ImageExportScreen {
+		t.Errorf("GetImageExport() after an unknown value = %q, want %q", got, ImageExportScreen)
+	}
+}

@@ -1,6 +1,7 @@
 import { logger } from '../utils/logger.js';
 import { readableInk } from '../utils/themes.js';
 import { PAGE_TEXT_CLASS } from '../utils/boardScene.js';
+import { exportPalette, colourKey } from '../utils/exportPalette.js';
 
 // Un seul rendu du plateau : UNE fonction copie le SVG de two.js (clone,
 // styles calculés recopiés en attributs, sérialisation) pour tous les
@@ -17,19 +18,22 @@ const BOARD_ELEMENT_ID = 'backgammon-board';
 const STYLE_PROPS =
     'fill stroke stroke-width stroke-linecap stroke-linejoin stroke-miterlimit opacity font-family font-size font-weight font-style text-anchor dominant-baseline visibility display'.split(' ');
 
-/** La couleur de fond du plateau, celle que le rendu suppose sous lui. */
+/** Le fond des diagrammes de rapport, rendus hors écran sans thème à suivre. */
 export const BOARD_BACKGROUND = '#f7f0e6';
 
-/** L'encre des numéros sur ce fond : ils ne suivent pas le thème de l'écran. */
+/** L'encre des numéros sur le fond des diagrammes. */
 export const BOARD_PAGE_INK = readableInk(BOARD_BACKGROUND);
 
 /**
- * Prend une copie autonome du plateau affiché.
+ * Prend une copie autonome du plateau affiché, dans une seule palette : celle
+ * de l'écran par défaut. `recolour` change chaque couleur du plateau à l'écran
+ * en celle d'un autre thème (clé `colourKey`).
  *
- * @returns {{svg: string, width: number, height: number} | null} null sans
+ * @param {{ palette?: import('../utils/exportPalette.js').ExportPalette, recolour?: Map<string, string> | null }} [look]
+ * @returns {{svg: string, width: number, height: number, background: string} | null} null sans
  *   plateau à l'écran — à nommer à l'utilisateur, pas une erreur.
  */
-export function snapshotBoardSVG() {
+export function snapshotBoardSVG({ palette = exportPalette(), recolour = null } = {}) {
     const boardEl = document.getElementById(BOARD_ELEMENT_ID);
     if (!boardEl) return null;
     const svgEl = boardEl.querySelector('svg');
@@ -51,28 +55,31 @@ export function snapshotBoardSVG() {
         const computed = window.getComputedStyle(origElements[i]);
         for (const prop of STYLE_PROPS) {
             const val = computed.getPropertyValue(prop);
-            if (val) cloned.style.setProperty(prop, val);
+            if (!val) continue;
+            const swapped = (prop === 'fill' || prop === 'stroke') && recolour ? recolour.get(colourKey(val) ?? '') : undefined;
+            cloned.style.setProperty(prop, swapped ?? val);
         }
     }
 
     // Le fond est peint DANS le SVG : hors de l'application, un damier sur
-    // transparent se lit mal.
+    // transparent se lit mal. Les textes autour du plateau prennent l'encre de
+    // ce fond, celle du texte de la même palette.
     const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
     background.setAttribute('x', '0');
     background.setAttribute('y', '0');
     background.setAttribute('width', String(width));
     background.setAttribute('height', String(height));
-    background.setAttribute('fill', BOARD_BACKGROUND);
+    background.setAttribute('fill', palette.page);
     clone.insertBefore(background, clone.firstChild);
-    for (const number of clone.querySelectorAll(`.${PAGE_TEXT_CLASS}`)) /** @type {SVGElement} */ (number).style.setProperty('fill', BOARD_PAGE_INK);
+    for (const number of clone.querySelectorAll(`.${PAGE_TEXT_CLASS}`)) /** @type {SVGElement} */ (number).style.setProperty('fill', palette.text);
 
-    return { svg: new XMLSerializer().serializeToString(clone), width, height };
+    return { svg: new XMLSerializer().serializeToString(clone), width, height, background: palette.page };
 }
 
 /**
  * Rasterise un SVG dans un canvas ; `scale` 2 reste lisible sur écran dense.
  *
- * @param {{svg: string, width: number, height: number}} snapshot
+ * @param {{svg: string, width: number, height: number, background?: string}} snapshot
  * @param {number} [scale]
  * @returns {Promise<HTMLCanvasElement>}
  */
@@ -91,7 +98,7 @@ export function svgToCanvas(snapshot, scale = 2) {
                 ctx.scale(scale, scale);
                 // Le fond est déjà dans le SVG ; on le repeint ici pour le cas
                 // où le rendu du navigateur laisse passer du transparent.
-                ctx.fillStyle = BOARD_BACKGROUND;
+                ctx.fillStyle = snapshot.background ?? BOARD_BACKGROUND;
                 ctx.fillRect(0, 0, snapshot.width, snapshot.height);
                 ctx.drawImage(img, 0, 0, snapshot.width, snapshot.height);
                 resolve(canvas);

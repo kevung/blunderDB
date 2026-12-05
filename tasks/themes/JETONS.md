@@ -46,8 +46,10 @@ Néon est écarté.
    doute, case exclue) est posée sur un liseré (`halo`) de l'encre opposée au plateau.
    La marque tient 3:1 contre son liseré, et l'un des deux tient 3:1 contre chaque fond
    (fond, flèches claires et sombres, pions des deux couleurs).
-6. **Ce qui sort de l'écran suit un thème clair fixe** (Référence), jamais le thème actif : le
-   tableau d'analyse copié dans le presse-papiers et son fond sont posés sur une page inconnue.
+6. **Une image exportée a une seule palette** : celle de l'écran par défaut (jetons résolus à
+   l'export : plateau, textes autour, bande d'analyse), ou toute en Référence si le réglage
+   *Images exportées* vaut *fond clair* (`utils/exportPalette.js`). Le diagramme de rapport,
+   rendu hors écran, garde `BOARD_BACKGROUND`.
 7. **Un jeton nouveau** va dans les huit thèmes, dans `UI_COLOR_TOKENS` et dans `tokens.css`
    (le test l'exige), et ici avec son rôle.
 
@@ -412,9 +414,9 @@ Les composants `Document*.svelte` sont hors de cette étape (un autre chantier l
    (`bar` = `background`, `outline` = `border`). Les numéros de points et l'ombre décrivent la
    page, non le plateau : hors palette persistée. Tout texte posé sur la page autour du plateau
    (numéros de points, comptes de pips, pions sortis, scores) prend `--color-text` du thème
-   (`setPageInk`, appelé par `themeStore`) ; un rendu qui peint son propre fond (diagramme,
-   export d'image, presse-papiers) impose `BOARD_PAGE_INK`, l'encre lisible sur
-   `BOARD_BACKGROUND` (classe `board-page-text` pour repeindre un instantané). La valeur du
+   (`setPageInk`, appelé par `themeStore`) ; le diagramme de rapport impose `BOARD_PAGE_INK`,
+   l'encre lisible sur `BOARD_BACKGROUND` ; l'export d'image repeint la classe
+   `board-page-text` au texte de sa palette, posé sur la page de la même palette. La valeur du
    videau est `readableInk` de `cube`. `boardTextContrast.test.js` retrouve le fond de chaque
    texte par la géométrie de la scène et exige 4,5:1, sous les huit thèmes et avec une palette
    du schéma opposé. `--board-shadow`

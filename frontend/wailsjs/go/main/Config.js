@@ -74,6 +74,10 @@ export function GetHiddenTabs() {
   return window['go']['main']['Config']['GetHiddenTabs']();
 }
 
+export function GetImageExport() {
+  return window['go']['main']['Config']['GetImageExport']();
+}
+
 export function GetLanguage() {
   return window['go']['main']['Config']['GetLanguage']();
 }
@@ -228,6 +232,10 @@ export function SaveGammonNetPruneK(arg1) {
 
 export function SaveHiddenTabs(arg1) {
   return window['go']['main']['Config']['SaveHiddenTabs'](arg1);
+}
+
+export function SaveImageExport(arg1) {
+  return window['go']['main']['Config']['SaveImageExport'](arg1);
 }
 
 export function SaveLanguage(arg1) {

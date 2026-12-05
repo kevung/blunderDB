@@ -7,7 +7,9 @@
  * not (it captioned a centred cube "Redouble"). Both surfaces now read
  * utils/analysisRows.js; this test holds them to it: every string the DOM
  * tables render is a string the canvas hands fillText, in the same order,
- * with the same row highlighted, in whatever language is active.
+ * with the same row highlighted, in whatever language is active. Headers are
+ * compared case-blind (both surfaces set them in capitals, the DOM by CSS);
+ * the image's rank column has no DOM counterpart.
  *
  * The "played" highlight is built from utils/playedMarks.js — the same
  * predicates AnalysisPanel and AnkiPanel call — not a second copy local to
@@ -60,6 +62,10 @@ function fakeContext() {
             painted.push({ text: String(text), bg: lastFill });
         },
         strokeRect() {},
+        // Every glyph one advance: digits are already tabular, each string is one fillText.
+        measureText(/** @type {string} */ text) {
+            return { width: 7 * String(text).length };
+        },
         beginPath() {},
         moveTo() {},
         lineTo() {},
@@ -70,9 +76,15 @@ function fakeContext() {
     return { ctx: /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (ctx)), painted };
 }
 
+const caseBlind = (/** @type {string} */ s) => s.toLocaleUpperCase();
+
 function domTexts(/** @type {ParentNode} */ container) {
-    return [...container.querySelectorAll('th, td')].map((el) => (el.textContent ?? '').trim());
+    return [...container.querySelectorAll('th, td')].map((el) => caseBlind((el.textContent ?? '').trim()));
 }
+
+// The checker strip's first column is the rank among all candidates.
+const CHECKER_COLUMNS_PAINTED = 12;
+const withoutRank = (/** @type {string[]} */ texts) => texts.filter((_, i) => i % CHECKER_COLUMNS_PAINTED !== 0);
 
 // The DOM sequence must occur, contiguous and in order, in the painted one.
 function indexOfRun(/** @type {unknown[]} */ haystack, /** @type {unknown[]} */ needle) {
@@ -191,21 +203,21 @@ describe('the copied image paints exactly what the tables show', () => {
         });
         const dom = domTexts(container);
         const painted = paint(cubeAnalysis);
-        const texts = painted.map((p) => p.text);
+        const texts = painted.map((p) => caseBlind(p.text));
 
         // 3 headers, 3 × 3 option cells, 2 verdict cells, 2 × 2 info cells.
         expect(dom).toHaveLength(18);
         expect(dom).toContain('+0.850');
-        if (lang === 'en') expect(dom).toContain('Double/Take');
+        if (lang === 'en') expect(dom).toContain('DOUBLE/TAKE');
         const at = indexOfRun(texts, dom);
         expect(at, `DOM strings must be a run of the painted ones\nDOM: ${dom.join(' | ')}\ncanvas: ${texts.join(' | ')}`).toBeGreaterThanOrEqual(0);
         // Nothing painted after that run: the DOM table is the last block.
         expect(texts.slice(at)).toEqual(dom);
 
         // The same row is marked played on both surfaces.
-        const playedRows = [...container.querySelectorAll('tr.played')].map((tr) => must(tr.querySelector('td')).textContent.trim());
+        const playedRows = [...container.querySelectorAll('tr.played')].map((tr) => caseBlind(must(tr.querySelector('td')).textContent.trim()));
         expect(playedRows).toHaveLength(1);
-        const paintedPlayed = painted.filter((p) => p.bg === PLAYED_BG).map((p) => p.text);
+        const paintedPlayed = painted.filter((p) => p.bg === PLAYED_BG).map((p) => caseBlind(p.text));
         expect(paintedPlayed[0]).toBe(playedRows[0]);
         expect(paintedPlayed).toHaveLength(3);
     });
@@ -228,16 +240,17 @@ describe('the copied image paints exactly what the tables show', () => {
         });
         const dom = domTexts(container);
         const painted = paint(checkerAnalysis);
-        const texts = painted.map((p) => p.text);
+        const texts = painted.map((p) => caseBlind(p.text));
 
         expect(dom).toHaveLength(11 * 4);
-        expect(texts).toEqual(dom);
+        expect(withoutRank(texts)).toEqual(dom);
+        expect(texts.filter((_, i) => i % CHECKER_COLUMNS_PAINTED === 0)).toEqual(['#', '1', '2', '3']);
 
         const playedRows = [...container.querySelectorAll('tr.played')].map((tr) => must(tr.querySelector('td')).textContent.trim());
         expect(playedRows).toEqual(['24/23 13/10']);
         const paintedPlayed = painted.filter((p) => p.bg === PLAYED_BG).map((p) => p.text);
-        expect(paintedPlayed).toHaveLength(11);
-        expect(paintedPlayed[0]).toBe('24/23 13/10');
+        expect(paintedPlayed).toHaveLength(12);
+        expect(paintedPlayed[1]).toBe('24/23 13/10');
     });
 
     test('the best move, whose error is absent by construction, reads +0.000 on both surfaces', () => {
@@ -279,7 +292,7 @@ describe('the copied image of the selected plays', () => {
         language.set('en');
         const texts = paint(checkerAnalysis, { only: ['24/21 13/12'] }).map((p) => p.text);
         // Best play +0.201, this one -0.020: the error stays -0.221, not +0.000.
-        expect(texts).toContain('3. 24/21 13/12');
+        expect(texts.slice(CHECKER_COLUMNS_PAINTED, CHECKER_COLUMNS_PAINTED + 2)).toEqual(['3', '24/21 13/12']);
         expect(texts).toContain('-0.221');
         expect(texts).not.toContain('+0.000');
         expect(texts).not.toContain('8/5 6/5');
@@ -290,7 +303,6 @@ describe('the copied image of the selected plays', () => {
         const before = paint(checkerAnalysis);
         expect(paint(checkerAnalysis, { only: [] })).toEqual(before);
         expect(before.map((p) => p.text)).toContain('8/5 6/5');
-        expect(before.map((p) => p.text).some((x) => /^\d+\. /.test(x))).toBe(false);
         expect(stripMoves(ten).map(({ move }) => move.move)).toEqual(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
     });
 

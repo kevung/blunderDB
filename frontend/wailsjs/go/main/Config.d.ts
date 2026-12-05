@@ -38,6 +38,8 @@ export function GetGammonNetPruneK():Promise<number>;
 
 export function GetHiddenTabs():Promise<Array<string>>;
 
+export function GetImageExport():Promise<string>;
+
 export function GetLanguage():Promise<string>;
 
 export function GetLastDatabasePath():Promise<string>;
@@ -115,6 +117,8 @@ export function SaveGammonNetDisplayPly(arg1:number):Promise<void>;
 export function SaveGammonNetPruneK(arg1:number):Promise<void>;
 
 export function SaveHiddenTabs(arg1:Array<string>):Promise<void>;
+
+export function SaveImageExport(arg1:string):Promise<void>;
 
 export function SaveLanguage(arg1:string):Promise<void>;
 
