@@ -21,6 +21,23 @@ export function normalizeTabId(id) {
 }
 
 /**
+ * Autres bases se tenait entre Duel et Stats ; elle va désormais après Transcription. Un ordre
+ * enregistré qui la laisse encore à cette place n'est pas un choix : on la déplace seule, le reste
+ * garde son ordre. Une fois déplacée elle n'a plus ces voisins, donc rien ne se redéclenche.
+ * @param {string[]} ids
+ * @returns {string[]}
+ */
+function moveElsewhereFromSupersededSpot(ids) {
+    const at = ids.indexOf('elsewhere');
+    if (at < 1 || ids[at - 1] !== 'duel' || ids[at + 1] !== 'stats') return ids;
+    const rest = ids.filter((id) => id !== 'elsewhere');
+    const after = rest.indexOf('transcription');
+    if (after === -1) return ids;
+    rest.splice(after + 1, 0, 'elsewhere');
+    return rest;
+}
+
+/**
  * @template {{id: string}} T
  * @param {readonly T[]} defaults la liste canonique, dans son ordre de conception
  * @param {unknown} order les identifiants enregistrés, dans l'ordre choisi
@@ -31,7 +48,7 @@ export function applyTabOrder(defaults, order) {
     const byId = new Map(defaults.map((tab) => [tab.id, tab]));
     /** @type {T[]} */
     const ordered = [];
-    for (const id of order) {
+    for (const id of moveElsewhereFromSupersededSpot(order.map(normalizeTabId))) {
         const tab = byId.get(normalizeTabId(id));
         if (tab) ordered.push(tab);
     }

@@ -187,11 +187,14 @@ export function drawLabels(two, geom, cfg, flip, labels = 'numbers') {
     const offset = 0.5 * boardHeight + cfg.label.distanceToBoard * checkerSize;
     // The numbers sit in the strip between board and canvas edge, under a 1-12 baseline 'top'.
     const strip = (geom.height - boardHeight) / 2 - cfg.label.distanceToBoard * checkerSize;
+    // The bottom numbers rise by half that distance, which leaves it free below them: the canvas
+    // edge is the divider between the board and the panels, and they must not rest on it.
+    const bottomOffset = offset - 0.5 * cfg.label.distanceToBoard * checkerSize;
     const widest = labels === 'both' ? 'Y24' : '24';
     const size = Math.max(0, Math.min(fittedTextSize([widest], 0.9 * checkerSize, cfg.label.size), strip));
     for (let p = 1; p <= 24; p++) {
         const bottom = p <= 12;
-        const t = two.makeText(pointLabel(p, flip, labels), pointColumnX(geom, cfg.orientation, p), bottom ? originY + offset : originY - offset);
+        const t = two.makeText(pointLabel(p, flip, labels), pointColumnX(geom, cfg.orientation, p), bottom ? originY + bottomOffset : originY - offset);
         t.size = size;
         t.alignment = 'center';
         t.baseline = bottom ? 'top' : 'middle';

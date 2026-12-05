@@ -54,6 +54,25 @@ describe('normalizeTabId', () => {
     });
 });
 
+describe('Autres bases laissée à son ancienne place', () => {
+    const IDS = ['matches', 'tournaments', 'collections', 'search', 'analysis', 'comments', 'eval', 'reference', 'training', 'anki', 'duel', 'elsewhere', 'stats', 'transcription', 'metadata'];
+    const DEFAULTS = IDS.map((id) => ({ id }));
+    const run = (/** @type {string[]} */ order) => applyTabOrder(DEFAULTS, order).map((t) => t.id);
+    test('est déplacée seule après Transcription, le reste intact', () => {
+        const expected = IDS.filter((id) => id !== 'elsewhere');
+        expected.splice(expected.indexOf('transcription') + 1, 0, 'elsewhere');
+        expect(run(IDS)).toEqual(expected);
+    });
+    test('ne se redéclenche pas une fois déplacée', () => {
+        const once = run(IDS);
+        expect(run(once)).toEqual(once);
+    });
+    test('une place choisie ailleurs est gardée', () => {
+        const mine = ['elsewhere', ...IDS.filter((id) => id !== 'elsewhere')];
+        expect(run(mine)).toEqual(mine);
+    });
+});
+
 describe('ordre par défaut du catalogue', () => {
     test('Référence entre Eval et Entraînement, Autres bases entre Transcription et Métadonnées', async () => {
         const { TABS } = await import('../services/tabCatalog.js');

@@ -707,6 +707,14 @@ describe('text follows the size of the board', () => {
         expect(estimateTextWidth(count.args[0], count.size)).toBeLessThanOrEqual(scs);
     });
 
+    test('the bottom numbers leave room under them before the canvas edge', () => {
+        const two = recorder();
+        drawLabels(two, geom, makeCfg(), false);
+        const [bottomLabel] = two.of('text');
+        const stripBottom = geom.originY + geom.height / 2;
+        expect(bottomLabel.args[2] + bottomLabel.size).toBeLessThan(stripBottom);
+    });
+
     test('a full-size board keeps the configured sizes', () => {
         const two = recorder();
         const pos = startPos();
