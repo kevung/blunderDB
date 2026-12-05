@@ -153,6 +153,14 @@ func TestStructureEntryRollReadWithoutDice(t *testing.T) {
 	if e.RollRead || r.StateOf(e) == Sure {
 		t.Errorf("entry should go to review: %+v", e)
 	}
+	// A roll read on a diagram whose board is not a position.
+	u := structureEntry(structure.Diagram{Board: "", State: structure.Uncertain,
+		Context: structure.Context{Cube: 1, CubeRead: true, DiceCited: true, DiceRead: true, TurnRead: true, Turn: 1, Dice: [2]int{4, 1}}}, 1, plainDefaults)
+	u.Page = 1
+	r.Entries = []Entry{u}
+	if err := r.Validate(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func pngWithDPI(t *testing.T, img image.Image, ppm uint32) []byte {

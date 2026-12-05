@@ -253,6 +253,8 @@ func structureEntry(d structure.Diagram, rank int, defaults *Defaults) Entry {
 		}
 	}
 	if e.Position == "" {
+		// No position carries the roll: it is not a reading of the entry.
+		e.RollRead = false
 		e.Checkers = Uncertain
 		if d.Board == "" {
 			e.Doubts = append(e.Doubts, doubtPosition(errors.New("the reading is not a position")))
