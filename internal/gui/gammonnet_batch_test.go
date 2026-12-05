@@ -184,17 +184,30 @@ func TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation(t *testing.T) 
 	}
 }
 
+// A batch is running from the moment Start returns, not once its goroutine
+// is scheduled; a batch over nothing may already have ended by then, so the
+// run is held open.
+func TestGammonNetBatch_RunsFromTheReturnOfStart(t *testing.T) {
+	a := memoryApp(t)
+	release := make(chan struct{})
+	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+		<-release
+		return database.GammonNetBatchSummary{}, nil
+	})
+	if !a.GammonNetBatchRunning() {
+		t.Error("a batch just started is not running")
+	}
+	close(release)
+}
+
 // A batch scoped to Matches names them in every event, so a caller waiting
 // on its own Matches tells them from a batch started elsewhere; while it
-// runs, GammonNetBatchRunning says so, and a library batch names none.
+// runs, and a library batch names none.
 func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
 	a := memoryApp(t)
 	events := recordEvents(a, nil)
 	ids := []int64{11, 12}
 	a.StartGammonNetMatchesBatch(ids, 2, 0, 0)
-	if !a.GammonNetBatchRunning() {
-		t.Error("a batch just started is not running")
-	}
 	for {
 		e, seen := lastEvent(t, events)
 		if !strings.HasPrefix(e.name, "gammonnet-batch:") || e.name == "gammonnet-batch:waiting" {
