@@ -3,7 +3,12 @@
   "cases": [
     {
       "command": "s",
-      "expected": {}
+      "expected": {
+        "searchText": "",
+        "movePatternFilter": "",
+        "exceptDiceFilter": "",
+        "positionIDsFilter": ""
+      }
     },
     {
       "command": "s cube score d nc M i fl x",
@@ -67,7 +72,8 @@
     {
       "command": "s p>30",
       "expected": {
-        "pipCountFilter": "p>30"
+        "pipCountFilter": "p>30",
+        "excludeStructure": false
       }
     },
     {
@@ -109,6 +115,13 @@
       "command": "s o5",
       "expected": {
         "player1CheckerOffFilter": "o5,5"
+      }
+    },
+    {
+      "command": "s O4 Z2",
+      "expected": {
+        "player2CheckerOffFilter": "O4,4",
+        "player2CheckerInZoneFilter": "Z2,2"
       }
     },
     {
