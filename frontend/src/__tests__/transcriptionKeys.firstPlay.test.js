@@ -12,20 +12,9 @@
 
 import { describe, test, expect } from 'vitest';
 import { PHASE, COMMAND, initialKeyState, pressKey, dieOf } from '../services/transcriptionKeys.js';
+import { key } from './helpers/transcriptionKeys.js';
 
 const FIRST_PLAY = { expects: 'checker' };
-
-/**
- * Une frappe. Les chiffres sont positionnels (`event.code`), les lettres se
- * lisent au caractère produit (`event.key`) : le pilote pose les deux, comme le
- * navigateur le fait.
- */
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
 
 /** Enchaîne des frappes et rend l'état final avec tous les gestes émis. */
 function type(/** @type {any} */ codes, context = FIRST_PLAY, start = initialKeyState()) {

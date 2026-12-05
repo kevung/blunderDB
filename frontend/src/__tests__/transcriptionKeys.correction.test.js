@@ -15,13 +15,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { PHASE, COMMAND, MODE, initialKeyState, pressKey, applyCandidates, enterDicePair, transcriptionMode } from '../services/transcriptionKeys.js';
-
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
+import { key } from './helpers/transcriptionKeys.js';
 
 const CHECKER = { expects: 'checker' };
 
