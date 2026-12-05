@@ -31,6 +31,7 @@
     const STARTING_BOARD = '-b----E-C---eE---c-e----B-';
     const DEFAULT_CONTEXT = '0:0:1:00:0:0:0:0:10';
     import { modifierSelect } from '../utils/multiSelect.js';
+    import { trackSize } from '../utils/trackWidth.js';
     import { isBareLetter, isLetter } from '../utils/keys.js';
     import { closeOnEscape } from '../services/escapeService.js';
     import PositionEditor from './PositionEditor.svelte';
@@ -139,6 +140,9 @@
     // entrées douteuses.
     /** @type {'one'|'field'} */
     let view = $state('one');
+    // The editor's box, measured in its own CSS pixels: container units (cqw/cqh) are scaled a second
+    // time by the interface `zoom` in WebKitGTK, which drew the board taller than its box.
+    let editorBox = $state({ w: 0, h: 0 });
     /** @type {number|null} */
     let anchor = null;
 
@@ -815,7 +819,7 @@
                     >
                     <button type="button" data-testid="document-sheet-grid-close" onclick={closeGrid}>{$t('common.close')} <kbd>Esc</kbd></button>
                 </div>
-                <div class="sheet-grid" style="grid-template-columns: repeat({cols}, 1fr)" data-testid="document-sheet-grid">
+                <div class="sheet-grid" style="grid-template-columns: repeat({cols}, minmax(0, 1fr))" data-testid="document-sheet-grid">
                     {#each gridEntries as e, i (e.rank)}
                         <DocumentSheetCell
                             entry={e}
@@ -869,7 +873,12 @@
                     </figure>
                     <figure class="sheet-read" class:doubt={doubtsOf(entry).length > 0 && toTreat(entry)} class:dirty class:rejected={entry.rejected} data-testid="document-sheet-board">
                         <figcaption>{$t('documentImport.sheet.readHint')}</figcaption>
-                        <div class="sheet-editor" data-testid="document-sheet-editor">
+                        <div
+                            class="sheet-editor"
+                            data-testid="document-sheet-editor"
+                            style={editorBox.w > 0 ? `--box-w: ${editorBox.w}px; --box-h: ${editorBox.h}px` : undefined}
+                            use:trackSize={(w, h) => (editorBox = { w, h })}
+                        >
                             {#key entry.rank}
                                 <PositionEditor xgid={draft} {orientation} counting label={$t('documentImport.sheet.editor')} onchange={boardEdited} />
                             {/key}
@@ -1059,9 +1068,12 @@
         min-height: 0;
         overflow-y: auto;
         align-content: start;
+        /* Each row takes its pair's height and the grid scrolls: WebKitGTK otherwise shares the
+           grid's height among the rows and crops the drawings. */
+        grid-auto-rows: max-content;
     }
     /* The book and the reading stay side by side, two equal columns that shrink to the height
-       left; each drawing keeps its ratio inside its column (container units). */
+       left; each drawing keeps its ratio inside its column (measured box). */
     .sheet-boards {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1096,7 +1108,6 @@
     .sheet-editor {
         flex: 1;
         min-height: 0;
-        container-type: size;
         overflow: hidden;
     }
     .sheet-editor :global(.surface) {
@@ -1119,7 +1130,7 @@
     }
     /* The editor's counts sit under its drawing. */
     .sheet-editor :global(svg) {
-        width: min(100cqw, (100cqh - 1.8em) * 360 / 263);
+        width: min(var(--box-w, 100%), (var(--box-h, 100vh) - 1.8em) * 360 / 263);
         height: auto;
         aspect-ratio: 360 / 263;
         display: block;
