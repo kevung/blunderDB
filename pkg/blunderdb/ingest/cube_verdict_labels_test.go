@@ -58,6 +58,11 @@ func TestComputeBestCubeActionLabels(t *testing.T) {
 		{0.6, 0.4, 1.0, "No Double"},
 		{1.2, 1.6, 1.0, "Too good to double, pass"},
 		{1.2, 0.9, 1.0, "Too good to double, take"},
+		// Playing on worth exactly the cash, the double a pass: the answer
+		// the label implies must be pass, a take being worse for the
+		// opponent.
+		{1.0, 1.6, 1.0, "Too good to double, pass"},
+		{1.0, 0.8, 1.0, "No Double"},
 	} {
 		if _, got := computeBestCubeAction(c.nd, c.dt, c.dp); got != c.want {
 			t.Errorf("computeBestCubeAction(%v, %v, %v) = %q, want %q", c.nd, c.dt, c.dp, got, c.want)

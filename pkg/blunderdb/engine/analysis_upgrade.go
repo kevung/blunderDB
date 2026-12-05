@@ -18,10 +18,12 @@ func IsUnevaluatedEquity(equity float64) bool { return equity <= unevaluatedEqui
 // than the cash (ND > D/P), the answer to a double then being the cheaper of
 // take and pass for the opponent; "No Double" otherwise. A too-good position
 // labelled "No Double" reads as one the opponent should take
-// (BestCubeVerdict) and is counted among the no-doubles.
+// (BestCubeVerdict) and is counted among the no-doubles. Playing on worth
+// exactly the cash (ND == D/P) is too good when the double is a pass
+// (D/T > D/P): "No Double" would make a correct pass a wrong one.
 func NoDoubleLabel(nd, dt, dp float64) string {
 	switch {
-	case nd <= dp:
+	case nd < dp, nd == dp && dt <= dp:
 		return "No Double"
 	case dt <= dp:
 		return "Too good to double, take"
