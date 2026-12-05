@@ -134,8 +134,12 @@ func directionReadCalls(f directedFixture) map[string]string {
 
 // checkDirectionReads is the behaviour both backends must show: every read answers with a
 // tag, a matching If-None-Match is a 304 until a gesture lands, and an unknown id is a 404.
-func checkDirectionReads(t *testing.T, ts *httptest.Server, f directedFixture) {
+// The clock is pinned: the tag folds in the minute, so a run that straddles one on the wall
+// clock would see a legitimate 200 where it asserts a 304.
+func checkDirectionReads(t *testing.T, ts *httptest.Server, srv *Server, f directedFixture) {
 	t.Helper()
+	pinned := time.Date(2026, 10, 1, 14, 0, 10, 0, time.UTC)
+	srv.opts.now = func() time.Time { return pinned }
 	tags := map[string]string{}
 	for path, body := range directionReadCalls(f) {
 		resp, b := readAs(t, ts, f.tenant, path, body, "")
@@ -194,7 +198,7 @@ func checkDirectionReads(t *testing.T, ts *httptest.Server, f directedFixture) {
 func TestDirectionReads_SQLite(t *testing.T) {
 	ts, srv := newTestServerAndHandler(t)
 	f := seedDirection(t, srv.opts.Storage, "1", "Open de Lyon")
-	checkDirectionReads(t, ts, f)
+	checkDirectionReads(t, ts, srv, f)
 }
 
 // TestDirectionReads_TagLivesOneMinute: proposals and pages depend on the time of the reading,

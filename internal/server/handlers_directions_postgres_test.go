@@ -15,7 +15,7 @@ import (
 func TestDirectionReads_Postgres(t *testing.T) {
 	ts, srv := newPostgresTestServerAndHandler(t)
 	f := seedDirection(t, srv.opts.Storage, "1", "Open de Lyon")
-	checkDirectionReads(t, ts, f)
+	checkDirectionReads(t, ts, srv, f)
 }
 
 // TestDirectionReads_TenantIsolationPostgres: ids are global on PostgreSQL, so another
