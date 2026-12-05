@@ -1057,12 +1057,6 @@ jobs:
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
         shell: bash
 
-      - name: Install UPX
-        if: runner.os == 'Windows'
-        uses: crazy-max/ghaction-upx@c83f378efc804f828e988debb88ed6116feb2368 # v4.0.0
-        with:
-          install-only: true
-
       - name: Install Linux Wails deps for libwebkit2gtk-4.0
         if: matrix.os == 'ubuntu-22.04'
         run: sudo apt-get update && sudo apt-get install libgtk-3-0 libwebkit2gtk-4.0-dev gcc-aarch64-linux-gnu
@@ -1091,18 +1085,18 @@ jobs:
         run: wails build -trimpath --platform 'linux' -o blunderDB-linux-webkit2gtk-4.1-${{ steps.vars.outputs.version }} -upx -clean -tags webkit2_41 -ldflags "-X github.com/kevung/blunderdb/internal/cli.appVersion=${{ steps.vars.outputs.version }}"
         shell: bash
 
-      # No -upx here: UPX is not installed on the Linux runners (the step above
-      # installs it on Windows only), and the amd64 Linux builds pass -upx to a
-      # Wails that simply warns and moves on. Spelling it out rather than
-      # copying a flag that does nothing.
+      # No -upx here: UPX is not installed on the runners, and the amd64 Linux
+      # builds pass -upx to a Wails that simply warns and moves on. Spelling it
+      # out rather than copying a flag that does nothing.
       - name: Build App Linux arm64 for libwebkit2gtk-4.1
         if: matrix.os == 'ubuntu-24.04-arm'
         run: wails build -trimpath --platform 'linux/arm64' -o blunderDB-linux-arm64-webkit2gtk-4.1-${{ steps.vars.outputs.version }} -clean -tags webkit2_41 -ldflags "-X github.com/kevung/blunderdb/internal/cli.appVersion=${{ steps.vars.outputs.version }}"
         shell: bash
 
+      # No -upx: packed executables are flagged by antivirus (false positives).
       - name: Build App Windows
         if: runner.os == 'Windows'
-        run: wails build -trimpath --platform 'windows' -o blunderDB-windows-${{ steps.vars.outputs.version }}.exe -upx -clean -tags webkit2_41 -ldflags "-X github.com/kevung/blunderdb/internal/cli.appVersion=${{ steps.vars.outputs.version }}"
+        run: wails build -trimpath --platform 'windows' -o blunderDB-windows-${{ steps.vars.outputs.version }}.exe -clean -tags webkit2_41 -ldflags "-X github.com/kevung/blunderdb/internal/cli.appVersion=${{ steps.vars.outputs.version }}"
         shell: bash
 
       # Note: Windows binaries are not code-signed. Free OSS Authenticode signing
