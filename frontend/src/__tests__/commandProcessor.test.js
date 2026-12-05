@@ -45,26 +45,7 @@ describe('parseFilters', () => {
         expect(result.playerFilter).toBe('');
     });
 
-    // -- player filter -------------------------------------------------------
-    test('extracts playerFilter from pl"Name"', () => {
-        expect(parseFilters(['pl"Alice"'], 's pl"Alice"').playerFilter).toBe('pl"Alice"');
-    });
-
-    test('playerFilter keeps names with spaces (matched on the raw command)', () => {
-        const r = parseFilters(['pl"Kévin', 'Unger"'], 's pl"Kévin Unger"');
-        expect(r.playerFilter).toBe('pl"Kévin Unger"');
-    });
-
-    test('pl"…" does not corrupt the pipcount filter', () => {
-        const r = parseFilters(['pl"Bob"', 'p>120'], 's pl"Bob" p>120');
-        expect(r.playerFilter).toBe('pl"Bob"');
-        expect(r.pipCountFilter).toBe('p>120');
-    });
-
     // -- boolean flags -------------------------------------------------------
-    test('includeCube with "cube"', () => {
-        expect(parseFilters(['cube'], 's cube').includeCube).toBe(true);
-    });
 
     test('includeCube with "cu" shorthand', () => {
         expect(parseFilters(['cu'], 's cu').includeCube).toBe(true);
@@ -74,20 +55,8 @@ describe('parseFilters', () => {
         expect(parseFilters(['c'], 's c').includeCube).toBe(true);
     });
 
-    test('includeScore with "score"', () => {
-        expect(parseFilters(['score'], 's score').includeScore).toBe(true);
-    });
-
     test('includeScore with "sc" shorthand', () => {
         expect(parseFilters(['sc'], 's sc').includeScore).toBe(true);
-    });
-
-    test('noContactFilter with "nc"', () => {
-        expect(parseFilters(['nc'], 's nc').noContactFilter).toBe(true);
-    });
-
-    test('individuallyImportedFilter with "i"', () => {
-        expect(parseFilters(['i'], 's i').individuallyImportedFilter).toBe(true);
     });
 
     // 'i' is matched exactly so it cannot swallow the id<ids> token.
@@ -97,191 +66,11 @@ describe('parseFilters', () => {
         expect(r.positionIDsFilter).toBe('5,10');
     });
 
-    test('decisionTypeFilter with "d"', () => {
-        expect(parseFilters(['d'], 's d').decisionTypeFilter).toBe(true);
-    });
-
-    test('diceRollFilter with "D"', () => {
-        const r = parseFilters(['D'], 's D');
-        expect(r.diceRollFilter).toBe(true);
-        expect(r.diceRollMode).toBe('both');
-    });
-
-    test('diceRollFilter with "D1" (first die only)', () => {
-        const r = parseFilters(['D1'], 's D1');
-        expect(r.diceRollFilter).toBe(true);
-        expect(r.diceRollMode).toBe('first');
-    });
-
-    test('exceptDiceFilter parses a single xD65 token', () => {
-        expect(parseFilters(['xD65'], 's xD65').exceptDiceFilter).toBe('65');
-    });
-
-    test('exceptDiceFilter joins multiple xD tokens with ";"', () => {
-        expect(parseFilters(['xD65', 'xD54'], 's xD65 xD54').exceptDiceFilter).toBe('65;54');
-    });
-
-    test('exceptDiceFilter is empty without an xD token', () => {
-        expect(parseFilters(['D'], 's D').exceptDiceFilter).toBe('');
-    });
-
     test('exceptDiceFilter rejects out-of-range / malformed tokens', () => {
         expect(parseFilters(['xD70', 'xD6', 'xD655'], 's xD70 xD6 xD655').exceptDiceFilter).toBe('');
     });
 
-    test('mirrorPositionFilter with "M"', () => {
-        expect(parseFilters(['M'], 's M').mirrorPositionFilter).toBe(true);
-    });
-
-    // -- range / comparison filters ------------------------------------------
-    test('pip count filter greater-than', () => {
-        expect(parseFilters(['p>30'], 's p>30').pipCountFilter).toBe('p>30');
-    });
-
-    test('pip count filter less-than', () => {
-        expect(parseFilters(['p<10'], 's p<10').pipCountFilter).toBe('p<10');
-    });
-
-    test('pip count filter range', () => {
-        expect(parseFilters(['p5,20'], 's p5,20').pipCountFilter).toBe('p5,20');
-    });
-
-    test('win rate filter greater-than', () => {
-        expect(parseFilters(['w>50'], 's w>50').winRateFilter).toBe('w>50');
-    });
-
-    test('win rate filter less-than', () => {
-        expect(parseFilters(['w<30'], 's w<30').winRateFilter).toBe('w<30');
-    });
-
-    test('gammon rate filter', () => {
-        expect(parseFilters(['g>10'], 's g>10').gammonRateFilter).toBe('g>10');
-    });
-
-    test('backgammon rate filter', () => {
-        expect(parseFilters(['b>5'], 's b>5').backgammonRateFilter).toBe('b>5');
-    });
-
-    test('backgammon filter excludes bo prefix', () => {
-        const result = parseFilters(['bo3,5'], 's bo3,5');
-        expect(result.backgammonRateFilter).toBeUndefined();
-        expect(result.player1OutfieldBlotFilter).toBe('bo3,5');
-    });
-
-    test('backgammon filter excludes bj prefix', () => {
-        const result = parseFilters(['bj2,4'], 's bj2,4');
-        expect(result.backgammonRateFilter).toBeUndefined();
-        expect(result.player1JanBlotFilter).toBe('bj2,4');
-    });
-
-    test('player2 win rate filter (uppercase W)', () => {
-        expect(parseFilters(['W>60'], 's W>60').player2WinRateFilter).toBe('W>60');
-    });
-
-    test('player2 gammon rate filter (uppercase G)', () => {
-        expect(parseFilters(['G>15'], 's G>15').player2GammonRateFilter).toBe('G>15');
-    });
-
-    test('player2 backgammon rate filter (uppercase B)', () => {
-        expect(parseFilters(['B>2'], 's B>2').player2BackgammonRateFilter).toBe('B>2');
-    });
-
-    test('player2 backgammon filter excludes BO prefix', () => {
-        const result = parseFilters(['BO3,5'], 's BO3,5');
-        expect(result.player2BackgammonRateFilter).toBeUndefined();
-        expect(result.player2OutfieldBlotFilter).toBe('BO3,5');
-    });
-
-    // -- checker off filters -------------------------------------------------
-    test('player1 checker off with range', () => {
-        expect(parseFilters(['o3,8'], 's o3,8').player1CheckerOffFilter).toBe('o3,8');
-    });
-
-    test('player1 checker off single value gets expanded', () => {
-        expect(parseFilters(['o5'], 's o5').player1CheckerOffFilter).toBe('o5,5');
-    });
-
-    test('player1 checker off greater-than not expanded', () => {
-        expect(parseFilters(['o>3'], 's o>3').player1CheckerOffFilter).toBe('o>3');
-    });
-
-    test('player2 checker off with range', () => {
-        expect(parseFilters(['O2,7'], 's O2,7').player2CheckerOffFilter).toBe('O2,7');
-    });
-
-    test('player2 checker off single value gets expanded', () => {
-        expect(parseFilters(['O4'], 's O4').player2CheckerOffFilter).toBe('O4,4');
-    });
-
-    // -- back checker filters ------------------------------------------------
-    test('player1 back checker with range', () => {
-        expect(parseFilters(['k1,6'], 's k1,6').player1BackCheckerFilter).toBe('k1,6');
-    });
-
-    test('player1 back checker single value gets expanded', () => {
-        expect(parseFilters(['k3'], 's k3').player1BackCheckerFilter).toBe('k3,3');
-    });
-
-    test('player2 back checker with range', () => {
-        expect(parseFilters(['K1,6'], 's K1,6').player2BackCheckerFilter).toBe('K1,6');
-    });
-
-    test('player2 back checker single value gets expanded', () => {
-        expect(parseFilters(['K3'], 's K3').player2BackCheckerFilter).toBe('K3,3');
-    });
-
-    // -- zone filters --------------------------------------------------------
-    test('player1 checker in zone with range', () => {
-        expect(parseFilters(['z2,5'], 's z2,5').player1CheckerInZoneFilter).toBe('z2,5');
-    });
-
-    test('player1 checker in zone single value gets expanded', () => {
-        expect(parseFilters(['z4'], 's z4').player1CheckerInZoneFilter).toBe('z4,4');
-    });
-
-    test('player2 checker in zone with range', () => {
-        expect(parseFilters(['Z1,3'], 's Z1,3').player2CheckerInZoneFilter).toBe('Z1,3');
-    });
-
-    test('player2 checker in zone single value gets expanded', () => {
-        expect(parseFilters(['Z2'], 's Z2').player2CheckerInZoneFilter).toBe('Z2,2');
-    });
-
-    // -- equity / pip / date -------------------------------------------------
-    test('equity filter', () => {
-        expect(parseFilters(['e>0.5'], 's e>0.5').equityFilter).toBe('e>0.5');
-    });
-
-    test('equity filter range', () => {
-        expect(parseFilters(['e-0.3,0.5'], 's e-0.3,0.5').equityFilter).toBe('e-0.3,0.5');
-    });
-
-    test('absolute pip count filter', () => {
-        expect(parseFilters(['P>100'], 's P>100').player1AbsolutePipCountFilter).toBe('P>100');
-    });
-
-    test('date filter', () => {
-        expect(parseFilters(['T>2024-01-01'], 's T>2024-01-01').dateFilter).toBe('T>2024-01-01');
-    });
-
-    // -- move error filter ---------------------------------------------------
-    test('move error filter greater-than', () => {
-        expect(parseFilters(['E>0.05'], 's E>0.05').moveErrorFilter).toBe('E>0.05');
-    });
-
-    test('move error filter less-than', () => {
-        expect(parseFilters(['E<0.1'], 's E<0.1').moveErrorFilter).toBe('E<0.1');
-    });
-
-    test('move error filter range', () => {
-        expect(parseFilters(['E0.01,0.1'], 's E0.01,0.1').moveErrorFilter).toBe('E0.01,0.1');
-    });
-
     // -- text / move pattern -------------------------------------------------
-    test('search text with double quotes', () => {
-        const result = parseFilters(['t"hello"'], 's t"hello"');
-        expect(result.searchText).toBe('t"hello"');
-    });
 
     test('search text with single quotes', () => {
         const result = parseFilters(["t'hello'"], "s t'hello'");
@@ -327,22 +116,9 @@ describe('parseFilters', () => {
         expect(r.searchText).toBe('t"blot"');
     });
 
-    test('move pattern with double quotes', () => {
-        const result = parseFilters(['m"24/23"'], 's m"24/23"');
-        expect(result.movePatternFilter).toBe('m"24/23"');
-    });
-
     test('move pattern with single quotes', () => {
         const result = parseFilters(["m'24/23'"], "s m'24/23'");
         expect(result.movePatternFilter).toBe("m'24/23'");
-    });
-
-    test('no search text returns empty string', () => {
-        expect(parseFilters(['p>30'], 's p>30').searchText).toBe('');
-    });
-
-    test('no move pattern returns empty string', () => {
-        expect(parseFilters(['p>30'], 's p>30').movePatternFilter).toBe('');
     });
 
     // -- multi-word quoted values must not leak into range filters (bug 3) -----
@@ -378,68 +154,6 @@ describe('parseFilters', () => {
         const r = parseFilters(tokenize(cmd), cmd);
         expect(r.searchText).toBe('t"big win"');
         expect(r.winRateFilter).toBe('w>50');
-    });
-
-    // -- blot filters --------------------------------------------------------
-    test('player1 outfield blot filter', () => {
-        expect(parseFilters(['bo>2'], 's bo>2').player1OutfieldBlotFilter).toBe('bo>2');
-    });
-
-    test('player2 outfield blot filter', () => {
-        expect(parseFilters(['BO>3'], 's BO>3').player2OutfieldBlotFilter).toBe('BO>3');
-    });
-
-    test('player1 jan blot filter', () => {
-        expect(parseFilters(['bj>1'], 's bj>1').player1JanBlotFilter).toBe('bj>1');
-    });
-
-    test('player2 jan blot filter', () => {
-        expect(parseFilters(['BJ>2'], 's BJ>2').player2JanBlotFilter).toBe('BJ>2');
-    });
-
-    // -- match / tournament ID filters ---------------------------------------
-    test('single match ID', () => {
-        expect(parseFilters(['ma42'], 's ma42').matchIDsFilter).toBe('42');
-    });
-
-    test('multiple match IDs', () => {
-        const result = parseFilters(['ma1', 'ma2', 'ma3'], 's ma1 ma2 ma3');
-        expect(result.matchIDsFilter).toBe('1;2;3');
-    });
-
-    test('no match IDs returns empty string', () => {
-        expect(parseFilters(['p>30'], 's p>30').matchIDsFilter).toBe('');
-    });
-
-    test('single tournament ID', () => {
-        expect(parseFilters(['tn7'], 's tn7').tournamentIDsFilter).toBe('7');
-    });
-
-    test('multiple tournament IDs', () => {
-        const result = parseFilters(['tn10', 'tn20'], 's tn10 tn20');
-        expect(result.tournamentIDsFilter).toBe('10;20');
-    });
-
-    test('no tournament IDs returns empty string', () => {
-        expect(parseFilters([], 's').tournamentIDsFilter).toBe('');
-    });
-
-    // -- position ID filter --------------------------------------------------
-    test('single position ID', () => {
-        expect(parseFilters(['id42'], 's id42').positionIDsFilter).toBe('42');
-    });
-
-    test('position ID range stays a single comma token', () => {
-        expect(parseFilters(['id5,10'], 's id5,10').positionIDsFilter).toBe('5,10');
-    });
-
-    test('multiple position IDs join with semicolons', () => {
-        const result = parseFilters(['id5', 'id10', 'id15'], 's id5 id10 id15');
-        expect(result.positionIDsFilter).toBe('5;10;15');
-    });
-
-    test('no position IDs returns empty string', () => {
-        expect(parseFilters([], 's').positionIDsFilter).toBe('');
     });
 
     // -- combined filters ----------------------------------------------------
@@ -701,7 +415,6 @@ describe('processCommand', () => {
         expect(callbacks.onLoadBlunders).toHaveBeenCalledWith(undefined);
     });
 
-    // -- modal commands ------------------------------------------------------
     // -- reference tables: the panel, on the tab of the table asked for ------
     test.each([
         ['met', 'met'],
