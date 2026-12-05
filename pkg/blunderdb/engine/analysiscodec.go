@@ -41,9 +41,10 @@ import (
 //
 // The signatures cannot collide: 0xBA is neither '{', the zstd magic's first
 // byte nor a zlib CMF (whose low nibble is 8). Legacy rows are read forever
-// and upgraded opportunistically (RecompressAnalysisData on native-.db import,
-// RecompressAnalysesConcurrently in sqlite.Storage.Vacuum and in the explicit
-// re-encoding pass) — never in a schema migration: a schema bump is for DDL,
+// and upgraded opportunistically (a native-.db import re-encodes through
+// AnalysisStore.Merge; RecompressAnalysesConcurrently runs in
+// sqlite.Storage.Vacuum and in the explicit re-encoding pass) — never in a
+// schema migration: a schema bump is for DDL,
 // not for the bytes inside an unchanged BLOB column.
 //
 // zstd is written at level 7: level 19 costs twenty times the CPU for under
@@ -269,8 +270,8 @@ func NeedsRecompression(data []byte) bool {
 }
 
 // RecompressAnalysisData rewrites a legacy blob in the binary format and
-// returns a binary blob unchanged. It is the opportunistic upgrade path
-// (native-.db import), so no migration step is needed.
+// returns a binary blob unchanged: the sequential reference the tests hold
+// RecompressAnalysesConcurrently to.
 func RecompressAnalysisData(data []byte) ([]byte, error) {
 	if !NeedsRecompression(data) {
 		return data, nil

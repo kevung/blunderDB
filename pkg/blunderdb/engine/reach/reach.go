@@ -229,20 +229,3 @@ func successors(s state, admit func(d1, d2 int) bool) []state {
 	}
 	return out
 }
-
-// Successors lists the structures one legal play, by either side, can lead
-// to from s. Exposed for the tests and for measurement.
-func Successors(s Structure) []Structure {
-	seen := map[Structure]struct{}{}
-	var out []Structure
-	for _, st := range []state{{s.A, s.B}, {s.B, s.A}} {
-		for _, n := range successors(st, nil) {
-			k := NewStructure(n.P, n.Q)
-			if _, ok := seen[k]; !ok {
-				seen[k] = struct{}{}
-				out = append(out, k)
-			}
-		}
-	}
-	return out
-}

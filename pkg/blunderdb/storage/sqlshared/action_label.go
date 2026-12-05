@@ -98,16 +98,6 @@ func ActionIsSQL(col, label string) string {
 	return col + " = " + fmt.Sprint(fixedActionCode(label))
 }
 
-// ActionNotInSQL renders COALESCE(label, ”) NOT IN (labels) for labels of
-// the fixed list.
-func ActionNotInSQL(col string, labels ...string) string {
-	codes := make([]string, len(labels))
-	for i, l := range labels {
-		codes[i] = fmt.Sprint(fixedActionCode(l))
-	}
-	return ActionCodeOrEmptySQL(col) + " NOT IN (" + strings.Join(codes, ", ") + ")"
-}
-
 // fixedActionCode is the code of a label a query spells; a label outside the
 // fixed list is a programming error.
 func fixedActionCode(label string) int64 {

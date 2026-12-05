@@ -54,28 +54,6 @@ var (
 // reconstructed position rather than part of it (ADR-0001).
 const positionSelectCols = `id, state, decision_type, player_on_roll, dice_1, dice_2, cube_value, cube_owner, score_1, score_2, has_jacoby, has_beaver, individually_imported, flagged`
 
-// scanPositionRow scans a sql.Row / sql.Rows into a Position using the column
-// order from positionSelectCols. NULLs are treated as zero (safe for v2+).
-func scanPositionRow(scanner interface {
-	Scan(dest ...interface{}) error
-}) (Position, error) {
-	var id int64
-	var state string
-	var dt, por, d1, d2, cv, co, s1, s2, hj, hb sql.NullInt64
-	var individual, flagged sql.NullBool
-	err := scanner.Scan(&id, &state, &dt, &por, &d1, &d2, &cv, &co, &s1, &s2, &hj, &hb, &individual, &flagged)
-	if err != nil {
-		return Position{}, err
-	}
-	pos := reconstructPosition(id, state,
-		int(dt.Int64), int(por.Int64), int(d1.Int64), int(d2.Int64),
-		int(cv.Int64), int(co.Int64), int(s1.Int64), int(s2.Int64),
-		int(hj.Int64), int(hb.Int64))
-	pos.IndividuallyImported = individual.Bool
-	pos.Flagged = flagged.Bool
-	return pos, nil
-}
-
 // positionIdentityJSON marshals only what makes two positions the same position.
 // The .db importer keys a lookup map on it, so every non-identity field is
 // zeroed: the row id, the provenance flag (ADR-0001) and the study mark

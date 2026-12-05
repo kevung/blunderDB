@@ -47,7 +47,7 @@ lise ces index.
    code ≥ `domain.FirstRegisteredActionCode` (1000). Toute lecture passe par
    `sqlshared.ActionLabelSQL` (un `CASE` des codes fixes, puis `action_label`), toute écriture
    par `sqlshared.ActionCodeFor` ; une requête qui compare à un libellé fixe passe par
-   `ActionIsSQL` / `ActionNotInSQL`. Aucune requête n'épelle un code. L'étape SQLite reconstruit
+   `ActionIsSQL`. Aucune requête n'épelle un code. L'étape SQLite reconstruit
    chaque colonne en `INTEGER` (une colonne déclarée `TEXT` stockerait le code en texte) ;
    PostgreSQL fait de même dans `034_weight_wave.sql`.
 

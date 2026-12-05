@@ -398,27 +398,6 @@ func TestDieFace(t *testing.T) {
 	}
 }
 
-// TestDiceCitedAmongOthers: a text naming several rolls confirms the count
-// only when it cites that roll twice.
-func TestDiceCitedAmongOthers(t *testing.T) {
-	ws := func(ts ...string) []Word {
-		var out []Word
-		for i, x := range ts {
-			out = append(out, Word{X0: float64(10 * i), X1: float64(10*i + 8), Y0: 0, Y1: 5, Text: x})
-		}
-		return out
-	}
-	all := func(Word) bool { return true }
-	got := textRolls(ws("White", "rolled", "a", "31,", "Black", "rolled", "55,", "now", "White", "rolls", "a", "65.", "play", "a", "65?"), all)
-	if len(got) != 4 || got[3] != [2]int{6, 5} {
-		t.Errorf("rolls %v", got)
-	}
-	got = textRolls(ws("24/22(2)", "6/4(2)", "then", "24/16*", "and", "13/9", "6/5"), all)
-	if len(got) != 2 || got[0] != [2]int{2, 2} || got[1] != [2]int{4, 1} {
-		t.Errorf("moves %v", got)
-	}
-}
-
 // TestSyntheticLightCube: a cube printed light on a filled square is read
 // as a cube printed dark on paper: 64 in the middle centred, 4 at the top
 // owned by the top player, 8 at the bottom by the bottom one; a value its

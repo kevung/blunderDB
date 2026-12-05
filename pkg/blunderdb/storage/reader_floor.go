@@ -43,13 +43,6 @@ func CheckReaderFloorAs(floor, speaks string) error {
 	return nil
 }
 
-// RaisedReaderFloor is the floor to record after opening for writing: the
-// larger of the stored one and domain.MinReaderVersion, so a floor a newer
-// binary set is never lowered.
-func RaisedReaderFloor(stored string) string {
-	return RaisedReaderFloorTo(stored, domain.MinReaderVersion)
-}
-
 // RaisedReaderFloorTo is the larger of the stored floor and floor: a write
 // that needs a newer reader raises it, and nothing lowers it.
 func RaisedReaderFloorTo(stored, floor string) string {

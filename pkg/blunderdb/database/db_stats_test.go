@@ -20,7 +20,10 @@ import (
 func insertStatsFixtureRow(t *testing.T, db *Database, matchID int64, gameID int64, errMP int, dt int, player int, moveNum int) int64 {
 	t.Helper()
 	// Convert blunderDB encoding (0/1) to XG encoding (1/-1) to match what importers store.
-	xgPlayer := convertBlunderDBPlayerToXG(player)
+	xgPlayer := int32(1)
+	if player != 0 {
+		xgPlayer = -1
+	}
 	// Insert position
 	res, err := db.db.Exec(
 		`INSERT INTO position (decision_type, state) VALUES (?, '')`, dt,

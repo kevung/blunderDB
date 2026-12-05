@@ -76,12 +76,6 @@ func dataDirLocked() string {
 	return DefaultDataDir()
 }
 
-// GeneratedPath returns where a generated table of the given name lives (it
-// may not exist).
-func GeneratedPath(name string) string {
-	return filepath.Join(DataDir(), name)
-}
-
 // stamp fingerprints the candidate set so Resolve can cache the open handle
 // and still notice config changes, downloads completing, or file swaps.
 func stamp(paths []string) string {

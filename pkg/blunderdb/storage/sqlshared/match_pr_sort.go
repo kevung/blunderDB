@@ -36,12 +36,6 @@ var prSortKeys = map[string]struct {
 	"pr_opponent": {"opponent", false}, "pr_opponent_asc": {"opponent", false}, "pr_opponent_desc": {"opponent", true},
 }
 
-// IsMatchPRSort reports whether sort is a PR key MatchPRSort serves.
-func IsMatchPRSort(sort string) bool {
-	_, ok := prSortKeys[sort]
-	return ok
-}
-
 // MatchPRSort builds the join and order of a match list sorted by a PR; ok
 // is false when sort is no PR key.
 //

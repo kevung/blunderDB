@@ -258,8 +258,9 @@ func boardIsEmpty(b Board) bool {
 	return b.Bearoff[0] == 0 && b.Bearoff[1] == 0
 }
 
-// scanPositionRowWithState is scanPositionRow that also hands back the raw
-// state column, for the one caller that needs to re-read it.
+// scanPositionRowWithState scans a row in positionSelectCols order into a
+// Position and also hands back the raw state column, for the one caller that
+// needs to re-read it. NULLs read as zero.
 func scanPositionRowWithState(rows *sql.Rows, state *string) (Position, error) {
 	var id int64
 	var dt, por, d1, d2, cv, co, s1, s2, hj, hb sql.NullInt64

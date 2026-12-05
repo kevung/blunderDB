@@ -77,9 +77,6 @@ func (cli *CLI) stdout() io.Writer {
 	return cli.out
 }
 
-// SetOutput redirects the commands' standard output.
-func (cli *CLI) SetOutput(w io.Writer) { cli.out = w }
-
 // NewCLI creates a new CLI instance
 func NewCLI() *CLI {
 	return &CLI{

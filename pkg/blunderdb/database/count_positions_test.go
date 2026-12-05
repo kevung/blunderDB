@@ -36,7 +36,8 @@ func TestCountPositionsAfterImports(t *testing.T) {
 		defer rows.Close()
 		seen := make(map[string]int)
 		for rows.Next() {
-			pos, _ := scanPositionRow(rows)
+			var state string
+			pos, _ := scanPositionRowWithState(rows, &state)
 			key := fmt.Sprintf("%v|%v|%v|%d|%d|%v",
 				pos.Board, pos.Cube, pos.Score,
 				pos.PlayerOnRoll, pos.DecisionType, pos.Dice)
