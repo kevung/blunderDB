@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
 
 // Ctrl-V has two destinations, and the mode decides which. On a database
@@ -13,47 +14,29 @@ const SaveIndividualPosition = vi.fn();
 const ClipboardGetText = vi.fn();
 const ParsePositionText = vi.fn();
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn()
-}));
+const GetGammonNetAnalysisPly = vi.fn(() => Promise.resolve(2));
+const GetGammonNetPruneK = vi.fn(() => Promise.resolve(12));
 const CountPositionsWithoutAnalysis = vi.fn(() => Promise.resolve(0));
 const GetGammonNetAutoAnalyze = vi.fn(() => Promise.resolve(false));
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
+const setStatusBarMessage = vi.fn();
+
+const mocks = importServiceMocks({
+    GetGammonNetAutoAnalyze,
+    GetGammonNetAnalysisPly,
+    GetGammonNetPruneK,
     SaveIndividualPosition,
     CountPositionsWithoutAnalysis,
-    SaveAnalysis: vi.fn(),
-    SaveComment: vi.fn(),
-    LoadComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch: vi.fn(),
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition: vi.fn(),
-    ParsePositionText
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze,
-    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn(() => Promise.resolve(12))
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText }));
-const setStatusBarMessage = vi.fn();
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions: vi.fn() }));
-
+    ParsePositionText,
+    ClipboardGetText,
+    setStatusBarMessage
+});
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { pastePosition, importIdentifier } = await import('../services/importService.js');
 const { positionStore, clipboardPositionStore } = await import('../stores/positionStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');

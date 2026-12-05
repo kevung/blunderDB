@@ -1,6 +1,7 @@
 import { setMatchContext } from './helpers/matchContext.js';
 import { partial } from './helpers/partial.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
 
 // A watched folder imports without moving the user: mode, active search, tab,
@@ -30,49 +31,13 @@ const ImportFiles = vi.fn(async (paths) => {
     return summary;
 });
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    ImportFiles,
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn(),
-    QueueGammonNetBatch: vi.fn()
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze: vi.fn(async () => false),
-    GetGammonNetAnalysisPly: vi.fn(),
-    GetGammonNetPruneK: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition: vi.fn(),
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch,
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition,
-    ParsePositionText: vi.fn(),
-    BeginImportBatch: vi.fn(async () => 1),
-    FinishImportBatch: vi.fn(),
-    ImportReport: vi.fn(async () => null),
-    RefreshSearchStatistics: vi.fn(),
-    CountPositionsWithoutAnalysis: vi.fn(async () => 0)
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn(() => () => {}) }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions }));
-
+const mocks = importServiceMocks({ ImportFiles, ImportXGMatch, ImportXGPPosition, loadAllPositions });
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { importWatchedFiles } = await import('../services/importService.js');
 const { activeTabStore, currentPositionIndexStore, statusBarModeStore } = await import('../stores/uiStore.js');
 const { positionStore, matchContextStore } = await import('../stores/positionStore.js');

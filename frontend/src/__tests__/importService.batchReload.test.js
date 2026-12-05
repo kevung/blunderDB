@@ -1,5 +1,5 @@
-import { librariesWrittenStore } from '../stores/groupActivityStore.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
 
 // A batch import (folder, multi-select, drag-drop of several files) must
@@ -38,46 +38,24 @@ const ImportFiles = vi.fn(async (paths) => {
     return summary;
 });
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
+const mocks = importServiceMocks({
     ImportFiles,
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
     OpenPositionFolderDialog,
     CollectImportableFiles,
     ReadFileContent,
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn(),
-    QueueGammonNetBatch: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SaveIndividualPosition,
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
     ImportXGMatch,
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
     ImportXGPPosition,
     ParsePositionText,
-    RefreshSearchStatistics: vi.fn(),
-    CountPositionsWithoutAnalysis: vi.fn()
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze: vi.fn(async () => false),
-    GetGammonNetAnalysisPly: vi.fn(),
-    GetGammonNetPruneK: vi.fn()
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn(() => () => {}) }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions }));
-
+    loadAllPositions
+});
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
+const { librariesWrittenStore } = await import('../stores/groupActivityStore.js');
 const { importMultipleFiles, importFolder } = await import('../services/importService.js');
 const { positionsStore, matchContextStore } = await import('../stores/positionStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 
 // A resumed batch reopens its id and sends the backend only the files its
 // journal has not decided.
@@ -15,53 +16,13 @@ const ImportFiles = vi.fn(async (paths) => ({
     lastPositionID: 0
 }));
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn(),
-    QueueGammonNetBatch: vi.fn(),
-    ImportFiles
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze: vi.fn(async () => false),
-    GetGammonNetAnalysisPly: vi.fn(),
-    GetGammonNetPruneK: vi.fn(),
-    SaveLanguage: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition: vi.fn(),
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch: vi.fn(),
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportOGXMMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition: vi.fn(),
-    ParsePositionText: vi.fn(),
-    BeginImportBatch,
-    FinishImportBatch: vi.fn(),
-    ResumeImportBatch,
-    PendingImportFiles,
-    ImportReport: vi.fn(async () => null),
-    RefreshSearchStatistics: vi.fn(),
-    CountPositionsWithoutAnalysis: vi.fn(async () => 0)
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn(() => () => {}) }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn(), openDatabaseByPath: vi.fn() }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions: vi.fn() }));
-
+const mocks = importServiceMocks({ ImportFiles, BeginImportBatch, ResumeImportBatch, PendingImportFiles });
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { resumeImportBatch, resumeInterruptedImport } = await import('../services/importService.js');
 const { fileImportInterruptedStore } = await import('../stores/importModalStore.js');
 

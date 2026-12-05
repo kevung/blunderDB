@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 
 // Saving the position on the board goes through one backend call,
 // SaveIndividualPosition, which deduplicates on the Zobrist hash and records
@@ -15,37 +16,12 @@ const SaveAnalysis = vi.fn();
 const SaveComment = vi.fn();
 const LoadComment = vi.fn();
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition,
-    SaveAnalysis,
-    SaveComment,
-    LoadComment,
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch: vi.fn(),
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition: vi.fn(),
-    ParsePositionText: vi.fn()
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn() }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions: vi.fn() }));
-
+const mocks = importServiceMocks({ SaveIndividualPosition, SaveAnalysis, SaveComment, LoadComment });
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { savePositionAndAnalysis } = await import('../services/importService.js');
 
 describe('savePositionAndAnalysis', () => {
