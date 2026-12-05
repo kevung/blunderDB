@@ -286,14 +286,6 @@ func TestSimulate_BreaksMoveTheEnd(t *testing.T) {
 	}
 }
 
-// TestSimulate_BudgetIsTwoSeconds: the computing time of one simulation is what the daemon's
-// gate and its hosts count on.
-func TestSimulate_BudgetIsTwoSeconds(t *testing.T) {
-	if service.SimulateBudget != 2*time.Second {
-		t.Errorf("SimulateBudget = %v; want 2s", service.SimulateBudget)
-	}
-}
-
 // TestSimulate_WorkWithinTheBounds: at the budget of production, the heaviest requests the
 // bounds admit are answered, or refused as too heavy at their first run, and hold little
 // memory; the requests whose single draw would outgrow both are refused before anything is

@@ -47,37 +47,35 @@ func totals(p *Position) (black, white int) {
 	return black + p.Board.Bearoff[Black], white + p.Board.Bearoff[White]
 }
 
-// Bear off from a single point with overage: 15 Black on point 3, roll 6-5.
-func TestLegalMovesBearOffOverage(t *testing.T) {
-	p := mkPos(Black, 6, 5, map[int]int{3: 15})
-	plays := LegalMoves(&p)
-	if len(plays) != 1 {
-		t.Fatalf("expected 1 play, got %d", len(plays))
+// The plays of small positions, written out in full.
+func TestLegalMovesSmallPositions(t *testing.T) {
+	cases := []struct {
+		name string
+		pos  Position
+		want []string
+	}{
+		// 15 Black on point 3, both dice bear off by overage.
+		{"bear-off overage", mkPos(Black, 6, 5, map[int]int{3: 15}), []string{"3/off(2)"}},
+		// Black on the bar, both entry points blocked: an empty, non-nil list.
+		{"dance", mkPos(Black, 1, 2, map[int]int{25: 1, 6: 14, 24: -2, 23: -2, 1: -11}), []string{}},
+		// Both orders reach the same square: a single play.
+		{"one-checker race", mkPos(Black, 2, 1, map[int]int{5: 1}), []string{"5/3 3/2"}},
+		// Lone checker on 13: 13/7 (die 6) or 13/10 (die 3); the 14 on 7 are
+		// blocked and after either move the other die is blocked, so only one
+		// die plays and it must be the larger.
+		{"larger die", mkPos(Black, 6, 3, map[int]int{13: 1, 7: 14, 4: -2, 1: -2, 24: -11}), []string{"13/7"}},
+		// A lone checker on 2 with 5-2: the 5 bears it off by overage, so the
+		// larger die is playable and the play survives the larger-die rule.
+		{"larger die by overage bear-off", mkPos(Black, 5, 2, map[int]int{2: 1, 20: -15}), []string{"2/off"}},
 	}
-	r := plays[0].Result
-	if r.Board.Points[3].Checkers != 13 || r.Board.Bearoff[Black] != 2 {
-		t.Fatalf("bad bear-off result: pt3=%d off=%d", r.Board.Points[3].Checkers, r.Board.Bearoff[Black])
-	}
-}
-
-// No legal move (dance): Black on the bar, both entry points blocked.
-func TestLegalMovesDance(t *testing.T) {
-	p := mkPos(Black, 1, 2, map[int]int{25: 1, 6: 14, 24: -2, 23: -2, 1: -11})
-	plays := LegalMoves(&p)
-	if plays == nil || len(plays) != 0 {
-		t.Fatalf("expected a dance (empty non-nil), got %v", plays)
-	}
-}
-
-// A one-checker race: both orders reach the same square → a single play.
-func TestLegalMovesOneCheckerRace(t *testing.T) {
-	p := mkPos(Black, 2, 1, map[int]int{5: 1}) // 14 Black already off
-	plays := LegalMoves(&p)
-	if len(plays) != 1 {
-		t.Fatalf("expected 1 play, got %d", len(plays))
-	}
-	if plays[0].Result.Board.Points[2].Checkers != 1 || plays[0].Result.Board.Points[2].Color != Black {
-		t.Fatalf("checker should end on point 2: %+v", plays[0].Result.Board.Points[2])
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			plays := LegalMoves(&c.pos)
+			if plays == nil {
+				t.Fatal("LegalMoves returned nil, want a non-nil list")
+			}
+			assertNotations(t, plays, c.want)
+		})
 	}
 }
 
@@ -98,24 +96,6 @@ func TestLegalMovesHit(t *testing.T) {
 	}
 	if hit.Result.Board.Points[WhiteBar].Checkers != 1 || hit.Result.Board.Points[WhiteBar].Color != White {
 		t.Fatalf("hit White checker should be on the bar: %+v", hit.Result.Board.Points[WhiteBar])
-	}
-}
-
-// Larger-die rule: when only one die is playable, plays using only the smaller
-// die are illegal.
-func TestLegalMovesLargerDie(t *testing.T) {
-	// Lone Black checker on 13: 13/7 (die 6) or 13/10 (die 3). The 14 checkers on
-	// point 7 are blocked (White owns 4 and 1), nothing is home (no bear-off), and
-	// after either move the other die is blocked — so only one die plays and it
-	// must be the larger (6): the only legal play is 13/7.
-	p := mkPos(Black, 6, 3, map[int]int{13: 1, 7: 14, 4: -2, 1: -2, 24: -11})
-	plays := LegalMoves(&p)
-	if len(plays) != 1 {
-		t.Fatalf("larger-die: expected 1 play, got %d: %+v", len(plays), plays)
-	}
-	s := plays[0].Steps[0]
-	if s.From != 13 || s.To != 7 {
-		t.Fatalf("larger-die: expected 13/7 (die 6), got %d/%d", s.From, s.To)
 	}
 }
 
@@ -389,14 +369,6 @@ func TestLegalMovesSmallerDieExactBearOffIsNotTheLargerDie(t *testing.T) {
 	}
 	r := mkPos(White, 5, 2, mirrored)
 	assertNotations(t, LegalMoves(&r), want)
-}
-
-// A lone checker on the 2-point with 5-2: the 5 bears it off by overage (no
-// checker higher), so the larger die is playable and the play survives the
-// larger-die rule.
-func TestLegalMovesLargerDieOverageBearOffStillLegal(t *testing.T) {
-	p := mkPos(Black, 5, 2, map[int]int{2: 1, 20: -15})
-	assertNotations(t, LegalMoves(&p), []string{"2/off"})
 }
 
 // Doubles are untouched by the larger-die rule: 2-2 in the same position plays

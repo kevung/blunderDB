@@ -57,34 +57,37 @@ func repoRoot(t *testing.T) string {
 
 func TestLabeler_RendersEngineCodes(t *testing.T) {
 	l := direction.NewLabeler(catalog(t, "fr"), nil)
-
-	if got := l.Label(tournoi.Label{Kind: "round", N: 3}); got != "Ronde 3" {
-		t.Errorf("round label = %q", got)
-	}
-	if got := l.Label(tournoi.Label{Kind: "swiss_group", Losses: 1, Match: 4}); got != "1 défaite(s), match 4" {
-		t.Errorf("swiss group label = %q", got)
-	}
-	if got := l.Label(tournoi.Label{Kind: "main_draw", Sub: &tournoi.Label{Kind: "final"}}); got != "Principal, Finale" {
-		t.Errorf("composed label = %q", got)
-	}
-	if got := l.Note(tournoi.Note{Kind: "record", Wins: 3, Losses: 1}); got != "3 victoires, 1 défaites" {
-		t.Errorf("note = %q", got)
-	}
-	if got := l.Reason("waiting_table"); got != "aucune table libre" {
-		t.Errorf("reason = %q", got)
-	}
-	if got := l.Note(tournoi.Note{Kind: tournoi.NoteWithdrawn, Wins: 4, Losses: 2}); got != "retiré (4 victoires, 2 défaites)" {
-		t.Errorf("withdrawn from a swiss = %q", got)
-	}
+	fr := render.French()
 	sub := tournoi.Label{Kind: "semi_final"}
-	if got := l.Note(tournoi.Note{Kind: tournoi.NoteWithdrawn, Section: "main", Sub: &sub}); got != "retiré (principal, Demi-finale)" {
-		t.Errorf("withdrawn from a bracket = %q", got)
-	}
-	if got := l.Reason(tournoi.ReasonPlayerUnavailable); got != "joueur indisponible" {
-		t.Errorf("reason = %q", got)
-	}
-	if got := l.Reason(tournoi.ReasonPlayerBusy); got != "joue dans une autre épreuve" {
-		t.Errorf("reason = %q", got)
+	repA := tournoi.Label{Kind: tournoi.LabelRepechage, Section: "poule:A", Players: 1}
+	repB := tournoi.Label{Kind: tournoi.LabelRepechage, Section: "poule:B", Players: 2}
+	for _, c := range []struct{ what, got, want string }{
+		{"round", l.Label(tournoi.Label{Kind: "round", N: 3}), "Ronde 3"},
+		{"swiss group", l.Label(tournoi.Label{Kind: "swiss_group", Losses: 1, Match: 4}), "1 défaite(s), match 4"},
+		{"composed", l.Label(tournoi.Label{Kind: "main_draw", Sub: &tournoi.Label{Kind: "final"}}), "Principal, Finale"},
+		{"record", l.Note(tournoi.Note{Kind: "record", Wins: 3, Losses: 1}), "3 victoires, 1 défaites"},
+		{"withdrawn from a swiss", l.Note(tournoi.Note{Kind: tournoi.NoteWithdrawn, Wins: 4, Losses: 2}), "retiré (4 victoires, 2 défaites)"},
+		{"withdrawn from a bracket", l.Note(tournoi.Note{Kind: tournoi.NoteWithdrawn, Section: "main", Sub: &sub}), "retiré (principal, Demi-finale)"},
+		{"waiting table", l.Reason("waiting_table"), "aucune table libre"},
+		{"player unavailable", l.Reason(tournoi.ReasonPlayerUnavailable), "joueur indisponible"},
+		{"player busy", l.Reason(tournoi.ReasonPlayerBusy), "joue dans une autre épreuve"},
+		// A repechage reads as the engine's own French says it, ties included.
+		{"repechage of one", l.Label(repA), fr.Label(repA)},
+		{"repechage between tied candidates", l.Label(repB), fr.Label(repB)},
+		// An unknown code shows AS ITSELF rather than as a blank: a future version
+		// of the engine is then visible on screen, and the missing key names what
+		// to translate. An empty code is empty, not the word "empty".
+		{"unknown label", l.Label(tournoi.Label{Kind: "something_new"}), "something_new"},
+		{"unknown note", l.Note(tournoi.Note{Kind: "something_new"}), "something_new"},
+		{"unknown term", l.Term(render.Term("something_new"), 0), "something_new"},
+		{"empty label", l.Label(tournoi.Label{}), ""},
+		{"the director's phase name wins",
+			direction.NewLabeler(catalog(t, "en"), nil).PhaseName(tournoi.PhaseConfig{Kind: tournoi.KindBracket, Name: "Consolante du dimanche"}),
+			"Consolante du dimanche"},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s = %q, want %q", c.what, c.got, c.want)
+		}
 	}
 }
 
@@ -103,25 +106,6 @@ func TestLabeler_SectionNamesAreIdentifiers(t *testing.T) {
 		if got := l.SectionName(in); got != want {
 			t.Errorf("SectionName(%q) = %q, want %q", in, got, want)
 		}
-	}
-}
-
-// An unknown code shows AS ITSELF rather than as a blank: a future version of the engine is
-// then visible on screen, and the missing key names what to translate.
-func TestLabeler_UnknownCodeShowsItself(t *testing.T) {
-	l := direction.NewLabeler(catalog(t, "fr"), nil)
-	if got := l.Label(tournoi.Label{Kind: "something_new"}); got != "something_new" {
-		t.Errorf("unknown label = %q", got)
-	}
-	if got := l.Note(tournoi.Note{Kind: "something_new"}); got != "something_new" {
-		t.Errorf("unknown note = %q", got)
-	}
-	if got := l.Term(render.Term("something_new"), 0); got != "something_new" {
-		t.Errorf("unknown term = %q", got)
-	}
-	// And an empty code is empty, not the word "empty".
-	if got := l.Label(tournoi.Label{}); got != "" {
-		t.Errorf("empty label = %q", got)
 	}
 }
 
@@ -155,16 +139,6 @@ func TestLabeler_EveryLanguageAnswers(t *testing.T) {
 	}
 }
 
-// A phase the director named themselves keeps that name, in every language: it is their word,
-// not a code.
-func TestLabeler_DirectorsPhaseNameWins(t *testing.T) {
-	l := direction.NewLabeler(catalog(t, "en"), nil)
-	got := l.PhaseName(tournoi.PhaseConfig{Kind: tournoi.KindBracket, Name: "Consolante du dimanche"})
-	if got != "Consolante du dimanche" {
-		t.Errorf("phase name = %q", got)
-	}
-}
-
 // The count reaches a term that wants it, and is ignored by one that does not.
 func TestLabeler_TermTakesItsCount(t *testing.T) {
 	l := direction.NewLabeler(catalog(t, "fr"), nil)
@@ -173,21 +147,6 @@ func TestLabeler_TermTakesItsCount(t *testing.T) {
 	}
 	if got := l.Term(render.TermTable, 24); strings.Contains(got, "24") {
 		t.Errorf("the table heading should not carry a count: %q", got)
-	}
-}
-
-// A repechage reads as the engine's own French says it, and says so when the director chooses
-// between tied candidates.
-func TestLabeler_RepechageReadsAsTheEngine(t *testing.T) {
-	l := direction.NewLabeler(catalog(t, "fr"), nil)
-	fr := render.French()
-	for _, x := range []tournoi.Label{
-		{Kind: tournoi.LabelRepechage, Section: "poule:A", Players: 1},
-		{Kind: tournoi.LabelRepechage, Section: "poule:B", Players: 2},
-	} {
-		if got, want := l.Label(x), fr.Label(x); got != want {
-			t.Errorf("%+v reads %q, the engine %q", x, got, want)
-		}
 	}
 }
 
