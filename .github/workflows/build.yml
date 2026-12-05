@@ -934,11 +934,13 @@ jobs:
         run: golangci-lint run --build-tags postgres ./...
         shell: bash
 
-      # Measurement probes live behind the `measure` build tag so the suite
-      # never compiles them; vetting them here keeps the recipes the ADRs
-      # cite buildable.
-      - name: go vet (measure build tag)
-        run: go vet -tags measure ./...
+      # The measurement tools sit behind the `measure` tag (alone, or with
+      # `postgres`) and no test job builds them, so a signature change would
+      # break them unseen until someone ran them by hand.
+      - name: go vet (measure build tags)
+        run: |
+          go vet -tags measure ./...
+          go vet -tags 'postgres measure' ./...
         shell: bash
 
       # `filelock_windows.go` and `diskspace_windows.go` (storage/sqlite,

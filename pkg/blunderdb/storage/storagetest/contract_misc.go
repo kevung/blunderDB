@@ -53,6 +53,9 @@ func testFilterSaveAndList(t *testing.T, s storage.Storage) {
 	if got, err := fs.LoadEditPosition(ctx, "", "unknown"); err != nil || got != "" {
 		t.Fatalf("LoadEditPosition(unknown): got %q err %v, want empty", got, err)
 	}
+	if err := fs.SaveEditPosition(ctx, "", "unknown", "{}"); !errors.Is(err, storage.ErrNotFound) {
+		t.Fatalf("SaveEditPosition(unknown): got %v, want ErrNotFound", err)
+	}
 	// The "Sauf" structure lives beside the edit position and is independent
 	// of it: a filter carries none until one is stored, and an unknown filter
 	// reports ErrNotFound rather than silently creating a row.

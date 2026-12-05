@@ -59,6 +59,81 @@ func testMatchDeleteCascade(t *testing.T, s storage.Storage) {
 	}
 }
 
+// testMatchDeleteCascadeAnalyses pins that deleting a match leaves no analysis,
+// no import comment and no move analysis behind.
+func testMatchDeleteCascadeAnalyses(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+
+	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob"}
+	matchID, err := s.Matches().Save(ctx, "", &m)
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	g := domain.Game{MatchID: matchID, GameNumber: 1}
+	gameID, err := s.Matches().CreateGame(ctx, "", &g)
+	if err != nil {
+		t.Fatalf("CreateGame: %v", err)
+	}
+	p := checkerPos()
+	posID, err := s.Positions().Save(ctx, "", &p)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	mv := domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker", PositionID: posID, Player: 1}
+	moveID, err := s.Matches().CreateMove(ctx, "", &mv)
+	if err != nil {
+		t.Fatalf("CreateMove: %v", err)
+	}
+	if err := s.Analyses().Save(ctx, "", posID, &domain.PositionAnalysis{}); err != nil {
+		t.Fatalf("Save analysis: %v", err)
+	}
+	commentID, err := s.Comments().AddFrom(ctx, "", posID, "imported note", domain.CommentOriginXG)
+	if err != nil {
+		t.Fatalf("AddFrom comment: %v", err)
+	}
+	if _, err := s.Matches().CreateMoveAnalysis(ctx, "", &domain.MoveAnalysis{
+		MoveID: moveID, AnalysisType: "checker", Depth: "3-ply", Equity: 0.1,
+	}); err != nil {
+		t.Fatalf("CreateMoveAnalysis: %v", err)
+	}
+
+	if err := s.Matches().DeleteCascade(ctx, "", matchID); err != nil {
+		t.Fatalf("DeleteCascade: %v", err)
+	}
+
+	if _, err := s.Analyses().Load(ctx, "", posID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("analysis left behind: got %v, want ErrNotFound", err)
+	}
+	if _, err := s.Comments().Get(ctx, "", commentID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("import comment left behind: got %v, want ErrNotFound", err)
+	}
+	for _, err := range s.Matches().MoveAnalysesByMatch(ctx, "", matchID) {
+		if err != nil {
+			t.Fatalf("MoveAnalysesByMatch: %v", err)
+		}
+		t.Error("move analysis not cascade-deleted")
+	}
+
+	if _, err := s.Matches().Get(ctx, "", matchID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("after delete Get match: got %v, want ErrNotFound", err)
+	}
+	for _, err := range s.Matches().Games(ctx, "", matchID) {
+		if err != nil {
+			t.Fatalf("Games: %v", err)
+		}
+		t.Error("game not cascade-deleted")
+	}
+	for _, err := range s.Matches().Moves(ctx, "", gameID) {
+		if err != nil {
+			t.Fatalf("Moves: %v", err)
+		}
+		t.Error("move not cascade-deleted")
+	}
+	if _, err := s.Positions().Load(ctx, "", posID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("orphan position not deleted: got %v, want ErrNotFound", err)
+	}
+}
+
 // testMatchDeleteCascadeRetention pins what survives deleting a match. Every
 // position below occurs in the match; they differ only in what else holds them.
 //

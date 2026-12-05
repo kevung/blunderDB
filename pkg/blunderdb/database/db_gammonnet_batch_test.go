@@ -150,8 +150,7 @@ func TestAnalyzeMissingWithGammonNetRefusesBeyondMET(t *testing.T) {
 	}
 }
 
-// TestAnalyzeStaleGammonNetRerunsDepthOnlyChange is the batch-level
-// twin of gammonnet.TestIsStaleAnalysisDifferentDepthIsStale: a position
+// TestAnalyzeStaleGammonNetRerunsDepthOnlyChange: a position
 // analysed once at 0-ply is neither missing (AnalyzeMissingWithGammonNet
 // leaves it alone) nor stale AT THE SAME DEPTH, but IS reported and
 // re-analysed by AnalyzeStaleGammonNet once the caller asks for a different

@@ -1,6 +1,6 @@
-//go:build postgres
-
-package postgres_test
+// Contract cases for Anki deck management: CRUD, sync, suspension, forecast
+// and retention. The table that runs them lives in contract.go.
+package storagetest
 
 import (
 	"context"
@@ -12,11 +12,10 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// TestAnkiDeckCRUD covers CreateDeck, ListDecks, UpdateDeck, UpdateDeckParams
+// testAnkiDeckCRUD covers CreateDeck, ListDecks, UpdateDeck, UpdateDeckParams
 // and DeleteDeck.
-func TestAnkiDeckCRUD(t *testing.T) {
+func testAnkiDeckCRUD(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	id, err := s.Anki().CreateDeck(ctx, "", "Backgame", "tricky spots",
 		domain.AnkiSourceCollection, 0, "")
@@ -104,15 +103,14 @@ func TestAnkiDeckCRUD(t *testing.T) {
 	}
 }
 
-// TestAnkiSyncFromCollection checks that Sync pulls a collection's positions
-// into the deck as new cards and is idempotent.
-func TestAnkiSyncFromCollection(t *testing.T) {
+// testAnkiSyncFromCollection checks that Sync pulls a collection's positions
+// into the deck as new cards.
+func testAnkiSyncFromCollection(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	cID, _ := s.Collections().Create(ctx, "", "src", "")
-	p1 := savePos(t, s, domain.CheckerAction)
-	p2 := savePos(t, s, domain.CubeAction)
+	p1 := saveDecisionPos(t, s, domain.CheckerAction)
+	p2 := saveDecisionPos(t, s, domain.CubeAction)
 	if err := s.Collections().AddPositions(ctx, "", cID, []int64{p1, p2}); err != nil {
 		t.Fatalf("AddPositions: %v", err)
 	}
@@ -151,32 +149,96 @@ func TestAnkiSyncFromCollection(t *testing.T) {
 	}
 }
 
-// TestAnkiSyncMissingDeck verifies Sync reports ErrNotFound for an unknown
+// testAnkiSyncMissingDeck verifies Sync reports ErrNotFound for an unknown
 // deck.
-func TestAnkiSyncMissingDeck(t *testing.T) {
+func testAnkiSyncMissingDeck(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 	if err := s.Anki().Sync(ctx, "", 999); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("Sync unknown deck: got %v, want ErrNotFound", err)
 	}
 }
 
-// TestAnkiReviewMissingCard verifies ReviewCard reports ErrNotFound for an
+// testAnkiReviewMissingCard verifies ReviewCard reports ErrNotFound for an
 // unknown card.
-func TestAnkiReviewMissingCard(t *testing.T) {
+func testAnkiReviewMissingCard(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 	if _, err := s.Anki().ReviewCard(ctx, "", 999, 3); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("ReviewCard unknown card: got %v, want ErrNotFound", err)
 	}
 }
 
-// TestAnkiSuspendBuryRemove checks that suspending, burying and removing cards
+// testAnkiRetention covers the retention MEASUREMENT (ADR-0026 rule 5):
+// unknown deck → ErrNotFound; a deck whose only review was logged from the New
+// state contributes no review-state sample, so there is nothing to report; and
+// the call never writes — the deck's target retention is what the user set,
+// whatever the measurement says.
+func testAnkiRetention(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+
+	if _, err := s.Anki().Retention(ctx, "", 999); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("Retention unknown deck: got %v, want ErrNotFound", err)
+	}
+
+	deckID, _ := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
+	pos := saveDecisionPos(t, s, domain.CheckerAction)
+	if err := s.Anki().SyncWithPositions(ctx, "", deckID, []int64{pos}); err != nil {
+		t.Fatalf("SyncWithPositions: %v", err)
+	}
+	next, _ := s.Anki().NextCard(ctx, "", deckID)
+	if next != nil {
+		if _, err := s.Anki().ReviewCard(ctx, "", next.Card.ID, 3); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	before, err := s.Anki().Retention(ctx, "", deckID)
+	if err != nil {
+		t.Fatalf("Retention: %v", err)
+	}
+	if before.SampleSize != 0 {
+		t.Errorf("expected 0 review-state samples, got %d", before.SampleSize)
+	}
+	if before.TargetRetention <= 0 {
+		t.Errorf("target retention should be the deck's own: %+v", before)
+	}
+
+	// Reading it again returns the same target: measuring must not move it.
+	after, err := s.Anki().Retention(ctx, "", deckID)
+	if err != nil {
+		t.Fatalf("Retention (second read): %v", err)
+	}
+	if after.TargetRetention != before.TargetRetention {
+		t.Errorf("measuring changed the target: %v then %v", before.TargetRetention, after.TargetRetention)
+	}
+}
+
+// testAnkiNewDeckMaximumInterval pins ADR-0026 rule 7: a deck created now starts
+// at one year, not at the schema's legacy 36500 days.
+func testAnkiNewDeckMaximumInterval(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+
+	deckID, err := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
+	if err != nil {
+		t.Fatalf("CreateDeck: %v", err)
+	}
+	for deck, err := range s.Anki().ListDecks(ctx, "") {
+		if err != nil {
+			t.Fatalf("ListDecks: %v", err)
+		}
+		if deck.ID != deckID {
+			continue
+		}
+		if deck.MaximumInterval != float64(domain.AnkiDefaultMaximumInterval) {
+			t.Errorf("new deck maximum interval: got %v, want %v", deck.MaximumInterval, domain.AnkiDefaultMaximumInterval)
+		}
+	}
+}
+
+// testAnkiSuspendBuryRemove checks that suspending, burying and removing cards
 // take them out of the review queue and that the operations report ErrNotFound
 // for an unknown card.
-func TestAnkiSuspendBuryRemove(t *testing.T) {
+func testAnkiSuspendBuryRemove(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	deckID, _ := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
 	mk := func(d1, d2 int) int64 {
@@ -194,6 +256,8 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		t.Fatalf("SyncWithPositions: %v", err)
 	}
 
+	// Resolve the card backing posA. NextCard surfaces one of the two; if it is
+	// not posA, suspend it to expose the other, then restore the clean state.
 	next, _ := s.Anki().NextCard(ctx, "", deckID)
 	cardA := next.Card.ID
 	if next.Card.PositionID != posA {
@@ -207,10 +271,12 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		}
 	}
 
+	// Baseline: both cards due.
 	if st, _ := s.Anki().DeckStats(ctx, "", deckID); st.DueCount != 2 || st.TotalCount != 2 {
 		t.Fatalf("baseline stats: %+v", st)
 	}
 
+	// Suspend cardA → it leaves the queue but stays in the deck.
 	if err := s.Anki().SetCardSuspended(ctx, "", cardA, true); err != nil {
 		t.Fatalf("suspend: %v", err)
 	}
@@ -223,6 +289,7 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		t.Errorf("forecast day0 after suspend: got %d, want 1", fc[0].Due)
 	}
 
+	// Unsuspend → back to two due.
 	if err := s.Anki().SetCardSuspended(ctx, "", cardA, false); err != nil {
 		t.Fatalf("unsuspend: %v", err)
 	}
@@ -230,6 +297,7 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		t.Errorf("DueCount after unsuspend: got %d, want 2", st.DueCount)
 	}
 
+	// Bury cardA → hidden until tomorrow, so only one card is due now.
 	if err := s.Anki().BuryCard(ctx, "", cardA); err != nil {
 		t.Fatalf("bury: %v", err)
 	}
@@ -237,6 +305,7 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		t.Errorf("DueCount after bury: got %d, want 1", st.DueCount)
 	}
 
+	// Remove cardA → deck shrinks to one card.
 	if err := s.Anki().RemoveCard(ctx, "", cardA); err != nil {
 		t.Fatalf("remove: %v", err)
 	}
@@ -244,6 +313,7 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 		t.Errorf("TotalCount after remove: got %d, want 1", st.TotalCount)
 	}
 
+	// Unknown card → ErrNotFound for each op.
 	if err := s.Anki().SetCardSuspended(ctx, "", 9999, true); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("suspend unknown: got %v, want ErrNotFound", err)
 	}
@@ -255,12 +325,11 @@ func TestAnkiSuspendBuryRemove(t *testing.T) {
 	}
 }
 
-// TestAnkiForecast checks the due-cards projection: new cards land on day 0, a
+// testAnkiForecast checks the due-cards projection: new cards land on day 0, a
 // reviewed card leaves day 0, the slice is dense (one entry per day) and the
 // deck filter and default horizon behave.
-func TestAnkiForecast(t *testing.T) {
+func testAnkiForecast(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	deckID, _ := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
 	// Three distinct positions (zobrist includes the dice, so vary them).
@@ -293,6 +362,7 @@ func TestAnkiForecast(t *testing.T) {
 		t.Errorf("Forecast day 0 date: got %q, want today", fc[0].Day)
 	}
 
+	// Reviewing one card with Easy schedules it ahead, so it leaves day 0.
 	next, _ := s.Anki().NextCard(ctx, "", deckID)
 	if _, err := s.Anki().ReviewCard(ctx, "", next.Card.ID, 4); err != nil {
 		t.Fatalf("ReviewCard: %v", err)
@@ -309,25 +379,26 @@ func TestAnkiForecast(t *testing.T) {
 		t.Errorf("Forecast total over a year: got %d, want 3", total)
 	}
 
+	// A non-positive horizon falls back to the 30-day default.
 	fc, _ = s.Anki().Forecast(ctx, "", deckID, 0)
 	if len(fc) != 30 {
 		t.Errorf("Forecast default horizon: got %d, want 30", len(fc))
 	}
 
+	// deckID 0 spans every deck.
 	fc, _ = s.Anki().Forecast(ctx, "", 0, 7)
 	if fc[0].Due != 2 {
 		t.Errorf("Forecast all decks day 0: got %d, want 2", fc[0].Due)
 	}
 }
 
-// TestAnkiReviewLog checks that each ReviewCard appends a review_log row that
+// testAnkiReviewLog checks that each ReviewCard appends a review_log row that
 // records the rating, the card identity and the FSRS outcome, newest first.
-func TestAnkiReviewLog(t *testing.T) {
+func testAnkiReviewLog(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	deckID, _ := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
-	pos := savePos(t, s, domain.CheckerAction)
+	pos := saveDecisionPos(t, s, domain.CheckerAction)
 	if err := s.Anki().SyncWithPositions(ctx, "", deckID, []int64{pos}); err != nil {
 		t.Fatalf("SyncWithPositions: %v", err)
 	}
@@ -337,10 +408,12 @@ func TestAnkiReviewLog(t *testing.T) {
 	}
 	cardID := next.Card.ID
 
+	// Empty log before any review.
 	for range s.Anki().ReviewLog(ctx, "", deckID, 0) {
 		t.Fatal("ReviewLog should be empty before any review")
 	}
 
+	// Two reviews: Good then Again.
 	if _, err := s.Anki().ReviewCard(ctx, "", cardID, 3); err != nil {
 		t.Fatalf("ReviewCard Good: %v", err)
 	}
@@ -358,6 +431,7 @@ func TestAnkiReviewLog(t *testing.T) {
 	if len(logs) != 2 {
 		t.Fatalf("ReviewLog count: got %d, want 2", len(logs))
 	}
+	// Newest first: the most recent rating (Again=1) leads.
 	if logs[0].Rating != 1 || logs[1].Rating != 3 {
 		t.Errorf("ReviewLog order: got ratings [%d, %d], want [1, 3]", logs[0].Rating, logs[1].Rating)
 	}
@@ -370,6 +444,7 @@ func TestAnkiReviewLog(t *testing.T) {
 		}
 	}
 
+	// The limit caps the number of returned rows.
 	n := 0
 	for range s.Anki().ReviewLog(ctx, "", deckID, 1) {
 		n++
@@ -378,50 +453,12 @@ func TestAnkiReviewLog(t *testing.T) {
 		t.Errorf("ReviewLog with limit 1: got %d rows, want 1", n)
 	}
 
+	// deckID 0 spans every deck.
 	n = 0
 	for range s.Anki().ReviewLog(ctx, "", 0, 0) {
 		n++
 	}
 	if n != 2 {
 		t.Errorf("ReviewLog all decks: got %d rows, want 2", n)
-	}
-}
-
-// TestAnkiRetention covers the retention MEASUREMENT (ADR-0026 rule 5):
-// unknown deck → ErrNotFound; a review logged from the New state is no
-// review-state sample; and reading never moves the deck's target.
-func TestAnkiRetention(t *testing.T) {
-	ctx := context.Background()
-	s, _ := openMatchStore(t)
-
-	if _, err := s.Anki().Retention(ctx, "", 999); !errors.Is(err, storage.ErrNotFound) {
-		t.Errorf("Retention unknown deck: got %v, want ErrNotFound", err)
-	}
-
-	deckID, _ := s.Anki().CreateDeck(ctx, "", "deck", "", domain.AnkiSourceSearch, 0, "")
-	pos := savePos(t, s, domain.CheckerAction)
-	if err := s.Anki().SyncWithPositions(ctx, "", deckID, []int64{pos}); err != nil {
-		t.Fatalf("SyncWithPositions: %v", err)
-	}
-	next, _ := s.Anki().NextCard(ctx, "", deckID)
-	if next != nil {
-		if _, err := s.Anki().ReviewCard(ctx, "", next.Card.ID, 3); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	before, err := s.Anki().Retention(ctx, "", deckID)
-	if err != nil {
-		t.Fatalf("Retention: %v", err)
-	}
-	if before.SampleSize != 0 {
-		t.Errorf("expected 0 review-state samples, got %d", before.SampleSize)
-	}
-	after, err := s.Anki().Retention(ctx, "", deckID)
-	if err != nil {
-		t.Fatalf("Retention (second read): %v", err)
-	}
-	if after.TargetRetention != before.TargetRetention {
-		t.Errorf("measuring changed the target: %v then %v", before.TargetRetention, after.TargetRetention)
 	}
 }

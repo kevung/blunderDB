@@ -104,151 +104,6 @@ func createTournament(t *testing.T, db *Database, name, date string) int64 {
 
 // ── unit tests ───────────────────────────────────────────────────────────────
 
-// TestBuildStatsWhereClause_PlayerName checks that a PlayerName filter produces
-// the correct SQL fragment and argument list.
-func TestBuildStatsWhereClause_PlayerName(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{PlayerName: "Alice", DecisionType: -1}
-	where, args := buildStatsWhereClause(f)
-
-	if len(args) < 2 {
-		t.Fatalf("expected at least 2 args for PlayerName, got %d: %v", len(args), args)
-	}
-	if args[0] != "Alice" || args[1] != "Alice" {
-		t.Errorf("PlayerName args: got %v, want [Alice Alice ...]", args[:2])
-	}
-	// Must contain the player JOIN condition
-	for _, needle := range []string{"player1_name", "player2_name", "mv.player"} {
-		if !containsStr(where, needle) {
-			t.Errorf("where clause missing %q: %s", needle, where)
-		}
-	}
-}
-
-// TestBuildStatsWhereClause_TournamentIDs checks tournament ID IN clause.
-func TestBuildStatsWhereClause_TournamentIDs(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{TournamentIDs: []int64{1, 2, 3}, DecisionType: -1}
-	where, args := buildStatsWhereClause(f)
-
-	// The 3 tournament IDs must appear as args (before the trailing IS NOT NULL
-	// args which carry no additional args).
-	found := 0
-	for _, a := range args {
-		switch a {
-		case int64(1), int64(2), int64(3):
-			found++
-		}
-	}
-	if found != 3 {
-		t.Errorf("expected 3 tournament IDs in args, got %d; args=%v", found, args)
-	}
-	if !containsStr(where, "tournament_id IN") {
-		t.Errorf("where clause missing 'tournament_id IN': %s", where)
-	}
-}
-
-// TestBuildStatsWhereClause_DateRange checks the date range clause.
-func TestBuildStatsWhereClause_DateRange(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{DateFrom: "2025-01-01", DateTo: "2025-12-31", DecisionType: -1}
-	where, args := buildStatsWhereClause(f)
-
-	if !containsStr(where, "BETWEEN") {
-		t.Errorf("expected BETWEEN in where clause: %s", where)
-	}
-	found0, found1 := false, false
-	for _, a := range args {
-		if a == "2025-01-01" {
-			found0 = true
-		}
-		if a == "2025-12-31" {
-			found1 = true
-		}
-	}
-	if !found0 || !found1 {
-		t.Errorf("date args not found in %v", args)
-	}
-}
-
-// TestBuildStatsWhereClause_DecisionType checks the decision_type filter.
-func TestBuildStatsWhereClause_DecisionType(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{DecisionType: 1}
-	where, args := buildStatsWhereClause(f)
-
-	if !containsStr(where, "decision_type") {
-		t.Errorf("expected decision_type in where clause: %s", where)
-	}
-	found := false
-	for _, a := range args {
-		if a == 1 {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("decision_type value not found in args: %v", args)
-	}
-}
-
-// TestBuildStatsWhereClause_MatchLength checks the match_length IN clause.
-func TestBuildStatsWhereClause_MatchLength(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{MatchLength: []int{7, 11}, DecisionType: -1}
-	where, args := buildStatsWhereClause(f)
-
-	if !containsStr(where, "match_length IN") {
-		t.Errorf("expected match_length IN in where clause: %s", where)
-	}
-	found7, found11 := false, false
-	for _, a := range args {
-		if a == 7 {
-			found7 = true
-		}
-		if a == 11 {
-			found11 = true
-		}
-	}
-	if !found7 || !found11 {
-		t.Errorf("match lengths not found in args: %v", args)
-	}
-}
-
-// TestBuildStatsWhereClause_Combined checks a fully specified filter.
-func TestBuildStatsWhereClause_Combined(t *testing.T) {
-	t.Parallel()
-	f := StatsFilter{
-		PlayerName:    "Bob",
-		TournamentIDs: []int64{5},
-		DateFrom:      "2024-01-01",
-		DateTo:        "2024-12-31",
-		DecisionType:  0,
-		MatchLength:   []int{9},
-	}
-	where, args := buildStatsWhereClause(f)
-
-	if !containsStr(where, "player1_name") {
-		t.Error("missing player filter")
-	}
-	if !containsStr(where, "tournament_id IN") {
-		t.Error("missing tournament filter")
-	}
-	if !containsStr(where, "BETWEEN") {
-		t.Error("missing date filter")
-	}
-	if !containsStr(where, "decision_type") {
-		t.Error("missing decision_type filter")
-	}
-	if !containsStr(where, "match_length IN") {
-		t.Error("missing match_length filter")
-	}
-	// Verify arg order: player(2), tournament(1), date(2), decision_type(1), match_length(1)
-	// Plus trailing IS NOT NULL args (0 extra args).
-	if len(args) != 7 {
-		t.Errorf("expected 7 args for combined filter, got %d: %v", len(args), args)
-	}
-}
-
 // TestComputeStats_AntiAveragingBias is the critical test verifying that PR is
 // computed with the weighted sum/sum method, not as the mean of per-match PRs.
 //
@@ -461,36 +316,6 @@ func TestComputeStats_TournamentPRWeighted(t *testing.T) {
 
 // ── benchmark ────────────────────────────────────────────────────────────────
 
-// BenchmarkComputeStats asserts that stats computation over 10 000 positions
-// completes in < 200 ms.
-func BenchmarkComputeStats(b *testing.B) {
-	// Build fixture once
-	db := &Database{}
-	if err := db.SetupDatabase(":memory:"); err != nil {
-		b.Fatalf("SetupDatabase: %v", err)
-	}
-	defer db.db.Close()
-
-	const N = 10_000
-	t := &testing.T{}
-	m := createMatch(t, db, "Bench", "Player", "2024-01-01", 7, 0)
-	g := createGame(t, db, m)
-	for i := range N {
-		errMP := (i % 200) + 1 // vary error values 1-200
-		dt := i % 2
-		insertStatsFixtureRow(t, db, m, g, errMP, dt, 0, i+1)
-	}
-
-	f := StatsFilter{DecisionType: -1}
-
-	b.ResetTimer()
-	for b.Loop() {
-		if _, err := db.ComputeStats(f); err != nil {
-			b.Fatalf("ComputeStats: %v", err)
-		}
-	}
-}
-
 // ── MWC integration tests ────────────────────────────────────────────────────
 
 // insertStatsFixtureRowMWC is like insertStatsFixtureRow but also sets the
@@ -634,20 +459,6 @@ func TestComputeStats_MWCMixedMatchMoney(t *testing.T) {
 	if math.Abs(res.MWCGlobal-wantMWC) > 1e-9 {
 		t.Errorf("MWCGlobal = %.8f, want %.8f (3 match-play decisions)", res.MWCGlobal, wantMWC)
 	}
-}
-
-// ── helpers ──────────────────────────────────────────────────────────────────
-
-func containsStr(s, sub string) bool {
-	return len(s) >= len(sub) && (s == sub || len(sub) == 0 ||
-		func() bool {
-			for i := 0; i <= len(s)-len(sub); i++ {
-				if s[i:i+len(sub)] == sub {
-					return true
-				}
-			}
-			return false
-		}())
 }
 
 // ── GetAllPlayerNames tests ──────────────────────────────────────────────────

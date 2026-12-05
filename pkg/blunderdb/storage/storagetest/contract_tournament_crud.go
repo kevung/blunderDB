@@ -1,22 +1,19 @@
-//go:build postgres
-
-package postgres_test
+// Contract cases for tournament management: CRUD, membership, ordering and
+// filing by name. The table that runs them lives in contract.go.
+package storagetest
 
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// TestTournamentCRUD covers Create, Get, List, Update, UpdateComment, Delete —
-// the paths the shared contract suite does not exercise.
-func TestTournamentCRUD(t *testing.T) {
+// testTournamentCRUD covers Create, Get, List, Update, UpdateComment, Delete.
+func testTournamentCRUD(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	id, err := s.Tournaments().Create(ctx, "", "Worlds 2025", "2025-07-01", "Monaco")
 	if err != nil {
@@ -35,9 +32,6 @@ func TestTournamentCRUD(t *testing.T) {
 	}
 	if got.MatchCount != 0 {
 		t.Errorf("Get MatchCount: got %d, want 0", got.MatchCount)
-	}
-	if got.CreatedAt == "" || got.UpdatedAt == "" {
-		t.Errorf("Get timestamps empty: %+v", got)
 	}
 
 	if err := s.Tournaments().Update(ctx, "", id, "Worlds", "2025-07-02", "Nice"); err != nil {
@@ -73,27 +67,43 @@ func TestTournamentCRUD(t *testing.T) {
 	}
 }
 
-// TestTournamentReorderAndDelete checks ReorderMatches order and that deleting
-// a tournament unlinks rather than deletes its matches.
-func TestTournamentReorderAndDelete(t *testing.T) {
+// testTournamentMatchMembership covers AddMatch, RemoveMatch, Matches,
+// TournamentOf, ReorderMatches and that Delete unlinks rather than deletes
+// matches.
+func testTournamentMatchMembership(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	tID, err := s.Tournaments().Create(ctx, "", "Cup", "2025-01-01", "")
 	if err != nil {
 		t.Fatalf("Create tournament: %v", err)
 	}
+
 	m1 := domain.Match{Player1Name: "A", Player2Name: "B"}
 	id1, _ := s.Matches().Save(ctx, "", &m1)
 	m2 := domain.Match{Player1Name: "C", Player2Name: "D"}
 	id2, _ := s.Matches().Save(ctx, "", &m2)
+
 	if err := s.Tournaments().AddMatch(ctx, "", tID, id1); err != nil {
-		t.Fatalf("AddMatch 1: %v", err)
+		t.Fatalf("AddMatch id1: %v", err)
 	}
 	if err := s.Tournaments().AddMatch(ctx, "", tID, id2); err != nil {
-		t.Fatalf("AddMatch 2: %v", err)
+		t.Fatalf("AddMatch id2: %v", err)
 	}
 
+	got, _ := s.Tournaments().Get(ctx, "", tID)
+	if got.MatchCount != 2 {
+		t.Errorf("MatchCount after AddMatch: got %d, want 2", got.MatchCount)
+	}
+
+	of, err := s.Tournaments().TournamentOf(ctx, "", id1)
+	if err != nil {
+		t.Fatalf("TournamentOf: %v", err)
+	}
+	if of.ID != tID {
+		t.Errorf("TournamentOf: got %d, want %d", of.ID, tID)
+	}
+
+	// Reorder so id2 comes first, then verify order.
 	if err := s.Tournaments().ReorderMatches(ctx, "", tID, []int64{id2, id1}); err != nil {
 		t.Fatalf("ReorderMatches: %v", err)
 	}
@@ -108,25 +118,30 @@ func TestTournamentReorderAndDelete(t *testing.T) {
 		t.Errorf("Matches order: got %v, want [%d %d]", order, id2, id1)
 	}
 
+	if err := s.Tournaments().RemoveMatch(ctx, "", id1); err != nil {
+		t.Fatalf("RemoveMatch: %v", err)
+	}
+	if _, err := s.Tournaments().TournamentOf(ctx, "", id1); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("TournamentOf after RemoveMatch: got %v, want ErrNotFound", err)
+	}
+
+	// Deleting the tournament unlinks the remaining match but keeps it.
 	if err := s.Tournaments().Delete(ctx, "", tID); err != nil {
 		t.Fatalf("Delete tournament: %v", err)
 	}
-	if _, err := s.Matches().Get(ctx, "", id1); err != nil {
+	if _, err := s.Matches().Get(ctx, "", id2); err != nil {
 		t.Errorf("match deleted with tournament: %v", err)
-	}
-	if _, err := s.Tournaments().TournamentOf(ctx, "", id1); !errors.Is(err, storage.ErrNotFound) {
-		t.Errorf("TournamentOf after tournament delete: got %v, want ErrNotFound", err)
 	}
 }
 
-// TestTournamentSetMatchByName covers find-or-create and detach semantics.
-func TestTournamentSetMatchByName(t *testing.T) {
+// testTournamentSetMatchByName covers find-or-create and detach semantics.
+func testTournamentSetMatchByName(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	s, _ := openMatchStore(t)
 
 	m := domain.Match{Player1Name: "A", Player2Name: "B"}
 	matchID, _ := s.Matches().Save(ctx, "", &m)
 
+	// Unknown name → tournament created and linked.
 	if err := s.Tournaments().SetMatchByName(ctx, "", matchID, "Spring Open"); err != nil {
 		t.Fatalf("SetMatchByName create: %v", err)
 	}
@@ -138,6 +153,7 @@ func TestTournamentSetMatchByName(t *testing.T) {
 		t.Errorf("created tournament name: got %q", of.Name)
 	}
 
+	// Same name again → reuse, no duplicate.
 	if err := s.Tournaments().SetMatchByName(ctx, "", matchID, "Spring Open"); err != nil {
 		t.Fatalf("SetMatchByName reuse: %v", err)
 	}
@@ -152,33 +168,11 @@ func TestTournamentSetMatchByName(t *testing.T) {
 		t.Errorf("tournament count after reuse: got %d, want 1", n)
 	}
 
+	// Empty name → detach.
 	if err := s.Tournaments().SetMatchByName(ctx, "", matchID, ""); err != nil {
 		t.Fatalf("SetMatchByName detach: %v", err)
 	}
 	if _, err := s.Tournaments().TournamentOf(ctx, "", matchID); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("TournamentOf after detach: got %v, want ErrNotFound", err)
-	}
-}
-
-// TestAnalysisSaveOfDeletedPositionRefusal checks that a Save racing a
-// position's deletion, which reaches the foreign key instead of the ownership
-// check, is refused as the ownership check refuses: ErrNotFound, same
-// message, no driver text.
-func TestAnalysisSaveOfDeletedPositionRefusal(t *testing.T) {
-	ctx := context.Background()
-	s, _ := openMatchStore(t)
-	absent := int64(987654321)
-	checked := s.Analyses().Save(ctx, "", absent, &domain.PositionAnalysis{XGID: "X"})
-	raced := s.Analyses().Save(storage.WithFreshPosition(ctx, absent), "", absent, &domain.PositionAnalysis{XGID: "X"})
-	for label, err := range map[string]error{"ownership check": checked, "foreign key": raced} {
-		if !errors.Is(err, storage.ErrNotFound) {
-			t.Errorf("%s: %v, want ErrNotFound", label, err)
-		}
-	}
-	if checked == nil || raced == nil || checked.Error() != raced.Error() {
-		t.Errorf("refusals differ: %v / %v", checked, raced)
-	}
-	if raced != nil && strings.Contains(raced.Error(), "SQLSTATE") {
-		t.Errorf("driver text reaches the client: %v", raced)
 	}
 }

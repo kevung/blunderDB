@@ -115,6 +115,8 @@ var covered = map[string]bool{
 	"Match/MatchesByPosition":                                true,
 	"Match/MoveDecisionTimeRoundTrip":                        true,
 	"Match/MoveLuckRoundTrip":                                true,
+	"Match/MovePositionsOrderAndPlayers":                     true,
+	"Search/NoContactFilter":                                 true,
 	"MatchStats/BestCubeActionInvalidates":                   true,
 	"MatchStats/PositionUpdateInvalidates":                   true,
 	"MatchStats/SharedPositionsCountOnce":                    true,

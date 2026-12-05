@@ -5,6 +5,8 @@ package storagetest
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -254,6 +256,70 @@ func testMatchCreateGameMove(t *testing.T, s storage.Storage) {
 	}
 	if mps[0].Player1Name != "Alice" || mps[0].CheckerMove != "8/5 6/5" {
 		t.Errorf("MovePositions context: %+v", mps[0])
+	}
+}
+
+// testMovePositionsOrderAndPlayers pins what MovePositions streams over several
+// moves: chronological order whatever the insertion order, XG player 1 read as
+// blunderDB player 0 and XG player -1 as 1, and ErrNotFound for a match that
+// does not exist.
+func testMovePositionsOrderAndPlayers(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+
+	matchID, err := s.Matches().Save(ctx, "",
+		&domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7})
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: 1})
+	if err != nil {
+		t.Fatalf("CreateGame: %v", err)
+	}
+	// Inserted out of order: the stream must follow move_number.
+	for _, c := range []struct {
+		n      int32
+		player int32
+		move   string
+	}{
+		{3, 1, "6/3 6/5"},
+		{1, 1, "8/5 6/5"},
+		{2, -1, "24/21 13/11"},
+	} {
+		p := provenancePos(int(c.n))
+		posID, err := s.Positions().Save(ctx, "", &p)
+		if err != nil {
+			t.Fatalf("Save position %d: %v", c.n, err)
+		}
+		if _, err := s.Matches().CreateMove(ctx, "", &domain.Move{
+			GameID: gameID, MoveNumber: c.n, MoveType: "checker", PositionID: posID,
+			Player: c.player, Dice: [2]int32{3, 1}, CheckerMove: c.move,
+		}); err != nil {
+			t.Fatalf("CreateMove %d: %v", c.n, err)
+		}
+	}
+
+	var gotMoves []string
+	var gotPlayers []int32
+	for mp, err := range s.Matches().MovePositions(ctx, "", matchID) {
+		if err != nil {
+			t.Fatalf("MovePositions: %v", err)
+		}
+		gotMoves = append(gotMoves, mp.CheckerMove)
+		gotPlayers = append(gotPlayers, mp.PlayerOnRoll)
+	}
+	wantMoves := []string{"8/5 6/5", "24/21 13/11", "6/3 6/5"}
+	wantPlayers := []int32{0, 1, 0}
+	if fmt.Sprint(gotMoves) != fmt.Sprint(wantMoves) {
+		t.Errorf("order: got %v, want %v", gotMoves, wantMoves)
+	}
+	if fmt.Sprint(gotPlayers) != fmt.Sprint(wantPlayers) {
+		t.Errorf("players: got %v, want %v", gotPlayers, wantPlayers)
+	}
+
+	for _, err := range s.Matches().MovePositions(ctx, "", matchID+1000) {
+		if !errors.Is(err, storage.ErrNotFound) {
+			t.Errorf("absent match: got %v, want ErrNotFound", err)
+		}
 	}
 }
 

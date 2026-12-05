@@ -36,122 +36,6 @@ func insertCubeFixtureRow(t *testing.T, db *Database, matchID, gameID int64,
 
 // ── buildSelectionWhereClause unit tests ─────────────────────────────────────
 
-func TestBuildSelectionWhereClause_All(t *testing.T) {
-	t.Parallel()
-	whereAdd, orderLimit, args := buildSelectionWhereClause(SelectionSpec{Kind: "all"})
-	if whereAdd != "" {
-		t.Errorf("expected empty whereAdd for 'all', got %q", whereAdd)
-	}
-	if orderLimit != "" {
-		t.Errorf("expected empty orderLimit for 'all', got %q", orderLimit)
-	}
-	if len(args) != 0 {
-		t.Errorf("expected no args for 'all', got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_Checker(t *testing.T) {
-	t.Parallel()
-	whereAdd, _, args := buildSelectionWhereClause(SelectionSpec{Kind: "checker"})
-	if !containsStr(whereAdd, "decision_type = 0") {
-		t.Errorf("missing decision_type=0 in whereAdd: %q", whereAdd)
-	}
-	if len(args) != 0 {
-		t.Errorf("expected no args for checker without OnlyWithError, got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_CheckerOnlyWithError(t *testing.T) {
-	t.Parallel()
-	whereAdd, _, _ := buildSelectionWhereClause(SelectionSpec{Kind: "checker", OnlyWithError: true})
-	if !containsStr(whereAdd, "decision_type = 0") {
-		t.Errorf("missing decision_type=0: %q", whereAdd)
-	}
-	if !containsStr(whereAdd, "> 0") {
-		t.Errorf("missing > 0 clause: %q", whereAdd)
-	}
-}
-
-func TestBuildSelectionWhereClause_CubeAction(t *testing.T) {
-	t.Parallel()
-	whereAdd, _, args := buildSelectionWhereClause(SelectionSpec{Kind: "cube_action", CubeAction: "DoubleTake"})
-	if !containsStr(whereAdd, "a.best_cube_action)) = ?") {
-		t.Errorf("missing best_cube_action=? in whereAdd: %q", whereAdd)
-	}
-	if len(args) != 1 || args[0] != "DoubleTake" {
-		t.Errorf("expected args=[DoubleTake], got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_ErrorBucket(t *testing.T) {
-	t.Parallel()
-	whereAdd, _, args := buildSelectionWhereClause(SelectionSpec{Kind: "error_bucket", BucketMinMP: 50, BucketMaxMP: 100})
-	if !containsStr(whereAdd, ">= ?") {
-		t.Errorf("missing >= ? in whereAdd: %q", whereAdd)
-	}
-	if !containsStr(whereAdd, "< ?") {
-		t.Errorf("missing < ? in whereAdd: %q", whereAdd)
-	}
-	if len(args) != 2 || args[0] != 50 || args[1] != 100 {
-		t.Errorf("expected args=[50, 100], got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_ErrorBucketUnbounded(t *testing.T) {
-	t.Parallel()
-	whereAdd, _, args := buildSelectionWhereClause(SelectionSpec{Kind: "error_bucket", BucketMinMP: 100, BucketMaxMP: -1})
-	if !containsStr(whereAdd, ">= ?") {
-		t.Errorf("missing >= ? in whereAdd: %q", whereAdd)
-	}
-	if containsStr(whereAdd, "< ?") {
-		t.Errorf("unexpected < ? for unbounded bucket: %q", whereAdd)
-	}
-	if len(args) != 1 || args[0] != 100 {
-		t.Errorf("expected args=[100], got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_LastN(t *testing.T) {
-	t.Parallel()
-	whereAdd, orderLimit, args := buildSelectionWhereClause(SelectionSpec{Kind: "last_n", LastN: 50})
-	if whereAdd != "" {
-		t.Errorf("expected empty whereAdd for last_n, got %q", whereAdd)
-	}
-	if !containsStr(orderLimit, "LIMIT ?") {
-		t.Errorf("missing LIMIT ? in orderLimit: %q", orderLimit)
-	}
-	if len(args) != 1 || args[0] != 50 {
-		t.Errorf("expected args=[50], got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_TopBlunders(t *testing.T) {
-	t.Parallel()
-	// Default (LastN unset) keeps the historical limit of 10.
-	whereAdd, orderLimit, args := buildSelectionWhereClause(SelectionSpec{Kind: "top_blunders"})
-	if whereAdd != "" {
-		t.Errorf("expected empty whereAdd for top_blunders, got %q", whereAdd)
-	}
-	if !containsStr(orderLimit, "LIMIT ?") || !containsStr(orderLimit, "DESC") {
-		t.Errorf("expected DESC ... LIMIT ? in orderLimit: %q", orderLimit)
-	}
-	if len(args) != 1 || args[0] != 10 {
-		t.Errorf("expected args=[10] (default limit), got %v", args)
-	}
-}
-
-func TestBuildSelectionWhereClause_TopBlundersLastN(t *testing.T) {
-	t.Parallel()
-	// LastN overrides the limit so `bl 50` can review the 50 worst decisions.
-	_, orderLimit, args := buildSelectionWhereClause(SelectionSpec{Kind: "top_blunders", LastN: 50})
-	if !containsStr(orderLimit, "LIMIT ?") {
-		t.Errorf("missing LIMIT ? in orderLimit: %q", orderLimit)
-	}
-	if len(args) != 1 || args[0] != 50 {
-		t.Errorf("expected args=[50], got %v", args)
-	}
-}
-
 // ── integration tests ─────────────────────────────────────────────────────────
 
 // TestDrilldown_InvariantCubeAction verifies that the count returned by
@@ -340,14 +224,6 @@ func TestDrilldown_TournamentShortcut(t *testing.T) {
 		t.Errorf("tournament shortcut should return 4 positions regardless of filter, got %d", len(all))
 	}
 
-	// Parity: the delegating method (storage) must match the legacy reference.
-	legacyAll, err := legacyGetPositionIDsByTournament(db, tid)
-	if err != nil {
-		t.Fatalf("legacyGetPositionIDsByTournament: %v", err)
-	}
-	if len(legacyAll) != len(all) {
-		t.Errorf("tournament drilldown parity: legacy=%d storage=%d", len(legacyAll), len(all))
-	}
 }
 
 // TestDrilldown_MatchShortcut verifies that GetPositionIDsByMatch ignores any

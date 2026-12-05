@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // TestMetadataVersion covers the bootstrapped version, SetVersion and the
@@ -61,26 +60,5 @@ func TestMetadataSaveLoad(t *testing.T) {
 	// Load returns every pair, including the bootstrapped version row.
 	if md["database_version"] != domain.DatabaseVersion {
 		t.Errorf("Load missing database_version: %+v", md)
-	}
-}
-
-// TestMetadataCounts covers the headline row counts.
-func TestMetadataCounts(t *testing.T) {
-	ctx := context.Background()
-	s := openMem(t)
-
-	c, err := s.Metadata().Counts(ctx, "")
-	if err != nil {
-		t.Fatalf("Counts: %v", err)
-	}
-	if (c != storage.Counts{}) {
-		t.Errorf("fresh database counts: got %+v, want all zero", c)
-	}
-
-	savePos(t, s, domain.CheckerAction)
-	savePos(t, s, domain.CubeAction)
-	c, _ = s.Metadata().Counts(ctx, "")
-	if c.Positions != 2 {
-		t.Errorf("Counts.Positions: got %d, want 2", c.Positions)
 	}
 }

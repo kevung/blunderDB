@@ -221,7 +221,7 @@ type CubeDirections struct {
 
 // ComputeStats aggregates performance metrics for the given filter through
 // the storage StatsStore, with context.Background(); prefer ComputeStatsCtx
-// when the caller can cancel. legacyComputeStats is the parity-test reference.
+// when the caller can cancel.
 func (d *Database) ComputeStats(filter StatsFilter) (*StatsResult, error) {
 	return d.ComputeStatsCtx(context.Background(), filter)
 }

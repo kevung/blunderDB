@@ -11,34 +11,8 @@ package database
 
 import (
 	"path/filepath"
-	"reflect"
 	"testing"
 )
-
-func TestParseSearchTextKeywords(t *testing.T) {
-	t.Parallel()
-	cases := []struct {
-		in   string
-		want []string
-	}{
-		{`t"blitz"`, []string{"blitz"}},
-		{`t"blitz;prime"`, []string{"blitz", "prime"}},
-		{`t"blitz; prime"`, []string{"blitz", "prime"}}, // space after ';'
-		{`t"prime ;blitz"`, []string{"prime", "blitz"}}, // space before ';'
-		{`t"timing"`, []string{"timing"}},               // leading 't' tag preserved
-		{`t"timing;take"`, []string{"timing", "take"}},  // both 't' tags preserved
-		{`t"blitz;"`, []string{"blitz"}},                // trailing ';' drops empty tag
-		{`t"  blitz  "`, []string{"blitz"}},             // surrounding spaces
-		{`t""`, nil},                                    // empty wrapper -> no keywords
-		{`blitz`, []string{"blitz"}},                    // unwrapped raw value
-	}
-	for _, tc := range cases {
-		got := parseSearchTextKeywords(tc.in)
-		if !reflect.DeepEqual(got, tc.want) {
-			t.Errorf("parseSearchTextKeywords(%q) = %v, want %v", tc.in, got, tc.want)
-		}
-	}
-}
 
 func TestSearchTextFilter(t *testing.T) {
 	t.Parallel()

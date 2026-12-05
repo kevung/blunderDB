@@ -21,7 +21,7 @@ case "${1:-micro}" in
     ;;
   micro-pg)
     echo "# Postgres microbenchmarks (benchtime=$BENCHTIME, needs Docker)"
-    go test -tags postgres -bench . -benchmem -benchtime "$BENCHTIME" -run '^$' \
+    go test -tags "postgres measure" -bench . -benchmem -benchtime "$BENCHTIME" -run '^$' \
       ./pkg/blunderdb/storage/postgres/
     ;;
   loadtest)

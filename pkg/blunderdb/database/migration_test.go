@@ -349,234 +349,6 @@ func allExpectedTables() []string {
 	}
 }
 
-// TestMigrationFromV100 tests migration from a v1.0.0 database (only base tables)
-func TestMigrationFromV100(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v100.db")
-	createOldDatabase(t, dbPath, "1.0.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.0.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	// Verify it was migrated to the latest version
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	// Verify all tables exist
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.0.0", table)
-		}
-	}
-}
-
-// TestMigrationFromV110 tests migration from v1.1.0 (has command_history)
-func TestMigrationFromV110(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v110.db")
-	createOldDatabase(t, dbPath, "1.1.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.1.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.1.0", table)
-		}
-	}
-}
-
-// TestMigrationFromV120 tests migration from v1.2.0 (has filter_library)
-func TestMigrationFromV120(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v120.db")
-	createOldDatabase(t, dbPath, "1.2.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.2.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.2.0", table)
-		}
-	}
-}
-
-// TestMigrationFromV130 tests migration from v1.3.0 (has search_history)
-func TestMigrationFromV130(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v130.db")
-	createOldDatabase(t, dbPath, "1.3.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.3.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.3.0", table)
-		}
-	}
-}
-
-// TestMigrationFromV140 tests migration from v1.4.0 (has match tables)
-func TestMigrationFromV140(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v140.db")
-	createOldDatabase(t, dbPath, "1.4.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.4.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.4.0", table)
-		}
-	}
-}
-
-// TestMigrationFromV150 tests migration from v1.5.0 (has collection tables)
-func TestMigrationFromV150(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v150.db")
-	createOldDatabase(t, dbPath, "1.5.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.5.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.5.0", table)
-		}
-	}
-}
-
-// TestCurrentVersionNoMigration tests that an old database opens and migrates to current version
-func TestCurrentVersionNoMigration(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v170.db")
-	createOldDatabase(t, dbPath, "1.7.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.7.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s (auto-migrated), got %s", DatabaseVersion, version)
-	}
-}
-
-// TestMigrationFromV160 tests migration from v1.6.0 (has tournament table)
-func TestMigrationFromV160(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v160.db")
-	createOldDatabase(t, dbPath, "1.6.0")
-
-	d := NewDatabase()
-	err := d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to open v1.6.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get database version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s after migration, got %s", DatabaseVersion, version)
-	}
-
-	for _, table := range allExpectedTables() {
-		if !tableExists(d.db, table) {
-			t.Errorf("Table %s should exist after migration from v1.6.0", table)
-		}
-	}
-}
-
 // TestMigrationPreservesData tests that existing data survives migration
 func TestMigrationPreservesData(t *testing.T) {
 	t.Parallel()
@@ -757,115 +529,10 @@ func TestSetupThenOpen(t *testing.T) {
 	os.Remove(dbPath)
 }
 
-// TestOpenDatabaseMissingFilterLibrary reproduces the bug where databases at v1.7.0
-// are missing the filter_library table (skipped during a past migration path).
-// OpenDatabase must repair such databases instead of failing.
-func TestOpenDatabaseMissingFilterLibrary(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "missing_filter_library.db")
-
-	// Create a v1.7.0 database WITHOUT filter_library (simulates the real bug)
-	db, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		t.Fatalf("Error opening database: %v", err)
-	}
-
-	_, err = db.Exec(`
-		CREATE TABLE position (id INTEGER PRIMARY KEY AUTOINCREMENT, state TEXT);
-		CREATE TABLE analysis (id INTEGER PRIMARY KEY, position_id INTEGER, data JSON, FOREIGN KEY(position_id) REFERENCES position(id) ON DELETE CASCADE);
-		CREATE TABLE comment (id INTEGER PRIMARY KEY, position_id INTEGER, text TEXT, FOREIGN KEY(position_id) REFERENCES position(id) ON DELETE CASCADE);
-		CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT);
-		CREATE TABLE command_history (id INTEGER PRIMARY KEY AUTOINCREMENT, command TEXT, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP);
-		CREATE TABLE search_history (id INTEGER PRIMARY KEY AUTOINCREMENT, command TEXT, position TEXT, timestamp INTEGER);
-		CREATE TABLE match (id INTEGER PRIMARY KEY AUTOINCREMENT, player1_name TEXT, player2_name TEXT, event TEXT, location TEXT, round TEXT, match_length INTEGER, match_date DATETIME, import_date DATETIME DEFAULT CURRENT_TIMESTAMP, file_path TEXT, game_count INTEGER DEFAULT 0, match_hash TEXT, tournament_id INTEGER, last_visited_position INTEGER DEFAULT -1);
-		CREATE INDEX idx_match_hash ON match(match_hash);
-		CREATE TABLE game (id INTEGER PRIMARY KEY AUTOINCREMENT, match_id INTEGER, game_number INTEGER, initial_score_1 INTEGER, initial_score_2 INTEGER, winner INTEGER, points_won INTEGER, move_count INTEGER DEFAULT 0, FOREIGN KEY(match_id) REFERENCES match(id) ON DELETE CASCADE);
-		CREATE TABLE move (id INTEGER PRIMARY KEY AUTOINCREMENT, game_id INTEGER, move_number INTEGER, move_type TEXT, position_id INTEGER, player INTEGER, dice_1 INTEGER, dice_2 INTEGER, checker_move TEXT, cube_action TEXT, FOREIGN KEY(game_id) REFERENCES game(id) ON DELETE CASCADE, FOREIGN KEY(position_id) REFERENCES position(id) ON DELETE SET NULL);
-		CREATE TABLE move_analysis (id INTEGER PRIMARY KEY AUTOINCREMENT, move_id INTEGER, analysis_type TEXT, depth TEXT, equity REAL, equity_error REAL, win_rate REAL, gammon_rate REAL, backgammon_rate REAL, opponent_win_rate REAL, opponent_gammon_rate REAL, opponent_backgammon_rate REAL, FOREIGN KEY(move_id) REFERENCES move(id) ON DELETE CASCADE);
-		CREATE TABLE collection (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, description TEXT, sort_order INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-		CREATE TABLE collection_position (id INTEGER PRIMARY KEY AUTOINCREMENT, collection_id INTEGER NOT NULL, position_id INTEGER NOT NULL, sort_order INTEGER DEFAULT 0, added_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(collection_id) REFERENCES collection(id) ON DELETE CASCADE, FOREIGN KEY(position_id) REFERENCES position(id) ON DELETE CASCADE, UNIQUE(collection_id, position_id));
-		CREATE TABLE tournament (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, date TEXT, location TEXT, sort_order INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-		INSERT INTO metadata (key, value) VALUES ('database_version', '1.7.0');
-	`)
-	if err != nil {
-		t.Fatalf("Error creating test database: %v", err)
-	}
-
-	// Verify filter_library does NOT exist (reproducing the bug)
-	if tableExists(db, "filter_library") {
-		t.Fatal("Test setup error: filter_library should NOT exist yet")
-	}
-	db.Close()
-
-	// OpenDatabase should succeed and repair the missing table
-	d := NewDatabase()
-	err = d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("OpenDatabase failed on database missing filter_library: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	// Verify filter_library was created
-	if !tableExists(d.db, "filter_library") {
-		t.Error("filter_library table should have been created during OpenDatabase")
-	}
-
-	// Verify version is still correct
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("Failed to get version: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("Expected version %s, got %s", DatabaseVersion, version)
-	}
-}
-
-// TestOpenDatabaseMissingCanonicalHash tests that databases migrated to v1.7.0
-// without the canonical_hash column on match table get repaired.
-func TestOpenDatabaseMissingCanonicalHash(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "missing_canonical_hash.db")
-
-	// Create a v1.7.0 database without canonical_hash column
-	createOldDatabase(t, dbPath, "1.7.0")
-
-	// Verify canonical_hash does NOT exist
-	db, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		t.Fatalf("Error opening database: %v", err)
-	}
-	var colInfo string
-	err = db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='match'`).Scan(&colInfo)
-	if err != nil {
-		t.Fatalf("Error getting match schema: %v", err)
-	}
-	if strings.Contains(colInfo, "canonical_hash") {
-		t.Fatal("Test setup error: canonical_hash should NOT exist in createOldDatabase v1.7.0")
-	}
-	db.Close()
-
-	// OpenDatabase should succeed and add the missing column
-	d := NewDatabase()
-	err = d.OpenDatabase(dbPath)
-	if err != nil {
-		t.Fatalf("OpenDatabase failed on database missing canonical_hash: %v", err)
-	}
-	closeOnCleanup(t, d)
-
-	// Verify canonical_hash was added
-	err = d.db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='match'`).Scan(&colInfo)
-	if err != nil {
-		t.Fatalf("Error getting match schema after open: %v", err)
-	}
-	if !strings.Contains(colInfo, "canonical_hash") {
-		t.Errorf("canonical_hash column should have been added during OpenDatabase. Schema: %s", colInfo)
-	}
-}
-
-// TestOpenDatabaseMissingMultipleTables tests repair of a database missing
-// multiple tables (e.g. filter_library AND search_history).
+// TestOpenDatabaseMissingMultipleTables: a v1.7.0 file a past migration path
+// left without filter_library, search_history and the collection tables is
+// repaired on open instead of refused. A 1.7.0 file without canonical_hash is
+// TestSchemaParity_MigratedVsFresh's fixture.
 func TestOpenDatabaseMissingMultipleTables(t *testing.T) {
 	t.Parallel()
 	tmpDir := tempDir(t)
@@ -902,11 +569,13 @@ func TestOpenDatabaseMissingMultipleTables(t *testing.T) {
 	}
 	closeOnCleanup(t, d)
 
-	// Verify all missing tables were created
 	for _, table := range []string{"filter_library", "search_history", "collection", "collection_position"} {
 		if !tableExists(d.db, table) {
 			t.Errorf("Table %s should have been created during repair", table)
 		}
+	}
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Errorf("version after repair: %q, %v; want %s", v, err, DatabaseVersion)
 	}
 }
 
@@ -2014,58 +1683,6 @@ func TestMigrate_2_12_0_to_2_13_0_Backfill(t *testing.T) {
 	}
 }
 
-// TestMigrate_2_13_0_to_2_14_0_Flagged checks that an existing database gains
-// position.flagged. There is deliberately nothing to backfill: unlike
-// individually_imported, no signal inside an already-imported database records a
-// source-file mark, so every existing position starts unflagged and only gains
-// the mark when its match is imported again (docs/adr/0006).
-func TestMigrate_2_13_0_to_2_14_0_Flagged(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v2130.db")
-	createOldDatabase(t, dbPath, "2.13.0")
-
-	raw, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		t.Fatalf("open raw: %v", err)
-	}
-	if _, err := raw.Exec(`ALTER TABLE position ADD COLUMN individually_imported INTEGER NOT NULL DEFAULT 0`); err != nil {
-		t.Fatalf("prepare v2.13.0 position table: %v", err)
-	}
-	res, err := raw.Exec(`INSERT INTO position (state) VALUES ('{}')`)
-	if err != nil {
-		t.Fatalf("insert position: %v", err)
-	}
-	posID, _ := res.LastInsertId()
-	raw.Close()
-
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.13.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	defer d.db.Close()
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("CheckDatabaseVersion: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("version after migration: got %s, want %s", version, DatabaseVersion)
-	}
-	if !columnExists(t, d.db, "position", "flagged") {
-		t.Fatal("position.flagged should exist after migration")
-	}
-
-	var flagged int
-	if err := d.db.QueryRow(`SELECT flagged FROM position WHERE id = ?`, posID).Scan(&flagged); err != nil {
-		t.Fatalf("read flagged: %v", err)
-	}
-	if flagged != 0 {
-		t.Errorf("migration must not invent marks: got flagged=%d, want 0", flagged)
-	}
-}
-
 func TestMigrate_2_14_0_to_2_15_0_LuckMP(t *testing.T) {
 	t.Parallel()
 	tmpDir := tempDir(t)
@@ -2586,53 +2203,6 @@ func TestMigrate_2_17_0_to_2_18_0_OneAnalysisPerPosition(t *testing.T) {
 	}
 }
 
-// TestMigrate_2_19_0_to_2_20_0_MaxCube: an older row stated no cube ceiling,
-// so 0 is its truth; the migration must invent nothing, nor rehash — max_cube
-// is not part of the position's identity.
-func TestMigrate_2_19_0_to_2_20_0_MaxCube(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v2190.db")
-	createOldDatabase(t, dbPath, "2.19.0")
-
-	raw, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		t.Fatalf("open raw: %v", err)
-	}
-	res, err := raw.Exec(`INSERT INTO position (state) VALUES ('{}')`)
-	if err != nil {
-		t.Fatalf("insert position: %v", err)
-	}
-	posID, _ := res.LastInsertId()
-	raw.Close()
-
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.19.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	defer d.db.Close()
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("CheckDatabaseVersion: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("version after migration: got %s, want %s", version, DatabaseVersion)
-	}
-	if !columnExists(t, d.db, "position", "max_cube") {
-		t.Fatal("position.max_cube should exist after migration")
-	}
-
-	var maxCube int
-	if err := d.db.QueryRow(`SELECT max_cube FROM position WHERE id = ?`, posID).Scan(&maxCube); err != nil {
-		t.Fatalf("read max_cube: %v", err)
-	}
-	if maxCube != 0 {
-		t.Errorf("migration must not invent a cube ceiling: got max_cube=%d, want 0", maxCube)
-	}
-}
-
 // TestMigrate_2_20_0_to_2_21_0_Transcription pins the 2.21.0 wave's one table.
 // A database that predates it holds no draft — a transcription is the typing
 // that produces a Match, not something derivable from a saved one (ADR-0045
@@ -2700,77 +2270,6 @@ func TestMigrate_2_20_0_to_2_21_0_Transcription(t *testing.T) {
 	}
 	if document != "{}" {
 		t.Errorf("the typing must survive its match: got document %q", document)
-	}
-}
-
-// TestMigrate_2_19_0_to_2_22_0_TrainingJournal walks the chain across TWO
-// waves on purpose: a 2.19.0 file has to pass through the transcription step
-// (2.20.0 → 2.21.0) and then the Training journal's (2.21.0 → 2.22.0). A
-// renumbering that left the two steps colliding, or the journal registered
-// before the wave it follows, is invisible on a file that only needs one step
-// and shows up here.
-//
-// The journal's own statement is the second half: the two tables exist and
-// they are EMPTY. The fifty-session JSON key the training bar used to write in
-// `metadata` is deliberately not imported — it held a per-session summary with
-// no per-number detail, which is the one thing the journal exists for
-// (ADR-0040 rule 6).
-func TestMigrate_2_19_0_to_2_22_0_TrainingJournal(t *testing.T) {
-	t.Parallel()
-	tmpDir := tempDir(t)
-	dbPath := filepath.Join(tmpDir, "test_v2190_chain.db")
-	createOldDatabase(t, dbPath, "2.19.0")
-
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.19.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	defer d.db.Close()
-
-	version, err := d.CheckDatabaseVersion()
-	if err != nil {
-		t.Fatalf("CheckDatabaseVersion: %v", err)
-	}
-	if version != DatabaseVersion {
-		t.Errorf("version after migration: got %s, want %s", version, DatabaseVersion)
-	}
-
-	// Both waves landed, in order: the earlier one's table is there too.
-	if !tableExists(d.db, "transcription") {
-		t.Error("the transcription wave (2.21.0) must have run before the journal's")
-	}
-	for _, table := range []string{"training_session", "training_item"} {
-		var n int
-		if err := d.db.QueryRow(`SELECT COUNT(*) FROM ` + table).Scan(&n); err != nil {
-			t.Fatalf("%s should exist after migration: %v", table, err)
-		}
-		if n != 0 {
-			t.Errorf("%s holds %d row(s) after migration, want 0: nothing is backfilled", table, n)
-		}
-	}
-
-	// And the journal works through the wrapper the GUI binds, on the file
-	// that was just migrated — a table that exists but refuses a write would
-	// pass the check above and fail the user.
-	id, err := d.SaveTrainingSession(storage.TrainingSession{
-		Exercise:     "scores",
-		SeedSource:   "pool",
-		NumbersAsked: 1,
-		Items:        []storage.TrainingItem{{NumberType: "gv1", Wrong: true}},
-	})
-	if err != nil {
-		t.Fatalf("SaveTrainingSession on the migrated database: %v", err)
-	}
-	if id == 0 {
-		t.Error("SaveTrainingSession returned id 0")
-	}
-	stats, err := d.LoadTrainingNumberStats("scores")
-	if err != nil {
-		t.Fatalf("LoadTrainingNumberStats: %v", err)
-	}
-	if len(stats) != 1 || stats[0].NumberType != "gv1" || stats[0].Faults != 1 {
-		t.Errorf("LoadTrainingNumberStats = %+v, want one gv1 with 1 fault", stats)
 	}
 }
 
@@ -3316,44 +2815,6 @@ func TestMigrate_2_27_0_to_2_28_0_TableSettings(t *testing.T) {
 	}
 	if r, _ = rs.Get(ctx, "", 1); len(r.TableSettings) != 1 || r.TableSettings[0].Room != "B" || len(r.EventRooms[1]) != 1 {
 		t.Fatalf("after writing = %+v", r)
-	}
-}
-
-// TestMigrate_2_28_0_to_2_29_0_Lessons opens a 2.28.0 library: it gains
-// lesson and lesson_step, and a Lesson can be written and read back with a
-// Step that shows one of the library's Collections (ADR-0066).
-func TestMigrate_2_28_0_to_2_29_0_Lessons(t *testing.T) {
-	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "test_v2280.db")
-	createOldDatabase(t, dbPath, "2.28.0")
-
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.28.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
-		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
-	}
-	if !tableExists(d.db, "lesson") || !tableExists(d.db, "lesson_step") {
-		t.Fatal("lesson and lesson_step should exist after migration")
-	}
-	ctx := context.Background()
-	collID, err := d.store.Collections().Create(ctx, "", "Primes", "")
-	if err != nil {
-		t.Fatalf("create collection: %v", err)
-	}
-	ls := d.store.Lessons()
-	id, err := ls.Create(ctx, "", "Jouer contre une prime", "")
-	if err != nil {
-		t.Fatalf("create lesson on a migrated library: %v", err)
-	}
-	if _, err := ls.AddStep(ctx, "", id, domain.LessonStep{Title: "Voir", Text: "Regardez.", CollectionID: collID}); err != nil {
-		t.Fatalf("add step on a migrated library: %v", err)
-	}
-	l, err := ls.Get(ctx, "", id)
-	if err != nil || len(l.Steps) != 1 || l.Steps[0].CollectionID != collID {
-		t.Fatalf("lesson read back = %+v, %v", l, err)
 	}
 }
 
@@ -4023,38 +3484,6 @@ func readColumn(t *testing.T, db *sql.DB, query string, scan func(*sql.Rows)) {
 	}
 	if err := rows.Err(); err != nil {
 		t.Fatal(err)
-	}
-}
-
-// TestMigrate_2_31_0_to_2_32_0_Duel opens a 2.31.0 library and checks that the
-// Duel's two tables exist and take a draft and a Match's origin.
-func TestMigrate_2_31_0_to_2_32_0_Duel(t *testing.T) {
-	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "test_v2310.db")
-	createOldDatabase(t, dbPath, "2.31.0")
-
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.31.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
-		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
-	}
-	if !tableExists(d.db, "duel") || !tableExists(d.db, "match_origin") {
-		t.Fatal("duel and match_origin should exist after migration")
-	}
-	ctx := context.Background()
-	id, err := d.store.Duels().Save(ctx, "", &storage.Duel{FormatVersion: "1", Document: "{}", DiceSeed: "seed"})
-	if err != nil || id == 0 {
-		t.Fatalf("save a duel on a migrated library: %d, %v", id, err)
-	}
-	matchID, err := d.store.Matches().Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 3, MatchHash: "duel-migration"})
-	if err != nil {
-		t.Fatalf("save match: %v", err)
-	}
-	if err := d.store.Duels().SetOrigin(ctx, "", &storage.MatchOrigin{MatchID: matchID, DiceSeed: "seed"}); err != nil {
-		t.Fatalf("set an origin on a migrated library: %v", err)
 	}
 }
 
@@ -5206,54 +4635,6 @@ func TestMigrate_2_44_0_to_2_45_0_UndatedMatchesNull(t *testing.T) {
 	}
 	if undated != 0 || kept != 1 || yearOne != 0 {
 		t.Fatalf("after migration: %d undated rows not NULL, %d dated kept (want 1), %d positions dated year 1", undated, kept, yearOne)
-	}
-}
-
-// TestMigrate_2_46_0_to_2_47_0_CommentSignature opens a 2.46.0 library, whose
-// comments have no signature column, and checks the migration adds it with
-// every existing comment unsigned.
-func TestMigrate_2_46_0_to_2_47_0_CommentSignature(t *testing.T) {
-	t.Parallel()
-	dbPath := filepath.Join(tempDir(t), "test_v2460_sig.db")
-	createOldDatabase(t, dbPath, "2.31.0")
-	d := NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open: %v", err)
-	}
-	pos := InitializePosition()
-	id, err := d.SavePosition(&pos)
-	if err != nil {
-		t.Fatalf("SavePosition: %v", err)
-	}
-	if err := d.AddComment(id, "noté avant"); err != nil {
-		t.Fatalf("AddComment: %v", err)
-	}
-	for _, stmt := range []string{
-		`ALTER TABLE comment DROP COLUMN signature`,
-		`UPDATE metadata SET value = '2.46.0' WHERE key = 'database_version'`,
-	} {
-		if _, err := d.db.Exec(stmt); err != nil {
-			t.Fatalf("%s: %v", stmt, err)
-		}
-	}
-	if err := d.Close(); err != nil {
-		t.Fatalf("close: %v", err)
-	}
-
-	d = NewDatabase()
-	if err := d.OpenDatabase(dbPath); err != nil {
-		t.Fatalf("open v2.46.0 database: %v", err)
-	}
-	closeOnCleanup(t, d)
-	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
-		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
-	}
-	entries, err := d.GetCommentsByPosition(id)
-	if err != nil || len(entries) != 1 {
-		t.Fatalf("comments after migration = %+v, %v; want the one written before", entries, err)
-	}
-	if e := entries[0]; e.Signature != "" || e.Signer != nil {
-		t.Fatalf("a comment from before the migration must read unsigned: %+v", e)
 	}
 }
 

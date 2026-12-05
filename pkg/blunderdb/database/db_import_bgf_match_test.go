@@ -9,7 +9,7 @@ import (
 // TestImportBGFMatch is the database-level characterization test for the BGF
 // match import now that it delegates to the ingest pipeline: a fixture imports
 // into positions, and re-importing the same file is reported as a duplicate
-// (the GUI/CLI contract). The detailed position/analysis correctness of the
+// ingest BGF path is covered by the server end-to-end import tests.
 // ingest BGF path is covered by the server's TestImportBGFEndToEnd.
 func TestImportBGFMatch(t *testing.T) {
 	t.Parallel()

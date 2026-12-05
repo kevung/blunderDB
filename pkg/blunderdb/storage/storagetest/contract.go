@@ -84,6 +84,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Analysis/RepairCrawfordAndRolloutsAllKept", testRepairCrawfordAndRolloutsAllKept},
 		{"Match/CreateGameMoveCascade", testMatchCreateGameMove},
 		{"Match/DeleteCascade", testMatchDeleteCascade},
+		{"Match/DeleteCascadeAnalyses", testMatchDeleteCascadeAnalyses},
 		{"Match/DeleteCascadeRetention", testMatchDeleteCascadeRetention},
 		{"Match/DeleteGamesKeepsTheMatch", testMatchDeleteGamesKeepsTheMatch},
 		{"Match/ReplaceHeader", testMatchReplaceHeader},
@@ -107,6 +108,11 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Match/ListFilterSortPaginate", testMatchListFilterSortPaginate},
 		{"Match/ZeroDateSortsByImportDate", testMatchZeroDateSortsByImportDate},
 		{"Tournament/AddRemoveMatch", testTournamentAddRemoveMatch},
+		{"Tournament/CRUD", testTournamentCRUD},
+		{"Tournament/MatchMembership", testTournamentMatchMembership},
+		{"Tournament/SetMatchByName", testTournamentSetMatchByName},
+		{"Match/Update", testMatchUpdate},
+		{"Match/MovesByMatch", testMatchMovesByMatch},
 		{"Tournament/EffectiveDate", testTournamentEffectiveDate},
 		{"Tournament/Origin", testTournamentOrigin},
 		{"Tournament/FinishedTranscriptionIsFiled", testTournamentFinishedTranscriptionIsFiled},
@@ -151,6 +157,15 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Anki/DeckIDWindows", testAnkiDeckIDWindows},
 		{"Anki/FilteredWindowsMatchCounters", testAnkiFilteredWindowsMatchCounters},
 		{"Anki/DrawOrderInterleavesTies", testAnkiDrawOrderInterleavesTies},
+		{"Anki/DeckCRUD", testAnkiDeckCRUD},
+		{"Anki/SyncFromCollection", testAnkiSyncFromCollection},
+		{"Anki/SyncMissingDeck", testAnkiSyncMissingDeck},
+		{"Anki/ReviewMissingCard", testAnkiReviewMissingCard},
+		{"Anki/Retention", testAnkiRetention},
+		{"Anki/NewDeckMaximumInterval", testAnkiNewDeckMaximumInterval},
+		{"Anki/SuspendBuryRemove", testAnkiSuspendBuryRemove},
+		{"Anki/Forecast", testAnkiForecast},
+		{"Anki/ReviewLog", testAnkiReviewLog},
 		{"Filter/SaveAndList", testFilterSaveAndList},
 		{"Filter/Pins", testFilterPins},
 		{"History/SaveLoadClear", testCommandHistory},
@@ -171,6 +186,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Match/CreateMovesEqualsCreateMove", testCreateMovesEqualsCreateMove},
 		{"Match/CreateGamesEqualsCreateGame", testCreateGamesEqualsCreateGame},
 		{"Match/MoveLuckRoundTrip", testMoveLuckRoundTrip},
+		{"Match/MovePositionsOrderAndPlayers", testMovePositionsOrderAndPlayers},
 		{"Match/MoveDecisionTimeRoundTrip", testMoveDecisionTimeRoundTrip},
 		{"Match/VideoRoundTrip", testMatchVideoRoundTrip},
 		{"Stats/AggregateCounts", testStatsAggregateCounts},
@@ -285,47 +301,8 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"MatchStats/BestCubeActionInvalidates", testMatchStatsBestCubeActionInvalidates},
 		{"MatchStats/METClearedInvalidates", testMatchStatsMETClearedInvalidates},
 		{"MatchEquityTable/DroppedOnReplacement", testMETDroppedOnReplacement},
-		{"MatchEquityTable/TravelsWithImport", testMETTravelsWithImport},
-		{"MatchEquityTable/TravelsWithExport", testMETTravelsWithExport},
-		{"Export/PlanMatchesReport", testExportPlanMatchesReport},
-		{"Export/CarriesDirection", testExportCarriesDirection},
-		{"Export/CarriesRencontre", testExportCarriesRencontre},
-		{"Import/ReadsDirectionBack", testImportReadsDirectionBack},
-		{"Comment/SignatureRoundTrip", testCommentSignatureRoundTrip},
-		{"Comment/SignatureJSON", testCommentSignatureJSON},
-		{"Comment/SignatureCarried", testCommentSignatureCarried},
-		{"Import/SameNamedDirections", testImportSameNamedDirections},
-		{"MatchEquityTable/TravelsWithNDJSON", testMETTravelsWithNDJSON},
-		{"MatchEquityTable/KeptByTrash", testMETKeptByTrash},
-		{"ActionLabel/ReadBackVerbatim", testActionLabelsReadBackVerbatim},
-		{"ActionLabel/SelectsByBestCubeAction", testActionLabelSelectsByBestCubeAction},
-		{"Repair/LabelsTooGood", testRepairLabelsTooGood},
-		{"Analysis/ReencodeSkipsBinary", testReencodeSkipsBinary},
-		{"Rencontre/TableSettings", testTableSettingsRencontre},
-		{"Rencontre/TournamentTableSettings", testTableSettingsTournament},
-		{"Rencontre/EventRooms", testEventRooms},
-		{"Direction/Record", testDirectionRecord},
-		{"Direction/LogIsAppendOnly", testDirectionLogIsAppendOnly},
-		{"Direction/Delete", testDirectionDelete},
-		{"Direction/DeleteFreesSlots", testDirectionDeleteFreesSlots},
-		{"Direction/Slots", testDirectionSlots},
-		{"Direction/Pairs", testDirectionPairs},
-		{"Direction/SlotScore", testDirectionSlotScore},
-		{"Direction/DeleteDropsPairs", testDirectionDeleteDropsPairs},
-		{"Direction/TxRollback", testDirectionTxRollback},
-		{"Direction/BindsToThePackageStore", testDirectionBindsToThePackageStore},
-		{"Transcription/CRUD", testTranscriptionCRUD},
-		{"KeptDates/TournamentDraftAlias", testKeptDates},
-		{"Transcription/ListNewestFirst", testTranscriptionListNewestFirst},
-		{"Transcription/MatchLinkSurvivesTheMatch", testTranscriptionMatchLink},
-		{"Transcription/DeleteInTxRollsBack", testTranscriptionDeleteInTx},
-		{"Transcription/Revision", testTranscriptionRevision},
-		{"Transcription/Annotations", testTranscriptionAnnotations},
-		{"Duel/Draft", testDuelDraft},
-		{"Duel/MatchOrigin", testMatchOrigin},
-		{"Tx/RollbackUndoes", testTxRollbackUndoes},
-		{"Tx/CommitPersists", testTxCommitPersists},
 	}
+	cases = append(cases, lateContractCases()...)
 	cases = append(cases, searchContractCases()...)
 
 	for _, tc := range cases {
@@ -472,6 +449,52 @@ type contractCase struct {
 	fn   func(t *testing.T, s storage.Storage)
 }
 
+func lateContractCases() []contractCase {
+	return []contractCase{
+		{"MatchEquityTable/TravelsWithImport", testMETTravelsWithImport},
+		{"MatchEquityTable/TravelsWithExport", testMETTravelsWithExport},
+		{"Export/PlanMatchesReport", testExportPlanMatchesReport},
+		{"Export/CarriesDirection", testExportCarriesDirection},
+		{"Export/CarriesRencontre", testExportCarriesRencontre},
+		{"Import/ReadsDirectionBack", testImportReadsDirectionBack},
+		{"Comment/SignatureRoundTrip", testCommentSignatureRoundTrip},
+		{"Comment/SignatureJSON", testCommentSignatureJSON},
+		{"Comment/SignatureCarried", testCommentSignatureCarried},
+		{"Import/SameNamedDirections", testImportSameNamedDirections},
+		{"MatchEquityTable/TravelsWithNDJSON", testMETTravelsWithNDJSON},
+		{"MatchEquityTable/KeptByTrash", testMETKeptByTrash},
+		{"ActionLabel/ReadBackVerbatim", testActionLabelsReadBackVerbatim},
+		{"ActionLabel/SelectsByBestCubeAction", testActionLabelSelectsByBestCubeAction},
+		{"Repair/LabelsTooGood", testRepairLabelsTooGood},
+		{"Analysis/ReencodeSkipsBinary", testReencodeSkipsBinary},
+		{"Rencontre/TableSettings", testTableSettingsRencontre},
+		{"Rencontre/TournamentTableSettings", testTableSettingsTournament},
+		{"Rencontre/EventRooms", testEventRooms},
+		{"Direction/Record", testDirectionRecord},
+		{"Direction/LogIsAppendOnly", testDirectionLogIsAppendOnly},
+		{"Direction/Delete", testDirectionDelete},
+		{"Direction/DeleteFreesSlots", testDirectionDeleteFreesSlots},
+		{"Direction/Slots", testDirectionSlots},
+		{"Direction/Pairs", testDirectionPairs},
+		{"Direction/SlotScore", testDirectionSlotScore},
+		{"Direction/DeleteDropsPairs", testDirectionDeleteDropsPairs},
+		{"Direction/TxRollback", testDirectionTxRollback},
+		{"Direction/BindsToThePackageStore", testDirectionBindsToThePackageStore},
+
+		{"Transcription/CRUD", testTranscriptionCRUD},
+		{"KeptDates/TournamentDraftAlias", testKeptDates},
+		{"Transcription/ListNewestFirst", testTranscriptionListNewestFirst},
+		{"Transcription/MatchLinkSurvivesTheMatch", testTranscriptionMatchLink},
+		{"Transcription/DeleteInTxRollsBack", testTranscriptionDeleteInTx},
+		{"Transcription/Revision", testTranscriptionRevision},
+		{"Transcription/Annotations", testTranscriptionAnnotations},
+		{"Duel/Draft", testDuelDraft},
+		{"Duel/MatchOrigin", testMatchOrigin},
+		{"Tx/RollbackUndoes", testTxRollbackUndoes},
+		{"Tx/CommitPersists", testTxCommitPersists},
+	}
+}
+
 func searchContractCases() []contractCase {
 	return []contractCase{
 		{"Search/FilterByIndividuallyImported", testSearchFilterByIndividuallyImported},
@@ -479,6 +502,7 @@ func searchContractCases() []contractCase {
 		{"Search/FilterByFlagged", testSearchFilterByFlagged},
 		{"Search/CountUpTo", testSearchCountUpTo},
 		{"Search/FilterPastTheColumn", testSearchFilterPastTheColumn},
+		{"Search/NoContactFilter", testSearchNoContactFilter},
 		{"Search/WindowsCutTheFullResult", testSearchWindowsCutTheFullResult},
 		{"Search/ErrorSortOfCubeDecisions", testSearchErrorSortOfCubeDecisions},
 		{"Search/ExcludePositionIDs", testSearchExcludePositionIDs},
@@ -513,4 +537,18 @@ func searchContractCases() []contractCase {
 		{"Search/TagFilterIsDelimited", testTagSearchIsDelimited},
 		{"Search/CommentRestrictionLosesNothing", testCommentRestrictionLosesNothing},
 	}
+}
+
+// saveDecisionPos stores the starting position with the given decision type
+// and returns its id; the decision type is part of the Zobrist hash, so
+// distinct types yield distinct rows.
+func saveDecisionPos(t *testing.T, s storage.Storage, decision int) int64 {
+	t.Helper()
+	p := domain.InitializePosition()
+	p.DecisionType = decision
+	id, err := s.Positions().Save(context.Background(), "", &p)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	return id
 }

@@ -387,77 +387,48 @@ func TestExport_AllOptions_Baseline(t *testing.T) {
 	}
 }
 
-// --- Test: includeAnalysis=false ---
-
-func TestExport_NoAnalysis(t *testing.T) {
+// TestExport_OptionMatrix: each option empties its own tables and only them.
+func TestExport_OptionMatrix(t *testing.T) {
 	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.includeAnalysis = false
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	// Should have positions but NO analysis
-	if n := countRows(t, edb, "position"); n != 2 {
-		t.Errorf("expected 2 positions, got %d", n)
+	cases := []struct {
+		name string
+		set  func(p *exportParams, collID int64)
+		want map[string]int
+	}{
+		{"no analysis", func(p *exportParams, _ int64) { p.includeAnalysis = false },
+			map[string]int{"position": 2, "analysis": 0, "comment": 2}},
+		{"no comments", func(p *exportParams, _ int64) { p.includeComments = false },
+			map[string]int{"comment": 0, "analysis": 2}},
+		{"no filter library", func(p *exportParams, _ int64) { p.includeFilterLibrary = false },
+			map[string]int{"filter_library": 0}},
+		{"no collections", func(p *exportParams, _ int64) { p.includeCollections, p.collectionIDs = false, nil },
+			map[string]int{"collection": 0, "collection_position": 0}},
+		{"with a collection", func(p *exportParams, id int64) { p.includeCollections, p.collectionIDs = true, []int64{id} },
+			map[string]int{"collection": 1, "collection_position": 2}},
+		{"no tournament ids", func(p *exportParams, _ int64) { p.tournamentIDs = nil },
+			map[string]int{"tournament": 0}},
 	}
-	if n := countRows(t, edb, "analysis"); n != 0 {
-		t.Errorf("expected 0 analysis rows when includeAnalysis=false, got %d", n)
-	}
-
-	// Comments should still be present
-	if n := countRows(t, edb, "comment"); n != 2 {
-		t.Errorf("expected 2 comments, got %d", n)
-	}
-}
-
-// --- Test: includeComments=false ---
-
-func TestExport_NoComments(t *testing.T) {
-	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.includeComments = false
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	if n := countRows(t, edb, "comment"); n != 0 {
-		t.Errorf("expected 0 comments when includeComments=false, got %d", n)
-	}
-
-	// Analysis should still be present
-	if n := countRows(t, edb, "analysis"); n != 2 {
-		t.Errorf("expected 2 analysis rows, got %d", n)
-	}
-}
-
-// --- Test: includeFilterLibrary=false ---
-
-func TestExport_NoFilterLibrary(t *testing.T) {
-	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.includeFilterLibrary = false
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	if n := countRows(t, edb, "filter_library"); n != 0 {
-		t.Errorf("expected 0 filter_library entries when includeFilterLibrary=false, got %d", n)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			db, dir, cleanup := setupExportTestDB(t)
+			defer cleanup()
+			var collID int64
+			if err := db.db.QueryRow("SELECT id FROM collection LIMIT 1").Scan(&collID); err != nil {
+				t.Fatalf("collection id: %v", err)
+			}
+			p := defaultExportParams()
+			c.set(&p, collID)
+			exportPath := filepath.Join(dir, "export.db")
+			doExport(t, db, exportPath, p)
+			edb := openExportDB(t, exportPath)
+			defer edb.Close()
+			for table, want := range c.want {
+				if n := countRows(t, edb, table); n != want {
+					t.Errorf("%s: %d rows, want %d", table, n, want)
+				}
+			}
+		})
 	}
 }
 
@@ -583,61 +554,6 @@ func TestExport_SpecificMatchIDs(t *testing.T) {
 	}
 }
 
-// --- Test: includeCollections=true with collection IDs ---
-
-func TestExport_WithCollections(t *testing.T) {
-	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	// Get collection ID
-	var collID int64
-	err := db.db.QueryRow("SELECT id FROM collection LIMIT 1").Scan(&collID)
-	if err != nil {
-		t.Fatalf("failed to get collection ID: %v", err)
-	}
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.includeCollections = true
-	p.collectionIDs = []int64{collID}
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	if n := countRows(t, edb, "collection"); n != 1 {
-		t.Errorf("expected 1 collection, got %d", n)
-	}
-	if n := countRows(t, edb, "collection_position"); n != 2 {
-		t.Errorf("expected 2 collection_position entries, got %d", n)
-	}
-}
-
-// --- Test: includeCollections=false ---
-
-func TestExport_NoCollections(t *testing.T) {
-	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.includeCollections = false
-	p.collectionIDs = nil
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	if n := countRows(t, edb, "collection"); n != 0 {
-		t.Errorf("expected 0 collections when includeCollections=false, got %d", n)
-	}
-	if n := countRows(t, edb, "collection_position"); n != 0 {
-		t.Errorf("expected 0 collection_position entries, got %d", n)
-	}
-}
-
 // --- Test: tournaments ---
 
 func TestExport_WithTournaments(t *testing.T) {
@@ -672,24 +588,6 @@ func TestExport_WithTournaments(t *testing.T) {
 	}
 	if !exportedTournID.Valid || exportedTournID.Int64 == 0 {
 		t.Error("expected match to have a tournament_id in export")
-	}
-}
-
-func TestExport_NoTournaments(t *testing.T) {
-	t.Parallel()
-	db, dir, cleanup := setupExportTestDB(t)
-	defer cleanup()
-
-	exportPath := filepath.Join(dir, "export.db")
-	p := defaultExportParams()
-	p.tournamentIDs = nil
-	doExport(t, db, exportPath, p)
-
-	edb := openExportDB(t, exportPath)
-	defer edb.Close()
-
-	if n := countRows(t, edb, "tournament"); n != 0 {
-		t.Errorf("expected 0 tournaments when no IDs provided, got %d", n)
 	}
 }
 
