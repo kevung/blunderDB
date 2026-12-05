@@ -94,7 +94,6 @@
      * @property {any} [emptyAction]
      * @property {any} [emptyExtra]
      * @property {string} [class]
-     * @property {import('svelte').Snippet} [header]
      * @property {import('svelte').Snippet} [subheader]
      * @property {number} [rowHeight]
      * @property {number} [virtualizeFrom]
@@ -149,8 +148,6 @@
         /** With `emptyActions`: a second action beside the primary one. */
         emptyExtra = null,
         class: className = '',
-        /** Rendered above the table in a `.detail-header` strip. */
-        header = undefined,
         /** Rendered between the header strip and the table, as is. */
         subheader = undefined,
         /** Fixed row height in px, the basis of the window arithmetic. */
@@ -387,9 +384,6 @@
 </script>
 
 <div class="panel-table {className}">
-    {#if header}
-        <div class="detail-header">{@render header()}</div>
-    {/if}
     {#if subheader}
         {@render subheader()}
     {/if}
@@ -716,18 +710,5 @@
 
     .panel-table :global(.icon-btn.delete:hover:not(:disabled)) {
         color: var(--color-danger);
-    }
-
-    .detail-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 24px;
-        padding: 4px 8px;
-        font-size: var(--font-size-small);
-        color: var(--color-text-muted);
-        background: var(--color-surface-alt);
-        border-bottom: 1px solid var(--color-border);
-        flex-shrink: 0;
     }
 </style>

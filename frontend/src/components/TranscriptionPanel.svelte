@@ -18,6 +18,7 @@
 <script>
     import { onMount, onDestroy, untrack, tick } from 'svelte';
     import NewButton from './panels/NewButton.svelte';
+    import PanelHeader from './panels/PanelHeader.svelte';
     import PanelTable from './panels/PanelTable.svelte';
     import { t, tMsg } from '../i18n';
     import { setStatusBarMessage } from '../services/databaseService.js';
@@ -2125,6 +2126,14 @@
 
 <section class="transcription-panel" id="transcriptionPanel" aria-label={$t('transcription.title')} tabindex="-1" bind:this={panelEl}>
     {#if !draft}
+        <PanelHeader title={$t('transcription.title')}>
+            {#snippet actions()}
+                <button class="new-btn" id="transcriptionImport" title={$t('transcription.importTooltip')} disabled={busy || !$databaseLoadedStore} onclick={importDraft}
+                    >{$t('transcription.import')}</button
+                >
+                <NewButton label={$t('transcription.new')} title={$t('transcription.newTooltip')} disabled={busy || !$databaseLoadedStore} onclick={openForm} />
+            {/snippet}
+        </PanelHeader>
         <PanelTable
             rows={$transcriptionListStore}
             {columns}
@@ -2134,13 +2143,6 @@
             pointerRows
             onSelect={openDraft}
         >
-            {#snippet header()}
-                <span class="detail-title">{$t('transcription.title')}</span>
-                <NewButton label={$t('transcription.new')} title={$t('transcription.newTooltip')} disabled={busy || !$databaseLoadedStore} onclick={openForm} />
-                <button class="new-btn" id="transcriptionImport" title={$t('transcription.importTooltip')} disabled={busy || !$databaseLoadedStore} onclick={importDraft}
-                    >{$t('transcription.import')}</button
-                >
-            {/snippet}
             {#snippet subheader()}
                 {#if showForm}
                     <form
@@ -2420,10 +2422,6 @@
     .transcription-panel :global(:is(input, textarea, [contenteditable])) {
         user-select: text;
         -webkit-user-select: text;
-    }
-
-    .detail-title {
-        font-weight: 600;
     }
 
     .new-btn {

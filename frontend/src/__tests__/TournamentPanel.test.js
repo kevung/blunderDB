@@ -456,6 +456,19 @@ describe('TournamentPanel — keyboard shortcuts', () => {
         await fireEvent.keyDown(document, { key: 'j' });
         await vi.waitFor(() => expect(get(selectedTournamentStore)).toMatchObject({ id: 2 }));
     });
+
+    test('after j/k, leaving the detail view lands on the tournament walked to', async () => {
+        vi.mocked(GetTournamentMatches).mockResolvedValue([]);
+        renderOpen();
+        await screen.findByText('Blunder Cup');
+
+        await fireEvent.keyDown(document, { key: 'j' });
+        await fireEvent.keyDown(document, { key: 'j' });
+        await vi.waitFor(() => expect(get(selectedTournamentStore)).toMatchObject({ id: 2 }));
+        await fireEvent.keyDown(document, { key: 'Escape' });
+
+        await vi.waitFor(() => expect(document.querySelector('tbody tr.selected')?.textContent).toContain('Amsterdam Open'));
+    });
 });
 
 // ── Deferred focus ────────────────────────────────────────────────────────────

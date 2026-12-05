@@ -756,6 +756,7 @@
             event.preventDefault();
             const next = stepSelection(sortedTournaments, (t) => t.id, selectedTournament?.id, delta);
             if (next) {
+                highlightedId = next.id; // the list's highlight follows, for when the detail is left
                 selectTournament(next);
                 listTable?.scrollToRow(next);
             }
