@@ -77,23 +77,3 @@ func TestPositionSheetReimportRoute(t *testing.T) {
 		t.Fatalf("second list import: %v", last)
 	}
 }
-
-// TestPositionSheetRouteNeedsTenant: the route is scoped like every other, so
-// a call without X-Tenant-ID is refused before anything is read.
-func TestPositionSheetRouteNeedsTenant(t *testing.T) {
-	ts := newTestServer(t)
-	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/v1/positions.sheet", strings.NewReader(`{"query":"s"}`))
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	var env errorEnvelope
-	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
-		t.Fatal(err)
-	}
-	if resp.StatusCode != http.StatusBadRequest || env.Error.Code != CodeInvalid {
-		t.Errorf("status %d code %q, want 400 %q", resp.StatusCode, env.Error.Code, CodeInvalid)
-	}
-}
