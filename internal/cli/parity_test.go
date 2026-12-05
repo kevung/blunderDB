@@ -493,6 +493,8 @@ var databaseParity = map[string]parityEntry{
 	"MakeParticipantAbsent":             {Server: "/v1/directions.makeAbsent", Why: whyDirectionGesture},
 	"MakeParticipantAvailable":          {Server: "/v1/directions.makeAvailable", Why: whyDirectionGesture},
 	"CorrectResult":                     {Server: "/v1/directions.correctResult", Why: whyDirectionGesture},
+	"PreviewCorrection":                 {Server: "/v1/directions.previewCorrection", Why: whyDirectionGesture},
+	"WithdrawResult":                    {Server: "/v1/directions.withdrawResult", Why: whyDirectionGesture},
 	"FinishedMatches":                   {Why: whyDirection},
 	"LastDecision":                      {Server: "/v1/directions.lastDecision", Why: whyDirectionRead},
 	"ConfirmAllProposals":               {Server: "/v1/directions.confirmAllProposals", Why: whyDirectionGesture},

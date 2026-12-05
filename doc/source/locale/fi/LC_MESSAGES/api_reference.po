@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:19+0100\n"
+"POT-Creation-Date: 2026-12-06 00:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ../../source/api_reference.rst:4
 msgid "Contrat d'API"
@@ -42,17 +42,17 @@ msgstr ""
 "vastausmuodon kanssa (JSON tai NDJSON suoratoistetulle listalle) ja, jos "
 "se on olemassa, maininnan valinnaisesta ``Idempotency-Key``-otsakkeesta."
 
-#: ../../source/api_reference.rst:482
+#: ../../source/api_reference.rst:486
 msgid "Idempotence"
 msgstr "Idempotenssi"
 
-#: ../../source/api_reference.rst:484
+#: ../../source/api_reference.rst:488
 msgid ""
 "La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les "
 "lectures sont sans effet de bord, et les écritures de ``positions.*`` "
 "sont idempotentes dans leur effet grâce au hachage Zobrist du contenu — "
 "enregistrer deux fois la même position renvoie la même ligne, jamais un "
-"doublon. 60 méthodes acceptent un en-tête ``Idempotency-Key`` optionnel :"
+"doublon. 61 méthodes acceptent un en-tête ``Idempotency-Key`` optionnel :"
 " celles dont deux appels sont deux effets distincts, et "
 "``positions.save``, dont la réponse dit si l'appel a créé la position "
 "(``created``) et le dirait faux si elle était rejouée après une réponse "
@@ -65,7 +65,7 @@ msgstr ""
 "lukemisilla ei ole sivuvaikutuksia, ja ``positions.*``-kirjoitukset ovat "
 "vaikutukseltaan idempotentteja sisällön Zobrist-tiivisteen ansiosta — "
 "saman aseman tallentaminen kahdesti palauttaa saman rivin, ei koskaan "
-"kaksoiskappaletta. 60 menetelmää hyväksyy valinnaisen ``Idempotency-"
+"kaksoiskappaletta. 61 menetelmää hyväksyy valinnaisen ``Idempotency-"
 "Key``-otsakkeen: ne, joiden kaksi kutsua ovat kaksi erillistä vaikutusta,"
 " sekä ``positions.save``, jonka vastaus kertoo, loiko kutsu aseman "
 "(``created``), ja kertoisi sen väärin, jos kutsu toistettaisiin menetetyn"
@@ -74,11 +74,11 @@ msgstr ""
 " merkintä ”(Idempotency-Key)” yllä olevasta taulukosta. Mikään muu "
 "menetelmä ei tarvitse tai hyväksy tätä otsaketta."
 
-#: ../../source/api_reference.rst:496
+#: ../../source/api_reference.rst:500
 msgid "Lectures conditionnelles"
 msgstr "Ehdolliset lukemiset"
 
-#: ../../source/api_reference.rst:498
+#: ../../source/api_reference.rst:502
 msgid ""
 "Les méthodes marquées « (ETag) » rendent un en-tête ``ETag``. Le renvoyer"
 " dans ``If-None-Match`` obtient une réponse ``304`` sans corps tant que "
@@ -90,11 +90,11 @@ msgstr ""
 "rungoton ``304``-vastaus niin kauan kuin mikään metodin lukema ei ole "
 "muuttunut — katso :ref:`headless_direction`."
 
-#: ../../source/api_reference.rst:503
+#: ../../source/api_reference.rst:507
 msgid "Enregistrer et lire une analyse"
 msgstr "Analyysin tallentaminen ja lukeminen"
 
-#: ../../source/api_reference.rst:505
+#: ../../source/api_reference.rst:509
 msgid ""
 "``analyses.save`` enregistre l'analyse telle quelle et remplace celle que"
 " la position portait : rien de l'ancienne n'est gardé. ``analyses.merge``"
@@ -125,7 +125,7 @@ msgstr ""
 "sitä, ohittaa ``withPlayed``-kentän ja palauttaa analyysin ilman "
 "otteluiden siirtoja."
 
-#: ../../source/api_reference.rst:517
+#: ../../source/api_reference.rst:521
 msgid ""
 "``checkerAnalysis`` est la vue fusionnée des coups candidats : pour "
 "chaque coup, l'évaluation la plus profonde. Quand plusieurs sources ont "
@@ -150,7 +150,7 @@ msgstr ""
 "useita syvyyksiä (XG rollouttaa parhaat siirtonsa ja arvioi muut "
 "matalammin). Uudelleen tuotu lähde korvaa oman merkintänsä."
 
-#: ../../source/api_reference.rst:528
+#: ../../source/api_reference.rst:532
 msgid ""
 "Quand ``allCheckerAnalyses`` est absent et que les coups de "
 "``checkerAnalysis`` portent plusieurs ``analysisEngine``, la position a "
@@ -166,11 +166,11 @@ msgstr ""
 "enää tiedetä. Lähdettä ei silloin ole saatavilla, eikä uusi tuonti "
 "rakenna sitä uudelleen."
 
-#: ../../source/api_reference.rst:535
+#: ../../source/api_reference.rst:539
 msgid "Lire les coups d'un match"
 msgstr "Ottelun siirtojen lukeminen"
 
-#: ../../source/api_reference.rst:537
+#: ../../source/api_reference.rst:541
 msgid ""
 "Chaque coup que rendent ``matches.moves`` et ``matches.movesByMatch`` est"
 " jugé par l'analyse enregistrée de sa position, sans qu'aucun moteur ne "
@@ -203,7 +203,7 @@ msgstr ""
 "nimi voi olla ristiriidassa sen mukana tulevien equity-arvojen kanssa. "
 "Yhtä suurella kustannuksella se on pelattu päätös."
 
-#: ../../source/api_reference.rst:551
+#: ../../source/api_reference.rst:555
 msgid ""
 "Sans analyse du type voulu, les trois champs sont absents. ``error_mp`` "
 "l'est aussi quand le coup joué ne figure pas parmi les candidats, alors "
@@ -215,7 +215,7 @@ msgstr ""
 "joukossa, kun taas ``best_move`` palautetaan. Usean ottelun saavuttama "
 "asema nimeää kussakin saman parhaan siirron."
 
-#: ../../source/api_reference.rst:555
+#: ../../source/api_reference.rst:559
 msgid ""
 "Un client affiche « mieux » seulement quand ``error_mp`` est présent et "
 "non nul ; il ne compare pas le coup joué à ``best_move`` ou "
@@ -227,11 +227,11 @@ msgstr ""
 "``best_cube_action``: saman siirron kaksi merkintätapaa voivat erota, ja "
 "kaksi yhtä arvokasta siirtoa maksavat molemmat 0."
 
-#: ../../source/api_reference.rst:561
+#: ../../source/api_reference.rst:565
 msgid "Repères d'une transcription"
 msgstr "Litteroinnin aikaleimat"
 
-#: ../../source/api_reference.rst:563
+#: ../../source/api_reference.rst:567
 msgid ""
 "Un geste de ``transcriptions.apply`` peut porter l'instant de la vidéo où"
 " il est fait, en millisecondes depuis le début du média : ``TickMS``, lu "
@@ -261,7 +261,7 @@ msgstr ""
 "paikallinen polku), tyhjä merkkijono irrottaa sen; ``set_header`` asettaa"
 " sen myös, kun sen otsake nimeää lähteen, mutta ei koskaan poista sitä."
 
-#: ../../source/api_reference.rst:575
+#: ../../source/api_reference.rst:579
 msgid ""
 "Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la "
 "fin du document au-delà de la dernière, sans rien écrire ni s'empiler sur"
@@ -277,7 +277,7 @@ msgstr ""
 " ilman toiminnan aikamerkkiä, mitattuna heitosta seuraavan toiminnon "
 "ensimmäiseen hetkeen."
 
-#: ../../source/api_reference.rst:581
+#: ../../source/api_reference.rst:585
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "
@@ -293,3 +293,4 @@ msgstr ""
 "muuten ne johdetaan aikaleimoista. Edellistä aiempi aikaleima merkitään "
 "epäjohdonmukaisuudella ``timecode_backwards``, ja siitä riippuvat kestot "
 "jäävät tuntemattomiksi."
+

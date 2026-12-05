@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -824,5 +825,49 @@ func TestDirectionGestures_RoundGestures(t *testing.T) {
 		if r := send(t, ts, "1", c.path, f.body(c.extra), v, ""); r.status != http.StatusUnprocessableEntity {
 			t.Errorf("%s: status %d, body %.200s; want 422", c.path, r.status, r.body)
 		}
+	}
+}
+
+// TestDirectionGestures_PreviewAndWithdrawResult: the preview of a correction answers a view and
+// writes nothing — the version stays — while it still refuses a stale version; withdrawing a
+// result is a gesture like the others: versioned, idempotent, refused once nothing is left.
+func TestDirectionGestures_PreviewAndWithdrawResult(t *testing.T) {
+	ts, srv := gestureServer(t)
+	f := seedDirection(t, srv.opts.Storage, "1", "Open de Lyon")
+	m := f.running(t)[0]
+	v0 := f.versionOf(t, ts)
+	entered := send(t, ts, "1", "/v1/directions.enterResult", f.resultBody(m), v0, "")
+	if entered.status != http.StatusOK {
+		t.Fatalf("enterResult: %d %.200s", entered.status, entered.body)
+	}
+	v1 := entered.version
+	flip := f.body(`"matchId":"` + string(m.ID) + `","winner":"` + string(m.B) + `"`)
+	p := send(t, ts, "1", "/v1/directions.previewCorrection", flip, v1, "")
+	if p.status != http.StatusOK || p.version != "" {
+		t.Fatalf("previewCorrection: status %d, version %q, body %.200s", p.status, p.version, p.body)
+	}
+	if !strings.Contains(string(p.body), `"eventCount"`) {
+		t.Errorf("previewCorrection answers no view: %.200s", p.body)
+	}
+	if got := f.versionOf(t, ts); got != v1 {
+		t.Errorf("version after a preview %q; want %q unchanged", got, v1)
+	}
+	if r := send(t, ts, "1", "/v1/directions.previewCorrection", flip, v0, ""); r.status != http.StatusConflict {
+		t.Errorf("preview on a stale version: %d; want 409", r.status)
+	}
+	body := f.body(`"matchId":"` + string(m.ID) + `"`)
+	if r := send(t, ts, "1", "/v1/directions.withdrawResult", body, v0, ""); r.status != http.StatusConflict {
+		t.Errorf("withdrawResult on a stale version: %d; want 409", r.status)
+	}
+	first := send(t, ts, "1", "/v1/directions.withdrawResult", body, v1, "w-1")
+	again := send(t, ts, "1", "/v1/directions.withdrawResult", body, v1, "w-1")
+	if first.status != http.StatusOK || first.version == v1 || !again.replayed || !bytes.Equal(first.body, again.body) {
+		t.Fatalf("withdrawResult: %d (version %q), again replayed=%v; body %.200s", first.status, first.version, again.replayed, first.body)
+	}
+	if !slices.ContainsFunc(f.running(t), func(r *tournoi.Match) bool { return r.ID == m.ID }) {
+		t.Errorf("%s is not running after the withdrawal", m.ID)
+	}
+	if r := send(t, ts, "1", "/v1/directions.withdrawResult", body, first.version, "w-2"); r.status != http.StatusUnprocessableEntity {
+		t.Errorf("second withdrawal: %d; want 422, body %.200s", r.status, r.body)
 	}
 }

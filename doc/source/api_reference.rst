@@ -141,6 +141,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/directions.participants              JSON  (ETag)
      POST /v1/directions.placeBye                  JSON  (Idempotency-Key)  (If-Match)
      POST /v1/directions.previewConfig             JSON
+     POST /v1/directions.previewCorrection         JSON  (If-Match)
      POST /v1/directions.reinstate                 JSON  (Idempotency-Key)  (If-Match)
      POST /v1/directions.reopen                    JSON  (Idempotency-Key)  (If-Match)
      POST /v1/directions.replacePair               JSON  (Idempotency-Key)  (If-Match)
@@ -158,6 +159,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/directions.updatePair                JSON  (Idempotency-Key)  (If-Match)
      POST /v1/directions.updateParticipant         JSON  (Idempotency-Key)  (If-Match)
      POST /v1/directions.withdraw                  JSON  (Idempotency-Key)  (If-Match)
+     POST /v1/directions.withdrawResult            JSON  (Idempotency-Key)  (If-Match)
    documents
      POST /v1/documents.importReleve               JSON
    duels
@@ -486,7 +488,7 @@ Idempotence
 La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les
 lectures sont sans effet de bord, et les écritures de ``positions.*`` sont
 idempotentes dans leur effet grâce au hachage Zobrist du contenu — enregistrer
-deux fois la même position renvoie la même ligne, jamais un doublon. 60 méthodes
+deux fois la même position renvoie la même ligne, jamais un doublon. 61 méthodes
 acceptent un en-tête ``Idempotency-Key`` optionnel : celles dont deux appels
 sont deux effets distincts, et ``positions.save``, dont la réponse dit si
 l'appel a créé la position (``created``) et le dirait faux si elle était

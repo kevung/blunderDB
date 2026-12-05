@@ -77,6 +77,16 @@ func flipOldestResult(t *testing.T, d *Database, tID int64) TableCell {
 		t.Fatal("no finished match to correct")
 	}
 	m := finished[len(finished)-1]
+	other := loserOf(t, d, tID, m)
+	if _, err := d.CorrectResult(tID, m.MatchID, other, 0, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+// loserOf is the player of m who did not win it, read from the log.
+func loserOf(t *testing.T, d *Database, tID int64, m TableCell) string {
+	t.Helper()
 	entries, err := d.History(tID, "", m.MatchID)
 	if err != nil {
 		t.Fatal(err)
@@ -87,14 +97,10 @@ func flipOldestResult(t *testing.T, d *Database, tID int64) TableCell {
 			won = e.Winner
 		}
 	}
-	other := m.A
 	if won == m.A {
-		other = m.B
+		return m.B
 	}
-	if _, err := d.CorrectResult(tID, m.MatchID, other, 0, 0, ""); err != nil {
-		t.Fatal(err)
-	}
-	return m
+	return m.A
 }
 
 func repairProposals(v *DirectionView) []tournoi.Action {

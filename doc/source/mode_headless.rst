@@ -785,6 +785,14 @@ répondent ``404``, comme absentes. ``call`` les sert toujours.
   ``directions.cancelMatch``, ``directions.correctResult``,
   ``directions.close``, ``directions.reopen``, ``directions.addNote``,
   ``directions.attachMatch``, ``directions.detachMatch`` ;
+* le retour sur un résultat saisi : ``directions.previewCorrection`` (le
+  corps de ``directions.correctResult``) rend la vue telle que la correction
+  la laisserait, propositions de réparation comprises, sans rien écrire ;
+  ``directions.withdrawResult`` (``matchId``) retire le résultat, et le match
+  redevient en cours. Le retrait est refusé dès qu'un match lancé depuis a pu
+  lire ce résultat : un match ultérieur d'un des deux joueurs, une ronde
+  suisse ultérieure, une phase ultérieure. On annule d'abord ces matchs, ou on
+  corrige le résultat ;
 * la confirmation d'une liste : ``directions.confirmProposals`` (``actions``,
   les propositions telles que ``directions.get`` les montre) les enregistre
   toutes au même instant, de sorte que les matchs lancés ensemble forment un

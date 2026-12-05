@@ -249,6 +249,16 @@ func (d *Database) CorrectResult(tournamentID int64, matchID string, winner stri
 	return d.directionService().CorrectResult(context.Background(), tournamentID, matchID, winner, scoreA, scoreB, note)
 }
 
+// PreviewCorrection is service.Service.PreviewCorrection on the open database.
+func (d *Database) PreviewCorrection(tournamentID int64, matchID string, winner string, scoreA int, scoreB int, note string) (*DirectionView, error) {
+	return d.directionService().PreviewCorrection(context.Background(), tournamentID, matchID, winner, scoreA, scoreB, note)
+}
+
+// WithdrawResult is service.Service.WithdrawResult on the open database.
+func (d *Database) WithdrawResult(tournamentID int64, matchID string) (*DirectionView, error) {
+	return d.directionService().WithdrawResult(context.Background(), tournamentID, matchID)
+}
+
 // FinishedMatches is service.Service.FinishedMatches on the open database.
 func (d *Database) FinishedMatches(tournamentID int64, limit int) ([]TableCell, error) {
 	return d.directionService().FinishedMatches(context.Background(), tournamentID, limit)

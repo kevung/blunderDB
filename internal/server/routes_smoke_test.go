@@ -130,6 +130,7 @@ var customContentTypes = map[string][]string{
 	"/v1/directions.moveMatchToTable":     {"application/json"},
 	"/v1/directions.cancelMatch":          {"application/json"},
 	"/v1/directions.correctResult":        {"application/json"},
+	"/v1/directions.withdrawResult":       {"application/json"},
 	"/v1/directions.close":                {"application/json"},
 	"/v1/directions.reopen":               {"application/json"},
 	"/v1/directions.addNote":              {"application/json"},

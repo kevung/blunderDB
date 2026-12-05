@@ -1354,6 +1354,10 @@ export function PreviewAttachToRencontre(arg1, arg2) {
   return window['go']['database']['Database']['PreviewAttachToRencontre'](arg1, arg2);
 }
 
+export function PreviewCorrection(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['database']['Database']['PreviewCorrection'](arg1, arg2, arg3, arg4, arg5, arg6);
+}
+
 export function PreviewDirectionConfig(arg1, arg2) {
   return window['go']['database']['Database']['PreviewDirectionConfig'](arg1, arg2);
 }
@@ -2008,6 +2012,10 @@ export function VerifyDocumentEntry(arg1, arg2, arg3, arg4, arg5) {
 
 export function WithdrawParticipant(arg1, arg2, arg3) {
   return window['go']['database']['Database']['WithdrawParticipant'](arg1, arg2, arg3);
+}
+
+export function WithdrawResult(arg1, arg2) {
+  return window['go']['database']['Database']['WithdrawResult'](arg1, arg2);
 }
 
 export function WriteDirectionPage(arg1) {

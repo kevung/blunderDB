@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	tournoi "github.com/kevung/nicomaque"
@@ -113,6 +114,65 @@ func (d *Service) correctResult(ctx context.Context, tournamentID int64, matchID
 		return err
 	}
 	return nil
+}
+
+// PreviewCorrection is CorrectResult that writes nothing: the view as the correction would
+// leave it, repair proposals included, under the same version check and the same refusals.
+func (d *Service) PreviewCorrection(ctx context.Context, tournamentID int64, matchID, winner string, scoreA, scoreB int, note string) (*DirectionView, error) {
+	return d.preview(ctx, tournamentID, func(g *Service) error {
+		return g.correctResult(ctx, tournamentID, matchID, winner, scoreA, scoreB, note)
+	})
+}
+
+// errPreview rolls a preview's gesture back; it never reaches the caller.
+var errPreview = errors.New("direction: preview, nothing is written")
+
+// preview runs a gesture inside its transaction, reads the view it leaves, then rolls back.
+// The view is built with a memory of its own, so no forecast of a state that never existed
+// outlives the call.
+func (d *Service) preview(ctx context.Context, tournamentID int64, gesture func(*Service) error) (view *DirectionView, err error) {
+	if d.g != nil {
+		return nil, errors.New("direction: a preview cannot run inside a gesture")
+	}
+	g, release, err := d.lockDirection(ctx, tournamentID)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		undo := errPreview
+		if err != nil {
+			undo = err
+		}
+		release(&undo)
+	}()
+	if err := gesture(g); err != nil {
+		return nil, err
+	}
+	return (&Service{st: g.st, scope: g.scope, Memory: &Memory{}, g: g.g}).GetDirection(ctx, tournamentID)
+}
+
+// WithdrawResult takes back the result entered for a match: the match is running again, as if
+// nothing had been entered. The engine refuses it once a match launched since may have read
+// that result (a later match of either player, a later Swiss round, a later phase): those are
+// cancelled first, or the result is corrected instead, whose repair is proposed.
+func (d *Service) WithdrawResult(ctx context.Context, tournamentID int64, matchID string) (*DirectionView, error) {
+	if err := d.withdrawResult(ctx, tournamentID, matchID); err != nil {
+		return nil, err
+	}
+	return d.viewAfter(ctx, tournamentID)
+}
+
+func (d *Service) withdrawResult(ctx context.Context, tournamentID int64, matchID string) (err error) {
+	d, release, err := d.lockDirection(ctx, tournamentID)
+	if err != nil {
+		return err
+	}
+	defer release(&err)
+	dir, err := direction.Open(ctx, d.dirStore(), tournamentID)
+	if err != nil {
+		return err
+	}
+	return dir.Apply(ctx, tournoi.WithdrawalEvent(tournoi.MatchID(matchID), time.Now()))
 }
 
 // FinishedMatches lists the matches already played, most recent first, so a result can be

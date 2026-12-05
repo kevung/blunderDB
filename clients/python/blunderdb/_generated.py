@@ -510,6 +510,10 @@ class GeneratedAPI(BaseClient):
         "POST /v1/directions.previewConfig — JSON."
         return self._call("/v1/directions.previewConfig", payload)
 
+    def directions_preview_correction(self, payload: Optional[dict] = None, *, if_match: Union[int, str]) -> Optional[Any]:
+        "POST /v1/directions.previewCorrection — JSON. Requires If-Match: the Direction-Version of your last read."
+        return self._call("/v1/directions.previewCorrection", payload, if_match=if_match)
+
     def directions_reinstate(self, payload: Optional[dict] = None, *, if_match: Union[int, str], idempotency_key: Optional[str] = None) -> Optional[Any]:
         "POST /v1/directions.reinstate — JSON. Requires If-Match: the Direction-Version of your last read. Accepts an Idempotency-Key."
         return self._call("/v1/directions.reinstate", payload, if_match=if_match, idempotency_key=idempotency_key)
@@ -577,6 +581,10 @@ class GeneratedAPI(BaseClient):
     def directions_withdraw(self, payload: Optional[dict] = None, *, if_match: Union[int, str], idempotency_key: Optional[str] = None) -> Optional[Any]:
         "POST /v1/directions.withdraw — JSON. Requires If-Match: the Direction-Version of your last read. Accepts an Idempotency-Key."
         return self._call("/v1/directions.withdraw", payload, if_match=if_match, idempotency_key=idempotency_key)
+
+    def directions_withdraw_result(self, payload: Optional[dict] = None, *, if_match: Union[int, str], idempotency_key: Optional[str] = None) -> Optional[Any]:
+        "POST /v1/directions.withdrawResult — JSON. Requires If-Match: the Direction-Version of your last read. Accepts an Idempotency-Key."
+        return self._call("/v1/directions.withdrawResult", payload, if_match=if_match, idempotency_key=idempotency_key)
 
     def documents_import_releve(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/documents.importReleve — JSON."
