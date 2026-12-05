@@ -3,7 +3,7 @@
  *
  * Les touches et leurs budgets sont tenus à part
  * (transcriptionKeys.correction.test.js), et `Ctrl+Z` par le répartiteur
- * (keyboardService.transcriptionUndo.test.js). Ce qui est vérifié ici est ce
+ * (keyboardService.test.js). Ce qui est vérifié ici est ce
  * que seul le panneau fait : traduire chaque geste de correction en appel Go
  * sans lui poser de camp — celui d'une insertion est PROPOSÉ par le moteur et
  * celui d'une Action lui appartient (ADR-0045 §4) —, demander les candidats de

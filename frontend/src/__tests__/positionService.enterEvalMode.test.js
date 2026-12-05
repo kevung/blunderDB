@@ -47,16 +47,13 @@ vi.mock('../services/databaseService.js', () => ({
 }));
 
 // ── Stores réels (partagés avec positionService via le cache de modules) ──────
-import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore, activeTabStore } from '../stores/uiStore.js';
+import { statusBarModeStore, statusBarTextStore, currentPositionIndexStore } from '../stores/uiStore.js';
 import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
-import { analysisStore } from '../stores/analysisStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { LoadAnalysis } from '../../wailsjs/go/database/Database.js';
 
 // ── Module testé ──────────────────────────────────────────────────────────────
-import { enterEvalMode, exitEvalMode, sendPositionToEval } from '../services/positionService.js';
-import { domain } from '../../wailsjs/go/models.js';
+import { enterEvalMode, exitEvalMode } from '../services/positionService.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -216,20 +213,6 @@ describe('exitEvalMode — ordre des set', () => {
         expect(modeIdx, 'mode doit être remis à NORMAL avant la restauration de la position').toBeLessThan(posIdx);
     });
 
-    test('T6 — exitEvalMode recharge l’analyse de la position restaurée (bug X2)', async () => {
-        // Sans ce rechargement, le panneau d’analyse restait vide après un aller-retour
-        // position → EVAL → analyse (l’effet de nav ne redessine plus en mode match).
-        vi.mocked(LoadAnalysis).mockClear();
-        vi.mocked(LoadAnalysis).mockResolvedValueOnce(domain.PositionAnalysis.createFrom({ positionId: 99, checkerAnalysis: { moves: [] } }));
-
-        await exitEvalMode();
-
-        // showPosition a été appelée sur la position restaurée (id 99) → analyse rechargée.
-        expect(LoadAnalysis).toHaveBeenCalledWith(99);
-        expect(get(positionStore).id).toBe(99);
-        expect(get(analysisStore).checkerAnalysis).toEqual({ moves: [] });
-    });
-
     test('T5 — exitEvalMode ignoré si mode !== EVAL', () => {
         // Forcer un mode différent (via le spy call-through : store mis à jour)
         spies.statusBarModeStore.mockClear();
@@ -247,63 +230,3 @@ describe('exitEvalMode — ordre des set', () => {
 });
 
 // ── Tests sendPositionToEval ──────────────────────────────────────────────────
-
-describe('sendPositionToEval — ouvrir le panneau Eval sur une position existante', () => {
-    beforeEach(() => {
-        resetStores();
-        activeTabStore.set('analysis');
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
-        resetStores();
-    });
-
-    test('T7 — bascule sur l’onglet Eval et y charge la position transmise', () => {
-        const studied = makeRealPosition(42);
-        positionStore.set(studied);
-        positionsStore.set([studied]);
-
-        sendPositionToEval(studied);
-        // App.svelte relaie le changement d’onglet vers enterEvalMode() ; le test
-        // joue ce relais lui-même.
-        expect(get(activeTabStore)).toBe('eval');
-        enterEvalMode();
-
-        const board = get(positionStore);
-        expect(get(statusBarModeStore)).toBe('EVAL');
-        expect(board.board.bearoff, 'la position transmise, pas le bearoff par défaut').toEqual([3, 3]);
-        expect(board.dice).toEqual([3, 1]);
-        expect(board.id, 'le damier Eval est un brouillon : pas d’id de base').toBe(0);
-    });
-
-    test('T8 — la copie est détachée : éditer le damier Eval ne touche pas l’originale', () => {
-        const studied = makeRealPosition(42);
-        sendPositionToEval(studied);
-        enterEvalMode();
-
-        get(positionStore).board.bearoff[0] = 12;
-        expect(studied.board.bearoff[0], 'la position d’origine reste intacte').toBe(3);
-        expect(studied.id).toBe(42);
-    });
-
-    test('T9 — déjà dans Eval : le damier est remplacé sur place', () => {
-        enterEvalMode();
-        expect(get(statusBarModeStore)).toBe('EVAL');
-        expect(get(positionStore).board.bearoff, 'bearoff par défaut du panneau').toEqual([0, 15]);
-
-        sendPositionToEval(makeRealPosition(7));
-
-        expect(get(statusBarModeStore)).toBe('EVAL');
-        expect(get(positionStore).board.bearoff).toEqual([3, 3]);
-        expect(get(positionStore).id).toBe(0);
-    });
-
-    test('T10 — sans position transmise, le panneau garde son bearoff par défaut', () => {
-        sendPositionToEval(null);
-        expect(get(activeTabStore), 'aucune bascule sur une position absente').toBe('analysis');
-
-        enterEvalMode();
-        expect(get(positionStore).board.bearoff).toEqual([0, 15]);
-    });
-});

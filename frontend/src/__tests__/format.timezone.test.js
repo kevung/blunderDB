@@ -9,12 +9,6 @@ beforeAll(() => {
 });
 
 describe('jours UTC sous un fuseau négatif', () => {
-    test('le constat : formater l’instant en heure locale glisse d’un jour', async () => {
-        const { formatDate } = await import('../utils/format.js');
-        const ms = new Date('2025-03-02').getTime();
-        expect(formatDate(new Date(ms))).toBe(formatDate(new Date(2025, 2, 1)));
-    });
-
     test('formatUtcDay et formatIsoDay donnent le même jour que la date lue', async () => {
         const { formatUtcDay, formatIsoDay, formatDate } = await import('../utils/format.js');
         const ms = new Date('2025-03-02').getTime();

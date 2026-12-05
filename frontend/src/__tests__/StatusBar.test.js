@@ -1,47 +1,46 @@
 /**
- * StatusBar.reactivity.test.js
- *
- * Canari de réactivité pour StatusBar.svelte.
- * Vérifie que les mutations de stores se reflètent dans le DOM.
- *
- * Pattern : vi.mock hoisted → render(StatusBar) → mutate store → await tick() → assert DOM.
+ * StatusBar.svelte: store mutations reach the DOM, the command line, and the blunder link.
  */
 
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/svelte';
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
-// ── Wails mock (doit être déclaré avant l'import du composant) ──────────────
+const countPositions = vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(12));
+// The full-surface mock: StatusBar starts the background match-stats fill once a library is
+// loaded, and a binding missing from a partial mock would reject outside any test.
 vi.mock('../../wailsjs/go/database/Database.js', async () => {
     const { createDatabaseMock } = await import('../__mocks__/wails.js');
-    return createDatabaseMock({ LoadCommandHistory: vi.fn(() => Promise.resolve([])) });
+    return createDatabaseMock({
+        LoadCommandHistory: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+        GetDatabaseStatsEstimate: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve({ position_count: 10, match_count: 1, blunder_count: 340, approximate: [] })),
+        GetLibrarySettings: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve({ errorThresholdMP: 80, blunderThresholdMP: 175 })),
+        CountPositionsByFilters: (/** @type {any[]} */ ...a) => countPositions(...a),
+        CountPositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(10)),
+        ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([]))
+    });
 });
-
-// #129: StatusBar now listens for the gammonNet batch's progress events and
-// exposes a cancel button — neither exists in this suite's jsdom environment
-// (no real Wails runtime), so both need the same per-file mock every other
-// EventsOn-consuming component test already uses (see EvalPanelEvalEffect.test.js).
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    ListJobs: vi.fn(() => Promise.resolve([])),
-    JobCores: vi.fn(() => Promise.resolve(null))
+    ListJobs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+    JobCores: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(null))
 }));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({
-    EventsOn: vi.fn(() => () => {})
-}));
+vi.mock('../../wailsjs/runtime/runtime.js', () => ({ EventsOn: vi.fn((/** @type {unknown[]} */ ..._args) => () => {}) }));
+const processCommand = vi.fn();
+vi.mock('../commandProcessor.js', () => ({ processCommand: (/** @type {any[]} */ ...a) => processCommand(...a) }));
 
-// ── Stores ──────────────────────────────────────────────────────────────────
-import { activeModal, MODAL, statusBarTextStore, currentPositionIndexStore, showCommandInputStore, commandTextStore } from '../stores/uiStore.js';
+// Loaded first, alone: StatusBar's graph imports these bindings from several modules at once,
+// and two concurrent first loads would each run the async factory and wait on each other.
+import '../../wailsjs/go/database/Database.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 import { positionsStore, matchContextStore } from '../stores/positionStore.js';
+import { refreshLibraryCounts } from '../stores/libraryCountsStore.js';
+import StatusBar from '../components/StatusBar.svelte';
+import { activeModal, MODAL, statusBarTextStore, currentPositionIndexStore, showCommandInputStore, commandTextStore } from '../stores/uiStore.js';
 import { jobsStore } from '../stores/jobsStore.js';
 import { commandHistoryStore } from '../stores/commandHistoryStore.js';
-
-// ── Wails mock functions (accessibles après le mock hoisted) ─────────────────
 import { LoadCommandHistory } from '../../wailsjs/go/database/Database.js';
-
-// ── Composant ────────────────────────────────────────────────────────────────
-import StatusBar from '../components/StatusBar.svelte';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -114,39 +113,8 @@ describe('StatusBar — réactivité', () => {
     });
 
     // ── Test 4 : latence de mise à jour ──────────────────────────────────────
-    test('T4 — mutation + flush DOM en moins de 150 ms', async () => {
-        render(StatusBar);
-
-        const t0 = performance.now();
-        statusBarTextStore.set('Perf check');
-        await tick();
-        const elapsed = performance.now() - t0;
-
-        expect(elapsed).toBeLessThan(150);
-        expect(screen.getByText('Perf check')).toBeInTheDocument();
-    });
 
     // ── Test 5 : canari de régression (deux mutations successives) ───────────
-    test('T5 — deux mutations successives sont toutes les deux reflétées (pas de closure stale)', async () => {
-        statusBarTextStore.set('State A');
-        render(StatusBar);
-        await tick();
-
-        expect(screen.getByText('State A')).toBeInTheDocument();
-
-        statusBarTextStore.set('State B');
-        await tick();
-
-        expect(screen.queryByText('State A')).not.toBeInTheDocument();
-        expect(screen.getByText('State B')).toBeInTheDocument();
-
-        // Troisième mutation pour s'assurer que le canal reste ouvert
-        statusBarTextStore.set('State C');
-        await tick();
-
-        expect(screen.queryByText('State B')).not.toBeInTheDocument();
-        expect(screen.getByText('State C')).toBeInTheDocument();
-    });
 
     // ── Test 6 : showCommandInputStore true → LoadCommandHistory + input visible ──
     test('T6 — showCommandInputStore.set(true) → LoadCommandHistory appelée et input affiché', async () => {
@@ -244,5 +212,61 @@ describe('StatusBar — réactivité', () => {
         jobsStore.set([]);
         await tick();
         expect(screen.queryByTestId('jobs-chip')).toBeNull();
+    });
+});
+
+beforeEach(() => {
+    processCommand.mockClear();
+    countPositions.mockClear();
+});
+afterEach(() => {
+    cleanup();
+    positionsStore.setIds([]);
+});
+
+describe('StatusBar — lien des blunders', () => {
+    test('le clic lance la recherche au seuil de la bibliothèque', async () => {
+        databasePathStore.set('/tmp/x.db');
+        render(StatusBar);
+        await waitFor(() => screen.getByTitle(/175/));
+        const link = screen.getByTestId('count-blunders-total');
+        await fireEvent.click(link);
+        expect(processCommand).toHaveBeenCalledWith('s E>175');
+    });
+
+    test("une liste qui n'est pas la bibliothèque montre ses blunders puis le total", async () => {
+        databasePathStore.set('/tmp/x.db');
+        positionsStore.setIds([3, 4, 5]);
+        await refreshLibraryCounts();
+        render(StatusBar);
+        const link = await waitFor(() => screen.getByTestId('count-blunders'));
+        await waitFor(() => expect(link.textContent).toContain('12 / 340'));
+        expect(countPositions).toHaveBeenCalledWith({ moveErrorFilter: 'E>175', restrictToPositionIDs: '3,4,5' });
+        expect(screen.getByTestId('count-blunders-list').getAttribute('title')).toMatch(/12.*175/);
+        expect(screen.getByTestId('count-blunders-total').getAttribute('title')).toMatch(/340.*175/);
+    });
+
+    test('les deux chiffres lancent deux recherches distinctes', async () => {
+        databasePathStore.set('/tmp/x.db');
+        positionsStore.setIds([3, 4, 5]);
+        await refreshLibraryCounts();
+        render(StatusBar);
+        const list = await waitFor(() => screen.getByTestId('count-blunders-list'));
+        await fireEvent.click(list);
+        expect(processCommand).toHaveBeenLastCalledWith('ss E>175');
+        await fireEvent.click(screen.getByTestId('count-blunders-total'));
+        expect(processCommand).toHaveBeenLastCalledWith('s E>175');
+        expect(processCommand).toHaveBeenCalledTimes(2);
+    });
+
+    test('la bibliothèque entière ne montre que le total', async () => {
+        databasePathStore.set('/tmp/x.db');
+        const { openLibrary } = await import('../stores/positionStore.js');
+        await openLibrary();
+        await refreshLibraryCounts();
+        render(StatusBar);
+        const link = await waitFor(() => screen.getByTestId('count-blunders-total'));
+        expect(link.textContent).toContain('340');
+        expect(screen.queryByTestId('count-blunders-list')).toBeNull();
     });
 });

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 
 // A dropped PDF that blunderDB printed goes to the paper archive import,
 // whose counts the status bar shows; another PDF, a position book, to the
@@ -17,71 +18,42 @@ vi.mock('../services/longOpService.js', () => ({
         return { status: 'done', result: archiveTask.result };
     }
 }));
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    // The import runs as a task; here it is the Database call it wraps.
-    StartPaperArchiveImport: async (/** @type {any[]} */ ...a) => {
-        archiveTask.result = await ImportPaperArchive(...a);
-        return 1;
-    },
-    ImportFiles,
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: (/** @type {any[]} */ ...a) => OpenPositionFilesDialog(...a),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory,
-    QueueGammonNetBatch: vi.fn(),
-    OpenPaperArchiveDialog: vi.fn(),
-    SaveBoardImageDialog: vi.fn(),
-    OpenLocalPage: vi.fn(),
-    SaveBoardSVG: vi.fn(),
-    IsBlunderDBArchive: (/** @type {string} */ p) => IsBlunderDBArchive(p)
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition: vi.fn(),
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch,
-    ImportPaperArchive: (/** @type {any[]} */ ...a) => ImportPaperArchive(...a),
-    ExportPaperArchive: vi.fn(),
-    ImportGnuBGMatch,
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition: vi.fn(),
-    ParsePositionText: vi.fn(),
-    BeginImportBatch: vi.fn(async () => 1),
-    FinishImportBatch: vi.fn(),
-    ImportReport: vi.fn(async () => null),
-    ImportJournal: vi.fn(async () => []),
-    RefreshSearchStatistics: vi.fn(),
-    CountPositionsWithoutAnalysis: vi.fn(async () => 0)
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze: vi.fn(async () => false),
-    GetGammonNetAnalysisPly: vi.fn(),
-    GetGammonNetPruneK: vi.fn()
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn((/** @type {unknown[]} */ ..._args) => () => {}) }));
+// The import runs as a task; here it is the Database call it wraps.
+const StartPaperArchiveImport = async (/** @type {any[]} */ ...a) => {
+    archiveTask.result = await ImportPaperArchive(...a);
+    return 1;
+};
+const ImportJournal = vi.fn(async () => []);
+
 const setStatusBarMessage = vi.fn();
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: (/** @type {any[]} */ ...a) => setStatusBarMessage(...a) }));
+
 const ImportPaperArchive = vi.fn();
 const IsBlunderDBArchive = vi.fn(async (/** @type {string} */ p) => !p.includes('livre'));
 const startDocumentImport = vi.fn();
 const OpenPositionFilesDialog = vi.fn();
 vi.mock('../services/documentImportService.js', () => ({ startDocumentImport: (/** @type {any[]} */ ...a) => startDocumentImport(...a) }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions: vi.fn() }));
 
 vi.mock('../stores/matchListStore.js', () => ({ matchListStore: { reload: vi.fn() } }));
 vi.mock('../i18n', async (orig) => ({ ...(await orig()), tMsg: (/** @type {string} */ k, /** @type {any} */ p) => ({ k, p }) }));
 
+const mocks = importServiceMocks({
+    StartPaperArchiveImport,
+    ImportFiles,
+    OpenPositionFilesDialog,
+    IsDirectory,
+    IsBlunderDBArchive,
+    ImportXGMatch,
+    ImportPaperArchive,
+    ImportGnuBGMatch,
+    ImportJournal,
+    setStatusBarMessage
+});
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { classifyDroppedFiles, handleFileDrop, importPosition } = await import('../services/importService.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
 

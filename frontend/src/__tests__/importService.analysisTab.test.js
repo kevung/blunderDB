@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
 
 // Importing a *position* must land on the board with the analysis tab open;
@@ -10,48 +11,22 @@ import { get } from 'svelte/store';
 const ImportXGPPosition = vi.fn();
 const ImportXGMatch = vi.fn();
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition: vi.fn(),
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
-    CommitImportDatabase: vi.fn(),
-    CancelImport: vi.fn(),
-    ImportXGMatch,
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition,
-    ParsePositionText: vi.fn()
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn() }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
-
 // Stand-in for the real loadAllPositions: refills the position list and forces
 // the matches tab, exactly like positionService.js does.
-vi.mock('../services/positionService.js', () => ({
-    loadAllPositions: vi.fn(async () => {
-        const { positionsStore } = await import('../stores/positionStore.js');
-        const { activeTabStore, currentPositionIndexStore } = await import('../stores/uiStore.js');
-        positionsStore.set([{ id: 7 }, { id: 42 }]);
-        currentPositionIndexStore.set(1);
-        activeTabStore.set('matches');
-    })
-}));
+const loadAllPositions = vi.fn(async () => {
+    const { positionsStore } = await import('../stores/positionStore.js');
+    const { activeTabStore, currentPositionIndexStore } = await import('../stores/uiStore.js');
+    positionsStore.set([{ id: 7 }, { id: 42 }]);
+    currentPositionIndexStore.set(1);
+    activeTabStore.set('matches');
+});
 
+const mocks = importServiceMocks({ ImportXGMatch, ImportXGPPosition, loadAllPositions });
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { importSingleFile } = await import('../services/importService.js');
 const { activeTabStore, currentPositionIndexStore, openPanels, PANEL } = await import('../stores/uiStore.js');
 const { positionsStore } = await import('../stores/positionStore.js');

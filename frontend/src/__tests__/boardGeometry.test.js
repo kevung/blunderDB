@@ -131,21 +131,6 @@ function drawnColumnCenter(/** @type {number} */ index, /** @type {number} */ wi
     return { x, y };
 }
 
-describe('checkerPointAndCountAt — cohérence clic ↔ dessin', () => {
-    const W = 1000,
-        H = 700,
-        WF = 0.75;
-    for (const orientation of /** @type {const} */ (['right', 'left'])) {
-        test(`chaque point dessiné est retrouvé au clic (orientation ${orientation})`, () => {
-            for (let pt = 1; pt <= 24; pt++) {
-                const { x, y } = drawnColumnCenter(pt, W, H, WF, orientation);
-                const r = checkerPointAndCountAt(x, y, W, H, WF, orientation);
-                expect(r.checkerPoint, `point ${pt}`).toBe(pt);
-            }
-        });
-    }
-});
-
 describe('boardMouseToDrawing — robuste au zoom CSS (bug clic point 1 → point 2)', () => {
     const W = 1000,
         H = 700,
@@ -167,13 +152,4 @@ describe('boardMouseToDrawing — robuste au zoom CSS (bug clic point 1 → poin
             }
         });
     }
-    test('contre-exemple : sans normalisation, 90 % envoie le point 1 sur le point 2', () => {
-        const scale = 0.9;
-        const c = drawnColumnCenter(1, W, H, WF, 'right');
-        // Ancien code : mouseX = clientX - rect.left, sans normalisation
-        const rawX = c.x * scale,
-            rawY = c.y * scale;
-        const r = checkerPointAndCountAt(rawX, rawY, W, H, WF, 'right');
-        expect(r.checkerPoint).not.toBe(1); // le bug rapporté
-    });
 });

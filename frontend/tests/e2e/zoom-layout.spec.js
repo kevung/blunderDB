@@ -80,3 +80,21 @@ test('à 150 %, un clic droit sur le plateau y ouvre son menu, sous le pointeur'
     expect(Math.abs(menu.x - at.x)).toBeLessThan(2);
     expect(Math.abs(menu.y - at.y)).toBeLessThan(2);
 });
+
+// Le panneau inférieur garde sa boîte d'un onglet à l'autre : le plateau au-dessus ne saute pas.
+test("changer d'onglet ne change pas la boîte du panneau", async ({ page }) => {
+    test.setTimeout(30000);
+    await installWailsMock(page, showcaseGalleryMock());
+    await page.goto('/');
+    const panel = page.locator('.panel-wrapper');
+    await expect(panel).toBeVisible();
+    const first = await panel.boundingBox();
+    for (const id of ['stats', 'transcription', 'comment', 'search', 'analysis']) {
+        const tab = page.getByTestId(`tab-${id}`);
+        if (!(await tab.count())) continue;
+        await tab.click();
+        const box = await panel.boundingBox();
+        expect(box.height, id).toBe(first.height);
+        expect(box.width, id).toBe(first.width);
+    }
+});

@@ -1,5 +1,6 @@
 // @ts-nocheck — doublures de test : les signatures typées (Wails, stores) exigent des objets complets.
 import { describe, test, expect, vi } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
 
 // One file import at a time. An import running in the background in group A while B is on
@@ -28,56 +29,33 @@ const CommitImportDatabase = vi.fn(
         })
 );
 
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    OpenImportDatabaseDialog: vi.fn(),
-    OpenPositionFilesDialog: vi.fn(),
-    OpenPositionFolderDialog: vi.fn(),
-    CollectImportableFiles: vi.fn(),
-    ReadFileContent: vi.fn(),
-    ShowAlert: vi.fn(),
-    ShowQuestionDialog: vi.fn(),
-    IsDirectory: vi.fn(),
-    QueueGammonNetBatch: vi.fn(),
+const CancelLibraryImport = vi.fn(async () => {});
+const GetGammonNetAutoAnalyze = vi.fn(async () => true);
+const GetGammonNetAnalysisPly = vi.fn(async () => 2);
+const GetGammonNetPruneK = vi.fn(async () => 0);
+
+const setStatusBarMessage = vi.fn();
+
+const mocks = importServiceMocks({
     QueueGammonNetBatchIn,
-    CancelLibraryImport: vi.fn(async () => {}),
-    ImportFiles
-}));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAutoAnalyze: vi.fn(async () => true),
-    GetGammonNetAnalysisPly: vi.fn(async () => 2),
-    GetGammonNetPruneK: vi.fn(async () => 0),
-    SaveLanguage: vi.fn()
-}));
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    SaveIndividualPosition: vi.fn(),
-    SaveAnalysis: vi.fn(),
-    LoadComment: vi.fn(),
-    SaveComment: vi.fn(),
-    AnalyzeImportDatabase: vi.fn(),
+    CancelLibraryImport,
+    ImportFiles,
+    GetGammonNetAutoAnalyze,
+    GetGammonNetAnalysisPly,
+    GetGammonNetPruneK,
     CommitImportDatabase,
-    CancelImport: vi.fn(),
-    ImportXGMatch: vi.fn(),
-    ImportGnuBGMatch: vi.fn(),
-    ImportGnuBGMatchFromText: vi.fn(),
-    ImportBGFMatch: vi.fn(),
-    ImportOGXMMatch: vi.fn(),
-    ImportBGFPosition: vi.fn(),
-    ImportBGFPositionFromText: vi.fn(),
-    ImportXGPPosition: vi.fn(),
-    ParsePositionText: vi.fn(),
     BeginImportBatch,
-    FinishImportBatch: vi.fn(),
     ResumeImportBatch,
     PendingImportFiles,
-    ImportReport: vi.fn(async () => null),
-    RefreshSearchStatistics: vi.fn(),
-    CountPositionsWithoutAnalysis
-}));
-vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardGetText: vi.fn(), EventsOn: vi.fn(() => () => {}) }));
-const setStatusBarMessage = vi.fn();
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: (/** @type {any} */ m) => setStatusBarMessage(m), openDatabaseByPath: vi.fn() }));
-vi.mock('../services/positionService.js', () => ({ loadAllPositions: vi.fn() }));
-
+    CountPositionsWithoutAnalysis,
+    setStatusBarMessage
+});
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
 const { importMultipleFiles, importWatchedFiles, importSingleFile } = await import('../services/importService.js');
 const { activeGroupId, groupIdsStore, groupActivityStore } = await import('../stores/groupActivityStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
