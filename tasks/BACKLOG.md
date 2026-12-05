@@ -227,6 +227,9 @@ MWC par décision (#597), M1 (L₇, #598) et M3 (difficulté par décision, #599
 - **Familles par similarité du plan d'étude** (suite de #602). La grille de voisinage de
   l'ADR-0080 (`storage/reference.go`, 0,5 s pour 50 000 erreurs en 20 groupes) rend
   abordable un regroupement par distance `like` ; le plan d'étude groupe encore par thème seul.
+- **Comparaison à des joueurs de niveau voisin** (suite de #1039, piste C). La référence des
+  catégories vient de toute la base ; une référence restreinte aux joueurs d'un niveau voisin
+  n'est pas calculée (`tasks/stats-plans-de-jeu/maquette-c/DECISIONS.md`).
 
 ## Historique — items faits
 
