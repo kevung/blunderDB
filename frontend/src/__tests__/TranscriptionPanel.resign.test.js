@@ -9,8 +9,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
+import { cleanup, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -27,50 +26,17 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 import { ApplyTranscriptionGesture, ListTranscriptions, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
-import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionListStore, transcriptionStore, clearTranscription, transcriptionPromptStore } from '../stores/transcriptionStore.js';
+import { transcriptionListStore, clearTranscription, transcriptionPromptStore } from '../stores/transcriptionStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { gestures, press, emptyDraft, openDraft } from './helpers/transcriptionPanel.js';
 
-const POSITION = {
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-};
-
-function annotated({ expects = 'checker', side = 0, score = [0, 0] } = {}) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: [], cursor: 0 },
-        actions: [],
-        games: [],
-        next: { expects, side, position: POSITION, crawford: false, game_number: 1 },
-        score,
-        finished: false,
-        winner: -1,
-        cursor: 0
-    };
-}
+const annotated = emptyDraft;
 
 const state = (/** @type {any} */ ann) => ({ id: 1, annotated: ann });
 
-function press(/** @type {string} */ code) {
-    const digit = /^Digit([1-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    return fireEvent.keyDown(document, { code, key: digit ? digit[1] : letter ? letter[1].toLowerCase() : code });
-}
-
-async function openedPanel(ann = annotated()) {
-    transcriptionStore.set(state(ann));
-    render(TranscriptionPanel);
-    await tick();
-    document.getElementById('transcriptionPanel')?.focus();
-}
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
+const openedPanel = openDraft;
 
 beforeEach(() => {
     vi.clearAllMocks();

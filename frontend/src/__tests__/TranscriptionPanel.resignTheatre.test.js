@@ -6,7 +6,6 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -35,15 +34,9 @@ import { fakeVideo } from './fixtures/fakeVideo.js';
 import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { blankPosition, gestures, settle } from './helpers/transcriptionPanel.js';
 
-const POSITION = {
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-};
+const POSITION = blankPosition();
 
 function annotated() {
     return {
@@ -54,16 +47,6 @@ function annotated() {
         score: [0, 0],
         cursor: 0
     };
-}
-
-/** @returns {any[]} */
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
 }
 
 const panel = () => /** @type {HTMLElement} */ (document.getElementById('transcriptionPanel'));

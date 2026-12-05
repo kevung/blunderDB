@@ -35,15 +35,7 @@ import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
-
-const POSITION = (/** @type {any} */ dice) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { blankPosition as POSITION, gestures, settle } from './helpers/transcriptionPanel.js';
 
 // Three plays: two timed in full, the last one timed only by its roll.
 /** @type {{side: number, kind: string, dice: number[], roll?: number, tick?: number, estimate?: number}[]} */
@@ -80,16 +72,7 @@ function annotated(/** @type {number} */ cursor) {
     };
 }
 
-/** @returns {any[]} */
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 const seeksOfCursor = () => gestures().filter((g) => g.Kind === 'seek_cursor');
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
 
 let at = 0;
 

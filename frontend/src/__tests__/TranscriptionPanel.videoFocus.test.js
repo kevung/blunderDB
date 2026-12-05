@@ -7,7 +7,6 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/svelte';
-import { tick } from 'svelte';
 
 const host = vi.hoisted(() => ({ kind: 'file' }));
 
@@ -35,15 +34,9 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { setVideoPlacement } from '../stores/videoStageStore.js';
 import VideoStageHarness from './fixtures/VideoStageHarness.svelte';
+import { blankPosition, settle } from './helpers/transcriptionPanel.js';
 
-const POSITION = {
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-};
+const POSITION = blankPosition();
 
 /** @param {any} source */
 function annotated(source) {
@@ -56,13 +49,6 @@ function annotated(source) {
         score: [0, 0],
         cursor: 0
     };
-}
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
 }
 
 /** @returns {any[]} */

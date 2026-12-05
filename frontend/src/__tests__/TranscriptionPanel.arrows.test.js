@@ -33,6 +33,7 @@ import { transcriptionStore, transcriptionKeyStore, transcriptionArrowsStore, cl
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { settle } from './helpers/transcriptionPanel.js';
 
 /** @param {number} onRoll @param {number[]} dice @param {Record<number, [number, number]>} stacks */
 function position(onRoll, dice, stacks) {
@@ -93,13 +94,6 @@ const RANKED = {
     ]
 };
 const roll = (/** @type {any} */ pos) => /** @type {31 | 52} */ (pos.dice[0] * 10 + pos.dice[1]);
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
 
 /** Le panneau ouvert au bout du document, puis `n` fois `h`. */
 async function cursorBack(/** @type {number} */ n) {

@@ -45,6 +45,7 @@ const sheet = (/** @type {string} */ releve) => {
 };
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
+    AnalyzeDocumentCalibrated: vi.fn(async () => '{"releve":3}'),
     AnalyzeDocument: vi.fn(async () => '{"releve":1}'),
     SummarizeDocumentReleve: vi.fn(),
     ReviewDocumentReleve: vi.fn(),
@@ -564,5 +565,51 @@ describe('reading progress and cancellation', () => {
         fail(new Error('context canceled'));
         await started;
         cancelDocumentImport();
+    });
+});
+
+const weak = { title: 'Livre', entries: 4, sure: 0, toVerify: 0, uncertain: 4, complete: 0 };
+
+describe('the assisted fallback', () => {
+    beforeEach(() => {
+        documentImportStore.set(initialDocumentImport());
+        /** @type {any} */ (db.SummarizeDocumentReleve).mockReset().mockResolvedValue(weak);
+        /** @type {any} */ (db.ReviewDocumentReleve).mockReset().mockResolvedValue(review({ refused: [] }));
+    });
+    afterEach(() => cleanup());
+
+    test('offered on a low yield; Escape leaves the step, not the assistant; reading again sends the gestures', async () => {
+        const { getByTestId, queryByTestId, container } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport();
+        await waitFor(() => expect(getByTestId('document-import-calibrate')).toBeTruthy());
+        await fireEvent.click(getByTestId('document-import-calibrate'));
+        await waitFor(() => expect(getByTestId('document-calibrate')).toBeTruthy());
+        // The page of the entry shown (rank 2, the first to treat, page 3), whole.
+        expect(db.DocumentDiagramImage).toHaveBeenLastCalledWith('/tmp/livre.pdf', 3, 0, 0, 1, 1);
+        expect(/** @type {HTMLButtonElement} */ (getByTestId('document-calibrate-apply')).disabled).toBe(true);
+
+        await fireEvent.keyDown(getByTestId('document-calibrate'), { key: 'Escape' });
+        await waitFor(() => expect(queryByTestId('document-calibrate')).toBeNull());
+        expect(get(activeModal)).toBe(MODAL.DOCUMENT_IMPORT);
+        expect(getByTestId('document-import-summary')).toBeTruthy();
+
+        await fireEvent.click(getByTestId('document-import-calibrate'));
+        await waitFor(() => expect(getByTestId('document-calibrate')).toBeTruthy());
+        const surface = /** @type {HTMLElement} */ (container.querySelector('.cal-page-image'));
+        surface.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 0, top: 0, width: 1000, height: 1000, right: 1000, bottom: 1000, x: 0, y: 0, toJSON() {} });
+        // The field, dragged; then a checker of each player and the bottom player's home.
+        await fireEvent.mouseDown(surface, { clientX: 100, clientY: 200, button: 0 });
+        await fireEvent.mouseMove(surface, { clientX: 500, clientY: 400 });
+        await fireEvent.mouseUp(surface);
+        await fireEvent.mouseDown(surface, { clientX: 120, clientY: 380, button: 0 });
+        await fireEvent.mouseDown(surface, { clientX: 140, clientY: 220, button: 0 });
+        await fireEvent.mouseDown(surface, { clientX: 450, clientY: 350, button: 0 });
+        await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('document-calibrate-apply')).disabled).toBe(false));
+        await fireEvent.click(getByTestId('document-calibrate-apply'));
+        await waitFor(() => expect(db.AnalyzeDocumentCalibrated).toHaveBeenCalled());
+        const sent = JSON.parse(/** @type {any} */ (db.AnalyzeDocumentCalibrated).mock.calls[0][3]);
+        expect(sent).toEqual({ page: 3, field: { x: 0.1, y: 0.2, w: 0.4, h: 0.2 }, bottom: { x: 0.12, y: 0.38 }, top: { x: 0.14, y: 0.22 }, home: 'right' });
+        await waitFor(() => expect(db.SaveDocumentReleve).toHaveBeenLastCalledWith('/tmp/livre.pdf', '{"releve":3}'));
+        expect(queryByTestId('document-calibrate')).toBeNull();
     });
 });

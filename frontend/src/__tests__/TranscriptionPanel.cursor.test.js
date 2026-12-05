@@ -35,15 +35,7 @@ import { transcriptionStore, transcriptionKeyStore, clearTranscription } from '.
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
-
-const POSITION = (/** @type {any} */ dice) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { blankPosition as POSITION, gestures } from './helpers/transcriptionPanel.js';
 
 const ACTIONS = [
     { side: 0, kind: 'opening', dice: [3, 1] },
@@ -84,8 +76,6 @@ const RANKED = [
     { index: 1, move: '8/5 6/5', equity: 0.04, equityError: 0.08 },
     { index: 2, move: '24/23 13/11', equity: -0.1, equityError: 0.22 }
 ];
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 
 async function openedPanel(cursor = 3) {
     transcriptionStore.set({ id: 1, annotated: annotated(cursor) });

@@ -44,6 +44,7 @@ import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { dragStep } from '../services/transcriptionPlay.js';
+import { gestures, settle, press } from './helpers/transcriptionPanel.js';
 
 const BLACK = 0;
 const WHITE = 1;
@@ -123,22 +124,8 @@ function withOneAction(/** @type {number} */ cursor, /** @type {any} */ entry = 
 }
 
 const state = (/** @type {any} */ ann) => ({ id: 1, annotated: ann });
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 const selects = () => gestures().filter((/** @type {any} */ g) => g.Kind === 'select_candidate');
 const rows = () => [...document.querySelectorAll('.candidates tbody tr')].map((tr) => tr.textContent);
-
-function press(/** @type {string} */ code, target = /** @type {any} */ (document)) {
-    const digit = /^Digit([1-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    return fireEvent.keyDown(target, { code, key: digit ? digit[1] : letter ? letter[1].toLowerCase() : code });
-}
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
 
 /** Le coup joué au plateau, un glissé par pas. */
 function drag(/** @type {number} */ from, /** @type {number} */ to) {

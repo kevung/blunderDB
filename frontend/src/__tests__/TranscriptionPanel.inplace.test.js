@@ -43,6 +43,7 @@ import { positionStore } from '../stores/positionStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { gestures } from './helpers/transcriptionPanel.js';
 
 /** `score` sert de marqueur : il dit de quelle Action vient la position lue. */
 const POSITION = (/** @type {any} */ mark) => ({
@@ -108,8 +109,6 @@ function annotated(cursor) {
         cursor
     };
 }
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 
 async function openedPanel(cursor = ACTIONS.length) {
     transcriptionStore.set({ id: 1, annotated: annotated(cursor) });

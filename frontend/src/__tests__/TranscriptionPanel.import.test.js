@@ -35,28 +35,9 @@ import { transcriptionListStore, transcriptionStore, clearTranscription } from '
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { emptyDraft } from './helpers/transcriptionPanel.js';
 
-const POSITION = {
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-};
-
-function annotated(actions = 0) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: Array.from({ length: actions }, () => ({ kind: 'resign' })), cursor: actions },
-        actions: [],
-        games: [],
-        next: { expects: 'checker', side: 0, position: POSITION, crawford: false, game_number: 1 },
-        score: [0, 0],
-        finished: false,
-        winner: -1,
-        cursor: actions
-    };
-}
+const annotated = (actions = 0) => emptyDraft({ resigns: actions });
 
 beforeEach(() => {
     vi.clearAllMocks();
