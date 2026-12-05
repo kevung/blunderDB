@@ -11,6 +11,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/arkqr"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/searchquery"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -310,10 +311,24 @@ func cubeChoices(e *ListEntry, d *domain.DoublingCubeAnalysis) {
 		{cubeDoubleTake, milli(d.CubefulDoubleTakeError)},
 		{cubeDoublePass, milli(d.CubefulDoublePassError)},
 	}
+	// The stored label is free text: the action it designates is decoded by
+	// the engine's shared reader, so Best and Others always partition all.
+	// A label that designates none (empty, unknown) falls back to the
+	// cheapest action.
 	best := 0
 	for i, c := range all {
 		if c.CostMP < all[best].CostMP {
 			best = i
+		}
+	}
+	if v, ok := engine.BestCubeVerdict(d.BestCubeAction); ok {
+		switch {
+		case !v.ShouldDouble:
+			best = 0
+		case v.ShouldPass:
+			best = 2
+		default:
+			best = 1
 		}
 	}
 	e.Best = d.BestCubeAction

@@ -668,13 +668,14 @@ type CubeVerdict struct {
 // CanonicalCubeAction applies to "Double No".
 func BestCubeVerdict(bestCubeAction string) (CubeVerdict, bool) {
 	s := normaliseCubeLabel(bestCubeAction)
-	pass := strings.Contains(s, "pass") || strings.Contains(s, "drop")
+	pass := strings.Contains(s, "pass") || strings.Contains(s, "drop") ||
+		strings.Contains(s, "refus") || strings.Contains(s, "reject")
 	switch {
 	case s == "":
 		return CubeVerdict{}, false
 	case strings.Contains(s, "toogood"):
 		return CubeVerdict{ShouldDouble: false, ShouldPass: pass}, true
-	case strings.Contains(s, "nodouble") || strings.Contains(s, "doubleno"):
+	case strings.Contains(s, "nodouble") || strings.Contains(s, "noredouble") || strings.Contains(s, "doubleno"):
 		return CubeVerdict{ShouldDouble: false, ShouldPass: false}, true
 	case strings.Contains(s, "double"):
 		return CubeVerdict{ShouldDouble: true, ShouldPass: pass}, true
