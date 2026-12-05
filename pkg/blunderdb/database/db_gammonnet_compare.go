@@ -56,6 +56,11 @@ func (d *Database) CountPositionsWithForeignAnalysis() (int, error) {
 // limit caps how many positions are looked at (0 = all): a comparison is a
 // sample question. Same parallelism and cancellation contract as the analysis
 // batch; a cancelled run reports what it compared.
+// compareTokenTaken, when set by a test, runs once a comparison worker holds
+// the token for its i-th position and before it searches: the instant a
+// claim must land to catch the search itself.
+var compareTokenTaken func(i int64)
+
 func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candidates, jobs, limit int, onProgress func(done, total int)) (gammonnet.AnalysisComparison, error) {
 	ids, err := d.positionIDsWithForeignAnalysis()
 	if err != nil {
@@ -120,6 +125,9 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 				release, err := gammonnet.ProcessCores().HoldBackground(ctx)
 				if err != nil {
 					return
+				}
+				if compareTokenTaken != nil {
+					compareTokenTaken(i)
 				}
 				own, ownUnbind := searcher, func() {}
 				if own == nil {

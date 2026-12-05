@@ -41,8 +41,8 @@ func seedComparePositions(t *testing.T, d *Database, n int) {
 	}
 }
 
-// A comparison is background work: a visible computation's claim stops it
-// at its next roll or before its next position, the claimant gets every core
+// A comparison is background work: a visible computation's claim parks its
+// search at its next roll and bars its next position, the claimant gets every core
 // of the budget without waiting (the comparison holds none a resume would
 // wait for), cancelling it under the claim ends it at once with nothing
 // counted as failed, and once the claim is lifted it finishes with the very
@@ -70,20 +70,28 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 				err error
 			}
 			done := make(chan outcome, 1)
+			// The claim lands while the worker (jobs = 1) holds the token
+			// of its second position and has not searched yet: that search
+			// parks at its first roll, and nothing else is compared before
+			// the claim is lifted.
 			claimed := make(chan func(), 1)
+			compareTokenTaken = func(i int64) {
+				if i == 1 {
+					claimed <- cores.Claim()
+				}
+			}
+			t.Cleanup(func() { compareTokenTaken = nil })
 			var progress atomic.Int64
 			go func() {
-				// jobs = 1: when the first sample lands, positions are left
-				// that cannot start while the claim is open.
-				cmp, err := d.CompareWithGammonNet(ctx, ply, 0, 0, 1, 0, func(n, _ int) {
-					progress.Store(int64(n))
-					if n == 1 {
-						claimed <- cores.Claim()
-					}
-				})
+				cmp, err := d.CompareWithGammonNet(ctx, ply, 0, 0, 1, 0, func(n, _ int) { progress.Store(int64(n)) })
 				done <- outcome{cmp, err}
 			}()
-			endClaim := <-claimed
+			var endClaim func()
+			select {
+			case endClaim = <-claimed:
+			case <-time.After(60 * time.Second):
+				t.Fatal("the comparison never reached its second position")
+			}
 			defer endClaim()
 
 			// The claimant takes the whole budget: the comparison's token, if
@@ -99,10 +107,15 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 			var tokens []func()
 			select {
 			case tokens = <-held:
+				defer func() {
+					for _, r := range tokens {
+						r()
+					}
+				}()
 			case <-time.After(10 * time.Second):
 				t.Fatalf("the claimant waited for the comparison's cores (in use %d of %d)", cores.InUse(), cores.Cap())
 			}
-			if n := progress.Load(); n > 2 {
+			if n := progress.Load(); n > 1 {
 				t.Fatalf("the comparison went on under the claim: %d samples", n)
 			}
 
@@ -113,14 +126,11 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 					if !errors.Is(got.err, context.Canceled) {
 						t.Errorf("cancelled comparison returned %v", got.err)
 					}
-					if got.cmp.Failed != 0 || got.cmp.Compared > 2 {
+					if got.cmp.Failed != 0 || got.cmp.Compared > 1 {
 						t.Errorf("cancelled comparison counted %+v", got.cmp)
 					}
 				case <-time.After(10 * time.Second):
 					t.Fatal("cancelling a comparison parked behind a claim did not end it")
-				}
-				for _, r := range tokens {
-					r()
 				}
 				return
 			}
@@ -128,6 +138,7 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 			for _, r := range tokens {
 				r()
 			}
+			tokens = nil
 			endClaim()
 			select {
 			case got := <-done:
