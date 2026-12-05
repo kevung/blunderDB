@@ -173,7 +173,19 @@
         "commentAuthorNote": "Firma i commenti che scrivi. Vuoto: senza firma.",
         "assistantTitle": "Assistente e MCP",
         "corpusTitle": "Corpus",
-        "syncTitle": "Sincronizzazione"
+        "syncTitle": "Sincronizzazione",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID sopra la tavola",
+        "arkidBar_never": "mai",
+        "arkidBar_always": "sempre",
+        "arkidForm": "Forma",
+        "arkidForm_compact": "compatta",
+        "arkidForm_expanded": "estesa",
+        "boardLabels": "Etichette delle punte",
+        "boardLabels_numbers": "numeri",
+        "boardLabels_letters": "lettere ArkID",
+        "boardLabels_both": "entrambi",
+        "arkidOpenSheet": "Apri la scheda"
     },
     "toolbar": {
         "importDocument": "Importa un documento…",
@@ -3128,6 +3140,7 @@
             "comment": "Mostra i commenti",
             "quit": "Chiudi blunderDB",
             "help": "Aiuto",
+            "arkid": "Copia l'ArkID; «arkid ?» apre la scheda ArkID",
             "trash": "Cestino",
             "resume": "Riprendi un'importazione interrotta",
             "e": "Carica tutte le posizioni",
@@ -4198,6 +4211,32 @@
             "reread": "{n} da riverificare: la lettura finale le legge diversamente, il loro verdetto è ritirato",
             "carryFailed": "Le decisioni prese durante la lettura non sono state riprese: {err}",
             "stale": "Il foglio non segue più la lettura; le sue decisioni sono conservate: {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "Scheda ArkID",
+        "expanded": "Forma estesa",
+        "unavailable": "Nessun ArkID per questa posizione",
+        "bestiary": "Bestiario",
+        "rules": "Lettura",
+        "bar": "barra",
+        "cube": "cubo",
+        "rule1": "minuscole: giocatore di turno · MAIUSCOLE: avversario",
+        "rule2": "punte numerate dal giocatore di turno · pedine uscite: 15 meno il totale",
+        "rule3": "X?: cubo offerto, da accettare o rifiutare",
+        "fieldName": {
+            "score": "Punteggio",
+            "dice": "Dadi",
+            "cube": "Cubo",
+            "gates": "Porte",
+            "rest": "Resto"
+        },
+        "field": {
+            "score": "punti alla vittoria: giocatore di turno, poi avversario · [$] money · c Crawford",
+            "dice": "dadi da giocare, il maggiore prima · assenti in una decisione di cubo",
+            "cube": "x giocatore di turno, X avversario, poi l'esponente sopra 1 · niente: al centro",
+            "gates": "punte con due pedine o più",
+            "rest": "pedine oltre le due, 1 per una pedina sola, il numero sulla barra"
         }
     }
 }

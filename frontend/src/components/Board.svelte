@@ -1,11 +1,11 @@
 <script>
-    import { t, translate } from '../i18n';
+    import { t, translate, language } from '../i18n';
     import { logger } from '../utils/logger.js';
     import { positionStore, matchContextStore } from '../stores/positionStore';
     import { analysisStore, selectedMoveStore } from '../stores/analysisStore';
     import { rollPreviewStore } from '../stores/mapStore.js';
     import { isResponseCubeAction } from '../utils/cubeAction.js';
-    import { parseMoveNotation, mirrorPosition, boardMetrics } from '../utils/boardGeometry.js';
+    import { parseMoveNotation, mirrorPosition, boardMetrics, checkerPointAndCountAt, boardMouseToDrawing } from '../utils/boardGeometry.js';
     import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, diceFrame, flightSpot, drawFlyingCheckers } from '../utils/boardScene.js';
     import { arcPoint } from '../services/duelFlight.js';
     import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
@@ -39,6 +39,8 @@
     import { duelBoardPress, duelBoardDrop, duelBoardContextMenu } from '../services/duelService.js';
     import DuelBoardPrompt from './DuelBoardPrompt.svelte';
     import ElsewhereSwap from './ElsewhereSwap.svelte';
+    import { arkidDisplayStore, arkHighlightStore } from '../stores/arkidStore.js';
+    import { arkTarget, arkLetterOfPoint, bestiaryEntry } from '../utils/arkBestiary.js';
     import { registerKeys } from '../services/keyDispatch.js';
 
     // Read-only mirrors of stores — always current when read inside drawing/handler functions
@@ -148,6 +150,36 @@
         invalidateStaticLayer(); // the excluded cell is drawn there
         if (two && canvas) scheduleRedraw();
     });
+
+    // The point labels are in the static layer; the hovered ArkID letter is drawn over the checkers.
+    $effect(() => {
+        void $arkidDisplayStore.labels;
+        invalidateStaticLayer();
+        if (two && canvas) scheduleRedraw();
+    });
+    $effect(() => {
+        void $arkHighlightStore;
+        if (two && canvas) scheduleRedraw();
+    });
+
+    // With ArkID letters on the board, a point names its animal under the pointer.
+    let pointTitle = $state('');
+    /** @param {MouseEvent} event */
+    function onBoardHover(event) {
+        if ($arkidDisplayStore.labels === 'numbers' || !canvas) {
+            pointTitle = '';
+            return;
+        }
+        const { x, y } = boardMouseToDrawing(event.clientX, event.clientY, canvas.getBoundingClientRect(), width, height);
+        const p = checkerPointAndCountAt(x, y, width, height, boardCfg.widthFactor, boardCfg.orientation).checkerPoint;
+        if (p < 0) {
+            pointTitle = '';
+            return;
+        }
+        const n = labelsFlipped(getDisplayPosition()) ? 25 - p : p;
+        const entry = bestiaryEntry(arkLetterOfPoint(n), $language);
+        pointTitle = entry ? `${entry.letter}${n >= 1 && n <= 24 ? ' ' + n : ''} — ${entry.name}` : '';
+    }
 
     // Les libellés du plateau sont peints, pas rendus par Svelte : un changement de langue les repeint.
     $effect(() => {
@@ -513,6 +545,7 @@
     let dynamicLayer = null; // emptied and refilled on every redraw
     /** @type {boolean | null} */
     let staticFlip = null; // the label side staticLayer was built for
+    let staticLabels = ''; // the label kind staticLayer was built for
 
     function invalidateStaticLayer() {
         staticLayer = null;
@@ -529,7 +562,8 @@
         const fixed = surface.makeGroup();
         const dynamic = surface.makeGroup();
         const frameLayer = surface.makeGroup(); // above the checkers so the outline keeps its linewidth
-        drawStaticScene(layerOf(surface, fixed), geom, boardCfg, flip);
+        staticLabels = get(arkidDisplayStore).labels;
+        drawStaticScene(layerOf(surface, fixed), geom, boardCfg, flip, staticLabels);
         drawFrame(layerOf(surface, frameLayer), geom, boardCfg);
         staticLayer = fixed;
         dynamicLayer = dynamic;
@@ -555,7 +589,8 @@
         const flip = isPlayer2Perspective(position);
         logger.log('drawBoard', width, height, 'decision_type:', position.decision_type);
 
-        const dynamic = !staticLayer || !dynamicLayer || staticFlip !== flip ? rebuildStaticLayers(two, geom, flip) : dynamicLayer;
+        const dynamic = !staticLayer || !dynamicLayer || staticFlip !== flip || staticLabels !== get(arkidDisplayStore).labels ? rebuildStaticLayers(two, geom, flip) : dynamicLayer;
+        const hovered = get(arkHighlightStore);
         dynamic.remove(dynamic.children);
         cubePosition = drawDynamicScene(layerOf(two, dynamic), geom, boardCfg, position, {
             text: sceneText,
@@ -563,7 +598,8 @@
             showPipcount,
             arrows: selectedMoveArrows(flip),
             doubts: captureDoubts(displayIsMirrored(position)),
-            diceUsed: playedDice(position)
+            diceUsed: playedDice(position),
+            highlight: hovered ? arkTarget(hovered, flip) : null
         });
         const mirrored = displayMirrored();
         drawFlyingCheckers(layerOf(two, dynamic), geom, boardCfg, flyingCheckers(geom, mirrored));
@@ -579,7 +615,7 @@
 </script>
 
 <div class="canvas-container">
-    <div id="backgammon-board" class="full-size-board" role="img" aria-label={boardDescription}></div>
+    <div id="backgammon-board" class="full-size-board" role="img" aria-label={boardDescription} title={pointTitle || undefined} onmousemove={onBoardHover} onmouseleave={() => (pointTitle = '')}></div>
     {#if $onPileStore}
         <span class="pile-badge" title={$t('board.onPile')} aria-label={$t('board.onPile')}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">

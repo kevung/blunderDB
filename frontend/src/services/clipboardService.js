@@ -76,10 +76,14 @@ export async function copyGnubgID() {
     }
 }
 
-/** Copies the ArkID, blunderDB's readable notation of the position (canonical compact form). */
-export async function copyArkID() {
+/**
+ * Copies the ArkID, blunderDB's readable notation of the position: the canonical compact form, or
+ * the developed one.
+ * @param {boolean} [expanded]
+ */
+export async function copyArkID(expanded = false) {
     try {
-        await writeTextToClipboard(await ArkID(/** @type {any} */ (get(positionStore)), false));
+        await writeTextToClipboard(await ArkID(/** @type {any} */ (get(positionStore)), expanded));
         setStatusBarMessage(tMsg('status.arkIdCopied'));
     } catch (err) {
         logger.error('Error copying the ArkID:', err);

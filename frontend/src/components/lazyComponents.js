@@ -94,6 +94,7 @@ export const modals = lazyRegistry({
     log: () => import('./LogModal.svelte'),
     contactSheet: () => import('./ContactSheetModal.svelte'),
     documentImport: () => import('./DocumentImportModal.svelte'),
+    arkid: () => import('./ArkIDSheetModal.svelte'),
     importProgress: () => import('./ImportProgressModal.svelte'),
     fileImportProgress: () => import('./FileImportProgressModal.svelte')
 });

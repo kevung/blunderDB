@@ -579,7 +579,7 @@ Configuration
 
 Le bouton de configuration (icône en forme de rouage) situé dans la barre
 d'outils, à gauche du bouton d'aide, ouvre la fenêtre de configuration de
-blunderDB. Elle est organisée en douze onglets :
+blunderDB. Elle est organisée en treize onglets :
 
 * **Interface** — thème, langue, échelle d'affichage, position du panneau, pas de
   PageUp / PageDown (10, 50, 100, 500 ou 1 000 positions, ou 10 % de la liste),
@@ -603,6 +603,8 @@ blunderDB. Elle est organisée en douze onglets :
 * **Synchronisation** — un compte distant, décrit ci-dessous ;
 * **Identité d'émetteur** — la clé qui signe vos filigranes, décrite à la
   section :ref:`diffusion_controlee`.
+* **ArkID** — l'ArkID au-dessus du plateau et les étiquettes des points,
+  décrits avec la :ref:`fiche ArkID <fiche_arkid>`.
 
 L'onglet *Interface* propose d'abord un **thème** : *suivre le système*,
 *référence*, *crème léger*, *sobre*, *graphite*, *nuit*, *monochrome*,
@@ -800,6 +802,30 @@ redémarre tout seul : c'est l'utilisateur qui a demandé l'arrêt.
 L'onglet permet enfin de pointer vers un fichier ``.bd`` two-sided externe, par
 exemple une base produite par gnubg lui-même : la table au domaine le plus
 large l'emporte.
+
+.. _fiche_arkid:
+
+L'onglet **ArkID** règle l'affichage de l'ArkID (voir le glossaire) :
+
+* **ArkID au-dessus du plateau** — *jamais* (par défaut) ou *toujours*. Une
+  pastille à droite de la barre au-dessus du plateau donne l'ArkID de la
+  position affichée, en mode match, sur une position évaluée et sur les
+  plateaux de recherche et d'évaluation. Un clic la copie ; le survol d'une
+  lettre surligne sur le plateau le point qu'elle nomme (la barre pour
+  ``z``/``Z``, le videau pour ``x``/``X``) ; l'icône ⓘ ouvre la fiche ArkID ;
+* **Forme** — *compacte* (par défaut) ou *développée*, pour la pastille et sa
+  copie ;
+* **Étiquettes des points** — *numéros* (par défaut), *lettres ArkID* ou *les
+  deux*, sur le plateau principal seulement (pas sur les diagrammes, les
+  impressions ni les exports). Les lettres suivent la numérotation du joueur
+  au trait ; avec des lettres, le survol d'un point donne son animal ;
+* **Ouvrir la fiche** — la fiche ArkID.
+
+La **fiche ArkID** (aussi par ``arkid ?`` dans la ligne de commande) lit la
+position affichée : son ArkID compact coloré par champ (score, dés, videau,
+portes, reste) avec une ligne par champ, puis sa forme développée ; le
+bestiaire de A à Z (en français pour l'interface en français, en anglais pour
+toutes les autres langues) ; et les trois règles de lecture.
 
 .. _onglet_maintenance:
 

@@ -485,7 +485,8 @@ en dehors du mode match : lorsqu'une position étudiée (issue d'une recherche,
 d'une collection ou d'un accès direct) provient d'un ou de plusieurs matchs,
 elle en indique la **provenance** — le premier match concerné et, le cas
 échéant, un badge « +N » listant les autres au survol. Une position importée
-seule, qu'aucun match ne référence, n'affiche rien.
+seule, qu'aucun match ne référence, n'affiche rien, sauf l'ArkID quand la
+configuration le demande (voir la :ref:`fiche ArkID <fiche_arkid>`).
 
 Les onglets **Recherche** et **Eval** remplacent le plateau par un plateau
 de travail : un bandeau en haut du plateau le dit (« Plateau de recherche »,

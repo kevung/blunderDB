@@ -120,6 +120,10 @@ export function processCommand(command) {
         callbacks.onToggleComment?.();
     } else if (command === 'quit' || command === 'q') {
         callbacks.exitApp?.();
+    } else if (/^arkid\s*\?$/.test(command) || /^(help|he|h)\s+arkid$/.test(command)) {
+        openModal(MODAL.ARKID);
+    } else if (command === 'arkid') {
+        callbacks.onCopyArkID?.();
     } else if (command === 'help' || command === 'he' || command === 'h') {
         callbacks.onToggleHelp?.();
     } else if (command === 'trash') {

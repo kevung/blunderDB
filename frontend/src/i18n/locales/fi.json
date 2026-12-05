@@ -173,7 +173,19 @@
         "commentAuthorNote": "Allekirjoittaa kirjoittamasi kommentit. Tyhjä: ei allekirjoitusta.",
         "assistantTitle": "Avustaja ja MCP",
         "corpusTitle": "Korpus",
-        "syncTitle": "Synkronointi"
+        "syncTitle": "Synkronointi",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID laudan yläpuolella",
+        "arkidBar_never": "ei koskaan",
+        "arkidBar_always": "aina",
+        "arkidForm": "Muoto",
+        "arkidForm_compact": "tiivis",
+        "arkidForm_expanded": "laajennettu",
+        "boardLabels": "Pisteiden merkinnät",
+        "boardLabels_numbers": "numerot",
+        "boardLabels_letters": "ArkID-kirjaimet",
+        "boardLabels_both": "molemmat",
+        "arkidOpenSheet": "Avaa kortti"
     },
     "toolbar": {
         "importDocument": "Tuo asiakirja…",
@@ -3128,6 +3140,7 @@
             "comment": "Näytä kommentit",
             "quit": "Sulje blunderDB",
             "help": "Ohje",
+            "arkid": "Kopioi ArkID; ”arkid ?” avaa ArkID-kortin",
             "trash": "Roskakori",
             "resume": "Jatka keskeytynyttä tuontia",
             "e": "Lataa kaikki asemat",
@@ -4198,6 +4211,32 @@
             "reread": "{n} tarkistettava uudelleen: lopullinen luku lukee ne toisin, niiden arvio poistetaan",
             "carryFailed": "Lukemisen aikana tehtyjä päätöksiä ei voitu siirtää: {err}",
             "stale": "Taulukko ei enää seuraa lukemista; sen päätökset säilytetään: {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "ArkID-kortti",
+        "expanded": "Laajennettu muoto",
+        "unavailable": "Tälle asemalle ei ole ArkID:tä",
+        "bestiary": "Eläinluettelo",
+        "rules": "Lukeminen",
+        "bar": "bar",
+        "cube": "tuplauskuutio",
+        "rule1": "pienet kirjaimet: vuorossa oleva pelaaja · ISOT: vastustaja",
+        "rule2": "pisteet vuorossa olevan pelaajan numeroinnilla · pois pelatut: 15 miinus määrä",
+        "rule3": "X?: tuplausta tarjottu, ota vastaan tai luovuta",
+        "fieldName": {
+            "score": "Tilanne",
+            "dice": "Nopat",
+            "cube": "Kuutio",
+            "gates": "Portit",
+            "rest": "Loput"
+        },
+        "field": {
+            "score": "pisteitä voittoon: vuorossa oleva, sitten vastustaja · [$] rahapeli · c Crawford",
+            "dice": "pelattavat nopat, suurempi ensin · puuttuvat tuplauspäätöksestä",
+            "cube": "x vuorossa oleva, X vastustaja, sitten eksponentti yli 1 · ei mitään: keskellä",
+            "gates": "pisteet, joilla on kaksi nappulaa tai enemmän",
+            "rest": "nappulat kahden yli, 1 yksinäiselle nappulalle, määrä barilla"
         }
     }
 }

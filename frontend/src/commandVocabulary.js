@@ -19,6 +19,7 @@ export const COMMANDS = [
     { name: 'comment', aliases: ['co'] },
     { name: 'quit', aliases: ['q'] },
     { name: 'help', aliases: ['he', 'h'] },
+    { name: 'arkid', aliases: [] },
     { name: 'trash', aliases: [] },
     { name: 'jobs', aliases: ['calculs'] },
     { name: 'resume', aliases: [] },

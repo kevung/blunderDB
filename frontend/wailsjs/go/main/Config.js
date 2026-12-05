@@ -6,6 +6,10 @@ export function AssistantConsentURL() {
   return window['go']['main']['Config']['AssistantConsentURL']();
 }
 
+export function GetArkIDDisplay() {
+  return window['go']['main']['Config']['GetArkIDDisplay']();
+}
+
 export function GetAssistant() {
   return window['go']['main']['Config']['GetAssistant']();
 }
@@ -156,6 +160,10 @@ export function GetWatchFolder() {
 
 export function LoadConfig() {
   return window['go']['main']['Config']['LoadConfig']();
+}
+
+export function SaveArkIDDisplay(arg1) {
+  return window['go']['main']['Config']['SaveArkIDDisplay'](arg1);
 }
 
 export function SaveAssistant(arg1) {

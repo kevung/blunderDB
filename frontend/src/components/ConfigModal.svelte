@@ -6,7 +6,7 @@
     import RolloutSettings from './RolloutSettings.svelte';
     import MaintenanceSettings from './MaintenanceSettings.svelte';
     import { get } from 'svelte/store';
-    import { configInitialTabStore, statusBarTextStore, pageStepStore, PAGE_STEPS } from '../stores/uiStore';
+    import { configInitialTabStore, statusBarTextStore, pageStepStore, PAGE_STEPS, openModal, MODAL } from '../stores/uiStore';
     import { setPageStep } from '../services/pageStepSetting.js';
     import Modal from './Modal.svelte';
     import { t, language, setLanguage, LOCALES, LANGUAGE_LABELS } from '../i18n';
@@ -72,6 +72,8 @@
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import { onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
+    import { arkidDisplayStore, ARKID_BARS, ARKID_FORMS, BOARD_LABELS } from '../stores/arkidStore.js';
+    import { setArkIDDisplay } from '../services/arkidSettings.js';
 
     let { visible = false, onClose } = $props();
 
@@ -96,7 +98,8 @@
         { id: 'watch', labelKey: 'config.watchTitle' },
         { id: 'assistant', labelKey: 'config.assistantTitle' },
         { id: 'sync', labelKey: 'config.syncTitle' },
-        { id: 'identity', labelKey: 'config.identityTitle' }
+        { id: 'identity', labelKey: 'config.identityTitle' },
+        { id: 'arkid', labelKey: 'config.arkidTitle' }
     ];
     let activeTab = $state('interface');
     const ANIMATION_LABELS = { off: 'duel.animationOff', fast: 'duel.animationFast', normal: 'duel.animationNormal', slow: 'duel.animationSlow' };
@@ -766,6 +769,34 @@
                     />
                 </div>
                 <p class="setting-note">{$t('config.likeNote')}</p>
+            {:else if activeTab === 'arkid'}
+                <div class="setting-row">
+                    <label for="config-arkid-bar">{$t('config.arkidBar')}</label>
+                    <select id="config-arkid-bar" class="setting-select" value={$arkidDisplayStore.bar} onchange={(e) => setArkIDDisplay({ bar: e.currentTarget.value })}>
+                        {#each ARKID_BARS as v (v)}
+                            <option value={v}>{$t(`config.arkidBar_${v}`)}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-arkid-form">{$t('config.arkidForm')}</label>
+                    <select id="config-arkid-form" class="setting-select" value={$arkidDisplayStore.form} onchange={(e) => setArkIDDisplay({ form: e.currentTarget.value })}>
+                        {#each ARKID_FORMS as v (v)}
+                            <option value={v}>{$t(`config.arkidForm_${v}`)}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-board-labels">{$t('config.boardLabels')}</label>
+                    <select id="config-board-labels" class="setting-select" value={$arkidDisplayStore.labels} onchange={(e) => setArkIDDisplay({ labels: e.currentTarget.value })}>
+                        {#each BOARD_LABELS as v (v)}
+                            <option value={v}>{$t(`config.boardLabels_${v}`)}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="tab-actions">
+                    <button class="secondary-button" data-testid="config-arkid-sheet" onclick={() => openModal(MODAL.ARKID)}>{$t('config.arkidOpenSheet')}</button>
+                </div>
             {:else if activeTab === 'colors'}
                 {#each COLOR_SETTINGS as setting (setting.key)}
                     <div class="setting-row">

@@ -173,7 +173,19 @@
         "commentAuthorNote": "Signe les commentaires que vous écrivez. Vide : non signés.",
         "assistantTitle": "Assistant et MCP",
         "corpusTitle": "Corpus",
-        "syncTitle": "Synchronisation"
+        "syncTitle": "Synchronisation",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID au-dessus du plateau",
+        "arkidBar_never": "jamais",
+        "arkidBar_always": "toujours",
+        "arkidForm": "Forme",
+        "arkidForm_compact": "compacte",
+        "arkidForm_expanded": "développée",
+        "boardLabels": "Étiquettes des points",
+        "boardLabels_numbers": "numéros",
+        "boardLabels_letters": "lettres ArkID",
+        "boardLabels_both": "les deux",
+        "arkidOpenSheet": "Ouvrir la fiche"
     },
     "toolbar": {
         "importDocument": "Importer un document…",
@@ -3128,6 +3140,7 @@
             "comment": "Afficher les commentaires",
             "quit": "Fermer blunderDB",
             "help": "Aide",
+            "arkid": "Copier l'ArkID ; « arkid ? » ouvre la fiche ArkID",
             "trash": "Corbeille",
             "resume": "Reprendre un import interrompu",
             "e": "Charger toutes les positions",
@@ -4198,6 +4211,32 @@
             "reread": "{n} à revérifier : la lecture finale les lit autrement, leur verdict est retiré",
             "carryFailed": "Les décisions prises pendant la lecture n'ont pas pu être reprises : {err}",
             "stale": "La planche ne suit plus la lecture, ses décisions sont gardées : {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "Fiche ArkID",
+        "expanded": "Forme développée",
+        "unavailable": "Aucun ArkID pour cette position",
+        "bestiary": "Bestiaire",
+        "rules": "Lecture",
+        "bar": "barre",
+        "cube": "videau",
+        "rule1": "minuscules : joueur au trait · MAJUSCULES : adversaire",
+        "rule2": "points numérotés par le joueur au trait · pions sortis : 15 moins le compte",
+        "rule3": "X? : videau proposé, à prendre ou à passer",
+        "fieldName": {
+            "score": "Score",
+            "dice": "Dés",
+            "cube": "Videau",
+            "gates": "Portes",
+            "rest": "Reste"
+        },
+        "field": {
+            "score": "à combien du but : joueur au trait, puis adversaire · [$] argent · c Crawford",
+            "dice": "dés à jouer, le plus grand d'abord · absents pour une décision de videau",
+            "cube": "x au trait, X adversaire, puis l'exposant s'il dépasse 1 · rien : au centre",
+            "gates": "points de deux pions ou plus",
+            "rest": "pions au-delà de deux, 1 pour un pion seul, le nombre sur la barre"
         }
     }
 }

@@ -231,6 +231,9 @@ type Config struct {
 	// DuelClickValidate lets a click on the board's background validate a finished move,
 	// besides the dice. Off by default: a stray click must not play.
 	DuelClickValidate bool `json:"duel_click_validate,omitempty"`
+	// ArkIDDisplay is where the interface shows the ArkID notation: the bar above
+	// the board and the labels of the main board's points.
+	ArkIDDisplay ArkIDDisplay `json:"arkid_display,omitzero"`
 	// HiddenTabs removes tab buttons only; their shortcuts still work.
 	HiddenTabs []string `json:"hidden_tabs,omitempty"`
 	// TableSorts is the sort each table last had, by the table's view id; the frontend
@@ -326,6 +329,36 @@ var PageSteps = []string{"10", "50", "100", "500", "1000", "10%"}
 // DuelAnimations are the Bot's replay speeds offered in the settings; the frontend's
 // ANIMATION_SPEEDS (duelFlight.js) mirrors this list.
 var DuelAnimations = []string{"off", "fast", "normal", "slow"}
+
+// ArkIDDisplay is how the interface shows the ArkID notation. Every field is one
+// of its offered values; an empty or unknown one reads as the first, which leaves
+// the interface as it is without the notation.
+type ArkIDDisplay struct {
+	// Bar shows the position's ArkID in the bar above the board: "never" or "always".
+	Bar string `json:"bar,omitempty"`
+	// Form is the spelling shown there: "compact" or "expanded".
+	Form string `json:"form,omitempty"`
+	// Labels names the main board's points: "numbers", "letters" or "both".
+	Labels string `json:"labels,omitempty"`
+}
+
+// ArkIDBars, ArkIDForms and BoardLabels are the offered values, default first;
+// the frontend's copy lives in stores/arkidStore.js.
+var (
+	ArkIDBars   = []string{"never", "always"}
+	ArkIDForms  = []string{"compact", "expanded"}
+	BoardLabels = []string{"numbers", "letters", "both"}
+)
+
+func sanitizeArkIDDisplay(d ArkIDDisplay) ArkIDDisplay {
+	pick := func(offered []string, v string) string {
+		if slices.Contains(offered, v) {
+			return v
+		}
+		return offered[0]
+	}
+	return ArkIDDisplay{Bar: pick(ArkIDBars, d.Bar), Form: pick(ArkIDForms, d.Form), Labels: pick(BoardLabels, d.Labels)}
+}
 
 // sanitizeDuelAnimation maps an unknown speed to "", never chosen.
 func sanitizeDuelAnimation(speed string) string {
@@ -541,6 +574,7 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.DuelForm = config.DuelForm
 	c.DuelAnimation = config.DuelAnimation
 	c.DuelClickValidate = config.DuelClickValidate
+	c.ArkIDDisplay = config.ArkIDDisplay
 	c.HiddenTabs = config.HiddenTabs
 	c.TableSorts = config.TableSorts
 	c.BearoffTSPath = config.BearoffTSPath
@@ -871,6 +905,18 @@ func (c *Config) GetDuelAnimation() string {
 // SaveDuelAnimation persists the Bot's replay speed, coerced to an offered value.
 func (c *Config) SaveDuelAnimation(speed string) error {
 	c.DuelAnimation = sanitizeDuelAnimation(speed)
+	return c.SaveConfig(c)
+}
+
+// GetArkIDDisplay returns how the interface shows the ArkID notation, each field
+// coerced to an offered value.
+func (c *Config) GetArkIDDisplay() ArkIDDisplay {
+	return sanitizeArkIDDisplay(c.ArkIDDisplay)
+}
+
+// SaveArkIDDisplay persists how the interface shows the ArkID notation.
+func (c *Config) SaveArkIDDisplay(d ArkIDDisplay) error {
+	c.ArkIDDisplay = sanitizeArkIDDisplay(d)
 	return c.SaveConfig(c)
 }
 

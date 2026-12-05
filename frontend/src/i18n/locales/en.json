@@ -173,7 +173,19 @@
         "commentAuthorNote": "Signs the comments you write. Empty: unsigned.",
         "assistantTitle": "Assistant and MCP",
         "corpusTitle": "Corpus",
-        "syncTitle": "Synchronisation"
+        "syncTitle": "Synchronisation",
+        "arkidTitle": "ArkID",
+        "arkidBar": "ArkID above the board",
+        "arkidBar_never": "never",
+        "arkidBar_always": "always",
+        "arkidForm": "Form",
+        "arkidForm_compact": "compact",
+        "arkidForm_expanded": "developed",
+        "boardLabels": "Point labels",
+        "boardLabels_numbers": "numbers",
+        "boardLabels_letters": "ArkID letters",
+        "boardLabels_both": "both",
+        "arkidOpenSheet": "Open the sheet"
     },
     "toolbar": {
         "importDocument": "Import a document…",
@@ -3128,6 +3140,7 @@
             "comment": "Show the comments",
             "quit": "Quit blunderDB",
             "help": "Help",
+            "arkid": "Copy the ArkID; “arkid ?” opens the ArkID sheet",
             "trash": "Trash",
             "resume": "Resume an interrupted import",
             "e": "Load all positions",
@@ -4198,6 +4211,32 @@
             "reread": "{n} to verify again: the final reading reads them otherwise, their verdict is withdrawn",
             "carryFailed": "The decisions taken during the reading could not be carried: {err}",
             "stale": "The board no longer follows the reading; its decisions are kept: {err}"
+        }
+    },
+    "arkid": {
+        "sheetTitle": "ArkID sheet",
+        "expanded": "Developed form",
+        "unavailable": "No ArkID for this position",
+        "bestiary": "Bestiary",
+        "rules": "Reading",
+        "bar": "bar",
+        "cube": "cube",
+        "rule1": "lowercase: player on roll · UPPERCASE: opponent",
+        "rule2": "points numbered by the player on roll · borne off: 15 minus the count",
+        "rule3": "X?: cube offered, to take or pass",
+        "fieldName": {
+            "score": "Score",
+            "dice": "Dice",
+            "cube": "Cube",
+            "gates": "Gates",
+            "rest": "Rest"
+        },
+        "field": {
+            "score": "away scores: player on roll, then opponent · [$] money · c Crawford",
+            "dice": "dice to play, larger first · absent on a cube decision",
+            "cube": "x player on roll, X opponent, then the exponent above 1 · nothing: centred",
+            "gates": "points of two checkers or more",
+            "rest": "checkers beyond two, 1 for a lone checker, the count on the bar"
         }
     }
 }
