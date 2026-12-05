@@ -8,21 +8,18 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() =>
-        Promise.resolve([
-            { id: 1, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, final_score: [4, 7], winner: -1 },
-            { id: 2, player1_name: 'Carol', player2_name: 'Dan', match_length: 5, final_score: [3, 1], winner: 0 },
-            { id: 3, player1_name: 'Erin', player2_name: 'Finn', match_length: 3, winner: 0 }
-        ])
-    ),
-    CountMatches: vi.fn(() => Promise.resolve(3)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        ListMatches: vi.fn(() =>
+            Promise.resolve([
+                { id: 1, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, final_score: [4, 7], winner: -1 },
+                { id: 2, player1_name: 'Carol', player2_name: 'Dan', match_length: 5, final_score: [3, 1], winner: 0 },
+                { id: 3, player1_name: 'Erin', player2_name: 'Finn', match_length: 3, winner: 0 }
+            ])
+        ),
+        CountMatches: vi.fn(() => Promise.resolve(3))
+    })
+);
 
 import { databasePathStore } from '../stores/databaseStore.js';
 import MatchPanel from '../components/MatchPanel.svelte';

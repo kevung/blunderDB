@@ -15,27 +15,11 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() => Promise.resolve([])),
-    CountMatches: vi.fn(() => Promise.resolve(0)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    TrashMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatchComment: vi.fn(() => Promise.resolve()),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve([])),
-    GetGamesByMatch: vi.fn(() => Promise.resolve([])),
-    GetMatchMoveGrades: vi.fn(() => Promise.resolve([])),
-    GetMatchTimeSummary: vi.fn(() => Promise.resolve(null)),
-    GetMatchOrigin: vi.fn(() => Promise.resolve(null)),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SwapMatchPlayers: vi.fn(() => Promise.resolve()),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        CountMatches: vi.fn(() => Promise.resolve(0))
+    })
+);
 
 import MatchPanel from '../components/MatchPanel.svelte';
 import { activeModal, MODAL, activeTabStore } from '../stores/uiStore.js';
