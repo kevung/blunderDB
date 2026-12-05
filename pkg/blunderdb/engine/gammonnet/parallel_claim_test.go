@@ -28,12 +28,6 @@ func (c *Cores) parkedNow() int {
 	return c.parked
 }
 
-func (c *Cores) unwindingNow() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return len(c.unwinding)
-}
-
 func (c *Cores) heldNow() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -148,37 +142,33 @@ func TestCoresResumeWaitsForTheClaimantsTokens(t *testing.T) {
 	<-parked
 }
 
-// A parked goroutine woken by its context unwinds on a core of the budget:
-// while the claimant still runs on the token it was lent, it waits for one to
-// free up rather than run beside it.
-func TestCoresCancelledParkedWaitsForAFreeCore(t *testing.T) {
+// A parked goroutine woken by its context unwinds at once, the claimant still
+// running on the token it was lent, and takes that token back on no account:
+// what runs never exceeds the budget, and every token comes back.
+func TestCoresCancelledParkedUnwindsOnItsLentToken(t *testing.T) {
 	c := NewCores(1)
 	release := holdBackground(t, c)
-	defer release()
 	end := c.Claim()
 	defer end()
 	done := make(chan struct{})
-	var returned atomic.Bool
-	inUse := make(chan int, 1)
-	go func() {
-		c.yield(done)
-		inUse <- c.InUse()
-		returned.Store(true)
-		c.signal()
-	}()
+	unwound := make(chan bool, 1)
+	go func() { unwound <- c.yield(done) }()
 	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
 	lent := c.Hold()
 	close(done)
-	waitCores(t, c, "the cancelled goroutine to unwind or wait for a core", func() bool {
-		return returned.Load() || c.unwindingNow() > 0
-	})
-	if returned.Load() {
-		lent()
-		t.Fatalf("unwound with %d tokens running over a budget of %d", <-inUse, c.Cap())
+	if !<-unwound {
+		t.Fatal("the cancelled goroutine was not told to unwind")
+	}
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
+	}
+	release()
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
 	}
 	lent()
-	if n := <-inUse; n > c.Cap() {
-		t.Fatalf("in use %d over a budget of %d", n, c.Cap())
+	if c.heldNow() != 0 || c.parkedNow() != 0 {
+		t.Fatalf("held %d, parked %d once every token is back", c.heldNow(), c.parkedNow())
 	}
 }
 
@@ -211,10 +201,19 @@ func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
 		waiting <- err
 	}()
 	waitCores(t, c, "the search to park", func() bool { return c.parkedNow() > 0 })
+	// The claimant runs on every token, the lent one included, through the
+	// cancellation: the search unwinds without waiting for one.
+	lent := []func(){c.Hold(), c.Hold()}
 
 	cancel()
 	if err := <-done; !IsCanceled(err) {
 		t.Fatalf("parked search returned %v, want ErrCanceled", err)
+	}
+	if c.InUse() > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
+	}
+	for _, give := range lent {
+		give()
 	}
 	if err := <-waiting; err == nil {
 		t.Fatal("a background Hold under the claim outlived its context")
