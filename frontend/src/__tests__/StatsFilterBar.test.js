@@ -39,6 +39,9 @@ import { databasePathStore, databaseLoadedStore } from '../stores/databaseStore.
 import { statsFilterStore, _resetStatsFilterForTests } from '../stores/statsStore.js';
 import StatsFilterBar from '../components/stats/StatsFilterBar.svelte';
 
+/** The mocked store is writable; the real one is derived. */
+const loadedStore = /** @type {import('svelte/store').Writable<boolean>} */ (/** @type {unknown} */ (databaseLoadedStore));
+
 /** The option elements the player field offers once focused. */
 async function options(/** @type {HTMLElement} */ container) {
     await fireEvent.focus(/** @type {HTMLElement} */ (container.querySelector('#fb-player')));
@@ -54,7 +57,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     dbMutationCounterStore.set(0);
     databasePathStore.set('/some/db.db');
-    databaseLoadedStore.set(true);
+    loadedStore.set(true);
     _resetStatsFilterForTests();
     vi.mocked(GetStatsFilter).mockResolvedValue(/** @type {any} */ (null));
     vi.mocked(GetAllPlayerNames).mockResolvedValue([]);
@@ -73,7 +76,7 @@ describe('StatsFilterBar with no database open', () => {
         // just written, so the reload effect depended on its own writes and Svelte gave up with
         // effect_update_depth_exceeded, freezing the whole UI.
         databasePathStore.set('');
-        databaseLoadedStore.set(false);
+        loadedStore.set(false);
         svelteErrors = [];
         // Svelte reports effect_update_depth_exceeded by throwing inside the
         // flush; the message reaches console.error rather than the test body.
