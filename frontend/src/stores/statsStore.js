@@ -8,8 +8,18 @@ import { GetStatsFilter, SaveStatsFilter } from '../../wailsjs/go/main/Config.js
 
 /**
  * @typedef {{ playerName: string, tournamentIDs: number[], dateFrom: string, dateTo: string, decisionType: number,
- *   matchLength: number[], analysisEngine: string, minAnalysisDepth: number }} StatsFilterState
+ *   matchLength: number[], analysisEngine?: string, minAnalysisDepth?: number }} StatsFilterState
  */
+
+/**
+ * The filter in the shape the Wails bindings declare. The Go side decodes its fields without
+ * regard to case, so the camelCase state is sent as is.
+ * @param {StatsFilterState} f
+ * @returns {import('../../wailsjs/go/models').database.StatsFilter}
+ */
+export function wireFilter(f) {
+    return /** @type {any} */ (f);
+}
 
 /** The filter of a fresh install, and what "Reset" returns to (the player aside). */
 export const defaultStatsFilter = /** @type {Readonly<StatsFilterState>} */ (
@@ -325,7 +335,7 @@ let _studyPlanSeq = 0;
  * It replays each error's analysis, like the recurring errors: fetched only while the dashboard,
  * which shows it, is open.
  * @param {any} filter
- * @param {number} invalidationKey
+ * @param {string|number} [invalidationKey]
  */
 export async function refreshStudyPlan(filter, invalidationKey) {
     const key = JSON.stringify(filter) + '||' + invalidationKey;
@@ -367,7 +377,7 @@ let _studyLoopSeq = 0;
  * Fetch the before/after measure of the studied families and the signed biases of the filter
  * (ADR-0079). Both replay analyses: fetched only while the dashboard, which shows them, is open.
  * @param {any} filter
- * @param {number} invalidationKey
+ * @param {string|number} [invalidationKey]
  */
 export async function refreshStudyLoop(filter, invalidationKey) {
     const key = JSON.stringify(filter) + '||' + invalidationKey;
@@ -422,7 +432,7 @@ export function invalidateTrainingStats() {
  * ComputeStats, and only while its tab is open.
  *
  * @param {any} filter          - StatsFilter object (it restricts the matches only)
- * @param {string} [invalidationKey] - value of statsInvalidationKeyStore
+ * @param {string} invalidationKey - value of statsInvalidationKeyStore
  * @param {string} window          - `week` or `month`
  */
 export async function refreshTrainingStats(filter, invalidationKey, window) {

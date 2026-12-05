@@ -68,7 +68,7 @@ export async function startStudyBacklog() {
 /**
  * Démarre la file d'une famille du plan d'étude (ADR-0077) : ses positions, l'excès sur le
  * joueur de référence le plus grand d'abord. Le rang 0 prend les trois premières familles.
- * @param {object} filter le filtre des statistiques, celui qui a produit le plan
+ * @param {any} filter le filtre des statistiques, celui qui a produit le plan
  * @param {number} rank
  */
 export async function startStudyPlanQueue(filter, rank) {

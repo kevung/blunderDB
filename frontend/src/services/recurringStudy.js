@@ -10,7 +10,7 @@ import { activeTabStore, statusBarTextStore } from '../stores/uiStore.js';
 import { loadPositionsFromSelection } from './positionLoader.js';
 import { startTrainingSession } from './trainingTabService.js';
 import { loadDecks } from './ankiService.js';
-import { statsFilterStore } from '../stores/statsStore.js';
+import { statsFilterStore, wireFilter } from '../stores/statsStore.js';
 import { libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
 import { logger } from '../utils/logger.js';
 
@@ -38,7 +38,7 @@ export async function quizOnIds(ids) {
  * commande et le démon.
  */
 export async function quizOnWorstGroups() {
-    return quizOnIds((await StudyPositionIDs(get(statsFilterStore), 0, WORST_QUIZ_SIZE)) ?? []);
+    return quizOnIds((await StudyPositionIDs(wireFilter(get(statsFilterStore)), 0, WORST_QUIZ_SIZE)) ?? []);
 }
 
 /**
@@ -46,7 +46,7 @@ export async function quizOnWorstGroups() {
  * @param {number} rank
  */
 export async function quizOnPlan(rank) {
-    return quizOnIds((await StudyPlanPositionIDs(get(statsFilterStore), rank, WORST_QUIZ_SIZE)) ?? []);
+    return quizOnIds((await StudyPlanPositionIDs(wireFilter(get(statsFilterStore)), rank, WORST_QUIZ_SIZE)) ?? []);
 }
 
 /**

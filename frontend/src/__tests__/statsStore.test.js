@@ -54,7 +54,7 @@ describe('statsStore — initial state', () => {
 });
 
 describe('refreshStats()', () => {
-    const fakeResult = { prGlobal: 3.14, totals: { numDecisions: 42 } };
+    const fakeResult = /** @type {any} */ ({ prGlobal: 3.14, totals: { numDecisions: 42 } });
 
     beforeEach(() => {
         statsResultStore.set(null);
@@ -64,7 +64,7 @@ describe('refreshStats()', () => {
     });
 
     test('sets loading=true then false, populates result on success', async () => {
-        let resolveCall;
+        let /** @type {((v: any) => void) | undefined} */ resolveCall;
         vi.mocked(ComputeStats).mockReturnValue(
             new Promise((res) => {
                 resolveCall = res;
@@ -74,7 +74,7 @@ describe('refreshStats()', () => {
         const promise = refreshStats({ playerName: '', decisionType: -1 });
         expect(get(statsLoadingStore)).toBe(true);
 
-        resolveCall(fakeResult);
+        resolveCall?.(fakeResult);
         await promise;
 
         expect(get(statsLoadingStore)).toBe(false);
@@ -102,9 +102,9 @@ describe('refreshStats()', () => {
 
 describe('refreshStudyPlan', () => {
     test('a slower, older reply does not overwrite the latest', async () => {
-        let /** @type {((v: unknown) => void) | undefined} */ resolveOld;
+        let /** @type {((v: any) => void) | undefined} */ resolveOld;
         vi.mocked(ComputeStudyPlan).mockImplementationOnce(() => new Promise((r) => (resolveOld = r)));
-        vi.mocked(ComputeStudyPlan).mockImplementationOnce(() => Promise.resolve({ tag: 'new' }));
+        vi.mocked(ComputeStudyPlan).mockImplementationOnce(() => Promise.resolve(/** @type {any} */ ({ tag: 'new' })));
         const first = refreshStudyPlan({ a: 1 }, 1);
         await refreshStudyPlan({ a: 2 }, 1);
         resolveOld?.({ tag: 'old' });
@@ -115,11 +115,11 @@ describe('refreshStudyPlan', () => {
 
 describe('refreshStudyLoop', () => {
     test('a slower, older reply does not overwrite the latest nor clear loading', async () => {
-        let /** @type {((v: unknown) => void) | undefined} */ resolveOld;
+        let /** @type {((v: any) => void) | undefined} */ resolveOld;
         /** @type {import('vitest').Mock} */ (ComputeStudyEffect).mockImplementationOnce(() => new Promise((r) => (resolveOld = r)));
-        /** @type {import('vitest').Mock} */ (ComputeStudyEffect).mockImplementationOnce(() => Promise.resolve({ tag: 'new' }));
+        /** @type {import('vitest').Mock} */ (ComputeStudyEffect).mockImplementationOnce(() => Promise.resolve(/** @type {any} */ ({ tag: 'new' })));
         /** @type {import('vitest').Mock} */ (ComputeDirectionalBiases).mockImplementationOnce(() => Promise.resolve({ tag: 'old' }));
-        /** @type {import('vitest').Mock} */ (ComputeDirectionalBiases).mockImplementationOnce(() => Promise.resolve({ tag: 'new' }));
+        /** @type {import('vitest').Mock} */ (ComputeDirectionalBiases).mockImplementationOnce(() => Promise.resolve(/** @type {any} */ ({ tag: 'new' })));
         const first = refreshStudyLoop({ a: 1 }, 1);
         await refreshStudyLoop({ a: 2 }, 1);
         resolveOld?.({ tag: 'old' });

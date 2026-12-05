@@ -125,7 +125,7 @@ describe('StatsBreakdownsTab — counts that cannot be read', () => {
     test('counts and opens under the filter that produced the result, not the bar', async () => {
         const produced = { playerName: '', decisionType: -1 };
         statsResultFilterStore.set(produced);
-        statsFilterStore.set({ playerName: 'Alice', decisionType: -1 });
+        statsFilterStore.set(/** @type {any} */ ({ playerName: 'Alice', decisionType: -1 }));
         render(StatsBreakdownsTab, { props: { result } });
         const link = await screen.findByTestId('breakdown-positions-phase-opening');
         expect(GetStatsBreakdownPositionCounts).toHaveBeenLastCalledWith(produced);

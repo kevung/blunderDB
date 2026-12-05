@@ -1,7 +1,7 @@
 import { get } from 'svelte/store';
 import { ComputeStats, LoadPositionsByIDs, StatsReportHTML } from '../../wailsjs/go/database/Database.js';
 import { SaveBoardImageDialog, SaveBoardSVG } from '../../wailsjs/go/gui/App.js';
-import { statsFilterStore } from '../stores/statsStore.js';
+import { statsFilterStore, wireFilter } from '../stores/statsStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { setStatusBarMessage } from './databaseService.js';
 import { renderPositionSVG } from './diagramService.js';
@@ -59,7 +59,7 @@ export async function exportHTMLReport() {
  */
 export async function buildReportHTML() {
     const filter = get(statsFilterStore);
-    const stats = await ComputeStats(filter);
+    const stats = await ComputeStats(wireFilter(filter));
     const blunders = (stats?.TopBlunders ?? []).slice(0, REPORT_BLUNDERS);
 
     const ids = blunders.map((b) => b.PositionID).filter((id) => id > 0);
@@ -74,7 +74,7 @@ export async function buildReportHTML() {
             logger.error('could not draw a report diagram:', err);
         }
     }
-    return StatsReportHTML(filter, get(language), diagrams);
+    return StatsReportHTML(wireFilter(filter), get(language), diagrams);
 }
 
 function reportFilename() {

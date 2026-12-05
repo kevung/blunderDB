@@ -57,7 +57,7 @@ describe('ReferenceSuggest', () => {
         render(ReferenceSuggest);
         await fireEvent.click(screen.getByTestId('suggest-run'));
         await waitFor(() => expect(screen.getAllByTestId('suggest-row')).toHaveLength(2));
-        const [filter, matchIDs, size] = vi.mocked(SuggestReferencePositions).mock.calls[0];
+        const [filter, matchIDs, size] = /** @type {any[]} */ (vi.mocked(SuggestReferencePositions).mock.calls[0]);
         expect(filter.playerName).toBe('Alice');
         expect(filter.tournamentIDs).toEqual([]);
         expect(filter.dateFrom).toBe('');

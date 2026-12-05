@@ -152,7 +152,7 @@ describe('loadWorstBlunders', () => {
     });
 
     test('passes a positive count through as LastN', async () => {
-        statsFilterStore.set({ decisionType: -1 });
+        statsFilterStore.set(/** @type {any} */ ({ decisionType: -1 }));
         vi.mocked(GetPositionIDsByStatsSelection).mockResolvedValue([1]);
         vi.mocked(LoadPositionIDsByFilters).mockResolvedValue([1]);
 
@@ -162,7 +162,7 @@ describe('loadWorstBlunders', () => {
     });
 
     test('ignores a non-positive / non-integer count (backend default applies)', async () => {
-        statsFilterStore.set({ decisionType: -1 });
+        statsFilterStore.set(/** @type {any} */ ({ decisionType: -1 }));
         vi.mocked(GetPositionIDsByStatsSelection).mockResolvedValue([1]);
         vi.mocked(LoadPositionIDsByFilters).mockResolvedValue([1]);
 

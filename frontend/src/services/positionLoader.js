@@ -46,7 +46,7 @@ export async function loadPositionsFromSelection(ids, { focusIndex = 0 } = {}) {
     }
 
     const restrictToPositionIDs = ids.join(',');
-    const resultIds = await LoadPositionIDsByFilters({ filter: {}, restrictToPositionIDs });
+    const resultIds = await LoadPositionIDsByFilters(/** @type {any} */ ({ filter: {}, restrictToPositionIDs }));
 
     if (!resultIds || resultIds.length === 0) {
         statusBarTextStore.set(tMsg('commands.noPositionsFound'));
@@ -96,8 +96,8 @@ function showPositionIDs(ids, focusIndex) {
 /**
  * Resolve positions from a StatsFilter + SelectionSpec, then open them.
  *
- * @param {object} filter    - StatsFilter (see db_stats.go).
- * @param {object} selection - SelectionSpec (see db_stats.go).
+ * @param {any} filter    - StatsFilter (see db_stats.go).
+ * @param {any} selection - SelectionSpec (see db_stats.go).
  */
 export async function loadPositionsFromStatsSelection(filter, selection) {
     const ids = await GetPositionIDsByStatsSelection(filter, selection);
@@ -114,8 +114,8 @@ export async function loadPositionsFromStatsSelection(filter, selection) {
  */
 export async function loadWorstBlunders(count) {
     const filter = get(statsFilterStore);
-    const selection = { Kind: 'top_blunders' };
-    if (Number.isInteger(count) && count > 0) {
+    const selection = /** @type {{ Kind: string, LastN?: number }} */ ({ Kind: 'top_blunders' });
+    if (count !== undefined && Number.isInteger(count) && count > 0) {
         selection.LastN = count;
     }
     return loadPositionsFromStatsSelection(filter, selection);

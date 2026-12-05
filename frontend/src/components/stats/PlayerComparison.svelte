@@ -8,7 +8,7 @@
     import { get } from 'svelte/store';
     import { compareRows } from '../../services/playerComparison.js';
     import { PlayerContrast } from '../../../wailsjs/go/database/Database.js';
-    import { statsFilterStore } from '../../stores/statsStore.js';
+    import { statsFilterStore, wireFilter } from '../../stores/statsStore.js';
     import { loadPositionsFromSelection } from '../../services/positionLoader.js';
 
     /**
@@ -38,7 +38,7 @@
         contrastLoading = true;
         contrastError = '';
         try {
-            contrast = await PlayerContrast(a.name, b.name, get(statsFilterStore));
+            contrast = await PlayerContrast(a.name, b.name, wireFilter(get(statsFilterStore)));
         } catch (err) {
             contrast = null;
             contrastError = err instanceof Error ? err.message : String(err);

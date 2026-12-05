@@ -59,7 +59,7 @@ describe('StatsFilterBar with no database open', () => {
         restore = () => spy.mockRestore();
     });
 
-    afterEach(() => restore());
+    afterEach(() => restore?.());
 
     test('mounting does not loop the reload effect', async () => {
         render(StatsFilterBar);

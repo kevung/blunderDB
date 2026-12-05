@@ -23,7 +23,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetStatsFilter: vi.fn().mockResolvedValue(null),
+    GetStatsFilter: vi.fn().mockResolvedValue(/** @type {any} */ (null)),
     SaveStatsFilter: vi.fn().mockResolvedValue(undefined)
 }));
 
@@ -59,7 +59,7 @@ describe('StatsFilterBar refresh', () => {
         vi.clearAllMocks();
         dbMutationCounterStore.set(0);
         _resetStatsFilterForTests();
-        vi.mocked(GetStatsFilter).mockResolvedValue(null);
+        vi.mocked(GetStatsFilter).mockResolvedValue(/** @type {any} */ (null));
         vi.mocked(GetAllPlayerNames).mockResolvedValue(BEFORE_MERGE);
     });
 
@@ -89,7 +89,7 @@ describe('StatsFilterBar refresh', () => {
 
     test('drops a selected player who was merged away', async () => {
         // The user had picked the name that is about to disappear.
-        vi.mocked(GetStatsFilter).mockResolvedValue({ player_name: 'K. Unger' });
+        vi.mocked(GetStatsFilter).mockResolvedValue(/** @type {any} */ ({ player_name: 'K. Unger' }));
 
         render(StatsFilterBar);
         await waitFor(() => {
@@ -107,7 +107,7 @@ describe('StatsFilterBar refresh', () => {
     });
 
     test('keeps a selected player who survived the merge', async () => {
-        vi.mocked(GetStatsFilter).mockResolvedValue({ player_name: 'Bob' });
+        vi.mocked(GetStatsFilter).mockResolvedValue(/** @type {any} */ ({ player_name: 'Bob' }));
 
         render(StatsFilterBar);
         await waitFor(() => {

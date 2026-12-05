@@ -12,6 +12,7 @@
     import CountLink from '../panels/CountLink.svelte';
     import PanelTable from '../panels/PanelTable.svelte';
     import { readOfLibrary, isLibraryLeft } from '../../stores/groupActivityStore.js';
+    import { wireFilter } from '../../stores/statsStore.js';
 
     /** @type {{ filter: import('../../stores/statsStore.js').StatsFilterState }} */
     let { filter } = $props();
@@ -55,7 +56,7 @@
         return run('h2h', async () => {
             h2hError = '';
             try {
-                h2h = await HeadToHead(playerA, playerB, filter);
+                h2h = await HeadToHead(playerA, playerB, wireFilter(filter));
             } catch (err) {
                 h2h = null;
                 h2hError = err instanceof Error ? err.message : String(err);
@@ -67,7 +68,7 @@
         return run('windows', async () => {
             windowsError = '';
             try {
-                windows = (await readOfLibrary(() => PRByWindow(filter, Number(months)))) ?? [];
+                windows = (await readOfLibrary(() => PRByWindow(wireFilter(filter), Number(months)))) ?? [];
             } catch (err) {
                 if (isLibraryLeft(err)) return;
                 windows = null;
