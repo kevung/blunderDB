@@ -35,7 +35,8 @@ lot en cours ou non.
    que les réquisitionnaires, qui n'attendent jamais le fond.
 5. **L'annulation passe la réquisition** : un goroutine garé se réveille aussi à la fin du
    contexte lié par `BindContext`, et `HoldBackground` prend ce contexte ; le lot annulé se
-   déroule aussitôt, sur le seul cœur qu'il tenait.
+   déroule sur le seul cœur qu'il tenait, dès que le réquisitionnaire en libère un : son jeton
+   prêté reste au réquisitionnaire jusque-là (§3), et l'attente ne dure qu'une de ses tâches.
 6. **Famine bornée par l'utilisateur** : le lot attend tant qu'un calcul visible tourne. Chacun
    est borné et le plus récent remplace le précédent (ADR-0115 §2), si bien que le lot n'attend
    qu'autant que l'utilisateur enchaîne les calculs affichés ; il reprend dès la levée.
@@ -59,7 +60,8 @@ latence d'un jet à 2 plis (quelques millisecondes) suffit, pour une lecture de 
 
 Garde : `engine/gammonnet` `TestCoresClaimLendsTheBackgroundToken`,
 `TestCoresStackedClaimsResumeAfterTheLast`, `TestCoresResumeWaitsForTheClaimantsTokens`,
-`TestCoresCancelReachesTheParkedBackground`, `TestCoresClaimParksABatchSearchWithoutChangingIt`,
+`TestCoresCancelReachesTheParkedBackground`,
+`TestCoresCancelledParkedWaitsForAFreeCore`, `TestCoresClaimParksABatchSearchWithoutChangingIt`,
 `TestCoresRepeatedClaimsMidForkLeaveTheAnswer` ; `internal/gui`
 `TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation` ; mesure :
 `TestProbeVisibleLatencyUnderBatch` (`BLUNDERDB_PROBE=1`).

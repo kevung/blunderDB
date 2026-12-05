@@ -28,6 +28,12 @@ func (c *Cores) parkedNow() int {
 	return c.parked
 }
 
+func (c *Cores) unwindingNow() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.unwinding)
+}
+
 func (c *Cores) heldNow() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -140,6 +146,40 @@ func TestCoresResumeWaitsForTheClaimantsTokens(t *testing.T) {
 	}
 	lent()
 	<-parked
+}
+
+// A parked goroutine woken by its context unwinds on a core of the budget:
+// while the claimant still runs on the token it was lent, it waits for one to
+// free up rather than run beside it.
+func TestCoresCancelledParkedWaitsForAFreeCore(t *testing.T) {
+	c := NewCores(1)
+	release := holdBackground(t, c)
+	defer release()
+	end := c.Claim()
+	defer end()
+	done := make(chan struct{})
+	var returned atomic.Bool
+	inUse := make(chan int, 1)
+	go func() {
+		c.yield(done)
+		inUse <- c.InUse()
+		returned.Store(true)
+		c.signal()
+	}()
+	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
+	lent := c.Hold()
+	close(done)
+	waitCores(t, c, "the cancelled goroutine to unwind or wait for a core", func() bool {
+		return returned.Load() || c.unwindingNow() > 0
+	})
+	if returned.Load() {
+		lent()
+		t.Fatalf("unwound with %d tokens running over a budget of %d", <-inUse, c.Cap())
+	}
+	lent()
+	if n := <-inUse; n > c.Cap() {
+		t.Fatalf("in use %d over a budget of %d", n, c.Cap())
+	}
 }
 
 // A background goroutine parked or waiting under a claim ends as soon as its
