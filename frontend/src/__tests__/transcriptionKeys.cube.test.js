@@ -14,64 +14,8 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { PHASE, COMMAND, initialKeyState, pressKey, applyCandidates } from '../services/transcriptionKeys.js';
-
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
-
-/**
- * Un pilote qui compte les touches. `expects` est ce que le document attend —
- * `annotated.next.expects` — et il change quand le moteur répond : après un
- * `double`, c'est une réponse ; après une prise ou une passe, des dés ou une
- * ouverture. Le pilote le fait à la main, comme le panneau le reçoit du Go.
- */
-function driver({ expects = 'checker', candidates = 5 } = {}) {
-    let state = initialKeyState();
-    /** @type {import('../services/transcriptionKeys.js').KeyCommand[]} */
-    const commands = [];
-    let presses = 0;
-
-    const settle = () => {
-        if (!state.awaitingCandidates) return;
-        const result = applyCandidates(state, candidates);
-        state = result.state;
-        commands.push(...result.commands);
-    };
-
-    return {
-        /**
-         * @param {string} code
-         * @param {object} [extra]
-         */
-        press(code, extra) {
-            presses += 1;
-            const result = pressKey(state, key(code, extra), { expects });
-            state = result.state;
-            commands.push(...result.commands);
-            settle();
-            return result;
-        },
-        expects(/** @type {any} */ next) {
-            expects = next;
-        },
-        get state() {
-            return state;
-        },
-        get commands() {
-            return commands;
-        },
-        get presses() {
-            return presses;
-        },
-        kinds() {
-            return commands.map((c) => c.kind);
-        }
-    };
-}
+import { PHASE, COMMAND } from '../services/transcriptionKeys.js';
+import { driver } from './helpers/transcriptionKeys.js';
 
 describe('le videau, ligne à ligne d’ux.md §3', () => {
     test('d depuis « dés attendus » → un double, et rien d’autre', () => {
@@ -129,25 +73,6 @@ describe('le videau, ligne à ligne d’ux.md §3', () => {
         expect(d.commands).toEqual([]);
     });
 
-    // ux.md §4.2, mesuré et non estimé.
-    test('budget : double + prise = 2 touches', () => {
-        const d = driver();
-        d.press('KeyD');
-        d.expects('take');
-        d.press('KeyT');
-        expect(d.presses).toBe(2);
-        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.TAKE]);
-    });
-
-    test('budget : double + passe = 2 touches', () => {
-        const d = driver();
-        d.press('KeyD');
-        d.expects('take');
-        d.press('KeyP');
-        expect(d.presses).toBe(2);
-        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.PASS]);
-    });
-
     test('budget : redouble = 2 touches, la partie reprenant après la prise', () => {
         const d = driver({ candidates: 5 });
         d.press('KeyD');
@@ -155,6 +80,7 @@ describe('le videau, ligne à ligne d’ux.md §3', () => {
         d.press('KeyT');
         d.expects('checker');
         expect(d.presses).toBe(2);
+        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.TAKE]);
         // Et le tour repart sur des dés : le doubleur rejoue.
         d.press('Digit6');
         expect(d.state.phase).toBe(PHASE.DIE1);

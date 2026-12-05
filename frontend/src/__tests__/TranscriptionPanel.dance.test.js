@@ -7,7 +7,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { render, cleanup } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
@@ -32,6 +32,7 @@ import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { DANCE_ROLLS, onBar, pressKey, initialKeyState, COMMAND } from '../services/transcriptionKeys.js';
+import { gestures, press } from './helpers/transcriptionPanel.js';
 
 /** @param {boolean} barred - Noir, au trait, a un pion sur sa barre (point 25) */
 function position(barred) {
@@ -61,21 +62,12 @@ let closed = new Set([5, 6]);
 /** @param {any} pos */
 const legalMoves = (pos) => Promise.resolve(onBar(pos) && closed.has(pos.dice[0]) && closed.has(pos.dice[1]) ? [] : PLAYS);
 
-/** @param {string} code @param {Document | Element} [target] */
-function press(code, target = document) {
-    const digit = /^Digit([1-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    return fireEvent.keyDown(target, { code, key: digit ? digit[1] : letter ? letter[1].toLowerCase() : code });
-}
-
 async function openedPanel() {
     transcriptionStore.set(state(annotated()));
     render(TranscriptionPanel);
     await tick();
     document.getElementById('transcriptionPanel')?.focus();
 }
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 
 beforeEach(() => {
     vi.clearAllMocks();

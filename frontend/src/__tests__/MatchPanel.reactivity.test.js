@@ -14,27 +14,11 @@ import { render, cleanup } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
 // ── Wails mock ───────────────────────────────────────────────────────────────
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() => Promise.resolve([])),
-    CountMatches: vi.fn(() => Promise.resolve(0)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    TrashMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatchComment: vi.fn(() => Promise.resolve()),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve([])),
-    GetGamesByMatch: vi.fn(() => Promise.resolve([])),
-    GetMatchMoveGrades: vi.fn(() => Promise.resolve([])),
-    GetMatchTimeSummary: vi.fn(() => Promise.resolve(null)),
-    GetMatchOrigin: vi.fn(() => Promise.resolve(null)),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SwapMatchPlayers: vi.fn(() => Promise.resolve()),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        CountMatches: vi.fn(() => Promise.resolve(0))
+    })
+);
 
 // ── Stores ───────────────────────────────────────────────────────────────────
 import { matchPanelRefreshTriggerStore, activeTabStore } from '../stores/uiStore.js';
@@ -59,114 +43,44 @@ function resetStores() {
     lastVisitedMatchStore.set({ matchID: null, currentIndex: 0, gameNumber: 1 });
 }
 
-// ── Suite ─────────────────────────────────────────────────────────────────────
-describe('MatchPanel — réactivité openPanels', () => {
+/** What a step of a case does to the panel: open its tab, leave it, or ask for a refresh. */
+const STEPS = {
+    open: () => activeTabStore.set('matches'),
+    close: () => activeTabStore.set('analysis'),
+    refresh: () => matchPanelRefreshTriggerStore.update((n) => n + 1)
+};
+
+describe('MatchPanel — the list loads once per opening and per refresh while open', () => {
     beforeEach(() => {
         resetStores();
         vi.clearAllMocks();
     });
     afterEach(cleanup);
 
-    // ── Test 1 : panel non visible → loadMatches pas appelé ──────────────────
-    test('T1 — panel non visible au montage : ListMatches non appelé', async () => {
-        activeTabStore.set('analysis'); // panel fermé
+    // A number in a script is the count of loads expected at that point.
+    test.each(
+        /** @type {[string, (keyof typeof STEPS | number)[]][]} */ ([
+            ['closed at mount: nothing is loaded', [0]],
+            ['opened: one load', ['open', 1]],
+            ['closed then reopened: a second load', ['open', 1, 'close', 'open', 2]],
+            ['five alternate openings: five loads', ['open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 'open', 'close', 5]],
+            ['a refresh while open reloads', ['open', 1, 'refresh', 2]],
+            ['a refresh while closed loads nothing', ['refresh', 0]]
+        ])
+    )('%s', async (_, script) => {
         render(MatchPanel);
-        await tick();
-        await tick(); // double tick pour laisser les effets async se stabiliser
-
-        expect(ListMatches).not.toHaveBeenCalled();
-    });
-
-    // ── Test 2 : ouverture du panel → loadMatches appelé une fois ─────────────
-    test('T2 — ouverture du panel : ListMatches appelé exactement une fois', async () => {
-        render(MatchPanel);
-        await tick();
-
-        activeTabStore.set('matches');
-        await tick();
-        await tick(); // attendre la résolution des promesses
-
-        expect(ListMatches).toHaveBeenCalledTimes(1);
-    });
-
-    // ── Test 3 : fermeture puis réouverture → deuxième appel ─────────────────
-    test('T3 — fermeture puis réouverture : ListMatches appelé deux fois', async () => {
-        render(MatchPanel);
-        await tick();
-
-        // Première ouverture
-        activeTabStore.set('matches');
+        // Two ticks: the visibility effect's async load would land on the second.
         await tick();
         await tick();
-
-        expect(ListMatches).toHaveBeenCalledTimes(1);
-
-        // Fermeture
-        activeTabStore.set('analysis');
-        await tick();
-
-        // Réouverture
-        activeTabStore.set('matches');
-        await tick();
-        await tick();
-
-        expect(ListMatches).toHaveBeenCalledTimes(2);
-    });
-
-    // ── Test 4 : bascules rapides → nb appels = nb ouvertures ────────────────
-    test('T4 — 5 ouvertures alternées : ListMatches appelé exactement 5 fois', async () => {
-        render(MatchPanel);
-        await tick();
-
-        for (let i = 0; i < 5; i++) {
-            activeTabStore.set('matches');
+        for (const step of script) {
+            if (typeof step === 'number') {
+                expect(ListMatches).toHaveBeenCalledTimes(step);
+                continue;
+            }
+            STEPS[step]();
             await tick();
-            await tick(); // stabilisation async
-            activeTabStore.set('analysis');
             await tick();
         }
-
-        expect(ListMatches).toHaveBeenCalledTimes(5);
-    });
-});
-
-// ── Suite : matchPanelRefreshTriggerStore ────────────────────────────────────
-describe('MatchPanel — matchPanelRefreshTriggerStore', () => {
-    beforeEach(() => {
-        resetStores();
-        vi.clearAllMocks();
-    });
-    afterEach(cleanup);
-
-    // ── Test 5 : trigger quand panel visible → loadMatches appelé ────────────
-    test('T5 — trigger quand panel ouvert : ListMatches rappelé', async () => {
-        render(MatchPanel);
-        await tick();
-
-        // Ouvrir le panel (1er appel)
-        activeTabStore.set('matches');
-        await tick();
-        await tick();
-        expect(ListMatches).toHaveBeenCalledTimes(1);
-
-        // Déclencher le refresh (2e appel)
-        matchPanelRefreshTriggerStore.update((n) => n + 1);
-        await tick();
-        await tick();
-        expect(ListMatches).toHaveBeenCalledTimes(2);
-    });
-
-    // ── Test 6 : trigger quand panel fermé → loadMatches pas appelé ──────────
-    test('T6 — trigger quand panel fermé : ListMatches non rappelé', async () => {
-        render(MatchPanel);
-        await tick();
-
-        // Panel fermé — trigger ne doit pas charger
-        matchPanelRefreshTriggerStore.update((n) => n + 1);
-        await tick();
-        await tick();
-
-        expect(ListMatches).not.toHaveBeenCalled();
     });
 
     // ── Test 7 : montage différé, base déjà ouverte → une seule charge ──────

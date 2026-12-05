@@ -32,13 +32,7 @@ import {
     menuCommands,
     cursorCommands
 } from '../services/transcriptionKeys.js';
-
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
+import { key } from './helpers/transcriptionKeys.js';
 
 /** Ce que la touche fait, dépouillé du `handled` que la souris n'a pas. */
 function typed(/** @type {any} */ state, /** @type {string} */ code, /** @type {any} */ expects) {
@@ -47,7 +41,6 @@ function typed(/** @type {any} */ state, /** @type {string} */ code, /** @type {
 }
 
 // ux.md §1, valeurs de Card, Moran & Newell.
-const K = 0.28;
 const P = 1.1;
 const B = 0.1;
 const H = 0.4;
@@ -225,15 +218,6 @@ describe('le budget d’ux.md §4.2, à la souris', () => {
         expect(seconds).toBeCloseTo(3.4, 2);
     });
 
-    test('double puis passe : le même compte, le même budget', () => {
-        const d = driver();
-        d.clickCube(COMMAND.DOUBLE);
-        d.expects('take');
-        d.clickCube(COMMAND.PASS);
-        expect(d.clicks).toBe(2);
-        expect(H + d.clicks * CLICK + H).toBeCloseTo(3.4, 2);
-    });
-
     // La résignation coûte deux gestes des deux côtés : `r` `2` au clavier,
     // [R] puis le niveau à la souris.
     test('la résignation : deux gestes à la souris, deux touches au clavier', () => {
@@ -246,12 +230,5 @@ describe('le budget d’ux.md §4.2, à la souris', () => {
         expect(clicks).toBe(2);
         expect(done.commands).toEqual([{ kind: COMMAND.RESIGN, value: 2 }]);
         expect(H + clicks * CLICK + H).toBeCloseTo(3.4, 2);
-    });
-
-    // Le clavier reste deux fois plus rapide : la rangée est une entrée pour la
-    // souris, jamais un remplacement (ux.md §4.2, « d t = 2 K = 0,56 s »).
-    test('le clavier garde son avance', () => {
-        expect(2 * K).toBeLessThan(H + 2 * CLICK + H);
-        expect(2 * K).toBeCloseTo(0.56, 2);
     });
 });

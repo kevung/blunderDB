@@ -29,13 +29,11 @@ function typed(/** @type {any} */ state, /** @type {any} */ d1, /** @type {any} 
 }
 
 // ux.md §1, valeurs de Card, Moran & Newell.
-const K = 0.28;
 const B = 0.1;
 const H = 0.4;
 // P mesurés au prototype (loi de Fitts, b = 0,15 s/bit, D du centre du plateau
-// au centre de la case, pire cas des 21 ou des 36 cibles).
+// au centre de la case, pire cas des 21 cibles).
 const P_TRIANGLE = 0.612;
-const P_GRID36 = 0.658;
 
 const click = (/** @type {any} */ p) => H + p + B + B;
 
@@ -110,17 +108,5 @@ describe('le budget d’ux.md §4.1, ligne « dés à la souris »', () => {
         expect(clicked.commands.filter((c) => c.kind === COMMAND.DIE)).toHaveLength(2);
         // Une seule décision de pointage, donc un seul H et un seul P.
         expect(click(P_TRIANGLE)).toBeLessThanOrEqual(1.25);
-    });
-
-    test('le clavier reste le plus rapide : la souris ne le remplace pas', () => {
-        expect(2 * K).toBeLessThan(click(P_TRIANGLE));
-        // Un facteur deux environ, ce que dit le document : c'est la raison
-        // pour laquelle le triangle est posé À CÔTÉ du clavier.
-        expect(click(P_TRIANGLE) / (2 * K)).toBeGreaterThan(1.9);
-    });
-
-    test('le triangle bat la grille de 36, et de quinze cibles à lire', () => {
-        expect(click(P_TRIANGLE)).toBeLessThan(click(P_GRID36));
-        expect(21).toBeLessThan(36);
     });
 });

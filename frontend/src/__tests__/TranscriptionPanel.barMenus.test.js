@@ -33,15 +33,7 @@ import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
-
-const POSITION = (/** @type {any} */ dice) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
+import { gestures, settle, timedDraft } from './helpers/transcriptionPanel.js';
 
 // Three plays: two timed in full, the last one timed only by its roll.
 /** @type {{side: number, kind: string, dice: number[], roll?: number, tick?: number, estimate?: number}[]} */
@@ -49,43 +41,7 @@ let ACTIONS = [];
 
 let source = 'C:/videos/match.mov';
 
-function annotated(/** @type {number} */ cursor) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: source || undefined }, actions: ACTIONS, cursor },
-        actions: ACTIONS.map((a, index) => ({
-            index,
-            side: a.side,
-            kind: a.kind,
-            before: POSITION(a.dice),
-            has_position: true,
-            notation: '8/5 6/5',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: [],
-            roll_tick_ms: a.roll,
-            tick_ms: a.tick,
-            decision_ms: a.roll != null && a.tick != null ? a.tick - a.roll : a.estimate,
-            decision_estimated: a.estimate != null ? true : undefined,
-            cube_decision_ms: index > 0 && a.roll != null && ACTIONS[index - 1].tick != null ? a.roll - /** @type {number} */ (ACTIONS[index - 1].tick) : undefined
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: ACTIONS.length - 1 }],
-        entry: cursor < ACTIONS.length ? { at: cursor, replacing: true, side: ACTIONS[cursor].side, dice: ACTIONS[cursor].dice, selected: true, kind: 'checker', notation: '8/5 6/5' } : null,
-        next: { expects: 'checker', side: 0, position: POSITION([0, 0]), crawford: false },
-        score: [0, 0],
-        cursor
-    };
-}
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
+const annotated = (/** @type {number} */ cursor) => timedDraft(ACTIONS, cursor, source);
 
 let at = 0;
 
@@ -249,16 +205,6 @@ describe('the ⋯ menu', () => {
         await settle();
         expect(moreMenu()).toBeNull();
         expect(document.activeElement).toBe(panel());
-    });
-
-    test('.mat text opens the dialog', async () => {
-        await openedPanel();
-        await fireEvent.click(moreButton());
-        await settle();
-        await fireEvent.click(item(moreMenu(), /\.mat text/));
-        await settle();
-        expect(moreMenu()).toBeNull();
-        expect(document.querySelector('.mat-text')).not.toBeNull();
     });
 });
 

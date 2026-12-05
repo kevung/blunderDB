@@ -26,45 +26,9 @@ import { tick } from 'svelte';
 // comparées au catalogue lui-même, jamais à une phrase recopiée à la main.
 import en from '../i18n/locales/en.json';
 import TranscriptView, { transcriptRows } from '../components/TranscriptView.svelte';
+import { blankPosition, transcriptOf } from './helpers/transcript.js';
 
-const POSITION = (dice = [0, 0], cubeValue = 0) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: cubeValue },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
-
-/**
- * Un document annoté : les Actions telles que le document les porte, les
- * ActionInfo telles que le Replay les rend, et les parties qu'il dérive.
- *
- * @param {any[]} rows
- * @param {any[]} games
- */
-function annotatedOf(rows, games) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: rows.map((r) => r.action), cursor: 0 },
-        actions: rows.map((r, index) => ({
-            index,
-            side: r.action.side,
-            kind: r.action.kind,
-            before: r.before ?? POSITION(r.action.dice ?? [0, 0]),
-            has_position: r.action.kind !== 'resign',
-            notation: r.notation ?? '',
-            game_index: r.game ?? 0,
-            game_number: (r.game ?? 0) + 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: r.flaws ?? []
-        })),
-        games,
-        next: { expects: 'checker', side: 0, position: POSITION(), crawford: false },
-        score: [0, 0],
-        cursor: 0
-    };
-}
+const annotatedOf = transcriptOf;
 
 const GAME = (over = {}) => ({ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: 0, ...over });
 
@@ -75,8 +39,8 @@ const ORDINARY = annotatedOf(
         { action: { side: 0, kind: 'checker', dice: [3, 1] }, notation: '8/5 6/5' },
         { action: { side: 1, kind: 'checker', dice: [5, 2] }, notation: '13/8 13/11' },
         { action: { side: 0, kind: 'checker', dice: [6, 4] }, notation: '24/14' },
-        { action: { side: 1, kind: 'double' }, before: POSITION([0, 0], 0) },
-        { action: { side: 0, kind: 'take' }, before: POSITION([0, 0], 1) },
+        { action: { side: 1, kind: 'double' }, before: blankPosition([0, 0], 0) },
+        { action: { side: 0, kind: 'take' }, before: blankPosition([0, 0], 1) },
         { action: { side: 1, kind: 'checker', dice: [4, 1] }, notation: '13/9 6/5' }
     ],
     [GAME({ last: 6 })]

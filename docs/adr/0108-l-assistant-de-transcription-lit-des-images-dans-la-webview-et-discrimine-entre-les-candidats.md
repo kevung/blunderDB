@@ -82,9 +82,8 @@ data » tirée du contenu audiovisuel) et de pousser vers un outil de téléchar
 ## Garde
 
 À écrire avec le premier code de la phase 1 :
-`frontend/src/__tests__/vision.noInferenceDependency.test.js` (aucune de `onnxruntime-web`,
-`@tensorflow/*`, `opencv*` dans `frontend/package.json`) ;
-`frontend/src/__tests__/vision.noSvelteImport.test.js` (aucun fichier de `frontend/src/vision/`
+`frontend/src/__tests__/vision.architecture.test.js` (aucune de `onnxruntime-web`,
+`@tensorflow/*`, `opencv*` dans `frontend/package.json` ; aucun fichier de `frontend/src/vision/`
 n'importe `svelte` ni un `.svelte`) ; une étape `grep -rniE 'yt-dlp|youtube-dl'` sur `doc/`,
 `frontend/src` et `pkg/` dans `build.yml`, qui échoue sur toute occurrence ;
 `TestMediaHostCORS` dans `internal/gui/` (l'en-tête sur 200, 206 et `OPTIONS`).

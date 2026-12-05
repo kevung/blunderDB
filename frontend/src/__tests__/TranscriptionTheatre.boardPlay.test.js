@@ -7,7 +7,6 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -42,6 +41,7 @@ import { DIAGRAM_WIDTH, DIAGRAM_HEIGHT } from '../services/diagramService.js';
 import { boardMetrics } from '../utils/boardGeometry.js';
 import { defaultBoardConfig } from '../utils/boardConfig.js';
 import { ARROW_COLORS, stackSlotCenter } from '../utils/boardScene.js';
+import { settle } from './helpers/transcriptionPanel.js';
 
 const BLACK = 0;
 const WHITE = 1;
@@ -67,13 +67,6 @@ function annotated() {
         score: [0, 0],
         cursor: 0
     };
-}
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
 }
 
 const panel = () => /** @type {HTMLElement} */ (document.getElementById('transcriptionPanel'));

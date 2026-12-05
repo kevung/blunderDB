@@ -19,40 +19,26 @@ const GRADES = [
     { move_id: 202, error_mp: 230, grade: 'blunder' }
 ];
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() => Promise.resolve([MATCH])),
-    CountMatches: vi.fn(() => Promise.resolve(1)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    TrashMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatchComment: vi.fn(() => Promise.resolve()),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve(MOVES)),
-    GetGamesByMatch: vi.fn(() =>
-        Promise.resolve([
-            { game_number: 1, initial_score: [0, 0], winner: 1, points_won: 1 },
-            { game_number: 2, initial_score: [1, 0], winner: -1, points_won: 2 }
-        ])
-    ),
-    GetMatchDetailStats: vi.fn(() => Promise.resolve(null)),
-    GetMatchDecisionLosses: vi.fn(() =>
-        Promise.resolve([
-            { move_id: 101, game_number: 1, move_number: 1, player: 0, decision_type: 'checker', mwc_loss: 0.01, difficulty: 0.004, avoidable: false },
-            { move_id: 102, game_number: 1, move_number: 2, player: 1, decision_type: 'checker', mwc_loss: 0.05, difficulty: 0.002, avoidable: false },
-            { move_id: 103, game_number: 1, move_number: 3, player: 0, decision_type: 'cube', mwc_loss: 0.02, difficulty: 0.003, avoidable: false }
-        ])
-    ),
-    GetMatchMoveGrades: vi.fn(() => Promise.resolve(GRADES)),
-    GetMatchTimeSummary: vi.fn(() => Promise.resolve(null)),
-    GetMatchOrigin: vi.fn(() => Promise.resolve(null)),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SwapMatchPlayers: vi.fn(() => Promise.resolve()),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        ListMatches: vi.fn(() => Promise.resolve([MATCH])),
+        GetMatchMovePositions: vi.fn(() => Promise.resolve(MOVES)),
+        GetGamesByMatch: vi.fn(() =>
+            Promise.resolve([
+                { game_number: 1, initial_score: [0, 0], winner: 1, points_won: 1 },
+                { game_number: 2, initial_score: [1, 0], winner: -1, points_won: 2 }
+            ])
+        ),
+        GetMatchDecisionLosses: vi.fn(() =>
+            Promise.resolve([
+                { move_id: 101, game_number: 1, move_number: 1, player: 0, decision_type: 'checker', mwc_loss: 0.01, difficulty: 0.004, avoidable: false },
+                { move_id: 102, game_number: 1, move_number: 2, player: 1, decision_type: 'checker', mwc_loss: 0.05, difficulty: 0.002, avoidable: false },
+                { move_id: 103, game_number: 1, move_number: 3, player: 0, decision_type: 'cube', mwc_loss: 0.02, difficulty: 0.003, avoidable: false }
+            ])
+        ),
+        GetMatchMoveGrades: vi.fn(() => Promise.resolve(GRADES))
+    })
+);
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';

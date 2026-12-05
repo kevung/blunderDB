@@ -33,6 +33,7 @@ import { transcriptionListStore, transcriptionStore, clearTranscription } from '
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { gestures, settle } from './helpers/transcriptionPanel.js';
 
 const POSITION = {
     id: 0,
@@ -95,19 +96,11 @@ function twoGames(length = 7) {
 }
 
 const state = (/** @type {any} */ ann) => ({ id: 1, annotated: ann });
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 const field = () => /** @type {HTMLInputElement | null} */ (document.querySelector('.transcript-view input.score-field'));
 const scoreOf = (/** @type {number} */ n) => /** @type {HTMLElement} */ (document.querySelectorAll('.transcript-view .game-score')[n - 1]);
 
 function press(/** @type {string} */ key, /** @type {Element} */ target) {
     return fireEvent.keyDown(target, { key, code: key });
-}
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
 }
 
 async function openedOn(/** @type {any} */ ann) {

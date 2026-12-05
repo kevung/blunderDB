@@ -37,21 +37,13 @@ import { fakeVideo } from './fixtures/fakeVideo.js';
 import { visionEventsStore, resetVisionEvents } from '../stores/visionEventsStore.js';
 import { makeEvent, EVENT_TYPES as T, STATES as S } from '../vision/contract.js';
 import { registerKeys } from '../services/keyDispatch.js';
+import { gestures, settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
 
 // Stands for keyboardService.handleKeyDown, the global tier App.svelte registers: what
 // reaches it is what the panel let through.
 const globalKeys = vi.fn();
 /** @type {(() => void) | null} */
 let unregisterGlobal = null;
-
-const POSITION = (/** @type {any} */ dice) => ({
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice,
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-});
 
 const ACTIONS = [
     { side: 0, kind: 'checker', dice: [3, 1] },
@@ -63,48 +55,13 @@ let source = 'C:/videos/match.mov';
 let entry = null;
 
 /** The annotated document the engine returns, the Cursor where it was asked. */
-function annotated(/** @type {number} */ cursor) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: source || undefined }, actions: ACTIONS, cursor },
-        actions: ACTIONS.map((a, index) => ({
-            index,
-            side: a.side,
-            kind: a.kind,
-            before: POSITION(a.dice),
-            has_position: true,
-            notation: index === 0 ? '8/5 6/5' : '13/8 13/11',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: [],
-            roll_tick_ms: index === 0 ? 70000 : undefined,
-            tick_ms: index === 0 ? 76000 : 90000,
-            decision_ms: index === 0 ? 6500 : undefined
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: 1 }],
-        entry,
-        next: { expects: 'checker', side: 0, position: POSITION([0, 0]), crawford: false },
-        score: [0, 0],
-        cursor
-    };
-}
+const annotated = (/** @type {number} */ cursor) => twoPlayDraft(ACTIONS, cursor, source, entry);
 
 const PLAYS = [{ notation: '24/23 13/11' }, { notation: '8/5 6/5' }];
 const RANKED = [
     { index: 1, move: '8/5 6/5', equity: 0.12 },
     { index: 0, move: '24/23 13/11', equity: -0.1, equityError: 0.22 }
 ];
-
-/** @returns {any[]} */
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
 
 async function openedPanel(cursor = ACTIONS.length) {
     at = cursor;

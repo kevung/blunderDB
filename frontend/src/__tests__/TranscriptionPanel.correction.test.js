@@ -48,6 +48,7 @@ import {
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { gestures } from './helpers/transcriptionPanel.js';
 
 const board = () => ({ points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] });
 
@@ -110,8 +111,6 @@ async function openedPanel(ann = annotated(), history = {}) {
     await tick();
     document.getElementById('transcriptionPanel')?.focus();
 }
-
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 
 beforeEach(() => {
     vi.clearAllMocks();

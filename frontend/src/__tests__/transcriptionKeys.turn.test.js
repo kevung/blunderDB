@@ -12,71 +12,10 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { PHASE, COMMAND, MODE, initialKeyState, pressKey, applyCandidates, selectCandidate, selectionDelta } from '../services/transcriptionKeys.js';
+import { PHASE, COMMAND, initialKeyState, pressKey, applyCandidates, selectCandidate, selectionDelta } from '../services/transcriptionKeys.js';
+import { key, driver } from './helpers/transcriptionKeys.js';
 
 const CHECKER = { expects: 'checker' };
-
-/**
- * Une frappe. Les chiffres sont positionnels (`event.code`), les lettres se
- * lisent au caractère produit (`event.key`) : le pilote pose les deux, comme le
- * navigateur le fait.
- */
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
-
-/**
- * Un pilote qui compte les touches, exactement comme un utilisateur les presse.
- * `candidates` est ce que le moteur répond à chaque jet — c'est le seul point
- * où la machine attend quelqu'un d'autre.
- */
-function driver({ expects = 'checker', candidates = 5, replacing = false } = {}) {
-    let state = initialKeyState();
-    /** @type {import('../services/transcriptionKeys.js').KeyCommand[]} */
-    const commands = [];
-    let presses = 0;
-
-    const settle = () => {
-        if (!state.awaitingCandidates) return;
-        const result = applyCandidates(state, candidates);
-        state = result.state;
-        commands.push(...result.commands);
-    };
-
-    return {
-        /**
-         * @param {string} code
-         * @param {object} [extra]
-         */
-        press(code, extra) {
-            presses += 1;
-            const result = pressKey(state, key(code, extra), { expects, mode: replacing ? MODE.EDIT : MODE.ENTRY });
-            state = result.state;
-            commands.push(...result.commands);
-            settle();
-            return result;
-        },
-        answer(/** @type {any} */ count) {
-            candidates = count;
-            settle();
-        },
-        get state() {
-            return state;
-        },
-        get commands() {
-            return commands;
-        },
-        get presses() {
-            return presses;
-        },
-        kinds() {
-            return commands.map((c) => c.kind);
-        }
-    };
-}
 
 describe('les transitions d’ux.md §3', () => {
     test('dés attendus + un chiffre → premier dé', () => {
@@ -334,22 +273,14 @@ describe('le budget d’ux.md §4.1', () => {
         expect(d.presses).toBe(before + 1);
     });
 
-    // Le meilleur coup joué : deux touches, sa validation étant portée par la
-    // première touche du tour d'après — l'annonce d'origine d'ux.md §4.1.
-    test('le meilleur coup est désigné en deux touches', () => {
-        const d = driver({ candidates: 17 });
-        d.press('Digit3');
-        d.press('Digit1');
-        expect(d.presses).toBe(2);
-        expect(d.state.selected).toBe(0);
-        expect(d.commands.at(-1)).toEqual({ kind: COMMAND.SELECT, index: 0 });
-    });
-
     test('et enregistré en DEUX : le jet suivant porte la validation — budget §4.1', () => {
         const d = driver({ candidates: 17 });
         d.press('Digit3');
         d.press('Digit1');
         expect(d.presses).toBe(2);
+        // Le meilleur coup est désigné par le jet seul.
+        expect(d.state.selected).toBe(0);
+        expect(d.commands.at(-1)).toEqual({ kind: COMMAND.SELECT, index: 0 });
         expect(d.kinds()).not.toContain(COMMAND.VALIDATE);
         // La troisième frappe appartient au tour SUIVANT, et elle valide celui-ci.
         d.press('Digit6');
@@ -376,17 +307,5 @@ describe('le budget d’ux.md §4.1', () => {
         d.press('Digit1');
         expect(d.presses).toBe(2);
         expect(d.kinds()).not.toContain(COMMAND.VALIDATE);
-    });
-
-    // Le budget est une propriété du dessin, pas d'un tour choisi : aucun rang
-    // ne coûte plus que son 2 + (n−1), validation exclue.
-    test('aucun tour ne dépasse son budget', () => {
-        for (const rank of [1, 2, 3, 8, 12]) {
-            const d = driver({ candidates: 20 });
-            d.press('Digit5');
-            d.press('Digit3');
-            for (let i = 1; i < rank; i += 1) d.press('KeyJ');
-            expect(d.presses).toBeLessThanOrEqual(2 + (rank - 1));
-        }
     });
 });

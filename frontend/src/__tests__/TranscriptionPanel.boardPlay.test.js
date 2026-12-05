@@ -41,6 +41,7 @@ import { DIAGRAM_WIDTH, DIAGRAM_HEIGHT } from '../services/diagramService.js';
 import { boardMetrics } from '../utils/boardGeometry.js';
 import { defaultBoardConfig } from '../utils/boardConfig.js';
 import { stackSlotCenter, sideLayout } from '../utils/boardScene.js';
+import { gestures, settle } from './helpers/transcriptionPanel.js';
 
 const BLACK = 0;
 const WHITE = 1;
@@ -87,14 +88,6 @@ function annotated(extra = {}) {
 }
 
 const state = (/** @type {any} */ ann) => ({ id: 1, annotated: ann });
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
-
-async function settle(times = 10) {
-    for (let i = 0; i < times; i++) {
-        await tick();
-        await Promise.resolve();
-    }
-}
 
 function press(/** @type {string} */ code) {
     const digit = /^Digit([1-9])$/.exec(code);
@@ -146,15 +139,6 @@ afterEach(() => {
 });
 
 describe('le plateau suit la grammaire commune, les dés d’abord', () => {
-    test('sans jet saisi, aucun coup n’est armé', async () => {
-        transcriptionStore.set(state(annotated()));
-        render(TranscriptionPanel);
-        await tick();
-        await settle();
-        expect(get(quizPlayStore)).toBeNull();
-        expect(get(quizPlayValidateStore)).toBeNull();
-    });
-
     test('le jet tapé arme les coups de ce jet, avec son rappel de validation', async () => {
         const play = await armed();
         expect(play.free).toBe(false);

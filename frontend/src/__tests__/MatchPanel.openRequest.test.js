@@ -21,33 +21,18 @@ const MOVES = [
     { game_number: 2, move_number: 2, position_id: 22, player: 2, dice: '44', checker_move: '24/20(2)' }
 ];
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() => Promise.resolve([MATCH])),
-    CountMatches: vi.fn(() => Promise.resolve(1)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    TrashMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatchComment: vi.fn(() => Promise.resolve()),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve(MOVES)),
-    GetGamesByMatch: vi.fn(() =>
-        Promise.resolve([
-            { game_number: 1, initial_score: [0, 0], winner: 0, points_won: 1 },
-            { game_number: 2, initial_score: [1, 0], winner: 1, points_won: 2 }
-        ])
-    ),
-    GetMatchDetailStats: vi.fn(() => Promise.resolve(null)),
-    GetMatchMoveGrades: vi.fn(() => Promise.resolve([])),
-    GetMatchTimeSummary: vi.fn(() => Promise.resolve(null)),
-    GetMatchOrigin: vi.fn(() => Promise.resolve(null)),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SwapMatchPlayers: vi.fn(() => Promise.resolve()),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        ListMatches: vi.fn(() => Promise.resolve([MATCH])),
+        GetMatchMovePositions: vi.fn(() => Promise.resolve(MOVES)),
+        GetGamesByMatch: vi.fn(() =>
+            Promise.resolve([
+                { game_number: 1, initial_score: [0, 0], winner: 0, points_won: 1 },
+                { game_number: 2, initial_score: [1, 0], winner: 1, points_won: 2 }
+            ])
+        )
+    })
+);
 
 import { matchOpenRequestStore, activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';

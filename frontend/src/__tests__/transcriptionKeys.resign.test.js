@@ -8,58 +8,8 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { PHASE, COMMAND, initialKeyState, pressKey, applyCandidates } from '../services/transcriptionKeys.js';
-
-function key(/** @type {string} */ code, extra = {}) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
-    const letter = /^Key([A-Z])$/.exec(code);
-    const produced = digit ? digit[1] : letter ? letter[1].toLowerCase() : code;
-    return new KeyboardEvent('keydown', { code, key: produced, ...extra });
-}
-
-function driver({ expects = 'checker', candidates = 5 } = {}) {
-    let state = initialKeyState();
-    /** @type {import('../services/transcriptionKeys.js').KeyCommand[]} */
-    const commands = [];
-    let presses = 0;
-
-    const settle = () => {
-        if (!state.awaitingCandidates) return;
-        const result = applyCandidates(state, candidates);
-        state = result.state;
-        commands.push(...result.commands);
-    };
-
-    return {
-        /**
-         * @param {string} code
-         * @param {object} [extra]
-         */
-        press(code, extra) {
-            presses += 1;
-            const result = pressKey(state, key(code, extra), { expects });
-            state = result.state;
-            commands.push(...result.commands);
-            settle();
-            return result;
-        },
-        expects(/** @type {any} */ next) {
-            expects = next;
-        },
-        get state() {
-            return state;
-        },
-        get commands() {
-            return commands;
-        },
-        get presses() {
-            return presses;
-        },
-        kinds() {
-            return commands.map((c) => c.kind);
-        }
-    };
-}
+import { PHASE, COMMAND, initialKeyState } from '../services/transcriptionKeys.js';
+import { driver } from './helpers/transcriptionKeys.js';
 
 describe('la résignation', () => {
     test('r ouvre l’attente du niveau et ne crée rien', () => {

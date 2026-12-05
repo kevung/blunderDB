@@ -134,8 +134,8 @@ GStreamer. Et le Repère du jet n'est pas l'instant de l'événement : la premi�
 
 À écrire avec le code de la phase : `frontend/src/__tests__/vision.automata.replay.test.js`
 (journaux rejoués sous `frontend/src/__tests__/fixtures/vision/`, F1 et décalage médian
-attendus), `vision.overlayDrift.replay.test.js`, `vision.homography.test.js` (DLT normalisée,
+attendus), `vision.overlayDrift.replay.test.js`, `vision/geometry/homography.test.js` (DLT normalisée,
 refus du non convexe), `vision.timeline.test.js` (sauts, aucun geste émis),
 `TranscriptionPanel.rollSnap.test.js` (calage sur un repos sûr, instant courant sur un repos à
-vérifier, hors fenêtre et pour `MAJ-V`) ; `vision.noSvelteImport.test.js` de l'ADR-0108 couvre
+vérifier, hors fenêtre et pour `MAJ-V`) ; `vision.architecture.test.js` de l'ADR-0108 couvre
 `frontend/src/vision/`.

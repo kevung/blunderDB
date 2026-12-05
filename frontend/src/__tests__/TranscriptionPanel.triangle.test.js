@@ -33,33 +33,15 @@ import { transcriptionListStore, transcriptionStore, clearTranscription } from '
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { gestures, emptyDraft } from './helpers/transcriptionPanel.js';
 
-const POSITION = {
-    board: { points: Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 })), bearoff: [0, 0] },
-    cube: { owner: -1, value: 0 },
-    dice: [0, 0],
-    score: [7, 7],
-    player_on_roll: 0,
-    decision_type: 0
-};
-
-function annotated({ expects = 'checker', gameStart = false } = {}) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions: [], cursor: 0 },
-        actions: [],
-        games: [],
-        next: { expects, game_start: gameStart, side: 0, position: POSITION, crawford: false },
-        score: [0, 0],
-        cursor: 0
-    };
-}
+const annotated = emptyDraft;
 
 const state = (/** @type {any} */ ann) => ({ id: 1, annotated: ann });
 
 const PLAYS = [{ notation: '8/5 6/5', steps: [] }];
 const RANKED = [{ index: 0, move: '8/5 6/5', equity: 0.1 }];
 
-const gestures = () => /** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ call) => call[1]);
 const diceCells = () => [...document.querySelectorAll('.transcription-panel button')].filter((b) => /^\d{1,2}$/.test(b.textContent.trim()));
 
 async function openedPanel(expects = 'checker', gameStart = false) {

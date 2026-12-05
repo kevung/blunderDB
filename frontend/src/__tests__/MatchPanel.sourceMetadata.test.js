@@ -10,47 +10,30 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    ListMatches: vi.fn(() =>
-        Promise.resolve([
-            {
-                id: 7,
-                player1_name: 'Alice',
-                player2_name: 'Bob',
-                match_length: 0,
-                match_date: '2026-01-15',
-                game_count: 2,
-                player1_elo: 1854.7,
-                player1_experience: 205,
-                player2_elo: 1600,
-                transcriber: 'Carol',
-                has_jacoby: true,
-                has_beaver: false,
-                engine_version: 'eXtreme Gammon, file format 30'
-            },
-            { id: 8, player1_name: 'Dave', player2_name: 'Erin', match_length: 5, match_date: '2026-01-16', game_count: 1 }
-        ])
-    ),
-    CountMatches: vi.fn(() => Promise.resolve(1)),
-    GetMatchByID: vi.fn(() => Promise.resolve(null)),
-    GetAllTournaments: vi.fn(() => Promise.resolve([])),
-    ListTranscriptions: vi.fn(() => Promise.resolve([])),
-    TrashMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatch: vi.fn(() => Promise.resolve()),
-    UpdateMatchComment: vi.fn(() => Promise.resolve()),
-    GetMatchMovePositions: vi.fn(() => Promise.resolve([])),
-    GetGamesByMatch: vi.fn(() => Promise.resolve([])),
-    GetMatchDetailStats: vi.fn(() => Promise.resolve(null)),
-    GetMatchMoveGrades: vi.fn(() => Promise.resolve([])),
-    GetMatchTimeSummary: vi.fn(() => Promise.resolve(null)),
-    GetMatchOrigin: vi.fn(() => Promise.resolve(null)),
-    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
-    SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SwapMatchPlayers: vi.fn(() => Promise.resolve()),
-    SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/matchPanelDatabase.js')).matchPanelDatabase({
+        ListMatches: vi.fn(() =>
+            Promise.resolve([
+                {
+                    id: 7,
+                    player1_name: 'Alice',
+                    player2_name: 'Bob',
+                    match_length: 0,
+                    match_date: '2026-01-15',
+                    game_count: 2,
+                    player1_elo: 1854.7,
+                    player1_experience: 205,
+                    player2_elo: 1600,
+                    transcriber: 'Carol',
+                    has_jacoby: true,
+                    has_beaver: false,
+                    engine_version: 'eXtreme Gammon, file format 30'
+                },
+                { id: 8, player1_name: 'Dave', player2_name: 'Erin', match_length: 5, match_date: '2026-01-16', game_count: 1 }
+            ])
+        )
+    })
+);
 
 import { activeTabStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
