@@ -1,9 +1,8 @@
 /**
- * TournamentPanel.matchSheet.test.js
- *
- * One click on a match of the selected tournament shows the Matches panel's own sheet
+ * The matches of the selected tournament. One click on a match of the selected tournament shows the Matches panel's own sheet
  * (header, summary, Transcript|Charts|Review|Details|Info|Stats tabs) under the table;
- * a double-click still enters match mode.
+ * a double-click still enters match mode. Ctrl/Shift+click selects several matches, and
+ * « Imprimer le tournoi… » opens the print dialog on every match of the tournament.
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -53,7 +52,7 @@ import { matchContextStore } from '../stores/positionStore.js';
 import { matchListStore } from '../stores/matchListStore.js';
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { answerConfirm } from './confirmHelper.js';
-import { GetTournamentMatches, GetMatchMovePositions, TrashMatch, SwapMatchPlayers } from '../../wailsjs/go/database/Database.js';
+import { GetAllTournaments, GetTournamentMatches, GetMatchMovePositions, TrashMatch, SwapMatchPlayers } from '../../wailsjs/go/database/Database.js';
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -188,5 +187,40 @@ describe('TournamentPanel — hosted sheet', () => {
         tournamentOpenRequestStore.set(99);
         render(TournamentPanel, { props: {} });
         await vi.waitFor(() => expect(JSON.stringify(get(statusBarTextStore))).toContain('tournament.gone'));
+    });
+});
+
+const M = (/** @type {number} */ id, /** @type {string} */ a, /** @type {string} */ b) => ({
+    id,
+    player1_name: a,
+    player2_name: b,
+    match_length: 7,
+    match_date: '2026-01-15',
+    game_count: 1,
+    pr: 0,
+    mwc_loss: 0
+});
+const MATCHES = [M(7, 'Alice', 'Bob'), M(8, 'Carol', 'Dave'), M(9, 'Erin', 'Finn')];
+
+describe('TournamentPanel selection', () => {
+    beforeEach(() => {
+        vi.mocked(GetAllTournaments).mockResolvedValue(/** @type {any} */ ([{ id: 1, name: 'Blunder Cup', date: '', location: '', matchCount: 3, comment: '', pr: 0, mwc_loss: 0 }]));
+        vi.mocked(GetTournamentMatches).mockResolvedValue(/** @type {any} */ (MATCHES));
+    });
+
+    test('Ctrl+click and Shift+click select several matches', async () => {
+        const { container } = render(TournamentPanel, { props: {} });
+        const first = await screen.findByText('Bob');
+        await fireEvent.click(/** @type {Element} */ (first.closest('tr')), { ctrlKey: true });
+        await fireEvent.click(/** @type {Element} */ (screen.getByText('Finn').closest('tr')), { shiftKey: true });
+        expect(container.querySelectorAll('tbody tr.selected').length).toBe(3);
+        expect(screen.getByTestId('tournament-selection-chip').textContent).toContain('3');
+    });
+
+    test('Print the tournament opens the dialog on every match', async () => {
+        render(TournamentPanel, { props: {} });
+        await screen.findByText('Bob');
+        await fireEvent.click(screen.getByTestId('tournament-print'));
+        expect((await screen.findByTestId('match-print-selection')).textContent).toContain('3');
     });
 });

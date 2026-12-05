@@ -1,0 +1,202 @@
+/**
+ * The mounted AnalysisPanel: the challenge mask, the rollout key, the time of the played decision,
+ * and the focus it takes on mount. A match review switches to the panel only once the move's
+ * analysis has loaded, so on a slow machine the mount lands after the user pressed Space: the
+ * command line is already open and closes itself on blur, so the panel must not take its caret.
+ */
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { get } from 'svelte/store';
+import { must } from './helpers/must.js';
+
+const db = vi.hoisted(() => ({ LoadAnalysis: vi.fn(() => Promise.resolve(null)), LoadRollouts: vi.fn(() => Promise.resolve([])), SaveAnalysis: vi.fn(), SavePosition: vi.fn() }));
+vi.mock('../../wailsjs/go/database/Database.js', () => db);
+
+const roll = vi.hoisted(() => ({ toggleRollout: vi.fn() }));
+vi.mock('../services/rolloutService.js', async (orig) => ({ ...(await orig()), toggleRollout: roll.toggleRollout }));
+
+import { analysisStore } from '../stores/analysisStore.js';
+import { positionStore, emptyPosition, matchContextStore } from '../stores/positionStore.js';
+import { trainingSessionStore } from '../stores/trainingTabStore.js';
+import { analysisChallengeStore, analysisMaskStore, toggleAnalysisChallenge, revealAnalysis } from '../stores/analysisChallengeStore.js';
+import { matchMoveOf } from './helpers/fixtures.js';
+import AnalysisPanel from '../components/AnalysisPanel.svelte';
+
+/** @param {number} d1 @param {number} d2 */
+const withDice = (d1, d2) => ({ ...emptyPosition(), id: 7, dice: [d1, d2] });
+
+describe('AnalysisPanel — the challenge mask', () => {
+    beforeEach(() => {
+        positionStore.set(withDice(3, 1));
+        analysisStore.set(
+            /** @type {any} */ ({
+                checkerAnalysis: {
+                    moves: [
+                        { move: '8/5 6/5', equity: 0.1 },
+                        { move: '24/21 13/11', equity: -0.05 }
+                    ]
+                },
+                analysisType: 'CheckerMove'
+            })
+        );
+    });
+
+    afterEach(() => {
+        cleanup();
+        analysisChallengeStore.set(false);
+        trainingSessionStore.set(null);
+    });
+
+    test('off, the analysis shows', async () => {
+        const { container } = render(AnalysisPanel);
+        await tick();
+        expect(container.querySelector('.answer-mask')).toBeNull();
+        expect(container.textContent).toContain('8/5 6/5');
+    });
+
+    test('on, a grey zone covers the analysis until clicked', async () => {
+        toggleAnalysisChallenge();
+        const { container } = render(AnalysisPanel);
+        await tick();
+        const mask = /** @type {HTMLElement} */ (container.querySelector('button.answer-mask'));
+        expect(mask).not.toBeNull();
+        expect(container.textContent).not.toContain('8/5 6/5');
+        await fireEvent.click(mask);
+        expect(container.querySelector('.answer-mask')).toBeNull();
+        expect(container.textContent).toContain('8/5 6/5');
+    });
+
+    test('the mask comes back on the next position, not on a repaint of the same one', async () => {
+        toggleAnalysisChallenge();
+        const { container } = render(AnalysisPanel);
+        await tick();
+        await fireEvent.click(/** @type {HTMLElement} */ (container.querySelector('button.answer-mask')));
+        positionStore.set({ ...get(positionStore) });
+        await tick();
+        expect(container.querySelector('.answer-mask')).toBeNull();
+        positionStore.set(withDice(6, 5));
+        await tick();
+        expect(container.querySelector('button.answer-mask')).not.toBeNull();
+    });
+
+    test('a position left then come back to is masked again', async () => {
+        toggleAnalysisChallenge();
+        const { container } = render(AnalysisPanel);
+        await tick();
+        await fireEvent.click(/** @type {HTMLElement} */ (container.querySelector('button.answer-mask')));
+        const a = get(positionStore);
+        positionStore.set(withDice(6, 5));
+        await tick();
+        positionStore.set({ ...a });
+        await tick();
+        expect(container.querySelector('button.answer-mask')).not.toBeNull();
+    });
+
+    test('revealing writes nothing to the database', async () => {
+        toggleAnalysisChallenge();
+        revealAnalysis();
+        expect(get(analysisMaskStore)).toBeNull();
+        expect(db.SaveAnalysis).not.toHaveBeenCalled();
+        expect(db.SavePosition).not.toHaveBeenCalled();
+    });
+
+    test('an open training question keeps its inert mask, challenge or not', async () => {
+        trainingSessionStore.set(/** @type {any} */ ({ exercise: 'decision', question: {}, revealed: false }));
+        toggleAnalysisChallenge();
+        revealAnalysis();
+        const { container } = render(AnalysisPanel);
+        await tick();
+        expect(get(analysisMaskStore)).toBe('training');
+        expect(container.querySelector('.answer-mask.inert')).not.toBeNull();
+        expect(container.querySelector('button.answer-mask')).toBeNull();
+    });
+});
+
+// `r` is the random position everywhere; the rollout is Shift+R.
+describe('AnalysisPanel — the rollout key', () => {
+    beforeEach(() => {
+        roll.toggleRollout.mockClear();
+        positionStore.set({ ...emptyPosition(), id: 7, dice: [3, 1] });
+        analysisStore.set(/** @type {any} */ ({ checkerAnalysis: { moves: [{ move: '8/5 6/5', equity: 0.1 }] }, analysisType: 'CheckerMove' }));
+    });
+    afterEach(() => cleanup());
+
+    test('r leaves the event to the global dispatcher (random position)', async () => {
+        const { container } = render(AnalysisPanel);
+        await tick();
+        const panel = /** @type {HTMLElement} */ (container.querySelector('#analysisPanel'));
+        const ev = new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true });
+        panel.dispatchEvent(ev);
+        expect(roll.toggleRollout).not.toHaveBeenCalled();
+        expect(ev.defaultPrevented).toBe(false);
+    });
+
+    test('Shift+R starts the rollout', async () => {
+        const { container } = render(AnalysisPanel);
+        await tick();
+        const panel = /** @type {HTMLElement} */ (container.querySelector('#analysisPanel'));
+        await fireEvent.keyDown(panel, { key: 'R', shiftKey: true });
+        expect(roll.toggleRollout).toHaveBeenCalledTimes(1);
+    });
+});
+
+const ctx = (/** @type {import("./helpers/matchContext.js").MatchContext["movePositions"]} */ movePositions) => ({
+    isMatchMode: true,
+    matchID: 1,
+    movePositions,
+    currentIndex: 0,
+    player1Name: 'A',
+    player2Name: 'B'
+});
+
+describe('AnalysisPanel — the time of the played decision', () => {
+    afterEach(() => {
+        cleanup();
+        matchContextStore.set({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
+    });
+
+    test('shown discreetly in match review when recorded', async () => {
+        matchContextStore.set(ctx([matchMoveOf({ move_type: 'checker', decision_ms: 5200, cube_decision_ms: 1000, position: {} })]));
+        const { container } = render(AnalysisPanel);
+        await tick();
+        expect(must(container.querySelector('[data-testid="played-time"]')).textContent).toContain('◇ 1.0 s · 5.2 s');
+    });
+
+    test('absent, not zero, when unknown', async () => {
+        matchContextStore.set(ctx([matchMoveOf({ move_type: 'checker', position: {} })]));
+        const { container } = render(AnalysisPanel);
+        await tick();
+        expect(container.querySelector('[data-testid="played-time"]')).toBeNull();
+    });
+});
+
+const nextMacrotask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('AnalysisPanel: focus on mount', () => {
+    afterEach(() => {
+        cleanup();
+        document.body.innerHTML = '';
+        matchContextStore.set({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
+    });
+
+    test('takes the keyboard when nothing else holds it', async () => {
+        matchContextStore.set({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
+        render(AnalysisPanel, { props: { onClose: vi.fn() } });
+        await nextMacrotask();
+
+        expect(document.activeElement?.id).toBe('analysisPanel');
+    });
+
+    test('does not take the caret from the command line opened just before', async () => {
+        const commandLine = document.createElement('input');
+        commandLine.className = 'command-input';
+        document.body.appendChild(commandLine);
+        commandLine.focus();
+
+        render(AnalysisPanel, { props: { onClose: vi.fn() } });
+        await nextMacrotask();
+
+        expect(document.activeElement).toBe(commandLine);
+    });
+});

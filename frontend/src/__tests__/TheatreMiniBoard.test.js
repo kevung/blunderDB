@@ -1,5 +1,5 @@
 /**
- * TheatreMiniBoard.play.test.js — the theatre's board takes a play as the main board does
+ * The theatre's mini board follows the board orientation, and takes a play as the main board does
  * (ADR-0086): a click on a checker moves it by the first die left, a click on the dice validates
  * the finished play, a right click takes the play back. A turned board answers in model points.
  */
@@ -145,5 +145,21 @@ describe('the theatre board takes a play by the one grammar', () => {
         quizPlayStore.update((/** @type {any} */ s) => ({ ...s, steps: [], board: position.board }));
         await tick();
         expect(arrows()).toBeGreaterThan(0);
+    });
+});
+
+describe('the theatre mini board follows the board orientation', () => {
+    afterEach(() => boardOrientationStore.set('right'));
+
+    test('changing the orientation redraws the mini board', async () => {
+        const { container } = render(TheatreMiniBoard);
+        await tick();
+        const before = container.innerHTML;
+        expect(before).toContain('<svg');
+        boardOrientationStore.set('left');
+        await tick();
+        const after = container.innerHTML;
+        expect(after).toContain('<svg');
+        expect(after).not.toBe(before);
     });
 });
