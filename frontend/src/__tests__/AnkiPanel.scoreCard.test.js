@@ -12,29 +12,10 @@
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    CreateAnkiDeck: vi.fn(),
-    GetAllAnkiDecks: vi.fn(() => Promise.resolve([])),
-    UpdateAnkiDeck: vi.fn(),
-    UpdateAnkiDeckParams: vi.fn(),
-    DeleteAnkiDeck: vi.fn(),
-    SyncAnkiDeck: vi.fn(() => Promise.resolve()),
-    SyncAnkiDeckWithPositions: vi.fn(() => Promise.resolve()),
-    GetAnkiDeckStats: vi.fn(() => Promise.resolve({ newCount: 36, learningCount: 0, reviewCount: 0, totalCount: 36, dueCount: 36 })),
-    CountAnkiDeckPositions: vi.fn(() => Promise.resolve(0)),
-    ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve(/** @type {number[]} */ ([]).indexOf(id))),
-    GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
-    GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
-    ReviewAnkiCard: vi.fn(() => Promise.resolve(null)),
-    ResetAnkiDeck: vi.fn(),
-    GetAllCollections: vi.fn(() => Promise.resolve([])),
-    LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([])),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/ankiPanelHarness.js')).ankiDatabaseMock({ ids: [], stats: { newCount: 36, learningCount: 0, reviewCount: 0, totalCount: 36, dueCount: 36 }, collections: [] })
+);
 
 import AnkiPanel from '../components/AnkiPanel.svelte';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore, ankiAnswerShownStore } from '../stores/ankiStore.js';
@@ -42,6 +23,7 @@ import { analysisStore, selectedMoveStore, emptyAnalysis } from '../stores/analy
 import { positionStore, positionsStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
+import { settle } from './helpers/ankiPanelHarness.js';
 
 const DECK = { id: 1, name: 'Fiches de score', description: '', sourceType: 'scores', sourceId: 0, cardCount: 36, newCount: 36, dueCount: 36 };
 
@@ -70,10 +52,6 @@ afterEach(() => {
     databasePathStore.set('');
     ankiViewModeStore.set('list');
 });
-
-async function settle() {
-    for (let i = 0; i < 4; i++) await tick();
-}
 
 describe('a review card that is a score', () => {
     test('names the score as the question and hides the sheet behind one mask', async () => {

@@ -7,33 +7,11 @@
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
-vi.mock('../../wailsjs/go/database/Database.js', () => ({
-    CreateAnkiDeck: vi.fn(),
-    GetAllAnkiDecks: vi.fn(() => Promise.resolve([])),
-    UpdateAnkiDeck: vi.fn(),
-    UpdateAnkiDeckParams: vi.fn(() => Promise.resolve()),
-    DeleteAnkiDeck: vi.fn(),
-    SyncAnkiDeck: vi.fn(() => Promise.resolve()),
-    SyncAnkiDeckWithPositions: vi.fn(() => Promise.resolve()),
-    GetAnkiDeckStats: vi.fn(() => Promise.resolve({ newCount: 5, learningCount: 0, reviewCount: 0, totalCount: 5, dueCount: 4 })),
-    CountAnkiDeckPositions: vi.fn(() => Promise.resolve(2)),
-    ListAnkiDeckPositionIDs: vi.fn((/** @type {number} */ _deck, offset = 0, limit = 0) => Promise.resolve([10, 11].slice(offset, limit > 0 ? offset + limit : undefined))),
-    IndexOfAnkiDeckPosition: vi.fn((/** @type {number} */ _deck, /** @type {number} */ id) => Promise.resolve([10, 11].indexOf(id))),
-    GetNextAnkiCard: vi.fn(() => Promise.resolve(null)),
-    GetRandomAnkiCard: vi.fn(() => Promise.resolve(null)),
-    ReviewAnkiCard: vi.fn(() => Promise.resolve(null)),
-    UndoAnkiReview: vi.fn(() => Promise.resolve(null)),
-    GetLinkedAnkiCard: vi.fn(() => Promise.resolve(null)),
-    ResetAnkiDeck: vi.fn(),
-    GetAnkiDeckRetention: vi.fn(() => Promise.resolve({ sampleSize: 0, observedRetention: 0, targetRetention: 0.9 })),
-    GetAllCollections: vi.fn(() => Promise.resolve([])),
-    LoadPositionIDsByFilters: vi.fn(() => Promise.resolve([])),
-    LoadCommandHistory: vi.fn(() => Promise.resolve([])),
-    SaveCommand: vi.fn(() => Promise.resolve())
-}));
+vi.mock('../../wailsjs/go/database/Database.js', async () =>
+    (await import('./helpers/ankiPanelHarness.js')).ankiDatabaseMock({ ids: [10, 11], stats: { newCount: 5, learningCount: 0, reviewCount: 0, totalCount: 5, dueCount: 4 }, collections: [] })
+);
 vi.mock('../services/positionService.js', () => ({ showPosition: vi.fn(() => Promise.resolve()) }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
@@ -44,6 +22,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarTextStore } from '../stores/uiStore.js';
 import { libraryReplaced } from '../stores/groupActivityStore.js';
 import { domain } from '../../wailsjs/go/models.js';
+import { settle } from './helpers/ankiPanelHarness.js';
 
 const POSITION = { id: 10, dice: [6, 1], cube: { value: 0, owner: -1 }, score: [-1, -1], player_on_roll: 0 };
 const CARD = (id) => domain.AnkiReviewCard.createFrom({ card: { id, state: 0 }, position: { ...POSITION, id: 10 + id } });
@@ -80,10 +59,6 @@ afterEach(() => {
     selectedAnkiDeckStore.set(null);
     ankiReviewCardStore.set(null);
 });
-
-async function settle() {
-    for (let i = 0; i < 5; i++) await tick();
-}
 
 async function reviewing() {
     const deck = deckWith(null);

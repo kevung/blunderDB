@@ -43,6 +43,8 @@ import {
     resumedSessionCount,
     canStudy,
     canCram,
+    sessionLimitOf,
+    sessionLimitReached,
     resolveSearchDeckIds,
     syncDeckCards,
     syncAllDecksAndReload,
@@ -295,5 +297,61 @@ describe('sessions', () => {
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(5, 11);
         expect(db.ReviewAnkiCard).not.toHaveBeenCalled();
         expect(reviewed(next).card.id).toBe(3);
+    });
+});
+
+// How many cards one sitting serves (ADR-0026 rules 2 and 3): "no limit" and "a limit of zero"
+// are different states; collapsing them is the Anki trap where 0 quietly means "none".
+const limitedDeck = (/** @type {number | null | undefined} */ sessionLimit) => ({ id: 1, sessionLimit });
+
+describe('sessionLimitOf', () => {
+    test('null and undefined are no limit', () => {
+        expect(sessionLimitOf(limitedDeck(null))).toBeNull();
+        expect(sessionLimitOf(limitedDeck(undefined))).toBeNull();
+        expect(sessionLimitOf(undefined)).toBeNull();
+    });
+
+    test('zero is a limit, not the absence of one', () => {
+        expect(sessionLimitOf(limitedDeck(0))).toBe(0);
+    });
+
+    test('a number is that number', () => {
+        expect(sessionLimitOf(limitedDeck(20))).toBe(20);
+    });
+});
+
+describe('sessionLimitReached', () => {
+    test('a deck without a limit never reaches one', () => {
+        expect(sessionLimitReached(limitedDeck(null), 0)).toBe(false);
+        expect(sessionLimitReached(limitedDeck(null), 9999)).toBe(false);
+    });
+
+    test('a limit of zero is reached before the first card', () => {
+        expect(sessionLimitReached(limitedDeck(0), 0)).toBe(true);
+    });
+
+    test('the limit bites once the count catches up with it', () => {
+        expect(sessionLimitReached(limitedDeck(3), 2)).toBe(false);
+        expect(sessionLimitReached(limitedDeck(3), 3)).toBe(true);
+        expect(sessionLimitReached(limitedDeck(3), 4)).toBe(true);
+    });
+
+    test('cram is never bounded: free drill schedules nothing, so nothing needs pacing', () => {
+        expect(sessionLimitReached(limitedDeck(0), 0, { cram: true })).toBe(false);
+        expect(sessionLimitReached(limitedDeck(3), 10, { cram: true })).toBe(false);
+    });
+});
+
+describe('canStudy and the session limit', () => {
+    const stats = (/** @type {number} */ dueCount) => ({ dueCount, totalCount: 10 });
+
+    test('a deck limited to zero cannot be studied even with cards due', () => {
+        // Otherwise the button stays active, the click does nothing, and the
+        // user discovers the setting by bumping into it.
+        expect(canStudy(stats(5), limitedDeck(0))).toBe(false);
+    });
+
+    test('a positive limit does not block starting', () => {
+        expect(canStudy(stats(5), limitedDeck(1))).toBe(true);
     });
 });

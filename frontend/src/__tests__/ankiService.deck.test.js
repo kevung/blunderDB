@@ -1,11 +1,14 @@
 /**
- * ankiService.setAside.test.js — the three gestures that take a card out of a
- * session without grading it (G.14, #242): suspend, bury, remove.
+ * The deck-side gestures of ankiService that leave the scheduler alone.
  *
+ * Suspend, bury and remove take a card out of a session without grading it.
  * What they must NOT do is tell the scheduler anything. A card set aside is
  * not a card answered, and routing them through reviewCard — the obvious
  * shortcut, since it already advances — would record a grade for a card the
  * user explicitly declined to grade.
+ *
+ * A deck fed by a living collection is resynchronised under a declared ceiling; when the
+ * ceiling cuts the query's result short the status bar says so, and stays silent otherwise.
  */
 import { partial } from './helpers/partial.js';
 import { mayResolveNull } from './helpers/nullable.js';
@@ -39,7 +42,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../utils/logger.js', () => ({ logger: { error: vi.fn(), perf: (/** @type {number} */ _n, /** @type {() => unknown} */ f) => f() } }));
 
 import * as db from '../../wailsjs/go/database/Database.js';
-import { suspendCard, buryCard, removeCard } from '../services/ankiService.js';
+import { suspendCard, buryCard, removeCard, syncDeckCards } from '../services/ankiService.js';
+import { statusBarTextStore } from '../stores/uiStore.js';
 
 /** @type {(v: import('./helpers/partial.js').DeepPartial<import('../../wailsjs/go/models').domain.AnkiReviewCard>) => import('../../wailsjs/go/models').domain.AnkiReviewCard} */
 const reviewCard = partial;
@@ -95,5 +99,30 @@ describe('setting a card aside', () => {
         await removeCard(card, deck, { cram: true });
         expect(db.GetRandomAnkiCard).toHaveBeenCalledWith(7, 100);
         expect(db.GetNextAnkiCard).not.toHaveBeenCalled();
+    });
+});
+
+const livingDeck = { id: 3, name: 'Gaffes', sourceType: 'collection', sourceCommand: '' };
+
+describe('a deck fed by a living collection', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        statusBarTextStore.set('');
+    });
+
+    test('a truncated evaluation is reported', async () => {
+        /** @type {import('vitest').Mock} */ (db.SyncAnkiDeck).mockResolvedValueOnce({ deckId: 3, source: { total: 9000, cap: 5000, truncated: true, positionIds: [] } });
+        await syncDeckCards(livingDeck);
+        expect(db.SyncAnkiDeck).toHaveBeenCalledWith(3);
+        const msg = /** @type {any} */ (get(statusBarTextStore));
+        expect(msg).toBeTruthy();
+        expect(msg.i18nKey).toBe('collection.livingCapped');
+        expect(msg.i18nParams).toMatchObject({ name: 'Gaffes', total: 9000, count: 5000 });
+    });
+
+    test('a whole evaluation says nothing', async () => {
+        /** @type {import('vitest').Mock} */ (db.SyncAnkiDeck).mockResolvedValueOnce({ deckId: 3, source: { total: 12, cap: 5000, truncated: false, positionIds: [] } });
+        await syncDeckCards(livingDeck);
+        expect(get(statusBarTextStore)).toBe('');
     });
 });

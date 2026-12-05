@@ -1,10 +1,13 @@
 /**
- * EvalPanelAddPosition.test.js — the Eval panel's « Ajouter à la base » (#399).
+ * The Eval panel's board band: « Ajouter à la base » and the two board resets (starting
+ * position, clear).
  *
  * The panel is mounted for real: a prop or a rune clash only shows at mount,
  * and a test that stubs the component would never see it. The save itself is
  * saveScratchBoard()'s, tested in scratchBoardSave.test.js; what is checked
- * here is the button — where it stands, when it is disabled and why.
+ * here is the button — where it stands, when it is disabled and why. For the resets: the board
+ * they leave, the score, cube and side to move they reset, and that the evaluation is asked again
+ * for the new position.
  */
 
 import { must } from './helpers/must.js';
@@ -92,7 +95,7 @@ afterEach(async () => {
     databasePathStore.set('');
 });
 
-describe('the Eval panel’s add-to-database button (#399)', () => {
+describe('the Eval panel’s add-to-database button', () => {
     test('ends the band, the primary action, with its label', async () => {
         const { container } = render(EvalPanel);
         await tick();
@@ -202,5 +205,55 @@ describe('the Eval panel before the engine has said anything', () => {
         await tick();
         expect(container.querySelector('[data-testid="empty-state"]')).not.toBeNull();
         expect(container.textContent).toContain('20.50');
+    });
+});
+
+const total = (/** @type {any} */ pos, /** @type {number} */ color) =>
+    pos.board.points.filter((/** @type {any} */ p) => p.color === color).reduce((/** @type {number} */ n, /** @type {any} */ p) => n + p.checkers, 0);
+
+const startBtn = (/** @type {HTMLElement} */ c) => /** @type {HTMLElement} */ (c.querySelector('[data-testid="eval-start-position"]'));
+const clearBtn = (/** @type {HTMLElement} */ c) => /** @type {HTMLElement} */ (c.querySelector('[data-testid="eval-clear-board"]'));
+
+describe('the Eval panel board resets', () => {
+    test('both sit in the band before the add button, labelled', async () => {
+        const { container } = render(EvalPanel);
+        await tick();
+        expect(startBtn(container)).toBeTruthy();
+        expect(clearBtn(container)).toBeTruthy();
+        expect(startBtn(container).getAttribute('aria-label')).toBe('Starting position');
+        expect(clearBtn(container).getAttribute('aria-label')).toBe('Clear the position');
+    });
+
+    test('starting position: 15 checkers a side, money, no dice, cube centred, player 1 on roll', async () => {
+        const pos = JSON.parse(JSON.stringify(get(positionStore)));
+        pos.score = [3, 5];
+        pos.cube = { owner: 1, value: 2 };
+        pos.player_on_roll = 1;
+        pos.dice = [4, 2];
+        positionStore.set(pos);
+        const { container } = render(EvalPanel);
+        await tick();
+
+        await fireEvent.click(startBtn(container));
+        await tick();
+        const after = get(positionStore);
+        expect(total(after, 0)).toBe(15);
+        expect(total(after, 1)).toBe(15);
+        expect(after.board.bearoff).toEqual([0, 0]);
+        expect(after.score).toEqual([-1, -1]);
+        expect(after.cube).toEqual({ owner: -1, value: 0 });
+        expect(after.player_on_roll).toBe(0);
+        expect(after.dice).toEqual([0, 0]);
+    });
+
+    test('clear: no checker left on the points, bearoff untouched by the starting position', async () => {
+        const { container } = render(EvalPanel);
+        await tick();
+        await fireEvent.click(startBtn(container));
+        await tick();
+        await fireEvent.click(clearBtn(container));
+        await tick();
+        const after = get(positionStore);
+        expect(total(after, 0) + total(after, 1)).toBe(0);
     });
 });
