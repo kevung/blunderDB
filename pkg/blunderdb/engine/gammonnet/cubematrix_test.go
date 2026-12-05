@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
@@ -140,27 +139,6 @@ func TestComputeCubeMatrix_HonoursCancellation(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "context canceled") {
 		t.Fatalf("err = %v, want a cancellation", err)
-	}
-}
-
-// Not an assertion, a measurement: the fiche budgets the 2-ply sweep and the
-// interface has to choose between running it on the gesture and running it at
-// rest. -v prints the number that decides.
-func TestComputeCubeMatrix_Cost(t *testing.T) {
-	if testing.Short() {
-		t.Skip("measurement, not a check")
-	}
-	pos := cubeMatrixPosition(t)
-
-	for _, ply := range []int{0, 2} {
-		for _, length := range CubeMatrixLengths {
-			start := time.Now()
-			m, err := ComputeCubeMatrix(context.Background(), pos, length, ply, 0, 0)
-			if err != nil {
-				t.Fatalf("%d-ply, %d points: %v", ply, length, err)
-			}
-			t.Logf("%d-ply, %d-point grid (%d cells): %v", ply, length, len(m.Cells), time.Since(start).Round(time.Millisecond))
-		}
 	}
 }
 

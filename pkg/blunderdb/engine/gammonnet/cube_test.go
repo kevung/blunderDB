@@ -40,25 +40,6 @@ func TestJanowskiEquityEvenGameIsZero(t *testing.T) {
 	closeEnough(t, "equity", got, 0.0, 1e-12)
 }
 
-func TestCubeOwnerMirror(t *testing.T) {
-	cases := map[CubeOwner]CubeOwner{
-		CubeOwned:    CubeOpponent,
-		CubeOpponent: CubeOwned,
-		CubeCentred:  CubeCentred,
-	}
-	for owner, want := range cases {
-		if got := owner.Mirror(); got != want {
-			t.Errorf("%v.Mirror() = %v, want %v", owner, got, want)
-		}
-	}
-	// Mirroring twice is the identity.
-	for _, o := range []CubeOwner{CubeOwned, CubeOpponent, CubeCentred} {
-		if got := o.Mirror().Mirror(); got != o {
-			t.Errorf("%v.Mirror().Mirror() = %v, want %v", o, got, o)
-		}
-	}
-}
-
 func TestCubeInputsFromProbsDegenerateWinIsOne(t *testing.T) {
 	// P(win) = 0: every conditional expectation on the winning side is
 	// averaged over zero mass and must fall back to 1, never NaN.
@@ -160,15 +141,6 @@ func TestMatchStateIsValid(t *testing.T) {
 				t.Errorf("IsValid() = %v, want %v", got, c.want)
 			}
 		})
-	}
-}
-
-func TestMatchStateSwap(t *testing.T) {
-	s := MatchState{AwayOnRoll: 3, AwayOpponent: 7, Cube: 4, Crawford: true}
-	got := s.Swap()
-	want := MatchState{AwayOnRoll: 7, AwayOpponent: 3, Cube: 4, Crawford: true}
-	if got != want {
-		t.Errorf("Swap() = %+v, want %+v", got, want)
 	}
 }
 

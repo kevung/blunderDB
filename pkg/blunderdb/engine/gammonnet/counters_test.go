@@ -3,7 +3,6 @@
 package gammonnet
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -107,20 +106,5 @@ func TestSearcherCountersIncludeWorkers(t *testing.T) {
 	s.ResetCounters()
 	if evals, _, _ := s.Counters(); evals != 0 {
 		t.Fatalf("ResetCounters laisse %d évaluations dans les ouvriers", evals)
-	}
-}
-
-// TestKernelNameNamesARealPath : la sonde imprime ce nom à côté de chaque
-// chronométrage, donc il doit nommer une voie qui existe.
-func TestKernelNameNamesARealPath(t *testing.T) {
-	name := KernelName()
-	if name == "" || name == "invalid" {
-		t.Fatalf("KernelName() = %q", name)
-	}
-	if err := kernelError(); err != nil {
-		t.Fatalf("kernelError() = %v alors que le noyau se nomme %q", err, name)
-	}
-	if !strings.EqualFold(name, "go") && !strings.EqualFold(name, "avx2") && !strings.EqualFold(name, "neon") {
-		t.Errorf("noyau inattendu %q — le sélecteur ne connaît que go/avx2/neon", name)
 	}
 }

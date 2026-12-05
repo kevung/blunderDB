@@ -52,5 +52,5 @@ one bit.
 ## Guard
 
 `pkg/blunderdb/engine/gammonnet/kernel_identity_test.go` (`==` on every bit against the Go
-fallback); `TestParallelSearchIsBitIdentical` (`search_test.go`); `parity_test.go`;
+fallback); `TestParallelSearchIsBitIdenticalOnePly` (`search_test.go`); `parity_test.go`;
 `TestParallelSearchFingerprint` (`parallel_test.go`).

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build measure
+
 package gammonnet
 
 import (
@@ -24,7 +26,7 @@ import (
 // and reports 0, 1 and 2 ply side by side; sampling is the same (seed 1).
 // Recipe step, not part of go test ./...:
 //
-//	BLUNDERDB_BEAROFF_FLOOR=1 go test -run TestBearoffFloorMeasure -v ./pkg/blunderdb/engine/gammonnet/
+//	BLUNDERDB_BEAROFF_FLOOR=1 go test -tags measure -run TestBearoffFloorMeasure -v ./pkg/blunderdb/engine/gammonnet/
 //
 // Measured (TS-06-06, N=4000, seed 1):
 //

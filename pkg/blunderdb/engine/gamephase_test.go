@@ -60,59 +60,26 @@ func TestClassifyGamePhase_UnPionSurLaBarreSortDeLOuverture(t *testing.T) {
 	}
 }
 
-func TestClassifyGamePhase_Course(t *testing.T) {
-	// Noir (en marche vers 1) est entièrement devant Blanc : plus de contact,
-	// mais des pions hors du jan des deux côtés.
-	p := board(t,
-		map[int]int{2: 5, 3: 5, 9: 5},
-		map[int]int{20: 5, 21: 5, 22: 5},
-		[2]int{0, 0})
-	if !p.MatchesNoContact() {
-		t.Fatal("la position de test devrait être sans contact")
-	}
-	if got := ClassifyGamePhase(p); got != domain.PhaseRace {
-		t.Fatalf("course classée %v, attendu %v", got, domain.PhaseRace)
-	}
-}
-
-func TestClassifyGamePhase_Bearoff(t *testing.T) {
-	p := board(t,
-		map[int]int{1: 5, 2: 5, 3: 5},
-		map[int]int{22: 5, 23: 5, 24: 5},
-		[2]int{0, 0})
-	if got := ClassifyGamePhase(p); got != domain.PhaseBearoff {
-		t.Fatalf("bearoff classé %v, attendu %v", got, domain.PhaseBearoff)
-	}
-
-	// Un seul pion blanc hors de son jan suffit à ramener la course.
-	p.Board.Points[24] = domain.Point{Checkers: 4, Color: domain.White}
-	p.Board.Points[18] = domain.Point{Checkers: 1, Color: domain.White}
-	if got := ClassifyGamePhase(p); got != domain.PhaseRace {
-		t.Fatalf("un pion hors du jan classé %v, attendu %v", got, domain.PhaseRace)
-	}
-}
-
-func TestClassifyGamePhase_BearoffAvecPionsSortis(t *testing.T) {
-	p := board(t,
-		map[int]int{1: 3, 2: 2},
-		map[int]int{23: 4, 24: 1},
-		[2]int{10, 10})
-	if got := ClassifyGamePhase(p); got != domain.PhaseBearoff {
-		t.Fatalf("fin de bearoff classée %v, attendu %v", got, domain.PhaseBearoff)
-	}
-}
-
-func TestClassifyGamePhase_ContactProfondNestPasUneCourse(t *testing.T) {
-	// Blanc tient encore le point 1 (l'ace-point adverse) : contact, milieu.
-	p := board(t,
-		map[int]int{2: 5, 3: 5, 4: 5},
-		map[int]int{1: 2, 20: 8, 21: 5},
-		[2]int{0, 0})
-	if p.MatchesNoContact() {
-		t.Fatal("le contact devrait subsister")
-	}
-	if got := ClassifyGamePhase(p); got != domain.PhaseMiddlegame {
-		t.Fatalf("contact profond classé %v, attendu %v", got, domain.PhaseMiddlegame)
+func TestClassifyGamePhase_Plateaux(t *testing.T) {
+	for _, tc := range []struct {
+		nom           string
+		noirs, blancs map[int]int
+		sortis        [2]int
+		phase         domain.GamePhase
+	}{
+		// Noir (en marche vers 1) est entièrement devant Blanc : plus de
+		// contact, mais des pions hors du jan des deux côtés.
+		{"course", map[int]int{2: 5, 3: 5, 9: 5}, map[int]int{20: 5, 21: 5, 22: 5}, [2]int{}, domain.PhaseRace},
+		{"bearoff", map[int]int{1: 5, 2: 5, 3: 5}, map[int]int{22: 5, 23: 5, 24: 5}, [2]int{}, domain.PhaseBearoff},
+		// Un seul pion blanc hors de son jan suffit à ramener la course.
+		{"un pion hors du jan", map[int]int{1: 5, 2: 5, 3: 5}, map[int]int{18: 1, 22: 5, 23: 5, 24: 4}, [2]int{}, domain.PhaseRace},
+		{"fin de bearoff", map[int]int{1: 3, 2: 2}, map[int]int{23: 4, 24: 1}, [2]int{10, 10}, domain.PhaseBearoff},
+		// Blanc tient encore le point 1 (l'ace-point adverse) : contact, milieu.
+		{"contact profond", map[int]int{2: 5, 3: 5, 4: 5}, map[int]int{1: 2, 20: 8, 21: 5}, [2]int{}, domain.PhaseMiddlegame},
+	} {
+		if got := ClassifyGamePhase(board(t, tc.noirs, tc.blancs, tc.sortis)); got != tc.phase {
+			t.Errorf("%s classé %v, attendu %v", tc.nom, got, tc.phase)
+		}
 	}
 }
 

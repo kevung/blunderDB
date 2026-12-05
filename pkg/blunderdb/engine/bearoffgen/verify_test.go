@@ -146,21 +146,7 @@ func TestDomain_NamesAndSizes(t *testing.T) {
 
 	// And the one-sided candidates must be priced and ordered like the
 	// two-sided ones: no zero, monotone in the width.
-	var lastSize int64
-	var lastCost time.Duration
-	for _, d := range OneSidedCandidates() {
-		if d.Size() <= lastSize {
-			t.Errorf("%s: size %d does not exceed the previous domain's %d", d, d.Size(), lastSize)
-		}
-		if d.RAMNeeded() < d.Size() {
-			t.Errorf("%s: RAM needed %d is below the table itself (%d)", d, d.RAMNeeded(), d.Size())
-		}
-		cost := d.EstimateDuration(0, 8)
-		if cost <= lastCost {
-			t.Errorf("%s: estimate %v does not exceed the previous domain's %v", d, cost, lastCost)
-		}
-		lastSize, lastCost = d.Size(), cost
-	}
+	checkGrowing(t, OneSidedCandidates())
 }
 
 // The sizes the interface shows must be the file's real size, and the cost
@@ -175,24 +161,32 @@ func TestEstimate_SizesAndCostsGrowWithTheDomain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := map[int]int64{6: fixture.Size()}
-	var prevSize int64
-	var prevCost time.Duration
 	for _, d := range Candidates() {
-		if want, ok := known[d.Checkers]; ok && d.Size() != want {
-			t.Errorf("%s: Size = %d, want %d", d, d.Size(), want)
+		if d.Checkers == 6 && d.Size() != fixture.Size() {
+			t.Errorf("%s: Size = %d, want %d", d, d.Size(), fixture.Size())
 		}
-		if d.Size() <= prevSize {
-			t.Errorf("%s: size %d does not exceed the previous domain's %d", d, d.Size(), prevSize)
+	}
+	checkGrowing(t, Candidates())
+}
+
+// checkGrowing holds a list of candidate domains to being priced and ordered:
+// no zero, size and estimate strictly growing, RAM at least the table.
+func checkGrowing(t *testing.T, domains []Domain) {
+	t.Helper()
+	var lastSize int64
+	var lastCost time.Duration
+	for _, d := range domains {
+		if d.Size() <= lastSize {
+			t.Errorf("%s: size %d does not exceed the previous domain's %d", d, d.Size(), lastSize)
 		}
 		if d.RAMNeeded() < d.Size() {
 			t.Errorf("%s: RAM needed %d is below the table itself (%d)", d, d.RAMNeeded(), d.Size())
 		}
 		cost := d.EstimateDuration(0, 8)
-		if cost <= prevCost {
-			t.Errorf("%s: estimate %v does not exceed the previous domain's %v", d, cost, prevCost)
+		if cost <= lastCost {
+			t.Errorf("%s: estimate %v does not exceed the previous domain's %v", d, cost, lastCost)
 		}
-		prevSize, prevCost = d.Size(), cost
+		lastSize, lastCost = d.Size(), cost
 	}
 }
 

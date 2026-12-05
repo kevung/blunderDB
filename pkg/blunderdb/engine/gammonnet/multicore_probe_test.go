@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build measure
+
 package gammonnet
 
 import (
@@ -16,7 +18,7 @@ import (
 // niveau par niveau, en série puis sur tous les cœurs, caches froids — le
 // pendant de bench_decision --threads de gammonNet.
 //
-//	BLUNDERDB_PROBE=1 BLUNDERDB_PROBE_N=12 go test -run TestProbeMulticoreLevels -v ./pkg/blunderdb/engine/gammonnet/
+//	BLUNDERDB_PROBE=1 BLUNDERDB_PROBE_N=12 go test -tags measure -run TestProbeMulticoreLevels -v ./pkg/blunderdb/engine/gammonnet/
 func TestProbeMulticoreLevels(t *testing.T) {
 	if os.Getenv("BLUNDERDB_PROBE") == "" {
 		t.Skip("set BLUNDERDB_PROBE to measure; this test asserts nothing")
@@ -67,7 +69,7 @@ func TestProbeMulticoreLevels(t *testing.T) {
 // (l'analyse d'un match de quelques positions) : une goroutine par position,
 // chercheurs sériels puis sur le budget du processus (HoldCore).
 //
-//	BLUNDERDB_PROBE=1 BLUNDERDB_PROBE_N=5 go test -run TestProbeShortBatch -v ./pkg/blunderdb/engine/gammonnet/
+//	BLUNDERDB_PROBE=1 BLUNDERDB_PROBE_N=5 go test -tags measure -run TestProbeShortBatch -v ./pkg/blunderdb/engine/gammonnet/
 func TestProbeShortBatch(t *testing.T) {
 	if os.Getenv("BLUNDERDB_PROBE") == "" {
 		t.Skip("set BLUNDERDB_PROBE to measure; this test asserts nothing")

@@ -346,7 +346,7 @@ jobs:
   # (atomic counters cost it five times its run time, per the shard's own
   # comment) and skips its parallel/concurrent tests under -short, which
   # every push and PR passes — so on an ordinary push, nothing ever runs
-  # TestParallelSearchIsBitIdentical or TestConcurrentSearchesAgree under the
+  # TestParallelSearchFingerprint or TestSharedBudgetSearchesAgree under the
   # race detector at all (the search gold file runs at push time only in
   # `parity-amd64-v3` below, without -race). This job is deliberately
   # narrow — only tests whose name matches Parallel/Concurrent/Batch, no

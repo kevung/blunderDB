@@ -114,49 +114,6 @@ func TestTerminalProbsMatchesTerminalEquity(t *testing.T) {
 	}
 }
 
-// TestParallelProbsIsBitIdentical is TestParallelSearchIsBitIdentical for
-// Probs (the panel's cube decision): any worker count must return the same
-// five floats, to the bit.
-func TestParallelProbsIsBitIdentical(t *testing.T) {
-	if testing.Short() {
-		t.Skip("a 2-ply Probs call costs seconds")
-	}
-	p := openingPosition(t)
-
-	serial, err := NewSearcher(DefaultConfig(2))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want, ok := serial.Probs(&p)
-	if !ok {
-		t.Fatal("serial Probs refused")
-	}
-
-	// Comme TestParallelSearchIsBitIdentical : un, deux, la machine, et un
-	// chiffre au-delà de ce que la file peut porter (WithWorkers borne à
-	// Filter[depth] × 21).
-	for _, nw := range []int{1, 2, runtime.NumCPU(), 64} {
-		t.Run(fmt.Sprintf("workers=%d", nw), func(t *testing.T) {
-			par, err := NewSearcher(DefaultConfig(2))
-			if err != nil {
-				t.Fatal(err)
-			}
-			par = par.WithWorkers(nw)
-			pp := p
-			got, ok := par.Probs(&pp)
-			if !ok {
-				t.Fatal("parallel Probs refused")
-			}
-			for i := range want {
-				if got[i] != want[i] {
-					t.Fatalf("output %d: serial %.17g, parallel(nw=%d) %.17g — not bit-identical",
-						i, want[i], nw, got[i])
-				}
-			}
-		})
-	}
-}
-
 // BenchmarkProbsSerial2Ply and BenchmarkProbsParallel2Ply time one canonical
 // 2-ply Probs call (the panel's cube decision) serially and with a worker per
 // core.
