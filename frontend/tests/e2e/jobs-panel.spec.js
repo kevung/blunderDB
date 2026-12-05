@@ -2,7 +2,8 @@
  * jobs-panel.spec.js
  *
  * Le panneau Calculs garde son en-tête en place et défile par une seule zone, sans
- * défilement horizontal, qu'il soit large (une ligne par tâche) ou étroit (deux lignes).
+ * défilement horizontal, qu'il soit large (une ligne par tâche, colonnes alignées d'un groupe
+ * à l'autre) ou étroit (deux lignes).
  */
 
 import { test, expect } from '@playwright/test';
@@ -45,5 +46,14 @@ for (const [width, height] of [
         });
         expect(outside).toBe(0);
         await expect(page.getByTestId('jobs-head')).toBeInViewport();
+
+        if (width >= 1024) {
+            const columns = await page.evaluate(() =>
+                ['job-library', 'job-count'].map(
+                    (id) => new Set([...document.querySelectorAll(`[data-testid="${id}"]`)].map((e) => Math.round(e.getBoundingClientRect()[id === 'job-count' ? 'right' : 'left']))).size
+                )
+            );
+            expect(columns).toEqual([1, 1]);
+        }
     });
 }

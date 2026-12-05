@@ -202,6 +202,26 @@
         scrollbar-gutter: stable;
         margin: 0 calc(-1 * var(--space-2));
         padding: 0 var(--space-2);
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto 8em auto auto;
+        align-content: start;
+        column-gap: var(--space-3);
+    }
+    /* One grid for the three groups: sections, lists and rows pass its columns down, so a
+       column sits at the same place in every group. */
+    .scroll > * {
+        grid-column: 1 / -1;
+    }
+    section {
+        display: grid;
+        grid-template-columns: subgrid;
+    }
+    section > * {
+        grid-column: 1 / -1;
+    }
+    .narrow,
+    .narrow section {
+        display: block;
     }
     .yielded {
         display: block;
@@ -244,15 +264,14 @@
     .kind {
         color: var(--color-text-muted);
     }
-    /* Wide: one grid per group, its rows aligned on shared columns (subgrid). Narrow: each
+    /* Wide: rows aligned on the panel's shared columns (subgrid). Narrow: each
        row on two lines, what the task is above, where it stands and what to do below. */
     .list {
         list-style: none;
         margin: 0;
         padding: 0;
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto 8em auto auto;
-        column-gap: var(--space-3);
+        grid-template-columns: subgrid;
     }
     .row {
         grid-column: 1 / -1;
