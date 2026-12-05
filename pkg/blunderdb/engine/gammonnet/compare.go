@@ -100,6 +100,9 @@ func CompareOne(pos *domain.Position, stored *domain.PositionAnalysis, id int64,
 	}
 	result, err := EvaluatePositionWith(searcher, *pos, ply, pruneK, candidates)
 	if err != nil {
+		if IsCanceled(err) {
+			return ComparisonSample{canceled: true}
+		}
 		if errors.Is(err, ErrNotEvaluable) {
 			return ComparisonSample{outcome: GNRefused}
 		}
@@ -273,11 +276,16 @@ const (
 // ComparisonSample is one compared decision, produced by CompareOne and
 // folded by Aggregate; its fields are this file's affair.
 type ComparisonSample struct {
-	outcome int
-	dis     ComparisonDisagreement
-	same    bool
-	cube    bool
+	outcome  int
+	dis      ComparisonDisagreement
+	same     bool
+	cube     bool
+	canceled bool
 }
+
+// Canceled reports a sample whose search was stopped through its searcher's
+// bound context: it answers nothing and belongs in no count, not even Failed.
+func (s ComparisonSample) Canceled() bool { return s.canceled }
 
 // Outcome codes for a comparison sample, mirroring the analysis batch's
 // split: a legitimately declined position is REFUSED, not failed.

@@ -56,6 +56,11 @@ func (d *Database) CountPositionsWithForeignAnalysis() (int, error) {
 // limit caps how many positions are looked at (0 = all): a comparison is a
 // sample question. Same parallelism and cancellation contract as the analysis
 // batch; a cancelled run reports what it compared.
+// compareTokenTaken, when set by a test, runs once a comparison worker holds
+// the token for its i-th position and before it searches: the instant a
+// claim must land to catch the search itself.
+var compareTokenTaken func(i int64)
+
 func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candidates, jobs, limit int, onProgress func(done, total int)) (gammonnet.AnalysisComparison, error) {
 	ids, err := d.positionIDsWithForeignAnalysis()
 	if err != nil {
@@ -98,10 +103,15 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 	for w := 0; w < jobs; w++ {
 		go func() {
 			defer wg.Done()
-			searcher, err := gammonnet.NewBatchSearcher(ply, pruneK)
+			// A comparison is background work like the analysis batch: its
+			// searcher parks behind a visible computation's claim and its
+			// positions take background tokens, so the claim gets its cores
+			// and the parked batch resumes without waiting for a comparison.
+			searcher, unbind, err := newYieldingBatchSearcher(ctx, ply, pruneK)
 			if err != nil {
 				slog.Warn("gammonnet comparison: building the shared searcher failed; this worker falls back to one per position", "error", err)
-				searcher = nil
+			} else {
+				defer unbind()
 			}
 			for {
 				if ctx.Err() != nil {
@@ -112,9 +122,25 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 					return
 				}
 				id := ids[i]
-				release := gammonnet.HoldCore()
-				sample := gammonnet.CompareOne(positionsByID[id], storedByID[id], id, searcher, ply, pruneK, candidates)
+				release, err := gammonnet.ProcessCores().HoldBackground(ctx)
+				if err != nil {
+					return
+				}
+				if compareTokenTaken != nil {
+					compareTokenTaken(i)
+				}
+				own, ownUnbind := searcher, func() {}
+				if own == nil {
+					if s, u, err := newYieldingBatchSearcher(ctx, ply, pruneK); err == nil {
+						own, ownUnbind = s, u
+					}
+				}
+				sample := gammonnet.CompareOne(positionsByID[id], storedByID[id], id, own, ply, pruneK, candidates)
+				ownUnbind()
 				release()
+				if sample.Canceled() {
+					return
+				}
 				results <- sample
 			}
 		}()
