@@ -40,18 +40,6 @@ func savePos(t *testing.T, s *pg.Storage, decision int) int64 {
 
 // --- helpers --------------------------------------------------------------
 
-func collect[T any](t *testing.T, seq func(func(*T, error) bool)) []T {
-	t.Helper()
-	var out []T
-	for v, err := range seq {
-		if err != nil {
-			t.Fatalf("iterate: %v", err)
-		}
-		out = append(out, *v)
-	}
-	return out
-}
-
 func rawConn(t *testing.T, dsn string) *pgx.Conn {
 	t.Helper()
 	conn, err := pgx.Connect(context.Background(), dsn)

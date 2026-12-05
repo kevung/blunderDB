@@ -934,6 +934,15 @@ jobs:
         run: golangci-lint run --build-tags postgres ./...
         shell: bash
 
+      # The measurement tools sit behind the `measure` tag (alone, or with
+      # `postgres`) and no test job builds them, so a signature change would
+      # break them unseen until someone ran them by hand.
+      - name: go vet (measure build tags)
+        run: |
+          go vet -tags measure ./...
+          go vet -tags 'postgres measure' ./...
+        shell: bash
+
       # `filelock_windows.go` and `diskspace_windows.go` (storage/sqlite,
       # database) never build on this Linux runner's default GOOS, so `go
       # vet` above them never ran (E.1, #217) — cross-compiled vet catches

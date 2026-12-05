@@ -64,3 +64,37 @@ func testSearchFilterPastTheColumn(t *testing.T, s storage.Storage) {
 		})
 	}
 }
+
+// A position whose armies have passed each other is the only one the
+// no-contact filter keeps; the starting position, full of contact, is left out.
+func testSearchNoContactFilter(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	contact := domain.InitializePosition()
+	if _, err := s.Positions().Save(ctx, "", &contact); err != nil {
+		t.Fatalf("Save contact position: %v", err)
+	}
+	var race domain.Position
+	race.Board.Points[3] = domain.Point{Checkers: 2, Color: domain.Black}
+	race.Board.Points[20] = domain.Point{Checkers: 2, Color: domain.White}
+	race.Board.Bearoff = [2]int{13, 13}
+	raceID, err := s.Positions().Save(ctx, "", &race)
+	if err != nil {
+		t.Fatalf("Save race position: %v", err)
+	}
+
+	f := domain.SearchFilters{NoContactFilter: true}
+	n, err := s.Search().Count(ctx, "", f)
+	if err != nil {
+		t.Fatalf("Count: %v", err)
+	}
+	if n != 1 {
+		t.Errorf("Count = %d, want 1", n)
+	}
+	ids, err := s.Search().FindIDs(ctx, "", f, storage.ListOpts{Limit: 10})
+	if err != nil {
+		t.Fatalf("FindIDs: %v", err)
+	}
+	if len(ids) != 1 || ids[0] != raceID {
+		t.Errorf("FindIDs = %v, want [%d]", ids, raceID)
+	}
+}

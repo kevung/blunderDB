@@ -353,6 +353,7 @@ func resumesAfterCancel(t *testing.T, swap bool) {
 		t.Fatal(err)
 	}
 	want := libraryContent(t, ref)
+	requireCodedActionColumns(t, ref)
 
 	// The table passes are cut on their second batch; the backfills, one
 	// batch on this library, on their first; the swap on its first DROP.
@@ -409,6 +410,36 @@ func resumesAfterCancel(t *testing.T, swap bool) {
 				t.Errorf("%d cells, the uncut open %d", len(got), len(want))
 			}
 		})
+	}
+}
+
+// requireCodedActionColumns checks the uncut open ended with the two action
+// columns declared INTEGER and holding no text value, whatever label the
+// 2.30 library carried (unknown, free text, a number written as text).
+func requireCodedActionColumns(t *testing.T, path string) {
+	t.Helper()
+	db, err := sql.Open("sqlite", sqlite.DSN(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, c := range []struct{ table, column string }{
+		{"analysis", "best_cube_action"}, {"move", "cube_action"},
+	} {
+		var decl string
+		if err := db.QueryRow(`SELECT type FROM pragma_table_info('`+c.table+`') WHERE name = ?`, c.column).Scan(&decl); err != nil {
+			t.Fatalf("%s.%s declaration: %v", c.table, c.column, err)
+		}
+		if !strings.EqualFold(decl, "INTEGER") {
+			t.Errorf("%s.%s declared %s, want INTEGER", c.table, c.column, decl)
+		}
+		var texts int
+		if err := db.QueryRow(`SELECT COUNT(*) FROM ` + c.table + ` WHERE typeof(` + c.column + `) = 'text'`).Scan(&texts); err != nil {
+			t.Fatal(err)
+		}
+		if texts != 0 {
+			t.Errorf("%s.%s holds %d text values after the open", c.table, c.column, texts)
+		}
 	}
 }
 
