@@ -21,6 +21,40 @@ export function normalizeTabId(id) {
 }
 
 /**
+ * L'ordre par défaut livré avant le déplacement de Référence et d'Autres bases : un ordre
+ * enregistré qui n'en est qu'un extrait, dans le même ordre, n'est pas un choix de
+ * l'utilisateur mais l'écho d'un défaut qu'il n'a jamais touché.
+ */
+const SUPERSEDED_DEFAULT_ORDER = Object.freeze([
+    'matches',
+    'tournaments',
+    'collections',
+    'search',
+    'analysis',
+    'comments',
+    'eval',
+    'training',
+    'anki',
+    'duel',
+    'elsewhere',
+    'stats',
+    'transcription',
+    'reference',
+    'metadata'
+]);
+
+/** @param {string[]} ids */
+function echoesSupersededDefault(ids) {
+    let at = -1;
+    for (const id of ids) {
+        const next = SUPERSEDED_DEFAULT_ORDER.indexOf(id, at + 1);
+        if (next === -1) return false;
+        at = next;
+    }
+    return ids.includes('elsewhere');
+}
+
+/**
  * @template {{id: string}} T
  * @param {readonly T[]} defaults la liste canonique, dans son ordre de conception
  * @param {unknown} order les identifiants enregistrés, dans l'ordre choisi
@@ -28,6 +62,7 @@ export function normalizeTabId(id) {
  */
 export function applyTabOrder(defaults, order) {
     if (!Array.isArray(order) || order.length === 0) return [...defaults];
+    if (echoesSupersededDefault(order.map(normalizeTabId))) return [...defaults];
     const byId = new Map(defaults.map((tab) => [tab.id, tab]));
     /** @type {T[]} */
     const ordered = [];

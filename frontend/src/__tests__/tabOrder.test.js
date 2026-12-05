@@ -54,6 +54,18 @@ describe('normalizeTabId', () => {
     });
 });
 
+describe("ordre enregistré écho de l'ancien défaut", () => {
+    const OLD = ['matches', 'eval', 'duel', 'elsewhere', 'stats', 'transcription', 'reference', 'metadata'];
+    const NEW = [{ id: 'matches' }, { id: 'eval' }, { id: 'duel' }, { id: 'stats' }, { id: 'transcription' }, { id: 'elsewhere' }, { id: 'metadata' }, { id: 'reference' }];
+    test('prend le nouvel ordre par défaut', () => {
+        expect(applyTabOrder(NEW, OLD).map((t) => t.id)).toEqual(NEW.map((t) => t.id));
+    });
+    test('un ordre réellement choisi est gardé', () => {
+        const mine = ['stats', 'matches', 'eval', 'duel', 'elsewhere', 'transcription', 'reference', 'metadata'];
+        expect(applyTabOrder(NEW, mine).map((t) => t.id)[0]).toBe('stats');
+    });
+});
+
 describe('ordre par défaut du catalogue', () => {
     test('Référence entre Eval et Entraînement, Autres bases entre Transcription et Métadonnées', async () => {
         const { TABS } = await import('../services/tabCatalog.js');
