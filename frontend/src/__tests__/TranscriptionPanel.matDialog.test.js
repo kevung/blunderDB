@@ -1,12 +1,12 @@
 /**
- * TranscriptionPanel.copyMat.test.js — la copie du texte .mat dans le
- * presse-papiers : un refus du webview est annoncé dans la barre d'état, il ne
- * remonte pas en promesse rejetée non gérée.
+ * Le dialogue du texte .mat : un refus du presse-papiers est annoncé dans la barre d'état, il ne
+ * remonte pas en promesse rejetée non gérée ; un brouillon rechargé dialogue ouvert y laisse le focus.
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
+import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     TranscriptionCandidates: vi.fn(),
@@ -23,6 +23,7 @@ vi.mock('../services/clipboardService.js', () => ({
     writeTextToClipboard: vi.fn()
 }));
 
+import { writeTextToClipboard } from '../services/clipboardService.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import { transcriptionListStore, transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -62,15 +63,28 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** Ouvre le dialogue .mat d'un brouillon : il vit dans le menu ⋯ de la barre. */
+async function openMatDialog() {
+    transcriptionStore.set({ id: 1, annotated });
+    render(TranscriptionPanel);
+    await tick();
+    await fireEvent.click(/** @type {HTMLElement} */ (document.querySelector('[data-testid="transcription-more-button"]')));
+    await fireEvent.click(/** @type {HTMLElement} */ (buttonNamed('.mat text')));
+    await tick();
+}
+
 describe('Dialogue du texte .mat', () => {
+    test('un presse-papiers refusé est annoncé dans la barre d’état', async () => {
+        /** @type {any} */ (writeTextToClipboard).mockRejectedValue(new Error('NotAllowedError'));
+        await openMatDialog();
+        await fireEvent.click(/** @type {HTMLElement} */ (document.querySelector('.mat-body button')));
+        await vi.waitFor(() => expect(writeTextToClipboard).toHaveBeenCalledTimes(1));
+        await vi.waitFor(() => expect(get(statusBarTextStore)).not.toBe(''));
+        expect(document.querySelector('.mat-body button')?.textContent?.trim()).not.toBe('Copied');
+    });
+
     test('un brouillon rechargé dialogue ouvert laisse le focus dans le dialogue', async () => {
-        transcriptionStore.set({ id: 1, annotated });
-        render(TranscriptionPanel);
-        await tick();
-        // .mat text and the export live in the bar's ⋯ menu.
-        await fireEvent.click(/** @type {HTMLElement} */ (document.querySelector('[data-testid="transcription-more-button"]')));
-        await fireEvent.click(/** @type {HTMLElement} */ (buttonNamed('.mat text')));
-        await tick();
+        await openMatDialog();
         const overlay = /** @type {HTMLElement} */ (document.querySelector('.modal-overlay'));
         expect(overlay.contains(document.activeElement)).toBe(true);
 

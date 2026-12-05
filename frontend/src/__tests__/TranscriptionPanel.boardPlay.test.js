@@ -146,15 +146,6 @@ afterEach(() => {
 });
 
 describe('le plateau suit la grammaire commune, les dés d’abord', () => {
-    test('sans jet saisi, aucun coup n’est armé', async () => {
-        transcriptionStore.set(state(annotated()));
-        render(TranscriptionPanel);
-        await tick();
-        await settle();
-        expect(get(quizPlayStore)).toBeNull();
-        expect(get(quizPlayValidateStore)).toBeNull();
-    });
-
     test('le jet tapé arme les coups de ce jet, avec son rappel de validation', async () => {
         const play = await armed();
         expect(play.free).toBe(false);

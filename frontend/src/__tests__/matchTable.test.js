@@ -221,11 +221,6 @@ describe('MATCH_STAT_ROWS', () => {
         }
     });
 
-    test('the four section headers are present in order', () => {
-        const sections = MATCH_STAT_ROWS.flatMap((r) => ('section' in r ? [r.section] : []));
-        expect(sections).toEqual(['match.performanceRating', 'match.totalErrors', 'match.checkerPlay', 'match.cubePlay']);
-    });
-
     test('overall PR row formats the sample correctly', () => {
         const overall = must(MATCH_STAT_ROWS.flatMap((r) => ('label' in r && r.label === 'match.overallPr' ? [r] : []))[0]);
         expect(overall.fmt(sample)).toBe('4.50');

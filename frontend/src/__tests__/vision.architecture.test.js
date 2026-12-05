@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-// Z-vision reads pixels and knows nothing of Svelte; the panel knows nothing of pixels. The two
-// meet only through the event contract of vision/contract.js (ADR-0108).
 const ROOT = join(__dirname, '..', 'vision');
 
 /** @param {string} dir @returns {string[]} */
@@ -14,8 +12,17 @@ function files(dir) {
     });
 }
 
-describe('frontend/src/vision imports no Svelte', () => {
-    it('has no svelte import nor .svelte file', () => {
+describe('vision architecture (ADR-0108)', () => {
+    // Vision runs in plain JS in the webview: no inference runtime enters the bundle.
+    it('package.json names none of onnxruntime-web, @tensorflow/*, opencv*', () => {
+        const pkg = JSON.parse(readFileSync(join(__dirname, '..', '..', 'package.json'), 'utf8'));
+        const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies, ...pkg.peerDependencies });
+        expect(names.filter((n) => n === 'onnxruntime-web' || n.startsWith('@tensorflow/') || /^(@[^/]+\/)?opencv/i.test(n))).toEqual([]);
+    });
+
+    // Vision reads pixels and knows nothing of Svelte; the panel knows nothing of pixels. The two
+    // meet only through the event contract of vision/contract.js.
+    it('src/vision has no svelte import nor .svelte file', () => {
         const all = files(ROOT);
         expect(all.length).toBeGreaterThan(0);
         const offenders = all.filter((p) => {

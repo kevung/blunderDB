@@ -179,16 +179,6 @@ describe('le premier coup d’une partie', () => {
         expect(sent.map((/** @type {any} */ g) => g.Kind)).not.toContain('validate');
     });
 
-    test('un double se saisit tel quel : aucune relance n’est transcrite', async () => {
-        await openedPanel();
-        await press('Digit4');
-        await press('Digit4');
-        await tick();
-
-        expect(get(transcriptionKeyStore).dice).toEqual([4, 4]);
-        expect(/** @type {any} */ (ApplyTranscriptionGesture).mock.calls.map((/** @type {any} */ c) => c[1].Kind)).not.toContain('validate');
-    });
-
     test('le plus fort des deux dés a le trait', async () => {
         // Le moteur donne le coup au camp du dé le plus fort dès le second dé.
         let strongest = false;

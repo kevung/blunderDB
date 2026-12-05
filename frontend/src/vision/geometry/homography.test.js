@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { computeHomography, applyHomography, invertHomography } from './homography.js';
+import { calibrateBoard } from './calibration.js';
+import { CALIBRATION_CORNERS } from './boardModel.js';
 import { lcg } from './synthetic.fixture.js';
 
 /** @type {import('./homography.js').Point[]} */
@@ -179,4 +181,42 @@ describe('computeHomography', () => {
             expect(computeHomography(dst, SQUARE)).toEqual({ ok: false, reason });
         });
     }
+});
+
+describe('calibrateBoard', () => {
+    it('calibrates a board from four convex clicks and maps the corners onto them', () => {
+        /** @type {[number, number][]} */
+        const clicks = [
+            [262, 160],
+            [52, 166],
+            [88, 28],
+            [236, 24]
+        ];
+        const cal = calibrateBoard(clicks);
+        if (!cal.ok) throw new Error(cal.reason);
+        CALIBRATION_CORNERS.forEach((c, i) => {
+            const [x, y] = applyHomography(cal.modelToImage, c);
+            expect(x).toBeCloseTo(clicks[i][0], 9);
+            expect(y).toBeCloseTo(clicks[i][1], 9);
+        });
+    });
+
+    it('refuses a non-convex quadrilateral of clicks', () => {
+        /** @type {[number, number][]} */
+        const dart = [
+            [10, 10],
+            [100, 10],
+            [40, 30],
+            [10, 80]
+        ];
+        /** @type {[number, number][]} */
+        const bowTie = [
+            [10, 10],
+            [95, 80],
+            [100, 12],
+            [8, 75]
+        ];
+        expect(calibrateBoard(dart)).toEqual({ ok: false, reason: 'non-convex' });
+        expect(calibrateBoard(bowTie)).toEqual({ ok: false, reason: 'non-convex' });
+    });
 });

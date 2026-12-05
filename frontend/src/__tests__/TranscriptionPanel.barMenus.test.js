@@ -250,16 +250,6 @@ describe('the ⋯ menu', () => {
         expect(moreMenu()).toBeNull();
         expect(document.activeElement).toBe(panel());
     });
-
-    test('.mat text opens the dialog', async () => {
-        await openedPanel();
-        await fireEvent.click(moreButton());
-        await settle();
-        await fireEvent.click(item(moreMenu(), /\.mat text/));
-        await settle();
-        expect(moreMenu()).toBeNull();
-        expect(document.querySelector('.mat-text')).not.toBeNull();
-    });
 });
 
 describe('the Metadata button', () => {

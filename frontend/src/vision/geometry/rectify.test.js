@@ -19,10 +19,6 @@ describe('rectifyZone', () => {
     if (!calibration.ok) throw new Error(calibration.reason);
     const cal = calibration;
 
-    it('calibrates from the four clicks', () => {
-        expect(cal.ok).toBe(true);
-    });
-
     it('reads each zone back with its own shade through an oblique, mirrored view', () => {
         /** @param {{ x0: number, x1: number, y0: number, y1: number }} r */
         const shrink = (r) => ({ x0: r.x0 + 0.2, x1: r.x1 - 0.2, y0: r.y0 + 0.2, y1: r.y1 - 0.2 });

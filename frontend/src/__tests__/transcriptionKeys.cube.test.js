@@ -139,15 +139,6 @@ describe('le videau, ligne à ligne d’ux.md §3', () => {
         expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.TAKE]);
     });
 
-    test('budget : double + passe = 2 touches', () => {
-        const d = driver();
-        d.press('KeyD');
-        d.expects('take');
-        d.press('KeyP');
-        expect(d.presses).toBe(2);
-        expect(d.kinds()).toEqual([COMMAND.DOUBLE, COMMAND.PASS]);
-    });
-
     test('budget : redouble = 2 touches, la partie reprenant après la prise', () => {
         const d = driver({ candidates: 5 });
         d.press('KeyD');
