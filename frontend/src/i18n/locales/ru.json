@@ -3964,6 +3964,7 @@
         "moveUp": "Вверх",
         "moveDown": "Вниз",
         "remove": "Убрать",
+        "clearEnded": "Очистить",
         "pauseAll": "Всё на паузу",
         "cores": "Ядра",
         "yielded": "Уступает",

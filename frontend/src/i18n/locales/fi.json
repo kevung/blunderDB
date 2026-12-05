@@ -3964,6 +3964,7 @@
         "moveUp": "Ylös",
         "moveDown": "Alas",
         "remove": "Poista",
+        "clearEnded": "Tyhjennä",
         "pauseAll": "Pysäytä kaikki",
         "cores": "Ytimet",
         "yielded": "Väistää",

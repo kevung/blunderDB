@@ -34,7 +34,7 @@
     let {
         open = false,
         onclose = () => {},
-        // small | medium | large | wide | panel | sheet | auto
+        // small | medium | large | wide | tall | panel | sheet | auto
         size = 'medium',
         // base (1000) | raised (1100, above another modal) | top (2000, above everything)
         layer = 'base',
@@ -97,7 +97,7 @@
         onclick={handleClick}
         use:trapFocus
     >
-        <div class="modal-scroll">
+        <div class="modal-scroll" class:fill={size === 'tall'}>
             <div class="modal-box size-{size} align-{align}" bind:this={box}>
                 {#if title}
                     <h2 class="modal-title" class:compact={compactTitle} id={titleId}>{@render title()}</h2>
@@ -146,6 +146,13 @@
         box-sizing: border-box;
     }
 
+    /* A box that takes the window's height needs a definite height to take: the overlay's,
+       through percentages rather than viewport units, which WebKitGTK scales twice under
+       the --ui-scale zoom. */
+    .modal-scroll.fill {
+        height: 100%;
+    }
+
     .modal-box {
         position: relative;
         display: flex;
@@ -182,6 +189,13 @@
 
     .size-wide {
         width: min(900px, 100%);
+    }
+
+    /* A list as tall as the window: the box never grows past it, one element of the
+       content scrolls (it carries min-height: 0 and overflow-y: auto). */
+    .size-tall {
+        width: min(900px, 100%);
+        height: 100%;
     }
 
     /* A fixed frame the content fills (tabbed help): no padding, the content lays itself out. */
