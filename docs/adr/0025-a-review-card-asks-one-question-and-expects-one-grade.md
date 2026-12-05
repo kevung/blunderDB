@@ -48,4 +48,4 @@ place (its rows are the moves, best first).
 ## Guard
 
 `frontend/src/__tests__/ankiService.showCard.test.js`,
-`frontend/src/__tests__/keyboardService.ankiReveal.test.js`.
+`frontend/src/__tests__/keyboardService.test.js` (« Anki review »).
