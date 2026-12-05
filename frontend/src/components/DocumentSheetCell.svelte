@@ -130,8 +130,25 @@
     .cell:not(.board) {
         width: 96px;
     }
+    /* In the grid both halves keep the board's ratio, so every pair has the same height and the
+       grid can count the rows that fit. */
     .cell.board {
         width: 100%;
+        content-visibility: visible;
+    }
+    .cell.board > img,
+    .cell.board > .ref,
+    .cell.board .read {
+        aspect-ratio: 240 / 175;
+    }
+    .cell.board > img {
+        object-fit: contain;
+    }
+    .cell.board > .ref {
+        width: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     .cell img {
         max-width: 100%;

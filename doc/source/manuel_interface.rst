@@ -220,6 +220,9 @@ les tâches en attente et celles des tâches en cours qui le permettent ; le
 bouton devient alors *Tout reprendre*. La liste vit le temps de la session.
 ÉCHAP ferme le panneau.
 
+Le groupe *Terminés* reste replié tant qu'une tâche est en cours ou en attente ;
+son titre le déplie ou le replie, *Effacer* retire toutes les tâches terminées.
+
 En tête du panneau, « Cœurs 3 / 8 » compte les cœurs que les calculs du moteur
 occupent sur ceux de la machine. Une tâche en cours marquée *Cède* attend à son
 point de contrôle qu'un calcul plus prioritaire finisse — l'évaluation ou la

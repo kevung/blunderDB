@@ -3977,6 +3977,7 @@
         "moveUp": "Πάνω",
         "moveDown": "Κάτω",
         "remove": "Αφαίρεση",
+        "clearEnded": "Εκκαθάριση",
         "pauseAll": "Παύση όλων",
         "cores": "Πυρήνες",
         "yielded": "Υποχωρεί",
@@ -4066,6 +4067,7 @@
             "unverify": "Αναίρεση επικύρωσης",
             "editor": "Ταμπλό προς διόρθωση",
             "selected": "{n} επιλεγμένες",
+            "selectAll": "Επιλογή όλων",
             "withdraw": "Ανάκληση ετυμηγορίας",
             "reject": "Απόρριψη",
             "unreject": "Αναίρεση απόρριψης",
@@ -4138,6 +4140,7 @@
         "runPositions": "Εισαγωγή {n} θέσεων",
         "footer": "{verified} ελεγμένες από {entries} · {left} προς έλεγχο",
         "whenUnprinted": "Όταν το διάγραμμα δεν το αναγράφει:",
+        "defaultsShort": "Πλαίσιο",
         "modify": "Αλλαγή",
         "itsRight": "Σωστό",
         "ctx": {

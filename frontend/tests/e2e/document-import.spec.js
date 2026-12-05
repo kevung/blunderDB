@@ -70,6 +70,12 @@ test('trois étapes : le document se lit, se vérifie, se confirme une fois et s
     );
     await page.getByTestId('document-import-confirm').click();
     await expect(page.getByTestId('document-import-confirm')).toHaveCount(0);
+    // Confirmed, the defaults fold into a toolbar button that opens them again.
+    await expect(page.getByTestId('document-import-defaults')).toHaveCount(0);
+    await page.getByTestId('document-import-defaults-open').click();
+    await expect(page.getByTestId('document-import-modify')).toBeVisible();
+    await page.getByTestId('document-import-defaults-fold').click();
+    await expect(page.getByTestId('document-import-defaults')).toHaveCount(0);
     const confirms = await getWailsCalls(page, 'ConfirmDocumentReleve');
     expect(confirms.map((c) => c.args)).toEqual([['{"r":1}']]);
 

@@ -145,12 +145,25 @@ describe('JobsModal', () => {
         expect(mocks.ResumeJob).toHaveBeenCalledWith(2);
     });
 
-    test('monte les trois groupes avec leurs lignes', async () => {
+    test('monte les trois groupes, les terminés repliés tant que quelque chose court', async () => {
         const { findByTestId, getAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
         await findByTestId('jobs-running');
-        expect(getAllByTestId('job-row')).toHaveLength(4);
         await findByTestId('jobs-waiting');
         await findByTestId('jobs-ended');
+        expect(getAllByTestId('job-row')).toHaveLength(3);
+        const toggle = await findByTestId('jobs-ended-toggle');
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        await fireEvent.click(toggle);
+        expect(getAllByTestId('job-row')).toHaveLength(4);
+    });
+
+    test('sans rien en cours, les terminés sont ouverts et s’effacent ensemble', async () => {
+        jobsStore.set([job({ id: 4, state: 'done' }), job({ id: 5, state: 'error' })]);
+        const { findByTestId, getAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        expect((await findByTestId('jobs-ended-toggle')).getAttribute('aria-expanded')).toBe('true');
+        expect(getAllByTestId('job-row')).toHaveLength(2);
+        await fireEvent.click(await findByTestId('jobs-clear-ended'));
+        expect(mocks.RemoveJob.mock.calls.map((c) => /** @type {unknown[]} */ (c)[0])).toEqual([4, 5]);
     });
 
     test('pastille de bibliothèque et compteur fait / total', async () => {

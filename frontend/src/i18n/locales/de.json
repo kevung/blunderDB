@@ -3977,6 +3977,7 @@
         "moveUp": "Hoch",
         "moveDown": "Runter",
         "remove": "Entfernen",
+        "clearEnded": "Leeren",
         "pauseAll": "Alles anhalten",
         "cores": "Kerne",
         "yielded": "Weicht",
@@ -4066,6 +4067,7 @@
             "unverify": "Bestätigung zurücknehmen",
             "editor": "Zu korrigierendes Brett",
             "selected": "{n} ausgewählt",
+            "selectAll": "Alle auswählen",
             "withdraw": "Urteil zurücknehmen",
             "reject": "Verwerfen",
             "unreject": "Verwerfen aufheben",
@@ -4138,6 +4140,7 @@
         "runPositions": "{n} Positionen importieren",
         "footer": "{verified} von {entries} geprüft · {left} zu prüfen",
         "whenUnprinted": "Wenn das Diagramm es nicht angibt:",
+        "defaultsShort": "Kontext",
         "modify": "Ändern",
         "itsRight": "Stimmt",
         "ctx": {

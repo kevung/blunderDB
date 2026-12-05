@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:10+0100\n"
+"POT-Creation-Date: 2026-12-06 00:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -2607,8 +2607,10 @@ msgid "Ctrl+A"
 msgstr "CTRL-A"
 
 #: ../../source/raccourcis.rst:1
-msgid "Sélectionner toute la liste filtrée."
-msgstr "Seleccionar toda la lista filtrada."
+msgid ""
+"Sélectionner toute la liste filtrée, comme le bouton « Tout sélectionner "
+"»."
+msgstr "Seleccionar toda la lista filtrada, como el botón «Seleccionar todo»."
 
 #: ../../source/raccourcis.rst:1
 msgid "Ctrl+Z"
@@ -2655,8 +2657,10 @@ msgid "ENTREE (grille)"
 msgstr "INTRO (cuadrícula)"
 
 #: ../../source/raccourcis.rst:1
-msgid "Valider les paires non marquées."
-msgstr "Validar los pares no marcados."
+msgid ""
+"Valider les paires non marquées et montrer celles qui suivent la dernière"
+" montrée."
+msgstr "Validar los pares no marcados y mostrar los que siguen al último mostrado."
 
 #: ../../source/raccourcis.rst:1
 msgid ""
@@ -3195,3 +3199,6 @@ msgstr "Cerrar la ayuda."
 #~ msgstr ""
 #~ "Corregir la entrada en un tablero "
 #~ "editable; INTRO escribe la corrección."
+
+#~ msgid "Valider les paires non marquées."
+#~ msgstr "Validar los pares no marcados."

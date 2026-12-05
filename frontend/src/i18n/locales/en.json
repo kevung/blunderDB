@@ -3977,6 +3977,7 @@
         "moveUp": "Up",
         "moveDown": "Down",
         "remove": "Remove",
+        "clearEnded": "Clear",
         "pauseAll": "Pause all",
         "cores": "Cores",
         "yielded": "Yielding",
@@ -4066,6 +4067,7 @@
             "unverify": "Unverify",
             "editor": "Board to correct",
             "selected": "{n} selected",
+            "selectAll": "Select all",
             "withdraw": "Withdraw verdict",
             "reject": "Reject",
             "unreject": "Undo rejection",
@@ -4138,6 +4140,7 @@
         "runPositions": "Import {n} positions",
         "footer": "{verified} verified of {entries} · {left} to verify",
         "whenUnprinted": "When the diagram does not print it:",
+        "defaultsShort": "Context",
         "modify": "Change",
         "itsRight": "That's right",
         "ctx": {

@@ -3977,6 +3977,7 @@
         "moveUp": "Monter",
         "moveDown": "Descendre",
         "remove": "Retirer",
+        "clearEnded": "Effacer",
         "pauseAll": "Tout en pause",
         "cores": "Cœurs",
         "yielded": "Cède",
@@ -4066,6 +4067,7 @@
             "unverify": "Retirer la validation",
             "editor": "Plateau à corriger",
             "selected": "{n} sélectionnées",
+            "selectAll": "Tout sélectionner",
             "withdraw": "Retirer le verdict",
             "reject": "Rejeter",
             "unreject": "Annuler le rejet",
@@ -4138,6 +4140,7 @@
         "runPositions": "Importer {n} positions",
         "footer": "{verified} vérifiées sur {entries} · {left} à vérifier",
         "whenUnprinted": "Quand le diagramme ne l'imprime pas :",
+        "defaultsShort": "Contexte",
         "modify": "Modifier",
         "itsRight": "C'est juste",
         "ctx": {

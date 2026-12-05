@@ -3977,6 +3977,7 @@
         "moveUp": "上へ",
         "moveDown": "下へ",
         "remove": "削除",
+        "clearEnded": "消去",
         "pauseAll": "すべて一時停止",
         "cores": "コア",
         "yielded": "譲り中",
@@ -4066,6 +4067,7 @@
             "unverify": "確認を取り消す",
             "editor": "修正する盤面",
             "selected": "{n} 件選択",
+            "selectAll": "すべて選択",
             "withdraw": "判定を取り消す",
             "reject": "却下",
             "unreject": "却下を取り消す",
@@ -4138,6 +4140,7 @@
         "runPositions": "{n} 局面をインポート",
         "footer": "{entries} 中 {verified} 確認済み · 未確認 {left}",
         "whenUnprinted": "図に記載がない場合：",
+        "defaultsShort": "コンテキスト",
         "modify": "変更",
         "itsRight": "正しい",
         "ctx": {
