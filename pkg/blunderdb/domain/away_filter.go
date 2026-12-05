@@ -76,20 +76,3 @@ func AwayAdmits(tok, prefix string, stored int) bool {
 	lo, hi, hasHi, none := AwayStoredRange(tok, prefix)
 	return !none && stored >= lo && (!hasHi || stored <= hi)
 }
-
-// MatchesCrawfordFilter reports whether a pair of stored away scores is the
-// game state the filter names. The state belongs to the game, not to one
-// player: in the Crawford game one score is the Crawford sentinel (a 1-point
-// match, [1, 1], is its own Crawford game), after it one score is the
-// post-Crawford sentinel. Money play is neither.
-func MatchesCrawfordFilter(filter string, score [2]int) bool {
-	switch filter {
-	case "":
-		return true
-	case CrawfordGame:
-		return score[0] == Crawford || score[1] == Crawford
-	case CrawfordAfter:
-		return score[0] == PostCrawford || score[1] == PostCrawford
-	}
-	return false
-}

@@ -554,23 +554,6 @@ func opensCaption(s string) bool {
 	return s == "?" || reNumber.MatchString(strings.TrimRight(s, ".:")) || strings.HasSuffix(s, ":") || strings.HasSuffix(s, ".")
 }
 
-// textRolls are the rolls the text layer names beside a diagram (words for
-// which near holds), each a second source for the dice counted in the
-// image: a roll tagged by a verb ("to play 41", "rolls a 65", "Roll: 6-3"),
-// a roll joined by a dash alone on its line, or a move written out whose
-// every step is one die ("2/0 2/1" is 2-1, "8/5(2) 6/3(2)" is 3-3; a
-// checker borne off spends the die of its point). A move with a step of
-// two dice tells no roll and is passed over. A checker borne off with a
-// larger die makes the text disagree with the image: a doubt, never a
-// reading.
-func textRolls(words []Word, near func(Word) bool) [][2]int {
-	var out [][2]int
-	for _, c := range citations(words, near) {
-		out = append(out, c.roll)
-	}
-	return out
-}
-
 // pointOf is a point of a move's notation: 25 the bar, 0 off.
 func pointOf(s string) int {
 	switch s {

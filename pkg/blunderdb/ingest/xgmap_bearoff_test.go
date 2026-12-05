@@ -1,4 +1,4 @@
-package database
+package ingest
 
 import (
 	"slices"
@@ -11,7 +11,6 @@ import (
 // home board is invalid data, not a bear-off.
 func TestImplicitBearoffConversion(t *testing.T) {
 	t.Parallel()
-	db := &Database{}
 	cases := []struct {
 		move [8]int32
 		want []string // accepted renderings: sub-move order may vary
@@ -27,7 +26,7 @@ func TestImplicitBearoffConversion(t *testing.T) {
 		{[8]int32{4, -1, 3, -1, -1, -1, -1, -1}, []string{"4/off 3/off", "3/off 4/off"}},
 	}
 	for _, c := range cases {
-		if got := db.convertXGMoveToString(c.move, 1); !slices.Contains(c.want, got) {
+		if got := convertXGMoveToString(c.move); !slices.Contains(c.want, got) {
 			t.Errorf("%v: got %q, want one of %q", c.move, got, c.want)
 		}
 	}
