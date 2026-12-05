@@ -934,6 +934,13 @@ jobs:
         run: golangci-lint run --build-tags postgres ./...
         shell: bash
 
+      # Measurement probes live behind the `measure` build tag so the suite
+      # never compiles them; vetting them here keeps the recipes the ADRs
+      # cite buildable.
+      - name: go vet (measure build tag)
+        run: go vet -tags measure ./...
+        shell: bash
+
       # `filelock_windows.go` and `diskspace_windows.go` (storage/sqlite,
       # database) never build on this Linux runner's default GOOS, so `go
       # vet` above them never ran (E.1, #217) — cross-compiled vet catches

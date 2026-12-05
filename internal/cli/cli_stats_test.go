@@ -168,8 +168,6 @@ func TestCLIStats_DecisionTypeFilter(t *testing.T) {
 	}
 }
 
-// ── TestCLIStats_BackwardCompat ──────────────────────────────────────────────
-
 // ── TestCLIStats_FormatJSONViaCLIRun ────────────────────────────────────────
 
 // TestCLIStats_FormatJSONViaCLIRun exercises the --format json flag end-to-end

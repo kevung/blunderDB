@@ -165,12 +165,15 @@ func TestImportEndToEnd(t *testing.T) {
 			if !c.dedup {
 				return
 			}
+			if id, _ := done["match_id"].(float64); id == 0 {
+				t.Fatalf("match_id = %v, want > 0", done["match_id"])
+			}
 			again := uploadImportNamed(t, ts, c.route, c.filename, file)
 			dup := again[len(again)-1]
 			if dup["skipped_duplicates"] != float64(1) || dup["saved_positions"] != float64(0) {
 				t.Fatalf("re-upload = %v, want one duplicate and nothing saved", dup)
 			}
-			if id, ok := done["match_id"]; ok && dup["match_id"] != id {
+			if id := done["match_id"]; dup["match_id"] != id {
 				t.Fatalf("re-upload match_id = %v, want %v", dup["match_id"], id)
 			}
 		})
