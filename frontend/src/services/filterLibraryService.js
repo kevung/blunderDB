@@ -26,11 +26,11 @@ import { readOfLibrary, isLibraryLeft } from '../stores/groupActivityStore.js';
 /**
  * Reload the library into filterLibraryStore and return it; null when the library was left
  * before the read was answered (the store keeps what the library coming shows).
- * @returns {Promise<Record<string, any>[] | null>}
+ * @returns {Promise<SavedFilter[] | null>}
  */
 async function readFilterLibrary() {
     try {
-        const lib = (await readOfLibrary(() => LoadFilters())) || [];
+        const lib = /** @type {SavedFilter[]} */ ((await readOfLibrary(() => LoadFilters())) || []);
         filterLibraryStore.set(lib);
         return lib;
     } catch (_error) {

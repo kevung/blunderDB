@@ -1361,7 +1361,7 @@ async function parsePositionOnly(text) {
     }
 }
 
-/** @param {Position} posData */
+/** @param {Position | import('../stores/positionStore.js').PositionData} posData */
 export function applyPositionToBoard(posData) {
     positionStore.update((pos) => {
         pos.board.points = posData.board.points.map((p) => ({ checkers: p.checkers, color: p.color }));

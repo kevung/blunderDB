@@ -87,7 +87,7 @@ export async function saveScratchBoard() {
     let existed = false;
     const id = await savePositionAndAnalysis(
         position,
-        analysis,
+        /** @type {any} */ (analysis),
         (saved) => {
             existed = saved.existed;
             return tMsg(saved.existed ? 'status.scratchBoardAlreadyStored' : 'status.scratchBoardSaved', { id: saved.id });

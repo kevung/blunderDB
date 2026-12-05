@@ -20,7 +20,7 @@ export const DIAGRAM_HEIGHT = 380;
 /**
  * Rend une position en un document SVG autonome.
  *
- * @param {object} position La position au format du store (board, cube, dés…).
+ * @param {Record<string, any>} position La position au format du store (board, cube, dés…).
  * @param {{width?: number, height?: number, showPipcount?: boolean, moves?: import('../utils/boardGeometry.js').StepMove[], arrowTone?: import('../utils/boardScene.js').ArrowTone, flip?: boolean, orientation?: 'left' | 'right', diceUsed?: (boolean|number)[] | null}} [opts]
  *   `moves` : les flèches, en points affichés ; `flip` : la numérotation, par défaut celle du camp au trait ;
  *   `orientation` : le côté des plateaux de sortie ; `diceUsed` : les dés grisés d'un coup en cours.
@@ -42,7 +42,7 @@ export function renderPositionSVG(
     const frameLayer = two.makeGroup();
 
     drawStaticScene(layerOf(two, staticLayer), geom, cfg, flip);
-    drawDynamicScene(layerOf(two, dynamicLayer), geom, cfg, position, {
+    drawDynamicScene(layerOf(two, dynamicLayer), geom, cfg, /** @type {import('../utils/boardGeometry.js').BoardPosition} */ (position), {
         text: (key, params) => translate(`board.scene.${key}`, params),
         offeredCube: false,
         showPipcount,

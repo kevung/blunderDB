@@ -144,8 +144,7 @@
 
     // La grille : des paires original + redessiné, Espace marque un écart, Entrée valide le
     // reste. Tirée d'une famille, c'est un échantillon : sans écart, la famille entière passe.
-    /** @type {{ranks: number[], marked: number[], focus: number, sample: number[]|null}|null} */
-    let grid = $state(null);
+    let grid = $state(/** @type {{ranks: number[], marked: number[], focus: number, sample: number[]|null}|null} */ (null));
     const WIDE = '(min-width: 1600px)';
     let wide = $state(typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches);
     const gridSize = $derived(wide ? 16 : 12);

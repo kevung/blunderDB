@@ -10,8 +10,8 @@ import { logger } from '../utils/logger.js';
 describe('logger.perf', () => {
     beforeEach(() => {
         // Neutraliser l'API Performance pour des mesures prévisibles
-        vi.spyOn(performance, 'mark').mockImplementation(() => {});
-        vi.spyOn(performance, 'measure').mockReturnValue({ duration: 5 });
+        vi.spyOn(performance, 'mark').mockImplementation(() => /** @type {PerformanceMark} */ (/** @type {unknown} */ (undefined)));
+        vi.spyOn(performance, 'measure').mockReturnValue(/** @type {PerformanceMeasure} */ (/** @type {unknown} */ ({ duration: 5 })));
         vi.spyOn(performance, 'clearMarks').mockImplementation(() => {});
         vi.spyOn(performance, 'clearMeasures').mockImplementation(() => {});
     });

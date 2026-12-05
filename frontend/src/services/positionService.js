@@ -1,6 +1,7 @@
 /** @typedef {import('../stores/positionList.js').Position} Position */
 /** @typedef {import('../../wailsjs/go/models').domain.Position} WirePosition */
 /** @typedef {import('../../wailsjs/go/models').domain.SearchFilters} SearchFilters */
+/** @typedef {import('../../wailsjs/go/models').domain.PositionAnalysis} PositionAnalysis */
 import { get } from 'svelte/store';
 import {
     TrashPosition,
@@ -737,7 +738,7 @@ export async function loadPositionsByFilters({
             }
         } else if (restrictToPositionIDs) {
             // A window to the end, not LoadPositionIDsByFilters: CancelSearch stops it.
-            ids = (await SearchPositionIDs(payload, 0, 0)) || [];
+            ids = (await SearchPositionIDs(/** @type {SearchFilters} */ (/** @type {unknown} */ (payload)), 0, 0)) || [];
             if (stale()) return;
             rankedDistancesStore.set(new Map());
             rankedTargetStore.set(0);
@@ -964,7 +965,7 @@ export async function updatePosition() {
                 await DeleteAnalysis(positionID ?? 0);
                 logger.log('Analysis deleted for position ID:', positionID);
             }
-            await SaveAnalysis(positionID ?? 0, analysis);
+            await SaveAnalysis(positionID ?? 0, /** @type {PositionAnalysis} */ (/** @type {unknown} */ (analysis)));
             logger.log('Analysis updated for position ID:', positionID);
             return true;
         });

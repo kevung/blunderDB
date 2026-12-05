@@ -78,6 +78,7 @@
                     wrongPassPercentage: 0,
                     wrongTakePercentage: 0
                 },
+                allCubeAnalyses: analysis?.allCubeAnalyses || [],
                 playedMove: currentPlayedMove,
                 playedCubeAction: currentPlayedCubeAction,
                 playedMoves: analysis?.playedMoves || [],

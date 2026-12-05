@@ -5,6 +5,7 @@
 
 /** @typedef {Partial<Omit<import('../../wailsjs/go/models').domain.AnkiDeck, 'sessionLimit'>> & { id: number, sessionLimit?: number | null }} Deck */
 /** @typedef {Partial<import('../../wailsjs/go/models').domain.AnkiReviewCard> & Pick<import('../../wailsjs/go/models').domain.AnkiReviewCard, 'card' | 'position'>} Card */
+/** @typedef {import('../../wailsjs/go/models').domain.SearchFilters} SearchFilters */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
 
 import { get } from 'svelte/store';
@@ -259,7 +260,7 @@ export async function resolveSearchDeckIds(/** @type {string} */ sourceCommand) 
         }
         // Ids only: this only ever reads .id off the results, so
         // there is no reason to ship every matching position whole.
-        const ids = await LoadPositionIDsByFilters(payload);
+        const ids = await LoadPositionIDsByFilters(/** @type {SearchFilters} */ (/** @type {unknown} */ (payload)));
         return mergeIds(ids || [], storedIds);
     } catch (e) {
         logger.error('Error executing search for deck sync:', e);

@@ -41,13 +41,13 @@ describe('gradeForPR', () => {
 
 describe('makeGradeBandPlugin', () => {
     test('returns a plugin object with id and beforeDraw', () => {
-        const plugin = makeGradeBandPlugin(GRADE_BANDS);
+        const plugin = /** @type {{ id: string, beforeDraw: (chart: any) => void }} */ (makeGradeBandPlugin(GRADE_BANDS));
         expect(plugin.id).toBe('gradeBands');
         expect(typeof plugin.beforeDraw).toBe('function');
     });
 
     test('beforeDraw does not throw with a mock chart', () => {
-        const plugin = makeGradeBandPlugin(GRADE_BANDS);
+        const plugin = /** @type {{ id: string, beforeDraw: (chart: any) => void }} */ (makeGradeBandPlugin(GRADE_BANDS));
         const mockChart = {
             ctx: {
                 save: vi.fn(),
@@ -67,7 +67,7 @@ describe('makeGradeBandPlugin', () => {
     });
 
     test('beforeDraw skips rendering when y scale is missing', () => {
-        const plugin = makeGradeBandPlugin(GRADE_BANDS);
+        const plugin = /** @type {{ id: string, beforeDraw: (chart: any) => void }} */ (makeGradeBandPlugin(GRADE_BANDS));
         const ctx = { save: vi.fn(), restore: vi.fn(), fillRect: vi.fn() };
         plugin.beforeDraw({ ctx, chartArea: {}, scales: {} });
         expect(ctx.fillRect).not.toHaveBeenCalled();

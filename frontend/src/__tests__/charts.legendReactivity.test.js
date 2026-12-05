@@ -54,7 +54,7 @@ const CASES = /** @type {const} */ ([
 
 describe.each(CASES)('%s — legend reflects the current dataset count', (_name, Component, oneSeries, twoSeries) => {
     test('legend is hidden with one series, then appears once a second series is added', async () => {
-        const { rerender } = render(Component, { props: oneSeries });
+        const { rerender } = render(/** @type {any} */ (Component), { props: oneSeries });
         await waitForChart();
         expect(lastConfig.options.plugins.legend.display).toBe(false);
 
