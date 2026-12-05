@@ -8,40 +8,10 @@ propre issue le jour où il est lancé.
 
 ## Ouvert — Backend
 
-- **BGBlitz : un « No Double » propre écrasé par la relecture du trop bon** — à la lecture,
-  `correctImportedAnalysis` (`engine/analysis_upgrade.go`) renomme en « Too good to double, … »
-  tout « No Double » BGBlitz dont ND > D/P, faute de pouvoir distinguer un ancien blob (trop bon
-  replié) d'un NO_DOUBLE que BGBlitz aurait lui-même rendu avec ces équités. Distinguer
-  demanderait une marque de version dans le blob.
-- **Égalité ND == D/P avec D/T > D/P : libellé « No Double »** — `NoDoubleLabel` ne nomme trop bon
-  que si ND > D/P ; à l'égalité exacte le libellé reste « No Double », la réponse attendue se lit
-  « take », et une passe juste compte un WrongPass à 0 mp (≈ 12 000 positions sur la base BMAB de
-  référence). Défaut antérieur au correctif du trop bon : trancher l'égalité (trop bon/passe ?)
-  puis réparer.
-
 - **Registre des tâches exposé au démon** (ADR-0115) — le registre `pkg/blunderdb/jobs` ne vit
   qu'au bureau ; `serve` garde `analyses.queueStatus` et son registre d'imports. L'exposer en
   lecture demande un contrat par tenant (un tenant n'est pas un groupe) : à décider avant
   d'ajouter une route.
-- **Journal du changeset : rafale d'écritures sur un même objet** — une écriture locale est datée
-  à la milliseconde suivant la date tenue quand l'horloge ne l'a pas dépassée ; plus de 1000
-  écritures rapides d'un même objet datent donc à plus de 1 s d'avance (2000 écritures : 1,7 s),
-  au-delà de `clockSlack`, et peuvent faire diverger durablement deux pairs. Aucun chemin réel
-  connu : à reprendre si l'un apparaît (`storage/changelog.go`, `changeset/changeset.go`).
-
-- **Changeset : la date seule identifie le renvoi d'un enregistrement daté dans le futur** — le
-  pair garde la date future du dernier enregistrement borné d'un uuid et rejette comme renvoi
-  tout enregistrement qui la porte (`apply`, `changeset.go`). Deux cas théoriques à la
-  milliseconde près : restauration d'une sauvegarde ancienne avec une horloge en avance de plus
-  d'1 s, ou deux pairs en avance écrivant le même objet dans la même milliseconde (la date passe
-  avant le départage `tieKey`). Remède possible : une empreinte du contenu avec la date. Aucun
-  chemin réel connu.
-
-- **Changeset : cartes jumelles, 5 révisions anciennes contre 1 récente** — deux tirages d'une même
-  carte fusionnés gardent le planning de la révision la plus récente (`cardPayload.ahead`, date de
-  `LastReview`) : 5 révisions d'un côté cèdent à 1 révision postérieure de l'autre, le compte de
-  révisions redescend. Convergent, laissé en l'état ; à reprendre si un utilisateur le rencontre
-  (`changeset/families_more.go`).
 
 - **Statistiques : le filtre `--engine` par les cellules** — décidé : différé (2026-10-24). Il
   lit encore les décisions (copie de la sélection) ; passer par `match_stats_cell` demande le
@@ -114,7 +84,7 @@ propre issue le jour où il est lancé.
   cours (ETUDE §5, jamais exportée) ; (4) les doutes entourés sur le plateau même, pas seulement
   nommés dessous ; (5) vignette d'un PDF dessiné par police (pas de rastériseur vectoriel).
 - **printsheet : `cubeChoices`** (`printsheet/positions.go:270-277`) — `Best` et `Others` peuvent
-  diverger si le libellé stocké n'est pas l'une des trois actions.
+  diverger si le libellé stocké n'est pas l'une des trois actions. Branche `fix/backlog-printsheet-cubechoices` (1401a23fc) non fusionnée, revue rouge deux fois (normaliseur local incomplet : « Double / Prendre », « Double / Refuser », « Double / Reject ») ; reprendre en s'appuyant sur `CanonicalCubeAction`.
 - **Archive papier : l'import n'est pas au catalogue d'actions** — le catalogue n'a pas d'entrée
   sans objet.
 - **Opérations longues encore sans progression ni annulation** (audit
@@ -160,21 +130,18 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
   différée) : friction pour tout déploiement légitime pour attraper une erreur que la doc,
   `--help` et le Dockerfile signalent déjà. À revisiter si un déploiement nu survient
   réellement.
-- **`parallel.go` : un chercheur garé puis annulé repart avec son jeton prêté** — le budget est
-  dépassé d'un cœur le temps du déroulement, ce qui contredit ADR-0120 §3. Le parent d'une
-  fourche en `wg.Wait` ne prête pas son jeton.
 - **ADR-0120 §4 : la reprise attend tout détenteur hors fond**, y compris `HoldCore` de
-  `db_gammonnet_compare.go`.
+  `db_gammonnet_compare.go`. À décider : (a) faire céder la comparaison comme un lot
+  (`HoldBackground` + `YieldsTo`) ; (b) corriger §4 (la reprise attend aussi un détenteur au
+  premier plan, le temps d'une de ses tâches).
 
 ## Ouvert — Frontend
 
 
-- **Restes de GB-C14 (libellés, vocabulaire, gestes)** : libellés de groupes de la barre
-  d'outils non faits ; en-tête de panneau non factorisé dans `PanelTable` ; noms de touches en
-  prose non vérifiés dans les langues (« SHIFT-Enter » dans les `.po` ru, ja, el et en) ; j/k ne
-  déplacent pas le surlignage du panneau Tournois ; vérifier qu'un « Too good to double » importé
-  n'est plus lu comme *no double*. Le bouton « Élargir » est abandonné (décision du
-  2026-10-24).
+- **Restes de GB-C14 : libellés de groupes de la barre d'outils** — à trancher sur captures
+  avant/après : libellés sous les groupes ou menus déroulants. Le reste est fait (`PanelHeader`
+  pour Transcription, j/k du panneau Tournois, noms de touches des `.po` vérifiés conformes,
+  « Too good » vérifié ; b00e515c3). Le bouton « Élargir » est abandonné (décision du 2026-10-24).
 
 ## Ouvert — Tests / CI
 
@@ -185,8 +152,6 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
   gammonNet en `purego` ~40 min, au-delà des délais locaux usuels. Pour exécuter le noyau arm64
   sans machine dédiée, un `qemu-aarch64` statique (tiré de l'image `tonistiigi/binfmt`) suffit,
   en passant le binaire deux fois (`qemu-aarch64 BIN BIN -test.run …`, argv0 en premier).
-- **Test de tenant manquant sur `/v1/positions.sheet`.**
-- **Liaisons wailsjs à régénérer en entier** — dérive antérieure.
 
 ## Ouvert — Produit / docs
 
@@ -233,6 +198,14 @@ MWC par décision (#597), M1 (L₇, #598) et M3 (difficulté par décision, #599
 
 ## Historique — items faits
 
+- **2026-12-05 — égalité ND == D/P** : libellé « Too good to double, pass » (7ce7e288f).
+- **2026-12-05 — test de tenant sur `/v1/positions.sheet`** (65ad54414).
+- **2026-12-05 — liaisons wailsjs régénérées** (e5acb2ba3).
+- **2026-12-05 — `parallel.go`** : un chercheur garé puis annulé se déroule aussitôt sur son jeton prêté, ADR-0120 §5 (f3f757640).
+- **2026-12-05 — journal du changeset, rafale d'écritures** : `pastClamped` à l'export (3a65f0682).
+- **2026-12-05 — BGBlitz, « No Double » propre écrasé : laissé en l'état** (décision utilisateur) : on garde le comportement, en supposant, faute de corpus BGBlitz pour le vérifier, que BGBlitz ne rend jamais NO_DOUBLE avec ND > D/P.
+- **2026-12-05 — changeset, date seule identifiant le renvoi : laissé en l'état** (décision utilisateur) : aucun chemin réel connu.
+- **2026-12-05 — changeset, cartes jumelles : laissé en l'état** (décision utilisateur) : le résultat converge.
 - **2026-12-04 — `TestImportStoredRowsAreStable` dans `test-postgres`** : shard `import-rows` de `build.yml`, à chaque PR (environ 20 s).
 - **2026-10-31 — CLI sur `io.Writer`** : sortie standard via `CLI.out` (défaut `os.Stdout`), `captureOut` remplace `captureStdout` (#866). Reste : poser `t.Parallel()` test par test.
 - **2026-10-31 — Blobs « Double No »** : sans objet. Graphie XG légitime, lue comme No Double par `CanonicalCubeAction` et le front ; réparer coûterait le décodage de tous les blobs (≈15,6 M sur BMAB). Le doublon de graphies dans `PlayedCubeActions` est réglé par #865.
