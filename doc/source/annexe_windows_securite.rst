@@ -90,6 +90,11 @@ ouvrez **Sécurité Windows**, **Protection contre les virus et menaces**,
 soit de nouveau mis en quarantaine, appliquez ensuite l'exclusion décrite
 ci-dessous.
 
+Si un antivirus tiers est installé (Avast, AVG, etc.), Sécurité Windows renvoie
+vers lui : c'est dans cet antivirus qu'il faut consulter la quarantaine et
+ajouter une exception pour le chemin de blunderDB. L'élément peut avoir été
+bloqué sans apparaître en quarantaine.
+
 Windows Defender est connu pour déclencher des faux positifs. Ce problème est
 explicitement mentionné dans la FAQ du site officiel de Golang (
 https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains projets
