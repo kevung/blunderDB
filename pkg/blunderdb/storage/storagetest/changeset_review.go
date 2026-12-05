@@ -26,6 +26,7 @@ func checkChangeSetReview(t *testing.T, pair func() *csPair) {
 		run  func(*csPair)
 	}{
 		{"LocalWritesDatedPastHeld", scenarioLocalWritesDatedPastHeld},
+		{"BurstThenPeerEdit", scenarioBurstThenPeerEdit},
 		{"NewFamiliesPagedAtOne", scenarioNewFamiliesPagedAtOne},
 		{"AnkiTwinConverges", scenarioAnkiTwinConverges},
 		{"AnkiTwinLastWrite", scenarioAnkiTwinLastWrite},
