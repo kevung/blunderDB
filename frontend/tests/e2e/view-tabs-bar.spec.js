@@ -296,3 +296,22 @@ test('the all-views menu opens visible, not clipped by the bar, and stays open',
     await page.waitForTimeout(400);
     await expect(menu).toBeVisible();
 });
+
+// Les gestes se nomment : les infobulles de la barre d'outils passent par la table de noms de
+// touches (utils/keyNames.js), la barre de vues repliée dit « New view » à côté de son « + », et
+// le champ de création d'une collection s'ouvre depuis le bouton de l'en-tête du panneau.
+test('toolbar hints name their keys, + New view is labelled, + New collection opens its field', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('status-bar')).toContainText('3 / 3');
+
+    await expect(page.locator('button[title$="(Left, k)"]')).toHaveCount(1);
+    await expect(page.locator('button[title$="(PageDown, l)"]')).toHaveCount(1);
+    await expect(page.locator('button[title$="(Del)"]')).toHaveCount(1);
+    await expect(page.locator('.view-tabs .add-btn')).toContainText('New view');
+
+    await page.getByTestId('tab-collections').click();
+    const panel = page.locator('#collectionPanel');
+    await expect(panel.locator('.add-input')).toHaveCount(0);
+    await panel.getByTestId('panel-new').click();
+    await expect(panel.locator('.add-input').first()).toBeFocused();
+});
