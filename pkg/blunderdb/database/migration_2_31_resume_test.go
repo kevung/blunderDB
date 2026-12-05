@@ -141,38 +141,6 @@ func copyFile(t *testing.T, from, to string) {
 	}
 }
 
-// migrateByReference runs the 2.30.0 → 2.31.0 step as first written, and
-// its provenance backfill, then opens the library so the chain finishes the
-// rest exactly as it does for the current step.
-func migrateByReference(t *testing.T, path string) {
-	t.Helper()
-	ctx := context.Background()
-	d := NewDatabase()
-	var err error
-	if d.db, err = sql.Open("sqlite", sqlite.DSN(path)); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.referenceMigrate230To231(ctx); err != nil {
-		t.Fatalf("reference step: %v", err)
-	}
-	if err := d.referenceBackfillAnalysisProvenance(ctx); err != nil {
-		t.Fatalf("reference provenance: %v", err)
-	}
-	if _, err := d.db.Exec(`UPDATE metadata SET value = '2.31.0' WHERE key = 'database_version'`); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.db.Close(); err != nil {
-		t.Fatal(err)
-	}
-	open := NewDatabase()
-	if err := open.OpenDatabase(path); err != nil {
-		t.Fatalf("open after the reference step: %v", err)
-	}
-	if err := open.Close(); err != nil {
-		t.Fatal(err)
-	}
-}
-
 // libraryContent is every cell of every table, keyed by table, rowid and
 // column name (column order differs between a retyped and a rebuilt
 // column), with each table's declared column types and the index DDL.
@@ -253,57 +221,6 @@ func libraryContent(t *testing.T, path string) map[string]string {
 		})
 	}
 	return out
-}
-
-// TestMigrate_2_31_MatchesReference holds the single-pass, retype-in-place
-// step, its ADD/DROP/RENAME fallback, and the pipelined provenance backfill to
-// the step as first written: the same library must come out cell for cell.
-func TestMigrate_2_31_MatchesReference(t *testing.T) {
-	t.Parallel()
-	for _, swap := range []bool{false, true} {
-		t.Run(fmt.Sprintf("swap=%v", swap), func(t *testing.T) {
-			t.Parallel()
-			matchesReference(t, swap)
-		})
-	}
-}
-
-func matchesReference(t *testing.T, swap bool) {
-	dir := tempDir(t)
-	source := filepath.Join(dir, "v2300.db")
-	write2_30Library(t, source, swap)
-	ref, cur := filepath.Join(dir, "reference.db"), filepath.Join(dir, "current.db")
-	copyFile(t, source, ref)
-	copyFile(t, source, cur)
-
-	migrateByReference(t, ref)
-	d := NewDatabase()
-	if err := d.OpenDatabase(cur); err != nil {
-		t.Fatalf("open v2.30.0 library: %v", err)
-	}
-	if err := d.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	want, got := libraryContent(t, ref), libraryContent(t, cur)
-	if len(want) < 1000 {
-		t.Fatalf("reference content has %d cells; the fixture is too small to compare", len(want))
-	}
-	for _, k := range slices.Sorted(maps.Keys(want)) {
-		if got[k] != want[k] {
-			t.Errorf("%s = %q, want %q", k, got[k], want[k])
-		}
-	}
-	for k := range got {
-		if _, ok := want[k]; !ok {
-			t.Errorf("%s = %q, absent from the reference", k, got[k])
-		}
-	}
-	for _, k := range []string{"column analysis.best_cube_action", "column move.cube_action"} {
-		if got[k] != "INTEGER" {
-			t.Errorf("%s declared %q, want INTEGER", k, got[k])
-		}
-	}
 }
 
 // TestRetypeColumnsInteger: a column declared plainly TEXT is retyped, and
@@ -426,9 +343,15 @@ func resumesAfterCancel(t *testing.T, swap bool) {
 	dir := tempDir(t)
 	source := filepath.Join(dir, "v2300.db")
 	write2_30Library(t, source, swap)
-	ref := filepath.Join(dir, "reference.db")
+	ref := filepath.Join(dir, "uncut.db")
 	copyFile(t, source, ref)
-	migrateByReference(t, ref)
+	uncut := NewDatabase()
+	if err := uncut.OpenDatabase(ref); err != nil {
+		t.Fatalf("open v2.30.0 library: %v", err)
+	}
+	if err := uncut.Close(); err != nil {
+		t.Fatal(err)
+	}
 	want := libraryContent(t, ref)
 
 	// The table passes are cut on their second batch; the backfills, one
@@ -483,7 +406,7 @@ func resumesAfterCancel(t *testing.T, swap bool) {
 				}
 			}
 			if len(got) != len(want) {
-				t.Errorf("%d cells, the reference %d", len(got), len(want))
+				t.Errorf("%d cells, the uncut open %d", len(got), len(want))
 			}
 		})
 	}

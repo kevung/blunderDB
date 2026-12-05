@@ -113,23 +113,3 @@ func TestKnownFiles_DeletedMatchImportsAgain(t *testing.T) {
 		t.Errorf("after deletion: got %+v, want a new import", again[0])
 	}
 }
-
-// What a re-imported file costs before and after: decoding it to find its
-// fingerprint, against its digest (the whole cost of a file the journal knows).
-func BenchmarkReimportDecode(b *testing.B) {
-	p := filepath.Join("..", "..", "..", "testdata", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg")
-	for i := 0; i < b.N; i++ {
-		if _, _, err := mapFile(p); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkReimportDigest(b *testing.B) {
-	p := filepath.Join("..", "..", "..", "testdata", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg")
-	for i := 0; i < b.N; i++ {
-		if _, _, err := digestFile(p); err != nil {
-			b.Fatal(err)
-		}
-	}
-}

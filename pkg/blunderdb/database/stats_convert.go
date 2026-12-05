@@ -8,7 +8,7 @@ import (
 
 // Bridges the database.* and storage.* stats DTOs so the Wails bindings keep
 // their types. The two families are field-identical with the same json tags
-// (pinned by the parity tests), so a JSON round-trip is exact by construction;
+// (pinned by TestStatsDTOsShareTheirJSONShape), so a JSON round-trip is exact by construction;
 // stats are not a hot path.
 
 func jsonConvert(src, dst any) {

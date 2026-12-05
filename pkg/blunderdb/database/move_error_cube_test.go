@@ -40,6 +40,7 @@ func saveCubeDecision(t *testing.T, db *Database, gameID int64, cubeValue int, c
 			CubefulDoubleTakeEquity: dtEq,
 			CubefulDoublePassEquity: dpEq,
 		},
+		PlayedCubeActions: []string{cubeAction},
 	}
 	if err := db.SaveAnalysis(posID, ana); err != nil {
 		t.Fatalf("SaveAnalysis: %v", err)
@@ -65,10 +66,10 @@ func TestMoveErrorFilter_BadDoubleRetained(t *testing.T) {
 	// best = No Double; doubling error = min(DT,DP) = -0.5 → 500 millipoints.
 	pos := saveCubeDecision(t, db, gameID, 0, "Double", -0.3, -0.5, 0, -0.3, -0.5)
 
-	if !MatchesMoveErrorFilter(pos, "E>100", db) {
+	if !matchesMoveError(t, db, pos, "E>100") {
 		t.Error("E>100: bad double by player 1 should be retained (500mp ≥ 100), got false")
 	}
-	if MatchesMoveErrorFilter(pos, "E>600", db) {
+	if matchesMoveError(t, db, pos, "E>600") {
 		t.Error("E>600: 500mp < 600 should not match, got true")
 	}
 }
@@ -87,7 +88,23 @@ func TestMoveErrorFilter_DoublePassUsesDoublingError(t *testing.T) {
 	// so E>400 distinguishes the fix from the bug.
 	pos := saveCubeDecision(t, db, gameID, 0, "Double/Pass", -0.6, -0.2, 0, -0.6, -0.2)
 
-	if !MatchesMoveErrorFilter(pos, "E>400", db) {
+	if !matchesMoveError(t, db, pos, "E>400") {
 		t.Error("E>400: Double/Pass must be scored with the doubling error (600mp), got false")
 	}
+}
+
+// matchesMoveError reports whether the search with the move-error filter expr
+// returns pos.
+func matchesMoveError(t *testing.T, db *Database, pos *Position, expr string) bool {
+	t.Helper()
+	got, err := db.LoadPositionsByFilters(SearchFilters{Filter: emptyFilter(), MoveErrorFilter: expr})
+	if err != nil {
+		t.Fatalf("LoadPositionsByFilters(%s): %v", expr, err)
+	}
+	for _, p := range got {
+		if p.ID == pos.ID {
+			return true
+		}
+	}
+	return false
 }

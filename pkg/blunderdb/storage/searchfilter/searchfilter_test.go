@@ -115,6 +115,8 @@ func TestParseSearchTextKeywords(t *testing.T) {
 		{`"a;b"`, []string{"a", "b"}},
 		{`t""`, nil},
 		{`   `, nil},
+		{`t"timing;take"`, []string{"timing", "take"}}, // a tag starting with t keeps its t
+		{`blitz`, []string{"blitz"}},
 	}
 	for _, tc := range cases {
 		got := ParseSearchTextKeywords(tc.input)

@@ -1,4 +1,4 @@
-//go:build postgres
+//go:build postgres && measure
 
 // Microbenchmarks for the PostgreSQL backend. They need Docker and are
 // gated behind the `postgres` build tag:

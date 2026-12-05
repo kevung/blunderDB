@@ -1,8 +1,9 @@
+//go:build measure
+
 package database
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,24 +12,6 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
-
-// silenceLogs redirects os.Stderr and the log package to /dev/null so that
-// verbose import/search messages don't bloat benchmark output. Call the
-// returned function to restore normal output.
-func silenceLogs() func() {
-	origStderr := os.Stderr
-	devNull, err := os.Open(os.DevNull)
-	if err != nil {
-		return func() {}
-	}
-	os.Stderr = devNull
-	log.SetOutput(devNull)
-	return func() {
-		os.Stderr = origStderr
-		log.SetOutput(origStderr)
-		devNull.Close()
-	}
-}
 
 // sharedBenchDB holds the pre-imported database reused across all benchmarks.
 var sharedBenchDB *Database
@@ -196,11 +179,6 @@ func BenchmarkImport_TournoisIncremental(b *testing.B) {
 }
 
 // ---------- Search benchmarks ----------
-
-// emptyFilter returns a zero-value Position (matches any checker layout).
-func emptyFilter() Position {
-	return Position{}
-}
 
 func BenchmarkSearch_DecisionCube(b *testing.B) {
 	db := setupBenchDB(b)
@@ -513,6 +491,36 @@ func BenchmarkSearch_SmallDB(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		if _, err := db.LoadPositionsByFilters(SearchFilters{Filter: filter, DecisionTypeFilter: true}); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkComputeStats asserts that stats computation over 10 000 positions
+// completes in < 200 ms.
+func BenchmarkComputeStats(b *testing.B) {
+	// Build fixture once
+	db := &Database{}
+	if err := db.SetupDatabase(":memory:"); err != nil {
+		b.Fatalf("SetupDatabase: %v", err)
+	}
+	defer db.db.Close()
+
+	const N = 10_000
+	t := &testing.T{}
+	m := createMatch(t, db, "Bench", "Player", "2024-01-01", 7, 0)
+	g := createGame(t, db, m)
+	for i := range N {
+		errMP := (i % 200) + 1 // vary error values 1-200
+		dt := i % 2
+		insertStatsFixtureRow(t, db, m, g, errMP, dt, 0, i+1)
+	}
+
+	f := StatsFilter{DecisionType: -1}
+
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := db.ComputeStats(f); err != nil {
+			b.Fatalf("ComputeStats: %v", err)
 		}
 	}
 }

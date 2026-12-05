@@ -1,4 +1,4 @@
-//go:build postgres
+//go:build postgres && measure
 
 // Per-statement timing of an XG import against a real PostgreSQL, run on
 // demand:

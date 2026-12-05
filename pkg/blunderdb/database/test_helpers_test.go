@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -215,4 +216,27 @@ func dropMultiPlayed(t *testing.T, d *Database) {
 			t.Fatalf("%s: %v", stmt, err)
 		}
 	}
+}
+
+// silenceLogs redirects os.Stderr and the log package to /dev/null so that
+// verbose import/search messages don't bloat benchmark output. Call the
+// returned function to restore normal output.
+func silenceLogs() func() {
+	origStderr := os.Stderr
+	devNull, err := os.Open(os.DevNull)
+	if err != nil {
+		return func() {}
+	}
+	os.Stderr = devNull
+	log.SetOutput(devNull)
+	return func() {
+		os.Stderr = origStderr
+		log.SetOutput(origStderr)
+		devNull.Close()
+	}
+}
+
+// emptyFilter returns a zero-value Position (matches any checker layout).
+func emptyFilter() Position {
+	return Position{}
 }

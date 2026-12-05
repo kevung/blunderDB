@@ -316,36 +316,6 @@ func TestComputeStats_TournamentPRWeighted(t *testing.T) {
 
 // ── benchmark ────────────────────────────────────────────────────────────────
 
-// BenchmarkComputeStats asserts that stats computation over 10 000 positions
-// completes in < 200 ms.
-func BenchmarkComputeStats(b *testing.B) {
-	// Build fixture once
-	db := &Database{}
-	if err := db.SetupDatabase(":memory:"); err != nil {
-		b.Fatalf("SetupDatabase: %v", err)
-	}
-	defer db.db.Close()
-
-	const N = 10_000
-	t := &testing.T{}
-	m := createMatch(t, db, "Bench", "Player", "2024-01-01", 7, 0)
-	g := createGame(t, db, m)
-	for i := range N {
-		errMP := (i % 200) + 1 // vary error values 1-200
-		dt := i % 2
-		insertStatsFixtureRow(t, db, m, g, errMP, dt, 0, i+1)
-	}
-
-	f := StatsFilter{DecisionType: -1}
-
-	b.ResetTimer()
-	for b.Loop() {
-		if _, err := db.ComputeStats(f); err != nil {
-			b.Fatalf("ComputeStats: %v", err)
-		}
-	}
-}
-
 // ── MWC integration tests ────────────────────────────────────────────────────
 
 // insertStatsFixtureRowMWC is like insertStatsFixtureRow but also sets the
