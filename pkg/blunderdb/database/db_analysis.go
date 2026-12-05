@@ -19,13 +19,10 @@ import (
 // unqualified names. See pkg/blunderdb/engine/analysiscodec.go.
 var (
 	compressAnalysisData      = engine.CompressAnalysisData
-	recompressAnalysisData    = engine.RecompressAnalysisData
 	encodeAnalysisForStorage  = engine.EncodeAnalysisForStorage
 	decodeAnalysisFromStorage = engine.DecodeAnalysisFromStorage
 	computeIsCloseCube        = engine.ComputeIsCloseCube
 	populateAnalysisColumns   = engine.PopulateAnalysisColumns
-	roundToMillipoint         = engine.RoundToMillipoint
-	roundToHundredthPercent   = engine.RoundToHundredthPercent
 	roundAnalysisForStorage   = engine.RoundAnalysisForStorage
 )
 
