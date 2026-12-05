@@ -131,6 +131,9 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
 
 ## Ouvert — Frontend
 
+- **Ordre par défaut des panneaux** (demandé le 2026-12-06, prochaine session) — placer le panneau
+  « Autres bases » (*Other bases*) par défaut entre le panneau Transcription et le panneau
+  Métadonnées.
 - **Recherche dans l'aide intégrée très lente** (signalé le 2026-12-06, prochaine session) — elle
   semble relancée à chaque caractère tapé et peut figer toute l'application. À mesurer sous
   WebKitGTK (pas seulement Chromium) avant de corriger : coût d'une recherche, ce qui la déclenche.
