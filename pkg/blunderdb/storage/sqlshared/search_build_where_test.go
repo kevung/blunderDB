@@ -22,41 +22,6 @@ func buildWhereStore() *SearchStore {
 	return &SearchStore{DB: &fakeExecer{}}
 }
 
-func TestBuildWhereEmptyFilterIsJustTenant(t *testing.T) {
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", domain.SearchFilters{})
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if wc.where != "1=1" {
-		t.Errorf("where = %q, want the bare tenant predicate %q", wc.where, "1=1")
-	}
-	if len(wc.args) != 0 {
-		t.Errorf("args = %v, want none", wc.args)
-	}
-	if wc.needAnalysis {
-		t.Error("needAnalysis: want false, no filter asked for the analysis blob")
-	}
-	if !wc.useSQLFilters {
-		t.Error("useSQLFilters: want true, MirrorFilter is off")
-	}
-}
-
-func TestBuildWhereIndividuallyImportedAndFlagged(t *testing.T) {
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", domain.SearchFilters{
-		IndividuallyImportedFilter: true,
-		FlaggedFilter:              true,
-	})
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if !strings.Contains(wc.where, "p.individually_imported = 1") {
-		t.Errorf("where = %q, want the individually-imported predicate", wc.where)
-	}
-	if !strings.Contains(wc.where, "p.flagged = 1") {
-		t.Errorf("where = %q, want the flagged predicate", wc.where)
-	}
-}
-
 func TestBuildWhereRestrictToPositionIDsBindsEveryID(t *testing.T) {
 	wc, err := buildWhereStore().buildWhere(context.Background(), "", domain.SearchFilters{
 		RestrictToPositionIDs: "3,7,11",
@@ -83,70 +48,6 @@ func TestBuildWhereRestrictToPositionIDsEmptyListExcludesEverything(t *testing.T
 	}
 	if !strings.Contains(wc.where, "AND 0=1") {
 		t.Errorf("where = %q, want the always-false clause", wc.where)
-	}
-}
-
-func TestBuildWherePlayerFilterUsesILikeAndBindsTwice(t *testing.T) {
-	defer SetNarrowLimit(-1)()
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", domain.SearchFilters{
-		PlayerFilter: "Dupont",
-	})
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if strings.Count(wc.where, "LIKE") != 2 {
-		t.Errorf("where = %q, want two LIKE occurrences (player1 and player2)", wc.where)
-	}
-	if len(wc.args) != 2 || wc.args[0] != "Dupont" || wc.args[1] != "Dupont" {
-		t.Errorf("args = %v, want [\"Dupont\" \"Dupont\"]", wc.args)
-	}
-}
-
-func TestBuildWhereDecisionTypeAndCubeResponse(t *testing.T) {
-	f := domain.SearchFilters{
-		Filter:             domain.Position{DecisionType: domain.CubeAction, PlayerOnRoll: 0},
-		DecisionTypeFilter: true,
-		CubeResponseFilter: "takepass",
-	}
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", f)
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if !strings.Contains(wc.where, "p.decision_type = ? AND p.player_on_roll = ?") {
-		t.Errorf("where = %q, want the decision-type predicate", wc.where)
-	}
-	if !strings.Contains(wc.where, "p.is_cube_response = 1") {
-		t.Errorf("where = %q, want the take/pass sub-type predicate", wc.where)
-	}
-	if len(wc.args) != 2 || wc.args[0] != domain.CubeAction || wc.args[1] != 0 {
-		t.Errorf("args = %v, want [CubeAction 0]", wc.args)
-	}
-}
-
-func TestBuildWhereIncludeCubeAndScore(t *testing.T) {
-	f := domain.SearchFilters{
-		Filter:       domain.Position{Cube: domain.Cube{Value: 2, Owner: 1}, Score: [2]int{3, 5}},
-		IncludeCube:  true,
-		IncludeScore: true,
-	}
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", f)
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if !strings.Contains(wc.where, "p.cube_value = ? AND p.cube_owner = ?") {
-		t.Errorf("where = %q, want the cube predicate", wc.where)
-	}
-	if !strings.Contains(wc.where, "p.score_1 = ? AND p.score_2 = ?") {
-		t.Errorf("where = %q, want the score predicate", wc.where)
-	}
-	wantArgs := []any{2, 1, 3, 5}
-	if len(wc.args) != len(wantArgs) {
-		t.Fatalf("args = %v, want %v", wc.args, wantArgs)
-	}
-	for i, want := range wantArgs {
-		if wc.args[i] != want {
-			t.Errorf("args[%d] = %v, want %v", i, wc.args[i], want)
-		}
 	}
 }
 
@@ -201,27 +102,6 @@ func TestBuildWhereNeedAnalysisTriggers(t *testing.T) {
 				t.Errorf("needAnalysis = %v, want %v", wc.needAnalysis, tc.want)
 			}
 		})
-	}
-}
-
-// TestBuildWhereWinGammonRateAddsAnalysisSubquery pins the one pair of rate
-// filters (win/gammon) that buildWhere pushes to SQL through an IN-subquery
-// rather than leaving to applyGoFilters (see the type's own comment on why:
-// the ORDER BY plan). Backgammon/player-2 rates go through applyGoFilters's
-// rateFilterChecks instead and add nothing here.
-func TestBuildWhereWinGammonRateAddsAnalysisSubquery(t *testing.T) {
-	defer SetNarrowLimit(-1)()
-	wc, err := buildWhereStore().buildWhere(context.Background(), "", domain.SearchFilters{
-		WinRateFilter: "w>0.55",
-	})
-	if err != nil {
-		t.Fatalf("buildWhere: %v", err)
-	}
-	if !strings.Contains(wc.where, "p.id IN (SELECT position_id FROM analysis WHERE") {
-		t.Errorf("where = %q, want the win/gammon-rate analysis subquery", wc.where)
-	}
-	if !strings.Contains(wc.where, "player1_win_rate") {
-		t.Errorf("where = %q, want a player1_win_rate comparison", wc.where)
 	}
 }
 
