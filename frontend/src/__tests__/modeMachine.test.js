@@ -64,6 +64,7 @@ import {
     MODE,
     modeState,
     forgetContextBeforeEval,
+    giveEvalContext,
     enterEditMode,
     exitEditMode,
     enterEvalMode,
@@ -159,6 +160,8 @@ beforeEach(() => {
     resetStores();
     // Un exit précédent peut avoir laissé un contexte : on repart d'un automate vierge.
     forgetContextBeforeEval();
+    // …ni le damier retenu par un passage précédent dans Eval.
+    giveEvalContext(null);
 });
 
 afterEach(() => {
@@ -549,6 +552,46 @@ describe('une position existante entre dans le panneau Eval et en ressort', () =
         await exitEvalMode();
         expect(get(statusBarModeStore)).toBe(MODE.MATCH);
         expect(get(matchContextStore).matchID).toBe(7);
+    });
+    test('déjà dans Eval : la position transmise remplace le damier sur place', () => {
+        enterEvalMode();
+        sendPositionToEval(makePosition(7));
+        expect(get(statusBarModeStore)).toBe(MODE.EVAL);
+        expect(get(positionStore).board.bearoff).toEqual([3, 3]);
+        expect(get(positionStore).id).toBe(0);
+    });
+
+    test('sans position transmise, rien ne bascule et le panneau garde son bearoff par défaut', () => {
+        sendPositionToEval(null);
+        expect(get(activeTabStore)).toBe('analysis');
+        enterEvalMode();
+        expect(get(positionStore).board.bearoff).toEqual([0, 15]);
+    });
+});
+
+// Quitter Eval puis y revenir ne jette pas le damier construit : le panneau le retrouve, sans
+// l'id ni l'analyse d'une position de la base qui décriraient une autre position.
+describe('le panneau Eval rouvre sur le damier qu’on y a laissé', () => {
+    test('le damier construit y est encore au retour, sans id de base', async () => {
+        setLibrary();
+        enterEvalMode();
+        positionStore.set(makePosition(77, [0, 13]));
+        await exitEvalMode();
+
+        enterEvalMode();
+        expect(get(positionStore).board.bearoff, 'le panneau retrouve son damier').toEqual([0, 13]);
+        expect(get(positionStore).id, 'aucun id de base ne suit').toBe(0);
+    });
+
+    test('une position transmise depuis la bibliothèque passe avant le damier retenu', async () => {
+        setLibrary();
+        enterEvalMode();
+        positionStore.set(makePosition(0, [0, 13]));
+        await exitEvalMode();
+
+        sendPositionToEval(makePosition(42, [0, 10]));
+        enterEvalMode();
+        expect(get(positionStore).board.bearoff).toEqual([0, 10]);
     });
 });
 
