@@ -54,15 +54,22 @@ describe('normalizeTabId', () => {
     });
 });
 
-describe("ordre enregistré écho de l'ancien défaut", () => {
-    const OLD = ['matches', 'eval', 'duel', 'elsewhere', 'stats', 'transcription', 'reference', 'metadata'];
-    const NEW = [{ id: 'matches' }, { id: 'eval' }, { id: 'duel' }, { id: 'stats' }, { id: 'transcription' }, { id: 'elsewhere' }, { id: 'metadata' }, { id: 'reference' }];
-    test('prend le nouvel ordre par défaut', () => {
-        expect(applyTabOrder(NEW, OLD).map((t) => t.id)).toEqual(NEW.map((t) => t.id));
+describe('Autres bases laissée à son ancienne place', () => {
+    const IDS = ['matches', 'tournaments', 'collections', 'search', 'analysis', 'comments', 'eval', 'reference', 'training', 'anki', 'duel', 'elsewhere', 'stats', 'transcription', 'metadata'];
+    const DEFAULTS = IDS.map((id) => ({ id }));
+    const run = (/** @type {string[]} */ order) => applyTabOrder(DEFAULTS, order).map((t) => t.id);
+    test('est déplacée seule après Transcription, le reste intact', () => {
+        const expected = IDS.filter((id) => id !== 'elsewhere');
+        expected.splice(expected.indexOf('transcription') + 1, 0, 'elsewhere');
+        expect(run(IDS)).toEqual(expected);
     });
-    test('un ordre réellement choisi est gardé', () => {
-        const mine = ['stats', 'matches', 'eval', 'duel', 'elsewhere', 'transcription', 'reference', 'metadata'];
-        expect(applyTabOrder(NEW, mine).map((t) => t.id)[0]).toBe('stats');
+    test('ne se redéclenche pas une fois déplacée', () => {
+        const once = run(IDS);
+        expect(run(once)).toEqual(once);
+    });
+    test('une place choisie ailleurs est gardée', () => {
+        const mine = ['elsewhere', ...IDS.filter((id) => id !== 'elsewhere')];
+        expect(run(mine)).toEqual(mine);
     });
 });
 
