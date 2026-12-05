@@ -372,7 +372,10 @@ export function shownSheet() {
 export async function verifyEntry(rank, verified, position = '') {
     const s = get(documentImportStore);
     try {
-        await load(await VerifyDocumentEntry(s.path, s.releve, rank, verified, position), s, verified ? rank : 0);
+        const releve = await VerifyDocumentEntry(s.path, s.releve, rank, verified, position);
+        // Une écriture isolée change le Relevé : l'instantané d'une action de masse ne le rétablirait plus tel qu'il est.
+        patch({ undo: null });
+        await load(releve, s, verified ? rank : 0);
         return true;
     } catch (err) {
         patch({ error: messageOf(err) });
@@ -399,7 +402,7 @@ export async function setVerdicts(verdicts, how = {}) {
     }
     try {
         const releve = await SetDocumentVerdicts(s.path, s.releve, /** @type {any} */ (verdicts));
-        if (how.mass) patch({ undo: { label: '', verdicts: before }, selection: [] });
+        patch(how.mass ? { undo: { label: '', verdicts: before }, selection: [] } : { undo: null });
         await load(releve, s, how.advanceFrom ?? 0);
         return true;
     } catch (err) {
@@ -593,7 +596,7 @@ export function setStep(step, show = {}) {
  * nommées par leurs rangs, ou par les pages de leurs diagrammes quand aucun rang n'est donné.
  * Validées, elles deviennent vérifiées avec leur position corrigée ; sinon les entrées jugées
  * restent telles quelles et les autres à vérifier.
- * @param {{ranks?: number[], pages?: [number, number], patch: {dice?: string, cube?: string, turn?: string, score?: string}, verified: boolean}} how
+ * @param {{ranks?: number[], pages?: [number, number], patch: {dice?: string, cube?: string, turn?: string, score?: string}, verified: boolean, mass?: boolean}} how
  * @returns {Promise<boolean>}
  */
 export async function setContext(how) {
@@ -601,11 +604,11 @@ export async function setContext(how) {
     const [first, last] = how.pages ?? [0, 0];
     try {
         const releve = await SetDocumentContext(s.path, s.releve, how.ranks ?? [], first, last, /** @type {any} */ (how.patch), how.verified);
-        const mass = (how.ranks?.length ?? 0) > 1 || !!how.pages;
+        const mass = how.mass ?? ((how.ranks?.length ?? 0) > 1 || !!how.pages);
         if (mass) {
-            const n = how.pages ? s.sheet.filter((e) => e.page >= first && e.page <= last).length : (how.ranks?.length ?? 0);
+            const n = how.pages ? s.sheet.filter((e) => e.page >= first && e.page <= last && e.position && !e.verified && !e.sampled && !e.rejected).length : (how.ranks?.length ?? 0);
             patch({ undo: { label: '', verdicts: [], releve: s.releve, count: n }, ...(how.verified ? { selection: [] } : {}) });
-        }
+        } else patch({ undo: null });
         await load(releve, s);
         return true;
     } catch (err) {

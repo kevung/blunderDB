@@ -450,6 +450,37 @@ describe('mass verdicts', () => {
         expect(db.SetDocumentVerdicts).not.toHaveBeenCalled();
     });
 
+    test('a single write after a mass action drops its undo, so Ctrl+Z cannot erase it', async () => {
+        /** @type {any} */ (db.SetDocumentContext).mockClear();
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+        await fireEvent.change(getByTestId('document-sheet-mass-fields-cube'), { target: { value: '1:1' } });
+        await fireEvent.click(getByTestId('document-sheet-mass-verify'));
+        await waitFor(() => expect(get(documentImportStore).undo).not.toBeNull());
+        await fireEvent.click(getByTestId('document-sheet-cell-4'));
+        await fireEvent.keyDown(box, { key: 'r' });
+        await waitFor(() => expect(db.SetDocumentVerdicts).toHaveBeenCalled());
+        await waitFor(() => expect(get(documentImportStore).undo).toBeNull());
+    });
+
+    test('a single marked thumbnail in the grid is still a mass write, with its undo', async () => {
+        /** @type {any} */ (db.SetDocumentContext).mockClear();
+        const { getByTestId } = render(DocumentImportModal, { visible: true });
+        await startDocumentImport('/tmp/livre.pdf');
+        await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+        const box = getByTestId('document-sheet');
+        await fireEvent.keyDown(box, { key: 'g' });
+        await fireEvent.keyDown(box, { key: ' ' });
+        await fireEvent.change(getByTestId('document-sheet-mass-fields-cube'), { target: { value: '2:1' } });
+        await fireEvent.click(getByTestId('document-sheet-mass-verify'));
+        await waitFor(() => expect(db.SetDocumentContext).toHaveBeenCalledTimes(1));
+        expect(/** @type {any} */ (db.SetDocumentContext).mock.calls[0][2]).toEqual([2]);
+        await waitFor(() => expect(get(documentImportStore).undo?.releve).toBe('{"more":true}'));
+    });
+
     test('in the grid the mass bar writes a context to the marked thumbnails', async () => {
         /** @type {any} */ (db.SetDocumentContext).mockClear();
         const { getByTestId, queryByTestId } = render(DocumentImportModal, { visible: true });

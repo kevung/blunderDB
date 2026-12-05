@@ -373,13 +373,13 @@
      * Le verdict donné à la sélection, en une écriture.
      * @param {Verdict} verdict
      */
-    function judgeSelection(verdict) {
+    async function judgeSelection(verdict) {
         const ranks = massRanks;
-        if (grid) grid.marked = [];
-        setVerdicts(
+        const ok = await setVerdicts(
             ranks.map((rank) => ({ rank, verdict })),
             { mass: true }
         );
+        if (ok && grid) grid.marked = grid.marked.filter((r) => !ranks.includes(r));
     }
 
     /**
@@ -545,7 +545,7 @@
         if (massEmpty) judgeSelection('verified');
         else {
             const ranks = massRanks;
-            if (await setContext({ ranks, patch: $state.snapshot(massPatch), verified: true })) {
+            if (await setContext({ ranks, patch: $state.snapshot(massPatch), verified: true, mass: true })) {
                 massPatch = {};
                 if (grid) grid.marked = grid.marked.filter((r) => !ranks.includes(r));
             }
