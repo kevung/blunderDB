@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:26+0100\n"
+"POT-Creation-Date: 2026-12-05 15:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -210,6 +210,19 @@ msgstr ""
 
 #: ../../source/annexe_windows_securite.rst:93
 msgid ""
+"Si un antivirus tiers est installé (Avast, AVG, etc.), Sécurité Windows "
+"renvoie vers lui : c'est dans cet antivirus qu'il faut consulter la "
+"quarantaine et ajouter une exception pour le chemin de blunderDB. "
+"L'élément peut avoir été bloqué sans apparaître en quarantaine."
+msgstr ""
+"Ist ein Antivirenprogramm eines Drittanbieters installiert (Avast, AVG "
+"usw.), verweist die Windows-Sicherheit darauf: In diesem Programm müssen "
+"Sie die Quarantäne prüfen und eine Ausnahme für den Pfad von blunderDB "
+"hinzufügen. Das Element kann blockiert worden sein, ohne in der "
+"Quarantäne zu erscheinen."
+
+#: ../../source/annexe_windows_securite.rst:98
+msgid ""
 "Windows Defender est connu pour déclencher des faux positifs. Ce problème"
 " est explicitement mentionné dans la FAQ du site officiel de Golang ( "
 "https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains "
@@ -222,7 +235,7 @@ msgstr ""
 "programmierter Projekte ( https://github.com/golang/vscode-go/issues/3182"
 " ) erwähnt."
 
-#: ../../source/annexe_windows_securite.rst:98
+#: ../../source/annexe_windows_securite.rst:103
 msgid ""
 "Exclure un fichier de l'analyse antivirus n'est pas un geste anodin : "
 "l'exclusion porte sur un chemin, et tout fichier placé ensuite à cet "
@@ -237,7 +250,7 @@ msgstr ""
 "Abschnitt): Er, und nicht der Ausschluss, belegt, dass Sie tatsächlich "
 "die veröffentlichte Binärdatei ausführen."
 
-#: ../../source/annexe_windows_securite.rst:104
+#: ../../source/annexe_windows_securite.rst:109
 msgid ""
 "Si vous souhaitez malgré tout empêcher la Sécurité Windows d’analyser "
 "blunderDB :"
@@ -245,27 +258,27 @@ msgstr ""
 "Wenn Sie verhindern möchten, dass die Windows-Sicherheit blunderDB "
 "überprüft:"
 
-#: ../../source/annexe_windows_securite.rst:107
+#: ../../source/annexe_windows_securite.rst:112
 msgid "**Ouvrir la Sécurité Windows** :"
 msgstr "**Windows-Sicherheit öffnen**:"
 
-#: ../../source/annexe_windows_securite.rst:109
+#: ../../source/annexe_windows_securite.rst:114
 msgid "Allez dans **Démarrer** et tapez **Sécurité Windows**."
 msgstr "Gehen Sie zu **Start** und geben Sie **Windows-Sicherheit** ein."
 
-#: ../../source/annexe_windows_securite.rst:114
+#: ../../source/annexe_windows_securite.rst:119
 msgid "**Aller à \"Protection contre les virus et menaces\"** :"
 msgstr "**Zu \"Viren- & Bedrohungsschutz\" gehen**:"
 
-#: ../../source/annexe_windows_securite.rst:116
+#: ../../source/annexe_windows_securite.rst:121
 msgid "Cliquez sur **Protection contre les virus et menaces**."
 msgstr "Klicken Sie auf **Viren- & Bedrohungsschutz**."
 
-#: ../../source/annexe_windows_securite.rst:121
+#: ../../source/annexe_windows_securite.rst:126
 msgid "**Gérer les paramètres** :"
 msgstr "**Einstellungen verwalten**:"
 
-#: ../../source/annexe_windows_securite.rst:123
+#: ../../source/annexe_windows_securite.rst:128
 msgid ""
 "Faites défiler vers le bas et cliquez sur **Gérer les paramètres** sous "
 "Paramètres de protection contre les virus et menaces."
@@ -273,11 +286,11 @@ msgstr ""
 "Scrollen Sie nach unten und klicken Sie unter den Einstellungen für "
 "Viren- & Bedrohungsschutz auf **Einstellungen verwalten**."
 
-#: ../../source/annexe_windows_securite.rst:128
+#: ../../source/annexe_windows_securite.rst:133
 msgid "**Ajouter ou supprimer des exclusions** :"
 msgstr "**Ausschlüsse hinzufügen oder entfernen**:"
 
-#: ../../source/annexe_windows_securite.rst:130
+#: ../../source/annexe_windows_securite.rst:135
 msgid ""
 "Faites défiler jusqu’à la section **Exclusions** et cliquez sur **Ajouter"
 " ou supprimer des exclusions**."
@@ -285,11 +298,11 @@ msgstr ""
 "Scrollen Sie bis zum Abschnitt **Ausschlüsse** und klicken Sie auf "
 "**Ausschlüsse hinzufügen oder entfernen**."
 
-#: ../../source/annexe_windows_securite.rst:135
+#: ../../source/annexe_windows_securite.rst:140
 msgid "**Ajouter une exclusion** :"
 msgstr "**Einen Ausschluss hinzufügen**:"
 
-#: ../../source/annexe_windows_securite.rst:137
+#: ../../source/annexe_windows_securite.rst:142
 msgid ""
 "Cliquez sur **Ajouter une exclusion** et sélectionnez **Fichier**. "
 "Naviguez ensuite jusqu’à l’exécutable que vous souhaitez exclure et "
@@ -299,11 +312,11 @@ msgstr ""
 " Navigieren Sie anschließend zu der ausführbaren Datei, die Sie "
 "ausschließen möchten, und wählen Sie sie aus."
 
-#: ../../source/annexe_windows_securite.rst:153
+#: ../../source/annexe_windows_securite.rst:158
 msgid "Vérifier l'intégrité du téléchargement (SHA256)"
 msgstr "Integrität des Downloads überprüfen (SHA256)"
 
-#: ../../source/annexe_windows_securite.rst:155
+#: ../../source/annexe_windows_securite.rst:160
 msgid ""
 "Chaque binaire publié sur la page des *releases* est accompagné d'un "
 "fichier ``.sha256`` contenant son empreinte cryptographique. Vérifier "
@@ -317,11 +330,11 @@ msgstr ""
 "heruntergeladene Datei authentisch ist und nicht verändert wurde – eine "
 "nützliche Garantie, wenn keine Code-Signatur vorhanden ist."
 
-#: ../../source/annexe_windows_securite.rst:160
+#: ../../source/annexe_windows_securite.rst:165
 msgid "Sous Windows (PowerShell), dans le dossier de téléchargement :"
 msgstr "Unter Windows (PowerShell), im Download-Ordner:"
 
-#: ../../source/annexe_windows_securite.rst:166
+#: ../../source/annexe_windows_securite.rst:171
 msgid ""
 "Comparez la valeur affichée avec celle du fichier ``blunderDB-"
 "windows-<version>.exe.sha256``. Les deux doivent être identiques."
@@ -329,6 +342,6 @@ msgstr ""
 "Vergleichen Sie den angezeigten Wert mit dem in der Datei ``blunderDB-"
 "windows-<version>.exe.sha256``. Beide müssen identisch sein."
 
-#: ../../source/annexe_windows_securite.rst:169
+#: ../../source/annexe_windows_securite.rst:174
 msgid "Sous Linux ou macOS :"
 msgstr "Unter Linux oder macOS:"
