@@ -4056,6 +4056,8 @@
             "diagram": "kaavion luku"
         },
         "importMenu": "Tuo asiakirja…",
+        "resumeChip": "Keskeneräinen tarkistus: {title}, {n} käsittelemätöntä merkintää.",
+        "resumeAction": "Jatka",
         "sheet": {
             "filter": {
                 "sure": "Varmat",

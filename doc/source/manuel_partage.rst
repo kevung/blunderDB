@@ -328,6 +328,13 @@ un document modifié depuis est relu. Ouvrir le relevé ``.json`` lui-même repr
 aussi la vérification, avec les vignettes tant que le document est à côté. L'import
 accepte les entrées vérifiées.
 
+Fermée avant l'import, la vérification reste proposée dans la barre d'état : la puce
+**Vérification inachevée** nomme le document et compte les entrées qui restent à
+traiter. **Reprendre** rouvre la planche sur l'entrée où elle était restée, sans
+repasser par la boîte de fichiers ; **Fermer** retire la puce sans toucher au relevé.
+Seul le dernier document vérifié est proposé, et il ne l'est plus une fois importé ou
+quand son relevé a disparu.
+
 Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; l'assistant n'offre
 pas ``--force``. La fenêtre s'ouvre dès le choix du fichier et nomme l'étape en
 cours (ouverture, examen du document, lecture, assemblage du relevé). Dès l'ouverture, une barre de

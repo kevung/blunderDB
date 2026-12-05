@@ -1,6 +1,6 @@
 <script>
     import { busyMessage } from '../utils/busyMessage.js';
-    import { onDestroy, tick } from 'svelte';
+    import { onDestroy, onMount, tick } from 'svelte';
     import { openModal, MODAL, statusBarTextStore, currentPositionIndexStore, commandTextStore, showCommandInputStore, dbMutationCounterStore, activeTabStore } from '../stores/uiStore';
     import { libraryCountsStore, refreshLibraryCounts, formatCount } from '../stores/libraryCountsStore.js';
     import { listBlunderCountStore, refreshListBlunderCount } from '../stores/listBlunderCountStore.js';
@@ -11,6 +11,8 @@
     import { loadAllPositions } from '../services/positionService.js';
     import { watchImportNoticeStore } from '../stores/watchStore.js';
     import { transcriptionResumeStore, refreshTranscriptionResume, resumeTranscriptionAnalysis, dismissTranscriptionResume } from '../services/transcriptionSave.js';
+    import { documentResumeStore, refreshDocumentResume, resumeDocument, forgetDocument } from '../services/documentResume.js';
+    import { documentImportStore } from '../stores/documentImportStore.js';
     import { transcriptionPromptStore, transcriptionNoticeStore } from '../stores/transcriptionStore.js';
     import { showFileImportModalStore, fileImportModeStore } from '../stores/importModalStore.js';
     import { activeGroupId, noteGroupJob, libraryWritten } from '../stores/groupActivityStore.js';
@@ -109,6 +111,12 @@
             return;
         }
         refreshTranscriptionResume();
+    });
+
+    // Une vérification de document laissée en cours ne dépend d'aucune base : son relevé est à
+    // côté du document. Recomptée au démarrage, puis à chaque fermeture de la planche.
+    onMount(() => {
+        refreshDocumentResume();
     });
 
     /**
@@ -377,6 +385,15 @@
             {$t('transcription.resumeAnalysis', { n: $transcriptionResumeStore.to_analyze })}
             <button type="button" class="transcription-resume-action" onclick={resumeTranscriptionAnalysis}>{$t('transcription.resumeAnalysisFinish')}</button>
             <button type="button" class="transcription-resume-action" onclick={dismissTranscriptionResume}>{$t('common.close')}</button>
+        </span>
+    {/if}
+    <!-- Vérification de document inachevée : Reprendre rouvre la planche où elle était ; Fermer
+         oublie la proposition, le relevé reste à côté du document. -->
+    {#if $documentResumeStore && $documentImportStore.phase === 'idle'}
+        <span class="transcription-resume-chip" data-testid="document-resume-chip" title={$documentResumeStore.path}>
+            {$t('documentImport.resumeChip', { title: $documentResumeStore.title, n: $documentResumeStore.toTreat })}
+            <button type="button" class="transcription-resume-action" onclick={resumeDocument}>{$t('documentImport.resumeAction')}</button>
+            <button type="button" class="transcription-resume-action" onclick={forgetDocument}>{$t('common.close')}</button>
         </span>
     {/if}
     <!-- Score et horloges du Duel, visibles l'onglet replié (ADR-0073). -->

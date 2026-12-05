@@ -4056,6 +4056,8 @@
             "diagram": "Lesen des Diagramms"
         },
         "importMenu": "Dokument importieren…",
+        "resumeChip": "Unvollendete Prüfung: {title}, {n} Eintrag/Einträge zu bearbeiten.",
+        "resumeAction": "Fortsetzen",
         "sheet": {
             "filter": {
                 "sure": "Sicher",

@@ -23,6 +23,7 @@ import {
 import { OpenDocumentDialog, ReadFileContent } from '../../wailsjs/go/gui/App.js';
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { followLive, carryLive } from './documentLiveService.js';
+import { rememberDocument, forgetDocument, refreshDocumentResume } from './documentResume.js';
 import { documentImportStore, initialDocumentImport, shownEntries, toTreat, verdictOf, SHEET_GROUPS } from '../stores/documentImportStore.js';
 import { openModal, closeModal, MODAL } from '../stores/uiStore.js';
 import { setStatusBarMessage } from './databaseService.js';
@@ -46,6 +47,11 @@ function messageOf(err) {
 function setBusy(phase) {
     importForegroundStore.set(phase === 'reading' || phase === 'importing');
 }
+
+// La planche ouverte est retenue avec l'entrée regardée : fermée, elle se reprend de la barre d'état.
+documentImportStore.subscribe((s) => {
+    if (s.phase === 'review' && s.releve) rememberDocument(s.path, s.summary?.title ?? '', s.rank);
+});
 
 /** @param {Partial<import('../stores/documentImportStore.js').DocumentImportState>} p */
 function patch(p) {
@@ -188,8 +194,9 @@ function followProgress() {
  * Lit un document (PDF, document rédigé, image, dossier d'images ou Relevé .json) et ouvre l'assistant.
  * Sans chemin, la personne le choisit dans la boîte de fichiers.
  * @param {string} [given]
+ * @param {number} [resumeRank] l'entrée où la planche était restée, montrée si elle l'est encore
  */
-export async function startDocumentImport(given) {
+export async function startDocumentImport(given, resumeRank = 0) {
     let path = '';
     let off = () => {};
     try {
@@ -199,7 +206,7 @@ export async function startDocumentImport(given) {
         // pages take seconds in which nothing else would answer the choice of the file.
         cancelRequested = false;
         setStatusBarMessage('');
-        documentImportStore.set({ ...initialDocumentImport(), phase: 'reading', path });
+        documentImportStore.set({ ...initialDocumentImport(), phase: 'reading', path, rank: resumeRank });
         setBusy('reading');
         openModal(MODAL.DOCUMENT_IMPORT);
         // A sheet or an archive blunderDB printed imports by its codes, not its diagrams.
@@ -310,6 +317,8 @@ export async function runDocumentImport() {
         }
         // La barre d'état compte les positions de la base : l'import vient d'en ajouter.
         void import('../stores/libraryCountsStore.js').then((m) => m.refreshLibraryCounts()).catch((err) => logger.warn('counts not refreshed after the document import:', err));
+        // Importé, le document n'est plus une vérification à reprendre ; son relevé reste.
+        forgetDocument();
         patch({ phase: 'done', result });
     } catch (err) {
         if (isCancellation(err)) {
@@ -352,6 +361,7 @@ export function closeDocumentImport() {
     setBusy('idle');
     closeModal();
     documentImportStore.set(initialDocumentImport());
+    void refreshDocumentResume();
 }
 
 /** Les entrées sous les filtres de la planche, dans l'ordre du document. */

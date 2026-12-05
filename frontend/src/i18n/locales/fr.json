@@ -4056,6 +4056,8 @@
             "diagram": "lecture du diagramme"
         },
         "importMenu": "Importer un document…",
+        "resumeChip": "Vérification inachevée : {title}, {n} entrée(s) à traiter.",
+        "resumeAction": "Reprendre",
         "sheet": {
             "filter": {
                 "sure": "Sûres",

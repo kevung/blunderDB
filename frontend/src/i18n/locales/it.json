@@ -4056,6 +4056,8 @@
             "diagram": "lettura del diagramma"
         },
         "importMenu": "Importa un documento…",
+        "resumeChip": "Verifica incompiuta: {title}, {n} voce/i da trattare.",
+        "resumeAction": "Riprendi",
         "sheet": {
             "filter": {
                 "sure": "Sicure",

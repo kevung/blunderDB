@@ -81,7 +81,8 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({ OpenDocumentDialog: vi.fn(async 
 
 import * as db from '../../wailsjs/go/database/Database.js';
 import * as app from '../../wailsjs/go/gui/App.js';
-import { startDocumentImport, setChoice, cancelDocumentImport } from '../services/documentImportService.js';
+import { startDocumentImport, setChoice, cancelDocumentImport, closeDocumentImport, runDocumentImport } from '../services/documentImportService.js';
+import { documentResumeStore, resumeDocument, refreshDocumentResume, loadDocumentResume } from '../services/documentResume.js';
 import { documentImportStore, initialDocumentImport } from '../stores/documentImportStore.js';
 import { activeModal, MODAL, activeTabStore } from '../stores/uiStore.js';
 import { activeCollectionStore } from '../stores/collectionStore.js';
@@ -344,6 +345,40 @@ describe('the verification sheet', () => {
         await startDocumentImport('/tmp/livre.pdf');
         expect(db.AnalyzeDocument).not.toHaveBeenCalled();
         await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 5'));
+    });
+
+    test('a sheet closed part way is offered again, on the entry it was left at, until imported', async () => {
+        localStorage.clear();
+        /** @type {any} */ (db.LoadDocumentReleve).mockResolvedValue('{}');
+        try {
+            const { getByTestId } = render(DocumentImportModal, { visible: true });
+            await startDocumentImport('/tmp/livre.pdf');
+            await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 4'));
+            documentImportStore.update((st) => ({ ...st, rank: 3 }));
+            closeDocumentImport();
+            await waitFor(() => expect(get(documentResumeStore)).toEqual({ path: '/tmp/livre.pdf', title: 'Livre', toTreat: 2 }));
+
+            await resumeDocument();
+            await waitFor(() => expect(getByTestId('document-sheet-reference').textContent).toBe('p. 3, Problem 5'));
+            expect(get(documentResumeStore)).toBeNull();
+
+            /** @type {any} */ (db.ImportDocumentReleve).mockResolvedValueOnce({ collection: 'Livre', added: 1, repeated: 0 });
+            await runDocumentImport();
+            closeDocumentImport();
+            await Promise.resolve();
+            expect(get(documentResumeStore)).toBeNull();
+            expect(loadDocumentResume()).toBeNull();
+        } finally {
+            /** @type {any} */ (db.LoadDocumentReleve).mockReset().mockResolvedValue('');
+        }
+    });
+
+    test('a document whose relevé is gone is no longer offered', async () => {
+        localStorage.setItem('blunderdb.documentImport.resume', JSON.stringify({ path: '/tmp/parti.pdf', title: 'Parti', rank: 2 }));
+        /** @type {any} */ (db.LoadDocumentReleve).mockResolvedValueOnce('');
+        await refreshDocumentResume();
+        expect(get(documentResumeStore)).toBeNull();
+        expect(loadDocumentResume()).toBeNull();
     });
 });
 
