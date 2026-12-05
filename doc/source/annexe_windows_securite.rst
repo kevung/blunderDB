@@ -76,6 +76,20 @@ ou encore
 
 voire le placer en quarantaine.
 
+Si blunderDB se ferme de lui-même quelques secondes après son lancement, ou
+après une première action comme la création d'une base, puis que, au lancement
+suivant, l'Explorateur affiche une boîte dont le titre est le chemin de
+l'exécutable avec le message *Windows ne parvient pas à accéder au périphérique,
+au chemin d'accès ou au fichier spécifié. Vous ne disposez peut-être pas des
+autorisations appropriées pour avoir accès à l'élément.*, Windows Defender a
+mis l'exécutable en quarantaine : il n'existe plus à son emplacement. Pour le
+récupérer, vérifiez d'abord son empreinte (:ref:`annexe_windows_sha256`), puis
+ouvrez **Sécurité Windows**, **Protection contre les virus et menaces**,
+**Historique de protection**, sélectionnez l'élément et choisissez
+**Autoriser sur l'appareil** (ou **Restaurer**). Pour éviter que le fichier ne
+soit de nouveau mis en quarantaine, appliquez ensuite l'exclusion décrite
+ci-dessous.
+
 Windows Defender est connu pour déclencher des faux positifs. Ce problème est
 explicitement mentionné dans la FAQ du site officiel de Golang (
 https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains projets
@@ -132,6 +146,8 @@ blunderDB :
 .. figure:: img/win7.png
    :align: center
 
+
+.. _annexe_windows_sha256:
 
 Vérifier l'intégrité du téléchargement (SHA256)
 -----------------------------------------------

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-06 03:58+0200\n"
+"POT-Creation-Date: 2026-12-05 15:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -175,6 +175,37 @@ msgstr "o incluso ponerlo en cuarentena."
 
 #: ../../source/annexe_windows_securite.rst:79
 msgid ""
+"Si blunderDB se ferme de lui-même quelques secondes après son lancement, "
+"ou après une première action comme la création d'une base, puis que, au "
+"lancement suivant, l'Explorateur affiche une boîte dont le titre est le "
+"chemin de l'exécutable avec le message *Windows ne parvient pas à accéder"
+" au périphérique, au chemin d'accès ou au fichier spécifié. Vous ne "
+"disposez peut-être pas des autorisations appropriées pour avoir accès à "
+"l'élément.*, Windows Defender a mis l'exécutable en quarantaine : il "
+"n'existe plus à son emplacement. Pour le récupérer, vérifiez d'abord son "
+"empreinte (:ref:`annexe_windows_sha256`), puis ouvrez **Sécurité "
+"Windows**, **Protection contre les virus et menaces**, **Historique de "
+"protection**, sélectionnez l'élément et choisissez **Autoriser sur "
+"l'appareil** (ou **Restaurer**). Pour éviter que le fichier ne soit de "
+"nouveau mis en quarantaine, appliquez ensuite l'exclusion décrite ci-"
+"dessous."
+msgstr ""
+"Si blunderDB se cierra solo unos segundos después de iniciarse, o después"
+" de una primera acción como la creación de una base de datos, y en el "
+"inicio siguiente el Explorador muestra un cuadro cuyo título es la ruta "
+"del ejecutable con el mensaje *Windows no puede acceder al dispositivo, "
+"ruta de acceso o archivo especificado. Es posible que no tenga los "
+"permisos adecuados para tener acceso al elemento.*, Windows Defender ha "
+"puesto el ejecutable en cuarentena: ya no existe en su ubicación. Para "
+"recuperarlo, compruebe primero su huella (:ref:`annexe_windows_sha256`), "
+"luego abra **Seguridad de Windows**, **Protección antivirus y contra "
+"amenazas**, **Historial de protección**, seleccione el elemento y elija "
+"**Permitir en el dispositivo** (o **Restaurar**). Para evitar que el "
+"archivo vuelva a ponerse en cuarentena, aplique después la exclusión "
+"descrita a continuación."
+
+#: ../../source/annexe_windows_securite.rst:93
+msgid ""
 "Windows Defender est connu pour déclencher des faux positifs. Ce problème"
 " est explicitement mentionné dans la FAQ du site officiel de Golang ( "
 "https://go.dev/doc/faq#virus ) ou dans des tickets Github de certains "
@@ -187,7 +218,7 @@ msgstr ""
 "algunos proyectos programados en Go ( https://github.com/golang/vscode-"
 "go/issues/3182 )."
 
-#: ../../source/annexe_windows_securite.rst:84
+#: ../../source/annexe_windows_securite.rst:98
 msgid ""
 "Exclure un fichier de l'analyse antivirus n'est pas un geste anodin : "
 "l'exclusion porte sur un chemin, et tout fichier placé ensuite à cet "
@@ -202,33 +233,33 @@ msgstr ""
 "exclusión, la que certifica que está ejecutando realmente el binario "
 "publicado."
 
-#: ../../source/annexe_windows_securite.rst:90
+#: ../../source/annexe_windows_securite.rst:104
 msgid ""
 "Si vous souhaitez malgré tout empêcher la Sécurité Windows d’analyser "
 "blunderDB :"
 msgstr "Si aun así desea impedir que la Seguridad de Windows analice blunderDB:"
 
-#: ../../source/annexe_windows_securite.rst:93
+#: ../../source/annexe_windows_securite.rst:107
 msgid "**Ouvrir la Sécurité Windows** :"
 msgstr "**Abrir la Seguridad de Windows**:"
 
-#: ../../source/annexe_windows_securite.rst:95
+#: ../../source/annexe_windows_securite.rst:109
 msgid "Allez dans **Démarrer** et tapez **Sécurité Windows**."
 msgstr "Vaya a **Inicio** y escriba **Seguridad de Windows**."
 
-#: ../../source/annexe_windows_securite.rst:100
+#: ../../source/annexe_windows_securite.rst:114
 msgid "**Aller à \"Protection contre les virus et menaces\"** :"
 msgstr "**Ir a \"Protección contra virus y amenazas\"**:"
 
-#: ../../source/annexe_windows_securite.rst:102
+#: ../../source/annexe_windows_securite.rst:116
 msgid "Cliquez sur **Protection contre les virus et menaces**."
 msgstr "Haga clic en **Protección contra virus y amenazas**."
 
-#: ../../source/annexe_windows_securite.rst:107
+#: ../../source/annexe_windows_securite.rst:121
 msgid "**Gérer les paramètres** :"
 msgstr "**Administrar la configuración**:"
 
-#: ../../source/annexe_windows_securite.rst:109
+#: ../../source/annexe_windows_securite.rst:123
 msgid ""
 "Faites défiler vers le bas et cliquez sur **Gérer les paramètres** sous "
 "Paramètres de protection contre les virus et menaces."
@@ -236,11 +267,11 @@ msgstr ""
 "Desplácese hacia abajo y haga clic en **Administrar la configuración** en"
 " Configuración de protección contra virus y amenazas."
 
-#: ../../source/annexe_windows_securite.rst:114
+#: ../../source/annexe_windows_securite.rst:128
 msgid "**Ajouter ou supprimer des exclusions** :"
 msgstr "**Agregar o quitar exclusiones**:"
 
-#: ../../source/annexe_windows_securite.rst:116
+#: ../../source/annexe_windows_securite.rst:130
 msgid ""
 "Faites défiler jusqu’à la section **Exclusions** et cliquez sur **Ajouter"
 " ou supprimer des exclusions**."
@@ -248,11 +279,11 @@ msgstr ""
 "Desplácese hasta la sección **Exclusiones** y haga clic en **Agregar o "
 "quitar exclusiones**."
 
-#: ../../source/annexe_windows_securite.rst:121
+#: ../../source/annexe_windows_securite.rst:135
 msgid "**Ajouter une exclusion** :"
 msgstr "**Agregar una exclusión**:"
 
-#: ../../source/annexe_windows_securite.rst:123
+#: ../../source/annexe_windows_securite.rst:137
 msgid ""
 "Cliquez sur **Ajouter une exclusion** et sélectionnez **Fichier**. "
 "Naviguez ensuite jusqu’à l’exécutable que vous souhaitez exclure et "
@@ -262,11 +293,11 @@ msgstr ""
 "continuación, navegue hasta el ejecutable que desea excluir y "
 "selecciónelo."
 
-#: ../../source/annexe_windows_securite.rst:137
+#: ../../source/annexe_windows_securite.rst:153
 msgid "Vérifier l'intégrité du téléchargement (SHA256)"
 msgstr "Verificar la integridad de la descarga (SHA256)"
 
-#: ../../source/annexe_windows_securite.rst:139
+#: ../../source/annexe_windows_securite.rst:155
 msgid ""
 "Chaque binaire publié sur la page des *releases* est accompagné d'un "
 "fichier ``.sha256`` contenant son empreinte cryptographique. Vérifier "
@@ -280,11 +311,11 @@ msgstr ""
 "ha sido alterado, lo que constituye una garantía útil en ausencia de "
 "firma de código."
 
-#: ../../source/annexe_windows_securite.rst:144
+#: ../../source/annexe_windows_securite.rst:160
 msgid "Sous Windows (PowerShell), dans le dossier de téléchargement :"
 msgstr "En Windows (PowerShell), en la carpeta de descargas:"
 
-#: ../../source/annexe_windows_securite.rst:150
+#: ../../source/annexe_windows_securite.rst:166
 msgid ""
 "Comparez la valeur affichée avec celle du fichier ``blunderDB-"
 "windows-<version>.exe.sha256``. Les deux doivent être identiques."
@@ -292,7 +323,6 @@ msgstr ""
 "Compare el valor mostrado con el del archivo ``blunderDB-"
 "windows-<version>.exe.sha256``. Ambos deben ser idénticos."
 
-#: ../../source/annexe_windows_securite.rst:153
+#: ../../source/annexe_windows_securite.rst:169
 msgid "Sous Linux ou macOS :"
 msgstr "En Linux o macOS:"
-
