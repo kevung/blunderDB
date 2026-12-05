@@ -573,7 +573,13 @@ func TestCompositeBombIsBounded(t *testing.T) {
 	if _, ok := fs.shape('A'); ok {
 		t.Fatal("a composite bomb read as a glyph")
 	}
-	if d := time.Since(start); d > time.Second {
+	// The race detector and coverage slow the walk tenfold; an unbounded one
+	// still overruns the stretched bound.
+	bound := time.Second
+	if raceEnabled || testing.CoverMode() != "" {
+		bound *= 10
+	}
+	if d := time.Since(start); d > bound {
 		t.Fatalf("refused in %v", d)
 	}
 }

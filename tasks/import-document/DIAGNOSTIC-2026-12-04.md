@@ -162,7 +162,7 @@ Mesures (chaque commande seule sur la machine, 3 répétitions, `GOTMPDIR` non e
    → temps mur, temps CPU user/sys (rapport = parallélisme effectif), « Maximum resident set size ».
 2. **Profil CPU et mémoire par fonction** : petit test temporaire (hors commit, dans le banc ou une
    branche) qui appelle `document.AnalyzeFile` sous `runtime/pprof` (CPU + `heap` en fin de chaque
-   phase), ou `go test ./pkg/blunderdb/document/structure -run TestMeasureScans -cpuprofile cpu.out
+   phase), ou `go test -tags measure ./pkg/blunderdb/document/structure -run TestMeasureScans -cpuprofile cpu.out
    -memprofile mem.out` avec `BLUNDERDB_DOCUMENT_BANC=$B BLUNDERDB_DOCUMENT_ONLY=robertie` ;
    lire `go tool pprof -top -cum cpu.out` (parts de `ScanContext`/`image/jpeg`, `normalize`,
    `locate`, `extractNumbers`, `extractCaptions`, G9).

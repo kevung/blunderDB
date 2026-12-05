@@ -197,36 +197,6 @@ func TestScanRefusals(t *testing.T) {
 	}
 }
 
-// TestScanJPX: a JPEG 2000 image reads as the same page as the lossless
-// grey samples it was made from.
-func TestScanJPX(t *testing.T) {
-	jp2, err := os.ReadFile("testdata/fixture.jp2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	im := pdftest.Image{Width: 320, Height: 40, BPC: 8, ColorSpace: "/DeviceGray", Filter: "/JPXDecode", Data: jp2}
-	d := pdftest.Doc{Pages: []pdftest.Page{{Width: 153.6, Height: 19.2, Content: "153.6 0 0 19.2 0 0 cm /Im1 Do", Images: []pdftest.Image{im}}}}
-	s, err := scanOf(t, d, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if g := at(s, 120, 30); g > 5 {
-		t.Errorf("bar: %d", g)
-	}
-	if g := at(s, 10, 30); g < 40 || g > 60 {
-		t.Errorf("gradient start: %d", g)
-	}
-	if g := at(s, 300, 5); g < 200 {
-		t.Errorf("gradient end: %d", g)
-	}
-	bad := im
-	bad.Data = []byte("not a JPEG 2000 stream")
-	d.Pages[0].Images = []pdftest.Image{bad}
-	if s, err := scanOf(t, d, 1); err != nil || len(s.Skipped) != 1 {
-		t.Errorf("a broken JPEG 2000 stream is skipped and named: %v %v", err, s)
-	}
-}
-
 // jpxWant is the grey image the JPEG 2000 fixtures were encoded from by a
 // third-party encoder: a ramp with a black bar.
 func jpxWant(x, y int) int {
@@ -343,6 +313,10 @@ func TestScanJPXRefusals(t *testing.T) {
 	p, _ := r.Page(1)
 	if s, err := r.Scan(p); err != nil || len(s.Skipped) != 1 || !strings.Contains(s.Skipped[0], "budget") {
 		t.Errorf("skipped: %v %v", err, s)
+	}
+	// A stream that is no JPEG 2000 at all is skipped and named.
+	if s, err := jpxPage(t, []byte("not a JPEG 2000 stream")); err != nil || len(s.Skipped) != 1 {
+		t.Errorf("a broken JPEG 2000 stream is skipped and named: %v %v", err, s)
 	}
 }
 

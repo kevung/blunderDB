@@ -1,3 +1,5 @@
+//go:build measure
+
 package structure
 
 import (
@@ -115,18 +117,4 @@ func TestGenerateWords(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(filepath.Dir(out), "xo.bin"), xo, 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// inkBox is the box of an image's ink.
-func inkBox(img *image.Gray) (x0, y0, x1, y1 int) {
-	b := img.Bounds()
-	x0, y0 = b.Dx(), b.Dy()
-	for y := 0; y < b.Dy(); y++ {
-		for x := 0; x < b.Dx(); x++ {
-			if img.GrayAt(x, y).Y < 128 {
-				x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x+1), max(y1, y+1)
-			}
-		}
-	}
-	return
 }
