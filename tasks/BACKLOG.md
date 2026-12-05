@@ -83,8 +83,6 @@ propre issue le jour où il est lancé.
   (3) compteur « Relevé : N à vérifier » dans la barre d'état et mémoire du poste des relevés en
   cours (ETUDE §5, jamais exportée) ; (4) les doutes entourés sur le plateau même, pas seulement
   nommés dessous ; (5) vignette d'un PDF dessiné par police (pas de rastériseur vectoriel).
-- **printsheet : `cubeChoices`** (`printsheet/positions.go:270-277`) — `Best` et `Others` peuvent
-  diverger si le libellé stocké n'est pas l'une des trois actions. Branche `fix/backlog-printsheet-cubechoices` (1401a23fc) non fusionnée, revue rouge deux fois (normaliseur local incomplet : « Double / Prendre », « Double / Refuser », « Double / Reject ») ; reprendre en s'appuyant sur `CanonicalCubeAction`.
 - **Archive papier : l'import n'est pas au catalogue d'actions** — le catalogue n'a pas d'entrée
   sans objet.
 - **Opérations longues encore sans progression ni annulation** (audit
@@ -130,18 +128,10 @@ une machine arm64 ne les a pas débloqués ; le registre des décisions amont et
   différée) : friction pour tout déploiement légitime pour attraper une erreur que la doc,
   `--help` et le Dockerfile signalent déjà. À revisiter si un déploiement nu survient
   réellement.
-- **ADR-0120 §4 : la reprise attend tout détenteur hors fond**, y compris `HoldCore` de
-  `db_gammonnet_compare.go`. À décider : (a) faire céder la comparaison comme un lot
-  (`HoldBackground` + `YieldsTo`) ; (b) corriger §4 (la reprise attend aussi un détenteur au
-  premier plan, le temps d'une de ses tâches).
 
 ## Ouvert — Frontend
 
 
-- **Restes de GB-C14 : libellés de groupes de la barre d'outils** — à trancher sur captures
-  avant/après : libellés sous les groupes ou menus déroulants. Le reste est fait (`PanelHeader`
-  pour Transcription, j/k du panneau Tournois, noms de touches des `.po` vérifiés conformes,
-  « Too good » vérifié ; b00e515c3). Le bouton « Élargir » est abandonné (décision du 2026-10-24).
 
 ## Ouvert — Tests / CI
 
@@ -198,6 +188,9 @@ MWC par décision (#597), M1 (L₇, #598) et M3 (difficulté par décision, #599
 
 ## Historique — items faits
 
+- **2026-12-05 — printsheet : `cubeChoices`** : fusion de `fix/printsheet-cubechoices-canonical` (eb5ef3297) ; `cubeChoices` suit `engine.BestCubeVerdict`, qui lit aussi No Redouble, Refuser/Reject et les libellés XG français ; test sur `ActionLabels` + corpus.
+- **2026-12-05 — ADR-0120 §4** : option (a), décidée par l'utilisateur : la comparaison gammonNet travaille en fond (`HoldBackground` + chercheur qui cède) ; fusion de `fix/adr0120-compare-fond`, dernier commit 7a293a883.
+- **2026-12-05 — restes de GB-C14, libellés de groupes de la barre d'outils : laissés en l'état** (décision utilisateur) : la barre convient, les infobulles suffisent.
 - **2026-12-05 — égalité ND == D/P** : libellé « Too good to double, pass » (7ce7e288f).
 - **2026-12-05 — test de tenant sur `/v1/positions.sheet`** (65ad54414).
 - **2026-12-05 — liaisons wailsjs régénérées** (e5acb2ba3).
