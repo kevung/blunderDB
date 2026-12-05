@@ -19,7 +19,15 @@ vi.mock('../../wailsjs/go/database/Database.js', async () => {
         GetLibrarySettings: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve({ errorThresholdMP: 80, blunderThresholdMP: 175 })),
         CountPositionsByFilters: (/** @type {any[]} */ ...a) => countPositions(...a),
         CountPositions: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(10)),
-        ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([]))
+        ListPositionIDs: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve([])),
+        LoadDocumentReleve: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve('{}')),
+        DocumentSheet: vi.fn((/** @type {unknown[]} */ ..._args) =>
+            Promise.resolve([
+                { rank: 1, state: 'sure' },
+                { rank: 2, state: 'to-verify' },
+                { rank: 3, state: 'uncertain', verified: true }
+            ])
+        )
     });
 });
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
@@ -212,6 +220,17 @@ describe('StatusBar — réactivité', () => {
         jobsStore.set([]);
         await tick();
         expect(screen.queryByTestId('jobs-chip')).toBeNull();
+    });
+
+    test("puce de la vérification de document inachevée : ce qui reste à traiter, et Fermer l'oublie", async () => {
+        localStorage.setItem('blunderdb.documentImport.resume', JSON.stringify({ path: '/docs/livre.pdf', title: 'Livre', rank: 2 }));
+        render(StatusBar);
+        const chip = await screen.findByTestId('document-resume-chip');
+        expect(chip.textContent).toContain('Livre');
+        expect(chip.textContent).toContain('1');
+        await fireEvent.click(/** @type {HTMLElement} */ (chip.querySelectorAll('button')[1]));
+        expect(screen.queryByTestId('document-resume-chip')).toBeNull();
+        expect(localStorage.getItem('blunderdb.documentImport.resume')).toBeNull();
     });
 });
 

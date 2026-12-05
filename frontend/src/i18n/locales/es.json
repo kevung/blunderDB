@@ -4056,6 +4056,8 @@
             "diagram": "lectura del diagrama"
         },
         "importMenu": "Importar un documento…",
+        "resumeChip": "Verificación sin terminar: {title}, {n} entrada(s) por tratar.",
+        "resumeAction": "Reanudar",
         "sheet": {
             "filter": {
                 "sure": "Seguras",

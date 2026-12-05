@@ -4056,6 +4056,8 @@
             "diagram": "diagram reading"
         },
         "importMenu": "Import a document…",
+        "resumeChip": "Unfinished verification: {title}, {n} entry(ies) left to treat.",
+        "resumeAction": "Resume",
         "sheet": {
             "filter": {
                 "sure": "Sure",
