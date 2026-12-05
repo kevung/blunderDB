@@ -3964,6 +3964,7 @@
         "moveUp": "Up",
         "moveDown": "Down",
         "remove": "Remove",
+        "clearEnded": "Clear",
         "pauseAll": "Pause all",
         "cores": "Cores",
         "yielded": "Yielding",

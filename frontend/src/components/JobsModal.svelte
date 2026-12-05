@@ -2,6 +2,7 @@
     // Le panneau Calculs : les tâches durables de toutes les bibliothèques, en cours, en
     // attente et terminées (registre de tâches, ADR-0115).
     import Modal from './Modal.svelte';
+    import { trackWidth } from '../utils/trackWidth.js';
     import { t } from '../i18n';
     import { jobsStore, coresStore, runningJobs, waitingJobs, endedJobs, allPaused, pauseJob, resumeJob, cancelJob, removeJob, moveJob, toggleAllPaused } from '../stores/jobsStore.js';
     import { fileImportMinimizedStore, showFileImportModalStore } from '../stores/importModalStore.js';
@@ -46,6 +47,25 @@
     /** @param {import('../stores/jobsStore.js').JobInfo} job */
     const isLast = (job) => !$waitingJobs.some((j) => j.library === job.library && j.position > job.position);
 
+    // Les terminés restent repliés tant que quelque chose court ou attend, ouverts sinon ;
+    // un clic de l'utilisateur l'emporte jusqu'à la fermeture du panneau.
+    /** @type {boolean | null} */
+    let endedChoice = $state(null);
+    const endedOpen = $derived(endedChoice ?? $runningJobs.length + $waitingJobs.length === 0);
+    $effect(() => {
+        if (!visible) endedChoice = null;
+    });
+
+    // Below this width, in ems of the panel's text, the columns no longer hold a row on one line.
+    const NARROW_EM = 60;
+    let narrow = $state(false);
+    /** @param {HTMLElement} node */
+    const narrowBelow = (node) => trackWidth(node, (width) => (narrow = width < NARROW_EM * parseFloat(getComputedStyle(node).fontSize)));
+
+    function clearEnded() {
+        for (const job of $endedJobs) removeJob(job.id);
+    }
+
     // Le compteur mène à la bibliothèque qui porte la tâche.
     /** @param {number} library */
     async function showLibrary(library) {
@@ -54,74 +74,82 @@
     }
 </script>
 
+{#snippet rows(/** @type {string} */ id, /** @type {import('../stores/jobsStore.js').JobInfo[]} */ list)}
+    <ul class="list">
+        {#each list as job (job.id)}
+            {@const pct = percent(job)}
+            <li class="row" data-testid="job-row" data-job-id={job.id} data-state={job.state}>
+                <span class="ident">
+                    <span class="kind"
+                        >{kindLabel(job)}{#if job.state === 'running' && job.yielded}
+                            <span class="yielded" data-testid="job-yielded">{$t('calculs.yielded')}</span>{/if}</span
+                    >
+                    <span class="object" title={objectLabel(job)}>{objectLabel(job)}</span>
+                    {#if job.library > 0}
+                        <span class="library" style="--group-color: var(--group-color-{groupColorIndex(job.library)})" title={libraryName(job.library)} data-testid="job-library">
+                            <span class="chip"></span><span class="name">{libraryName(job.library)}</span>
+                        </span>
+                    {:else}
+                        <span class="library"></span>
+                    {/if}
+                </span>
+                <span class="meter">
+                    <progress class="bar" value={pct ?? undefined} max="100" aria-label={$t('calculs.progress')}></progress>
+                    {#if job.total > 0}
+                        <button type="button" class="count" data-testid="job-count" onclick={() => showLibrary(job.library)}>{job.done} / {job.total}</button>
+                    {:else}
+                        <span class="count">{job.done > 0 ? job.done : ''}</span>
+                    {/if}
+                    <span class="actions">
+                        {#if id === 'running'}
+                            {#if job.state === 'paused'}
+                                <button type="button" data-testid="job-resume" onclick={() => resumeJob(job.id)}>{$t('calculs.resume')}</button>
+                            {:else if job.pausable}
+                                <button type="button" data-testid="job-pause" onclick={() => pauseJob(job.id)}>{$t('calculs.pause')}</button>
+                            {/if}
+                            {#if job.kind === 'import' && $fileImportMinimizedStore}
+                                <button
+                                    type="button"
+                                    data-testid="job-show"
+                                    onclick={() => {
+                                        fileImportMinimizedStore.set(false);
+                                        showFileImportModalStore.set(true);
+                                        onClose?.();
+                                    }}>{$t('calculs.show')}</button
+                                >
+                            {/if}
+                            {#if job.cancelable}
+                                <button type="button" data-testid="job-cancel" onclick={() => cancelJob(job.id)}>{$t('calculs.cancel')}</button>
+                            {/if}
+                        {:else if id === 'waiting'}
+                            {#if job.state === 'paused'}
+                                <span class="end" data-testid="job-paused">{$t('calculs.pause')}</span>
+                                <button type="button" data-testid="job-resume" onclick={() => resumeJob(job.id)}>{$t('calculs.resume')}</button>
+                            {/if}
+                            <button type="button" data-testid="job-up" disabled={job.position <= 1} onclick={() => moveJob(job.id, job.position - 2)}>{$t('calculs.moveUp')}</button>
+                            <button type="button" data-testid="job-down" disabled={isLast(job)} onclick={() => moveJob(job.id, job.position)}>{$t('calculs.moveDown')}</button>
+                            <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
+                        {:else}
+                            <span class="end" data-testid="job-end">{$t(`calculs.end_${job.state}`)}</span>
+                            <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
+                        {/if}
+                    </span>
+                </span>
+            </li>
+        {/each}
+    </ul>
+{/snippet}
+
 {#snippet group(/** @type {string} */ id, /** @type {string} */ title, /** @type {import('../stores/jobsStore.js').JobInfo[]} */ list)}
     {#if list.length > 0}
         <section data-testid="jobs-{id}">
             <h3>{title} <span class="n">{list.length}</span></h3>
-            <ul class="list">
-                {#each list as job (job.id)}
-                    {@const pct = percent(job)}
-                    <li class="row" data-testid="job-row" data-job-id={job.id} data-state={job.state}>
-                        <span class="kind"
-                            >{kindLabel(job)}{#if job.state === 'running' && job.yielded}
-                                <span class="yielded" data-testid="job-yielded">{$t('calculs.yielded')}</span>{/if}</span
-                        >
-                        <span class="object" title={objectLabel(job)}>{objectLabel(job)}</span>
-                        {#if job.library > 0}
-                            <span class="library" style="--group-color: var(--group-color-{groupColorIndex(job.library)})" title={libraryName(job.library)} data-testid="job-library">
-                                <span class="chip"></span><span class="name">{libraryName(job.library)}</span>
-                            </span>
-                        {:else}
-                            <span></span>
-                        {/if}
-                        <progress class="bar" value={pct ?? undefined} max="100" aria-label={$t('calculs.progress')}></progress>
-                        {#if job.total > 0}
-                            <button type="button" class="count" data-testid="job-count" onclick={() => showLibrary(job.library)}>{job.done} / {job.total}</button>
-                        {:else}
-                            <span class="count">{job.done > 0 ? job.done : ''}</span>
-                        {/if}
-                        <span class="actions">
-                            {#if id === 'running'}
-                                {#if job.state === 'paused'}
-                                    <button type="button" data-testid="job-resume" onclick={() => resumeJob(job.id)}>{$t('calculs.resume')}</button>
-                                {:else if job.pausable}
-                                    <button type="button" data-testid="job-pause" onclick={() => pauseJob(job.id)}>{$t('calculs.pause')}</button>
-                                {/if}
-                                {#if job.kind === 'import' && $fileImportMinimizedStore}
-                                    <button
-                                        type="button"
-                                        data-testid="job-show"
-                                        onclick={() => {
-                                            fileImportMinimizedStore.set(false);
-                                            showFileImportModalStore.set(true);
-                                            onClose?.();
-                                        }}>{$t('calculs.show')}</button
-                                    >
-                                {/if}
-                                {#if job.cancelable}
-                                    <button type="button" data-testid="job-cancel" onclick={() => cancelJob(job.id)}>{$t('calculs.cancel')}</button>
-                                {/if}
-                            {:else if id === 'waiting'}
-                                {#if job.state === 'paused'}
-                                    <span class="end" data-testid="job-paused">{$t('calculs.pause')}</span>
-                                    <button type="button" data-testid="job-resume" onclick={() => resumeJob(job.id)}>{$t('calculs.resume')}</button>
-                                {/if}
-                                <button type="button" data-testid="job-up" disabled={job.position <= 1} onclick={() => moveJob(job.id, job.position - 2)}>{$t('calculs.moveUp')}</button>
-                                <button type="button" data-testid="job-down" disabled={isLast(job)} onclick={() => moveJob(job.id, job.position)}>{$t('calculs.moveDown')}</button>
-                                <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
-                            {:else}
-                                <span class="end" data-testid="job-end">{$t(`calculs.end_${job.state}`)}</span>
-                                <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
-                            {/if}
-                        </span>
-                    </li>
-                {/each}
-            </ul>
+            {@render rows(id, list)}
         </section>
     {/if}
 {/snippet}
 
-<Modal open={visible} onclose={onClose} size="large" label={$t('calculs.title')}>
+<Modal open={visible} onclose={onClose} size="tall" label={$t('calculs.title')}>
     <h2 class="modal-title">{$t('calculs.title')}</h2>
     <div class="head" data-testid="jobs-head">
         {#if $coresStore}
@@ -132,23 +160,48 @@
         </button>
     </div>
 
-    {#if $jobsStore.length === 0}
-        <p class="empty" data-testid="jobs-empty">{$t('calculs.empty')}</p>
-    {/if}
-    {@render group('running', $t('calculs.running'), $runningJobs)}
-    {@render group('waiting', $t('calculs.waiting'), $waitingJobs)}
-    {@render group('ended', $t('calculs.ended'), $endedJobs)}
+    <div class="scroll" class:narrow data-testid="jobs-scroll" use:narrowBelow>
+        {#if $jobsStore.length === 0}
+            <p class="empty" data-testid="jobs-empty">{$t('calculs.empty')}</p>
+        {/if}
+        {@render group('running', $t('calculs.running'), $runningJobs)}
+        {@render group('waiting', $t('calculs.waiting'), $waitingJobs)}
+        {#if $endedJobs.length > 0}
+            <section data-testid="jobs-ended">
+                <h3 class="ended-head">
+                    <button type="button" class="toggle" data-testid="jobs-ended-toggle" aria-expanded={endedOpen} onclick={() => (endedChoice = !endedOpen)}>
+                        <span class="caret" class:open={endedOpen} aria-hidden="true">▸</span>
+                        {$t('calculs.ended')} <span class="n">{$endedJobs.length}</span>
+                    </button>
+                    <button type="button" data-testid="jobs-clear-ended" onclick={clearEnded}>{$t('calculs.clearEnded')}</button>
+                </h3>
+                {#if endedOpen}
+                    {@render rows('ended', $endedJobs)}
+                {/if}
+            </section>
+        {/if}
+    </div>
 </Modal>
 
 <style>
     .head {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2);
-        margin-bottom: var(--space-2);
     }
     .cores {
         font-variant-numeric: tabular-nums;
+    }
+    /* The one scrolling element: the box is as tall as the window, the head stays put. */
+    .scroll {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-gutter: stable;
+        margin: 0 calc(-1 * var(--space-2));
+        padding: 0 var(--space-2);
     }
     .yielded {
         display: block;
@@ -159,34 +212,99 @@
         margin: var(--space-2) 0 var(--space-1);
         font-weight: 600;
     }
+    section:first-of-type h3 {
+        margin-top: 0;
+    }
+    .ended-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        font-weight: normal;
+    }
+    .toggle {
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .caret {
+        display: inline-block;
+        width: 1em;
+        transition: transform 0.1s;
+    }
+    .caret.open {
+        transform: rotate(90deg);
+    }
     .n,
     .empty,
     .end,
     .kind {
         color: var(--color-text-muted);
     }
+    /* Wide: one grid per group, its rows aligned on shared columns (subgrid). Narrow: each
+       row on two lines, what the task is above, where it stands and what to do below. */
     .list {
         list-style: none;
         margin: 0;
         padding: 0;
-        max-height: calc(40vh / var(--ui-scale, 1));
-        overflow-y: auto;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto 8em auto auto;
+        column-gap: var(--space-3);
     }
     .row {
+        grid-column: 1 / -1;
         display: grid;
-        grid-template-columns: 7em minmax(0, 1fr) 9em 8em 6em auto;
+        grid-template-columns: subgrid;
         align-items: center;
-        gap: var(--space-2);
         padding: var(--space-1) 0;
         border-bottom: 1px solid var(--color-border);
     }
+    .ident,
+    .meter {
+        display: contents;
+    }
+    .narrow .list {
+        display: block;
+    }
+    .narrow .row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-1);
+    }
+    .narrow .ident,
+    .narrow .meter {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+    .narrow .meter {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .narrow .object {
+        flex: 1 1 0;
+    }
+    .narrow .bar {
+        flex: 1 1 6em;
+        min-width: 4em;
+    }
+    .narrow .library:empty {
+        display: none;
+    }
     .object,
     .name {
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
     .library {
+        max-width: 12em;
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -202,8 +320,13 @@
     .bar {
         width: 100%;
     }
+    .narrow .bar {
+        width: auto;
+    }
     .count {
+        justify-self: end;
         text-align: right;
+        white-space: nowrap;
         font-variant-numeric: tabular-nums;
     }
     button.count {
@@ -216,6 +339,8 @@
     }
     .actions {
         display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
         gap: var(--space-1);
         justify-content: flex-end;
     }
