@@ -1,0 +1,278 @@
+// Outil jetable de la maquette C (#1039) : agrège les décisions comptées d'une
+// base selon des axes mesurables (phase, écart de pips, ancres, barre), avec
+// thème et plan de jeu recalculés. Lecture seule. Sortie JSON.
+package main
+
+import (
+	"database/sql"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"math"
+	"os"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
+	_ "modernc.org/sqlite"
+)
+
+type agg struct {
+	N      int     `json:"n"`      // décisions comptées
+	Sum    int64   `json:"sum"`    // somme des erreurs (mp)
+	SumSq  float64 `json:"sumsq"`  // somme des carrés (mp²)
+	NErr   int     `json:"nerr"`   // erreurs >= 50 mp
+	Themed int     `json:"themed"` // erreurs avec un thème
+}
+
+func (a *agg) add(e int64, isErr, themed bool) {
+	a.N++
+	a.Sum += e
+	a.SumSq += float64(e) * float64(e)
+	if isErr {
+		a.NErr++
+	}
+	if themed {
+		a.Themed++
+	}
+}
+
+func mirror(b *domain.Board) domain.Board {
+	var out domain.Board
+	for i := 0; i <= 25; i++ {
+		pt := b.Points[25-i]
+		switch pt.Color {
+		case domain.Black:
+			out.Points[i] = domain.Point{Checkers: pt.Checkers, Color: domain.White}
+		case domain.White:
+			out.Points[i] = domain.Point{Checkers: pt.Checkers, Color: domain.Black}
+		default:
+			out.Points[i] = domain.Point{Color: domain.None}
+		}
+	}
+	out.Bearoff = [2]int{b.Bearoff[1], b.Bearoff[0]}
+	return out
+}
+
+func anchors(b *domain.Board, c, from, to int) int {
+	n := 0
+	for i := from; i <= to; i++ {
+		if b.Points[i].Color == c && b.Points[i].Checkers >= 2 {
+			n++
+		}
+	}
+	return n
+}
+
+func pip(b *domain.Board, c int) int {
+	p := 0
+	if c == domain.Black {
+		p += b.Points[25].Checkers * 25
+		for i := 1; i <= 24; i++ {
+			if b.Points[i].Color == domain.Black {
+				p += b.Points[i].Checkers * i
+			}
+		}
+		return p
+	}
+	p += b.Points[0].Checkers * 25
+	for i := 1; i <= 24; i++ {
+		if b.Points[i].Color == domain.White {
+			p += b.Points[i].Checkers * (25 - i)
+		}
+	}
+	return p
+}
+
+func pipBand(d int) string {
+	switch {
+	case d <= -20:
+		return "a20"
+	case d <= -6:
+		return "a6"
+	case d <= 5:
+		return "eq"
+	case d <= 19:
+		return "r6"
+	default:
+		return "r20"
+	}
+}
+
+var phaseName = map[domain.GamePhase]string{
+	domain.PhaseOpening: "ouverture", domain.PhaseMiddlegame: "milieu",
+	domain.PhaseRace: "course", domain.PhaseBearoff: "sortie",
+}
+
+func main() {
+	dbPath := flag.String("db", "", "")
+	mod := flag.Int("mod", 1, "")
+	rem := flag.Int("rem", 0, "")
+	player := flag.String("player", "", "")
+	flag.Parse()
+
+	var active []string
+	for code, label := range domain.ActionLabels() {
+		switch engine.CanonicalCubeAction(label) {
+		case engine.CubeDouble, engine.CubeTake, engine.CubePass:
+			active = append(active, strconv.Itoa(code))
+			continue
+		}
+		if strings.Contains(strings.ToLower(label), "beaver") {
+			active = append(active, strconv.Itoa(code))
+		}
+	}
+	labels := domain.ActionLabels()
+
+	db, err := sql.Open("sqlite", "file:"+*dbPath+"?mode=ro")
+	if err != nil {
+		panic(err)
+	}
+	q := `SELECT p.id, p.state, COALESCE(p.decision_type,0), COALESCE(p.player_on_roll,0), COALESCE(p.dice_1,0), COALESCE(p.dice_2,0),
+		COALESCE(p.cube_value,0), COALESCE(p.cube_owner,0), COALESCE(p.score_1,0), COALESCE(p.score_2,0),
+		p.game_phase, COALESCE(p.pip_diff,0), mv.decision_error_mp, COALESCE(mv.checker_move,''), COALESCE(mv.cube_action,-1),
+		COALESCE(a.best_cube_action,-1), m.id, COALESCE(m.match_date,''),
+		CASE WHEN p.decision_type=0 AND mv.decision_error_mp >= 60 THEN a.data END
+		FROM move mv JOIN position p ON p.id = mv.position_id JOIN analysis a ON a.position_id = p.id
+		JOIN game g ON g.id = mv.game_id JOIN match m ON m.id = g.match_id
+		WHERE mv.id % ? = ? AND mv.decision_error_mp IS NOT NULL
+		AND ((p.decision_type = 0 AND a.is_forced = 0) OR (p.decision_type = 1 AND (mv.cube_action IN (` + strings.Join(active, ",") + `) OR mv.is_close_cube = 1)))
+		AND (? = '' OR (m.player1_name = ? AND mv.player = 1) OR (m.player2_name = ? AND mv.player = -1))`
+	rows, err := db.Query(q, *mod, *rem, *player, *player, *player)
+	if err != nil {
+		panic(err)
+	}
+	cats := map[string]*agg{}
+	add := func(k string, e int64, isErr, themed bool) {
+		a := cats[k]
+		if a == nil {
+			a = &agg{}
+			cats[k] = a
+		}
+		a.add(e, isErr, themed)
+	}
+	type mstat struct {
+		Date string `json:"date"`
+		N    int    `json:"n"`
+		Sum  int64  `json:"sum"`
+	}
+	matches := map[int64]*mstat{}
+	var phaseMismatch, pipMismatch, total int
+	for rows.Next() {
+		var id, errMP, mid int64
+		var state, played, mdate string
+		var data []byte
+		var dt, por, d1, d2, cv, co, s1, s2, phase, pipDiff, cubeAct, bestCube int
+		if err := rows.Scan(&id, &state, &dt, &por, &d1, &d2, &cv, &co, &s1, &s2, &phase, &pipDiff, &errMP, &played, &cubeAct, &bestCube, &mid, &mdate, &data); err != nil {
+			panic(err)
+		}
+		total++
+		pos := engine.ReconstructPosition(id, state, dt, por, d1, d2, cv, co, s1, s2, 0, 0)
+		ph := engine.ClassifyGamePhase(&pos)
+		if int(ph) != phase {
+			phaseMismatch++
+		}
+		b := pos.Board
+		if pos.PlayerOnRoll == domain.White {
+			b = mirror(&pos.Board)
+		}
+		d := pip(&b, domain.Black) - pip(&b, domain.White)
+		if absI(d) != absI(pipDiff) {
+			pipMismatch++
+		}
+		gt := engine.ClassifyGameType(&pos).String()
+		isErr := errMP >= 50
+		theme := ""
+		kind := "pions"
+		if dt == 1 {
+			kind = "videau"
+			if errMP >= engine.ExplainMinCostMP && bestCube >= 0 && bestCube < len(labels) && cubeAct >= 0 && cubeAct < len(labels) {
+				theme = cubeThemeOf(labels[bestCube], labels[cubeAct])
+			}
+		} else if data != nil {
+			if ana, err := engine.DecodeAnalysisFromStorage(data); err == nil {
+				theme = engine.ExplainChecker(&pos, &ana, played).Theme
+			}
+		}
+		themed := theme != ""
+		if !themed {
+			theme = "aucun"
+		}
+		pname := phaseName[ph]
+		band := pipBand(d)
+		var st string
+		switch {
+		case pname == "course" || pname == "sortie":
+			st = pname
+		case b.Points[25].Checkers > 0:
+			st = "barX"
+		case b.Points[0].Checkers > 0:
+			st = "barO"
+		default:
+			h := anchors(&b, domain.Black, 19, 24)
+			if h > 2 {
+				h = 2
+			}
+			s := anchors(&b, domain.White, 1, 6)
+			if s > 1 {
+				s = 1
+			}
+			st = fmt.Sprintf("h%ds%d", h, s)
+		}
+		if pname == "ouverture" {
+			st = "ouverture"
+		}
+		keys := []string{"all", "kind:" + kind, "phase:" + pname, "pip:" + band, "st:" + st, "cell:" + st + "|" + band, "gt:" + gt}
+		if isErr {
+			keys = append(keys, "theme:"+kind+":"+theme, "fam:"+st+"|"+kind+":"+theme)
+		}
+		for _, k := range keys {
+			add(k, errMP, isErr, themed)
+		}
+		ms := matches[mid]
+		if ms == nil {
+			ms = &mstat{Date: mdate}
+			matches[mid] = ms
+		}
+		ms.N++
+		ms.Sum += errMP
+	}
+	if err := rows.Err(); err != nil {
+		panic(err)
+	}
+	var series []*mstat
+	if *player != "" {
+		for _, m := range matches {
+			series = append(series, m)
+		}
+		sort.Slice(series, func(i, j int) bool { return series[i].Date < series[j].Date })
+	}
+	out := map[string]any{
+		"total": total, "phase_mismatch": phaseMismatch, "pip_abs_mismatch": pipMismatch,
+		"cats": cats, "matches": series, "mod": *mod,
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", " ")
+	_ = enc.Encode(out)
+	_ = math.Pi
+}
+
+func absI(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+// cubeThemeOf mirrors the four direction cells of storage.ClassifyCubeDirection.
+func cubeThemeOf(best, played string) string {
+	switch cell := storage.ClassifyCubeDirection(best, played); cell {
+	case storage.CubeCellOfferMissed, storage.CubeCellOfferPremature,
+		storage.CubeCellAnswerWrongPass, storage.CubeCellAnswerWrongTake:
+		return cell
+	}
+	return ""
+}
