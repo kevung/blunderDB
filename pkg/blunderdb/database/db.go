@@ -677,6 +677,9 @@ func (d *Database) openDatabase(ctx context.Context, path string, progress func(
 			return
 		}
 		d.path = path
+		if path != ":memory:" {
+			sweepMergeOrphans(filepath.Dir(path))
+		}
 	}()
 
 	// The PRAGMAs (foreign_keys=ON, busy_timeout, WAL, …) travel in the DSN

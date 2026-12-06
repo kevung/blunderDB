@@ -9,12 +9,14 @@ import (
 	"os"
 	"path/filepath"
 	"sync/atomic"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/issuance"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/filelock"
 )
 
 // MergeFile merges the library stored at path into this one by TransferTo
@@ -54,7 +56,7 @@ func (d *Database) mergeFile(ctx context.Context, path, password string, opts Ex
 	}
 	ctx, done := d.beginCancellableImportFrom(ctx)
 	defer done()
-	dir, err := d.mergeWorkDir()
+	dir, release, err := d.mergeWorkDir()
 	if err != nil {
 		return ingest.TransferReport{}, err
 	}
@@ -63,6 +65,7 @@ func (d *Database) mergeFile(ctx context.Context, path, password string, opts Ex
 			slog.Warn("merge: removing the working folder", "dir", dir, "err", rmErr)
 		}
 	}()
+	defer release()
 	src, closeSrc, err := openMergeSource(ctx, path, password, dir, true)
 	if err != nil {
 		return ingest.TransferReport{}, err
@@ -80,17 +83,60 @@ func (d *Database) mergeFile(ctx context.Context, path, password string, opts Ex
 
 // mergeWorkDir creates the merge's working folder beside the open library,
 // on the disk that holds it and so has room for its like; the system's
-// temporary folder only for a library with no file.
-func (d *Database) mergeWorkDir() (string, error) {
+// temporary folder only for a library with no file. The folder holds a lock
+// for as long as the merge runs (release), so that the sweep of an instance
+// that opens a library beside it (sweepMergeOrphans) leaves it alone.
+func (d *Database) mergeWorkDir() (dir string, release func(), err error) {
 	parent := ""
 	if open := d.openPath.Load(); open != nil && *open != "" && *open != ":memory:" {
 		parent = filepath.Dir(*open)
 	}
-	dir, err := os.MkdirTemp(parent, ".blunderdb-merge-*")
+	dir, err = os.MkdirTemp(parent, mergeDirPattern)
 	if err != nil {
-		return "", fmt.Errorf("merge: create a working folder: %w", err)
+		return "", nil, fmt.Errorf("merge: create a working folder: %w", err)
 	}
-	return dir, nil
+	lock, ok, err := filelock.TryExclusive(filepath.Join(dir, mergeLockName))
+	if err != nil || !ok {
+		_ = os.RemoveAll(dir)
+		return "", nil, fmt.Errorf("merge: lock the working folder %s: %v", dir, err)
+	}
+	return dir, func() { _ = lock.Release() }, nil
+}
+
+const (
+	mergeDirPattern = ".blunderdb-merge-*"
+	mergeLockName   = "lock"
+	// mergeOrphanAge spares a folder a merge has just created and not yet
+	// locked.
+	mergeOrphanAge = time.Minute
+)
+
+// sweepMergeOrphans removes the merge working folders in dir that no merge
+// holds: a crash leaves them, with a copy of a library and perhaps the clear
+// content of a protected one. A folder another merge locks — of this
+// process or another instance — is left.
+func sweepMergeOrphans(dir string) {
+	found, err := filepath.Glob(filepath.Join(dir, mergeDirPattern))
+	if err != nil {
+		return
+	}
+	for _, work := range found {
+		info, err := os.Stat(work)
+		if err != nil || !info.IsDir() || time.Since(info.ModTime()) < mergeOrphanAge {
+			continue
+		}
+		lockPath := filepath.Join(work, mergeLockName)
+		if _, err := os.Stat(lockPath); err == nil {
+			lock, ok, err := filelock.TryExclusive(lockPath)
+			if err != nil || !ok {
+				continue
+			}
+			_ = lock.Release()
+		}
+		if err := os.RemoveAll(work); err != nil {
+			slog.Warn("merge: removing a working folder left by a crash", "dir", work, "err", err)
+		}
+	}
 }
 
 // openMergeSource opens the library a merge reads, without writing to path.
@@ -283,7 +329,7 @@ func (d *Database) AnalyzeMergeFile(path, password string) (map[string]interface
 		return nil, ErrImportIsOpenDatabase
 	}
 	ctx := context.Background()
-	dir, err := d.mergeWorkDir()
+	dir, release, err := d.mergeWorkDir()
 	if err != nil {
 		return nil, err
 	}
@@ -292,6 +338,7 @@ func (d *Database) AnalyzeMergeFile(path, password string) (map[string]interface
 			slog.Warn("merge preview: removing the working folder", "dir", dir, "err", rmErr)
 		}
 	}()
+	defer release()
 	// No single snapshot: the preview reads a row set while it looks up
 	// others, which one connection cannot serve; it is an estimate.
 	src, closeSrc, err := openMergeSource(ctx, path, password, dir, false)

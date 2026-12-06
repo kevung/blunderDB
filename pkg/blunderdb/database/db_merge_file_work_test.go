@@ -8,8 +8,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/issuance"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/filelock"
 )
 
 // richFile writes a seeded library to a file of its own and returns its path.
@@ -354,5 +356,53 @@ func TestAnalyzeMergeFile_ReadsAFileInAReadOnlyFolder(t *testing.T) {
 	}
 	if res["total"] != n {
 		t.Errorf("preview total %v, want %d", res["total"], n)
+	}
+}
+
+// Opening a library sweeps the merge working folders a crash left beside
+// it, the clear content of a protected copy among them; a folder a running
+// merge locks, or one just created, is left.
+func TestOpenDatabase_SweepsMergeFoldersACrashLeft(t *testing.T) {
+	d, path := openTemp(t, "library.db")
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	parent := filepath.Dir(path)
+	old := time.Now().Add(-2 * mergeOrphanAge)
+	mkWork := func(name string, locked bool, at time.Time) string {
+		dir := filepath.Join(parent, ".blunderdb-merge-"+name)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "source.db"), []byte("clear"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		lock, ok, err := filelock.TryExclusive(filepath.Join(dir, mergeLockName))
+		if err != nil || !ok {
+			t.Fatalf("lock %s: %v", name, err)
+		}
+		if locked {
+			t.Cleanup(func() { _ = lock.Release() })
+		} else {
+			_ = lock.Release()
+		}
+		if err := os.Chtimes(dir, at, at); err != nil {
+			t.Fatal(err)
+		}
+		return dir
+	}
+	orphan := mkWork("orphan", false, old)
+	held := mkWork("held", true, old)
+	young := mkWork("young", false, time.Now())
+	if err := d.OpenDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(orphan); !os.IsNotExist(err) {
+		t.Errorf("the orphan folder is still there (%v)", err)
+	}
+	for _, dir := range []string{held, young} {
+		if _, err := os.Stat(filepath.Join(dir, "source.db")); err != nil {
+			t.Errorf("%s was swept: %v", filepath.Base(dir), err)
+		}
 	}
 }
