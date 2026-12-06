@@ -40,6 +40,10 @@ func (d *Database) MergeFile(ctx context.Context, path, password string, opts Ex
 // still in it.
 var mergeWorking atomic.Pointer[func(dir string)]
 
+// mergeSourceOpen, when a test sets it, runs once the file is open for
+// reading, before anything of it is read.
+var mergeSourceOpen atomic.Pointer[func()]
+
 // mergeSnapshotting, when a test sets it, runs as the merge starts to copy
 // the file it reads.
 var mergeSnapshotting atomic.Pointer[func()]
@@ -59,11 +63,14 @@ func (d *Database) mergeFile(ctx context.Context, path, password string, opts Ex
 			slog.Warn("merge: removing the working folder", "dir", dir, "err", rmErr)
 		}
 	}()
-	src, closeSrc, err := openMergeSource(ctx, path, password, dir)
+	src, closeSrc, err := openMergeSource(ctx, path, password, dir, true)
 	if err != nil {
 		return ingest.TransferReport{}, err
 	}
 	defer closeSrc()
+	if hook := mergeSourceOpen.Load(); hook != nil {
+		(*hook)()
+	}
 	var beforeCommit func(context.Context, storage.Tx, ingest.Summary) error
 	if hook := mergeWorking.Load(); hook != nil {
 		beforeCommit = func(context.Context, storage.Tx, ingest.Summary) error { (*hook)(dir); return nil }
@@ -87,13 +94,18 @@ func (d *Database) mergeWorkDir() (string, error) {
 }
 
 // openMergeSource opens the library a merge reads, without writing to path.
-// The returned func closes it.
-func openMergeSource(ctx context.Context, path, password, dir string) (*Database, func(), error) {
+// oneSnapshot reads a file left where it lies in a single read transaction
+// (sqlite.Storage.ReadOneSnapshot). The returned func closes it.
+func openMergeSource(ctx context.Context, path, password, dir string, oneSnapshot bool) (*Database, func(), error) {
 	info, err := os.Stat(path)
 	if err != nil || info.IsDir() {
 		return nil, nil, fmt.Errorf("database file not found: %s", path)
 	}
 	if IsProtectedCopy(path) {
+		// The decryption itself cannot be interrupted: a cancel waits for it.
+		if err := ctx.Err(); err != nil {
+			return nil, nil, err
+		}
 		plain := filepath.Join(dir, "source.db")
 		if _, err := issuance.UnwrapContainer(path, plain, password); err != nil {
 			return nil, nil, err
@@ -104,7 +116,7 @@ func openMergeSource(ctx context.Context, path, password, dir string) (*Database
 		return openWorkingCopy(ctx, path, plain)
 	}
 	st, err := sqlite.OpenReadOnlyLive(ctx, path)
-	if err != nil && sqlite.IsReadOnlyFolder(err) {
+	if err != nil && sqlite.IsReadOnlyFolder(path, err) {
 		if walHolds(path) {
 			// The log holds rows the main file lacks, and the folder refuses
 			// what reading it needs: copied, the pair reads whole.
@@ -126,7 +138,14 @@ func openMergeSource(ctx context.Context, path, password, dir string) (*Database
 		return nil, nil, fmt.Errorf("merge: %s: unreadable database version %q: %w", path, version, err)
 	}
 	if cmp >= 0 {
-		// Read as it stands, as an open leaves a newer library unchanged.
+		// Read as it stands, as an open leaves a newer library unchanged, in
+		// one snapshot: another instance may write to it meanwhile.
+		if oneSnapshot {
+			if err := st.ReadOneSnapshot(ctx); err != nil {
+				st.Close()
+				return nil, nil, fmt.Errorf("merge: read %s: %w", path, err)
+			}
+		}
 		src := &Database{db: st.SQLDB(), store: st, path: path, readOnly: true}
 		src.openPath.Store(&path)
 		return src, func() { st.Close() }, nil
@@ -256,25 +275,34 @@ func (d *Database) MergeFileWithout(path, password string, without []string) (ma
 }
 
 // AnalyzeMergeFile is the preview of MergeFileWithout (AnalyzeImportDatabase)
-// for a file that may be a protected copy: one is decrypted with password
-// into a working folder beside the open library, read there, and removed.
+// for a file opened as the merge opens it (openMergeSource): never written,
+// read where it lies or copied into a working folder beside the open library,
+// a protected copy decrypted with password there; the folder is removed.
 func (d *Database) AnalyzeMergeFile(path, password string) (map[string]interface{}, error) {
-	if !IsProtectedCopy(path) {
-		return d.AnalyzeImportDatabase(path)
+	if d.IsOpenDatabase(path) {
+		return nil, ErrImportIsOpenDatabase
 	}
+	ctx := context.Background()
 	dir, err := d.mergeWorkDir()
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(dir)
-	plain := filepath.Join(dir, "source.db")
-	if _, err := issuance.UnwrapContainer(path, plain, password); err != nil {
-		return nil, err
-	}
-	res, err := d.AnalyzeImportDatabase(plain)
+	defer func() {
+		if rmErr := os.RemoveAll(dir); rmErr != nil {
+			slog.Warn("merge preview: removing the working folder", "dir", dir, "err", rmErr)
+		}
+	}()
+	// No single snapshot: the preview reads a row set while it looks up
+	// others, which one connection cannot serve; it is an estimate.
+	src, closeSrc, err := openMergeSource(ctx, path, password, dir, false)
 	if err != nil {
 		return nil, err
 	}
-	res["importPath"] = path
-	return res, nil
+	defer closeSrc()
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	if d.db == nil {
+		return nil, fmt.Errorf("no database is currently open")
+	}
+	return d.analyzeImportFrom(src.db, path)
 }

@@ -227,3 +227,132 @@ func TestMergeFileWithout_SkipsAnUnreadableAnalysisHeld(t *testing.T) {
 		t.Errorf("the unreadable analysis was rewritten: %x, %v", data, err)
 	}
 }
+
+// Another instance that writes to the file while it is merged changes
+// nothing of what the merge reads: the file is read in one snapshot.
+func TestMergeFile_ReadsOneSnapshotWhileAnotherWrites(t *testing.T) {
+	src, srcPath := openTemp(t, "source.db")
+	seedRichLibrary(t, src)
+	var comments int
+	if err := src.db.QueryRow(`SELECT COUNT(*) FROM comment`).Scan(&comments); err != nil || comments == 0 {
+		t.Fatalf("the source holds %d comments (%v): the test proves nothing", comments, err)
+	}
+	setHook(t, &mergeSourceOpen, func() {
+		if _, err := src.db.Exec(`DELETE FROM comment`); err != nil {
+			t.Errorf("the other writer: %v", err)
+		}
+	})
+	dst, _ := openTemp(t, "dst.db")
+	if _, err := dst.MergeFile(context.Background(), srcPath, "", WholeFileMerge()); err != nil {
+		t.Fatalf("MergeFile: %v", err)
+	}
+	var got int
+	if err := dst.db.QueryRow(`SELECT COUNT(*) FROM comment`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if got != comments {
+		t.Errorf("merged %d comments, the file held %d when the merge began", got, comments)
+	}
+}
+
+// walOnly copies a seeded library and its non-empty write-ahead log, without
+// the -shm index, into a folder of their own: a file left by a crash, or
+// brought from another machine. It returns the copy's path and its positions.
+func walOnly(t *testing.T) (string, int) {
+	t.Helper()
+	src, srcPath := openTemp(t, "source.db")
+	seedRichLibrary(t, src)
+	n := positionCount(t, src)
+	p := filepath.Join(t.TempDir(), "lib.db")
+	for _, suffix := range []string{"", "-wal"} {
+		data, err := os.ReadFile(srcPath + suffix)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p+suffix, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if info, err := os.Stat(p + "-wal"); err != nil || info.Size() == 0 {
+		t.Fatalf("the log is empty (%v): the test proves nothing", err)
+	}
+	return p, n
+}
+
+// readOnlyFolder makes dir refuse new files for the test's length.
+func readOnlyFolder(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
+	if f, err := os.CreateTemp(dir, "probe"); err == nil {
+		f.Close()
+		os.Remove(f.Name())
+		t.Skip("this user writes in a read-only folder (root): the test proves nothing")
+	}
+}
+
+// A non-empty log beside a file whose folder refuses the -shm index that
+// reading the log needs: the pair is copied as it stands and the copy read,
+// so nothing of the log is lost and nothing of the pair written.
+func TestMergeFile_ReadOnlyFolderWithALogIsCopied(t *testing.T) {
+	p, n := walOnly(t)
+	db, wal := fileDigest(t, p), fileDigest(t, p+"-wal")
+	readOnlyFolder(t, filepath.Dir(p))
+	copied := false
+	setHook(t, &mergeSnapshotting, func() { copied = true })
+	dst, _ := openTemp(t, "dst.db")
+	if _, err := dst.MergeFile(context.Background(), p, "", WholeFileMerge()); err != nil {
+		t.Fatalf("MergeFile: %v", err)
+	}
+	if !copied {
+		t.Error("the pair was not copied")
+	}
+	if got := positionCount(t, dst); got != n {
+		t.Errorf("merged %d positions, the file and its log hold %d", got, n)
+	}
+	if fileDigest(t, p) != db || fileDigest(t, p+"-wal") != wal {
+		t.Error("the file or its log was written")
+	}
+}
+
+// The preview opens the file as the merge does: a file and its log are left
+// as they were to the byte, where an ordinary open would fold the log into
+// the file and remove it.
+func TestAnalyzeMergeFile_LeavesTheFileAndItsLogUntouched(t *testing.T) {
+	p, n := walOnly(t)
+	db, wal := fileDigest(t, p), fileDigest(t, p+"-wal")
+	dst, dstPath := openTemp(t, "dst.db")
+	res, err := dst.AnalyzeMergeFile(p, "")
+	if err != nil {
+		t.Fatalf("AnalyzeMergeFile: %v", err)
+	}
+	if res["total"] != n || res["importPath"] != p {
+		t.Errorf("preview total %v, importPath %v; want %d, %s", res["total"], res["importPath"], n, p)
+	}
+	if fileDigest(t, p) != db {
+		t.Error("the preview wrote the file")
+	}
+	if _, err := os.Stat(p + "-wal"); err != nil || fileDigest(t, p+"-wal") != wal {
+		t.Errorf("the preview changed or removed the log (%v)", err)
+	}
+	if w := workDirs(t, filepath.Dir(dstPath)); len(w) != 0 {
+		t.Errorf("working folders left: %v", w)
+	}
+}
+
+// In a folder that refuses new files the preview still reads the file and
+// its log whole.
+func TestAnalyzeMergeFile_ReadsAFileInAReadOnlyFolder(t *testing.T) {
+	p, n := walOnly(t)
+	readOnlyFolder(t, filepath.Dir(p))
+	dst, _ := openTemp(t, "dst.db")
+	res, err := dst.AnalyzeMergeFile(p, "")
+	if err != nil {
+		t.Fatalf("AnalyzeMergeFile: %v", err)
+	}
+	if res["total"] != n {
+		t.Errorf("preview total %v, want %d", res["total"], n)
+	}
+}
