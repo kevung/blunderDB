@@ -110,14 +110,9 @@ func BuildAt(ctx context.Context, s storage.Storage, scope string, filter storag
 		// the report.
 		if a, err := s.Analyses().Load(ctx, scope, b.PositionID); err == nil && a != nil &&
 			a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0 {
-			// The best of the source that scored the play the error column
-			// holds, the first the analysis names: the error is measured
-			// from that move, never from another engine's best.
-			played := ""
-			if len(a.PlayedMoves) > 0 {
-				played = a.PlayedMoves[0]
-			}
-			if moves := engine.ScoringCheckerMoves(a, byID[b.PositionID], played); len(moves) > 0 {
+			// The best of the source that scored the play ErrorMP holds: the
+			// error is measured from that move, never another engine's best.
+			if moves := engine.ScoringCheckerMoves(a, byID[b.PositionID], b.PlayedMove); len(moves) > 0 {
 				item.BestMove = moves[0].Move
 			}
 		}

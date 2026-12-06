@@ -2,6 +2,7 @@ package sqlshared
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -22,6 +23,11 @@ const checkerSourcesPageSize = 2000
 // read, equal to after when none was left. Only changed rows are written, so
 // a second run changes nothing.
 //
+// The page is read without a lock: an analysis rewritten after it was read
+// scored its plays itself, so every write, and the check of an unchanged row,
+// names the blob read and holds the row until the page commits. A row that
+// moved is left out, its moves too.
+//
 // The blob cannot be filtered in SQL (it is compressed): each page is
 // decoded, and a position one source analysed is left as it is.
 func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, after int64) (changed int, last int64, err error) {
@@ -37,9 +43,10 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 		return 0, after, errf(db, "read analyses with checker sources", err)
 	}
 	type held struct {
-		id     int64
-		cols   engine.AnalysisColumns
-		stored *int64
+		id, posID int64
+		data      []byte
+		cols      engine.AnalysisColumns
+		stored    *int64
 	}
 	last = after
 	var keep []held
@@ -65,7 +72,7 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 			played = *mvMove
 		}
 		move, cube := engine.PlayedActionsFor(a.PlayedMoves, a.PlayedCubeActions, []string{played}, nil)
-		keep = append(keep, held{id, engine.PopulateAnalysisColumns(&a, move, cube, PlayPosition(state, por, d1, d2, dt)), stored})
+		keep = append(keep, held{id, posID, data, engine.PopulateAnalysisColumns(&a, move, cube, PlayPosition(state, por, d1, d2, dt)), stored})
 		analyses[posID] = &a
 	}
 	rows.Close()
@@ -89,6 +96,7 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 		if err != nil {
 			return err
 		}
+		held := make(map[int64]*domain.PositionAnalysis, len(keep))
 		for _, h := range keep {
 			var want *int64
 			if !h.cols.BestMoveUnscored {
@@ -96,13 +104,31 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 				want = &v
 			}
 			if equalErr(want, h.stored) {
-				continue
+				var one int
+				switch err := tx.QueryRow(ctx, `SELECT 1 FROM analysis WHERE `+updTenant+` AND id = ? AND data = ?`+tx.ForUpdate(),
+					append(append([]any{}, updArgs...), h.id, h.data)...).Scan(&one); {
+				case errors.Is(err, ErrNoRows):
+					continue
+				case err != nil:
+					return err
+				}
+			} else {
+				n, err := tx.Exec(ctx, `UPDATE analysis SET best_move_equity_error = ? WHERE `+updTenant+` AND id = ? AND data = ?`,
+					append(append([]any{h.cols.BestMoveErrorArg()}, updArgs...), h.id, h.data)...)
+				if err != nil {
+					return err
+				}
+				if n == 0 {
+					continue
+				}
+				changed++
 			}
-			if _, err := tx.Exec(ctx, `UPDATE analysis SET best_move_equity_error = ? WHERE `+updTenant+` AND id = ?`,
-				append(append([]any{h.cols.BestMoveErrorArg()}, updArgs...), h.id)...); err != nil {
-				return err
-			}
-			changed++
+			held[h.posID] = analyses[h.posID]
+		}
+		n, err := RescorePlayedDecisions(ctx, tx, scope, held)
+		changed += n
+		if err != nil {
+			return err
 		}
 		if journal {
 			_, err = tx.Exec(ctx, `DELETE FROM change_log_applying`)
@@ -111,11 +137,6 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 	})
 	if err != nil {
 		return 0, after, errf(db, "rescore analysis with checker sources", err)
-	}
-	n, err := RescorePlayedDecisions(ctx, db, scope, analyses)
-	changed += n
-	if err != nil {
-		return changed, after, err
 	}
 	return changed, last, nil
 }

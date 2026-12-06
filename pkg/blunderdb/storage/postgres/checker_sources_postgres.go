@@ -67,8 +67,11 @@ func checkerSourcesBatch(ctx context.Context, conn beginner) (int, bool, error) 
 	}
 	cur, err := parseBestMoveCursor(raw)
 	if err != nil {
-		slog.Warn("checker sources rescore: unreadable cursor; the pass starts over", "value", raw, "error", err)
-		cur = bestMoveCursor{}
+		// An empty cursor would record the pass done with nothing rescored,
+		// and the tenant list cannot be read again without lifting FORCE:
+		// the key stays, for an operator to see, and the pass stops.
+		slog.Error("checker sources rescore: unreadable cursor; the pass stops, the key is kept", "key", checkerSourcesPendingKey, "value", raw, "error", err)
+		return 0, false, nil
 	}
 	n := 0
 	if len(cur.tenants) > 0 {

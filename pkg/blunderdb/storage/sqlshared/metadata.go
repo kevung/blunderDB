@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -258,11 +260,11 @@ func recountBlunders(ctx context.Context, db Execer, scope string, threshold int
 	}
 	var byLargest int
 	for _, id := range ids {
-		analysis := loadAnalysis(ctx, db, scope, id)
+		analysis, pos := loadAnalysisAndPlayPosition(ctx, db, scope, id)
 		if analysis == nil {
 			continue
 		}
-		e, found := player1MaxMoveError(analysis, nil, moves[id].checkerMoves, moves[id].cubeActions)
+		e, found := player1MaxMoveError(analysis, pos, moves[id].checkerMoves, moves[id].cubeActions)
 		if found && math.Round(e*1000) >= float64(threshold) {
 			byLargest++
 		}
@@ -314,4 +316,24 @@ func (s *MetadataStore) StoredBytes(ctx context.Context, scope string) (int64, e
 		total += size * float64(mine) / max(rows, float64(mine), 1)
 	}
 	return int64(math.Round(total)), nil
+}
+
+// loadAnalysisAndPlayPosition is a position's decoded analysis, nil when it
+// has none or the blob does not decode, and the position its plays are
+// replayed from (PlayPosition), read by the same query: the source that
+// scores a play is found by the board it leaves (engine.ScoringCheckerMoves).
+func loadAnalysisAndPlayPosition(ctx context.Context, db Execer, scope string, positionID int64) (*domain.PositionAnalysis, *domain.Position) {
+	var data []byte
+	var pp PlayPositionRow
+	tenant, args := db.TenantFilter("a", scope)
+	if err := db.QueryRow(ctx, `SELECT a.data, `+PlayPositionColumns+`
+		FROM analysis a JOIN position p ON p.id = a.position_id`+andSameTenant(db, "p", "a")+`
+		WHERE `+tenant+` AND a.position_id = ?`, append(args, positionID)...).Scan(append([]any{&data}, pp.Dest()...)...); err != nil {
+		return nil, nil
+	}
+	a, err := engine.DecodeAnalysisFromStorage(data)
+	if err != nil {
+		return nil, nil
+	}
+	return &a, pp.Position()
 }

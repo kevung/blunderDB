@@ -283,22 +283,6 @@ func loadAnalyses(ctx context.Context, db Execer, positionIDs []int64) (map[int6
 	return out, err
 }
 
-// loadAnalysis returns a position's decoded analysis, or nil when it has none
-// or the blob does not decode — the same answer the search scan gives a row
-// it could not decode.
-func loadAnalysis(ctx context.Context, db Execer, scope string, positionID int64) *domain.PositionAnalysis {
-	var data []byte
-	tenant, args := db.TenantFilter("", scope)
-	if err := db.QueryRow(ctx, `SELECT data FROM analysis WHERE `+tenant+` AND position_id = ?`, append(args, positionID)...).Scan(&data); err != nil {
-		return nil
-	}
-	a, err := engine.DecodeAnalysisFromStorage(data)
-	if err != nil {
-		return nil
-	}
-	return &a
-}
-
 // matchesSearchTextPreloaded reports whether comment (the position's
 // concatenated comment text, from loadCommentTexts) matches a "t"-filter.
 func matchesSearchTextPreloaded(comment, searchText string) bool {

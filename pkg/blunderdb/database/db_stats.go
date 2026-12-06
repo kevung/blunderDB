@@ -103,6 +103,9 @@ type BlunderEntry struct {
 	DecisionType int     `json:"DecisionType"` // 0=checker, 1=cube
 	MatchDate    string  `json:"MatchDate"`    // ISO date string, may be empty
 	PlayerNames  string  `json:"PlayerNames"`  // "Player1 vs Player2"
+	// PlayedMove is the checker play ErrorMP scores, "" for a cube decision
+	// (ADR-0124: the best move shown beside it comes from the same source).
+	PlayedMove string `json:"PlayedMove,omitempty"`
 }
 
 // StatsResult contains all computed statistics for the given filter.

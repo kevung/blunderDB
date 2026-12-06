@@ -1002,9 +1002,22 @@ func TestMigrate_CheckerSourcesRescoreUnderRLS(t *testing.T) {
 	execUnforced(t, conn, tables, append(seed,
 		`UPDATE move SET decision_error_mp = 500`,
 		`UPDATE analysis SET best_move_equity_error = 500`,
-		`DELETE FROM metadata WHERE key IN ('checker_sources_rescored', 'min_reader_version')`,
-		`INSERT INTO metadata (key, value) VALUES ('checker_sources_rescore_pending', '0 1 2')
-		 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`))
+		`DELETE FROM metadata WHERE key IN ('checker_sources_rescored', 'checker_sources_rescore_pending')`,
+		`INSERT INTO metadata (key, value) VALUES ('min_reader_version', '2.58.0') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+		`DELETE FROM schema_migrations WHERE version = '081_checker_sources_rescore'`))
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	floorIs := func(want string) {
+		t.Helper()
+		var floor string
+		if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != want {
+			t.Errorf("reader floor = %q, %v; want %q", floor, err, want)
+		}
+	}
+	// Raised by the step alone, before any page: a 2.58-2.63 daemon still
+	// running would score these plays across engines again.
+	floorIs(domain.CheckerScoringReaderVersion)
 	journal := func() int {
 		total := 0
 		for _, scope := range []string{"1", "2"} {
@@ -1065,8 +1078,71 @@ func TestMigrate_CheckerSourcesRescoreUnderRLS(t *testing.T) {
 	if after := journal(); after != before {
 		t.Errorf("the rescore journalled %d changes; a derived column dates nothing", after-before)
 	}
+	floorIs(domain.CheckerScoringReaderVersion)
+}
+
+// A library that never stored per-source evaluations (its floor under
+// 2.58.0) keeps its floor through 081 and the pass.
+func TestMigrate_CheckerSourcesRescoreKeepsTheFloorWithoutSources(t *testing.T) {
+	ctx := context.Background()
+	s, conn, _ := openAsRLSOwner(t)
+	p := domain.InitializePosition()
+	p.DecisionType = domain.CheckerAction
+	pid, err := s.Positions().Save(ctx, "1", &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Analyses().Save(ctx, "1", pid, &domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+		{Move: "13/11 24/23", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.30},
+	}}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ApplyRLS(ctx); err != nil {
+		t.Fatalf("ApplyRLS: %v", err)
+	}
+	execUnforced(t, conn, []string{"analysis"}, []string{
+		`DELETE FROM metadata WHERE key IN ('checker_sources_rescored', 'checker_sources_rescore_pending')`,
+		`INSERT INTO metadata (key, value) VALUES ('min_reader_version', '2.50.0') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+		`DELETE FROM schema_migrations WHERE version = '081_checker_sources_rescore'`})
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	if ended, err := pg.BackfillCheckerSources(ctx, s, 0); err != nil || !ended {
+		t.Fatalf("pass: ended %v, %v", ended, err)
+	}
 	var floor string
-	if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.CheckerScoringReaderVersion {
-		t.Errorf("reader floor = %q, %v; want %q", floor, err, domain.CheckerScoringReaderVersion)
+	if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != "2.50.0" {
+		t.Errorf("reader floor = %q, %v; want 2.50.0 kept", floor, err)
+	}
+
+	// An unreadable cursor is not an empty one: the pass must not record
+	// itself done with nothing rescored.
+	if _, err := conn.Exec(ctx, `DELETE FROM metadata WHERE key = 'checker_sources_rescored'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(ctx, `INSERT INTO metadata (key, value) VALUES ('checker_sources_rescore_pending', 'x')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.BackfillCheckerSources(ctx, s, 0); err != nil {
+		t.Fatalf("pass over an unreadable cursor: %v", err)
+	}
+	var keys []string
+	rows, err := conn.Query(ctx, `SELECT key FROM metadata WHERE key LIKE 'checker_sources_%' ORDER BY key`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var k string
+		if err := rows.Scan(&k); err != nil {
+			t.Fatal(err)
+		}
+		keys = append(keys, k)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(keys) != 1 || keys[0] != "checker_sources_rescore_pending" {
+		t.Errorf("metadata after an unreadable cursor: %v; want the pending key alone", keys)
 	}
 }

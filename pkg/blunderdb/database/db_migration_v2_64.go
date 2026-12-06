@@ -14,9 +14,11 @@ import (
 // analysed keeps its errors, so only those positions are written; the blobs
 // are compressed, so each checker analysis is still decoded once.
 //
-// The schema does not change. No reader floor: an older binary still opens
-// the library and scores a position it rewrites by the merged view, as it
-// always did, until the next rewrite by this one.
+// The schema does not change. A library holding several sources for one
+// position gets the reader floor domain.CheckerScoringReaderVersion from the
+// pass itself: a 2.58-2.63 binary would score those plays across engines
+// again, and nothing would score them back. A library without any keeps its
+// floor.
 //
 // A library older than the per-move columns (2.50.0) has no sources to
 // rescore — they appeared in 2.58.0 — and is derived whole after the chain

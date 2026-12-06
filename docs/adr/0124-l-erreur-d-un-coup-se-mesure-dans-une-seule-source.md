@@ -53,11 +53,18 @@ est silencieuse, les chiffres changent.
    les coups joués, et les `match_stats` des matchs dont un coup a changé. PostgreSQL fait le
    même travail en différé (migration 081, `Storage.BackfillDeferred`) : une page par
    transaction liée à son locataire, un curseur qui avance dans cette transaction, la clé
-   `checker_sources_rescored` à la fin ; le démarrage du démon n'attend pas. Le journal de
+   `checker_sources_rescored` à la fin ; le démarrage du démon n'attend pas. Chaque écriture
+   nomme le blob lu : une analyse réécrite entre la lecture et l'écriture est laissée, ses
+   coups aussi. Le journal de
    synchronisation est muet pendant le recalcul : il ne date aucun objet.
 7. **Plancher de lecteur 2.64.0** (`domain.CheckerScoringReaderVersion`) pour une base qui
-   garde des sources par moteur : posé par le pas 2.64.0 et par toute écriture d'une telle
-   analyse (`RaiseReaderFloorForAnalysis`). Un binaire de 2.58 à 2.63 lit ces analyses mais en
+   garde des sources par moteur : posé par le pas 2.64.0 lui-même et par toute écriture d'une
+   telle analyse (`RaiseReaderFloorForAnalysis`). Sur SQLite, le pas le pose dès qu'il trouve
+   une telle analyse. Sur PostgreSQL, la migration 081 le pose sans attendre la passe différée
+   dès que le plancher stocké atteint 2.58.0 (celui des sources par moteur) : un démon
+   2.58-2.63 encore en service pendant un déploiement progressif ne note plus rien. Une base
+   à 2.58.0 ou plus pour une autre raison est relevée aussi : un binaire ancien refusé, jamais
+   une erreur fausse. Un binaire de 2.58 à 2.63 lit ces analyses mais en
    noterait les coups d'un moteur à l'autre, et rien ne les noterait de nouveau. Une base sans
    sources reste lisible dès 2.50.
 

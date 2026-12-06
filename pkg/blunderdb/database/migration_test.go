@@ -5436,6 +5436,12 @@ func TestMigrate_2_63_0_to_2_64_0_ScoresWithinTheReferenceSource(t *testing.T) {
 	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
 		t.Fatalf("version after migration: %s, %v", v, err)
 	}
+	// Raised by the step alone: a 2.58-2.63 binary would score these plays
+	// across engines again.
+	var floor string
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.CheckerScoringReaderVersion {
+		t.Errorf("reader floor after the step = %q, %v; want %q", floor, err, domain.CheckerScoringReaderVersion)
+	}
 	check := func(posID, want int64) {
 		t.Helper()
 		var col, played int64
@@ -5472,9 +5478,46 @@ func TestMigrate_2_63_0_to_2_64_0_ScoresWithinTheReferenceSource(t *testing.T) {
 	if err := d.db.QueryRow(`SELECT COALESCE(MAX(seq), 0) FROM change_log`).Scan(&journalAfter); err != nil || journalAfter != journalBefore {
 		t.Errorf("change_log seq %d → %d, %v; a derived column dates nothing", journalBefore, journalAfter, err)
 	}
-	// A 2.58-2.63 binary would score these plays across engines again.
+}
+
+// A library whose analyses keep no per-source evaluations is scored as
+// before: the step leaves its reader floor where it was.
+func TestMigrate_2_63_0_to_2_64_0_WithoutSourcesKeepsTheFloor(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2630_nosources.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	pos := domain.InitializePosition()
+	pos.Dice = [2]int{3, 1}
+	id, err := d.SavePosition(&pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := engine.EncodeAnalysisForStorage(&domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+		{Move: "8/5 6/5", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.1},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.Exec(`INSERT INTO analysis (position_id, data) VALUES (?, ?)`, id, blob); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.Exec(`UPDATE metadata SET value = '2.59.0' WHERE key = 'min_reader_version'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	stampVersion(t, dbPath, "2.63.0")
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.63.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
 	var floor string
-	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.CheckerScoringReaderVersion {
-		t.Errorf("reader floor = %q, %v; want %q", floor, err, domain.CheckerScoringReaderVersion)
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != "2.59.0" {
+		t.Errorf("reader floor = %q, %v; want 2.59.0 kept", floor, err)
 	}
 }
