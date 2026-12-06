@@ -28,8 +28,15 @@
     import { menuFor } from '../services/actionCatalog.js';
     import { sendContext } from '../services/sendActions.js';
 
-    /** The send group of a match row: its copies to the other bases, and the lot. @param {any} match */
-    const sendMatch = (match) => sendContext('match', match.id, `${match.player1_name ?? ''} – ${match.player2_name ?? ''}`);
+    const matchLabel = (/** @type {Match} */ match) => `${match.player1_name ?? ''} – ${match.player2_name ?? ''}`;
+    /** The send group of a match row: its copies to the other bases, and the lot; a row of the multiple selection sends it all. */
+    const sendMatch = (/** @type {Match} */ match) =>
+        sendContext(
+            'match',
+            match.id,
+            matchLabel(match),
+            sortedMatches.filter((m) => multi.has(m.id)).map((m) => ({ id: m.id, label: matchLabel(m) }))
+        );
     import { panelKeyGuard } from '../services/keyboardService.js';
     import { registerKeys } from '../services/keyDispatch.js';
     import { editMatchTranscription } from '../services/transcriptionSave.js';

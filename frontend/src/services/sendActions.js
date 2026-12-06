@@ -8,7 +8,7 @@ import { get } from 'svelte/store';
 import { activeGroupId, libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
 import { tabGroupsStore } from '../stores/libraryGroupStore.js';
 import { collectionsStore } from '../stores/collectionStore.js';
-import { copyToGroup, addToBasket } from './transferService.js';
+import { copyToGroup, transferToGroup, addToBasket } from './transferService.js';
 import { setStatusBarMessage } from './databaseService.js';
 import { AddPositionToCollection } from '../../wailsjs/go/database/Database.js';
 import { logger } from '../utils/logger.js';
@@ -23,18 +23,21 @@ export function otherBases() {
 }
 
 /**
- * The context and handlers of the send group for one row of the base on screen.
+ * The context and handlers of the send group for one row of the base on screen. A menu opened on
+ * a row of a multiple selection sends the whole selection, in one transfer to a base.
  * @param {import('../stores/transferBasketStore.js').TransferKind} kind
  * @param {number} id
  * @param {string} label
+ * @param {{ id: number, label: string }[]} [selection] the rows selected with Ctrl/Shift+click
  * @returns {{ otherBases: { id: number, name: string }[], collections?: { id: number, name: string }[], do: Record<string, (arg?: any) => any> }}
  */
-export function sendContext(kind, id, label) {
-    const item = () => ({ group: get(activeGroupId), kind, id, label });
+export function sendContext(kind, id, label, selection = []) {
+    const rows = selection.length > 1 && selection.some((r) => r.id === id) ? selection : [{ id, label }];
+    const items = () => rows.map((r) => ({ group: get(activeGroupId), kind, id: r.id, label: r.label }));
     /** @type {Record<string, (arg?: any) => any>} */
     const handlers = {
-        copyTo: (/** @type {number} */ dst) => copyToGroup(dst, item()),
-        addToLot: () => addToBasket(item())
+        copyTo: (/** @type {number} */ dst) => (rows.length === 1 ? copyToGroup(dst, items()[0]) : transferToGroup(dst, items())),
+        addToLot: () => items().forEach(addToBasket)
     };
     if (kind !== 'position') return { otherBases: otherBases(), do: handlers };
     // The menu reads the id and the collections now and acts on a later click.
