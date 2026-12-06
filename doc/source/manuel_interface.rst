@@ -461,18 +461,19 @@ les autres bases, et permet de la copier de l'une à l'autre. La position y est
 retrouvée par son identité de plateau (son hachage), non par son numéro : un
 même numéro désigne deux positions différentes dans deux bases. Avec une seule
 base ouverte, le panneau l'explique et propose *Ouvrir une base pour échanger*
-(*CTRL-MAJ-O*), et la barre d'échange reste, *Nouvelle base…* pour seule
-destination ; sans position affichée, il le dit et ne lit rien.
+(*CTRL-MAJ-O*), et la barre d'échange reste, avec *+ Nouvelle base…* ; sans position affichée, il le dit et ne lit rien.
 
 **La barre d'échange**, en tête du panneau, copie plus que la position.
 *Quoi* choisit ce qui part : *Position*, la position affichée ; *Liste*, la
 liste parcourue ; *Lot* ; *Tout*, toute la base active, avec ses matchs,
 tournois, collections, leçons et paquets Anki, comme ``blunderdb transfer``
 sans option. *Vers* choisit la base ouverte qui reçoit, et *Copier* lance la
-copie. *Vers : Nouvelle base…* ouvre un sélecteur de fichier, crée une base
-vierge, l'ouvre dans un nouveau groupe sans changer la base active et en fait
-la destination : *Copier* la remplit. Un fichier qu'un autre groupe tient
-ouvert n'est jamais effacé : il devient la destination tel quel. Chaque choix
+copie. *+ Nouvelle base…*, à côté de *Vers*, ouvre un sélecteur de fichier,
+crée une base vierge, l'ouvre dans un nouveau groupe sans changer la base
+active et en fait la destination : *Copier* la remplit. Rien n'est jamais
+effacé : un fichier ouvert dans un groupe ou dans une autre instance de
+blunderDB, ou que désigne le suffixe ``.db`` ajouté au nom tapé, est refusé,
+et la barre d'état dit pourquoi. Chaque choix
 porte son compte : celui de *Liste* ouvre la liste, celui de *Tout* toute la
 base, celui de *Lot* les positions du lot, inerte quand le lot ne contient que
 des matchs ou des tournois. Avant la copie, la
@@ -484,8 +485,7 @@ sélections, plusieurs bases ou un tournoi à côté de positions : une position
 présente dans deux d'entre elles y compte deux fois.
 
 Sous la barre, *+ Ouvrir…* ouvre une autre base dans un nouveau groupe, qui
-devient actif, et *+ Nouvelle base…* crée une base vierge à côté de la base
-active, qui reste à l'écran : la nouvelle devient la destination de *Vers*.
+devient actif.
 
 Chaque autre base a son bloc, bordé de la couleur de son groupe. Son en-tête
 dit si elle contient la position : *présente*, *absente*, ou *présente avec

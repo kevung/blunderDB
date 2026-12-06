@@ -113,7 +113,7 @@ describe('ExchangeBar', () => {
         await vi.waitFor(() => expect(getByTestId('exchange-copy').hasAttribute('disabled')).toBe(true));
     });
 
-    it('« New base… » creates a base beside and makes it the destination, the whole base previewed into it', async () => {
+    it('« + New base… » creates a base beside and makes it the destination, the whole base previewed into it', async () => {
         vi.mocked(createBaseBeside).mockImplementation(async () => {
             groupIdsStore.set([1, 2, 3]);
             return 3;
@@ -121,21 +121,32 @@ describe('ExchangeBar', () => {
         exchangeWhatStore.set('all');
         const { getByTestId } = render(ExchangeBar);
         const dst = /** @type {HTMLSelectElement} */ (getByTestId('exchange-dst'));
-        await fireEvent.change(dst, { target: { value: 'new' } });
+        await fireEvent.click(getByTestId('exchange-new-base'));
         await vi.waitFor(() => expect(PlanTransferToGroup).toHaveBeenLastCalledWith(3, [expect.objectContaining({ group: 1, whole: true })]));
         expect(dst.value).toBe('3');
         await fireEvent.click(getByTestId('exchange-copy'));
         await vi.waitFor(() => expect(TransferToGroup).toHaveBeenCalledWith(3, [expect.objectContaining({ whole: true })]));
     });
 
-    it('with one base open the bar stays, its only destination a new base; a cancelled dialog changes nothing', async () => {
+    it('walking the destinations, as the arrows on a closed select do, never opens the file dialog', async () => {
+        groupIdsStore.set([1, 2, 3]);
+        const { getByTestId } = render(ExchangeBar);
+        const dst = /** @type {HTMLSelectElement} */ (getByTestId('exchange-dst'));
+        expect([...dst.options].map((o) => o.value)).toEqual(['2', '3']);
+        await fireEvent.change(dst, { target: { value: '3' } });
+        expect(get(exchangeToStore)).toBe(3);
+        await fireEvent.change(dst, { target: { value: '2' } });
+        expect(createBaseBeside).not.toHaveBeenCalled();
+    });
+
+    it('with one base open the bar stays, a new base its only way to a destination; a refused creation changes nothing', async () => {
         groupIdsStore.set([1]);
         vi.mocked(createBaseBeside).mockResolvedValue(0);
         const { getByTestId } = render(ExchangeBar);
         const dst = /** @type {HTMLSelectElement} */ (getByTestId('exchange-dst'));
         expect(dst.value).toBe('0');
         expect(getByTestId('exchange-copy').hasAttribute('disabled')).toBe(true);
-        await fireEvent.change(dst, { target: { value: 'new' } });
+        await fireEvent.click(getByTestId('exchange-new-base'));
         await vi.waitFor(() => expect(createBaseBeside).toHaveBeenCalledTimes(1));
         expect(dst.value).toBe('0');
         expect(get(exchangeToStore)).toBe(0);

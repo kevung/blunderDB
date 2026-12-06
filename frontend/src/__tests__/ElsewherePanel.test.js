@@ -1,7 +1,6 @@
 // @ts-nocheck — doublures de test : les signatures typées (Wails, stores) exigent des objets complets.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     ElsewhereObjectInGroups: vi.fn(async () => []),
@@ -23,42 +22,33 @@ vi.mock('../stores/libraryGroupStore.js', async (orig) => {
     return { ...(await orig()), tabGroupsStore: writable([]), activateGroup: vi.fn(async () => true) };
 });
 
-import { createBaseBeside, openDatabaseInNewGroup } from '../services/databaseService.js';
+import { openDatabaseInNewGroup } from '../services/databaseService.js';
 import { groupIdsStore, activeGroupId } from '../stores/groupActivityStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { exchangeToStore } from '../stores/transferBasketStore.js';
 import ElsewherePanel from '../components/ElsewherePanel.svelte';
 
 describe('ElsewherePanel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         activeGroupId.set(1);
-        exchangeToStore.set(0);
         databasePathStore.set('/libs/mine.db');
     });
     afterEach(cleanup);
 
-    it('alone, it keeps the exchange bar, and « New base » makes the base created the destination', async () => {
+    it('alone, it keeps the exchange bar and its « + New base… », with no other base to open beside', () => {
         groupIdsStore.set([1]);
-        vi.mocked(createBaseBeside).mockResolvedValue(2);
         const { getByTestId, queryByTestId } = render(ElsewherePanel);
         expect(getByTestId('elsewhere-alone')).toBeTruthy();
-        expect(getByTestId('exchange-bar')).toBeTruthy();
+        expect(getByTestId('exchange-new-base')).toBeTruthy();
         expect(queryByTestId('elsewhere-open-more')).toBeNull();
-        await fireEvent.click(getByTestId('elsewhere-new-base'));
-        await vi.waitFor(() => expect(get(exchangeToStore)).toBe(2));
     });
 
-    it('beside another base, a base is opened or created from under the bar', async () => {
+    it('beside another base, another one is opened from under the bar', async () => {
         groupIdsStore.set([1, 2]);
-        vi.mocked(createBaseBeside).mockResolvedValue(0);
         const { getByTestId, queryByTestId } = render(ElsewherePanel);
         expect(queryByTestId('elsewhere-alone')).toBeNull();
         await fireEvent.click(getByTestId('elsewhere-open-more'));
         expect(openDatabaseInNewGroup).toHaveBeenCalledTimes(1);
-        await fireEvent.click(getByTestId('elsewhere-new-base'));
-        await vi.waitFor(() => expect(createBaseBeside).toHaveBeenCalledTimes(1));
-        expect(get(exchangeToStore)).toBe(0);
     });
 
     it('with no base open there is no bar', () => {
@@ -66,6 +56,6 @@ describe('ElsewherePanel', () => {
         databasePathStore.set('');
         const { queryByTestId } = render(ElsewherePanel);
         expect(queryByTestId('exchange-bar')).toBeNull();
-        expect(queryByTestId('elsewhere-new-base')).toBeNull();
+        expect(queryByTestId('exchange-new-base')).toBeNull();
     });
 });

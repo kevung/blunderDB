@@ -3,9 +3,10 @@
   the position on screen, the list browsed, the lot, the whole base — into which open base, with
   the backend's preview of what the copy adds there and finds already there. Every count opens
   what it counts. The lot shows its rows while it is chosen, with the gestures that fill and
-  empty it; adding a row to the lot chooses it (transferBasketStore.js). « New base… » among the
-  destinations creates a blank base in a group of its own, the active one staying on screen, and
-  makes it the destination: Copy fills it.
+  empty it; adding a row to the lot chooses it (transferBasketStore.js). « + New base… » beside
+  the destinations creates a blank base in a group of its own, the active one staying on screen,
+  and makes it the destination: Copy fills it. A button, not an option: the arrows walk a closed
+  select's options and fire its change under WebKitGTK, which must never open a file dialog.
 -->
 <script>
     import { positionStore, positionsStore, openLibrary } from '../stores/positionStore.js';
@@ -107,18 +108,15 @@
         loadElsewhere($positionStore, { force: true });
     }
 
-    const NEW_BASE = 'new';
-    /** @param {Event & { currentTarget: HTMLSelectElement }} e */
-    async function chooseDestination(e) {
-        const value = e.currentTarget.value;
-        if (value !== NEW_BASE) {
-            exchangeToStore.set(Number(value));
-            return;
+    let creating = $state(false);
+    async function newBase() {
+        creating = true;
+        try {
+            const id = await createBaseBeside();
+            if (id) exchangeToStore.set(id);
+        } finally {
+            creating = false;
         }
-        // The choice shows the destination until the base exists.
-        e.currentTarget.value = String(dst);
-        const id = await createBaseBeside();
-        if (id) exchangeToStore.set(id);
     }
 
     /** @param {number} id */
@@ -175,15 +173,15 @@
     </div>
     <div class="row">
         <label class="label" for="exchange-dst">{$t('elsewhere.bar.to')}</label>
-        <select id="exchange-dst" data-testid="exchange-dst" value={String(dst)} onchange={chooseDestination}>
+        <select id="exchange-dst" data-testid="exchange-dst" value={String(dst)} onchange={(e) => exchangeToStore.set(Number(e.currentTarget.value))}>
             {#if others.length === 0}
                 <option value="0" disabled>—</option>
             {/if}
             {#each others as id (id)}
                 <option value={String(id)} style="--group-color: var(--group-color-{groupColorIndex(id)})">{baseName(id)}</option>
             {/each}
-            <option value={NEW_BASE} data-testid="exchange-dst-new">{$t('elsewhere.bar.newBase')}</option>
         </select>
+        <button type="button" class="link" data-testid="exchange-new-base" disabled={creating} onclick={newBase}>{$t('elsewhere.newBaseBeside')}</button>
         <span class="plan" data-testid="exchange-plan">
             {#if plan && plan.added >= 0}
                 {$t('elsewhere.bar.adds')}

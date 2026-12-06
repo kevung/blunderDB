@@ -300,17 +300,21 @@ func (a *App) CreateLibraryGroup(path string) (LibraryGroup, error) {
 	if id := a.holdingLocked(path); id != 0 {
 		return LibraryGroup{}, &ErrLibraryAlreadyOpen{Group: id}
 	}
+	// With nothing open the active group takes the file: refused while it is
+	// busy, before anything is erased.
+	alone := database.OpenPath(a.db) == ""
+	if alone {
+		if err := a.libraryBusy(); err != nil {
+			return LibraryGroup{}, err
+		}
+	}
 	fresh := database.NewDatabase()
 	database.WatchWrittenElsewhere(fresh)
 	if err := fresh.RecreateDatabase(path); err != nil {
 		_ = fresh.Close()
 		return LibraryGroup{}, err
 	}
-	if database.OpenPath(a.db) == "" {
-		if err := a.libraryBusy(); err != nil {
-			_ = fresh.Close()
-			return LibraryGroup{}, err
-		}
+	if alone {
 		err := a.exchangeLocked(fresh)
 		_ = fresh.Close()
 		if err != nil {

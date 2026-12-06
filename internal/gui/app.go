@@ -175,11 +175,21 @@ func (a *App) SaveDatabaseDialog() (string, error) {
 	if err != nil || filePath == "" {
 		return filePath, err
 	}
-	// Ensure .db extension is present
-	if !strings.HasSuffix(strings.ToLower(filePath), ".db") {
-		filePath += ".db"
+	return newLibraryPath(filePath)
+}
+
+// newLibraryPath gives the name chosen in the dialog its .db suffix. The
+// dialog asked before replacing the file it was given, not the one the suffix
+// names: an existing file there is refused, since creating erases it.
+func newLibraryPath(chosen string) (string, error) {
+	if strings.HasSuffix(strings.ToLower(chosen), ".db") {
+		return chosen, nil
 	}
-	return filePath, nil
+	path := chosen + ".db"
+	if _, err := os.Lstat(path); err == nil {
+		return "", fmt.Errorf("new library file exists: %q", path)
+	}
+	return path, nil
 }
 
 func (a *App) OpenDatabaseDialog() (string, error) {

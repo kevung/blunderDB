@@ -665,3 +665,22 @@ func TestCreateLibraryGroup_BesideTheActiveOne(t *testing.T) {
 		t.Fatalf("the new base holds %d positions, want A's 2 and none of the erased file's", n)
 	}
 }
+
+// The dialog asks before replacing the file it was given; the .db suffix
+// added after it names another, which is refused when it exists, never erased.
+func TestNewLibraryPath_SuffixNeverNamesAnExistingFile(t *testing.T) {
+	dir := t.TempDir()
+	club := newLibraryFile(t, dir, "club.db", 1)
+	if _, err := newLibraryPath(filepath.Join(dir, "club")); err == nil || !strings.Contains(err.Error(), "new library file exists") {
+		t.Fatalf("suffix naming an existing file: %v", err)
+	}
+	if info, err := os.Stat(club); err != nil || info.Size() == 0 {
+		t.Fatalf("club.db touched: %v", err)
+	}
+	if got, err := newLibraryPath(club); err != nil || got != club {
+		t.Fatalf("a .db the dialog confirmed: %q, %v", got, err)
+	}
+	if got, err := newLibraryPath(filepath.Join(dir, "fresh")); err != nil || got != filepath.Join(dir, "fresh.db") {
+		t.Fatalf("a new name: %q, %v", got, err)
+	}
+}

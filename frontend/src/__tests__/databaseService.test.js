@@ -149,13 +149,33 @@ describe('createBaseBeside', () => {
         expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.createdBeside', { name: 'side.db' }));
     });
 
-    test('never erases an open file: another group holding it is the destination, the active one refused', async () => {
+    test('never erases an open file, held by another group or the active one: refused, saying where it is open', async () => {
         vi.mocked(SaveDatabaseDialog).mockResolvedValue('/tmp/club.db');
         vi.mocked(LibraryGroupHolding).mockResolvedValue(3);
-        expect(await createBaseBeside()).toBe(3);
+        expect(await createBaseBeside()).toBe(0);
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.heldOtherGroup', { name: 'club.db' }));
         vi.mocked(LibraryGroupHolding).mockResolvedValue(1);
         expect(await createBaseBeside()).toBe(0);
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.cannotRecreateActive', { name: 'club.db' }));
         expect(CreateLibraryGroup).not.toHaveBeenCalled();
+    });
+
+    test('a refusal before anything is erased says why: the suffixed name exists, another blunderDB holds the file', async () => {
+        vi.mocked(SaveDatabaseDialog).mockRejectedValueOnce('new library file exists: "/tmp/club.db"');
+        expect(await createBaseBeside()).toBe(0);
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.newFileExists', { name: 'club.db' }));
+        vi.mocked(SaveDatabaseDialog).mockResolvedValue('/tmp/side.db');
+        vi.mocked(CreateLibraryGroup).mockRejectedValueOnce('database "/tmp/side.db" is open in another instance; close it before creating/replacing it');
+        expect(await createBaseBeside()).toBe(0);
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.createHeldElsewhere', { name: 'side.db' }));
+    });
+
+    test('CTRL-N names the same refusal for a suffixed name that exists', async () => {
+        databasePathStore.set('');
+        vi.mocked(SaveDatabaseDialog).mockRejectedValueOnce('new library file exists: "/tmp/club.db"');
+        await newDatabase();
+        expect(RecreateDatabase).not.toHaveBeenCalled();
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.newFileExists', { name: 'club.db' }));
     });
 
     test('a cancelled dialog creates nothing', async () => {
