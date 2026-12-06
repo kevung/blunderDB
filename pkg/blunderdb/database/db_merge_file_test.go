@@ -82,23 +82,31 @@ func libraryRows(t *testing.T, d *Database) map[string][]string {
 	}
 	out := map[string][]string{}
 	for family, q := range queries {
-		rows, err := d.db.Query(q)
-		if err != nil {
-			t.Fatalf("%s: %v", family, err)
-		}
-		for rows.Next() {
-			var v string
-			if err := rows.Scan(&v); err != nil {
-				t.Fatal(err)
-			}
-			out[family] = append(out[family], v)
-		}
-		if err := rows.Close(); err != nil {
-			t.Fatal(err)
-		}
+		out[family] = queryStrings(t, d, family, q)
 		slices.Sort(out[family])
 	}
 	return out
+}
+
+func queryStrings(t *testing.T, d *Database, family, q string) []string {
+	t.Helper()
+	rows, err := d.db.Query(q)
+	if err != nil {
+		t.Fatalf("%s: %v", family, err)
+	}
+	defer rows.Close()
+	var vs []string
+	for rows.Next() {
+		var v string
+		if err := rows.Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		vs = append(vs, v)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("%s: %v", family, err)
+	}
+	return vs
 }
 
 // The merge of a file by TransferTo, under its default families, loses no row
