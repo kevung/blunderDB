@@ -134,7 +134,7 @@ type indexDecl struct {
 }
 
 // dropIndexRE finds the indexes a migration drops.
-var dropIndexRE = regexp.MustCompile(`(?im)^\s*DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?(\w+)`)
+var dropIndexRE = regexp.MustCompile(`(?im)^\s*DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?(\w+)`)
 
 var createIndexRE = regexp.MustCompile(
 	`CREATE\s+(UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?IF\s+NOT\s+EXISTS\s+(idx_\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)([^;` + "`" + `]*)`)
@@ -242,9 +242,12 @@ func TestIndexParityWithSQLite(t *testing.T) {
 	if len(pgIdx) == 0 {
 		t.Fatal("no CREATE INDEX found in the embedded migrations")
 	}
-	// Built by BackfillDeferred outside the chain, CONCURRENTLY (ensureBestMoveIndex).
-	for name, decl := range parseIndexes(strings.Replace(bestMoveIndexSQL, "CONCURRENTLY ", "", 1), "--") {
-		pgIdx[name] = decl
+	// Built by BackfillDeferred outside the chain (deferredIndexes).
+	for _, ix := range deferredIndexes {
+		for name, decl := range parseIndexes(ix.create, "--") {
+			pgIdx[name] = decl
+		}
+		delete(pgIdx, ix.replaces)
 	}
 
 	// Each direction: names declared on one side, absent on the other, minus

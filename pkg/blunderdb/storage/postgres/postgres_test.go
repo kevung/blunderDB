@@ -142,8 +142,13 @@ func TestMigratePostgres(t *testing.T) {
 			`SELECT indexname FROM pg_indexes
 			 WHERE schemaname='public' AND indexname LIKE 'idx_%' ORDER BY indexname`)
 	}
-	// The best move index is the open service's: BackfillDeferred builds it.
-	afterMigrate := slices.DeleteFunc(slices.Clone(wantIndexes), func(n string) bool { return n == "idx_analysis_best_move" })
+	// The deferred indexes are the open service's: BackfillDeferred builds
+	// them, and only then drops the one idx_move_plays_game replaces.
+	deferred := []string{"idx_analysis_best_move", "idx_move_plays_game",
+		"idx_position_score_1", "idx_position_score_2", "idx_position_score_walk"}
+	afterMigrate := slices.DeleteFunc(slices.Clone(wantIndexes), func(n string) bool { return slices.Contains(deferred, n) })
+	afterMigrate = append(afterMigrate, "idx_move_plays")
+	slices.Sort(afterMigrate)
 	if indexes := listIndexes(); !slices.Equal(indexes, afterMigrate) {
 		t.Errorf("indexes after Migrate:\n got  %v\n want %v", indexes, afterMigrate)
 	}
@@ -192,10 +197,11 @@ func TestMigrateIdempotent(t *testing.T) {
 	}
 }
 
-// TestMigrateRebuildsAnInvalidConcurrentIndex: a concurrent build cut short
-// leaves an invalid index under its name; the next start rebuilds it instead
-// of trusting IF NOT EXISTS.
-func TestMigrateRebuildsAnInvalidConcurrentIndex(t *testing.T) {
+// TestBackfillDeferredRebuildsAnInvalidIndex: a concurrent build cut short
+// leaves an invalid index under its name; the next pass rebuilds it instead
+// of trusting IF NOT EXISTS, and keeps idx_move_plays until its replacement
+// is valid.
+func TestBackfillDeferredRebuildsAnInvalidIndex(t *testing.T) {
 	ctx := context.Background()
 	dsn := startPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
@@ -204,27 +210,33 @@ func TestMigrateRebuildsAnInvalidConcurrentIndex(t *testing.T) {
 	}
 	defer s.Close()
 	if err := s.Migrate(ctx); err != nil {
-		t.Fatalf("first Migrate: %v", err)
+		t.Fatalf("Migrate: %v", err)
 	}
 	conn, err := pgx.Connect(ctx, dsn)
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
 	defer conn.Close(ctx)
-	if _, err := conn.Exec(ctx, `UPDATE pg_index SET indisvalid = false WHERE indexrelid = 'idx_position_score_1'::regclass;
-		DELETE FROM schema_migrations WHERE version = '080_score_search_indexes'`); err != nil {
+	// An interrupted pass: both new indexes left invalid, the old one kept.
+	if _, err := conn.Exec(ctx, `CREATE INDEX idx_position_score_1 ON position (tenant_id, score_1, id);
+		CREATE INDEX idx_move_plays_game ON move (position_id) INCLUDE (tenant_id, player, checker_move, cube_action, game_id);
+		UPDATE pg_index SET indisvalid = false
+		 WHERE indexrelid IN ('idx_position_score_1'::regclass, 'idx_move_plays_game'::regclass)`); err != nil {
 		t.Fatalf("simulate an interrupted build: %v", err)
 	}
-	if err := s.Migrate(ctx); err != nil {
-		t.Fatalf("second Migrate: %v", err)
+	if err := s.BackfillDeferred(ctx); err != nil {
+		t.Fatalf("BackfillDeferred: %v", err)
 	}
-	var valid, recorded bool
-	if err := conn.QueryRow(ctx, `SELECT i.indisvalid, EXISTS (SELECT 1 FROM schema_migrations WHERE version = '080_score_search_indexes')
-		FROM pg_index i WHERE i.indexrelid = 'idx_position_score_1'::regclass`).Scan(&valid, &recorded); err != nil {
-		t.Fatalf("read index: %v", err)
+	var score, game bool
+	var old *bool
+	if err := conn.QueryRow(ctx, `SELECT
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_position_score_1'::regclass),
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_move_plays_game'::regclass),
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass('idx_move_plays'))`).Scan(&score, &game, &old); err != nil {
+		t.Fatalf("read indexes: %v", err)
 	}
-	if !valid || !recorded {
-		t.Fatalf("idx_position_score_1 valid=%v, 080 recorded=%v; want both", valid, recorded)
+	if !score || !game || old != nil {
+		t.Fatalf("idx_position_score_1 valid=%v, idx_move_plays_game valid=%v, idx_move_plays kept=%v; want valid, valid, dropped", score, game, old != nil)
 	}
 }
 
