@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -153,27 +153,28 @@ msgstr "Πώς να συγχωνεύσετε πολλαπλές βάσεις δ�
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
 "Αν έχετε πολλές βάσεις δεδομένων blunderDB που θέλετε να ενώσετε, "
-"χρησιμοποιήστε το κουμπί **Συγχώνευση βάσης δεδομένων** (*CTRL-SHIFT-I*):"
+"συγχωνεύστε τις μία μία σε μία από αυτές (*CTRL-SHIFT-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Ανοίξτε την κύρια βάση (αυτή που θα δεχθεί τις θέσεις)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Κάντε κλικ στο **Συγχώνευση βάσης δεδομένων** στη γραμμή εργαλείων"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "Στο πλαίσιο **Άλλες βάσεις**, κάντε κλικ στο *Από: Αρχείο…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Επιλέξτε τη βάση προς συγχώνευση"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr ""
+"Επιλέξτε τη βάση προς συγχώνευση, ελέγξτε την προεπισκόπηση και "
+"επιβεβαιώστε"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "Το blunderDB συγχωνεύει τις θέσεις"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "Το blunderDB συγχωνεύει τις θέσεις (βλ. :ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -890,3 +891,5 @@ msgstr ""
 "Το εικονίδιο του blunderDB είναι το emoticon \"goggling\" από τη σειρά "
 "`SMirC <https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Κάντε κλικ στο **Συγχώνευση βάσης δεδομένων** στη γραμμή εργαλείων"

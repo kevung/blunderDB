@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -155,27 +155,30 @@ msgstr "Wie führt man mehrere Datenbanken zusammen?"
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
-"Wenn Sie mehrere blunderDB-Datenbanken zusammenführen möchten, verwenden "
-"Sie die Schaltfläche **Datenbank zusammenführen** (*STRG-UMSCHALT-I*):"
+"Wenn Sie mehrere blunderDB-Datenbanken zusammenführen möchten, führen Sie"
+" sie nacheinander in eine von ihnen zusammen (*STRG-UMSCHALT-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Öffnen Sie die Hauptdatenbank (die, welche die Stellungen aufnimmt)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Klicken Sie in der Werkzeugleiste auf **Datenbank zusammenführen**"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "Klicken Sie im Panel **Andere Datenbanken** auf *Von: Datei…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Wählen Sie die zusammenzuführende Datenbank"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr ""
+"Wählen Sie die zusammenzuführende Datenbank, prüfen Sie die Vorschau und "
+"bestätigen Sie"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB führt die Stellungen zusammen"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr ""
+"blunderDB führt die Stellungen zusammen (siehe "
+":ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -891,3 +894,5 @@ msgstr ""
 "Das Symbol von blunderDB ist das \"goggling\"-Emoticon aus der `SMirC-"
 "Serie <https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Klicken Sie in der Werkzeugleiste auf **Datenbank zusammenführen**"

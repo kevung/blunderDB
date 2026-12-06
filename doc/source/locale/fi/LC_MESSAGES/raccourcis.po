@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -92,16 +92,24 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-VAIHTO-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "Yhdistä tietokanta tähän."
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr ""
+"Yhdistä tietokanta tähän: näyttää Muut tietokannat -paneelin ja "
+"käynnistää siinä *Mistä: Tiedosto…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-VAIHTO-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "Vie tietokanta."
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr ""
+"Vie tietokanta: näyttää Muut tietokannat -paneelin ja käynnistää siinä "
+"*Minne: Tiedosto…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -3144,3 +3152,9 @@ msgstr "Sulje ohje."
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "Vahvista merkitsemättömät parit."
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "Yhdistä tietokanta tähän."
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "Vie tietokanta."

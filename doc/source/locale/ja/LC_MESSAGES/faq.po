@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -126,27 +126,26 @@ msgstr "複数のデータベースを統合するにはどうすればよいで
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
-"まとめたい blunderDB のデータベースが複数ある場合は、\\ **データベースを統合**\\ ボタン\\ （*CTRL-"
-"SHIFT-I*\\ ）を使う\\ ："
+"まとめたい blunderDB のデータベースが複数ある場合は、一つずつそのうちの一つに統合します\\ （*CTRL-SHIFT-I*\\ ）\\"
+" ："
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "主となるデータベース\\ （局面を受け取る側\\ ）を開く"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "ツールバーの\\ **データベースを統合**\\ をクリックする"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "**他のデータベース**\\ パネルで、\\ *元: ファイル…*\\ をクリックする"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "統合するデータベースを選ぶ"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr "統合するデータベースを選び、プレビューを確認して、確定する"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB が局面を統合する"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "blunderDB が局面を統合する（:ref:`guide_fusionner_base` を参照）"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -770,3 +769,5 @@ msgstr ""
 "blunderDB のアイコンは `SMirC シリーズ <https://commons.wikimedia.org/wiki/SMirC>`_"
 " の \"goggling\" 絵文字です。"
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "ツールバーの\\ **データベースを統合**\\ をクリックする"

@@ -288,7 +288,10 @@ au premier niveau ; les autres sont rangés en sous-menus, marqués ▸ :
   *Copier le tournoi vers …*, une entrée par autre base ouverte, la même copie
   que le panneau Autres bases, que *Annuler* reprend ; *Ajouter au lot* ; pour
   une position, *Ajouter à la collection …*, une entrée par collection de la
-  base (voir :ref:`vue_ailleurs`).
+  base (voir :ref:`vue_ailleurs`). Ouvert sur un match de la sélection
+  multiple du panneau Matchs (*Ctrl+clic*, *Maj+clic*), le groupe envoie
+  toute la sélection : une seule copie vers la base choisie, ou tous ses
+  matchs au lot.
 
 Seules les actions qui s'appliquent sont proposées : un brouillon ne s'annote
 pas et ne va pas à la corbeille, le plateau de recherche ne s'évalue pas, une

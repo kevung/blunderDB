@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -148,27 +148,26 @@ msgstr "Как объединить несколько баз данных?"
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
 "Если у вас несколько баз blunderDB, которые вы хотите свести вместе, "
-"используйте кнопку **Объединить базу данных** (*CTRL-SHIFT-I*):"
+"объединяйте их по одной в одну из них (*CTRL-SHIFT-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Откройте основную базу (ту, которая примет позиции)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Нажмите **Объединить базу данных** на панели инструментов"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "В панели **Другие базы** нажмите *Откуда: Файл…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Выберите базу для объединения"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr "Выберите базу для объединения, проверьте предпросмотр и подтвердите"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB объединяет позиции"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "blunderDB объединяет позиции (см. :ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -773,8 +772,8 @@ msgid ""
 msgstr ""
 "Наконец, blunderDB не ограничивается настольным приложением: тот же "
 "исполняемый файл предоставляет интерфейс командной строки и "
-"необязательный серверный режим, который может опираться на PostgreSQL для "
-"многопользовательских развёртываний. Тем не менее обычным способом "
+"необязательный серверный режим, который может опираться на PostgreSQL для"
+" многопользовательских развёртываний. Тем не менее обычным способом "
 "использования остаётся настольное приложение. См. :ref:`cli` и "
 ":ref:`headless`."
 
@@ -864,3 +863,5 @@ msgstr ""
 "Иконка blunderDB — это смайлик «goggling» из серии `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Нажмите **Объединить базу данных** на панели инструментов"

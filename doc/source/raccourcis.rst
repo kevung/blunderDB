@@ -25,8 +25,8 @@ Base de données
    "CTRL-N", "Créer une nouvelle base de données."
    "CTRL-O", "Ouvrir une base de données existante."
    "CTRL-MAJ-O", "Ouvrir une base de données dans un nouveau groupe d'onglets, la base courante restant ouverte dans le sien."
-   "CTRL-MAJ-I", "Fusionner une base de données dans celle-ci."
-   "CTRL-MAJ-S", "Exporter la base de données."
+   "CTRL-MAJ-I", "Fusionner une base de données dans celle-ci : affiche le panneau Autres bases et y lance *De : Fichier…*."
+   "CTRL-MAJ-S", "Exporter la base de données : affiche le panneau Autres bases et y lance *Vers : Fichier…*."
    "CTRL-Q", "Fermer blunderDB."
    "CTRL-M", "Afficher/cacher l'onglet Métadonnées de la base de données ; refusé en mode édition."
 

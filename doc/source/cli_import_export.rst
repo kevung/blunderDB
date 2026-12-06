@@ -553,7 +553,9 @@ aucun doublon.
 * ``--analysis``, ``--comments``, ``--played-moves``, ``--matches``,
   ``--transcriptions``, ``--aliases``, ``--collections``, ``--tournaments``,
   ``--decks``, ``--lessons`` — Comme pour ``export`` : une option à ``false``
-  retire sa famille (défaut : oui pour toutes). Une famille qui part emporte
+  retire sa famille (défaut : oui pour toutes).
+* ``--filters`` — Copie aussi la bibliothèque de filtres (défaut : non) : un
+  filtre rejoint celui du même nom, qui garde sa commande, ou est créé. Une famille qui part emporte
   ce qu'elle contient, quoi qu'en dise l'option de cette famille : un tournoi
   ses matchs (``--matches=false`` demande aussi ``--tournaments=false``), une
   leçon les collections que montrent ses étapes.
@@ -580,9 +582,10 @@ avec ``--tournaments=false``, il arrive sans tournoi.
 
 Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal
 d'import, ni métadonnée de la source ; la destination garde les siennes, et
-la source ne reçoit rien. La bibliothèque de filtres et l'historique de
-révision des paquets Anki ne sont pas copiés : un paquet arrive sans
-historique, et un paquet du même nom déjà présent garde le sien.
+la source ne reçoit rien. La bibliothèque de filtres n'est copiée qu'avec
+``--filters``. L'historique de révision des paquets Anki n'est pas copié : un
+paquet arrive sans historique, et un paquet du même nom déjà présent garde le
+sien.
 
 **Exemples:**
 

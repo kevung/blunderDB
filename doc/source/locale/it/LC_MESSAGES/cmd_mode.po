@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -85,8 +85,13 @@ msgid "import_db, idb"
 msgstr "import_db, idb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Importe et fusionne une autre base de données."
-msgstr "Importa e unisce un altro database."
+msgid ""
+"Fusionne une autre base de données dans celle-ci : affiche le panneau "
+"Autres bases et y lance *De : Fichier…* (voir "
+":ref:`guide_fusionner_base`)."
+msgstr ""
+"Unisce un'altra base di dati a questa: mostra il pannello Altre basi e vi"
+" avvia *Da: File…* (vedi :ref:`guide_fusionner_base`)."
 
 #: ../../source/cmd_mode.rst:1
 msgid "import_archive, iar"
@@ -121,8 +126,13 @@ msgid "export_db, edb"
 msgstr "export_db, edb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Exporte la sélection courante vers une nouvelle base de données."
-msgstr "Esporta la selezione corrente in un nuovo database."
+msgid ""
+"Exporte vers une nouvelle base de données : affiche le panneau Autres "
+"bases et y lance *Vers : Fichier…*, qui exporte ce que la barre d'échange"
+" a choisi."
+msgstr ""
+"Esporta in una nuova base di dati: mostra il pannello Altre basi e vi "
+"avvia *Verso: File…*, che esporta ciò che la barra di scambio ha scelto."
 
 #: ../../source/cmd_mode.rst:1
 msgid "quit, q"
@@ -2365,3 +2375,9 @@ msgstr "Cancella la cronologia dei comandi."
 #~ "verdetto della posizione corrente a "
 #~ "tutti i punteggi di un incontro da"
 #~ " 5, 7 o 9 punti."
+
+#~ msgid "Importe et fusionne une autre base de données."
+#~ msgstr "Importa e unisce un altro database."
+
+#~ msgid "Exporte la sélection courante vers une nouvelle base de données."
+#~ msgstr "Esporta la selezione corrente in un nuovo database."

@@ -4054,7 +4054,7 @@ Options:
   -file string
     	Path to the output file (required)
   -filters
-    	Include filter library in database export (default: true) (default true)
+    	Include the saved filters in database export (a database export takes them unless a list scope is given; a transfer only with --filters)
   -format string
     	Output format: text or json (default "text")
   -incremental
@@ -6744,6 +6744,8 @@ Options:
     	Comma-separated list of Anki deck IDs to take (empty = all)
   -decks
     	Include Anki decks in the transfer (default: true) (default true)
+  -filters
+    	Include the saved filters in the transfer (a database export takes them unless a list scope is given; a transfer only with --filters)
   -format string
     	Output format: text or json (default "text")
   -from string

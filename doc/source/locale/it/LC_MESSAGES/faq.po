@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -149,27 +149,26 @@ msgstr "Come unire più database?"
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
-"Se hai più basi blunderDB da riunire, usa il pulsante **Unisci un "
-"database** (*CTRL-MAIUSC-I*):"
+"Se hai più basi blunderDB da riunire, uniscile una alla volta in una di "
+"esse (*CTRL-MAIUSC-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Apri la base principale (quella che riceverà le posizioni)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Clicca su **Unisci un database** nella barra degli strumenti"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "Nel pannello **Altre basi**, fai clic su *Da: File…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Scegli la base da unire"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr "Scegli la base da unire, controlla l'anteprima e conferma"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB unisce le posizioni"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "blunderDB unisce le posizioni (vedi :ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -869,3 +868,5 @@ msgstr ""
 "L'icona di blunderDB è l'emoticon \"goggling\" della serie `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Clicca su **Unisci un database** nella barra degli strumenti"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: 2025-02-06 00:12+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -84,8 +84,13 @@ msgid "import_db, idb"
 msgstr "import_db, idb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Importe et fusionne une autre base de données."
-msgstr "Import and merge another database."
+msgid ""
+"Fusionne une autre base de données dans celle-ci : affiche le panneau "
+"Autres bases et y lance *De : Fichier…* (voir "
+":ref:`guide_fusionner_base`)."
+msgstr ""
+"Merges another database into this one: shows the Other bases panel and "
+"starts *From: File…* in it (see :ref:`guide_fusionner_base`)."
 
 #: ../../source/cmd_mode.rst:1
 msgid "import_archive, iar"
@@ -119,8 +124,13 @@ msgid "export_db, edb"
 msgstr "export_db, edb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Exporte la sélection courante vers une nouvelle base de données."
-msgstr "Export the current selection to a new database."
+msgid ""
+"Exporte vers une nouvelle base de données : affiche le panneau Autres "
+"bases et y lance *Vers : Fichier…*, qui exporte ce que la barre d'échange"
+" a choisi."
+msgstr ""
+"Exports to a new database: shows the Other bases panel and starts *To: "
+"File…* in it, which exports what the exchange bar has chosen."
 
 #: ../../source/cmd_mode.rst:1
 msgid "quit, q"
@@ -2333,3 +2343,9 @@ msgstr "Clear the command history."
 #~ "Opens the cube matrix: the current "
 #~ "position’s verdict at every score of "
 #~ "a 5-, 7- or 9-point match."
+
+#~ msgid "Importe et fusionne une autre base de données."
+#~ msgstr "Import and merge another database."
+
+#~ msgid "Exporte la sélection courante vers une nouvelle base de données."
+#~ msgstr "Export the current selection to a new database."

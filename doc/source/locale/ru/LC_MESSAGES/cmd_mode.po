@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -86,8 +86,13 @@ msgid "import_db, idb"
 msgstr "import_db, idb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Importe et fusionne une autre base de données."
-msgstr "Импортирует и объединяет другую базу данных."
+msgid ""
+"Fusionne une autre base de données dans celle-ci : affiche le panneau "
+"Autres bases et y lance *De : Fichier…* (voir "
+":ref:`guide_fusionner_base`)."
+msgstr ""
+"Объединяет другую базу данных с этой: показывает панель «Другие базы» и "
+"запускает в ней *Откуда: Файл…* (см. :ref:`guide_fusionner_base`)."
 
 #: ../../source/cmd_mode.rst:1
 msgid "import_archive, iar"
@@ -122,8 +127,13 @@ msgid "export_db, edb"
 msgstr "export_db, edb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Exporte la sélection courante vers une nouvelle base de données."
-msgstr "Экспортирует текущую выборку в новую базу данных."
+msgid ""
+"Exporte vers une nouvelle base de données : affiche le panneau Autres "
+"bases et y lance *Vers : Fichier…*, qui exporte ce que la barre d'échange"
+" a choisi."
+msgstr ""
+"Экспортирует в новую базу данных: показывает панель «Другие базы» и "
+"запускает в ней *Куда: Файл…*, что экспортирует выбранное панелью обмена."
 
 #: ../../source/cmd_mode.rst:1
 msgid "quit, q"
@@ -2335,3 +2345,9 @@ msgstr "Очищает историю команд."
 #~ "Открывает матрицу куба: вердикт текущей "
 #~ "позиции при любом счёте матча до "
 #~ "5, 7 или 9 очков."
+
+#~ msgid "Importe et fusionne une autre base de données."
+#~ msgstr "Импортирует и объединяет другую базу данных."
+
+#~ msgid "Exporte la sélection courante vers une nouvelle base de données."
+#~ msgstr "Экспортирует текущую выборку в новую базу данных."

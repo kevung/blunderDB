@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -92,16 +92,24 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-SHIFT-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "Συγχώνευση μιας βάσης δεδομένων σε αυτήν."
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr ""
+"Συγχώνευση μιας βάσης δεδομένων σε αυτήν: εμφανίζει το πλαίσιο Άλλες "
+"βάσεις και εκκινεί σε αυτό το *Από: Αρχείο…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-SHIFT-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "Εξαγωγή της βάσης δεδομένων."
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr ""
+"Εξαγωγή της βάσης δεδομένων: εμφανίζει το πλαίσιο Άλλες βάσεις και "
+"εκκινεί σε αυτό το *Προς: Αρχείο…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -3237,3 +3245,9 @@ msgstr "Κλείσιμο της βοήθειας."
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "Επικύρωση των μη σημειωμένων ζευγών."
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "Συγχώνευση μιας βάσης δεδομένων σε αυτήν."
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "Εξαγωγή της βάσης δεδομένων."
