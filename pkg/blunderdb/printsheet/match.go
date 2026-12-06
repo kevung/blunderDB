@@ -544,7 +544,7 @@ func (b *builder) analyses(ctx context.Context, s storage.Storage, scope string)
 			continue
 		}
 		played := engine.NormalizeMove(e.Played)
-		for i, c := range a.CheckerAnalysis.Moves {
+		for i, c := range engine.ScoringCheckerMoves(a, nil, e.Played) {
 			if i == 0 || strings.EqualFold(engine.NormalizeMove(c.Move), played) {
 				continue
 			}

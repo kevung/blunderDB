@@ -66,7 +66,7 @@ func ExplainChecker(pos *domain.Position, ana *domain.PositionAnalysis, played s
 	if pos == nil || ana == nil || ana.CheckerAnalysis == nil || len(ana.CheckerAnalysis.Moves) == 0 {
 		return Explanation{}
 	}
-	playedMove, bestMove := findPlayedAndBest(pos, ana.CheckerAnalysis.Moves, played)
+	playedMove, bestMove := findPlayedAndBest(pos, ScoringCheckerMoves(ana, pos, played), played)
 	if playedMove == nil || bestMove == nil || playedMove.Move == bestMove.Move {
 		return Explanation{}
 	}
@@ -253,7 +253,7 @@ func BlotDeviation(pos *domain.Position, ana *domain.PositionAnalysis, played st
 		noContact(&pos.Board) {
 		return 0, false
 	}
-	playedMove, bestMove := findPlayedAndBest(pos, ana.CheckerAnalysis.Moves, played)
+	playedMove, bestMove := findPlayedAndBest(pos, ScoringCheckerMoves(ana, pos, played), played)
 	if playedMove == nil || bestMove == nil {
 		return 0, false
 	}

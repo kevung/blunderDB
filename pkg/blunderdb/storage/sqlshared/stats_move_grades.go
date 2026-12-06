@@ -97,17 +97,18 @@ func playError(analysis *domain.PositionAnalysis, moveType, checkerMove, cubeAct
 	if checkerMove == "" || analysis.CheckerAnalysis == nil {
 		return 0, false
 	}
-	return checkerPlayError(analysis.CheckerAnalysis, checkerMove)
+	return checkerPlayError(analysis, checkerMove)
 }
 
-// checkerPlayError looks a played checker move up among the analysed
-// candidates: the best one costs 0, any other its recorded equity error. A
-// move absent from the list is not scored. Shared with the search's move-error
-// filter (player1MaxMoveError), so the Transcript and `E>x` cannot disagree
-// on what a play cost.
-func checkerPlayError(ca *domain.CheckerAnalysis, played string) (float64, bool) {
+// checkerPlayError looks a played checker move up among the candidates of
+// the source that scores it (engine.ScoringCheckerMoves): the best one costs
+// 0, any other its error within that source. A move absent from the list is
+// not scored. Shared with the search's move-error filter
+// (player1MaxMoveError), so the Transcript and `E>x` cannot disagree on what
+// a play cost.
+func checkerPlayError(analysis *domain.PositionAnalysis, played string) (float64, bool) {
 	normPlayed := engine.NormalizeMove(played)
-	for i, m := range ca.Moves {
+	for i, m := range engine.ScoringCheckerMoves(analysis, nil, played) {
 		if !strings.EqualFold(engine.NormalizeMove(m.Move), normPlayed) {
 			continue
 		}

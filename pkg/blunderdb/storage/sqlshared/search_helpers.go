@@ -357,7 +357,7 @@ func player1MaxMoveError(analysis *domain.PositionAnalysis, checkerMoves, cubeAc
 	switch {
 	case analysis.AnalysisType == "CheckerMove" && analysis.CheckerAnalysis != nil && len(analysis.CheckerAnalysis.Moves) > 0:
 		for _, played := range checkerMoves {
-			if e, ok := checkerPlayError(analysis.CheckerAnalysis, played); ok {
+			if e, ok := checkerPlayError(analysis, played); ok {
 				maxError = math.Max(maxError, e)
 				found = true
 			}

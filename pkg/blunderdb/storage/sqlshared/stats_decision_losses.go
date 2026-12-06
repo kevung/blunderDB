@@ -112,7 +112,9 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 // answer, engine.CubeActionError); an answer's take and pass. nil when the
 // analysis gives fewer than the decision's options. The costs come from the
 // analysis the play's loss comes from (ColumnSource): a position only a
-// rollout analysed has both, or neither.
+// rollout analysed has both, or neither. A checker decision's candidates are
+// its reference source's (engine.ReferenceCheckerMoves), never the merged view
+// across engines.
 func decisionCosts(analysis *domain.PositionAnalysis, decisionType, cubeAction string) []float64 {
 	analysis = analysis.ColumnSource()
 	if analysis == nil {
@@ -135,12 +137,12 @@ func decisionCosts(analysis *domain.PositionAnalysis, decisionType, cubeAction s
 		}
 		return nil
 	}
-	ca := analysis.CheckerAnalysis
-	if ca == nil || len(ca.Moves) == 0 {
+	moves := engine.ReferenceCheckerMoves(analysis)
+	if len(moves) == 0 {
 		return nil
 	}
 	costs := []float64{0}
-	for _, m := range ca.Moves[1:] {
+	for _, m := range moves[1:] {
 		if m.EquityError != nil {
 			costs = append(costs, math.Abs(*m.EquityError))
 		}
