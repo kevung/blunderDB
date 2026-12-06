@@ -400,6 +400,14 @@ func RescorePlayedDecisions(ctx context.Context, db *sql.DB) (int, error) {
 	return sqlshared.RescoreAllPlayedDecisions(ctx, binder{db: db}.shared(), "")
 }
 
+// RescoreCheckerSources rescores the checker positions that keep several
+// sources against their reference source (sqlshared.RescoreCheckerSources):
+// the migration step that changes where a play's error is measured runs it
+// on the raw handle.
+func RescoreCheckerSources(ctx context.Context, db *sql.DB) (int, error) {
+	return sqlshared.RescoreCheckerSources(ctx, binder{db: db}.shared(), "")
+}
+
 // DropGammonNetResponseAnalyses empties the gammonNet verdicts stored on
 // take/pass positions (sqlshared.DropGammonNetResponseAnalyses): the
 // migration step that moves the transcribed answers runs it on the raw

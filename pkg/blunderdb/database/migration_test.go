@@ -5338,3 +5338,119 @@ func TestMigrate_2_62_0_to_2_63_0_AnkiOwnSettings(t *testing.T) {
 		t.Errorf("a deck on the defaults introduces %v new cards a day, want %d", p, domain.AnkiDefaultNewPerDay)
 	}
 }
+
+func TestMigrate_2_63_0_to_2_64_0_ScoresWithinTheReferenceSource(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2630.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	save := func(d1, d2 int) int64 {
+		pos := domain.InitializePosition()
+		pos.Dice = [2]int{d1, d2}
+		id, err := d.SavePosition(&pos)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	store := func(posID int64, a *domain.PositionAnalysis, stale int64) {
+		blob, err := engine.EncodeAnalysisForStorage(a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := d.db.Exec(`INSERT INTO analysis (position_id, data, best_move_equity_error) VALUES (?, ?, ?)`, posID, blob, stale); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mv := func(move, eng, depth string, eq float64) domain.CheckerMove {
+		return domain.CheckerMove{Move: move, AnalysisEngine: eng, AnalysisDepth: depth, Equity: eq}
+	}
+
+	// XG leaves its weak candidate at 1-ply; gammonNet's 2-ply outranks the
+	// label, so the merged view prices 24/21 6/5 at gammonNet's -0.300
+	// against XG's best 0.150: 450 mp, where XG alone says 200.
+	xg := []domain.CheckerMove{
+		mv("8/5 6/5", "XG", "4-ply", 0.150),
+		mv("13/10 6/5", "XG", "4-ply", 0.000),
+		mv("24/21 6/5", "XG", "1-ply", -0.050),
+	}
+	gn := []domain.CheckerMove{
+		mv("8/5 6/5", "gammonNet", "2-ply", 0.200),
+		mv("24/21 6/5", "gammonNet", "2-ply", -0.300),
+		mv("13/10 24/23", "gammonNet", "2-ply", -0.100),
+	}
+	merged := engine.MergeCheckerMoves(xg, gn)
+	engine.RankCheckerMovesDepthFirst(merged)
+	mixedID := save(3, 1)
+	store(mixedID, &domain.PositionAnalysis{
+		AnalysisType:       "CheckerMove",
+		CheckerAnalysis:    &domain.CheckerAnalysis{Moves: merged},
+		AllCheckerAnalyses: engine.MergeCheckerSources(xg, nil, gn, nil),
+	}, 450)
+
+	// One source: its stored error, deliberately off, must stay as it is.
+	e := 0.1
+	singleID := save(4, 2)
+	store(singleID, &domain.PositionAnalysis{
+		AnalysisType: "CheckerMove",
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+			mv("8/4 6/4", "XG", "3-ply", 0.2),
+			{Move: "13/9 13/11", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.1, EquityError: &e, Index: 1},
+		}},
+	}, 777)
+
+	for _, q := range []string{
+		`INSERT INTO match (id, player1_name, player2_name, match_length) VALUES (1, 'A', 'B', 7)`,
+		`INSERT INTO game (id, match_id, game_number, initial_score_1, initial_score_2, winner, points_won) VALUES (1, 1, 1, 0, 0, 0, 1)`,
+		`INSERT INTO match_stats (match_id, seat, error_mp) VALUES (1, 1, 999999)`,
+	} {
+		if _, err := d.db.Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	for i, m := range []struct {
+		pos    int64
+		played string
+		stale  int64
+	}{{mixedID, "24/21 6/5", 450}, {singleID, "13/9 13/11", 777}} {
+		if _, err := d.db.Exec(`INSERT INTO move (game_id, move_number, move_type, position_id, player, checker_move, decision_error_mp)
+			VALUES (1, ?, 'checker', ?, 1, ?, ?)`, i+1, m.pos, m.played, m.stale); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	stampVersion(t, dbPath, "2.63.0")
+
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.63.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Fatalf("version after migration: %s, %v", v, err)
+	}
+	check := func(posID, want int64) {
+		t.Helper()
+		var col, played int64
+		if err := d.db.QueryRow(`SELECT a.best_move_equity_error, m.decision_error_mp FROM analysis a JOIN move m ON m.position_id = a.position_id
+			WHERE a.position_id = ?`, posID).Scan(&col, &played); err != nil {
+			t.Fatal(err)
+		}
+		if col != want || played != want {
+			t.Errorf("position %d: analysis column %d, move %d; want %d", posID, col, played, want)
+		}
+	}
+	check(mixedID, 200)
+	check(singleID, 777)
+	var stats int
+	if err := d.db.QueryRow(`SELECT COUNT(*) FROM match_stats WHERE match_id = 1`).Scan(&stats); err != nil || stats != 0 {
+		t.Errorf("match_stats of the rescored match: %d rows, %v; want them dropped", stats, err)
+	}
+	if n, err := sqlite.RescoreCheckerSources(context.Background(), d.db); err != nil || n != 0 {
+		t.Errorf("second run rewrote %d rows, %v", n, err)
+	}
+}

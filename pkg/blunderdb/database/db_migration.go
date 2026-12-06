@@ -115,6 +115,7 @@ var migrationSteps = []migrationStep{
 	{"2.60.0", "2.61.0", (*Database).migrate_2_60_0_to_2_61_0},
 	{"2.61.0", "2.62.0", (*Database).migrate_2_61_0_to_2_62_0},
 	{"2.62.0", "2.63.0", (*Database).migrate_2_62_0_to_2_63_0},
+	{"2.63.0", "2.64.0", (*Database).migrate_2_63_0_to_2_64_0},
 }
 
 // findMigrationStep returns the registered step that starts from the given

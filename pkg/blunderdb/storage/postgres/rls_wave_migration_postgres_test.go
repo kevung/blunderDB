@@ -944,3 +944,87 @@ func TestMigrate_ResponseAnalysesDropWaitsForAFullView(t *testing.T) {
 		t.Errorf("%d of gammonNet's two verdicts on take/pass rows left, want both", verdicts)
 	}
 }
+
+// TestMigrate_CheckerSourcesRescoreUnderRLS upgrades a two-tenant library
+// whose plays at a position with two sources were scored across engines: each
+// tenant's play must be scored again within XG, its match_stats dropped, and
+// the pass must not run twice.
+func TestMigrate_CheckerSourcesRescoreUnderRLS(t *testing.T) {
+	ctx := context.Background()
+	s, conn, _ := openAsRLSOwner(t)
+	ms := s.Matches()
+	var seed []string
+	for i, scope := range []string{"1", "2"} {
+		matchID, err := ms.Save(ctx, scope, &domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7})
+		if err != nil {
+			t.Fatal(err)
+		}
+		gameID, err := ms.CreateGame(ctx, scope, &domain.Game{MatchID: matchID, GameNumber: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := domain.InitializePosition()
+		p.DecisionType = domain.CheckerAction
+		p.Board.Points[4+i].Checkers = 2
+		pid, err := s.Positions().Save(ctx, scope, &p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ms.CreateMove(ctx, scope, &domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker",
+			PositionID: pid, Player: 1, CheckerMove: "24/21"}); err != nil {
+			t.Fatal(err)
+		}
+		// XG leaves 24/21 at 1-ply; gammonNet's 2-ply outranks that label:
+		// across engines 500 mp, within XG 200.
+		for _, moves := range [][]domain.CheckerMove{{
+			{Move: "13/11 24/23", AnalysisEngine: "XG", AnalysisDepth: "4-ply", Equity: 0.30},
+			{Move: "24/21", AnalysisEngine: "XG", AnalysisDepth: "1-ply", Equity: 0.10},
+		}, {
+			{Move: "13/11 24/23", AnalysisEngine: "gammonNet", AnalysisDepth: "2-ply", Equity: 0.40},
+			{Move: "24/21", AnalysisEngine: "gammonNet", AnalysisDepth: "2-ply", Equity: -0.20},
+		}} {
+			incoming := domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: moves}}
+			if _, err := s.Analyses().Merge(ctx, scope, pid, nil, func(existing *domain.PositionAnalysis) *domain.PositionAnalysis {
+				m := storage.MergeSavedAnalysis(existing, incoming)
+				return &m
+			}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		seed = append(seed,
+			`INSERT INTO match_stats (tenant_id, match_id, seat, checker_moves) VALUES (`+scope+`, `+strconv.FormatInt(matchID, 10)+`, 1, 0)`)
+	}
+	if err := s.ApplyRLS(ctx); err != nil {
+		t.Fatalf("ApplyRLS: %v", err)
+	}
+	tables := []string{"analysis", "move", "match_stats"}
+	execUnforced(t, conn, tables, append(seed,
+		`UPDATE move SET decision_error_mp = 500`,
+		`UPDATE analysis SET best_move_equity_error = 500`,
+		`DELETE FROM metadata WHERE key = 'checker_sources_rescored'`))
+
+	if err := migrateWithJournalUnforced(ctx, s, conn); err != nil {
+		t.Fatalf("Migrate under RLS: %v", err)
+	}
+	assertForced(t, conn, tables...)
+	for _, scope := range []string{"1", "2"} {
+		asTenant(t, conn, scope, func() {
+			var moveErr, colErr *int64
+			var stats int
+			if err := conn.QueryRow(ctx, `SELECT mv.decision_error_mp, a.best_move_equity_error, (SELECT count(*) FROM match_stats)
+				   FROM move mv JOIN analysis a ON a.position_id = mv.position_id`).Scan(&moveErr, &colErr, &stats); err != nil {
+				t.Fatal(err)
+			}
+			if moveErr == nil || *moveErr != 200 || colErr == nil || *colErr != 200 {
+				t.Errorf("tenant %s: move %v, analysis column %v after Migrate; want 200 within XG", scope, moveErr, colErr)
+			}
+			if stats != 0 {
+				t.Errorf("tenant %s: %d match_stats rows survive Migrate, want them dropped", scope, stats)
+			}
+		})
+	}
+	var done string
+	if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'checker_sources_rescored'`).Scan(&done); err != nil {
+		t.Errorf("the pass did not record its completion: %v", err)
+	}
+}
