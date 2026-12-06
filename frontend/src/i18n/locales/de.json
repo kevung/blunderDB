@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Partie {match} ({section}, {label}): {a} gegen {b}, das Tableau erwartet aber {expectedA} gegen {expectedB}.",
+            "bracket_source_unplayed": "Partie {match} ({section}, {label}): {a} gegen {b}, gestartet, obwohl eine Partie, die sie bestimmt, kein Ergebnis mehr hat.",
             "score_over_length": "Partie {match}: Ergebnis {scoreA}-{scoreB} über der Länge {length}.",
             "ends_in_break": "Partie {match}: Das erwartete Ende fällt in eine Pause.",
             "slow_match": "Partie {match}: Dauer über dem Erwarteten.",

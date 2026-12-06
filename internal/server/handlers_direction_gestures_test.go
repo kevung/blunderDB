@@ -826,3 +826,50 @@ func TestDirectionGestures_RoundGestures(t *testing.T) {
 		}
 	}
 }
+
+// TestDirectionGestures_PreviewAndWithdraw: previewCorrection and previewWithdrawal answer the
+// view the gesture would leave under the stated version and write nothing; withdrawResult is a
+// gesture like the others — versioned, idempotent under its key, refused once the result is gone.
+func TestDirectionGestures_PreviewAndWithdraw(t *testing.T) {
+	ts, srv := gestureServer(t)
+	f := seedDirection(t, srv.opts.Storage, "1", "Open de Lyon")
+	m := f.running(t)[0]
+	v0 := f.versionOf(t, ts)
+	r := send(t, ts, "1", "/v1/directions.enterResult", f.resultBody(m), v0, "")
+	if r.status != http.StatusOK {
+		t.Fatalf("enterResult: %d %.200s", r.status, r.body)
+	}
+	v1 := r.version
+	match := f.body(`"matchId":"` + string(m.ID) + `"`)
+	correction := f.body(`"matchId":"` + string(m.ID) + `","winner":"` + string(m.B) + `"`)
+	for path, body := range map[string]string{"/v1/directions.previewCorrection": correction, "/v1/directions.previewWithdrawal": match} {
+		p := send(t, ts, "1", path, body, v1, "")
+		if p.status != http.StatusOK || p.version != v1 {
+			t.Errorf("%s: status %d, version %q (want unchanged %q), body %.200s", path, p.status, p.version, v1, p.body)
+		}
+		if stale := send(t, ts, "1", path, body, v0, ""); stale.status != http.StatusConflict {
+			t.Errorf("%s on an old version: status %d; want 409", path, stale.status)
+		}
+	}
+	if got := f.versionOf(t, ts); got != v1 {
+		t.Fatalf("a preview moved the version: %q → %q", v1, got)
+	}
+	if stale := send(t, ts, "1", "/v1/directions.withdrawResult", match, v0, ""); stale.status != http.StatusConflict {
+		t.Errorf("withdrawResult on an old version: status %d; want 409", stale.status)
+	}
+	first := send(t, ts, "1", "/v1/directions.withdrawResult", match, v1, "w-1")
+	again := send(t, ts, "1", "/v1/directions.withdrawResult", match, v1, "w-1")
+	if first.status != http.StatusOK || !again.replayed || !bytes.Equal(first.body, again.body) {
+		t.Fatalf("withdrawResult: first %d %.200s, again replayed=%v", first.status, first.body, again.replayed)
+	}
+	running := false
+	for _, x := range f.running(t) {
+		running = running || x.ID == m.ID
+	}
+	if !running {
+		t.Errorf("%s is not running again after the withdrawal", m.ID)
+	}
+	if gone := send(t, ts, "1", "/v1/directions.withdrawResult", match, first.version, ""); gone.status != http.StatusUnprocessableEntity {
+		t.Errorf("second withdrawal: status %d; want 422", gone.status)
+	}
+}
