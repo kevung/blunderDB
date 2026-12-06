@@ -445,8 +445,9 @@ Exporte le contenu de la base vers des fichiers.
   vide = toutes).
 * ``--position-ids`` — IDs de positions à exporter (séparés par des
   virgules) : l'export ne prend que ces positions, avec leurs analyses et leurs
-  commentaires. Une famille (matchs compris) ne part alors que si ses propres
-  IDs sont nommés.
+  commentaires. Un ID absent de la base est une erreur. Une famille (matchs
+  compris), la bibliothèque de filtres (sauf ``--filters`` écrit) et l'historique
+  Anki ne partent alors que s'ils sont demandés.
 * ``--search`` — Requête de recherche (voir ``search --query-help``) : l'export
   ne prend que les positions qu'elle trouve, comme ``--position-ids``. Pas
   avec ``--position-ids``, ni avec ``--incremental`` ; une requête qui ne

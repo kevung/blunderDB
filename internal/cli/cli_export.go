@@ -171,6 +171,10 @@ func (cli *CLI) runExport(args []string) error {
 	case "database":
 		opts.ExportPath = *outputFile
 		opts.IncludeFilterLibrary = *includeFilterLibrary
+		if (len(opts.PositionIDs) > 0 || opts.Search != "") && !sel.given("filters") {
+			// A list scope is a pick: the filter library goes only when asked for.
+			opts.IncludeFilterLibrary = false
+		}
 		opts.Incremental = *incremental
 		opts.SyncCursor = *syncCursor
 		if plan.counts {

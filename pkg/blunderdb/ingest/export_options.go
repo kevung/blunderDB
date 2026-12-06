@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -153,6 +154,11 @@ func ResolveListScope(ctx context.Context, src storage.Storage, scope string, op
 	if !opts.WholeLibrary || len(opts.PositionIDs) == 0 {
 		return opts, nil
 	}
+	// A stale id is refused, as a transfer does: an export would skip it and
+	// send a file smaller than asked for, most often after a typo.
+	if err := checkPositions(ctx, src, scope, opts.PositionIDs); err != nil {
+		return opts, err
+	}
 	opts.WholeLibrary = false
 	opts.IncludeMatches = opts.IncludeMatches && len(opts.MatchIDs) > 0
 	opts.IncludeCollections = opts.IncludeCollections && len(opts.CollectionIDs) > 0
@@ -197,4 +203,16 @@ func narrow(include bool, ids []int64) (all bool, picked []int64) {
 		return false, ids
 	}
 	return true, nil
+}
+
+// checkPositions refuses a position id the source does not hold.
+func checkPositions(ctx context.Context, src storage.Storage, scope string, ids []int64) error {
+	for _, id := range ids {
+		if _, err := src.Positions().Load(ctx, scope, id); errors.Is(err, storage.ErrNotFound) {
+			return fmt.Errorf("%w: position %d is not in the source library", storage.ErrInvalid, id)
+		} else if err != nil {
+			return fmt.Errorf("ingest: read position %d: %w", id, err)
+		}
+	}
+	return nil
 }

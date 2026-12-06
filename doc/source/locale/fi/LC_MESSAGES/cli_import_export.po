@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:09+0100\n"
+"POT-Creation-Date: 2026-12-06 01:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -35,9 +35,9 @@ msgstr "Luo uusi tietokantatiedosto valinnaisilla metatiedoilla."
 
 #: ../../source/cli_import_export.rst:15 ../../source/cli_import_export.rst:42
 #: ../../source/cli_import_export.rst:410
-#: ../../source/cli_import_export.rst:543
-#: ../../source/cli_import_export.rst:619
-#: ../../source/cli_import_export.rst:645
+#: ../../source/cli_import_export.rst:544
+#: ../../source/cli_import_export.rst:620
+#: ../../source/cli_import_export.rst:646
 msgid "**Options:**"
 msgstr "**Valitsimet:**"
 
@@ -825,14 +825,17 @@ msgstr ""
 msgid ""
 "``--position-ids`` — IDs de positions à exporter (séparés par des "
 "virgules) : l'export ne prend que ces positions, avec leurs analyses et "
-"leurs commentaires. Une famille (matchs compris) ne part alors que si ses"
-" propres IDs sont nommés."
+"leurs commentaires. Un ID absent de la base est une erreur. Une famille "
+"(matchs compris), la bibliothèque de filtres (sauf ``--filters`` écrit) "
+"et l'historique Anki ne partent alors que s'ils sont demandés."
 msgstr ""
 "``--position-ids`` — Viennettävien asemien ID:t (pilkuilla erotettuina): "
-"vienti ottaa vain nämä asemat analyyseineen ja kommentteineen. Ryhmä "
-"(otteluineen) siirtyy silloin vain, jos sen omat ID:t on nimetty."
+"vienti ottaa vain nämä asemat analyyseineen ja kommentteineen. "
+"Tietokannasta puuttuva ID on virhe. Ryhmä (otteluineen), suodatinkirjasto"
+" (paitsi jos ``--filters`` on annettu) ja Anki-historia siirtyvät silloin"
+" vain, jos ne pyydetään."
 
-#: ../../source/cli_import_export.rst:450
+#: ../../source/cli_import_export.rst:451
 msgid ""
 "``--search`` — Requête de recherche (voir ``search --query-help``) : "
 "l'export ne prend que les positions qu'elle trouve, comme ``--position-"
@@ -846,13 +849,13 @@ msgstr ""
 "hakulauseke, joka ei löydä mitään, hylätään. Nämä kaksi valintaa koskevat"
 " vain ``--type database``."
 
-#: ../../source/cli_import_export.rst:456
+#: ../../source/cli_import_export.rst:457
 msgid ""
 "``--password`` — Enveloppe le résultat dans un conteneur chiffré "
 "(``.dbx``)."
 msgstr "``--password`` — Kääri tuloksen salattuun säiliöön (``.dbx``)."
 
-#: ../../source/cli_import_export.rst:457
+#: ../../source/cli_import_export.rst:458
 msgid ""
 "``--watermark`` — Écrit une déclaration d'origine **signée** dans le "
 "fichier exporté (voir :ref:`diffusion_controlee`)."
@@ -860,7 +863,7 @@ msgstr ""
 "``--watermark`` — Kirjoittaa **allekirjoitetun** alkuperäilmoituksen "
 "vietyyn tiedostoon (katso :ref:`diffusion_controlee`)."
 
-#: ../../source/cli_import_export.rst:459
+#: ../../source/cli_import_export.rst:460
 msgid ""
 "``--watermark-note`` — Texte libre associé au filigrane (conditions "
 "d'usage, contact) ; utilisé avec ``--watermark``."
@@ -868,7 +871,7 @@ msgstr ""
 "``--watermark-note`` — Vesileimaan liitettävä vapaa teksti (käyttöehdot, "
 "yhteystieto); käytetään yhdessä ``--watermark``-valitsimen kanssa."
 
-#: ../../source/cli_import_export.rst:461
+#: ../../source/cli_import_export.rst:462
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (document "
 "résumant l'export: chemin, taille en octets, nombres)."
@@ -876,7 +879,7 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json`` (vientiä "
 "kokoava asiakirja: polku, koko tavuina, määrät)."
 
-#: ../../source/cli_import_export.rst:463
+#: ../../source/cli_import_export.rst:464
 msgid ""
 "``--incremental`` — Avec ``--type database`` : n'exporte que ce qui est "
 "entré dans la bibliothèque depuis le dernier export incrémental vers le "
@@ -895,7 +898,7 @@ msgstr ""
 "tiedostonimi hylätään: paikalla oleva tiedosto sisältää edellisen "
 "muutoserän, jota toinen kone ei ehkä ole vielä yhdistänyt."
 
-#: ../../source/cli_import_export.rst:470
+#: ../../source/cli_import_export.rst:471
 msgid ""
 "``--sync-cursor`` — Avec ``--incremental`` : nom du repère lu et avancé, "
 "à la place du dossier de destination."
@@ -903,7 +906,7 @@ msgstr ""
 "``--sync-cursor`` — Valitsimen ``--incremental`` kanssa: luetun ja "
 "eteenpäin siirretyn merkin nimi kohdekansion sijaan."
 
-#: ../../source/cli_import_export.rst:472
+#: ../../source/cli_import_export.rst:473
 msgid ""
 "``--plan`` — Avec ``--type database`` ou ``matches`` : compte, famille "
 "par famille, ce que l'export écrirait, sans écrire de fichier (``--file``"
@@ -919,7 +922,7 @@ msgstr ""
 "„recherche“-pakat, joiden lähde menettäisi osan, nimetään. Muun tyypin "
 "kanssa valinta hylätään."
 
-#: ../../source/cli_import_export.rst:478
+#: ../../source/cli_import_export.rst:479
 msgid ""
 "``--plan-ids <famille>`` — Comme ``--plan``, mais rend une page des "
 "identifiants derrière un compte : ``positions``, ``comments`` (les "
@@ -937,7 +940,7 @@ msgstr ""
 "``ankiDecks``, ``transcriptions`` tai ``filters``. ``--offset`` ja "
 "``--limit`` valitsevat sivun (enintään 1000 tunnistetta)."
 
-#: ../../source/cli_import_export.rst:484
+#: ../../source/cli_import_export.rst:485
 msgid ""
 "``--type database`` exporte toute la bibliothèque, comme l'export du "
 "serveur et comme la fenêtre d'export quand la liste affichée est la "
@@ -963,12 +966,12 @@ msgstr ""
 "jos kaikki ottelut viedään. ``--type matches`` ottaa mukaan myös kunkin "
 "ottelun luonnoksen."
 
-#: ../../source/cli_import_export.rst:493
-#: ../../source/cli_import_export.rst:583
+#: ../../source/cli_import_export.rst:494
+#: ../../source/cli_import_export.rst:584
 msgid "**Exemples:**"
 msgstr "**Esimerkkejä:**"
 
-#: ../../source/cli_import_export.rst:516
+#: ../../source/cli_import_export.rst:517
 msgid ""
 "Un filigrane est signé avec l'identité d'émetteur locale (voir la "
 "commande ``identity`` ci-dessous) : il est infalsifiable, mais pas "
@@ -992,11 +995,11 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0007-watermarks-"
 "mark-origin-and-nothing-else.md>`__."
 
-#: ../../source/cli_import_export.rst:528
+#: ../../source/cli_import_export.rst:529
 msgid "transfer — Copier d'une bibliothèque à une autre"
 msgstr "transfer — Kopiointi kirjastosta toiseen"
 
-#: ../../source/cli_import_export.rst:530
+#: ../../source/cli_import_export.rst:531
 msgid ""
 "Copie une partie d'une bibliothèque dans une autre, sans fichier "
 "intermédiaire à manipuler. La sélection est celle de ``export --type "
@@ -1015,7 +1018,7 @@ msgstr ""
 "oppituntia tai Anki-pakkaa kahdenneta. A:sta B:hen ja sitten B:stä A:han "
 "kopioiminen ei siis luo kaksoiskappaleita."
 
-#: ../../source/cli_import_export.rst:545
+#: ../../source/cli_import_export.rst:546
 msgid ""
 "``--from`` — Bibliothèque source (obligatoire ; elle doit exister et être"
 " au schéma de cette version de blunderDB). Une bibliothèque plus ancienne"
@@ -1029,7 +1032,7 @@ msgstr ""
 "avaa se kerran blunderDB:ssä. Myös uudempi kirjasto hylätään: päivitä "
 "blunderDB."
 
-#: ../../source/cli_import_export.rst:550
+#: ../../source/cli_import_export.rst:551
 msgid ""
 "``--to`` — Bibliothèque de destination (obligatoire ; créée si elle "
 "n'existe pas). Elle ne peut pas être la source."
@@ -1037,7 +1040,7 @@ msgstr ""
 "``--to`` — Kohdekirjasto (pakollinen; luodaan, jos sitä ei ole). Se ei "
 "voi olla lähde."
 
-#: ../../source/cli_import_export.rst:552
+#: ../../source/cli_import_export.rst:553
 msgid ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
@@ -1050,7 +1053,7 @@ msgstr ""
 "``export``: arvoon ``false`` asetettu valinta poistaa oman ryhmänsä "
 "(oletus: kyllä kaikille)."
 
-#: ../../source/cli_import_export.rst:556
+#: ../../source/cli_import_export.rst:557
 msgid ""
 "``--collection-ids``, ``--match-ids``, ``--tournament-ids``, ``--deck-"
 "ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint sa "
@@ -1062,7 +1065,7 @@ msgstr ""
 "kohteisiin ja sisällyttää sen. ID, jota lähde ei sisällä, on virhe, eikä "
 "mitään kopioida."
 
-#: ../../source/cli_import_export.rst:560
+#: ../../source/cli_import_export.rst:561
 msgid ""
 "``--position-ids``, ``--search`` — Une liste d'IDs de positions de la "
 "source, ou une requête de recherche, restreint la copie à ces positions "
@@ -1076,7 +1079,7 @@ msgstr ""
 "Lähteestä puuttuva ID, hakulauseke, joka ei löydä mitään, tai molemmat "
 "valinnat yhdessä ovat virhe."
 
-#: ../../source/cli_import_export.rst:565
+#: ../../source/cli_import_export.rst:566
 msgid ""
 "``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la "
 "source et ce que la destination en a pris)."
@@ -1084,7 +1087,7 @@ msgstr ""
 "``--format`` — ``text`` (oletus) tai ``json`` (mitä lähteestä luettiin ja"
 " mitä kohde siitä otti)."
 
-#: ../../source/cli_import_export.rst:568
+#: ../../source/cli_import_export.rst:569
 msgid ""
 "**Quelles positions partent.** Sans liste d'IDs, toutes les positions de "
 "la source partent, rangées ou non. Dès qu'une liste d'IDs est donnée, "
@@ -1105,7 +1108,7 @@ msgstr ""
 " päivämäärä, paikka), mutta ei saman turnauksen muita otteluita; "
 "valitsimella ``--tournaments=false`` se saapuu ilman turnausta."
 
-#: ../../source/cli_import_export.rst:577
+#: ../../source/cli_import_export.rst:578
 msgid ""
 "Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal "
 "d'import, ni métadonnée de la source ; la destination garde les siennes, "
@@ -1119,7 +1122,7 @@ msgstr ""
 "kopioida: pakka saapuu ilman historiaa, ja jo olemassa oleva samanniminen"
 " pakka säilyttää omansa."
 
-#: ../../source/cli_import_export.rst:601
+#: ../../source/cli_import_export.rst:602
 msgid ""
 "Le serveur offre le même transfert entre deux tenants, tiré par le tenant"
 " qui reçoit (voir :ref:`mode_headless_transfert`)."
@@ -1127,11 +1130,11 @@ msgstr ""
 "Palvelin tarjoaa saman siirron kahden tenantin välillä, vastaanottavan "
 "tenantin vetämänä (ks. :ref:`mode_headless_transfert`)."
 
-#: ../../source/cli_import_export.rst:605
+#: ../../source/cli_import_export.rst:606
 msgid "identity — Identité d'émetteur"
 msgstr "identity — Liikkeeseenlaskijan identiteetti"
 
-#: ../../source/cli_import_export.rst:607
+#: ../../source/cli_import_export.rst:608
 msgid ""
 "Affiche ou déplace votre **identité d'émetteur** : la clé Ed25519 qui "
 "signe chaque filigrane. Elle est créée d'elle-même au premier filigrane "
@@ -1145,19 +1148,19 @@ msgstr ""
 "Se kuuluu henkilölle, ei tietokannalle: kaikki merkitsemäsi kantaa yhtä "
 "ja samaa julkista sormenjälkeä."
 
-#: ../../source/cli_import_export.rst:621
+#: ../../source/cli_import_export.rst:622
 msgid "``--name`` — Change le nom affiché de l'identité."
 msgstr "``--name`` — Vaihtaa identiteetin näyttönimen."
 
-#: ../../source/cli_import_export.rst:622
+#: ../../source/cli_import_export.rst:623
 msgid "``--export`` — Exporte l'identité vers un fichier ``.bdbid``."
 msgstr "``--export`` — Vie identiteetin ``.bdbid``-tiedostoon."
 
-#: ../../source/cli_import_export.rst:623
+#: ../../source/cli_import_export.rst:624
 msgid "``--import`` — Importe une identité depuis un fichier ``.bdbid``."
 msgstr "``--import`` — Tuo identiteetin ``.bdbid``-tiedostosta."
 
-#: ../../source/cli_import_export.rst:624
+#: ../../source/cli_import_export.rst:625
 msgid ""
 "``--passphrase`` — Phrase de passe optionnelle protégeant le fichier "
 "exporté/importé (l'identité locale, elle, est volontairement non "
@@ -1166,7 +1169,7 @@ msgstr ""
 "``--passphrase`` — Valinnainen tunnuslause, joka suojaa viedyn/tuodun "
 "tiedoston (paikallinen identiteetti jätetään tarkoituksella suojaamatta)."
 
-#: ../../source/cli_import_export.rst:626
+#: ../../source/cli_import_export.rst:627
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (nom, "
 "empreinte, chemin de stockage)."
@@ -1174,7 +1177,7 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json`` (nimi, "
 "sormenjälki, tallennuspolku)."
 
-#: ../../source/cli_import_export.rst:629
+#: ../../source/cli_import_export.rst:630
 msgid ""
 "Le fichier exporté permet à quiconque le détient de signer en votre nom —"
 " ne le partagez pas. Renommer ne change qu'un libellé : les fichiers déjà"
@@ -1186,11 +1189,11 @@ msgstr ""
 "muuttaa vain nimilapun: jo merkityt tiedostot säilyttävät nimen, jolla ne"
 " sinetöitiin, ja ne todentuvat edelleen."
 
-#: ../../source/cli_import_export.rst:635
+#: ../../source/cli_import_export.rst:636
 msgid "open — Ouvrir un fichier protégé"
 msgstr "open — Suojatun tiedoston avaaminen"
 
-#: ../../source/cli_import_export.rst:637
+#: ../../source/cli_import_export.rst:638
 msgid ""
 "Transforme un fichier protégé par mot de passe (``.dbx``) en base "
 "ordinaire. Le mot de passe est demandé une seule fois ; ensuite, c'est un"
@@ -1200,15 +1203,15 @@ msgstr ""
 "tietokannaksi. Salasanaa kysytään vain kerran; sen jälkeen kyseessä on "
 "tavallinen tiedosto."
 
-#: ../../source/cli_import_export.rst:647
+#: ../../source/cli_import_export.rst:648
 msgid "``--db`` — Fichier ``.dbx`` à ouvrir (obligatoire)."
 msgstr "``--db`` — Avattava ``.dbx``-tiedosto (pakollinen)."
 
-#: ../../source/cli_import_export.rst:648
+#: ../../source/cli_import_export.rst:649
 msgid "``--password`` — Mot de passe du conteneur (obligatoire)."
 msgstr "``--password`` — Säiliön salasana (pakollinen)."
 
-#: ../../source/cli_import_export.rst:649
+#: ../../source/cli_import_export.rst:650
 msgid ""
 "``--file`` — Chemin de sortie pour la base ordinaire (défaut: même nom, "
 "extension ``.db``)."
@@ -1216,7 +1219,7 @@ msgstr ""
 "``--file`` — Tavallisen tietokannan tulostuspolku (oletus: sama nimi, "
 "pääte ``.db``)."
 
-#: ../../source/cli_import_export.rst:652
+#: ../../source/cli_import_export.rst:653
 msgid ""
 "Ce que le mot de passe protège : le *transport* du fichier — la copie "
 "égarée dans un dossier de téléchargements, la pièce jointe envoyée par "

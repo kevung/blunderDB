@@ -307,8 +307,8 @@ func TestSelection_CommentsWithoutProvenance(t *testing.T) {
 	}
 }
 
-// A list scope (--position-ids, --search) copies those positions only, with the
-// match they were played in; the rest of the source stays behind.
+// A list scope (--position-ids, --search) copies those positions only, with no
+// match nobody named; the rest of the source stays behind.
 func TestCLI_TransferListScope(t *testing.T) {
 	dir := tempDir(t)
 	src := filepath.Join(dir, "src.db")
@@ -346,6 +346,46 @@ func TestCLI_TransferListScope(t *testing.T) {
 		})
 		cli.db.Close()
 		if err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// export --type database takes the same list scope as transfer, and refuses an
+// id the library does not hold.
+func TestCLI_ExportListScope(t *testing.T) {
+	dir := tempDir(t)
+	src := filepath.Join(dir, "src.db")
+	seedTransferLibrary(t, src, "match_with_comment.xg")
+	all := libraryRows(t, src)[0]
+	export := func(out string, args ...string) error {
+		cli := &CLI{db: NewDatabase()}
+		defer cli.db.Close()
+		var err error
+		captureOut(t, cli, func() {
+			err = cli.runExport(append([]string{"--db", src, "--type", "database", "--file", out}, args...))
+		})
+		return err
+	}
+	byIDs := filepath.Join(dir, "ids.db")
+	if err := export(byIDs, "--position-ids", "1,2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := libraryRows(t, byIDs); got[0] != 2 || got[1] != 0 {
+		t.Errorf("--position-ids=1,2 exported %v, want 2 positions and no match", got)
+	}
+	bySearch := filepath.Join(dir, "search.db")
+	if err := export(bySearch, "--search", "nc"); err != nil {
+		t.Fatal(err)
+	}
+	if got := libraryRows(t, bySearch)[0]; got == 0 || got >= all {
+		t.Errorf("--search nc exported %d of %d positions, want a strict part", got, all)
+	}
+	for name, args := range map[string][]string{
+		"stale id":    {"--position-ids", "999999"},
+		"both scopes": {"--position-ids", "1", "--search", "nc"},
+	} {
+		if err := export(filepath.Join(dir, "x.db"), args...); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}
