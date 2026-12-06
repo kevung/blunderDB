@@ -214,6 +214,12 @@
             </div>
         {/if}
 
+        {#if result.filtersLeftInFile > 0}
+            <div class="summary warning" data-testid="import.filtersLeftInFile">
+                <p>{$t('import.filtersLeftInFile', { count: result.filtersLeftInFile })}</p>
+            </div>
+        {/if}
+
         {#each notes as [key, names] (key)}
             <div class="summary warning" data-testid={key}>
                 <p>{$t(key, { names: names.join(', ') })}</p>

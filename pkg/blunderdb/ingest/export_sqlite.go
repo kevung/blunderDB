@@ -111,11 +111,14 @@ type ExportReport struct {
 	Collections         int `json:"collections"`
 	Tournaments         int `json:"tournaments"`
 	Filters             int `json:"filters"`
-	AnkiDecks           int `json:"ankiDecks"`
-	Transcriptions      int `json:"transcriptions"`
-	Lessons             int `json:"lessons"`
-	Aliases             int `json:"aliases"`
-	Skipped             int `json:"skipped"`
+	// FiltersLeft counts the saved filters that could not leave: their
+	// command names a row the export leaves behind.
+	FiltersLeft    int `json:"filtersLeft,omitempty"`
+	AnkiDecks      int `json:"ankiDecks"`
+	Transcriptions int `json:"transcriptions"`
+	Lessons        int `json:"lessons"`
+	Aliases        int `json:"aliases"`
+	Skipped        int `json:"skipped"`
 	// DegradedAnkiDecks counts the search decks that left with part of their
 	// source dropped (searchSourceLost): their members travel, but their
 	// command, payload or ids named rows the file does not hold.
@@ -1638,6 +1641,7 @@ func (e *exporter) writeFilters() error {
 		command, ok := e.leavingQuery(f.Command)
 		if !ok {
 			e.skip("saved filter cannot say in the export what it says here", "name", f.Name)
+			e.report.FiltersLeft++
 			continue
 		}
 		editPosition, err := e.src.Filters().LoadEditPosition(e.ctx, e.scope, f.Name)

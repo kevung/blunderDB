@@ -300,12 +300,8 @@ func portableSource(ctx context.Context, s storage.Stores, scope, source string)
 	return string(out), err
 }
 
-// commandNamesRows says a command-bar query selects by row id (like<n>, id<n>,
-// ma<n>, tn<n>).
-func commandNamesRows(command string) bool {
-	f, _ := searchquery.Parse(command)
-	return f.LikeTargetID != 0 || f.PositionIDsFilter != "" || f.MatchIDsFilter != "" || f.TournamentIDsFilter != ""
-}
+// commandNamesRows says a command-bar query selects by row id.
+func commandNamesRows(command string) bool { return searchquery.NamesRows(command) }
 
 func localSource(ctx context.Context, s storage.Stores, scope, source string) (string, error) {
 	doc, isDoc := domain.SearchSourceDocument(source)

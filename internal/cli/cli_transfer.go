@@ -129,6 +129,12 @@ func (cli *CLI) runTransfer(args []string) error {
 	fmt.Fprintln(cli.stdout(), "Merged into the destination:")
 	fmt.Fprintf(cli.stdout(), "  positions %d, matches %d (already held %d), collections changed %d, lessons %d, Anki decks %d\n",
 		im.SavedPositions, im.Matches, im.SkippedDuplicates, im.Collections, im.Lessons, im.Decks)
+	if im.Filters > 0 || im.FiltersLeftInFile > 0 {
+		fmt.Fprintf(cli.stdout(), "  saved filters %d (left in the source, their command naming rows by id: %d)\n", im.Filters, im.FiltersLeftInFile)
+	}
+	if im.AnalysesSkipped > 0 {
+		fmt.Fprintf(cli.stdout(), "  analyses not merged, the destination's own being unreadable: %d\n", im.AnalysesSkipped)
+	}
 	if im.Tournaments > 0 || im.Transcriptions > 0 || im.Aliases > 0 {
 		fmt.Fprintf(cli.stdout(), "  tournaments %d, transcriptions %d, aliases %d\n", im.Tournaments, im.Transcriptions, im.Aliases)
 	}

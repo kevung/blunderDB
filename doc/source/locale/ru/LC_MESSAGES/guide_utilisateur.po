@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-06 10:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -690,16 +690,24 @@ msgid ""
 " barre d'échange (voir :ref:`vue_ailleurs`) ; *CTRL-MAJ-I* et la commande"
 " ``idb`` y mènent directement. Choisir le fichier *.db*, ou un *.dbx* "
 "protégé dont le mot de passe est alors demandé, vérifier l'aperçu et "
-"confirmer. Le fichier choisi n'est jamais modifié."
+"confirmer. Le fichier choisi n'est jamais modifié. Les fichiers de "
+"travail de la fusion — la copie d'une base plus ancienne à mettre à jour,"
+" le contenu déchiffré d'un *.dbx* — vont dans un dossier à côté de la "
+"base courante, effacé à la fin de la fusion, même annulée ou en échec : "
+"aucune copie déchiffrée ne reste à côté du *.dbx*."
 msgstr ""
 "Чтобы объединить другую базу blunderDB с открытой в данный момент, "
 "откройте панель **Другие базы** и нажмите *Откуда: Файл…* в её панели "
 "обмена (см. :ref:`vue_ailleurs`); *CTRL-SHIFT-I* и команда ``idb`` ведут "
 "прямо туда. Выберите файл *.db* или защищённый *.dbx*, пароль которого "
 "тогда запрашивается, проверьте предпросмотр и подтвердите. Выбранный файл"
-" никогда не изменяется."
+" никогда не изменяется. Рабочие файлы слияния — копия более старой базы, "
+"которую нужно обновить, расшифрованное содержимое *.dbx* — помещаются в "
+"папку рядом с текущей базой, которая удаляется в конце слияния, даже если"
+" оно отменено или завершилось ошибкой: рядом с *.dbx* не остаётся "
+"расшифрованной копии."
 
-#: ../../source/guide_utilisateur.rst:378
+#: ../../source/guide_utilisateur.rst:381
 msgid ""
 "C'est aussi la réponse de blunderDB à la question « comment synchroniser "
 "ma base entre deux machines ? » : une base est **un seul fichier**, deux "
@@ -718,11 +726,11 @@ msgstr ""
 " — и о случае, когда несколько машин должны работать одновременно, "
 "который принадлежит режиму ``serve``."
 
-#: ../../source/guide_utilisateur.rst:386
+#: ../../source/guide_utilisateur.rst:389
 msgid "blunderDB va fusionner intelligemment les deux bases de données:"
 msgstr "blunderDB выполнит интеллектуальное слияние двух баз данных:"
 
-#: ../../source/guide_utilisateur.rst:388
+#: ../../source/guide_utilisateur.rst:391
 msgid ""
 "Les positions qui n'existent pas dans la base de données actuelle seront "
 "ajoutées avec leurs analyses et commentaires."
@@ -730,7 +738,7 @@ msgstr ""
 "Позиции, которых нет в текущей базе данных, будут добавлены вместе с их "
 "анализами и комментариями."
 
-#: ../../source/guide_utilisateur.rst:391
+#: ../../source/guide_utilisateur.rst:394
 msgid ""
 "Les positions qui existent déjà seront mises à jour: les analyses seront "
 "complétées si manquantes, et les commentaires seront fusionnés (ajout des"
@@ -740,7 +748,7 @@ msgstr ""
 "отсутствии, а комментарии объединены (новые комментарии добавляются без "
 "дублирования существующих)."
 
-#: ../../source/guide_utilisateur.rst:395
+#: ../../source/guide_utilisateur.rst:398
 msgid ""
 "Les matchs arrivent avec leurs parties, leurs coups et leurs analyses ; "
 "un match que la base courante contient déjà — même empreinte — n'est pas "
@@ -754,7 +762,7 @@ msgstr ""
 "или создаётся с той датой, которую он имел в импортируемой базе; его "
 "матчи располагаются в нём в порядке импортируемой базы."
 
-#: ../../source/guide_utilisateur.rst:401
+#: ../../source/guide_utilisateur.rst:404
 msgid ""
 "La Direction d'un tournoi suit : journal, paires, tables, et chaque match"
 " importé reprend sa place dans le tableau ; la Rencontre du tournoi "
@@ -774,7 +782,7 @@ msgstr ""
 "объединяет два Руководства, а повторный импорт того же файла ничего не "
 "удваивает. Выходная папка не считывается: она выбирается в текущей базе."
 
-#: ../../source/guide_utilisateur.rst:410
+#: ../../source/guide_utilisateur.rst:413
 msgid ""
 "Les brouillons de transcription et les alias de joueurs et d'événements "
 "suivent, avec leurs dates d'origine ; un nom dont la base courante décide"
@@ -784,7 +792,7 @@ msgstr ""
 " их исходными датами; имя, о котором текущая база уже приняла решение, "
 "остаётся за её решением."
 
-#: ../../source/guide_utilisateur.rst:414
+#: ../../source/guide_utilisateur.rst:417
 msgid ""
 "Les collections, leçons et paquets Anki rejoignent ceux du même nom ou "
 "sont créés. La requête d'une collection vivante qui désigne des lignes "
@@ -803,15 +811,21 @@ msgstr ""
 "которой в текущей базе есть ручной список, оставляет этот список как "
 "есть. Запрос колоды Anki «поиск» перенумеровывается так же."
 
-#: ../../source/guide_utilisateur.rst:423
+#: ../../source/guide_utilisateur.rst:426
 msgid ""
 "Les filtres enregistrés suivent : un filtre rejoint celui du même nom, "
-"qui garde sa commande, ou est créé."
+"qui garde sa commande, ou est créé. Un filtre dont la commande désigne "
+"des lignes par numéro (``id``, ``like``, ``ma``, ``tn``) reste dans le "
+"fichier : ces numéros désigneraient ici d'autres lignes. Le résultat dit "
+"combien."
 msgstr ""
-"Сохранённые фильтры идут следом: фильтр присоединяется к одноимённому, "
-"который сохраняет свою команду, или создаётся."
+"Сохранённые фильтры переносятся: фильтр присоединяется к одноимённому, "
+"который сохраняет свою команду, либо создаётся. Фильтр, команда которого "
+"указывает строки по номеру (``id``, ``like``, ``ma``, ``tn``), остаётся в"
+" файле: здесь эти номера указывали бы на другие строки. Результат "
+"сообщает, сколько их."
 
-#: ../../source/guide_utilisateur.rst:426
+#: ../../source/guide_utilisateur.rst:431
 msgid ""
 "L'historique de révision des paquets Anki ne suit pas : un paquet arrive "
 "sans historique, et un paquet du même nom déjà présent garde le sien."
@@ -819,7 +833,7 @@ msgstr ""
 "История повторений колод Anki не переносится: колода приходит без "
 "истории, а уже имеющаяся колода с тем же именем сохраняет свою."
 
-#: ../../source/guide_utilisateur.rst:429
+#: ../../source/guide_utilisateur.rst:434
 msgid ""
 "*Familles*, dans l'aperçu, déplie une case par famille — celles du "
 "panneau Autres bases, plus les filtres — toutes cochées d'emblée. Une "
@@ -829,27 +843,29 @@ msgstr ""
 " панели «Другие базы» плюс фильтры — все изначально отмечены. Снятое "
 "семейство остаётся в файле."
 
-#: ../../source/guide_utilisateur.rst:433
+#: ../../source/guide_utilisateur.rst:438
 msgid ""
 "L'aperçu donne, avant toute écriture, le nombre de positions à ajouter, à"
 " fusionner et à ignorer, et le nombre de matchs à ajouter et de matchs "
 "déjà présents ; le nombre de positions à fusionner ou à ignorer ouvre "
 "celles de la base courante. Le résultat reprend ces comptes et nomme les "
-"collections vivantes figées, celles laissées sur une liste manuelle, et "
-"les familles que la base importée est trop ancienne pour porter ; le "
-"nombre de positions ajoutées les ouvre, et le compte d'une autre famille "
-"ouvre le panneau qui la liste."
+"collections vivantes figées, celles laissées sur une liste manuelle, les "
+"familles que la base importée est trop ancienne pour porter, et le nombre"
+" d'analyses non fusionnées parce que celle de la base courante est "
+"illisible — elle reste telle quelle ; le nombre de positions ajoutées les"
+" ouvre, et le compte d'une autre famille ouvre le panneau qui la liste."
 msgstr ""
 "До любой записи предпросмотр сообщает число позиций для добавления, "
 "слияния и пропуска, а также число матчей для добавления и уже имеющихся "
 "матчей; число позиций для слияния или пропуска открывает позиции текущей "
 "базы. Результат повторяет эти числа и называет замороженные живые "
-"коллекции, оставленные на ручном списке и семейства, которые "
-"импортируемая база слишком стара, чтобы содержать; число добавленных "
-"позиций открывает их, а число другого семейства открывает панель, которая"
-" его перечисляет."
+"коллекции, оставленные на ручном списке, семейства, которые импортируемая"
+" база слишком стара, чтобы содержать, и число анализов, не объединённых "
+"из-за того, что анализ текущей базы нечитаем — он остаётся как есть; "
+"число добавленных позиций открывает их, а число другого семейства "
+"открывает панель, которая его перечисляет."
 
-#: ../../source/guide_utilisateur.rst:442
+#: ../../source/guide_utilisateur.rst:449
 msgid ""
 "Une fusion **ajoute**, elle ne réconcilie pas : rien n'est supprimé de la"
 " base courante parce que la base importée ne le contient pas."
@@ -857,7 +873,7 @@ msgstr ""
 "Объединение **добавляет**, оно не согласует: ничто не удаляется из "
 "текущей базы потому, что импортируемая этого не содержит."
 
-#: ../../source/guide_utilisateur.rst:446
+#: ../../source/guide_utilisateur.rst:453
 msgid ""
 "L'import nécessite que les deux bases de données aient des versions de "
 "schéma compatibles. Il est possible d'importer une base de données d'une "
@@ -868,7 +884,7 @@ msgstr ""
 "Допускается импорт базы данных более ранней или равной версии в базу "
 "данных более поздней версии."
 
-#: ../../source/guide_utilisateur.rst:451
+#: ../../source/guide_utilisateur.rst:458
 msgid ""
 "L'opération d'import modifie immédiatement la base de données "
 "actuellement ouverte. Il est recommandé de faire une copie de sauvegarde "
@@ -877,11 +893,11 @@ msgstr ""
 "Операция импорта немедленно изменяет текущую открытую базу данных. Перед "
 "импортом другой базы данных рекомендуется создать резервную копию."
 
-#: ../../source/guide_utilisateur.rst:458
+#: ../../source/guide_utilisateur.rst:465
 msgid "Editer une position"
 msgstr "Редактирование позиции"
 
-#: ../../source/guide_utilisateur.rst:460
+#: ../../source/guide_utilisateur.rst:467
 msgid ""
 "Pour éditer une position, appuyer sur la touche *TAB* pour ouvrir le "
 "panneau de recherche et l'éditeur de position. Editer la position à la "
@@ -890,7 +906,7 @@ msgstr ""
 "Чтобы отредактировать позицию, нажмите *TAB* для открытия панели поиска и"
 " редактора позиций. Редактируйте позицию с помощью мыши:"
 
-#: ../../source/guide_utilisateur.rst:464
+#: ../../source/guide_utilisateur.rst:471
 msgid ""
 "cliquer sur les points pour ajouter des pions. Le clic gauche attribue "
 "les pions au joueur 1. Le clic droit attribue les pions au joueur 2. Pour"
@@ -903,7 +919,7 @@ msgstr ""
 "расставить прайм, нажмите на начальный пункт, удерживайте кнопку и "
 "отпустите на конечном пункте. Нажмите на бар для постановки шашек на бар."
 
-#: ../../source/guide_utilisateur.rst:470
+#: ../../source/guide_utilisateur.rst:477
 msgid ""
 "pour effacer la position, clic droit sur une zone vide en dehors du board"
 " puis *Effacer la position*, ou appuyer sur la touche *RETOUR ARRIERE*. "
@@ -915,7 +931,7 @@ msgstr ""
 "*BACKSPACE*. То же меню предлагает *Начальная позиция*, которая "
 "расставляет шашки новой партии."
 
-#: ../../source/guide_utilisateur.rst:475
+#: ../../source/guide_utilisateur.rst:482
 msgid ""
 "pour envoyer le cube vers le joueur 1, clic gauche sur le cube. Pour "
 "envoyer le cube vers le joueur 2, click droit sur le cube."
@@ -923,7 +939,7 @@ msgstr ""
 "чтобы передать куб игроку 1, нажмите левую кнопку мыши на кубе. Чтобы "
 "передать куб игроку 2, нажмите правую кнопку мыши на кубе."
 
-#: ../../source/guide_utilisateur.rst:478
+#: ../../source/guide_utilisateur.rst:485
 msgid ""
 "pour indiquer le joueur qui a le trait, cliquer à l'emplacement prévu des"
 " dés."
@@ -931,7 +947,7 @@ msgstr ""
 "чтобы указать игрока, чья очередь хода, нажмите в область, "
 "предназначенную для кубиков."
 
-#: ../../source/guide_utilisateur.rst:480
+#: ../../source/guide_utilisateur.rst:487
 msgid ""
 "pour éditer les dés, clic gauche pour augmenter la valeur d'un dé, clic "
 "droit pour la diminuer. Si la face des dés est vide, cela signifie que la"
@@ -941,7 +957,7 @@ msgstr ""
 " значения кубика, правую — для уменьшения. Если грани кубиков пусты, это "
 "означает, что позиция является решением по кубу."
 
-#: ../../source/guide_utilisateur.rst:484
+#: ../../source/guide_utilisateur.rst:491
 msgid ""
 "pour éditer le score des joueurs, clic gauche pour augmenter le score, "
 "clic droit pour réduire le score."
@@ -949,21 +965,21 @@ msgstr ""
 "чтобы изменить счёт игроков, нажмите левую кнопку мыши для увеличения "
 "счёта, правую — для уменьшения."
 
-#: ../../source/guide_utilisateur.rst:487
+#: ../../source/guide_utilisateur.rst:494
 msgid ""
 "La saisie de la position avec la souris pour les pions se fait de la même"
 " manière que dans XG."
 msgstr "Ввод позиции мышью для шашек выполняется так же, как в XG."
 
-#: ../../source/guide_utilisateur.rst:491
+#: ../../source/guide_utilisateur.rst:498
 msgid "Ajouter une position à la base de données"
 msgstr "Добавление позиции в базу данных"
 
-#: ../../source/guide_utilisateur.rst:493
+#: ../../source/guide_utilisateur.rst:500
 msgid "Après l'édition de la position, le panneau de recherche est ouvert."
 msgstr "После редактирования позиции открывается панель поиска."
 
-#: ../../source/guide_utilisateur.rst:495
+#: ../../source/guide_utilisateur.rst:502
 msgid ""
 "Pour enregistrer la position obtenue précédemment, faire *CTRL-S* ou "
 "appuyer dans la barre d'outils sur le bouton *Enregistrer la position*."
@@ -971,11 +987,11 @@ msgstr ""
 "Чтобы сохранить полученную позицию, нажмите *CTRL-S* или кнопку "
 "*Сохранить позицию* на панели инструментов."
 
-#: ../../source/guide_utilisateur.rst:498
+#: ../../source/guide_utilisateur.rst:505
 msgid "Ouvrir la ligne de commande et exécuter: ``w``"
 msgstr "Откройте командную строку и выполните: ``w``"
 
-#: ../../source/guide_utilisateur.rst:500
+#: ../../source/guide_utilisateur.rst:507
 msgid ""
 "Le plateau reste affiché dans le panneau de recherche, et la barre d'état"
 " annonce le numéro de la position : « Position n° 1234 ajoutée à la base "
@@ -985,7 +1001,7 @@ msgstr ""
 "номер позиции: «Позиция № 1234 добавлена в базу» или «Позиция уже есть в "
 "базе (№ 1234)», если она там уже была."
 
-#: ../../source/guide_utilisateur.rst:504
+#: ../../source/guide_utilisateur.rst:511
 msgid ""
 "Une position composée dans le panneau Eval s'ajoute de la même façon, ou "
 "par le bouton *Ajouter à la base* du panneau : voir :ref:`panneau_epc`."
@@ -993,11 +1009,11 @@ msgstr ""
 "Позиция, составленная в панели Eval, добавляется так же или кнопкой "
 "*Добавить в базу* этой панели: см. :ref:`panneau_epc`."
 
-#: ../../source/guide_utilisateur.rst:508
+#: ../../source/guide_utilisateur.rst:515
 msgid "Etiqueter une position"
 msgstr "Добавление тега к позиции"
 
-#: ../../source/guide_utilisateur.rst:510
+#: ../../source/guide_utilisateur.rst:517
 msgid ""
 "Pour ajouter un tag *toto* à la position courante, ouvrir la ligne de "
 "commande en appuyant sur *ESPACE*, taper ``#toto`` et valider la commande"
@@ -1007,11 +1023,11 @@ msgstr ""
 "нажатием *ПРОБЕЛ*, введите ``#toto`` и подтвердите команду клавишей "
 "*ENTER*."
 
-#: ../../source/guide_utilisateur.rst:514
+#: ../../source/guide_utilisateur.rst:521
 msgid "Supprimer une position"
 msgstr "Удаление позиции"
 
-#: ../../source/guide_utilisateur.rst:516
+#: ../../source/guide_utilisateur.rst:523
 msgid ""
 "Pour supprimer la position courante de la base de données, faire *Del* ou"
 " cliquer dans la barre d'outils sur le bouton *Supprimer la position*."
@@ -1019,11 +1035,11 @@ msgstr ""
 "Чтобы удалить текущую позицию из базы данных, нажмите *Del* или кнопку "
 "*Удалить позицию* на панели инструментов."
 
-#: ../../source/guide_utilisateur.rst:519
+#: ../../source/guide_utilisateur.rst:526
 msgid "En ligne de commande, exécuter ``d``."
 msgstr "В командной строке выполните ``d``."
 
-#: ../../source/guide_utilisateur.rst:521
+#: ../../source/guide_utilisateur.rst:528
 msgid ""
 "Une confirmation est demandée avant. La suppression a bien lieu, mais une"
 " copie de la position est gardée trente jours : voir :ref:`corbeille`."
@@ -1032,23 +1048,23 @@ msgstr ""
 "происходит, но копия позиции хранится тридцать дней: см. "
 ":ref:`corbeille`."
 
-#: ../../source/guide_utilisateur.rst:526
+#: ../../source/guide_utilisateur.rst:533
 msgid "Import une position depuis XG"
 msgstr "Импорт позиции из XG"
 
-#: ../../source/guide_utilisateur.rst:528
+#: ../../source/guide_utilisateur.rst:535
 msgid "Pour importer une position directement depuis XG,"
 msgstr "Чтобы импортировать позицию непосредственно из XG,"
 
-#: ../../source/guide_utilisateur.rst:530
+#: ../../source/guide_utilisateur.rst:537
 msgid "afficher dans XG la position à importer et appuyer *CTRL-C*,"
 msgstr "откройте в XG позицию для импорта и нажмите *CTRL-C*,"
 
-#: ../../source/guide_utilisateur.rst:532
+#: ../../source/guide_utilisateur.rst:539
 msgid "afficher blunderDB et appuyer *CTRL-V*."
 msgstr "переключитесь на blunderDB и нажмите *CTRL-V*."
 
-#: ../../source/guide_utilisateur.rst:535
+#: ../../source/guide_utilisateur.rst:542
 msgid ""
 "Le collage automatique détecte le format de la source (XG, GNUbg, "
 "BGBlitz), ainsi que l'identifiant OGID d'OpenGammon et l'ArkID de "
@@ -1057,43 +1073,43 @@ msgstr ""
 "Автоматическая вставка определяет формат источника (XG, GNUbg, BGBlitz), "
 "а также идентификатор OGID из OpenGammon и ArkID из blunderDB."
 
-#: ../../source/guide_utilisateur.rst:539
+#: ../../source/guide_utilisateur.rst:546
 msgid "Importer un match"
 msgstr "Импорт матча"
 
-#: ../../source/guide_utilisateur.rst:541
+#: ../../source/guide_utilisateur.rst:548
 msgid "blunderDB peut importer des matchs depuis différentes sources."
 msgstr "blunderDB может импортировать матчи из различных источников."
 
-#: ../../source/guide_utilisateur.rst:543
+#: ../../source/guide_utilisateur.rst:550
 msgid "**Formats supportés:**"
 msgstr "**Поддерживаемые форматы:**"
 
-#: ../../source/guide_utilisateur.rst:545
+#: ../../source/guide_utilisateur.rst:552
 msgid "eXtreme Gammon (XG): fichiers *.xg* et *.xgp* (positions)"
 msgstr "eXtreme Gammon (XG): файлы *.xg* и *.xgp* (позиции)"
 
-#: ../../source/guide_utilisateur.rst:546
+#: ../../source/guide_utilisateur.rst:553
 msgid "GNUbg: fichiers *.sgf*"
 msgstr "GNUbg: файлы *.sgf*"
 
-#: ../../source/guide_utilisateur.rst:547
+#: ../../source/guide_utilisateur.rst:554
 msgid "Jellyfish: fichiers *.mat* et *.txt*"
 msgstr "Jellyfish: файлы *.mat* и *.txt*"
 
-#: ../../source/guide_utilisateur.rst:548
+#: ../../source/guide_utilisateur.rst:555
 msgid "BGBlitz: fichiers *.bgf* et *.txt*"
 msgstr "BGBlitz: файлы *.bgf* и *.txt*"
 
-#: ../../source/guide_utilisateur.rst:549
+#: ../../source/guide_utilisateur.rst:556
 msgid "HedgeHog (OpenGammon): fichiers *.ogxm*, avec l'analyse"
 msgstr "HedgeHog (OpenGammon): файлы *.ogxm* с анализом"
 
-#: ../../source/guide_utilisateur.rst:551
+#: ../../source/guide_utilisateur.rst:558
 msgid "**Pour importer un ou plusieurs fichiers de match:**"
 msgstr "**Импорт одного или нескольких файлов матча:**"
 
-#: ../../source/guide_utilisateur.rst:553
+#: ../../source/guide_utilisateur.rst:560
 msgid ""
 "Appuyer sur *CTRL-I* ou cliquer sur le bouton *Importer une position ou "
 "un match* dans la barre d'outils."
@@ -1101,15 +1117,15 @@ msgstr ""
 "Нажмите *CTRL-I* или кнопку *Импорт позиции или матча* на панели "
 "инструментов."
 
-#: ../../source/guide_utilisateur.rst:556
+#: ../../source/guide_utilisateur.rst:563
 msgid "Sélectionner un ou plusieurs fichiers à importer."
 msgstr "Выберите один или несколько файлов для импорта."
 
-#: ../../source/guide_utilisateur.rst:558
+#: ../../source/guide_utilisateur.rst:565
 msgid "blunderDB détecte automatiquement le format et importe le match."
 msgstr "blunderDB автоматически определяет формат и импортирует матч."
 
-#: ../../source/guide_utilisateur.rst:560
+#: ../../source/guide_utilisateur.rst:567
 msgid ""
 "Une fenêtre de progression affiche le nombre de fichiers importés, "
 "échoués et ignorés (doublons), puis un **compte rendu d'import**."
@@ -1117,11 +1133,11 @@ msgstr ""
 "Окно хода работы показывает, сколько файлов импортировано, не удалось и "
 "пропущено (дубликаты), а затем **отчёт об импорте**."
 
-#: ../../source/guide_utilisateur.rst:564
+#: ../../source/guide_utilisateur.rst:571
 msgid "Commande: ``i``"
 msgstr "Команда: ``i``"
 
-#: ../../source/guide_utilisateur.rst:567
+#: ../../source/guide_utilisateur.rst:574
 msgid ""
 "blunderDB détecte automatiquement les doublons et empêche l'import d'un "
 "match déjà présent dans la base de données."
@@ -1129,27 +1145,27 @@ msgstr ""
 "blunderDB автоматически определяет дубликаты и предотвращает повторный "
 "импорт матча, уже присутствующего в базе данных."
 
-#: ../../source/guide_utilisateur.rst:571
+#: ../../source/guide_utilisateur.rst:578
 msgid "Importer un dossier de matchs"
 msgstr "Импорт папки с матчами"
 
-#: ../../source/guide_utilisateur.rst:573
+#: ../../source/guide_utilisateur.rst:580
 msgid ""
 "Pour importer récursivement tous les fichiers de matchs contenus dans un "
 "dossier et ses sous-dossiers:"
 msgstr "Чтобы рекурсивно импортировать все файлы матчей из папки и её подпапок:"
 
-#: ../../source/guide_utilisateur.rst:576
+#: ../../source/guide_utilisateur.rst:583
 msgid ""
 "Appuyer sur *CTRL-MAJ-F* ou cliquer sur le bouton correspondant dans la "
 "barre d'outils."
 msgstr "Нажмите *CTRL-SHIFT-F* или соответствующую кнопку в панели инструментов."
 
-#: ../../source/guide_utilisateur.rst:579
+#: ../../source/guide_utilisateur.rst:586
 msgid "Sélectionner le dossier contenant les fichiers de matchs."
 msgstr "Выберите папку, содержащую файлы матчей."
 
-#: ../../source/guide_utilisateur.rst:581
+#: ../../source/guide_utilisateur.rst:588
 msgid ""
 "blunderDB collecte et importe automatiquement tous les fichiers reconnus "
 "(*.xg*, *.xgp*, *.sgf*, *.mat*, *.txt*, *.bgf*, *.ogxm*)."
@@ -1157,7 +1173,7 @@ msgstr ""
 "blunderDB автоматически собирает и импортирует все распознанные файлы "
 "(*.xg*, *.xgp*, *.sgf*, *.mat*, *.txt*, *.bgf*, *.ogxm*)."
 
-#: ../../source/guide_utilisateur.rst:584
+#: ../../source/guide_utilisateur.rst:591
 msgid ""
 "Un import annulé se reprend par le bouton **Reprendre** de sa fenêtre ; "
 "un import coupé par l'arrêt de l'application, par la commande ``resume``."
@@ -1167,11 +1183,11 @@ msgstr ""
 "импорт, прерванный закрытием приложения, — командой ``resume``. Уже "
 "обработанные файлы не читаются повторно (см. :ref:`import_regles`)."
 
-#: ../../source/guide_utilisateur.rst:591
+#: ../../source/guide_utilisateur.rst:598
 msgid "Le compte rendu d'import"
 msgstr "Отчёт об импорте"
 
-#: ../../source/guide_utilisateur.rst:593
+#: ../../source/guide_utilisateur.rst:600
 msgid ""
 "Un import se termine sur un compte rendu de **ce qu'il vient "
 "d'apporter**, et non sur un simple décompte de fichiers lus :"
@@ -1179,7 +1195,7 @@ msgstr ""
 "Импорт заканчивается отчётом о **том, что он только что принёс**, а не "
 "простым подсчётом прочитанных файлов:"
 
-#: ../../source/guide_utilisateur.rst:596
+#: ../../source/guide_utilisateur.rst:603
 msgid ""
 "les positions nouvelles, et parmi elles celles que le logiciel d'origine "
 "avait marquées pour étude ;"
@@ -1187,7 +1203,7 @@ msgstr ""
 "новые позиции, и среди них те, которые исходная программа отметила для "
 "изучения;"
 
-#: ../../source/guide_utilisateur.rst:598
+#: ../../source/guide_utilisateur.rst:605
 msgid ""
 "le **PR de cet import** — le même indicateur que les statistiques, "
 "calculé sur ce seul lot. Il porte sur vos décisions lorsque la base "
@@ -1199,13 +1215,13 @@ msgstr ""
 "ваше имя (поле *Пользователь* в окне идентичности), к обоим игрокам в "
 "противном случае, и отчёт говорит, к чему именно;"
 
-#: ../../source/guide_utilisateur.rst:602
+#: ../../source/guide_utilisateur.rst:609
 msgid ""
 "les positions qu'aucun moteur n'a évaluées, avec un bouton pour lancer "
 "l'analyse ;"
 msgstr "позиции, которые не оценил ни один движок, с кнопкой запуска анализа;"
 
-#: ../../source/guide_utilisateur.rst:604
+#: ../../source/guide_utilisateur.rst:611
 msgid ""
 "les **cinq décisions les plus coûteuses**, cliquables : un clic ouvre la "
 "position."
@@ -1213,7 +1229,7 @@ msgstr ""
 "**пять самых дорогих решений**, кликабельных: один щелчок открывает "
 "позицию."
 
-#: ../../source/guide_utilisateur.rst:607
+#: ../../source/guide_utilisateur.rst:614
 msgid ""
 "Un PR nul sur zéro décision n'est pas une partie parfaite mais l'absence "
 "d'analyse : le compte rendu l'écrit ainsi."
@@ -1221,7 +1237,7 @@ msgstr ""
 "Нулевой PR при нуле решений — это не безупречная партия, а отсутствие "
 "анализа: отчёт так и пишет."
 
-#: ../../source/guide_utilisateur.rst:610
+#: ../../source/guide_utilisateur.rst:617
 msgid ""
 "Chaque import est enregistré comme un **lot**. La ligne de commande les "
 "retrouve après coup :"
@@ -1229,7 +1245,7 @@ msgstr ""
 "Каждый импорт записывается как **партия**. Командная строка находит их "
 "позже:"
 
-#: ../../source/guide_utilisateur.rst:618
+#: ../../source/guide_utilisateur.rst:625
 msgid ""
 "La moitié mesurée du compte rendu — positions sans analyse, PR, pires "
 "décisions — est recalculée à chaque consultation. Un lot dont les "
@@ -1241,11 +1257,11 @@ msgstr ""
 " проанализированы, возвращает поэтому сегодняшние цифры, а не цифры дня "
 "импорта."
 
-#: ../../source/guide_utilisateur.rst:626
+#: ../../source/guide_utilisateur.rst:633
 msgid "La file d'étude"
 msgstr "Очередь разбора"
 
-#: ../../source/guide_utilisateur.rst:628
+#: ../../source/guide_utilisateur.rst:635
 msgid ""
 "Le compte rendu répond à « que vient-il de se passer ? ». Le bouton "
 "**Parcourir** répond à la question qui suit : « qu'est-ce que je regarde "
@@ -1258,7 +1274,7 @@ msgstr ""
 "**упорядоченную очередь** позиций этого пакета, заслуживающих второго "
 "взгляда, и выводит их на доску по одной:"
 
-#: ../../source/guide_utilisateur.rst:633
+#: ../../source/guide_utilisateur.rst:640
 msgid ""
 "les décisions qui ont **coûté quelque chose**, la plus chère d'abord — ce"
 " pour quoi on est venu ;"
@@ -1266,7 +1282,7 @@ msgstr ""
 "решения, которые **чего-то стоили**, самое дорогое первым — то, ради чего"
 " вы пришли;"
 
-#: ../../source/guide_utilisateur.rst:635
+#: ../../source/guide_utilisateur.rst:642
 msgid ""
 "les positions **marquées dans le logiciel d'origine** : vous aviez déjà "
 "dit, ailleurs, que celle-ci était intéressante ;"
@@ -1274,7 +1290,7 @@ msgstr ""
 "позиции, **отмеченные в исходной программе**: вы уже сказали, в другом "
 "месте, что эта интересна;"
 
-#: ../../source/guide_utilisateur.rst:637
+#: ../../source/guide_utilisateur.rst:644
 msgid ""
 "les **décisions de videau serrées** : rien n'a été perdu, mais la bonne "
 "réponse n'allait pas de soi."
@@ -1282,7 +1298,7 @@ msgstr ""
 "**спорные решения о кубе**: ничего не потеряно, но правильный ответ был "
 "неочевиден."
 
-#: ../../source/guide_utilisateur.rst:640
+#: ../../source/guide_utilisateur.rst:647
 msgid ""
 "Une position n'apparaît qu'une fois, sous la première raison qui la "
 "réclame : un blunder marqué reste un blunder, et l'offrir deux fois "
@@ -1296,7 +1312,7 @@ msgstr ""
 "пятьюдесятью позициями: очередь, которую никто не заканчивает, — это "
 "очередь, которую никто не начинает."
 
-#: ../../source/guide_utilisateur.rst:645
+#: ../../source/guide_utilisateur.rst:652
 msgid ""
 "Une bande apparaît au-dessus du plateau pendant le parcours : la "
 "progression (« 3 / 25 »), la raison de cette position, le match dont elle"
@@ -1317,7 +1333,7 @@ msgstr ""
 "**Выйти** останавливает. Остальная часть приложения продолжает работать: "
 "именно это позволяет действовать, не покидая очередь."
 
-#: ../../source/guide_utilisateur.rst:654
+#: ../../source/guide_utilisateur.rst:661
 msgid ""
 "**Rien n'est enregistré, et rien ne note qu'une position a été vue.** Ce "
 "que vous en faites — un commentaire, une collection, une carte — *est* la"
@@ -1329,15 +1345,15 @@ msgstr ""
 "карточка, — *и есть* запись, и больше хранить нечего. Поэтому запустить "
 "ту же очередь позже совершенно законно, и она будет той же."
 
-#: ../../source/guide_utilisateur.rst:659
+#: ../../source/guide_utilisateur.rst:666
 msgid "La même liste s'obtient en ligne de commande :"
 msgstr "Тот же список доступен в командной строке:"
 
-#: ../../source/guide_utilisateur.rst:668
+#: ../../source/guide_utilisateur.rst:675
 msgid "Les blunders que rien n'a encore traités"
 msgstr "Блундеры, которые пока ничем не обработаны"
 
-#: ../../source/guide_utilisateur.rst:670
+#: ../../source/guide_utilisateur.rst:677
 msgid ""
 "Une file ne couvre qu'un import. La commande ``:study`` (ou ``:sq``) "
 "ouvre la file **transversale** : vos blunders de toute la base, tous "
@@ -1355,7 +1371,7 @@ msgstr ""
 "должна достигать порога ошибки библиотеки. Очередь идёт от самой дорогой "
 "к наименее дорогой и ограничена пятьюдесятью позициями."
 
-#: ../../source/guide_utilisateur.rst:678
+#: ../../source/guide_utilisateur.rst:685
 msgid ""
 "Dans cette file, la bande offre deux gestes de plus. **Marquer vu** écrit"
 " une marque sur la position, qui la sort de la file, puis passe à la "
@@ -1373,17 +1389,17 @@ msgstr ""
 "в очередь. Пометка — это данные вашей базы: она никогда не попадает в "
 "экспорт и не мешает тому, чтобы удаление матча очищало позицию."
 
-#: ../../source/guide_utilisateur.rst:693
+#: ../../source/guide_utilisateur.rst:700
 msgid "Glisser-déposer"
 msgstr "Перетаскивание"
 
-#: ../../source/guide_utilisateur.rst:695
+#: ../../source/guide_utilisateur.rst:702
 msgid ""
 "blunderDB supporte le glisser-déposer. Il est possible de glisser-déposer"
 " sur la fenêtre de blunderDB:"
 msgstr "blunderDB поддерживает перетаскивание. На окно blunderDB можно перетащить:"
 
-#: ../../source/guide_utilisateur.rst:698
+#: ../../source/guide_utilisateur.rst:705
 msgid ""
 "des fichiers de match ou de position (*.xg*, *.xgp*, *.sgf*, *.mat*, "
 "*.txt*, *.bgf*, *.ogxm*) pour les importer,"
@@ -1391,7 +1407,7 @@ msgstr ""
 "файлы матчей или позиций (*.xg*, *.xgp*, *.sgf*, *.mat*, *.txt*, *.bgf*, "
 "*.ogxm*) для их импорта,"
 
-#: ../../source/guide_utilisateur.rst:701
+#: ../../source/guide_utilisateur.rst:708
 msgid ""
 "des fichiers de base de données (*.db*) pour les ouvrir ou les fusionner "
 "avec la base de données courante,"
@@ -1399,51 +1415,51 @@ msgstr ""
 "файлы баз данных (*.db*) для их открытия или слияния с текущей базой "
 "данных,"
 
-#: ../../source/guide_utilisateur.rst:704
+#: ../../source/guide_utilisateur.rst:711
 msgid ""
 "des dossiers pour importer récursivement tous les fichiers qu'ils "
 "contiennent."
 msgstr "папки для рекурсивного импорта всех содержащихся в них файлов."
 
-#: ../../source/guide_utilisateur.rst:707
+#: ../../source/guide_utilisateur.rst:714
 msgid "Naviguer dans un match"
 msgstr "Навигация по матчу"
 
-#: ../../source/guide_utilisateur.rst:709
+#: ../../source/guide_utilisateur.rst:716
 msgid "Pour naviguer dans un match importé:"
 msgstr "Для навигации по импортированному матчу:"
 
-#: ../../source/guide_utilisateur.rst:711
+#: ../../source/guide_utilisateur.rst:718
 msgid "Ouvrir le panneau des matchs avec *CTRL-Tab*."
 msgstr "Откройте панель матчей с помощью *CTRL-Tab*."
 
-#: ../../source/guide_utilisateur.rst:713
+#: ../../source/guide_utilisateur.rst:720
 msgid "Double-cliquer sur un match ou appuyer sur *ENTREE*."
 msgstr "Дважды щёлкните на матче или нажмите *ENTER*."
 
-#: ../../source/guide_utilisateur.rst:715
+#: ../../source/guide_utilisateur.rst:722
 msgid "Utiliser les touches *GAUCHE* / *DROITE* pour parcourir les coups."
 msgstr "Используйте клавиши *LEFT* / *RIGHT* для перехода между ходами."
 
-#: ../../source/guide_utilisateur.rst:717
+#: ../../source/guide_utilisateur.rst:724
 msgid "Utiliser *PageUp* / *PageDown* pour passer d'une partie à l'autre."
 msgstr "Используйте *PageUp* / *PageDown* для перехода между партиями."
 
-#: ../../source/guide_utilisateur.rst:719
+#: ../../source/guide_utilisateur.rst:726
 msgid "Appuyer sur *CTRL-L* pour afficher l'analyse."
 msgstr "Нажмите *CTRL-L* для отображения анализа."
 
-#: ../../source/guide_utilisateur.rst:721
+#: ../../source/guide_utilisateur.rst:728
 msgid ""
 "Appuyer sur *d* pour basculer entre l'analyse des coups de pions et du "
 "cube."
 msgstr "Нажмите *d* для переключения между анализом ходов шашками и анализом куба."
 
-#: ../../source/guide_utilisateur.rst:724
+#: ../../source/guide_utilisateur.rst:731
 msgid "Raccourci: *CTRL-Tab* pour ouvrir le panneau des matchs. Commande: ``m``"
 msgstr "Сочетание клавиш: *CTRL-Tab* для открытия панели матчей. Команда: ``m``"
 
-#: ../../source/guide_utilisateur.rst:728
+#: ../../source/guide_utilisateur.rst:735
 msgid ""
 "blunderDB mémorise la dernière position visitée dans chaque match. En "
 "revenant sur un match, la dernière position consultée est automatiquement"
@@ -1453,15 +1469,15 @@ msgstr ""
 "возврате к матчу последняя посещённая позиция восстанавливается "
 "автоматически."
 
-#: ../../source/guide_utilisateur.rst:733
+#: ../../source/guide_utilisateur.rst:740
 msgid "Gérer le panneau des matchs"
 msgstr "Управление панелью матчей"
 
-#: ../../source/guide_utilisateur.rst:735
+#: ../../source/guide_utilisateur.rst:742
 msgid "Le panneau des matchs (*CTRL-Tab*) permet de:"
 msgstr "Панель матчей (*CTRL-Tab*) позволяет:"
 
-#: ../../source/guide_utilisateur.rst:737
+#: ../../source/guide_utilisateur.rst:744
 msgid ""
 "lister l'ensemble des matchs importés (triés du plus récent au plus "
 "ancien),"
@@ -1469,7 +1485,7 @@ msgstr ""
 "просматривать список всех импортированных матчей (отсортированных от "
 "новейших к старейшим),"
 
-#: ../../source/guide_utilisateur.rst:739
+#: ../../source/guide_utilisateur.rst:746
 msgid ""
 "trier les matchs par colonnes (joueur 1, joueur 2, date, longueur du "
 "match, tournoi),"
@@ -1477,7 +1493,7 @@ msgstr ""
 "сортировать матчи по столбцам (игрок 1, игрок 2, дата, длина матча, "
 "турнир),"
 
-#: ../../source/guide_utilisateur.rst:742
+#: ../../source/guide_utilisateur.rst:749
 msgid ""
 "filtrer la liste par un fragment de joueur, d'événement, de tournoi ou de"
 " date (champ *Filtrer* en tête du panneau, touche */* pour y aller),"
@@ -1485,33 +1501,33 @@ msgstr ""
 "фильтровать список по фрагменту имени игрока, события, турнира или даты "
 "(поле *Фильтр* в верхней части панели, клавиша */* для перехода к нему),"
 
-#: ../../source/guide_utilisateur.rst:745
+#: ../../source/guide_utilisateur.rst:752
 msgid ""
 "modifier les noms des joueurs ou la date à l'aide de l'icône ✎ de la "
 "ligne,"
 msgstr "изменять имена игроков или дату с помощью значка ✎ в строке,"
 
-#: ../../source/guide_utilisateur.rst:747
+#: ../../source/guide_utilisateur.rst:754
 msgid "éditer la transcription d'un match à l'aide de l'icône ⌨ de la ligne,"
 msgstr "редактировать транскрипцию матча с помощью значка ⌨ в строке,"
 
-#: ../../source/guide_utilisateur.rst:749
+#: ../../source/guide_utilisateur.rst:756
 msgid "permuter les joueurs 1 et 2 à l'aide du bouton de permutation,"
 msgstr "менять местами игрока 1 и игрока 2 с помощью кнопки перестановки,"
 
-#: ../../source/guide_utilisateur.rst:751
+#: ../../source/guide_utilisateur.rst:758
 msgid "assigner un match à un tournoi en cliquant sur sa cellule de tournoi,"
 msgstr "назначать матч турниру, щёлкнув по его ячейке турнира,"
 
-#: ../../source/guide_utilisateur.rst:753
+#: ../../source/guide_utilisateur.rst:760
 msgid "supprimer un match à l'aide de la touche *Del*."
 msgstr "удалять матч с помощью клавиши *Del*."
 
-#: ../../source/guide_utilisateur.rst:758
+#: ../../source/guide_utilisateur.rst:765
 msgid "Gérer les collections"
 msgstr "Управление коллекциями"
 
-#: ../../source/guide_utilisateur.rst:760
+#: ../../source/guide_utilisateur.rst:767
 msgid ""
 "Les collections permettent d'organiser des positions en groupes "
 "personnalisés. Pour accéder au panneau des collections, appuyer sur "
@@ -1520,15 +1536,15 @@ msgstr ""
 "Коллекции позволяют организовывать позиции в пользовательские группы. Для"
 " доступа к панели коллекций нажмите *CTRL-B*."
 
-#: ../../source/guide_utilisateur.rst:763
+#: ../../source/guide_utilisateur.rst:770
 msgid "**Créer une collection:**"
 msgstr "**Создание коллекции:**"
 
-#: ../../source/guide_utilisateur.rst:765
+#: ../../source/guide_utilisateur.rst:772
 msgid "Ouvrir le panneau des collections (*CTRL-B*)."
 msgstr "Откройте панель коллекций (*CTRL-B*)."
 
-#: ../../source/guide_utilisateur.rst:767
+#: ../../source/guide_utilisateur.rst:774
 msgid ""
 "Cliquer *+ Nouvelle collection* en en-tête du panneau, saisir le nom de "
 "la collection, puis valider avec *ENTREE*."
@@ -1536,23 +1552,23 @@ msgstr ""
 "Нажмите *+ Новая коллекция* в заголовке панели, введите название "
 "коллекции и подтвердите клавишей *ENTER*."
 
-#: ../../source/guide_utilisateur.rst:770
+#: ../../source/guide_utilisateur.rst:777
 msgid "**Ajouter des positions à une collection:**"
 msgstr "**Добавление позиций в коллекцию:**"
 
-#: ../../source/guide_utilisateur.rst:772
+#: ../../source/guide_utilisateur.rst:779
 msgid "Sélectionner les positions souhaitées."
 msgstr "Выберите нужные позиции."
 
-#: ../../source/guide_utilisateur.rst:774
+#: ../../source/guide_utilisateur.rst:781
 msgid "Les ajouter à la collection depuis le panneau des collections."
 msgstr "Добавьте их в коллекцию из панели коллекций."
 
-#: ../../source/guide_utilisateur.rst:776
+#: ../../source/guide_utilisateur.rst:783
 msgid "**Parcourir une collection:**"
 msgstr "**Просмотр коллекции:**"
 
-#: ../../source/guide_utilisateur.rst:778
+#: ../../source/guide_utilisateur.rst:785
 msgid ""
 "Double-cliquer sur une collection pour parcourir ses positions. L'ordre "
 "des collections et des positions peut être modifié par glisser-déposer."
@@ -1560,15 +1576,15 @@ msgstr ""
 "Дважды щёлкните на коллекции для просмотра её позиций. Порядок коллекций "
 "и позиций можно изменить перетаскиванием."
 
-#: ../../source/guide_utilisateur.rst:783
+#: ../../source/guide_utilisateur.rst:790
 msgid "Commande: ``coll``"
 msgstr "Команда: ``coll``"
 
-#: ../../source/guide_utilisateur.rst:786
+#: ../../source/guide_utilisateur.rst:793
 msgid "Gérer les tournois"
 msgstr "Управление турнирами"
 
-#: ../../source/guide_utilisateur.rst:788
+#: ../../source/guide_utilisateur.rst:795
 msgid ""
 "Les tournois permettent d'organiser les matchs importés par événement. "
 "Pour accéder au panneau des tournois, appuyer sur *CTRL-Y*."
@@ -1576,15 +1592,15 @@ msgstr ""
 "Турниры позволяют организовывать импортированные матчи по событиям. Для "
 "доступа к панели турниров нажмите *CTRL-Y*."
 
-#: ../../source/guide_utilisateur.rst:791
+#: ../../source/guide_utilisateur.rst:798
 msgid "**Créer un tournoi:**"
 msgstr "**Создание турнира:**"
 
-#: ../../source/guide_utilisateur.rst:793
+#: ../../source/guide_utilisateur.rst:800
 msgid "Ouvrir le panneau des tournois (*CTRL-Y*)."
 msgstr "Откройте панель турниров (*CTRL-Y*)."
 
-#: ../../source/guide_utilisateur.rst:795
+#: ../../source/guide_utilisateur.rst:802
 msgid ""
 "Cliquer *+ Nouveau tournoi* en en-tête du panneau, saisir le nom du "
 "tournoi, puis valider avec *ENTREE*."
@@ -1592,11 +1608,11 @@ msgstr ""
 "Нажмите *+ Новый турнир* в заголовке панели, введите название турнира и "
 "подтвердите клавишей *ENTER*."
 
-#: ../../source/guide_utilisateur.rst:798
+#: ../../source/guide_utilisateur.rst:805
 msgid "**Assigner un match à un tournoi:**"
 msgstr "**Назначение матча турниру:**"
 
-#: ../../source/guide_utilisateur.rst:800
+#: ../../source/guide_utilisateur.rst:807
 msgid ""
 "Depuis le panneau des matchs (*CTRL-Tab*), cliquer sur la cellule de la "
 "colonne tournoi et choisir le tournoi dans la liste proposée."
@@ -1604,11 +1620,11 @@ msgstr ""
 "В панели матчей (*CTRL-Tab*) щёлкните по ячейке столбца турнира и "
 "выберите турнир в предложенном списке."
 
-#: ../../source/guide_utilisateur.rst:804
+#: ../../source/guide_utilisateur.rst:811
 msgid "Afficher les statistiques de performance"
 msgstr "Просмотр статистики производительности"
 
-#: ../../source/guide_utilisateur.rst:806
+#: ../../source/guide_utilisateur.rst:813
 msgid ""
 "Le panneau Stats permet de visualiser ses indicateurs de performance (PR "
 "et coût MWC) à partir des positions importées."
@@ -1616,11 +1632,11 @@ msgstr ""
 "Панель Stats позволяет просматривать показатели производительности (PR и "
 "стоимость MWC) на основе импортированных позиций."
 
-#: ../../source/guide_utilisateur.rst:809
+#: ../../source/guide_utilisateur.rst:816
 msgid "Appuyer *CTRL-D* ou cliquer sur l'onglet Stats dans le panneau inférieur."
 msgstr "Нажмите *CTRL-D* или перейдите на вкладку Stats в нижней панели."
 
-#: ../../source/guide_utilisateur.rst:811
+#: ../../source/guide_utilisateur.rst:818
 msgid ""
 "Utiliser la barre de filtre pour restreindre l'analyse par joueur, "
 "tournoi, plage de dates, type de décision ou longueur de match."
@@ -1628,7 +1644,7 @@ msgstr ""
 "Используйте панель фильтров для ограничения анализа по игроку, турниру, "
 "диапазону дат, типу решения или длине матча."
 
-#: ../../source/guide_utilisateur.rst:814
+#: ../../source/guide_utilisateur.rst:821
 msgid ""
 "Cliquer sur un indicateur pour accéder directement aux positions "
 "correspondantes."
@@ -1636,11 +1652,11 @@ msgstr ""
 "Нажмите на показатель для перехода непосредственно к соответствующим "
 "позициям."
 
-#: ../../source/guide_utilisateur.rst:817
+#: ../../source/guide_utilisateur.rst:824
 msgid "Évaluer une position (panneau Eval)"
 msgstr "Оценка позиции (панель Eval)"
 
-#: ../../source/guide_utilisateur.rst:819
+#: ../../source/guide_utilisateur.rst:826
 msgid ""
 "Le panneau Eval évalue n'importe quelle position — pas seulement une "
 "course. Sur une position de bearoff pur, il calcule l'EPC (Effective Pip "
@@ -1654,11 +1670,11 @@ msgstr ""
 "gammonNet выдаёт ходы-кандидаты или решение по кубу, офлайн, без XG и "
 "GNUbg."
 
-#: ../../source/guide_utilisateur.rst:826
+#: ../../source/guide_utilisateur.rst:833
 msgid "Panneau Eval sur une décision de coups de pions"
 msgstr "Панель Eval при решении о ходе шашками"
 
-#: ../../source/guide_utilisateur.rst:830
+#: ../../source/guide_utilisateur.rst:837
 msgid ""
 "Le panneau Eval : chances de gain/gammon/backgammon, équité et erreur de "
 "chaque coup candidat, calculées par gammonNet."
@@ -1666,7 +1682,7 @@ msgstr ""
 "Панель Eval: шансы на выигрыш/гаммон/бэкгаммон, эквити и ошибка каждого "
 "кандидатского хода, рассчитанные gammonNet."
 
-#: ../../source/guide_utilisateur.rst:833
+#: ../../source/guide_utilisateur.rst:840
 msgid ""
 "Appuyer *CTRL-E*, cliquer sur l'onglet Eval dans le panneau inférieur, ou"
 " exécuter la commande ``eval`` : le panneau s'ouvre sur un plateau "
@@ -1676,7 +1692,7 @@ msgstr ""
 "команду ``eval``: панель открывается с пустой доской, готовой к "
 "редактированию."
 
-#: ../../source/guide_utilisateur.rst:837
+#: ../../source/guide_utilisateur.rst:844
 msgid ""
 "Pour évaluer la position déjà affichée (une position de la bibliothèque, "
 "ou celle d'un match en cours de revue) plutôt qu'un plateau vierge, clic "
@@ -1688,7 +1704,7 @@ msgstr ""
 "мыши по доске, затем *Оценить эту позицию* — показанная позиция "
 "отправляется как есть на панель Eval."
 
-#: ../../source/guide_utilisateur.rst:842
+#: ../../source/guide_utilisateur.rst:849
 msgid ""
 "Le plateau entier s'édite au clic ou au clavier : pions, dés, score, "
 "position du videau, joueur au trait. Éditer uniquement les pions du jan "
@@ -1698,7 +1714,7 @@ msgstr ""
 "положение куба, игрок, чей ход. Редактирование только шашек в доме "
 "(последние 6 пунктов) с обеих сторон переводит позицию в режим беароффа."
 
-#: ../../source/guide_utilisateur.rst:846
+#: ../../source/guide_utilisateur.rst:853
 msgid ""
 "Les résultats s'affichent en temps réel : en bearoff pur, EPC, nombre "
 "moyen de lancers, écart type, pip count et wastage, la probabilité de "
@@ -1714,7 +1730,7 @@ msgstr ""
 "кандидатские ходы, отсортированные по эквити; без костей — решение по "
 "кубу. См. раздел «Методология и допущения панели Eval» руководства."
 
-#: ../../source/guide_utilisateur.rst:853
+#: ../../source/guide_utilisateur.rst:860
 msgid ""
 "Pour s'entraîner à estimer ces valeurs, cocher la case *Défi* : les "
 "résultats sont masqués à chaque modification et se révèlent zone par "
@@ -1724,15 +1740,15 @@ msgstr ""
 "(режим «Вызов»): результаты скрываются при каждом изменении и открываются"
 " зона за зоной, щелчком."
 
-#: ../../source/guide_utilisateur.rst:858
+#: ../../source/guide_utilisateur.rst:865
 msgid "Le panneau fonctionne pour les deux joueurs simultanément."
 msgstr "Панель работает для обоих игроков одновременно."
 
-#: ../../source/guide_utilisateur.rst:861
+#: ../../source/guide_utilisateur.rst:868
 msgid "Afficher l'analyse d'une position importée depuis XG"
 msgstr "Просмотр анализа позиции, импортированной из XG"
 
-#: ../../source/guide_utilisateur.rst:863
+#: ../../source/guide_utilisateur.rst:870
 msgid ""
 "Si une position analysée par XG, GNUbg ou BGBlitz a été importée dans "
 "blunderDB, l'analyse peut être affichée en appuyant *CTRL-L*."
@@ -1740,7 +1756,7 @@ msgstr ""
 "Если позиция, проанализированная XG, GNUbg или BGBlitz, была "
 "импортирована в blunderDB, анализ можно отобразить, нажав *CTRL-L*."
 
-#: ../../source/guide_utilisateur.rst:866
+#: ../../source/guide_utilisateur.rst:873
 msgid ""
 "Si la position correspond à une décision de pions, chaque coup candidat "
 "enregistré est affiché sur sa propre ligne. Pour chaque ligne, les "
@@ -1756,7 +1772,7 @@ msgstr ""
 "бэкгэммон игрока, шансы на выигрыш, гэммон и бэкгэммон противника, "
 "уровень анализа."
 
-#: ../../source/guide_utilisateur.rst:873
+#: ../../source/guide_utilisateur.rst:880
 msgid ""
 "Si la position correspond à une décision de cube, le coût de chaque "
 "décision est affiché ainsi que les chances de gain de la position."
@@ -1764,7 +1780,7 @@ msgstr ""
 "Если позиция соответствует решению куба, отображается стоимость каждого "
 "решения, а также шансы на выигрыш в данной позиции."
 
-#: ../../source/guide_utilisateur.rst:876
+#: ../../source/guide_utilisateur.rst:883
 msgid ""
 "Lorsque plusieurs moteurs d'analyse sont présents pour la même position "
 "(par exemple XG et GNUbg), une colonne supplémentaire indique le moteur "
@@ -1774,7 +1790,7 @@ msgstr ""
 " XG и GNUbg), дополнительный столбец указывает исходный движок для "
 "каждого анализа."
 
-#: ../../source/guide_utilisateur.rst:880
+#: ../../source/guide_utilisateur.rst:887
 msgid ""
 "Lors de la navigation dans un match, le coup effectivement joué est mis "
 "en évidence dans la liste des coups. Si la position a été rencontrée dans"
@@ -1784,7 +1800,7 @@ msgstr ""
 "ходов. Если позиция встречалась в нескольких матчах, указываются все "
 "сыгранные ходы."
 
-#: ../../source/guide_utilisateur.rst:885
+#: ../../source/guide_utilisateur.rst:892
 msgid ""
 "En cliquant sur un coup dans le panneau d'analyse, les flèches "
 "correspondantes sont affichées sur le board."
@@ -1792,27 +1808,27 @@ msgstr ""
 "При нажатии на ход в панели анализа на доске отображаются соответствующие"
 " стрелки."
 
-#: ../../source/guide_utilisateur.rst:889
+#: ../../source/guide_utilisateur.rst:896
 msgid "Exporter une position vers XG"
 msgstr "Экспорт позиции в XG"
 
-#: ../../source/guide_utilisateur.rst:891
+#: ../../source/guide_utilisateur.rst:898
 msgid "Pour exporter une position de blunderDB vers XG,"
 msgstr "Чтобы экспортировать позицию из blunderDB в XG,"
 
-#: ../../source/guide_utilisateur.rst:893
+#: ../../source/guide_utilisateur.rst:900
 msgid "afficher dans blunderDB la position à exporter et appuyter *CTRL-C*,"
 msgstr "откройте в blunderDB позицию для экспорта и нажмите *CTRL-C*,"
 
-#: ../../source/guide_utilisateur.rst:895
+#: ../../source/guide_utilisateur.rst:902
 msgid "afficher XG et appuyer *CTRL-V*."
 msgstr "переключитесь на XG и нажмите *CTRL-V*."
 
-#: ../../source/guide_utilisateur.rst:898
+#: ../../source/guide_utilisateur.rst:905
 msgid "Visualiser les différentes positions"
 msgstr "Просмотр различных позиций"
 
-#: ../../source/guide_utilisateur.rst:900
+#: ../../source/guide_utilisateur.rst:907
 msgid ""
 "Pour visualiser les différentes positions de la bibliothèque courante, "
 "utiliser les touches *GAUCHE* et *DROITE*. La touche *HOME* permet "
@@ -1823,7 +1839,7 @@ msgstr ""
 "*LEFT* и *RIGHT*. Клавиша *HOME* переходит к первой позиции. Клавиша "
 "*END* переходит к последней позиции."
 
-#: ../../source/guide_utilisateur.rst:904
+#: ../../source/guide_utilisateur.rst:911
 msgid ""
 "Pour afficher le bearoff à gauche, appuyer *CTRL-GAUCHE*. Pour afficher "
 "le bearoff à droite, appuyer *CTRL-DROITE*."
@@ -1831,19 +1847,19 @@ msgstr ""
 "Чтобы отобразить снятие шашек слева, нажмите *CTRL-LEFT*. Чтобы "
 "отобразить снятие шашек справа, нажмите *CTRL-RIGHT*."
 
-#: ../../source/guide_utilisateur.rst:908
+#: ../../source/guide_utilisateur.rst:915
 msgid "Rechercher des positions selon des critères"
 msgstr "Поиск позиций по критериям"
 
-#: ../../source/guide_utilisateur.rst:910
+#: ../../source/guide_utilisateur.rst:917
 msgid "Pour rechercher des types de positions,"
 msgstr "Для поиска типов позиций:"
 
-#: ../../source/guide_utilisateur.rst:912
+#: ../../source/guide_utilisateur.rst:919
 msgid "appuyer sur *TAB* pour ouvrir le panneau de recherche,"
 msgstr "нажмите *TAB* для открытия панели поиска,"
 
-#: ../../source/guide_utilisateur.rst:914
+#: ../../source/guide_utilisateur.rst:921
 msgid ""
 "éditer la structure de position à rechercher. blunderDB va filtrer les "
 "positions ayant *a minima* la structure de pions saisie. Dans le doute, "
@@ -1857,7 +1873,7 @@ msgstr ""
 "очистите позицию клавишей *BACKSPACE*. При необходимости отредактируйте "
 "позицию куба и счёт."
 
-#: ../../source/guide_utilisateur.rst:920
+#: ../../source/guide_utilisateur.rst:927
 msgid ""
 "Le panneau de recherche propose deux structures de pions, sélectionnables"
 " par les onglets *Au moins* et *Sauf* situés en haut du panneau :"
@@ -1865,7 +1881,7 @@ msgstr ""
 "Панель поиска предлагает две структуры шашек, выбираемые с помощью "
 "вкладок *Не менее* и *Кроме* в верхней части панели:"
 
-#: ../../source/guide_utilisateur.rst:923
+#: ../../source/guide_utilisateur.rst:930
 msgid ""
 "*Au moins* (par défaut) : blunderDB filtre les positions ayant *a minima*"
 " la structure de pions saisie ;"
@@ -1873,7 +1889,7 @@ msgstr ""
 "*Не менее* (по умолчанию): blunderDB фильтрует позиции, содержащие *как "
 "минимум* введённую структуру шашек;"
 
-#: ../../source/guide_utilisateur.rst:926
+#: ../../source/guide_utilisateur.rst:933
 msgid ""
 "*Sauf* : blunderDB exclut les positions contenant l'un des pions saisis. "
 "Le plateau est bordé de rouge lors de l'édition de cette structure. Une "
@@ -1897,7 +1913,7 @@ msgstr ""
 "(красная штрихованная клетка, без шашек любого цвета); одиночный щелчок "
 "по этому пункту снимает отметку."
 
-#: ../../source/guide_utilisateur.rst:936
+#: ../../source/guide_utilisateur.rst:943
 msgid ""
 "Lorsqu'un point appartient aux deux structures, le critère *Sauf* "
 "l'emporte s'il contredit le critère *Au moins*."
@@ -1905,31 +1921,31 @@ msgstr ""
 "Если пункт входит в обе структуры, критерий *Кроме* имеет приоритет, "
 "когда он противоречит критерию *Не менее*."
 
-#: ../../source/guide_utilisateur.rst:939
+#: ../../source/guide_utilisateur.rst:946
 msgid "Méthode 1 (simple):"
 msgstr "Метод 1 (простой):"
 
-#: ../../source/guide_utilisateur.rst:941
+#: ../../source/guide_utilisateur.rst:948
 msgid "Ouvrir la fenêtre de recherche (*CTRL-F*)"
 msgstr "Откройте окно поиска (*CTRL-F*)."
 
-#: ../../source/guide_utilisateur.rst:943
+#: ../../source/guide_utilisateur.rst:950
 msgid "Ajouter et paramétrer les filtres de recherche"
 msgstr "Добавьте и настройте фильтры поиска."
 
-#: ../../source/guide_utilisateur.rst:945
+#: ../../source/guide_utilisateur.rst:952
 msgid "Valider en cliquant sur *Rechercher*."
 msgstr "Подтвердите нажатием кнопки *Поиск*."
 
-#: ../../source/guide_utilisateur.rst:947
+#: ../../source/guide_utilisateur.rst:954
 msgid "Méthode 2 (avancée):"
 msgstr "Метод 2 (расширенный):"
 
-#: ../../source/guide_utilisateur.rst:950
+#: ../../source/guide_utilisateur.rst:957
 msgid "ouvrir la ligne de commande en appuyant sur *ESPACE*,"
 msgstr "откройте командную строку нажатием *ПРОБЕЛ*,"
 
-#: ../../source/guide_utilisateur.rst:952
+#: ../../source/guide_utilisateur.rst:959
 msgid ""
 "écrire *s*, ajouter d'éventuels filtres supplémentaires (par exemple "
 "*cube* ou *score* pour prendre respectivement en compte le cube et le "
@@ -1940,11 +1956,11 @@ msgstr ""
 " *cube* или *score* для учёта куба и счёта соответственно. Смотрите "
 ":ref:`cmd_filter` для полного списка доступных фильтров)."
 
-#: ../../source/guide_utilisateur.rst:957
+#: ../../source/guide_utilisateur.rst:964
 msgid "valider la requête en appuyant sur *ENTREE*."
 msgstr "подтвердите запрос нажатием *ENTER*."
 
-#: ../../source/guide_utilisateur.rst:959
+#: ../../source/guide_utilisateur.rst:966
 msgid ""
 "Les positions affichées sont celles de la base de données ayant vérifié "
 "les critères de recherche entrés par l'utilisateur."
@@ -1952,11 +1968,11 @@ msgstr ""
 "Отображаемые позиции — это позиции из базы данных, соответствующие "
 "критериям поиска, введённым пользователем."
 
-#: ../../source/guide_utilisateur.rst:963
+#: ../../source/guide_utilisateur.rst:970
 msgid "Pour aller plus loin"
 msgstr "Что дальше"
 
-#: ../../source/guide_utilisateur.rst:965
+#: ../../source/guide_utilisateur.rst:972
 msgid ""
 "Ce guide couvre les usages les plus courants. blunderDB propose plusieurs"
 " fonctionnalités supplémentaires, détaillées dans le manuel :"
@@ -1964,7 +1980,7 @@ msgstr ""
 "Это руководство охватывает наиболее частые сценарии. В blunderDB есть ещё"
 " несколько возможностей, подробно описанных в руководстве:"
 
-#: ../../source/guide_utilisateur.rst:968
+#: ../../source/guide_utilisateur.rst:975
 msgid ""
 "**Répétition espacée (Anki)** — le panneau Anki (*CTRL-K*) transforme une"
 " collection ou une recherche en paquet de cartes à réviser selon "
@@ -1976,7 +1992,7 @@ msgstr ""
 " свободный режим тренировки (*cram*) не сбивает расписание. См. "
 ":ref:`panneau_anki`."
 
-#: ../../source/guide_utilisateur.rst:973
+#: ../../source/guide_utilisateur.rst:980
 msgid ""
 "**Transcription** — le panneau Transcription (*CTRL-MAJ-T*) tape un match"
 " qu'on a sous les yeux (feuille de match, vidéo) pour en faire un match "
@@ -1986,7 +2002,7 @@ msgstr ""
 " матч, который у вас перед глазами (протокол, видео), чтобы сделать из "
 "него матч библиотеки. См. :ref:`panneau_transcription`."
 
-#: ../../source/guide_utilisateur.rst:977
+#: ../../source/guide_utilisateur.rst:984
 msgid ""
 "**Entraînement** — le panneau Entraînement (*CTRL-J*) fait travailler "
 "sous la pendule ce qui se calcule. Voir :ref:`panneau_entrainement`."
@@ -1994,7 +2010,7 @@ msgstr ""
 "**Тренировка** — панель Тренировки (*CTRL-J*) заставляет работать на "
 "время то, что поддаётся счёту. См. :ref:`panneau_entrainement`."
 
-#: ../../source/guide_utilisateur.rst:980
+#: ../../source/guide_utilisateur.rst:987
 msgid ""
 "**Rollouts** — le panneau Analyse roule une position pour départager deux"
 " choix que l'évaluation directe sépare à peine. Voir :ref:`rollouts`."
@@ -2002,7 +2018,7 @@ msgstr ""
 "**Роллауты** — панель Анализа прокатывает позицию, чтобы рассудить два "
 "выбора, которые прямая оценка почти не различает. См. :ref:`rollouts`."
 
-#: ../../source/guide_utilisateur.rst:983
+#: ../../source/guide_utilisateur.rst:990
 msgid ""
 "**Leçons** — un coach écrit une suite d'étapes et la remet à son élève "
 "dans un fichier de base ; la commande ``le`` les ouvre. Voir "
@@ -2011,7 +2027,7 @@ msgstr ""
 "**Уроки** — тренер пишет последовательность этапов и передаёт её ученику "
 "в файле базы; команда ``le`` открывает их. См. :ref:`lecons`."
 
-#: ../../source/guide_utilisateur.rst:986
+#: ../../source/guide_utilisateur.rst:993
 msgid ""
 "**Palette de commandes** — *CTRL-MAJ-P* retrouve par un nom approché une "
 "commande, un onglet, un filtre ou un match. Voir "
@@ -2020,7 +2036,7 @@ msgstr ""
 "**Палитра команд** — *CTRL-SHIFT-P* находит по приблизительному названию "
 "команду, вкладку, фильтр или матч. См. :ref:`palette_commandes`."
 
-#: ../../source/guide_utilisateur.rst:989
+#: ../../source/guide_utilisateur.rst:996
 msgid ""
 "**Vues multiples** — une barre d'onglets sous la barre d'outils permet de"
 " garder plusieurs espaces de travail indépendants ouverts en parallèle "
@@ -2033,7 +2049,7 @@ msgstr ""
 "(например, поиск и просмотр матча), у каждого свой список позиций и свой "
 "контекст. См. :ref:`onglets_vues`."
 
-#: ../../source/guide_utilisateur.rst:994
+#: ../../source/guide_utilisateur.rst:1001
 msgid ""
 "**Diffusion filigranée** — un export peut être signé avec votre identité "
 "d'émetteur (filigrane infalsifiable indiquant l'origine du fichier) et "
@@ -2045,7 +2061,7 @@ msgstr ""
 "происхождение файла) и защитить паролем на время передачи. См. "
 ":ref:`diffusion_controlee`."
 
-#: ../../source/guide_utilisateur.rst:998
+#: ../../source/guide_utilisateur.rst:1005
 msgid ""
 "**Charger les pires erreurs** — la commande ``bl`` (ou ``blunders``) "
 "charge directement les pires erreurs (équité ou MWC) dans la vue "
@@ -2274,3 +2290,13 @@ msgstr ""
 #~ "инструментов кнопку **Объединить базу "
 #~ "данных**. Выберите файл *.db* и "
 #~ "подтвердите."
+
+#~ msgid ""
+#~ "Les filtres enregistrés suivent : un "
+#~ "filtre rejoint celui du même nom, "
+#~ "qui garde sa commande, ou est "
+#~ "créé."
+#~ msgstr ""
+#~ "Сохранённые фильтры идут следом: фильтр "
+#~ "присоединяется к одноимённому, который "
+#~ "сохраняет свою команду, или создаётся."

@@ -1290,6 +1290,7 @@
         "livingOnManual": "同名のリストに追加されなかったライブコレクション:{names}",
         "unreadable": "取り込まれなかった項目(ソースが古すぎて読み取れません):{names}",
         "analysesSkipped": "統合されなかった解析 ({count} 件)：このデータベースにある解析が読み取れないため、そのまま残しました。",
+        "filtersLeftInFile": "ファイルに残したフィルター ({count} 件)：コマンドが行を番号で指定しており、その番号はここでは別の行を指します。",
         "dropToImport": "ファイルをドロップしてインポート",
         "reportNewPositions": "新しい局面",
         "reportFlagged": "元のソフトでマーク済み",

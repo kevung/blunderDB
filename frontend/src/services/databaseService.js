@@ -354,6 +354,8 @@ export async function createBaseBeside() {
 // opening is recorded anywhere. These stores drive the prompt in App.svelte.
 export const protectedCopyPathStore = writable('');
 export const protectedCopyErrorStore = writable('');
+/** True while the password asked for opens a protected copy for a merge, which leaves no ordinary file beside it. */
+export const protectedCopyForMergeStore = writable(false);
 
 /**
  * Open filePath in the active library group, replacing its library. A file another group holds
@@ -507,26 +509,52 @@ function protectedCopyMessage(/** @type {unknown} */ error) {
     return text;
 }
 
-/** @type {((path: string) => Promise<void>) | null} What a password asked for something else than opening goes on to. */
-let afterUnlock = null;
+/** @type {((password: string) => Promise<void>) | null} What a password asked for a merge goes on to. */
+let afterPassword = null;
 
 /**
- * Asks for the password of a protected copy, then hands the ordinary file it becomes to then
- * (the merge of a file) instead of opening it.
+ * Asks for the password of a protected copy and hands it to then (the merge of a file), which
+ * decrypts the copy where it works: nothing is written beside the container. then throws on a
+ * wrong password, which asks again.
  * @param {string} path
- * @param {(path: string) => Promise<void>} then
+ * @param {(password: string) => Promise<void>} then
  */
-export function unlockProtectedCopyFor(path, then) {
-    afterUnlock = then;
+export function askProtectedCopyPassword(path, then) {
+    afterPassword = then;
+    protectedCopyForMergeStore.set(true);
     protectedCopyErrorStore.set('');
     protectedCopyPathStore.set(path);
     openModal(MODAL.PROTECTED_COPY);
 }
 
+/** @param {unknown} error */
+export function isProtectedCopyPasswordError(error) {
+    const text = String(error);
+    return text.includes('wrong passphrase') || text.includes('protected by a passphrase');
+}
+
 export async function unlockProtectedCopy(/** @type {string} */ password, removeContainer = false) {
     const source = get(protectedCopyPathStore);
     if (!source) return;
-    const then = afterUnlock;
+    const then = afterPassword;
+    if (then) {
+        afterPassword = null;
+        protectedCopyForMergeStore.set(false);
+        closeModal();
+        protectedCopyPathStore.set('');
+        protectedCopyErrorStore.set('');
+        try {
+            await then(password);
+        } catch (error) {
+            if (!isProtectedCopyPasswordError(error)) throw error;
+            afterPassword = then;
+            protectedCopyForMergeStore.set(true);
+            protectedCopyErrorStore.set(protectedCopyMessage(error));
+            protectedCopyPathStore.set(source);
+            openModal(MODAL.PROTECTED_COPY);
+        }
+        return;
+    }
     try {
         const opened = await OpenProtectedCopyPath(source, password);
         // Only once the database is out: a failure here must never cost the container, which
@@ -537,11 +565,6 @@ export async function unlockProtectedCopy(/** @type {string} */ password, remove
         closeModal();
         protectedCopyPathStore.set('');
         protectedCopyErrorStore.set('');
-        afterUnlock = null;
-        if (then) {
-            await then(opened);
-            return;
-        }
         await openDatabaseByPath(opened);
         // openDatabaseByPath reports the ordinary "database opened" message; say explicitly
         // that the password was accepted, since that is what the user was just asked for.
@@ -553,7 +576,8 @@ export async function unlockProtectedCopy(/** @type {string} */ password, remove
 }
 
 export function cancelProtectedCopy() {
-    afterUnlock = null;
+    afterPassword = null;
+    protectedCopyForMergeStore.set(false);
     closeModal();
     protectedCopyPathStore.set('');
     protectedCopyErrorStore.set('');

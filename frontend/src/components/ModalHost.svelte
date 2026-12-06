@@ -27,7 +27,15 @@
         fileImportProgressStore
     } from '../stores/importModalStore.js';
     import { exportModalModeStore, exportPositionCountStore, exportMetadataStore, exportOptionsStore, exportMatchesStore, exportDecksStore, exportScopeStore } from '../stores/exportModalStore.js';
-    import { closeWarningModal, warningMessageStore, protectedCopyPathStore, protectedCopyErrorStore, unlockProtectedCopy, cancelProtectedCopy } from '../services/databaseService.js';
+    import {
+        closeWarningModal,
+        warningMessageStore,
+        protectedCopyPathStore,
+        protectedCopyErrorStore,
+        protectedCopyForMergeStore,
+        unlockProtectedCopy,
+        cancelProtectedCopy
+    } from '../services/databaseService.js';
     import {
         handleImportCommit,
         handleImportCancel,
@@ -124,7 +132,14 @@
     onConfirm={() => resolveConfirm(true)}
 />
 
-<ProtectedCopyModal visible={$activeModal === MODAL.PROTECTED_COPY} fileName={$protectedCopyPathStore} error={$protectedCopyErrorStore} onSubmit={unlockProtectedCopy} onCancel={cancelProtectedCopy} />
+<ProtectedCopyModal
+    visible={$activeModal === MODAL.PROTECTED_COPY}
+    fileName={$protectedCopyPathStore}
+    error={$protectedCopyErrorStore}
+    offerRemove={!$protectedCopyForMergeStore}
+    onSubmit={unlockProtectedCopy}
+    onCancel={cancelProtectedCopy}
+/>
 
 {#if $loaded.importProgress}
     {@const Modal = $loaded.importProgress}

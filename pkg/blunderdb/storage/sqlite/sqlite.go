@@ -448,6 +448,45 @@ func OpenReadOnly(ctx context.Context, path string) (*Storage, error) {
 	return st, err
 }
 
+// OpenReadOnlyLive is OpenReadOnly without its immutable fallback: it reads
+// the write-ahead log with the file, and fails when the folder refuses the
+// -shm file that reading needs (IsReadOnlyFolder), where immutable would read
+// the main file alone and miss what the log holds.
+func OpenReadOnlyLive(ctx context.Context, path string) (*Storage, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, fmt.Errorf("sqlite: %s: %w", path, err)
+	}
+	return openReadOnlyMode(ctx, abs, path, false)
+}
+
+// IsReadOnlyFolder tells the failure of OpenReadOnlyLive on a file whose
+// folder cannot be written.
+func IsReadOnlyFolder(err error) bool { return isReadOnlyErr(err) }
+
+// SnapshotInto writes a consistent copy of the file s reads to out, its
+// write-ahead log folded in (VACUUM INTO), without writing to that file.
+// ctx interrupts the copy.
+func (s *Storage) SnapshotInto(ctx context.Context, out string) error {
+	conn, err := s.sqlDB.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	// query_only refuses VACUUM INTO, which writes another file; mode=ro
+	// still keeps this one from being written. query_only is set back before
+	// the connection returns to the pool.
+	if _, err := conn.ExecContext(ctx, `PRAGMA query_only = 0`); err != nil {
+		return err
+	}
+	defer func() { _, _ = conn.ExecContext(context.Background(), `PRAGMA query_only = 1`) }()
+	_, err = conn.ExecContext(ctx, `VACUUM INTO ?`, out)
+	return err
+}
+
+// SQLDB is the connection pool s reads through.
+func (s *Storage) SQLDB() *sql.DB { return s.sqlDB }
+
 // isReadOnlyErr tells the failure to create the -shm file of a database in a
 // read-only folder from an unreadable file.
 func isReadOnlyErr(err error) bool {

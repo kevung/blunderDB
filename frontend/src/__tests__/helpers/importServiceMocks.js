@@ -42,6 +42,7 @@ export function importServiceMocks(own = {}) {
             LoadComment: fn('LoadComment'),
             SaveComment: fn('SaveComment'),
             AnalyzeImportDatabase: fn('AnalyzeImportDatabase'),
+            AnalyzeMergeFile: fn('AnalyzeMergeFile'),
             CommitImportDatabase: fn('CommitImportDatabase'),
             MergeFileWithout: fn('MergeFileWithout'),
             IsProtectedCopyPath: fn('IsProtectedCopyPath', async () => false),
@@ -72,7 +73,9 @@ export function importServiceMocks(own = {}) {
         },
         databaseService: {
             setStatusBarMessage: fn('setStatusBarMessage'),
-            openDatabaseByPath: fn('openDatabaseByPath')
+            openDatabaseByPath: fn('openDatabaseByPath'),
+            askProtectedCopyPassword: fn('askProtectedCopyPassword'),
+            isProtectedCopyPasswordError: fn('isProtectedCopyPasswordError', (error) => String(error).includes('wrong passphrase'))
         },
         positionService: {
             loadAllPositions: fn('loadAllPositions')

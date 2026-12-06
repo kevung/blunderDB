@@ -6,10 +6,10 @@ import { importServiceMocks } from './helpers/importServiceMocks.js';
 // as skipped.
 
 const CommitImportDatabase = vi.fn();
-const AnalyzeImportDatabase = vi.fn();
+const AnalyzeMergeFile = vi.fn();
 const loadAllPositions = vi.fn();
 
-const mocks = importServiceMocks({ AnalyzeImportDatabase, CommitImportDatabase, loadAllPositions });
+const mocks = importServiceMocks({ AnalyzeMergeFile, CommitImportDatabase, loadAllPositions });
 vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
 vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
 vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
@@ -27,7 +27,7 @@ describe('importWatchedFiles with databases', () => {
         CommitImportDatabase.mockResolvedValueOnce({ added: 12, matches: 1 }).mockResolvedValueOnce({ added: 0, matches: 0 });
         const r = await importWatchedFiles(['/sync/a1.db', '/sync/a2.DB']);
         expect(CommitImportDatabase.mock.calls.map((c) => c[0])).toEqual(['/sync/a1.db', '/sync/a2.DB']);
-        expect(AnalyzeImportDatabase).not.toHaveBeenCalled();
+        expect(AnalyzeMergeFile).not.toHaveBeenCalled();
         expect(r).toEqual({ succeeded: 1, skipped: 1, failed: 0 });
     });
 

@@ -22,15 +22,16 @@ var transferMu sync.Mutex
 // transfer between open libraries; the daemon's is ingest.Transfer between two
 // tenants.
 func (d *Database) TransferTo(ctx context.Context, dst *Database, opts ExportOptions) (ingest.TransferReport, error) {
-	return d.transferWith(ctx, dst, opts, nil, nil)
+	return d.transferWith(ctx, dst, opts, "", nil, nil)
 }
 
 // transferWith is TransferTo with two hooks run while both libraries are
 // locked: before ahead of the copy, beforeCommit inside the destination's
 // import transaction once the merge is written, with its summary. The locks
 // keep out the Database methods of either library, not a borrowed handle or
-// another Database on the same file.
-func (d *Database) transferWith(ctx context.Context, dst *Database, opts ExportOptions, before func(ctx context.Context) error, beforeCommit func(ctx context.Context, tx storage.Tx, sum ingest.Summary) error) (ingest.TransferReport, error) {
+// another Database on the same file. dir holds the intermediate file, the
+// system's temporary folder when "".
+func (d *Database) transferWith(ctx context.Context, dst *Database, opts ExportOptions, dir string, before func(ctx context.Context) error, beforeCommit func(ctx context.Context, tx storage.Tx, sum ingest.Summary) error) (ingest.TransferReport, error) {
 	if dst == nil || d == dst {
 		return ingest.TransferReport{}, fmt.Errorf("%w: %w", storage.ErrInvalid, ingest.ErrSelfTransfer)
 	}
@@ -65,7 +66,7 @@ func (d *Database) transferWith(ctx context.Context, dst *Database, opts ExportO
 			return ingest.TransferReport{}, err
 		}
 	}
-	rep, err := ingest.TransferBeforeCommit(ctx, ingest.TransferEnd{S: d.store}, ingest.TransferEnd{S: dst.store}, opts, nil, beforeCommit)
+	rep, err := ingest.TransferBeforeCommitIn(ctx, dir, ingest.TransferEnd{S: d.store}, ingest.TransferEnd{S: dst.store}, opts, nil, beforeCommit)
 	if err != nil {
 		return rep, err
 	}

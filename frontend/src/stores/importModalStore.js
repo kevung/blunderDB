@@ -18,7 +18,7 @@ export const importAnalysisStore = writable(emptyImportAnalysis());
  * The account of a merge once committed.
  * @typedef {{ added: number, merged: number, skipped: number, total: number, matches: number,
  *   matchesKnown: number, directions: number, rencontres: number, livingCollectionsFrozen: string[],
- *   livingCollectionsOnManual: string[], unreadable: string[], analysesSkipped: number,
+ *   livingCollectionsOnManual: string[], unreadable: string[], analysesSkipped: number, filtersLeftInFile: number,
  *   tournaments: number, collections: number, lessons: number, decks: number, filters: number,
  *   createdPositionIDs: number[] }} ImportResult
  */
@@ -37,6 +37,7 @@ export function emptyImportResult() {
         livingCollectionsOnManual: [],
         unreadable: [],
         analysesSkipped: 0,
+        filtersLeftInFile: 0,
         tournaments: 0,
         collections: 0,
         lessons: 0,

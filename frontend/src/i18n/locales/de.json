@@ -1290,6 +1290,7 @@
         "livingOnManual": "Dynamische Sammlungen nicht in Ihre gleichnamige Liste übernommen: {names}",
         "unreadable": "Nicht übernommen (die Quelle ist zu alt, um gelesen zu werden): {names}",
         "analysesSkipped": "Nicht zusammengeführte Analysen ({count}): die hier vorhandene ist unlesbar und wurde unverändert gelassen.",
+        "filtersLeftInFile": "In der Datei verbliebene Filter ({count}): ihr Befehl bezeichnet Zeilen über ihre Nummer, die hier andere Zeilen meint.",
         "dropToImport": "Dateien hier ablegen, um sie zu importieren",
         "reportNewPositions": "Neue Stellungen",
         "reportFlagged": "Im Ursprungsprogramm markiert",

@@ -195,6 +195,7 @@ var databaseParity = map[string]parityEntry{
 	"AddPositionToCollection":           {Server: "/v1/collections.addPosition", Why: whyGUIEdit},
 	"AddPositionsToCollection":          {Server: "/v1/collections.addPositions", Why: whyGUIEdit},
 	"AnalyzeImportDatabase":             {Why: whyTwoPhase},
+	"AnalyzeMergeFile":                  {Why: "the desktop's preview of MergeFileWithout, a protected copy decrypted for it: the CLI and the daemon merge without a preview step"},
 	"AnalyzeDatabaseFile":               {CLI: "import --type database", Server: "/v1/imports.dbAnalyze"},
 	"AnalyzeMatchWithGammonNet":         {CLI: "analyze --match", Why: whyMatchScoped},
 	"AnalyzeMissingWithGammonNet":       {CLI: "analyze", Server: "/v1/gammonnet.analyzeMissing"},

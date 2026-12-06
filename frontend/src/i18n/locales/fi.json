@@ -1290,6 +1290,7 @@
         "livingOnManual": "Dynaamisia kokoelmia ei lisätty samannimiseen luetteloosi: {names}",
         "unreadable": "Jätetty pois (lähde on liian vanha luettavaksi): {names}",
         "analysesSkipped": "Yhdistämättä jääneet analyysit ({count}): tämän tietokannan analyysia ei voi lukea, ja se jätettiin ennalleen.",
+        "filtersLeftInFile": "Tiedostoon jääneet suodattimet ({count}): niiden komento viittaa riveihin numerolla, joka tarkoittaa tässä eri rivejä.",
         "dropToImport": "Pudota tiedostot tuodaksesi ne",
         "reportNewPositions": "Uudet asemat",
         "reportFlagged": "Merkitty lähdeohjelmassa",

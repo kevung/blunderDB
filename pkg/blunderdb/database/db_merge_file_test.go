@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -109,37 +110,137 @@ func queryStrings(t *testing.T, d *Database, family, q string) []string {
 	return vs
 }
 
-// The merge of a file by TransferTo, under its default families, loses no row
-// the former merge (CommitImportDatabase) wrote, family by family.
+// seedMarks gives a library what rides on its positions besides analyses and
+// comments: a provenance flag, a drawing and an Anki review. A match equity
+// table travels only under a gammonNet verdict, which an XG match does not
+// hold: the contract's MatchEquityTable/TravelsWithExport covers it, through
+// the export and the native import a merge chains.
+func seedMarks(t *testing.T, d *Database) {
+	t.Helper()
+	var own, card int64
+	if err := d.db.QueryRow(`SELECT MAX(id) FROM position`).Scan(&own); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetPositionIndividuallyImported(own, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`INSERT INTO position_drawing (position_id, rank, kind, from_point, to_point, color) VALUES (?, 0, 'arrow', 13, 8, 'red')`,
+	} {
+		if _, err := d.db.Exec(q, own); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.db.QueryRow(`SELECT MIN(id) FROM anki_card`).Scan(&card); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.ReviewAnkiCard(card, 3); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// seedHeld gives a destination what a merged file will partly bring again:
+// the same match, a few of its positions short of their analysis, one
+// position of its own with a comment, and a filter.
+func seedHeld(t *testing.T, d *Database) {
+	t.Helper()
+	if _, err := d.ImportXGMatch(filepath.Join("testdata", "test.xg")); err != nil {
+		t.Fatalf("ImportXGMatch: %v", err)
+	}
+	// Positions held without their analysis: the file's completes them.
+	if _, err := d.db.Exec(`DELETE FROM analysis WHERE position_id IN (SELECT position_id FROM analysis ORDER BY position_id LIMIT 3)`); err != nil {
+		t.Fatal(err)
+	}
+	mine := InitializePosition()
+	mine.Board.Points[7].Checkers = 2
+	id, err := d.SavePosition(&mine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.AddComment(id, "mine"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SaveFilter("Primes", "s p>5"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// markRows reads what rides on the positions, by the position's state.
+func markRows(t *testing.T, d *Database) map[string][]string {
+	t.Helper()
+	queries := map[string]string{
+		"flags":    `SELECT state FROM position WHERE individually_imported = 1`,
+		"drawings": `SELECT p.state || '|' || d.rank || d.kind || d.from_point || '-' || d.to_point || d.color FROM position_drawing d JOIN position p ON p.id = d.position_id`,
+		"cards":    `SELECT k.name || '|' || c.kind || '|' || COALESCE(p.state, c.key) FROM anki_card c JOIN anki_deck k ON k.id = c.deck_id LEFT JOIN position p ON p.id = c.position_id`,
+		"reviews":  `SELECT CAST(COUNT(*) AS TEXT) FROM anki_review_log`,
+		"metadata": `SELECT key || '=' || value FROM metadata`,
+	}
+	out := map[string][]string{}
+	for family, q := range queries {
+		out[family] = queryStrings(t, d, family, q)
+		slices.Sort(out[family])
+	}
+	return out
+}
+
+// The merge of a file by TransferTo, under its default families, into a
+// library that already holds part of it writes, family by family, exactly
+// the rows the former merge (CommitImportDatabase) wrote: none lost, none
+// doubled. It adds what the former merge left — the file's filters and
+// drawings — and records nothing of the file in the destination's metadata.
 func TestMergeFile_CarriesWhatTheFormerMergeCarried(t *testing.T) {
 	src, srcPath := openTemp(t, "source.db")
 	seedRichLibrary(t, src)
+	seedMarks(t, src)
 	if err := src.Close(); err != nil {
 		t.Fatal(err)
 	}
 
 	former, _ := openTemp(t, "former.db")
+	seedHeld(t, former)
+	merged, _ := openTemp(t, "merged.db")
+	seedHeld(t, merged)
+	heldMeta := markRows(t, merged)["metadata"]
 	if _, err := former.CommitImportDatabase(srcPath); err != nil {
 		t.Fatalf("CommitImportDatabase: %v", err)
 	}
-	merged, _ := openTemp(t, "merged.db")
-	if _, err := merged.MergeFile(context.Background(), srcPath, WholeFileMerge()); err != nil {
+	rep, err := merged.MergeFile(context.Background(), srcPath, "", WholeFileMerge())
+	if err != nil {
 		t.Fatalf("MergeFile: %v", err)
 	}
 
 	old, now := libraryRows(t, former), libraryRows(t, merged)
+	maps.Copy(old, markRows(t, former))
+	maps.Copy(now, markRows(t, merged))
 	for family, rows := range old {
-		if len(rows) == 0 && family != "filters" {
-			t.Errorf("%s: the seed holds none, the test proves nothing of it", family)
+		if family == "filters" || family == "metadata" || family == "drawings" {
+			continue
 		}
-		for _, r := range rows {
-			if !slices.Contains(now[family], r) {
-				t.Errorf("%s: the former merge wrote %q, the merge by transfer did not", family, r)
-			}
+		if len(rows) == 0 {
+			t.Errorf("%s: the libraries hold none, the test proves nothing of it", family)
+		}
+		if !slices.Equal(rows, now[family]) {
+			t.Errorf("%s: the former merge left\n  %q\nthe merge by transfer\n  %q", family, rows, now[family])
 		}
 	}
-	if len(now["filters"]) == 0 {
-		t.Error("filters: the merge's default families leave the saved filter behind")
+	if want := []string{"Primes|s p>5"}; !slices.Equal(now["filters"], want) {
+		t.Errorf("filters %q, want the namesake held kept as it was: %q", now["filters"], want)
+	}
+	if len(now["drawings"]) != 1 {
+		t.Errorf("drawings %q, want the file's one", now["drawings"])
+	}
+	if !slices.Equal(now["metadata"], heldMeta) {
+		t.Errorf("the merge wrote metadata:\n  before %q\n  after  %q", heldMeta, now["metadata"])
+	}
+	im := rep.Imported
+	if im.Matches != 0 || im.SkippedDuplicates != 1 {
+		t.Errorf("matches %d new, %d held; want 0 and 1", im.Matches, im.SkippedDuplicates)
+	}
+	if got := len(im.CreatedPositions) + im.MergedPositions + im.UnchangedPositions; got != rep.Exported.Positions {
+		t.Errorf("added %d + merged %d + unchanged %d != %d positions read", len(im.CreatedPositions), im.MergedPositions, im.UnchangedPositions, rep.Exported.Positions)
+	}
+	if len(im.CreatedPositions) != 1 {
+		t.Errorf("%d positions created, want the one the destination lacked", len(im.CreatedPositions))
 	}
 }
 
@@ -158,7 +259,7 @@ func TestMergeFile_LeavesFamiliesBehindAndTheFileUntouched(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := dst.MergeFile(context.Background(), srcPath, opts); err != nil {
+	if _, err := dst.MergeFile(context.Background(), srcPath, "", opts); err != nil {
 		t.Fatalf("MergeFile: %v", err)
 	}
 	got := libraryRows(t, dst)
@@ -173,7 +274,7 @@ func TestMergeFile_LeavesFamiliesBehindAndTheFileUntouched(t *testing.T) {
 	if fileDigest(t, srcPath) != before {
 		t.Error("the merged file was written")
 	}
-	if _, err := dst.MergeFile(context.Background(), dstPath, opts); err == nil {
+	if _, err := dst.MergeFile(context.Background(), dstPath, "", opts); err == nil {
 		t.Error("merging the open library into itself was accepted")
 	}
 }

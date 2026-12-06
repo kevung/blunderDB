@@ -64,6 +64,14 @@ func Transfer(ctx context.Context, from, to TransferEnd, opts domain.ExportOptio
 // destination's import transaction, before it commits (DBImporter.BeforeCommit):
 // what it reads of the destination is the merge and only the merge.
 func TransferBeforeCommit(ctx context.Context, from, to TransferEnd, opts domain.ExportOptions, prog func(Progress), beforeCommit func(ctx context.Context, tx storage.Tx, sum Summary) error) (TransferReport, error) {
+	return TransferBeforeCommitIn(ctx, "", from, to, opts, prog, beforeCommit)
+}
+
+// TransferBeforeCommitIn is TransferBeforeCommit whose intermediate file is
+// written under dir rather than the system's temporary folder, often a small
+// memory-backed one that a large library would fill. It is removed whatever
+// the outcome.
+func TransferBeforeCommitIn(ctx context.Context, dir string, from, to TransferEnd, opts domain.ExportOptions, prog func(Progress), beforeCommit func(ctx context.Context, tx storage.Tx, sum Summary) error) (TransferReport, error) {
 	if from.S == to.S && from.Scope == to.Scope {
 		return TransferReport{}, fmt.Errorf("%w: %w", storage.ErrInvalid, ErrSelfTransfer)
 	}
@@ -101,16 +109,16 @@ func TransferBeforeCommit(ctx context.Context, from, to TransferEnd, opts domain
 	}
 	plan.Transfer = true
 
-	dir, err := os.MkdirTemp("", "blunderdb-transfer-*")
+	work, err := os.MkdirTemp(dir, "blunderdb-transfer-*")
 	if err != nil {
 		return TransferReport{}, fmt.Errorf("ingest: transfer: create a working folder: %w", err)
 	}
 	defer func() {
-		if rmErr := os.RemoveAll(dir); rmErr != nil {
-			slog.Warn("transfer: removing the working folder", "dir", dir, "err", rmErr)
+		if rmErr := os.RemoveAll(work); rmErr != nil {
+			slog.Warn("transfer: removing the working folder", "dir", work, "err", rmErr)
 		}
 	}()
-	path := filepath.Join(dir, "transfer.db")
+	path := filepath.Join(work, "transfer.db")
 
 	var rep TransferReport
 	if rep.Exported, err = ExportSQLite(srcCtx, from.S, from.Scope, path, plan); err != nil {
@@ -120,6 +128,9 @@ func TransferBeforeCommit(ctx context.Context, from, to TransferEnd, opts domain
 	if rep.Imported, err = (DBImporter{S: to.S, BeforeCommit: beforeCommit, Filters: plan.FilterLibrary}).Import(dstCtx, to.Scope, Source{Format: FormatNativeDB, Path: path}, prog); err != nil {
 		return rep, fmt.Errorf("ingest: transfer: merge into the destination: %w", err)
 	}
+	// A filter naming rows by id stays in the source, whether the export
+	// could not renumber it or the merge refused the file's numbers.
+	rep.Imported.FiltersLeftInFile += rep.Exported.FiltersLeft
 	return rep, nil
 }
 

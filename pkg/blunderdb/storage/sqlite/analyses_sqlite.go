@@ -112,7 +112,7 @@ func (s *analysisStore) mergeIn(ctx context.Context, positionID int64, played *s
 	if found {
 		a, err := engine.DecodeAnalysisFromStorage(data)
 		if err != nil {
-			return false, fmt.Errorf("sqlite: decode analysis for position %d: %w", positionID, err)
+			return false, fmt.Errorf("sqlite: decode analysis for position %d: %w: %w", positionID, storage.ErrUndecodableAnalysis, err)
 		}
 		// The key is taken before merge runs: merge may share and mutate
 		// existing's slices.

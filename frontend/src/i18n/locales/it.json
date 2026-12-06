@@ -1290,6 +1290,7 @@
         "livingOnManual": "Raccolte dinamiche non versate nella tua lista omonima: {names}",
         "unreadable": "Lasciato indietro (la sorgente è troppo vecchia per essere letta): {names}",
         "analysesSkipped": "Analisi non unite ({count}): quella presente in questo database è illeggibile ed è stata lasciata com'era.",
+        "filtersLeftInFile": "Filtri rimasti nel file ({count}): il loro comando indica righe per numero, che qui indica altre righe.",
         "dropToImport": "Rilascia i file per importarli",
         "reportNewPositions": "Posizioni nuove",
         "reportFlagged": "Segnate nel programma di origine",

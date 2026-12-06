@@ -5,8 +5,8 @@
     import Modal from './Modal.svelte';
     import { t } from '../i18n';
 
-    /** @type {{ visible?: boolean, fileName?: string, error?: string, onSubmit?: (password: string, removeContainer: boolean) => void, onCancel?: () => void }} */
-    let { visible = false, fileName = '', error = '', onSubmit = () => {}, onCancel = () => {} } = $props();
+    /** @type {{ visible?: boolean, fileName?: string, error?: string, offerRemove?: boolean, onSubmit?: (password: string, removeContainer: boolean) => void, onCancel?: () => void }} */
+    let { visible = false, fileName = '', error = '', offerRemove = true, onSubmit = () => {}, onCancel = () => {} } = $props();
 
     let password = $state('');
     let passwordVisible = $state(false);
@@ -22,7 +22,7 @@
     });
 
     function submit() {
-        if (password) onSubmit(password, removeContainer);
+        if (password) onSubmit(password, offerRemove && removeContainer);
     }
 
     function handleKeyDown(/** @type {KeyboardEvent} */ event) {
@@ -58,10 +58,12 @@
             {passwordVisible ? '🙈' : '👁'}
         </button>
     </div>
-    <label class="remove-row">
-        <input type="checkbox" bind:checked={removeContainer} />
-        {$t('issuance.removeContainer')}
-    </label>
+    {#if offerRemove}
+        <label class="remove-row">
+            <input type="checkbox" bind:checked={removeContainer} />
+            {$t('issuance.removeContainer')}
+        </label>
+    {/if}
     {#if error}<p class="error">{error}</p>{/if}
     {#snippet footer()}
         <button type="button" onclick={onCancel}>{$t('common.cancel')}</button>

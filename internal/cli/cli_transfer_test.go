@@ -428,3 +428,50 @@ func TestTransferFamilies_AreTheTransferFlags(t *testing.T) {
 		}
 	})
 }
+
+// transfer carries the saved filters only with --filters; one whose command
+// names rows by their id stays in the source, counted.
+func TestCLI_TransferFilters(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src.db")
+	seedTransferLibrary(t, src, "test.xg")
+	ctx := context.Background()
+	s, err := sqlite.Open(ctx, src, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, command := range map[string]string{"Primes": "s p>4", "Liked": "like3"} {
+		if _, err := s.Filters().Save(ctx, "", name, command); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+	filtersOf := func(path string) []string {
+		d, err := sqlite.Open(ctx, path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer d.Close()
+		var names []string
+		for f, err := range d.Filters().List(ctx, "") {
+			if err != nil {
+				t.Fatal(err)
+			}
+			names = append(names, f.Name)
+		}
+		return names
+	}
+
+	without := filepath.Join(dir, "without.db")
+	if rep := runTransfer(t, "--from", src, "--to", without); rep.Imported.Filters != 0 || len(filtersOf(without)) != 0 {
+		t.Errorf("filters carried without --filters: %d, %v", rep.Imported.Filters, filtersOf(without))
+	}
+	with := filepath.Join(dir, "with.db")
+	rep := runTransfer(t, "--from", src, "--to", with, "--filters")
+	if rep.Imported.Filters != 1 || rep.Imported.FiltersLeftInFile != 1 {
+		t.Errorf("filters %d added, %d left; want 1 and 1", rep.Imported.Filters, rep.Imported.FiltersLeftInFile)
+	}
+	if got := filtersOf(with); len(got) != 1 || got[0] != "Primes" {
+		t.Errorf("filters %v, want [Primes]", got)
+	}
+}
