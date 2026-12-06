@@ -87,15 +87,12 @@ func TestPreviewWritesNothing(t *testing.T) {
 	if !proposesCancelling(v, final.ID) {
 		t.Errorf("preview of the correction does not propose cancelling the final: %+v", v.Proposals)
 	}
-	if service.ResultVersion(vctx) != version {
-		t.Errorf("preview hands back version %q, want the unchanged %q", service.ResultVersion(vctx), version)
+	if got := service.ResultVersion(vctx); got != "" {
+		t.Errorf("preview hands back version %q, want none", got)
 	}
-	w, err := svc.PreviewWithdrawal(ctx, tid, string(semi.ID))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !proposesCancelling(w, final.ID) || len(w.Running) != 2 {
-		t.Errorf("preview of the withdrawal: running %d, proposals %+v", len(w.Running), w.Proposals)
+	// The semi-final's winner plays the final: the preview says the withdrawal is refused.
+	if _, err := svc.PreviewWithdrawal(ctx, tid, string(semi.ID)); direction.ReasonOf(err) != direction.ReasonPlayerBusy {
+		t.Errorf("preview of the withdrawal while the final runs: %v, want player_busy", err)
 	}
 	after, _ := st.Directions().LoadEvents(ctx, "", tid)
 	now, _ := svc.DirectionVersion(ctx, tid)
@@ -108,10 +105,17 @@ func TestPreviewWritesNothing(t *testing.T) {
 }
 
 // TestWithdrawResult: the withdrawal is one more event, the match runs again, and the final
-// launched from its result is flagged and proposed for cancellation. A second withdrawal, or one
+// played from its result is flagged and proposed for cancellation. A second withdrawal, or one
 // decided on an old version, is refused.
 func TestWithdrawResult(t *testing.T) {
 	ctx, st, svc, tid, semi, final := semifinalsPlayed(t)
+	if _, err := svc.EnterResult(ctx, tid, string(final.ID), string(final.A), 5, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	p, err := svc.PreviewWithdrawal(ctx, tid, string(semi.ID))
+	if err != nil || !proposesCancelling(p, final.ID) {
+		t.Fatalf("preview of the withdrawal: %v, proposals %+v", err, p)
+	}
 	version, err := svc.DirectionVersion(ctx, tid)
 	if err != nil {
 		t.Fatal(err)
@@ -128,7 +132,7 @@ func TestWithdrawResult(t *testing.T) {
 	for _, m := range v.Running {
 		running[m.ID] = true
 	}
-	if !running[semi.ID] || !running[final.ID] {
+	if !running[semi.ID] || running[final.ID] {
 		t.Errorf("running after withdrawal: %v", running)
 	}
 	if !proposesCancelling(v, final.ID) {
@@ -149,5 +153,23 @@ func TestWithdrawResult(t *testing.T) {
 	}
 	if d, err := svc.LastDecision(ctx, tid); err != nil || (d != nil && d.MatchID == string(semi.ID)) {
 		t.Errorf("last decision points at the withdrawn result: %+v, %v", d, err)
+	}
+}
+
+// TestWithdrawResultRefusals: a result whose winner already plays on, or one of a closed
+// tournament, is not taken back; each refusal states a reason a client can act on.
+func TestWithdrawResultRefusals(t *testing.T) {
+	ctx, _, svc, tid, semi, final := semifinalsPlayed(t)
+	if _, err := svc.WithdrawResult(ctx, tid, string(semi.ID)); direction.ReasonOf(err) != direction.ReasonPlayerBusy {
+		t.Errorf("withdrawal while the final runs: %v, want player_busy", err)
+	}
+	if _, err := svc.EnterResult(ctx, tid, string(final.ID), string(final.A), 5, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CloseDirection(ctx, tid); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.WithdrawResult(ctx, tid, string(final.ID)); direction.ReasonOf(err) != direction.ReasonTournamentClosed {
+		t.Errorf("withdrawal in a closed tournament: %v, want tournament_closed", err)
 	}
 }

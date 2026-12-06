@@ -828,7 +828,7 @@ func TestDirectionGestures_RoundGestures(t *testing.T) {
 }
 
 // TestDirectionGestures_PreviewAndWithdraw: previewCorrection and previewWithdrawal answer the
-// view the gesture would leave under the stated version and write nothing; withdrawResult is a
+// view the gesture would leave under the stated version, answer no version, and write nothing; withdrawResult is a
 // gesture like the others — versioned, idempotent under its key, refused once the result is gone.
 func TestDirectionGestures_PreviewAndWithdraw(t *testing.T) {
 	ts, srv := gestureServer(t)
@@ -844,8 +844,8 @@ func TestDirectionGestures_PreviewAndWithdraw(t *testing.T) {
 	correction := f.body(`"matchId":"` + string(m.ID) + `","winner":"` + string(m.B) + `"`)
 	for path, body := range map[string]string{"/v1/directions.previewCorrection": correction, "/v1/directions.previewWithdrawal": match} {
 		p := send(t, ts, "1", path, body, v1, "")
-		if p.status != http.StatusOK || p.version != v1 {
-			t.Errorf("%s: status %d, version %q (want unchanged %q), body %.200s", path, p.status, p.version, v1, p.body)
+		if p.status != http.StatusOK || p.version != "" {
+			t.Errorf("%s: status %d, version %q (want none), body %.200s", path, p.status, p.version, p.body)
 		}
 		if stale := send(t, ts, "1", path, body, v0, ""); stale.status != http.StatusConflict {
 			t.Errorf("%s on an old version: status %d; want 409", path, stale.status)

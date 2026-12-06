@@ -178,6 +178,9 @@ func writePathItem(b *strings.Builder, r Route, types map[string]typeInfo, comps
 	if r.IdempotencyKeySupported {
 		b.WriteString("      x-idempotency-key: true\n")
 	}
+	if r.Preview {
+		b.WriteString("      x-preview: true\n")
+	}
 	if r.IfMatchRequired {
 		b.WriteString("      x-if-match: required\n")
 	}
@@ -246,7 +249,7 @@ func writePathItem(b *strings.Builder, r Route, types map[string]typeInfo, comps
 	}
 	b.WriteString("        \"200\":\n")
 	b.WriteString("          description: OK\n")
-	if r.Gesture {
+	if r.Gesture && !r.Preview {
 		b.WriteString("          headers:\n")
 		b.WriteString("            Direction-Version:\n")
 		b.WriteString("              description: The version the gesture left; the If-Match of the next one.\n")

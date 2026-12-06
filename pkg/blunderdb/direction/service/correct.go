@@ -213,9 +213,6 @@ func (d *Service) preview(ctx context.Context, tournamentID int64, gesture func(
 	if err != nil {
 		return nil, err
 	}
-	// Nothing moved: the version the caller stated is still the one this view describes.
-	if e, ok := expectedVersion(ctx); ok {
-		e.result = e.want
-	}
+	// No version is handed back: a preview is not a read the next gesture may be decided on.
 	return view, nil
 }

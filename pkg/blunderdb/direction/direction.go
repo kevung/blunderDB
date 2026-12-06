@@ -13,7 +13,7 @@ import (
 // EngineVersion is the Nicomaque tag this build embeds. It is stored with every Direction and
 // shown by the credit button, so a replay problem can be traced to the engine that wrote it.
 // Keep it in step with the require line in go.mod.
-const EngineVersion = "v0.12.0"
+const EngineVersion = "v0.12.1-0.20261206004648-ddc5dd22e866"
 
 // State is where a Direction stands in its life.
 type State string
@@ -74,7 +74,7 @@ type Store interface {
 var ErrNoDirection = errors.New("direction: this tournament has no direction")
 
 // ErrFinished says the Direction is closed: it accepts no further decision until it is reopened.
-var ErrFinished = Refusef("direction: the tournament is closed")
+var ErrFinished = RefuseAs(ReasonTournamentClosed, "direction: the tournament is closed")
 
 // Direction is an open Direction: its record, its log, and the state replayed from it.
 type Direction struct {
@@ -267,7 +267,7 @@ func (d *Direction) Apply(ctx context.Context, ev tournoi.Event) error {
 		return ErrFinished
 	}
 	if err := d.st.Apply(ev); err != nil {
-		return RefusedAs(ReasonEngineRefused, err)
+		return RefusedAs(engineReason(err), err)
 	}
 	if err := d.append(ctx, ev); err != nil {
 		return err

@@ -446,15 +446,15 @@ func (s *Server) directionGestureRoutes() []route {
 		{http.MethodPost, "/v1/directions.correctResult", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionResultReq) (*service.DirectionView, error) {
 			return bare(svc(scope).CorrectResult(ctx, req.TournamentID, req.MatchID, req.Winner, req.ScoreA, req.ScoreB, req.Note))
 		}))},
-		// A preview runs the gesture under the same If-Match and rolls it back; it takes an
-		// Idempotency-Key like every gesture, so a client sends both the same way.
-		{http.MethodPost, "/v1/directions.previewCorrection", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionResultReq) (*service.DirectionView, error) {
+		// A preview runs the gesture under the same If-Match and rolls it back, answering no
+		// version; it takes an Idempotency-Key like every gesture, so a client sends both alike.
+		{http.MethodPost, "/v1/directions.previewCorrection", s.withIdempotency(rpcPreview(s, func(ctx context.Context, scope string, req directionResultReq) (*service.DirectionView, error) {
 			return bare(svc(scope).PreviewCorrection(ctx, req.TournamentID, req.MatchID, req.Winner, req.ScoreA, req.ScoreB, req.Note))
 		}))},
 		{http.MethodPost, "/v1/directions.withdrawResult", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionMatchReq) (*service.DirectionView, error) {
 			return bare(svc(scope).WithdrawResult(ctx, req.TournamentID, req.MatchID))
 		}))},
-		{http.MethodPost, "/v1/directions.previewWithdrawal", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionMatchReq) (*service.DirectionView, error) {
+		{http.MethodPost, "/v1/directions.previewWithdrawal", s.withIdempotency(rpcPreview(s, func(ctx context.Context, scope string, req directionMatchReq) (*service.DirectionView, error) {
 			return bare(svc(scope).PreviewWithdrawal(ctx, req.TournamentID, req.MatchID))
 		}))},
 		{http.MethodPost, "/v1/directions.close", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionGestureReq) (*service.DirectionView, error) {
