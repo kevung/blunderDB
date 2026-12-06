@@ -78,7 +78,8 @@ export async function refreshDocumentResume() {
             forgetDocument();
             return;
         }
-        const sheet = (await DocumentSheet(releve)) || [];
+        /** @type {import('../stores/documentImportStore.js').SheetEntry[]} */
+        const sheet = /** @type {any} */ ((await DocumentSheet(releve)) || []);
         documentResumeStore.set({ path: kept.path, title: kept.title || baseName(kept.path), toTreat: sheet.filter(toTreat).length });
     } catch (err) {
         logger.warn('the document left unfinished could not be read again:', err);
