@@ -5272,6 +5272,32 @@ func TestMigrate_2_62_0_to_2_63_0_AnkiOwnSettings(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// The 2.62.0 journal, triggers included, as a library at that version
+	// holds it: the backfill must not date the decks it reads.
+	if err := sqlite.EnsureChangeLog(context.Background(), d.db); err != nil {
+		t.Fatal(err)
+	}
+	journal := func() map[string]string {
+		t.Helper()
+		rows, err := d.db.Query(`SELECT uuid, op || ' ' || changed_at FROM change_log WHERE family = 'anki_deck'`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = rows.Close() }()
+		out := map[string]string{}
+		for rows.Next() {
+			var u, v string
+			if err := rows.Scan(&u, &v); err != nil {
+				t.Fatal(err)
+			}
+			out[u] = v
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	before := journal()
 	if err := d.Close(); err != nil {
 		t.Fatalf("close: %v", err)
 	}
@@ -5283,6 +5309,9 @@ func TestMigrate_2_62_0_to_2_63_0_AnkiOwnSettings(t *testing.T) {
 	closeOnCleanup(t, d)
 	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
 		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
+	}
+	if after := journal(); !maps.Equal(before, after) {
+		t.Errorf("the backfill dated the decks: journal %v, was %v", after, before)
 	}
 	decks, err := d.GetAllAnkiDecks()
 	if err != nil {

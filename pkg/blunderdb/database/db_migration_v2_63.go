@@ -39,6 +39,9 @@ func (d *Database) migrate_2_62_0_to_2_63_0(ctx context.Context) error {
 			}
 		}
 	}
+	// The backfill dates no deck: the journal trigger of a 2.62.0 library
+	// compares the columns it was created with, own_settings is not among
+	// them, and sqlite.EnsureChangeLog rewrites it after the chain.
 	_, err := d.db.ExecContext(ctx, `UPDATE anki_deck SET own_settings =
 		CASE WHEN session_limit IS NOT NULL THEN 'sessionLimit,' ELSE '' END ||
 		CASE WHEN request_retention IS NOT NULL AND request_retention <> 0.9 THEN 'requestRetention,' ELSE '' END ||
