@@ -12,16 +12,20 @@ import (
 // maxTransferPlanSplit bounds how many positions a transfer's preview sorts
 // into added and already held: each one is read from its source and looked up
 // in the destination by hash. A larger selection is counted, not sorted.
-const maxTransferPlanSplit = 20 * ingest.MaxPlannedIDs
+var maxTransferPlanSplit = 20 * ingest.MaxPlannedIDs
 
 // TransferPlan is the preview of TransferToGroup for the same batches: the
 // positions the selection carries, those the destination does not hold yet
 // and those it holds already (Added and Held are -1 when the selection is
-// too large to sort). A position two sources both carry counts once.
+// too large to sort). A position two sources both carry counts once — but
+// past the bound, where nothing is read but the plan: AtMost then says the
+// total may count such a position twice (a library holds each board once,
+// so a selection of one base is always exact).
 type TransferPlan struct {
 	Positions int                 `json:"positions"`
 	Added     int                 `json:"added"`
 	Held      int                 `json:"held"`
+	AtMost    bool                `json:"atMost"`
 	Groups    []TransferPlanGroup `json:"groups"`
 }
 
@@ -100,34 +104,30 @@ func (a *App) PlanTransferToGroup(dst int, batches []TransferBatch) (TransferPla
 	}
 	if !split {
 		plan.Added, plan.Held = -1, -1
+		plan.AtMost = len(plan.Groups) > 1
 	}
 	return plan, nil
 }
 
-// planPart adds one export selection of src to the plan, sorting its positions
-// while the plan stays under maxTransferPlanSplit; it says whether it still does.
+// planPart adds one export selection of src to the plan, from one walk of its
+// export plan. Its positions are sorted while the plan stays under
+// maxTransferPlanSplit; past it, they are only counted, and it says so.
 func planPart(ctx context.Context, plan *TransferPlan, g *TransferPlanGroup, seen map[uint64]bool, split bool, src *database.Database, dst storage.Storage, opts database.ExportOptions) (bool, error) {
+	all, err := database.PlanExportAllIDs(ctx, src, opts, ingest.PlanPositions)
+	if err != nil {
+		return split, err
+	}
+	if !split || plan.Positions+len(all) > maxTransferPlanSplit {
+		plan.Positions += len(all)
+		return false, nil
+	}
 	srcStore, _ := database.CurrentStore(src)
 	if srcStore == nil {
 		return split, fmt.Errorf("no library open in group %d", g.Group)
 	}
-	for offset := 0; ; {
-		page, err := src.PlanExportIDs(opts, ingest.PlanPositions, offset, 0)
-		if err != nil {
-			return split, err
-		}
-		if offset == 0 && page.Total > maxTransferPlanSplit {
-			split = false
-		}
-		if !split {
-			plan.Positions += page.Total
-			return false, nil
-		}
-		if len(page.IDs) == 0 {
-			return true, nil
-		}
-		offset += len(page.IDs)
-		positions, err := srcStore.Positions().LoadByIDs(ctx, "", page.IDs)
+	for start := 0; start < len(all); start += ingest.MaxPlannedIDs {
+		page := all[start:min(start+ingest.MaxPlannedIDs, len(all))]
+		positions, err := srcStore.Positions().LoadByIDs(ctx, "", page)
 		if err != nil {
 			return split, err
 		}
@@ -160,12 +160,6 @@ func planPart(ctx context.Context, plan *TransferPlan, g *TransferPlanGroup, see
 				}
 			}
 		}
-		if plan.Positions > maxTransferPlanSplit {
-			plan.Positions += page.Total - offset
-			return false, nil
-		}
-		if offset >= page.Total {
-			return true, nil
-		}
 	}
+	return true, nil
 }

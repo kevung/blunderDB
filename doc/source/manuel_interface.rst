@@ -469,11 +469,12 @@ liste parcourue ; *Lot* ; *Tout*, toute la base active, avec ses matchs,
 tournois, collections, leçons et paquets Anki, comme ``blunderdb transfer``
 sans option. *Vers* choisit la base ouverte qui reçoit, et *Copier* lance la
 copie. Chaque choix porte son compte : celui de *Liste* ouvre la liste, celui
-de *Tout* toute la base, celui de *Lot* montre le lot. Avant la copie, la
+de *Tout* toute la base, celui de *Lot* les positions du lot. Avant la copie, la
 barre dit ce qu'elle ferait, *ajoute N · déjà là M* : les positions que la
 base d'arrivée n'a pas encore et celles qu'elle tient déjà, reconnues par leur
 hachage ; chaque nombre ouvre ses positions. Au-delà de 20 000 positions, elle
-n'en donne que le total.
+n'en donne que le total, précédé de ≤ quand le lot réunit plusieurs bases : une
+position présente dans deux d'entre elles y compte deux fois.
 
 Chaque autre base a son bloc, bordé de la couleur de son groupe. Son en-tête
 dit si elle contient la position : *présente*, *absente*, ou *présente avec
@@ -529,7 +530,8 @@ qui a créé une leçon ne s'annule pas : retirer ses positions couperait ses
 
 **Le lot** rassemble des lignes de plusieurs bases pour les copier en une
 fois. Choisir *Lot* dans *Quoi* le déplie sous la barre : ses lignes, chacune
-avec sa base et × pour la retirer, *+ Position* (*MAJ-B*), qui y met la
+avec sa base et × pour la retirer (une position s'ouvre d'un clic sur sa
+ligne), *+ Position* (*MAJ-B*), qui y met la
 position affichée ou l'en retire comme *b* pour la Pile, et *Vider le lot*.
 Le groupe *Envoyer* du menu contextuel y ajoute une position, un match ou un
 tournoi, et une ligne glissée sur le lot y entre aussi ; une ligne ajoutée

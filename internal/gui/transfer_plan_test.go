@@ -53,3 +53,24 @@ func TestPlanTransferToGroup_SkipsTheDestinationsOwnBatch(t *testing.T) {
 		t.Fatalf("plan of a self copy: %+v, %v", plan, err)
 	}
 }
+
+// Past the bound the plan reads no position: it counts them, exactly for one
+// base, and says it did not sort them.
+func TestPlanTransferToGroup_PastTheBoundCountsWithoutSorting(t *testing.T) {
+	a, _ := twoGroups(t)
+	if s, err := a.ImportFilesIn(1, []string{filepath.Join("..", "..", "testdata", "test.mat")}, "test"); err != nil || s.Succeeded != 1 {
+		t.Fatalf("import into A: %+v, %v", s, err)
+	}
+	before := countsOf(t, a, 1)
+	saved := maxTransferPlanSplit
+	maxTransferPlanSplit = before.positions - 1
+	t.Cleanup(func() { maxTransferPlanSplit = saved })
+
+	plan, err := a.PlanTransferToGroup(2, []TransferBatch{{Group: 1, Whole: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Positions != before.positions || plan.Added != -1 || plan.Held != -1 || plan.AtMost {
+		t.Fatalf("plan past the bound: %+v, want %d positions counted, not sorted, exact", plan, before.positions)
+	}
+}

@@ -68,10 +68,15 @@ describe('ExchangeBar', () => {
         await vi.waitFor(() => expect(getByTestId('exchange-what-lot').getAttribute('aria-checked')).toBe('true'));
         expect(getAllByTestId('transfer-lot-item')).toHaveLength(1);
         expect(getByTestId('exchange-count-lot').textContent).toBe('1');
+        // A match in the lot opens nothing; a position, from its row or from the count, opens there.
+        await fireEvent.click(getByTestId('exchange-count-lot'));
+        expect(openPositionIDs).not.toHaveBeenCalled();
 
         // The board's position goes in and out of the lot from the lot itself.
         await fireEvent.click(getByTestId('transfer-lot-toggle'));
         expect(get(transferBasketStore)).toHaveLength(2);
+        await fireEvent.click(getByTestId('transfer-lot-open'));
+        await vi.waitFor(() => expect(openPositionIDs).toHaveBeenLastCalledWith([7]));
         expect(getByTestId('transfer-lot-toggle').getAttribute('aria-pressed')).toBe('true');
         await fireEvent.click(getAllByTestId('transfer-lot-remove')[0]);
         expect(get(transferBasketStore)).toHaveLength(1);
@@ -80,6 +85,17 @@ describe('ExchangeBar', () => {
         // Emptied, it stays chosen; another choice folds it.
         await fireEvent.click(getByTestId('exchange-what-position'));
         await vi.waitFor(() => expect(queryByTestId('transfer-lot')).toBeNull());
+    });
+
+    it('browsing the board re-plans the position, not the whole base', async () => {
+        exchangeWhatStore.set('all');
+        render(ExchangeBar);
+        await vi.waitFor(() => expect(PlanTransferToGroup).toHaveBeenCalledTimes(1));
+        positionStore.set({ ...emptyPosition(), id: 8 });
+        await new Promise((r) => setTimeout(r, 250));
+        expect(PlanTransferToGroup).toHaveBeenCalledTimes(1);
+        exchangeWhatStore.set('position');
+        await vi.waitFor(() => expect(PlanTransferToGroup).toHaveBeenLastCalledWith(2, [expect.objectContaining({ positionIDs: [8] })]));
     });
 
     it('copies the whole base in one batch; a protected destination refuses Copy', async () => {

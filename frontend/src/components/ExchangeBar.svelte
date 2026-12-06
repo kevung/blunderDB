@@ -12,7 +12,7 @@
     import { transferBasketStore, lockedGroupsStore, exchangeWhatStore } from '../stores/transferBasketStore.js';
     import { librariesWrittenStore } from '../stores/groupActivityStore.js';
     import { activeTabStore } from '../stores/uiStore.js';
-    import { planExchange, copyExchange, openPlanned } from '../services/exchangeService.js';
+    import { planExchange, copyExchange, openPlanned, openLotPositions } from '../services/exchangeService.js';
     import { toggleBasket, removeFromBasket, emptyBasket } from '../services/transferService.js';
     import { loadElsewhere } from '../services/elsewhereService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
@@ -68,9 +68,10 @@
     $effect(() => {
         const choice = what;
         const into = dst;
-        void positionId;
-        void listLength;
-        void $transferBasketStore;
+        // Only what the choice names moves its plan: browsing the board re-plans the position alone.
+        if (choice === 'position') void positionId;
+        else if (choice === 'list') void listLength;
+        else if (choice === 'lot') void $transferBasketStore;
         void $librariesWrittenStore;
         const ticket = ++planTicket;
         if (!into || !sendable) {
@@ -139,8 +140,8 @@
                             type="button"
                             class="count"
                             data-testid="exchange-count-lot"
-                            title={$t('elsewhere.bar.showLot')}
-                            onclick={() => exchangeWhatStore.set('lot')}
+                            title={$t('elsewhere.bar.openPlanned')}
+                            onclick={() => openLotPositions($transferBasketStore)}
                             use:libraryDrag={() => (lotLength > 0 ? { kind: 'basket', label: $t('transfer.basketTitle', { n: lotLength }) } : null)}>{lotLength}</button
                         >
                     {:else if choice === 'all'}
@@ -170,7 +171,7 @@
                     >{plan.held}</button
                 >
             {:else if plan}
-                {$t('elsewhere.bar.positions', { n: plan.positions })}
+                {plan.atMost ? '≤ ' : ''}{$t('elsewhere.bar.positions', { n: plan.positions })}
             {/if}
         </span>
         <button
@@ -210,7 +211,13 @@
                     {#each $transferBasketStore as item (`${item.group}:${item.kind}:${item.id}`)}
                         <li data-testid="transfer-lot-item">
                             <span class="dot" style="--group-color: var(--group-color-{groupColorIndex(item.group)})" aria-hidden="true"></span>
-                            <span class="what">{$t(KIND_KEYS[item.kind])} {item.label}</span>
+                            {#if item.kind === 'position'}
+                                <button type="button" class="what link" data-testid="transfer-lot-open" title={$t('elsewhere.bar.openPlanned')} onclick={() => openLotPositions([item])}
+                                    >{$t(KIND_KEYS[item.kind])} {item.label}</button
+                                >
+                            {:else}
+                                <span class="what">{$t(KIND_KEYS[item.kind])} {item.label}</span>
+                            {/if}
                             <span class="muted">{baseName(item.group)}</span>
                             <button
                                 type="button"
@@ -347,6 +354,7 @@
     }
     .what {
         flex: 1;
+        text-align: left;
     }
     .drop {
         border: 1px dashed var(--color-border);

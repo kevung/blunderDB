@@ -115,6 +115,20 @@ func PlanExportIDs(ctx context.Context, src storage.Storage, scope string, opts 
 	return PlannedIDs{Family: family, Total: len(ids), Offset: offset, IDs: page}, nil
 }
 
+// PlanExportAllIDs is every source id of one family of opts' plan, from one
+// walk of the planner: for a caller that reads them all, where paging through
+// PlanExportIDs would walk the whole plan again for each page.
+func PlanExportAllIDs(ctx context.Context, src storage.Storage, scope string, opts ExportOptions, family string) ([]int64, error) {
+	if _, ok := plannedFamilies[family]; !ok {
+		return nil, fmt.Errorf("%w: no ids for export family %q", storage.ErrInvalid, family)
+	}
+	p, err := newPlanner(ctx, src, scope, opts)
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(p.ids[family]), nil
+}
+
 var plannedFamilies = map[string]struct{}{
 	PlanPositions: {}, PlanComments: {}, PlanMatches: {}, PlanTournaments: {}, PlanDirections: {}, PlanRencontres: {}, PlanCollections: {},
 	PlanLessons: {}, PlanAnkiDecks: {}, PlanTranscriptions: {}, PlanFilters: {},

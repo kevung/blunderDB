@@ -70,16 +70,37 @@ export async function copyExchange(what, dst) {
 }
 
 /**
+ * Opens positions named in several bases: those of the base on screen first, else those of the
+ * first base that names some, which comes on screen.
+ * @param {{ group: number, ids: number[] }[]} groups
+ */
+async function openGroupPositions(groups) {
+    const withIds = groups.filter((g) => g.ids.length > 0);
+    const g = withIds.find((x) => x.group === get(activeGroupId)) ?? withIds[0];
+    if (!g) return false;
+    if (g.group !== get(activeGroupId) && !(await activateGroup(g.group))) return false;
+    openPositionIDs(g.ids);
+    return true;
+}
+
+/**
+ * Opens the lot's positions, or one row's when given: a match, a tournament, a collection or a
+ * lesson in the lot is not a position and opens nothing here.
+ * @param {import('./transferService.js').TransferItem[]} items
+ */
+export function openLotPositions(items) {
+    /** @type {Map<number, number[]>} */
+    const byGroup = new Map();
+    for (const i of items) if (i.kind === 'position') byGroup.set(i.group, [...(byGroup.get(i.group) ?? []), i.id]);
+    return openGroupPositions([...byGroup].map(([group, ids]) => ({ group, ids })));
+}
+
+/**
  * Opens the positions behind one count of the plan: those of the base on screen first, else those
  * of the first base they come from, which comes on screen.
  * @param {import('../../wailsjs/go/models').gui.TransferPlan | null} plan
  * @param {'added' | 'held'} family
  */
-export async function openPlanned(plan, family) {
-    const groups = (plan?.groups ?? []).filter((g) => g[family]?.length > 0);
-    const g = groups.find((x) => x.group === get(activeGroupId)) ?? groups[0];
-    if (!g) return false;
-    if (g.group !== get(activeGroupId) && !(await activateGroup(g.group))) return false;
-    openPositionIDs(g[family]);
-    return true;
+export function openPlanned(plan, family) {
+    return openGroupPositions((plan?.groups ?? []).map((g) => ({ group: g.group, ids: g[family] ?? [] })));
 }

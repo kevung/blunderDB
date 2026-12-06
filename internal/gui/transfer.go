@@ -48,24 +48,11 @@ func (b TransferBatch) parts() []TransferBatch {
 // matches; a match named alone brings its tournament's record and none of the
 // tournament's other matches (ingest.Transfer's rule). WholeLibrary stays
 // off, so that the ids alone say which rows leave — but for a Whole batch,
-// which leaves as the CLI's transfer without options does: Anki history and
-// saved filters stay behind, as they do there.
+// which leaves as the CLI's transfer without options does
+// (database.WholeLibraryTransfer).
 func (b TransferBatch) options() database.ExportOptions {
 	if b.Whole {
-		return database.ExportOptions{
-			WholeLibrary:               true,
-			IncludeAnalysis:            true,
-			IncludeComments:            true,
-			IncludePlayedMoves:         true,
-			IncludeMatches:             true,
-			IncludeTournaments:         true,
-			IncludeTranscriptions:      true,
-			IncludeAliases:             true,
-			IncludeCollections:         true,
-			IncludeCollectionPositions: true,
-			IncludeAnkiDecks:           true,
-			IncludeLessons:             true,
-		}
+		return database.WholeLibraryTransfer()
 	}
 	matches := len(b.MatchIDs)+len(b.TournamentIDs) > 0
 	return database.ExportOptions{

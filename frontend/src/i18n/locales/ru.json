@@ -3792,7 +3792,6 @@
             "positions": "{n} позиций",
             "openList": "Открыть список",
             "openAll": "Открыть всю базу",
-            "showLot": "Показать набор",
             "openPlanned": "Открыть эти позиции",
             "lotKey": "Shift+B"
         },

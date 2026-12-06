@@ -66,6 +66,25 @@ func (d *Database) ExportDatabaseCtx(ctx context.Context, opts ExportOptions) (i
 	return ingest.ExportSQLite(ctx, d.store, "", opts.ExportPath, plan)
 }
 
+// WholeLibraryTransfer is what a copy of a whole library carries by default,
+// the one definition the CLI's selection flags and the desktop's « Tout »
+// share: every family, without the Anki review history or the saved filters.
+func WholeLibraryTransfer() ExportOptions {
+	return ExportOptions{
+		WholeLibrary:          true,
+		IncludeAnalysis:       true,
+		IncludeComments:       true,
+		IncludePlayedMoves:    true,
+		IncludeMatches:        true,
+		IncludeTranscriptions: true,
+		IncludeAliases:        true,
+		IncludeCollections:    true,
+		IncludeTournaments:    true,
+		IncludeAnkiDecks:      true,
+		IncludeLessons:        true,
+	}
+}
+
 // PlanExport counts, family by family, what ExportDatabase would write for the same
 // options, and names the living collections that would leave frozen. It writes nothing:
 // the export dialog shows it before the user commits to a file.
@@ -101,6 +120,23 @@ func (d *Database) PlanExportIDs(opts ExportOptions, family string, offset, limi
 		return ingest.PlannedIDs{}, err
 	}
 	return ingest.PlanExportIDs(context.Background(), d.store, "", plan, family, offset, limit)
+}
+
+// PlanExportAllIDs is every source id behind one count of PlanExport, from one
+// walk of the plan (ingest.PlanExportAllIDs). A function, not a method, so that
+// it stays out of the desktop's bindings: a page of PlanExportIDs is what the
+// interface reads.
+func PlanExportAllIDs(ctx context.Context, d *Database, opts ExportOptions, family string) ([]int64, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	if d.db == nil {
+		return nil, fmt.Errorf("no database is currently open")
+	}
+	plan, err := d.exportPlan(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return ingest.PlanExportAllIDs(ctx, d.store, "", plan, family)
 }
 
 // exportPlan maps the GUI's and the CLI's options onto what ingest exports, through the

@@ -3792,7 +3792,6 @@
             "positions": "{n} 局面",
             "openList": "リストを開く",
             "openAll": "データベース全体を開く",
-            "showLot": "ロットを表示",
             "openPlanned": "これらの局面を開く",
             "lotKey": "Shift+B"
         },

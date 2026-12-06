@@ -5633,6 +5633,7 @@ export namespace gui {
 	    positions: number;
 	    added: number;
 	    held: number;
+	    atMost: boolean;
 	    groups: TransferPlanGroup[];
 	
 	    static createFrom(source: any = {}) {
@@ -5644,6 +5645,7 @@ export namespace gui {
 	        this.positions = source["positions"];
 	        this.added = source["added"];
 	        this.held = source["held"];
+	        this.atMost = source["atMost"];
 	        this.groups = this.convertValues(source["groups"], TransferPlanGroup);
 	    }
 	
