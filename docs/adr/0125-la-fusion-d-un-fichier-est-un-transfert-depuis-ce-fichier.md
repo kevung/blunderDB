@@ -20,23 +20,39 @@ avec ses familles, depuis le panneau.
    `Database.MergeFile(ctx, path, password, opts)` ouvre le fichier comme une bibliothèque
    puis appelle `TransferTo` vers la base active. Le fichier n'est jamais écrit :
    - à la version de schéma courante (ou plus récente), il est lu **là où il est**, en
-     lecture seule (`mode=ro`), journal WAL compris ; sans instantané, une base de 14 Go ne
-     coûte aucune copie ;
+     lecture seule (`mode=ro`), journal WAL compris, dans **une seule transaction de lecture**
+     sur une seule connexion (`sqlite.Storage.ReadOneSnapshot`) : une autre instance qui
+     écrit pendant la fusion ne change rien à ce qu'elle lit. Une base de 14 Go ne coûte
+     aucune copie. Quand le dossier est accessible en écriture, SQLite peut y créer le `-shm`
+     qu'exige la lecture du journal : c'est le seul fichier ajouté, et aucun octet du fichier
+     ni de son `-wal` ne change ;
    - plus ancien, il est copié (`VACUUM INTO`) puis la copie est migrée ;
-   - quand son dossier refuse le `-shm` qu'exige la lecture d'un `-wal` non vide, le fichier
-     et son journal sont copiés tels quels et la copie est lue ;
-   - un `.dbx` est déchiffré avec son mot de passe (`AnalyzeMergeFile` pour l'aperçu,
-     `MergeFileWithout` pour la fusion), jamais par `OpenProtectedCopy` : celle-ci écrit une
-     copie durable à côté du conteneur et rendrait un `.db` voisin périmé au lieu du contenu
-     du `.dbx`.
+   - quand son dossier refuse le `-shm` qu'exige la lecture d'un `-wal` non vide — SQLite le
+     dit « base en lecture seule », ou `SQLITE_CANTOPEN` quand le `-shm` manque et que le
+     dossier n'est pas accessible en écriture (`sqlite.IsReadOnlyFolder`) —, le fichier et son
+     journal sont copiés tels quels et la copie est lue ;
+   - un `.dbx` est déchiffré avec son mot de passe, jamais par `OpenProtectedCopy` : celle-ci
+     écrit une copie durable à côté du conteneur et rendrait un `.db` voisin périmé au lieu
+     du contenu du `.dbx`.
+
+   L'aperçu (`AnalyzeMergeFile`) ouvre le fichier exactement comme la fusion
+   (`openMergeSource`), sans la transaction unique : il lit un jeu de lignes en en cherchant
+   d'autres, ce qu'une connexion seule ne sert pas, et ne rend qu'une estimation. Il n'écrit
+   donc pas plus le fichier que la fusion, et lit un dossier en lecture seule.
+   `AnalyzeImportDatabase` et `CommitImportDatabase` gardent leur ouverture pour le dossier
+   surveillé et le serveur.
 
    Tout fichier qu'écrit la fusion — copie, contenu déchiffré, fichier intermédiaire du
    transfert (`ingest.TransferBeforeCommitIn`) — va dans un dossier de travail **à côté de
    la base active**, sur le disque qui la porte : le dossier temporaire du système est souvent
    un tmpfs trop petit pour une bibliothèque. Ce dossier est effacé après succès, échec ou
-   annulation. Toute la fusion, dès l'ouverture du fichier, court sous l'import annulable de
-   la base active : `CancelImport` interrompt la copie, le déchiffrement, la migration ou la
-   fusion, et rien n'est validé.
+   annulation ; il porte un verrou tant que la fusion court, et l'ouverture d'une
+   bibliothèque efface à côté d'elle les dossiers `.blunderdb-merge-*` qu'aucune fusion ne
+   verrouille (laissés par un plantage, avec une copie ou le clair d'un `.dbx`). Toute la
+   fusion, dès l'ouverture du fichier, court sous l'import annulable de la base active :
+   `CancelImport` interrompt la copie, la migration ou la fusion, et rien n'est validé. Le
+   déchiffrement d'un `.dbx`, lui, ne s'interrompt pas en cours : l'annulation est vue avant
+   et après lui.
 2. **Les familles sont celles du transfert**, avec une famille de plus : `filters`, la
    bibliothèque de filtres. `ingest.DBImporter.Filters` la fusionne (un filtre se reconnaît à
    son nom ; un homonyme garde sa commande) ; seul un transfert qui la demande la lit, de sorte
@@ -64,7 +80,9 @@ avec ses familles, depuis le panneau.
    par famille, les mêmes lignes, sans doublon ; la nouvelle y ajoute filtres et dessins, et
    n'écrit aucune métadonnée. Une analyse de la base active illisible est laissée telle quelle
    et comptée (`Summary.AnalysesSkipped`, `storage.ErrUndecodableAnalysis`), comme le faisait
-   l'ancienne, au lieu de faire échouer la fusion ; le transfert en profite de même.
+   l'ancienne, au lieu de faire échouer la fusion ; le transfert et l'import NDJSON en
+   profitent de même, sur les deux moteurs (`storagetest.CheckImportSkipsAnUnreadableAnalysis`),
+   et le serveur la renvoie en conflit que `storage/remote` nomme de cette sentinelle.
 
 ## Consequences
 

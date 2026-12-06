@@ -20,3 +20,13 @@ func TestEnvelopeError_OnlyBusyIsErrBusy(t *testing.T) {
 		t.Errorf("no reason: %v, want ErrUnavailable and not storage.ErrBusy", other)
 	}
 }
+
+// TestEnvelopeError_NamesAnUndecodableAnalysis: the daemon's refusal of a
+// merge over an analysis it cannot decode comes back as the sentinel an
+// import counts and skips.
+func TestEnvelopeError_NamesAnUndecodableAnalysis(t *testing.T) {
+	err := envelopeError("analyses.merge", "conflict", storage.ErrUndecodableAnalysis.Error(), nil)
+	if !errors.Is(err, storage.ErrUndecodableAnalysis) {
+		t.Errorf("%v, want storage.ErrUndecodableAnalysis", err)
+	}
+}

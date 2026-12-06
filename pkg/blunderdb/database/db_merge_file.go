@@ -29,7 +29,8 @@ import (
 // holds every file the merge writes, the transfer's own included, and is
 // removed whatever the outcome: the system's temporary folder is often too
 // small for a library. The whole merge runs under this library's
-// cancellable import, so CancelImport stops it at any step and nothing is
+// cancellable import, so CancelImport stops it at any step — the decryption
+// of a protected copy excepted, which it waits for — and nothing is
 // committed. The desktop's task tracker lists it.
 func (d *Database) MergeFile(ctx context.Context, path, password string, opts ExportOptions) (ingest.TransferReport, error) {
 	return tracked(d, TaskImport, path, d.CancelImport, func() (ingest.TransferReport, error) {
@@ -96,9 +97,12 @@ func (d *Database) mergeWorkDir() (dir string, release func(), err error) {
 		return "", nil, fmt.Errorf("merge: create a working folder: %w", err)
 	}
 	lock, ok, err := filelock.TryExclusive(filepath.Join(dir, mergeLockName))
-	if err != nil || !ok {
+	if err == nil && !ok {
+		err = errors.New("held by another process")
+	}
+	if err != nil {
 		_ = os.RemoveAll(dir)
-		return "", nil, fmt.Errorf("merge: lock the working folder %s: %v", dir, err)
+		return "", nil, fmt.Errorf("merge: lock the working folder %s: %w", dir, err)
 	}
 	return dir, func() { _ = lock.Release() }, nil
 }

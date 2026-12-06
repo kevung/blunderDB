@@ -150,3 +150,40 @@ func TestJSONImportRefusesSignedCommentWithOverlongAuthor(t *testing.T) {
 		t.Errorf("import: %v; want ErrInvalid", err)
 	}
 }
+
+// An analysis held here that cannot be decoded is left as it is and counted,
+// as the database import leaves it; the rest of the stream is imported.
+func TestJSONImportSkipsAnUnreadableAnalysisHeld(t *testing.T) {
+	ctx := context.Background()
+	dst, err := sqlite.Open(ctx, ":memory:", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dst.Close()
+	p := domain.InitializePosition()
+	id, err := dst.Positions().Save(ctx, "", &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dst.Analyses().Save(ctx, "", id, &domain.PositionAnalysis{AnalysisType: "CheckerMove",
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{{Move: "13/7"}}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dst.SQLDB().Exec(`UPDATE analysis SET data = x'00' WHERE position_id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	pos := domain.InitializePosition()
+	rec, _ := json.Marshal(positionBundle{Position: &pos, Analysis: &domain.PositionAnalysis{AnalysisType: "CheckerMove",
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{{Move: "8/5 6/5"}}}}})
+	sum, err := (JSONImporter{S: dst}).Import(ctx, "", Source{Reader: strings.NewReader(string(rec) + "\n")}, nil)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if sum.AnalysesSkipped != 1 || sum.SavedPositions != 1 {
+		t.Errorf("AnalysesSkipped %d, SavedPositions %d; want 1 and 1", sum.AnalysesSkipped, sum.SavedPositions)
+	}
+	var data []byte
+	if err := dst.SQLDB().QueryRow(`SELECT data FROM analysis WHERE position_id = ?`, id).Scan(&data); err != nil || string(data) != "\x00" {
+		t.Errorf("the unreadable analysis was rewritten: %x, %v", data, err)
+	}
+}
