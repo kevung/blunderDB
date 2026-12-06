@@ -155,6 +155,8 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Anki/DeckCardsListsTheDeck", testAnkiDeckCardsListsTheDeck},
 		{"Anki/RandomCardIgnoresSchedule", testAnkiRandomCardIgnoresSchedule},
 		{"Anki/DeckIDWindows", testAnkiDeckIDWindows},
+		{"Anki/DefaultsResolve", testAnkiDefaultsResolve},
+		{"Anki/NewPerDay", testAnkiNewPerDay},
 		{"Anki/FilteredWindowsMatchCounters", testAnkiFilteredWindowsMatchCounters},
 		{"Anki/DrawOrderInterleavesTies", testAnkiDrawOrderInterleavesTies},
 		{"Anki/DeckCRUD", testAnkiDeckCRUD},

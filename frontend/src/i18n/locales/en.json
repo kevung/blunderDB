@@ -188,7 +188,9 @@
         "boardLabels_numbers": "numbers",
         "boardLabels_letters": "ArkID letters",
         "boardLabels_both": "both",
-        "arkidOpenSheet": "Open the sheet"
+        "arkidOpenSheet": "Open the sheet",
+        "srsTitle": "Spaced repetition",
+        "srsDefaultsHint": "Defaults of every deck; a deck can override each setting."
     },
     "toolbar": {
         "importDocument": "Import a document…",
@@ -790,10 +792,7 @@
         "colActions": "Actions",
         "colCards": "Cards",
         "colDescription": "Description",
-        "colDue": "Past due",
-        "colDueTooltip": "Cards whose due date has passed, suspended or buried ones included. The Study button counts only the available cards.",
         "colName": "Name",
-        "colNew": "New",
         "colSource": "Source",
         "createNewDeckTooltip": "Create a new deck",
         "deckNamePlaceholder": "Deck name",
@@ -872,9 +871,20 @@
         "dueShort": "{n} due",
         "cardsShort": "{n} cards",
         "allDecks": "All decks",
-        "newShort": "{n} new",
         "learningShort": "{n} learning",
-        "reviewShort": "{n} in review"
+        "reviewShort": "{n} in review",
+        "colNewToday": "New",
+        "colNewTodayTooltip": "New cards served today, out of the new cards left",
+        "colLearning": "Learn",
+        "colLearningTooltip": "Cards in learning",
+        "colReview": "To review",
+        "colReviewTooltip": "Cards to review today",
+        "newTodayShort": "{today}/{left} new",
+        "limitNewPerDay": "Limit new cards per day",
+        "dayStartHour": "Day starts at (hour)",
+        "ownSetting": "Own to this deck",
+        "libraryDefault": "default: {value}",
+        "noLimit": "no limit"
     },
     "analysis": {
         "menuCopy": "Copy position and analysis",

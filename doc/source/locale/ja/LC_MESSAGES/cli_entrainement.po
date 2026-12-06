@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 10:06+0200\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -38,8 +38,8 @@ msgstr ""
 " カードなし、どのコレクションにも属さず、「見た」の印もないものです(:ref:`file_etude_transversale`\\ "
 "を参照)。各サブコマンドは\\ ``--db``\\ を受け付けます。"
 
-#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:47
-#: ../../source/cli_entrainement.rst:118
+#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:48
+#: ../../source/cli_entrainement.rst:119
 msgid "**Sous-commandes:**"
 msgstr "**サブコマンド：**"
 
@@ -67,16 +67,16 @@ msgstr "``unmark --id <id>``\\ — 印を外します。局面はキューに戻
 msgid "``status --id <id>`` — Dit si la position porte la marque."
 msgstr "``status --id <id>``\\ — 局面にマークが付いているかどうかを示します。"
 
-#: ../../source/cli_entrainement.rst:26 ../../source/cli_entrainement.rst:94
-#: ../../source/cli_entrainement.rst:168 ../../source/cli_entrainement.rst:232
+#: ../../source/cli_entrainement.rst:27 ../../source/cli_entrainement.rst:95
+#: ../../source/cli_entrainement.rst:180 ../../source/cli_entrainement.rst:246
 msgid "**Exemples:**"
 msgstr "**例：**"
 
-#: ../../source/cli_entrainement.rst:34
+#: ../../source/cli_entrainement.rst:35
 msgid "lesson — Gérer les leçons"
 msgstr "lesson — レッスンの管理"
 
-#: ../../source/cli_entrainement.rst:36
+#: ../../source/cli_entrainement.rst:37
 msgid ""
 "Gère les leçons : des suites ordonnées d'étapes qu'un coach écrit une "
 "fois pour un élève. Chaque étape a un titre, un texte et peut montrer une"
@@ -90,11 +90,11 @@ msgstr ""
 "コマンドで読みます。すべてのサブコマンドは ``--db`` を取り、``list`` と ``show`` は ``--format "
 "text``\\ (既定)または ``json`` を受け付けます。"
 
-#: ../../source/cli_entrainement.rst:49
+#: ../../source/cli_entrainement.rst:50
 msgid "``list`` — Liste des leçons : id, nom, nombre d'étapes."
 msgstr "``list`` — レッスンの一覧:id、名前、ステップ数。"
 
-#: ../../source/cli_entrainement.rst:50
+#: ../../source/cli_entrainement.rst:51
 msgid ""
 "``show --id <id>`` — Les étapes d'une leçon, dans l'ordre : id d'étape, "
 "titre, texte, collection et position montrées."
@@ -102,11 +102,11 @@ msgstr ""
 "``show --id <id>`` — レッスンのステップを順に表示します。ステップ "
 "id、タイトル、テキスト、表示されるコレクションとポジション。"
 
-#: ../../source/cli_entrainement.rst:52
+#: ../../source/cli_entrainement.rst:53
 msgid "``create --name <nom> [--description <texte>]`` — Crée une leçon vide."
 msgstr "``create --name <nom> [--description <texte>]`` — 空のレッスンを作成します。"
 
-#: ../../source/cli_entrainement.rst:53
+#: ../../source/cli_entrainement.rst:54
 msgid ""
 "``edit --id <id> [--name <nom>] [--description <texte>]`` — Renomme une "
 "leçon ou change sa description ; ce qui n'est pas donné est conservé."
@@ -114,7 +114,7 @@ msgstr ""
 "``edit --id <id> [--name <nom>] [--description <texte>]`` — "
 "レッスンの名前を変更するか、説明を変更します。指定しなかったものは保持されます。"
 
-#: ../../source/cli_entrainement.rst:55
+#: ../../source/cli_entrainement.rst:56
 msgid ""
 "``delete --id <id> --confirm`` — Supprime la leçon et ses étapes, "
 "définitivement (il n'y a pas de corbeille pour les leçons). Les "
@@ -124,7 +124,7 @@ msgstr ""
 "``delete --id <id> --confirm`` — "
 "レッスンとそのステップを完全に削除します(レッスンにはごみ箱がありません)。ステップが表示していたコレクションとポジションはデータベースに残ります。"
 
-#: ../../source/cli_entrainement.rst:58
+#: ../../source/cli_entrainement.rst:59
 msgid ""
 "``add-step --lesson <id> [--title <titre>] [--text <texte> | --text-file "
 "<fichier>] [--collection <id>] [--position <id>]`` — Ajoute une étape à "
@@ -133,7 +133,7 @@ msgstr ""
 "``add-step --lesson <id> [--title <titre>] [--text <texte> | --text-file "
 "<fichier>] [--collection <id>] [--position <id>]`` — レッスンの末尾にステップを追加します。"
 
-#: ../../source/cli_entrainement.rst:61
+#: ../../source/cli_entrainement.rst:62
 msgid ""
 "``edit-step --lesson <id> --step <id> [--title …] [--text … | --text-file"
 " …] [--collection <id>] [--position <id>]`` — Modifie une étape ; seuls "
@@ -145,11 +145,11 @@ msgstr ""
 "ステップを変更します。指定したフィールドだけが変わり、``--collection 0`` または ``--position 0`` "
 "を指定すると、ステップが表示していたものが外れます。"
 
-#: ../../source/cli_entrainement.rst:65
+#: ../../source/cli_entrainement.rst:66
 msgid "``remove-step --lesson <id> --step <id>`` — Retire une étape."
 msgstr "``remove-step --lesson <id> --step <id>`` — ステップを削除します。"
 
-#: ../../source/cli_entrainement.rst:66
+#: ../../source/cli_entrainement.rst:67
 msgid ""
 "``reorder --lesson <id> --steps <id,id,…>`` — Fixe l'ordre des étapes ; "
 "la liste donne toutes les étapes de la leçon."
@@ -157,7 +157,7 @@ msgstr ""
 "``reorder --lesson <id> --steps <id,id,…>`` — "
 "ステップの順序を設定します。リストにはレッスンのすべてのステップを指定します。"
 
-#: ../../source/cli_entrainement.rst:68
+#: ../../source/cli_entrainement.rst:69
 msgid ""
 "``export --id <id[,id…]> --out <fichier> [--analysis=false] "
 "[--comments=false] [--watermark <texte>] [--watermark-note <texte>] "
@@ -180,7 +180,7 @@ msgstr ""
 "で選びます)、``--out`` は単体の HTML "
 "ページになります。タイトル、説明、各ステップのテキストとボード、各ポジションの保存済み解析(クイズの答えのように折りたたみ)、そしてデータベースに透かしがあればフッターにその出所が入ります。ファイルにはスクリプトもネットワークアドレスも含まれません。"
 
-#: ../../source/cli_entrainement.rst:79
+#: ../../source/cli_entrainement.rst:80
 msgid ""
 "``done --step <id> [--undo]`` — Marque une étape comme faite dans cette "
 "base, ou retire la marque avec ``--undo`` : c'est la progression de celui"
@@ -189,7 +189,7 @@ msgstr ""
 "``done --step <id> [--undo]`` — このデータベースでステップを完了としてマークするか、``--undo`` "
 "でマークを外します。これはレッスンを読む人の進捗であり、どのエクスポートにも含まれません。"
 
-#: ../../source/cli_entrainement.rst:82
+#: ../../source/cli_entrainement.rst:83
 msgid ""
 "``progress --id <id> [--format text|json]`` — Montre les étapes de la "
 "leçon marquées faites, avec la date du geste."
@@ -197,7 +197,7 @@ msgstr ""
 "``progress --id <id> [--format text|json]`` — "
 "完了とマークされたレッスンのステップを、その操作の日付とともに表示します。"
 
-#: ../../source/cli_entrainement.rst:85
+#: ../../source/cli_entrainement.rst:86
 msgid ""
 "Importer un fichier qui contient une leçon crée celle-ci avec ses étapes "
 "; une leçon dont le nom existe déjà dans la base n'est pas touchée, si "
@@ -208,7 +208,7 @@ msgstr ""
 "レッスンを含むファイルをインポートすると、そのレッスンがステップごと作成されます。同じ名前のレッスンがすでにデータベースにある場合は変更されないため、同じファイルを再度インポートしても何も変わりません。レッスンを読んでも、読む側には何も記録されません。進捗を書き込むのは"
 " ``done`` だけです。"
 
-#: ../../source/cli_entrainement.rst:90
+#: ../../source/cli_entrainement.rst:91
 msgid ""
 "L'export de toute la bibliothèque (``export --type database``) emporte "
 "toutes les leçons avec ce que leurs étapes montrent ; un export partiel "
@@ -218,11 +218,11 @@ msgstr ""
 ")には、すべてのレッスンがそのステップが表示する内容とともに含まれます。部分エクスポートに含まれるのは、``lesson export`` "
 "で名前を指定したレッスンだけです。"
 
-#: ../../source/cli_entrainement.rst:108
+#: ../../source/cli_entrainement.rst:109
 msgid "anki — Paquets de répétition espacée"
 msgstr "anki — 間隔反復デッキ"
 
-#: ../../source/cli_entrainement.rst:110
+#: ../../source/cli_entrainement.rst:111
 msgid ""
 "Consulte et entretient les paquets de répétition espacée (FSRS) du "
 "panneau Anki de l'interface graphique. La révision d'une carte demande le"
@@ -233,13 +233,40 @@ msgstr ""
 "パネルが持つ間隔反復デッキ（FSRS）を確認・維持します。カードの復習にはボードが必要なため、グラフィカルインターフェース側で行います。CLI "
 "は一覧表示、計測、再同期を行います。"
 
-#: ../../source/cli_entrainement.rst:120
+#: ../../source/cli_entrainement.rst:121
 msgid ""
 "``decks [--format text|json|csv]`` — Liste des paquets : source, nombre "
-"de cartes, cartes dues, cartes nouvelles."
-msgstr "``decks [--format text|json|csv]`` — デッキのリスト：ソース、カード数、期限が来ているカード数、新規カード数。"
+"de cartes, nouvelles cartes du jour sur les nouvelles restantes, cartes "
+"en apprentissage, cartes à revoir."
+msgstr ""
+"``decks [--format text|json|csv]`` — "
+"デッキのリスト：ソース、カード数、残りの新規カードのうち当日の新規カード数、学習中のカード数、復習するカード数。"
 
-#: ../../source/cli_entrainement.rst:122
+#: ../../source/cli_entrainement.rst:124
+msgid ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — Sans ``--deck``, montre ou change les réglages par défaut "
+"de la bibliothèque ; avec ``--deck``, ceux du paquet : une valeur donnée "
+"devient propre au paquet, et ``--inherit`` (``newPerDay``, "
+"``sessionLimit``, ``dayStartHour``, ``requestRetention``, "
+"``maximumInterval``, ``enableFuzz``, séparés par des virgules) les rend à"
+" la bibliothèque. La colonne *From* dit d'où vient chaque valeur. Le "
+"daemon sert ``anki.defaults``, ``anki.saveDefaults`` et "
+"``anki.updateDeckParams``."
+msgstr ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — ``--deck`` なしでは、ライブラリの既定の設定を表示または変更します。``--deck`` "
+"を付けると、そのデッキの設定を対象にします。値を指定すると、その設定はデッキ独自のものになり、``--inherit`` "
+"(``newPerDay``, ``sessionLimit``, ``dayStartHour``, ``requestRetention``,"
+" ``maximumInterval``, ``enableFuzz``\\ をカンマ区切りで指定）\\ でライブラリの設定に戻します。\\ *From*\\"
+" 列は各値の出所を示します。デーモンは "
+"``anki.defaults``、``anki.saveDefaults``、``anki.updateDeckParams`` を提供します。"
+
+#: ../../source/cli_entrainement.rst:134
 msgid ""
 "``stats --deck <id> [--format text|json]`` — Statistiques de révision "
 "d'un paquet : total, nouvelles, en apprentissage, à revoir, dues "
@@ -248,7 +275,7 @@ msgstr ""
 "``stats --deck <id> [--format text|json]`` — "
 "デッキの復習統計：合計、新規、学習中、要復習、現在期限が来ているもの、および FSRS パラメータ。"
 
-#: ../../source/cli_entrainement.rst:125
+#: ../../source/cli_entrainement.rst:137
 msgid ""
 "``forecast [--deck <id>] [--days <n>] [--format text|json|csv]`` — Cartes"
 " arrivant à échéance par jour civil (UTC) sur les ``n`` prochains jours "
@@ -260,7 +287,7 @@ msgstr ""
 "日間（デフォルト30、最大365）について、暦日（UTC）ごとに期限を迎えるカード数。0日目には期限切れのカードがすべて含まれます。``--deck"
 " 0``\\ （デフォルト）はすべてのデッキを対象とします。"
 
-#: ../../source/cli_entrainement.rst:129
+#: ../../source/cli_entrainement.rst:141
 msgid ""
 "``sync --deck <id>`` — Ajoute une carte pour chaque position de la source"
 " du paquet qui n'en a pas encore ; les cartes existantes gardent leur "
@@ -269,7 +296,7 @@ msgstr ""
 "``sync --deck <id>`` — "
 "デッキのソースに含まれる各ポジションについて、まだカードがなければ追加します。既存のカードのスケジュールはそのまま保持されます。"
 
-#: ../../source/cli_entrainement.rst:132
+#: ../../source/cli_entrainement.rst:144
 msgid ""
 "``retention --deck <id> [--format text|json]`` — Rétention mesurée d'un "
 "paquet, comparée à la cible que son propriétaire a choisie."
@@ -277,7 +304,7 @@ msgstr ""
 "``retention --deck <id> [--format text|json]``\\ — "
 "所有者が選んだ目標と比べた、デッキの実測保持率。"
 
-#: ../../source/cli_entrainement.rst:134
+#: ../../source/cli_entrainement.rst:146
 msgid ""
 "``card --id <id> --action suspend|unsuspend|bury|remove|undo [--format "
 "text|json]`` — Agit sur une carte. *Suspendre* la met de côté sans perdre"
@@ -295,7 +322,7 @@ msgstr ""
 "はカードの最後の評価を取り消し、カードはその評価の前の状態に戻り、その状態を表示します。取り消す評価がない場合、コマンドは拒否します：「the "
 "card has no review to undo」。"
 
-#: ../../source/cli_entrainement.rst:142
+#: ../../source/cli_entrainement.rst:154
 msgid ""
 "``log [--deck <id>] [--limit <n>] [--format text|json]`` — Journal des "
 "révisions, la plus récente d'abord (``--deck 0``, le défaut, couvre tous "
@@ -308,7 +335,7 @@ msgstr ""
 "復習の記録。新しいものが先です（``--deck 0``\\ が既定で、すべてのデッキが対象。``--limit``\\ の既定は "
 "20）。記録はスケジューラーに実際に伝えられた内容であり、今日の予定とは別物です。誤って入力した評点が見える唯一の場所です。"
 
-#: ../../source/cli_entrainement.rst:147
+#: ../../source/cli_entrainement.rst:159
 msgid ""
 "``export --deck <id> | --collection <id> --out <fichier.apkg> [--format "
 "apkg] [--lang <langue>]`` — Écrit un paquet, ou une collection, en paquet"
@@ -331,7 +358,7 @@ msgstr ""
 "に取り込むと、カードは重複せずに更新されます。デーモンは同じファイルを ``POST /v1/anki.exportApkg``\\ "
 "で提供します。"
 
-#: ../../source/cli_entrainement.rst:158
+#: ../../source/cli_entrainement.rst:170
 msgid ""
 "Un paquet fondé sur une collection relit sa collection ; fondé sur une "
 "collection vivante, il rejoue sa requête sous le même plafond de 5 000 "
@@ -348,11 +375,11 @@ msgstr ""
 " "
 "は記録された識別子から再同期し、その旨を標準エラー出力に表示します。検索そのものを再実行するには、グラフィカルインターフェースでデッキを開いてください。"
 
-#: ../../source/cli_entrainement.rst:192
+#: ../../source/cli_entrainement.rst:206
 msgid "training — Le journal d'entraînement"
 msgstr "training — トレーニングジャーナル"
 
-#: ../../source/cli_entrainement.rst:194
+#: ../../source/cli_entrainement.rst:208
 msgid ""
 "Relit le journal de l'onglet Entraînement (voir "
 ":ref:`panneau_entrainement`) et fait des questions ratées de quoi "
@@ -364,17 +391,17 @@ msgstr ""
 "を参照)を読み直し、間違えた問題を復習の材料にします。ジャーナルはグラフィカルアプリケーション、またはデーモンのクライアントが "
 "``training.save`` ルート経由で書き込みます。コマンドラインは問題を出しません。"
 
-#: ../../source/cli_entrainement.rst:199
+#: ../../source/cli_entrainement.rst:213
 msgid ""
 "**training sessions** — Les séances, la plus récente d'abord, avec leur "
 "identifiant ; le PR n'existe que pour *Décision*."
 msgstr "**training sessions** — セッションを新しい順に、識別子付きで表示します。PR があるのは「判断」だけです。"
 
-#: ../../source/cli_entrainement.rst:206 ../../source/cli_entrainement.rst:221
+#: ../../source/cli_entrainement.rst:220 ../../source/cli_entrainement.rst:235
 msgid "**Options:**"
 msgstr "**オプション：**"
 
-#: ../../source/cli_entrainement.rst:208
+#: ../../source/cli_entrainement.rst:222
 msgid ""
 "``--exercise <nom>`` — Un seul exercice : ``scores``, ``pips``, "
 "``bearoff``, ``evaluation`` ou ``decision``."
@@ -382,15 +409,15 @@ msgstr ""
 "``--exercise <名前>`` — "
 "単一の演習:``scores``、``pips``、``bearoff``、``evaluation``、``decision`` のいずれか。"
 
-#: ../../source/cli_entrainement.rst:210
+#: ../../source/cli_entrainement.rst:224
 msgid "``--limit <n>`` — Nombre de séances (défaut 20 ; 0 = toutes)."
 msgstr "``--limit <n>`` — セッション数(既定 20、0 = すべて)。"
 
-#: ../../source/cli_entrainement.rst:211
+#: ../../source/cli_entrainement.rst:225
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — 出力形式。"
 
-#: ../../source/cli_entrainement.rst:213
+#: ../../source/cli_entrainement.rst:227
 msgid ""
 "**training missed** — Les positions ratées, chacune une fois, la plus "
 "récemment ratée d'abord ; une question hors délai compte comme ratée. "
@@ -399,29 +426,29 @@ msgstr ""
 "**training missed** — 間違えたポジションを、それぞれ 1 "
 "回ずつ、最近間違えたものから順に表示します。時間切れの問題は間違いとして数えます。ポジションを保持するのは「判断」の問題だけです。"
 
-#: ../../source/cli_entrainement.rst:223
+#: ../../source/cli_entrainement.rst:237
 msgid "``--exercise <nom>`` — Les séances d'un seul exercice."
 msgstr "``--exercise <名前>`` — 単一の演習のセッション。"
 
-#: ../../source/cli_entrainement.rst:224
+#: ../../source/cli_entrainement.rst:238
 msgid ""
 "``--session <id>`` — Une seule séance (un identifiant de ``training "
 "sessions``)."
 msgstr "``--session <id>`` — 単一のセッション(``training sessions`` の識別子)。"
 
-#: ../../source/cli_entrainement.rst:226
+#: ../../source/cli_entrainement.rst:240
 msgid "``--limit <n>`` — Nombre de positions (défaut 0 = toutes)."
 msgstr "``--limit <n>`` — ポジション数(既定 0 = すべて)。"
 
-#: ../../source/cli_entrainement.rst:227
+#: ../../source/cli_entrainement.rst:241
 msgid "``--deck <nom>`` — Crée un paquet Anki de ces positions."
 msgstr "``--deck <名前>`` — これらのポジションから Anki デッキを作成します。"
 
-#: ../../source/cli_entrainement.rst:228
+#: ../../source/cli_entrainement.rst:242
 msgid "``--collection <nom>`` — Crée une collection de ces positions."
 msgstr "``--collection <名前>`` — これらのポジションからコレクションを作成します。"
 
-#: ../../source/cli_entrainement.rst:229
+#: ../../source/cli_entrainement.rst:243
 msgid ""
 "``--format text|json`` — Format de sortie ; en JSON, ``PositionIDs``, et "
 "``DeckID`` ou ``CollectionID`` quand ils sont créés."

@@ -40,7 +40,7 @@ func ankiNow() string { return time.Now().UTC().Format(anki.TimeLayout) }
 func (s *AnkiStore) ankiDeckSelectCols() string {
 	return `ad.id, ad.name, COALESCE(ad.description,''),
 		ad.source_type, ad.source_id, COALESCE(ad.source_command,''),
-		ad.request_retention, ad.maximum_interval, ` + s.DB.BoolAsInt("ad.enable_fuzz") + `, ad.session_limit,
+		` + ankiSettingsCols(s.DB, "ad.") + `,
 		` + s.DB.TimestampText("ad.created_at") + `, ` + s.DB.TimestampText("ad.updated_at") + `,
 		(SELECT COUNT(*) FROM anki_card ac WHERE ac.deck_id = ad.id),
 		(SELECT COUNT(*) FROM anki_card ac WHERE ac.deck_id = ad.id AND ` + s.mustCardPredicate(domain.AnkiFilterPastDue, "ac.") + `),
@@ -84,23 +84,20 @@ func (s *AnkiStore) mustCardPredicate(f domain.AnkiCardFilter, alias string) str
 	return pred
 }
 
-func scanAnkiDeck(sc interface{ Scan(...any) error }) (domain.AnkiDeck, error) {
+// scanAnkiDeck reads a deck row and resolves its settings against the
+// library defaults def. NULL limits are "no limit" and stay nil; 0 is a limit
+// that serves nothing.
+func scanAnkiDeck(sc interface{ Scan(...any) error }, def domain.AnkiSettings) (domain.AnkiDeck, error) {
 	var d domain.AnkiDeck
-	var enableFuzz int
-	// NULL is "no limit" and stays nil; 0 is a limit that serves nothing.
-	var sessionLimit *int64
-	if err := sc.Scan(&d.ID, &d.Name, &d.Description,
-		&d.SourceType, &d.SourceID, &d.SourceCommand,
-		&d.RequestRetention, &d.MaximumInterval, &enableFuzz, &sessionLimit,
-		&d.CreatedAt, &d.UpdatedAt,
-		&d.CardCount, &d.DueCount, &d.NewCount); err != nil {
+	var a ankiSettingsScan
+	targets := append([]any{&d.ID, &d.Name, &d.Description, &d.SourceType, &d.SourceID, &d.SourceCommand}, a.targets()...)
+	targets = append(targets, &d.CreatedAt, &d.UpdatedAt, &d.CardCount, &d.DueCount, &d.NewCount)
+	if err := sc.Scan(targets...); err != nil {
 		return domain.AnkiDeck{}, err
 	}
-	d.EnableFuzz = enableFuzz != 0
-	if sessionLimit != nil {
-		v := int(*sessionLimit)
-		d.SessionLimit = &v
-	}
+	stored := a.settings()
+	d.Own = stored.Own
+	d.ApplySettings(stored.Resolve(def))
 	return d, nil
 }
 
@@ -122,29 +119,57 @@ func (s *AnkiStore) CreateDeck(ctx context.Context, scope string, name, descript
 // ListDecks streams every deck with its card counters, oldest first.
 func (s *AnkiStore) ListDecks(ctx context.Context, scope string) iter.Seq2[*domain.AnkiDeck, error] {
 	return func(yield func(*domain.AnkiDeck, error) bool) {
-		tenant, targs := s.DB.TenantFilter("ad", scope)
-		rows, err := s.DB.Query(ctx,
-			`SELECT `+s.ankiDeckSelectCols()+` FROM anki_deck ad WHERE `+tenant+` ORDER BY ad.id ASC`,
-			append([]any{ankiNow()}, targs...)...)
+		decks, err := s.listDecks(ctx, scope)
 		if err != nil {
 			yield(nil, errf(s.DB, "list anki decks", err))
 			return
 		}
-		defer rows.Close()
-		for rows.Next() {
-			d, err := scanAnkiDeck(rows)
-			if err != nil {
-				yield(nil, errf(s.DB, "list anki decks", err))
+		for i := range decks {
+			if !yield(&decks[i], nil) {
 				return
 			}
-			if !yield(&d, nil) {
-				return
-			}
-		}
-		if err := rows.Err(); err != nil {
-			yield(nil, errf(s.DB, "list anki decks", err))
 		}
 	}
+}
+
+// listDecks reads every deck, then its queue counters. The rows are closed
+// before the counters are read: a store pinned to one connection (SQLite
+// :memory:) cannot run a query while another holds it.
+func (s *AnkiStore) listDecks(ctx context.Context, scope string) ([]domain.AnkiDeck, error) {
+	def, err := ankiDefaults(ctx, s.DB, scope)
+	if err != nil {
+		return nil, err
+	}
+	tenant, targs := s.DB.TenantFilter("ad", scope)
+	rows, err := s.DB.Query(ctx,
+		`SELECT `+s.ankiDeckSelectCols()+` FROM anki_deck ad WHERE `+tenant+` ORDER BY ad.id ASC`,
+		append([]any{ankiNow()}, targs...)...)
+	if err != nil {
+		return nil, err
+	}
+	var decks []domain.AnkiDeck
+	for rows.Next() {
+		d, err := scanAnkiDeck(rows, def)
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		decks = append(decks, d)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+	for i := range decks {
+		st, err := s.DeckStats(ctx, scope, decks[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		decks[i].NewAvailable, decks[i].NewToday = st.NewCount, st.NewToday
+		decks[i].LearningCount, decks[i].ReviewCount = st.LearningCount, st.ReviewCount
+	}
+	return decks, nil
 }
 
 // UpdateDeck changes a deck's name and description.
@@ -159,17 +184,16 @@ func (s *AnkiStore) UpdateDeck(ctx context.Context, scope string, id int64, name
 	return nil
 }
 
-// UpdateDeckParams changes a deck's FSRS scheduling parameters.
-func (s *AnkiStore) UpdateDeckParams(ctx context.Context, scope string, id int64, requestRetention, maximumInterval float64, enableFuzz bool, sessionLimit *int) error {
-	tenant, targs := s.DB.TenantFilter("", scope)
-	var limit any
-	if sessionLimit != nil {
-		limit = *sessionLimit
+// UpdateDeckParams changes a deck's scheduling settings and the names it owns.
+func (s *AnkiStore) UpdateDeckParams(ctx context.Context, scope string, id int64, settings domain.AnkiDeckSettings) error {
+	if err := settings.Validate(); err != nil {
+		return errf(s.DB, fmt.Sprintf("update anki deck %d params", id), fmt.Errorf("%w: %w", storage.ErrInvalid, err))
 	}
+	tenant, targs := s.DB.TenantFilter("", scope)
+	args := append(ankiSettingsArgs(s.DB, settings), ankiNow(), id)
 	if _, err := s.DB.Exec(ctx,
-		`UPDATE anki_deck SET request_retention = ?, maximum_interval = ?, enable_fuzz = ?,
-		 session_limit = ?, updated_at = `+s.DB.TimestampArg()+` WHERE id = ? AND `+tenant,
-		append([]any{requestRetention, maximumInterval, s.DB.BoolArg(enableFuzz), limit, ankiNow(), id}, targs...)...); err != nil {
+		`UPDATE anki_deck SET `+ankiSettingsAssign+`, updated_at = `+s.DB.TimestampArg()+` WHERE id = ? AND `+tenant,
+		append(args, targs...)...); err != nil {
 		return errf(s.DB, fmt.Sprintf("update anki deck %d params", id), err)
 	}
 	return nil
@@ -490,6 +514,21 @@ func (s *AnkiStore) DeckStats(ctx context.Context, scope string, deckID int64) (
 	if err != nil {
 		return nil, errf(s.DB, fmt.Sprintf("anki deck %d stats", deckID), err)
 	}
+	settings, err := deckSettingsInForce(ctx, s.DB, scope, deckID)
+	if errors.Is(err, storage.ErrNotFound) {
+		return &st, nil
+	}
+	if err != nil {
+		return nil, errf(s.DB, fmt.Sprintf("anki deck %d stats", deckID), err)
+	}
+	quota, err := newQuota(ctx, s.DB, scope, deckID, settings)
+	if err != nil {
+		return nil, errf(s.DB, fmt.Sprintf("anki deck %d stats", deckID), err)
+	}
+	st.NewToday = st.NewCount
+	if quota >= 0 {
+		st.NewToday = min(st.NewCount, quota)
+	}
 	return &st, nil
 }
 
@@ -550,11 +589,26 @@ func (s *AnkiStore) ankiAvailable() string {
 // synced deck's cards share one due timestamp, and insertion order would serve
 // a game's moves in sequence (blocking) instead of interleaved. RANDOM() is
 // the same function as PostgreSQL's random().
+//
+// A new card is served only while the day's quota lasts (ADR-0123); learning
+// and review cards are never held back.
 func (s *AnkiStore) nextDueCard(ctx context.Context, scope string, deckID int64) (domain.AnkiCard, error) {
+	settings, err := deckSettingsInForce(ctx, s.DB, scope, deckID)
+	if err != nil {
+		return domain.AnkiCard{}, err
+	}
+	quota, err := newQuota(ctx, s.DB, scope, deckID, settings)
+	if err != nil {
+		return domain.AnkiCard{}, err
+	}
+	noNew := ""
+	if quota == 0 {
+		noNew = ` AND state <> 0`
+	}
 	tenant, targs := s.DB.TenantFilter("", scope)
 	now := ankiNow()
 	query := `SELECT ` + s.ankiCardCols() + ` FROM anki_card
-		WHERE deck_id = ? AND due <= ` + s.DB.TimestampArg() + ` AND ` + s.ankiAvailable() + ` AND ` + tenant + `
+		WHERE deck_id = ? AND due <= ` + s.DB.TimestampArg() + ` AND ` + s.ankiAvailable() + noNew + ` AND ` + tenant + `
 		ORDER BY
 			CASE WHEN state = 1 OR state = 3 THEN 0
 			     WHEN state = 2 THEN 1
@@ -657,21 +711,12 @@ func (s *AnkiStore) ReviewCard(ctx context.Context, scope string, cardID int64, 
 		}
 		deckID = card.DeckID
 
-		var (
-			params     anki.Params
-			enableFuzz int
-		)
-		dtenant, dtargs := tx.TenantFilter("", scope)
-		err = tx.QueryRow(ctx,
-			`SELECT request_retention, maximum_interval, `+tx.BoolAsInt("enable_fuzz")+` FROM anki_deck WHERE id = ? AND `+dtenant,
-			append([]any{card.DeckID}, dtargs...)...).Scan(&params.RequestRetention, &params.MaximumInterval, &enableFuzz)
-		if errors.Is(err, ErrNoRows) {
-			return fmt.Errorf("deck: %w", storage.ErrNotFound)
-		}
+		inForce, err := deckSettingsInForce(ctx, tx, scope, card.DeckID)
 		if err != nil {
 			return err
 		}
-		params.EnableFuzz = enableFuzz != 0
+		params := anki.Params{RequestRetention: inForce.RequestRetention,
+			MaximumInterval: inForce.MaximumInterval, EnableFuzz: inForce.EnableFuzz}
 
 		next, log, err := anki.ScheduleNext(card, params, rating, time.Now())
 		if errors.Is(err, anki.ErrInvalidRating) {

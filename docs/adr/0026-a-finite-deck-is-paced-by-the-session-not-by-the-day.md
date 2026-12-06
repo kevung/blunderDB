@@ -1,6 +1,7 @@
 # A finite deck is paced by the session, not by the day
 
-Status: accepted.
+Status: accepted; rules 1 and 2, and the rejections of a new-cards-per-day cap and of global
+defaults, superseded by ADR-0123.
 See also: ADR-0025
 
 ## Context

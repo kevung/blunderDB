@@ -108,7 +108,7 @@ func MergeDecks(ctx context.Context, tx storage.Stores, scope string, src []Sour
 				return created, fmt.Errorf("ingest: fill deck %q: %w", d.Name, err)
 			}
 		}
-		if err := tx.Anki().UpdateDeckParams(ctx, scope, id, d.RequestRetention, d.MaximumInterval, d.EnableFuzz, d.SessionLimit); err != nil {
+		if err := tx.Anki().UpdateDeckParams(ctx, scope, id, d.Settings()); err != nil {
 			return created, fmt.Errorf("ingest: deck %q parameters: %w", d.Name, err)
 		}
 		created++

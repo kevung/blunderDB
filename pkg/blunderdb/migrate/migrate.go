@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -280,6 +281,18 @@ func (m *mover) copyLibrarySettings() error {
 	if settings != storage.DefaultLibrarySettings() {
 		if err := m.dst.LibrarySettings().Save(m.ctx, m.scope, settings); err != nil {
 			return fmt.Errorf("write library settings: %w", err)
+		}
+	}
+	// The spaced-repetition defaults (ADR-0123) are what every deck that does
+	// not own a setting schedules with: left behind, the decks would change
+	// pace on the way.
+	anki, err := m.src.Anki().AnkiDefaults(m.ctx, "")
+	if err != nil {
+		return fmt.Errorf("read anki defaults: %w", err)
+	}
+	if !reflect.DeepEqual(anki, domain.DefaultAnkiSettings()) {
+		if err := m.dst.Anki().SaveAnkiDefaults(m.ctx, m.scope, anki); err != nil {
+			return fmt.Errorf("write anki defaults: %w", err)
 		}
 	}
 	pile, err := m.src.LibrarySettings().PileCollection(m.ctx, "")

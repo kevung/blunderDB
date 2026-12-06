@@ -188,7 +188,9 @@
         "boardLabels_numbers": "números",
         "boardLabels_letters": "letras ArkID",
         "boardLabels_both": "ambos",
-        "arkidOpenSheet": "Abrir la ficha"
+        "arkidOpenSheet": "Abrir la ficha",
+        "srsTitle": "Repaso espaciado",
+        "srsDefaultsHint": "Valores por defecto de todos los mazos; un mazo puede sobrescribir cada ajuste."
     },
     "toolbar": {
         "importDocument": "Importar un documento…",
@@ -790,10 +792,7 @@
         "colActions": "Acciones",
         "colCards": "Tarjetas",
         "colDescription": "Descripción",
-        "colDue": "Vencidas",
-        "colDueTooltip": "Tarjetas cuya fecha de vencimiento ha pasado, incluidas las suspendidas o enterradas. El botón Estudiar solo cuenta las tarjetas disponibles.",
         "colName": "Nombre",
-        "colNew": "Nuevas",
         "colSource": "Origen",
         "createNewDeckTooltip": "Crear un nuevo mazo",
         "deckNamePlaceholder": "Nombre del mazo",
@@ -872,9 +871,20 @@
         "dueShort": "{n} pendientes",
         "cardsShort": "{n} tarjetas",
         "allDecks": "Todos los mazos",
-        "newShort": "{n} nuevas",
         "learningShort": "{n} aprendiendo",
-        "reviewShort": "{n} en repaso"
+        "reviewShort": "{n} en repaso",
+        "colNewToday": "Nuevas",
+        "colNewTodayTooltip": "Cartas nuevas servidas hoy, sobre las nuevas restantes",
+        "colLearning": "Aprend.",
+        "colLearningTooltip": "Cartas en aprendizaje",
+        "colReview": "A repasar",
+        "colReviewTooltip": "Cartas a repasar hoy",
+        "newTodayShort": "{today}/{left} nuevas",
+        "limitNewPerDay": "Limitar las cartas nuevas por día",
+        "dayStartHour": "Inicio del día (hora)",
+        "ownSetting": "Propio de este mazo",
+        "libraryDefault": "por defecto: {value}",
+        "noLimit": "sin límite"
     },
     "analysis": {
         "menuCopy": "Copiar la posición y el análisis",

@@ -597,6 +597,9 @@ blunderDB. Elle est organisée en treize onglets :
   décrit ci-dessous ;
 * **Corpus** — les doublons à l'import, les alias de joueurs et d'événements
   et la recherche des doublons probables (voir l'import de matchs) ;
+* **Révision espacée** — les réglages par défaut des paquets Anki (nouvelles
+  cartes par jour, cartes par séance, début de journée, rétention, intervalle
+  maximal, flou), qu'un paquet peut remplacer réglage par réglage ;
 * **Bearoff** — les tables de sortie utilisées par le panneau Eval ;
 * **gammonNet** — les réglages de l'évaluateur embarqué, décrits ci-dessous ;
 * **Dossier surveillé** — l'import automatique des matchs qui arrivent dans un

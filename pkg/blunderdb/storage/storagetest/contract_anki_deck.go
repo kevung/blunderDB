@@ -29,7 +29,7 @@ func testAnkiDeckCRUD(t *testing.T, s storage.Storage) {
 	if err := s.Anki().UpdateDeck(ctx, "", id, "Backgames", "edited"); err != nil {
 		t.Fatalf("UpdateDeck: %v", err)
 	}
-	if err := s.Anki().UpdateDeckParams(ctx, "", id, 0.85, 180, false, nil); err != nil {
+	if err := s.Anki().UpdateDeckParams(ctx, "", id, ownedParams(0.85, 180, false, nil)); err != nil {
 		t.Fatalf("UpdateDeckParams: %v", err)
 	}
 
@@ -58,7 +58,7 @@ func testAnkiDeckCRUD(t *testing.T, s storage.Storage) {
 	// limit that serves nothing". A schema or scan that collapses them makes
 	// the second unreachable.
 	zero := 0
-	if err := s.Anki().UpdateDeckParams(ctx, "", id, 0.85, 180, false, &zero); err != nil {
+	if err := s.Anki().UpdateDeckParams(ctx, "", id, ownedParams(0.85, 180, false, &zero)); err != nil {
 		t.Fatalf("UpdateDeckParams (zero limit): %v", err)
 	}
 	for d, err := range s.Anki().ListDecks(ctx, "") {
@@ -73,10 +73,10 @@ func testAnkiDeckCRUD(t *testing.T, s storage.Storage) {
 		}
 	}
 	twenty := 20
-	if err := s.Anki().UpdateDeckParams(ctx, "", id, 0.85, 180, false, &twenty); err != nil {
+	if err := s.Anki().UpdateDeckParams(ctx, "", id, ownedParams(0.85, 180, false, &twenty)); err != nil {
 		t.Fatalf("UpdateDeckParams (20): %v", err)
 	}
-	if err := s.Anki().UpdateDeckParams(ctx, "", id, 0.85, 180, false, nil); err != nil {
+	if err := s.Anki().UpdateDeckParams(ctx, "", id, ownedParams(0.85, 180, false, nil)); err != nil {
 		t.Fatalf("UpdateDeckParams (back to no limit): %v", err)
 	}
 	for d, err := range s.Anki().ListDecks(ctx, "") {
@@ -461,4 +461,13 @@ func testAnkiReviewLog(t *testing.T, s storage.Storage) {
 	if n != 2 {
 		t.Errorf("ReviewLog all decks: got %d rows, want 2", n)
 	}
+}
+
+// ownedParams is a deck that owns its retention, interval, fuzz and session
+// limit, the four settings a deck carried before the library defaults.
+func ownedParams(retention, interval float64, fuzz bool, limit *int) domain.AnkiDeckSettings {
+	def := domain.DefaultAnkiSettings()
+	def.RequestRetention, def.MaximumInterval, def.EnableFuzz, def.SessionLimit = retention, interval, fuzz, limit
+	return domain.AnkiDeckSettings{AnkiSettings: def, Own: []string{domain.AnkiSettingRequestRetention,
+		domain.AnkiSettingMaximumInterval, domain.AnkiSettingEnableFuzz, domain.AnkiSettingSessionLimit}}
 }

@@ -188,7 +188,9 @@
         "boardLabels_numbers": "номера",
         "boardLabels_letters": "буквы ArkID",
         "boardLabels_both": "оба",
-        "arkidOpenSheet": "Открыть справку"
+        "arkidOpenSheet": "Открыть справку",
+        "srsTitle": "Интервальное повторение",
+        "srsDefaultsHint": "Значения по умолчанию для всех колод; колода может переопределить каждую настройку."
     },
     "toolbar": {
         "importDocument": "Импортировать документ…",
@@ -790,10 +792,7 @@
         "colActions": "Действия",
         "colCards": "Карточки",
         "colDescription": "Описание",
-        "colDue": "Просроченные",
-        "colDueTooltip": "Карточки, срок которых прошёл, включая приостановленные и отложенные. Кнопка «Учить» считает только доступные карточки.",
         "colName": "Имя",
-        "colNew": "Новые",
         "colSource": "Источник",
         "createNewDeckTooltip": "Создать новую колоду",
         "deckNamePlaceholder": "Название колоды",
@@ -872,9 +871,20 @@
         "dueShort": "{n} к повторению",
         "cardsShort": "{n} карточек",
         "allDecks": "Все колоды",
-        "newShort": "{n} новых",
         "learningShort": "{n} изучаются",
-        "reviewShort": "{n} на повторении"
+        "reviewShort": "{n} на повторении",
+        "colNewToday": "Новые",
+        "colNewTodayTooltip": "Новые карточки на сегодня из оставшихся новых",
+        "colLearning": "Изуч.",
+        "colLearningTooltip": "Карточки в изучении",
+        "colReview": "Повторить",
+        "colReviewTooltip": "Карточки к повторению сегодня",
+        "newTodayShort": "{today}/{left} новых",
+        "limitNewPerDay": "Ограничить новые карточки в день",
+        "dayStartHour": "Начало дня (час)",
+        "ownSetting": "Своё для этой колоды",
+        "libraryDefault": "по умолчанию: {value}",
+        "noLimit": "без ограничения"
     },
     "analysis": {
         "menuCopy": "Копировать позицию и анализ",

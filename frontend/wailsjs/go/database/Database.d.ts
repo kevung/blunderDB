@@ -355,6 +355,8 @@ export function GetAnkiDeckRetention(arg1:number):Promise<domain.AnkiRetention>;
 
 export function GetAnkiDeckStats(arg1:number):Promise<domain.AnkiDeckStats>;
 
+export function GetAnkiDefaults():Promise<domain.AnkiSettings>;
+
 export function GetAnkiForecast(arg1:number,arg2:number):Promise<Array<domain.AnkiForecastDay>>;
 
 export function GetAnkiReviewLog(arg1:number,arg2:number):Promise<Array<domain.AnkiReviewLog>>;
@@ -795,6 +797,8 @@ export function RunRolloutPlan(arg1:context.Context,arg2:database.RolloutPlan,ar
 
 export function SaveAnalysis(arg1:number,arg2:domain.PositionAnalysis):Promise<void>;
 
+export function SaveAnkiDefaults(arg1:domain.AnkiSettings):Promise<void>;
+
 export function SaveCommand(arg1:string):Promise<void>;
 
 export function SaveComment(arg1:number,arg2:string):Promise<void>;
@@ -993,7 +997,7 @@ export function UndoAnkiReview(arg1:number):Promise<domain.AnkiReviewCard>;
 
 export function UpdateAnkiDeck(arg1:number,arg2:string,arg3:string):Promise<void>;
 
-export function UpdateAnkiDeckParams(arg1:number,arg2:number,arg3:number,arg4:boolean,arg5:any):Promise<void>;
+export function UpdateAnkiDeckParams(arg1:number,arg2:domain.AnkiDeckSettings):Promise<void>;
 
 export function UpdateCollection(arg1:number,arg2:string,arg3:string):Promise<void>;
 

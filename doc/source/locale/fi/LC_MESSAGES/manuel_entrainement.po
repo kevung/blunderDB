@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:30+0100\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -166,31 +166,35 @@ msgstr ""
 
 #: ../../source/manuel_entrainement.rst:68
 msgid ""
-"Deux comptes portent des noms distincts : la colonne **Échues** de la "
-"liste compte toutes les cartes dont l'échéance est passée, y compris les "
-"cartes suspendues ou enterrées ; le compte *dues* de l'en-tête ne retient"
-" que celles qui sont disponibles maintenant, et peut donc être plus "
-"petit."
+"La liste des paquets montre trois comptes, comme Anki : **Nouvelles** "
+"donne les nouvelles cartes que la journée servira encore, sur les "
+"nouvelles cartes restantes (« 12/288 ») ; **Appr.** compte les cartes en "
+"apprentissage ; **À revoir** compte les cartes déjà apprises dont "
+"l'échéance est arrivée. Le compte *dues* de l'en-tête ne retient que les "
+"cartes disponibles maintenant."
 msgstr ""
-"Kahdella luvulla on eri nimet: luettelon sarake **Erääntyneet** laskee "
-"kaikki kortit, joiden eräpäivä on mennyt, myös keskeytetyt ja haudatut; "
-"otsikon *erääntyvät*-luku laskee vain tällä hetkellä käytettävissä olevat"
-" kortit ja voi siksi olla pienempi."
+"Pakkaluettelo näyttää kolme lukua kuten Anki: **Uudet** kertoo uudet "
+"kortit, joita päivä vielä tarjoaa, jäljellä olevista uusista korteista "
+"(”12/288”); **Opittavat** laskee opeteltavana olevat kortit; "
+"**Kerrattavat** laskee jo opitut kortit, joiden eräpäivä on tullut. "
+"Otsikon *erääntyvät*-luku sisältää vain tällä hetkellä saatavilla olevat "
+"kortit."
 
-#: ../../source/manuel_entrainement.rst:73
+#: ../../source/manuel_entrainement.rst:74
 msgid ""
 "Les comptes d'Anki sont des liens : un clic sur les cartes dues, "
 "nouvelles, en cours ou en révision de la bande, ou sur une valeur des "
-"colonnes **Cartes**, **Nouvelles** et **Échues** de la liste, charge les "
-"positions correspondantes. De même, dans un tournoi ouvert, le nombre de "
-"positions ouvre exactement ces positions."
+"colonnes **Cartes**, **Nouvelles**, **Appr.** et **À revoir** de la "
+"liste, charge les positions correspondantes. De même, dans un tournoi "
+"ouvert, le nombre de positions ouvre exactement ces positions."
 msgstr ""
-"Anki-luvut ovat linkkejä: napsautus palkin erääntyviin, uusiin, "
-"opeteltaviin tai kerrattaviin kortteihin tai luettelon sarakkeiden "
-"**Kortit**, **Uudet** ja **Erääntyneet** arvoon lataa vastaavat asemat. "
-"Samoin avoimessa turnauksessa asemien määrä avaa täsmälleen nuo asemat."
+"Ankin luvut ovat linkkejä: napsautus kaistan erääntyviin, uusiin, "
+"käynnissä oleviin tai kerrattaviin kortteihin tai luettelon sarakkeiden "
+"**Kortit**, **Uudet**, **Opittavat** ja **Kerrattavat** arvoon lataa "
+"vastaavat asemat. Samoin avoimessa turnauksessa asemien määrä avaa "
+"täsmälleen nämä asemat."
 
-#: ../../source/manuel_entrainement.rst:79
+#: ../../source/manuel_entrainement.rst:81
 msgid ""
 "**Les décisions de videau font deux cartes, enchaînées.** Une décision de"
 " videau est deux questions — « double ? », puis « prend ? » — et "
@@ -205,7 +209,7 @@ msgstr ""
 "puolikkaan, saa toisenkin: päätös täydennetään, ei laajenneta. Ja kun "
 "molemmat ovat vuorossa, toinen tulee **heti** ensimmäisen jälkeen."
 
-#: ../../source/manuel_entrainement.rst:86
+#: ../../source/manuel_entrainement.rst:88
 msgid ""
 "Chacune garde sa propre note et son propre calendrier : ce ne sont pas "
 "deux temps d'une même carte, ce sont deux cartes. L'enchaînement n'avance"
@@ -219,7 +223,7 @@ msgstr ""
 " syntyvät yhdessä, ne erääntyvät yhdessä ensimmäisellä kerralla, ja juuri"
 " siinä siitä on hyötyä."
 
-#: ../../source/manuel_entrainement.rst:91
+#: ../../source/manuel_entrainement.rst:93
 msgid ""
 "**Afficher la réponse :** La carte pose une question — quel coup jouer, "
 "quelle action de videau, ou quels nombres porte un score. Réfléchissez, "
@@ -239,7 +243,7 @@ msgstr ""
 "paikoillaan ja ulottuvilla. Listan siirron napsauttaminen näyttää sen "
 "laudalla."
 
-#: ../../source/manuel_entrainement.rst:101
+#: ../../source/manuel_entrainement.rst:103
 msgid ""
 "Rien ne vous oblige à dévoiler la réponse pour évaluer : si vous êtes sûr"
 " de vous, les touches *1* à *4* restent actives. La réponse se remasque à"
@@ -253,7 +257,7 @@ msgstr ""
 "— käy katsomassa Eval-paneelia tai aseman kommenttia, vastaus odottaa "
 "palatessasi."
 
-#: ../../source/manuel_entrainement.rst:106
+#: ../../source/manuel_entrainement.rst:108
 msgid ""
 "Une position dépourvue d'analyse enregistrée l'indique directement, sans "
 "zone masquée."
@@ -261,7 +265,7 @@ msgstr ""
 "Asema, jolla ei ole tallennettua analyysiä, ilmoittaa sen suoraan ilman "
 "peitettyä aluetta."
 
-#: ../../source/manuel_entrainement.rst:109
+#: ../../source/manuel_entrainement.rst:111
 msgid ""
 "**Répondre au damier.** Par défaut, vous vous notez vous-même. Dans les "
 "Paramètres d'un paquet de positions, cochez *Répondre au damier* : pour "
@@ -294,7 +298,7 @@ msgstr ""
 " Kuutiokortit, tuloskortit ja tulostaulukkopakat pysyvät itsearvioituina."
 " Vastauksen paljastaminen pelaamatta luovuttaa siirron."
 
-#: ../../source/manuel_entrainement.rst:123
+#: ../../source/manuel_entrainement.rst:125
 msgid ""
 "**Limiter la séance.** Par défaut, une séance de révision va jusqu'au "
 "bout des cartes dues. Vous pouvez la borner à un nombre de cartes, par "
@@ -314,7 +318,7 @@ msgstr ""
 "harjoittelu on olemassa: se tarjoaa muita asemia muuttamatta aikataulusta"
 " mitään."
 
-#: ../../source/manuel_entrainement.rst:131
+#: ../../source/manuel_entrainement.rst:133
 msgid ""
 "Une limite de **0** ne sert aucune carte : c'est un état à part entière, "
 "utile pour geler un paquet le temps de préparer un tournoi, et ce n'est "
@@ -325,21 +329,56 @@ msgstr ""
 " jäädyttämiseen turnaukseen valmistautumisen ajaksi, eikä se ole sama "
 "asia kuin ”ei rajaa”. *Opiskele*-painike on tällöin pois käytöstä."
 
-#: ../../source/manuel_entrainement.rst:135
+#: ../../source/manuel_entrainement.rst:137
 msgid ""
-"La limite porte sur la **séance**, pas sur la journée. Un paquet "
-"blunderDB est bâti sur une collection ou une recherche : c'est un corpus "
-"fini, introduit en quelques séances, dont le volume quotidien est déjà "
-"borné par sa taille. Un plafond par jour n'y mordrait jamais, ou bien "
-"créerait un retard sur un paquet qui tenait en une séance."
+"**Nouvelles cartes par jour.** Un paquet introduit au plus **50** "
+"nouvelles cartes par jour : un paquet de 300 positions ne les sert pas "
+"toutes le premier soir. Une carte est introduite par sa première note ; "
+"annuler cette note la rend au quota du jour. Les cartes en apprentissage "
+"et à revoir ne sont jamais plafonnées : une carte due n'est pas cachée. "
+"Le jour commence à **4 h**, heure locale de la machine (celle du démon "
+"pour une base servie par ``serve``) : une révision faite à 2 h compte "
+"pour la veille. Les deux bornes se cumulent : la limite de séance et le "
+"quota du jour, la plus étroite arrête la séance."
 msgstr ""
-"Raja koskee **istuntoa**, ei päivää. blunderDB-pakka rakentuu kokoelman "
-"tai haun varaan: se on äärellinen aineisto, joka esitellään muutamassa "
-"istunnossa ja jonka päivittäistä määrää sen koko jo rajaa. Päiväkatto ei "
-"puraisi koskaan, tai sitten se loisi ruuhkan pakalle, joka mahtui yhteen "
-"istuntoon."
+"**Uudet kortit päivässä.** Pakka ottaa käyttöön enintään **50** uutta "
+"korttia päivässä: 300 aseman pakka ei tarjoa niitä kaikkia ensimmäisenä "
+"iltana. Kortti otetaan käyttöön sen ensimmäisellä arvioinnilla; "
+"arvioinnin peruminen palauttaa kortin päivän kiintiöön. Opittavia ja "
+"kerrattavia kortteja ei koskaan rajata: erääntynyttä korttia ei "
+"piiloteta. Päivä alkaa kello **4**, koneen paikallista aikaa "
+"(``serve``-komennolla tarjottavassa tietokannassa daemonin aikaa): kello "
+"2 tehty kertaus lasketaan edelliselle päivälle. Molemmat rajat ovat "
+"voimassa yhtä aikaa: istuntoraja ja päivän kiintiö, kapeampi päättää "
+"istunnon."
 
-#: ../../source/manuel_entrainement.rst:141
+#: ../../source/manuel_entrainement.rst:146
+msgid ""
+"**Réglages de la bibliothèque, réglages du paquet.** Six réglages ont une"
+" valeur par défaut, commune à tous les paquets de la base : nouvelles "
+"cartes par jour, cartes par séance, début de journée, rétention cible, "
+"intervalle maximal et flou. Ils se règlent dans la configuration, onglet "
+"*Révision espacée*. Dans les Paramètres d'un paquet, chaque réglage porte"
+" une case *Propre à ce paquet* : décochée, le paquet suit le défaut, "
+"affiché et verrouillé, et un changement du défaut le change ; cochée, la "
+"valeur du paquet l'emporte. Un paquet créé avant ces réglages garde son "
+"rythme : sa rétention, son intervalle maximal, son flou et sa limite de "
+"séance deviennent des réglages propres là où ils différaient du défaut. "
+"En ligne de commande : ``blunderdb anki settings`` (voir :doc:`cli`)."
+msgstr ""
+"**Kirjaston asetukset, pakan asetukset.** Kuudella asetuksella on "
+"oletusarvo, joka on yhteinen tietokannan kaikille pakoille: uudet kortit "
+"päivässä, kortit istunnossa, päivän alku, tavoitepysyvyys, enimmäisväli "
+"ja satunnaisuus. Ne asetetaan määrityksissä, *Jaksotettu kertaus* "
+"-välilehdellä. Pakan Asetuksissa jokaisella asetuksella on valintaruutu "
+"*Tämän pakan oma*: ilman valintaa pakka seuraa oletusta, joka näytetään "
+"lukittuna, ja oletuksen muutos muuttaa myös pakkaa; valittuna pakan arvo "
+"on voimassa. Ennen näitä asetuksia luotu pakka säilyttää rytminsä: sen "
+"pysyvyys, enimmäisväli, satunnaisuus ja istuntoraja muuttuvat omiksi "
+"asetuksiksi niissä kohdin, joissa ne poikkesivat oletuksesta. "
+"Komentorivillä: ``blunderdb anki settings`` (ks. :doc:`cli`)."
+
+#: ../../source/manuel_entrainement.rst:157
 msgid ""
 "**Entraînement libre (cram) :** Le bouton *Bachoter*, à côté de "
 "*Étudier*, lance une session d'entraînement libre : des positions "
@@ -360,7 +399,7 @@ msgstr ""
 "*Seuraava*-painike (näppäimet *1*–*4*) selaa asemia. *Esc* palaa "
 "luetteloon tallentamatta keskeytettyä sessiota."
 
-#: ../../source/manuel_entrainement.rst:150
+#: ../../source/manuel_entrainement.rst:166
 msgid ""
 "**Écarter une carte, sans la noter.** Pendant une révision, un clic droit"
 " sur l'en-tête de la carte ouvre trois gestes qui la sortent de la séance"
@@ -370,7 +409,7 @@ msgstr ""
 "otsikon oikea napsautus tarjoaa kolme elettä, jotka poistavat sen "
 "istunnosta kertomatta ajoittajalle mitään:"
 
-#: ../../source/manuel_entrainement.rst:154
+#: ../../source/manuel_entrainement.rst:170
 msgid ""
 "**Suspendre** — la carte garde son échéancier et ne remonte plus jamais "
 "tant qu'elle est suspendue. C'est la manière de mettre de côté une carte "
@@ -380,7 +419,7 @@ msgstr ""
 "kauan kuin se on keskeytettynä. Näin siirretään syrjään väärä tai vielä "
 "hyödytön kortti menettämättä siihen liittyvää historiaa."
 
-#: ../../source/manuel_entrainement.rst:158
+#: ../../source/manuel_entrainement.rst:174
 msgid ""
 "**Enterrer** — la carte disparaît jusqu'au lendemain. Contrairement à la "
 "suspension, cela ne dit rien de sa valeur : c'est pour celle que l'on "
@@ -391,7 +430,7 @@ msgstr ""
 "keskeytys, tämä ei sano mitään sen arvosta: se on sille, jonka on juuri "
 "nähnyt muualla tai jota ei halua kohdata kahdesti samana iltana."
 
-#: ../../source/manuel_entrainement.rst:162
+#: ../../source/manuel_entrainement.rst:178
 msgid ""
 "**Retirer** — la carte quitte le paquet, après confirmation. La position,"
 " elle, reste dans la base : un paquet est une liste d'étude sur la "
@@ -400,7 +439,7 @@ msgstr ""
 "**Poista** — kortti lähtee pakasta vahvistuksen jälkeen. Asema itse jää "
 "tietokantaan: pakka on opiskelulista kirjaston yli, ei koskaan sen kopio."
 
-#: ../../source/manuel_entrainement.rst:166
+#: ../../source/manuel_entrainement.rst:182
 msgid ""
 "Aucun de ces trois gestes n'enregistre de note : une carte écartée n'est "
 "pas une carte répondue, et elle ne compte pas dans le décompte de la "
@@ -409,7 +448,7 @@ msgstr ""
 "Mikään näistä kolmesta ei kirjaa arvosanaa: syrjään siirretty kortti ei "
 "ole vastattu kortti, eikä se lasketa istunnon summaan."
 
-#: ../../source/manuel_entrainement.rst:169
+#: ../../source/manuel_entrainement.rst:185
 msgid ""
 "**Journal des révisions.** Dans les Paramètres d'un paquet, le bouton "
 "*Journal des révisions* montre ce que le planificateur a été **dit** — "
@@ -427,7 +466,7 @@ msgstr ""
 " ulottumattomissa, ja juuri se sääntö tekee lokista hyödyllisen — "
 "menneisyyttä ei voi kirjoittaa uusiksi, mutta sen voi tietää."
 
-#: ../../source/manuel_entrainement.rst:178
+#: ../../source/manuel_entrainement.rst:194
 msgid ""
 "**Arrêt/Reprise :** Vous pouvez interrompre une session de révision à "
 "tout moment avec *Esc*. Le bouton change en *Reprendre* et affiche votre "
@@ -437,20 +476,21 @@ msgstr ""
 " näppäimellä *Esc*. Painike muuttuu muotoon *Jatka* ja näyttää "
 "edistymisesi. Napsauta sitä jatkaaksesi siitä, mihin jäit."
 
-#: ../../source/manuel_entrainement.rst:182
+#: ../../source/manuel_entrainement.rst:198
 msgid ""
 "**Gestion des paquets :** Utilisez les boutons d'action pour renommer, "
 "synchroniser, réinitialiser ou supprimer des paquets (confirmation "
 "demandée pour ces deux dernières actions). Les paramètres FSRS (rétention"
-" cible, intervalle maximum, aléa) peuvent être configurés par paquet dans"
-" les Paramètres (icône engrenage)."
+" cible, intervalle maximum, aléa) suivent les défauts de la bibliothèque "
+"ou se règlent par paquet dans les Paramètres (icône engrenage)."
 msgstr ""
 "**Pakkojen hallinta:** Toimintopainikkeilla voi nimetä uudelleen, "
 "synkronoida, nollata tai poistaa pakkoja (kahdesta viimeksi mainitusta "
 "pyydetään vahvistus). FSRS-parametrit (tavoitepysyvyys, enimmäisväli, "
-"satunnaisuus) asetetaan pakkakohtaisesti Asetuksissa (rattikuvake)."
+"satunnaisuus) seuraavat kirjaston oletuksia tai asetetaan "
+"pakkakohtaisesti Asetuksissa (rattikuvake)."
 
-#: ../../source/manuel_entrainement.rst:188
+#: ../../source/manuel_entrainement.rst:204
 msgid ""
 "**Rétention : la cible et la mesure.** La *rétention cible* est votre "
 "choix sur le compromis entre charge de travail et qualité du rappel : "
@@ -470,7 +510,7 @@ msgstr ""
 "kertauksen mittausta ei näytetä: se luettaisiin tosiasiaksi, vaikka se on"
 " pelkkää kohinaa."
 
-#: ../../source/manuel_entrainement.rst:197
+#: ../../source/manuel_entrainement.rst:213
 msgid ""
 "Changer la rétention **n'est pas rétroactif** : chaque carte adopte le "
 "nouveau rythme à sa prochaine révision, et les échéances déjà fixées ne "
@@ -480,7 +520,7 @@ msgstr ""
 "omaksuu uuden tahdin seuraavassa kertauksessaan, eivätkä jo asetetut "
 "eräpäivät siirry. Vaikutus on siis vähittäinen eikä näy samana päivänä."
 
-#: ../../source/manuel_entrainement.rst:201
+#: ../../source/manuel_entrainement.rst:217
 msgid ""
 "L'*intervalle maximum* borne l'espacement. Un paquet créé récemment "
 "démarre à un an : une position que l'algorithme reporterait de plusieurs "
@@ -493,11 +533,11 @@ msgstr ""
 "pakasta ilman että olet niin päättänyt, ja oma pelisi muuttuu sitä "
 "nopeammin. Vanhemmat pakat säilyttävät sen arvon, joka niillä oli."
 
-#: ../../source/manuel_entrainement.rst:209
+#: ../../source/manuel_entrainement.rst:225
 msgid "Panneau Entraînement"
 msgstr "Harjoittelu-paneeli"
 
-#: ../../source/manuel_entrainement.rst:211
+#: ../../source/manuel_entrainement.rst:227
 msgid ""
 "Le panneau **Anki** fait réviser ce qui se **retient** ; le panneau "
 "**Entraînement** fait travailler ce qui se **calcule**, sous la pendule. "
@@ -513,21 +553,21 @@ msgstr ""
 "Tilannekortti kuuluu molempiin: se lasketaan täällä ja muistetaan "
 ":ref:`tilannekorttien pakassa <panneau_anki>`."
 
-#: ../../source/manuel_entrainement.rst:218
+#: ../../source/manuel_entrainement.rst:234
 msgid "Au repos, le panneau montre le lanceur et le bilan des sessions passées."
 msgstr "Levossa paneeli näyttää aloittimen ja aiempien istuntojen yhteenvedon."
 
-#: ../../source/manuel_entrainement.rst:221
+#: ../../source/manuel_entrainement.rst:237
 msgid "Le lanceur"
 msgstr "Aloitin"
 
-#: ../../source/manuel_entrainement.rst:223
+#: ../../source/manuel_entrainement.rst:239
 msgid ""
 "Trois réglages, un par ligne ; « Démarrer » est au bout de la bande d'en-"
 "tête :"
 msgstr "Kolme asetusta, yksi per rivi; ”Aloita” on otsikkokaistan päässä:"
 
-#: ../../source/manuel_entrainement.rst:225
+#: ../../source/manuel_entrainement.rst:241
 msgid ""
 "l'**exercice** — *Scores*, *Comptage des pips*, *Bearoff*, *Évaluation*, "
 "*Décision* ou *Ouverture* ;"
@@ -535,7 +575,7 @@ msgstr ""
 "**harjoitus** — *Tulokset*, *Pipit*, *Bearoff*, *Arviointi*, *Päätös* tai"
 " *Avaus*;"
 
-#: ../../source/manuel_entrainement.rst:226
+#: ../../source/manuel_entrainement.rst:242
 msgid ""
 "la **source** de la question, quand l'exercice en a plusieurs — *Vivier* "
 "(des formes canoniques de l'exercice), *Plateau* (la position telle "
@@ -545,7 +585,7 @@ msgstr ""
 "(harjoituksen vakiomuodot), *Plateau* (asema sellaisenaan) tai *Base* "
 "(asema selatusta luettelosta);"
 
-#: ../../source/manuel_entrainement.rst:229
+#: ../../source/manuel_entrainement.rst:245
 msgid ""
 "pour *Ouverture*, à la place de la source, le **jet** posé — *1st roll* "
 "(le coup d'ouverture) ou *2nd roll* (la réponse) ; *1st roll* par défaut "
@@ -555,7 +595,7 @@ msgstr ""
 "(1st roll, avaussiirto) tai *2. heitto* (2nd roll, vastaus); oletuksena "
 "*1. heitto*;"
 
-#: ../../source/manuel_entrainement.rst:231
+#: ../../source/manuel_entrainement.rst:247
 msgid ""
 "pour *Ouverture* encore, le **mode**, exclusif : *Catégories XG* (par "
 "défaut) tire parmi les **catégories** cochées — *Money*, *DMP*, *Gammon "
@@ -573,11 +613,11 @@ msgstr ""
 "joissa kumpikin pelaaja on 1–5 away, ilman tilanteen valintaa. Luokka tai"
 " *Ottelu viiteen* -tila, jota kirja ei sisällä, on harmaana;"
 
-#: ../../source/manuel_entrainement.rst:237
+#: ../../source/manuel_entrainement.rst:253
 msgid "la **limite par question** — aucune, 15, 30 ou 60 secondes."
 msgstr "**aikaraja kysymystä kohti** — ei rajaa, 15, 30 tai 60 sekuntia."
 
-#: ../../source/manuel_entrainement.rst:239
+#: ../../source/manuel_entrainement.rst:255
 msgid ""
 "La source, ou le jet, choisi est mémorisé pour chaque exercice, d'une "
 "session à l'autre."
@@ -585,7 +625,7 @@ msgstr ""
 "Valittu lähde tai heitto muistetaan kullekin harjoitukselle istunnosta "
 "toiseen."
 
-#: ../../source/manuel_entrainement.rst:241
+#: ../../source/manuel_entrainement.rst:257
 msgid ""
 "La liste parcourue peut venir des *erreurs récurrentes* du panneau Stats "
 ": un clic sur « Quiz sur ce groupe » la remplace par les positions du "
@@ -595,7 +635,7 @@ msgstr ""
 "napsautus kohtaan \"Tietovisa tästä ryhmästä\" korvaa sen ryhmän asemilla"
 " ja käynnistää Päätös-harjoituksen."
 
-#: ../../source/manuel_entrainement.rst:245
+#: ../../source/manuel_entrainement.rst:261
 msgid ""
 "``train scores``, ``train pips``, ``train bearoff``, ``train "
 "evaluation``, ``train decision`` et ``train opening`` ouvrent le panneau "
@@ -611,11 +651,11 @@ msgstr ""
 "quiz`` ``train decision``:n sekä ``train ouverture`` ja ``train book`` "
 "``train opening``:n synonyymi."
 
-#: ../../source/manuel_entrainement.rst:252
+#: ../../source/manuel_entrainement.rst:268
 msgid "Les six exercices"
 msgstr "Kuusi harjoitusta"
 
-#: ../../source/manuel_entrainement.rst:254
+#: ../../source/manuel_entrainement.rst:270
 msgid ""
 "**Scores** tire au sort l'un des 36 scores non ordonnés de 2 à 9 away et "
 "affiche une **fiche de score** : deux colonnes — *Vous* et *L'adversaire*"
@@ -629,7 +669,7 @@ msgstr ""
 "kuutiolla 2 ja sitten kuutiolla 4, kumpikin pitkälle kilpajuoksulle ja "
 "viimeiselle heitolle, sitten gammonin arvo kuutioilla 1, 2 ja 4."
 
-#: ../../source/manuel_entrainement.rst:259
+#: ../../source/manuel_entrainement.rst:275
 msgid ""
 "L'infobulle de « Révéler » rappelle le geste — estimer chaque nombre de "
 "tête, puis *Révéler*, puis cliquer ceux qu'on a ratés —, et le plateau "
@@ -639,7 +679,7 @@ msgstr ""
 "luku päässäsi, sitten *Paljasta*, sitten napsauta ne jotka menivät "
 "pieleen — ja lauta näyttää arvotun tilanteen tyhjällä pöydällä."
 
-#: ../../source/manuel_entrainement.rst:263
+#: ../../source/manuel_entrainement.rst:279
 msgid ""
 "Chaque colonne ne porte que les cases que les tables de référence — "
 "celles du :ref:`panneau Données de référence <panneau_reference>` — "
@@ -660,7 +700,7 @@ msgstr ""
 "tarvitsee molemmat: korjattu ottopiste yhdistää kummankin pelaajan "
 "gammonarvot, ja vastustajan ottopiste kertoo, menevätkö tuplasi läpi."
 
-#: ../../source/manuel_entrainement.rst:274
+#: ../../source/manuel_entrainement.rst:290
 msgid ""
 "**Comptage des pips** demande le compte de pions des **deux** camps. Le "
 "pipcount du plateau est masqué tant que la question est ouverte ; « "
@@ -681,7 +721,7 @@ msgstr ""
 "näytetystä asemasta, ja vain yhden; lähde *Tietokanta* arpoo uuden aseman"
 " joka kysymykseen ja tuo sen laudalle."
 
-#: ../../source/manuel_entrainement.rst:283
+#: ../../source/manuel_entrainement.rst:299
 msgid ""
 "**Bearoff** demande l'**EPC des deux camps** — le compte de pions "
 "effectif, celui qui ajoute au pipcount le gaspillage des pions qui "
@@ -693,7 +733,7 @@ msgstr ""
 "tarpeen. Tällä alueella moottori on tarkka, ja juuri täällä EPC eroaa "
 "todella pip-laskennasta."
 
-#: ../../source/manuel_entrainement.rst:288
+#: ../../source/manuel_entrainement.rst:304
 msgid ""
 "Chaque question est **engendrée** : le moteur part d'une graine et joue "
 "quelques lancers, et c'est l'instantané qui vous est posé. Un placement "
@@ -712,7 +752,7 @@ msgstr ""
 "koska olet juuri nähnyt sen) tai *Base*-kirjastosta (asema selatusta "
 "luettelosta sellaisenaan: se on jo todellinen)."
 
-#: ../../source/manuel_entrainement.rst:296
+#: ../../source/manuel_entrainement.rst:312
 msgid ""
 "Le domaine de l'exercice : les **deux camps entièrement dans leur jan**, "
 "de **4 à 15 pions** par camp et le reste sorti, videau au centre, en "
@@ -729,7 +769,7 @@ msgstr ""
 "kosketus katkeaa antaisi sinulle aseman, jota et valinnut. Tyhjä lauta on"
 " poikkeus: kysymys tulee silloin varannosta, ja paneeli kertoo miksi."
 
-#: ../../source/manuel_entrainement.rst:303
+#: ../../source/manuel_entrainement.rst:319
 msgid ""
 "L'exercice a besoin de la table de bearoff à un camp ; tant qu'elle "
 "s'engendre en arrière-plan (voir :ref:`configuration`), il le dit plutôt "
@@ -739,7 +779,7 @@ msgstr ""
 "luodaan taustalla (katso :ref:`configuration`), se sanoo sen sen sijaan "
 "että esittäisi kysymyksen ilman vastausta."
 
-#: ../../source/manuel_entrainement.rst:307
+#: ../../source/manuel_entrainement.rst:323
 msgid ""
 "**Évaluation** demande ce que vaut une position : les **chances de gain "
 "du joueur au trait**, en pourcentage, et l'**action de videau** — *Pas de"
@@ -755,7 +795,7 @@ msgstr ""
 "**mikä tahansa asema**: kilpajuoksu yhtä lailla kuin kontaktiasema, "
 "**rahapelissä**."
 
-#: ../../source/manuel_entrainement.rst:313
+#: ../../source/manuel_entrainement.rst:329
 msgid ""
 "Comme pour Bearoff, la question est **engendrée** : la graine vient du "
 "*Vivier* (une position où le contact vient de se rompre, puis zéro à dix "
@@ -783,7 +823,7 @@ msgstr ""
 "puolella, tai päättynyt peli — **hylätään syy kertoen**; tyhjällä "
 "laudalla kysymys tulee varannosta."
 
-#: ../../source/manuel_entrainement.rst:325
+#: ../../source/manuel_entrainement.rst:341
 msgid ""
 "La vérité est celle du moteur : la base de bearoff à deux camps quand la "
 "position y figure, gammonNet à sa profondeur canonique partout ailleurs, "
@@ -795,7 +835,7 @@ msgstr ""
 "kumpi vastasi. Mitään ei arvioida karkeasti: asemaa, jota moottori ei "
 "arvioi, ei kysytä."
 
-#: ../../source/manuel_entrainement.rst:330
+#: ../../source/manuel_entrainement.rst:346
 msgid ""
 "**Décision** pose une décision **déjà analysée** : une position de la "
 "liste parcourue — sa seule source —, avec la décision qu'elle porte, coup"
@@ -813,7 +853,7 @@ msgstr ""
 " tietokantaa tai ilman analysoitua asemaa luettelossa harjoitus "
 "**kieltäytyy ja kertoo syyn**, eikä mitään aloiteta."
 
-#: ../../source/manuel_entrainement.rst:338
+#: ../../source/manuel_entrainement.rst:354
 msgid ""
 "**Ouverture** pose **l'un des deux premiers jets d'une partie à un "
 "score**, selon le jet choisi au lanceur : en *1st roll*, l'ouverture du "
@@ -841,7 +881,7 @@ msgstr ""
 "tasoissa olevien avaussiirtojen jälkeen. Kirja on harjoituksen ainoa "
 "lähde."
 
-#: ../../source/manuel_entrainement.rst:350
+#: ../../source/manuel_entrainement.rst:366
 msgid ""
 "Les scores se tirent par **catégories** (*Money*, *DMP*, *Gammon save*, "
 "*Gammon go*), parce que, de 4 à 7 away, les meilleurs coups changent à "
@@ -853,7 +893,7 @@ msgstr ""
 "lainkaan tilanteesta toiseen, kun taas nämä neljä tilannetta pelataan eri"
 " tavoin. Tehtävä nimeää kategorian tilanteen vieressä."
 
-#: ../../source/manuel_entrainement.rst:355
+#: ../../source/manuel_entrainement.rst:371
 msgid ""
 "Tant qu'une question d'*Évaluation*, de *Décision* ou d'*Ouverture* "
 "attend sa réponse, le panneau Analyse est masqué : il porte la réponse."
@@ -861,11 +901,11 @@ msgstr ""
 "Kun *Évaluation*-, *Décision*- tai *Ouverture*-kysymys odottaa "
 "vastaustaan, analyysipaneeli pysyy peitettynä: se kantaa vastauksen."
 
-#: ../../source/manuel_entrainement.rst:359
+#: ../../source/manuel_entrainement.rst:375
 msgid "Répondre"
 msgstr "Vastaaminen"
 
-#: ../../source/manuel_entrainement.rst:361
+#: ../../source/manuel_entrainement.rst:377
 msgid ""
 "Le mode de réponse est une propriété de l'exercice, jamais un réglage : "
 "ce qui se **compte ou se récite** se déclare, ce qui s'**estime** se "
@@ -875,7 +915,7 @@ msgstr ""
 "**lasketaan tai muistetaan** paljastetaan, se mitä **arvioidaan** "
 "kirjoitetaan — sillä siellä virheen suuruus on opetus."
 
-#: ../../source/manuel_entrainement.rst:365
+#: ../../source/manuel_entrainement.rst:381
 msgid ""
 "*Scores* et *Comptage des pips* se **déclarent** : vous calculez de tête,"
 " vous cliquez « Révéler », et la vérité s'affiche. Chaque nombre est "
@@ -893,7 +933,7 @@ msgstr ""
 "kirjoiteta: pip-luku tai taulukon solu on oikein tai väärin, eikä sen "
 "kirjoittaminen opeta enempää kuin sen lukeminen."
 
-#: ../../source/manuel_entrainement.rst:372
+#: ../../source/manuel_entrainement.rst:388
 msgid ""
 "*Bearoff* se **saisit** : vous écrivez les deux EPC, « Valider » les juge"
 " à un demi-pion près — la granularité à laquelle l'EPC change une "
@@ -909,7 +949,7 @@ msgstr ""
 "**etumerkkeineen**: yliarviointi ei ole aliarviointia, ja yhteenveto "
 "tekee siitä keskiarvon."
 
-#: ../../source/manuel_entrainement.rst:378
+#: ../../source/manuel_entrainement.rst:394
 msgid ""
 "*Évaluation* mêle les deux gestes dans une même question. Les chances de "
 "gain se **saisissent** et se jugent à cinq points près, écart signé "
@@ -938,7 +978,7 @@ msgstr ""
 "sillä on oma harjoituksensa. Päiväkirja laskee kaksi lukua erikseen: "
 "aseman voi arvioida hyvin ja lukea sen kuution väärin."
 
-#: ../../source/manuel_entrainement.rst:390
+#: ../../source/manuel_entrainement.rst:406
 msgid ""
 "*Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur"
 " le damier** : un clic sur un pion le joue du premier dé non joué (le dé "
@@ -973,7 +1013,7 @@ msgstr ""
 "painiketta lukuun ottamatta. Kuutiopäätöksessä napsauta *Ei tuplausta*, "
 "*Tuplaus, hyväksy* tai *Tuplaus, luovuta*: napsautus on vastaus."
 
-#: ../../source/manuel_entrainement.rst:405
+#: ../../source/manuel_entrainement.rst:421
 msgid ""
 "La correction distingue trois issues, et les confondre mentirait. Un "
 "**coup illégal** n'est pas un coup mal choisi — c'est une faute de règle."
@@ -991,7 +1031,7 @@ msgstr ""
 "millipisteinä. Oikein on vain arvioitu siirto, joka ei maksa mitään; "
 "paras siirto näytetään joka tapauksessa."
 
-#: ../../source/manuel_entrainement.rst:412
+#: ../../source/manuel_entrainement.rst:428
 msgid ""
 "*Ouverture* se **choisit** aussi, coup joué sur le damier comme en "
 "*Décision* — mêmes gestes, même champ de notation. Le panneau dit le jet "
@@ -1023,7 +1063,7 @@ msgstr ""
 "avaussiirron. Loki laskee avauksen ja vastauksen erikseen: avauksensa voi"
 " osata ja vastata huonosti."
 
-#: ../../source/manuel_entrainement.rst:425
+#: ../../source/manuel_entrainement.rst:441
 msgid ""
 "Le chronomètre part à l'affichage de la question et s'arrête à « Révéler "
 "», à « Valider », au clic d'une action de videau de *Décision* ou au coup"
@@ -1045,7 +1085,7 @@ msgstr ""
 "mediaaniin — vastausta jota ei annettu ei mitata. Myöhästynyt päätös "
 "näyttää parhaan siirron, eikä se mene istunnon PR:ään."
 
-#: ../../source/manuel_entrainement.rst:435
+#: ../../source/manuel_entrainement.rst:451
 msgid ""
 "« Suivante » enregistre la question et en pose une autre ; ENTRÉE, hors "
 "d'un champ ou d'un bouton, fait de même une fois la réponse affichée, ou "
@@ -1067,7 +1107,7 @@ msgstr ""
 "”Tarkista” tai ”Seuraava”). Lauta näyttää kysymyksen ja sen vastauksen, "
 "se ei kanna yhtään säädintä."
 
-#: ../../source/manuel_entrainement.rst:445
+#: ../../source/manuel_entrainement.rst:461
 msgid ""
 "Tant qu'une question est posée sur le plateau, révélée ou non, les "
 "touches qui parcourent la liste ne la font pas défiler : la question "
@@ -1077,11 +1117,11 @@ msgstr ""
 "selaavat näppäimet eivät vieritä sitä: kysymys pitää laudan, kunnes "
 "valitaan « Suivante », « Terminer » tai « Quitter »."
 
-#: ../../source/manuel_entrainement.rst:450
+#: ../../source/manuel_entrainement.rst:466
 msgid "Le journal et le bilan"
 msgstr "Päiväkirja ja yhteenveto"
 
-#: ../../source/manuel_entrainement.rst:452
+#: ../../source/manuel_entrainement.rst:468
 msgid ""
 "Les sessions terminées sont conservées dans la base elle-même — elles "
 "suivent donc le fichier — et sans plafond. Au repos, le panneau affiche "
@@ -1097,7 +1137,7 @@ msgstr ""
 "viimeisen istunnon virheprosentin ja kaikkien istuntojen virheprosentin "
 "välillä — negatiivisena edistyt."
 
-#: ../../source/manuel_entrainement.rst:459
+#: ../../source/manuel_entrainement.rst:475
 msgid ""
 "Pour *Décision*, la ligne donne aussi le **PR** de la dernière session, "
 "calculé par la formule que les statistiques appliquent au jeu réel — 500 "
@@ -1111,7 +1151,7 @@ msgstr ""
 "päätöksistä. Harjoittelun PR 6 ja ottelun PR 6 mittaavat samaa asiaa "
 "samalla asteikolla."
 
-#: ../../source/manuel_entrainement.rst:465
+#: ../../source/manuel_entrainement.rst:481
 msgid ""
 "Cliquer le nom de l'exercice déplie le détail **par type de nombre** : « "
 "Point de prise 4 · dernier lancer, 6 / 9 ». C'est ce détail qui fait "
@@ -1125,7 +1165,7 @@ msgstr ""
 "taulukon sama ruutu, kummalta puolelta tahansa katsottuna, on yksi ja "
 "sama heikkous."
 
-#: ../../source/manuel_entrainement.rst:470
+#: ../../source/manuel_entrainement.rst:486
 msgid ""
 "Une question de *Décision* garde au journal sa position, la réponse "
 "donnée et son coût en millipoints. Le détail de *Décision* porte donc "
@@ -1139,7 +1179,7 @@ msgstr ""
 "kukin kerran, viimeksi epäonnistunut ensin — aikarajan ylittänyt kysymys "
 "lasketaan epäonnistuneeksi:"
 
-#: ../../source/manuel_entrainement.rst:475
+#: ../../source/manuel_entrainement.rst:491
 msgid ""
 "**Reprendre mes ratés** — les positions ratées deviennent la liste "
 "parcourue et une session *Décision* repart dessus ;"
@@ -1147,15 +1187,15 @@ msgstr ""
 "**Kertaa virheeni** — epäonnistuneista asemista tulee selattava lista, ja"
 " *Päätös*-istunto alkaa uudelleen niillä;"
 
-#: ../../source/manuel_entrainement.rst:477
+#: ../../source/manuel_entrainement.rst:493
 msgid "**Paquet Anki des ratés** — un paquet Anki de ces positions ;"
 msgstr "**Virheiden Anki-pakka** — Anki-pakka näistä asemista;"
 
-#: ../../source/manuel_entrainement.rst:478
+#: ../../source/manuel_entrainement.rst:494
 msgid "**Collection des ratés** — une collection de ces positions."
 msgstr "**Virheiden kokoelma** — kokoelma näistä asemista."
 
-#: ../../source/manuel_entrainement.rst:480
+#: ../../source/manuel_entrainement.rst:496
 msgid ""
 "Le paquet et la collection sont nommés « Ratés à Décision » suivis de la "
 "date du jour. En ligne de commande, ``training missed`` rend la même "
@@ -1169,11 +1209,11 @@ msgstr ""
 "``training sessions`` lukee päiväkirjan uudelleen (katso "
 ":ref:`cli_training`)."
 
-#: ../../source/manuel_entrainement.rst:488
+#: ../../source/manuel_entrainement.rst:504
 msgid "Panneau Duel"
 msgstr "Kaksintaistelu-paneeli"
 
-#: ../../source/manuel_entrainement.rst:490
+#: ../../source/manuel_entrainement.rst:506
 msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
@@ -1195,7 +1235,7 @@ msgstr ""
 "hylätään sen päättyessä tai heti, kun tietokanta avataan. ”Pelaa” kertoo "
 "tilarivillä, miksi Tuomari hylkää aloituksen."
 
-#: ../../source/manuel_entrainement.rst:499
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire "
@@ -1212,7 +1252,7 @@ msgstr ""
 "kutsuu valintoja, jotka ovat harmaina, kunnes laudan asema niitä "
 "edellyttää:"
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1224,7 +1264,7 @@ msgstr ""
 "nappulat, kuutio ja sen omistaja, nopat — pelaajan puolelle asetettuina "
 "ne antavat hänelle vuoron — ja tulos."
 
-#: ../../source/manuel_entrainement.rst:510
+#: ../../source/manuel_entrainement.rst:526
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1234,7 +1274,7 @@ msgstr ""
 " asetetun heiton; ”Heitä uudelleen” antaa Erotuomarin arpoa sen "
 "uudelleen."
 
-#: ../../source/manuel_entrainement.rst:512
+#: ../../source/manuel_entrainement.rst:528
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1249,7 +1289,7 @@ msgstr ""
 "”Kuution jälkeen” siirtyy suoraan heittoon, jolloin tarjottu tuplaus "
 "hyväksytään."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:533
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1261,15 +1301,15 @@ msgstr ""
 "10 s) tallennettu aikataulu tai **Oma** (vapaat minuutit pistettä kohden "
 "ja viive, pelataan tallentamatta)."
 
-#: ../../source/manuel_entrainement.rst:522
+#: ../../source/manuel_entrainement.rst:538
 msgid "Le reste du formulaire :"
 msgstr "Lomakkeen muut kohdat:"
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:540
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Ottelu** 1–25 pisteeseen tai **rahapeli** (Jacoby valinnan mukaan)."
 
-#: ../../source/manuel_entrainement.rst:525
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1295,7 +1335,7 @@ msgstr ""
 "lähtöasemasta (katso :ref:`duel_serie`); rahapelissä sarja vaatii "
 "valinnan ”Vain yksi peli”."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:551
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1318,7 +1358,7 @@ msgstr ""
 "lukua valikon aikatauluna käyttäjän asetuksissa; ”Poista” poistaa valitun"
 " tallennetun aikataulun. Rahapelisessio pelataan ilman aikataulua."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:560
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1330,7 +1370,7 @@ msgstr ""
 " tason syvyyden, esimerkiksi \"instant (0-ply)\" tai \"normal (2-ply, "
 "karsittu)\"; syvempi on vahvempi ja hitaampi."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1339,7 +1379,7 @@ msgstr ""
 "Kaksintaistelu hylätään sen sijaan, että siitä tulisi Ottelu; ilman "
 "avointa tietokantaa ruutu on harmaana."
 
-#: ../../source/manuel_entrainement.rst:550
+#: ../../source/manuel_entrainement.rst:566
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1349,7 +1389,7 @@ msgstr ""
 "Kaksintaistelun ajan, myös työkalupalkin painikkeesta tai "
 "``P``-näppäimestä; se palaa Kaksintaistelun päättyessä."
 
-#: ../../source/manuel_entrainement.rst:553
+#: ../../source/manuel_entrainement.rst:569
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1357,7 +1397,7 @@ msgstr ""
 "Laudan käyttäytyminen ei kuulu peliin: se säädetään :ref:`asetusten "
 "<configuration>` välilehdellä **Kaksintaistelu**."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1368,7 +1408,7 @@ msgstr ""
 "liukumaan; ”Ei” asettaa siirron kerralla, nopat hetken näkyvissä. Oletus "
 "on ”Normaali”, tai ”Ei”, kun järjestelmä pyytää vähentämään liikettä."
 
-#: ../../source/manuel_entrainement.rst:560
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1378,7 +1418,7 @@ msgstr ""
 " siirto vahvistetaan myös napsauttamalla laudan taustaa, missä tahansa "
 "paitsi pelattavan nappulan kohdalla."
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1386,7 +1426,7 @@ msgstr ""
 "«Jatka peliä» avaa keskeytetyn Kaksintaistelun uudelleen samasta "
 "kohdasta, samoilla tulevilla nopilla; sen kellot olivat pysähdyksissä."
 
-#: ../../source/manuel_entrainement.rst:567
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1397,7 +1437,7 @@ msgstr ""
 "millään tiellä ennen loppua. Päättynyt Kaksintaistelu lähtee kuten mikä "
 "tahansa Match."
 
-#: ../../source/manuel_entrainement.rst:571
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1434,7 +1474,7 @@ msgstr ""
 "arviointia, ei ehdokkaita. Jäljelle jäävät vain Pino (``B``), pipcount "
 "(``P``, ellei sitä ole piilotettu Kaksintaistelua varten) ja ohje."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1446,7 +1486,7 @@ msgstr ""
 "”Peruuta”, ilmestyvät laudalle ilman ikkunaa. Kun kuutio ei ole "
 "käytettävissä, heitto on automaattinen."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
@@ -1454,7 +1494,7 @@ msgstr ""
 "Botin tuplauksen edessä painikkeet ”Ota vastaan” ja ”Luovuta” ilmestyvät "
 "samoin laudalle."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:610
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1466,7 +1506,7 @@ msgstr ""
 "sisään, tuplaheitto pelataan neljällä napsautuksella. Nappulan voi myös "
 "vetää kohteeseensa. Vain laillisen siirron askeleet menevät läpi."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1476,7 +1516,7 @@ msgstr ""
 "kahta askelta ja himmenee puoliksi ensimmäisen jälkeen. Valmis siirto "
 "harmaannuttaa kaikki nopat, myös ne, joita sääntö ei salli pelata."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1488,7 +1528,7 @@ msgstr ""
 "nappulat takaisin (myös ``BACKSPACE``); jos nappuloita ei ole pelattu, se"
 " vaihtaa noppien paikat (tuplalla se ei muuta mitään)."
 
-#: ../../source/manuel_entrainement.rst:605
+#: ../../source/manuel_entrainement.rst:621
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1500,7 +1540,7 @@ msgstr ""
 "laudan taustaa, jos asetus sallii. Reunaviiva katoaa heti vahvistuksen "
 "jälkeen. Mitään ei voi perua jälkikäteen."
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1514,7 +1554,7 @@ msgstr ""
 "välipisteeseen, lyöty nappula lähtee barille, kun lyöjä on perillä. "
 "Napsautus tai näppäin viimeistelee siirron heti."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:630
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1532,7 +1572,7 @@ msgstr ""
 "säännöllä, kuution ollessa keskellä, kukin on vain yksinkertainen, kuten "
 "loppuun pelattu peli."
 
-#: ../../source/manuel_entrainement.rst:620
+#: ../../source/manuel_entrainement.rst:636
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1549,7 +1589,7 @@ msgstr ""
 "ottelun, loppuun kulunut aikavaranto vastaa sen pelaajan ottelun "
 "luovuttamista."
 
-#: ../../source/manuel_entrainement.rst:626
+#: ../../source/manuel_entrainement.rst:642
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1559,7 +1599,7 @@ msgstr ""
 "samasta kohdasta. ”Peru ottelu” hylkää sen vahvistuksen jälkeen: siitä ei"
 " kirjoiteta mitään."
 
-#: ../../source/manuel_entrainement.rst:629
+#: ../../source/manuel_entrainement.rst:645
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1567,7 +1607,7 @@ msgstr ""
 "Kaksoisnapsautus laudan ulkopuolella lisää aseman pinoon tai poistaa sen "
 "sieltä kuten ``B``; vain laudan kulmassa oleva kirjanmerkki näyttää sen."
 
-#: ../../source/manuel_entrainement.rst:632
+#: ../../source/manuel_entrainement.rst:648
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1575,7 +1615,7 @@ msgstr ""
 "Jokaisella päätöksellä on kestonsa, ajankäytöllä tai ilman. Luovutuksella"
 " ei ole Otteluun tallennettua kestoa."
 
-#: ../../source/manuel_entrainement.rst:635
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1585,11 +1625,11 @@ msgstr ""
 " avautuu siihen. Komentoriviltä ``blunderdb duel`` ohjaa samaa "
 "Kaksintaistelua (katso :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:642
+#: ../../source/manuel_entrainement.rst:658
 msgid "Duel en série"
 msgstr "Kaksintaistelu sarjana"
 
-#: ../../source/manuel_entrainement.rst:644
+#: ../../source/manuel_entrainement.rst:660
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1605,7 +1645,7 @@ msgstr ""
 "tietokannan Ottelu ja sen analyysi käynnistyy; ilman avointa tietokantaa "
 "sarja pelataan muistissa eikä mitään kirjoiteta."
 
-#: ../../source/manuel_entrainement.rst:651
+#: ../../source/manuel_entrainement.rst:667
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1617,7 +1657,7 @@ msgstr ""
 "korvaa kohdan ”Peru ottelu”: vahvistuksen jälkeen käynnissä oleva peli "
 "hylätään ja yhteenveto näytetään."
 
-#: ../../source/manuel_entrainement.rst:655
+#: ../../source/manuel_entrainement.rst:671
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1634,7 +1674,7 @@ msgstr ""
 "Kaksintaistelu-välilehdeltä poistuminen: palattaessa ”Seuraava peli ▶” "
 "odottaa napsautusta."
 
-#: ../../source/manuel_entrainement.rst:661
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1654,7 +1694,7 @@ msgstr ""
 "kohdalla. Peruttu tai epäonnistunut analyysi jättää ”—”; sen peruminen "
 "pysäyttää myös odottavat."
 
-#: ../../source/manuel_entrainement.rst:669
+#: ../../source/manuel_entrainement.rst:685
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1664,7 +1704,7 @@ msgstr ""
 "pisteet ja gammonit molemmin puolin sekä keskivirheen: pelaajan "
 "keskimääräisen menetyksen päätöstä kohden analysoiduissa peleissä."
 
-#: ../../source/manuel_entrainement.rst:672
+#: ../../source/manuel_entrainement.rst:688
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1676,7 +1716,7 @@ msgstr ""
 "sarja lopetetaan tässä vaiheessa, peli jää Keskeytettyihin "
 "kaksintaisteluihin, missä se jatkuu itsestään."
 
-#: ../../source/manuel_entrainement.rst:677
+#: ../../source/manuel_entrainement.rst:693
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."
@@ -1885,3 +1925,44 @@ msgstr ""
 #~ msgstr ""
 #~ "Pelin asettaminen tauolle ottaa sen pois"
 #~ " sarjasta: jatkettuna se pelataan yksinään."
+
+#~ msgid ""
+#~ "Deux comptes portent des noms distincts"
+#~ " : la colonne **Échues** de la "
+#~ "liste compte toutes les cartes dont "
+#~ "l'échéance est passée, y compris les "
+#~ "cartes suspendues ou enterrées ; le "
+#~ "compte *dues* de l'en-tête ne "
+#~ "retient que celles qui sont disponibles"
+#~ " maintenant, et peut donc être plus"
+#~ " petit."
+#~ msgstr ""
+#~ "Kahdella luvulla on eri nimet: luettelon"
+#~ " sarake **Erääntyneet** laskee kaikki "
+#~ "kortit, joiden eräpäivä on mennyt, myös"
+#~ " keskeytetyt ja haudatut; otsikon "
+#~ "*erääntyvät*-luku laskee vain tällä hetkellä"
+#~ " käytettävissä olevat kortit ja voi "
+#~ "siksi olla pienempi."
+
+#~ msgid ""
+#~ "La limite porte sur la **séance**, "
+#~ "pas sur la journée. Un paquet "
+#~ "blunderDB est bâti sur une collection"
+#~ " ou une recherche : c'est un "
+#~ "corpus fini, introduit en quelques "
+#~ "séances, dont le volume quotidien est"
+#~ " déjà borné par sa taille. Un "
+#~ "plafond par jour n'y mordrait jamais,"
+#~ " ou bien créerait un retard sur "
+#~ "un paquet qui tenait en une "
+#~ "séance."
+#~ msgstr ""
+#~ "Raja koskee **istuntoa**, ei päivää. "
+#~ "blunderDB-pakka rakentuu kokoelman tai haun"
+#~ " varaan: se on äärellinen aineisto, "
+#~ "joka esitellään muutamassa istunnossa ja "
+#~ "jonka päivittäistä määrää sen koko jo"
+#~ " rajaa. Päiväkatto ei puraisi koskaan, "
+#~ "tai sitten se loisi ruuhkan pakalle, "
+#~ "joka mahtui yhteen istuntoon."

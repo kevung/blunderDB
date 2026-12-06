@@ -19,6 +19,8 @@ export function ankiDatabaseMock({
         GetAllAnkiDecks: vi.fn(() => Promise.resolve([])),
         UpdateAnkiDeck: vi.fn(() => Promise.resolve()),
         UpdateAnkiDeckParams: vi.fn(() => Promise.resolve()),
+        GetAnkiDefaults: vi.fn(() => Promise.resolve({ newPerDay: 50, sessionLimit: null, dayStartHour: 4, requestRetention: 0.9, maximumInterval: 365, enableFuzz: true })),
+        SaveAnkiDefaults: vi.fn(() => Promise.resolve()),
         DeleteAnkiDeck: vi.fn(() => Promise.resolve()),
         SyncAnkiDeck: vi.fn(() => Promise.resolve()),
         SyncAnkiDeckWithPositions: vi.fn(() => Promise.resolve()),

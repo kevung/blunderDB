@@ -54,19 +54,44 @@ func (d *Database) UpdateAnkiDeck(id int64, name, description string) error {
 	return d.store.Anki().UpdateDeck(context.Background(), "", id, name, description)
 }
 
-// UpdateAnkiDeckParams updates the scheduling settings of a deck.
+// UpdateAnkiDeckParams updates the scheduling settings of a deck: its values
+// and the names of those it owns, the others following the library defaults
+// (ADR-0123).
 //
-// sessionLimit nil means the deck has no session limit; a pointer to 0 means a
-// limit that serves no card (ADR-0026 rule 3) — hence a pointer, not a
-// sentinel, across the Wails boundary.
-func (d *Database) UpdateAnkiDeckParams(id int64, requestRetention float64, maximumInterval float64, enableFuzz bool, sessionLimit *int) error {
+// A nil limit means no limit; a pointer to 0 means a limit that serves no card
+// (ADR-0026 rule 3) — hence a pointer, not a sentinel, across the Wails
+// boundary.
+func (d *Database) UpdateAnkiDeckParams(id int64, settings domain.AnkiDeckSettings) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
 	if d.db == nil {
 		return fmt.Errorf("no database is currently open")
 	}
-	return d.store.Anki().UpdateDeckParams(context.Background(), "", id, requestRetention, maximumInterval, enableFuzz, sessionLimit)
+	return d.store.Anki().UpdateDeckParams(context.Background(), "", id, settings)
+}
+
+// GetAnkiDefaults returns the library's spaced-repetition defaults.
+func (d *Database) GetAnkiDefaults() (domain.AnkiSettings, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	if d.db == nil {
+		return domain.DefaultAnkiSettings(), nil
+	}
+	return d.store.Anki().AnkiDefaults(context.Background(), "")
+}
+
+// SaveAnkiDefaults records the library's spaced-repetition defaults; every
+// deck follows them for the settings it does not own.
+func (d *Database) SaveAnkiDefaults(settings domain.AnkiSettings) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	if d.db == nil {
+		return fmt.Errorf("no database is currently open")
+	}
+	return d.store.Anki().SaveAnkiDefaults(context.Background(), "", settings)
 }
 
 // DeleteAnkiDeck deletes a deck and all its cards

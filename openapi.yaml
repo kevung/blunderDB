@@ -651,6 +651,23 @@ paths:
               schema:
                 $ref: "#/components/schemas/domain_AnkiDeckStats"
                 nullable: true
+  /v1/anki.defaults:
+    post:
+      operationId: anki.defaults
+      tags: [anki]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/domain_AnkiSettings"
   /v1/anki.deleteDeck:
     post:
       operationId: anki.deleteDeck
@@ -948,6 +965,23 @@ paths:
                 additionalProperties:
                   type: integer
                   format: int32
+  /v1/anki.saveDefaults:
+    post:
+      operationId: anki.saveDefaults
+      tags: [anki]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/domain_AnkiSettings"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/okResp"
   /v1/anki.suspendCard:
     post:
       operationId: anki.suspendCard
@@ -9862,18 +9896,6 @@ components:
         id:
           type: integer
           format: int64
-        requestRetention:
-          type: number
-          format: double
-        maximumInterval:
-          type: number
-          format: double
-        enableFuzz:
-          type: boolean
-        sessionLimit:
-          type: integer
-          format: int32
-          nullable: true
     deckPositionReq:
       type: object
       properties:
@@ -10294,6 +10316,9 @@ components:
     domain_AnkiReviewLog:
       type: object
       description: "Opaque: see the Go type domain.AnkiReviewLog (defined outside internal/server, not expanded here)."
+    domain_AnkiSettings:
+      type: object
+      description: "Opaque: see the Go type domain.AnkiSettings (defined outside internal/server, not expanded here)."
     domain_Board:
       type: object
       description: "Opaque: see the Go type domain.Board (defined outside internal/server, not expanded here)."

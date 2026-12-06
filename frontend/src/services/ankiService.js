@@ -13,6 +13,8 @@ import {
     CreateAnkiDeck,
     GetAllAnkiDecks,
     UpdateAnkiDeckParams,
+    GetAnkiDefaults,
+    SaveAnkiDefaults,
     DeleteAnkiDeck,
     SyncAnkiDeck,
     SyncAnkiDeckWithPositions,
@@ -184,9 +186,21 @@ export function resumedSessionCount(/** @type {{ deckId: number, sessionCount: n
  * other than 0 (ADR-0026 rule 3) — otherwise the button is inactive. A null
  * limit is no limit.
  */
-export function canStudy(/** @type {Pick<import("../../wailsjs/go/models").domain.AnkiDeckStats, "dueCount" | "totalCount"> | null | undefined} */ stats, /** @type {Deck | null} */ deck = null) {
-    if (!stats || stats.dueCount <= 0) return false;
+export function canStudy(/** @type {Partial<import("../../wailsjs/go/models").domain.AnkiDeckStats> | null | undefined} */ stats, /** @type {Deck | null} */ deck = null) {
+    if (servableCount(stats) <= 0) return false;
     return sessionLimitOf(deck) !== 0;
+}
+
+/**
+ * The due cards the queue will serve today: the new cards past the day's quota
+ * wait for tomorrow (ADR-0123 rule 1). A stats object without `newToday` has
+ * no quota to apply.
+ */
+export function servableCount(/** @type {Partial<import("../../wailsjs/go/models").domain.AnkiDeckStats> | null | undefined} */ stats) {
+    if (!stats) return 0;
+    const due = stats.dueCount ?? 0;
+    const held = (stats.newCount ?? 0) - (stats.newToday ?? stats.newCount ?? 0);
+    return Math.max(0, due - Math.max(0, held));
 }
 
 /**
@@ -386,15 +400,46 @@ export async function resetDeck(/** @type {number} */ deckId) {
     if (get(selectedAnkiDeckStore)?.id === deckId) await refreshDeckStats(deckId);
 }
 
-/** Save FSRS parameters and refresh the selected deck from the reloaded list. */
+/**
+ * The settings a deck can own (ADR-0123), in display order; the keys of
+ * `domain.AnkiSettings`.
+ */
+export const SETTING_NAMES = /** @type {const} */ (['newPerDay', 'sessionLimit', 'dayStartHour', 'requestRetention', 'maximumInterval', 'enableFuzz']);
+
+/** @typedef {{ newPerDay: number | null, sessionLimit: number | null, dayStartHour: number, requestRetention: number, maximumInterval: number, enableFuzz: boolean }} AnkiDefaults */
+
+/** The library defaults a library that never set them reads as. */
+export const DEFAULT_SETTINGS = /** @type {AnkiDefaults} */ ({ newPerDay: 50, sessionLimit: null, dayStartHour: 4, requestRetention: 0.9, maximumInterval: 365, enableFuzz: true });
+
+/**
+ * Save a deck's settings — its values and the names it owns, the others
+ * following the library defaults — and refresh the selected deck from the
+ * reloaded list.
+ */
 export async function saveDeckParams(
     /** @type {number} */ deckId,
-    /** @type {{ requestRetention: number, maximumInterval: number, enableFuzz: boolean, sessionLimit?: number | null }} */ { requestRetention, maximumInterval, enableFuzz, sessionLimit = null }
+    /** @type {{ own: string[], requestRetention: number, maximumInterval: number, enableFuzz: boolean, sessionLimit?: number | null, newPerDay?: number | null, dayStartHour?: number }} */ settings
 ) {
-    await UpdateAnkiDeckParams(deckId, requestRetention, maximumInterval, enableFuzz, sessionLimit);
+    const { own, requestRetention, maximumInterval, enableFuzz, sessionLimit = null, newPerDay = null, dayStartHour = DEFAULT_SETTINGS.dayStartHour } = settings;
+    await UpdateAnkiDeckParams(deckId, /** @type {any} */ ({ own, requestRetention, maximumInterval, enableFuzz, sessionLimit, newPerDay, dayStartHour }));
     const decks = await loadDecks();
     const updated = decks.find((d) => d.id === deckId);
     if (updated && get(selectedAnkiDeckStore)?.id === deckId) selectedAnkiDeckStore.set(updated);
+}
+
+/** The library's spaced-repetition defaults, or the built-in ones without a library. */
+export async function loadDefaults() {
+    try {
+        return /** @type {AnkiDefaults} */ ({ ...DEFAULT_SETTINGS, ...((await GetAnkiDefaults()) || {}) });
+    } catch {
+        return /** @type {AnkiDefaults} */ ({ ...DEFAULT_SETTINGS });
+    }
+}
+
+/** Record the library defaults; the decks that own nothing follow them at once. */
+export async function saveDefaults(/** @type {AnkiDefaults} */ settings) {
+    await SaveAnkiDefaults(/** @type {any} */ (settings));
+    await loadDecks();
 }
 
 /**

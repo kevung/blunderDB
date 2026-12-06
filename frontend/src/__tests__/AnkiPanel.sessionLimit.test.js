@@ -17,6 +17,7 @@ vi.mock('../services/positionService.js', () => ({ showPosition: vi.fn(() => Pro
 import * as db from '../../wailsjs/go/database/Database.js';
 import { showPosition } from '../services/positionService.js';
 import AnkiPanel from '../components/AnkiPanel.svelte';
+import * as anki from '../services/ankiService.js';
 import { ankiDecksStore, selectedAnkiDeckStore, ankiReviewCardStore, ankiDeckStatsStore, ankiViewModeStore, ankiReviewActionStore, ankiPausedSessionStore } from '../stores/ankiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarTextStore } from '../stores/uiStore.js';
@@ -171,13 +172,12 @@ describe('the setting in the deck settings view', () => {
         await fireEvent.click(must(container.querySelector('[data-testid="anki-settings"]')));
         await settle();
 
-        const checkboxes = container.querySelectorAll('.settings-row input[type="checkbox"]');
-        const limited = checkboxes[checkboxes.length - 1];
+        const limited = must(container.querySelector('[data-testid="anki-session-limited"]'));
         expect(/** @type {HTMLInputElement} */ (limited).checked).toBe(false);
 
         await fireEvent.click(must(container.querySelector('.settings-actions .btn-primary')));
         await settle();
-        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, 0.9, 365, true, null);
+        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, { own: [], requestRetention: 0.9, maximumInterval: 365, enableFuzz: true, sessionLimit: null, newPerDay: null, dayStartHour: 4 });
     });
 
     test('opens checked on a limited deck and saves the number', async () => {
@@ -189,11 +189,39 @@ describe('the setting in the deck settings view', () => {
         await fireEvent.click(must(container.querySelector('[data-testid="anki-settings"]')));
         await settle();
 
-        const checkboxes = container.querySelectorAll('.settings-row input[type="checkbox"]');
-        expect(/** @type {HTMLInputElement} */ (checkboxes[checkboxes.length - 1]).checked).toBe(true);
+        expect(/** @type {HTMLInputElement} */ (must(container.querySelector('[data-testid="anki-session-limited"]'))).checked).toBe(true);
 
         await fireEvent.click(must(container.querySelector('.settings-actions .btn-primary')));
         await settle();
-        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, 0.9, 365, true, 7);
+        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, { own: [], requestRetention: 0.9, maximumInterval: 365, enableFuzz: true, sessionLimit: 7, newPerDay: null, dayStartHour: 4 });
+    });
+});
+
+// ADR-0123: a deck follows the library default until it owns a setting.
+describe('the daily pace of a deck', () => {
+    test('owning the new-cards cap unlocks it and saves it as the deck own', async () => {
+        const deck = { ...deckWith(null), newPerDay: 50, own: [] };
+        ankiDecksStore.set([deck]);
+        selectedAnkiDeckStore.set(deck);
+        const { container } = render(AnkiPanel);
+        await settle();
+        await fireEvent.click(must(container.querySelector('[data-testid="anki-settings"]')));
+        await settle();
+
+        const input = /** @type {HTMLInputElement} */ (must(container.querySelector('[data-testid="anki-new-per-day"]')));
+        expect(input.disabled).toBe(true);
+        await fireEvent.click(must(container.querySelector('[data-testid="anki-own-newPerDay"]')));
+        await settle();
+        expect(input.disabled).toBe(false);
+        await fireEvent.input(input, { target: { value: '10' } });
+        await fireEvent.click(must(container.querySelector('.settings-actions .btn-primary')));
+        await settle();
+        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, expect.objectContaining({ own: ['newPerDay'], newPerDay: 10 }));
+    });
+
+    test('new cards past the day quota do not make a deck studiable', () => {
+        expect(anki.canStudy({ dueCount: 5, newCount: 5, newToday: 0, totalCount: 5 })).toBe(false);
+        expect(anki.canStudy({ dueCount: 6, newCount: 5, newToday: 0, totalCount: 6 })).toBe(true);
+        expect(anki.servableCount({ dueCount: 8, newCount: 5, newToday: 2, totalCount: 8 })).toBe(5);
     });
 });

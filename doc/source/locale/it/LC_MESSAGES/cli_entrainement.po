@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 10:06+0200\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -39,8 +39,8 @@ msgstr ""
 " carta Anki, fuori da ogni collezione e senza segno «visto» (vedi "
 ":ref:`file_etude_transversale`). Ogni sottocomando accetta ``--db``."
 
-#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:47
-#: ../../source/cli_entrainement.rst:118
+#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:48
+#: ../../source/cli_entrainement.rst:119
 msgid "**Sous-commandes:**"
 msgstr "**Sottocomandi:**"
 
@@ -70,16 +70,16 @@ msgstr "``unmark --id <id>`` — Rimuove il segno: la posizione torna nella coda
 msgid "``status --id <id>`` — Dit si la position porte la marque."
 msgstr "``status --id <id>`` — Indica se la posizione porta il segno."
 
-#: ../../source/cli_entrainement.rst:26 ../../source/cli_entrainement.rst:94
-#: ../../source/cli_entrainement.rst:168 ../../source/cli_entrainement.rst:232
+#: ../../source/cli_entrainement.rst:27 ../../source/cli_entrainement.rst:95
+#: ../../source/cli_entrainement.rst:180 ../../source/cli_entrainement.rst:246
 msgid "**Exemples:**"
 msgstr "**Esempi:**"
 
-#: ../../source/cli_entrainement.rst:34
+#: ../../source/cli_entrainement.rst:35
 msgid "lesson — Gérer les leçons"
 msgstr "lesson — Gestire le lezioni"
 
-#: ../../source/cli_entrainement.rst:36
+#: ../../source/cli_entrainement.rst:37
 msgid ""
 "Gère les leçons : des suites ordonnées d'étapes qu'un coach écrit une "
 "fois pour un élève. Chaque étape a un titre, un texte et peut montrer une"
@@ -96,11 +96,11 @@ msgstr ""
 "accetta ``--db``; ``list`` e ``show`` accettano ``--format text`` "
 "(predefinito) o ``json``."
 
-#: ../../source/cli_entrainement.rst:49
+#: ../../source/cli_entrainement.rst:50
 msgid "``list`` — Liste des leçons : id, nom, nombre d'étapes."
 msgstr "``list`` — Elenca le lezioni: id, nome, numero di passi."
 
-#: ../../source/cli_entrainement.rst:50
+#: ../../source/cli_entrainement.rst:51
 msgid ""
 "``show --id <id>`` — Les étapes d'une leçon, dans l'ordre : id d'étape, "
 "titre, texte, collection et position montrées."
@@ -108,11 +108,11 @@ msgstr ""
 "``show --id <id>`` — I passi di una lezione, in ordine: id del passo, "
 "titolo, testo, collezione e posizione mostrate."
 
-#: ../../source/cli_entrainement.rst:52
+#: ../../source/cli_entrainement.rst:53
 msgid "``create --name <nom> [--description <texte>]`` — Crée une leçon vide."
 msgstr "``create --name <nom> [--description <texte>]`` — Crea una lezione vuota."
 
-#: ../../source/cli_entrainement.rst:53
+#: ../../source/cli_entrainement.rst:54
 msgid ""
 "``edit --id <id> [--name <nom>] [--description <texte>]`` — Renomme une "
 "leçon ou change sa description ; ce qui n'est pas donné est conservé."
@@ -121,7 +121,7 @@ msgstr ""
 "lezione o ne cambia la descrizione; ciò che non è indicato viene "
 "conservato."
 
-#: ../../source/cli_entrainement.rst:55
+#: ../../source/cli_entrainement.rst:56
 msgid ""
 "``delete --id <id> --confirm`` — Supprime la leçon et ses étapes, "
 "définitivement (il n'y a pas de corbeille pour les leçons). Les "
@@ -132,7 +132,7 @@ msgstr ""
 "modo definitivo (per le lezioni non esiste un cestino). Le collezioni e "
 "le posizioni che i suoi passi mostravano restano nel database."
 
-#: ../../source/cli_entrainement.rst:58
+#: ../../source/cli_entrainement.rst:59
 msgid ""
 "``add-step --lesson <id> [--title <titre>] [--text <texte> | --text-file "
 "<fichier>] [--collection <id>] [--position <id>]`` — Ajoute une étape à "
@@ -142,7 +142,7 @@ msgstr ""
 "<fichier>] [--collection <id>] [--position <id>]`` — Aggiunge un passo "
 "alla fine della lezione."
 
-#: ../../source/cli_entrainement.rst:61
+#: ../../source/cli_entrainement.rst:62
 msgid ""
 "``edit-step --lesson <id> --step <id> [--title …] [--text … | --text-file"
 " …] [--collection <id>] [--position <id>]`` — Modifie une étape ; seuls "
@@ -154,11 +154,11 @@ msgstr ""
 " solo i campi indicati, ``--collection 0`` o ``--position 0`` tolgono ciò"
 " che il passo mostrava."
 
-#: ../../source/cli_entrainement.rst:65
+#: ../../source/cli_entrainement.rst:66
 msgid "``remove-step --lesson <id> --step <id>`` — Retire une étape."
 msgstr "``remove-step --lesson <id> --step <id>`` — Rimuove un passo."
 
-#: ../../source/cli_entrainement.rst:66
+#: ../../source/cli_entrainement.rst:67
 msgid ""
 "``reorder --lesson <id> --steps <id,id,…>`` — Fixe l'ordre des étapes ; "
 "la liste donne toutes les étapes de la leçon."
@@ -166,7 +166,7 @@ msgstr ""
 "``reorder --lesson <id> --steps <id,id,…>`` — Imposta l'ordine dei passi;"
 " l'elenco indica tutti i passi della lezione."
 
-#: ../../source/cli_entrainement.rst:68
+#: ../../source/cli_entrainement.rst:69
 msgid ""
 "``export --id <id[,id…]> --out <fichier> [--analysis=false] "
 "[--comments=false] [--watermark <texte>] [--watermark-note <texte>] "
@@ -193,7 +193,7 @@ msgstr ""
 "database, se ne ha una. Il file non contiene alcuno script né indirizzo "
 "di rete."
 
-#: ../../source/cli_entrainement.rst:79
+#: ../../source/cli_entrainement.rst:80
 msgid ""
 "``done --step <id> [--undo]`` — Marque une étape comme faite dans cette "
 "base, ou retire la marque avec ``--undo`` : c'est la progression de celui"
@@ -203,7 +203,7 @@ msgstr ""
 "database, o toglie il segno con ``--undo``: è il progresso di chi legge "
 "la lezione, e nessuna esportazione lo porta con sé."
 
-#: ../../source/cli_entrainement.rst:82
+#: ../../source/cli_entrainement.rst:83
 msgid ""
 "``progress --id <id> [--format text|json]`` — Montre les étapes de la "
 "leçon marquées faites, avec la date du geste."
@@ -211,7 +211,7 @@ msgstr ""
 "``progress --id <id> [--format text|json]`` — Mostra i passi della "
 "lezione segnati come fatti, con la data del gesto."
 
-#: ../../source/cli_entrainement.rst:85
+#: ../../source/cli_entrainement.rst:86
 msgid ""
 "Importer un fichier qui contient une leçon crée celle-ci avec ses étapes "
 "; une leçon dont le nom existe déjà dans la base n'est pas touchée, si "
@@ -225,7 +225,7 @@ msgstr ""
 "registra nulla presso chi la legge; solo ``done`` scrive il suo "
 "progresso."
 
-#: ../../source/cli_entrainement.rst:90
+#: ../../source/cli_entrainement.rst:91
 msgid ""
 "L'export de toute la bibliothèque (``export --type database``) emporte "
 "toutes les leçons avec ce que leurs étapes montrent ; un export partiel "
@@ -236,11 +236,11 @@ msgstr ""
 "parziale include solo quelle indicate per nome, tramite ``lesson "
 "export``."
 
-#: ../../source/cli_entrainement.rst:108
+#: ../../source/cli_entrainement.rst:109
 msgid "anki — Paquets de répétition espacée"
 msgstr "anki — Mazzi di ripetizione dilazionata"
 
-#: ../../source/cli_entrainement.rst:110
+#: ../../source/cli_entrainement.rst:111
 msgid ""
 "Consulte et entretient les paquets de répétition espacée (FSRS) du "
 "panneau Anki de l'interface graphique. La révision d'une carte demande le"
@@ -252,15 +252,43 @@ msgstr ""
 "richiede il board e resta nell'interfaccia grafica; la CLI elenca, misura"
 " e risincronizza."
 
-#: ../../source/cli_entrainement.rst:120
+#: ../../source/cli_entrainement.rst:121
 msgid ""
 "``decks [--format text|json|csv]`` — Liste des paquets : source, nombre "
-"de cartes, cartes dues, cartes nouvelles."
+"de cartes, nouvelles cartes du jour sur les nouvelles restantes, cartes "
+"en apprentissage, cartes à revoir."
 msgstr ""
 "``decks [--format text|json|csv]`` — Elenco dei mazzi: sorgente, numero "
-"di carte, carte in scadenza, carte nuove."
+"di carte, nuove carte del giorno sulle nuove rimanenti, carte in "
+"apprendimento, carte da ripassare."
 
-#: ../../source/cli_entrainement.rst:122
+#: ../../source/cli_entrainement.rst:124
+msgid ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — Sans ``--deck``, montre ou change les réglages par défaut "
+"de la bibliothèque ; avec ``--deck``, ceux du paquet : une valeur donnée "
+"devient propre au paquet, et ``--inherit`` (``newPerDay``, "
+"``sessionLimit``, ``dayStartHour``, ``requestRetention``, "
+"``maximumInterval``, ``enableFuzz``, séparés par des virgules) les rend à"
+" la bibliothèque. La colonne *From* dit d'où vient chaque valeur. Le "
+"daemon sert ``anki.defaults``, ``anki.saveDefaults`` et "
+"``anki.updateDeckParams``."
+msgstr ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — Senza ``--deck``, mostra o cambia le impostazioni "
+"predefinite della libreria; con ``--deck``, quelle del mazzo: un valore "
+"dato diventa proprio del mazzo, e ``--inherit`` (``newPerDay``, "
+"``sessionLimit``, ``dayStartHour``, ``requestRetention``, "
+"``maximumInterval``, ``enableFuzz``, separate da virgole) le restituisce "
+"alla libreria. La colonna *From* indica da dove viene ogni valore. Il "
+"demone serve ``anki.defaults``, ``anki.saveDefaults`` e "
+"``anki.updateDeckParams``."
+
+#: ../../source/cli_entrainement.rst:134
 msgid ""
 "``stats --deck <id> [--format text|json]`` — Statistiques de révision "
 "d'un paquet : total, nouvelles, en apprentissage, à revoir, dues "
@@ -270,7 +298,7 @@ msgstr ""
 "un mazzo: totale, nuove, in apprendimento, da rivedere, in scadenza ora, "
 "e i suoi parametri FSRS."
 
-#: ../../source/cli_entrainement.rst:125
+#: ../../source/cli_entrainement.rst:137
 msgid ""
 "``forecast [--deck <id>] [--days <n>] [--format text|json|csv]`` — Cartes"
 " arrivant à échéance par jour civil (UTC) sur les ``n`` prochains jours "
@@ -282,7 +310,7 @@ msgstr ""
 "(predefinito 30, massimo 365); il giorno 0 assorbe tutte le carte in "
 "ritardo; ``--deck 0`` (predefinito) copre tutti i mazzi."
 
-#: ../../source/cli_entrainement.rst:129
+#: ../../source/cli_entrainement.rst:141
 msgid ""
 "``sync --deck <id>`` — Ajoute une carte pour chaque position de la source"
 " du paquet qui n'en a pas encore ; les cartes existantes gardent leur "
@@ -292,7 +320,7 @@ msgstr ""
 "sorgente del mazzo che non ne ha ancora una; le carte esistenti "
 "conservano la loro pianificazione."
 
-#: ../../source/cli_entrainement.rst:132
+#: ../../source/cli_entrainement.rst:144
 msgid ""
 "``retention --deck <id> [--format text|json]`` — Rétention mesurée d'un "
 "paquet, comparée à la cible que son propriétaire a choisie."
@@ -300,7 +328,7 @@ msgstr ""
 "``retention --deck <id> [--format text|json]`` — ritenzione misurata di "
 "un mazzo, confrontata con l'obiettivo scelto dal suo proprietario."
 
-#: ../../source/cli_entrainement.rst:134
+#: ../../source/cli_entrainement.rst:146
 msgid ""
 "``card --id <id> --action suspend|unsuspend|bury|remove|undo [--format "
 "text|json]`` — Agit sur une carte. *Suspendre* la met de côté sans perdre"
@@ -321,7 +349,7 @@ msgstr ""
 "valutazione, e mostra tale stato. Senza valutazione da annullare, il "
 "comando rifiuta: «the card has no review to undo»."
 
-#: ../../source/cli_entrainement.rst:142
+#: ../../source/cli_entrainement.rst:154
 msgid ""
 "``log [--deck <id>] [--limit <n>] [--format text|json]`` — Journal des "
 "révisions, la plus récente d'abord (``--deck 0``, le défaut, couvre tous "
@@ -337,7 +365,7 @@ msgstr ""
 "pianificatore, in opposizione a ciò che prevede oggi: l'unico posto in "
 "cui si vede un voto inserito per errore."
 
-#: ../../source/cli_entrainement.rst:147
+#: ../../source/cli_entrainement.rst:159
 msgid ""
 "``export --deck <id> | --collection <id> --out <fichier.apkg> [--format "
 "apkg] [--lang <langue>]`` — Écrit un paquet, ou une collection, en paquet"
@@ -363,7 +391,7 @@ msgstr ""
 "aggiorna le sue carte invece di duplicarle. Il daemon serve lo stesso "
 "file su ``POST /v1/anki.exportApkg``."
 
-#: ../../source/cli_entrainement.rst:158
+#: ../../source/cli_entrainement.rst:170
 msgid ""
 "Un paquet fondé sur une collection relit sa collection ; fondé sur une "
 "collection vivante, il rejoue sa requête sous le même plafond de 5 000 "
@@ -385,11 +413,11 @@ msgstr ""
 "salvati e lo segnala sullo standard error — aprite il mazzo "
 "nell'interfaccia grafica per rieseguire la ricerca stessa."
 
-#: ../../source/cli_entrainement.rst:192
+#: ../../source/cli_entrainement.rst:206
 msgid "training — Le journal d'entraînement"
 msgstr "training — Il registro di allenamento"
 
-#: ../../source/cli_entrainement.rst:194
+#: ../../source/cli_entrainement.rst:208
 msgid ""
 "Relit le journal de l'onglet Entraînement (voir "
 ":ref:`panneau_entrainement`) et fait des questions ratées de quoi "
@@ -403,7 +431,7 @@ msgstr ""
 "o da un client del demone tramite la route ``training.save``; la riga di "
 "comando non pone domande."
 
-#: ../../source/cli_entrainement.rst:199
+#: ../../source/cli_entrainement.rst:213
 msgid ""
 "**training sessions** — Les séances, la plus récente d'abord, avec leur "
 "identifiant ; le PR n'existe que pour *Décision*."
@@ -411,11 +439,11 @@ msgstr ""
 "**training sessions** — Le sessioni, la più recente per prima, con il "
 "loro identificatore; il PR esiste solo per *Decisione*."
 
-#: ../../source/cli_entrainement.rst:206 ../../source/cli_entrainement.rst:221
+#: ../../source/cli_entrainement.rst:220 ../../source/cli_entrainement.rst:235
 msgid "**Options:**"
 msgstr "**Opzioni:**"
 
-#: ../../source/cli_entrainement.rst:208
+#: ../../source/cli_entrainement.rst:222
 msgid ""
 "``--exercise <nom>`` — Un seul exercice : ``scores``, ``pips``, "
 "``bearoff``, ``evaluation`` ou ``decision``."
@@ -423,15 +451,15 @@ msgstr ""
 "``--exercise <nome>`` — Un solo esercizio: ``scores``, ``pips``, "
 "``bearoff``, ``evaluation`` o ``decision``."
 
-#: ../../source/cli_entrainement.rst:210
+#: ../../source/cli_entrainement.rst:224
 msgid "``--limit <n>`` — Nombre de séances (défaut 20 ; 0 = toutes)."
 msgstr "``--limit <n>`` — Numero di sessioni (predefinito 20; 0 = tutte)."
 
-#: ../../source/cli_entrainement.rst:211
+#: ../../source/cli_entrainement.rst:225
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — Formato di output."
 
-#: ../../source/cli_entrainement.rst:213
+#: ../../source/cli_entrainement.rst:227
 msgid ""
 "**training missed** — Les positions ratées, chacune une fois, la plus "
 "récemment ratée d'abord ; une question hors délai compte comme ratée. "
@@ -441,11 +469,11 @@ msgstr ""
 "sbagliata più di recente per prima; una domanda scaduta conta come "
 "sbagliata. Solo le domande di *Decisione* conservano la loro posizione."
 
-#: ../../source/cli_entrainement.rst:223
+#: ../../source/cli_entrainement.rst:237
 msgid "``--exercise <nom>`` — Les séances d'un seul exercice."
 msgstr "``--exercise <nome>`` — Le sessioni di un solo esercizio."
 
-#: ../../source/cli_entrainement.rst:224
+#: ../../source/cli_entrainement.rst:238
 msgid ""
 "``--session <id>`` — Une seule séance (un identifiant de ``training "
 "sessions``)."
@@ -453,19 +481,19 @@ msgstr ""
 "``--session <id>`` — Una sola sessione (un identificatore di ``training "
 "sessions``)."
 
-#: ../../source/cli_entrainement.rst:226
+#: ../../source/cli_entrainement.rst:240
 msgid "``--limit <n>`` — Nombre de positions (défaut 0 = toutes)."
 msgstr "``--limit <n>`` — Numero di posizioni (predefinito 0 = tutte)."
 
-#: ../../source/cli_entrainement.rst:227
+#: ../../source/cli_entrainement.rst:241
 msgid "``--deck <nom>`` — Crée un paquet Anki de ces positions."
 msgstr "``--deck <nome>`` — Crea un mazzo Anki con queste posizioni."
 
-#: ../../source/cli_entrainement.rst:228
+#: ../../source/cli_entrainement.rst:242
 msgid "``--collection <nom>`` — Crée une collection de ces positions."
 msgstr "``--collection <nome>`` — Crea una collezione con queste posizioni."
 
-#: ../../source/cli_entrainement.rst:229
+#: ../../source/cli_entrainement.rst:243
 msgid ""
 "``--format text|json`` — Format de sortie ; en JSON, ``PositionIDs``, et "
 "``DeckID`` ou ``CollectionID`` quand ils sont créés."

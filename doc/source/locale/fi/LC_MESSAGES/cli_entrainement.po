@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 10:06+0200\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -40,8 +40,8 @@ msgstr ""
 ":ref:`file_etude_transversale`). Jokainen aliskomento ottaa "
 "``--db``-valitsimen."
 
-#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:47
-#: ../../source/cli_entrainement.rst:118
+#: ../../source/cli_entrainement.rst:18 ../../source/cli_entrainement.rst:48
+#: ../../source/cli_entrainement.rst:119
 msgid "**Sous-commandes:**"
 msgstr "**Alikomennot:**"
 
@@ -71,16 +71,16 @@ msgstr "``unmark --id <id>`` — Poistaa merkinnän: asema palaa jonoon."
 msgid "``status --id <id>`` — Dit si la position porte la marque."
 msgstr "``status --id <id>`` — Kertoo, onko asemassa merkintä."
 
-#: ../../source/cli_entrainement.rst:26 ../../source/cli_entrainement.rst:94
-#: ../../source/cli_entrainement.rst:168 ../../source/cli_entrainement.rst:232
+#: ../../source/cli_entrainement.rst:27 ../../source/cli_entrainement.rst:95
+#: ../../source/cli_entrainement.rst:180 ../../source/cli_entrainement.rst:246
 msgid "**Exemples:**"
 msgstr "**Esimerkkejä:**"
 
-#: ../../source/cli_entrainement.rst:34
+#: ../../source/cli_entrainement.rst:35
 msgid "lesson — Gérer les leçons"
 msgstr "lesson — Hallitse oppitunteja"
 
-#: ../../source/cli_entrainement.rst:36
+#: ../../source/cli_entrainement.rst:37
 msgid ""
 "Gère les leçons : des suites ordonnées d'étapes qu'un coach écrit une "
 "fois pour un élève. Chaque étape a un titre, un texte et peut montrer une"
@@ -97,11 +97,11 @@ msgstr ""
 "alikomento ottaa vastaan valitsimen ``--db``; ``list`` ja ``show`` "
 "hyväksyvät valitsimen ``--format text`` (oletus) tai ``json``."
 
-#: ../../source/cli_entrainement.rst:49
+#: ../../source/cli_entrainement.rst:50
 msgid "``list`` — Liste des leçons : id, nom, nombre d'étapes."
 msgstr "``list`` — Luettelee oppitunnit: tunnus, nimi, vaiheiden määrä."
 
-#: ../../source/cli_entrainement.rst:50
+#: ../../source/cli_entrainement.rst:51
 msgid ""
 "``show --id <id>`` — Les étapes d'une leçon, dans l'ordre : id d'étape, "
 "titre, texte, collection et position montrées."
@@ -109,11 +109,11 @@ msgstr ""
 "``show --id <id>`` — Oppitunnin vaiheet järjestyksessä: vaiheen tunnus, "
 "otsikko, teksti sekä näytetty kokoelma ja asema."
 
-#: ../../source/cli_entrainement.rst:52
+#: ../../source/cli_entrainement.rst:53
 msgid "``create --name <nom> [--description <texte>]`` — Crée une leçon vide."
 msgstr "``create --name <nom> [--description <texte>]`` — Luo tyhjän oppitunnin."
 
-#: ../../source/cli_entrainement.rst:53
+#: ../../source/cli_entrainement.rst:54
 msgid ""
 "``edit --id <id> [--name <nom>] [--description <texte>]`` — Renomme une "
 "leçon ou change sa description ; ce qui n'est pas donné est conservé."
@@ -121,7 +121,7 @@ msgstr ""
 "``edit --id <id> [--name <nom>] [--description <texte>]`` — Nimeää "
 "oppitunnin uudelleen tai muuttaa sen kuvausta; antamatta jätetty säilyy."
 
-#: ../../source/cli_entrainement.rst:55
+#: ../../source/cli_entrainement.rst:56
 msgid ""
 "``delete --id <id> --confirm`` — Supprime la leçon et ses étapes, "
 "définitivement (il n'y a pas de corbeille pour les leçons). Les "
@@ -132,7 +132,7 @@ msgstr ""
 "lopullisesti (oppitunneilla ei ole roskakoria). Kokoelmat ja asemat, "
 "joita sen vaiheet näyttivät, jäävät tietokantaan."
 
-#: ../../source/cli_entrainement.rst:58
+#: ../../source/cli_entrainement.rst:59
 msgid ""
 "``add-step --lesson <id> [--title <titre>] [--text <texte> | --text-file "
 "<fichier>] [--collection <id>] [--position <id>]`` — Ajoute une étape à "
@@ -142,7 +142,7 @@ msgstr ""
 "<fichier>] [--collection <id>] [--position <id>]`` — Lisää vaiheen "
 "oppitunnin loppuun."
 
-#: ../../source/cli_entrainement.rst:61
+#: ../../source/cli_entrainement.rst:62
 msgid ""
 "``edit-step --lesson <id> --step <id> [--title …] [--text … | --text-file"
 " …] [--collection <id>] [--position <id>]`` — Modifie une étape ; seuls "
@@ -154,11 +154,11 @@ msgstr ""
 "annetut kentät muuttuvat, ``--collection 0`` tai ``--position 0`` poistaa"
 " sen, mitä vaihe näytti."
 
-#: ../../source/cli_entrainement.rst:65
+#: ../../source/cli_entrainement.rst:66
 msgid "``remove-step --lesson <id> --step <id>`` — Retire une étape."
 msgstr "``remove-step --lesson <id> --step <id>`` — Poistaa vaiheen."
 
-#: ../../source/cli_entrainement.rst:66
+#: ../../source/cli_entrainement.rst:67
 msgid ""
 "``reorder --lesson <id> --steps <id,id,…>`` — Fixe l'ordre des étapes ; "
 "la liste donne toutes les étapes de la leçon."
@@ -166,7 +166,7 @@ msgstr ""
 "``reorder --lesson <id> --steps <id,id,…>`` — Asettaa vaiheiden "
 "järjestyksen; luettelossa on oltava kaikki oppitunnin vaiheet."
 
-#: ../../source/cli_entrainement.rst:68
+#: ../../source/cli_entrainement.rst:69
 msgid ""
 "``export --id <id[,id…]> --out <fichier> [--analysis=false] "
 "[--comments=false] [--watermark <texte>] [--watermark-note <texte>] "
@@ -193,7 +193,7 @@ msgstr ""
 "alkuperä, jos sellainen on. Tiedosto ei sisällä skriptiä eikä verkko-"
 "osoitetta."
 
-#: ../../source/cli_entrainement.rst:79
+#: ../../source/cli_entrainement.rst:80
 msgid ""
 "``done --step <id> [--undo]`` — Marque une étape comme faite dans cette "
 "base, ou retire la marque avec ``--undo`` : c'est la progression de celui"
@@ -203,7 +203,7 @@ msgstr ""
 "tietokannassa tai poistaa merkin valitsimella ``--undo``: tämä on "
 "oppituntia lukevan etenemistä, eikä mikään vienti vie sitä mukanaan."
 
-#: ../../source/cli_entrainement.rst:82
+#: ../../source/cli_entrainement.rst:83
 msgid ""
 "``progress --id <id> [--format text|json]`` — Montre les étapes de la "
 "leçon marquées faites, avec la date du geste."
@@ -211,7 +211,7 @@ msgstr ""
 "``progress --id <id> [--format text|json]`` — Näyttää oppitunnin "
 "tehdyiksi merkityt vaiheet eleen päivämäärän kanssa."
 
-#: ../../source/cli_entrainement.rst:85
+#: ../../source/cli_entrainement.rst:86
 msgid ""
 "Importer un fichier qui contient une leçon crée celle-ci avec ses étapes "
 "; une leçon dont le nom existe déjà dans la base n'est pas touchée, si "
@@ -225,7 +225,7 @@ msgstr ""
 "tallenna mitään lukijan puolelle; vain ``done`` kirjoittaa hänen "
 "etenemisensä."
 
-#: ../../source/cli_entrainement.rst:90
+#: ../../source/cli_entrainement.rst:91
 msgid ""
 "L'export de toute la bibliothèque (``export --type database``) emporte "
 "toutes les leçons avec ce que leurs étapes montrent ; un export partiel "
@@ -235,11 +235,11 @@ msgstr ""
 "oppitunnit sekä sen, mitä niiden vaiheet näyttävät; osittainen vienti "
 "sisältää vain nimetyt oppitunnit komennolla ``lesson export``."
 
-#: ../../source/cli_entrainement.rst:108
+#: ../../source/cli_entrainement.rst:109
 msgid "anki — Paquets de répétition espacée"
 msgstr "anki — Välitoistopakat"
 
-#: ../../source/cli_entrainement.rst:110
+#: ../../source/cli_entrainement.rst:111
 msgid ""
 "Consulte et entretient les paquets de répétition espacée (FSRS) du "
 "panneau Anki de l'interface graphique. La révision d'une carte demande le"
@@ -250,15 +250,42 @@ msgstr ""
 "(FSRS). Kortin kertaaminen vaatii laudan ja tapahtuu käyttöliittymässä; "
 "CLI listaa, mittaa ja synkronoi uudelleen."
 
-#: ../../source/cli_entrainement.rst:120
+#: ../../source/cli_entrainement.rst:121
 msgid ""
 "``decks [--format text|json|csv]`` — Liste des paquets : source, nombre "
-"de cartes, cartes dues, cartes nouvelles."
+"de cartes, nouvelles cartes du jour sur les nouvelles restantes, cartes "
+"en apprentissage, cartes à revoir."
 msgstr ""
 "``decks [--format text|json|csv]`` — Pakkojen luettelo: lähde, korttien "
-"määrä, erääntyneet kortit, uudet kortit."
+"määrä, päivän uudet kortit jäljellä olevista uusista, opittavat kortit, "
+"kerrattavat kortit."
 
-#: ../../source/cli_entrainement.rst:122
+#: ../../source/cli_entrainement.rst:124
+msgid ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — Sans ``--deck``, montre ou change les réglages par défaut "
+"de la bibliothèque ; avec ``--deck``, ceux du paquet : une valeur donnée "
+"devient propre au paquet, et ``--inherit`` (``newPerDay``, "
+"``sessionLimit``, ``dayStartHour``, ``requestRetention``, "
+"``maximumInterval``, ``enableFuzz``, séparés par des virgules) les rend à"
+" la bibliothèque. La colonne *From* dit d'où vient chaque valeur. Le "
+"daemon sert ``anki.defaults``, ``anki.saveDefaults`` et "
+"``anki.updateDeckParams``."
+msgstr ""
+"``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit "
+"<n|none>] [--day-start <heure>] [--retention <r>] [--max-interval "
+"<jours>] [--fuzz true|false] [--inherit <réglages>] [--format "
+"text|json]`` — Ilman ``--deck`` näyttää tai muuttaa kirjaston "
+"oletusasetuksia; ``--deck``-valinnalla pakan asetuksia: annettu arvo "
+"muuttuu pakan omaksi, ja ``--inherit`` (``newPerDay``, ``sessionLimit``, "
+"``dayStartHour``, ``requestRetention``, ``maximumInterval``, "
+"``enableFuzz``, pilkuilla erotettuina) palauttaa ne kirjastolle. "
+"*From*-sarake kertoo, mistä kukin arvo tulee. Daemon tarjoaa "
+"``anki.defaults``, ``anki.saveDefaults`` ja ``anki.updateDeckParams``."
+
+#: ../../source/cli_entrainement.rst:134
 msgid ""
 "``stats --deck <id> [--format text|json]`` — Statistiques de révision "
 "d'un paquet : total, nouvelles, en apprentissage, à revoir, dues "
@@ -268,7 +295,7 @@ msgstr ""
 "yhteensä, uudet, opittavana, kerrattavat, nyt erääntyvät, sekä sen FSRS-"
 "parametrit."
 
-#: ../../source/cli_entrainement.rst:125
+#: ../../source/cli_entrainement.rst:137
 msgid ""
 "``forecast [--deck <id>] [--days <n>] [--format text|json|csv]`` — Cartes"
 " arrivant à échéance par jour civil (UTC) sur les ``n`` prochains jours "
@@ -280,7 +307,7 @@ msgstr ""
 "aikana (oletus 30, enintään 365); päivä 0 sisältää kaikki myöhässä olevat"
 " kortit; ``--deck 0`` (oletus) kattaa kaikki pakat."
 
-#: ../../source/cli_entrainement.rst:129
+#: ../../source/cli_entrainement.rst:141
 msgid ""
 "``sync --deck <id>`` — Ajoute une carte pour chaque position de la source"
 " du paquet qui n'en a pas encore ; les cartes existantes gardent leur "
@@ -290,7 +317,7 @@ msgstr ""
 "jolla ei vielä ole korttia; olemassa olevat kortit säilyttävät "
 "ajoituksensa."
 
-#: ../../source/cli_entrainement.rst:132
+#: ../../source/cli_entrainement.rst:144
 msgid ""
 "``retention --deck <id> [--format text|json]`` — Rétention mesurée d'un "
 "paquet, comparée à la cible que son propriétaire a choisie."
@@ -298,7 +325,7 @@ msgstr ""
 "``retention --deck <id> [--format text|json]`` — pakan mitattu "
 "muistiinjäänti verrattuna omistajan valitsemaan tavoitteeseen."
 
-#: ../../source/cli_entrainement.rst:134
+#: ../../source/cli_entrainement.rst:146
 msgid ""
 "``card --id <id> --action suspend|unsuspend|bury|remove|undo [--format "
 "text|json]`` — Agit sur une carte. *Suspendre* la met de côté sans perdre"
@@ -319,7 +346,7 @@ msgstr ""
 "Jos kumottavaa arviota ei ole, komento kieltäytyy: ”the card has no "
 "review to undo”."
 
-#: ../../source/cli_entrainement.rst:142
+#: ../../source/cli_entrainement.rst:154
 msgid ""
 "``log [--deck <id>] [--limit <n>] [--format text|json]`` — Journal des "
 "révisions, la plus récente d'abord (``--deck 0``, le défaut, couvre tous "
@@ -334,7 +361,7 @@ msgstr ""
 "vastakohtana sille, mitä se tänään suunnittelee: ainoa paikka, jossa "
 "vahingossa annettu arvosana näkyy."
 
-#: ../../source/cli_entrainement.rst:147
+#: ../../source/cli_entrainement.rst:159
 msgid ""
 "``export --deck <id> | --collection <id> --out <fichier.apkg> [--format "
 "apkg] [--lang <langue>]`` — Écrit un paquet, ou une collection, en paquet"
@@ -359,7 +386,7 @@ msgstr ""
 "korttinsa sen sijaan, että monistaisi ne. Daemon tarjoaa saman tiedoston "
 "osoitteessa ``POST /v1/anki.exportApkg``."
 
-#: ../../source/cli_entrainement.rst:158
+#: ../../source/cli_entrainement.rst:170
 msgid ""
 "Un paquet fondé sur une collection relit sa collection ; fondé sur une "
 "collection vivante, il rejoue sa requête sous le même plafond de 5 000 "
@@ -381,11 +408,11 @@ msgstr ""
 "siitä virhetulosteessa — avaa pakka graafisessa käyttöliittymässä "
 "suorittaaksesi itse haun uudelleen."
 
-#: ../../source/cli_entrainement.rst:192
+#: ../../source/cli_entrainement.rst:206
 msgid "training — Le journal d'entraînement"
 msgstr "training — Harjoituspäiväkirja"
 
-#: ../../source/cli_entrainement.rst:194
+#: ../../source/cli_entrainement.rst:208
 msgid ""
 "Relit le journal de l'onglet Entraînement (voir "
 ":ref:`panneau_entrainement`) et fait des questions ratées de quoi "
@@ -398,7 +425,7 @@ msgstr ""
 "kertausaineistoa. Päiväkirjan kirjoittaa graafinen sovellus tai daemonin "
 "asiakas reitin ``training.save`` kautta; komentorivi ei esitä kysymyksiä."
 
-#: ../../source/cli_entrainement.rst:199
+#: ../../source/cli_entrainement.rst:213
 msgid ""
 "**training sessions** — Les séances, la plus récente d'abord, avec leur "
 "identifiant ; le PR n'existe que pour *Décision*."
@@ -406,11 +433,11 @@ msgstr ""
 "**training sessions** — Istunnot, uusin ensin, tunnisteineen; PR on "
 "olemassa vain *Päätös*-harjoitukselle."
 
-#: ../../source/cli_entrainement.rst:206 ../../source/cli_entrainement.rst:221
+#: ../../source/cli_entrainement.rst:220 ../../source/cli_entrainement.rst:235
 msgid "**Options:**"
 msgstr "**Valitsimet:**"
 
-#: ../../source/cli_entrainement.rst:208
+#: ../../source/cli_entrainement.rst:222
 msgid ""
 "``--exercise <nom>`` — Un seul exercice : ``scores``, ``pips``, "
 "``bearoff``, ``evaluation`` ou ``decision``."
@@ -418,15 +445,15 @@ msgstr ""
 "``--exercise <nimi>`` — Yksi harjoitus: ``scores``, ``pips``, "
 "``bearoff``, ``evaluation`` tai ``decision``."
 
-#: ../../source/cli_entrainement.rst:210
+#: ../../source/cli_entrainement.rst:224
 msgid "``--limit <n>`` — Nombre de séances (défaut 20 ; 0 = toutes)."
 msgstr "``--limit <n>`` — Istuntojen määrä (oletus 20; 0 = kaikki)."
 
-#: ../../source/cli_entrainement.rst:211
+#: ../../source/cli_entrainement.rst:225
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — Tulostusmuoto."
 
-#: ../../source/cli_entrainement.rst:213
+#: ../../source/cli_entrainement.rst:227
 msgid ""
 "**training missed** — Les positions ratées, chacune une fois, la plus "
 "récemment ratée d'abord ; une question hors délai compte comme ratée. "
@@ -436,11 +463,11 @@ msgstr ""
 "epäonnistunut ensin; aikarajan ylittänyt kysymys lasketaan "
 "epäonnistuneeksi. Vain *Päätös*-kysymykset säilyttävät asemansa."
 
-#: ../../source/cli_entrainement.rst:223
+#: ../../source/cli_entrainement.rst:237
 msgid "``--exercise <nom>`` — Les séances d'un seul exercice."
 msgstr "``--exercise <nimi>`` — Yhden harjoituksen istunnot."
 
-#: ../../source/cli_entrainement.rst:224
+#: ../../source/cli_entrainement.rst:238
 msgid ""
 "``--session <id>`` — Une seule séance (un identifiant de ``training "
 "sessions``)."
@@ -448,19 +475,19 @@ msgstr ""
 "``--session <id>`` — Yksi istunto (``training sessions`` -komennon "
 "tunniste)."
 
-#: ../../source/cli_entrainement.rst:226
+#: ../../source/cli_entrainement.rst:240
 msgid "``--limit <n>`` — Nombre de positions (défaut 0 = toutes)."
 msgstr "``--limit <n>`` — Asemien määrä (oletus 0 = kaikki)."
 
-#: ../../source/cli_entrainement.rst:227
+#: ../../source/cli_entrainement.rst:241
 msgid "``--deck <nom>`` — Crée un paquet Anki de ces positions."
 msgstr "``--deck <nimi>`` — Luo näistä asemista Anki-pakan."
 
-#: ../../source/cli_entrainement.rst:228
+#: ../../source/cli_entrainement.rst:242
 msgid "``--collection <nom>`` — Crée une collection de ces positions."
 msgstr "``--collection <nimi>`` — Luo näistä asemista kokoelman."
 
-#: ../../source/cli_entrainement.rst:229
+#: ../../source/cli_entrainement.rst:243
 msgid ""
 "``--format text|json`` — Format de sortie ; en JSON, ``PositionIDs``, et "
 "``DeckID`` ou ``CollectionID`` quand ils sont créés."

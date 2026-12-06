@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:30+0100\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -18,7 +18,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -167,31 +167,34 @@ msgstr ""
 
 #: ../../source/manuel_entrainement.rst:68
 msgid ""
-"Deux comptes portent des noms distincts : la colonne **Échues** de la "
-"liste compte toutes les cartes dont l'échéance est passée, y compris les "
-"cartes suspendues ou enterrées ; le compte *dues* de l'en-tête ne retient"
-" que celles qui sont disponibles maintenant, et peut donc être plus "
-"petit."
+"La liste des paquets montre trois comptes, comme Anki : **Nouvelles** "
+"donne les nouvelles cartes que la journée servira encore, sur les "
+"nouvelles cartes restantes (« 12/288 ») ; **Appr.** compte les cartes en "
+"apprentissage ; **À revoir** compte les cartes déjà apprises dont "
+"l'échéance est arrivée. Le compte *dues* de l'en-tête ne retient que les "
+"cartes disponibles maintenant."
 msgstr ""
-"Два числа носят разные названия: столбец **Просроченные** списка считает "
-"все карточки, срок которых прошёл, включая отложенные или закопанные; "
-"число *к повторению* в заголовке считает только те, что доступны сейчас, "
-"и потому может быть меньше."
+"Список колод показывает три числа, как Anki: **Новые** — новые карточки, "
+"которые день ещё выдаст, из оставшихся новых карточек («12/288»); "
+"**Изуч.** — карточки в изучении; **Повторить** — уже выученные карточки, "
+"срок которых наступил. Число *к повторению* в заголовке учитывает только "
+"карточки, доступные сейчас."
 
-#: ../../source/manuel_entrainement.rst:73
+#: ../../source/manuel_entrainement.rst:74
 msgid ""
 "Les comptes d'Anki sont des liens : un clic sur les cartes dues, "
 "nouvelles, en cours ou en révision de la bande, ou sur une valeur des "
-"colonnes **Cartes**, **Nouvelles** et **Échues** de la liste, charge les "
-"positions correspondantes. De même, dans un tournoi ouvert, le nombre de "
-"positions ouvre exactement ces positions."
+"colonnes **Cartes**, **Nouvelles**, **Appr.** et **À revoir** de la "
+"liste, charge les positions correspondantes. De même, dans un tournoi "
+"ouvert, le nombre de positions ouvre exactement ces positions."
 msgstr ""
-"Числа Anki — это ссылки: щелчок по просроченным, новым, изучаемым или "
-"повторяемым карточкам полосы либо по значению в столбцах **Карточки**, "
-"**Новые** и **Просроченные** списка загружает соответствующие позиции. "
-"Так же в открытом турнире число позиций открывает ровно эти позиции."
+"Числа Anki являются ссылками: щелчок по карточкам к повторению, новым, "
+"изучаемым или повторяемым в полосе либо по значению в столбцах "
+"**Карточки**, **Новые**, **Изуч.** и **Повторить** списка загружает "
+"соответствующие позиции. Так же в открытом турнире число позиций "
+"открывает именно эти позиции."
 
-#: ../../source/manuel_entrainement.rst:79
+#: ../../source/manuel_entrainement.rst:81
 msgid ""
 "**Les décisions de videau font deux cartes, enchaînées.** Une décision de"
 " videau est deux questions — « double ? », puis « prend ? » — et "
@@ -206,7 +209,7 @@ msgstr ""
 "вторую: решение **дополняется**, а не раздувается. И когда обе подошли по"
 " сроку, вторая идёт **сразу** за первой."
 
-#: ../../source/manuel_entrainement.rst:86
+#: ../../source/manuel_entrainement.rst:88
 msgid ""
 "Chacune garde sa propre note et son propre calendrier : ce ne sont pas "
 "deux temps d'une même carte, ce sont deux cartes. L'enchaînement n'avance"
@@ -219,7 +222,7 @@ msgstr ""
 "упорядочивает уже подошедшие карточки, и только. Рождаясь вместе, они "
 "впервые подходят по сроку вместе, и именно там оно и полезно."
 
-#: ../../source/manuel_entrainement.rst:91
+#: ../../source/manuel_entrainement.rst:93
 msgid ""
 "**Afficher la réponse :** La carte pose une question — quel coup jouer, "
 "quelle action de videau, ou quels nombres porte un score. Réfléchissez, "
@@ -238,7 +241,7 @@ msgstr ""
 "появляется под кнопками оценки, которые остаются на своём месте и под "
 "рукой. Клик по ходу в списке показывает его на доске."
 
-#: ../../source/manuel_entrainement.rst:101
+#: ../../source/manuel_entrainement.rst:103
 msgid ""
 "Rien ne vous oblige à dévoiler la réponse pour évaluer : si vous êtes sûr"
 " de vous, les touches *1* à *4* restent actives. La réponse se remasque à"
@@ -252,7 +255,7 @@ msgstr ""
 "зайдите в панель Eval или к комментарию позиции, и он будет ждать вас по "
 "возвращении."
 
-#: ../../source/manuel_entrainement.rst:106
+#: ../../source/manuel_entrainement.rst:108
 msgid ""
 "Une position dépourvue d'analyse enregistrée l'indique directement, sans "
 "zone masquée."
@@ -260,7 +263,7 @@ msgstr ""
 "Позиция без записанного анализа сообщает об этом напрямую, без скрытой "
 "области."
 
-#: ../../source/manuel_entrainement.rst:109
+#: ../../source/manuel_entrainement.rst:111
 msgid ""
 "**Répondre au damier.** Par défaut, vous vous notez vous-même. Dans les "
 "Paramètres d'un paquet de positions, cochez *Répondre au damier* : pour "
@@ -293,7 +296,7 @@ msgstr ""
 "Карточки куба, карточки счёта и колоды карточек счёта остаются на "
 "самооценке. Открыть ответ, не сыграв, значит отказаться от хода."
 
-#: ../../source/manuel_entrainement.rst:123
+#: ../../source/manuel_entrainement.rst:125
 msgid ""
 "**Limiter la séance.** Par défaut, une séance de révision va jusqu'au "
 "bout des cartes dues. Vous pouvez la borner à un nombre de cartes, par "
@@ -313,7 +316,7 @@ msgstr ""
 "очереди. Чтобы всё же продолжить, есть свободная тренировка: она "
 "показывает другие позиции, ничего не меняя в расписании."
 
-#: ../../source/manuel_entrainement.rst:131
+#: ../../source/manuel_entrainement.rst:133
 msgid ""
 "Une limite de **0** ne sert aucune carte : c'est un état à part entière, "
 "utile pour geler un paquet le temps de préparer un tournoi, et ce n'est "
@@ -324,21 +327,56 @@ msgstr ""
 "полезное, чтобы заморозить колоду на время подготовки к турниру, и это не"
 " то же самое, что «нет предела». Кнопка *Учить* при этом неактивна."
 
-#: ../../source/manuel_entrainement.rst:135
+#: ../../source/manuel_entrainement.rst:137
 msgid ""
-"La limite porte sur la **séance**, pas sur la journée. Un paquet "
-"blunderDB est bâti sur une collection ou une recherche : c'est un corpus "
-"fini, introduit en quelques séances, dont le volume quotidien est déjà "
-"borné par sa taille. Un plafond par jour n'y mordrait jamais, ou bien "
-"créerait un retard sur un paquet qui tenait en une séance."
+"**Nouvelles cartes par jour.** Un paquet introduit au plus **50** "
+"nouvelles cartes par jour : un paquet de 300 positions ne les sert pas "
+"toutes le premier soir. Une carte est introduite par sa première note ; "
+"annuler cette note la rend au quota du jour. Les cartes en apprentissage "
+"et à revoir ne sont jamais plafonnées : une carte due n'est pas cachée. "
+"Le jour commence à **4 h**, heure locale de la machine (celle du démon "
+"pour une base servie par ``serve``) : une révision faite à 2 h compte "
+"pour la veille. Les deux bornes se cumulent : la limite de séance et le "
+"quota du jour, la plus étroite arrête la séance."
 msgstr ""
-"Предел относится к **сессии**, а не ко дню. Колода blunderDB строится на "
-"коллекции или на поиске: это конечный набор, вводимый за несколько "
-"сессий, и его дневной объём уже ограничен его размером. Дневной потолок "
-"либо никогда не сработал бы, либо создал бы отставание на колоде, которая"
-" укладывалась в одну сессию."
+"**Новые карточки в день.** Колода вводит не более **50** новых карточек в"
+" день: колода из 300 позиций не выдаёт их все в первый вечер. Карточка "
+"вводится первой оценкой; отмена этой оценки возвращает её в квоту дня. "
+"Карточки в изучении и к повторению никогда не ограничиваются: карточка, "
+"срок которой наступил, не скрывается. День начинается в **4 ч** по "
+"местному времени машины (по времени демона для базы, обслуживаемой через "
+"``serve``): повторение в 2 ч засчитывается за предыдущий день. Обе "
+"границы действуют вместе: лимит сеанса и квота дня, более узкая завершает"
+" сеанс."
 
-#: ../../source/manuel_entrainement.rst:141
+#: ../../source/manuel_entrainement.rst:146
+msgid ""
+"**Réglages de la bibliothèque, réglages du paquet.** Six réglages ont une"
+" valeur par défaut, commune à tous les paquets de la base : nouvelles "
+"cartes par jour, cartes par séance, début de journée, rétention cible, "
+"intervalle maximal et flou. Ils se règlent dans la configuration, onglet "
+"*Révision espacée*. Dans les Paramètres d'un paquet, chaque réglage porte"
+" une case *Propre à ce paquet* : décochée, le paquet suit le défaut, "
+"affiché et verrouillé, et un changement du défaut le change ; cochée, la "
+"valeur du paquet l'emporte. Un paquet créé avant ces réglages garde son "
+"rythme : sa rétention, son intervalle maximal, son flou et sa limite de "
+"séance deviennent des réglages propres là où ils différaient du défaut. "
+"En ligne de commande : ``blunderdb anki settings`` (voir :doc:`cli`)."
+msgstr ""
+"**Настройки библиотеки, настройки колоды.** У шести настроек есть "
+"значение по умолчанию, общее для всех колод базы: новые карточки в день, "
+"карточки за сеанс, начало дня, целевое удержание, максимальный интервал и"
+" разброс. Они задаются в конфигурации, на вкладке *Интервальное "
+"повторение*. В Настройках колоды у каждой настройки есть флажок *Своё для"
+" этой колоды*: если он снят, колода следует значению по умолчанию, "
+"показанному и заблокированному, и изменение значения по умолчанию меняет "
+"и её; если установлен, значение колоды главнее. Колода, созданная до этих"
+" настроек, сохраняет свой ритм: её удержание, максимальный интервал, "
+"разброс и лимит сеанса становятся собственными настройками там, где они "
+"отличались от значения по умолчанию. В командной строке: ``blunderdb anki"
+" settings`` (см. :doc:`cli`)."
+
+#: ../../source/manuel_entrainement.rst:157
 msgid ""
 "**Entraînement libre (cram) :** Le bouton *Bachoter*, à côté de "
 "*Étudier*, lance une session d'entraînement libre : des positions "
@@ -359,7 +397,7 @@ msgstr ""
 "*Далее* (клавиши *1*–*4*) листает позиции. *Esc* возвращает к списку без "
 "сохранения прерванного сеанса."
 
-#: ../../source/manuel_entrainement.rst:150
+#: ../../source/manuel_entrainement.rst:166
 msgid ""
 "**Écarter une carte, sans la noter.** Pendant une révision, un clic droit"
 " sur l'en-tête de la carte ouvre trois gestes qui la sortent de la séance"
@@ -369,7 +407,7 @@ msgstr ""
 "по заголовку карточки открывает три жеста, которые убирают её из сеанса, "
 "ничего не сообщая планировщику:"
 
-#: ../../source/manuel_entrainement.rst:154
+#: ../../source/manuel_entrainement.rst:170
 msgid ""
 "**Suspendre** — la carte garde son échéancier et ne remonte plus jamais "
 "tant qu'elle est suspendue. C'est la manière de mettre de côté une carte "
@@ -379,7 +417,7 @@ msgstr ""
 "появляется, пока приостановлена. Так откладывают неверную или ещё "
 "бесполезную карточку, не теряя связанной с ней истории."
 
-#: ../../source/manuel_entrainement.rst:158
+#: ../../source/manuel_entrainement.rst:174
 msgid ""
 "**Enterrer** — la carte disparaît jusqu'au lendemain. Contrairement à la "
 "suspension, cela ne dit rien de sa valeur : c'est pour celle que l'on "
@@ -391,7 +429,7 @@ msgstr ""
 "только что встретилась в другом месте, или которую не хочется видеть "
 "дважды за вечер."
 
-#: ../../source/manuel_entrainement.rst:162
+#: ../../source/manuel_entrainement.rst:178
 msgid ""
 "**Retirer** — la carte quitte le paquet, après confirmation. La position,"
 " elle, reste dans la base : un paquet est une liste d'étude sur la "
@@ -401,7 +439,7 @@ msgstr ""
 "остаётся в базе: колода — это список для изучения поверх библиотеки, а не"
 " её копия."
 
-#: ../../source/manuel_entrainement.rst:166
+#: ../../source/manuel_entrainement.rst:182
 msgid ""
 "Aucun de ces trois gestes n'enregistre de note : une carte écartée n'est "
 "pas une carte répondue, et elle ne compte pas dans le décompte de la "
@@ -410,7 +448,7 @@ msgstr ""
 "Ни один из трёх жестов не записывает оценку: отложенная карточка не есть "
 "отвеченная карточка и не входит в счёт сеанса."
 
-#: ../../source/manuel_entrainement.rst:169
+#: ../../source/manuel_entrainement.rst:185
 msgid ""
 "**Journal des révisions.** Dans les Paramètres d'un paquet, le bouton "
 "*Journal des révisions* montre ce que le planificateur a été **dit** — "
@@ -428,7 +466,7 @@ msgstr ""
 "её там нельзя: расписание остаётся вне досягаемости, и именно это правило"
 " делает журнал полезным — прошлое не переписать, но его можно знать."
 
-#: ../../source/manuel_entrainement.rst:178
+#: ../../source/manuel_entrainement.rst:194
 msgid ""
 "**Arrêt/Reprise :** Vous pouvez interrompre une session de révision à "
 "tout moment avec *Esc*. Le bouton change en *Reprendre* et affiche votre "
@@ -439,21 +477,21 @@ msgstr ""
 "прогресс. Нажмите на неё, чтобы продолжить с того места, где "
 "остановились."
 
-#: ../../source/manuel_entrainement.rst:182
+#: ../../source/manuel_entrainement.rst:198
 msgid ""
 "**Gestion des paquets :** Utilisez les boutons d'action pour renommer, "
 "synchroniser, réinitialiser ou supprimer des paquets (confirmation "
 "demandée pour ces deux dernières actions). Les paramètres FSRS (rétention"
-" cible, intervalle maximum, aléa) peuvent être configurés par paquet dans"
-" les Paramètres (icône engrenage)."
+" cible, intervalle maximum, aléa) suivent les défauts de la bibliothèque "
+"ou se règlent par paquet dans les Paramètres (icône engrenage)."
 msgstr ""
 "**Управление колодами:** Кнопки действий позволяют переименовать, "
 "синхронизировать, сбросить или удалить колоды (для двух последних "
 "спрашивается подтверждение). Параметры FSRS (целевое удержание, "
-"максимальный интервал, разброс) настраиваются для каждой колоды в "
-"Настройках (значок шестерёнки)."
+"максимальный интервал, разброс) следуют значениям библиотеки по умолчанию"
+" или настраиваются для каждой колоды в Настройках (значок шестерёнки)."
 
-#: ../../source/manuel_entrainement.rst:188
+#: ../../source/manuel_entrainement.rst:204
 msgid ""
 "**Rétention : la cible et la mesure.** La *rétention cible* est votre "
 "choix sur le compromis entre charge de travail et qualité du rappel : "
@@ -472,7 +510,7 @@ msgstr ""
 "вашим процентом успеха. Меньше чем при двух десятках повторений измерение"
 " не показывается: оно читалось бы как факт, будучи всего лишь шумом."
 
-#: ../../source/manuel_entrainement.rst:197
+#: ../../source/manuel_entrainement.rst:213
 msgid ""
 "Changer la rétention **n'est pas rétroactif** : chaque carte adopte le "
 "nouveau rythme à sa prochaine révision, et les échéances déjà fixées ne "
@@ -482,7 +520,7 @@ msgstr ""
 "перенимает новый ритм на следующем повторении, а уже назначенные сроки не"
 " сдвигаются. Поэтому эффект постепенный и в тот же день незаметен."
 
-#: ../../source/manuel_entrainement.rst:201
+#: ../../source/manuel_entrainement.rst:217
 msgid ""
 "L'*intervalle maximum* borne l'espacement. Un paquet créé récemment "
 "démarre à un an : une position que l'algorithme reporterait de plusieurs "
@@ -496,11 +534,11 @@ msgstr ""
 "игра меняется быстрее этого. Более старые колоды сохраняют то значение, "
 "которое у них было."
 
-#: ../../source/manuel_entrainement.rst:209
+#: ../../source/manuel_entrainement.rst:225
 msgid "Panneau Entraînement"
 msgstr "Панель Тренировка"
 
-#: ../../source/manuel_entrainement.rst:211
+#: ../../source/manuel_entrainement.rst:227
 msgid ""
 "Le panneau **Anki** fait réviser ce qui se **retient** ; le panneau "
 "**Entraînement** fait travailler ce qui se **calcule**, sous la pendule. "
@@ -516,15 +554,15 @@ msgstr ""
 "вычисляется здесь и запоминается в :ref:`колоде карточек счёта "
 "<panneau_anki>`."
 
-#: ../../source/manuel_entrainement.rst:218
+#: ../../source/manuel_entrainement.rst:234
 msgid "Au repos, le panneau montre le lanceur et le bilan des sessions passées."
 msgstr "В покое панель показывает запуск и итог прошедших сессий."
 
-#: ../../source/manuel_entrainement.rst:221
+#: ../../source/manuel_entrainement.rst:237
 msgid "Le lanceur"
 msgstr "Запуск"
 
-#: ../../source/manuel_entrainement.rst:223
+#: ../../source/manuel_entrainement.rst:239
 msgid ""
 "Trois réglages, un par ligne ; « Démarrer » est au bout de la bande d'en-"
 "tête :"
@@ -532,7 +570,7 @@ msgstr ""
 "Три настройки, по одной в строке; «Начать» находится в конце полосы "
 "заголовка:"
 
-#: ../../source/manuel_entrainement.rst:225
+#: ../../source/manuel_entrainement.rst:241
 msgid ""
 "l'**exercice** — *Scores*, *Comptage des pips*, *Bearoff*, *Évaluation*, "
 "*Décision* ou *Ouverture* ;"
@@ -540,7 +578,7 @@ msgstr ""
 "**упражнение** — *Счёт*, *Пипы*, *Bearoff*, *Оценка*, *Решения* или "
 "*Дебют*;"
 
-#: ../../source/manuel_entrainement.rst:226
+#: ../../source/manuel_entrainement.rst:242
 msgid ""
 "la **source** de la question, quand l'exercice en a plusieurs — *Vivier* "
 "(des formes canoniques de l'exercice), *Plateau* (la position telle "
@@ -550,7 +588,7 @@ msgstr ""
 "(канонические формы упражнения), *Plateau* (позиция как она есть) или "
 "*Base* (позиция из просматриваемого списка);"
 
-#: ../../source/manuel_entrainement.rst:229
+#: ../../source/manuel_entrainement.rst:245
 msgid ""
 "pour *Ouverture*, à la place de la source, le **jet** posé — *1st roll* "
 "(le coup d'ouverture) ou *2nd roll* (la réponse) ; *1st roll* par défaut "
@@ -560,7 +598,7 @@ msgstr ""
 " бросок* (1st roll, дебютный ход) или *2-й бросок* (2nd roll, ответ); по "
 "умолчанию *1-й бросок*;"
 
-#: ../../source/manuel_entrainement.rst:231
+#: ../../source/manuel_entrainement.rst:247
 msgid ""
 "pour *Ouverture* encore, le **mode**, exclusif : *Catégories XG* (par "
 "défaut) tire parmi les **catégories** cochées — *Money*, *DMP*, *Gammon "
@@ -578,11 +616,11 @@ msgstr ""
 "away, без выбора счёта. Категория или режим *Матч до 5*, которых нет в "
 "книге, неактивны;"
 
-#: ../../source/manuel_entrainement.rst:237
+#: ../../source/manuel_entrainement.rst:253
 msgid "la **limite par question** — aucune, 15, 30 ou 60 secondes."
 msgstr "**лимит на вопрос** — нет, 15, 30 или 60 секунд."
 
-#: ../../source/manuel_entrainement.rst:239
+#: ../../source/manuel_entrainement.rst:255
 msgid ""
 "La source, ou le jet, choisi est mémorisé pour chaque exercice, d'une "
 "session à l'autre."
@@ -590,7 +628,7 @@ msgstr ""
 "Выбранный источник (или бросок) запоминается для каждого упражнения, от "
 "сеанса к сеансу."
 
-#: ../../source/manuel_entrainement.rst:241
+#: ../../source/manuel_entrainement.rst:257
 msgid ""
 "La liste parcourue peut venir des *erreurs récurrentes* du panneau Stats "
 ": un clic sur « Quiz sur ce groupe » la remplace par les positions du "
@@ -600,7 +638,7 @@ msgstr ""
 " Статистика: щелчок по «Викторина по этой группе» заменяет его позициями "
 "группы и запускает упражнение «Решение»."
 
-#: ../../source/manuel_entrainement.rst:245
+#: ../../source/manuel_entrainement.rst:261
 msgid ""
 "``train scores``, ``train pips``, ``train bearoff``, ``train "
 "evaluation``, ``train decision`` et ``train opening`` ouvrent le panneau "
@@ -616,11 +654,11 @@ msgstr ""
 "синоним ``train decision``, ``train ouverture`` и ``train book`` — "
 "синонимы ``train opening``."
 
-#: ../../source/manuel_entrainement.rst:252
+#: ../../source/manuel_entrainement.rst:268
 msgid "Les six exercices"
 msgstr "Шесть упражнений"
 
-#: ../../source/manuel_entrainement.rst:254
+#: ../../source/manuel_entrainement.rst:270
 msgid ""
 "**Scores** tire au sort l'un des 36 scores non ordonnés de 2 à 9 away et "
 "affiche une **fiche de score** : deux colonnes — *Vous* et *L'adversaire*"
@@ -634,7 +672,7 @@ msgstr ""
 "затем при кубе 4, каждая для длинной гонки и для последнего броска, затем"
 " ценность гаммона при кубах 1, 2 и 4."
 
-#: ../../source/manuel_entrainement.rst:259
+#: ../../source/manuel_entrainement.rst:275
 msgid ""
 "L'infobulle de « Révéler » rappelle le geste — estimer chaque nombre de "
 "tête, puis *Révéler*, puis cliquer ceux qu'on a ratés —, et le plateau "
@@ -644,7 +682,7 @@ msgstr ""
 "оценить каждое число в уме, затем *Показать*, затем щёлкнуть ошибочные, —"
 " а доска показывает выпавший счёт на пустом столе."
 
-#: ../../source/manuel_entrainement.rst:263
+#: ../../source/manuel_entrainement.rst:279
 msgid ""
 "Chaque colonne ne porte que les cases que les tables de référence — "
 "celles du :ref:`panneau Données de référence <panneau_reference>` — "
@@ -666,7 +704,7 @@ msgstr ""
 "скорректированная точка принятия сочетает значения гаммона обоих игроков,"
 " а именно точка принятия соперника говорит, пройдёт ли ваш дубль."
 
-#: ../../source/manuel_entrainement.rst:274
+#: ../../source/manuel_entrainement.rst:290
 msgid ""
 "**Comptage des pips** demande le compte de pions des **deux** camps. Le "
 "pipcount du plateau est masqué tant que la question est ouverte ; « "
@@ -686,7 +724,7 @@ msgstr ""
 " один вопрос по показанной позиции; источник *База* вытягивает новую "
 "позицию на каждый вопрос и переносит её на доску."
 
-#: ../../source/manuel_entrainement.rst:283
+#: ../../source/manuel_entrainement.rst:299
 msgid ""
 "**Bearoff** demande l'**EPC des deux camps** — le compte de pions "
 "effectif, celui qui ajoute au pipcount le gaspillage des pions qui "
@@ -698,7 +736,7 @@ msgstr ""
 "Это область, где движок точен, и та, где EPC действительно отличается от "
 "счёта пунктов."
 
-#: ../../source/manuel_entrainement.rst:288
+#: ../../source/manuel_entrainement.rst:304
 msgid ""
 "Chaque question est **engendrée** : le moteur part d'une graine et joue "
 "quelques lancers, et c'est l'instantané qui vous est posé. Un placement "
@@ -716,7 +754,7 @@ msgstr ""
 " полуходов — никогда ноль, ведь вы её только что видели) или из *Base* "
 "(позиция из просматриваемого списка, как она есть: она уже настоящая)."
 
-#: ../../source/manuel_entrainement.rst:296
+#: ../../source/manuel_entrainement.rst:312
 msgid ""
 "Le domaine de l'exercice : les **deux camps entièrement dans leur jan**, "
 "de **4 à 15 pions** par camp et le reste sorti, videau au centre, en "
@@ -734,7 +772,7 @@ msgstr ""
 "доска — исключение: вопрос берётся тогда из набора, и панель говорит "
 "почему."
 
-#: ../../source/manuel_entrainement.rst:303
+#: ../../source/manuel_entrainement.rst:319
 msgid ""
 "L'exercice a besoin de la table de bearoff à un camp ; tant qu'elle "
 "s'engendre en arrière-plan (voir :ref:`configuration`), il le dit plutôt "
@@ -744,7 +782,7 @@ msgstr ""
 " (см. :ref:`configuration`), оно говорит об этом, вместо того чтобы "
 "задавать вопрос без ответа."
 
-#: ../../source/manuel_entrainement.rst:307
+#: ../../source/manuel_entrainement.rst:323
 msgid ""
 "**Évaluation** demande ce que vaut une position : les **chances de gain "
 "du joueur au trait**, en pourcentage, et l'**action de videau** — *Pas de"
@@ -759,7 +797,7 @@ msgstr ""
 "Eval, спрошенные до того, как они показаны. Область — **любая позиция**: "
 "гонка так же, как позиция с контактом, в **игре на деньги**."
 
-#: ../../source/manuel_entrainement.rst:313
+#: ../../source/manuel_entrainement.rst:329
 msgid ""
 "Comme pour Bearoff, la question est **engendrée** : la graine vient du "
 "*Vivier* (une position où le contact vient de se rompre, puis zéro à dix "
@@ -787,7 +825,7 @@ msgstr ""
 " партия, — **отклоняется с объяснением**; с пустой доской вопрос берётся "
 "из набора."
 
-#: ../../source/manuel_entrainement.rst:325
+#: ../../source/manuel_entrainement.rst:341
 msgid ""
 "La vérité est celle du moteur : la base de bearoff à deux camps quand la "
 "position y figure, gammonNet à sa profondeur canonique partout ailleurs, "
@@ -799,7 +837,7 @@ msgstr ""
 " панель говорит, кто ответил. Ничего не оценивается приблизительно: "
 "позиция, которую движок не оценивает, не задаётся."
 
-#: ../../source/manuel_entrainement.rst:330
+#: ../../source/manuel_entrainement.rst:346
 msgid ""
 "**Décision** pose une décision **déjà analysée** : une position de la "
 "liste parcourue — sa seule source —, avec la décision qu'elle porte, coup"
@@ -817,7 +855,7 @@ msgstr ""
 "говорит. Без открытой базы или без проанализированной позиции в списке "
 "упражнение **отказывает, называя причину**, и ничего не запускается."
 
-#: ../../source/manuel_entrainement.rst:338
+#: ../../source/manuel_entrainement.rst:354
 msgid ""
 "**Ouverture** pose **l'un des deux premiers jets d'une partie à un "
 "score**, selon le jet choisi au lanceur : en *1st roll*, l'ouverture du "
@@ -843,7 +881,7 @@ msgstr ""
 "стороны — пятнадцать дебютных бросков, затем ответы после дебютных ходов,"
 " равных лучшему при этом счёте. Книга — единственный источник упражнения."
 
-#: ../../source/manuel_entrainement.rst:350
+#: ../../source/manuel_entrainement.rst:366
 msgid ""
 "Les scores se tirent par **catégories** (*Money*, *DMP*, *Gammon save*, "
 "*Gammon go*), parce que, de 4 à 7 away, les meilleurs coups changent à "
@@ -855,7 +893,7 @@ msgstr ""
 "меняются от счёта к счёту, тогда как эти четыре ситуации играются "
 "по-разному. В задании категория названа рядом со счётом."
 
-#: ../../source/manuel_entrainement.rst:355
+#: ../../source/manuel_entrainement.rst:371
 msgid ""
 "Tant qu'une question d'*Évaluation*, de *Décision* ou d'*Ouverture* "
 "attend sa réponse, le panneau Analyse est masqué : il porte la réponse."
@@ -863,11 +901,11 @@ msgstr ""
 "Пока вопрос *Évaluation*, *Décision* или *Ouverture* ждёт ответа, панель "
 "анализа закрыта: она несёт ответ."
 
-#: ../../source/manuel_entrainement.rst:359
+#: ../../source/manuel_entrainement.rst:375
 msgid "Répondre"
 msgstr "Ответ"
 
-#: ../../source/manuel_entrainement.rst:361
+#: ../../source/manuel_entrainement.rst:377
 msgid ""
 "Le mode de réponse est une propriété de l'exercice, jamais un réglage : "
 "ce qui se **compte ou se récite** se déclare, ce qui s'**estime** se "
@@ -877,7 +915,7 @@ msgstr ""
 " помнят наизусть**, раскрывают, то, что **оценивают**, вводят — потому "
 "что там величина ошибки и есть урок."
 
-#: ../../source/manuel_entrainement.rst:365
+#: ../../source/manuel_entrainement.rst:381
 msgid ""
 "*Scores* et *Comptage des pips* se **déclarent** : vous calculez de tête,"
 " vous cliquez « Révéler », et la vérité s'affiche. Chaque nombre est "
@@ -895,7 +933,7 @@ msgstr ""
 "ячейка таблицы верны или неверны, и запись не научит большему, чем "
 "чтение."
 
-#: ../../source/manuel_entrainement.rst:372
+#: ../../source/manuel_entrainement.rst:388
 msgid ""
 "*Bearoff* se **saisit** : vous écrivez les deux EPC, « Valider » les juge"
 " à un demi-pion près — la granularité à laquelle l'EPC change une "
@@ -911,7 +949,7 @@ msgstr ""
 "переоценить — не то же, что недооценить, и именно сводка делает из этого "
 "среднее."
 
-#: ../../source/manuel_entrainement.rst:378
+#: ../../source/manuel_entrainement.rst:394
 msgid ""
 "*Évaluation* mêle les deux gestes dans une même question. Les chances de "
 "gain se **saisissent** et se jugent à cinq points près, écart signé "
@@ -939,7 +977,7 @@ msgstr ""
 " считает оба числа отдельно: можно хорошо оценить позицию и неверно "
 "прочесть её куб."
 
-#: ../../source/manuel_entrainement.rst:390
+#: ../../source/manuel_entrainement.rst:406
 msgid ""
 "*Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur"
 " le damier** : un clic sur un pion le joue du premier dé non joué (le dé "
@@ -973,7 +1011,7 @@ msgstr ""
 "был фокус, кроме кнопки. При решении по кубу нажмите *Без дубля*, *Дубль,"
 " взять* или *Дубль, пас*: щелчок и есть ответ."
 
-#: ../../source/manuel_entrainement.rst:405
+#: ../../source/manuel_entrainement.rst:421
 msgid ""
 "La correction distingue trois issues, et les confondre mentirait. Un "
 "**coup illégal** n'est pas un coup mal choisi — c'est une faute de règle."
@@ -990,7 +1028,7 @@ msgstr ""
 "сколько говорит анализ, в миллипунктах. Верен только оценённый ход без "
 "потерь; лучший ход показывается в любом случае."
 
-#: ../../source/manuel_entrainement.rst:412
+#: ../../source/manuel_entrainement.rst:428
 msgid ""
 "*Ouverture* se **choisit** aussi, coup joué sur le damier comme en "
 "*Décision* — mêmes gestes, même champ de notation. Le panneau dit le jet "
@@ -1021,7 +1059,7 @@ msgstr ""
 " считает дебют и ответ отдельно: можно знать свои дебюты и плохо "
 "отвечать."
 
-#: ../../source/manuel_entrainement.rst:425
+#: ../../source/manuel_entrainement.rst:441
 msgid ""
 "Le chronomètre part à l'affichage de la question et s'arrête à « Révéler "
 "», à « Valider », au clic d'une action de videau de *Décision* ou au coup"
@@ -1043,7 +1081,7 @@ msgstr ""
 "который не был дан. Просроченное решение показывает лучший ход и не "
 "входит в PR сессии."
 
-#: ../../source/manuel_entrainement.rst:435
+#: ../../source/manuel_entrainement.rst:451
 msgid ""
 "« Suivante » enregistre la question et en pose une autre ; ENTRÉE, hors "
 "d'un champ ou d'un bouton, fait de même une fois la réponse affichée, ou "
@@ -1064,7 +1102,7 @@ msgstr ""
 "вопроса («Показать», «Проверить» или «Далее»). Доска показывает вопрос и "
 "его ответ, она не несёт ни одного органа управления."
 
-#: ../../source/manuel_entrainement.rst:445
+#: ../../source/manuel_entrainement.rst:461
 msgid ""
 "Tant qu'une question est posée sur le plateau, révélée ou non, les "
 "touches qui parcourent la liste ne la font pas défiler : la question "
@@ -1074,11 +1112,11 @@ msgstr ""
 "список, его не прокручивают: вопрос удерживает доску до « Suivante », « "
 "Terminer » или « Quitter »."
 
-#: ../../source/manuel_entrainement.rst:450
+#: ../../source/manuel_entrainement.rst:466
 msgid "Le journal et le bilan"
 msgstr "Журнал и итог"
 
-#: ../../source/manuel_entrainement.rst:452
+#: ../../source/manuel_entrainement.rst:468
 msgid ""
 "Les sessions terminées sont conservées dans la base elle-même — elles "
 "suivent donc le fichier — et sans plafond. Au repos, le panneau affiche "
@@ -1093,7 +1131,7 @@ msgstr ""
 "**тенденцию**, то есть разницу между долей ошибок десяти последних сессий"
 " и всех сессий — отрицательная означает, что вы прогрессируете."
 
-#: ../../source/manuel_entrainement.rst:459
+#: ../../source/manuel_entrainement.rst:475
 msgid ""
 "Pour *Décision*, la ligne donne aussi le **PR** de la dernière session, "
 "calculé par la formule que les statistiques appliquent au jeu réel — 500 "
@@ -1106,7 +1144,7 @@ msgstr ""
 "— 500 × средняя ошибка в нормализованной эквити по оценённым решениям. PR"
 " тренировки 6 и PR матча 6 измеряют одно и то же по одной шкале."
 
-#: ../../source/manuel_entrainement.rst:465
+#: ../../source/manuel_entrainement.rst:481
 msgid ""
 "Cliquer le nom de l'exercice déplie le détail **par type de nombre** : « "
 "Point de prise 4 · dernier lancer, 6 / 9 ». C'est ce détail qui fait "
@@ -1120,7 +1158,7 @@ msgstr ""
 " же клетка одной и той же таблицы, увиденная с той или другой стороны, — "
 "одна-единственная слабость."
 
-#: ../../source/manuel_entrainement.rst:470
+#: ../../source/manuel_entrainement.rst:486
 msgid ""
 "Une question de *Décision* garde au journal sa position, la réponse "
 "donnée et son coût en millipoints. Le détail de *Décision* porte donc "
@@ -1133,7 +1171,7 @@ msgstr ""
 "кнопки, действующие на все позиции с ошибками, каждую один раз, последнюю"
 " ошибочную первой — вопрос, не уложившийся в срок, считается ошибочным:"
 
-#: ../../source/manuel_entrainement.rst:475
+#: ../../source/manuel_entrainement.rst:491
 msgid ""
 "**Reprendre mes ratés** — les positions ratées deviennent la liste "
 "parcourue et une session *Décision* repart dessus ;"
@@ -1141,15 +1179,15 @@ msgstr ""
 "**Повторить мои ошибки** — позиции с ошибками становятся просматриваемым "
 "списком, и сеанс «Решения» начинается заново на них;"
 
-#: ../../source/manuel_entrainement.rst:477
+#: ../../source/manuel_entrainement.rst:493
 msgid "**Paquet Anki des ratés** — un paquet Anki de ces positions ;"
 msgstr "**Колода Anki из ошибок** — колода Anki из этих позиций;"
 
-#: ../../source/manuel_entrainement.rst:478
+#: ../../source/manuel_entrainement.rst:494
 msgid "**Collection des ratés** — une collection de ces positions."
 msgstr "**Коллекция ошибок** — коллекция из этих позиций."
 
-#: ../../source/manuel_entrainement.rst:480
+#: ../../source/manuel_entrainement.rst:496
 msgid ""
 "Le paquet et la collection sont nommés « Ratés à Décision » suivis de la "
 "date du jour. En ligne de commande, ``training missed`` rend la même "
@@ -1162,11 +1200,11 @@ msgstr ""
 "него колоду (``--deck``) или коллекцию (``--collection``), а ``training "
 "sessions`` перечитывает журнал (см. :ref:`cli_training`)."
 
-#: ../../source/manuel_entrainement.rst:488
+#: ../../source/manuel_entrainement.rst:504
 msgid "Panneau Duel"
 msgstr "Панель Дуэли"
 
-#: ../../source/manuel_entrainement.rst:490
+#: ../../source/manuel_entrainement.rst:506
 msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
@@ -1188,7 +1226,7 @@ msgstr ""
 "сообщает в строке состояния, почему blunderDB как арбитр отклоняет "
 "начало."
 
-#: ../../source/manuel_entrainement.rst:499
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire "
@@ -1204,7 +1242,7 @@ msgstr ""
 "на своём конце. **Старт** требует выбора, недоступного (серого), пока "
 "позиция на доске его не запрашивает:"
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1216,7 +1254,7 @@ msgstr ""
 "куб и его владелец, кости — положенные на сторону игрока, они дают ему "
 "ход — и счёт."
 
-#: ../../source/manuel_entrainement.rst:510
+#: ../../source/manuel_entrainement.rst:526
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1225,7 +1263,7 @@ msgstr ""
 "**Кости** (старт с доски с костями): «Кости доски» (по умолчанию) играет "
 "выставленный бросок; «Перебросить» заставляет Арбитра бросить заново."
 
-#: ../../source/manuel_entrainement.rst:512
+#: ../../source/manuel_entrainement.rst:528
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1239,7 +1277,7 @@ msgstr ""
 "бросает, либо соперник отвечает на предложенное удвоение; «После куба» "
 "сразу переходит к броску, предложенное удвоение при этом принимается."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:533
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1251,15 +1289,15 @@ msgstr ""
 "сохранённый контроль времени или **Своя** (свободные минуты на очко и "
 "задержка, игра без сохранения)."
 
-#: ../../source/manuel_entrainement.rst:522
+#: ../../source/manuel_entrainement.rst:538
 msgid "Le reste du formulaire :"
 msgstr "Остальная часть формы:"
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:540
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Матч** от 1 до 25 очков или **игра на деньги** (Jacoby по выбору)."
 
-#: ../../source/manuel_entrainement.rst:525
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1284,7 +1322,7 @@ msgstr ""
 "и каждая партия снова начинается с той же исходной позиции (см. "
 ":ref:`duel_serie`); в игре на деньги серия требует «Одна партия»."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:551
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1308,7 +1346,7 @@ msgstr ""
 "выбранный сохранённый контроль времени. Сессия на деньги играется без "
 "контроля времени."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:560
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1320,7 +1358,7 @@ msgstr ""
 "каждого уровня, например «instant (0-ply)» или «normal (2-ply, с "
 "отсечением)»; глубже значит сильнее и медленнее."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1329,7 +1367,7 @@ msgstr ""
 "отбрасывается и не становится Матчем; без открытой базы флажок "
 "недоступен."
 
-#: ../../source/manuel_entrainement.rst:550
+#: ../../source/manuel_entrainement.rst:566
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1339,7 +1377,7 @@ msgstr ""
 " даже кнопкой панели инструментов или клавишей ``P``; он возвращается при"
 " выходе из Дуэли."
 
-#: ../../source/manuel_entrainement.rst:553
+#: ../../source/manuel_entrainement.rst:569
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1347,7 +1385,7 @@ msgstr ""
 "Поведение доски не входит в партию: оно настраивается на вкладке "
 "**Дуэль** :ref:`настроек <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1358,7 +1396,7 @@ msgstr ""
 "скользить; «Нет» ставит его ход сразу, показывая кубики на мгновение. По "
 "умолчанию «Обычно», или «Нет», если система просит уменьшить движение."
 
-#: ../../source/manuel_entrainement.rst:560
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1368,7 +1406,7 @@ msgstr ""
 " завершённый ход подтверждается и щелчком по фону доски — где угодно, "
 "кроме шашки, которой можно ходить."
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1376,7 +1414,7 @@ msgstr ""
 "«Продолжить игру» заново открывает приостановленную Дуэль с того же "
 "места, с теми же предстоящими бросками; её часы были остановлены."
 
-#: ../../source/manuel_entrainement.rst:567
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1386,7 +1424,7 @@ msgstr ""
 "переносит, потому что её будущие броски не должны выходить ни по какому "
 "пути до конца. Завершённая Дуэль переносится как любой Match."
 
-#: ../../source/manuel_entrainement.rst:571
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1423,7 +1461,7 @@ msgstr ""
 "Остаются только Стопка (``B``), pipcount (``P``, если он не скрыт для "
 "Дуэли) и справка."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1435,13 +1473,13 @@ msgstr ""
 "кнопки, «Удвоить» и «Отмена», без окна. Когда куб недоступен, бросок "
 "автоматический."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
 msgstr "При удвоении Бота кнопки «Принять» и «Сдаться» так же появляются на доске."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:610
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1453,7 +1491,7 @@ msgstr ""
 "четырьмя щелчками. Шашку можно также перетащить к месту назначения. "
 "Проходят только шаги легального хода."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1463,7 +1501,7 @@ msgstr ""
 " затемняется наполовину после первого. Завершённый ход затемняет все "
 "кости, в том числе те, что правило не позволяет сыграть."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1475,7 +1513,7 @@ msgstr ""
 "сыгранные шашки (``BACKSPACE`` тоже); если ни одна шашка не сыграна, он "
 "меняет кубики местами (на дубле ничего не меняется)."
 
-#: ../../source/manuel_entrainement.rst:605
+#: ../../source/manuel_entrainement.rst:621
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1487,7 +1525,7 @@ msgstr ""
 "фону доски, если это разрешено настройкой. Рамка исчезает сразу после "
 "подтверждения. После этого ничего нельзя вернуть."
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1501,7 +1539,7 @@ msgstr ""
 "на промежуточном пункте, побитая шашка уходит на бар, когда бьющая дошла."
 " Щелчок или клавиша сразу завершают ход."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:630
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1518,7 +1556,7 @@ msgstr ""
 "деньги по правилу Якоби, с кубом в центре, каждая стоит лишь одиночную, "
 "как партия, сыгранная до конца."
 
-#: ../../source/manuel_entrainement.rst:620
+#: ../../source/manuel_entrainement.rst:636
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1534,7 +1572,7 @@ msgstr ""
 "без), и сессия закрывается. При контроле времени, проигрывающем матч, "
 "исчерпанный запас равен сдаче матча этим игроком."
 
-#: ../../source/manuel_entrainement.rst:626
+#: ../../source/manuel_entrainement.rst:642
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1544,7 +1582,7 @@ msgstr ""
 "точки. «Отменить матч» отбрасывает её после подтверждения: ничего из неё "
 "не записывается."
 
-#: ../../source/manuel_entrainement.rst:629
+#: ../../source/manuel_entrainement.rst:645
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1552,7 +1590,7 @@ msgstr ""
 "Двойной щелчок вне доски кладёт позицию в Стопку или убирает её оттуда, "
 "как ``B``; это показывает только закладка в углу доски."
 
-#: ../../source/manuel_entrainement.rst:632
+#: ../../source/manuel_entrainement.rst:648
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1560,7 +1598,7 @@ msgstr ""
 "Каждое решение несёт свою длительность, с контролем времени или без. У "
 "сдачи нет длительности, записанной в Матче."
 
-#: ../../source/manuel_entrainement.rst:635
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1570,11 +1608,11 @@ msgstr ""
 "открывается на нём. В командной строке ``blunderdb duel`` управляет той "
 "же Дуэлью (см. :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:642
+#: ../../source/manuel_entrainement.rst:658
 msgid "Duel en série"
 msgstr "Дуэль серией"
 
-#: ../../source/manuel_entrainement.rst:644
+#: ../../source/manuel_entrainement.rst:660
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1590,7 +1628,7 @@ msgstr ""
 "анализ; без открытой базы серия играется в памяти, и ничего не "
 "записывается."
 
-#: ../../source/manuel_entrainement.rst:651
+#: ../../source/manuel_entrainement.rst:667
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1602,7 +1640,7 @@ msgstr ""
 "матч»: после подтверждения текущая партия отбрасывается и показывается "
 "итог."
 
-#: ../../source/manuel_entrainement.rst:655
+#: ../../source/manuel_entrainement.rst:671
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1618,7 +1656,7 @@ msgstr ""
 "приостанавливает этот старт, как и уход с вкладки Дуэль: при возвращении "
 "«Следующая партия ▶» ждёт щелчка."
 
-#: ../../source/manuel_entrainement.rst:661
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1637,7 +1675,7 @@ msgstr ""
 "её пакет, и остаётся пустой для незаписанной партии. Отменённый или "
 "неудавшийся анализ оставляет «—»; его отмена останавливает и ожидающие."
 
-#: ../../source/manuel_entrainement.rst:669
+#: ../../source/manuel_entrainement.rst:685
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1647,7 +1685,7 @@ msgstr ""
 "очки и гаммоны с обеих сторон и среднюю ошибку: среднюю потерю на решение"
 " игрока по проанализированным партиям."
 
-#: ../../source/manuel_entrainement.rst:672
+#: ../../source/manuel_entrainement.rst:688
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1659,7 +1697,7 @@ msgstr ""
 " Остановка серии в этот момент оставляет партию среди Приостановленных "
 "дуэлей, где она возобновляется сама."
 
-#: ../../source/manuel_entrainement.rst:677
+#: ../../source/manuel_entrainement.rst:693
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."
@@ -1875,3 +1913,45 @@ msgstr ""
 #~ "Постановка партии на паузу выводит её"
 #~ " из серии: после возобновления она "
 #~ "играется сама по себе."
+
+#~ msgid ""
+#~ "Deux comptes portent des noms distincts"
+#~ " : la colonne **Échues** de la "
+#~ "liste compte toutes les cartes dont "
+#~ "l'échéance est passée, y compris les "
+#~ "cartes suspendues ou enterrées ; le "
+#~ "compte *dues* de l'en-tête ne "
+#~ "retient que celles qui sont disponibles"
+#~ " maintenant, et peut donc être plus"
+#~ " petit."
+#~ msgstr ""
+#~ "Два числа носят разные названия: столбец"
+#~ " **Просроченные** списка считает все "
+#~ "карточки, срок которых прошёл, включая "
+#~ "отложенные или закопанные; число *к "
+#~ "повторению* в заголовке считает только "
+#~ "те, что доступны сейчас, и потому "
+#~ "может быть меньше."
+
+#~ msgid ""
+#~ "La limite porte sur la **séance**, "
+#~ "pas sur la journée. Un paquet "
+#~ "blunderDB est bâti sur une collection"
+#~ " ou une recherche : c'est un "
+#~ "corpus fini, introduit en quelques "
+#~ "séances, dont le volume quotidien est"
+#~ " déjà borné par sa taille. Un "
+#~ "plafond par jour n'y mordrait jamais,"
+#~ " ou bien créerait un retard sur "
+#~ "un paquet qui tenait en une "
+#~ "séance."
+#~ msgstr ""
+#~ "Предел относится к **сессии**, а не "
+#~ "ко дню. Колода blunderDB строится на "
+#~ "коллекции или на поиске: это конечный"
+#~ " набор, вводимый за несколько сессий, "
+#~ "и его дневной объём уже ограничен "
+#~ "его размером. Дневной потолок либо "
+#~ "никогда не сработал бы, либо создал "
+#~ "бы отставание на колоде, которая "
+#~ "укладывалась в одну сессию."

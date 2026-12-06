@@ -119,7 +119,18 @@ reste dans l'interface graphique ; la CLI liste, mesure et resynchronise.
 **Sous-commandes:**
 
 * ``decks [--format text|json|csv]`` — Liste des paquets : source, nombre de
-  cartes, cartes dues, cartes nouvelles.
+  cartes, nouvelles cartes du jour sur les nouvelles restantes, cartes en
+  apprentissage, cartes à revoir.
+* ``settings [--deck <id>] [--new-per-day <n|none>] [--session-limit <n|none>]
+  [--day-start <heure>] [--retention <r>] [--max-interval <jours>]
+  [--fuzz true|false] [--inherit <réglages>] [--format text|json]`` — Sans
+  ``--deck``, montre ou change les réglages par défaut de la bibliothèque ; avec
+  ``--deck``, ceux du paquet : une valeur donnée devient propre au paquet, et
+  ``--inherit`` (``newPerDay``, ``sessionLimit``, ``dayStartHour``,
+  ``requestRetention``, ``maximumInterval``, ``enableFuzz``, séparés par des
+  virgules) les rend à la bibliothèque. La colonne *From* dit d'où vient chaque
+  valeur. Le daemon sert ``anki.defaults``, ``anki.saveDefaults`` et
+  ``anki.updateDeckParams``.
 * ``stats --deck <id> [--format text|json]`` — Statistiques de révision d'un
   paquet : total, nouvelles, en apprentissage, à revoir, dues maintenant, et
   ses paramètres FSRS.
@@ -178,6 +189,8 @@ recherche elle-même.
    ./blunderdb anki card --db base.db --id 12 --action undo
    ./blunderdb anki log --db base.db --deck 2 --limit 50
    ./blunderdb anki export --db base.db --deck 2 --out paquet.apkg --lang fr
+   ./blunderdb anki settings --db base.db --new-per-day 30
+   ./blunderdb anki settings --db base.db --deck 2 --inherit newPerDay
 
    # Day         Due
    # ---         ---

@@ -1,6 +1,7 @@
 <script>
     import AssistantSettings from './AssistantSettings.svelte';
     import CorpusSettings from './CorpusSettings.svelte';
+    import SpacedRepetitionSettings from './SpacedRepetitionSettings.svelte';
     import SyncSettings from './SyncSettings.svelte';
     import METSettings from './METSettings.svelte';
     import RolloutSettings from './RolloutSettings.svelte';
@@ -95,6 +96,7 @@
         { id: 'library', labelKey: 'config.libraryTitle' },
         { id: 'maintenance', labelKey: 'maintenance.title' },
         { id: 'corpus', labelKey: 'config.corpusTitle' },
+        { id: 'srs', labelKey: 'config.srsTitle' },
         { id: 'bearoff', labelKey: 'config.bearoffTitle' },
         { id: 'gammonnet', labelKey: 'config.gammonnetTitle' },
         { id: 'watch', labelKey: 'config.watchTitle' },
@@ -1091,6 +1093,8 @@
                 </div>
             {:else if activeTab === 'corpus'}
                 <CorpusSettings />
+            {:else if activeTab === 'srs'}
+                <SpacedRepetitionSettings />
             {:else if activeTab === 'assistant'}
                 <AssistantSettings />
             {:else if activeTab === 'sync'}

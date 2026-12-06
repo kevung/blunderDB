@@ -188,7 +188,9 @@
         "boardLabels_numbers": "番号",
         "boardLabels_letters": "ArkID の文字",
         "boardLabels_both": "両方",
-        "arkidOpenSheet": "解説を開く"
+        "arkidOpenSheet": "解説を開く",
+        "srsTitle": "間隔反復",
+        "srsDefaultsHint": "全デッキの既定値。デッキごとに各設定を上書きできます。"
     },
     "toolbar": {
         "importDocument": "文書を読み込む…",
@@ -790,10 +792,7 @@
         "colActions": "操作",
         "colCards": "カード",
         "colDescription": "説明",
-        "colDue": "期限切れ",
-        "colDueTooltip": "期限が過ぎたカードの数で、保留中や一時除外のカードも含みます。「学習」ボタンは利用可能なカードだけを数えます。",
         "colName": "名前",
-        "colNew": "新規",
         "colSource": "ソース",
         "createNewDeckTooltip": "新しいデッキを作成",
         "deckNamePlaceholder": "デッキ名",
@@ -872,9 +871,20 @@
         "dueShort": "{n} 件期限",
         "cardsShort": "{n} 枚",
         "allDecks": "すべてのデッキ",
-        "newShort": "新規 {n}",
         "learningShort": "学習中 {n}",
-        "reviewShort": "復習 {n}"
+        "reviewShort": "復習 {n}",
+        "colNewToday": "新規",
+        "colNewTodayTooltip": "今日出題する新規カード／残りの新規カード",
+        "colLearning": "学習中",
+        "colLearningTooltip": "学習中のカード",
+        "colReview": "復習",
+        "colReviewTooltip": "今日復習するカード",
+        "newTodayShort": "新規 {today}/{left}",
+        "limitNewPerDay": "1日の新規カードを制限",
+        "dayStartHour": "1日の始まり（時）",
+        "ownSetting": "このデッキ独自",
+        "libraryDefault": "既定: {value}",
+        "noLimit": "制限なし"
     },
     "analysis": {
         "menuCopy": "局面と解析をコピー",

@@ -248,6 +248,11 @@ type deckPayload struct {
 	MaximumInterval  float64 `json:"maximumInterval"`
 	EnableFuzz       bool    `json:"enableFuzz"`
 	SessionLimit     *int    `json:"sessionLimit"`
+	// The daily pace and the settings the deck owns (ADR-0123); empty on a
+	// deck written before them, which then owns nothing new.
+	NewPerDay    *int     `json:"newPerDay,omitempty"`
+	DayStartHour int      `json:"dayStartHour,omitempty"`
+	Own          []string `json:"own,omitempty"`
 }
 
 // portableSource turns the local position ids a search deck's source lists into
@@ -367,7 +372,8 @@ func (noAnkiState) PutCard(context.Context, string, domain.AnkiCard) (int64, err
 func deckFrom(ctx context.Context, s storage.Stores, scope string, id int64, p deckPayload) (domain.AnkiDeck, error) {
 	d := domain.AnkiDeck{ID: id, Name: p.Name, Description: p.Description, SourceType: p.SourceType,
 		SourceCommand: p.SourceCommand, RequestRetention: p.RequestRetention, MaximumInterval: p.MaximumInterval,
-		EnableFuzz: p.EnableFuzz, SessionLimit: p.SessionLimit}
+		EnableFuzz: p.EnableFuzz, SessionLimit: p.SessionLimit, NewPerDay: p.NewPerDay, DayStartHour: p.DayStartHour,
+		Own: domain.ParseAnkiOwn(domain.FormatAnkiOwn(p.Own))}
 	if p.SourceType == domain.AnkiSourceSearch {
 		var err error
 		if d.SourceCommand, err = localSource(ctx, s, scope, p.SourceCommand); err != nil {
@@ -416,7 +422,8 @@ var deckCodec = codec{
 			return nil, err
 		}
 		p := deckPayload{Name: d.Name, Description: d.Description, SourceType: d.SourceType, SourceCommand: d.SourceCommand,
-			RequestRetention: d.RequestRetention, MaximumInterval: d.MaximumInterval, EnableFuzz: d.EnableFuzz, SessionLimit: d.SessionLimit}
+			RequestRetention: d.RequestRetention, MaximumInterval: d.MaximumInterval, EnableFuzz: d.EnableFuzz, SessionLimit: d.SessionLimit,
+			NewPerDay: d.NewPerDay, DayStartHour: d.DayStartHour, Own: d.Own}
 		if d.SourceType == domain.AnkiSourceSearch {
 			if p.SourceCommand, err = portableSource(ctx, s, scope, d.SourceCommand); err != nil {
 				return nil, err

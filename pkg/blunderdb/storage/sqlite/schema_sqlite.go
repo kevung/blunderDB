@@ -836,6 +836,9 @@ var schemaStatements = []string{
 		maximum_interval REAL DEFAULT 36500,
 		enable_fuzz INTEGER DEFAULT 1,
 		session_limit INTEGER,
+		new_per_day INTEGER,
+		day_start_hour INTEGER NOT NULL DEFAULT 4,
+		own_settings TEXT NOT NULL DEFAULT '',
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`,

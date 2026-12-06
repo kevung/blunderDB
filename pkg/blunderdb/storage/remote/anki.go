@@ -57,14 +57,21 @@ func (s ankiStore) UpdateDeck(ctx context.Context, scope string, id int64, name,
 	return s.c.call(ctx, scope, "anki.updateDeck", nameDescReq{id, name, description}, nil)
 }
 
-func (s ankiStore) UpdateDeckParams(ctx context.Context, scope string, id int64, requestRetention, maximumInterval float64, enableFuzz bool, sessionLimit *int) error {
+func (s ankiStore) UpdateDeckParams(ctx context.Context, scope string, id int64, settings domain.AnkiDeckSettings) error {
 	return s.c.call(ctx, scope, "anki.updateDeckParams", struct {
-		ID               int64   `json:"id"`
-		RequestRetention float64 `json:"requestRetention"`
-		MaximumInterval  float64 `json:"maximumInterval"`
-		EnableFuzz       bool    `json:"enableFuzz"`
-		SessionLimit     *int    `json:"sessionLimit"`
-	}{id, requestRetention, maximumInterval, enableFuzz, sessionLimit}, nil)
+		ID int64 `json:"id"`
+		domain.AnkiDeckSettings
+	}{id, settings}, nil)
+}
+
+func (s ankiStore) AnkiDefaults(ctx context.Context, scope string) (domain.AnkiSettings, error) {
+	var out domain.AnkiSettings
+	err := s.c.call(ctx, scope, "anki.defaults", struct{}{}, &out)
+	return out, err
+}
+
+func (s ankiStore) SaveAnkiDefaults(ctx context.Context, scope string, settings domain.AnkiSettings) error {
+	return s.c.call(ctx, scope, "anki.saveDefaults", settings, nil)
 }
 
 func (s ankiStore) DeleteDeck(ctx context.Context, scope string, id int64) error {

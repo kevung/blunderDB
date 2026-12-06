@@ -88,7 +88,7 @@ func scenarioAnki(p *csPair) {
 		t.Fatal(err)
 	}
 	limit := 12
-	if err := p.a.Anki().UpdateDeckParams(p.ca, p.sa, deck, 0.85, 3650, false, &limit); err != nil {
+	if err := p.a.Anki().UpdateDeckParams(p.ca, p.sa, deck, ownedParams(0.85, 3650, false, &limit)); err != nil {
 		t.Fatal(err)
 	}
 	if err := p.a.Anki().SyncWithPositions(p.ca, p.sa, deck, pa[:]); err != nil {

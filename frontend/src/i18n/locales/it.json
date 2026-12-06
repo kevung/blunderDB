@@ -188,7 +188,9 @@
         "boardLabels_numbers": "numeri",
         "boardLabels_letters": "lettere ArkID",
         "boardLabels_both": "entrambi",
-        "arkidOpenSheet": "Apri la scheda"
+        "arkidOpenSheet": "Apri la scheda",
+        "srsTitle": "Ripasso dilazionato",
+        "srsDefaultsHint": "Valori predefiniti di tutti i mazzi; un mazzo può sovrascrivere ogni impostazione."
     },
     "toolbar": {
         "importDocument": "Importa un documento…",
@@ -790,10 +792,7 @@
         "colActions": "Azioni",
         "colCards": "Carte",
         "colDescription": "Descrizione",
-        "colDue": "Scadute",
-        "colDueTooltip": "Schede la cui scadenza è passata, comprese quelle sospese o sepolte. Il pulsante Studia conta solo le schede disponibili.",
         "colName": "Nome",
-        "colNew": "Nuove",
         "colSource": "Origine",
         "createNewDeckTooltip": "Crea un nuovo mazzo",
         "deckNamePlaceholder": "Nome del mazzo",
@@ -872,9 +871,20 @@
         "dueShort": "{n} in scadenza",
         "cardsShort": "{n} carte",
         "allDecks": "Tutti i mazzi",
-        "newShort": "{n} nuove",
         "learningShort": "{n} in apprendimento",
-        "reviewShort": "{n} in ripasso"
+        "reviewShort": "{n} in ripasso",
+        "colNewToday": "Nuove",
+        "colNewTodayTooltip": "Carte nuove servite oggi, sulle nuove rimaste",
+        "colLearning": "Appr.",
+        "colLearningTooltip": "Carte in apprendimento",
+        "colReview": "Da ripassare",
+        "colReviewTooltip": "Carte da ripassare oggi",
+        "newTodayShort": "{today}/{left} nuove",
+        "limitNewPerDay": "Limita le carte nuove al giorno",
+        "dayStartHour": "Inizio della giornata (ora)",
+        "ownSetting": "Proprio di questo mazzo",
+        "libraryDefault": "predefinito: {value}",
+        "noLimit": "senza limite"
     },
     "analysis": {
         "menuCopy": "Copia la posizione e l'analisi",

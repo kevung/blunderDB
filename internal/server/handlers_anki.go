@@ -32,14 +32,12 @@ type studyDeckReq struct {
 	PositionIDs []int64 `json:"positionIds"`
 }
 
+// deckParamsReq is a deck's settings and the names it owns (ADR-0123). An
+// absent or null limit is "no limit"; 0 is a limit that serves no card. A
+// plain int would collapse the two (ADR-0026 rule 3).
 type deckParamsReq struct {
-	ID               int64   `json:"id"`
-	RequestRetention float64 `json:"requestRetention"`
-	MaximumInterval  float64 `json:"maximumInterval"`
-	EnableFuzz       bool    `json:"enableFuzz"`
-	// Absent or null means "no session limit"; 0 is a limit that serves no
-	// card. A plain int would collapse the two (ADR-0026 rule 3).
-	SessionLimit *int `json:"sessionLimit"`
+	ID int64 `json:"id"`
+	domain.AnkiDeckSettings
 }
 
 type deckIDReq struct {
@@ -145,7 +143,13 @@ func (s *Server) ankiRoutes() []route {
 			return as().UpdateDeck(ctx, scope, req.ID, req.Name, req.Description)
 		})},
 		{http.MethodPost, "/v1/anki.updateDeckParams", rpcVoid(func(ctx context.Context, scope string, req deckParamsReq) error {
-			return as().UpdateDeckParams(ctx, scope, req.ID, req.RequestRetention, req.MaximumInterval, req.EnableFuzz, req.SessionLimit)
+			return as().UpdateDeckParams(ctx, scope, req.ID, req.AnkiDeckSettings)
+		})},
+		{http.MethodPost, "/v1/anki.defaults", rpc(func(ctx context.Context, scope string, _ struct{}) (domain.AnkiSettings, error) {
+			return as().AnkiDefaults(ctx, scope)
+		})},
+		{http.MethodPost, "/v1/anki.saveDefaults", rpcVoid(func(ctx context.Context, scope string, req domain.AnkiSettings) error {
+			return as().SaveAnkiDefaults(ctx, scope, req)
 		})},
 		{http.MethodPost, "/v1/anki.deleteDeck", rpcVoid(func(ctx context.Context, scope string, req idReq) error {
 			return as().DeleteDeck(ctx, scope, req.ID)

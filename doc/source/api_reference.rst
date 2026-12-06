@@ -44,6 +44,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/anki.deckPositionIds                 JSON
      POST /v1/anki.deckPositions                   NDJSON
      POST /v1/anki.deckStats                       JSON
+     POST /v1/anki.defaults                        JSON
      POST /v1/anki.deleteDeck                      JSON
      POST /v1/anki.exportApkg                      custom
      POST /v1/anki.filteredPositionCount           JSON
@@ -60,6 +61,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/anki.reviewCard                      JSON  (Idempotency-Key)
      POST /v1/anki.reviewLog                       NDJSON
      POST /v1/anki.reviewsByGameType               JSON
+     POST /v1/anki.saveDefaults                    JSON
      POST /v1/anki.suspendCard                     JSON
      POST /v1/anki.sync                            JSON
      POST /v1/anki.syncWithPositions               JSON

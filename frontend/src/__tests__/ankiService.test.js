@@ -250,8 +250,8 @@ describe('deck lifecycle', () => {
     test('saveDeckParams updates, reloads and refreshes the selected deck object', async () => {
         selectedAnkiDeckStore.set({ id: 5, requestRetention: 0.9 });
         vi.mocked(db.GetAllAnkiDecks).mockResolvedValueOnce([domain.AnkiDeck.createFrom({ id: 5, requestRetention: 0.95 })]);
-        await saveDeckParams(5, { requestRetention: 0.95, maximumInterval: 100, enableFuzz: false });
-        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(5, 0.95, 100, false, null);
+        await saveDeckParams(5, { own: [], requestRetention: 0.95, maximumInterval: 100, enableFuzz: false });
+        expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(5, { own: [], requestRetention: 0.95, maximumInterval: 100, enableFuzz: false, sessionLimit: null, newPerDay: null, dayStartHour: 4 });
         expect(get(selectedAnkiDeckStore)).toEqual({ id: 5, requestRetention: 0.95 });
     });
 });

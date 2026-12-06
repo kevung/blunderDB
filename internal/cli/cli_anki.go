@@ -49,6 +49,7 @@ func (cli *CLI) ankiHandlers() map[string]func([]string) error {
 		"card":      cli.runAnkiCard,
 		"log":       cli.runAnkiLog,
 		"export":    cli.runAnkiExport,
+		"settings":  cli.runAnkiSettings,
 	}
 }
 
@@ -77,6 +78,7 @@ func (cli *CLI) printAnkiUsage() {
 	fmt.Fprintln(cli.stdout(), "  sync      Resynchronise a deck with its collection or stored search")
 	fmt.Fprintln(cli.stdout(), "  retention Measured retention of one deck against its target")
 	fmt.Fprintln(cli.stdout(), "  export    Write a deck or a collection as an Anki package (.apkg)")
+	fmt.Fprintln(cli.stdout(), "  settings  Show or change the library defaults, or one deck's own settings")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "Examples:")
 	fmt.Fprintln(cli.stdout(), "  blunderdb anki decks --db database.db")
@@ -85,6 +87,7 @@ func (cli *CLI) printAnkiUsage() {
 	fmt.Fprintln(cli.stdout(), "  blunderdb anki sync --db database.db --deck 2")
 	fmt.Fprintln(cli.stdout(), "  blunderdb anki retention --db database.db --deck 2")
 	fmt.Fprintln(cli.stdout(), "  blunderdb anki export --db database.db --deck 2 --out deck.apkg")
+	fmt.Fprintln(cli.stdout(), "  blunderdb anki settings --db database.db --new-per-day 30")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "Use 'blunderdb anki <sub-command> --help' for the options of a sub-command.")
 }
@@ -147,7 +150,7 @@ func (cli *CLI) runAnkiDecks(args []string) error {
 	case "csv":
 		w := csv.NewWriter(cli.stdout())
 		defer w.Flush()
-		if err := w.Write([]string{"id", "name", "source", "cards", "due", "new", "request_retention"}); err != nil {
+		if err := w.Write([]string{"id", "name", "source", "cards", "due", "new", "request_retention", "new_today", "learning", "review"}); err != nil {
 			return fmt.Errorf("write csv header: %w", err)
 		}
 		for _, d := range decks {
@@ -155,6 +158,7 @@ func (cli *CLI) runAnkiDecks(args []string) error {
 				strconv.FormatInt(d.ID, 10), d.Name, ankiSourceLabel(d),
 				strconv.Itoa(d.CardCount), strconv.Itoa(d.DueCount), strconv.Itoa(d.NewCount),
 				strconv.FormatFloat(d.RequestRetention, 'f', 2, 64),
+				strconv.Itoa(d.NewToday), strconv.Itoa(d.LearningCount), strconv.Itoa(d.ReviewCount),
 			}); err != nil {
 				return fmt.Errorf("write csv row: %w", err)
 			}
@@ -167,10 +171,12 @@ func (cli *CLI) runAnkiDecks(args []string) error {
 		}
 		fmt.Fprintf(cli.stdout(), "Found %d deck(s):\n\n", len(decks))
 		w := tabwriter.NewWriter(cli.stdout(), 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, "ID\tName\tSource\tCards\tDue\tNew")
-		fmt.Fprintln(w, "--\t----\t------\t-----\t---\t---")
+		// New is today's share of the new cards left (ADR-0123 rule 7).
+		fmt.Fprintln(w, "ID\tName\tSource\tCards\tNew\tLearning\tReview")
+		fmt.Fprintln(w, "--\t----\t------\t-----\t---\t--------\t------")
 		for _, d := range decks {
-			fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%d\t%d\n", d.ID, d.Name, ankiSourceLabel(d), d.CardCount, d.DueCount, d.NewCount)
+			fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%d/%d\t%d\t%d\n", d.ID, d.Name, ankiSourceLabel(d), d.CardCount,
+				d.NewToday, d.NewAvailable, d.LearningCount, d.ReviewCount)
 		}
 		return w.Flush()
 	default:

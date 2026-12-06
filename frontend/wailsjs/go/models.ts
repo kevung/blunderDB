@@ -2421,9 +2421,16 @@ export namespace domain {
 	    maximumInterval: number;
 	    enableFuzz: boolean;
 	    sessionLimit?: number;
+	    newPerDay?: number;
+	    dayStartHour: number;
+	    own: string[];
 	    cardCount: number;
 	    dueCount: number;
 	    newCount: number;
+	    newAvailable: number;
+	    newToday: number;
+	    learningCount: number;
+	    reviewCount: number;
 	    createdAt: string;
 	    updatedAt: string;
 	
@@ -2443,15 +2450,47 @@ export namespace domain {
 	        this.maximumInterval = source["maximumInterval"];
 	        this.enableFuzz = source["enableFuzz"];
 	        this.sessionLimit = source["sessionLimit"];
+	        this.newPerDay = source["newPerDay"];
+	        this.dayStartHour = source["dayStartHour"];
+	        this.own = source["own"];
 	        this.cardCount = source["cardCount"];
 	        this.dueCount = source["dueCount"];
 	        this.newCount = source["newCount"];
+	        this.newAvailable = source["newAvailable"];
+	        this.newToday = source["newToday"];
+	        this.learningCount = source["learningCount"];
+	        this.reviewCount = source["reviewCount"];
 	        this.createdAt = source["createdAt"];
 	        this.updatedAt = source["updatedAt"];
 	    }
 	}
+	export class AnkiDeckSettings {
+	    newPerDay?: number;
+	    sessionLimit?: number;
+	    dayStartHour: number;
+	    requestRetention: number;
+	    maximumInterval: number;
+	    enableFuzz: boolean;
+	    own: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new AnkiDeckSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.newPerDay = source["newPerDay"];
+	        this.sessionLimit = source["sessionLimit"];
+	        this.dayStartHour = source["dayStartHour"];
+	        this.requestRetention = source["requestRetention"];
+	        this.maximumInterval = source["maximumInterval"];
+	        this.enableFuzz = source["enableFuzz"];
+	        this.own = source["own"];
+	    }
+	}
 	export class AnkiDeckStats {
 	    newCount: number;
+	    newToday: number;
 	    learningCount: number;
 	    reviewCount: number;
 	    dueCount: number;
@@ -2464,6 +2503,7 @@ export namespace domain {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.newCount = source["newCount"];
+	        this.newToday = source["newToday"];
 	        this.learningCount = source["learningCount"];
 	        this.reviewCount = source["reviewCount"];
 	        this.dueCount = source["dueCount"];
@@ -2678,6 +2718,28 @@ export namespace domain {
 	        this.elapsedDays = source["elapsedDays"];
 	        this.scheduledDays = source["scheduledDays"];
 	        this.reviewedAt = source["reviewedAt"];
+	    }
+	}
+	export class AnkiSettings {
+	    newPerDay?: number;
+	    sessionLimit?: number;
+	    dayStartHour: number;
+	    requestRetention: number;
+	    maximumInterval: number;
+	    enableFuzz: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new AnkiSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.newPerDay = source["newPerDay"];
+	        this.sessionLimit = source["sessionLimit"];
+	        this.dayStartHour = source["dayStartHour"];
+	        this.requestRetention = source["requestRetention"];
+	        this.maximumInterval = source["maximumInterval"];
+	        this.enableFuzz = source["enableFuzz"];
 	    }
 	}
 	
@@ -6562,6 +6624,7 @@ export namespace main {
 	    map_match_length?: number;
 	    check_for_updates?: boolean;
 	    theme?: string;
+	    image_export?: string;
 	    watch_folder?: boolean;
 	    watch_folder_path?: string;
 	    watch_folder_interval_seconds?: number;
@@ -6620,6 +6683,7 @@ export namespace main {
 	        this.map_match_length = source["map_match_length"];
 	        this.check_for_updates = source["check_for_updates"];
 	        this.theme = source["theme"];
+	        this.image_export = source["image_export"];
 	        this.watch_folder = source["watch_folder"];
 	        this.watch_folder_path = source["watch_folder_path"];
 	        this.watch_folder_interval_seconds = source["watch_folder_interval_seconds"];

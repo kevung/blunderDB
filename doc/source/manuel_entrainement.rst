@@ -65,14 +65,16 @@ révision reprend sur cette carte. Une révision enregistrée avant la version 2
 schéma ne peut pas être annulée : l'état d'avant n'était pas conservé. En ligne
 de commande : ``blunderdb anki card --action undo`` (voir :doc:`cli`).
 
-Deux comptes portent des noms distincts : la colonne **Échues** de la liste
-compte toutes les cartes dont l'échéance est passée, y compris les cartes
-suspendues ou enterrées ; le compte *dues* de l'en-tête ne retient que celles qui
-sont disponibles maintenant, et peut donc être plus petit.
+La liste des paquets montre trois comptes, comme Anki : **Nouvelles** donne
+les nouvelles cartes que la journée servira encore, sur les nouvelles cartes
+restantes (« 12/288 ») ; **Appr.** compte les cartes en apprentissage ;
+**À revoir** compte les cartes déjà apprises dont l'échéance est arrivée. Le
+compte *dues* de l'en-tête ne retient que les cartes disponibles maintenant.
 
 Les comptes d'Anki sont des liens : un clic sur les cartes dues, nouvelles, en
 cours ou en révision de la bande, ou sur une valeur des colonnes **Cartes**,
-**Nouvelles** et **Échues** de la liste, charge les positions correspondantes.
+**Nouvelles**, **Appr.** et **À revoir** de la liste, charge les positions
+correspondantes.
 De même, dans un tournoi ouvert, le nombre de positions ouvre exactement ces
 positions.
 
@@ -132,11 +134,25 @@ Une limite de **0** ne sert aucune carte : c'est un état à part entière, util
 pour geler un paquet le temps de préparer un tournoi, et ce n'est pas la même
 chose que « pas de limite ». Le bouton *Étudier* est alors inactif.
 
-La limite porte sur la **séance**, pas sur la journée. Un paquet blunderDB est
-bâti sur une collection ou une recherche : c'est un corpus fini, introduit en
-quelques séances, dont le volume quotidien est déjà borné par sa taille. Un
-plafond par jour n'y mordrait jamais, ou bien créerait un retard sur un paquet
-qui tenait en une séance.
+**Nouvelles cartes par jour.** Un paquet introduit au plus **50** nouvelles
+cartes par jour : un paquet de 300 positions ne les sert pas toutes le premier
+soir. Une carte est introduite par sa première note ; annuler cette note la rend
+au quota du jour. Les cartes en apprentissage et à revoir ne sont jamais
+plafonnées : une carte due n'est pas cachée. Le jour commence à **4 h**, heure
+locale de la machine (celle du démon pour une base servie par ``serve``) : une
+révision faite à 2 h compte pour la veille. Les deux bornes se cumulent : la
+limite de séance et le quota du jour, la plus étroite arrête la séance.
+
+**Réglages de la bibliothèque, réglages du paquet.** Six réglages ont une
+valeur par défaut, commune à tous les paquets de la base : nouvelles cartes par
+jour, cartes par séance, début de journée, rétention cible, intervalle maximal
+et flou. Ils se règlent dans la configuration, onglet *Révision espacée*. Dans
+les Paramètres d'un paquet, chaque réglage porte une case *Propre à ce paquet* :
+décochée, le paquet suit le défaut, affiché et verrouillé, et un changement du
+défaut le change ; cochée, la valeur du paquet l'emporte. Un paquet créé avant
+ces réglages garde son rythme : sa rétention, son intervalle maximal, son flou
+et sa limite de séance deviennent des réglages propres là où ils différaient du
+défaut. En ligne de commande : ``blunderdb anki settings`` (voir :doc:`cli`).
 
 **Entraînement libre (cram) :** Le bouton *Bachoter*, à côté de *Étudier*, lance une
 session d'entraînement libre : des positions aléatoires du paquet vous sont
@@ -182,8 +198,8 @@ Cliquez dessus pour reprendre là où vous vous êtes arrêté.
 **Gestion des paquets :** Utilisez les boutons d'action pour renommer,
 synchroniser, réinitialiser ou supprimer des paquets (confirmation demandée
 pour ces deux dernières actions). Les paramètres FSRS (rétention cible,
-intervalle maximum, aléa) peuvent être configurés par paquet dans les
-Paramètres (icône engrenage).
+intervalle maximum, aléa) suivent les défauts de la bibliothèque ou se
+règlent par paquet dans les Paramètres (icône engrenage).
 
 **Rétention : la cible et la mesure.** La *rétention cible* est votre choix sur
 le compromis entre charge de travail et qualité du rappel : plus elle est haute,

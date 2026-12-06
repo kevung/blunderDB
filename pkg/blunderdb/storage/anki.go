@@ -29,10 +29,18 @@ type AnkiStore interface {
 	CreateDeck(ctx context.Context, scope string, name, description, sourceType string, sourceID int64, sourceCommand string) (int64, error)
 	ListDecks(ctx context.Context, scope string) iter.Seq2[*domain.AnkiDeck, error]
 	UpdateDeck(ctx context.Context, scope string, id int64, name, description string) error
-	// UpdateDeckParams writes a deck's scheduling settings. sessionLimit nil is
-	// "no limit"; a pointer to 0 is a limit that serves no card — the two are
-	// different states (ADR-0026 rule 3).
-	UpdateDeckParams(ctx context.Context, scope string, id int64, requestRetention, maximumInterval float64, enableFuzz bool, sessionLimit *int) error
+	// UpdateDeckParams writes a deck's scheduling settings: its values and the
+	// names of those it owns (ADR-0123). A nil limit is "no limit"; a pointer
+	// to 0 is a limit that serves no card — the two are different states
+	// (ADR-0026 rule 3). It rejects settings that fail Validate.
+	UpdateDeckParams(ctx context.Context, scope string, id int64, settings domain.AnkiDeckSettings) error
+
+	// AnkiDefaults returns the library's scheduling defaults, every deck's
+	// value for a setting it does not own; DefaultAnkiSettings when the
+	// library never set them.
+	AnkiDefaults(ctx context.Context, scope string) (domain.AnkiSettings, error)
+	// SaveAnkiDefaults records the library's scheduling defaults.
+	SaveAnkiDefaults(ctx context.Context, scope string, settings domain.AnkiSettings) error
 	DeleteDeck(ctx context.Context, scope string, id int64) error
 	ResetDeck(ctx context.Context, scope string, deckID int64) error
 

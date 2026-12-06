@@ -20,39 +20,36 @@ var _ storage.AnkiStateStore = (*AnkiStateStore)(nil)
 func (s *AnkiStateStore) Deck(ctx context.Context, scope string, id int64) (*domain.AnkiDeck, error) {
 	tenant, targs := s.DB.TenantFilter("", scope)
 	var d domain.AnkiDeck
-	var fuzz int
-	var limit *int64
+	var a ankiSettingsScan
+	targets := append([]any{&d.ID, &d.Name, &d.Description, &d.SourceType, &d.SourceID, &d.SourceCommand}, a.targets()...)
 	err := s.DB.QueryRow(ctx, `SELECT id, name, COALESCE(description,''), source_type, source_id, COALESCE(source_command,''),
-		request_retention, maximum_interval, `+s.DB.BoolAsInt("enable_fuzz")+`, session_limit,
+		`+ankiSettingsCols(s.DB, "")+`,
 		`+s.DB.TimestampText("created_at")+`, `+s.DB.TimestampText("updated_at")+`
 		FROM anki_deck WHERE `+tenant+` AND id = ?`, append(targs, id)...).
-		Scan(&d.ID, &d.Name, &d.Description, &d.SourceType, &d.SourceID, &d.SourceCommand,
-			&d.RequestRetention, &d.MaximumInterval, &fuzz, &limit, &d.CreatedAt, &d.UpdatedAt)
+		Scan(append(targets, &d.CreatedAt, &d.UpdatedAt)...)
 	if errors.Is(err, ErrNoRows) {
 		return nil, errf(s.DB, "anki deck", storage.ErrNotFound)
 	}
 	if err != nil {
 		return nil, errf(s.DB, "anki deck", err)
 	}
-	d.EnableFuzz = fuzz != 0
-	if limit != nil {
-		v := int(*limit)
-		d.SessionLimit = &v
-	}
+	// The stored values, not those in force: a changeset carries what the
+	// deck holds, and the receiving library resolves it against its own
+	// defaults.
+	stored := a.settings()
+	d.Own = stored.Own
+	d.ApplySettings(stored.AnkiSettings)
 	return &d, nil
 }
 
 func (s *AnkiStateStore) PutDeck(ctx context.Context, scope string, d domain.AnkiDeck) (int64, error) {
-	var limit any
-	if d.SessionLimit != nil {
-		limit = *d.SessionLimit
-	}
+	settingsArgs := ankiSettingsArgs(s.DB, d.Settings())
 	if d.ID == 0 {
 		cols, args := s.DB.TenantColumns(scope)
-		cols = append(cols, "name", "description", "source_type", "source_id", "source_command",
-			"request_retention", "maximum_interval", "enable_fuzz", "session_limit")
-		args = append(args, d.Name, d.Description, d.SourceType, d.SourceID, d.SourceCommand,
-			d.RequestRetention, d.MaximumInterval, s.DB.BoolArg(d.EnableFuzz), limit)
+		cols = append(cols, "name", "description", "source_type", "source_id", "source_command")
+		cols = append(cols, ankiSettingsColumns...)
+		args = append(args, d.Name, d.Description, d.SourceType, d.SourceID, d.SourceCommand)
+		args = append(args, settingsArgs...)
 		id, err := s.DB.Insert(ctx,
 			`INSERT INTO anki_deck (`+strings.Join(cols, ", ")+`) VALUES (`+Placeholders(len(cols))+`)`, args...)
 		if err != nil {
@@ -61,11 +58,11 @@ func (s *AnkiStateStore) PutDeck(ctx context.Context, scope string, d domain.Ank
 		return id, nil
 	}
 	tenant, targs := s.DB.TenantFilter("", scope)
+	args := append([]any{d.Name, d.Description, d.SourceType, d.SourceID, d.SourceCommand}, settingsArgs...)
+	args = append(args, ankiNow(), d.ID)
 	n, err := s.DB.Exec(ctx, `UPDATE anki_deck SET name = ?, description = ?, source_type = ?, source_id = ?, source_command = ?,
-		request_retention = ?, maximum_interval = ?, enable_fuzz = ?, session_limit = ?, updated_at = `+s.DB.TimestampArg()+`
-		WHERE id = ? AND `+tenant,
-		append([]any{d.Name, d.Description, d.SourceType, d.SourceID, d.SourceCommand, d.RequestRetention,
-			d.MaximumInterval, s.DB.BoolArg(d.EnableFuzz), limit, ankiNow(), d.ID}, targs...)...)
+		`+ankiSettingsAssign+`, updated_at = `+s.DB.TimestampArg()+`
+		WHERE id = ? AND `+tenant, append(args, targs...)...)
 	if err != nil {
 		return 0, errf(s.DB, "put anki deck", err)
 	}

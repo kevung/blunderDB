@@ -138,6 +138,10 @@ class GeneratedAPI(BaseClient):
         "POST /v1/anki.deckStats — JSON."
         return self._call("/v1/anki.deckStats", payload)
 
+    def anki_defaults(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/anki.defaults — JSON."
+        return self._call("/v1/anki.defaults", payload)
+
     def anki_delete_deck(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/anki.deleteDeck — JSON."
         return self._call("/v1/anki.deleteDeck", payload)
@@ -201,6 +205,10 @@ class GeneratedAPI(BaseClient):
     def anki_reviews_by_game_type(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/anki.reviewsByGameType — JSON."
         return self._call("/v1/anki.reviewsByGameType", payload)
+
+    def anki_save_defaults(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/anki.saveDefaults — JSON."
+        return self._call("/v1/anki.saveDefaults", payload)
 
     def anki_suspend_card(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/anki.suspendCard — JSON."

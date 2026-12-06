@@ -5239,3 +5239,73 @@ func TestMigrate_2_59_0_to_2_60_0_TournamentOrigin(t *testing.T) {
 		t.Errorf("floor after an origin is written = %q, %v; want %q", floor, err, domain.MinReaderVersion)
 	}
 }
+
+// TestMigrate_2_62_0_to_2_63_0_AnkiOwnSettings opens a 2.62.0 library whose
+// decks predate the library defaults and checks each keeps its behaviour
+// (ADR-0123 rule 6): a value that differs from the built-in default becomes
+// an override, a set session limit is one, the others follow the library.
+func TestMigrate_2_62_0_to_2_63_0_AnkiOwnSettings(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2620.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	// The journal's update trigger names every column; it is rewritten after
+	// the chain, as for any 2.62.0 library.
+	for _, op := range []string{"i", "u", "d"} {
+		if _, err := d.db.Exec(`DROP TRIGGER IF EXISTS change_log_anki_deck_` + op); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, col := range []string{"new_per_day", "day_start_hour", "own_settings"} {
+		if _, err := d.db.Exec(`ALTER TABLE anki_deck DROP COLUMN ` + col); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, stmt := range []string{
+		`INSERT INTO anki_deck (name, request_retention, maximum_interval, enable_fuzz, session_limit) VALUES ('plain', 0.9, 365, 1, NULL)`,
+		`INSERT INTO anki_deck (name, request_retention, maximum_interval, enable_fuzz, session_limit) VALUES ('tuned', 0.85, 36500, 0, 20)`,
+		`UPDATE metadata SET value = '2.62.0' WHERE key = 'database_version'`,
+	} {
+		if _, err := d.db.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.62.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
+	}
+	decks, err := d.GetAllAnkiDecks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]AnkiDeck{}
+	for _, dk := range decks {
+		byName[dk.Name] = dk
+	}
+	if own := byName["plain"].Own; len(own) != 0 {
+		t.Errorf("a deck on the defaults owns %v, want nothing", own)
+	}
+	want := []string{domain.AnkiSettingSessionLimit, domain.AnkiSettingRequestRetention,
+		domain.AnkiSettingMaximumInterval, domain.AnkiSettingEnableFuzz}
+	tuned := byName["tuned"]
+	if !slices.Equal(tuned.Own, want) {
+		t.Errorf("a tuned deck owns %v, want %v", tuned.Own, want)
+	}
+	if tuned.RequestRetention != 0.85 || tuned.MaximumInterval != 36500 || tuned.EnableFuzz ||
+		tuned.SessionLimit == nil || *tuned.SessionLimit != 20 {
+		t.Errorf("a tuned deck changed pace: %+v", tuned)
+	}
+	if p := byName["plain"].NewPerDay; p == nil || *p != domain.AnkiDefaultNewPerDay {
+		t.Errorf("a deck on the defaults introduces %v new cards a day, want %d", p, domain.AnkiDefaultNewPerDay)
+	}
+}

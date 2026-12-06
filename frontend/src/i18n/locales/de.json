@@ -188,7 +188,9 @@
         "boardLabels_numbers": "Zahlen",
         "boardLabels_letters": "ArkID-Buchstaben",
         "boardLabels_both": "beides",
-        "arkidOpenSheet": "Übersicht öffnen"
+        "arkidOpenSheet": "Übersicht öffnen",
+        "srsTitle": "Verteiltes Wiederholen",
+        "srsDefaultsHint": "Standardwerte aller Stapel; ein Stapel kann jede Einstellung überschreiben."
     },
     "toolbar": {
         "importDocument": "Dokument importieren…",
@@ -790,10 +792,7 @@
         "colActions": "Aktionen",
         "colCards": "Karten",
         "colDescription": "Beschreibung",
-        "colDue": "Überfällig",
-        "colDueTooltip": "Karten, deren Fälligkeit überschritten ist, auch ausgesetzte oder zurückgestellte. Die Schaltfläche Lernen zählt nur die verfügbaren Karten.",
         "colName": "Name",
-        "colNew": "Neu",
         "colSource": "Quelle",
         "createNewDeckTooltip": "Neuen Stapel erstellen",
         "deckNamePlaceholder": "Stapelname",
@@ -872,9 +871,20 @@
         "dueShort": "{n} fällig",
         "cardsShort": "{n} Karten",
         "allDecks": "Alle Stapel",
-        "newShort": "{n} neu",
         "learningShort": "{n} in Lernphase",
-        "reviewShort": "{n} in Wiederholung"
+        "reviewShort": "{n} in Wiederholung",
+        "colNewToday": "Neu",
+        "colNewTodayTooltip": "Heute ausgegebene neue Karten, von den verbleibenden neuen",
+        "colLearning": "Lernen",
+        "colLearningTooltip": "Karten im Lernen",
+        "colReview": "Wiederholen",
+        "colReviewTooltip": "Heute zu wiederholende Karten",
+        "newTodayShort": "{today}/{left} neu",
+        "limitNewPerDay": "Neue Karten pro Tag begrenzen",
+        "dayStartHour": "Tagesbeginn (Stunde)",
+        "ownSetting": "Eigen für diesen Stapel",
+        "libraryDefault": "Standard: {value}",
+        "noLimit": "unbegrenzt"
     },
     "analysis": {
         "menuCopy": "Position und Analyse kopieren",

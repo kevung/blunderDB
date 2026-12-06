@@ -2648,6 +2648,43 @@ Examples:
   blunderdb anki retention --db database.db --deck 2 --format json
 ```
 
+### `blunderdb anki settings`
+
+```
+Usage: blunderdb anki settings [options]
+
+Show or change the library's spaced-repetition defaults, or with --deck the settings
+one deck owns. A value set on a deck overrides the default; --inherit gives it back.
+
+Options:
+  -day-start string
+    	Local hour (0-23) at which a day begins
+  -db string
+    	Path to the database file (required)
+  -deck int
+    	Deck ID (default: the library defaults)
+  -format string
+    	Output format: text or json (default "text")
+  -fuzz string
+    	Interval fuzz: true or false
+  -inherit string
+    	With --deck: comma-separated settings to hand back to the library (newPerDay, sessionLimit, dayStartHour, requestRetention, maximumInterval, enableFuzz)
+  -max-interval string
+    	Maximum interval in days
+  -new-per-day string
+    	New cards introduced per day, or 'none' for no cap
+  -retention string
+    	Target retention (0.70-0.99)
+  -session-limit string
+    	Cards served per session, or 'none' for no limit
+
+Examples:
+  blunderdb anki settings --db database.db
+  blunderdb anki settings --db database.db --new-per-day 30 --day-start 5
+  blunderdb anki settings --db database.db --deck 2 --session-limit 20
+  blunderdb anki settings --db database.db --deck 2 --inherit newPerDay,sessionLimit
+```
+
 ### `blunderdb anki stats`
 
 ```

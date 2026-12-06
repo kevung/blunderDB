@@ -42,7 +42,7 @@ const (
 )
 
 const (
-	DatabaseVersion = "2.62.0"
+	DatabaseVersion = "2.63.0"
 
 	// MinReaderVersion is the oldest schema version a binary must speak to
 	// open a database this binary has opened for writing. Raised only when a
@@ -88,25 +88,38 @@ const (
 
 // AnkiDeck represents a spaced repetition deck
 type AnkiDeck struct {
-	ID               int64   `json:"id"`
-	Name             string  `json:"name"`
-	Description      string  `json:"description"`
-	SourceType       string  `json:"sourceType"`       // "collection" or "search"
-	SourceID         int64   `json:"sourceId"`         // collection ID (if source is collection)
-	SourceCommand    string  `json:"sourceCommand"`    // search command (if source is search)
+	ID            int64  `json:"id"`
+	Name          string `json:"name"`
+	Description   string `json:"description"`
+	SourceType    string `json:"sourceType"`    // "collection" or "search"
+	SourceID      int64  `json:"sourceId"`      // collection ID (if source is collection)
+	SourceCommand string `json:"sourceCommand"` // search command (if source is search)
+	// The scheduling settings are those in force (ADR-0123): the deck's own
+	// value for a setting Own names, the library default for the others.
 	RequestRetention float64 `json:"requestRetention"` // target retention rate (0.7-0.99)
 	MaximumInterval  float64 `json:"maximumInterval"`  // max days between reviews
 	EnableFuzz       bool    `json:"enableFuzz"`       // add randomness to intervals
-	// SessionLimit caps how many cards one sitting serves (ADR-0026 rule 2).
-	// Nil is no limit (the default); zero serves no card at all, which freezes
-	// a deck. Per session, never per day: a deck is a finite corpus, and a
-	// daily cap would either never bite or manufacture a backlog.
-	SessionLimit *int   `json:"sessionLimit"`
-	CardCount    int    `json:"cardCount"` // total cards
-	DueCount     int    `json:"dueCount"`  // cards due for review
-	NewCount     int    `json:"newCount"`  // new cards not yet reviewed
-	CreatedAt    string `json:"createdAt"`
-	UpdatedAt    string `json:"updatedAt"`
+	// SessionLimit caps how many cards one sitting serves (ADR-0026 rule 3).
+	// Nil is no limit; zero serves no card at all, which freezes a deck.
+	SessionLimit *int `json:"sessionLimit"`
+	// NewPerDay caps the new cards introduced per day; nil is no cap.
+	NewPerDay *int `json:"newPerDay"`
+	// DayStartHour is the local hour at which the deck's day begins.
+	DayStartHour int `json:"dayStartHour"`
+	// Own names the settings that are the deck's own (AnkiSettingNames).
+	Own       []string `json:"own"`
+	CardCount int      `json:"cardCount"` // total cards
+	DueCount  int      `json:"dueCount"`  // cards due for review
+	NewCount  int      `json:"newCount"`  // new cards not yet reviewed
+	// The three queue counters (AnkiFilterNew, AnkiFilterLearning,
+	// AnkiFilterReview) and NewToday, the new cards the day's quota still
+	// lets the queue serve: min(NewAvailable, quota).
+	NewAvailable  int    `json:"newAvailable"`
+	NewToday      int    `json:"newToday"`
+	LearningCount int    `json:"learningCount"`
+	ReviewCount   int    `json:"reviewCount"`
+	CreatedAt     string `json:"createdAt"`
+	UpdatedAt     string `json:"updatedAt"`
 }
 
 // AnkiCard represents a single FSRS card: what it asks about is its Kind and
@@ -204,7 +217,10 @@ const AnkiDefaultMaximumInterval = 365
 
 // AnkiDeckStats holds review statistics
 type AnkiDeckStats struct {
-	NewCount      int `json:"newCount"`
+	NewCount int `json:"newCount"`
+	// NewToday is how many of NewCount the day's quota still lets the queue
+	// serve (ADR-0123).
+	NewToday      int `json:"newToday"`
 	LearningCount int `json:"learningCount"`
 	ReviewCount   int `json:"reviewCount"`
 	DueCount      int `json:"dueCount"`

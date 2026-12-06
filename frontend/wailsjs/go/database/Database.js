@@ -662,6 +662,10 @@ export function GetAnkiDeckStats(arg1) {
   return window['go']['database']['Database']['GetAnkiDeckStats'](arg1);
 }
 
+export function GetAnkiDefaults() {
+  return window['go']['database']['Database']['GetAnkiDefaults']();
+}
+
 export function GetAnkiForecast(arg1, arg2) {
   return window['go']['database']['Database']['GetAnkiForecast'](arg1, arg2);
 }
@@ -1542,6 +1546,10 @@ export function SaveAnalysis(arg1, arg2) {
   return window['go']['database']['Database']['SaveAnalysis'](arg1, arg2);
 }
 
+export function SaveAnkiDefaults(arg1) {
+  return window['go']['database']['Database']['SaveAnkiDefaults'](arg1);
+}
+
 export function SaveCommand(arg1) {
   return window['go']['database']['Database']['SaveCommand'](arg1);
 }
@@ -1938,8 +1946,8 @@ export function UpdateAnkiDeck(arg1, arg2, arg3) {
   return window['go']['database']['Database']['UpdateAnkiDeck'](arg1, arg2, arg3);
 }
 
-export function UpdateAnkiDeckParams(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['database']['Database']['UpdateAnkiDeckParams'](arg1, arg2, arg3, arg4, arg5);
+export function UpdateAnkiDeckParams(arg1, arg2) {
+  return window['go']['database']['Database']['UpdateAnkiDeckParams'](arg1, arg2);
 }
 
 export function UpdateCollection(arg1, arg2, arg3) {

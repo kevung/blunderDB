@@ -141,6 +141,13 @@
     // Checkbox + number: nil (no limit) and 0 (serve nothing) differ (ADR-0026 rule 3).
     let settingsLimited = $state(false);
     let settingsSessionLimit = $state(20);
+    // Same pair for the new cards a day (ADR-0123): nil is no cap.
+    let settingsNewLimited = $state(true);
+    let settingsNewPerDay = $state(50);
+    let settingsDayStart = $state(4);
+    // The settings this deck owns; the others show and follow the library default.
+    let settingsOwn = $state(/** @type {Record<string, boolean>} */ ({}));
+    let libraryDefaults = $state({ ...anki.DEFAULT_SETTINGS });
     let settingsBoardAnswer = $state(false);
     let boardAnswerWas = false;
     // Deck log measurement; null until loaded, unavailable below the sample floor.
@@ -151,8 +158,9 @@
         { key: 'description', label: $t('anki.colDescription') },
         { key: 'source', label: $t('anki.colSource') },
         { key: 'cards', label: $t('anki.colCards'), narrow: true, align: 'right' },
-        { key: 'new', label: $t('anki.colNew'), narrow: true, align: 'right' },
-        { key: 'due', label: $t('anki.colDue'), title: $t('anki.colDueTooltip'), narrow: true, align: 'right' },
+        { key: 'new', label: $t('anki.colNewToday'), title: $t('anki.colNewTodayTooltip'), narrow: true, align: 'right' },
+        { key: 'learning', label: $t('anki.colLearning'), title: $t('anki.colLearningTooltip'), narrow: true, align: 'right' },
+        { key: 'review', label: $t('anki.colReview'), title: $t('anki.colReviewTooltip'), narrow: true, align: 'right' },
         { key: 'actions', label: $t('anki.colActions'), actions: true }
     ]);
 
@@ -487,6 +495,13 @@
         const limit = anki.sessionLimitOf(selectedDeck);
         settingsLimited = limit !== null;
         settingsSessionLimit = limit === null ? 20 : limit;
+        const perDay = selectedDeck.newPerDay;
+        settingsNewLimited = perDay !== null && perDay !== undefined;
+        settingsNewPerDay = settingsNewLimited ? Number(perDay) : 50;
+        settingsDayStart = selectedDeck.dayStartHour ?? anki.DEFAULT_SETTINGS.dayStartHour;
+        const own = selectedDeck.own || [];
+        settingsOwn = Object.fromEntries(anki.SETTING_NAMES.map((n) => [n, own.includes(n)]));
+        anki.loadDefaults().then((d) => (libraryDefaults = d));
         retention = null;
         anki.deckRetention(selectedDeck.id)
             .then((r) => (retention = r))
@@ -499,10 +514,13 @@
         if (!selectedDeck) return;
         try {
             await anki.saveDeckParams(selectedDeck.id, {
+                own: anki.SETTING_NAMES.filter((n) => settingsOwn[n]),
                 requestRetention: settingsRetention,
                 maximumInterval: settingsMaxInterval,
                 enableFuzz: settingsFuzz,
-                sessionLimit: settingsLimited ? Math.max(0, Math.trunc(settingsSessionLimit)) : null
+                sessionLimit: settingsLimited ? Math.max(0, Math.trunc(settingsSessionLimit)) : null,
+                newPerDay: settingsNewLimited ? Math.max(0, Math.trunc(settingsNewPerDay)) : null,
+                dayStartHour: Math.min(23, Math.max(0, Math.trunc(settingsDayStart)))
             });
             if (selectedDeck.sourceType !== anki.SOURCE_SCORES && settingsBoardAnswer !== boardAnswerWas) await boardAnswer.setBoardAnswer(selectedDeck.id, settingsBoardAnswer);
             ankiViewModeStore.set('list');
@@ -510,6 +528,27 @@
         } catch (e) {
             fail(e);
         }
+    }
+
+    /** Hand a setting back to the library: the field shows the default again. */
+    function inheritSetting(/** @type {string} */ name) {
+        const d = libraryDefaults;
+        if (name === 'requestRetention') settingsRetention = d.requestRetention;
+        else if (name === 'maximumInterval') settingsMaxInterval = d.maximumInterval;
+        else if (name === 'enableFuzz') settingsFuzz = d.enableFuzz;
+        else if (name === 'dayStartHour') settingsDayStart = d.dayStartHour;
+        else if (name === 'sessionLimit') {
+            settingsLimited = d.sessionLimit !== null;
+            if (d.sessionLimit !== null) settingsSessionLimit = d.sessionLimit;
+        } else if (name === 'newPerDay') {
+            settingsNewLimited = d.newPerDay !== null;
+            if (d.newPerDay !== null) settingsNewPerDay = d.newPerDay;
+        }
+    }
+
+    /** A cap as the default line shows it. */
+    function capText(/** @type {number | null} */ v) {
+        return v === null ? $t('anki.noLimit') : String(v);
     }
 
     function startEditing(/** @type {import("../services/ankiService.js").Deck} */ deck, /** @type {Event} */ event) {
@@ -568,6 +607,15 @@
         }
     }
 </script>
+
+<!-- A deck setting is its own or the library's (ADR-0123): unchecked, the value shown is the
+     default and the field is locked; checking it starts from that value. -->
+{#snippet ownToggle(/** @type {string} */ name, /** @type {string} */ defaultText)}
+    <label class="own-toggle" title={$t('anki.libraryDefault', { value: defaultText })}>
+        <input type="checkbox" data-testid="anki-own-{name}" bind:checked={settingsOwn[name]} onchange={() => !settingsOwn[name] && inheritSetting(name)} />
+        {$t('anki.ownSetting')}
+    </label>
+{/snippet}
 
 <!-- A deck counter opens the positions it counts (ADR-0085, G7); a score deck's cards are scores,
      and an empty counter opens nothing, so both stay text. -->
@@ -706,9 +754,36 @@
         </div>
         <div class="settings-body">
             <div class="settings-row">
+                <label>
+                    <input type="checkbox" bind:checked={settingsNewLimited} disabled={!settingsOwn.newPerDay} />
+                    {$t('anki.limitNewPerDay')}
+                </label>
+                {#if settingsNewLimited}
+                    <input type="number" data-testid="anki-new-per-day" bind:value={settingsNewPerDay} min="0" max="9999" step="1" disabled={!settingsOwn.newPerDay} />
+                {/if}
+                {@render ownToggle('newPerDay', capText(libraryDefaults.newPerDay))}
+            </div>
+            <div class="settings-row">
+                <label>
+                    <input type="checkbox" data-testid="anki-session-limited" bind:checked={settingsLimited} disabled={!settingsOwn.sessionLimit} />
+                    {$t('anki.limitSession')}
+                </label>
+                {#if settingsLimited}
+                    <input type="number" bind:value={settingsSessionLimit} min="0" max="9999" step="1" disabled={!settingsOwn.sessionLimit} />
+                {/if}
+                {@render ownToggle('sessionLimit', capText(libraryDefaults.sessionLimit))}
+            </div>
+            <div class="settings-note">{$t('anki.limitSessionHint')}</div>
+            <div class="settings-row">
+                <label for="{settingsId}-day-start">{$t('anki.dayStartHour')}</label>
+                <input id="{settingsId}-day-start" type="number" bind:value={settingsDayStart} min="0" max="23" step="1" disabled={!settingsOwn.dayStartHour} />
+                {@render ownToggle('dayStartHour', `${libraryDefaults.dayStartHour} h`)}
+            </div>
+            <div class="settings-row">
                 <label for="{settingsId}-retention">{$t('anki.retentionTarget')}</label>
-                <input id="{settingsId}-retention" type="number" bind:value={settingsRetention} min="0.7" max="0.99" step="0.01" />
+                <input id="{settingsId}-retention" type="number" bind:value={settingsRetention} min="0.7" max="0.99" step="0.01" disabled={!settingsOwn.requestRetention} />
                 <span class="settings-hint">{Math.round(settingsRetention * 100)}%</span>
+                {@render ownToggle('requestRetention', `${Math.round(libraryDefaults.requestRetention * 100)}%`)}
             </div>
             <!-- The target is a choice; this is its outcome, shown and never
                  acted upon (ADR-0026 rule 5). -->
@@ -723,13 +798,15 @@
             <div class="settings-note">{$t('anki.retentionNotRetroactive')}</div>
             <div class="settings-row">
                 <label for="{settingsId}-max-interval">{$t('anki.maxInterval')}</label>
-                <input id="{settingsId}-max-interval" type="number" bind:value={settingsMaxInterval} min="1" max="36500" step="1" />
+                <input id="{settingsId}-max-interval" type="number" bind:value={settingsMaxInterval} min="1" max="36500" step="1" disabled={!settingsOwn.maximumInterval} />
+                {@render ownToggle('maximumInterval', String(libraryDefaults.maximumInterval))}
             </div>
             <div class="settings-row">
                 <label>
-                    <input type="checkbox" bind:checked={settingsFuzz} />
+                    <input type="checkbox" bind:checked={settingsFuzz} disabled={!settingsOwn.enableFuzz} />
                     {$t('anki.enableFuzz')}
                 </label>
+                {@render ownToggle('enableFuzz', libraryDefaults.enableFuzz ? '✓' : '✗')}
             </div>
             {#if selectedDeck.sourceType !== anki.SOURCE_SCORES}
                 <div class="settings-row">
@@ -740,16 +817,6 @@
                 </div>
                 <div class="settings-note">{$t('anki.boardAnswerOptionHint')}</div>
             {/if}
-            <div class="settings-row">
-                <label>
-                    <input type="checkbox" bind:checked={settingsLimited} />
-                    {$t('anki.limitSession')}
-                </label>
-                {#if settingsLimited}
-                    <input type="number" bind:value={settingsSessionLimit} min="0" max="9999" step="1" />
-                {/if}
-            </div>
-            <div class="settings-note">{$t('anki.limitSessionHint')}</div>
             <div class="settings-actions">
                 <button class="btn-primary wide" onclick={saveSettings}>{$t('common.save')}</button>
                 <button class="btn-outline wide" onclick={backToList}>{$t('common.cancel')}</button>
@@ -793,7 +860,7 @@
                 )}
                 {@render deckCount(selectedDeck, stats.dueCount, $t('anki.dueShort', { n: stats.dueCount }), 'due', 'anki-due')}
                 <span class="band-sep">·</span>
-                {@render deckCount(selectedDeck, stats.newCount, $t('anki.newShort', { n: stats.newCount }), 'new', 'anki-new')}
+                {@render deckCount(selectedDeck, stats.newCount, $t('anki.newTodayShort', { today: stats.newToday ?? stats.newCount, left: stats.newCount }), 'new', 'anki-new')}
                 {@render deckCount(selectedDeck, stats.learningCount, $t('anki.learningShort', { n: stats.learningCount }), 'learning', 'anki-learning')}
                 {@render deckCount(selectedDeck, stats.reviewCount, $t('anki.reviewShort', { n: stats.reviewCount }), 'review', 'anki-review')}
                 {#snippet actions()}
@@ -875,7 +942,7 @@
         >
             {#snippet cells(deck)}
                 {#if deckEdit.isEditing(deck.id)}
-                    <td colspan="7">
+                    <td colspan="8">
                         <div class="deck-edit">
                             <input type="text" bind:value={deckEdit.draft.name} class="edit-field" onkeydown={deckEdit.onKeyDown} />
                             <input type="text" bind:value={deckEdit.draft.description} class="edit-field" placeholder={$t('anki.colDescription')} onkeydown={deckEdit.onKeyDown} />
@@ -887,8 +954,9 @@
                     <td class="desc-cell">{deck.description || ''}</td>
                     <td class="source-cell">{anki.sourceLabel(deck, collections, $t)}</td>
                     <td class="narrow-col count-cell num">{@render deckCount(deck, deck.cardCount, String(deck.cardCount), '', null)}</td>
-                    <td class="narrow-col count-cell num">{@render deckCount(deck, deck.newCount, deck.newCount ? String(deck.newCount) : '', 'unseen', null)}</td>
-                    <td class="narrow-col count-cell num">{@render deckCount(deck, deck.dueCount, deck.dueCount ? String(deck.dueCount) : '', 'pastDue', null)}</td>
+                    <td class="narrow-col count-cell num">{@render deckCount(deck, deck.newAvailable ?? 0, deck.newAvailable ? `${deck.newToday ?? 0}/${deck.newAvailable}` : '', 'new', null)}</td>
+                    <td class="narrow-col count-cell num">{@render deckCount(deck, deck.learningCount ?? 0, deck.learningCount ? String(deck.learningCount) : '', 'learning', null)}</td>
+                    <td class="narrow-col count-cell num">{@render deckCount(deck, deck.reviewCount ?? 0, deck.reviewCount ? String(deck.reviewCount) : '', 'review', null)}</td>
                     <td class="actions-col">
                         <span class="item-actions">
                             <button class="icon-btn" onclick={(e) => startEditing(deck, e)} title={$t('anki.renameTooltip')}>{@render icon('edit', 12)}</button>
@@ -1267,6 +1335,13 @@
     .settings-hint {
         font-size: var(--font-size-small);
         color: var(--color-text-muted);
+    }
+
+    .own-toggle {
+        margin-left: auto;
+        font-size: var(--font-size-small);
+        color: var(--color-text-muted);
+        white-space: nowrap;
     }
 
     .settings-actions {

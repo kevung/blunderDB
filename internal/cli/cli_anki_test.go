@@ -68,7 +68,7 @@ func TestCLI_AnkiDecks(t *testing.T) {
 		}
 	})
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if len(lines) != 2 || lines[0] != "id,name,source,cards,due,new,request_retention" {
+	if len(lines) != 2 || lines[0] != "id,name,source,cards,due,new,request_retention,new_today,learning,review" {
 		t.Errorf("csv output = %q, want a header and one row", out)
 	}
 }
@@ -307,5 +307,40 @@ func TestCLI_AnkiExport(t *testing.T) {
 				t.Errorf("%v: want an error", args)
 			}
 		})
+	}
+}
+
+// TestCLI_AnkiSettings sets a library default, overrides it on one deck, then
+// hands the deck's setting back (ADR-0123 rule 5).
+func TestCLI_AnkiSettings(t *testing.T) {
+	cli, dbPath := setupCLIWithDB(t)
+	deckID, _ := seedDeck(t, cli, 2)
+	run := func(args ...string) {
+		t.Helper()
+		captureOut(t, cli, func() {
+			if err := cli.Run(append([]string{"anki", "settings", "--db", dbPath}, args...)); err != nil {
+				t.Fatalf("anki settings %v: %v", args, err)
+			}
+		})
+	}
+	newPerDay := func() *int {
+		t.Helper()
+		d, err := cli.ankiDeck(deckID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.NewPerDay
+	}
+	run("--new-per-day", "30")
+	if p := newPerDay(); p == nil || *p != 30 {
+		t.Fatalf("library default of 30 reads on the deck as %v", p)
+	}
+	run("--deck", strconv.FormatInt(deckID, 10), "--new-per-day", "none")
+	if p := newPerDay(); p != nil {
+		t.Fatalf("the deck's own 'no cap' reads as %d", *p)
+	}
+	run("--deck", strconv.FormatInt(deckID, 10), "--inherit", "newPerDay")
+	if p := newPerDay(); p == nil || *p != 30 {
+		t.Fatalf("after --inherit the deck reads %v, want the library's 30", p)
 	}
 }

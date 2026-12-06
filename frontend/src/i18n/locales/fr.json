@@ -188,7 +188,9 @@
         "boardLabels_numbers": "numéros",
         "boardLabels_letters": "lettres ArkID",
         "boardLabels_both": "les deux",
-        "arkidOpenSheet": "Ouvrir la fiche"
+        "arkidOpenSheet": "Ouvrir la fiche",
+        "srsTitle": "Révision espacée",
+        "srsDefaultsHint": "Défauts de tous les paquets ; un paquet peut surcharger chaque réglage."
     },
     "toolbar": {
         "importDocument": "Importer un document…",
@@ -790,10 +792,7 @@
         "colActions": "Actions",
         "colCards": "Cartes",
         "colDescription": "Description",
-        "colDue": "Échues",
-        "colDueTooltip": "Cartes dont l'échéance est passée, suspendues ou enterrées comprises. Le bouton Étudier ne compte que les cartes disponibles.",
         "colName": "Nom",
-        "colNew": "Nouvelles",
         "colSource": "Source",
         "createNewDeckTooltip": "Créer un nouveau paquet",
         "deckNamePlaceholder": "Nom du paquet",
@@ -872,9 +871,20 @@
         "dueShort": "{n} dues",
         "cardsShort": "{n} cartes",
         "allDecks": "Tous les paquets",
-        "newShort": "{n} nouvelles",
         "learningShort": "{n} en cours",
-        "reviewShort": "{n} en révision"
+        "reviewShort": "{n} en révision",
+        "colNewToday": "Nouvelles",
+        "colNewTodayTooltip": "Nouvelles cartes servies aujourd'hui, sur les nouvelles restantes",
+        "colLearning": "Appr.",
+        "colLearningTooltip": "Cartes en apprentissage",
+        "colReview": "À revoir",
+        "colReviewTooltip": "Cartes à revoir aujourd'hui",
+        "newTodayShort": "{today}/{left} nouvelles",
+        "limitNewPerDay": "Limiter les nouvelles cartes par jour",
+        "dayStartHour": "Début de journée (heure)",
+        "ownSetting": "Propre à ce paquet",
+        "libraryDefault": "défaut : {value}",
+        "noLimit": "sans limite"
     },
     "analysis": {
         "menuCopy": "Copier la position et l'analyse",

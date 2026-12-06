@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:30+0100\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -169,33 +169,34 @@ msgstr ""
 
 #: ../../source/manuel_entrainement.rst:68
 msgid ""
-"Deux comptes portent des noms distincts : la colonne **Échues** de la "
-"liste compte toutes les cartes dont l'échéance est passée, y compris les "
-"cartes suspendues ou enterrées ; le compte *dues* de l'en-tête ne retient"
-" que celles qui sont disponibles maintenant, et peut donc être plus "
-"petit."
+"La liste des paquets montre trois comptes, comme Anki : **Nouvelles** "
+"donne les nouvelles cartes que la journée servira encore, sur les "
+"nouvelles cartes restantes (« 12/288 ») ; **Appr.** compte les cartes en "
+"apprentissage ; **À revoir** compte les cartes déjà apprises dont "
+"l'échéance est arrivée. Le compte *dues* de l'en-tête ne retient que les "
+"cartes disponibles maintenant."
 msgstr ""
-"Dos recuentos llevan nombres distintos: la columna **Vencidas** de la "
-"lista cuenta todas las tarjetas cuya fecha de vencimiento ha pasado, "
-"incluidas las suspendidas o enterradas; el recuento *pendientes* de la "
-"cabecera solo cuenta las tarjetas disponibles ahora y por tanto puede ser"
-" menor."
+"La lista de mazos muestra tres cuentas, como Anki: **Nuevas** da las "
+"cartas nuevas que el día aún servirá, sobre las cartas nuevas restantes "
+"(«12/288»); **Aprend.** cuenta las cartas en aprendizaje; **A repasar** "
+"cuenta las cartas ya aprendidas cuyo vencimiento ha llegado. La cuenta "
+"*vencidas* del encabezado solo retiene las cartas disponibles ahora."
 
-#: ../../source/manuel_entrainement.rst:73
+#: ../../source/manuel_entrainement.rst:74
 msgid ""
 "Les comptes d'Anki sont des liens : un clic sur les cartes dues, "
 "nouvelles, en cours ou en révision de la bande, ou sur une valeur des "
-"colonnes **Cartes**, **Nouvelles** et **Échues** de la liste, charge les "
-"positions correspondantes. De même, dans un tournoi ouvert, le nombre de "
-"positions ouvre exactement ces positions."
+"colonnes **Cartes**, **Nouvelles**, **Appr.** et **À revoir** de la "
+"liste, charge les positions correspondantes. De même, dans un tournoi "
+"ouvert, le nombre de positions ouvre exactement ces positions."
 msgstr ""
-"Los recuentos de Anki son enlaces: un clic en las tarjetas pendientes, "
-"nuevas, en aprendizaje o en repaso de la banda, o en un valor de las "
-"columnas **Tarjetas**, **Nuevas** y **Vencidas** de la lista, carga las "
-"posiciones correspondientes. Del mismo modo, en un torneo abierto, el "
-"número de posiciones abre exactamente esas posiciones."
+"Las cuentas de Anki son enlaces: un clic en las cartas vencidas, nuevas, "
+"en curso o en repaso de la banda, o en un valor de las columnas "
+"**Cartas**, **Nuevas**, **Aprend.** y **A repasar** de la lista, carga "
+"las posiciones correspondientes. Del mismo modo, en un torneo abierto, el"
+" número de posiciones abre exactamente esas posiciones."
 
-#: ../../source/manuel_entrainement.rst:79
+#: ../../source/manuel_entrainement.rst:81
 msgid ""
 "**Les décisions de videau font deux cartes, enchaînées.** Une décision de"
 " videau est deux questions — « double ? », puis « prend ? » — et "
@@ -210,7 +211,7 @@ msgstr ""
 "una mitad recibe la otra: la decisión se completa, no se amplía. Y cuando"
 " ambas vencen, la segunda viene **inmediatamente** después de la primera."
 
-#: ../../source/manuel_entrainement.rst:86
+#: ../../source/manuel_entrainement.rst:88
 msgid ""
 "Chacune garde sa propre note et son propre calendrier : ce ne sont pas "
 "deux temps d'une même carte, ce sont deux cartes. L'enchaînement n'avance"
@@ -223,7 +224,7 @@ msgstr ""
 "ningún vencimiento — ordena las tarjetas ya vencidas, nada más. Como "
 "nacen juntas, vencen juntas la primera vez, y ahí es donde sirve."
 
-#: ../../source/manuel_entrainement.rst:91
+#: ../../source/manuel_entrainement.rst:93
 msgid ""
 "**Afficher la réponse :** La carte pose une question — quel coup jouer, "
 "quelle action de videau, ou quels nombres porte un score. Réfléchissez, "
@@ -242,7 +243,7 @@ msgstr ""
 "Aparece bajo los botones de evaluación, que permanecen en su sitio y al "
 "alcance. Hacer clic en una jugada de la lista la muestra en el tablero."
 
-#: ../../source/manuel_entrainement.rst:101
+#: ../../source/manuel_entrainement.rst:103
 msgid ""
 "Rien ne vous oblige à dévoiler la réponse pour évaluer : si vous êtes sûr"
 " de vous, les touches *1* à *4* restent actives. La réponse se remasque à"
@@ -256,7 +257,7 @@ msgstr ""
 "consultar el panel Eval o el comentario de la posición, le estará "
 "esperando a la vuelta."
 
-#: ../../source/manuel_entrainement.rst:106
+#: ../../source/manuel_entrainement.rst:108
 msgid ""
 "Une position dépourvue d'analyse enregistrée l'indique directement, sans "
 "zone masquée."
@@ -264,7 +265,7 @@ msgstr ""
 "Una posición sin análisis registrado lo indica directamente, sin zona "
 "oculta."
 
-#: ../../source/manuel_entrainement.rst:109
+#: ../../source/manuel_entrainement.rst:111
 msgid ""
 "**Répondre au damier.** Par défaut, vous vous notez vous-même. Dans les "
 "Paramètres d'un paquet de positions, cochez *Répondre au damier* : pour "
@@ -299,7 +300,7 @@ msgstr ""
 "fichas de marcador siguen en autocalificación. Desvelar la respuesta sin "
 "jugar abandona la jugada."
 
-#: ../../source/manuel_entrainement.rst:123
+#: ../../source/manuel_entrainement.rst:125
 msgid ""
 "**Limiter la séance.** Par défaut, une séance de révision va jusqu'au "
 "bout des cartes dues. Vous pouvez la borner à un nombre de cartes, par "
@@ -319,7 +320,7 @@ msgstr ""
 "seguir de todos modos, ahí está la práctica libre: sirve otras posiciones"
 " sin modificar nada del calendario."
 
-#: ../../source/manuel_entrainement.rst:131
+#: ../../source/manuel_entrainement.rst:133
 msgid ""
 "Une limite de **0** ne sert aucune carte : c'est un état à part entière, "
 "utile pour geler un paquet le temps de préparer un tournoi, et ce n'est "
@@ -330,21 +331,56 @@ msgstr ""
 "propio, útil para congelar un mazo mientras se prepara un torneo, y no es"
 " lo mismo que «sin límite». El botón *Estudiar* queda entonces inactivo."
 
-#: ../../source/manuel_entrainement.rst:135
+#: ../../source/manuel_entrainement.rst:137
 msgid ""
-"La limite porte sur la **séance**, pas sur la journée. Un paquet "
-"blunderDB est bâti sur une collection ou une recherche : c'est un corpus "
-"fini, introduit en quelques séances, dont le volume quotidien est déjà "
-"borné par sa taille. Un plafond par jour n'y mordrait jamais, ou bien "
-"créerait un retard sur un paquet qui tenait en une séance."
+"**Nouvelles cartes par jour.** Un paquet introduit au plus **50** "
+"nouvelles cartes par jour : un paquet de 300 positions ne les sert pas "
+"toutes le premier soir. Une carte est introduite par sa première note ; "
+"annuler cette note la rend au quota du jour. Les cartes en apprentissage "
+"et à revoir ne sont jamais plafonnées : une carte due n'est pas cachée. "
+"Le jour commence à **4 h**, heure locale de la machine (celle du démon "
+"pour une base servie par ``serve``) : une révision faite à 2 h compte "
+"pour la veille. Les deux bornes se cumulent : la limite de séance et le "
+"quota du jour, la plus étroite arrête la séance."
 msgstr ""
-"El límite se aplica a la **sesión**, no al día. Un mazo de blunderDB se "
-"construye sobre una colección o sobre una búsqueda: es un corpus finito, "
-"introducido en unas pocas sesiones, cuyo volumen diario ya está acotado "
-"por su tamaño. Un tope diario nunca llegaría a morder, o bien crearía un "
-"atraso en un mazo que cabía en una sola sesión."
+"**Cartas nuevas por día.** Un mazo introduce como máximo **50** cartas "
+"nuevas por día: un mazo de 300 posiciones no las sirve todas la primera "
+"noche. Una carta se introduce con su primera nota; deshacer esa nota la "
+"devuelve a la cuota del día. Las cartas en aprendizaje y a repasar nunca "
+"tienen tope: una carta vencida no se oculta. El día empieza a las **4 "
+"h**, hora local de la máquina (la del demonio para una base servida con "
+"``serve``): un repaso hecho a las 2 h cuenta para la víspera. Los dos "
+"límites se suman: el límite de sesión y la cuota del día; el más estrecho"
+" detiene la sesión."
 
-#: ../../source/manuel_entrainement.rst:141
+#: ../../source/manuel_entrainement.rst:146
+msgid ""
+"**Réglages de la bibliothèque, réglages du paquet.** Six réglages ont une"
+" valeur par défaut, commune à tous les paquets de la base : nouvelles "
+"cartes par jour, cartes par séance, début de journée, rétention cible, "
+"intervalle maximal et flou. Ils se règlent dans la configuration, onglet "
+"*Révision espacée*. Dans les Paramètres d'un paquet, chaque réglage porte"
+" une case *Propre à ce paquet* : décochée, le paquet suit le défaut, "
+"affiché et verrouillé, et un changement du défaut le change ; cochée, la "
+"valeur du paquet l'emporte. Un paquet créé avant ces réglages garde son "
+"rythme : sa rétention, son intervalle maximal, son flou et sa limite de "
+"séance deviennent des réglages propres là où ils différaient du défaut. "
+"En ligne de commande : ``blunderdb anki settings`` (voir :doc:`cli`)."
+msgstr ""
+"**Ajustes de la biblioteca, ajustes del mazo.** Seis ajustes tienen un "
+"valor por defecto, común a todos los mazos de la base: cartas nuevas por "
+"día, cartas por sesión, inicio del día, retención objetivo, intervalo "
+"máximo y aleatoriedad. Se configuran en la configuración, pestaña *Repaso"
+" espaciado*. En los Ajustes de un mazo, cada ajuste lleva una casilla "
+"*Propio de este mazo*: desmarcada, el mazo sigue el valor por defecto, "
+"mostrado y bloqueado, y un cambio del valor por defecto lo cambia; "
+"marcada, prevalece el valor del mazo. Un mazo creado antes de estos "
+"ajustes conserva su ritmo: su retención, su intervalo máximo, su "
+"aleatoriedad y su límite de sesión pasan a ser ajustes propios donde "
+"diferían del valor por defecto. En la línea de comandos: ``blunderdb anki"
+" settings`` (véase :doc:`cli`)."
+
+#: ../../source/manuel_entrainement.rst:157
 msgid ""
 "**Entraînement libre (cram) :** Le bouton *Bachoter*, à côté de "
 "*Étudier*, lance une session d'entraînement libre : des positions "
@@ -365,7 +401,7 @@ msgstr ""
 "un botón *Siguiente* (teclas *1* a *4*) hace avanzar las posiciones. "
 "*Esc* vuelve a la lista sin guardar ninguna sesión interrumpida."
 
-#: ../../source/manuel_entrainement.rst:150
+#: ../../source/manuel_entrainement.rst:166
 msgid ""
 "**Écarter une carte, sans la noter.** Pendant une révision, un clic droit"
 " sur l'en-tête de la carte ouvre trois gestes qui la sortent de la séance"
@@ -375,7 +411,7 @@ msgstr ""
 "derecho en la cabecera de la tarjeta ofrece tres gestos que la sacan de "
 "la sesión sin decir nada al planificador:"
 
-#: ../../source/manuel_entrainement.rst:154
+#: ../../source/manuel_entrainement.rst:170
 msgid ""
 "**Suspendre** — la carte garde son échéancier et ne remonte plus jamais "
 "tant qu'elle est suspendue. C'est la manière de mettre de côté une carte "
@@ -385,7 +421,7 @@ msgstr ""
 "mientras esté suspendida. Es la manera de apartar una tarjeta equivocada,"
 " o aún no útil, sin perder el historial asociado."
 
-#: ../../source/manuel_entrainement.rst:158
+#: ../../source/manuel_entrainement.rst:174
 msgid ""
 "**Enterrer** — la carte disparaît jusqu'au lendemain. Contrairement à la "
 "suspension, cela ne dit rien de sa valeur : c'est pour celle que l'on "
@@ -396,7 +432,7 @@ msgstr ""
 " de suspender, esto no dice nada de su valor: es para la que se acaba de "
 "ver en otro sitio, o que se prefiere no cruzar dos veces en una tarde."
 
-#: ../../source/manuel_entrainement.rst:162
+#: ../../source/manuel_entrainement.rst:178
 msgid ""
 "**Retirer** — la carte quitte le paquet, après confirmation. La position,"
 " elle, reste dans la base : un paquet est une liste d'étude sur la "
@@ -406,7 +442,7 @@ msgstr ""
 "permanece en la base: un mazo es una lista de estudio sobre la "
 "biblioteca, nunca una copia de ella."
 
-#: ../../source/manuel_entrainement.rst:166
+#: ../../source/manuel_entrainement.rst:182
 msgid ""
 "Aucun de ces trois gestes n'enregistre de note : une carte écartée n'est "
 "pas une carte répondue, et elle ne compte pas dans le décompte de la "
@@ -415,7 +451,7 @@ msgstr ""
 "Ninguno de estos tres gestos registra una nota: una tarjeta apartada no "
 "es una tarjeta respondida, y no cuenta en el total de la sesión."
 
-#: ../../source/manuel_entrainement.rst:169
+#: ../../source/manuel_entrainement.rst:185
 msgid ""
 "**Journal des révisions.** Dans les Paramètres d'un paquet, le bouton "
 "*Journal des révisions* montre ce que le planificateur a été **dit** — "
@@ -434,7 +470,7 @@ msgstr ""
 "justamente lo que hace útil el registro — el pasado no se reescribe, pero"
 " se puede conocer."
 
-#: ../../source/manuel_entrainement.rst:178
+#: ../../source/manuel_entrainement.rst:194
 msgid ""
 "**Arrêt/Reprise :** Vous pouvez interrompre une session de révision à "
 "tout moment avec *Esc*. Le bouton change en *Reprendre* et affiche votre "
@@ -444,21 +480,21 @@ msgstr ""
 "cualquier momento con *Esc*. El botón cambia a *Reanudar* y muestra su "
 "progreso. Haga clic en él para retomar donde lo dejó."
 
-#: ../../source/manuel_entrainement.rst:182
+#: ../../source/manuel_entrainement.rst:198
 msgid ""
 "**Gestion des paquets :** Utilisez les boutons d'action pour renommer, "
 "synchroniser, réinitialiser ou supprimer des paquets (confirmation "
 "demandée pour ces deux dernières actions). Les paramètres FSRS (rétention"
-" cible, intervalle maximum, aléa) peuvent être configurés par paquet dans"
-" les Paramètres (icône engrenage)."
+" cible, intervalle maximum, aléa) suivent les défauts de la bibliothèque "
+"ou se règlent par paquet dans les Paramètres (icône engrenage)."
 msgstr ""
 "**Gestión de mazos:** Use los botones de acción para renombrar, "
 "sincronizar, reiniciar o eliminar mazos (se pide confirmación para estas "
 "dos últimas acciones). Los parámetros FSRS (retención objetivo, intervalo"
-" máximo, aleatoriedad) pueden configurarse por mazo en los Ajustes (icono"
-" de engranaje)."
+" máximo, aleatoriedad) siguen los valores por defecto de la biblioteca o "
+"se configuran por mazo en los Ajustes (icono de engranaje)."
 
-#: ../../source/manuel_entrainement.rst:188
+#: ../../source/manuel_entrainement.rst:204
 msgid ""
 "**Rétention : la cible et la mesure.** La *rétention cible* est votre "
 "choix sur le compromis entre charge de travail et qualité du rappel : "
@@ -478,7 +514,7 @@ msgstr ""
 " de repasos, la medida no se muestra: se leería como un hecho cuando sólo"
 " es ruido."
 
-#: ../../source/manuel_entrainement.rst:197
+#: ../../source/manuel_entrainement.rst:213
 msgid ""
 "Changer la rétention **n'est pas rétroactif** : chaque carte adopte le "
 "nouveau rythme à sa prochaine révision, et les échéances déjà fixées ne "
@@ -488,7 +524,7 @@ msgstr ""
 "ritmo en su próximo repaso, y los vencimientos ya fijados no se mueven. "
 "El efecto es, por tanto, progresivo e invisible el mismo día."
 
-#: ../../source/manuel_entrainement.rst:201
+#: ../../source/manuel_entrainement.rst:217
 msgid ""
 "L'*intervalle maximum* borne l'espacement. Un paquet créé récemment "
 "démarre à un an : une position que l'algorithme reporterait de plusieurs "
@@ -502,11 +538,11 @@ msgstr ""
 "cambia más deprisa que eso. Los mazos más antiguos conservan el valor que"
 " tenían."
 
-#: ../../source/manuel_entrainement.rst:209
+#: ../../source/manuel_entrainement.rst:225
 msgid "Panneau Entraînement"
 msgstr "Panel Entrenamiento"
 
-#: ../../source/manuel_entrainement.rst:211
+#: ../../source/manuel_entrainement.rst:227
 msgid ""
 "Le panneau **Anki** fait réviser ce qui se **retient** ; le panneau "
 "**Entraînement** fait travailler ce qui se **calcule**, sous la pendule. "
@@ -522,17 +558,17 @@ msgstr ""
 "ficha de marcador pertenece a ambos: se calcula aquí y se retiene en un "
 ":ref:`mazo de fichas de marcador <panneau_anki>`."
 
-#: ../../source/manuel_entrainement.rst:218
+#: ../../source/manuel_entrainement.rst:234
 msgid "Au repos, le panneau montre le lanceur et le bilan des sessions passées."
 msgstr ""
 "En reposo, el panel muestra el lanzador y el balance de las sesiones "
 "pasadas."
 
-#: ../../source/manuel_entrainement.rst:221
+#: ../../source/manuel_entrainement.rst:237
 msgid "Le lanceur"
 msgstr "El lanzador"
 
-#: ../../source/manuel_entrainement.rst:223
+#: ../../source/manuel_entrainement.rst:239
 msgid ""
 "Trois réglages, un par ligne ; « Démarrer » est au bout de la bande d'en-"
 "tête :"
@@ -540,7 +576,7 @@ msgstr ""
 "Tres ajustes, uno por línea; «Empezar» está al final de la banda de "
 "encabezado:"
 
-#: ../../source/manuel_entrainement.rst:225
+#: ../../source/manuel_entrainement.rst:241
 msgid ""
 "l'**exercice** — *Scores*, *Comptage des pips*, *Bearoff*, *Évaluation*, "
 "*Décision* ou *Ouverture* ;"
@@ -548,7 +584,7 @@ msgstr ""
 "el **ejercicio** — *Marcadores*, *Recuento de pips*, *Bearoff*, "
 "*Evaluación*, *Decisión* o *Apertura*;"
 
-#: ../../source/manuel_entrainement.rst:226
+#: ../../source/manuel_entrainement.rst:242
 msgid ""
 "la **source** de la question, quand l'exercice en a plusieurs — *Vivier* "
 "(des formes canoniques de l'exercice), *Plateau* (la position telle "
@@ -558,7 +594,7 @@ msgstr ""
 " (formas canónicas del ejercicio), *Plateau* (la posición tal cual está) "
 "o *Base* (una posición de la lista recorrida);"
 
-#: ../../source/manuel_entrainement.rst:229
+#: ../../source/manuel_entrainement.rst:245
 msgid ""
 "pour *Ouverture*, à la place de la source, le **jet** posé — *1st roll* "
 "(le coup d'ouverture) ou *2nd roll* (la réponse) ; *1st roll* par défaut "
@@ -568,7 +604,7 @@ msgstr ""
 " tirada* (1st roll, el movimiento de apertura) o *2.ª tirada* (2nd roll, "
 "la respuesta); *1.ª tirada* por defecto;"
 
-#: ../../source/manuel_entrainement.rst:231
+#: ../../source/manuel_entrainement.rst:247
 msgid ""
 "pour *Ouverture* encore, le **mode**, exclusif : *Catégories XG* (par "
 "défaut) tire parmi les **catégories** cochées — *Money*, *DMP*, *Gammon "
@@ -586,11 +622,11 @@ msgstr ""
 "está a 1 a 5 away, sin elección de marcador. Una categoría, o el modo "
 "*Partida a 5*, que el libro no contiene aparece atenuada;"
 
-#: ../../source/manuel_entrainement.rst:237
+#: ../../source/manuel_entrainement.rst:253
 msgid "la **limite par question** — aucune, 15, 30 ou 60 secondes."
 msgstr "el **límite por pregunta** — ninguno, 15, 30 o 60 segundos."
 
-#: ../../source/manuel_entrainement.rst:239
+#: ../../source/manuel_entrainement.rst:255
 msgid ""
 "La source, ou le jet, choisi est mémorisé pour chaque exercice, d'une "
 "session à l'autre."
@@ -598,7 +634,7 @@ msgstr ""
 "La fuente elegida, o la tirada, se recuerda para cada ejercicio, de una "
 "sesión a otra."
 
-#: ../../source/manuel_entrainement.rst:241
+#: ../../source/manuel_entrainement.rst:257
 msgid ""
 "La liste parcourue peut venir des *erreurs récurrentes* du panneau Stats "
 ": un clic sur « Quiz sur ce groupe » la remplace par les positions du "
@@ -608,7 +644,7 @@ msgstr ""
 "Stats: un clic en «Quiz de este grupo» la sustituye por las posiciones "
 "del grupo e inicia el ejercicio Decisión."
 
-#: ../../source/manuel_entrainement.rst:245
+#: ../../source/manuel_entrainement.rst:261
 msgid ""
 "``train scores``, ``train pips``, ``train bearoff``, ``train "
 "evaluation``, ``train decision`` et ``train opening`` ouvrent le panneau "
@@ -624,11 +660,11 @@ msgstr ""
 "de ``train decision``, ``train ouverture`` y ``train book`` de ``train "
 "opening``."
 
-#: ../../source/manuel_entrainement.rst:252
+#: ../../source/manuel_entrainement.rst:268
 msgid "Les six exercices"
 msgstr "Los seis ejercicios"
 
-#: ../../source/manuel_entrainement.rst:254
+#: ../../source/manuel_entrainement.rst:270
 msgid ""
 "**Scores** tire au sort l'un des 36 scores non ordonnés de 2 à 9 away et "
 "affiche une **fiche de score** : deux colonnes — *Vous* et *L'adversaire*"
@@ -642,7 +678,7 @@ msgstr ""
 "con cubo 2 y luego con cubo 4, cada uno en carrera larga y en la última "
 "tirada, y después el valor del gammon con los cubos 1, 2 y 4."
 
-#: ../../source/manuel_entrainement.rst:259
+#: ../../source/manuel_entrainement.rst:275
 msgid ""
 "L'infobulle de « Révéler » rappelle le geste — estimer chaque nombre de "
 "tête, puis *Révéler*, puis cliquer ceux qu'on a ratés —, et le plateau "
@@ -652,7 +688,7 @@ msgstr ""
 "número de cabeza, luego *Revelar*, luego pulsar los fallados — y el "
 "tablero muestra el marcador sorteado sobre una mesa vacía."
 
-#: ../../source/manuel_entrainement.rst:263
+#: ../../source/manuel_entrainement.rst:279
 msgid ""
 "Chaque colonne ne porte que les cases que les tables de référence — "
 "celles du :ref:`panneau Données de référence <panneau_reference>` — "
@@ -674,7 +710,7 @@ msgstr ""
 "del gammon de los dos jugadores, y es el punto de toma del adversario el "
 "que dice si tu doble pasa."
 
-#: ../../source/manuel_entrainement.rst:274
+#: ../../source/manuel_entrainement.rst:290
 msgid ""
 "**Comptage des pips** demande le compte de pions des **deux** camps. Le "
 "pipcount du plateau est masqué tant que la question est ouverte ; « "
@@ -696,7 +732,7 @@ msgstr ""
 "mostrada, y solo una; la fuente *Base* extrae una nueva posición en cada "
 "pregunta y la lleva al tablero."
 
-#: ../../source/manuel_entrainement.rst:283
+#: ../../source/manuel_entrainement.rst:299
 msgid ""
 "**Bearoff** demande l'**EPC des deux camps** — le compte de pions "
 "effectif, celui qui ajoute au pipcount le gaspillage des pions qui "
@@ -708,7 +744,7 @@ msgstr ""
 " con puntos de sobra. Es el dominio donde el motor es exacto, y aquel "
 "donde el EPC se distingue de verdad del recuento de fichas."
 
-#: ../../source/manuel_entrainement.rst:288
+#: ../../source/manuel_entrainement.rst:304
 msgid ""
 "Chaque question est **engendrée** : le moteur part d'une graine et joue "
 "quelques lancers, et c'est l'instantané qui vous est posé. Un placement "
@@ -727,7 +763,7 @@ msgstr ""
 "puesto que acaba de verla) o de la *Base* (una posición de la lista "
 "recorrida, tal cual: ya es real)."
 
-#: ../../source/manuel_entrainement.rst:296
+#: ../../source/manuel_entrainement.rst:312
 msgid ""
 "Le domaine de l'exercice : les **deux camps entièrement dans leur jan**, "
 "de **4 à 15 pions** par camp et le reste sorti, videau au centre, en "
@@ -745,7 +781,7 @@ msgstr ""
 "tablero vacío es la excepción: la pregunta viene entonces del vivero, y "
 "el panel dice por qué."
 
-#: ../../source/manuel_entrainement.rst:303
+#: ../../source/manuel_entrainement.rst:319
 msgid ""
 "L'exercice a besoin de la table de bearoff à un camp ; tant qu'elle "
 "s'engendre en arrière-plan (voir :ref:`configuration`), il le dit plutôt "
@@ -755,7 +791,7 @@ msgstr ""
 "en segundo plano (véase :ref:`configuration`), lo dice en lugar de "
 "plantear una pregunta sin respuesta."
 
-#: ../../source/manuel_entrainement.rst:307
+#: ../../source/manuel_entrainement.rst:323
 msgid ""
 "**Évaluation** demande ce que vaut une position : les **chances de gain "
 "du joueur au trait**, en pourcentage, et l'**action de videau** — *Pas de"
@@ -771,7 +807,7 @@ msgstr ""
 "**cualquier posición**: una carrera igual que una posición de contacto, "
 "en **partida por dinero**."
 
-#: ../../source/manuel_entrainement.rst:313
+#: ../../source/manuel_entrainement.rst:329
 msgid ""
 "Comme pour Bearoff, la question est **engendrée** : la graine vient du "
 "*Vivier* (une position où le contact vient de se rompre, puis zéro à dix "
@@ -799,7 +835,7 @@ msgstr ""
 " partida — sin quince fichas por bando, o una partida terminada — **se "
 "rechaza diciéndolo**; con un tablero vacío la pregunta viene del vivero."
 
-#: ../../source/manuel_entrainement.rst:325
+#: ../../source/manuel_entrainement.rst:341
 msgid ""
 "La vérité est celle du moteur : la base de bearoff à deux camps quand la "
 "position y figure, gammonNet à sa profondeur canonique partout ailleurs, "
@@ -811,7 +847,7 @@ msgstr ""
 " demás casos, y el panel dice cuál ha respondido. Nada se estima: una "
 "posición que el motor no evalúa no se plantea."
 
-#: ../../source/manuel_entrainement.rst:330
+#: ../../source/manuel_entrainement.rst:346
 msgid ""
 "**Décision** pose une décision **déjà analysée** : une position de la "
 "liste parcourue — sa seule source —, avec la décision qu'elle porte, coup"
@@ -829,7 +865,7 @@ msgstr ""
 "sin posición analizada en la lista, el ejercicio **se niega diciendo por "
 "qué**, y nada arranca."
 
-#: ../../source/manuel_entrainement.rst:338
+#: ../../source/manuel_entrainement.rst:354
 msgid ""
 "**Ouverture** pose **l'un des deux premiers jets d'une partie à un "
 "score**, selon le jet choisi au lanceur : en *1st roll*, l'ouverture du "
@@ -857,7 +893,7 @@ msgstr ""
 "empatan con el mejor con ese marcador. El libro es la única fuente del "
 "ejercicio."
 
-#: ../../source/manuel_entrainement.rst:350
+#: ../../source/manuel_entrainement.rst:366
 msgid ""
 "Les scores se tirent par **catégories** (*Money*, *DMP*, *Gammon save*, "
 "*Gammon go*), parce que, de 4 à 7 away, les meilleurs coups changent à "
@@ -870,7 +906,7 @@ msgstr ""
 "juegan de forma distinta. El enunciado nombra la categoría junto al "
 "marcador."
 
-#: ../../source/manuel_entrainement.rst:355
+#: ../../source/manuel_entrainement.rst:371
 msgid ""
 "Tant qu'une question d'*Évaluation*, de *Décision* ou d'*Ouverture* "
 "attend sa réponse, le panneau Analyse est masqué : il porte la réponse."
@@ -878,11 +914,11 @@ msgstr ""
 "Mientras una pregunta de *Évaluation*, de *Décision* o de *Ouverture* "
 "espera su respuesta, el panel Análisis queda tapado: lleva la respuesta."
 
-#: ../../source/manuel_entrainement.rst:359
+#: ../../source/manuel_entrainement.rst:375
 msgid "Répondre"
 msgstr "Responder"
 
-#: ../../source/manuel_entrainement.rst:361
+#: ../../source/manuel_entrainement.rst:377
 msgid ""
 "Le mode de réponse est une propriété de l'exercice, jamais un réglage : "
 "ce qui se **compte ou se récite** se déclare, ce qui s'**estime** se "
@@ -892,7 +928,7 @@ msgstr ""
 "que se **cuenta o se recita** se declara, lo que se **estima** se escribe"
 " — porque ahí, el tamaño del error es la lección."
 
-#: ../../source/manuel_entrainement.rst:365
+#: ../../source/manuel_entrainement.rst:381
 msgid ""
 "*Scores* et *Comptage des pips* se **déclarent** : vous calculez de tête,"
 " vous cliquez « Révéler », et la vérité s'affiche. Chaque nombre est "
@@ -910,7 +946,7 @@ msgstr ""
 "recuento de pips o una casilla de tabla es correcto o falso, y escribirlo"
 " no enseña nada más que leerlo."
 
-#: ../../source/manuel_entrainement.rst:372
+#: ../../source/manuel_entrainement.rst:388
 msgid ""
 "*Bearoff* se **saisit** : vous écrivez les deux EPC, « Valider » les juge"
 " à un demi-pion près — la granularité à laquelle l'EPC change une "
@@ -926,7 +962,7 @@ msgstr ""
 "registra **con su signo**: sobreestimar no es subestimar, y es el balance"
 " el que hace de ello una media."
 
-#: ../../source/manuel_entrainement.rst:378
+#: ../../source/manuel_entrainement.rst:394
 msgid ""
 "*Évaluation* mêle les deux gestes dans une même question. Les chances de "
 "gain se **saisissent** et se jugent à cinq points près, écart signé "
@@ -955,7 +991,7 @@ msgstr ""
 "números por separado: se puede estimar bien una posición y leer mal su "
 "cubo."
 
-#: ../../source/manuel_entrainement.rst:390
+#: ../../source/manuel_entrainement.rst:406
 msgid ""
 "*Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur"
 " le damier** : un clic sur un pion le joue du premier dé non joué (le dé "
@@ -991,7 +1027,7 @@ msgstr ""
 "cubo, pulse *Sin doblar*, *Doblar, aceptar* o *Doblar, pasar*: el clic es"
 " la respuesta."
 
-#: ../../source/manuel_entrainement.rst:405
+#: ../../source/manuel_entrainement.rst:421
 msgid ""
 "La correction distingue trois issues, et les confondre mentirait. Un "
 "**coup illégal** n'est pas un coup mal choisi — c'est une faute de règle."
@@ -1009,7 +1045,7 @@ msgstr ""
 "correcta una jugada clasificada y sin coste; la mejor jugada se muestra "
 "en todos los casos."
 
-#: ../../source/manuel_entrainement.rst:412
+#: ../../source/manuel_entrainement.rst:428
 msgid ""
 "*Ouverture* se **choisit** aussi, coup joué sur le damier comme en "
 "*Décision* — mêmes gestes, même champ de notation. Le panneau dit le jet "
@@ -1042,7 +1078,7 @@ msgstr ""
 "jugado. El registro cuenta aparte la apertura y la respuesta: se pueden "
 "conocer las aperturas y responder mal."
 
-#: ../../source/manuel_entrainement.rst:425
+#: ../../source/manuel_entrainement.rst:441
 msgid ""
 "Le chronomètre part à l'affichage de la question et s'arrête à « Révéler "
 "», à « Valider », au clic d'une action de videau de *Décision* ou au coup"
@@ -1064,7 +1100,7 @@ msgstr ""
 "respuesta que no se ha dado. Una decisión fuera de plazo muestra la mejor"
 " jugada y no entra en el PR de la sesión."
 
-#: ../../source/manuel_entrainement.rst:435
+#: ../../source/manuel_entrainement.rst:451
 msgid ""
 "« Suivante » enregistre la question et en pose une autre ; ENTRÉE, hors "
 "d'un champ ou d'un bouton, fait de même une fois la réponse affichée, ou "
@@ -1086,7 +1122,7 @@ msgstr ""
 "«Comprobar» o «Siguiente»). El tablero muestra la pregunta y su "
 "respuesta, no lleva ningún control."
 
-#: ../../source/manuel_entrainement.rst:445
+#: ../../source/manuel_entrainement.rst:461
 msgid ""
 "Tant qu'une question est posée sur le plateau, révélée ou non, les "
 "touches qui parcourent la liste ne la font pas défiler : la question "
@@ -1096,11 +1132,11 @@ msgstr ""
 "teclas que recorren la lista no la hacen avanzar: la pregunta conserva el"
 " tablero hasta « Suivante », « Terminer » o « Quitter »."
 
-#: ../../source/manuel_entrainement.rst:450
+#: ../../source/manuel_entrainement.rst:466
 msgid "Le journal et le bilan"
 msgstr "El diario y el balance"
 
-#: ../../source/manuel_entrainement.rst:452
+#: ../../source/manuel_entrainement.rst:468
 msgid ""
 "Les sessions terminées sont conservées dans la base elle-même — elles "
 "suivent donc le fichier — et sans plafond. Au repos, le panneau affiche "
@@ -1116,7 +1152,7 @@ msgstr ""
 "entre la tasa de fallos de las diez últimas sesiones y la de todas — "
 "negativa, está progresando."
 
-#: ../../source/manuel_entrainement.rst:459
+#: ../../source/manuel_entrainement.rst:475
 msgid ""
 "Pour *Décision*, la ligne donne aussi le **PR** de la dernière session, "
 "calculé par la formule que les statistiques appliquent au jeu réel — 500 "
@@ -1130,7 +1166,7 @@ msgstr ""
 "PR de entrenamiento de 6 y un PR de partido de 6 miden lo mismo en la "
 "misma escala."
 
-#: ../../source/manuel_entrainement.rst:465
+#: ../../source/manuel_entrainement.rst:481
 msgid ""
 "Cliquer le nom de l'exercice déplie le détail **par type de nombre** : « "
 "Point de prise 4 · dernier lancer, 6 / 9 ». C'est ce détail qui fait "
@@ -1144,7 +1180,7 @@ msgstr ""
 " misma casilla de la misma tabla, vista de un lado o del otro, es una "
 "sola debilidad."
 
-#: ../../source/manuel_entrainement.rst:470
+#: ../../source/manuel_entrainement.rst:486
 msgid ""
 "Une question de *Décision* garde au journal sa position, la réponse "
 "donnée et son coût en millipoints. Le détail de *Décision* porte donc "
@@ -1158,7 +1194,7 @@ msgstr ""
 "cada una una vez, la fallada más recientemente primero — una pregunta "
 "fuera de plazo cuenta como fallada:"
 
-#: ../../source/manuel_entrainement.rst:475
+#: ../../source/manuel_entrainement.rst:491
 msgid ""
 "**Reprendre mes ratés** — les positions ratées deviennent la liste "
 "parcourue et une session *Décision* repart dessus ;"
@@ -1166,15 +1202,15 @@ msgstr ""
 "**Repetir mis fallos** — las posiciones falladas pasan a ser la lista "
 "recorrida y una sesión de *Decisión* se reinicia sobre ellas;"
 
-#: ../../source/manuel_entrainement.rst:477
+#: ../../source/manuel_entrainement.rst:493
 msgid "**Paquet Anki des ratés** — un paquet Anki de ces positions ;"
 msgstr "**Mazo Anki de los fallos** — un mazo Anki con estas posiciones;"
 
-#: ../../source/manuel_entrainement.rst:478
+#: ../../source/manuel_entrainement.rst:494
 msgid "**Collection des ratés** — une collection de ces positions."
 msgstr "**Colección de los fallos** — una colección con estas posiciones."
 
-#: ../../source/manuel_entrainement.rst:480
+#: ../../source/manuel_entrainement.rst:496
 msgid ""
 "Le paquet et la collection sont nommés « Ratés à Décision » suivis de la "
 "date du jour. En ligne de commande, ``training missed`` rend la même "
@@ -1188,11 +1224,11 @@ msgstr ""
 "(``--collection``), y ``training sessions`` relee el diario (véase "
 ":ref:`cli_training`)."
 
-#: ../../source/manuel_entrainement.rst:488
+#: ../../source/manuel_entrainement.rst:504
 msgid "Panneau Duel"
 msgstr "Panel Duelo"
 
-#: ../../source/manuel_entrainement.rst:490
+#: ../../source/manuel_entrainement.rst:506
 msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
@@ -1214,7 +1250,7 @@ msgstr ""
 "abre una base. «Jugar» dice en la barra de estado por qué el Árbitro "
 "rechaza un inicio."
 
-#: ../../source/manuel_entrainement.rst:499
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire "
@@ -1230,7 +1266,7 @@ msgstr ""
 "ajustes y lleva «Jugar» en su extremo. El **Inicio** pide opciones, "
 "atenuadas mientras la posición del tablero no las requiera:"
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1242,7 +1278,7 @@ msgstr ""
 "mismos gestos): las fichas, el cubo y su propietario, los dados — "
 "colocados del lado de un jugador, le dan el turno — y el marcador."
 
-#: ../../source/manuel_entrainement.rst:510
+#: ../../source/manuel_entrainement.rst:526
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1252,7 +1288,7 @@ msgstr ""
 "defecto, juega la tirada colocada; «Volver a tirar» hace que el Árbitro "
 "la saque de nuevo."
 
-#: ../../source/manuel_entrainement.rst:512
+#: ../../source/manuel_entrainement.rst:528
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1267,7 +1303,7 @@ msgstr ""
 "ofrecido; «Después del cubo» pasa directamente a la tirada, y un doble "
 "ofrecido se acepta entonces."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:533
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1279,15 +1315,15 @@ msgstr ""
 " 10 s) una cadencia guardada o **Personalizada** (minutos por punto y "
 "retardo libres, jugados sin guardarlos)."
 
-#: ../../source/manuel_entrainement.rst:522
+#: ../../source/manuel_entrainement.rst:538
 msgid "Le reste du formulaire :"
 msgstr "El resto del formulario:"
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:540
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Match** de 1 a 25 puntos, o **sesión de dinero** (Jacoby opcional)."
 
-#: ../../source/manuel_entrainement.rst:525
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1313,7 +1349,7 @@ msgstr ""
 "posición de salida (véase :ref:`duel_serie`); en dinero, la serie "
 "requiere «Una sola partida»."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:551
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1337,7 +1373,7 @@ msgstr ""
 "«Eliminar» quita la cadencia guardada elegida. Una sesión de dinero se "
 "juega sin cadencia."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:560
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1349,7 +1385,7 @@ msgstr ""
 "profundidad de cada nivel, por ejemplo «instant (0-ply)» o «normal "
 "(2-ply, podado)»; más profundo es más fuerte y más lento."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1358,7 +1394,7 @@ msgstr ""
 "descarta en lugar de convertirse en un Match; sin base abierta, la "
 "casilla aparece en gris."
 
-#: ../../source/manuel_entrainement.rst:550
+#: ../../source/manuel_entrainement.rst:566
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1368,7 +1404,7 @@ msgstr ""
 "incluso con el botón de la barra de herramientas o ``P``; vuelve al salir"
 " del Duelo."
 
-#: ../../source/manuel_entrainement.rst:553
+#: ../../source/manuel_entrainement.rst:569
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1376,7 +1412,7 @@ msgstr ""
 "El comportamiento del tablero no forma parte de la partida: se ajusta en "
 "la pestaña **Duelo** de la :ref:`configuración <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1388,7 +1424,7 @@ msgstr ""
 "instante. Por defecto «Normal», o «No» cuando el sistema pide reducir las"
 " animaciones."
 
-#: ../../source/manuel_entrainement.rst:560
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1398,7 +1434,7 @@ msgstr ""
 "jugada completa también se valida con un clic en el fondo del tablero, en"
 " cualquier sitio salvo sobre una ficha por jugar."
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1406,7 +1442,7 @@ msgstr ""
 "«Reanudar» reabre un Duelo suspendido en el mismo punto, con los mismos "
 "dados por venir; sus relojes estaban detenidos."
 
-#: ../../source/manuel_entrainement.rst:567
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1416,7 +1452,7 @@ msgstr ""
 "lleva, porque sus dados por venir no deben salir por ninguna vía antes "
 "del final. Un Duelo terminado se exporta como cualquier Match."
 
-#: ../../source/manuel_entrainement.rst:571
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1454,7 +1490,7 @@ msgstr ""
 "candidato. Solo quedan la Pila (``B``), el pipcount (``P``, salvo si está"
 " oculto para el Duelo) y la ayuda."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1466,7 +1502,7 @@ msgstr ""
 "y «Cancelar», aparecen sobre el tablero, sin ventana. Cuando el cubo no "
 "está disponible, la tirada es automática."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
@@ -1474,7 +1510,7 @@ msgstr ""
 "Ante un doble del Bot, los botones «Aceptar» y «Rechazar» aparecen "
 "igualmente sobre el tablero."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:610
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1486,7 +1522,7 @@ msgstr ""
 "barra entra, un doble se juega en cuatro clics. Una ficha también puede "
 "arrastrarse hasta su destino. Solo pasan los pasos de una jugada legal."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1496,7 +1532,7 @@ msgstr ""
 "y se vela a medias tras el primero. La jugada completa atenúa todos los "
 "dados, incluidos los que la regla no permite jugar."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1508,7 +1544,7 @@ msgstr ""
 " las fichas jugadas (``RETROCESO`` también); sin ficha jugada, "
 "intercambia los dados (en un doble, no cambia nada)."
 
-#: ../../source/manuel_entrainement.rst:605
+#: ../../source/manuel_entrainement.rst:621
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1520,7 +1556,7 @@ msgstr ""
 "el fondo del tablero si el ajuste lo permite. El contorno desaparece en "
 "cuanto se valida. Después no se puede deshacer nada."
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1535,7 +1571,7 @@ msgstr ""
 "llegada la que golpea. Un clic o una tecla termina el movimiento al "
 "instante."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:630
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1552,7 +1588,7 @@ msgstr ""
 "«El match…». En dinero con la regla Jacoby y el cubo en el centro, cada "
 "una vale solo una sencilla, como una partida jugada hasta el final."
 
-#: ../../source/manuel_entrainement.rst:620
+#: ../../source/manuel_entrainement.rst:636
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1569,7 +1605,7 @@ msgstr ""
 "hace perder el match, una reserva agotada equivale al abandono del match "
 "por ese jugador."
 
-#: ../../source/manuel_entrainement.rst:626
+#: ../../source/manuel_entrainement.rst:642
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1579,7 +1615,7 @@ msgstr ""
 "reanuda en el mismo punto. «Anular el match» lo descarta, tras "
 "confirmación: no se escribe nada."
 
-#: ../../source/manuel_entrainement.rst:629
+#: ../../source/manuel_entrainement.rst:645
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1587,7 +1623,7 @@ msgstr ""
 "Un doble clic fuera del tablero pone la posición en la Pila, o la retira,"
 " como ``B``; solo el marcador en la esquina del tablero lo muestra."
 
-#: ../../source/manuel_entrainement.rst:632
+#: ../../source/manuel_entrainement.rst:648
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1595,7 +1631,7 @@ msgstr ""
 "Cada decisión lleva su duración, con o sin control de tiempo. Un abandono"
 " no tiene duración registrada en el Match."
 
-#: ../../source/manuel_entrainement.rst:635
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1605,11 +1641,11 @@ msgstr ""
 " se abre sobre él. En la línea de comandos, ``blunderdb duel`` maneja el "
 "mismo Duelo (véase :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:642
+#: ../../source/manuel_entrainement.rst:658
 msgid "Duel en série"
 msgstr "Duelo en serie"
 
-#: ../../source/manuel_entrainement.rst:644
+#: ../../source/manuel_entrainement.rst:660
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1625,7 +1661,7 @@ msgstr ""
 "convierte en un Match de la base y su análisis se inicia; sin base "
 "abierta, la serie se juega en memoria y no se escribe nada."
 
-#: ../../source/manuel_entrainement.rst:651
+#: ../../source/manuel_entrainement.rst:667
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1637,7 +1673,7 @@ msgstr ""
 "sustituye a «Anular el match»: tras confirmación, la partida en curso se "
 "descarta y se muestra el balance."
 
-#: ../../source/manuel_entrainement.rst:655
+#: ../../source/manuel_entrainement.rst:671
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1653,7 +1689,7 @@ msgstr ""
 "hoja de match y suspende ese arranque, como salir de la pestaña Duelo: al"
 " volver, «Siguiente partida ▶» espera el clic."
 
-#: ../../source/manuel_entrainement.rst:661
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1673,7 +1709,7 @@ msgstr ""
 "guardada. Un análisis cancelado o fallido deja «—»; cancelarlo detiene "
 "también los que esperaban."
 
-#: ../../source/manuel_entrainement.rst:669
+#: ../../source/manuel_entrainement.rst:685
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1683,7 +1719,7 @@ msgstr ""
 " los puntos y los gammons de uno y otro lado, y el error medio: la "
 "pérdida media por decisión del jugador, en las partidas analizadas."
 
-#: ../../source/manuel_entrainement.rst:672
+#: ../../source/manuel_entrainement.rst:688
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1695,7 +1731,7 @@ msgstr ""
 " Detener la serie en ese momento deja la partida entre los Duelos "
 "suspendidos, donde se reanuda sola."
 
-#: ../../source/manuel_entrainement.rst:677
+#: ../../source/manuel_entrainement.rst:693
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."
@@ -1927,3 +1963,48 @@ msgstr ""
 #~ "Poner la partida en pausa la saca"
 #~ " de la serie: al reanudarla, se "
 #~ "juega sola."
+
+#~ msgid ""
+#~ "Deux comptes portent des noms distincts"
+#~ " : la colonne **Échues** de la "
+#~ "liste compte toutes les cartes dont "
+#~ "l'échéance est passée, y compris les "
+#~ "cartes suspendues ou enterrées ; le "
+#~ "compte *dues* de l'en-tête ne "
+#~ "retient que celles qui sont disponibles"
+#~ " maintenant, et peut donc être plus"
+#~ " petit."
+#~ msgstr ""
+#~ "Dos recuentos llevan nombres distintos: "
+#~ "la columna **Vencidas** de la lista "
+#~ "cuenta todas las tarjetas cuya fecha "
+#~ "de vencimiento ha pasado, incluidas las"
+#~ " suspendidas o enterradas; el recuento "
+#~ "*pendientes* de la cabecera solo cuenta"
+#~ " las tarjetas disponibles ahora y por"
+#~ " tanto puede ser menor."
+
+#~ msgid ""
+#~ "La limite porte sur la **séance**, "
+#~ "pas sur la journée. Un paquet "
+#~ "blunderDB est bâti sur une collection"
+#~ " ou une recherche : c'est un "
+#~ "corpus fini, introduit en quelques "
+#~ "séances, dont le volume quotidien est"
+#~ " déjà borné par sa taille. Un "
+#~ "plafond par jour n'y mordrait jamais,"
+#~ " ou bien créerait un retard sur "
+#~ "un paquet qui tenait en une "
+#~ "séance."
+#~ msgstr ""
+#~ "El límite se aplica a la "
+#~ "**sesión**, no al día. Un mazo de"
+#~ " blunderDB se construye sobre una "
+#~ "colección o sobre una búsqueda: es "
+#~ "un corpus finito, introducido en unas"
+#~ " pocas sesiones, cuyo volumen diario "
+#~ "ya está acotado por su tamaño. Un"
+#~ " tope diario nunca llegaría a morder,"
+#~ " o bien crearía un atraso en un"
+#~ " mazo que cabía en una sola "
+#~ "sesión."

@@ -188,7 +188,9 @@
         "boardLabels_numbers": "αριθμοί",
         "boardLabels_letters": "γράμματα ArkID",
         "boardLabels_both": "και τα δύο",
-        "arkidOpenSheet": "Άνοιγμα καρτέλας"
+        "arkidOpenSheet": "Άνοιγμα καρτέλας",
+        "srsTitle": "Επανάληψη σε διαστήματα",
+        "srsDefaultsHint": "Προεπιλογές όλων των τραπουλών· μια τράπουλα μπορεί να αλλάξει κάθε ρύθμιση."
     },
     "toolbar": {
         "importDocument": "Εισαγωγή εγγράφου…",
@@ -790,10 +792,7 @@
         "colActions": "Ενέργειες",
         "colCards": "Κάρτες",
         "colDescription": "Περιγραφή",
-        "colDue": "Εκπρόθεσμες",
-        "colDueTooltip": "Κάρτες με παρελθούσα προθεσμία, συμπεριλαμβανομένων των αναστελλόμενων ή των θαμμένων. Το κουμπί Μελέτη μετρά μόνο τις διαθέσιμες κάρτες.",
         "colName": "Όνομα",
-        "colNew": "Νέες",
         "colSource": "Προέλευση",
         "createNewDeckTooltip": "Δημιουργία νέας τράπουλας",
         "deckNamePlaceholder": "Όνομα τράπουλας",
@@ -872,9 +871,20 @@
         "dueShort": "{n} προς εξέταση",
         "cardsShort": "{n} κάρτες",
         "allDecks": "Όλες οι τράπουλες",
-        "newShort": "{n} νέες",
         "learningShort": "{n} σε εκμάθηση",
-        "reviewShort": "{n} σε επανάληψη"
+        "reviewShort": "{n} σε επανάληψη",
+        "colNewToday": "Νέες",
+        "colNewTodayTooltip": "Νέες κάρτες που σερβίρονται σήμερα, επί των νέων που απομένουν",
+        "colLearning": "Μάθηση",
+        "colLearningTooltip": "Κάρτες σε μάθηση",
+        "colReview": "Για επανάληψη",
+        "colReviewTooltip": "Κάρτες για επανάληψη σήμερα",
+        "newTodayShort": "{today}/{left} νέες",
+        "limitNewPerDay": "Όριο νέων καρτών ανά ημέρα",
+        "dayStartHour": "Έναρξη ημέρας (ώρα)",
+        "ownSetting": "Δική αυτής της τράπουλας",
+        "libraryDefault": "προεπιλογή: {value}",
+        "noLimit": "χωρίς όριο"
     },
     "analysis": {
         "menuCopy": "Αντιγραφή θέσης και ανάλυσης",

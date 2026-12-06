@@ -188,7 +188,9 @@
         "boardLabels_numbers": "numerot",
         "boardLabels_letters": "ArkID-kirjaimet",
         "boardLabels_both": "molemmat",
-        "arkidOpenSheet": "Avaa kortti"
+        "arkidOpenSheet": "Avaa kortti",
+        "srsTitle": "Jaksotettu kertaus",
+        "srsDefaultsHint": "Kaikkien pakkojen oletukset; pakka voi ohittaa jokaisen asetuksen."
     },
     "toolbar": {
         "importDocument": "Tuo asiakirja…",
@@ -790,10 +792,7 @@
         "colActions": "Toiminnot",
         "colCards": "Kortit",
         "colDescription": "Kuvaus",
-        "colDue": "Erääntyneet",
-        "colDueTooltip": "Kortit, joiden eräpäivä on mennyt, myös keskeytetyt ja haudatut. Opiskele-painike laskee vain käytettävissä olevat kortit.",
         "colName": "Nimi",
-        "colNew": "Uudet",
         "colSource": "Lähde",
         "createNewDeckTooltip": "Luo uusi pakka",
         "deckNamePlaceholder": "Pakan nimi",
@@ -872,9 +871,20 @@
         "dueShort": "{n} erääntynyt",
         "cardsShort": "{n} korttia",
         "allDecks": "Kaikki pakat",
-        "newShort": "{n} uutta",
         "learningShort": "{n} opittavana",
-        "reviewShort": "{n} kertauksessa"
+        "reviewShort": "{n} kertauksessa",
+        "colNewToday": "Uudet",
+        "colNewTodayTooltip": "Tänään tarjotut uudet kortit, jäljellä olevista uusista",
+        "colLearning": "Opittavat",
+        "colLearningTooltip": "Opittavana olevat kortit",
+        "colReview": "Kerrattavat",
+        "colReviewTooltip": "Tänään kerrattavat kortit",
+        "newTodayShort": "{today}/{left} uutta",
+        "limitNewPerDay": "Rajoita uusia kortteja päivässä",
+        "dayStartHour": "Päivä alkaa (tunti)",
+        "ownSetting": "Tämän pakan oma",
+        "libraryDefault": "oletus: {value}",
+        "noLimit": "ei rajaa"
     },
     "analysis": {
         "menuCopy": "Kopioi asema ja analyysi",

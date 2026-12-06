@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:30+0100\n"
+"POT-Creation-Date: 2026-12-06 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_entrainement.rst:4
 msgid "Entraînement, Anki et duel"
@@ -165,31 +165,34 @@ msgstr ""
 
 #: ../../source/manuel_entrainement.rst:68
 msgid ""
-"Deux comptes portent des noms distincts : la colonne **Échues** de la "
-"liste compte toutes les cartes dont l'échéance est passée, y compris les "
-"cartes suspendues ou enterrées ; le compte *dues* de l'en-tête ne retient"
-" que celles qui sont disponibles maintenant, et peut donc être plus "
-"petit."
+"La liste des paquets montre trois comptes, comme Anki : **Nouvelles** "
+"donne les nouvelles cartes que la journée servira encore, sur les "
+"nouvelles cartes restantes (« 12/288 ») ; **Appr.** compte les cartes en "
+"apprentissage ; **À revoir** compte les cartes déjà apprises dont "
+"l'échéance est arrivée. Le compte *dues* de l'en-tête ne retient que les "
+"cartes disponibles maintenant."
 msgstr ""
-"Two counts carry distinct names: the **Past due** column of the list "
-"counts every card whose due date has passed, suspended or buried cards "
-"included; the *due* count in the header counts only those available now, "
-"and can therefore be smaller."
+"The deck list shows three counts, as Anki does: **New** gives the new "
+"cards the day will still serve, out of the remaining new cards "
+"(\"12/288\"); **Learn** counts the cards being learned; **To review** "
+"counts the cards already learned whose due date has arrived. The *due* "
+"count in the header only keeps the cards available now."
 
-#: ../../source/manuel_entrainement.rst:73
+#: ../../source/manuel_entrainement.rst:74
 msgid ""
 "Les comptes d'Anki sont des liens : un clic sur les cartes dues, "
 "nouvelles, en cours ou en révision de la bande, ou sur une valeur des "
-"colonnes **Cartes**, **Nouvelles** et **Échues** de la liste, charge les "
-"positions correspondantes. De même, dans un tournoi ouvert, le nombre de "
-"positions ouvre exactement ces positions."
+"colonnes **Cartes**, **Nouvelles**, **Appr.** et **À revoir** de la "
+"liste, charge les positions correspondantes. De même, dans un tournoi "
+"ouvert, le nombre de positions ouvre exactement ces positions."
 msgstr ""
-"Anki counts are links: a click on the due, new, learning or review cards "
-"of the strip, or on a value in the **Cards**, **New** and **Past due** "
-"columns of the list, loads the matching positions. Likewise, in an open "
-"tournament, the number of positions opens exactly those positions."
+"Anki's counts are links: a click on the due, new, learning or review "
+"cards of the strip, or on a value of the **Cards**, **New**, **Learn** "
+"and **To review** columns of the list, loads the matching positions. "
+"Likewise, in an open tournament, the number of positions opens exactly "
+"those positions."
 
-#: ../../source/manuel_entrainement.rst:79
+#: ../../source/manuel_entrainement.rst:81
 msgid ""
 "**Les décisions de videau font deux cartes, enchaînées.** Une décision de"
 " videau est deux questions — « double ? », puis « prend ? » — et "
@@ -204,7 +207,7 @@ msgstr ""
 "the decision is completed, not enlarged. And when both are due, the "
 "second comes **immediately** after the first."
 
-#: ../../source/manuel_entrainement.rst:86
+#: ../../source/manuel_entrainement.rst:88
 msgid ""
 "Chacune garde sa propre note et son propre calendrier : ce ne sont pas "
 "deux temps d'une même carte, ce sont deux cartes. L'enchaînement n'avance"
@@ -217,7 +220,7 @@ msgstr ""
 "orders the cards already due, nothing more. Both being born together, "
 "they are due together the first time, and that is where it serves."
 
-#: ../../source/manuel_entrainement.rst:91
+#: ../../source/manuel_entrainement.rst:93
 msgid ""
 "**Afficher la réponse :** La carte pose une question — quel coup jouer, "
 "quelle action de videau, ou quels nombres porte un score. Réfléchissez, "
@@ -236,7 +239,7 @@ msgstr ""
 " in place and within reach. Clicking a move in the list shows it on the "
 "board."
 
-#: ../../source/manuel_entrainement.rst:101
+#: ../../source/manuel_entrainement.rst:103
 msgid ""
 "Rien ne vous oblige à dévoiler la réponse pour évaluer : si vous êtes sûr"
 " de vous, les touches *1* à *4* restent actives. La réponse se remasque à"
@@ -250,7 +253,7 @@ msgstr ""
 " Eval panel or the position's comment, it will be waiting for you when "
 "you return."
 
-#: ../../source/manuel_entrainement.rst:106
+#: ../../source/manuel_entrainement.rst:108
 msgid ""
 "Une position dépourvue d'analyse enregistrée l'indique directement, sans "
 "zone masquée."
@@ -258,7 +261,7 @@ msgstr ""
 "A position without a recorded analysis says so directly, with no masked "
 "area."
 
-#: ../../source/manuel_entrainement.rst:109
+#: ../../source/manuel_entrainement.rst:111
 msgid ""
 "**Répondre au damier.** Par défaut, vous vous notez vous-même. Dans les "
 "Paramètres d'un paquet de positions, cochez *Répondre au damier* : pour "
@@ -291,7 +294,7 @@ msgstr ""
 "score cards and decks of score sheets stay self-graded. Revealing the "
 "answer without playing gives up the move."
 
-#: ../../source/manuel_entrainement.rst:123
+#: ../../source/manuel_entrainement.rst:125
 msgid ""
 "**Limiter la séance.** Par défaut, une séance de révision va jusqu'au "
 "bout des cartes dues. Vous pouvez la borner à un nombre de cartes, par "
@@ -310,7 +313,7 @@ msgstr ""
 " that is genuinely empty. To carry on anyway, free drill is there: it "
 "serves other positions without changing anything in the schedule."
 
-#: ../../source/manuel_entrainement.rst:131
+#: ../../source/manuel_entrainement.rst:133
 msgid ""
 "Une limite de **0** ne sert aucune carte : c'est un état à part entière, "
 "utile pour geler un paquet le temps de préparer un tournoi, et ce n'est "
@@ -321,21 +324,54 @@ msgstr ""
 "useful to freeze a deck while preparing for a tournament, and it is not "
 "the same thing as “no limit”. The *Study* button is then disabled."
 
-#: ../../source/manuel_entrainement.rst:135
+#: ../../source/manuel_entrainement.rst:137
 msgid ""
-"La limite porte sur la **séance**, pas sur la journée. Un paquet "
-"blunderDB est bâti sur une collection ou une recherche : c'est un corpus "
-"fini, introduit en quelques séances, dont le volume quotidien est déjà "
-"borné par sa taille. Un plafond par jour n'y mordrait jamais, ou bien "
-"créerait un retard sur un paquet qui tenait en une séance."
+"**Nouvelles cartes par jour.** Un paquet introduit au plus **50** "
+"nouvelles cartes par jour : un paquet de 300 positions ne les sert pas "
+"toutes le premier soir. Une carte est introduite par sa première note ; "
+"annuler cette note la rend au quota du jour. Les cartes en apprentissage "
+"et à revoir ne sont jamais plafonnées : une carte due n'est pas cachée. "
+"Le jour commence à **4 h**, heure locale de la machine (celle du démon "
+"pour une base servie par ``serve``) : une révision faite à 2 h compte "
+"pour la veille. Les deux bornes se cumulent : la limite de séance et le "
+"quota du jour, la plus étroite arrête la séance."
 msgstr ""
-"The limit applies to the **session**, not to the day. A blunderDB deck is"
-" built on a collection or on a search: it is a finite corpus, introduced "
-"over a few sessions, whose daily volume is already bounded by its size. A"
-" daily cap would never bite, or else would build a backlog on a deck that"
-" fitted in a single session."
+"**New cards per day.** A deck introduces at most **50** new cards per "
+"day: a deck of 300 positions does not serve them all on the first "
+"evening. A card is introduced by its first note; undoing that note gives "
+"it back to the day's quota. Cards being learned and cards to review are "
+"never capped: a due card is not hidden. The day starts at **4 am**, local"
+" time of the machine (that of the daemon for a database served by "
+"``serve``): a review done at 2 am counts for the previous day. The two "
+"limits add up: the session limit and the day's quota, the narrower one "
+"ends the session."
 
-#: ../../source/manuel_entrainement.rst:141
+#: ../../source/manuel_entrainement.rst:146
+msgid ""
+"**Réglages de la bibliothèque, réglages du paquet.** Six réglages ont une"
+" valeur par défaut, commune à tous les paquets de la base : nouvelles "
+"cartes par jour, cartes par séance, début de journée, rétention cible, "
+"intervalle maximal et flou. Ils se règlent dans la configuration, onglet "
+"*Révision espacée*. Dans les Paramètres d'un paquet, chaque réglage porte"
+" une case *Propre à ce paquet* : décochée, le paquet suit le défaut, "
+"affiché et verrouillé, et un changement du défaut le change ; cochée, la "
+"valeur du paquet l'emporte. Un paquet créé avant ces réglages garde son "
+"rythme : sa rétention, son intervalle maximal, son flou et sa limite de "
+"séance deviennent des réglages propres là où ils différaient du défaut. "
+"En ligne de commande : ``blunderdb anki settings`` (voir :doc:`cli`)."
+msgstr ""
+"**Library settings, deck settings.** Six settings have a default value, "
+"shared by all decks of the database: new cards per day, cards per "
+"session, day start, target retention, maximum interval and fuzz. They are"
+" set in the configuration, *Spaced repetition* tab. In a deck's Settings,"
+" each setting carries an *Own to this deck* checkbox: unchecked, the deck"
+" follows the default, displayed and locked, and a change of the default "
+"changes it; checked, the deck's value prevails. A deck created before "
+"these settings keeps its pace: its retention, maximum interval, fuzz and "
+"session limit become own settings where they differed from the default. "
+"On the command line: ``blunderdb anki settings`` (see :doc:`cli`)."
+
+#: ../../source/manuel_entrainement.rst:157
 msgid ""
 "**Entraînement libre (cram) :** Le bouton *Bachoter*, à côté de "
 "*Étudier*, lance une session d'entraînement libre : des positions "
@@ -356,7 +392,7 @@ msgstr ""
 "through the positions. *Esc* returns to the list without saving an "
 "interrupted session."
 
-#: ../../source/manuel_entrainement.rst:150
+#: ../../source/manuel_entrainement.rst:166
 msgid ""
 "**Écarter une carte, sans la noter.** Pendant une révision, un clic droit"
 " sur l'en-tête de la carte ouvre trois gestes qui la sortent de la séance"
@@ -366,7 +402,7 @@ msgstr ""
 "click on the card's header offers three gestures that take it out of the "
 "session without telling the scheduler anything:"
 
-#: ../../source/manuel_entrainement.rst:154
+#: ../../source/manuel_entrainement.rst:170
 msgid ""
 "**Suspendre** — la carte garde son échéancier et ne remonte plus jamais "
 "tant qu'elle est suspendue. C'est la manière de mettre de côté une carte "
@@ -376,7 +412,7 @@ msgstr ""
 "suspended. It is how a card that is wrong, or not useful yet, is set "
 "aside without losing the history attached to it."
 
-#: ../../source/manuel_entrainement.rst:158
+#: ../../source/manuel_entrainement.rst:174
 msgid ""
 "**Enterrer** — la carte disparaît jusqu'au lendemain. Contrairement à la "
 "suspension, cela ne dit rien de sa valeur : c'est pour celle que l'on "
@@ -387,7 +423,7 @@ msgstr ""
 "this says nothing about its worth: it is for the one you have just seen "
 "elsewhere, or would rather not meet twice in an evening."
 
-#: ../../source/manuel_entrainement.rst:162
+#: ../../source/manuel_entrainement.rst:178
 msgid ""
 "**Retirer** — la carte quitte le paquet, après confirmation. La position,"
 " elle, reste dans la base : un paquet est une liste d'étude sur la "
@@ -397,7 +433,7 @@ msgstr ""
 "itself stays in the database: a deck is a study list over the library, "
 "never a copy of it."
 
-#: ../../source/manuel_entrainement.rst:166
+#: ../../source/manuel_entrainement.rst:182
 msgid ""
 "Aucun de ces trois gestes n'enregistre de note : une carte écartée n'est "
 "pas une carte répondue, et elle ne compte pas dans le décompte de la "
@@ -406,7 +442,7 @@ msgstr ""
 "None of these three records a grade: a card set aside is not a card "
 "answered, and it does not count towards the session's total."
 
-#: ../../source/manuel_entrainement.rst:169
+#: ../../source/manuel_entrainement.rst:185
 msgid ""
 "**Journal des révisions.** Dans les Paramètres d'un paquet, le bouton "
 "*Journal des révisions* montre ce que le planificateur a été **dit** — "
@@ -424,7 +460,7 @@ msgstr ""
 "schedule stays out of reach, and that rule is precisely what makes the "
 "log useful — the past cannot be rewritten, but it can be known."
 
-#: ../../source/manuel_entrainement.rst:178
+#: ../../source/manuel_entrainement.rst:194
 msgid ""
 "**Arrêt/Reprise :** Vous pouvez interrompre une session de révision à "
 "tout moment avec *Esc*. Le bouton change en *Reprendre* et affiche votre "
@@ -434,20 +470,20 @@ msgstr ""
 "*Esc*. The button changes to *Resume* and shows your progress. Click it "
 "to pick up where you left off."
 
-#: ../../source/manuel_entrainement.rst:182
+#: ../../source/manuel_entrainement.rst:198
 msgid ""
 "**Gestion des paquets :** Utilisez les boutons d'action pour renommer, "
 "synchroniser, réinitialiser ou supprimer des paquets (confirmation "
 "demandée pour ces deux dernières actions). Les paramètres FSRS (rétention"
-" cible, intervalle maximum, aléa) peuvent être configurés par paquet dans"
-" les Paramètres (icône engrenage)."
+" cible, intervalle maximum, aléa) suivent les défauts de la bibliothèque "
+"ou se règlent par paquet dans les Paramètres (icône engrenage)."
 msgstr ""
 "**Deck management:** Use the action buttons to rename, synchronise, reset"
 " or delete decks (a confirmation is asked for the last two). The FSRS "
-"parameters (target retention, maximum interval, fuzz) can be set per deck"
-" in the Settings (gear icon)."
+"parameters (target retention, maximum interval, fuzz) follow the library "
+"defaults or are set per deck in the Settings (gear icon)."
 
-#: ../../source/manuel_entrainement.rst:188
+#: ../../source/manuel_entrainement.rst:204
 msgid ""
 "**Rétention : la cible et la mesure.** La *rétention cible* est votre "
 "choix sur le compromis entre charge de travail et qualité du rappel : "
@@ -466,7 +502,7 @@ msgstr ""
 "your target to chase your success rate. Below some twenty reviews the "
 "measurement is not shown: it would read as a fact when it is only noise."
 
-#: ../../source/manuel_entrainement.rst:197
+#: ../../source/manuel_entrainement.rst:213
 msgid ""
 "Changer la rétention **n'est pas rétroactif** : chaque carte adopte le "
 "nouveau rythme à sa prochaine révision, et les échéances déjà fixées ne "
@@ -476,7 +512,7 @@ msgstr ""
 " pace at its next review, and the due dates already set do not move. The "
 "effect is therefore gradual, and invisible on the day itself."
 
-#: ../../source/manuel_entrainement.rst:201
+#: ../../source/manuel_entrainement.rst:217
 msgid ""
 "L'*intervalle maximum* borne l'espacement. Un paquet créé récemment "
 "démarre à un an : une position que l'algorithme reporterait de plusieurs "
@@ -489,11 +525,11 @@ msgstr ""
 "has left the deck without you deciding so, and your own game changes "
 "faster than that. Older decks keep the value they had."
 
-#: ../../source/manuel_entrainement.rst:209
+#: ../../source/manuel_entrainement.rst:225
 msgid "Panneau Entraînement"
 msgstr "Training Panel"
 
-#: ../../source/manuel_entrainement.rst:211
+#: ../../source/manuel_entrainement.rst:227
 msgid ""
 "Le panneau **Anki** fait réviser ce qui se **retient** ; le panneau "
 "**Entraînement** fait travailler ce qui se **calcule**, sous la pendule. "
@@ -509,21 +545,21 @@ msgstr ""
 "both: it is calculated here and retained in a :ref:`deck of score sheets "
 "<panneau_anki>`."
 
-#: ../../source/manuel_entrainement.rst:218
+#: ../../source/manuel_entrainement.rst:234
 msgid "Au repos, le panneau montre le lanceur et le bilan des sessions passées."
 msgstr "At rest, the panel shows the launcher and the summary of past sessions."
 
-#: ../../source/manuel_entrainement.rst:221
+#: ../../source/manuel_entrainement.rst:237
 msgid "Le lanceur"
 msgstr "The launcher"
 
-#: ../../source/manuel_entrainement.rst:223
+#: ../../source/manuel_entrainement.rst:239
 msgid ""
 "Trois réglages, un par ligne ; « Démarrer » est au bout de la bande d'en-"
 "tête :"
 msgstr "Three settings, one per line; “Start” is at the end of the header band:"
 
-#: ../../source/manuel_entrainement.rst:225
+#: ../../source/manuel_entrainement.rst:241
 msgid ""
 "l'**exercice** — *Scores*, *Comptage des pips*, *Bearoff*, *Évaluation*, "
 "*Décision* ou *Ouverture* ;"
@@ -531,7 +567,7 @@ msgstr ""
 "the **exercise** — *Scores*, *Pip count*, *Bearoff*, *Evaluation*, "
 "*Decision* or *Opening*;"
 
-#: ../../source/manuel_entrainement.rst:226
+#: ../../source/manuel_entrainement.rst:242
 msgid ""
 "la **source** de la question, quand l'exercice en a plusieurs — *Vivier* "
 "(des formes canoniques de l'exercice), *Plateau* (la position telle "
@@ -541,7 +577,7 @@ msgstr ""
 "(canonical shapes of the exercise), *Plateau* (the position as it stands)"
 " or *Base* (a position of the browsed list);"
 
-#: ../../source/manuel_entrainement.rst:229
+#: ../../source/manuel_entrainement.rst:245
 msgid ""
 "pour *Ouverture*, à la place de la source, le **jet** posé — *1st roll* "
 "(le coup d'ouverture) ou *2nd roll* (la réponse) ; *1st roll* par défaut "
@@ -550,7 +586,7 @@ msgstr ""
 "for *Opening*, instead of the source, the **roll** to play — *1st roll* "
 "(the opening move) or *2nd roll* (the reply); *1st roll* by default;"
 
-#: ../../source/manuel_entrainement.rst:231
+#: ../../source/manuel_entrainement.rst:247
 msgid ""
 "pour *Ouverture* encore, le **mode**, exclusif : *Catégories XG* (par "
 "défaut) tire parmi les **catégories** cochées — *Money*, *DMP*, *Gammon "
@@ -568,11 +604,11 @@ msgstr ""
 "away, with no choice of score. A category, or the *Match to 5* mode, that"
 " the book does not hold is greyed out;"
 
-#: ../../source/manuel_entrainement.rst:237
+#: ../../source/manuel_entrainement.rst:253
 msgid "la **limite par question** — aucune, 15, 30 ou 60 secondes."
 msgstr "the **limit per question** — none, 15, 30 or 60 seconds."
 
-#: ../../source/manuel_entrainement.rst:239
+#: ../../source/manuel_entrainement.rst:255
 msgid ""
 "La source, ou le jet, choisi est mémorisé pour chaque exercice, d'une "
 "session à l'autre."
@@ -580,7 +616,7 @@ msgstr ""
 "The chosen source, or roll, is remembered for each exercise, from one "
 "session to the next."
 
-#: ../../source/manuel_entrainement.rst:241
+#: ../../source/manuel_entrainement.rst:257
 msgid ""
 "La liste parcourue peut venir des *erreurs récurrentes* du panneau Stats "
 ": un clic sur « Quiz sur ce groupe » la remplace par les positions du "
@@ -590,7 +626,7 @@ msgstr ""
 " a click on \"Quiz this group\" replaces it with the group's positions "
 "and starts the Decision exercise."
 
-#: ../../source/manuel_entrainement.rst:245
+#: ../../source/manuel_entrainement.rst:261
 msgid ""
 "``train scores``, ``train pips``, ``train bearoff``, ``train "
 "evaluation``, ``train decision`` et ``train opening`` ouvrent le panneau "
@@ -606,11 +642,11 @@ msgstr ""
 "of ``train decision``, ``train ouverture`` and ``train book`` of ``train "
 "opening``."
 
-#: ../../source/manuel_entrainement.rst:252
+#: ../../source/manuel_entrainement.rst:268
 msgid "Les six exercices"
 msgstr "The six exercises"
 
-#: ../../source/manuel_entrainement.rst:254
+#: ../../source/manuel_entrainement.rst:270
 msgid ""
 "**Scores** tire au sort l'un des 36 scores non ordonnés de 2 à 9 away et "
 "affiche une **fiche de score** : deux colonnes — *Vous* et *L'adversaire*"
@@ -624,7 +660,7 @@ msgstr ""
 "4, each for a long race and for the last roll, then the gammon value at "
 "cubes 1, 2 and 4."
 
-#: ../../source/manuel_entrainement.rst:259
+#: ../../source/manuel_entrainement.rst:275
 msgid ""
 "L'infobulle de « Révéler » rappelle le geste — estimer chaque nombre de "
 "tête, puis *Révéler*, puis cliquer ceux qu'on a ratés —, et le plateau "
@@ -634,7 +670,7 @@ msgstr ""
 "your head, then *Reveal*, then click the ones you missed — and the board "
 "shows the score drawn on an empty table."
 
-#: ../../source/manuel_entrainement.rst:263
+#: ../../source/manuel_entrainement.rst:279
 msgid ""
 "Chaque colonne ne porte que les cases que les tables de référence — "
 "celles du :ref:`panneau Données de référence <panneau_reference>` — "
@@ -655,7 +691,7 @@ msgstr ""
 "gammon values, and it is the opponent's take point that says whether your"
 " double passes."
 
-#: ../../source/manuel_entrainement.rst:274
+#: ../../source/manuel_entrainement.rst:290
 msgid ""
 "**Comptage des pips** demande le compte de pions des **deux** camps. Le "
 "pipcount du plateau est masqué tant que la question est ouverte ; « "
@@ -676,7 +712,7 @@ msgstr ""
 "position shown, and only one; the *Database* source draws a new position "
 "for every question and brings it onto the board."
 
-#: ../../source/manuel_entrainement.rst:283
+#: ../../source/manuel_entrainement.rst:299
 msgid ""
 "**Bearoff** demande l'**EPC des deux camps** — le compte de pions "
 "effectif, celui qui ajoute au pipcount le gaspillage des pions qui "
@@ -688,7 +724,7 @@ msgstr ""
 " off with pips to spare. It is the domain where the engine is exact, and "
 "the one where the EPC really differs from the pip count."
 
-#: ../../source/manuel_entrainement.rst:288
+#: ../../source/manuel_entrainement.rst:304
 msgid ""
 "Chaque question est **engendrée** : le moteur part d'une graine et joue "
 "quelques lancers, et c'est l'instantané qui vous est posé. Un placement "
@@ -706,7 +742,7 @@ msgstr ""
 " one to four plies — never zero, since you have just seen it) or from the"
 " *Base* (a position of the browsed list, as it is: it is already real)."
 
-#: ../../source/manuel_entrainement.rst:296
+#: ../../source/manuel_entrainement.rst:312
 msgid ""
 "Le domaine de l'exercice : les **deux camps entièrement dans leur jan**, "
 "de **4 à 15 pions** par camp et le reste sorti, videau au centre, en "
@@ -723,7 +759,7 @@ msgstr ""
 "position you did not choose. An empty board is the exception: the "
 "question then comes from the pool, and the panel says why."
 
-#: ../../source/manuel_entrainement.rst:303
+#: ../../source/manuel_entrainement.rst:319
 msgid ""
 "L'exercice a besoin de la table de bearoff à un camp ; tant qu'elle "
 "s'engendre en arrière-plan (voir :ref:`configuration`), il le dit plutôt "
@@ -733,7 +769,7 @@ msgstr ""
 "generated in the background (see :ref:`configuration`), it says so rather"
 " than asking a question with no answer."
 
-#: ../../source/manuel_entrainement.rst:307
+#: ../../source/manuel_entrainement.rst:323
 msgid ""
 "**Évaluation** demande ce que vaut une position : les **chances de gain "
 "du joueur au trait**, en pourcentage, et l'**action de videau** — *Pas de"
@@ -748,7 +784,7 @@ msgstr ""
 "the Eval panel shows, asked before they are shown. The domain is **any "
 "position**: a race as well as a contact position, in **money play**."
 
-#: ../../source/manuel_entrainement.rst:313
+#: ../../source/manuel_entrainement.rst:329
 msgid ""
 "Comme pour Bearoff, la question est **engendrée** : la graine vient du "
 "*Vivier* (une position où le contact vient de se rompre, puis zéro à dix "
@@ -776,7 +812,7 @@ msgstr ""
 "sentence that says so**; an empty board makes the question come from the "
 "pool."
 
-#: ../../source/manuel_entrainement.rst:325
+#: ../../source/manuel_entrainement.rst:341
 msgid ""
 "La vérité est celle du moteur : la base de bearoff à deux camps quand la "
 "position y figure, gammonNet à sa profondeur canonique partout ailleurs, "
@@ -788,7 +824,7 @@ msgstr ""
 "the panel says which one answered. Nothing is estimated: a position the "
 "engine does not evaluate is not asked."
 
-#: ../../source/manuel_entrainement.rst:330
+#: ../../source/manuel_entrainement.rst:346
 msgid ""
 "**Décision** pose une décision **déjà analysée** : une position de la "
 "liste parcourue — sa seule source —, avec la décision qu'elle porte, coup"
@@ -806,7 +842,7 @@ msgstr ""
 "says so. With no database open, or with no analysed position in the list,"
 " the exercise **refuses and says why**, and nothing starts."
 
-#: ../../source/manuel_entrainement.rst:338
+#: ../../source/manuel_entrainement.rst:354
 msgid ""
 "**Ouverture** pose **l'un des deux premiers jets d'une partie à un "
 "score**, selon le jet choisi au lanceur : en *1st roll*, l'ouverture du "
@@ -832,7 +868,7 @@ msgstr ""
 "opening rolls, then the replies after the opening moves tied with the "
 "best at that score. The book is the exercise's only source."
 
-#: ../../source/manuel_entrainement.rst:350
+#: ../../source/manuel_entrainement.rst:366
 msgid ""
 "Les scores se tirent par **catégories** (*Money*, *DMP*, *Gammon save*, "
 "*Gammon go*), parce que, de 4 à 7 away, les meilleurs coups changent à "
@@ -844,7 +880,7 @@ msgstr ""
 " score to the next, whereas these four situations play differently. The "
 "prompt names the category next to the score."
 
-#: ../../source/manuel_entrainement.rst:355
+#: ../../source/manuel_entrainement.rst:371
 msgid ""
 "Tant qu'une question d'*Évaluation*, de *Décision* ou d'*Ouverture* "
 "attend sa réponse, le panneau Analyse est masqué : il porte la réponse."
@@ -852,11 +888,11 @@ msgstr ""
 "While an *Évaluation*, *Décision* or *Ouverture* question awaits its "
 "answer, the Analysis panel is masked: it carries the answer."
 
-#: ../../source/manuel_entrainement.rst:359
+#: ../../source/manuel_entrainement.rst:375
 msgid "Répondre"
 msgstr "Answering"
 
-#: ../../source/manuel_entrainement.rst:361
+#: ../../source/manuel_entrainement.rst:377
 msgid ""
 "Le mode de réponse est une propriété de l'exercice, jamais un réglage : "
 "ce qui se **compte ou se récite** se déclare, ce qui s'**estime** se "
@@ -866,7 +902,7 @@ msgstr ""
 "**counted or recalled** is declared, what is **estimated** is entered — "
 "because there, the size of the error is the lesson."
 
-#: ../../source/manuel_entrainement.rst:365
+#: ../../source/manuel_entrainement.rst:381
 msgid ""
 "*Scores* et *Comptage des pips* se **déclarent** : vous calculez de tête,"
 " vous cliquez « Révéler », et la vérité s'affiche. Chaque nombre est "
@@ -883,7 +919,7 @@ msgstr ""
 "clears the mark. Nothing is typed: a pip count or a table cell is right "
 "or wrong, and writing it teaches nothing that reading it does not."
 
-#: ../../source/manuel_entrainement.rst:372
+#: ../../source/manuel_entrainement.rst:388
 msgid ""
 "*Bearoff* se **saisit** : vous écrivez les deux EPC, « Valider » les juge"
 " à un demi-pion près — la granularité à laquelle l'EPC change une "
@@ -899,7 +935,7 @@ msgstr ""
 "sign**: overestimating is not underestimating, and it is the summary that"
 " makes an average of it."
 
-#: ../../source/manuel_entrainement.rst:378
+#: ../../source/manuel_entrainement.rst:394
 msgid ""
 "*Évaluation* mêle les deux gestes dans une même question. Les chances de "
 "gain se **saisissent** et se jugent à cinq points près, écart signé "
@@ -927,7 +963,7 @@ msgstr ""
 "exercise. The journal counts the two numbers apart: one can estimate a "
 "position well and misread its cube."
 
-#: ../../source/manuel_entrainement.rst:390
+#: ../../source/manuel_entrainement.rst:406
 msgid ""
 "*Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur"
 " le damier** : un clic sur un pion le joue du premier dé non joué (le dé "
@@ -961,7 +997,7 @@ msgstr ""
 "wherever the focus is, except on a button. On a cube decision, click *No "
 "double*, *Double, take* or *Double, pass*: the click is the answer."
 
-#: ../../source/manuel_entrainement.rst:405
+#: ../../source/manuel_entrainement.rst:421
 msgid ""
 "La correction distingue trois issues, et les confondre mentirait. Un "
 "**coup illégal** n'est pas un coup mal choisi — c'est une faute de règle."
@@ -978,7 +1014,7 @@ msgstr ""
 "analysis says it costs, in millipoints. Only a ranked move with no cost "
 "is right; the best move is shown in every case."
 
-#: ../../source/manuel_entrainement.rst:412
+#: ../../source/manuel_entrainement.rst:428
 msgid ""
 "*Ouverture* se **choisit** aussi, coup joué sur le damier comme en "
 "*Décision* — mêmes gestes, même champ de notation. Le panneau dit le jet "
@@ -1009,7 +1045,7 @@ msgstr ""
 "move already played. The log counts the opening and the reply apart: one "
 "can know one's openings and reply badly."
 
-#: ../../source/manuel_entrainement.rst:425
+#: ../../source/manuel_entrainement.rst:441
 msgid ""
 "Le chronomètre part à l'affichage de la question et s'arrête à « Révéler "
 "», à « Valider », au clic d'une action de videau de *Décision* ou au coup"
@@ -1031,7 +1067,7 @@ msgstr ""
 "given. A decision out of time shows the best move, and does not enter the"
 " session's PR."
 
-#: ../../source/manuel_entrainement.rst:435
+#: ../../source/manuel_entrainement.rst:451
 msgid ""
 "« Suivante » enregistre la question et en pose une autre ; ENTRÉE, hors "
 "d'un champ ou d'un bouton, fait de même une fois la réponse affichée, ou "
@@ -1052,7 +1088,7 @@ msgstr ""
 "end, the question’s action (“Reveal”, “Check” or “Next”). The board shows"
 " the question and its answer; it carries no control."
 
-#: ../../source/manuel_entrainement.rst:445
+#: ../../source/manuel_entrainement.rst:461
 msgid ""
 "Tant qu'une question est posée sur le plateau, révélée ou non, les "
 "touches qui parcourent la liste ne la font pas défiler : la question "
@@ -1062,11 +1098,11 @@ msgstr ""
 "browse the list do not scroll it: the question keeps the board until « "
 "Suivante », « Terminer » or « Quitter »."
 
-#: ../../source/manuel_entrainement.rst:450
+#: ../../source/manuel_entrainement.rst:466
 msgid "Le journal et le bilan"
 msgstr "The journal and the summary"
 
-#: ../../source/manuel_entrainement.rst:452
+#: ../../source/manuel_entrainement.rst:468
 msgid ""
 "Les sessions terminées sont conservées dans la base elle-même — elles "
 "suivent donc le fichier — et sans plafond. Au repos, le panneau affiche "
@@ -1082,7 +1118,7 @@ msgstr ""
 "rate of the last ten sessions and that of all of them — negative, you are"
 " improving."
 
-#: ../../source/manuel_entrainement.rst:459
+#: ../../source/manuel_entrainement.rst:475
 msgid ""
 "Pour *Décision*, la ligne donne aussi le **PR** de la dernière session, "
 "calculé par la formule que les statistiques appliquent au jeu réel — 500 "
@@ -1095,7 +1131,7 @@ msgstr ""
 "error in normalised equity, over the graded decisions. A training PR of 6"
 " and a match PR of 6 measure the same thing on the same scale."
 
-#: ../../source/manuel_entrainement.rst:465
+#: ../../source/manuel_entrainement.rst:481
 msgid ""
 "Cliquer le nom de l'exercice déplie le détail **par type de nombre** : « "
 "Point de prise 4 · dernier lancer, 6 / 9 ». C'est ce détail qui fait "
@@ -1108,7 +1144,7 @@ msgstr ""
 " journal worth keeping, and it counts by type and not by face: the same "
 "cell of the same table, seen from either side, is one single weakness."
 
-#: ../../source/manuel_entrainement.rst:470
+#: ../../source/manuel_entrainement.rst:486
 msgid ""
 "Une question de *Décision* garde au journal sa position, la réponse "
 "donnée et son coût en millipoints. Le détail de *Décision* porte donc "
@@ -1121,7 +1157,7 @@ msgstr ""
 "buttons that act on all the missed positions, each once, most recently "
 "missed first — a question that timed out counts as missed:"
 
-#: ../../source/manuel_entrainement.rst:475
+#: ../../source/manuel_entrainement.rst:491
 msgid ""
 "**Reprendre mes ratés** — les positions ratées deviennent la liste "
 "parcourue et une session *Décision* repart dessus ;"
@@ -1129,15 +1165,15 @@ msgstr ""
 "**Retake my misses** — the missed positions become the list browsed and a"
 " *Decision* session restarts on them;"
 
-#: ../../source/manuel_entrainement.rst:477
+#: ../../source/manuel_entrainement.rst:493
 msgid "**Paquet Anki des ratés** — un paquet Anki de ces positions ;"
 msgstr "**Anki deck of misses** — an Anki deck of these positions;"
 
-#: ../../source/manuel_entrainement.rst:478
+#: ../../source/manuel_entrainement.rst:494
 msgid "**Collection des ratés** — une collection de ces positions."
 msgstr "**Collection of misses** — a collection of these positions."
 
-#: ../../source/manuel_entrainement.rst:480
+#: ../../source/manuel_entrainement.rst:496
 msgid ""
 "Le paquet et la collection sont nommés « Ratés à Décision » suivis de la "
 "date du jour. En ligne de commande, ``training missed`` rend la même "
@@ -1151,11 +1187,11 @@ msgstr ""
 "it, and ``training sessions`` reads the log back (see "
 ":ref:`cli_training`)."
 
-#: ../../source/manuel_entrainement.rst:488
+#: ../../source/manuel_entrainement.rst:504
 msgid "Panneau Duel"
 msgstr "Duel panel"
 
-#: ../../source/manuel_entrainement.rst:490
+#: ../../source/manuel_entrainement.rst:506
 msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
@@ -1177,7 +1213,7 @@ msgstr ""
 " soon as a database opens. \"Play\" says in the status bar why the "
 "Arbiter refuses a start."
 
-#: ../../source/manuel_entrainement.rst:499
+#: ../../source/manuel_entrainement.rst:515
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire "
@@ -1193,7 +1229,7 @@ msgstr ""
 "The **Start** calls for choices, greyed out until the board position asks"
 " for them:"
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:522
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1205,7 +1241,7 @@ msgstr ""
 "same gestures): the checkers, the cube and its owner, the dice — placed "
 "on a player’s side, they give that player the turn — and the score."
 
-#: ../../source/manuel_entrainement.rst:510
+#: ../../source/manuel_entrainement.rst:526
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1214,7 +1250,7 @@ msgstr ""
 "**Dice** (start from a board carrying dice): “Board dice”, the default, "
 "plays the roll as set; “Reroll” has the Referee draw it again."
 
-#: ../../source/manuel_entrainement.rst:512
+#: ../../source/manuel_entrainement.rst:528
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1228,7 +1264,7 @@ msgstr ""
 "doubles or rolls, or the opponent answers the offered double; “After the "
 "cube” goes straight to the roll, an offered double then being taken."
 
-#: ../../source/manuel_entrainement.rst:517
+#: ../../source/manuel_entrainement.rst:533
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1240,15 +1276,15 @@ msgstr ""
 " control, or **Custom** (free minutes per point and delay, played without"
 " being saved)."
 
-#: ../../source/manuel_entrainement.rst:522
+#: ../../source/manuel_entrainement.rst:538
 msgid "Le reste du formulaire :"
 msgstr "The rest of the form:"
 
-#: ../../source/manuel_entrainement.rst:524
+#: ../../source/manuel_entrainement.rst:540
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr "**Match** of 1 to 25 points, or **money session** (Jacoby optional)."
 
-#: ../../source/manuel_entrainement.rst:525
+#: ../../source/manuel_entrainement.rst:541
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1273,7 +1309,7 @@ msgstr ""
 " starting again from the same starting position (see :ref:`duel_serie`); "
 "at money play, a series requires “Single game”."
 
-#: ../../source/manuel_entrainement.rst:535
+#: ../../source/manuel_entrainement.rst:551
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1296,7 +1332,7 @@ msgstr ""
 "menu, in the user’s settings; “Delete” removes the saved time control "
 "chosen. A money session is played without a time control."
 
-#: ../../source/manuel_entrainement.rst:544
+#: ../../source/manuel_entrainement.rst:560
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1308,7 +1344,7 @@ msgstr ""
 "each level's depth, for example \"instant (0-ply)\" or \"normal (2-ply, "
 "pruned)\"; deeper plays stronger and slower."
 
-#: ../../source/manuel_entrainement.rst:548
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1317,7 +1353,7 @@ msgstr ""
 " is discarded instead of becoming a Match; without a database open, the "
 "box is greyed out."
 
-#: ../../source/manuel_entrainement.rst:550
+#: ../../source/manuel_entrainement.rst:566
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1326,7 +1362,7 @@ msgstr ""
 "**Pipcount**: unchecked, the pipcount stays hidden during the Duel, even "
 "through the toolbar button or ``P``; it returns when the Duel ends."
 
-#: ../../source/manuel_entrainement.rst:553
+#: ../../source/manuel_entrainement.rst:569
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1334,7 +1370,7 @@ msgstr ""
 "The board's behaviour is not part of the game: it is set in the **Duel** "
 "tab of the :ref:`settings <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:556
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1346,7 +1382,7 @@ msgstr ""
 "The default is \"Normal\", or \"Off\" when the system asks to reduce "
 "motion."
 
-#: ../../source/manuel_entrainement.rst:560
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1356,7 +1392,7 @@ msgstr ""
 "complete move is also validated by a click on the board's background, "
 "anywhere but on a checker to play."
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1364,7 +1400,7 @@ msgstr ""
 "\"Resume\" reopens a suspended Duel at the same point, with the same "
 "upcoming dice; its clocks were stopped."
 
-#: ../../source/manuel_entrainement.rst:567
+#: ../../source/manuel_entrainement.rst:583
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1374,7 +1410,7 @@ msgstr ""
 " not take it along, because its upcoming dice must leave by no route "
 "before the end. A finished Duel travels like any Match."
 
-#: ../../source/manuel_entrainement.rst:571
+#: ../../source/manuel_entrainement.rst:587
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1411,7 +1447,7 @@ msgstr ""
 "no candidate. Only the Pile (``B``), the pipcount (``P``, unless it is "
 "hidden for the Duel) and help remain."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:604
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1423,7 +1459,7 @@ msgstr ""
 "and “Cancel”, appear on the board, with no window. When the cube is not "
 "available, the roll is automatic."
 
-#: ../../source/manuel_entrainement.rst:592
+#: ../../source/manuel_entrainement.rst:608
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
@@ -1431,7 +1467,7 @@ msgstr ""
 "Facing a double from the Bot, the “Take” and “Pass” buttons likewise "
 "appear on the board."
 
-#: ../../source/manuel_entrainement.rst:594
+#: ../../source/manuel_entrainement.rst:610
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1443,7 +1479,7 @@ msgstr ""
 "on the bar enters, a double is played in four clicks. A checker can also "
 "be dragged to its destination. Only the steps of a legal move go through."
 
-#: ../../source/manuel_entrainement.rst:598
+#: ../../source/manuel_entrainement.rst:614
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1453,7 +1489,7 @@ msgstr ""
 "steps and is half veiled after the first. A complete move greys out every"
 " die, including those the rules do not allow to be played."
 
-#: ../../source/manuel_entrainement.rst:601
+#: ../../source/manuel_entrainement.rst:617
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1465,7 +1501,7 @@ msgstr ""
 "checkers played (``BACKSPACE`` too); with no checker played, it swaps the"
 " dice (on a double, it changes nothing)."
 
-#: ../../source/manuel_entrainement.rst:605
+#: ../../source/manuel_entrainement.rst:621
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1477,7 +1513,7 @@ msgstr ""
 "the board's background if the setting allows it. The outline disappears "
 "as soon as the move is validated. Nothing can be taken back afterwards."
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1491,7 +1527,7 @@ msgstr ""
 "intermediate point, a hit checker leaves for the bar once the hitter has "
 "arrived. A click or a key finishes the move at once."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:630
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1508,7 +1544,7 @@ msgstr ""
 "or “The match…”. At money play under the Jacoby rule, the cube in the "
 "centre, each is worth only a single, as a game played to the end."
 
-#: ../../source/manuel_entrainement.rst:620
+#: ../../source/manuel_entrainement.rst:636
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1525,7 +1561,7 @@ msgstr ""
 "control that loses the match, a reserve that runs out counts as that "
 "player forfeiting the match."
 
-#: ../../source/manuel_entrainement.rst:626
+#: ../../source/manuel_entrainement.rst:642
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1535,7 +1571,7 @@ msgstr ""
 "stopped. “Cancel match” discards it, after confirmation: nothing of it is"
 " written."
 
-#: ../../source/manuel_entrainement.rst:629
+#: ../../source/manuel_entrainement.rst:645
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1544,7 +1580,7 @@ msgstr ""
 "it off, like ``B``; only the bookmark in the corner of the board shows "
 "it."
 
-#: ../../source/manuel_entrainement.rst:632
+#: ../../source/manuel_entrainement.rst:648
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1552,7 +1588,7 @@ msgstr ""
 "Each decision carries its duration, with or without a time control. A "
 "resignation has no duration recorded in the Match."
 
-#: ../../source/manuel_entrainement.rst:635
+#: ../../source/manuel_entrainement.rst:651
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1562,11 +1598,11 @@ msgstr ""
 " opens on it. On the command line, ``blunderdb duel`` drives the same "
 "Duel (see :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:642
+#: ../../source/manuel_entrainement.rst:658
 msgid "Duel en série"
 msgstr "Duel series"
 
-#: ../../source/manuel_entrainement.rst:644
+#: ../../source/manuel_entrainement.rst:660
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1582,7 +1618,7 @@ msgstr ""
 "analysis starts; with no database open, the series is played in memory "
 "and nothing is written."
 
-#: ../../source/manuel_entrainement.rst:651
+#: ../../source/manuel_entrainement.rst:667
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1594,7 +1630,7 @@ msgstr ""
 " “Cancel match”: after confirmation, the game in progress is thrown away "
 "and the tally is shown."
 
-#: ../../source/manuel_entrainement.rst:655
+#: ../../source/manuel_entrainement.rst:671
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1609,7 +1645,7 @@ msgstr ""
 "seconds; “Review the game” shows its match sheet and suspends that start,"
 " like leaving the Duel tab: on return, “Next game ▶” waits for the click."
 
-#: ../../source/manuel_entrainement.rst:661
+#: ../../source/manuel_entrainement.rst:677
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1629,7 +1665,7 @@ msgstr ""
 "recorded. An analysis cancelled or failed leaves “—”; cancelling it also "
 "stops those that were waiting."
 
-#: ../../source/manuel_entrainement.rst:669
+#: ../../source/manuel_entrainement.rst:685
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1639,7 +1675,7 @@ msgstr ""
 "games won, the points and the gammons on each side, and the mean error: "
 "the mean loss per decision of the player, over the analysed games."
 
-#: ../../source/manuel_entrainement.rst:672
+#: ../../source/manuel_entrainement.rst:688
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1651,7 +1687,7 @@ msgstr ""
 "on. Stopping the series at that moment leaves the game among the "
 "Suspended Duels, where it resumes on its own."
 
-#: ../../source/manuel_entrainement.rst:677
+#: ../../source/manuel_entrainement.rst:693
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."
@@ -1874,3 +1910,46 @@ msgstr ""
 #~ "Pausing the game takes it out of"
 #~ " the series: once resumed, it is "
 #~ "played on its own."
+
+#~ msgid ""
+#~ "Deux comptes portent des noms distincts"
+#~ " : la colonne **Échues** de la "
+#~ "liste compte toutes les cartes dont "
+#~ "l'échéance est passée, y compris les "
+#~ "cartes suspendues ou enterrées ; le "
+#~ "compte *dues* de l'en-tête ne "
+#~ "retient que celles qui sont disponibles"
+#~ " maintenant, et peut donc être plus"
+#~ " petit."
+#~ msgstr ""
+#~ "Two counts carry distinct names: the "
+#~ "**Past due** column of the list "
+#~ "counts every card whose due date "
+#~ "has passed, suspended or buried cards"
+#~ " included; the *due* count in the "
+#~ "header counts only those available now,"
+#~ " and can therefore be smaller."
+
+#~ msgid ""
+#~ "La limite porte sur la **séance**, "
+#~ "pas sur la journée. Un paquet "
+#~ "blunderDB est bâti sur une collection"
+#~ " ou une recherche : c'est un "
+#~ "corpus fini, introduit en quelques "
+#~ "séances, dont le volume quotidien est"
+#~ " déjà borné par sa taille. Un "
+#~ "plafond par jour n'y mordrait jamais,"
+#~ " ou bien créerait un retard sur "
+#~ "un paquet qui tenait en une "
+#~ "séance."
+#~ msgstr ""
+#~ "The limit applies to the **session**,"
+#~ " not to the day. A blunderDB "
+#~ "deck is built on a collection or"
+#~ " on a search: it is a finite"
+#~ " corpus, introduced over a few "
+#~ "sessions, whose daily volume is already"
+#~ " bounded by its size. A daily "
+#~ "cap would never bite, or else "
+#~ "would build a backlog on a deck"
+#~ " that fitted in a single session."
