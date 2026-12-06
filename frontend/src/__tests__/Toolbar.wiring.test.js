@@ -11,9 +11,8 @@ import { get } from 'svelte/store';
 
 const stub = vi.hoisted(() => (/** @type {string[]} */ names) => Object.fromEntries(names.map((/** @type {string} */ n) => [n, vi.fn()])));
 vi.mock('../services/databaseService.js', () => stub(['newDatabase', 'openDatabase', 'exitApp']));
-vi.mock('../services/importService.js', () => stub(['importDatabase', 'importPosition', 'importFolder', 'pastePosition']));
+vi.mock('../services/importService.js', () => stub(['importPosition', 'importFolder', 'pastePosition']));
 vi.mock('../services/documentImportService.js', () => stub(['startDocumentImport']));
-vi.mock('../services/exportService.js', () => stub(['exportDatabase']));
 vi.mock('../services/clipboardService.js', () => stub(['copyPosition', 'copyBoardImage']));
 vi.mock('../services/positionService.js', () =>
     stub([
@@ -48,7 +47,6 @@ import { activeModal, activeTabStore, MODAL } from '../stores/uiStore.js';
 import * as databaseService from '../services/databaseService.js';
 import * as importService from '../services/importService.js';
 import * as documentImportService from '../services/documentImportService.js';
-import * as exportService from '../services/exportService.js';
 import * as clipboardService from '../services/clipboardService.js';
 import * as positionService from '../services/positionService.js';
 import * as keyboardService from '../services/keyboardService.js';
@@ -59,8 +57,6 @@ import * as analysisChallenge from '../stores/analysisChallengeStore.js';
 const EXPECTED = [
     databaseService.newDatabase,
     databaseService.openDatabase,
-    importService.importDatabase,
-    exportService.exportDatabase,
     databaseService.exitApp,
     importService.importPosition,
     importService.importFolder,

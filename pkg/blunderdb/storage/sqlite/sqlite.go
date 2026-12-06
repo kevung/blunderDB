@@ -448,6 +448,77 @@ func OpenReadOnly(ctx context.Context, path string) (*Storage, error) {
 	return st, err
 }
 
+// OpenReadOnlyLive is OpenReadOnly without its immutable fallback: it reads
+// the write-ahead log with the file, and fails when the folder refuses the
+// -shm file that reading needs (IsReadOnlyFolder), where immutable would read
+// the main file alone and miss what the log holds.
+func OpenReadOnlyLive(ctx context.Context, path string) (*Storage, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, fmt.Errorf("sqlite: %s: %w", path, err)
+	}
+	return openReadOnlyMode(ctx, abs, path, false)
+}
+
+// IsReadOnlyFolder tells the failure of OpenReadOnlyLive on the file at path
+// whose folder cannot be written. SQLite says it two ways: a read-only
+// database when the -shm file exists but cannot be written, and "unable to
+// open" (SQLITE_CANTOPEN) when a non-empty -wal needs a -shm the folder
+// refuses to create.
+func IsReadOnlyFolder(path string, err error) bool {
+	if isReadOnlyErr(err) {
+		return true
+	}
+	return err != nil && strings.Contains(strings.ToLower(err.Error()), "unable to open database file") &&
+		!folderWritable(filepath.Dir(path))
+}
+
+// SnapshotInto writes a consistent copy of the file s reads to out, its
+// write-ahead log folded in (VACUUM INTO), without writing to that file.
+// ctx interrupts the copy.
+func (s *Storage) SnapshotInto(ctx context.Context, out string) error {
+	conn, err := s.sqlDB.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	// query_only refuses VACUUM INTO, which writes another file; mode=ro
+	// still keeps this one from being written. query_only is set back before
+	// the connection returns to the pool.
+	if _, err := conn.ExecContext(ctx, `PRAGMA query_only = 0`); err != nil {
+		return err
+	}
+	defer func() { _, _ = conn.ExecContext(context.Background(), `PRAGMA query_only = 1`) }()
+	_, err = conn.ExecContext(ctx, `VACUUM INTO ?`, out)
+	return err
+}
+
+// ReadOneSnapshot makes every later read of s see the file as it stands
+// now, whatever another process commits meanwhile: the pool is pinned to one
+// connection, which opens a read transaction and takes its WAL snapshot at
+// once. Reads that interleave (a row set still open while another query
+// runs) wait on that connection: s must be read one statement at a time.
+// Close ends the transaction. A statement cancelled by ctx drops the
+// connection and its snapshot: s is then for closing, not reading.
+func (s *Storage) ReadOneSnapshot(ctx context.Context) error {
+	s.sqlDB.SetMaxOpenConns(1)
+	s.sqlDB.SetMaxIdleConns(1)
+	s.sqlDB.SetConnMaxLifetime(0)
+	s.sqlDB.SetConnMaxIdleTime(0)
+	if _, err := s.sqlDB.ExecContext(ctx, `BEGIN`); err != nil {
+		return fmt.Errorf("sqlite: begin a read snapshot: %w", err)
+	}
+	// BEGIN is deferred: the snapshot is taken by the first read.
+	var n int
+	if err := s.sqlDB.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master`).Scan(&n); err != nil {
+		return fmt.Errorf("sqlite: begin a read snapshot: %w", err)
+	}
+	return nil
+}
+
+// SQLDB is the connection pool s reads through.
+func (s *Storage) SQLDB() *sql.DB { return s.sqlDB }
+
 // isReadOnlyErr tells the failure to create the -shm file of a database in a
 // read-only folder from an unreadable file.
 func isReadOnlyErr(err error) bool {

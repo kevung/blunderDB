@@ -497,6 +497,16 @@ sont inertes. Un élément du lot dont la famille est décochée reste dans le
 lot. *N/M* dit combien de familles partent, ↺ revient aux familles par
 défaut, Échap replie le tiroir.
 
+Un fichier peut aussi être l'autre bout de l'échange. *De : Fichier…*, en
+tête de la barre, fusionne un fichier *.db* ou *.dbx* dans la base active,
+avec son propre aperçu et ses propres familles, toutes cochées, filtres
+compris (voir :ref:`guide_fusionner_base`). *Fichier…*, au bout de *Vers*,
+ouvre la fenêtre d'export (voir :ref:`diffusion_controlee`) : toute la base
+quand *Quoi* vaut *Tout*, la liste parcourue sinon, et les familles décochées
+dans *Familles* y arrivent décochées. *CTRL-MAJ-I* et ``idb``, *CTRL-MAJ-S* et
+``edb`` affichent le panneau et lancent l'un ou l'autre ; la barre d'outils
+n'a plus de bouton pour fusionner ni pour exporter.
+
 Sous la barre, *+ Ouvrir…* ouvre une autre base dans un nouveau groupe, qui
 devient actif.
 

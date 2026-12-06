@@ -202,11 +202,9 @@
         "copyPositionTip": "Position kopieren",
         "deletePosition": "Position löschen",
         "exit": "Beenden",
-        "exportDatabase": "Datenbank exportieren",
         "firstPosition": "Erste Position",
         "goToPosition": "Zu Position gehen",
         "help": "Hilfe",
-        "importDatabase": "Datenbank zusammenführen",
         "importFolder": "Ordner importieren",
         "importPosition": "Position oder Match importieren",
         "importPositionTip": "Positions- oder Match-Dateien importieren",
@@ -225,7 +223,6 @@
         "togglePipcount": "Pipcount ein-/ausblenden",
         "toggleAnalysisChallenge": "Herausforderung: Analyse verbergen",
         "updatePosition": "Position aktualisieren",
-        "importDatabaseTip": "Eine andere Datenbank in diese zusammenführen: gemeinsame Stellungen werden nicht dupliziert, ihre Analysen und Kommentare werden vereint",
         "training": "Training",
         "pile": "Auf den Stapel legen / vom Stapel nehmen",
         "duel": "Spielen"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Dynamische Sammlungen nicht in Ihre gleichnamige Liste übernommen: {names}",
         "unreadable": "Nicht übernommen (die Quelle ist zu alt, um gelesen zu werden): {names}",
         "analysesSkipped": "Nicht zusammengeführte Analysen ({count}): die hier vorhandene ist unlesbar und wurde unverändert gelassen.",
+        "filtersLeftInFile": "In der Datei verbliebene Filter ({count}): ihr Befehl bezeichnet Zeilen über ihre Nummer, die hier andere Zeilen meint.",
         "dropToImport": "Dateien hier ablegen, um sie zu importieren",
         "reportNewPositions": "Neue Stellungen",
         "reportFlagged": "Im Ursprungsprogramm markiert",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Match {id} öffnen",
         "journalMore": "… und {n} weitere Dateien (vollständiges Protokoll: imports.files oder --format json)",
         "interruptedTitle": "Import unterbrochen",
-        "resume": "Fortsetzen"
+        "resume": "Fortsetzen",
+        "rowTournaments": "Turniere",
+        "rowCollections": "Sammlungen",
+        "rowLessons": "Lektionen",
+        "rowDecks": "Anki-Stapel",
+        "rowFilters": "Filter"
     },
     "warning": {
         "title": "Warnung",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Diese Positionen öffnen",
             "lotKey": "Umschalt+B",
             "families": "Familien",
-            "familiesDefault": "Standardfamilien"
+            "familiesDefault": "Standardfamilien",
+            "from": "Von",
+            "file": "Datei…",
+            "toFileTip": "In eine Datei exportieren",
+            "fromFileTip": "Eine Datei in diese Datenbank zusammenführen"
         },
         "object": {
             "heading": "Auswahl: {kind} „{label}“",

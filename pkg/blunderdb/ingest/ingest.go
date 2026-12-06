@@ -119,6 +119,23 @@ type Summary struct {
 	// Decks counts the Anki decks a native .db import created (MergeDecks);
 	// one whose name the target already holds is left alone.
 	Decks int `json:"decks,omitempty"`
+	// Filters counts the saved filters a native .db import added
+	// (MergeFilters); only an importer asked for them merges any.
+	Filters int `json:"filters,omitempty"`
+	// MergedPositions counts the positions a native .db import found already
+	// held and completed with an analysis or a comment; UnchangedPositions
+	// those it found held and left as they were.
+	MergedPositions    int `json:"mergedPositions,omitempty"`
+	UnchangedPositions int `json:"unchangedPositions,omitempty"`
+	// FiltersLeftInFile counts the source's saved filters MergeFilters left
+	// behind because their command names rows by their id (changeset), ids
+	// that mean other rows in the destination.
+	FiltersLeftInFile int `json:"filtersLeftInFile,omitempty"`
+	// AnalysesSkipped counts the source analyses not merged because the
+	// destination's own analysis of that position cannot be decoded
+	// (storage.ErrUndecodableAnalysis): the position is kept, its analysis
+	// left as it was.
+	AnalysesSkipped int `json:"analysesSkipped,omitempty"`
 	// FlagsApplied counts the source-tool study marks a skipped duplicate
 	// still delivered to its stored positions (ADR-0006).
 	FlagsApplied int `json:"flagsApplied,omitempty"`

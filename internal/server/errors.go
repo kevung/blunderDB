@@ -106,7 +106,9 @@ func codeForErr(err error) string {
 	case errors.Is(err, storage.ErrNotFound), errors.Is(err, direction.ErrNoDirection):
 		// A Tournament that was never directed has no Direction to read.
 		return CodeNotFound
-	case errors.Is(err, storage.ErrConflict):
+	case errors.Is(err, storage.ErrConflict), errors.Is(err, storage.ErrUndecodableAnalysis):
+		// An analysis stored here that cannot be decoded is the state of
+		// the library refusing the request, not a fault of the daemon.
 		return CodeConflict
 	case errors.Is(err, storage.ErrInvalid):
 		return CodeInvalid
@@ -205,6 +207,12 @@ func errorBodyFor(w http.ResponseWriter, err error) errorBody {
 		// cause goes to the log.
 		recordErr(w, err)
 		msg = notFoundMessage
+	}
+	if errors.Is(err, storage.ErrUndecodableAnalysis) {
+		// The decoder's text says nothing the client can act on; the
+		// sentinel's own is what storage/remote names it back by.
+		recordErr(w, err)
+		msg = storage.ErrUndecodableAnalysis.Error()
 	}
 	if code == CodeInternal {
 		recordErr(w, err)

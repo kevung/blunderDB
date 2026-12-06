@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -86,16 +86,20 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-SHIFT-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "データベースをこれに統合する。"
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr "データベースをこのデータベースに統合します。「他のデータベース」パネルを表示し、その中で\\ *元: ファイル…*\\ を起動します。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-SHIFT-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "データベースをエクスポートする。"
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr "データベースをエクスポートします。「他のデータベース」パネルを表示し、その中で\\ *宛先: ファイル…*\\ を起動します。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -2760,3 +2764,9 @@ msgstr "ヘルプを閉じる。"
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "記録していない組を確定します。"
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "データベースをこれに統合する。"
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "データベースをエクスポートする。"

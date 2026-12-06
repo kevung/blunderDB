@@ -202,11 +202,9 @@
         "copyPositionTip": "Copier la position",
         "deletePosition": "Supprimer la position",
         "exit": "Quitter",
-        "exportDatabase": "Exporter la base de données",
         "firstPosition": "Première position",
         "goToPosition": "Aller à la position",
         "help": "Aide",
-        "importDatabase": "Fusionner une base de données",
         "importFolder": "Importer un dossier",
         "importPosition": "Importer une position ou un match",
         "importPositionTip": "Importer des fichiers de position ou de match",
@@ -225,7 +223,6 @@
         "togglePipcount": "Afficher/masquer le pipcount",
         "toggleAnalysisChallenge": "Défi : masquer l'analyse",
         "updatePosition": "Mettre à jour la position",
-        "importDatabaseTip": "Fusionner une autre base dans celle-ci : les positions communes ne sont pas dupliquées, leurs analyses et commentaires sont combinés",
         "training": "Entraînement",
         "pile": "Mettre sur la Pile / l'en retirer",
         "duel": "Jouer"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Collections vivantes non versées dans votre liste du même nom : {names}",
         "unreadable": "Laissé de côté (la source est trop ancienne pour être lue) : {names}",
         "analysesSkipped": "Analyses non fusionnées ({count}) : celle que contient cette base est illisible et a été laissée telle quelle.",
+        "filtersLeftInFile": "Filtres restés dans le fichier ({count}) : leur commande désigne des lignes par leur numéro, qui ne sont pas les mêmes ici.",
         "dropToImport": "Déposez les fichiers pour les importer",
         "reportNewPositions": "Positions nouvelles",
         "reportFlagged": "Marquées dans le logiciel d'origine",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Ouvrir le match {id}",
         "journalMore": "… et {n} autres fichiers (journal complet : imports.files, ou --format json)",
         "interruptedTitle": "Import interrompu",
-        "resume": "Reprendre"
+        "resume": "Reprendre",
+        "rowTournaments": "Tournois",
+        "rowCollections": "Collections",
+        "rowLessons": "Leçons",
+        "rowDecks": "Paquets Anki",
+        "rowFilters": "Filtres"
     },
     "warning": {
         "title": "Avertissement",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Ouvrir ces positions",
             "lotKey": "Maj+B",
             "families": "Familles",
-            "familiesDefault": "Familles par défaut"
+            "familiesDefault": "Familles par défaut",
+            "from": "De",
+            "file": "Fichier…",
+            "toFileTip": "Exporter vers un fichier",
+            "fromFileTip": "Fusionner un fichier dans cette base"
         },
         "object": {
             "heading": "Sélection : {kind} « {label} »",

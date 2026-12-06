@@ -460,6 +460,7 @@ func lateContractCases() []contractCase {
 		{"Export/CarriesDirection", testExportCarriesDirection},
 		{"Export/CarriesRencontre", testExportCarriesRencontre},
 		{"Import/ReadsDirectionBack", testImportReadsDirectionBack},
+		{"Import/MergesFiltersFromAFile", testMergeFiltersFromAFile},
 		{"Comment/SignatureRoundTrip", testCommentSignatureRoundTrip},
 		{"Comment/SignatureJSON", testCommentSignatureJSON},
 		{"Comment/SignatureCarried", testCommentSignatureCarried},

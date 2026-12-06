@@ -141,7 +141,7 @@ func (s *analysisStore) merge(ctx context.Context, scope string, positionID int6
 	if found {
 		a, err := engine.DecodeAnalysisFromStorage(data)
 		if err != nil {
-			return false, fmt.Errorf("postgres: decode analysis for position %d: %w", positionID, err)
+			return false, fmt.Errorf("postgres: decode analysis for position %d: %w: %w", positionID, storage.ErrUndecodableAnalysis, err)
 		}
 		// The key is taken before merge runs: merge may share and mutate
 		// existing's slices.

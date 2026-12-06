@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -152,27 +152,26 @@ msgstr "¿Cómo fusionar varias bases de datos?"
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
-"Si tiene varias bases de datos blunderDB que desea reunir, use el botón "
-"**Fusionar una base de datos** (*CTRL-MAYÚS-I*):"
+"Si tiene varias bases de datos blunderDB que desea reunir, fusiónelas una"
+" a una en una de ellas (*CTRL-MAYÚS-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Abra la base principal (la que recibirá las posiciones)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Haga clic en **Fusionar una base de datos** en la barra de herramientas"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "En el panel **Otras bases**, haga clic en *De: Archivo…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Seleccione la base a fusionar"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr "Seleccione la base a fusionar, compruebe la vista previa y confirme"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB fusiona las posiciones"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "blunderDB fusiona las posiciones (véase :ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -783,8 +782,8 @@ msgid ""
 "bureau. Voir :ref:`cli` et :ref:`headless`."
 msgstr ""
 "Por último, blunderDB no se limita a la aplicación de escritorio: el "
-"mismo binario ofrece una interfaz de línea de comandos y un modo servidor "
-"opcional, que puede apoyarse en PostgreSQL para los despliegues "
+"mismo binario ofrece una interfaz de línea de comandos y un modo servidor"
+" opcional, que puede apoyarse en PostgreSQL para los despliegues "
 "multiusuario. No obstante, el uso normal sigue siendo la aplicación de "
 "escritorio. Véase :ref:`cli` y :ref:`headless`."
 
@@ -876,3 +875,5 @@ msgstr ""
 "El icono de blunderDB es el emoticono \"goggling\" de la serie `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Haga clic en **Fusionar una base de datos** en la barra de herramientas"

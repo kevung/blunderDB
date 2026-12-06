@@ -134,6 +134,28 @@ describe('scope', () => {
             expect(planFor).toHaveBeenCalled();
             expect(container.textContent).toContain('7');
         });
+
+        test('a count of another family opens its rows, read from the same plan', async () => {
+            const planFor = vi.fn(async () => plan);
+            const planIdsFor = vi.fn(async (/** @type {any} */ _o, /** @type {string} */ family) => (family === 'collections' ? [9, 10] : [3]));
+            const onOpenFamily = vi.fn();
+            const { findByTestId } = render(ExportDatabaseModal, {
+                visible: true,
+                exportOptions: { ...base(), includeCollections: true, collectionIDs: [9] },
+                planFor,
+                planIdsFor,
+                onOpenFamily,
+                onCancel: () => {},
+                onExport: () => {}
+            });
+            await waitFor(async () => expect((await findByTestId('export-collections-count')).tagName).toBe('BUTTON'));
+            await fireEvent.click(await findByTestId('export-collections-count'));
+            await waitFor(() => expect(onOpenFamily).toHaveBeenCalledWith('collections', [9, 10]));
+            await fireEvent.click(await findByTestId('export-transcriptions-count'));
+            await waitFor(() => expect(onOpenFamily).toHaveBeenLastCalledWith('transcriptions', [3]));
+            // Nothing to open behind a count of none.
+            expect((await findByTestId('export-filters-count')).tagName).toBe('SPAN');
+        });
     });
 
     describe('the preview, when it goes stale', () => {

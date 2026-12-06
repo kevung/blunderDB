@@ -85,6 +85,16 @@ func WholeLibraryTransfer() ExportOptions {
 	}
 }
 
+// WholeFileMerge is what the merge of a file into the open library carries by
+// default (ADR-0125): the whole library, as WholeLibraryTransfer, and the
+// file's saved filters: a file one merges is mostly one's own library come
+// back, its searches with it.
+func WholeFileMerge() ExportOptions {
+	o := WholeLibraryTransfer()
+	o.IncludeFilterLibrary = true
+	return o
+}
+
 // PlanExport counts, family by family, what ExportDatabase would write for the same
 // options, and names the living collections that would leave frozen. It writes nothing:
 // the export dialog shows it before the user commits to a file.

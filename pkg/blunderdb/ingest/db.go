@@ -38,6 +38,10 @@ type DBImporter struct {
 	// destination is what the import wrote and nothing another writer lands
 	// after. An error rolls the import back.
 	BeforeCommit func(ctx context.Context, tx storage.Tx, sum Summary) error
+	// Filters merges the source's saved filters (MergeFilters). Off, the
+	// zero value, a file's filters stay in it: an import of a file someone
+	// sent brings their rows, not their search habits.
+	Filters bool
 }
 
 func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog func(Progress)) (Summary, error) {
@@ -205,6 +209,7 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 		return Summary{}, err
 	}
 
+	createdSet := idSet(created)
 	carrier := mets.NewCarrier("import", tx.MatchEquityTables(), scope, srcTables)
 	sum := Summary{CreatedPositions: created, PositionsLeftOut: len(plan.Positions),
 		CollectionsLeftOut: len(plan.Collections), LessonsLeftOut: len(plan.Lessons), DecksLeftOut: len(plan.Decks)}
@@ -212,18 +217,15 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 		if err := ctx.Err(); err != nil {
 			return sum, err
 		}
-		if s.rec.analysis != nil {
-			met, err := carrier.Target(ctx, srcMET[s.rec.pos.ID])
-			if err != nil {
-				return sum, err
-			}
-			if _, err := MergeDBAnalysis(mergeCtx, tx, scope, s.id, s.rec.analysis, met); err != nil {
-				return sum, err
-			}
-		}
-		if err := mergeDBCommentsPreloaded(ctx, tx, scope, s.id, targetComments[s.id], s.rec.comments); err != nil {
+		changed, err := mergeRecordAnalysis(mergeCtx, tx, scope, carrier, srcMET[s.rec.pos.ID], s.id, s.rec.analysis, &sum)
+		if err != nil {
 			return sum, err
 		}
+		added, err := mergeDBCommentsPreloaded(ctx, tx, scope, s.id, targetComments[s.id], s.rec.comments)
+		if err != nil {
+			return sum, err
+		}
+		sum.countHeld(!createdSet[s.id], changed || added)
 		if err := mergeDBDrawing(ctx, tx, scope, s.id, s.rec.drawing); err != nil {
 			return sum, err
 		}
@@ -260,6 +262,11 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 	}
 	if sum.Decks, err = MergeDecks(ctx, tx, scope, srcDecks, srcCollections, maps); err != nil {
 		return sum, err
+	}
+	if im.Filters && source.HasTable(ctx, "filter_library") {
+		if sum.Filters, sum.FiltersLeftInFile, err = MergeFilters(ctx, tx, scope, source); err != nil {
+			return sum, err
+		}
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -478,6 +485,48 @@ func MergeCollections(ctx context.Context, tx storage.Stores, scope string, src 
 	return res, nil
 }
 
+// countHeld counts a position the import found already held, merged when
+// the file completed it.
+func (s *Summary) countHeld(held, merged bool) {
+	switch {
+	case !held:
+	case merged:
+		s.MergedPositions++
+	default:
+		s.UnchangedPositions++
+	}
+}
+
+func idSet(ids []int64) map[int64]bool {
+	set := make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		set[id] = true
+	}
+	return set
+}
+
+// mergeRecordAnalysis merges a source record's analysis, valued with the
+// source's table srcMET, into positionID, and reports whether it wrote. An
+// analysis held here that cannot be decoded is left as it is and counted in
+// sum: nothing was written for it, and one unreadable row does not cost the
+// merge.
+func mergeRecordAnalysis(ctx context.Context, tx storage.Tx, scope string, carrier *mets.Carrier, srcMET, positionID int64, analysis *domain.PositionAnalysis, sum *Summary) (bool, error) {
+	if analysis == nil {
+		return false, nil
+	}
+	met, err := carrier.Target(ctx, srcMET)
+	if err != nil {
+		return false, err
+	}
+	wrote, err := MergeDBAnalysis(ctx, tx, scope, positionID, analysis, met)
+	if errors.Is(err, storage.ErrUndecodableAnalysis) {
+		slog.Warn("analysis held here is unreadable; import leaves it", "positionID", positionID)
+		sum.AnalysesSkipped++
+		return false, nil
+	}
+	return wrote, err
+}
+
 // MergeDBAnalysis writes an imported analysis for positionID as
 // engine.MergeImportedAnalysis decides, and reports whether it wrote. Every
 // path that brings a library's analyses into another goes through it, so the
@@ -520,15 +569,16 @@ func MergeDBAnalysis(ctx context.Context, tx storage.Stores, scope string, posit
 // recipient's note — and the signature the producer sealed, verbatim: the
 // source database states who wrote it (ADR-0007, ADR-0099). Checking it is the reader's business; an
 // altered note is kept and shown unverified, never refused here.
-func mergeDBCommentsPreloaded(ctx context.Context, tx storage.Tx, scope string, positionID int64, existingEntries []*domain.CommentEntry, comments []*domain.CommentEntry) error {
+func mergeDBCommentsPreloaded(ctx context.Context, tx storage.Tx, scope string, positionID int64, existingEntries []*domain.CommentEntry, comments []*domain.CommentEntry) (bool, error) {
 	if len(comments) == 0 {
-		return nil
+		return false, nil
 	}
 	parts := make([]string, len(existingEntries))
 	for i, e := range existingEntries {
 		parts[i] = e.Text
 	}
 	existing := strings.Join(parts, "\n\n")
+	added := false
 	for _, c := range comments {
 		text := c.Text
 		trimmed := strings.TrimSpace(text)
@@ -536,15 +586,16 @@ func mergeDBCommentsPreloaded(ctx context.Context, tx storage.Tx, scope string, 
 			continue
 		}
 		if _, err := tx.Comments().AddFrom(storage.WithCarriedComment(ctx, c.Author, c.Signature), scope, positionID, text, c.Origin); err != nil {
-			return err
+			return added, err
 		}
+		added = true
 		if existing == "" {
 			existing = trimmed
 		} else {
 			existing = existing + "\n\n" + trimmed
 		}
 	}
-	return nil
+	return added, nil
 }
 
 // mergeDBDrawing gives a position the imported drawing unless it already has

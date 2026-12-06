@@ -1,37 +1,67 @@
+<!--
+  The merge of a file into the active base (ADR-0125): preview, the families it carries — those of
+  the transfer command, the merge's defaults — then the account. A count of positions the base
+  holds opens them; a count of rows opens the panel that lists them (onOpen).
+-->
 <script>
     import Modal from './Modal.svelte';
+    import FamilyDrawer from './FamilyDrawer.svelte';
+    import CountLink from './panels/CountLink.svelte';
+    import { transferFamilies, mergeFamilies } from '../services/transferFamilies.js';
+    import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
+    import { emptyImportAnalysis, emptyImportResult } from '../stores/importModalStore.js';
 
+    /**
+     * @type {{
+     *   visible?: boolean,
+     *   mode?: string,
+     *   analysis?: import('../stores/importModalStore.js').ImportAnalysis,
+     *   result?: import('../stores/importModalStore.js').ImportResult,
+     *   without?: string[] | null,
+     *   onCancel?: () => void,
+     *   onCommit?: () => void,
+     *   onClose?: () => void,
+     *   onOpenPositions?: (ids: number[]) => void,
+     *   onOpen?: (panel: string) => void
+     * }}
+     */
     let {
         visible = false,
         mode = 'analyzing',
-        analysis = {
-            toAdd: 0,
-            toMerge: 0,
-            toSkip: 0,
-            total: 0,
-            matches: 0,
-            matchesKnown: 0,
-            importPath: ''
-        },
-        result = {
-            added: 0,
-            merged: 0,
-            skipped: 0,
-            total: 0,
-            matches: 0,
-            matchesKnown: 0,
-            directions: 0,
-            rencontres: 0,
-            livingCollectionsFrozen: [],
-            livingCollectionsOnManual: [],
-            unreadable: [],
-            analysesSkipped: 0
-        },
+        analysis = emptyImportAnalysis(),
+        result = emptyImportResult(),
+        // The families left in the file, null until the merge's defaults are read.
+        without = $bindable(null),
         onCancel,
         onCommit,
-        onClose
+        onClose,
+        // Opens positions of the active base by id, or the panel listing a family's rows.
+        onOpenPositions = undefined,
+        onOpen = undefined
     } = $props();
+
+    /** @type {import('../services/transferFamilies.js').Family[]} */
+    let families = $state([]);
+    $effect(() => {
+        if (!visible) return;
+        const translate = $t;
+        transferFamilies(translate)
+            .then((list) => {
+                families = mergeFamilies(list);
+                if (without === null) without = families.filter((f) => !f.default).map((f) => f.key);
+            })
+            .catch((error) => logger.error('listing the merge families failed:', error));
+    });
+
+    /** The account's rows, each with the panel that lists them. */
+    const ROWS = /** @type {const} */ ([
+        ['tournaments', 'import.rowTournaments', 'tournaments'],
+        ['collections', 'import.rowCollections', 'collections'],
+        ['lessons', 'import.rowLessons', 'collections'],
+        ['decks', 'import.rowDecks', 'anki'],
+        ['filters', 'import.rowFilters', 'search']
+    ]);
 
     // Escape only closes once a terminal state with a visible "Fermer" button is
     // reached: mode 'completed', or the 'preview' branch that has nothing to
@@ -39,14 +69,22 @@
     // analyzing/committing, Escape must not silently abandon the import.
     let nothingToImport = $derived(analysis.toAdd === 0 && analysis.toMerge === 0 && !analysis.matches);
     const notes = $derived(
-        [
+        /** @type {[string, string[]][]} */ ([
             ['import.livingFrozen', result.livingCollectionsFrozen],
             ['import.livingOnManual', result.livingCollectionsOnManual],
             ['import.unreadable', result.unreadable]
-        ].filter(([, names]) => names && names.length > 0)
+        ]).filter(([, names]) => names && names.length > 0)
     );
     let closable = $derived(mode === 'completed' || (mode === 'preview' && nothingToImport));
 </script>
+
+{#snippet count(/** @type {number} */ n, /** @type {number[] | undefined} */ ids, /** @type {string} */ testid)}
+    {#if onOpenPositions && n > 0 && ids && ids.length > 0}
+        <CountLink {testid} label={n} onclick={() => onOpenPositions(ids)} />
+    {:else}
+        <span data-testid={testid}>{n}</span>
+    {/if}
+{/snippet}
 
 <Modal open={visible} onclose={onClose} size="large" layer="top" closeButton={false} closeOnEscape={closable} label={$t('import.progressTitle')}>
     {#if mode === 'analyzing'}
@@ -67,13 +105,17 @@
             </div>
             <div class="stat-item">
                 <div class="stat-label">{$t('import.willMerge')}</div>
-                <div class="stat-value">{analysis.toMerge}</div>
+                <div class="stat-value">{@render count(analysis.toMerge, analysis.mergeIDs, 'import-merge-count')}</div>
             </div>
             <div class="stat-item">
                 <div class="stat-label">{$t('import.willSkip')}</div>
-                <div class="stat-value">{analysis.toSkip}</div>
+                <div class="stat-value">{@render count(analysis.toSkip, analysis.skipIDs, 'import-skip-count')}</div>
             </div>
         </div>
+
+        {#if families.length > 0 && without !== null}
+            <div class="families"><FamilyDrawer {families} bind:without testid="merge-families" /></div>
+        {/if}
 
         {#if analysis.matches > 0 || analysis.matchesKnown > 0}
             <div class="stats">
@@ -113,7 +155,7 @@
         <div class="stats">
             <div class="stat-item">
                 <div class="stat-label">{$t('import.added')}</div>
-                <div class="stat-value">{result.added}</div>
+                <div class="stat-value">{@render count(result.added, result.createdPositionIDs, 'result-added-count')}</div>
             </div>
             <div class="stat-item">
                 <div class="stat-label">{$t('import.merged')}</div>
@@ -129,12 +171,27 @@
             <div class="stats">
                 <div class="stat-item" data-testid="result-matches">
                     <div class="stat-label">{$t('import.matchesAdded')}</div>
-                    <div class="stat-value">{result.matches}</div>
+                    <div class="stat-value">
+                        {#if onOpen && result.matches > 0}<CountLink testid="result-matches-count" label={result.matches} onclick={() => onOpen('matches')} />{:else}{result.matches}{/if}
+                    </div>
                 </div>
                 <div class="stat-item" data-testid="result-matches-known">
                     <div class="stat-label">{$t('import.matchesKnown')}</div>
                     <div class="stat-value">{result.matchesKnown}</div>
                 </div>
+            </div>
+        {/if}
+
+        {#if ROWS.some(([key]) => (result[key] ?? 0) > 0)}
+            <div class="stats">
+                {#each ROWS.filter(([key]) => (result[key] ?? 0) > 0) as [key, label, tab] (key)}
+                    <div class="stat-item" data-testid="result-{key}">
+                        <div class="stat-label">{$t(label)}</div>
+                        <div class="stat-value">
+                            {#if onOpen}<CountLink testid="result-{key}-count" label={result[key]} onclick={() => onOpen(tab)} />{:else}{result[key]}{/if}
+                        </div>
+                    </div>
+                {/each}
             </div>
         {/if}
 
@@ -154,6 +211,12 @@
         {#if result.analysesSkipped > 0}
             <div class="summary warning" data-testid="import.analysesSkipped">
                 <p>{$t('import.analysesSkipped', { count: result.analysesSkipped })}</p>
+            </div>
+        {/if}
+
+        {#if result.filtersLeftInFile > 0}
+            <div class="summary warning" data-testid="import.filtersLeftInFile">
+                <p>{$t('import.filtersLeftInFile', { count: result.filtersLeftInFile })}</p>
             </div>
         {/if}
 
@@ -206,5 +269,8 @@
         font-size: var(--font-size-stat-figure);
         font-weight: bold;
         color: var(--color-text);
+    }
+    .families {
+        margin: 8px 0;
     }
 </style>

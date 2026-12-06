@@ -52,7 +52,8 @@ type AnalysisStore interface {
 	// from LastModifiedDate, and the played-action columns derived from it are
 	// unchanged, nothing is written: re-importing what is already there costs
 	// a read, not a rewrite. merge may mutate its argument; returning nil
-	// writes nothing. Reports whether a row was written.
+	// writes nothing. Reports whether a row was written. A stored analysis that
+	// cannot be decoded is ErrUndecodableAnalysis, merge left uncalled.
 	//
 	// played is what the caller already knows was played at the position —
 	// the decision of the match being imported. The columns take it where the

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -82,8 +82,13 @@ msgid "import_db, idb"
 msgstr "import_db, idb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Importe et fusionne une autre base de données."
-msgstr "別のデータベースをインポートして統合します。"
+msgid ""
+"Fusionne une autre base de données dans celle-ci : affiche le panneau "
+"Autres bases et y lance *De : Fichier…* (voir "
+":ref:`guide_fusionner_base`)."
+msgstr ""
+"別のデータベースをこのデータベースに統合します。「他のデータベース」パネルを表示し、その中で\\ *元: ファイル…*\\ "
+"を起動します（:ref:`guide_fusionner_base` を参照）。"
 
 #: ../../source/cmd_mode.rst:1
 msgid "import_archive, iar"
@@ -117,8 +122,13 @@ msgid "export_db, edb"
 msgstr "export_db, edb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Exporte la sélection courante vers une nouvelle base de données."
-msgstr "現在の選択を新しいデータベースにエクスポートします。"
+msgid ""
+"Exporte vers une nouvelle base de données : affiche le panneau Autres "
+"bases et y lance *Vers : Fichier…*, qui exporte ce que la barre d'échange"
+" a choisi."
+msgstr ""
+"新しいデータベースにエクスポートします。「他のデータベース」パネルを表示し、その中で\\ *宛先: ファイル…*\\ "
+"を起動して、交換バーで選ばれた内容をエクスポートします。"
 
 #: ../../source/cmd_mode.rst:1
 msgid "quit, q"
@@ -2193,3 +2203,9 @@ msgstr "コマンド履歴を消去します。"
 #~ " tous les scores d'un match de "
 #~ "5, 7 ou 9 points."
 #~ msgstr "キューブ判断のマトリクスを開きます。5・7・9 点マッチのあらゆるスコアにおける現在の局面の判断を示します。"
+
+#~ msgid "Importe et fusionne une autre base de données."
+#~ msgstr "別のデータベースをインポートして統合します。"
+
+#~ msgid "Exporte la sélection courante vers une nouvelle base de données."
+#~ msgstr "現在の選択を新しいデータベースにエクスポートします。"

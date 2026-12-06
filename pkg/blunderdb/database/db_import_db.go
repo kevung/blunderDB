@@ -249,14 +249,19 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 	if d.db == nil {
 		return nil, fmt.Errorf("no database is currently open")
 	}
-	ctx := context.Background()
-
 	// Open the import database
 	importDB, err := openExistingSQLite(importPath)
 	if err != nil {
 		return nil, err
 	}
 	defer importDB.Close()
+	return d.analyzeImportFrom(importDB, importPath)
+}
+
+// analyzeImportFrom is AnalyzeImportDatabase over a source already open.
+// The caller holds d.mu.
+func (d *Database) analyzeImportFrom(importDB *sql.DB, importPath string) (map[string]interface{}, error) {
+	ctx := context.Background()
 	// A source a newer blunderDB marked above this binary's schema may carry
 	// rows this import would misread; it is refused before anything is read.
 	if err := sqlite.CheckReaderFloor(context.Background(), importDB); err != nil {
@@ -265,7 +270,7 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 
 	// Check the import database version
 	var importDBVersion string
-	err = importDB.QueryRow(`SELECT value FROM metadata WHERE key = 'database_version'`).Scan(&importDBVersion)
+	err := importDB.QueryRow(`SELECT value FROM metadata WHERE key = 'database_version'`).Scan(&importDBVersion)
 	if err != nil {
 		return nil, fmt.Errorf("import database is invalid or missing version information")
 	}
@@ -305,6 +310,7 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 
 	var positionsToAdd int
 	var positionsToMerge int
+	mergeIDs, skipIDs := []int64{}, []int64{}
 	var positionsToSkip int
 
 	for rows.Next() {
@@ -390,8 +396,14 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 
 			if hasNewData {
 				positionsToMerge++
+				if len(mergeIDs) < ingest.MaxPlannedIDs {
+					mergeIDs = append(mergeIDs, existingPositionID)
+				}
 			} else {
 				positionsToSkip++
+				if len(skipIDs) < ingest.MaxPlannedIDs {
+					skipIDs = append(skipIDs, existingPositionID)
+				}
 			}
 		} else {
 			positionsToAdd++
@@ -412,6 +424,10 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 		"toSkip":     positionsToSkip,
 		"total":      totalPositions,
 		"importPath": importPath,
+		// The positions this library holds behind toMerge and toSkip, at most
+		// ingest.MaxPlannedIDs of each, so a count opens what it counts.
+		"mergeIDs": mergeIDs,
+		"skipIDs":  skipIDs,
 		// The keys CommitImportDatabase reports the same figures under.
 		"matches":      matches.ToImport,
 		"matchesKnown": matches.Known,

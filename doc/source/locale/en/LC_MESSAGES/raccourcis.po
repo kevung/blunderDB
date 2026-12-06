@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -91,16 +91,24 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-SHIFT-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "Merge a database into this one."
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr ""
+"Merge a database into this one: shows the Other bases panel and starts "
+"*From: File…* in it."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-SHIFT-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "Export the database."
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr ""
+"Export the database: shows the Other bases panel and starts *To: File…* "
+"in it."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -3136,3 +3144,9 @@ msgstr "Close the help."
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "Validate the unmarked pairs."
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "Merge a database into this one."
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "Export the database."

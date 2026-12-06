@@ -202,11 +202,9 @@
         "copyPositionTip": "Copiar posición",
         "deletePosition": "Eliminar posición",
         "exit": "Salir",
-        "exportDatabase": "Exportar base de datos",
         "firstPosition": "Primera posición",
         "goToPosition": "Ir a la posición",
         "help": "Ayuda",
-        "importDatabase": "Fusionar una base de datos",
         "importFolder": "Importar carpeta",
         "importPosition": "Importar posición o partida",
         "importPositionTip": "Importar archivos de posición o partida",
@@ -225,7 +223,6 @@
         "togglePipcount": "Alternar conteo de pips",
         "toggleAnalysisChallenge": "Desafío: ocultar el análisis",
         "updatePosition": "Actualizar posición",
-        "importDatabaseTip": "Fusionar otra base en esta: las posiciones comunes no se duplican, sus análisis y comentarios se combinan",
         "training": "Entrenamiento",
         "pile": "Poner en la Pila / quitar de la Pila",
         "duel": "Jugar"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Colecciones dinámicas no vertidas en su lista del mismo nombre: {names}",
         "unreadable": "Omitido (el origen es demasiado antiguo para leerse): {names}",
         "analysesSkipped": "Análisis no fusionados ({count}): el que contiene esta base es ilegible y se ha dejado tal cual.",
+        "filtersLeftInFile": "Filtros que se quedan en el archivo ({count}): su comando designa filas por su número, que aquí designa otras.",
         "dropToImport": "Suelta los archivos para importarlos",
         "reportNewPositions": "Posiciones nuevas",
         "reportFlagged": "Marcadas en el programa de origen",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Abrir la partida {id}",
         "journalMore": "… y {n} archivos más (diario completo: imports.files o --format json)",
         "interruptedTitle": "Importación interrumpida",
-        "resume": "Reanudar"
+        "resume": "Reanudar",
+        "rowTournaments": "Torneos",
+        "rowCollections": "Colecciones",
+        "rowLessons": "Lecciones",
+        "rowDecks": "Mazos Anki",
+        "rowFilters": "Filtros"
     },
     "warning": {
         "title": "Advertencia",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Abrir estas posiciones",
             "lotKey": "Mayús+B",
             "families": "Familias",
-            "familiesDefault": "Familias por defecto"
+            "familiesDefault": "Familias por defecto",
+            "from": "De",
+            "file": "Archivo…",
+            "toFileTip": "Exportar a un archivo",
+            "fromFileTip": "Fusionar un archivo en esta base"
         },
         "object": {
             "heading": "Selección: {kind} «{label}»",

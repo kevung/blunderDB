@@ -26,6 +26,8 @@
         // A count opens what it counts (ADR-0085 rule 7).
         onOpenPositions = undefined,
         onOpenMatches = undefined,
+        // onOpenFamily(family, ids) opens the rows behind another count of the plan.
+        onOpenFamily = undefined,
         metadata = $bindable({
             user: '',
             description: '',
@@ -368,6 +370,15 @@
     }
 </script>
 
+<!-- A count of the plan opens its rows: the ids come from the same plan. -->
+{#snippet familyCount(/** @type {string} */ family, /** @type {number} */ n, /** @type {string} */ testid)}
+    {#if onOpenFamily && plan && n > 0}
+        <CountLink {testid} label={n} onclick={() => openPlanned(family, (ids) => onOpenFamily(family, ids))} />
+    {:else}
+        <span class="count" data-testid={testid}>{n}</span>
+    {/if}
+{/snippet}
+
 <Modal open={visible} onclose={onCancel} size="large" layer="top" closeButton={false} label={$t('export.dialogLabel')}>
     {#if mode === 'metadata' || mode === 'exporting'}
         <PanelHeader
@@ -412,7 +423,7 @@
                 >
                 <label class="check"
                     ><input type="checkbox" id="export-comments" bind:checked={exportOptions.includeComments} />{$t('export.comments')}{#if plan}
-                        <span class="count" data-testid="export-comments-count">{plan.comments}</span>{/if}</label
+                        {@render familyCount('comments', plan.comments, 'export-comments-count')}{/if}</label
                 >
             </FormRow>
             <FormRow label={$t('export.rowMatches')} for="export-matches">
@@ -428,7 +439,7 @@
                 {/if}
                 <label class="check"
                     ><input type="checkbox" id="export-transcriptions" bind:checked={exportOptions.includeTranscriptions} disabled={!carriesMatches} />{$t('export.transcriptions')}{#if plan}
-                        <span class="count" data-testid="export-transcriptions-count">{plan.transcriptions}</span>{/if}</label
+                        {@render familyCount('transcriptions', plan.transcriptions, 'export-transcriptions-count')}{/if}</label
                 >
                 <label class="check"
                     ><input type="checkbox" id="export-aliases" bind:checked={exportOptions.includeAliases} disabled={!carriesMatches} />{$t('export.aliases')}{#if plan}
@@ -438,14 +449,14 @@
             <FormRow label={$t('export.rowTournaments')} for="export-tournaments">
                 <!-- A tournament always leaves with its matches, so this box does not depend on the matches one. -->
                 <input type="checkbox" id="export-tournaments" bind:checked={exportOptions.includeTournaments} disabled={tournaments.length === 0} />
-                <span class="count" data-testid="export-tournaments-count">{shown(plan?.tournaments, tournaments.length)}</span>
+                {@render familyCount('tournaments', shown(plan?.tournaments, tournaments.length), 'export-tournaments-count')}
                 {#if plan && plan.tournaments > 0 && (plan.directions > 0 || plan.rencontres > 0)}
                     <span class="count">{$t('export.tournamentsDetail', { directions: plan.directions, rencontres: plan.rencontres })}</span>
                 {/if}
             </FormRow>
             <FormRow label={$t('export.rowCollections')} for="export-collections">
                 <input type="checkbox" id="export-collections" bind:checked={exportOptions.includeCollections} disabled={collections.length === 0} />
-                <span class="count" data-testid="export-collections-count">{shown(plan?.collections, collections.length)}</span>
+                {@render familyCount('collections', shown(plan?.collections, collections.length), 'export-collections-count')}
                 {#if !exportOptions.wholeLibrary}
                     <label class="check"
                         ><input type="checkbox" id="export-collection-positions" bind:checked={exportOptions.includeCollectionPositions} disabled={!exportOptions.includeCollections} />{$t(
@@ -456,11 +467,11 @@
             </FormRow>
             <FormRow label={$t('export.rowLessons')} for="export-lessons">
                 <input type="checkbox" id="export-lessons" bind:checked={exportOptions.includeLessons} disabled={lessons.length === 0} />
-                <span class="count" data-testid="export-lessons-count">{shown(plan?.lessons, lessons.length)}</span>
+                {@render familyCount('lessons', shown(plan?.lessons, lessons.length), 'export-lessons-count')}
             </FormRow>
             <FormRow label={$t('export.rowDecks')} for="export-decks">
                 <input type="checkbox" id="export-decks" bind:checked={exportOptions.includeAnkiDecks} disabled={decks.length === 0} />
-                <span class="count" data-testid="export-decks-count">{shown(plan?.ankiDecks, decks.length)}</span>
+                {@render familyCount('ankiDecks', shown(plan?.ankiDecks, decks.length), 'export-decks-count')}
                 <label class="check"
                     ><input type="checkbox" id="export-anki-history" bind:checked={exportOptions.includeAnkiHistory} disabled={!exportOptions.includeAnkiDecks} />{$t('export.ankiHistory')}</label
                 >
@@ -468,7 +479,7 @@
             <FormRow label={$t('export.rowFilters')} for="export-filter-library">
                 <!-- The producer's saved searches: working preferences, off for a list. -->
                 <input type="checkbox" id="export-filter-library" bind:checked={exportOptions.includeFilterLibrary} />
-                {#if plan}<span class="count" data-testid="export-filters-count">{plan.filters}</span>{/if}
+                {#if plan}{@render familyCount('filters', plan.filters, 'export-filters-count')}{/if}
             </FormRow>
 
             <!-- Describe the produced file; seeded from the source's values. -->

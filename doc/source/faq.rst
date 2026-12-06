@@ -65,12 +65,12 @@ Comment fusionner plusieurs bases de données?
 ---------------------------------------------
 
 Si vous avez plusieurs bases de données blunderDB que vous souhaitez regrouper,
-utilisez le bouton **Fusionner une base de données** (*CTRL-MAJ-I*) :
+fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :
 
 #. Ouvrez la base principale (celle qui recevra les positions)
-#. Cliquez sur **Fusionner une base de données** dans la barre d'outils
-#. Sélectionnez la base à fusionner
-#. blunderDB fusionne les positions
+#. Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*
+#. Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez
+#. blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)
 
 Lors de la fusion, blunderDB évite les doublons : une position déjà présente
 n'est pas dupliquée, et les analyses des différents moteurs cohabitent au lieu

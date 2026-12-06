@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 09:26+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -36,8 +36,8 @@ msgstr "Δημιουργεί ένα νέο αρχείο βάσης δεδομέ�
 #: ../../source/cli_import_export.rst:15 ../../source/cli_import_export.rst:42
 #: ../../source/cli_import_export.rst:410
 #: ../../source/cli_import_export.rst:544
-#: ../../source/cli_import_export.rst:623
-#: ../../source/cli_import_export.rst:649
+#: ../../source/cli_import_export.rst:626
+#: ../../source/cli_import_export.rst:652
 msgid "**Options:**"
 msgstr "**Επιλογές:**"
 
@@ -986,7 +986,7 @@ msgstr ""
 "πρόχειρο κάθε αγώνα."
 
 #: ../../source/cli_import_export.rst:494
-#: ../../source/cli_import_export.rst:587
+#: ../../source/cli_import_export.rst:590
 msgid "**Exemples:**"
 msgstr "**Παραδείγματα:**"
 
@@ -1065,22 +1065,32 @@ msgid ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
 "``--tournaments``, ``--decks``, ``--lessons`` — Comme pour ``export`` : "
-"une option à ``false`` retire sa famille (défaut : oui pour toutes). Une "
-"famille qui part emporte ce qu'elle contient, quoi qu'en dise l'option de"
-" cette famille : un tournoi ses matchs (``--matches=false`` demande aussi"
-" ``--tournaments=false``), une leçon les collections que montrent ses "
-"étapes."
+"une option à ``false`` retire sa famille (défaut : oui pour toutes)."
 msgstr ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
 "``--tournaments``, ``--decks``, ``--lessons`` — Όπως στο ``export``: μια "
 "επιλογή με τιμή ``false`` αφαιρεί την οικογένειά της (προεπιλογή: ναι για"
-" όλες). Μια οικογένεια που φεύγει παίρνει ό,τι περιέχει, ό,τι κι αν λέει "
-"η επιλογή εκείνης της οικογένειας: ένα τουρνουά τους αγώνες του (το "
-"``--matches=false`` απαιτεί και ``--tournaments=false``), ένα μάθημα τις "
-"συλλογές που δείχνουν τα βήματά του."
+" όλες)."
 
-#: ../../source/cli_import_export.rst:560
+#: ../../source/cli_import_export.rst:557
+msgid ""
+"``--filters`` — Copie aussi la bibliothèque de filtres (défaut : non) : "
+"un filtre rejoint celui du même nom, qui garde sa commande, ou est créé. "
+"Une famille qui part emporte ce qu'elle contient, quoi qu'en dise "
+"l'option de cette famille : un tournoi ses matchs (``--matches=false`` "
+"demande aussi ``--tournaments=false``), une leçon les collections que "
+"montrent ses étapes."
+msgstr ""
+"``--filters`` — Αντιγράφει επίσης τη βιβλιοθήκη φίλτρων (προεπιλογή: "
+"όχι): ένα φίλτρο ενώνεται με εκείνο του ίδιου ονόματος, που κρατά την "
+"εντολή του, ή δημιουργείται. Μια οικογένεια που φεύγει παίρνει ό,τι "
+"περιέχει, ό,τι κι αν λέει η επιλογή εκείνης της οικογένειας: ένα τουρνουά"
+" τους αγώνες του (το ``--matches=false`` απαιτεί και "
+"``--tournaments=false``), ένα μάθημα τις συλλογές που δείχνουν τα βήματά "
+"του."
+
+#: ../../source/cli_import_export.rst:562
 msgid ""
 "``--collection-ids``, ``--match-ids``, ``--tournament-ids``, ``--deck-"
 "ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint sa "
@@ -1092,7 +1102,7 @@ msgstr ""
 "οικογένειά της σε αυτά τα στοιχεία και την περιλαμβάνει. Ένα ID που η "
 "προέλευση δεν περιέχει είναι σφάλμα, και δεν αντιγράφεται τίποτα."
 
-#: ../../source/cli_import_export.rst:564
+#: ../../source/cli_import_export.rst:566
 msgid ""
 "``--position-ids``, ``--search`` — Une liste d'IDs de positions de la "
 "source, ou une requête de recherche, restreint la copie à ces positions "
@@ -1107,7 +1117,7 @@ msgstr ""
 "από την πηγή, ένα ερώτημα που δεν βρίσκει τίποτα ή οι δύο επιλογές μαζί "
 "αποτελούν σφάλμα."
 
-#: ../../source/cli_import_export.rst:569
+#: ../../source/cli_import_export.rst:571
 msgid ""
 "``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la "
 "source et ce que la destination en a pris)."
@@ -1115,7 +1125,7 @@ msgstr ""
 "``--format`` — ``text`` (προεπιλογή) ή ``json`` (ό,τι διαβάστηκε από την "
 "προέλευση και ό,τι πήρε από αυτήν ο προορισμός)."
 
-#: ../../source/cli_import_export.rst:572
+#: ../../source/cli_import_export.rst:574
 msgid ""
 "**Quelles positions partent.** Sans liste d'IDs, toutes les positions de "
 "la source partent, rangées ou non. Dès qu'une liste d'IDs est donnée, "
@@ -1137,22 +1147,24 @@ msgstr ""
 "(όνομα, ημερομηνία, τόπος), αλλά όχι τους άλλους αγώνες αυτού του "
 "τουρνουά· με το ``--tournaments=false``, φτάνει χωρίς τουρνουά."
 
-#: ../../source/cli_import_export.rst:581
+#: ../../source/cli_import_export.rst:583
 msgid ""
 "Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal "
 "d'import, ni métadonnée de la source ; la destination garde les siennes, "
-"et la source ne reçoit rien. La bibliothèque de filtres et l'historique "
-"de révision des paquets Anki ne sont pas copiés : un paquet arrive sans "
-"historique, et un paquet du même nom déjà présent garde le sien."
+"et la source ne reçoit rien. La bibliothèque de filtres n'est copiée "
+"qu'avec ``--filters``. L'historique de révision des paquets Anki n'est "
+"pas copié : un paquet arrive sans historique, et un paquet du même nom "
+"déjà présent garde le sien."
 msgstr ""
 "Δεν γράφεται τίποτα που να λέει από πού προέρχεται το αντίγραφο: ούτε "
 "υδατογράφημα, ούτε αρχείο καταγραφής εισαγωγής, ούτε μεταδεδομένα της "
 "προέλευσης· ο προορισμός κρατά τα δικά του και η προέλευση δεν λαμβάνει "
-"τίποτα. Η βιβλιοθήκη φίλτρων και το ιστορικό επανάληψης των τραπουλών "
-"Anki δεν αντιγράφονται: μια τράπουλα φτάνει χωρίς ιστορικό, και μια "
-"τράπουλα με το ίδιο όνομα που υπάρχει ήδη κρατά το δικό της."
+"τίποτα. Η βιβλιοθήκη φίλτρων αντιγράφεται μόνο με το ``--filters``. Το "
+"ιστορικό επανάληψης των τραπουλών Anki δεν αντιγράφεται: μια τράπουλα "
+"φτάνει χωρίς ιστορικό, και μια τράπουλα με το ίδιο όνομα που υπάρχει ήδη "
+"κρατά το δικό της."
 
-#: ../../source/cli_import_export.rst:605
+#: ../../source/cli_import_export.rst:608
 msgid ""
 "Le serveur offre le même transfert entre deux tenants, tiré par le tenant"
 " qui reçoit (voir :ref:`mode_headless_transfert`)."
@@ -1160,11 +1172,11 @@ msgstr ""
 "Ο διακομιστής προσφέρει την ίδια μεταφορά μεταξύ δύο tenants, που τραβά ο"
 " tenant που λαμβάνει (βλ. :ref:`mode_headless_transfert`)."
 
-#: ../../source/cli_import_export.rst:609
+#: ../../source/cli_import_export.rst:612
 msgid "identity — Identité d'émetteur"
 msgstr "identity — Ταυτότητα εκδότη"
 
-#: ../../source/cli_import_export.rst:611
+#: ../../source/cli_import_export.rst:614
 msgid ""
 "Affiche ou déplace votre **identité d'émetteur** : la clé Ed25519 qui "
 "signe chaque filigrane. Elle est créée d'elle-même au premier filigrane "
@@ -1178,19 +1190,19 @@ msgstr ""
 "πρόσωπο, όχι σε μια βάση δεδομένων: ό,τι σημαίνετε φέρει ένα και μόνο "
 "δημόσιο αποτύπωμα."
 
-#: ../../source/cli_import_export.rst:625
+#: ../../source/cli_import_export.rst:628
 msgid "``--name`` — Change le nom affiché de l'identité."
 msgstr "``--name`` — Αλλάζει το εμφανιζόμενο όνομα της ταυτότητας."
 
-#: ../../source/cli_import_export.rst:626
+#: ../../source/cli_import_export.rst:629
 msgid "``--export`` — Exporte l'identité vers un fichier ``.bdbid``."
 msgstr "``--export`` — Εξάγει την ταυτότητα σε αρχείο ``.bdbid``."
 
-#: ../../source/cli_import_export.rst:627
+#: ../../source/cli_import_export.rst:630
 msgid "``--import`` — Importe une identité depuis un fichier ``.bdbid``."
 msgstr "``--import`` — Εισάγει μια ταυτότητα από αρχείο ``.bdbid``."
 
-#: ../../source/cli_import_export.rst:628
+#: ../../source/cli_import_export.rst:631
 msgid ""
 "``--passphrase`` — Phrase de passe optionnelle protégeant le fichier "
 "exporté/importé (l'identité locale, elle, est volontairement non "
@@ -1200,7 +1212,7 @@ msgstr ""
 "εξαγόμενο/εισαγόμενο αρχείο (η τοπική ταυτότητα παραμένει σκόπιμα "
 "απροστάτευτη)."
 
-#: ../../source/cli_import_export.rst:630
+#: ../../source/cli_import_export.rst:633
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (nom, "
 "empreinte, chemin de stockage)."
@@ -1208,7 +1220,7 @@ msgstr ""
 "``--format`` — Μορφή εξόδου: ``text`` (προεπιλογή) ή ``json`` (όνομα, "
 "αποτύπωμα, διαδρομή αποθήκευσης)."
 
-#: ../../source/cli_import_export.rst:633
+#: ../../source/cli_import_export.rst:636
 msgid ""
 "Le fichier exporté permet à quiconque le détient de signer en votre nom —"
 " ne le partagez pas. Renommer ne change qu'un libellé : les fichiers déjà"
@@ -1220,11 +1232,11 @@ msgstr ""
 "σημασμένα αρχεία διατηρούν το όνομα με το οποίο σφραγίστηκαν και "
 "εξακολουθούν να επαληθεύονται."
 
-#: ../../source/cli_import_export.rst:639
+#: ../../source/cli_import_export.rst:642
 msgid "open — Ouvrir un fichier protégé"
 msgstr "open — Άνοιγμα προστατευμένου αρχείου"
 
-#: ../../source/cli_import_export.rst:641
+#: ../../source/cli_import_export.rst:644
 msgid ""
 "Transforme un fichier protégé par mot de passe (``.dbx``) en base "
 "ordinaire. Le mot de passe est demandé une seule fois ; ensuite, c'est un"
@@ -1234,15 +1246,15 @@ msgstr ""
 "βάση. Ο κωδικός ζητείται μία μόνο φορά· έπειτα πρόκειται για κανονικό "
 "αρχείο."
 
-#: ../../source/cli_import_export.rst:651
+#: ../../source/cli_import_export.rst:654
 msgid "``--db`` — Fichier ``.dbx`` à ouvrir (obligatoire)."
 msgstr "``--db`` — Το αρχείο ``.dbx`` προς άνοιγμα (υποχρεωτικό)."
 
-#: ../../source/cli_import_export.rst:652
+#: ../../source/cli_import_export.rst:655
 msgid "``--password`` — Mot de passe du conteneur (obligatoire)."
 msgstr "``--password`` — Ο κωδικός του κοντέινερ (υποχρεωτικό)."
 
-#: ../../source/cli_import_export.rst:653
+#: ../../source/cli_import_export.rst:656
 msgid ""
 "``--file`` — Chemin de sortie pour la base ordinaire (défaut: même nom, "
 "extension ``.db``)."
@@ -1250,7 +1262,7 @@ msgstr ""
 "``--file`` — Διαδρομή εξόδου για τη συνηθισμένη βάση (προεπιλογή: ίδιο "
 "όνομα, κατάληξη ``.db``)."
 
-#: ../../source/cli_import_export.rst:656
+#: ../../source/cli_import_export.rst:659
 msgid ""
 "Ce que le mot de passe protège : le *transport* du fichier — la copie "
 "égarée dans un dossier de téléchargements, la pièce jointe envoyée par "

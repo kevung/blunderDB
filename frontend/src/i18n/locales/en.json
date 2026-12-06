@@ -202,11 +202,9 @@
         "copyPositionTip": "Copy Position",
         "deletePosition": "Delete Position",
         "exit": "Exit",
-        "exportDatabase": "Export Database",
         "firstPosition": "First Position",
         "goToPosition": "Go To Position",
         "help": "Help",
-        "importDatabase": "Merge a database",
         "importFolder": "Import Folder",
         "importPosition": "Import Position or Match",
         "importPositionTip": "Import Position or Match Files",
@@ -225,7 +223,6 @@
         "togglePipcount": "Toggle Pipcount",
         "toggleAnalysisChallenge": "Challenge: hide the analysis",
         "updatePosition": "Update Position",
-        "importDatabaseTip": "Merge another database into this one: shared positions are not duplicated, their analyses and comments are combined",
         "training": "Training",
         "pile": "Put on / take off the Pile",
         "duel": "Play"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Living collections not poured into your list of the same name: {names}",
         "unreadable": "Left behind (the source is too old to read them): {names}",
         "analysesSkipped": "Analyses not merged ({count}): the one held here could not be read, and was left as it was.",
+        "filtersLeftInFile": "Filters left in the file ({count}): their command names rows by number, and those numbers mean other rows here.",
         "dropToImport": "Drop files to import",
         "reportNewPositions": "New positions",
         "reportFlagged": "Flagged in the source tool",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Open match {id}",
         "journalMore": "… and {n} more files (full journal: imports.files, or --format json)",
         "interruptedTitle": "Import interrupted",
-        "resume": "Resume"
+        "resume": "Resume",
+        "rowTournaments": "Tournaments",
+        "rowCollections": "Collections",
+        "rowLessons": "Lessons",
+        "rowDecks": "Anki decks",
+        "rowFilters": "Filters"
     },
     "warning": {
         "title": "Warning",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Open these positions",
             "lotKey": "Shift+B",
             "families": "Families",
-            "familiesDefault": "Default families"
+            "familiesDefault": "Default families",
+            "from": "From",
+            "file": "File…",
+            "toFileTip": "Export to a file",
+            "fromFileTip": "Merge a file into this base"
         },
         "object": {
             "heading": "Selection: {kind} “{label}”",

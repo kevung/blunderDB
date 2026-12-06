@@ -11,7 +11,7 @@ import ja from '../i18n/locales/ja.json';
 import ru from '../i18n/locales/ru.json';
 import FileImportProgressModal from '../components/FileImportProgressModal.svelte';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { importAnalysisStore, importResultStore } from '../stores/importModalStore';
+import { importAnalysisStore, importResultStore, emptyImportAnalysis } from '../stores/importModalStore';
 import { get } from 'svelte/store';
 import { must } from './helpers/must.js';
 
@@ -141,7 +141,7 @@ describe('b', () => {
                 props: {
                     visible: true,
                     mode: 'preview',
-                    analysis: { toAdd: 3, toMerge: 0, toSkip: 0, total: 3, importPath: '' },
+                    analysis: { ...emptyImportAnalysis(), toAdd: 3, total: 3 },
                     onCancel: vi.fn(),
                     onCommit: vi.fn(),
                     onClose
@@ -157,7 +157,7 @@ describe('b', () => {
                 props: {
                     visible: true,
                     mode: 'preview',
-                    analysis: { toAdd: 0, toMerge: 0, toSkip: 2, total: 2, importPath: '' },
+                    analysis: { ...emptyImportAnalysis(), toSkip: 2, total: 2 },
                     onCancel: vi.fn(),
                     onCommit: vi.fn(),
                     onClose

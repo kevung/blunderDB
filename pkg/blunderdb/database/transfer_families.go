@@ -17,10 +17,12 @@ import (
 // family that travels with positions named alone, the only ones a pick of
 // positions can leave behind. Rows is the kind of row the family's ids name
 // ("match", "tournament", "collection", "deck", "lesson"): left behind, a row
-// of that kind named in a selection does not leave.
+// of that kind named in a selection does not leave. MergeDefault is whether
+// the merge of a file carries it unless told otherwise (WholeFileMerge).
 type TransferFamily struct {
 	Key           string   `json:"key"`
 	Default       bool     `json:"default"`
+	MergeDefault  bool     `json:"mergeDefault"`
 	CarriedBy     []string `json:"carriedBy"`
 	WithPositions bool     `json:"withPositions"`
 	Rows          string   `json:"rows"`
@@ -52,18 +54,20 @@ var transferFamilies = []struct {
 		func(o *ExportOptions) *bool { return &o.IncludeAnkiDecks }, func(o *ExportOptions) { o.DeckIDs = nil }},
 	{TransferFamily{Key: "lessons", Rows: "lesson"},
 		func(o *ExportOptions) *bool { return &o.IncludeLessons }, func(o *ExportOptions) { o.LessonIDs = nil }},
+	{TransferFamily{Key: "filters"}, func(o *ExportOptions) *bool { return &o.IncludeFilterLibrary }, nil},
 }
 
 // TransferFamilies is the families a transfer can leave behind, with what
 // WholeLibraryTransfer carries of each: the one list the CLI's flags and the
 // desktop's chooser share.
 func TransferFamilies() []TransferFamily {
-	def := WholeLibraryTransfer()
+	def, merge := WholeLibraryTransfer(), WholeFileMerge()
 	out := make([]TransferFamily, len(transferFamilies))
 	for i, f := range transferFamilies {
 		out[i] = f.TransferFamily
 		out[i].CarriedBy = append([]string{}, f.CarriedBy...)
 		out[i].Default = *f.include(&def)
+		out[i].MergeDefault = *f.include(&merge)
 	}
 	return out
 }

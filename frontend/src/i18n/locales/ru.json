@@ -202,11 +202,9 @@
         "copyPositionTip": "Копировать позицию",
         "deletePosition": "Удалить позицию",
         "exit": "Выход",
-        "exportDatabase": "Экспорт базы данных",
         "firstPosition": "Первая позиция",
         "goToPosition": "Перейти к позиции",
         "help": "Справка",
-        "importDatabase": "Объединить базу данных",
         "importFolder": "Импорт папки",
         "importPosition": "Импорт позиции или матча",
         "importPositionTip": "Импорт файлов позиций или матчей",
@@ -225,7 +223,6 @@
         "togglePipcount": "Переключить подсчёт pip",
         "toggleAnalysisChallenge": "Испытание: скрыть анализ",
         "updatePosition": "Обновить позицию",
-        "importDatabaseTip": "Объединить другую базу с этой: общие позиции не дублируются, их анализы и комментарии объединяются",
         "training": "Тренировка",
         "pile": "Положить в стопку / убрать из стопки",
         "duel": "Играть"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Динамические коллекции не добавлены в ваш список с тем же именем: {names}",
         "unreadable": "Оставлено (источник слишком стар для чтения): {names}",
         "analysesSkipped": "Необъединённые анализы ({count}): анализ в этой базе не читается и оставлен как есть.",
+        "filtersLeftInFile": "Фильтры, оставшиеся в файле ({count}): их команда указывает строки по номеру, а здесь эти номера означают другие строки.",
         "dropToImport": "Перетащите файлы для импорта",
         "reportNewPositions": "Новые позиции",
         "reportFlagged": "Отмечены в исходной программе",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Открыть матч {id}",
         "journalMore": "… и ещё {n} файлов (полный журнал: imports.files или --format json)",
         "interruptedTitle": "Импорт прерван",
-        "resume": "Продолжить"
+        "resume": "Продолжить",
+        "rowTournaments": "Турниры",
+        "rowCollections": "Коллекции",
+        "rowLessons": "Уроки",
+        "rowDecks": "Колоды Anki",
+        "rowFilters": "Фильтры"
     },
     "warning": {
         "title": "Предупреждение",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Открыть эти позиции",
             "lotKey": "Shift+B",
             "families": "Семейства",
-            "familiesDefault": "Семейства по умолчанию"
+            "familiesDefault": "Семейства по умолчанию",
+            "from": "Из",
+            "file": "Файл…",
+            "toFileTip": "Экспортировать в файл",
+            "fromFileTip": "Объединить файл с этой базой"
         },
         "object": {
             "heading": "Выбрано: {kind} «{label}»",

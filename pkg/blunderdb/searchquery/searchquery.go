@@ -777,3 +777,11 @@ var Unrepresentable = map[string]string{
 	"ExcludePositionIDs":    "an internal narrowing (rows a caller hides), not a user filter",
 	"Sort":                  "set by the caller; a Go-only token would fork the grammar",
 }
+
+// NamesRows says a command-bar query selects by row id (like<n>, id<n>,
+// ma<n>, tn<n>): ids are a library's own, and name other rows, or none, in
+// another.
+func NamesRows(command string) bool {
+	f, _ := Parse(command)
+	return f.LikeTargetID != 0 || f.PositionIDsFilter != "" || f.MatchIDsFilter != "" || f.TournamentIDsFilter != ""
+}

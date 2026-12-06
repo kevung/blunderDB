@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -93,16 +93,24 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-SHIFT-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "Объединить базу данных с этой."
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr ""
+"Объединить базу данных с этой: показывает панель «Другие базы» и "
+"запускает в ней *Откуда: Файл…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-SHIFT-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "Экспортировать базу данных."
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr ""
+"Экспортировать базу данных: показывает панель «Другие базы» и запускает в"
+" ней *Куда: Файл…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -3135,3 +3143,9 @@ msgstr "Закрыть справку."
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "Подтвердить неотмеченные пары."
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "Объединить базу данных с этой."
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "Экспортировать базу данных."

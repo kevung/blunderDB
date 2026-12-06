@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -145,27 +145,26 @@ msgstr "Miten useita tietokantoja yhdistetään?"
 #: ../../source/faq.rst:67
 msgid ""
 "Si vous avez plusieurs bases de données blunderDB que vous souhaitez "
-"regrouper, utilisez le bouton **Fusionner une base de données** (*CTRL-"
-"MAJ-I*) :"
+"regrouper, fusionnez-les une à une dans l'une d'elles (*CTRL-MAJ-I*) :"
 msgstr ""
 "Jos sinulla on useita blunderDB-tietokantoja, jotka haluat koota yhteen, "
-"käytä painiketta **Yhdistä tietokanta** (*CTRL-VAIHTO-I*):"
+"yhdistä ne yksi kerrallaan johonkin niistä (*CTRL-VAIHTO-I*):"
 
 #: ../../source/faq.rst:70
 msgid "Ouvrez la base principale (celle qui recevra les positions)"
 msgstr "Avaa päätietokanta (se, joka vastaanottaa asemat)"
 
 #: ../../source/faq.rst:71
-msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
-msgstr "Napsauta työkalupalkin **Yhdistä tietokanta** -painiketta"
+msgid "Dans le panneau **Autres bases**, cliquez sur *De : Fichier…*"
+msgstr "Napsauta **Muut tietokannat** -paneelissa *Mistä: Tiedosto…*"
 
 #: ../../source/faq.rst:72
-msgid "Sélectionnez la base à fusionner"
-msgstr "Valitse yhdistettävä tietokanta"
+msgid "Sélectionnez la base à fusionner, vérifiez l'aperçu et confirmez"
+msgstr "Valitse yhdistettävä tietokanta, tarkista esikatselu ja vahvista"
 
 #: ../../source/faq.rst:73
-msgid "blunderDB fusionne les positions"
-msgstr "blunderDB yhdistää asemat"
+msgid "blunderDB fusionne les positions (voir :ref:`guide_fusionner_base`)"
+msgstr "blunderDB yhdistää asemat (ks. :ref:`guide_fusionner_base`)"
 
 #: ../../source/faq.rst:75
 msgid ""
@@ -771,8 +770,8 @@ msgid ""
 "bureau. Voir :ref:`cli` et :ref:`headless`."
 msgstr ""
 "Lopuksi, blunderDB ei rajoitu työpöytäsovellukseen: sama binääri tarjoaa "
-"komentorivikäyttöliittymän ja valinnaisen palvelintilan, joka voi käyttää "
-"PostgreSQL:ää monen käyttäjän asennuksissa. Tavanomainen käyttötapa on "
+"komentorivikäyttöliittymän ja valinnaisen palvelintilan, joka voi käyttää"
+" PostgreSQL:ää monen käyttäjän asennuksissa. Tavanomainen käyttötapa on "
 "kuitenkin edelleen työpöytäsovellus. Katso :ref:`cli` ja :ref:`headless`."
 
 #: ../../source/faq.rst:372
@@ -862,3 +861,5 @@ msgstr ""
 "blunderDB:n kuvake on \"goggling\"-hymiö `SMirC-sarjasta "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
 
+#~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
+#~ msgstr "Napsauta työkalupalkin **Yhdistä tietokanta** -painiketta"

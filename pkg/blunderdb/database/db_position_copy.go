@@ -81,7 +81,7 @@ func CopyPosition(ctx context.Context, src, dst *Database, id int64) (PositionCo
 		IncludeComments:    true,
 		IncludePlayedMoves: true,
 	}
-	rep, err := src.transferWith(ctx, dst, opts, before, beforeCommit)
+	rep, err := src.transferWith(ctx, dst, opts, "", before, beforeCommit)
 	r.Report = rep
 	if err != nil {
 		r.Created, r.ID = false, 0

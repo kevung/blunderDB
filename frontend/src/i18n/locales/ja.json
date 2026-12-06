@@ -202,11 +202,9 @@
         "copyPositionTip": "ポジションをコピー",
         "deletePosition": "ポジションを削除",
         "exit": "終了",
-        "exportDatabase": "データベースをエクスポート",
         "firstPosition": "最初のポジション",
         "goToPosition": "ポジションへ移動",
         "help": "ヘルプ",
-        "importDatabase": "データベースを統合",
         "importFolder": "フォルダをインポート",
         "importPosition": "ポジションまたはマッチをインポート",
         "importPositionTip": "ポジションまたはマッチファイルをインポート",
@@ -225,7 +223,6 @@
         "togglePipcount": "pip カウント表示切替",
         "toggleAnalysisChallenge": "チャレンジ：解析を隠す",
         "updatePosition": "ポジションを更新",
-        "importDatabaseTip": "別のデータベースをこれに統合する：共通する局面は重複せず、その解析とコメントは結合される",
         "training": "トレーニング",
         "pile": "パイルに載せる／外す",
         "duel": "対局"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "同名のリストに追加されなかったライブコレクション:{names}",
         "unreadable": "取り込まれなかった項目(ソースが古すぎて読み取れません):{names}",
         "analysesSkipped": "統合されなかった解析 ({count} 件)：このデータベースにある解析が読み取れないため、そのまま残しました。",
+        "filtersLeftInFile": "ファイルに残したフィルター ({count} 件)：コマンドが行を番号で指定しており、その番号はここでは別の行を指します。",
         "dropToImport": "ファイルをドロップしてインポート",
         "reportNewPositions": "新しい局面",
         "reportFlagged": "元のソフトでマーク済み",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "マッチ {id} を開く",
         "journalMore": "…ほか {n} ファイル（全記録：imports.files または --format json）",
         "interruptedTitle": "インポートが中断されました",
-        "resume": "再開"
+        "resume": "再開",
+        "rowTournaments": "トーナメント",
+        "rowCollections": "コレクション",
+        "rowLessons": "レッスン",
+        "rowDecks": "Anki デッキ",
+        "rowFilters": "フィルター"
     },
     "warning": {
         "title": "警告",
@@ -3813,7 +3816,11 @@
             "openPlanned": "これらの局面を開く",
             "lotKey": "Shift+B",
             "families": "ファミリー",
-            "familiesDefault": "既定のファミリー"
+            "familiesDefault": "既定のファミリー",
+            "from": "元",
+            "file": "ファイル…",
+            "toFileTip": "ファイルにエクスポート",
+            "fromFileTip": "ファイルをこのベースに統合"
         },
         "object": {
             "heading": "選択：{kind}「{label}」",

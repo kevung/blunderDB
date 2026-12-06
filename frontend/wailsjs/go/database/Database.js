@@ -66,6 +66,10 @@ export function AnalyzeImportDatabase(arg1) {
   return window['go']['database']['Database']['AnalyzeImportDatabase'](arg1);
 }
 
+export function AnalyzeMergeFile(arg1, arg2) {
+  return window['go']['database']['Database']['AnalyzeMergeFile'](arg1, arg2);
+}
+
 export function AnalyzeMatchWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
   return window['go']['database']['Database']['AnalyzeMatchWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
@@ -1212,6 +1216,10 @@ export function MatchTranscriptionLosses(arg1) {
 
 export function MaterializeTranscription(arg1, arg2) {
   return window['go']['database']['Database']['MaterializeTranscription'](arg1, arg2);
+}
+
+export function MergeFileWithout(arg1, arg2, arg3) {
+  return window['go']['database']['Database']['MergeFileWithout'](arg1, arg2, arg3);
 }
 
 export function MergePlayers(arg1, arg2) {

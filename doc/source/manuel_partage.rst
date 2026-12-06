@@ -18,8 +18,9 @@ ne remplace pas ce qui est déjà là.
 * **Importer une base relit tout ce qu'un export écrit.** Les positions, avec
   leurs analyses et commentaires, mais aussi les matchs (parties et coups
   compris), les tournois avec leur Direction et leur Rencontre, les brouillons
-  de transcription, les alias, les collections, les leçons et les paquets
-  Anki : voir :ref:`guide_fusionner_base`.
+  de transcription, les alias, les collections, les leçons, les paquets
+  Anki et les filtres enregistrés : voir :ref:`guide_fusionner_base`.
+  L'historique de révision des paquets Anki n'est pas repris.
   Rien n'est écrasé : un match déjà présent n'est pas recopié, un tournoi du même
   nom reçoit les matchs sans changer la date de l'événement (sa date de dernière
   modification avance, puisqu'il reçoit de nouveaux matchs), un tournoi qui a

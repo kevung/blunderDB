@@ -25,7 +25,6 @@ func (cli *CLI) runExport(args []string) error {
 	outputDir := exportCmd.String("dir", "", "Output directory for .mat batch export (type=mat, multiple matches)")
 	sel := selectionFlags(exportCmd, "database export")
 	sel.ankiHistory = exportCmd.Bool("anki-history", true, "Carry the review history of the exported Anki decks (default: true)")
-	includeFilterLibrary := exportCmd.Bool("filters", true, "Include filter library in database export (default: true)")
 	watermark := exportCmd.String("watermark", "", "Mark the exported file with where it comes from, e.g. \"Cours de Jean Dupont - 12 mars 2026\"")
 	watermarkNote := exportCmd.String("watermark-note", "", "Free text attached to the watermark (terms of use, contact)")
 	password := exportCmd.String("password", "", "Protect the exported file with a password (produces a .dbx container)")
@@ -171,10 +170,10 @@ func (cli *CLI) runExport(args []string) error {
 	switch strings.ToLower(*exportType) {
 	case "database":
 		opts.ExportPath = *outputFile
-		opts.IncludeFilterLibrary = *includeFilterLibrary
-		if (len(opts.PositionIDs) > 0 || opts.Search != "") && !sel.given("filters") {
-			// A list scope is a pick: the filter library goes only when asked for.
-			opts.IncludeFilterLibrary = false
+		if !sel.given("filters") {
+			// A database export is a backup or a hand-over: the filter library goes
+			// with it, but for a list scope, a pick that takes it only when asked.
+			opts.IncludeFilterLibrary = len(opts.PositionIDs) == 0 && opts.Search == ""
 		}
 		opts.Incremental = *incremental
 		opts.SyncCursor = *syncCursor
@@ -584,6 +583,7 @@ func (cli *CLI) exportPositions(outputFile string, text bool) error {
 type exportSelection struct {
 	analysis, comments, playedMoves, matches, transcriptions, aliases *bool
 	collections, tournaments, decks, lessons, ankiHistory, provenance *bool
+	filters                                                           *bool
 	collectionIDs, matchIDs, deckIDs, lessonIDs, tournamentIDs        *string
 	positionIDs, search                                               *string
 	// given reports whether a flag was written on the command line.
@@ -610,6 +610,7 @@ func selectionFlags(fs *flag.FlagSet, what string) exportSelection {
 		tournaments:    fs.Bool("tournaments", def.IncludeTournaments, "Include tournaments in "+what+" (default: true)"),
 		decks:          fs.Bool("decks", def.IncludeAnkiDecks, "Include Anki decks in "+what+" (default: true)"),
 		lessons:        fs.Bool("lessons", def.IncludeLessons, "Include lessons, with the collections and positions their steps show, in "+what+" (default: true)"),
+		filters:        fs.Bool("filters", def.IncludeFilterLibrary, "Include the saved filters in "+what+" (a database export takes them unless a list scope is given; a transfer only with --filters)"),
 		provenance:     fs.Bool("provenance", true, "Include what names the match a position was played in: the analyses' players, played moves and cube actions; false also leaves out matches, tournaments, transcriptions and aliases, sends a stored query only as the parser rewrites it (a living collection whose query reads the match, a free text, the played move, a ranking on a stored position (like<n>), an unsent comment or a tag no sent comment bears leaves frozen, such a saved filter stays), sends the comments only with --comments, and leaves the names and descriptions of collections as they are (default: true)"),
 		collectionIDs:  fs.String("collection-ids", "", "Comma-separated list of collection IDs to take (empty = all)"),
 		matchIDs:       fs.String("match-ids", "", "Comma-separated list of match IDs to take (empty = all)"),
@@ -669,6 +670,7 @@ func (s exportSelection) options() (ExportOptions, error) {
 		IncludeTournaments:    *s.tournaments || len(tournamentIDs) > 0,
 		IncludeAnkiDecks:      *s.decks || len(deckIDs) > 0,
 		IncludeAnkiHistory:    s.ankiHistory != nil && *s.ankiHistory,
+		IncludeFilterLibrary:  *s.filters,
 		IncludeLessons:        *s.lessons || len(lessonIDs) > 0,
 		OmitProvenance:        !*s.provenance,
 		LessonIDs:             lessonIDs,

@@ -4,8 +4,7 @@
     import { toolbarHint } from '../utils/keyNames.js';
     // App.svelte re-export two dozen callbacks as props.
     import { newDatabase, openDatabase, exitApp } from '../services/databaseService.js';
-    import { importDatabase, importPosition, importFolder, pastePosition } from '../services/importService.js';
-    import { exportDatabase } from '../services/exportService.js';
+    import { importPosition, importFolder, pastePosition } from '../services/importService.js';
     import { startDocumentImport } from '../services/documentImportService.js';
     import { togglePile, onPileStore } from '../services/pileService.js';
     import { copyPosition, copyBoardImage } from '../services/clipboardService.js';
@@ -83,42 +82,6 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776"
-            />
-        </svg>
-    </button>
-
-    <button
-        onclick={(e) => {
-            e.stopPropagation();
-            importDatabase();
-        }}
-        aria-label={$t('toolbar.importDatabase')}
-        title="{$t('toolbar.importDatabaseTip')} {toolbarHint('importDatabaseTip', $t)}"
-        disabled={!databasePath}
-    >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-            <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15M9 12l3 3m0 0 3-3m-3 3V2.25"
-            />
-        </svg>
-    </button>
-
-    <button
-        onclick={(e) => {
-            e.stopPropagation();
-            exportDatabase();
-        }}
-        aria-label={$t('toolbar.exportDatabase')}
-        title="{$t('toolbar.exportDatabase')} {toolbarHint('exportDatabase', $t)}"
-        disabled={!databasePath}
-    >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-            <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15m0-3-3-3m0 0-3 3m3-3V15"
             />
         </svg>
     </button>

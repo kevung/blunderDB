@@ -18,8 +18,10 @@ import {
     SaveAnalysis,
     LoadComment,
     SaveComment,
-    AnalyzeImportDatabase,
+    AnalyzeMergeFile,
     CommitImportDatabase,
+    MergeFileWithout,
+    IsProtectedCopyPath,
     CancelImport,
     ImportXGMatch,
     ImportGnuBGMatch,
@@ -44,7 +46,7 @@ import { QueueGammonNetBatch, QueueGammonNetBatchIn, CancelLibraryImport } from 
 import { ClipboardGetText, EventsOn } from '../../wailsjs/runtime/runtime.js';
 
 import { latestJournalEntries } from './importJournal.js';
-import { openMatchInPanel } from './positionLoader.js';
+import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, pastePositionTextStore, matchContextStore, clipboardPositionStore } from '../stores/positionStore.js';
 import { analysisStore } from '../stores/analysisStore.js';
@@ -54,6 +56,7 @@ import {
     importModalModeStore,
     importAnalysisStore,
     importResultStore,
+    importWithoutStore,
     showFileImportModalStore,
     fileImportModeStore,
     fileImportTotalFilesStore,
@@ -69,7 +72,7 @@ import {
     fileImportBusyStore
 } from '../stores/importModalStore.js';
 import { activeGroupId, groupOnScreen, noteGroupJob, importForegroundStore, libraryWritten, libraryMark, libraryStillOnScreen, writingOnLibrary } from '../stores/groupActivityStore.js';
-import { setStatusBarMessage } from './databaseService.js';
+import { setStatusBarMessage, askProtectedCopyPassword, isProtectedCopyPasswordError } from './databaseService.js';
 import { tooNewMessage } from './readerFloor.js';
 import { logger } from '../utils/logger.js';
 
@@ -87,6 +90,8 @@ import { logger } from '../utils/logger.js';
 // Pending import path (module-level)
 /** @type {string | null} */
 let pendingImportPath = null;
+/** The password of the protected copy pendingImportPath names, '' for an ordinary file. */
+let pendingImportPassword = '';
 /** The library the pending import was analysed against: it merges into that one only. */
 let pendingImportMark = libraryMark();
 let fileImportCancelled = false;
@@ -140,6 +145,10 @@ export async function maybeAutoAnalyzeAfterImport(group = get(activeGroupId)) {
     }
 }
 
+/**
+ * The merge of a file into the active base (ADR-0125): the file is picked — a protected copy
+ * too, unlocked by its password — then previewed, its families chosen, and merged by transfer.
+ */
 export async function importDatabase() {
     logger.log('importDatabase');
 
@@ -147,45 +156,16 @@ export async function importDatabase() {
         setStatusBarMessage(tMsg('status.noDbOpenedFirst'));
         return;
     }
-
     try {
         const importFilePath = await OpenImportDatabaseDialog();
         if (!importFilePath) {
             logger.log('No import database selected');
             return;
         }
-
-        logger.log('Analyzing import from:', importFilePath);
-
-        showImportProgressModalStore.set(true);
-        importModalModeStore.set('analyzing');
-        pendingImportPath = importFilePath;
-        pendingImportMark = libraryMark();
-
-        try {
-            const analysis = await AnalyzeImportDatabase(importFilePath);
-            logger.log('Import analysis:', analysis);
-
-            importAnalysisStore.set({
-                toAdd: analysis.toAdd,
-                toMerge: analysis.toMerge,
-                toSkip: analysis.toSkip,
-                total: analysis.total,
-                matches: analysis.matches ?? 0,
-                matchesKnown: analysis.matchesKnown ?? 0,
-                importPath: importFilePath
-            });
-            importModalModeStore.set('preview');
-        } catch (analyzeError) {
-            showImportProgressModalStore.set(false);
-            throw analyzeError;
-        }
+        await importDatabaseByPath(importFilePath);
     } catch (error) {
-        logger.error('Error analyzing import:', error);
-        const tooNew = tooNewMessage(error, 'status.importSourceTooNew');
-        setStatusBarMessage(tooNew ?? tMsg('status.errorAnalyzingImport', { error }));
-        await ShowAlert(tooNew ? translate(tooNew.i18nKey, tooNew.i18nParams) : `Error analyzing import: ${error}`);
-        statusBarModeStore.set('NORMAL');
+        logger.error('Error choosing the file to merge:', error);
+        setStatusBarMessage(tMsg('status.errorAnalyzingImport', { error }));
     }
 }
 
@@ -214,7 +194,7 @@ async function handleImportCommitCore() {
     importModalModeStore.set('committing');
 
     try {
-        const result = await CommitImportDatabase(pendingImportPath);
+        const result = await MergeFileWithout(pendingImportPath, pendingImportPassword, get(importWithoutStore) ?? []);
         logger.log('Import result:', result);
 
         importResultStore.set({
@@ -229,7 +209,14 @@ async function handleImportCommitCore() {
             livingCollectionsFrozen: result.livingCollectionsFrozen ?? [],
             livingCollectionsOnManual: result.livingCollectionsOnManual ?? [],
             unreadable: result.unreadable ?? [],
-            analysesSkipped: result.analysesSkipped ?? 0
+            analysesSkipped: result.analysesSkipped ?? 0,
+            filtersLeftInFile: result.filtersLeftInFile ?? 0,
+            tournaments: result.tournaments ?? 0,
+            collections: result.collections ?? 0,
+            lessons: result.lessons ?? 0,
+            decks: result.decks ?? 0,
+            filters: result.filters ?? 0,
+            createdPositionIDs: result.createdPositionIDs ?? []
         });
         importModalModeStore.set('completed');
 
@@ -273,6 +260,24 @@ export function handleImportCancel() {
     statusBarModeStore.set('NORMAL');
 }
 
+/**
+ * Opens positions of the active base behind a count of the merge, closing its dialog.
+ * @param {number[]} ids
+ */
+export function openMergedPositions(ids) {
+    handleImportClose();
+    openPositionIDs(ids);
+}
+
+/**
+ * Opens the panel that lists a family the merge counted, closing its dialog.
+ * @param {string} tab
+ */
+export function openMergedTab(tab) {
+    handleImportClose();
+    activeTabStore.set(tab);
+}
+
 export function handleImportClose() {
     logger.log('Import completed and closed');
     showImportProgressModalStore.set(false);
@@ -281,10 +286,19 @@ export function handleImportClose() {
     statusBarModeStore.set('NORMAL');
 }
 
-/** @param {string} importFilePath */
-export async function importDatabaseByPath(importFilePath) {
+/**
+ * Previews the merge of a file; a protected copy asks for its password first and is decrypted
+ * by the backend for the preview and the merge alike. A wrong password throws, to be asked again.
+ * @param {string} importFilePath
+ * @param {string} [password]
+ */
+export async function importDatabaseByPath(importFilePath, password = '') {
     if (!get(databasePathStore)) {
         setStatusBarMessage(tMsg('status.noDbOpenedFirst'));
+        return;
+    }
+    if (!password && (await IsProtectedCopyPath(importFilePath).catch(() => false))) {
+        askProtectedCopyPassword(importFilePath, (pw) => importDatabaseByPath(importFilePath, pw));
         return;
     }
 
@@ -294,10 +308,13 @@ export async function importDatabaseByPath(importFilePath) {
         showImportProgressModalStore.set(true);
         importModalModeStore.set('analyzing');
         pendingImportPath = importFilePath;
+        pendingImportPassword = password;
         pendingImportMark = libraryMark();
+        // Every merge starts with all its families taken.
+        importWithoutStore.set(null);
 
         try {
-            const analysis = await AnalyzeImportDatabase(importFilePath);
+            const analysis = await AnalyzeMergeFile(importFilePath, password);
             logger.log('Import analysis:', analysis);
 
             importAnalysisStore.set({
@@ -307,7 +324,9 @@ export async function importDatabaseByPath(importFilePath) {
                 total: analysis.total,
                 matches: analysis.matches ?? 0,
                 matchesKnown: analysis.matchesKnown ?? 0,
-                importPath: importFilePath
+                importPath: importFilePath,
+                mergeIDs: analysis.mergeIDs ?? [],
+                skipIDs: analysis.skipIDs ?? []
             });
             importModalModeStore.set('preview');
         } catch (analyzeError) {
@@ -315,6 +334,7 @@ export async function importDatabaseByPath(importFilePath) {
             throw analyzeError;
         }
     } catch (error) {
+        if (password && isProtectedCopyPasswordError(error)) throw error;
         logger.error('Error analyzing import:', error);
         const tooNew = tooNewMessage(error, 'status.importSourceTooNew');
         setStatusBarMessage(tooNew ?? tMsg('status.errorAnalyzingImport', { error }));

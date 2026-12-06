@@ -56,6 +56,12 @@ var (
 	ErrScoreOfPlayedPosition = fmt.Errorf("%w: the position was played in a match, its score is the game's", ErrInvalid)
 )
 
+// ErrUndecodableAnalysis is what AnalysisStore.Merge returns when the
+// analysis it holds for the position cannot be decoded: nothing is written,
+// and a caller merging a whole library leaves that position's analysis as it
+// is rather than failing the rest.
+var ErrUndecodableAnalysis = errors.New("storage: stored analysis cannot be decoded")
+
 // DuplicatePositionError is what PositionStore.Update returns when the edited
 // position has become identical (same Zobrist hash) to another stored one.
 // Positions are identified by that hash, so the update would create a second

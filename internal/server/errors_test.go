@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -95,5 +96,16 @@ func TestWriteStorageError_BusyIsRetryable(t *testing.T) {
 	}
 	if body := w.Body.String(); !strings.Contains(body, `"code":"unavailable"`) || strings.Contains(body, "SQLITE_BUSY") {
 		t.Errorf("body = %s, want code unavailable without the driver text", body)
+	}
+}
+
+// TestErrorBodyFor_UndecodableAnalysisIsNamed: an analysis stored here that
+// cannot be decoded answers a conflict under the sentinel's own text, which
+// storage/remote names back, never an internal error.
+func TestErrorBodyFor_UndecodableAnalysisIsNamed(t *testing.T) {
+	err := fmt.Errorf("sqlite: decode analysis for position 7: %w: %w", storage.ErrUndecodableAnalysis, errors.New("unexpected end of JSON input"))
+	body := errorBodyFor(httptest.NewRecorder(), err)
+	if body.Code != CodeConflict || body.Message != storage.ErrUndecodableAnalysis.Error() {
+		t.Errorf("undecodable analysis = %+v, want code %q message %q", body, CodeConflict, storage.ErrUndecodableAnalysis.Error())
 	}
 }

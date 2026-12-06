@@ -368,9 +368,15 @@ et un clic passe de l'une à l'autre (voir :ref:`groupes_bibliotheques`).
 Fusionner une base de données
 -----------------------------
 
-Pour fusionner une autre base blunderDB dans celle actuellement ouverte, cliquer
-dans la barre d'outils sur le bouton **Fusionner une base de données**. Choisir
-le fichier *.db* et confirmer.
+Pour fusionner une autre base blunderDB dans celle actuellement ouverte, ouvrir
+le panneau **Autres bases** et cliquer sur *De : Fichier…* dans sa barre
+d'échange (voir :ref:`vue_ailleurs`) ; *CTRL-MAJ-I* et la commande ``idb`` y
+mènent directement. Choisir le fichier *.db*, ou un *.dbx* protégé dont le mot
+de passe est alors demandé, vérifier l'aperçu et confirmer. Le fichier choisi
+n'est jamais modifié. Les fichiers de travail de la fusion — la copie d'une base
+plus ancienne à mettre à jour, le contenu déchiffré d'un *.dbx* — vont dans un
+dossier à côté de la base courante, effacé à la fin de la fusion, même annulée
+ou en échec : aucune copie déchiffrée ne reste à côté du *.dbx*.
 
 C'est aussi la réponse de blunderDB à la question « comment synchroniser ma base
 entre deux machines ? » : une base est **un seul fichier**, deux bases qui ont
@@ -417,11 +423,28 @@ blunderDB va fusionner intelligemment les deux bases de données:
   liste telle quelle. La requête d'un paquet Anki « recherche » est renumérotée
   de même.
 
+* Les filtres enregistrés suivent : un filtre rejoint celui du même nom, qui
+  garde sa commande, ou est créé. Un filtre dont la commande désigne des lignes
+  par numéro (``id``, ``like``, ``ma``, ``tn``) reste dans le fichier : ces
+  numéros désigneraient ici d'autres lignes. Le résultat dit combien.
+
+* L'historique de révision des paquets Anki ne suit pas : un paquet arrive
+  sans historique, et un paquet du même nom déjà présent garde le sien.
+
+* *Familles*, dans l'aperçu, déplie une case par famille — celles du panneau
+  Autres bases, plus les filtres — toutes cochées d'emblée. Une famille
+  décochée reste dans le fichier.
+
 * L'aperçu donne, avant toute écriture, le nombre de positions à ajouter, à
   fusionner et à ignorer, et le nombre de matchs à ajouter et de matchs déjà
-  présents. Le résultat reprend ces comptes et nomme les collections vivantes
-  figées, celles laissées sur une liste manuelle, et les familles que la base
-  importée est trop ancienne pour porter.
+  présents ; le nombre de positions à fusionner ou à ignorer ouvre celles de la
+  base courante. Le résultat reprend ces comptes et nomme les collections
+  vivantes figées, celles laissées sur une liste manuelle, les familles que
+  la base importée est trop ancienne pour porter, et le nombre d'analyses non
+  fusionnées parce que celle de la base courante est illisible — elle reste
+  telle quelle ; le nombre de positions
+  ajoutées les ouvre, et le compte d'une autre famille ouvre le panneau qui la
+  liste.
 
 Une fusion **ajoute**, elle ne réconcilie pas : rien n'est supprimé de la base
 courante parce que la base importée ne le contient pas.

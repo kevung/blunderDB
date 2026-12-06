@@ -202,11 +202,9 @@
         "copyPositionTip": "Kopioi asema",
         "deletePosition": "Poista asema",
         "exit": "Poistu",
-        "exportDatabase": "Vie tietokanta",
         "firstPosition": "Ensimmäinen asema",
         "goToPosition": "Siirry asemaan",
         "help": "Ohje",
-        "importDatabase": "Yhdistä tietokanta",
         "importFolder": "Tuo kansio",
         "importPosition": "Tuo asema tai ottelu",
         "importPositionTip": "Tuo asema- tai ottelutiedostoja",
@@ -225,7 +223,6 @@
         "togglePipcount": "Näytä/piilota pip-laskuri",
         "toggleAnalysisChallenge": "Haaste: piilota analyysi",
         "updatePosition": "Päivitä asema",
-        "importDatabaseTip": "Yhdistä toinen tietokanta tähän: yhteisiä asemia ei kahdenneta, niiden analyysit ja kommentit yhdistetään",
         "training": "Harjoittelu",
         "pile": "Lisää pinoon / poista pinosta",
         "duel": "Pelaa"
@@ -1293,6 +1290,7 @@
         "livingOnManual": "Dynaamisia kokoelmia ei lisätty samannimiseen luetteloosi: {names}",
         "unreadable": "Jätetty pois (lähde on liian vanha luettavaksi): {names}",
         "analysesSkipped": "Yhdistämättä jääneet analyysit ({count}): tämän tietokannan analyysia ei voi lukea, ja se jätettiin ennalleen.",
+        "filtersLeftInFile": "Tiedostoon jääneet suodattimet ({count}): niiden komento viittaa riveihin numerolla, joka tarkoittaa tässä eri rivejä.",
         "dropToImport": "Pudota tiedostot tuodaksesi ne",
         "reportNewPositions": "Uudet asemat",
         "reportFlagged": "Merkitty lähdeohjelmassa",
@@ -1314,7 +1312,12 @@
         "journalOpenMatch": "Avaa ottelu {id}",
         "journalMore": "… ja {n} tiedostoa lisää (koko loki: imports.files tai --format json)",
         "interruptedTitle": "Tuonti keskeytyi",
-        "resume": "Jatka"
+        "resume": "Jatka",
+        "rowTournaments": "Turnaukset",
+        "rowCollections": "Kokoelmat",
+        "rowLessons": "Oppitunnit",
+        "rowDecks": "Anki-pakat",
+        "rowFilters": "Suodattimet"
     },
     "warning": {
         "title": "Varoitus",
@@ -3813,7 +3816,11 @@
             "openPlanned": "Avaa nämä asemat",
             "lotKey": "Vaihto+B",
             "families": "Perheet",
-            "familiesDefault": "Oletusperheet"
+            "familiesDefault": "Oletusperheet",
+            "from": "Mistä",
+            "file": "Tiedosto…",
+            "toFileTip": "Vie tiedostoon",
+            "fromFileTip": "Yhdistä tiedosto tähän tietokantaan"
         },
         "object": {
             "heading": "Valinta: {kind} ”{label}”",

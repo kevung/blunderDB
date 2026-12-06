@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:02+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -92,16 +92,24 @@ msgid "CTRL-MAJ-I"
 msgstr "CTRL-MAYÚS-I"
 
 #: ../../source/raccourcis.rst:1
-msgid "Fusionner une base de données dans celle-ci."
-msgstr "Fusionar una base de datos en esta."
+msgid ""
+"Fusionner une base de données dans celle-ci : affiche le panneau Autres "
+"bases et y lance *De : Fichier…*."
+msgstr ""
+"Fusionar una base de datos en esta: muestra el panel Otras bases y lanza "
+"en él *De: Archivo…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-S"
 msgstr "CTRL-MAYÚS-S"
 
 #: ../../source/raccourcis.rst:1
-msgid "Exporter la base de données."
-msgstr "Exportar la base de datos."
+msgid ""
+"Exporter la base de données : affiche le panneau Autres bases et y lance "
+"*Vers : Fichier…*."
+msgstr ""
+"Exportar la base de datos: muestra el panel Otras bases y lanza en él "
+"*Hacia: Archivo…*."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-Q"
@@ -3202,3 +3210,9 @@ msgstr "Cerrar la ayuda."
 
 #~ msgid "Valider les paires non marquées."
 #~ msgstr "Validar los pares no marcados."
+
+#~ msgid "Fusionner une base de données dans celle-ci."
+#~ msgstr "Fusionar una base de datos en esta."
+
+#~ msgid "Exporter la base de données."
+#~ msgstr "Exportar la base de datos."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-06 10:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -85,8 +85,14 @@ msgid "import_db, idb"
 msgstr "import_db, idb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Importe et fusionne une autre base de données."
-msgstr "Εισάγει και συγχωνεύει μια άλλη βάση δεδομένων."
+msgid ""
+"Fusionne une autre base de données dans celle-ci : affiche le panneau "
+"Autres bases et y lance *De : Fichier…* (voir "
+":ref:`guide_fusionner_base`)."
+msgstr ""
+"Συγχωνεύει μια άλλη βάση δεδομένων σε αυτήν: εμφανίζει το πλαίσιο Άλλες "
+"βάσεις και εκκινεί σε αυτό το *Από: Αρχείο…* (βλ. "
+":ref:`guide_fusionner_base`)."
 
 #: ../../source/cmd_mode.rst:1
 msgid "import_archive, iar"
@@ -121,8 +127,14 @@ msgid "export_db, edb"
 msgstr "export_db, edb"
 
 #: ../../source/cmd_mode.rst:1
-msgid "Exporte la sélection courante vers une nouvelle base de données."
-msgstr "Εξάγει την τρέχουσα επιλογή σε μια νέα βάση δεδομένων."
+msgid ""
+"Exporte vers une nouvelle base de données : affiche le panneau Autres "
+"bases et y lance *Vers : Fichier…*, qui exporte ce que la barre d'échange"
+" a choisi."
+msgstr ""
+"Εξάγει σε μια νέα βάση δεδομένων: εμφανίζει το πλαίσιο Άλλες βάσεις και "
+"εκκινεί σε αυτό το *Προς: Αρχείο…*, που εξάγει ό,τι έχει επιλέξει η "
+"γραμμή ανταλλαγής."
 
 #: ../../source/cmd_mode.rst:1
 msgid "quit, q"
@@ -2376,3 +2388,9 @@ msgstr "Διαγράφει το ιστορικό εντολών."
 #~ "ετυμηγορία της τρέχουσας θέσης σε κάθε"
 #~ " σκορ ενός αγώνα 5, 7 ή 9 "
 #~ "πόντων."
+
+#~ msgid "Importe et fusionne une autre base de données."
+#~ msgstr "Εισάγει και συγχωνεύει μια άλλη βάση δεδομένων."
+
+#~ msgid "Exporte la sélection courante vers une nouvelle base de données."
+#~ msgstr "Εξάγει την τρέχουσα επιλογή σε μια νέα βάση δεδομένων."
