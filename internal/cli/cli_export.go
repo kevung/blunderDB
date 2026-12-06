@@ -78,6 +78,10 @@ func (cli *CLI) runExport(args []string) error {
 		fmt.Fprintln(cli.stdout(), "  # Export with specific tournaments")
 		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --tournament-ids=1,2")
 		fmt.Fprintln(cli.stdout())
+		fmt.Fprintln(cli.stdout(), "  # Export some positions, or those a search finds, with their analyses")
+		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --position-ids=4,9,12")
+		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --search \"nc\"")
+		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "  # Mark the exported file with its origin, and protect it with a password")
 		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file cours.db \\")
 		fmt.Fprintln(cli.stdout(), "      --watermark \"Cours de Jean Dupont - 12 mars 2026\" --password secret")
@@ -145,6 +149,12 @@ func (cli *CLI) runExport(args []string) error {
 		return err
 	}
 	matchIDs := opts.MatchIDs
+	if t := strings.ToLower(*exportType); (len(opts.PositionIDs) > 0 || opts.Search != "") && t != "database" {
+		return fmt.Errorf("--position-ids and --search scope a database export: use --type database, not %q", t)
+	}
+	if (len(opts.PositionIDs) > 0 || opts.Search != "") && *incremental {
+		return fmt.Errorf("--incremental sends what entered the library: it does not combine with --position-ids or --search")
+	}
 	if t := strings.ToLower(*exportType); opts.OmitProvenance && (t == "matches" || t == "mat") {
 		return fmt.Errorf("--provenance=false cannot export --type %s: a match is the provenance; export --type database to send positions without it", t)
 	}
@@ -570,6 +580,7 @@ type exportSelection struct {
 	analysis, comments, playedMoves, matches, transcriptions, aliases *bool
 	collections, tournaments, decks, lessons, ankiHistory, provenance *bool
 	collectionIDs, matchIDs, deckIDs, lessonIDs, tournamentIDs        *string
+	positionIDs, search                                               *string
 	// given reports whether a flag was written on the command line.
 	given func(name string) bool
 }
@@ -599,6 +610,8 @@ func selectionFlags(fs *flag.FlagSet, what string) exportSelection {
 		deckIDs:        fs.String("deck-ids", "", "Comma-separated list of Anki deck IDs to take (empty = all)"),
 		lessonIDs:      fs.String("lesson-ids", "", "Comma-separated list of lesson IDs to take (empty = all)"),
 		tournamentIDs:  fs.String("tournament-ids", "", "Comma-separated list of tournament IDs to take (empty = all)"),
+		positionIDs:    fs.String("position-ids", "", "Comma-separated list of position IDs: take these positions only (a list scope). A family (matches included) then goes only if its own ids are named"),
+		search:         fs.String("search", "", "Search query (see search --query-help): take the positions it finds only, as --position-ids does. Not with --position-ids"),
 	}
 }
 
@@ -623,7 +636,20 @@ func (s exportSelection) options() (ExportOptions, error) {
 		ids[i] = parsed
 	}
 	collectionIDs, lessonIDs, deckIDs, matchIDs, tournamentIDs := ids[0], ids[1], ids[2], ids[3], ids[4]
+	var positionIDs []int64
+	if *s.positionIDs != "" {
+		parsed, err := parseIDList(*s.positionIDs)
+		if err != nil {
+			return ExportOptions{}, fmt.Errorf("invalid position-ids: %w", err)
+		}
+		positionIDs = parsed
+	}
+	if len(positionIDs) > 0 && *s.search != "" {
+		return ExportOptions{}, fmt.Errorf("--position-ids and --search name the same scope: give one")
+	}
 	return ExportOptions{
+		PositionIDs:     positionIDs,
+		Search:          *s.search,
 		WholeLibrary:    true,
 		IncludeAnalysis: *s.analysis,
 		// A comment is free text that may name the match: without provenance it

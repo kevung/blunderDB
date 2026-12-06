@@ -85,6 +85,23 @@ var ErrLikeUnranked = fmt.Errorf("%w: like-unranked: `like` is served only by a 
 // ErrLikeStarred is the refusal of a starred `like` (`like*`, `like42<1*`).
 var ErrLikeStarred = fmt.Errorf("%w: like-starred", ErrRefused)
 
+// ParseChecked is Parse for a query a command carries rather than a person
+// types: an unknown token or a refused one is an error, never a filter that
+// quietly drops it and widens the result.
+func ParseChecked(command string) (domain.SearchFilters, []Diag, error) {
+	filters, diags := Parse(command)
+	var unknown []string
+	for _, d := range diags {
+		if d.Kind == DiagUnknown {
+			unknown = append(unknown, d.Token)
+		}
+	}
+	if len(unknown) > 0 {
+		return filters, diags, fmt.Errorf("unknown token(s) in the query: %s", strings.Join(unknown, ", "))
+	}
+	return filters, diags, Refusal(diags)
+}
+
 // Refusal is the error a query's diagnostics amount to, or nil: every refused
 // token, named with what it would have had to mean.
 func Refusal(diags []Diag) error {

@@ -4042,8 +4042,12 @@ Options:
     	Print one page of the source ids behind a --plan count, for a family: positions, comments, matches, tournaments, directions, rencontres, collections, lessons, ankiDecks, transcriptions, filters
   -played-moves
     	Include played moves in analysis (default: true) (default true)
+  -position-ids string
+    	Comma-separated list of position IDs: take these positions only (a list scope). A family (matches included) then goes only if its own ids are named
   -provenance
     	Include what names the match a position was played in: the analyses' players, played moves and cube actions; false also leaves out matches, tournaments, transcriptions and aliases, sends a stored query only as the parser rewrites it (a living collection whose query reads the match, a free text, the played move, a ranking on a stored position (like<n>), an unsent comment or a tag no sent comment bears leaves frozen, such a saved filter stays), sends the comments only with --comments, and leaves the names and descriptions of collections as they are (default: true) (default true)
+  -search string
+    	Search query (see search --query-help): take the positions it finds only, as --position-ids does. Not with --position-ids
   -sync-cursor string
     	With --incremental: name of the cursor to read and advance (default: the destination folder)
   -tournament-ids string
@@ -4092,6 +4096,10 @@ Examples:
 
   # Export with specific tournaments
   blunderdb export --db database.db --type database --file export.db --tournament-ids=1,2
+
+  # Export some positions, or those a search finds, with their analyses
+  blunderdb export --db database.db --type database --file export.db --position-ids=4,9,12
+  blunderdb export --db database.db --type database --file export.db --search "nc"
 
   # Mark the exported file with its origin, and protect it with a password
   blunderdb export --db database.db --type database --file cours.db \
@@ -6672,6 +6680,10 @@ A match named by id brings its tournament (name, date, place), not the tournamen
 other matches; --tournaments=false copies it without one. An id the source does
 not hold is an error.
 
+--position-ids or --search narrows the copy to a list of positions (with their
+analyses and comments): a family, matches included, then goes only when its own
+ids are named.
+
 The copy merges like an import: a position the destination holds is not added
 twice, analyses and comments merge, a match, a collection or a lesson it already
 holds is completed, not duplicated. Nothing is written that says where the copy
@@ -6707,8 +6719,12 @@ Options:
     	Include matches in the transfer (default: true) (default true)
   -played-moves
     	Include played moves in analysis (default: true) (default true)
+  -position-ids string
+    	Comma-separated list of position IDs: take these positions only (a list scope). A family (matches included) then goes only if its own ids are named
   -provenance
     	Include what names the match a position was played in: the analyses' players, played moves and cube actions; false also leaves out matches, tournaments, transcriptions and aliases, sends a stored query only as the parser rewrites it (a living collection whose query reads the match, a free text, the played move, a ranking on a stored position (like<n>), an unsent comment or a tag no sent comment bears leaves frozen, such a saved filter stays), sends the comments only with --comments, and leaves the names and descriptions of collections as they are (default: true) (default true)
+  -search string
+    	Search query (see search --query-help): take the positions it finds only, as --position-ids does. Not with --position-ids
   -to string
     	Path to the library to copy into (required; created when missing)
   -tournament-ids string
@@ -6725,6 +6741,9 @@ Examples:
   # Copy two collections, with their positions, and nothing else
   blunderdb transfer --from club.db --to mine.db --collection-ids=3,7 \
       --matches=false --tournaments=false --lessons=false --decks=false
+
+  # Copy the positions a search finds, and nothing else
+  blunderdb transfer --from club.db --to mine.db --search "nc"
 
   # Copy one match, with its positions and its tournament, back the other way
   blunderdb transfer --from mine.db --to club.db --match-ids=12 --collections=false --lessons=false --decks=false
