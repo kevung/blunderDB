@@ -28,42 +28,6 @@ var bestMoveBatch = 2000
 // the batch it lost.
 const bestMovePendingKey = "best_move_backfill_pending"
 
-// bestMoveIndexSQL runs outside any transaction: CONCURRENTLY holds SHARE
-// UPDATE EXCLUSIVE, which reads and writes pass, where CREATE INDEX would
-// stop writes for the whole build.
-const bestMoveIndexSQL = `CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_analysis_best_move ON analysis (tenant_id, best_move) INCLUDE (position_id)`
-
-// ensureBestMoveIndex builds idx_analysis_best_move. An interrupted build
-// leaves an invalid index that IF NOT EXISTS would keep: it is dropped and
-// built again. A role that does not own analysis cannot build it and leaves
-// it to the owner's start.
-func ensureBestMoveIndex(ctx context.Context, db execer) error {
-	var owner bool
-	var valid *bool
-	if err := db.QueryRow(ctx,
-		`SELECT pg_has_role(c.relowner, 'USAGE'),
-		        (SELECT i.indisvalid FROM pg_index i WHERE i.indexrelid = to_regclass('idx_analysis_best_move'))
-		   FROM pg_class c WHERE c.oid = to_regclass('analysis')`).Scan(&owner, &valid); err != nil {
-		return fmt.Errorf("postgres: probe idx_analysis_best_move: %w", err)
-	}
-	if !owner {
-		slog.Warn("analysis best move: this role does not own analysis; the index waits for the owner's start")
-		return nil
-	}
-	if valid != nil && *valid {
-		return nil
-	}
-	if valid != nil {
-		if _, err := db.Exec(ctx, `DROP INDEX CONCURRENTLY IF EXISTS idx_analysis_best_move`); err != nil {
-			return fmt.Errorf("postgres: drop invalid idx_analysis_best_move: %w", err)
-		}
-	}
-	if _, err := db.Exec(ctx, bestMoveIndexSQL); err != nil {
-		return fmt.Errorf("postgres: build idx_analysis_best_move: %w", err)
-	}
-	return nil
-}
-
 // bestMoveCursor is the value of bestMovePendingKey.
 type bestMoveCursor struct {
 	after   int64

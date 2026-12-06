@@ -42,8 +42,8 @@ const sqliteSchemaSource = "../sqlite/schema_sqlite.go"
 var sqliteOnlyIndexes = []string{
 	// PostgreSQL's analysis key leads with the tenant: idx_analysis_tenant_position.
 	"idx_analysis_position",
-	// PostgreSQL reads a position's moves from idx_move_plays, which it leads and
-	// which covers the plays a move-error search re-scores.
+	// PostgreSQL reads a position's moves from idx_move_plays_game, which it leads and
+	// which covers the plays a move-error search re-scores and the game a match walk asks.
 	"idx_move_position",
 	// PostgreSQL covers it with idx_move_game_position, for row-level security.
 	"idx_move_game",
@@ -73,7 +73,12 @@ var postgresOnlyIndexes = []string{
 	// SQLite has no row-level security to read the tenant for.
 	"idx_move_game_position",
 	// See idx_move_position above.
-	"idx_move_plays",
+	"idx_move_plays_game",
+	// An away score read alone, or for a list of ids, from the index: SQLite
+	// sorts a private file of matching rows in the time they would save.
+	"idx_position_score_1",
+	"idx_position_score_2",
+	"idx_position_score_walk",
 	// SQLite's change_log is keyed by its seq (INTEGER PRIMARY KEY): the
 	// primary key is the index.
 	"idx_change_log_seq",
@@ -132,7 +137,7 @@ type indexDecl struct {
 var dropIndexRE = regexp.MustCompile(`(?im)^\s*DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?(\w+)`)
 
 var createIndexRE = regexp.MustCompile(
-	`CREATE\s+(UNIQUE\s+)?INDEX\s+IF\s+NOT\s+EXISTS\s+(idx_\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)([^;` + "`" + `]*)`)
+	`CREATE\s+(UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?IF\s+NOT\s+EXISTS\s+(idx_\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)([^;` + "`" + `]*)`)
 
 // wordRE picks the identifiers out of a partial index's WHERE clause, so that
 // `WHERE individually_imported = 1` and `WHERE individually_imported` fold to
@@ -237,9 +242,12 @@ func TestIndexParityWithSQLite(t *testing.T) {
 	if len(pgIdx) == 0 {
 		t.Fatal("no CREATE INDEX found in the embedded migrations")
 	}
-	// Built by BackfillDeferred outside the chain, CONCURRENTLY (ensureBestMoveIndex).
-	for name, decl := range parseIndexes(strings.Replace(bestMoveIndexSQL, "CONCURRENTLY ", "", 1), "--") {
-		pgIdx[name] = decl
+	// Built by BackfillDeferred outside the chain (deferredIndexes).
+	for _, ix := range deferredIndexes {
+		for name, decl := range parseIndexes(ix.create, "--") {
+			pgIdx[name] = decl
+		}
+		delete(pgIdx, ix.replaces)
 	}
 
 	// Each direction: names declared on one side, absent on the other, minus
