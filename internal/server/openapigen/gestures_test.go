@@ -54,8 +54,8 @@ func pathItem(doc, pattern string) string {
 // TestDirectionGestures_DeclareTheirContract: every versioned gesture of a Direction or a
 // Rencontre states, in the contract, the If-Match it requires, the 409 and 428 it answers, the
 // Direction-Version it leaves and the Idempotency-Key it accepts — and the Python client sends
-// the version. The two creates name nothing that has a version yet; the previews and simulate
-// write nothing.
+// the version. The two creates name nothing that has a version yet; previewConfig and simulate
+// write nothing; previewCorrection checks the version it previews on but leaves none.
 func TestDirectionGestures_DeclareTheirContract(t *testing.T) {
 	exempt := map[string]bool{
 		"/v1/directions.create": true,
@@ -72,12 +72,25 @@ func TestDirectionGestures_DeclareTheirContract(t *testing.T) {
 		t.Fatalf("only %d routes behind --direction: the probe is broken", len(gestures))
 	}
 	for _, p := range gestures {
-		if p == "/v1/directions.previewConfig" || p == "/v1/directions.previewCorrection" || p == "/v1/directions.simulate" {
+		if p == "/v1/directions.previewConfig" || p == "/v1/directions.simulate" {
 			continue
 		}
 		item := pathItem(doc, p)
 		if item == "" {
 			t.Errorf("%s: no path item", p)
+			continue
+		}
+		if p == "/v1/directions.previewCorrection" {
+			for _, want := range []string{"name: If-Match", `"409":`, `"428":`} {
+				if !strings.Contains(item, want) {
+					t.Errorf("%s: missing %s", p, want)
+				}
+			}
+			for _, never := range []string{"Direction-Version:", "Direction-Page-Warning:", "name: Idempotency-Key"} {
+				if strings.Contains(item, never) {
+					t.Errorf("%s writes nothing, yet declares %s", p, never)
+				}
+			}
 			continue
 		}
 		if strings.Contains(item, "x-kind: custom") {

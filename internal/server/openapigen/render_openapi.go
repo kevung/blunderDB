@@ -246,7 +246,9 @@ func writePathItem(b *strings.Builder, r Route, types map[string]typeInfo, comps
 	}
 	b.WriteString("        \"200\":\n")
 	b.WriteString("          description: OK\n")
-	if r.Gesture {
+	// A gesture that writes takes an Idempotency-Key; one that does not (a preview) leaves no
+	// version and rewrites no page.
+	if r.Gesture && r.IdempotencyKeySupported {
 		b.WriteString("          headers:\n")
 		b.WriteString("            Direction-Version:\n")
 		b.WriteString("              description: The version the gesture left; the If-Match of the next one.\n")
