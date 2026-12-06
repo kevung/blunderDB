@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Ottelu {match} ({section}, {label}): {a} vastaan {b}, mutta kaavion mukaan pitäisi olla {expectedA} vastaan {expectedB}.",
+            "bracket_source_unplayed": "Ottelu {match} ({section}, {label}): {a} vastaan {b}, käynnistetty, vaikka sen määräävällä ottelulla ei ole enää tulosta.",
             "score_over_length": "Ottelu {match}: tulos {scoreA}-{scoreB} ylittää pituuden {length}.",
             "ends_in_break": "Ottelu {match}: sen odotettu loppu osuu tauolle.",
             "slow_match": "Ottelu {match}: kestää odotettua pidempään.",

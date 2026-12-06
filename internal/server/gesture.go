@@ -54,6 +54,12 @@ func ifMatchVersion(header string) (string, bool) {
 	return strings.Trim(v, `"`), true
 }
 
+// rpcPreview is rpcGesture for a gesture the service runs and rolls back: the same If-Match,
+// checked the same way, and no Direction-Version in the answer, since nothing moved.
+func rpcPreview[Req gestureReq, Resp any](s *Server, fn func(ctx context.Context, scope string, req Req) (Resp, error)) http.HandlerFunc {
+	return rpcGesture(s, fn)
+}
+
 // rpcGesture is rpc for a versioned gesture: If-Match required (428), checked by the service
 // under its lock (409 with the fresh state), and the version the gesture left in the answer's
 // Direction-Version header.

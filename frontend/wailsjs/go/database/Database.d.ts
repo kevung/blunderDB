@@ -701,7 +701,11 @@ export function PositionsToRolloutIDs(arg1:context.Context,arg2:Array<number>,ar
 
 export function PreviewAttachToRencontre(arg1:number,arg2:number):Promise<service.ConfigPreview>;
 
+export function PreviewCorrection(arg1:number,arg2:string,arg3:string,arg4:number,arg5:number,arg6:string):Promise<service.DirectionView>;
+
 export function PreviewDirectionConfig(arg1:number,arg2:string):Promise<service.ConfigPreview>;
+
+export function PreviewWithdrawal(arg1:number,arg2:string):Promise<service.DirectionView>;
 
 export function ProposeDocumentReplay(arg1:string,arg2:number,arg3:string):Promise<document.Replay>;
 
@@ -1028,6 +1032,8 @@ export function Vacuum():Promise<database.VacuumResult>;
 export function VerifyDocumentEntry(arg1:string,arg2:string,arg3:number,arg4:boolean,arg5:string):Promise<string>;
 
 export function WithdrawParticipant(arg1:number,arg2:string,arg3:boolean):Promise<service.DirectionView>;
+
+export function WithdrawResult(arg1:number,arg2:string):Promise<service.DirectionView>;
 
 export function WriteDirectionPage(arg1:number):Promise<string>;
 

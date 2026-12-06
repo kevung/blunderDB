@@ -785,6 +785,17 @@ répondent ``404``, comme absentes. ``call`` les sert toujours.
   ``directions.cancelMatch``, ``directions.correctResult``,
   ``directions.close``, ``directions.reopen``, ``directions.addNote``,
   ``directions.attachMatch``, ``directions.detachMatch`` ;
+* l'aperçu et le retrait d'un résultat : ``directions.previewCorrection``
+  (même corps que ``directions.correctResult``) et
+  ``directions.previewWithdrawal`` (``matchId``) rendent, sous le même
+  ``If-Match``, la vue que le geste laisserait, les annulations de réparation
+  en tête des propositions, sans rien écrire ; ``directions.withdrawResult``
+  (``matchId``) retire un résultat saisi par erreur : le match redevient en
+  cours, et les matchs déjà lancés à partir de ce résultat sont signalés et
+  leur annulation proposée. Le retrait est refusé, avec ``details.reason``,
+  quand le tournoi est clos (``tournament_closed``), quand la phase du match
+  est close (``phase_closed``), quand un joueur du match joue un autre match
+  (``player_busy``) ou a quitté le tournoi (``player_withdrawn``) ;
 * la confirmation d'une liste : ``directions.confirmProposals`` (``actions``,
   les propositions telles que ``directions.get`` les montre) les enregistre
   toutes au même instant, de sorte que les matchs lancés ensemble forment un

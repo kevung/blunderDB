@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Матч {match} ({section}, {label}): {a} против {b}, но по сетке должен быть {expectedA} против {expectedB}.",
+            "bracket_source_unplayed": "Матч {match} ({section}, {label}): {a} против {b}, начат, хотя у матча, который его определяет, больше нет результата.",
             "score_over_length": "Матч {match}: счёт {scoreA}-{scoreB} превышает длину {length}.",
             "ends_in_break": "Матч {match}: ожидаемое окончание приходится на перерыв.",
             "slow_match": "Матч {match}: идёт дольше ожидаемого времени.",

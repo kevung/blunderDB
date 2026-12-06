@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "試合{match}（{section}、{label}）：{a}対{b}ですが、トーナメント表では{expectedA}対{expectedB}の予定です。",
+            "bracket_source_unplayed": "試合{match}（{section}、{label}）：{a}対{b}ですが、この試合を決める試合の結果がもうありません。",
             "score_over_length": "試合{match}：スコア{scoreA}-{scoreB}が長さ{length}を超えています。",
             "ends_in_break": "試合{match}：終了予定が休憩時間にかかります。",
             "slow_match": "試合{match}：想定時間を超えています。",

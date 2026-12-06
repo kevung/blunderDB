@@ -3200,6 +3200,90 @@ paths:
               schema:
                 $ref: "#/components/schemas/service_ConfigPreview"
                 nullable: true
+  /v1/directions.previewCorrection:
+    post:
+      operationId: directions.previewCorrection
+      tags: [directions]
+      x-kind: json
+      x-idempotency-key: true
+      x-preview: true
+      x-if-match: required
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          description: The version the gesture was decided on, as the last read gave it; 428 without it, 409 when it moved.
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: A key the client draws per gesture; a retry under it replays the first answer instead of writing again.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/directionResultReq"
+      responses:
+        "400":
+          description: Bad Request — the request is malformed (unreadable body, a field missing or out of range); nothing was written.
+        "422":
+          $ref: "#/components/responses/gestureRefused"
+        "409":
+          description: Conflict — the If-Match version moved; error.details holds the fresh state and its version.
+        "428":
+          description: Precondition Required — no usable If-Match.
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service_DirectionView"
+                nullable: true
+  /v1/directions.previewWithdrawal:
+    post:
+      operationId: directions.previewWithdrawal
+      tags: [directions]
+      x-kind: json
+      x-idempotency-key: true
+      x-preview: true
+      x-if-match: required
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          description: The version the gesture was decided on, as the last read gave it; 428 without it, 409 when it moved.
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: A key the client draws per gesture; a retry under it replays the first answer instead of writing again.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/directionMatchReq"
+      responses:
+        "400":
+          description: Bad Request — the request is malformed (unreadable body, a field missing or out of range); nothing was written.
+        "422":
+          $ref: "#/components/responses/gestureRefused"
+        "409":
+          description: Conflict — the If-Match version moved; error.details holds the fresh state and its version.
+        "428":
+          description: Precondition Required — no usable If-Match.
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service_DirectionView"
+                nullable: true
   /v1/directions.reinstate:
     post:
       operationId: directions.reinstate
@@ -3905,6 +3989,56 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/directionWithdrawReq"
+      responses:
+        "400":
+          description: Bad Request — the request is malformed (unreadable body, a field missing or out of range); nothing was written.
+        "422":
+          $ref: "#/components/responses/gestureRefused"
+        "409":
+          description: Conflict — the If-Match version moved; error.details holds the fresh state and its version.
+        "428":
+          description: Precondition Required — no usable If-Match.
+        "200":
+          description: OK
+          headers:
+            Direction-Version:
+              description: The version the gesture left; the If-Match of the next one.
+              schema:
+                type: string
+            Direction-Page-Warning:
+              description: A display page the gesture applied but could not rewrite, once per page.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service_DirectionView"
+                nullable: true
+  /v1/directions.withdrawResult:
+    post:
+      operationId: directions.withdrawResult
+      tags: [directions]
+      x-kind: json
+      x-idempotency-key: true
+      x-if-match: required
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          description: The version the gesture was decided on, as the last read gave it; 428 without it, 409 when it moved.
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: A key the client draws per gesture; a retry under it replays the first answer instead of writing again.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/directionMatchReq"
       responses:
         "400":
           description: Bad Request — the request is malformed (unreadable body, a field missing or out of range); nothing was written.
@@ -12085,3 +12219,6 @@ components:
                           - empty_list
                           - invalid_action
                           - engine_refused
+                          - tournament_closed
+                          - phase_closed
+                          - player_withdrawn

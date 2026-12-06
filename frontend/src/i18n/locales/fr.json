@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Match {match} ({section}, {label}) : {a} contre {b}, mais le tableau attend {expectedA} contre {expectedB}.",
+            "bracket_source_unplayed": "Match {match} ({section}, {label}) : {a} contre {b}, lancé alors qu'un match qui le désigne n'a plus de résultat.",
             "score_over_length": "Match {match} : score {scoreA}-{scoreB} au-delà de la longueur {length}.",
             "ends_in_break": "Match {match} : la fin attendue tombe pendant une pause.",
             "slow_match": "Match {match} : la durée dépasse ce qui était attendu.",

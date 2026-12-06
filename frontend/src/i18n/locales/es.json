@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Partida {match} ({section}, {label}): {a} contra {b}, pero el cuadro prevé {expectedA} contra {expectedB}.",
+            "bracket_source_unplayed": "Partida {match} ({section}, {label}): {a} contra {b}, lanzada mientras una partida que la determina ya no tiene resultado.",
             "score_over_length": "Partida {match}: marcador {scoreA}-{scoreB} por encima de la longitud {length}.",
             "ends_in_break": "Partida {match}: su final previsto cae durante una pausa.",
             "slow_match": "Partida {match}: supera el tiempo previsto.",

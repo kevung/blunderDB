@@ -62,6 +62,9 @@ type Route struct {
 	// Gesture is true for the versioned gestures built with rpcGesture: they
 	// require If-Match (428 without it) and answer 409 when it is stale.
 	Gesture bool
+	// Preview is true for the gestures built with rpcPreview: checked like a gesture, rolled
+	// back, so the answer carries no Direction-Version.
+	Preview bool
 
 	// Description is the "API:" comment written above the route in its
 	// handler table (apiDescription): what the route does, said where it is

@@ -89,7 +89,15 @@ func TestDirectionGestures_DeclareTheirContract(t *testing.T) {
 		if exempt[p] {
 			continue
 		}
+		// A preview is checked like a gesture and rolled back: it promises no version.
+		preview := strings.Contains(item, "x-preview: true")
+		if preview && strings.Contains(item, "Direction-Version:") {
+			t.Errorf("%s: a preview declares a Direction-Version", p)
+		}
 		for _, want := range []string{"name: If-Match", `"400":`, `"422":`, "#/components/responses/gestureRefused", `"409":`, `"428":`, "Direction-Version:"} {
+			if preview && want == "Direction-Version:" {
+				continue
+			}
 			if !strings.Contains(item, want) {
 				t.Errorf("%s: missing %s", p, want)
 			}

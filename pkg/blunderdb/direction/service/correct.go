@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	tournoi "github.com/kevung/nicomaque"
@@ -56,8 +57,8 @@ func (d *Service) LastDecision(ctx context.Context, tournamentID int64) (*LastDe
 		switch ev.Kind {
 		case tournoi.EvResult, tournoi.EvResultCorrected:
 			m := st.Matches[ev.MatchID]
-			if m == nil {
-				continue
+			if m == nil || m.Status != tournoi.Finished {
+				continue // a withdrawn result is no longer there to take back
 			}
 			return &LastDecision{
 				Kind: string(ev.Kind), Seq: ev.Seq, MatchID: string(m.ID),
@@ -143,4 +144,75 @@ func (d *Service) FinishedMatches(ctx context.Context, tournamentID int64, limit
 		})
 	}
 	return out, nil
+}
+
+// PreviewCorrection is CorrectResult that writes nothing: the Direction as the correction would
+// leave it, with what the engine would then propose — the cancellations that repair a bracket
+// played by the wrong players come first. The director sees the consequence before confirming.
+func (d *Service) PreviewCorrection(ctx context.Context, tournamentID int64, matchID, winner string, scoreA, scoreB int, note string) (*DirectionView, error) {
+	return d.preview(ctx, tournamentID, func(g *Service) error {
+		return g.correctResult(ctx, tournamentID, matchID, winner, scoreA, scoreB, note)
+	})
+}
+
+// WithdrawResult takes back a result entered by mistake (the match is not over, or the result
+// was entered on the wrong table): the match is running again and its result is entered anew.
+// The withdrawn result stays in the log. Matches already launched from it stay too; the engine
+// warns and proposes their cancellation, as after a correction.
+func (d *Service) WithdrawResult(ctx context.Context, tournamentID int64, matchID string) (*DirectionView, error) {
+	if err := d.withdrawResult(ctx, tournamentID, matchID); err != nil {
+		return nil, err
+	}
+	return d.viewAfter(ctx, tournamentID)
+}
+
+// PreviewWithdrawal is WithdrawResult that writes nothing (PreviewCorrection).
+func (d *Service) PreviewWithdrawal(ctx context.Context, tournamentID int64, matchID string) (*DirectionView, error) {
+	return d.preview(ctx, tournamentID, func(g *Service) error {
+		return g.withdrawResult(ctx, tournamentID, matchID)
+	})
+}
+
+func (d *Service) withdrawResult(ctx context.Context, tournamentID int64, matchID string) (err error) {
+	d, release, err := d.lockDirection(ctx, tournamentID)
+	if err != nil {
+		return err
+	}
+	defer release(&err)
+	dir, err := direction.Open(ctx, d.dirStore(), tournamentID)
+	if err != nil {
+		return err
+	}
+	return dir.Apply(ctx, tournoi.ResultWithdrawnEvent(tournoi.MatchID(matchID), time.Now()))
+}
+
+// errPreviewDiscarded ends a preview's gesture so that its transaction rolls back.
+var errPreviewDiscarded = errors.New("direction: preview discarded")
+
+// preview runs a gesture in its own transaction, under the same locks and version check as the
+// gesture itself, reads the view it leaves, then rolls everything back: the engine judges the
+// decision exactly as it would, and nothing of it is written, published or paged.
+func (d *Service) preview(ctx context.Context, tournamentID int64, gesture func(g *Service) error) (*DirectionView, error) {
+	if d.g != nil {
+		// Inside a gesture the transaction is the enclosing one's: it would commit the preview.
+		return nil, errors.New("direction: a preview cannot run inside a gesture")
+	}
+	g, release, err := d.lockDirection(ctx, tournamentID)
+	if err != nil {
+		return nil, err
+	}
+	var view *DirectionView
+	if err = gesture(g); err == nil {
+		view, err = g.GetDirection(ctx, tournamentID)
+	}
+	discard := err
+	if discard == nil {
+		discard = errPreviewDiscarded
+	}
+	release(&discard)
+	if err != nil {
+		return nil, err
+	}
+	// No version is handed back: a preview is not a read the next gesture may be decided on.
+	return view, nil
 }

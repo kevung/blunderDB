@@ -2550,6 +2550,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Αγώνας {match} ({section}, {label}): {a} εναντίον {b}, αλλά ο πίνακας προβλέπει {expectedA} εναντίον {expectedB}.",
+            "bracket_source_unplayed": "Αγώνας {match} ({section}, {label}): {a} εναντίον {b}, ξεκίνησε ενώ ένας αγώνας που τον καθορίζει δεν έχει πλέον αποτέλεσμα.",
             "score_over_length": "Αγώνας {match}: σκορ {scoreA}-{scoreB} πέραν του μήκους {length}.",
             "ends_in_break": "Αγώνας {match}: το αναμενόμενο τέλος του πέφτει σε διάλειμμα.",
             "slow_match": "Αγώνας {match}: υπερβαίνει τον αναμενόμενο χρόνο.",
