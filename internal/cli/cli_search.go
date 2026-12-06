@@ -81,18 +81,9 @@ func (cli *CLI) parseSearchFlags(args []string) (*searchParams, string, error) {
 		if named := filterFlagsSet(searchCmd); len(named) > 0 {
 			return nil, "", fmt.Errorf("--query cannot be combined with the filter flags (%s): put every filter in the query, or use the flags alone", strings.Join(named, ", "))
 		}
-		filters, diags := searchquery.Parse(*f.query)
-		var unknown []string
-		for _, d := range diags {
-			if d.Kind == searchquery.DiagUnknown {
-				unknown = append(unknown, d.Token)
-			}
-		}
-		if len(unknown) > 0 {
-			return nil, "", fmt.Errorf("unknown token(s) in --query: %s (see --query-help)", strings.Join(unknown, ", "))
-		}
-		if err := searchquery.Refusal(diags); err != nil {
-			return nil, "", err
+		filters, diags, err := searchquery.ParseChecked(*f.query)
+		if err != nil {
+			return nil, "", fmt.Errorf("--query: %w (see --query-help)", err)
 		}
 		return &searchParams{
 			filters:  filters,

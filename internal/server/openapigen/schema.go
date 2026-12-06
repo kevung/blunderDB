@@ -175,7 +175,7 @@ func quoteYAML(s string) string {
 // its body holds; doc/source/mode_headless.rst says it in full.
 var opaqueNotes = map[string]string{
 	"domain.ExportOptions": "The export options of the desktop and the CLI, under their exact JSON names: " +
-		"wholeLibrary, allPositions, positionIDs, positions, the include… switches, collectionIDs, matchIDs, " +
+		"wholeLibrary, allPositions, positionIDs, search (a query whose positions are the list), positions, the include… switches, collectionIDs, matchIDs, " +
 		"tournamentIDs, lessonIDs, deckIDs, watermark, watermarkNote. A key left out keeps the whole-library " +
 		"preset; an unknown key, metadata or password is refused with invalid; exportPath is ignored.",
 	"storage.TournamentReview": "Every pr_interval and usual_interval is a 95 % interval: available, low, high and units " +

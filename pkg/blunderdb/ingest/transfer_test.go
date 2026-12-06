@@ -510,3 +510,49 @@ func TestTransfer_PositionsOutsideTheirMatchAreIndividual(t *testing.T) {
 		t.Errorf("whole library: %d of %d positions individual, want none (they belong to the match)", n, total)
 	}
 }
+
+// TestTransfer_ListScopeUnderThePreset: positionIDs or a search in a body read
+// over the whole-library preset is a pick, not a whole library: those positions
+// arrive, with no match, no collection and no lesson nobody named.
+func TestTransfer_ListScopeUnderThePreset(t *testing.T) {
+	ctx := context.Background()
+	a := seedLibrary(t, "match_with_comment.xg", "picked")
+	all := allPositionIDs(t, a)
+	if len(all) < 3 {
+		t.Fatalf("fixture holds %d positions", len(all))
+	}
+	run := func(mod func(*domain.ExportOptions)) (libraryCounts, error) {
+		b := emptyLibrary(t)
+		opts := WholeLibraryOptions()
+		mod(&opts)
+		_, err := Transfer(ctx, TransferEnd{S: a}, TransferEnd{S: b}, opts, nil)
+		return countLibrary(t, b), err
+	}
+
+	got, err := run(func(o *domain.ExportOptions) { o.PositionIDs = all[:2] })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Positions != 2 || got.Matches != 0 || got.Collections != 0 {
+		t.Errorf("two positions by id arrived as %+v", got)
+	}
+
+	got, err = run(func(o *domain.ExportOptions) { o.Search = "nc" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Positions == 0 || got.Positions >= len(all) || got.Matches != 0 {
+		t.Errorf("a search arrived as %+v of %d positions", got, len(all))
+	}
+
+	for name, mod := range map[string]func(*domain.ExportOptions){
+		"both scopes": func(o *domain.ExportOptions) { o.PositionIDs, o.Search = all[:1], "nc" },
+		"stale id":    func(o *domain.ExportOptions) { o.PositionIDs = []int64{999999} },
+		"no hit":      func(o *domain.ExportOptions) { o.Search = "p>99999" },
+		"bad token":   func(o *domain.ExportOptions) { o.Search = "zzqqxx" },
+	} {
+		if _, err := run(mod); !errors.Is(err, storage.ErrInvalid) {
+			t.Errorf("%s: err = %v, want ErrInvalid", name, err)
+		}
+	}
+}

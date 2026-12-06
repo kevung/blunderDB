@@ -1983,8 +1983,12 @@ vers 2 ne crée aucun doublon. La réponse compte ce qui a été lu (``exported`
 et ce que le tenant en a pris (``imported``). Les positions suivent les règles
 de ``transfer`` : dès qu'une liste d'IDs est donnée, seules partent celles
 qu'atteignent les familles retenues ; une collection part avec ses membres ; un
-match nommé emporte la fiche de son tournoi, pas ses autres matchs. Un ID que
-le tenant source ne contient pas est refusé (``400``). Pour copier la
+match nommé emporte la fiche de son tournoi, pas ses autres matchs. Sous
+``export``, ``positionIDs`` (liste d'IDs) ou ``search`` (requête de recherche,
+la même que ``--search`` de la ligne de commande) restreint la copie à ces
+positions, sans match ni collection que le corps ne nomme pas ; le corps de
+``exports.sqlite`` les lit de la même façon. Un ID que
+le tenant source ne contient pas, ou une requête qui ne trouve rien, est refusé (``400``). Pour copier la
 collection 3 et ses positions, rien d'autre :
 
 .. code-block:: bash

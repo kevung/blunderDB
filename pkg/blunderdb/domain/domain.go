@@ -706,6 +706,13 @@ type ExportOptions struct {
 	// shipping every Position as JSON across the IPC. Positions wins when set, for
 	// callers holding positions that are not in the database.
 	PositionIDs []int64 `json:"positionIDs"`
+	// Search is a query of the search bar whose result is the positions to
+	// export: the same scope as PositionIDs, named by what the positions are
+	// instead of by id. It is read once, against the source, and refused with
+	// PositionIDs, Positions or AllPositions. Like PositionIDs it makes the
+	// export a pick: WholeLibrary is dropped, and a family leaves only when
+	// its own ids are named.
+	Search string `json:"search,omitempty"`
 	// AllPositions exports every position of the database without listing
 	// them. Positions and PositionIDs win over it when set.
 	AllPositions bool `json:"allPositions"`
