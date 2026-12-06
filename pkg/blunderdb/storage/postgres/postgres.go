@@ -288,9 +288,6 @@ func (s *Storage) Migrate(ctx context.Context) error {
 	if err := runGoBackfills(ctx, conn); err != nil {
 		return err
 	}
-	if err := runCheckerSourcesRescore(ctx, conn); err != nil {
-		return err
-	}
 	if err := backfillObjectUUIDs(ctx, conn); err != nil {
 		return err
 	}
@@ -447,13 +444,20 @@ func runGoBackfills(ctx context.Context, conn migrationConn) error {
 
 // BackfillDeferred runs the passes Migrate leaves to the open service: the
 // best move index (91 s at 10 M analyses), then the best move column (about
-// an hour at 15 M). They take no lock a request waits on, resume where they
-// stopped, and the search is right without either: a row not reached yet
-// passes the prefilter to its blob. Then the plans of play, when older rules
+// an hour at 15 M), and the rescore of the checker plays at positions with
+// several sources (backfillCheckerSources, ADR-0124). They take no lock a
+// request waits on, resume where they stopped, and the search is right
+// without the first two: a row not reached yet passes the prefilter to its
+// blob. Then the plans of play, when older rules
 // labelled them (ReclassifyStaleGameTypes). It returns when they end or ctx
 // is done.
 func (s *Storage) BackfillDeferred(ctx context.Context) error {
 	err := errors.Join(s.buildBestMoveIndex(ctx), runBestMoveBackfill(ctx, s.pool))
+	if ctx.Err() != nil {
+		return err
+	}
+	_, cerr := backfillCheckerSources(ctx, s.pool, 0)
+	err = errors.Join(err, cerr)
 	if ctx.Err() != nil {
 		return err
 	}

@@ -2,6 +2,7 @@ package sqlshared
 
 import (
 	"context"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -71,21 +72,45 @@ func RescoreCheckerSourcesPage(ctx context.Context, db Execer, scope string, aft
 	if err := rows.Err(); err != nil {
 		return 0, after, errf(db, "read analyses with checker sources", err)
 	}
+	if len(keep) == 0 {
+		return 0, last, nil
+	}
+	// A binary older than the rule would score these plays across engines
+	// again, and nothing would score them back.
+	if err := RaiseReaderFloorTo(ctx, db, domain.CheckerScoringReaderVersion); err != nil {
+		return 0, after, err
+	}
 	updTenant, updArgs := db.TenantFilter("", scope)
-	for _, h := range keep {
-		var want *int64
-		if !h.cols.BestMoveUnscored {
-			v := h.cols.BestMoveEquityError
-			want = &v
+	err = db.Transact(ctx, func(tx Execer) error {
+		// The column is derived from the blob, which travels: rewriting it is
+		// no change of the position, so the journal is told it is applying
+		// (PostgreSQL's caller binds blunderdb.applying_at itself).
+		journal, err := sqliteJournalApplying(ctx, tx)
+		if err != nil {
+			return err
 		}
-		if equalErr(want, h.stored) {
-			continue
+		for _, h := range keep {
+			var want *int64
+			if !h.cols.BestMoveUnscored {
+				v := h.cols.BestMoveEquityError
+				want = &v
+			}
+			if equalErr(want, h.stored) {
+				continue
+			}
+			if _, err := tx.Exec(ctx, `UPDATE analysis SET best_move_equity_error = ? WHERE `+updTenant+` AND id = ?`,
+				append(append([]any{h.cols.BestMoveErrorArg()}, updArgs...), h.id)...); err != nil {
+				return err
+			}
+			changed++
 		}
-		if _, err := db.Exec(ctx, `UPDATE analysis SET best_move_equity_error = ? WHERE `+updTenant+` AND id = ?`,
-			append(append([]any{h.cols.BestMoveErrorArg()}, updArgs...), h.id)...); err != nil {
-			return changed, after, errf(db, "rescore analysis with checker sources", err)
+		if journal {
+			_, err = tx.Exec(ctx, `DELETE FROM change_log_applying`)
 		}
-		changed++
+		return err
+	})
+	if err != nil {
+		return 0, after, errf(db, "rescore analysis with checker sources", err)
 	}
 	n, err := RescorePlayedDecisions(ctx, db, scope, analyses)
 	changed += n
@@ -108,4 +133,20 @@ func RescoreCheckerSources(ctx context.Context, db Execer, scope string) (int, e
 		}
 		after = last
 	}
+}
+
+// sqliteJournalApplying tells SQLite's journal triggers, inside tx, that the
+// writes to come apply no change of their own (change_log_applying); it
+// reports whether it did, so the caller empties the table before commit. A
+// library without the journal, and PostgreSQL, need nothing.
+func sqliteJournalApplying(ctx context.Context, tx Execer) (bool, error) {
+	if tx.Name() != "sqlite" {
+		return false, nil
+	}
+	var n int
+	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'change_log_applying'`).Scan(&n); err != nil || n == 0 {
+		return false, err
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO change_log_applying (at) VALUES (?)`, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
+	return err == nil, err
 }

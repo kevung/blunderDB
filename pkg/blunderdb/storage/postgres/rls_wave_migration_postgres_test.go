@@ -945,10 +945,11 @@ func TestMigrate_ResponseAnalysesDropWaitsForAFullView(t *testing.T) {
 	}
 }
 
-// TestMigrate_CheckerSourcesRescoreUnderRLS upgrades a two-tenant library
-// whose plays at a position with two sources were scored across engines: each
-// tenant's play must be scored again within XG, its match_stats dropped, and
-// the pass must not run twice.
+// TestMigrate_CheckerSourcesRescoreUnderRLS runs the deferred rescore over a
+// two-tenant library whose plays at a position with two sources were scored
+// across engines: each tenant's play is scored again within XG, its
+// match_stats dropped, the floor raised, nothing journalled, and the
+// completion key written only once every tenant was reached.
 func TestMigrate_CheckerSourcesRescoreUnderRLS(t *testing.T) {
 	ctx := context.Background()
 	s, conn, _ := openAsRLSOwner(t)
@@ -1001,30 +1002,71 @@ func TestMigrate_CheckerSourcesRescoreUnderRLS(t *testing.T) {
 	execUnforced(t, conn, tables, append(seed,
 		`UPDATE move SET decision_error_mp = 500`,
 		`UPDATE analysis SET best_move_equity_error = 500`,
-		`DELETE FROM metadata WHERE key = 'checker_sources_rescored'`))
-
-	if err := migrateWithJournalUnforced(ctx, s, conn); err != nil {
-		t.Fatalf("Migrate under RLS: %v", err)
+		`DELETE FROM metadata WHERE key IN ('checker_sources_rescored', 'min_reader_version')`,
+		`INSERT INTO metadata (key, value) VALUES ('checker_sources_rescore_pending', '0 1 2')
+		 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`))
+	journal := func() int {
+		total := 0
+		for _, scope := range []string{"1", "2"} {
+			asTenant(t, conn, scope, func() {
+				var n int
+				if err := conn.QueryRow(ctx, `SELECT COALESCE(max(seq), 0) FROM change_log`).Scan(&n); err != nil {
+					t.Fatal(err)
+				}
+				total += n
+			})
+		}
+		return total
 	}
-	assertForced(t, conn, tables...)
-	for _, scope := range []string{"1", "2"} {
+	before := journal()
+	scored := func(scope string) (moveErr, colErr *int64, stats int) {
 		asTenant(t, conn, scope, func() {
-			var moveErr, colErr *int64
-			var stats int
 			if err := conn.QueryRow(ctx, `SELECT mv.decision_error_mp, a.best_move_equity_error, (SELECT count(*) FROM match_stats)
 				   FROM move mv JOIN analysis a ON a.position_id = mv.position_id`).Scan(&moveErr, &colErr, &stats); err != nil {
 				t.Fatal(err)
 			}
-			if moveErr == nil || *moveErr != 200 || colErr == nil || *colErr != 200 {
-				t.Errorf("tenant %s: move %v, analysis column %v after Migrate; want 200 within XG", scope, moveErr, colErr)
-			}
-			if stats != 0 {
-				t.Errorf("tenant %s: %d match_stats rows survive Migrate, want them dropped", scope, stats)
-			}
 		})
+		return
 	}
-	var done string
-	if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'checker_sources_rescored'`).Scan(&done); err != nil {
-		t.Errorf("the pass did not record its completion: %v", err)
+	done := func() bool {
+		var n int
+		if err := conn.QueryRow(ctx, `SELECT count(*) FROM metadata WHERE key = 'checker_sources_rescored'`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n == 1
+	}
+
+	// One page: tenant 1 only. The pass is not over, and must not say it is.
+	if ended, err := pg.BackfillCheckerSources(ctx, s, 1); err != nil || ended {
+		t.Fatalf("first page: ended %v, %v; want more to do", ended, err)
+	}
+	if done() {
+		t.Error("the completion key is written before every tenant was reached")
+	}
+	if mv, _, _ := scored("2"); mv == nil || *mv != 500 {
+		t.Errorf("tenant 2 scored %v after one page of tenant 1", mv)
+	}
+	if ended, err := pg.BackfillCheckerSources(ctx, s, 0); err != nil || !ended {
+		t.Fatalf("rest of the pass: ended %v, %v", ended, err)
+	}
+	assertForced(t, conn, tables...)
+	for _, scope := range []string{"1", "2"} {
+		moveErr, colErr, stats := scored(scope)
+		if moveErr == nil || *moveErr != 200 || colErr == nil || *colErr != 200 {
+			t.Errorf("tenant %s: move %v, analysis column %v; want 200 within XG", scope, moveErr, colErr)
+		}
+		if stats != 0 {
+			t.Errorf("tenant %s: %d match_stats rows survive, want them dropped", scope, stats)
+		}
+	}
+	if !done() {
+		t.Error("the pass ended without recording it")
+	}
+	if after := journal(); after != before {
+		t.Errorf("the rescore journalled %d changes; a derived column dates nothing", after-before)
+	}
+	var floor string
+	if err := conn.QueryRow(ctx, `SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.CheckerScoringReaderVersion {
+		t.Errorf("reader floor = %q, %v; want %q", floor, err, domain.CheckerScoringReaderVersion)
 	}
 }

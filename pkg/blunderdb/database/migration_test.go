@@ -5420,6 +5420,9 @@ func TestMigrate_2_63_0_to_2_64_0_ScoresWithinTheReferenceSource(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if _, err := d.db.Exec(`DELETE FROM metadata WHERE key = 'min_reader_version'`); err != nil {
+		t.Fatal(err)
+	}
 	if err := d.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -5452,5 +5455,26 @@ func TestMigrate_2_63_0_to_2_64_0_ScoresWithinTheReferenceSource(t *testing.T) {
 	}
 	if n, err := sqlite.RescoreCheckerSources(context.Background(), d.db); err != nil || n != 0 {
 		t.Errorf("second run rewrote %d rows, %v", n, err)
+	}
+	// The rescore rewrites a column derived from the blob: it dates no
+	// position. Measured around the pass alone: the open journals the raw
+	// rows above as they get their uuids.
+	if _, err := d.db.Exec(`UPDATE analysis SET best_move_equity_error = 450 WHERE position_id = ?`, mixedID); err != nil {
+		t.Fatal(err)
+	}
+	var journalBefore, journalAfter int
+	if err := d.db.QueryRow(`SELECT COALESCE(MAX(seq), 0) FROM change_log`).Scan(&journalBefore); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := sqlite.RescoreCheckerSources(context.Background(), d.db); err != nil || n != 1 {
+		t.Errorf("rescore of a stale column rewrote %d rows, %v; want 1", n, err)
+	}
+	if err := d.db.QueryRow(`SELECT COALESCE(MAX(seq), 0) FROM change_log`).Scan(&journalAfter); err != nil || journalAfter != journalBefore {
+		t.Errorf("change_log seq %d → %d, %v; a derived column dates nothing", journalBefore, journalAfter, err)
+	}
+	// A 2.58-2.63 binary would score these plays across engines again.
+	var floor string
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.CheckerScoringReaderVersion {
+		t.Errorf("reader floor = %q, %v; want %q", floor, err, domain.CheckerScoringReaderVersion)
 	}
 }

@@ -150,8 +150,8 @@ func floorRaisedByWrite(t *testing.T, s storage.Storage, write func(posID int64,
 	if err != nil || len(a.AllCheckerAnalyses) != 2 {
 		t.Fatalf("stored sources = %+v, %v; want two", a, err)
 	}
-	if got := readerFloor(t, s); got != domain.CheckerSourcesReaderVersion {
-		t.Errorf("floor after the first blob with sources = %q, want %q", got, domain.CheckerSourcesReaderVersion)
+	if got := readerFloor(t, s); got != domain.CheckerScoringReaderVersion {
+		t.Errorf("floor after the first blob with sources = %q, want %q", got, domain.CheckerScoringReaderVersion)
 	}
 }
 
@@ -190,8 +190,8 @@ func CheckCheckerSourcesUnderRLS(t *testing.T, s storage.Storage, a, b string) {
 	if err != nil {
 		t.Fatalf("Metadata.Load(%s): %v", a, err)
 	}
-	if got := m[storage.MinReaderVersionKey]; got != domain.CheckerSourcesReaderVersion {
-		t.Errorf("floor = %q, want %q raised by the restricted role", got, domain.CheckerSourcesReaderVersion)
+	if got := m[storage.MinReaderVersionKey]; got != domain.CheckerScoringReaderVersion {
+		t.Errorf("floor = %q, want %q raised by the restricted role", got, domain.CheckerScoringReaderVersion)
 	}
 }
 

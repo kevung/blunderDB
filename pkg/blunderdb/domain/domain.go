@@ -59,6 +59,14 @@ const (
 	// such blob stays readable by 2.50 to 2.57 (ADR-0113).
 	CheckerSourcesReaderVersion = "2.58.0"
 
+	// CheckerScoringReaderVersion is the floor a database holding per-source
+	// checker evaluations is raised to, by the 2.64.0 step and by every write
+	// of such a blob: a binary of 2.58 to 2.63 reads the blob but would score
+	// its plays across engines from the merged view, and nothing would score
+	// them again (ADR-0124). A library without sources stays readable by
+	// 2.50 on.
+	CheckerScoringReaderVersion = "2.64.0"
+
 	// MatchResultReaderVersion is the floor a database is raised to when it
 	// first stores a match with a known result (final score and winner): a
 	// binary of an older schema would add matches whose result stays unknown

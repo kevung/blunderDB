@@ -114,16 +114,16 @@ func testMatchResultFloorAfterSources(t *testing.T, s storage.Storage) {
 	}
 	mergeSaved(t, s, "", posID, sourceAnalysis("XG", "XG Roller++", 0.30, 0.20, 0.10))
 	mergeSaved(t, s, "", posID, sourceAnalysis("GNUbg", "2-ply", 0.25, 0.28))
-	requireFloor(t, s, "after two sources", domain.CheckerSourcesReaderVersion)
+	requireFloor(t, s, "after two sources", domain.CheckerScoringReaderVersion)
 	m := resultMatch()
 	if _, err := s.Matches().Save(ctx, "", &m); err != nil {
 		t.Fatal(err)
 	}
-	requireFloor(t, s, "after sources then a result", domain.MatchResultReaderVersion)
+	requireFloor(t, s, "after sources then a result", domain.CheckerScoringReaderVersion)
 }
 
 // testMatchResultFloorBeforeSources is testMatchResultFloorAfterSources in
-// the other order: the sources' lower floor leaves the result's in place.
+// the other order: the sources' higher floor (ADR-0124) passes the result's.
 func testMatchResultFloorBeforeSources(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
 	m := resultMatch()
@@ -137,7 +137,7 @@ func testMatchResultFloorBeforeSources(t *testing.T, s storage.Storage) {
 	}
 	mergeSaved(t, s, "", posID, sourceAnalysis("XG", "XG Roller++", 0.30, 0.20, 0.10))
 	mergeSaved(t, s, "", posID, sourceAnalysis("GNUbg", "2-ply", 0.25, 0.28))
-	requireFloor(t, s, "after a result then sources", domain.MatchResultReaderVersion)
+	requireFloor(t, s, "after a result then sources", domain.CheckerScoringReaderVersion)
 }
 
 // CheckMatchResultFloorUnderRLS stores a match with its result as tenant a
