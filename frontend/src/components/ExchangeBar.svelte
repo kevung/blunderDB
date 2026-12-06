@@ -11,6 +11,7 @@
   defaults of the transfer command (transferFamilies.js).
 -->
 <script>
+    import { get } from 'svelte/store';
     import { positionStore, positionsStore, openLibrary } from '../stores/positionStore.js';
     import { databasePathStore } from '../stores/databaseStore.js';
     import { groupIdsStore, activeGroupId, groupName, groupColorIndex, tabGroupsStore } from '../stores/libraryGroupStore.js';
@@ -22,7 +23,7 @@
     import { loadElsewhere } from '../services/elsewhereService.js';
     import { createBaseBeside } from '../services/databaseService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
-    import { transferFamilies } from '../services/transferFamilies.js';
+    import { transferFamilies, rowLeaves } from '../services/transferFamilies.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
     import FamilyDrawer from './FamilyDrawer.svelte';
     import { CountPositions } from '../../wailsjs/go/database/Database.js';
@@ -67,24 +68,29 @@
             .catch((error) => logger.error('counting the base failed:', error));
     });
 
-    /** @type {{ key: string, label: string, default: boolean }[]} */
+    /** @type {import('../services/transferFamilies.js').Family[]} */
     let families = $state([]);
-    let familiesRead = false;
     $effect(() => {
         const translate = $t;
         transferFamilies(translate)
             .then((list) => {
+                // A family off by default starts left behind, once: null is a choice never made.
+                if (get(exchangeWithoutStore) === null) exchangeWithoutStore.set(list.filter((f) => !f.default).map((f) => f.key));
                 families = list;
-                // A family off by default starts left behind, the first time only.
-                if (!familiesRead) exchangeWithoutStore.update((w) => (w.length > 0 ? w : list.filter((f) => !f.default).map((f) => f.key)));
-                familiesRead = true;
             })
             .catch((error) => logger.error('listing the transfer families failed:', error));
     });
-    let without = $derived($exchangeWithoutStore);
 
     let what = $derived($exchangeWhatStore);
-    let sendable = $derived(what === 'position' ? !!positionId : what === 'list' ? listLength > 0 : what === 'lot' ? lotLength > 0 : libraryCount > 0);
+    // A position or a list carries only the families that travel with positions named alone.
+    let inert = $derived(what === 'position' || what === 'list' ? families.filter((f) => !f.withPositions).map((f) => f.key) : []);
+    // What the copy leaves behind, of what the choice can carry.
+    let without = $derived(($exchangeWithoutStore ?? []).filter((k) => !inert.includes(k)));
+    /** @param {import('../services/transferFamilies.js').Family[]} list @param {string[]} w */
+    const leavesUnder = (list, w) => (/** @type {{ kind: string }} */ item) => rowLeaves(item.kind, list, w);
+    let leaves = $derived(leavesUnder(families, without));
+    let lotLeaving = $derived($transferBasketStore.filter(leaves).length);
+    let sendable = $derived(what === 'position' ? !!positionId : what === 'list' ? listLength > 0 : what === 'lot' ? lotLeaving > 0 : libraryCount > 0);
 
     /** @type {import('../../wailsjs/go/models').gui.TransferPlan | null} */
     let plan = $state(null);
@@ -122,7 +128,7 @@
     async function copy() {
         copying = true;
         try {
-            await copyExchange(what, dst, without);
+            await copyExchange(what, dst, without, leaves);
         } finally {
             copying = false;
         }
@@ -191,8 +197,8 @@
                 </span>
             {/each}
         </div>
-        {#if families.length > 0}
-            <FamilyDrawer {families} bind:without={$exchangeWithoutStore} testid="exchange-families" />
+        {#if families.length > 0 && $exchangeWithoutStore}
+            <FamilyDrawer {families} {inert} bind:without={$exchangeWithoutStore} testid="exchange-families" />
         {/if}
     </div>
     <div class="row">

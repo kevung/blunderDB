@@ -8,6 +8,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -392,18 +393,38 @@ func TestCLI_ExportListScope(t *testing.T) {
 	}
 }
 
-// The desktop's family chooser and the transfer command name the same
-// families with the same defaults: each family is a flag of the command.
+// The desktop's family chooser and the transfer command leave a family
+// behind the same way: --<key>=false reads as WithoutFamilies of that key.
+// The other way round, every switch of the command is a family, but those
+// listed here: provenance is a filter on what every family carries, not a
+// family of rows.
 func TestTransferFamilies_AreTheTransferFlags(t *testing.T) {
-	fs := flag.NewFlagSet("transfer", flag.ContinueOnError)
-	selectionFlags(fs, "the transfer")
+	notFamilies := map[string]bool{"provenance": true}
+	families := map[string]bool{}
 	for _, f := range database.TransferFamilies() {
-		fl := fs.Lookup(f.Key)
-		if fl == nil {
-			t.Fatalf("family %q is no flag of transfer", f.Key)
+		families[f.Key] = true
+		fs := flag.NewFlagSet("transfer", flag.ContinueOnError)
+		sel := selectionFlags(fs, "the transfer")
+		if err := fs.Parse([]string{"--" + f.Key + "=false"}); err != nil {
+			t.Fatalf("family %q: %v", f.Key, err)
 		}
-		if fl.DefValue != strconv.FormatBool(f.Default) {
-			t.Errorf("family %q defaults to %v, the flag to %s", f.Key, f.Default, fl.DefValue)
+		got, err := sel.options()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := database.WithoutFamilies(database.WholeLibraryTransfer(), []string{f.Key})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("--%s=false reads\n %+v\nthe chooser\n %+v", f.Key, got, want)
 		}
 	}
+	fs := flag.NewFlagSet("transfer", flag.ContinueOnError)
+	selectionFlags(fs, "the transfer")
+	fs.VisitAll(func(fl *flag.Flag) {
+		if b, ok := fl.Value.(interface{ IsBoolFlag() bool }); ok && b.IsBoolFlag() && !families[fl.Name] && !notFamilies[fl.Name] {
+			t.Errorf("switch --%s is no transfer family", fl.Name)
+		}
+	})
 }

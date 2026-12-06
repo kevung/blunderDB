@@ -3,7 +3,7 @@
     import { untrack } from 'svelte';
     import FamilyDrawer from '../../components/FamilyDrawer.svelte';
 
-    /** @type {{ families: { key: string, label: string, default: boolean }[], without: string[] }} */
+    /** @type {{ families: import('../../services/transferFamilies.js').Family[], without: string[] }} */
     let { families, without: initial } = $props();
     let without = $state(untrack(() => [...initial]));
 </script>

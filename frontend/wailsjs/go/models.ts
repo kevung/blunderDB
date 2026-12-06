@@ -1686,6 +1686,9 @@ export namespace database {
 	export class TransferFamily {
 	    key: string;
 	    default: boolean;
+	    carriedBy: string[];
+	    withPositions: boolean;
+	    rows: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new TransferFamily(source);
@@ -1695,6 +1698,9 @@ export namespace database {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.key = source["key"];
 	        this.default = source["default"];
+	        this.carriedBy = source["carriedBy"];
+	        this.withPositions = source["withPositions"];
+	        this.rows = source["rows"];
 	    }
 	}
 	export class VacuumResult {

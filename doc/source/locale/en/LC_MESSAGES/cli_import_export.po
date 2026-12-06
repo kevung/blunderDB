@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:31+0100\n"
+"POT-Creation-Date: 2026-12-06 09:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -36,8 +36,8 @@ msgstr "Create a new database file with optional metadata."
 #: ../../source/cli_import_export.rst:15 ../../source/cli_import_export.rst:42
 #: ../../source/cli_import_export.rst:410
 #: ../../source/cli_import_export.rst:544
-#: ../../source/cli_import_export.rst:620
-#: ../../source/cli_import_export.rst:646
+#: ../../source/cli_import_export.rst:623
+#: ../../source/cli_import_export.rst:649
 msgid "**Options:**"
 msgstr "**Options:**"
 
@@ -947,7 +947,7 @@ msgstr ""
 "match does. ``--type matches`` also carries each match's draft."
 
 #: ../../source/cli_import_export.rst:494
-#: ../../source/cli_import_export.rst:584
+#: ../../source/cli_import_export.rst:587
 msgid "**Exemples:**"
 msgstr "**Examples:**"
 
@@ -1023,14 +1023,21 @@ msgid ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
 "``--tournaments``, ``--decks``, ``--lessons`` — Comme pour ``export`` : "
-"une option à ``false`` retire sa famille (défaut : oui pour toutes)."
+"une option à ``false`` retire sa famille (défaut : oui pour toutes). Une "
+"famille qui part emporte ce qu'elle contient, quoi qu'en dise l'option de"
+" cette famille : un tournoi ses matchs (``--matches=false`` demande aussi"
+" ``--tournaments=false``), une leçon les collections que montrent ses "
+"étapes."
 msgstr ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
 "``--tournaments``, ``--decks``, ``--lessons`` — As for ``export``: an "
-"option set to ``false`` removes its family (default: yes for all)."
+"option set to ``false`` removes its family (default: yes for all). An "
+"outgoing family carries what it holds, whatever that family's option "
+"says: a tournament its matches (``--matches=false`` also requires "
+"``--tournaments=false``), a lesson the collections its steps show."
 
-#: ../../source/cli_import_export.rst:557
+#: ../../source/cli_import_export.rst:560
 msgid ""
 "``--collection-ids``, ``--match-ids``, ``--tournament-ids``, ``--deck-"
 "ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint sa "
@@ -1042,7 +1049,7 @@ msgstr ""
 "family to those items and includes it. An ID that the source does not "
 "contain is an error, and nothing is copied."
 
-#: ../../source/cli_import_export.rst:561
+#: ../../source/cli_import_export.rst:564
 msgid ""
 "``--position-ids``, ``--search`` — Une liste d'IDs de positions de la "
 "source, ou une requête de recherche, restreint la copie à ces positions "
@@ -1056,7 +1063,7 @@ msgstr ""
 "are named. An ID absent from the source, a query that finds nothing or "
 "both options together is an error."
 
-#: ../../source/cli_import_export.rst:566
+#: ../../source/cli_import_export.rst:569
 msgid ""
 "``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la "
 "source et ce que la destination en a pris)."
@@ -1064,7 +1071,7 @@ msgstr ""
 "``--format`` — ``text`` (default) or ``json`` (what was read from the "
 "source and what the destination took from it)."
 
-#: ../../source/cli_import_export.rst:569
+#: ../../source/cli_import_export.rst:572
 msgid ""
 "**Quelles positions partent.** Sans liste d'IDs, toutes les positions de "
 "la source partent, rangées ou non. Dès qu'une liste d'IDs est donnée, "
@@ -1086,7 +1093,7 @@ msgstr ""
 "tournament; with ``--tournaments=false``, it arrives without a "
 "tournament."
 
-#: ../../source/cli_import_export.rst:578
+#: ../../source/cli_import_export.rst:581
 msgid ""
 "Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal "
 "d'import, ni métadonnée de la source ; la destination garde les siennes, "
@@ -1100,7 +1107,7 @@ msgstr ""
 "history of Anki decks are not copied: a deck arrives without history, and"
 " a deck of the same name already present keeps its own."
 
-#: ../../source/cli_import_export.rst:602
+#: ../../source/cli_import_export.rst:605
 msgid ""
 "Le serveur offre le même transfert entre deux tenants, tiré par le tenant"
 " qui reçoit (voir :ref:`mode_headless_transfert`)."
@@ -1108,11 +1115,11 @@ msgstr ""
 "The server offers the same transfer between two tenants, pulled by the "
 "receiving tenant (see :ref:`mode_headless_transfert`)."
 
-#: ../../source/cli_import_export.rst:606
+#: ../../source/cli_import_export.rst:609
 msgid "identity — Identité d'émetteur"
 msgstr "identity — Issuer identity"
 
-#: ../../source/cli_import_export.rst:608
+#: ../../source/cli_import_export.rst:611
 msgid ""
 "Affiche ou déplace votre **identité d'émetteur** : la clé Ed25519 qui "
 "signe chaque filigrane. Elle est créée d'elle-même au premier filigrane "
@@ -1125,19 +1132,19 @@ msgstr ""
 "applied; there is nothing to configure. It belongs to a person, not to a "
 "database: everything you mark carries a single public fingerprint."
 
-#: ../../source/cli_import_export.rst:622
+#: ../../source/cli_import_export.rst:625
 msgid "``--name`` — Change le nom affiché de l'identité."
 msgstr "``--name`` — Changes the identity's display name."
 
-#: ../../source/cli_import_export.rst:623
+#: ../../source/cli_import_export.rst:626
 msgid "``--export`` — Exporte l'identité vers un fichier ``.bdbid``."
 msgstr "``--export`` — Exports the identity to a ``.bdbid`` file."
 
-#: ../../source/cli_import_export.rst:624
+#: ../../source/cli_import_export.rst:627
 msgid "``--import`` — Importe une identité depuis un fichier ``.bdbid``."
 msgstr "``--import`` — Imports an identity from a ``.bdbid`` file."
 
-#: ../../source/cli_import_export.rst:625
+#: ../../source/cli_import_export.rst:628
 msgid ""
 "``--passphrase`` — Phrase de passe optionnelle protégeant le fichier "
 "exporté/importé (l'identité locale, elle, est volontairement non "
@@ -1146,7 +1153,7 @@ msgstr ""
 "``--passphrase`` — Optional passphrase protecting the exported/imported "
 "file (the local identity itself is deliberately left unprotected)."
 
-#: ../../source/cli_import_export.rst:627
+#: ../../source/cli_import_export.rst:630
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (nom, "
 "empreinte, chemin de stockage)."
@@ -1154,7 +1161,7 @@ msgstr ""
 "``--format`` — Output format: ``text`` (default) or ``json`` (name, "
 "fingerprint, storage path)."
 
-#: ../../source/cli_import_export.rst:630
+#: ../../source/cli_import_export.rst:633
 msgid ""
 "Le fichier exporté permet à quiconque le détient de signer en votre nom —"
 " ne le partagez pas. Renommer ne change qu'un libellé : les fichiers déjà"
@@ -1165,11 +1172,11 @@ msgstr ""
 " it. Renaming changes a label and nothing else: files already marked keep"
 " the name they were sealed under, and still verify."
 
-#: ../../source/cli_import_export.rst:636
+#: ../../source/cli_import_export.rst:639
 msgid "open — Ouvrir un fichier protégé"
 msgstr "open — Opening a protected file"
 
-#: ../../source/cli_import_export.rst:638
+#: ../../source/cli_import_export.rst:641
 msgid ""
 "Transforme un fichier protégé par mot de passe (``.dbx``) en base "
 "ordinaire. Le mot de passe est demandé une seule fois ; ensuite, c'est un"
@@ -1178,15 +1185,15 @@ msgstr ""
 "Turns a password-protected file (``.dbx``) into an ordinary database. The"
 " password is asked once; after that it is a normal file."
 
-#: ../../source/cli_import_export.rst:648
+#: ../../source/cli_import_export.rst:651
 msgid "``--db`` — Fichier ``.dbx`` à ouvrir (obligatoire)."
 msgstr "``--db`` — The ``.dbx`` file to open (required)."
 
-#: ../../source/cli_import_export.rst:649
+#: ../../source/cli_import_export.rst:652
 msgid "``--password`` — Mot de passe du conteneur (obligatoire)."
 msgstr "``--password`` — The container's password (required)."
 
-#: ../../source/cli_import_export.rst:650
+#: ../../source/cli_import_export.rst:653
 msgid ""
 "``--file`` — Chemin de sortie pour la base ordinaire (défaut: même nom, "
 "extension ``.db``)."
@@ -1194,7 +1201,7 @@ msgstr ""
 "``--file`` — Output path for the ordinary database (default: same name, "
 "``.db`` extension)."
 
-#: ../../source/cli_import_export.rst:653
+#: ../../source/cli_import_export.rst:656
 msgid ""
 "Ce que le mot de passe protège : le *transport* du fichier — la copie "
 "égarée dans un dossier de téléchargements, la pièce jointe envoyée par "

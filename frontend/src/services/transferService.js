@@ -61,8 +61,9 @@ export function transferToGroup(dst, items, without = []) {
  * may name the whole library of its group.
  * @param {number} dst
  * @param {TransferBatch[]} batches
+ * @param {{ say?: boolean }} [options] say: the status bar tells the account whichever base was written
  */
-export async function transferBatches(dst, batches) {
+export async function transferBatches(dst, batches, { say = false } = {}) {
     if (isLocked(dst)) {
         setStatusBarMessage(tMsg('transfer.locked'));
         return false;
@@ -85,7 +86,8 @@ export async function transferBatches(dst, batches) {
         libraryWritten(dst);
         return false;
     }
-    const { ok } = transferDone(dst, summary);
+    const { ok, message } = transferDone(dst, summary);
+    if (say) setStatusBarMessage(message);
     keepReceipt(dst, ok, summary);
     return ok;
 }
@@ -260,16 +262,23 @@ export function liveBasketItems() {
 }
 
 /**
- * Pours the whole basket into group dst at once. What it copied leaves the basket; on a
- * refusal or a failure the basket stays as it was, to pour again.
+ * Pours the basket into group dst at once. What it copied leaves the basket: a row whose family
+ * is left behind (leaves says so) stays, as everything does on a refusal or a failure, to pour
+ * again.
  * @param {number} dst
  * @param {string[]} [without] the families left behind
+ * @param {(item: TransferItem) => boolean} [leaves] whether a row leaves under without
  */
-export async function pourBasket(dst, without = []) {
-    const items = liveBasketItems();
-    if (items.length !== get(transferBasketStore).length) transferBasketStore.set(items);
-    if (items.length === 0) {
+export async function pourBasket(dst, without = [], leaves = () => true) {
+    const live = liveBasketItems();
+    if (live.length !== get(transferBasketStore).length) transferBasketStore.set(live);
+    if (live.length === 0) {
         setStatusBarMessage(tMsg('transfer.basketEmpty'));
+        return false;
+    }
+    const items = live.filter(leaves);
+    if (items.length === 0) {
+        setStatusBarMessage(tMsg('transfer.nothing'));
         return false;
     }
     const ok = await transferToGroup(dst, items, without);

@@ -553,7 +553,10 @@ aucun doublon.
 * ``--analysis``, ``--comments``, ``--played-moves``, ``--matches``,
   ``--transcriptions``, ``--aliases``, ``--collections``, ``--tournaments``,
   ``--decks``, ``--lessons`` — Comme pour ``export`` : une option à ``false``
-  retire sa famille (défaut : oui pour toutes).
+  retire sa famille (défaut : oui pour toutes). Une famille qui part emporte
+  ce qu'elle contient, quoi qu'en dise l'option de cette famille : un tournoi
+  ses matchs (``--matches=false`` demande aussi ``--tournaments=false``), une
+  leçon les collections que montrent ses étapes.
 * ``--collection-ids``, ``--match-ids``, ``--tournament-ids``,
   ``--deck-ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint
   sa famille à ces éléments et l'inclut. Un ID que la source ne contient pas

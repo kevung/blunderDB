@@ -67,14 +67,18 @@ export async function planExchange(what, dst, without = []) {
 
 /**
  * Copies what into the base of group dst, leaving the families of without behind. The position
- * alone, with every family, goes as the panel's own copy does; the lot leaves the lot once copied.
+ * alone, with every family it carries, goes as the panel's own copy does, with its receipt; one of
+ * them left behind, it goes through the transfer and the status bar tells the account. Of the lot,
+ * the rows that leave (leaves) leave the lot once copied.
  * @param {ExchangeWhat} what
  * @param {number} dst
- * @param {string[]} [without]
+ * @param {string[]} [without] the families left behind, those the choice can carry only
+ * @param {(item: import('./transferService.js').TransferItem) => boolean} [leaves]
  */
-export async function copyExchange(what, dst, without = []) {
-    if (what === 'lot') return pourBasket(dst, without);
-    if (what === 'position' && without.length === 0) {
+export async function copyExchange(what, dst, without = [], leaves = () => true) {
+    if (what === 'lot') return pourBasket(dst, without, leaves);
+    if (what === 'position' && without.length > 0) return transferBatches(dst, await exchangeBatches(what, without), { say: true });
+    if (what === 'position') {
         const id = get(positionStore)?.id;
         if (!id) return false;
         return copyPositionToPane(dst, { group: get(activeGroupId), kind: 'position', id, label: `#${id}` });

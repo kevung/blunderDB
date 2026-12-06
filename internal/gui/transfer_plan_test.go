@@ -133,3 +133,35 @@ func TestTransferToGroup_LeavesTheFamiliesBehind(t *testing.T) {
 		t.Fatalf("B holds %+v, want %d positions and no match", got, before.positions)
 	}
 }
+
+// A tournament carries its matches even with the matches family left behind
+// (TransferFamily.CarriedBy): the export plan announces them and the copy
+// brings them, for a lot naming the tournament as for the whole base.
+func TestTransferToGroup_ATournamentCarriesTheMatchesLeftBehind(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		batch func(tid int64) TransferBatch
+	}{
+		{"lot", func(tid int64) TransferBatch { return TransferBatch{Group: 1, TournamentIDs: []int64{tid}} }},
+		{"whole", func(int64) TransferBatch { return TransferBatch{Group: 1, Whole: true} }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a, _ := twoGroups(t)
+			tid, matches := tournamentInA(t, a)
+			b := tc.batch(tid)
+			b.Without = []string{"matches"}
+			opts, err := b.options()
+			if err != nil {
+				t.Fatal(err)
+			}
+			plan, err := libraryOf(t, a, 1).PlanExport(opts)
+			if err != nil || plan.Matches != len(matches) {
+				t.Fatalf("plan: %d matches, %v; want %d", plan.Matches, err, len(matches))
+			}
+			sum, err := a.TransferToGroup(2, []TransferBatch{b})
+			if err != nil || len(sum.Errors) != 0 || sum.Matches != plan.Matches {
+				t.Fatalf("copy: %+v, %v; the plan said %d matches", sum, err, plan.Matches)
+			}
+		})
+	}
+}
