@@ -871,3 +871,30 @@ func TestDirectionGestures_PreviewAndWithdrawResult(t *testing.T) {
 		t.Errorf("second withdrawal: %d; want 422, body %.200s", r.status, r.body)
 	}
 }
+
+// TestDirectionGestures_NoServerPath: a gesture answers the Direction like a read does, without
+// the server's output folder — the preview of a correction included.
+func TestDirectionGestures_NoServerPath(t *testing.T) {
+	ts, srv := gestureServer(t)
+	f := seedDirection(t, srv.opts.Storage, "1", "Open de Lyon")
+	if err := f.svc.SetDirectionOutputDir(f.ctx, f.tournamentID, "/srv/secret-dir"); err != nil {
+		t.Fatal(err)
+	}
+	m := f.running(t)[0]
+	flip := f.body(`"matchId":"` + string(m.ID) + `","winner":"` + string(m.B) + `"`)
+	for _, c := range []struct{ path, body string }{
+		{"/v1/directions.enterResult", f.resultBody(m)},
+		{"/v1/directions.previewCorrection", flip},
+		{"/v1/directions.correctResult", flip},
+		{"/v1/directions.withdrawResult", f.body(`"matchId":"` + string(m.ID) + `"`)},
+		{"/v1/directions.addNote", f.body(`"text":"pause"`)},
+	} {
+		r := send(t, ts, "1", c.path, c.body, f.versionOf(t, ts), "")
+		if r.status != http.StatusOK {
+			t.Fatalf("%s: status %d, body %.200s", c.path, r.status, r.body)
+		}
+		if strings.Contains(string(r.body), "/srv/secret") {
+			t.Errorf("%s shows a server path: %.300s", c.path, r.body)
+		}
+	}
+}

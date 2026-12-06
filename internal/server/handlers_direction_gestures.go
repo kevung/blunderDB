@@ -446,9 +446,10 @@ func (s *Server) directionGestureRoutes() []route {
 		{http.MethodPost, "/v1/directions.correctResult", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionResultReq) (*service.DirectionView, error) {
 			return bare(svc(scope).CorrectResult(ctx, req.TournamentID, req.MatchID, req.Winner, req.ScoreA, req.ScoreB, req.Note))
 		}))},
-		// Writes nothing, so it needs no idempotency key; it still states the version it previews.
+		// Writes nothing, so it needs no idempotency key; its If-Match still names the version
+		// the correction is previewed on, and a stale one is refused.
 		{http.MethodPost, "/v1/directions.previewCorrection", rpcGesture(s, func(ctx context.Context, scope string, req directionResultReq) (*service.DirectionView, error) {
-			return svc(scope).PreviewCorrection(ctx, req.TournamentID, req.MatchID, req.Winner, req.ScoreA, req.ScoreB, req.Note)
+			return bare(svc(scope).PreviewCorrection(ctx, req.TournamentID, req.MatchID, req.Winner, req.ScoreA, req.ScoreB, req.Note))
 		})},
 		{http.MethodPost, "/v1/directions.withdrawResult", s.withIdempotency(rpcGesture(s, func(ctx context.Context, scope string, req directionMatchReq) (*service.DirectionView, error) {
 			return bare(svc(scope).WithdrawResult(ctx, req.TournamentID, req.MatchID))

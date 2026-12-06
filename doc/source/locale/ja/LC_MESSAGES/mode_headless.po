@@ -1699,9 +1699,7 @@ msgid ""
 "joueurs, une ronde suisse ultérieure, une phase ultérieure. On annule "
 "d'abord ces matchs, ou on corrige le résultat ;"
 msgstr ""
-"入力済みの結果の取り消し：``directions.previewCorrection``（``directions.correctResult``"
-" "
-"と同じ本文）は、何も書き込まずに、修正後のビューを修復の提案も含めて返します。``directions.withdrawResult``（``matchId``）は結果を取り消し、マッチは再び進行中になります。その後に開始されたマッチがこの結果を参照した可能性がある場合、すなわち両プレイヤーのいずれかの後続マッチ、後続のスイスラウンド、後続のフェーズがある場合、取り消しは拒否されます。まずそれらのマッチをキャンセルするか、結果を修正します。"
+"入力済みの結果の取り消し：``directions.previewCorrection`` (``directions.correctResult`` と同じ本文) は、何も書き込まずに、修正後のビューを修復の提案も含めて返します。``directions.withdrawResult`` (``matchId``) は結果を取り消し、マッチは再び進行中になります。その後に開始されたマッチがこの結果を参照した可能性がある場合、すなわち両プレイヤーのいずれかの後続マッチ、後続のスイスラウンド、後続のフェーズがある場合、取り消しは拒否されます。まずそれらのマッチをキャンセルするか、結果を修正します。"
 
 #: ../../source/mode_headless.rst:796
 msgid ""
