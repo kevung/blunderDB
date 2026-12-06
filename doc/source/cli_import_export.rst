@@ -443,6 +443,16 @@ Exporte le contenu de la base vers des fichiers.
   (séparés par des virgules, vide = tous).
 * ``--lesson-ids`` — IDs de leçons à exporter (séparés par des virgules,
   vide = toutes).
+* ``--position-ids`` — IDs de positions à exporter (séparés par des
+  virgules) : l'export ne prend que ces positions, avec leurs analyses et leurs
+  commentaires. Un ID absent de la base est une erreur. Une famille (matchs
+  compris), la bibliothèque de filtres (sauf ``--filters`` écrit) et l'historique
+  Anki ne partent alors que s'ils sont demandés.
+* ``--search`` — Requête de recherche (voir ``search --query-help``) : l'export
+  ne prend que les positions qu'elle trouve, comme ``--position-ids``. Pas
+  avec ``--position-ids``, ni avec ``--incremental`` ; une requête qui ne
+  trouve rien est refusée. Ces deux options ne valent que pour
+  ``--type database``.
 
 * ``--password`` — Enveloppe le résultat dans un conteneur chiffré (``.dbx``).
 * ``--watermark`` — Écrit une déclaration d'origine **signée** dans le fichier
@@ -548,6 +558,11 @@ aucun doublon.
   ``--deck-ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint
   sa famille à ces éléments et l'inclut. Un ID que la source ne contient pas
   est une erreur, et rien n'est copié.
+* ``--position-ids``, ``--search`` — Une liste d'IDs de positions de la
+  source, ou une requête de recherche, restreint la copie à ces positions
+  (comme pour ``export``) : une famille, matchs compris, ne part alors que si
+  ses propres IDs sont nommés. Un ID absent de la source, une requête qui ne
+  trouve rien ou les deux options ensemble sont une erreur.
 * ``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la
   source et ce que la destination en a pris).
 
@@ -576,6 +591,9 @@ historique, et un paquet du même nom déjà présent garde le sien.
    # Deux collections et leurs positions, rien d'autre
    ./blunderdb transfer --from club.db --to perso.db --collection-ids 3,7 \
        --matches=false --tournaments=false --lessons=false --decks=false
+
+   # Les positions que trouve une recherche, et rien d'autre
+   ./blunderdb transfer --from club.db --to perso.db --search "nc"
 
    # Un match, ses positions et son tournoi, en retour
    ./blunderdb transfer --from perso.db --to club.db --match-ids 12 \

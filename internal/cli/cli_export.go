@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -78,6 +79,10 @@ func (cli *CLI) runExport(args []string) error {
 		fmt.Fprintln(cli.stdout(), "  # Export with specific tournaments")
 		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --tournament-ids=1,2")
 		fmt.Fprintln(cli.stdout())
+		fmt.Fprintln(cli.stdout(), "  # Export some positions, or those a search finds, with their analyses")
+		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --position-ids=4,9,12")
+		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file export.db --search \"nc\"")
+		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "  # Mark the exported file with its origin, and protect it with a password")
 		fmt.Fprintln(cli.stdout(), "  blunderdb export --db database.db --type database --file cours.db \\")
 		fmt.Fprintln(cli.stdout(), "      --watermark \"Cours de Jean Dupont - 12 mars 2026\" --password secret")
@@ -145,6 +150,12 @@ func (cli *CLI) runExport(args []string) error {
 		return err
 	}
 	matchIDs := opts.MatchIDs
+	if t := strings.ToLower(*exportType); (len(opts.PositionIDs) > 0 || opts.Search != "") && t != "database" {
+		return fmt.Errorf("--position-ids and --search scope a database export: use --type database, not %q", t)
+	}
+	if (len(opts.PositionIDs) > 0 || opts.Search != "") && *incremental {
+		return fmt.Errorf("--incremental sends what entered the library: it does not combine with --position-ids or --search")
+	}
 	if t := strings.ToLower(*exportType); opts.OmitProvenance && (t == "matches" || t == "mat") {
 		return fmt.Errorf("--provenance=false cannot export --type %s: a match is the provenance; export --type database to send positions without it", t)
 	}
@@ -161,6 +172,10 @@ func (cli *CLI) runExport(args []string) error {
 	case "database":
 		opts.ExportPath = *outputFile
 		opts.IncludeFilterLibrary = *includeFilterLibrary
+		if (len(opts.PositionIDs) > 0 || opts.Search != "") && !sel.given("filters") {
+			// A list scope is a pick: the filter library goes only when asked for.
+			opts.IncludeFilterLibrary = false
+		}
 		opts.Incremental = *incremental
 		opts.SyncCursor = *syncCursor
 		if plan.counts {
@@ -570,6 +585,7 @@ type exportSelection struct {
 	analysis, comments, playedMoves, matches, transcriptions, aliases *bool
 	collections, tournaments, decks, lessons, ankiHistory, provenance *bool
 	collectionIDs, matchIDs, deckIDs, lessonIDs, tournamentIDs        *string
+	positionIDs, search                                               *string
 	// given reports whether a flag was written on the command line.
 	given func(name string) bool
 }
@@ -577,28 +593,31 @@ type exportSelection struct {
 // selectionFlags declares the selection flags on fs; what names the command's action in
 // the help ("database export", "transfer").
 func selectionFlags(fs *flag.FlagSet, what string) exportSelection {
+	def := database.WholeLibraryTransfer()
 	return exportSelection{
 		given: func(name string) bool {
 			given := false
 			fs.Visit(func(f *flag.Flag) { given = given || f.Name == name })
 			return given
 		},
-		analysis:       fs.Bool("analysis", true, "Include analysis in "+what+" (default: true)"),
-		comments:       fs.Bool("comments", true, "Include comments in "+what+" (default: true)"),
-		playedMoves:    fs.Bool("played-moves", true, "Include played moves in analysis (default: true)"),
-		matches:        fs.Bool("matches", true, "Include matches in "+what+" (default: true)"),
-		transcriptions: fs.Bool("transcriptions", true, "Include the transcription drafts of the selected matches in "+what+" (default: true)"),
-		aliases:        fs.Bool("aliases", true, "Include the player and event aliases the selected matches write in "+what+" (default: true)"),
-		collections:    fs.Bool("collections", true, "Include collections in "+what+" (default: true)"),
-		tournaments:    fs.Bool("tournaments", true, "Include tournaments in "+what+" (default: true)"),
-		decks:          fs.Bool("decks", true, "Include Anki decks in "+what+" (default: true)"),
-		lessons:        fs.Bool("lessons", true, "Include lessons, with the collections and positions their steps show, in "+what+" (default: true)"),
+		analysis:       fs.Bool("analysis", def.IncludeAnalysis, "Include analysis in "+what+" (default: true)"),
+		comments:       fs.Bool("comments", def.IncludeComments, "Include comments in "+what+" (default: true)"),
+		playedMoves:    fs.Bool("played-moves", def.IncludePlayedMoves, "Include played moves in analysis (default: true)"),
+		matches:        fs.Bool("matches", def.IncludeMatches, "Include matches in "+what+" (default: true)"),
+		transcriptions: fs.Bool("transcriptions", def.IncludeTranscriptions, "Include the transcription drafts of the selected matches in "+what+" (default: true)"),
+		aliases:        fs.Bool("aliases", def.IncludeAliases, "Include the player and event aliases the selected matches write in "+what+" (default: true)"),
+		collections:    fs.Bool("collections", def.IncludeCollections, "Include collections in "+what+" (default: true)"),
+		tournaments:    fs.Bool("tournaments", def.IncludeTournaments, "Include tournaments in "+what+" (default: true)"),
+		decks:          fs.Bool("decks", def.IncludeAnkiDecks, "Include Anki decks in "+what+" (default: true)"),
+		lessons:        fs.Bool("lessons", def.IncludeLessons, "Include lessons, with the collections and positions their steps show, in "+what+" (default: true)"),
 		provenance:     fs.Bool("provenance", true, "Include what names the match a position was played in: the analyses' players, played moves and cube actions; false also leaves out matches, tournaments, transcriptions and aliases, sends a stored query only as the parser rewrites it (a living collection whose query reads the match, a free text, the played move, a ranking on a stored position (like<n>), an unsent comment or a tag no sent comment bears leaves frozen, such a saved filter stays), sends the comments only with --comments, and leaves the names and descriptions of collections as they are (default: true)"),
 		collectionIDs:  fs.String("collection-ids", "", "Comma-separated list of collection IDs to take (empty = all)"),
 		matchIDs:       fs.String("match-ids", "", "Comma-separated list of match IDs to take (empty = all)"),
 		deckIDs:        fs.String("deck-ids", "", "Comma-separated list of Anki deck IDs to take (empty = all)"),
 		lessonIDs:      fs.String("lesson-ids", "", "Comma-separated list of lesson IDs to take (empty = all)"),
 		tournamentIDs:  fs.String("tournament-ids", "", "Comma-separated list of tournament IDs to take (empty = all)"),
+		positionIDs:    fs.String("position-ids", "", "Comma-separated list of position IDs: take these positions only (a list scope). A family (matches included) then goes only if its own ids are named"),
+		search:         fs.String("search", "", "Search query (see search --query-help): take the positions it finds only, as --position-ids does. Not with --position-ids"),
 	}
 }
 
@@ -623,7 +642,20 @@ func (s exportSelection) options() (ExportOptions, error) {
 		ids[i] = parsed
 	}
 	collectionIDs, lessonIDs, deckIDs, matchIDs, tournamentIDs := ids[0], ids[1], ids[2], ids[3], ids[4]
+	var positionIDs []int64
+	if *s.positionIDs != "" {
+		parsed, err := parseIDList(*s.positionIDs)
+		if err != nil {
+			return ExportOptions{}, fmt.Errorf("invalid position-ids: %w", err)
+		}
+		positionIDs = parsed
+	}
+	if len(positionIDs) > 0 && *s.search != "" {
+		return ExportOptions{}, fmt.Errorf("--position-ids and --search name the same scope: give one")
+	}
 	return ExportOptions{
+		PositionIDs:     positionIDs,
+		Search:          *s.search,
 		WholeLibrary:    true,
 		IncludeAnalysis: *s.analysis,
 		// A comment is free text that may name the match: without provenance it

@@ -125,6 +125,7 @@ func routeFromLit(lit *ast.CompositeLit, types map[string]typeInfo) (Route, bool
 	r.Kind, r.ReqType, r.RespType, r.ItemType, r.IdempotencyKeySupported = classifyHandler(lit.Elts[2], types)
 	r.Conditional = isConditional(lit.Elts[2])
 	r.Gesture = isGesture(lit.Elts[2])
+	r.Preview = isPreview(lit.Elts[2])
 	// rpcGesture checks If-Match itself, as withIfMatch does around a handler.
 	r.IfMatchRequired = requiresIfMatch(lit.Elts[2]) || r.Gesture
 	return r, true, nil
@@ -196,7 +197,7 @@ var customRequestTypes = map[string]string{
 // package-level function used directly as a route's third element, however
 // unlikely) falls back to kindCustom rather than guessing.
 func classifyRPCCall(name string, call *ast.CallExpr, types map[string]typeInfo) (kind, req, resp, item string) {
-	if (name == "rpcRead" || name == "rpcGesture") && len(call.Args) == 2 {
+	if (name == "rpcRead" || name == "rpcGesture" || name == "rpcPreview") && len(call.Args) == 2 {
 		// rpcRead(version, func ...), rpcGesture(s, func ...): rpc's shape behind a
 		// first argument that is not the handler.
 		if fn, ok := call.Args[1].(*ast.FuncLit); ok {
@@ -423,9 +424,25 @@ func isGesture(e ast.Expr) bool {
 	}
 	switch fn := call.Fun.(type) {
 	case *ast.Ident:
-		return fn.Name == "rpcGesture"
+		return fn.Name == "rpcGesture" || fn.Name == "rpcPreview"
 	case *ast.SelectorExpr:
 		return fn.Sel.Name == "withIdempotency" && len(call.Args) == 1 && isGesture(call.Args[0])
+	}
+	return false
+}
+
+// isPreview reports whether a gesture is built with rpcPreview: it writes nothing, so it hands
+// back no version and no page warning.
+func isPreview(e ast.Expr) bool {
+	call, ok := e.(*ast.CallExpr)
+	if !ok {
+		return false
+	}
+	switch fn := call.Fun.(type) {
+	case *ast.Ident:
+		return fn.Name == "rpcPreview"
+	case *ast.SelectorExpr:
+		return fn.Sel.Name == "withIdempotency" && len(call.Args) == 1 && isPreview(call.Args[0])
 	}
 	return false
 }

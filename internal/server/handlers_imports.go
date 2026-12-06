@@ -364,6 +364,16 @@ func (r *exportSQLiteReq) UnmarshalJSON(b []byte) error {
 	if _, asked := keys["includeComments"]; opts.OmitProvenance && !asked {
 		opts.IncludeComments = false
 	}
+	// A list scope is a pick: the filter library and the Anki review history
+	// are families of their own, sent only when asked for by name.
+	_, byIDs := keys["positionIDs"]
+	if _, bySearch := keys["search"]; byIDs || bySearch {
+		for key, flag := range map[string]*bool{"includeFilterLibrary": &opts.IncludeFilterLibrary, "includeAnkiHistory": &opts.IncludeAnkiHistory} {
+			if _, asked := keys[key]; !asked {
+				*flag = false
+			}
+		}
+	}
 	if len(opts.Metadata) > 0 {
 		return errors.New(`"metadata" is not an export option of the daemon: it writes only the file's creation date and the watermark`)
 	}

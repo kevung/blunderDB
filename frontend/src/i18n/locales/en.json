@@ -2560,6 +2560,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Match {match} ({section}, {label}): {a} against {b}, but the bracket expects {expectedA} against {expectedB}.",
+            "bracket_source_unplayed": "Match {match} ({section}, {label}): {a} against {b}, started while a match that decides it no longer has a result.",
             "score_over_length": "Match {match}: score {scoreA}-{scoreB} beyond the length {length}.",
             "ends_in_break": "Match {match}: its expected end falls during a break.",
             "slow_match": "Match {match}: running beyond the expected time.",
@@ -3788,6 +3789,23 @@
             "matches": "Matches ({n})",
             "neighbours": "Nearby positions ({n})"
         },
+        "bar": {
+            "label": "Exchange bar",
+            "what": "What",
+            "to": "To",
+            "copy": "Copy",
+            "position": "Position",
+            "list": "List",
+            "lot": "Lot",
+            "all": "All",
+            "adds": "adds",
+            "held": "already there",
+            "positions": "{n} positions",
+            "openList": "Open the list",
+            "openAll": "Open the whole base",
+            "openPlanned": "Open these positions",
+            "lotKey": "Shift+B"
+        },
         "object": {
             "heading": "Selection: {kind} “{label}”",
             "count": {
@@ -3815,14 +3833,12 @@
         "lockGroup": "Protect from copies: refuse any copy into this base (remembered from one session to the next)",
         "unlockGroup": "Lift the protection from copies",
         "basketTitle": "Lot: {n} item(s)",
-        "pourInto": "Copy the lot to {name}",
         "emptyBasket": "Empty the lot",
         "dragPosition": "Drag onto another base's header to copy this position there",
         "dragLesson": "Drag onto another base's header to copy this lesson there",
         "undone": "Copy undone: what it had added has left {name}.",
         "undoFailed": "The copy could not be undone: {error}",
         "basketHint": "The lot is empty: Shift+B adds the position shown, the context menu (Send) a position, a match or a tournament; a row dragged here joins it.",
-        "lotInto": "Destination base:",
         "removeFromLot": "Remove from the lot",
         "kind": {
             "position": "Position",

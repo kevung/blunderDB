@@ -2560,6 +2560,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Partita {match} ({section}, {label}): {a} contro {b}, ma il tabellone prevede {expectedA} contro {expectedB}.",
+            "bracket_source_unplayed": "Partita {match} ({section}, {label}): {a} contro {b}, avviata mentre una partita che la determina non ha più un risultato.",
             "score_over_length": "Partita {match}: punteggio {scoreA}-{scoreB} oltre la lunghezza {length}.",
             "ends_in_break": "Partita {match}: la fine prevista cade durante una pausa.",
             "slow_match": "Partita {match}: supera il tempo previsto.",
@@ -3788,6 +3789,23 @@
             "matches": "Match ({n})",
             "neighbours": "Posizioni vicine ({n})"
         },
+        "bar": {
+            "label": "Barra di scambio",
+            "what": "Cosa",
+            "to": "Verso",
+            "copy": "Copia",
+            "position": "Posizione",
+            "list": "Lista",
+            "lot": "Lotto",
+            "all": "Tutto",
+            "adds": "aggiunge",
+            "held": "già presenti",
+            "positions": "{n} posizioni",
+            "openList": "Apri la lista",
+            "openAll": "Apri tutta la base",
+            "openPlanned": "Apri queste posizioni",
+            "lotKey": "Maiusc+B"
+        },
         "object": {
             "heading": "Selezione: {kind} «{label}»",
             "count": {
@@ -3815,14 +3833,12 @@
         "lockGroup": "Proteggi dalle copie: rifiuta ogni copia verso questa base (ricordato da una sessione all'altra)",
         "unlockGroup": "Togli la protezione dalle copie",
         "basketTitle": "Lotto: {n} elemento/i",
-        "pourInto": "Copia il lotto verso {name}",
         "emptyBasket": "Svuota il lotto",
         "dragPosition": "Trascina sull'intestazione di un'altra base per copiarvi questa posizione",
         "dragLesson": "Trascina sull'intestazione di un'altra base per copiarvi questa lezione",
         "undone": "Copia annullata: ciò che aveva aggiunto ha lasciato {name}.",
         "undoFailed": "Impossibile annullare la copia: {error}",
         "basketHint": "Il lotto è vuoto: Maiusc+B aggiunge la posizione mostrata, il menu contestuale (Invia) una posizione, un match o un torneo; una riga trascinata qui vi si aggiunge.",
-        "lotInto": "Base di arrivo:",
         "removeFromLot": "Togli dal lotto",
         "kind": {
             "position": "Posizione",

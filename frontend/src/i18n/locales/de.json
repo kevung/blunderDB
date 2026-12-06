@@ -2560,6 +2560,7 @@
         },
         "warning": {
             "bracket_wrong_players": "Partie {match} ({section}, {label}): {a} gegen {b}, das Tableau erwartet aber {expectedA} gegen {expectedB}.",
+            "bracket_source_unplayed": "Partie {match} ({section}, {label}): {a} gegen {b}, gestartet, obwohl eine Partie, die sie bestimmt, kein Ergebnis mehr hat.",
             "score_over_length": "Partie {match}: Ergebnis {scoreA}-{scoreB} über der Länge {length}.",
             "ends_in_break": "Partie {match}: Das erwartete Ende fällt in eine Pause.",
             "slow_match": "Partie {match}: Dauer über dem Erwarteten.",
@@ -3788,6 +3789,23 @@
             "matches": "Matches ({n})",
             "neighbours": "Nahe Stellungen ({n})"
         },
+        "bar": {
+            "label": "Austauschleiste",
+            "what": "Was",
+            "to": "Nach",
+            "copy": "Kopieren",
+            "position": "Position",
+            "list": "Liste",
+            "lot": "Los",
+            "all": "Alles",
+            "adds": "fügt hinzu",
+            "held": "schon da",
+            "positions": "{n} Positionen",
+            "openList": "Liste öffnen",
+            "openAll": "Ganze Datenbank öffnen",
+            "openPlanned": "Diese Positionen öffnen",
+            "lotKey": "Umschalt+B"
+        },
         "object": {
             "heading": "Auswahl: {kind} „{label}“",
             "count": {
@@ -3815,14 +3833,12 @@
         "lockGroup": "Vor Kopien schützen: jede Kopie in diese Datenbank ablehnen (über Sitzungen hinweg gespeichert)",
         "unlockGroup": "Schutz vor Kopien aufheben",
         "basketTitle": "Los: {n} Element(e)",
-        "pourInto": "Los kopieren nach {name}",
         "emptyBasket": "Los leeren",
         "dragPosition": "Auf die Kopfzeile einer anderen Datenbank ziehen, um diese Stellung dorthin zu kopieren",
         "dragLesson": "Auf die Kopfzeile einer anderen Datenbank ziehen, um diese Lektion dorthin zu kopieren",
         "undone": "Kopie rückgängig gemacht: Was sie hinzugefügt hatte, hat {name} verlassen.",
         "undoFailed": "Die Kopie konnte nicht rückgängig gemacht werden: {error}",
         "basketHint": "Das Los ist leer: Umschalt+B fügt die angezeigte Stellung hinzu, das Kontextmenü (Senden) eine Stellung, ein Match oder ein Turnier; eine hierher gezogene Zeile kommt dazu.",
-        "lotInto": "Zieldatenbank:",
         "removeFromLot": "Aus dem Los entfernen",
         "kind": {
             "position": "Stellung",

@@ -3,6 +3,8 @@ package direction
 import (
 	"errors"
 	"fmt"
+
+	tournoi "github.com/kevung/nicomaque"
 )
 
 // ErrRefused marks a gesture the rules refuse — an empty name, a table already taken, an event
@@ -17,8 +19,15 @@ type Reason string
 const (
 	// ReasonTableTaken: the table is played on, in this event or a sister of its room.
 	ReasonTableTaken Reason = "table_taken"
-	// ReasonPlayerBusy: a player of the match sits at a match of a sister event.
+	// ReasonPlayerBusy: a player of the match sits at a match of a sister event — or, for a
+	// result taken back, at another match of this one.
 	ReasonPlayerBusy Reason = "player_busy"
+	// ReasonTournamentClosed: the tournament is closed; it takes no decision until reopened.
+	ReasonTournamentClosed Reason = "tournament_closed"
+	// ReasonPhaseClosed: the phase of the match has handed its players on; its results stand.
+	ReasonPhaseClosed Reason = "phase_closed"
+	// ReasonPlayerWithdrawn: a player of the match has left the tournament.
+	ReasonPlayerWithdrawn Reason = "player_withdrawn"
 	// ReasonNoSuchTable: the table is beyond the last one of the room.
 	ReasonNoSuchTable Reason = "no_such_table"
 	// ReasonTableOutside: the table is in no room the event plays in.
@@ -45,7 +54,27 @@ const (
 var Reasons = []Reason{
 	ReasonTableTaken, ReasonPlayerBusy, ReasonNoSuchTable, ReasonTableOutside, ReasonTableClosed,
 	ReasonProposalChanged, ReasonProposalHeld, ReasonRepechagePending, ReasonEmptyList,
-	ReasonInvalidAction, ReasonEngineRefused,
+	ReasonInvalidAction, ReasonEngineRefused, ReasonTournamentClosed, ReasonPhaseClosed,
+	ReasonPlayerWithdrawn,
+}
+
+// engineReason is the Reason of an engine's refusal: a stable code when the engine states one
+// a client acts on, engine_refused otherwise.
+func engineReason(err error) Reason {
+	var w *tournoi.WithdrawalRefusal
+	if errors.As(err, &w) {
+		switch w.Reason {
+		case tournoi.RefusalTournamentClosed:
+			return ReasonTournamentClosed
+		case tournoi.RefusalPhaseClosed:
+			return ReasonPhaseClosed
+		case tournoi.RefusalPlayerBusy:
+			return ReasonPlayerBusy
+		case tournoi.RefusalPlayerWithdrawn:
+			return ReasonPlayerWithdrawn
+		}
+	}
+	return ReasonEngineRefused
 }
 
 // refusal keeps its own message and is ErrRefused too.

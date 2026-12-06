@@ -237,6 +237,8 @@ export const OUTSIDE = [
     'transferBasketStore',
     'lockedGroupsStore',
     'transferHistoryStore',
+    // What the exchange bar sends: a choice of the desktop, kept across a switch like the lot it can name.
+    'exchangeWhatStore',
     // The Eval panel's view, the roll trail, its previewed roll and the score map's length: the board's transient state.
     'evalViewStore',
     'rollTrailStore',

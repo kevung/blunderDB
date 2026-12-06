@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:34+0100\n"
+"POT-Creation-Date: 2026-12-06 02:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1027,12 +1027,14 @@ msgstr ""
 #: ../../source/manuel_interface.rst:428
 msgid ""
 "Le **lot** rassemble des lignes de plusieurs bases pour les copier en une"
-" fois ; il vit dans le panneau Autres bases (voir :ref:`vue_ailleurs`)."
+" fois ; il vit dans la barre d'échange du panneau Autres bases (voir "
+":ref:`vue_ailleurs`)."
 msgstr ""
 "Η **παρτίδα** συγκεντρώνει γραμμές από πολλές βάσεις για να αντιγραφούν "
-"μονομιάς· ζει στο πλαίσιο Άλλες βάσεις (βλ. :ref:`vue_ailleurs`)."
+"μονομιάς· ζει στη γραμμή ανταλλαγής του πλαισίου Άλλες βάσεις (βλ. "
+":ref:`vue_ailleurs`)."
 
-#: ../../source/manuel_interface.rst:431
+#: ../../source/manuel_interface.rst:432
 msgid ""
 "Le **cadenas** d'un en-tête, *Protéger des copies*, protège sa base : "
 "rien n'y est plus copié, ni par glisser, ni depuis le panneau Autres "
@@ -1051,7 +1053,7 @@ msgstr ""
 "στην άλλη, στις προτιμήσεις του blunderDB και όχι στη βάση: το ξανάνοιγμα"
 " την προστατεύει πάλι."
 
-#: ../../source/manuel_interface.rst:439
+#: ../../source/manuel_interface.rst:440
 msgid ""
 "Le changement de groupe reste refusé, au clic comme au clavier, avec un "
 "message dans la barre d'état qui nomme la cause et dit où l'arrêter, "
@@ -1082,11 +1084,11 @@ msgstr ""
 " λίστα των ομάδων: στην επόμενη εκκίνηση, το blunderDB ανοίγει ξανά την "
 "τελευταία ενεργή βάση."
 
-#: ../../source/manuel_interface.rst:455
+#: ../../source/manuel_interface.rst:456
 msgid "Comparer et échanger : le panneau Autres bases"
 msgstr "Σύγκριση και ανταλλαγή: το πλαίσιο Άλλες βάσεις"
 
-#: ../../source/manuel_interface.rst:457
+#: ../../source/manuel_interface.rst:458
 msgid ""
 "Le panneau **Autres bases** (*CTRL-MAJ-A*) est le poste d'échange entre "
 "les bases ouvertes en groupes : il dit, pour la position affichée, ce "
@@ -1107,32 +1109,64 @@ msgstr ""
 "ανταλλαγή* (*CTRL-SHIFT-O*)· χωρίς εμφανιζόμενη θέση, το λέει και δεν "
 "διαβάζει τίποτα."
 
-#: ../../source/manuel_interface.rst:465
+#: ../../source/manuel_interface.rst:466
+msgid ""
+"**La barre d'échange**, en tête du panneau, copie plus que la position. "
+"*Quoi* choisit ce qui part : *Position*, la position affichée ; *Liste*, "
+"la liste parcourue ; *Lot* ; *Tout*, toute la base active, avec ses "
+"matchs, tournois, collections, leçons et paquets Anki, comme ``blunderdb "
+"transfer`` sans option. *Vers* choisit la base ouverte qui reçoit, et "
+"*Copier* lance la copie. Chaque choix porte son compte : celui de *Liste*"
+" ouvre la liste, celui de *Tout* toute la base, celui de *Lot* les "
+"positions du lot. Avant la copie, la barre dit ce qu'elle ferait, *ajoute"
+" N · déjà là M* : les positions que la base d'arrivée n'a pas encore et "
+"celles qu'elle tient déjà, reconnues par leur hachage ; chaque nombre "
+"ouvre ses positions. Au-delà de 20 000 positions, elle n'en donne que le "
+"total, précédé de ≤ quand le lot réunit plusieurs bases : une position "
+"présente dans deux d'entre elles y compte deux fois."
+msgstr ""
+"**Η γραμμή ανταλλαγής**, στην κορυφή του πλαισίου, αντιγράφει περισσότερα"
+" από τη θέση. Το *Τι* επιλέγει τι φεύγει: *Θέση*, η εμφανιζόμενη θέση· "
+"*Λίστα*, η λίστα που περιηγείστε· *Παρτίδα*· *Όλα*, ολόκληρη η ενεργή "
+"βάση, με τους αγώνες, τα τουρνουά, τις συλλογές, τα μαθήματα και τα "
+"πακέτα Anki της, όπως το ``blunderdb transfer`` χωρίς επιλογή. Το *Προς* "
+"επιλέγει την ανοιχτή βάση που παραλαμβάνει και το *Αντιγραφή* ξεκινά την "
+"αντιγραφή. Κάθε επιλογή φέρει το πλήθος της: αυτό της *Λίστα* ανοίγει τη "
+"λίστα, αυτό των *Όλα* ολόκληρη τη βάση, αυτό της *Παρτίδα* ανοίγει τις "
+"θέσεις της παρτίδας. Πριν από την αντιγραφή, η γραμμή λέει τι θα έκανε, "
+"*προσθέτει N · ήδη εκεί M*: οι θέσεις που η βάση προορισμού δεν έχει "
+"ακόμη και αυτές που ήδη κρατά, αναγνωρισμένες από το hash τους· κάθε "
+"αριθμός ανοίγει τις θέσεις του. Πέρα από 20 000 θέσεις, δίνει μόνο το "
+"σύνολο, με πρόθεμα ≤ όταν η παρτίδα ενώνει πολλές βάσεις: μια θέση που "
+"υπάρχει σε δύο από αυτές μετράει δύο φορές."
+
+#: ../../source/manuel_interface.rst:479
 msgid ""
 "Chaque autre base a son bloc, bordé de la couleur de son groupe. Son en-"
 "tête dit si elle contient la position : *présente*, *absente*, ou "
 "*présente avec une autre analyse* quand son meilleur coup n'est pas celui"
-" de la base active. Deux boutons échangent la position : *Copier vers …* "
-"la copie de la base active dans celle-ci, *Récupérer depuis …* la copie "
-"de celle-ci dans la base active, avec son analyse, ses commentaires et "
-"ses coups joués. Une copie n'écrase jamais l'analyse que la base "
-"d'arrivée tient déjà : le bloc l'écrit, *Analyse conservée là-bas*, avant"
-" comme après la copie. Une position encore en brouillon doit d'abord être"
-" enregistrée. Viennent ensuite des blocs titrés, repliables :"
+" de la base active. Deux flèches échangent la position : → la copie de la"
+" base active dans celle-ci, ← la copie de celle-ci dans la base active, "
+"avec son analyse, ses commentaires et ses coups joués. Une copie n'écrase"
+" jamais l'analyse que la base d'arrivée tient déjà : le bloc l'écrit, "
+"*Analyse conservée là-bas*, avant comme après la copie. Une position "
+"encore en brouillon doit d'abord être enregistrée. Viennent ensuite des "
+"blocs titrés, repliés sur une ligne sous l'en-tête, qui se déplient d'un "
+"clic :"
 msgstr ""
 "Κάθε άλλη βάση έχει το δικό της μπλοκ, με περίγραμμα στο χρώμα της ομάδας"
 " της. Η κεφαλίδα του λέει αν περιέχει τη θέση: *παρούσα*, *απούσα*, ή "
 "*παρούσα με άλλη ανάλυση* όταν η καλύτερη κίνησή της δεν είναι αυτή της "
-"ενεργής βάσης. Δύο κουμπιά ανταλλάσσουν τη θέση: το *Αντιγραφή προς …* "
-"την αντιγράφει από την ενεργή βάση σε αυτήν, το *Ανάκτηση από …* την "
-"αντιγράφει από αυτήν στην ενεργή βάση, με την ανάλυση, τα σχόλια και τις "
-"κινήσεις που παίχτηκαν. Μια αντιγραφή δεν αντικαθιστά ποτέ την ανάλυση "
-"που η βάση προορισμού ήδη κρατά: το μπλοκ το γράφει, *Ανάλυση που "
-"διατηρείται εκεί*, πριν όπως και μετά την αντιγραφή. Μια θέση που είναι "
-"ακόμη πρόχειρη πρέπει πρώτα να αποθηκευτεί. Ακολουθούν μπλοκ με τίτλο, "
-"που διπλώνουν:"
+"ενεργής βάσης. Δύο βέλη ανταλλάσσουν τη θέση: το → την αντιγράφει από την"
+" ενεργή βάση σε αυτήν, το ← την αντιγράφει από αυτήν στην ενεργή βάση, με"
+" την ανάλυση, τα σχόλια και τις κινήσεις που παίχτηκαν. Μια αντιγραφή δεν"
+" αντικαθιστά ποτέ την ανάλυση που η βάση προορισμού ήδη κρατά: το μπλοκ "
+"το γράφει, *Ανάλυση που διατηρείται εκεί*, πριν όπως και μετά την "
+"αντιγραφή. Μια θέση που είναι ακόμη πρόχειρη πρέπει πρώτα να αποθηκευτεί."
+" Ακολουθούν μπλοκ με τίτλο, διπλωμένα σε μία γραμμή κάτω από την "
+"κεφαλίδα, που ανοίγουν με ένα κλικ:"
 
-#: ../../source/manuel_interface.rst:476
+#: ../../source/manuel_interface.rst:490
 msgid ""
 "**son analyse** : le meilleur coup, ou la meilleure action de videau, et "
 "le moteur qui l'a trouvé. Une analyse valorisée avec une autre table "
@@ -1144,7 +1178,7 @@ msgstr ""
 "ισοδυναμίας αγώνα διαφορετικό από της ενεργής βιβλιοθήκης φέρει την "
 "ένδειξη *άλλος MET*;"
 
-#: ../../source/manuel_interface.rst:479
+#: ../../source/manuel_interface.rst:493
 msgid ""
 "**ses commentaires**, chacun avec son auteur, ou son signataire et l'état"
 " de la signature comme dans le :ref:`panneau des commentaires "
@@ -1154,7 +1188,7 @@ msgstr ""
 "κατάσταση της υπογραφής, όπως στο :ref:`πάνελ σχολίων "
 "<panneau_commentaires>`;"
 
-#: ../../source/manuel_interface.rst:481
+#: ../../source/manuel_interface.rst:495
 msgid ""
 "**les matchs où la position a été jouée** : joueurs, épreuve, date, "
 "numéro du coup, coup ou décision joués et leur coût. Le verdict (*bon*, "
@@ -1171,7 +1205,7 @@ msgstr ""
 "50 αγώνες, εμφανίζονται οι 50 πιο πρόσφατα εισαχθέντες και δηλώνεται το "
 "σύνολο;"
 
-#: ../../source/manuel_interface.rst:487
+#: ../../source/manuel_interface.rst:501
 msgid ""
 "**ses positions proches**, les cinq plus proches, en vignettes avec leur "
 "distance ; ce bloc est replié quand la base contient la position, déplié "
@@ -1181,7 +1215,7 @@ msgstr ""
 "την απόστασή τους· αυτό το μπλοκ είναι διπλωμένο όταν η βάση περιέχει τη "
 "θέση, αλλιώς ανοιχτό."
 
-#: ../../source/manuel_interface.rst:491
+#: ../../source/manuel_interface.rst:505
 msgid ""
 "*Ouvrir là-bas*, un clic sur un match ou sur une vignette active le "
 "groupe de cette base et y affiche la position. Lire n'écrit rien dans "
@@ -1194,7 +1228,7 @@ msgstr ""
 "της κρίσης, και το *⟳ Επανανάγνωση των βάσεων* διαβάζει ξανά τις άλλες "
 "βάσεις."
 
-#: ../../source/manuel_interface.rst:496
+#: ../../source/manuel_interface.rst:510
 msgid ""
 "**La sélection.** Quand un match, un tournoi, une collection ou une leçon"
 " est sélectionné dans son panneau, un bloc en tête du panneau le nomme et"
@@ -1213,7 +1247,7 @@ msgstr ""
 "συλλογή και το μάθημα από το όνομά τους, όπως τα συγχωνεύει μια "
 "αντιγραφή."
 
-#: ../../source/manuel_interface.rst:504
+#: ../../source/manuel_interface.rst:518
 msgid ""
 "**Annuler.** Chaque copie qui a ajouté quelque chose à la base d'arrivée,"
 " position, match, tournoi, collection ou lot, par le panneau, le menu "
@@ -1242,33 +1276,39 @@ msgstr ""
 "άλλη βάση. Μια αντιγραφή που δημιούργησε μάθημα δεν αναιρείται: η "
 "αφαίρεση των θέσεών του θα έκοβε τα βήματά του."
 
-#: ../../source/manuel_interface.rst:517
+#: ../../source/manuel_interface.rst:531
 msgid ""
-"**Le lot**, en bas du panneau, rassemble des lignes de plusieurs bases "
-"pour les copier en une fois. *MAJ-B* y met la position affichée, ou l'en "
-"retire, comme *b* pour la Pile ; le groupe *Envoyer* du menu contextuel y"
-" ajoute une position, un match ou un tournoi, et une ligne glissée sur le"
-" lot y entre aussi. Chaque ligne se retire d'un clic sur ×. On choisit la"
-" *Base d'arrivée*, puis *Copier le lot vers …* ; le titre du lot, glissé "
-"sur l'en-tête d'un groupe, l'y copie aussi. Un tournoi part avec tous ses"
-" matchs ; un match copié seul n'emporte que la fiche de son tournoi. Le "
-"lot vit en mémoire, jamais dans une base : fermer un groupe en retire ses"
-" lignes, et il disparaît à la fermeture de blunderDB."
+"**Le lot** rassemble des lignes de plusieurs bases pour les copier en une"
+" fois. Choisir *Lot* dans *Quoi* le déplie sous la barre : ses lignes, "
+"chacune avec sa base et × pour la retirer (une position s'ouvre d'un clic"
+" sur sa ligne), *+ Position* (*MAJ-B*), qui y met la position affichée ou"
+" l'en retire comme *b* pour la Pile, et *Vider le lot*. Le groupe "
+"*Envoyer* du menu contextuel y ajoute une position, un match ou un "
+"tournoi, et une ligne glissée sur le lot y entre aussi ; une ligne "
+"ajoutée choisit *Lot*. *Copier* le copie vers la base choisie dans *Vers*"
+" ; le compte du lot, glissé sur l'en-tête d'un groupe, l'y copie aussi. "
+"Un tournoi part avec tous ses matchs ; un match copié seul n'emporte que "
+"la fiche de son tournoi. Le lot vit en mémoire, jamais dans une base : "
+"fermer un groupe en retire ses lignes, et il disparaît à la fermeture de "
+"blunderDB."
 msgstr ""
-"**Η παρτίδα**, στο κάτω μέρος του πλαισίου, συγκεντρώνει γραμμές από "
-"πολλές βάσεις για να αντιγραφούν μονομιάς. Το *SHIFT-B* βάζει μέσα την "
-"εμφανιζόμενη θέση ή τη βγάζει, όπως το *b* για τη Στοίβα· η ομάδα "
-"*Αποστολή* του μενού περιβάλλοντος προσθέτει σε αυτήν μια θέση, έναν "
-"αγώνα ή ένα τουρνουά, και μια γραμμή που σύρεται στην παρτίδα μπαίνει "
-"επίσης. Κάθε γραμμή αφαιρείται με ένα κλικ στο ×. Επιλέγετε τη *Βάση "
-"προορισμού*, έπειτα *Αντιγραφή της παρτίδας προς …*· ο τίτλος της "
-"παρτίδας, σύροντάς τον στην κεφαλίδα μιας ομάδας, την αντιγράφει κι εκεί."
-" Ένα τουρνουά φεύγει με όλους τους αγώνες του· ένας αγώνας που "
-"αντιγράφεται μόνος παίρνει μαζί του μόνο την καρτέλα του τουρνουά του. Η "
-"παρτίδα ζει στη μνήμη, ποτέ σε βάση: το κλείσιμο μιας ομάδας αφαιρεί τις "
-"γραμμές της, και χάνεται όταν κλείνει το blunderDB."
+"**Η παρτίδα** συγκεντρώνει γραμμές από πολλές βάσεις για να αντιγραφούν "
+"μονομιάς. Η επιλογή *Παρτίδα* στο *Τι* την ανοίγει κάτω από τη γραμμή: οι"
+" γραμμές της, καθεμιά με τη βάση της και × για να αφαιρεθεί (μια θέση "
+"ανοίγει με κλικ στη γραμμή της), το *+ Θέση* (*SHIFT-B*), που βάζει μέσα "
+"την εμφανιζόμενη θέση ή τη βγάζει, όπως το *b* για τη Στοίβα, και το "
+"*Άδειασμα της παρτίδας*. Η ομάδα *Αποστολή* του μενού περιβάλλοντος "
+"προσθέτει σε αυτήν μια θέση, έναν αγώνα ή ένα τουρνουά, και μια γραμμή "
+"που σύρεται στην παρτίδα μπαίνει επίσης· μια γραμμή που προστίθεται "
+"επιλέγει *Παρτίδα*. Το *Αντιγραφή* την αντιγράφει προς τη βάση που "
+"επιλέχθηκε στο *Προς*· το πλήθος της παρτίδας, σύροντάς το στην κεφαλίδα "
+"μιας ομάδας, την αντιγράφει κι εκεί. Ένα τουρνουά φεύγει με όλους τους "
+"αγώνες του· ένας αγώνας που αντιγράφεται μόνος παίρνει μαζί του μόνο την "
+"καρτέλα του τουρνουά του. Η παρτίδα ζει στη μνήμη, ποτέ σε βάση: το "
+"κλείσιμο μιας ομάδας αφαιρεί τις γραμμές της, και χάνεται όταν κλείνει το"
+" blunderDB."
 
-#: ../../source/manuel_interface.rst:528
+#: ../../source/manuel_interface.rst:545
 msgid ""
 "Le serveur n'a pas de *Copier vers* : un tenant n'écrit pas chez un autre"
 " ; la route ``across.transferPull`` y fait la copie de *Récupérer "
@@ -1279,7 +1319,7 @@ msgstr ""
 "*Ανάκτηση από*, και η ``blunderdb transfer`` την κάνει στη γραμμή "
 "εντολών."
 
-#: ../../source/manuel_interface.rst:532
+#: ../../source/manuel_interface.rst:549
 msgid ""
 "**L'échange sur place.** La touche *x* montre, à la place du plateau, au "
 "même endroit et à la même taille, la position de l'autre bibliothèque, "
@@ -1306,7 +1346,7 @@ msgstr ""
 " αυτή τη γειτονική θέση, μέχρι το *Τέλος εμφάνισης με x* ή μια αλλαγή "
 "ομάδας."
 
-#: ../../source/manuel_interface.rst:544
+#: ../../source/manuel_interface.rst:561
 msgid ""
 "**L'écran partagé.** Sur un grand écran, le bouton ◫ de la barre des "
 "onglets (*CTRL-MAJ-X*) coupe en deux la seule zone du plateau. Chaque "
@@ -1328,7 +1368,7 @@ msgstr ""
 " η ανάλυση της θέσης και το σχόλιό της· τίποτα από όσα δείχνει δεν "
 "γράφεται πουθενά. Κάθε τμήμα δείχνει τον δικό του μετρητή *n / N*."
 
-#: ../../source/manuel_interface.rst:554
+#: ../../source/manuel_interface.rst:571
 msgid ""
 "Un clic dans le volet figé, ou *CTRL-ALT-←* / *CTRL-ALT-→*, active sa "
 "bibliothèque ; le contour passe de l'autre côté et rien d'autre ne bouge."
@@ -1361,7 +1401,7 @@ msgstr ""
 "ολοκληρωθεί, μια δεύτερη αγνοείται, και το *CTRL-S*, η ενημέρωση και η "
 "διαγραφή μιας θέσης απορρίπτονται."
 
-#: ../../source/manuel_interface.rst:568
+#: ../../source/manuel_interface.rst:585
 msgid ""
 "Glisser le compteur d'un volet, ou le plateau du volet figé, sur l'autre "
 "volet copie la position dans la bibliothèque de ce volet, avec son "
@@ -1383,11 +1423,11 @@ msgstr ""
 "και κλείνει αν το παράθυρο γίνει πολύ στενό. Η διαιρεμένη οθόνη και η "
 "βιβλιοθήκη κάθε πλευράς επανέρχονται στην επόμενη συνεδρία."
 
-#: ../../source/manuel_interface.rst:581
+#: ../../source/manuel_interface.rst:598
 msgid "Configuration"
 msgstr "Ρυθμίσεις"
 
-#: ../../source/manuel_interface.rst:583
+#: ../../source/manuel_interface.rst:600
 msgid ""
 "Le bouton de configuration (icône en forme de rouage) situé dans la barre"
 " d'outils, à gauche du bouton d'aide, ouvre la fenêtre de configuration "
@@ -1397,7 +1437,7 @@ msgstr ""
 "από το κουμπί βοήθειας, ανοίγει το παράθυρο ρυθμίσεων του blunderDB. "
 "Οργανώνεται σε δεκατρείς καρτέλες:"
 
-#: ../../source/manuel_interface.rst:587
+#: ../../source/manuel_interface.rst:604
 #, no-python-format
 msgid ""
 "**Interface** — thème, palette des images exportées, langue, échelle "
@@ -1410,11 +1450,11 @@ msgstr ""
 " ή 10 % της λίστας), αρχεία καταγραφής, έλεγχος ενημερώσεων, το όνομά σας"
 " και γειτονικές θέσεις·"
 
-#: ../../source/manuel_interface.rst:590
+#: ../../source/manuel_interface.rst:607
 msgid "**Couleurs** — les couleurs du plateau ;"
 msgstr "**Χρώματα ταμπλό** — τα χρώματα του ταμπλό·"
 
-#: ../../source/manuel_interface.rst:591
+#: ../../source/manuel_interface.rst:608
 msgid ""
 "**Duel** — le plateau d'un Duel : la vitesse des pions du Bot et la "
 "validation d'un coup complet par un clic sur le fond du plateau (voir le "
@@ -1424,7 +1464,7 @@ msgstr ""
 " και η επικύρωση μιας ολοκληρωμένης κίνησης με κλικ στο φόντο του ταμπλό "
 "(βλ. τη Μονομαχία)·"
 
-#: ../../source/manuel_interface.rst:594
+#: ../../source/manuel_interface.rst:611
 msgid ""
 "**Bibliothèque** — ce qui appartient à la base ouverte : les seuils "
 "d'erreur et de blunder, décrits ci-dessous ;"
@@ -1432,7 +1472,7 @@ msgstr ""
 "**Βιβλιοθήκη** — ό,τι ανήκει στην ανοιχτή βάση: τα κατώφλια σφάλματος και"
 " blunder, που περιγράφονται παρακάτω·"
 
-#: ../../source/manuel_interface.rst:596
+#: ../../source/manuel_interface.rst:613
 msgid ""
 "**Maintenance** — l'état de santé de la base, une ligne par opération, "
 "décrit ci-dessous ;"
@@ -1440,7 +1480,7 @@ msgstr ""
 "**Συντήρηση** — η κατάσταση υγείας της βάσης, μία γραμμή ανά λειτουργία, "
 "που περιγράφεται παρακάτω·"
 
-#: ../../source/manuel_interface.rst:598
+#: ../../source/manuel_interface.rst:615
 msgid ""
 "**Corpus** — les doublons à l'import, les alias de joueurs et "
 "d'événements et la recherche des doublons probables (voir l'import de "
@@ -1450,7 +1490,7 @@ msgstr ""
 "και διοργανώσεων και η αναζήτηση πιθανών διπλοτύπων (βλ. εισαγωγή "
 "αγώνων)·"
 
-#: ../../source/manuel_interface.rst:600
+#: ../../source/manuel_interface.rst:617
 msgid ""
 "**Révision espacée** — les réglages par défaut des paquets Anki "
 "(nouvelles cartes par jour, cartes par séance, début de journée, "
@@ -1462,11 +1502,11 @@ msgstr ""
 "διατήρηση, μέγιστο διάστημα, τυχαιότητα), τις οποίες ένα πακέτο μπορεί να"
 " αντικαταστήσει ρύθμιση προς ρύθμιση·"
 
-#: ../../source/manuel_interface.rst:603
+#: ../../source/manuel_interface.rst:620
 msgid "**Bearoff** — les tables de sortie utilisées par le panneau Eval ;"
 msgstr "**Bearoff** — οι πίνακες μαζέματος που χρησιμοποιεί ο πίνακας Eval·"
 
-#: ../../source/manuel_interface.rst:604
+#: ../../source/manuel_interface.rst:621
 msgid ""
 "**gammonNet** — les réglages de l'évaluateur embarqué, décrits ci-dessous"
 " ;"
@@ -1474,7 +1514,7 @@ msgstr ""
 "**gammonNet** — οι ρυθμίσεις του ενσωματωμένου αξιολογητή, που "
 "περιγράφονται παρακάτω·"
 
-#: ../../source/manuel_interface.rst:605
+#: ../../source/manuel_interface.rst:622
 msgid ""
 "**Dossier surveillé** — l'import automatique des matchs qui arrivent dans"
 " un dossier, décrit ci-dessous ;"
@@ -1482,7 +1522,7 @@ msgstr ""
 "**Παρακολουθούμενος φάκελος** — η αυτόματη εισαγωγή των αγώνων που "
 "φτάνουν σε έναν φάκελο, που περιγράφεται παρακάτω·"
 
-#: ../../source/manuel_interface.rst:607
+#: ../../source/manuel_interface.rst:624
 msgid ""
 "**Assistant et MCP** — le serveur MCP local et l'assistant interne, "
 "décrits ci-dessous ;"
@@ -1490,13 +1530,13 @@ msgstr ""
 "**Βοηθός και MCP** — ο τοπικός διακομιστής MCP και ο εσωτερικός βοηθός, "
 "που περιγράφονται παρακάτω·"
 
-#: ../../source/manuel_interface.rst:609
+#: ../../source/manuel_interface.rst:626
 msgid "**Synchronisation** — un compte distant, décrit ci-dessous ;"
 msgstr ""
 "**Συγχρονισμός** — ένας απομακρυσμένος λογαριασμός, που περιγράφεται "
 "παρακάτω·"
 
-#: ../../source/manuel_interface.rst:610
+#: ../../source/manuel_interface.rst:627
 msgid ""
 "**Identité d'émetteur** — la clé qui signe vos filigranes, décrite à la "
 "section :ref:`diffusion_controlee`."
@@ -1504,7 +1544,7 @@ msgstr ""
 "**Ταυτότητα εκδότη** — το κλειδί που υπογράφει τις σημάνσεις προέλευσής "
 "σας, το οποίο περιγράφεται στην ενότητα :ref:`diffusion_controlee`."
 
-#: ../../source/manuel_interface.rst:612
+#: ../../source/manuel_interface.rst:629
 msgid ""
 "**ArkID** — l'ArkID au-dessus du plateau et les étiquettes des points, "
 "décrits avec la :ref:`fiche ArkID <fiche_arkid>`."
@@ -1512,7 +1552,7 @@ msgstr ""
 "**ArkID** — το ArkID πάνω από το ταμπλό και οι ετικέτες των σημείων, που "
 "περιγράφονται με την :ref:`καρτέλα ArkID <fiche_arkid>`."
 
-#: ../../source/manuel_interface.rst:615
+#: ../../source/manuel_interface.rst:632
 msgid ""
 "L'onglet *Interface* propose d'abord un **thème** : *suivre le système*, "
 "*référence*, *crème léger*, *sobre*, *graphite*, *nuit*, *monochrome*, "
@@ -1533,7 +1573,7 @@ msgstr ""
 "σκοτεινό θέμα, είναι το μισό, αφού το ταμπλό καταλαμβάνει το μεγαλύτερο "
 "μέρος του παραθύρου."
 
-#: ../../source/manuel_interface.rst:624
+#: ../../source/manuel_interface.rst:641
 msgid ""
 "Une image du plateau (*CTRL-X*, *CTRL-X CTRL-X*, *Enregistrer l'image*) a"
 " une seule palette, que règle **Images exportées** : *comme à l'écran*, "
@@ -1547,7 +1587,7 @@ msgstr ""
 "ζώνη ανάλυσης με τα χρώματα του εμφανιζόμενου θέματος· το *ανοιχτό φόντο*"
 " τα βάφει όλα με εκείνα της *αναφοράς*, όποιο κι αν είναι το θέμα."
 
-#: ../../source/manuel_interface.rst:630
+#: ../../source/manuel_interface.rst:647
 msgid ""
 "Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son "
 "fond, et une couleur ne porte jamais seule une information : mieux et "
@@ -1567,7 +1607,7 @@ msgstr ""
 "των ζαριών) έχουν περίγραμμα που τα ξεχωρίζει τόσο από τα φωτεινά όσο και"
 " από τα σκοτεινά τρίγωνα."
 
-#: ../../source/manuel_interface.rst:638
+#: ../../source/manuel_interface.rst:655
 msgid ""
 "Sur un plateau de teinte moyenne, celui de *graphite*, *nuit* et "
 "*monochrome* ou une palette réglée dans ces tons, les flèches sont "
@@ -1579,7 +1619,7 @@ msgstr ""
 "σκούρα και το περίγραμμά τους λευκό: ένα ανοιχτό βέλος θα χανόταν μέσα "
 "στο ταμπλό."
 
-#: ../../source/manuel_interface.rst:642
+#: ../../source/manuel_interface.rst:659
 msgid ""
 "Vous gardez le dernier mot, et le mécanisme le garantit plutôt que de le "
 "promettre : le plateau affiché est celui du thème, sur lequel se posent "
@@ -1603,7 +1643,7 @@ msgstr ""
 "theme-carries-the-board-palette-and-the-user-still-has-the-last-"
 "word.md>`__."
 
-#: ../../source/manuel_interface.rst:650
+#: ../../source/manuel_interface.rst:667
 msgid ""
 "Une version antérieure enregistrait la palette entière, sans dire quelles"
 " couleurs vous aviez choisies. Au premier démarrage, une couleur égale à "
@@ -1616,7 +1656,7 @@ msgstr ""
 "χρώμα του θέματος και το ακολουθεί στο εξής· κάθε άλλο είναι δικό σας και"
 " παραμένει."
 
-#: ../../source/manuel_interface.rst:655
+#: ../../source/manuel_interface.rst:672
 msgid ""
 "*Suivre le système* est le réglage par défaut : il obéit à la préférence "
 "clair/sombre du bureau, y compris lorsqu'elle change en cours de session."
@@ -1628,7 +1668,7 @@ msgstr ""
 "στη μέση της συνεδρίας. Ένα εργαλείο δεν επιβάλλει το φωτεινό ή το "
 "σκοτεινό του σε μια επιφάνεια εργασίας που έχει ήδη αποφασίσει."
 
-#: ../../source/manuel_interface.rst:659
+#: ../../source/manuel_interface.rst:676
 msgid ""
 "L'onglet *Interface* permet aussi de choisir la langue parmi l'anglais, "
 "le français, l'allemand, l'italien, l'espagnol, le finnois, le japonais, "
@@ -1642,7 +1682,7 @@ msgstr ""
 "μηνύματα, βοήθεια) μεταφράζεται στην επιλεγμένη γλώσσα. Η επιλογή γλώσσας"
 " αποθηκεύεται και διατηρείται από συνεδρία σε συνεδρία."
 
-#: ../../source/manuel_interface.rst:665
+#: ../../source/manuel_interface.rst:682
 msgid ""
 "L'onglet *Bibliothèque* réunit ce qui appartient au fichier ouvert et non"
 " à la machine. Il est vide tant qu'aucune base n'est ouverte, et il le "
@@ -1651,7 +1691,7 @@ msgstr ""
 "Η καρτέλα *Βιβλιοθήκη* συγκεντρώνει ό,τι ανήκει στο ανοιχτό αρχείο και "
 "όχι στο μηχάνημα. Είναι κενή όσο δεν υπάρχει ανοιχτή βάση, και το λέει."
 
-#: ../../source/manuel_interface.rst:668
+#: ../../source/manuel_interface.rst:685
 msgid ""
 "Il porte d'abord les deux **seuils** qui décident du vocabulaire de toute"
 " l'application : une décision est une **erreur** dès que son coût atteint"
@@ -1671,7 +1711,7 @@ msgstr ""
 " όλων των πινάκων· η γραμμή εντολών, από την πλευρά της, μιλά σε χιλιοστά"
 " του πόντου, ώστε το κατώφλι 0,080 γράφεται ``E>80`` σε μια αναζήτηση."
 
-#: ../../source/manuel_interface.rst:677
+#: ../../source/manuel_interface.rst:694
 msgid ""
 "Ces seuils suivent le fichier, pas l'ordinateur : la même base compte les"
 " mêmes blunders partout où on l'ouvre, ``blunderdb info`` les affiche, et"
@@ -1685,7 +1725,7 @@ msgstr ""
 "threshold`` τα ρυθμίζει. Δεν ταξιδεύουν σε μια εξαγωγή: ένα κατώφλι είναι"
 " συνήθεια ανάγνωσης, όχι γεγονός των θέσεων."
 
-#: ../../source/manuel_interface.rst:683
+#: ../../source/manuel_interface.rst:700
 msgid ""
 "Trois **préréglages** sont proposés d'un clic, chacun sous le nom du "
 "programme qui a tracé cette ligne : blunderDB (0,050 / 0,100), XG (0,020 "
@@ -1697,7 +1737,7 @@ msgstr ""
 "0,100), XG (0,020 / 0,080) και gnubg (0,040 / 0,080). Εξ ορισμού, μια "
 "βιβλιοθήκη διαβάζει 0,050 και 0,100."
 
-#: ../../source/manuel_interface.rst:687
+#: ../../source/manuel_interface.rst:704
 msgid ""
 "Ce qu'ils changent, à l'écran : le nombre de blunders du compteur de la "
 "barre d'état et la recherche que son lien prépare, les colonnes « Erreurs"
@@ -1712,7 +1752,7 @@ msgstr ""
 "και τη λίστα των θέσεων που το blunderDB προτείνει για επανεξέταση μετά "
 "από μια εισαγωγή."
 
-#: ../../source/manuel_interface.rst:693
+#: ../../source/manuel_interface.rst:710
 msgid ""
 "La ligne **Espace récupérable** de l'onglet *Maintenance* porte le bouton"
 " **Compacter**, qui récupère l'espace disque laissé par les suppressions "
@@ -1756,7 +1796,7 @@ msgstr ""
 " ίδια λειτουργία διατίθεται στη γραμμή εντολών μέσω ``blunderdb vacuum`` "
 "(βλ. :ref:`cli`)."
 
-#: ../../source/manuel_interface.rst:713
+#: ../../source/manuel_interface.rst:730
 msgid ""
 "Après un compactage sur place, blunderDB vérifie que le fichier a bien "
 "rétréci. Sous Windows, le système refuse de raccourcir un fichier qu'un "
@@ -1770,7 +1810,7 @@ msgstr ""
 "τελειώνει με ένα μήνυμα που το λέει — κλείστε το άλλο πρόγραμμα και "
 "ξανατρέξτε τη — αντί να ανακοινώσει ένα κέρδος που δεν έγινε."
 
-#: ../../source/manuel_interface.rst:719
+#: ../../source/manuel_interface.rst:736
 msgid ""
 "Le bouton **Ouvrir le dossier des journaux**, dans l'onglet *Interface*, "
 "ouvre le dossier contenant le journal de l'application — utile pour "
@@ -1784,7 +1824,7 @@ msgstr ""
 " όταν το blunderDB έχει εκκινηθεί από συντόμευση ή διπλό κλικ, χωρίς "
 "συνδεδεμένο τερματικό που να εμφανίζει οτιδήποτε."
 
-#: ../../source/manuel_interface.rst:725
+#: ../../source/manuel_interface.rst:742
 msgid ""
 "La case **Vérifier les mises à jour au démarrage**, du même onglet, "
 "désactivée par défaut, interroge une fois la page des dernières versions "
@@ -1804,7 +1844,7 @@ msgstr ""
 "(Flatpak, Homebrew, πακέτο διανομής…): τότε αυτό το κανάλι διαχειρίζεται "
 "τις ενημερώσεις, όχι το ίδιο το blunderDB."
 
-#: ../../source/manuel_interface.rst:734
+#: ../../source/manuel_interface.rst:751
 msgid ""
 "Deux réglages de l'onglet *Interface* gouvernent le classement des "
 "**positions voisines** (jeton ``like``, voir :ref:`panneau_recherche`) : "
@@ -1823,7 +1863,7 @@ msgstr ""
 "``like<1`` επιβάλλει τη δική του για μία αναζήτηση, χωρίς να θίγει τη "
 "ρύθμιση."
 
-#: ../../source/manuel_interface.rst:741
+#: ../../source/manuel_interface.rst:758
 msgid ""
 "L'onglet *Couleurs* permet de personnaliser les couleurs du plateau. "
 "Chaque élément dispose de son propre sélecteur de couleur : le fond, la "
@@ -1846,7 +1886,7 @@ msgstr ""
 "του θέματος. Όπως και η γλώσσα, τα επιλεγμένα χρώματα διατηρούνται από τη"
 " μία συνεδρία στην άλλη."
 
-#: ../../source/manuel_interface.rst:751
+#: ../../source/manuel_interface.rst:768
 msgid ""
 "L'onglet *Bearoff* gère les tables de sortie du panneau Eval (voir "
 ":ref:`panneau_epc`). Elles ne sont **ni embarquées dans l'exécutable, ni "
@@ -1861,7 +1901,7 @@ msgstr ""
 "ό,τι παράγει το gnubg — το αποτύπωμα SHA-256 ελέγχεται πριν γίνει δεκτός "
 "ένας πίνακας."
 
-#: ../../source/manuel_interface.rst:757
+#: ../../source/manuel_interface.rst:774
 msgid ""
 "Les deux tables ordinaires (TS-06-06 pour le verdict de videau, OS-06 "
 "pour l'EPC) sont calculées au premier lancement, en arrière-plan et sans "
@@ -1876,7 +1916,7 @@ msgstr ""
 "μόνο αν τοποθετηθεί εκεί θέση που χρειάζεται πίνακα που δεν είναι ακόμη "
 "έτοιμος."
 
-#: ../../source/manuel_interface.rst:763
+#: ../../source/manuel_interface.rst:780
 msgid ""
 "L'onglet affiche le domaine actif et son origine, l'état de la table une "
 "face que lit l'EPC, le dossier où tout cela vit, et la liste des tables "
@@ -1888,7 +1928,7 @@ msgstr ""
 "αυτά, και τον κατάλογο των υπαρχόντων πινάκων με το μέγεθος και την "
 "ετυμηγορία τους. Κάθε γραμμή διαγράφεται ξεχωριστά, μετά από επιβεβαίωση."
 
-#: ../../source/manuel_interface.rst:768
+#: ../../source/manuel_interface.rst:785
 msgid ""
 "**Vérifiée ou non vérifiée.** Une table *vérifiée* a exactement les "
 "octets que gnubg produit pour son domaine : son empreinte SHA-256 figure "
@@ -1910,7 +1950,7 @@ msgstr ""
 "δεν τον συνέκρινε με την αναφορά. Ένας *κατεστραμμένος* πίνακας "
 "αντιφάσκει με τον εαυτό του και δεν διαβάζεται ποτέ· ξαναϋπολογίζεται."
 
-#: ../../source/manuel_interface.rst:776
+#: ../../source/manuel_interface.rst:793
 msgid ""
 "**Calculer une table plus large.** Le domaine se choisit dans une liste à"
 " deux familles, avec le nombre de cœurs à y consacrer (par défaut tous "
@@ -1920,7 +1960,7 @@ msgstr ""
 "οικογενειών, μαζί με τον αριθμό πυρήνων που θα του αφιερωθούν (εξ ορισμού"
 " όλοι εκτός από έναν, ώστε το μηχάνημα να παραμένει χρησιμοποιήσιμο):"
 
-#: ../../source/manuel_interface.rst:780
+#: ../../source/manuel_interface.rst:797
 msgid ""
 "**videau exact (deux faces)**, de TS-06-06 à TS-06-15 : élargit le "
 "domaine où la probabilité de gain et le verdict de videau sont lus plutôt"
@@ -1930,7 +1970,7 @@ msgstr ""
 " τομέα όπου η πιθανότητα νίκης και η ετυμηγορία κύβου διαβάζονται αντί να"
 " εκτιμώνται·"
 
-#: ../../source/manuel_interface.rst:783
+#: ../../source/manuel_interface.rst:800
 msgid ""
 "**EPC hors du jan (une face)**, de OS-06 à OS-10 : élargit la distance à "
 "laquelle un pion peut se trouver sans que le bloc EPC se taise. Ce "
@@ -1944,7 +1984,7 @@ msgstr ""
 "υπολογίζει, άρα είναι σειριακή εκ κατασκευής και ο αριθμός πυρήνων δεν "
 "της χρησιμεύει — ο επιλογέας το λέει γκριζάροντας."
 
-#: ../../source/manuel_interface.rst:789
+#: ../../source/manuel_interface.rst:806
 msgid ""
 "Avant de lancer quoi que ce soit, l'onglet annonce trois chiffres pour le"
 " domaine choisi : la taille sur le disque, la mémoire nécessaire pendant "
@@ -1964,7 +2004,7 @@ msgstr ""
 " «θα χρειάζονταν 24 GB, απομένουν 12» είναι απάντηση, μια απούσα γραμμή "
 "δεν θα ήταν."
 
-#: ../../source/manuel_interface.rst:798
+#: ../../source/manuel_interface.rst:815
 msgid ""
 "À titre d'ordre de grandeur, sur une machine à seize fils : TS-06-09 pèse"
 " 191 Mo et demande une dizaine de secondes, TS-06-11 pèse 1,2 Go et "
@@ -1979,7 +2019,7 @@ msgstr ""
 " ζυγίζει 4,9 MB και θέλει 17 δ, ο OS-08 15 MB και 1 λ 20, ο OS-10 117 MB "
 "και μισή ώρα."
 
-#: ../../source/manuel_interface.rst:804
+#: ../../source/manuel_interface.rst:821
 msgid ""
 "**Pause et reprise.** Pendant le calcul, la progression affiche le temps "
 "restant *mesuré*, et deux boutons distincts : *Pause* et *Annuler*. La "
@@ -1996,7 +2036,7 @@ msgstr ""
 "παραθύρου ρυθμίσεων δεν διακόπτει τίποτα — ο υπολογισμός συνεχίζεται στο "
 "παρασκήνιο."
 
-#: ../../source/manuel_interface.rst:810
+#: ../../source/manuel_interface.rst:827
 msgid ""
 "Un calcul mis en pause se retrouve au lancement suivant, nommé et chiffré"
 " (« TS-06-09 interrompue à 43 % »), avec *Reprendre* et *Supprimer*. Rien"
@@ -2007,7 +2047,7 @@ msgstr ""
 "*Συνέχιση* και *Διαγραφή*. Τίποτα δεν ξεκινά μόνο του: ο χρήστης ζήτησε "
 "τη διακοπή."
 
-#: ../../source/manuel_interface.rst:814
+#: ../../source/manuel_interface.rst:831
 msgid ""
 "L'onglet permet enfin de pointer vers un fichier ``.bd`` two-sided "
 "externe, par exemple une base produite par gnubg lui-même : la table au "
@@ -2017,11 +2057,11 @@ msgstr ""
 "``.bd``, για παράδειγμα μια βάση που παρήγαγε το ίδιο το gnubg: κερδίζει "
 "ο πίνακας με τον ευρύτερο τομέα."
 
-#: ../../source/manuel_interface.rst:820
+#: ../../source/manuel_interface.rst:837
 msgid "L'onglet **ArkID** règle l'affichage de l'ArkID (voir le glossaire) :"
 msgstr "Η καρτέλα **ArkID** ρυθμίζει την εμφάνιση του ArkID (βλ. γλωσσάριο):"
 
-#: ../../source/manuel_interface.rst:822
+#: ../../source/manuel_interface.rst:839
 msgid ""
 "**ArkID au-dessus du plateau** — *jamais* (par défaut) ou *toujours*. Une"
 " pastille à droite de la barre au-dessus du plateau donne l'ArkID de la "
@@ -2039,7 +2079,7 @@ msgstr ""
 "μπάρα για τα ``z``/``Z``, ο κύβος για τα ``x``/``X``)· το εικονίδιο ⓘ "
 "ανοίγει την καρτέλα ArkID·"
 
-#: ../../source/manuel_interface.rst:828
+#: ../../source/manuel_interface.rst:845
 msgid ""
 "**Forme** — *compacte* (par défaut) ou *développée*, pour la pastille et "
 "sa copie ;"
@@ -2047,7 +2087,7 @@ msgstr ""
 "**Μορφή** — *συμπαγής* (προεπιλογή) ή *αναλυτική*, για το σήμα και το "
 "αντίγραφό του·"
 
-#: ../../source/manuel_interface.rst:830
+#: ../../source/manuel_interface.rst:847
 msgid ""
 "**Étiquettes des points** — *numéros* (par défaut), *lettres ArkID* ou "
 "*les deux*, sur le plateau principal seulement (pas sur les diagrammes, "
@@ -2060,11 +2100,11 @@ msgstr ""
 "εξαγωγές). Τα γράμματα ακολουθούν την αρίθμηση του παίκτη που παίζει· με "
 "γράμματα, το πέρασμα του δείκτη πάνω από ένα σημείο δείχνει το ζώο του·"
 
-#: ../../source/manuel_interface.rst:834
+#: ../../source/manuel_interface.rst:851
 msgid "**Ouvrir la fiche** — la fiche ArkID."
 msgstr "**Άνοιγμα καρτέλας** — η καρτέλα ArkID."
 
-#: ../../source/manuel_interface.rst:836
+#: ../../source/manuel_interface.rst:853
 msgid ""
 "La **fiche ArkID** (aussi par ``arkid ?`` dans la ligne de commande) lit "
 "la position affichée : son ArkID compact coloré par champ (score, dés, "
@@ -2079,7 +2119,7 @@ msgstr ""
 "γαλλική διεπαφή, στα αγγλικά για όλες τις άλλες γλώσσες)· και τους τρεις "
 "κανόνες ανάγνωσης."
 
-#: ../../source/manuel_interface.rst:844
+#: ../../source/manuel_interface.rst:861
 msgid ""
 "L'onglet **Maintenance** montre l'état de santé de la base : une ligne "
 "par opération, avec son compte, sa dernière exécution (date et issue : "
@@ -2092,7 +2132,7 @@ msgstr ""
 "υπολογισμός των αγώνων χωρίς στατιστικά ξεκινά μόνος του, κατά το "
 "άνοιγμα."
 
-#: ../../source/manuel_interface.rst:849
+#: ../../source/manuel_interface.rst:866
 msgid ""
 "**Positions sans analyse** — les positions qui ne portent aucune analyse "
 "; l'action est l'analyse gammonNet décrite plus bas. Les positions que "
@@ -2105,11 +2145,11 @@ msgstr ""
 "εκτός του πίνακα αγώνα) παραμένουν σε αυτό το πλήθος, που επομένως δεν "
 "φτάνει απαραίτητα στο μηδέν."
 
-#: ../../source/manuel_interface.rst:853
+#: ../../source/manuel_interface.rst:870
 msgid "**Analyses gammonNet périmées** — décrites plus bas."
 msgstr "**Παρωχημένες αναλύσεις gammonNet** — περιγράφονται παρακάτω."
 
-#: ../../source/manuel_interface.rst:854
+#: ../../source/manuel_interface.rst:871
 msgid ""
 "**Matchs sans statistiques** — les matchs dont les statistiques ne sont "
 "pas encore calculées ; l'action les calcule tous. Une base ouverte en "
@@ -2134,7 +2174,7 @@ msgstr ""
 " πίνακας Στατιστικών δείχνει τότε αυτόν τον αριθμό, που ανοίγει αυτή την "
 "καρτέλα."
 
-#: ../../source/manuel_interface.rst:864
+#: ../../source/manuel_interface.rst:881
 msgid ""
 "**Colonnes d'analyse** — les colonnes que la recherche et les "
 "statistiques interrogent sont une projection des analyses stockées, "
@@ -2145,7 +2185,7 @@ msgstr ""
 " είναι προβολή των αποθηκευμένων αναλύσεων, οι οποίες μένουν άθικτες: η "
 "ενέργεια τις υπολογίζει εκ νέου χωρίς να εισαγάγει ξανά τίποτα."
 
-#: ../../source/manuel_interface.rst:867
+#: ../../source/manuel_interface.rst:884
 msgid ""
 "**Analyses à l'ancien format** — réécrit au format binaire les analyses "
 "qu'une version antérieure stockait en JSON."
@@ -2153,11 +2193,11 @@ msgstr ""
 "**Αναλύσεις παλαιάς μορφής** — ξαναγράφει σε δυαδική μορφή τις αναλύσεις "
 "που μια προηγούμενη έκδοση αποθήκευε σε JSON."
 
-#: ../../source/manuel_interface.rst:869
+#: ../../source/manuel_interface.rst:886
 msgid "**Corbeille** — le nombre d'entrées de la corbeille, qui l'ouvre."
 msgstr "**Κάδος** — το πλήθος των καταχωρίσεων του κάδου, τον οποίο ανοίγει."
 
-#: ../../source/manuel_interface.rst:870
+#: ../../source/manuel_interface.rst:887
 msgid ""
 "**Espace récupérable** — l'espace libre du fichier, que le compactage "
 "décrit plus haut rend au disque."
@@ -2165,7 +2205,7 @@ msgstr ""
 "**Ανακτήσιμος χώρος** — ο ελεύθερος χώρος του αρχείου, τον οποίο η "
 "συμπίεση που περιγράφεται παραπάνω επιστρέφει στον δίσκο."
 
-#: ../../source/manuel_interface.rst:873
+#: ../../source/manuel_interface.rst:890
 msgid ""
 "Un compte coûteux (il lit une table entière) attend le bouton "
 "**Compter**. Un compte de positions ouvre ces positions dans la liste ; "
@@ -2192,7 +2232,7 @@ msgstr ""
 "ίδιες λειτουργίες υπάρχουν στη γραμμή εντολών (``blunderdb "
 "maintenance``)."
 
-#: ../../source/manuel_interface.rst:884
+#: ../../source/manuel_interface.rst:901
 msgid ""
 "L'onglet **gammonNet** règle l'évaluateur embarqué (voir `ADR-0011 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-"
@@ -2208,7 +2248,7 @@ msgstr ""
 "ονομασμένα και αποθηκευμένα ξεχωριστά — η μείωση του ενός δεν τροποποιεί "
 "ποτέ το άλλο:"
 
-#: ../../source/manuel_interface.rst:888
+#: ../../source/manuel_interface.rst:905
 msgid ""
 "**Profondeur d'affichage** — le confort interactif pendant l'édition du "
 "plateau ; jamais écrite en base."
@@ -2216,7 +2256,7 @@ msgstr ""
 "**Βάθος εμφάνισης** — η διαδραστική άνεση κατά την επεξεργασία του "
 "ταμπλό· δεν γράφεται ποτέ στη βάση."
 
-#: ../../source/manuel_interface.rst:890
+#: ../../source/manuel_interface.rst:907
 msgid ""
 "**Profondeur d'analyse** — ce que le lot d'analyse après import écrit "
 "dans l'Analyse d'une position."
@@ -2224,7 +2264,7 @@ msgstr ""
 "**Βάθος ανάλυσης** — αυτό που η δέσμη ανάλυσης μετά την εισαγωγή γράφει "
 "στην Ανάλυση μιας θέσης."
 
-#: ../../source/manuel_interface.rst:893
+#: ../../source/manuel_interface.rst:910
 msgid ""
 "Les deux valent par défaut **2-ply**, la configuration canonique. Le menu"
 " marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le coût par position "
@@ -2254,7 +2294,7 @@ msgstr ""
 " *Συντήρηση* επανεκκινεί χειροκίνητα την ίδια συμπλήρωση, χρήσιμη για μια"
 " βιβλιοθήκη που δημιουργήθηκε πριν από την ύπαρξη αυτής της λειτουργίας."
 
-#: ../../source/manuel_interface.rst:907
+#: ../../source/manuel_interface.rst:924
 msgid ""
 "Une prise ou un refus est évalué par gammonNet sur la décision du "
 "doubleur, avant le double. Un verdict gammonNet écrit sur une telle "
@@ -2274,7 +2314,7 @@ msgstr ""
 "να την αξιολογήσει εκ νέου η γραμμή *Θέσεις χωρίς ανάλυση* της καρτέλας "
 "*Συντήρηση* (ή η αυτόματη ανάλυση μετά την εισαγωγή)."
 
-#: ../../source/manuel_interface.rst:915
+#: ../../source/manuel_interface.rst:932
 msgid ""
 "La ligne **Analyses gammonNet périmées** de l'onglet *Maintenance* couvre"
 " le cas inverse : une position déjà analysée par gammonNet, mais dont "
@@ -2304,7 +2344,7 @@ msgstr ""
 "της βάσης: περιμένει το κουμπί **Μέτρηση**. Η δέσμη υπολογίζει εκ νέου τη"
 " δική της λίστα τη στιγμή που ξεκινά."
 
-#: ../../source/manuel_interface.rst:927
+#: ../../source/manuel_interface.rst:944
 msgid ""
 "Les deux lots sont **bornés, visibles et annulables, jamais un démon "
 "silencieux** : leur progression (``positions analysées / total``, dès "
@@ -2336,7 +2376,7 @@ msgstr ""
 "και το κλείσιμο διακόπτουν και τη θέση που υπολογίζεται εκείνη τη στιγμή,"
 " η οποία μένει χωρίς ανάλυση."
 
-#: ../../source/manuel_interface.rst:941
+#: ../../source/manuel_interface.rst:958
 msgid ""
 "Un seul travail écrit la bibliothèque à la fois : un lot gammonNet, un "
 "rollout stocké ou une opération de maintenance. Un travail demandé "
@@ -2361,7 +2401,7 @@ msgstr ""
 "παραχωρεί επίσης τη σειρά, ανάμεσα σε δύο θέσεις, σε ένα rollout που "
 "υπολογίζει χωρίς να γράφει."
 
-#: ../../source/manuel_interface.rst:953
+#: ../../source/manuel_interface.rst:970
 msgid ""
 "Le même onglet porte le **réglage des rollouts** lancés depuis le panneau"
 " Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : "
@@ -2379,7 +2419,7 @@ msgstr ""
 "ελάχιστες και μέγιστες παρτίδες (πολλαπλάσια του 36), όριο JSD, βάθος "
 "(ply), αριθμός υποψηφίων, σπόρος και αριθμός διεργασιών."
 
-#: ../../source/manuel_interface.rst:960
+#: ../../source/manuel_interface.rst:977
 msgid ""
 "**Table d'équité de match de la base.** Au bas de l'onglet, la liste "
 "**Table d'équité de match (MET) de la base** choisit la table avec "
@@ -2420,7 +2460,7 @@ msgstr ""
 " εξαιρείται ποτέ. Η αλλαγή πίνακα δεν ξαναγράφει καμία ανάλυση: αλλάζει "
 "μόνο ό,τι διατηρούν οι συγκρίσεις."
 
-#: ../../source/manuel_interface.rst:979
+#: ../../source/manuel_interface.rst:996
 msgid ""
 "L'évaluation en direct du panneau et la grille de videau sont valorisées "
 "avec la table de la base, comme les analyses qu'elle enregistre. Une "
@@ -2439,7 +2479,7 @@ msgstr ""
 "ανάλυση gammonNet που αντικαθίσταται από ανάλυση άλλης μηχανής (XG, "
 "GNUbg) θεωρείται ξανά υπολογισμένη με τον Kazaross-XG2."
 
-#: ../../source/manuel_interface.rst:987
+#: ../../source/manuel_interface.rst:1004
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
@@ -2462,7 +2502,7 @@ msgstr ""
 "τίποτα: η κίνηση που παίχτηκε προέρχεται από τον πίνακα κινήσεων του "
 "αγώνα, γραμμένο κατά την εισαγωγή, είτε το αρχείο έφερε ανάλυση είτε όχι."
 
-#: ../../source/manuel_interface.rst:997
+#: ../../source/manuel_interface.rst:1014
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : ``blunderdb repair`` recalcule les colonnes à partir "
@@ -2474,7 +2514,7 @@ msgstr ""
 "τις κινήσεις που υπάρχουν ήδη και επιστρέφει το PR σε αυτούς τους αγώνες "
 "(δείτε :ref:`repair <cli_repair>`)."
 
-#: ../../source/manuel_interface.rst:1002
+#: ../../source/manuel_interface.rst:1019
 msgid ""
 "Une réserve honnête : une position est identifiée par sa structure, donc "
 "une position rencontrée deux fois — bien jouée une fois, mal l'autre — ne"
@@ -2488,11 +2528,11 @@ msgstr ""
 "εμφάνισής της. Δεν είναι ιδιαιτερότητα αυτού του υπολογισμού: μια "
 "βιβλιοθήκη XG έχει ακριβώς την ίδια μορφή."
 
-#: ../../source/manuel_interface.rst:1010
+#: ../../source/manuel_interface.rst:1027
 msgid "Dossier surveillé"
 msgstr "Παρακολουθούμενος φάκελος"
 
-#: ../../source/manuel_interface.rst:1012
+#: ../../source/manuel_interface.rst:1029
 msgid ""
 "L'onglet **Dossier surveillé** demande à blunderDB de regarder un dossier"
 " pendant qu'il tourne et d'importer chaque fichier de match qui y "
@@ -2504,7 +2544,7 @@ msgstr ""
 "**εμφανίζεται** εκεί. Παίζεις μια συνεδρία στο eXtreme Gammon, γυρνάς στο"
 " blunderDB, και βρίσκεις τους αγώνες ήδη εκεί."
 
-#: ../../source/manuel_interface.rst:1017
+#: ../../source/manuel_interface.rst:1034
 msgid ""
 "Rien n'est deviné. Tant qu'aucun dossier n'est désigné, il n'y a pas de "
 "surveillance : blunderDB ne se met pas à lire un répertoire parce qu'il a"
@@ -2520,11 +2560,11 @@ msgstr ""
 "υπάρχει πραγματικά· αλλιώς το λέει, και ο ορισμός του φακέλου είναι δική "
 "σας δουλειά."
 
-#: ../../source/manuel_interface.rst:1023
+#: ../../source/manuel_interface.rst:1040
 msgid "Trois points méritent d'être connus avant d'activer la case :"
 msgstr "Τρία πράγματα αξίζει να ξέρετε πριν τσεκάρετε το κουτί:"
 
-#: ../../source/manuel_interface.rst:1025
+#: ../../source/manuel_interface.rst:1042
 msgid ""
 "**Seuls les fichiers qui apparaissent sont importés.** Ce que le dossier "
 "contient déjà au moment où la surveillance démarre est enregistré comme "
@@ -2540,7 +2580,7 @@ msgstr ""
 "χρησιμοποιήστε την εισαγωγή φακέλου, που υπάρχει γι' αυτό — και οι δύο "
 "συνδυάζονται πολύ καλά, πρώτα η εισαγωγή, μετά η παρακολούθηση."
 
-#: ../../source/manuel_interface.rst:1031
+#: ../../source/manuel_interface.rst:1048
 msgid ""
 "**Un fichier n'est importé qu'une fois sa taille stable.** Un match qu'un"
 " autre programme est en train d'écrire grossit d'un coup d'œil à l'autre "
@@ -2554,7 +2594,7 @@ msgstr ""
 "το οποίο κανείς δεν μπορεί να κάνει τίποτα. Το blunderDB περιμένει λοιπόν"
 " να δει δύο φορές το ίδιο αρχείο αμετάβλητο."
 
-#: ../../source/manuel_interface.rst:1036
+#: ../../source/manuel_interface.rst:1053
 msgid ""
 "**L'import est silencieux.** Vous étiez en train d'étudier une position "
 "quand vos matchs sont arrivés : vous reprendre l'écran serait le pire "
@@ -2578,7 +2618,7 @@ msgstr ""
 "χειροκίνητη εισαγωγή: τα ίδια διπλότυπα εντοπίζονται, η ίδια δέσμη "
 "εισαγωγής, η ίδια αυτόματη ανάλυση αν είναι ενεργοποιημένη."
 
-#: ../../source/manuel_interface.rst:1047
+#: ../../source/manuel_interface.rst:1064
 msgid ""
 "L'intervalle par défaut est de dix secondes ; le plancher est de deux. Le"
 " dossier n'est pas parcouru récursivement : un dossier surveillé est "
@@ -2593,7 +2633,7 @@ msgstr ""
 "παρακολούθηση, ούτε κάνει το περιεχόμενό του να περάσει για νέο όταν "
 "επιστρέψει."
 
-#: ../../source/manuel_interface.rst:1053
+#: ../../source/manuel_interface.rst:1070
 msgid ""
 "La même surveillance existe en ligne de commande, avec ``blunderdb import"
 " --type batch --dir <dossier> --watch`` (voir :ref:`cli`) : c'est la "
@@ -2604,11 +2644,11 @@ msgstr ""
 "που μπορεί να χρησιμοποιήσει ένας διακομιστής, μια προγραμματισμένη "
 "εργασία ή ένα σενάριο."
 
-#: ../../source/manuel_interface.rst:1061
+#: ../../source/manuel_interface.rst:1078
 msgid "Synchroniser deux machines"
 msgstr "Συγχρονισμός δύο υπολογιστών"
 
-#: ../../source/manuel_interface.rst:1063
+#: ../../source/manuel_interface.rst:1080
 msgid ""
 "Copier sa base ``.db`` d'une machine à l'autre, ou la ranger dans un "
 "dossier synchronisé (Syncthing, Dropbox…), finit par l'abîmer : SQLite "
@@ -2628,7 +2668,7 @@ msgstr ""
 "stick, ηλεκτρονικό ταχυδρομείο: δεν υπάρχει ούτε διακομιστής ούτε "
 "λογαριασμός."
 
-#: ../../source/manuel_interface.rst:1071
+#: ../../source/manuel_interface.rst:1088
 msgid ""
 "Sur la machine A, dans la fenêtre d'export, choisissez *Toute la "
 "bibliothèque*, cochez *Seulement ce qui est nouveau depuis le dernier "
@@ -2644,7 +2684,7 @@ msgstr ""
 "μόνο ό,τι έχει μπει στη βιβλιοθήκη από την προηγούμενη εξαγωγή προς τον "
 "ίδιο φάκελο· η πρώτη περιέχει τα πάντα."
 
-#: ../../source/manuel_interface.rst:1077
+#: ../../source/manuel_interface.rst:1094
 msgid ""
 "Sur la machine B, faites de ce dossier le :ref:`dossier surveillé "
 "<dossier_surveille>`. Chaque fichier ``.db`` qui y apparaît est fusionné "
@@ -2658,15 +2698,15 @@ msgstr ""
 "ήδη γνωστή θέση δεν διπλασιάζεται, ένας ήδη γνωστός αγώνας αναγνωρίζεται,"
 " οι συλλογές και τα μαθήματα συγχωνεύονται με βάση το όνομά τους."
 
-#: ../../source/manuel_interface.rst:1082
+#: ../../source/manuel_interface.rst:1099
 msgid "Faites de même dans l'autre sens, avec un second dossier."
 msgstr "Κάντε το ίδιο και προς την αντίθετη κατεύθυνση, με δεύτερο φάκελο."
 
-#: ../../source/manuel_interface.rst:1084
+#: ../../source/manuel_interface.rst:1101
 msgid "Ce qu'il faut savoir :"
 msgstr "Τι πρέπει να γνωρίζετε:"
 
-#: ../../source/manuel_interface.rst:1086
+#: ../../source/manuel_interface.rst:1103
 msgid ""
 "**Le repère « dernière synchronisation » est chez celui qui exporte**, un"
 " par dossier de destination, et n'avance que lorsque le fichier est "
@@ -2679,7 +2719,7 @@ msgstr ""
 "αποτυγχάνει αφήνει το σημάδι στη θέση του: η επόμενη μεταφέρει τις ίδιες "
 "γραμμές."
 
-#: ../../source/manuel_interface.rst:1090
+#: ../../source/manuel_interface.rst:1107
 msgid ""
 "**La synchronisation se fait par ajout seul.** Une suppression ne se "
 "propage pas : supprimer un match sur A ne le supprime pas sur B. Une "
@@ -2707,7 +2747,7 @@ msgstr ""
 " δεν περιλαμβάνονται: μια εξαγωγή του *Ολόκληρη η βιβλιοθήκη* χωρίς το "
 "πλαίσιο τα περιλαμβάνει."
 
-#: ../../source/manuel_interface.rst:1101
+#: ../../source/manuel_interface.rst:1118
 msgid ""
 "**Ce qu'une machine a reçu repart une fois vers l'autre**, puisque c'est "
 "nouveau dans sa bibliothèque ; l'autre le reconnaît sans rien ajouter, et"
@@ -2717,7 +2757,7 @@ msgstr ""
 "αφού είναι νέο στη βιβλιοθήκη του· ο άλλος το αναγνωρίζει χωρίς να "
 "προσθέσει τίποτα, και η επόμενη ανταλλαγή είναι κενή."
 
-#: ../../source/manuel_interface.rst:1104
+#: ../../source/manuel_interface.rst:1121
 msgid ""
 "**Un fichier arrivé pendant que blunderDB était fermé n'est pas perdu** :"
 " au démarrage de la surveillance, chaque ``.db`` déjà présent dans le "
@@ -2736,7 +2776,7 @@ msgstr ""
 "κατά διαστήματα τα ήδη ληφθέντα αρχεία ``sync-…`` ώστε η εκκίνηση αυτή να"
 " παραμένει γρήγορη."
 
-#: ../../source/manuel_interface.rst:1111
+#: ../../source/manuel_interface.rst:1128
 msgid ""
 "**Un export incrémental n'écrase jamais un fichier.** Le fichier "
 "précédent porte peut-être des lignes que l'autre machine n'a pas encore "
@@ -2748,7 +2788,7 @@ msgstr ""
 "ακόμη: μια εξαγωγή σε όνομα αρχείου που υπάρχει ήδη απορρίπτεται. Ορίστε "
 "τον φάκελο, και κάθε εξαγωγή παίρνει εκεί νέο όνομα."
 
-#: ../../source/manuel_interface.rst:1115
+#: ../../source/manuel_interface.rst:1132
 msgid ""
 "**Un fichier réécrit sous un nom déjà vu est fusionné de nouveau** : la "
 "surveillance reconnaît un fichier à son nom, sa taille et sa date de "
@@ -2758,7 +2798,7 @@ msgstr ""
 "συγχωνεύεται ξανά**: η παρακολούθηση αναγνωρίζει ένα αρχείο από το όνομα,"
 " το μέγεθος και την ημερομηνία τροποποίησής του."
 
-#: ../../source/manuel_interface.rst:1118
+#: ../../source/manuel_interface.rst:1135
 msgid ""
 "**La bibliothèque ouverte n'est jamais fusionnée dans elle-même** : si "
 "elle se trouve dans le dossier surveillé, la surveillance la passe."
@@ -2766,7 +2806,7 @@ msgstr ""
 "**Η ανοιχτή βιβλιοθήκη δεν συγχωνεύεται ποτέ με τον εαυτό της**: αν "
 "βρίσκεται στον παρακολουθούμενο φάκελο, η παρακολούθηση την παρακάμπτει."
 
-#: ../../source/manuel_interface.rst:1120
+#: ../../source/manuel_interface.rst:1137
 msgid ""
 "**Un export qui a dû écarter des lignes** (signalées dans le journal) ne "
 "fait pas avancer le repère : le suivant les retente, avec tout ce qui les"
@@ -2776,7 +2816,7 @@ msgstr ""
 "ημερολόγιο) δεν προωθεί το σημάδι: η επόμενη τις ξαναδοκιμάζει, μαζί με "
 "ό,τι ακολουθεί."
 
-#: ../../source/manuel_interface.rst:1122
+#: ../../source/manuel_interface.rst:1139
 msgid ""
 "**Un export n'est jamais vu à moitié écrit** : il est écrit sous un nom "
 "caché puis renommé d'un coup. Un fichier protégé par mot de passe "
@@ -2788,7 +2828,7 @@ msgstr ""
 "(``.dbx``) δεν λαμβάνεται από την παρακολούθηση, που δεν μπορεί να "
 "ζητήσει τον κωδικό."
 
-#: ../../source/manuel_interface.rst:1126
+#: ../../source/manuel_interface.rst:1143
 msgid ""
 "En ligne de commande, ``blunderdb export --type database --incremental "
 "--file <dossier>`` d'un côté et ``blunderdb import --type batch --dir "
@@ -2802,11 +2842,11 @@ msgstr ""
 "δέχεται ``\"incremental\": true`` στο ``/v1/exports.sqlite`` (βλ. "
 ":ref:`headless`)."
 
-#: ../../source/manuel_interface.rst:1134
+#: ../../source/manuel_interface.rst:1151
 msgid "Assistant et MCP"
 msgstr "Βοηθός και MCP"
 
-#: ../../source/manuel_interface.rst:1136
+#: ../../source/manuel_interface.rst:1153
 msgid ""
 "L'onglet **Assistant et MCP** règle deux choses, toutes deux désactivées "
 "par défaut."
@@ -2814,7 +2854,7 @@ msgstr ""
 "Η καρτέλα **Βοηθός και MCP** ρυθμίζει δύο πράγματα, και τα δύο "
 "απενεργοποιημένα από προεπιλογή."
 
-#: ../../source/manuel_interface.rst:1139
+#: ../../source/manuel_interface.rst:1156
 msgid ""
 "Le **serveur MCP local** offre les outils de blunderDB (recherche, "
 "lecture d'une position et de son analyse, statistiques d'un joueur, "
@@ -2844,7 +2884,7 @@ msgstr ""
 "διαγράφεται. Χωρίς ανοιχτό παράθυρο, η εντολή ``blunderdb mcp`` "
 "εξυπηρετεί τα ίδια εργαλεία (βλ. :ref:`cli`)."
 
-#: ../../source/manuel_interface.rst:1151
+#: ../../source/manuel_interface.rst:1168
 msgid ""
 "L'**assistant interne** est un client de ces mêmes outils. Aucun modèle "
 "n'est embarqué : il s'adresse à un fournisseur compatible OpenAI — Ollama"
@@ -2873,7 +2913,7 @@ msgstr ""
 "όχι σύσταση: καμία σύσταση μοντέλου δεν γίνεται χωρίς βαθμολογία από το "
 "πρόγραμμα μέτρησης που διανέμεται με τον πηγαίο κώδικα."
 
-#: ../../source/manuel_interface.rst:1163
+#: ../../source/manuel_interface.rst:1180
 msgid ""
 "Une fois activé, l'assistant est un sous-onglet **Assistant** du panneau "
 "Recherche. Une phrase — « mes erreurs de plus de 50 millipoints dans la "
@@ -2898,11 +2938,11 @@ msgstr ""
 "διακομιστή MCP — και κάθε τροποποίηση που προετοιμάζει εμφανίζεται και "
 "γίνεται μόνο μετά το **Επιβεβαίωση**."
 
-#: ../../source/manuel_interface.rst:1176
+#: ../../source/manuel_interface.rst:1193
 msgid "Synchronisation"
 msgstr "Συγχρονισμός"
 
-#: ../../source/manuel_interface.rst:1178
+#: ../../source/manuel_interface.rst:1195
 msgid ""
 "L'onglet **Synchronisation** tient la bibliothèque ouverte au même état "
 "qu'une bibliothèque distante. Collez l'**adresse du serveur** "
@@ -2920,7 +2960,7 @@ msgstr ""
 "ρυθμίσεων ή σε ένα αρχείο καταγραφής, και δεν περιλαμβάνεται σε μια "
 "εξαγωγή. Για να αφαιρέσετε το διακριτικό, αποθηκεύστε ένα κενό πεδίο."
 
-#: ../../source/manuel_interface.rst:1185
+#: ../../source/manuel_interface.rst:1202
 msgid ""
 "**Synchroniser maintenant** envoie ce qui a changé ici, puis reçoit ce "
 "qui a changé là-bas, une page à la fois ; **Synchroniser au démarrage** "
@@ -2943,7 +2983,7 @@ msgstr ""
 "χρησιμοποιήσιμη και ο συγχρονισμός συνεχίζει από εκεί που σταμάτησε. Το "
 "πρωτόκολλο περιγράφεται στο κεφάλαιο :ref:`headless`."
 
-#: ../../source/manuel_interface.rst:1195
+#: ../../source/manuel_interface.rst:1212
 msgid ""
 "La fenêtre de configuration regroupe également des réglages d'affichage "
 "de l'interface. Un curseur d'**échelle de l'interface** permet d'agrandir"
@@ -2967,15 +3007,15 @@ msgstr ""
 "καλύτερη αξιοποίηση του διαθέσιμου χώρου). Όπως και οι άλλες ρυθμίσεις, "
 "αυτές οι επιλογές διατηρούνται από τη μία συνεδρία στην άλλη."
 
-#: ../../source/manuel_interface.rst:1208
+#: ../../source/manuel_interface.rst:1225
 msgid "Navigation dans les positions"
 msgstr "Πλοήγηση στις θέσεις"
 
-#: ../../source/manuel_interface.rst:1210
+#: ../../source/manuel_interface.rst:1227
 msgid "Par défaut, blunderDB permet de:"
 msgstr "Εξ ορισμού, το blunderDB επιτρέπει:"
 
-#: ../../source/manuel_interface.rst:1212
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "faire défiler les différentes positions de la bibliothèque courante — qui"
 " n'est jamais chargée d'un bloc : blunderDB n'en tient que la liste des "
@@ -2989,15 +3029,15 @@ msgstr ""
 "από αυτήν που εμφανίζεται, ώστε μια βάση με πολλές δεκάδες χιλιάδες "
 "θέσεις να ανοίγει το ίδιο γρήγορα με μια μικρή,"
 
-#: ../../source/manuel_interface.rst:1218
+#: ../../source/manuel_interface.rst:1235
 msgid "afficher les informations d'analyse associées à une position,"
 msgstr "την εμφάνιση των πληροφοριών ανάλυσης που σχετίζονται με μια θέση,"
 
-#: ../../source/manuel_interface.rst:1220
+#: ../../source/manuel_interface.rst:1237
 msgid "afficher, ajouter et modifier les commentaires d'une position."
 msgstr "την εμφάνιση, προσθήκη και τροποποίηση των σχολίων μιας θέσης."
 
-#: ../../source/manuel_interface.rst:1222
+#: ../../source/manuel_interface.rst:1239
 msgid ""
 "Le bouton **Aller à la position** de la barre d'outils ouvre une fenêtre "
 "où saisir directement l'indice d'une position pour y sauter, sans avoir à"
@@ -3009,16 +3049,16 @@ msgstr ""
 "εκεί, χωρίς κύλιση. Είναι το γραφικό αντίστοιχο της εντολής ``[number]`` "
 "της γραμμής εντολών (βλ. :ref:`cmd_positions`)."
 
-#: ../../source/manuel_interface.rst:1227
-#: ../../source/manuel_interface.rst:1246
+#: ../../source/manuel_interface.rst:1244
+#: ../../source/manuel_interface.rst:1263
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
-#: ../../source/manuel_interface.rst:1232
+#: ../../source/manuel_interface.rst:1249
 msgid "Édition de positions"
 msgstr "Επεξεργασία θέσεων"
 
-#: ../../source/manuel_interface.rst:1234
+#: ../../source/manuel_interface.rst:1251
 msgid ""
 "L'appui sur la touche *TAB* ouvre le panneau de recherche et permet "
 "d'éditer une position sur le plateau pour l'ajouter à la base de données "
@@ -3032,7 +3072,7 @@ msgstr ""
 "πουλιών, ο κύβος (cube), το σκορ και η σειρά μπορούν να τροποποιηθούν με "
 "τη βοήθεια του ποντικιού (βλ. :ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1240
+#: ../../source/manuel_interface.rst:1257
 msgid ""
 "La mise à jour d'une position (``write!``) ne change pas le score d'une "
 "position jouée dans un match : ce score est celui de la partie, et les "
@@ -3047,11 +3087,11 @@ msgstr ""
 "σκορ και το πέρασμα από την παρτίδα Crawford στις επόμενες παρτίδες· για "
 "την ίδια θέση σε άλλο σκορ, αποθηκεύστε την ως νέα θέση (*CTRL-S*)."
 
-#: ../../source/manuel_interface.rst:1251
+#: ../../source/manuel_interface.rst:1268
 msgid "La ligne de commande"
 msgstr "Η γραμμή εντολών"
 
-#: ../../source/manuel_interface.rst:1253
+#: ../../source/manuel_interface.rst:1270
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -3070,7 +3110,7 @@ msgstr ""
 " χρήση της γραμμής εντολών, η οποία επιτρέπει μια ισχυρή και ομαλή χρήση "
 "του blunderDB, ιδίως για τις λειτουργίες αναζήτησης θέσεων."
 
-#: ../../source/manuel_interface.rst:1262
+#: ../../source/manuel_interface.rst:1279
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -3080,7 +3120,7 @@ msgstr ""
 "υποβάλετε ένα ερώτημα και να κλείσετε τη γραμμή εντολών, πατήστε το "
 "πλήκτρο *ENTER*."
 
-#: ../../source/manuel_interface.rst:1266
+#: ../../source/manuel_interface.rst:1283
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -3092,7 +3132,7 @@ msgstr ""
 "βάσης δεδομένων εφόσον χρειάζεται. Δεν απαιτούνται ρητές ενέργειες "
 "αποθήκευσης από την πλευρά του χρήστη."
 
-#: ../../source/manuel_interface.rst:1271
+#: ../../source/manuel_interface.rst:1288
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -3100,11 +3140,11 @@ msgstr ""
 "Ανατρέξτε στο :ref:`λίστα εντολών <cmd_mode>` για τη λίστα των διαθέσιμων"
 " εντολών στη γραμμή εντολών."
 
-#: ../../source/manuel_interface.rst:1277
+#: ../../source/manuel_interface.rst:1294
 msgid "La palette de commandes"
 msgstr "Η παλέτα εντολών"
 
-#: ../../source/manuel_interface.rst:1279
+#: ../../source/manuel_interface.rst:1296
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -3120,7 +3160,7 @@ msgstr ""
 "δίπλα-δίπλα, χωρίς διάκριση πεζών-κεφαλαίων ή τόνων: το «χρσκ» βρίσκει "
 "τον χάρτη σκορ, το «lyon» τους αγώνες ενός τουρνουά της Λυόν."
 
-#: ../../source/manuel_interface.rst:1286
+#: ../../source/manuel_interface.rst:1303
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -3134,7 +3174,7 @@ msgstr ""
 "με διπλό κλικ στη βιβλιοθήκη· ένας αγώνας ανοίγει όπως με διπλό κλικ στο "
 "πάνελ Αγώνων."
 
-#: ../../source/manuel_interface.rst:1291
+#: ../../source/manuel_interface.rst:1308
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

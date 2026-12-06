@@ -86,6 +86,9 @@ func TransferBeforeCommit(ctx context.Context, from, to TransferEnd, opts domain
 		return TransferReport{}, err
 	}
 
+	if opts, err = ResolveListScope(srcCtx, from.S, from.Scope, opts); err != nil {
+		return TransferReport{}, err
+	}
 	if err := checkNamed(srcCtx, from, opts); err != nil {
 		return TransferReport{}, err
 	}

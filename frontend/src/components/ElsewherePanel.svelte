@@ -2,8 +2,8 @@
   The « Autres bases » panel (ADR-0101, ADR-0102): the exchange post between open bases. For the
   position on screen, what every other open base knows of it — present or not, its analysis
   judged with this base's thresholds, its comments and their signer, the matches that played it,
-  its nearest boards there — and the two copies, to that base or from it. The lot gathers rows of
-  any base, to copy at once into the one named. A result opens its base on that position; « Show
+  its nearest boards there — and the two copies, to that base or from it, one base per row. The
+  exchange bar above copies more than the position: the list, the lot, the whole base. A result opens its base on that position; « Show
   with x » chooses the board the swap key shows.
 -->
 <script>
@@ -11,17 +11,16 @@
     import { positionStore } from '../stores/positionStore.js';
     import { analysisStore } from '../stores/analysisStore.js';
     import { databasePathStore } from '../stores/databaseStore.js';
-    import { groupIdsStore, activeGroupId, groupName, groupColorIndex, tabGroupsStore } from '../stores/libraryGroupStore.js';
-    import { transferBasketStore, lockedGroupsStore } from '../stores/transferBasketStore.js';
+    import { groupIdsStore, activeGroupId, groupName, groupColorIndex } from '../stores/libraryGroupStore.js';
+    import { lockedGroupsStore } from '../stores/transferBasketStore.js';
     import { librariesWrittenStore } from '../stores/groupActivityStore.js';
     import { loadElsewhere, openElsewhere, togglePin, analysisSummary, formatCost } from '../services/elsewhereService.js';
-    import { copyPositionToPane, fetchPositionFrom, pourBasket, removeFromBasket, emptyBasket, copyToGroup, transferToGroup } from '../services/transferService.js';
+    import { copyPositionToPane, fetchPositionFrom, copyToGroup, transferToGroup } from '../services/transferService.js';
     import { exchangeObjectStore } from '../stores/exchangeObjectStore.js';
     import { ElsewhereObjectInGroups } from '../../wailsjs/go/gui/App.js';
     import { logger } from '../utils/logger.js';
     import { openDatabaseInNewGroup } from '../services/databaseService.js';
-    import { libraryDrag } from '../utils/libraryDrag.js';
-    import { openIdsPrint } from '../services/positionSheetService.js';
+    import ExchangeBar from './ExchangeBar.svelte';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { t } from '../i18n';
 
@@ -29,9 +28,6 @@
     const THUMB_HEIGHT = 96;
 
     let others = $derived($groupIdsStore.filter((id) => id !== $activeGroupId));
-    // The Basket's positions of the library on screen: the only ones its
-    // print can read, the others living in another library.
-    let basketHere = $derived($transferBasketStore.filter((i) => i.kind === 'position' && i.group === $activeGroupId).map((i) => i.id));
     // An empty base shows the empty board (positionStore.js): no checker, nothing to compare.
     let hasPosition = $derived(!!$databasePathStore && !!$positionStore?.board?.points?.some((p) => p.checkers > 0));
 
@@ -51,9 +47,6 @@
     let view = $derived($elsewhereStore.view);
     let settings = $derived(view?.judge?.settings);
     let here = $derived(analysisSummary($analysisStore?.positionId === $positionStore?.id ? $analysisStore : null));
-
-    /** @param {number} id */
-    const baseName = (id) => groupName($tabGroupsStore.find((g) => g.id === id)?.path ?? '') || $t('libraryGroups.unnamed');
 
     /**
      * What a base holds of the position: absent, present, or present with an analysis that is
@@ -160,10 +153,6 @@
         await transferToGroup($activeGroupId, [{ group: src, kind: object.kind, id, label: object.label }]);
         loadObject();
     }
-
-    // The base the lot goes into: chosen in the panel, another open base by default.
-    let lotTarget = $state(0);
-    let lotDst = $derived($groupIdsStore.includes(lotTarget) ? lotTarget : (others[0] ?? 0));
 </script>
 
 <div class="elsewhere-panel" data-testid="elsewhere-panel">
@@ -174,6 +163,7 @@
         </div>
     {:else}
         <p class="intro">{$t('elsewhere.intro')}</p>
+        <ExchangeBar />
         {#if $exchangeObjectStore && objectGroups.length > 0}
             {@const object = $exchangeObjectStore}
             <section class="selection" data-testid="elsewhere-object">
@@ -223,33 +213,33 @@
                     <span class="name" title={g.path}>{name}</span>
                     <span class="status {st}" data-testid="elsewhere-status">{$t(STATUS_KEYS[st])}</span>
                     {#if locked}<span class="muted" title={$t('transfer.lockGroup')}>🔒</span>{/if}
+                    <button
+                        type="button"
+                        class="arrow"
+                        data-testid="elsewhere-copy-to"
+                        disabled={!$positionStore?.id || locked}
+                        title={locked ? $t('transfer.locked') : !$positionStore?.id ? $t('transfer.basketDraft') : $t('elsewhere.copyTo', { base: name })}
+                        aria-label={$t('elsewhere.copyTo', { base: name })}
+                        onclick={() => copyTo(g.group)}>→</button
+                    >
+                    <button
+                        type="button"
+                        class="arrow"
+                        data-testid="elsewhere-fetch-from"
+                        disabled={!g.positionId || $lockedGroupsStore.has($activeGroupId)}
+                        title={$lockedGroupsStore.has($activeGroupId) ? $t('transfer.locked') : $t('elsewhere.fetchFrom', { base: name })}
+                        aria-label={$t('elsewhere.fetchFrom', { base: name })}
+                        onclick={() => fetchFrom(g.group, g.positionId)}>←</button
+                    >
                     {#if g.positionId}
                         <button type="button" class="link" onclick={() => openElsewhere(g.group, g.positionId)} data-testid="elsewhere-open">{$t('elsewhere.open')}</button>
                     {/if}
                 </header>
-                <div class="exchange">
-                    <button
-                        type="button"
-                        class="action"
-                        data-testid="elsewhere-copy-to"
-                        disabled={!$positionStore?.id || locked}
-                        title={locked ? $t('transfer.locked') : !$positionStore?.id ? $t('transfer.basketDraft') : ''}
-                        onclick={() => copyTo(g.group)}>{$t('elsewhere.copyTo', { base: name })}</button
-                    >
-                    <button
-                        type="button"
-                        class="action"
-                        data-testid="elsewhere-fetch-from"
-                        disabled={!g.positionId || $lockedGroupsStore.has($activeGroupId)}
-                        title={$lockedGroupsStore.has($activeGroupId) ? $t('transfer.locked') : ''}
-                        onclick={() => fetchFrom(g.group, g.positionId)}>{$t('elsewhere.fetchFrom', { base: name })}</button
-                    >
-                </div>
                 {#if st === 'otherAnalysis'}
                     <p class="kept" data-testid="elsewhere-kept">{$t('elsewhere.keptThere')}</p>
                 {/if}
                 {#if g.positionId}
-                    <details open>
+                    <details>
                         <summary>{$t('elsewhere.block.analysis')}</summary>
                         <div class="line">
                             {#if summary.kind === 'none'}
@@ -266,7 +256,7 @@
                         </div>
                     </details>
                     {#if g.comments.length > 0}
-                        <details open>
+                        <details>
                             <summary>{$t('elsewhere.block.comments', { n: g.comments.length })}</summary>
                             {#each g.comments as c (c.id)}
                                 <div class="comment">
@@ -288,7 +278,7 @@
                         </details>
                     {/if}
                     {#if g.plays.length > 0}
-                        <details open>
+                        <details>
                             <summary>{$t('elsewhere.block.matches', { n: g.matchesTotal })}</summary>
                             {#if g.playsTruncated}<div class="plays-head">{$t('elsewhere.playsTruncated', { shown: g.plays.length, total: g.matchesTotal })}</div>{/if}
                             <ul class="plays">
@@ -332,59 +322,6 @@
                 {/if}
             </section>
         {/each}
-
-        <!-- The lot: rows of any base, copied at once into the one named; a row dragged here joins it. -->
-        <section class="lot lot-drop" data-testid="transfer-lot" data-library-drop="basket">
-            <header>
-                <span
-                    class="name"
-                    role="button"
-                    tabindex="-1"
-                    use:libraryDrag={() => ($transferBasketStore.length > 0 ? { kind: 'basket', label: $t('transfer.basketTitle', { n: $transferBasketStore.length }) } : null)}
-                    >{$t('transfer.basketTitle', { n: $transferBasketStore.length })}</span
-                >
-                {#if $transferBasketStore.length > 0}
-                    <button type="button" class="link" data-testid="transfer-lot-empty" onclick={() => emptyBasket()}>{$t('transfer.emptyBasket')}</button>
-                {/if}
-                {#if basketHere.length > 0}
-                    <button type="button" class="link" data-testid="transfer-lot-print" title={$t('positionSheet.basketTip')} onclick={() => openIdsPrint(basketHere, $t('positionSheet.basketTitle'))}
-                        >{$t('positionSheet.basket')}</button
-                    >
-                {/if}
-            </header>
-            {#if $transferBasketStore.length === 0}
-                <p class="muted">{$t('transfer.basketHint')}</p>
-            {:else}
-                <ul class="lot-items">
-                    {#each $transferBasketStore as item (`${item.group}:${item.kind}:${item.id}`)}
-                        <li data-testid="transfer-lot-item">
-                            <span class="dot" style="--group-color: var(--group-color-{groupColorIndex(item.group)})" aria-hidden="true"></span>
-                            <span class="what">{$t(KIND_KEYS[item.kind])} {item.label}</span>
-                            <span class="muted">{baseName(item.group)}</span>
-                            <button
-                                type="button"
-                                class="link"
-                                data-testid="transfer-lot-remove"
-                                title={$t('transfer.removeFromLot')}
-                                aria-label={$t('transfer.removeFromLot')}
-                                onclick={() => removeFromBasket(item)}>×</button
-                            >
-                        </li>
-                    {/each}
-                </ul>
-                <div class="exchange">
-                    <label class="muted" for="lot-dst">{$t('transfer.lotInto')}</label>
-                    <select id="lot-dst" data-testid="transfer-lot-dst" value={lotDst} onchange={(e) => (lotTarget = Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value))}>
-                        {#each $tabGroupsStore as group (group.id)}
-                            <option value={group.id}>{group.name || $t('libraryGroups.unnamed')}</option>
-                        {/each}
-                    </select>
-                    <button type="button" class="action" data-testid="transfer-lot-copy" disabled={!lotDst || $lockedGroupsStore.has(lotDst)} onclick={() => pourBasket(lotDst)}
-                        >{$t('transfer.pourInto', { name: baseName(lotDst) })}</button
-                    >
-                </div>
-            {/if}
-        </section>
 
         <footer class="judge" title={$t('elsewhere.swapHint')}>
             {#if settings}
@@ -590,12 +527,13 @@
     .status.absent {
         color: var(--color-text-muted);
     }
-    .exchange {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        align-items: center;
-        margin: 4px 0;
+    .arrow {
+        padding: 0 6px;
+        cursor: pointer;
+    }
+    .arrow:disabled {
+        cursor: default;
+        opacity: 0.4;
     }
     .action {
         padding: 2px 8px;
@@ -610,33 +548,15 @@
         margin: 2px 0;
         color: var(--color-warning);
     }
+    /* Folded, the blocks of a base share one line under its header. */
+    .group details:not([open]) {
+        display: inline-block;
+        margin-right: 10px;
+    }
     details summary {
         cursor: pointer;
         color: var(--color-text-muted);
         margin-top: 4px;
-    }
-    .lot {
-        margin-top: 10px;
-        padding-top: 6px;
-        border-top: 1px solid var(--color-border);
-    }
-    .lot header {
-        display: flex;
-        gap: 8px;
-        align-items: baseline;
-    }
-    .lot-items {
-        list-style: none;
-        margin: 4px 0;
-        padding: 0;
-    }
-    .lot-items li {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-    }
-    .lot-items .what {
-        flex: 1;
     }
     footer.judge {
         margin-top: 10px;

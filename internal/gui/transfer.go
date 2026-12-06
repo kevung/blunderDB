@@ -14,9 +14,11 @@ import (
 
 // TransferBatch is what one library group gives to a transfer: rows named by
 // their ids in that group's library. A drag carries one batch, the lot one
-// per group it was filled from.
+// per group it was filled from. Whole gives the group's whole library, every
+// family the CLI's transfer takes by default.
 type TransferBatch struct {
 	Group         int     `json:"group"`
+	Whole         bool    `json:"whole"`
 	PositionIDs   []int64 `json:"positionIDs"`
 	MatchIDs      []int64 `json:"matchIDs"`
 	TournamentIDs []int64 `json:"tournamentIDs"`
@@ -25,14 +27,14 @@ type TransferBatch struct {
 }
 
 func (b TransferBatch) empty() bool {
-	return len(b.PositionIDs)+len(b.MatchIDs)+len(b.TournamentIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0
+	return !b.Whole && len(b.PositionIDs)+len(b.MatchIDs)+len(b.TournamentIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0
 }
 
 // parts splits off the batch's tournaments: ingest.Transfer gives a match
 // named alone its tournament's record only when no tournament is named beside
 // it, so a lot holding both goes in two transfers.
 func (b TransferBatch) parts() []TransferBatch {
-	if len(b.TournamentIDs) == 0 || len(b.PositionIDs)+len(b.MatchIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0 {
+	if b.Whole || len(b.TournamentIDs) == 0 || len(b.PositionIDs)+len(b.MatchIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0 {
 		return []TransferBatch{b}
 	}
 	rest := b
@@ -45,8 +47,13 @@ func (b TransferBatch) parts() []TransferBatch {
 // match's transcription and aliases. A tournament leaves with all its
 // matches; a match named alone brings its tournament's record and none of the
 // tournament's other matches (ingest.Transfer's rule). WholeLibrary stays
-// off, so that the ids alone say which rows leave.
+// off, so that the ids alone say which rows leave — but for a Whole batch,
+// which leaves as the CLI's transfer without options does
+// (database.WholeLibraryTransfer).
 func (b TransferBatch) options() database.ExportOptions {
+	if b.Whole {
+		return database.WholeLibraryTransfer()
+	}
 	matches := len(b.MatchIDs)+len(b.TournamentIDs) > 0
 	return database.ExportOptions{
 		PositionIDs:                b.PositionIDs,

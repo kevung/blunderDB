@@ -306,3 +306,87 @@ func TestSelection_CommentsWithoutProvenance(t *testing.T) {
 		}
 	}
 }
+
+// A list scope (--position-ids, --search) copies those positions only, with no
+// match nobody named; the rest of the source stays behind.
+func TestCLI_TransferListScope(t *testing.T) {
+	dir := tempDir(t)
+	src := filepath.Join(dir, "src.db")
+	seedTransferLibrary(t, src, "match_with_comment.xg")
+	all := libraryRows(t, src)[0]
+	if all < 3 {
+		t.Fatalf("fixture holds %d positions, need at least 3", all)
+	}
+
+	byIDs := filepath.Join(dir, "ids.db")
+	rep := runTransfer(t, "--from", src, "--to", byIDs, "--position-ids", "1,2")
+	if rep.Exported.Positions != 2 {
+		t.Errorf("--position-ids=1,2 read %d positions, want 2", rep.Exported.Positions)
+	}
+	if got := libraryRows(t, byIDs)[0]; got != 2 {
+		t.Errorf("destination holds %d positions, want 2", got)
+	}
+
+	bySearch := filepath.Join(dir, "search.db")
+	rep = runTransfer(t, "--from", src, "--to", bySearch, "--search", "nc")
+	if rep.Exported.Positions == 0 || rep.Exported.Positions >= all {
+		t.Errorf("--search nc read %d of %d positions, want a strict part", rep.Exported.Positions, all)
+	}
+
+	for name, args := range map[string][]string{
+		"both scopes":       {"--position-ids", "1", "--search", "cube"},
+		"stale id":          {"--position-ids", "999999"},
+		"unknown token":     {"--search", "zzqqxx"},
+		"search finds none": {"--search", "p>99999"},
+	} {
+		cli := &CLI{db: NewDatabase()}
+		var err error
+		captureOut(t, cli, func() {
+			err = cli.runTransfer(append([]string{"--from", src, "--to", filepath.Join(dir, "x.db")}, args...))
+		})
+		cli.db.Close()
+		if err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// export --type database takes the same list scope as transfer, and refuses an
+// id the library does not hold.
+func TestCLI_ExportListScope(t *testing.T) {
+	dir := tempDir(t)
+	src := filepath.Join(dir, "src.db")
+	seedTransferLibrary(t, src, "match_with_comment.xg")
+	all := libraryRows(t, src)[0]
+	export := func(out string, args ...string) error {
+		cli := &CLI{db: NewDatabase()}
+		defer cli.db.Close()
+		var err error
+		captureOut(t, cli, func() {
+			err = cli.runExport(append([]string{"--db", src, "--type", "database", "--file", out}, args...))
+		})
+		return err
+	}
+	byIDs := filepath.Join(dir, "ids.db")
+	if err := export(byIDs, "--position-ids", "1,2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := libraryRows(t, byIDs); got[0] != 2 || got[1] != 0 {
+		t.Errorf("--position-ids=1,2 exported %v, want 2 positions and no match", got)
+	}
+	bySearch := filepath.Join(dir, "search.db")
+	if err := export(bySearch, "--search", "nc"); err != nil {
+		t.Fatal(err)
+	}
+	if got := libraryRows(t, bySearch)[0]; got == 0 || got >= all {
+		t.Errorf("--search nc exported %d of %d positions, want a strict part", got, all)
+	}
+	for name, args := range map[string][]string{
+		"stale id":    {"--position-ids", "999999"},
+		"both scopes": {"--position-ids", "1", "--search", "nc"},
+	} {
+		if err := export(filepath.Join(dir, "x.db"), args...); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
