@@ -57,8 +57,8 @@
         handleOpenCollection,
         addSearchToFilterLibrary
     } from './services/positionService.js';
-    import { importDatabase, importPosition, handleFileDrop, importIdentifier } from './services/importService.js';
-    import { exportDatabase } from './services/exportService.js';
+    import { importPosition, handleFileDrop, importIdentifier } from './services/importService.js';
+    import { mergeFromFile, exportToFile } from './services/exchangeFileService.js';
     import { saveSessionState } from './services/sessionService.js';
     import { handleKeyDown, toggleHelpModal, focusSearchTab } from './services/keyboardService.js';
     import { registerKeys } from './services/keyDispatch.js';
@@ -383,10 +383,10 @@
             onToggleHelp: toggleHelpModal,
             onNewDatabase: newDatabase,
             onOpenDatabase: openDatabase,
-            onImportDatabase: importDatabase,
+            onImportDatabase: mergeFromFile,
             onImportPaperArchive: () => import('./services/paperArchiveService.js').then((m) => m.importPaperArchive()),
             onImportDocument: () => import('./services/documentImportService.js').then((m) => m.startDocumentImport()),
-            onExportDatabase: exportDatabase,
+            onExportDatabase: () => exportToFile(),
             importPosition,
             onImportIdentifier: importIdentifier,
             onTraining: startTrainingCommand,

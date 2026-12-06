@@ -8,7 +8,9 @@
   and makes it the destination: Copy fills it. A button, not an option: the arrows walk a closed
   select's options and fire its change under WebKitGTK, which must never open a file dialog.
   The families drawer narrows what the copy carries, preview included, with the families and
-  defaults of the transfer command (transferFamilies.js).
+  defaults of the transfer command (transferFamilies.js). A file is the other end (ADR-0125):
+  « From: File… » merges one into the base on screen, families chosen in the merge's own drawer;
+  « File… » beside the destinations opens the export dialog with this bar's choice.
 -->
 <script>
     import { get } from 'svelte/store';
@@ -22,6 +24,7 @@
     import { toggleBasket, removeFromBasket, emptyBasket } from '../services/transferService.js';
     import { loadElsewhere } from '../services/elsewhereService.js';
     import { createBaseBeside } from '../services/databaseService.js';
+    import { mergeFromFile, exportToFile } from '../services/exchangeFileService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
     import { transferFamilies, rowLeaves } from '../services/transferFamilies.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
@@ -161,6 +164,12 @@
 
 <section class="exchange-bar" data-testid="exchange-bar" aria-label={$t('elsewhere.bar.label')}>
     <div class="row">
+        <span class="label">{$t('elsewhere.bar.from')}</span>
+        <button type="button" class="link" data-testid="exchange-from-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.fromFileTip')} onclick={() => mergeFromFile()}
+            >{$t('elsewhere.bar.file')}</button
+        >
+    </div>
+    <div class="row">
         <span class="label">{$t('elsewhere.bar.what')}</span>
         <div class="choices" role="radiogroup" aria-label={$t('elsewhere.bar.what')}>
             {#each CHOICES as choice (choice)}
@@ -212,6 +221,9 @@
             {/each}
         </select>
         <button type="button" class="link" data-testid="exchange-new-base" disabled={creating} onclick={newBase}>{$t('elsewhere.newBaseBeside')}</button>
+        <button type="button" class="link" data-testid="exchange-to-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.toFileTip')} onclick={() => exportToFile(without)}
+            >{$t('elsewhere.bar.file')}</button
+        >
         <span class="plan" data-testid="exchange-plan">
             {#if plan && plan.added >= 0}
                 {$t('elsewhere.bar.adds')}

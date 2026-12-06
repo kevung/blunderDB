@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Άνοιγμα αγώνα {id}",
         "journalMore": "… και {n} ακόμη αρχεία (πλήρες ημερολόγιο: imports.files ή --format json)",
         "interruptedTitle": "Η εισαγωγή διακόπηκε",
-        "resume": "Συνέχιση"
+        "resume": "Συνέχιση",
+        "rowTournaments": "Τουρνουά",
+        "rowCollections": "Συλλογές",
+        "rowLessons": "Μαθήματα",
+        "rowDecks": "Τράπουλες Anki",
+        "rowFilters": "Φίλτρα"
     },
     "warning": {
         "title": "Προειδοποίηση",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Άνοιγμα αυτών των θέσεων",
             "lotKey": "Shift+B",
             "families": "Οικογένειες",
-            "familiesDefault": "Προεπιλεγμένες οικογένειες"
+            "familiesDefault": "Προεπιλεγμένες οικογένειες",
+            "from": "Από",
+            "file": "Αρχείο…",
+            "toFileTip": "Εξαγωγή σε αρχείο",
+            "fromFileTip": "Συγχώνευση αρχείου σε αυτή τη βάση"
         },
         "object": {
             "heading": "Επιλογή: {kind} «{label}»",

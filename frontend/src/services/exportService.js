@@ -20,8 +20,8 @@ import {
 
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionsStore, browsingLibrary, listedIds, openLibrary } from '../stores/positionStore.js';
-import { openMatchListInPanel } from './positionLoader.js';
-import { statusBarModeStore, openModal, closeModal, MODAL } from '../stores/uiStore.js';
+import { openMatchListInPanel, openPositionIDs, openTournamentListInPanel } from './positionLoader.js';
+import { statusBarModeStore, openModal, closeModal, MODAL, activeTabStore } from '../stores/uiStore.js';
 import { collectionsStore } from '../stores/collectionStore.js';
 import { tournamentsStore } from '../stores/tournamentStore.js';
 import {
@@ -93,7 +93,35 @@ export async function setExportScope(library) {
     exportPositionCountStore.set(data.count);
 }
 
-export async function exportDatabase() {
+/** @type {Record<string, string>} The export option each transfer family's flag sets (ADR-0125). */
+const FAMILY_OPTIONS = {
+    analysis: 'includeAnalysis',
+    'played-moves': 'includePlayedMoves',
+    comments: 'includeComments',
+    matches: 'includeMatches',
+    transcriptions: 'includeTranscriptions',
+    aliases: 'includeAliases',
+    tournaments: 'includeTournaments',
+    collections: 'includeCollections',
+    decks: 'includeAnkiDecks',
+    lessons: 'includeLessons',
+    filters: 'includeFilterLibrary'
+};
+
+/**
+ * The export options that leave the families keyed in without behind.
+ * @param {string[]} without transfer family keys
+ */
+export function familiesLeftBehind(without) {
+    return Object.fromEntries(without.filter((k) => FAMILY_OPTIONS[k]).map((k) => [FAMILY_OPTIONS[k], false]));
+}
+
+/**
+ * Opens the export dialog. From the « Autres bases » panel it comes pre-filled: whole (the base
+ * rather than the list on screen) and the families the exchange bar leaves behind.
+ * @param {{ whole?: boolean, without?: string[] }} [prefill]
+ */
+export async function exportDatabase({ whole = false, without = [] } = {}) {
     logger.log('exportDatabase');
 
     if (!get(databasePathStore)) {
@@ -111,7 +139,7 @@ export async function exportDatabase() {
     try {
         scopes = {};
         listed = null;
-        const library = browsingLibrary();
+        const library = whole || browsingLibrary();
 
         try {
             collectionsStore.set((await GetAllCollections()) || []);
@@ -147,7 +175,7 @@ export async function exportDatabase() {
             logger.log('Could not read the source metadata:', e);
         }
 
-        exportOptionsStore.update((o) => ({ ...o, ...scopeDefaults(library) }));
+        exportOptionsStore.update((o) => ({ ...o, ...scopeDefaults(library), ...familiesLeftBehind(without) }));
         exportModalModeStore.set('metadata');
         openModal(MODAL.EXPORT_DATABASE);
     } catch (error) {
@@ -391,6 +419,22 @@ export async function openExportPositions(library) {
 export async function openExportMatches(ids) {
     handleExportCancel();
     await openMatchListInPanel(ids);
+}
+
+/** @type {Record<string, string>} The panel that lists the rows of a family the export counts. */
+const FAMILY_TABS = { transcriptions: 'transcription', collections: 'collections', lessons: 'collections', ankiDecks: 'anki', filters: 'search' };
+
+/**
+ * Opens the rows behind one count of the export's plan: the positions carrying the comments, the
+ * tournaments in their panel, the panel listing any other family.
+ * @param {string} family a family of ingest.PlanExport
+ * @param {number[]} ids
+ */
+export async function openExportFamily(family, ids) {
+    handleExportCancel();
+    if (family === 'comments') openPositionIDs(ids);
+    else if (family === 'tournaments') openTournamentListInPanel(ids);
+    else if (FAMILY_TABS[family]) activeTabStore.set(FAMILY_TABS[family]);
 }
 
 export function handleExportCancel() {

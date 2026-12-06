@@ -14,6 +14,7 @@
         importModalModeStore,
         importAnalysisStore,
         importResultStore,
+        importWithoutStore,
         showFileImportModalStore,
         fileImportModeStore,
         fileImportTotalFilesStore,
@@ -31,6 +32,8 @@
         handleImportCommit,
         handleImportCancel,
         handleImportClose,
+        openMergedPositions,
+        openMergedTab,
         handleFileImportCancel,
         handleFileImportMinimize,
         handleFileImportClose,
@@ -39,7 +42,7 @@
         openJournalMatch,
         analyzeRemainingAfterImport
     } from '../services/importService.js';
-    import { handleExportCommit, handleExportCancel, setExportScope, openExportPositions, openExportMatches, planExport, plannedIds } from '../services/exportService.js';
+    import { handleExportCommit, handleExportCancel, setExportScope, openExportPositions, openExportMatches, openExportFamily, planExport, plannedIds } from '../services/exportService.js';
     import { toggleHelpModal } from '../services/keyboardService.js';
     import { confirmModalStore, resolveConfirm } from '../services/confirmService.js';
 
@@ -130,6 +133,9 @@
         mode={$importModalModeStore}
         analysis={$importAnalysisStore}
         result={$importResultStore}
+        bind:without={$importWithoutStore}
+        onOpenPositions={openMergedPositions}
+        onOpen={openMergedTab}
         onCancel={handleImportCancel}
         onCommit={handleImportCommit}
         onClose={handleImportClose}
@@ -172,6 +178,7 @@
         onScope={setExportScope}
         onOpenPositions={openExportPositions}
         onOpenMatches={openExportMatches}
+        onOpenFamily={openExportFamily}
         planFor={planExport}
         planIdsFor={plannedIds}
         bind:metadata={$exportMetadataStore}

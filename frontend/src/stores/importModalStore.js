@@ -23,8 +23,17 @@ export const importResultStore = writable({
     livingCollectionsFrozen: /** @type {string[]} */ ([]),
     livingCollectionsOnManual: /** @type {string[]} */ ([]),
     unreadable: /** @type {string[]} */ ([]),
-    analysesSkipped: 0
+    analysesSkipped: 0,
+    tournaments: 0,
+    collections: 0,
+    lessons: 0,
+    decks: 0,
+    filters: 0,
+    createdPositionIDs: /** @type {number[]} */ ([])
 });
+// The families the merge of a file leaves in it (transfer keys, ADR-0125); null until the drawer
+// has read the merge's defaults.
+export const importWithoutStore = writable(/** @type {string[] | null} */ (null));
 
 export const showFileImportModalStore = writable(false);
 export const fileImportModeStore = writable('idle'); // 'idle', 'importing', 'completed'

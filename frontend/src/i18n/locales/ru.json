@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Открыть матч {id}",
         "journalMore": "… и ещё {n} файлов (полный журнал: imports.files или --format json)",
         "interruptedTitle": "Импорт прерван",
-        "resume": "Продолжить"
+        "resume": "Продолжить",
+        "rowTournaments": "Турниры",
+        "rowCollections": "Коллекции",
+        "rowLessons": "Уроки",
+        "rowDecks": "Колоды Anki",
+        "rowFilters": "Фильтры"
     },
     "warning": {
         "title": "Предупреждение",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Открыть эти позиции",
             "lotKey": "Shift+B",
             "families": "Семейства",
-            "familiesDefault": "Семейства по умолчанию"
+            "familiesDefault": "Семейства по умолчанию",
+            "from": "Из",
+            "file": "Файл…",
+            "toFileTip": "Экспортировать в файл",
+            "fromFileTip": "Объединить файл с этой базой"
         },
         "object": {
             "heading": "Выбрано: {kind} «{label}»",

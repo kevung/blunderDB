@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Avaa ottelu {id}",
         "journalMore": "… ja {n} tiedostoa lisää (koko loki: imports.files tai --format json)",
         "interruptedTitle": "Tuonti keskeytyi",
-        "resume": "Jatka"
+        "resume": "Jatka",
+        "rowTournaments": "Turnaukset",
+        "rowCollections": "Kokoelmat",
+        "rowLessons": "Oppitunnit",
+        "rowDecks": "Anki-pakat",
+        "rowFilters": "Suodattimet"
     },
     "warning": {
         "title": "Varoitus",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Avaa nämä asemat",
             "lotKey": "Vaihto+B",
             "families": "Perheet",
-            "familiesDefault": "Oletusperheet"
+            "familiesDefault": "Oletusperheet",
+            "from": "Mistä",
+            "file": "Tiedosto…",
+            "toFileTip": "Vie tiedostoon",
+            "fromFileTip": "Yhdistä tiedosto tähän tietokantaan"
         },
         "object": {
             "heading": "Valinta: {kind} ”{label}”",

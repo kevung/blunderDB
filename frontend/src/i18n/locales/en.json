@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Open match {id}",
         "journalMore": "… and {n} more files (full journal: imports.files, or --format json)",
         "interruptedTitle": "Import interrupted",
-        "resume": "Resume"
+        "resume": "Resume",
+        "rowTournaments": "Tournaments",
+        "rowCollections": "Collections",
+        "rowLessons": "Lessons",
+        "rowDecks": "Anki decks",
+        "rowFilters": "Filters"
     },
     "warning": {
         "title": "Warning",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Open these positions",
             "lotKey": "Shift+B",
             "families": "Families",
-            "familiesDefault": "Default families"
+            "familiesDefault": "Default families",
+            "from": "From",
+            "file": "File…",
+            "toFileTip": "Export to a file",
+            "fromFileTip": "Merge a file into this base"
         },
         "object": {
             "heading": "Selection: {kind} “{label}”",

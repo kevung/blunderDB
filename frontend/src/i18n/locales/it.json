@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Apri la partita {id}",
         "journalMore": "… e altri {n} file (registro completo: imports.files o --format json)",
         "interruptedTitle": "Importazione interrotta",
-        "resume": "Riprendi"
+        "resume": "Riprendi",
+        "rowTournaments": "Tornei",
+        "rowCollections": "Collezioni",
+        "rowLessons": "Lezioni",
+        "rowDecks": "Mazzi Anki",
+        "rowFilters": "Filtri"
     },
     "warning": {
         "title": "Avviso",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Apri queste posizioni",
             "lotKey": "Maiusc+B",
             "families": "Famiglie",
-            "familiesDefault": "Famiglie predefinite"
+            "familiesDefault": "Famiglie predefinite",
+            "from": "Da",
+            "file": "File…",
+            "toFileTip": "Esporta in un file",
+            "fromFileTip": "Unisci un file a questa base"
         },
         "object": {
             "heading": "Selezione: {kind} «{label}»",

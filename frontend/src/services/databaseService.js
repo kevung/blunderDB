@@ -507,9 +507,26 @@ function protectedCopyMessage(/** @type {unknown} */ error) {
     return text;
 }
 
+/** @type {((path: string) => Promise<void>) | null} What a password asked for something else than opening goes on to. */
+let afterUnlock = null;
+
+/**
+ * Asks for the password of a protected copy, then hands the ordinary file it becomes to then
+ * (the merge of a file) instead of opening it.
+ * @param {string} path
+ * @param {(path: string) => Promise<void>} then
+ */
+export function unlockProtectedCopyFor(path, then) {
+    afterUnlock = then;
+    protectedCopyErrorStore.set('');
+    protectedCopyPathStore.set(path);
+    openModal(MODAL.PROTECTED_COPY);
+}
+
 export async function unlockProtectedCopy(/** @type {string} */ password, removeContainer = false) {
     const source = get(protectedCopyPathStore);
     if (!source) return;
+    const then = afterUnlock;
     try {
         const opened = await OpenProtectedCopyPath(source, password);
         // Only once the database is out: a failure here must never cost the container, which
@@ -520,6 +537,11 @@ export async function unlockProtectedCopy(/** @type {string} */ password, remove
         closeModal();
         protectedCopyPathStore.set('');
         protectedCopyErrorStore.set('');
+        afterUnlock = null;
+        if (then) {
+            await then(opened);
+            return;
+        }
         await openDatabaseByPath(opened);
         // openDatabaseByPath reports the ordinary "database opened" message; say explicitly
         // that the password was accepted, since that is what the user was just asked for.
@@ -531,6 +553,7 @@ export async function unlockProtectedCopy(/** @type {string} */ password, remove
 }
 
 export function cancelProtectedCopy() {
+    afterUnlock = null;
     closeModal();
     protectedCopyPathStore.set('');
     protectedCopyErrorStore.set('');

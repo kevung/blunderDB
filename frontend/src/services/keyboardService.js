@@ -50,9 +50,9 @@ import {
     showDatesAndMetadata
 } from './positionService.js';
 import { pagePosition } from './positionNavigation.js';
-import { importDatabase, importPosition, importFolder, pastePosition } from './importService.js';
+import { importPosition, importFolder, pastePosition } from './importService.js';
+import { mergeFromFile, exportToFile } from './exchangeFileService.js';
 import { undoTranscription } from './transcriptionService.js';
-import { exportDatabase } from './exportService.js';
 import { copyPosition, copyBoardImage, copyBoardWithAnalysisImage } from './clipboardService.js';
 import { runPinnedFilter } from './filterLibraryService.js';
 import { toggleCommandPalette, openDirectionSearch } from './commandPalette.js';
@@ -395,7 +395,7 @@ export function handleKeyDown(event) {
     } else if (event.ctrlKey && letter('q')) {
         exitApp();
     } else if (event.ctrlKey && event.shiftKey && letter('i')) {
-        importDatabase();
+        mergeFromFile();
     } else if (event.ctrlKey && event.shiftKey && letter('f')) {
         importFolder();
     } else if (event.ctrlKey && letter('i')) {
@@ -426,7 +426,7 @@ export function handleKeyDown(event) {
     } else if (event.ctrlKey && letter('v')) {
         pastePosition();
     } else if (event.ctrlKey && event.shiftKey && letter('s')) {
-        exportDatabase();
+        exportToFile();
     } else if (event.ctrlKey && letter('s')) {
         saveCurrentPosition();
     } else if (event.ctrlKey && letter('u')) {

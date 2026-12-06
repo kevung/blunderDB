@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "マッチ {id} を開く",
         "journalMore": "…ほか {n} ファイル（全記録：imports.files または --format json）",
         "interruptedTitle": "インポートが中断されました",
-        "resume": "再開"
+        "resume": "再開",
+        "rowTournaments": "トーナメント",
+        "rowCollections": "コレクション",
+        "rowLessons": "レッスン",
+        "rowDecks": "Anki デッキ",
+        "rowFilters": "フィルター"
     },
     "warning": {
         "title": "警告",
@@ -3813,7 +3818,11 @@
             "openPlanned": "これらの局面を開く",
             "lotKey": "Shift+B",
             "families": "ファミリー",
-            "familiesDefault": "既定のファミリー"
+            "familiesDefault": "既定のファミリー",
+            "from": "元",
+            "file": "ファイル…",
+            "toFileTip": "ファイルにエクスポート",
+            "fromFileTip": "ファイルをこのベースに統合"
         },
         "object": {
             "heading": "選択：{kind}「{label}」",

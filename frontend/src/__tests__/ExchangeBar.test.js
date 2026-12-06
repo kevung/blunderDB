@@ -20,6 +20,7 @@ vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn(),
 vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: vi.fn() }));
 vi.mock('../services/elsewhereService.js', () => ({ loadElsewhere: vi.fn() }));
 vi.mock('../services/positionSheetService.js', () => ({ openIdsPrint: vi.fn() }));
+vi.mock('../services/exchangeFileService.js', () => ({ mergeFromFile: vi.fn(), exportToFile: vi.fn() }));
 vi.mock('../stores/libraryCountsStore.js', () => ({ refreshLibraryCounts: vi.fn() }));
 vi.mock('../stores/libraryGroupStore.js', async (orig) => {
     const { writable } = await import('svelte/store');
@@ -27,6 +28,7 @@ vi.mock('../stores/libraryGroupStore.js', async (orig) => {
 });
 
 import { TransferToGroup, PlanTransferToGroup, CopyPositionToGroup, TransferFamilies } from '../../wailsjs/go/gui/App.js';
+import { mergeFromFile, exportToFile } from '../services/exchangeFileService.js';
 import { openPositionIDs } from '../services/positionLoader.js';
 import { createBaseBeside, setStatusBarMessage } from '../services/databaseService.js';
 import { tabGroupsStore } from '../stores/libraryGroupStore.js';
@@ -240,5 +242,15 @@ describe('ExchangeBar', () => {
         render(ExchangeBar);
         await new Promise((r) => setTimeout(r, 20));
         expect(get(exchangeWithoutStore)).toEqual([]);
+    });
+
+    it('a file is the other end: From merges one, File… exports what the bar leaves out', async () => {
+        exchangeWithoutStore.set(['lessons']);
+        exchangeWhatStore.set('all');
+        const { getByTestId } = render(ExchangeBar);
+        await fireEvent.click(getByTestId('exchange-from-file'));
+        expect(mergeFromFile).toHaveBeenCalled();
+        await fireEvent.click(getByTestId('exchange-to-file'));
+        expect(exportToFile).toHaveBeenCalledWith(['lessons']);
     });
 });

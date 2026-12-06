@@ -1314,7 +1314,12 @@
         "journalOpenMatch": "Match {id} öffnen",
         "journalMore": "… und {n} weitere Dateien (vollständiges Protokoll: imports.files oder --format json)",
         "interruptedTitle": "Import unterbrochen",
-        "resume": "Fortsetzen"
+        "resume": "Fortsetzen",
+        "rowTournaments": "Turniere",
+        "rowCollections": "Sammlungen",
+        "rowLessons": "Lektionen",
+        "rowDecks": "Anki-Stapel",
+        "rowFilters": "Filter"
     },
     "warning": {
         "title": "Warnung",
@@ -3813,7 +3818,11 @@
             "openPlanned": "Diese Positionen öffnen",
             "lotKey": "Umschalt+B",
             "families": "Familien",
-            "familiesDefault": "Standardfamilien"
+            "familiesDefault": "Standardfamilien",
+            "from": "Von",
+            "file": "Datei…",
+            "toFileTip": "In eine Datei exportieren",
+            "fromFileTip": "Eine Datei in diese Datenbank zusammenführen"
         },
         "object": {
             "heading": "Auswahl: {kind} „{label}“",

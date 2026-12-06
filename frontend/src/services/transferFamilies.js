@@ -4,7 +4,7 @@
 // row each one names), with the labels the export dialog already gives them.
 import { TransferFamilies } from '../../wailsjs/go/gui/App.js';
 
-/** @typedef {{ key: string, label: string, default: boolean, carriedBy: string[], withPositions: boolean, rows: string }} Family */
+/** @typedef {{ key: string, label: string, default: boolean, mergeDefault: boolean, carriedBy: string[], withPositions: boolean, rows: string }} Family */
 
 /** @type {Record<string, string>} */
 export const FAMILY_LABEL_KEYS = {
@@ -17,7 +17,8 @@ export const FAMILY_LABEL_KEYS = {
     tournaments: 'export.rowTournaments',
     collections: 'export.rowCollections',
     decks: 'export.rowDecks',
-    lessons: 'export.rowLessons'
+    lessons: 'export.rowLessons',
+    filters: 'export.rowFilters'
 };
 
 /**
@@ -30,11 +31,22 @@ export async function transferFamilies(translate) {
     return families.map((f) => ({
         key: f.key,
         default: f.default,
+        mergeDefault: !!f.mergeDefault,
         carriedBy: f.carriedBy ?? [],
         withPositions: !!f.withPositions,
         rows: f.rows ?? '',
         label: FAMILY_LABEL_KEYS[f.key] ? translate(FAMILY_LABEL_KEYS[f.key]) : f.key
     }));
+}
+
+/**
+ * The families as the merge of a file offers them: the same keys, each on by the merge's default
+ * (database.WholeFileMerge), which the drawer reads as its default.
+ * @param {Family[]} families
+ * @returns {Family[]}
+ */
+export function mergeFamilies(families) {
+    return families.map((f) => ({ ...f, default: f.mergeDefault }));
 }
 
 /**
