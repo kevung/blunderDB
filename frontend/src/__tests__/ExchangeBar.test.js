@@ -5,6 +5,10 @@ import { get } from 'svelte/store';
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     TransferToGroup: vi.fn(),
     PlanTransferToGroup: vi.fn(),
+    TransferFamilies: vi.fn(async () => [
+        { key: 'analysis', default: true },
+        { key: 'matches', default: true }
+    ]),
     SetLibraryGroupLocked: vi.fn(),
     CopyPositionToGroup: vi.fn(),
     UndoPositionCopy: vi.fn()
@@ -27,7 +31,7 @@ import { tabGroupsStore } from '../stores/libraryGroupStore.js';
 import { groupIdsStore, activeGroupId } from '../stores/groupActivityStore.js';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore } from '../stores/transferBasketStore.js';
+import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore, exchangeWithoutStore } from '../stores/transferBasketStore.js';
 import ExchangeBar from '../components/ExchangeBar.svelte';
 
 const done = { receipt: 0, group: 2, positions: 1, matches: 0, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false };
@@ -47,6 +51,7 @@ describe('ExchangeBar', () => {
         transferBasketStore.set([]);
         exchangeWhatStore.set('position');
         exchangeToStore.set(0);
+        exchangeWithoutStore.set([]);
         databasePathStore.set('/libs/mine.db');
         positionStore.set({ ...emptyPosition(), id: 7 });
         vi.mocked(PlanTransferToGroup).mockResolvedValue(/** @type {any} */ ({ positions: 3, added: 2, held: 1, groups: [{ group: 1, added: [7, 8], held: [9] }] }));
@@ -151,5 +156,28 @@ describe('ExchangeBar', () => {
         expect(dst.value).toBe('0');
         expect(get(exchangeToStore)).toBe(0);
         expect(PlanTransferToGroup).not.toHaveBeenCalled();
+    });
+
+    it('a family left behind in the drawer narrows the preview and the copy alike', async () => {
+        exchangeWhatStore.set('all');
+        const { getByTestId } = render(ExchangeBar);
+        await vi.waitFor(() => expect(getByTestId('exchange-families-toggle').textContent).toContain('2/2'));
+        await fireEvent.click(getByTestId('exchange-families-toggle'));
+        await fireEvent.click(getByTestId('exchange-families-matches'));
+        await vi.waitFor(() => expect(PlanTransferToGroup).toHaveBeenLastCalledWith(2, [expect.objectContaining({ whole: true, without: ['matches'] })]));
+        // The preview's counts still open what they count.
+        await vi.waitFor(() => expect(getByTestId('exchange-plan-added').textContent).toBe('2'));
+        await fireEvent.click(getByTestId('exchange-plan-added'));
+        await vi.waitFor(() => expect(openPositionIDs).toHaveBeenCalledWith([7, 8]));
+        await fireEvent.click(getByTestId('exchange-copy'));
+        await vi.waitFor(() => expect(TransferToGroup).toHaveBeenCalledWith(2, [expect.objectContaining({ whole: true, without: ['matches'] })]));
+    });
+
+    it('the position on screen, a family left behind, goes through the transfer that honours it', async () => {
+        exchangeWithoutStore.set(['comments']);
+        const { getByTestId } = render(ExchangeBar);
+        await vi.waitFor(() => expect(getByTestId('exchange-copy').hasAttribute('disabled')).toBe(false));
+        await fireEvent.click(getByTestId('exchange-copy'));
+        await vi.waitFor(() => expect(TransferToGroup).toHaveBeenCalledWith(2, [expect.objectContaining({ positionIDs: [7], without: ['comments'] })]));
     });
 });

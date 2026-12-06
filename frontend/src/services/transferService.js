@@ -16,7 +16,7 @@ import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('../stores/transferBasketStore.js').TransferItem} TransferItem
- * @typedef {{ group: number, whole?: boolean, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[] }} TransferBatch
+ * @typedef {{ group: number, whole?: boolean, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[], without?: string[] }} TransferBatch
  */
 
 const FIELD = /** @type {const} */ ({ position: 'positionIDs', match: 'matchIDs', tournament: 'tournamentIDs', collection: 'collectionIDs', lesson: 'lessonIDs' });
@@ -49,9 +49,11 @@ const isLocked = (id) => get(lockedGroupsStore).has(id);
  * so; items of dst itself have nothing to copy. Resolves to whether the transfer ran to its end.
  * @param {number} dst
  * @param {TransferItem[]} items
+ * @param {string[]} [without] the families left behind
  */
-export function transferToGroup(dst, items) {
-    return transferBatches(dst, batchesOf(items.filter((i) => i.group !== dst)));
+export function transferToGroup(dst, items, without = []) {
+    const batches = batchesOf(items.filter((i) => i.group !== dst));
+    return transferBatches(dst, without.length > 0 ? batches.map((b) => ({ ...b, without })) : batches);
 }
 
 /**
@@ -261,15 +263,16 @@ export function liveBasketItems() {
  * Pours the whole basket into group dst at once. What it copied leaves the basket; on a
  * refusal or a failure the basket stays as it was, to pour again.
  * @param {number} dst
+ * @param {string[]} [without] the families left behind
  */
-export async function pourBasket(dst) {
+export async function pourBasket(dst, without = []) {
     const items = liveBasketItems();
     if (items.length !== get(transferBasketStore).length) transferBasketStore.set(items);
     if (items.length === 0) {
         setStatusBarMessage(tMsg('transfer.basketEmpty'));
         return false;
     }
-    const ok = await transferToGroup(dst, items);
+    const ok = await transferToGroup(dst, items, without);
     if (ok) transferBasketStore.update((now) => now.filter((i) => !items.includes(i) || i.group === dst));
     return ok;
 }

@@ -241,6 +241,8 @@ export const OUTSIDE = [
     'exchangeWhatStore',
     // Where it sends it: a group id, the desktop's too; the bar falls back when it is the group shown.
     'exchangeToStore',
+    // The families it leaves behind: the desktop's choice, as the transfer command's flags are a call's.
+    'exchangeWithoutStore',
     // The Eval panel's view, the roll trail, its previewed roll and the score map's length: the board's transient state.
     'evalViewStore',
     'rollTrailStore',

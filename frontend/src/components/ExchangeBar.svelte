@@ -7,12 +7,14 @@
   the destinations creates a blank base in a group of its own, the active one staying on screen,
   and makes it the destination: Copy fills it. A button, not an option: the arrows walk a closed
   select's options and fire its change under WebKitGTK, which must never open a file dialog.
+  The families drawer narrows what the copy carries, preview included, with the families and
+  defaults of the transfer command (transferFamilies.js).
 -->
 <script>
     import { positionStore, positionsStore, openLibrary } from '../stores/positionStore.js';
     import { databasePathStore } from '../stores/databaseStore.js';
     import { groupIdsStore, activeGroupId, groupName, groupColorIndex, tabGroupsStore } from '../stores/libraryGroupStore.js';
-    import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore } from '../stores/transferBasketStore.js';
+    import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore, exchangeWithoutStore } from '../stores/transferBasketStore.js';
     import { librariesWrittenStore } from '../stores/groupActivityStore.js';
     import { activeTabStore } from '../stores/uiStore.js';
     import { planExchange, copyExchange, openPlanned, openLotPositions } from '../services/exchangeService.js';
@@ -20,7 +22,9 @@
     import { loadElsewhere } from '../services/elsewhereService.js';
     import { createBaseBeside } from '../services/databaseService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
+    import { transferFamilies } from '../services/transferFamilies.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
+    import FamilyDrawer from './FamilyDrawer.svelte';
     import { CountPositions } from '../../wailsjs/go/database/Database.js';
     import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
@@ -63,6 +67,22 @@
             .catch((error) => logger.error('counting the base failed:', error));
     });
 
+    /** @type {{ key: string, label: string, default: boolean }[]} */
+    let families = $state([]);
+    let familiesRead = false;
+    $effect(() => {
+        const translate = $t;
+        transferFamilies(translate)
+            .then((list) => {
+                families = list;
+                // A family off by default starts left behind, the first time only.
+                if (!familiesRead) exchangeWithoutStore.update((w) => (w.length > 0 ? w : list.filter((f) => !f.default).map((f) => f.key)));
+                familiesRead = true;
+            })
+            .catch((error) => logger.error('listing the transfer families failed:', error));
+    });
+    let without = $derived($exchangeWithoutStore);
+
     let what = $derived($exchangeWhatStore);
     let sendable = $derived(what === 'position' ? !!positionId : what === 'list' ? listLength > 0 : what === 'lot' ? lotLength > 0 : libraryCount > 0);
 
@@ -79,13 +99,14 @@
         else if (choice === 'list') void listLength;
         else if (choice === 'lot') void $transferBasketStore;
         void $librariesWrittenStore;
+        const leftBehind = without;
         const ticket = ++planTicket;
         if (!into || !sendable) {
             plan = null;
             return;
         }
         const timer = setTimeout(() => {
-            planExchange(choice, into)
+            planExchange(choice, into, leftBehind)
                 .then((p) => {
                     if (ticket === planTicket) plan = p;
                 })
@@ -101,7 +122,7 @@
     async function copy() {
         copying = true;
         try {
-            await copyExchange(what, dst);
+            await copyExchange(what, dst, without);
         } finally {
             copying = false;
         }
@@ -170,6 +191,9 @@
                 </span>
             {/each}
         </div>
+        {#if families.length > 0}
+            <FamilyDrawer {families} bind:without={$exchangeWithoutStore} testid="exchange-families" />
+        {/if}
     </div>
     <div class="row">
         <label class="label" for="exchange-dst">{$t('elsewhere.bar.to')}</label>

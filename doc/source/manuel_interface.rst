@@ -484,6 +484,14 @@ n'en donne que le total, précédé de ≤ quand la copie réunit plusieurs
 sélections, plusieurs bases ou un tournoi à côté de positions : une position
 présente dans deux d'entre elles y compte deux fois.
 
+*Familles ▸*, au bout de *Quoi*, déplie une case par famille : analyses, coups
+joués, commentaires, matchs, transcriptions, alias, tournois, collections,
+paquets Anki et leçons, les options de ``blunderdb transfer``, cochées par
+défaut comme dans la commande. Une famille décochée reste dans la base de
+départ, même nommée dans le lot, et l'aperçu comme la copie en tiennent
+compte ; *Tout* garde toutes ses positions. *N/M* dit combien de familles
+partent, ↺ revient aux familles par défaut, Échap replie le tiroir.
+
 Sous la barre, *+ Ouvrir…* ouvre une autre base dans un nouveau groupe, qui
 devient actif.
 

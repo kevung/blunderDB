@@ -3811,7 +3811,9 @@
             "openList": "Liste öffnen",
             "openAll": "Ganze Datenbank öffnen",
             "openPlanned": "Diese Positionen öffnen",
-            "lotKey": "Umschalt+B"
+            "lotKey": "Umschalt+B",
+            "families": "Familien",
+            "familiesDefault": "Standardfamilien"
         },
         "object": {
             "heading": "Auswahl: {kind} „{label}“",

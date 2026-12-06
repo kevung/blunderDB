@@ -3811,7 +3811,9 @@
             "openList": "リストを開く",
             "openAll": "データベース全体を開く",
             "openPlanned": "これらの局面を開く",
-            "lotKey": "Shift+B"
+            "lotKey": "Shift+B",
+            "families": "ファミリー",
+            "familiesDefault": "既定のファミリー"
         },
         "object": {
             "heading": "選択：{kind}「{label}」",

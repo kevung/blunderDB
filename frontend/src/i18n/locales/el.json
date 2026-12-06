@@ -3811,7 +3811,9 @@
             "openList": "Άνοιγμα της λίστας",
             "openAll": "Άνοιγμα όλης της βάσης",
             "openPlanned": "Άνοιγμα αυτών των θέσεων",
-            "lotKey": "Shift+B"
+            "lotKey": "Shift+B",
+            "families": "Οικογένειες",
+            "familiesDefault": "Προεπιλεγμένες οικογένειες"
         },
         "object": {
             "heading": "Επιλογή: {kind} «{label}»",
