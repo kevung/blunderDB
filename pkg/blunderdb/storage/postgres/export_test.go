@@ -32,3 +32,9 @@ func SetGameTypeListPace(attempts int, backoff time.Duration) func() {
 	gameTypeListAttempts, gameTypeListBackoff = attempts, backoff
 	return func() { gameTypeListAttempts, gameTypeListBackoff = a, b }
 }
+
+// BackfillCheckerSources runs at most maxBatches pages (0: all) of the
+// checker sources rescore of BackfillDeferred and reports whether it ended.
+func BackfillCheckerSources(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
+	return backfillCheckerSources(ctx, s.pool, maxBatches)
+}

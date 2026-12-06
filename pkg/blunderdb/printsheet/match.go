@@ -543,9 +543,15 @@ func (b *builder) analyses(ctx context.Context, s storage.Storage, scope string)
 		if e.Cube || a == nil || a.CheckerAnalysis == nil {
 			continue
 		}
-		played := engine.NormalizeMove(e.Played)
-		for i, c := range a.CheckerAnalysis.Moves {
-			if i == 0 || strings.EqualFold(engine.NormalizeMove(c.Move), played) {
+		// The alternative is ranked in the source that scores the play, which
+		// is found, as the play itself, by the board it leaves from its
+		// position: "13/10 10/7*" is the "13/7*" an analysis lists.
+		pos := b.positions[e.PositionID]
+		moves := engine.ScoringCheckerMoves(a, pos, e.Played)
+		played := engine.PlayedCandidate(pos, moves, e.Played)
+		for i := range moves {
+			c := &moves[i]
+			if i == 0 || c == played {
 				continue
 			}
 			e.Alt, e.AltRank = c.Move, i+1

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:04+0100\n"
+"POT-Creation-Date: 2026-12-06 03:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -133,6 +133,18 @@ msgstr ""
 
 #: ../../source/manuel_bibliotheque.rst:66
 msgid ""
+"L'erreur d'un coup joué, elle, se mesure toujours dans **un seul moteur**"
+" : XG s'il a jugé la position, sinon GNU Backgammon, sinon un autre, la "
+"profondeur la plus forte d'abord ; si ce moteur n'a pas évalué le coup "
+"joué, le suivant qui l'a fait. C'est elle que lisent les statistiques, la"
+" transcription, les filtres d'erreur et les seuils erreur/blunder ; elle "
+"ne compare jamais l'équité d'un moteur au meilleur coup d'un autre."
+msgstr ""
+"一方、実際に指した手のエラーは常に\\ **一つのエンジン**\\ の中で測られます。局面を判定していれば XG、そうでなければ GNU "
+"Backgammon、それもなければ他のエンジンで、最も深い深さが優先されます。そのエンジンが指した手を評価していなければ、評価している次のエンジンです。統計、トランスクリプション、エラーフィルター、エラー/ブランダーのしきい値が読むのはこのエラーであり、あるエンジンのエクイティを別のエンジンの最善手と比べることは決してありません。"
+
+#: ../../source/manuel_bibliotheque.rst:73
+msgid ""
 "La bande n'apparaît que s'il y a effectivement plusieurs moteurs, et elle"
 " n'existe que dans ce panneau : le panneau Eval présente **une** "
 "décision, celle du moteur embarqué (`ADR-0017 "
@@ -146,7 +158,7 @@ msgstr ""
 "shows-position-facts-plus-the-one-decision-the-board-"
 "asks.md>`__）。比較の居場所はそこにはありません。"
 
-#: ../../source/manuel_bibliotheque.rst:71
+#: ../../source/manuel_bibliotheque.rst:78
 msgid ""
 "Les coups sont écrits comme on les lit sur le plateau, ici comme dans le "
 "panneau Eval : le pion le moins avancé bouge d'abord, et **un pion qui "
@@ -161,7 +173,7 @@ msgstr ""
 "と読み、到着時にヒットすれば ``24/14*`` です。経路の詳細が再び現れるのは、それが何かを付け加えるときだけです：\\ *途中で*\\ "
 "のヒットはその経由点を保ち、\\ ``24/18* 18/14`` と書きます。そうしなければ 18 でのヒットが表記から消えてしまうからです。"
 
-#: ../../source/manuel_bibliotheque.rst:79
+#: ../../source/manuel_bibliotheque.rst:86
 msgid ""
 "L'équité d'une analyse importée suit la même règle que le panneau Eval : "
 "la colonne annonce son référentiel, « Équité (money) » ou « Équité "
@@ -176,11 +188,11 @@ msgstr ""
 "(match)」であり、スケールを示さない単なる「Equity」にはなりません。マネーゲームのポジションで有効な\\ **Jacoby**\\ "
 "ルールと\\ **Beaver**\\ ルールも、キューブ判断テーブルの下にバッジとして表示されます。"
 
-#: ../../source/manuel_bibliotheque.rst:89
+#: ../../source/manuel_bibliotheque.rst:96
 msgid "Rollouts"
 msgstr "ロールアウト"
 
-#: ../../source/manuel_bibliotheque.rst:91
+#: ../../source/manuel_bibliotheque.rst:98
 msgid ""
 "Le panneau **Analyse** sait **rouler** une position : jouer des centaines"
 " de parties à partir de chaque coup choisi, ou de chaque action de "
@@ -212,7 +224,7 @@ msgstr ""
 "で、何も書き込まずに停止します。設定(**高速**\\ 、\\ **標準**\\ 、\\ **自由**)は、設定の\\ "
 "**gammonNet**\\ タブで選びます(:ref:`設定 <rollout_reglage>` を参照)。"
 
-#: ../../source/manuel_bibliotheque.rst:108
+#: ../../source/manuel_bibliotheque.rst:115
 msgid ""
 "Le même menu propose **Copier la position et l'analyse**, l'image que "
 "copie *CTRL-X CTRL-X* : le plateau et le haut de la liste des coups, ou "
@@ -230,7 +242,7 @@ msgstr ""
 "**局面と選択した手をコピー**\\ "
 "が追加されます。画像には選択した手だけが順位順に残り、各手には全候補の中での順位と、選択内の最善手ではなく局面の最善手からの差が付きます。キューブの判断では最初の項目だけが表示されます。解析表のセルはテキストとして選択されないため、選択のクリックで反転表示が残りません。"
 
-#: ../../source/manuel_bibliotheque.rst:117
+#: ../../source/manuel_bibliotheque.rst:124
 msgid ""
 "Le résultat est **stocké à côté de l'analyse, jamais à sa place** : une "
 "analyse importée n'est pas modifiée. Chaque coup roulé porte son résultat"
@@ -260,7 +272,7 @@ msgstr ""
 "  *ダブル/テイク*\\ "
 "の行は単純なテイクのもので、ビーバールールのマネーゲームの局面でも同様です(直接解析ではビーバーを数えます)。データベースにない局面はロールアウトできますが、保存されません。"
 
-#: ../../source/manuel_bibliotheque.rst:135
+#: ../../source/manuel_bibliotheque.rst:142
 msgid ""
 "La commande ``ro search`` roule, l'une après l'autre, les positions de la"
 " liste affichée — résultats de recherche, match ou collection — qui n'ont"
@@ -272,7 +284,7 @@ msgstr ""
 "``ro search`` "
 "コマンドは、表示中の一覧(検索結果、マッチ、またはコレクション)のうち、このロールアウトをまだ持たない局面を一つずつロールアウトします。開始前に、確認ダイアログで総数が示されます。各局面は完了するたびに書き込まれます。キャンセルしても完了分は保持され、再実行すると中断した箇所から再開します。進行状況は、パネルを閉じても残ります。"
 
-#: ../../source/manuel_bibliotheque.rst:141
+#: ../../source/manuel_bibliotheque.rst:148
 msgid ""
 "Une base ouverte **en lecture seule**, parce qu'une autre instance de "
 "blunderDB la tient, refuse d'emblée un rollout qui serait stocké : un "
@@ -281,11 +293,11 @@ msgstr ""
 "別のインスタンスの blunderDB が保持しているために\\ **読み取り専用**\\ "
 "で開かれたデータベースは、保存されることになるロールアウトを最初から拒否します。最初のゲームをプレイする前に、メッセージでそのことが示されます。"
 
-#: ../../source/manuel_bibliotheque.rst:148
+#: ../../source/manuel_bibliotheque.rst:155
 msgid "Panneau Commentaires"
 msgstr "コメントパネル"
 
-#: ../../source/manuel_bibliotheque.rst:150
+#: ../../source/manuel_bibliotheque.rst:157
 msgid ""
 "Le panneau **Commentaires** (*CTRL-P*) affiche, ajoute et modifie les "
 "commentaires associés à la position courante. Une position peut en porter"
@@ -301,7 +313,7 @@ msgstr ""
 " ファイルからインポートされたコメントは、対応するポジションに自動的に関連付けられます。*CTRL-P* を押すか、``comment`` "
 "コマンドを実行すると、パネルの表示と非表示が切り替わります。"
 
-#: ../../source/manuel_bibliotheque.rst:159
+#: ../../source/manuel_bibliotheque.rst:166
 msgid ""
 "Le nom attribué à vos commentaires se règle dans les préférences, onglet "
 "*Interface*, champ **Votre nom** ; vide, vos commentaires ne portent pas "
@@ -320,7 +332,7 @@ msgstr ""
 " がその作者に帰属するコメントを書き込み、``blunderdb comment list`` がそれを読み出します（:ref:`cli` "
 "を参照）。この名前は自由テキストであり、後述の署名と違って何も証明しません。"
 
-#: ../../source/manuel_bibliotheque.rst:169
+#: ../../source/manuel_bibliotheque.rst:176
 msgid ""
 "Chaque commentaire venu d'un fichier porte une **étiquette de "
 "provenance** (``XG``, ``GNU BG``, ``BGF``, ou *importé* lorsque la "
@@ -334,7 +346,7 @@ msgstr ""
 "）。自分で書いたコメントには付かない。それが通常の場合であり、すべての行に印を付けても雑音にしかならないからである。インポートされたコメントを編集すると、それは自分のものになる\\"
 "  ：編集後、その文はあなたのものである。"
 
-#: ../../source/manuel_bibliotheque.rst:176
+#: ../../source/manuel_bibliotheque.rst:183
 msgid ""
 "Cette distinction a une conséquence visible ailleurs : supprimer un match"
 " n'efface plus une position sur laquelle **vous** aviez écrit. Une note "
@@ -344,7 +356,7 @@ msgstr ""
 "この区別は別の場所にも現れる\\ ：マッチを削除しても、\\ **自分が**\\ "
 "書き込んだ局面はもう消えない。逆に、元ファイルから取り込まれたメモは、それを持ち込んだマッチとともに消える。"
 
-#: ../../source/manuel_bibliotheque.rst:180
+#: ../../source/manuel_bibliotheque.rst:187
 msgid ""
 "Un commentaire reçu dans une base exportée avec un filigrane porte la "
 "**signature** de son émetteur : le fil affiche « commentaire de "
@@ -356,7 +368,7 @@ msgstr ""
 "のコメント」と表示され、続けてその鍵のフィンガープリントが、先頭に ✓ "
 "を付けて表示されます。同じ名前の人は二人いても、同じフィンガープリントの人はいません。発行者から伝えられたものと比べてください。"
 
-#: ../../source/manuel_bibliotheque.rst:186
+#: ../../source/manuel_bibliotheque.rst:193
 msgid ""
 "Un commentaire qui ne correspond plus à ce qui a été signé est conservé "
 "mais marqué ⚠ *non vérifié* : texte ou auteur modifié dans le fichier, "
@@ -378,7 +390,7 @@ msgstr ""
 " ``blunderdb repair`` はその件数を表示します。blunderDB が読み取れない署名は ⚠ *署名を読み取れません* "
 "と表示されます。署名付きコメントを編集すると署名が外れ、その文はあなたのものになります。"
 
-#: ../../source/manuel_bibliotheque.rst:198
+#: ../../source/manuel_bibliotheque.rst:205
 msgid ""
 "Un commentaire reçu d'une autre base garde sa provenance : une note que "
 "son auteur avait écrite retient sa position quand un match est supprimé, "
@@ -395,11 +407,11 @@ msgstr ""
 "でエクスポートされたデータベースに当てはまります。より古いファイル由来のコメントには *インポート済み* のラベルが付き、マッチとともに消えます。"
 " ``blunderdb comment list`` は、出所を *Origin* 列に、署名を *Signed by* 列に表示します。"
 
-#: ../../source/manuel_bibliotheque.rst:210
+#: ../../source/manuel_bibliotheque.rst:217
 msgid "Les tags"
 msgstr "タグ"
 
-#: ../../source/manuel_bibliotheque.rst:212
+#: ../../source/manuel_bibliotheque.rst:219
 msgid ""
 "Un **tag** est un ``#mot`` écrit dans un commentaire. Rien ne le déclare,"
 " aucune table ne le porte, et c'est voulu : le vocabulaire est votre "
@@ -409,7 +421,7 @@ msgstr ""
 "**タグ**\\ とは、コメントに書いた ``#語`` "
 "のことです。何も宣言しませんし、どのテーブルにも保持されません。これは意図したものです。語彙はあなた自身の文章であり、タグを付ける前に宣言を求めれば、習慣が事務手続きに変わってしまいます。"
 
-#: ../../source/manuel_bibliotheque.rst:217
+#: ../../source/manuel_bibliotheque.rst:224
 msgid ""
 "Ce qui manquait, c'était l'autre moitié : **voir** le vocabulaire qu'on "
 "s'est construit, et cliquer un tag plutôt que se rappeler comment on "
@@ -430,7 +442,7 @@ msgstr ""
 "``、``#ace-point``、``#timing`` "
 "など）で、提案であって強制ではありません。この一覧にないタグも、あるタグとまったく同じだけの価値があります。"
 
-#: ../../source/manuel_bibliotheque.rst:228
+#: ../../source/manuel_bibliotheque.rst:235
 msgid ""
 "Pendant la frappe, taper ``#`` propose les tags que **cette base** "
 "utilise déjà, puis les recommandés. C'est ce qui évite d'écrire ``#back-"
@@ -440,7 +452,7 @@ msgstr ""
 "入力中に ``#`` を打つと、\\ **このデータベース**\\ がすでに使っているタグが、続いて推奨タグが提示されます。ある日は "
 "``#back-game``、翌日は ``#backgame`` と書いてしまうのを防ぐのはこれだけです。"
 
-#: ../../source/manuel_bibliotheque.rst:232
+#: ../../source/manuel_bibliotheque.rst:239
 msgid ""
 "La recherche par tag s'écrit ``#prime`` dans la ligne de commande. Elle "
 "est **délimitée** : ``#prime`` ne trouve pas ``#priming``, là où une "
@@ -457,17 +469,17 @@ msgstr ""
 "**重なります**\\ 。``s #prime #backgame`` "
 "は両方を持つ局面を求めます。局面は複数のタグを持てるので、二つ挙げれば「両方」以外の意味になりません。局面がひとつの値しか持たないフェーズや出所のフィルタとは逆で、そちらでは二つ挙げれば「どちらか」の意味にしかなりません。"
 
-#: ../../source/manuel_bibliotheque.rst:241
+#: ../../source/manuel_bibliotheque.rst:248
 msgid ""
 "La même liste s'obtient hors de l'interface avec ``blunderdb list --type "
 "tags`` (voir :ref:`cli`)."
 msgstr "同じ一覧は、インターフェースの外からも ``blunderdb list --type tags`` で得られます（:ref:`cli` を参照）。"
 
-#: ../../source/manuel_bibliotheque.rst:247
+#: ../../source/manuel_bibliotheque.rst:254
 msgid "Menu contextuel"
 msgstr "コンテキストメニュー"
 
-#: ../../source/manuel_bibliotheque.rst:249
+#: ../../source/manuel_bibliotheque.rst:256
 msgid ""
 "Un clic droit — ou la touche *MENU*, ou *MAJ-F10* sur la ligne focalisée "
 "— ouvre le même menu sur une position, qu'on la vise sur le plateau ou "
@@ -482,7 +494,7 @@ msgstr ""
 " 2 つの操作、\\ *この局面を評価*\\ と\\ *画像をコピー*\\ は第 1 階層にあり、その他は ▸ "
 "の付いたサブメニューにまとめられています。"
 
-#: ../../source/manuel_bibliotheque.rst:256
+#: ../../source/manuel_bibliotheque.rst:263
 msgid ""
 "**Copier / partager** : l'image (*CTRL-X*), l'XGID seul, l'ArkID (la "
 "notation de blunderDB, aussi donnée par la commande ``arkid``), l'ID "
@@ -497,7 +509,7 @@ msgstr ""
 "コマンドでも得られます)、位置とその解析のテキスト(*CTRL-C*)、解析付きの画像、SVG または PNG "
 "で保存した画像。マッチの場合は、その\\ ``.mat``\\ エクスポート。"
 
-#: ../../source/manuel_bibliotheque.rst:262
+#: ../../source/manuel_bibliotheque.rst:269
 msgid ""
 "**Annoter** : *Commenter* ouvre le panneau Commentaires sur la position ;"
 " *Ajouter une étiquette #…* ouvre la ligne de commande sur ``#``, et "
@@ -509,7 +521,7 @@ msgstr ""
 "を入力した状態でコマンドラインを開き、\\ *ENTER* で ``#`` コマンドと同じようにタグを追加します (:ref:`tags` "
 "を参照)。\\ *確認済みにする*\\ と\\ *確認済みを外す*\\ は学習キューの印を付けたり外したりします。"
 
-#: ../../source/manuel_bibliotheque.rst:266
+#: ../../source/manuel_bibliotheque.rst:273
 msgid ""
 "**Naviguer** : *Positions voisines*, *Positions de même structure* (la "
 "recherche par structure sur le plateau entier), *Ouvrir le match à ce "
@@ -520,7 +532,7 @@ msgstr ""
 "**移動**: \\ *近い局面*\\ 、\\ *同じ構造の局面*\\ (盤面全体での構造検索)、\\ *この手でマッチを開く*\\ "
 "(その局面を指した最初のマッチを該当の手で開きます。どのマッチも通っていなければステータスバーが知らせます)、\\ *新しいビュー*\\ 。"
 
-#: ../../source/manuel_bibliotheque.rst:270
+#: ../../source/manuel_bibliotheque.rst:277
 msgid ""
 "**Analyser** : évaluer la position, son miroir, ou dans un nouvel onglet "
 "; *Rollout rapide* et *Rollout standard*, comme ``ro fast`` et ``ro "
@@ -529,13 +541,13 @@ msgstr ""
 "**解析**: 局面、その鏡像、または新しいタブでの評価。\\ *高速ロールアウト*\\ と\\ *標準ロールアウト*\\ は ``ro "
 "fast`` および ``ro standard`` と同じです (:ref:`rollouts` を参照)。"
 
-#: ../../source/manuel_bibliotheque.rst:273
+#: ../../source/manuel_bibliotheque.rst:280
 msgid ""
 "**S'entraîner** : ajouter la position à un paquet Anki ; *Défi sur cette "
 "position* active le défi (*m*), qui masque l'analyse."
 msgstr "**練習**: 局面を Anki のデッキに追加します。\\ *この局面でチャレンジ*\\ はチャレンジ (*m*) を有効にし、解析を隠します。"
 
-#: ../../source/manuel_bibliotheque.rst:275
+#: ../../source/manuel_bibliotheque.rst:282
 msgid ""
 "**Gérer** : *Enregistrer* (*CTRL-S*) le brouillon du plateau de recherche"
 " ou d'Eval, *Mettre à la corbeille* (*SUPPR*) une position de la base ; "
@@ -547,7 +559,7 @@ msgstr ""
 "**管理**: 検索盤面または Eval の下書きの\\ *保存*\\ (*CTRL-S*)、データベースの局面の\\ *ゴミ箱へ移動*\\ "
 "(*Del*)。マッチでは、トランスクリプトの編集、プレイヤーの入れ替え、変更、ゴミ箱への移動。トーナメントでは、変更または削除。コレクションでは、変更またはゴミ箱への移動。"
 
-#: ../../source/manuel_bibliotheque.rst:280
+#: ../../source/manuel_bibliotheque.rst:287
 msgid ""
 "**Envoyer** : *Copier la position vers …*, *Copier le match vers …* ou "
 "*Copier le tournoi vers …*, une entrée par autre base ouverte, la même "
@@ -560,7 +572,7 @@ msgstr ""
 "*ロットに追加*\\ 。ポジションには、\\ *コレクションに追加 …*\\ "
 "もあり、データベースのコレクションごとに一項目あります（:ref:`vue_ailleurs` を参照）。"
 
-#: ../../source/manuel_bibliotheque.rst:286
+#: ../../source/manuel_bibliotheque.rst:293
 msgid ""
 "Seules les actions qui s'appliquent sont proposées : un brouillon ne "
 "s'annote pas et ne va pas à la corbeille, le plateau de recherche ne "
@@ -574,11 +586,11 @@ msgstr ""
 "デッキにも入らず、操作のないサブメニューは消えます。操作にショートカットがある場合は、その右側に表示されます。キーボードでは、*↑* と *↓* "
 "で階層内を移動し、*→* でサブメニューを最初の操作で開き、*←* で戻り、*ESC* でサブメニュー、次にメニューを閉じます。"
 
-#: ../../source/manuel_bibliotheque.rst:297
+#: ../../source/manuel_bibliotheque.rst:304
 msgid "La corbeille"
 msgstr "ごみ箱"
 
-#: ../../source/manuel_bibliotheque.rst:299
+#: ../../source/manuel_bibliotheque.rst:306
 msgid ""
 "Supprimer une position, une collection, un commentaire, une carte Anki ou"
 " un match passe par une **corbeille** : la suppression a bien lieu, mais "
@@ -591,7 +603,7 @@ msgstr ""
 "コマンドがそれらを一覧するウィンドウを開き、各項目に\\ *復元*\\ と\\ *削除*\\ 、そして\\ *ごみ箱を空にする*\\ "
 "ボタンが付きます。"
 
-#: ../../source/manuel_bibliotheque.rst:305
+#: ../../source/manuel_bibliotheque.rst:312
 msgid ""
 "Une position restaurée revient avec **son analyse et ses commentaires** —"
 " la rendre nue serait une restauration de nom seulement —, sa marque « "
@@ -608,7 +620,7 @@ msgstr ""
 "—。「学習済み」マークと、そのポジションで答えたトレーニングの回答も戻ります。元の番号に戻りますが、その間に同じポジションが保存されていれば、そちらが保持されます。ポジションは一つしか存在しないからです。そのポジションは、足りないマーク、回答、コメントを受け取り、解析があればそれを保ちます。番号が別のポジションに使われていれば、新しい番号を受け取ります。コレクションはそのリストとともに戻ります。含まれていたポジションは削除されていません"
 " — コレクションはそれらへのビューです。"
 
-#: ../../source/manuel_bibliotheque.rst:315
+#: ../../source/manuel_bibliotheque.rst:322
 msgid ""
 "Un match supprimé emporte ses parties, ses coups, leurs analyses et les "
 "positions que plus rien d'autre ne retient, avec les notes venues du "
@@ -629,7 +641,7 @@ msgstr ""
 "削除されたマッチは、ゲーム、手、その解析、他に何も保持していないポジションを、ソースファイルのメモとともに持ち去ります。ゴミ箱はそれらすべてを保持します。復元すると、元の番号と元のインポート日で、ゲーム、手、統計とともに戻り、インポートのジャーナルが再びそのマッチを指します。削除で消えたポジションは復元されたポジションと同じように戻り、ライブラリに残ったポジションは現在の状態のままです。トーナメントの中の位置に戻ります。トーナメントが削除されていれば、トーナメントなしで戻ります。ディレクションの枠がまだ存在し、同じ対戦相手どうしで、空いていれば、その枠にも戻ります。そうでなければ枠はディレクターのものであり、マッチは枠なしで戻ります。これらの場合、ステータスバーがそれを知らせます。別のマッチがその番号を使っている場合、またはその間に同じファイル指紋のマッチがインポートされた場合、復元は拒否され、エントリはゴミ箱に残ります。指紋のないマッチ(手入力したもの、blunderDB"
 " で対局したもの)はこの方法で比較されません。"
 
-#: ../../source/manuel_bibliotheque.rst:331
+#: ../../source/manuel_bibliotheque.rst:338
 msgid ""
 "Ce qui a plus de trente jours est supprimé par la commande ``vacuum``, "
 "jamais à l'ouverture d'une base : ne pas faire de ``vacuum``, c'est tout "
@@ -638,16 +650,16 @@ msgstr ""
 "三十日より古いものは ``vacuum`` コマンドが削除するのであって、データベースを開くことではない\\ ：``vacuum`` "
 "をしないことは、すべてを取っておくことである。"
 
-#: ../../source/manuel_bibliotheque.rst:334
+#: ../../source/manuel_bibliotheque.rst:341
 msgid "La corbeille ne voyage pas : un export ne l'emporte pas."
 msgstr "ごみ箱は持ち運ばれません。エクスポートはごみ箱を含みません。"
 
-#: ../../source/manuel_bibliotheque.rst:339
-#: ../../source/manuel_bibliotheque.rst:347
+#: ../../source/manuel_bibliotheque.rst:346
+#: ../../source/manuel_bibliotheque.rst:354
 msgid "Panneau Recherche"
 msgstr "検索パネル"
 
-#: ../../source/manuel_bibliotheque.rst:341
+#: ../../source/manuel_bibliotheque.rst:348
 msgid ""
 "Le panneau **Recherche** (*CTRL-F* ou *TAB*) permet de filtrer les "
 "positions selon des critères combinables librement : structure de pions, "
@@ -660,13 +672,13 @@ msgstr ""
 "）では、自由に組み合わせ可能な条件に従ってポジションをフィルターできます。チェッカーの構造、キューブの判断の種類、エラーの大きさ、日付、タグなどです。\\"
 "  *TAB* キーは検索パネルとポジションエディターを同時に開き、ボード上で検索するチェッカーの構造を定義できます。"
 
-#: ../../source/manuel_bibliotheque.rst:351
+#: ../../source/manuel_bibliotheque.rst:358
 msgid ""
 "Le panneau Recherche : filtres numériques, structure de pions au plateau,"
 " onglets *Au moins* / *Sauf*."
 msgstr "Search パネル：数値フィルター、盤上のチェッカーストラクチャー、\\ *最低限*\\ /\\ *除く*\\ タブ。"
 
-#: ../../source/manuel_bibliotheque.rst:354
+#: ../../source/manuel_bibliotheque.rst:361
 msgid ""
 "Les filtres se règlent dans le sous-onglet **Critères**. Quand une "
 "recherche ne trouve rien, le panneau l'affiche (« Aucune position ne "
@@ -677,7 +689,7 @@ msgstr ""
 "サブタブで設定します。検索で何も見つからないときは、ステータスバーだけでなくパネルにも「一致する局面がありません」と表示され、**フィルターを消去**"
 " ボタンが現れます。"
 
-#: ../../source/manuel_bibliotheque.rst:358
+#: ../../source/manuel_bibliotheque.rst:365
 msgid ""
 "Pour chercher parmi les positions affichées, utiliser la commande ``ss`` "
 "suivie de filtres (ex: ``ss nc``, ``ss E>40``). ``ss`` cherche dans la "
@@ -697,7 +709,7 @@ msgstr ""
 "チェックボックスは、現在のビューではなく新しいビューに結果を表示します（\\ :ref:`onglets_vues` "
 "を参照）。コレクションとマッチでは ``s`` は拒否されます。ライブラリ全体を検索して、表示中のリストを置き換えてしまうからです。"
 
-#: ../../source/manuel_bibliotheque.rst:369
+#: ../../source/manuel_bibliotheque.rst:376
 msgid ""
 "Les résultats d'une recherche ``ss`` lancée depuis une collection ou un "
 "match se quittent avec *Esc*, en un seul appui dès que ni un champ ni le "
@@ -714,7 +726,7 @@ msgstr ""
 "``ss`` のあとだけです。コレクションやマッチから開いた検索パネルで実行した ``s`` はライブラリ全体を検索し、 *Esc* "
 "で元のリストには戻りません。"
 
-#: ../../source/manuel_bibliotheque.rst:378
+#: ../../source/manuel_bibliotheque.rst:385
 msgid ""
 "Une recherche sur une grande base se montre avant d'être comptée : la "
 "première page de résultats s'affiche aussitôt, et la barre d'état indique"
@@ -729,7 +741,7 @@ msgstr ""
 " 1 つだけで、別の検索を始めると前の検索は破棄されます。\\ *Esc* "
 "は実行中の検索を中断し、データベースの走査を止めます。最初のページがすでに表示されていた場合は、そのページだけが残り、ステータスバーがその旨を伝えます。"
 
-#: ../../source/manuel_bibliotheque.rst:386
+#: ../../source/manuel_bibliotheque.rst:393
 msgid ""
 "Le panneau propose un contrôle explicite du **type de décision** "
 "recherché : *Indifférent* (aucun filtre), *Pions* (décisions de coup) ou "
@@ -747,7 +759,7 @@ msgstr ""
 "（相手のダブルへの応答）です。この制御は盤面と同期しています。盤面上でダイスやキューブを変更すると判断タイプが更新され、その逆も同様です。 "
 "*テイク / パス* モードでは、キューブが提示された値で盤面の中央に表示されます。この値は引き続き編集できます。"
 
-#: ../../source/manuel_bibliotheque.rst:395
+#: ../../source/manuel_bibliotheque.rst:402
 msgid ""
 "La **phase de partie** — ouverture, milieu de partie, course, sortie des "
 "pions — est une étiquette calculée par blunderDB à partir du plateau "
@@ -766,7 +778,7 @@ msgstr ""
 "Backgammon がネットワークを振り分けるのに使うものであり、四つ目、すなわち序盤の終わりは blunderDB の取り決めである\\ "
 "：どちらの側も出発点から四つを超える駒を動かしておらず、ベアオフした駒がなく、バーにも駒がない限り、局面はまだ序盤にある。"
 
-#: ../../source/manuel_bibliotheque.rst:405
+#: ../../source/manuel_bibliotheque.rst:412
 msgid ""
 "L'étiquette est recalculée par la commande ``blunderdb repair``. Sur une "
 "base ouverte pour la première fois avec cette version, le calcul est fait"
@@ -778,7 +790,7 @@ msgstr ""
 "コマンドで再計算される。このバージョンで初めて開かれたデータベースでは、その開いた時点で一度だけ計算される。段階が一度も計算されていないデータベースは"
 " ``ph:`` に対して何も返さない——誤った答えではなく、何も返さない。"
 
-#: ../../source/manuel_bibliotheque.rst:410
+#: ../../source/manuel_bibliotheque.rst:417
 msgid ""
 "Le jeton ``like`` **classe** au lieu de restreindre : il retient les "
 "positions qu'un petit nombre de jets sépare d'une position cible — "
@@ -792,7 +804,7 @@ msgstr ""
 "は番号42の局面です。ほかのトークンは、そうして並んだ集合を絞り込みます。``s like42 E>80`` "
 "は「42から2手以内にある局面のうち、自分が間違えたもの」と読めます。"
 
-#: ../../source/manuel_bibliotheque.rst:417
+#: ../../source/manuel_bibliotheque.rst:424
 msgid ""
 "La distance de deux positions est le plus petit nombre de jets légaux "
 "successifs qui mènent de la structure de pions de l'une à celle de "
@@ -811,7 +823,7 @@ msgstr ""
 " 1 手と数えます。数えるのはチェッカーだけです。別のスコア、別のキューブ、別の判断での同じ構造は距離 0 "
 "で、先頭に出ます。検索はデータベース全体を対象とし、目標のマッチも含みます。同じゲームでその次にある局面は 1 手の距離です。"
 
-#: ../../source/manuel_bibliotheque.rst:429
+#: ../../source/manuel_bibliotheque.rst:436
 msgid ""
 "Sans plafond écrit, ``like`` va jusqu'à deux jets ; ``like<1`` s'arrête à"
 " un. Au-delà de deux jets, la recherche est refusée et le dit : la "
@@ -824,7 +836,7 @@ msgstr ""
 "手を超える検索は拒否され、その旨が表示されます。この関係は正確であり、近似ではなく、10万局面のデータベースでは計算に時間がかかりすぎるためです。順位付けは、より遠い局面で埋め合わせることはありません。無関係な局面を"
 " 10 個返すよりも、空のリストを返します。"
 
-#: ../../source/manuel_bibliotheque.rst:435
+#: ../../source/manuel_bibliotheque.rst:442
 msgid ""
 "En mode **édition**, ``s like`` prend pour cible le plateau **dessiné**, "
 "sous la même relation. Le plateau est lu comme une position et non comme "
@@ -833,7 +845,7 @@ msgstr ""
 "\\ **編集**\\ モードでは、``s like`` は\\ **描かれた**\\ "
 "盤を、同じ関係のもとで目標にします。盤は模様ではなく局面として読まれます。空のままにしたポイントは上がった駒として数えられます。"
 
-#: ../../source/manuel_bibliotheque.rst:439
+#: ../../source/manuel_bibliotheque.rst:446
 msgid ""
 "Chaque voisine porte sa distance en jets sous les tableaux d'analyse, "
 "avec la position dont elle est proche. Le classement se lance aussi sans "
@@ -843,7 +855,7 @@ msgstr ""
 "それぞれの近傍は、どの局面に近いのかとともに、解析表の下に距離を手数で示します。並べ替えはコマンドラインを通さずにも起動できます。すなわち "
 "*CTRL-SHIFT-L*\\ 、または盤のコンテキストメニューの\\ **近い局面**\\ という項目です。"
 
-#: ../../source/manuel_bibliotheque.rst:444
+#: ../../source/manuel_bibliotheque.rst:451
 msgid ""
 "Le jeton ``n`` compte les **rencontres** : ``n>3`` retient les positions "
 "rencontrées au moins trois fois dans la base, tous matchs et tous joueurs"
@@ -862,7 +874,7 @@ msgstr ""
 "  ``n>3 pl!\"Alice\"``\\ はAliceが少なくとも3回打つことになった局面を、\\ ``pl\"Alice\"``\\ "
 "は彼女が戦った対局の局面を残します。\\ ``op\"Bob\"``\\ も同様に、数をBobとの対局に限ります。"
 
-#: ../../source/manuel_bibliotheque.rst:456
+#: ../../source/manuel_bibliotheque.rst:463
 msgid ""
 "Le **plan de jeu** est une seconde étiquette dérivée, à côté de la phase,"
 " et elle répond à la question qu'un paquet de filtres sauvegardés ne sait"
@@ -875,26 +887,26 @@ msgstr ""
 " ``gt:``、繰り返し可（``gt:holding gt:mutualholding``）、**手番の側** "
 "から見た、その判断が置かれていた戦型です。"
 
-#: ../../source/manuel_bibliotheque.rst:462
+#: ../../source/manuel_bibliotheque.rst:469
 msgid ""
 "Les sept plans reconnus, dans l'ordre où les règles les épuisent, du plus"
 " spécifique au plus général :"
 msgstr "認識される七つの戦型を、規則が処理する順に、狭いものから広いものへ並べます："
 
-#: ../../source/manuel_bibliotheque.rst:465
+#: ../../source/manuel_bibliotheque.rst:472
 msgid ""
 "``race`` — les pions les plus arriérés des deux camps se sont croisés : "
 "aucun contact n'est plus possible. Frontière de GNU Backgammon."
 msgstr "``race`` — 双方の最後尾のチェッカーがすれ違い、もはや接触は起こりえません。GNU Backgammon の境界です。"
 
-#: ../../source/manuel_bibliotheque.rst:467
+#: ../../source/manuel_bibliotheque.rst:474
 msgid ""
 "``bearin`` — rentrée ou sortie face à une ancre : le pion le plus reculé "
 "du joueur au trait est dans son jan, et l'adversaire y tient encore une "
 "ancre."
 msgstr "``bearin`` — アンカーに対するベアインまたはベアオフ：手番の側の最後尾のチェッカーが自陣にあり、相手がそこにまだアンカーを持っています。"
 
-#: ../../source/manuel_bibliotheque.rst:469
+#: ../../source/manuel_bibliotheque.rst:476
 msgid ""
 "``crunch`` — le joueur au trait a au plus six pions hors de ses points 1 "
 "et 2, les pions sortis comptant comme hors de ces points. Règle de GNU "
@@ -904,25 +916,25 @@ msgstr ""
 "番ポイントの外に持つチェッカーが六個以下です（ベアオフ済みのチェッカーはこれらのポイントの外として数えます）。GNU Backgammon "
 "の規則で、閾値はその作者のものです。"
 
-#: ../../source/manuel_bibliotheque.rst:472
+#: ../../source/manuel_bibliotheque.rst:479
 msgid "``backgame`` — deux ancres ou plus dans le jan adverse."
 msgstr "``backgame`` — 相手陣に二つ以上のアンカー。"
 
-#: ../../source/manuel_bibliotheque.rst:473
+#: ../../source/manuel_bibliotheque.rst:480
 msgid "``mutualholding`` — les deux camps tiennent une ancre haute."
 msgstr "``mutualholding`` — 双方が高いアンカーを持つ。"
 
-#: ../../source/manuel_bibliotheque.rst:474
+#: ../../source/manuel_bibliotheque.rst:481
 msgid "``holding`` — le joueur au trait tient une ancre haute, l'adversaire non."
 msgstr "``holding`` — 手番の側が高いアンカーを持ち、相手は持たない。"
 
-#: ../../source/manuel_bibliotheque.rst:475
+#: ../../source/manuel_bibliotheque.rst:482
 msgid ""
 "``contact`` — contact, et aucun des plans ci-dessus. L'ouverture atterrit"
 " ici."
 msgstr "``contact`` — 接触があり、上のどの戦型にも当てはまらない。序盤はここに入ります。"
 
-#: ../../source/manuel_bibliotheque.rst:477
+#: ../../source/manuel_bibliotheque.rst:484
 #, no-python-format
 msgid ""
 "Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les "
@@ -939,7 +951,7 @@ msgstr ""
 " 15 % 以下です。規則には版が付けられています。変えて ``blunderdb repair`` "
 "を走らせれば、データベース全体が付け直されます。"
 
-#: ../../source/manuel_bibliotheque.rst:486
+#: ../../source/manuel_bibliotheque.rst:493
 msgid ""
 "Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, "
 "pour que les filtres enregistrés se lisent toujours, mais ces plans ne "
@@ -953,7 +965,7 @@ msgstr ""
 "は、保存済みフィルターを読めるように引き続き受け付けられますが、これらのプランはもう計算されません。そのルールは5局面中2局面以上で誤っていました。古いルールでラベル付けされたデータベースは、開いたときにラベルが付け直されます。インターフェースではバックグラウンドで、コマンドラインではコマンドの前に、サーバーでは起動時に行われます。それらが名付けていた局面は、そのとき"
 " ``holding`` または ``contact`` に分類されます。"
 
-#: ../../source/manuel_bibliotheque.rst:494
+#: ../../source/manuel_bibliotheque.rst:501
 msgid ""
 "Une seule étiquette est conservée par position, celle du joueur au trait."
 " Une étiquette dérivée n'est jamais modifiable, jamais exportée comme une"
@@ -963,7 +975,7 @@ msgstr ""
 "局面ごとに保持されるラベルは一つ、手番の側のものだけです。派生ラベルは決して編集できず、真実として書き出されることもなく、戦型を一度も計算していないデータベースは"
 " ``gt:`` に何も返しません — ``ph:`` と同じです。"
 
-#: ../../source/manuel_bibliotheque.rst:499
+#: ../../source/manuel_bibliotheque.rst:506
 msgid ""
 "Le filtre **Marquée** retient les positions que vous avez marquées "
 "(*flag*) dans le logiciel d'origine du match. Seul eXtreme Gammon produit"
@@ -979,7 +991,7 @@ msgstr ""
 "つのフラグ付き局面、すなわちダブルとテイク/パスを生成します。これは、元ファイルが 1 つの判断として記録するものを blunderDB が 2 "
 "つに分割するためです。"
 
-#: ../../source/manuel_bibliotheque.rst:506
+#: ../../source/manuel_bibliotheque.rst:513
 msgid ""
 "Le marquage n'est pas rétroactif : les matchs déjà présents dans la base "
 "ne portent pas cette information, puisqu'elle n'existe que dans les "
@@ -993,7 +1005,7 @@ msgstr ""
 " ファイルを再インポートするだけで十分です。インポートは重複を検出し、フラグ以外は何も追加せず、既存のコメントや解析には手を触れません。フラグは "
 "blunderDB から付けることも外すこともできません。一時的な作業リストには、コレクションをお使いください。"
 
-#: ../../source/manuel_bibliotheque.rst:514
+#: ../../source/manuel_bibliotheque.rst:521
 msgid ""
 "Le filtre **Commentaire** interroge les commentaires attachés aux "
 "positions selon trois modes exclusifs. *contient le texte* recherche un "
@@ -1009,7 +1021,7 @@ msgstr ""
 "は内容を問わずコメントの付いた局面をすべて残します。\\ *コメントなし*\\ "
 "は逆に注釈のない局面を残します。誤差やデータの日付による絞り込みと組み合わせると、これから注釈を付けるべき局面の一覧を作るのに便利です。"
 
-#: ../../source/manuel_bibliotheque.rst:522
+#: ../../source/manuel_bibliotheque.rst:529
 msgid ""
 "Les commentaires importés depuis un fichier de match (XG, GNUbg) comptent"
 " comme des commentaires. Pour ne retenir que les vôtres, ajoutez le jeton"
@@ -1024,7 +1036,7 @@ msgstr ""
 "が他の出所を指す\\ ）。なお、\\ *マッチ*\\ や\\ *トーナメント*\\ に付いたコメントは対象外である\\ "
 "：それらはマッチやトーナメントを注釈するものであり、その局面を注釈するものではない。"
 
-#: ../../source/manuel_bibliotheque.rst:529
+#: ../../source/manuel_bibliotheque.rst:536
 msgid ""
 "Le filtre **Matchs & Tournois** s'appuie sur un sélecteur commun (fenêtre"
 " modale) plutôt que sur la saisie d'identifiants numériques : deux listes"
@@ -1041,7 +1053,7 @@ msgstr ""
 "  *すべて* / *なし* "
 "ボタンは、現在絞り込まれているサブセットにのみ作用します。トーナメントをチェックすると、そのメンバーであるマッチがマッチリスト内で自動的にチェックされ（グレー表示になり）、トーナメントがそのマッチ全体の集合に相当することが視覚的にわかります。"
 
-#: ../../source/manuel_bibliotheque.rst:538
+#: ../../source/manuel_bibliotheque.rst:545
 msgid ""
 "La bande du panneau de recherche porte un sélecteur *Critères* (les "
 "filtres) | *Historique* | *Enregistrés* — avec un quatrième segment, "
@@ -1063,7 +1075,7 @@ msgstr ""
 "が含まれます：保存済みのフィルターをダブルクリックすると、対応する検索を再実行できます（\\ :ref:`annexe_filtres` "
 "を参照）。\\ ``history`` コマンド（別名 ``hi``\\ ）は検索パネルを開きます。"
 
-#: ../../source/manuel_bibliotheque.rst:551
+#: ../../source/manuel_bibliotheque.rst:558
 msgid ""
 "L'étoile d'un filtre de la bibliothèque l'**épingle**. Les filtres "
 "épinglés s'affichent en pastilles en haut du panneau, quel que soit "
@@ -1080,7 +1092,7 @@ msgstr ""
 " ``ALT-1`` … ``ALT-9`` を押すと、NORMAL または EDIT "
 "モードのどの画面からでも、パネルを開かずにその順位のピン留めフィルターが実行されます。このときフィルターはダブルクリックと同じ問いを、駒の配置も含めて投げます。ピン留めはデータベースに属します。名前を変えたフィルターには付いたまま、削除したフィルターとともに消え、ライブラリのエクスポートには含まれません。"
 
-#: ../../source/manuel_bibliotheque.rst:560
+#: ../../source/manuel_bibliotheque.rst:567
 msgid ""
 "Une recherche relancée garde son classement : ``s like42`` classe contre "
 "la position 42, et ``s like`` contre le plateau enregistré avec la "
@@ -1091,17 +1103,17 @@ msgstr ""
 "再実行した検索は順位付けを保ちます。\\ ``s like42``\\ は局面 42 を基準に、\\ ``s like``\\ "
 "は検索と一緒に保存された盤面（閲覧していた局面、または描いた盤面）を基準に順位付けします。盤面を保存していない項目は画面上の盤面に対して再実行されず、ステータスバーにその旨が表示されます。"
 
-#: ../../source/manuel_bibliotheque.rst:566
+#: ../../source/manuel_bibliotheque.rst:573
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste des "
 "filtres disponibles."
 msgstr "利用可能なフィルターの一覧については :ref:`コマンド一覧 <cmd_mode>` を参照してください。"
 
-#: ../../source/manuel_bibliotheque.rst:572
+#: ../../source/manuel_bibliotheque.rst:579
 msgid "Imprimer une liste de positions"
 msgstr "局面のリストを印刷する"
 
-#: ../../source/manuel_bibliotheque.rst:574
+#: ../../source/manuel_bibliotheque.rst:581
 msgid ""
 "Pour étudier loin de l'ordinateur, sur un vrai plateau, une liste de "
 "positions s'imprime à une ligne par position, sans diagramme. **Imprimer "
@@ -1124,7 +1136,7 @@ msgstr ""
 "は、表示中のライブラリに由来するバスケットの局面を印刷します。印刷されるのは常にリスト全体で、スクロールでまだ読み込まれていない行も含まれます。1"
 " 回の印刷には最大 3000 件が入ります。それを超えるとダイアログがそれを知らせ、何も印刷しません。リストを絞り込んで減らしてください。"
 
-#: ../../source/manuel_bibliotheque.rst:586
+#: ../../source/manuel_bibliotheque.rst:593
 msgid ""
 "Chaque ligne donne le numéro, l'ArkID dans une police à chasse fixe, puis"
 " les pips du joueur au trait et de son adversaire, pour vérifier la "
@@ -1153,31 +1165,31 @@ msgstr ""
 "で同じです。ファイルを選ぶとダイアログはすぐに閉じ、リストは\\ **計算**\\ パネルのタスクとして作成され、\\ **キャンセル**\\ "
 "で停止できます。コマンドラインでは\\ ``sheet``\\ が同じ PDF または HTML ページを書き出します。ダイアログのオプション："
 
-#: ../../source/manuel_bibliotheque.rst:602
+#: ../../source/manuel_bibliotheque.rst:609
 msgid "**Analyse** (cochée) : l'analyse de chaque position, sur sa ligne."
 msgstr "**分析**\\ （オン）：各局面の分析を、その行に表示します。"
 
-#: ../../source/manuel_bibliotheque.rst:603
+#: ../../source/manuel_bibliotheque.rst:610
 msgid ""
 "**Réponses au verso** (décochée) : chaque page de positions est suivie "
 "d'une page d'analyses sous les mêmes numéros ; imprimée en recto verso, "
 "la feuille devient un questionnaire."
 msgstr "**解答を裏面に**\\ （オフ）：局面の各ページの後に、同じ番号の分析のページが続きます。両面印刷すると、シートは問題用紙になります。"
 
-#: ../../source/manuel_bibliotheque.rst:606
+#: ../../source/manuel_bibliotheque.rst:613
 msgid ""
 "**Commentaires** (cochée) : les commentaires des positions, en entier, "
 "sous leur ligne, au verso avec les réponses. Un commentaire plus long "
 "qu'une page se poursuit sur la suivante."
 msgstr "**コメント**\\ （オン）：局面のコメントを全文、その行の下に、解答とともに裏面に表示します。1 ページより長いコメントは次のページに続きます。"
 
-#: ../../source/manuel_bibliotheque.rst:609
+#: ../../source/manuel_bibliotheque.rst:616
 msgid ""
 "**ArkID développé** (décochée) : la forme développée plutôt que la "
 "compacte."
 msgstr "**ArkID を展開**\\ （オフ）：コンパクト形式ではなく展開形式を使います。"
 
-#: ../../source/manuel_bibliotheque.rst:610
+#: ../../source/manuel_bibliotheque.rst:617
 msgid ""
 "**Code de réimport** (décochée) : des codes QR qui portent les positions,"
 " un bloc toutes les 145 positions, imprimé sur la page de la première "
@@ -1195,24 +1207,24 @@ msgstr ""
 "から再インポートできます。各ブロックは単独で読み込め、読めないコードは同じブロックの他のコードから復元されます。コードが載せるのは局面（ArkID"
 " が表すもの）だけで、分析・コメントは含みません。各局面は単独で持ち込んだ局面として保存され、データベースに既にある局面は重複しません。"
 
-#: ../../source/manuel_bibliotheque.rst:620
+#: ../../source/manuel_bibliotheque.rst:627
 msgid ""
 "L'impression n'écrit rien dans la base. En ligne de commande : ``sheet`` "
 "(:doc:`cli_import_export`)."
 msgstr "印刷はデータベースに何も書き込みません。コマンドラインでは：\\ ``sheet``\\ （:doc:`cli_import_export`）。"
 
-#: ../../source/manuel_bibliotheque.rst:626
-#: ../../source/manuel_bibliotheque.rst:628
+#: ../../source/manuel_bibliotheque.rst:633
+#: ../../source/manuel_bibliotheque.rst:635
 msgid "Panneau Collections"
 msgstr "コレクションパネル"
 
-#: ../../source/manuel_bibliotheque.rst:632
+#: ../../source/manuel_bibliotheque.rst:639
 msgid ""
 "Le panneau Collections : nom, nombre de positions, description, dernière "
 "modification."
 msgstr "Collections パネル：名前、ポジション数、説明、最終更新日時。"
 
-#: ../../source/manuel_bibliotheque.rst:635
+#: ../../source/manuel_bibliotheque.rst:642
 msgid ""
 "Dans les panneaux Collections, Tournois, Anki et Transcription, le bouton"
 " **+** de l'en-tête, suivi du nom de ce qu'il crée (**+ Nouvelle "
@@ -1228,7 +1240,7 @@ msgstr ""
 "のパネルでは、\\ *Esc* または **キャンセル** で閉じます。マッチ一覧では、⌨ アイコンでマッチの記譜を開き、✎ "
 "アイコンでそのメタデータを修正します。"
 
-#: ../../source/manuel_bibliotheque.rst:643
+#: ../../source/manuel_bibliotheque.rst:650
 msgid ""
 "Le panneau **Collections** (*CTRL-B*) permet de gérer des collections de "
 "positions. Les collections peuvent être créées, renommées et supprimées. "
@@ -1249,7 +1261,7 @@ msgstr ""
 "を参照）。コレクションの並び順、およびコレクション内の局面の並び順は、ドラッグ＆ドロップで変更できます。*CTRL-B* を押すか "
 "``collection`` コマンドを実行するとパネルの表示・非表示が切り替わります。"
 
-#: ../../source/manuel_bibliotheque.rst:654
+#: ../../source/manuel_bibliotheque.rst:661
 msgid ""
 "En tête d'une collection ouverte, le nombre de positions est un lien qui "
 "les remet dans le parcours, depuis la première ; la case **dans cette "
@@ -1259,7 +1271,7 @@ msgstr ""
 "開いたコレクションの見出しでは、局面数がリンクになっており、最初の局面から閲覧に戻します。\\ **このコレクションに含む**\\ "
 "のチェックボックスで、表示中の局面を追加または削除します。空のリストでは\\ **+ 新しいコレクション**\\ を提案します。"
 
-#: ../../source/manuel_bibliotheque.rst:659
+#: ../../source/manuel_bibliotheque.rst:666
 msgid ""
 "La **Pile** est la collection du geste « à revoir plus tard » : un "
 "double-clic hors du plateau, la touche *b* ou le bouton marque-page de la"
@@ -1282,7 +1294,7 @@ msgstr ""
 "を参照）から行います。パイルは通常のコレクションで、ほかと同じように名前の変更、並べ替え、エクスポート、空にすることができます。初回の使用時に作成され、削除された場合は作り直されます。まだライブラリにない局面（検索盤面や評価盤面の下書き）は、単独で持ち込んだ局面と同じようにその場でライブラリに書き込まれ、そのあとパイルに載ります。コマンドラインでは\\"
 "  ``collection pile``\\ で同じ操作を行います。"
 
-#: ../../source/manuel_bibliotheque.rst:672
+#: ../../source/manuel_bibliotheque.rst:679
 msgid ""
 "Une collection peut être **vivante** : sa composition n'est plus une "
 "liste faite à la main mais le résultat d'une **recherche**, réévalué "
@@ -1296,7 +1308,7 @@ msgstr ""
 "の結果になり、開くたびに再評価されます。コレクション見出しの ◇ ボタンが直近の検索でそれを生きたものにし、◈ "
 "はすでにそうであることを示します。同じボタンでリストに戻せます。生きたものにしても何も壊れません。含まれていた局面は戻ったときにそのまま残っています。"
 
-#: ../../source/manuel_bibliotheque.rst:679
+#: ../../source/manuel_bibliotheque.rst:686
 msgid ""
 "Deux critères de provenance se prêtent à une collection qui se range "
 "seule : ``s i`` garde les positions apportées une à une (à la main ou par"
@@ -1308,7 +1320,7 @@ msgstr ""
 "(手で、または局面ファイルから) 持ち込まれた局面を、\\ ``s fl``\\ "
 "は元のソフトウェアがインポート時にマークしていた局面を残します。どちらも他の任意の条件と組み合わせられます。"
 
-#: ../../source/manuel_bibliotheque.rst:685
+#: ../../source/manuel_bibliotheque.rst:692
 msgid ""
 "Le bouton ❄, visible sur une collection vivante, la **fige** : les "
 "positions que la recherche sélectionne à cet instant deviennent la "
@@ -1319,7 +1331,7 @@ msgstr ""
 "ライブコレクションに表示される ❄ ボタンは、そのコレクションを\\ **固定**\\ "
 "します。その時点で検索が選ぶポジションが、検索の順序のまま通常のコレクションの内容となり、クエリは消去されます。ライブになる前に保持していたポジションは置き換えられます。"
 
-#: ../../source/manuel_bibliotheque.rst:690
+#: ../../source/manuel_bibliotheque.rst:697
 msgid ""
 "Une collection vivante dont la requête porte un jeton que cette version "
 "ne connaît plus **refuse de s'ouvrir** en le disant, plutôt que de "
@@ -1329,7 +1341,7 @@ msgstr ""
 "このバージョンがもう知らないトークンを含む問い合わせを持つ生きたコレクションは、データベース全体を返すのではなく、**開くことを拒み** "
 "そう告げます。保存された絞り込みが決して起こしてはならない唯一の故障が、黙って広がることだからです。"
 
-#: ../../source/manuel_bibliotheque.rst:695
+#: ../../source/manuel_bibliotheque.rst:702
 msgid ""
 "Une collection vivante ne peut pas porter ``like`` : une collection est "
 "un ensemble, et ce jeton classe. Elle refuse la requête qui le porte, en "
@@ -1342,7 +1354,7 @@ msgstr ""
 "``like`` に対応するのは検索だけです。古い保存済み検索がなお持つ星付きの形（\\ ``like42*``\\ "
 "）は、履歴からでもフィルターライブラリからでも、再実行時に拒否されます。"
 
-#: ../../source/manuel_bibliotheque.rst:701
+#: ../../source/manuel_bibliotheque.rst:708
 msgid ""
 "Une collection vivante **reste vivante dans un export** de la base : sa "
 "requête voyage avec elle et se réévalue, chez le destinataire, sur les "
@@ -1360,7 +1372,7 @@ msgstr ""
 "ポジション）。ポジション、マッチ、トーナメントを番号で指定するクエリは、ファイル内の番号に書き換えられます。そのいずれかがファイルに含まれない場合、コレクションは\\"
 "  **固定**\\ され、エクスポート時点でクエリが選ぶポジションを持って書き出されます。"
 
-#: ../../source/manuel_bibliotheque.rst:710
+#: ../../source/manuel_bibliotheque.rst:717
 msgid ""
 "Une collection vivante dont la base refuse la requête (``like``, une "
 "forme étoilée) part **figée et vide**, dans un export comme dans un "
@@ -1370,7 +1382,7 @@ msgstr ""
 "データベースがクエリを拒否するライブコレクション（\\ ``like``\\ 、星付きの形）は、エクスポートでも別のデータベースへの転送でも\\ "
 "**固定された空の状態**\\ になります。ライブのままでは、転送先でもう一度拒否されるだけだからです。"
 
-#: ../../source/manuel_bibliotheque.rst:714
+#: ../../source/manuel_bibliotheque.rst:721
 msgid ""
 "Un paquet de répétition espacée fondé sur une collection vivante rejoue "
 "sa requête à chaque ouverture de séance : les positions que la recherche "
@@ -1384,7 +1396,7 @@ msgstr ""
 " 5,000 ポジションの\\ **上限**\\ "
 "で制限されます。クエリがそれより多く選んだ場合、検索の順序で最初のものだけがデッキに入り、ステータスバーが実際に選ばれたポジション数とともにそれを知らせます。"
 
-#: ../../source/manuel_bibliotheque.rst:724
+#: ../../source/manuel_bibliotheque.rst:731
 msgid ""
 "Le bouton **Proposer…** de l'en-tête ouvre les **positions de référence**"
 " : une courte liste de positions à étudier, choisie parmi vos erreurs "
@@ -1399,7 +1411,7 @@ msgstr ""
 "件を学習すると、同じ問題の 10 "
 "通りの変形や、他について何も教えない特異なポジションになりがちです。参照ポジションは、構造の近いあなたの複数のミスの中心にあり、その教訓がすべてに役立ちます。"
 
-#: ../../source/manuel_bibliotheque.rst:731
+#: ../../source/manuel_bibliotheque.rst:738
 msgid ""
 "Les erreurs sont celles du :ref:`plan d'étude <plan_etude>` : chiffrées "
 "en MWC et rangées par famille (plan de jeu, nature, thème). Deux erreurs "
@@ -1411,7 +1423,7 @@ msgstr ""
 "で数値化され、ファミリー(ゲームプラン、性質、テーマ)ごとに整理されます。同じファミリーの 2 つのミスは、輸送距離で最大 12 "
 "チェッカーステップ以内なら\\ **隣接**\\ しています。キューブのミスの隣接は同じスコアのものだけです。"
 
-#: ../../source/manuel_bibliotheque.rst:735
+#: ../../source/manuel_bibliotheque.rst:742
 msgid ""
 "Chaque position vaut le **MWC récupérable** (perte moins difficulté) de "
 "ses voisines et d'elle-même : ce que sa leçon rapporterait si elle "
@@ -1427,7 +1439,7 @@ msgstr ""
 "な判定(別の深さやロールアウトが異なる結果を示す)は半分として数えられます。裏付けるロールアウトがあれば表示されます。 "
 "各行の先頭の数字はカバーする MWC で、理由は教訓が半分として数えられるときに数えられる値を示します。"
 
-#: ../../source/manuel_bibliotheque.rst:742
+#: ../../source/manuel_bibliotheque.rst:749
 msgid ""
 "La liste est **variée** : une position retenue couvre ses voisines, qui "
 "ne rapportent plus rien aux suivantes, et aucune position proposée n'est "
@@ -1440,7 +1452,7 @@ msgstr ""
 "  **処理済み**\\ のポジション(コメント付き、コレクション内、Anki "
 "カード、または「学習済み」マーク付き)は提案されず、その隣接ポジションはカバー済みとみなされます。"
 
-#: ../../source/manuel_bibliotheque.rst:748
+#: ../../source/manuel_bibliotheque.rst:755
 msgid ""
 "La **portée** est toute la base, le match en cours, un tournoi ou le "
 "filtre du panneau Statistiques ; le joueur est celui de ce filtre. La "
@@ -1460,11 +1472,11 @@ msgstr ""
 "デッキ**、または\\ **クイズ**\\ になります。コマンドラインでは ``blunderdb collection suggest``\\ "
 "(\\ :ref:`cli_collection`\\ を参照)を使います。"
 
-#: ../../source/manuel_bibliotheque.rst:761
+#: ../../source/manuel_bibliotheque.rst:768
 msgid "Leçons"
 msgstr "レッスン"
 
-#: ../../source/manuel_bibliotheque.rst:763
+#: ../../source/manuel_bibliotheque.rst:770
 msgid ""
 "Une **leçon** est une suite d'étapes qu'un coach écrit une fois pour un "
 "élève et lui remet dans un fichier de base (voir la commande ``lesson "
@@ -1479,7 +1491,7 @@ msgstr ""
 " コマンドはデータベースのレッスンをステータスバーに一覧表示し、``le 2`` はレッスン 2 を開き、``le edit`` "
 "はレッスンエディタを開きます。"
 
-#: ../../source/manuel_bibliotheque.rst:770
+#: ../../source/manuel_bibliotheque.rst:777
 msgid ""
 "Une **barre de lecture** apparaît alors au-dessus du plateau : nom de la "
 "leçon, numéro de l'étape, titre, puis le texte. *Précédente* et "
@@ -1492,7 +1504,7 @@ msgstr ""
 "*次へ*\\ でステップを切り替えます。ステップは、表示するコレクションまたはポジションを盤に呼び出し、それを通常の操作で閲覧できます。\\ "
 "*閉じる*\\ でレッスンを終了します。コレクションまたはポジションが削除されたステップも、テキストは残ります。"
 
-#: ../../source/manuel_bibliotheque.rst:777
+#: ../../source/manuel_bibliotheque.rst:784
 msgid ""
 "La case *Étape faite* de la barre marque l'étape courante comme faite ; "
 "un second clic retire la marque, et la barre compte les étapes faites. "
@@ -1505,7 +1517,7 @@ msgstr ""
 "バーの\\ *ステップ完了*\\ "
 "ボックスは、現在のステップを完了としてマークします。もう一度クリックするとマークが外れ、バーは完了したステップの数を表示します。何かを書き込む操作はこれだけです。レッスンを読む、ステップを変える、レッスンを開くといった操作では、到達したステップも開いたことも記録されません。マークは開いているデータベース(生徒のもの)に書き込まれ、どのエクスポートにも含まれません。レッスンを含むファイルをインポートするとそのレッスンが作成され、同じ名前のレッスンがすでにある場合は変更されません。"
 
-#: ../../source/manuel_bibliotheque.rst:785
+#: ../../source/manuel_bibliotheque.rst:792
 msgid ""
 "**L'éditeur de leçons** s'ouvre par ``le edit`` (``le edit 2`` sur la "
 "leçon 2) ou par le bouton *Modifier* de la barre de lecture. À gauche, la"
@@ -1535,7 +1547,7 @@ msgstr ""
 "  *削除*\\ はレッスンとそのステップを消しますが、ステップが表示していたコレクションやポジションには触れません。レッスンはコマンドラインや "
 "API からも作成・変更できます(:ref:`headless_lecons`)。"
 
-#: ../../source/manuel_bibliotheque.rst:802
+#: ../../source/manuel_bibliotheque.rst:809
 msgid ""
 "Une sauvegarde — l'export de toute la bibliothèque depuis la fenêtre "
 "d'export ou par la ligne de commande — emporte toutes les leçons. Dans la"

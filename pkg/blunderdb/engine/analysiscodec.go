@@ -792,7 +792,7 @@ func populateAnalysisColumns(a *domain.PositionAnalysis, playedMove, playedCubeA
 	// rows by id on the strength of it (windowIDs).
 	cubeDecision := pos != nil && pos.DecisionType == domain.CubeAction
 	if !cubeDecision && playedMove != "" && a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0 {
-		if m := PlayedCandidate(pos, a.CheckerAnalysis.Moves, playedMove); m == nil {
+		if m := PlayedCandidate(pos, ScoringCheckerMoves(a, pos, playedMove), playedMove); m == nil {
 			c.BestMoveUnscored = true
 		} else if m.EquityError != nil {
 			c.BestMoveEquityError = int64(math.Round(*m.EquityError * 1000))

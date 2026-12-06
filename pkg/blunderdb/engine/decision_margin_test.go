@@ -45,3 +45,16 @@ func TestDecisionMargin(t *testing.T) {
 		}
 	}
 }
+
+func TestDecisionMarginIsReadWithinTheReferenceSource(t *testing.T) {
+	// gammonNet's 2-ply outranks XG's 1-ply label, so the merged view holds
+	// gammonNet's 0.095 for 8/4 6/3 beside XG's 0.100: a 5 mp margin across
+	// two engines. XG alone gives 0.100 against 0.080.
+	a := twoEngineAnalysis()
+	a.AllCheckerAnalyses[0].Moves[1].Equity = 0.095
+	a.CheckerAnalysis.Moves = MergeCheckerMoves(a.AllCheckerAnalyses[1].Moves, a.AllCheckerAnalyses[0].Moves)
+	m, ok := DecisionMargin(a, false)
+	if !ok || RoundToMillipoint(m) != 0.02 {
+		t.Fatalf("margin: got %v (ok %v), want 0.020 within XG", m, ok)
+	}
+}

@@ -193,6 +193,7 @@ export namespace database {
 	    DecisionType: number;
 	    MatchDate: string;
 	    PlayerNames: string;
+	    PlayedMove?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new BlunderEntry(source);
@@ -209,6 +210,7 @@ export namespace database {
 	        this.DecisionType = source["DecisionType"];
 	        this.MatchDate = source["MatchDate"];
 	        this.PlayerNames = source["PlayerNames"];
+	        this.PlayedMove = source["PlayedMove"];
 	    }
 	}
 	export class CarriedDocument {

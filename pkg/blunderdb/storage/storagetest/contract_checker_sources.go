@@ -150,8 +150,8 @@ func floorRaisedByWrite(t *testing.T, s storage.Storage, write func(posID int64,
 	if err != nil || len(a.AllCheckerAnalyses) != 2 {
 		t.Fatalf("stored sources = %+v, %v; want two", a, err)
 	}
-	if got := readerFloor(t, s); got != domain.CheckerSourcesReaderVersion {
-		t.Errorf("floor after the first blob with sources = %q, want %q", got, domain.CheckerSourcesReaderVersion)
+	if got := readerFloor(t, s); got != domain.CheckerScoringReaderVersion {
+		t.Errorf("floor after the first blob with sources = %q, want %q", got, domain.CheckerScoringReaderVersion)
 	}
 }
 
@@ -190,8 +190,8 @@ func CheckCheckerSourcesUnderRLS(t *testing.T, s storage.Storage, a, b string) {
 	if err != nil {
 		t.Fatalf("Metadata.Load(%s): %v", a, err)
 	}
-	if got := m[storage.MinReaderVersionKey]; got != domain.CheckerSourcesReaderVersion {
-		t.Errorf("floor = %q, want %q raised by the restricted role", got, domain.CheckerSourcesReaderVersion)
+	if got := m[storage.MinReaderVersionKey]; got != domain.CheckerScoringReaderVersion {
+		t.Errorf("floor = %q, want %q raised by the restricted role", got, domain.CheckerScoringReaderVersion)
 	}
 }
 
@@ -205,4 +205,64 @@ func tenantContext(t *testing.T, ctx context.Context, scope string) context.Cont
 		t.Fatalf("tenant %q: %v", scope, err)
 	}
 	return storage.WithTenant(ctx, n)
+}
+
+// testCheckerSourcesScoreWithinReference: a play is scored within the
+// reference source (ADR-0124), never across engines. XG leaves 24/21 at
+// 1-ply, gammonNet's 2-ply outranks that label, and the merged view prices
+// it at gammonNet's equity against XG's best: 500 mp where XG alone says 200.
+// The move is written before the analyses, so the rescore of an analysis
+// write is what scores it; the statistics and the transcript grades agree.
+func testCheckerSourcesScoreWithinReference(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	p := checkerPos()
+	posID, err := s.Positions().Save(ctx, "", &p)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7}
+	matchID, err := s.Matches().Save(ctx, "", &m)
+	if err != nil {
+		t.Fatalf("Save match: %v", err)
+	}
+	gameID, err := s.Matches().CreateGame(ctx, "", &domain.Game{MatchID: matchID, GameNumber: 1, Winner: 1, PointsWon: 1})
+	if err != nil {
+		t.Fatalf("CreateGame: %v", err)
+	}
+	if _, err := s.Matches().CreateMove(ctx, "", &domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker",
+		PositionID: posID, Player: 1, CheckerMove: "24/21"}); err != nil {
+		t.Fatalf("CreateMove: %v", err)
+	}
+	xg := []domain.CheckerMove{
+		{Move: "13/11 24/23", AnalysisEngine: "XG", AnalysisDepth: "4-ply", Equity: 0.30},
+		{Move: "13/10", AnalysisEngine: "XG", AnalysisDepth: "4-ply", Equity: 0.20},
+		{Move: "24/21", AnalysisEngine: "XG", AnalysisDepth: "1-ply", Equity: 0.10},
+	}
+	gn := []domain.CheckerMove{
+		{Move: "13/11 24/23", AnalysisEngine: "gammonNet", AnalysisDepth: "2-ply", Equity: 0.40},
+		{Move: "24/21", AnalysisEngine: "gammonNet", AnalysisDepth: "2-ply", Equity: -0.20},
+	}
+	for _, moves := range [][]domain.CheckerMove{xg, gn} {
+		engine.RankCheckerMovesDepthFirst(moves)
+		mergeSaved(t, s, "", posID, domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: moves}})
+	}
+
+	rows, err := s.Stats().MatchStats(ctx, "", []int64{matchID})
+	if err != nil {
+		t.Fatalf("MatchStats: %v", err)
+	}
+	var total int64
+	for _, r := range rows {
+		total += r.ErrorMP
+	}
+	if total != 200 {
+		t.Errorf("match error = %d mp, want 200 measured within XG", total)
+	}
+	grades, err := s.Stats().MatchMoveGrades(ctx, "", matchID)
+	if err != nil {
+		t.Fatalf("MatchMoveGrades: %v", err)
+	}
+	if len(grades) != 1 || grades[0].ErrorMP != 200 {
+		t.Errorf("move grades = %+v, want one at 200 mp", grades)
+	}
 }

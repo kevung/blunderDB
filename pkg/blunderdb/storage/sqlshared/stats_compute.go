@@ -472,7 +472,8 @@ func (s *StatsStore) computeTopBlunders(ctx context.Context, q statsQuery, resul
 		`SELECT p.id, m.id, COALESCE(m.tournament_id, 0), (`+statsErrExpr+`) as emg,`+
 			` p.decision_type,`+
 			` `+d.DateText("m.match_date")+` as match_date,`+
-			` COALESCE(m.player1_name, '') || ' vs ' || COALESCE(m.player2_name, '') as player_names `+
+			` COALESCE(m.player1_name, '') || ' vs ' || COALESCE(m.player2_name, '') as player_names,`+
+			` COALESCE(mv.checker_move, '') `+
 			q.join+q.whereSQL+
 			` ORDER BY emg DESC LIMIT 10`,
 		q.baseArgs...,
@@ -485,7 +486,7 @@ func (s *StatsStore) computeTopBlunders(ctx context.Context, q statsQuery, resul
 		for rows.Next() {
 			var be storage.BlunderEntry
 			if err2 := rows.Scan(&be.PositionID, &be.MatchID, &be.TournamentID, &be.ErrorMP,
-				&be.DecisionType, &be.MatchDate, &be.PlayerNames); err2 != nil {
+				&be.DecisionType, &be.MatchDate, &be.PlayerNames, &be.PlayedMove); err2 != nil {
 				scanErr = err2
 				return
 			}

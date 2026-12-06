@@ -27,7 +27,7 @@ func TestDecisionCosts(t *testing.T) {
 		{"Pass", []float64{0, 0.25}},
 		{"", nil},
 	} {
-		if got := decisionCosts(cube, "cube", c.action); !reflect.DeepEqual(got, c.want) {
+		if got := decisionCosts(cube, nil, "cube", "", c.action); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("cube %q: got %v, want %v", c.action, got, c.want)
 		}
 	}
@@ -36,10 +36,10 @@ func TestDecisionCosts(t *testing.T) {
 	checker := &domain.PositionAnalysis{CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
 		{Move: "a"}, {Move: "b", EquityError: &e1}, {Move: "c"}, {Move: "d", EquityError: &e2},
 	}}}
-	if got := decisionCosts(checker, "checker", ""); !reflect.DeepEqual(got, []float64{0, 0.03, 0.05}) {
+	if got := decisionCosts(checker, nil, "checker", "", ""); !reflect.DeepEqual(got, []float64{0, 0.03, 0.05}) {
 		t.Errorf("checker: got %v (a candidate without a cost is left out)", got)
 	}
-	if decisionCosts(nil, "checker", "") != nil || decisionCosts(cube, "checker", "") != nil || decisionCosts(checker, "cube", "Take") != nil {
+	if decisionCosts(nil, nil, "checker", "", "") != nil || decisionCosts(cube, nil, "checker", "", "") != nil || decisionCosts(checker, nil, "cube", "", "Take") != nil {
 		t.Error("a decision its analysis does not price has no costs")
 	}
 
@@ -49,7 +49,7 @@ func TestDecisionCosts(t *testing.T) {
 		Kind:       domain.RolloutKindMoves,
 		Candidates: []domain.RolloutCandidate{{Move: "a", Equity: 0.1}, {Move: "b", Equity: 0.04}},
 	}}}
-	if got := decisionCosts(rolled, "checker", ""); len(got) != 2 || got[0] != 0 || math.Abs(got[1]-0.06) > 1e-12 {
+	if got := decisionCosts(rolled, nil, "checker", "", ""); len(got) != 2 || got[0] != 0 || math.Abs(got[1]-0.06) > 1e-12 {
 		t.Errorf("rollout only: got %v, want [0 0.06]", got)
 	}
 }

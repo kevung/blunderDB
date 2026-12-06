@@ -32,7 +32,7 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 			CASE WHEN a.id IS NOT NULL AND (`+statsErrExpr+`) IS NOT NULL AND `+countedExpr(s.DB)+` THEN 1 ELSE 0 END,
 			COALESCE(`+statsErrExpr+`, 0), COALESCE(p.score_1, 0), COALESCE(p.score_2, 0),
 			`+cubeMultiplierExpr+`, COALESCE(p.match_length, m.match_length, 0), mv.luck_mp, mv.decision_ms,
-			CASE WHEN p.id IS NULL THEN 0 ELSE 1 END
+			CASE WHEN p.id IS NULL THEN 0 ELSE 1 END, COALESCE(mv.checker_move, ''), `+PlayPositionColumns+`
 		 FROM move mv
 		 JOIN game g ON g.id = mv.game_id`+andSameTenant(s.DB, "g", "mv")+`
 		 JOIN match m ON m.id = g.match_id`+andSameTenant(s.DB, "m", "g")+`
@@ -46,7 +46,7 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 	}
 	defer rows.Close()
 
-	decoded := make(map[int64]*domain.PositionAnalysis)
+	scorer := PlayScorer{}
 	var out []storage.DecisionLoss
 	for rows.Next() {
 		var d storage.DecisionLoss
@@ -56,8 +56,10 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 		var data []byte
 		var luckMP, durationMS *int64
 		var hasPosition int
-		if err := rows.Scan(&d.MoveID, &d.GameNumber, &d.MoveNumber, &rawPlayer, &moveType, &cubeAction, &positionID, &data, &counted,
-			&errMP, &away0, &away1, &cubeValue, &matchLength, &luckMP, &durationMS, &hasPosition); err != nil {
+		var checkerMove string
+		var pp PlayPositionRow
+		if err := rows.Scan(append([]any{&d.MoveID, &d.GameNumber, &d.MoveNumber, &rawPlayer, &moveType, &cubeAction, &positionID, &data, &counted,
+			&errMP, &away0, &away1, &cubeValue, &matchLength, &luckMP, &durationMS, &hasPosition, &checkerMove}, pp.Dest()...)...); err != nil {
 			return nil, errf(s.DB, "MatchDecisionLosses scan", err)
 		}
 		d.DecisionType = "checker"
@@ -81,14 +83,8 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 			d.Error = errMP >= int64(settings.ErrorThresholdMP)
 			if loss := decisionMWCLoss(errMP, away0, away1, cubeValue, matchLength); !math.IsNaN(loss) {
 				d.MWCLoss = &loss
-				analysis, seen := decoded[positionID]
-				if !seen {
-					if a, err := engine.DecodeAnalysisFromStorage(data); err == nil {
-						analysis = &a
-					}
-					decoded[positionID] = analysis // nil too: an undecodable blob is not retried
-				}
-				if costs := decisionCosts(analysis, d.DecisionType, cubeAction); costs != nil {
+				analysis, pos := scorer.read(positionID, data, pp)
+				if costs := decisionCosts(analysis, pos, d.DecisionType, checkerMove, cubeAction); costs != nil {
 					// The conversion is linear in equity: its price of one unit
 					// turns the reference loss into the unit of the play's loss.
 					perUnit := decisionMWCLoss(1000, away0, away1, cubeValue, matchLength)
@@ -112,8 +108,12 @@ func (s *StatsStore) MatchDecisionLosses(ctx context.Context, scope string, matc
 // answer, engine.CubeActionError); an answer's take and pass. nil when the
 // analysis gives fewer than the decision's options. The costs come from the
 // analysis the play's loss comes from (ColumnSource): a position only a
-// rollout analysed has both, or neither.
-func decisionCosts(analysis *domain.PositionAnalysis, decisionType, cubeAction string) []float64 {
+// rollout analysed has both, or neither. A checker decision's candidates are
+// those of the source that scored the play (engine.ScoringCheckerMoves from
+// pos, which may be nil), never the merged view across engines: the
+// difficulty and the play's loss are then measured by one engine, and the
+// avoidable mark compares figures on one scale.
+func decisionCosts(analysis *domain.PositionAnalysis, pos *domain.Position, decisionType, checkerMove, cubeAction string) []float64 {
 	analysis = analysis.ColumnSource()
 	if analysis == nil {
 		return nil
@@ -135,12 +135,12 @@ func decisionCosts(analysis *domain.PositionAnalysis, decisionType, cubeAction s
 		}
 		return nil
 	}
-	ca := analysis.CheckerAnalysis
-	if ca == nil || len(ca.Moves) == 0 {
+	moves := engine.ScoringCheckerMoves(analysis, pos, checkerMove)
+	if len(moves) == 0 {
 		return nil
 	}
 	costs := []float64{0}
-	for _, m := range ca.Moves[1:] {
+	for _, m := range moves[1:] {
 		if m.EquityError != nil {
 			costs = append(costs, math.Abs(*m.EquityError))
 		}

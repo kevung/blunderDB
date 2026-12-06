@@ -41,14 +41,15 @@ func RaiseReaderFloor(ctx context.Context, db Execer) error {
 }
 
 // RaiseReaderFloorForAnalysis raises the floor to what the blob of a needs
-// to be read (domain.CheckerSourcesReaderVersion when it carries per-source
-// checker evaluations), in the caller's transaction; an analysis any reader
+// to be read and scored (domain.CheckerScoringReaderVersion when it carries
+// per-source checker evaluations: a reader older than it would score them
+// across engines), in the caller's transaction; an analysis any reader
 // reads costs nothing.
 func RaiseReaderFloorForAnalysis(ctx context.Context, db Execer, a *domain.PositionAnalysis) error {
 	if a == nil || len(a.AllCheckerAnalyses) == 0 {
 		return nil
 	}
-	return RaiseReaderFloorTo(ctx, db, domain.CheckerSourcesReaderVersion)
+	return RaiseReaderFloorTo(ctx, db, domain.CheckerScoringReaderVersion)
 }
 
 // RaiseReaderFloorForMatch raises the floor to domain.MatchResultReaderVersion

@@ -66,7 +66,10 @@ func ExplainChecker(pos *domain.Position, ana *domain.PositionAnalysis, played s
 	if pos == nil || ana == nil || ana.CheckerAnalysis == nil || len(ana.CheckerAnalysis.Moves) == 0 {
 		return Explanation{}
 	}
-	playedMove, bestMove := findPlayedAndBest(pos, ana.CheckerAnalysis.Moves, played)
+	// The play, the best and the dialect their hits are read in all come
+	// from the one source that scores the play.
+	moves := ScoringCheckerMoves(ana, pos, played)
+	playedMove, bestMove := findPlayedAndBest(pos, moves, played)
 	if playedMove == nil || bestMove == nil || playedMove.Move == bestMove.Move {
 		return Explanation{}
 	}
@@ -79,7 +82,7 @@ func ExplainChecker(pos *domain.Position, ana *domain.PositionAnalysis, played s
 	}
 	out := Explanation{CostMP: cost, Best: bestMove.Move}
 
-	marks := CandidateMarksHits(ana.CheckerAnalysis.Moves)
+	marks := CandidateMarksHits(moves)
 	playedBoard, okPlayed := boardAfter(pos, playedMove.Move, marks[playedMove.AnalysisEngine])
 	bestBoard, okBest := boardAfter(pos, bestMove.Move, marks[bestMove.AnalysisEngine])
 
@@ -253,14 +256,15 @@ func BlotDeviation(pos *domain.Position, ana *domain.PositionAnalysis, played st
 		noContact(&pos.Board) {
 		return 0, false
 	}
-	playedMove, bestMove := findPlayedAndBest(pos, ana.CheckerAnalysis.Moves, played)
+	moves := ScoringCheckerMoves(ana, pos, played)
+	playedMove, bestMove := findPlayedAndBest(pos, moves, played)
 	if playedMove == nil || bestMove == nil {
 		return 0, false
 	}
 	if playedMove.Move == bestMove.Move {
 		return 0, true
 	}
-	marks := CandidateMarksHits(ana.CheckerAnalysis.Moves)
+	marks := CandidateMarksHits(moves)
 	playedBoard, okPlayed := boardAfter(pos, playedMove.Move, marks[playedMove.AnalysisEngine])
 	bestBoard, okBest := boardAfter(pos, bestMove.Move, marks[bestMove.AnalysisEngine])
 	if !okPlayed || !okBest {

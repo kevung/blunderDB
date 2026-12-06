@@ -274,15 +274,17 @@ func back(p *domain.Position, a *domain.PositionAnalysis, lang string) (answer, 
 	if a == nil || a.CheckerAnalysis == nil || len(a.CheckerAnalysis.Moves) == 0 {
 		return html.EscapeString(label(lang, "noAnalysis")), "", ""
 	}
-	moves := a.CheckerAnalysis.Moves
-	best := moves[0]
+	// The answer is the reference source's best; a play's error is measured
+	// within the source that scores it, never across engines (ADR-0124).
+	best := engine.ReferenceCheckerMoves(a)[0]
 	answer = html.EscapeString(best.Move)
 	equity = fmt.Sprintf("%s%s%+.3f", html.EscapeString(label(lang, "equity")), label(lang, "sep"), best.Equity)
 	if pms := playedMoves(a); len(pms) > 0 {
 		pm := pms[0]
 		played = fmt.Sprintf("%s%s%s", html.EscapeString(label(lang, "played")), label(lang, "sep"), html.EscapeString(pm))
-		if m := engine.PlayedCandidate(p, moves, pm); m != nil {
-			played += fmt.Sprintf(" (%s %.3f)", html.EscapeString(label(lang, "error")), best.Equity-m.Equity)
+		scoring := engine.ScoringCheckerMoves(a, p, pm)
+		if m := engine.PlayedCandidate(p, scoring, pm); m != nil {
+			played += fmt.Sprintf(" (%s %.3f)", html.EscapeString(label(lang, "error")), scoring[0].Equity-m.Equity)
 		}
 	}
 	return answer, equity, played

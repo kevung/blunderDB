@@ -60,7 +60,7 @@ func GradeCheckerAnswer(pos *domain.Position, ana *domain.PositionAnalysis, play
 		return v
 	}
 	best, bestErr := "", math.Inf(1)
-	for _, m := range ana.CheckerAnalysis.Moves {
+	for _, m := range ReferenceCheckerMoves(ana) {
 		e := 0.0
 		if m.EquityError != nil {
 			e = math.Abs(*m.EquityError)
@@ -74,7 +74,7 @@ func GradeCheckerAnswer(pos *domain.Position, ana *domain.PositionAnalysis, play
 		return v
 	}
 	norm := NormalizeMove(v.Notation)
-	for _, m := range ana.CheckerAnalysis.Moves {
+	for _, m := range ScoringCheckerMoves(ana, pos, v.Notation) {
 		if !strings.EqualFold(NormalizeMove(m.Move), norm) {
 			continue
 		}
@@ -106,7 +106,7 @@ func GradeCheckerAnswerNotation(pos *domain.Position, ana *domain.PositionAnalys
 	v := QuizVerdict{Notation: notation}
 	if ana != nil && ana.CheckerAnalysis != nil {
 		best, bestErr := "", math.Inf(1)
-		for _, m := range ana.CheckerAnalysis.Moves {
+		for _, m := range ReferenceCheckerMoves(ana) {
 			e := 0.0
 			if m.EquityError != nil {
 				e = math.Abs(*m.EquityError)

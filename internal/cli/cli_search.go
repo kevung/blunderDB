@@ -325,9 +325,10 @@ func (cli *CLI) runSearch(args []string) error {
 				continue
 			} else if params.errorMin > 0 {
 				hasError := false
-				if analysis.CheckerAnalysis != nil && len(analysis.CheckerAnalysis.Moves) > 1 {
-					if analysis.CheckerAnalysis.Moves[1].EquityError != nil {
-						if math.Round(*analysis.CheckerAnalysis.Moves[1].EquityError*1000)/1000 >= params.errorMin {
+				// The gap is measured within one source, never across engines.
+				if moves := engine.ReferenceCheckerMoves(analysis); len(moves) > 1 {
+					if moves[1].EquityError != nil {
+						if math.Round(*moves[1].EquityError*1000)/1000 >= params.errorMin {
 							hasError = true
 						}
 					}

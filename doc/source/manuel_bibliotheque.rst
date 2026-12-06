@@ -63,6 +63,13 @@ Le meilleur coup d'un moteur est le meilleur **de ce moteur** : la liste des
 coups candidats est triée par équité, tous moteurs confondus, et son premier
 élément n'est donc le meilleur coup d'aucun d'eux en particulier.
 
+L'erreur d'un coup joué, elle, se mesure toujours dans **un seul moteur** :
+XG s'il a jugé la position, sinon GNU Backgammon, sinon un autre, la
+profondeur la plus forte d'abord ; si ce moteur n'a pas évalué le coup joué,
+le suivant qui l'a fait. C'est elle que lisent les statistiques, la
+transcription, les filtres d'erreur et les seuils erreur/blunder ; elle ne
+compare jamais l'équité d'un moteur au meilleur coup d'un autre.
+
 La bande n'apparaît que s'il y a effectivement plusieurs moteurs, et elle
 n'existe que dans ce panneau : le panneau Eval présente **une** décision,
 celle du moteur embarqué (`ADR-0017 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0017-the-panel-shows-position-facts-plus-the-one-decision-the-board-asks.md>`__),

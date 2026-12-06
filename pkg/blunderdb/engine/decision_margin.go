@@ -8,7 +8,9 @@ import (
 
 // DecisionMargin is how far the best choice of a decision stands from the
 // next best, in the analysis' own equity: the difficulty of the position,
-// whatever was played in it. A checker play compares its two best candidates.
+// whatever was played in it. A checker play compares the two best candidates
+// of its reference source (ReferenceCheckerMoves): two engines' equities are
+// not on one scale, so the merged view's two best may not be comparable.
 // A cube decision is the doubler's (no double against the double, worth
 // min(take, pass) since the opponent answers best) unless isResponse, then the
 // responder's (take against pass). ok is false without an analysis of the
@@ -19,7 +21,7 @@ func DecisionMargin(ana *domain.PositionAnalysis, isResponse bool) (float64, boo
 	}
 	switch {
 	case ana.AnalysisType == "CheckerMove" && ana.CheckerAnalysis != nil:
-		moves := ana.CheckerAnalysis.Moves
+		moves := ReferenceCheckerMoves(ana)
 		if len(moves) < 2 {
 			return 0, false
 		}
