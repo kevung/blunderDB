@@ -3811,7 +3811,9 @@
             "openList": "Avaa lista",
             "openAll": "Avaa koko tietokanta",
             "openPlanned": "Avaa nämä asemat",
-            "lotKey": "Vaihto+B"
+            "lotKey": "Vaihto+B",
+            "families": "Perheet",
+            "familiesDefault": "Oletusperheet"
         },
         "object": {
             "heading": "Valinta: {kind} ”{label}”",

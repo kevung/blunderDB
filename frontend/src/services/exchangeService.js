@@ -1,7 +1,8 @@
 // The exchange bar of the « Autres bases » panel: what leaves (the position on screen, the list
 // browsed, the lot, the whole base) into which open base, previewed by the backend on the same
 // batches the copy sends (PlanTransferToGroup → the export plan, sorted by what the destination
-// holds), then copied through the one transfer (transferService.js).
+// holds), then copied through the one transfer (transferService.js). Both leave behind the same
+// families, keyed as the transfer command's flags.
 import { get } from 'svelte/store';
 import { PlanTransferToGroup } from '../../wailsjs/go/gui/App.js';
 import { activeGroupId, activateGroup } from '../stores/libraryGroupStore.js';
@@ -16,12 +17,22 @@ import { openPositionIDs } from './positionLoader.js';
 const batch = (group) => ({ group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [] });
 
 /**
- * The batches what names, as the backend takes them; none when there is nothing to send (a
- * draft on the board, an empty lot).
+ * The batches what names, as the backend takes them, leaving the families of without behind;
+ * none when there is nothing to send (a draft on the board, an empty lot).
+ * @param {ExchangeWhat} what
+ * @param {string[]} [without]
+ * @returns {Promise<TransferBatch[]>}
+ */
+export async function exchangeBatches(what, without = []) {
+    const batches = await namedBatches(what);
+    return without.length > 0 ? batches.map((b) => ({ ...b, without })) : batches;
+}
+
+/**
  * @param {ExchangeWhat} what
  * @returns {Promise<TransferBatch[]>}
  */
-export async function exchangeBatches(what) {
+async function namedBatches(what) {
     const here = get(activeGroupId);
     switch (what) {
         case 'position': {
@@ -45,28 +56,34 @@ export async function exchangeBatches(what) {
  * to send.
  * @param {ExchangeWhat} what
  * @param {number} dst
+ * @param {string[]} [without] the families left behind
  * @returns {Promise<import('../../wailsjs/go/models').gui.TransferPlan | null>}
  */
-export async function planExchange(what, dst) {
-    const batches = (await exchangeBatches(what)).filter((b) => b.group !== dst);
+export async function planExchange(what, dst, without = []) {
+    const batches = (await exchangeBatches(what, without)).filter((b) => b.group !== dst);
     if (batches.length === 0) return null;
     return PlanTransferToGroup(dst, /** @type {any} */ (batches));
 }
 
 /**
- * Copies what into the base of group dst. The position alone keeps its receipt, as the panel's
- * own copy does; the lot leaves the lot once copied.
+ * Copies what into the base of group dst, leaving the families of without behind. The position
+ * alone, with every family it carries, goes as the panel's own copy does, with its receipt; one of
+ * them left behind, it goes through the transfer and the status bar tells the account. Of the lot,
+ * the rows that leave (leaves) leave the lot once copied.
  * @param {ExchangeWhat} what
  * @param {number} dst
+ * @param {string[]} [without] the families left behind, those the choice can carry only
+ * @param {(item: import('./transferService.js').TransferItem) => boolean} [leaves]
  */
-export async function copyExchange(what, dst) {
-    if (what === 'lot') return pourBasket(dst);
+export async function copyExchange(what, dst, without = [], leaves = () => true) {
+    if (what === 'lot') return pourBasket(dst, without, leaves);
+    if (what === 'position' && without.length > 0) return transferBatches(dst, await exchangeBatches(what, without), { say: true });
     if (what === 'position') {
         const id = get(positionStore)?.id;
         if (!id) return false;
         return copyPositionToPane(dst, { group: get(activeGroupId), kind: 'position', id, label: `#${id}` });
     }
-    return transferBatches(dst, await exchangeBatches(what));
+    return transferBatches(dst, await exchangeBatches(what, without));
 }
 
 /**

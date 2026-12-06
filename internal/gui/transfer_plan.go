@@ -93,8 +93,15 @@ func (a *App) PlanTransferToGroup(dst int, batches []TransferBatch) (TransferPla
 			byGroup[b.Group] = g
 		}
 		for _, part := range b.parts() {
+			opts, err := part.options()
+			if err != nil {
+				return plan, err
+			}
+			if database.SelectsNothing(opts) {
+				continue
+			}
 			selections++
-			if split, err = planPart(ctx, &plan, g, seen, split, src, dstStore, part.options()); err != nil {
+			if split, err = planPart(ctx, &plan, g, seen, split, src, dstStore, opts); err != nil {
 				return plan, err
 			}
 		}

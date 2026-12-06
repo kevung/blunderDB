@@ -22,6 +22,11 @@ export const transferBasketStore = writable(/** @type {TransferItem[]} */ ([]));
 export const exchangeWhatStore = writable(/** @type {'position' | 'list' | 'lot' | 'all'} */ ('position'));
 /** The base the exchange bar copies into, by group id; 0 lets it take the first other base. */
 export const exchangeToStore = writable(0);
+/**
+ * The families the exchange bar's copy leaves behind, keyed as the transfer command's flags; null
+ * until the bar first reads the families, which then leaves behind those off by default.
+ */
+export const exchangeWithoutStore = writable(/** @type {string[] | null} */ (null));
 let lotLength = 0;
 transferBasketStore.subscribe((items) => {
     if (items.length > lotLength) exchangeWhatStore.set('lot');

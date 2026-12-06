@@ -3811,7 +3811,9 @@
             "openList": "Open the list",
             "openAll": "Open the whole base",
             "openPlanned": "Open these positions",
-            "lotKey": "Shift+B"
+            "lotKey": "Shift+B",
+            "families": "Families",
+            "familiesDefault": "Default families"
         },
         "object": {
             "heading": "Selection: {kind} “{label}”",

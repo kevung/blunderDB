@@ -3811,7 +3811,9 @@
             "openList": "Открыть список",
             "openAll": "Открыть всю базу",
             "openPlanned": "Открыть эти позиции",
-            "lotKey": "Shift+B"
+            "lotKey": "Shift+B",
+            "families": "Семейства",
+            "familiesDefault": "Семейства по умолчанию"
         },
         "object": {
             "heading": "Выбрано: {kind} «{label}»",

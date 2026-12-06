@@ -3811,7 +3811,9 @@
             "openList": "Abrir la lista",
             "openAll": "Abrir toda la base",
             "openPlanned": "Abrir estas posiciones",
-            "lotKey": "Mayús+B"
+            "lotKey": "Mayús+B",
+            "families": "Familias",
+            "familiesDefault": "Familias por defecto"
         },
         "object": {
             "heading": "Selección: {kind} «{label}»",

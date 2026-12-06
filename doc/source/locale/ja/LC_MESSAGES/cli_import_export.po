@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:31+0100\n"
+"POT-Creation-Date: 2026-12-06 09:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -36,8 +36,8 @@ msgstr "任意のメタデータとともに新しいデータベースファイ
 #: ../../source/cli_import_export.rst:15 ../../source/cli_import_export.rst:42
 #: ../../source/cli_import_export.rst:410
 #: ../../source/cli_import_export.rst:544
-#: ../../source/cli_import_export.rst:620
-#: ../../source/cli_import_export.rst:646
+#: ../../source/cli_import_export.rst:623
+#: ../../source/cli_import_export.rst:649
 msgid "**Options:**"
 msgstr "**オプション：**"
 
@@ -856,7 +856,7 @@ msgstr ""
 " matches`` も各マッチの下書きを含めます。"
 
 #: ../../source/cli_import_export.rst:494
-#: ../../source/cli_import_export.rst:584
+#: ../../source/cli_import_export.rst:587
 msgid "**Exemples:**"
 msgstr "**例：**"
 
@@ -924,13 +924,19 @@ msgid ""
 "``--analysis``, ``--comments``, ``--played-moves``, ``--matches``, "
 "``--transcriptions``, ``--aliases``, ``--collections``, "
 "``--tournaments``, ``--decks``, ``--lessons`` — Comme pour ``export`` : "
-"une option à ``false`` retire sa famille (défaut : oui pour toutes)."
+"une option à ``false`` retire sa famille (défaut : oui pour toutes). Une "
+"famille qui part emporte ce qu'elle contient, quoi qu'en dise l'option de"
+" cette famille : un tournoi ses matchs (``--matches=false`` demande aussi"
+" ``--tournaments=false``), une leçon les collections que montrent ses "
+"étapes."
 msgstr ""
 "``--analysis``、``--comments``、``--played-"
 "moves``、``--matches``、``--transcriptions``、``--aliases``、``--collections``、``--tournaments``、``--decks``、``--lessons``"
-" — ``export`` と同じです。オプションを ``false`` にすると、その種類が除外されます（デフォルトはすべて含める）。"
+" — ``export`` と同じです。オプションを ``false`` にすると、その種類が除外されます（デフォルトはすべて含める）。 "
+"送られるファミリーは、そのファミリーのオプションの値にかかわらず、含むものを運びます。トーナメントはそのマッチを(``--matches=false``"
+" には ``--tournaments=false`` も必要です)、レッスンはそのステップが示すコレクションを運びます。"
 
-#: ../../source/cli_import_export.rst:557
+#: ../../source/cli_import_export.rst:560
 msgid ""
 "``--collection-ids``, ``--match-ids``, ``--tournament-ids``, ``--deck-"
 "ids``, ``--lesson-ids`` — Une liste d'IDs de la source restreint sa "
@@ -941,7 +947,7 @@ msgstr ""
 "ids``, ``--lesson-ids`` — コピー元の ID "
 "のリストを指定すると、その種類はそれらの要素に限定され、含められます。コピー元に存在しない ID はエラーとなり、何もコピーされません。"
 
-#: ../../source/cli_import_export.rst:561
+#: ../../source/cli_import_export.rst:564
 msgid ""
 "``--position-ids``, ``--search`` — Une liste d'IDs de positions de la "
 "source, ou une requête de recherche, restreint la copie à ces positions "
@@ -954,7 +960,7 @@ msgstr ""
 "と同様）：この場合、ファミリー（マッチを含む）は、そのファミリー自身の ID が指定されているときに限って送られます。コピー元に存在しない "
 "ID、何も見つからないクエリ、または両方のオプションの同時指定はエラーです。"
 
-#: ../../source/cli_import_export.rst:566
+#: ../../source/cli_import_export.rst:569
 msgid ""
 "``--format`` — ``text`` (défaut) ou ``json`` (ce qui a été lu dans la "
 "source et ce que la destination en a pris)."
@@ -962,7 +968,7 @@ msgstr ""
 "``--format`` — ``text``\\ （デフォルト）または ``json``\\ "
 "（コピー元から読み取った内容と、コピー先が取り込んだ内容）。"
 
-#: ../../source/cli_import_export.rst:569
+#: ../../source/cli_import_export.rst:572
 msgid ""
 "**Quelles positions partent.** Sans liste d'IDs, toutes les positions de "
 "la source partent, rangées ou non. Dès qu'une liste d'IDs est donnée, "
@@ -980,7 +986,7 @@ msgstr ""
 "で指定されたマッチは、そのトーナメントの情報（名前、日付、場所）を伴いますが、同じトーナメントの他のマッチは伴いません。 "
 "``--tournaments=false`` を指定すると、トーナメントなしで届きます。"
 
-#: ../../source/cli_import_export.rst:578
+#: ../../source/cli_import_export.rst:581
 msgid ""
 "Rien n'est écrit qui dise d'où vient la copie : ni filigrane, ni journal "
 "d'import, ni métadonnée de la source ; la destination garde les siennes, "
@@ -991,7 +997,7 @@ msgstr ""
 "コピーの出所を示すものは何も書き込まれません。透かしも、インポートログも、コピー元のメタデータもありません。コピー先は自身のメタデータを保持し、コピー元には何も書き込まれません。フィルターライブラリと"
 " Anki デッキの復習履歴はコピーされません。デッキは履歴なしで届き、同名のデッキがすでにある場合はそのデッキの履歴が保たれます。"
 
-#: ../../source/cli_import_export.rst:602
+#: ../../source/cli_import_export.rst:605
 msgid ""
 "Le serveur offre le même transfert entre deux tenants, tiré par le tenant"
 " qui reçoit (voir :ref:`mode_headless_transfert`)."
@@ -1000,11 +1006,11 @@ msgstr ""
 "つのテナント間で同じ転送を提供します。転送は受け取る側のテナントが引き寄せます（:ref:`mode_headless_transfert` "
 "を参照）。"
 
-#: ../../source/cli_import_export.rst:606
+#: ../../source/cli_import_export.rst:609
 msgid "identity — Identité d'émetteur"
 msgstr "identity — 発行者アイデンティティ"
 
-#: ../../source/cli_import_export.rst:608
+#: ../../source/cli_import_export.rst:611
 msgid ""
 "Affiche ou déplace votre **identité d'émetteur** : la clé Ed25519 qui "
 "signe chaque filigrane. Elle est créée d'elle-même au premier filigrane "
@@ -1015,19 +1021,19 @@ msgstr ""
 "あなたの\\ **発行者アイデンティティ**\\ ——すべての透かしに署名する Ed25519 "
 "鍵——を表示または移動します。最初の透かしを付けた時点で自動的に作られ、設定は不要です。これはデータベースではなく個人に属します。あなたが印を付けたものはすべて、ただ一つの公開フィンガープリントを帯びます。"
 
-#: ../../source/cli_import_export.rst:622
+#: ../../source/cli_import_export.rst:625
 msgid "``--name`` — Change le nom affiché de l'identité."
 msgstr "``--name`` — アイデンティティの表示名を変更します。"
 
-#: ../../source/cli_import_export.rst:623
+#: ../../source/cli_import_export.rst:626
 msgid "``--export`` — Exporte l'identité vers un fichier ``.bdbid``."
 msgstr "``--export`` — アイデンティティを ``.bdbid`` ファイルに書き出します。"
 
-#: ../../source/cli_import_export.rst:624
+#: ../../source/cli_import_export.rst:627
 msgid "``--import`` — Importe une identité depuis un fichier ``.bdbid``."
 msgstr "``--import`` — ``.bdbid`` ファイルからアイデンティティを読み込みます。"
 
-#: ../../source/cli_import_export.rst:625
+#: ../../source/cli_import_export.rst:628
 msgid ""
 "``--passphrase`` — Phrase de passe optionnelle protégeant le fichier "
 "exporté/importé (l'identité locale, elle, est volontairement non "
@@ -1036,7 +1042,7 @@ msgstr ""
 "``--passphrase`` — "
 "書き出し／読み込みするファイルを保護する任意のパスフレーズ（ローカルのアイデンティティ自体は意図的に保護しません）。"
 
-#: ../../source/cli_import_export.rst:627
+#: ../../source/cli_import_export.rst:630
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` (nom, "
 "empreinte, chemin de stockage)."
@@ -1044,7 +1050,7 @@ msgstr ""
 "``--format`` — 出力フォーマット：\\ ``text``\\ （デフォルト）または\\ ``json``\\ "
 "（名前、フィンガープリント、保存先パス）。"
 
-#: ../../source/cli_import_export.rst:630
+#: ../../source/cli_import_export.rst:633
 msgid ""
 "Le fichier exporté permet à quiconque le détient de signer en votre nom —"
 " ne le partagez pas. Renommer ne change qu'un libellé : les fichiers déjà"
@@ -1052,32 +1058,32 @@ msgid ""
 " de se vérifier."
 msgstr "書き出したファイルを持つ者は誰でも、あなたの名前で署名できます。共有しないでください。名前の変更はラベルを変えるだけです。すでに印を付けたファイルは封をした時点の名前を保ち、検証も通り続けます。"
 
-#: ../../source/cli_import_export.rst:636
+#: ../../source/cli_import_export.rst:639
 msgid "open — Ouvrir un fichier protégé"
 msgstr "open — 保護されたファイルを開く"
 
-#: ../../source/cli_import_export.rst:638
+#: ../../source/cli_import_export.rst:641
 msgid ""
 "Transforme un fichier protégé par mot de passe (``.dbx``) en base "
 "ordinaire. Le mot de passe est demandé une seule fois ; ensuite, c'est un"
 " fichier normal."
 msgstr "パスワードで保護されたファイル（``.dbx``）を通常のデータベースに変換します。パスワードを尋ねられるのは一度だけで、その後は普通のファイルです。"
 
-#: ../../source/cli_import_export.rst:648
+#: ../../source/cli_import_export.rst:651
 msgid "``--db`` — Fichier ``.dbx`` à ouvrir (obligatoire)."
 msgstr "``--db`` — 開く ``.dbx`` ファイル（必須）。"
 
-#: ../../source/cli_import_export.rst:649
+#: ../../source/cli_import_export.rst:652
 msgid "``--password`` — Mot de passe du conteneur (obligatoire)."
 msgstr "``--password`` — コンテナのパスワード（必須）。"
 
-#: ../../source/cli_import_export.rst:650
+#: ../../source/cli_import_export.rst:653
 msgid ""
 "``--file`` — Chemin de sortie pour la base ordinaire (défaut: même nom, "
 "extension ``.db``)."
 msgstr "``--file`` — 通常のデータベースの出力先パス（既定：同じ名前で拡張子 ``.db``）。"
 
-#: ../../source/cli_import_export.rst:653
+#: ../../source/cli_import_export.rst:656
 msgid ""
 "Ce que le mot de passe protège : le *transport* du fichier — la copie "
 "égarée dans un dossier de téléchargements, la pièce jointe envoyée par "

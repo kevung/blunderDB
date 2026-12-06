@@ -6715,7 +6715,9 @@ named, only the positions the families kept reach go, with their analyses and
 comments: a collection's members, a match's moves, a lesson's steps, a deck's cards.
 A match named by id brings its tournament (name, date, place), not the tournament's
 other matches; --tournaments=false copies it without one. An id the source does
-not hold is an error.
+not hold is an error. A family that goes carries what it holds, whatever that
+family's switch says: a tournament its matches (--matches=false needs
+--tournaments=false too), a lesson the collections its steps show.
 
 --position-ids or --search narrows the copy to a list of positions (with their
 analyses and comments): a family, matches included, then goes only when its own

@@ -1683,6 +1683,26 @@ export namespace database {
 	        this.action_count = source["action_count"];
 	    }
 	}
+	export class TransferFamily {
+	    key: string;
+	    default: boolean;
+	    carriedBy: string[];
+	    withPositions: boolean;
+	    rows: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new TransferFamily(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.default = source["default"];
+	        this.carriedBy = source["carriedBy"];
+	        this.withPositions = source["withPositions"];
+	        this.rows = source["rows"];
+	    }
+	}
 	export class VacuumResult {
 	    SizeBefore: number;
 	    SizeAfter: number;
@@ -5661,6 +5681,7 @@ export namespace gui {
 	    tournamentIDs: number[];
 	    collectionIDs: number[];
 	    lessonIDs: number[];
+	    without: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new TransferBatch(source);
@@ -5675,6 +5696,7 @@ export namespace gui {
 	        this.tournamentIDs = source["tournamentIDs"];
 	        this.collectionIDs = source["collectionIDs"];
 	        this.lessonIDs = source["lessonIDs"];
+	        this.without = source["without"];
 	    }
 	}
 	export class TransferPlanGroup {

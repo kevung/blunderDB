@@ -10,6 +10,7 @@ import {jobs} from '../models';
 import {openingbook} from '../models';
 import {gammonnet} from '../models';
 import {printsheet} from '../models';
+import {database} from '../models';
 
 export function ActivateLibraryGroup(arg1:number):Promise<void>;
 
@@ -290,6 +291,8 @@ export function SyncNow():Promise<gui.SyncStatus>;
 export function SyncSetToken(arg1:string,arg2:string):Promise<void>;
 
 export function SyncStatus():Promise<gui.SyncStatus>;
+
+export function TransferFamilies():Promise<Array<database.TransferFamily>>;
 
 export function TransferToGroup(arg1:number,arg2:Array<gui.TransferBatch>):Promise<gui.TransferSummary>;
 
