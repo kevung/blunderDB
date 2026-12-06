@@ -1686,6 +1686,7 @@ export namespace database {
 	export class TransferFamily {
 	    key: string;
 	    default: boolean;
+	    mergeDefault: boolean;
 	    carriedBy: string[];
 	    withPositions: boolean;
 	    rows: string;
@@ -1698,6 +1699,7 @@ export namespace database {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.key = source["key"];
 	        this.default = source["default"];
+	        this.mergeDefault = source["mergeDefault"];
 	        this.carriedBy = source["carriedBy"];
 	        this.withPositions = source["withPositions"];
 	        this.rows = source["rows"];

@@ -117,7 +117,7 @@ func TransferBeforeCommit(ctx context.Context, from, to TransferEnd, opts domain
 		return rep, fmt.Errorf("ingest: transfer: read the source: %w", err)
 	}
 	rep.Exported.Path = ""
-	if rep.Imported, err = (DBImporter{S: to.S, BeforeCommit: beforeCommit}).Import(dstCtx, to.Scope, Source{Format: FormatNativeDB, Path: path}, prog); err != nil {
+	if rep.Imported, err = (DBImporter{S: to.S, BeforeCommit: beforeCommit, Filters: plan.FilterLibrary}).Import(dstCtx, to.Scope, Source{Format: FormatNativeDB, Path: path}, prog); err != nil {
 		return rep, fmt.Errorf("ingest: transfer: merge into the destination: %w", err)
 	}
 	return rep, nil

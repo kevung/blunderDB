@@ -204,10 +204,16 @@ func (a *App) OpenDatabaseDialog() (string, error) {
 	})
 }
 
+// OpenImportDatabaseDialog picks a library to merge; a protected copy is one
+// too, unlocked by its password before the merge reads it.
 func (a *App) OpenImportDatabaseDialog() (string, error) {
 	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Import Database File",
-		Filters: []runtime.FileFilter{{DisplayName: "Database Files (*.db)", Pattern: "*.db"}},
+		Title: "Import Database File",
+		Filters: []runtime.FileFilter{
+			{DisplayName: "blunderDB databases (*.db, *.dbx)", Pattern: "*.db;*.dbx"},
+			{DisplayName: "Database Files (*.db)", Pattern: "*.db"},
+			{DisplayName: "Protected copies (*.dbx)", Pattern: "*.dbx"},
+		},
 	})
 }
 

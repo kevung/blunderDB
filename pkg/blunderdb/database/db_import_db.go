@@ -305,6 +305,7 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 
 	var positionsToAdd int
 	var positionsToMerge int
+	mergeIDs, skipIDs := []int64{}, []int64{}
 	var positionsToSkip int
 
 	for rows.Next() {
@@ -390,8 +391,14 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 
 			if hasNewData {
 				positionsToMerge++
+				if len(mergeIDs) < ingest.MaxPlannedIDs {
+					mergeIDs = append(mergeIDs, existingPositionID)
+				}
 			} else {
 				positionsToSkip++
+				if len(skipIDs) < ingest.MaxPlannedIDs {
+					skipIDs = append(skipIDs, existingPositionID)
+				}
 			}
 		} else {
 			positionsToAdd++
@@ -412,6 +419,10 @@ func (d *Database) AnalyzeImportDatabase(importPath string) (map[string]interfac
 		"toSkip":     positionsToSkip,
 		"total":      totalPositions,
 		"importPath": importPath,
+		// The positions this library holds behind toMerge and toSkip, at most
+		// ingest.MaxPlannedIDs of each, so a count opens what it counts.
+		"mergeIDs": mergeIDs,
+		"skipIDs":  skipIDs,
 		// The keys CommitImportDatabase reports the same figures under.
 		"matches":      matches.ToImport,
 		"matchesKnown": matches.Known,

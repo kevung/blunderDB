@@ -631,6 +631,8 @@ export function MatchTranscriptionLosses(arg1:number):Promise<database.Transcrip
 
 export function MaterializeTranscription(arg1:transcript.Header,arg2:Array<transcript.Action>):Promise<database.TranscriptionSaveResult>;
 
+export function MergeFileWithout(arg1:string,arg2:Array<string>):Promise<Record<string, any>>;
+
 export function MergePlayers(arg1:Array<string>,arg2:string):Promise<void>;
 
 export function MoveMatchToTable(arg1:number,arg2:string,arg3:number):Promise<service.DirectionView>;

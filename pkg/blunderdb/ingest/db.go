@@ -38,6 +38,10 @@ type DBImporter struct {
 	// destination is what the import wrote and nothing another writer lands
 	// after. An error rolls the import back.
 	BeforeCommit func(ctx context.Context, tx storage.Tx, sum Summary) error
+	// Filters merges the source's saved filters (MergeFilters). Off, the
+	// zero value, a file's filters stay in it: an import of a file someone
+	// sent brings their rows, not their search habits.
+	Filters bool
 }
 
 func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog func(Progress)) (Summary, error) {
@@ -260,6 +264,11 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 	}
 	if sum.Decks, err = MergeDecks(ctx, tx, scope, srcDecks, srcCollections, maps); err != nil {
 		return sum, err
+	}
+	if im.Filters && source.HasTable(ctx, "filter_library") {
+		if sum.Filters, err = MergeFilters(ctx, tx, scope, source); err != nil {
+			return sum, err
+		}
 	}
 
 	if err := ctx.Err(); err != nil {

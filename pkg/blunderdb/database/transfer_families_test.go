@@ -22,7 +22,7 @@ func TestWithoutFamilies(t *testing.T) {
 	if !got.IncludeAnalysis || !got.IncludeTournaments || !got.IncludeLessons {
 		t.Fatalf("a family kept went: %+v", got)
 	}
-	if _, err := WithoutFamilies(opts, []string{"filters"}); !errors.Is(err, storage.ErrInvalid) {
+	if _, err := WithoutFamilies(opts, []string{"anki-history"}); !errors.Is(err, storage.ErrInvalid) {
 		t.Fatalf("unknown family: %v, want ErrInvalid", err)
 	}
 	if !SelectsNothing(ExportOptions{IncludeMatches: true}) || SelectsNothing(ExportOptions{PositionIDs: []int64{1}}) {

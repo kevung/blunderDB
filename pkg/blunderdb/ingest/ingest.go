@@ -119,6 +119,9 @@ type Summary struct {
 	// Decks counts the Anki decks a native .db import created (MergeDecks);
 	// one whose name the target already holds is left alone.
 	Decks int `json:"decks,omitempty"`
+	// Filters counts the saved filters a native .db import added
+	// (MergeFilters); only an importer asked for them merges any.
+	Filters int `json:"filters,omitempty"`
 	// FlagsApplied counts the source-tool study marks a skipped duplicate
 	// still delivered to its stored positions (ADR-0006).
 	FlagsApplied int `json:"flagsApplied,omitempty"`

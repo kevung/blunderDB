@@ -1214,6 +1214,10 @@ export function MaterializeTranscription(arg1, arg2) {
   return window['go']['database']['Database']['MaterializeTranscription'](arg1, arg2);
 }
 
+export function MergeFileWithout(arg1, arg2) {
+  return window['go']['database']['Database']['MergeFileWithout'](arg1, arg2);
+}
+
 export function MergePlayers(arg1, arg2) {
   return window['go']['database']['Database']['MergePlayers'](arg1, arg2);
 }

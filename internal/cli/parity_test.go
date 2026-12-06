@@ -291,6 +291,8 @@ var databaseParity = map[string]parityEntry{
 	"DeleteTournament":                  {Server: "/v1/tournaments.delete", Why: whyGUIEdit},
 	"ExportDatabase":                    {CLI: "export", Server: "/v1/exports.sqlite"},
 	"TransferTo":                        {CLI: "transfer", Why: "the daemon holds one library per tenant: its transfer is across.transferPull between two tenants of the read set (ADR-0102), served outside Paths() like every across route"},
+	"MergeFile":                         {CLI: "transfer", Why: "the merge of a file is TransferTo from that file (ADR-0125): the CLI names the file with transfer --from, the daemon merges an uploaded file through /v1/imports.db"},
+	"MergeFileWithout":                  {Why: "the desktop's binding of MergeFile, its families named by the transfer command's flags"},
 	"ExportDatabaseCtx":                 {Why: whyCtxVariant},
 	"PlanExport":                        {CLI: "export", Server: "/v1/exports.plan"},
 	"PlanExportCtx":                     {Why: whyCtxVariant},

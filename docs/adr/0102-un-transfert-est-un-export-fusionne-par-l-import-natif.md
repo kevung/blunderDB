@@ -58,7 +58,8 @@ ces règles, et les copies de l'export ont déjà dérivé par le passé.
    seule avant de l'ouvrir : l'ouvrir migrerait une base ancienne en place.
 6. **Ce que l'import natif ne prend pas, le transfert ne le prend pas** : la bibliothèque de
    filtres et l'historique de révision des paquets Anki (un paquet du même nom déjà présent
-   garde son calendrier). La CLI n'offre donc ni `--filters` ni `--anki-history`.
+   garde son calendrier). La CLI n'offre donc ni `--filters` ni `--anki-history`. *Amendé par
+   l'ADR-0125 : `--filters` existe, la bibliothèque de filtres se transfère sur demande.*
 
 ## Consequences
 
