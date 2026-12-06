@@ -3778,6 +3778,24 @@
             "matches": "マッチ ({n})",
             "neighbours": "近い局面 ({n})"
         },
+        "bar": {
+            "label": "交換バー",
+            "what": "対象",
+            "to": "宛先",
+            "copy": "コピー",
+            "position": "局面",
+            "list": "リスト",
+            "lot": "ロット",
+            "all": "すべて",
+            "adds": "追加",
+            "held": "既存",
+            "positions": "{n} 局面",
+            "openList": "リストを開く",
+            "openAll": "データベース全体を開く",
+            "showLot": "ロットを表示",
+            "openPlanned": "これらの局面を開く",
+            "lotKey": "Shift+B"
+        },
         "object": {
             "heading": "選択：{kind}「{label}」",
             "count": {
@@ -3805,14 +3823,12 @@
         "lockGroup": "コピーから保護：このデータベースへのコピーをすべて拒否（セッションをまたいで記憶）",
         "unlockGroup": "コピー保護を解除",
         "basketTitle": "ロット：{n} 件",
-        "pourInto": "ロットを {name} へコピー",
         "emptyBasket": "ロットを空にする",
         "dragPosition": "他のデータベースのヘッダーにドラッグしてこの局面をコピー",
         "dragLesson": "他のデータベースのヘッダーにドラッグしてこのレッスンをコピー",
         "undone": "コピーを取り消しました：追加された内容は {name} から削除されました。",
         "undoFailed": "コピーを取り消せませんでした：{error}",
         "basketHint": "ロットは空です：Shift+B で表示中の局面を、コンテキストメニュー（送る）で局面・マッチ・トーナメントを追加。ここにドラッグした行も加わります。",
-        "lotInto": "コピー先データベース：",
         "removeFromLot": "ロットから外す",
         "kind": {
             "position": "局面",

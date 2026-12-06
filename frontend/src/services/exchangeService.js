@@ -1,0 +1,85 @@
+// The exchange bar of the « Autres bases » panel: what leaves (the position on screen, the list
+// browsed, the lot, the whole base) into which open base, previewed by the backend on the same
+// batches the copy sends (PlanTransferToGroup → the export plan, sorted by what the destination
+// holds), then copied through the one transfer (transferService.js).
+import { get } from 'svelte/store';
+import { PlanTransferToGroup } from '../../wailsjs/go/gui/App.js';
+import { activeGroupId, activateGroup } from '../stores/libraryGroupStore.js';
+import { positionStore, listedIds } from '../stores/positionStore.js';
+import { batchesOf, copyPositionToPane, transferBatches, pourBasket, liveBasketItems } from './transferService.js';
+import { openPositionIDs } from './positionLoader.js';
+
+/** @typedef {'position' | 'list' | 'lot' | 'all'} ExchangeWhat */
+/** @typedef {import('./transferService.js').TransferBatch} TransferBatch */
+
+/** @param {number} group @returns {TransferBatch} */
+const batch = (group) => ({ group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [] });
+
+/**
+ * The batches what names, as the backend takes them; none when there is nothing to send (a
+ * draft on the board, an empty lot).
+ * @param {ExchangeWhat} what
+ * @returns {Promise<TransferBatch[]>}
+ */
+export async function exchangeBatches(what) {
+    const here = get(activeGroupId);
+    switch (what) {
+        case 'position': {
+            const id = get(positionStore)?.id;
+            return id ? [{ ...batch(here), positionIDs: [id] }] : [];
+        }
+        case 'list': {
+            const ids = await listedIds();
+            return ids.length > 0 ? [{ ...batch(here), positionIDs: ids }] : [];
+        }
+        case 'lot':
+            return batchesOf(liveBasketItems());
+        case 'all':
+            return [{ ...batch(here), whole: true }];
+    }
+    return [];
+}
+
+/**
+ * What copying what into dst would add there and find already there; null when there is nothing
+ * to send.
+ * @param {ExchangeWhat} what
+ * @param {number} dst
+ * @returns {Promise<import('../../wailsjs/go/models').gui.TransferPlan | null>}
+ */
+export async function planExchange(what, dst) {
+    const batches = (await exchangeBatches(what)).filter((b) => b.group !== dst);
+    if (batches.length === 0) return null;
+    return PlanTransferToGroup(dst, /** @type {any} */ (batches));
+}
+
+/**
+ * Copies what into the base of group dst. The position alone keeps its receipt, as the panel's
+ * own copy does; the lot leaves the lot once copied.
+ * @param {ExchangeWhat} what
+ * @param {number} dst
+ */
+export async function copyExchange(what, dst) {
+    if (what === 'lot') return pourBasket(dst);
+    if (what === 'position') {
+        const id = get(positionStore)?.id;
+        if (!id) return false;
+        return copyPositionToPane(dst, { group: get(activeGroupId), kind: 'position', id, label: `#${id}` });
+    }
+    return transferBatches(dst, await exchangeBatches(what));
+}
+
+/**
+ * Opens the positions behind one count of the plan: those of the base on screen first, else those
+ * of the first base they come from, which comes on screen.
+ * @param {import('../../wailsjs/go/models').gui.TransferPlan | null} plan
+ * @param {'added' | 'held'} family
+ */
+export async function openPlanned(plan, family) {
+    const groups = (plan?.groups ?? []).filter((g) => g[family]?.length > 0);
+    const g = groups.find((x) => x.group === get(activeGroupId)) ?? groups[0];
+    if (!g) return false;
+    if (g.group !== get(activeGroupId) && !(await activateGroup(g.group))) return false;
+    openPositionIDs(g[family]);
+    return true;
+}

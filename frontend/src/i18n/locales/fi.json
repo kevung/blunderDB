@@ -3778,6 +3778,24 @@
             "matches": "Ottelut ({n})",
             "neighbours": "Läheiset asemat ({n})"
         },
+        "bar": {
+            "label": "Vaihtopalkki",
+            "what": "Mitä",
+            "to": "Minne",
+            "copy": "Kopioi",
+            "position": "Asema",
+            "list": "Lista",
+            "lot": "Erä",
+            "all": "Kaikki",
+            "adds": "lisää",
+            "held": "jo siellä",
+            "positions": "{n} asemaa",
+            "openList": "Avaa lista",
+            "openAll": "Avaa koko tietokanta",
+            "showLot": "Näytä erä",
+            "openPlanned": "Avaa nämä asemat",
+            "lotKey": "Vaihto+B"
+        },
         "object": {
             "heading": "Valinta: {kind} ”{label}”",
             "count": {
@@ -3805,14 +3823,12 @@
         "lockGroup": "Suojaa kopioilta: hylkää kaikki kopiot tähän tietokantaan (muistetaan istunnosta toiseen)",
         "unlockGroup": "Poista kopiosuojaus",
         "basketTitle": "Erä: {n} kohde(tta)",
-        "pourInto": "Kopioi erä kohteeseen {name}",
         "emptyBasket": "Tyhjennä erä",
         "dragPosition": "Vedä toisen tietokannan otsakkeeseen kopioidaksesi tämän aseman sinne",
         "dragLesson": "Vedä toisen tietokannan otsakkeeseen kopioidaksesi tämän oppitunnin sinne",
         "undone": "Kopio kumottu: sen lisäämä sisältö on poistunut kohteesta {name}.",
         "undoFailed": "Kopiointia ei voitu kumota: {error}",
         "basketHint": "Erä on tyhjä: Vaihto+B lisää näytetyn aseman, pikavalikko (Lähetä) aseman, ottelun tai turnauksen; tähän vedetty rivi liittyy siihen.",
-        "lotInto": "Kohdetietokanta:",
         "removeFromLot": "Poista erästä",
         "kind": {
             "position": "Asema",

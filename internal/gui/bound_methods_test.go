@@ -22,6 +22,7 @@ var boundAppMethods = []string{
 	"OpenLibraryGroup",
 	"SetLibraryGroupLocked",
 	"TransferToGroup",
+	"PlanTransferToGroup",
 	"CopyPositionToGroup",
 	"UndoPositionCopy",
 	"ViewerCatalogOf",

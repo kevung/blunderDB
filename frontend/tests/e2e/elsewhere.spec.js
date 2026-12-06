@@ -81,6 +81,7 @@ async function openTwoBases(page, { app = {}, database = {}, land = true } = {})
                 CloseLibraryGroup: null,
                 ElsewhereInGroups: elsewhere,
                 SetLibraryGroupLocked: null,
+                PlanTransferToGroup: { positions: 1, added: 1, held: 0, groups: [{ group: 2, added: [31], held: [] }] },
                 TransferToGroup: { group: 1, positions: 1, matches: 0, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false },
                 CopyPositionToGroup: { group: 1, positions: 1, matches: 0, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false, receipt: 7 },
                 UndoPositionCopy: null,
@@ -186,14 +187,16 @@ test.describe('with a second base open', () => {
         await expect(undo).toHaveCount(0);
     });
 
-    test('the lot, filled with SHIFT-B, is copied at once into the base it names', async ({ page }) => {
+    test('the lot, filled with SHIFT-B, is copied at once into the base the exchange bar names', async ({ page }) => {
         await page.keyboard.press('Control+Shift+A');
         await page.evaluate(() => /** @type {HTMLElement | null} */ (document.activeElement)?.blur());
         await page.keyboard.press('Shift+B');
         const lot = page.locator('[data-testid="transfer-lot"]');
         await expect(lot.locator('[data-testid="transfer-lot-item"]')).toHaveCount(1);
 
-        await lot.locator('[data-testid="transfer-lot-copy"]').click();
+        // Adding to the lot chose it in the exchange bar: Copy pours it into the base under To.
+        await expect(page.locator('[data-testid="exchange-what-lot"]')).toHaveAttribute('aria-checked', 'true');
+        await page.locator('[data-testid="exchange-copy"]').click();
         await expect(lot.locator('[data-testid="transfer-lot-item"]')).toHaveCount(0);
         const calls = await callsOf(page, 'TransferToGroup');
         expect(calls).toHaveLength(1);

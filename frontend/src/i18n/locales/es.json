@@ -3778,6 +3778,24 @@
             "matches": "Partidas ({n})",
             "neighbours": "Posiciones cercanas ({n})"
         },
+        "bar": {
+            "label": "Barra de intercambio",
+            "what": "Qué",
+            "to": "Hacia",
+            "copy": "Copiar",
+            "position": "Posición",
+            "list": "Lista",
+            "lot": "Lote",
+            "all": "Todo",
+            "adds": "añade",
+            "held": "ya está",
+            "positions": "{n} posiciones",
+            "openList": "Abrir la lista",
+            "openAll": "Abrir toda la base",
+            "showLot": "Ver el lote",
+            "openPlanned": "Abrir estas posiciones",
+            "lotKey": "Mayús+B"
+        },
         "object": {
             "heading": "Selección: {kind} «{label}»",
             "count": {
@@ -3805,14 +3823,12 @@
         "lockGroup": "Proteger de copias: rechazar cualquier copia hacia esta base (recordado de una sesión a otra)",
         "unlockGroup": "Quitar la protección de copias",
         "basketTitle": "Lote: {n} elemento(s)",
-        "pourInto": "Copiar el lote a {name}",
         "emptyBasket": "Vaciar el lote",
         "dragPosition": "Arrastre al encabezado de otra base para copiar allí esta posición",
         "dragLesson": "Arrastre al encabezado de otra base para copiar allí esta lección",
         "undone": "Copia deshecha: lo que había añadido ha salido de {name}.",
         "undoFailed": "No se pudo deshacer la copia: {error}",
         "basketHint": "El lote está vacío: Mayús+B añade la posición mostrada, el menú contextual (Enviar) una posición, una partida o un torneo; una fila arrastrada aquí se une a él.",
-        "lotInto": "Base de destino:",
         "removeFromLot": "Quitar del lote",
         "kind": {
             "position": "Posición",
