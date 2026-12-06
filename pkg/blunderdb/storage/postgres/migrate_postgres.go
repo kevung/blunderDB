@@ -82,10 +82,67 @@ func migrateForward(ctx context.Context, db execer) error {
 		if !migrationVersionRE.MatchString(version) {
 			return fmt.Errorf("postgres: migration name %q is not a plain identifier", version)
 		}
-		batch := string(stmt) + "\n;\nINSERT INTO schema_migrations (version) VALUES ('" + version + "') ON CONFLICT DO NOTHING;\n"
-		if _, err := db.Exec(ctx, batch); err != nil {
+		record := "INSERT INTO schema_migrations (version) VALUES ('" + version + "') ON CONFLICT DO NOTHING"
+		if strings.HasPrefix(string(stmt), noTransactionMarker) {
+			if err := applyConcurrently(ctx, db, string(stmt)); err != nil {
+				return fmt.Errorf("postgres: apply migration %s: %w", version, err)
+			}
+			if _, err := db.Exec(ctx, record); err != nil {
+				return fmt.Errorf("postgres: record migration %s: %w", version, err)
+			}
+			continue
+		}
+		if _, err := db.Exec(ctx, string(stmt)+"\n;\n"+record+";\n"); err != nil {
 			return fmt.Errorf("postgres: apply migration %s: %w", version, err)
 		}
 	}
 	return nil
+}
+
+// noTransactionMarker opens a migration whose statements run one by one,
+// outside any transaction: CREATE INDEX CONCURRENTLY builds an index while
+// writes go on, which no transaction block allows. Such a file holds only
+// idempotent index statements, so a run cut short is simply run again.
+const noTransactionMarker = "-- blunderdb:no-transaction\n"
+
+var concurrentIndexRE = regexp.MustCompile(`(?i)CREATE\s+INDEX\s+CONCURRENTLY\s+IF\s+NOT\s+EXISTS\s+([a-z0-9_]+)`)
+
+// applyConcurrently runs a no-transaction migration statement by statement.
+// A concurrent build cut short leaves an invalid index under its name, which
+// IF NOT EXISTS would then keep forever: it is dropped first and rebuilt.
+func applyConcurrently(ctx context.Context, db execer, file string) error {
+	var names []string
+	for _, m := range concurrentIndexRE.FindAllStringSubmatch(file, -1) {
+		names = append(names, m[1])
+	}
+	var invalid []string
+	if err := db.QueryRow(ctx, `SELECT coalesce(array_agg(c.relname::text), '{}') FROM pg_index i
+		JOIN pg_class c ON c.oid = i.indexrelid
+		WHERE NOT i.indisvalid AND c.relname = ANY($1) AND pg_catalog.pg_table_is_visible(i.indrelid)`, names).Scan(&invalid); err != nil {
+		return fmt.Errorf("find invalid indexes: %w", err)
+	}
+	for _, name := range invalid {
+		if _, err := db.Exec(ctx, "DROP INDEX CONCURRENTLY IF EXISTS "+name); err != nil {
+			return fmt.Errorf("drop invalid index %s: %w", name, err)
+		}
+	}
+	for _, stmt := range strings.Split(sqlWithoutComments(file), ";") {
+		if stmt = strings.TrimSpace(stmt); stmt == "" {
+			continue
+		}
+		if _, err := db.Exec(ctx, stmt); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func sqlWithoutComments(file string) string {
+	var b strings.Builder
+	for line := range strings.Lines(file) {
+		if !strings.HasPrefix(strings.TrimSpace(line), "--") {
+			b.WriteString(line)
+		}
+	}
+	return b.String()
 }

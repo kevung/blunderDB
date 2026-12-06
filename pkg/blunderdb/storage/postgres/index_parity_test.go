@@ -134,10 +134,10 @@ type indexDecl struct {
 }
 
 // dropIndexRE finds the indexes a migration drops.
-var dropIndexRE = regexp.MustCompile(`(?im)^\s*DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?(\w+)`)
+var dropIndexRE = regexp.MustCompile(`(?im)^\s*DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?(\w+)`)
 
 var createIndexRE = regexp.MustCompile(
-	`CREATE\s+(UNIQUE\s+)?INDEX\s+IF\s+NOT\s+EXISTS\s+(idx_\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)([^;` + "`" + `]*)`)
+	`CREATE\s+(UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?IF\s+NOT\s+EXISTS\s+(idx_\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)([^;` + "`" + `]*)`)
 
 // wordRE picks the identifiers out of a partial index's WHERE clause, so that
 // `WHERE individually_imported = 1` and `WHERE individually_imported` fold to

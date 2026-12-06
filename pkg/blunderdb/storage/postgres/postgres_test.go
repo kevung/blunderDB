@@ -192,6 +192,42 @@ func TestMigrateIdempotent(t *testing.T) {
 	}
 }
 
+// TestMigrateRebuildsAnInvalidConcurrentIndex: a concurrent build cut short
+// leaves an invalid index under its name; the next start rebuilds it instead
+// of trusting IF NOT EXISTS.
+func TestMigrateRebuildsAnInvalidConcurrentIndex(t *testing.T) {
+	ctx := context.Background()
+	dsn := startPostgres(t)
+	s, err := pg.Open(ctx, dsn, nil)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer s.Close()
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("first Migrate: %v", err)
+	}
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer conn.Close(ctx)
+	if _, err := conn.Exec(ctx, `UPDATE pg_index SET indisvalid = false WHERE indexrelid = 'idx_position_score_1'::regclass;
+		DELETE FROM schema_migrations WHERE version = '080_score_search_indexes'`); err != nil {
+		t.Fatalf("simulate an interrupted build: %v", err)
+	}
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("second Migrate: %v", err)
+	}
+	var valid, recorded bool
+	if err := conn.QueryRow(ctx, `SELECT i.indisvalid, EXISTS (SELECT 1 FROM schema_migrations WHERE version = '080_score_search_indexes')
+		FROM pg_index i WHERE i.indexrelid = 'idx_position_score_1'::regclass`).Scan(&valid, &recorded); err != nil {
+		t.Fatalf("read index: %v", err)
+	}
+	if !valid || !recorded {
+		t.Fatalf("idx_position_score_1 valid=%v, 080 recorded=%v; want both", valid, recorded)
+	}
+}
+
 // TestContract_Postgres runs the backend-agnostic storage contract suite
 // against PostgreSQL. The factory drops and recreates the public schema before
 // each case so every case starts from a freshly bootstrapped database, the

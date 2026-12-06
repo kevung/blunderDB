@@ -1,3 +1,4 @@
+-- blunderdb:no-transaction
 -- Forward migration: an away-score filter, alone or beside a match filter, reads
 -- indexes alone instead of the heap (no schema change a reader sees,
 -- DatabaseVersion untouched).
@@ -22,15 +23,13 @@
 --   idx_position_score_walk, idx_move_plays_game, then
 --   CREATE INDEX idx_move_plays ON move (position_id) INCLUDE (tenant_id, player, checker_move, cube_action);
 --
--- CREATE INDEX holds a SHARE lock on move and position (reads pass, writes wait) until
--- this file's transaction ends. lock_timeout makes a busy table fail the
--- migration, retried at the next start. Idempotent.
+-- Built CONCURRENTLY, outside any transaction (migrateForward): reads and
+-- writes go on during the build, which takes about a minute per ten million
+-- positions.
 
-SET LOCAL lock_timeout = '15s';
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_position_score_1 ON position (tenant_id, score_1, id);
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_position_score_2 ON position (tenant_id, score_2, id);
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_position_score_walk ON position (tenant_id, id) INCLUDE (score_1, score_2);
 
-CREATE INDEX IF NOT EXISTS idx_position_score_1 ON position (tenant_id, score_1, id);
-CREATE INDEX IF NOT EXISTS idx_position_score_2 ON position (tenant_id, score_2, id);
-CREATE INDEX IF NOT EXISTS idx_position_score_walk ON position (tenant_id, id) INCLUDE (score_1, score_2);
-
-CREATE INDEX IF NOT EXISTS idx_move_plays_game ON move (position_id) INCLUDE (tenant_id, player, checker_move, cube_action, game_id);
-DROP INDEX IF EXISTS idx_move_plays;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_move_plays_game ON move (position_id) INCLUDE (tenant_id, player, checker_move, cube_action, game_id);
+DROP INDEX CONCURRENTLY IF EXISTS idx_move_plays;
