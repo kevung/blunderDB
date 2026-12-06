@@ -2,35 +2,50 @@ import { writable } from 'svelte/store';
 
 export const showImportProgressModalStore = writable(false);
 export const importModalModeStore = writable('analyzing'); // 'analyzing', 'preview', 'committing', 'completed'
-export const importAnalysisStore = writable({
-    toAdd: 0,
-    toMerge: 0,
-    toSkip: 0,
-    total: 0,
-    matches: 0,
-    matchesKnown: 0,
-    importPath: ''
-});
-export const importResultStore = writable({
-    added: 0,
-    merged: 0,
-    skipped: 0,
-    total: 0,
-    matches: 0,
-    matchesKnown: 0,
-    directions: 0,
-    rencontres: 0,
-    livingCollectionsFrozen: /** @type {string[]} */ ([]),
-    livingCollectionsOnManual: /** @type {string[]} */ ([]),
-    unreadable: /** @type {string[]} */ ([]),
-    analysesSkipped: 0,
-    tournaments: 0,
-    collections: 0,
-    lessons: 0,
-    decks: 0,
-    filters: 0,
-    createdPositionIDs: /** @type {number[]} */ ([])
-});
+/**
+ * What the merge of a file would do, read before committing it. mergeIDs and skipIDs are the
+ * positions of the active base it would merge into or leave untouched, so their counts open them.
+ * @typedef {{ toAdd: number, toMerge: number, toSkip: number, total: number, matches: number,
+ *   matchesKnown: number, importPath: string, mergeIDs: number[], skipIDs: number[] }} ImportAnalysis
+ */
+/** @returns {ImportAnalysis} */
+export function emptyImportAnalysis() {
+    return { toAdd: 0, toMerge: 0, toSkip: 0, total: 0, matches: 0, matchesKnown: 0, importPath: '', mergeIDs: [], skipIDs: [] };
+}
+export const importAnalysisStore = writable(emptyImportAnalysis());
+
+/**
+ * The account of a merge once committed.
+ * @typedef {{ added: number, merged: number, skipped: number, total: number, matches: number,
+ *   matchesKnown: number, directions: number, rencontres: number, livingCollectionsFrozen: string[],
+ *   livingCollectionsOnManual: string[], unreadable: string[], analysesSkipped: number,
+ *   tournaments: number, collections: number, lessons: number, decks: number, filters: number,
+ *   createdPositionIDs: number[] }} ImportResult
+ */
+/** @returns {ImportResult} */
+export function emptyImportResult() {
+    return {
+        added: 0,
+        merged: 0,
+        skipped: 0,
+        total: 0,
+        matches: 0,
+        matchesKnown: 0,
+        directions: 0,
+        rencontres: 0,
+        livingCollectionsFrozen: [],
+        livingCollectionsOnManual: [],
+        unreadable: [],
+        analysesSkipped: 0,
+        tournaments: 0,
+        collections: 0,
+        lessons: 0,
+        decks: 0,
+        filters: 0,
+        createdPositionIDs: []
+    };
+}
+export const importResultStore = writable(emptyImportResult());
 // The families the merge of a file leaves in it (transfer keys, ADR-0125); null until the drawer
 // has read the merge's defaults.
 export const importWithoutStore = writable(/** @type {string[] | null} */ (null));

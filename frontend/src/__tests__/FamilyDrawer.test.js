@@ -5,10 +5,10 @@ import { handleKeyDown } from '../services/keyboardService.js';
 import FamilyDrawerFixture from './fixtures/FamilyDrawerFixture.svelte';
 
 const FAMILIES = [
-    { key: 'analysis', label: 'Analyses', default: true, carriedBy: [], withPositions: true, rows: '' },
-    { key: 'matches', label: 'Matchs', default: true, carriedBy: ['tournaments'], withPositions: false, rows: 'match' },
-    { key: 'tournaments', label: 'Tournois', default: true, carriedBy: [], withPositions: false, rows: 'tournament' },
-    { key: 'filters', label: 'Filtres', default: false, carriedBy: [], withPositions: false, rows: '' }
+    { key: 'analysis', label: 'Analyses', default: true, mergeDefault: true, carriedBy: [], withPositions: true, rows: '' },
+    { key: 'matches', label: 'Matchs', default: true, mergeDefault: true, carriedBy: ['tournaments'], withPositions: false, rows: 'match' },
+    { key: 'tournaments', label: 'Tournois', default: true, mergeDefault: true, carriedBy: [], withPositions: false, rows: 'tournament' },
+    { key: 'filters', label: 'Filtres', default: false, mergeDefault: false, carriedBy: [], withPositions: false, rows: '' }
 ];
 
 describe('FamilyDrawer', () => {

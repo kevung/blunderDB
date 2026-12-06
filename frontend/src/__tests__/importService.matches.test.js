@@ -10,9 +10,9 @@ const loadAllPositions = vi.fn();
 const ImportXGMatch = vi.fn();
 const ImportXGPPosition = vi.fn();
 const AnalyzeImportDatabase = vi.fn();
-const CommitImportDatabase = vi.fn();
+const MergeFileWithout = vi.fn();
 
-const mocks = importServiceMocks({ ShowQuestionDialog, AnalyzeImportDatabase, CommitImportDatabase, ImportXGMatch, ImportXGPPosition, openDatabaseByPath, loadAllPositions });
+const mocks = importServiceMocks({ ShowQuestionDialog, AnalyzeImportDatabase, MergeFileWithout, ImportXGMatch, ImportXGPPosition, openDatabaseByPath, loadAllPositions });
 vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
 vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
 vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
@@ -32,7 +32,7 @@ beforeEach(() => {
 describe('the database import', () => {
     test('carries the matches of the analysis and of the commit to the stores', async () => {
         AnalyzeImportDatabase.mockResolvedValue({ toAdd: 1, toMerge: 0, toSkip: 0, total: 1, matches: 3, matchesKnown: 2 });
-        CommitImportDatabase.mockResolvedValue({
+        MergeFileWithout.mockResolvedValue({
             added: 1,
             merged: 0,
             skipped: 0,
@@ -57,7 +57,7 @@ describe('the database import', () => {
 
     test('a result without those keys gives zeros and empty lists, never undefined', async () => {
         AnalyzeImportDatabase.mockResolvedValue({ toAdd: 1, toMerge: 0, toSkip: 0, total: 1 });
-        CommitImportDatabase.mockResolvedValue({ added: 1, merged: 0, skipped: 0, total: 1, unreadable: null });
+        MergeFileWithout.mockResolvedValue({ added: 1, merged: 0, skipped: 0, total: 1, unreadable: null });
         await importDatabaseByPath('/x/src.db');
         await handleImportCommit();
         expect(get(importAnalysisStore)).toMatchObject({ matches: 0, matchesKnown: 0 });

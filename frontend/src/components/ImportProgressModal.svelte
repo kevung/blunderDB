@@ -10,41 +10,27 @@
     import { transferFamilies, mergeFamilies } from '../services/transferFamilies.js';
     import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
+    import { emptyImportAnalysis, emptyImportResult } from '../stores/importModalStore.js';
 
+    /**
+     * @type {{
+     *   visible?: boolean,
+     *   mode?: string,
+     *   analysis?: import('../stores/importModalStore.js').ImportAnalysis,
+     *   result?: import('../stores/importModalStore.js').ImportResult,
+     *   without?: string[] | null,
+     *   onCancel?: () => void,
+     *   onCommit?: () => void,
+     *   onClose?: () => void,
+     *   onOpenPositions?: (ids: number[]) => void,
+     *   onOpen?: (panel: string) => void
+     * }}
+     */
     let {
         visible = false,
         mode = 'analyzing',
-        analysis = {
-            toAdd: 0,
-            toMerge: 0,
-            toSkip: 0,
-            total: 0,
-            matches: 0,
-            matchesKnown: 0,
-            importPath: '',
-            mergeIDs: [],
-            skipIDs: []
-        },
-        result = {
-            added: 0,
-            merged: 0,
-            skipped: 0,
-            total: 0,
-            matches: 0,
-            matchesKnown: 0,
-            directions: 0,
-            rencontres: 0,
-            livingCollectionsFrozen: [],
-            livingCollectionsOnManual: [],
-            unreadable: [],
-            analysesSkipped: 0,
-            tournaments: 0,
-            collections: 0,
-            lessons: 0,
-            decks: 0,
-            filters: 0,
-            createdPositionIDs: []
-        },
+        analysis = emptyImportAnalysis(),
+        result = emptyImportResult(),
         // The families left in the file, null until the merge's defaults are read.
         without = $bindable(null),
         onCancel,
@@ -83,11 +69,11 @@
     // analyzing/committing, Escape must not silently abandon the import.
     let nothingToImport = $derived(analysis.toAdd === 0 && analysis.toMerge === 0 && !analysis.matches);
     const notes = $derived(
-        [
+        /** @type {[string, string[]][]} */ ([
             ['import.livingFrozen', result.livingCollectionsFrozen],
             ['import.livingOnManual', result.livingCollectionsOnManual],
             ['import.unreadable', result.unreadable]
-        ].filter(([, names]) => names && names.length > 0)
+        ]).filter(([, names]) => names && names.length > 0)
     );
     let closable = $derived(mode === 'completed' || (mode === 'preview' && nothingToImport));
 </script>

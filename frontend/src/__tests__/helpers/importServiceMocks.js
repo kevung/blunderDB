@@ -43,6 +43,8 @@ export function importServiceMocks(own = {}) {
             SaveComment: fn('SaveComment'),
             AnalyzeImportDatabase: fn('AnalyzeImportDatabase'),
             CommitImportDatabase: fn('CommitImportDatabase'),
+            MergeFileWithout: fn('MergeFileWithout'),
+            IsProtectedCopyPath: fn('IsProtectedCopyPath', async () => false),
             CancelImport: fn('CancelImport'),
             ImportXGMatch: fn('ImportXGMatch'),
             ImportGnuBGMatch: fn('ImportGnuBGMatch'),

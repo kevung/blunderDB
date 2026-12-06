@@ -12,6 +12,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 
 import ImportProgressModal from '../components/ImportProgressModal.svelte';
 import { must } from './helpers/must.js';
+import { emptyImportResult } from '../stores/importModalStore.js';
 
 /** The merge of a file (ADR-0125): its families, on by the merge's defaults, and counts that open what they count. */
 describe('the merge of a file', () => {
@@ -44,7 +45,7 @@ describe('the merge of a file', () => {
     test('the account opens the positions it added and the panels of the rows it merged', async () => {
         const onOpenPositions = vi.fn();
         const onOpen = vi.fn();
-        const result = { added: 2, merged: 1, skipped: 0, total: 3, matches: 1, matchesKnown: 0, lessons: 1, filters: 2, createdPositionIDs: [11, 12] };
+        const result = { ...emptyImportResult(), added: 2, merged: 1, skipped: 0, total: 3, matches: 1, matchesKnown: 0, lessons: 1, filters: 2, createdPositionIDs: [11, 12] };
         const { getByTestId, queryByTestId } = render(ImportProgressModal, { visible: true, mode: 'completed', result, without: [], onOpenPositions, onOpen });
         await fireEvent.click(getByTestId('result-added-count'));
         expect(onOpenPositions).toHaveBeenCalledWith([11, 12]);
