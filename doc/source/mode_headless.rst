@@ -789,9 +789,10 @@ répondent ``404``, comme absentes. ``call`` les sert toujours.
   corps de ``directions.correctResult``) rend la vue telle que la correction
   la laisserait, propositions de réparation comprises, sans rien écrire ;
   ``directions.withdrawResult`` (``matchId``) retire le résultat, et le match
-  redevient en cours. Le retrait est refusé dès qu'un match lancé depuis a pu
-  lire ce résultat : un match ultérieur d'un des deux joueurs, une ronde
-  suisse ultérieure, une phase ultérieure. On annule d'abord ces matchs, ou on
+  redevient en cours. Le retrait est refusé dès que ce résultat a pu servir :
+  un match ultérieur d'un des deux joueurs, une ronde suisse ultérieure ou
+  son exemption, une phase ultérieure, une consolante ouverte sur sa ronde,
+  un joueur du match retiré du tournoi. On annule d'abord ces matchs, ou on
   corrige le résultat ;
 * la confirmation d'une liste : ``directions.confirmProposals`` (``actions``,
   les propositions telles que ``directions.get`` les montre) les enregistre
