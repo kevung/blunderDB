@@ -15,15 +15,17 @@ import (
 // TransferBatch is what one library group gives to a transfer: rows named by
 // their ids in that group's library. A drag carries one batch, the lot one
 // per group it was filled from. Whole gives the group's whole library, every
-// family the CLI's transfer takes by default.
+// family the CLI's transfer takes by default. Without names, by the transfer
+// command's flags, the families left behind (database.WithoutFamilies).
 type TransferBatch struct {
-	Group         int     `json:"group"`
-	Whole         bool    `json:"whole"`
-	PositionIDs   []int64 `json:"positionIDs"`
-	MatchIDs      []int64 `json:"matchIDs"`
-	TournamentIDs []int64 `json:"tournamentIDs"`
-	CollectionIDs []int64 `json:"collectionIDs"`
-	LessonIDs     []int64 `json:"lessonIDs"`
+	Group         int      `json:"group"`
+	Whole         bool     `json:"whole"`
+	PositionIDs   []int64  `json:"positionIDs"`
+	MatchIDs      []int64  `json:"matchIDs"`
+	TournamentIDs []int64  `json:"tournamentIDs"`
+	CollectionIDs []int64  `json:"collectionIDs"`
+	LessonIDs     []int64  `json:"lessonIDs"`
+	Without       []string `json:"without"`
 }
 
 func (b TransferBatch) empty() bool {
@@ -39,7 +41,7 @@ func (b TransferBatch) parts() []TransferBatch {
 	}
 	rest := b
 	rest.TournamentIDs = nil
-	return []TransferBatch{{Group: b.Group, TournamentIDs: b.TournamentIDs}, rest}
+	return []TransferBatch{{Group: b.Group, TournamentIDs: b.TournamentIDs, Without: b.Without}, rest}
 }
 
 // options is the export selection of the batch, with what travels beside each
@@ -49,13 +51,14 @@ func (b TransferBatch) parts() []TransferBatch {
 // tournament's other matches (ingest.Transfer's rule). WholeLibrary stays
 // off, so that the ids alone say which rows leave — but for a Whole batch,
 // which leaves as the CLI's transfer without options does
-// (database.WholeLibraryTransfer).
-func (b TransferBatch) options() database.ExportOptions {
+// (database.WholeLibraryTransfer). The families of Without are then left
+// behind, rows they name included.
+func (b TransferBatch) options() (database.ExportOptions, error) {
 	if b.Whole {
-		return database.WholeLibraryTransfer()
+		return database.WithoutFamilies(database.WholeLibraryTransfer(), b.Without)
 	}
 	matches := len(b.MatchIDs)+len(b.TournamentIDs) > 0
-	return database.ExportOptions{
+	return database.WithoutFamilies(database.ExportOptions{
 		PositionIDs:                b.PositionIDs,
 		IncludeAnalysis:            true,
 		IncludeComments:            true,
@@ -71,7 +74,7 @@ func (b TransferBatch) options() database.ExportOptions {
 		IncludeCollectionPositions: len(b.CollectionIDs) > 0,
 		IncludeLessons:             len(b.LessonIDs) > 0,
 		LessonIDs:                  b.LessonIDs,
-	}
+	}, b.Without)
 }
 
 // TransferSummary is the account of a transfer, told on the destination's
@@ -93,6 +96,12 @@ type TransferSummary struct {
 	// created and can take back (UndoPositionCopy); 0 when it created
 	// nothing, or created Lessons, whose steps a take-back would cut.
 	Receipt int `json:"receipt"`
+}
+
+// TransferFamilies lists the families a copy between bases can leave behind,
+// keyed and defaulted as the transfer command's flags.
+func (a *App) TransferFamilies() []database.TransferFamily {
+	return database.TransferFamilies()
 }
 
 // ErrLibraryGroupLocked refuses a transfer into a group its user locked.
@@ -124,6 +133,9 @@ func (a *App) SetLibraryGroupLocked(id int, locked bool) error {
 func (a *App) TransferToGroup(dst int, batches []TransferBatch) (TransferSummary, error) {
 	var groups []int
 	for _, b := range batches {
+		if _, err := b.options(); err != nil {
+			return TransferSummary{Group: dst}, err
+		}
 		if !b.empty() {
 			groups = append(groups, b.Group)
 		}
@@ -156,7 +168,11 @@ func (a *App) TransferToGroup(dst int, batches []TransferBatch) (TransferSummary
 	held, heldErr := to.CountPositions()
 	var reports []ingest.TransferReport
 	for _, s := range sources {
-		rep, err := s.from.TransferTo(ctx, to, s.batch.options())
+		opts, _ := s.batch.options()
+		if database.SelectsNothing(opts) {
+			continue
+		}
+		rep, err := s.from.TransferTo(ctx, to, opts)
 		reports = append(reports, rep)
 		im := rep.Imported
 		sum.Matches += im.Matches

@@ -562,6 +562,10 @@ export function SyncStatus() {
   return window['go']['gui']['App']['SyncStatus']();
 }
 
+export function TransferFamilies() {
+  return window['go']['gui']['App']['TransferFamilies']();
+}
+
 export function TransferToGroup(arg1, arg2) {
   return window['go']['gui']['App']['TransferToGroup'](arg1, arg2);
 }

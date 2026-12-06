@@ -94,3 +94,42 @@ func TestPlanTransferToGroup_PastTheBoundTwoSelectionsOfOneBaseAreACeiling(t *te
 		t.Fatalf("plan of two selections past the bound: %+v, want a ceiling", plan)
 	}
 }
+
+// Families left behind narrow the copy and its preview alike: the whole base
+// without its matches still carries every position (a whole library stays
+// one), and a lot naming only a match, matches left behind, plans and copies
+// nothing. An unknown family is refused before anything is written.
+func TestTransferToGroup_LeavesTheFamiliesBehind(t *testing.T) {
+	a, _ := twoGroups(t)
+	if s, err := a.ImportFilesIn(1, []string{filepath.Join("..", "..", "testdata", "test.mat")}, "test"); err != nil || s.Succeeded != 1 {
+		t.Fatalf("import into A: %+v, %v", s, err)
+	}
+	before := countsOf(t, a, 1)
+	matchOnly := []TransferBatch{{Group: 1, MatchIDs: everything(t, a, 1).MatchIDs[:1], Without: []string{"matches"}}}
+	plan, err := a.PlanTransferToGroup(2, matchOnly)
+	if err != nil || plan.Positions != 0 {
+		t.Fatalf("plan of a match left behind: %+v, %v", plan, err)
+	}
+	if sum, err := a.TransferToGroup(2, matchOnly); err != nil || len(sum.Errors) != 0 || sum.Positions != 0 || sum.Matches != 0 {
+		t.Fatalf("copy of a match left behind: %+v, %v", sum, err)
+	}
+
+	if _, err := a.TransferToGroup(2, []TransferBatch{{Group: 1, Whole: true, Without: []string{"nope"}}}); err == nil {
+		t.Fatal("an unknown family was accepted")
+	}
+	if _, err := a.PlanTransferToGroup(2, []TransferBatch{{Group: 1, Whole: true, Without: []string{"nope"}}}); err == nil {
+		t.Fatal("an unknown family was planned")
+	}
+
+	whole := []TransferBatch{{Group: 1, Whole: true, Without: []string{"matches", "tournaments"}}}
+	plan, err = a.PlanTransferToGroup(2, whole)
+	if err != nil || plan.Added != before.positions {
+		t.Fatalf("plan without matches: %+v, %v, want %d added", plan, err, before.positions)
+	}
+	if sum, err := a.TransferToGroup(2, whole); err != nil || len(sum.Errors) != 0 || sum.Matches != 0 {
+		t.Fatalf("copy without matches: %+v, %v", sum, err)
+	}
+	if got := countsOf(t, a, 2); got.positions != before.positions || got.matches != 0 {
+		t.Fatalf("B holds %+v, want %d positions and no match", got, before.positions)
+	}
+}

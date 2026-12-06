@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
@@ -387,6 +388,22 @@ func TestCLI_ExportListScope(t *testing.T) {
 	} {
 		if err := export(filepath.Join(dir, "x.db"), args...); err == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// The desktop's family chooser and the transfer command name the same
+// families with the same defaults: each family is a flag of the command.
+func TestTransferFamilies_AreTheTransferFlags(t *testing.T) {
+	fs := flag.NewFlagSet("transfer", flag.ContinueOnError)
+	selectionFlags(fs, "the transfer")
+	for _, f := range database.TransferFamilies() {
+		fl := fs.Lookup(f.Key)
+		if fl == nil {
+			t.Fatalf("family %q is no flag of transfer", f.Key)
+		}
+		if fl.DefValue != strconv.FormatBool(f.Default) {
+			t.Errorf("family %q defaults to %v, the flag to %s", f.Key, f.Default, fl.DefValue)
 		}
 	}
 }
