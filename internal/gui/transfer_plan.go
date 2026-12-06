@@ -17,10 +17,11 @@ var maxTransferPlanSplit = 20 * ingest.MaxPlannedIDs
 // TransferPlan is the preview of TransferToGroup for the same batches: the
 // positions the selection carries, those the destination does not hold yet
 // and those it holds already (Added and Held are -1 when the selection is
-// too large to sort). A position two sources both carry counts once — but
+// too large to sort). A position two selections both carry counts once — but
 // past the bound, where nothing is read but the plan: AtMost then says the
-// total may count such a position twice (a library holds each board once,
-// so a selection of one base is always exact).
+// total may count such a position twice. Two selections are two bases, or
+// two parts of one (a tournament beside the positions a lot names, which a
+// match of that tournament may play); one selection of one base is exact.
 type TransferPlan struct {
 	Positions int                 `json:"positions"`
 	Added     int                 `json:"added"`
@@ -79,6 +80,7 @@ func (a *App) PlanTransferToGroup(dst int, batches []TransferBatch) (TransferPla
 	ctx := context.Background()
 	seen := map[uint64]bool{}
 	split := true
+	selections := 0
 	byGroup := map[int]*TransferPlanGroup{}
 	for _, b := range batches {
 		src := from[b.Group]
@@ -91,6 +93,7 @@ func (a *App) PlanTransferToGroup(dst int, batches []TransferBatch) (TransferPla
 			byGroup[b.Group] = g
 		}
 		for _, part := range b.parts() {
+			selections++
 			if split, err = planPart(ctx, &plan, g, seen, split, src, dstStore, part.options()); err != nil {
 				return plan, err
 			}
@@ -104,7 +107,7 @@ func (a *App) PlanTransferToGroup(dst int, batches []TransferBatch) (TransferPla
 	}
 	if !split {
 		plan.Added, plan.Held = -1, -1
-		plan.AtMost = len(plan.Groups) > 1
+		plan.AtMost = selections > 1
 	}
 	return plan, nil
 }

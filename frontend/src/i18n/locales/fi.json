@@ -3705,6 +3705,11 @@
         "close": "Sulje kirjasto ja sen ryhmä",
         "unnamed": "Ei tietokantaa",
         "alreadyOpen": "{name} on jo auki: sen ryhmä näytetään",
+        "createdBeside": "”{name}” luotu uuteen ryhmään",
+        "heldOtherGroup": "{name} on auki toisessa ryhmässä: mitään ei luoda; valitse se kohdasta Minne",
+        "cannotRecreateActive": "{name} on aktiivinen tietokanta: sitä ei voi luoda uudelleen, mitään ei luoda",
+        "createHeldElsewhere": "{name} on auki toisessa blunderDB-instanssissa: mitään ei luoda",
+        "newFileExists": "{name} on jo olemassa: mitään ei luoda; valitse toinen nimi",
         "busy": "Tehtävä ({job}) kirjoittaa aktiiviseen kirjastoon: odota sen päättymistä tai peruuta se ennen kirjaston vaihtamista",
         "duel": "Kaksintaistelu on käynnissä: keskeytä tai päätä se ennen kirjaston vaihtamista",
         "training": "Harjoitusistunto on käynnissä: päätä se ennen kirjaston vaihtamista",
@@ -3773,6 +3778,8 @@
             "otherMet": "eri MET"
         },
         "openBase": "Avaa tietokanta vaihtoa varten (Ctrl+Vaihto+O)",
+        "newBaseBeside": "+ Uusi tietokanta…",
+        "openMore": "+ Avaa…",
         "intro": "Mitä muut avoimet tietokannat tietävät näytetystä asemasta, ja miten vaihdetaan: ”Kopioi kohteeseen” vie sen tietokantaan, ”Nouda kohteesta” tuo sen takaisin; Kumoa perii istunnon kopiot.",
         "noPosition": "Asemaa ei näytetä: ei mitään verrattavaa tai vaihdettavaa.",
         "status": {

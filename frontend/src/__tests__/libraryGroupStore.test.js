@@ -22,6 +22,10 @@ vi.mock('../../wailsjs/go/gui/App.js', () => {
         ActivateLibraryGroup: vi.fn(async () => {
             calls.push('ActivateLibraryGroup');
         }),
+        CreateLibraryGroup: vi.fn(async (/** @type {string} */ path) => {
+            calls.push('CreateLibraryGroup');
+            return { id: next++, path, active: false, readOnly: false };
+        }),
         CloseLibraryGroup: vi.fn(async () => {
             calls.push('CloseLibraryGroup');
         }),
@@ -78,6 +82,7 @@ import {
     tabGroupsStore,
     lastSwitchMsStore,
     openInNewGroup,
+    createInNewGroup,
     activateGroup,
     LibraryGroupRefused,
     closeGroup,
@@ -206,6 +211,26 @@ describe('library groups', () => {
         expect(get(groupIdsStore)).toEqual([groupA]);
         expect(get(parkedGroupsStore).size).toBe(0);
         expect(get(databasePathStore)).toBe('/libs/a.db');
+    });
+
+    test('a base created beside waits in a group of its own; shown, it starts as a library just opened', async () => {
+        const groupA = get(activeGroupId);
+        const created = await createInNewGroup('/libs/new.db');
+        expect(get(activeGroupId)).toBe(groupA);
+        expect(get(databasePathStore)).toBe('/libs/a.db');
+        expect(positionsStore.peek(2)?.id).toBe(13);
+        expect(get(tabGroupsStore).map((g) => [g.id, g.name])).toEqual([
+            [groupA, 'a'],
+            [created, 'new']
+        ]);
+
+        expect(await activateGroup(created)).toBe(true);
+        expect(get(databasePathStore)).toBe('/libs/new.db');
+        expect(get(positionsStore).length).toBe(0);
+        expect(get(searchParamsStore)).toBeNull();
+        expect(get(viewStore.views)).toHaveLength(1);
+        expect(await activateGroup(groupA)).toBe(true);
+        expect(positionsStore.peek(2)?.id).toBe(13);
     });
 
     test('a group is named after its file', () => {

@@ -3,18 +3,22 @@
   the position on screen, the list browsed, the lot, the whole base — into which open base, with
   the backend's preview of what the copy adds there and finds already there. Every count opens
   what it counts. The lot shows its rows while it is chosen, with the gestures that fill and
-  empty it; adding a row to the lot chooses it (transferBasketStore.js).
+  empty it; adding a row to the lot chooses it (transferBasketStore.js). « + New base… » beside
+  the destinations creates a blank base in a group of its own, the active one staying on screen,
+  and makes it the destination: Copy fills it. A button, not an option: the arrows walk a closed
+  select's options and fire its change under WebKitGTK, which must never open a file dialog.
 -->
 <script>
     import { positionStore, positionsStore, openLibrary } from '../stores/positionStore.js';
     import { databasePathStore } from '../stores/databaseStore.js';
     import { groupIdsStore, activeGroupId, groupName, groupColorIndex, tabGroupsStore } from '../stores/libraryGroupStore.js';
-    import { transferBasketStore, lockedGroupsStore, exchangeWhatStore } from '../stores/transferBasketStore.js';
+    import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore } from '../stores/transferBasketStore.js';
     import { librariesWrittenStore } from '../stores/groupActivityStore.js';
     import { activeTabStore } from '../stores/uiStore.js';
     import { planExchange, copyExchange, openPlanned, openLotPositions } from '../services/exchangeService.js';
     import { toggleBasket, removeFromBasket, emptyBasket } from '../services/transferService.js';
     import { loadElsewhere } from '../services/elsewhereService.js';
+    import { createBaseBeside } from '../services/databaseService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
     import { CountPositions } from '../../wailsjs/go/database/Database.js';
@@ -31,14 +35,16 @@
     };
 
     let others = $derived($groupIdsStore.filter((id) => id !== $activeGroupId));
-    let target = $state(0);
-    let dst = $derived(others.includes(target) ? target : (others[0] ?? 0));
+    let dst = $derived(others.includes($exchangeToStore) ? $exchangeToStore : (others[0] ?? 0));
     let locked = $derived($lockedGroupsStore.has(dst));
 
     let positionId = $derived($positionStore?.id ?? 0);
     let listLength = $derived($databasePathStore ? ($positionsStore?.length ?? 0) : 0);
     let lotLength = $derived($transferBasketStore.length);
     let inLot = $derived(!!positionId && $transferBasketStore.some((i) => i.kind === 'position' && i.group === $activeGroupId && i.id === positionId));
+    // A lot of matches or tournaments alone has no position for its count to open; the count
+    // still drags the lot, so it is marked inert rather than disabled.
+    let lotHasPosition = $derived($transferBasketStore.some((i) => i.kind === 'position'));
     // The lot's positions of the base on screen: the only ones its print can read.
     let lotHere = $derived($transferBasketStore.filter((i) => i.kind === 'position' && i.group === $activeGroupId).map((i) => i.id));
 
@@ -102,6 +108,17 @@
         loadElsewhere($positionStore, { force: true });
     }
 
+    let creating = $state(false);
+    async function newBase() {
+        creating = true;
+        try {
+            const id = await createBaseBeside();
+            if (id) exchangeToStore.set(id);
+        } finally {
+            creating = false;
+        }
+    }
+
     /** @param {number} id */
     const baseName = (id) => groupName($tabGroupsStore.find((g) => g.id === id)?.path ?? '') || $t('libraryGroups.unnamed');
 
@@ -141,7 +158,8 @@
                             class="count"
                             data-testid="exchange-count-lot"
                             title={$t('elsewhere.bar.openPlanned')}
-                            onclick={() => openLotPositions($transferBasketStore)}
+                            aria-disabled={!lotHasPosition}
+                            onclick={() => lotHasPosition && openLotPositions($transferBasketStore)}
                             use:libraryDrag={() => (lotLength > 0 ? { kind: 'basket', label: $t('transfer.basketTitle', { n: lotLength }) } : null)}>{lotLength}</button
                         >
                     {:else if choice === 'all'}
@@ -155,11 +173,15 @@
     </div>
     <div class="row">
         <label class="label" for="exchange-dst">{$t('elsewhere.bar.to')}</label>
-        <select id="exchange-dst" data-testid="exchange-dst" value={dst} onchange={(e) => (target = Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value))}>
+        <select id="exchange-dst" data-testid="exchange-dst" value={String(dst)} onchange={(e) => exchangeToStore.set(Number(e.currentTarget.value))}>
+            {#if others.length === 0}
+                <option value="0" disabled>—</option>
+            {/if}
             {#each others as id (id)}
-                <option value={id} style="--group-color: var(--group-color-{groupColorIndex(id)})">{baseName(id)}</option>
+                <option value={String(id)} style="--group-color: var(--group-color-{groupColorIndex(id)})">{baseName(id)}</option>
             {/each}
         </select>
+        <button type="button" class="link" data-testid="exchange-new-base" disabled={creating} onclick={newBase}>{$t('elsewhere.newBaseBeside')}</button>
         <span class="plan" data-testid="exchange-plan">
             {#if plan && plan.added >= 0}
                 {$t('elsewhere.bar.adds')}
@@ -288,7 +310,8 @@
         color: var(--color-primary);
         text-decoration: underline;
     }
-    .count:disabled {
+    .count:disabled,
+    .count[aria-disabled='true'] {
         color: inherit;
         text-decoration: none;
         cursor: default;

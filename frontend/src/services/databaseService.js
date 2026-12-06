@@ -210,6 +210,21 @@ export function libraryGroupError(error, context = {}) {
     return tMsg('commands.errorOpeningDb');
 }
 
+/**
+ * Why a new library was refused before anything was erased, as a status-bar message; null for
+ * any other failure. The name the dialog gave, completed by its .db suffix, may name an existing
+ * file the dialog never asked to replace; another blunderDB may hold the file chosen.
+ * @param {unknown} error
+ */
+export function creationRefusal(error) {
+    const text = String(error);
+    const exists = /new library file exists: "(.+)"/.exec(text);
+    if (exists) return tMsg('libraryGroups.newFileExists', { name: getFilenameFromPath(exists[1]) });
+    const elsewhere = /database "(.+)" is open in another instance/.exec(text);
+    if (elsewhere) return tMsg('libraryGroups.createHeldElsewhere', { name: getFilenameFromPath(elsewhere[1]) });
+    return null;
+}
+
 function getMajorVersion(/** @type {string} */ version) {
     return version.split('.')[0];
 }
@@ -266,7 +281,7 @@ export async function newDatabase() {
         }
     } catch (error) {
         logger.error('Error opening file dialog:', error);
-        setStatusBarMessage(tMsg('commands.errorCreatingDb'));
+        setStatusBarMessage(creationRefusal(error) ?? tMsg('commands.errorCreatingDb'));
         if (setupFailed) await showWhatFailedLeft(previous);
     } finally {
         statusBarModeStore.set('NORMAL');
@@ -299,6 +314,38 @@ export async function openDatabaseInNewGroup() {
     } catch (error) {
         logger.error('Error opening a library in a new group:', error);
         setStatusBarMessage(tMsg('commands.errorOpeningDb'));
+    }
+}
+
+/**
+ * Create a blank library beside the one on screen, in a group of its own, the active library
+ * staying on screen (the « Autres bases » panel: an exchange fills it next). A file a group holds
+ * is never erased: the creation is refused, and says where the file is open. With no library open, this is the ordinary new library (CTRL-N).
+ * @returns {Promise<number>} the new group's id, 0 when nothing was created
+ */
+export async function createBaseBeside() {
+    if (!get(databasePathStore)) {
+        await newDatabase();
+        return 0;
+    }
+    try {
+        const filePath = await SaveDatabaseDialog();
+        if (!filePath) return 0;
+        const { createInNewGroup, activeGroupId } = await import('../stores/libraryGroupStore.js');
+        // An open file is never erased.
+        const holder = await groupHolding(filePath);
+        if (holder) {
+            const name = getFilenameFromPath(filePath);
+            setStatusBarMessage(holder === get(activeGroupId) ? tMsg('libraryGroups.cannotRecreateActive', { name }) : tMsg('libraryGroups.heldOtherGroup', { name }));
+            return 0;
+        }
+        const id = await createInNewGroup(filePath);
+        setStatusBarMessage(tMsg('libraryGroups.createdBeside', { name: getFilenameFromPath(filePath) }));
+        return id;
+    } catch (error) {
+        logger.error('Error creating a library in a new group:', error);
+        setStatusBarMessage(creationRefusal(error) ?? libraryGroupError(error));
+        return 0;
     }
 }
 

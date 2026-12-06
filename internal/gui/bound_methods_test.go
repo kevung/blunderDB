@@ -13,6 +13,7 @@ var boundAppMethods = []string{
 	"ActivateLibraryGroup",
 	"CancelLibraryOpen",
 	"CloseLibraryGroup",
+	"CreateLibraryGroup",
 	"ElsewhereInGroups",
 	"ElsewhereObjectInGroups",
 	"LibrariesWrittenElsewhere",

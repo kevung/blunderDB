@@ -3,8 +3,10 @@
   position on screen, what every other open base knows of it — present or not, its analysis
   judged with this base's thresholds, its comments and their signer, the matches that played it,
   its nearest boards there — and the two copies, to that base or from it, one base per row. The
-  exchange bar above copies more than the position: the list, the lot, the whole base. A result opens its base on that position; « Show
-  with x » chooses the board the swap key shows.
+  exchange bar above copies more than the position: the list, the lot, the whole base; it stays
+  with one base open, where its « + New base… » gives it a destination. Under it, another base is
+  opened in a new group. A result opens its base on that position;
+  « Show with x » chooses the board the swap key shows.
 -->
 <script>
     import { elsewhereStore, elsewherePinStore } from '../stores/elsewhereStore.js';
@@ -163,7 +165,16 @@
         </div>
     {:else}
         <p class="intro">{$t('elsewhere.intro')}</p>
+    {/if}
+    {#if $databasePathStore}
         <ExchangeBar />
+        {#if others.length > 0}
+            <div class="bases-actions">
+                <button type="button" class="link" data-testid="elsewhere-open-more" onclick={() => openDatabaseInNewGroup()}>{$t('elsewhere.openMore')}</button>
+            </div>
+        {/if}
+    {/if}
+    {#if others.length > 0}
         {#if $exchangeObjectStore && objectGroups.length > 0}
             {@const object = $exchangeObjectStore}
             <section class="selection" data-testid="elsewhere-object">
@@ -333,6 +344,11 @@
 </div>
 
 <style>
+    .bases-actions {
+        display: flex;
+        gap: 12px;
+        margin: 4px 0 6px;
+    }
     .elsewhere-panel {
         height: 100%;
         overflow-y: auto;
