@@ -3,7 +3,7 @@
     import Modal from './Modal.svelte';
     import { logger } from '../utils/logger.js';
     import { isBareLetter } from '../utils/keys.js';
-    import { onMount, onDestroy, tick } from 'svelte';
+    import { onMount, onDestroy, tick, untrack } from 'svelte';
     import { metaStore } from '../stores/metaStore'; // Import metaStore
     import { t, language } from '../i18n';
     import { help, loadHelpFor } from '../i18n/help/index.js';
@@ -119,17 +119,21 @@
     let searchInput = $state();
     let matchCount = $state(0);
     let matchIndex = $state(0);
-    // Every occurrence is counted, but a one-letter query would paint tens of thousands of
-    // ranges for nothing a reader can use: the highlight stops at a cap, stepping reaches the rest.
-    const HIGHLIGHT_CAP = 500;
-    /** @type {{ count: number, ranges: Range[], at: (i: number) => Range | null }} */
-    let found = { count: 0, ranges: [], at: () => null };
+    // Every occurrence is counted, but only those on screen are painted: the engine's cost
+    // grows with the ranges in the highlight (a few ms each under WebKitGTK, worse past a hundred), so the
+    // painted set follows the scroll instead of covering the page.
+    const HIGHLIGHT_CAP = 30;
+    const SCROLL_PAINT_MS = 80;
+    /** @type {{ count: number, ranges: Range[], at: (i: number) => Range | null, visible: (container: Element, cap: number) => Range[] }} */
+    let found = { count: 0, ranges: [], at: () => null, visible: () => [] };
     /** @type {ReturnType<typeof createHelpIndex> | null} */
     let helpIndex = null;
-    // The index holds the text nodes of what is on screen: a new tab, language or corpus replaces them.
+    // The index holds the text nodes of what is on screen: a new tab, language or corpus replaces
+    // them, and a query typed meanwhile is searched again in the new content.
     $effect(() => {
         void [$help, activeTab, $language, aboutHtml];
         helpIndex = null;
+        if (untrack(() => searchQuery.trim())) untrack(onSearchInput);
     });
 
     /** @param {number} index */
@@ -149,20 +153,37 @@
     const HIGHLIGHT = 'help-search';
     function paintMatches() {
         if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return;
-        if (found.count === 0) CSS.highlights.delete(HIGHLIGHT);
-        else CSS.highlights.set(HIGHLIGHT, new Highlight(...found.ranges));
+        const shown = found.count === 0 || !contentArea ? [] : found.visible(contentArea, HIGHLIGHT_CAP);
+        if (shown.length === 0) CSS.highlights.delete(HIGHLIGHT);
+        else CSS.highlights.set(HIGHLIGHT, new Highlight(...shown));
     }
+
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let scrollTimer;
+    function onContentScroll() {
+        if (found.count === 0) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(paintMatches, SCROLL_PAINT_MS);
+    }
+
+    // A resize moves what is on screen like a scroll does.
+    $effect(() => {
+        if (!contentArea || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(onContentScroll);
+        observer.observe(contentArea);
+        return () => observer.disconnect();
+    });
 
     function runSearch() {
         clearTimeout(searchTimer);
         searchPending = false;
         helpIndex ??= createHelpIndex(contentArea);
-        found = helpIndex.search(searchQuery, HIGHLIGHT_CAP);
+        found = helpIndex.search(searchQuery, 1);
         matchCount = found.count;
         // Typing only counts and paints: moving the page's selection under the caret would cut the word short.
         matchIndex = -1;
-        paintMatches();
         found.ranges[0]?.startContainer.parentElement?.scrollIntoView?.({ block: 'center' });
+        paintMatches();
     }
 
     /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -175,6 +196,7 @@
     }
     onDestroy(() => {
         clearTimeout(searchTimer);
+        clearTimeout(scrollTimer);
         if (typeof CSS !== 'undefined' && CSS.highlights) CSS.highlights.delete(HIGHLIGHT);
     });
 
@@ -192,10 +214,9 @@
     /** @param {string} tab */
     function switchTab(tab) {
         activeTab = tab;
-        found = { count: 0, ranges: [], at: () => null };
+        found = { count: 0, ranges: [], at: () => null, visible: () => [] };
         matchCount = 0;
         paintMatches();
-        if (searchQuery) tick().then(runSearch);
     }
 
     // Every key pressed while the help is open belongs to it. Escape is Modal's; the
@@ -299,7 +320,7 @@
     </div>
 
     <!-- Tab Content -->
-    <div class="tab-content" bind:this={contentArea}>
+    <div class="tab-content" bind:this={contentArea} onscroll={onContentScroll}>
         {#if $help.failed}
             <div class="help-loading" data-testid="help-failed">
                 <p>{$t('help.loadFailed')}</p>

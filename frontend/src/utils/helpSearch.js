@@ -60,7 +60,33 @@ export function createHelpIndex(root) {
             };
             const ranges = [];
             for (let i = 0; i < hits.length && i < limit; i++) ranges.push(at(i));
-            return { count: hits.length, ranges, at };
+            /**
+             * The first `cap` occurrences that reach the visible part of `container`, found by
+             * bisection on the vertical position of their text node (hits follow reading order):
+             * painting cost grows with the ranges handed to the highlight, not with the page.
+             *
+             * @param {Element} container
+             * @param {number} cap
+             */
+            const visible = (container, cap) => {
+                const top = container.getBoundingClientRect().top;
+                const bottom = container.getBoundingClientRect().bottom;
+                const rect = (/** @type {number} */ i) => entries[hits[i][0]].node.parentElement?.getBoundingClientRect();
+                let lo = 0;
+                let hi = hits.length;
+                while (lo < hi) {
+                    const mid = (lo + hi) >> 1;
+                    if ((rect(mid)?.bottom ?? 0) < top) lo = mid + 1;
+                    else hi = mid;
+                }
+                const out = [];
+                for (let i = lo; i < hits.length && out.length < cap; i++) {
+                    if ((rect(i)?.top ?? 0) > bottom) break;
+                    out.push(at(i));
+                }
+                return out;
+            };
+            return { count: hits.length, ranges, at, visible };
         }
     };
 }
