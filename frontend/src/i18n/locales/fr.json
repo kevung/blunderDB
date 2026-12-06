@@ -3778,6 +3778,23 @@
             "matches": "Matchs ({n})",
             "neighbours": "Positions proches ({n})"
         },
+        "bar": {
+            "label": "Barre d'échange",
+            "what": "Quoi",
+            "to": "Vers",
+            "copy": "Copier",
+            "position": "Position",
+            "list": "Liste",
+            "lot": "Lot",
+            "all": "Tout",
+            "adds": "ajoute",
+            "held": "déjà là",
+            "positions": "{n} positions",
+            "openList": "Ouvrir la liste",
+            "openAll": "Ouvrir toute la base",
+            "openPlanned": "Ouvrir ces positions",
+            "lotKey": "Maj+B"
+        },
         "object": {
             "heading": "Sélection : {kind} « {label} »",
             "count": {
@@ -3805,14 +3822,12 @@
         "lockGroup": "Protéger des copies : refuser toute copie vers cette base (mémorisé d'une session à l'autre)",
         "unlockGroup": "Lever la protection des copies",
         "basketTitle": "Lot : {n} élément(s)",
-        "pourInto": "Copier le lot vers {name}",
         "emptyBasket": "Vider le lot",
         "dragPosition": "Glissez sur l'en-tête d'une autre base pour y copier cette position",
         "dragLesson": "Glissez sur l'en-tête d'une autre base pour y copier cette leçon",
         "undone": "Copie annulée : ce qu'elle avait ajouté a quitté {name}.",
         "undoFailed": "La copie n'a pas pu être annulée : {error}",
         "basketHint": "Le lot est vide : Maj+B y ajoute la position affichée, le menu contextuel (Envoyer) une position, un match ou un tournoi ; une ligne glissée ici le rejoint.",
-        "lotInto": "Base d'arrivée :",
         "removeFromLot": "Retirer du lot",
         "kind": {
             "position": "Position",

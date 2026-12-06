@@ -2952,6 +2952,7 @@ export namespace domain {
 	    exportPath: string;
 	    positions: Position[];
 	    positionIDs: number[];
+	    search?: string;
 	    allPositions: boolean;
 	    wholeLibrary: boolean;
 	    metadata: Record<string, string>;
@@ -2989,6 +2990,7 @@ export namespace domain {
 	        this.exportPath = source["exportPath"];
 	        this.positions = this.convertValues(source["positions"], Position);
 	        this.positionIDs = source["positionIDs"];
+	        this.search = source["search"];
 	        this.allPositions = source["allPositions"];
 	        this.wholeLibrary = source["wholeLibrary"];
 	        this.metadata = source["metadata"];
@@ -5589,6 +5591,7 @@ export namespace gui {
 	}
 	export class TransferBatch {
 	    group: number;
+	    whole: boolean;
 	    positionIDs: number[];
 	    matchIDs: number[];
 	    tournamentIDs: number[];
@@ -5602,6 +5605,7 @@ export namespace gui {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.group = source["group"];
+	        this.whole = source["whole"];
 	        this.positionIDs = source["positionIDs"];
 	        this.matchIDs = source["matchIDs"];
 	        this.tournamentIDs = source["tournamentIDs"];
@@ -5609,6 +5613,61 @@ export namespace gui {
 	        this.lessonIDs = source["lessonIDs"];
 	    }
 	}
+	export class TransferPlanGroup {
+	    group: number;
+	    added: number[];
+	    held: number[];
+	
+	    static createFrom(source: any = {}) {
+	        return new TransferPlanGroup(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.group = source["group"];
+	        this.added = source["added"];
+	        this.held = source["held"];
+	    }
+	}
+	export class TransferPlan {
+	    positions: number;
+	    added: number;
+	    held: number;
+	    atMost: boolean;
+	    groups: TransferPlanGroup[];
+	
+	    static createFrom(source: any = {}) {
+	        return new TransferPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.positions = source["positions"];
+	        this.added = source["added"];
+	        this.held = source["held"];
+	        this.atMost = source["atMost"];
+	        this.groups = this.convertValues(source["groups"], TransferPlanGroup);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class TransferSummary {
 	    group: number;
 	    positions: number;
@@ -6562,6 +6621,7 @@ export namespace main {
 	    map_match_length?: number;
 	    check_for_updates?: boolean;
 	    theme?: string;
+	    image_export?: string;
 	    watch_folder?: boolean;
 	    watch_folder_path?: string;
 	    watch_folder_interval_seconds?: number;
@@ -6620,6 +6680,7 @@ export namespace main {
 	        this.map_match_length = source["map_match_length"];
 	        this.check_for_updates = source["check_for_updates"];
 	        this.theme = source["theme"];
+	        this.image_export = source["image_export"];
 	        this.watch_folder = source["watch_folder"];
 	        this.watch_folder_path = source["watch_folder_path"];
 	        this.watch_folder_interval_seconds = source["watch_folder_interval_seconds"];

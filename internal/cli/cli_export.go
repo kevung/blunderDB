@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -592,22 +593,23 @@ type exportSelection struct {
 // selectionFlags declares the selection flags on fs; what names the command's action in
 // the help ("database export", "transfer").
 func selectionFlags(fs *flag.FlagSet, what string) exportSelection {
+	def := database.WholeLibraryTransfer()
 	return exportSelection{
 		given: func(name string) bool {
 			given := false
 			fs.Visit(func(f *flag.Flag) { given = given || f.Name == name })
 			return given
 		},
-		analysis:       fs.Bool("analysis", true, "Include analysis in "+what+" (default: true)"),
-		comments:       fs.Bool("comments", true, "Include comments in "+what+" (default: true)"),
-		playedMoves:    fs.Bool("played-moves", true, "Include played moves in analysis (default: true)"),
-		matches:        fs.Bool("matches", true, "Include matches in "+what+" (default: true)"),
-		transcriptions: fs.Bool("transcriptions", true, "Include the transcription drafts of the selected matches in "+what+" (default: true)"),
-		aliases:        fs.Bool("aliases", true, "Include the player and event aliases the selected matches write in "+what+" (default: true)"),
-		collections:    fs.Bool("collections", true, "Include collections in "+what+" (default: true)"),
-		tournaments:    fs.Bool("tournaments", true, "Include tournaments in "+what+" (default: true)"),
-		decks:          fs.Bool("decks", true, "Include Anki decks in "+what+" (default: true)"),
-		lessons:        fs.Bool("lessons", true, "Include lessons, with the collections and positions their steps show, in "+what+" (default: true)"),
+		analysis:       fs.Bool("analysis", def.IncludeAnalysis, "Include analysis in "+what+" (default: true)"),
+		comments:       fs.Bool("comments", def.IncludeComments, "Include comments in "+what+" (default: true)"),
+		playedMoves:    fs.Bool("played-moves", def.IncludePlayedMoves, "Include played moves in analysis (default: true)"),
+		matches:        fs.Bool("matches", def.IncludeMatches, "Include matches in "+what+" (default: true)"),
+		transcriptions: fs.Bool("transcriptions", def.IncludeTranscriptions, "Include the transcription drafts of the selected matches in "+what+" (default: true)"),
+		aliases:        fs.Bool("aliases", def.IncludeAliases, "Include the player and event aliases the selected matches write in "+what+" (default: true)"),
+		collections:    fs.Bool("collections", def.IncludeCollections, "Include collections in "+what+" (default: true)"),
+		tournaments:    fs.Bool("tournaments", def.IncludeTournaments, "Include tournaments in "+what+" (default: true)"),
+		decks:          fs.Bool("decks", def.IncludeAnkiDecks, "Include Anki decks in "+what+" (default: true)"),
+		lessons:        fs.Bool("lessons", def.IncludeLessons, "Include lessons, with the collections and positions their steps show, in "+what+" (default: true)"),
 		provenance:     fs.Bool("provenance", true, "Include what names the match a position was played in: the analyses' players, played moves and cube actions; false also leaves out matches, tournaments, transcriptions and aliases, sends a stored query only as the parser rewrites it (a living collection whose query reads the match, a free text, the played move, a ranking on a stored position (like<n>), an unsent comment or a tag no sent comment bears leaves frozen, such a saved filter stays), sends the comments only with --comments, and leaves the names and descriptions of collections as they are (default: true)"),
 		collectionIDs:  fs.String("collection-ids", "", "Comma-separated list of collection IDs to take (empty = all)"),
 		matchIDs:       fs.String("match-ids", "", "Comma-separated list of match IDs to take (empty = all)"),

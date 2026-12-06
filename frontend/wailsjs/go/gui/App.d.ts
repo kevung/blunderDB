@@ -191,6 +191,8 @@ export function PickTranscriptionFile():Promise<string>;
 
 export function PickTranscriptionVideo():Promise<string>;
 
+export function PlanTransferToGroup(arg1:number,arg2:Array<gui.TransferBatch>):Promise<gui.TransferPlan>;
+
 export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<gammonnet.RollMapRow>,arg3:number,arg4:number,arg5:number,arg6:number):Promise<void>;
 
 export function QueueGammonNetBatch(arg1:number,arg2:number,arg3:number):Promise<void>;

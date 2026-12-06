@@ -426,7 +426,8 @@ pastille, et la barre d'état dit, au retour, combien de positions et de matchs
 sont nouveaux et combien étaient déjà là.
 
 Le **lot** rassemble des lignes de plusieurs bases pour les copier en une
-fois ; il vit dans le panneau Autres bases (voir :ref:`vue_ailleurs`).
+fois ; il vit dans la barre d'échange du panneau Autres bases (voir
+:ref:`vue_ailleurs`).
 
 Le **cadenas** d'un en-tête, *Protéger des copies*, protège sa base : rien n'y
 est plus copié, ni par glisser, ni depuis le panneau Autres bases, ni par le
@@ -462,16 +463,29 @@ même numéro désigne deux positions différentes dans deux bases. Avec une seu
 base ouverte, le panneau l'explique et propose *Ouvrir une base pour échanger*
 (*CTRL-MAJ-O*) ; sans position affichée, il le dit et ne lit rien.
 
+**La barre d'échange**, en tête du panneau, copie plus que la position.
+*Quoi* choisit ce qui part : *Position*, la position affichée ; *Liste*, la
+liste parcourue ; *Lot* ; *Tout*, toute la base active, avec ses matchs,
+tournois, collections, leçons et paquets Anki, comme ``blunderdb transfer``
+sans option. *Vers* choisit la base ouverte qui reçoit, et *Copier* lance la
+copie. Chaque choix porte son compte : celui de *Liste* ouvre la liste, celui
+de *Tout* toute la base, celui de *Lot* les positions du lot. Avant la copie, la
+barre dit ce qu'elle ferait, *ajoute N · déjà là M* : les positions que la
+base d'arrivée n'a pas encore et celles qu'elle tient déjà, reconnues par leur
+hachage ; chaque nombre ouvre ses positions. Au-delà de 20 000 positions, elle
+n'en donne que le total, précédé de ≤ quand le lot réunit plusieurs bases : une
+position présente dans deux d'entre elles y compte deux fois.
+
 Chaque autre base a son bloc, bordé de la couleur de son groupe. Son en-tête
 dit si elle contient la position : *présente*, *absente*, ou *présente avec
 une autre analyse* quand son meilleur coup n'est pas celui de la base active.
-Deux boutons échangent la position : *Copier vers …* la copie de la base
-active dans celle-ci, *Récupérer depuis …* la copie de celle-ci dans la base
-active, avec son analyse, ses commentaires et ses coups joués. Une copie
+Deux flèches échangent la position : → la copie de la base active dans
+celle-ci, ← la copie de celle-ci dans la base active, avec son analyse, ses
+commentaires et ses coups joués. Une copie
 n'écrase jamais l'analyse que la base d'arrivée tient déjà : le bloc l'écrit,
 *Analyse conservée là-bas*, avant comme après la copie. Une position encore en
 brouillon doit d'abord être enregistrée. Viennent ensuite des blocs titrés,
-repliables :
+repliés sur une ligne sous l'en-tête, qui se déplient d'un clic :
 
 * **son analyse** : le meilleur coup, ou la meilleure action de videau, et le
   moteur qui l'a trouvé. Une analyse valorisée avec une autre table d'équité
@@ -514,13 +528,16 @@ match rangé dans le tournoi) ou si le groupe a ouvert une autre base. Une copie
 qui a créé une leçon ne s'annule pas : retirer ses positions couperait ses
 étapes.
 
-**Le lot**, en bas du panneau, rassemble des lignes de plusieurs bases pour
-les copier en une fois. *MAJ-B* y met la position affichée, ou l'en retire,
-comme *b* pour la Pile ; le groupe *Envoyer* du menu contextuel y ajoute une
-position, un match ou un tournoi, et une ligne glissée sur le lot y entre
-aussi. Chaque ligne se retire d'un clic sur ×. On choisit la *Base d'arrivée*,
-puis *Copier le lot vers …* ; le titre du lot, glissé sur l'en-tête d'un
-groupe, l'y copie aussi. Un tournoi part avec tous ses matchs ; un match copié
+**Le lot** rassemble des lignes de plusieurs bases pour les copier en une
+fois. Choisir *Lot* dans *Quoi* le déplie sous la barre : ses lignes, chacune
+avec sa base et × pour la retirer (une position s'ouvre d'un clic sur sa
+ligne), *+ Position* (*MAJ-B*), qui y met la
+position affichée ou l'en retire comme *b* pour la Pile, et *Vider le lot*.
+Le groupe *Envoyer* du menu contextuel y ajoute une position, un match ou un
+tournoi, et une ligne glissée sur le lot y entre aussi ; une ligne ajoutée
+choisit *Lot*. *Copier* le copie vers la base choisie dans *Vers* ; le compte
+du lot, glissé sur l'en-tête d'un groupe, l'y copie aussi. Un tournoi part
+avec tous ses matchs ; un match copié
 seul n'emporte que la fiche de son tournoi. Le lot vit en mémoire, jamais dans
 une base : fermer un groupe en retire ses lignes, et il disparaît à la
 fermeture de blunderDB.

@@ -13,6 +13,19 @@ import { writable } from 'svelte/store';
 /** What the lot holds, in the order it was filled. @type {import('svelte/store').Writable<TransferItem[]>} */
 export const transferBasketStore = writable(/** @type {TransferItem[]} */ ([]));
 
+/**
+ * What the exchange bar of the « Autres bases » panel sends: kept while the panel is hidden, and
+ * set to the lot whenever a row joins it, wherever it was added from — what was just gathered is
+ * what the panel shows.
+ * @type {import('svelte/store').Writable<'position' | 'list' | 'lot' | 'all'>}
+ */
+export const exchangeWhatStore = writable(/** @type {'position' | 'list' | 'lot' | 'all'} */ ('position'));
+let lotLength = 0;
+transferBasketStore.subscribe((items) => {
+    if (items.length > lotLength) exchangeWhatStore.set('lot');
+    lotLength = items.length;
+});
+
 /** The groups protected from copies into them. */
 export const lockedGroupsStore = writable(/** @type {Set<number>} */ (new Set()));
 

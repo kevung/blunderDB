@@ -3778,6 +3778,23 @@
             "matches": "Matches ({n})",
             "neighbours": "Nearby positions ({n})"
         },
+        "bar": {
+            "label": "Exchange bar",
+            "what": "What",
+            "to": "To",
+            "copy": "Copy",
+            "position": "Position",
+            "list": "List",
+            "lot": "Lot",
+            "all": "All",
+            "adds": "adds",
+            "held": "already there",
+            "positions": "{n} positions",
+            "openList": "Open the list",
+            "openAll": "Open the whole base",
+            "openPlanned": "Open these positions",
+            "lotKey": "Shift+B"
+        },
         "object": {
             "heading": "Selection: {kind} “{label}”",
             "count": {
@@ -3805,14 +3822,12 @@
         "lockGroup": "Protect from copies: refuse any copy into this base (remembered from one session to the next)",
         "unlockGroup": "Lift the protection from copies",
         "basketTitle": "Lot: {n} item(s)",
-        "pourInto": "Copy the lot to {name}",
         "emptyBasket": "Empty the lot",
         "dragPosition": "Drag onto another base's header to copy this position there",
         "dragLesson": "Drag onto another base's header to copy this lesson there",
         "undone": "Copy undone: what it had added has left {name}.",
         "undoFailed": "The copy could not be undone: {error}",
         "basketHint": "The lot is empty: Shift+B adds the position shown, the context menu (Send) a position, a match or a tournament; a row dragged here joins it.",
-        "lotInto": "Destination base:",
         "removeFromLot": "Remove from the lot",
         "kind": {
             "position": "Position",

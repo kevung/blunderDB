@@ -16,7 +16,7 @@ import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('../stores/transferBasketStore.js').TransferItem} TransferItem
- * @typedef {{ group: number, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[] }} TransferBatch
+ * @typedef {{ group: number, whole?: boolean, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[] }} TransferBatch
  */
 
 const FIELD = /** @type {const} */ ({ position: 'positionIDs', match: 'matchIDs', tournament: 'tournamentIDs', collection: 'collectionIDs', lesson: 'lessonIDs' });
@@ -50,12 +50,22 @@ const isLocked = (id) => get(lockedGroupsStore).has(id);
  * @param {number} dst
  * @param {TransferItem[]} items
  */
-export async function transferToGroup(dst, items) {
+export function transferToGroup(dst, items) {
+    return transferBatches(dst, batchesOf(items.filter((i) => i.group !== dst)));
+}
+
+/**
+ * Copies the batches into the library of group dst, as transferToGroup does for items: a batch
+ * may name the whole library of its group.
+ * @param {number} dst
+ * @param {TransferBatch[]} batches
+ */
+export async function transferBatches(dst, batches) {
     if (isLocked(dst)) {
         setStatusBarMessage(tMsg('transfer.locked'));
         return false;
     }
-    const batches = batchesOf(items.filter((i) => i.group !== dst));
+    batches = batches.filter((b) => b.group !== dst);
     if (batches.length === 0) {
         setStatusBarMessage(tMsg('transfer.nothing'));
         return false;
@@ -239,13 +249,21 @@ export function emptyBasket() {
 }
 
 /**
+ * The lot's rows that still name something: a row whose group has since opened another file
+ * names nothing there any more.
+ * @returns {TransferItem[]}
+ */
+export function liveBasketItems() {
+    return get(transferBasketStore).filter((i) => i.path === pathOf(i.group));
+}
+
+/**
  * Pours the whole basket into group dst at once. What it copied leaves the basket; on a
  * refusal or a failure the basket stays as it was, to pour again.
  * @param {number} dst
  */
 export async function pourBasket(dst) {
-    // A row whose group has since opened another file names nothing there any more.
-    const items = get(transferBasketStore).filter((i) => i.path === pathOf(i.group));
+    const items = liveBasketItems();
     if (items.length !== get(transferBasketStore).length) transferBasketStore.set(items);
     if (items.length === 0) {
         setStatusBarMessage(tMsg('transfer.basketEmpty'));
