@@ -1,0 +1,72 @@
+# L'erreur d'un coup de pions se mesure dans une seule source
+
+Statut : acceptée.
+Amende l'ADR-0113 : la vue fusionnée reste celle qu'il décrit, mais elle n'est plus lue pour
+noter un coup. L'ADR-0046 (seuils erreur/blunder) s'applique désormais à l'erreur définie ici.
+
+## Contexte
+
+La vue fusionnée d'une analyse de pions (`CheckerAnalysis`, `engine.MergeCheckerMoves`) garde,
+pour chaque coup, l'évaluation la plus profonde, tous moteurs confondus, puis mesure chaque
+erreur depuis son premier élément. L'erreur d'un coup y peut soustraire une équité gammonNet
+à une équité XG : les biais propres à chaque moteur (réseau, table d'équités, gammons)
+deviennent une « erreur » du joueur. Le videau n'a pas ce défaut : une analyse par moteur,
+erreur calculée dans chacune.
+
+La mesure sur une base réelle (`tasks/erreur-meme-moteur/MESURE.md`) : 192 positions sur
+64 363 gardent plusieurs sources, toutes XG + gammonNet 2-ply ; 49 de leurs 192 coups joués
+changent d'erreur (de −218 à +58 mp), 11 changent de catégorie à 20/80. Dans 47 cas sur 49 la
+cause est la comparaison des **profondeurs de deux moteurs** : XG évalue ses candidats faibles
+en « 1-ply », `AnalysisDepthRank` place le « 2-ply » de gammonNet au-dessus, et la fusion garde
+l'équité gammonNet face au meilleur coup XG. Un 2-ply gammonNet n'est pas plus profond qu'un
+1-ply XG : les libellés de deux moteurs ne se comparent pas. Aucun test ne rougit : la règle
+est silencieuse, les chiffres changent.
+
+## Décision
+
+1. **Source de référence** d'une position : la première de `AllCheckerAnalyses` dans l'ordre
+   de `engine.SortCheckerSources` (XG, puis GNUbg, puis les autres ; la plus profonde d'abord
+   dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
+   les erreurs qu'une source unique a écrites ne sont pas recalculées.
+2. **L'erreur d'un coup joué** est meilleur − équité **dans la source de référence seule**,
+   classée comme son moteur la classe (`RankCheckerMovesDepthFirst`). Une seule fonction la
+   choisit, `engine.ScoringCheckerMoves` ; tout ce qui note un coup la lit :
+   `best_move_equity_error`, `move.decision_error_mp`, les statistiques de match, les notes de
+   la transcription, le filtre `E>x`, `--error-min` de la CLI, le quiz, l'explication d'une
+   erreur, les feuilles imprimées, et les seuils de l'ADR-0046. Le coût des options d'une
+   décision (difficulté, ADR-0076) vient de la même source (`engine.ReferenceCheckerMoves`).
+3. **Coup joué absent de la référence** : la première autre source, dans le même ordre, qui l'a
+   évalué ; l'erreur est alors calculée entièrement dans celle-ci. Aucune : le coup n'est pas
+   noté. Jamais d'erreur entre deux sources.
+4. **La vue fusionnée reste un affichage** et n'est plus lue pour noter. `AnalysisDepthRank`
+   y compare encore des libellés de moteurs différents pour choisir l'évaluation montrée ;
+   cette comparaison ne produit plus aucune erreur.
+5. **Vue fusionnée multi-moteurs sans sources** (écrite avant 2.58.0) : laissée telle quelle,
+   faute de pouvoir reconstituer ce que chaque moteur a dit ; aucune n'a été mesurée.
+6. **Recalcul** : le schéma 2.64.0 ne change aucune table. Son pas SQLite et une passe Go
+   PostgreSQL (FORCE levé par lot, clé `checker_sources_rescored`, sans rejouer le recomptage
+   complet de `go_backfills`) décodent les analyses de pions et ne réécrivent que celles qui
+   gardent plusieurs sources : `best_move_equity_error`, les coups joués, et les `match_stats`
+   des matchs dont un coup a changé. Ni `analysis`, ni `move`, ni `match_stats` ne sont
+   journalisées : le recalcul ne date aucun objet.
+7. **Pas de plancher de lecteur** : un binaire antérieur ouvre toujours la bibliothèque ; une
+   position qu'il réécrit est notée par l'ancienne règle jusqu'à la réécriture suivante par un
+   binaire 2.64.0. Le cas est rare (0,3 % des positions mesurées) et bloquer les binaires
+   antérieurs coûterait plus que ce qu'il protège.
+
+## Conséquences
+
+- Sur la base mesurée, 49 coups changent d'erreur, tous dans un même match ; la somme des
+  erreurs des 192 coups joués à ces positions passe de 3 830 à 3 153 mp.
+- Le meilleur coup affiché par la liste fusionnée peut différer de celui qui note le coup ; la
+  bande « plusieurs moteurs » du panneau d'analyse montre déjà le meilleur coup de chaque moteur.
+- Les colonnes de chances (`player1_win_rate`…) restent lues sur la vue fusionnée : elles ne
+  notent rien.
+
+## Rejeté
+
+- **Corriger la seule comparaison de profondeurs dans la fusion** : la vue mêlerait encore des
+  équités de moteurs différents dès qu'un coup n'est évalué que par l'un d'eux.
+- **Rejouer la dérivation complète** (`recountDecisions`, `finishRederivedColumns`) : elle
+  décode et compare toutes les analyses pour un changement qui n'en touche que quelques-unes,
+  et supprime toutes les `match_stats`.

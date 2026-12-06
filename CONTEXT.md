@@ -121,7 +121,9 @@ its `AnalysisDepth`. A Position has at most one Analysis row; several engines co
 it, each entry tagged with the engine that produced it. For checker play the merged view keeps,
 per move, the deepest entry; when several **Sources** — one engine at one depth, a rollout
 being a depth of its own — analysed the Position, each Source's moves are also kept whole
-(`AllCheckerAnalyses`), as each engine's cube entry is. An Analysis is *relit*, never
+(`AllCheckerAnalyses`), as each engine's cube entry is. A play's error is measured within
+one Source, the **reference Source** (XG first, the deeper first), never in the merged view
+across engines (ADR-0124). An Analysis is *relit*, never
 recomputed: a Position with no identity — one the user has just composed on the board — cannot
 have one.
 _Avoid_: evaluation, eval, engine output
