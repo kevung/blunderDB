@@ -33,8 +33,13 @@ est silencieuse, les chiffres changent.
    choisit, `engine.ScoringCheckerMoves` ; tout ce qui note un coup la lit :
    `best_move_equity_error`, `move.decision_error_mp`, les statistiques de match, les notes de
    la transcription, le filtre `E>x`, `--error-min` de la CLI, le quiz, l'explication d'une
-   erreur, les feuilles imprimées, et les seuils de l'ADR-0046. Le coût des options d'une
-   décision (difficulté, ADR-0076) vient de la même source (`engine.ReferenceCheckerMoves`).
+   erreur, les feuilles imprimées, la carte Anki, et les seuils de l'ADR-0046. Elle choisit la
+   source par le plateau que le coup laisse depuis sa position, quand celle-ci est connue :
+   « 13/10 10/7* » est le « 13/7* » d'une analyse. Le coût des options de la décision
+   (difficulté, ADR-0076) et le meilleur coup affiché à côté de l'erreur (transcription,
+   relevé, fiche imprimée) viennent de cette même source : la marque « évitable » compare deux
+   chiffres d'un seul moteur. La marge d'une position (filtre `mg`) se lit dans la source de
+   référence (`engine.ReferenceCheckerMoves`).
 3. **Coup joué absent de la référence** : la première autre source, dans le même ordre, qui l'a
    évalué ; l'erreur est alors calculée entièrement dans celle-ci. Aucune : le coup n'est pas
    noté. Jamais d'erreur entre deux sources.
@@ -43,23 +48,28 @@ est silencieuse, les chiffres changent.
    cette comparaison ne produit plus aucune erreur.
 5. **Vue fusionnée multi-moteurs sans sources** (écrite avant 2.58.0) : laissée telle quelle,
    faute de pouvoir reconstituer ce que chaque moteur a dit ; aucune n'a été mesurée.
-6. **Recalcul** : le schéma 2.64.0 ne change aucune table. Son pas SQLite et une passe Go
-   PostgreSQL (FORCE levé par lot, clé `checker_sources_rescored`, sans rejouer le recomptage
-   complet de `go_backfills`) décodent les analyses de pions et ne réécrivent que celles qui
-   gardent plusieurs sources : `best_move_equity_error`, les coups joués, et les `match_stats`
-   des matchs dont un coup a changé. Ni `analysis`, ni `move`, ni `match_stats` ne sont
-   journalisées : le recalcul ne date aucun objet.
-7. **Pas de plancher de lecteur** : un binaire antérieur ouvre toujours la bibliothèque ; une
-   position qu'il réécrit est notée par l'ancienne règle jusqu'à la réécriture suivante par un
-   binaire 2.64.0. Le cas est rare (0,3 % des positions mesurées) et bloquer les binaires
-   antérieurs coûterait plus que ce qu'il protège.
+6. **Recalcul** : le schéma 2.64.0 ne change aucune table. Son pas SQLite décode les analyses
+   de pions et ne réécrit que celles qui gardent plusieurs sources : `best_move_equity_error`,
+   les coups joués, et les `match_stats` des matchs dont un coup a changé. PostgreSQL fait le
+   même travail en différé (migration 081, `Storage.BackfillDeferred`) : une page par
+   transaction liée à son locataire, un curseur qui avance dans cette transaction, la clé
+   `checker_sources_rescored` à la fin ; le démarrage du démon n'attend pas. Le journal de
+   synchronisation est muet pendant le recalcul : il ne date aucun objet.
+7. **Plancher de lecteur 2.64.0** (`domain.CheckerScoringReaderVersion`) pour une base qui
+   garde des sources par moteur : posé par le pas 2.64.0 et par toute écriture d'une telle
+   analyse (`RaiseReaderFloorForAnalysis`). Un binaire de 2.58 à 2.63 lit ces analyses mais en
+   noterait les coups d'un moteur à l'autre, et rien ne les noterait de nouveau. Une base sans
+   sources reste lisible dès 2.50.
 
 ## Conséquences
 
 - Sur la base mesurée, 49 coups changent d'erreur, tous dans un même match ; la somme des
   erreurs des 192 coups joués à ces positions passe de 3 830 à 3 153 mp.
-- Le meilleur coup affiché par la liste fusionnée peut différer de celui qui note le coup ; la
-  bande « plusieurs moteurs » du panneau d'analyse montre déjà le meilleur coup de chaque moteur.
+- Le meilleur coup affiché par la liste fusionnée du panneau d'analyse peut différer de celui
+  qui note le coup ; la bande « plusieurs moteurs » montre déjà le meilleur coup de chaque
+  moteur.
+- Le filtre `E>x` et les notes de la transcription recherchent le coup joué par le plateau
+  qu'il laisse, comme la colonne stockée : ils ne peuvent plus diverger de celle-ci.
 - Les colonnes de chances (`player1_win_rate`…) restent lues sur la vue fusionnée : elles ne
   notent rien.
 
