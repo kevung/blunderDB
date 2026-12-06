@@ -63,7 +63,8 @@ describe('search', () => {
         expect(document.activeElement).toBe(input);
 
         await fireEvent.input(input, { target: { value: 'position' } });
-        await vi.waitFor(() => expect(screen.getByTestId('help-search-count').textContent).toMatch(/^0 \/ [1-9]\d*$/));
+        // The default 1 s is tight when several workers share the CPU: the wait covers the debounce and the indexing of the page.
+        await vi.waitFor(() => expect(screen.getByTestId('help-search-count').textContent).toMatch(/^0 \/ [1-9]\d*$/), { timeout: 3000 });
         expect(must(window.getSelection()).toString()).toBe('');
 
         await fireEvent.keyDown(input, { key: 'Enter' });
@@ -97,10 +98,12 @@ describe('search', () => {
         await fireEvent.input(input, { target: { value: 'pos' } });
         expect(store.has('help-search')).toBe(false); // debounced, not per synchronous event
         await vi.waitFor(() => expect(store.get('help-search')?.ranges.length).toBeGreaterThan(0));
-        const shortCount = store.get('help-search').ranges.length;
+        const total = () => Number(screen.getByTestId('help-search-count').textContent?.split('/')[1]);
+        const shortCount = total();
+        expect(store.get('help-search').ranges.length).toBeLessThanOrEqual(30); // only a screenful is painted
 
         await fireEvent.input(input, { target: { value: 'POSITIONS' } }); // case-insensitive, narrower
-        await vi.waitFor(() => expect(store.get('help-search')?.ranges.length).toBeLessThan(shortCount));
+        await vi.waitFor(() => expect(total()).toBeLessThan(shortCount));
 
         await fireEvent.input(input, { target: { value: '' } });
         await vi.waitFor(() => expect(store.has('help-search')).toBe(false));
@@ -135,5 +138,20 @@ describe('search', () => {
         expect(index.search('a', 2).at(3).startContainer.nodeValue).toBe('Éa');
         walk.mockRestore();
         range.mockRestore();
+    });
+});
+
+describe('visible occurrences', () => {
+    test('visible returns the occurrences that reach the container, capped', () => {
+        const root = document.createElement('div');
+        root.innerHTML = '<p>a</p>'.repeat(10);
+        document.body.appendChild(root);
+        const idx = createHelpIndex(root);
+        const res = idx.search('a');
+        expect(res.count).toBe(10);
+        // jsdom has no layout: every rect is zero, so all of them "reach" the container
+        expect(res.visible(root, 3)).toHaveLength(3);
+        expect(res.visible(root, 50)).toHaveLength(10);
+        root.remove();
     });
 });
