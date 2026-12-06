@@ -285,6 +285,45 @@ func (a *App) OpenLibraryGroup(path string) (LibraryGroup, error) {
 	return LibraryGroup{ID: a.libs.active, Path: database.OpenPath(a.db), Active: true, ReadOnly: a.db.IsReadOnly()}, nil
 }
 
+// CreateLibraryGroup sets a blank library up at path, erasing the file there,
+// and keeps it open in a new group beside the active one, which stays active:
+// the base an exchange is about to fill, or one made to receive later. A file
+// a group holds is refused (*ErrLibraryAlreadyOpen), never erased. With no
+// library open, the active group takes the file.
+func (a *App) CreateLibraryGroup(path string) (LibraryGroup, error) {
+	if a.db == nil {
+		return LibraryGroup{}, errors.New("no database handle")
+	}
+	a.libs.mu.Lock()
+	defer a.libs.mu.Unlock()
+	a.libs.init()
+	if id := a.holdingLocked(path); id != 0 {
+		return LibraryGroup{}, &ErrLibraryAlreadyOpen{Group: id}
+	}
+	fresh := database.NewDatabase()
+	database.WatchWrittenElsewhere(fresh)
+	if err := fresh.RecreateDatabase(path); err != nil {
+		_ = fresh.Close()
+		return LibraryGroup{}, err
+	}
+	if database.OpenPath(a.db) == "" {
+		if err := a.libraryBusy(); err != nil {
+			_ = fresh.Close()
+			return LibraryGroup{}, err
+		}
+		err := a.exchangeLocked(fresh)
+		_ = fresh.Close()
+		if err != nil {
+			return LibraryGroup{}, err
+		}
+		return LibraryGroup{ID: a.libs.active, Path: database.OpenPath(a.db), Active: true}, nil
+	}
+	id := a.libs.next
+	a.libs.next++
+	a.libs.parked[id] = fresh
+	return LibraryGroup{ID: id, Path: database.OpenPath(fresh)}, nil
+}
+
 // OpenLibrary opens path in place of the active group's library (CTRL-O), with
 // the migration a stale file needs reported and cancelled like
 // OpenLibraryGroup's. A failed or cancelled open closes the library it

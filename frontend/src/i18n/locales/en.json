@@ -3705,6 +3705,7 @@
         "close": "Close the library and its group",
         "unnamed": "No database",
         "alreadyOpen": "{name} is already open: its group is shown",
+        "createdBeside": "“{name}” created in a new group",
         "busy": "A task ({job}) is writing the active library: wait for it or cancel it before switching library",
         "duel": "A Duel is in progress: suspend or finish it before switching library",
         "training": "A training session is in progress: finish it before switching library",
@@ -3773,6 +3774,8 @@
             "otherMet": "other MET"
         },
         "openBase": "Open a base to exchange (Ctrl+Shift+O)",
+        "newBaseBeside": "+ New base…",
+        "openMore": "+ Open…",
         "intro": "What the other open bases know of the position shown, and how to exchange: “Copy to” takes it into a base, “Fetch from” brings it back; Undo takes back the session's copies.",
         "noPosition": "No position shown: nothing to compare or exchange.",
         "status": {
@@ -3793,6 +3796,7 @@
             "label": "Exchange bar",
             "what": "What",
             "to": "To",
+            "newBase": "New base…",
             "copy": "Copy",
             "position": "Position",
             "list": "List",

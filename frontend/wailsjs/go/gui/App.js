@@ -126,6 +126,10 @@ export function CountRolloutIDs(arg1, arg2) {
   return window['go']['gui']['App']['CountRolloutIDs'](arg1, arg2);
 }
 
+export function CreateLibraryGroup(arg1) {
+  return window['go']['gui']['App']['CreateLibraryGroup'](arg1);
+}
+
 export function DeleteBearoffTable(arg1) {
   return window['go']['gui']['App']['DeleteBearoffTable'](arg1);
 }

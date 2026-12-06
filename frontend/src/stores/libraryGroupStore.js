@@ -5,7 +5,7 @@
 // returns, without a request; what may be stale is refreshed once the group is on screen.
 
 import { writable, derived, get } from 'svelte/store';
-import { OpenLibraryGroup, ActivateLibraryGroup, CloseLibraryGroup } from '../../wailsjs/go/gui/App.js';
+import { OpenLibraryGroup, CreateLibraryGroup, ActivateLibraryGroup, CloseLibraryGroup } from '../../wailsjs/go/gui/App.js';
 import { WindowSetTitle } from '../../wailsjs/runtime/runtime.js';
 import { withMigrationProgress } from '../services/migrationProgress.js';
 import { viewStore } from './viewStore.js';
@@ -246,6 +246,23 @@ async function openGroup(path) {
     groupIdsStore.update((ids) => [...ids, group.id]);
     activeGroupId.set(group.id);
     libraryChanged();
+}
+
+/**
+ * Create a blank library at path in a new group beside the active one, which stays on screen.
+ * The group waits with a blank photograph: the first switch shows it as a library just opened.
+ * @param {string} path
+ * @returns {Promise<number>} the new group's id
+ */
+export async function createInNewGroup(path) {
+    const group = await CreateLibraryGroup(path);
+    // No library was open: the active group took the file, there is no group to add.
+    if (group.active) return group.id;
+    /** @type {GroupPhoto} */
+    const blank = { path: group.path, views: { views: [], activeViewId: 0 }, list: /** @type {any} */ (null), counts: null, scroll: [], scoped: {}, direction: { openId: null, tabs: {} } };
+    parkedGroupsStore.update((m) => new Map(m).set(group.id, blank));
+    groupIdsStore.update((ids) => [...ids, group.id]);
+    return group.id;
 }
 
 /**

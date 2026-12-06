@@ -3705,6 +3705,7 @@
         "close": "Cerrar la biblioteca y su grupo",
         "unnamed": "Sin base",
         "alreadyOpen": "{name} ya está abierta: se muestra su grupo",
+        "createdBeside": "«{name}» creada en un nuevo grupo",
         "busy": "Una tarea ({job}) está escribiendo en la biblioteca activa: espere a que termine o cancélela antes de cambiar de biblioteca",
         "duel": "Hay un Duelo en curso: suspéndelo o termínalo antes de cambiar de biblioteca",
         "training": "Hay una sesión de entrenamiento en curso: termínala antes de cambiar de biblioteca",
@@ -3773,6 +3774,8 @@
             "otherMet": "otra MET"
         },
         "openBase": "Abrir una base para intercambiar (Ctrl+Mayús+O)",
+        "newBaseBeside": "+ Nueva base…",
+        "openMore": "+ Abrir…",
         "intro": "Lo que las otras bases abiertas saben de la posición mostrada, y cómo intercambiar: «Copiar a» la lleva a una base, «Recuperar de» la trae; Deshacer retira las copias de la sesión.",
         "noPosition": "Ninguna posición mostrada: nada que comparar ni intercambiar.",
         "status": {
@@ -3793,6 +3796,7 @@
             "label": "Barra de intercambio",
             "what": "Qué",
             "to": "Hacia",
+            "newBase": "Nueva base…",
             "copy": "Copiar",
             "position": "Posición",
             "list": "Lista",

@@ -461,20 +461,31 @@ les autres bases, et permet de la copier de l'une à l'autre. La position y est
 retrouvée par son identité de plateau (son hachage), non par son numéro : un
 même numéro désigne deux positions différentes dans deux bases. Avec une seule
 base ouverte, le panneau l'explique et propose *Ouvrir une base pour échanger*
-(*CTRL-MAJ-O*) ; sans position affichée, il le dit et ne lit rien.
+(*CTRL-MAJ-O*), et la barre d'échange reste, *Nouvelle base…* pour seule
+destination ; sans position affichée, il le dit et ne lit rien.
 
 **La barre d'échange**, en tête du panneau, copie plus que la position.
 *Quoi* choisit ce qui part : *Position*, la position affichée ; *Liste*, la
 liste parcourue ; *Lot* ; *Tout*, toute la base active, avec ses matchs,
 tournois, collections, leçons et paquets Anki, comme ``blunderdb transfer``
 sans option. *Vers* choisit la base ouverte qui reçoit, et *Copier* lance la
-copie. Chaque choix porte son compte : celui de *Liste* ouvre la liste, celui
-de *Tout* toute la base, celui de *Lot* les positions du lot. Avant la copie, la
+copie. *Vers : Nouvelle base…* ouvre un sélecteur de fichier, crée une base
+vierge, l'ouvre dans un nouveau groupe sans changer la base active et en fait
+la destination : *Copier* la remplit. Un fichier qu'un autre groupe tient
+ouvert n'est jamais effacé : il devient la destination tel quel. Chaque choix
+porte son compte : celui de *Liste* ouvre la liste, celui de *Tout* toute la
+base, celui de *Lot* les positions du lot, inerte quand le lot ne contient que
+des matchs ou des tournois. Avant la copie, la
 barre dit ce qu'elle ferait, *ajoute N · déjà là M* : les positions que la
 base d'arrivée n'a pas encore et celles qu'elle tient déjà, reconnues par leur
 hachage ; chaque nombre ouvre ses positions. Au-delà de 20 000 positions, elle
-n'en donne que le total, précédé de ≤ quand le lot réunit plusieurs bases : une
-position présente dans deux d'entre elles y compte deux fois.
+n'en donne que le total, précédé de ≤ quand la copie réunit plusieurs
+sélections, plusieurs bases ou un tournoi à côté de positions : une position
+présente dans deux d'entre elles y compte deux fois.
+
+Sous la barre, *+ Ouvrir…* ouvre une autre base dans un nouveau groupe, qui
+devient actif, et *+ Nouvelle base…* crée une base vierge à côté de la base
+active, qui reste à l'écran : la nouvelle devient la destination de *Vers*.
 
 Chaque autre base a son bloc, bordé de la couleur de son groupe. Son en-tête
 dit si elle contient la position : *présente*, *absente*, ou *présente avec

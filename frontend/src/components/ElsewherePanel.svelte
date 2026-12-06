@@ -3,8 +3,10 @@
   position on screen, what every other open base knows of it — present or not, its analysis
   judged with this base's thresholds, its comments and their signer, the matches that played it,
   its nearest boards there — and the two copies, to that base or from it, one base per row. The
-  exchange bar above copies more than the position: the list, the lot, the whole base. A result opens its base on that position; « Show
-  with x » chooses the board the swap key shows.
+  exchange bar above copies more than the position: the list, the lot, the whole base; it stays
+  with one base open, a new base being one of its destinations. Under it, a base is opened or
+  created beside the active one, which stays on screen. A result opens its base on that position;
+  « Show with x » chooses the board the swap key shows.
 -->
 <script>
     import { elsewhereStore, elsewherePinStore } from '../stores/elsewhereStore.js';
@@ -12,14 +14,14 @@
     import { analysisStore } from '../stores/analysisStore.js';
     import { databasePathStore } from '../stores/databaseStore.js';
     import { groupIdsStore, activeGroupId, groupName, groupColorIndex } from '../stores/libraryGroupStore.js';
-    import { lockedGroupsStore } from '../stores/transferBasketStore.js';
+    import { lockedGroupsStore, exchangeToStore } from '../stores/transferBasketStore.js';
     import { librariesWrittenStore } from '../stores/groupActivityStore.js';
     import { loadElsewhere, openElsewhere, togglePin, analysisSummary, formatCost } from '../services/elsewhereService.js';
     import { copyPositionToPane, fetchPositionFrom, copyToGroup, transferToGroup } from '../services/transferService.js';
     import { exchangeObjectStore } from '../stores/exchangeObjectStore.js';
     import { ElsewhereObjectInGroups } from '../../wailsjs/go/gui/App.js';
     import { logger } from '../utils/logger.js';
-    import { openDatabaseInNewGroup } from '../services/databaseService.js';
+    import { openDatabaseInNewGroup, createBaseBeside } from '../services/databaseService.js';
     import ExchangeBar from './ExchangeBar.svelte';
     import { renderPositionSVG } from '../services/diagramService.js';
     import { t } from '../i18n';
@@ -153,6 +155,12 @@
         await transferToGroup($activeGroupId, [{ group: src, kind: object.kind, id, label: object.label }]);
         loadObject();
     }
+
+    // The new base becomes the exchange's destination: the next Copy fills it.
+    async function newBaseBeside() {
+        const id = await createBaseBeside();
+        if (id) exchangeToStore.set(id);
+    }
 </script>
 
 <div class="elsewhere-panel" data-testid="elsewhere-panel">
@@ -163,7 +171,17 @@
         </div>
     {:else}
         <p class="intro">{$t('elsewhere.intro')}</p>
+    {/if}
+    {#if $databasePathStore}
         <ExchangeBar />
+        <div class="bases-actions">
+            {#if others.length > 0}
+                <button type="button" class="link" data-testid="elsewhere-open-more" onclick={() => openDatabaseInNewGroup()}>{$t('elsewhere.openMore')}</button>
+            {/if}
+            <button type="button" class="link" data-testid="elsewhere-new-base" onclick={newBaseBeside}>{$t('elsewhere.newBaseBeside')}</button>
+        </div>
+    {/if}
+    {#if others.length > 0}
         {#if $exchangeObjectStore && objectGroups.length > 0}
             {@const object = $exchangeObjectStore}
             <section class="selection" data-testid="elsewhere-object">
@@ -333,6 +351,11 @@
 </div>
 
 <style>
+    .bases-actions {
+        display: flex;
+        gap: 12px;
+        margin: 4px 0 6px;
+    }
     .elsewhere-panel {
         height: 100%;
         overflow-y: auto;

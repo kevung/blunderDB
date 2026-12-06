@@ -3705,6 +3705,7 @@
         "close": "Chiudi la libreria e il suo gruppo",
         "unnamed": "Nessun database",
         "alreadyOpen": "{name} è già aperta: viene mostrato il suo gruppo",
+        "createdBeside": "«{name}» creata in un nuovo gruppo",
         "busy": "Un'attività ({job}) sta scrivendo nella libreria attiva: attendine la fine o annullala prima di cambiare libreria",
         "duel": "Un Duello è in corso: sospendilo o terminalo prima di cambiare libreria",
         "training": "Una sessione di allenamento è in corso: terminala prima di cambiare libreria",
@@ -3773,6 +3774,8 @@
             "otherMet": "altra MET"
         },
         "openBase": "Apri una base per scambiare (Ctrl+Maiusc+O)",
+        "newBaseBeside": "+ Nuova base…",
+        "openMore": "+ Apri…",
         "intro": "Ciò che le altre basi aperte sanno della posizione mostrata, e come scambiare: «Copia verso» la porta in una base, «Recupera da» la riporta; Annulla riprende le copie della sessione.",
         "noPosition": "Nessuna posizione mostrata: niente da confrontare né da scambiare.",
         "status": {
@@ -3793,6 +3796,7 @@
             "label": "Barra di scambio",
             "what": "Cosa",
             "to": "Verso",
+            "newBase": "Nuova base…",
             "copy": "Copia",
             "position": "Posizione",
             "list": "Lista",

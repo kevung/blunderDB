@@ -73,6 +73,8 @@ export function CopyPositionToGroup(arg1:number,arg2:number,arg3:number):Promise
 
 export function CountRolloutIDs(arg1:Array<number>,arg2:rollout.Settings):Promise<number>;
 
+export function CreateLibraryGroup(arg1:string):Promise<gui.LibraryGroup>;
+
 export function DeleteBearoffTable(arg1:string):Promise<void>;
 
 export function DeleteFile(arg1:string):Promise<void>;

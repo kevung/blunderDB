@@ -10,7 +10,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     UndoPositionCopy: vi.fn()
 }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ CountPositions: vi.fn(async () => 120) }));
-vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn() }));
+vi.mock('../services/databaseService.js', () => ({ setStatusBarMessage: vi.fn(), createBaseBeside: vi.fn() }));
 vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: vi.fn() }));
 vi.mock('../services/elsewhereService.js', () => ({ loadElsewhere: vi.fn() }));
 vi.mock('../services/positionSheetService.js', () => ({ openIdsPrint: vi.fn() }));
@@ -22,11 +22,12 @@ vi.mock('../stores/libraryGroupStore.js', async (orig) => {
 
 import { TransferToGroup, PlanTransferToGroup } from '../../wailsjs/go/gui/App.js';
 import { openPositionIDs } from '../services/positionLoader.js';
+import { createBaseBeside } from '../services/databaseService.js';
 import { tabGroupsStore } from '../stores/libraryGroupStore.js';
 import { groupIdsStore, activeGroupId } from '../stores/groupActivityStore.js';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
-import { transferBasketStore, lockedGroupsStore, exchangeWhatStore } from '../stores/transferBasketStore.js';
+import { transferBasketStore, lockedGroupsStore, exchangeWhatStore, exchangeToStore } from '../stores/transferBasketStore.js';
 import ExchangeBar from '../components/ExchangeBar.svelte';
 
 const done = { receipt: 0, group: 2, positions: 1, matches: 0, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false };
@@ -34,7 +35,7 @@ const done = { receipt: 0, group: 2, positions: 1, matches: 0, tournaments: 0, a
 describe('ExchangeBar', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        tabGroupsStore.set(
+        /** @type {any} */ (tabGroupsStore).set(
             /** @type {any} */ ([
                 { id: 1, path: '/libs/mine.db' },
                 { id: 2, path: '/libs/club.db' }
@@ -45,6 +46,7 @@ describe('ExchangeBar', () => {
         lockedGroupsStore.set(new Set());
         transferBasketStore.set([]);
         exchangeWhatStore.set('position');
+        exchangeToStore.set(0);
         databasePathStore.set('/libs/mine.db');
         positionStore.set({ ...emptyPosition(), id: 7 });
         vi.mocked(PlanTransferToGroup).mockResolvedValue(/** @type {any} */ ({ positions: 3, added: 2, held: 1, groups: [{ group: 1, added: [7, 8], held: [9] }] }));
@@ -68,7 +70,8 @@ describe('ExchangeBar', () => {
         await vi.waitFor(() => expect(getByTestId('exchange-what-lot').getAttribute('aria-checked')).toBe('true'));
         expect(getAllByTestId('transfer-lot-item')).toHaveLength(1);
         expect(getByTestId('exchange-count-lot').textContent).toBe('1');
-        // A match in the lot opens nothing; a position, from its row or from the count, opens there.
+        // A match in the lot opens nothing: its count is inert; a position, from its row, opens there.
+        expect(getByTestId('exchange-count-lot').getAttribute('aria-disabled')).toBe('true');
         await fireEvent.click(getByTestId('exchange-count-lot'));
         expect(openPositionIDs).not.toHaveBeenCalled();
 
@@ -77,6 +80,7 @@ describe('ExchangeBar', () => {
         expect(get(transferBasketStore)).toHaveLength(2);
         await fireEvent.click(getByTestId('transfer-lot-open'));
         await vi.waitFor(() => expect(openPositionIDs).toHaveBeenLastCalledWith([7]));
+        expect(getByTestId('exchange-count-lot').getAttribute('aria-disabled')).toBe('false');
         expect(getByTestId('transfer-lot-toggle').getAttribute('aria-pressed')).toBe('true');
         await fireEvent.click(getAllByTestId('transfer-lot-remove')[0]);
         expect(get(transferBasketStore)).toHaveLength(1);
@@ -107,5 +111,34 @@ describe('ExchangeBar', () => {
 
         lockedGroupsStore.set(new Set([2]));
         await vi.waitFor(() => expect(getByTestId('exchange-copy').hasAttribute('disabled')).toBe(true));
+    });
+
+    it('« New base… » creates a base beside and makes it the destination, the whole base previewed into it', async () => {
+        vi.mocked(createBaseBeside).mockImplementation(async () => {
+            groupIdsStore.set([1, 2, 3]);
+            return 3;
+        });
+        exchangeWhatStore.set('all');
+        const { getByTestId } = render(ExchangeBar);
+        const dst = /** @type {HTMLSelectElement} */ (getByTestId('exchange-dst'));
+        await fireEvent.change(dst, { target: { value: 'new' } });
+        await vi.waitFor(() => expect(PlanTransferToGroup).toHaveBeenLastCalledWith(3, [expect.objectContaining({ group: 1, whole: true })]));
+        expect(dst.value).toBe('3');
+        await fireEvent.click(getByTestId('exchange-copy'));
+        await vi.waitFor(() => expect(TransferToGroup).toHaveBeenCalledWith(3, [expect.objectContaining({ whole: true })]));
+    });
+
+    it('with one base open the bar stays, its only destination a new base; a cancelled dialog changes nothing', async () => {
+        groupIdsStore.set([1]);
+        vi.mocked(createBaseBeside).mockResolvedValue(0);
+        const { getByTestId } = render(ExchangeBar);
+        const dst = /** @type {HTMLSelectElement} */ (getByTestId('exchange-dst'));
+        expect(dst.value).toBe('0');
+        expect(getByTestId('exchange-copy').hasAttribute('disabled')).toBe(true);
+        await fireEvent.change(dst, { target: { value: 'new' } });
+        await vi.waitFor(() => expect(createBaseBeside).toHaveBeenCalledTimes(1));
+        expect(dst.value).toBe('0');
+        expect(get(exchangeToStore)).toBe(0);
+        expect(PlanTransferToGroup).not.toHaveBeenCalled();
     });
 });

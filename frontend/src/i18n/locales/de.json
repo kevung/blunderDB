@@ -3705,6 +3705,7 @@
         "close": "Bibliothek und ihre Gruppe schließen",
         "unnamed": "Keine Datenbank",
         "alreadyOpen": "{name} ist bereits geöffnet: ihre Gruppe wird angezeigt",
+        "createdBeside": "„{name}“ in einer neuen Gruppe angelegt",
         "busy": "Eine Aufgabe ({job}) schreibt in die aktive Bibliothek: Warten Sie auf ihr Ende oder brechen Sie sie ab, bevor Sie die Bibliothek wechseln",
         "duel": "Ein Duell läuft: unterbrechen oder beenden Sie es, bevor Sie die Bibliothek wechseln",
         "training": "Eine Trainingssitzung läuft: beenden Sie sie, bevor Sie die Bibliothek wechseln",
@@ -3773,6 +3774,8 @@
             "otherMet": "andere MET"
         },
         "openBase": "Datenbank zum Austausch öffnen (Strg+Umschalt+O)",
+        "newBaseBeside": "+ Neue Datenbank…",
+        "openMore": "+ Öffnen…",
         "intro": "Was die anderen geöffneten Datenbanken über die angezeigte Stellung wissen, und wie man austauscht: „Kopieren nach“ bringt sie in eine Datenbank, „Holen von“ holt sie zurück; Rückgängig nimmt die Kopien der Sitzung zurück.",
         "noPosition": "Keine Stellung angezeigt: nichts zu vergleichen oder auszutauschen.",
         "status": {
@@ -3793,6 +3796,7 @@
             "label": "Austauschleiste",
             "what": "Was",
             "to": "Nach",
+            "newBase": "Neue Datenbank…",
             "copy": "Kopieren",
             "position": "Position",
             "list": "Liste",

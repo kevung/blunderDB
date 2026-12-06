@@ -74,3 +74,23 @@ func TestPlanTransferToGroup_PastTheBoundCountsWithoutSorting(t *testing.T) {
 		t.Fatalf("plan past the bound: %+v, want %d positions counted, not sorted, exact", plan, before.positions)
 	}
 }
+
+// One base giving two selections — a tournament beside the positions a lot
+// names — may carry a position twice: past the bound its count is a ceiling.
+func TestPlanTransferToGroup_PastTheBoundTwoSelectionsOfOneBaseAreACeiling(t *testing.T) {
+	a, _ := twoGroups(t)
+	if s, err := a.ImportFilesIn(1, []string{filepath.Join("..", "..", "testdata", "test.mat")}, "test"); err != nil || s.Succeeded != 1 {
+		t.Fatalf("import into A: %+v, %v", s, err)
+	}
+	saved := maxTransferPlanSplit
+	maxTransferPlanSplit = 0
+	t.Cleanup(func() { maxTransferPlanSplit = saved })
+
+	plan, err := a.PlanTransferToGroup(2, []TransferBatch{{Group: 1, PositionIDs: []int64{1}, TournamentIDs: []int64{1}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Added != -1 || !plan.AtMost {
+		t.Fatalf("plan of two selections past the bound: %+v, want a ceiling", plan)
+	}
+}

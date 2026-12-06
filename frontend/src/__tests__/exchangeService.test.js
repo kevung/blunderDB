@@ -32,7 +32,7 @@ const done = { receipt: 0, group: 2, positions: 1, matches: 0, tournaments: 0, a
 describe('exchangeService', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        tabGroupsStore.set(
+        /** @type {any} */ (tabGroupsStore).set(
             /** @type {any} */ ([
                 { id: 1, path: '/libs/mine.db' },
                 { id: 2, path: '/libs/club.db' },

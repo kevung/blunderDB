@@ -17,7 +17,9 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     OpenDatabaseDialog: vi.fn(),
     DeleteFile: vi.fn(),
     OpenLibrary: vi.fn(),
-    CancelLibraryOpen: vi.fn()
+    CancelLibraryOpen: vi.fn(),
+    LibraryGroupHolding: vi.fn(),
+    CreateLibraryGroup: vi.fn()
 }));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -53,7 +55,7 @@ vi.mock('../services/sessionService.js', () => ({
     saveSessionState: vi.fn().mockResolvedValue(undefined)
 }));
 
-import { SaveDatabaseDialog, OpenDatabaseDialog, OpenLibrary } from '../../wailsjs/go/gui/App.js';
+import { SaveDatabaseDialog, OpenDatabaseDialog, OpenLibrary, LibraryGroupHolding, CreateLibraryGroup } from '../../wailsjs/go/gui/App.js';
 import { libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
 import { tMsg } from '../i18n';
 import {
@@ -75,6 +77,7 @@ import { openDirectionIdStore } from '../stores/directionStore.js';
 
 import {
     newDatabase,
+    createBaseBeside,
     openDatabase,
     openDatabaseByPath,
     exitApp,
@@ -126,6 +129,40 @@ beforeEach(() => {
     vi.mocked(IsReadOnly).mockResolvedValue(false);
     vi.mocked(IsProtectedCopyPath).mockResolvedValue(false);
     vi.mocked(OpenLibrary).mockResolvedValue(undefined);
+});
+
+// ── createBaseBeside ──────────────────────────────────────────────────────────
+
+describe('createBaseBeside', () => {
+    beforeEach(() => {
+        databasePathStore.set('/tmp/mine.db');
+        activeGroupId.set(1);
+        vi.mocked(LibraryGroupHolding).mockResolvedValue(0);
+    });
+
+    test('creates the base in a new group, the library on screen staying', async () => {
+        vi.mocked(SaveDatabaseDialog).mockResolvedValue('/tmp/side.db');
+        vi.mocked(CreateLibraryGroup).mockResolvedValue(/** @type {any} */ ({ id: 4, path: '/tmp/side.db', active: false }));
+        expect(await createBaseBeside()).toBe(4);
+        expect(get(databasePathStore)).toBe('/tmp/mine.db');
+        expect(RecreateDatabase).not.toHaveBeenCalled();
+        expect(get(statusBarTextStore)).toEqual(tMsg('libraryGroups.createdBeside', { name: 'side.db' }));
+    });
+
+    test('never erases an open file: another group holding it is the destination, the active one refused', async () => {
+        vi.mocked(SaveDatabaseDialog).mockResolvedValue('/tmp/club.db');
+        vi.mocked(LibraryGroupHolding).mockResolvedValue(3);
+        expect(await createBaseBeside()).toBe(3);
+        vi.mocked(LibraryGroupHolding).mockResolvedValue(1);
+        expect(await createBaseBeside()).toBe(0);
+        expect(CreateLibraryGroup).not.toHaveBeenCalled();
+    });
+
+    test('a cancelled dialog creates nothing', async () => {
+        vi.mocked(SaveDatabaseDialog).mockResolvedValue('');
+        expect(await createBaseBeside()).toBe(0);
+        expect(CreateLibraryGroup).not.toHaveBeenCalled();
+    });
 });
 
 // ── newDatabase ───────────────────────────────────────────────────────────────

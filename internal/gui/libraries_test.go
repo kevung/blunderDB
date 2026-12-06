@@ -624,3 +624,44 @@ func TestOpenLibrary_StaleLibraryHeldByAnotherInstance(t *testing.T) {
 		t.Errorf("version after the open: %s, %v; want %s", v, err, database.DatabaseVersion)
 	}
 }
+
+// A base created beside the active one waits open in a group of its own: the
+// active library is untouched, a transfer fills the new one, and a file a group
+// holds is never erased.
+func TestCreateLibraryGroup_BesideTheActiveOne(t *testing.T) {
+	dir := t.TempDir()
+	pathA := newLibraryFile(t, dir, "a.db", 2)
+	db := database.NewDatabase()
+	a := NewApp(db)
+	t.Cleanup(func() { a.closeParkedLibraries(); _ = db.Close() })
+	if _, err := a.OpenLibraryGroup(pathA); err != nil {
+		t.Fatal(err)
+	}
+
+	var held *ErrLibraryAlreadyOpen
+	if _, err := a.CreateLibraryGroup(pathA); !errors.As(err, &held) || held.Group != 1 {
+		t.Fatalf("creating over the active library: %v", err)
+	}
+	if n, _ := db.CountPositions(); n != 2 {
+		t.Fatalf("the refused creation left A with %d positions, want 2", n)
+	}
+
+	stale := newLibraryFile(t, dir, "new.db", 3)
+	g, err := a.CreateLibraryGroup(stale)
+	if err != nil || g.ID != 2 || g.Active || g.Path != stale {
+		t.Fatalf("create: %+v, %v", g, err)
+	}
+	if groups := a.ListLibraryGroups(); len(groups) != 2 || !groups[0].Active || groups[0].Path != pathA {
+		t.Fatalf("the active group moved: %+v", groups)
+	}
+	sum, err := a.TransferToGroup(g.ID, []TransferBatch{{Group: 1, Whole: true}})
+	if err != nil || sum.Positions != 2 {
+		t.Fatalf("filling the new base: %+v, %v", sum, err)
+	}
+	if err := a.ActivateLibraryGroup(g.ID); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := db.CountPositions(); n != 2 {
+		t.Fatalf("the new base holds %d positions, want A's 2 and none of the erased file's", n)
+	}
+}

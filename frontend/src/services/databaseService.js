@@ -302,6 +302,37 @@ export async function openDatabaseInNewGroup() {
     }
 }
 
+/**
+ * Create a blank library beside the one on screen, in a group of its own, the active library
+ * staying on screen (the « Autres bases » panel: an exchange fills it next). A file a group holds
+ * is never erased: another group's is named as it is, the active one's refused. With no library open, this is the ordinary new library (CTRL-N).
+ * @returns {Promise<number>} the group to copy into, 0 when there is none
+ */
+export async function createBaseBeside() {
+    if (!get(databasePathStore)) {
+        await newDatabase();
+        return 0;
+    }
+    try {
+        const filePath = await SaveDatabaseDialog();
+        if (!filePath) return 0;
+        const { createInNewGroup, activeGroupId } = await import('../stores/libraryGroupStore.js');
+        // An open file is never erased: another group's becomes the destination as it is.
+        const holder = await groupHolding(filePath);
+        if (holder) {
+            if (holder === get(activeGroupId)) setStatusBarMessage(tMsg('libraryGroups.alreadyOpen', { name: getFilenameFromPath(filePath) }));
+            return holder === get(activeGroupId) ? 0 : holder;
+        }
+        const id = await createInNewGroup(filePath);
+        setStatusBarMessage(tMsg('libraryGroups.createdBeside', { name: getFilenameFromPath(filePath) }));
+        return id;
+    } catch (error) {
+        logger.error('Error creating a library in a new group:', error);
+        setStatusBarMessage(libraryGroupError(error));
+        return 0;
+    }
+}
+
 // A protected copy is not a database yet. The recipient is asked for its password once,
 // here; the result is an ordinary file they work with from then on — nothing about the
 // opening is recorded anywhere. These stores drive the prompt in App.svelte.

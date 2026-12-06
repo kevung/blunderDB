@@ -3705,6 +3705,7 @@
         "close": "Fermer la bibliothèque et son groupe",
         "unnamed": "Sans base",
         "alreadyOpen": "{name} est déjà ouverte : son groupe est affiché",
+        "createdBeside": "« {name} » créée dans un nouveau groupe",
         "busy": "Une tâche ({job}) écrit dans la bibliothèque active : attendez sa fin ou annulez-la avant de changer de bibliothèque",
         "duel": "Un Duel est en cours : suspendez-le ou terminez-le avant de changer de bibliothèque",
         "training": "Une séance d'entraînement est en cours : terminez-la avant de changer de bibliothèque",
@@ -3773,6 +3774,8 @@
             "otherMet": "autre MET"
         },
         "openBase": "Ouvrir une base pour échanger (Ctrl+Maj+O)",
+        "newBaseBeside": "+ Nouvelle base…",
+        "openMore": "+ Ouvrir…",
         "intro": "Ce que les autres bases ouvertes savent de la position affichée, et comment échanger : « Copier vers » la porte dans une base, « Récupérer depuis » l'en ramène ; Annuler reprend les copies de la session.",
         "noPosition": "Aucune position affichée : rien à comparer ni à échanger.",
         "status": {
@@ -3793,6 +3796,7 @@
             "label": "Barre d'échange",
             "what": "Quoi",
             "to": "Vers",
+            "newBase": "Nouvelle base…",
             "copy": "Copier",
             "position": "Position",
             "list": "Liste",
