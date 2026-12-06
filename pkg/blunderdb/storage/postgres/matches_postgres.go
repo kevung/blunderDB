@@ -843,22 +843,23 @@ func scanMove(sc scanner) (domain.Move, error) {
 }
 
 // scanScoredMove reads moveSelectColsMV followed by the Position's analysis
-// blob, and scores the play from it.
+// blob and its PlayPositionColumns, and scores the play from them.
 func scanScoredMove(rows pgx.Rows, scorer sqlshared.PlayScorer) (domain.Move, error) {
 	var mv domain.Move
 	var d1, d2 int32
 	var positionID *int64
 	var data []byte
-	if err := rows.Scan(&mv.ID, &mv.GameID, &mv.MoveNumber, &mv.MoveType,
+	var pp sqlshared.PlayPositionRow
+	if err := rows.Scan(append([]any{&mv.ID, &mv.GameID, &mv.MoveNumber, &mv.MoveType,
 		&positionID, &mv.Player, &d1, &d2, &mv.CheckerMove, &mv.CubeAction, &mv.LuckMP,
-		&mv.DecisionMS, &mv.CubeDecisionMS, &mv.RollTickMS, &mv.TickMS, &data); err != nil {
+		&mv.DecisionMS, &mv.CubeDecisionMS, &mv.RollTickMS, &mv.TickMS, &data}, pp.Dest()...)...); err != nil {
 		return domain.Move{}, err
 	}
 	mv.Dice = [2]int32{d1, d2}
 	if positionID != nil {
 		mv.PositionID = *positionID
 	}
-	scorer.Score(&mv, data)
+	scorer.Score(&mv, data, pp)
 	return mv, nil
 }
 
@@ -1284,9 +1285,11 @@ func refreshMatchPositionDates(ctx context.Context, db execer, tenant, matchID i
 func (s *matchStore) Moves(ctx context.Context, scope string, gameID int64) iter.Seq2[*domain.Move, error] {
 	return func(yield func(*domain.Move, error) bool) {
 		rows, err := s.db.Query(ctx,
-			`SELECT `+moveSelectColsMV+`, a.data
+			`SELECT `+moveSelectColsMV+`, a.data, `+sqlshared.PlayPositionColumns+`
 			 FROM move mv LEFT JOIN analysis a
 			   ON a.position_id = mv.position_id AND a.tenant_id = mv.tenant_id
+			 LEFT JOIN position p
+			   ON p.id = mv.position_id AND p.tenant_id = mv.tenant_id
 			 WHERE mv.game_id = $1 AND mv.tenant_id = $2
 			 ORDER BY mv.move_number, mv.id`,
 			gameID, tenantID(scope))
@@ -1380,10 +1383,12 @@ func (s *matchStore) LibraryMoves(ctx context.Context, scope string) iter.Seq2[*
 func (s *matchStore) MovesByMatch(ctx context.Context, scope string, matchID int64) iter.Seq2[*domain.Move, error] {
 	return func(yield func(*domain.Move, error) bool) {
 		rows, err := s.db.Query(ctx,
-			`SELECT `+moveSelectColsMV+`, a.data
+			`SELECT `+moveSelectColsMV+`, a.data, `+sqlshared.PlayPositionColumns+`
 			 FROM move mv INNER JOIN game g ON mv.game_id = g.id
 			 LEFT JOIN analysis a
 			   ON a.position_id = mv.position_id AND a.tenant_id = mv.tenant_id
+			 LEFT JOIN position p
+			   ON p.id = mv.position_id AND p.tenant_id = mv.tenant_id
 			 WHERE g.match_id = $1 AND mv.tenant_id = $2
 			 ORDER BY g.game_number, mv.move_number, mv.id`,
 			matchID, tenantID(scope))

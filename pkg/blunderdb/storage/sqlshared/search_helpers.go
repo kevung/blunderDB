@@ -336,11 +336,11 @@ func isPlayer1TakePassCubeActionPreloaded(moves player1Moves) bool {
 // A position played several times by player 1 is scored by the LARGEST error:
 // "E>100" asks "did I ever blunder here?", independent of row order (stated
 // in doc/source/cmd_mode.rst next to the E filter).
-func matchesMoveErrorFilterPreloaded(analysis *domain.PositionAnalysis, moves player1Moves, filter string) bool {
+func matchesMoveErrorFilterPreloaded(analysis *domain.PositionAnalysis, pos *domain.Position, moves player1Moves, filter string) bool {
 	if analysis == nil {
 		return false
 	}
-	moveError, found := player1MaxMoveError(analysis, moves.checkerMoves, moves.cubeActions)
+	moveError, found := player1MaxMoveError(analysis, pos, moves.checkerMoves, moves.cubeActions)
 	if !found {
 		return false
 	}
@@ -352,12 +352,13 @@ func matchesMoveErrorFilterPreloaded(analysis *domain.PositionAnalysis, moves pl
 // move is looked up among the analysed candidates (the best move costs 0), a
 // cube action goes through engine.CubeActionError. A play the analysis does
 // not score (a move absent from the candidate list, an unknown cube label) is
-// skipped; found is false when no play was scored at all.
-func player1MaxMoveError(analysis *domain.PositionAnalysis, checkerMoves, cubeActions []string) (maxError float64, found bool) {
+// skipped; found is false when no play was scored at all. pos, the position
+// played from, may be nil (checkerPlayError).
+func player1MaxMoveError(analysis *domain.PositionAnalysis, pos *domain.Position, checkerMoves, cubeActions []string) (maxError float64, found bool) {
 	switch {
 	case analysis.AnalysisType == "CheckerMove" && analysis.CheckerAnalysis != nil && len(analysis.CheckerAnalysis.Moves) > 0:
 		for _, played := range checkerMoves {
-			if e, ok := checkerPlayError(analysis, played); ok {
+			if e, ok := checkerPlayError(analysis, pos, played); ok {
 				maxError = math.Max(maxError, e)
 				found = true
 			}

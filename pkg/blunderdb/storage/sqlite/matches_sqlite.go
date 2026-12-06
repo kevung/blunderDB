@@ -871,7 +871,7 @@ func scanMove(sc interface{ Scan(...any) error }) (domain.Move, error) {
 }
 
 // scanScoredMove reads moveSelectCols followed by the Position's analysis
-// blob, and scores the play from it.
+// blob and its PlayPositionColumns, and scores the play from them.
 func scanScoredMove(rows *sql.Rows, scorer sqlshared.PlayScorer) (domain.Move, error) {
 	var mv domain.Move
 	var d1, d2 int32
@@ -879,9 +879,10 @@ func scanScoredMove(rows *sql.Rows, scorer sqlshared.PlayScorer) (domain.Move, e
 	var luckMP sql.NullInt32
 	var data []byte
 	var decision, cube, rollTick, tick sql.NullInt64
-	if err := rows.Scan(&mv.ID, &mv.GameID, &mv.MoveNumber, &mv.MoveType,
+	var pp sqlshared.PlayPositionRow
+	if err := rows.Scan(append([]any{&mv.ID, &mv.GameID, &mv.MoveNumber, &mv.MoveType,
 		&positionID, &mv.Player, &d1, &d2, &mv.CheckerMove, &mv.CubeAction, &luckMP,
-		&decision, &cube, &rollTick, &tick, &data); err != nil {
+		&decision, &cube, &rollTick, &tick, &data}, pp.Dest()...)...); err != nil {
 		return domain.Move{}, err
 	}
 	mv.DecisionMS, mv.CubeDecisionMS = sqlshared.NullableMS(decision), sqlshared.NullableMS(cube)
@@ -894,7 +895,7 @@ func scanScoredMove(rows *sql.Rows, scorer sqlshared.PlayScorer) (domain.Move, e
 		v := luckMP.Int32
 		mv.LuckMP = &v
 	}
-	scorer.Score(&mv, data)
+	scorer.Score(&mv, data, pp)
 	return mv, nil
 }
 
@@ -1028,8 +1029,9 @@ const matchPositionIDsSQL = `SELECT DISTINCT mv.position_id
 func (s *matchStore) Moves(ctx context.Context, scope string, gameID int64) iter.Seq2[*domain.Move, error] {
 	return func(yield func(*domain.Move, error) bool) {
 		rows, err := s.db.QueryContext(ctx,
-			`SELECT `+moveColsOf("mv.")+`, a.data
+			`SELECT `+moveColsOf("mv.")+`, a.data, `+sqlshared.PlayPositionColumns+`
 			 FROM move mv LEFT JOIN analysis a ON a.position_id = mv.position_id
+			 LEFT JOIN position p ON p.id = mv.position_id
 			 WHERE mv.game_id = ? ORDER BY mv.move_number, mv.id`, gameID)
 		if err != nil {
 			yield(nil, fmt.Errorf("sqlite: list moves: %w", err))
@@ -1119,9 +1121,10 @@ func (s *matchStore) LibraryMoves(ctx context.Context, scope string) iter.Seq2[*
 func (s *matchStore) MovesByMatch(ctx context.Context, scope string, matchID int64) iter.Seq2[*domain.Move, error] {
 	return func(yield func(*domain.Move, error) bool) {
 		rows, err := s.db.QueryContext(ctx,
-			`SELECT `+moveColsOf("mv.")+`, a.data
+			`SELECT `+moveColsOf("mv.")+`, a.data, `+sqlshared.PlayPositionColumns+`
 			 FROM move mv INNER JOIN game g ON mv.game_id = g.id
 			 LEFT JOIN analysis a ON a.position_id = mv.position_id
+			 LEFT JOIN position p ON p.id = mv.position_id
 			 WHERE g.match_id = ?
 			 ORDER BY g.game_number, mv.move_number, mv.id`, matchID)
 		if err != nil {

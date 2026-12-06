@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -109,7 +110,16 @@ func BuildAt(ctx context.Context, s storage.Storage, scope string, filter storag
 		// the report.
 		if a, err := s.Analyses().Load(ctx, scope, b.PositionID); err == nil && a != nil &&
 			a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0 {
-			item.BestMove = a.CheckerAnalysis.Moves[0].Move
+			// The best of the source that scored the play the error column
+			// holds, the first the analysis names: the error is measured
+			// from that move, never from another engine's best.
+			played := ""
+			if len(a.PlayedMoves) > 0 {
+				played = a.PlayedMoves[0]
+			}
+			if moves := engine.ScoringCheckerMoves(a, byID[b.PositionID], played); len(moves) > 0 {
+				item.BestMove = moves[0].Move
+			}
 		}
 		d.Blunders = append(d.Blunders, item)
 	}

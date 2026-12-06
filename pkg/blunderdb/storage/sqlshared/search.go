@@ -2119,7 +2119,7 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 					return false, nil
 				}
 				if f.MoveErrorFilter != "" {
-					if !matchesMoveErrorFilterPreloaded(ana, player1MovesByID[pos.ID], f.MoveErrorFilter) {
+					if !matchesMoveErrorFilterPreloaded(ana, &position, player1MovesByID[pos.ID], f.MoveErrorFilter) {
 						return false, nil
 					}
 				}
@@ -2130,7 +2130,7 @@ func (s *SearchStore) applyGoFilters(ctx context.Context, f domain.SearchFilters
 				if ana == nil {
 					ana = rescoredAnalyses[pos.ID]
 				}
-				if !matchesMoveErrorFilterPreloaded(ana, player1MovesByID[pos.ID], f.MoveErrorFilter) {
+				if !matchesMoveErrorFilterPreloaded(ana, &position, player1MovesByID[pos.ID], f.MoveErrorFilter) {
 					return false, nil
 				}
 			}

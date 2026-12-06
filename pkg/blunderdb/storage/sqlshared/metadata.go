@@ -262,7 +262,7 @@ func recountBlunders(ctx context.Context, db Execer, scope string, threshold int
 		if analysis == nil {
 			continue
 		}
-		e, found := player1MaxMoveError(analysis, moves[id].checkerMoves, moves[id].cubeActions)
+		e, found := player1MaxMoveError(analysis, nil, moves[id].checkerMoves, moves[id].cubeActions)
 		if found && math.Round(e*1000) >= float64(threshold) {
 			byLargest++
 		}

@@ -25,3 +25,20 @@ func PlayPosition(state []byte, playerOnRoll, dice1, dice2, decisionType *int64)
 	p := engine.ReconstructPosition(0, string(state), decision, int(*playerOnRoll), int(*dice1), int(*dice2), 0, 0, 0, 0, 0, 0)
 	return &p
 }
+
+// PlayPositionRow receives the columns PlayPositionColumns selects, so a
+// query that reads them beside others scans them in one place.
+type PlayPositionRow struct {
+	state                    []byte
+	onRoll, d1, d2, decision *int64
+}
+
+// Dest is the scan destinations of the row, in PlayPositionColumns order.
+func (r *PlayPositionRow) Dest() []any {
+	return []any{&r.state, &r.onRoll, &r.d1, &r.d2, &r.decision}
+}
+
+// Position is PlayPosition of the scanned columns.
+func (r PlayPositionRow) Position() *domain.Position {
+	return PlayPosition(r.state, r.onRoll, r.d1, r.d2, r.decision)
+}

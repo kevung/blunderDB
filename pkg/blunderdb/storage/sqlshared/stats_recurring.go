@@ -176,17 +176,19 @@ func (s *StatsStore) classifiedErrors(ctx context.Context, scope string, filter 
 			ErrorMP:    errMP,
 			Theme:      storage.RecurringThemeNone,
 		}, MatchID: matchID}}
+		var pos *domain.Position
 		if decisionType == 1 {
 			row.Kind = "cube"
 			row.Theme = cubeTheme(bestCube, cubeAction)
 		} else {
 			row.Kind = "checker"
 			ana := analysisOf(id, data)
-			if pos, ok := positionOfState(string(state)); ok && ana != nil {
-				pos.ID = id
-				pos.PlayerOnRoll = onRoll
-				pos.Dice = [2]int{dice1, dice2}
-				if theme := engine.ExplainChecker(&pos, ana, checkerMove).Theme; theme != "" {
+			if p, ok := positionOfState(string(state)); ok && ana != nil {
+				p.ID = id
+				p.PlayerOnRoll = onRoll
+				p.Dice = [2]int{dice1, dice2}
+				pos = &p
+				if theme := engine.ExplainChecker(pos, ana, checkerMove).Theme; theme != "" {
 					row.Theme = theme
 				}
 			}
@@ -196,7 +198,7 @@ func (s *StatsStore) classifiedErrors(ctx context.Context, scope string, filter 
 			row.Day = day
 			if loss := decisionMWCLoss(errMP, away0, away1, cubeValue, matchLength); !math.IsNaN(loss) {
 				row.Loss = &loss
-				if costs := decisionCosts(analysisOf(id, data), row.Kind, cubeAction); costs != nil {
+				if costs := decisionCosts(analysisOf(id, data), pos, row.Kind, checkerMove, cubeAction); costs != nil {
 					// As MatchDecisionLosses: the conversion is linear in equity.
 					perUnit := decisionMWCLoss(1000, away0, away1, cubeValue, matchLength)
 					diff := perUnit * storage.ReferenceExpectedLoss(costs, storage.DifficultyTemperature)

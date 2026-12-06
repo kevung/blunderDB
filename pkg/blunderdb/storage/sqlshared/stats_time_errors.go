@@ -30,7 +30,7 @@ func (s *StatsStore) TimeErrors(ctx context.Context, scope string, matchIDs []in
 	}
 	cells := map[key]*acc{}
 	scorer := PlayScorer{}
-	err = s.walkTimedDecisions(ctx, scope, matchIDs, func(name string, bucket int, mv *domain.Move, data []byte) {
+	err = s.walkTimedDecisions(ctx, scope, matchIDs, func(name string, bucket int, mv *domain.Move, data []byte, pp PlayPositionRow) {
 		a := cells[key{name, bucket}]
 		if a == nil {
 			a = &acc{positions: map[int64]bool{}}
@@ -40,7 +40,7 @@ func (s *StatsStore) TimeErrors(ctx context.Context, scope string, matchIDs []in
 		if mv.PositionID != 0 {
 			a.positions[mv.PositionID] = true
 		}
-		scorer.Score(mv, data)
+		scorer.Score(mv, data, pp)
 		if e := mv.ErrorMP; e != nil {
 			a.scored++
 			a.errSum += int64(*e)
@@ -69,11 +69,11 @@ func (s *StatsStore) TimeErrors(ctx context.Context, scope string, matchIDs []in
 	return out, nil
 }
 
-// scoredMoveCols reads what PlayScorer needs from a move and its position's
-// analysis, joined as mv and a.
+// scoredMoveCols reads what PlayScorer needs from a move, its position's
+// analysis and the position itself, joined as mv, a and p.
 func scoredMoveCols(d Dialect) string {
 	return `mv.id, COALESCE(mv.position_id, 0), ` + ActionLabelOrEmptyFor(d, "mv.move_type") + `,
-	COALESCE(mv.checker_move, ''), ` + ActionLabelOrEmptyFor(d, "mv.cube_action") + `, a.data`
+	COALESCE(mv.checker_move, ''), ` + ActionLabelOrEmptyFor(d, "mv.cube_action") + `, a.data, ` + PlayPositionColumns
 }
 
 // walkTimedDecisions hands each timed decision on with its player's name, its
@@ -81,7 +81,7 @@ func scoredMoveCols(d Dialect) string {
 // decisions, shared by TimeErrors and the "time_band" selection, so a list
 // holds exactly what its count counts. A non-empty matchIDs keeps the
 // decisions of those Matches alone.
-func (s *StatsStore) walkTimedDecisions(ctx context.Context, scope string, matchIDs []int64, visit func(name string, bucket int, mv *domain.Move, data []byte)) error {
+func (s *StatsStore) walkTimedDecisions(ctx context.Context, scope string, matchIDs []int64, visit func(name string, bucket int, mv *domain.Move, data []byte, pp PlayPositionRow)) error {
 	tenant, args := s.DB.TenantFilter("mv", scope)
 	// Scored by the caller from the blob, the way the search's E filter
 	// scores a play: only timed (Duel) plays are decoded, so the cost stays
@@ -91,6 +91,7 @@ func (s *StatsStore) walkTimedDecisions(ctx context.Context, scope string, match
 		 FROM move mv JOIN game g ON g.id = mv.game_id` + andSameTenant(s.DB, "g", "mv") + `
 		 JOIN match m ON m.id = g.match_id` + andSameTenant(s.DB, "m", "g") + `
 		 LEFT JOIN analysis a ON a.position_id = mv.position_id` + andSameTenant(s.DB, "a", "mv") + `
+		 LEFT JOIN position p ON p.id = mv.position_id` + andSameTenant(s.DB, "p", "mv") + `
 		 WHERE ` + tenant + ` AND (mv.decision_ms IS NOT NULL OR mv.cube_decision_ms IS NOT NULL)`
 	if len(matchIDs) > 0 {
 		query += ` AND m.id IN (` + strings.TrimSuffix(strings.Repeat("?,", len(matchIDs)), ",") + `)`
@@ -109,8 +110,9 @@ func (s *StatsStore) walkTimedDecisions(ctx context.Context, scope string, match
 		var d, c sql.NullInt64
 		var mv domain.Move
 		var data []byte
-		if err := rows.Scan(&p1, &p2, &player, &d, &c,
-			&mv.ID, &mv.PositionID, &mv.MoveType, &mv.CheckerMove, &mv.CubeAction, &data); err != nil {
+		var pp PlayPositionRow
+		if err := rows.Scan(append([]any{&p1, &p2, &player, &d, &c,
+			&mv.ID, &mv.PositionID, &mv.MoveType, &mv.CheckerMove, &mv.CubeAction, &data}, pp.Dest()...)...); err != nil {
 			return errf(s.DB, "TimeErrors scan", err)
 		}
 		name := p1
@@ -121,7 +123,7 @@ func (s *StatsStore) walkTimedDecisions(ctx context.Context, scope string, match
 		default:
 			continue
 		}
-		visit(name, timeBucketOf(d.Int64+c.Int64), &mv, data)
+		visit(name, timeBucketOf(d.Int64+c.Int64), &mv, data, pp)
 	}
 	if err := rows.Err(); err != nil {
 		return errf(s.DB, "TimeErrors rows", err)
@@ -146,7 +148,7 @@ func timeBucketOf(ms int64) int {
 func (s *StatsStore) timeBandIDs(ctx context.Context, scope, player string, bucket int, matchIDs []int64) ([]int64, error) {
 	seen := map[int64]bool{}
 	ids := []int64{}
-	err := s.walkTimedDecisions(ctx, scope, matchIDs, func(name string, b int, mv *domain.Move, _ []byte) {
+	err := s.walkTimedDecisions(ctx, scope, matchIDs, func(name string, b int, mv *domain.Move, _ []byte, _ PlayPositionRow) {
 		if name != player || b != bucket || mv.PositionID == 0 || seen[mv.PositionID] {
 			return
 		}

@@ -3,7 +3,6 @@ package sqlshared
 import (
 	"context"
 	"math"
-	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -30,7 +29,7 @@ func (s *StatsStore) MatchMoveGrades(ctx context.Context, scope string, matchID 
 	tenant, args := s.DB.TenantFilter("p", scope)
 	rows, err := s.DB.Query(ctx,
 		`SELECT mv.id, mv.position_id, `+ActionLabelOrEmptyFor(s.DB, "mv.move_type")+`,
-			COALESCE(mv.checker_move, ''), `+ActionLabelOrEmptyFor(s.DB, "mv.cube_action")+`, a.data
+			COALESCE(mv.checker_move, ''), `+ActionLabelOrEmptyFor(s.DB, "mv.cube_action")+`, a.data, `+PlayPositionColumns+`
 		 FROM move mv
 		 JOIN game g ON g.id = mv.game_id`+andSameTenant(s.DB, "g", "mv")+`
 		 JOIN position p ON p.id = mv.position_id`+andSameTenant(s.DB, "p", "mv")+`
@@ -43,26 +42,21 @@ func (s *StatsStore) MatchMoveGrades(ctx context.Context, scope string, matchID 
 	}
 	defer rows.Close()
 
-	decoded := make(map[int64]*domain.PositionAnalysis)
+	scorer := PlayScorer{}
 	var grades []storage.MoveGrade
 	for rows.Next() {
 		var moveID, positionID int64
 		var moveType, checkerMove, cubeAction string
 		var data []byte
-		if err := rows.Scan(&moveID, &positionID, &moveType, &checkerMove, &cubeAction, &data); err != nil {
+		var pp PlayPositionRow
+		if err := rows.Scan(append([]any{&moveID, &positionID, &moveType, &checkerMove, &cubeAction, &data}, pp.Dest()...)...); err != nil {
 			return nil, errf(s.DB, "MatchMoveGrades scan", err)
 		}
-		analysis, seen := decoded[positionID]
-		if !seen {
-			if a, err := engine.DecodeAnalysisFromStorage(data); err == nil {
-				analysis = &a
-			}
-			decoded[positionID] = analysis // nil too: an undecodable blob is not retried
-		}
+		analysis, pos := scorer.read(positionID, data, pp)
 		if analysis == nil {
 			continue
 		}
-		cost, ok := playError(analysis, moveType, checkerMove, cubeAction)
+		cost, ok := playError(analysis, pos, moveType, checkerMove, cubeAction)
 		if !ok {
 			continue
 		}
@@ -86,7 +80,8 @@ func (s *StatsStore) MatchMoveGrades(ctx context.Context, scope string, matchID 
 // scores it, in equity units, always non-negative. The Move's type says which
 // half of the analysis applies: a cube Move is scored by the cube analysis
 // even when the blob also carries candidates, and the other way round.
-func playError(analysis *domain.PositionAnalysis, moveType, checkerMove, cubeAction string) (float64, bool) {
+// pos, the Position the play was made from, may be nil.
+func playError(analysis *domain.PositionAnalysis, pos *domain.Position, moveType, checkerMove, cubeAction string) (float64, bool) {
 	if moveType == "cube" {
 		if cubeAction == "" {
 			return 0, false
@@ -97,27 +92,27 @@ func playError(analysis *domain.PositionAnalysis, moveType, checkerMove, cubeAct
 	if checkerMove == "" || analysis.CheckerAnalysis == nil {
 		return 0, false
 	}
-	return checkerPlayError(analysis, checkerMove)
+	return checkerPlayError(analysis, pos, checkerMove)
 }
 
 // checkerPlayError looks a played checker move up among the candidates of
 // the source that scores it (engine.ScoringCheckerMoves): the best one costs
 // 0, any other its error within that source. A move absent from the list is
-// not scored. Shared with the search's move-error filter
-// (player1MaxMoveError), so the Transcript and `E>x` cannot disagree on what
-// a play cost.
-func checkerPlayError(analysis *domain.PositionAnalysis, played string) (float64, bool) {
-	normPlayed := engine.NormalizeMove(played)
-	for i, m := range engine.ScoringCheckerMoves(analysis, nil, played) {
-		if !strings.EqualFold(engine.NormalizeMove(m.Move), normPlayed) {
-			continue
-		}
-		if i > 0 && m.EquityError != nil {
-			return math.Abs(*m.EquityError), true
-		}
-		return 0, true
+// not scored. The candidate is found as the stored error column finds it
+// (engine.PlayedCandidate), by the board it leaves from pos when pos is known,
+// so "13/10 10/7*" is the analysis' "13/7*" and the two never disagree.
+// Shared with the search's move-error filter (player1MaxMoveError), so the
+// Transcript and `E>x` cannot disagree on what a play cost.
+func checkerPlayError(analysis *domain.PositionAnalysis, pos *domain.Position, played string) (float64, bool) {
+	moves := engine.ScoringCheckerMoves(analysis, pos, played)
+	m := engine.PlayedCandidate(pos, moves, played)
+	if m == nil {
+		return 0, false
 	}
-	return 0, false
+	if m != &moves[0] && m.EquityError != nil {
+		return math.Abs(*m.EquityError), true
+	}
+	return 0, true
 }
 
 // bestPlay names what the analysis ranks first for the decision a Move
@@ -128,10 +123,14 @@ func checkerPlayError(analysis *domain.PositionAnalysis, played string) (float64
 // a double that cost nothing would be a lie. The cheaper of the two choices
 // open to the player is best; when both cost the same to the millipoint,
 // neither beats the one played. An analysis without any equity names none.
-func bestPlay(analysis *domain.PositionAnalysis, moveType, cubeAction string) (checker, cube string) {
+// A checker decision's best is the first candidate of the source that scores
+// the play (engine.ScoringCheckerMoves), the move its error is measured from.
+func bestPlay(analysis *domain.PositionAnalysis, pos *domain.Position, moveType, checkerMove, cubeAction string) (checker, cube string) {
 	if moveType != "cube" {
 		if ca := analysis.CheckerAnalysis; ca != nil && len(ca.Moves) > 0 {
-			checker = ca.Moves[0].Move
+			if moves := engine.ScoringCheckerMoves(analysis, pos, checkerMove); len(moves) > 0 {
+				checker = moves[0].Move
+			}
 		}
 		return checker, ""
 	}
@@ -183,29 +182,42 @@ var cubeActionLabel = map[string]string{
 }
 
 // PlayScorer fills Move.ErrorMP, BestMove and BestCubeAction from the
-// analysis blob read beside each Move, decoding a Position's blob once however
-// many Moves reach it. A nil blob (no analysis) or an undecodable one leaves
-// the Move unscored.
-type PlayScorer map[int64]*domain.PositionAnalysis
+// analysis blob and the position columns read beside each Move, decoding a
+// Position's once however many Moves reach it. A nil blob (no analysis) or an
+// undecodable one leaves the Move unscored.
+type PlayScorer map[int64]scoredPosition
+
+type scoredPosition struct {
+	analysis *domain.PositionAnalysis
+	pos      *domain.Position
+}
+
+// read decodes positionID's analysis and play position once; the analysis is
+// nil without a decodable blob, the position nil without its columns.
+func (p PlayScorer) read(positionID int64, data []byte, pp PlayPositionRow) (*domain.PositionAnalysis, *domain.Position) {
+	sp, seen := p[positionID]
+	if !seen {
+		if a, err := engine.DecodeAnalysisFromStorage(data); err == nil {
+			sp.analysis = &a
+		}
+		sp.pos = pp.Position()
+		p[positionID] = sp // nil too: an undecodable blob is not retried
+	}
+	return sp.analysis, sp.pos
+}
 
 // Score sets mv.ErrorMP and mv's best play from data, the stored analysis of
-// mv's Position.
-func (p PlayScorer) Score(mv *domain.Move, data []byte) {
+// mv's Position, and pp, its columns PlayPositionColumns names.
+func (p PlayScorer) Score(mv *domain.Move, data []byte, pp PlayPositionRow) {
 	if len(data) == 0 || mv.PositionID == 0 {
 		return
 	}
-	analysis, seen := p[mv.PositionID]
-	if !seen {
-		if a, err := engine.DecodeAnalysisFromStorage(data); err == nil {
-			analysis = &a
-		}
-		p[mv.PositionID] = analysis
-	}
+	analysis, pos := p.read(mv.PositionID, data, pp)
 	if analysis == nil {
 		return
 	}
-	mv.BestMove, mv.BestCubeAction = bestPlay(analysis, mv.MoveType, mv.CubeAction)
-	cost, ok := playError(analysis, mv.MoveType, mv.CheckerMove, mv.CubeAction)
+	mv.BestMove, mv.BestCubeAction = bestPlay(analysis, pos, mv.MoveType, mv.CheckerMove, mv.CubeAction)
+	cost, ok := playError(analysis, pos, mv.MoveType, mv.CheckerMove, mv.CubeAction)
 	if !ok {
 		return
 	}
