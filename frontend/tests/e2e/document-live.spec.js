@@ -39,6 +39,8 @@ test('une entrée lue se valide pendant la lecture ; le report se lit à la fin'
     await page.locator('.command-input').fill('import_document');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('document-import-reading')).toBeVisible();
+    // La page s'abonne aux Relevés après avoir affiché « lecture » : attendre l'abonnement.
+    await expect.poll(() => page.evaluate(() => typeof window.__wailsEvents['document-analyze:live'])).toBe('function');
     await page.evaluate((r) => window.__wailsEvents['document-analyze:live'](r), live);
     await expect(page.getByTestId('document-live')).toBeVisible();
     await expect(page.getByTestId('document-live-provisional-1')).toBeVisible();
