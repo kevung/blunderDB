@@ -791,11 +791,15 @@ répondent ``404``, comme absentes. ``call`` les sert toujours.
   ``If-Match``, la vue que le geste laisserait, les annulations de réparation
   en tête des propositions, sans rien écrire ; ``directions.withdrawResult``
   (``matchId``) retire un résultat saisi par erreur : le match redevient en
-  cours, et les matchs déjà lancés à partir de ce résultat sont signalés et
-  leur annulation proposée. Le retrait est refusé, avec ``details.reason``,
-  quand le tournoi est clos (``tournament_closed``), quand la phase du match
-  est close (``phase_closed``), quand un joueur du match joue un autre match
-  (``player_busy``) ou a quitté le tournoi (``player_withdrawn``) ;
+  cours. Le retrait est refusé dès que le résultat a déjà servi, avec
+  ``details.reason`` : tournoi clos (``tournament_closed``), phase du match
+  close (``phase_closed``), joueur du match retiré du tournoi, retrait différé
+  compris (``player_withdrawn``), match lancé depuis par un des deux joueurs ou
+  match d'une ronde suisse ultérieure (``later_match``), exemption d'une ronde
+  ultérieure (``later_bye``), consolante ouverte ou abandonnée sur la ronde du
+  match (``side_phase_opened``). Un résultat qui a servi se corrige par
+  ``directions.correctResult``. Dans une consolante ouverte, ses propres
+  résultats se retirent ;
 * la confirmation d'une liste : ``directions.confirmProposals`` (``actions``,
   les propositions telles que ``directions.get`` les montre) les enregistre
   toutes au même instant, de sorte que les matchs lancés ensemble forment un

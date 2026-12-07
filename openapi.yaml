@@ -12247,3 +12247,6 @@ components:
                           - tournament_closed
                           - phase_closed
                           - player_withdrawn
+                          - later_match
+                          - later_bye
+                          - side_phase_opened

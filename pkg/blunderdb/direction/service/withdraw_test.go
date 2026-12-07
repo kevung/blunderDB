@@ -17,6 +17,18 @@ import (
 // running. It returns the first semi-final and the final.
 func semifinalsPlayed(t *testing.T) (context.Context, storage.Storage, *service.Service, int64, *tournoi.Match, *tournoi.Match) {
 	t.Helper()
+	ctx, st, svc, tid, semi, launch := semifinalsEntered(t)
+	v := launch()
+	if len(v.Running) != 1 {
+		t.Fatalf("%d finals running", len(v.Running))
+	}
+	return ctx, st, svc, tid, semi, v.Running[0]
+}
+
+// semifinalsEntered: a knock-out of four whose two semi-finals are played, the final not yet
+// launched. It returns the first semi-final and what launches the next round.
+func semifinalsEntered(t *testing.T) (context.Context, storage.Storage, *service.Service, int64, *tournoi.Match, func() *service.DirectionView) {
+	t.Helper()
 	ctx := context.Background()
 	st, err := sqlite.Open(ctx, ":memory:", nil)
 	if err != nil {
@@ -57,11 +69,7 @@ func semifinalsPlayed(t *testing.T) (context.Context, storage.Storage, *service.
 			t.Fatal(err)
 		}
 	}
-	v = launch()
-	if len(v.Running) != 1 {
-		t.Fatalf("%d finals running", len(v.Running))
-	}
-	return ctx, st, svc, tid, semi, v.Running[0]
+	return ctx, st, svc, tid, semi, launch
 }
 
 // proposesCancelling says whether the first proposal is the cancellation of the match id.
@@ -69,9 +77,10 @@ func proposesCancelling(v *service.DirectionView, id tournoi.MatchID) bool {
 	return len(v.Proposals) > 0 && v.Proposals[0].Kind == tournoi.ActCancelMatch && v.Proposals[0].Match == id
 }
 
-// TestPreviewWritesNothing: a preview of a correction, or of a withdrawal, shows the repair the
-// decision would call for — the final played from the semi-final is to be cancelled — and leaves
-// the log and the version as they were.
+// TestPreviewWritesNothing: a preview of a correction shows the repair the decision would call
+// for — the final played from the semi-final is to be cancelled; a preview of a withdrawal is
+// refused as the withdrawal would be, the semi-final having served the final. Neither touches
+// the log or the version.
 func TestPreviewWritesNothing(t *testing.T) {
 	ctx, st, svc, tid, semi, final := semifinalsPlayed(t)
 	before, _ := st.Directions().LoadEvents(ctx, "", tid)
@@ -90,12 +99,8 @@ func TestPreviewWritesNothing(t *testing.T) {
 	if got := service.ResultVersion(vctx); got != "" {
 		t.Errorf("preview hands back version %q, want none", got)
 	}
-	w, err := svc.PreviewWithdrawal(ctx, tid, string(semi.ID))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !proposesCancelling(w, final.ID) || len(w.Running) != 2 {
-		t.Errorf("preview of the withdrawal: running %d, proposals %+v", len(w.Running), w.Proposals)
+	if _, err := svc.PreviewWithdrawal(ctx, tid, string(semi.ID)); direction.ReasonOf(err) != direction.ReasonLaterMatch {
+		t.Errorf("preview of the withdrawal: %v, want later_match", err)
 	}
 	after, _ := st.Directions().LoadEvents(ctx, "", tid)
 	now, _ := svc.DirectionVersion(ctx, tid)
@@ -107,11 +112,11 @@ func TestPreviewWritesNothing(t *testing.T) {
 	}
 }
 
-// TestWithdrawResult: the withdrawal is one more event, the match runs again, and the final
-// running from its result is flagged and proposed for cancellation, first. A second withdrawal,
-// or one decided on an old version, is refused.
+// TestWithdrawResult: before the final is launched nothing has read the semi-final's result;
+// its withdrawal is one more event and the match runs again. A second withdrawal, or one decided
+// on an old version, is refused.
 func TestWithdrawResult(t *testing.T) {
-	ctx, st, svc, tid, semi, final := semifinalsPlayed(t)
+	ctx, st, svc, tid, semi, _ := semifinalsEntered(t)
 	version, err := svc.DirectionVersion(ctx, tid)
 	if err != nil {
 		t.Fatal(err)
@@ -124,22 +129,8 @@ func TestWithdrawResult(t *testing.T) {
 	if last := events[len(events)-1]; last.Kind != string(tournoi.EvResultWithdrawn) {
 		t.Errorf("last event %q, want result_withdrawn", last.Kind)
 	}
-	running := map[tournoi.MatchID]bool{}
-	for _, m := range v.Running {
-		running[m.ID] = true
-	}
-	if !running[semi.ID] || !running[final.ID] {
-		t.Errorf("running after withdrawal: %v", running)
-	}
-	if !proposesCancelling(v, final.ID) {
-		t.Errorf("the final is not proposed for cancellation: %+v", v.Proposals)
-	}
-	warned := false
-	for _, w := range v.Warnings {
-		warned = warned || (w.Code == tournoi.WarnBracketSourceUnplayed && w.Match == final.ID)
-	}
-	if !warned {
-		t.Errorf("no warning on the final: %+v", v.Warnings)
+	if len(v.Running) != 1 || v.Running[0].ID != semi.ID {
+		t.Errorf("running after withdrawal: %+v, want the semi-final alone", v.Running)
 	}
 	if _, err := svc.WithdrawResult(service.ExpectVersion(ctx, version), tid, string(semi.ID)); !errors.Is(err, service.ErrStale) {
 		t.Errorf("withdrawal on an old version: %v, want ErrStale", err)
@@ -149,6 +140,19 @@ func TestWithdrawResult(t *testing.T) {
 	}
 	if d, err := svc.LastDecision(ctx, tid); err != nil || (d != nil && d.MatchID == string(semi.ID)) {
 		t.Errorf("last decision points at the withdrawn result: %+v, %v", d, err)
+	}
+}
+
+// TestWithdrawResultServed: the final launched from the semi-final has read its result; the
+// withdrawal is refused with later_match and writes nothing.
+func TestWithdrawResultServed(t *testing.T) {
+	ctx, st, svc, tid, semi, _ := semifinalsPlayed(t)
+	before, _ := st.Directions().LoadEvents(ctx, "", tid)
+	if _, err := svc.WithdrawResult(ctx, tid, string(semi.ID)); direction.ReasonOf(err) != direction.ReasonLaterMatch {
+		t.Errorf("withdrawal of a result that served: %v, want later_match", err)
+	}
+	if after, _ := st.Directions().LoadEvents(ctx, "", tid); len(after) != len(before) {
+		t.Errorf("a refused withdrawal wrote: %d → %d events", len(before), len(after))
 	}
 }
 
