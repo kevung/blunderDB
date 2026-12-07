@@ -891,7 +891,10 @@ func placeCollection(ctx context.Context, s storage.Stores, scope string, id int
 // would hold different content for good. The marker is written after the
 // entry of the record it remembers, so an entry with a later seq was written
 // since: it leaves dated past the remembered date. The entry the marker covers
-// leaves as held, or the two sides would raise each other at every round.
+// leaves as held, or the two sides would raise each other at every round. So
+// does an entry dated at the remembered date itself: no write made here is
+// (it is dated past what the object holds, or at the clock below it), only the
+// same record applied again once the clock has caught up with its date.
 func pastClamped(ctx context.Context, journal storage.ChangeJournalStore, scope string, c storage.Change) (string, error) {
 	m, err := journal.Entry(ctx, scope, futureMarker(c.UUID))
 	if errors.Is(err, storage.ErrNotFound) {
@@ -911,7 +914,7 @@ func pastClamped(ctx context.Context, journal storage.ChangeJournalStore, scope 
 	if err != nil {
 		return "", err
 	}
-	if at > future {
+	if at >= future {
 		return c.ChangedAt, nil
 	}
 	t, err := time.Parse(storage.ChangedAtLayout, future)
