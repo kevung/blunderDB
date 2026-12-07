@@ -258,7 +258,13 @@ func writeExport(ctx context.Context, src storage.Storage, scope, path string, o
 	// One transaction for the whole file: an export is all-or-nothing, and
 	// autocommitting tens of thousands of rows one by one is what once made
 	// large exports appear to hang.
-	tx, err := db.BeginTx(ctx, nil)
+	//
+	// The transaction does not follow ctx: on cancellation database/sql rolls
+	// it back and closes its connection from a goroutine of its own, so the
+	// file could still be open when the caller removes it, which Windows
+	// refuses. The steps stop on ctx between batches; the deferred Rollback and
+	// Close then release the file before writeExport returns.
+	tx, err := db.BeginTx(context.WithoutCancel(ctx), nil)
 	if err != nil {
 		return ExportReport{}, fmt.Errorf("ingest: begin export: %w", err)
 	}
