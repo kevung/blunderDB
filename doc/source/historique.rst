@@ -42,6 +42,25 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   leur fichier source, et ``match repair --id`` ou le bouton ⟲ de la fiche les
   réécrit depuis ce fichier.
 
+0.65.0 (2026-12-07)
+-------------------
+
+- **Le panneau Autres bases, poste d'échange** : une barre *Quoi* → *Vers* → *Copier* copie la position affichée, la liste parcourue, le lot ou toute la base vers une autre base ouverte ; avant la copie, elle dit ce qu'elle ajoute et ce qui est déjà là, et chaque nombre ouvre ses positions. Le menu *Envoyer* d'un match sélectionné envoie toute la sélection au lot.
+- **Une nouvelle base depuis le panneau** : *+ Nouvelle base…* crée une base vierge, l'ouvre dans un nouveau groupe sans changer la base active et en fait la destination de la copie ; un fichier existant ou ouvert n'est jamais remplacé.
+- **Les familles qui partent se choisissent** : *Familles ▸* coche analyses, coups joués, commentaires, matchs, transcriptions, alias, tournois, collections, paquets Anki et leçons, comme les options de ``blunderdb transfer`` ; une famille décochée reste dans la base de départ, et l'aperçu en tient compte.
+- **Fusion et export passent par le panneau** : *De : Fichier…* fusionne un fichier ``.db`` ou ``.dbx`` dans la base active, avec son aperçu et ses familles, et *Fichier…* au bout de *Vers* ouvre l'export ; *CTRL-MAJ-I* (``idb``) et *CTRL-MAJ-S* (``edb``) y mènent. La fusion lit le fichier en place, même dans un dossier en lecture seule.
+- **Une liste en ligne de commande** : ``export`` et ``transfer`` prennent ``--position-ids`` et ``--search`` pour ne copier que les positions nommées ou trouvées par une recherche.
+- **L'erreur d'un coup se mesure dans un seul moteur** : XG s'il a jugé la position, sinon GNU Backgammon, sinon un autre ; statistiques, transcription, filtres et seuils d'erreur la lisent, et la difficulté, le meilleur coup et la carte Anki viennent du même moteur. La migration du schéma 2.64.0 recalcule les positions jugées par plusieurs moteurs.
+- **Anki : nouvelles cartes par jour** : un quota de nouvelles cartes par jour, dont la journée commence à 4 h ; six réglages ont une valeur par défaut commune à la bibliothèque, dans l'onglet *Révision espacée* de la configuration, et chaque paquet peut garder sa valeur propre.
+- **Reprendre la vérification d'un document** : fermée avant l'import, la vérification reste proposée par la puce **Vérification inachevée**, et **Reprendre** rouvre la planche sur l'entrée où elle était restée. La planche est plus compacte, et *Ctrl+Z* défait aussi un contexte posé en masse, depuis la grille comme depuis la planche.
+- **L'ArkID dans l'interface** : l'onglet *ArkID* de la configuration affiche une pastille au-dessus du plateau, qu'un clic copie et dont chaque lettre surligne son point, met les lettres ArkID sur les points du plateau et ouvre la fiche ArkID (``arkid ?``).
+- **Une seule palette par image exportée** : *Images exportées* peint plateau, texte et bande d'analyse comme à l'écran, ou sur fond clair quel que soit le thème.
+- **Le panneau Calculs** défile d'un seul tenant, et son groupe *Terminés* se replie tant qu'une tâche est en cours ou en attente.
+- **Mode serveur : aperçu et retrait d'un résultat** : ``directions.previewCorrection`` et ``directions.previewWithdrawal`` montrent ce que laisserait une correction ou un retrait, sans rien écrire ; ``directions.withdrawResult`` retire un résultat saisi par erreur et signale les matchs déjà lancés à partir de lui.
+- **Windows** : une variante ``-noupx``, non compressée, est publiée à côté de l'exécutable, pour l'antivirus qui bloque ce dernier.
+- **Corrections notables** : à l'égalité exacte de *pas de double* et de *double, passe*, une position où *double, prise* vaut plus se lit « trop bon, passe », et un refus juste n'y compte plus comme une erreur (``blunderdb repair`` récrit les analyses en base) ; la recherche dans l'aide ne peint que les occurrences à l'écran ; les feuilles imprimées lisent les libellés français de XG ; annuler un export ferme le fichier avant de le retirer.
+- Voir :ref:`vue_ailleurs`, :ref:`cli_transfer`, :ref:`panneau_anki`, :ref:`assistant_import_document`, :ref:`configuration`, :ref:`headless_direction` et :ref:`annexe_windows_malware`.
+
 0.64.0 (2026-12-05)
 -------------------
 

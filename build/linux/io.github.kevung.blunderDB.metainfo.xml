@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.65.0" date="2026-12-07">
+      <description>
+        <ul>
+          <li>Other databases panel as an exchange hub: copy a position, list, batch or whole database, choose the families that travel, create a new database</li>
+          <li>File merge and export from the same panel; export and transfer take a list of positions on the command line</li>
+          <li>A move's error is measured in a single engine; Anki new cards per day and library-wide defaults</li>
+          <li>Resume an unfinished document verification, ArkID in the interface, one palette per exported image</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.64.0" date="2026-12-05">
       <description>
         <ul>
