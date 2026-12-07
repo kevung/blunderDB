@@ -87,6 +87,6 @@ modules:
         # Rewritten by `scripts/release.sh` on every release cut (see the file
         # header). The tarball unpacks to blunderDB-linux-webkit2gtk-4.1-<ver>/,
         # flattened by strip-components.
-        url: https://github.com/kevung/blunderDB/releases/download/0.64.0/blunderDB-linux-webkit2gtk-4.1-0.64.0.tar.gz
-        sha256: c2079acd263485926fbcfb7e6ff50abfa3c06676d407bc02e3a81d1ca432be68
+        url: https://github.com/kevung/blunderDB/releases/download/0.65.0/blunderDB-linux-webkit2gtk-4.1-0.65.0.tar.gz
+        sha256: c4999e258cc2b68674d423b124a51973d40d739d36a6815e42b43672cb847b21
         strip-components: 1
