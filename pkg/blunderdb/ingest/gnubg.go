@@ -174,12 +174,13 @@ func mapGnuBGGameMoves(game *gnubgparser.Game, matchLength int, isSGF bool) ([]M
 		case "move":
 			applyGnuBGCheckerMove(&currentBoard, moveRec, isSGF)
 		case "take":
-			if currentBoard.CubeValue == 0 {
-				currentBoard.CubeValue = 2
-			} else {
-				currentBoard.CubeValue *= 2
+			applyGnuBGTake(&currentBoard, moveRec.Player)
+		case "double":
+			// A take the transcript lost still turned the cube: the positions
+			// played after it stand on the doubled cube, owned by the taker.
+			if gnuBGImpliedTake(game, i) {
+				applyGnuBGTake(&currentBoard, 1-moveRec.Player)
 			}
-			currentBoard.CubeOwner = moveRec.Player
 		}
 
 		if string(moveRec.Type) != "take" && string(moveRec.Type) != "drop" {
@@ -303,11 +304,42 @@ func gnuBGDoubleResponse(game *gnubgparser.Game, idx int) string {
 			return "Double/Pass"
 		case "setboard", "setdice", "setcube", "setcubepos":
 			continue
+		case "move":
+			// No response recorded, yet the game goes on: a drop would have
+			// ended it, so the double was taken.
+			return "Double/Take"
 		default:
 			return cubeAction
 		}
 	}
 	return cubeAction
+}
+
+// gnuBGImpliedTake reports whether the double at idx was taken without the
+// transcript recording the take: the next record that is not board setup is a
+// play.
+func gnuBGImpliedTake(game *gnubgparser.Game, idx int) bool {
+	for j := idx + 1; j < len(game.Moves); j++ {
+		switch string(game.Moves[j].Type) {
+		case "setboard", "setdice", "setcube", "setcubepos":
+			continue
+		case "move":
+			return true
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// applyGnuBGTake doubles the cube and hands it to the taker.
+func applyGnuBGTake(b *gnubgparser.Position, taker int) {
+	if b.CubeValue == 0 {
+		b.CubeValue = 2
+	} else {
+		b.CubeValue *= 2
+	}
+	b.CubeOwner = taker
 }
 
 // computeGnuBGMatchHash is the format-specific content hash. Stored databases
