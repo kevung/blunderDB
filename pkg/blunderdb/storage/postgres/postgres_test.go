@@ -86,7 +86,7 @@ var wantIndexes = []string{
 	"idx_import_batch_file_path", "idx_import_batch_file_sha", "idx_lesson_step_lesson", "idx_lesson_step_position",
 	"idx_lesson_uuid", "idx_match_canonical", "idx_match_dice_hash", "idx_match_direction_slot",
 	"idx_match_hash", "idx_match_stats_position_position", "idx_match_stats_pr", "idx_match_uuid",
-	"idx_move_game_position", "idx_move_plays", "idx_move_timed", "idx_player_alias_canonical",
+	"idx_move_game_position", "idx_move_plays_game", "idx_move_timed", "idx_player_alias_canonical",
 	"idx_position_back_checkers_1", "idx_position_back_checkers_2",
 	"idx_position_blot_j1", "idx_position_blot_j2", "idx_position_blot_o1", "idx_position_blot_o2", "idx_position_cube_take",
 	"idx_position_derivation_from", "idx_position_dice", "idx_position_flagged",
@@ -94,7 +94,7 @@ var wantIndexes = []string{
 	"idx_position_multi_played", "idx_position_no_contact", "idx_position_occupancy1",
 	"idx_position_occupancy2", "idx_position_off", "idx_position_part_fact_pending",
 	"idx_position_phase_off", "idx_position_pip_band_02", "idx_position_pip_band_03", "idx_position_pip_band_04", "idx_position_pip_band_05", "idx_position_pip_band_06", "idx_position_pip_band_07", "idx_position_pip_band_08", "idx_position_pip_band_09", "idx_position_pip_band_10", "idx_position_pip_band_11", "idx_position_pip_band_12", "idx_position_pip_band_13", "idx_position_pip_band_14", "idx_position_pip_band_15", "idx_position_pip_band_16", "idx_position_pip_band_17", "idx_position_pip_band_18", "idx_position_pip_band_19", "idx_position_pip_band_20", "idx_position_pip_band_21", "idx_position_pip_band_22", "idx_position_pip_band_23", "idx_position_pip_band_24", "idx_position_pip_band_25", "idx_position_pip_band_26", "idx_position_pip_diff", "idx_position_pip_order", "idx_position_pip_order_desc",
-	"idx_position_score_cube", "idx_position_structure_walk", "idx_position_uuid", "idx_position_zobrist",
+	"idx_position_score_1", "idx_position_score_2", "idx_position_score_cube", "idx_position_score_walk", "idx_position_structure_walk", "idx_position_uuid", "idx_position_zobrist",
 	"idx_table_setting_rencontre", "idx_table_setting_tournament", "idx_tournament_rencontre",
 	"idx_tournament_uuid", "idx_training_item_position", "idx_training_item_session",
 	"idx_training_item_type", "idx_training_session_exercise", "idx_transcription_match",
@@ -142,8 +142,13 @@ func TestMigratePostgres(t *testing.T) {
 			`SELECT indexname FROM pg_indexes
 			 WHERE schemaname='public' AND indexname LIKE 'idx_%' ORDER BY indexname`)
 	}
-	// The best move index is the open service's: BackfillDeferred builds it.
-	afterMigrate := slices.DeleteFunc(slices.Clone(wantIndexes), func(n string) bool { return n == "idx_analysis_best_move" })
+	// The deferred indexes are the open service's: BackfillDeferred builds
+	// them, and only then drops the one idx_move_plays_game replaces.
+	deferred := []string{"idx_analysis_best_move", "idx_move_plays_game",
+		"idx_position_score_1", "idx_position_score_2", "idx_position_score_walk"}
+	afterMigrate := slices.DeleteFunc(slices.Clone(wantIndexes), func(n string) bool { return slices.Contains(deferred, n) })
+	afterMigrate = append(afterMigrate, "idx_move_plays")
+	slices.Sort(afterMigrate)
 	if indexes := listIndexes(); !slices.Equal(indexes, afterMigrate) {
 		t.Errorf("indexes after Migrate:\n got  %v\n want %v", indexes, afterMigrate)
 	}
@@ -189,6 +194,49 @@ func TestMigrateIdempotent(t *testing.T) {
 	}
 	if err := s.Migrate(ctx); err != nil {
 		t.Fatalf("second Migrate: %v", err)
+	}
+}
+
+// TestBackfillDeferredRebuildsAnInvalidIndex: a concurrent build cut short
+// leaves an invalid index under its name; the next pass rebuilds it instead
+// of trusting IF NOT EXISTS, and keeps idx_move_plays until its replacement
+// is valid.
+func TestBackfillDeferredRebuildsAnInvalidIndex(t *testing.T) {
+	ctx := context.Background()
+	dsn := startPostgres(t)
+	s, err := pg.Open(ctx, dsn, nil)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer s.Close()
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer conn.Close(ctx)
+	// An interrupted pass: both new indexes left invalid, the old one kept.
+	if _, err := conn.Exec(ctx, `CREATE INDEX idx_position_score_1 ON position (tenant_id, score_1, id);
+		CREATE INDEX idx_move_plays_game ON move (position_id) INCLUDE (tenant_id, player, checker_move, cube_action, game_id);
+		UPDATE pg_index SET indisvalid = false
+		 WHERE indexrelid IN ('idx_position_score_1'::regclass, 'idx_move_plays_game'::regclass)`); err != nil {
+		t.Fatalf("simulate an interrupted build: %v", err)
+	}
+	if err := s.BackfillDeferred(ctx); err != nil {
+		t.Fatalf("BackfillDeferred: %v", err)
+	}
+	var score, game bool
+	var old *bool
+	if err := conn.QueryRow(ctx, `SELECT
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_position_score_1'::regclass),
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_move_plays_game'::regclass),
+		(SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass('idx_move_plays'))`).Scan(&score, &game, &old); err != nil {
+		t.Fatalf("read indexes: %v", err)
+	}
+	if !score || !game || old != nil {
+		t.Fatalf("idx_position_score_1 valid=%v, idx_move_plays_game valid=%v, idx_move_plays kept=%v; want valid, valid, dropped", score, game, old != nil)
 	}
 }
 

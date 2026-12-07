@@ -166,13 +166,18 @@ func TestBootstrapCloseStopsDeferredBackfills(t *testing.T) {
 	waitActivity(t, conn, `query LIKE 'CREATE INDEX CONCURRENTLY%idx_analysis_best_move%' AND wait_event_type IS NOT NULL`)
 	ts := httptest.NewServer(h)
 	defer ts.Close()
-	resp, err := http.Get(ts.URL + "/healthz")
-	if err != nil {
-		t.Fatalf("healthz during the build: %v", err)
+	for _, path := range []string{"/healthz", "/readyz"} {
+		resp, err := http.Get(ts.URL + path)
+		if err != nil {
+			t.Fatalf("%s during the build: %v", path, err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s during the build: %d, want 200", path, resp.StatusCode)
+		}
 	}
-	_ = resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("healthz during the build: %d, want 200", resp.StatusCode)
+	if built := searchIndexesBuilt(t, conn); built {
+		t.Fatal("the search indexes were built before the service answered")
 	}
 	closed := make(chan error, 1)
 	go func() { closed <- c.Close() }()
@@ -200,4 +205,22 @@ func TestBootstrapCloseStopsDeferredBackfills(t *testing.T) {
 	if valid, nulls := deferredState(t, conn); valid == nil || !*valid || nulls != 0 {
 		t.Errorf("after the resumed passes: index valid %v, %d rows NULL; want valid, 0", valid, nulls)
 	}
+	if !searchIndexesBuilt(t, conn) {
+		t.Error("after the resumed passes: the search indexes are not all valid, or idx_move_plays is kept")
+	}
+}
+
+// searchIndexesBuilt: the deferred search indexes are all valid and the one
+// they replace is gone.
+func searchIndexesBuilt(t *testing.T, conn *pgx.Conn) bool {
+	t.Helper()
+	var built bool
+	if err := conn.QueryRow(context.Background(), `SELECT
+		(SELECT count(*) FROM pg_index WHERE indisvalid AND indexrelid IN (
+			to_regclass('idx_position_score_1'), to_regclass('idx_position_score_2'),
+			to_regclass('idx_position_score_walk'), to_regclass('idx_move_plays_game'))) = 4
+		AND to_regclass('idx_move_plays') IS NULL`).Scan(&built); err != nil {
+		t.Fatal(err)
+	}
+	return built
 }

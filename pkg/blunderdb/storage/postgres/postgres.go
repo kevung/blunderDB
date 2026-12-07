@@ -443,16 +443,17 @@ func runGoBackfills(ctx context.Context, conn migrationConn) error {
 }
 
 // BackfillDeferred runs the passes Migrate leaves to the open service: the
-// best move index (91 s at 10 M analyses), then the best move column (about
-// an hour at 15 M), and the rescore of the checker plays at positions with
-// several sources (backfillCheckerSources, ADR-0124). They take no lock a
-// request waits on, resume where they stopped, and the search is right
-// without the first two: a row not reached yet passes the prefilter to its
-// blob. Then the plans of play, when older rules
+// deferred indexes (the best move one 91 s at 10 M analyses, the score and
+// match walk ones about 8.5 s per million positions), then the best move
+// column (about an hour at 15 M), and the rescore of the checker plays at
+// positions with several sources (backfillCheckerSources, ADR-0124). They
+// take no lock a request waits on, resume where they stopped, and the search
+// is right without the first two: a row not reached yet passes the prefilter
+// to its blob. Then the plans of play, when older rules
 // labelled them (ReclassifyStaleGameTypes). It returns when they end or ctx
 // is done.
 func (s *Storage) BackfillDeferred(ctx context.Context) error {
-	err := errors.Join(s.buildBestMoveIndex(ctx), runBestMoveBackfill(ctx, s.pool))
+	err := errors.Join(s.buildDeferredIndexes(ctx), runBestMoveBackfill(ctx, s.pool))
 	if ctx.Err() != nil {
 		return err
 	}
@@ -463,30 +464,6 @@ func (s *Storage) BackfillDeferred(ctx context.Context) error {
 	}
 	_, rerr := s.ReclassifyStaleGameTypes(ctx, nil)
 	return errors.Join(err, rerr)
-}
-
-// bestMoveIndexLockKey keeps two processes from building the index at once:
-// the second would see the first's build as an invalid index and drop it.
-const bestMoveIndexLockKey int64 = 0x5f62657374696478 // "_bestidx"
-
-func (s *Storage) buildBestMoveIndex(ctx context.Context) error {
-	conn, err := s.pool.Acquire(ctx)
-	if err != nil {
-		return fmt.Errorf("postgres: acquire the best move index connection: %w", err)
-	}
-	defer conn.Release()
-	var held bool
-	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1)`, bestMoveIndexLockKey).Scan(&held); err != nil {
-		return fmt.Errorf("postgres: acquire the best move index lock: %w", err)
-	}
-	if !held {
-		slog.Info("analysis best move: another process builds the index")
-		return nil
-	}
-	defer func() {
-		_, _ = conn.Exec(context.WithoutCancel(ctx), `SELECT pg_advisory_unlock($1)`, bestMoveIndexLockKey)
-	}()
-	return ensureBestMoveIndex(ctx, conn)
 }
 
 // runBestMoveBackfill runs backfillAnalysisBestMove over the tenants 077

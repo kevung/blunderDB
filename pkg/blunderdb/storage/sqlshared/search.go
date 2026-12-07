@@ -834,7 +834,7 @@ func (s *SearchStore) whereClause(ctx context.Context, scope string, f domain.Se
 
 		// How many times the position was MET: the move rows that reach it. A
 		// correlated subquery rather than a denormalised column that every
-		// import would have to keep true; idx_move_position (idx_move_plays on PostgreSQL) answers it.
+		// import would have to keep true; idx_move_position (idx_move_plays_game on PostgreSQL) answers it.
 		if f.EncounterFilter != "" {
 			nMin, nMax, nHasMin, nHasMax := searchfilter.ParseIntFilterExpr(f.EncounterFilter, "n")
 			countSQL, countArgs := s.encounterCountSQL(scope, f, aliases)
