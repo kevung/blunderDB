@@ -19,8 +19,7 @@ type Reason string
 const (
 	// ReasonTableTaken: the table is played on, in this event or a sister of its room.
 	ReasonTableTaken Reason = "table_taken"
-	// ReasonPlayerBusy: a player of the match sits at a match of a sister event — or, for a
-	// result taken back, at another match of this one.
+	// ReasonPlayerBusy: a player of the match sits at a match of a sister event.
 	ReasonPlayerBusy Reason = "player_busy"
 	// ReasonTournamentClosed: the tournament is closed; it takes no decision until reopened.
 	ReasonTournamentClosed Reason = "tournament_closed"
@@ -28,6 +27,14 @@ const (
 	ReasonPhaseClosed Reason = "phase_closed"
 	// ReasonPlayerWithdrawn: a player of the match has left the tournament.
 	ReasonPlayerWithdrawn Reason = "player_withdrawn"
+	// ReasonLaterMatch: a result taken back has served a match launched since — one of its
+	// players', or one of a later Swiss round. The result is corrected instead.
+	ReasonLaterMatch Reason = "later_match"
+	// ReasonLaterBye: a result taken back has served the bye of a later Swiss round.
+	ReasonLaterBye Reason = "later_bye"
+	// ReasonSidePhaseOpened: a side phase, opened or waived, took its entrants from the round
+	// of the result taken back.
+	ReasonSidePhaseOpened Reason = "side_phase_opened"
 	// ReasonNoSuchTable: the table is beyond the last one of the room.
 	ReasonNoSuchTable Reason = "no_such_table"
 	// ReasonTableOutside: the table is in no room the event plays in.
@@ -55,7 +62,7 @@ var Reasons = []Reason{
 	ReasonTableTaken, ReasonPlayerBusy, ReasonNoSuchTable, ReasonTableOutside, ReasonTableClosed,
 	ReasonProposalChanged, ReasonProposalHeld, ReasonRepechagePending, ReasonEmptyList,
 	ReasonInvalidAction, ReasonEngineRefused, ReasonTournamentClosed, ReasonPhaseClosed,
-	ReasonPlayerWithdrawn,
+	ReasonPlayerWithdrawn, ReasonLaterMatch, ReasonLaterBye, ReasonSidePhaseOpened,
 }
 
 // engineReason is the Reason of an engine's refusal: a stable code when the engine states one
@@ -72,6 +79,12 @@ func engineReason(err error) Reason {
 			return ReasonPlayerBusy
 		case tournoi.RefusalPlayerWithdrawn:
 			return ReasonPlayerWithdrawn
+		case tournoi.RefusalLaterMatch:
+			return ReasonLaterMatch
+		case tournoi.RefusalLaterBye:
+			return ReasonLaterBye
+		case tournoi.RefusalSidePhaseOpened:
+			return ReasonSidePhaseOpened
 		}
 	}
 	return ReasonEngineRefused

@@ -157,8 +157,10 @@ func (d *Service) PreviewCorrection(ctx context.Context, tournamentID int64, mat
 
 // WithdrawResult takes back a result entered by mistake (the match is not over, or the result
 // was entered on the wrong table): the match is running again and its result is entered anew.
-// The withdrawn result stays in the log. Matches already launched from it stay too; the engine
-// warns and proposes their cancellation, as after a correction.
+// The withdrawn result stays in the log. A result that has already served — a match launched
+// since by one of its players or in a later Swiss round, a later bye, a side phase opened on its
+// round, a player who has left — is not taken back: the engine refuses, and the director
+// corrects it instead.
 func (d *Service) WithdrawResult(ctx context.Context, tournamentID int64, matchID string) (*DirectionView, error) {
 	if err := d.withdrawResult(ctx, tournamentID, matchID); err != nil {
 		return nil, err
