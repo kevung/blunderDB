@@ -33,6 +33,7 @@ import { libraryReplaced } from '../stores/groupActivityStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { partial } from './helpers/partial.js';
 import { must } from './helpers/must.js';
+import { hasSendGroup } from './helpers/sendMenu.js';
 
 const lesson = {
     id: 2,
@@ -121,5 +122,14 @@ describe('a write to the library while the editor is open', () => {
         answer([{ id: 9, name: 'Of the library left', stepCount: 0 }]);
         await new Promise((r) => setTimeout(r, 20));
         expect(container.textContent).not.toContain('Of the library left');
+    });
+});
+
+describe('LessonEditorModal — sending a lesson', () => {
+    test('a right click on a lesson of the list opens the menu with the send group', async () => {
+        const { container } = render(LessonEditorModal, { visible: true, onClose: () => {} });
+        await waitFor(() => expect(container.querySelector('.lessons li button')).not.toBeNull());
+        await fireEvent.contextMenu(must(container.querySelector('.lessons li button')));
+        expect(hasSendGroup('lesson-editor-menu')).toBe(true);
     });
 });

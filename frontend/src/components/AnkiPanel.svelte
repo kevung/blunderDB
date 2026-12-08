@@ -35,6 +35,8 @@
     import PanelHeader from './panels/PanelHeader.svelte';
     import CountLink from './panels/CountLink.svelte';
     import ContextMenu from './ContextMenu.svelte';
+    import { menuFor } from '../services/actionCatalog.js';
+    import { sendContext } from '../services/sendActions.js';
     import AnalysisView from './AnalysisView.svelte';
     import ScoreCard from './ScoreCard.svelte';
     import ExplanationLine from './ExplanationLine.svelte';
@@ -936,6 +938,21 @@
                 selectDeck(deck);
                 startSession(false);
             }}
+            rowMenu={(/** @type {import("../services/ankiService.js").Deck} */ deck) =>
+                deckEdit.isEditing(deck.id)
+                    ? []
+                    : menuFor(
+                          'deck',
+                          {
+                              ...sendContext('deck', deck.id, deck.name ?? ''),
+                              do: {
+                                  ...sendContext('deck', deck.id, deck.name ?? '').do,
+                                  open: () => selectDeck(deck),
+                                  edit: () => deckEdit.start(deck.id, { name: deck.name, description: deck.description || '' })
+                              }
+                          },
+                          $t
+                      )}
             emptyText={$t('anki.empty')}
             emptyActions
             emptyAction={{ label: $t('anki.newDeck'), onClick: () => (showCreateForm = true) }}

@@ -69,7 +69,8 @@
         match: 'transfer.kind.match',
         tournament: 'transfer.kind.tournament',
         collection: 'transfer.kind.collection',
-        lesson: 'transfer.kind.lesson'
+        lesson: 'transfer.kind.lesson',
+        deck: 'transfer.kind.deck'
     };
 
     /** @type {Record<string, string>} The verdicts of storage.Judge, by their key. */

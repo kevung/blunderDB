@@ -59,13 +59,14 @@ positionStore.subscribe((position) => {
 /**
  * The context of the position actions: the position on the board, and the handlers that act on it.
  *
- * @param {{ displayPosition?: () => any, positionId?: number }} [options] displayPosition: the
- *   position as drawn (mirrored, a play in progress), for the evaluations; the stored one
- *   otherwise. positionId: the position a list row names, while the board is still loading it.
+ * @param {{ displayPosition?: () => any, positionId?: number, selection?: { id: number, label: string }[] }} [options]
+ *   displayPosition: the position as drawn (mirrored, a play in progress), for the evaluations;
+ *   the stored one otherwise. positionId: the position a list row names, while the board is still
+ *   loading it. selection: the rows selected with it, which the send group sends together.
  * @returns {import('./actionCatalog.js').ActionContext}
  */
-export function positionContext({ displayPosition = () => get(positionStore), positionId = get(positionStore)?.id ?? 0 } = {}) {
-    const send = sendContext('position', positionId, `#${positionId}`);
+export function positionContext({ displayPosition = () => get(positionStore), positionId = get(positionStore)?.id ?? 0, selection = [] } = {}) {
+    const send = sendContext('position', positionId, `#${positionId}`, selection);
     // The menu reads positionId now and acts on a later click: the write goes to this library.
     const mark = libraryMark();
     return {

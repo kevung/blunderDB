@@ -39,7 +39,8 @@
         match: 'transfer.kind.match',
         tournament: 'transfer.kind.tournament',
         collection: 'transfer.kind.collection',
-        lesson: 'transfer.kind.lesson'
+        lesson: 'transfer.kind.lesson',
+        deck: 'transfer.kind.deck'
     };
 
     let others = $derived($groupIdsStore.filter((id) => id !== $activeGroupId));

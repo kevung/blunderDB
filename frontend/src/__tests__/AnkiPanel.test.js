@@ -18,6 +18,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
 import { ankiDeckOf } from './helpers/fixtures.js';
 import { settle } from './helpers/ankiPanelHarness.js';
+import { hasSendGroup } from './helpers/sendMenu.js';
 
 const DECKS = [
     ankiDeckOf({ id: 1, name: 'Alpha', description: 'first', sourceType: 'collection', sourceId: 7, cardCount: 3, newCount: 2, dueCount: 2 }),
@@ -174,5 +175,16 @@ describe('AnkiPanel', () => {
         await settle();
         expect(db.UpdateAnkiDeckParams).toHaveBeenCalledWith(1, { own: [], requestRetention: 0.85, maximumInterval: 365, enableFuzz: false, sessionLimit: null, newPerDay: null, dayStartHour: 4 });
         expect(get(ankiViewModeStore)).toBe('list');
+    });
+});
+
+describe('AnkiPanel — sending a deck', () => {
+    test('the menu of a deck row offers the send group', async () => {
+        vi.mocked(db.GetAllAnkiDecks).mockResolvedValue(DECKS);
+        ankiDecksStore.set(DECKS);
+        const { container } = render(AnkiPanel);
+        await settle();
+        await fireEvent.contextMenu(must(container.querySelector('tbody tr')));
+        expect(hasSendGroup('row-menu')).toBe(true);
     });
 });

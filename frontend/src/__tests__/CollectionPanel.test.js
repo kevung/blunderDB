@@ -509,3 +509,12 @@ describe('CollectionPanel — a write to the library', () => {
         await vi.waitFor(() => expect(get(collectionPositionsStore).map((p) => p.id)).toEqual([301, 302]));
     });
 });
+
+describe('CollectionPanel — sending a collection', () => {
+    test('the menu of a collection row offers the send group', async () => {
+        const { hasSendGroup } = await import('./helpers/sendMenu.js');
+        render(CollectionPanel, { props: {} });
+        await fireEvent.contextMenu(await screen.findByText('Backgames'));
+        expect(hasSendGroup('row-menu')).toBe(true);
+    });
+});

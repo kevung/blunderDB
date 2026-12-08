@@ -23,6 +23,7 @@ vi.mock('../services/lessonService.js', () => service);
 
 import LessonBar from '../components/LessonBar.svelte';
 import { lessonStore, lessonStepIndexStore, lessonDoneStore } from '../stores/lessonStore.js';
+import { hasSendGroup } from './helpers/sendMenu.js';
 
 const lesson = lessonOf({
     id: 1,
@@ -102,5 +103,14 @@ describe('LessonBar', () => {
         expect(service.toggleStepDone).not.toHaveBeenCalled();
         await fireEvent.click(must(box));
         expect(service.toggleStepDone).toHaveBeenCalledWith(11);
+    });
+});
+
+describe('LessonBar — sending the lesson', () => {
+    test('a right click on the name opens the menu with the send group', async () => {
+        lessonStore.set(lesson);
+        const { getByTestId } = render(LessonBar);
+        await fireEvent.contextMenu(getByTestId('lesson-name'));
+        expect(hasSendGroup('lesson-menu')).toBe(true);
     });
 });

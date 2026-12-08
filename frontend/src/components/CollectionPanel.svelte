@@ -43,6 +43,7 @@
     import PanelTable from './panels/PanelTable.svelte';
     import { menuFor } from '../services/actionCatalog.js';
     import { positionContext } from '../services/positionActions.js';
+    import { sendContext } from '../services/sendActions.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import ReferenceSuggest from './ReferenceSuggest.svelte';
     import { panelKeyGuard } from '../services/keyboardService.js';
@@ -260,10 +261,18 @@
         }
     });
 
+    /** @type {Set<number> | null} */
+    let keptSelection = null;
+
     // Sync position selection when navigating with j/k in COLLECTION mode
     $effect(() => {
         const value = $currentPositionIndexStore;
         if (mode === 'COLLECTION' && activeCollection && value >= 0) {
+            // A menu opened on a row of the multiple selection displays that row and keeps the selection it sends.
+            if (keptSelection?.has(value)) {
+                keptSelection = null;
+                return;
+            }
             selectedPositionIndices.clear();
             selectedPositionIndices.add(value);
         }
@@ -660,8 +669,19 @@
         // The actions that name the current position read it in the list on screen: a row that
         // is not at its index there would have them act on another one.
         if (!row?.id || positionsStore.idAt(index) !== row.id) return [];
-        if ($currentPositionIndexStore !== index || $positionStore?.id !== row.id) navigateToPosition(row, index);
-        return menuFor('position', positionContext({ positionId: row.id }), $t);
+        const selection =
+            selectedPositionIndices.size > 1 && selectedPositionIndices.has(index)
+                ? [...selectedPositionIndices]
+                      .sort((a, b) => a - b)
+                      .map((i) => positionsStore.idAt(i))
+                      .filter((id) => typeof id === 'number' && id > 0)
+                      .map((id) => ({ id: Number(id), label: `#${id}` }))
+                : [];
+        if ($currentPositionIndexStore !== index || $positionStore?.id !== row.id) {
+            if (selection.length > 1) keptSelection = new Set(selectedPositionIndices);
+            navigateToPosition(row, index);
+        }
+        return menuFor('position', positionContext({ positionId: row.id, selection }), $t);
     }
 
     /**
@@ -843,7 +863,9 @@
                         : menuFor(
                               'collection',
                               {
+                                  ...sendContext('collection', collection.id, collection.name),
                                   do: {
+                                      ...sendContext('collection', collection.id, collection.name).do,
                                       open: () => openCollection(collection),
                                       print: () => openCollectionPrint(collection),
                                       edit: () => startEditing(collection),

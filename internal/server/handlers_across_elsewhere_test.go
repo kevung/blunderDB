@@ -46,7 +46,7 @@ func TestAcrossElsewhere_NeedsABoard(t *testing.T) {
 
 func TestAcrossObjectElsewhere_RefusesAnUnknownKind(t *testing.T) {
 	srv, _ := newRecordingServer(t, false)
-	if rec := serveAcross(t, srv, "1", "2", "/v1/across.objectElsewhere", `{"kind":"deck","id":1}`); rec.Code != http.StatusBadRequest {
+	if rec := serveAcross(t, srv, "1", "2", "/v1/across.objectElsewhere", `{"kind":"filter","id":1}`); rec.Code != http.StatusBadRequest {
 		t.Errorf("unknown kind: status %d, want 400", rec.Code)
 	}
 }

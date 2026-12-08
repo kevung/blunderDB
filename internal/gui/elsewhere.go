@@ -126,7 +126,7 @@ type ElsewhereObjectGroup struct {
 
 // ElsewhereObjectInGroups reads, from every library group but the active
 // one, whether it holds object id of kind ("match", "tournament",
-// "collection", "lesson") of the active library: storage.ElsewhereObject, as
+// "collection", "lesson", "deck") of the active library: storage.ElsewhereObject, as
 // the CLI's elsewhere and the daemon's across.objectElsewhere run it, under
 // the key a copy merges the object on. Nothing is written anywhere.
 func (a *App) ElsewhereObjectInGroups(kind string, id int64) ([]ElsewhereObjectGroup, error) {

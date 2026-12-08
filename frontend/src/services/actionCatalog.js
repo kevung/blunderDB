@@ -1,6 +1,6 @@
 /**
  * actionCatalog.js — what a context menu offers on an object, declared once per kind of object
- * (position, match, tournament, collection). The board and the rows of the lists build their menu
+ * (position, match, tournament, collection, lesson, Anki deck). The board and the rows of the lists build their menu
  * here, so the same action carries the same label, group and shortcut wherever it is offered.
  *
  * The catalog decides nothing about how an action is done: the caller hands its handlers in
@@ -150,8 +150,11 @@ export const CATALOG = {
         { id: 'open', label: 'actions.openCollection', group: null, top: true },
         { id: 'print', label: 'positionSheet.menu', group: 'copy' },
         { id: 'edit', label: 'common.edit', group: 'manage' },
-        { id: 'trash', label: 'actions.trash', group: 'manage' }
-    ]
+        { id: 'trash', label: 'actions.trash', group: 'manage' },
+        ...send('actions.copyCollectionTo')
+    ],
+    lesson: [{ id: 'open', label: 'actions.openLesson', group: null, top: true }, { id: 'edit', label: 'common.edit', group: 'manage' }, ...send('actions.copyLessonTo')],
+    deck: [{ id: 'open', label: 'actions.openDeck', group: null, top: true }, { id: 'edit', label: 'common.edit', group: 'manage' }, ...send('actions.copyDeckTo')]
 };
 
 /**

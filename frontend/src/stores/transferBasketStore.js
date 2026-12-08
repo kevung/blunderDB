@@ -4,7 +4,7 @@
 import { writable } from 'svelte/store';
 
 /**
- * @typedef {'position' | 'match' | 'tournament' | 'collection' | 'lesson'} TransferKind
+ * @typedef {'position' | 'match' | 'tournament' | 'collection' | 'lesson' | 'deck'} TransferKind
  * @typedef {{ group: number, kind: TransferKind, id: number, label: string, path?: string }} TransferItem
  *   a row of the library of group, named by its id there; in the lot, path is that library's
  *   file, since a group can open another one and the id would then name another row

@@ -8,12 +8,13 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// ErrCopyChanged refuses to take back a copy of matches, tournaments or
-// collections that the destination has changed since: removing what the copy
+// ErrCopyChanged refuses to take back a copy of matches, tournaments,
+// collections or Anki decks that the destination has changed since: removing what the copy
 // created would take what was added since with it.
 var ErrCopyChanged = errors.New("what the copy added has changed since the copy")
 
@@ -30,6 +31,7 @@ type CopyReceipt struct {
 	Matches     []printedRow
 	Tournaments []printedRow
 	Collections []printedRow
+	Decks       []printedRow
 	// Members are the positions given to collections the destination held,
 	// by collection id, with the print of each such collection.
 	Members []addedMembers
@@ -49,7 +51,7 @@ type addedMembers struct {
 
 // Empty reports whether the copies created nothing to take back.
 func (r CopyReceipt) Empty() bool {
-	return len(r.Positions)+len(r.Matches)+len(r.Tournaments)+len(r.Collections)+len(r.Members) == 0
+	return len(r.Positions)+len(r.Matches)+len(r.Tournaments)+len(r.Collections)+len(r.Decks)+len(r.Members) == 0
 }
 
 // SealCopy is the receipt of reports, the transfers just made into d: what
@@ -69,13 +71,14 @@ func SealCopy(ctx context.Context, d *Database, reports ...ingest.TransferReport
 	}
 	members := map[int64][]int64{}
 	var order []int64
-	var positions, matches, tournaments, collections []int64
+	var positions, matches, tournaments, collections, decks []int64
 	for _, rep := range reports {
 		im := rep.Imported
 		positions = append(positions, im.CreatedPositions...)
 		matches = append(matches, im.CreatedMatches...)
 		tournaments = append(tournaments, im.CreatedTournaments...)
 		collections = append(collections, im.CreatedCollections...)
+		decks = append(decks, im.CreatedDecks...)
 		for c, ids := range im.AddedMembers {
 			if _, seen := members[c]; !seen {
 				order = append(order, c)
@@ -103,6 +106,7 @@ func SealCopy(ctx context.Context, d *Database, reports ...ingest.TransferReport
 		{matches, matchPrint, &r.Matches},
 		{tournaments, tournamentPrint, &r.Tournaments},
 		{collections, collectionPrint, &r.Collections},
+		{decks, deckPrint, &r.Decks},
 	} {
 		for _, id := range dedup(f.ids) {
 			pr, err := f.print(ctx, st, id)
@@ -145,7 +149,7 @@ func dedup(ids []int64) []int64 {
 // from its first statement, and each created position is held as
 // TakeBackPositionCopy holds it.
 //
-// The order is the reverse of the import's: members, collections, matches
+// The order is the reverse of the import's: decks, members, collections, matches
 // (their games first, so that the match delete has no position left to purge
 // and no position the copy did not create is touched), tournaments, then the
 // created positions, deleted explicitly with what hangs on them.
@@ -206,6 +210,9 @@ func TakeBackCopy(d *Database, r CopyReceipt) error {
 	if err := check(r.Collections, collectionPrint); err != nil {
 		return err
 	}
+	if err := check(r.Decks, deckPrint); err != nil {
+		return err
+	}
 	for _, m := range r.Members {
 		pr, err := collectionPrint(ctx, tx, m.Collection)
 		if errors.Is(err, storage.ErrNotFound) || err == nil && pr != m.Print {
@@ -216,6 +223,11 @@ func TakeBackCopy(d *Database, r CopyReceipt) error {
 		}
 	}
 
+	for _, dk := range r.Decks {
+		if err := tx.Anki().DeleteDeck(ctx, "", dk.ID); err != nil {
+			return err
+		}
+	}
 	for _, m := range r.Members {
 		if err := tx.Collections().RemovePositions(ctx, "", m.Collection, m.Positions); err != nil {
 			return err
@@ -301,6 +313,43 @@ func collectionPrint(ctx context.Context, st storage.Stores, id int64) ([sha256.
 	}
 	v.Collection = c
 	if v.Members, err = st.Collections().PositionIDs(ctx, "", id, storage.ListOpts{}); err != nil {
+		return [sha256.Size]byte{}, err
+	}
+	return digest(v)
+}
+
+// deckPrint digests Anki deck id as a take-back would remove it: its row,
+// its members, and how many of its cards were never studied. A copied deck
+// arrives without review history (ADR-0125), so a card studied since
+// changes the print: a take-back would delete that study. The counters that
+// move with the clock alone (due, today's quota) stay out of it, and so do
+// the settings in force, which follow the library's defaults.
+func deckPrint(ctx context.Context, st storage.Stores, id int64) ([sha256.Size]byte, error) {
+	var v struct {
+		Deck    domain.AnkiDeck
+		Members []int64
+		Unseen  int
+	}
+	found := false
+	for d, err := range st.Anki().ListDecks(ctx, "") {
+		if err != nil {
+			return [sha256.Size]byte{}, err
+		}
+		if d.ID == id {
+			v.Deck, found = *d, true
+		}
+	}
+	if !found {
+		return [sha256.Size]byte{}, storage.ErrNotFound
+	}
+	d := v.Deck
+	v.Deck = domain.AnkiDeck{ID: d.ID, Name: d.Name, Description: d.Description, SourceType: d.SourceType,
+		SourceID: d.SourceID, SourceCommand: d.SourceCommand, Own: d.Own, CardCount: d.CardCount}
+	var err error
+	if v.Members, err = st.Anki().DeckPositionIDs(ctx, "", id, storage.ListOpts{}); err != nil {
+		return [sha256.Size]byte{}, err
+	}
+	if v.Unseen, err = st.Anki().FilteredDeckPositionCount(ctx, "", id, domain.AnkiFilterUnseen); err != nil {
 		return [sha256.Size]byte{}, err
 	}
 	return digest(v)

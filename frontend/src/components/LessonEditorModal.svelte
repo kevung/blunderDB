@@ -3,6 +3,9 @@
     // edit-step / reorder`, au bureau. Une étape est un texte, et peut montrer une collection,
     // une position, les deux ou aucune ; la position courante du plateau s'y attache d'un clic.
     import Modal from './Modal.svelte';
+    import ContextMenu from './ContextMenu.svelte';
+    import { menuFor } from '../services/actionCatalog.js';
+    import { sendContext } from '../services/sendActions.js';
     import { get } from 'svelte/store';
     import {
         ListLessons,
@@ -176,6 +179,34 @@
         s.dirty = true;
     }
 
+    /** @type {{ x: number, y: number, items: any[] } | null} */
+    let lessonMenu = $state(null);
+
+    /**
+     * @param {MouseEvent} event
+     * @param {{ id: number, name: string }} lesson
+     */
+    function openLessonMenu(event, lesson) {
+        event.preventDefault();
+        const send = sendContext('lesson', lesson.id, lesson.name);
+        const items = menuFor(
+            'lesson',
+            {
+                ...send,
+                do: {
+                    ...send.do,
+                    open: async () => {
+                        onClose?.();
+                        await openLesson(lesson.id);
+                    },
+                    edit: () => select(lesson.id)
+                }
+            },
+            $t
+        );
+        lessonMenu = { x: event.clientX, y: event.clientY, items };
+    }
+
     async function read() {
         const id = selectedId;
         onClose?.();
@@ -190,13 +221,16 @@
             <ul>
                 {#each lessons as lesson (lesson.id)}
                     <li>
-                        <button type="button" class:selected={lesson.id === selectedId} onclick={() => select(lesson.id)}>
+                        <button type="button" class:selected={lesson.id === selectedId} onclick={() => select(lesson.id)} oncontextmenu={(e) => openLessonMenu(e, lesson)}>
                             {lesson.name} <span class="muted">({lesson.stepCount})</span>
                         </button>
                     </li>
                 {/each}
             </ul>
             {#if lessons.length === 0}<p class="muted">{$t('lesson.none')}</p>{/if}
+            {#if lessonMenu}
+                <ContextMenu x={lessonMenu.x} y={lessonMenu.y} items={lessonMenu.items} onClose={() => (lessonMenu = null)} testid="lesson-editor-menu" />
+            {/if}
             <form
                 class="new"
                 onsubmit={(e) => {

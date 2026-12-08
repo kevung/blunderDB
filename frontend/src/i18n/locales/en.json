@@ -3838,8 +3838,8 @@
         "running": "Copying into this base…",
         "failed": "The copy failed: {error}",
         "cancelled": "Copy cancelled: what was already merged stays",
-        "done": "Copied: {positions} new positions, {matches} new matches ({held} already there), {tournaments} tournaments, {collections} collections, {lessons} lessons",
-        "doneWithErrors": "Copied: {positions} new positions, {matches} new matches ({held} already there), {tournaments} tournaments, {collections} collections, {lessons} lessons; {failed} part(s) failed",
+        "done": "Copied: {positions} new positions, {matches} new matches ({held} already there), {tournaments} tournaments, {collections} collections, {lessons} lessons, {decks} Anki decks",
+        "doneWithErrors": "Copied: {positions} new positions, {matches} new matches ({held} already there), {tournaments} tournaments, {collections} collections, {lessons} lessons, {decks} Anki decks; {failed} part(s) failed",
         "basketDraft": "Save the position first: only a saved position can be copied or put in the lot",
         "basketIn": "In the lot ({n})",
         "basketOut": "Removed from the lot ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "Drag onto another base's header to copy this lesson there",
         "undone": "Copy undone: what it had added has left {name}.",
         "undoFailed": "The copy could not be undone: {error}",
-        "basketHint": "The lot is empty: Shift+B adds the position shown, the context menu (Send) a position, a match or a tournament; a row dragged here joins it.",
+        "basketHint": "The lot is empty: Shift+B adds the position shown, the context menu (Send) a position, a match, a tournament, a collection, a lesson or an Anki deck; a row dragged here joins it.",
         "removeFromLot": "Remove from the lot",
         "kind": {
             "position": "Position",
             "match": "Match",
             "tournament": "Tournament",
             "collection": "Collection",
-            "lesson": "Lesson"
+            "lesson": "Lesson",
+            "deck": "Anki deck"
         },
         "undoCount": "Undo the copy ({n})",
         "undoTitle": "Take back the last copy, into {name}; {n} copy(ies) to undo in this session, newest first"
@@ -3931,9 +3932,14 @@
         "openMatch": "Open the match",
         "openTournament": "Open the tournament",
         "openCollection": "Open the collection",
+        "openLesson": "Open the lesson",
+        "openDeck": "Open the deck",
         "copyPositionTo": "Copy the position to {base}",
         "copyMatchTo": "Copy the match to {base}",
         "copyTournamentTo": "Copy the tournament to {base}",
+        "copyCollectionTo": "Copy the collection to {base}",
+        "copyLessonTo": "Copy the lesson to {base}",
+        "copyDeckTo": "Copy the deck to {base}",
         "addToLot": "Add to the lot",
         "addToCollection": "Add to the collection {name}"
     },
