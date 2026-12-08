@@ -44,6 +44,7 @@
     import { menuFor } from '../services/actionCatalog.js';
     import { positionContext } from '../services/positionActions.js';
     import { sendContext } from '../services/sendActions.js';
+    import { selectedRows } from '../utils/multiSelect.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import ReferenceSuggest from './ReferenceSuggest.svelte';
     import { panelKeyGuard } from '../services/keyboardService.js';
@@ -475,6 +476,7 @@
 
     /** @param {Collection} collection */
     async function openCollection(collection) {
+        keptSelection = null;
         if (collectionEdit.isEditing(collection.id)) return;
         try {
             const total = await refreshRows(collection.id);
@@ -669,14 +671,9 @@
         // The actions that name the current position read it in the list on screen: a row that
         // is not at its index there would have them act on another one.
         if (!row?.id || positionsStore.idAt(index) !== row.id) return [];
-        const selection =
-            selectedPositionIndices.size > 1 && selectedPositionIndices.has(index)
-                ? [...selectedPositionIndices]
-                      .sort((a, b) => a - b)
-                      .map((i) => positionsStore.idAt(i))
-                      .filter((id) => typeof id === 'number' && id > 0)
-                      .map((id) => ({ id: Number(id), label: `#${id}` }))
-                : [];
+        // The ids come from the rows the collection holds, as a removal reads them: the position
+        // list on screen pages its ids and may not hold every selected one.
+        const selection = selectedRows(selectedPositionIndices, index, collectionPositions, (/** @type {PositionRow} */ p) => ({ id: p.id, label: `#${p.id}` }));
         if ($currentPositionIndexStore !== index || $positionStore?.id !== row.id) {
             if (selection.length > 1) keptSelection = new Set(selectedPositionIndices);
             navigateToPosition(row, index);

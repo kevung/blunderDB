@@ -245,3 +245,36 @@ func TestTakeBackCopy_RefusesAStudiedDeck(t *testing.T) {
 		t.Fatalf("TakeBackCopy after a review = %v, want ErrCopyChanged", err)
 	}
 }
+
+// A review the recipient made and then wiped by resetting the deck stays in
+// its review log: the take-back would delete it, so it is refused; so is a
+// card suspended since the copy.
+func TestTakeBackCopy_RefusesADeckResetOrSuspendedSince(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		change func(dst *Database, deck, card int64) error
+	}{
+		{"reviewed then reset", func(dst *Database, deck, card int64) error {
+			if _, err := dst.ReviewAnkiCard(card, 3); err != nil {
+				return err
+			}
+			return dst.ResetAnkiDeck(deck)
+		}},
+		{"suspended", func(dst *Database, _, card int64) error { return dst.SetAnkiCardSuspended(card, true) }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			src, dst, did := deckFixture(t)
+			r := copyAndSeal(t, src, dst, deckOpts(did))
+			card, err := dst.GetNextAnkiCard(r.Decks[0].ID)
+			if err != nil || card == nil {
+				t.Fatalf("GetNextAnkiCard: %v", err)
+			}
+			if err := c.change(dst, r.Decks[0].ID, card.Card.ID); err != nil {
+				t.Fatal(err)
+			}
+			if err := TakeBackCopy(dst, r); !errors.Is(err, ErrCopyChanged) {
+				t.Fatalf("TakeBackCopy = %v, want ErrCopyChanged", err)
+			}
+		})
+	}
+}

@@ -660,7 +660,7 @@ nombre total (``matchesTotal`` et ``playsTruncated`` en JSON).
 
 .. code-block:: bash
 
-   ./blunderdb elsewhere --db <chemin> --other <fichier> [--other <fichier>...] (--position N | --xgid X | --zobrist H | --match N | --tournament N | --collection N | --lesson N) [options]
+   ./blunderdb elsewhere --db <chemin> --other <fichier> [--other <fichier>...] (--position N | --xgid X | --zobrist H | --match N | --tournament N | --collection N | --lesson N | --deck N) [options]
 
 **Options:**
 
@@ -670,12 +670,13 @@ nombre total (``matchesTotal`` et ``playsTruncated`` en JSON).
 * ``--xgid X`` — La position, par son XGID.
 * ``--zobrist H`` — La position, par son hachage (décimal) ; ses voisines ne
   sont alors cherchées que dans les bases qui la détiennent.
-* ``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N`` — Au
-  lieu d'une position, un match, un tournoi, une collection ou une leçon de
+* ``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N``,
+  ``--deck N`` — Au lieu d'une position, un match, un tournoi, une
+  collection, une leçon ou un paquet Anki de
   ``--db`` : la commande dit si chaque autre base le contient, sous la clé où
   une copie le fusionnerait (l'empreinte du match, même importé d'un autre
   format ; le nom sinon), avec son identifiant là-bas et ce qu'il contient
-  (parties, matchs, positions ou étapes).
+  (parties, matchs, positions, étapes ou cartes).
 * ``--neighbours N`` — Nombre de voisines par base (défaut : 5, 0 : aucune,
   50 au plus).
 * ``--max-distance D`` — Écarte les voisines à plus de D jets (0 : deux jets,

@@ -319,16 +319,19 @@ func collectionPrint(ctx context.Context, st storage.Stores, id int64) ([sha256.
 }
 
 // deckPrint digests Anki deck id as a take-back would remove it: its row,
-// its members, and how many of its cards were never studied. A copied deck
-// arrives without review history (ADR-0125), so a card studied since
-// changes the print: a take-back would delete that study. The counters that
-// move with the clock alone (due, today's quota) stay out of it, and so do
-// the settings in force, which follow the library's defaults.
+// its own settings, its cards with their whole scheduling state (suspended
+// and buried included) and the number of reviews logged for it. A copied
+// deck arrives without review history (ADR-0125), so any study since —
+// even one a reset of the deck wiped from its cards, which keeps the log —
+// changes the print: a take-back would delete what the recipient wrote.
+// The settings that follow the library's defaults stay out of it, and no
+// counter that moves with the clock alone is read.
 func deckPrint(ctx context.Context, st storage.Stores, id int64) ([sha256.Size]byte, error) {
 	var v struct {
 		Deck    domain.AnkiDeck
-		Members []int64
-		Unseen  int
+		Own     map[string]any
+		Cards   []domain.AnkiCard
+		Reviews int
 	}
 	found := false
 	for d, err := range st.Anki().ListDecks(ctx, "") {
@@ -344,15 +347,40 @@ func deckPrint(ctx context.Context, st storage.Stores, id int64) ([sha256.Size]b
 	}
 	d := v.Deck
 	v.Deck = domain.AnkiDeck{ID: d.ID, Name: d.Name, Description: d.Description, SourceType: d.SourceType,
-		SourceID: d.SourceID, SourceCommand: d.SourceCommand, Own: d.Own, CardCount: d.CardCount}
-	var err error
-	if v.Members, err = st.Anki().DeckPositionIDs(ctx, "", id, storage.ListOpts{}); err != nil {
-		return [sha256.Size]byte{}, err
+		SourceID: d.SourceID, SourceCommand: d.SourceCommand}
+	v.Own = ownSettings(d)
+	for c, err := range st.Anki().DeckCards(ctx, "", id) {
+		if err != nil {
+			return [sha256.Size]byte{}, err
+		}
+		v.Cards = append(v.Cards, *c)
 	}
-	if v.Unseen, err = st.Anki().FilteredDeckPositionCount(ctx, "", id, domain.AnkiFilterUnseen); err != nil {
-		return [sha256.Size]byte{}, err
+	for _, err := range st.Anki().ReviewLog(ctx, "", id, 0) {
+		if err != nil {
+			return [sha256.Size]byte{}, err
+		}
+		v.Reviews++
 	}
 	return digest(v)
+}
+
+// ownSettings are the values of the settings d holds as its own, by name.
+func ownSettings(d domain.AnkiDeck) map[string]any {
+	all := map[string]any{
+		domain.AnkiSettingNewPerDay:        d.NewPerDay,
+		domain.AnkiSettingSessionLimit:     d.SessionLimit,
+		domain.AnkiSettingDayStartHour:     d.DayStartHour,
+		domain.AnkiSettingRequestRetention: d.RequestRetention,
+		domain.AnkiSettingMaximumInterval:  d.MaximumInterval,
+		domain.AnkiSettingEnableFuzz:       d.EnableFuzz,
+	}
+	out := map[string]any{}
+	for _, name := range d.Own {
+		if val, ok := all[name]; ok {
+			out[name] = val
+		}
+	}
+	return out
 }
 
 func digest(v any) ([sha256.Size]byte, error) {
