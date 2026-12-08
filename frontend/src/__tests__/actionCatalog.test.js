@@ -68,6 +68,23 @@ describe('actionCatalog', () => {
         expect(plain(tournament)).toEqual(['actions.copyTournamentTo', 'actions.addToLot']);
     });
 
+    test('a collection, a lesson and an Anki deck are sent like a match: a copy per other base, and the lot', () => {
+        const otherBases = [{ id: 2, name: 'club' }];
+        for (const [kind, copy] of [
+            ['collection', 'actions.copyCollectionTo'],
+            ['lesson', 'actions.copyLessonTo'],
+            ['deck', 'actions.copyDeckTo']
+        ]) {
+            /** @type {any[]} */
+            const ran = [];
+            const handlers = { ...allHandlers(kind), copyTo: (/** @type {any} */ a) => ran.push(a) };
+            const send = submenu(menuFor(kind, { otherBases, do: handlers }, t), 'send');
+            expect(labels(send), kind).toEqual([`${copy}{"base":"club"}`, 'actions.addToLot']);
+            send[0].onClick?.();
+            expect(ran, kind).toEqual([2]);
+        }
+    });
+
     test('opening the match at a move: offered for a stored position, not from inside a match', () => {
         const navigate = (/** @type {string} */ mode) => labels(submenu(menuFor('position', { mode, positionId: 42, dbOpen: true, do: allHandlers('position') }, t), 'navigate') ?? []);
         expect(navigate('COLLECTION')).toContain('actions.openMatchAtMove');

@@ -16,10 +16,10 @@ import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('../stores/transferBasketStore.js').TransferItem} TransferItem
- * @typedef {{ group: number, whole?: boolean, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[], without?: string[] }} TransferBatch
+ * @typedef {{ group: number, whole?: boolean, positionIDs: number[], matchIDs: number[], tournamentIDs: number[], collectionIDs: number[], lessonIDs: number[], deckIDs: number[], without?: string[] }} TransferBatch
  */
 
-const FIELD = /** @type {const} */ ({ position: 'positionIDs', match: 'matchIDs', tournament: 'tournamentIDs', collection: 'collectionIDs', lesson: 'lessonIDs' });
+const FIELD = /** @type {const} */ ({ position: 'positionIDs', match: 'matchIDs', tournament: 'tournamentIDs', collection: 'collectionIDs', lesson: 'lessonIDs', deck: 'deckIDs' });
 
 /**
  * The items as the backend takes them: one batch per group they come from.
@@ -32,7 +32,7 @@ export function batchesOf(items) {
     for (const item of items) {
         let batch = byGroup.get(item.group);
         if (!batch) {
-            batch = { group: item.group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [] };
+            batch = { group: item.group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [], deckIDs: [] };
             byGroup.set(item.group, batch);
         }
         const ids = batch[FIELD[item.kind]];
@@ -124,6 +124,7 @@ function transferDone(dst, summary) {
               held: summary.alreadyHeld,
               collections: summary.collections,
               lessons: summary.lessons,
+              decks: summary.decks ?? 0,
               failed
           });
     if (noteGroupJob(dst, 'done', 'transfer', message)) setStatusBarMessage(message);

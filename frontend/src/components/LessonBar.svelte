@@ -8,12 +8,27 @@
     import { openLessonEditor } from '../services/lessonService.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
     import { activeGroupId } from '../stores/groupActivityStore.js';
+    import ContextMenu from './ContextMenu.svelte';
+    import { menuFor } from '../services/actionCatalog.js';
+    import { sendContext } from '../services/sendActions.js';
 
     let total = $derived($lessonStore?.steps?.length ?? 0);
     let index = $derived($lessonStepIndexStore);
     let step = $derived($lessonStepStore);
     let doneCount = $derived(Object.keys($lessonDoneStore).length);
     let stepDone = $derived(step ? !!$lessonDoneStore[step.id] : false);
+
+    /** @type {{ x: number, y: number, items: any[] } | null} */
+    let menu = $state(null);
+
+    /** @param {MouseEvent} event */
+    function openMenu(event) {
+        const lesson = $lessonStore;
+        if (!lesson) return;
+        event.preventDefault();
+        const send = sendContext('lesson', lesson.id, lesson.name);
+        menu = { x: event.clientX, y: event.clientY, items: menuFor('lesson', { ...send, do: { ...send.do, edit: () => openLessonEditor(lesson.id) } }, $t) };
+    }
 </script>
 
 {#if $lessonStore && step}
@@ -23,6 +38,9 @@
                 class="name"
                 data-testid="lesson-name"
                 title={$t('transfer.dragLesson')}
+                role="button"
+                tabindex="0"
+                oncontextmenu={openMenu}
                 use:libraryDrag={() => ($lessonStore ? { group: $activeGroupId, kind: 'lesson', id: $lessonStore.id, label: $lessonStore.name } : null)}>{$lessonStore.name}</span
             >
             <span class="progress">{$t('lesson.progress', { i: index + 1, n: total })}</span>
@@ -41,6 +59,9 @@
         </div>
         {#if step.text}<p class="text">{step.text}</p>{/if}
     </div>
+{/if}
+{#if menu}
+    <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => (menu = null)} testid="lesson-menu" />
 {/if}
 
 <style>

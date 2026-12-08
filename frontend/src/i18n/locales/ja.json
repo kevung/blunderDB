@@ -3838,8 +3838,8 @@
         "running": "このデータベースへコピー中…",
         "failed": "コピーに失敗しました：{error}",
         "cancelled": "コピーを取り消しました：すでに統合されたものは残ります",
-        "done": "コピー済み：新しい局面 {positions}、新しいマッチ {matches}（既存 {held}）、トーナメント {tournaments}、コレクション {collections}、レッスン {lessons}",
-        "doneWithErrors": "コピー済み：新しい局面 {positions}、新しいマッチ {matches}（既存 {held}）、トーナメント {tournaments}、コレクション {collections}、レッスン {lessons}；失敗 {failed}",
+        "done": "コピー済み：新しい局面 {positions}、新しいマッチ {matches}（既存 {held}）、トーナメント {tournaments}、コレクション {collections}、レッスン {lessons}、Anki デッキ {decks}",
+        "doneWithErrors": "コピー済み：新しい局面 {positions}、新しいマッチ {matches}（既存 {held}）、トーナメント {tournaments}、コレクション {collections}、レッスン {lessons}、Anki デッキ {decks}；失敗 {failed}",
         "basketDraft": "まず局面を保存してください：保存された局面だけがコピーまたはロットに入れられます",
         "basketIn": "ロットに追加 ({n})",
         "basketOut": "ロットから削除 ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "他のデータベースのヘッダーにドラッグしてこのレッスンをコピー",
         "undone": "コピーを取り消しました：追加された内容は {name} から削除されました。",
         "undoFailed": "コピーを取り消せませんでした：{error}",
-        "basketHint": "ロットは空です：Shift+B で表示中の局面を、コンテキストメニュー（送る）で局面・マッチ・トーナメントを追加。ここにドラッグした行も加わります。",
+        "basketHint": "ロットは空です：Shift+B で表示中の局面を、コンテキストメニュー（送る）で局面・マッチ・トーナメント・コレクション・レッスン・Anki デッキを追加。ここにドラッグした行も加わります。",
         "removeFromLot": "ロットから外す",
         "kind": {
             "position": "局面",
             "match": "マッチ",
             "tournament": "トーナメント",
             "collection": "コレクション",
-            "lesson": "レッスン"
+            "lesson": "レッスン",
+            "deck": "Anki デッキ"
         },
         "undoCount": "コピーを元に戻す ({n})",
         "undoTitle": "最後のコピー（{name} へ）を取り消す；このセッションで取り消せるコピー {n} 件、新しい順"
@@ -3931,9 +3932,14 @@
         "openMatch": "マッチを開く",
         "openTournament": "トーナメントを開く",
         "openCollection": "コレクションを開く",
+        "openLesson": "レッスンを開く",
+        "openDeck": "デッキを開く",
         "copyPositionTo": "局面を {base} へコピー",
         "copyMatchTo": "マッチを {base} へコピー",
         "copyTournamentTo": "トーナメントを {base} へコピー",
+        "copyCollectionTo": "コレクションを {base} へコピー",
+        "copyLessonTo": "レッスンを {base} へコピー",
+        "copyDeckTo": "デッキを {base} へコピー",
         "addToLot": "ロットに追加",
         "addToCollection": "コレクション {name} に追加"
     },

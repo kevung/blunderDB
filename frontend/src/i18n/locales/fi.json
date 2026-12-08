@@ -3838,8 +3838,8 @@
         "running": "Kopioidaan tähän tietokantaan…",
         "failed": "Kopiointi epäonnistui: {error}",
         "cancelled": "Kopiointi peruttu: jo yhdistetty jää",
-        "done": "Kopioitu: {positions} uutta asemaa, {matches} uutta ottelua ({held} jo mukana), {tournaments} turnausta, {collections} kokoelmaa, {lessons} oppituntia",
-        "doneWithErrors": "Kopioitu: {positions} uutta asemaa, {matches} uutta ottelua ({held} jo mukana), {tournaments} turnausta, {collections} kokoelmaa, {lessons} oppituntia; {failed} osa(a) epäonnistui",
+        "done": "Kopioitu: {positions} uutta asemaa, {matches} uutta ottelua ({held} jo mukana), {tournaments} turnausta, {collections} kokoelmaa, {lessons} oppituntia, {decks} Anki-pakkaa",
+        "doneWithErrors": "Kopioitu: {positions} uutta asemaa, {matches} uutta ottelua ({held} jo mukana), {tournaments} turnausta, {collections} kokoelmaa, {lessons} oppituntia, {decks} Anki-pakkaa; {failed} osa(a) epäonnistui",
         "basketDraft": "Tallenna asema ensin: vain tallennettu asema kopioidaan tai menee erään",
         "basketIn": "Erässä ({n})",
         "basketOut": "Poistettu erästä ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "Vedä toisen tietokannan otsakkeeseen kopioidaksesi tämän oppitunnin sinne",
         "undone": "Kopio kumottu: sen lisäämä sisältö on poistunut kohteesta {name}.",
         "undoFailed": "Kopiointia ei voitu kumota: {error}",
-        "basketHint": "Erä on tyhjä: Vaihto+B lisää näytetyn aseman, pikavalikko (Lähetä) aseman, ottelun tai turnauksen; tähän vedetty rivi liittyy siihen.",
+        "basketHint": "Erä on tyhjä: Vaihto+B lisää näytetyn aseman, pikavalikko (Lähetä) aseman, ottelun, turnauksen, kokoelman, oppitunnin tai Anki-pakan; tähän vedetty rivi liittyy siihen.",
         "removeFromLot": "Poista erästä",
         "kind": {
             "position": "Asema",
             "match": "Ottelu",
             "tournament": "Turnaus",
             "collection": "Kokoelma",
-            "lesson": "Oppitunti"
+            "lesson": "Oppitunti",
+            "deck": "Anki-pakka"
         },
         "undoCount": "Kumoa kopio ({n})",
         "undoTitle": "Peru viimeisin kopio, kohteeseen {name}; {n} kumottavaa kopiota tässä istunnossa, uusin ensin"
@@ -3931,9 +3932,14 @@
         "openMatch": "Avaa ottelu",
         "openTournament": "Avaa turnaus",
         "openCollection": "Avaa kokoelma",
+        "openLesson": "Avaa oppitunti",
+        "openDeck": "Avaa pakka",
         "copyPositionTo": "Kopioi asema kohteeseen {base}",
         "copyMatchTo": "Kopioi ottelu kohteeseen {base}",
         "copyTournamentTo": "Kopioi turnaus kohteeseen {base}",
+        "copyCollectionTo": "Kopioi kokoelma kohteeseen {base}",
+        "copyLessonTo": "Kopioi oppitunti kohteeseen {base}",
+        "copyDeckTo": "Kopioi pakka kohteeseen {base}",
         "addToLot": "Lisää erään",
         "addToCollection": "Lisää kokoelmaan {name}"
     },

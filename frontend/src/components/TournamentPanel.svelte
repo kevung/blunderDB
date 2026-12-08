@@ -65,7 +65,8 @@
     import { t, tMsg } from '../i18n';
     import { get } from 'svelte/store';
     import { noteSelection, forgetSelection } from '../stores/exchangeObjectStore.js';
-    import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
+    import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary, activeGroupId } from '../stores/groupActivityStore.js';
+    import { libraryDragAttrs } from '../utils/libraryDrag.js';
 
     /** @typedef {import('../../wailsjs/go/models').domain.Tournament} Tournament */
     /** @typedef {import('../../wailsjs/go/models').domain.Match} Match */
@@ -260,6 +261,15 @@
     // The matches selected with Ctrl/Shift+click, and the dialogs of print and paper archive they open.
     let multi = $state(/** @type {Set<number>} */ (new Set()));
     let multiAnchor = /** @type {number | null} */ (null);
+    const tournamentMatchLabel = (/** @type {any} */ m) => `${m.player1_name ?? ''} – ${m.player2_name ?? ''}`;
+    /** The send group of a match of the tournament: a row of the multiple selection sends it all. */
+    const sendTournamentMatch = (/** @type {any} */ match) =>
+        sendContext(
+            'match',
+            match.id,
+            tournamentMatchLabel(match),
+            tournamentMatches.filter((/** @type {any} */ m) => multi.has(m.id)).map((/** @type {any} */ m) => ({ id: m.id, label: tournamentMatchLabel(m) }))
+        );
     let printMatchIds = $state(/** @type {number[] | null} */ (null));
     let archiveMatchIds = $state(/** @type {number[] | null} */ (null));
 
@@ -864,6 +874,8 @@
                     onSelect={(tournament) => (highlightedId = tournament.id)}
                     sortOptions={{ tristate: true }}
                     rowClass={(tournament) => (tournamentEdit.isEditing(tournament.id) ? 'editing-row' : '')}
+                    rowAttrs={(tournament) =>
+                        libraryDragAttrs(() => (tournamentEdit.isEditing(tournament.id) ? null : { group: $activeGroupId, kind: 'tournament', id: tournament.id, label: tournament.name }))}
                     onActivate={(tournament) => {
                         if (!tournamentEdit.isEditing(tournament.id)) selectTournament(tournament);
                     }}
@@ -1152,7 +1164,9 @@
                         menuFor(
                             'match',
                             {
+                                ...sendTournamentMatch(match),
                                 do: {
+                                    ...sendTournamentMatch(match).do,
                                     print: () => (printMatchIds = idsFor(tournamentMatches, (/** @type {any} */ m) => m.id, multi, match.id)),
                                     archive: () => (archiveMatchIds = idsFor(tournamentMatches, (/** @type {any} */ m) => m.id, multi, match.id))
                                 }

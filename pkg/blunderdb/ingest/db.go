@@ -260,9 +260,10 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 	if sum.Lessons, err = MergeLessons(ctx, tx, scope, srcLessons, srcCollections, targetOf); err != nil {
 		return sum, err
 	}
-	if sum.Decks, err = MergeDecks(ctx, tx, scope, srcDecks, srcCollections, maps); err != nil {
+	if sum.CreatedDecks, err = MergeDecks(ctx, tx, scope, srcDecks, srcCollections, maps); err != nil {
 		return sum, err
 	}
+	sum.Decks = len(sum.CreatedDecks)
 	if im.Filters && source.HasTable(ctx, "filter_library") {
 		if sum.Filters, sum.FiltersLeftInFile, err = MergeFilters(ctx, tx, scope, source); err != nil {
 			return sum, err

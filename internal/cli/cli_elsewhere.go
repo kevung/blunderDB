@@ -18,7 +18,7 @@ import (
 
 // runElsewhere is `blunderdb elsewhere`: one board looked up by its Zobrist
 // hash in other database files, judged with the thresholds and match equity
-// table of --db (ADR-0103), or one match, tournament, collection or lesson of
+// table of --db (ADR-0103), or one match, tournament, collection, lesson or deck of
 // --db looked up by the key a copy merges it on (storage.ElsewhereObject).
 // The daemon serves the same reads, across tenants, as
 // /v1/across.positionElsewhere and /v1/across.objectElsewhere.
@@ -34,11 +34,12 @@ func (cli *CLI) runElsewhere(args []string) error {
 	tournament := fs.Int64("tournament", 0, "Instead of a board: a tournament id of --db, found elsewhere by its name")
 	collection := fs.Int64("collection", 0, "Instead of a board: a collection id of --db, found elsewhere by its name")
 	lesson := fs.Int64("lesson", 0, "Instead of a board: a lesson id of --db, found elsewhere by its name")
+	deck := fs.Int64("deck", 0, "Instead of a board: an Anki deck id of --db, found elsewhere by its name")
 	neighbours := fs.Int("neighbours", storage.ElsewhereDefaultNeighbours, fmt.Sprintf("Nearest boards listed per database (0: none, at most %d)", storage.ElsewhereMaxNeighbours))
 	maxDistance := fs.Int("max-distance", 0, "Leave out neighbours more than this many plays away (0: two, the most served; beyond, refused)")
 	format := fs.String("format", "text", "Output format: text or json")
 	fs.Usage = func() {
-		fmt.Fprintln(cli.stdout(), "Usage: blunderdb elsewhere --db <file> --other <file> [--other <file>...] (--position <id> | --xgid <XGID> | --zobrist <hash> | --match <id> | --tournament <id> | --collection <id> | --lesson <id>) [options]")
+		fmt.Fprintln(cli.stdout(), "Usage: blunderdb elsewhere --db <file> --other <file> [--other <file>...] (--position <id> | --xgid <XGID> | --zobrist <hash> | --match <id> | --tournament <id> | --collection <id> | --lesson <id> | --deck <id>) [options]")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "What other databases know of one board: their analysis, their comments, the")
 		fmt.Fprintln(cli.stdout(), "matches where it was played and how, and their boards nearest to it. A play's")
@@ -49,11 +50,12 @@ func (cli *CLI) runElsewhere(args []string) error {
 		fmt.Fprintln(cli.stdout(), "is read as it stands. A file that cannot be read is reported and skipped; the")
 		fmt.Fprintln(cli.stdout(), "others answer, and the command fails only when none could be read.")
 		fmt.Fprintln(cli.stdout())
-		fmt.Fprintln(cli.stdout(), "With --match, --tournament, --collection or --lesson, it says instead whether")
-		fmt.Fprintln(cli.stdout(), "each other database holds that object of --db, under the key a copy merges")
-		fmt.Fprintln(cli.stdout(), "it on: a match by its fingerprint (the same match imported from another")
-		fmt.Fprintln(cli.stdout(), "format included), a tournament, a collection or a lesson by its name; and")
-		fmt.Fprintln(cli.stdout(), "what the one it holds contains (games, matches, positions, steps).")
+		fmt.Fprintln(cli.stdout(), "With --match, --tournament, --collection, --lesson or --deck, it says instead")
+		fmt.Fprintln(cli.stdout(), "whether each other database holds that object of --db, under the key a copy")
+		fmt.Fprintln(cli.stdout(), "merges it on: a match by its fingerprint (the same match imported from")
+		fmt.Fprintln(cli.stdout(), "another format included), a tournament, a collection, a lesson or an Anki")
+		fmt.Fprintln(cli.stdout(), "deck by its name; and what the one it holds contains (games, matches,")
+		fmt.Fprintln(cli.stdout(), "positions, steps, cards).")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Options:")
 		fs.PrintDefaults()
@@ -78,7 +80,7 @@ func (cli *CLI) runElsewhere(args []string) error {
 	objects := []struct {
 		kind string
 		id   int64
-	}{{storage.ObjectMatch, *match}, {storage.ObjectTournament, *tournament}, {storage.ObjectCollection, *collection}, {storage.ObjectLesson, *lesson}}
+	}{{storage.ObjectMatch, *match}, {storage.ObjectTournament, *tournament}, {storage.ObjectCollection, *collection}, {storage.ObjectLesson, *lesson}, {storage.ObjectDeck, *deck}}
 	var object struct {
 		kind string
 		id   int64
@@ -95,7 +97,7 @@ func (cli *CLI) runElsewhere(args []string) error {
 		}
 	}
 	if given != 1 {
-		return fmt.Errorf("name the board with exactly one of --position, --xgid or --zobrist, or the object with one of --match, --tournament, --collection or --lesson")
+		return fmt.Errorf("name the board with exactly one of --position, --xgid or --zobrist, or the object with one of --match, --tournament, --collection, --lesson or --deck")
 	}
 	if *neighbours < 0 || *neighbours > storage.ElsewhereMaxNeighbours {
 		return fmt.Errorf("--neighbours must be between 0 and %d", storage.ElsewhereMaxNeighbours)

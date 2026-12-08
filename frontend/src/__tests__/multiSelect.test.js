@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { modifierSelect, idsFor } from '../utils/multiSelect.js';
+import { modifierSelect, idsFor, selectedRows } from '../utils/multiSelect.js';
 
 const rows = [1, 2, 3, 4, 5].map((id) => ({ id }));
 /** @param {[{ id: number }[], (row: { id: number }) => number, Set<number>, number | null, { id: number }, { ctrlKey?: boolean, metaKey?: boolean, shiftKey?: boolean }, number?]} args */
@@ -33,5 +33,18 @@ describe('idsFor', () => {
         expect(idsFor(rows, key, new Set([4, 2]), 2)).toEqual([2, 4]);
         expect(idsFor(rows, key, new Set([4, 2]), 3)).toEqual([3]);
         expect(idsFor(rows, key, new Set([4]), 4)).toEqual([4]);
+    });
+});
+
+describe('selectedRows', () => {
+    const rows = [{ id: 10 }, { id: 11 }, { id: 12 }];
+    const as = (/** @type {{ id: number }} */ r) => r.id;
+    test('a row of the selection names every selected row the list holds, in order', () => {
+        expect(selectedRows(new Set([2, 0]), 0, rows, as)).toEqual([10, 12]);
+        expect(selectedRows(new Set([0, 1, 7]), 1, rows, as)).toEqual([10, 11]);
+    });
+    test('a row outside the selection, or a single selected row, names nothing', () => {
+        expect(selectedRows(new Set([0, 1]), 2, rows, as)).toEqual([]);
+        expect(selectedRows(new Set([1]), 1, rows, as)).toEqual([]);
     });
 });

@@ -358,3 +358,31 @@ func TestUndoPositionCopy_HistoryTakesBackInReverseOrder(t *testing.T) {
 		t.Fatal("a spent receipt was taken back twice")
 	}
 }
+
+// A deck sent to another group arrives with its positions and can be taken
+// back like a match: the receipt names the deck the copy created.
+func TestTransferToGroup_DeckCopyIsTakenBack(t *testing.T) {
+	a, _ := twoGroups(t)
+	if s, err := a.ImportFilesIn(1, []string{filepath.Join("..", "..", "testdata", "test.mat")}, "test"); err != nil || s.Succeeded != 1 {
+		t.Fatalf("import into A: %+v, %v", s, err)
+	}
+	src := libraryOf(t, a, 1)
+	did, err := src.CreateAnkiDeck("Ouvertures", "", "search", 0, "s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := src.SyncAnkiDeckWithPositions(did, everything(t, a, 1).PositionIDs[:2]); err != nil {
+		t.Fatal(err)
+	}
+	sum, err := a.TransferToGroup(2, []TransferBatch{{Group: 1, DeckIDs: []int64{did}}})
+	if err != nil || len(sum.Errors) != 0 || sum.Decks != 1 || sum.Positions != 2 || sum.Receipt == 0 {
+		t.Fatalf("deck A → B: %+v, %v", sum, err)
+	}
+	if err := a.UndoPositionCopy(sum.Receipt); err != nil {
+		t.Fatal(err)
+	}
+	decks, err := libraryOf(t, a, 2).GetAllAnkiDecks()
+	if err != nil || len(decks) != 0 || positionsOf(t, a, 2) != 0 {
+		t.Fatalf("B after the undo: %d decks, %d positions, %v", len(decks), positionsOf(t, a, 2), err)
+	}
+}

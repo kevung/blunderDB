@@ -436,7 +436,7 @@ func (s *Server) acrossRoutes() []route {
 			return resp, nil
 		})},
 		// Whether the other read tenants hold one match, tournament,
-		// collection or lesson of the writing tenant, under the key a copy
+		// collection, lesson or deck of the writing tenant, under the key a copy
 		// merges it on (storage.ElsewhereObject).
 		{http.MethodPost, "/v1/across.objectElsewhere", rpc(func(ctx context.Context, scope string, req acrossObjectReq) (acrossObjectResp, error) {
 			q, err := storage.ObjectKey(ctx, st(), scope, req.Kind, req.ID)

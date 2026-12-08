@@ -41,3 +41,24 @@ describe('the send group of a selected row', () => {
         expect(transfer.addToBasket.mock.calls.map((c) => c[0].id)).toEqual([9]);
     });
 });
+
+/** The positions selected in a collection go together, as the rows of a list do. */
+describe('the send group of a selected position', () => {
+    test('a position row of the selection copies the whole selection in one transfer', async () => {
+        vi.clearAllMocks();
+        activeGroupId.set(1);
+        const { positionContext } = await import('../services/positionActions.js');
+        const ctx = positionContext({
+            positionId: 7,
+            selection: [
+                { id: 4, label: '#4' },
+                { id: 7, label: '#7' }
+            ]
+        });
+        ctx.do.copyTo(2);
+        expect(transfer.transferToGroup).toHaveBeenCalledWith(2, [
+            { group: 1, kind: 'position', id: 4, label: '#4' },
+            { group: 1, kind: 'position', id: 7, label: '#7' }
+        ]);
+    }, 30000);
+});

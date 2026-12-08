@@ -23,7 +23,7 @@ import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { batchesOf, transferToGroup, toggleBasket, pourBasket, toggleGroupLock, dropTransferItem, addToBasket, undoPaneCopy } from '../services/transferService.js';
 
-const done = { receipt: 0, group: 2, positions: 1, matches: 1, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false };
+const done = { receipt: 0, group: 2, positions: 1, matches: 1, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, decks: 0, errors: [], cancelled: false };
 const lastMessage = () => vi.mocked(setStatusBarMessage).mock.calls.at(-1)?.[0];
 
 describe('transferService', () => {
@@ -69,8 +69,13 @@ describe('transferService', () => {
         expect(get(transferHistoryStore)).toEqual([]);
     });
 
-    it('a tournament goes into its own field of the batch', () => {
-        expect(batchesOf([{ group: 1, kind: 'tournament', id: 5, label: 'Open' }])).toEqual([{ group: 1, positionIDs: [], matchIDs: [], tournamentIDs: [5], collectionIDs: [], lessonIDs: [] }]);
+    it('a tournament and an Anki deck go into their own fields of the batch', () => {
+        expect(
+            batchesOf([
+                { group: 1, kind: 'tournament', id: 5, label: 'Open' },
+                { group: 1, kind: 'deck', id: 8, label: 'Primes' }
+            ])
+        ).toEqual([{ group: 1, positionIDs: [], matchIDs: [], tournamentIDs: [5], collectionIDs: [], lessonIDs: [], deckIDs: [8] }]);
     });
 
     it('offers nothing to take back when the pane held the position, and a locked pane refuses', async () => {
@@ -96,15 +101,15 @@ describe('transferService', () => {
                 { group: 2, kind: 'lesson', id: 4, label: '' }
             ])
         ).toEqual([
-            { group: 1, positionIDs: [7], matchIDs: [3], collectionIDs: [], lessonIDs: [], tournamentIDs: [] },
-            { group: 2, positionIDs: [], matchIDs: [], collectionIDs: [], lessonIDs: [4], tournamentIDs: [] }
+            { group: 1, positionIDs: [7], matchIDs: [3], collectionIDs: [], lessonIDs: [], tournamentIDs: [], deckIDs: [] },
+            { group: 2, positionIDs: [], matchIDs: [], collectionIDs: [], lessonIDs: [4], tournamentIDs: [], deckIDs: [] }
         ]);
     });
 
     it('copies a row dropped on another group, and badges that group off screen', async () => {
         dropTransferItem(2, { group: 1, kind: 'match', id: 3, label: 'A – B' });
         await vi.waitFor(() => expect(get(groupActivityStore).get(2)?.state).toBe('done'));
-        expect(TransferToGroup).toHaveBeenCalledWith(2, [{ group: 1, positionIDs: [], matchIDs: [3], collectionIDs: [], lessonIDs: [], tournamentIDs: [] }]);
+        expect(TransferToGroup).toHaveBeenCalledWith(2, [{ group: 1, positionIDs: [], matchIDs: [3], collectionIDs: [], lessonIDs: [], tournamentIDs: [], deckIDs: [] }]);
     });
 
     it('keeps the receipt of a match copy that created rows, to take it back', async () => {
@@ -150,7 +155,7 @@ describe('transferService', () => {
         addToBasket({ group: 1, kind: 'collection', id: 2, label: '' });
         expect(await pourBasket(2)).toBe(true);
         expect(TransferToGroup).toHaveBeenCalledTimes(1);
-        expect(TransferToGroup).toHaveBeenCalledWith(2, [{ group: 1, positionIDs: [7], matchIDs: [], collectionIDs: [2], lessonIDs: [], tournamentIDs: [] }]);
+        expect(TransferToGroup).toHaveBeenCalledWith(2, [{ group: 1, positionIDs: [7], matchIDs: [], collectionIDs: [2], lessonIDs: [], tournamentIDs: [], deckIDs: [] }]);
         expect(get(transferBasketStore)).toEqual([]);
     });
 

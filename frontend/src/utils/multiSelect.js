@@ -53,3 +53,20 @@ export function idsFor(rows, idOf, selection, id) {
     if (selection.size > 1 && selection.has(id)) return rows.map(idOf).filter((x) => selection.has(x));
     return [id];
 }
+
+/**
+ * The rows of a multiple selection a menu opened on row `index` acts on, read from `rows` (the
+ * list the indices point into): none when that row is outside the selection or the selection is
+ * a single row; an index `rows` does not hold is left out.
+ * @template T, R
+ * @param {Iterable<number>} indices
+ * @param {number} index
+ * @param {T[]} rows
+ * @param {(row: T) => R} as
+ * @returns {R[]}
+ */
+export function selectedRows(indices, index, rows, as) {
+    const picked = [...indices].sort((a, b) => a - b);
+    if (picked.length < 2 || !picked.includes(index)) return [];
+    return picked.filter((i) => rows[i] !== undefined).map((i) => as(rows[i]));
+}

@@ -42,16 +42,16 @@ func ReadSourceDecks(ctx context.Context, source storage.Stores, scope string) (
 // twice changes nothing and a deck the recipient studies keeps its cards and
 // their schedule; any other is created, its members remapped through
 // maps and its collection through the source collection's name. It
-// returns the number of decks created.
-func MergeDecks(ctx context.Context, tx storage.Stores, scope string, src []SourceDeck, srcCollections []SourceCollection, maps RowMaps) (int, error) {
+// returns the ids of the decks created.
+func MergeDecks(ctx context.Context, tx storage.Stores, scope string, src []SourceDeck, srcCollections []SourceCollection, maps RowMaps) ([]int64, error) {
 	targetOf := maps.Positions
 	if len(src) == 0 {
-		return 0, nil
+		return nil, nil
 	}
 	held := map[string]bool{}
 	for d, err := range tx.Anki().ListDecks(ctx, scope) {
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 		held[d.Name] = true
 	}
@@ -62,11 +62,11 @@ func MergeDecks(ctx context.Context, tx storage.Stores, scope string, src []Sour
 	targetColl := map[string]int64{}
 	for c, err := range tx.Collections().List(ctx, scope) {
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 		targetColl[c.Name] = c.ID
 	}
-	created := 0
+	var created []int64
 	for _, sd := range src {
 		if err := ctx.Err(); err != nil {
 			return created, err
@@ -111,7 +111,7 @@ func MergeDecks(ctx context.Context, tx storage.Stores, scope string, src []Sour
 		if err := tx.Anki().UpdateDeckParams(ctx, scope, id, d.Settings()); err != nil {
 			return created, fmt.Errorf("ingest: deck %q parameters: %w", d.Name, err)
 		}
-		created++
+		created = append(created, id)
 	}
 	return created, nil
 }

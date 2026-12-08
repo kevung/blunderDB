@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:18+0100\n"
+"POT-Creation-Date: 2026-12-08 01:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -675,25 +675,33 @@ msgstr ""
 
 #: ../../source/manuel_bibliotheque.rst:287
 msgid ""
-"**Envoyer** : *Copier la position vers …*, *Copier le match vers …* ou "
-"*Copier le tournoi vers …*, une entrée par autre base ouverte, la même "
-"copie que le panneau Autres bases, que *Annuler* reprend ; *Ajouter au "
-"lot* ; pour une position, *Ajouter à la collection …*, une entrée par "
-"collection de la base (voir :ref:`vue_ailleurs`). Ouvert sur un match de "
-"la sélection multiple du panneau Matchs (*Ctrl+clic*, *Maj+clic*), le "
-"groupe envoie toute la sélection : une seule copie vers la base choisie, "
-"ou tous ses matchs au lot."
+"**Envoyer** : *Copier la position vers …*, *Copier le match vers …*, "
+"*Copier le tournoi vers …*, *Copier la collection vers …*, *Copier la "
+"leçon vers …* ou *Copier le paquet vers …*, une entrée par autre base "
+"ouverte, la même copie que le panneau Autres bases, que *Annuler* reprend"
+" (sauf celle d'une leçon) ; *Ajouter au lot* ; pour une position, "
+"*Ajouter à la collection …*, une entrée par collection de la base (voir "
+":ref:`vue_ailleurs`). Ouvert sur une ligne d'une sélection multiple "
+"(*Ctrl+clic*, *Maj+clic*) — matchs du panneau Matchs ou d'un tournoi, "
+"positions d'une collection —, le groupe envoie toute la sélection : une "
+"seule copie vers la base choisie, ou toutes ses lignes au lot. La leçon a"
+" ce menu sur son nom, dans la barre de lecture et dans la liste de "
+"l'éditeur de leçons ; le paquet Anki, sur sa ligne du panneau Anki."
 msgstr ""
-"**Enviar**: *Copiar la posición a …*, *Copiar la partida a …* o *Copiar "
-"el torneo a …*, una entrada por cada otra base abierta, la misma copia "
-"que el panel Otras bases, que *Deshacer* retoma; *Añadir al lote*; para "
-"una posición, *Añadir a la colección …*, una entrada por colección de la "
-"base (véase :ref:`vue_ailleurs`). Abierto sobre un match de la selección "
-"múltiple del panel Matches (*Ctrl+clic*, *Mayús+clic*), el grupo envía "
-"toda la selección: una sola copia hacia la base elegida, o todos sus "
-"matches al lote."
+"**Enviar**: *Copiar la posición a …*, *Copiar la partida a …*, *Copiar el"
+" torneo a …*, *Copiar la colección a …*, *Copiar la lección a …* o "
+"*Copiar el mazo a …*, una entrada por cada otra base abierta, la misma "
+"copia que el panel Otras bases, que *Deshacer* retoma (salvo la de una "
+"lección); *Añadir al lote*; para una posición, *Añadir a la colección …*,"
+" una entrada por colección de la base (véase :ref:`vue_ailleurs`). "
+"Abierto sobre una fila de una selección múltiple (*Ctrl+clic*, "
+"*Mayús+clic*) — matches del panel Matches o de un torneo, posiciones de "
+"una colección —, el grupo envía toda la selección: una sola copia hacia "
+"la base elegida, o todas sus filas al lote. La lección tiene este menú en"
+" su nombre, en la barra de lectura y en la lista del editor de lecciones;"
+" el mazo Anki, en su fila del panel Anki."
 
-#: ../../source/manuel_bibliotheque.rst:296
+#: ../../source/manuel_bibliotheque.rst:300
 msgid ""
 "Seules les actions qui s'appliquent sont proposées : un brouillon ne "
 "s'annote pas et ne va pas à la corbeille, le plateau de recherche ne "
@@ -711,11 +719,11 @@ msgstr ""
 "*DERECHA* abre el submenú sobre su primera acción, *IZQUIERDA* vuelve, "
 "*ESC* cierra el submenú y luego el menú."
 
-#: ../../source/manuel_bibliotheque.rst:307
+#: ../../source/manuel_bibliotheque.rst:311
 msgid "La corbeille"
 msgstr "La papelera"
 
-#: ../../source/manuel_bibliotheque.rst:309
+#: ../../source/manuel_bibliotheque.rst:313
 msgid ""
 "Supprimer une position, une collection, un commentaire, une carte Anki ou"
 " un match passe par une **corbeille** : la suppression a bien lieu, mais "
@@ -729,7 +737,7 @@ msgstr ""
 "``trash`` abre la ventana que los lista, cada uno con *Restaurar* y "
 "*Eliminar*, y un botón *Vaciar la papelera*."
 
-#: ../../source/manuel_bibliotheque.rst:315
+#: ../../source/manuel_bibliotheque.rst:319
 msgid ""
 "Une position restaurée revient avec **son analyse et ses commentaires** —"
 " la rendre nue serait une restauration de nom seulement —, sa marque « "
@@ -752,7 +760,7 @@ msgstr ""
 "vuelve con su lista; las posiciones que contenía nunca se habían "
 "eliminado — una colección es una vista sobre ellas."
 
-#: ../../source/manuel_bibliotheque.rst:325
+#: ../../source/manuel_bibliotheque.rst:329
 msgid ""
 "Un match supprimé emporte ses parties, ses coups, leurs analyses et les "
 "positions que plus rien d'autre ne retient, avec les notes venues du "
@@ -785,7 +793,7 @@ msgstr ""
 "si entretanto se ha importado un match con la misma huella de archivo; un"
 " match sin huella, introducido o jugado en blunderDB, no se compara así."
 
-#: ../../source/manuel_bibliotheque.rst:341
+#: ../../source/manuel_bibliotheque.rst:345
 msgid ""
 "Ce qui a plus de trente jours est supprimé par la commande ``vacuum``, "
 "jamais à l'ouverture d'une base : ne pas faire de ``vacuum``, c'est tout "
@@ -794,16 +802,16 @@ msgstr ""
 "Lo que tiene más de treinta días lo elimina el comando ``vacuum``, nunca "
 "la apertura de una base: no hacer ``vacuum`` es conservarlo todo."
 
-#: ../../source/manuel_bibliotheque.rst:344
+#: ../../source/manuel_bibliotheque.rst:348
 msgid "La corbeille ne voyage pas : un export ne l'emporte pas."
 msgstr "La papelera no viaja: una exportación no la lleva consigo."
 
-#: ../../source/manuel_bibliotheque.rst:349
-#: ../../source/manuel_bibliotheque.rst:357
+#: ../../source/manuel_bibliotheque.rst:353
+#: ../../source/manuel_bibliotheque.rst:361
 msgid "Panneau Recherche"
 msgstr "Panel de Búsqueda"
 
-#: ../../source/manuel_bibliotheque.rst:351
+#: ../../source/manuel_bibliotheque.rst:355
 msgid ""
 "Le panneau **Recherche** (*CTRL-F* ou *TAB*) permet de filtrer les "
 "positions selon des critères combinables librement : structure de pions, "
@@ -819,7 +827,7 @@ msgstr ""
 "lo que permite definir una estructura de fichas que buscar directamente "
 "en el tablero."
 
-#: ../../source/manuel_bibliotheque.rst:361
+#: ../../source/manuel_bibliotheque.rst:365
 msgid ""
 "Le panneau Recherche : filtres numériques, structure de pions au plateau,"
 " onglets *Au moins* / *Sauf*."
@@ -827,7 +835,7 @@ msgstr ""
 "El panel Búsqueda: filtros numéricos, estructura de fichas en el tablero,"
 " pestañas *Al menos* / *Excepto*."
 
-#: ../../source/manuel_bibliotheque.rst:364
+#: ../../source/manuel_bibliotheque.rst:368
 msgid ""
 "Les filtres se règlent dans le sous-onglet **Critères**. Quand une "
 "recherche ne trouve rien, le panneau l'affiche (« Aucune position ne "
@@ -839,7 +847,7 @@ msgstr ""
 "coincide») con un botón **Borrar filtros**, en lugar de limitarse a la "
 "barra de estado."
 
-#: ../../source/manuel_bibliotheque.rst:368
+#: ../../source/manuel_bibliotheque.rst:372
 msgid ""
 "Pour chercher parmi les positions affichées, utiliser la commande ``ss`` "
 "suivie de filtres (ex: ``ss nc``, ``ss E>40``). ``ss`` cherche dans la "
@@ -863,7 +871,7 @@ msgstr ""
 " y en un partido, ``s`` se rechaza: buscaría en toda la biblioteca y "
 "reemplazaría la lista mostrada."
 
-#: ../../source/manuel_bibliotheque.rst:379
+#: ../../source/manuel_bibliotheque.rst:383
 msgid ""
 "Les résultats d'une recherche ``ss`` lancée depuis une collection ou un "
 "match se quittent avec *Esc*, en un seul appui dès que ni un champ ni le "
@@ -884,7 +892,7 @@ msgstr ""
 "busca en toda la biblioteca, y *Esc* ya no devuelve a la lista que se "
 "dejó."
 
-#: ../../source/manuel_bibliotheque.rst:388
+#: ../../source/manuel_bibliotheque.rst:392
 msgid ""
 "Une recherche sur une grande base se montre avant d'être comptée : la "
 "première page de résultats s'affiche aussitôt, et la barre d'état indique"
@@ -904,7 +912,7 @@ msgstr ""
 "primera página ya estaba mostrada, queda sola, y la barra de estado lo "
 "indica."
 
-#: ../../source/manuel_bibliotheque.rst:396
+#: ../../source/manuel_bibliotheque.rst:400
 msgid ""
 "Le panneau propose un contrôle explicite du **type de décision** "
 "recherché : *Indifférent* (aucun filtre), *Pions* (décisions de coup) ou "
@@ -926,7 +934,7 @@ msgstr ""
 " En modo *Aceptar / Pasar*, el cubo se muestra en el centro del tablero "
 "con el valor ofrecido; ese valor sigue siendo editable."
 
-#: ../../source/manuel_bibliotheque.rst:405
+#: ../../source/manuel_bibliotheque.rst:409
 msgid ""
 "La **phase de partie** — ouverture, milieu de partie, course, sortie des "
 "pions — est une étiquette calculée par blunderDB à partir du plateau "
@@ -949,7 +957,7 @@ msgstr ""
 "bandos haya movido más de cuatro fichas de sus puntos de partida, no se "
 "haya retirado ninguna y ninguna esté en la barra."
 
-#: ../../source/manuel_bibliotheque.rst:415
+#: ../../source/manuel_bibliotheque.rst:419
 msgid ""
 "L'étiquette est recalculée par la commande ``blunderdb repair``. Sur une "
 "base ouverte pour la première fois avec cette version, le calcul est fait"
@@ -962,7 +970,7 @@ msgstr ""
 "abrirla. Una base cuyas fases nunca se han calculado no devuelve nada "
 "para ``ph:`` — nada, en lugar de una respuesta falsa."
 
-#: ../../source/manuel_bibliotheque.rst:420
+#: ../../source/manuel_bibliotheque.rst:424
 msgid ""
 "Le jeton ``like`` **classe** au lieu de restreindre : il retient les "
 "positions qu'un petit nombre de jets sépare d'une position cible — "
@@ -978,7 +986,7 @@ msgstr ""
 "conjunto así clasificado, de modo que ``s like42 E>80`` se lee «las "
 "posiciones a dos tiradas como máximo de la 42 donde fallé»."
 
-#: ../../source/manuel_bibliotheque.rst:427
+#: ../../source/manuel_bibliotheque.rst:431
 msgid ""
 "La distance de deux positions est le plus petit nombre de jets légaux "
 "successifs qui mènent de la structure de pions de l'une à celle de "
@@ -1006,7 +1014,7 @@ msgstr ""
 "partida del objetivo: la posición que la sigue en su partida está a una "
 "tirada."
 
-#: ../../source/manuel_bibliotheque.rst:439
+#: ../../source/manuel_bibliotheque.rst:443
 msgid ""
 "Sans plafond écrit, ``like`` va jusqu'à deux jets ; ``like<1`` s'arrête à"
 " un. Au-delà de deux jets, la recherche est refusée et le dit : la "
@@ -1022,7 +1030,7 @@ msgstr ""
 "posiciones más lejanas: devuelve una lista vacía en lugar de diez "
 "posiciones sin relación."
 
-#: ../../source/manuel_bibliotheque.rst:445
+#: ../../source/manuel_bibliotheque.rst:449
 msgid ""
 "En mode **édition**, ``s like`` prend pour cible le plateau **dessiné**, "
 "sous la même relation. Le plateau est lu comme une position et non comme "
@@ -1032,7 +1040,7 @@ msgstr ""
 "**dibujado**, bajo la misma relación. El tablero se lee como una posición"
 " y no como un patrón: un punto dejado vacío cuenta como fichas retiradas."
 
-#: ../../source/manuel_bibliotheque.rst:449
+#: ../../source/manuel_bibliotheque.rst:453
 msgid ""
 "Chaque voisine porte sa distance en jets sous les tableaux d'analyse, "
 "avec la position dont elle est proche. Le classement se lance aussi sans "
@@ -1044,7 +1052,7 @@ msgstr ""
 "también sin pasar por la línea de comandos: *CTRL-MAYÚS-L*, o la entrada "
 "**Posiciones vecinas** del menú contextual del tablero."
 
-#: ../../source/manuel_bibliotheque.rst:454
+#: ../../source/manuel_bibliotheque.rst:458
 msgid ""
 "Le jeton ``n`` compte les **rencontres** : ``n>3`` retient les positions "
 "rencontrées au moins trois fois dans la base, tous matchs et tous joueurs"
@@ -1070,7 +1078,7 @@ msgstr ""
 "las partidas que disputó; ``op\"Bob\"`` restringe igualmente el recuento "
 "a las partidas contra Bob."
 
-#: ../../source/manuel_bibliotheque.rst:466
+#: ../../source/manuel_bibliotheque.rst:470
 msgid ""
 "Le **plan de jeu** est une seconde étiquette dérivée, à côté de la phase,"
 " et elle répond à la question qu'un paquet de filtres sauvegardés ne sait"
@@ -1084,7 +1092,7 @@ msgstr ""
 "repetible (``gt:holding gt:mutualholding``), desde el punto de vista del "
 "**jugador que mueve** — el plan en el que se tomaba la decisión."
 
-#: ../../source/manuel_bibliotheque.rst:472
+#: ../../source/manuel_bibliotheque.rst:476
 msgid ""
 "Les sept plans reconnus, dans l'ordre où les règles les épuisent, du plus"
 " spécifique au plus général :"
@@ -1092,7 +1100,7 @@ msgstr ""
 "Los siete planes reconocidos, en el orden en que las reglas los agotan, "
 "del más específico al más general:"
 
-#: ../../source/manuel_bibliotheque.rst:475
+#: ../../source/manuel_bibliotheque.rst:479
 msgid ""
 "``race`` — les pions les plus arriérés des deux camps se sont croisés : "
 "aucun contact n'est plus possible. Frontière de GNU Backgammon."
@@ -1100,7 +1108,7 @@ msgstr ""
 "``race`` — las fichas más atrasadas de ambos bandos se han cruzado: ya no"
 " es posible ningún contacto. Frontera de GNU Backgammon."
 
-#: ../../source/manuel_bibliotheque.rst:477
+#: ../../source/manuel_bibliotheque.rst:481
 msgid ""
 "``bearin`` — rentrée ou sortie face à une ancre : le pion le plus reculé "
 "du joueur au trait est dans son jan, et l'adversaire y tient encore une "
@@ -1110,7 +1118,7 @@ msgstr ""
 "del jugador que mueve está en su casa, y el adversario mantiene aún allí "
 "un ancla."
 
-#: ../../source/manuel_bibliotheque.rst:479
+#: ../../source/manuel_bibliotheque.rst:483
 msgid ""
 "``crunch`` — le joueur au trait a au plus six pions hors de ses points 1 "
 "et 2, les pions sortis comptant comme hors de ces points. Règle de GNU "
@@ -1120,21 +1128,21 @@ msgstr ""
 "sus puntos 1 y 2, contando las fichas retiradas como fuera de esos "
 "puntos. Regla de GNU Backgammon, umbral de su autor."
 
-#: ../../source/manuel_bibliotheque.rst:482
+#: ../../source/manuel_bibliotheque.rst:486
 msgid "``backgame`` — deux ancres ou plus dans le jan adverse."
 msgstr "``backgame`` — dos o más anclas en la casa del adversario."
 
-#: ../../source/manuel_bibliotheque.rst:483
+#: ../../source/manuel_bibliotheque.rst:487
 msgid "``mutualholding`` — les deux camps tiennent une ancre haute."
 msgstr "``mutualholding`` — ambos bandos mantienen un ancla alta."
 
-#: ../../source/manuel_bibliotheque.rst:484
+#: ../../source/manuel_bibliotheque.rst:488
 msgid "``holding`` — le joueur au trait tient une ancre haute, l'adversaire non."
 msgstr ""
 "``holding`` — el jugador que mueve mantiene un ancla alta, el adversario "
 "no."
 
-#: ../../source/manuel_bibliotheque.rst:485
+#: ../../source/manuel_bibliotheque.rst:489
 msgid ""
 "``contact`` — contact, et aucun des plans ci-dessus. L'ouverture atterrit"
 " ici."
@@ -1142,7 +1150,7 @@ msgstr ""
 "``contact`` — contacto, y ninguno de los planes anteriores. La apertura "
 "acaba aquí."
 
-#: ../../source/manuel_bibliotheque.rst:487
+#: ../../source/manuel_bibliotheque.rst:491
 #, no-python-format
 msgid ""
 "Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les "
@@ -1163,7 +1171,7 @@ msgstr ""
 " de ellas; las reglas están versionadas: cámbielas, ejecute ``blunderdb "
 "repair``, y toda la base se reetiqueta."
 
-#: ../../source/manuel_bibliotheque.rst:496
+#: ../../source/manuel_bibliotheque.rst:500
 msgid ""
 "Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, "
 "pour que les filtres enregistrés se lisent toujours, mais ces plans ne "
@@ -1181,7 +1189,7 @@ msgstr ""
 "en la línea de comandos, al arrancar el servidor; las posiciones que "
 "nombraban pasan entonces a ``holding`` o a ``contact``."
 
-#: ../../source/manuel_bibliotheque.rst:504
+#: ../../source/manuel_bibliotheque.rst:508
 msgid ""
 "Une seule étiquette est conservée par position, celle du joueur au trait."
 " Une étiquette dérivée n'est jamais modifiable, jamais exportée comme une"
@@ -1193,7 +1201,7 @@ msgstr ""
 " base cuyos planes nunca se han calculado no devuelve nada para ``gt:`` —"
 " igual que para ``ph:``."
 
-#: ../../source/manuel_bibliotheque.rst:509
+#: ../../source/manuel_bibliotheque.rst:513
 msgid ""
 "Le filtre **Marquée** retient les positions que vous avez marquées "
 "(*flag*) dans le logiciel d'origine du match. Seul eXtreme Gammon produit"
@@ -1211,7 +1219,7 @@ msgstr ""
 "divide en dos lo que el archivo de origen registra como una sola "
 "decisión."
 
-#: ../../source/manuel_bibliotheque.rst:516
+#: ../../source/manuel_bibliotheque.rst:520
 msgid ""
 "Le marquage n'est pas rétroactif : les matchs déjà présents dans la base "
 "ne portent pas cette information, puisqu'elle n'existe que dans les "
@@ -1229,7 +1237,7 @@ msgstr ""
 " ponerse ni quitarse desde blunderDB: para una lista de trabajo temporal,"
 " utilice más bien una colección."
 
-#: ../../source/manuel_bibliotheque.rst:524
+#: ../../source/manuel_bibliotheque.rst:528
 msgid ""
 "Le filtre **Commentaire** interroge les commentaires attachés aux "
 "positions selon trois modes exclusifs. *contient le texte* recherche un "
@@ -1249,7 +1257,7 @@ msgstr ""
 "no anotadas — útil, combinado con un filtro de error o de fecha, para "
 "elaborar la lista de lo que queda por comentar."
 
-#: ../../source/manuel_bibliotheque.rst:532
+#: ../../source/manuel_bibliotheque.rst:536
 msgid ""
 "Les commentaires importés depuis un fichier de match (XG, GNUbg) comptent"
 " comme des commentaires. Pour ne retenir que les vôtres, ajoutez le jeton"
@@ -1266,7 +1274,7 @@ msgstr ""
 "comentarios asociados a una *partida* o a un *torneo* no se ven "
 "afectados: anotan la partida o el torneo, no sus posiciones."
 
-#: ../../source/manuel_bibliotheque.rst:539
+#: ../../source/manuel_bibliotheque.rst:543
 msgid ""
 "Le filtre **Matchs & Tournois** s'appuie sur un sélecteur commun (fenêtre"
 " modale) plutôt que sur la saisie d'identifiants numériques : deux listes"
@@ -1288,7 +1296,7 @@ msgstr ""
 "de partidas, dejando patente que un torneo equivale al conjunto de sus "
 "partidas."
 
-#: ../../source/manuel_bibliotheque.rst:548
+#: ../../source/manuel_bibliotheque.rst:552
 msgid ""
 "La bande du panneau de recherche porte un sélecteur *Critères* (les "
 "filtres) | *Historique* | *Enregistrés* — avec un quatrième segment, "
@@ -1316,7 +1324,7 @@ msgstr ""
 "búsqueda correspondiente (véase :ref:`annexe_filtres`). El comando "
 "``history`` (alias ``hi``) abre el panel de búsqueda."
 
-#: ../../source/manuel_bibliotheque.rst:561
+#: ../../source/manuel_bibliotheque.rst:565
 msgid ""
 "L'étoile d'un filtre de la bibliothèque l'**épingle**. Les filtres "
 "épinglés s'affichent en pastilles en haut du panneau, quel que soit "
@@ -1338,7 +1346,7 @@ msgstr ""
 "base: sigue al filtro renombrado, desaparece con el filtro eliminado y no"
 " viaja con la exportación de la biblioteca."
 
-#: ../../source/manuel_bibliotheque.rst:570
+#: ../../source/manuel_bibliotheque.rst:574
 msgid ""
 "Une recherche relancée garde son classement : ``s like42`` classe contre "
 "la position 42, et ``s like`` contre le plateau enregistré avec la "
@@ -1352,7 +1360,7 @@ msgstr ""
 "no guardó tablero no se relanza contra el de la pantalla, y la barra de "
 "estado lo indica."
 
-#: ../../source/manuel_bibliotheque.rst:576
+#: ../../source/manuel_bibliotheque.rst:580
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste des "
 "filtres disponibles."
@@ -1360,11 +1368,11 @@ msgstr ""
 "Consulte la :ref:`lista de comandos <cmd_mode>` para ver la lista de "
 "filtros disponibles."
 
-#: ../../source/manuel_bibliotheque.rst:582
+#: ../../source/manuel_bibliotheque.rst:586
 msgid "Imprimer une liste de positions"
 msgstr "Imprimir una lista de posiciones"
 
-#: ../../source/manuel_bibliotheque.rst:584
+#: ../../source/manuel_bibliotheque.rst:588
 msgid ""
 "Pour étudier loin de l'ordinateur, sur un vrai plateau, une liste de "
 "positions s'imprime à une ligne par position, sans diagramme. **Imprimer "
@@ -1392,7 +1400,7 @@ msgstr ""
 "por encima, el cuadro lo indica y no imprime nada; filtre la lista para "
 "reducirla."
 
-#: ../../source/manuel_bibliotheque.rst:596
+#: ../../source/manuel_bibliotheque.rst:600
 msgid ""
 "Chaque ligne donne le numéro, l'ArkID dans une police à chasse fixe, puis"
 " les pips du joueur au trait et de son adversaire, pour vérifier la "
@@ -1428,11 +1436,11 @@ msgstr ""
 "que **Cancelar** detiene. En línea de comandos, ``sheet`` escribe el "
 "mismo PDF o la página HTML. Las opciones del cuadro:"
 
-#: ../../source/manuel_bibliotheque.rst:612
+#: ../../source/manuel_bibliotheque.rst:616
 msgid "**Analyse** (cochée) : l'analyse de chaque position, sur sa ligne."
 msgstr "**Análisis** (marcada): el análisis de cada posición, en su línea."
 
-#: ../../source/manuel_bibliotheque.rst:613
+#: ../../source/manuel_bibliotheque.rst:617
 msgid ""
 "**Réponses au verso** (décochée) : chaque page de positions est suivie "
 "d'une page d'analyses sous les mêmes numéros ; imprimée en recto verso, "
@@ -1442,7 +1450,7 @@ msgstr ""
 "seguida de una página de análisis bajo los mismos números; impresa a "
 "doble cara, la hoja se convierte en un cuestionario."
 
-#: ../../source/manuel_bibliotheque.rst:616
+#: ../../source/manuel_bibliotheque.rst:620
 msgid ""
 "**Commentaires** (cochée) : les commentaires des positions, en entier, "
 "sous leur ligne, au verso avec les réponses. Un commentaire plus long "
@@ -1452,7 +1460,7 @@ msgstr ""
 "bajo su línea, al dorso con las respuestas. Un comentario más largo que "
 "una página continúa en la siguiente."
 
-#: ../../source/manuel_bibliotheque.rst:619
+#: ../../source/manuel_bibliotheque.rst:623
 msgid ""
 "**ArkID développé** (décochée) : la forme développée plutôt que la "
 "compacte."
@@ -1460,7 +1468,7 @@ msgstr ""
 "**ArkID desarrollado** (desmarcada): la forma desarrollada en lugar de la"
 " compacta."
 
-#: ../../source/manuel_bibliotheque.rst:620
+#: ../../source/manuel_bibliotheque.rst:624
 msgid ""
 "**Code de réimport** (décochée) : des codes QR qui portent les positions,"
 " un bloc toutes les 145 positions, imprimé sur la page de la première "
@@ -1482,7 +1490,7 @@ msgstr ""
 "análisis ni comentarios; cada una se guarda como una posición aportada "
 "sola, y una posición que ya está en la base no se duplica."
 
-#: ../../source/manuel_bibliotheque.rst:630
+#: ../../source/manuel_bibliotheque.rst:634
 msgid ""
 "L'impression n'écrit rien dans la base. En ligne de commande : ``sheet`` "
 "(:doc:`cli_import_export`)."
@@ -1490,12 +1498,12 @@ msgstr ""
 "La impresión no escribe nada en la base de datos. En línea de comandos: "
 "``sheet`` (:doc:`cli_import_export`)."
 
-#: ../../source/manuel_bibliotheque.rst:636
-#: ../../source/manuel_bibliotheque.rst:638
+#: ../../source/manuel_bibliotheque.rst:640
+#: ../../source/manuel_bibliotheque.rst:642
 msgid "Panneau Collections"
 msgstr "Panel de Colecciones"
 
-#: ../../source/manuel_bibliotheque.rst:642
+#: ../../source/manuel_bibliotheque.rst:646
 msgid ""
 "Le panneau Collections : nom, nombre de positions, description, dernière "
 "modification."
@@ -1503,7 +1511,7 @@ msgstr ""
 "El panel Colecciones: nombre, número de posiciones, descripción, última "
 "modificación."
 
-#: ../../source/manuel_bibliotheque.rst:645
+#: ../../source/manuel_bibliotheque.rst:649
 msgid ""
 "Dans les panneaux Collections, Tournois, Anki et Transcription, le bouton"
 " **+** de l'en-tête, suivi du nom de ce qu'il crée (**+ Nouvelle "
@@ -1521,7 +1529,7 @@ msgstr ""
 "Torneos. En la lista de partidos, el icono ⌨ abre la transcripción del "
 "partido y el icono ✎ corrige sus metadatos."
 
-#: ../../source/manuel_bibliotheque.rst:653
+#: ../../source/manuel_bibliotheque.rst:657
 msgid ""
 "Le panneau **Collections** (*CTRL-B*) permet de gérer des collections de "
 "positions. Les collections peuvent être créées, renommées et supprimées. "
@@ -1545,7 +1553,7 @@ msgstr ""
 "arrastrando y soltando. Pulse *CTRL-B* o ejecute el comando "
 "``collection`` para mostrar u ocultar el panel."
 
-#: ../../source/manuel_bibliotheque.rst:664
+#: ../../source/manuel_bibliotheque.rst:668
 msgid ""
 "En tête d'une collection ouverte, le nombre de positions est un lien qui "
 "les remet dans le parcours, depuis la première ; la case **dans cette "
@@ -1557,7 +1565,7 @@ msgstr ""
 "casilla **en esta colección** añade o quita la posición mostrada. Una "
 "lista vacía propone **+ Nueva colección**."
 
-#: ../../source/manuel_bibliotheque.rst:669
+#: ../../source/manuel_bibliotheque.rst:673
 msgid ""
 "La **Pile** est la collection du geste « à revoir plus tard » : un "
 "double-clic hors du plateau, la touche *b* ou le bouton marque-page de la"
@@ -1589,7 +1597,7 @@ msgstr ""
 "instante, como una posición aportada sola, y luego se pone en la Pila. La"
 " línea de comandos hace el mismo gesto con ``collection pile``."
 
-#: ../../source/manuel_bibliotheque.rst:682
+#: ../../source/manuel_bibliotheque.rst:686
 msgid ""
 "Une collection peut être **vivante** : sa composition n'est plus une "
 "liste faite à la main mais le résultat d'une **recherche**, réévalué "
@@ -1606,7 +1614,7 @@ msgstr ""
 "devuelve su lista. Nada se destruye al hacerla viva: las posiciones que "
 "contenía siguen ahí al volver atrás."
 
-#: ../../source/manuel_bibliotheque.rst:689
+#: ../../source/manuel_bibliotheque.rst:693
 msgid ""
 "Deux critères de provenance se prêtent à une collection qui se range "
 "seule : ``s i`` garde les positions apportées une à une (à la main ou par"
@@ -1620,7 +1628,7 @@ msgstr ""
 "el programa de origen había marcado al importar. Ambos se combinan con "
 "cualquier otro criterio."
 
-#: ../../source/manuel_bibliotheque.rst:695
+#: ../../source/manuel_bibliotheque.rst:699
 msgid ""
 "Le bouton ❄, visible sur une collection vivante, la **fige** : les "
 "positions que la recherche sélectionne à cet instant deviennent la "
@@ -1633,7 +1641,7 @@ msgstr ""
 "una colección ordinaria, en el orden de la búsqueda, y la consulta se "
 "borra. Las posiciones que contenía antes de ser viva se sustituyen."
 
-#: ../../source/manuel_bibliotheque.rst:700
+#: ../../source/manuel_bibliotheque.rst:704
 msgid ""
 "Une collection vivante dont la requête porte un jeton que cette version "
 "ne connaît plus **refuse de s'ouvrir** en le disant, plutôt que de "
@@ -1645,7 +1653,7 @@ msgstr ""
 " Es el único fallo que un filtro guardado no debe tener: ensancharse en "
 "silencio."
 
-#: ../../source/manuel_bibliotheque.rst:705
+#: ../../source/manuel_bibliotheque.rst:709
 msgid ""
 "Une collection vivante ne peut pas porter ``like`` : une collection est "
 "un ensemble, et ce jeton classe. Elle refuse la requête qui le porte, en "
@@ -1659,7 +1667,7 @@ msgstr ""
 "(``like42*``) que una búsqueda guardada antigua aún lleva se rechaza al "
 "reproducirla, desde el historial o desde la biblioteca de filtros."
 
-#: ../../source/manuel_bibliotheque.rst:711
+#: ../../source/manuel_bibliotheque.rst:715
 msgid ""
 "Une collection vivante **reste vivante dans un export** de la base : sa "
 "requête voyage avec elle et se réévalue, chez le destinataire, sur les "
@@ -1681,7 +1689,7 @@ msgstr ""
 "**congelada**, con las posiciones que la consulta selecciona en el "
 "momento de la exportación."
 
-#: ../../source/manuel_bibliotheque.rst:720
+#: ../../source/manuel_bibliotheque.rst:724
 msgid ""
 "Une collection vivante dont la base refuse la requête (``like``, une "
 "forme étoilée) part **figée et vide**, dans un export comme dans un "
@@ -1692,7 +1700,7 @@ msgstr ""
 " asterisco) se exporta o se transfiere a otra base **congelada y vacía**:"
 " viva, allí solo volvería a ser rechazada."
 
-#: ../../source/manuel_bibliotheque.rst:724
+#: ../../source/manuel_bibliotheque.rst:728
 msgid ""
 "Un paquet de répétition espacée fondé sur une collection vivante rejoue "
 "sa requête à chaque ouverture de séance : les positions que la recherche "
@@ -1710,7 +1718,7 @@ msgstr ""
 " primeras, en el orden de la búsqueda, alimentan el mazo, y la barra de "
 "estado lo indica junto con el número real de posiciones seleccionadas."
 
-#: ../../source/manuel_bibliotheque.rst:734
+#: ../../source/manuel_bibliotheque.rst:738
 msgid ""
 "Le bouton **Proposer…** de l'en-tête ouvre les **positions de référence**"
 " : une courte liste de positions à étudier, choisie parmi vos erreurs "
@@ -1728,7 +1736,7 @@ msgstr ""
 "referencia está en el centro de varios de sus errores, de estructura "
 "parecida, y su lección sirve para todos."
 
-#: ../../source/manuel_bibliotheque.rst:741
+#: ../../source/manuel_bibliotheque.rst:745
 msgid ""
 "Les erreurs sont celles du :ref:`plan d'étude <plan_etude>` : chiffrées "
 "en MWC et rangées par famille (plan de jeu, nature, thème). Deux erreurs "
@@ -1742,7 +1750,7 @@ msgstr ""
 "distancia de transporte; un error de cubo solo tiene como vecinos los del"
 " mismo marcador."
 
-#: ../../source/manuel_bibliotheque.rst:745
+#: ../../source/manuel_bibliotheque.rst:749
 msgid ""
 "Chaque position vaut le **MWC récupérable** (perte moins difficulté) de "
 "ses voisines et d'elle-même : ce que sa leçon rapporterait si elle "
@@ -1760,7 +1768,7 @@ msgstr ""
 "cifra al principio de cada línea es el MWC cubierto; el motivo da la "
 "cifra contada cuando la lección cuenta por la mitad."
 
-#: ../../source/manuel_bibliotheque.rst:752
+#: ../../source/manuel_bibliotheque.rst:756
 msgid ""
 "La liste est **variée** : une position retenue couvre ses voisines, qui "
 "ne rapportent plus rien aux suivantes, et aucune position proposée n'est "
@@ -1774,7 +1782,7 @@ msgstr ""
 "colección, una tarjeta de Anki o marcada como «estudiada» — nunca se "
 "propone, y sus vecinas se consideran cubiertas."
 
-#: ../../source/manuel_bibliotheque.rst:758
+#: ../../source/manuel_bibliotheque.rst:762
 msgid ""
 "La **portée** est toute la base, le match en cours, un tournoi ou le "
 "filtre du panneau Statistiques ; le joueur est celui de ce filtre. La "
@@ -1798,11 +1806,11 @@ msgstr ""
 " comandos: ``blunderdb collection suggest`` (véase "
 ":ref:`cli_collection`)."
 
-#: ../../source/manuel_bibliotheque.rst:771
+#: ../../source/manuel_bibliotheque.rst:775
 msgid "Leçons"
 msgstr "Lecciones"
 
-#: ../../source/manuel_bibliotheque.rst:773
+#: ../../source/manuel_bibliotheque.rst:777
 msgid ""
 "Une **leçon** est une suite d'étapes qu'un coach écrit une fois pour un "
 "élève et lui remet dans un fichier de base (voir la commande ``lesson "
@@ -1818,7 +1826,7 @@ msgstr ""
 "comando ``le`` lista las lecciones de la base en la barra de estado; ``le"
 " 2`` abre la lección 2; ``le edit`` abre el editor de lecciones."
 
-#: ../../source/manuel_bibliotheque.rst:780
+#: ../../source/manuel_bibliotheque.rst:784
 msgid ""
 "Une **barre de lecture** apparaît alors au-dessus du plateau : nom de la "
 "leçon, numéro de l'étape, titre, puis le texte. *Précédente* et "
@@ -1834,7 +1842,7 @@ msgstr ""
 "*Cerrar* sale de la lección. Un paso cuya colección o posición se ha "
 "eliminado conserva su texto."
 
-#: ../../source/manuel_bibliotheque.rst:787
+#: ../../source/manuel_bibliotheque.rst:791
 msgid ""
 "La case *Étape faite* de la barre marque l'étape courante comme faite ; "
 "un second clic retire la marque, et la barre compte les étapes faites. "
@@ -1852,7 +1860,7 @@ msgstr ""
 "incluye. Importar un archivo que contiene una lección la crea; una "
 "lección del mismo nombre ya presente no se toca."
 
-#: ../../source/manuel_bibliotheque.rst:795
+#: ../../source/manuel_bibliotheque.rst:799
 msgid ""
 "**L'éditeur de leçons** s'ouvre par ``le edit`` (``le edit 2`` sur la "
 "leçon 2) ou par le bouton *Modifier* de la barre de lecture. À gauche, la"
@@ -1890,7 +1898,7 @@ msgstr ""
 " posiciones que mostraban. Las lecciones también se crean y se modifican "
 "por la línea de comandos o por la API (:ref:`headless_lecons`)."
 
-#: ../../source/manuel_bibliotheque.rst:812
+#: ../../source/manuel_bibliotheque.rst:816
 msgid ""
 "Une sauvegarde — l'export de toute la bibliothèque depuis la fenêtre "
 "d'export ou par la ligne de commande — emporte toutes les leçons. Dans la"

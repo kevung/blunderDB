@@ -52,6 +52,7 @@ import { matchContextStore } from '../stores/positionStore.js';
 import { matchListStore } from '../stores/matchListStore.js';
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { answerConfirm } from './confirmHelper.js';
+import { hasSendGroup } from './helpers/sendMenu.js';
 import { GetAllTournaments, GetTournamentMatches, GetMatchMovePositions, TrashMatch, SwapMatchPlayers } from '../../wailsjs/go/database/Database.js';
 
 beforeEach(() => {
@@ -222,5 +223,13 @@ describe('TournamentPanel selection', () => {
         await screen.findByText('Bob');
         await fireEvent.click(screen.getByTestId('tournament-print'));
         expect((await screen.findByTestId('match-print-selection')).textContent).toContain('3');
+    });
+});
+
+describe('TournamentPanel — sending a match of the tournament', () => {
+    test('the menu of a match row offers the send group', async () => {
+        const cell = await openTournamentDetail();
+        await fireEvent.contextMenu(cell);
+        expect(hasSendGroup('row-menu')).toBe(true);
     });
 });

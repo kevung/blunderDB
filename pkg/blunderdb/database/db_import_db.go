@@ -907,7 +907,7 @@ func (d *Database) CommitImportDatabaseCapped(importPath string, maxPositions in
 		"aliases":                   matches.Aliases,
 		"unreadable":                matches.Unreadable,
 		"lessons":                   lessons,
-		"decks":                     decks,
+		"decks":                     len(decks),
 	}
 
 	slog.Info("import committed", "added", positionsAdded, "merged", positionsMerged, "skipped", positionsSkipped, "total", totalPositions)

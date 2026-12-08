@@ -3919,7 +3919,7 @@ Examples:
 ### `blunderdb elsewhere`
 
 ```
-Usage: blunderdb elsewhere --db <file> --other <file> [--other <file>...] (--position <id> | --xgid <XGID> | --zobrist <hash> | --match <id> | --tournament <id> | --collection <id> | --lesson <id>) [options]
+Usage: blunderdb elsewhere --db <file> --other <file> [--other <file>...] (--position <id> | --xgid <XGID> | --zobrist <hash> | --match <id> | --tournament <id> | --collection <id> | --lesson <id> | --deck <id>) [options]
 
 What other databases know of one board: their analysis, their comments, the
 matches where it was played and how, and their boards nearest to it. A play's
@@ -3930,17 +3930,20 @@ read-only: nothing is written to any of them, and a file in a read-only folder
 is read as it stands. A file that cannot be read is reported and skipped; the
 others answer, and the command fails only when none could be read.
 
-With --match, --tournament, --collection or --lesson, it says instead whether
-each other database holds that object of --db, under the key a copy merges
-it on: a match by its fingerprint (the same match imported from another
-format included), a tournament, a collection or a lesson by its name; and
-what the one it holds contains (games, matches, positions, steps).
+With --match, --tournament, --collection, --lesson or --deck, it says instead
+whether each other database holds that object of --db, under the key a copy
+merges it on: a match by its fingerprint (the same match imported from
+another format included), a tournament, a collection, a lesson or an Anki
+deck by its name; and what the one it holds contains (games, matches,
+positions, steps, cards).
 
 Options:
   -collection int
     	Instead of a board: a collection id of --db, found elsewhere by its name
   -db string
     	Database the board is judged from: its thresholds and match equity table (required)
+  -deck int
+    	Instead of a board: an Anki deck id of --db, found elsewhere by its name
   -format string
     	Output format: text or json (default "text")
   -lesson int

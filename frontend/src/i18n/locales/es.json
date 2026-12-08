@@ -3838,8 +3838,8 @@
         "running": "Copiando a esta base…",
         "failed": "La copia falló: {error}",
         "cancelled": "Copia cancelada: lo ya fusionado permanece",
-        "done": "Copiado: {positions} posiciones nuevas, {matches} partidas nuevas ({held} ya presentes), {tournaments} torneos, {collections} colecciones, {lessons} lecciones",
-        "doneWithErrors": "Copiado: {positions} posiciones nuevas, {matches} partidas nuevas ({held} ya presentes), {tournaments} torneos, {collections} colecciones, {lessons} lecciones; {failed} parte(s) fallida(s)",
+        "done": "Copiado: {positions} posiciones nuevas, {matches} partidas nuevas ({held} ya presentes), {tournaments} torneos, {collections} colecciones, {lessons} lecciones, {decks} mazos Anki",
+        "doneWithErrors": "Copiado: {positions} posiciones nuevas, {matches} partidas nuevas ({held} ya presentes), {tournaments} torneos, {collections} colecciones, {lessons} lecciones, {decks} mazos Anki; {failed} parte(s) fallida(s)",
         "basketDraft": "Guarde primero la posición: solo una posición guardada se copia o va al lote",
         "basketIn": "En el lote ({n})",
         "basketOut": "Quitada del lote ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "Arrastre al encabezado de otra base para copiar allí esta lección",
         "undone": "Copia deshecha: lo que había añadido ha salido de {name}.",
         "undoFailed": "No se pudo deshacer la copia: {error}",
-        "basketHint": "El lote está vacío: Mayús+B añade la posición mostrada, el menú contextual (Enviar) una posición, una partida o un torneo; una fila arrastrada aquí se une a él.",
+        "basketHint": "El lote está vacío: Mayús+B añade la posición mostrada, el menú contextual (Enviar) una posición, una partida, un torneo, una colección, una lección o un mazo Anki; una fila arrastrada aquí se une a él.",
         "removeFromLot": "Quitar del lote",
         "kind": {
             "position": "Posición",
             "match": "Partida",
             "tournament": "Torneo",
             "collection": "Colección",
-            "lesson": "Lección"
+            "lesson": "Lección",
+            "deck": "Mazo Anki"
         },
         "undoCount": "Deshacer la copia ({n})",
         "undoTitle": "Retirar la última copia, hacia {name}; {n} copia(s) que deshacer en esta sesión, de la más reciente a la más antigua"
@@ -3931,9 +3932,14 @@
         "openMatch": "Abrir el match",
         "openTournament": "Abrir el torneo",
         "openCollection": "Abrir la colección",
+        "openLesson": "Abrir la lección",
+        "openDeck": "Abrir el mazo",
         "copyPositionTo": "Copiar la posición a {base}",
         "copyMatchTo": "Copiar la partida a {base}",
         "copyTournamentTo": "Copiar el torneo a {base}",
+        "copyCollectionTo": "Copiar la colección a {base}",
+        "copyLessonTo": "Copiar la lección a {base}",
+        "copyDeckTo": "Copiar el mazo a {base}",
         "addToLot": "Añadir al lote",
         "addToCollection": "Añadir a la colección {name}"
     },

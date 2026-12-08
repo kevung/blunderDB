@@ -3838,8 +3838,8 @@
         "running": "Kopiere in diese Datenbank…",
         "failed": "Kopieren fehlgeschlagen: {error}",
         "cancelled": "Kopieren abgebrochen: bereits Zusammengeführtes bleibt",
-        "done": "Kopiert: {positions} neue Stellungen, {matches} neue Matches ({held} bereits vorhanden), {tournaments} Turniere, {collections} Sammlungen, {lessons} Lektionen",
-        "doneWithErrors": "Kopiert: {positions} neue Stellungen, {matches} neue Matches ({held} bereits vorhanden), {tournaments} Turniere, {collections} Sammlungen, {lessons} Lektionen; {failed} Teil(e) fehlgeschlagen",
+        "done": "Kopiert: {positions} neue Stellungen, {matches} neue Matches ({held} bereits vorhanden), {tournaments} Turniere, {collections} Sammlungen, {lessons} Lektionen, {decks} Anki-Stapel",
+        "doneWithErrors": "Kopiert: {positions} neue Stellungen, {matches} neue Matches ({held} bereits vorhanden), {tournaments} Turniere, {collections} Sammlungen, {lessons} Lektionen, {decks} Anki-Stapel; {failed} Teil(e) fehlgeschlagen",
         "basketDraft": "Speichern Sie die Stellung zuerst: Nur eine gespeicherte Stellung kann kopiert oder ins Los gelegt werden",
         "basketIn": "Im Los ({n})",
         "basketOut": "Aus dem Los entfernt ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "Auf die Kopfzeile einer anderen Datenbank ziehen, um diese Lektion dorthin zu kopieren",
         "undone": "Kopie rückgängig gemacht: Was sie hinzugefügt hatte, hat {name} verlassen.",
         "undoFailed": "Die Kopie konnte nicht rückgängig gemacht werden: {error}",
-        "basketHint": "Das Los ist leer: Umschalt+B fügt die angezeigte Stellung hinzu, das Kontextmenü (Senden) eine Stellung, ein Match oder ein Turnier; eine hierher gezogene Zeile kommt dazu.",
+        "basketHint": "Das Los ist leer: Umschalt+B fügt die angezeigte Stellung hinzu, das Kontextmenü (Senden) eine Stellung, ein Match, ein Turnier, eine Sammlung, eine Lektion oder einen Anki-Stapel; eine hierher gezogene Zeile kommt dazu.",
         "removeFromLot": "Aus dem Los entfernen",
         "kind": {
             "position": "Stellung",
             "match": "Match",
             "tournament": "Turnier",
             "collection": "Sammlung",
-            "lesson": "Lektion"
+            "lesson": "Lektion",
+            "deck": "Anki-Stapel"
         },
         "undoCount": "Kopie rückgängig ({n})",
         "undoTitle": "Die letzte Kopie zurücknehmen, nach {name}; {n} rückgängig machbare Kopie(n) in dieser Sitzung, neueste zuerst"
@@ -3931,9 +3932,14 @@
         "openMatch": "Match öffnen",
         "openTournament": "Turnier öffnen",
         "openCollection": "Sammlung öffnen",
+        "openLesson": "Lektion öffnen",
+        "openDeck": "Stapel öffnen",
         "copyPositionTo": "Stellung kopieren nach {base}",
         "copyMatchTo": "Match kopieren nach {base}",
         "copyTournamentTo": "Turnier kopieren nach {base}",
+        "copyCollectionTo": "Sammlung kopieren nach {base}",
+        "copyLessonTo": "Lektion kopieren nach {base}",
+        "copyDeckTo": "Stapel kopieren nach {base}",
         "addToLot": "Zum Los hinzufügen",
         "addToCollection": "Zur Sammlung {name} hinzufügen"
     },

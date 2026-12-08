@@ -1959,7 +1959,7 @@ Cinq lectures servent le club et le coach, sur la même liste
   (``otherMet``). ``blunderdb elsewhere`` fait la même lecture sur des
   fichiers ;
   ``across.objectElsewhere`` (``{"kind": "match", "id": N}``, ou
-  ``tournament``, ``collection``, ``lesson``) dit si chacun de ces tenants
+  ``tournament``, ``collection``, ``lesson``, ``deck``) dit si chacun de ces tenants
   contient cet objet de ``X-Tenant-ID``, sous la clé où une copie le
   fusionnerait (empreinte du match, nom sinon), avec son id et ce qu'il
   contient ;

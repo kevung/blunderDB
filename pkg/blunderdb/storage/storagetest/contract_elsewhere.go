@@ -176,7 +176,7 @@ func RunElsewhereTests(t *testing.T, factory func() storage.Storage) {
 }
 
 // testElsewhereObject holds storage.ElsewhereObject: a match is found by its
-// fingerprint, a tournament, a collection and a lesson by their name, each
+// fingerprint, a tournament, a collection, a lesson and a deck by their name, each
 // with what it holds; a library without them answers ID 0.
 func testElsewhereObject(t *testing.T, here, club, empty storage.Storage) {
 	ctx := context.Background()
@@ -231,6 +231,18 @@ func testElsewhereObject(t *testing.T, here, club, empty storage.Storage) {
 		t.Fatalf("AddStep: %v", err)
 	}
 
+	hereD, err := here.Anki().CreateDeck(ctx, "", "Ouvertures", "", domain.AnkiSourceSearch, 0, "s")
+	if err != nil {
+		t.Fatalf("CreateDeck: %v", err)
+	}
+	clubD, err := club.Anki().CreateDeck(ctx, "", "Ouvertures", "", domain.AnkiSourceSearch, 0, "s")
+	if err != nil {
+		t.Fatalf("CreateDeck: %v", err)
+	}
+	if err := club.Anki().SyncWithPositions(ctx, "", clubD, []int64{pid}); err != nil {
+		t.Fatalf("SyncWithPositions: %v", err)
+	}
+
 	sources := []storage.Source{{Name: "club", Storage: club}, {Name: "empty", Storage: empty}}
 	for _, c := range []struct {
 		kind  string
@@ -242,6 +254,7 @@ func testElsewhereObject(t *testing.T, here, club, empty storage.Storage) {
 		{storage.ObjectTournament, hereT, clubT, 1},
 		{storage.ObjectCollection, hereC, clubC, 1},
 		{storage.ObjectLesson, hereL, clubL, 1},
+		{storage.ObjectDeck, hereD, clubD, 1},
 	} {
 		q, err := storage.ObjectKey(ctx, here, "", c.kind, c.id)
 		if err != nil {
@@ -261,7 +274,7 @@ func testElsewhereObject(t *testing.T, here, club, empty storage.Storage) {
 	if _, err := storage.ElsewhereObject(ctx, sources, storage.ObjectQuery{Kind: storage.ObjectTournament}); err == nil {
 		t.Error("a tournament named by no name was accepted")
 	}
-	if _, err := storage.ElsewhereObject(ctx, sources, storage.ObjectQuery{Kind: "deck", Name: "x"}); err == nil {
+	if _, err := storage.ElsewhereObject(ctx, sources, storage.ObjectQuery{Kind: "filter", Name: "x"}); err == nil {
 		t.Error("an unknown kind was accepted")
 	}
 }

@@ -26,7 +26,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { transferBasketStore, lockedGroupsStore } from '../stores/transferBasketStore.js';
 import { exchangeBatches, planExchange, copyExchange, openPlanned } from '../services/exchangeService.js';
 
-const empty = { positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [] };
+const empty = { positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [], deckIDs: [] };
 const done = { receipt: 0, group: 2, positions: 1, matches: 0, tournaments: 0, alreadyHeld: 0, collections: 0, lessons: 0, errors: [], cancelled: false };
 
 describe('exchangeService', () => {

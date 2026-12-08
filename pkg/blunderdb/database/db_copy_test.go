@@ -186,3 +186,95 @@ func TestSealCopy_NothingCreatedIsEmpty(t *testing.T) {
 		t.Error("taking back a copy that created nothing succeeded")
 	}
 }
+
+// deckFixture is a source library holding one deck of a match's positions,
+// and an empty destination.
+func deckFixture(t *testing.T) (src, dst *Database, deckID int64) {
+	t.Helper()
+	src, dst = newTestDB(t), newTestDB(t)
+	if _, err := src.ImportGnuBGMatch(copyMatchFile); err != nil {
+		t.Fatalf("ImportGnuBGMatch: %v", err)
+	}
+	ids, err := src.store.Positions().ListIDs(context.Background(), "", storage.ListOpts{Limit: 3})
+	if err != nil || len(ids) == 0 {
+		t.Fatalf("ListIDs: %v (%d)", err, len(ids))
+	}
+	if deckID, err = src.CreateAnkiDeck("Ouvertures", "", "search", 0, "s"); err != nil {
+		t.Fatalf("CreateAnkiDeck: %v", err)
+	}
+	if err := src.SyncAnkiDeckWithPositions(deckID, ids); err != nil {
+		t.Fatalf("SyncAnkiDeckWithPositions: %v", err)
+	}
+	return src, dst, deckID
+}
+
+func deckOpts(id int64) ExportOptions {
+	return ExportOptions{IncludeAnalysis: true, IncludeComments: true, IncludePlayedMoves: true,
+		IncludeAnkiDecks: true, DeckIDs: []int64{id}}
+}
+
+func TestCopyDeck_TakesBackWhatItCreated(t *testing.T) {
+	src, dst, did := deckFixture(t)
+	r := copyAndSeal(t, src, dst, deckOpts(did))
+	if len(r.Decks) != 1 || len(r.Positions) == 0 {
+		t.Fatalf("receipt holds %d decks, %d positions", len(r.Decks), len(r.Positions))
+	}
+	if err := TakeBackCopy(dst, r); err != nil {
+		t.Fatalf("TakeBackCopy: %v", err)
+	}
+	decks, err := dst.GetAllAnkiDecks()
+	if err != nil {
+		t.Fatalf("GetAllAnkiDecks: %v", err)
+	}
+	if p, _, _ := counts(t, dst); p != 0 || len(decks) != 0 {
+		t.Errorf("after the take-back the destination holds %d positions, %d decks", p, len(decks))
+	}
+}
+
+func TestTakeBackCopy_RefusesAStudiedDeck(t *testing.T) {
+	src, dst, did := deckFixture(t)
+	r := copyAndSeal(t, src, dst, deckOpts(did))
+	card, err := dst.GetNextAnkiCard(r.Decks[0].ID)
+	if err != nil || card == nil {
+		t.Fatalf("GetNextAnkiCard: %v", err)
+	}
+	if _, err := dst.ReviewAnkiCard(card.Card.ID, 3); err != nil {
+		t.Fatalf("ReviewAnkiCard: %v", err)
+	}
+	if err := TakeBackCopy(dst, r); !errors.Is(err, ErrCopyChanged) {
+		t.Fatalf("TakeBackCopy after a review = %v, want ErrCopyChanged", err)
+	}
+}
+
+// A review the recipient made and then wiped by resetting the deck stays in
+// its review log: the take-back would delete it, so it is refused; so is a
+// card suspended since the copy.
+func TestTakeBackCopy_RefusesADeckResetOrSuspendedSince(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		change func(dst *Database, deck, card int64) error
+	}{
+		{"reviewed then reset", func(dst *Database, deck, card int64) error {
+			if _, err := dst.ReviewAnkiCard(card, 3); err != nil {
+				return err
+			}
+			return dst.ResetAnkiDeck(deck)
+		}},
+		{"suspended", func(dst *Database, _, card int64) error { return dst.SetAnkiCardSuspended(card, true) }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			src, dst, did := deckFixture(t)
+			r := copyAndSeal(t, src, dst, deckOpts(did))
+			card, err := dst.GetNextAnkiCard(r.Decks[0].ID)
+			if err != nil || card == nil {
+				t.Fatalf("GetNextAnkiCard: %v", err)
+			}
+			if err := c.change(dst, r.Decks[0].ID, card.Card.ID); err != nil {
+				t.Fatal(err)
+			}
+			if err := TakeBackCopy(dst, r); !errors.Is(err, ErrCopyChanged) {
+				t.Fatalf("TakeBackCopy = %v, want ErrCopyChanged", err)
+			}
+		})
+	}
+}

@@ -5683,6 +5683,7 @@ export namespace gui {
 	    tournamentIDs: number[];
 	    collectionIDs: number[];
 	    lessonIDs: number[];
+	    deckIDs: number[];
 	    without: string[];
 	
 	    static createFrom(source: any = {}) {
@@ -5698,6 +5699,7 @@ export namespace gui {
 	        this.tournamentIDs = source["tournamentIDs"];
 	        this.collectionIDs = source["collectionIDs"];
 	        this.lessonIDs = source["lessonIDs"];
+	        this.deckIDs = source["deckIDs"];
 	        this.without = source["without"];
 	    }
 	}
@@ -5764,6 +5766,7 @@ export namespace gui {
 	    alreadyHeld: number;
 	    collections: number;
 	    lessons: number;
+	    decks: number;
 	    errors: string[];
 	    cancelled: boolean;
 	    receipt: number;
@@ -5781,6 +5784,7 @@ export namespace gui {
 	        this.alreadyHeld = source["alreadyHeld"];
 	        this.collections = source["collections"];
 	        this.lessons = source["lessons"];
+	        this.decks = source["decks"];
 	        this.errors = source["errors"];
 	        this.cancelled = source["cancelled"];
 	        this.receipt = source["receipt"];

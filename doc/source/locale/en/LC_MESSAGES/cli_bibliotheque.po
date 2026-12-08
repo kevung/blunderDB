@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:38+0100\n"
+"POT-Creation-Date: 2026-12-08 02:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -531,7 +531,7 @@ msgstr ""
 
 #: ../../source/cli_bibliotheque.rst:259 ../../source/cli_bibliotheque.rst:467
 #: ../../source/cli_bibliotheque.rst:570 ../../source/cli_bibliotheque.rst:627
-#: ../../source/cli_bibliotheque.rst:688 ../../source/cli_bibliotheque.rst:744
+#: ../../source/cli_bibliotheque.rst:689 ../../source/cli_bibliotheque.rst:745
 msgid "**Exemples:**"
 msgstr "**Examples:**"
 
@@ -975,7 +975,7 @@ msgstr ""
 "accept ``--format text`` (default), ``json`` or ``csv``, like ``list``."
 
 #: ../../source/cli_bibliotheque.rst:501 ../../source/cli_bibliotheque.rst:617
-#: ../../source/cli_bibliotheque.rst:709
+#: ../../source/cli_bibliotheque.rst:710
 msgid "**Sous-commandes:**"
 msgstr "**Subcommands:**"
 
@@ -1308,21 +1308,23 @@ msgstr ""
 
 #: ../../source/cli_bibliotheque.rst:673
 msgid ""
-"``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N`` — "
-"Au lieu d'une position, un match, un tournoi, une collection ou une leçon"
-" de ``--db`` : la commande dit si chaque autre base le contient, sous la "
-"clé où une copie le fusionnerait (l'empreinte du match, même importé d'un"
-" autre format ; le nom sinon), avec son identifiant là-bas et ce qu'il "
-"contient (parties, matchs, positions ou étapes)."
+"``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N``, "
+"``--deck N`` — Au lieu d'une position, un match, un tournoi, une "
+"collection, une leçon ou un paquet Anki de ``--db`` : la commande dit si "
+"chaque autre base le contient, sous la clé où une copie le fusionnerait "
+"(l'empreinte du match, même importé d'un autre format ; le nom sinon), "
+"avec son identifiant là-bas et ce qu'il contient (parties, matchs, "
+"positions, étapes ou cartes)."
 msgstr ""
-"``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N`` — "
-"Instead of a position, a match, a tournament, a collection or a lesson of"
-" ``--db``: the command says whether each other base holds it, under the "
-"key where a copy would merge it (the match's fingerprint, even imported "
-"from another format; the name otherwise), with its identifier there and "
-"what it holds (games, matches, positions or steps)."
+"``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N``, "
+"``--deck N`` — Instead of a position, a match, a tournament, a "
+"collection, a lesson or an Anki deck of ``--db``: the command says "
+"whether each other base holds it, under the key where a copy would merge "
+"it (the match's fingerprint, even imported from another format; the name "
+"otherwise), with its identifier there and what it holds (games, matches, "
+"positions, steps or cards)."
 
-#: ../../source/cli_bibliotheque.rst:679
+#: ../../source/cli_bibliotheque.rst:680
 msgid ""
 "``--neighbours N`` — Nombre de voisines par base (défaut : 5, 0 : aucune,"
 " 50 au plus)."
@@ -1330,7 +1332,7 @@ msgstr ""
 "``--neighbours N`` — Number of neighbours per database (default: 5, 0: "
 "none, at most 50)."
 
-#: ../../source/cli_bibliotheque.rst:681
+#: ../../source/cli_bibliotheque.rst:682
 msgid ""
 "``--max-distance D`` — Écarte les voisines à plus de D jets (0 : deux "
 "jets, le plus servi ; au-delà, refusé)."
@@ -1338,11 +1340,11 @@ msgstr ""
 "``--max-distance D`` — Discards neighbours more than D rolls away (0: two"
 " rolls, the most that is served; beyond that, refused)."
 
-#: ../../source/cli_bibliotheque.rst:683
+#: ../../source/cli_bibliotheque.rst:684
 msgid "``--format`` — ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — ``text`` (default) or ``json``."
 
-#: ../../source/cli_bibliotheque.rst:685
+#: ../../source/cli_bibliotheque.rst:686
 msgid ""
 "Le démon sert les mêmes lectures à travers les tenants : "
 "``across.positionElsewhere`` et ``across.objectElsewhere`` (voir "
@@ -1352,11 +1354,11 @@ msgstr ""
 "``across.positionElsewhere`` and ``across.objectElsewhere`` (see "
 ":ref:`headless`)."
 
-#: ../../source/cli_bibliotheque.rst:698
+#: ../../source/cli_bibliotheque.rst:699
 msgid "trash — La corbeille"
 msgstr "trash — The trash"
 
-#: ../../source/cli_bibliotheque.rst:700
+#: ../../source/cli_bibliotheque.rst:701
 msgid ""
 "Ce qui a été supprimé, et de quoi le remettre. Une suppression reste une "
 "suppression : un instantané JSON de ce qui disparaît est écrit avant, et "
@@ -1368,21 +1370,21 @@ msgstr ""
 "else in the database knows that table exists — no search filter, no "
 "statistic, no retention rule."
 
-#: ../../source/cli_bibliotheque.rst:711
+#: ../../source/cli_bibliotheque.rst:712
 msgid ""
 "``list`` — Ce qu'il y a dans la corbeille, du plus récemment supprimé au "
 "plus ancien."
 msgstr "``list`` — What is in the trash, most recently deleted first."
 
-#: ../../source/cli_bibliotheque.rst:713
+#: ../../source/cli_bibliotheque.rst:714
 msgid "``restore --id N`` — Remet l'entrée N et la retire de la corbeille."
 msgstr "``restore --id N`` — Puts entry N back and removes it from the trash."
 
-#: ../../source/cli_bibliotheque.rst:714
+#: ../../source/cli_bibliotheque.rst:715
 msgid "``discard --id N`` — Supprime l'entrée N tout de suite, sans la restaurer."
 msgstr "``discard --id N`` — Drops entry N now, without restoring it."
 
-#: ../../source/cli_bibliotheque.rst:715
+#: ../../source/cli_bibliotheque.rst:716
 msgid ""
 "``empty [--older-than J]`` — Vide la corbeille, ou seulement ce qui a "
 "plus de J jours."
@@ -1390,7 +1392,7 @@ msgstr ""
 "``empty [--older-than D]`` — Empties the trash, or only what is older "
 "than D days."
 
-#: ../../source/cli_bibliotheque.rst:717
+#: ../../source/cli_bibliotheque.rst:718
 msgid ""
 "``delete --kind K --id N`` — Supprime un objet **par la corbeille**, pour"
 " que le geste soit annulable. ``K`` vaut ``position``, ``collection``, "
@@ -1400,7 +1402,7 @@ msgstr ""
 "the gesture can be undone. ``K`` is ``position``, ``collection``, "
 "``comment`` or ``match``."
 
-#: ../../source/cli_bibliotheque.rst:721
+#: ../../source/cli_bibliotheque.rst:722
 msgid ""
 "**Options communes:** ``--db`` (obligatoire), ``--kind``, ``--limit`` "
 "(défaut 50), ``--format`` (``text`` ou ``json``). Pour ``list``, "
@@ -1412,7 +1414,7 @@ msgstr ""
 "narrows the listing to one kind of object: ``position``, ``collection``, "
 "``comment``, ``match`` or ``anki_card``."
 
-#: ../../source/cli_bibliotheque.rst:726
+#: ../../source/cli_bibliotheque.rst:727
 msgid ""
 "``blunderdb delete`` supprime toujours **sans** filet : un script qui "
 "supprime une position s'attend à ce qu'elle disparaisse, et laisser un "
@@ -1424,7 +1426,7 @@ msgstr ""
 "grow a file nobody asked to grow. ``trash delete`` is the one that keeps "
 "the undo."
 
-#: ../../source/cli_bibliotheque.rst:731
+#: ../../source/cli_bibliotheque.rst:732
 msgid ""
 "Une restauration de position repasse par la déduplication Zobrist : elle "
 "ne crée jamais de doublon. Une position restaurée reprend son ancien "
@@ -1447,7 +1449,7 @@ msgstr ""
 " successful restore could not put back — a Direction slot taken or gone, "
 "a deleted tournament — is reported by a warning."
 
-#: ../../source/cli_bibliotheque.rst:741
+#: ../../source/cli_bibliotheque.rst:742
 msgid ""
 "Ce qui a plus de trente jours est supprimé par ``blunderdb vacuum`` — "
 "jamais à l'ouverture d'une base."

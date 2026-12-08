@@ -14,7 +14,7 @@ import { openPositionIDs } from './positionLoader.js';
 /** @typedef {import('./transferService.js').TransferBatch} TransferBatch */
 
 /** @param {number} group @returns {TransferBatch} */
-const batch = (group) => ({ group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [] });
+const batch = (group) => ({ group, positionIDs: [], matchIDs: [], tournamentIDs: [], collectionIDs: [], lessonIDs: [], deckIDs: [] });
 
 /**
  * The batches what names, as the backend takes them, leaving the families of without behind;

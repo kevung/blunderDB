@@ -412,7 +412,8 @@ affiché. Fermer un groupe arrête ses tâches et sa surveillance.
 
 **Copier d'une bibliothèque à l'autre.** Une ligne glissée sur l'en-tête d'un
 autre groupe y est copiée, dans un sens comme dans l'autre : un match de la
-liste des matchs, une collection de la liste des collections, une position
+liste des matchs, un tournoi de la liste des tournois, une collection de la
+liste des collections, une position
 d'une collection ouverte, la position affichée (on la saisit par son compteur
 « n / N » dans la barre d'état) ou la leçon en cours de lecture (par son nom
 dans la barre de la leçon). L'en-tête visé s'entoure d'un pointillé. La copie
@@ -550,7 +551,7 @@ autre format ; le tournoi, la collection et la leçon à leur nom, comme une
 copie les fusionne.
 
 **Annuler.** Chaque copie qui a ajouté quelque chose à la base d'arrivée,
-position, match, tournoi, collection ou lot, par le panneau, le menu
+position, match, tournoi, collection, paquet Anki ou lot, par le panneau, le menu
 contextuel, un glisser ou l'écran partagé, entre dans l'historique des copies
 de la session : la barre d'état propose *Annuler la copie (n)*, qui reprend la
 plus récente, puis la précédente, jusqu'à la fermeture de blunderDB. Annuler
@@ -560,15 +561,17 @@ positions que la copie lui a ajoutées. Une annulation se refuse, et le dit, si
 ce que la copie a créé a changé depuis (un commentaire, une collection, un
 match rangé dans le tournoi) ou si le groupe a ouvert une autre base. Une copie
 qui a créé une leçon ne s'annule pas : retirer ses positions couperait ses
-étapes.
+étapes. Un paquet Anki arrive sans son historique de révision, ses cartes
+neuves ; sa copie ne s'annule plus dès qu'une de ses cartes a été révisée.
 
 **Le lot** rassemble des lignes de plusieurs bases pour les copier en une
 fois. Choisir *Lot* dans *Quoi* le déplie sous la barre : ses lignes, chacune
 avec sa base et × pour la retirer (une position s'ouvre d'un clic sur sa
 ligne), *+ Position* (*MAJ-B*), qui y met la
 position affichée ou l'en retire comme *b* pour la Pile, et *Vider le lot*.
-Le groupe *Envoyer* du menu contextuel y ajoute une position, un match ou un
-tournoi, et une ligne glissée sur le lot y entre aussi ; une ligne ajoutée
+Le groupe *Envoyer* du menu contextuel y ajoute une position, un match, un
+tournoi, une collection, une leçon ou un paquet Anki, et une ligne glissée sur
+le lot y entre aussi ; une ligne ajoutée
 choisit *Lot*. *Copier* le copie vers la base choisie dans *Vers* ; le compte
 du lot, glissé sur l'en-tête d'un groupe, l'y copie aussi. Un tournoi part
 avec tous ses matchs ; un match copié

@@ -284,14 +284,18 @@ au premier niveau ; les autres sont rangés en sous-menus, marqués ▸ :
   un match, éditer sa transcription, intervertir les joueurs, le modifier ou
   le mettre à la corbeille ; pour un tournoi, le modifier ou le supprimer ;
   pour une collection, la modifier ou la mettre à la corbeille.
-* **Envoyer** : *Copier la position vers …*, *Copier le match vers …* ou
-  *Copier le tournoi vers …*, une entrée par autre base ouverte, la même copie
-  que le panneau Autres bases, que *Annuler* reprend ; *Ajouter au lot* ; pour
-  une position, *Ajouter à la collection …*, une entrée par collection de la
-  base (voir :ref:`vue_ailleurs`). Ouvert sur un match de la sélection
-  multiple du panneau Matchs (*Ctrl+clic*, *Maj+clic*), le groupe envoie
-  toute la sélection : une seule copie vers la base choisie, ou tous ses
-  matchs au lot.
+* **Envoyer** : *Copier la position vers …*, *Copier le match vers …*,
+  *Copier le tournoi vers …*, *Copier la collection vers …*, *Copier la leçon
+  vers …* ou *Copier le paquet vers …*, une entrée par autre base ouverte, la
+  même copie que le panneau Autres bases, que *Annuler* reprend (sauf celle
+  d'une leçon) ; *Ajouter au lot* ; pour une position, *Ajouter à la
+  collection …*, une entrée par collection de la base (voir
+  :ref:`vue_ailleurs`). Ouvert sur une ligne d'une sélection multiple
+  (*Ctrl+clic*, *Maj+clic*) — matchs du panneau Matchs ou d'un tournoi,
+  positions d'une collection —, le groupe envoie toute la sélection : une
+  seule copie vers la base choisie, ou toutes ses lignes au lot. La leçon a ce
+  menu sur son nom, dans la barre de lecture et dans la liste de l'éditeur de
+  leçons ; le paquet Anki, sur sa ligne du panneau Anki.
 
 Seules les actions qui s'appliquent sont proposées : un brouillon ne s'annote
 pas et ne va pas à la corbeille, le plateau de recherche ne s'évalue pas, une

@@ -25,18 +25,19 @@ type TransferBatch struct {
 	TournamentIDs []int64  `json:"tournamentIDs"`
 	CollectionIDs []int64  `json:"collectionIDs"`
 	LessonIDs     []int64  `json:"lessonIDs"`
+	DeckIDs       []int64  `json:"deckIDs"`
 	Without       []string `json:"without"`
 }
 
 func (b TransferBatch) empty() bool {
-	return !b.Whole && len(b.PositionIDs)+len(b.MatchIDs)+len(b.TournamentIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0
+	return !b.Whole && len(b.PositionIDs)+len(b.MatchIDs)+len(b.TournamentIDs)+len(b.CollectionIDs)+len(b.LessonIDs)+len(b.DeckIDs) == 0
 }
 
 // parts splits off the batch's tournaments: ingest.Transfer gives a match
 // named alone its tournament's record only when no tournament is named beside
 // it, so a lot holding both goes in two transfers.
 func (b TransferBatch) parts() []TransferBatch {
-	if b.Whole || len(b.TournamentIDs) == 0 || len(b.PositionIDs)+len(b.MatchIDs)+len(b.CollectionIDs)+len(b.LessonIDs) == 0 {
+	if b.Whole || len(b.TournamentIDs) == 0 || len(b.PositionIDs)+len(b.MatchIDs)+len(b.CollectionIDs)+len(b.LessonIDs)+len(b.DeckIDs) == 0 {
 		return []TransferBatch{b}
 	}
 	rest := b
@@ -46,7 +47,8 @@ func (b TransferBatch) parts() []TransferBatch {
 
 // options is the export selection of the batch, with what travels beside each
 // row: its analyses, comments and played moves, a collection's positions, a
-// match's transcription and aliases. A tournament leaves with all its
+// match's transcription and aliases, a deck's positions — its cards arrive
+// new, without their review history (ADR-0125). A tournament leaves with all its
 // matches; a match named alone brings its tournament's record and none of the
 // tournament's other matches (ingest.Transfer's rule). WholeLibrary stays
 // off, so that the ids alone say which rows leave — but for a Whole batch,
@@ -74,6 +76,8 @@ func (b TransferBatch) options() (database.ExportOptions, error) {
 		IncludeCollectionPositions: len(b.CollectionIDs) > 0,
 		IncludeLessons:             len(b.LessonIDs) > 0,
 		LessonIDs:                  b.LessonIDs,
+		IncludeAnkiDecks:           len(b.DeckIDs) > 0,
+		DeckIDs:                    b.DeckIDs,
 	}, b.Without)
 }
 
@@ -90,6 +94,7 @@ type TransferSummary struct {
 	AlreadyHeld int      `json:"alreadyHeld"`
 	Collections int      `json:"collections"`
 	Lessons     int      `json:"lessons"`
+	Decks       int      `json:"decks"`
 	Errors      []string `json:"errors"`
 	Cancelled   bool     `json:"cancelled"`
 	// Receipt names, in the session's history of copies, what this transfer
@@ -180,6 +185,7 @@ func (a *App) TransferToGroup(dst int, batches []TransferBatch) (TransferSummary
 		sum.AlreadyHeld += im.SkippedDuplicates
 		sum.Collections += im.Collections
 		sum.Lessons += im.Lessons
+		sum.Decks += im.Decks
 		if errors.Is(err, context.Canceled) {
 			sum.Cancelled = true
 			break
@@ -290,7 +296,7 @@ func (a *App) borrowTransferEnds(dst int, srcs []int) (transferEnds, error) {
 }
 
 // paneCopies is the session's history of copies the desktop can take back,
-// positions or matches, tournaments and collections, oldest first, held until
+// positions or matches, tournaments, collections and decks, oldest first, held until
 // the application closes; each receipt names the file the copy went into.
 type paneCopies struct {
 	mu      sync.Mutex

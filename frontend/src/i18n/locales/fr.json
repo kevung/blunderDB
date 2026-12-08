@@ -3838,8 +3838,8 @@
         "running": "Copie vers cette base…",
         "failed": "La copie a échoué : {error}",
         "cancelled": "Copie annulée : ce qui était déjà fusionné reste",
-        "done": "Copié : {positions} positions nouvelles, {matches} matchs nouveaux ({held} déjà présents), {tournaments} tournois, {collections} collections, {lessons} leçons",
-        "doneWithErrors": "Copié : {positions} positions nouvelles, {matches} matchs nouveaux ({held} déjà présents), {tournaments} tournois, {collections} collections, {lessons} leçons ; {failed} partie(s) en échec",
+        "done": "Copié : {positions} positions nouvelles, {matches} matchs nouveaux ({held} déjà présents), {tournaments} tournois, {collections} collections, {lessons} leçons, {decks} paquets Anki",
+        "doneWithErrors": "Copié : {positions} positions nouvelles, {matches} matchs nouveaux ({held} déjà présents), {tournaments} tournois, {collections} collections, {lessons} leçons, {decks} paquets Anki ; {failed} partie(s) en échec",
         "basketDraft": "Enregistrez d'abord la position : seule une position enregistrée se copie ou va dans le lot",
         "basketIn": "Dans le lot ({n})",
         "basketOut": "Retirée du lot ({n})",
@@ -3854,14 +3854,15 @@
         "dragLesson": "Glissez sur l'en-tête d'une autre base pour y copier cette leçon",
         "undone": "Copie annulée : ce qu'elle avait ajouté a quitté {name}.",
         "undoFailed": "La copie n'a pas pu être annulée : {error}",
-        "basketHint": "Le lot est vide : Maj+B y ajoute la position affichée, le menu contextuel (Envoyer) une position, un match ou un tournoi ; une ligne glissée ici le rejoint.",
+        "basketHint": "Le lot est vide : Maj+B y ajoute la position affichée, le menu contextuel (Envoyer) une position, un match, un tournoi, une collection, une leçon ou un paquet Anki ; une ligne glissée ici le rejoint.",
         "removeFromLot": "Retirer du lot",
         "kind": {
             "position": "Position",
             "match": "Match",
             "tournament": "Tournoi",
             "collection": "Collection",
-            "lesson": "Leçon"
+            "lesson": "Leçon",
+            "deck": "Paquet Anki"
         },
         "undoCount": "Annuler la copie ({n})",
         "undoTitle": "Reprendre la dernière copie, vers {name} ; {n} copie(s) annulable(s) dans cette session, de la plus récente à la plus ancienne"
@@ -3931,9 +3932,14 @@
         "openMatch": "Ouvrir le match",
         "openTournament": "Ouvrir le tournoi",
         "openCollection": "Ouvrir la collection",
+        "openLesson": "Ouvrir la leçon",
+        "openDeck": "Ouvrir le paquet",
         "copyPositionTo": "Copier la position vers {base}",
         "copyMatchTo": "Copier le match vers {base}",
         "copyTournamentTo": "Copier le tournoi vers {base}",
+        "copyCollectionTo": "Copier la collection vers {base}",
+        "copyLessonTo": "Copier la leçon vers {base}",
+        "copyDeckTo": "Copier le paquet vers {base}",
         "addToLot": "Ajouter au lot",
         "addToCollection": "Ajouter à la collection {name}"
     },
