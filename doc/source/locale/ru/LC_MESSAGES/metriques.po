@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:50+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -124,7 +124,7 @@ msgid "\\ell = e \\times \\frac{\\mathrm{MWC}_{+v} - \\mathrm{MWC}_{-v}}{2}"
 msgstr "\\ell = e \\times \\frac{\\mathrm{MWC}_{+v} - \\mathrm{MWC}_{-v}}{2}"
 
 #: ../../source/metriques.rst:54
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "où :math:`\\mathrm{MWC}_{+v}` et :math:`\\mathrm{MWC}_{-v}` sont les "
 "chances de gagner le match si le joueur gagne, ou perd, v points à ce "
@@ -505,7 +505,7 @@ msgstr ""
 "+ e \\times \\frac{\\mathrm{MWC}_{+v} - \\mathrm{MWC}_{-v}}{2}"
 
 #: ../../source/metriques.rst:224
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "où *e* est l'équité normalisée de l'option (±1 = gagner ou perdre le "
 "videau), *v* la valeur du videau (avant le double, pour un double et sa "
@@ -768,7 +768,7 @@ msgstr ""
 " обе в одной единице, а у сыгранного варианта стоимость ровно ℓ."
 
 #: ../../source/metriques.rst:346
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "τ = 0,025 est un a priori de joueur fort : sur deux options séparées de "
 "Δ, d = Δ / (1 + e^{Δ/τ}) est maximale vers Δ ≈ 0,032, entre « douteux » "
@@ -1021,7 +1021,7 @@ msgstr ""
 "игрока:"
 
 #: ../../source/metriques.rst:458
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "A = R - C, \\quad R = \\text{issue} - \\mathrm{MWC}_\\text{départ}, "
 "\\quad\n"
@@ -1131,7 +1131,7 @@ msgid "**La formule.** Le **MWC récupérable** et son intervalle :"
 msgstr "**Формула.** **Возвращаемый MWC** и его интервал:"
 
 #: ../../source/metriques.rst:510
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "R = \\sum_i (\\ell_i - d_i), \\qquad\n"
 "R \\pm 1{,}96 \\sqrt{\\textstyle\\sum_i (\\ell_i - d_i)^2}"
@@ -1541,14 +1541,15 @@ msgstr ""
 msgid ""
 "**Doubles** : sur les décisions de videau du porteur comptées au PR ; P ="
 " doubles prématurés (pas de double, ou trop bon), M = doubles manqués. Le"
-" biais est aussi donné par case de score (vos points restants, ceux de "
-"l'adversaire ; post-Crawford compté à 1 ; la partie d'argent à part)."
+" biais est aussi donné par case de score (votre away, celui de "
+"l'adversaire ; post-Crawford compté à 1-away ; la partie d'argent à "
+"part)."
 msgstr ""
 "**Удвоения**: по решениям по кубу владельца, учитываемым в PR; P = "
 "преждевременные удвоения (без удвоения или слишком хорошо), M = "
-"пропущенные удвоения. Смещение даётся также по ячейкам счёта (ваши "
-"оставшиеся очки, очки соперника; пост-Кроуфорд считается за 1; игра на "
-"деньги отдельно)."
+"пропущенные удвоения. Смещение даётся также по ячейкам счёта (ваш away, "
+"away соперника; пост-Кроуфорд считается за 1-away; игра на деньги "
+"отдельно)."
 
 #: ../../source/metriques.rst:699
 msgid ""

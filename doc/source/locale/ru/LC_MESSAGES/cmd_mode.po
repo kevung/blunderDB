@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1816,17 +1816,17 @@ msgstr "aw:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"Le joueur est à x points du gain du match, quelle que soit sa longueur. "
+"Le joueur est à x-away du gain du match, quelle que soit sa longueur. "
 "Formes ``aw:4``, ``aw:2,5``, ``aw>3`` et ``aw<5`` (bornes comprises). Le "
 "Crawford et l'après-Crawford comptent tous deux pour 1 point (``aw:1`` "
 "les retient) ; le money n'est jamais retenu. Avec ``M``, ``aw`` et ``AW``"
 " s'échangent."
 msgstr ""
-"Игроку осталось x очков до победы в матче, какой бы ни была его длина. "
-"Формы ``aw:4``, ``aw:2,5``, ``aw>3`` и ``aw<5`` (границы включены). "
-"Партия Кроуфорда и партии после Кроуфорда обе считаются за 1 очко "
-"(``aw:1`` отбирает обе); игра на деньги никогда не отбирается. С ``M`` "
-"``aw`` и ``AW`` меняются местами."
+"Игрок на x-away от победы в матче, какой бы ни была его длина. Формы "
+"``aw:4``, ``aw:2,5``, ``aw>3`` и ``aw<5`` (границы включены). Партия "
+"Кроуфорда и партии после Кроуфорда обе считаются за 1-away (``aw:1`` "
+"отбирает обе); игра на деньги никогда не отбирается. С ``M`` ``aw`` и "
+"``AW`` меняются местами."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--away``"
@@ -1838,13 +1838,12 @@ msgstr "AW:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"L'adversaire est à x points du gain du match, dans les formes de ``aw``. "
+"L'adversaire est à x-away du gain du match, dans les formes de ``aw``. "
 "``aw:2 AW:4`` : le joueur mène 2-away contre 4-away ; ``aw:4 AW:4`` : les"
-" deux joueurs sont à 4 points."
+" deux joueurs sont à 4-away."
 msgstr ""
-"Сопернику осталось x очков до победы в матче, в формах ``aw``. ``aw:2 "
-"AW:4``: игрок ведёт, 2-away против 4-away; ``aw:4 AW:4``: обоим игрокам "
-"осталось по 4 очка."
+"Соперник на x-away от победы в матче, в формах ``aw``. ``aw:2 AW:4``: "
+"игрок ведёт, 2-away против 4-away; ``aw:4 AW:4``: оба игрока на 4-away."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--opponent-away``"
@@ -1856,11 +1855,9 @@ msgstr "cr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée dans le jeu Crawford : un joueur est à 1 point, le "
+"La position est jouée dans le jeu Crawford : un joueur est à 1-away, le "
 "videau est mort."
-msgstr ""
-"Позиция сыграна в партии Кроуфорда: одному игроку осталось 1 очко, куб "
-"мёртв."
+msgstr "Позиция сыграна в партии Кроуфорда: один игрок на 1-away, куб мёртв."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford game``"
@@ -1872,13 +1869,13 @@ msgstr "pcr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée après le jeu Crawford : un joueur est à 1 point, le"
-" videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1 point en après-"
+"La position est jouée après le jeu Crawford : un joueur est à 1-away, le "
+"videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1-away en après-"
 "Crawford. ``cr`` et ``pcr`` ensemble ne retiennent rien."
 msgstr ""
-"Позиция сыграна после партии Кроуфорда: одному игроку осталось 1 очко, "
-"куб жив. ``AW:1 pcr``: сопернику осталось 1 очко после Кроуфорда. ``cr`` "
-"и ``pcr`` вместе ничего не отбирают."
+"Позиция сыграна после партии Кроуфорда: один игрок на 1-away, куб жив. "
+"``AW:1 pcr``: соперник на 1-away после Кроуфорда. ``cr`` и ``pcr`` вместе"
+" ничего не отбирают."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford post``"
@@ -2080,7 +2077,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "Запись из терминала"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"

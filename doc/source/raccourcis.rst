@@ -553,7 +553,7 @@ Planche de vérification (import de document)
    ".", "Refaire sur l'entrée la dernière correction de videau, de trait ou de score, valider et passer à la suivante."
    "t", "Changer le camp au trait."
    "c, Maj+c", "Videau suivant, précédent : centré, 2 en bas, 2 en haut, 4 en bas…"
-   "m, puis deux chiffres", "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
+   "m, puis deux chiffres", "Score en away, en bas puis en haut ; m puis 0 : partie libre."
    "p, puis une page et ENTREE", "Poser le score de l'entrée sur les entrées non jugées qui la suivent, jusqu'au bout de sa page ou jusqu'à la page tapée ; elles restent à vérifier."
    "n", "Aller à la prochaine entrée à traiter."
    "j, k, flèches", "Entrée suivante, entrée précédente."

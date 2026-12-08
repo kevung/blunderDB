@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:13+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -835,7 +835,7 @@ msgstr ""
 "は拒否し、足りないオプションを示します。"
 
 #: ../../source/cli_analyse.rst:535
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
 "``{\"data\": \"<image en base64>\"}``. Il refuse une image plus grande "
@@ -1003,11 +1003,12 @@ msgstr ""
 #: ../../source/cli_analyse.rst:641
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
-"(le répondeur à 4 points, l'ouvreur à 2), ``1-2`` (partie Crawford), "
+"(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
 "``1-1`` (le DMP, un point partout), ``money``."
 msgstr ""
-"``--score <liste>`` — 出題するスコア（カンマ区切り）: ``4-2``\\ （応答側が4ポイント、オープナーが2）、\\ "
-"``1-2``\\ （クロフォードゲーム）、\\ ``1-1``\\ （DMP、ダブルマッチポイント）、\\ ``money``\\ 。"
+"``--score <liste>`` — 出題するスコア（カンマ区切り）: ``4-2``\\ "
+"（応答側が4-away、オープナーが2-away）、\\ ``1-2``\\ （クロフォードゲーム）、\\ ``1-1``\\ "
+"（DMP、ダブルマッチポイント）、\\ ``money``\\ 。"
 
 #: ../../source/cli_analyse.rst:643
 msgid ""

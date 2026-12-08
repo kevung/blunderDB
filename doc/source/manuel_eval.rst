@@ -387,16 +387,16 @@ Le panneau **Données de référence** réunit les tables du score. Il s'ouvre p
 *CTRL-MAJ-R* ou la commande ``ref``, sans base ouverte. Les commandes ``met``,
 ``tp2``, ``tp4`` et leurs variantes ``_live`` / ``_last``, ``gv1``, ``gv2`` et
 ``gv4`` l'ouvrent sur l'onglet de la table demandée (MET, Points de prise ou Valeurs du gammon ; les variantes d'une même famille ouvrent le même onglet). Les lignes et les colonnes
-sont les points restants pour gagner le match : la ligne est le joueur dont on
+sont les scores away (les points restants pour gagner le match) : la ligne est le joueur dont on
 parle, la colonne son adversaire. Cinq onglets :
 
-* **MET** — la table d'équité de match Kazaross-XG2, de 1 à 15 points restants,
+* **MET** — la table d'équité de match Kazaross-XG2, de 1-away à 15-away,
   en pour cent de chances de gagner le match ;
-* **Points de prise** — au videau 2 (de 2 à 9 points restants) et au videau 4
-  (de 3 à 9), chacun en deux grilles côte à côte : course longue (videau
+* **Points de prise** — au videau 2 (de 2-away à 9-away) et au videau 4
+  (de 3-away à 9-away), chacun en deux grilles côte à côte : course longue (videau
   vivant) et dernier lancer (videau mort) ;
 * **Valeurs du gammon** — aux videaux 1, 2 et 4 ;
-* **Agrégé** — une grille de 2 à 9 points restants, dont une légende en tête
+* **Agrégé** — une grille de 2-away à 9-away, dont une légende en tête
   rappelle l'organisation de chaque case. Elle porte trois lignes : le point de
   prise au videau 2 (vivant / mort), au videau 4 (vivant / mort), puis les
   valeurs du gammon aux videaux 1, 2 et 4, en couleur atténuée. Un tiret marque
@@ -404,18 +404,17 @@ parle, la colonne son adversaire. Cinq onglets :
 * **Nombres de Neil** — un raccourci de tête de la MET, dû à Neil Kazaross.
 
 **Les nombres de Neil.** L'équité du meneur s'estime par
-E ≃ 50 % + (écart de score) × Neil(*n*), où *n* est le nombre de points
-restants du **suiveur**. L'onglet donne le nombre pour chaque *n* de 3 à 25,
+E ≃ 50 % + (écart de score) × Neil(*n*), où *n* est l'away du **suiveur**. L'onglet donne le nombre pour chaque *n* de 3 à 25,
 en entier et fraction exacte (6½ à 7, 5⅔ à 9, 5⅓ à 10, 4¾ à 12 ; sans glyphe
-de fraction, « 3 5⁄12 ») : les points d'ancrage (10 à 3 points restants, 9 à 4,
-8 à 5, 7 à 6, 6 à 8, 5 à 11, 4 à 15, 3½ à 19 et 3 à 25) sont en caractères
+de fraction, « 3 5⁄12 ») : les points d'ancrage (10 à 3-away, 9 à 4-away,
+8 à 5-away, 7 à 6-away, 6 à 8-away, 5 à 11-away, 4 à 15-away, 3½ à 19-away et 3 à 25-away) sont en caractères
 droits, les valeurs intermédiaires, obtenues par interpolation linéaire
-entre deux ancrages, en italique. Par exemple, à 3 points restants contre 5,
+entre deux ancrages, en italique. Par exemple, à 3-away contre 5-away,
 l'estimation est 50 + 2 × 8 = 66 %, et la MET donne 64,8 %. Sous la ligne des
-nombres, une grille meneur × suiveur, de 2 à 15 points restants : chaque
+nombres, une grille meneur × suiveur, de 2-away à 15-away : chaque
 case donne l'estimation et, en petit, son écart avec la MET Kazaross-XG2, pour
-voir où le raccourci dévie. Le raccourci ne tient pas quand le meneur est à 1
-ou 2 points : la ligne du meneur à 2 points montre la valeur de la MET, en
+voir où le raccourci dévie. Le raccourci ne tient pas quand le meneur est à 1-away
+ou 2-away : la ligne du meneur à 2-away montre la valeur de la MET, en
 couleur atténuée et sans écart.
 
 .. _eval_amener_position:

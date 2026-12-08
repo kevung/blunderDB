@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2260,8 +2260,8 @@ msgid "m, puis deux chiffres"
 msgstr "m、続けて2桁の数字"
 
 #: ../../source/raccourcis.rst:1
-msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
-msgstr "残りポイントでのスコア（下、続いて上）。m、続けて0：フリーゲーム。"
+msgid "Score en away, en bas puis en haut ; m puis 0 : partie libre."
+msgstr "away でのスコア（下、続いて上）。m、続けて0：フリーゲーム。"
 
 #: ../../source/raccourcis.rst:1
 msgid "p, puis une page et ENTREE"

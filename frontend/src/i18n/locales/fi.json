@@ -1091,7 +1091,7 @@
         },
         "scene": {
             "pip": "pip: {n}",
-            "away": "{n} jäljellä",
+            "away": "{n}-away",
             "crawford": "crawford",
             "post": "post",
             "unlimited": "rajaton",
@@ -1844,7 +1844,7 @@
         "tabBreakdowns": "Erittelyt",
         "byPhase": "Pelin vaiheen mukaan",
         "byTag": "Merkinnän mukaan",
-        "byScore": "Tilanteen mukaan (puuttuvat pisteet, vuorossa olevan puolelta)",
+        "byScore": "Tilanteen mukaan (away, vuorossa olevan puolelta)",
         "phase": "Vaihe",
         "tag": "Merkintä",
         "score": "Tilanne",
@@ -2302,7 +2302,7 @@
         "opening": {
             "promptOpening": "Pelaa avaus {roll}.",
             "promptReply": "Pelaa vastaus {roll}.",
-            "score": "Sinulta puuttuu {you} pistettä, vastustajalta {them}.",
+            "score": "Sinä: {you}-away, vastustaja: {them}-away.",
             "money": "Rahapeli.",
             "after": "Avauksen {move} jälkeen.",
             "colPlay": "Siirto",
@@ -3435,8 +3435,8 @@
             "standard": "Normaali",
             "speed": "Speed"
         },
-        "awayPlayer1": "Pelaaja 1 tarvitsee",
-        "awayPlayer2": "Pelaaja 2 tarvitsee",
+        "awayPlayer1": "Pelaaja 1 away",
+        "awayPlayer2": "Pelaaja 2 away",
         "side": "Pelattava puoli",
         "level": "Botin taso",
         "levelPly": "{name} ({ply}-ply)",
@@ -3896,11 +3896,11 @@
         "cube": "Kuutio {n}",
         "longRaces": "Pitkät kilpajuoksut (elävä)",
         "lastRoll": "Viimeinen heitto (kuollut)",
-        "axisHint": "rivit / sarakkeet = ottelun voittoon puuttuvat pisteet",
+        "axisHint": "rivit / sarakkeet = kunkin pelaajan away",
         "aggregatedHint": "Solua kohti: ottopiste ×2 ja ×4, kumpikin elävä / kuollut, sitten gammonin arvo kuutiolla 1 · 2 · 4.",
-        "neilFormula": "E ≃ 50 % + johto × Neil(n), n = perässä olevan puuttuvat pisteet",
-        "neilAxis": "rivit = johtaja, sarakkeet = perässä oleva (puuttuvat pisteet); pienellä: ero MET:iin",
-        "neilFallback": "Johtaja 1 tai 2 pisteen päässä: MET-arvo"
+        "neilFormula": "E ≃ 50 % + johto × Neil(n), n = perässä olevan away",
+        "neilAxis": "rivit = johtaja, sarakkeet = perässä oleva (away); pienellä: ero MET:iin",
+        "neilFallback": "Johtaja 1-away tai 2-away: MET-arvo"
     },
     "actions": {
         "group": {
@@ -4147,8 +4147,8 @@
             "secondDie": "Toinen noppa",
             "turnBottom": "Alapelaaja",
             "turnTop": "Yläpelaaja",
-            "awayBottom": "Alapelaajalta puuttuvat pisteet",
-            "awayTop": "Yläpelaajalta puuttuvat pisteet",
+            "awayBottom": "Alapelaajan away",
+            "awayTop": "Yläpelaajan away",
             "unchanged": "ennallaan",
             "applyValidate": "Käytä ja hyväksy",
             "sampleShort": "Otos",
@@ -4163,7 +4163,7 @@
                 "accept": "hyväksy sellaisenaan",
                 "acceptCaption": "pidä kuvateksti {dice}",
                 "redo": "toista ”{fix}”",
-                "score": "puuttuvat pisteet, alhaalla sitten ylhäällä; 0: money",
+                "score": "away alhaalla, sitten ylhäällä; 0: money",
                 "page": "pidä tämä tilanne sivulle {page} asti",
                 "queue": "Jono:"
             }
@@ -4198,7 +4198,7 @@
             "turnBottom": "Vuorossa: alapelaaja",
             "turnTop": "Vuorossa: yläpelaaja",
             "money": "Money",
-            "score": "{bottom} away / {top} away",
+            "score": "{bottom}-away / {top}-away",
             "homeRight": "Alakoti oikealla",
             "homeLeft": "Alakoti vasemmalla",
             "assumed": "oletettu",
@@ -4282,7 +4282,7 @@
             "rest": "Loput"
         },
         "field": {
-            "score": "pisteitä voittoon: vuorossa oleva, sitten vastustaja · [$] rahapeli · c Crawford",
+            "score": "away-tilanteet: vuorossa oleva, sitten vastustaja · [$] rahapeli · c Crawford",
             "dice": "pelattavat nopat, suurempi ensin · puuttuvat tuplauspäätöksestä",
             "cube": "x vuorossa oleva, X vastustaja, sitten eksponentti yli 1 · ei mitään: keskellä",
             "gates": "pisteet, joilla on kaksi nappulaa tai enemmän",

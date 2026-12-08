@@ -694,8 +694,8 @@ dans son match.
   sur les mêmes positions.
 * **Doubles** : sur les décisions de videau du porteur comptées au PR ;
   P = doubles prématurés (pas de double, ou trop bon), M = doubles manqués. Le
-  biais est aussi donné par case de score (vos points restants, ceux de
-  l'adversaire ; post-Crawford compté à 1 ; la partie d'argent à part).
+  biais est aussi donné par case de score (votre away, celui de
+  l'adversaire ; post-Crawford compté à 1-away ; la partie d'argent à part).
 * **Blots** : sur les coups de pions avec contact ; x est le signe de (vos blots
   après le coup joué − vos blots après le meilleur coup). Un coup est reconnu
   par le plateau qu'il laisse ; un coup introuvable sort du compte, et sa part
