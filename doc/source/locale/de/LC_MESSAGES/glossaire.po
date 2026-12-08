@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 15:07+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -57,39 +57,39 @@ msgstr "ArkID"
 msgid ""
 "La notation textuelle d'une position propre à blunderDB, lisible et "
 "prononçable : ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` est la position de "
-"départ, à 3 points et 4 points du but, 6-5 à jouer, le videau à 4 chez le"
-" joueur au trait. Elle s'écrit, se lit, s'affiche, se copie et se colle "
-"partout où l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et "
-"une position collée en ArkID retombe sur la même ligne que l'original."
+"départ, à 3-away et 4-away, 6-5 à jouer, le videau à 4 chez le joueur au "
+"trait. Elle s'écrit, se lit, s'affiche, se copie et se colle partout où "
+"l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et une position"
+" collée en ArkID retombe sur la même ligne que l'original."
 msgstr ""
 "Die textuelle Notation einer Position, eigen zu blunderDB, les- und "
 "aussprechbar: ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` ist die Ausgangsstellung,"
-" bei 3 Punkten und 4 Punkten vom Ziel entfernt, 6-5 zu spielen, der "
-"Doppelwürfel auf 4 beim Spieler am Zug. Sie wird überall geschrieben, "
-"gelesen, angezeigt, kopiert und eingefügt, wo man das von einer XGID, "
-"einer OGID oder einer GNUbg-ID kann, und eine als ArkID eingefügte "
-"Position landet in derselben Zeile wie das Original."
+" bei 3-away und 4-away, 6-5 zu spielen, der Doppelwürfel auf 4 beim "
+"Spieler am Zug. Sie wird überall geschrieben, gelesen, angezeigt, kopiert"
+" und eingefügt, wo man das von einer XGID, einer OGID oder einer GNUbg-ID"
+" kann, und eine als ArkID eingefügte Position landet in derselben Zeile "
+"wie das Original."
 
 #: ../../source/glossaire.rst:24
 msgid ""
 "La forme est ``[score]dés:videau(portes)reste``. Le **score** donne les "
-"scores « à combien » (*Away score*) du joueur au trait puis de "
-"l'adversaire, ``[$]`` en partie d'argent, un ``c`` marquant la partie "
-"Crawford (``[14c]``). Les **dés** sont absents pour une décision de "
-"videau. Le **videau** est ``x`` s'il appartient au joueur au trait, ``X``"
-" à l'adversaire, suivi de son exposant s'il dépasse 1 (``x`` : à 2, "
-"``x2`` : à 4), et n'est pas écrit au centre. Les **portes** sont les "
-"points tenus par deux pions ou plus ; le **reste** donne, pour chaque "
-"case, le nombre de pions au-delà de deux (1 pour un pion seul, le nombre "
-"de pions pour la barre), omis quand il vaut 1. Les pions sortis se "
-"déduisent. Un videau proposé, à prendre ou à passer, s'écrit ``X``, son "
-"exposant s'il dépasse 1, puis ``?`` (``X?`` : proposé à 2) ; il se relit "
-"comme un videau au centre, la position de réponse."
+"scores *away* (*Away score*) du joueur au trait puis de l'adversaire, "
+"``[$]`` en partie d'argent, un ``c`` marquant la partie Crawford "
+"(``[14c]``). Les **dés** sont absents pour une décision de videau. Le "
+"**videau** est ``x`` s'il appartient au joueur au trait, ``X`` à "
+"l'adversaire, suivi de son exposant s'il dépasse 1 (``x`` : à 2, ``x2`` :"
+" à 4), et n'est pas écrit au centre. Les **portes** sont les points tenus"
+" par deux pions ou plus ; le **reste** donne, pour chaque case, le nombre"
+" de pions au-delà de deux (1 pour un pion seul, le nombre de pions pour "
+"la barre), omis quand il vaut 1. Les pions sortis se déduisent. Un videau"
+" proposé, à prendre ou à passer, s'écrit ``X``, son exposant s'il dépasse"
+" 1, puis ``?`` (``X?`` : proposé à 2) ; il se relit comme un videau au "
+"centre, la position de réponse."
 msgstr ""
 "Die Form ist ``[Score]Würfel:Doppelwürfel(Tore)Rest``. Der **Score** gibt"
-" die „Away“-Stände (*Away score*) des Spielers am Zug, dann des Gegners "
-"an, ``[$]`` im Geldspiel, wobei ein ``c`` das Crawford-Spiel kennzeichnet"
-" (``[14c]``). Die **Würfel** fehlen bei einer Doppelentscheidung. Der "
+" die Away-Stände (*Away score*) des Spielers am Zug, dann des Gegners an,"
+" ``[$]`` im Geldspiel, wobei ein ``c`` das Crawford-Spiel kennzeichnet "
+"(``[14c]``). Die **Würfel** fehlen bei einer Doppelentscheidung. Der "
 "**Doppelwürfel** ist ``x``, wenn er dem Spieler am Zug gehört, ``X`` dem "
 "Gegner, gefolgt von seinem Exponenten, wenn er größer als 1 ist (``x``: "
 "auf 2, ``x2``: auf 4), und wird in der Mitte nicht geschrieben. Die "
@@ -606,22 +606,26 @@ msgstr "Away-Spielstand"
 #: ../../source/glossaire.rst:141
 msgid ""
 "Le nombre de points qu'il reste à un joueur pour gagner le match, de son "
-"propre point de vue. Deux valeurs sont des sentinelles plutôt que des "
-"comptes : ``-1`` signifie qu'il n'y a pas de match — le référentiel est "
-"*money* — et ``0``/``1`` distinguent la partie Crawford (``1``) de la "
-"partie qui la suit (``0``), pour la même distance à la victoire."
+"propre point de vue : « 3-away » veut dire qu'il lui en faut 3. Le mot "
+"*away* reste en anglais dans toutes les langues de l'interface et de la "
+"documentation. Deux valeurs sont des sentinelles plutôt que des comptes :"
+" ``-1`` signifie qu'il n'y a pas de match — le référentiel est *money* — "
+"et ``0``/``1`` distinguent la partie Crawford (``1``) de la partie qui la"
+" suit (``0``), pour la même distance à la victoire."
 msgstr ""
 "Wie viele Punkte ein Spieler noch braucht, um das Match zu gewinnen, aus "
-"der Sicht dieses Spielers. Zwei Werte sind Sentinels statt Zählwerte: "
-"``-1`` bedeutet, dass es kein Match gibt — das Referenzsystem ist *money*"
-" — und ``0``/``1`` unterscheiden das Spiel nach Crawford (``0``) vom "
-"Crawford-Spiel selbst (``1``), bei gleicher Distanz zum Sieg."
+"der Sicht dieses Spielers: „3-away“ heißt, dass ihm noch 3 fehlen. Das "
+"Wort *away* bleibt in allen Sprachen der Oberfläche und der Dokumentation"
+" englisch. Zwei Werte sind Sentinels statt Zählwerte: ``-1`` bedeutet, "
+"dass es kein Match gibt — das Referenzsystem ist *money* — und "
+"``0``/``1`` unterscheiden das Spiel nach Crawford (``0``) vom Crawford-"
+"Spiel selbst (``1``), bei gleicher Distanz zum Sieg."
 
-#: ../../source/glossaire.rst:147
+#: ../../source/glossaire.rst:149
 msgid "Régime (*regime*)"
 msgstr "Regime"
 
-#: ../../source/glossaire.rst:148
+#: ../../source/glossaire.rst:150
 msgid ""
 "Quel type de réponse le panneau donne sur une course, toujours annoncé à "
 "l'écran plutôt que laissé à deviner :"
@@ -629,19 +633,19 @@ msgstr ""
 "Welche Art von Antwort das Panel zu einem Rennen gibt, immer auf dem "
 "Bildschirm angegeben, statt dem Leser zum Erraten überlassen:"
 
-#: ../../source/glossaire.rst:151
+#: ../../source/glossaire.rst:153
 msgid "*exact* — lu dans une base de bearoff two-sided, jamais estimé ;"
 msgstr ""
 "*exakt* — aus einer zweiseitigen Bearoff-Datenbank gelesen, niemals "
 "geschätzt;"
 
-#: ../../source/glossaire.rst:152
+#: ../../source/glossaire.rst:154
 msgid "*évalué* — calculé par l'évaluateur embarqué, qui rejoue la trajectoire ;"
 msgstr ""
 "*bewertet* — vom eingebetteten Evaluator berechnet, der den Verlauf "
 "durchspielt;"
 
-#: ../../source/glossaire.rst:154
+#: ../../source/glossaire.rst:156
 msgid ""
 "*estimé* — un résumé calibré d'une trajectoire, valable pour une "
 "probabilité de gain, jamais pour un verdict de videau."
@@ -649,11 +653,11 @@ msgstr ""
 "*geschätzt* — eine kalibrierte Zusammenfassung eines Verlaufs, gültig für"
 " eine Gewinnwahrscheinlichkeit, niemals für ein Doppler-Urteil."
 
-#: ../../source/glossaire.rst:157
+#: ../../source/glossaire.rst:159
 msgid "Base bearoff (*bearoff database*)"
 msgstr "Bearoff-Datenbank"
 
-#: ../../source/glossaire.rst:158
+#: ../../source/glossaire.rst:160
 msgid ""
 "Une table de réponses de course two-sided (le verdict de videau) ou one-"
 "sided (l'EPC). blunderDB en génère elle-même une partie au premier "
@@ -669,11 +673,11 @@ msgstr ""
 "erzeugte Datenbank gilt als *verifiziert*, wenn ihr Fingerabdruck genau "
 "dem entspricht, den GNUbg erzeugt."
 
-#: ../../source/glossaire.rst:165
+#: ../../source/glossaire.rst:167
 msgid "EPC (Effective Pip Count)"
 msgstr "EPC (Effective Pip Count)"
 
-#: ../../source/glossaire.rst:166
+#: ../../source/glossaire.rst:168
 msgid ""
 "Une estimation classique, un-côté, du nombre de coups nécessaires pour "
 "sortir tous les pions d'un joueur — corrigée du gaspillage (*wastage*) "
@@ -683,11 +687,11 @@ msgstr ""
 "sind, um alle Steine eines Spielers abzutragen — korrigiert um die "
 "Verschwendung (*wastage*) gegenüber dem reinen Pip Count."
 
-#: ../../source/glossaire.rst:170
+#: ../../source/glossaire.rst:172
 msgid "Fait de position (*position fact*)"
 msgstr "Stellungstatsache"
 
-#: ../../source/glossaire.rst:171
+#: ../../source/glossaire.rst:173
 msgid ""
 "Une grandeur qui appartient au plateau lui-même, indépendante de tout "
 "choix d'un joueur : compte de pions, EPC, chances de "
@@ -697,11 +701,11 @@ msgstr ""
 "ein Spieler treffen könnte: Pip Count, EPC, Gewinn-/Gammon-/Backgammon-"
 "Chancen, cubelose Equity. Wahr vor dem Wurf."
 
-#: ../../source/glossaire.rst:175
+#: ../../source/glossaire.rst:177
 msgid "Ligne avant le jet (*pre-roll baseline*)"
 msgstr "Baseline vor dem Wurf"
 
-#: ../../source/glossaire.rst:176
+#: ../../source/glossaire.rst:178
 msgid ""
 "Le vecteur des chances de gain/gammon/backgammon et de l'équité cubeless,"
 " affiché en tête de la liste des coups candidats une fois les dés jetés. "
@@ -713,11 +717,11 @@ msgstr ""
 "sind. Der Abstand zwischen dieser Zeile und einem Zug misst das "
 "Würfelglück, niemals das Verdienst des gespielten Zugs."
 
-#: ../../source/glossaire.rst:181
+#: ../../source/glossaire.rst:183
 msgid "Décision (*decision*)"
 msgstr "Entscheidung"
 
-#: ../../source/glossaire.rst:182
+#: ../../source/glossaire.rst:184
 msgid ""
 "La réponse à la question que le plateau pose : le classement des coups "
 "candidats quand des dés sont jetés, ou les trois options de videau (pas "
@@ -729,11 +733,11 @@ msgstr ""
 "Optionen und ihr Urteil. Eine Stellung stellt niemals beide Fragen "
 "zugleich."
 
-#: ../../source/glossaire.rst:187
+#: ../../source/glossaire.rst:189
 msgid "Verdict"
 msgstr "Urteil"
 
-#: ../../source/glossaire.rst:188
+#: ../../source/glossaire.rst:190
 msgid ""
 "Laquelle des options d'une décision de videau est la bonne : *pas de "
 "double*, *double/prend*, *double/passe* ou *trop bon (pour doubler)*, "
@@ -749,11 +753,11 @@ msgstr ""
 "(die Engine hat die Stellung abgelehnt, typischerweise ein Spielstand "
 "außerhalb der Reichweite ihrer Tabelle)."
 
-#: ../../source/glossaire.rst:195
+#: ../../source/glossaire.rst:197
 msgid "Trop bon (*too good*)"
 msgstr "Zu gut (zum Doppeln)"
 
-#: ../../source/glossaire.rst:196
+#: ../../source/glossaire.rst:198
 msgid ""
 "Le verdict qui dit que la position est si favorable que doubler "
 "inciterait l'adversaire à passer alors que jouer sans doubler rapporte "
@@ -763,11 +767,11 @@ msgstr ""
 " den Gegner zur Ablehnung veranlassen würde, während Weiterspielen ohne "
 "Doppeln mehr einbringt — ein Doppler, den man besser behält."
 
-#: ../../source/glossaire.rst:200
+#: ../../source/glossaire.rst:202
 msgid "Carte des scores (*score map*)"
 msgstr "Stände-Karte (*score map*)"
 
-#: ../../source/glossaire.rst:201
+#: ../../source/glossaire.rst:203
 msgid ""
 "La meilleure décision d'une même position — coup avec des dés, verdict de"
 " videau sans — à chaque score d'un match, en une grille *away × away*. "
@@ -777,11 +781,11 @@ msgstr ""
 "Doppelurteil ohne — bei jedem Spielstand eines Matches, in einem *Away × "
 "Away*-Raster. Siehe :ref:`eval_cartes`."
 
-#: ../../source/glossaire.rst:205
+#: ../../source/glossaire.rst:207
 msgid "Carte des jets (*roll map*)"
 msgstr "Wurf-Karte (*roll map*)"
 
-#: ../../source/glossaire.rst:206
+#: ../../source/glossaire.rst:208
 msgid ""
 "Ce que fait chacun des 21 jets d'une position où le joueur au trait n'a "
 "pas encore lancé : meilleur coup, équité après lui, écart à la moyenne "
@@ -791,11 +795,11 @@ msgstr ""
 "noch nicht gewürfelt hat: bester Zug, Equity danach und Abstand zum mit "
 "den Chancen des Wurfs gewichteten Mittel. Siehe :ref:`eval_cartes`."
 
-#: ../../source/glossaire.rst:210
+#: ../../source/glossaire.rst:212
 msgid "Marché perdu (*lost market*)"
 msgstr "Verlorener Markt (*lost market*)"
 
-#: ../../source/glossaire.rst:211
+#: ../../source/glossaire.rst:213
 msgid ""
 "Un jet après lequel un double du joueur serait refusé : sa décision de "
 "videau, sur la position que l'adversaire va lancer, est double/passe ou "
@@ -806,11 +810,11 @@ msgstr ""
 " Doppel/Passen oder zu gut. Er wird nur gezählt, wenn der Spieler Zugang "
 "zum Doppler hat."
 
-#: ../../source/glossaire.rst:215
+#: ../../source/glossaire.rst:217
 msgid "Tâche (*task*)"
 msgstr "Aufgabe (*task*)"
 
-#: ../../source/glossaire.rst:216
+#: ../../source/glossaire.rst:218
 msgid ""
 "Un travail qui dure au-delà d'un clic — analyse gammonNet par lots, "
 "rollout, maintenance, import, tables de bearoff, synchronisation —, "
@@ -822,11 +826,11 @@ msgstr ""
 "Synchronisation —, an ihre Bibliothek gebunden und im :ref:`Panel "
 "Berechnungen <manuel_calculs>` aufgelistet."
 
-#: ../../source/glossaire.rst:221
+#: ../../source/glossaire.rst:223
 msgid "File (*queue*)"
 msgstr "Warteschlange (*queue*)"
 
-#: ../../source/glossaire.rst:222
+#: ../../source/glossaire.rst:224
 msgid ""
 "L'ordre d'attente des tâches qui écrivent une même bibliothèque : une "
 "seule tourne à la fois, les autres attendent leur tour au lieu d'être "
@@ -836,11 +840,11 @@ msgstr ""
 "läuft immer nur eine, die anderen warten, bis sie an der Reihe sind, "
 "statt abgelehnt zu werden."
 
-#: ../../source/glossaire.rst:226
+#: ../../source/glossaire.rst:228
 msgid "Priorité visible (*visible priority*)"
 msgstr "Sichtbare Priorität (*visible priority*)"
 
-#: ../../source/glossaire.rst:227
+#: ../../source/glossaire.rst:229
 msgid ""
 "Le rang d'un calcul dont le résultat est à l'écran (l'évaluation, une "
 "carte) : il passe avant un rollout demandé, qui passe lui-même avant une "
@@ -852,11 +856,11 @@ msgstr ""
 "seinerseits vor einer Hintergrundanalyse kommt; eine weniger vorrangige "
 "Aufgabe *weicht* an ihrem Haltepunkt und läuft danach weiter."
 
-#: ../../source/glossaire.rst:232
+#: ../../source/glossaire.rst:234
 msgid "Chance (*luck*)"
 msgstr "Glück"
 
-#: ../../source/glossaire.rst:233
+#: ../../source/glossaire.rst:235
 msgid ""
 "L'apport du lancer de dés à l'équité d'un coup, lu depuis le fichier "
 "source à l'import (eXtreme Gammon, GNUbg) et jamais recalculé par "
@@ -868,11 +872,11 @@ msgstr ""
 " berechnet. Formate, die es nicht mitführen (BGF, Jellyfish ``.mat``), "
 "liefern es nie, und der Import ist nicht rückwirkend."
 
-#: ../../source/glossaire.rst:238
+#: ../../source/glossaire.rst:240
 msgid "Blunder"
 msgstr "Blunder"
 
-#: ../../source/glossaire.rst:239
+#: ../../source/glossaire.rst:241
 msgid ""
 "Un coup ou une décision de videau dont l'erreur (l'écart d'équité avec le"
 " meilleur choix) dépasse un seuil ; la commande ``bl`` (ou ``blunders``) "
@@ -884,11 +888,11 @@ msgstr ""
 "(oder ``blunders``) lädt direkt die schlimmsten Fehler, die der "
 "Statistikfilter erfasst."
 
-#: ../../source/glossaire.rst:244
+#: ../../source/glossaire.rst:246
 msgid "Millipoint (mpt)"
 msgstr "Millipunkt (mpt)"
 
-#: ../../source/glossaire.rst:245
+#: ../../source/glossaire.rst:247
 msgid ""
 "Un millième de point d'équité : une erreur de 0,100 d'équité vaut 100 "
 "mpt. C'est l'unité dans laquelle se lisent les grandeurs d'une position —"
@@ -905,11 +909,11 @@ msgstr ""
 "1000, sodass ein PR von 5,0 einem durchschnittlichen Fehler von 10 mpt "
 "pro Entscheidung entspricht."
 
-#: ../../source/glossaire.rst:253
+#: ../../source/glossaire.rst:255
 msgid "PR (*Performance Rating*)"
 msgstr "PR (Performance Rating)"
 
-#: ../../source/glossaire.rst:254
+#: ../../source/glossaire.rst:256
 msgid ""
 "Le coût moyen des erreurs d'un joueur, coups et videau confondus : "
 "l'erreur moyenne d'équité par décision comptée, multipliée par 500 comme "
@@ -924,11 +928,11 @@ msgstr ""
 "Entscheidung. Siehe :ref:`stats_parity` für die genauen Zählregeln "
 "(Parität mit eXtreme Gammon und GNUbg)."
 
-#: ../../source/glossaire.rst:260
+#: ../../source/glossaire.rst:262
 msgid "Snowie Error Rate"
 msgstr "Snowie Error Rate"
 
-#: ../../source/glossaire.rst:261
+#: ../../source/glossaire.rst:263
 msgid ""
 "Le même numérateur que le PR (la somme des erreurs), mais rapporté au "
 "nombre de coups joués plutôt qu'au nombre de décisions comptées — plus "
@@ -938,11 +942,11 @@ msgstr ""
 "die Anzahl der gespielten Züge statt der Anzahl der gezählten "
 "Entscheidungen — stabiler von Tool zu Tool. Siehe :ref:`stats_parity`."
 
-#: ../../source/glossaire.rst:265
+#: ../../source/glossaire.rst:267
 msgid "Coût MWC (*MWC cost*)"
 msgstr "MWC-Kosten"
 
-#: ../../source/glossaire.rst:266
+#: ../../source/glossaire.rst:268
 msgid ""
 "Une erreur de videau exprimée en points de pourcentage de chances de "
 "gagner le match (*Match Winning Chance*), plutôt qu'en équité — la "
@@ -953,11 +957,11 @@ msgstr ""
 "Chance statt in Equity — die natürliche Größe, um denselben Spieler bei "
 "unterschiedlichen Spielständen zu vergleichen."
 
-#: ../../source/glossaire.rst:271
+#: ../../source/glossaire.rst:273
 msgid "Collection"
 msgstr "Sammlung"
 
-#: ../../source/glossaire.rst:272
+#: ../../source/glossaire.rst:274
 msgid ""
 "Un ensemble nommé et ordonné de positions que l'utilisateur assemble à la"
 " main, glisser-déposer compris. L'appartenance à une collection est un "
@@ -969,11 +973,11 @@ msgstr ""
 "Sammlung ist eine ausdrückliche Geste, anders als bei einer einzeln "
 "importierten Stellung (siehe :ref:`panneau_collections`)."
 
-#: ../../source/glossaire.rst:277
+#: ../../source/glossaire.rst:279
 msgid "Paquet Anki (*Anki deck*)"
 msgstr "Anki-Deck"
 
-#: ../../source/glossaire.rst:278
+#: ../../source/glossaire.rst:280
 msgid ""
 "Un ensemble de positions transformées en cartes à réviser par répétition "
 "espacée (algorithme FSRS). Voir :ref:`panneau_anki`."
@@ -982,11 +986,11 @@ msgstr ""
 "verteilter Wiederholung (FSRS-Algorithmus) wiederholt werden. Siehe "
 ":ref:`panneau_anki`."
 
-#: ../../source/glossaire.rst:281
+#: ../../source/glossaire.rst:283
 msgid "Carte de révision (*review card*)"
 msgstr "Wiederholungskarte"
 
-#: ../../source/glossaire.rst:282
+#: ../../source/glossaire.rst:284
 msgid ""
 "Une position d'un paquet Anki, présentée comme une question : le plateau "
 "est la question, l'analyse enregistrée est la réponse, masquée jusqu'au "
@@ -996,11 +1000,11 @@ msgstr ""
 "die Frage, die gespeicherte Analyse ist die Antwort, verborgen bis zur "
 "Geste, die sie enthüllt."
 
-#: ../../source/glossaire.rst:286
+#: ../../source/glossaire.rst:288
 msgid "Commentaire (*comment*)"
 msgstr "Kommentar"
 
-#: ../../source/glossaire.rst:287
+#: ../../source/glossaire.rst:289
 msgid ""
 "Un texte libre attaché à une position, tapé par l'utilisateur ou repris "
 "d'un fichier importé. Une position peut en porter plusieurs, chacun signé"
@@ -1015,11 +1019,11 @@ msgstr ""
 "einem Kommentar ist ein Tag, den der Filter ``#wort`` wiederfindet (siehe"
 " :ref:`panneau_commentaires`)."
 
-#: ../../source/glossaire.rst:293
+#: ../../source/glossaire.rst:295
 msgid "Joueur (*player*)"
 msgstr "Spieler"
 
-#: ../../source/glossaire.rst:294
+#: ../../source/glossaire.rst:296
 msgid ""
 "Un nom exactement tel qu'il apparaît dans un match importé. blunderDB ne "
 "devine pas la personne derrière le nom : la même personne signant sous "
@@ -1031,11 +1035,11 @@ msgstr ""
 "unter zwei Schreibweisen unterschreibt, ist zwei verschiedene Spieler, "
 "bis zu einer ausdrücklichen Zusammenführung („Spieler verwalten“)."
 
-#: ../../source/glossaire.rst:299
+#: ../../source/glossaire.rst:301
 msgid "Filigrane (*watermark*)"
 msgstr "Wasserzeichen"
 
-#: ../../source/glossaire.rst:300
+#: ../../source/glossaire.rst:302
 msgid ""
 "La déclaration signée, apposée par qui exporte une base, de ce qu'elle "
 "est et d'où elle vient. Infalsifiable mais pas inamovible, elle ne "
@@ -1047,11 +1051,11 @@ msgstr ""
 "aber nicht unentfernbar, zeichnet sie niemals etwas auf der "
 "Empfängerseite auf. Siehe :ref:`diffusion_controlee`."
 
-#: ../../source/glossaire.rst:305
+#: ../../source/glossaire.rst:307
 msgid "Identité d'émetteur (*issuer identity*)"
 msgstr "Aussteller-Identität"
 
-#: ../../source/glossaire.rst:306
+#: ../../source/glossaire.rst:308
 msgid ""
 "La clé qui signe les filigranes d'une personne — créée d'elle-même au "
 "premier filigrane apposé, et déplaçable d'une machine à l'autre par un "
@@ -1061,11 +1065,11 @@ msgstr ""
 "beim ersten angebrachten Wasserzeichen erzeugt, und von einer Maschine "
 "zur anderen als einzelne Datei übertragbar."
 
-#: ../../source/glossaire.rst:310
+#: ../../source/glossaire.rst:312
 msgid "Fichier protégé (.dbx)"
 msgstr "Geschützte Datei (.dbx)"
 
-#: ../../source/glossaire.rst:311
+#: ../../source/glossaire.rst:313
 msgid ""
 "Une base exportée et chiffrée par mot de passe, ouverte une fois puis "
 "ordinaire. Elle protège le fichier en transit, pas son contenu : qui "
@@ -1075,11 +1079,11 @@ msgstr ""
 "und danach gewöhnlich. Sie schützt die Datei beim Transport, nicht ihren "
 "Inhalt: Wer das Passwort erhält, kann sie öffnen."
 
-#: ../../source/glossaire.rst:315
+#: ../../source/glossaire.rst:317
 msgid "Tenant"
 msgstr "Tenant"
 
-#: ../../source/glossaire.rst:316
+#: ../../source/glossaire.rst:318
 msgid ""
 "En mode serveur, le propriétaire d'un ensemble de positions, matchs et "
 "collections. Rien de ce qu'un tenant stocke n'est jamais visible à un "

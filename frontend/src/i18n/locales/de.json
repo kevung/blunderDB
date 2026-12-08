@@ -1091,7 +1091,7 @@
         },
         "scene": {
             "pip": "Pip: {n}",
-            "away": "noch {n}",
+            "away": "{n}-away",
             "crawford": "Crawford",
             "post": "post",
             "unlimited": "unbegrenzt",
@@ -1844,7 +1844,7 @@
         "tabBreakdowns": "Aufschlüsselungen",
         "byPhase": "Nach Spielphase",
         "byTag": "Nach Kennzeichnung",
-        "byScore": "Nach Stand (Restpunkte, von der Seite des Spielers am Zug)",
+        "byScore": "Nach Stand (Away, von der Seite des Spielers am Zug)",
         "phase": "Phase",
         "tag": "Kennzeichnung",
         "score": "Stand",
@@ -2302,7 +2302,7 @@
         "opening": {
             "promptOpening": "Spielen Sie die Eröffnung {roll}.",
             "promptReply": "Spielen Sie die Antwort {roll}.",
-            "score": "Sie {you} Punkte entfernt, der Gegner {them}.",
+            "score": "Sie: {you}-away, der Gegner: {them}-away.",
             "money": "Geldspiel.",
             "after": "Nach der Eröffnung {move}.",
             "colPlay": "Zug",
@@ -3435,8 +3435,8 @@
             "standard": "Standard",
             "speed": "Speed"
         },
-        "awayPlayer1": "Spieler 1 braucht",
-        "awayPlayer2": "Spieler 2 braucht",
+        "awayPlayer1": "Spieler 1 away",
+        "awayPlayer2": "Spieler 2 away",
         "side": "Gespielte Seite",
         "level": "Bot-Stufe",
         "levelPly": "{name} ({ply}-Ply)",
@@ -3896,11 +3896,11 @@
         "cube": "Würfel {n}",
         "longRaces": "Lange Rennen (lebend)",
         "lastRoll": "Letzter Wurf (tot)",
-        "axisHint": "Zeilen / Spalten = noch fehlende Punkte zum Matchgewinn",
+        "axisHint": "Zeilen / Spalten = Away jedes Spielers",
         "aggregatedHint": "Pro Zelle: Take-Points ×2 und ×4, je lebend / tot, dann Gammon-Wert bei Würfel 1 · 2 · 4.",
-        "neilFormula": "E ≃ 50 % + Vorsprung × Neil(n), n = fehlende Punkte des Zurückliegenden",
-        "neilAxis": "Zeilen = Führender, Spalten = Zurückliegender (fehlende Punkte); klein: Abweichung von der MET",
-        "neilFallback": "Führender 1 oder 2 vor Schluss: MET-Wert"
+        "neilFormula": "E ≃ 50 % + Vorsprung × Neil(n), n = Away des Zurückliegenden",
+        "neilAxis": "Zeilen = Führender, Spalten = Zurückliegender (Away); klein: Abweichung von der MET",
+        "neilFallback": "Führender 1-away oder 2-away: MET-Wert"
     },
     "actions": {
         "group": {
@@ -4147,8 +4147,8 @@
             "secondDie": "Zweiter Würfel",
             "turnBottom": "Unterer Spieler",
             "turnTop": "Oberer Spieler",
-            "awayBottom": "Punkte, die dem unteren Spieler fehlen",
-            "awayTop": "Punkte, die dem oberen Spieler fehlen",
+            "awayBottom": "Away des unteren Spielers",
+            "awayTop": "Away des oberen Spielers",
             "unchanged": "unverändert",
             "applyValidate": "Anwenden und bestätigen",
             "sampleShort": "Stichprobe",
@@ -4163,7 +4163,7 @@
                 "accept": "so bestätigen",
                 "acceptCaption": "Bildunterschrift {dice} übernehmen",
                 "redo": "„{fix}“ wiederholen",
-                "score": "fehlende Punkte unten, dann oben; 0: Money",
+                "score": "Away unten, dann oben; 0: Money",
                 "page": "diesen Spielstand bis S. {page} behalten",
                 "queue": "Warteschlange:"
             }
@@ -4198,7 +4198,7 @@
             "turnBottom": "Am Zug: unterer Spieler",
             "turnTop": "Am Zug: oberer Spieler",
             "money": "Money",
-            "score": "{bottom} away / {top} away",
+            "score": "{bottom}-away / {top}-away",
             "homeRight": "Unteres Heimfeld rechts",
             "homeLeft": "Unteres Heimfeld links",
             "assumed": "angenommen",
@@ -4282,7 +4282,7 @@
             "rest": "Rest"
         },
         "field": {
-            "score": "Punkte bis zum Ziel: Spieler am Zug, dann Gegner · [$] Geldspiel · c Crawford",
+            "score": "Away-Stände: Spieler am Zug, dann Gegner · [$] Geldspiel · c Crawford",
             "dice": "zu spielende Würfel, der größere zuerst · fehlen bei einer Dopplerentscheidung",
             "cube": "x Spieler am Zug, X Gegner, dann der Exponent über 1 · nichts: in der Mitte",
             "gates": "Punkte mit zwei oder mehr Steinen",

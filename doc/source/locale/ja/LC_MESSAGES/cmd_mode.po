@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1735,14 +1735,14 @@ msgstr "aw:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"Le joueur est à x points du gain du match, quelle que soit sa longueur. "
+"Le joueur est à x-away du gain du match, quelle que soit sa longueur. "
 "Formes ``aw:4``, ``aw:2,5``, ``aw>3`` et ``aw<5`` (bornes comprises). Le "
 "Crawford et l'après-Crawford comptent tous deux pour 1 point (``aw:1`` "
 "les retient) ; le money n'est jamais retenu. Avec ``M``, ``aw`` et ``AW``"
 " s'échangent."
 msgstr ""
-"プレイヤーがマッチ勝利まで x ポイント。マッチの長さは問わない。形式は ``aw:4``\\ 、\\ ``aw:2,5``\\ 、\\ "
-"``aw>3``\\ 、\\ ``aw<5``\\ （境界を含む）。クロフォードとポストクロフォードはどちらも 1 ポイントと数える（\\ "
+"プレイヤーがマッチ勝利まで x-away。マッチの長さは問わない。形式は ``aw:4``\\ 、\\ ``aw:2,5``\\ 、\\ "
+"``aw>3``\\ 、\\ ``aw<5``\\ （境界を含む）。クロフォードとポストクロフォードはどちらも 1-away と数える（\\ "
 "``aw:1`` は両方を拾う）。マネーゲームは決して該当しない。\\ ``M`` と併用すると ``aw`` と ``AW`` が入れ替わる。"
 
 #: ../../source/cmd_mode.rst:1
@@ -1755,12 +1755,12 @@ msgstr "AW:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"L'adversaire est à x points du gain du match, dans les formes de ``aw``. "
+"L'adversaire est à x-away du gain du match, dans les formes de ``aw``. "
 "``aw:2 AW:4`` : le joueur mène 2-away contre 4-away ; ``aw:4 AW:4`` : les"
-" deux joueurs sont à 4 points."
+" deux joueurs sont à 4-away."
 msgstr ""
-"相手がマッチ勝利まで x ポイント。形式は ``aw`` と同じ。\\ ``aw:2 AW:4``\\ ：プレイヤーが 2-away 対 "
-"4-away でリード。\\ ``aw:4 AW:4``\\ ：両プレイヤーとも 4 ポイント。"
+"相手がマッチ勝利まで x-away。形式は ``aw`` と同じ。\\ ``aw:2 AW:4``\\ ：プレイヤーが 2-away 対 "
+"4-away でリード。\\ ``aw:4 AW:4``\\ ：両プレイヤーとも 4-away。"
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--opponent-away``"
@@ -1772,9 +1772,9 @@ msgstr "cr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée dans le jeu Crawford : un joueur est à 1 point, le "
+"La position est jouée dans le jeu Crawford : un joueur est à 1-away, le "
 "videau est mort."
-msgstr "クロフォードゲームで打たれたポジション：一方のプレイヤーが 1 ポイント、キューブは使えない。"
+msgstr "クロフォードゲームで打たれたポジション：一方のプレイヤーが 1-away、キューブは使えない。"
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford game``"
@@ -1786,12 +1786,12 @@ msgstr "pcr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée après le jeu Crawford : un joueur est à 1 point, le"
-" videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1 point en après-"
+"La position est jouée après le jeu Crawford : un joueur est à 1-away, le "
+"videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1-away en après-"
 "Crawford. ``cr`` et ``pcr`` ensemble ne retiennent rien."
 msgstr ""
-"クロフォードゲームの後に打たれたポジション：一方のプレイヤーが 1 ポイント、キューブは生きている。\\ ``AW:1 pcr``\\ "
-"：ポストクロフォードで相手が 1 ポイント。\\ ``cr`` と ``pcr`` を同時に指定すると何も該当しない。"
+"クロフォードゲームの後に打たれたポジション：一方のプレイヤーが 1-away、キューブは生きている。\\ ``AW:1 pcr``\\ "
+"：ポストクロフォードで相手が 1-away。\\ ``cr`` と ``pcr`` を同時に指定すると何も該当しない。"
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford post``"
@@ -1983,7 +1983,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "ターミナルから転記する"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"

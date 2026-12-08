@@ -429,7 +429,7 @@ nommé qu'à partir de **20 décisions** et d'un intervalle qui exclut zéro.
 * **Doubles** — sur les décisions de doubler : doubles prématurés (le bot ne
   double pas, ou la position est trop bonne pour doubler) moins doubles
   manqués. Le même biais est donné **par score** (votre away, celui de
-  l'adversaire, un score post-Crawford compté à 1 point ; la partie libre
+  l'adversaire, un score post-Crawford compté à 1-away ; la partie libre
   dans sa propre case), pour les scores qui comptent assez de décisions.
 * **Blots** — sur les coups de pions avec contact : les coups qui laissent plus
   de blots que le meilleur coup moins ceux qui en laissent moins. Un coup est
@@ -682,7 +682,7 @@ ce serait un second PR sous le même nom.
   le panneau le dit sous le tableau. Une étiquette qualifie, elle ne partitionne
   pas.
 
-* **Par score** — l'écart au but des deux camps, lu du côté du joueur au trait,
+* **Par score** — l'away des deux camps, lu du côté du joueur au trait,
   donc du côté de celui qui décide. La ligne *Money* est la partie d'argent.
   Une cellule sans intervalle est **grisée avec son effectif visible**
   plutôt que cachée (voir ci-dessous).
@@ -894,7 +894,7 @@ MWC : limitations
   C'est la même table, lue par le même point d'entrée, que celle dont
   l'évaluateur embarqué se sert pour ses décisions de videau au score : les
   statistiques et le moteur ne peuvent pas diverger là-dessus. Elle donne ses
-  valeurs propres jusqu'à 25 points à faire de chaque côté ; au-delà, elle est
+  valeurs propres jusqu'à 25-away de chaque côté ; au-delà, elle est
   prolongée par une table de Zadeh calculée comme celle de GNUbg, jusqu'à 64.
 
 * Les positions *money-game* (sans score de match) sont **exclues** du

@@ -247,7 +247,7 @@ comme par :ref:`Archive papier… <archive_papier_interface>`.
   telle qu'elle est montrée : quand la légende imprimée nomme le jet
   (« Black to play 6-3 »), ses dés sont déjà dans la position lue et l'indicateur
   les rappelle. *T* change le camp au trait, *C* et *Maj+C* font tourner le videau,
-  *M* suivi de deux chiffres pose le score en points restants (*M* *0* : partie
+  *M* suivi de deux chiffres pose le score en away (*M* *0* : partie
   libre) ; *P*, puis une page et *Entrée*, pose ce score sur les entrées non jugées
   qui suivent, jusqu'au bout de la page ou jusqu'à la page tapée. *.* refait la
   dernière correction de videau, de trait ou de score et valide. Chaque validation

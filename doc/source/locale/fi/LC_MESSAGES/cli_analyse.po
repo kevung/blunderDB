@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:13+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -952,7 +952,7 @@ msgstr ""
 "noppia ei ole annettu, ja nimeää puuttuvan valitsimen."
 
 #: ../../source/cli_analyse.rst:535
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
 "``{\"data\": \"<image en base64>\"}``. Il refuse une image plus grande "
@@ -1142,12 +1142,12 @@ msgstr ""
 #: ../../source/cli_analyse.rst:641
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
-"(le répondeur à 4 points, l'ouvreur à 2), ``1-2`` (partie Crawford), "
+"(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
 "``1-1`` (le DMP, un point partout), ``money``."
 msgstr ""
 "``--score <liste>`` — Arvottavat pistetilanteet pilkulla erotettuina: "
-"``4-2`` (vastaaja 4 pisteessä, aloittaja 2:ssa), ``1-2`` (Crawford-peli),"
-" ``1-1`` (DMP, kaksoisottelupiste), ``money``."
+"``4-2`` (vastaaja 4-away, aloittaja 2-away), ``1-2`` (Crawford-peli), "
+"``1-1`` (DMP, kaksoisottelupiste), ``money``."
 
 #: ../../source/cli_analyse.rst:643
 msgid ""

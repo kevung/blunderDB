@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1812,17 +1812,17 @@ msgstr "aw:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"Le joueur est à x points du gain du match, quelle que soit sa longueur. "
+"Le joueur est à x-away du gain du match, quelle que soit sa longueur. "
 "Formes ``aw:4``, ``aw:2,5``, ``aw>3`` et ``aw<5`` (bornes comprises). Le "
 "Crawford et l'après-Crawford comptent tous deux pour 1 point (``aw:1`` "
 "les retient) ; le money n'est jamais retenu. Avec ``M``, ``aw`` et ``AW``"
 " s'échangent."
 msgstr ""
-"Pelaaja on x pisteen päässä ottelun voitosta ottelun pituudesta "
-"riippumatta. Muodot ``aw:4``, ``aw:2,5``, ``aw>3`` ja ``aw<5`` (rajat "
-"mukaan lukien). Crawford ja Crawfordin jälkeinen peli lasketaan kumpikin "
-"yhdeksi pisteeksi (``aw:1`` ottaa molemmat); money-peliä ei koskaan "
-"valita. ``M``:n kanssa ``aw`` ja ``AW`` vaihtavat paikkaa."
+"Pelaaja on x-away ottelun voitosta ottelun pituudesta riippumatta. Muodot"
+" ``aw:4``, ``aw:2,5``, ``aw>3`` ja ``aw<5`` (rajat mukaan lukien). "
+"Crawford ja Crawfordin jälkeinen peli lasketaan kumpikin 1-away-"
+"tilanteeksi (``aw:1`` ottaa molemmat); money-peliä ei koskaan valita. "
+"``M``:n kanssa ``aw`` ja ``AW`` vaihtavat paikkaa."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--away``"
@@ -1834,13 +1834,13 @@ msgstr "AW:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"L'adversaire est à x points du gain du match, dans les formes de ``aw``. "
+"L'adversaire est à x-away du gain du match, dans les formes de ``aw``. "
 "``aw:2 AW:4`` : le joueur mène 2-away contre 4-away ; ``aw:4 AW:4`` : les"
-" deux joueurs sont à 4 points."
+" deux joueurs sont à 4-away."
 msgstr ""
-"Vastustaja on x pisteen päässä ottelun voitosta, ``aw``:n muodoissa. "
-"``aw:2 AW:4``: pelaaja johtaa 2-away vastaan 4-away; ``aw:4 AW:4``: "
-"molemmat pelaajat ovat 4 pisteen päässä."
+"Vastustaja on x-away ottelun voitosta, ``aw``:n muodoissa. ``aw:2 AW:4``:"
+" pelaaja johtaa 2-away vastaan 4-away; ``aw:4 AW:4``: molemmat pelaajat "
+"ovat 4-away."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--opponent-away``"
@@ -1852,11 +1852,11 @@ msgstr "cr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée dans le jeu Crawford : un joueur est à 1 point, le "
+"La position est jouée dans le jeu Crawford : un joueur est à 1-away, le "
 "videau est mort."
 msgstr ""
-"Asema pelataan Crawford-pelissä: yksi pelaaja on 1 pisteen päässä, kuutio"
-" on kuollut."
+"Asema pelataan Crawford-pelissä: yksi pelaaja on 1-away, kuutio on "
+"kuollut."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford game``"
@@ -1868,13 +1868,13 @@ msgstr "pcr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée après le jeu Crawford : un joueur est à 1 point, le"
-" videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1 point en après-"
+"La position est jouée après le jeu Crawford : un joueur est à 1-away, le "
+"videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1-away en après-"
 "Crawford. ``cr`` et ``pcr`` ensemble ne retiennent rien."
 msgstr ""
-"Asema pelataan Crawford-pelin jälkeen: yksi pelaaja on 1 pisteen päässä, "
-"kuutio on elossa. ``AW:1 pcr``: vastustaja on 1 pisteen päässä Crawfordin"
-" jälkeen. ``cr`` ja ``pcr`` yhdessä eivät valitse mitään."
+"Asema pelataan Crawford-pelin jälkeen: yksi pelaaja on 1-away, kuutio on "
+"elossa. ``AW:1 pcr``: vastustaja on 1-away Crawfordin jälkeen. ``cr`` ja "
+"``pcr`` yhdessä eivät valitse mitään."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford post``"
@@ -2076,7 +2076,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "Litterointi päätteestä"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"

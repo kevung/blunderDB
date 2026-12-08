@@ -1091,7 +1091,7 @@
         },
         "scene": {
             "pip": "pip : {n}",
-            "away": "à {n}",
+            "away": "{n}-away",
             "crawford": "crawford",
             "post": "post",
             "unlimited": "illimité",
@@ -1844,7 +1844,7 @@
         "tabBreakdowns": "Ventilations",
         "byPhase": "Par phase de partie",
         "byTag": "Par étiquette",
-        "byScore": "Par score (écart au but, du côté du joueur au trait)",
+        "byScore": "Par score (away, du côté du joueur au trait)",
         "phase": "Phase",
         "tag": "Étiquette",
         "score": "Score",
@@ -2302,7 +2302,7 @@
         "opening": {
             "promptOpening": "Jouez l'ouverture {roll}.",
             "promptReply": "Jouez la réponse {roll}.",
-            "score": "Vous à {you} points, l'adversaire à {them}.",
+            "score": "Vous : {you}-away, adversaire : {them}-away.",
             "money": "Partie d'argent.",
             "after": "Après l'ouverture {move}.",
             "colPlay": "Coup",
@@ -3435,8 +3435,8 @@
             "standard": "Standard",
             "speed": "Speed"
         },
-        "awayPlayer1": "Joueur 1 à",
-        "awayPlayer2": "Joueur 2 à",
+        "awayPlayer1": "Joueur 1 away",
+        "awayPlayer2": "Joueur 2 away",
         "side": "Côté joué",
         "level": "Niveau du Bot",
         "levelPly": "{name} ({ply} coups)",
@@ -3896,11 +3896,11 @@
         "cube": "Videau {n}",
         "longRaces": "Courses longues (vivant)",
         "lastRoll": "Dernier lancer (mort)",
-        "axisHint": "lignes / colonnes = points restants pour gagner le match",
+        "axisHint": "lignes / colonnes = away de chaque joueur",
         "aggregatedHint": "Par cellule : point de prise ×2 et ×4, chacun vivant / mort, puis gammon au videau 1 · 2 · 4.",
-        "neilFormula": "E ≃ 50 % + écart × Neil(n), n = points restants du suiveur",
-        "neilAxis": "lignes = meneur, colonnes = suiveur (points restants) ; en petit : écart avec la MET",
-        "neilFallback": "Meneur à 1 ou 2 points : valeur de la MET"
+        "neilFormula": "E ≃ 50 % + écart × Neil(n), n = away du suiveur",
+        "neilAxis": "lignes = meneur, colonnes = suiveur (away) ; en petit : écart avec la MET",
+        "neilFallback": "Meneur à 1-away ou 2-away : valeur de la MET"
     },
     "actions": {
         "group": {
@@ -3980,7 +3980,7 @@
             "reason": {
                 "crawford_cube": "Un videau à {value} est impossible en partie Crawford, où personne ne double.",
                 "centred_cube": "Un videau centré à {value} n'existe que proposé, sur une décision de videau.",
-                "dead_double": "Un videau à {value} suppose le double d'un joueur à {away}-away, à qui la mise de {held} donnait déjà le match."
+                "dead_double": "Un videau à {value} suppose le double d'un joueur {away}-away, à qui la mise de {held} donnait déjà le match."
             },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
@@ -4147,8 +4147,8 @@
             "secondDie": "Second dé",
             "turnBottom": "Joueur du bas",
             "turnTop": "Joueur du haut",
-            "awayBottom": "Points restants du joueur du bas",
-            "awayTop": "Points restants du joueur du haut",
+            "awayBottom": "Away du joueur du bas",
+            "awayTop": "Away du joueur du haut",
             "unchanged": "inchangé",
             "applyValidate": "Appliquer et valider",
             "sampleShort": "Échantillon",
@@ -4163,7 +4163,7 @@
                 "accept": "valider tel quel",
                 "acceptCaption": "garder la légende {dice}",
                 "redo": "refaire « {fix} »",
-                "score": "points restants du bas puis du haut ; 0 : money",
+                "score": "away du bas puis du haut ; 0 : money",
                 "page": "garder ce score jusqu'à la p. {page}",
                 "queue": "File :"
             }
@@ -4198,7 +4198,7 @@
             "turnBottom": "Trait : joueur du bas",
             "turnTop": "Trait : joueur du haut",
             "money": "Money",
-            "score": "{bottom} away / {top} away",
+            "score": "{bottom}-away / {top}-away",
             "homeRight": "Jan du bas à droite",
             "homeLeft": "Jan du bas à gauche",
             "assumed": "supposé",
@@ -4282,7 +4282,7 @@
             "rest": "Reste"
         },
         "field": {
-            "score": "à combien du but : joueur au trait, puis adversaire · [$] argent · c Crawford",
+            "score": "scores away : joueur au trait, puis adversaire · [$] argent · c Crawford",
             "dice": "dés à jouer, le plus grand d'abord · absents pour une décision de videau",
             "cube": "x au trait, X adversaire, puis l'exposant s'il dépasse 1 · rien : au centre",
             "gates": "points de deux pions ou plus",

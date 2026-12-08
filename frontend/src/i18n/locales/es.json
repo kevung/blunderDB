@@ -1091,7 +1091,7 @@
         },
         "scene": {
             "pip": "pip: {n}",
-            "away": "a {n}",
+            "away": "{n}-away",
             "crawford": "crawford",
             "post": "post",
             "unlimited": "ilimitado",
@@ -1844,7 +1844,7 @@
         "tabBreakdowns": "Desgloses",
         "byPhase": "Por fase de la partida",
         "byTag": "Por etiqueta",
-        "byScore": "Por marcador (puntos que faltan, del lado del jugador en turno)",
+        "byScore": "Por marcador (away, del lado del jugador en turno)",
         "phase": "Fase",
         "tag": "Etiqueta",
         "score": "Marcador",
@@ -2302,7 +2302,7 @@
         "opening": {
             "promptOpening": "Juegue la apertura {roll}.",
             "promptReply": "Juegue la respuesta {roll}.",
-            "score": "Usted a {you} puntos, el rival a {them}.",
+            "score": "Usted: {you}-away, el rival: {them}-away.",
             "money": "Partida por dinero.",
             "after": "Tras la apertura {move}.",
             "colPlay": "Jugada",
@@ -3435,8 +3435,8 @@
             "standard": "Estándar",
             "speed": "Speed"
         },
-        "awayPlayer1": "Jugador 1 a",
-        "awayPlayer2": "Jugador 2 a",
+        "awayPlayer1": "Jugador 1 away",
+        "awayPlayer2": "Jugador 2 away",
         "side": "Lado jugado",
         "level": "Nivel del Bot",
         "levelPly": "{name} ({ply}-ply)",
@@ -3896,11 +3896,11 @@
         "cube": "Cubo {n}",
         "longRaces": "Carreras largas (vivo)",
         "lastRoll": "Última tirada (muerto)",
-        "axisHint": "filas / columnas = puntos que faltan para ganar el partido",
+        "axisHint": "filas / columnas = away de cada jugador",
         "aggregatedHint": "Por celda: punto de toma ×2 y ×4, cada uno vivo / muerto, luego valor de gammon con cubo 1 · 2 · 4.",
-        "neilFormula": "E ≃ 50 % + ventaja × Neil(n), n = puntos que le faltan a quien va detrás",
-        "neilAxis": "filas = quien va delante, columnas = quien va detrás (puntos que faltan); en pequeño: diferencia con la MET",
-        "neilFallback": "Quien va delante a 1 o 2 puntos: valor de la MET"
+        "neilFormula": "E ≃ 50 % + ventaja × Neil(n), n = away de quien va detrás",
+        "neilAxis": "filas = quien va delante, columnas = quien va detrás (away); en pequeño: diferencia con la MET",
+        "neilFallback": "Quien va delante a 1-away o 2-away: valor de la MET"
     },
     "actions": {
         "group": {
@@ -3980,7 +3980,7 @@
             "reason": {
                 "crawford_cube": "Un cubo en {value} no puede darse en la partida Crawford, donde nadie dobla.",
                 "centred_cube": "Un cubo centrado en {value} solo representa un doble ofrecido, en una decisión de cubo.",
-                "dead_double": "Un cubo en {value} supone un doble de un jugador a {away}-away, que ya ganaba el match con la apuesta de {held}."
+                "dead_double": "Un cubo en {value} supone un doble de un jugador {away}-away, que ya ganaba el match con la apuesta de {held}."
             },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
@@ -4147,8 +4147,8 @@
             "secondDie": "Segundo dado",
             "turnBottom": "Jugador de abajo",
             "turnTop": "Jugador de arriba",
-            "awayBottom": "Puntos que le faltan al jugador de abajo",
-            "awayTop": "Puntos que le faltan al jugador de arriba",
+            "awayBottom": "Away del jugador de abajo",
+            "awayTop": "Away del jugador de arriba",
             "unchanged": "sin cambio",
             "applyValidate": "Aplicar y validar",
             "sampleShort": "Muestra",
@@ -4163,7 +4163,7 @@
                 "accept": "validar tal cual",
                 "acceptCaption": "aceptar la leyenda {dice}",
                 "redo": "repetir «{fix}»",
-                "score": "puntos que faltan, abajo y luego arriba; 0: money",
+                "score": "away abajo y luego arriba; 0: money",
                 "page": "mantener este marcador hasta la p. {page}",
                 "queue": "Cola:"
             }
@@ -4198,7 +4198,7 @@
             "turnBottom": "Turno: jugador de abajo",
             "turnTop": "Turno: jugador de arriba",
             "money": "Money",
-            "score": "{bottom} away / {top} away",
+            "score": "{bottom}-away / {top}-away",
             "homeRight": "Casa de abajo a la derecha",
             "homeLeft": "Casa de abajo a la izquierda",
             "assumed": "supuesto",
@@ -4282,7 +4282,7 @@
             "rest": "Resto"
         },
         "field": {
-            "score": "puntos para ganar: jugador al turno, luego adversario · [$] dinero · c Crawford",
+            "score": "marcadores away: jugador al turno, luego adversario · [$] dinero · c Crawford",
             "dice": "dados por jugar, el mayor primero · ausentes en una decisión de cubo",
             "cube": "x jugador al turno, X adversario, luego el exponente mayor que 1 · nada: en el centro",
             "gates": "puntos con dos fichas o más",

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: 2025-02-06 00:12+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -1815,15 +1815,15 @@ msgstr "aw:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"Le joueur est à x points du gain du match, quelle que soit sa longueur. "
+"Le joueur est à x-away du gain du match, quelle que soit sa longueur. "
 "Formes ``aw:4``, ``aw:2,5``, ``aw>3`` et ``aw<5`` (bornes comprises). Le "
 "Crawford et l'après-Crawford comptent tous deux pour 1 point (``aw:1`` "
 "les retient) ; le money n'est jamais retenu. Avec ``M``, ``aw`` et ``AW``"
 " s'échangent."
 msgstr ""
-"The player is x points away from winning the match, whatever its length. "
-"Forms ``aw:4``, ``aw:2,5``, ``aw>3`` and ``aw<5`` (bounds included). The "
-"Crawford and post-Crawford games both count as 1 point (``aw:1`` keeps "
+"The player is x-away from winning the match, whatever its length. Forms "
+"``aw:4``, ``aw:2,5``, ``aw>3`` and ``aw<5`` (bounds included). The "
+"Crawford and post-Crawford games both count as 1-away (``aw:1`` keeps "
 "both); money play never matches. With ``M``, ``aw`` and ``AW`` swap."
 
 #: ../../source/cmd_mode.rst:1
@@ -1836,13 +1836,13 @@ msgstr "AW:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"L'adversaire est à x points du gain du match, dans les formes de ``aw``. "
+"L'adversaire est à x-away du gain du match, dans les formes de ``aw``. "
 "``aw:2 AW:4`` : le joueur mène 2-away contre 4-away ; ``aw:4 AW:4`` : les"
-" deux joueurs sont à 4 points."
+" deux joueurs sont à 4-away."
 msgstr ""
-"The opponent is x points away from winning the match, in the forms of "
-"``aw``. ``aw:2 AW:4``: the player leads 2-away to 4-away; ``aw:4 AW:4``: "
-"both players are 4 points away."
+"The opponent is x-away from winning the match, in the forms of ``aw``. "
+"``aw:2 AW:4``: the player leads 2-away to 4-away; ``aw:4 AW:4``: both "
+"players are 4-away."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--opponent-away``"
@@ -1854,11 +1854,11 @@ msgstr "cr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée dans le jeu Crawford : un joueur est à 1 point, le "
+"La position est jouée dans le jeu Crawford : un joueur est à 1-away, le "
 "videau est mort."
 msgstr ""
-"The position is played in the Crawford game: one player is 1 point away, "
-"the cube is dead."
+"The position is played in the Crawford game: one player is 1-away, the "
+"cube is dead."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford game``"
@@ -1870,13 +1870,13 @@ msgstr "pcr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée après le jeu Crawford : un joueur est à 1 point, le"
-" videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1 point en après-"
+"La position est jouée après le jeu Crawford : un joueur est à 1-away, le "
+"videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1-away en après-"
 "Crawford. ``cr`` et ``pcr`` ensemble ne retiennent rien."
 msgstr ""
-"The position is played after the Crawford game: one player is 1 point "
-"away, the cube is alive. ``AW:1 pcr``: the opponent is 1 point away, "
-"post-Crawford. ``cr`` and ``pcr`` together match nothing."
+"The position is played after the Crawford game: one player is 1-away, the"
+" cube is alive. ``AW:1 pcr``: the opponent is 1-away, post-Crawford. "
+"``cr`` and ``pcr`` together match nothing."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford post``"
@@ -2076,7 +2076,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "Transcribing from a terminal"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"

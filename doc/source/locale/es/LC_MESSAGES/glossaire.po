@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 15:07+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -57,48 +57,47 @@ msgstr "ArkID"
 msgid ""
 "La notation textuelle d'une position propre à blunderDB, lisible et "
 "prononçable : ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` est la position de "
-"départ, à 3 points et 4 points du but, 6-5 à jouer, le videau à 4 chez le"
-" joueur au trait. Elle s'écrit, se lit, s'affiche, se copie et se colle "
-"partout où l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et "
-"une position collée en ArkID retombe sur la même ligne que l'original."
+"départ, à 3-away et 4-away, 6-5 à jouer, le videau à 4 chez le joueur au "
+"trait. Elle s'écrit, se lit, s'affiche, se copie et se colle partout où "
+"l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et une position"
+" collée en ArkID retombe sur la même ligne que l'original."
 msgstr ""
 "La notación textual de una posición propia de blunderDB, legible y "
 "pronunciable: ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` es la posición inicial, a"
-" 3 puntos y 4 puntos de la meta, 6-5 por jugar, el cubo a 4 en poder del "
-"jugador al turno. Se escribe, se lee, se muestra, se copia y se pega en "
-"todos los lugares donde se puede hacer con un XGID, un OGID o un ID "
-"GNUbg, y una posición pegada como ArkID cae en la misma línea que la "
-"original."
+" 3-away y 4-away, 6-5 por jugar, el cubo a 4 en poder del jugador al "
+"turno. Se escribe, se lee, se muestra, se copia y se pega en todos los "
+"lugares donde se puede hacer con un XGID, un OGID o un ID GNUbg, y una "
+"posición pegada como ArkID cae en la misma línea que la original."
 
 #: ../../source/glossaire.rst:24
 msgid ""
 "La forme est ``[score]dés:videau(portes)reste``. Le **score** donne les "
-"scores « à combien » (*Away score*) du joueur au trait puis de "
-"l'adversaire, ``[$]`` en partie d'argent, un ``c`` marquant la partie "
-"Crawford (``[14c]``). Les **dés** sont absents pour une décision de "
-"videau. Le **videau** est ``x`` s'il appartient au joueur au trait, ``X``"
-" à l'adversaire, suivi de son exposant s'il dépasse 1 (``x`` : à 2, "
-"``x2`` : à 4), et n'est pas écrit au centre. Les **portes** sont les "
-"points tenus par deux pions ou plus ; le **reste** donne, pour chaque "
-"case, le nombre de pions au-delà de deux (1 pour un pion seul, le nombre "
-"de pions pour la barre), omis quand il vaut 1. Les pions sortis se "
-"déduisent. Un videau proposé, à prendre ou à passer, s'écrit ``X``, son "
-"exposant s'il dépasse 1, puis ``?`` (``X?`` : proposé à 2) ; il se relit "
-"comme un videau au centre, la position de réponse."
+"scores *away* (*Away score*) du joueur au trait puis de l'adversaire, "
+"``[$]`` en partie d'argent, un ``c`` marquant la partie Crawford "
+"(``[14c]``). Les **dés** sont absents pour une décision de videau. Le "
+"**videau** est ``x`` s'il appartient au joueur au trait, ``X`` à "
+"l'adversaire, suivi de son exposant s'il dépasse 1 (``x`` : à 2, ``x2`` :"
+" à 4), et n'est pas écrit au centre. Les **portes** sont les points tenus"
+" par deux pions ou plus ; le **reste** donne, pour chaque case, le nombre"
+" de pions au-delà de deux (1 pour un pion seul, le nombre de pions pour "
+"la barre), omis quand il vaut 1. Les pions sortis se déduisent. Un videau"
+" proposé, à prendre ou à passer, s'écrit ``X``, son exposant s'il dépasse"
+" 1, puis ``?`` (``X?`` : proposé à 2) ; il se relit comme un videau au "
+"centre, la position de réponse."
 msgstr ""
 "La forma es ``[marcador]dados:cubo(puertas)resto``. El **marcador** da "
-"los marcadores «a cuántos» (*Away score*) del jugador al turno y luego "
-"del adversario, ``[$]`` en partida de dinero, y una ``c`` marca la "
-"partida Crawford (``[14c]``). Los **dados** están ausentes en una "
-"decisión de cubo. El **cubo** es ``x`` si pertenece al jugador al turno, "
-"``X`` al adversario, seguido de su exponente si supera 1 (``x``: a 2, "
-"``x2``: a 4), y no se escribe en el centro. Las **puertas** son los "
-"puntos ocupados por dos fichas o más; el **resto** da, para cada casilla,"
-" el número de fichas más allá de dos (1 para una ficha sola, el número de"
-" fichas para la barra), omitido cuando vale 1. Las fichas retiradas se "
-"deducen. Un cubo propuesto, para aceptar o rechazar, se escribe ``X``, su"
-" exponente si pasa de 1, y ``?`` (``X?``: propuesto a 2); se lee de nuevo"
-" como un cubo centrado, la posición de respuesta."
+"los marcadores away (*Away score*) del jugador al turno y luego del "
+"adversario, ``[$]`` en partida de dinero, y una ``c`` marca la partida "
+"Crawford (``[14c]``). Los **dados** están ausentes en una decisión de "
+"cubo. El **cubo** es ``x`` si pertenece al jugador al turno, ``X`` al "
+"adversario, seguido de su exponente si supera 1 (``x``: a 2, ``x2``: a "
+"4), y no se escribe en el centro. Las **puertas** son los puntos ocupados"
+" por dos fichas o más; el **resto** da, para cada casilla, el número de "
+"fichas más allá de dos (1 para una ficha sola, el número de fichas para "
+"la barra), omitido cuando vale 1. Las fichas retiradas se deducen. Un "
+"cubo propuesto, para aceptar o rechazar, se escribe ``X``, su exponente "
+"si pasa de 1, y ``?`` (``X?``: propuesto a 2); se lee de nuevo como un "
+"cubo centrado, la posición de respuesta."
 
 #: ../../source/glossaire.rst:38
 msgid ""
@@ -598,22 +597,26 @@ msgstr "Marcador away"
 #: ../../source/glossaire.rst:141
 msgid ""
 "Le nombre de points qu'il reste à un joueur pour gagner le match, de son "
-"propre point de vue. Deux valeurs sont des sentinelles plutôt que des "
-"comptes : ``-1`` signifie qu'il n'y a pas de match — le référentiel est "
-"*money* — et ``0``/``1`` distinguent la partie Crawford (``1``) de la "
-"partie qui la suit (``0``), pour la même distance à la victoire."
+"propre point de vue : « 3-away » veut dire qu'il lui en faut 3. Le mot "
+"*away* reste en anglais dans toutes les langues de l'interface et de la "
+"documentation. Deux valeurs sont des sentinelles plutôt que des comptes :"
+" ``-1`` signifie qu'il n'y a pas de match — le référentiel est *money* — "
+"et ``0``/``1`` distinguent la partie Crawford (``1``) de la partie qui la"
+" suit (``0``), pour la même distance à la victoire."
 msgstr ""
 "Cuántos puntos le faltan aún a un jugador para ganar el match, desde el "
-"punto de vista de ese jugador. Dos valores son centinelas y no cuentas: "
-"``-1`` significa que no hay match — el referencial es *money* — y "
-"``0``/``1`` distinguen la partida tras Crawford (``0``) de la propia "
-"partida Crawford (``1``), para la misma distancia a la victoria."
+"punto de vista de ese jugador: «3-away» significa que le faltan 3. La "
+"palabra *away* se queda en inglés en todos los idiomas de la interfaz y "
+"de la documentación. Dos valores son centinelas y no cuentas: ``-1`` "
+"significa que no hay match — el referencial es *money* — y ``0``/``1`` "
+"distinguen la partida tras Crawford (``0``) de la propia partida Crawford"
+" (``1``), para la misma distancia a la victoria."
 
-#: ../../source/glossaire.rst:147
+#: ../../source/glossaire.rst:149
 msgid "Régime (*regime*)"
 msgstr "Régimen"
 
-#: ../../source/glossaire.rst:148
+#: ../../source/glossaire.rst:150
 msgid ""
 "Quel type de réponse le panneau donne sur une course, toujours annoncé à "
 "l'écran plutôt que laissé à deviner :"
@@ -621,17 +624,17 @@ msgstr ""
 "Qué tipo de respuesta da el panel sobre una carrera, siempre indicada en "
 "pantalla en lugar de dejarla adivinar al lector:"
 
-#: ../../source/glossaire.rst:151
+#: ../../source/glossaire.rst:153
 msgid "*exact* — lu dans une base de bearoff two-sided, jamais estimé ;"
 msgstr "*exacto* — leído de una base bearoff two-sided, nunca estimado;"
 
-#: ../../source/glossaire.rst:152
+#: ../../source/glossaire.rst:154
 msgid "*évalué* — calculé par l'évaluateur embarqué, qui rejoue la trajectoire ;"
 msgstr ""
 "*evaluado* — calculado por el evaluador integrado, que juega la "
 "trayectoria hasta el final;"
 
-#: ../../source/glossaire.rst:154
+#: ../../source/glossaire.rst:156
 msgid ""
 "*estimé* — un résumé calibré d'une trajectoire, valable pour une "
 "probabilité de gain, jamais pour un verdict de videau."
@@ -639,11 +642,11 @@ msgstr ""
 "*estimado* — un resumen calibrado de una trayectoria, válido para una "
 "probabilidad de victoria, nunca para un veredicto de cubo."
 
-#: ../../source/glossaire.rst:157
+#: ../../source/glossaire.rst:159
 msgid "Base bearoff (*bearoff database*)"
 msgstr "Base bearoff"
 
-#: ../../source/glossaire.rst:158
+#: ../../source/glossaire.rst:160
 msgid ""
 "Une table de réponses de course two-sided (le verdict de videau) ou one-"
 "sided (l'EPC). blunderDB en génère elle-même une partie au premier "
@@ -659,11 +662,11 @@ msgstr ""
 "que una base generada está *verificada* cuando su huella coincide "
 "exactamente con la que produce GNUbg."
 
-#: ../../source/glossaire.rst:165
+#: ../../source/glossaire.rst:167
 msgid "EPC (Effective Pip Count)"
 msgstr "EPC (Effective Pip Count)"
 
-#: ../../source/glossaire.rst:166
+#: ../../source/glossaire.rst:168
 msgid ""
 "Une estimation classique, un-côté, du nombre de coups nécessaires pour "
 "sortir tous les pions d'un joueur — corrigée du gaspillage (*wastage*) "
@@ -673,11 +676,11 @@ msgstr ""
 "sacar todas las fichas de un jugador — corregida por el desperdicio "
 "(*wastage*) respecto al simple recuento de pips."
 
-#: ../../source/glossaire.rst:170
+#: ../../source/glossaire.rst:172
 msgid "Fait de position (*position fact*)"
 msgstr "Hecho de posición"
 
-#: ../../source/glossaire.rst:171
+#: ../../source/glossaire.rst:173
 msgid ""
 "Une grandeur qui appartient au plateau lui-même, indépendante de tout "
 "choix d'un joueur : compte de pions, EPC, chances de "
@@ -688,11 +691,11 @@ msgstr ""
 "probabilidades de victoria/gammon/backgammon, equidad cubeless. Verdadera"
 " antes de la tirada."
 
-#: ../../source/glossaire.rst:175
+#: ../../source/glossaire.rst:177
 msgid "Ligne avant le jet (*pre-roll baseline*)"
 msgstr "Línea previa a la tirada"
 
-#: ../../source/glossaire.rst:176
+#: ../../source/glossaire.rst:178
 msgid ""
 "Le vecteur des chances de gain/gammon/backgammon et de l'équité cubeless,"
 " affiché en tête de la liste des coups candidats une fois les dés jetés. "
@@ -704,11 +707,11 @@ msgstr ""
 "lanzados los dados. La diferencia entre esta línea y una jugada mide la "
 "suerte de la tirada, nunca el mérito de la jugada realizada."
 
-#: ../../source/glossaire.rst:181
+#: ../../source/glossaire.rst:183
 msgid "Décision (*decision*)"
 msgstr "Decisión"
 
-#: ../../source/glossaire.rst:182
+#: ../../source/glossaire.rst:184
 msgid ""
 "La réponse à la question que le plateau pose : le classement des coups "
 "candidats quand des dés sont jetés, ou les trois options de videau (pas "
@@ -720,11 +723,11 @@ msgstr ""
 "opciones de cubo y su veredicto. Una posición nunca plantea ambas "
 "preguntas a la vez."
 
-#: ../../source/glossaire.rst:187
+#: ../../source/glossaire.rst:189
 msgid "Verdict"
 msgstr "Veredicto"
 
-#: ../../source/glossaire.rst:188
+#: ../../source/glossaire.rst:190
 msgid ""
 "Laquelle des options d'une décision de videau est la bonne : *pas de "
 "double*, *double/prend*, *double/passe* ou *trop bon (pour doubler)*, "
@@ -740,11 +743,11 @@ msgstr ""
 "*rechazado* (el motor declinó la posición, típicamente un marcador fuera "
 "del alcance de su tabla)."
 
-#: ../../source/glossaire.rst:195
+#: ../../source/glossaire.rst:197
 msgid "Trop bon (*too good*)"
 msgstr "Demasiado bueno"
 
-#: ../../source/glossaire.rst:196
+#: ../../source/glossaire.rst:198
 msgid ""
 "Le verdict qui dit que la position est si favorable que doubler "
 "inciterait l'adversaire à passer alors que jouer sans doubler rapporte "
@@ -754,11 +757,11 @@ msgstr ""
 "llevaría al adversario a pasar, mientras que jugar sin doblar reporta más"
 " — un cubo que más vale conservar."
 
-#: ../../source/glossaire.rst:200
+#: ../../source/glossaire.rst:202
 msgid "Carte des scores (*score map*)"
 msgstr "Mapa de marcadores (*score map*)"
 
-#: ../../source/glossaire.rst:201
+#: ../../source/glossaire.rst:203
 msgid ""
 "La meilleure décision d'une même position — coup avec des dés, verdict de"
 " videau sans — à chaque score d'un match, en une grille *away × away*. "
@@ -768,11 +771,11 @@ msgstr ""
 "cubo sin ellos — en cada marcador de un match, en una cuadrícula *away × "
 "away*. Véase :ref:`eval_cartes`."
 
-#: ../../source/glossaire.rst:205
+#: ../../source/glossaire.rst:207
 msgid "Carte des jets (*roll map*)"
 msgstr "Mapa de tiradas (*roll map*)"
 
-#: ../../source/glossaire.rst:206
+#: ../../source/glossaire.rst:208
 msgid ""
 "Ce que fait chacun des 21 jets d'une position où le joueur au trait n'a "
 "pas encore lancé : meilleur coup, équité après lui, écart à la moyenne "
@@ -783,11 +786,11 @@ msgstr ""
 "diferencia con la media ponderada por las probabilidades de la tirada. "
 "Véase :ref:`eval_cartes`."
 
-#: ../../source/glossaire.rst:210
+#: ../../source/glossaire.rst:212
 msgid "Marché perdu (*lost market*)"
 msgstr "Mercado perdido (*lost market*)"
 
-#: ../../source/glossaire.rst:211
+#: ../../source/glossaire.rst:213
 msgid ""
 "Un jet après lequel un double du joueur serait refusé : sa décision de "
 "videau, sur la position que l'adversaire va lancer, est double/passe ou "
@@ -798,11 +801,11 @@ msgstr ""
 "doblar/rechazar o demasiado bueno. Solo se cuenta si el jugador tiene "
 "acceso al cubo."
 
-#: ../../source/glossaire.rst:215
+#: ../../source/glossaire.rst:217
 msgid "Tâche (*task*)"
 msgstr "Tarea (*task*)"
 
-#: ../../source/glossaire.rst:216
+#: ../../source/glossaire.rst:218
 msgid ""
 "Un travail qui dure au-delà d'un clic — analyse gammonNet par lots, "
 "rollout, maintenance, import, tables de bearoff, synchronisation —, "
@@ -814,11 +817,11 @@ msgstr ""
 " ligado a su biblioteca y listado en el :ref:`panel Cálculos "
 "<manuel_calculs>`."
 
-#: ../../source/glossaire.rst:221
+#: ../../source/glossaire.rst:223
 msgid "File (*queue*)"
 msgstr "Cola (*queue*)"
 
-#: ../../source/glossaire.rst:222
+#: ../../source/glossaire.rst:224
 msgid ""
 "L'ordre d'attente des tâches qui écrivent une même bibliothèque : une "
 "seule tourne à la fois, les autres attendent leur tour au lieu d'être "
@@ -828,11 +831,11 @@ msgstr ""
 "una se ejecuta a la vez, las demás esperan su turno en lugar de ser "
 "rechazadas."
 
-#: ../../source/glossaire.rst:226
+#: ../../source/glossaire.rst:228
 msgid "Priorité visible (*visible priority*)"
 msgstr "Prioridad visible (*visible priority*)"
 
-#: ../../source/glossaire.rst:227
+#: ../../source/glossaire.rst:229
 msgid ""
 "Le rang d'un calcul dont le résultat est à l'écran (l'évaluation, une "
 "carte) : il passe avant un rollout demandé, qui passe lui-même avant une "
@@ -844,11 +847,11 @@ msgstr ""
 " un análisis de fondo; una tarea menos prioritaria *cede* en su punto de "
 "control y se reanuda después."
 
-#: ../../source/glossaire.rst:232
+#: ../../source/glossaire.rst:234
 msgid "Chance (*luck*)"
 msgstr "Suerte"
 
-#: ../../source/glossaire.rst:233
+#: ../../source/glossaire.rst:235
 msgid ""
 "L'apport du lancer de dés à l'équité d'un coup, lu depuis le fichier "
 "source à l'import (eXtreme Gammon, GNUbg) et jamais recalculé par "
@@ -860,11 +863,11 @@ msgstr ""
 "por blunderDB. Los formatos que no la transportan (BGF, Jellyfish "
 "``.mat``) nunca la proporcionan, y la importación no es retroactiva."
 
-#: ../../source/glossaire.rst:238
+#: ../../source/glossaire.rst:240
 msgid "Blunder"
 msgstr "Blunder (metedura de pata)"
 
-#: ../../source/glossaire.rst:239
+#: ../../source/glossaire.rst:241
 msgid ""
 "Un coup ou une décision de videau dont l'erreur (l'écart d'équité avec le"
 " meilleur choix) dépasse un seuil ; la commande ``bl`` (ou ``blunders``) "
@@ -876,11 +879,11 @@ msgstr ""
 " directamente los peores errores retenidos por el filtro de las "
 "estadísticas."
 
-#: ../../source/glossaire.rst:244
+#: ../../source/glossaire.rst:246
 msgid "Millipoint (mpt)"
 msgstr "Milipunto (mpt)"
 
-#: ../../source/glossaire.rst:245
+#: ../../source/glossaire.rst:247
 msgid ""
 "Un millième de point d'équité : une erreur de 0,100 d'équité vaut 100 "
 "mpt. C'est l'unité dans laquelle se lisent les grandeurs d'une position —"
@@ -896,11 +899,11 @@ msgstr ""
 "esta escala: su factor es 500 y no 1000, de modo que un PR de 5,0 vale 10"
 " mpt de error medio por decisión."
 
-#: ../../source/glossaire.rst:253
+#: ../../source/glossaire.rst:255
 msgid "PR (*Performance Rating*)"
 msgstr "PR (Performance Rating)"
 
-#: ../../source/glossaire.rst:254
+#: ../../source/glossaire.rst:256
 msgid ""
 "Le coût moyen des erreurs d'un joueur, coups et videau confondus : "
 "l'erreur moyenne d'équité par décision comptée, multipliée par 500 comme "
@@ -914,11 +917,11 @@ msgstr ""
 "0,010 de equidad perdida por decisión. Véase :ref:`stats_parity` para las"
 " reglas exactas de recuento (paridad con eXtreme Gammon y GNUbg)."
 
-#: ../../source/glossaire.rst:260
+#: ../../source/glossaire.rst:262
 msgid "Snowie Error Rate"
 msgstr "Snowie Error Rate"
 
-#: ../../source/glossaire.rst:261
+#: ../../source/glossaire.rst:263
 msgid ""
 "Le même numérateur que le PR (la somme des erreurs), mais rapporté au "
 "nombre de coups joués plutôt qu'au nombre de décisions comptées — plus "
@@ -928,11 +931,11 @@ msgstr ""
 "número de jugadas realizadas en lugar del número de decisiones contadas —"
 " más estable de una herramienta a otra. Véase :ref:`stats_parity`."
 
-#: ../../source/glossaire.rst:265
+#: ../../source/glossaire.rst:267
 msgid "Coût MWC (*MWC cost*)"
 msgstr "Coste MWC"
 
-#: ../../source/glossaire.rst:266
+#: ../../source/glossaire.rst:268
 msgid ""
 "Une erreur de videau exprimée en points de pourcentage de chances de "
 "gagner le match (*Match Winning Chance*), plutôt qu'en équité — la "
@@ -943,11 +946,11 @@ msgstr ""
 "Chance, en lugar de en equidad — la magnitud natural para comparar al "
 "mismo jugador en distintos marcadores de match."
 
-#: ../../source/glossaire.rst:271
+#: ../../source/glossaire.rst:273
 msgid "Collection"
 msgstr "Colección"
 
-#: ../../source/glossaire.rst:272
+#: ../../source/glossaire.rst:274
 msgid ""
 "Un ensemble nommé et ordonné de positions que l'utilisateur assemble à la"
 " main, glisser-déposer compris. L'appartenance à une collection est un "
@@ -959,11 +962,11 @@ msgstr ""
 "gesto explícito, a diferencia de una posición importada individualmente "
 "(véase :ref:`panneau_collections`)."
 
-#: ../../source/glossaire.rst:277
+#: ../../source/glossaire.rst:279
 msgid "Paquet Anki (*Anki deck*)"
 msgstr "Mazo Anki"
 
-#: ../../source/glossaire.rst:278
+#: ../../source/glossaire.rst:280
 msgid ""
 "Un ensemble de positions transformées en cartes à réviser par répétition "
 "espacée (algorithme FSRS). Voir :ref:`panneau_anki`."
@@ -971,11 +974,11 @@ msgstr ""
 "Un conjunto de posiciones convertidas en tarjetas repasadas mediante "
 "repetición espaciada (el algoritmo FSRS). Véase :ref:`panneau_anki`."
 
-#: ../../source/glossaire.rst:281
+#: ../../source/glossaire.rst:283
 msgid "Carte de révision (*review card*)"
 msgstr "Tarjeta de repaso"
 
-#: ../../source/glossaire.rst:282
+#: ../../source/glossaire.rst:284
 msgid ""
 "Une position d'un paquet Anki, présentée comme une question : le plateau "
 "est la question, l'analyse enregistrée est la réponse, masquée jusqu'au "
@@ -985,11 +988,11 @@ msgstr ""
 " la pregunta, el análisis almacenado es la respuesta, oculta hasta el "
 "gesto que la revela."
 
-#: ../../source/glossaire.rst:286
+#: ../../source/glossaire.rst:288
 msgid "Commentaire (*comment*)"
 msgstr "Comentario"
 
-#: ../../source/glossaire.rst:287
+#: ../../source/glossaire.rst:289
 msgid ""
 "Un texte libre attaché à une position, tapé par l'utilisateur ou repris "
 "d'un fichier importé. Une position peut en porter plusieurs, chacun signé"
@@ -1004,11 +1007,11 @@ msgstr ""
 "etiqueta, que el filtro ``#palabra`` localiza (véase "
 ":ref:`panneau_commentaires`)."
 
-#: ../../source/glossaire.rst:293
+#: ../../source/glossaire.rst:295
 msgid "Joueur (*player*)"
 msgstr "Jugador"
 
-#: ../../source/glossaire.rst:294
+#: ../../source/glossaire.rst:296
 msgid ""
 "Un nom exactement tel qu'il apparaît dans un match importé. blunderDB ne "
 "devine pas la personne derrière le nom : la même personne signant sous "
@@ -1020,11 +1023,11 @@ msgstr ""
 "dos grafías son dos jugadores distintos, hasta una fusión explícita "
 "(«Gestionar jugadores»)."
 
-#: ../../source/glossaire.rst:299
+#: ../../source/glossaire.rst:301
 msgid "Filigrane (*watermark*)"
 msgstr "Filigrana"
 
-#: ../../source/glossaire.rst:300
+#: ../../source/glossaire.rst:302
 msgid ""
 "La déclaration signée, apposée par qui exporte une base, de ce qu'elle "
 "est et d'où elle vient. Infalsifiable mais pas inamovible, elle ne "
@@ -1035,11 +1038,11 @@ msgstr ""
 " y de dónde viene. Infalsificable pero no inamovible, nunca registra nada"
 " del lado del destinatario. Véase :ref:`diffusion_controlee`."
 
-#: ../../source/glossaire.rst:305
+#: ../../source/glossaire.rst:307
 msgid "Identité d'émetteur (*issuer identity*)"
 msgstr "Identidad de emisor"
 
-#: ../../source/glossaire.rst:306
+#: ../../source/glossaire.rst:308
 msgid ""
 "La clé qui signe les filigranes d'une personne — créée d'elle-même au "
 "premier filigrane apposé, et déplaçable d'une machine à l'autre par un "
@@ -1049,11 +1052,11 @@ msgstr ""
 "la primera filigrana aplicada, y transferible de una máquina a otra como "
 "un solo archivo."
 
-#: ../../source/glossaire.rst:310
+#: ../../source/glossaire.rst:312
 msgid "Fichier protégé (.dbx)"
 msgstr "Archivo protegido (.dbx)"
 
-#: ../../source/glossaire.rst:311
+#: ../../source/glossaire.rst:313
 msgid ""
 "Une base exportée et chiffrée par mot de passe, ouverte une fois puis "
 "ordinaire. Elle protège le fichier en transit, pas son contenu : qui "
@@ -1063,11 +1066,11 @@ msgstr ""
 "ordinaria. Protege el archivo en tránsito, no su contenido: quien reciba "
 "la contraseña puede abrirlo."
 
-#: ../../source/glossaire.rst:315
+#: ../../source/glossaire.rst:317
 msgid "Tenant"
 msgstr "Tenant"
 
-#: ../../source/glossaire.rst:316
+#: ../../source/glossaire.rst:318
 msgid ""
 "En mode serveur, le propriétaire d'un ensemble de positions, matchs et "
 "collections. Rien de ce qu'un tenant stocke n'est jamais visible à un "

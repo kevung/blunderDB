@@ -1091,7 +1091,7 @@
         },
         "scene": {
             "pip": "pip: {n}",
-            "away": "あと{n}",
+            "away": "{n}-away",
             "crawford": "クロフォード",
             "post": "ポスト",
             "unlimited": "無制限",
@@ -1844,7 +1844,7 @@
         "tabBreakdowns": "内訳",
         "byPhase": "ゲームの段階別",
         "byTag": "タグ別",
-        "byScore": "スコア別（手番側から見た残り点）",
+        "byScore": "スコア別（手番側から見た away）",
         "phase": "段階",
         "tag": "タグ",
         "score": "スコア",
@@ -2302,7 +2302,7 @@
         "opening": {
             "promptOpening": "オープニング {roll} を指してください。",
             "promptReply": "応手 {roll} を指してください。",
-            "score": "あなたは残り {you} ポイント、相手は残り {them} ポイント。",
+            "score": "あなた：{you}-away、相手：{them}-away。",
             "money": "マネーゲーム。",
             "after": "オープニング {move} の後。",
             "colPlay": "手",
@@ -3435,8 +3435,8 @@
             "standard": "標準",
             "speed": "スピード"
         },
-        "awayPlayer1": "プレイヤー1 残り",
-        "awayPlayer2": "プレイヤー2 残り",
+        "awayPlayer1": "プレイヤー1 away",
+        "awayPlayer2": "プレイヤー2 away",
         "side": "担当する側",
         "level": "ボットのレベル",
         "levelPly": "{name}({ply}手読み)",
@@ -3896,11 +3896,11 @@
         "cube": "キューブ {n}",
         "longRaces": "長いレース（ライブ）",
         "lastRoll": "ラストロール（デッド）",
-        "axisHint": "行／列 = マッチ勝利までの残りポイント",
+        "axisHint": "行／列 = 各プレイヤーの away",
         "aggregatedHint": "セルごとに、テイクポイント×2と×4（それぞれライブ／デッド）、続いてキューブ1・2・4でのギャモン価値。",
-        "neilFormula": "E ≃ 50% + 点差 × Neil(n)、n = 追う側の残りポイント",
-        "neilAxis": "行 = リード側、列 = 追う側（残りポイント）；小さい数字：METとの差",
-        "neilFallback": "リード側が残り1〜2点：METの値"
+        "neilFormula": "E ≃ 50% + 点差 × Neil(n)、n = 追う側の away",
+        "neilAxis": "行 = リード側、列 = 追う側（away）；小さい数字：METとの差",
+        "neilFallback": "リード側が 1-away または 2-away：METの値"
     },
     "actions": {
         "group": {
@@ -4147,8 +4147,8 @@
             "secondDie": "2 個目のダイス",
             "turnBottom": "下のプレイヤー",
             "turnTop": "上のプレイヤー",
-            "awayBottom": "下のプレイヤーの残りポイント",
-            "awayTop": "上のプレイヤーの残りポイント",
+            "awayBottom": "下のプレイヤーの away",
+            "awayTop": "上のプレイヤーの away",
             "unchanged": "変更なし",
             "applyValidate": "適用して確定",
             "sampleShort": "サンプル",
@@ -4163,7 +4163,7 @@
                 "accept": "そのまま確定",
                 "acceptCaption": "キャプションの {dice} を採用",
                 "redo": "「{fix}」を再適用",
-                "score": "残りポイント、下側→上側；0：マネー",
+                "score": "away、下側→上側；0：マネー",
                 "page": "このスコアを p. {page} まで適用",
                 "queue": "キュー："
             }
@@ -4198,7 +4198,7 @@
             "turnBottom": "手番：下のプレイヤー",
             "turnTop": "手番：上のプレイヤー",
             "money": "マネー",
-            "score": "{bottom} away / {top} away",
+            "score": "{bottom}-away / {top}-away",
             "homeRight": "下のインナーボードは右",
             "homeLeft": "下のインナーボードは左",
             "assumed": "推定",
@@ -4282,7 +4282,7 @@
             "rest": "残り"
         },
         "field": {
-            "score": "勝利までの点数：手番のプレイヤー、次に相手 · [$] マネー · c クロフォード",
+            "score": "away スコア：手番のプレイヤー、次に相手 · [$] マネー · c クロフォード",
             "dice": "振ったダイス、大きい方が先 · キューブ判断では無し",
             "cube": "x 手番のプレイヤー、X 相手、1 を超えるときは指数 · 無し：センター",
             "gates": "2 枚以上のチェッカーがあるポイント",

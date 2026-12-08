@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 02:13+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -971,7 +971,7 @@ msgstr ""
 "κατονομάζει την επιλογή που λείπει."
 
 #: ../../source/cli_analyse.rst:535
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
 "``{\"data\": \"<image en base64>\"}``. Il refuse une image plus grande "
@@ -1166,12 +1166,12 @@ msgstr ""
 #: ../../source/cli_analyse.rst:641
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
-"(le répondeur à 4 points, l'ouvreur à 2), ``1-2`` (partie Crawford), "
+"(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
 "``1-1`` (le DMP, un point partout), ``money``."
 msgstr ""
 "``--score <liste>`` — Σκορ προς κλήρωση, χωρισμένα με κόμματα: ``4-2`` (ο"
-" απαντών στους 4 πόντους, ο ανοίγων στους 2), ``1-2`` (παιχνίδι "
-"Crawford), ``1-1`` (το DMP, διπλός πόντος αγώνα), ``money``."
+" απαντών στο 4-away, ο ανοίγων στο 2-away), ``1-2`` (παιχνίδι Crawford), "
+"``1-1`` (το DMP, διπλός πόντος αγώνα), ``money``."
 
 #: ../../source/cli_analyse.rst:643
 msgid ""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2513,8 +2513,8 @@ msgid "m, puis deux chiffres"
 msgstr "m, then two digits"
 
 #: ../../source/raccourcis.rst:1
-msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
-msgstr "Score in points to go, bottom then top; m then 0: unlimited game."
+msgid "Score en away, en bas puis en haut ; m puis 0 : partie libre."
+msgstr "Score in away, bottom then top; m then 0: unlimited game."
 
 #: ../../source/raccourcis.rst:1
 msgid "p, puis une page et ENTREE"

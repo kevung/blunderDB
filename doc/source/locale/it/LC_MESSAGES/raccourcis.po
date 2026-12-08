@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -2563,10 +2563,8 @@ msgid "m, puis deux chiffres"
 msgstr "m, poi due cifre"
 
 #: ../../source/raccourcis.rst:1
-msgid "Score en points restants, en bas puis en haut ; m puis 0 : partie libre."
-msgstr ""
-"Punteggio in punti mancanti, in basso poi in alto; m poi 0: partita "
-"libera."
+msgid "Score en away, en bas puis en haut ; m puis 0 : partie libre."
+msgstr "Punteggio in away, in basso poi in alto; m poi 0: partita libera."
 
 #: ../../source/raccourcis.rst:1
 msgid "p, puis une page et ENTREE"

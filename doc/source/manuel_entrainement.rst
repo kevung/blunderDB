@@ -19,7 +19,7 @@ une recherche se synchronisent automatiquement à l'activation de l'onglet Anki.
 
 **Un paquet de fiches de score.** La troisième source, *Fiches de score*, ne
 demande rien d'autre qu'un nom : blunderDB remplit le paquet avec les 36 scores
-non ordonnés de 2 à 9 away, et la carte d'un score est la fiche que
+non ordonnés de 2-away à 9-away, et la carte d'un score est la fiche que
 l':ref:`exercice Scores <panneau_entrainement>` affiche — points de prise et
 valeurs de gammon, les deux faces. Ce paquet n'existe que si vous le créez :
 36 cartes dues le premier jour sont une dette de révision, et elle se contracte
@@ -245,10 +245,10 @@ Trois réglages, un par ligne ; « Démarrer » est au bout de la bande d'en-tê
 * pour *Ouverture*, à la place de la source, le **jet** posé — *1st roll* (le
   coup d'ouverture) ou *2nd roll* (la réponse) ; *1st roll* par défaut ;
 * pour *Ouverture* encore, le **mode**, exclusif : *Catégories XG* (par défaut) tire
-  parmi les **catégories** cochées — *Money*, *DMP*, *Gammon save* (l'ouvreur à 1 away
-  Crawford, le répondeur à 2 away) et *Gammon go* (l'inverse), cochées d'emblée ;
+  parmi les **catégories** cochées — *Money*, *DMP*, *Gammon save* (l'ouvreur à 1-away
+  Crawford, le répondeur à 2-away) et *Gammon go* (l'inverse), cochées d'emblée ;
   *Match en 5* tire un score à égalité parmi ceux du livre où chaque joueur est à 1 à
-  5 away, sans choix de score. Une catégorie, ou le mode *Match en 5*, que le livre ne
+  5-away, sans choix de score. Une catégorie, ou le mode *Match en 5*, que le livre ne
   tient pas est grisé ;
 * la **limite par question** — aucune, 15, 30 ou 60 secondes.
 
@@ -267,7 +267,7 @@ sont des synonymes de ``train scores``, ``train epc`` de ``train bearoff``,
 Les six exercices
 ~~~~~~~~~~~~~~~~~
 
-**Scores** tire au sort l'un des 36 scores non ordonnés de 2 à 9 away et
+**Scores** tire au sort l'un des 36 scores non ordonnés de 2-away à 9-away et
 affiche une **fiche de score** : deux colonnes — *Vous* et *L'adversaire* — et
 sept lignes — le point de prise au videau 2 puis au videau 4, chacun en course
 longue et au dernier lancer, puis la valeur du gammon aux videaux 1, 2 et 4.
@@ -357,14 +357,14 @@ en *2nd roll*, la réponse de l'adversaire dans la position que laisse un
 **coup d'ouverture à égalité avec le meilleur à ce score**, tiré parmi ceux que
 le livre suit et déjà joué au plateau. Le coup
 est jugé contre le **livre d'ouverture** embarqué dans blunderDB, calculé par ses propres rollouts : pour
-chaque score de sa grille — de 2 à 7 points de part et d'autre, à un point
-d'écart au plus, et la partie Crawford à 1 away contre 2 ou 4 away, dans les
+chaque score de sa grille — de 2-away à 7-away de part et d'autre, à un point
+d'écart au plus, et la partie Crawford à 1-away contre 2 ou 4-away, dans les
 deux sens —, les quinze jets d'ouverture, puis les réponses après les coups
 d'ouverture à égalité avec le meilleur à ce score. Le livre est la seule source
 de l'exercice.
 
 Les scores se tirent par **catégories** (*Money*, *DMP*, *Gammon save*, *Gammon
-go*), parce que, de 4 à 7 away, les meilleurs coups changent à peine d'un score à
+go*), parce que, de 4-away à 7-away, les meilleurs coups changent à peine d'un score à
 l'autre, alors que ces quatre situations jouent différemment. La consigne
 nomme la catégorie à côté du score.
 

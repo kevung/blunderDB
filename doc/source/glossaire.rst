@@ -16,13 +16,13 @@ Position
 ArkID
     La notation textuelle d'une position propre à blunderDB, lisible et
     prononçable : ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` est la position de départ,
-    à 3 points et 4 points du but, 6-5 à jouer, le videau à 4 chez le joueur
+    à 3-away et 4-away, 6-5 à jouer, le videau à 4 chez le joueur
     au trait. Elle s'écrit, se lit, s'affiche, se copie et se colle partout où
     l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et une position
     collée en ArkID retombe sur la même ligne que l'original.
 
     La forme est ``[score]dés:videau(portes)reste``. Le **score** donne les
-    scores « à combien » (*Away score*) du joueur au trait puis de l'adversaire,
+    scores *away* (*Away score*) du joueur au trait puis de l'adversaire,
     ``[$]`` en partie d'argent, un ``c`` marquant la partie Crawford
     (``[14c]``). Les **dés** sont absents pour une décision de videau. Le
     **videau** est ``x`` s'il appartient au joueur au trait, ``X`` à
@@ -139,7 +139,9 @@ Erreur / blunder (*error*, *blunder*)
 
 Score away (*away score*)
     Le nombre de points qu'il reste à un joueur pour gagner le match, de son
-    propre point de vue. Deux valeurs sont des sentinelles plutôt que des
+    propre point de vue : « 3-away » veut dire qu'il lui en faut 3. Le mot
+    *away* reste en anglais dans toutes les langues de l'interface et de la
+    documentation. Deux valeurs sont des sentinelles plutôt que des
     comptes : ``-1`` signifie qu'il n'y a pas de match — le référentiel est
     *money* — et ``0``/``1`` distinguent la partie Crawford (``1``) de la
     partie qui la suit (``0``), pour la même distance à la victoire.

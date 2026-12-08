@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:11+0100\n"
+"POT-Creation-Date: 2026-12-08 01:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1845,17 +1845,17 @@ msgstr "aw:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"Le joueur est à x points du gain du match, quelle que soit sa longueur. "
+"Le joueur est à x-away du gain du match, quelle que soit sa longueur. "
 "Formes ``aw:4``, ``aw:2,5``, ``aw>3`` et ``aw<5`` (bornes comprises). Le "
 "Crawford et l'après-Crawford comptent tous deux pour 1 point (``aw:1`` "
 "les retient) ; le money n'est jamais retenu. Avec ``M``, ``aw`` et ``AW``"
 " s'échangent."
 msgstr ""
-"Ο παίκτης απέχει x πόντους από τη νίκη του ματς, όποιο κι αν είναι το "
-"μήκος του. Μορφές ``aw:4``, ``aw:2,5``, ``aw>3`` και ``aw<5`` (τα όρια "
+"Ο παίκτης είναι x-away από τη νίκη του ματς, όποιο κι αν είναι το μήκος "
+"του. Μορφές ``aw:4``, ``aw:2,5``, ``aw>3`` και ``aw<5`` (τα όρια "
 "περιλαμβάνονται). Το Crawford και το μετά-Crawford μετρούν και τα δύο ως "
-"1 πόντος (το ``aw:1`` τα κρατά και τα δύο)· το money δεν επιλέγεται ποτέ."
-" Με το ``M``, τα ``aw`` και ``AW`` ανταλλάσσονται."
+"1-away (το ``aw:1`` τα κρατά και τα δύο)· το money δεν επιλέγεται ποτέ. "
+"Με το ``M``, τα ``aw`` και ``AW`` ανταλλάσσονται."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--away``"
@@ -1867,13 +1867,13 @@ msgstr "AW:x"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"L'adversaire est à x points du gain du match, dans les formes de ``aw``. "
+"L'adversaire est à x-away du gain du match, dans les formes de ``aw``. "
 "``aw:2 AW:4`` : le joueur mène 2-away contre 4-away ; ``aw:4 AW:4`` : les"
-" deux joueurs sont à 4 points."
+" deux joueurs sont à 4-away."
 msgstr ""
-"Ο αντίπαλος απέχει x πόντους από τη νίκη του ματς, στις μορφές του "
-"``aw``. ``aw:2 AW:4``: ο παίκτης προηγείται 2-away έναντι 4-away· ``aw:4 "
-"AW:4``: και οι δύο παίκτες απέχουν 4 πόντους."
+"Ο αντίπαλος είναι x-away από τη νίκη του ματς, στις μορφές του ``aw``. "
+"``aw:2 AW:4``: ο παίκτης προηγείται 2-away έναντι 4-away· ``aw:4 AW:4``: "
+"και οι δύο παίκτες είναι 4-away."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--opponent-away``"
@@ -1885,11 +1885,11 @@ msgstr "cr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée dans le jeu Crawford : un joueur est à 1 point, le "
+"La position est jouée dans le jeu Crawford : un joueur est à 1-away, le "
 "videau est mort."
 msgstr ""
-"Η θέση παίζεται στο παιχνίδι Crawford: ένας παίκτης απέχει 1 πόντο, ο "
-"κύβος είναι νεκρός."
+"Η θέση παίζεται στο παιχνίδι Crawford: ένας παίκτης είναι 1-away, ο κύβος"
+" είναι νεκρός."
 
 #: ../../source/cmd_mode.rst:1
 msgid "``--crawford game``"
@@ -1901,12 +1901,12 @@ msgstr "pcr"
 
 #: ../../source/cmd_mode.rst:1
 msgid ""
-"La position est jouée après le jeu Crawford : un joueur est à 1 point, le"
-" videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1 point en après-"
+"La position est jouée après le jeu Crawford : un joueur est à 1-away, le "
+"videau est vivant. ``AW:1 pcr`` : l'adversaire est à 1-away en après-"
 "Crawford. ``cr`` et ``pcr`` ensemble ne retiennent rien."
 msgstr ""
-"Η θέση παίζεται μετά το παιχνίδι Crawford: ένας παίκτης απέχει 1 πόντο, ο"
-" κύβος είναι ζωντανός. ``AW:1 pcr``: ο αντίπαλος απέχει 1 πόντο, μετά το "
+"Η θέση παίζεται μετά το παιχνίδι Crawford: ένας παίκτης είναι 1-away, ο "
+"κύβος είναι ζωντανός. ``AW:1 pcr``: ο αντίπαλος είναι 1-away, μετά το "
 "Crawford. Τα ``cr`` και ``pcr`` μαζί δεν επιλέγουν τίποτα."
 
 #: ../../source/cmd_mode.rst:1
@@ -2114,7 +2114,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "Μεταγραφή από τερματικό"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format
+#, no-python-brace-format, python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"
