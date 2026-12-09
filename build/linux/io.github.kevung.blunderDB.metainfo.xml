@@ -86,6 +86,11 @@
   </branding>
 
   <releases>
+    <release version="0.65.2" date="2026-12-09">
+      <description>
+        <p>On Linux, a video no longer freezes the window when GStreamer's good plugins are missing: the player shows the install command instead, and the packages now depend on them. Send to another database from collections, lessons, Anki decks and tournament matches; the away score stays in English in every language.</p>
+      </description>
+    </release>
     <release version="0.65.1" date="2026-12-08">
       <description>
         <p>Withdrawing a tournament result is refused once it has been used; a double left unanswered and followed by a move is imported as taken.</p>
