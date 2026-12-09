@@ -714,7 +714,7 @@
             {/if}
             {#if stalledOut && mux?.command}
                 <code class="video-command" data-testid="video-remux-command">{mux.command}</code>
-                <button class="video-btn" onclick={copyCommand}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
+                <button class="video-btn" onclick={() => copyCommand()}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
             {/if}
             {#if stalledOut}<button class="video-btn" data-testid="video-retry" onclick={retryStalled}>{$t('video.stalledRetry')}</button>{/if}
         </div>
@@ -727,7 +727,7 @@
             {#if repair?.state === 'failed'}<p class="video-hint" data-testid="video-repair-failed">{repair.reason}</p>{/if}
             <code class="video-command">{mux.command}</code>
             <div class="video-mux-actions">
-                <button class="video-btn" onclick={copyCommand}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
+                <button class="video-btn" onclick={() => copyCommand()}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
                 <button class="video-btn" data-testid="video-mux-dismiss" onclick={() => (muxDismissed = true)}>{$t('video.muxDismiss')}</button>
             </div>
         </div>
