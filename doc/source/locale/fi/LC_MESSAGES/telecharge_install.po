@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 11:28+0200\n"
+"POT-Creation-Date: 2026-12-09 01:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -420,8 +420,10 @@ msgid ""
 "pour le H.264 et le HEVC (paquets ``gstreamer1.0-plugins-good``, "
 "``gstreamer1.0-plugins-bad`` et ``gstreamer1.0-libav`` sur Debian, Ubuntu"
 " et Mint ; ``gstreamer1-plugins-good``, ``gstreamer1-plugins-bad-free`` "
-"et ``gstreamer1-libav`` sur Fedora). Le paquet AUR les propose en "
-"dépendances optionnelles ; le Flatpak embarque l'extension "
+"et ``gstreamer1-libav`` sur Fedora). Les paquets AUR, ``.deb`` et "
+"``.rpm`` installent ``gst-plugins-good`` avec blunderDB ; le paquet AUR "
+"propose les deux autres en dépendances optionnelles, les paquets ``.deb``"
+" et ``.rpm`` les recommandent. Le Flatpak embarque l'extension "
 "``org.freedesktop.Platform.ffmpeg-full``. Sous Windows, le HEVC demande "
 "l'extension « Extensions vidéo HEVC » du Microsoft Store ; macOS lit ces "
 "formats nativement. Un fichier que le webview ne lit pas est signalé dans"
@@ -433,17 +435,20 @@ msgstr ""
 "ja ``gst-libav`` (paketit ``gstreamer1.0-plugins-good``, ``gstreamer1.0"
 "-plugins-bad`` ja ``gstreamer1.0-libav`` Debianissa, Ubuntussa ja "
 "Mintissä; ``gstreamer1-plugins-good``, ``gstreamer1-plugins-bad-free`` ja"
-" ``gstreamer1-libav`` Fedorassa). AUR-paketti tarjoaa ne valinnaisina "
-"riippuvuuksina; Flatpak sisältää laajennuksen ``org.freedesktop.Platform"
-".ffmpeg-full``. Windowsissa HEVC vaatii Microsoft Storen laajennuksen "
-"”HEVC-videolaajennukset”; macOS toistaa nämä muodot natiivisti. Tiedosto,"
-" jota webview ei toista, ilmoitetaan videopaneelissa muotonsa kera."
+" ``gstreamer1-libav`` Fedorassa). AUR-, ``.deb``- ja ``.rpm``-paketit "
+"asentavat ``gst-plugins-good``-paketin blunderDB:n mukana; AUR-paketti "
+"tarjoaa kaksi muuta valinnaisina riippuvuuksina, ``.deb``- ja "
+"``.rpm``-paketit suosittelevat niitä. Flatpak sisältää laajennuksen "
+"``org.freedesktop.Platform.ffmpeg-full``. Windowsissa HEVC vaatii "
+"Microsoft Storen laajennuksen ”HEVC-videolaajennukset”; macOS toistaa "
+"nämä muodot natiivisti. Tiedosto, jota webview ei toista, ilmoitetaan "
+"videopaneelissa muotonsa kera."
 
-#: ../../source/telecharge_install.rst:201
+#: ../../source/telecharge_install.rst:203
 msgid "Archive .tar.gz"
 msgstr ".tar.gz-arkisto"
 
-#: ../../source/telecharge_install.rst:203
+#: ../../source/telecharge_install.rst:205
 msgid ""
 "Pour les autres distributions. L'extraction d'une archive conserve le bit"
 " exécutable, aucun ``chmod`` n'est donc nécessaire :"
@@ -451,7 +456,7 @@ msgstr ""
 "Muille jakeluille. Arkiston purkaminen säilyttää suoritusbitin, joten "
 "``chmod`` ei ole tarpeen:"
 
-#: ../../source/telecharge_install.rst:212
+#: ../../source/telecharge_install.rst:214
 msgid ""
 "L'exécutable de l'archive s'appelle ``blunderDB``, avec les majuscules. "
 "Les paquets ``.deb``, ``.rpm``, AUR et Flatpak installent en plus le lien"
@@ -467,11 +472,11 @@ msgstr ""
 "tiedoston vieressä. Saat sen ``PATH``-polkuusi komennolla ``ln -s "
 "\"$PWD/blunderDB\" ~/.local/bin/blunderdb``."
 
-#: ../../source/telecharge_install.rst:220
+#: ../../source/telecharge_install.rst:222
 msgid "Binaire brut (méthode avancée)"
 msgstr "Raaka binääri (edistynyt menetelmä)"
 
-#: ../../source/telecharge_install.rst:222
+#: ../../source/telecharge_install.rst:224
 msgid ""
 "Le binaire brut |latest_linux_exe| reste disponible. Comme un navigateur "
 "retire le bit exécutable au téléchargement, il faut le rétablir avant la "
@@ -481,7 +486,7 @@ msgstr ""
 "poistaa suoritusbitin latauksen yhteydessä, se on palautettava ennen "
 "ensimmäistä suoritusta:"
 
-#: ../../source/telecharge_install.rst:230
+#: ../../source/telecharge_install.rst:232
 msgid ""
 "Deux variantes Linux sont publiées selon la version de la bibliothèque "
 "webkit2gtk. Si vous obtenez l'erreur ``libwebkit2gtk-4.0.so.37: cannot "
@@ -497,11 +502,11 @@ msgstr ""
 "|latest_linux_webkit2gtk41_exe|. Natiivipaketit valitsevat oikean "
 "riippuvuuden automaattisesti."
 
-#: ../../source/telecharge_install.rst:239
+#: ../../source/telecharge_install.rst:241
 msgid "Image Docker (mode serveur)"
 msgstr "Docker-levykuva (palvelintila)"
 
-#: ../../source/telecharge_install.rst:241
+#: ../../source/telecharge_install.rst:243
 msgid ""
 "Le mode serveur (:ref:`headless`) n'a pas besoin de l'application de "
 "bureau : chaque version publie l'image ``ghcr.io/kevung/blunderdb-serve``"
@@ -513,7 +518,7 @@ msgstr ""
 "rekisteriin alustoille ``linux/amd64`` ja ``linux/arm64``, sekä "
 "versiotunnisteella että tunnisteella ``latest``:"
 
-#: ../../source/telecharge_install.rst:250
+#: ../../source/telecharge_install.rst:252
 msgid ""
 "Le lancement, la configuration et l'avertissement sur le mandataire "
 "d'authentification sont décrits dans :ref:`headless_docker_image`."
@@ -521,11 +526,11 @@ msgstr ""
 "Käynnistys, määritys ja varoitus todentavasta välityspalvelimesta on "
 "kuvattu kohdassa :ref:`headless_docker_image`."
 
-#: ../../source/telecharge_install.rst:256
+#: ../../source/telecharge_install.rst:258
 msgid "Manifestes winget et Homebrew"
 msgstr "winget- ja Homebrew-manifestit"
 
-#: ../../source/telecharge_install.rst:258
+#: ../../source/telecharge_install.rst:260
 msgid ""
 "Chaque release fournit un manifeste `winget "
 "<https://learn.microsoft.com/windows/package-manager/>`__ (``blunderDB-"
@@ -546,11 +551,11 @@ msgstr ""
 "luonnetta: se pysyy allekirjoittamattomana, ja alla kuvatut varoitukset "
 "pätevät sellaisinaan."
 
-#: ../../source/telecharge_install.rst:268
+#: ../../source/telecharge_install.rst:270
 msgid "Avertissements Windows et Mac"
 msgstr "Windows- ja Mac-varoitukset"
 
-#: ../../source/telecharge_install.rst:270
+#: ../../source/telecharge_install.rst:272
 msgid ""
 "Sous Windows, il est possible que ce dernier émette des réticences à "
 "exécuter blunderDB. Voir :ref:`annexe_windows_malware` pour comprendre "
@@ -560,7 +565,7 @@ msgstr ""
 ":ref:`annexe_windows_malware` ymmärtääksesi miksi ja ohittaaksesi "
 "mahdolliset estot."
 
-#: ../../source/telecharge_install.rst:274
+#: ../../source/telecharge_install.rst:276
 msgid ""
 "Sous Mac, il est possible que ce dernier émette des réticences à exécuter"
 " blunderDB. Voir :ref:`annexe_mac_malware` pour comprendre pourquoi et "

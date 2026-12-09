@@ -190,8 +190,10 @@ sous Linux, ceux de GStreamer. Pour lire le MP4 et le WebM, installez
 ``gst-plugins-good``, et ``gst-plugins-bad`` et ``gst-libav`` pour le H.264 et
 le HEVC (paquets ``gstreamer1.0-plugins-good``, ``gstreamer1.0-plugins-bad`` et
 ``gstreamer1.0-libav`` sur Debian, Ubuntu et Mint ; ``gstreamer1-plugins-good``,
-``gstreamer1-plugins-bad-free`` et ``gstreamer1-libav`` sur Fedora). Le
-paquet AUR les propose en dépendances optionnelles ; le Flatpak embarque
+``gstreamer1-plugins-bad-free`` et ``gstreamer1-libav`` sur Fedora). Les
+paquets AUR, ``.deb`` et ``.rpm`` installent ``gst-plugins-good`` avec
+blunderDB ; le paquet AUR propose les deux autres en dépendances optionnelles,
+les paquets ``.deb`` et ``.rpm`` les recommandent. Le Flatpak embarque
 l'extension ``org.freedesktop.Platform.ffmpeg-full``. Sous Windows, le HEVC
 demande l'extension « Extensions vidéo HEVC » du Microsoft Store ; macOS lit
 ces formats nativement. Un fichier que le webview ne lit pas est signalé dans

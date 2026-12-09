@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 11:28+0200\n"
+"POT-Creation-Date: 2026-12-09 01:54+0100\n"
 "PO-Revision-Date: 2025-02-05 23:51+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -414,8 +414,10 @@ msgid ""
 "pour le H.264 et le HEVC (paquets ``gstreamer1.0-plugins-good``, "
 "``gstreamer1.0-plugins-bad`` et ``gstreamer1.0-libav`` sur Debian, Ubuntu"
 " et Mint ; ``gstreamer1-plugins-good``, ``gstreamer1-plugins-bad-free`` "
-"et ``gstreamer1-libav`` sur Fedora). Le paquet AUR les propose en "
-"dépendances optionnelles ; le Flatpak embarque l'extension "
+"et ``gstreamer1-libav`` sur Fedora). Les paquets AUR, ``.deb`` et "
+"``.rpm`` installent ``gst-plugins-good`` avec blunderDB ; le paquet AUR "
+"propose les deux autres en dépendances optionnelles, les paquets ``.deb``"
+" et ``.rpm`` les recommandent. Le Flatpak embarque l'extension "
 "``org.freedesktop.Platform.ffmpeg-full``. Sous Windows, le HEVC demande "
 "l'extension « Extensions vidéo HEVC » du Microsoft Store ; macOS lit ces "
 "formats nativement. Un fichier que le webview ne lit pas est signalé dans"
@@ -427,18 +429,20 @@ msgstr ""
 " and HEVC (packages ``gstreamer1.0-plugins-good``, ``gstreamer1.0"
 "-plugins-bad`` and ``gstreamer1.0-libav`` on Debian, Ubuntu and Mint; "
 "``gstreamer1-plugins-good``, ``gstreamer1-plugins-bad-free`` and "
-"``gstreamer1-libav`` on Fedora). The AUR package lists them as optional "
-"dependencies; the Flatpak ships the ``org.freedesktop.Platform.ffmpeg-"
+"``gstreamer1-libav`` on Fedora). The AUR, ``.deb`` and ``.rpm`` packages "
+"install ``gst-plugins-good`` with blunderDB; the AUR package lists the "
+"other two as optional dependencies, the ``.deb`` and ``.rpm`` packages "
+"recommend them. The Flatpak ships the ``org.freedesktop.Platform.ffmpeg-"
 "full`` extension. On Windows, HEVC needs the \"HEVC Video Extensions\" "
 "add-on from the Microsoft Store; macOS plays these formats natively. A "
 "file the webview cannot play is reported in the video pane, with its "
 "format."
 
-#: ../../source/telecharge_install.rst:201
+#: ../../source/telecharge_install.rst:203
 msgid "Archive .tar.gz"
 msgstr ".tar.gz archive"
 
-#: ../../source/telecharge_install.rst:203
+#: ../../source/telecharge_install.rst:205
 msgid ""
 "Pour les autres distributions. L'extraction d'une archive conserve le bit"
 " exécutable, aucun ``chmod`` n'est donc nécessaire :"
@@ -446,7 +450,7 @@ msgstr ""
 "For other distributions. Extracting an archive preserves the executable "
 "bit, so no ``chmod`` is needed:"
 
-#: ../../source/telecharge_install.rst:212
+#: ../../source/telecharge_install.rst:214
 msgid ""
 "L'exécutable de l'archive s'appelle ``blunderDB``, avec les majuscules. "
 "Les paquets ``.deb``, ``.rpm``, AUR et Flatpak installent en plus le lien"
@@ -461,11 +465,11 @@ msgstr ""
 "uses; the archive carries the same link next to the executable. To have "
 "it on your ``PATH``: ``ln -s \"$PWD/blunderDB\" ~/.local/bin/blunderdb``."
 
-#: ../../source/telecharge_install.rst:220
+#: ../../source/telecharge_install.rst:222
 msgid "Binaire brut (méthode avancée)"
 msgstr "Raw binary (advanced method)"
 
-#: ../../source/telecharge_install.rst:222
+#: ../../source/telecharge_install.rst:224
 msgid ""
 "Le binaire brut |latest_linux_exe| reste disponible. Comme un navigateur "
 "retire le bit exécutable au téléchargement, il faut le rétablir avant la "
@@ -475,7 +479,7 @@ msgstr ""
 "strips the executable bit on download, you must restore it before the "
 "first run:"
 
-#: ../../source/telecharge_install.rst:230
+#: ../../source/telecharge_install.rst:232
 msgid ""
 "Deux variantes Linux sont publiées selon la version de la bibliothèque "
 "webkit2gtk. Si vous obtenez l'erreur ``libwebkit2gtk-4.0.so.37: cannot "
@@ -491,11 +495,11 @@ msgstr ""
 "build |latest_linux_webkit2gtk41_exe|. Native packages select the correct"
 " dependency automatically."
 
-#: ../../source/telecharge_install.rst:239
+#: ../../source/telecharge_install.rst:241
 msgid "Image Docker (mode serveur)"
 msgstr "Docker image (server mode)"
 
-#: ../../source/telecharge_install.rst:241
+#: ../../source/telecharge_install.rst:243
 msgid ""
 "Le mode serveur (:ref:`headless`) n'a pas besoin de l'application de "
 "bureau : chaque version publie l'image ``ghcr.io/kevung/blunderdb-serve``"
@@ -507,7 +511,7 @@ msgstr ""
 "the GitHub registry, for ``linux/amd64`` and ``linux/arm64``, under the "
 "version tag and under ``latest``:"
 
-#: ../../source/telecharge_install.rst:250
+#: ../../source/telecharge_install.rst:252
 msgid ""
 "Le lancement, la configuration et l'avertissement sur le mandataire "
 "d'authentification sont décrits dans :ref:`headless_docker_image`."
@@ -515,11 +519,11 @@ msgstr ""
 "Starting it, configuring it and the warning about the authenticating "
 "proxy are described in :ref:`headless_docker_image`."
 
-#: ../../source/telecharge_install.rst:256
+#: ../../source/telecharge_install.rst:258
 msgid "Manifestes winget et Homebrew"
 msgstr "winget and Homebrew manifests"
 
-#: ../../source/telecharge_install.rst:258
+#: ../../source/telecharge_install.rst:260
 msgid ""
 "Chaque release fournit un manifeste `winget "
 "<https://learn.microsoft.com/windows/package-manager/>`__ (``blunderDB-"
@@ -539,11 +543,11 @@ msgstr ""
 "executable: it stays unsigned, and the warnings described below apply as "
 "they are."
 
-#: ../../source/telecharge_install.rst:268
+#: ../../source/telecharge_install.rst:270
 msgid "Avertissements Windows et Mac"
 msgstr "Windows and Mac warnings"
 
-#: ../../source/telecharge_install.rst:270
+#: ../../source/telecharge_install.rst:272
 msgid ""
 "Sous Windows, il est possible que ce dernier émette des réticences à "
 "exécuter blunderDB. Voir :ref:`annexe_windows_malware` pour comprendre "
@@ -553,7 +557,7 @@ msgstr ""
 ":ref:`annexe_windows_malware` for an explanation of why and how to bypass"
 " any potential blocks."
 
-#: ../../source/telecharge_install.rst:274
+#: ../../source/telecharge_install.rst:276
 msgid ""
 "Sous Mac, il est possible que ce dernier émette des réticences à exécuter"
 " blunderDB. Voir :ref:`annexe_mac_malware` pour comprendre pourquoi et "

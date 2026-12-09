@@ -84,12 +84,23 @@ scripts:
   postinstall: build/linux/postinstall.sh
   postremove: build/linux/postremove.sh
 
+# The good plugins are a hard dependency: without their autoaudiosink WebKitGTK aborts its
+# web process as soon as a video is opened. The decoders are only recommended: without them a
+# video fails to play, nothing crashes (and Fedora ships gstreamer1-libav in RPM Fusion only).
 overrides:
   deb:
     depends:
       - libwebkit2gtk-4.1-0
       - libgtk-3-0
+      - gstreamer1.0-plugins-good
+    recommends:
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-libav
   rpm:
     depends:
       - webkit2gtk4.1
       - gtk3
+      - gstreamer1-plugins-good
+    recommends:
+      - gstreamer1-plugins-bad-free
+      - gstreamer1-libav

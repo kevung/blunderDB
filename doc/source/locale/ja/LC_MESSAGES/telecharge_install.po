@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 11:28+0200\n"
+"POT-Creation-Date: 2026-12-09 01:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -393,8 +393,10 @@ msgid ""
 "pour le H.264 et le HEVC (paquets ``gstreamer1.0-plugins-good``, "
 "``gstreamer1.0-plugins-bad`` et ``gstreamer1.0-libav`` sur Debian, Ubuntu"
 " et Mint ; ``gstreamer1-plugins-good``, ``gstreamer1-plugins-bad-free`` "
-"et ``gstreamer1-libav`` sur Fedora). Le paquet AUR les propose en "
-"dépendances optionnelles ; le Flatpak embarque l'extension "
+"et ``gstreamer1-libav`` sur Fedora). Les paquets AUR, ``.deb`` et "
+"``.rpm`` installent ``gst-plugins-good`` avec blunderDB ; le paquet AUR "
+"propose les deux autres en dépendances optionnelles, les paquets ``.deb``"
+" et ``.rpm`` les recommandent. Le Flatpak embarque l'extension "
 "``org.freedesktop.Platform.ffmpeg-full``. Sous Windows, le HEVC demande "
 "l'extension « Extensions vidéo HEVC » du Microsoft Store ; macOS lit ces "
 "formats nativement. Un fichier que le webview ne lit pas est signalé dans"
@@ -405,23 +407,25 @@ msgstr ""
 "plugins-bad`` と ``gst-libav`` もインストールしてください(パッケージは、Debian、Ubuntu、Mint では "
 "``gstreamer1.0-plugins-good``、``gstreamer1.0-plugins-"
 "bad``、``gstreamer1.0-libav``、Fedora では ``gstreamer1-plugins-"
-"good``、``gstreamer1-plugins-bad-free``、``gstreamer1-libav``)。AUR "
-"パッケージはこれらをオプションの依存関係として提示し、Flatpak は ``org.freedesktop.Platform.ffmpeg-"
-"full`` 拡張を同梱しています。Windows で HEVC を再生するには、Microsoft Store の「HEVC "
-"ビデオ拡張機能」が必要です。macOS はこれらの形式をネイティブに再生します。webview "
-"が再生できないファイルは、ビデオペインにその形式とともに表示されます。"
+"good``、``gstreamer1-plugins-bad-"
+"free``、``gstreamer1-libav``)。AUR、``.deb``、``.rpm`` の各パッケージは blunderDB "
+"とともに ``gst-plugins-good`` をインストールします。残りの 2 つは、AUR "
+"パッケージではオプションの依存関係として提示され、``.deb`` と ``.rpm`` のパッケージでは推奨されます。Flatpak は "
+"``org.freedesktop.Platform.ffmpeg-full`` 拡張を同梱しています。Windows で HEVC "
+"を再生するには、Microsoft Store の「HEVC ビデオ拡張機能」が必要です。macOS "
+"はこれらの形式をネイティブに再生します。webview が再生できないファイルは、ビデオペインにその形式とともに表示されます。"
 
-#: ../../source/telecharge_install.rst:201
+#: ../../source/telecharge_install.rst:203
 msgid "Archive .tar.gz"
 msgstr ".tar.gz アーカイブ"
 
-#: ../../source/telecharge_install.rst:203
+#: ../../source/telecharge_install.rst:205
 msgid ""
 "Pour les autres distributions. L'extraction d'une archive conserve le bit"
 " exécutable, aucun ``chmod`` n'est donc nécessaire :"
 msgstr "その他のディストリビューション向け。アーカイブを展開すると実行ビットが保持されるため、\\ ``chmod`` は不要です："
 
-#: ../../source/telecharge_install.rst:212
+#: ../../source/telecharge_install.rst:214
 msgid ""
 "L'exécutable de l'archive s'appelle ``blunderDB``, avec les majuscules. "
 "Les paquets ``.deb``, ``.rpm``, AUR et Flatpak installent en plus le lien"
@@ -436,11 +440,11 @@ msgstr ""
 "）が使う名前で、アーカイブにも実行ファイルの隣に同じリンクが含まれています。\\ ``PATH`` に置くには：\\ ``ln -s "
 "\"$PWD/blunderDB\" ~/.local/bin/blunderdb``"
 
-#: ../../source/telecharge_install.rst:220
+#: ../../source/telecharge_install.rst:222
 msgid "Binaire brut (méthode avancée)"
 msgstr "生のバイナリ (上級者向けの方法)"
 
-#: ../../source/telecharge_install.rst:222
+#: ../../source/telecharge_install.rst:224
 msgid ""
 "Le binaire brut |latest_linux_exe| reste disponible. Comme un navigateur "
 "retire le bit exécutable au téléchargement, il faut le rétablir avant la "
@@ -449,7 +453,7 @@ msgstr ""
 "生のバイナリ |latest_linux_exe| "
 "も引き続き利用できます。ブラウザはダウンロード時に実行ビットを削除するため、最初の実行前に復元する必要があります："
 
-#: ../../source/telecharge_install.rst:230
+#: ../../source/telecharge_install.rst:232
 msgid ""
 "Deux variantes Linux sont publiées selon la version de la bibliothèque "
 "webkit2gtk. Si vous obtenez l'erreur ``libwebkit2gtk-4.0.so.37: cannot "
@@ -465,11 +469,11 @@ msgstr ""
 "|latest_linux_webkit2gtk41_exe| "
 "をダウンロードしてください。ネイティブパッケージは正しい依存関係を自動的に選択します。"
 
-#: ../../source/telecharge_install.rst:239
+#: ../../source/telecharge_install.rst:241
 msgid "Image Docker (mode serveur)"
 msgstr "Docker イメージ（サーバーモード）"
 
-#: ../../source/telecharge_install.rst:241
+#: ../../source/telecharge_install.rst:243
 msgid ""
 "Le mode serveur (:ref:`headless`) n'a pas besoin de l'application de "
 "bureau : chaque version publie l'image ``ghcr.io/kevung/blunderdb-serve``"
@@ -480,17 +484,17 @@ msgstr ""
 "のレジストリにイメージ ``ghcr.io/kevung/blunderdb-serve`` を ``linux/amd64`` と "
 "``linux/arm64`` 向けに、バージョンタグと ``latest`` タグで公開します："
 
-#: ../../source/telecharge_install.rst:250
+#: ../../source/telecharge_install.rst:252
 msgid ""
 "Le lancement, la configuration et l'avertissement sur le mandataire "
 "d'authentification sont décrits dans :ref:`headless_docker_image`."
 msgstr "起動、設定、および認証プロキシに関する警告は :ref:`headless_docker_image` に記載されています。"
 
-#: ../../source/telecharge_install.rst:256
+#: ../../source/telecharge_install.rst:258
 msgid "Manifestes winget et Homebrew"
 msgstr "winget と Homebrew のマニフェスト"
 
-#: ../../source/telecharge_install.rst:258
+#: ../../source/telecharge_install.rst:260
 msgid ""
 "Chaque release fournit un manifeste `winget "
 "<https://learn.microsoft.com/windows/package-manager/>`__ (``blunderDB-"
@@ -508,11 +512,11 @@ msgstr ""
 " winget や Homebrew "
 "の公開リポジトリには掲載されていません。どちらも実行ファイルの性質を変えるものではなく、署名されないままで、以下に説明する警告はそのまま当てはまります。"
 
-#: ../../source/telecharge_install.rst:268
+#: ../../source/telecharge_install.rst:270
 msgid "Avertissements Windows et Mac"
 msgstr "Windows と Mac に関する警告"
 
-#: ../../source/telecharge_install.rst:270
+#: ../../source/telecharge_install.rst:272
 msgid ""
 "Sous Windows, il est possible que ce dernier émette des réticences à "
 "exécuter blunderDB. Voir :ref:`annexe_windows_malware` pour comprendre "
@@ -521,7 +525,7 @@ msgstr ""
 "Windows では、blunderDB の実行を拒否する場合があります。理由と回避方法については "
 ":ref:`annexe_windows_malware` を参照してください。"
 
-#: ../../source/telecharge_install.rst:274
+#: ../../source/telecharge_install.rst:276
 msgid ""
 "Sous Mac, il est possible que ce dernier émette des réticences à exécuter"
 " blunderDB. Voir :ref:`annexe_mac_malware` pour comprendre pourquoi et "

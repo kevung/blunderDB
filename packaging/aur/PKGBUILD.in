@@ -13,9 +13,11 @@ pkgdesc="Backgammon blunder analysis tool (precompiled, webkit2gtk-4.1)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/kevung/blunderDB"
 license=('MIT')
-depends=('webkit2gtk-4.1' 'gtk3')
-optdepends=('gst-plugins-good: lecture des vidéos de match (MP4, WebM)'
-            'gst-libav: décodage H.264/HEVC')
+# gst-plugins-good is required, not optional: without its autoaudiosink WebKitGTK aborts
+# its web process as soon as a video is opened, and the window stays dead.
+depends=('webkit2gtk-4.1' 'gtk3' 'gst-plugins-good')
+optdepends=('gst-plugins-bad: décodage H.264/HEVC des vidéos de match'
+            'gst-libav: décodage H.264/AAC des vidéos de match')
 provides=('blunderdb')
 conflicts=('blunderdb')
 options=('!strip')
