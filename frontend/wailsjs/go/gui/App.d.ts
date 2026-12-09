@@ -136,6 +136,8 @@ export function ListLibraryGroups():Promise<Array<gui.LibraryGroup>>;
 
 export function LooksLikePositionID(arg1:string):Promise<boolean>;
 
+export function MediaSupport():Promise<gui.MediaSupport>;
+
 export function MediaURL(arg1:string):Promise<string>;
 
 export function MoveJob(arg1:number,arg2:number):Promise<void>;

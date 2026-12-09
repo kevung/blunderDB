@@ -5,7 +5,18 @@
     // and never touches the element, so the Transcription panel and the match review share one
     // player. It fills the box its caller gives it; the media keeps its own ratio inside.
     import { untrack } from 'svelte';
-    import { CancelVideoRepair, CheckVideoMux, MediaURL, ReleaseMedia, PickTranscriptionVideo, RepairVideoMux, VideoSourceKind, YouTubeEmbedURL } from '../../wailsjs/go/gui/App.js';
+    import {
+        CancelVideoRepair,
+        CheckVideoMux,
+        MediaSupport,
+        MediaURL,
+        OpenVideoExternally,
+        ReleaseMedia,
+        PickTranscriptionVideo,
+        RepairVideoMux,
+        VideoSourceKind,
+        YouTubeEmbedURL
+    } from '../../wailsjs/go/gui/App.js';
     import { ClipboardSetText } from '../../wailsjs/runtime/runtime.js';
     import { t } from '../i18n';
     import { logger } from '../utils/logger.js';
@@ -22,7 +33,7 @@
     /** @type {'' | 'file' | 'youtube' | 'url'} */
     let kind = $state('');
     let src = $state('');
-    // 'loading' | 'ready' | 'missing' | 'codec' | 'error'
+    // 'loading' | 'ready' | 'missing' | 'codec' | 'error' | 'unsupported'
     let status = $state('loading');
     let detail = $state('');
     /** @type {HTMLVideoElement | null} */
@@ -100,8 +111,32 @@
     /** @type {{ playing: boolean, rate: number } | null} */
     let swapResume = null;
 
-    async function copyCommand() {
-        const text = mux?.command ?? '';
+    // What the system's GStreamer plugins allow, asked before any media element mounts:
+    // WebKitGTK aborts its web process when it builds a player without autoaudiosink, and a
+    // <video> or a player frame mounted then would leave the window dead.
+    let support = $state(/** @type {{ playable: boolean, missing: string[] | null, command: string } | null} */ (null));
+
+    /** @returns {Promise<{ playable: boolean, missing: string[] | null, command: string }>} */
+    async function mediaSupport() {
+        try {
+            return (await MediaSupport()) ?? { playable: true, missing: null, command: '' };
+        } catch (_e) {
+            // No answer is no evidence against the webview: the player mounts as before.
+            return { playable: true, missing: null, command: '' };
+        }
+    }
+
+    async function openExternally() {
+        try {
+            await OpenVideoExternally(active, Math.round(startMs));
+        } catch (error) {
+            logger.error('opening the video externally:', error);
+        }
+    }
+
+    /** @param {string} [command] */
+    async function copyCommand(command) {
+        const text = (typeof command === 'string' && command) || mux?.command || '';
         if (!text) return;
         try {
             if (!(await ClipboardSetText(text))) throw new Error('backend clipboard write returned false');
@@ -232,6 +267,13 @@
         repair = null;
         (async () => {
             try {
+                const ok = await mediaSupport();
+                if (cancelled) return;
+                support = ok;
+                if (!ok.playable) {
+                    status = 'unsupported';
+                    return;
+                }
                 const k = await VideoSourceKind(current);
                 if (cancelled) return;
                 kind = /** @type {typeof kind} */ (k);
@@ -648,6 +690,15 @@
     {/if}
     {#if status === 'loading'}
         <p class="video-note">{$t('common.loading')}</p>
+    {:else if status === 'unsupported'}
+        <div class="video-note video-problem" data-testid="video-unsupported">
+            <p>{$t('video.gstMissing', { plugins: (support?.missing ?? []).join(', ') })}</p>
+            {#if support?.command}
+                <code class="video-command" data-testid="video-gst-command">{support.command}</code>
+                <button class="video-btn" onclick={() => copyCommand(support?.command)}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
+            {/if}
+            <button class="video-btn" data-testid="video-open-external" onclick={openExternally}>{$t('video.openExternally')}</button>
+        </div>
     {:else if status === 'missing'}
         <div class="video-note video-problem" data-testid="video-missing">
             <p>{$t('video.missing')}</p>
@@ -657,6 +708,10 @@
         <div class="video-note video-problem" data-testid="video-diagnostic">
             <p>{detail}</p>
             {#if status === 'codec'}<p class="video-hint">{$t('video.codecHint')}</p>{/if}
+            {#if status === 'codec' && support?.command && support.missing?.length}
+                <code class="video-command" data-testid="video-gst-command">{support.command}</code>
+                <button class="video-btn" onclick={() => copyCommand(support?.command)}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>
+            {/if}
             {#if stalledOut && mux?.command}
                 <code class="video-command" data-testid="video-remux-command">{mux.command}</code>
                 <button class="video-btn" onclick={copyCommand}>{copied ? $t('video.copied') : $t('video.copyCommand')}</button>

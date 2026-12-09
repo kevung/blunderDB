@@ -115,6 +115,7 @@ var boundAppMethods = []string{
 	"OpenPositionFolderDialog",
 	"OpenSyncFolderDialog",
 	"MediaURL",
+	"MediaSupport",
 	"CheckVideoMux",
 	"RepairVideoMux",
 	"CancelVideoRepair",

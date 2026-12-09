@@ -3575,6 +3575,8 @@
         "noMetadata": "Nessun metadato ricevuto dopo {seconds} s: il webview non ha potuto aprire questo file ({container}).",
         "unsupported": "non supportato",
         "codecHint": "Su Linux, installare i plugin GStreamer: gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav (Debian, Ubuntu); gstreamer1-plugins-good, gstreamer1-plugins-bad-free, gstreamer1-libav (Fedora); gst-plugins-good, gst-plugins-bad, gst-libav (Arch). Su Windows, l'estensione HEVC dello Store riproduce H.265.",
+        "gstMissing": "Plugin GStreamer mancanti ({plugins}): il lettore integrato farebbe arrestare blunderDB.",
+        "openExternally": "Apri nel lettore esterno",
         "missing": "File video non trovato.",
         "relocate": "Scegli il file…",
         "stalled": "Il video resta bloccato nonostante diversi ricaricamenti.",

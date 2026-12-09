@@ -437,17 +437,36 @@ func (a *App) YouTubeEmbedURL(source string) (string, error) {
 }
 
 // OpenVideoExternally opens a YouTube source at ms in the browser, any other
-// URL as is.
+// URL as is, and a local video file in the system's player (ms is lost there),
+// for the webview that cannot play it. A file is opened only if its extension
+// is a video container, so the webview cannot make it launch any document.
 func (a *App) OpenVideoExternally(source string, ms int64) error {
 	if id := youTubeID(source); id != "" {
 		runtime.BrowserOpenURL(a.ctx, fmt.Sprintf("https://youtu.be/%s?t=%d", id, ms/1000))
 		return nil
 	}
-	if k := a.VideoSourceKind(source); k == "url" {
+	switch a.VideoSourceKind(source) {
+	case "url":
 		runtime.BrowserOpenURL(a.ctx, strings.TrimSpace(source))
 		return nil
+	case "file":
+		abs, err := filepath.Abs(strings.TrimSpace(source))
+		if err != nil {
+			return err
+		}
+		if mediaContentType(abs) == "application/octet-stream" {
+			return errors.New("not a video file: " + abs)
+		}
+		st, err := os.Stat(abs)
+		if err != nil {
+			return err
+		}
+		if !st.Mode().IsRegular() {
+			return errors.New("not a regular file: " + abs)
+		}
+		return openFile(abs)
 	}
-	return errors.New("not a web video source")
+	return errors.New("not a video source")
 }
 
 // YouTubeWatchURL is what the YouTube field shows for an attached source: the source itself

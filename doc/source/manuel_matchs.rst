@@ -1033,6 +1033,13 @@ sous Fedora, ``gstreamer1-plugins-good gstreamer1-plugins-bad-free
 gstreamer1-libav`` (ce dernier vient de RPM Fusion) — voir
 :ref:`telecharge_install`.
 
+Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de
+``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, fichier ou
+YouTube, s'ouvre, et la fenêtre ne répond plus. blunderDB vérifie ce greffon
+avant d'afficher le lecteur ; s'il manque, le volet n'affiche pas le lecteur,
+donne la commande d'installation de la distribution (Arch, Debian et dérivés,
+Fedora) et propose d'ouvrir la vidéo dans le lecteur externe.
+
 Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile pendant la lecture — est
 rechargée au bout de trois secondes, puis reprise à l'instant demandé, à la même vitesse, en lecture
 ou en pause comme avant. Après trois rechargements sans effet, le volet le signale et propose de
