@@ -250,6 +250,10 @@ export function LooksLikePositionID(arg1) {
   return window['go']['gui']['App']['LooksLikePositionID'](arg1);
 }
 
+export function MediaSupport() {
+  return window['go']['gui']['App']['MediaSupport']();
+}
+
 export function MediaURL(arg1) {
   return window['go']['gui']['App']['MediaURL'](arg1);
 }

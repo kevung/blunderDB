@@ -17,11 +17,14 @@ const gui = vi.hoisted(() => ({
     mediaError: /** @type {Error | null} */ (null),
     faulty: /** @type {number[]} */ ([]),
     /** @type {() => Promise<any>} */
-    repair: () => Promise.resolve({ noFFmpeg: true })
+    repair: () => Promise.resolve({ noFFmpeg: true }),
+    support: { playable: true, missing: /** @type {string[] | null} */ (null), command: '' }
 }));
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     VideoSourceKind: vi.fn(() => Promise.resolve(gui.kind)),
+    MediaSupport: vi.fn(() => Promise.resolve(gui.support)),
+    OpenVideoExternally: vi.fn(() => Promise.resolve()),
     MediaURL: vi.fn(() => (gui.mediaError ? Promise.reject(gui.mediaError) : Promise.resolve('http://127.0.0.1:1/m/tok'))),
     YouTubeEmbedURL: vi.fn(() => Promise.resolve('http://127.0.0.1:1/yt/abc')),
     PickTranscriptionVideo: vi.fn(() => Promise.resolve('/new/place.mp4')),
@@ -34,7 +37,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardSetText: vi.fn(() => Promise.resolve(true)) }));
 
-import { CancelVideoRepair, CheckVideoMux, MediaURL, ReleaseMedia, RepairVideoMux } from '../../wailsjs/go/gui/App.js';
+import { CancelVideoRepair, CheckVideoMux, MediaURL, OpenVideoExternally, ReleaseMedia, RepairVideoMux, YouTubeEmbedURL } from '../../wailsjs/go/gui/App.js';
 import { ClipboardSetText } from '../../wailsjs/runtime/runtime.js';
 import VideoPane from '../components/VideoPane.svelte';
 
@@ -44,8 +47,35 @@ describe('VideoPane', () => {
         gui.mediaError = null;
         gui.faulty = [];
         gui.repair = () => Promise.resolve({ noFFmpeg: true });
+        gui.support = { playable: true, missing: null, command: '' };
     });
     afterEach(cleanup);
+
+    // WebKitGTK aborts its web process when it builds a player without autoaudiosink: the pane
+    // mounts no media element at all, gives the install command and the external player.
+    test('without the GStreamer audio sink no player is mounted', async () => {
+        const PACMAN = 'sudo pacman -S --needed gst-plugins-good gst-plugins-bad gst-libav';
+        gui.support = { playable: false, missing: ['autodetect'], command: PACMAN };
+        for (const [source, kind] of /** @type {const} */ ([
+            ['/v/a.mp4', 'file'],
+            ['yt:abc', 'youtube']
+        ])) {
+            gui.kind = kind;
+            vi.mocked(MediaURL).mockClear();
+            vi.mocked(YouTubeEmbedURL).mockClear();
+            vi.mocked(OpenVideoExternally).mockClear();
+            const { container, getByTestId } = render(VideoPane, { props: { source, startMs: 4000 } });
+            await vi.waitFor(() => expect(getByTestId('video-unsupported')).toBeTruthy());
+            expect(container.querySelector('video, audio, iframe')).toBeNull();
+            expect(MediaURL).not.toHaveBeenCalled();
+            expect(YouTubeEmbedURL).not.toHaveBeenCalled();
+            expect(getByTestId('video-unsupported').textContent).toContain('autodetect');
+            expect(getByTestId('video-gst-command').textContent).toBe(PACMAN);
+            await fireEvent.click(getByTestId('video-open-external'));
+            expect(OpenVideoExternally).toHaveBeenCalledWith(source, 4000);
+            cleanup();
+        }
+    });
 
     test('closing releases its own URL, a new source releases the old one', async () => {
         vi.mocked(MediaURL).mockClear();

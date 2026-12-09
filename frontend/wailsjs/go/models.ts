@@ -5454,6 +5454,22 @@ export namespace gui {
 	        this.error = source["error"];
 	    }
 	}
+	export class MediaSupport {
+	    playable: boolean;
+	    missing: string[];
+	    command: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new MediaSupport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.playable = source["playable"];
+	        this.missing = source["missing"];
+	        this.command = source["command"];
+	    }
+	}
 	
 	export class RolloutPreset {
 	    name: string;

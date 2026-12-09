@@ -3575,6 +3575,8 @@
         "noMetadata": "Δεν ελήφθησαν μεταδεδομένα μετά από {seconds} s: το webview δεν μπόρεσε να ανοίξει αυτό το αρχείο ({container}).",
         "unsupported": "μη υποστηριζόμενο",
         "codecHint": "Στο Linux, εγκαταστήστε τα πρόσθετα GStreamer: gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav (Debian, Ubuntu)· gstreamer1-plugins-good, gstreamer1-plugins-bad-free, gstreamer1-libav (Fedora)· gst-plugins-good, gst-plugins-bad, gst-libav (Arch). Στα Windows, η επέκταση HEVC του Store αναπαράγει H.265.",
+        "gstMissing": "Λείπουν πρόσθετα GStreamer ({plugins}): η ενσωματωμένη αναπαραγωγή θα έκανε το blunderDB να καταρρεύσει.",
+        "openExternally": "Άνοιγμα σε εξωτερική εφαρμογή αναπαραγωγής",
         "missing": "Το αρχείο βίντεο δεν βρέθηκε.",
         "relocate": "Επιλογή αρχείου…",
         "stalled": "Το βίντεο παραμένει παγωμένο παρά τις επαναφορτώσεις.",

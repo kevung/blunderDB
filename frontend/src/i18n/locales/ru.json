@@ -3575,6 +3575,8 @@
         "noMetadata": "Метаданные не получены за {seconds} с: Webview не смог открыть этот файл ({container}).",
         "unsupported": "не поддерживается",
         "codecHint": "В Linux установите плагины GStreamer: gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav (Debian, Ubuntu); gstreamer1-plugins-good, gstreamer1-plugins-bad-free, gstreamer1-libav (Fedora); gst-plugins-good, gst-plugins-bad, gst-libav (Arch). В Windows расширение HEVC из Store воспроизводит H.265.",
+        "gstMissing": "Не хватает плагинов GStreamer ({plugins}): встроенный плеер привёл бы к сбою blunderDB.",
+        "openExternally": "Открыть во внешнем плеере",
         "missing": "Видеофайл не найден.",
         "relocate": "Выбрать файл…",
         "stalled": "Видео остаётся зависшим после нескольких перезагрузок.",

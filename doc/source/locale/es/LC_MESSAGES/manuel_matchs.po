@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:13+0100\n"
+"POT-Creation-Date: 2026-12-09 01:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1224,7 +1224,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:507 ../../source/manuel_matchs.rst:1075
+#: ../../source/manuel_matchs.rst:507 ../../source/manuel_matchs.rst:1082
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2477,6 +2477,24 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1036
 msgid ""
+"Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
+"``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
+"fichier ou YouTube, s'ouvre, et la fenêtre ne répond plus. blunderDB "
+"vérifie ce greffon avant d'afficher le lecteur ; s'il manque, le volet "
+"n'affiche pas le lecteur, donne la commande d'installation de la "
+"distribution (Arch, Debian et dérivés, Fedora) et propose d'ouvrir la "
+"vidéo dans le lecteur externe."
+msgstr ""
+"En Linux, el reproductor integrado requiere el complemento "
+"``autoaudiosink`` de ``gst-plugins-good``: sin él, el webview se detiene "
+"en cuanto se abre un vídeo, archivo o YouTube, y la ventana deja de "
+"responder. blunderDB comprueba este complemento antes de mostrar el "
+"reproductor; si falta, el panel no muestra el reproductor, da el comando "
+"de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
+"propone abrir el vídeo en el reproductor externo."
+
+#: ../../source/manuel_matchs.rst:1043
+msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
 "reprise à l'instant demandé, à la même vitesse, en lecture ou en pause "
@@ -2489,7 +2507,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1041
+#: ../../source/manuel_matchs.rst:1048
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2521,7 +2539,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1052
+#: ../../source/manuel_matchs.rst:1059
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2531,7 +2549,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1059
+#: ../../source/manuel_matchs.rst:1066
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2542,7 +2560,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1063
+#: ../../source/manuel_matchs.rst:1070
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2560,7 +2578,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1073
+#: ../../source/manuel_matchs.rst:1080
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

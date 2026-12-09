@@ -3575,6 +3575,8 @@
         "noMetadata": "Metatietoja ei saatu {seconds} s kuluessa: Webview ei voinut avata tätä tiedostoa ({container}).",
         "unsupported": "ei tuettu",
         "codecHint": "Asenna Linuxissa GStreamer-liitännäiset: gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav (Debian, Ubuntu); gstreamer1-plugins-good, gstreamer1-plugins-bad-free, gstreamer1-libav (Fedora); gst-plugins-good, gst-plugins-bad, gst-libav (Arch). Windowsissa Storen HEVC-laajennus toistaa H.265:n.",
+        "gstMissing": "GStreamer-liitännäisiä puuttuu ({plugins}): sisäinen soitin kaataisi blunderDB:n.",
+        "openExternally": "Avaa ulkoisessa soittimessa",
         "missing": "Videotiedostoa ei löydy.",
         "relocate": "Valitse tiedosto…",
         "stalled": "Video pysyy jumissa useista uudelleenlatauksista huolimatta.",
