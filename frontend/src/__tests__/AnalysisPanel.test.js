@@ -16,7 +16,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => db);
 const roll = vi.hoisted(() => ({ toggleRollout: vi.fn() }));
 vi.mock('../services/rolloutService.js', async (orig) => ({ ...(await orig()), toggleRollout: roll.toggleRollout }));
 
-import { analysisStore } from '../stores/analysisStore.js';
+import { analysisStore, selectedMoveStore } from '../stores/analysisStore.js';
 import { positionStore, emptyPosition, matchContextStore } from '../stores/positionStore.js';
 import { trainingSessionStore } from '../stores/trainingTabStore.js';
 import { analysisChallengeStore, analysisMaskStore, toggleAnalysisChallenge, revealAnalysis } from '../stores/analysisChallengeStore.js';
@@ -228,5 +228,40 @@ describe('AnalysisPanel — the facts table follows the board’s orientation', 
         await tick();
         expect(winOn(container, 'top')).toBe('69.61');
         expect(winOn(container, 'bottom')).toBe('30.39');
+    });
+});
+
+describe('AnalysisPanel — CTRL-HAUT / CTRL-BAS with a move selected', () => {
+    afterEach(async () => {
+        cleanup();
+        const { moverSideStore } = await import('../stores/boardOrientationStore.js');
+        moverSideStore.set('bottom');
+        selectedMoveStore.set(null);
+    });
+
+    test('the board turns, the selection stays put; a bare arrow still walks the list', async () => {
+        positionStore.set({ ...emptyPosition(), id: 7, dice: [3, 1] });
+        analysisStore.set(
+            /** @type {any} */ ({
+                checkerAnalysis: {
+                    moves: [
+                        { move: '8/5 6/5', equity: 0.1 },
+                        { move: '24/21 13/11', equity: -0.05 }
+                    ]
+                },
+                analysisType: 'CheckerMove'
+            })
+        );
+        const { container } = render(AnalysisPanel);
+        await tick();
+        selectedMoveStore.set('8/5 6/5');
+        await tick();
+        const panel = must(container.querySelector('#analysisPanel'));
+
+        await fireEvent.keyDown(panel, { key: 'ArrowDown', ctrlKey: true });
+        expect(get(selectedMoveStore)).toBe('8/5 6/5');
+
+        await fireEvent.keyDown(panel, { key: 'ArrowDown' });
+        expect(get(selectedMoveStore)).toBe('24/21 13/11');
     });
 });

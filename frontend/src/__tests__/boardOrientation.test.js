@@ -13,7 +13,7 @@
  */
 import { describe, test, expect } from 'vitest';
 
-import { boardIsMirrored, labelsFlipped, screenOfModelPoint, screenOfNotationPoint, onRollScreenSide, libraryDisplayPosition } from '../services/boardOrientation.js';
+import { boardIsMirrored, labelsFlipped, screenOfModelPoint, screenOfNotationPoint, onRollScreenSide, libraryDisplayPosition, moverSideApplies } from '../services/boardOrientation.js';
 
 /** Une position dont seul le camp au trait nous intéresse ici. */
 function pos(/** @type {number} */ playerOnRoll) {
@@ -149,5 +149,13 @@ describe('CTRL-HAUT / CTRL-BAS : le joueur au trait en haut ou en bas', () => {
         expect(shown.cube.owner).toBe(1);
         expect(model.player_on_roll, 'the model is not touched').toBe(0);
         expect(libraryDisplayPosition(model, false)).toBe(model);
+    });
+});
+
+describe('CTRL-HAUT / CTRL-BAS ne valent que pour une position de la bibliothèque', () => {
+    test('ignorés en match, Duel, transcription et sur les brouillons', () => {
+        expect(moverSideApplies({ mode: 'NORMAL' })).toBe(true);
+        expect(moverSideApplies({ mode: 'NORMAL', matchContext: matchAt(0) })).toBe(false);
+        for (const mode of ['EDIT', 'EVAL', 'DUEL', 'TRANSCRIBE']) expect(moverSideApplies({ mode })).toBe(false);
     });
 });

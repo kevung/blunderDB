@@ -4,7 +4,7 @@
     import { focusPanelUnlessTyping } from '../utils/panelFocus.js';
     import { nextSortKeys, compareByKeys } from '../utils/tableSort.js';
     import { viewPrefs } from '../utils/viewPrefs.js';
-    import { isLetter, isBareLetter, isRolloutKey } from '../utils/keys.js';
+    import { isLetter, isBareLetter, isBareKey, isRolloutKey } from '../utils/keys.js';
     import { analysisStore, selectedMoveStore } from '../stores/analysisStore'; // Import analysisStore and selectedMoveStore
     import { positionStore, matchContextStore } from '../stores/positionStore'; // Import positionStore and matchContextStore
     import { onRollSideStore } from '../stores/onRollSideStore.js';
@@ -263,14 +263,14 @@
 
             const currentIndex = sortedMoves.findIndex((m) => m.move === $selectedMoveStore);
 
-            if (isBareLetter(event, 'j') || event.key === 'ArrowDown') {
+            if (isBareLetter(event, 'j') || isBareKey(event, 'ArrowDown')) {
                 event.preventDefault();
                 if (currentIndex >= 0 && currentIndex < sortedMoves.length - 1) {
                     pickedMoves = [];
                     selectedMoveStore.set(sortedMoves[currentIndex + 1].move);
                 }
                 return;
-            } else if (isBareLetter(event, 'k') || event.key === 'ArrowUp') {
+            } else if (isBareLetter(event, 'k') || isBareKey(event, 'ArrowUp')) {
                 event.preventDefault();
                 if (currentIndex > 0) {
                     pickedMoves = [];

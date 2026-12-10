@@ -23,6 +23,19 @@
 import { mirrorPosition } from '../utils/boardGeometry.js';
 
 /**
+ * Le joueur au trait en haut ou en bas (CTRL-HAUT / CTRL-BAS) vaut-il dans ce mode ? Seulement
+ * pour une position de la bibliothèque : match, Duel, transcription et brouillons ont leur propre
+ * règle, et la touche y est ignorée plutôt que de changer un état qui ne se verrait pas.
+ *
+ * @param {{mode: string, matchContext?: any}} params
+ * @returns {boolean}
+ */
+export function moverSideApplies({ mode, matchContext }) {
+    if (mode === 'EVAL' || mode === 'EDIT' || mode === 'DUEL' || mode === 'TRANSCRIBE') return false;
+    return !(matchContext && matchContext.isMatchMode && matchContext.movePositions?.length > 0);
+}
+
+/**
  * Faut-il retourner la position du modèle pour l'afficher ? (Stockage :
  * toute position est normalisée, camp au trait = 0, en bas.)
  *

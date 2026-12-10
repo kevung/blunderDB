@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:27+0100\n"
+"POT-Creation-Date: 2026-12-10 01:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -451,8 +451,11 @@ msgid "CTRL-HAUT"
 msgstr "CTRL-↑"
 
 #: ../../source/raccourcis.rst:1
-msgid "Joueur au trait en haut du board, pour une position de la bibliothèque."
-msgstr "手番のプレイヤーをボードの上側に表示（ライブラリのポジション）。"
+msgid ""
+"Joueur au trait en haut du board, pour les positions de la bibliothèque ;"
+" sans effet en match, en duel, en transcription, en édition et dans le "
+"panneau Eval."
+msgstr "手番のプレイヤーをボードの上側に表示（ライブラリのポジション）。マッチ、デュエル、転記、編集、Eval パネルでは効きません。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-BAS"
