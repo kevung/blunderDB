@@ -90,7 +90,17 @@ func (s *Server) analysisRoutes() []route {
 			n, err := as().RepairDenormalisedColumns(ctx, scope)
 			return repairResp{Repaired: n}, err
 		})},
+		// XG cube chances pasted on the wrong side: a dry run unless apply,
+		// explicit like the route above (storage.RepairXGCubeSides).
+		{http.MethodPost, "/v1/analyses.repairXGCubeSides", rpc(func(ctx context.Context, scope string, req repairXGCubeSidesReq) (storage.XGCubeSidesReport, error) {
+			return storage.RepairXGCubeSides(ctx, s.opts.Storage, scope, req.Apply)
+		})},
 	}
+}
+
+// repairXGCubeSidesReq asks for the swaps to be written; absent, a dry run.
+type repairXGCubeSidesReq struct {
+	Apply bool `json:"apply"`
 }
 
 // repairResp reports how many analyses had at least one denormalised column

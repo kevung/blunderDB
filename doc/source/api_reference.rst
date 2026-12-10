@@ -35,6 +35,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/analyses.merge                       JSON
      POST /v1/analyses.queueStatus                 custom
      POST /v1/analyses.repair                      JSON
+     POST /v1/analyses.repairXGCubeSides           JSON
      POST /v1/analyses.save                        JSON
    anki
      POST /v1/anki.buryCard                        JSON

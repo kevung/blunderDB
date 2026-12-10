@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // runRepair is `blunderdb repair`: recompute what the database derives from
@@ -24,6 +25,9 @@ func (cli *CLI) runRepair(args []string) error {
 	rebuildStats := repairCmd.Bool("stats", false, "Also recompute the per-match statistics (PR, decisions, blunders, luck of each seat) from scratch")
 	duplicates := repairCmd.Bool("duplicates", false,
 		"Only list the pairs of matches whose dice say they are one: same dice under other player names, or a truncated match and its longer version (nothing is merged)")
+	xgCubeSides := repairCmd.Bool("xg-cube-sides", false,
+		"Only list the XG cube analyses pasted with O on roll whose winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)")
+	apply := repairCmd.Bool("apply", false, "With --xg-cube-sides: swap the listed chances back, in one transaction")
 
 	repairCmd.Usage = func() {
 		fmt.Fprintln(cli.stdout(), "Usage: blunderdb repair [options]")
@@ -52,6 +56,8 @@ func (cli *CLI) runRepair(args []string) error {
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --format json")
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --stats")
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --duplicates")
+		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-cube-sides")
+		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-cube-sides --apply")
 	}
 
 	if err := repairCmd.Parse(args); err != nil {
@@ -68,8 +74,16 @@ func (cli *CLI) runRepair(args []string) error {
 		return fmt.Errorf("unknown format: %s (must be 'text' or 'json')", *format)
 	}
 
+	if *apply && !*xgCubeSides {
+		return fmt.Errorf("--apply only goes with --xg-cube-sides")
+	}
+
 	if err := cli.initDatabase(*dbPath); err != nil {
 		return err
+	}
+
+	if *xgCubeSides {
+		return cli.repairXGCubeSides(formatLower, *apply)
 	}
 
 	if *duplicates {
@@ -142,6 +156,41 @@ func (cli *CLI) runRepair(args []string) error {
 	}
 	if *rebuildStats {
 		fmt.Fprintf(cli.stdout(), "Per-match statistics recomputed for %d matches.\n", matchStats)
+	}
+	return nil
+}
+
+// repairXGCubeSides lists, and with apply swaps back, the XG cube chances
+// pasted on the wrong side (repair --xg-cube-sides).
+func (cli *CLI) repairXGCubeSides(format string, apply bool) error {
+	rep, err := cli.db.RepairXGCubeSides(apply)
+	if err != nil {
+		return fmt.Errorf("repair failed: %w", err)
+	}
+	if format == "json" {
+		return cli.printJSON(rep)
+	}
+	out := cli.stdout()
+	list := func(title string, cases []storage.XGCubeSideCase) {
+		if len(cases) == 0 {
+			return
+		}
+		fmt.Fprintf(out, "%s (%d):\n", title, len(cases))
+		for _, c := range cases {
+			fmt.Fprintf(out, "  #%d  %s\n", c.PositionID, c.Reason)
+		}
+	}
+	list("Chances on the wrong side", rep.Candidates)
+	list("Left alone, the sides cannot be told", rep.Ambiguous)
+	list("Left alone, a match reaches the position", rep.FromMatch)
+	fmt.Fprintf(out, "%d pasted analysis(es) already read right.\n", rep.Healthy)
+	switch {
+	case apply:
+		fmt.Fprintf(out, "%d analysis(es) swapped back.\n", rep.Swapped)
+	case len(rep.Candidates) > 0:
+		fmt.Fprintln(out, "Nothing was written; --apply swaps them back.")
+	default:
+		fmt.Fprintln(out, "Nothing to swap.")
 	}
 	return nil
 }

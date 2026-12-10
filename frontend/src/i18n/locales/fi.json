@@ -3695,6 +3695,7 @@
         "line_stats_matches": "Ottelut ilman tilastoja",
         "line_analysis_columns": "Analyysisarakkeet",
         "line_analysis_legacy": "Vanhan muodon analyysit",
+        "line_analysis_xg_cube_sides": "Käänteiset XG-tuplaustodennäköisyydet",
         "line_trash": "Roskakori",
         "line_vacuum": "Vapautettava tila",
         "hint_analysis_missing": "Positiot ilman yhtään analyysiä; arvioimattomat positiot (tanssit, ottelutaulukon ulkopuolella) jäävät tähän",
@@ -3702,6 +3703,7 @@
         "hint_stats_matches": "Ottelut, joiden tilastoja ei ole vielä laskettu",
         "hint_analysis_columns": "Laskee analyysisarakkeet uudelleen tallennetuista analyyseistä",
         "hint_analysis_legacy": "Kirjoittaa JSON-muodossa tallennetut analyysit binäärimuotoon",
+        "hint_analysis_xg_cube_sides": "XG:stä liitetyt tuplausanalyysit, joissa O on vuorossa ja todennäköisyydet väärällä puolella; toiminto palauttaa ne",
         "hint_trash": "Roskakorin merkinnät",
         "hint_vacuum": "Tiedoston vapaat sivut, jotka tiivistys palauttaa"
     },

@@ -3695,6 +3695,7 @@
         "line_stats_matches": "Partidas sin estadísticas",
         "line_analysis_columns": "Columnas de análisis",
         "line_analysis_legacy": "Análisis en formato antiguo",
+        "line_analysis_xg_cube_sides": "Probabilidades de cubo de XG invertidas",
         "line_trash": "Papelera",
         "line_vacuum": "Espacio recuperable",
         "hint_analysis_missing": "Posiciones sin ningún análisis; las no evaluables (danzas, fuera de la tabla de partida) permanecen aquí",
@@ -3702,6 +3703,7 @@
         "hint_stats_matches": "Partidas cuyas estadísticas aún no están calculadas",
         "hint_analysis_columns": "Recalcula las columnas de análisis a partir de los análisis guardados",
         "hint_analysis_legacy": "Reescribe en formato binario los análisis guardados en JSON",
+        "hint_analysis_xg_cube_sides": "Análisis de cubo pegados desde XG con O al turno cuyas probabilidades están del lado equivocado; la acción las restablece",
         "hint_trash": "Entradas de la papelera",
         "hint_vacuum": "Páginas libres del archivo, devueltas al compactar"
     },

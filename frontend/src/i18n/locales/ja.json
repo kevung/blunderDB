@@ -3695,6 +3695,7 @@
         "line_stats_matches": "統計のないマッチ",
         "line_analysis_columns": "解析列",
         "line_analysis_legacy": "旧形式の解析",
+        "line_analysis_xg_cube_sides": "逆になった XG のキューブ確率",
         "line_trash": "ゴミ箱",
         "line_vacuum": "回収可能な容量",
         "hint_analysis_missing": "解析が一つもないポジション。評価できないポジション（ダンス、マッチ表の範囲外）はここに残ります",
@@ -3702,6 +3703,7 @@
         "hint_stats_matches": "統計がまだ計算されていないマッチ",
         "hint_analysis_columns": "保存された解析から解析列を再計算します",
         "hint_analysis_legacy": "JSON で保存された解析をバイナリ形式に書き直します",
+        "hint_analysis_xg_cube_sides": "O が手番の状態で XG から貼り付けたキューブ分析のうち、確率が逆側に入っているもの。操作で元に戻します",
         "hint_trash": "ゴミ箱の項目",
         "hint_vacuum": "圧縮で返されるファイルの空きページ"
     },

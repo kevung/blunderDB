@@ -4713,6 +4713,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4747,6 +4748,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4781,6 +4783,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4815,6 +4818,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -5218,6 +5222,8 @@ its signature covers the position's hash. The report counts them.
 Nothing runs it automatically.
 
 Options:
+  -apply
+    	With --xg-cube-sides: swap the listed chances back, in one transaction
   -db string
     	Path to the database file (required)
   -duplicates
@@ -5226,12 +5232,16 @@ Options:
     	Output format: text or json (default "text")
   -stats
     	Also recompute the per-match statistics (PR, decisions, blunders, luck of each seat) from scratch
+  -xg-cube-sides
+    	Only list the XG cube analyses pasted with O on roll whose winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)
 
 Examples:
   blunderdb repair --db database.db
   blunderdb repair --db database.db --format json
   blunderdb repair --db database.db --stats
   blunderdb repair --db database.db --duplicates
+  blunderdb repair --db database.db --xg-cube-sides
+  blunderdb repair --db database.db --xg-cube-sides --apply
 ```
 
 ### `blunderdb rollout`

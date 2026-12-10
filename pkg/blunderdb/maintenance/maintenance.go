@@ -29,6 +29,10 @@ const (
 	// AnalysisLegacy rewrites the analyses stored in the JSON format of
 	// older releases in the binary one (ADR-0070).
 	AnalysisLegacy Kind = "analysis.legacy"
+	// AnalysisXGCubeSides counts the XG cube analyses pasted with O on roll
+	// whose chances sit on the wrong side, and puts them back
+	// (storage.RepairXGCubeSides). Counting reads every analysis.
+	AnalysisXGCubeSides Kind = "analysis.xg_cube_sides"
 	// Trash counts the entries of the trash. Emptying it is the trash's own
 	// gesture.
 	Trash Kind = "trash"
@@ -146,6 +150,22 @@ var specs = []spec{
 		kind: AnalysisLegacy, tier: TierNone,
 		run: func(ctx context.Context, st storage.Storage, scope string, o Opts) (int, error) {
 			return storage.ReencodeAllAnalyses(ctx, st.Analyses(), scope, o.Before)
+		},
+	},
+	{
+		kind: AnalysisXGCubeSides, tier: TierScan, unit: "positions",
+		ids: func(ctx context.Context, st storage.Storage, scope string) ([]int64, error) {
+			rep, err := storage.RepairXGCubeSides(ctx, st, scope, false)
+			ids := make([]int64, 0, len(rep.Candidates))
+			for _, c := range rep.Candidates {
+				ids = append(ids, c.PositionID)
+			}
+			return ids, err
+		},
+		run: func(ctx context.Context, st storage.Storage, scope string, o Opts) (int, error) {
+			defer begin(o)()
+			rep, err := storage.RepairXGCubeSides(ctx, st, scope, true)
+			return rep.Swapped, err
 		},
 	},
 	{
