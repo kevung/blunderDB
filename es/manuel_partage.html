@@ -1,0 +1,308 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="es" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Importación, origen y distribución &mdash; documentación de blunderDB - 0.65.2</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=bbd76646"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=f85f4cfb"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Búsqueda" href="search.html" />
+    <link rel="next" title="Métricas y herramientas de estudio" href="metriques.html" />
+    <link rel="prev" title="Entrenamiento, Anki y duelo" href="manuel_entrainement.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logotipo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Buscar documentos" aria-label="Buscar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Idiomas">
+  <a href="../fr/manuel_partage.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/manuel_partage.html" lang="en" hreflang="en">English</a>
+  <a href="../de/manuel_partage.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/manuel_partage.html" lang="el" hreflang="el">Ελληνικά</a>
+  <span class="current" lang="es" aria-current="true">Español</span>
+  <a href="../fi/manuel_partage.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/manuel_partage.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/manuel_partage.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/manuel_partage.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Descarga e instalación</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Guía del usuario</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Referencia</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="manuel.html">Manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="manuel_interface.html">Primeros pasos e interfaz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_bibliotheque.html">Análisis, comentarios y búsqueda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_matchs.html">Partidas y transcripción</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_tournois.html">Torneos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_stats.html">Estadísticas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_eval.html">Evaluación</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manuel_entrainement.html">Entrenamiento, Anki y duelo</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Importación, origen y distribución</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#import-ce-qui-est-ecrit-ce-qui-ne-l-est-jamais">Importación: lo que se escribe, lo que nunca se escribe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#l-assistant-d-import-de-l-interface">El asistente de importación de la interfaz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#panneau-metadonnees">Panel de Metadatos</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#diffuser-une-base-origine-et-mot-de-passe">Distribuir una base de datos: origen y contraseña</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#marquer-une-base-de-son-origine">Marcar una base de datos con su origen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#identite-d-emetteur">Identidad del emisor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#proteger-une-base-par-un-mot-de-passe">Proteger una base de datos con una contraseña</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lire-l-origine-d-un-fichier">Leer el origen de un archivo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#publier-une-base-pour-d-autres">Publicar una base para otros</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Métricas y herramientas de estudio</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Lista de comandos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Atajos de teclado</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Interfaz de línea de comandos (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Glosario</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Preguntas frecuentes (FAQ)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Modo headless (servidor)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">Contrato de la API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Anexos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Anexo: Uso avanzado de los filtros</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Anexo Windows: qué hacer si Windows bloquea el inicio</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Anexo Mac: posible bloqueo de blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Anexo: Esquema de la base de datos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Anexo: Modelo de estadísticas — alineación XG / gnuBG / blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Historial de versiones</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">Acerca de</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="manuel.html">Manual</a></li>
+      <li class="breadcrumb-item active">Importación, origen y distribución</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="import-origine-et-partage">
+<span id="manuel-partage"></span><h1>Importación, origen y distribución<a class="headerlink" href="#import-origine-et-partage" title="Link to this heading"></a></h1>
+<section id="import-ce-qui-est-ecrit-ce-qui-ne-l-est-jamais">
+<span id="import-regles"></span><h2>Importación: lo que se escribe, lo que nunca se escribe<a class="headerlink" href="#import-ce-qui-est-ecrit-ce-qui-ne-l-est-jamais" title="Link to this heading"></a></h2>
+<p>Importar un match, una posición u otra base añade lo que falta; no reemplaza lo que ya está ahí.</p>
+<ul class="simple">
+<li><p><strong>Una posición nunca se duplica.</strong> Es su identidad — fichas, cubo, dados, marcador — la que la reconoce, nunca el archivo del que proviene: la misma posición encontrada en dos partidas sigue siendo una sola fila.</p></li>
+<li><p><strong>Importar una base relee todo lo que escribe una exportación.</strong> Las posiciones, con sus análisis y comentarios, pero también las partidas (juegos y jugadas incluidos), los torneos con su Dirección y su Encuentro, los borradores de transcripción, los alias, las colecciones, las lecciones, los mazos Anki y los filtros guardados: véase <a class="reference internal" href="guide_utilisateur.html#guide-fusionner-base"><span class="std std-ref">Fusionar una base de datos</span></a>. El historial de revisión de los mazos Anki no se recupera. No se sobrescribe nada: una partida ya presente no se vuelve a copiar, un torneo del mismo nombre recibe las partidas sin cambiar la fecha del evento (su fecha de última modificación avanza, puesto que recibe partidas nuevas), un torneo que ya tiene su Dirección la conserva y queda fuera del Encuentro importado, una partida ya archivada en otro torneo o en otro lugar del cuadro se queda allí, y lo que la base ya decidía sigue decidido por ella. Los torneos, Direcciones, Encuentros, borradores de transcripción y alias creados por la importación conservan sus fechas de origen; las colecciones, lecciones y mazos Anki creados no las conservan.</p></li>
+<li><p><strong>Un análisis por motor.</strong> eXtreme Gammon, GNUbg, BGBlitz y el evaluador integrado conviven en una misma posición, y el panel Análisis indica el origen de cada uno. Importar uno no borra el otro.</p></li>
+<li><p><strong>Un análisis importado nunca se recalcula.</strong> blunderDB lo guarda tal cual, con su etiqueta de nivel (« 3-ply », « XG Roller++ », « Book »), sus equities, sus errores, sus probabilidades y la suerte de la tirada. La regla es « una evaluación solo rellena un hueco »: el análisis automático tras la importación solo visita las posiciones sin <strong>ningún</strong> análisis, y el reanálisis de los análisis gammonNet obsoletos deja intacta toda posición que lleve un análisis importado (véase <a class="reference internal" href="manuel_interface.html#configuration"><span class="std std-ref">Configuración</span></a>).</p></li>
+<li><p><strong>Reimportar un partido ya presente solo aporta lo más profundo.</strong> El partido se reconoce por su juego (jugadores, longitud, dados, jugadas, cubo), no por su análisis: no se reescribe ningún partido, partida ni jugada. Se añaden las marcas puestas en el programa de origen, y un análisis más profundo que el guardado lo sustituye, posición por posición — una versión Roller++ del mismo partido sustituye a la versión 3-ply, sea cual sea el orden de importación; a profundidad igual o menor, el análisis guardado permanece. Reimportar el mismo archivo no reescribe, por tanto, nada. El informe de importación distingue los duplicados que no aportaban nada de los que han profundizado análisis. En línea de comandos, <code class="docutils literal notranslate"><span class="pre">--skip-duplicates</span></code> omite un duplicado sin tomar de él nada más que las marcas. Un partido truncado y luego completado (más partidas) no es el mismo partido: se importa como un segundo partido.</p></li>
+<li><p><strong>Un análisis ilegible no impide importar la partida.</strong> Una decisión cuyo análisis contiene un valor que no es un número finito (NaN o infinito, que llevan algunos archivos XG) se importa sin ese análisis; el resto de la partida entra con normalidad, y el informe de importación cuenta las decisiones afectadas.</p></li>
+<li><p><strong>Un partido ya presente con otros nombres se señala, nunca se fusiona.</strong> Las dos huellas de partido incluyen los nombres de los jugadores: «Martin A.» y «Alice Martin» hacen dos partidos. La importación también compara los dados (longitud, marcador inicial, dados de cada partida) y señala, bajo la línea del archivo y en el informe, el partido ya presente en la base con otros nombres cuyos dados tiene. <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">repair</span> <span class="pre">--duplicates</span></code> lista estos pares en una base existente, así como los partidos truncados y su versión más larga.</p></li>
+<li><p><strong>Un nombre conocido con otra grafía se registra con su nombre canónico.</strong> Un <em>alias</em> dice que «Martin A.» es otra grafía de «Alice Martin» (o que un nombre de evento es otra de otro). Al importar, los nombres de los jugadores y del evento se sustituyen por su nombre canónico, y la partida se guarda en el torneo del evento canónico. Las huellas de la partida conservan los nombres del archivo: un archivo importado antes de que exista su alias se reconoce, pues, siempre. Una partida cuyos dados son los de una partida de la base, y cuyos nombres solo difieren por alias conocidos, no es una segunda partida: sus análisis enriquecen la que está guardada.</p></li>
+</ul>
+<p>Los alias se gestionan en la pestaña <strong>Corpus</strong> de los ajustes: elegir <strong>Jugadores</strong> o <strong>Eventos</strong>, introducir el alias y el nombre canónico, o quitar un alias de la lista. <strong>Proponer</strong> enumera los nombres que solo difieren en mayúsculas, acentos, puntuación u orden de las palabras; no se aplica nada sin hacer clic en <strong>Aplicar</strong>. La misma pestaña incluye la casilla <strong>Omitir duplicados al importar</strong> (el equivalente de <code class="docutils literal notranslate"><span class="pre">--skip-duplicates</span></code>, para la sesión) y la búsqueda de los <strong>duplicados probables</strong> de una base existente, la de <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">repair</span> <span class="pre">--duplicates</span></code>: cada pareja se da por sus números de partida, no se fusiona nada. Bajo una pareja con los mismos dados, <strong>Crear estos alias</strong> registra con un clic los alias de jugador que harían que los dos partidos nombraran a los mismos jugadores, pasando la grafía del partido más reciente a ser el alias: una sola propuesta cuando un nombre es común a ambos, si no dos — asiento por asiento, luego cruzada — entre las que se elige la que dice quién es quién. En línea de comandos: <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">players</span> <span class="pre">alias</span></code> y <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">events</span> <span class="pre">alias</span></code>.</p>
+<ul class="simple">
+<li><p><strong>Una carpeta se importa en paralelo.</strong> Los archivos se leen en varios núcleos a la vez y se escriben por grupos, siempre en el orden de la carpeta: los números de partida no dependen de la máquina. Un archivo idéntico, byte a byte, a un archivo ya leído de la misma carpeta no se vuelve a leer: cuenta como duplicado. Cancelar detiene la importación en el grupo en curso; lo que ya estaba escrito se queda.</p></li>
+<li><p><strong>El progreso se lee en posiciones por segundo.</strong> La ventana de importación muestra el porcentaje leído, el ritmo, el tiempo restante estimado y los recuentos en curso (importados, duplicados, con error). <strong>Minimizar</strong> la aparta: la importación, una tarea del <a class="reference internal" href="manuel_interface.html#manuel-calculs"><span class="std std-ref">panel Cálculos</span></a>, se reabre allí con <em>Mostrar</em>; continúa mientras usted trabaja, y la ventana vuelve sola con el informe al final. Se listan los cien primeros errores; los siguientes se cuentan, y el registro de la aplicación los nombra todos. En la línea de comandos, <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">import</span> <span class="pre">--type</span> <span class="pre">batch</span></code> muestra el mismo progreso en la salida de error, y <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> lo devuelve en el objeto final (<code class="docutils literal notranslate"><span class="pre">progress</span></code>).</p></li>
+<li><p><strong>Cada archivo de una importación queda registrado, y una importación interrumpida se puede reanudar.</strong> Para cada archivo, el registro del lote guarda la ruta, el tamaño, la fecha de modificación, la huella SHA-256 y el resultado: partida nueva (con su número), duplicado (con la partida que lo cubre), partida enriquecida o error (con el mensaje). Una importación cancelada o cortada se continúa sin repetir lo ya decidido: un archivo con la misma ruta, tamaño y fecha se omite sin leerse; un archivo con el mismo contenido se lee pero no se analiza; un archivo con error se reintenta. En la aplicación, la ventana de fin de importación lista el registro (un archivo por línea, con su resultado y el mensaje de un error; un archivo reintentado muestra su último resultado), y una línea que dio una partida la abre. Una importación <strong>cancelada</strong> deja la ventana abierta con el botón <strong>Reanudar</strong>. En la línea de comandos, <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">import</span> <span class="pre">--type</span> <span class="pre">batch</span> <span class="pre">--dir</span> <span class="pre">&lt;carpeta&gt;</span> <span class="pre">--resume</span> <span class="pre">&lt;lote&gt;</span></code> reanuda el lote cuyo número se mostró al inicio de la importación, y <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> devuelve el registro en el objeto final (<code class="docutils literal notranslate"><span class="pre">journal</span></code>). El servidor acepta <code class="docutils literal notranslate"><span class="pre">resume</span></code> en la petición de <code class="docutils literal notranslate"><span class="pre">imports.batch</span></code> y devuelve el registro mediante <code class="docutils literal notranslate"><span class="pre">imports.files</span></code>. El registro es un dato de la importación: abrir o leer una base no escribe nada en él.</p></li>
+<li><p><strong>Una importación cortada por la parada de la aplicación se reanuda desde la ventana.</strong> El comando <code class="docutils literal notranslate"><span class="pre">:resume</span></code> lista las importaciones que nada ha terminado; se elige la que continuar y se indica de nuevo la carpeta o los archivos, como <code class="docutils literal notranslate"><span class="pre">--dir</span></code> en la línea de comandos. El diario del lote decide qué no se vuelve a leer.</p></li>
+<li><p><strong>Una carpeta grande se importa en modo masivo.</strong> A partir de 200 archivos, blunderDB escribe con una caché mayor y menos puntos de control. Si la base aún no contiene ninguna posición, va más lejos: los índices de búsqueda solo se reconstruyen al final y las escrituras ya no se sincronizan con el disco. Un corte de corriente durante una importación así puede entonces dañar la base: hay que recrearla y relanzar la importación. Un cierre brusco del programa, en cambio, solo deja índices ausentes, que la siguiente apertura reconstruye (el registro lo indica).</p></li>
+<li><p><strong>Lo que blunderDB nunca escribe</strong>: una suerte recalculada — se lee del archivo de origen o queda desconocida — y un rollout que no ha lanzado él mismo: los datos de rollout de un archivo <code class="docutils literal notranslate"><span class="pre">.xg</span></code> no se abren. Solo se almacenan los rollouts que produce blunderDB (<a class="reference internal" href="manuel_bibliotheque.html#rollouts"><span class="std std-ref">Rollouts</span></a>), junto al análisis.</p></li>
+</ul>
+</section>
+<section id="l-assistant-d-import-de-l-interface">
+<span id="assistant-import-document"></span><h2>El asistente de importación de la interfaz<a class="headerlink" href="#l-assistant-d-import-de-l-interface" title="Link to this heading"></a></h2>
+<p>El comando <code class="docutils literal notranslate"><span class="pre">import_document</span></code> (<code class="docutils literal notranslate"><span class="pre">idoc</span></code>, <a class="reference internal" href="cmd_mode.html"><span class="doc">Lista de comandos</span></a>), el botón <strong>Importar un documento…</strong> de la barra de herramientas o el de la lista de colecciones vacía abre el asistente: se elige un PDF, un documento redactado (DOCX, ODT, EPUB, página HTML), una imagen de página o un relevé <code class="docutils literal notranslate"><span class="pre">.json</span></code> ya leído. Soltar un archivo así sobre la ventana o elegirlo con <em>CTRL-I</em> abre también el asistente; un <code class="docutils literal notranslate"><span class="pre">.doc</span></code> de Word 97-2003 se rechaza allí con un mensaje que propone guardarlo como PDF o DOCX. El asistente llama a las mismas funciones que <code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">analyze</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code> e <code class="docutils literal notranslate"><span class="pre">import</span></code> y no aplica ninguna regla más (<a class="reference internal" href="cli_document.html#cli-document"><span class="std std-ref">Importar las posiciones de un documento</span></a>). Un archivo que blunderDB ha producido — un PDF o una página HTML de archivo en papel, de hoja de match o de lista de posiciones con códigos de reimportación — no pasa por el asistente: se importa directamente por sus códigos, como con <a class="reference internal" href="manuel_matchs.html#archive-papier-interface"><span class="std std-ref">Archivo en papel…</span></a>.</p>
+<ul class="simple">
+<li><p><strong>Calibrar</strong>: cuando la lectura encuentra pocos diagramas, deja la mitad inciertos o menos de una cuarta parte seguros o completos, el botón <strong>⌖ Calibrar</strong> sigue al balance. Nunca es obligatorio. Abre un paso sobre la página entera de la entrada mostrada (‹ y › cambian de página): <strong>Tablero</strong> (arrastrar de una esquina del campo de juego a la otra), <strong>Ficha de abajo</strong> y <strong>Ficha de arriba</strong> (un clic en una ficha del jugador cuya casa está abajo, luego en una del otro), <strong>Casa de abajo</strong> (un clic en la mitad del tablero donde está esa casa), <strong>Pila</strong> (un clic en la ficha más baja de una pila, uno en la más alta, luego su número de fichas) y <strong>Pips</strong> (un clic en un recuento de pips impreso). Cada gesto es opcional; una marca señala los que están hechos. <strong>Releer</strong> vuelve a leer todo el documento bajo este perfil, que se guarda en el encabezado del relevé (<a class="reference internal" href="cli_document.html#cli-document-calibration"><span class="std std-ref">El recurso asistido: --calibration</span></a>); <em>Esc</em> o <strong>Cancelar</strong> sale del paso sin cerrar el asistente.</p></li>
+<li><p><strong>Tres pasos</strong>: el encabezado muestra <strong>1 Lectura</strong>, <strong>2 Verificación</strong> y <strong>3 Importación</strong>. El pie de la verificación indica el avance («160 verificadas de 240 · 38 por verificar») y lleva a la importación con <strong>Continuar a la importación →</strong>; el paso de importación vuelve atrás con <strong>← Verificación</strong>.</p></li>
+<li><p><strong>Valores por defecto y sentido de juego</strong>: una línea «Cuando el diagrama no lo indica:» da el contexto por defecto en insignias — cubo, dados, turno, marcador, y el sentido de juego seguido de «supuesto» o «confirmado»; un campo que el documento imprime no tiene ninguna. <strong>Es correcto</strong> los confirma para todo el documento, tras comprobar algunos diagramas; nada se confirma sin este gesto. Una vez confirmado el sentido de juego, deja de ser una duda de cada entrada. <strong>Modificar</strong> abre la vista <strong>Por campo</strong>, con su rango cubriendo todo el documento. Confirmados los valores por defecto y el sentido de juego, la línea se pliega en el botón <strong>Contexto ▾</strong> al final de la barra de la hoja, que la reabre; <strong>▴</strong> la pliega.</p></li>
+<li><p><strong>Hoja de verificación</strong>: a la izquierda, las miniaturas de todos los diagramas, en el orden del documento y agrupadas por página, cada una con una insignia de estado. Cuando falta altura, cada página cabe en una línea, con miniaturas reducidas. Los filtros y la navegación comparten una línea cuando el ancho lo permite. Cinco filtros las muestran: <strong>Por verificar</strong> (por verificar e inciertas), <strong>Verificadas</strong> (verificadas y por muestra), <strong>Seguras, no vistas</strong> (seguras, y quince fichas por bando leídas sin duda), <strong>Rechazadas</strong> y <strong>Todas</strong>; cada entrada está bajo un filtro. <strong>Duda en</strong> filtra después por causa de duda (fichas, cubo, dados, turno, marcador, pips, sentido de juego), cada una con su cuenta; el orden es fijo y una causa sin entradas permanece en su sitio, atenuada. El encabezado solo da el título y el número de entradas: las cuentas son las de los contadores. La hoja ocupa casi todo el ancho de la ventana y crece con su contenido: los botones permanecen en la ventana. Se abre sobre lo que queda por tratar. A la derecha, el diagrama original, recortado del archivo y cargado al acercarse a la pantalla, se coloca junto a la posición leída, redibujada en el sentido de juego del documento, en los dos tamaños de ventana; el recorte conserva lo que el lector busca alrededor del marco: el cubo dibujado al lado, los dados y la leyenda encima o debajo del diagrama. Bajo los dos tableros, una fila de campos — dados, turno, cubo, marcador — rodea con puntos naranjas los dudosos; al pasar el ratón, un campo indica el motivo de la duda. El total de fichas («Fichas 15 + 15 ✓») y los pips siguen cada gesto. La marca «p. 42 · 12 / 87» sitúa la entrada en la lista filtrada, y un campo <strong>Ir a p.</strong> salta a una página. Un diagrama dibujado con una fuente de tablero y leído exactamente no tiene original que recortar: la miniatura muestra entonces el tablero redibujado.</p></li>
+<li><p><strong>Diagrama omitido</strong>: el botón <strong>+</strong> junto a «p. 42» abre la página entera; las páginas donde la lectura no encontró nada también tienen su línea en la lista, con su <strong>+</strong>. Allí se traza, de esquina a esquina, la zona de un diagrama que la lectura omitió, y <strong>Leer la zona</strong> la hace leer por el mismo lector. La entrada ocupa su lugar en el orden del documento, por verificar como las demás; una zona ya leída se rechaza. Una zona que el lector no sabe leer (un tablero cargado de flechas, por ejemplo) pasa a ser una entrada sin posición, con la duda «fichas»: el tablero se muestra con la posición inicial, bajo el contexto por defecto del documento, y <strong>Validar</strong> la escribe. Las flechas cambian de página.</p></li>
+<li><p><strong>Posición leída editable en su sitio</strong>: un clic en una flecha pone una ficha más, un clic derecho quita una, <em>Mayús+clic</em> pone la ficha del otro bando, la rueda sube o baja la pila; los campos bajo los tableros cambian dados, turno, cubo y marcador. Un bando nunca tiene más de quince fichas. La posición corregida se enmarca de azul; <strong>Validar, con correcciones</strong> escribe la corrección y valida la entrada.</p></li>
+<li><p><strong>Teclado de la hoja</strong>: <em>V</em> (o <em>Espacio</em>) valida la entrada, que pasa a verificada; en una entrada verificada, <em>V</em> retira la validación. <em>R</em> rechaza un falso diagrama, que nunca se importa; <em>U</em> retira todo veredicto. Tras una validación o una corrección escrita, la hoja pasa a la siguiente por tratar, mientras la casilla <strong>Luego la siguiente</strong> esté marcada; <em>N</em> (<strong>Siguiente por verificar</strong>) va directamente, saltando las seguras y las entradas juzgadas. <em>J</em> o las flechas derecha y abajo pasan a la entrada siguiente, <em>K</em> o las flechas izquierda y arriba a la anterior, <em>Inicio</em> y <em>Fin</em> a la primera y a la última (<a class="reference internal" href="raccourcis.html#raccourcis-document-sheet"><span class="std std-ref">Hoja de verificación (importación de documento)</span></a>).</p></li>
+<li><p><strong>Entrada en cadena</strong>: un indicador sobre los tableros dice lo que hacen las teclas en ese momento (dados, marcador o página) y lo que ya está tecleado. Los dos dígitos de los dados validan la entrada, <em>0</em> la valida sin dados, <em>Intro</em> la valida tal como se muestra: cuando la leyenda impresa nombra la tirada («Black to play 6-3»), sus dados ya están en la posición leída y el indicador los recuerda. <em>T</em> cambia el bando al que le toca jugar, <em>C</em> y <em>Mayús+C</em> hacen girar el cubo, <em>M</em> seguida de dos dígitos fija el marcador en away (<em>M</em> <em>0</em>: partida libre); <em>P</em>, luego una página e <em>Intro</em>, aplica ese marcador a las entradas no juzgadas que siguen, hasta el final de la página o hasta la página tecleada. <em>.</em> repite la última corrección de cubo, de turno o de marcador y valida. Cada validación con el teclado es la del botón <strong>Validar</strong>: una corrección se convierte en una regla que <em>F</em> repite sobre su familia. Después, la hoja pasa a la siguiente de la <strong>cola</strong>: las entradas por tratar agrupadas por causa de duda (dados, luego cubo, turno, marcador, fichas), en el orden del libro dentro de un grupo; el indicador muestra sus grupos y el lugar de la entrada. La cola cambia el orden de tratamiento, nunca el de la colección. En un campo de entrada, las teclas se quedan en el campo.</p></li>
+<li><p><strong>Selección y acciones masivas</strong>: un clic en una miniatura la muestra; <em>Mayús+clic</em> selecciona un rango, <em>Ctrl+clic</em> añade o quita una miniatura, <em>Ctrl+A</em> o el botón <strong>Seleccionar todo</strong> selecciona toda la lista filtrada; el botón, pulsado, vacía la selección. Sobre una selección, una barra masiva ofrece dados, cubo, turno y marcador, cada uno «sin cambio» al principio: <strong>Aplicar y validar</strong> los pone en todas sus entradas y las valida, en una sola escritura (<code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">verify</span> <span class="pre">--dice</span></code>, <code class="docutils literal notranslate"><span class="pre">--cube</span></code>, <code class="docutils literal notranslate"><span class="pre">--turn</span></code>, <code class="docutils literal notranslate"><span class="pre">--score</span></code>). <em>V</em>, <em>U</em> y <em>R</em> validan, retiran el veredicto o rechazan todas sus entradas en una sola escritura; <em>Ctrl+Z</em> deshace la última acción masiva, incluida una escritura de dados, cubo, turno, marcador o páginas, o la última repetición; <em>Esc</em> vacía la selección. <em>?</em> abre la ayuda sobre los atajos de la hoja, por encima del asistente.</p></li>
+<li><p><strong>Cuadrícula</strong>: <em>G</em> muestra pares, original y tablero redibujado, a partir de la entrada actual: tres columnas (cuatro en una pantalla grande) y tantas filas como la altura admita sin desplazamiento. La lista de miniaturas se oculta mientras dure la cuadrícula. Las flechas mueven el cursor, <em>Espacio</em> marca una discrepancia, <em>Intro</em> valida el resto y pasa a los pares que siguen al último mostrado; las entradas marcadas quedan por verificar, seleccionadas. En cuanto se marca un par, la barra masiva también se abre en la cuadrícula y actúa sobre los pares marcados: dados, cubo, turno y marcador, y botones de veredicto.</p></li>
+<li><p><strong>Por campo</strong>: la vista muestra, para un campo (dados, cubo, turno, marcador), una fila por entrada que lo pone en duda: su diagrama recortado en su página, y la entrada del campo; una entrada completa valida la entrada, marcada sin salir de la lista. Al lado, <strong>Contexto de un rango de páginas</strong> pone dados, cubo, turno o marcador en las entradas no juzgadas de la página <em>a</em> a la página <em>b</em>, que quedan por verificar (<code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">verify</span> <span class="pre">--pages</span> <span class="pre">a-b</span> <span class="pre">--to-verify</span></code>); <strong>Repetir una corrección</strong> retoma allí la última regla propuesta.</p></li>
+<li><p><strong>Muestra</strong>: <em>S</em> extrae al azar diez entradas de la familia — lo que queda por tratar en la selección, o en la lista filtrada —, veinte a partir de doscientas, y las muestra todas en la cuadrícula, que se desplaza si hace falta. Sin discrepancias, las entradas vistas quedan verificadas y el resto de la familia pasa a <strong>Por muestra</strong>: importado, contado aparte, nunca confundido con una entrada segura o verificada, y reversible como cualquier veredicto. Una sola discrepancia deja la familia por verificar.</p></li>
+<li><p><strong>Corrección repetida</strong>: cuando una corrección escrita cambia un campo cuya duda procede de una marca guardada en la lectura — la cifra de una ficha que da la altura de una pila, la cara de un cubo —, la barra indica la regla y lo que cambiaría: «Repetir cubo 2 (abajo): 3 de 4», las entradas sin posición y las ya juzgadas, la página de la corrección y las páginas afectadas, cada una con un enlace a su entrada. Una regla que no tiene a nadie que cambiar sigue mostrándose, en gris. La familia cuenta las entradas que llevan la misma duda sobre la misma marca, leídas o no: una entrada sin posición recibe solo el valor, nombrado por su insignia. <em>F</em> aplica la regla en una sola escritura y muestra la primera entrada cambiada; cada una lleva la insignia ↻ <strong>repetida desde p. N</strong> hasta su veredicto, y queda por verificar, nunca segura. <em>Ctrl+Z</em> las devuelve tal como se leyeron y recupera la propuesta. Una entrada ya juzgada no se cambia; una pila nunca toma menos fichas de las que dibuja, ni un bando más de quince. Sin marca guardada, no se propone nada.</p></li>
+<li><p><strong>Paso de importación</strong>: «¿Qué entradas importar?» cuenta <strong>Verificadas por usted</strong> (verificadas y por muestra, siempre importadas), <strong>Seguras, aún no vistas</strong> (una casilla que se marca primero, equivalente a <code class="docutils literal notranslate"><span class="pre">--accept-complete</span></code> para las entradas de quince fichas por bando leídas sin duda), <strong>Fichas seguras, contexto no leído</strong> (una casilla equivalente a <code class="docutils literal notranslate"><span class="pre">--fallback</span></code>, ofrecida una vez confirmados los valores por defecto), <strong>Aún por verificar</strong> (no importadas) y <strong>Rechazadas</strong>. Cada cuenta lleva de vuelta a la verificación, filtrada sobre sus entradas. Las entradas no importadas permanecen en el relevé; una importación posterior del mismo relevé solo añade lo aceptado desde entonces (<code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">import</span> <span class="pre">--partial</span></code>).</p></li>
+<li><p><strong>Colección</strong>: vacía, toma el título del documento; el campo propone las colecciones existentes e indica si la colección es nueva. El total general cuenta las posiciones importadas, detalladas por clase, y <strong>Importar N posiciones</strong> las importa.</p></li>
+</ul>
+<p>Cada veredicto se escribe de inmediato en el relevé, guardado junto al documento con el nombre del archivo seguido de <code class="docutils literal notranslate"><span class="pre">.releve.json</span></code> (<code class="docutils literal notranslate"><span class="pre">livre.pdf.releve.json</span></code>); nada entra en la base antes de la importación y no se guarda ninguna imagen. Reabrir el mismo documento retoma ese relevé, sin volver a leer el documento, allí donde se había detenido la verificación; un documento modificado desde entonces se vuelve a leer. Abrir el propio relevé <code class="docutils literal notranslate"><span class="pre">.json</span></code> también retoma la verificación, con las miniaturas mientras el documento esté al lado. La importación acepta las entradas verificadas.</p>
+<p>Cerrada antes de la importación, la verificación sigue propuesta en la barra de estado: la etiqueta <strong>Verificación sin terminar</strong> nombra el documento y cuenta las entradas que quedan por tratar. <strong>Reanudar</strong> vuelve a abrir la hoja en la entrada donde se había quedado, sin pasar de nuevo por el diálogo de archivos; <strong>Cerrar</strong> quita la etiqueta sin tocar el relevé. Solo se propone el último documento verificado, y deja de proponerse una vez importado o cuando su relevé ha desaparecido.</p>
+<p>El botón <strong>Importar</strong> permanece en gris mientras se rechace una entrada; el asistente no ofrece <code class="docutils literal notranslate"><span class="pre">--force</span></code>. La ventana se abre en cuanto se elige el archivo y nombra la etapa en curso (apertura, examen del documento, lectura, ensamblado del relevé). Desde la apertura, una barra de progreso cuenta las páginas examinadas: cada página se recorre primero en busca de diagramas dibujados con una fuente de tablero y luego, en un libro escaneado, se lee desde la primera. Durante la lectura, la barra indica la página leída sobre el total (la imagen leída, para un documento redactado), los diagramas encontrados hasta entonces y el tiempo restante estimado. Tras la última página de un libro escaneado, el ensamblaje del registro aprende las cifras del documento y lee el contexto de cada diagrama: la barra vuelve a empezar desde cero y da su porcentaje, los diagramas encontrados y el tiempo restante.</p>
+<p>Las entradas de las páginas ya leídas se verifican sin esperar al final: bajo la barra, <strong>Verificar durante la lectura</strong> las lista con su diagrama y el tablero redibujado. <em>V</em> valida la entrada mostrada, <em>R</em> la rechaza, <em>U</em> retira el veredicto, <em>J</em> y <em>K</em> pasan a la siguiente y a la anterior; <strong>Es correcto</strong> confirma el contexto por defecto en cuanto se aprende. Una entrada marcada como <em>provisional</em> aún puede cambiar en los pasos finales de la lectura. Al final, los veredictos pasan al relevé final cuando la lectura final da la posición juzgada; una línea indica cuántas entradas juzgadas se han trasladado, cuántas hay que volver a verificar porque la lectura final las lee de otro modo (se retira su veredicto), cuáles se pierden porque la lectura final ya no tiene su diagrama, y si el contexto por defecto, aprendido de otro modo, se propone de nuevo. Si las decisiones no pueden trasladarse, el relevé final se abre sin ellas y la línea lo indica; si la hoja ya no puede seguir la lectura, un mensaje lo indica encima de ella.</p>
+<p><strong>Cancelar</strong>, el cierre y la tecla Escape detienen la lectura o la importación en curso. Una lectura detenida conserva las entradas de las páginas ya leídas: el asistente pasa a la revisión, marcada «⏸ páginas 1–5 / 14» en el resumen y en la planilla, y cada entrada queda por verificar, porque el estilo, las cifras y los valores por defecto aprendidos solo en esas páginas pueden leer un diagrama de otro modo que el documento entero. Este relevé parcial solo se guarda junto al documento con el primer veredicto; sin veredicto, reabrir el documento lo lee entero. Detenida antes del primer diagrama, la lectura cierra el asistente con «Lectura cancelada»; una relectura con calibración detenida conserva el relevé anterior. Una importación detenida vuelve a la revisión sin haber escrito nada. La tarea figura también en el panel de cálculos. El balance da el número de posiciones añadidas y repetidas; es un enlace que abre la colección, y el foco está en <strong>Cerrar</strong>. En la lista de una colección, la columna <strong>Fuente</strong> da la referencia escrita por la importación (página y número del problema).</p>
+<p>Las páginas ya leídas de una lectura detenida quedan en una caché local, bajo <code class="docutils literal notranslate"><span class="pre">blunderDB</span></code> en la carpeta de caché del usuario, de tamaño limitado: volver a leer el mismo archivo las recupera en lugar de leerlas de nuevo, con el mismo registro que una lectura de una sola vez, y esta caché se borra al final de una lectura llevada a término.</p>
+</section>
+<section id="panneau-metadonnees">
+<span id="panneau-metadata"></span><h2>Panel de Metadatos<a class="headerlink" href="#panneau-metadonnees" title="Link to this heading"></a></h2>
+<p>El panel <strong>Metadatos</strong> (<em>CTRL-M</em>) muestra la información general de la base de datos actual: <em>Usuario</em>, fecha de creación (<em>Creado</em>), <em>Versión</em> del esquema y <em>Descripción</em>. El usuario, la fecha y la descripción se modifican en el sitio y se guardan al salir del campo; la versión es de solo lectura. También accesible mediante el comando <code class="docutils literal notranslate"><span class="pre">meta</span></code>.</p>
+<p>También muestra, <strong>cuando existe</strong>, el origen de la base de datos — véase <a class="reference internal" href="#diffusion-controlee"><span class="std std-ref">Distribuir una base de datos: origen y contraseña</span></a>. Una base de datos corriente no muestra esa sección.</p>
+</section>
+<section id="diffuser-une-base-origine-et-mot-de-passe">
+<span id="diffusion-controlee"></span><h2>Distribuir una base de datos: origen y contraseña<a class="headerlink" href="#diffuser-une-base-origine-et-mot-de-passe" title="Link to this heading"></a></h2>
+<p>Un profesor que distribuye una base de posiciones dispone de dos mecanismos, independientes entre sí, ambos opcionales y elegidos <strong>en el momento de la exportación</strong>: marcar el archivo con su origen y protegerlo con una contraseña.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Ninguno de los dos hace seguimiento de lo que ocurre con el archivo. blunderDB <strong>no registra nada del lado de quien recibe la base</strong>: abrir una base marcada es exactamente igual que abrir cualquier otra, y en ningún sitio queda constancia de quién la abrió, cuándo, ni de dónde procede su contenido.</p>
+</div>
+<section id="marquer-une-base-de-son-origine">
+<h3>Marcar una base de datos con su origen<a class="headerlink" href="#marquer-une-base-de-son-origine" title="Link to this heading"></a></h3>
+<p>La ventana de exportación cabe en una sola pantalla: una banda de cabecera —el número de posiciones exportadas, <strong>Cancelar</strong> y <strong>Exportar…</strong>— y después una cuadrícula, con una fila por familia y su recuento. Estos recuentos son exactos: se leen del servidor en cada cambio de casilla, sobre la misma selección que la exportación, y son lo que contendrá el archivo (el número de posiciones de la banda de cabecera, los comentarios, los matches, las transcripciones, los alias, los torneos, las colecciones, las lecciones, los mazos, los filtros). El archivo se elige al final, tras <strong>Exportar…</strong>; cerrar esa elección sin nombre devuelve a la cuadrícula. La ventana se cierra entonces y la escritura se ejecuta como una tarea del panel <strong>Cálculos</strong>: su barra cuenta las posiciones y los matches escritos, <strong>Cancelar</strong> la detiene y borra el archivo inacabado, y el resultado aparece en la barra de estado. Durante la exportación, la biblioteca se lee con normalidad; las modificaciones esperan al final de la escritura, para que el archivo sea una imagen coherente de la base.</p>
+<p>Nueve puntos merecen atención:</p>
+<ul class="simple">
+<li><p><strong>El alcance</strong>: desde una lista —una búsqueda, una colección—, la fila <em>Alcance</em> elige entre la <em>Lista actual</em> y <em>Toda la biblioteca</em>. La lista actual exporta sus posiciones, y la fila <em>Partidas</em> solo propone aquellas en las que se jugaron esas posiciones; cada partida marcada sale con todas sus posiciones. Desde la biblioteca, el alcance es la biblioteca.</p></li>
+<li><p><strong>Toda la biblioteca</strong> es la exportación del servidor y de <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">--type</span> <span class="pre">database</span></code>: todas las familias están marcadas de entrada, los mazos Anki con su historial de repaso, y las transcripciones en curso salen con el resto.</p></li>
+<li><p><strong>La sincronización</strong>: con <em>Toda la biblioteca</em>, la fila <em>Sincronización</em> ofrece <em>Solo lo nuevo desde la última exportación a esta carpeta</em> y el botón <strong>Elegir la carpeta…</strong>. Entonces ya no se pide el archivo: se escribe en esa carpeta con un nombre nuevo, y los recuentos son los de lo nuevo (véase <a class="reference internal" href="manuel_interface.html#synchroniser-deux-machines"><span class="std std-ref">Sincronizar dos máquinas</span></a>).</p></li>
+<li><p><strong>Una partida sale con su borrador de transcripción</strong>, bajo la casilla <em>Transcripciones</em> de la fila <em>Partidas</em>, marcada de entrada; las partidas que un torneo también lleva. Un borrador que aún no ha producido una partida solo sale con la biblioteca entera. Una partida o una transcripción vinculadas a un vídeo local solo llevan el nombre del archivo, sin su carpeta, que el destinatario reubica en su propia copia; un enlace web sale tal cual. El archivo desde el que se importó una partida tampoco sale más que por su nombre.</p></li>
+<li><p><strong>Una partida sale con los alias de sus jugadores y de su evento</strong>: la casilla <em>Alias</em>, marcada de entrada, hace que la fusión de jugadores la acompañe, y el destinatario lee un jugador fusionado como uno solo. Un alias que no nombra a nadie de las partidas exportadas se queda con usted.</p></li>
+<li><p><strong>Una colección cuyas posiciones no están todas en la lista llega truncada.</strong> La lista de colecciones muestra, para cada una, la parte cubierta («12/40») y la señala en rojo cuando es parcial. La casilla <em>+ sus posiciones</em> se lleva las posiciones de las colecciones marcadas: las de una lista hecha a mano, las que selecciona la consulta de una colección viva. Una colección viva cuya consulta nombra filas que el archivo no contiene <strong>sale congelada</strong>: llega como la lista que su consulta selecciona hoy, y la lista la marca en rojo como «congelada» con una nota; marcar <em>+ sus posiciones</em> la deja viva.</p></li>
+<li><p><strong>Un torneo sale siempre con sus partidas</strong>: sin ellas, el vínculo torneo–partida no existe y el torneo llegaría vacío. Marcar un torneo se lleva sus partidas, aunque la casilla de las partidas esté desmarcada o limitada a otras. También sale con su Dirección — diario, parejas, mesas y vinculación de las partidas exportadas — y su Encuentro sale en cuanto sale uno de sus torneos; la carpeta de salida de la Dirección se queda en su equipo. La Dirección se recupera abriendo el archivo, o importándolo en otra base.</p></li>
+<li><p><strong>Un mazo Anki sale con sus posiciones</strong>, como copia de estudio nueva. La casilla <em>con mi historial</em> se lleva además el estado de cada tarjeta y el registro de sus repasos: una copia de seguridad, o sus mazos pasados a otra máquina. Está desmarcada para una lista y marcada para la biblioteca.</p></li>
+<li><p><strong>Los filtros guardados</strong> no exportan contenido sino sus propias búsquedas, sin utilidad en la base de otra persona; la casilla está desmarcada para una lista. Un filtro que designa una posición, una partida o un torneo por su número se renumera para el archivo; si designa uno que no sale, se queda con usted.</p></li>
+</ul>
+<p>Las colecciones, lecciones, transcripciones, mazos Anki, alias y torneos salen con las fechas de creación y de adición que tienen en su equipo, no con la fecha de la exportación.</p>
+<p>Los campos <em>Usuario</em>, <em>Descripción</em> y <em>Fecha de creación</em> describen el <strong>archivo producido</strong>; vienen rellenados de antemano a partir de la base de origen.</p>
+<p>Al marcar <strong>Marca de agua</strong> aparecen dos campos:</p>
+<ul class="simple">
+<li><p><strong>Origen</strong> — qué es este archivo y de dónde viene, con sus propias palabras: «Curso de Jean Dupont — 12 de marzo de 2026». Este campo es <strong>obligatorio</strong>: mientras esté vacío, aparece bordeado de rojo y el botón de exportación permanece inactivo.</p></li>
+<li><p><strong>Nota</strong>, opcional — condiciones de uso, dirección de contacto, una petición de no redistribuir.</p></li>
+</ul>
+<p>La marca se firma con tu identidad de emisor. Es por tanto <strong>inalterable e infalsificable</strong>: nadie puede modificarla ni fabricar una en tu nombre. En cambio, <strong>no es imborrable</strong>: el archivo distribuido es una base SQLite corriente y blunderDB es software libre. No impide nada: dice de dónde viene el archivo.</p>
+<p>Los comentarios que usted ha escrito se firman con la misma identidad: el destinatario ve que vienen de usted y si han sido alterados por el camino (véase <a class="reference internal" href="manuel_bibliotheque.html#panneau-commentaires"><span class="std std-ref">Panel de Comentarios</span></a>). Un comentario que ya lleva la firma de otro emisor la conserva. La barra de estado indica, al final de la exportación, cuántos de sus comentarios se han firmado; una exportación sin marca no firma ninguno.</p>
+</section>
+<section id="identite-d-emetteur">
+<h3>Identidad del emisor<a class="headerlink" href="#identite-d-emetteur" title="Link to this heading"></a></h3>
+<p>Las marcas se firman con tu <strong>identidad de emisor</strong>, creada por sí sola la primera vez que marcas un archivo; no hay nada que configurar. Pertenece a una persona y no a una base de datos: todos tus archivos llevan la misma huella pública, con la forma <code class="docutils literal notranslate"><span class="pre">A3F1-9C24-7B05-E1D8</span></code>.</p>
+<p>Puedes comunicar esa huella a tus destinatarios para que comprueben que un archivo procede realmente de ti. La identidad se traslada de un equipo a otro en un único archivo (extensión <code class="docutils literal notranslate"><span class="pre">.bdbid</span></code>), protegido si se desea por una frase de contraseña. <strong>Ese archivo permite firmar en tu nombre: no lo compartas.</strong></p>
+<p>En los ajustes (icono de rueda dentada de la barra de herramientas), la pestaña <em>Identidad del emisor</em> muestra tu nombre y tu huella, y ofrece <em>Guardar identidad…</em>, <em>Cargar identidad…</em> y <em>Regenerar…</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p><strong>Regenerar no revoca nada.</strong> Una marca lleva incorporada la clave pública que la firmó: se verifica por sí sola para siempre. Si tu archivo de identidad se ha filtrado, quien lo posea podrá seguir firmando con tu huella antigua, y esas marcas seguirán siendo válidas.</p>
+<p>Lo que te protege tras una filtración no es el software: es publicar tu nueva huella y desautorizar la antigua ante tus destinatarios.</p>
+<p>La regeneración sobrescribe la clave actual; blunderDB ofrece guardarla antes de reemplazarla.</p>
+</div>
+</section>
+<section id="proteger-une-base-par-un-mot-de-passe">
+<h3>Proteger una base de datos con una contraseña<a class="headerlink" href="#proteger-une-base-par-un-mot-de-passe" title="Link to this heading"></a></h3>
+<p>La contraseña se escribe oculta, tanto aquí como al abrir un archivo protegido; el icono con forma de ojo la muestra <strong>mientras se mantiene pulsado</strong> y vuelve a ocultarla al soltarlo.</p>
+<p>Al marcar <strong>Contraseña</strong> se produce un archivo con extensión <code class="docutils literal notranslate"><span class="pre">.dbx</span></code>, incluso si el nombre elegido en la ventana de guardado termina en <code class="docutils literal notranslate"><span class="pre">.db</span></code>. Para abrirlo, use la apertura de base habitual: la ventana de selección acepta tanto <code class="docutils literal notranslate"><span class="pre">.db</span></code> como <code class="docutils literal notranslate"><span class="pre">.dbx</span></code>. blunderDB pide entonces la contraseña e instala una base ordinaria al lado; después ya no se pide nada.</p>
+<p>La ventana ofrece <strong>eliminar el archivo protegido una vez abierto</strong>: de lo contrario conservas el mismo contenido con dos nombres. La casilla no está marcada por omisión —el archivo protegido sigue siendo tuyo si piensas transmitirlo— y la eliminación solo se produce tras una apertura correcta.</p>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p>La contraseña protege el <strong>transporte</strong> del archivo, no la base. Impide que un tercero abra un archivo olvidado en una carpeta de descargas o un adjunto reenviado por error. No protege frente a aquel a quien has dado la contraseña.</p>
+</div>
+<p>La contraseña se comprueba en <strong>cada</strong> apertura, incluso si el archivo ya se había abierto antes en ese equipo.</p>
+<p>Técnicamente, la base se cifra con <strong>AES-256 en modo GCM</strong>, con una clave derivada de la contraseña mediante <strong>Argon2id</strong> (64 MiB de memoria, 3 pasadas, 4 hilos) y una sal aleatoria propia de cada archivo. El modo GCM autentica el conjunto: una contraseña errónea se detecta como tal, y también cualquier alteración del archivo cifrado; nunca se obtiene en silencio una base corrupta.</p>
+<p>La cabecera del archivo protegido permanece <strong>en claro</strong>: su origen sigue siendo legible sin la contraseña.</p>
+</section>
+<section id="lire-l-origine-d-un-fichier">
+<h3>Leer el origen de un archivo<a class="headerlink" href="#lire-l-origine-d-un-fichier" title="Link to this heading"></a></h3>
+<p>En la aplicación, abre el archivo y muestra el panel <strong>Metadatos</strong> (comando <code class="docutils literal notranslate"><span class="pre">meta</span></code>). Aparece una sección <strong>Origen</strong> en la parte superior del panel, de solo lectura, que indica lo que se inscribió, por quién, cuándo, y el estado de la firma:</p>
+<ul class="simple">
+<li><p>«✓ marcada por usted»: el archivo lleva su marca, intacta;</p></li>
+<li><p>«✓ firma verificada»: la marca está intacta y procede de otra clave; compara su huella con la que te haya comunicado el autor;</p></li>
+<li><p>«⚠ firma no válida»: el documento ha sido modificado o falsificado.</p></li>
+</ul>
+<p>Esta sección no aparece en una base de datos corriente.</p>
+<p>En línea de comandos, <code class="docutils literal notranslate"><span class="pre">blunderdb</span> <span class="pre">info</span> <span class="pre">--db</span> <span class="pre">archivo.db</span></code> muestra el origen y el estado de la firma, <strong>sin escribir nunca en el archivo</strong>. El comando funciona también con un archivo protegido, sin la contraseña. Consulta <code class="docutils literal notranslate"><span class="pre">CLI_USAGE.md</span></code> para las opciones <code class="docutils literal notranslate"><span class="pre">--watermark</span></code> y <code class="docutils literal notranslate"><span class="pre">--password</span></code> de <code class="docutils literal notranslate"><span class="pre">export</span></code>, así como para <code class="docutils literal notranslate"><span class="pre">identity</span></code> y <code class="docutils literal notranslate"><span class="pre">open</span></code>.</p>
+</section>
+<section id="publier-une-base-pour-d-autres">
+<span id="partager-une-base"></span><h3>Publicar una base para otros<a class="headerlink" href="#publier-une-base-pour-d-autres" title="Link to this heading"></a></h3>
+<p>Una base marcada se distribuye como cualquier archivo — correo, sitio personal, memoria USB. blunderDB <strong>no ofrece ningún servicio</strong>: ni repositorio, ni catálogo alojado, ni cuenta. Es consecuencia directa de su diseño: nunca se registra nada del lado de quien recibe un archivo, así que no habría nada que comunicar a un servicio, aunque existiera.</p>
+<p>Lo que hace utilizable por otro una base publicada se reduce a cuatro campos, todos ya presentes:</p>
+<ul class="simple">
+<li><p><strong>Usuario</strong> — quién la constituyó, con el nombre que quiere ver citado.</p></li>
+<li><p><strong>Descripción</strong> — qué contiene la base, en una frase que quepa en una lista: «240 decisiones de cubo al marcador, comentadas, nivel intermedio».</p></li>
+<li><p><strong>Origen</strong> (de la marca de agua) — qué es este archivo y para quién se produjo. Es lo primero que el destinatario lee en el panel <em>Metadatos</em>.</p></li>
+<li><p><strong>Huella del emisor</strong> — publíquela junto al archivo, no dentro: comparándola el destinatario comprueba que el archivo viene de usted y no de alguien que ha tomado su nombre.</p></li>
+</ul>
+<p>Una base publicada sin marca de agua sigue siendo perfectamente utilizable; simplemente es anónima, y el panel <em>Metadatos</em> no muestra entonces ninguna sección <em>Origen</em>.</p>
+<p>Para dar a conocer una base, la categoría <em>Show and tell</em> de las <a class="reference external" href="https://github.com/kevung/blunderDB/discussions">discusiones del repositorio</a> sirve de directorio: es una lista mantenida por quienes publican, no un servicio prestado por blunderDB. Anunciar una allí requiere el enlace, los cuatro campos anteriores y la huella.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pie de página">
+        <a href="manuel_entrainement.html" class="btn btn-neutral float-left" title="Entrenamiento, Anki y duelo" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="metriques.html" class="btn btn-neutral float-right" title="Métricas y herramientas de estudio" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Derechos de autor 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
