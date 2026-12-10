@@ -920,6 +920,10 @@ statistiques se lance tout seul, à l'ouverture.
   intactes : l'action les recalcule sans rien réimporter.
 * **Analyses à l'ancien format** — réécrit au format binaire les analyses
   qu'une version antérieure stockait en JSON.
+* **Chances de videau XG inversées** — les analyses de videau collées depuis
+  XG avec O au trait dont les chances de gain, de gammon et de backgammon sont
+  du mauvais côté ; l'action les rétablit. Les cas douteux restent tels quels
+  (voir ``blunderdb repair --xg-cube-sides``).
 * **Corbeille** — le nombre d'entrées de la corbeille, qui l'ouvre.
 * **Espace récupérable** — l'espace libre du fichier, que le compactage
   décrit plus haut rend au disque.

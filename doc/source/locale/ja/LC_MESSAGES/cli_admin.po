@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:26+0100\n"
+"POT-Creation-Date: 2026-12-10 01:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -34,17 +34,17 @@ msgstr "データベースのメタデータと統計を表示します。"
 #: ../../source/cli_admin.rst:15 ../../source/cli_admin.rst:102
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
 #: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
-#: ../../source/cli_admin.rst:416 ../../source/cli_admin.rst:569
-#: ../../source/cli_admin.rst:691 ../../source/cli_admin.rst:721
-#: ../../source/cli_admin.rst:764
+#: ../../source/cli_admin.rst:417 ../../source/cli_admin.rst:570
+#: ../../source/cli_admin.rst:692 ../../source/cli_admin.rst:722
+#: ../../source/cli_admin.rst:765
 msgid "**Options:**"
 msgstr "**オプション：**"
 
 #: ../../source/cli_admin.rst:17 ../../source/cli_admin.rst:104
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
 #: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
-#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
-#: ../../source/cli_admin.rst:693
+#: ../../source/cli_admin.rst:419 ../../source/cli_admin.rst:572
+#: ../../source/cli_admin.rst:694
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — データベース（必須）。"
 
@@ -70,8 +70,8 @@ msgstr ""
 "はありません）。既定ではすべての行を数えます。ブランダー数はデータベース内にキャッシュされ、それを変えうる書き込み（インポート、解析、削除、しきい値の変更）の後に数え直されます。"
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:700
-#: ../../source/cli_admin.rst:792
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:701
+#: ../../source/cli_admin.rst:793
 msgid "**Exemples:**"
 msgstr "**例：**"
 
@@ -333,8 +333,8 @@ msgstr ""
 "``reencode``\\ を参照）。"
 
 #: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
-#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:429
-#: ../../source/cli_admin.rst:672 ../../source/cli_admin.rst:733
+#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:430
+#: ../../source/cli_admin.rst:673 ../../source/cli_admin.rst:734
 msgid "**Exemple:**"
 msgstr "**例：**"
 
@@ -540,6 +540,18 @@ msgid "Réécrit les analyses au format compact (``reencode``)."
 msgstr "分析をコンパクトな形式で書き直します（\\ ``reencode``\\ ）。"
 
 #: ../../source/cli_admin.rst:1
+msgid "``analysis.xg_cube_sides``"
+msgstr "``analysis.xg_cube_sides``"
+
+#: ../../source/cli_admin.rst:1
+msgid "Analyses de videau XG collées aux chances inversées, à la demande."
+msgstr "確率が逆になった貼り付け XG キューブ分析（要求時）。"
+
+#: ../../source/cli_admin.rst:1
+msgid "Les rétablit (``repair --xg-cube-sides --apply``)."
+msgstr "元に戻します（\\ ``repair --xg-cube-sides --apply``\\ ）。"
+
+#: ../../source/cli_admin.rst:1
 msgid "``trash``"
 msgstr "``trash``"
 
@@ -563,11 +575,11 @@ msgstr "ファイル内の空きバイト数（SQLite）。"
 msgid "La commande ``vacuum``."
 msgstr "コマンド\\ ``vacuum``\\ 。"
 
-#: ../../source/cli_admin.rst:419
+#: ../../source/cli_admin.rst:420
 msgid "``--format`` — Format de sortie: ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — 出力フォーマット：\\ ``text``\\ （デフォルト）または\\ ``json``\\ 。"
 
-#: ../../source/cli_admin.rst:421
+#: ../../source/cli_admin.rst:422
 msgid ""
 "La dernière exécution est rangée dans la base, avec ses réglages ; un "
 "export ne l'emporte pas. Une seule opération tourne à la fois. Le démon "
@@ -584,11 +596,11 @@ msgstr ""
 "でキャンセル可能）で公開し、呼び出し元のテナントに限定されます。そのテナントで gammonNet "
 "分析またはロールアウトが実行中に要求された操作は拒否されます。"
 
-#: ../../source/cli_admin.rst:438
+#: ../../source/cli_admin.rst:439
 msgid "players — Les graphies d'un joueur"
 msgstr "players — プレイヤー名の表記"
 
-#: ../../source/cli_admin.rst:440
+#: ../../source/cli_admin.rst:441
 msgid ""
 "Une même personne signe parfois de plusieurs façons d'un fichier à "
 "l'autre (« Doe J. », « John Doe »). Un **alias** dit qu'un nom est une "
@@ -603,11 +615,11 @@ msgstr ""
 " ``pl\"…\"`` "
 "はすべての表記を一人の人物として読み、以降のインポートは正規の名前を記録します。マッチウィンドウのプレイヤー統合も同じ別名を作ります。"
 
-#: ../../source/cli_admin.rst:452
+#: ../../source/cli_admin.rst:453
 msgid "**Actions:**"
 msgstr "**アクション：**"
 
-#: ../../source/cli_admin.rst:454
+#: ../../source/cli_admin.rst:455
 msgid ""
 "``add ALIAS CANONIQUE`` — ``ALIAS`` devient une graphie de ``CANONIQUE``."
 " Un canonique qui est lui-même un alias est suivi jusqu'à son propre "
@@ -618,17 +630,17 @@ msgstr ""
 "の表記になります。それ自体が別名である正規名は、その正規名までたどられ、``ALIAS`` を指していた別名は ``CANONIQUE`` "
 "に移ります。階層は一つだけで、連鎖は作りません。"
 
-#: ../../source/cli_admin.rst:458
+#: ../../source/cli_admin.rst:459
 msgid "``list [--format text|json]`` — Les alias, rangés par nom canonique."
 msgstr "``list [--format text|json]`` — 別名を正規名ごとに並べて表示します。"
 
-#: ../../source/cli_admin.rst:459
+#: ../../source/cli_admin.rst:460
 msgid ""
 "``remove ALIAS`` — Oublie un alias ; sort en erreur si ce n'en était pas "
 "un."
 msgstr "``remove ALIAS`` — 別名を忘れます。別名でなかった場合はエラーで終了します。"
 
-#: ../../source/cli_admin.rst:460
+#: ../../source/cli_admin.rst:461
 msgid ""
 "``suggest [--format text|json]`` — Propose les noms qui ne diffèrent que "
 "par la casse, les accents, la ponctuation ou l'ordre des mots, avec pour "
@@ -639,7 +651,7 @@ msgstr ""
 "大文字小文字、アクセント、句読点、語順だけが異なる名前を、最も頻度の高い表記を正規名として提案します。何も記録されません。各提案は、それを適用する"
 " ``add`` コマンドの形で書かれます。"
 
-#: ../../source/cli_admin.rst:465
+#: ../../source/cli_admin.rst:466
 msgid ""
 "**Empreintes.** Les empreintes d'un match (``match_hash``, "
 "``canonical_hash``) gardent les noms du fichier : l'alias s'applique "
@@ -653,7 +665,7 @@ msgstr ""
 "**フィンガープリント。** "
 "マッチのフィンガープリント（``match_hash``、``canonical_hash``）はファイルの名前を保ちます。別名はその後に、記録された名前にだけ適用されます。別名が存在する前にインポートされたファイルは、そのため次のインポートでも常に認識されます。別の表記でインポートされたマッチで、ダイスがデータベース内のマッチと同じであり、名前が既知の別名だけで異なる場合は、同じマッチとして認識されます。その解析は既存のマッチを補強し、二つ目のマッチは作られません。"
 
-#: ../../source/cli_admin.rst:478
+#: ../../source/cli_admin.rst:479
 msgid ""
 "**players merge** — La fusion de joueurs de la fenêtre des matchs, du "
 "même code que la route ``matches.mergePlayers`` du démon : chaque nom "
@@ -664,7 +676,7 @@ msgstr ""
 "``matches.mergePlayers``\\ と同じコードで動作し、各名前が正規の名前の表記になります。``players alias "
 "add`` を同じ数だけ実行した場合と同じです。"
 
-#: ../../source/cli_admin.rst:486
+#: ../../source/cli_admin.rst:487
 msgid ""
 "**players swap** — L'inversion des deux joueurs d'un match, que le "
 "fichier avait nommés dans le mauvais ordre (route "
@@ -678,7 +690,7 @@ msgstr ""
 ")。ポジションも解析も変わりません。各プレイヤーは自分の統計を、もう一方の席で保ちます。マッチに書き起こしの下書きが開いている間、および "
 "blunderDB で対局したマッチでは、入れ替えは拒否されます。"
 
-#: ../../source/cli_admin.rst:496
+#: ../../source/cli_admin.rst:497
 msgid ""
 "**players main** — Le joueur principal de la fenêtre des matchs (routes "
 "``players.main.*``). Sans nom, affiche le joueur principal ; avec un nom,"
@@ -695,7 +707,7 @@ msgstr ""
 "は何も戻さずにメインプレイヤーを解除します。書き起こしの下書きが開いているマッチや blunderDB "
 "で対戦したマッチはそのままにされ、別に一覧表示されます。"
 
-#: ../../source/cli_admin.rst:509
+#: ../../source/cli_admin.rst:510
 msgid ""
 "**players matches** — Les identifiants des matchs d'un joueur, à l'un ou "
 "l'autre siège et sous tous ses alias (route ``players.matchIds``)."
@@ -703,11 +715,11 @@ msgstr ""
 "**players matches** — プレイヤーのマッチの識別子。どちらの席でも、すべての別名を通じて取得します（ルート "
 "``players.matchIds``）。"
 
-#: ../../source/cli_admin.rst:523
+#: ../../source/cli_admin.rst:524
 msgid "events — Les graphies d'un événement"
 msgstr "events — イベント名の表記"
 
-#: ../../source/cli_admin.rst:525
+#: ../../source/cli_admin.rst:526
 msgid ""
 "Les mêmes actions que ``players alias``, pour les noms d'événement (le "
 "champ Event d'un fichier). À l'import, un match dont l'événement est un "
@@ -716,11 +728,11 @@ msgstr ""
 "``players alias`` と同じアクションを、イベント名（ファイルの Event "
 "フィールド）に対して行います。インポート時、イベントが別名であるマッチは、正規名のトーナメントに入ります。"
 
-#: ../../source/cli_admin.rst:537
+#: ../../source/cli_admin.rst:538
 msgid "repair — Recalculer ce qui est dérivé"
 msgstr "repair — 導かれたものを再計算する"
 
-#: ../../source/cli_admin.rst:539
+#: ../../source/cli_admin.rst:540
 msgid ""
 "Recalcule ce que la base tire de ce qu'elle stocke : les colonnes "
 "scalaires de chaque analyse à partir de l'analyse elle-même, dont elles "
@@ -735,7 +747,7 @@ msgstr ""
 "標識を、その局面が由来する対戦、またはその局面が持ち込まれた XGID "
 "から。分析そのものには手を触れません。作り直されるのは、そこから導かれていた値です。"
 
-#: ../../source/cli_admin.rst:546
+#: ../../source/cli_admin.rst:547
 msgid ""
 "Une base qui a reçu des analyses par l'import d'une autre base (``import "
 "--type database``, y compris par un dossier de synchronisation surveillé)"
@@ -752,7 +764,7 @@ msgstr ""
 "はこれらの列を保存された解析から得られる値と比較し、異なるものを作り直します。同じ内容は ``transfer`` "
 "で取り込んだ場合と同じように数えられます。"
 
-#: ../../source/cli_admin.rst:554
+#: ../../source/cli_admin.rst:555
 msgid ""
 "Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz "
 "par une version antérieure à celle-ci range les positions trop bonnes "
@@ -774,7 +786,7 @@ msgstr ""
 "double, pass」または「Too good to double, "
 "take」に移り、評価されていない手は、解析が順位を付けていない他の手と同じく、エラー・PR・統計から外れます。"
 
-#: ../../source/cli_admin.rst:572
+#: ../../source/cli_admin.rst:573
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` — un "
 "compteur par passe : ``repaired`` (colonnes d'analyse), ``phases`` "
@@ -791,18 +803,18 @@ msgstr ""
 "（再ハッシュによって未検証のままになる署名付きコメント。署名はポジションの識別情報を対象とします）。それぞれが実際に変更された行数を示します。\\\\"
 " ``--stats``\\\\ を付けると、\\\\ ``match_stats``\\\\ （再計算されたマッチ）が加わります。"
 
-#: ../../source/cli_admin.rst:579
+#: ../../source/cli_admin.rst:580
 msgid "``--stats`` — Recalcule aussi, de zéro, les statistiques par match."
 msgstr "``--stats`` — マッチごとの統計もゼロから再計算します。"
 
-#: ../../source/cli_admin.rst:580
+#: ../../source/cli_admin.rst:581
 msgid ""
 "``--duplicates`` — Ne lance aucune des passes : liste les paires de "
 "matchs que les dés disent identiques, sans rien fusionner (voir ci-"
 "dessous)."
 msgstr "``--duplicates``\\ ー どの処理も実行せず、ダイスが同一であるマッチのペアを、何も統合せずに一覧表示します(下記参照)。"
 
-#: ../../source/cli_admin.rst:582
+#: ../../source/cli_admin.rst:583
 msgid ""
 "``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de "
 "videau collées depuis XG dont les chances sont du mauvais côté (voir ci-"
@@ -812,13 +824,13 @@ msgstr ""
 "から貼り付けたキューブ分析のうち、確率が逆側に入っているものを一覧表示します（下記参照）。\\ ``--apply``\\ "
 "なしでは何も書き込みません。"
 
-#: ../../source/cli_admin.rst:585
+#: ../../source/cli_admin.rst:586
 msgid ""
 "``--apply`` — Avec ``--xg-cube-sides`` : rétablit ces chances, en une "
 "seule transaction."
 msgstr "``--apply`` — ``--xg-cube-sides``\\ と併用し、それらの確率を一つのトランザクションで元に戻します。"
 
-#: ../../source/cli_admin.rst:588
+#: ../../source/cli_admin.rst:589
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -834,7 +846,7 @@ msgstr ""
 "マッチごとの統計とは、各マッチの各プレイヤーについて、その判断、累積エラー、PR、ブランダー、運、そして分析の主な出所です。統計は、すべての判断をたどり直す代わりにこれらを読みます。統計はインポート時にマッチとともに書き込まれ、それを変える変更（マッチの削除、プレイヤーの入れ替え、そのマッチの局面の分析の変更、ブランダーしきい値の変更）のたびに消去されます。次の読み取りで足りない分が再計算されます。以前のバージョンから移行したデータベースは、最初に開いたときに一度だけ計算します。\\"
 " ``--stats``\\ はそのすべてをやり直します。この集計が万一誤った場合の手段です。"
 
-#: ../../source/cli_admin.rst:598
+#: ../../source/cli_admin.rst:599
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -865,7 +877,7 @@ msgstr ""
 "（読みの一覧。各読みに\\ ``aliases``\\ "
 "（``alias``、``canonical``）が付きます）が含まれます。ダイスのフィンガープリントが存在する前にインポートされたマッチは、その際にフィンガープリントを受け取ります。これがこのモードで唯一の書き込みです。"
 
-#: ../../source/cli_admin.rst:614
+#: ../../source/cli_admin.rst:615
 msgid ""
 "**Chances de videau XG du mauvais côté.** XG écrit une décision de videau"
 " du point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à "
@@ -900,7 +912,7 @@ msgstr ""
 "``healthy``\\ （すでに正しい貼り付け分析）、\\ ``swapped``\\ （書き直した行）、\\ ``applied``\\ "
 "を返します。"
 
-#: ../../source/cli_admin.rst:635
+#: ../../source/cli_admin.rst:636
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -917,7 +929,7 @@ msgstr ""
 " blunderDB 自身が計算した解析はどの手が指されたかを知らず、解析なしで取り込んだマッチはどこも誤差ゼロのまま PR 0,00 "
 "になっていました。この列はマッチの手から計算し直されます。読み方を直しても、すでに書かれた行は変わりません。このコマンドがそれを作り直します。"
 
-#: ../../source/cli_admin.rst:645
+#: ../../source/cli_admin.rst:646
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -956,7 +968,7 @@ msgstr ""
 "``0``\\ のままです。その XGID がその対戦の長さを示しているからです。blunderDB 自身が書き直した XGID "
 "は保存済みのスコアを繰り返すだけで、何も証明しません。対戦のないそれ以外の局面はそのままにされます。そのスコアが述べていることに反するものが何もないからです。"
 
-#: ../../source/cli_admin.rst:667
+#: ../../source/cli_admin.rst:668
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -964,29 +976,29 @@ msgid ""
 "faire dans le dos de son utilisateur."
 msgstr "自動的に実行されることはありません。これは意図的です。データベースを開いただけで全員の分析列を書き換えたり、局面のハッシュを取り直したりするのは、道具が利用者に黙ってやってよいことではないからです。"
 
-#: ../../source/cli_admin.rst:683
+#: ../../source/cli_admin.rst:684
 msgid "delete — Supprimer des données"
 msgstr "delete — データを削除する"
 
-#: ../../source/cli_admin.rst:685
+#: ../../source/cli_admin.rst:686
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
 msgstr "マッチとすべての関連データ（ゲーム、手、分析）を削除します。"
 
-#: ../../source/cli_admin.rst:694
+#: ../../source/cli_admin.rst:695
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — 削除の種類：\\ ``match``\\ （必須）。"
 
-#: ../../source/cli_admin.rst:695
+#: ../../source/cli_admin.rst:696
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — 削除する要素のID（必須）。"
 
-#: ../../source/cli_admin.rst:696
+#: ../../source/cli_admin.rst:697
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — 確認なしで削除する。"
 
-#: ../../source/cli_admin.rst:697
+#: ../../source/cli_admin.rst:698
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -995,11 +1007,11 @@ msgstr ""
 "``--format`` — 出力フォーマット：\\ ``text``\\ （デフォルト）または\\ ``json``\\ （\\ "
 "``{\"match_id\": N, \"deleted\": true}``\\ ）。"
 
-#: ../../source/cli_admin.rst:709
+#: ../../source/cli_admin.rst:710
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — デーモンを確認する"
 
-#: ../../source/cli_admin.rst:711
+#: ../../source/cli_admin.rst:712
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -1013,7 +1025,7 @@ msgstr ""
 "、それ以外（ストレージに到達できない、スキーマが古い、アドレスで何もリッスンしていない）なら\\ ``1``\\ "
 "を返します。データベースファイルは一切開きません。"
 
-#: ../../source/cli_admin.rst:723
+#: ../../source/cli_admin.rst:724
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -1023,13 +1035,13 @@ msgstr ""
 "``:8080``\\ ）。ホストのないアドレス（\\ ``:8080``\\ ）やワイルドカードホスト（\\ ``0.0.0.0``\\ 、\\"
 " ``[::]``\\ ）はループバックインターフェースで確認します。"
 
-#: ../../source/cli_admin.rst:726
+#: ../../source/cli_admin.rst:727
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
 msgstr "``--timeout`` — この時間を過ぎると確認を諦めます（既定は\\ ``2s``\\ ）。"
 
-#: ../../source/cli_admin.rst:728
+#: ../../source/cli_admin.rst:729
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -1040,7 +1052,7 @@ msgstr ""
 "``curl``\\ はありません）。\\ ``cmd/serve``\\ からビルドした\\ ``serve``\\ "
 "バイナリも同じコマンドを理解します。スクリプトや systemd ユニットからも同様に使えます。"
 
-#: ../../source/cli_admin.rst:742
+#: ../../source/cli_admin.rst:743
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -1048,11 +1060,11 @@ msgstr ""
 "失敗した場合はその理由が表示され、\\ ``docker inspect``\\ も\\ ``unhealthy``\\ "
 "なコンテナについて同じ内容を示します："
 
-#: ../../source/cli_admin.rst:750
+#: ../../source/cli_admin.rst:751
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — データベースを AI アシスタントに提供する"
 
-#: ../../source/cli_admin.rst:752
+#: ../../source/cli_admin.rst:753
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1067,31 +1079,31 @@ msgstr ""
 "アシスタントに提供します。コマンドを起動するのはアシスタントです。ツールは、コマンドバーの文法でポジションを検索し、ポジションとその解析を読み取り、ミスを説明し、プレイヤーの統計を計算し、マッチ・トーナメント・コレクションを一覧表示し、クイズを出題します。\\"
 " ``--write`` を付けない限り、読み取りのみを行います。完全な一覧とデーモンの HTTP 版：:ref:`headless_mcp`。"
 
-#: ../../source/cli_admin.rst:766
+#: ../../source/cli_admin.rst:767
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — データベースファイル（必須）。"
 
-#: ../../source/cli_admin.rst:767
+#: ../../source/cli_admin.rst:768
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
 msgstr "``--write`` — 書き込みを行うツールも提供します：ポジションの保存、コメントの追加、コレクションの作成と追加。削除は一切行いません。"
 
-#: ../../source/cli_admin.rst:770
+#: ../../source/cli_admin.rst:771
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
 msgstr "``call`` と同じく、このコマンドは ``--write`` なしでも、開くときに古いデータベースのスキーマを移行します。"
 
-#: ../../source/cli_admin.rst:773
+#: ../../source/cli_admin.rst:774
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**例：** データベースを Claude Code に登録する。"
 
-#: ../../source/cli_admin.rst:780
+#: ../../source/cli_admin.rst:781
 msgid "completion — Complétion shell"
 msgstr "completion ――― シェル補完"
 
-#: ../../source/cli_admin.rst:782
+#: ../../source/cli_admin.rst:783
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1104,7 +1116,7 @@ msgstr ""
 "や\\ ``main.go``\\ のディスパッチ（\\ ``handlers()``\\ "
 "）が読み込むのと同じテーブルから生成される。そのため、新しいサブコマンドが組み込まれると同時に補完でも提供され、手作業で維持する必要は何もない。"
 
-#: ../../source/cli_admin.rst:806
+#: ../../source/cli_admin.rst:807
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1119,11 +1131,11 @@ msgstr ""
 "``generate_completions_from_executable``\\ を通じて\\ ``blunderdb completion "
 "<shell>``\\ を実行する。リポジトリには何もコミットされないため、補完がサブコマンドのテーブルからずれることは決してない。"
 
-#: ../../source/cli_admin.rst:814
+#: ../../source/cli_admin.rst:815
 msgid "version — Afficher la version"
 msgstr "version — バージョンを表示する"
 
-#: ../../source/cli_admin.rst:816
+#: ../../source/cli_admin.rst:817
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "

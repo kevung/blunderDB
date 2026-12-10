@@ -3695,6 +3695,7 @@
         "line_stats_matches": "Matches without statistics",
         "line_analysis_columns": "Analysis columns",
         "line_analysis_legacy": "Legacy-format analyses",
+        "line_analysis_xg_cube_sides": "Reversed XG cube chances",
         "line_trash": "Trash",
         "line_vacuum": "Reclaimable space",
         "hint_analysis_missing": "Positions with no analysis at all; positions that cannot be evaluated (dances, beyond the match table) stay here",
@@ -3702,6 +3703,7 @@
         "hint_stats_matches": "Matches whose statistics are not computed yet",
         "hint_analysis_columns": "Recomputes the analysis columns from the stored analyses",
         "hint_analysis_legacy": "Rewrites analyses stored as JSON in the binary format",
+        "hint_analysis_xg_cube_sides": "Cube analyses pasted from XG with O on roll whose chances sit on the wrong side; the action puts them back",
         "hint_trash": "Entries in the trash",
         "hint_vacuum": "Free pages of the file, returned by compacting"
     },

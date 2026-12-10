@@ -3695,6 +3695,7 @@
         "line_stats_matches": "Matches ohne Statistik",
         "line_analysis_columns": "Analysespalten",
         "line_analysis_legacy": "Analysen im alten Format",
+        "line_analysis_xg_cube_sides": "Vertauschte XG-Dopplerchancen",
         "line_trash": "Papierkorb",
         "line_vacuum": "Rückgewinnbarer Speicher",
         "hint_analysis_missing": "Positionen ganz ohne Analyse; nicht bewertbare Positionen (Tänze, außerhalb der Match-Tabelle) bleiben hier",
@@ -3702,6 +3703,7 @@
         "hint_stats_matches": "Matches, deren Statistik noch nicht berechnet ist",
         "hint_analysis_columns": "Berechnet die Analysespalten aus den gespeicherten Analysen neu",
         "hint_analysis_legacy": "Schreibt als JSON gespeicherte Analysen im Binärformat neu",
+        "hint_analysis_xg_cube_sides": "Aus XG eingefügte Doppler-Analysen mit O am Zug, deren Chancen auf der falschen Seite stehen; die Aktion stellt sie wieder her",
         "hint_trash": "Einträge im Papierkorb",
         "hint_vacuum": "Freie Seiten der Datei, die das Komprimieren zurückgibt"
     },

@@ -410,6 +410,7 @@ ni en lisant l'état.
    "``stats.matches``", "Matchs sans statistiques par match.", "Les calcule."
    "``analysis.columns``", "—", "Recalcule les colonnes tirées des analyses."
    "``analysis.legacy``", "—", "Réécrit les analyses au format compact (``reencode``)."
+   "``analysis.xg_cube_sides``", "Analyses de videau XG collées aux chances inversées, à la demande.", "Les rétablit (``repair --xg-cube-sides --apply``)."
    "``trash``", "Entrées de la corbeille.", "La commande ``trash``."
    "``vacuum``", "Octets libres du fichier (SQLite).", "La commande ``vacuum``."
 

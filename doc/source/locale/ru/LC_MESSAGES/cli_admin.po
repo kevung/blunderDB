@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:26+0100\n"
+"POT-Creation-Date: 2026-12-10 01:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -35,17 +35,17 @@ msgstr "Отображает метаданные и статистику баз
 #: ../../source/cli_admin.rst:15 ../../source/cli_admin.rst:102
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
 #: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
-#: ../../source/cli_admin.rst:416 ../../source/cli_admin.rst:569
-#: ../../source/cli_admin.rst:691 ../../source/cli_admin.rst:721
-#: ../../source/cli_admin.rst:764
+#: ../../source/cli_admin.rst:417 ../../source/cli_admin.rst:570
+#: ../../source/cli_admin.rst:692 ../../source/cli_admin.rst:722
+#: ../../source/cli_admin.rst:765
 msgid "**Options:**"
 msgstr "**Параметры:**"
 
 #: ../../source/cli_admin.rst:17 ../../source/cli_admin.rst:104
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
 #: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
-#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
-#: ../../source/cli_admin.rst:693
+#: ../../source/cli_admin.rst:419 ../../source/cli_admin.rst:572
+#: ../../source/cli_admin.rst:694
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — База данных (обязательно)."
 
@@ -75,8 +75,8 @@ msgstr ""
 "способной его изменить (импорт, анализ, удаление, смена порога)."
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:700
-#: ../../source/cli_admin.rst:792
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:701
+#: ../../source/cli_admin.rst:793
 msgid "**Exemples:**"
 msgstr "**Примеры:**"
 
@@ -376,8 +376,8 @@ msgstr ""
 "JSON, перезаписывается в компактном двоичном формате (см. ``reencode``)."
 
 #: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
-#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:429
-#: ../../source/cli_admin.rst:672 ../../source/cli_admin.rst:733
+#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:430
+#: ../../source/cli_admin.rst:673 ../../source/cli_admin.rst:734
 msgid "**Exemple:**"
 msgstr "**Пример:**"
 
@@ -600,6 +600,18 @@ msgid "Réécrit les analyses au format compact (``reencode``)."
 msgstr "Перезаписывает анализы в компактном формате (``reencode``)."
 
 #: ../../source/cli_admin.rst:1
+msgid "``analysis.xg_cube_sides``"
+msgstr "``analysis.xg_cube_sides``"
+
+#: ../../source/cli_admin.rst:1
+msgid "Analyses de videau XG collées aux chances inversées, à la demande."
+msgstr "Анализы куба XG, вставленные с перепутанными вероятностями, по запросу."
+
+#: ../../source/cli_admin.rst:1
+msgid "Les rétablit (``repair --xg-cube-sides --apply``)."
+msgstr "Восстанавливает их (``repair --xg-cube-sides --apply``)."
+
+#: ../../source/cli_admin.rst:1
 msgid "``trash``"
 msgstr "``trash``"
 
@@ -623,11 +635,11 @@ msgstr "Свободные байты файла (SQLite)."
 msgid "La commande ``vacuum``."
 msgstr "Команда ``vacuum``."
 
-#: ../../source/cli_admin.rst:419
+#: ../../source/cli_admin.rst:420
 msgid "``--format`` — Format de sortie: ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Формат вывода: ``text`` (по умолчанию) или ``json``."
 
-#: ../../source/cli_admin.rst:421
+#: ../../source/cli_admin.rst:422
 msgid ""
 "La dernière exécution est rangée dans la base, avec ses réglages ; un "
 "export ne l'emporte pas. Une seule opération tourne à la fois. Le démon "
@@ -645,11 +657,11 @@ msgstr ""
 "вызывающего; операция, запрошенная во время анализа gammonNet или "
 "роллаута для этого тенанта, отклоняется."
 
-#: ../../source/cli_admin.rst:438
+#: ../../source/cli_admin.rst:439
 msgid "players — Les graphies d'un joueur"
 msgstr "players — Написания имени игрока"
 
-#: ../../source/cli_admin.rst:440
+#: ../../source/cli_admin.rst:441
 msgid ""
 "Une même personne signe parfois de plusieurs façons d'un fichier à "
 "l'autre (« Doe J. », « John Doe »). Un **alias** dit qu'un nom est une "
@@ -667,11 +679,11 @@ msgstr ""
 "импорт записывает каноническое имя. Объединение игроков в окне матчей "
 "создаёт те же псевдонимы."
 
-#: ../../source/cli_admin.rst:452
+#: ../../source/cli_admin.rst:453
 msgid "**Actions:**"
 msgstr "**Действия:**"
 
-#: ../../source/cli_admin.rst:454
+#: ../../source/cli_admin.rst:455
 msgid ""
 "``add ALIAS CANONIQUE`` — ``ALIAS`` devient une graphie de ``CANONIQUE``."
 " Un canonique qui est lui-même un alias est suivi jusqu'à son propre "
@@ -683,13 +695,13 @@ msgstr ""
 "собственного канонического, а псевдонимы, указывавшие на ``ALIAS``, "
 "переходят на ``CANONIQUE``: один уровень, никогда не цепочка."
 
-#: ../../source/cli_admin.rst:458
+#: ../../source/cli_admin.rst:459
 msgid "``list [--format text|json]`` — Les alias, rangés par nom canonique."
 msgstr ""
 "``list [--format text|json]`` — Псевдонимы, упорядоченные по "
 "каноническому имени."
 
-#: ../../source/cli_admin.rst:459
+#: ../../source/cli_admin.rst:460
 msgid ""
 "``remove ALIAS`` — Oublie un alias ; sort en erreur si ce n'en était pas "
 "un."
@@ -697,7 +709,7 @@ msgstr ""
 "``remove ALIAS`` — Забывает псевдоним; завершается ошибкой, если это не "
 "был псевдоним."
 
-#: ../../source/cli_admin.rst:460
+#: ../../source/cli_admin.rst:461
 msgid ""
 "``suggest [--format text|json]`` — Propose les noms qui ne diffèrent que "
 "par la casse, les accents, la ponctuation ou l'ordre des mots, avec pour "
@@ -709,7 +721,7 @@ msgstr ""
 " написанием в качестве канонического. Ничего не записывается: каждое "
 "предложение оформлено как команда ``add``, которая его применила бы."
 
-#: ../../source/cli_admin.rst:465
+#: ../../source/cli_admin.rst:466
 msgid ""
 "**Empreintes.** Les empreintes d'un match (``match_hash``, "
 "``canonical_hash``) gardent les noms du fichier : l'alias s'applique "
@@ -729,7 +741,7 @@ msgstr ""
 "распознаётся как тот же матч: его анализы обогащают существующий, второй "
 "матч не создаётся."
 
-#: ../../source/cli_admin.rst:478
+#: ../../source/cli_admin.rst:479
 msgid ""
 "**players merge** — La fusion de joueurs de la fenêtre des matchs, du "
 "même code que la route ``matches.mergePlayers`` du démon : chaque nom "
@@ -741,7 +753,7 @@ msgstr ""
 "написанием канонического имени, как столько же команд ``players alias "
 "add``."
 
-#: ../../source/cli_admin.rst:486
+#: ../../source/cli_admin.rst:487
 msgid ""
 "**players swap** — L'inversion des deux joueurs d'un match, que le "
 "fichier avait nommés dans le mauvais ordre (route "
@@ -756,7 +768,7 @@ msgstr ""
 "статистику, на другом месте. Обмен отклоняется, пока для матча открыт "
 "черновик транскрипции, а также для матча, сыгранного в blunderDB."
 
-#: ../../source/cli_admin.rst:496
+#: ../../source/cli_admin.rst:497
 msgid ""
 "**players main** — Le joueur principal de la fenêtre des matchs (routes "
 "``players.main.*``). Sans nom, affiche le joueur principal ; avec un nom,"
@@ -776,7 +788,7 @@ msgstr ""
 "ничего не переставляя обратно. Матч с открытым черновиком транскрипции "
 "или сыгранный в blunderDB остаётся как есть и перечисляется отдельно."
 
-#: ../../source/cli_admin.rst:509
+#: ../../source/cli_admin.rst:510
 msgid ""
 "**players matches** — Les identifiants des matchs d'un joueur, à l'un ou "
 "l'autre siège et sous tous ses alias (route ``players.matchIds``)."
@@ -784,11 +796,11 @@ msgstr ""
 "**players matches** — Идентификаторы матчей игрока, за любую из двух "
 "сторон и под всеми его псевдонимами (маршрут ``players.matchIds``)."
 
-#: ../../source/cli_admin.rst:523
+#: ../../source/cli_admin.rst:524
 msgid "events — Les graphies d'un événement"
 msgstr "events — Написания названия события"
 
-#: ../../source/cli_admin.rst:525
+#: ../../source/cli_admin.rst:526
 msgid ""
 "Les mêmes actions que ``players alias``, pour les noms d'événement (le "
 "champ Event d'un fichier). À l'import, un match dont l'événement est un "
@@ -798,11 +810,11 @@ msgstr ""
 " файла). При импорте матч, событие которого является псевдонимом, "
 "помещается в турнир с каноническим названием."
 
-#: ../../source/cli_admin.rst:537
+#: ../../source/cli_admin.rst:538
 msgid "repair — Recalculer ce qui est dérivé"
 msgstr "repair — Пересчитать то, что выведено"
 
-#: ../../source/cli_admin.rst:539
+#: ../../source/cli_admin.rst:540
 msgid ""
 "Recalcule ce que la base tire de ce qu'elle stocke : les colonnes "
 "scalaires de chaque analyse à partir de l'analyse elle-même, dont elles "
@@ -819,7 +831,7 @@ msgstr ""
 "пришла. Сами анализы не трогаются: переделываются значения, которые из "
 "них были выведены."
 
-#: ../../source/cli_admin.rst:546
+#: ../../source/cli_admin.rst:547
 msgid ""
 "Une base qui a reçu des analyses par l'import d'une autre base (``import "
 "--type database``, y compris par un dossier de synchronisation surveillé)"
@@ -839,7 +851,7 @@ msgstr ""
 "содержимое тогда учитывается так, как если бы оно пришло через "
 "``transfer``."
 
-#: ../../source/cli_admin.rst:554
+#: ../../source/cli_admin.rst:555
 msgid ""
 "Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz "
 "par une version antérieure à celle-ci range les positions trop bonnes "
@@ -864,7 +876,7 @@ msgstr ""
 "или «Too good to double, take», а неоценённый ход исключается из ошибки, "
 "PR и статистики, как любой ход, который анализ не ранжирует."
 
-#: ../../source/cli_admin.rst:572
+#: ../../source/cli_admin.rst:573
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` — un "
 "compteur par passe : ``repaired`` (colonnes d'analyse), ``phases`` "
@@ -882,11 +894,11 @@ msgstr ""
 "позиции). Каждый показывает число реально изменённых строк. С ``--stats``"
 " добавляется ``match_stats`` (пересчитанные матчи)."
 
-#: ../../source/cli_admin.rst:579
+#: ../../source/cli_admin.rst:580
 msgid "``--stats`` — Recalcule aussi, de zéro, les statistiques par match."
 msgstr "``--stats`` — Также пересчитывает с нуля статистику по матчам."
 
-#: ../../source/cli_admin.rst:580
+#: ../../source/cli_admin.rst:581
 msgid ""
 "``--duplicates`` — Ne lance aucune des passes : liste les paires de "
 "matchs que les dés disent identiques, sans rien fusionner (voir ci-"
@@ -895,7 +907,7 @@ msgstr ""
 "``--duplicates`` — Не запускает ни один из проходов: перечисляет пары "
 "матчей, которые по костям совпадают, ничего не объединяя (см. ниже)."
 
-#: ../../source/cli_admin.rst:582
+#: ../../source/cli_admin.rst:583
 msgid ""
 "``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de "
 "videau collées depuis XG dont les chances sont du mauvais côté (voir ci-"
@@ -905,7 +917,7 @@ msgstr ""
 "анализы куба, вставленные из XG, вероятности которых стоят не на той "
 "стороне (см. ниже). Без ``--apply`` ничего не записывается."
 
-#: ../../source/cli_admin.rst:585
+#: ../../source/cli_admin.rst:586
 msgid ""
 "``--apply`` — Avec ``--xg-cube-sides`` : rétablit ces chances, en une "
 "seule transaction."
@@ -913,7 +925,7 @@ msgstr ""
 "``--apply`` — Вместе с ``--xg-cube-sides``: восстанавливает эти "
 "вероятности в одной транзакции."
 
-#: ../../source/cli_admin.rst:588
+#: ../../source/cli_admin.rst:589
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -937,7 +949,7 @@ msgstr ""
 "переделывает всю: средство на случай, если этот учёт когда-нибудь "
 "собьётся."
 
-#: ../../source/cli_admin.rst:598
+#: ../../source/cli_admin.rst:599
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -976,7 +988,7 @@ msgstr ""
 "появления отпечатка костей, получает его попутно; это единственная запись"
 " этого режима."
 
-#: ../../source/cli_admin.rst:614
+#: ../../source/cli_admin.rst:615
 msgid ""
 "**Chances de videau XG du mauvais côté.** XG écrit une décision de videau"
 " du point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à "
@@ -1022,7 +1034,7 @@ msgstr ""
 "``reason``), ``healthy`` (уже верные вставленные анализы), ``swapped`` "
 "(переписанные строки) и ``applied``."
 
-#: ../../source/cli_admin.rst:635
+#: ../../source/cli_admin.rst:636
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -1043,7 +1055,7 @@ msgstr ""
 "пересчитывается по ходам матча. Исправление чтения ничего не меняет в уже"
 " записанных строках; эта команда их переделывает."
 
-#: ../../source/cli_admin.rst:645
+#: ../../source/cli_admin.rst:646
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -1092,7 +1104,7 @@ msgstr ""
 "сохранённый счёт и ничего не доказывает. Любая другая позиция без матча "
 "остаётся как есть: ничто не противоречит тому, что объявляет её счёт."
 
-#: ../../source/cli_admin.rst:667
+#: ../../source/cli_admin.rst:668
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -1103,29 +1115,29 @@ msgstr ""
 "столбцы анализа у всех или перехешировать позиции при одном лишь открытии"
 " базы — не то, что инструмент должен делать за спиной пользователя."
 
-#: ../../source/cli_admin.rst:683
+#: ../../source/cli_admin.rst:684
 msgid "delete — Supprimer des données"
 msgstr "delete — Удалить данные"
 
-#: ../../source/cli_admin.rst:685
+#: ../../source/cli_admin.rst:686
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
 msgstr "Удаляет матч и все связанные данные (партии, ходы, анализы)."
 
-#: ../../source/cli_admin.rst:694
+#: ../../source/cli_admin.rst:695
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — Тип удаления: ``match`` (обязательно)."
 
-#: ../../source/cli_admin.rst:695
+#: ../../source/cli_admin.rst:696
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — Идентификатор элемента для удаления (обязательно)."
 
-#: ../../source/cli_admin.rst:696
+#: ../../source/cli_admin.rst:697
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — Удалить без запроса подтверждения."
 
-#: ../../source/cli_admin.rst:697
+#: ../../source/cli_admin.rst:698
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -1134,11 +1146,11 @@ msgstr ""
 "``--format`` — Формат вывода: ``text`` (по умолчанию) или ``json`` "
 "(``{\"match_id\": N, \"deleted\": true}``)."
 
-#: ../../source/cli_admin.rst:709
+#: ../../source/cli_admin.rst:710
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — Проверка демона"
 
-#: ../../source/cli_admin.rst:711
+#: ../../source/cli_admin.rst:712
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -1152,7 +1164,7 @@ msgstr ""
 "хранилище недоступно, схема устарела или по адресу никто не слушает. Файл"
 " базы данных не открывается."
 
-#: ../../source/cli_admin.rst:723
+#: ../../source/cli_admin.rst:724
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -1163,7 +1175,7 @@ msgstr ""
 "обобщённым хостом (``0.0.0.0``, ``[::]``) проверяется через петлевой "
 "интерфейс."
 
-#: ../../source/cli_admin.rst:726
+#: ../../source/cli_admin.rst:727
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
@@ -1171,7 +1183,7 @@ msgstr ""
 "``--timeout`` — Время, по истечении которого проверка прекращается (по "
 "умолчанию ``2s``)."
 
-#: ../../source/cli_admin.rst:728
+#: ../../source/cli_admin.rst:729
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -1183,7 +1195,7 @@ msgstr ""
 "``cmd/serve``, тоже её понимает. Она так же пригодна для скрипта или "
 "юнита systemd."
 
-#: ../../source/cli_admin.rst:742
+#: ../../source/cli_admin.rst:743
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -1191,11 +1203,11 @@ msgstr ""
 "При неудаче выводится причина, которую ``docker inspect`` показывает для "
 "контейнера в состоянии ``unhealthy``:"
 
-#: ../../source/cli_admin.rst:750
+#: ../../source/cli_admin.rst:751
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — Предоставить базу ИИ-ассистенту"
 
-#: ../../source/cli_admin.rst:752
+#: ../../source/cli_admin.rst:753
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1214,11 +1226,11 @@ msgstr ""
 "только читают, кроме случая ``--write``. Полный список и HTTP-эквивалент "
 "демона: :ref:`headless_mcp`."
 
-#: ../../source/cli_admin.rst:766
+#: ../../source/cli_admin.rst:767
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — Файл базы данных (обязательно)."
 
-#: ../../source/cli_admin.rst:767
+#: ../../source/cli_admin.rst:768
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
@@ -1227,7 +1239,7 @@ msgstr ""
 "позицию, прокомментировать её, создать и наполнить коллекцию. Ничего не "
 "удаляется."
 
-#: ../../source/cli_admin.rst:770
+#: ../../source/cli_admin.rst:771
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
@@ -1235,15 +1247,15 @@ msgstr ""
 "Как и ``call``, команда при открытии переносит схему старой базы, даже "
 "без ``--write``."
 
-#: ../../source/cli_admin.rst:773
+#: ../../source/cli_admin.rst:774
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**Пример:** объявить базу в Claude Code."
 
-#: ../../source/cli_admin.rst:780
+#: ../../source/cli_admin.rst:781
 msgid "completion — Complétion shell"
 msgstr "completion — Автодополнение оболочки"
 
-#: ../../source/cli_admin.rst:782
+#: ../../source/cli_admin.rst:783
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1258,7 +1270,7 @@ msgstr ""
 "(``handlers()``): новая подкоманда предлагается автодополнением сразу "
 "после подключения, и ничего не нужно поддерживать вручную."
 
-#: ../../source/cli_admin.rst:806
+#: ../../source/cli_admin.rst:807
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1275,11 +1287,11 @@ msgstr ""
 "фиксируется в репозитории, поэтому автодополнение никогда не может "
 "разойтись с таблицей подкоманд."
 
-#: ../../source/cli_admin.rst:814
+#: ../../source/cli_admin.rst:815
 msgid "version — Afficher la version"
 msgstr "version — Показать версию"
 
-#: ../../source/cli_admin.rst:816
+#: ../../source/cli_admin.rst:817
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "

@@ -4713,6 +4713,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4747,6 +4748,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4781,6 +4783,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
@@ -4815,6 +4818,7 @@ Operations:
   stats.matches
   analysis.columns
   analysis.legacy
+  analysis.xg_cube_sides
   trash
   vacuum
 
