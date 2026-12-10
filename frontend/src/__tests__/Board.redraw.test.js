@@ -124,6 +124,7 @@ import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { selectedMoveStore, analysisStore } from '../stores/analysisStore.js';
 import { boardColorsStore, DEFAULT_BOARD_COLORS } from '../stores/boardColorsStore.js';
 import { estimateTextWidth } from '../utils/boardScene.js';
+import { moverSideStore } from '../stores/boardOrientationStore.js';
 
 // ── Deterministic requestAnimationFrame ─────────────────────────────────────
 // Captures scheduled callbacks instead of really waiting a frame; flushFrame()
@@ -178,6 +179,7 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
     afterEach(() => {
         cleanup();
         twoInstances.length = 0;
+        moverSideStore.set('bottom');
         vi.unstubAllGlobals();
     });
 
@@ -268,6 +270,19 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
         flushFrame();
 
         expect(paints(two)).toBe(baseline + 1);
+    });
+
+    test('Ctrl-Up / Ctrl-Down put the player on roll at the top / bottom, and redraw once', async () => {
+        const { two } = await mountBoard();
+        const baseline = paints(two);
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', ctrlKey: true }));
+        expect(get(moverSideStore)).toBe('top');
+        flushFrame();
+        expect(paints(two)).toBe(baseline + 1);
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true }));
+        expect(get(moverSideStore)).toBe('bottom');
     });
 
     test('an unmount with a pending frame cancels it (no draw on a detached board)', async () => {

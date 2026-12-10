@@ -8,7 +8,8 @@
     import { ViewerSteps, ViewerShow } from '../../wailsjs/go/gui/App.js';
     import { splitShakeStore, splitFrozenStore } from '../stores/splitStore.js';
     import { groupColorIndex } from '../stores/libraryGroupStore.js';
-    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
+    import { boardOrientationStore, moverSideStore } from '../stores/boardOrientationStore.js';
+    import { libraryDisplayPosition } from '../services/boardOrientation.js';
     import { activatePane, viewerStartOf } from '../services/splitService.js';
     import { analysisSummary } from '../services/elsewhereService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
@@ -126,7 +127,9 @@
         return () => observer.disconnect();
     });
 
-    let svg = $derived(item && box.width > 40 ? renderPositionSVG(item.position, { width: box.width, height: box.height, orientation: $boardOrientationStore }) : '');
+    let svg = $derived(
+        item && box.width > 40 ? renderPositionSVG(libraryDisplayPosition(item.position, $moverSideStore === 'top'), { width: box.width, height: box.height, orientation: $boardOrientationStore }) : ''
+    );
     let summary = $derived(analysisSummary(item?.analysis));
     let moves = $derived((item?.analysis?.checkerAnalysis?.moves ?? []).slice(0, 5));
     let cube = $derived(item?.analysis?.doublingCubeAnalysis ?? null);

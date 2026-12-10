@@ -49,6 +49,7 @@ import { latestJournalEntries } from './importJournal.js';
 import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, pastePositionTextStore, matchContextStore, clipboardPositionStore } from '../stores/positionStore.js';
+import { moverSideStore } from '../stores/boardOrientationStore.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { currentPositionIndexStore, statusBarModeStore, commentTextStore, openPanel, PANEL, activeTabStore } from '../stores/uiStore.js';
 import {
@@ -1314,7 +1315,10 @@ async function pastePositionCore() {
         // database through exactly this call.
         const { positionData, parsedAnalysis } = await parsePositionText(result);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.pastedPositionSaved'));
-        if (posID) await showImportedPosition(posID);
+        if (posID) {
+            adoptSourceOrientation(result, positionData);
+            await showImportedPosition(posID);
+        }
     }
     statusBarModeStore.set('NORMAL');
 }
@@ -1329,6 +1333,7 @@ async function pastePositionToBoard() {
             try {
                 const { positionData } = await parsePositionOnly(clipboardText);
                 applyPositionToBoard(positionData);
+                adoptSourceOrientation(clipboardText, positionData);
                 setStatusBarMessage(tMsg('status.positionPastedClipboard'));
                 return;
             } catch (e) {
@@ -1379,6 +1384,19 @@ async function parsePositionOnly(text) {
         if (!xgidLine) throw e;
         return parsePositionText(xgidLine.trim());
     }
+}
+
+/**
+ * Draws a pasted XG position the way XG draws it: X at the bottom, O at the top, so a text where
+ * O is on roll shows its player on roll at the top. Only XG text carries an orientation; another
+ * source leaves the board's current one. Display only: the position is saved as parsed.
+ *
+ * @param {string} text the pasted or typed text
+ * @param {{ player_on_roll: number }} positionData the parsed position (XG's sides: O = 1)
+ */
+export function adoptSourceOrientation(text, positionData) {
+    if (!text.includes('XGID=')) return;
+    moverSideStore.set(positionData.player_on_roll === 1 ? 'top' : 'bottom');
 }
 
 /** @param {Position | import('../stores/positionStore.js').PositionData} posData */
@@ -1638,6 +1656,7 @@ export async function importIdentifier(text) {
         try {
             const { positionData } = await parsePositionOnly(trimmed);
             applyPositionToBoard(positionData);
+            adoptSourceOrientation(trimmed, positionData);
             setStatusBarMessage(tMsg('status.importIdentifierOnBoard'));
         } catch (error) {
             logger.error('could not read the identifier onto the board:', error);
@@ -1648,7 +1667,10 @@ export async function importIdentifier(text) {
     try {
         const { positionData, parsedAnalysis } = await parsePositionText(trimmed);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.importIdentifierSaved'));
-        if (posID) await showImportedPosition(posID);
+        if (posID) {
+            adoptSourceOrientation(trimmed, positionData);
+            await showImportedPosition(posID);
+        }
         return posID;
     } catch (error) {
         logger.error('could not import the pasted identifier:', error);

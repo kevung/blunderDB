@@ -200,3 +200,33 @@ describe('AnalysisPanel: focus on mount', () => {
         expect(document.activeElement).toBe(commandLine);
     });
 });
+
+describe('AnalysisPanel — the facts table follows the board’s orientation', () => {
+    afterEach(async () => {
+        cleanup();
+        const { moverSideStore } = await import('../stores/boardOrientationStore.js');
+        moverSideStore.set('bottom');
+    });
+
+    test('CTRL-HAUT puts the player on roll’s chances on the top row, as on the board', async () => {
+        const { moverSideStore } = await import('../stores/boardOrientationStore.js');
+        positionStore.set({ ...emptyPosition(), id: 9, decision_type: 1, cube: { owner: -1, value: 1 }, score: [7, 7] });
+        analysisStore.set(
+            /** @type {any} */ ({
+                analysisType: 'DoublingCube',
+                doublingCubeAnalysis: { playerWinChances: 69.61, opponentWinChances: 30.39, cubelessNoDoubleEquity: 0.394 }
+            })
+        );
+        /** @param {Element} c @param {'bottom' | 'top'} side */
+        const winOn = (c, side) => must(must(c.querySelector(`.facts-table .player-indicator.${side}`)).closest('tr')).querySelector('.main-value')?.textContent;
+
+        const { container } = render(AnalysisPanel);
+        await tick();
+        expect(winOn(container, 'bottom')).toBe('69.61');
+
+        moverSideStore.set('top');
+        await tick();
+        expect(winOn(container, 'top')).toBe('69.61');
+        expect(winOn(container, 'bottom')).toBe('30.39');
+    });
+});

@@ -102,6 +102,8 @@ Affichage
 
    "CTRL-GAUCHE", "Orientation du board à gauche."
    "CTRL-DROITE", "Orientation du board à droite."
+   "CTRL-HAUT", "Joueur au trait en haut du board, pour une position de la bibliothèque."
+   "CTRL-BAS", "Joueur au trait en bas du board (par défaut)."
    "CTRL-+ / CTRL-=", "Agrandir l'interface d'un pas de 10 % (200 % au plus), y compris depuis un champ de saisie ; le niveau s'affiche dans la barre d'état."
    "CTRL--", "Réduire l'interface d'un pas de 10 % (50 % au moins)."
    "CTRL-0", "Revenir à l'échelle de 100 %."

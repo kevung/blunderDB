@@ -16,7 +16,7 @@
     import { get } from 'svelte/store';
     import { statusBarModeStore, isAnyModalOpen, pipcountVisibleStore, activeTabStore } from '../stores/uiStore';
     import { subscribeBoardRedrawTriggers as subscribeSharedRedrawTriggers } from '../services/boardRedraw.js';
-    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
+    import { boardOrientationStore, moverSideStore } from '../stores/boardOrientationStore.js';
     import { boardIsMirrored, labelsFlipped, screenOfModelPoint } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
     import { boardColorsStore } from '../stores/boardColorsStore';
@@ -251,6 +251,10 @@
             setBoardOrientation('left');
         } else if (event.ctrlKey && event.key === 'ArrowRight') {
             setBoardOrientation('right');
+        } else if (event.ctrlKey && event.key === 'ArrowUp') {
+            moverSideStore.set('top');
+        } else if (event.ctrlKey && event.key === 'ArrowDown') {
+            moverSideStore.set('bottom');
         }
     }
 
@@ -406,7 +410,8 @@
             mode,
             position,
             matchContext: get(matchContextStore),
-            transcriptionSwap: get(transcriptionBoardSwapStore)
+            transcriptionSwap: get(transcriptionBoardSwapStore),
+            moverOnTop: get(moverSideStore) === 'top'
         });
     }
 

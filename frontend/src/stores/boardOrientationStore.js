@@ -6,3 +6,12 @@ import { writable } from 'svelte/store';
  * @type {import('svelte/store').Writable<'left' | 'right'>}
  */
 export const boardOrientationStore = writable('right');
+
+/**
+ * Where a library position draws its player on roll ('bottom' | 'top'), changed by Ctrl+Down /
+ * Ctrl+Up and set by an XG paste to XG's own orientation (O on top). Display only: the stored
+ * position, its hash and its analysis are the same either way. Matches, Duel, transcription and
+ * the scratch boards keep their own rule (services/boardOrientation.js).
+ * @type {import('svelte/store').Writable<'bottom' | 'top'>}
+ */
+export const moverSideStore = writable('bottom');

@@ -542,6 +542,10 @@ Pour importer une position directement depuis XG,
    Le collage automatique détecte le format de la source (XG, GNUbg, BGBlitz),
    ainsi que l'identifiant OGID d'OpenGammon et l'ArkID de blunderDB.
 
+   Une position collée depuis XG garde l'orientation d'XG : X en bas, O en
+   haut. Si O a le trait, le joueur au trait est affiché en haut, jusqu'à
+   *CTRL-BAS* ou au collage suivant depuis XG.
+
 Importer un match
 -----------------
 
@@ -910,6 +914,12 @@ position. La touche *FIN* permet d'aller à la dernière position.
 
 Pour afficher le bearoff à gauche, appuyer *CTRL-GAUCHE*. Pour afficher le
 bearoff à droite, appuyer *CTRL-DROITE*.
+
+Pour afficher le joueur au trait en haut du board, appuyer *CTRL-HAUT* ; pour
+le remettre en bas, appuyer *CTRL-BAS*. En action de videau, le joueur qui
+reçoit le videau est alors en bas. Seul l'affichage change : la position et son
+analyse restent les mêmes, et le panneau d'analyse suit le board. Les matchs,
+la transcription et les brouillons gardent leur propre sens.
 
 Rechercher des positions selon des critères
 -------------------------------------------

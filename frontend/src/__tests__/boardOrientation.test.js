@@ -13,7 +13,7 @@
  */
 import { describe, test, expect } from 'vitest';
 
-import { boardIsMirrored, labelsFlipped, screenOfModelPoint, screenOfNotationPoint } from '../services/boardOrientation.js';
+import { boardIsMirrored, labelsFlipped, screenOfModelPoint, screenOfNotationPoint, onRollScreenSide, libraryDisplayPosition } from '../services/boardOrientation.js';
 
 /** Une position dont seul le camp au trait nous intéresse ici. */
 function pos(/** @type {number} */ playerOnRoll) {
@@ -112,5 +112,42 @@ describe('les deux numérotations ne se convertissent pas de la même façon', (
         expect(screenOfNotationPoint(-1, true)).toBe(-1);
         expect(screenOfModelPoint(0, true)).toBe(25);
         expect(screenOfModelPoint(25, true)).toBe(0);
+    });
+});
+
+describe('CTRL-HAUT / CTRL-BAS : le joueur au trait en haut ou en bas', () => {
+    test('une position de la bibliothèque (trait = 0) se retourne pour mettre le trait en haut', () => {
+        expect(boardIsMirrored({ mode: 'NORMAL', position: pos(0), moverOnTop: true })).toBe(true);
+        expect(boardIsMirrored({ mode: 'NORMAL', position: pos(0), moverOnTop: false })).toBe(false);
+    });
+
+    test('le côté du trait à l’écran est celui demandé, quel que soit le trait du modèle', () => {
+        for (const side of [0, 1]) {
+            for (const moverOnTop of [false, true]) {
+                const mirrored = boardIsMirrored({ mode: 'NORMAL', position: pos(side), moverOnTop });
+                expect(onRollScreenSide(pos(side), mirrored)).toBe(moverOnTop ? 1 : 0);
+            }
+        }
+    });
+
+    test('match, Duel, transcription et brouillons gardent leur propre règle', () => {
+        for (const moverOnTop of [false, true]) {
+            expect(boardIsMirrored({ mode: 'NORMAL', position: pos(0), matchContext: matchAt(1), moverOnTop })).toBe(true);
+            expect(boardIsMirrored({ mode: 'DUEL', position: pos(1), moverOnTop })).toBe(false);
+            expect(boardIsMirrored({ mode: 'TRANSCRIBE', position: pos(1), transcriptionSwap: false, moverOnTop })).toBe(false);
+            expect(boardIsMirrored({ mode: 'EDIT', position: pos(1), moverOnTop })).toBe(false);
+            expect(boardIsMirrored({ mode: 'EVAL', position: pos(1), moverOnTop })).toBe(false);
+        }
+    });
+
+    test('un diagramme à côté du plateau suit la même règle, sans toucher la position du modèle', () => {
+        const board = { points: Array.from({ length: 26 }, (_, i) => (i === 6 ? { checkers: 5, color: 0 } : { checkers: 0, color: -1 })), bearoff: [0, 0] };
+        const model = { board, cube: { owner: 0, value: 2 }, score: [3, 5], player_on_roll: 0 };
+        const shown = libraryDisplayPosition(model, true);
+        expect(shown.player_on_roll).toBe(1);
+        expect(shown.board.points[19]).toEqual({ checkers: 5, color: 1 });
+        expect(shown.cube.owner).toBe(1);
+        expect(model.player_on_roll, 'the model is not touched').toBe(0);
+        expect(libraryDisplayPosition(model, false)).toBe(model);
     });
 });
