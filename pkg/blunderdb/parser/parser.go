@@ -129,7 +129,7 @@ func ParsePosition(text string) (Result, error) {
 	case reMu.get(`(?m)^ {4}(\d+)\.`).MatchString(content):
 		parseCheckerText(content, engineName, pos.PlayerOnRoll, isFrench, isJapanese, isGerman, analysis)
 	case hasCubefulBlock(content, isFrench, isJapanese, isGerman):
-		parseCubeText(content, engineName, pos.PlayerOnRoll, isFrench, isJapanese, isGerman, analysis)
+		parseCubeText(content, engineName, isFrench, isJapanese, isGerman, analysis)
 	}
 
 	if analysis.AnalysisType == "" && looksLikeAnalysis(content) {
@@ -442,7 +442,12 @@ func hasCubefulBlock(content string, isFrench, isJapanese, isGerman bool) bool {
 	}
 }
 
-func parseCubeText(content, engineName string, playerOnRoll int, isFrench, isJapanese, isGerman bool, a *domain.PositionAnalysis) {
+// parseCubeText keeps XG's sides as they are: XG prints a cube decision from
+// the player on roll ("Player" is the doubler, X or O), which is the side a
+// stored DoublingCubeAnalysis calls Player — the XG match import stores it so
+// and the Analysis panel draws it so. The cubeless equities are on the same
+// side, so nothing is traded whoever is on roll.
+func parseCubeText(content, engineName string, isFrench, isJapanese, isGerman bool, a *domain.PositionAnalysis) {
 	a.AnalysisType = "DoublingCube"
 	d := &domain.DoublingCubeAnalysis{AnalysisEngine: engineName}
 
@@ -485,7 +490,7 @@ func parseCubeText(content, engineName string, playerOnRoll int, isFrench, isJap
 	}
 	if m := find(pick(
 		`Equités sans videau\s*:\s*Pas de double=([+\-]?\d+(?:[.,]\d+)?).\s*Double=([+\-]?\d+(?:[.,]\d+)?)`,
-		`Cubeless Equities:\s*No Double=([+\-]?\d+(?:[.,]\d+)?).\s*Double=([+\-]?\d+(?:[.,]\d+)?).`,
+		`Cubeless Equities:\s*No Double=([+\-]?\d+(?:[.,]\d+)?).\s*Double=([+\-]?\d+(?:[.,]\d+)?)`,
 		`Equities ohne Dopplerwürfel\s*:\s*Nicht Doppeln=([+\-]?\d+(?:[.,]\d+)?).\s*Doppeln=([+\-]?\d+(?:[.,]\d+)?)`,
 		`Cubeless Equities:\s*No Double=([+\-]?\d+(?:[.,]\d+)?).\s*Double=([+\-]?\d+(?:[.,]\d+)?)`)); m != nil {
 		d.CubelessNoDoubleEquity = pf(m[1])
@@ -565,11 +570,6 @@ func parseCubeText(content, engineName string, playerOnRoll int, isFrench, isJap
 		d.WrongTakePercentage = pf(m[1])
 	}
 
-	if playerOnRoll == 1 {
-		d.PlayerWinChances, d.OpponentWinChances = d.OpponentWinChances, d.PlayerWinChances
-		d.PlayerGammonChances, d.OpponentGammonChances = d.OpponentGammonChances, d.PlayerGammonChances
-		d.PlayerBackgammonChances, d.OpponentBackgammonChances = d.OpponentBackgammonChances, d.PlayerBackgammonChances
-	}
 	a.DoublingCubeAnalysis = d
 }
 
