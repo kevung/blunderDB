@@ -49,6 +49,7 @@ import { latestJournalEntries } from './importJournal.js';
 import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, pastePositionTextStore, matchContextStore, clipboardPositionStore } from '../stores/positionStore.js';
+import { sourceMoverSideStore } from '../stores/boardOrientationStore.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { currentPositionIndexStore, statusBarModeStore, commentTextStore, openPanel, PANEL, activeTabStore } from '../stores/uiStore.js';
 import {
@@ -1314,7 +1315,10 @@ async function pastePositionCore() {
         // database through exactly this call.
         const { positionData, parsedAnalysis } = await parsePositionText(result);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.pastedPositionSaved'));
-        if (posID) await showImportedPosition(posID);
+        if (posID) {
+            await showImportedPosition(posID);
+            adoptSourceOrientation(result, positionData, posID);
+        }
     }
     statusBarModeStore.set('NORMAL');
 }
@@ -1379,6 +1383,22 @@ async function parsePositionOnly(text) {
         if (!xgidLine) throw e;
         return parsePositionText(xgidLine.trim());
     }
+}
+
+/**
+ * Draws a position pasted from XG the way XG draws it — X at the bottom, O at the top — for that
+ * position only (sourceMoverSideStore): a text where O is on roll shows its player on roll at the
+ * top. Only XG's own text export carries that orientation, recognised by its signature line; a
+ * bare XGID, as blunderDB copies one, says nothing about a screen and leaves the preference.
+ * Display only: the position is saved as parsed.
+ *
+ * @param {string} text the pasted or typed text
+ * @param {{ player_on_roll: number }} positionData the parsed position (XG's sides: O = 1)
+ * @param {number} positionId the saved position, the one the board now shows
+ */
+export function adoptSourceOrientation(text, positionData, positionId) {
+    if (!text.includes('XGID=') || !/eXtreme Gammon/.test(text)) return;
+    sourceMoverSideStore.set({ positionId, path: get(databasePathStore), side: positionData.player_on_roll === 1 ? 'top' : 'bottom' });
 }
 
 /** @param {Position | import('../stores/positionStore.js').PositionData} posData */
@@ -1648,7 +1668,10 @@ export async function importIdentifier(text) {
     try {
         const { positionData, parsedAnalysis } = await parsePositionText(trimmed);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.importIdentifierSaved'));
-        if (posID) await showImportedPosition(posID);
+        if (posID) {
+            await showImportedPosition(posID);
+            adoptSourceOrientation(trimmed, positionData, posID);
+        }
         return posID;
     } catch (error) {
         logger.error('could not import the pasted identifier:', error);

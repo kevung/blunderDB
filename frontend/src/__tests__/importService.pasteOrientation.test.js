@@ -1,0 +1,172 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { importServiceMocks } from './helpers/importServiceMocks.js';
+import { get } from 'svelte/store';
+
+// A position pasted from XG is drawn as XG draws it — X at the bottom, O at the top — for that
+// position only: the user's preference (CTRL-HAUT / CTRL-BAS) comes back as soon as the board
+// shows another position or library, and is never overwritten. A bare XGID (as blunderDB copies
+// one) and a paste onto a scratch board change nothing.
+
+const SaveIndividualPosition = vi.fn();
+const ClipboardGetText = vi.fn();
+const ParsePositionText = vi.fn();
+const LooksLikePositionID = vi.fn(() => Promise.resolve(true));
+
+const mocks = importServiceMocks({
+    GetGammonNetAutoAnalyze: vi.fn(() => Promise.resolve(false)),
+    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
+    GetGammonNetPruneK: vi.fn(() => Promise.resolve(12)),
+    CountPositionsWithoutAnalysis: vi.fn(() => Promise.resolve(0)),
+    SaveIndividualPosition,
+    ParsePositionText,
+    ClipboardGetText,
+    LooksLikePositionID,
+    setStatusBarMessage: vi.fn()
+});
+vi.mock('../../wailsjs/go/gui/App.js', () => mocks.app);
+vi.mock('../../wailsjs/go/main/Config.js', () => mocks.config);
+vi.mock('../../wailsjs/go/database/Database.js', () => mocks.database);
+vi.mock('../../wailsjs/runtime/runtime.js', () => mocks.runtime);
+vi.mock('../services/databaseService.js', () => mocks.databaseService);
+vi.mock('../services/positionService.js', () => mocks.positionService);
+const { pastePosition, importIdentifier } = await import('../services/importService.js');
+const { positionStore, clipboardPositionStore } = await import('../stores/positionStore.js');
+const { databasePathStore } = await import('../stores/databaseStore.js');
+const { statusBarModeStore } = await import('../stores/uiStore.js');
+const { moverSideStore, sourceMoverSideStore } = await import('../stores/boardOrientationStore.js');
+const { moverSideShownStore } = await import('../stores/onRollSideStore.js');
+
+function makePosition(overrides = {}) {
+    return {
+        id: 0,
+        board: {
+            points: Array(26)
+                .fill(null)
+                .map(() => ({ checkers: 0, color: -1 })),
+            bearoff: [0, 0]
+        },
+        cube: { owner: -1, value: 0 },
+        dice: [0, 0],
+        score: [-1, -1],
+        player_on_roll: 0,
+        decision_type: 0,
+        has_jacoby: 0,
+        has_beaver: 0,
+        ...overrides
+    };
+}
+
+const XG_SIGNATURE = '\n\neXtreme Gammon Version: 2.19';
+const O_ON_ROLL = 'XGID=-ABBBCBA------b---bbBcbbb-:0:0:-1:00:0:0:0:7:6\n\nO on roll, cube action' + XG_SIGNATURE;
+const X_ON_ROLL = 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10' + XG_SIGNATURE;
+const BARE_O_ON_ROLL = 'XGID=-ABBBCBA------b---bbBcbbb-:0:0:-1:00:0:0:0:7:6';
+
+/** @param {number} playerOnRoll the side the parser reads (XG's O = 1) */
+function parsedOnRoll(playerOnRoll) {
+    ParsePositionText.mockResolvedValue({ position: makePosition({ player_on_roll: playerOnRoll }), analysis: {}, comment: '' });
+}
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    databasePathStore.set('/tmp/test.db');
+    clipboardPositionStore.set(null);
+    positionStore.set(makePosition());
+    moverSideStore.set('bottom');
+    sourceMoverSideStore.set(null);
+    SaveIndividualPosition.mockResolvedValue({ id: 42, existed: false });
+});
+
+/** The library loads the saved position: what showImportedPosition leads to. */
+const showSaved = () => positionStore.set(makePosition({ id: 42 }));
+
+describe('NORMAL: an XG paste keeps XG’s orientation, for the pasted position only', () => {
+    beforeEach(() => statusBarModeStore.set('NORMAL'));
+
+    test('O on roll: the player on roll is drawn at the top, the preference is untouched', async () => {
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+
+        await pastePosition();
+        showSaved();
+
+        expect(get(moverSideShownStore)).toBe('top');
+        expect(get(moverSideStore), 'the preference').toBe('bottom');
+    });
+
+    test('X on roll with the preference at the top: bottom for this position, then the preference again', async () => {
+        moverSideStore.set('top');
+        ClipboardGetText.mockResolvedValue(X_ON_ROLL);
+        parsedOnRoll(0);
+
+        await pastePosition();
+        showSaved();
+        expect(get(moverSideShownStore)).toBe('bottom');
+
+        positionStore.set(makePosition({ id: 43 }));
+        expect(get(moverSideShownStore), 'navigating away').toBe('top');
+        positionStore.set(makePosition({ id: 42 }));
+        expect(get(moverSideShownStore), 'coming back does not bring the source back').toBe('top');
+    });
+
+    test('another library falls back to the preference', async () => {
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+
+        await pastePosition();
+        showSaved();
+        databasePathStore.set('/tmp/other.db');
+
+        expect(get(moverSideShownStore)).toBe('bottom');
+    });
+
+    test('a bare XGID, as blunderDB copies one, leaves the preference', async () => {
+        ClipboardGetText.mockResolvedValue(BARE_O_ON_ROLL);
+        parsedOnRoll(1);
+
+        await pastePosition();
+        showSaved();
+
+        expect(SaveIndividualPosition).toHaveBeenCalled();
+        expect(get(sourceMoverSideStore)).toBeNull();
+        expect(get(moverSideShownStore)).toBe('bottom');
+    });
+});
+
+describe.each([['EDIT'], ['EVAL']])('%s: a paste onto the scratch board changes no hidden state', (mode) => {
+    test('an O-on-roll XG text lands on the board, orientation stores untouched', async () => {
+        statusBarModeStore.set(mode);
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+
+        await pastePosition();
+
+        expect(get(positionStore).player_on_roll, 'the board shows XG’s side on roll').toBe(1);
+        expect(get(moverSideStore)).toBe('bottom');
+        expect(get(sourceMoverSideStore)).toBeNull();
+    });
+});
+
+describe('a source without an orientation of its own', () => {
+    test('an OGID pasted in NORMAL leaves the orientation the user chose', async () => {
+        statusBarModeStore.set('NORMAL');
+        moverSideStore.set('top');
+        ClipboardGetText.mockResolvedValue('4HPwATDgc/ABMA');
+        parsedOnRoll(0);
+
+        await pastePosition();
+        showSaved();
+
+        expect(SaveIndividualPosition).toHaveBeenCalled();
+        expect(get(moverSideShownStore)).toBe('top');
+    });
+
+    test('a typed XGID (import XGID=…) leaves it too', async () => {
+        statusBarModeStore.set('NORMAL');
+        parsedOnRoll(1);
+
+        await importIdentifier(BARE_O_ON_ROLL);
+        showSaved();
+
+        expect(get(moverSideShownStore)).toBe('bottom');
+    });
+});

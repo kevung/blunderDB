@@ -133,7 +133,7 @@ export const SHORTCUTS = {
     },
 
     // Always mounted beside the board.
-    boardOrientation: { tier: TIER.LOCAL, keys: ['Ctrl+ArrowLeft', 'Ctrl+ArrowRight'] },
+    boardOrientation: { tier: TIER.LOCAL, keys: ['Ctrl+ArrowLeft', 'Ctrl+ArrowRight', 'Ctrl+ArrowUp', 'Ctrl+ArrowDown'] },
     boardEdit: { tier: TIER.LOCAL, keys: ['Backspace'] },
     viewTabs: { tier: TIER.LOCAL, keys: digits('Ctrl+', 1, 9) },
     directionUndo: { tier: TIER.LOCAL, group: 'direction', keys: ['Ctrl+z'], shadows: ['Ctrl+z'] },

@@ -16,6 +16,7 @@
     } from '../stores/ankiStore';
     import { analysisStore, selectedMoveStore } from '../stores/analysisStore';
     import { positionStore } from '../stores/positionStore';
+    import { onRollSideStore } from '../stores/onRollSideStore.js';
     import { cubeTurnability, isMoneyPosition } from '../utils/cubeDecision.js';
     import { playedMovePredicate, playedCubeActionPredicate } from '../utils/playedMarks.js';
     import { statusBarTextStore, activeTabStore } from '../stores/uiStore';
@@ -73,7 +74,8 @@
     let hasAnswer = $derived(isScoreCard ? scoreSheet !== null : answerKind === 'cube' ? cubeAnalysesCount(analysis) > 0 : answerMoves.length > 0);
     let turnability = $derived(cubeTurnability($positionStore));
     let cubeValue = $derived($positionStore?.cube?.value ?? 0);
-    let onRoll = $derived($positionStore?.player_on_roll ?? 0);
+    // The screen side of the player on roll, as the board draws it (mirror included).
+    let onRoll = $derived($onRollSideStore);
     // Referential and rule flags as in AnalysisPanel (ADR-0016 point 6).
     let isMoney = $derived(isMoneyPosition($positionStore));
     let jacoby = $derived(isMoney && $positionStore?.has_jacoby === 1);

@@ -13,7 +13,7 @@
     import { evalCache, evalCacheKey, equityDeltas, mergeMoves, plyOf } from '../services/evalCache.js';
     import { EventsOn, BrowserOpenURL } from '../../wailsjs/runtime/runtime.js';
     import { logger } from '../utils/logger.js';
-    import { isBareLetter, isRolloutKey } from '../utils/keys.js';
+    import { isBareLetter, isBareKey, isRolloutKey } from '../utils/keys.js';
     import { onChange } from '../utils/onChange.js';
     import { t } from '../i18n';
     import { moverFactsToSides } from '../utils/positionFacts.js';
@@ -511,13 +511,13 @@
         if (!$selectedMoveStore || evalMoves.length === 0) return;
         const currentIndex = evalMoves.findIndex((m) => m.move === $selectedMoveStore);
 
-        if (isBareLetter(event, 'j') || event.key === 'ArrowDown') {
+        if (isBareLetter(event, 'j') || isBareKey(event, 'ArrowDown')) {
             event.preventDefault();
             if (currentIndex >= 0 && currentIndex < evalMoves.length - 1) {
                 pickedMoves = [];
                 selectedMoveStore.set(evalMoves[currentIndex + 1].move);
             }
-        } else if (isBareLetter(event, 'k') || event.key === 'ArrowUp') {
+        } else if (isBareLetter(event, 'k') || isBareKey(event, 'ArrowUp')) {
             event.preventDefault();
             if (currentIndex > 0) {
                 pickedMoves = [];

@@ -4,9 +4,10 @@
     import { focusPanelUnlessTyping } from '../utils/panelFocus.js';
     import { nextSortKeys, compareByKeys } from '../utils/tableSort.js';
     import { viewPrefs } from '../utils/viewPrefs.js';
-    import { isLetter, isBareLetter, isRolloutKey } from '../utils/keys.js';
+    import { isLetter, isBareLetter, isBareKey, isRolloutKey } from '../utils/keys.js';
     import { analysisStore, selectedMoveStore } from '../stores/analysisStore'; // Import analysisStore and selectedMoveStore
     import { positionStore, matchContextStore } from '../stores/positionStore'; // Import positionStore and matchContextStore
+    import { onRollSideStore } from '../stores/onRollSideStore.js';
     import { fmtDuration } from '../utils/decisionTime.js';
     import { transcriptionCursorStore } from '../stores/transcriptionStore.js';
     import { statusBarModeStore } from '../stores/uiStore.js';
@@ -36,7 +37,8 @@
     // Read-only mirrors of stores
     let analysisData = $derived($analysisStore);
     let cubeValue = $derived($positionStore.cube.value);
-    let onRoll = $derived($positionStore.player_on_roll ?? 0);
+    // The screen side of the player on roll, as the board draws it (mirror included).
+    let onRoll = $derived($onRollSideStore);
     // Cube availability is read off the board, imported records included: an
     // unavailable cube carries no error (ADR-0020 rule 5).
     let turnability = $derived(cubeTurnability($positionStore));
@@ -261,14 +263,14 @@
 
             const currentIndex = sortedMoves.findIndex((m) => m.move === $selectedMoveStore);
 
-            if (isBareLetter(event, 'j') || event.key === 'ArrowDown') {
+            if (isBareLetter(event, 'j') || isBareKey(event, 'ArrowDown')) {
                 event.preventDefault();
                 if (currentIndex >= 0 && currentIndex < sortedMoves.length - 1) {
                     pickedMoves = [];
                     selectedMoveStore.set(sortedMoves[currentIndex + 1].move);
                 }
                 return;
-            } else if (isBareLetter(event, 'k') || event.key === 'ArrowUp') {
+            } else if (isBareLetter(event, 'k') || isBareKey(event, 'ArrowUp')) {
                 event.preventDefault();
                 if (currentIndex > 0) {
                     pickedMoves = [];

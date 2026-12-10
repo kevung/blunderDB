@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:08+0100\n"
+"POT-Creation-Date: 2026-12-10 01:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -489,6 +489,28 @@ msgid "Orientation du board à droite."
 msgstr "Orientamento del board a destra."
 
 #: ../../source/raccourcis.rst:1
+msgid "CTRL-HAUT"
+msgstr "CTRL-SU"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Joueur au trait en haut du board, pour les positions de la bibliothèque ;"
+" sans effet en match, en duel, en transcription, en édition et dans le "
+"panneau Eval."
+msgstr ""
+"Giocatore di turno in alto sul board, per le posizioni della biblioteca; "
+"nessun effetto in una partita, un duello, la trascrizione, la modifica o "
+"il pannello Eval."
+
+#: ../../source/raccourcis.rst:1
+msgid "CTRL-BAS"
+msgstr "CTRL-GIÙ"
+
+#: ../../source/raccourcis.rst:1
+msgid "Joueur au trait en bas du board (par défaut)."
+msgstr "Giocatore di turno in basso sul board (predefinito)."
+
+#: ../../source/raccourcis.rst:1
 msgid "CTRL-+ / CTRL-="
 msgstr "CTRL-+ / CTRL-="
 
@@ -536,7 +558,7 @@ msgstr ""
 "Attiva/disattiva la sfida: l'analisi del pannello Analisi resta nascosta "
 "fino a un clic, a ogni posizione."
 
-#: ../../source/raccourcis.rst:114
+#: ../../source/raccourcis.rst:116
 msgid "Actions"
 msgstr "Azioni"
 
@@ -568,7 +590,7 @@ msgstr "ALT-1 … ALT-9"
 msgid "Lancer le filtre épinglé de ce rang dans la bibliothèque de filtres."
 msgstr "Lanciare il filtro fissato di quel rango nella libreria dei filtri."
 
-#: ../../source/raccourcis.rst:128
+#: ../../source/raccourcis.rst:130
 msgid "Outils"
 msgstr "Strumenti"
 
@@ -869,7 +891,7 @@ msgstr "?"
 msgid "Afficher/cacher l'aide."
 msgstr "Mostra/nascondi l'aiuto."
 
-#: ../../source/raccourcis.rst:170
+#: ../../source/raccourcis.rst:172
 msgid "Duel au plateau"
 msgstr "Duello sulla scacchiera"
 
@@ -967,7 +989,7 @@ msgstr ""
 "Niente: Pila, abbandono, pausa e arresto sono nella fascia del pannello "
 "Duello."
 
-#: ../../source/raccourcis.rst:189
+#: ../../source/raccourcis.rst:191
 msgid "Onglets de vues"
 msgstr "Schede delle viste"
 
@@ -1035,7 +1057,7 @@ msgstr "Doppio clic sulla scheda"
 msgid "Renommer la vue."
 msgstr "Rinomina la vista."
 
-#: ../../source/raccourcis.rst:207
+#: ../../source/raccourcis.rst:209
 msgid "Ligne de commande"
 msgstr "Riga di comando"
 
@@ -1083,7 +1105,7 @@ msgstr ""
 msgid "Exécuter la commande, l'inscrire dans l'historique et fermer la ligne."
 msgstr "Eseguire il comando, registrarlo nella cronologia e chiudere la riga."
 
-#: ../../source/raccourcis.rst:224
+#: ../../source/raccourcis.rst:226
 msgid "Historique de recherche"
 msgstr "Cronologia di ricerca"
 
@@ -1103,7 +1125,7 @@ msgstr "Doppio clic"
 msgid "Exécuter la recherche."
 msgstr "Esegui la ricerca."
 
-#: ../../source/raccourcis.rst:237
+#: ../../source/raccourcis.rst:239
 msgid "Bibliothèque de filtres"
 msgstr "Libreria di filtri"
 
@@ -1131,7 +1153,7 @@ msgstr "Clic (su un'etichetta fissata)"
 msgid "Exécuter la recherche du filtre épinglé."
 msgstr "Eseguire la ricerca del filtro fissato."
 
-#: ../../source/raccourcis.rst:252
+#: ../../source/raccourcis.rst:254
 msgid "Panneau d'analyse"
 msgstr "Pannello di analisi"
 
@@ -1232,7 +1254,7 @@ msgstr ""
 "risultati di una ricerca ``ss``: tornare da lì alla collezione o al "
 "match."
 
-#: ../../source/raccourcis.rst:273
+#: ../../source/raccourcis.rst:275
 msgid "Panneau Eval"
 msgstr "Pannello Eval"
 
@@ -1256,7 +1278,7 @@ msgstr ""
 "Giocare la mossa migliore del tiro selezionato e mostrare le risposte "
 "dell'avversario."
 
-#: ../../source/raccourcis.rst:293
+#: ../../source/raccourcis.rst:295
 msgid "Panneau des matchs"
 msgstr "Pannello dei match"
 
@@ -1364,7 +1386,7 @@ msgstr ""
 msgid "Vider la sélection de matchs, sinon désélectionner/fermer le panneau."
 msgstr "Svuota la selezione dei match, altrimenti deseleziona/chiudi il pannello."
 
-#: ../../source/raccourcis.rst:317
+#: ../../source/raccourcis.rst:319
 msgid "Panneau Anki (répétition espacée)"
 msgstr "Pannello Anki (ripetizione dilazionata)"
 
@@ -1446,7 +1468,7 @@ msgstr ""
 msgid "Arrêter la révision et revenir à la liste des paquets (reprise possible)."
 msgstr "Interrompi la revisione e torna all'elenco dei mazzi (ripresa possibile)."
 
-#: ../../source/raccourcis.rst:337
+#: ../../source/raccourcis.rst:339
 msgid "Panneau des tournois"
 msgstr "Pannello dei tornei"
 
@@ -1506,11 +1528,11 @@ msgstr ""
 "match, altrimenti svuota la selezione dei match, altrimenti deseleziona "
 "il torneo, altrimenti chiudi il pannello (a tappe)."
 
-#: ../../source/raccourcis.rst:354
+#: ../../source/raccourcis.rst:356
 msgid "Page Direction"
 msgstr "Pagina Direzione"
 
-#: ../../source/raccourcis.rst:356
+#: ../../source/raccourcis.rst:358
 msgid ""
 "Sous la page Direction, *J*, *K*, *HAUT*, *BAS* et *ENTRÉE* vont à la "
 "file des propositions, sauf quand le focus est sur une case de la grille "
@@ -1627,7 +1649,7 @@ msgstr ""
 "trascinamento agiscono sul tavolo di qualsiasi prova; uno scambio con "
 "un'altra prova nomina entrambe nella conferma."
 
-#: ../../source/raccourcis.rst:378
+#: ../../source/raccourcis.rst:380
 msgid "Panneau des collections"
 msgstr "Pannello delle collezioni"
 
@@ -1657,11 +1679,11 @@ msgstr ""
 "Torna all'elenco delle collezioni, altrimenti deseleziona la collezione, "
 "altrimenti chiudi il pannello (a tappe)."
 
-#: ../../source/raccourcis.rst:393
+#: ../../source/raccourcis.rst:395
 msgid "Panneau Transcription"
 msgstr "Pannello di trascrizione"
 
-#: ../../source/raccourcis.rst:395
+#: ../../source/raccourcis.rst:397
 msgid ""
 "Le panneau prend ces touches lorsqu'il a le focus. Devant la liste des "
 "brouillons il en prend déjà quelques-unes, pour que reprendre le travail "
@@ -2260,7 +2282,7 @@ msgstr ""
 " uscirne. Anche ESC ne esce; nella modalità cinema, BACKSPACE cancella i "
 "dadi inseriti (:ref:`dettaglio <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:457
+#: ../../source/raccourcis.rst:459
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2268,7 +2290,7 @@ msgstr ""
 "Un tiro che non consente alcuna mossa registra la danza da sé, senza un "
 "tasto in più."
 
-#: ../../source/raccourcis.rst:460
+#: ../../source/raccourcis.rst:462
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2287,7 +2309,7 @@ msgstr ""
 "tastiera che li colloca così. Senza video, questi tasti mantengono il "
 "loro significato abituale."
 
-#: ../../source/raccourcis.rst:468
+#: ../../source/raccourcis.rst:470
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2297,7 +2319,7 @@ msgstr ""
 " cinema, dice l'effetto di INVIO e delle cifre in quel momento. Nessun "
 "tasto è bloccato:"
 
-#: ../../source/raccourcis.rst:471
+#: ../../source/raccourcis.rst:473
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2311,7 +2333,7 @@ msgstr ""
 "successivo: la mossa migliore giocata costa i due dadi e nulla più, la "
 "sua convalida essendo portata dal primo tasto del turno seguente."
 
-#: ../../source/raccourcis.rst:476
+#: ../../source/raccourcis.rst:478
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2324,7 +2346,7 @@ msgstr ""
 "cursore che passa alla decisione successiva. Fine riporta "
 "all'Inserimento."
 
-#: ../../source/raccourcis.rst:481
+#: ../../source/raccourcis.rst:483
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2337,7 +2359,7 @@ msgstr ""
 "sostituisce, un inserimento apre una cella tra le sue due vicine, e il "
 "campo si legge dalla colonna. Nulla è registrato prima della convalida."
 
-#: ../../source/raccourcis.rst:486
+#: ../../source/raccourcis.rst:488
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2349,7 +2371,7 @@ msgstr ""
 " volta invece di sovrascrivere quella dopo. La fine della partita o lo "
 "spostamento del cursore vi mette fine."
 
-#: ../../source/raccourcis.rst:491
+#: ../../source/raccourcis.rst:493
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2361,7 +2383,7 @@ msgstr ""
 "cursore» in fondo al documento. La frase si cancella da sola e rende il "
 "posto all'azione attesa."
 
-#: ../../source/raccourcis.rst:496
+#: ../../source/raccourcis.rst:498
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2382,7 +2404,7 @@ msgstr ""
 "arretrare il cursore dopo aver cambiato qualcosa registra la correzione "
 "strada facendo."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:506
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2408,7 +2430,7 @@ msgstr ""
 " viene inserito per il campo a cui mancava. La pila di annullamento vive "
 "in memoria: va persa alla chiusura della bozza."
 
-#: ../../source/raccourcis.rst:515
+#: ../../source/raccourcis.rst:517
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2418,7 +2440,7 @@ msgstr ""
 "la trascrizione e la barra della bozza — è descritto in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:522
+#: ../../source/raccourcis.rst:524
 msgid "Planche-contact"
 msgstr "Provino"
 
@@ -2466,7 +2488,7 @@ msgstr "Aprire la posizione sul tavoliere e chiudere il provino."
 msgid "Refermer la planche."
 msgstr "Chiudere il provino."
 
-#: ../../source/raccourcis.rst:539
+#: ../../source/raccourcis.rst:541
 msgid "Planche de vérification (import de document)"
 msgstr "Foglio di verifica (importazione di documento)"
 
@@ -2687,7 +2709,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Aprire l'aiuto su queste scorciatoie, sopra la procedura guidata."
 
-#: ../../source/raccourcis.rst:575
+#: ../../source/raccourcis.rst:577
 msgid "Panneau d'aide"
 msgstr "Pannello di aiuto"
 

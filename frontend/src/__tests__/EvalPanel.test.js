@@ -258,6 +258,16 @@ describe('EvalPanel — move navigation', () => {
             selectedMoveStore.set(null);
         });
 
+        test('CTRL-HAUT / CTRL-BAS belong to the board: the selection stays put', async () => {
+            const { panel, rows } = await mountWithMoves();
+            await fireEvent.click(rows[1]);
+
+            await fireEvent.keyDown(must(panel), { key: 'ArrowDown', ctrlKey: true });
+            await fireEvent.keyDown(must(panel), { key: 'ArrowUp', ctrlKey: true });
+
+            expect(get(selectedMoveStore)).toBe(MOVES[1].move);
+        });
+
         test('j/ArrowDown and k/ArrowUp walk the ranking once a move is selected', async () => {
             const { panel, rows } = await mountWithMoves();
             expect(rows).toHaveLength(MOVES.length);

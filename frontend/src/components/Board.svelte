@@ -16,8 +16,9 @@
     import { get } from 'svelte/store';
     import { statusBarModeStore, isAnyModalOpen, pipcountVisibleStore, activeTabStore } from '../stores/uiStore';
     import { subscribeBoardRedrawTriggers as subscribeSharedRedrawTriggers } from '../services/boardRedraw.js';
-    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
-    import { boardIsMirrored, labelsFlipped, screenOfModelPoint } from '../services/boardOrientation.js';
+    import { boardOrientationStore, moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+    import { moverSideShownStore } from '../stores/onRollSideStore.js';
+    import { boardIsMirrored, labelsFlipped, screenOfModelPoint, moverSideApplies } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
     import { boardColorsStore } from '../stores/boardColorsStore';
     import { boardMarksStore } from '../stores/themeStore.js';
@@ -240,6 +241,14 @@
         scheduleRedraw();
     }
 
+    // The preference wins over a pasted position's source orientation, on that position too.
+    /** @param {'bottom' | 'top'} side */
+    function setMoverSide(side) {
+        if (!moverSideApplies({ mode, matchContext: get(matchContextStore) })) return;
+        sourceMoverSideStore.set(null);
+        moverSideStore.set(side);
+    }
+
     /** @type {(() => void)[]} */
     let unregisterKeys = [];
 
@@ -251,6 +260,8 @@
             setBoardOrientation('left');
         } else if (event.ctrlKey && event.key === 'ArrowRight') {
             setBoardOrientation('right');
+        } else if (event.ctrlKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            setMoverSide(event.key === 'ArrowUp' ? 'top' : 'bottom');
         }
     }
 
@@ -406,7 +417,8 @@
             mode,
             position,
             matchContext: get(matchContextStore),
-            transcriptionSwap: get(transcriptionBoardSwapStore)
+            transcriptionSwap: get(transcriptionBoardSwapStore),
+            moverOnTop: get(moverSideShownStore) === 'top'
         });
     }
 

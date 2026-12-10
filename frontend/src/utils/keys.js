@@ -40,6 +40,18 @@ export function isBareLetter(event, ch) {
 }
 
 /**
+ * A named key (ArrowUp, Enter…) pressed with no Ctrl, Cmd or Alt: CTRL-HAUT / CTRL-BAS belong
+ * to the board, so a list walked with the arrows must not move on them too.
+ *
+ * @param {KeyboardEvent} event
+ * @param {string} key
+ * @returns {boolean}
+ */
+export function isBareKey(event, key) {
+    return !event.ctrlKey && !event.metaKey && !event.altKey && event.key === key;
+}
+
+/**
  * The rollout key, MAJ-R: bare `r` is the random position, so a panel never claims it.
  *
  * @param {KeyboardEvent} event

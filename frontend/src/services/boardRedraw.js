@@ -12,6 +12,7 @@ import { searchOfferedCubeStore } from '../stores/searchExcludePositionStore.js'
 import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
 import { pipcountVisibleStore } from '../stores/uiStore.js';
 import { transcriptionArrowsStore, transcriptionBoardSwapStore } from '../stores/transcriptionStore.js';
+import { moverSideShownStore } from '../stores/onRollSideStore.js';
 import { duelBoardStore, duelFlightStore } from '../stores/duelStore.js';
 import { captureDoubtsStore } from '../stores/captureStore.js';
 import { rollPreviewStore } from '../stores/mapStore.js';
@@ -39,6 +40,9 @@ export const BOARD_REDRAW_TRIGGERS = Object.freeze([
     // joueur 2. Rien d'autre ne change quand on la bascule — pas même la
     // position — donc rien d'autre ne demanderait le repaint.
     Object.freeze({ name: 'transcriptionBoardSwap', store: transcriptionBoardSwapStore }),
+    // Le joueur au trait en haut ou en bas (CTRL-HAUT / CTRL-BAS, ou l'orientation d'un
+    // collage XG) : même cas, la position ne change pas.
+    Object.freeze({ name: 'moverSide', store: moverSideShownStore }),
     // Les flèches d'une transcription : le coup écrit sous le Cursor, ou la ligne désignée.
     Object.freeze({ name: 'transcriptionArrows', store: transcriptionArrowsStore }),
     // L'ordre des dés d'un Duel, que le joueur intervertit.

@@ -20,6 +20,21 @@
  * un canvas absent de jsdom), pour que la règle soit vérifiée.
  */
 
+import { mirrorPosition } from '../utils/boardGeometry.js';
+
+/**
+ * Le joueur au trait en haut ou en bas (CTRL-HAUT / CTRL-BAS) vaut-il dans ce mode ? Seulement
+ * pour une position de la bibliothèque : match, Duel, transcription et brouillons ont leur propre
+ * règle, et la touche y est ignorée plutôt que de changer un état qui ne se verrait pas.
+ *
+ * @param {{mode: string, matchContext?: any}} params
+ * @returns {boolean}
+ */
+export function moverSideApplies({ mode, matchContext }) {
+    if (mode === 'EVAL' || mode === 'EDIT' || mode === 'DUEL' || mode === 'TRANSCRIBE') return false;
+    return !(matchContext && matchContext.isMatchMode && matchContext.movePositions?.length > 0);
+}
+
 /**
  * Faut-il retourner la position du modèle pour l'afficher ? (Stockage :
  * toute position est normalisée, camp au trait = 0, en bas.)
@@ -33,13 +48,13 @@
  *   le damier. Le joueur 1 reste en bas ; le trait se lit aux dés.
  * - Match : le joueur 1 reste en bas ; on retourne quand
  *   `MatchMovePosition.player_on_roll` dit que le joueur 2 avait le trait.
- * - Sinon : camp au trait en bas (ne retourne qu'une position éditée non
- *   encore normalisée).
+ * - Sinon : camp au trait en bas, ou en haut sur demande (`moverOnTop`, CTRL-HAUT, ou un
+ *   collage XG où O a le trait). Une position éditée non encore normalisée suit la même règle.
  *
- * @param {{mode: string, position: any, matchContext?: any, transcriptionSwap?: boolean}} params
+ * @param {{mode: string, position: any, matchContext?: any, transcriptionSwap?: boolean, moverOnTop?: boolean}} params
  * @returns {boolean}
  */
-export function boardIsMirrored({ mode, position, matchContext, transcriptionSwap }) {
+export function boardIsMirrored({ mode, position, matchContext, transcriptionSwap, moverOnTop }) {
     if (mode === 'EVAL' || mode === 'EDIT') return false;
     if (mode === 'DUEL') return false;
     if (mode === 'TRANSCRIBE') return transcriptionSwap === true;
@@ -47,7 +62,33 @@ export function boardIsMirrored({ mode, position, matchContext, transcriptionSwa
         const current = matchContext.movePositions[matchContext.currentIndex];
         return !!current && current.player_on_roll === 1;
     }
-    return position?.player_on_roll === 1;
+    return (position?.player_on_roll === 1) !== (moverOnTop === true);
+}
+
+/**
+ * Une position de bibliothèque telle qu'un diagramme la dessine à côté du plateau (écran
+ * partagé, échange avec une autre bibliothèque) : même règle que le plateau hors match.
+ *
+ * @template {import('../utils/boardGeometry.js').MirrorablePosition} P
+ * @param {P} position
+ * @param {boolean} moverOnTop
+ * @returns {P}
+ */
+export function libraryDisplayPosition(position, moverOnTop) {
+    return boardIsMirrored({ mode: 'NORMAL', position, moverOnTop }) ? mirrorPosition(position) : position;
+}
+
+/**
+ * Le côté de l'écran où se trouve le joueur au trait : 0 en bas, 1 en haut — le `onRoll` que
+ * lisent les tables de chances (`moverFactsToSides`). C'est le trait de la position DESSINÉE,
+ * miroir compris, donc toujours d'accord avec le plateau.
+ *
+ * @param {any} position la position du modèle
+ * @param {boolean} mirrored la réponse de [boardIsMirrored]
+ * @returns {0 | 1}
+ */
+export function onRollScreenSide(position, mirrored) {
+    return (position?.player_on_roll === 1) !== mirrored ? 1 : 0;
 }
 
 /**

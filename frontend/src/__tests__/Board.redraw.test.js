@@ -124,6 +124,9 @@ import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { selectedMoveStore, analysisStore } from '../stores/analysisStore.js';
 import { boardColorsStore, DEFAULT_BOARD_COLORS } from '../stores/boardColorsStore.js';
 import { estimateTextWidth } from '../utils/boardScene.js';
+import { moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+import { moverSideShownStore } from '../stores/onRollSideStore.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 
 // ── Deterministic requestAnimationFrame ─────────────────────────────────────
 // Captures scheduled callbacks instead of really waiting a frame; flushFrame()
@@ -178,6 +181,7 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
     afterEach(() => {
         cleanup();
         twoInstances.length = 0;
+        moverSideStore.set('bottom');
         vi.unstubAllGlobals();
     });
 
@@ -268,6 +272,40 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
         flushFrame();
 
         expect(paints(two)).toBe(baseline + 1);
+    });
+
+    test('Ctrl-Up / Ctrl-Down put the player on roll at the top / bottom, and redraw once', async () => {
+        const { two } = await mountBoard();
+        const baseline = paints(two);
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', ctrlKey: true }));
+        expect(get(moverSideStore)).toBe('top');
+        flushFrame();
+        expect(paints(two)).toBe(baseline + 1);
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true }));
+        expect(get(moverSideStore)).toBe('bottom');
+    });
+
+    test('Ctrl-Up wins over a pasted position’s source orientation', async () => {
+        await mountBoard();
+        sourceMoverSideStore.set({ positionId: get(positionStore).id, path: get(databasePathStore), side: 'top' });
+        expect(get(moverSideShownStore), 'the pasted position shows its source orientation').toBe('top');
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true }));
+
+        expect(get(sourceMoverSideStore)).toBeNull();
+        expect(get(moverSideShownStore)).toBe('bottom');
+    });
+
+    test.each([['EDIT'], ['EVAL'], ['DUEL'], ['TRANSCRIBE']])('%s: Ctrl-Up changes no hidden state', async (mode) => {
+        await mountBoard();
+        statusBarModeStore.set(mode);
+
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', ctrlKey: true }));
+
+        expect(get(moverSideStore)).toBe('bottom');
+        statusBarModeStore.set('NORMAL');
     });
 
     test('an unmount with a pending frame cancels it (no draw on a detached board)', async () => {

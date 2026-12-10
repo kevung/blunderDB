@@ -8,7 +8,8 @@
     import { get } from 'svelte/store';
     import { elsewherePeekStore } from '../stores/elsewhereStore.js';
     import { positionStore } from '../stores/positionStore.js';
-    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
+    import { boardOrientationStore, moverSideStore } from '../stores/boardOrientationStore.js';
+    import { libraryDisplayPosition } from '../services/boardOrientation.js';
     import { groupName, groupColorIndex } from '../stores/libraryGroupStore.js';
     import { endSwap, swapKeyUp, analysisSummary, boardKey } from '../services/elsewhereService.js';
     import { renderPositionSVG } from '../services/diagramService.js';
@@ -29,7 +30,11 @@
         box = { left: b.left - h.left, top: b.top - h.top, width: b.width, height: b.height };
     });
 
-    let svg = $derived(peek && box.width > 0 ? renderPositionSVG(peek.position, { width: Math.round(box.width), height: Math.round(box.height), orientation: $boardOrientationStore }) : '');
+    let svg = $derived(
+        peek && box.width > 0
+            ? renderPositionSVG(libraryDisplayPosition(peek.position, $moverSideStore === 'top'), { width: Math.round(box.width), height: Math.round(box.height), orientation: $boardOrientationStore })
+            : ''
+    );
     let summary = $derived(analysisSummary(peek?.report?.analysis));
 
     // Another board on screen ends the swap: it showed the other library's view of the last one.
