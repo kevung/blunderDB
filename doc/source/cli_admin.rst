@@ -579,6 +579,11 @@ statistiques, comme tout coup que l'analyse ne classe pas.
 * ``--stats`` — Recalcule aussi, de zéro, les statistiques par match.
 * ``--duplicates`` — Ne lance aucune des passes : liste les paires de matchs
   que les dés disent identiques, sans rien fusionner (voir ci-dessous).
+* ``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de
+  videau collées depuis XG dont les chances sont du mauvais côté (voir
+  ci-dessous). Rien n'est écrit sans ``--apply``.
+* ``--apply`` — Avec ``--xg-cube-sides`` : rétablit ces chances, en une seule
+  transaction.
 
 Les statistiques par match sont, pour chaque joueur de chaque match, ses
 décisions, son erreur cumulée, son PR, ses blunders, sa chance et la provenance
@@ -605,6 +610,27 @@ devient l'alias, celle du plus ancien le nom canonique. ``--format json`` rend
 une paire aux mêmes dés, ``pairings`` : la liste des lectures, chacune avec ses
 ``aliases`` (``alias``, ``canonical``). Un match importé avant que l'empreinte des dés
 existe la reçoit au passage ; c'est la seule écriture de ce mode.
+
+**Chances de videau XG du mauvais côté.** XG écrit une décision de videau du
+point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à la
+version 0.65.2, le collage d'un texte XG où O avait le trait rangeait les
+chances de gain, de gammon et de backgammon de O sous l'adversaire, et
+celles de X sous le joueur ; les équités, elles, étaient justes.
+``repair --xg-cube-sides`` retrouve ces analyses : une version d'XG
+(« eXtreme Gammon Version »), une analyse de videau d'XG, et O au trait selon
+l'XGID collé. Chaque analyse est jugée contre son équité sans videau « pas de
+double », qui est celle du joueur au trait : elle est retenue quand les deux
+témoins la contredisent — le joueur gagne moins souvent que l'adversaire, et
+l'équité que donnent ses chances, gammons et backgammons compris, est de
+signe opposé. Un seul témoin ne suffit pas : une position gagnée moins d'une
+fois sur deux vaut parfois plus que zéro par ses gammons. Quand les deux
+témoins divergent, ou qu'une équité est trop proche de zéro, la position est
+listée à part et laissée telle quelle, de même qu'une position qu'un coup
+d'un match importé atteint : l'import de match écrit son analyse à sa façon.
+Une analyse rétablie se lit juste : une seconde passe n'a plus rien à
+échanger. ``--format json`` rend ``candidates``, ``ambiguous`` et
+``fromMatch`` (chacun une liste de ``positionId`` et ``reason``), ``healthy``
+(analyses collées déjà justes), ``swapped`` (lignes réécrites) et ``applied``.
 
 Utile après une correction de la façon dont une analyse importée est lue. Le
 cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de double » de

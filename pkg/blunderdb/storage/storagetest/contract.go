@@ -57,6 +57,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Position/RepairCrawfordMergeCarriesDependents", testRepairCrawfordMergeCarriesDependents},
 		{"Position/RepairCrawfordSentinelFromPastedXGID", testRepairCrawfordSentinelFromPastedXGID},
 		{"Position/RepairCrawfordSentinelOnePointMatch", testRepairCrawfordSentinelOnePointMatch},
+		{"Analysis/RepairXGCubeSides", testRepairXGCubeSides},
 		{"Analysis/SaveAndCompress", testAnalysisSaveAndCompress},
 		{"Analysis/SaveIsAnUpsert", testAnalysisSaveIsAnUpsert},
 		{"Analysis/SaveManyEqualsSave", testAnalysisSaveManyEqualsSave},

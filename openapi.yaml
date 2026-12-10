@@ -506,6 +506,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/repairResp"
+  /v1/analyses.repairXGCubeSides:
+    post:
+      operationId: analyses.repairXGCubeSides
+      tags: [analyses]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/repairXGCubeSidesReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/storage_XGCubeSidesReport"
   /v1/analyses.save:
     post:
       operationId: analyses.save
@@ -11345,6 +11362,11 @@ components:
         repaired:
           type: integer
           format: int32
+    repairXGCubeSidesReq:
+      type: object
+      properties:
+        apply:
+          type: boolean
     retentionReq:
       type: object
       properties:
@@ -11843,6 +11865,9 @@ components:
     storage_WindowStats:
       type: object
       description: "Opaque: see the Go type storage.WindowStats (defined outside internal/server, not expanded here)."
+    storage_XGCubeSidesReport:
+      type: object
+      description: "Opaque: see the Go type storage.XGCubeSidesReport (defined outside internal/server, not expanded here)."
     stringsResp:
       type: object
       properties:

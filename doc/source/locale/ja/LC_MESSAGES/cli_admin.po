@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:04+0100\n"
+"POT-Creation-Date: 2026-12-10 01:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -35,8 +35,8 @@ msgstr "データベースのメタデータと統計を表示します。"
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
 #: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
 #: ../../source/cli_admin.rst:416 ../../source/cli_admin.rst:569
-#: ../../source/cli_admin.rst:665 ../../source/cli_admin.rst:695
-#: ../../source/cli_admin.rst:738
+#: ../../source/cli_admin.rst:691 ../../source/cli_admin.rst:721
+#: ../../source/cli_admin.rst:764
 msgid "**Options:**"
 msgstr "**オプション：**"
 
@@ -44,7 +44,7 @@ msgstr "**オプション：**"
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
 #: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
 #: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
-#: ../../source/cli_admin.rst:667
+#: ../../source/cli_admin.rst:693
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — データベース（必須）。"
 
@@ -70,8 +70,8 @@ msgstr ""
 "はありません）。既定ではすべての行を数えます。ブランダー数はデータベース内にキャッシュされ、それを変えうる書き込み（インポート、解析、削除、しきい値の変更）の後に数え直されます。"
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:674
-#: ../../source/cli_admin.rst:766
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:700
+#: ../../source/cli_admin.rst:792
 msgid "**Exemples:**"
 msgstr "**例：**"
 
@@ -334,7 +334,7 @@ msgstr ""
 
 #: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
 #: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:429
-#: ../../source/cli_admin.rst:646 ../../source/cli_admin.rst:707
+#: ../../source/cli_admin.rst:672 ../../source/cli_admin.rst:733
 msgid "**Exemple:**"
 msgstr "**例：**"
 
@@ -802,7 +802,23 @@ msgid ""
 "dessous)."
 msgstr "``--duplicates``\\ ー どの処理も実行せず、ダイスが同一であるマッチのペアを、何も統合せずに一覧表示します(下記参照)。"
 
-#: ../../source/cli_admin.rst:583
+#: ../../source/cli_admin.rst:582
+msgid ""
+"``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de "
+"videau collées depuis XG dont les chances sont du mauvais côté (voir ci-"
+"dessous). Rien n'est écrit sans ``--apply``."
+msgstr ""
+"``--xg-cube-sides`` — どのパスも実行しません。XG "
+"から貼り付けたキューブ分析のうち、確率が逆側に入っているものを一覧表示します（下記参照）。\\ ``--apply``\\ "
+"なしでは何も書き込みません。"
+
+#: ../../source/cli_admin.rst:585
+msgid ""
+"``--apply`` — Avec ``--xg-cube-sides`` : rétablit ces chances, en une "
+"seule transaction."
+msgstr "``--apply`` — ``--xg-cube-sides``\\ と併用し、それらの確率を一つのトランザクションで元に戻します。"
+
+#: ../../source/cli_admin.rst:588
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -818,7 +834,7 @@ msgstr ""
 "マッチごとの統計とは、各マッチの各プレイヤーについて、その判断、累積エラー、PR、ブランダー、運、そして分析の主な出所です。統計は、すべての判断をたどり直す代わりにこれらを読みます。統計はインポート時にマッチとともに書き込まれ、それを変える変更（マッチの削除、プレイヤーの入れ替え、そのマッチの局面の分析の変更、ブランダーしきい値の変更）のたびに消去されます。次の読み取りで足りない分が再計算されます。以前のバージョンから移行したデータベースは、最初に開いたときに一度だけ計算します。\\"
 " ``--stats``\\ はそのすべてをやり直します。この集計が万一誤った場合の手段です。"
 
-#: ../../source/cli_admin.rst:593
+#: ../../source/cli_admin.rst:598
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -849,7 +865,42 @@ msgstr ""
 "（読みの一覧。各読みに\\ ``aliases``\\ "
 "（``alias``、``canonical``）が付きます）が含まれます。ダイスのフィンガープリントが存在する前にインポートされたマッチは、その際にフィンガープリントを受け取ります。これがこのモードで唯一の書き込みです。"
 
-#: ../../source/cli_admin.rst:609
+#: ../../source/cli_admin.rst:614
+msgid ""
+"**Chances de videau XG du mauvais côté.** XG écrit une décision de videau"
+" du point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à "
+"la version 0.65.2, le collage d'un texte XG où O avait le trait rangeait "
+"les chances de gain, de gammon et de backgammon de O sous l'adversaire, "
+"et celles de X sous le joueur ; les équités, elles, étaient justes. "
+"``repair --xg-cube-sides`` retrouve ces analyses : une version d'XG (« "
+"eXtreme Gammon Version »), une analyse de videau d'XG, et O au trait "
+"selon l'XGID collé. Chaque analyse est jugée contre son équité sans "
+"videau « pas de double », qui est celle du joueur au trait : elle est "
+"retenue quand les deux témoins la contredisent — le joueur gagne moins "
+"souvent que l'adversaire, et l'équité que donnent ses chances, gammons et"
+" backgammons compris, est de signe opposé. Un seul témoin ne suffit pas :"
+" une position gagnée moins d'une fois sur deux vaut parfois plus que zéro"
+" par ses gammons. Quand les deux témoins divergent, ou qu'une équité est "
+"trop proche de zéro, la position est listée à part et laissée telle "
+"quelle, de même qu'une position qu'un coup d'un match importé atteint : "
+"l'import de match écrit son analyse à sa façon. Une analyse rétablie se "
+"lit juste : une seconde passe n'a plus rien à échanger. ``--format json``"
+" rend ``candidates``, ``ambiguous`` et ``fromMatch`` (chacun une liste de"
+" ``positionId`` et ``reason``), ``healthy`` (analyses collées déjà "
+"justes), ``swapped`` (lignes réécrites) et ``applied``."
+msgstr ""
+"**逆側に入った XG のキューブ確率。** XG はキューブ判断を手番のプレイヤーの視点で書き、blunderDB "
+"も同じく保存します。バージョン 0.65.2 までは、O が手番の XG テキストを貼り付けると、O "
+"の勝率・ギャモン率・バックギャモン率が相手側に、X のものがプレイヤー側に保存されていました。エクイティは正しいままでした。\\ ``repair"
+" --xg-cube-sides``\\ はこれらの分析を見つけます。条件は、XG のバージョン（« eXtreme Gammon Version"
+" »）、XG のキューブ分析、そして貼り付けた XGID で O "
+"が手番であることです。各分析は、手番のプレイヤーのものであるキューブレスの「ノーダブル」エクイティに照らして判定されます。二つの証人がともにそれと矛盾するとき、つまりプレイヤーの勝率が相手より低く、かつギャモンとバックギャモンを含めた確率から得られるエクイティの符号が逆のときに、対象となります。証人一つでは足りません。二回に一回も勝てない局面でも、ギャモンによって価値がゼロを超えることがあるからです。二つの証人が食い違うとき、あるいはエクイティがゼロに近すぎるときは、その局面は別に一覧表示され、そのまま残されます。インポートしたマッチの手が到達する局面も同様です。マッチのインポートは独自の方法で分析を書き込むからです。元に戻した分析は正しく読めるため、二回目のパスで入れ替えるものはありません。\\"
+" ``--format json``\\ は\\ ``candidates``\\ 、\\ ``ambiguous``\\ 、\\ "
+"``fromMatch``\\ （それぞれ\\ ``positionId``\\ と\\ ``reason``\\ のリスト）、\\ "
+"``healthy``\\ （すでに正しい貼り付け分析）、\\ ``swapped``\\ （書き直した行）、\\ ``applied``\\ "
+"を返します。"
+
+#: ../../source/cli_admin.rst:635
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -866,7 +917,7 @@ msgstr ""
 " blunderDB 自身が計算した解析はどの手が指されたかを知らず、解析なしで取り込んだマッチはどこも誤差ゼロのまま PR 0,00 "
 "になっていました。この列はマッチの手から計算し直されます。読み方を直しても、すでに書かれた行は変わりません。このコマンドがそれを作り直します。"
 
-#: ../../source/cli_admin.rst:619
+#: ../../source/cli_admin.rst:645
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -905,7 +956,7 @@ msgstr ""
 "``0``\\ のままです。その XGID がその対戦の長さを示しているからです。blunderDB 自身が書き直した XGID "
 "は保存済みのスコアを繰り返すだけで、何も証明しません。対戦のないそれ以外の局面はそのままにされます。そのスコアが述べていることに反するものが何もないからです。"
 
-#: ../../source/cli_admin.rst:641
+#: ../../source/cli_admin.rst:667
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -913,29 +964,29 @@ msgid ""
 "faire dans le dos de son utilisateur."
 msgstr "自動的に実行されることはありません。これは意図的です。データベースを開いただけで全員の分析列を書き換えたり、局面のハッシュを取り直したりするのは、道具が利用者に黙ってやってよいことではないからです。"
 
-#: ../../source/cli_admin.rst:657
+#: ../../source/cli_admin.rst:683
 msgid "delete — Supprimer des données"
 msgstr "delete — データを削除する"
 
-#: ../../source/cli_admin.rst:659
+#: ../../source/cli_admin.rst:685
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
 msgstr "マッチとすべての関連データ（ゲーム、手、分析）を削除します。"
 
-#: ../../source/cli_admin.rst:668
+#: ../../source/cli_admin.rst:694
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — 削除の種類：\\ ``match``\\ （必須）。"
 
-#: ../../source/cli_admin.rst:669
+#: ../../source/cli_admin.rst:695
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — 削除する要素のID（必須）。"
 
-#: ../../source/cli_admin.rst:670
+#: ../../source/cli_admin.rst:696
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — 確認なしで削除する。"
 
-#: ../../source/cli_admin.rst:671
+#: ../../source/cli_admin.rst:697
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -944,11 +995,11 @@ msgstr ""
 "``--format`` — 出力フォーマット：\\ ``text``\\ （デフォルト）または\\ ``json``\\ （\\ "
 "``{\"match_id\": N, \"deleted\": true}``\\ ）。"
 
-#: ../../source/cli_admin.rst:683
+#: ../../source/cli_admin.rst:709
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — デーモンを確認する"
 
-#: ../../source/cli_admin.rst:685
+#: ../../source/cli_admin.rst:711
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -962,7 +1013,7 @@ msgstr ""
 "、それ以外（ストレージに到達できない、スキーマが古い、アドレスで何もリッスンしていない）なら\\ ``1``\\ "
 "を返します。データベースファイルは一切開きません。"
 
-#: ../../source/cli_admin.rst:697
+#: ../../source/cli_admin.rst:723
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -972,13 +1023,13 @@ msgstr ""
 "``:8080``\\ ）。ホストのないアドレス（\\ ``:8080``\\ ）やワイルドカードホスト（\\ ``0.0.0.0``\\ 、\\"
 " ``[::]``\\ ）はループバックインターフェースで確認します。"
 
-#: ../../source/cli_admin.rst:700
+#: ../../source/cli_admin.rst:726
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
 msgstr "``--timeout`` — この時間を過ぎると確認を諦めます（既定は\\ ``2s``\\ ）。"
 
-#: ../../source/cli_admin.rst:702
+#: ../../source/cli_admin.rst:728
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -989,7 +1040,7 @@ msgstr ""
 "``curl``\\ はありません）。\\ ``cmd/serve``\\ からビルドした\\ ``serve``\\ "
 "バイナリも同じコマンドを理解します。スクリプトや systemd ユニットからも同様に使えます。"
 
-#: ../../source/cli_admin.rst:716
+#: ../../source/cli_admin.rst:742
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -997,11 +1048,11 @@ msgstr ""
 "失敗した場合はその理由が表示され、\\ ``docker inspect``\\ も\\ ``unhealthy``\\ "
 "なコンテナについて同じ内容を示します："
 
-#: ../../source/cli_admin.rst:724
+#: ../../source/cli_admin.rst:750
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — データベースを AI アシスタントに提供する"
 
-#: ../../source/cli_admin.rst:726
+#: ../../source/cli_admin.rst:752
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1016,31 +1067,31 @@ msgstr ""
 "アシスタントに提供します。コマンドを起動するのはアシスタントです。ツールは、コマンドバーの文法でポジションを検索し、ポジションとその解析を読み取り、ミスを説明し、プレイヤーの統計を計算し、マッチ・トーナメント・コレクションを一覧表示し、クイズを出題します。\\"
 " ``--write`` を付けない限り、読み取りのみを行います。完全な一覧とデーモンの HTTP 版：:ref:`headless_mcp`。"
 
-#: ../../source/cli_admin.rst:740
+#: ../../source/cli_admin.rst:766
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — データベースファイル（必須）。"
 
-#: ../../source/cli_admin.rst:741
+#: ../../source/cli_admin.rst:767
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
 msgstr "``--write`` — 書き込みを行うツールも提供します：ポジションの保存、コメントの追加、コレクションの作成と追加。削除は一切行いません。"
 
-#: ../../source/cli_admin.rst:744
+#: ../../source/cli_admin.rst:770
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
 msgstr "``call`` と同じく、このコマンドは ``--write`` なしでも、開くときに古いデータベースのスキーマを移行します。"
 
-#: ../../source/cli_admin.rst:747
+#: ../../source/cli_admin.rst:773
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**例：** データベースを Claude Code に登録する。"
 
-#: ../../source/cli_admin.rst:754
+#: ../../source/cli_admin.rst:780
 msgid "completion — Complétion shell"
 msgstr "completion ――― シェル補完"
 
-#: ../../source/cli_admin.rst:756
+#: ../../source/cli_admin.rst:782
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1053,7 +1104,7 @@ msgstr ""
 "や\\ ``main.go``\\ のディスパッチ（\\ ``handlers()``\\ "
 "）が読み込むのと同じテーブルから生成される。そのため、新しいサブコマンドが組み込まれると同時に補完でも提供され、手作業で維持する必要は何もない。"
 
-#: ../../source/cli_admin.rst:780
+#: ../../source/cli_admin.rst:806
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1068,11 +1119,11 @@ msgstr ""
 "``generate_completions_from_executable``\\ を通じて\\ ``blunderdb completion "
 "<shell>``\\ を実行する。リポジトリには何もコミットされないため、補完がサブコマンドのテーブルからずれることは決してない。"
 
-#: ../../source/cli_admin.rst:788
+#: ../../source/cli_admin.rst:814
 msgid "version — Afficher la version"
 msgstr "version — バージョンを表示する"
 
-#: ../../source/cli_admin.rst:790
+#: ../../source/cli_admin.rst:816
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "
