@@ -1774,6 +1774,12 @@ la liste de ses variantes. Une boucle ou une origine absente est refusée.
 ``positions.publicId`` et ``positions.setPublicId`` lisent et posent un libellé
 que blunderDB conserve sans jamais l'interpréter.
 
+``positions.sourceMoverSide`` et ``positions.setSourceMoverSide`` (``{"id": N,
+"side": "top"}``, ``"bottom"``, ``""`` pour effacer) lisent et posent le côté où
+le logiciel source dessinait le joueur au trait d'une position collée : une
+propriété d'affichage, hors de l'empreinte, que ni l'export ni le journal
+n'emportent.
+
 ``gammonnet.analyzeMissing`` déclenche le rattrapage gammonNet du tenant
 courant : écrire une analyse pour chaque position qui n'en a aucune
 (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__,

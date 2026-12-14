@@ -124,7 +124,7 @@ import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { selectedMoveStore, analysisStore } from '../stores/analysisStore.js';
 import { boardColorsStore, DEFAULT_BOARD_COLORS } from '../stores/boardColorsStore.js';
 import { estimateTextWidth } from '../utils/boardScene.js';
-import { moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+import { moverSideStore, moverSideChosenStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
 import { moverSideShownStore } from '../stores/onRollSideStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
@@ -182,6 +182,8 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
         cleanup();
         twoInstances.length = 0;
         moverSideStore.set('bottom');
+        moverSideChosenStore.set(false);
+        sourceMoverSideStore.set(null);
         vi.unstubAllGlobals();
     });
 
@@ -294,7 +296,7 @@ describe('Board — redraws are coalesced to one drawBoard() per frame (fiche-12
 
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true }));
 
-        expect(get(sourceMoverSideStore)).toBeNull();
+        expect(get(moverSideChosenStore)).toBe(true);
         expect(get(moverSideShownStore)).toBe('bottom');
     });
 

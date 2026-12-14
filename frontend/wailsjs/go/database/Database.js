@@ -1762,6 +1762,10 @@ export function SetSkipDuplicates(arg1) {
   return window['go']['database']['Database']['SetSkipDuplicates'](arg1);
 }
 
+export function SetSourceMoverSide(arg1, arg2) {
+  return window['go']['database']['Database']['SetSourceMoverSide'](arg1, arg2);
+}
+
 export function SetupDatabase(arg1) {
   return window['go']['database']['Database']['SetupDatabase'](arg1);
 }
@@ -1780,6 +1784,10 @@ export function SlotOfMatch(arg1) {
 
 export function Slots(arg1) {
   return window['go']['database']['Database']['Slots'](arg1);
+}
+
+export function SourceMoverSide(arg1) {
+  return window['go']['database']['Database']['SourceMoverSide'](arg1);
 }
 
 export function StaleGammonNetIDs(arg1) {

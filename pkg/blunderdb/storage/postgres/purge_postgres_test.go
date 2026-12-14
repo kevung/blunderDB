@@ -134,6 +134,7 @@ func purgeSeedRows(t *testing.T, pool *pgxpool.Pool, tenantID int64) {
 	otherID := scalar(`INSERT INTO position (tenant_id, state) VALUES ($1, 'y') RETURNING id`, tenantID)
 	exec(`INSERT INTO position_derivation (tenant_id, position_id, from_position_id, move) VALUES ($1, $2, $3, '13/7')`, tenantID, otherID, positionID)
 	exec(`INSERT INTO position_drawing (tenant_id, position_id, rank, kind, from_point, to_point, color) VALUES ($1, $2, 0, 'square', 6, 6, 'red')`, tenantID, positionID)
+	exec(`INSERT INTO position_source_view (tenant_id, position_id, mover_side) VALUES ($1, $2, 'top')`, tenantID, positionID)
 
 	sessionID := scalar(`INSERT INTO training_session (tenant_id, exercise) VALUES ($1, 'scores') RETURNING id`, tenantID)
 	exec(`INSERT INTO training_item (tenant_id, session_id, number_type) VALUES ($1, $2, 'tp4.last')`, tenantID, sessionID)

@@ -37,6 +37,7 @@ const (
 	whyLifecycle        = "desktop lifecycle: the CLI opens the file through every command's --db and the daemon through --dsn at start-up; no runtime open/close/lock to expose"
 	whyGUIState         = "interactive GUI state (session, filter library, command and search history, last visited match): a script has nothing to read or restore there"
 	whyGUIEdit          = "an editing gesture of the GUI (a position, a comment, a match's metadata or a list's order); a script imports, searches, lists and exports"
+	whySourceView       = "how the source of a paste drew a position: a display property the board reads and a paste writes; a terminal draws no board"
 	whyTwoPhase         = "two-phase native .db import (analyse -> preview -> commit) is the shape of the GUI dialog; the CLI and the daemon import in one step (import --type database, /v1/imports.db)"
 	whyIssuance         = "issuance is a person's act on a file they are producing (ADR-0007); the daemon operates on a library and signs, seals or opens nothing on anyone's behalf (ADR-0015)"
 	whySubsetExp        = "the daemon's exports.sqlite writes the whole tenant, optionally watermarked with the daemon's own signing identity (Options.Identity, --identity-dir); a subset export carrying its origin is the producer's desktop gesture (ADR-0007, ADR-0015)"
@@ -664,6 +665,8 @@ var databaseParity = map[string]parityEntry{
 	"StudyBacklog":                      {CLI: "study queue", Server: "/v1/study.backlog"},
 	"SetPositionStudied":                {CLI: "study mark", Server: "/v1/study.setStudied"},
 	"IsPositionStudied":                 {CLI: "study status", Server: "/v1/study.isStudied"},
+	"SourceMoverSide":                   {Server: "/v1/positions.sourceMoverSide", Why: whySourceView},
+	"SetSourceMoverSide":                {Server: "/v1/positions.setSourceMoverSide", Why: whySourceView},
 	"ImportStudyQueue":                  {CLI: "list", Server: "/v1/imports.studyQueue"},
 	"Tags":                              {CLI: "list", Server: "/v1/comments.tags"},
 	"ComputeRecurringErrors":            {CLI: "stats recurring", Server: "/v1/stats.recurringErrors"},

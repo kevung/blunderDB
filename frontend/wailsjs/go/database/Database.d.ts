@@ -905,6 +905,8 @@ export function SetRencontreTables(arg1:number,arg2:Array<domain.TableSetting>):
 
 export function SetSkipDuplicates(arg1:boolean):Promise<void>;
 
+export function SetSourceMoverSide(arg1:number,arg2:string):Promise<void>;
+
 export function SetupDatabase(arg1:string):Promise<void>;
 
 export function SimilarPositions(arg1:number,arg2:number):Promise<Array<storage.SimilarPosition>>;
@@ -914,6 +916,8 @@ export function SinceLastGesture(arg1:number,arg2:number):Promise<Array<service.
 export function SlotOfMatch(arg1:number):Promise<service.MatchSlot>;
 
 export function Slots(arg1:number):Promise<Array<service.SlotRow>>;
+
+export function SourceMoverSide(arg1:number):Promise<string>;
 
 export function StaleGammonNetIDs(arg1:number):Promise<Array<number>>;
 

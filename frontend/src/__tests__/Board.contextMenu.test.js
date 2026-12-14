@@ -76,7 +76,8 @@ import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { newPlay } from '../services/quizPlay.js';
 import { resetBoardPlay } from '../services/transcriptionPlay.js';
 import { applyStartingCheckers } from '../utils/boardInteractions.js';
-import { boardOrientationStore, moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+import { moverSideShownStore } from '../stores/onRollSideStore.js';
+import { boardOrientationStore, moverSideStore, moverSideChosenStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
 /** Mount the board and right-click its canvas. */
@@ -266,6 +267,7 @@ describe('Board context menu: the orientation, where Ctrl+Up / Ctrl+Down act', (
         statusBarModeStore.set('NORMAL');
         ankiDecksStore.set([]);
         moverSideStore.set('bottom');
+        moverSideChosenStore.set(false);
         sourceMoverSideStore.set(null);
         boardOrientationStore.set('right');
     });
@@ -298,8 +300,9 @@ describe('Board context menu: the orientation, where Ctrl+Up / Ctrl+Down act', (
         await rightClickBoard();
         expect(item('Player on roll at the top').disabled, 'the side shown, not the preference').toBe(true);
         item('Player on roll at the bottom').click();
-        expect(get(sourceMoverSideStore)).toBeNull();
-        expect(get(moverSideStore)).toBe('bottom');
+        expect(get(moverSideChosenStore), 'a choice for the session').toBe(true);
+        expect(get(moverSideShownStore)).toBe('bottom');
+        expect(get(sourceMoverSideStore)?.side, 'the source orientation is kept').toBe('top');
     });
 
     test.each([['EDIT'], ['EVAL']])('%s: no orientation item, the right button keeps editing', async (mode) => {

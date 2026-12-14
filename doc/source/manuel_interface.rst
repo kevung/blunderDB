@@ -684,11 +684,16 @@ peint le plateau, le texte autour et la bande d'analyse aux couleurs du thème
 affiché ; *fond clair* les peint tous dans celles de *référence*, quel que soit
 le thème.
 
-**Position collée** règle l'orientation d'un texte collé depuis XG : *comme
-dans la source*, par défaut, dessine le joueur au trait du côté où XG le
-dessinait ; *joueur au trait en bas* le met toujours en bas. Le réglage ne
-vaut que pour la position collée, tant qu'elle reste affichée ; *CTRL-HAUT* et
-*CTRL-BAS* l'emportent.
+**Position collée** règle le dessin d'une position collée depuis XG, qui
+retient le côté où XG dessinait le joueur au trait : *comme dans la source*,
+par défaut, le dessine de ce côté ; *joueur au trait en bas* le met toujours en
+bas. Seul l'affichage change, et le changer redessine aussitôt la position
+affichée, dans un sens comme dans l'autre. Une position sans orientation de
+source (collée avant cette version, importée, saisie) suit *CTRL-HAUT* /
+*CTRL-BAS*. Ces touches et le clic droit sur le board l'emportent sur le
+réglage pour toutes les positions, jusqu'au prochain changement du réglage :
+le dernier geste décide. L'orientation retenue ne part ni à l'export ni au
+transfert.
 
 Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son fond,
 et une couleur ne porte jamais seule une information : mieux et pire ont leurs

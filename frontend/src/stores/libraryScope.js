@@ -275,6 +275,7 @@ export const OUTSIDE = [
     'boardMarksStore',
     'boardOrientationStore',
     'moverSideStore',
+    'moverSideChosenStore',
     'sourceMoverSideStore',
     'moverSideShownStore',
     'boardMirroredStore',
