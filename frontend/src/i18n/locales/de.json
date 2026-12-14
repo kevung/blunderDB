@@ -161,6 +161,9 @@
         "imageExport": "Exportierte Bilder",
         "imageExport_screen": "Wie auf dem Bildschirm",
         "imageExport_light": "Heller Hintergrund",
+        "pasteOrientation": "Eingefügte Position",
+        "pasteOrientation_source": "Wie in der Quelle",
+        "pasteOrientation_mover_bottom": "Spieler am Zug unten",
         "theme_system": "Dem System folgen",
         "theme_light": "Referenz",
         "theme_cream": "Helles Creme",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Bild speichern (PNG)…",
             "neighbours": "Benachbarte Stellungen",
             "clearPosition": "Position löschen",
-            "startingPosition": "Startposition"
+            "startingPosition": "Startposition",
+            "moverTop": "Spieler am Zug oben",
+            "moverBottom": "Spieler am Zug unten",
+            "bearoffLeft": "Ablagefächer links",
+            "bearoffRight": "Ablagefächer rechts"
         },
         "scene": {
             "pip": "Pip: {n}",

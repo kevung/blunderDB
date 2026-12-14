@@ -65,6 +65,7 @@
     import { handleZoomKey } from './services/zoomKeys.js';
     import { initPageStep } from './services/pageStepSetting.js';
     import { initImageExport } from './services/imageExportSetting.js';
+    import { initPasteOrientation } from './services/pasteOrientationSetting.js';
     import { initArkIDDisplay } from './services/arkidSettings.js';
     import { initDuelBoardSettings } from './services/duelBoardSettings.js';
     import { initRolloutChoice } from './services/rolloutService.js';
@@ -435,6 +436,7 @@
         initPanelPosition();
         initPageStep();
         initImageExport();
+        initPasteOrientation();
         initArkIDDisplay();
         initDuelBoardSettings();
         initRolloutChoice();

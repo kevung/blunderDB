@@ -9,6 +9,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { confirmModalStore, resolveConfirm } from '../services/confirmService.js';
 import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.js';
 import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
+import { pasteOrientationStore } from '../services/pasteOrientationSetting.js';
 
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: () => () => {},
@@ -201,6 +202,18 @@ describe('a', () => {
             await fireEvent.click(input(doc, 'config-check-for-updates'));
             await flush();
             expect(spy('main.Config', 'SaveCheckForUpdates')).toHaveBeenCalledWith(true);
+        });
+
+        test('a pasted position: as in the source by default, "player on roll at the bottom" is saved', async () => {
+            const { doc } = await mount();
+            const select = /** @type {HTMLSelectElement} */ (must(doc.getElementById('config-paste-orientation')));
+            expect([...select.options].map((o) => o.value)).toEqual(['source', 'mover_bottom']);
+            expect(select.value).toBe('source');
+            await fireEvent.change(select, { target: { value: 'mover_bottom' } });
+            await flush();
+            expect(spy('main.Config', 'SavePasteOrientation')).toHaveBeenCalledWith('mover_bottom');
+            expect(get(pasteOrientationStore)).toBe('mover_bottom');
+            pasteOrientationStore.set('source');
         });
 
         test('Escape closes the modal', async () => {

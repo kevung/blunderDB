@@ -64,6 +64,8 @@ export function GetPanelPosition():Promise<string>;
 
 export function GetPanelWidth():Promise<number>;
 
+export function GetPasteOrientation():Promise<string>;
+
 export function GetRolloutChoice():Promise<main.RolloutChoice>;
 
 export function GetStatsFilter():Promise<main.StatsFilterPersisted>;
@@ -145,6 +147,8 @@ export function SavePageStep(arg1:string):Promise<void>;
 export function SavePanelPosition(arg1:string):Promise<void>;
 
 export function SavePanelWidth(arg1:number):Promise<void>;
+
+export function SavePasteOrientation(arg1:string):Promise<void>;
 
 export function SaveRolloutChoice(arg1:main.RolloutChoice):Promise<void>;
 

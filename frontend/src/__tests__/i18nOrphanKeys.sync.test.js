@@ -80,6 +80,7 @@ const DYNAMIC_PREFIXES = [
     'tournamentReview.clock_', // the pace cells, by key
     'config.theme_',
     'config.imageExport_',
+    'config.pasteOrientation_',
     'config.thresholdPreset_',
     'explain.',
     'stats.gameType_',

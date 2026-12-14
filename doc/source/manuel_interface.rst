@@ -137,7 +137,10 @@ Anki, défi) et *Gérer* (enregistrer, corbeille). Le menu est construit à
 partir d'un catalogue d'actions partagé avec les listes de matchs, de
 tournois et de collections, et il n'offre que les actions qui s'appliquent à
 la position affichée : voir :ref:`menu_contextuel_actions` pour le détail des
-sous-menus et la navigation au clavier.
+sous-menus et la navigation au clavier. Sur une position de la bibliothèque, il
+se termine par l'orientation du plateau : *Joueur au trait en haut* ou *en bas*
+(*CTRL-HAUT* / *CTRL-BAS*), *Plateaux de sortie à gauche* ou *à droite*
+(*CTRL-GAUCHE* / *CTRL-DROITE*) ; le choix en vigueur est grisé.
 Pendant un coup joué au plateau (quiz, Transcription), un clic droit sur le
 damier reprend tout le coup sans toucher la position ; le menu ne s'y ouvre
 qu'avant le premier pas. En édition
@@ -680,6 +683,12 @@ seule palette, que règle **Images exportées** : *comme à l'écran*, par défa
 peint le plateau, le texte autour et la bande d'analyse aux couleurs du thème
 affiché ; *fond clair* les peint tous dans celles de *référence*, quel que soit
 le thème.
+
+**Position collée** règle l'orientation d'un texte collé depuis XG : *comme
+dans la source*, par défaut, dessine le joueur au trait du côté où XG le
+dessinait ; *joueur au trait en bas* le met toujours en bas. Le réglage ne
+vaut que pour la position collée, tant qu'elle reste affichée ; *CTRL-HAUT* et
+*CTRL-BAS* l'emportent.
 
 Dans chaque thème, le texte tient un contraste d'au moins 4,5:1 sur son fond,
 et une couleur ne porte jamais seule une information : mieux et pire ont leurs

@@ -17,9 +17,10 @@ export const boardOrientationStore = writable('right');
 export const moverSideStore = writable('bottom');
 
 /**
- * The orientation of the software a position was pasted from — XG draws O at the top — for that
- * position only (`positionId` in the library at `path`); moverSideShownStore drops it as soon as
- * the board shows another position or library.
- * @type {import('svelte/store').Writable<{ positionId: number, path: string, side: 'bottom' | 'top' } | null>}
+ * The orientation of the software a position was pasted from, for that position only
+ * (`positionId` in the library at `path`). The board loads the saved position asynchronously:
+ * until it shows it (`shown` false) the previous position keeps the preference, and once shown,
+ * moverSideShownStore drops the source as soon as the board shows another position or library.
+ * @type {import('svelte/store').Writable<{ positionId: number, path: string, side: 'bottom' | 'top', shown?: boolean } | null>}
  */
 export const sourceMoverSideStore = writable(null);

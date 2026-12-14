@@ -161,6 +161,9 @@
         "imageExport": "Экспортируемые изображения",
         "imageExport_screen": "Как на экране",
         "imageExport_light": "Светлый фон",
+        "pasteOrientation": "Вставленная позиция",
+        "pasteOrientation_source": "Как в источнике",
+        "pasteOrientation_mover_bottom": "Игрок на ходу внизу",
         "theme_system": "Как в системе",
         "theme_light": "Эталонная",
         "theme_cream": "Светлый крем",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Сохранить изображение (PNG)…",
             "neighbours": "Соседние позиции",
             "clearPosition": "Очистить позицию",
-            "startingPosition": "Начальная позиция"
+            "startingPosition": "Начальная позиция",
+            "moverTop": "Игрок на ходу вверху",
+            "moverBottom": "Игрок на ходу внизу",
+            "bearoffLeft": "Лотки выброса слева",
+            "bearoffRight": "Лотки выброса справа"
         },
         "scene": {
             "pip": "пип: {n}",

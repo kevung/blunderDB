@@ -76,6 +76,8 @@ import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { newPlay } from '../services/quizPlay.js';
 import { resetBoardPlay } from '../services/transcriptionPlay.js';
 import { applyStartingCheckers } from '../utils/boardInteractions.js';
+import { boardOrientationStore, moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 
 /** Mount the board and right-click its canvas. */
 async function rightClickBoard() {
@@ -253,5 +255,57 @@ describe('Board context menu', () => {
         expect(get(positionStore).id).toBe(42);
         expect(screen.queryByRole('menuitem', { name: 'Clear the position' })).toBeNull();
         quizPlayStore.set(null);
+    });
+});
+
+describe('Board context menu: the orientation, where Ctrl+Up / Ctrl+Down act', () => {
+    beforeEach(() => {
+        const pos = emptyPosition();
+        pos.id = 42;
+        positionStore.set(pos);
+        statusBarModeStore.set('NORMAL');
+        ankiDecksStore.set([]);
+        moverSideStore.set('bottom');
+        sourceMoverSideStore.set(null);
+        boardOrientationStore.set('right');
+    });
+
+    afterEach(() => {
+        cleanup();
+        statusBarModeStore.set('NORMAL');
+        moverSideStore.set('bottom');
+        boardOrientationStore.set('right');
+    });
+
+    /** @param {string} name */
+    const item = (name) => /** @type {HTMLButtonElement} */ (screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }));
+
+    test('the library: the current sides are disabled, the others set the session preference', async () => {
+        await rightClickBoard();
+        expect(item('Player on roll at the bottom').disabled).toBe(true);
+        expect(item('Bear-off trays on the right').disabled).toBe(true);
+        item('Player on roll at the top').click();
+        expect(get(moverSideStore)).toBe('top');
+
+        cleanup();
+        await rightClickBoard();
+        item('Bear-off trays on the left').click();
+        expect(get(boardOrientationStore)).toBe('left');
+    });
+
+    test('a pasted position shown as its source drew it: the menu wins over the source', async () => {
+        sourceMoverSideStore.set({ positionId: 42, path: get(databasePathStore), side: 'top' });
+        await rightClickBoard();
+        expect(item('Player on roll at the top').disabled, 'the side shown, not the preference').toBe(true);
+        item('Player on roll at the bottom').click();
+        expect(get(sourceMoverSideStore)).toBeNull();
+        expect(get(moverSideStore)).toBe('bottom');
+    });
+
+    test.each([['EDIT'], ['EVAL']])('%s: no orientation item, the right button keeps editing', async (mode) => {
+        statusBarModeStore.set(mode);
+        await rightClickBoard();
+        expect(screen.queryByRole('menuitem', { name: /^Player on roll/ })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: /^Bear-off trays/ })).toBeNull();
     });
 });

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:52+0100\n"
+"POT-Creation-Date: 2026-12-14 10:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -502,8 +502,12 @@ msgid "CTRL-BAS"
 msgstr "CTRL-ВНИЗ"
 
 #: ../../source/raccourcis.rst:1
-msgid "Joueur au trait en bas du board (par défaut)."
-msgstr "Игрок, чей ход, внизу доски (по умолчанию)."
+msgid ""
+"Joueur au trait en bas du board (par défaut). Le menu du clic droit sur "
+"le board offre ces quatre choix d'orientation."
+msgstr ""
+"Игрок на ходу внизу доски (по умолчанию). Меню правого щелчка по доске "
+"предлагает эти четыре варианта ориентации."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-+ / CTRL-="
@@ -3168,3 +3172,6 @@ msgstr "Закрыть справку."
 
 #~ msgid "Exporter la base de données."
 #~ msgstr "Экспортировать базу данных."
+
+#~ msgid "Joueur au trait en bas du board (par défaut)."
+#~ msgstr "Игрок, чей ход, внизу доски (по умолчанию)."

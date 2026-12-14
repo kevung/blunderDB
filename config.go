@@ -285,6 +285,9 @@ type Config struct {
 	// ImageExport is the palette of an exported board image: "screen" (the
 	// theme shown, the default) or "light" (the light theme whatever is shown).
 	ImageExport string `json:"image_export,omitempty"`
+	// PasteOrientation is where a position pasted from XG draws its player
+	// on roll: "source" (as XG drew it, the default) or "mover_bottom".
+	PasteOrientation string `json:"paste_orientation,omitempty"`
 
 	// Watched folder: files appearing in it are imported while blunderDB
 	// runs. Off by default. An interval of 0 means watch.DefaultInterval;
@@ -608,7 +611,7 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.AssistantModel, c.AssistantRemoteAck = config.AssistantModel, config.AssistantRemoteAck
 	c.AssistantWrite = config.AssistantWrite
 	c.SyncServer, c.SyncAuto = config.SyncServer, config.SyncAuto
-	c.Theme, c.ImageExport = config.Theme, config.ImageExport
+	c.Theme, c.ImageExport, c.PasteOrientation = config.Theme, config.ImageExport, config.PasteOrientation
 	c.ConfigVersion = config.ConfigVersion
 
 	if migrating {
@@ -1181,6 +1184,32 @@ func (c *Config) SaveImageExport(mode string) error {
 	c.ImageExport = ImageExportScreen
 	if mode == ImageExportLight {
 		c.ImageExport = ImageExportLight
+	}
+	return c.SaveConfig(c)
+}
+
+// Orientations of a position pasted from XG; anything else reads as
+// PasteOrientationSource.
+const (
+	PasteOrientationSource      = "source"
+	PasteOrientationMoverBottom = "mover_bottom"
+)
+
+// GetPasteOrientation returns where a position pasted from XG draws its
+// player on roll.
+func (c *Config) GetPasteOrientation() string {
+	if c.PasteOrientation == PasteOrientationMoverBottom {
+		return PasteOrientationMoverBottom
+	}
+	return PasteOrientationSource
+}
+
+// SavePasteOrientation persists the orientation of pasted positions, coerced
+// to a known value.
+func (c *Config) SavePasteOrientation(mode string) error {
+	c.PasteOrientation = PasteOrientationSource
+	if mode == PasteOrientationMoverBottom {
+		c.PasteOrientation = PasteOrientationMoverBottom
 	}
 	return c.SaveConfig(c)
 }

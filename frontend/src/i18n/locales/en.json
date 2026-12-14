@@ -161,6 +161,9 @@
         "imageExport": "Exported images",
         "imageExport_screen": "As on screen",
         "imageExport_light": "Light background",
+        "pasteOrientation": "Pasted position",
+        "pasteOrientation_source": "As in the source",
+        "pasteOrientation_mover_bottom": "Player on roll at the bottom",
         "theme_system": "Follow the system",
         "theme_light": "Reference",
         "theme_cream": "Light cream",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Save the image (PNG)…",
             "neighbours": "Neighbouring positions",
             "clearPosition": "Clear the position",
-            "startingPosition": "Starting position"
+            "startingPosition": "Starting position",
+            "moverTop": "Player on roll at the top",
+            "moverBottom": "Player on roll at the bottom",
+            "bearoffLeft": "Bear-off trays on the left",
+            "bearoffRight": "Bear-off trays on the right"
         },
         "scene": {
             "pip": "pip: {n}",

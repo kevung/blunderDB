@@ -764,3 +764,30 @@ func TestThemeAndImageExportSurviveReload(t *testing.T) {
 		t.Errorf("GetImageExport() after an unknown value = %q, want %q", got, ImageExportScreen)
 	}
 }
+
+// TestPasteOrientationSurvivesReload: LoadConfig copies it field by field, and
+// an unknown value reads as the source's orientation, the default.
+func TestPasteOrientationSurvivesReload(t *testing.T) {
+	isolateXDGConfig(t)
+
+	c := NewConfig()
+	if got := c.GetPasteOrientation(); got != PasteOrientationSource {
+		t.Errorf("GetPasteOrientation() by default = %q, want %q", got, PasteOrientationSource)
+	}
+	if err := c.SavePasteOrientation(PasteOrientationMoverBottom); err != nil {
+		t.Fatalf("SavePasteOrientation: %v", err)
+	}
+	loaded := &Config{}
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if got := loaded.GetPasteOrientation(); got != PasteOrientationMoverBottom {
+		t.Errorf("GetPasteOrientation() after reload = %q, want %q", got, PasteOrientationMoverBottom)
+	}
+	if err := loaded.SavePasteOrientation("sideways"); err != nil {
+		t.Fatalf("SavePasteOrientation: %v", err)
+	}
+	if got := loaded.GetPasteOrientation(); got != PasteOrientationSource {
+		t.Errorf("GetPasteOrientation() after an unknown value = %q, want %q", got, PasteOrientationSource)
+	}
+}

@@ -249,6 +249,19 @@
         moverSideStore.set(side);
     }
 
+    /** @returns {MenuItem[]} */
+    function orientationItems() {
+        if (!moverSideApplies({ mode, matchContext: get(matchContextStore) })) return [];
+        const mover = get(moverSideShownStore);
+        const trays = get(boardOrientationStore);
+        return [
+            { label: $t('board.menu.moverTop'), shortcut: 'Ctrl+↑', disabled: mover === 'top', onClick: () => setMoverSide('top'), separatorBefore: true },
+            { label: $t('board.menu.moverBottom'), shortcut: 'Ctrl+↓', disabled: mover === 'bottom', onClick: () => setMoverSide('bottom') },
+            { label: $t('board.menu.bearoffLeft'), shortcut: 'Ctrl+←', disabled: trays === 'left', onClick: () => setBoardOrientation('left') },
+            { label: $t('board.menu.bearoffRight'), shortcut: 'Ctrl+→', disabled: trays === 'right', onClick: () => setBoardOrientation('right') }
+        ];
+    }
+
     /** @type {(() => void)[]} */
     let unregisterKeys = [];
 
@@ -384,10 +397,11 @@
             });
         }
         // The evaluations read the position as displayed (possibly mirrored), not the stored record.
+        // The orientation comes last, where Ctrl+Up / Ctrl+Down act; the current side is disabled.
         const build = () => {
             const actions = menuFor('position', positionContext({ displayPosition: getDisplayPosition }), $t);
             if (items.length > 0 && actions.length > 0) actions[0] = { ...actions[0], separatorBefore: true };
-            return [...items, ...actions];
+            return [...items, ...actions, ...orientationItems()];
         };
         boardMenu = { x, y, items: build() };
 

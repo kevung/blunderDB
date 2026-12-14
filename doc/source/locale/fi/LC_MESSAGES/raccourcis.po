@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:52+0100\n"
+"POT-Creation-Date: 2026-12-14 10:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -501,8 +501,12 @@ msgid "CTRL-BAS"
 msgstr "CTRL-ALAS"
 
 #: ../../source/raccourcis.rst:1
-msgid "Joueur au trait en bas du board (par défaut)."
-msgstr "Vuorossa oleva pelaaja laudan alareunassa (oletus)."
+msgid ""
+"Joueur au trait en bas du board (par défaut). Le menu du clic droit sur "
+"le board offre ces quatre choix d'orientation."
+msgstr ""
+"Vuorossa oleva pelaaja laudan alareunassa (oletus). Laudan oikean "
+"napsautuksen valikko tarjoaa nämä neljä suuntavalintaa."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-+ / CTRL-="
@@ -3180,3 +3184,6 @@ msgstr "Sulje ohje."
 
 #~ msgid "Exporter la base de données."
 #~ msgstr "Vie tietokanta."
+
+#~ msgid "Joueur au trait en bas du board (par défaut)."
+#~ msgstr "Vuorossa oleva pelaaja laudan alareunassa (oletus)."

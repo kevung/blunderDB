@@ -161,6 +161,9 @@
         "imageExport": "Immagini esportate",
         "imageExport_screen": "Come sullo schermo",
         "imageExport_light": "Sfondo chiaro",
+        "pasteOrientation": "Posizione incollata",
+        "pasteOrientation_source": "Come nella fonte",
+        "pasteOrientation_mover_bottom": "Giocatore di turno in basso",
         "theme_system": "Seguire il sistema",
         "theme_light": "Riferimento",
         "theme_cream": "Crema chiaro",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Salvare l'immagine (PNG)…",
             "neighbours": "Posizioni vicine",
             "clearPosition": "Cancella la posizione",
-            "startingPosition": "Posizione iniziale"
+            "startingPosition": "Posizione iniziale",
+            "moverTop": "Giocatore di turno in alto",
+            "moverBottom": "Giocatore di turno in basso",
+            "bearoffLeft": "Vassoi di uscita a sinistra",
+            "bearoffRight": "Vassoi di uscita a destra"
         },
         "scene": {
             "pip": "pip: {n}",

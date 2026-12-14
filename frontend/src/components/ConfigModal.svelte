@@ -73,6 +73,7 @@
     import { THEME_NAMES } from '../utils/themes.js';
     import { IMAGE_EXPORT_MODES } from '../utils/exportPalette.js';
     import { imageExportStore, setImageExport } from '../services/imageExportSetting.js';
+    import { pasteOrientationStore, setPasteOrientation, PASTE_ORIENTATIONS } from '../services/pasteOrientationSetting.js';
     import { saveWatchSetting, refreshWatchStatus } from '../services/watchService.js';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import { onDestroy } from 'svelte';
@@ -716,6 +717,14 @@
                     <select id="config-image-export" class="setting-select" value={$imageExportStore} onchange={(e) => setImageExport(e.currentTarget.value)}>
                         {#each IMAGE_EXPORT_MODES as mode (mode)}
                             <option value={mode}>{$t(`config.imageExport_${mode}`)}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-paste-orientation">{$t('config.pasteOrientation')}</label>
+                    <select id="config-paste-orientation" class="setting-select" value={$pasteOrientationStore} onchange={(e) => setPasteOrientation(e.currentTarget.value)}>
+                        {#each PASTE_ORIENTATIONS as mode (mode)}
+                            <option value={mode}>{$t(`config.pasteOrientation_${mode}`)}</option>
                         {/each}
                     </select>
                 </div>
