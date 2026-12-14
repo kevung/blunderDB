@@ -3706,6 +3706,7 @@
         "line_analysis_columns": "Colonnes d'analyse",
         "line_analysis_legacy": "Analyses à l'ancien format",
         "line_analysis_xg_cube_sides": "Chances de videau XG inversées",
+        "line_analysis_xg_checker_sides": "Chances des coups XG inversées",
         "line_trash": "Corbeille",
         "line_vacuum": "Espace récupérable",
         "hint_analysis_missing": "Positions sans aucune analyse ; les positions non évaluables (danses, hors table de match) y restent",
@@ -3714,6 +3715,7 @@
         "hint_analysis_columns": "Recalcule les colonnes d'analyse depuis les analyses stockées",
         "hint_analysis_legacy": "Réécrit au format binaire les analyses stockées au format JSON",
         "hint_analysis_xg_cube_sides": "Analyses de videau collées depuis XG avec O au trait dont les chances sont du mauvais côté ; l'action les rétablit",
+        "hint_analysis_xg_checker_sides": "Analyses de coups collées depuis XG avec le joueur du haut au trait dont les chances sont du mauvais côté ; l'action les rétablit",
         "hint_trash": "Entrées de la corbeille",
         "hint_vacuum": "Pages libres du fichier, rendues par le compactage"
     },

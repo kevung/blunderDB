@@ -4720,6 +4720,7 @@ Operations:
   analysis.columns
   analysis.legacy
   analysis.xg_cube_sides
+  analysis.xg_checker_sides
   trash
   vacuum
 
@@ -4755,6 +4756,7 @@ Operations:
   analysis.columns
   analysis.legacy
   analysis.xg_cube_sides
+  analysis.xg_checker_sides
   trash
   vacuum
 
@@ -4790,6 +4792,7 @@ Operations:
   analysis.columns
   analysis.legacy
   analysis.xg_cube_sides
+  analysis.xg_checker_sides
   trash
   vacuum
 
@@ -4825,6 +4828,7 @@ Operations:
   analysis.columns
   analysis.legacy
   analysis.xg_cube_sides
+  analysis.xg_checker_sides
   trash
   vacuum
 
@@ -5229,7 +5233,7 @@ Nothing runs it automatically.
 
 Options:
   -apply
-    	With --xg-cube-sides: swap the listed chances back, in one transaction
+    	With --xg-cube-sides or --xg-checker-sides: swap the listed chances back, in one transaction
   -db string
     	Path to the database file (required)
   -duplicates
@@ -5238,6 +5242,8 @@ Options:
     	Output format: text or json (default "text")
   -stats
     	Also recompute the per-match statistics (PR, decisions, blunders, luck of each seat) from scratch
+  -xg-checker-sides
+    	Only list the XG checker analyses pasted with the top player on roll whose candidates' winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)
   -xg-cube-sides
     	Only list the XG cube analyses pasted with O on roll whose winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)
 
@@ -5248,6 +5254,8 @@ Examples:
   blunderdb repair --db database.db --duplicates
   blunderdb repair --db database.db --xg-cube-sides
   blunderdb repair --db database.db --xg-cube-sides --apply
+  blunderdb repair --db database.db --xg-checker-sides
+  blunderdb repair --db database.db --xg-checker-sides --apply
 ```
 
 ### `blunderdb rollout`

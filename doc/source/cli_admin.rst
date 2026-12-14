@@ -411,6 +411,7 @@ ni en lisant l'état.
    "``analysis.columns``", "—", "Recalcule les colonnes tirées des analyses."
    "``analysis.legacy``", "—", "Réécrit les analyses au format compact (``reencode``)."
    "``analysis.xg_cube_sides``", "Analyses de videau XG collées aux chances inversées, à la demande.", "Les rétablit (``repair --xg-cube-sides --apply``)."
+   "``analysis.xg_checker_sides``", "Analyses de coups XG collées aux chances inversées, à la demande.", "Les rétablit (``repair --xg-checker-sides --apply``)."
    "``trash``", "Entrées de la corbeille.", "La commande ``trash``."
    "``vacuum``", "Octets libres du fichier (SQLite).", "La commande ``vacuum``."
 
@@ -583,8 +584,11 @@ statistiques, comme tout coup que l'analyse ne classe pas.
 * ``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de
   videau collées depuis XG dont les chances sont du mauvais côté (voir
   ci-dessous). Rien n'est écrit sans ``--apply``.
-* ``--apply`` — Avec ``--xg-cube-sides`` : rétablit ces chances, en une seule
-  transaction.
+* ``--xg-checker-sides`` — Ne lance aucune des passes : liste les analyses de
+  coups collées depuis XG dont les chances sont du mauvais côté (voir
+  ci-dessous). Rien n'est écrit sans ``--apply``.
+* ``--apply`` — Avec ``--xg-cube-sides`` ou ``--xg-checker-sides`` : rétablit
+  ces chances, en une seule transaction.
 
 Les statistiques par match sont, pour chaque joueur de chaque match, ses
 décisions, son erreur cumulée, son PR, ses blunders, sa chance et la provenance
@@ -632,6 +636,32 @@ Une analyse rétablie se lit juste : une seconde passe n'a plus rien à
 échanger. ``--format json`` rend ``candidates``, ``ambiguous`` et
 ``fromMatch`` (chacun une liste de ``positionId`` et ``reason``), ``healthy``
 (analyses collées déjà justes), ``swapped`` (lignes réécrites) et ``applied``.
+
+**Chances des coups XG du mauvais côté.** XG écrit chaque coup candidat du
+point de vue du joueur au trait. Jusqu'à la version 0.66.1, le collage d'un
+texte XG où le joueur du haut de l'écran avait le trait (champ 3 de l'XGID à
+-1) rangeait, pour chaque coup, les chances de gain, de gammon et de
+backgammon du joueur au trait sous l'adversaire et inversement ; les équités,
+elles, étaient justes. ``repair --xg-checker-sides`` retrouve ces analyses :
+une version d'XG (« eXtreme Gammon Version », qu'un import de match n'écrit
+pas), des coups d'XG avec leurs chances, et le joueur du haut au trait selon
+l'XGID collé. Un collage où le joueur du bas avait le trait, les coups de
+gammonNet ou d'un autre moteur n'entrent pas. Les coups d'XG d'une même
+source sont jugés ensemble, contre leurs équités, par deux témoins qui doivent
+s'accorder : le niveau — chaque coup dont le signe est net place l'équité que
+donnent ses chances, gammons et backgammons compris, du même côté de zéro que
+son équité, ou du côté opposé — et le classement — d'une paire de coups, le
+meilleur en équité a les meilleures chances, ou les pires. L'équité d'un coup
+tient compte du videau : un adversaire qui le possède peut la rendre négative
+avec des chances favorables, et le niveau seul inverserait alors une analyse
+juste ; le classement des candidats, lui, ne dépend pas du videau. Une
+analyse est retenue quand les deux témoins la disent inversée. Un coup seul,
+des témoins qui divergent, ou deux sources d'XG qui ne s'accordent pas :
+la position est listée à part et laissée telle quelle, de même qu'une
+position qu'un coup d'un match importé atteint. Inverser les chances inverse
+chaque témoin : une analyse rétablie se lit juste et une seconde passe n'a
+plus rien à échanger. ``--format json`` rend les mêmes champs que
+``--xg-cube-sides``.
 
 Utile après une correction de la façon dont une analyse importée est lue. Le
 cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de double » de

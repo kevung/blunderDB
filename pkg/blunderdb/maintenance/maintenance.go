@@ -33,6 +33,11 @@ const (
 	// whose chances sit on the wrong side, and puts them back
 	// (storage.RepairXGCubeSides). Counting reads every analysis.
 	AnalysisXGCubeSides Kind = "analysis.xg_cube_sides"
+	// AnalysisXGCheckerSides counts the XG checker analyses pasted with the
+	// top player on roll whose candidates' chances sit on the wrong side, and
+	// puts them back (storage.RepairXGCheckerSides). Counting reads every
+	// analysis.
+	AnalysisXGCheckerSides Kind = "analysis.xg_checker_sides"
 	// Trash counts the entries of the trash. Emptying it is the trash's own
 	// gesture.
 	Trash Kind = "trash"
@@ -165,6 +170,22 @@ var specs = []spec{
 		run: func(ctx context.Context, st storage.Storage, scope string, o Opts) (int, error) {
 			defer begin(o)()
 			rep, err := storage.RepairXGCubeSides(ctx, st, scope, true)
+			return rep.Swapped, err
+		},
+	},
+	{
+		kind: AnalysisXGCheckerSides, tier: TierScan, unit: "positions",
+		ids: func(ctx context.Context, st storage.Storage, scope string) ([]int64, error) {
+			rep, err := storage.RepairXGCheckerSides(ctx, st, scope, false)
+			ids := make([]int64, 0, len(rep.Candidates))
+			for _, c := range rep.Candidates {
+				ids = append(ids, c.PositionID)
+			}
+			return ids, err
+		},
+		run: func(ctx context.Context, st storage.Storage, scope string, o Opts) (int, error) {
+			defer begin(o)()
+			rep, err := storage.RepairXGCheckerSides(ctx, st, scope, true)
 			return rep.Swapped, err
 		},
 	},

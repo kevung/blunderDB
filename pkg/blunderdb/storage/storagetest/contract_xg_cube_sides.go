@@ -72,7 +72,7 @@ func testRepairXGCubeSides(t *testing.T, s storage.Storage) {
 		}
 	}
 
-	ids := func(cs []storage.XGCubeSideCase) []int64 {
+	ids := func(cs []storage.XGSideCase) []int64 {
 		out := []int64{}
 		for _, c := range cs {
 			out = append(out, c.PositionID)

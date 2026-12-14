@@ -13,9 +13,9 @@ import (
 // match import writes "XG" instead, so the prefix tells a paste from an import.
 const XGPasteVersionPrefix = "eXtreme Gammon Version"
 
-// XGCubeSideCase is one position the XG cube-side repair looked at closely:
-// why it would be swapped, why it is left alone.
-type XGCubeSideCase struct {
+// XGSideCase is one position an XG side repair (cube or checker moves)
+// looked at closely: why it would be swapped, why it is left alone.
+type XGSideCase struct {
 	PositionID int64  `json:"positionId"`
 	Reason     string `json:"reason"`
 }
@@ -29,12 +29,12 @@ type XGCubeSideCase struct {
 // have rewritten, the analysis on its own convention. Healthy counts the
 // positions that carry the paste's signature and already read right.
 type XGCubeSidesReport struct {
-	Applied    bool             `json:"applied"`
-	Candidates []XGCubeSideCase `json:"candidates"`
-	Ambiguous  []XGCubeSideCase `json:"ambiguous"`
-	FromMatch  []XGCubeSideCase `json:"fromMatch"`
-	Healthy    int              `json:"healthy"`
-	Swapped    int              `json:"swapped"`
+	Applied    bool         `json:"applied"`
+	Candidates []XGSideCase `json:"candidates"`
+	Ambiguous  []XGSideCase `json:"ambiguous"`
+	FromMatch  []XGSideCase `json:"fromMatch"`
+	Healthy    int          `json:"healthy"`
+	Swapped    int          `json:"swapped"`
 }
 
 // cubeSide is how one cube entry's chances sit against its own cubeless
@@ -155,7 +155,7 @@ func hasXGPasteSignature(a *domain.PositionAnalysis) bool {
 // A position a match's move reaches is reported, never touched: the match
 // import may have written or merged that analysis on its own reading.
 func RepairXGCubeSides(ctx context.Context, st Storage, scope string, apply bool) (XGCubeSidesReport, error) {
-	rep := XGCubeSidesReport{Applied: apply, Candidates: []XGCubeSideCase{}, Ambiguous: []XGCubeSideCase{}, FromMatch: []XGCubeSideCase{}}
+	rep := XGCubeSidesReport{Applied: apply, Candidates: []XGSideCase{}, Ambiguous: []XGSideCase{}, FromMatch: []XGSideCase{}}
 
 	var signed []int64
 	for rec, err := range st.Analyses().WithEngine(ctx, scope, "") {
@@ -197,7 +197,7 @@ func RepairXGCubeSides(ctx context.Context, st Storage, scope string, apply bool
 			side, why := judgeXGCubeSides(a)
 			if len(moves[id]) > 0 {
 				if side != cubeSideRight {
-					rep.FromMatch = append(rep.FromMatch, XGCubeSideCase{id, "reached by a match's move; " + orSound(why)})
+					rep.FromMatch = append(rep.FromMatch, XGSideCase{id, "reached by a match's move; " + orSound(why)})
 				}
 				continue
 			}
@@ -205,9 +205,9 @@ func RepairXGCubeSides(ctx context.Context, st Storage, scope string, apply bool
 			case cubeSideRight:
 				rep.Healthy++
 			case cubeSideUnclear:
-				rep.Ambiguous = append(rep.Ambiguous, XGCubeSideCase{id, why})
+				rep.Ambiguous = append(rep.Ambiguous, XGSideCase{id, why})
 			case cubeSideSwapped:
-				rep.Candidates = append(rep.Candidates, XGCubeSideCase{id, why})
+				rep.Candidates = append(rep.Candidates, XGSideCase{id, why})
 				candidates = append(candidates, id)
 			}
 		}

@@ -95,10 +95,16 @@ func (s *Server) analysisRoutes() []route {
 		{http.MethodPost, "/v1/analyses.repairXGCubeSides", rpc(func(ctx context.Context, scope string, req repairXGCubeSidesReq) (storage.XGCubeSidesReport, error) {
 			return storage.RepairXGCubeSides(ctx, s.opts.Storage, scope, req.Apply)
 		})},
+		// XG checker chances pasted on the wrong side, as above
+		// (storage.RepairXGCheckerSides).
+		{http.MethodPost, "/v1/analyses.repairXGCheckerSides", rpc(func(ctx context.Context, scope string, req repairXGCubeSidesReq) (storage.XGCheckerSidesReport, error) {
+			return storage.RepairXGCheckerSides(ctx, s.opts.Storage, scope, req.Apply)
+		})},
 	}
 }
 
-// repairXGCubeSidesReq asks for the swaps to be written; absent, a dry run.
+// repairXGCubeSidesReq asks for the swaps of an XG side repair (cube or
+// checker) to be written; absent, a dry run.
 type repairXGCubeSidesReq struct {
 	Apply bool `json:"apply"`
 }

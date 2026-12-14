@@ -621,6 +621,7 @@ var databaseParity = map[string]parityEntry{
 	"RepairGamePhases":                  {CLI: "repair", Server: "/v1/positions.reclassifyPhases"},
 	"RepairCrawfordSentinel":            {CLI: "repair", Server: "/v1/positions.repairCrawford"},
 	"RepairXGCubeSides":                 {CLI: "repair --xg-cube-sides", Server: "/v1/analyses.repairXGCubeSides"},
+	"RepairXGCheckerSides":              {CLI: "repair --xg-checker-sides", Server: "/v1/analyses.repairXGCheckerSides"},
 	"RebuildMatchStats":                 {CLI: "repair", Server: "/v1/stats.rebuildMatchStats"},
 	"FindDuplicateMatches":              {CLI: "repair --duplicates", Server: "/v1/matches.duplicates"},
 	"ListAliases":                       {CLI: "players alias list", Server: "/v1/players.alias.list"},

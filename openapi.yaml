@@ -506,6 +506,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/repairResp"
+  /v1/analyses.repairXGCheckerSides:
+    post:
+      operationId: analyses.repairXGCheckerSides
+      tags: [analyses]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/repairXGCubeSidesReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/storage_XGCheckerSidesReport"
   /v1/analyses.repairXGCubeSides:
     post:
       operationId: analyses.repairXGCubeSides
@@ -11865,6 +11882,9 @@ components:
     storage_WindowStats:
       type: object
       description: "Opaque: see the Go type storage.WindowStats (defined outside internal/server, not expanded here)."
+    storage_XGCheckerSidesReport:
+      type: object
+      description: "Opaque: see the Go type storage.XGCheckerSidesReport (defined outside internal/server, not expanded here)."
     storage_XGCubeSidesReport:
       type: object
       description: "Opaque: see the Go type storage.XGCubeSidesReport (defined outside internal/server, not expanded here)."
