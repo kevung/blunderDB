@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.67.0" date="2026-12-14">
+      <description>
+        <ul>
+          <li>ArkID numbers each side from its own exit: f is the 6-point of the player on roll, F the opponent's; ArkIDs written by earlier versions read back differently</li>
+          <li>A position pasted from XG remembers XG's orientation; a Pasted position setting switches between the source's orientation and the player on roll at the bottom</li>
+          <li>Right-click on the board to put the player on roll at the top or bottom and the bear-off trays left or right</li>
+          <li>repair --xg-checker-sides restores the chances of move analyses pasted from XG with the top player on roll</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.66.1" date="2026-12-14">
       <description>
         <p>Security update of the HTTP server dependencies (Go 1.27.5, x/net 0.64.0) and a regenerated OpenAPI specification.</p>

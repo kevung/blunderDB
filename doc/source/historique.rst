@@ -41,6 +41,25 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   analyse : ``blunderdb match repair --list`` trouve les matchs qui diffèrent de
   leur fichier source, et ``match repair --id`` ou le bouton ⟲ de la fiche les
   réécrit depuis ce fichier.
+- **Réparer les chances des coups collés depuis XG** (0.67.0). Jusqu'à 0.66.1,
+  un texte XG où le joueur du haut avait le trait rangeait les chances de
+  chaque coup du mauvais côté : ``blunderdb repair --xg-checker-sides``, ou la
+  ligne *Chances des coups XG inversées* de l'onglet *Maintenance*, les
+  rétablit.
+- **Recopier les ArkID notés avant 0.67.0**. Un ArkID écrit par une version
+  antérieure numérote l'adversaire depuis la sortie du joueur au trait et se
+  relit comme une autre position ; le recopier depuis la position dans
+  blunderDB. Les codes des feuilles imprimées ne sont pas concernés.
+
+0.67.0 (2026-12-14)
+-------------------
+
+- **L'ArkID numérote chaque camp depuis sa propre sortie** : ``f`` est le point 6 du joueur au trait, ``F`` le point 6 de l'adversaire, et la position de départ s'écrit ``(ymhfYMHF)m3hf3M3HF3``, les mêmes lettres dans les deux casses. Un ArkID écrit par une version antérieure se relit comme une autre position.
+- **Une position collée depuis XG se souvient de son orientation** : en y revenant, elle est dessinée comme dans XG, le joueur au trait en haut ou en bas selon l'écran d'XG. Le réglage *Position collée* de la configuration choisit entre *comme dans la source* et *joueur au trait en bas*, et le changer redessine aussitôt la position.
+- **L'orientation du board au clic droit** : sur une position de la bibliothèque, le menu du board propose joueur au trait en haut ou en bas et plateaux de sortie à gauche ou à droite, comme *CTRL-HAUT*, *CTRL-BAS*, *CTRL-GAUCHE* et *CTRL-DROITE*.
+- **Les chances des coups XG se réparent** : ``blunderdb repair --xg-checker-sides`` et la ligne *Chances des coups XG inversées* de la maintenance rétablissent les analyses de coups collées depuis XG dont les chances étaient du mauvais côté ; une analyse douteuse est listée et laissée telle quelle.
+- **Corrections notables** : un texte XG où le joueur du haut a le trait s'affiche comme dans XG ; les chances des coups collés depuis XG restent du côté du joueur au trait.
+- Voir :ref:`glossaire`, :ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_repair`.
 
 0.66.0 (2026-12-14)
 -------------------

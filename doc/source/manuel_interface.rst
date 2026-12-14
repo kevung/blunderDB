@@ -688,9 +688,9 @@ le thème.
 retient le côté où XG dessinait le joueur au trait : *comme dans la source*,
 par défaut, le dessine de ce côté ; *joueur au trait en bas* le met toujours en
 bas. Seul l'affichage change, et le changer redessine aussitôt la position
-affichée, dans un sens comme dans l'autre. Une position sans orientation de
-source (collée avant cette version, importée, saisie) suit *CTRL-HAUT* /
-*CTRL-BAS*. Ces touches et le clic droit sur le board l'emportent sur le
+affichée, dans un sens comme dans l'autre. Une position dont aucun collage
+n'a retenu l'orientation (importée, saisie, collée d'un XGID seul) suit
+*CTRL-HAUT* / *CTRL-BAS*. Ces touches et le clic droit sur le board l'emportent sur le
 réglage pour toutes les positions, jusqu'au prochain changement du réglage :
 le dernier geste décide. L'orientation retenue ne part ni à l'export ni au
 transfert.
