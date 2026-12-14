@@ -86,6 +86,11 @@
   </branding>
 
   <releases>
+    <release version="0.66.1" date="2026-12-14">
+      <description>
+        <p>Security update of the HTTP server dependencies (Go 1.27.5, x/net 0.64.0) and a regenerated OpenAPI specification.</p>
+      </description>
+    </release>
     <release version="0.66.0" date="2026-12-14">
       <description>
         <ul>
