@@ -123,7 +123,7 @@ describe('a letter designates the square it names on the board as drawn', () => 
                 const owner = letter === letter.toLowerCase() ? onRoll : 1 - onRoll;
                 expect(points[target.point]).toEqual({ checkers: n, color: owner });
                 // The label is the player on roll's letter: the opponent's point q is its 25-q.
-                const own = letter === letter.toLowerCase() ? letter : arkLetterOfPoint(25 - arkPointOfLetter(letter)).toLowerCase();
+                const own = letter === letter.toLowerCase() ? letter : arkLetterOfPoint(25 - Number(arkPointOfLetter(letter))).toLowerCase();
                 expect(pointLabel(target.point, flipped, 'letters')).toBe(own);
             }
             // The on-roll bar is the one a checker of the player on roll enters from.
