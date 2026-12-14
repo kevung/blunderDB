@@ -92,6 +92,7 @@
           <li>CTRL-UP / CTRL-DOWN show the player on roll at the top or bottom of the board; text pasted from XG keeps XG's orientation</li>
           <li>Repair XG cube chances pasted with O on roll, from the maintenance tab or with repair --xg-cube-sides</li>
           <li>The provenance header above the board opens the match at the move, and its +N badge lists every match that played the position</li>
+          <li>A dedicated analysis depth for transcription (0-ply by default); fixed video pane buttons covered by a sideways video</li>
         </ul>
       </description>
     </release>
