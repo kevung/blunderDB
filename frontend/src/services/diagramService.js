@@ -21,18 +21,30 @@ export const DIAGRAM_HEIGHT = 380;
  * Rend une position en un document SVG autonome.
  *
  * @param {Record<string, any>} position La position au format du store (board, cube, dés…).
- * @param {{width?: number, height?: number, showPipcount?: boolean, moves?: import('../utils/boardGeometry.js').StepMove[], arrowTone?: import('../utils/boardScene.js').ArrowTone, flip?: boolean, orientation?: 'left' | 'right', diceUsed?: (boolean|number)[] | null}} [opts]
+ * @param {{width?: number, height?: number, showPipcount?: boolean, moves?: import('../utils/boardGeometry.js').StepMove[], arrowTone?: import('../utils/boardScene.js').ArrowTone, flip?: boolean, orientation?: 'left' | 'right', diceUsed?: (boolean|number)[] | null, onScreen?: boolean}} [opts]
  *   `moves` : les flèches, en points affichés ; `flip` : la numérotation, par défaut celle du camp au trait ;
+ *   `onScreen` : un plateau posé dans l'interface, qui suit le thème (encre, flèches, pas de fond de page) ;
+ *   sans lui, une page claire autonome, ce que veulent les rapports et les exports ;
  *   `orientation` : le côté des plateaux de sortie ; `diceUsed` : les dés grisés d'un coup en cours.
  * @returns {string} Le SVG sérialisé, fond compris.
  */
 export function renderPositionSVG(
     position,
-    { width = DIAGRAM_WIDTH, height = DIAGRAM_HEIGHT, showPipcount = true, moves = [], arrowTone = 'candidate', flip = position?.player_on_roll === 1, orientation = 'right', diceUsed = null } = {}
+    {
+        width = DIAGRAM_WIDTH,
+        height = DIAGRAM_HEIGHT,
+        showPipcount = true,
+        moves = [],
+        arrowTone = 'candidate',
+        flip = position?.player_on_roll === 1,
+        orientation = 'right',
+        diceUsed = null,
+        onScreen = false
+    } = {}
 ) {
     const cfg = applyPalette(defaultBoardConfig(), get(boardColorsStore));
     cfg.orientation = orientation;
-    cfg.pageInk = BOARD_PAGE_INK;
+    if (!onScreen) cfg.pageInk = BOARD_PAGE_INK;
     const geom = boardMetrics(width, height, cfg.widthFactor);
 
     const two = new Two({ type: Two.Types.svg, width, height });
@@ -69,7 +81,7 @@ export function renderPositionSVG(
     background.setAttribute('width', String(width));
     background.setAttribute('height', String(height));
     background.setAttribute('fill', BOARD_BACKGROUND);
-    svg.insertBefore(background, svg.firstChild);
+    if (!onScreen) svg.insertBefore(background, svg.firstChild);
 
     const serialised = new XMLSerializer().serializeToString(svg);
     // two.js garde la surface vivante ; on la relâche pour qu'un rapport de

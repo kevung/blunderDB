@@ -14,6 +14,7 @@
     import { transcriptionArrowsStore, transcriptionBoardSwapStore } from '../stores/transcriptionStore.js';
     import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import { boardColorsStore } from '../stores/boardColorsStore.js';
+    import { boardMarksStore } from '../stores/themeStore.js';
     import { renderPositionSVG, DIAGRAM_WIDTH, DIAGRAM_HEIGHT } from '../services/diagramService.js';
     import { theatreScene, theatreHit, dropTarget } from '../services/theatreBoard.js';
     import { pressDice, releaseChecker, takeBackPlay } from '../services/boardMoveInput.js';
@@ -67,10 +68,20 @@
 
     const svg = $derived.by(() => {
         void $boardColorsStore;
+        void $boardMarksStore; // l'encre et les flèches suivent le thème
         const orientation = $boardOrientationStore;
         if (!scene) return '';
         try {
-            return renderPositionSVG(scene.position, { height: DRAW_HEIGHT, showPipcount: true, moves: scene.moves, arrowTone: scene.tone, flip: scene.flip, orientation, diceUsed: scene.diceUsed });
+            return renderPositionSVG(scene.position, {
+                height: DRAW_HEIGHT,
+                showPipcount: true,
+                moves: scene.moves,
+                arrowTone: scene.tone,
+                flip: scene.flip,
+                orientation,
+                diceUsed: scene.diceUsed,
+                onScreen: true
+            });
         } catch (error) {
             logger.error('theatre board:', error);
             return '';

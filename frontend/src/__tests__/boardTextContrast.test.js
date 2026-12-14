@@ -180,4 +180,14 @@ describe('les textes du plateau sur leur fond réel', () => {
         expect(pageTexts.length).toBeGreaterThan(0);
         for (const t of pageTexts) expect(contrast(t.fill, BOARD_BACKGROUND), t.content).toBeGreaterThanOrEqual(4.5);
     });
+
+    test.each(Object.keys(THEMES))("le plateau posé dans l'interface (%s) suit le thème : encre de page, pas de fond crème", (name) => {
+        applyTheme(name);
+        const svg = renderPositionSVG(/** @type {any} */ (position()), { onScreen: true });
+        expect(svg.toLowerCase()).not.toContain(BOARD_BACKGROUND);
+        const texts = [...svg.matchAll(/<text[^>]*\bfill="([^"]*)"[^>]*>([^<]*)<\/text>/g)].map(([, fill, content]) => ({ fill: fill.toLowerCase(), content }));
+        const pageTexts = texts.filter((t) => /pip|OFF|away|crawford/.test(t.content));
+        expect(pageTexts.length).toBeGreaterThan(0);
+        for (const t of pageTexts) expect(t.fill, t.content).toBe(THEMES[name].ui['--color-text'].toLowerCase());
+    });
 });
