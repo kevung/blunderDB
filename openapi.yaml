@@ -12147,6 +12147,10 @@ components:
           format: int64
         sessionId:
           type: string
+        ply:
+          type: integer
+          format: int32
+          nullable: true
     transcription_Candidates:
       type: object
       description: "Opaque: see the Go type transcription.Candidates (defined outside internal/server, not expanded here). side and dice of the roll being entered (dice high first) and candidates, every legal play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best first; unranked true lists them in the generator's order. An empty list is a dance."
