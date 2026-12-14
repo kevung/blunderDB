@@ -52,6 +52,9 @@
     const YT_SEEK_SETTLE_MS = 3000;
     /** @type {HTMLDivElement | null} */
     let root = $state(null);
+    // The box's size, for the sideways media (see the style below).
+    let paneWidth = $state(0);
+    let paneHeight = $state(0);
     // The speed applied, as the player reports it, and the speeds the source accepts.
     let rate = $state(1);
     // WebKitGTK unmutes the element when the speed changes (and fires volumechange for it). The
@@ -638,7 +641,18 @@
 <!-- A click anywhere in the pane, the native controls included, leaves the keyboard to the
      caller: the focus comes back here once the click is through. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="video-pane" data-testid="video-pane" data-status={status} tabindex="-1" bind:this={root} onpointerdown={() => setTimeout(reclaimFocus, 0)}>
+<div
+    class="video-pane"
+    data-testid="video-pane"
+    data-status={status}
+    tabindex="-1"
+    bind:this={root}
+    bind:clientWidth={paneWidth}
+    bind:clientHeight={paneHeight}
+    style:--pane-width="{paneWidth}px"
+    style:--pane-height="{paneHeight}px"
+    onpointerdown={() => setTimeout(reclaimFocus, 0)}
+>
     {#if kind === 'file' && src && status !== 'missing' && status !== 'codec'}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video
@@ -791,7 +805,9 @@
         display: block;
         object-fit: contain;
     }
-    /* Turned about the box's centre; sideways, the element is as wide as the box is high. */
+    /* Turned about the box's centre; sideways, the element is as wide as the box is high. The
+       box's size comes measured, in px: WebKitGTK applies the interface's zoom twice to container
+       units (100cqh is 1.3 × the box at 130 %), and the oversized media then covers the dock's bar. */
     video.turned,
     iframe.turned {
         position: absolute;
@@ -801,8 +817,8 @@
     }
     video.sideways,
     iframe.sideways {
-        width: 100cqh;
-        height: 100cqw;
+        width: var(--pane-height);
+        height: var(--pane-width);
     }
     .video-note {
         position: absolute;

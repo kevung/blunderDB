@@ -15,6 +15,16 @@ if (typeof globalThis.localStorage?.clear !== 'function') {
     });
 }
 
+// jsdom has no layout, hence no ResizeObserver, which Svelte's bind:clientWidth/clientHeight
+// need to mount: an observer that never reports is what a layout-less document would get.
+if (typeof globalThis.ResizeObserver !== 'function') {
+    globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+}
+
 // English is loaded on demand like every locale; component tests render without calling
 // initLanguage, so load it before each file's tests (after its vi.mock calls took effect).
 import { beforeAll } from 'vitest';
