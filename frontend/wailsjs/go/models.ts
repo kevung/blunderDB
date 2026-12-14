@@ -6735,6 +6735,7 @@ export namespace main {
 	    training_seed_sources?: Record<string, string>;
 	    gammonnet_display_ply?: number;
 	    gammonnet_analysis_ply?: number;
+	    gammonnet_transcription_ply?: number;
 	    gammonnet_prune_k?: number;
 	    gammonnet_candidates?: number;
 	    gammonnet_auto_analyze?: boolean;
@@ -6794,6 +6795,7 @@ export namespace main {
 	        this.training_seed_sources = source["training_seed_sources"];
 	        this.gammonnet_display_ply = source["gammonnet_display_ply"];
 	        this.gammonnet_analysis_ply = source["gammonnet_analysis_ply"];
+	        this.gammonnet_transcription_ply = source["gammonnet_transcription_ply"];
 	        this.gammonnet_prune_k = source["gammonnet_prune_k"];
 	        this.gammonnet_candidates = source["gammonnet_candidates"];
 	        this.gammonnet_auto_analyze = source["gammonnet_auto_analyze"];
