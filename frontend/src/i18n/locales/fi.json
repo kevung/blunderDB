@@ -4285,7 +4285,7 @@
         "bar": "bar",
         "cube": "tuplauskuutio",
         "rule1": "pienet kirjaimet: vuorossa oleva pelaaja · ISOT: vastustaja",
-        "rule2": "pisteet vuorossa olevan pelaajan numeroinnilla · pois pelatut: 15 miinus määrä",
+        "rule2": "kumpikin puoli numeroi pisteensä omasta kotipäästään: f = sen 6-piste · pois pelatut: 15 miinus määrä",
         "rule3": "X?: tuplausta tarjottu, ota vastaan tai luovuta",
         "fieldName": {
             "score": "Tilanne",

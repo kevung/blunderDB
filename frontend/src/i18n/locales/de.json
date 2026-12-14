@@ -4285,7 +4285,7 @@
         "bar": "Bar",
         "cube": "Doppler",
         "rule1": "Kleinbuchstaben: Spieler am Zug · GROSSBUCHSTABEN: Gegner",
-        "rule2": "Punkte nach dem Spieler am Zug nummeriert · abgetragen: 15 minus die Anzahl",
+        "rule2": "jede Seite nummeriert ihre Punkte von ihrem eigenen Heimfeld aus: f = ihr 6er-Punkt · abgetragen: 15 minus die Anzahl",
         "rule3": "X?: Doppler angeboten, annehmen oder aufgeben",
         "fieldName": {
             "score": "Stand",

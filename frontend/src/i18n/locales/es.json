@@ -4285,7 +4285,7 @@
         "bar": "barra",
         "cube": "cubo",
         "rule1": "minúsculas: jugador al turno · MAYÚSCULAS: adversario",
-        "rule2": "puntos numerados por el jugador al turno · fichas sacadas: 15 menos el total",
+        "rule2": "cada bando numera sus puntos desde su propia salida: f = su punto 6 · fichas sacadas: 15 menos el total",
         "rule3": "X?: cubo ofrecido, aceptar o rechazar",
         "fieldName": {
             "score": "Marcador",

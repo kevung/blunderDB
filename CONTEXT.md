@@ -14,10 +14,12 @@ _Avoid_: board, node, entry
 
 **ArkID**:
 The readable, pronounceable text spelling of a Position, `[score]dice:cube(gates)rest`,
-written from the side of the player on roll (`[34]65:x2(ySQmLhfA)S3Qm3L3hf3` is the opening at
+written from the side of the player on roll (`[34]65:x2(ymhfYMHF)m3hf3M3HF3` is the opening at
 3-away/4-away, 6-5 to play, cube at 4 held by the roller). Lowercase letters are the roller's
-checkers, uppercase the opponent's; each letter is the initial of an animal (the bestiary of
-the glossary). Read leniently, written in one canonical compact form; a pasted ArkID lands on the
+checkers, uppercase the opponent's, and each side numbers its points from its own bearing off
+(`f` the roller's 6-point, `F` the opponent's; `[$]51:cbaA` is one checker on each of the
+roller's points 3, 2, 1 and one on the opponent's own point 1); each letter is the initial of an
+animal (the bestiary of the glossary). Read leniently, written in one canonical compact form; a pasted ArkID lands on the
 same Zobrist hash as the original (ADR-0118). Like the OGID, it carries no session rules.
 _Avoid_: position ID, notation
 

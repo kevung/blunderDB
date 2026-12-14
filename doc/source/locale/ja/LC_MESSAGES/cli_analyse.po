@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:08+0100\n"
+"POT-Creation-Date: 2026-12-14 10:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -56,9 +56,9 @@ msgstr ""
 
 #: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:197
 #: ../../source/cli_analyse.rst:253 ../../source/cli_analyse.rst:294
-#: ../../source/cli_analyse.rst:320 ../../source/cli_analyse.rst:351
-#: ../../source/cli_analyse.rst:403 ../../source/cli_analyse.rst:452
-#: ../../source/cli_analyse.rst:511 ../../source/cli_analyse.rst:638
+#: ../../source/cli_analyse.rst:324 ../../source/cli_analyse.rst:356
+#: ../../source/cli_analyse.rst:408 ../../source/cli_analyse.rst:457
+#: ../../source/cli_analyse.rst:516 ../../source/cli_analyse.rst:643
 msgid "**Options:**"
 msgstr "**オプション：**"
 
@@ -406,8 +406,8 @@ msgid ""
 "le temps change."
 msgstr "``--jobs`` — 並列でプレイするゲーム数（既定：コアごとに一つ）。変わるのは所要時間だけです。"
 
-#: ../../source/cli_analyse.rst:213 ../../source/cli_analyse.rst:353
-#: ../../source/cli_analyse.rst:405 ../../source/cli_analyse.rst:454
+#: ../../source/cli_analyse.rst:213 ../../source/cli_analyse.rst:358
+#: ../../source/cli_analyse.rst:410 ../../source/cli_analyse.rst:459
 msgid ""
 "``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : "
 "``text``)."
@@ -453,10 +453,10 @@ msgstr ""
 " を押すと、終了したゲームで確立された結果が表示されます。"
 
 #: ../../source/cli_analyse.rst:233 ../../source/cli_analyse.rst:268
-#: ../../source/cli_analyse.rst:298 ../../source/cli_analyse.rst:326
-#: ../../source/cli_analyse.rst:373 ../../source/cli_analyse.rst:424
-#: ../../source/cli_analyse.rst:478 ../../source/cli_analyse.rst:526
-#: ../../source/cli_analyse.rst:595 ../../source/cli_analyse.rst:659
+#: ../../source/cli_analyse.rst:298 ../../source/cli_analyse.rst:330
+#: ../../source/cli_analyse.rst:378 ../../source/cli_analyse.rst:429
+#: ../../source/cli_analyse.rst:483 ../../source/cli_analyse.rst:531
+#: ../../source/cli_analyse.rst:600 ../../source/cli_analyse.rst:664
 msgid "**Exemples:**"
 msgstr "**例：**"
 
@@ -475,7 +475,7 @@ msgstr ""
 "Count、勝率、マネーゲームのキューブ判断を計算します。純粋な計算であり、データベースファイルは一切関わりません。"
 
 #: ../../source/cli_analyse.rst:255 ../../source/cli_analyse.rst:296
-#: ../../source/cli_analyse.rst:324
+#: ../../source/cli_analyse.rst:328
 msgid "``--format`` — Format de sortie: ``text`` ou ``json`` (défaut: ``text``)."
 msgstr "``--format`` — 出力フォーマット：\\ ``text`` または ``json``\\ （デフォルト：\\ ``text``\\ ）。"
 
@@ -536,23 +536,30 @@ msgstr "arkid — ArkID"
 msgid ""
 "Écrit l'**ArkID** d'une position donnée par XGID, par OGID ou par ArkID :"
 " la notation textuelle de blunderDB, lisible et prononçable "
-"(``[34]65:x2(ySQmLhfA)S3Qm3L3hf3``, voir le :ref:`glossaire "
-"<glossaire>`). Un ArkID passé en argument, sous l'une ou l'autre forme, "
+"(``[34]65:x2(ymhfYMHF)m3hf3M3HF3``, voir le :ref:`glossaire "
+"<glossaire>`). Les minuscules sont les pions du joueur au trait, les "
+"majuscules ceux de l'adversaire, et chaque camp numérote ses points "
+"depuis sa propre sortie : ``[$]51:cbaA`` est un pion sur chacun des "
+"points 3, 2 et 1 du joueur au trait et un pion sur le point 1 de "
+"l'adversaire. Un ArkID passé en argument, sous l'une ou l'autre forme, "
 "revient sous sa forme canonique. Calcul pur : aucun fichier de base de "
 "données n'est impliqué."
 msgstr ""
 "XGID、OGID または ArkID で指定された位置の **ArkID** を出力します。ArkID は blunderDB "
-"のテキスト表記で、読みやすく発音できます(\\ ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3``\\ 、:ref:`用語集 "
-"<glossaire>` を参照)。引数として渡された ArkID "
+"のテキスト表記で、読みやすく発音できます(\\ ``[34]65:x2(ymhfYMHF)m3hf3M3HF3``\\ 、:ref:`用語集 "
+"<glossaire>` "
+"を参照)。小文字は手番側のチェッカー、大文字は相手のチェッカーで、各陣営は自分のベアオフ側からポイントに番号を振ります。\\ "
+"``[$]51:cbaA``\\ は、手番側のポイント 3、2、1 に各 1 個、相手のポイント 1 に 1 "
+"個のチェッカーがある位置です。引数として渡された ArkID "
 "は、どちらの形式でも正規形で返されます。純粋な計算であり、データベースファイルは関与しません。"
 
-#: ../../source/cli_analyse.rst:322
+#: ../../source/cli_analyse.rst:326
 msgid ""
 "``--expanded`` — Écrit la forme développée : tous les pions du joueur au "
 "trait, puis tous ceux de l'adversaire."
 msgstr "``--expanded`` — 展開形を出力します。手番側のすべてのチェッカー、続いて相手のすべてのチェッカーの順です。"
 
-#: ../../source/cli_analyse.rst:333
+#: ../../source/cli_analyse.rst:338
 msgid ""
 "Les commandes qui prennent une position en argument (``epc``, ``rolls``, "
 "``scoremap``, ``cubematrix``, ``rollout``, ``gnubgid``) acceptent aussi "
@@ -563,11 +570,11 @@ msgstr ""
 "``cubematrix``\\ 、\\ ``rollout``\\ 、\\ ``gnubgid``\\ )は ArkID も受け付けます。\\ "
 "``capture``\\ と\\ ``search``\\ は\\ ``--format arkid``\\ で ArkID を出力します。"
 
-#: ../../source/cli_analyse.rst:340
+#: ../../source/cli_analyse.rst:345
 msgid "cubematrix — Matrice du videau"
 msgstr "cubematrix — キューブ判断のマトリクス"
 
-#: ../../source/cli_analyse.rst:342
+#: ../../source/cli_analyse.rst:347
 msgid ""
 "Donne le verdict de videau d'une position à **tous les scores** d'un "
 "match : pour chaque case *away × away*, si la position se double et si "
@@ -578,32 +585,32 @@ msgstr ""
 "の各セルについて、ダブルすべきか、テイクすべきかを返します。純粋な計算であり、データベースは開かれません。局面は XGID または "
 "OGID（OpenGammon）で渡します。"
 
-#: ../../source/cli_analyse.rst:354
+#: ../../source/cli_analyse.rst:359
 msgid ""
 "``--match-length`` — Longueur du match que la grille couvre, de 1 à 25 "
 "(défaut : 7)."
 msgstr "``--match-length``\\ — グリッドが覆うマッチ長。1 から 25 まで（既定：7）。"
 
-#: ../../source/cli_analyse.rst:356
+#: ../../source/cli_analyse.rst:361
 msgid ""
 "``--ply`` — Profondeur de recherche de chaque case, ``0`` ou ``2`` "
 "(défaut : 2)."
 msgstr "``--ply``\\ — 各セルの探索深さ。``0`` または ``2``\\ （既定：2）。"
 
-#: ../../source/cli_analyse.rst:358 ../../source/cli_analyse.rst:409
-#: ../../source/cli_analyse.rst:456
+#: ../../source/cli_analyse.rst:363 ../../source/cli_analyse.rst:414
+#: ../../source/cli_analyse.rst:461
 msgid ""
 "``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
 " (défaut : 12)."
 msgstr "``--prune-k``\\ — 枝刈りネットワークが残す候補手の数（既定：12）。"
 
-#: ../../source/cli_analyse.rst:360
+#: ../../source/cli_analyse.rst:365
 msgid ""
 "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur). La "
 "grille est identique quelle que soit la valeur ; seul le temps change."
 msgstr "``--jobs``\\ — 並列に走らせる探索の数（既定：コアあたり 1 つ）。値によらずグリッドは同一で、変わるのは時間だけです。"
 
-#: ../../source/cli_analyse.rst:363
+#: ../../source/cli_analyse.rst:368
 msgid ""
 "Le score propre à la position est ignoré — la grille le remplace — mais "
 "son **videau** est conservé : la question posée est « à quel score "
@@ -615,14 +622,14 @@ msgstr ""
 "*この*\\ "
 "キューブを回すか」です。テイクまたはパス(提示されたキューブ)は、ダブルをかけた側の判断として、ダブル前のキューブで読まれます。グリッドは全体がクロフォード後のものです。"
 
-#: ../../source/cli_analyse.rst:369
+#: ../../source/cli_analyse.rst:374
 msgid ""
 "Chaque case est une recherche à part entière, parce que le moteur tient "
 "compte du score : une seule recherche relue à travers des équités de "
 "match différentes serait fausse exactement là où le score compte."
 msgstr "エンジンはスコアを考慮するため、各セルはそれぞれ独立した探索です。ひとつの探索を異なるマッチ・エクイティで読み替えると、まさにスコアが効くところで誤った答えになります。"
 
-#: ../../source/cli_analyse.rst:383
+#: ../../source/cli_analyse.rst:388
 msgid ""
 "Sortie ``text`` : une grille dont les lignes sont les points restant à "
 "faire au joueur au trait, les colonnes ceux de l'adversaire, puis la "
@@ -632,11 +639,11 @@ msgstr ""
 "``text``\\ 出力：行が手番側の残り必要点、列が相手の残り必要点であるグリッドに続き、``ND`` / ``DT`` / ``DP`` /"
 " ``TG`` の凡例と、評価できなかった各セルの理由が並びます。"
 
-#: ../../source/cli_analyse.rst:390
+#: ../../source/cli_analyse.rst:395
 msgid "scoremap — Carte des scores"
 msgstr "scoremap — スコアマップ"
 
-#: ../../source/cli_analyse.rst:392
+#: ../../source/cli_analyse.rst:397
 msgid ""
 "Généralise la :ref:`matrice du videau <cli_cubematrix>` : donne la "
 "**meilleure décision** d'une position à tous les scores d'un match. Avec "
@@ -650,21 +657,21 @@ msgstr ""
 "の各セルには最善手、そのエクイティ、次善手、そして両者の差が入ります。どのスコアで手が変わるかが分かります。ダイスなしの場合、セルには "
 "``cubematrix`` と同じくキューブ判定が入ります。純粋な計算で、データベースは開きません。"
 
-#: ../../source/cli_analyse.rst:406
+#: ../../source/cli_analyse.rst:411
 msgid ""
 "``--match-length`` — Longueur du match, toute valeur impaire de 3 à 15 "
 "(défaut : 9)."
 msgstr "``--match-length``\\ — マッチの長さ。3 から 15 までの任意の奇数（既定：9）。"
 
-#: ../../source/cli_analyse.rst:408
+#: ../../source/cli_analyse.rst:413
 msgid "``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2)."
 msgstr "``--ply``\\ — 各セルの探索深さ。0 から 2 まで（既定：2）。"
 
-#: ../../source/cli_analyse.rst:411 ../../source/cli_analyse.rst:458
+#: ../../source/cli_analyse.rst:416 ../../source/cli_analyse.rst:463
 msgid "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur)."
 msgstr "``--jobs``\\ — 並列に走らせる探索の数（既定：コアあたり 1 つ）。"
 
-#: ../../source/cli_analyse.rst:413
+#: ../../source/cli_analyse.rst:418
 msgid ""
 "Le score de la position est remplacé par la grille ; son **videau** est "
 "conservé. Une case où ce videau ne peut pas se trouver — il supposerait "
@@ -684,7 +691,7 @@ msgstr ""
 "``true``、テキストでは ``C``）。キューブのセルは ``cubematrix`` "
 "と同じくクロフォード後のままです。クロフォードゲーム中はキューブが死んでいるためです。エクイティは正規化されています。"
 
-#: ../../source/cli_analyse.rst:434
+#: ../../source/cli_analyse.rst:439
 msgid ""
 "Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur "
 "coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``."
@@ -692,11 +699,11 @@ msgstr ""
 "``text`` 出力：ダイスありでは、セルごとに 1 行（スコア、エクイティ、最善手、差、次善手）。ダイスなしでは ``cubematrix``"
 " のグリッドです。"
 
-#: ../../source/cli_analyse.rst:440
+#: ../../source/cli_analyse.rst:445
 msgid "rolls — Carte des jets"
 msgstr "rolls — 出目マップ"
 
-#: ../../source/cli_analyse.rst:442
+#: ../../source/cli_analyse.rst:447
 msgid ""
 "Donne, pour une position où le joueur au trait n'a pas encore lancé, ce "
 "que fait **chacun des 21 jets** : le meilleur coup, l'équité du joueur "
@@ -710,17 +717,17 @@ msgstr ""
 "**マーケットを失う**\\ かどうかです。純粋な計算で、データベースは開かず、ポジションは XGID または OGID "
 "で渡します。ポジションのダイスは無視されます。"
 
-#: ../../source/cli_analyse.rst:455
+#: ../../source/cli_analyse.rst:460
 msgid "``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2)."
 msgstr "``--ply``\\ — 各出目の探索深さ。0 から 2 まで（既定：2）。"
 
-#: ../../source/cli_analyse.rst:459
+#: ../../source/cli_analyse.rst:464
 msgid ""
 "``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est "
 "alors celle des réponses de l'adversaire."
 msgstr "``--roll``\\ — まずこの出目（例：\\ ``31``\\ ）をプレイします。マップは相手の応手のものになります。"
 
-#: ../../source/cli_analyse.rst:461
+#: ../../source/cli_analyse.rst:466
 msgid ""
 "``--move`` — Avec ``--roll`` : le coup joué, n'importe quel coup légal, "
 "pas forcément le meilleur ; vide pour un jet qui danse."
@@ -728,7 +735,7 @@ msgstr ""
 "``--move``\\ — ``--roll``\\ "
 "と併用：プレイした手。最善手とは限らず、合法な手なら何でもかまいません。ダンスする出目では空にします。"
 
-#: ../../source/cli_analyse.rst:464
+#: ../../source/cli_analyse.rst:469
 msgid ""
 "L'équité suit l'échelle des autres évaluations : points de money en "
 "money, équité normalisée à un score de match. Le poids d'un jet est 1 sur"
@@ -745,7 +752,7 @@ msgstr ""
 "プライでのポジションのエクイティで、マップはこれを出目ごとに分解します。``--ply 2`` では 2 プライのフィルタを用いた 3 "
 "プライの探索で、エンジンが公開している 3 プライのレベルではありません。"
 
-#: ../../source/cli_analyse.rst:472
+#: ../../source/cli_analyse.rst:477
 msgid ""
 "Un jet **perd le marché** quand, après ce jet et le meilleur coup, un "
 "double du joueur serait refusé : la décision de videau du joueur, lue sur"
@@ -758,7 +765,7 @@ msgstr ""
 "のは、その出目と最善手の後に、プレイヤーのダブルが拒否されるときです。相手がこれから振るポジションで読んだプレイヤーのキューブ判断が「ダブル／パス」または「良すぎる」になる場合です。この判断は出目より"
 " 1 プライ浅く探索します。プレイヤーがキューブを使えないとき（相手のキューブ、クロフォードゲーム）、この列は空です。"
 
-#: ../../source/cli_analyse.rst:488
+#: ../../source/cli_analyse.rst:493
 msgid ""
 "Sortie ``text`` : une ligne par jet (jet, poids sur 36, équité, marché "
 "``kept`` / ``lost``, meilleur coup), puis la moyenne."
@@ -766,18 +773,18 @@ msgstr ""
 "``text`` 出力：出目ごとに 1 行（出目、36 分の重み、エクイティ、マーケット ``kept`` / "
 "``lost``、最善手）、続いて平均です。"
 
-#: ../../source/cli_analyse.rst:491
+#: ../../source/cli_analyse.rst:496
 msgid ""
 "La commande ne calcule que la carte demandée : le processus s'arrête avec"
 " sa réponse, et le précalcul en fond des réponses, propre à l'application"
 " de bureau, n'y aurait rien à servir."
 msgstr "このコマンドは要求されたマップだけを計算します。プロセスは応答とともに終了するため、デスクトップアプリケーション固有のバックグラウンドでの応手の事前計算は、ここでは提供する対象がありません。"
 
-#: ../../source/cli_analyse.rst:496
+#: ../../source/cli_analyse.rst:501
 msgid "capture — Position depuis une capture d'écran"
 msgstr "capture — スクリーンショットからの局面"
 
-#: ../../source/cli_analyse.rst:498
+#: ../../source/cli_analyse.rst:503
 msgid ""
 "Lit la position que montre une capture d'écran d'un plateau eXtreme "
 "Gammon (thème par défaut) : pions, barre, pions sortis (ce qui manque à "
@@ -794,7 +801,7 @@ msgstr ""
 "画面（3840×2160）より大きい画像は、読み取りの前に縮小されます。スコアは読み取りません。読み取りで判断できないものは疑義として一覧表示され、推測されることはありません。隠れた矢印、XG"
 " が横に並べて描く 5 個を超える積み上げ、判読できないダイスなどです。"
 
-#: ../../source/cli_analyse.rst:513
+#: ../../source/cli_analyse.rst:518
 msgid ""
 "``--format`` — Format de sortie : ``text``, ``json``, ``xgid`` ou "
 "``arkid`` (défaut : ``text``)."
@@ -802,13 +809,13 @@ msgstr ""
 "``--format`` — 出力形式:\\ ``text``\\ 、\\ ``json``\\ 、\\ ``xgid``\\ または\\ "
 "``arkid``\\ (既定:\\ ``text``\\ )。"
 
-#: ../../source/cli_analyse.rst:514
+#: ../../source/cli_analyse.rst:519
 msgid ""
 "``--db`` et ``--save`` — Enregistre la position dans la base comme "
 "position individuelle."
 msgstr "``--db`` と ``--save`` — 局面を個別の局面としてデータベースに保存します。"
 
-#: ../../source/cli_analyse.rst:516
+#: ../../source/cli_analyse.rst:521
 msgid ""
 "``--score`` — Le score, que la capture ne montre pas : ``money``, ou les "
 "scores Away des deux joueurs, celui du joueur 1 (en bas) d'abord, par "
@@ -817,13 +824,13 @@ msgstr ""
 "``--score`` — キャプチャに写らないスコア。\\ ``money``\\ "
 "、または両プレイヤーのアウェイスコアで、プレイヤー1（下側）を先に書きます。例: ``2a/5a``"
 
-#: ../../source/cli_analyse.rst:519
+#: ../../source/cli_analyse.rst:524
 msgid ""
 "``--turn`` — Le camp au trait, ``1`` (en bas) ou ``2`` (en haut), quand "
 "aucun dé ne le montre."
 msgstr "``--turn`` — ダイスが写っていないときの手番。\\ ``1``\\ （下側）または ``2``\\ （上側）。"
 
-#: ../../source/cli_analyse.rst:521
+#: ../../source/cli_analyse.rst:526
 msgid ""
 "``--force`` — Enregistre malgré les doutes de la lecture, une fois le "
 "plateau vérifié. Il ne remplace ni ``--score`` ni ``--turn`` : ``--save``"
@@ -834,7 +841,7 @@ msgstr ""
 "``--turn``\\ の代わりにはなりません。スコア、またはダイスがないときの手番が指定されるまで ``--save``\\ "
 "は拒否し、足りないオプションを示します。"
 
-#: ../../source/cli_analyse.rst:535
+#: ../../source/cli_analyse.rst:540
 #, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
@@ -845,11 +852,11 @@ msgstr ""
 "デーモンも同じ読み取りを提供します：``POST /v1/positions.fromImage`` に ``{\"data\": "
 "\"<base64 の画像>\"}`` を渡します。4K 画面より大きい画像は縮小せずに拒否し、同時に読み取る画像は2枚までです。"
 
-#: ../../source/cli_analyse.rst:540
+#: ../../source/cli_analyse.rst:545
 msgid "bearoff — Bases de sortie"
 msgstr "bearoff — ベアオフ・データベース"
 
-#: ../../source/cli_analyse.rst:542
+#: ../../source/cli_analyse.rst:547
 msgid ""
 "Fabrique et gère les bases de bearoff. Rien n'est téléchargé et rien "
 "n'est embarqué : une table est calculée ici et vérifiée contre "
@@ -863,7 +870,7 @@ msgstr ""
 "ベアオフの表はゲームについての算術であって、誰かの局面についてのものではないからです — したがって \\ ``--db``\\  "
 "を取るものはありません。"
 
-#: ../../source/cli_analyse.rst:555
+#: ../../source/cli_analyse.rst:560
 msgid ""
 "Le domaine s'écrit comme sous ``makebearoff`` : ``6x9`` pour la table "
 "two-sided à neuf pions par joueur, ``os8`` pour la table une face à huit "
@@ -872,7 +879,7 @@ msgstr ""
 "領域は ``makebearoff``\\  と同じ書き方です。1 人あたり 9 個の駒の両面表なら \\ ``6x9``\\ 、八点の片面表なら"
 " \\ ``os8``\\ （\\ ``os``\\  だけなら \\ ``os6``\\  と同じ）。"
 
-#: ../../source/cli_analyse.rst:559
+#: ../../source/cli_analyse.rst:564
 msgid ""
 "Les deux familles ne répondent pas à la même question. Une table **deux "
 "faces** élargit le domaine où la probabilité de gain et le verdict de "
@@ -883,37 +890,37 @@ msgstr ""
 "二つの系統は同じ問いに答えるものではありません。**両面** の表は、勝率とキューブ判定が厳密になる範囲を広げます。**片面** の表は、EPC "
 "が黙らずに済む駒の距離を広げます（最大十点）。"
 
-#: ../../source/cli_analyse.rst:564
+#: ../../source/cli_analyse.rst:569
 msgid ""
 "**generate.** Annonce la taille, la mémoire et le temps estimé avant de "
 "commencer, puis affiche le pourcentage et le temps restant mesuré."
 msgstr "**generate.** 開始前に大きさ・必要メモリ・推定時間を示し、そのあと進捗率と実測の残り時間を表示します。"
 
-#: ../../source/cli_analyse.rst:567
+#: ../../source/cli_analyse.rst:572
 msgid "``--ts`` — Domaine deux faces à calculer, par exemple ``6x9``."
 msgstr "``--ts``\\  — 計算する両面領域。例えば \\ ``6x9``\\ 。"
 
-#: ../../source/cli_analyse.rst:568
+#: ../../source/cli_analyse.rst:573
 msgid ""
 "``--os`` — Domaine une face à calculer, en nombre de points : 6 à 12. Un "
 "et un seul des deux est requis."
 msgstr "``--os``\\  — 計算する片面領域を点数で指定します。6 から 12。二つのうち、ちょうど一方が必要です。"
 
-#: ../../source/cli_analyse.rst:570
+#: ../../source/cli_analyse.rst:575
 msgid "``--cores`` — Cœurs à utiliser (défaut : tous sauf un)."
 msgstr "``--cores``\\  — 使うコア数（既定：1 つを除く全部）。"
 
-#: ../../source/cli_analyse.rst:571
+#: ../../source/cli_analyse.rst:576
 msgid ""
 "``--data-dir`` — Où écrire (défaut : le dossier de données de "
 "l'application)."
 msgstr "``--data-dir``\\  — 書き込み先（既定：アプリケーションのデータフォルダー）。"
 
-#: ../../source/cli_analyse.rst:572
+#: ../../source/cli_analyse.rst:577
 msgid "``--quiet`` — Pas de ligne de progression."
 msgstr "``--quiet``\\  — 進捗行を出しません。"
 
-#: ../../source/cli_analyse.rst:574
+#: ../../source/cli_analyse.rst:579
 msgid ""
 "**CTRL-C met en pause.** Le signal est capté : l'état est écrit à côté de"
 " la table et la même commande relancée reprend là où elle s'était "
@@ -927,7 +934,7 @@ msgstr ""
 "分の算術は書き留める価値があります。\\ ``bearoff delete``\\  "
 "は待機中の再開を捨てます。一時停止できるのは両面の走査だけです。片面の走査は逐次的で、\\ ``--cores``\\  は役に立ちません。"
 
-#: ../../source/cli_analyse.rst:581
+#: ../../source/cli_analyse.rst:586
 msgid ""
 "**list.** Chiffre chaque domaine — taille, mémoire, temps sur cette "
 "machine — et dit lesquels sont déjà présents, avec leur verdict, et "
@@ -938,7 +945,7 @@ msgstr ""
 "どれがすでに存在するか（判定つき）、どれに一時停止中の計算があるかを述べます。スクリプト用には \\ ``--format json``\\ "
 "、推定の前提を変えるには \\ ``--cores``\\  を使います。"
 
-#: ../../source/cli_analyse.rst:586
+#: ../../source/cli_analyse.rst:591
 msgid ""
 "**verify.** Répond ``verified`` (les mêmes octets que la référence), "
 "``unverified`` (bien formée, mais aucune empreinte n'est enregistrée pour"
@@ -949,7 +956,7 @@ msgstr ""
 "（形は正しいが、その領域の指紋が登録されていない）、\\ ``corrupt``\\ "
 "（ファイルが自分自身と矛盾する）のいずれかを返します。最後の場合はエラーで終了します。このコマンドはスクリプトに置くために作られています。"
 
-#: ../../source/cli_analyse.rst:591
+#: ../../source/cli_analyse.rst:596
 msgid ""
 "**delete.** Retire la table, la reprise en attente et les débris d'un "
 "calcul mort. Un domaine par défaut est recalculé au prochain lancement de"
@@ -958,11 +965,11 @@ msgstr ""
 "**delete.** "
 "表、待機中の再開、死んだ計算の残骸を取り除きます。既定の領域はアプリケーションの次回起動で再計算されますが、より広い領域はされません。"
 
-#: ../../source/cli_analyse.rst:615
+#: ../../source/cli_analyse.rst:620
 msgid "openingbook — Quel coup à ce score ?"
 msgstr "openingbook — このスコアでどの手か"
 
-#: ../../source/cli_analyse.rst:617
+#: ../../source/cli_analyse.rst:622
 msgid ""
 "L'exercice *Ouverture* du panneau Entraînement (voir "
 ":ref:`panneau_entrainement`) en ligne de commande : le coup d'ouverture "
@@ -976,11 +983,11 @@ msgstr ""
 "roll）を、内蔵のオープニングブックから出題し、そのブックに照らして判定します。最善手と同等（tied）の手はすべて正解です（:ref:`metrique_livre_ouverture`"
 " を参照）。データベースの読み書きは行いません。"
 
-#: ../../source/cli_analyse.rst:623
+#: ../../source/cli_analyse.rst:628
 msgid "**openingbook status** — Le nombre de lignes du livre et ses scores."
 msgstr "**openingbook status** — ブックの行数とそのスコア。"
 
-#: ../../source/cli_analyse.rst:629
+#: ../../source/cli_analyse.rst:634
 msgid ""
 "**openingbook question** — Tire une question : le jet d'ouverture et le "
 "score, avec le XGID de la position d'ouverture ; avec ``--roll second``, "
@@ -992,7 +999,7 @@ msgstr ""
 "とともに示します。``--roll second`` "
 "を付けると、そのスコアでの最善と同等のオープニングの後の局面での返しのロールを、その手と返しの局面の XGID とともに示します。"
 
-#: ../../source/cli_analyse.rst:640
+#: ../../source/cli_analyse.rst:645
 msgid ""
 "``--roll first|second`` — Le jet posé : ``first`` (l'ouverture, par "
 "défaut) ou ``second`` (la réponse)."
@@ -1000,7 +1007,7 @@ msgstr ""
 "``--roll first|second`` — 出題するロール。\\ ``first``\\ （オープニング、既定）または\\ "
 "``second``\\ （返し）。"
 
-#: ../../source/cli_analyse.rst:641
+#: ../../source/cli_analyse.rst:646
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
 "(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
@@ -1010,7 +1017,7 @@ msgstr ""
 "（応答側が4-away、オープナーが2-away）、\\ ``1-2``\\ （クロフォードゲーム）、\\ ``1-1``\\ "
 "（DMP、ダブルマッチポイント）、\\ ``money``\\ 。"
 
-#: ../../source/cli_analyse.rst:643
+#: ../../source/cli_analyse.rst:648
 msgid ""
 "``--opening <liste>``, ``--reply <liste>`` — Jets d'ouverture ou de "
 "réponse à tirer (``31,65``) ; ``--reply`` avec ``--roll second`` "
@@ -1019,21 +1026,21 @@ msgstr ""
 "``--opening <liste>``、``--reply <liste>`` — "
 "出題するオープニングまたは返しのロール（``31,65``）。``--reply`` は ``--roll second`` と併用する場合のみ。"
 
-#: ../../source/cli_analyse.rst:644
+#: ../../source/cli_analyse.rst:649
 msgid "``--seed <n>`` — Tirage reproductible (0 = au hasard)."
 msgstr "``--seed <n>`` — 再現できる抽選（0 = ランダム）。"
 
-#: ../../source/cli_analyse.rst:645
+#: ../../source/cli_analyse.rst:650
 msgid ""
 "``--book <fichier>`` — Un livre ``.jsonl`` ou ``.jsonl.gz`` à la place du"
 " livre embarqué."
 msgstr "``--book <fichier>`` — 内蔵のブックの代わりに ``.jsonl`` または ``.jsonl.gz`` のブックを使います。"
 
-#: ../../source/cli_analyse.rst:646
+#: ../../source/cli_analyse.rst:651
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — 出力形式。"
 
-#: ../../source/cli_analyse.rst:648
+#: ../../source/cli_analyse.rst:653
 #, no-python-format
 msgid ""
 "**openingbook answer** — Juge un coup et affiche chaque candidat contre "

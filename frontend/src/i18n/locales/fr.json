@@ -4285,7 +4285,7 @@
         "bar": "barre",
         "cube": "videau",
         "rule1": "minuscules : joueur au trait · MAJUSCULES : adversaire",
-        "rule2": "points numérotés par le joueur au trait · pions sortis : 15 moins le compte",
+        "rule2": "chaque camp numérote ses points depuis sa propre sortie : f = son point 6 · pions sortis : 15 moins le compte",
         "rule3": "X? : videau proposé, à prendre ou à passer",
         "fieldName": {
             "score": "Score",

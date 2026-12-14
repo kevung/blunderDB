@@ -22,7 +22,9 @@ func (cli *CLI) runArkID(args []string) error {
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Print the ArkID of a position, blunderDB's readable notation:")
 		fmt.Fprintln(cli.stdout(), "[score]dice:cube(gates)rest, written from the side of the player on roll")
-		fmt.Fprintln(cli.stdout(), "(lowercase letters; the opponent is uppercase). Two spellings of one")
+		fmt.Fprintln(cli.stdout(), "(lowercase letters; the opponent is uppercase), each side numbering its")
+		fmt.Fprintln(cli.stdout(), "points from its own bearing off: f is the roller's 6-point, F the")
+		fmt.Fprintln(cli.stdout(), "opponent's. Two spellings of one")
 		fmt.Fprintln(cli.stdout(), "position by blunderDB are identical to the character. An ArkID given as")
 		fmt.Fprintln(cli.stdout(), "argument, in either form, comes back canonical.")
 		fmt.Fprintln(cli.stdout())
@@ -32,6 +34,7 @@ func (cli *CLI) runArkID(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Examples:")
 		fmt.Fprintln(cli.stdout(), "  blunderdb arkid 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10'")
 		fmt.Fprintln(cli.stdout(), "  blunderdb arkid --expanded '[34]65:x2(ymhfYMHF)m3hf3M3HF3'")
+		fmt.Fprintln(cli.stdout(), "  blunderdb arkid '[$]51:cbaA'")
 	}
 
 	if err := cmd.Parse(args); err != nil {
