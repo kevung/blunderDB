@@ -15,7 +15,7 @@ Position
 
 ArkID
     La notation textuelle d'une position propre à blunderDB, lisible et
-    prononçable : ``[34]65:x2(ySQmLhfA)S3Qm3L3hf3`` est la position de départ,
+    prononçable : ``[34]65:x2(ymhfYMHF)m3hf3M3HF3`` est la position de départ,
     à 3-away et 4-away, 6-5 à jouer, le videau à 4 chez le joueur
     au trait. Elle s'écrit, se lit, s'affiche, se copie et se colle partout où
     l'on sait le faire d'un XGID, d'un OGID ou d'un ID GNUbg, et une position
@@ -35,11 +35,16 @@ ArkID
     proposé à 2) ; il se relit comme un videau au centre, la position de
     réponse.
 
-    Les lettres sont vues du côté du joueur au trait : les minuscules sont ses
-    pions, les majuscules ceux de l'adversaire, tous deux numérotés comme le
-    joueur au trait numérote son plateau. ``A`` à ``W`` sont les points 1 à 23,
-    ``Y`` le point 24, ``Z`` la barre ; ``X`` est réservé au videau. Chaque
-    lettre est l'initiale d'un animal, qui aide à retenir le point :
+    Les minuscules sont les pions du joueur au trait, les majuscules ceux de
+    l'adversaire, et chaque camp numérote ses points depuis sa propre sortie :
+    ``f`` est le point 6 du joueur au trait, ``F`` le point 6 de l'adversaire.
+    La position de départ s'écrit donc avec les mêmes lettres dans les deux
+    casses, ``(ymhfYMHF)m3hf3M3HF3``. ``A`` à ``W`` sont les points 1 à 23,
+    ``Y`` le point 24, ``Z`` la barre ; ``X`` est réservé au videau. Ainsi
+    ``[$]51:cbaA`` : en partie d'argent, 5-1 à jouer, le joueur au trait a un
+    pion sur chacun de ses points 3, 2 et 1, l'adversaire un pion sur son
+    point 1. Chaque lettre est l'initiale d'un animal, qui aide à retenir le
+    point :
 
     .. csv-table::
       :header: "Lettre", "Point", "Animal"
@@ -72,10 +77,12 @@ ArkID
        "Z", "barre", "Zèbre — derrière les barreaux"
 
     À la lecture, blunderDB accepte la forme compacte et la forme développée
-    (``[34]65:x2(ymhf)m3hf3(SQLA)S3QL3`` : d'abord tous les pions du joueur au
+    (``[34]65:x2(ymhf)m3hf3(YMHF)M3HF3`` : d'abord tous les pions du joueur au
     trait, puis ceux de l'adversaire), un ordre libre et plusieurs groupes de
     parenthèses ; à l'écriture, il produit toujours la forme compacte
-    canonique, la développée sur demande. Deux écritures de la même position
+    canonique, la développée sur demande : la barre puis les points 24 à 1 du
+    joueur au trait, puis la barre et les points 24 à 1 de l'adversaire, dans
+    les portes comme dans le reste. Deux écritures de la même position
     par blunderDB sont donc identiques au caractère près. Un ArkID ne dit ni
     les règles de la session (Jacoby, castor), ni le plafond du videau : comme
     l'OGID, il ne les porte pas et ne les suppose pas. Il est refusé, en le

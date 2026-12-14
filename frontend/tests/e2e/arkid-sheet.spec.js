@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { installWailsMock, getWailsCalls } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 
-const ARKID = '[34]65:x2(ySQmLhfA)S3Qm3L3hf3';
+const ARKID = '[34]65:x2(ymhfYMHF)m3hf3M3HF3';
 
 test.beforeEach(async ({ page }) => {
     await installWailsMock(

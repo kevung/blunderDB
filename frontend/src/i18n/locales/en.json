@@ -4292,7 +4292,7 @@
         "bar": "bar",
         "cube": "cube",
         "rule1": "lowercase: player on roll · UPPERCASE: opponent",
-        "rule2": "points numbered by the player on roll · borne off: 15 minus the count",
+        "rule2": "each side numbers its points from its own home: f = its 6-point · borne off: 15 minus the count",
         "rule3": "X?: cube offered, to take or pass",
         "fieldName": {
             "score": "Score",

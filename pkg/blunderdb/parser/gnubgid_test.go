@@ -10,7 +10,7 @@ import (
 // An ArkID or a GNUbg identifier reaches its decoder however it is pasted,
 // and the response names the format read.
 func TestParsePositionReadsArkIDAndGNUbgID(t *testing.T) {
-	const ark, gnubg = "[34]65:x2(ySQmLhfA)S3Qm3L3hf3", "4HPwATDgc/ABMA:cIkFAAAAAAAE"
+	const ark, gnubg = "[34]65:x2(ymhfYMHF)m3hf3M3HF3", "4HPwATDgc/ABMA:cIkFAAAAAAAE"
 	wantArk, err := domain.DecodeArkID(ark)
 	if err != nil {
 		t.Fatal(err)
@@ -24,7 +24,7 @@ func TestParsePositionReadsArkIDAndGNUbgID(t *testing.T) {
 		want         domain.Position
 	}{
 		{ark, FormatArkID, wantArk},
-		{"ArkID=[34]65:x2(ymhf)m3hf3(SQLA)S3QL3\n", FormatArkID, wantArk},
+		{"ArkID=[34]65:x2(ymhf)m3hf3(YMHF)M3HF3\n", FormatArkID, wantArk},
 		{"look at this\n  " + ark + "  \nthanks", FormatArkID, wantArk},
 		{gnubg, FormatGNUbgID, wantGNUbg},
 		{"GNU Backgammon  Position ID: 4HPwATDgc/ABMA\n                 Match ID   : cIkFAAAAAAAE\n", FormatGNUbgID, wantGNUbg},

@@ -3,8 +3,9 @@
 // reference; arkBestiary.test.js keeps the two equal. French and English only: every other
 // language of the interface reads the English bestiary, whose initials are those of the letters.
 //
-// A to W are the points 1 to 23 numbered by the player on roll, Y is point 24, Z the bar and X
-// the cube. Lowercase letters are the checkers of the player on roll, uppercase the opponent's.
+// A to W are the points 1 to 23, Y is point 24, Z the bar and X the cube. Lowercase letters are
+// the checkers of the player on roll, uppercase the opponent's, and each camp numbers the points
+// from its own bearing off: f is the player on roll's point 6, F the opponent's point 6.
 
 /** @typedef {{ letter: string, fr: [string, string], en: [string, string] }} BestiaryRow */
 
@@ -50,8 +51,8 @@ export function bestiaryLanguage(lang) {
 }
 
 /**
- * The point a letter names, in the numbering of the player on roll: 1..24, 25 for Z (the bar),
- * 0 for X (the cube), null for anything else. Case does not matter.
+ * The point a letter names in the numbering of the camp it belongs to: 1..24, 25 for Z (the
+ * bar), 0 for X (the cube), null for anything else. Case does not matter.
  * @param {string} letter
  * @returns {number | null}
  */
@@ -65,7 +66,7 @@ export function arkPointOfLetter(letter) {
 }
 
 /**
- * The uppercase letter of a point numbered by the player on roll (1..24), Z for a bar.
+ * The uppercase letter of a point (1..24) in its camp's own numbering, Z for a bar.
  * @param {number} point
  * @returns {string}
  */
@@ -119,7 +120,8 @@ export function splitArkID(arkid) {
  * What a letter of the position's ArkID designates on the board as drawn: a board index (1..24,
  * 0 or 25 for a bar) or the cube. `flipped` is whether the drawn position is numbered from the
  * second player's side (boardOrientation.labelsFlipped). The lowercase bar is the player on
- * roll's (notation point 25), the uppercase one the opponent's (0).
+ * roll's (notation point 25), the uppercase one the opponent's (0); an uppercase point q is the
+ * opponent's own, the player on roll's 25-q.
  * @param {string} letter
  * @param {boolean} flipped
  * @returns {{ point: number } | { cube: true } | null}
@@ -128,12 +130,15 @@ export function arkTarget(letter, flipped) {
     const point = arkPointOfLetter(letter);
     if (point === null) return null;
     if (point === 0) return { cube: true };
-    const notation = point === 25 && letter === letter.toUpperCase() ? 0 : point;
+    const upper = letter === letter.toUpperCase();
+    const notation = upper ? 25 - point : point;
     return { point: flipped ? 25 - notation : notation };
 }
 
 /**
- * The label of the board index `p` (1..24), numbered by the player on roll.
+ * The label of the board index `p` (1..24), numbered by the player on roll. A point has one
+ * letter per camp; the label gives the player on roll's, lowercase as in the notation, the way
+ * the number is the player on roll's: the opponent's letter is that of the point opposite.
  * @param {number} p
  * @param {boolean} flipped
  * @param {string} mode 'numbers', 'letters' or 'both'
@@ -141,7 +146,8 @@ export function arkTarget(letter, flipped) {
  */
 export function pointLabel(p, flipped, mode) {
     const n = flipped ? 25 - p : p;
-    if (mode === 'letters') return arkLetterOfPoint(n);
-    if (mode === 'both') return arkLetterOfPoint(n) + n;
+    const letter = arkLetterOfPoint(n).toLowerCase();
+    if (mode === 'letters') return letter;
+    if (mode === 'both') return letter + n;
     return String(n);
 }

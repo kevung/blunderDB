@@ -265,25 +265,27 @@ func decodeArk(r *bitReader) (string, error) {
 			}
 		}
 	}
-	// The canonical order: the on-roll bar, the points 24 to 1, the
-	// opponent's bar; gates in parentheses, then what lies beyond them.
+	// The canonical order, each camp numbered from its own bearing off: the
+	// on-roll bar and points 24 to 1, then the opponent's bar and points 24
+	// to 1 (its point q is board index 25-q); gates in parentheses, then what
+	// lies beyond them.
 	var gates, rest strings.Builder
-	square := func(i, n int, lower bool) {
+	square := func(own, n int, lower bool) {
 		if n == 0 {
 			return
 		}
-		letter := byte('A' + i - 1)
-		switch i {
+		letter := byte('A' + own - 1)
+		switch own {
 		case 24:
 			letter = 'Y'
-		case 0, 25:
+		case 0:
 			letter = 'Z'
 		}
 		if lower {
 			letter += 'a' - 'A'
 		}
 		k := n
-		if i != 0 && i != 25 {
+		if own != 0 {
 			if n >= 2 {
 				gates.WriteByte(letter)
 			}
@@ -297,12 +299,14 @@ func decodeArk(r *bitReader) (string, error) {
 			rest.WriteString(strconv.Itoa(k))
 		}
 	}
-	square(25, count[0][25], true)
-	for i := 24; i >= 1; i-- {
-		square(i, count[0][i], true)
-		square(i, count[1][i], false)
+	square(0, count[0][25], true)
+	for q := 24; q >= 1; q-- {
+		square(q, count[0][q], true)
 	}
 	square(0, count[1][0], false)
+	for q := 24; q >= 1; q-- {
+		square(q, count[1][25-q], false)
+	}
 	if gates.Len() > 0 {
 		sb.WriteString("(" + gates.String() + ")")
 	}

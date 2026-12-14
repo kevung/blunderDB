@@ -1339,8 +1339,11 @@ does.
 
 Print the **ArkID** of a position given as an XGID, an OGID or an ArkID:
 blunderDB's readable text notation, `[score]dice:cube(gates)rest`, written from
-the side of the player on roll (`[34]65:x2(ySQmLhfA)S3Qm3L3hf3` is the opening at
-3-away/4-away, 6-5 to play, cube at 4 held by the roller). An ArkID given as an
+the side of the player on roll (`[34]65:x2(ymhfYMHF)m3hf3M3HF3` is the opening at
+3-away/4-away, 6-5 to play, cube at 4 held by the roller). Lowercase letters are
+the roller's checkers, uppercase the opponent's, and each side numbers its points
+from its own bearing off: `[$]51:cbaA` is one checker on each of the roller's
+points 3, 2 and 1, and one on the opponent's own point 1. An ArkID given as an
 argument, in either form, comes back canonical. Pure computation: no database
 file is involved. `epc`, `rolls`, `scoremap`, `cubematrix`, `rollout` and
 `gnubgid` also take an ArkID, and `capture` and `search` write one with
@@ -1357,7 +1360,7 @@ file is involved. `epc`, `rolls`, `scoremap`, `cubematrix`, `rollout` and
 **Example:**
 ```bash
 ./blunderDB arkid 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10'
-./blunderDB arkid --expanded '[34]65:x2(ySQmLhfA)S3Qm3L3hf3'
+./blunderDB arkid --expanded '[34]65:x2(ymhfYMHF)m3hf3M3HF3'
 ```
 
 ## Capture Command
@@ -2783,7 +2786,9 @@ Usage: blunderdb arkid [options] <XGID|OGID|ArkID>
 
 Print the ArkID of a position, blunderDB's readable notation:
 [score]dice:cube(gates)rest, written from the side of the player on roll
-(lowercase letters; the opponent is uppercase). Two spellings of one
+(lowercase letters; the opponent is uppercase), each side numbering its
+points from its own bearing off: f is the roller's 6-point, F the
+opponent's. Two spellings of one
 position by blunderDB are identical to the character. An ArkID given as
 argument, in either form, comes back canonical.
 
@@ -2795,7 +2800,8 @@ Options:
 
 Examples:
   blunderdb arkid 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10'
-  blunderdb arkid --expanded '[34]65:x2(ySQmLhfA)S3Qm3L3hf3'
+  blunderdb arkid --expanded '[34]65:x2(ymhfYMHF)m3hf3M3HF3'
+  blunderdb arkid '[$]51:cbaA'
 ```
 
 ### `blunderdb bearoff delete`

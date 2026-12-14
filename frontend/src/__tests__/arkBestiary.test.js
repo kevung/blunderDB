@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SQUARES, bestiaryEntry, bestiaryLanguage, splitArkID, arkTarget, pointLabel } from '../utils/arkBestiary.js';
+import { SQUARES, bestiaryEntry, bestiaryLanguage, splitArkID, arkTarget, pointLabel, arkLetterOfPoint, arkPointOfLetter } from '../utils/arkBestiary.js';
 
 const DOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../doc/source');
 
@@ -65,17 +65,17 @@ describe('splitArkID', () => {
             .join('');
 
     test('compact: score, dice, cube, gates, rest', () => {
-        expect(splitArkID('[34]65:x2(ySQmLhfA)S3Qm3L3hf3')).toEqual([
+        expect(splitArkID('[34]65:x2(ymhfYMHF)m3hf3M3HF3')).toEqual([
             { field: 'score', text: '[34]' },
             { field: 'dice', text: '65' },
             { field: 'cube', text: ':x2' },
-            { field: 'gates', text: '(ySQmLhfA)' },
-            { field: 'rest', text: 'S3Qm3L3hf3' }
+            { field: 'gates', text: '(ymhfYMHF)' },
+            { field: 'rest', text: 'm3hf3M3HF3' }
         ]);
     });
 
     test('developed: one group per side', () => {
-        const s = '[34]65:x2(ymhf)m3hf3(SQLA)S3QL3';
+        const s = '[34]65:x2(ymhf)m3hf3(YMHF)M3HF3';
         expect(splitArkID(s).map((p) => p.field)).toEqual(['score', 'dice', 'cube', 'gates', 'rest', 'gates', 'rest']);
         expect(join(s)).toBe(s);
     });
@@ -111,8 +111,8 @@ describe('a letter designates the square it names on the board as drawn', () => 
             points[i] = { checkers: n, color: 1 };
         return points;
     };
-    // [34]65:x2(ySQmLhfA)S3Qm3L3hf3 — what each letter holds, whoever is on roll.
-    const HELD = { y: 2, m: 5, h: 3, f: 5, A: 2, L: 5, Q: 3, S: 5 };
+    // [34]65:x2(ymhfYMHF)m3hf3M3HF3 — what each letter holds, whoever is on roll.
+    const HELD = { y: 2, m: 5, h: 3, f: 5, Y: 2, M: 5, H: 3, F: 5 };
 
     for (const onRoll of [0, 1]) {
         test(`player ${onRoll + 1} on roll`, () => {
@@ -122,7 +122,9 @@ describe('a letter designates the square it names on the board as drawn', () => 
                 const target = /** @type {{ point: number }} */ (arkTarget(letter, flipped));
                 const owner = letter === letter.toLowerCase() ? onRoll : 1 - onRoll;
                 expect(points[target.point]).toEqual({ checkers: n, color: owner });
-                expect(pointLabel(target.point, flipped, 'letters')).toBe(letter.toUpperCase());
+                // The label is the player on roll's letter: the opponent's point q is its 25-q.
+                const own = letter === letter.toLowerCase() ? letter : arkLetterOfPoint(25 - Number(arkPointOfLetter(letter))).toLowerCase();
+                expect(pointLabel(target.point, flipped, 'letters')).toBe(own);
             }
             // The on-roll bar is the one a checker of the player on roll enters from.
             expect(arkTarget('z', flipped)).toEqual({ point: onRoll === 0 ? 25 : 0 });
@@ -133,7 +135,7 @@ describe('a letter designates the square it names on the board as drawn', () => 
 
     test('labels: numbers by default, letters, both', () => {
         expect([1, 23, 24].map((p) => pointLabel(p, false, 'numbers'))).toEqual(['1', '23', '24']);
-        expect([1, 23, 24].map((p) => pointLabel(p, false, 'letters'))).toEqual(['A', 'W', 'Y']);
-        expect([1, 24].map((p) => pointLabel(p, true, 'both'))).toEqual(['Y24', 'A1']);
+        expect([1, 23, 24].map((p) => pointLabel(p, false, 'letters'))).toEqual(['a', 'w', 'y']);
+        expect([1, 24].map((p) => pointLabel(p, true, 'both'))).toEqual(['y24', 'a1']);
     });
 });

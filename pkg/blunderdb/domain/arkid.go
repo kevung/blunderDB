@@ -10,16 +10,17 @@ import (
 // ArkID (Animal Register Key) is blunderDB's own readable, pronounceable
 // spelling of a Position: [score]dice:cube(gates)rest.
 //
-//	[34]65:x2(ySQmLhfA)S3Qm3L3hf3
+//	[34]65:x2(ymhfYMHF)m3hf3M3HF3
 //
 // # The viewpoint
 //
 // A Position is stored from the side of the player on roll (Black, index 0,
 // after NormalizeForStorage), so the ArkID is written from that side too:
 // lowercase letters are the player on roll, uppercase letters the opponent,
-// and both are numbered the way the player on roll numbers the board. The
-// letters A to W are points 1 to 23, Y is point 24, Z is the bar. X is the
-// cube. A letter is the initial of an animal (the bestiary of the glossary)
+// and each camp is numbered from its own bearing off: f is the player on
+// roll's point 6, F the opponent's point 6 (the player on roll's point 19).
+// The opening position therefore reads the same in both cases. The letters A
+// to W are points 1 to 23, Y is point 24, Z is the bar. X is the cube. A letter is the initial of an animal (the bestiary of the glossary)
 // that helps remember which point it is.
 //
 // # The fields
@@ -50,9 +51,10 @@ import (
 // The reader takes the compact form and the developed form (every lowercase
 // letter, then every uppercase letter, each with its own parentheses), any
 // order and any number of parenthesised groups. The writer produces the
-// canonical compact form (EncodeArkID), whose order is the bar of the player
-// on roll, the points 24 to 1 with both sides mixed, then the opponent's bar;
-// or the developed form on request (EncodeArkIDExpanded). Two spellings of one
+// canonical compact form (EncodeArkID), whose order, in the gates as in the
+// rest, is the player on roll's bar then its points 24 to 1, then the
+// opponent's bar then its points 24 to 1; or the developed form on request
+// (EncodeArkIDExpanded). Two spellings of one
 // Position by blunderDB are therefore identical to the character.
 //
 // # What the notation does not carry
@@ -99,46 +101,71 @@ func arkPoint(upper byte) (int, bool) {
 }
 
 type arkSquare struct {
-	point int // 1..24 for a point, 25 for a bar
+	point int // board index of the normalised position: 1..24, 25 or 0 for a bar
 	n     int
 	upper bool
 }
 
+// arkIndex maps a camp's own square (1..24, or 0 for its bar) to the board
+// index of the normalised position: the player on roll numbers the board as
+// stored, the opponent from the other end (its point q is index 25-q, its bar
+// index 0).
+func arkIndex(own int, upper bool) int {
+	switch {
+	case !upper && own == 0:
+		return 25
+	case !upper:
+		return own
+	case own == 0:
+		return 0
+	default:
+		return 25 - own
+	}
+}
+
+// arkName is the letter of board index i in the case of its camp, numbered
+// from that camp's own bearing off.
+func arkName(i int, upper bool) byte {
+	own := i
+	if upper {
+		own = 25 - i
+	}
+	l := arkLetter(own)
+	if !upper {
+		l += 'a' - 'A'
+	}
+	return l
+}
+
 // arkSquares lists the occupied squares of a normalised position, in the
-// canonical order: the on-roll bar, points 24 to 1, the opponent's bar.
+// canonical order: the player on roll's bar then its points 24 to 1, then the
+// opponent's bar then its points 24 to 1, each camp in its own numbering.
 func arkSquares(norm *Position) ([]arkSquare, error) {
-	var out []arkSquare
 	var total [2]int
-	at := func(i int) (Point, error) {
-		p := norm.Board.Points[i]
-		if p.Checkers <= 0 {
-			return p, nil
-		}
-		if p.Color != Black && p.Color != White {
-			return p, fmt.Errorf("%w: point %d holds checkers of no colour", ErrInvalidArkID, i)
-		}
-		total[p.Color] += p.Checkers
-		return p, nil
-	}
-	order := make([]int, 0, 26)
-	order = append(order, 25)
-	for i := 24; i >= 1; i-- {
-		order = append(order, i)
-	}
-	order = append(order, 0)
-	for _, i := range order {
-		p, err := at(i)
-		if err != nil {
-			return nil, err
-		}
+	for i, p := range norm.Board.Points {
 		if p.Checkers <= 0 {
 			continue
 		}
-		switch {
-		case i == 25 && p.Color != Black, i == 0 && p.Color != White:
+		if p.Color != Black && p.Color != White {
+			return nil, fmt.Errorf("%w: point %d holds checkers of no colour", ErrInvalidArkID, i)
+		}
+		if i == 25 && p.Color != Black || i == 0 && p.Color != White {
 			return nil, fmt.Errorf("%w: checkers of the wrong colour on the bar", ErrInvalidArkID)
 		}
-		out = append(out, arkSquare{point: i, n: p.Checkers, upper: p.Color == White})
+		total[p.Color] += p.Checkers
+	}
+	var out []arkSquare
+	for _, upper := range [2]bool{false, true} {
+		color := Black
+		if upper {
+			color = White
+		}
+		for _, own := range [25]int{0, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1} {
+			i := arkIndex(own, upper)
+			if p := norm.Board.Points[i]; p.Checkers > 0 && p.Color == color {
+				out = append(out, arkSquare{point: i, n: p.Checkers, upper: upper})
+			}
+		}
 	}
 	if total[Black] > 15 || total[White] > 15 {
 		return nil, fmt.Errorf("%w: more than 15 checkers for one player", ErrInvalidArkID)
@@ -227,10 +254,7 @@ func arkEncode(pos *Position, expanded bool) (string, error) {
 			if !keep(s) {
 				continue
 			}
-			letter := arkLetter(s.point)
-			if !s.upper {
-				letter += 'a' - 'A'
-			}
+			letter := arkName(s.point, s.upper)
 			k := s.n
 			if s.point != 25 && s.point != 0 {
 				if s.n >= 2 {
@@ -445,8 +469,9 @@ func arkParseBoard(pos *Position, rest string) error {
 				if upper {
 					u = 1
 				}
+				p = arkIndex(p, upper)
 				if marks[p].gate {
-					return arkErr("point %c is a gate twice", arkLetter(p))
+					return arkErr("point %d of the player on roll is a gate twice", p)
 				}
 				marks[p].gate = true
 				gate[u][p] = true
@@ -482,8 +507,9 @@ func arkParseBoard(pos *Position, rest string) error {
 				bar[u] = k
 				continue
 			}
+			p = arkIndex(p, upper)
 			if marks[p].item {
-				return arkErr("point %c is written twice", arkLetter(p))
+				return arkErr("point %d of the player on roll is written twice", p)
 			}
 			marks[p].item = true
 			count[u][p] = k
@@ -501,13 +527,13 @@ func arkParseBoard(pos *Position, rest string) error {
 				}
 			} else if count[u][p] > 0 {
 				if count[u][p] != 1 {
-					return arkErr("point %c holds %d checkers and needs a gate", arkLetter(p), count[u][p])
+					return arkErr("point %c holds %d checkers and needs a gate", arkName(p, u == 1), count[u][p])
 				}
 				n[u] = 1
 			}
 		}
 		if n[0] > 0 && n[1] > 0 {
-			return arkErr("point %c is held by both players", arkLetter(p))
+			return arkErr("points %c and %c are one point, held by both players", arkName(p, false), arkName(p, true))
 		}
 		switch {
 		case n[0] > 0:

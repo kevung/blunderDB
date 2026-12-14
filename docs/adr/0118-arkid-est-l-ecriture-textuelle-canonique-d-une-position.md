@@ -14,9 +14,11 @@ perdre l'identité d'une position (ADR-0001).
 ## Décision
 
 1. **Une grammaire, `[score]dés:videau(portes)reste`**, écrite du côté du joueur au trait : les
-   minuscules sont ses pions, les majuscules ceux de l'adversaire, tous numérotés comme le
-   joueur au trait numérote son plateau. `A`…`W` sont les points 1 à 23, `Y` le point 24, `Z`
-   la barre, `X` est le videau. Une lettre est l'initiale d'un animal (le bestiaire du
+   minuscules sont ses pions, les majuscules ceux de l'adversaire, et chaque camp numérote ses
+   points depuis sa propre sortie (amendement « chaque camp depuis sa sortie ») : `f` est le
+   point 6 du joueur au trait, `F` le point 6 de l'adversaire, soit le point 19 du joueur au
+   trait. `A`…`W` sont les points 1 à 23, `Y` le point 24, `Z` la barre, `X` est le videau. La
+   position de départ s'écrit `(ymhfYMHF)m3hf3M3HF3`. Une lettre est l'initiale d'un animal (le bestiaire du
    glossaire) : le moyen mnémotechnique est la raison d'être de la notation.
 2. **Le point de vue est celui du stockage.** Une position est stockée du côté du joueur au
    trait (`NormalizeForStorage`), l'ArkID s'écrit depuis cette forme et se relit en elle : la
@@ -24,7 +26,9 @@ perdre l'identité d'une position (ADR-0001).
    au trait dans la source.
 3. **Lecture tolérante, écriture stricte.** Le lecteur prend la forme compacte et la forme
    développée, un ordre libre et plusieurs groupes de parenthèses ; l'écrivain produit
-   toujours la forme compacte canonique (la développée sur demande). Deux écritures de la
+   toujours la forme compacte canonique (la développée sur demande), dont l'ordre, dans les
+   portes comme dans le reste, est par camp : `z` puis les minuscules du point 24 au point 1,
+   puis `Z` puis les majuscules du point 24 au point 1. Deux écritures de la
    même position par blunderDB sont identiques au caractère près ; c'est ce qui permet de
    comparer deux ArkID comme deux chaînes.
 4. **Le score est celui de la position**, un *Away score* (CONTEXT.md) : deux chiffres accolés
@@ -48,6 +52,8 @@ perdre l'identité d'une position (ADR-0001).
 ## Conséquences
 
 - Aucun changement de schéma, aucun changement de l'empreinte (`engine.init` intact).
+- La numérotation par camp est une rupture nette, sans marqueur de version : un ArkID écrit
+  avant elle se relit selon la règle actuelle, donc en une autre position ou en erreur.
 - Le bestiaire est de la documentation traduite par langue, pas du code : les lettres sont
   les mêmes partout. Le français et l'anglais sont aussi une donnée de l'interface (voir
   l'amendement).
@@ -69,3 +75,20 @@ Le glossaire reste le texte de référence : `arkBestiary.test.js` compare la ta
 L'ArkID affiché et sa forme développée viennent de l'encodeur du domaine (`App.ArkID`) ; le
 découpage en champs pour la coloration se fait en frontend sur la chaîne écrite, parce qu'il
 est purement lexical et que la grammaire de l'écriture est fixée ici.
+
+## Amendement — chaque camp depuis sa sortie
+
+Les majuscules suivaient la numérotation du joueur au trait : le point 6 de l'adversaire
+s'écrivait `S`, et la lettre ne désignait plus, pour lui, le point que l'animal rappelle. La
+raison d'être de la notation étant mnémotechnique (§1), chaque camp est désormais numéroté
+depuis sa propre sortie : la minuscule de `p` est le point `p` du joueur au trait, la majuscule
+de `q` le point `q` de l'adversaire (le point `25-q` du joueur au trait). L'ordre canonique
+devient celui de chaque camp, l'un après l'autre (§3). Seule l'écriture change : la forme
+normalisée (le joueur au trait est Noir) et l'empreinte Zobrist restent celles de §2.
+
+La rupture est nette, sans marqueur de version (conséquences) : un marqueur alourdirait chaque
+écriture pour relire des chaînes qu'aucune base ne stocke — l'ArkID se calcule depuis la
+position, il n'est jamais enregistré. Les codes de réimport des feuilles imprimées
+(`arkqr`) ne portent pas le texte ArkID mais les cases du plateau normalisé ; une feuille
+imprimée avant se relit donc juste. Seul le texte ArkID imprimé ou copié avant, retapé à la
+main, se lit autrement.

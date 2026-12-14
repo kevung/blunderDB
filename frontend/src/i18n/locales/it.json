@@ -4292,7 +4292,7 @@
         "bar": "barra",
         "cube": "cubo",
         "rule1": "minuscole: giocatore di turno · MAIUSCOLE: avversario",
-        "rule2": "punte numerate dal giocatore di turno · pedine uscite: 15 meno il totale",
+        "rule2": "ogni campo numera le punte dalla propria uscita: f = la sua punta 6 · pedine uscite: 15 meno il totale",
         "rule3": "X?: cubo offerto, da accettare o rifiutare",
         "fieldName": {
             "score": "Punteggio",

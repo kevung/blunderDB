@@ -309,7 +309,11 @@ arkid — ArkID
 
 Écrit l'**ArkID** d'une position donnée par XGID, par OGID ou par ArkID :
 la notation textuelle de blunderDB, lisible et prononçable
-(``[34]65:x2(ySQmLhfA)S3Qm3L3hf3``, voir le :ref:`glossaire <glossaire>`). Un
+(``[34]65:x2(ymhfYMHF)m3hf3M3HF3``, voir le :ref:`glossaire <glossaire>`).
+Les minuscules sont les pions du joueur au trait, les majuscules ceux de
+l'adversaire, et chaque camp numérote ses points depuis sa propre sortie :
+``[$]51:cbaA`` est un pion sur chacun des points 3, 2 et 1 du joueur au trait
+et un pion sur le point 1 de l'adversaire. Un
 ArkID passé en argument, sous l'une ou l'autre forme, revient sous sa forme
 canonique. Calcul pur : aucun fichier de base de données n'est impliqué.
 
@@ -328,7 +332,8 @@ canonique. Calcul pur : aucun fichier de base de données n'est impliqué.
 .. code-block:: bash
 
    ./blunderdb arkid 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10'
-   ./blunderdb arkid --expanded '[34]65:x2(ySQmLhfA)S3Qm3L3hf3'
+   ./blunderdb arkid --expanded '[34]65:x2(ymhfYMHF)m3hf3M3HF3'
+   ./blunderdb arkid '[$]51:cbaA'
 
 Les commandes qui prennent une position en argument (``epc``, ``rolls``,
 ``scoremap``, ``cubematrix``, ``rollout``, ``gnubgid``) acceptent aussi un

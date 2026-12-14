@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:45+0100\n"
+"POT-Creation-Date: 2026-12-14 11:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2103,20 +2103,22 @@ msgstr ""
 msgid ""
 "**Étiquettes des points** — *numéros* (par défaut), *lettres ArkID* ou "
 "*les deux*, sur le plateau principal seulement (pas sur les diagrammes, "
-"les impressions ni les exports). Les lettres suivent la numérotation du "
-"joueur au trait ; avec des lettres, le survol d'un point donne son animal"
-" ;"
+"les impressions ni les exports). Chaque point porte la lettre du joueur "
+"au trait, en minuscule (``f`` pour son point 6) : la lettre de "
+"l'adversaire est celle du point d'en face, ``F`` sur le point 19 ; avec "
+"des lettres, le survol d'un point donne son animal ;"
 msgstr ""
 "**Подписи пунктов** — *номера* (по умолчанию), *буквы ArkID* или *оба*, "
 "только на основной доске (не на диаграммах, не в печати и не в экспорте)."
-" Буквы следуют нумерации игрока на ходу; при буквах наведение на пункт "
-"показывает его животное;"
+" Каждый пункт несёт букву игрока, чей ход, строчную (``f`` для его 6-го "
+"пункта): буква соперника — это буква противоположного пункта, ``F`` на "
+"пункте 19; при буквах наведение на пункт показывает его животное;"
 
-#: ../../source/manuel_interface.rst:897
+#: ../../source/manuel_interface.rst:899
 msgid "**Ouvrir la fiche** — la fiche ArkID."
 msgstr "**Открыть справку** — справка ArkID."
 
-#: ../../source/manuel_interface.rst:899
+#: ../../source/manuel_interface.rst:901
 msgid ""
 "La **fiche ArkID** (aussi par ``arkid ?`` dans la ligne de commande) lit "
 "la position affichée : son ArkID compact coloré par champ (score, dés, "
@@ -2130,7 +2132,7 @@ msgstr ""
 "форму; бестиарий от A до Z (по-французски для французского интерфейса, "
 "по-английски для всех остальных языков); и три правила чтения."
 
-#: ../../source/manuel_interface.rst:907
+#: ../../source/manuel_interface.rst:909
 msgid ""
 "L'onglet **Maintenance** montre l'état de santé de la base : une ligne "
 "par opération, avec son compte, sa dernière exécution (date et issue : "
@@ -2142,7 +2144,7 @@ msgstr ""
 "отменено или ошибка) и действием. Сам по себе, при открытии, запускается "
 "только расчёт матчей без статистики."
 
-#: ../../source/manuel_interface.rst:912
+#: ../../source/manuel_interface.rst:914
 msgid ""
 "**Positions sans analyse** — les positions qui ne portent aucune analyse "
 "; l'action est l'analyse gammonNet décrite plus bas. Les positions que "
@@ -2154,11 +2156,11 @@ msgstr ""
 "отказывается оценивать (танец, счёт вне таблицы матча), остаются в этом "
 "счётчике, который поэтому не обязательно доходит до нуля."
 
-#: ../../source/manuel_interface.rst:916
+#: ../../source/manuel_interface.rst:918
 msgid "**Analyses gammonNet périmées** — décrites plus bas."
 msgstr "**Устаревшие анализы gammonNet** — описаны ниже."
 
-#: ../../source/manuel_interface.rst:917
+#: ../../source/manuel_interface.rst:919
 msgid ""
 "**Matchs sans statistiques** — les matchs dont les statistiques ne sont "
 "pas encore calculées ; l'action les calcule tous. Une base ouverte en "
@@ -2181,7 +2183,7 @@ msgstr ""
 "рассчитывает их, что может быть долго на большой базе: панель "
 "«Статистика» тогда показывает это число, которое открывает эту вкладку."
 
-#: ../../source/manuel_interface.rst:927
+#: ../../source/manuel_interface.rst:929
 msgid ""
 "**Colonnes d'analyse** — les colonnes que la recherche et les "
 "statistiques interrogent sont une projection des analyses stockées, "
@@ -2192,7 +2194,7 @@ msgstr ""
 "являются проекцией сохранённых анализов, остающихся нетронутыми: действие"
 " пересчитывает их, ничего не импортируя заново."
 
-#: ../../source/manuel_interface.rst:930
+#: ../../source/manuel_interface.rst:932
 msgid ""
 "**Analyses à l'ancien format** — réécrit au format binaire les analyses "
 "qu'une version antérieure stockait en JSON."
@@ -2200,7 +2202,7 @@ msgstr ""
 "**Анализы в старом формате** — переписывает в двоичном формате анализы, "
 "которые предыдущая версия хранила в JSON."
 
-#: ../../source/manuel_interface.rst:932
+#: ../../source/manuel_interface.rst:934
 msgid ""
 "**Chances de videau XG inversées** — les analyses de videau collées "
 "depuis XG avec O au trait dont les chances de gain, de gammon et de "
@@ -2212,11 +2214,11 @@ msgstr ""
 "на той стороне; действие восстанавливает их. Сомнительные случаи остаются"
 " как есть (см. ``blunderdb repair --xg-cube-sides``)."
 
-#: ../../source/manuel_interface.rst:936
+#: ../../source/manuel_interface.rst:938
 msgid "**Corbeille** — le nombre d'entrées de la corbeille, qui l'ouvre."
 msgstr "**Корзина** — число записей в корзине; щелчок по нему открывает её."
 
-#: ../../source/manuel_interface.rst:937
+#: ../../source/manuel_interface.rst:939
 msgid ""
 "**Espace récupérable** — l'espace libre du fichier, que le compactage "
 "décrit plus haut rend au disque."
@@ -2224,7 +2226,7 @@ msgstr ""
 "**Освобождаемое место** — свободное место файла, которое описанное выше "
 "сжатие возвращает диску."
 
-#: ../../source/manuel_interface.rst:940
+#: ../../source/manuel_interface.rst:942
 msgid ""
 "Un compte coûteux (il lit une table entière) attend le bouton "
 "**Compter**. Un compte de positions ouvre ces positions dans la liste ; "
@@ -2248,7 +2250,7 @@ msgstr ""
 "(см. ниже). В базе, открытой только для чтения, действия отключены. Те же"
 " операции есть в командной строке (``blunderdb maintenance``)."
 
-#: ../../source/manuel_interface.rst:951
+#: ../../source/manuel_interface.rst:953
 msgid ""
 "L'onglet **gammonNet** règle l'évaluateur embarqué (voir `ADR-0011 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-"
@@ -2263,7 +2265,7 @@ msgstr ""
 "evaluator-s-edge.md>`__). В ней задаются две глубины поиска, названные и "
 "хранимые раздельно — понижение одной никогда не меняет другую:"
 
-#: ../../source/manuel_interface.rst:955
+#: ../../source/manuel_interface.rst:957
 msgid ""
 "**Profondeur d'affichage** — le confort interactif pendant l'édition du "
 "plateau ; jamais écrite en base."
@@ -2271,7 +2273,7 @@ msgstr ""
 "**Глубина отображения** — комфорт интерактивной работы при редактировании"
 " доски; никогда не записывается в базу."
 
-#: ../../source/manuel_interface.rst:957
+#: ../../source/manuel_interface.rst:959
 msgid ""
 "**Profondeur d'analyse** — ce que le lot d'analyse après import écrit "
 "dans l'Analyse d'une position."
@@ -2279,7 +2281,7 @@ msgstr ""
 "**Глубина анализа** — то, что пакетный анализ после импорта записывает в "
 "анализ позиции."
 
-#: ../../source/manuel_interface.rst:960
+#: ../../source/manuel_interface.rst:962
 msgid ""
 "Une troisième, la **profondeur en transcription** (0, 1 ou 2-ply, "
 "**0-ply** par défaut), règle le classement des coups candidats pendant la"
@@ -2291,7 +2293,7 @@ msgstr ""
 "только она применяется там, а анализ записанного матча сохраняет глубину "
 "анализа."
 
-#: ../../source/manuel_interface.rst:965
+#: ../../source/manuel_interface.rst:967
 msgid ""
 "Les deux premières valent par défaut **2-ply**, la configuration "
 "canonique. Le menu marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le "
@@ -2321,7 +2323,7 @@ msgstr ""
 "доделывание, что полезно для библиотеки, созданной до появления этой "
 "функции."
 
-#: ../../source/manuel_interface.rst:979
+#: ../../source/manuel_interface.rst:981
 msgid ""
 "Une prise ou un refus est évalué par gammonNet sur la décision du "
 "doubleur, avant le double. Un verdict gammonNet écrit sur une telle "
@@ -2340,7 +2342,7 @@ msgstr ""
 "строка *Позиции без анализа* вкладки *Обслуживание* (или автоматический "
 "анализ после импорта) не оценит её заново."
 
-#: ../../source/manuel_interface.rst:987
+#: ../../source/manuel_interface.rst:989
 msgid ""
 "La ligne **Analyses gammonNet périmées** de l'onglet *Maintenance* couvre"
 " le cas inverse : une position déjà analysée par gammonNet, mais dont "
@@ -2369,7 +2371,7 @@ msgstr ""
 "базы: оно ждёт кнопки **Подсчитать**. Пакет пересчитывает собственный "
 "список в момент запуска."
 
-#: ../../source/manuel_interface.rst:999
+#: ../../source/manuel_interface.rst:1001
 msgid ""
 "Les deux lots sont **bornés, visibles et annulables, jamais un démon "
 "silencieux** : leur progression (``positions analysées / total``, dès "
@@ -2401,7 +2403,7 @@ msgstr ""
 "также позицию, которая считается в данный момент, — она остаётся без "
 "анализа."
 
-#: ../../source/manuel_interface.rst:1013
+#: ../../source/manuel_interface.rst:1015
 msgid ""
 "Un seul travail écrit la bibliothèque à la fois : un lot gammonNet, un "
 "rollout stocké ou une opération de maintenance. Un travail demandé "
@@ -2425,7 +2427,7 @@ msgstr ""
 "Выполняющийся пакет gammonNet также уступает очередь, между двумя "
 "позициями, роллауту, который считает без записи."
 
-#: ../../source/manuel_interface.rst:1025
+#: ../../source/manuel_interface.rst:1027
 msgid ""
 "Le même onglet porte le **réglage des rollouts** lancés depuis le panneau"
 " Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : "
@@ -2443,7 +2445,7 @@ msgstr ""
 "партий (кратное 36), предел JSD, глубина (ply), число кандидатов, "
 "начальное значение генератора и число процессов."
 
-#: ../../source/manuel_interface.rst:1032
+#: ../../source/manuel_interface.rst:1034
 msgid ""
 "**Table d'équité de match de la base.** Au bas de l'onglet, la liste "
 "**Table d'équité de match (MET) de la base** choisit la table avec "
@@ -2482,7 +2484,7 @@ msgstr ""
 " game не исключается никогда. Смена таблицы не переписывает ни один "
 "анализ: меняется лишь то, что учитывают сравнения."
 
-#: ../../source/manuel_interface.rst:1051
+#: ../../source/manuel_interface.rst:1053
 msgid ""
 "L'évaluation en direct du panneau et la grille de videau sont valorisées "
 "avec la table de la base, comme les analyses qu'elle enregistre. Une "
@@ -2500,7 +2502,7 @@ msgstr ""
 "Анализ gammonNet, заменённый анализом другого движка (XG, GNUbg), снова "
 "считается рассчитанным с Kazaross-XG2."
 
-#: ../../source/manuel_interface.rst:1059
+#: ../../source/manuel_interface.rst:1061
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
@@ -2522,7 +2524,7 @@ msgstr ""
 " ход берётся из таблицы ходов самого матча, записанной при импорте, "
 "независимо от того, нёс ли файл анализ."
 
-#: ../../source/manuel_interface.rst:1069
+#: ../../source/manuel_interface.rst:1071
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : ``blunderdb repair`` recalcule les colonnes à partir "
@@ -2533,7 +2535,7 @@ msgstr ""
 "``blunderdb repair`` пересчитывает столбцы по уже сохранённым анализам и "
 "ходам и возвращает этим матчам их PR (см. :ref:`repair <cli_repair>`)."
 
-#: ../../source/manuel_interface.rst:1074
+#: ../../source/manuel_interface.rst:1076
 msgid ""
 "Une réserve honnête : une position est identifiée par sa structure, donc "
 "une position rencontrée deux fois — bien jouée une fois, mal l'autre — ne"
@@ -2546,11 +2548,11 @@ msgstr ""
 " разницу, разницу первого записанного вхождения. Это не особенность "
 "данного расчёта: библиотека XG устроена ровно так же."
 
-#: ../../source/manuel_interface.rst:1082
+#: ../../source/manuel_interface.rst:1084
 msgid "Dossier surveillé"
 msgstr "Отслеживаемая папка"
 
-#: ../../source/manuel_interface.rst:1084
+#: ../../source/manuel_interface.rst:1086
 msgid ""
 "L'onglet **Dossier surveillé** demande à blunderDB de regarder un dossier"
 " pendant qu'il tourne et d'importer chaque fichier de match qui y "
@@ -2562,7 +2564,7 @@ msgstr ""
 "**появляется**. Сыграть сессию в eXtreme Gammon, вернуться в blunderDB — "
 "и матчи уже там."
 
-#: ../../source/manuel_interface.rst:1089
+#: ../../source/manuel_interface.rst:1091
 msgid ""
 "Rien n'est deviné. Tant qu'aucun dossier n'est désigné, il n'y a pas de "
 "surveillance : blunderDB ne se met pas à lire un répertoire parce qu'il a"
@@ -2577,11 +2579,11 @@ msgstr ""
 "путь только если он действительно существует; иначе она об этом говорит, "
 "и указать папку — ваше дело."
 
-#: ../../source/manuel_interface.rst:1095
+#: ../../source/manuel_interface.rst:1097
 msgid "Trois points méritent d'être connus avant d'activer la case :"
 msgstr "Три вещи стоит знать, прежде чем поставить галочку:"
 
-#: ../../source/manuel_interface.rst:1097
+#: ../../source/manuel_interface.rst:1099
 msgid ""
 "**Seuls les fichiers qui apparaissent sont importés.** Ce que le dossier "
 "contient déjà au moment où la surveillance démarre est enregistré comme "
@@ -2597,7 +2599,7 @@ msgstr ""
 "для этого и существует, — и эти два прекрасно складываются: сначала "
 "импорт, потом слежение."
 
-#: ../../source/manuel_interface.rst:1103
+#: ../../source/manuel_interface.rst:1105
 msgid ""
 "**Un fichier n'est importé qu'une fois sa taille stable.** Un match qu'un"
 " autre programme est en train d'écrire grossit d'un coup d'œil à l'autre "
@@ -2610,7 +2612,7 @@ msgstr ""
 "недописанного дал бы ошибку разбора, с которой никто ничего не сделает. "
 "Поэтому blunderDB ждёт, пока увидит один и тот же файл дважды неизменным."
 
-#: ../../source/manuel_interface.rst:1108
+#: ../../source/manuel_interface.rst:1110
 msgid ""
 "**L'import est silencieux.** Vous étiez en train d'étudier une position "
 "quand vos matchs sont arrivés : vous reprendre l'écran serait le pire "
@@ -2633,7 +2635,7 @@ msgstr ""
 "ручным импортом: те же обнаруженные дубликаты, та же пачка импорта, тот "
 "же автоматический анализ, если он включён."
 
-#: ../../source/manuel_interface.rst:1119
+#: ../../source/manuel_interface.rst:1121
 msgid ""
 "L'intervalle par défaut est de dix secondes ; le plancher est de deux. Le"
 " dossier n'est pas parcouru récursivement : un dossier surveillé est "
@@ -2647,7 +2649,7 @@ msgstr ""
 " не останавливает слежение и не выдаёт своё содержимое за новое при "
 "возвращении."
 
-#: ../../source/manuel_interface.rst:1125
+#: ../../source/manuel_interface.rst:1127
 msgid ""
 "La même surveillance existe en ligne de commande, avec ``blunderdb import"
 " --type batch --dir <dossier> --watch`` (voir :ref:`cli`) : c'est la "
@@ -2657,11 +2659,11 @@ msgstr ""
 "batch --dir <папка> --watch`` (см. :ref:`cli`) — это форма, которой могут"
 " пользоваться сервер, планировщик или скрипт."
 
-#: ../../source/manuel_interface.rst:1133
+#: ../../source/manuel_interface.rst:1135
 msgid "Synchroniser deux machines"
 msgstr "Синхронизация двух компьютеров"
 
-#: ../../source/manuel_interface.rst:1135
+#: ../../source/manuel_interface.rst:1137
 msgid ""
 "Copier sa base ``.db`` d'une machine à l'autre, ou la ranger dans un "
 "dossier synchronisé (Syncthing, Dropbox…), finit par l'abîmer : SQLite "
@@ -2680,7 +2682,7 @@ msgstr ""
 "выбор: Syncthing, USB-флешка, электронная почта; ни сервера, ни учётной "
 "записи не требуется."
 
-#: ../../source/manuel_interface.rst:1143
+#: ../../source/manuel_interface.rst:1145
 msgid ""
 "Sur la machine A, dans la fenêtre d'export, choisissez *Toute la "
 "bibliothèque*, cochez *Seulement ce qui est nouveau depuis le dernier "
@@ -2695,7 +2697,7 @@ msgstr ""
 "``sync-<machine>-<date>.db``, содержащий только то, что попало в "
 "библиотеку после предыдущего экспорта в ту же папку; первый содержит всё."
 
-#: ../../source/manuel_interface.rst:1149
+#: ../../source/manuel_interface.rst:1151
 msgid ""
 "Sur la machine B, faites de ce dossier le :ref:`dossier surveillé "
 "<dossier_surveille>`. Chaque fichier ``.db`` qui y apparaît est fusionné "
@@ -2709,15 +2711,15 @@ msgstr ""
 "не дублируется, уже известный матч распознаётся, коллекции и уроки "
 "сливаются по имени."
 
-#: ../../source/manuel_interface.rst:1154
+#: ../../source/manuel_interface.rst:1156
 msgid "Faites de même dans l'autre sens, avec un second dossier."
 msgstr "Сделайте то же самое в обратном направлении, со второй папкой."
 
-#: ../../source/manuel_interface.rst:1156
+#: ../../source/manuel_interface.rst:1158
 msgid "Ce qu'il faut savoir :"
 msgstr "Что нужно знать:"
 
-#: ../../source/manuel_interface.rst:1158
+#: ../../source/manuel_interface.rst:1160
 msgid ""
 "**Le repère « dernière synchronisation » est chez celui qui exporte**, un"
 " par dossier de destination, et n'avance que lorsque le fichier est "
@@ -2729,7 +2731,7 @@ msgstr ""
 "завершён. Принимающий компьютер ничего не записывает. Неудавшийся экспорт"
 " оставляет отметку на месте: следующий передаёт те же строки."
 
-#: ../../source/manuel_interface.rst:1162
+#: ../../source/manuel_interface.rst:1164
 msgid ""
 "**La synchronisation se fait par ajout seul.** Une suppression ne se "
 "propage pas : supprimer un match sur A ne le supprime pas sur B. Une "
@@ -2756,7 +2758,7 @@ msgstr ""
 " его как новый комментарий. Сохранённые фильтры и колоды Anki в это не "
 "входят: экспорт режима *Вся библиотека* без этого флажка включает их."
 
-#: ../../source/manuel_interface.rst:1173
+#: ../../source/manuel_interface.rst:1175
 msgid ""
 "**Ce qu'une machine a reçu repart une fois vers l'autre**, puisque c'est "
 "nouveau dans sa bibliothèque ; l'autre le reconnaît sans rien ajouter, et"
@@ -2766,7 +2768,7 @@ msgstr ""
 "поскольку для его библиотеки это новое; другой узнаёт это, ничего не "
 "добавляя, и следующий обмен пуст."
 
-#: ../../source/manuel_interface.rst:1176
+#: ../../source/manuel_interface.rst:1178
 msgid ""
 "**Un fichier arrivé pendant que blunderDB était fermé n'est pas perdu** :"
 " au démarrage de la surveillance, chaque ``.db`` déjà présent dans le "
@@ -2784,7 +2786,7 @@ msgstr ""
 "Время от времени удаляйте уже полученные файлы ``sync-…``, чтобы этот "
 "запуск оставался быстрым."
 
-#: ../../source/manuel_interface.rst:1183
+#: ../../source/manuel_interface.rst:1185
 msgid ""
 "**Un export incrémental n'écrase jamais un fichier.** Le fichier "
 "précédent porte peut-être des lignes que l'autre machine n'a pas encore "
@@ -2796,7 +2798,7 @@ msgstr ""
 " экспорт в уже занятое имя файла отклоняется. Укажите папку, и каждый "
 "экспорт получит в ней новое имя."
 
-#: ../../source/manuel_interface.rst:1187
+#: ../../source/manuel_interface.rst:1189
 msgid ""
 "**Un fichier réécrit sous un nom déjà vu est fusionné de nouveau** : la "
 "surveillance reconnaît un fichier à son nom, sa taille et sa date de "
@@ -2805,7 +2807,7 @@ msgstr ""
 "**Файл, перезаписанный под уже встречавшимся именем, объединяется "
 "снова**: наблюдение узнаёт файл по имени, размеру и дате изменения."
 
-#: ../../source/manuel_interface.rst:1190
+#: ../../source/manuel_interface.rst:1192
 msgid ""
 "**La bibliothèque ouverte n'est jamais fusionnée dans elle-même** : si "
 "elle se trouve dans le dossier surveillé, la surveillance la passe."
@@ -2813,7 +2815,7 @@ msgstr ""
 "**Открытая библиотека никогда не сливается сама с собой**: если она лежит"
 " в отслеживаемой папке, отслеживание её пропускает."
 
-#: ../../source/manuel_interface.rst:1192
+#: ../../source/manuel_interface.rst:1194
 msgid ""
 "**Un export qui a dû écarter des lignes** (signalées dans le journal) ne "
 "fait pas avancer le repère : le suivant les retente, avec tout ce qui les"
@@ -2823,7 +2825,7 @@ msgstr ""
 "не сдвигает отметку: следующий повторяет их попытку вместе со всем, что "
 "идёт за ними."
 
-#: ../../source/manuel_interface.rst:1194
+#: ../../source/manuel_interface.rst:1196
 msgid ""
 "**Un export n'est jamais vu à moitié écrit** : il est écrit sous un nom "
 "caché puis renommé d'un coup. Un fichier protégé par mot de passe "
@@ -2835,7 +2837,7 @@ msgstr ""
 "защищённый паролем (``.dbx``), отслеживанием не подхватывается, так как "
 "оно не может запросить пароль."
 
-#: ../../source/manuel_interface.rst:1198
+#: ../../source/manuel_interface.rst:1200
 msgid ""
 "En ligne de commande, ``blunderdb export --type database --incremental "
 "--file <dossier>`` d'un côté et ``blunderdb import --type batch --dir "
@@ -2849,11 +2851,11 @@ msgstr ""
 "``\"incremental\": true`` на ``/v1/exports.sqlite`` (см. "
 ":ref:`headless`)."
 
-#: ../../source/manuel_interface.rst:1206
+#: ../../source/manuel_interface.rst:1208
 msgid "Assistant et MCP"
 msgstr "Ассистент и MCP"
 
-#: ../../source/manuel_interface.rst:1208
+#: ../../source/manuel_interface.rst:1210
 msgid ""
 "L'onglet **Assistant et MCP** règle deux choses, toutes deux désactivées "
 "par défaut."
@@ -2861,7 +2863,7 @@ msgstr ""
 "Вкладка **Ассистент и MCP** настраивает две вещи, обе по умолчанию "
 "отключены."
 
-#: ../../source/manuel_interface.rst:1211
+#: ../../source/manuel_interface.rst:1213
 msgid ""
 "Le **serveur MCP local** offre les outils de blunderDB (recherche, "
 "lecture d'une position et de son analyse, statistiques d'un joueur, "
@@ -2889,7 +2891,7 @@ msgstr ""
 "анализом позиции; ничего не стирается. Без открытого окна ``blunderdb "
 "mcp`` предоставляет те же инструменты (см. :ref:`cli`)."
 
-#: ../../source/manuel_interface.rst:1223
+#: ../../source/manuel_interface.rst:1225
 msgid ""
 "L'**assistant interne** est un client de ces mêmes outils. Aucun modèle "
 "n'est embarqué : il s'adresse à un fournisseur compatible OpenAI — Ollama"
@@ -2916,7 +2918,7 @@ msgstr ""
 " отправная точка, а не рекомендация: никакая модель не рекомендуется без "
 "результата измерительного стенда, поставляемого с исходным кодом."
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1237
 msgid ""
 "Une fois activé, l'assistant est un sous-onglet **Assistant** du panneau "
 "Recherche. Une phrase — « mes erreurs de plus de 50 millipoints dans la "
@@ -2940,11 +2942,11 @@ msgstr ""
 "MCP-сервера, — и каждое изменение, которое он готовит, показывается и "
 "выполняется только после **Подтвердить**."
 
-#: ../../source/manuel_interface.rst:1248
+#: ../../source/manuel_interface.rst:1250
 msgid "Synchronisation"
 msgstr "Синхронизация"
 
-#: ../../source/manuel_interface.rst:1250
+#: ../../source/manuel_interface.rst:1252
 msgid ""
 "L'onglet **Synchronisation** tient la bibliothèque ouverte au même état "
 "qu'une bibliothèque distante. Collez l'**adresse du serveur** "
@@ -2961,7 +2963,7 @@ msgstr ""
 " никогда не попадая в базу данных, файл настроек или журнал, и не "
 "переносится экспортом. Чтобы удалить токен, сохраните пустое поле."
 
-#: ../../source/manuel_interface.rst:1257
+#: ../../source/manuel_interface.rst:1259
 msgid ""
 "**Synchroniser maintenant** envoie ce qui a changé ici, puis reçoit ce "
 "qui a changé là-bas, une page à la fois ; **Synchroniser au démarrage** "
@@ -2983,7 +2985,7 @@ msgstr ""
 "библиотека остаётся пригодной к работе, а синхронизация возобновляется с "
 "того места, где остановилась. Протокол описан в главе :ref:`headless`."
 
-#: ../../source/manuel_interface.rst:1267
+#: ../../source/manuel_interface.rst:1269
 msgid ""
 "La fenêtre de configuration regroupe également des réglages d'affichage "
 "de l'interface. Un curseur d'**échelle de l'interface** permet d'agrandir"
@@ -3006,15 +3008,15 @@ msgstr ""
 "расположение, чтобы лучше использовать доступное пространство). Как и "
 "другие настройки, эти выборы сохраняются от сеанса к сеансу."
 
-#: ../../source/manuel_interface.rst:1280
+#: ../../source/manuel_interface.rst:1282
 msgid "Navigation dans les positions"
 msgstr "Навигация по позициям"
 
-#: ../../source/manuel_interface.rst:1282
+#: ../../source/manuel_interface.rst:1284
 msgid "Par défaut, blunderDB permet de:"
 msgstr "По умолчанию blunderDB позволяет:"
 
-#: ../../source/manuel_interface.rst:1284
+#: ../../source/manuel_interface.rst:1286
 msgid ""
 "faire défiler les différentes positions de la bibliothèque courante — qui"
 " n'est jamais chargée d'un bloc : blunderDB n'en tient que la liste des "
@@ -3028,15 +3030,15 @@ msgstr ""
 "в несколько десятков тысяч позиций открывается так же быстро, как "
 "маленькая,"
 
-#: ../../source/manuel_interface.rst:1290
+#: ../../source/manuel_interface.rst:1292
 msgid "afficher les informations d'analyse associées à une position,"
 msgstr "отображать информацию анализа, связанную с позицией,"
 
-#: ../../source/manuel_interface.rst:1292
+#: ../../source/manuel_interface.rst:1294
 msgid "afficher, ajouter et modifier les commentaires d'une position."
 msgstr "отображать, добавлять и изменять комментарии к позиции."
 
-#: ../../source/manuel_interface.rst:1294
+#: ../../source/manuel_interface.rst:1296
 msgid ""
 "Le bouton **Aller à la position** de la barre d'outils ouvre une fenêtre "
 "où saisir directement l'indice d'une position pour y sauter, sans avoir à"
@@ -3048,16 +3050,16 @@ msgstr ""
 "графический аналог команды ``[number]`` в командной строке (см. "
 ":ref:`cmd_positions`)."
 
-#: ../../source/manuel_interface.rst:1299
-#: ../../source/manuel_interface.rst:1318
+#: ../../source/manuel_interface.rst:1301
+#: ../../source/manuel_interface.rst:1320
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Смотрите :ref:`raccourcis` для доступных горячих клавиш."
 
-#: ../../source/manuel_interface.rst:1304
+#: ../../source/manuel_interface.rst:1306
 msgid "Édition de positions"
 msgstr "Редактирование позиций"
 
-#: ../../source/manuel_interface.rst:1306
+#: ../../source/manuel_interface.rst:1308
 msgid ""
 "L'appui sur la touche *TAB* ouvre le panneau de recherche et permet "
 "d'éditer une position sur le plateau pour l'ajouter à la base de données "
@@ -3070,7 +3072,7 @@ msgstr ""
 "позиции для поиска. Распределение шашек, куб, счёт и право хода можно "
 "изменять с помощью мыши (см. :ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1312
+#: ../../source/manuel_interface.rst:1314
 msgid ""
 "La mise à jour d'une position (``write!``) ne change pas le score d'une "
 "position jouée dans un match : ce score est celui de la partie, et les "
@@ -3085,11 +3087,11 @@ msgstr ""
 "последующим партиям; ту же позицию при другом счёте сохраните как новую "
 "позицию (*CTRL-S*)."
 
-#: ../../source/manuel_interface.rst:1323
+#: ../../source/manuel_interface.rst:1325
 msgid "La ligne de commande"
 msgstr "Командная строка"
 
-#: ../../source/manuel_interface.rst:1325
+#: ../../source/manuel_interface.rst:1327
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -3107,7 +3109,7 @@ msgstr ""
 " интерфейса рекомендуется постепенно использовать командную строку для "
 "мощной и плавной работы с blunderDB, особенно для функций поиска позиций."
 
-#: ../../source/manuel_interface.rst:1334
+#: ../../source/manuel_interface.rst:1336
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -3116,7 +3118,7 @@ msgstr ""
 "Для открытия командной строки нажмите клавишу *ПРОБЕЛ*. Для отправки "
 "запроса и закрытия командной строки нажмите клавишу *ENTER*."
 
-#: ../../source/manuel_interface.rst:1338
+#: ../../source/manuel_interface.rst:1340
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -3127,7 +3129,7 @@ msgstr ""
 "немедленно изменяет состояние базы данных при необходимости. Явное "
 "сохранение пользователем не требуется."
 
-#: ../../source/manuel_interface.rst:1343
+#: ../../source/manuel_interface.rst:1345
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -3135,11 +3137,11 @@ msgstr ""
 "Смотрите :ref:`список команд <cmd_mode>` для списка команд, доступных в "
 "командной строке."
 
-#: ../../source/manuel_interface.rst:1349
+#: ../../source/manuel_interface.rst:1351
 msgid "La palette de commandes"
 msgstr "Палитра команд"
 
-#: ../../source/manuel_interface.rst:1351
+#: ../../source/manuel_interface.rst:1353
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -3154,7 +3156,7 @@ msgstr ""
 "обязательно подряд, без учёта регистра и диакритики: «ксч» находит карту "
 "счетов, «lyon» — матчи турнира в Лионе."
 
-#: ../../source/manuel_interface.rst:1358
+#: ../../source/manuel_interface.rst:1360
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -3167,7 +3169,7 @@ msgstr ""
 "чтобы вписать в неё фильтры; фильтр запускается как двойным щелчком в "
 "библиотеке; матч открывается как двойным щелчком в панели матчей."
 
-#: ../../source/manuel_interface.rst:1363
+#: ../../source/manuel_interface.rst:1365
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

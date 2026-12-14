@@ -892,8 +892,10 @@ L'onglet **ArkID** règle l'affichage de l'ArkID (voir le glossaire) :
   copie ;
 * **Étiquettes des points** — *numéros* (par défaut), *lettres ArkID* ou *les
   deux*, sur le plateau principal seulement (pas sur les diagrammes, les
-  impressions ni les exports). Les lettres suivent la numérotation du joueur
-  au trait ; avec des lettres, le survol d'un point donne son animal ;
+  impressions ni les exports). Chaque point porte la lettre du joueur au
+  trait, en minuscule (``f`` pour son point 6) : la lettre de l'adversaire est
+  celle du point d'en face, ``F`` sur le point 19 ; avec des lettres, le
+  survol d'un point donne son animal ;
 * **Ouvrir la fiche** — la fiche ArkID.
 
 La **fiche ArkID** (aussi par ``arkid ?`` dans la ligne de commande) lit la
