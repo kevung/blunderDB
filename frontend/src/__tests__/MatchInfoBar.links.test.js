@@ -29,7 +29,7 @@ beforeEach(() => {
     matchContextStore.set({ ...NO_MATCH });
     positionStore.set({ ...emptyPosition(), id: 5 });
     matchOpenRequestStore.set(null);
-    vi.mocked(GetPositionProvenance).mockResolvedValue([A, B, C]);
+    vi.mocked(GetPositionProvenance).mockResolvedValue(/** @type {any} */ ([A, B, C]));
 });
 afterEach(cleanup);
 

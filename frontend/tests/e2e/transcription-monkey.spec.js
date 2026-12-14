@@ -40,6 +40,7 @@ const TRANSCRIPTION_CALLS = new Set([
     'MatchTranscriptionLosses',
     'ApplyTranscriptionGesture',
     'TranscriptionCandidates',
+    'GetGammonNetTranscriptionPly',
     'ImportTranscription',
     'PickTranscriptionFile',
     'PickTranscriptionVideo',
