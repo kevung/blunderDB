@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "対",
-        "points": "pt"
+        "points": "pt",
+        "openMatch": "この局面を指す手でこのマッチを開く",
+        "openMatchList": "この局面を指した {n} 件のマッチを表示"
     },
     "board": {
         "description": "backgammon の盤面。プレイヤー 1 の pip カウント {pip1}、プレイヤー 2 の pip カウント {pip2}。{roller} の手番です。",

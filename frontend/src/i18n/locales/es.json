@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "vs",
-        "points": "pts"
+        "points": "pts",
+        "openMatch": "Abrir esta partida en la jugada que juega la posición",
+        "openMatchList": "Mostrar las {n} partidas que jugaron esta posición"
     },
     "board": {
         "description": "Tablero de backgammon. Conteo de pips del jugador 1: {pip1}, conteo de pips del jugador 2: {pip2}. Le toca mover a {roller}.",

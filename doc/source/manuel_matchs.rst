@@ -484,7 +484,9 @@ match, lorsque ces informations sont disponibles). Cette barre s'affiche aussi
 en dehors du mode match : lorsqu'une position étudiée (issue d'une recherche,
 d'une collection ou d'un accès direct) provient d'un ou de plusieurs matchs,
 elle en indique la **provenance** — le premier match concerné et, le cas
-échéant, un badge « +N » listant les autres au survol. Une position importée
+échéant, un badge « +N » listant les autres au survol. Un clic sur les
+métadonnées du match ouvre ce match au coup qui joue la position ; un clic sur
+« +N » liste dans le panneau Matchs tous les matchs qui l'ont jouée. Une position importée
 seule, qu'aucun match ne référence, n'affiche rien, sauf l'ArkID quand la
 configuration le demande (voir la :ref:`fiche ArkID <fiche_arkid>`).
 
