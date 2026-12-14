@@ -954,7 +954,7 @@ msgstr ""
 "недостающую опцию."
 
 #: ../../source/cli_analyse.rst:535
-#, no-python-brace-format, python-brace-format
+#, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
 "``{\"data\": \"<image en base64>\"}``. Il refuse une image plus grande "

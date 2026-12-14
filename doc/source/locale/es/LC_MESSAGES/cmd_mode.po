@@ -2113,7 +2113,7 @@ msgid "Transcrire depuis un terminal"
 msgstr "Transcribir desde un terminal"
 
 #: ../../source/cmd_mode.rst:260
-#, no-python-brace-format, python-brace-format
+#, no-python-brace-format
 msgid ""
 "La ligne de commande n'a pas de commande de transcription : les gestes se"
 " tapent dans l'onglet *Transcription*. Hors de l'application, ils passent"

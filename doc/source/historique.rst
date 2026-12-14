@@ -42,6 +42,15 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   leur fichier source, et ``match repair --id`` ou le bouton ⟲ de la fiche les
   réécrit depuis ce fichier.
 
+0.66.0 (2026-12-14)
+-------------------
+
+- **Le joueur au trait en haut ou en bas** : *CTRL-HAUT* affiche le joueur au trait en haut du board pour les positions de la bibliothèque, *CTRL-BAS* le remet en bas ; en action de videau, le preneur passe en bas. Seul l'affichage change, et le panneau d'analyse suit le board. Un texte collé depuis XG garde l'orientation d'XG.
+- **Les chances de videau XG se réparent** : ``blunderdb repair --xg-cube-sides`` et la ligne *Chances de videau XG inversées* de la maintenance rétablissent les analyses de videau collées depuis XG avec O au trait dont les chances étaient du mauvais côté.
+- **L'en-tête de provenance mène au match** : au-dessus du board, un clic sur le tournoi et la date ouvre le match au coup qui a joué la position, et le badge *+N* ouvre la liste de tous les matchs qui l'ont jouée.
+- **Corrections notables** : un collage XG d'une action de videau garde les chances du joueur au trait de son côté ; les boutons de copie du panneau vidéo copient la bonne commande.
+- Voir :ref:`raccourcis`, :ref:`guide_utilisateur` et :ref:`manuel`.
+
 0.65.0 (2026-12-07)
 -------------------
 
