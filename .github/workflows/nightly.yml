@@ -116,7 +116,7 @@ jobs:
 
   gammonnet-race-full:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,9 +130,11 @@ jobs:
 
       # Full package, not just Parallel/Concurrent/Batch/SharedBudget (build.yml's
       # race-gammonnet): -short keeps the 2-ply searches inside this job's
-      # timeout even under the race detector's slowdown.
+      # timeout even under the race detector's slowdown. The roll/score map
+      # tests are not shortened (their cache and prefetcher are concurrent, so
+      # they belong under -race) and take ~11 min of the package's ~18.
       - name: go test -race -short (full gammonnet package)
-        run: go test -race -short -count=1 -timeout 1200s -v ./pkg/blunderdb/engine/gammonnet/
+        run: go test -race -short -count=1 -timeout 1800s -v ./pkg/blunderdb/engine/gammonnet/
         shell: bash
 
   # Benchmark trend gate (E.9, #225). Runs the stable subset (storage/sqlite,
