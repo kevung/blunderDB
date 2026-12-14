@@ -3706,6 +3706,7 @@
         "line_analysis_columns": "Colonne di analisi",
         "line_analysis_legacy": "Analisi nel vecchio formato",
         "line_analysis_xg_cube_sides": "Probabilità del cubo di XG invertite",
+        "line_analysis_xg_checker_sides": "Probabilità delle mosse di XG invertite",
         "line_trash": "Cestino",
         "line_vacuum": "Spazio recuperabile",
         "hint_analysis_missing": "Posizioni senza alcuna analisi; quelle non valutabili (danze, oltre la tabella del match) restano qui",
@@ -3714,6 +3715,7 @@
         "hint_analysis_columns": "Ricalcola le colonne di analisi dalle analisi salvate",
         "hint_analysis_legacy": "Riscrive in formato binario le analisi salvate in JSON",
         "hint_analysis_xg_cube_sides": "Analisi del cubo incollate da XG con O di turno le cui probabilità stanno dal lato sbagliato; l'azione le ripristina",
+        "hint_analysis_xg_checker_sides": "Analisi delle mosse incollate da XG con il giocatore in alto di turno le cui probabilità stanno dal lato sbagliato; l'azione le ripristina",
         "hint_trash": "Voci del cestino",
         "hint_vacuum": "Pagine libere del file, restituite dalla compattazione"
     },

@@ -935,6 +935,10 @@ statistiques se lance tout seul, à l'ouverture.
   XG avec O au trait dont les chances de gain, de gammon et de backgammon sont
   du mauvais côté ; l'action les rétablit. Les cas douteux restent tels quels
   (voir ``blunderdb repair --xg-cube-sides``).
+* **Chances des coups XG inversées** — les analyses de coups collées depuis
+  XG avec le joueur du haut au trait dont les chances de gain, de gammon et de
+  backgammon sont du mauvais côté ; l'action les rétablit. Les cas douteux
+  restent tels quels (voir ``blunderdb repair --xg-checker-sides``).
 * **Corbeille** — le nombre d'entrées de la corbeille, qui l'ouvre.
 * **Espace récupérable** — l'espace libre du fichier, que le compactage
   décrit plus haut rend au disque.

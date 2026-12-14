@@ -27,7 +27,9 @@ func (cli *CLI) runRepair(args []string) error {
 		"Only list the pairs of matches whose dice say they are one: same dice under other player names, or a truncated match and its longer version (nothing is merged)")
 	xgCubeSides := repairCmd.Bool("xg-cube-sides", false,
 		"Only list the XG cube analyses pasted with O on roll whose winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)")
-	apply := repairCmd.Bool("apply", false, "With --xg-cube-sides: swap the listed chances back, in one transaction")
+	xgCheckerSides := repairCmd.Bool("xg-checker-sides", false,
+		"Only list the XG checker analyses pasted with the top player on roll whose candidates' winning, gammon and backgammon chances sit on the wrong side (nothing is written without --apply)")
+	apply := repairCmd.Bool("apply", false, "With --xg-cube-sides or --xg-checker-sides: swap the listed chances back, in one transaction")
 
 	repairCmd.Usage = func() {
 		fmt.Fprintln(cli.stdout(), "Usage: blunderdb repair [options]")
@@ -58,6 +60,8 @@ func (cli *CLI) runRepair(args []string) error {
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --duplicates")
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-cube-sides")
 		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-cube-sides --apply")
+		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-checker-sides")
+		fmt.Fprintln(cli.stdout(), "  blunderdb repair --db database.db --xg-checker-sides --apply")
 	}
 
 	if err := repairCmd.Parse(args); err != nil {
@@ -74,8 +78,11 @@ func (cli *CLI) runRepair(args []string) error {
 		return fmt.Errorf("unknown format: %s (must be 'text' or 'json')", *format)
 	}
 
-	if *apply && !*xgCubeSides {
-		return fmt.Errorf("--apply only goes with --xg-cube-sides")
+	if *xgCubeSides && *xgCheckerSides {
+		return fmt.Errorf("--xg-cube-sides and --xg-checker-sides run one at a time")
+	}
+	if *apply && !*xgCubeSides && !*xgCheckerSides {
+		return fmt.Errorf("--apply only goes with --xg-cube-sides or --xg-checker-sides")
 	}
 
 	if err := cli.initDatabase(*dbPath); err != nil {
@@ -83,7 +90,18 @@ func (cli *CLI) runRepair(args []string) error {
 	}
 
 	if *xgCubeSides {
-		return cli.repairXGCubeSides(formatLower, *apply)
+		rep, err := cli.db.RepairXGCubeSides(*apply)
+		if err != nil {
+			return fmt.Errorf("repair failed: %w", err)
+		}
+		return cli.printXGSidesReport(formatLower, rep)
+	}
+	if *xgCheckerSides {
+		rep, err := cli.db.RepairXGCheckerSides(*apply)
+		if err != nil {
+			return fmt.Errorf("repair failed: %w", err)
+		}
+		return cli.printXGSidesReport(formatLower, storage.XGCubeSidesReport(rep))
 	}
 
 	if *duplicates {
@@ -160,18 +178,15 @@ func (cli *CLI) runRepair(args []string) error {
 	return nil
 }
 
-// repairXGCubeSides lists, and with apply swaps back, the XG cube chances
-// pasted on the wrong side (repair --xg-cube-sides).
-func (cli *CLI) repairXGCubeSides(format string, apply bool) error {
-	rep, err := cli.db.RepairXGCubeSides(apply)
-	if err != nil {
-		return fmt.Errorf("repair failed: %w", err)
-	}
+// printXGSidesReport prints what an XG side repair listed and, applied,
+// swapped back (repair --xg-cube-sides, --xg-checker-sides).
+func (cli *CLI) printXGSidesReport(format string, rep storage.XGCubeSidesReport) error {
+	apply := rep.Applied
 	if format == "json" {
 		return cli.printJSON(rep)
 	}
 	out := cli.stdout()
-	list := func(title string, cases []storage.XGCubeSideCase) {
+	list := func(title string, cases []storage.XGSideCase) {
 		if len(cases) == 0 {
 			return
 		}

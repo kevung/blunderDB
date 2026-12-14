@@ -106,6 +106,10 @@ class GeneratedAPI(BaseClient):
         "POST /v1/analyses.repair — JSON."
         return self._call("/v1/analyses.repair", payload)
 
+    def analyses_repair_xg_checker_sides(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/analyses.repairXGCheckerSides — JSON."
+        return self._call("/v1/analyses.repairXGCheckerSides", payload)
+
     def analyses_repair_xg_cube_sides(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/analyses.repairXGCubeSides — JSON."
         return self._call("/v1/analyses.repairXGCubeSides", payload)
