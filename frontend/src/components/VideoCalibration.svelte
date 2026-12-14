@@ -349,9 +349,10 @@
         height: 100%;
         transform: translate(-50%, -50%) rotate(var(--turn));
     }
+    /* The picture's own box, sized as VideoPane sizes the media it covers. */
     .calib-box.sideways {
-        width: 100cqh;
-        height: 100cqw;
+        width: var(--pane-height);
+        height: var(--pane-width);
     }
     .calib-picture {
         position: absolute;
