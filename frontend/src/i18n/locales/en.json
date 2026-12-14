@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Display depth",
         "gammonnetDisplayPlyNote": "Interactive comfort while editing the board. Never written to the database.",
         "gammonnetAnalysisPly": "Analysis depth",
+        "gammonnetTranscriptionPly": "Transcription depth",
         "gammonnetAnalysisPlyNote": "What the post-import analysis batch writes into a position's Analysis.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Pruning (k)",

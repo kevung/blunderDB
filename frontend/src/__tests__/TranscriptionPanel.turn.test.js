@@ -77,7 +77,7 @@ describe('le tour de pions', () => {
 
         // La liaison ne reçoit que le brouillon : le jet et le camp sont ceux
         // qu'elle lit dans la séance.
-        expect(TranscriptionCandidates).toHaveBeenCalledWith(1);
+        expect(TranscriptionCandidates).toHaveBeenCalledWith(1, 0);
 
         // `LegalMoves` n'est appelée que pour armer le coup joué au plateau —
         // une fois par jet — donc l'appel visé ici est nommé par son jet.

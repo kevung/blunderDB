@@ -26,10 +26,10 @@ func TestRankCandidatesJoinsByNotationAndKeepsEveryPlay(t *testing.T) {
 	plays := domain.LegalMoves(&pos)
 	// The engine ranks the last two plays only, last first.
 	n := len(plays)
-	rank := func(context.Context, domain.Position) ([]domain.CheckerMove, error) {
+	rank := func(context.Context, domain.Position, int) ([]domain.CheckerMove, error) {
 		return []domain.CheckerMove{{Move: plays[n-1].Notation, Equity: 0.1}, {Move: "not a play"}, {Move: plays[n-2].Notation, Equity: 0.05}}, nil
 	}
-	got := RankCandidates(context.Background(), pos, rank)
+	got := RankCandidates(context.Background(), pos, 0, rank)
 	if got.Unranked || len(got.Candidates) != n {
 		t.Fatalf("unranked=%v, %d candidates, want ranked and %d", got.Unranked, len(got.Candidates), n)
 	}
@@ -50,13 +50,13 @@ func TestRankCandidatesUnrankedOnEngineFailure(t *testing.T) {
 	pos := rollPosition(t, 6, 5)
 	n := len(domain.LegalMoves(&pos))
 	for name, rank := range map[string]Ranker{
-		"error": func(context.Context, domain.Position) ([]domain.CheckerMove, error) {
+		"error": func(context.Context, domain.Position, int) ([]domain.CheckerMove, error) {
 			return nil, errors.New("beyond the MET")
 		},
-		"none": func(context.Context, domain.Position) ([]domain.CheckerMove, error) { return nil, nil },
+		"none": func(context.Context, domain.Position, int) ([]domain.CheckerMove, error) { return nil, nil },
 		"nil":  nil,
 	} {
-		got := RankCandidates(context.Background(), pos, rank)
+		got := RankCandidates(context.Background(), pos, 0, rank)
 		if !got.Unranked || len(got.Candidates) != n {
 			t.Fatalf("%s: unranked=%v, %d candidates, want unranked and %d", name, got.Unranked, len(got.Candidates), n)
 		}
@@ -65,5 +65,18 @@ func TestRankCandidatesUnrankedOnEngineFailure(t *testing.T) {
 				t.Fatalf("%s: candidate %d = %+v, want generator order, unranked", name, i, c)
 			}
 		}
+	}
+}
+
+func TestRankCandidatesPassesPlyToTheRanker(t *testing.T) {
+	pos := rollPosition(t, 4, 2)
+	got := -1
+	rank := func(_ context.Context, _ domain.Position, ply int) ([]domain.CheckerMove, error) {
+		got = ply
+		return nil, nil
+	}
+	RankCandidates(context.Background(), pos, 2, rank)
+	if got != 2 {
+		t.Fatalf("ranker asked for ply %d, want 2", got)
 	}
 }

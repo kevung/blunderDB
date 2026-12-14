@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Profondeur d'affichage",
         "gammonnetDisplayPlyNote": "Confort interactif pendant l'édition du plateau. N'est jamais écrite en base.",
         "gammonnetAnalysisPly": "Profondeur d'analyse",
+        "gammonnetTranscriptionPly": "Profondeur en transcription",
         "gammonnetAnalysisPlyNote": "Ce que le lot d'analyse après import écrit dans l'Analyse d'une position.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Élagage (k)",

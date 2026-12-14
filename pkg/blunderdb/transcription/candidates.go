@@ -10,11 +10,11 @@ import (
 )
 
 // Ranker evaluates a checker Position and returns EVERY legal play, best
-// first: gammonnet.RankAllPlaysWithMET at 0-ply, pruning off, which the
-// desktop (Database.TranscriptionCandidates) and the daemon
-// (transcriptions.candidates) both wrap. An error, or no play recognised,
+// first: gammonnet.RankAllPlaysAtPlyWithMET at ply (0 unless the typist asked
+// for more), pruning off, which the desktop (Database.TranscriptionCandidates)
+// and the daemon (transcriptions.candidates) both wrap. An error, or no play recognised,
 // leaves the candidates unranked.
-type Ranker func(ctx context.Context, pos domain.Position) ([]domain.CheckerMove, error)
+type Ranker func(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error)
 
 // Candidate is one legal play of the roll being entered.
 type Candidate struct {
@@ -26,7 +26,7 @@ type Candidate struct {
 	// Rank is 1 for the best play; 0 for a play the engine did not rank, which
 	// comes after every ranked one.
 	Rank int `json:"rank"`
-	// Analysis is the play's 0-ply Evaluation (equity, equityError from the
+	// Analysis is the play's Evaluation at the requested ply (equity, equityError from the
 	// best, chances), nil when unranked.
 	Analysis *domain.CheckerMove `json:"analysis,omitempty"`
 }
@@ -45,7 +45,7 @@ type Candidates struct {
 // both dice typed, ranked by rank. The session is acquired like a gesture's
 // (sessionID "" opens one) but nothing is written: the ranking runs outside
 // the session's lock, so a slow engine never holds the draft's gestures.
-func (s *Service) Candidates(ctx context.Context, scope string, id int64, sessionID string, rank Ranker) (*Candidates, error) {
+func (s *Service) Candidates(ctx context.Context, scope string, id int64, sessionID string, ply int, rank Ranker) (*Candidates, error) {
 	ss, err := s.acquire(ctx, scope, id, sessionID)
 	if err != nil {
 		return nil, err
@@ -55,13 +55,13 @@ func (s *Service) Candidates(ctx context.Context, scope string, id int64, sessio
 	if pos.Dice[0] == 0 || pos.Dice[1] == 0 {
 		return nil, fmt.Errorf("%w: %w", storage.ErrInvalid, transcript.ErrNoDice)
 	}
-	return RankCandidates(ctx, pos, rank), nil
+	return RankCandidates(ctx, pos, ply, rank), nil
 }
 
 // RankCandidates lists the legal plays of pos and ranks them by rank. The
 // join is exact: domain.LegalMoves dedups by resulting board and the engine
 // names each play by that same list.
-func RankCandidates(ctx context.Context, pos domain.Position, rank Ranker) *Candidates {
+func RankCandidates(ctx context.Context, pos domain.Position, ply int, rank Ranker) *Candidates {
 	plays := domain.LegalMoves(&pos)
 	out := &Candidates{Side: pos.PlayerOnRoll, Dice: pos.Dice, Candidates: make([]Candidate, 0, len(plays))}
 	if len(plays) == 0 {
@@ -74,7 +74,7 @@ func RankCandidates(ctx context.Context, pos domain.Position, rank Ranker) *Cand
 				byNotation[p.Notation] = i
 			}
 		}
-		if moves, err := rank(ctx, pos); err == nil {
+		if moves, err := rank(ctx, pos, ply); err == nil {
 			for _, m := range moves {
 				i, ok := byNotation[m.Move]
 				if !ok {

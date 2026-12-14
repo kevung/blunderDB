@@ -60,6 +60,7 @@ describe('a', () => {
                 GetCheckForUpdates: () => Promise.resolve(false),
                 GetGammonNetDisplayPly: () => Promise.resolve(2),
                 GetGammonNetAnalysisPly: () => Promise.resolve(2),
+                GetGammonNetTranscriptionPly: () => Promise.resolve(0),
                 GetGammonNetPruneK: () => Promise.resolve(12),
                 GetGammonNetCandidates: () => Promise.resolve(10),
                 GetGammonNetAutoAnalyze: () => Promise.resolve(false),
@@ -235,6 +236,17 @@ describe('a', () => {
             await flush();
             expect(spy('main.Config', 'SaveGammonNetDisplayPly')).toHaveBeenCalledWith(3);
             expect(spy('main.Config', 'SaveGammonNetAnalysisPly')).toHaveBeenCalledWith(1);
+        });
+
+        test('the transcription depth is offered at 0, 1 or 2 and saved apart from the others', async () => {
+            const { doc } = await mount({}, 'config.gammonnetTitle');
+            const select = input(doc, 'config-gn-transcription-ply');
+            expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(['0', '1', '2']);
+            await fireEvent.change(select, { target: { value: '2' } });
+            await flush();
+            expect(spy('main.Config', 'SaveGammonNetTranscriptionPly')).toHaveBeenCalledWith(2);
+            expect(spy('main.Config', 'SaveGammonNetDisplayPly')).not.toHaveBeenCalled();
+            expect(spy('main.Config', 'SaveGammonNetAnalysisPly')).not.toHaveBeenCalled();
         });
 
         test('a pruning width below one is refused; a valid one is saved', async () => {

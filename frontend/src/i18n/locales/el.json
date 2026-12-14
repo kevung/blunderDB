@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Βάθος προβολής",
         "gammonnetDisplayPlyNote": "Διαδραστική άνεση κατά την επεξεργασία της θέσης. Δεν γράφεται ποτέ στη βάση δεδομένων.",
         "gammonnetAnalysisPly": "Βάθος ανάλυσης",
+        "gammonnetTranscriptionPly": "Βάθος στη μεταγραφή",
         "gammonnetAnalysisPlyNote": "Αυτό που γράφει η ομαδική ανάλυση μετά την εισαγωγή στην Ανάλυση μιας θέσης.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Κλάδεμα (k)",

@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Глубина отображения",
         "gammonnetDisplayPlyNote": "Комфорт при интерактивном редактировании доски. Никогда не записывается в базу данных.",
         "gammonnetAnalysisPly": "Глубина анализа",
+        "gammonnetTranscriptionPly": "Глубина при транскрипции",
         "gammonnetAnalysisPlyNote": "То, что пакетный анализ после импорта записывает в анализ позиции.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Отсечение (k)",

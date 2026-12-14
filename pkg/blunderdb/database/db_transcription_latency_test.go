@@ -105,7 +105,7 @@ func rankRoll(t *testing.T, db *Database, id int64, roll [2]int) (plays int, cos
 		}
 	}
 	clock := cputime.Start()
-	got, err := db.TranscriptionCandidates(id)
+	got, err := db.TranscriptionCandidates(id, 0)
 	cost = clock.Elapsed()
 	if err != nil {
 		t.Fatalf("roll %v: TranscriptionCandidates: %v", roll, err)

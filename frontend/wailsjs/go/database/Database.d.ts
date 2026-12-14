@@ -985,7 +985,7 @@ export function Tags():Promise<Array<domain.TagCount>>;
 
 export function TogglePile(arg1:domain.Position):Promise<storage.PileToggle>;
 
-export function TranscriptionCandidates(arg1:number):Promise<transcription.Candidates>;
+export function TranscriptionCandidates(arg1:number,arg2:number):Promise<transcription.Candidates>;
 
 export function TranscriptionMAT(arg1:number):Promise<string>;
 

@@ -19,7 +19,7 @@ func TestTranscriptionCandidates_EveryPlayRanked(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateTranscription: %v", err)
 	}
-	if _, err := db.TranscriptionCandidates(state.ID); !errors.Is(err, storage.ErrInvalid) {
+	if _, err := db.TranscriptionCandidates(state.ID, 0); !errors.Is(err, storage.ErrInvalid) {
 		t.Fatalf("no roll typed: err = %v, want ErrInvalid", err)
 	}
 	for _, die := range []int{1, 2} {
@@ -27,9 +27,17 @@ func TestTranscriptionCandidates_EveryPlayRanked(t *testing.T) {
 			t.Fatalf("enter die: %v", err)
 		}
 	}
-	got, err := db.TranscriptionCandidates(state.ID)
+	got, err := db.TranscriptionCandidates(state.ID, 0)
 	if err != nil {
 		t.Fatalf("TranscriptionCandidates: %v", err)
+	}
+	// A deeper ranking keeps every play and ranks it, labelled by its depth.
+	deep, err := db.TranscriptionCandidates(state.ID, 1)
+	if err != nil || deep.Unranked || len(deep.Candidates) != len(got.Candidates) {
+		t.Fatalf("1-ply: err=%v, %+v, want the same %d plays ranked", err, deep, len(got.Candidates))
+	}
+	if label := deep.Candidates[0].Analysis.AnalysisDepth; label == got.Candidates[0].Analysis.AnalysisDepth {
+		t.Errorf("1-ply and 0-ply rows carry the same depth label %q", label)
 	}
 	legal := 0
 	db.transcriptService().WithEditor("", state.ID, func(ed *transcript.Editor) { legal = len(transcript.Candidates(ed.Doc)) })
@@ -64,7 +72,7 @@ func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() {
-		_, err := db.TranscriptionCandidates(state.ID)
+		_, err := db.TranscriptionCandidates(state.ID, 0)
 		done <- err
 	}()
 	select {

@@ -21,6 +21,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     ApplyTranscriptionGesture: vi.fn(),
     TranscriptionMAT: vi.fn().mockResolvedValue('')
 }));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetGammonNetTranscriptionPly: vi.fn().mockResolvedValue(0) }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn()
 }));

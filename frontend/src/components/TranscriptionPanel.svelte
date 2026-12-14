@@ -105,6 +105,7 @@
         TranscriptionMAT,
         TranscriptionCandidates
     } from '../../wailsjs/go/database/Database.js';
+    import { GetGammonNetTranscriptionPly } from '../../wailsjs/go/main/Config.js';
     import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
     import { finishDraft, exportDraftMat, abandonDraft, draftState } from '../services/transcriptionSave.js';
     import { get } from 'svelte/store';
@@ -939,7 +940,8 @@
         return gesture ? queue([gesture]) : pending;
     }
 
-    // Candidates: TranscriptionCandidates, every play at 0-ply. Never
+    // Candidates: TranscriptionCandidates, every play at the transcription depth
+    // (0-ply unless configured), never the display or analysis depth. Never
     // StartEvaluationAtRest: too slow between two keystrokes.
 
     let candidateGeneration = 0;
@@ -992,7 +994,13 @@
      * @returns {Promise<{list: Candidate[], unranked: boolean}>}
      */
     async function computeCandidates() {
-        const answer = await TranscriptionCandidates(/** @type {number} */ (draftId));
+        let ply = 0;
+        try {
+            ply = await GetGammonNetTranscriptionPly();
+        } catch (err) {
+            logger.error('The transcription depth is unreadable, ranking at 0-ply:', err);
+        }
+        const answer = await TranscriptionCandidates(/** @type {number} */ (draftId), ply);
         const list = (answer?.candidates ?? []).map((/** @type {any} */ c) => ({
             move: c.analysis ?? { index: c.index, move: c.notation },
             gen: c.index,

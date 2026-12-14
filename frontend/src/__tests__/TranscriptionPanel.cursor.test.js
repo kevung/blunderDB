@@ -158,7 +158,7 @@ describe('le Cursor au clavier', () => {
         await settle();
 
         // Le jet, son ordre et le classement sont l'affaire de la liaison : le panneau ne lui donne que le brouillon.
-        expect(TranscriptionCandidates).toHaveBeenCalledWith(1);
+        expect(TranscriptionCandidates).toHaveBeenCalledWith(1, 0);
     });
 
     test('`l` avance', async () => {

@@ -167,7 +167,10 @@ const (
 // separate so a comfort setting never degrades what the batch persists.
 const (
 	MinGammonNetPly = 0
-	MaxGammonNetPly = gammonnet.MaxPly
+	// MaxTranscriptionPly bounds the transcription depth: the ranking has no
+	// pruning, so deeper than 2-ply is no longer instant.
+	MaxTranscriptionPly = 2
+	MaxGammonNetPly     = gammonnet.MaxPly
 
 	MinGammonNetPruneK = 1
 	MaxGammonNetPruneK = 64
@@ -261,9 +264,12 @@ type Config struct {
 	// unset (canonical default), a non-nil zero means 0-ply chosen.
 	GammonNetDisplayPly  *int `json:"gammonnet_display_ply,omitempty"`
 	GammonNetAnalysisPly *int `json:"gammonnet_analysis_ply,omitempty"`
-	GammonNetPruneK      int  `json:"gammonnet_prune_k,omitempty"`
-	GammonNetCandidates  int  `json:"gammonnet_candidates,omitempty"`
-	GammonNetAutoAnalyze bool `json:"gammonnet_auto_analyze,omitempty"`
+	// GammonNetTranscriptionPly is the depth of the plays ranked while
+	// typing a match: 0-ply when unset, never above MaxTranscriptionPly.
+	GammonNetTranscriptionPly *int `json:"gammonnet_transcription_ply,omitempty"`
+	GammonNetPruneK           int  `json:"gammonnet_prune_k,omitempty"`
+	GammonNetCandidates       int  `json:"gammonnet_candidates,omitempty"`
+	GammonNetAutoAnalyze      bool `json:"gammonnet_auto_analyze,omitempty"`
 	// MapMatchLength is the match length the score map and the cube matrix
 	// open on; 0 means DefaultMapMatchLength.
 	MapMatchLength int `json:"map_match_length,omitempty"`
@@ -586,6 +592,7 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.EpcChallenge = config.EpcChallenge
 	c.GammonNetDisplayPly = config.GammonNetDisplayPly
 	c.GammonNetAnalysisPly = config.GammonNetAnalysisPly
+	c.GammonNetTranscriptionPly = config.GammonNetTranscriptionPly
 	c.GammonNetPruneK = clampGammonNetPruneK(config.GammonNetPruneK)
 	config.GammonNetPruneK = c.GammonNetPruneK
 	c.GammonNetCandidates = clampGammonNetCandidates(config.GammonNetCandidates)
@@ -1074,6 +1081,23 @@ func (c *Config) GetGammonNetAnalysisPly() int {
 func (c *Config) SaveGammonNetAnalysisPly(ply int) error {
 	v := clampGammonNetPly(ply)
 	c.GammonNetAnalysisPly = &v
+	return c.SaveConfig(c)
+}
+
+// GetGammonNetTranscriptionPly returns the search depth of the plays ranked
+// while transcribing (0 to 2; defaults to 0-ply so typing stays instant).
+// Independent of the display and analysis depths.
+func (c *Config) GetGammonNetTranscriptionPly() int {
+	if c.GammonNetTranscriptionPly == nil {
+		return 0
+	}
+	return min(clampGammonNetPly(*c.GammonNetTranscriptionPly), MaxTranscriptionPly)
+}
+
+// SaveGammonNetTranscriptionPly persists the transcription search depth.
+func (c *Config) SaveGammonNetTranscriptionPly(ply int) error {
+	v := min(clampGammonNetPly(ply), MaxTranscriptionPly)
+	c.GammonNetTranscriptionPly = &v
 	return c.SaveConfig(c)
 }
 
