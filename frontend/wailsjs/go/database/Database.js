@@ -1510,6 +1510,10 @@ export function RepairMatch(arg1, arg2) {
   return window['go']['database']['Database']['RepairMatch'](arg1, arg2);
 }
 
+export function RepairXGCheckerSides(arg1) {
+  return window['go']['database']['Database']['RepairXGCheckerSides'](arg1);
+}
+
 export function RepairXGCubeSides(arg1) {
   return window['go']['database']['Database']['RepairXGCubeSides'](arg1);
 }

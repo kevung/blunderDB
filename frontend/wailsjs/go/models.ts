@@ -6743,6 +6743,7 @@ export namespace main {
 	    check_for_updates?: boolean;
 	    theme?: string;
 	    image_export?: string;
+	    paste_orientation?: string;
 	    watch_folder?: boolean;
 	    watch_folder_path?: string;
 	    watch_folder_interval_seconds?: number;
@@ -6803,6 +6804,7 @@ export namespace main {
 	        this.check_for_updates = source["check_for_updates"];
 	        this.theme = source["theme"];
 	        this.image_export = source["image_export"];
+	        this.paste_orientation = source["paste_orientation"];
 	        this.watch_folder = source["watch_folder"];
 	        this.watch_folder_path = source["watch_folder_path"];
 	        this.watch_folder_interval_seconds = source["watch_folder_interval_seconds"];
@@ -11651,12 +11653,12 @@ export namespace storage {
 		    return a;
 		}
 	}
-	export class XGCubeSideCase {
+	export class XGSideCase {
 	    positionId: number;
 	    reason: string;
 	
 	    static createFrom(source: any = {}) {
-	        return new XGCubeSideCase(source);
+	        return new XGSideCase(source);
 	    }
 	
 	    constructor(source: any = {}) {
@@ -11665,11 +11667,51 @@ export namespace storage {
 	        this.reason = source["reason"];
 	    }
 	}
+	export class XGCheckerSidesReport {
+	    applied: boolean;
+	    candidates: XGSideCase[];
+	    ambiguous: XGSideCase[];
+	    fromMatch: XGSideCase[];
+	    healthy: number;
+	    swapped: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new XGCheckerSidesReport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.applied = source["applied"];
+	        this.candidates = this.convertValues(source["candidates"], XGSideCase);
+	        this.ambiguous = this.convertValues(source["ambiguous"], XGSideCase);
+	        this.fromMatch = this.convertValues(source["fromMatch"], XGSideCase);
+	        this.healthy = source["healthy"];
+	        this.swapped = source["swapped"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class XGCubeSidesReport {
 	    applied: boolean;
-	    candidates: XGCubeSideCase[];
-	    ambiguous: XGCubeSideCase[];
-	    fromMatch: XGCubeSideCase[];
+	    candidates: XGSideCase[];
+	    ambiguous: XGSideCase[];
+	    fromMatch: XGSideCase[];
 	    healthy: number;
 	    swapped: number;
 	
@@ -11680,9 +11722,9 @@ export namespace storage {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.applied = source["applied"];
-	        this.candidates = this.convertValues(source["candidates"], XGCubeSideCase);
-	        this.ambiguous = this.convertValues(source["ambiguous"], XGCubeSideCase);
-	        this.fromMatch = this.convertValues(source["fromMatch"], XGCubeSideCase);
+	        this.candidates = this.convertValues(source["candidates"], XGSideCase);
+	        this.ambiguous = this.convertValues(source["ambiguous"], XGSideCase);
+	        this.fromMatch = this.convertValues(source["fromMatch"], XGSideCase);
 	        this.healthy = source["healthy"];
 	        this.swapped = source["swapped"];
 	    }

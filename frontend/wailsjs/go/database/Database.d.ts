@@ -779,6 +779,8 @@ export function RepairGamePhases():Promise<number>;
 
 export function RepairMatch(arg1:number,arg2:boolean):Promise<ingest.RepairReport>;
 
+export function RepairXGCheckerSides(arg1:boolean):Promise<storage.XGCheckerSidesReport>;
+
 export function RepairXGCubeSides(arg1:boolean):Promise<storage.XGCubeSidesReport>;
 
 export function ReplacePair(arg1:number,arg2:string,arg3:string,arg4:number):Promise<service.DirectionView>;
