@@ -18,6 +18,7 @@
     import { splitArkID } from '../utils/arkBestiary.js';
     import { copyArkID } from '../services/clipboardService.js';
     import { openModal, MODAL } from '../stores/uiStore.js';
+    import { openMatchAtPosition, openMatchListInPanel } from '../services/positionLoader.js';
 
     let match = $state(/** @type {import('../../wailsjs/go/models').domain.Match | null} */ (null));
     // Other matches this position also came from (provenance is one-to-many).
@@ -120,6 +121,10 @@
     // Data only — player names — so it needs no translation.
     let otherMatchesTitle = $derived(otherMatches.map((m) => `${m.player1_name} ${$t('matchInfo.vs')} ${m.player2_name}`).join('\n'));
 
+    // Outside MATCH mode the bar describes a stored position's provenance, and opens it; in MATCH
+    // mode the match is already open.
+    let provenance = $derived(!$matchContextStore.isMatchMode && match && $positionStore?.id > 0 ? { positionId: $positionStore.id, matchId: match.id } : null);
+
     // Troisième contexte : un brouillon en cours de frappe (ux.md §5, ADR-0048
     // décision 2). Le panneau pose ces faits ; rien n'est dérivé ici.
     let draftInfo = $derived($transcriptionInfoStore);
@@ -210,10 +215,30 @@
             </span>
             {#if metaParts.length > 0}
                 <span class="sep">·</span>
-                <span class="meta">{metaParts.join(' · ')}</span>
+                {#if provenance}
+                    <button
+                        type="button"
+                        class="meta link"
+                        data-testid="match-info-open"
+                        title={$t('matchInfo.openMatch')}
+                        onclick={() => openMatchAtPosition(provenance.positionId, provenance.matchId)}>{metaParts.join(' · ')}</button
+                    >
+                {:else}
+                    <span class="meta">{metaParts.join(' · ')}</span>
+                {/if}
             {/if}
             {#if otherMatches.length > 0}
-                <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>
+                {#if provenance}
+                    <button
+                        type="button"
+                        class="more link"
+                        data-testid="match-info-more"
+                        title={$t('matchInfo.openMatchList', { n: otherMatches.length + 1 }) + '\n' + otherMatchesTitle}
+                        onclick={() => openMatchListInPanel([match.id, ...otherMatches.map((m) => m.id)])}>+{otherMatches.length}</button
+                    >
+                {:else}
+                    <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>
+                {/if}
             {/if}
             {#if draftInfo}
                 <span class="sep">·</span>
@@ -303,6 +328,26 @@
     .meta {
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    /* A button that reads as text, like a player's name; no `font: inherit` (ADR-0008). */
+    .link {
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        cursor: pointer;
+    }
+    .meta.link:hover {
+        color: var(--color-primary);
+        text-decoration: underline dotted;
+    }
+    .more.link {
+        padding: 0 5px;
+        background: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-alt));
+    }
+    .more.link:hover {
+        color: var(--color-primary);
     }
 
     .arkid-pill {

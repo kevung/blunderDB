@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "vs",
-        "points": "p"
+        "points": "p",
+        "openMatch": "Avaa tämä ottelu siirrosta, jossa asema pelataan",
+        "openMatchList": "Näytä {n} ottelua, joissa tämä asema pelattiin"
     },
     "board": {
         "description": "Backgammon-lauta. Pelaajan 1 pip-luku {pip1}, pelaajan 2 pip-luku {pip2}. {roller} siirtää.",

@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "vs",
-        "points": "pt"
+        "points": "pt",
+        "openMatch": "Ouvrir ce match au coup qui joue la position",
+        "openMatchList": "Afficher les {n} matchs qui ont joué cette position"
     },
     "board": {
         "description": "Plateau de backgammon. Pipcount du joueur 1 : {pip1}, pipcount du joueur 2 : {pip2}. À {roller} de jouer.",

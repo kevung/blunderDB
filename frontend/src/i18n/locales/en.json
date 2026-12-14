@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "vs",
-        "points": "pt"
+        "points": "pt",
+        "openMatch": "Open this match at the move that plays the position",
+        "openMatchList": "Show the {n} matches that played this position"
     },
     "board": {
         "description": "Backgammon board. Player 1 pip count {pip1}, Player 2 pip count {pip2}. {roller} to move.",

@@ -1069,7 +1069,9 @@
     },
     "matchInfo": {
         "vs": "vs",
-        "points": "πτ"
+        "points": "πτ",
+        "openMatch": "Άνοιγμα αυτού του αγώνα στην κίνηση που παίζει τη θέση",
+        "openMatchList": "Εμφάνιση των {n} αγώνων που έπαιξαν αυτή τη θέση"
     },
     "board": {
         "description": "Ταμπλό backgammon. Μέτρηση pip Παίκτη 1 {pip1}, μέτρηση pip Παίκτη 2 {pip2}. Σειρά του {roller}.",

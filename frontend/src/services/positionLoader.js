@@ -222,9 +222,11 @@ export function openMatchInPanel(matchID) {
  * "open the match at this move". The status bar says so when no match has played it.
  *
  * @param {number} positionId
+ * @param {number} [matchId] open this match rather than the first one that plays the position
  */
-export async function openMatchAtPosition(positionId) {
-    const moves = (await GetPositionMatchMoves(positionId)) ?? [];
+export async function openMatchAtPosition(positionId, matchId) {
+    const all = (await GetPositionMatchMoves(positionId)) ?? [];
+    const moves = matchId ? all.filter((m) => m.match_id === matchId) : all;
     if (moves.length === 0) {
         statusBarTextStore.set(tMsg('status.noMatchForPosition'));
         return;

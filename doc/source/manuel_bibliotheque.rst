@@ -273,7 +273,11 @@ au premier niveau ; les autres sont rangés en sous-menus, marqués ▸ :
 * **Naviguer** : *Positions voisines*, *Positions de même structure* (la
   recherche par structure sur le plateau entier), *Ouvrir le match à ce coup*
   (le premier match qui a joué la position, ouvert sur le coup concerné ; la
-  barre d'état dit quand aucun n'y est passé), *Nouvelle vue*.
+  barre d'état dit quand aucun n'y est passé), *Nouvelle vue*. Hors du mode
+  match, la barre d'informations au-dessus du plateau fait de même : un clic sur
+  les métadonnées du match affiché l'ouvre au coup qui joue la position, et un
+  clic sur le badge « +N » liste dans le panneau Matchs tous les matchs qui l'ont
+  jouée, le premier compris.
 * **Analyser** : évaluer la position, son miroir, ou dans un nouvel onglet ;
   *Rollout rapide* et *Rollout standard*, comme ``ro fast`` et ``ro standard``
   (voir :ref:`rollouts`).
