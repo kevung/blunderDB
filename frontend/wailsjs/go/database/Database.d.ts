@@ -1054,3 +1054,7 @@ export function WriteDirectionPairingSheet(arg1:number,arg2:number):Promise<stri
 export function WriteDirectionUpcomingSheet(arg1:number,arg2:string):Promise<string>;
 
 export function WriteRencontrePage(arg1:number):Promise<string>;
+
+export function SetSourceMoverSide(arg1:number,arg2:string):Promise<void>;
+
+export function SourceMoverSide(arg1:number):Promise<string>;

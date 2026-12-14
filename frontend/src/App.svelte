@@ -66,6 +66,7 @@
     import { initPageStep } from './services/pageStepSetting.js';
     import { initImageExport } from './services/imageExportSetting.js';
     import { initPasteOrientation } from './services/pasteOrientationSetting.js';
+    import { followSourceOrientation } from './services/sourceOrientation.js';
     import { initArkIDDisplay } from './services/arkidSettings.js';
     import { initDuelBoardSettings } from './services/duelBoardSettings.js';
     import { initRolloutChoice } from './services/rolloutService.js';
@@ -183,6 +184,8 @@
         });
     });
 
+    // The source orientation of the position on screen, read as the board moves.
+    const stopSourceOrientation = followSourceOrientation();
     // Plain .subscribe() is intentional: `positionCount` is never read in the template. App.svelte
     // lives for the app's lifetime; the unsubscribe is still released in onDestroy.
     const unsubscribePositions = positionsStore.subscribe((value) => {
@@ -506,6 +509,7 @@
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('paste', handlePasteEvent);
         unsubscribePositions();
+        stopSourceOrientation();
         stopOutsideWrites();
     });
 </script>

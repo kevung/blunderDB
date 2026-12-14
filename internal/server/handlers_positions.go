@@ -201,6 +201,23 @@ func (s *Server) positionRoutes() []route {
 			}
 			return d.SetDrawing(ctx, scope, req.ID, req.Marks)
 		})},
+		// Where the software a position was pasted from drew its player on
+		// roll ("bottom" or "top", "" none): a display property, the last paste wins.
+		{http.MethodPost, "/v1/positions.sourceMoverSide", rpc(func(ctx context.Context, scope string, req idReq) (sourceMoverSideResp, error) {
+			v, err := s.sourceViews()
+			if err != nil {
+				return sourceMoverSideResp{}, err
+			}
+			side, err := v.SourceMoverSide(ctx, scope, req.ID)
+			return sourceMoverSideResp{Side: side}, err
+		})},
+		{http.MethodPost, "/v1/positions.setSourceMoverSide", rpcVoid(func(ctx context.Context, scope string, req setSourceMoverSideReq) error {
+			v, err := s.sourceViews()
+			if err != nil {
+				return err
+			}
+			return v.SetSourceMoverSide(ctx, scope, req.ID, req.Side)
+		})},
 		// The position a position derives from and the move that led to it (a
 		// variant's link to its origin); null when it derives from nothing.
 		// Set whole: derivedFrom null clears it, and an absent derivedFrom is refused (a misspelt field must not erase a link).
@@ -519,6 +536,24 @@ func (s *Server) drawings() (storage.DrawingStore, error) {
 		return nil, fmt.Errorf("this backend keeps no drawings: %w", storage.ErrUnsupported)
 	}
 	return p.PositionDrawings(), nil
+}
+
+type sourceMoverSideResp struct {
+	Side string `json:"side"`
+}
+
+// setSourceMoverSideReq records Side for position ID; "" clears it.
+type setSourceMoverSideReq struct {
+	ID   int64  `json:"id"`
+	Side string `json:"side"`
+}
+
+func (s *Server) sourceViews() (storage.SourceViewStore, error) {
+	p, ok := s.opts.Storage.(storage.SourceViewProvider)
+	if !ok {
+		return nil, fmt.Errorf("this backend keeps no source orientation: %w", storage.ErrUnsupported)
+	}
+	return p.PositionSourceViews(), nil
 }
 
 type derivedFromResp struct {

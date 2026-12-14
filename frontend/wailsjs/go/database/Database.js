@@ -2061,3 +2061,11 @@ export function WriteDirectionUpcomingSheet(arg1, arg2) {
 export function WriteRencontrePage(arg1) {
   return window['go']['database']['Database']['WriteRencontrePage'](arg1);
 }
+
+export function SetSourceMoverSide(arg1, arg2) {
+  return window['go']['database']['Database']['SetSourceMoverSide'](arg1, arg2);
+}
+
+export function SourceMoverSide(arg1) {
+  return window['go']['database']['Database']['SourceMoverSide'](arg1);
+}

@@ -543,11 +543,14 @@ Pour importer une position directement depuis XG,
    ainsi que l'identifiant OGID d'OpenGammon et l'ArkID de blunderDB.
 
    Un texte copié depuis XG garde l'orientation d'XG : le joueur au trait est
-   en haut si XG le dessinait en haut, quel que soit son nom, X ou O. Dès
-   qu'on passe à une autre position, le choix de *CTRL-HAUT* / *CTRL-BAS*
-   reprend. Un XGID seul ne change pas l'orientation. Le réglage *Position
-   collée* (:ref:`panneau de configuration <manuel_interface>`) met plutôt
-   le joueur au trait en bas.
+   en haut si XG le dessinait en haut, quel que soit son nom, X ou O. La
+   position s'en souvient : en y revenant plus tard, elle est dessinée comme
+   dans XG. Un second collage de la même position remplace l'orientation
+   retenue ; un XGID seul n'en apporte pas. Le réglage *Position collée*
+   (:ref:`panneau de configuration <manuel_interface>`) met plutôt le joueur
+   au trait en bas ; le changer redessine aussitôt la position affichée.
+   *CTRL-HAUT* / *CTRL-BAS* l'emportent jusqu'au prochain changement du
+   réglage.
 
 Importer un match
 -----------------
@@ -921,7 +924,8 @@ bearoff à droite, appuyer *CTRL-DROITE*.
 Pour afficher le joueur au trait en haut du board, appuyer *CTRL-HAUT* ; pour
 le remettre en bas, appuyer *CTRL-BAS*. En action de videau, le joueur qui
 reçoit le videau est alors en bas. Ce choix vaut pour toutes les positions de
-la bibliothèque, jusqu'à la fermeture de blunderDB. Seul l'affichage change :
+la bibliothèque, collées depuis XG comprises, jusqu'à la fermeture de
+blunderDB ou au prochain changement du réglage *Position collée*. Seul l'affichage change :
 la position et son analyse restent les mêmes, et le panneau d'analyse suit le
 board. Les matchs, les duels, la transcription, l'édition et le panneau Eval
 gardent leur propre sens et ignorent ces touches. La planche-contact, les

@@ -750,6 +750,15 @@ var schemaStatements = []string{
 		PRIMARY KEY (position_id, part)
 	)`,
 	`CREATE INDEX IF NOT EXISTS idx_position_part_fact_pending ON position_part_fact(pending_origin) WHERE pending_origin IS NOT NULL`,
+	// Where the software a position was pasted from drew the player on roll
+	// (domain.SourceMoverSideBottom/Top), so that the board can draw it the
+	// same way again. A display property: not in the Zobrist hash, not a
+	// retention reason, neither exported nor journaled. A table of its own so
+	// that no position writer, exporter or journal carries it.
+	`CREATE TABLE IF NOT EXISTS position_source_view (
+		position_id INTEGER PRIMARY KEY REFERENCES position(id) ON DELETE CASCADE,
+		mover_side TEXT NOT NULL CHECK (mover_side IN ('bottom', 'top'))
+	)`,
 	// The positions the user marked "studied" in the library-wide study
 	// backlog: written only by that gesture, reversible, never exported (a
 	// table of its own so that no exporter carries it). Not a retention

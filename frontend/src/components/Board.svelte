@@ -16,7 +16,7 @@
     import { get } from 'svelte/store';
     import { statusBarModeStore, isAnyModalOpen, pipcountVisibleStore, activeTabStore } from '../stores/uiStore';
     import { subscribeBoardRedrawTriggers as subscribeSharedRedrawTriggers } from '../services/boardRedraw.js';
-    import { boardOrientationStore, moverSideStore, sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+    import { boardOrientationStore, chooseMoverSide } from '../stores/boardOrientationStore.js';
     import { moverSideShownStore } from '../stores/onRollSideStore.js';
     import { boardIsMirrored, labelsFlipped, screenOfModelPoint, moverSideApplies } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
@@ -242,12 +242,12 @@
         scheduleRedraw();
     }
 
-    // The preference wins over a pasted position's source orientation, on that position too.
+    // A side chosen by hand holds for the session, over a pasted position's source orientation
+    // too, until the paste-orientation setting changes (moverSideShownStore).
     /** @param {'bottom' | 'top'} side */
     function setMoverSide(side) {
         if (!moverSideApplies({ mode, matchContext: get(matchContextStore) })) return;
-        sourceMoverSideStore.set(null);
-        moverSideStore.set(side);
+        chooseMoverSide(side);
     }
 
     /** @returns {MenuItem[]} */

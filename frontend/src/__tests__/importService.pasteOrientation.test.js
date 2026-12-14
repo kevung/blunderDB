@@ -4,17 +4,18 @@ import { get } from 'svelte/store';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// A position pasted from XG is drawn as XG drew it — XG writes its XGID from the player at the
-// bottom of its screen, field 3 = -1 puts the player on roll at the top — for that position only:
-// the user's preference (CTRL-HAUT / CTRL-BAS) comes back as soon as the board shows another
-// position or library, and is never overwritten. A bare XGID (as blunderDB copies one) and a
-// paste onto a scratch board change nothing. The setting "mover_bottom" draws the pasted
-// position's player on roll at the bottom.
+// A position pasted from XG records the side of XG's screen where its player on roll was drawn —
+// XG writes its XGID from the player at the bottom of its screen, field 3 = -1 puts the player on
+// roll at the top — and the board reads it whenever that position is on screen. The setting only
+// chooses how it is drawn, and changing it redraws at once, both ways; a side chosen by hand
+// (CTRL-HAUT / CTRL-BAS) holds for the session until the setting changes. A bare XGID (as
+// blunderDB copies one) and a paste onto a scratch board record nothing.
 
 const SaveIndividualPosition = vi.fn();
 const ClipboardGetText = vi.fn();
 const ParsePositionText = vi.fn();
 const LooksLikePositionID = vi.fn(() => Promise.resolve(true));
+const SetSourceMoverSide = vi.fn(() => Promise.resolve());
 
 const mocks = importServiceMocks({
     GetGammonNetAutoAnalyze: vi.fn(() => Promise.resolve(false)),
@@ -22,6 +23,7 @@ const mocks = importServiceMocks({
     GetGammonNetPruneK: vi.fn(() => Promise.resolve(12)),
     CountPositionsWithoutAnalysis: vi.fn(() => Promise.resolve(0)),
     SaveIndividualPosition,
+    SetSourceMoverSide,
     ParsePositionText,
     ClipboardGetText,
     LooksLikePositionID,
@@ -37,9 +39,9 @@ const { pastePosition, importIdentifier } = await import('../services/importServ
 const { positionStore, clipboardPositionStore } = await import('../stores/positionStore.js');
 const { databasePathStore } = await import('../stores/databaseStore.js');
 const { statusBarModeStore } = await import('../stores/uiStore.js');
-const { moverSideStore, sourceMoverSideStore } = await import('../stores/boardOrientationStore.js');
+const { moverSideStore, moverSideChosenStore, chooseMoverSide, sourceMoverSideStore } = await import('../stores/boardOrientationStore.js');
 const { moverSideShownStore } = await import('../stores/onRollSideStore.js');
-const { pasteOrientationStore } = await import('../services/pasteOrientationSetting.js');
+const { pasteOrientationStore, setPasteOrientation } = await import('../services/pasteOrientationSetting.js');
 
 function makePosition(overrides = {}) {
     return {
@@ -77,6 +79,7 @@ beforeEach(() => {
     clipboardPositionStore.set(null);
     positionStore.set(makePosition());
     moverSideStore.set('bottom');
+    moverSideChosenStore.set(false);
     sourceMoverSideStore.set(null);
     pasteOrientationStore.set('source');
     SaveIndividualPosition.mockResolvedValue({ id: 42, existed: false });
@@ -111,7 +114,23 @@ describe('NORMAL: an XG paste keeps XG’s orientation, for the pasted position 
         positionStore.set(makePosition({ id: 43 }));
         expect(get(moverSideShownStore), 'navigating away').toBe('top');
         positionStore.set(makePosition({ id: 42 }));
-        expect(get(moverSideShownStore), 'coming back does not bring the source back').toBe('top');
+        expect(get(moverSideShownStore), 'coming back draws it as XG did').toBe('bottom');
+    });
+
+    test('the side is recorded in the library whatever the setting, the last paste winning', async () => {
+        pasteOrientationStore.set('mover_bottom');
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+        await pastePosition();
+        expect(SetSourceMoverSide).toHaveBeenLastCalledWith(42, 'top');
+
+        ClipboardGetText.mockResolvedValue(X_ON_ROLL);
+        parsedOnRoll(0);
+        await pastePosition();
+        expect(SetSourceMoverSide).toHaveBeenLastCalledWith(42, 'bottom');
+        showSaved();
+        pasteOrientationStore.set('source');
+        expect(get(moverSideShownStore)).toBe('bottom');
     });
 
     test('another library falls back to the preference', async () => {
@@ -161,7 +180,7 @@ describe('NORMAL: the board loads the pasted position after the paste returns', 
 
         positionStore.set(makePosition({ id: 43 }));
         expect(get(moverSideShownStore), 'navigating away').toBe('bottom');
-        expect(get(sourceMoverSideStore)).toBeNull();
+        expect(SetSourceMoverSide).toHaveBeenCalledWith(42, 'top');
         unsubscribe();
         expect(seen).toContain('top');
     });
@@ -177,6 +196,47 @@ describe('NORMAL: the board loads the pasted position after the paste returns', 
 
         expect(get(moverSideShownStore)).toBe('bottom');
         expect(get(moverSideStore), 'the preference').toBe('top');
+    });
+});
+
+describe('the setting is a display choice, reversible on the position shown', () => {
+    beforeEach(() => statusBarModeStore.set('NORMAL'));
+
+    test('toggling the setting redraws the pasted position at once, both ways', async () => {
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+        await pastePosition();
+        showSaved();
+        expect(get(moverSideShownStore)).toBe('top');
+
+        setPasteOrientation('mover_bottom');
+        expect(get(moverSideShownStore)).toBe('bottom');
+        setPasteOrientation('source');
+        expect(get(moverSideShownStore)).toBe('top');
+    });
+
+    test('a side chosen by hand holds for the session, until the setting changes', async () => {
+        ClipboardGetText.mockResolvedValue(O_ON_ROLL);
+        parsedOnRoll(1);
+        await pastePosition();
+        showSaved();
+
+        chooseMoverSide('bottom');
+        expect(get(moverSideShownStore), 'Ctrl+Down on the pasted position').toBe('bottom');
+        positionStore.set(makePosition({ id: 43 }));
+        positionStore.set(makePosition({ id: 42 }));
+        expect(get(moverSideShownStore), 'still the choice on coming back').toBe('bottom');
+
+        setPasteOrientation('source');
+        expect(get(moverSideShownStore), 'the setting, chosen after, wins').toBe('top');
+    });
+
+    test('a position without a source orientation follows the preference whatever the setting', () => {
+        positionStore.set(makePosition({ id: 43 }));
+        moverSideStore.set('top');
+        expect(get(moverSideShownStore)).toBe('top');
+        setPasteOrientation('mover_bottom');
+        expect(get(moverSideShownStore)).toBe('top');
     });
 });
 

@@ -5521,3 +5521,45 @@ func TestMigrate_2_63_0_to_2_64_0_WithoutSourcesKeepsTheFloor(t *testing.T) {
 		t.Errorf("reader floor = %q, %v; want 2.59.0 kept", floor, err)
 	}
 }
+
+// A 2.64.0 library has no source orientation table: opening it creates the
+// table, keeps the reader floor and records a paste's orientation.
+func TestMigrate_2_64_0_to_2_65_0_SourceOrientation(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2640_source_view.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	pos := domain.InitializePosition()
+	pos.Dice = [2]int{4, 2}
+	id, err := d.SavePosition(&pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.Exec(`DROP TABLE position_source_view`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	stampVersion(t, dbPath, "2.64.0")
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.64.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if side, err := d.SourceMoverSide(id); err != nil || side != "" {
+		t.Fatalf("a migrated position has no source orientation: %q, %v", side, err)
+	}
+	if err := d.SetSourceMoverSide(id, domain.SourceMoverSideTop); err != nil {
+		t.Fatal(err)
+	}
+	if side, err := d.SourceMoverSide(id); err != nil || side != domain.SourceMoverSideTop {
+		t.Errorf("side = %q, %v; want top", side, err)
+	}
+	var floor string
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.MinReaderVersion {
+		t.Errorf("reader floor = %q, %v; want %s", floor, err, domain.MinReaderVersion)
+	}
+}

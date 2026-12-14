@@ -1230,6 +1230,10 @@ class GeneratedAPI(BaseClient):
         "POST /v1/positions.setPublicId — JSON."
         return self._call("/v1/positions.setPublicId", payload)
 
+    def positions_set_source_mover_side(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/positions.setSourceMoverSide — JSON."
+        return self._call("/v1/positions.setSourceMoverSide", payload)
+
     def positions_sheet(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/positions.sheet — JSON."
         return self._call("/v1/positions.sheet", payload)
@@ -1237,6 +1241,10 @@ class GeneratedAPI(BaseClient):
     def positions_similar(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/positions.similar — JSON."
         return self._call("/v1/positions.similar", payload)
+
+    def positions_source_mover_side(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/positions.sourceMoverSide — JSON."
+        return self._call("/v1/positions.sourceMoverSide", payload)
 
     def positions_update(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/positions.update — JSON."

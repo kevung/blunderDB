@@ -6747,6 +6747,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/okResp"
+  /v1/positions.setSourceMoverSide:
+    post:
+      operationId: positions.setSourceMoverSide
+      tags: [positions]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/setSourceMoverSideReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/okResp"
   /v1/positions.sheet:
     post:
       operationId: positions.sheet
@@ -6783,6 +6800,23 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/storage_SimilarPosition"
+  /v1/positions.sourceMoverSide:
+    post:
+      operationId: positions.sourceMoverSide
+      tags: [positions]
+      x-kind: json
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/idReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/sourceMoverSideResp"
   /v1/positions.update:
     post:
       operationId: positions.update
@@ -11626,6 +11660,14 @@ components:
           format: int64
         publicId:
           type: string
+    setSourceMoverSideReq:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        side:
+          type: string
     similarReq:
       type: object
       properties:
@@ -11639,6 +11681,11 @@ components:
           type: integer
           format: int32
           nullable: true
+    sourceMoverSideResp:
+      type: object
+      properties:
+        side:
+          type: string
     statsComputeReq:
       type: object
       properties:

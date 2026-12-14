@@ -49,8 +49,7 @@ import { latestJournalEntries } from './importJournal.js';
 import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, pastePositionTextStore, matchContextStore, clipboardPositionStore } from '../stores/positionStore.js';
-import { sourceMoverSideStore } from '../stores/boardOrientationStore.js';
-import { pasteOrientationStore } from './pasteOrientationSetting.js';
+import { recordSourceOrientation } from './sourceOrientation.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { currentPositionIndexStore, statusBarModeStore, commentTextStore, openPanel, PANEL, activeTabStore } from '../stores/uiStore.js';
 import {
@@ -1317,8 +1316,8 @@ async function pastePositionCore() {
         const { positionData, parsedAnalysis } = await parsePositionText(result);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.pastedPositionSaved'));
         if (posID) {
+            await adoptSourceOrientation(result, posID);
             await showImportedPosition(posID);
-            adoptSourceOrientation(result, posID);
         }
     }
     statusBarModeStore.set('NORMAL');
@@ -1387,24 +1386,23 @@ async function parsePositionOnly(text) {
 }
 
 /**
- * Draws a position pasted from XG the way XG drew it, for that position only
- * (sourceMoverSideStore). XG writes its XGID from the player at the bottom of its screen
- * (uppercase checkers) and field 3 says who is on roll: 1 the bottom player, -1 the top one. The
- * X and O of the text are names, on either side. Only XG's own text export carries a screen,
- * recognised by its signature line; a bare XGID, as blunderDB copies one, is written from the
- * stored position, normalised with its player on roll first, and leaves the preference. The
- * "mover_bottom" setting draws the pasted position's player on roll at the bottom instead.
- * Display only: the position is saved as parsed.
+ * Records, for a position pasted from XG, the side of XG's screen where the player on roll was
+ * drawn (services/sourceOrientation.js), before the board shows the position. XG writes its
+ * XGID from the player at the bottom of its screen (uppercase checkers) and field 3 says who is
+ * on roll: 1 the bottom player, -1 the top one. The X and O of the text are names, on either
+ * side. Only XG's own text export carries a screen, recognised by its signature line; a bare
+ * XGID, as blunderDB copies one, is written from the stored position, normalised with its
+ * player on roll first, and leaves what the position had. Recorded whatever the setting: the
+ * setting only chooses how it is drawn (moverSideShownStore). The position is saved as parsed.
  *
  * @param {string} text the pasted or typed text
  * @param {number} positionId the saved position, the one the board is about to show
  */
-export function adoptSourceOrientation(text, positionId) {
+export async function adoptSourceOrientation(text, positionId) {
     if (!/eXtreme Gammon/.test(text)) return;
     const turn = xgidTurn(text);
     if (turn === null) return;
-    const side = get(pasteOrientationStore) === 'mover_bottom' || turn !== -1 ? 'bottom' : 'top';
-    sourceMoverSideStore.set({ positionId, path: get(databasePathStore), side, shown: false });
+    await recordSourceOrientation(positionId, turn === -1 ? 'top' : 'bottom');
 }
 
 /**
@@ -1685,8 +1683,8 @@ export async function importIdentifier(text) {
         const { positionData, parsedAnalysis } = await parsePositionText(trimmed);
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.importIdentifierSaved'));
         if (posID) {
+            await adoptSourceOrientation(trimmed, posID);
             await showImportedPosition(posID);
-            adoptSourceOrientation(trimmed, posID);
         }
         return posID;
     } catch (error) {

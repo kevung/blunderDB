@@ -137,6 +137,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Analysis/CountPositionsWithAnalysisRow", testCountPositionsWithAnalysisRow},
 		{"Comment/CRUD", testCommentCRUD},
 		{"Drawing/Position", testPositionDrawings},
+		{"SourceView/Position", testPositionSourceViews},
 		{"ListFields/Page", testPositionListFields},
 		{"Match/Result", testMatchResult},
 		{"Match/ResultRaisesFloorOnSave", testMatchResultRaisesFloorOnSave},
