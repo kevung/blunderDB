@@ -190,7 +190,7 @@ export function drawLabels(two, geom, cfg, flip, labels = 'numbers') {
     // The bottom numbers rise by half that distance, which leaves it free below them: the canvas
     // edge is the divider between the board and the panels, and they must not rest on it.
     const bottomOffset = offset - 0.5 * cfg.label.distanceToBoard * checkerSize;
-    const widest = labels === 'both' ? 'Y24' : '24';
+    const widest = labels === 'both' ? 'y24' : '24';
     const size = Math.max(0, Math.min(fittedTextSize([widest], 0.9 * checkerSize, cfg.label.size), strip));
     for (let p = 1; p <= 24; p++) {
         const bottom = p <= 12;

@@ -29,7 +29,7 @@ func TestRenderMatchMarks(t *testing.T) {
 				{Parts: []Part{{Dice: "42", Text: "24/20 13/11", Grade: GradeError}}}},
 			{{Parts: []Part{{Text: "Double", Cube: 2}}}, {Parts: []Part{{Text: "Take", Grade: GradeBlunder}}}},
 		}}},
-		Entries: []*Entry{{Ref: 1, Kind: KindBlunder, ArkID: "[77]31:(ySQmLhfA)", Game: 1, Row: 1, Played: "8/5 6/5", CostMP: &cost, Best: "13/10 6/5", Alt: "24/21 6/5", AltRank: 3, AltCostMP: 40}},
+		Entries: []*Entry{{Ref: 1, Kind: KindBlunder, ArkID: "[77]31:(ymhfYMHF)m3hf3M3HF3", Game: 1, Row: 1, Played: "8/5 6/5", CostMP: &cost, Best: "13/10 6/5", Alt: "24/21 6/5", AltRank: 3, AltCostMP: 40}},
 	}
 	_, c := catalogue("fr")
 	got, err := RenderMatch(ms, DefaultMatchOptions(), c)
@@ -44,7 +44,7 @@ func TestRenderMatchMarks(t *testing.T) {
 		`<span class="bl">Prend</span><span class="g">??</span>`,
 		`<div data-verso>`,
 		// ArkID, then game·row player and analysis in their own aligned cell.
-		`<span class="nt">[77]31:(ySQmLhfA)</span><div><span class="wh">`,
+		`<span class="nt">[77]31:(ymhfYMHF)m3hf3M3HF3</span><div><span class="wh">`,
 		`<b>8/5 6/5 −0.213</b> › 13/10 6/5 · 3. 24/21 6/5 −0.040`,
 		`data-flow`,
 	} {

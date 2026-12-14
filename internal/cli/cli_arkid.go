@@ -31,7 +31,7 @@ func (cli *CLI) runArkID(args []string) error {
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Examples:")
 		fmt.Fprintln(cli.stdout(), "  blunderdb arkid 'XGID=-b----E-C---eE---c-e----B-:0:0:1:65:0:0:0:0:10'")
-		fmt.Fprintln(cli.stdout(), "  blunderdb arkid --expanded '[34]65:x2(ySQmLhfA)S3Qm3L3hf3'")
+		fmt.Fprintln(cli.stdout(), "  blunderdb arkid --expanded '[34]65:x2(ymhfYMHF)m3hf3M3HF3'")
 	}
 
 	if err := cmd.Parse(args); err != nil {

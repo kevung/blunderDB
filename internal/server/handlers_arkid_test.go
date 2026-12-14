@@ -31,7 +31,7 @@ func TestPositionsArkID(t *testing.T) {
 		srv.Handler().ServeHTTP(rec, req)
 		return rec
 	}
-	const compact = "[34]65:x2(ySQmLhfA)S3Qm3L3hf3"
+	const compact = "[34]65:x2(ymhfYMHF)m3hf3M3HF3"
 	rec := post("positions.fromArkID", `{"arkid":"`+compact+`"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("fromArkID: %d (%s)", rec.Code, rec.Body)
@@ -43,7 +43,7 @@ func TestPositionsArkID(t *testing.T) {
 	body, _ := json.Marshal(map[string]any{"position": pos, "expanded": true})
 	rec = post("positions.arkId", string(body))
 	var out arkIDResp
-	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.ArkID != "[34]65:x2(ymhf)m3hf3(SQLA)S3QL3" {
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.ArkID != "[34]65:x2(ymhf)m3hf3(YMHF)M3HF3" {
 		t.Fatalf("arkId expanded: %d %s", rec.Code, rec.Body)
 	}
 	if rec = post("positions.fromArkID", `{"arkid":"[34]65:f3"}`); rec.Code != http.StatusBadRequest && rec.Code != http.StatusUnprocessableEntity {

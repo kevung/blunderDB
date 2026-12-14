@@ -163,7 +163,8 @@
         if (two && canvas) scheduleRedraw();
     });
 
-    // With ArkID letters on the board, a point names its animal under the pointer.
+    // With ArkID letters on the board, a point names its animal under the pointer, in the player
+    // on roll's letter as the labels give it.
     let pointTitle = $state('');
     /** @param {MouseEvent} event */
     function onBoardHover(event) {
@@ -179,7 +180,7 @@
         }
         const n = labelsFlipped(getDisplayPosition()) ? 25 - p : p;
         const entry = bestiaryEntry(arkLetterOfPoint(n), $language);
-        pointTitle = entry ? `${entry.letter}${n >= 1 && n <= 24 ? ' ' + n : ''} — ${entry.name}` : '';
+        pointTitle = entry ? `${entry.letter.toLowerCase()}${n >= 1 && n <= 24 ? ' ' + n : ''} — ${entry.name}` : '';
     }
 
     // Les libellés du plateau sont peints, pas rendus par Svelte : un changement de langue les repeint.

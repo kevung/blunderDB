@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	arkStartCompact  = "[34]65:x2(ySQmLhfA)S3Qm3L3hf3"
-	arkStartExpanded = "[34]65:x2(ymhf)m3hf3(SQLA)S3QL3"
+	arkStartCompact  = "[34]65:x2(ymhfYMHF)m3hf3M3HF3"
+	arkStartExpanded = "[34]65:x2(ymhf)m3hf3(YMHF)M3HF3"
 )
 
 // arkStart is the opening position, 3-away/4-away, 6-5 to play, the player on
@@ -38,7 +38,7 @@ func TestArkIDExamples(t *testing.T) {
 	if err != nil || got != arkStartExpanded {
 		t.Fatalf("expanded = %q, %v; want %q", got, err, arkStartExpanded)
 	}
-	for _, in := range []string{arkStartCompact, arkStartExpanded, "ArkID=" + arkStartCompact, "(SQLA)S3QL3(ymhf)m3hf3"} {
+	for _, in := range []string{arkStartCompact, arkStartExpanded, "ArkID=" + arkStartCompact, "(YMHF)M3HF3(ymhf)m3hf3"} {
 		// the reader takes any order only inside a group of the same shape; the
 		// last spelling puts the opponent first, which is still one Position.
 		if strings.HasPrefix(in, "(") {
@@ -50,6 +50,86 @@ func TestArkIDExamples(t *testing.T) {
 		}
 		if !reflect.DeepEqual(back, pos) {
 			t.Errorf("%q decoded to %+v, want %+v", in, back, pos)
+		}
+	}
+}
+
+// Each camp is numbered from its own bearing off: f is the player on roll's
+// point 6, F the opponent's point 6, which the player on roll calls 19.
+func TestArkIDOwnNumbering(t *testing.T) {
+	pos, err := DecodeArkID("[$]21:fF")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := pos.Board.Points[6]; p.Checkers != 1 || p.Color != Black {
+		t.Errorf("f = %+v, want one checker of the player on roll on point 6", p)
+	}
+	if p := pos.Board.Points[19]; p.Checkers != 1 || p.Color != White {
+		t.Errorf("F = %+v, want one opponent checker on point 19", p)
+	}
+	// Money, X on roll with 5-1, one checker on each of its points 3, 2 and
+	// 1; O one checker on its own point 1.
+	xg, err := DecodeXGID("XGID=-AAA--------------------a-:0:0:1:51:0:0:3:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := EncodeArkID(&xg); err != nil || got != "[$]51:cbaA" {
+		t.Errorf("XGID with one checker on each side's own point 1: %q, %v; want [$]51:cbaA", got, err)
+	}
+}
+
+// Swapping the camps of a position swaps the case of its letters: the
+// notation is the same from either side.
+func TestArkIDMirrorSwapsCase(t *testing.T) {
+	raw, err := os.ReadFile("testdata/gnubgid_reference.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []gnubgCase
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	swapCase := func(s string) string {
+		b := []byte(s)
+		for i, c := range b {
+			if isArkLetter(c) {
+				b[i] ^= 0x20
+			}
+		}
+		return string(b)
+	}
+	for _, c := range cases {
+		pos := gnubgPosition(c)
+		norm := pos.NormalizeForStorage()
+		var board, mirror Position
+		board.Score, board.Dice, board.PlayerOnRoll = [2]int{Unlimited, Unlimited}, [2]int{2, 1}, Black
+		mirror.Score, mirror.Dice, mirror.PlayerOnRoll = board.Score, board.Dice, Black
+		board.Cube, mirror.Cube = Cube{Owner: None}, Cube{Owner: None}
+		for i, p := range norm.Board.Points {
+			board.Board.Points[i] = Point{Color: None}
+			mirror.Board.Points[25-i] = Point{Color: None}
+			if p.Checkers > 0 {
+				board.Board.Points[i] = p
+				mirror.Board.Points[25-i] = Point{Checkers: p.Checkers, Color: 1 - p.Color}
+			}
+		}
+		board.Board.Bearoff = norm.Board.Bearoff
+		mirror.Board.Bearoff = [2]int{norm.Board.Bearoff[1], norm.Board.Bearoff[0]}
+		id, err := EncodeArkID(&board)
+		if err != nil {
+			t.Fatalf("%s: %v", c.Name, err)
+		}
+		want, err := EncodeArkID(&mirror)
+		if err != nil {
+			t.Fatalf("%s: %v", c.Name, err)
+		}
+		head := "[$]21:"
+		back, err := DecodeArkID(head + swapCase(strings.TrimPrefix(id, head)))
+		if err != nil {
+			t.Fatalf("%s: %q: %v", c.Name, id, err)
+		}
+		if got, _ := EncodeArkID(&back); got != want {
+			t.Errorf("%s: %q with its case swapped reads as %q, want the mirror %q", c.Name, id, got, want)
 		}
 	}
 }
@@ -115,7 +195,7 @@ func TestArkIDBar(t *testing.T) {
 		t.Errorf("opponent bar = %+v", p)
 	}
 	got, _ := EncodeArkID(&pos)
-	if want := "[$]31:(mf)z2m3f3CZ"; got != want {
+	if want := "[$]31:(mf)z2m3f3ZC"; got != want {
 		t.Errorf("re-encoded as %s, want %s", got, want)
 	}
 }
@@ -132,8 +212,8 @@ func TestArkIDErrors(t *testing.T) {
 		"[34]75:",
 		"[34]6:",
 		"[34]65:x11",
-		"[34]65:(f)f3(F)",     // a point held by both players
-		"[34]65:fF",           // both players, one checker each
+		"[34]65:(f)f3(S)",     // a point held by both players
+		"[34]65:fS",           // both players, one checker each
 		"[34]65:(fm)f13m3",    // 15 + ... more than 15 for one player
 		"[34]65:f3",           // three checkers need a gate
 		"[34]65:(f)f(f)",      // a gate twice
