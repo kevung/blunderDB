@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Anzeigetiefe",
         "gammonnetDisplayPlyNote": "Interaktiver Komfort beim Bearbeiten des Bretts. Wird nie in die Datenbank geschrieben.",
         "gammonnetAnalysisPly": "Analysetiefe",
+        "gammonnetTranscriptionPly": "Tiefe bei der Transkription",
         "gammonnetAnalysisPlyNote": "Was der Analyselauf nach dem Import in die Analyse einer Position schreibt.",
         "gammonnetPly": "{n}-Ply",
         "gammonnetPruneK": "Beschneidung (k)",

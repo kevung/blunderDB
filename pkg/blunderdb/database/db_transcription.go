@@ -147,13 +147,14 @@ func (d *Database) ApplyTranscriptionGesture(id int64, g transcript.Gesture) (*T
 }
 
 // TranscriptionCandidates lists the plays of the roll being entered in the
-// draft's session, both dice typed: every legal play, ranked at 0-ply without
-// pruning, as the daemon's transcriptions.candidates ranks them. It never waits
+// draft's session, both dice typed: every legal play, ranked at ply (the
+// transcription depth, 0 to 2) without pruning, as the daemon's
+// transcriptions.candidates ranks them. It never waits
 // for a core a batch holds (rankTranscribedPlays). Writes nothing.
-func (d *Database) TranscriptionCandidates(id int64) (*transcription.Candidates, error) {
+func (d *Database) TranscriptionCandidates(id int64, ply int) (*transcription.Candidates, error) {
 	var out *transcription.Candidates
 	err := d.withTranscripts(func(svc *transcription.Service) (err error) {
-		out, err = svc.Candidates(context.Background(), "", id, "", d.rankTranscribedPlays)
+		out, err = svc.Candidates(context.Background(), "", id, "", ply, d.rankTranscribedPlays)
 		return err
 	})
 	return out, err
@@ -169,12 +170,12 @@ func (d *Database) TranscriptionCandidates(id int64) (*transcription.Candidates,
 // token behind a saturating batch would stall a keystroke for a whole deep
 // position, with the library held under d.mu.RLock all the while. The daemon
 // does queue it, on its own analysis pool, for tenant fairness.
-func (d *Database) rankTranscribedPlays(ctx context.Context, pos domain.Position) ([]domain.CheckerMove, error) {
+func (d *Database) rankTranscribedPlays(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
 	_, met, err := mets.Current(ctx, d.store, "")
 	if err != nil {
 		return nil, err
 	}
-	return gammonnet.RankAllPlaysWithMET(nil, pos, met)
+	return gammonnet.RankAllPlaysAtPlyWithMET(nil, pos, met, ply)
 }
 
 // TranscriptionMAT renders the draft as .mat text through the library's own

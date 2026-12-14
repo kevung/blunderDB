@@ -948,7 +948,12 @@ séparément — abaisser l'une ne modifie jamais l'autre :
 * **Profondeur d'analyse** — ce que le lot d'analyse après import écrit dans
   l'Analyse d'une position.
 
-Les deux valent par défaut **2-ply**, la configuration canonique. Le menu
+Une troisième, la **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par
+défaut), règle le classement des coups candidats pendant la saisie d'un match :
+elle seule s'y applique, et l'analyse du match enregistré garde la profondeur
+d'analyse.
+
+Les deux premières valent par défaut **2-ply**, la configuration canonique. Le menu
 marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le coût par position
 dépasse de loin celui de 2-ply. L'onglet
 propose aussi l'**élagage** (par défaut ``k=12``) et le **nombre de coups

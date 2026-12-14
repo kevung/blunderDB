@@ -85,7 +85,7 @@ describe('le triangle des jets dans le panneau', () => {
             ])
         );
         // Les candidats sont demandés à la liaison, par le brouillon.
-        expect(TranscriptionCandidates).toHaveBeenCalledWith(1);
+        expect(TranscriptionCandidates).toHaveBeenCalledWith(1, 0);
         // `LegalMoves` n'est appelée que pour armer le coup joué au plateau —
         // une fois par jet — donc l'appel visé ici est nommé par son jet.
         const [pos] = /** @type {any} */ (LegalMoves).mock.calls.find((/** @type {any[]} */ [p]) => p.dice[0] === 3 && p.dice[1] === 1);

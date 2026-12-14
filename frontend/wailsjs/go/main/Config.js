@@ -74,6 +74,10 @@ export function GetGammonNetPruneK() {
   return window['go']['main']['Config']['GetGammonNetPruneK']();
 }
 
+export function GetGammonNetTranscriptionPly() {
+  return window['go']['main']['Config']['GetGammonNetTranscriptionPly']();
+}
+
 export function GetHiddenTabs() {
   return window['go']['main']['Config']['GetHiddenTabs']();
 }
@@ -236,6 +240,10 @@ export function SaveGammonNetDisplayPly(arg1) {
 
 export function SaveGammonNetPruneK(arg1) {
   return window['go']['main']['Config']['SaveGammonNetPruneK'](arg1);
+}
+
+export function SaveGammonNetTranscriptionPly(arg1) {
+  return window['go']['main']['Config']['SaveGammonNetTranscriptionPly'](arg1);
 }
 
 export function SaveHiddenTabs(arg1) {

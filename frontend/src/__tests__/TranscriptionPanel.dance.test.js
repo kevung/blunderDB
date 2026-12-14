@@ -122,7 +122,7 @@ describe('f dans le panneau', () => {
 
         await vi.waitFor(() => expect(gestures()).toEqual([{ Kind: 'enter_die', Die: 6 }, { Kind: 'enter_die', Die: 5 }, { Kind: 'dance' }]));
         // C'est la liaison qui dit que le jet danse : elle ne rend aucun candidat.
-        expect(TranscriptionCandidates).toHaveBeenCalledWith(1);
+        expect(TranscriptionCandidates).toHaveBeenCalledWith(1, 0);
     });
 
     test('un double est pris quand un seul point est fermé', async () => {

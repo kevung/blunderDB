@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Profundidad de visualización",
         "gammonnetDisplayPlyNote": "Comodidad interactiva al editar el tablero. Nunca se escribe en la base de datos.",
         "gammonnetAnalysisPly": "Profundidad de análisis",
+        "gammonnetTranscriptionPly": "Profundidad en transcripción",
         "gammonnetAnalysisPlyNote": "Lo que el lote de análisis tras la importación escribe en el Análisis de una posición.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Poda (k)",

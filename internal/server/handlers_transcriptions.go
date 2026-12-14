@@ -39,7 +39,13 @@ type transcriptionCreateReq struct {
 type transcriptionSessionReq struct {
 	ID        int64  `json:"id"`
 	SessionID string `json:"sessionId"`
+	// Ply is the depth of transcriptions.candidates, 0 when absent (the
+	// instant ranking), at most maxCandidatePly.
+	Ply int `json:"ply,omitempty"`
 }
+
+// maxCandidatePly caps the depth a typing aid may ask for.
+const maxCandidatePly = 2
 
 type transcriptionApplyReq struct {
 	ID        int64              `json:"id"`
@@ -139,7 +145,7 @@ func (s *Server) transcriptionRoutes() []route {
 			if err := s.sessionOf(req.SessionID); err != nil {
 				return nil, err
 			}
-			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, s.candidateRanker(scope))
+			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, clampCandidatePly(req.Ply), s.candidateRanker(scope))
 		})},
 		{http.MethodPost, "/v1/transcriptions.close", rpcVoid(func(_ context.Context, scope string, req transcriptionSessionReq) error {
 			if err := s.sessionOf(req.SessionID); err != nil {
@@ -238,22 +244,26 @@ func parseRevision(h string) (int64, bool) {
 
 func revisionETag(rev int64) string { return `"` + strconv.FormatInt(rev, 10) + `"` }
 
-// candidateRanker ranks the plays of a roll being transcribed at 0-ply, every
-// play and no cap: a transcriber picks what was played, often not among the
+func clampCandidatePly(ply int) int {
+	return min(max(ply, 0), maxCandidatePly)
+}
+
+// candidateRanker ranks the plays of a roll being transcribed at the asked
+// ply (0 by default), every play and no cap: a transcriber picks what was played, often not among the
 // best. It is neither refused nor charged by the analysis quota — it is the
 // typing aid, not an analysis (ADR-0044: the engine ranks, it never chooses) —
 // but it queues on the shared workers like any evaluation, so a burst of
 // keystrokes takes its tenant's turn and never more than the pool's cores.
 func (s *Server) candidateRanker(scope string) transcription.Ranker {
-	return func(ctx context.Context, pos domain.Position) ([]domain.CheckerMove, error) {
+	return func(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
 		_, met, err := mets.Current(ctx, s.opts.Storage, scope)
 		if err != nil {
 			return nil, err
 		}
 		var moves []domain.CheckerMove
 		ran := s.analysis.run(ctx, scope, func(get searcherFor) {
-			searcher, release := boundSearcher(ctx, get, 0, 0)
-			moves, err = gammonnet.RankAllPlaysWithMET(searcher, pos, met)
+			searcher, release := boundSearcher(ctx, get, ply, 0)
+			moves, err = gammonnet.RankAllPlaysAtPlyWithMET(searcher, pos, met, ply)
 			release()
 		})
 		if !ran {

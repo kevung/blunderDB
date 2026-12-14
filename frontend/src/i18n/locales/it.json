@@ -128,6 +128,7 @@
         "gammonnetDisplayPly": "Profondità di visualizzazione",
         "gammonnetDisplayPlyNote": "Comodità interattiva durante la modifica della plancia. Non viene mai scritta nel database.",
         "gammonnetAnalysisPly": "Profondità di analisi",
+        "gammonnetTranscriptionPly": "Profondità in trascrizione",
         "gammonnetAnalysisPlyNote": "Ciò che il lotto di analisi post-importazione scrive nell'Analisi di una posizione.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Potatura (k)",

@@ -46,6 +46,8 @@
         SaveMapMatchLength,
         GetGammonNetAnalysisPly,
         SaveGammonNetAnalysisPly,
+        GetGammonNetTranscriptionPly,
+        SaveGammonNetTranscriptionPly,
         GetGammonNetPruneK,
         SaveGammonNetPruneK,
         GetGammonNetCandidates,
@@ -539,6 +541,9 @@
     let mapMatchLength = $state(9);
     const MAP_MATCH_LENGTHS = [3, 5, 7, 9, 11, 13, 15];
     let gnAnalysisPly = $state(2);
+    // Depth of the plays ranked while typing a match: 0 to 2, 0 by default.
+    let gnTranscriptionPly = $state(0);
+    const TRANSCRIPTION_PLY_OPTIONS = [0, 1, 2];
     let gnPruneK = $state(12);
     let gnCandidates = $state(10);
     let gnAutoAnalyze = $state(false);
@@ -603,9 +608,10 @@
 
     async function refreshGammonNet() {
         try {
-            [gnDisplayPly, gnAnalysisPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
+            [gnDisplayPly, gnAnalysisPly, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
                 GetGammonNetDisplayPly(),
                 GetGammonNetAnalysisPly(),
+                GetGammonNetTranscriptionPly(),
                 GetGammonNetPruneK(),
                 GetGammonNetCandidates(),
                 GetGammonNetAutoAnalyze()
@@ -636,6 +642,11 @@
     function onGnAnalysisPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
         gnAnalysisPly = Number(event.currentTarget.value);
         SaveGammonNetAnalysisPly(gnAnalysisPly).catch((error) => logger.error('Error saving gammonNet analysis ply:', error));
+    }
+
+    function onGnTranscriptionPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
+        gnTranscriptionPly = Number(event.currentTarget.value);
+        SaveGammonNetTranscriptionPly(gnTranscriptionPly).catch((error) => logger.error('Error saving gammonNet transcription ply:', error));
     }
 
     function onGnPruneKChange(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
@@ -1048,6 +1059,14 @@
                     </select>
                 </div>
                 <p class="setting-note">{$t('config.gammonnetAnalysisPlyNote')}</p>
+                <div class="setting-row">
+                    <label for="config-gn-transcription-ply">{$t('config.gammonnetTranscriptionPly')}</label>
+                    <select id="config-gn-transcription-ply" class="setting-select" value={gnTranscriptionPly} onchange={onGnTranscriptionPlyChange}>
+                        {#each TRANSCRIPTION_PLY_OPTIONS as ply (ply)}
+                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}</option>
+                        {/each}
+                    </select>
+                </div>
                 <div class="setting-row">
                     <label for="config-gn-prune-k">{$t('config.gammonnetPruneK')}</label>
                     <input id="config-gn-prune-k" type="number" class="setting-input" min="1" max="64" value={gnPruneK} onchange={onGnPruneKChange} />

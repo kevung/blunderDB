@@ -32,8 +32,14 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn()
 }));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({
+    GetGammonNetTranscriptionPly: vi.fn(),
+    GetGammonNetDisplayPly: vi.fn().mockResolvedValue(2),
+    GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(2)
+}));
 
 import { ApplyTranscriptionGesture, ListTranscriptions, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
+import { GetGammonNetTranscriptionPly, GetGammonNetDisplayPly, GetGammonNetAnalysisPly } from '../../wailsjs/go/main/Config.js';
 import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
@@ -161,6 +167,7 @@ beforeEach(() => {
         return Promise.resolve((a === 6 && b === 1) || (a === 1 && b === 6) ? PLAYS_61 : []);
     });
     /** @type {any} */ (TranscriptionCandidates).mockResolvedValue(candidatesAnswer(PLAYS_61, RANKED_61, { dice: [6, 1] }));
+    /** @type {any} */ (GetGammonNetTranscriptionPly).mockResolvedValue(0);
     transcriptionListStore.set([]);
     clearTranscription();
     quizPlayStore.set(null);
@@ -532,5 +539,23 @@ describe('le coup tapé dans sa cellule (double-clic)', () => {
         await fireEvent.dblClick(cell);
         await tick();
         expect(field()).toBeNull();
+    });
+});
+
+describe('la profondeur du classement des coups', () => {
+    test('le jet saisi demande la profondeur de transcription, jamais celle d’affichage ni d’analyse', async () => {
+        /** @type {any} */ (GetGammonNetTranscriptionPly).mockResolvedValue(1);
+        await rolled();
+        const calls = /** @type {any} */ (TranscriptionCandidates).mock.calls;
+        expect(calls.length).toBeGreaterThan(0);
+        for (const [, ply] of calls) expect(ply).toBe(1);
+        expect(GetGammonNetDisplayPly).not.toHaveBeenCalled();
+        expect(GetGammonNetAnalysisPly).not.toHaveBeenCalled();
+    });
+
+    test('sans réglage lisible, le classement reste en 0-ply', async () => {
+        /** @type {any} */ (GetGammonNetTranscriptionPly).mockRejectedValue(new Error('absent'));
+        await rolled();
+        for (const [, ply] of /** @type {any} */ (TranscriptionCandidates).mock.calls) expect(ply).toBe(0);
     });
 });

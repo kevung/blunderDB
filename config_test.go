@@ -286,6 +286,39 @@ func TestGammonNetZeroPlyExplicitlySavedSurvivesReload(t *testing.T) {
 	}
 }
 
+// TestGammonNetTranscriptionPly: 0-ply by default, saved depth survives a
+// reload, clamped to 2, and independent of the display and analysis depths.
+func TestGammonNetTranscriptionPly(t *testing.T) {
+	isolateXDGConfig(t)
+
+	c := NewConfig()
+	if err := c.SaveConfig(c); err != nil {
+		t.Fatalf("SaveConfig: %v", err)
+	}
+	if got := c.GetGammonNetTranscriptionPly(); got != 0 {
+		t.Errorf("default = %d, want 0", got)
+	}
+	if err := c.SaveGammonNetTranscriptionPly(1); err != nil {
+		t.Fatalf("SaveGammonNetTranscriptionPly: %v", err)
+	}
+	loaded := &Config{}
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if got := loaded.GetGammonNetTranscriptionPly(); got != 1 {
+		t.Errorf("after reload = %d, want 1", got)
+	}
+	if loaded.GetGammonNetDisplayPly() != DefaultGammonNetPly || loaded.GetGammonNetAnalysisPly() != DefaultGammonNetPly {
+		t.Error("transcription ply moved the display or analysis depth")
+	}
+	if err := c.SaveGammonNetTranscriptionPly(4); err != nil {
+		t.Fatalf("SaveGammonNetTranscriptionPly: %v", err)
+	}
+	if got := c.GetGammonNetTranscriptionPly(); got != 2 {
+		t.Errorf("saved 4 = %d, want clamped to 2", got)
+	}
+}
+
 func intPtr(v int) *int { return &v }
 
 // TestSaveConfig_WritesCurrentFileName: SaveConfig writes configFilePath,

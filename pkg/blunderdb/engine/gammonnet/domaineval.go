@@ -297,6 +297,12 @@ func EvaluatePlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.M
 // allocation and finds its cache warm. It is re-aimed like
 // EvaluatePositionWith's.
 func RankAllPlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.MET) ([]domain.CheckerMove, error) {
+	return RankAllPlaysAtPlyWithMET(searcher, pos, met, 0)
+}
+
+// RankAllPlaysAtPlyWithMET is RankAllPlaysWithMET at the given search depth
+// (0 is the instant ranking; each ply multiplies the cost of every play).
+func RankAllPlaysAtPlyWithMET(searcher *Searcher, pos domain.Position, met *engine.MET, ply int) ([]domain.CheckerMove, error) {
 	if pos.Dice[0] < 1 || pos.Dice[0] > 6 || pos.Dice[1] < 1 || pos.Dice[1] > 6 {
 		return nil, fmt.Errorf("gammonnet: dice %v out of range", pos.Dice)
 	}
@@ -304,7 +310,7 @@ func RankAllPlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.ME
 	if err != nil {
 		return nil, err
 	}
-	cfg, state, err := ConfigForPositionMET(&pos, met, 0, 0)
+	cfg, state, err := ConfigForPositionMET(&pos, met, ply, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -324,7 +330,7 @@ func RankAllPlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.ME
 	if !ok {
 		return nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
 	}
-	return evaluateMoves(&gnPos, &pos, searcher, DepthLabel(0), 0, scale)
+	return evaluateMoves(&gnPos, &pos, searcher, DepthLabel(cfg.Ply), 0, scale)
 }
 
 // rankSearchers keeps the serial searchers RankAllPlaysWithMET was called
