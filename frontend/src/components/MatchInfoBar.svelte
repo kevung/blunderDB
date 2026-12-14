@@ -234,7 +234,7 @@
                         class="more link"
                         data-testid="match-info-more"
                         title={$t('matchInfo.openMatchList', { n: otherMatches.length + 1 }) + '\n' + otherMatchesTitle}
-                        onclick={() => openMatchListInPanel([match.id, ...otherMatches.map((m) => m.id)])}>+{otherMatches.length}</button
+                        onclick={() => openMatchListInPanel([...(match ? [match.id] : []), ...otherMatches.map((m) => m.id)])}>+{otherMatches.length}</button
                     >
                 {:else}
                     <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>

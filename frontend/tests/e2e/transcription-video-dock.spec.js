@@ -44,7 +44,8 @@ for (const placement of ['board', 'panel']) {
         await openSidewaysVideo(page);
         if ((await dock(page).getAttribute('data-placement')) !== placement) await page.locator('[data-testid="video-placement"]').click();
         await expect(dock(page)).toHaveAttribute('data-placement', placement);
-        expect(await overflow(page)).toBeLessThanOrEqual(1);
+        // La taille de la boîte est mesurée par un observateur de redimensionnement : elle suit le changement de placement d'un cycle.
+        await expect.poll(() => overflow(page)).toBeLessThanOrEqual(1);
         // Le clic de la souris, pas un événement synthétique : il va à ce qui est dessus.
         await page.locator('[data-testid="video-dock"] [data-testid="video-rotate"]').click();
         await expect(video(page)).toHaveAttribute('data-rotation', '0');
