@@ -66,12 +66,12 @@ export function AnalyzeImportDatabase(arg1) {
   return window['go']['database']['Database']['AnalyzeImportDatabase'](arg1);
 }
 
-export function AnalyzeMergeFile(arg1, arg2) {
-  return window['go']['database']['Database']['AnalyzeMergeFile'](arg1, arg2);
-}
-
 export function AnalyzeMatchWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
   return window['go']['database']['Database']['AnalyzeMatchWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+}
+
+export function AnalyzeMergeFile(arg1, arg2) {
+  return window['go']['database']['Database']['AnalyzeMergeFile'](arg1, arg2);
 }
 
 export function AnalyzeMissingWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
@@ -1218,6 +1218,10 @@ export function MaterializeTranscription(arg1, arg2) {
   return window['go']['database']['Database']['MaterializeTranscription'](arg1, arg2);
 }
 
+export function MergeFile(arg1, arg2, arg3, arg4) {
+  return window['go']['database']['Database']['MergeFile'](arg1, arg2, arg3, arg4);
+}
+
 export function MergeFileWithout(arg1, arg2, arg3) {
   return window['go']['database']['Database']['MergeFileWithout'](arg1, arg2, arg3);
 }
@@ -1504,6 +1508,10 @@ export function RepairGamePhases() {
 
 export function RepairMatch(arg1, arg2) {
   return window['go']['database']['Database']['RepairMatch'](arg1, arg2);
+}
+
+export function RepairXGCubeSides(arg1) {
+  return window['go']['database']['Database']['RepairXGCubeSides'](arg1);
 }
 
 export function ReplacePair(arg1, arg2, arg3, arg4) {

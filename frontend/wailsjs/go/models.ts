@@ -6212,6 +6212,7 @@ export namespace ingest {
 	    collections: number;
 	    tournaments: number;
 	    filters: number;
+	    filtersLeft?: number;
 	    ankiDecks: number;
 	    transcriptions: number;
 	    lessons: number;
@@ -6242,6 +6243,7 @@ export namespace ingest {
 	        this.collections = source["collections"];
 	        this.tournaments = source["tournaments"];
 	        this.filters = source["filters"];
+	        this.filtersLeft = source["filtersLeft"];
 	        this.ankiDecks = source["ankiDecks"];
 	        this.transcriptions = source["transcriptions"];
 	        this.lessons = source["lessons"];
@@ -6426,6 +6428,11 @@ export namespace ingest {
 	    unreadable?: string[];
 	    lessons?: number;
 	    decks?: number;
+	    filters?: number;
+	    mergedPositions?: number;
+	    unchangedPositions?: number;
+	    filtersLeftInFile?: number;
+	    analysesSkipped?: number;
 	    flagsApplied?: number;
 	    deepened?: number;
 	    droppedAnalyses?: number;
@@ -6461,6 +6468,11 @@ export namespace ingest {
 	        this.unreadable = source["unreadable"];
 	        this.lessons = source["lessons"];
 	        this.decks = source["decks"];
+	        this.filters = source["filters"];
+	        this.mergedPositions = source["mergedPositions"];
+	        this.unchangedPositions = source["unchangedPositions"];
+	        this.filtersLeftInFile = source["filtersLeftInFile"];
+	        this.analysesSkipped = source["analysesSkipped"];
 	        this.flagsApplied = source["flagsApplied"];
 	        this.deepened = source["deepened"];
 	        this.droppedAnalyses = source["droppedAnalyses"];
@@ -11617,6 +11629,60 @@ export namespace storage {
 	        this.num_decisions = source["num_decisions"];
 	        this.pr = source["pr"];
 	        this.per_phase = this.convertValues(source["per_phase"], WindowPhaseStats);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class XGCubeSideCase {
+	    positionId: number;
+	    reason: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new XGCubeSideCase(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.positionId = source["positionId"];
+	        this.reason = source["reason"];
+	    }
+	}
+	export class XGCubeSidesReport {
+	    applied: boolean;
+	    candidates: XGCubeSideCase[];
+	    ambiguous: XGCubeSideCase[];
+	    fromMatch: XGCubeSideCase[];
+	    healthy: number;
+	    swapped: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new XGCubeSidesReport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.applied = source["applied"];
+	        this.candidates = this.convertValues(source["candidates"], XGCubeSideCase);
+	        this.ambiguous = this.convertValues(source["ambiguous"], XGCubeSideCase);
+	        this.fromMatch = this.convertValues(source["fromMatch"], XGCubeSideCase);
+	        this.healthy = source["healthy"];
+	        this.swapped = source["swapped"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
