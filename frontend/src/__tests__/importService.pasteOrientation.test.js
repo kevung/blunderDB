@@ -1,11 +1,15 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { importServiceMocks } from './helpers/importServiceMocks.js';
 import { get } from 'svelte/store';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-// A position pasted from XG is drawn as XG draws it — X at the bottom, O at the top — for that
-// position only: the user's preference (CTRL-HAUT / CTRL-BAS) comes back as soon as the board
-// shows another position or library, and is never overwritten. A bare XGID (as blunderDB copies
-// one) and a paste onto a scratch board change nothing.
+// A position pasted from XG is drawn as XG drew it — XG writes its XGID from the player at the
+// bottom of its screen, field 3 = -1 puts the player on roll at the top — for that position only:
+// the user's preference (CTRL-HAUT / CTRL-BAS) comes back as soon as the board shows another
+// position or library, and is never overwritten. A bare XGID (as blunderDB copies one) and a
+// paste onto a scratch board change nothing. The setting "mover_bottom" draws the pasted
+// position's player on roll at the bottom.
 
 const SaveIndividualPosition = vi.fn();
 const ClipboardGetText = vi.fn();
@@ -35,6 +39,7 @@ const { databasePathStore } = await import('../stores/databaseStore.js');
 const { statusBarModeStore } = await import('../stores/uiStore.js');
 const { moverSideStore, sourceMoverSideStore } = await import('../stores/boardOrientationStore.js');
 const { moverSideShownStore } = await import('../stores/onRollSideStore.js');
+const { pasteOrientationStore } = await import('../services/pasteOrientationSetting.js');
 
 function makePosition(overrides = {}) {
     return {
@@ -73,6 +78,7 @@ beforeEach(() => {
     positionStore.set(makePosition());
     moverSideStore.set('bottom');
     sourceMoverSideStore.set(null);
+    pasteOrientationStore.set('source');
     SaveIndividualPosition.mockResolvedValue({ id: 42, existed: false });
 });
 
@@ -129,6 +135,48 @@ describe('NORMAL: an XG paste keeps XG’s orientation, for the pasted position 
         expect(SaveIndividualPosition).toHaveBeenCalled();
         expect(get(sourceMoverSideStore)).toBeNull();
         expect(get(moverSideShownStore)).toBe('bottom');
+    });
+});
+
+// The real text of an XG export: X (lowercase in the XGID, field 3 = -1) on roll, drawn at the
+// top by XG, O at the bottom.
+const ISSUE_TEXT = readFileSync(join(__dirname, '../../../pkg/blunderdb/parser/testdata/xg_checker_x_on_roll_top.txt'), 'utf8');
+
+describe('NORMAL: the board loads the pasted position after the paste returns', () => {
+    beforeEach(() => statusBarModeStore.set('NORMAL'));
+
+    test('X on roll at the top in XG: drawn at the top once the board shows it, the position before keeps the preference', async () => {
+        // The board keeps the store subscribed, as boardRedraw does.
+        const seen = /** @type {string[]} */ ([]);
+        const unsubscribe = moverSideShownStore.subscribe((side) => seen.push(side));
+        ClipboardGetText.mockResolvedValue(ISSUE_TEXT);
+        parsedOnRoll(1);
+
+        await pastePosition();
+        expect(get(moverSideShownStore), 'the previous position, still on screen').toBe('bottom');
+        positionStore.set(makePosition({ id: 7 }));
+        expect(get(moverSideShownStore), 'another position on the way').toBe('bottom');
+        showSaved();
+        expect(get(moverSideShownStore)).toBe('top');
+
+        positionStore.set(makePosition({ id: 43 }));
+        expect(get(moverSideShownStore), 'navigating away').toBe('bottom');
+        expect(get(sourceMoverSideStore)).toBeNull();
+        unsubscribe();
+        expect(seen).toContain('top');
+    });
+
+    test('the setting "player on roll at the bottom" overrides the source, and a session preference at the top', async () => {
+        pasteOrientationStore.set('mover_bottom');
+        moverSideStore.set('top');
+        ClipboardGetText.mockResolvedValue(ISSUE_TEXT);
+        parsedOnRoll(1);
+
+        await pastePosition();
+        showSaved();
+
+        expect(get(moverSideShownStore)).toBe('bottom');
+        expect(get(moverSideStore), 'the preference').toBe('top');
     });
 });
 

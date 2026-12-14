@@ -126,6 +126,10 @@ export function GetPanelWidth() {
   return window['go']['main']['Config']['GetPanelWidth']();
 }
 
+export function GetPasteOrientation() {
+  return window['go']['main']['Config']['GetPasteOrientation']();
+}
+
 export function GetRolloutChoice() {
   return window['go']['main']['Config']['GetRolloutChoice']();
 }
@@ -288,6 +292,10 @@ export function SavePanelPosition(arg1) {
 
 export function SavePanelWidth(arg1) {
   return window['go']['main']['Config']['SavePanelWidth'](arg1);
+}
+
+export function SavePasteOrientation(arg1) {
+  return window['go']['main']['Config']['SavePasteOrientation'](arg1);
 }
 
 export function SaveRolloutChoice(arg1) {

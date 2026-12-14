@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:52+0100\n"
+"POT-Creation-Date: 2026-12-14 10:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -507,8 +507,12 @@ msgid "CTRL-BAS"
 msgstr "CTRL-GIÙ"
 
 #: ../../source/raccourcis.rst:1
-msgid "Joueur au trait en bas du board (par défaut)."
-msgstr "Giocatore di turno in basso sul board (predefinito)."
+msgid ""
+"Joueur au trait en bas du board (par défaut). Le menu du clic droit sur "
+"le board offre ces quatre choix d'orientation."
+msgstr ""
+"Giocatore di turno in basso sulla tavola (predefinito). Il menu del clic "
+"destro sulla tavola offre queste quattro scelte di orientamento."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-+ / CTRL-="
@@ -3234,3 +3238,6 @@ msgstr "Chiudi la guida."
 
 #~ msgid "Exporter la base de données."
 #~ msgstr "Esporta il database."
+
+#~ msgid "Joueur au trait en bas du board (par défaut)."
+#~ msgstr "Giocatore di turno in basso sul board (predefinito)."

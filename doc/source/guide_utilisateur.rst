@@ -542,10 +542,12 @@ Pour importer une position directement depuis XG,
    Le collage automatique détecte le format de la source (XG, GNUbg, BGBlitz),
    ainsi que l'identifiant OGID d'OpenGammon et l'ArkID de blunderDB.
 
-   Un texte copié depuis XG garde l'orientation d'XG : X en bas, O en haut. Si
-   O a le trait, la position collée montre le joueur au trait en haut. Dès
+   Un texte copié depuis XG garde l'orientation d'XG : le joueur au trait est
+   en haut si XG le dessinait en haut, quel que soit son nom, X ou O. Dès
    qu'on passe à une autre position, le choix de *CTRL-HAUT* / *CTRL-BAS*
-   reprend. Un XGID seul ne change pas l'orientation.
+   reprend. Un XGID seul ne change pas l'orientation. Le réglage *Position
+   collée* (:ref:`panneau de configuration <manuel_interface>`) met plutôt
+   le joueur au trait en bas.
 
 Importer un match
 -----------------
@@ -924,6 +926,9 @@ la position et son analyse restent les mêmes, et le panneau d'analyse suit le
 board. Les matchs, les duels, la transcription, l'édition et le panneau Eval
 gardent leur propre sens et ignorent ces touches. La planche-contact, les
 rapports et les leçons montrent toujours le joueur au trait en bas.
+
+Le clic droit sur le board offre les mêmes choix, là où ces touches agissent :
+joueur au trait en haut ou en bas, plateaux de sortie à gauche ou à droite.
 
 Rechercher des positions selon des critères
 -------------------------------------------

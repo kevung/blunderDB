@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:52+0100\n"
+"POT-Creation-Date: 2026-12-14 10:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -462,8 +462,10 @@ msgid "CTRL-BAS"
 msgstr "CTRL-↓"
 
 #: ../../source/raccourcis.rst:1
-msgid "Joueur au trait en bas du board (par défaut)."
-msgstr "手番のプレイヤーをボードの下側に表示（既定）。"
+msgid ""
+"Joueur au trait en bas du board (par défaut). Le menu du clic droit sur "
+"le board offre ces quatre choix d'orientation."
+msgstr "手番のプレイヤーを盤の下側に表示（既定）。盤の右クリックメニューでもこの 4 つの向きを選べます。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-+ / CTRL-="
@@ -2789,3 +2791,6 @@ msgstr "ヘルプを閉じる。"
 
 #~ msgid "Exporter la base de données."
 #~ msgstr "データベースをエクスポートする。"
+
+#~ msgid "Joueur au trait en bas du board (par défaut)."
+#~ msgstr "手番のプレイヤーをボードの下側に表示（既定）。"

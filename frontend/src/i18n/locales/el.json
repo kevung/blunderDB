@@ -161,6 +161,9 @@
         "imageExport": "Εξαγόμενες εικόνες",
         "imageExport_screen": "Όπως στην οθόνη",
         "imageExport_light": "Ανοιχτό φόντο",
+        "pasteOrientation": "Επικολλημένη θέση",
+        "pasteOrientation_source": "Όπως στην πηγή",
+        "pasteOrientation_mover_bottom": "Παίκτης που παίζει κάτω",
         "theme_system": "Ακολούθησε το σύστημα",
         "theme_light": "Αναφορά",
         "theme_cream": "Ανοιχτή κρέμα",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Αποθήκευση εικόνας (PNG)…",
             "neighbours": "Γειτονικές θέσεις",
             "clearPosition": "Εκκαθάριση θέσης",
-            "startingPosition": "Αρχική θέση"
+            "startingPosition": "Αρχική θέση",
+            "moverTop": "Παίκτης που παίζει πάνω",
+            "moverBottom": "Παίκτης που παίζει κάτω",
+            "bearoffLeft": "Θήκες εξόδου αριστερά",
+            "bearoffRight": "Θήκες εξόδου δεξιά"
         },
         "scene": {
             "pip": "pip: {n}",

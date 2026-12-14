@@ -8,14 +8,22 @@ import { boardIsMirrored, onRollScreenSide } from '../services/boardOrientation.
 
 /**
  * Where the board draws the player on roll of the position on screen: the source's orientation
- * while its pasted position is shown in its library, the preference otherwise. The source is
- * dropped the first time another position or library is shown, so coming back to the pasted
- * position shows the preference too.
+ * while its pasted position is shown in its library, the preference otherwise. The position
+ * before it, still on screen while the pasted one loads, keeps the preference. The source is
+ * dropped the first time another position is shown after the pasted one, or another library,
+ * so coming back to the pasted position shows the preference too.
  * @type {import('svelte/store').Readable<'bottom' | 'top'>}
  */
 export const moverSideShownStore = derived([moverSideStore, sourceMoverSideStore, positionStore, databasePathStore], ([preference, src, position, path]) => {
     if (!src) return preference;
-    if (position?.id === src.positionId && path === src.path) return src.side;
+    if (path === src.path) {
+        if (position?.id === src.positionId) {
+            // A mark on the value, not a set(): the shown side does not change.
+            src.shown = true;
+            return src.side;
+        }
+        if (!src.shown) return preference;
+    }
     sourceMoverSideStore.set(null);
     return preference;
 });

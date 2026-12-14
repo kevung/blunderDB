@@ -161,6 +161,9 @@
         "imageExport": "Viedyt kuvat",
         "imageExport_screen": "Kuten näytöllä",
         "imageExport_light": "Vaalea tausta",
+        "pasteOrientation": "Liitetty asema",
+        "pasteOrientation_source": "Kuten lähteessä",
+        "pasteOrientation_mover_bottom": "Vuorossa oleva alhaalla",
         "theme_system": "Seuraa järjestelmää",
         "theme_light": "Perus",
         "theme_cream": "Vaalea kerma",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "Tallenna kuva (PNG)…",
             "neighbours": "Naapuriasemat",
             "clearPosition": "Tyhjennä asema",
-            "startingPosition": "Aloitusasema"
+            "startingPosition": "Aloitusasema",
+            "moverTop": "Vuorossa oleva ylhäällä",
+            "moverBottom": "Vuorossa oleva alhaalla",
+            "bearoffLeft": "Poistolokerot vasemmalla",
+            "bearoffRight": "Poistolokerot oikealla"
         },
         "scene": {
             "pip": "pip: {n}",

@@ -127,7 +127,7 @@ func ParsePosition(text string) (Result, error) {
 	case isInternalChecker:
 		parseInternalChecker(content, engineName, analysis)
 	case reMu.get(`(?m)^ {4}(\d+)\.`).MatchString(content):
-		parseCheckerText(content, engineName, pos.PlayerOnRoll, isFrench, isJapanese, isGerman, analysis)
+		parseCheckerText(content, engineName, isFrench, isJapanese, isGerman, analysis)
 	case hasCubefulBlock(content, isFrench, isJapanese, isGerman):
 		parseCubeText(content, engineName, isFrench, isJapanese, isGerman, analysis)
 	}
@@ -341,7 +341,12 @@ func parseInternalChecker(content, engineName string, a *domain.PositionAnalysis
 }
 
 // ── XG checker-move TEXT (JS:971-1035) ────────────────────────────
-func parseCheckerText(content, engineName string, playerOnRoll int, isFrench, isJapanese, isGerman bool, a *domain.PositionAnalysis) {
+
+// parseCheckerText keeps XG's sides, as parseCubeText does: XG prints each
+// candidate's chances from the player on roll ("Player", X or O), the side a
+// stored CheckerMove calls Player for every other source (gammonNet, the XG
+// match import, the printed sheets). Nothing is traded whoever is on roll.
+func parseCheckerText(content, engineName string, isFrench, isJapanese, isGerman bool, a *domain.PositionAnalysis) {
 	eq := "eq:"
 	if isFrench {
 		eq = "éq:"
@@ -383,13 +388,6 @@ func parseCheckerText(content, engineName string, playerOnRoll int, isFrench, is
 			mv.OpponentBackgammonChance = pf(om[3])
 		}
 		moves = append(moves, mv)
-	}
-	if playerOnRoll == 1 {
-		for i := range moves {
-			moves[i].PlayerWinChance, moves[i].OpponentWinChance = moves[i].OpponentWinChance, moves[i].PlayerWinChance
-			moves[i].PlayerGammonChance, moves[i].OpponentGammonChance = moves[i].OpponentGammonChance, moves[i].PlayerGammonChance
-			moves[i].PlayerBackgammonChance, moves[i].OpponentBackgammonChance = moves[i].OpponentBackgammonChance, moves[i].PlayerBackgammonChance
-		}
 	}
 	a.CheckerAnalysis = &domain.CheckerAnalysis{Moves: moves}
 }

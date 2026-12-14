@@ -1,0 +1,43 @@
+XGID=---a-BE-BB--bB---e-bb-B-c-:0:0:-1:21:0:0:0:9:10
+
+X:James MacNaughtan   O:Kévin Unger
+Score is X:0 O:0 9 pt.(s) match.
+ +13-14-15-16-17-18------19-20-21-22-23-24-+
+ | X        O  O    |   | O  O     X       |
+ | X        O  O    |   | O  O             |
+ |                  |   | O                |
+ |                  |   | O                |
+ |                  |   | O                |
+ |                  |BAR|                  |
+ |             X    |   |                  |
+ |             X    |   |                  |
+ |             X    |   |                X |
+ | O           X    |   | X  X     O     X |
+ | O           X    |   | X  X     O     X |
+ +12-11-10--9--8--7-------6--5--4--3--2--1-+
+Pip count  X: 113  O: 144 X-O: 0-0/9
+Cube: 1
+X to play 21
+
+    1. 4-ply       22/21 8/6                    eq:-0.124
+      Player:   46.97% (G:10.97% B:0.22%)
+      Opponent: 53.03% (G:13.41% B:0.36%)
+
+    2. 4-ply       8/5                          eq:-0.180 (-0.057)
+      Player:   45.35% (G:10.89% B:0.20%)
+      Opponent: 54.65% (G:13.65% B:0.38%)
+
+    3. 2-ply       8/7 8/6                      eq:-0.319 (-0.195)
+      Player:   41.62% (G:10.91% B:0.20%)
+      Opponent: 58.38% (G:16.36% B:0.60%)
+
+    4. 1-ply       22/21 13/11                  eq:-0.491 (-0.367)
+      Player:   38.21% (G:9.64% B:0.19%)
+      Opponent: 61.79% (G:20.35% B:1.29%)
+
+    5. 1-ply       13/10                        eq:-0.499 (-0.375)
+      Player:   37.60% (G:9.42% B:0.18%)
+      Opponent: 62.40% (G:19.32% B:1.20%)
+
+
+eXtreme Gammon Version: 2.19.211.pre-release, MET: Kazaross XG2

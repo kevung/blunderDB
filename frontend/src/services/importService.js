@@ -50,6 +50,7 @@ import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, pastePositionTextStore, matchContextStore, clipboardPositionStore } from '../stores/positionStore.js';
 import { sourceMoverSideStore } from '../stores/boardOrientationStore.js';
+import { pasteOrientationStore } from './pasteOrientationSetting.js';
 import { analysisStore } from '../stores/analysisStore.js';
 import { currentPositionIndexStore, statusBarModeStore, commentTextStore, openPanel, PANEL, activeTabStore } from '../stores/uiStore.js';
 import {
@@ -1317,7 +1318,7 @@ async function pastePositionCore() {
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.pastedPositionSaved'));
         if (posID) {
             await showImportedPosition(posID);
-            adoptSourceOrientation(result, positionData, posID);
+            adoptSourceOrientation(result, posID);
         }
     }
     statusBarModeStore.set('NORMAL');
@@ -1386,19 +1387,34 @@ async function parsePositionOnly(text) {
 }
 
 /**
- * Draws a position pasted from XG the way XG draws it — X at the bottom, O at the top — for that
- * position only (sourceMoverSideStore): a text where O is on roll shows its player on roll at the
- * top. Only XG's own text export carries that orientation, recognised by its signature line; a
- * bare XGID, as blunderDB copies one, says nothing about a screen and leaves the preference.
+ * Draws a position pasted from XG the way XG drew it, for that position only
+ * (sourceMoverSideStore). XG writes its XGID from the player at the bottom of its screen
+ * (uppercase checkers) and field 3 says who is on roll: 1 the bottom player, -1 the top one. The
+ * X and O of the text are names, on either side. Only XG's own text export carries a screen,
+ * recognised by its signature line; a bare XGID, as blunderDB copies one, is written from the
+ * stored position, normalised with its player on roll first, and leaves the preference. The
+ * "mover_bottom" setting draws the pasted position's player on roll at the bottom instead.
  * Display only: the position is saved as parsed.
  *
  * @param {string} text the pasted or typed text
- * @param {{ player_on_roll: number }} positionData the parsed position (XG's sides: O = 1)
- * @param {number} positionId the saved position, the one the board now shows
+ * @param {number} positionId the saved position, the one the board is about to show
  */
-export function adoptSourceOrientation(text, positionData, positionId) {
-    if (!text.includes('XGID=') || !/eXtreme Gammon/.test(text)) return;
-    sourceMoverSideStore.set({ positionId, path: get(databasePathStore), side: positionData.player_on_roll === 1 ? 'top' : 'bottom' });
+export function adoptSourceOrientation(text, positionId) {
+    if (!/eXtreme Gammon/.test(text)) return;
+    const turn = xgidTurn(text);
+    if (turn === null) return;
+    const side = get(pasteOrientationStore) === 'mover_bottom' || turn !== -1 ? 'bottom' : 'top';
+    sourceMoverSideStore.set({ positionId, path: get(databasePathStore), side, shown: false });
+}
+
+/**
+ * Field 3 of the first XGID of a text: 1, -1 or 0; null without one.
+ * @param {string} text
+ * @returns {number | null}
+ */
+function xgidTurn(text) {
+    const m = /XGID=[^:\s]*:[^:\s]*:[^:\s]*:(-?\d+)/.exec(text);
+    return m ? Number(m[1]) : null;
 }
 
 /** @param {Position | import('../stores/positionStore.js').PositionData} posData */
@@ -1670,7 +1686,7 @@ export async function importIdentifier(text) {
         const posID = await savePositionAndAnalysis(positionData, parsedAnalysis, tMsg('status.importIdentifierSaved'));
         if (posID) {
             await showImportedPosition(posID);
-            adoptSourceOrientation(trimmed, positionData, posID);
+            adoptSourceOrientation(trimmed, posID);
         }
         return posID;
     } catch (error) {

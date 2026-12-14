@@ -161,6 +161,9 @@
         "imageExport": "書き出す画像",
         "imageExport_screen": "画面どおり",
         "imageExport_light": "明るい背景",
+        "pasteOrientation": "貼り付けた局面",
+        "pasteOrientation_source": "元のまま",
+        "pasteOrientation_mover_bottom": "手番側を下に",
         "theme_system": "システムに従う",
         "theme_light": "基準",
         "theme_cream": "ライトクリーム",
@@ -1090,7 +1093,11 @@
             "saveImagePNG": "画像を保存（PNG）…",
             "neighbours": "近い局面",
             "clearPosition": "局面を消去",
-            "startingPosition": "初期配置"
+            "startingPosition": "初期配置",
+            "moverTop": "手番側を上に",
+            "moverBottom": "手番側を下に",
+            "bearoffLeft": "上がり置き場を左に",
+            "bearoffRight": "上がり置き場を右に"
         },
         "scene": {
             "pip": "pip: {n}",

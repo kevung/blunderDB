@@ -34,7 +34,9 @@ export function importServiceMocks(own = {}) {
             GetGammonNetAutoAnalyze: fn('GetGammonNetAutoAnalyze', async () => false),
             GetGammonNetAnalysisPly: fn('GetGammonNetAnalysisPly'),
             GetGammonNetPruneK: fn('GetGammonNetPruneK'),
-            SaveLanguage: fn('SaveLanguage')
+            SaveLanguage: fn('SaveLanguage'),
+            GetPasteOrientation: fn('GetPasteOrientation', async () => 'source'),
+            SavePasteOrientation: fn('SavePasteOrientation', async () => {})
         },
         database: {
             SaveIndividualPosition: fn('SaveIndividualPosition'),
