@@ -15,9 +15,9 @@
 </script>
 
 {#if $splitStore.on}
-    <span class="active-library-mark" style="--group-color: var(--group-color-{groupColorIndex($activeGroupId)})" data-testid={testid} title={$t('split.activeLibrary', { name })}
-        ><span class="chip"></span><span class="name">{name}</span></span
-    >
+    <span class="active-library-mark" style="--group-color: var(--group-color-{groupColorIndex($activeGroupId)})" data-testid={testid} title={$t('split.activeLibrary', { name })}>
+        <span class="chip"></span><span class="name">{name}</span>
+    </span>
 {/if}
 
 <style>

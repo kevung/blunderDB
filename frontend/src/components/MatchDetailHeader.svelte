@@ -49,9 +49,9 @@
     <div class="title" title={where || undefined}>
         <span class="player" class:winner={result?.winner === 0}><PlayerStatsLink name={names[0]} /></span>
         {#if result}
-            <span class="score" data-testid="header-score" title={result.winner === null ? $t('match.finalScore') : $t('match.matchWonBy', { player: names[result.winner] })}
-                >{result.score[0]}–{result.score[1]}</span
-            >
+            <span class="score" data-testid="header-score" title={result.winner === null ? $t('match.finalScore') : $t('match.matchWonBy', { player: names[result.winner] })}>
+                {result.score[0]}–{result.score[1]}
+            </span>
         {:else}
             <span class="vs">{$t('match.vs')}</span>
         {/if}
@@ -65,9 +65,9 @@
             <button class="action video-btn" class:active={videoOpen} data-testid="match-video" onclick={ontogglevideo} title={$t('match.videoOpen')}>🎞</button>
         {/if}
         <button class="action enter-match-btn" onclick={onreview} title="{$t('match.enterMatchMode')} (↵)">▶ {$t('match.review')}</button>
-        <button class="action more" data-testid="match-more" aria-haspopup="menu" aria-expanded={!!menu} onclick={openMenu} title={$t('match.moreActions')} aria-label={$t('match.moreActions')}
-            >⋯</button
-        >
+        <button class="action more" data-testid="match-more" aria-haspopup="menu" aria-expanded={!!menu} onclick={openMenu} title={$t('match.moreActions')} aria-label={$t('match.moreActions')}>
+            ⋯
+        </button>
     </div>
 </div>
 {#if menu}

@@ -80,9 +80,9 @@
                     <li>
                         <button type="button" class="live-item {sheetCategory(e)}" class:current={entry?.rank === e.rank} data-testid="document-live-item-{e.rank}" onclick={() => (rank = e.rank)}>
                             <span class="mark" aria-hidden="true">{e.verified ? '✓' : e.rejected ? '✗' : '·'}</span>{e.reference}
-                            {#if e.provisional}<span class="provisional" data-testid="document-live-provisional-{e.rank}" title={$t('documentImport.live.provisionalTitle')}
-                                    >{$t('documentImport.live.provisional')}</span
-                                >{/if}
+                            {#if e.provisional}<span class="provisional" data-testid="document-live-provisional-{e.rank}" title={$t('documentImport.live.provisionalTitle')}>
+                                    {$t('documentImport.live.provisional')}
+                                </span>{/if}
                         </button>
                     </li>
                 {/each}
@@ -93,12 +93,12 @@
                         <DocumentSheetCell {entry} board {orientation} current stateLabel={stateLabel(sheetCategory(entry))} onclick={() => judge('verified')} />
                     {/key}
                     <div class="live-bar">
-                        <button type="button" class="primary" data-testid="document-live-verify" onclick={() => judge('verified')}
-                            >{entry.verified ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.verify')} <kbd>V</kbd></button
-                        >
-                        <button type="button" data-testid="document-live-reject" onclick={() => judge('rejected')}
-                            >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
-                        >
+                        <button type="button" class="primary" data-testid="document-live-verify" onclick={() => judge('verified')}>
+                            {entry.verified ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.verify')} <kbd>V</kbd>
+                        </button>
+                        <button type="button" data-testid="document-live-reject" onclick={() => judge('rejected')}>
+                            {entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd>
+                        </button>
                         {#if entry.provisional}<span class="provisional">{$t('documentImport.live.provisionalTitle')}</span>{/if}
                     </div>
                 </div>

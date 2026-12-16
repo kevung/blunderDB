@@ -195,8 +195,9 @@
                         data-testid="corpus-h2h-summary"
                         title={$t('stats.corpus.openMatches')}
                         onclick={() => openMatchListInPanel((h2h?.matches ?? []).map((m) => m.id))}
-                        >{$t('stats.corpus.h2hSummary', { a: h2h.player_a, b: h2h.player_b, winsA: h2h.wins_a, winsB: h2h.wins_b, prA: fmt(h2h.pr_a), prB: fmt(h2h.pr_b) })}</button
                     >
+                        {$t('stats.corpus.h2hSummary', { a: h2h.player_a, b: h2h.player_b, winsA: h2h.wins_a, winsB: h2h.wins_b, prA: fmt(h2h.pr_a), prB: fmt(h2h.pr_b) })}
+                    </button>
                 {:else}
                     {$t('stats.corpus.h2hSummary', { a: h2h.player_a, b: h2h.player_b, winsA: h2h.wins_a, winsB: h2h.wins_b, prA: fmt(h2h.pr_a), prB: fmt(h2h.pr_b) })}
                 {/if}
@@ -253,20 +254,20 @@
                     {#snippet cells(/** @type {any} */ w)}
                         <td>{w.from}</td>
                         <td>{w.to}</td>
-                        <td class="align-right"
-                            >{#if w.num_matches > 0}<CountLink
+                        <td class="align-right">
+                            {#if w.num_matches > 0}<CountLink
                                     label={String(w.num_matches)}
                                     title={$t('stats.corpus.openMatches')}
                                     onclick={(/** @type {Event} */ e) => countClick(e, () => openCountedMatches(windowFilter(w)))}
-                                />{:else}0{/if}</td
-                        >
-                        <td class="align-right"
-                            ><CountLink
+                                />{:else}0{/if}
+                        </td>
+                        <td class="align-right">
+                            <CountLink
                                 label={String(w.num_decisions)}
                                 title={$t('stats.corpus.openPositions')}
                                 onclick={(/** @type {Event} */ e) => countClick(e, () => openPositions(windowFilter(w)))}
-                            /></td
-                        >
+                            />
+                        </td>
                         <td class="align-right">{fmt(w.pr)}</td>
                     {/snippet}
                 </PanelTable>

@@ -35,9 +35,10 @@
 </script>
 
 <span class="drawer" data-testid={testid}>
-    <button type="button" class="toggle" data-testid="{testid}-toggle" aria-expanded={open} onclick={() => (open = !open)}
-        >{$t('elsewhere.bar.families')} <span class:moved>{going}/{live.length}</span> {open ? '▾' : '▸'}</button
-    >
+    <button type="button" class="toggle" data-testid="{testid}-toggle" aria-expanded={open} onclick={() => (open = !open)}>
+        {$t('elsewhere.bar.families')} <span class:moved>{going}/{live.length}</span>
+        {open ? '▾' : '▸'}
+    </button>
     {#if moved}
         <button
             type="button"
@@ -45,22 +46,24 @@
             data-testid="{testid}-reset"
             title={$t('elsewhere.bar.familiesDefault')}
             aria-label={$t('elsewhere.bar.familiesDefault')}
-            onclick={() => (without = offByDefault)}>↺</button
+            onclick={() => (without = offByDefault)}
         >
+            ↺
+        </button>
     {/if}
     {#if open}
         <span class="boxes" role="group" aria-label={$t('elsewhere.bar.families')}>
             {#each families as f (f.key)}
                 {@const s = states.get(f.key)}
-                <label class:inert={s?.inert || !!s?.by}
-                    ><input
+                <label class:inert={s?.inert || !!s?.by}>
+                    <input
                         type="checkbox"
                         data-testid="{testid}-{f.key}"
                         checked={s?.by ? true : !without.includes(f.key)}
                         disabled={s?.inert || !!s?.by}
                         onchange={(e) => set(f.key, e.currentTarget.checked)}
-                    />{f.label}{#if s?.by}<span class="by" data-testid="{testid}-{f.key}-by">← {labelOf(s.by)}</span>{/if}</label
-                >
+                    />{f.label}{#if s?.by}<span class="by" data-testid="{testid}-{f.key}-by">← {labelOf(s.by)}</span>{/if}
+                </label>
             {/each}
         </span>
     {/if}

@@ -31,9 +31,9 @@
                 <button class="theatre-exit" data-testid="video-rotate" onmousedown={keepFocus} onclick={$theatreRotateStore} title={$t('video.rotate')} aria-label={$t('video.rotate')}>⟳</button>
             {/if}
             <button class="theatre-exit" data-testid="theatre-exit" onmousedown={keepFocus} onclick={exitTheatre} title={$t('theatre.exit')} aria-label={$t('theatre.exit')}>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
-                    ><path d="M9 3v4a2 2 0 0 1-2 2H3M21 9h-4a2 2 0 0 1-2-2V3M3 15h4a2 2 0 0 1 2 2v4M15 21v-4a2 2 0 0 1 2-2h4" /></svg
-                >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 3v4a2 2 0 0 1-2 2H3M21 9h-4a2 2 0 0 1-2-2V3M3 15h4a2 2 0 0 1 2 2v4M15 21v-4a2 2 0 0 1 2-2h4" />
+                </svg>
             </button>
         </div>
     </div>

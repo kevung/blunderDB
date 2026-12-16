@@ -841,9 +841,9 @@
         <div class="table-wrapper">
             <PanelHeader title={$t('collection.title')} count={collections.length > 0 ? String(collections.length) : null}>
                 {#snippet actions()}
-                    <button type="button" class="secondary-btn" data-testid="collection-suggest" onclick={() => (view = 'suggest')} title={$t('collection.suggestHint')}
-                        >{$t('collection.suggestButton')}</button
-                    >
+                    <button type="button" class="secondary-btn" data-testid="collection-suggest" onclick={() => (view = 'suggest')} title={$t('collection.suggestHint')}>
+                        {$t('collection.suggestButton')}
+                    </button>
                     <NewButton label={$t('collection.newButton')} onclick={() => (creating = true)} />
                 {/snippet}
             </PanelHeader>
@@ -936,8 +936,10 @@
                                     collectionOrder.moveUp(index);
                                 }}
                                 disabled={index === 0}
-                                title={$t('collection.moveUp')}>▲</button
+                                title={$t('collection.moveUp')}
                             >
+                                ▲
+                            </button>
                             <button
                                 class="icon-btn"
                                 onclick={(e) => {
@@ -945,24 +947,30 @@
                                     collectionOrder.moveDown(index);
                                 }}
                                 disabled={index === collections.length - 1}
-                                title={$t('collection.moveDown')}>▼</button
+                                title={$t('collection.moveDown')}
                             >
+                                ▼
+                            </button>
                             <button
                                 class="icon-btn"
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     ((e) => startEditing(collection, e))(e);
                                 }}
-                                title={$t('common.edit')}>✎</button
+                                title={$t('common.edit')}
                             >
+                                ✎
+                            </button>
                             <button
                                 class="icon-btn delete"
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     ((e) => deleteCollection(collection, e))(e);
                                 }}
-                                title={$t('common.delete')}>×</button
+                                title={$t('common.delete')}
                             >
+                                ×
+                            </button>
                         </span>
                     </td>
                 {/snippet}
@@ -1049,8 +1057,10 @@
                                     positionOrder.moveUp(index);
                                 }}
                                 disabled={index === 0}
-                                title={$t('collection.moveUp')}>▲</button
+                                title={$t('collection.moveUp')}
                             >
+                                ▲
+                            </button>
                             <button
                                 class="icon-btn"
                                 onclick={(e) => {
@@ -1058,16 +1068,20 @@
                                     positionOrder.moveDown(index);
                                 }}
                                 disabled={index >= collectionPositions.length - 1}
-                                title={$t('collection.moveDown')}>▼</button
+                                title={$t('collection.moveDown')}
                             >
+                                ▼
+                            </button>
                             <button
                                 class="icon-btn delete"
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     ((e) => removePositionFromRow(index, e))(e);
                                 }}
-                                title={$t('collection.removeFromCollection')}>×</button
+                                title={$t('collection.removeFromCollection')}
                             >
+                                ×
+                            </button>
                         </span>
                     </td>
                 {/snippet}

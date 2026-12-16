@@ -192,20 +192,20 @@
             <h2 class="doc-title">{$t('documentImport.title')}</h2>
             {#if summary}
                 <span class="doc-subtitle" data-testid="document-import-summary">
-                    <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}
-                        >{pages > 0
+                    <button type="button" class="doc-link" data-testid="document-import-show-all" disabled={s.sheet.length === 0} onclick={showAll}>
+                        {pages > 0
                             ? $t('documentImport.subtitle', { title: summary.title, entries: summary.entries, pages })
-                            : $t('documentImport.summary', { title: summary.title, entries: summary.entries })}</button
-                    >
+                            : $t('documentImport.summary', { title: summary.title, entries: summary.entries })}
+                    </button>
                     {#if summary.partial}
-                        <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}
-                            >⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}</span
-                        >
+                        <span class="doc-partial" data-testid="document-import-partial" title={$t('documentImport.partialTitle')}>
+                            ⏸ {$t('documentImport.partial', { pages: summary.partial.pages, of: summary.partial.of })}
+                        </span>
                     {/if}
                     {#if offerCalibration}
-                        <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}
-                            >⌖ {$t('documentImport.calibrate.start')}</button
-                        >
+                        <button type="button" class="doc-calibrate" data-testid="document-import-calibrate" title={$t('documentImport.calibrate.offer')} onclick={() => startCalibration()}>
+                            ⌖ {$t('documentImport.calibrate.start')}
+                        </button>
                     {/if}
                 </span>
             {/if}
@@ -263,10 +263,10 @@
                 <section class="doc-defaults" data-testid="document-import-defaults" onclick={refocus}>
                     <strong>{$t('documentImport.whenUnprinted')}</strong>
                     {#each contextPills as p (p.label)}
-                        <span class="doc-pill" class:assumed={p.assumed && !directionConfirmed} data-testid={p.assumed ? 'document-import-direction' : undefined}
-                            >{p.label}{#if p.assumed}
-                                · {directionConfirmed ? $t('documentImport.ctx.confirmed') : $t('documentImport.ctx.assumed')}{/if}</span
-                        >
+                        <span class="doc-pill" class:assumed={p.assumed && !directionConfirmed} data-testid={p.assumed ? 'document-import-direction' : undefined}>
+                            {p.label}{#if p.assumed}
+                                · {directionConfirmed ? $t('documentImport.ctx.confirmed') : $t('documentImport.ctx.assumed')}{/if}
+                        </span>
                     {/each}
                     <span class="doc-spacer"></span>
                     <button type="button" data-testid="document-import-modify" disabled={busy || s.sheet.length === 0} onclick={modifyDefaults}>{$t('documentImport.modify')}</button>
@@ -304,8 +304,10 @@
                                 type="button"
                                 data-testid="document-import-defaults-open"
                                 title="{$t('documentImport.whenUnprinted')} {contextPills.map((p) => p.label).join(' · ')}"
-                                onclick={() => (defaultsOpen = true)}>{$t('documentImport.defaultsShort')} ▾</button
+                                onclick={() => (defaultsOpen = true)}
                             >
+                                {$t('documentImport.defaultsShort')} ▾
+                            </button>
                         {/if}
                     {/snippet}
                 </DocumentVerifySheet>
@@ -313,9 +315,9 @@
         {/if}
         {#if s.phase === 'done' && s.result}
             <p data-testid="document-import-done">
-                <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}
-                    >{$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}</button
-                >
+                <button type="button" class="doc-link" data-testid="document-import-open-collection" title={$t('documentImport.openCollection')} onclick={openImportedCollection}>
+                    {$t('documentImport.imported', { collection: s.result.collection, added: s.result.added, repeated: s.result.repeated })}
+                </button>
             </p>
             {#if s.result.left > 0 || s.result.rejected > 0}
                 <p data-testid="document-import-left">{$t('documentImport.importedLeft', { left: s.result.left ?? 0, rejected: s.result.rejected ?? 0 })}</p>
@@ -346,8 +348,9 @@
             {/if}
             <button type="button" data-testid="document-import-cancel" onclick={cancelDocumentImport}>{$t('common.cancel')}</button>
             {#if reviewing && s.step === 'import'}
-                <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>{$t('documentImport.runPositions', { n: importable })}</button
-                >
+                <button type="button" class="primary" data-testid="document-import-run" disabled={!canImport} onclick={runDocumentImport}>
+                    {$t('documentImport.runPositions', { n: importable })}
+                </button>
             {:else}
                 <button type="button" class="primary" data-testid="document-import-next" disabled={!reviewing} onclick={() => setStep('import')}>{$t('documentImport.toImport')}</button>
             {/if}

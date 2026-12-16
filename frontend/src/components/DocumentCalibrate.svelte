@@ -110,8 +110,10 @@
                     class:set={g === 'stack' ? !!m.stackTop : !!m[g === 'field' ? 'field' : g]}
                     data-testid={`document-calibrate-${g}`}
                     aria-pressed={c.gesture === g}
-                    onclick={() => setCalibrationGesture(g)}>{$t(LABELS[g])}</button
+                    onclick={() => setCalibrationGesture(g)}
                 >
+                    {$t(LABELS[g])}
+                </button>
             {/each}
             {#if c.gesture === 'stack' && m.stackTop}
                 <input

@@ -232,9 +232,9 @@
     <header>
         <h3>{$t('direction.proposals.title', { n: shown.length })}</h3>
         {#if launchable.length > 1}
-            <button type="button" class="all" data-testid="direction-proposals-all" disabled={busy} title={$t('direction.proposals.allHint')} onclick={askConfirmAll}
-                >{$t('direction.proposals.all')}</button
-            >
+            <button type="button" class="all" data-testid="direction-proposals-all" disabled={busy} title={$t('direction.proposals.allHint')} onclick={askConfirmAll}>
+                {$t('direction.proposals.all')}
+            </button>
         {/if}
     </header>
     <p class="keys" data-testid="direction-proposals-keys">{$t('direction.proposals.keys')}</p>

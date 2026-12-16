@@ -415,33 +415,35 @@
                         <td class="actions">
                             <button type="button" data-testid="direction-player-correct" disabled={busy} onclick={() => startEdit(r)}>{$t('direction.players.correct')}</button>
                             {#if r.state === 'withdrawn'}
-                                <button type="button" data-testid="direction-player-reinstate" disabled={busy} onclick={() => onReinstate(r.id)} title={$t('direction.players.reinstateHint')}
-                                    >{$t('direction.players.reinstate')}</button
-                                >
+                                <button type="button" data-testid="direction-player-reinstate" disabled={busy} onclick={() => onReinstate(r.id)} title={$t('direction.players.reinstateHint')}>
+                                    {$t('direction.players.reinstate')}
+                                </button>
                             {:else if r.state === 'absent'}
-                                <button type="button" class="primary" data-testid="direction-player-return" disabled={busy} onclick={() => onReturn(r.id)} title={$t('direction.players.returnHint')}
-                                    >{$t('direction.players.return')}</button
-                                >
-                                <button type="button" data-testid="direction-player-withdraw-now" disabled={busy} onclick={() => withdraw(r, false)} title={$t('direction.players.withdrawNowHint')}
-                                    >{$t('direction.players.withdrawNow')}</button
-                                >
+                                <button type="button" class="primary" data-testid="direction-player-return" disabled={busy} onclick={() => onReturn(r.id)} title={$t('direction.players.returnHint')}>
+                                    {$t('direction.players.return')}
+                                </button>
+                                <button type="button" data-testid="direction-player-withdraw-now" disabled={busy} onclick={() => withdraw(r, false)} title={$t('direction.players.withdrawNowHint')}>
+                                    {$t('direction.players.withdrawNow')}
+                                </button>
                             {:else}
                                 {#if r.state === 'free'}
-                                    <button type="button" data-testid="direction-player-absent" disabled={busy} onclick={() => openAbsent(r)} title={$t('direction.players.absentHint')}
-                                        >{$t('direction.players.absent')}</button
-                                    >
+                                    <button type="button" data-testid="direction-player-absent" disabled={busy} onclick={() => openAbsent(r)} title={$t('direction.players.absentHint')}>
+                                        {$t('direction.players.absent')}
+                                    </button>
                                 {/if}
-                                <button type="button" data-testid="direction-player-withdraw-now" disabled={busy} onclick={() => withdraw(r, false)} title={$t('direction.players.withdrawNowHint')}
-                                    >{$t('direction.players.withdrawNow')}</button
-                                >
+                                <button type="button" data-testid="direction-player-withdraw-now" disabled={busy} onclick={() => withdraw(r, false)} title={$t('direction.players.withdrawNowHint')}>
+                                    {$t('direction.players.withdrawNow')}
+                                </button>
                                 {#if r.state === 'playing'}
                                     <button
                                         type="button"
                                         data-testid="direction-player-withdraw-later"
                                         disabled={busy}
                                         onclick={() => withdraw(r, true)}
-                                        title={$t('direction.players.withdrawLaterHint')}>{$t('direction.players.withdrawLater')}</button
+                                        title={$t('direction.players.withdrawLaterHint')}
                                     >
+                                        {$t('direction.players.withdrawLater')}
+                                    </button>
                                 {/if}
                             {/if}
                         </td>
@@ -452,15 +454,15 @@
                         <td colspan="8">
                             <span class="absent-label">{$t('direction.players.absentUntilTime')}</span>
                             <input type="time" bind:value={absentTime} data-testid="direction-player-absent-time" />
-                            <button type="button" class="primary" disabled={busy || !absentTime} onclick={() => confirmAbsentTime(r.id)} data-testid="direction-player-absent-confirm-time"
-                                >{$t('direction.players.absentConfirm')}</button
-                            >
+                            <button type="button" class="primary" disabled={busy || !absentTime} onclick={() => confirmAbsentTime(r.id)} data-testid="direction-player-absent-confirm-time">
+                                {$t('direction.players.absentConfirm')}
+                            </button>
                             {#if roundsMode}
                                 <span class="absent-label">{$t('direction.players.absentUntilRound')}</span>
                                 <input type="number" min="1" bind:value={absentRound} data-testid="direction-player-absent-round" />
-                                <button type="button" disabled={busy || !absentRound} onclick={() => confirmAbsentRound(r.id)} data-testid="direction-player-absent-confirm-round"
-                                    >{$t('direction.players.absentConfirm')}</button
-                                >
+                                <button type="button" disabled={busy || !absentRound} onclick={() => confirmAbsentRound(r.id)} data-testid="direction-player-absent-confirm-round">
+                                    {$t('direction.players.absentConfirm')}
+                                </button>
                             {/if}
                             <button type="button" onclick={() => (absentEditing = null)}>{$t('common.cancel')}</button>
                         </td>

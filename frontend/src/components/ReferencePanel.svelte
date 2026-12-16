@@ -92,8 +92,10 @@
                     class:active={$referenceSectionStore === section}
                     aria-selected={$referenceSectionStore === section}
                     data-testid="reference-tab-{section}"
-                    onclick={() => referenceSectionStore.set(section)}>{sectionLabels[section]}</button
+                    onclick={() => referenceSectionStore.set(section)}
                 >
+                    {sectionLabels[section]}
+                </button>
             {/each}
         </div>
     </PanelHeader>

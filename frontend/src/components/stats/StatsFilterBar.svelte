@@ -198,9 +198,9 @@
         {#if tournamentList.length > 0}
             <span class="fb-label">{$t('stats.tournamentsLabel')}</span>
             <div class="fb-tour-wrap" class:open={tourOpen}>
-                <button class="fb-tour-btn" class:filtered={filter.tournamentIDs.length > 0} onclick={() => (tourOpen = !tourOpen)} aria-expanded={tourOpen} aria-haspopup="listbox"
-                    >{tourLabel} ▾</button
-                >
+                <button class="fb-tour-btn" class:filtered={filter.tournamentIDs.length > 0} onclick={() => (tourOpen = !tourOpen)} aria-expanded={tourOpen} aria-haspopup="listbox">
+                    {tourLabel} ▾
+                </button>
                 {#if tourOpen}
                     <div class="fb-tour-dropdown" role="listbox" aria-multiselectable="true">
                         <label class="fb-check-label fb-tour-all">
@@ -267,8 +267,10 @@
                     class:active={mlActive(ml)}
                     onclick={() => toggleMatchLength(ml)}
                     aria-pressed={mlActive(ml)}
-                    title={filter.matchLength.length === 0 ? $t('stats.filterLengthHint') : ''}>{ml}</button
+                    title={filter.matchLength.length === 0 ? $t('stats.filterLengthHint') : ''}
                 >
+                    {ml}
+                </button>
             {/each}
             {#if filter.matchLength.length > 0}
                 <button class="fb-ml-all" onclick={() => apply({ matchLength: [] })} title={$t('stats.selectAllLengths')}>{$t('stats.all')}</button>

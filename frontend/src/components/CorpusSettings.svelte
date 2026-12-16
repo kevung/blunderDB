@@ -186,11 +186,11 @@
                         {:else}
                             {#each d.pairings ?? [] as p, i (i)}
                                 <div class="pairing">
-                                    <span
-                                        >{p.aliases
+                                    <span>
+                                        {p.aliases
                                             .map((/** @type {import('../../wailsjs/go/models').domain.PlayerAlias} */ a) => $t('corpus.pairingAlias', { alias: a.alias, canonical: a.canonical }))
-                                            .join(', ')}</span
-                                    >
+                                            .join(', ')}
+                                    </span>
                                     <button type="button" class="secondary-button" data-testid="apply-pairing" onclick={() => applyPairing(d, p)}>{$t('corpus.applyPairing')}</button>
                                 </div>
                             {/each}

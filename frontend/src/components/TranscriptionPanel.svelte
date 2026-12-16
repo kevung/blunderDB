@@ -2136,9 +2136,9 @@
     {#if !draft}
         <PanelHeader title={$t('transcription.title')}>
             {#snippet actions()}
-                <button class="new-btn" id="transcriptionImport" title={$t('transcription.importTooltip')} disabled={busy || !$databaseLoadedStore} onclick={importDraft}
-                    >{$t('transcription.import')}</button
-                >
+                <button class="new-btn" id="transcriptionImport" title={$t('transcription.importTooltip')} disabled={busy || !$databaseLoadedStore} onclick={importDraft}>
+                    {$t('transcription.import')}
+                </button>
                 <NewButton label={$t('transcription.new')} title={$t('transcription.newTooltip')} disabled={busy || !$databaseLoadedStore} onclick={openForm} />
             {/snippet}
         </PanelHeader>
@@ -2198,8 +2198,10 @@
                         onclick={() => transcriptionBoardSwapStore.update((v) => !v)}
                         title={$t('transcription.boardSwapTooltip')}
                         aria-label={$t('transcription.boardSwap')}
-                        aria-pressed={$transcriptionBoardSwapStore}>⇅</button
+                        aria-pressed={$transcriptionBoardSwapStore}
                     >
+                        ⇅
+                    </button>
                     <button class="icon-btn" onclick={() => runCommand(COMMAND.UNDO)} title={$t('transcription.undoTooltip')} aria-label={$t('transcription.undo')}>↶</button>
                     <button class="icon-btn" onclick={() => runCommand(COMMAND.REDO)} title={$t('transcription.redoTooltip')} aria-label={$t('transcription.redo')}>↷</button>
                     <button
@@ -2210,11 +2212,13 @@
                         title={videoSource ? `${$t('transcription.videoTooltip')} — ${videoSource}` : $t('transcription.videoTooltip')}
                         aria-haspopup="menu"
                         aria-expanded={videoMenuOpen}
-                        data-testid="transcription-video-button"><span class="btn-label">{videoLabel || $t('transcription.video')}</span><span class="caret" aria-hidden="true">▾</span></button
+                        data-testid="transcription-video-button"
                     >
-                    <button class="new-btn" class:active={metaOpen} aria-pressed={metaOpen} onclick={() => (metaOpen = !metaOpen)} title={$t('transcription.metadataTooltip')}
-                        >{$t('transcription.metadata')}</button
-                    >
+                        <span class="btn-label">{videoLabel || $t('transcription.video')}</span><span class="caret" aria-hidden="true">▾</span>
+                    </button>
+                    <button class="new-btn" class:active={metaOpen} aria-pressed={metaOpen} onclick={() => (metaOpen = !metaOpen)} title={$t('transcription.metadataTooltip')}>
+                        {$t('transcription.metadata')}
+                    </button>
                 </div>
                 <div class="bar-group bar-exit">
                     <button
@@ -2225,8 +2229,10 @@
                         aria-label={$t('transcription.moreActions')}
                         aria-haspopup="menu"
                         aria-expanded={moreMenu !== null}
-                        data-testid="transcription-more-button">⋯</button
+                        data-testid="transcription-more-button"
                     >
+                        ⋯
+                    </button>
                     <button class="danger-btn" onclick={handleAbandon} disabled={busy} title={$t('transcription.abandonTooltip')}>{$t('transcription.abandon')}</button>
                     <button class="primary-btn" onclick={handleFinish} disabled={busy} title={$t('transcription.finishTooltip')}>{$t('transcription.finish')}</button>
                 </div>
@@ -2296,8 +2302,10 @@
                                                 onclick={() => chooseCandidate(index)}
                                                 ondblclick={() => commitCandidate(index)}
                                                 onmouseenter={() => (hoveredMove = row.move.move)}
-                                                onmouseleave={() => (hoveredMove = null)}>{row.move.move}</button
+                                                onmouseleave={() => (hoveredMove = null)}
                                             >
+                                                {row.move.move}
+                                            </button>
                                         </li>
                                     {/each}
                                 </ol>
@@ -2326,12 +2334,12 @@
                             <TranscriptionModeBadge state={modeBadge} />
                             {#if !awaitingAnswer && keys.phase !== PHASE.RESIGN}
                                 <!-- Cliquables : Retour arrière à la souris. -->
-                                <button class="die" class:filled={keys.dice[0] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}
-                                    >{dieCells[0]}</button
-                                >
-                                <button class="die" class:filled={keys.dice[1] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}
-                                    >{dieCells[1]}</button
-                                >
+                                <button class="die" class:filled={keys.dice[0] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}>
+                                    {dieCells[0]}
+                                </button>
+                                <button class="die" class:filled={keys.dice[1] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}>
+                                    {dieCells[1]}
+                                </button>
                             {/if}
                         </div>
 

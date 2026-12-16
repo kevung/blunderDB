@@ -27,9 +27,9 @@
 
 {#if badge}
     <!-- Rogné à l'étroit, jamais masqué : le mode d'abord, le texte entier au survol. -->
-    <span class="mode-badge" class:dark data-testid="transcription-mode" data-mode={badge.mode} title={[label, enter, digits].filter(Boolean).join(' · ')}
-        >{label}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span></span
-    >
+    <span class="mode-badge" class:dark data-testid="transcription-mode" data-mode={badge.mode} title={[label, enter, digits].filter(Boolean).join(' · ')}>
+        {label}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
+    </span>
 {/if}
 
 <style>

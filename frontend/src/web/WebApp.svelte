@@ -127,16 +127,20 @@
                 onclick={() => {
                     mode = 'review';
                     if (decks.length === 0) loadDecks();
-                }}>Réviser</button
+                }}
             >
+                Réviser
+            </button>
             <button
                 type="button"
                 class:active={mode === 'tournament'}
                 onclick={() => {
                     mode = 'tournament';
                     if (directions.length === 0) loadDirections();
-                }}>Tournoi</button
+                }}
             >
+                Tournoi
+            </button>
         </nav>
     </header>
 

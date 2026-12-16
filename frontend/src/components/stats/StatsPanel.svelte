@@ -153,11 +153,12 @@
         <h2 class="stats-title">{$t('stats.title')}</h2>
         <div class="metric-toggle" role="group" aria-label={$t('stats.metricLabel')}>
             <button class="metric-btn" class:active={$statsMetricStore === 'pr'} onclick={() => statsMetricStore.set('pr')} aria-pressed={$statsMetricStore === 'pr'}>{$t('stats.metricPR')}</button>
-            <button class="metric-btn" class:active={$statsMetricStore === 'mwc'} onclick={() => statsMetricStore.set('mwc')} aria-pressed={$statsMetricStore === 'mwc'}>{$t('stats.metricMWC')}</button
-            >
-            <button class="metric-btn" class:active={$statsMetricStore === 'mwc7'} onclick={() => statsMetricStore.set('mwc7')} aria-pressed={$statsMetricStore === 'mwc7'} title={$t('mwc7.name')}
-                >{$t('mwc7.short')}</button
-            >
+            <button class="metric-btn" class:active={$statsMetricStore === 'mwc'} onclick={() => statsMetricStore.set('mwc')} aria-pressed={$statsMetricStore === 'mwc'}>
+                {$t('stats.metricMWC')}
+            </button>
+            <button class="metric-btn" class:active={$statsMetricStore === 'mwc7'} onclick={() => statsMetricStore.set('mwc7')} aria-pressed={$statsMetricStore === 'mwc7'} title={$t('mwc7.name')}>
+                {$t('mwc7.short')}
+            </button>
         </div>
         <span class="spacer"></span>
         {#if matchesWithoutStats > 0}
@@ -172,27 +173,27 @@
     <StatsFilterBar playersTab={$statsTabStore === 'players'} bind:dbEmpty />
 
     <div class="tabs" role="tablist">
-        <button class="tab-btn" class:active={$statsTabStore === 'dashboard'} role="tab" aria-selected={$statsTabStore === 'dashboard'} onclick={() => ($statsTabStore = 'dashboard')}
-            >{$t('stats.tabDashboard')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'progression'} role="tab" aria-selected={$statsTabStore === 'progression'} onclick={() => ($statsTabStore = 'progression')}
-            >{$t('stats.tabProgression')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'errors'} role="tab" aria-selected={$statsTabStore === 'errors'} onclick={() => ($statsTabStore = 'errors')}
-            >{$t('stats.tabErrors')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'training'} role="tab" aria-selected={$statsTabStore === 'training'} onclick={() => ($statsTabStore = 'training')}
-            >{$t('stats.tabTraining')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'breakdowns'} role="tab" aria-selected={$statsTabStore === 'breakdowns'} onclick={() => ($statsTabStore = 'breakdowns')}
-            >{$t('stats.tabBreakdowns')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'players'} role="tab" aria-selected={$statsTabStore === 'players'} onclick={() => ($statsTabStore = 'players')}
-            >{$t('stats.tabPlayers')}</button
-        >
-        <button class="tab-btn" class:active={$statsTabStore === 'corpus'} role="tab" aria-selected={$statsTabStore === 'corpus'} onclick={() => ($statsTabStore = 'corpus')}
-            >{$t('stats.tabCorpus')}</button
-        >
+        <button class="tab-btn" class:active={$statsTabStore === 'dashboard'} role="tab" aria-selected={$statsTabStore === 'dashboard'} onclick={() => ($statsTabStore = 'dashboard')}>
+            {$t('stats.tabDashboard')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'progression'} role="tab" aria-selected={$statsTabStore === 'progression'} onclick={() => ($statsTabStore = 'progression')}>
+            {$t('stats.tabProgression')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'errors'} role="tab" aria-selected={$statsTabStore === 'errors'} onclick={() => ($statsTabStore = 'errors')}>
+            {$t('stats.tabErrors')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'training'} role="tab" aria-selected={$statsTabStore === 'training'} onclick={() => ($statsTabStore = 'training')}>
+            {$t('stats.tabTraining')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'breakdowns'} role="tab" aria-selected={$statsTabStore === 'breakdowns'} onclick={() => ($statsTabStore = 'breakdowns')}>
+            {$t('stats.tabBreakdowns')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'players'} role="tab" aria-selected={$statsTabStore === 'players'} onclick={() => ($statsTabStore = 'players')}>
+            {$t('stats.tabPlayers')}
+        </button>
+        <button class="tab-btn" class:active={$statsTabStore === 'corpus'} role="tab" aria-selected={$statsTabStore === 'corpus'} onclick={() => ($statsTabStore = 'corpus')}>
+            {$t('stats.tabCorpus')}
+        </button>
     </div>
 
     <div class="tab-content" role="tabpanel">

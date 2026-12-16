@@ -26,15 +26,15 @@
         {#each review.players as p, seat (seat)}
             {#if p.decisions > 0}
                 <div class="player" data-testid="review-player-{seat}">
-                    <b class="name"
-                        ><svg class="swatch" viewBox="0 0 18 6" aria-hidden="true"><line class="line" class:player1={seat === 0} class:player2={seat === 1} x1="1" y1="3" x2="17" y2="3" /></svg>{names[
+                    <b class="name">
+                        <svg class="swatch" viewBox="0 0 18 6" aria-hidden="true"><line class="line" class:player1={seat === 0} class:player2={seat === 1} x1="1" y1="3" x2="17" y2="3" /></svg>{names[
                             seat
-                        ]}</b
-                    >
+                        ]}
+                    </b>
                     <span class="figure" title={prHint(p)}><span class="label">PR</span> <span data-testid="review-pr-{seat}">{p.pr.toFixed(2)}</span></span>
-                    <span class="figure" title={$t('matchReview.mwcLossHint')}
-                        ><span class="label">{$t('match.lossTotal')}</span> <span data-testid="review-mwc-{seat}">{fmtLoss(p.mwc_loss) || '0'}</span></span
-                    >
+                    <span class="figure" title={$t('matchReview.mwcLossHint')}>
+                        <span class="label">{$t('match.lossTotal')}</span> <span data-testid="review-mwc-{seat}">{fmtLoss(p.mwc_loss) || '0'}</span>
+                    </span>
                     {#if p.luck?.available}
                         <span class="luck" title={luckHint(p.luck)} data-testid="review-luck-{seat}">
                             {$t(luckVerdict(p.luck))}<span class="adjusted">{$t('matchReview.adjustedShort', { adjusted: signedPct(p.luck.adjusted) })}</span>

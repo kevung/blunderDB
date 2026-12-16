@@ -137,10 +137,11 @@
                     onclick={ontheatre}
                     title={$t('theatre.enter')}
                     aria-label={$t('theatre.enter')}
-                    ><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"
-                        ><path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4" /></svg
-                    ></button
                 >
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                        <path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4" />
+                    </svg>
+                </button>
             {/if}
             {#if onrotate}
                 <button
@@ -149,8 +150,10 @@
                     onmousedown={(event) => event.preventDefault()}
                     onclick={onrotate}
                     title={$t('video.rotate')}
-                    aria-label={$t('video.rotate')}>⟳</button
+                    aria-label={$t('video.rotate')}
                 >
+                    ⟳
+                </button>
             {/if}
             {#if VISION_AVAILABLE && overlayDrift}
                 <span class="video-dock-drift" data-testid="video-overlay-drift" role="status" title={$t('video.overlayDrift')} aria-label={$t('video.overlayDrift')}>◐</span>
@@ -162,8 +165,10 @@
                     onmousedown={(event) => event.preventDefault()}
                     onclick={swapVideoSide}
                     title={$t('video.swapSide')}
-                    aria-label={$t('video.swapSide')}>⇄</button
+                    aria-label={$t('video.swapSide')}
                 >
+                    ⇄
+                </button>
             {/if}
             <button
                 class="video-dock-place"
@@ -172,8 +177,10 @@
                 onclick={togglePlacement}
                 aria-pressed={wantsBoard}
                 title={wantsBoard ? $t('video.placePanel') : $t('video.placeBoard')}
-                aria-label={wantsBoard ? $t('video.placePanel') : $t('video.placeBoard')}>{wantsBoard ? '⇲' : '⇱'}</button
+                aria-label={wantsBoard ? $t('video.placePanel') : $t('video.placeBoard')}
             >
+                {wantsBoard ? '⇲' : '⇱'}
+            </button>
         </div>
     {/if}
     <div class="video-dock-stage"><VideoPane bind:this={pane} {source} {startMs} {rotation} {onrelocate} {onended} {calibrationKey} {viewLost} {oncalibration} /></div>

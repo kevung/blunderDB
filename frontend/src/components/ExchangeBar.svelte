@@ -166,18 +166,18 @@
 <section class="exchange-bar" data-testid="exchange-bar" aria-label={$t('elsewhere.bar.label')}>
     <div class="row">
         <span class="label">{$t('elsewhere.bar.from')}</span>
-        <button type="button" class="link" data-testid="exchange-from-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.fromFileTip')} onclick={() => mergeFromFile()}
-            >{$t('elsewhere.bar.file')}</button
-        >
+        <button type="button" class="link" data-testid="exchange-from-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.fromFileTip')} onclick={() => mergeFromFile()}>
+            {$t('elsewhere.bar.file')}
+        </button>
     </div>
     <div class="row">
         <span class="label">{$t('elsewhere.bar.what')}</span>
         <div class="choices" role="radiogroup" aria-label={$t('elsewhere.bar.what')}>
             {#each CHOICES as choice (choice)}
                 <span class="choice" class:chosen={what === choice} data-library-drop={choice === 'lot' ? 'basket' : undefined}>
-                    <button type="button" role="radio" aria-checked={what === choice} data-testid="exchange-what-{choice}" onclick={() => exchangeWhatStore.set(choice)}
-                        >{$t(CHOICE_KEYS[choice])}</button
-                    >
+                    <button type="button" role="radio" aria-checked={what === choice} data-testid="exchange-what-{choice}" onclick={() => exchangeWhatStore.set(choice)}>
+                        {$t(CHOICE_KEYS[choice])}
+                    </button>
                     {#if choice === 'position' && positionId}
                         <span class="muted">#{positionId}</span>
                     {:else if choice === 'list'}
@@ -187,8 +187,10 @@
                             data-testid="exchange-count-list"
                             title={$t('elsewhere.bar.openList')}
                             disabled={listLength === 0}
-                            onclick={() => activeTabStore.set('analysis')}>{listLength}</button
+                            onclick={() => activeTabStore.set('analysis')}
                         >
+                            {listLength}
+                        </button>
                     {:else if choice === 'lot'}
                         <button
                             type="button"
@@ -197,12 +199,14 @@
                             title={$t('elsewhere.bar.openPlanned')}
                             aria-disabled={!lotHasPosition}
                             onclick={() => lotHasPosition && openLotPositions($transferBasketStore)}
-                            use:libraryDrag={() => (lotLength > 0 ? { kind: 'basket', label: $t('transfer.basketTitle', { n: lotLength }) } : null)}>{lotLength}</button
+                            use:libraryDrag={() => (lotLength > 0 ? { kind: 'basket', label: $t('transfer.basketTitle', { n: lotLength }) } : null)}
                         >
+                            {lotLength}
+                        </button>
                     {:else if choice === 'all'}
-                        <button type="button" class="count" data-testid="exchange-count-all" title={$t('elsewhere.bar.openAll')} disabled={libraryCount === 0} onclick={openWholeBase}
-                            >{libraryCount}</button
-                        >
+                        <button type="button" class="count" data-testid="exchange-count-all" title={$t('elsewhere.bar.openAll')} disabled={libraryCount === 0} onclick={openWholeBase}>
+                            {libraryCount}
+                        </button>
                     {/if}
                 </span>
             {/each}
@@ -222,19 +226,19 @@
             {/each}
         </select>
         <button type="button" class="link" data-testid="exchange-new-base" disabled={creating} onclick={newBase}>{$t('elsewhere.newBaseBeside')}</button>
-        <button type="button" class="link" data-testid="exchange-to-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.toFileTip')} onclick={() => exportToFile(without)}
-            >{$t('elsewhere.bar.file')}</button
-        >
+        <button type="button" class="link" data-testid="exchange-to-file" disabled={!$databasePathStore} title={$t('elsewhere.bar.toFileTip')} onclick={() => exportToFile(without)}>
+            {$t('elsewhere.bar.file')}
+        </button>
         <span class="plan" data-testid="exchange-plan">
             {#if plan && plan.added >= 0}
                 {$t('elsewhere.bar.adds')}
-                <button type="button" class="count" data-testid="exchange-plan-added" title={$t('elsewhere.bar.openPlanned')} disabled={plan.added === 0} onclick={() => openPlanned(plan, 'added')}
-                    >{plan.added}</button
-                >
+                <button type="button" class="count" data-testid="exchange-plan-added" title={$t('elsewhere.bar.openPlanned')} disabled={plan.added === 0} onclick={() => openPlanned(plan, 'added')}>
+                    {plan.added}
+                </button>
                 · {$t('elsewhere.bar.held')}
-                <button type="button" class="count" data-testid="exchange-plan-held" title={$t('elsewhere.bar.openPlanned')} disabled={plan.held === 0} onclick={() => openPlanned(plan, 'held')}
-                    >{plan.held}</button
-                >
+                <button type="button" class="count" data-testid="exchange-plan-held" title={$t('elsewhere.bar.openPlanned')} disabled={plan.held === 0} onclick={() => openPlanned(plan, 'held')}>
+                    {plan.held}
+                </button>
             {:else if plan}
                 {plan.atMost ? '≤ ' : ''}{$t('elsewhere.bar.positions', { n: plan.positions })}
             {/if}
@@ -245,8 +249,10 @@
             data-testid="exchange-copy"
             disabled={!dst || locked || !sendable || copying}
             title={locked ? $t('transfer.locked') : what === 'position' && !positionId ? $t('transfer.basketDraft') : ''}
-            onclick={copy}>{$t('elsewhere.bar.copy')}</button
+            onclick={copy}
         >
+            {$t('elsewhere.bar.copy')}
+        </button>
     </div>
 
     {#if what === 'lot'}
@@ -260,15 +266,18 @@
                     aria-pressed={inLot}
                     disabled={!positionId}
                     title={positionId ? '' : $t('transfer.basketDraft')}
-                    onclick={() => toggleBasket()}>{inLot ? '−' : '+'} {$t('transfer.kind.position')}{positionId ? ` #${positionId}` : ''} <kbd>{$t('elsewhere.bar.lotKey')}</kbd></button
+                    onclick={() => toggleBasket()}
                 >
+                    {inLot ? '−' : '+'}
+                    {$t('transfer.kind.position')}{positionId ? ` #${positionId}` : ''} <kbd>{$t('elsewhere.bar.lotKey')}</kbd>
+                </button>
                 {#if lotLength > 0}
                     <button type="button" class="link" data-testid="transfer-lot-empty" onclick={() => emptyBasket()}>{$t('transfer.emptyBasket')}</button>
                 {/if}
                 {#if lotHere.length > 0}
-                    <button type="button" class="link" data-testid="transfer-lot-print" title={$t('positionSheet.basketTip')} onclick={() => openIdsPrint(lotHere, $t('positionSheet.basketTitle'))}
-                        >{$t('positionSheet.basket')}</button
-                    >
+                    <button type="button" class="link" data-testid="transfer-lot-print" title={$t('positionSheet.basketTip')} onclick={() => openIdsPrint(lotHere, $t('positionSheet.basketTitle'))}>
+                        {$t('positionSheet.basket')}
+                    </button>
                 {/if}
             </div>
             {#if lotLength > 0}
@@ -277,9 +286,10 @@
                         <li data-testid="transfer-lot-item">
                             <span class="dot" style="--group-color: var(--group-color-{groupColorIndex(item.group)})" aria-hidden="true"></span>
                             {#if item.kind === 'position'}
-                                <button type="button" class="what link" data-testid="transfer-lot-open" title={$t('elsewhere.bar.openPlanned')} onclick={() => openLotPositions([item])}
-                                    >{$t(KIND_KEYS[item.kind])} {item.label}</button
-                                >
+                                <button type="button" class="what link" data-testid="transfer-lot-open" title={$t('elsewhere.bar.openPlanned')} onclick={() => openLotPositions([item])}>
+                                    {$t(KIND_KEYS[item.kind])}
+                                    {item.label}
+                                </button>
                             {:else}
                                 <span class="what">{$t(KIND_KEYS[item.kind])} {item.label}</span>
                             {/if}
@@ -290,8 +300,10 @@
                                 data-testid="transfer-lot-remove"
                                 title={$t('transfer.removeFromLot')}
                                 aria-label={$t('transfer.removeFromLot')}
-                                onclick={() => removeFromBasket(item)}>×</button
+                                onclick={() => removeFromBasket(item)}
                             >
+                                ×
+                            </button>
                         </li>
                     {/each}
                 </ul>

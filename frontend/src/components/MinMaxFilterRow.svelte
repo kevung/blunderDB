@@ -9,18 +9,18 @@
 </script>
 
 <div class="minmax-controls">
-    <label
-        ><input type="radio" bind:group={option} value="min" />
-        {$t('common.min')} <input type="number" bind:value={minVal} class="num-input" {min} {max} disabled={option !== 'min'} /></label
-    ><label
-        ><input type="radio" bind:group={option} value="max" />
-        {$t('common.max')} <input type="number" bind:value={maxVal} class="num-input" {min} {max} disabled={option !== 'max'} /></label
-    ><label
-        ><input type="radio" bind:group={option} value="range" />
+    <label>
+        <input type="radio" bind:group={option} value="min" />
+        {$t('common.min')} <input type="number" bind:value={minVal} class="num-input" {min} {max} disabled={option !== 'min'} />
+    </label><label>
+        <input type="radio" bind:group={option} value="max" />
+        {$t('common.max')} <input type="number" bind:value={maxVal} class="num-input" {min} {max} disabled={option !== 'max'} />
+    </label><label>
+        <input type="radio" bind:group={option} value="range" />
         {$t('common.range')}
         <input type="number" bind:value={rangeMin} class="num-input" {min} {max} disabled={option !== 'range'} />
-        <input type="number" bind:value={rangeMax} class="num-input" {min} {max} disabled={option !== 'range'} /></label
-    >
+        <input type="number" bind:value={rangeMax} class="num-input" {min} {max} disabled={option !== 'range'} />
+    </label>
 </div>
 
 <style>

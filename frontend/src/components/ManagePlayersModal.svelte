@@ -274,8 +274,10 @@
                         onclick={(e) => {
                             e.stopPropagation();
                             toggleMain(p.Name);
-                        }}>{p.Name === shownMain ? '★' : '☆'}</button
+                        }}
                     >
+                        {p.Name === shownMain ? '★' : '☆'}
+                    </button>
                     <input type="checkbox" checked={selectedNames.has(p.Name)} tabindex="-1" onclick={(e) => e.stopPropagation()} onchange={() => toggleSelect(p.Name)} />
                     <span class="player-name">{p.Name}</span>
                     {#each aliasesOf[p.Name] ?? [] as alias (alias)}
@@ -288,8 +290,10 @@
                             onclick={(e) => {
                                 e.stopPropagation();
                                 removeAlias(alias);
-                            }}>{alias} ×</button
+                            }}
                         >
+                            {alias} ×
+                        </button>
                     {/each}
                     <span class="player-count" role="presentation" onclick={(e) => e.stopPropagation()}>
                         <CountLink label={p.Count} title={$t('merge.matchCountTitle')} testid="player-match-count" onclick={() => openPlayerMatches(p.Name)} />
@@ -303,8 +307,10 @@
                         onclick={(e) => {
                             e.stopPropagation();
                             useAsCanonical(p.Name);
-                        }}>✓</button
+                        }}
                     >
+                        ✓
+                    </button>
                 </div>
             {/each}
         </div>

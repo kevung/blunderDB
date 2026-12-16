@@ -60,10 +60,10 @@
     <fieldset class="archive-scope" data-testid="paper-archive-scope">
         <legend>{$t('paperArchive.exportWhat')}</legend>
         {#if matchIds.length > 0}
-            <label
-                ><input type="radio" bind:group={scope} value="match" data-scope="match" />
-                {matchIds.length > 1 ? $t('paperArchive.scopeSelection', { n: matchIds.length }) : $t('paperArchive.scopeMatch')}</label
-            >
+            <label>
+                <input type="radio" bind:group={scope} value="match" data-scope="match" />
+                {matchIds.length > 1 ? $t('paperArchive.scopeSelection', { n: matchIds.length }) : $t('paperArchive.scopeMatch')}
+            </label>
         {/if}
         {#if listedTotal > 1}
             <label><input type="radio" bind:group={scope} value="list" data-scope="list" /> {$t('paperArchive.scopeList', { n: listedTotal })}</label>
@@ -76,9 +76,9 @@
     {#snippet footer()}
         <button type="button" onclick={() => onclose()}>{$t('common.cancel')}</button>
         <button type="button" data-testid="paper-archive-import" disabled={busy} onclick={doImport}>{$t('paperArchive.import')}</button>
-        <button type="button" class="primary" data-testid="paper-archive-export" disabled={busy || tooMany || (scope === 'match' && matchIds.length === 0)} onclick={doExport}
-            >{$t('paperArchive.export')}</button
-        >
+        <button type="button" class="primary" data-testid="paper-archive-export" disabled={busy || tooMany || (scope === 'match' && matchIds.length === 0)} onclick={doExport}>
+            {$t('paperArchive.export')}
+        </button>
     {/snippet}
 </Modal>
 

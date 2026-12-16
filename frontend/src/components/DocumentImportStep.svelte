@@ -50,15 +50,17 @@
                 class="count"
                 data-testid="document-import-show-fallback"
                 disabled={fallbackRanks.length === 0}
-                onclick={() => setStep('verify', { filters: [], selection: [...fallbackRanks] })}>{fallbackRanks.length}</button
+                onclick={() => setStep('verify', { filters: [], selection: [...fallbackRanks] })}
             >
+                {fallbackRanks.length}
+            </button>
         </label>
         <div class="row warn">
             <span class="mark" aria-hidden="true">!</span>
             <div><strong>{$t('documentImport.step.left')}</strong><span>{$t('documentImport.step.leftNote')}</span></div>
-            <button type="button" class="count" data-testid="document-import-refused" onclick={() => setStep('verify', { filters: SHEET_GROUPS['to-verify'] })}
-                >{$t('documentImport.step.leftLink', { n: left })}</button
-            >
+            <button type="button" class="count" data-testid="document-import-refused" onclick={() => setStep('verify', { filters: SHEET_GROUPS['to-verify'] })}>
+                {$t('documentImport.step.leftLink', { n: left })}
+            </button>
         </div>
         <div class="row muted">
             <span class="mark" aria-hidden="true">×</span>
@@ -87,20 +89,20 @@
             <div class="field">
                 <span>{$t('documentImport.step.defaults')}</span>
                 <span>
-                    {#each contextPills as p, i (p.label)}{i > 0 ? ' · ' : ''}{p.assumed ? `${p.label} · ` : p.label}{#if p.assumed}<strong
-                                >{directionConfirmed ? $t('documentImport.ctx.confirmed') : $t('documentImport.ctx.assumed')}</strong
-                            >{/if}{/each}
+                    {#each contextPills as p, i (p.label)}{i > 0 ? ' · ' : ''}{p.assumed ? `${p.label} · ` : p.label}{#if p.assumed}<strong>
+                                {directionConfirmed ? $t('documentImport.ctx.confirmed') : $t('documentImport.ctx.assumed')}
+                            </strong>{/if}{/each}
                 </span>
             </div>
         {/if}
         <div class="total" data-testid="document-import-total">
             <strong>{importable}</strong>
             <span>{$t('documentImport.step.total', { name })}</span>
-            <small
-                >{$t('documentImport.step.breakdown', { verified, unseen: s.acceptComplete ? unseen : (counts.sure ?? 0) })}{s.fallback && fallbackRanks.length > 0
+            <small>
+                {$t('documentImport.step.breakdown', { verified, unseen: s.acceptComplete ? unseen : (counts.sure ?? 0) })}{s.fallback && fallbackRanks.length > 0
                     ? ` ${$t('documentImport.step.breakdownFallback', { n: fallbackRanks.length })}`
-                    : ''}</small
-            >
+                    : ''}
+            </small>
         </div>
     </section>
 </div>

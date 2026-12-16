@@ -368,8 +368,10 @@
                 class="clear-btn"
                 onclick={() => {
                     searchQuery = '';
-                }}>×</button
+                }}
             >
+                ×
+            </button>
         {/if}
         {#snippet actions()}
             <button type="button" class="tag-vocabulary-button" onclick={() => openModal(MODAL.TAGS)} title={$t('tags.title')}>#</button>
@@ -389,11 +391,9 @@
                 {:else}
                     <div class="msg" role="button" tabindex="-1" onclick={() => navigateToComment(comment)} onkeydown={() => {}}>
                         <div class="msg-header">
-                            <span class="msg-date"
-                                >{comment.modifiedAt && comment.modifiedAt !== comment.createdAt
-                                    ? formatDate(comment.modifiedAt) + ' ' + $t('comment.editedSuffix')
-                                    : formatDate(comment.createdAt)}</span
-                            >
+                            <span class="msg-date">
+                                {comment.modifiedAt && comment.modifiedAt !== comment.createdAt ? formatDate(comment.modifiedAt) + ' ' + $t('comment.editedSuffix') : formatDate(comment.createdAt)}
+                            </span>
                             {#if comment.author}
                                 <span class="msg-author">{comment.author}{myName && comment.author === myName ? ' (' + $t('comment.you') + ')' : ''}</span>
                             {/if}
@@ -409,10 +409,11 @@
                                         name: comment.signer.name,
                                         fingerprint: comment.signer.fingerprint
                                     })}
-                                    >{comment.signer.verified ? '✓' : '⚠'}
-                                    {$t('comment.signedBy', { name: comment.signer.name || comment.signer.fingerprint })}
-                                    <span class="msg-fingerprint">{comment.signer.fingerprint}</span>{comment.signer.verified ? '' : ' — ' + $t('comment.signerUnverified')}</span
                                 >
+                                    {comment.signer.verified ? '✓' : '⚠'}
+                                    {$t('comment.signedBy', { name: comment.signer.name || comment.signer.fingerprint })}
+                                    <span class="msg-fingerprint">{comment.signer.fingerprint}</span>{comment.signer.verified ? '' : ' — ' + $t('comment.signerUnverified')}
+                                </span>
                             {/if}
                             <!-- Only for a note the user did not write. -->
                             {#if originLabel(comment.origin)}
@@ -427,16 +428,20 @@
                                     e.stopPropagation();
                                     (() => startEditComment(comment))();
                                 }}
-                                title={$t('common.edit')}>✎</button
+                                title={$t('common.edit')}
                             >
+                                ✎
+                            </button>
                             <button
                                 class="msg-action msg-delete"
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     ((e) => deleteComment(comment, e))(e);
                                 }}
-                                title={$t('common.delete')}>×</button
+                                title={$t('common.delete')}
                             >
+                                ×
+                            </button>
                         </div>
                     </div>
                 {/if}

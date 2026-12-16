@@ -59,11 +59,11 @@
             <tbody>
                 {#each STRUCTURES as st (st)}
                     <tr>
-                        <th class="rowh"
-                            >{structureChips($t, st)
+                        <th class="rowh">
+                            {structureChips($t, st)
                                 .map((c) => c.text)
-                                .join(' · ')}</th
-                        >
+                                .join(' · ')}
+                        </th>
                         {#each PIP_BANDS as b (b)}
                             {@const g = cells.get(`cell:${st}|${b}`)}
                             <td style:background={g ? tint(g) : 'transparent'} class:dim={g && g.Hidden.length > 0}>

@@ -135,8 +135,10 @@
                         onclick={(e) => {
                             e.stopPropagation();
                             onSort(column, e.shiftKey);
-                        }}>{block.header[i]}{getSortIndicator(column)}</th
+                        }}
                     >
+                        {block.header[i]}{getSortIndicator(column)}
+                    </th>
                 {/each}
                 {#if depthCol}
                     <th>{$t('analysis.depth')}</th>

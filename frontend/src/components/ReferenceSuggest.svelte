@@ -199,12 +199,12 @@
             </ol>
             <div class="keep">
                 <input class="name-input" type="text" bind:value={name} placeholder={$t('collection.newCollectionPlaceholder')} />
-                <button type="button" class="study-btn" data-testid="suggest-collection" disabled={keptIds.length === 0} onclick={keepAsCollection}
-                    >{$t('collection.suggestKeepCollection', { n: keptIds.length })}</button
-                >
-                <button type="button" class="study-btn" data-testid="suggest-deck" disabled={keptIds.length === 0} onclick={() => deckFromIds(name.trim() || $t('collection.suggestTitle'), keptIds)}
-                    >{$t('collection.suggestKeepDeck')}</button
-                >
+                <button type="button" class="study-btn" data-testid="suggest-collection" disabled={keptIds.length === 0} onclick={keepAsCollection}>
+                    {$t('collection.suggestKeepCollection', { n: keptIds.length })}
+                </button>
+                <button type="button" class="study-btn" data-testid="suggest-deck" disabled={keptIds.length === 0} onclick={() => deckFromIds(name.trim() || $t('collection.suggestTitle'), keptIds)}>
+                    {$t('collection.suggestKeepDeck')}
+                </button>
                 <button type="button" class="study-btn" data-testid="suggest-quiz" disabled={keptIds.length === 0} onclick={() => quizOnIds(keptIds)}>{$t('collection.suggestQuiz')}</button>
             </div>
         {/if}

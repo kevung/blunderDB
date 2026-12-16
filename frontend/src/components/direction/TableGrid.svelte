@@ -375,9 +375,9 @@
                     <span class="num">{c.noTable ? $t('direction.table.noTable') : c.table}</span>
                     {#if c.name}<span class="table-name" data-testid="direction-table-name">{c.name}</span>{/if}
                     {#if c.reserved && !c.unavailable}<span class="mark" title={$t('direction.table.reserved')} data-testid="direction-table-reserved">&#9873;</span>{/if}
-                    {#if c.assignedTo?.length}<span class="mark" title={$t('direction.table.assignedTo', { names: c.assignedTo.join(', ') })} data-testid="direction-table-assigned"
-                            >&#9733; {c.assignedTo.join(', ')}</span
-                        >{/if}
+                    {#if c.assignedTo?.length}<span class="mark" title={$t('direction.table.assignedTo', { names: c.assignedTo.join(', ') })} data-testid="direction-table-assigned">
+                            &#9733; {c.assignedTo.join(', ')}
+                        </span>{/if}
                     {#if c.event}
                         <span class="event-chip" data-testid="hall-event-chip">{c.event}</span>
                     {/if}

@@ -202,16 +202,16 @@
         {#if matchVisible}
             <span class="player">
                 <span class="disc" style="background:{$boardColorsStore.checker1}; --disc-edge:{$boardColorsStore.outline};"></span>
-                <span class="name"
-                    >{#if namesStored}<PlayerStatsLink name={player1Name} />{:else}{player1Name}{/if}</span
-                >
+                <span class="name">
+                    {#if namesStored}<PlayerStatsLink name={player1Name} />{:else}{player1Name}{/if}
+                </span>
             </span>
             <span class="vs">{$t('matchInfo.vs')}</span>
             <span class="player">
                 <span class="disc" style="background:{$boardColorsStore.checker2}; --disc-edge:{$boardColorsStore.outline};"></span>
-                <span class="name"
-                    >{#if namesStored}<PlayerStatsLink name={player2Name} />{:else}{player2Name}{/if}</span
-                >
+                <span class="name">
+                    {#if namesStored}<PlayerStatsLink name={player2Name} />{:else}{player2Name}{/if}
+                </span>
             </span>
             {#if metaParts.length > 0}
                 <span class="sep">·</span>
@@ -221,8 +221,10 @@
                         class="meta link"
                         data-testid="match-info-open"
                         title={$t('matchInfo.openMatch')}
-                        onclick={() => openMatchAtPosition(provenance.positionId, provenance.matchId)}>{metaParts.join(' · ')}</button
+                        onclick={() => openMatchAtPosition(provenance.positionId, provenance.matchId)}
                     >
+                        {metaParts.join(' · ')}
+                    </button>
                 {:else}
                     <span class="meta">{metaParts.join(' · ')}</span>
                 {/if}
@@ -234,8 +236,10 @@
                         class="more link"
                         data-testid="match-info-more"
                         title={$t('matchInfo.openMatchList', { n: otherMatches.length + 1 }) + '\n' + otherMatchesTitle}
-                        onclick={() => openMatchListInPanel([...(match ? [match.id] : []), ...otherMatches.map((m) => m.id)])}>+{otherMatches.length}</button
+                        onclick={() => openMatchListInPanel([...(match ? [match.id] : []), ...otherMatches.map((m) => m.id)])}
                     >
+                        +{otherMatches.length}
+                    </button>
                 {:else}
                     <span class="more" title={otherMatchesTitle}>+{otherMatches.length}</span>
                 {/if}
@@ -255,9 +259,9 @@
                     onclick={() => copyArkID(arkExpanded)}
                     onpointerover={(e) => arkHighlightStore.set(/** @type {HTMLElement} */ (e.target).dataset?.letter ?? null)}
                     onpointerleave={() => arkHighlightStore.set(null)}
-                    >{#each arkChars as c, i (i)}<span class="f-{c.field}" class:hl={c.letter !== null && c.letter === $arkHighlightStore} data-letter={c.letter ?? undefined}>{c.ch}</span
-                        >{/each}</button
                 >
+                    {#each arkChars as c, i (i)}<span class="f-{c.field}" class:hl={c.letter !== null && c.letter === $arkHighlightStore} data-letter={c.letter ?? undefined}>{c.ch}</span>{/each}
+                </button>
                 <button type="button" class="arkid-info" title={$t('arkid.sheetTitle')} aria-label={$t('arkid.sheetTitle')} onclick={() => openModal(MODAL.ARKID)}>ⓘ</button>
             </span>
         {/if}

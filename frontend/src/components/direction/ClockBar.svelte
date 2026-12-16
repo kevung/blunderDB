@@ -58,19 +58,19 @@
         {:else if clock.elapsedSeconds}
             <span>&middot; {duration(clock.elapsedSeconds)}</span>
         {/if}
-        <span
-            >&middot; {$t('direction.clock.matches', {
+        <span>
+            &middot; {$t('direction.clock.matches', {
                 played: clock.played,
                 running: clock.running
-            })}</span
-        >
+            })}
+        </span>
         {#if clock.minutesPerPoint}
-            <span
-                >&middot; {$t('direction.clock.pace', {
+            <span>
+                &middot; {$t('direction.clock.pace', {
                     observed: clock.minutesPerPoint.toFixed(1),
                     planned: clock.plannedPerPoint.toFixed(0)
-                })}</span
-            >
+                })}
+            </span>
         {/if}
         {#if clock.slowMatches}
             <span class="warn">&middot; {$t('direction.clock.slow', { n: clock.slowMatches })}</span>

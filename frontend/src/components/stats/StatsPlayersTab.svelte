@@ -165,16 +165,16 @@
                 <td class="numeric">{fmtRate(row.pr_cube, row.cube_decisions > 0)}</td>
                 <td class="numeric">{fmtRate(row.snowie_er, row.decisions > 0)}</td>
                 <td class="numeric" title={mwc7Tooltip(row.mwc7, $t)}>{fmtMwc7(row.mwc7)}</td>
-                <td class="numeric"
-                    >{#if row.blunders > 0}<CountLink
+                <td class="numeric">
+                    {#if row.blunders > 0}<CountLink
                             label={String(row.blunders)}
                             onclick={(e) => {
                                 // Open the player's blunders, not the row's player filter.
                                 e.stopPropagation();
                                 openStatsPlayerBlunders(row.name);
                             }}
-                        />{:else}0{/if}</td
-                >
+                        />{:else}0{/if}
+                </td>
                 <td class="numeric" title={row.luck_known ? $t('stats.playersLuckRolls', { n: row.luck_rolls }) : $t('stats.playersLuckUnknown')}>
                     {fmtLuck(row)}
                 </td>

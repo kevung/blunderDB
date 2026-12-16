@@ -172,8 +172,10 @@
                 <span
                     class="count-error"
                     data-testid="breakdown-error-{onlyBlunders ? 'blunders' : 'positions'}-{dim}-{key}"
-                    title={countsError ? $t('stats.breakdownCountsError', { error: countsError }) : $t('stats.breakdownCountsMissing')}>?</span
+                    title={countsError ? $t('stats.breakdownCountsError', { error: countsError }) : $t('stats.breakdownCountsMissing')}
                 >
+                    ?
+                </span>
             {:else if n == null}
                 <span class="pending">…</span>
             {:else if n === 0}

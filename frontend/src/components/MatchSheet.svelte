@@ -852,8 +852,10 @@
                     aria-controls="{uid}-tabpanel-{id}"
                     tabindex={id === currentTab ? 0 : -1}
                     data-testid="match-tab-{id}"
-                    onclick={() => selectTab(id)}>{$t(TAB_LABELS[id])}</button
+                    onclick={() => selectTab(id)}
                 >
+                    {$t(TAB_LABELS[id])}
+                </button>
             {/each}
         </div>
 
@@ -897,31 +899,31 @@
                                 <span class="game-score">{$t('match.score')}: {game.gameInfo.initial_score[0]}–{game.gameInfo.initial_score[1]}</span>
                                 <!-- game.winner: 1 = player 1, -1 = player 2, 0 = unfinished (domain.WinnerPlayer1) -->
                                 {#if game.gameInfo.winner === 1 || game.gameInfo.winner === -1}
-                                    <span class="game-result"
-                                        >{$t('match.wonBy', {
+                                    <span class="game-result">
+                                        {$t('match.wonBy', {
                                             player: game.gameInfo.winner === 1 ? detailMatch.player1_name : detailMatch.player2_name,
                                             points: game.gameInfo.points_won
-                                        })}</span
-                                    >
+                                        })}
+                                    </span>
                                 {/if}
                             {/if}
                             {#if game.marks.blunders > 0}
-                                <span class="game-marks grade-blunder"
-                                    ><CountLink
+                                <span class="game-marks grade-blunder">
+                                    <CountLink
                                         label="{game.marks.blunders} {GRADE_MARKS.blunder}"
                                         title={$t('match.gameBlunderCount', { n: game.marks.blunders })}
                                         onclick={(e) => openGraded(e, game.moves, 'blunder')}
-                                    /></span
-                                >
+                                    />
+                                </span>
                             {/if}
                             {#if game.marks.errors > 0}
-                                <span class="game-marks grade-error"
-                                    ><CountLink
+                                <span class="game-marks grade-error">
+                                    <CountLink
                                         label="{game.marks.errors} {GRADE_MARKS.error}"
                                         title={$t('match.gameErrorCount', { n: game.marks.errors })}
                                         onclick={(e) => openGraded(e, game.moves, 'error')}
-                                    /></span
-                                >
+                                    />
+                                </span>
                             {/if}
                         </summary>
                         {#if isOpen}
@@ -934,21 +936,21 @@
                                         <th class="transcript-move">{$t('match.move')}</th>
                                         {#if showTimes}
                                             <th class="transcript-time" title={$t('match.timeCubeTooltip')}>{$t('match.timeCubeCol')}</th>
-                                            <th class="transcript-time"
-                                                ><button class="time-sort" onclick={cycleTimeSort} title={$t('match.timeSortTooltip')}
-                                                    >{$t('match.timePlayCol')}{timeSort === 'desc' ? ' ▼' : timeSort === 'asc' ? ' ▲' : ''}</button
-                                                ></th
-                                            >
-                                            <th class="transcript-time" title={$t(remaining ? 'match.timeRemainTooltip' : 'match.timeClockTooltip')}
-                                                >{$t(remaining ? 'match.timeRemainCol' : 'match.timeClockCol')}</th
-                                            >
+                                            <th class="transcript-time">
+                                                <button class="time-sort" onclick={cycleTimeSort} title={$t('match.timeSortTooltip')}>
+                                                    {$t('match.timePlayCol')}{timeSort === 'desc' ? ' ▼' : timeSort === 'asc' ? ' ▲' : ''}
+                                                </button>
+                                            </th>
+                                            <th class="transcript-time" title={$t(remaining ? 'match.timeRemainTooltip' : 'match.timeClockTooltip')}>
+                                                {$t(remaining ? 'match.timeRemainCol' : 'match.timeClockCol')}
+                                            </th>
                                         {/if}
                                         {#if showLosses}
-                                            <th class="transcript-time" title={$t('match.lossColTooltip')}
-                                                ><button class="time-sort" data-testid="loss-sort" onclick={cycleLossSort} title={$t('match.lossSortTooltip')}
-                                                    >{$t('match.lossCol')}{lossSort === 'desc' ? ' ▼' : lossSort === 'asc' ? ' ▲' : ''}</button
-                                                ></th
-                                            >
+                                            <th class="transcript-time" title={$t('match.lossColTooltip')}>
+                                                <button class="time-sort" data-testid="loss-sort" onclick={cycleLossSort} title={$t('match.lossSortTooltip')}>
+                                                    {$t('match.lossCol')}{lossSort === 'desc' ? ' ▼' : lossSort === 'asc' ? ' ▲' : ''}
+                                                </button>
+                                            </th>
                                             <th class="transcript-time" title={$t('match.difficultyColTooltip')}>{$t('match.difficultyCol')}</th>
                                         {/if}
                                     </tr>
@@ -976,8 +978,10 @@
                                                         onclick={(e) => {
                                                             e.stopPropagation();
                                                             viewInVideo(mp);
-                                                        }}>🎞</button
+                                                        }}
                                                     >
+                                                        🎞
+                                                    </button>
                                                 {/if}
                                             </td>
                                             <td class="transcript-player" class:player1={mp.player_on_roll === 0} class:player2={mp.player_on_roll === 1}>
@@ -998,8 +1002,9 @@
                                                     <span
                                                         class="grade-mark grade-{grade.grade}"
                                                         title={$t(grade.grade === 'blunder' ? 'match.gradeBlunder' : 'match.gradeError', { cost: fmtGradeCost(grade.error_mp) })}
-                                                        >{GRADE_MARKS[grade.grade]}</span
                                                     >
+                                                        {GRADE_MARKS[grade.grade]}
+                                                    </span>
                                                 {/if}
                                             </td>
                                             {#if showTimes}
@@ -1013,16 +1018,19 @@
                                                     class:grade-error={grade?.grade === 'error' && !gradeHidden(globalIdx)}
                                                     class:grade-blunder={grade?.grade === 'blunder' && !gradeHidden(globalIdx)}
                                                     data-testid="move-loss"
-                                                    >{gradeHidden(globalIdx) ? '···' : loss === null ? '—' : loss > 0 ? fmtLoss(loss) : '0'}{#if avoidable && !gradeHidden(globalIdx)}<span
+                                                >
+                                                    {gradeHidden(globalIdx) ? '···' : loss === null ? '—' : loss > 0 ? fmtLoss(loss) : '0'}{#if avoidable && !gradeHidden(globalIdx)}<span
                                                             class="avoidable-mark"
                                                             title={$t('match.avoidableTooltip')}
                                                             aria-label={$t('match.avoidable')}
-                                                            data-testid="move-avoidable">!</span
-                                                        >{/if}</td
-                                                >
-                                                <td class="transcript-time" data-testid="move-difficulty"
-                                                    >{gradeHidden(globalIdx) ? '···' : difficulty === null ? '—' : difficulty > 0 ? fmtLoss(difficulty) : '0'}</td
-                                                >
+                                                            data-testid="move-avoidable"
+                                                        >
+                                                            !
+                                                        </span>{/if}
+                                                </td>
+                                                <td class="transcript-time" data-testid="move-difficulty">
+                                                    {gradeHidden(globalIdx) ? '···' : difficulty === null ? '—' : difficulty > 0 ? fmtLoss(difficulty) : '0'}
+                                                </td>
                                             {/if}
                                         </tr>
                                     {/each}
@@ -1048,24 +1056,24 @@
                     <tbody>
                         <tr><td class="meta-label">{$t('match.player1')}</td><td class="meta-value">{detailMatch.player1_name || '—'}</td></tr>
                         <tr><td class="meta-label">{$t('match.player2')}</td><td class="meta-value">{detailMatch.player2_name || '—'}</td></tr>
-                        <tr
-                            ><td class="meta-label">{$t('match.matchLength')}</td><td class="meta-value"
-                                >{detailMatch.match_length > 1 ? $t('match.points', { n: detailMatch.match_length }) : $t('match.point', { n: detailMatch.match_length })}</td
-                            ></tr
-                        >
+                        <tr>
+                            <td class="meta-label">{$t('match.matchLength')}</td><td class="meta-value">
+                                {detailMatch.match_length > 1 ? $t('match.points', { n: detailMatch.match_length }) : $t('match.point', { n: detailMatch.match_length })}
+                            </td>
+                        </tr>
                         {#if cadenceInfo}
-                            <tr data-testid="meta-cadence"
-                                ><td class="meta-label">{$t('match.cadenceRow')}</td><td class="meta-value"
-                                    >{[cadenceInfo.name, $t('match.originDelay', { s: cadenceInfo.delay }), $t('match.timeOutRow', { what: cadenceInfo.timeOut })].filter(Boolean).join(', ')}</td
-                                ></tr
-                            >
-                            <tr data-testid="meta-bank"
-                                ><td class="meta-label">{$t('match.bankRow')}</td><td class="meta-value"
-                                    >{cadenceInfo.bank ? $t('match.bankEach', { time: cadenceInfo.bank }) : '—'}{cadenceInfo.perPoint
+                            <tr data-testid="meta-cadence">
+                                <td class="meta-label">{$t('match.cadenceRow')}</td><td class="meta-value">
+                                    {[cadenceInfo.name, $t('match.originDelay', { s: cadenceInfo.delay }), $t('match.timeOutRow', { what: cadenceInfo.timeOut })].filter(Boolean).join(', ')}
+                                </td>
+                            </tr>
+                            <tr data-testid="meta-bank">
+                                <td class="meta-label">{$t('match.bankRow')}</td><td class="meta-value">
+                                    {cadenceInfo.bank ? $t('match.bankEach', { time: cadenceInfo.bank }) : '—'}{cadenceInfo.perPoint
                                         ? ' (' + $t('match.bankPerPoint', { s: cadenceInfo.perPoint }) + ')'
-                                        : ''}</td
-                                ></tr
-                            >
+                                        : ''}
+                                </td>
+                            </tr>
                         {/if}
                         <tr><td class="meta-label">{$t('match.games')}</td><td class="meta-value">{detailMatch.game_count || detailGames.length || '—'}</td></tr>
                         <tr><td class="meta-label">{$t('match.date')}</td><td class="meta-value">{formatDate(detailMatch.match_date)}</td></tr>
@@ -1152,16 +1160,16 @@
                         {#if detailMatch.engine_version}
                             <tr><td class="meta-label">{$t('match.writtenBy')}</td><td class="meta-value">{detailMatch.engine_version}</td></tr>
                         {/if}
-                        <tr
-                            ><td class="meta-label">{$t('match.sourceFile')}</td><td class="meta-value source-file"
-                                >{detailMatch.file_path || '—'}
+                        <tr>
+                            <td class="meta-label">{$t('match.sourceFile')}</td><td class="meta-value source-file">
+                                {detailMatch.file_path || '—'}
                                 {#if detailMatch.file_path}
-                                    <button class="icon-btn" data-testid="match-repair" onclick={() => repairFromSource(detailMatch)} title={$t('match.repairTooltip')} aria-label={$t('match.repair')}
-                                        >⟲</button
-                                    >
-                                {/if}</td
-                            ></tr
-                        >
+                                    <button class="icon-btn" data-testid="match-repair" onclick={() => repairFromSource(detailMatch)} title={$t('match.repairTooltip')} aria-label={$t('match.repair')}>
+                                        ⟲
+                                    </button>
+                                {/if}
+                            </td>
+                        </tr>
                         <tr><td class="meta-label">{$t('match.importDate')}</td><td class="meta-value">{formatDate(detailMatch.import_date)}</td></tr>
                         <tr><td class="meta-label">{$t('match.matchId')}</td><td class="meta-value id-value">{detailMatch.id}</td></tr>
                     </tbody>

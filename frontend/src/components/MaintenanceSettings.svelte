@@ -245,8 +245,10 @@
                             disabled={actionDisabled(line)}
                             title={readOnly ? $t('maintenance.readOnly') : undefined}
                             onclick={() => act(line)}
-                            data-testid={`maintenance-run-${line.kind}`}>{$t(actionKey(line))}</button
+                            data-testid={`maintenance-run-${line.kind}`}
                         >
+                            {$t(actionKey(line))}
+                        </button>
                     {/if}
                 </td>
             {/snippet}

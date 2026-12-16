@@ -855,9 +855,9 @@
                         aria-label={$t('tournament.filterAria')}
                     />
                     {#if $tournamentIDsFilterStore}
-                        <button type="button" class="ids-chip" data-testid="tournament-ids-filter" onclick={() => tournamentIDsFilterStore.set(null)} title={$t('tournament.idsFilterClear')}
-                            >{$t('tournament.idsFilter', { n: $tournamentIDsFilterStore.length })} ×</button
-                        >
+                        <button type="button" class="ids-chip" data-testid="tournament-ids-filter" onclick={() => tournamentIDsFilterStore.set(null)} title={$t('tournament.idsFilterClear')}>
+                            {$t('tournament.idsFilter', { n: $tournamentIDsFilterStore.length })} ×
+                        </button>
                     {/if}
                     {#snippet actions()}
                         <NewButton label={$t('tournament.newButton')} onclick={() => (creating = true)} />
@@ -911,12 +911,14 @@
                     {#snippet cells(tournament, /** @type {number} */ index)}
                         {#if tournamentEdit.isEditing(tournament.id)}
                             <td class="index-cell narrow-col no-select">{index + 1}</td>
-                            <td class="narrow-col"
-                                ><input class="edit-input" type="date" bind:value={tournamentEdit.draft.date} onkeydown={tournamentEdit.onKeyDown} />{#if !draftDate() && tournament.effectiveDate}<span
+                            <td class="narrow-col">
+                                <input class="edit-input" type="date" bind:value={tournamentEdit.draft.date} onkeydown={tournamentEdit.onKeyDown} />{#if !draftDate() && tournament.effectiveDate}<span
                                         class="derived-date"
-                                        data-testid="derived-date">{tournament.effectiveDate}</span
-                                    >{/if}</td
-                            >
+                                        data-testid="derived-date"
+                                    >
+                                        {tournament.effectiveDate}
+                                    </span>{/if}
+                            </td>
                             <td><input class="edit-input" type="text" bind:value={tournamentEdit.draft.name} onkeydown={tournamentEdit.onKeyDown} use:autofocus /></td>
                             <td class="narrow-col"></td>
                             <td><input class="edit-input" type="text" bind:value={tournamentEdit.draft.location} placeholder={$t('tournament.location')} onkeydown={tournamentEdit.onKeyDown} /></td>
@@ -936,9 +938,9 @@
                             <td class="narrow-col no-select count-cell">{tournament.matchCount || 0}</td>
                             <td class="no-select">{tournament.location || ''}</td>
                             <td class="no-select" data-testid="tournament-origin">{tournament.origin || ''}</td>
-                            <td class="narrow-col no-select stat-col" title={tournament.pr > 0 && tournament.ref_player ? $t('tournament.prReferencePlayer', { player: tournament.ref_player }) : ''}
-                                >{tournament.pr > 0 ? tournament.pr.toFixed(2) : statsFilling ? '…' : '—'}</td
-                            >
+                            <td class="narrow-col no-select stat-col" title={tournament.pr > 0 && tournament.ref_player ? $t('tournament.prReferencePlayer', { player: tournament.ref_player }) : ''}>
+                                {tournament.pr > 0 ? tournament.pr.toFixed(2) : statsFilling ? '…' : '—'}
+                            </td>
                             <td class="narrow-col no-select stat-col">{tournament.mwc_loss > 0 ? (tournament.mwc_loss * 100).toFixed(2) + '%' : statsFilling ? '…' : '—'}</td>
                             <td class="narrow-col no-select stat-col" title={mwc7Tooltip(tournament.mwc7, $t)}>{fmtMwc7(tournament.mwc7)}</td>
                             <td class="actions-col no-select">
@@ -949,16 +951,20 @@
                                             e.stopPropagation();
                                             ((e) => startEdit(tournament, e))(e);
                                         }}
-                                        title={$t('common.edit')}>✎</button
+                                        title={$t('common.edit')}
                                     >
+                                        ✎
+                                    </button>
                                     <button
                                         class="icon-btn delete"
                                         onclick={(e) => {
                                             e.stopPropagation();
                                             ((e) => deleteTournamentEntry(tournament, e))(e);
                                         }}
-                                        title={$t('common.delete')}>×</button
+                                        title={$t('common.delete')}
                                     >
+                                        ×
+                                    </button>
                                 </span>
                             </td>
                         {/if}
@@ -1054,8 +1060,10 @@
                             leaveTournament();
                             startEdit(t, e);
                         }}
-                        title={$t('common.edit')}>✎</button
+                        title={$t('common.edit')}
                     >
+                        ✎
+                    </button>
                     {#if selectedDirection}
                         <span class="direction-badge" title={$t('direction.title')}>
                             {$t('direction.directed')} &middot;
@@ -1094,8 +1102,10 @@
                                 e.stopPropagation();
                                 openStatsFor({ tournamentIDs: [selectedTournament.id] });
                             }}
-                            title={$t('stats.openTournamentStats')}>{$t('stats.openStatsButton')}</button
+                            title={$t('stats.openTournamentStats')}
                         >
+                            {$t('stats.openStatsButton')}
+                        </button>
                         {#if selectedDirection}
                             <button
                                 class="direction-btn"
@@ -1103,8 +1113,10 @@
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     toggleDirection(selectedTournament);
-                                }}>{$openDirectionIdStore === selectedTournament.id ? $t('direction.close') : $t('direction.open')}</button
+                                }}
                             >
+                                {$openDirectionIdStore === selectedTournament.id ? $t('direction.close') : $t('direction.open')}
+                            </button>
                         {:else}
                             <button
                                 class="direction-btn"
@@ -1113,8 +1125,10 @@
                                     e.stopPropagation();
                                     startDirecting(selectedTournament);
                                 }}
-                                title={$t('direction.named.suisse_tableauHint')}>{$t('direction.direct')}</button
+                                title={$t('direction.named.suisse_tableauHint')}
                             >
+                                {$t('direction.direct')}
+                            </button>
                         {/if}
                         {#if multi.size > 1}
                             <button class="direction-btn" data-testid="tournament-selection-chip" onclick={() => (multi = new Set())}>{$t('matchSheet.selection', { n: multi.size })} ×</button>
@@ -1126,8 +1140,10 @@
                             onclick={(e) => {
                                 e.stopPropagation();
                                 printMatchIds = tournamentMatches.map((m) => m.id);
-                            }}>{$t('tournament.print')}</button
+                            }}
                         >
+                            {$t('tournament.print')}
+                        </button>
                         <button
                             class="review-btn"
                             class:active={reviewOpen}
@@ -1137,8 +1153,10 @@
                                 e.stopPropagation();
                                 reviewOpen = !reviewOpen;
                             }}
-                            title={$t('tournamentReview.toggleHint')}>{$t('tournamentReview.toggle')}</button
+                            title={$t('tournamentReview.toggleHint')}
                         >
+                            {$t('tournamentReview.toggle')}
+                        </button>
                     {/snippet}
                 </PanelHeader>
                 {#if reviewOpen}
@@ -1211,8 +1229,10 @@
                                         matchOrder.moveUp(index);
                                     }}
                                     disabled={index === 0}
-                                    title={$t('tournament.moveUp')}>▲</button
+                                    title={$t('tournament.moveUp')}
                                 >
+                                    ▲
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
@@ -1220,24 +1240,30 @@
                                         matchOrder.moveDown(index);
                                     }}
                                     disabled={index === tournamentMatches.length - 1}
-                                    title={$t('tournament.moveDown')}>▼</button
+                                    title={$t('tournament.moveDown')}
                                 >
+                                    ▼
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         (() => swapMatchPlayersInTournament(match))();
                                     }}
-                                    title={$t('tournament.swap')}>⇄</button
+                                    title={$t('tournament.swap')}
                                 >
+                                    ⇄
+                                </button>
                                 <button
                                     class="icon-btn delete"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         (() => removeMatch(match.id))();
                                     }}
-                                    title={$t('tournament.remove')}>×</button
+                                    title={$t('tournament.remove')}
                                 >
+                                    ×
+                                </button>
                             </span>
                         </td>
                     {/snippet}

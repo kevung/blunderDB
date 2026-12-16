@@ -685,9 +685,9 @@
     <div class="sheet-toolbar">
         <div class="sheet-filters" role="group">
             {#if s.summary?.partial}
-                <span class="sheet-partial" data-testid="document-sheet-partial" title={$t('documentImport.partialTitle')}
-                    >⏸ {$t('documentImport.partial', { pages: s.summary.partial.pages, of: s.summary.partial.of })}</span
-                >
+                <span class="sheet-partial" data-testid="document-sheet-partial" title={$t('documentImport.partialTitle')}>
+                    ⏸ {$t('documentImport.partial', { pages: s.summary.partial.pages, of: s.summary.partial.of })}
+                </span>
             {/if}
             {#each GROUPS as g (g)}
                 <button
@@ -697,8 +697,11 @@
                     aria-pressed={activeGroup === g}
                     data-testid="document-sheet-filter-{g}"
                     disabled={counts[g] === 0 && activeGroup !== g}
-                    onclick={() => setSheetFilters([...SHEET_GROUPS[g]])}>{$t(`documentImport.group.${g}`)} {counts[g]}</button
+                    onclick={() => setSheetFilters([...SHEET_GROUPS[g]])}
                 >
+                    {$t(`documentImport.group.${g}`)}
+                    {counts[g]}
+                </button>
             {/each}
             <button
                 type="button"
@@ -706,8 +709,11 @@
                 class:active={s.filters.length === 0}
                 aria-pressed={s.filters.length === 0}
                 data-testid="document-sheet-filter-all"
-                onclick={() => setSheetFilters([])}>{$t('documentImport.group.all')} {s.sheet.length}</button
+                onclick={() => setSheetFilters([])}
             >
+                {$t('documentImport.group.all')}
+                {s.sheet.length}
+            </button>
             {#if causes.length > 0}
                 <span class="sheet-sep" aria-hidden="true"></span>
                 <span class="sheet-muted">{$t('documentImport.doubtOn')}</span>
@@ -719,22 +725,26 @@
                         aria-pressed={s.causes.includes(c)}
                         disabled={n === 0 && !s.causes.includes(c)}
                         data-testid="document-sheet-cause-{c}"
-                        onclick={() => toggleSheetCause(c)}>{fieldLabel(c)} {n}</button
+                        onclick={() => toggleSheetCause(c)}
                     >
+                        {fieldLabel(c)}
+                        {n}
+                    </button>
                 {/each}
             {/if}
             {@render toolbarEnd?.()}
         </div>
         <div class="sheet-nav">
-            <button type="button" class="sheet-filter" aria-pressed={allSelected} data-testid="document-sheet-select-all" disabled={!!grid || view !== 'one' || shown.length < 2} onclick={toggleAll}
-                >{$t('documentImport.sheet.selectAll')} <kbd>Ctrl+A</kbd></button
-            >
+            <button type="button" class="sheet-filter" aria-pressed={allSelected} data-testid="document-sheet-select-all" disabled={!!grid || view !== 'one' || shown.length < 2} onclick={toggleAll}>
+                {$t('documentImport.sheet.selectAll')} <kbd>Ctrl+A</kbd>
+            </button>
             <span class="sheet-views" role="group" aria-label={$t('documentImport.view.label')}>
-                <button type="button" aria-pressed={view === 'one' && !grid} data-testid="document-sheet-view-one" onclick={() => ((view = 'one'), closeGrid())}>{$t('documentImport.view.one')}</button
-                >
-                <button type="button" aria-pressed={!!grid} data-testid="document-sheet-grid-open" disabled={shown.length === 0} onclick={() => ((view = 'one'), openGrid())}
-                    >{$t('documentImport.view.grid')} <kbd>G</kbd></button
-                >
+                <button type="button" aria-pressed={view === 'one' && !grid} data-testid="document-sheet-view-one" onclick={() => ((view = 'one'), closeGrid())}>
+                    {$t('documentImport.view.one')}
+                </button>
+                <button type="button" aria-pressed={!!grid} data-testid="document-sheet-grid-open" disabled={shown.length === 0} onclick={() => ((view = 'one'), openGrid())}>
+                    {$t('documentImport.view.grid')} <kbd>G</kbd>
+                </button>
                 <button type="button" aria-pressed={view === 'field'} data-testid="document-sheet-view-field" onclick={() => openBand(bandField)}>{$t('documentImport.view.field')}</button>
             </span>
             {#if view === 'one'}
@@ -754,8 +764,10 @@
                     data-testid="document-sheet-sample-open"
                     title={$t('documentImport.sheet.sample', { k: sampleSize(family.length), n: family.length })}
                     disabled={busy || family.length === 0}
-                    onclick={openSample}>{$t('documentImport.sheet.sampleShort')} <kbd>S</kbd></button
+                    onclick={openSample}
                 >
+                    {$t('documentImport.sheet.sampleShort')} <kbd>S</kbd>
+                </button>
             {/if}
         </div>
     </div>
@@ -771,16 +783,18 @@
         >
             {#each pages as g (g.page)}
                 <div class="sheet-page">
-                    <span class="sheet-page-no" class:sheet-page-empty={g.entries.length === 0} data-testid="document-sheet-page-{g.page}"
-                        >p. {g.page}{#if g.to > g.page}–{g.to}{/if}{#if g.entries.length === 0 || g.entries.some((e) => e.rect)}<button
+                    <span class="sheet-page-no" class:sheet-page-empty={g.entries.length === 0} data-testid="document-sheet-page-{g.page}">
+                        p. {g.page}{#if g.to > g.page}–{g.to}{/if}{#if g.entries.length === 0 || g.entries.some((e) => e.rect)}<button
                                 type="button"
                                 class="sheet-page-add"
                                 data-testid="document-sheet-add-{g.page}"
                                 title={$t('documentImport.add.start')}
                                 aria-label={$t('documentImport.add.start')}
-                                onclick={() => startAdding(g.page)}>+</button
-                            >{/if}</span
-                    >
+                                onclick={() => startAdding(g.page)}
+                            >
+                                +
+                            </button>{/if}
+                    </span>
                     <div class="sheet-cells">
                         {#each g.entries as e (e.rank)}
                             <DocumentSheetCell entry={e} current={e.rank === s.rank} selected={selected.has(e.rank)} stateLabel={filterLabel(sheetCategory(e))} onclick={(ev) => clickCell(e, ev)} />
@@ -795,21 +809,21 @@
                     {#if massRanks.length > (grid ? 0 : 1)}
                         <strong data-testid="document-sheet-selection">{$t('documentImport.sheet.selected', { n: massRanks.length })}</strong>
                         <DocumentContextFields patch={massPatch} unchanged testid="document-sheet-mass-fields" disabled={busy} onchange={(p) => (massPatch = p)} />
-                        <button type="button" class="primary" data-testid="document-sheet-mass-verify" disabled={busy} onclick={applySelection}
-                            >{massEmpty ? $t('documentImport.sheet.verify') : $t('documentImport.sheet.applyValidate')} <kbd>V</kbd></button
-                        >
+                        <button type="button" class="primary" data-testid="document-sheet-mass-verify" disabled={busy} onclick={applySelection}>
+                            {massEmpty ? $t('documentImport.sheet.verify') : $t('documentImport.sheet.applyValidate')} <kbd>V</kbd>
+                        </button>
                         <button type="button" data-testid="document-sheet-mass-unverify" disabled={busy} onclick={() => judgeSelection('')}>{$t('documentImport.sheet.withdraw')} <kbd>U</kbd></button>
-                        <button type="button" data-testid="document-sheet-mass-reject" disabled={busy} onclick={() => judgeSelection('rejected')}
-                            >{$t('documentImport.sheet.reject')} <kbd>R</kbd></button
-                        >
+                        <button type="button" data-testid="document-sheet-mass-reject" disabled={busy} onclick={() => judgeSelection('rejected')}>
+                            {$t('documentImport.sheet.reject')} <kbd>R</kbd>
+                        </button>
                     {/if}
                     {#if s.replay}
                         {@render replayBar()}
                     {/if}
                     {#if s.undo}
-                        <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}
-                            >{$t('documentImport.sheet.undo', { n: s.undo.count ?? (s.undo.changes?.length || s.undo.verdicts.length) })} <kbd>Ctrl+Z</kbd></button
-                        >
+                        <button type="button" data-testid="document-sheet-undo" disabled={busy} onclick={() => undoSheet()}>
+                            {$t('documentImport.sheet.undo', { n: s.undo.count ?? (s.undo.changes?.length || s.undo.verdicts.length) })} <kbd>Ctrl+Z</kbd>
+                        </button>
                     {/if}
                 </div>
             {/if}
@@ -824,8 +838,11 @@
                                     class:active={bandField === f}
                                     aria-pressed={bandField === f}
                                     data-testid="document-sheet-band-{f}"
-                                    onclick={() => openBand(f)}>{fieldLabel(f)} {bandCounts[f]}</button
+                                    onclick={() => openBand(f)}
                                 >
+                                    {fieldLabel(f)}
+                                    {bandCounts[f]}
+                                </button>
                             {/each}
                         </div>
                         <div class="sheet-band-rows" data-testid="document-sheet-band-rows">
@@ -833,9 +850,9 @@
                                 <div class="sheet-band-row" class:done={e.verified} data-testid="document-sheet-band-row-{e.rank}">
                                     <button type="button" class="sheet-link" onclick={() => ((view = 'one'), showSheetEntry(e.rank))}>{e.reference}</button>
                                     <span class="sheet-muted">p. {e.page}</span>
-                                    <span class="sheet-crop" title={$t('documentImport.band.crop')}
-                                        >{#if crops[e.rank]}<img src={crops[e.rank]} alt={e.reference} />{/if}</span
-                                    >
+                                    <span class="sheet-crop" title={$t('documentImport.band.crop')}>
+                                        {#if crops[e.rank]}<img src={crops[e.rank]} alt={e.reference} />{/if}
+                                    </span>
                                     <span class="sheet-band-fields">
                                         <DocumentContextFields
                                             patch={patchOf(e)}
@@ -871,8 +888,10 @@
                             class="primary"
                             data-testid="document-sheet-range-apply"
                             disabled={busy || rangeCount === 0 || (!rangePatch.dice && !rangePatch.cube && !rangePatch.turn && !rangePatch.score)}
-                            onclick={applyRange}>{$t('documentImport.range.apply', { n: rangeCount })}</button
+                            onclick={applyRange}
                         >
+                            {$t('documentImport.range.apply', { n: rangeCount })}
+                        </button>
                         {#if s.replay}
                             <hr />
                             <strong>{$t('documentImport.range.replay')}</strong>
@@ -886,9 +905,9 @@
                         <strong data-testid="document-sheet-sample">{$t('documentImport.sheet.sampleOf', { k: grid.ranks.length, n: grid.sample.length })}</strong>
                     {/if}
                     <span data-testid="document-sheet-marked">{$t('documentImport.sheet.marked', { n: grid.marked.length })} <kbd>Space</kbd></span>
-                    <button type="button" class="primary" data-testid="document-sheet-grid-validate" disabled={busy} onclick={validateGrid}
-                        >{$t('documentImport.sheet.validateRest')} <kbd>↵</kbd></button
-                    >
+                    <button type="button" class="primary" data-testid="document-sheet-grid-validate" disabled={busy} onclick={validateGrid}>
+                        {$t('documentImport.sheet.validateRest')} <kbd>↵</kbd>
+                    </button>
                     <button type="button" data-testid="document-sheet-grid-close" onclick={closeGrid}>{$t('common.close')} <kbd>Esc</kbd></button>
                 </div>
                 <div class="sheet-grid" class:sample={!!grid.sample} style="grid-template-columns: repeat({cols}, minmax(0, 1fr))" data-testid="document-sheet-grid" use:fitRows>
@@ -918,10 +937,10 @@
                             <span><kbd>↵</kbd> {$t('documentImport.sheet.keys.page', { page: keys.typed || entry.page })}</span>
                         {:else}
                             <span><kbd>1</kbd>…<kbd>6</kbd> {$t('documentImport.sheet.keys.dice')}</span>
-                            <span
-                                ><kbd>↵</kbd>
-                                {caption?.dice ? $t('documentImport.sheet.keys.acceptCaption', { dice: `${caption.dice[0]}-${caption.dice[1]}` }) : $t('documentImport.sheet.keys.accept')}</span
-                            >
+                            <span>
+                                <kbd>↵</kbd>
+                                {caption?.dice ? $t('documentImport.sheet.keys.acceptCaption', { dice: `${caption.dice[0]}-${caption.dice[1]}` }) : $t('documentImport.sheet.keys.accept')}
+                            </span>
                             {#if lastFix}
                                 <span data-testid="document-sheet-typing-redo"><kbd>.</kbd> {$t('documentImport.sheet.keys.redo', { fix: fixLabel(lastFix) })}</span>
                             {/if}
@@ -929,10 +948,10 @@
                         {/if}
                         <span class="sheet-grow"></span>
                         {#if queue.entries.length > 0}
-                            <span class="sheet-muted" data-testid="document-sheet-queue"
-                                >{$t('documentImport.sheet.keys.queue')}
-                                {queue.groups.map(([c, n]) => `${fieldLabel(c)} ${n}`).join(' → ')}{queueAt >= 0 ? ` · ${queueAt + 1} / ${queue.entries.length}` : ''}</span
-                            >
+                            <span class="sheet-muted" data-testid="document-sheet-queue">
+                                {$t('documentImport.sheet.keys.queue')}
+                                {queue.groups.map(([c, n]) => `${fieldLabel(c)} ${n}`).join(' → ')}{queueAt >= 0 ? ` · ${queueAt + 1} / ${queue.entries.length}` : ''}
+                            </span>
                         {/if}
                     </div>
                 {/if}
@@ -964,9 +983,9 @@
                         <span class="sheet-state"><span class="dot {sheetCategory(entry)}" aria-hidden="true"></span>{filterLabel(sheetCategory(entry))}</span>
                         {#if replayedFrom(entry)}
                             {@const from = replayedFrom(entry)}
-                            <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}
-                                >↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}</button
-                            >
+                            <button type="button" class="sheet-replayed" data-testid="document-sheet-replayed" title={replayedValues(entry)} onclick={() => showSheetEntry(from)}>
+                                ↻ {$t('documentImport.sheet.replayed', { page: pageOf.get(from) ?? '?' })}
+                            </button>
                         {/if}
                         <DocumentContextFields
                             patch={draftPatch}
@@ -977,9 +996,9 @@
                             onchange={fieldsEdited}
                         />
                         {#if totals}
-                            <span class="sheet-totals" class:ok={totals[0] === 15 && totals[1] === 15} data-testid="document-sheet-totals"
-                                >{$t('documentImport.sheet.checkers', { a: totals[0], b: totals[1] })}{totals[0] === 15 && totals[1] === 15 ? ' ✓' : ''}</span
-                            >
+                            <span class="sheet-totals" class:ok={totals[0] === 15 && totals[1] === 15} data-testid="document-sheet-totals">
+                                {$t('documentImport.sheet.checkers', { a: totals[0], b: totals[1] })}{totals[0] === 15 && totals[1] === 15 ? ' ✓' : ''}
+                            </span>
                         {/if}
                         {#each doubtsOf(entry).filter((f) => !['dice', 'cube', 'turn', 'score'].includes(f)) as f (f)}
                             <mark class="sheet-field" title={entry.reasons?.[f] ?? ''} data-testid="document-sheet-field-{f}">{fieldLabel(f)}</mark>
@@ -989,12 +1008,12 @@
                         <button type="button" class="primary" data-testid="document-sheet-verify" disabled={busy} onclick={validate}>
                             {entry.verified && !dirty ? $t('documentImport.sheet.unverify') : $t('documentImport.sheet.validate')} <kbd>V</kbd>
                         </button>
-                        <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}
-                            >{entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd></button
-                        >
-                        <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}
-                            >{$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd></button
-                        >
+                        <button type="button" data-testid="document-sheet-reject" disabled={busy} onclick={toggleReject}>
+                            {entry.rejected ? $t('documentImport.sheet.unreject') : $t('documentImport.sheet.reject')} <kbd>R</kbd>
+                        </button>
+                        <button type="button" data-testid="document-sheet-to-treat" disabled={!shown.some(toTreat)} onclick={() => moveToTreat()}>
+                            {$t('documentImport.sheet.nextToVerify')} <kbd>N</kbd>
+                        </button>
                         <span class="sheet-grow"></span>
                         <label title={$t('documentImport.sheet.advanceAfter')}>
                             <input type="checkbox" data-testid="document-sheet-advance" checked={s.advance} onchange={(e) => setSheetAdvance(e.currentTarget.checked)} />
@@ -1009,14 +1028,14 @@
 
 {#snippet replayBar()}
     {#if s.replay}
-        <button type="button" data-testid="document-sheet-replay" disabled={busy || s.replay.changes.length === 0} onclick={() => replayFamily()}
-            >{$t('documentImport.sheet.replay', { rule: replayRules, n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd></button
-        >
+        <button type="button" data-testid="document-sheet-replay" disabled={busy || s.replay.changes.length === 0} onclick={() => replayFamily()}>
+            {$t('documentImport.sheet.replay', { rule: replayRules, n: s.replay.changes.length, family: s.replay.family })} <kbd>F</kbd>
+        </button>
         {#if s.replay.unread > 0}<span data-testid="document-sheet-replay-unread">{$t('documentImport.sheet.replayUnread', { n: s.replay.unread })}</span>{/if}
         {#if s.replay.judged > 0}<span data-testid="document-sheet-replay-judged">{$t('documentImport.sheet.replayJudged', { n: s.replay.judged })}</span>{/if}
-        <button type="button" class="sheet-link" data-testid="document-sheet-replay-source" onclick={() => s.replay && showSheetEntry(s.replay.rank)}
-            >{$t('documentImport.sheet.replayFrom', { page: pageOf.get(s.replay.rank) ?? '?' })}</button
-        >
+        <button type="button" class="sheet-link" data-testid="document-sheet-replay-source" onclick={() => s.replay && showSheetEntry(s.replay.rank)}>
+            {$t('documentImport.sheet.replayFrom', { page: pageOf.get(s.replay.rank) ?? '?' })}
+        </button>
         {#each replayPages as p (p.page)}
             <button type="button" class="sheet-link" data-testid="document-sheet-replay-page-{p.page}" onclick={() => showSheetEntry(p.rank)}>p. {p.page}</button>
         {/each}

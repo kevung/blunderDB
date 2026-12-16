@@ -222,9 +222,9 @@
 </script>
 
 {#snippet addButton()}
-    <button class="add-btn" data-testid="add-view" onclick={() => addView()} title={$t('viewTabs.newView')}
-        >+{#if tabCount <= 1}<span class="add-label">{$t('viewTabs.newView')}</span>{/if}</button
-    >
+    <button class="add-btn" data-testid="add-view" onclick={() => addView()} title={$t('viewTabs.newView')}>
+        +{#if tabCount <= 1}<span class="add-label">{$t('viewTabs.newView')}</span>{/if}
+    </button>
 {/snippet}
 
 <!-- A single view of a single library collapses the bar to the bare "+"; it expands with a second
@@ -243,8 +243,10 @@
                     title={$t('viewTabs.scrollLeft')}
                     aria-label={$t('viewTabs.scrollLeft')}
                     onpointerdown={() => startScroll(-1)}
-                    onclick={(e) => arrowClick(e, -1)}>&#x2039;</button
+                    onclick={(e) => arrowClick(e, -1)}
                 >
+                    &#x2039;
+                </button>
             {/if}
             <div class="tab-clip">
                 {#if canScrollLeft}<span class="fade fade-left" data-testid="tabs-fade-left" aria-hidden="true"></span>{/if}
@@ -290,14 +292,14 @@
                                     title={$t($lockedGroupsStore.has(group.id) ? 'transfer.unlockGroup' : 'transfer.lockGroup')}
                                     aria-label={$t($lockedGroupsStore.has(group.id) ? 'transfer.unlockGroup' : 'transfer.lockGroup')}
                                 >
-                                    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"
-                                        ><rect x="3" y="7" width="10" height="7" rx="1" fill="currentColor" /><path
+                                    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+                                        <rect x="3" y="7" width="10" height="7" rx="1" fill="currentColor" /><path
                                             d={$lockedGroupsStore.has(group.id) ? 'M5 7V5a3 3 0 0 1 6 0v2' : 'M5 7V5a3 3 0 0 1 6 0'}
                                             fill="none"
                                             stroke="currentColor"
                                             stroke-width="1.6"
-                                        /></svg
-                                    >
+                                        />
+                                    </svg>
                                 </button>
                                 <button class="close-btn" onclick={(e) => handleCloseGroup(e, group.id)} title={$t('libraryGroups.close')}>&times;</button>
                             </div>
@@ -347,8 +349,10 @@
                     title={$t('viewTabs.scrollRight')}
                     aria-label={$t('viewTabs.scrollRight')}
                     onpointerdown={() => startScroll(1)}
-                    onclick={(e) => arrowClick(e, 1)}>&#x203A;</button
+                    onclick={(e) => arrowClick(e, 1)}
                 >
+                    &#x203A;
+                </button>
             {/if}
         </div>
     {/if}
@@ -365,8 +369,10 @@
                     aria-expanded={allViewsOpen}
                     title={$t('viewTabs.allViews')}
                     aria-label={$t('viewTabs.allViews')}
-                    onclick={() => (allViewsOpen = !allViewsOpen)}>&#x2228;</button
+                    onclick={() => (allViewsOpen = !allViewsOpen)}
                 >
+                    &#x2228;
+                </button>
                 {#if allViewsOpen}
                     <div class="basket-menu all-views-menu" role="menu" data-testid="all-views-menu">
                         {#each $tabGroupsStore as group (group.id)}
@@ -382,17 +388,19 @@
                                     data-testid="all-views-item"
                                     data-group-id={group.id}
                                     data-view-id={view.id}
-                                    onclick={() => pickView(group.id, view.id, group.active)}><span class="all-views-mark">{current ? '\u2713' : ''}</span>{view.name}</button
+                                    onclick={() => pickView(group.id, view.id, group.active)}
                                 >
+                                    <span class="all-views-mark">{current ? '\u2713' : ''}</span>{view.name}
+                                </button>
                             {/each}
                         {/each}
                     </div>
                 {/if}
             </div>
         {/if}
-        <button class="group-btn" data-testid="open-library-group" onclick={openInNewGroup} title={$t('libraryGroups.openInNewGroup')} aria-label={$t('libraryGroups.openInNewGroup')}
-            >&#x29C9;{#if !grouped}<span class="add-label">{$t('libraryGroups.openLabel')}</span>{/if}</button
-        >
+        <button class="group-btn" data-testid="open-library-group" onclick={openInNewGroup} title={$t('libraryGroups.openInNewGroup')} aria-label={$t('libraryGroups.openInNewGroup')}>
+            &#x29C9;{#if !grouped}<span class="add-label">{$t('libraryGroups.openLabel')}</span>{/if}
+        </button>
         <button
             class="group-btn"
             class:on={$splitStore.on}
@@ -400,8 +408,10 @@
             onclick={() => toggleSplit()}
             title={$t('split.toggle')}
             aria-label={$t('split.toggle')}
-            aria-pressed={$splitStore.on}>&#x25EB;</button
+            aria-pressed={$splitStore.on}
         >
+            &#x25EB;
+        </button>
     </div>
 </div>
 

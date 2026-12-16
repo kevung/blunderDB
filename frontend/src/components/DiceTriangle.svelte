@@ -36,8 +36,10 @@
                         class:double={low === high}
                         title={$t('transcription.rollTitle', { a: high, b: low })}
                         aria-label={$t('transcription.rollTitle', { a: high, b: low })}
-                        onclick={() => onPick(high, low)}>{high}{low}</button
+                        onclick={() => onPick(high, low)}
                     >
+                        {high}{low}
+                    </button>
                 {:else}
                     <span class="gap" aria-hidden="true"></span>
                 {/if}
