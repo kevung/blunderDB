@@ -312,8 +312,10 @@
                                     data-testid="training-reveal"
                                     title={question.kind === 'scores' ? $t('training.scoresInstruction') : undefined}
                                     bind:this={revealButton}
-                                    onclick={() => revealQuestion()}>{entered ? $t('training.validate') : $t('training.reveal')}</button
+                                    onclick={() => revealQuestion()}
                                 >
+                                    {entered ? $t('training.validate') : $t('training.reveal')}
+                                </button>
                             {/if}
                         {:else if another}
                             <button type="button" class="launch" data-testid="training-next" bind:this={nextButton} onclick={() => nextTrainingQuestion()}>{$t('training.next')}</button>
@@ -430,9 +432,9 @@
                                             {#if session.revealed}
                                                 <!-- Verdict du moteur à quatre issues, « trop bon » compris. -->
                                                 <p class="truth" data-testid="training-truth-{i}">
-                                                    <span class="mark" aria-hidden="true">{session.faults[i] ? '×' : ''}</span><span class:fault={session.faults[i]}
-                                                        >{$t(`cube.verdicts.${question.cubeVerdict}`)}</span
-                                                    >
+                                                    <span class="mark" aria-hidden="true">{session.faults[i] ? '×' : ''}</span><span class:fault={session.faults[i]}>
+                                                        {$t(`cube.verdicts.${question.cubeVerdict}`)}
+                                                    </span>
                                                 </p>
                                             {/if}
                                         </td>
@@ -459,9 +461,9 @@
                                         </td>
                                         <td class="truth" data-testid="training-truth-{i}">
                                             {#if session.revealed}
-                                                <span class="mark" aria-hidden="true">{session.faults[i] ? '×' : ''}</span><span class:fault={session.faults[i]}
-                                                    >{number.value.toFixed(number.precision ?? 0)}</span
-                                                >
+                                                <span class="mark" aria-hidden="true">{session.faults[i] ? '×' : ''}</span><span class:fault={session.faults[i]}>
+                                                    {number.value.toFixed(number.precision ?? 0)}
+                                                </span>
                                             {/if}
                                         </td>
                                     {/if}

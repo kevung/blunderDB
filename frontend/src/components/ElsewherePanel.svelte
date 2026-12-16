@@ -185,24 +185,28 @@
                     <div class="object-line" style="--group-color: var(--group-color-{groupColorIndex(g.group)})" data-testid="elsewhere-object-group">
                         <span class="dot" aria-hidden="true"></span>
                         <span class="name" title={g.path}>{name}</span>
-                        <span class="status {g.id ? 'present' : 'absent'}" data-testid="elsewhere-object-status"
-                            >{$t(g.id ? STATUS_KEYS.present : STATUS_KEYS.absent)}{g.id ? ' · ' + $t(COUNT_KEYS[object.kind], { n: g.count }) : ''}</span
-                        >
+                        <span class="status {g.id ? 'present' : 'absent'}" data-testid="elsewhere-object-status">
+                            {$t(g.id ? STATUS_KEYS.present : STATUS_KEYS.absent)}{g.id ? ' · ' + $t(COUNT_KEYS[object.kind], { n: g.count }) : ''}
+                        </span>
                         <button
                             type="button"
                             class="link"
                             data-testid="elsewhere-object-copy-to"
                             disabled={$lockedGroupsStore.has(g.group)}
                             title={$lockedGroupsStore.has(g.group) ? $t('transfer.locked') : ''}
-                            onclick={() => copyObjectTo(g.group)}>{$t('elsewhere.copyTo', { base: name })}</button
+                            onclick={() => copyObjectTo(g.group)}
                         >
+                            {$t('elsewhere.copyTo', { base: name })}
+                        </button>
                         <button
                             type="button"
                             class="link"
                             data-testid="elsewhere-object-fetch-from"
                             disabled={!g.id || $lockedGroupsStore.has($activeGroupId)}
-                            onclick={() => fetchObjectFrom(g.group, g.id)}>{$t('elsewhere.fetchFrom', { base: name })}</button
+                            onclick={() => fetchObjectFrom(g.group, g.id)}
                         >
+                            {$t('elsewhere.fetchFrom', { base: name })}
+                        </button>
                     </div>
                 {/each}
             </section>
@@ -232,8 +236,10 @@
                         disabled={!$positionStore?.id || locked}
                         title={locked ? $t('transfer.locked') : !$positionStore?.id ? $t('transfer.basketDraft') : $t('elsewhere.copyTo', { base: name })}
                         aria-label={$t('elsewhere.copyTo', { base: name })}
-                        onclick={() => copyTo(g.group)}>→</button
+                        onclick={() => copyTo(g.group)}
                     >
+                        →
+                    </button>
                     <button
                         type="button"
                         class="arrow"
@@ -241,8 +247,10 @@
                         disabled={!g.positionId || $lockedGroupsStore.has($activeGroupId)}
                         title={$lockedGroupsStore.has($activeGroupId) ? $t('transfer.locked') : $t('elsewhere.fetchFrom', { base: name })}
                         aria-label={$t('elsewhere.fetchFrom', { base: name })}
-                        onclick={() => fetchFrom(g.group, g.positionId)}>←</button
+                        onclick={() => fetchFrom(g.group, g.positionId)}
                     >
+                        ←
+                    </button>
                     {#if g.positionId}
                         <button type="button" class="link" onclick={() => openElsewhere(g.group, g.positionId)} data-testid="elsewhere-open">{$t('elsewhere.open')}</button>
                     {/if}
@@ -261,9 +269,9 @@
                                 {#if summary.engine}<span class="muted">· {summary.engine}</span>{/if}
                             {/if}
                             {#if g.otherMet}
-                                <span class="badge" data-testid="elsewhere-other-met" title={$t('elsewhere.otherMetTitle')}
-                                    >{$t('elsewhere.otherMet', { name: g.metName || $t('elsewhere.builtinMet') })}</span
-                                >
+                                <span class="badge" data-testid="elsewhere-other-met" title={$t('elsewhere.otherMetTitle')}>
+                                    {$t('elsewhere.otherMet', { name: g.metName || $t('elsewhere.builtinMet') })}
+                                </span>
                             {/if}
                         </div>
                     </details>
@@ -274,10 +282,10 @@
                                 <div class="comment">
                                     <div class="who">
                                         {#if c.signer?.fingerprint}
-                                            <span class:unverified={!c.signer.verified}
-                                                >{c.signer.verified ? '✓' : '⚠'}
-                                                {$t('comment.signedBy', { name: c.signer.name || c.signer.fingerprint })}{c.signer.verified ? '' : ' — ' + $t('comment.signerUnverified')}</span
-                                            >
+                                            <span class:unverified={!c.signer.verified}>
+                                                {c.signer.verified ? '✓' : '⚠'}
+                                                {$t('comment.signedBy', { name: c.signer.name || c.signer.fingerprint })}{c.signer.verified ? '' : ' — ' + $t('comment.signerUnverified')}
+                                            </span>
                                         {:else if c.signer}
                                             <span class="unverified">⚠ {$t('comment.signatureUnreadable')}</span>
                                         {:else if c.author}
@@ -325,8 +333,9 @@
                                         data-testid="elsewhere-pin"
                                         aria-pressed={isPinned(g.group, n.position.id)}
                                         onclick={() => togglePin({ group: g.group, path: g.path, positionId: n.position.id, position: n.position, distance: n.distance })}
-                                        >{isPinned(g.group, n.position.id) ? $t('elsewhere.unpin') : $t('elsewhere.pin')}</button
                                     >
+                                        {isPinned(g.group, n.position.id) ? $t('elsewhere.unpin') : $t('elsewhere.pin')}
+                                    </button>
                                 </li>
                             {/each}
                         </ul>

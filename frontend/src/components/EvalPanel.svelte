@@ -888,8 +888,10 @@
                                 reveal('decision');
                                 panelEl?.focus({ preventScroll: true });
                             }}
-                            title={$t('epc.clickToReveal')}>{HIDDEN}</button
+                            title={$t('epc.clickToReveal')}
                         >
+                            {HIDDEN}
+                        </button>
                     {:else}
                         <div class="moves-scroll">
                             <CandidateMovesTable

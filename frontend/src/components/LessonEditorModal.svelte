@@ -278,8 +278,10 @@
                                         onclick={() => {
                                             step.positionId = 0;
                                             step.dirty = true;
-                                        }}>{$t('lessonEditor.detachPosition')}</button
+                                        }}
                                     >
+                                        {$t('lessonEditor.detachPosition')}
+                                    </button>
                                 {/if}
                             </div>
                             <div class="row">

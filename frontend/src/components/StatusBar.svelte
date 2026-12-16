@@ -344,8 +344,10 @@
                 class="watch-import-action"
                 data-testid="transfer-undo"
                 title={$t('transfer.undoTitle', { name: last.name, n: $transferHistoryStore.length })}
-                onclick={() => undoPaneCopy()}>{$t('transfer.undoCount', { n: $transferHistoryStore.length })}</button
+                onclick={() => undoPaneCopy()}
             >
+                {$t('transfer.undoCount', { n: $transferHistoryStore.length })}
+            </button>
             <button type="button" class="watch-import-action" onclick={() => (dismissedCopies = $transferHistoryStore.length)}>{$t('common.close')}</button>
         </span>
     {/if}
@@ -367,8 +369,10 @@
                     fileImportModeStore.set('completed');
                     showFileImportModalStore.set(true);
                     watchImportNoticeStore.set(null);
-                }}>{$t('status.watchImportReport')}</button
+                }}
             >
+                {$t('status.watchImportReport')}
+            </button>
             <button type="button" class="watch-import-action" onclick={() => watchImportNoticeStore.set(null)}>{$t('common.close')}</button>
         </span>
     {/if}
@@ -410,10 +414,10 @@
     {/if}
     {#if $matchContextStore.isMatchMode && $matchContextStore.movePositions.length > 0}
         <span class="position-info">{$t('statusBar.move')} {checkerCountUpTo[$matchContextStore.currentIndex] ?? 0}/{checkerMoves.length}</span>
-        <span class="position-info"
-            >{$t('statusBar.game')}
-            {$matchContextStore.movePositions[$matchContextStore.currentIndex]?.game_number || 1}/{lastGameNumber}</span
-        >
+        <span class="position-info">
+            {$t('statusBar.game')}
+            {$matchContextStore.movePositions[$matchContextStore.currentIndex]?.game_number || 1}/{lastGameNumber}
+        </span>
     {:else}
         <!-- The position on the board, carried from its counter onto another library group. -->
         <span
@@ -422,8 +426,9 @@
             data-position-id={$boardPositionStore?.id ?? undefined}
             title={$t('transfer.dragPosition')}
             use:libraryDrag={() => ($boardPositionStore?.id ? { group: $activeGroupId, kind: 'position', id: $boardPositionStore.id, label: `#${$boardPositionStore.id}` } : null)}
-            >{$positionsStore.length > 0 ? $currentPositionIndexStore + 1 : 0} / {$positionsStore.length}</span
         >
+            {$positionsStore.length > 0 ? $currentPositionIndexStore + 1 : 0} / {$positionsStore.length}
+        </span>
     {/if}
     <!-- Compteur de bibliothèque : chaque nombre ouvre ce qu'il compte. -->
     {#if $libraryCountsStore}
@@ -442,8 +447,10 @@
                                 class="count-link"
                                 data-testid="count-blunders-list"
                                 onclick={() => showLibrary('blunders-list')}
-                                title={$t('statusBar.countBlundersListOnlyTitle', { n: $listBlunderCountStore, mp: $libraryCountsStore.blunderThresholdMP })}>{$listBlunderCountStore}</button
+                                title={$t('statusBar.countBlundersListOnlyTitle', { n: $listBlunderCountStore, mp: $libraryCountsStore.blunderThresholdMP })}
                             >
+                                {$listBlunderCountStore}
+                            </button>
                         {:else if part === '\uE000t'}
                             <button
                                 type="button"
@@ -451,8 +458,9 @@
                                 data-testid="count-blunders-total"
                                 onclick={() => showLibrary('blunders')}
                                 title={$t('statusBar.countBlundersTotalTitle', { total: $libraryCountsStore.blunders, mp: $libraryCountsStore.blunderThresholdMP })}
-                                >{formatCount($libraryCountsStore.blunders)}</button
                             >
+                                {formatCount($libraryCountsStore.blunders)}
+                            </button>
                         {:else}{part}{/if}
                     {/each}
                 </span>

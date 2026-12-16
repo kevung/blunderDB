@@ -9,9 +9,9 @@
 </script>
 
 {#if name}
-    <button type="button" class="player-stats-link {className}" data-testid="player-stats-link" title={$t('stats.openPlayerStats', { name })} onclick={() => openStatsFor({ playerName: name })}
-        >{name}</button
-    >
+    <button type="button" class="player-stats-link {className}" data-testid="player-stats-link" title={$t('stats.openPlayerStats', { name })} onclick={() => openStatsFor({ playerName: name })}>
+        {name}
+    </button>
 {/if}
 
 <style>

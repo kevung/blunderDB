@@ -395,21 +395,21 @@
         <FormGrid>
             {#if chooseScope}
                 <FormRow label={$t('export.scope')}>
-                    <label class="check"
-                        ><input type="radio" id="export-scope-list" name="export-scope" checked={!exportOptions.wholeLibrary} onchange={() => setScope(false)} />{$t('export.scopeList')}</label
-                    >
-                    <label class="check"
-                        ><input type="radio" id="export-scope-library" name="export-scope" checked={!!exportOptions.wholeLibrary} onchange={() => setScope(true)} />{$t('export.scopeLibrary')}</label
-                    >
+                    <label class="check">
+                        <input type="radio" id="export-scope-list" name="export-scope" checked={!exportOptions.wholeLibrary} onchange={() => setScope(false)} />{$t('export.scopeList')}
+                    </label>
+                    <label class="check">
+                        <input type="radio" id="export-scope-library" name="export-scope" checked={!!exportOptions.wholeLibrary} onchange={() => setScope(true)} />{$t('export.scopeLibrary')}
+                    </label>
                 </FormRow>
             {/if}
             {#if exportOptions.wholeLibrary}
                 <!-- What entered the library since the last export to this folder, for another
                      machine that watches it (ADR-0096). -->
                 <FormRow label={$t('export.rowSync')} for="export-incremental">
-                    <label class="check" title={$t('export.incrementalHint')}
-                        ><input type="checkbox" id="export-incremental" bind:checked={exportOptions.incremental} />{$t('export.incremental')}</label
-                    >
+                    <label class="check" title={$t('export.incrementalHint')}>
+                        <input type="checkbox" id="export-incremental" bind:checked={exportOptions.incremental} />{$t('export.incremental')}
+                    </label>
                     {#if exportOptions.incremental}
                         <button type="button" id="export-sync-folder" class:invalid={missingSyncFolder} onclick={chooseSyncFolder}>{$t('export.chooseSyncFolder')}</button>
                         {#if exportOptions.syncFolder}<span class="count" data-testid="export-sync-folder">{exportOptions.syncFolder}</span>{/if}
@@ -418,13 +418,13 @@
             {/if}
             <FormRow label={$t('export.rowPositions')} for="export-analysis">
                 <label class="check"><input type="checkbox" id="export-analysis" bind:checked={exportOptions.includeAnalysis} />{$t('export.analysis')}</label>
-                <label class="check"
-                    ><input type="checkbox" id="export-played-moves" bind:checked={exportOptions.includePlayedMoves} disabled={!exportOptions.includeAnalysis} />{$t('export.playedMoves')}</label
-                >
-                <label class="check"
-                    ><input type="checkbox" id="export-comments" bind:checked={exportOptions.includeComments} />{$t('export.comments')}{#if plan}
-                        {@render familyCount('comments', plan.comments, 'export-comments-count')}{/if}</label
-                >
+                <label class="check">
+                    <input type="checkbox" id="export-played-moves" bind:checked={exportOptions.includePlayedMoves} disabled={!exportOptions.includeAnalysis} />{$t('export.playedMoves')}
+                </label>
+                <label class="check">
+                    <input type="checkbox" id="export-comments" bind:checked={exportOptions.includeComments} />{$t('export.comments')}{#if plan}
+                        {@render familyCount('comments', plan.comments, 'export-comments-count')}{/if}
+                </label>
             </FormRow>
             <FormRow label={$t('export.rowMatches')} for="export-matches">
                 <input type="checkbox" id="export-matches" bind:checked={exportOptions.includeMatches} disabled={matches.length === 0} />
@@ -437,14 +437,14 @@
                 {:else}
                     <span class="count" data-testid="export-matches-count">{shown(plan?.matches, matches.length)}</span>
                 {/if}
-                <label class="check"
-                    ><input type="checkbox" id="export-transcriptions" bind:checked={exportOptions.includeTranscriptions} disabled={!carriesMatches} />{$t('export.transcriptions')}{#if plan}
-                        {@render familyCount('transcriptions', plan.transcriptions, 'export-transcriptions-count')}{/if}</label
-                >
-                <label class="check"
-                    ><input type="checkbox" id="export-aliases" bind:checked={exportOptions.includeAliases} disabled={!carriesMatches} />{$t('export.aliases')}{#if plan}
-                        <span class="count" data-testid="export-aliases-count">{plan.aliases}</span>{/if}</label
-                >
+                <label class="check">
+                    <input type="checkbox" id="export-transcriptions" bind:checked={exportOptions.includeTranscriptions} disabled={!carriesMatches} />{$t('export.transcriptions')}{#if plan}
+                        {@render familyCount('transcriptions', plan.transcriptions, 'export-transcriptions-count')}{/if}
+                </label>
+                <label class="check">
+                    <input type="checkbox" id="export-aliases" bind:checked={exportOptions.includeAliases} disabled={!carriesMatches} />{$t('export.aliases')}{#if plan}
+                        <span class="count" data-testid="export-aliases-count">{plan.aliases}</span>{/if}
+                </label>
             </FormRow>
             <FormRow label={$t('export.rowTournaments')} for="export-tournaments">
                 <!-- A tournament always leaves with its matches, so this box does not depend on the matches one. -->
@@ -458,11 +458,11 @@
                 <input type="checkbox" id="export-collections" bind:checked={exportOptions.includeCollections} disabled={collections.length === 0} />
                 {@render familyCount('collections', shown(plan?.collections, collections.length), 'export-collections-count')}
                 {#if !exportOptions.wholeLibrary}
-                    <label class="check"
-                        ><input type="checkbox" id="export-collection-positions" bind:checked={exportOptions.includeCollectionPositions} disabled={!exportOptions.includeCollections} />{$t(
+                    <label class="check">
+                        <input type="checkbox" id="export-collection-positions" bind:checked={exportOptions.includeCollectionPositions} disabled={!exportOptions.includeCollections} />{$t(
                             'export.collectionPositions'
-                        )}</label
-                    >
+                        )}
+                    </label>
                 {/if}
             </FormRow>
             <FormRow label={$t('export.rowLessons')} for="export-lessons">
@@ -472,9 +472,9 @@
             <FormRow label={$t('export.rowDecks')} for="export-decks">
                 <input type="checkbox" id="export-decks" bind:checked={exportOptions.includeAnkiDecks} disabled={decks.length === 0} />
                 {@render familyCount('ankiDecks', shown(plan?.ankiDecks, decks.length), 'export-decks-count')}
-                <label class="check"
-                    ><input type="checkbox" id="export-anki-history" bind:checked={exportOptions.includeAnkiHistory} disabled={!exportOptions.includeAnkiDecks} />{$t('export.ankiHistory')}</label
-                >
+                <label class="check">
+                    <input type="checkbox" id="export-anki-history" bind:checked={exportOptions.includeAnkiHistory} disabled={!exportOptions.includeAnkiDecks} />{$t('export.ankiHistory')}
+                </label>
             </FormRow>
             <FormRow label={$t('export.rowFilters')} for="export-filter-library">
                 <!-- The producer's saved searches: working preferences, off for a list. -->

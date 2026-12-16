@@ -161,10 +161,10 @@
 
 <div class="card" data-testid="direction-result-card" role="dialog" aria-label={$t('direction.result.title')} tabindex="-1" onkeydown={onKey}>
     <header>
-        <span class="where"
-            >{cell.noTable ? $t('direction.table.noTable') : $t('direction.proposals.table', { n: cell.table })} &middot;
-            {$t('direction.proposals.points', { n: cell.length })}</span
-        >
+        <span class="where">
+            {cell.noTable ? $t('direction.table.noTable') : $t('direction.proposals.table', { n: cell.table })} &middot;
+            {$t('direction.proposals.points', { n: cell.length })}
+        </span>
         <span class="grow"></span>
         <button type="button" class="more-btn" data-testid="direction-result-more" onclick={() => (more = !more)} title={$t('direction.result.more')}>⋯</button>
         <button type="button" class="close" onclick={onClose} title={$t('common.close')}>×</button>
@@ -194,12 +194,12 @@
         <div class="more">
             <div class="row">
                 <span class="row-label">{$t('direction.result.forfeit')}</span>
-                <button type="button" data-testid="direction-result-forfeit-a" disabled={busy || sending} onclick={() => forfeit(cell.b, cell.aName ?? cell.a, cell.bName ?? cell.b)}
-                    >{$t('direction.result.forfeitWins', { loser: cell.aName ?? cell.a, winner: cell.bName ?? cell.b })}</button
-                >
-                <button type="button" data-testid="direction-result-forfeit-b" disabled={busy || sending} onclick={() => forfeit(cell.a, cell.bName ?? cell.b, cell.aName ?? cell.a)}
-                    >{$t('direction.result.forfeitWins', { loser: cell.bName ?? cell.b, winner: cell.aName ?? cell.a })}</button
-                >
+                <button type="button" data-testid="direction-result-forfeit-a" disabled={busy || sending} onclick={() => forfeit(cell.b, cell.aName ?? cell.a, cell.bName ?? cell.b)}>
+                    {$t('direction.result.forfeitWins', { loser: cell.aName ?? cell.a, winner: cell.bName ?? cell.b })}
+                </button>
+                <button type="button" data-testid="direction-result-forfeit-b" disabled={busy || sending} onclick={() => forfeit(cell.a, cell.bName ?? cell.b, cell.aName ?? cell.a)}>
+                    {$t('direction.result.forfeitWins', { loser: cell.bName ?? cell.b, winner: cell.aName ?? cell.a })}
+                </button>
             </div>
             <label class="row">
                 <span class="row-label">{$t('direction.result.note')}</span>

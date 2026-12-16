@@ -302,12 +302,13 @@
             <span class="prompt" data-testid="duel-hint" title={hintTitle}>{hint}</span>
             {#snippet actions()}
                 <span class="gestures">
-                    <button type="button" onclick={() => togglePile()} title={$t($onPileStore ? 'duel.menu.pileOff' : 'duel.menu.pileOn')} data-testid="duel-pile"
-                        ><span aria-hidden="true">{$onPileStore ? '★' : '☆'}</span> {$t('duel.pile')}</button
-                    >
-                    <button type="button" bind:this={resignButton} onclick={openResignMenu} aria-haspopup="menu" title={$t('duel.resignTitle')} data-testid="duel-resign"
-                        >{$t('duel.resignMenu')} ▾</button
-                    >
+                    <button type="button" onclick={() => togglePile()} title={$t($onPileStore ? 'duel.menu.pileOff' : 'duel.menu.pileOn')} data-testid="duel-pile">
+                        <span aria-hidden="true">{$onPileStore ? '★' : '☆'}</span>
+                        {$t('duel.pile')}
+                    </button>
+                    <button type="button" bind:this={resignButton} onclick={openResignMenu} aria-haspopup="menu" title={$t('duel.resignTitle')} data-testid="duel-resign">
+                        {$t('duel.resignMenu')} ▾
+                    </button>
                     <button type="button" onclick={suspendDuel} title={$t('duel.pause')} data-testid="duel-pause"><span aria-hidden="true">⏸</span> {$t('duel.pauseShort')}</button>
                     {#if series}
                         <button type="button" class="quiet" onclick={confirmStopSeries} title={$t('duel.series.stopTitle')} data-testid="duel-series-stop">{$t('duel.series.stop')}</button>
@@ -375,9 +376,9 @@
                 <div class="interlude" data-testid="duel-series-interlude">
                     <strong class:lost={lastGame.winner !== series.human}>{resultTitle(lastGame)}</strong>
                     <span class="spacer"></span>
-                    <button type="button" class="launch" onclick={nextSeriesGame} title={$t('duel.series.nextTitle')} data-testid="duel-series-next"
-                        >{$t('duel.series.next')} <span aria-hidden="true">▶</span>{#if series.countdown > 0}<span class="countdown"> {series.countdown}</span>{/if}</button
-                    >
+                    <button type="button" class="launch" onclick={nextSeriesGame} title={$t('duel.series.nextTitle')} data-testid="duel-series-next">
+                        {$t('duel.series.next')} <span aria-hidden="true">▶</span>{#if series.countdown > 0}<span class="countdown"> {series.countdown}</span>{/if}
+                    </button>
                     <button type="button" onclick={reviewSeriesGame} aria-pressed={!!series.reviewing} data-testid="duel-series-review">{$t('duel.series.review')}</button>
                 </div>
             {/if}
@@ -393,9 +394,9 @@
                                 <td class="num">{g.number}</td>
                                 <td>{winnerName(g)}</td>
                                 <td>{g.winner < 0 ? '—' : `${kindLabel(g.result)}, ${g.points}`}</td>
-                                <td title={g.errors === null ? $t(g.unanalysed ? 'duel.series.unanalysedTitle' : g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}
-                                    >{g.errors !== null ? $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) }) : g.unanalysed ? '—' : '…'}</td
-                                >
+                                <td title={g.errors === null ? $t(g.unanalysed ? 'duel.series.unanalysedTitle' : g.matchId ? 'duel.series.pendingTitle' : 'duel.series.unrecordedTitle') : undefined}>
+                                    {g.errors !== null ? $t('duel.series.errors', { n: g.errors + (g.blunders ?? 0) }) : g.unanalysed ? '—' : '…'}
+                                </td>
                                 <td class="worst">{g.worst ? `${g.worst.notation} (${formatLoss(g.worst.loss)})` : ''}</td>
                             </tr>
                         {/each}
@@ -448,8 +449,8 @@
                         </div>
                         <div class="row" title={$t('duel.score')}>
                             {#each [0, 1] as p (p)}
-                                <label class="field"
-                                    >{$t(p === 0 ? 'duel.awayPlayer1' : 'duel.awayPlayer2')}
+                                <label class="field">
+                                    {$t(p === 0 ? 'duel.awayPlayer1' : 'duel.awayPlayer2')}
                                     <select bind:value={form.away[p]} onchange={scoreEdited} disabled={form.money} data-testid="duel-away-{p + 1}">
                                         {#each awayOptions as a (a)}<option value={a}>{awayLabel(a)}</option>{/each}
                                     </select>
@@ -458,8 +459,8 @@
                         </div>
                         <label class="field"><input type="checkbox" bind:checked={form.singleGame} data-testid="duel-single-game" /> {$t('duel.singleGame')}</label>
                         <div class="row" title={canRepeat(form) ? $t('duel.series.repeatTitle') : $t('duel.series.repeatMoneyTitle')}>
-                            <label class="field"
-                                >{$t('duel.series.repeat')}
+                            <label class="field">
+                                {$t('duel.series.repeat')}
                                 <select value={repeatValue} onchange={repeatChosen} disabled={!canRepeat(form)} data-testid="duel-repeat">
                                     {#each REPEAT_CHOICES as n (n)}<option value={String(n)}>{repeatLabel(n)}</option>{/each}
                                     <option value={CUSTOM_REPEAT}>{$t('duel.series.custom')}</option>
@@ -518,12 +519,12 @@
                             <option value={CUSTOM_CADENCE} title={$t('duel.cadenceCustomTitle')}>{$t('duel.cadenceCustom')}</option>
                         </select>
                         {#if form.cadence && !form.money}
-                            <label class="field"
-                                >{$t('duel.minutesPerPoint')}
+                            <label class="field">
+                                {$t('duel.minutesPerPoint')}
                                 <input type="number" min="0.1" max="60" step="0.1" bind:value={form.minutesPerPoint} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-minutes" />
                             </label>
-                            <label class="field"
-                                >{$t('duel.delaySeconds')}
+                            <label class="field">
+                                {$t('duel.delaySeconds')}
                                 <input type="number" min="0" max="600" step="1" bind:value={form.delay} oninput={() => (form = editCadence(form, cadences))} data-testid="duel-delay" />
                             </label>
                             <select bind:value={form.timeOut} aria-label={$t('duel.timeOut')} title={$t('duel.timeOut')}>

@@ -80,10 +80,10 @@
             {@const pct = percent(job)}
             <li class="row" data-testid="job-row" data-job-id={job.id} data-state={job.state}>
                 <span class="ident">
-                    <span class="kind"
-                        >{kindLabel(job)}{#if job.state === 'running' && job.yielded}
-                            <span class="yielded" data-testid="job-yielded">{$t('calculs.yielded')}</span>{/if}</span
-                    >
+                    <span class="kind">
+                        {kindLabel(job)}{#if job.state === 'running' && job.yielded}
+                            <span class="yielded" data-testid="job-yielded">{$t('calculs.yielded')}</span>{/if}
+                    </span>
                     <span class="object" title={objectLabel(job)}>{objectLabel(job)}</span>
                     {#if job.library > 0}
                         <span class="library" style="--group-color: var(--group-color-{groupColorIndex(job.library)})" title={libraryName(job.library)} data-testid="job-library">
@@ -115,8 +115,10 @@
                                         fileImportMinimizedStore.set(false);
                                         showFileImportModalStore.set(true);
                                         onClose?.();
-                                    }}>{$t('calculs.show')}</button
+                                    }}
                                 >
+                                    {$t('calculs.show')}
+                                </button>
                             {/if}
                             {#if job.cancelable}
                                 <button type="button" data-testid="job-cancel" onclick={() => cancelJob(job.id)}>{$t('calculs.cancel')}</button>

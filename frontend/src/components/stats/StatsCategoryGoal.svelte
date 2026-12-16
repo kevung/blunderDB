@@ -65,10 +65,10 @@
     <section class="goal" data-testid="cat-goal">
         <h3 class="section-title">{$t('stats.catGoal')}</h3>
         <div class="inputs">
-            <label
-                >{$t('stats.catTarget')}
-                <input type="number" step="0.1" min="0" value={shownTarget ?? ''} oninput={(e) => (target = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} /></label
-            >
+            <label>
+                {$t('stats.catTarget')}
+                <input type="number" step="0.1" min="0" value={shownTarget ?? ''} oninput={(e) => (target = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
+            </label>
             <label>{$t('stats.catWeeks')} <input type="number" min="1" bind:value={weeks} /></label>
             <button type="button" class="save" onclick={save}>{$t('stats.catSave')}</button>
             {#if saveError}<span class="error">{saveError}</span>{/if}

@@ -64,10 +64,10 @@
             <span class="muted">{$t('stats.catPlans')}</span>
             <button type="button" class="chip" class:on={$categoriesPlanStore === ''} onclick={() => pickPlan('')}>{$t('stats.catPlanAll')}</button>
             {#each res.Plans as p (p.GameType)}
-                <button type="button" class="chip" class:on={$categoriesPlanStore === p.GameType} data-testid="cat-plan-{p.GameType}" onclick={() => pickPlan(p.GameType)}
-                    >{$t(`stats.gameType_${p.GameType}`)} <span class="muted">{p.Errors}</span>
-                    <CategoryPrecisionBadge precision={p.Precision} min={res.MinPrecision} /></button
-                >
+                <button type="button" class="chip" class:on={$categoriesPlanStore === p.GameType} data-testid="cat-plan-{p.GameType}" onclick={() => pickPlan(p.GameType)}>
+                    {$t(`stats.gameType_${p.GameType}`)} <span class="muted">{p.Errors}</span>
+                    <CategoryPrecisionBadge precision={p.Precision} min={res.MinPrecision} />
+                </button>
             {/each}
         </div>
     {/if}
@@ -110,13 +110,13 @@
                         <td class="r"><CountLink label={g.Decisions} testid="cat-decisions" onclick={() => openCategoryPositions(g.Key, false)} /></td>
                         <td class="r num">{fmt(g.PR)} <span class="muted">({$t('stats.catBase', { pr: fmt(g.BasePR) })})</span></td>
                         <td class="barcell">
-                            <span class="cbar"
-                                ><span class="f" style:width={pctOf(g.Contribution)}></span><span
+                            <span class="cbar">
+                                <span class="f" style:width={pctOf(g.Contribution)}></span><span
                                     class="ci"
                                     style:left={pctOf(Math.max(0, g.Contribution - g.CI))}
                                     style:width={pctOf(Math.min(g.Contribution, g.CI) + g.CI)}
-                                ></span></span
-                            >
+                                ></span>
+                            </span>
                             <span class="num">{fmt(g.Contribution)} ± {fmt(g.CI)}</span>
                         </td>
                         <td class="r num" class:pos={g.Excess > 0} class:neg={g.Excess < 0}>{signed(g.Excess)}</td>

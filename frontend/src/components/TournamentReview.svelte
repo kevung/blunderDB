@@ -160,10 +160,9 @@
             <h5>{$t(part.title)}</h5>
             <table class="review-table">
                 <thead>
-                    <tr
-                        ><th></th><th>{$t('tournamentReview.decisions')}</th><th>{$t('tournamentReview.tournament')}</th><th>{$t('tournamentReview.usual')}</th><th>{$t('tournamentReview.versus')}</th
-                        ></tr
-                    >
+                    <tr>
+                        <th></th><th>{$t('tournamentReview.decisions')}</th><th>{$t('tournamentReview.tournament')}</th><th>{$t('tournamentReview.usual')}</th><th>{$t('tournamentReview.versus')}</th>
+                    </tr>
                 </thead>
                 <tbody>
                     {#each part.cells as c (c.key)}

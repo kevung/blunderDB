@@ -566,14 +566,14 @@
                     aria-label={$t('match.filterAria')}
                 />
                 {#if $matchListStore.ids}
-                    <button type="button" class="toolbar-btn match-ids-chip" data-testid="match-ids-filter" onclick={() => matchListStore.setIDs(null)} title={$t('match.idsFilterClear')}
-                        >{$t('match.idsFilter', { n: $matchListStore.ids.length })} ×</button
-                    >
+                    <button type="button" class="toolbar-btn match-ids-chip" data-testid="match-ids-filter" onclick={() => matchListStore.setIDs(null)} title={$t('match.idsFilterClear')}>
+                        {$t('match.idsFilter', { n: $matchListStore.ids.length })} ×
+                    </button>
                 {/if}
                 {#if multi.size > 1}
-                    <button type="button" class="toolbar-btn match-ids-chip" data-testid="match-selection-chip" onclick={() => (multi = new Set())}
-                        >{$t('matchSheet.selection', { n: multi.size })} ×</button
-                    >
+                    <button type="button" class="toolbar-btn match-ids-chip" data-testid="match-selection-chip" onclick={() => (multi = new Set())}>
+                        {$t('matchSheet.selection', { n: multi.size })} ×
+                    </button>
                 {/if}
                 {#if matches.length > 0 && matches.length < matchTotal}<span class="match-count">{$t('match.countOfTotal', { shown: matches.length, total: matchTotal })}</span>{/if}
                 <button class="toolbar-btn" onclick={() => (showManagePlayersModal = true)} title={$t('match.mergePlayersTitle')} disabled={matches.length === 0}>⇢ {$t('match.mergePlayers')}</button>
@@ -584,8 +584,9 @@
                         class="match-result"
                         class:unfinished={!match.winner}
                         title={match.winner ? $t('match.resultWonBy', { player: match.winner === 1 ? match.player1_name : match.player2_name }) : $t('match.resultUnfinished')}
-                        ><span class:winner={match.winner === 1}>{match.final_score[0]}</span>–<span class:winner={match.winner === -1}>{match.final_score[1]}</span></span
                     >
+                        <span class:winner={match.winner === 1}>{match.final_score[0]}</span>–<span class:winner={match.winner === -1}>{match.final_score[1]}</span>
+                    </span>
                 {:else}—{/if}
             {/snippet}
             <PanelTable
@@ -668,16 +669,20 @@
                                         e.stopPropagation();
                                         matchEdit.save();
                                     }}
-                                    title={$t('common.save')}>✓</button
+                                    title={$t('common.save')}
                                 >
+                                    ✓
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         matchEdit.cancel();
                                     }}
-                                    title={$t('common.cancel')}>✕</button
+                                    title={$t('common.cancel')}
                                 >
+                                    ✕
+                                </button>
                             </span>
                         </td>
                     {:else}
@@ -714,9 +719,9 @@
                         </td>
                         <td class="narrow-col align-right no-select stat-col">{match.pr > 0 ? match.pr.toFixed(2) : '—'}{match.pr2 > 0 ? ' / ' + match.pr2.toFixed(2) : ''}</td>
                         <td class="narrow-col align-right no-select stat-col">{match.mwc_loss > 0 ? (match.mwc_loss * 100).toFixed(2) + '%' : '—'}</td>
-                        <td class="narrow-col align-right no-select stat-col" title={mwc7Tooltip(match.mwc7, $t)}
-                            >{fmtMwc7(match.mwc7)}{match.mwc7_p2?.available ? ' / ' + fmtMwc7(match.mwc7_p2) : ''}</td
-                        >
+                        <td class="narrow-col align-right no-select stat-col" title={mwc7Tooltip(match.mwc7, $t)}>
+                            {fmtMwc7(match.mwc7)}{match.mwc7_p2?.available ? ' / ' + fmtMwc7(match.mwc7_p2) : ''}
+                        </td>
                         <td class="actions-col no-select">
                             <span class="item-actions">
                                 <button
@@ -725,8 +730,10 @@
                                         e.stopPropagation();
                                         exportMatchMat(match);
                                     }}
-                                    title={$t('match.exportMat')}>⬇</button
+                                    title={$t('match.exportMat')}
                                 >
+                                    ⬇
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
@@ -734,16 +741,20 @@
                                         editMatchTranscription(match.id);
                                     }}
                                     title={$t('match.editTranscriptionTooltip')}
-                                    aria-label={$t('match.editTranscription')}>⌨</button
+                                    aria-label={$t('match.editTranscription')}
                                 >
+                                    ⌨
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         ((e) => swapMatchPlayers(match, e))(e);
                                     }}
-                                    title={$t('match.swapPlayers')}>⇄</button
+                                    title={$t('match.swapPlayers')}
                                 >
+                                    ⇄
+                                </button>
                                 <!-- Enrichir : le même réimport qu'ailleurs, rendu trouvable. -->
                                 <button
                                     class="icon-btn"
@@ -751,24 +762,30 @@
                                         e.stopPropagation();
                                         enrichMatchFromFile();
                                     }}
-                                    title={$t('match.enrichFromFile')}>⊕</button
+                                    title={$t('match.enrichFromFile')}
                                 >
+                                    ⊕
+                                </button>
                                 <button
                                     class="icon-btn"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         ((e) => startEditMatch(match, e))(e);
                                     }}
-                                    title={$t('common.edit')}>✎</button
+                                    title={$t('common.edit')}
                                 >
+                                    ✎
+                                </button>
                                 <button
                                     class="icon-btn delete"
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         ((e) => deleteMatchEntry(match, e))(e);
                                     }}
-                                    title={$t('common.delete')}>×</button
+                                    title={$t('common.delete')}
                                 >
+                                    ×
+                                </button>
                             </span>
                         </td>
                     {/if}

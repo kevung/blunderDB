@@ -27,8 +27,8 @@
             {#if overTime && !origin.lost_on_time}<span> · {$t('match.originOverTime', { name: overTime })}</span>{/if}
             {#if origin.bot_level}<span data-testid="origin-bot">
                     · {$t('match.originBot', { level: origin.bot_level })}{#if origin.bot_engine}
-                        ({origin.bot_engine}){/if}</span
-                >{/if}
+                        ({origin.bot_engine}){/if}
+                </span>{/if}
         </summary>
         <dl>
             <dt>{$t('match.originStart')}</dt>

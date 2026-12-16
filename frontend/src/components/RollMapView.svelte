@@ -308,9 +308,9 @@
                     <tr>
                         <th aria-sort={ariaSort('roll')}><button type="button" onclick={(e) => sortBy('roll', e.shiftKey)}>{$t('maps.rolls.roll')}<sup class="rank">{rankOf('roll')}</sup></button></th>
                         <th aria-sort={ariaSort('move')}><button type="button" onclick={(e) => sortBy('move', e.shiftKey)}>{$t('maps.rolls.move')}<sup class="rank">{rankOf('move')}</sup></button></th>
-                        <th class="num" aria-sort={ariaSort('equity')}
-                            ><button type="button" onclick={(e) => sortBy('equity', e.shiftKey)}>{$t('maps.rolls.equity')}<sup class="rank">{rankOf('equity')}</sup></button></th
-                        >
+                        <th class="num" aria-sort={ariaSort('equity')}>
+                            <button type="button" onclick={(e) => sortBy('equity', e.shiftKey)}>{$t('maps.rolls.equity')}<sup class="rank">{rankOf('equity')}</sup></button>
+                        </th>
                         <th aria-sort={ariaSort('gap')}><button type="button" onclick={(e) => sortBy('gap', e.shiftKey)}>{$t('maps.rolls.gap')}<sup class="rank">{rankOf('gap')}</sup></button></th>
                         <th>{cubeAccess ? $t('maps.rolls.market') : ''}</th>
                     </tr>
@@ -336,8 +336,10 @@
                                         title={$t('maps.rolls.otherPlays')}
                                         aria-label={$t('maps.rolls.otherPlays')}
                                         onclick={toggleOthers}
-                                        ondblclick={(e) => e.stopPropagation()}>{open ? '▾' : '▸'}</button
+                                        ondblclick={(e) => e.stopPropagation()}
                                     >
+                                        {open ? '▾' : '▸'}
+                                    </button>
                                 {/if}
                                 {row.dance ? $t('maps.rolls.dance') : row.move}
                             </td>
@@ -346,9 +348,9 @@
                                 <span class="bar" aria-hidden="true"><i class:neg={dev < 0} style={`width:${Math.abs(level(row.equity)) * 50}%`}></i></span>
                                 <span class="figure">{signed(dev)}</span>
                             </td>
-                            <td class="mark"
-                                >{#if row.marketLost}<span title={$t('maps.rolls.marketTip')}>{$t('maps.verdict.short.double_pass')}</span>{/if}</td
-                            >
+                            <td class="mark">
+                                {#if row.marketLost}<span title={$t('maps.rolls.marketTip')}>{$t('maps.verdict.short.double_pass')}</span>{/if}
+                            </td>
                         </tr>
                         {#if open}
                             {#each others ?? [] as play (play.move)}

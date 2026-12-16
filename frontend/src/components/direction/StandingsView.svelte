@@ -102,9 +102,9 @@
                                 </td>
                                 <td class="name">
                                     {#if onHistory}
-                                        <button type="button" class="link" data-testid="direction-standings-history" title={$t('direction.standings.historyHint')} onclick={() => onHistory(r.name)}
-                                            >{r.name}</button
-                                        >
+                                        <button type="button" class="link" data-testid="direction-standings-history" title={$t('direction.standings.historyHint')} onclick={() => onHistory(r.name)}>
+                                            {r.name}
+                                        </button>
                                     {:else}
                                         {r.name}
                                     {/if}

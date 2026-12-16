@@ -541,8 +541,9 @@
                                     if (editable) e.preventDefault();
                                 }}
                                 ondblclick={() => startScore(group.game)}
-                                >{group.game.initial_score[0]}–{group.game.initial_score[1]}{#if differs}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}</span
                             >
+                                {group.game.initial_score[0]}–{group.game.initial_score[1]}{#if differs}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}
+                            </span>
                         {/if}
                         {#if group.game.crawford}
                             <span class="tag">{$t('transcript.crawford')}</span>
@@ -551,8 +552,8 @@
                             <label class="tag post-crawford">
                                 <input type="checkbox" checked={!!header.post_crawford} onchange={(e) => onPostCrawford?.(e.currentTarget.checked)} onkeydown={(e) => e.stopPropagation()} />{$t(
                                     'transcript.postCrawford'
-                                )}</label
-                            >
+                                )}
+                            </label>
                         {/if}
                     </summary>
                     {#if open}
@@ -607,8 +608,9 @@
                   .filter(Boolean)
                   .join('\n')
             : undefined}
-        >{spent}{#if cube}<span class="cube-time">{spent ? ' · ' : ''}{cube}</span>{/if}</td
     >
+        {spent}{#if cube}<span class="cube-time">{spent ? ' · ' : ''}{cube}</span>{/if}
+    </td>
 {/snippet}
 
 <!--

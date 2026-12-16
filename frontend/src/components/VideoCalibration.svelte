@@ -279,9 +279,9 @@
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else if capture}
             <span class="calib-step" data-testid="calibration-step">{capture.length + 1}/4 · {CORNER_LABELS[capture.length]}</span>
-            <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}
-                >↶</button
-            >
+            <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}>
+                ↶
+            </button>
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else}
             {#if viewLost && active}
@@ -299,8 +299,10 @@
                         aria-pressed={ghosts}
                         title={$t('video.calibGhosts')}
                         onmousedown={(e) => e.preventDefault()}
-                        onclick={() => (ghosts = !ghosts)}>◌</button
+                        onclick={() => (ghosts = !ghosts)}
                     >
+                        ◌
+                    </button>
                     <button
                         class="calib-btn"
                         data-testid="calibration-overlay"
@@ -308,12 +310,14 @@
                         title={$t('video.calibOverlay')}
                         aria-label={$t('video.calibOverlay')}
                         onmousedown={(e) => e.preventDefault()}
-                        onclick={startTracing}>▭</button
+                        onclick={startTracing}
                     >
+                        ▭
+                    </button>
                     {#if active.overlay}
-                        <button class="calib-btn" data-testid="calibration-overlay-clear" title={$t('video.calibOverlayClear')} onmousedown={(e) => e.preventDefault()} onclick={clearOverlay}
-                            >▭✕</button
-                        >
+                        <button class="calib-btn" data-testid="calibration-overlay-clear" title={$t('video.calibOverlayClear')} onmousedown={(e) => e.preventDefault()} onclick={clearOverlay}>
+                            ▭✕
+                        </button>
                     {/if}
                     <button class="calib-btn" data-testid="calibration-delete" title={$t('video.calibDelete')} onmousedown={(e) => e.preventDefault()} onclick={remove}>🗑</button>
                 {/if}
@@ -325,8 +329,10 @@
                 title={$t('video.calibrate')}
                 aria-label={$t('video.calibrate')}
                 onmousedown={(e) => e.preventDefault()}
-                onclick={startCapture}>⌖</button
+                onclick={startCapture}
             >
+                ⌖
+            </button>
         {/if}
     </div>
 </div>

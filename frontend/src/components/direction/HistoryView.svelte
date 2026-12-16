@@ -188,9 +188,9 @@
                 {/if}
                 <span class="grow"></span>
                 {#if e.correctable}
-                    <button type="button" data-testid="direction-history-correct" disabled={busy} onclick={() => (correcting = correcting === e.seq ? null : e.seq)}
-                        >{$t('direction.last.correct')}</button
-                    >
+                    <button type="button" data-testid="direction-history-correct" disabled={busy} onclick={() => (correcting = correcting === e.seq ? null : e.seq)}>
+                        {$t('direction.last.correct')}
+                    </button>
                 {:else if e.cancellable}
                     <button type="button" disabled={busy} onclick={() => cancel(e)}>{$t('direction.last.cancel')}</button>
                 {/if}

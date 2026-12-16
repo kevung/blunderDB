@@ -326,7 +326,7 @@ describe('the verification sheet', () => {
         expect(/** @type {HTMLButtonElement} */ (getByTestId('document-sheet-cause-cube')).disabled).toBe(true);
         // Une seule façon de compter : l'en-tête ne recompte pas, les compteurs disent « Verified ».
         expect(getByTestId('document-import-summary').textContent).not.toContain('sure');
-        expect(getByTestId('document-sheet-filter-verified').textContent).toContain('Verified 1');
+        expect(getByTestId('document-sheet-filter-verified').textContent.replace(/\s+/g, ' ')).toContain('Verified 1');
     });
 
     test('a click on a button hands the focus back to the sheet', async () => {

@@ -798,15 +798,16 @@
                         hallOpen = false;
                         tab = item.id;
                     }}
-                    >{$t(item.labelKey)}{#if item.id === 'brackets' && bracketLive}<span class="tab-dot" data-testid="brackets-dot" title={$t('direction.bracket.live')}>●</span>{/if}</button
                 >
+                    {$t(item.labelKey)}{#if item.id === 'brackets' && bracketLive}<span class="tab-dot" data-testid="brackets-dot" title={$t('direction.bracket.live')}>●</span>{/if}
+                </button>
             {/each}
         </nav>
         <span class="spacer"></span>
         <button type="button" class="page-btn" data-testid="direction-open-page" title={$t('direction.display.openHint')} onclick={openPageFromHeader}>{$t('direction.display.page')}</button>
-        <button type="button" class="credit-btn" data-testid="direction-credit" title={$t('direction.credit.open')} aria-label={$t('direction.credit.open')} onclick={() => (creditOpen = !creditOpen)}
-            >ⓘ</button
-        >
+        <button type="button" class="credit-btn" data-testid="direction-credit" title={$t('direction.credit.open')} aria-label={$t('direction.credit.open')} onclick={() => (creditOpen = !creditOpen)}>
+            ⓘ
+        </button>
         <button type="button" class="close" data-testid="direction-close" onclick={closeDirection}>{$t('direction.closeView')}</button>
     </header>
 
@@ -828,8 +829,10 @@
                     onclick={() => {
                         hallOpen = false;
                         tab = 'settings';
-                    }}>{$t('direction.hall.rencontreSettings')}</button
+                    }}
                 >
+                    {$t('direction.hall.rencontreSettings')}
+                </button>
                 <HallView {hall} error={hallError} {busy} {act} onHistory={hallHistory} {onOutOfService} />
             </div>
         {/if}
@@ -875,8 +878,10 @@
                         type="button"
                         class="skip-queue"
                         data-testid="direction-skip-queue"
-                        onclick={() => /** @type {HTMLElement | null | undefined} */ (root?.querySelector('[data-testid="direction-queue"]'))?.focus()}>{$t('direction.proposals.skip')}</button
+                        onclick={() => /** @type {HTMLElement | null | undefined} */ (root?.querySelector('[data-testid="direction-queue"]'))?.focus()}
                     >
+                        {$t('direction.proposals.skip')}
+                    </button>
                     {#if (view?.warnings || []).length}
                         <!-- Visible tant que dure sa cause, jamais bloquant. -->
                         <ul class="warnings" data-testid="direction-warnings">
@@ -948,10 +953,10 @@
                         <p data-testid="direction-waiting">
                             {#each free as p (p.id)}
                                 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
-                                <span class="who" tabindex="0" oncontextmenu={(ev) => onWaitingMenu(ev, p)} onkeydown={(ev) => onWaitingMenu(ev, p)}
-                                    >{p.name}{#if view?.elsewhere?.[p.id]}
-                                        <span class="elsewhere">({seatLabel($t, view.elsewhere[p.id])})</span>{/if}</span
-                                >
+                                <span class="who" tabindex="0" oncontextmenu={(ev) => onWaitingMenu(ev, p)} onkeydown={(ev) => onWaitingMenu(ev, p)}>
+                                    {p.name}{#if view?.elsewhere?.[p.id]}
+                                        <span class="elsewhere">({seatLabel($t, view.elsewhere[p.id])})</span>{/if}
+                                </span>
                             {/each}
                         </p>
                     </section>

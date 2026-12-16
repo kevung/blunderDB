@@ -26,9 +26,9 @@
 </script>
 
 {#if import.meta.env.DEV && events.length > 0}
-    <button type="button" class="bench-export" onclick={save}
-        >Enregistrer les événements (banc) — {events.length}{events.length >= VISION_EVENTS_MAX ? ' : plein, les plus anciens sont perdus' : ''}</button
-    >
+    <button type="button" class="bench-export" onclick={save}>
+        Enregistrer les événements (banc) — {events.length}{events.length >= VISION_EVENTS_MAX ? ' : plein, les plus anciens sont perdus' : ''}
+    </button>
 {/if}
 
 {#if import.meta.env.DEV && draftId != null}

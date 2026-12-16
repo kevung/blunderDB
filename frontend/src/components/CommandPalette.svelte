@@ -161,9 +161,9 @@
                         onmousemove={() => (active = i)}
                     >
                         <span class="kind kind-{item.kind}">{item.badge ?? $t(KIND_LABEL_KEYS[item.kind])}</span>
-                        <span class="label"
-                            >{#each highlightSegments(item.label, labelIndices) as seg, k (k)}{#if seg.hit}<mark>{seg.text}</mark>{:else}{seg.text}{/if}{/each}</span
-                        >
+                        <span class="label">
+                            {#each highlightSegments(item.label, labelIndices) as seg, k (k)}{#if seg.hit}<mark>{seg.text}</mark>{:else}{seg.text}{/if}{/each}
+                        </span>
                         {#if item.detail}<span class="detail">{item.detail}</span>{/if}
                     </li>
                 {/each}

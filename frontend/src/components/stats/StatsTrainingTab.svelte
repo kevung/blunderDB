@@ -131,12 +131,12 @@
             {#snippet cells(/** @type {any} */ p)}
                 <td>{p.Start}</td>
                 <td class="align-right">{fmt(p.QuizDecisions, p.QuizPR)} <span class="count">({p.QuizDecisions})</span></td>
-                <td class="align-right"
-                    >{fmt(p.MatchDecisions, p.MatchPR)}
-                    <span class="count"
-                        >({#if p.MatchDecisions > 0}<CountLink label={String(p.MatchDecisions)} onclick={() => openMatchDecisions(p.Start)} />{:else}0{/if})</span
-                    ></td
-                >
+                <td class="align-right">
+                    {fmt(p.MatchDecisions, p.MatchPR)}
+                    <span class="count">
+                        ({#if p.MatchDecisions > 0}<CountLink label={String(p.MatchDecisions)} onclick={() => openMatchDecisions(p.Start)} />{:else}0{/if})
+                    </span>
+                </td>
                 <td class="align-right">{p.AnkiReviews > 0 ? `${(p.AnkiRetention * 100).toFixed(1)} %` : '–'} <span class="count">({p.AnkiReviews})</span></td>
             {/snippet}
         </PanelTable>

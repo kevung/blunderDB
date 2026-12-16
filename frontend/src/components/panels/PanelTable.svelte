@@ -406,9 +406,9 @@
                             {#if col.sortable}
                                 <!-- The button, not the <th>, is the keyboard-reachable control. -->
                                 <button type="button" class="sort-btn" onclick={(e) => handleSort(col, e.shiftKey)}>
-                                    {col.label ?? ''}{#if arrowOf(col)}<span class="sort-arrow"
-                                            >{arrowOf(col)}{#if rankOf(col)}<sup class="sort-rank">{rankOf(col)}</sup>{/if}</span
-                                        >{/if}
+                                    {col.label ?? ''}{#if arrowOf(col)}<span class="sort-arrow">
+                                            {arrowOf(col)}{#if rankOf(col)}<sup class="sort-rank">{rankOf(col)}</sup>{/if}
+                                        </span>{/if}
                                 </button>
                             {:else}
                                 {col.label ?? ''}

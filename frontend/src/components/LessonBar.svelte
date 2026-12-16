@@ -41,8 +41,10 @@
                 role="button"
                 tabindex="0"
                 oncontextmenu={openMenu}
-                use:libraryDrag={() => ($lessonStore ? { group: $activeGroupId, kind: 'lesson', id: $lessonStore.id, label: $lessonStore.name } : null)}>{$lessonStore.name}</span
+                use:libraryDrag={() => ($lessonStore ? { group: $activeGroupId, kind: 'lesson', id: $lessonStore.id, label: $lessonStore.name } : null)}
             >
+                {$lessonStore.name}
+            </span>
             <span class="progress">{$t('lesson.progress', { i: index + 1, n: total })}</span>
             <span class="done-count">{$t('lesson.doneCount', { done: doneCount, n: total })}</span>
             {#if step.title}<span class="step-title">{step.title}</span>{/if}

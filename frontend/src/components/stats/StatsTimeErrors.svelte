@@ -77,14 +77,14 @@
             {#snippet cells(/** @type {Row} */ r)}
                 <td>{r.player}</td>
                 <td>{$t(BAND_KEYS[r.bucket])}</td>
-                <td class="align-right"
-                    >{#if r.positions > 0}<CountLink
+                <td class="align-right">
+                    {#if r.positions > 0}<CountLink
                             label={r.positions}
                             testid="time-band-{r.bucket}"
                             onclick={() => open(r)}
                             title={$t('stats.breakdownOpenPositions', { n: r.positions, decisions: r.decisions })}
-                        />{:else}0{/if}</td
-                >
+                        />{:else}0{/if}
+                </td>
                 <td class="align-right">{r.decisions}</td>
                 <td class="align-right">{mean(r)}</td>
                 <td class="align-right">{rate(r)}</td>

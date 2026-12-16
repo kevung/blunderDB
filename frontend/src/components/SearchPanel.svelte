@@ -758,19 +758,19 @@
     <PanelHeader title={$t('tabbedPanel.search')} count={headerCount}>
         <div class="segmented" role="tablist" aria-label={$t('tabbedPanel.search')}>
             {#each subTabs as tab (tab.id)}
-                <button type="button" role="tab" class="sub-tab-btn" class:active={activeSubTab === tab.id} aria-selected={activeSubTab === tab.id} onclick={() => (activeSubTab = tab.id)}
-                    >{tab.label}</button
-                >
+                <button type="button" role="tab" class="sub-tab-btn" class:active={activeSubTab === tab.id} aria-selected={activeSubTab === tab.id} onclick={() => (activeSubTab = tab.id)}>
+                    {tab.label}
+                </button>
             {/each}
         </div>
         {#if activeSubTab === 'search'}
             <div class="segmented structure-toggle" class:exclude-active={structureMode === 'exclude'}>
-                <button type="button" class="structure-btn" class:active={structureMode === 'include'} onclick={() => switchStructureMode('include')} title={$t('search.atLeastTooltip')}
-                    >{$t('search.atLeast')}</button
-                >
-                <button type="button" class="structure-btn exclude" class:active={structureMode === 'exclude'} onclick={() => switchStructureMode('exclude')} title={$t('search.exceptTooltip')}
-                    >{$t('search.except')}</button
-                >
+                <button type="button" class="structure-btn" class:active={structureMode === 'include'} onclick={() => switchStructureMode('include')} title={$t('search.atLeastTooltip')}>
+                    {$t('search.atLeast')}
+                </button>
+                <button type="button" class="structure-btn exclude" class:active={structureMode === 'exclude'} onclick={() => switchStructureMode('exclude')} title={$t('search.exceptTooltip')}>
+                    {$t('search.except')}
+                </button>
             </div>
         {/if}
         {#snippet actions()}
@@ -822,47 +822,49 @@
                                             <span
                                                 class="filter-label"
                                                 class:label-disabled={filter === 'Include Dice Roll' && filterEnabled['Include Decision Type'] && decisionMode === 'cube'}
-                                                title={filterTokenHint(filter)}>{filterLabel(filter)}</span
+                                                title={filterTokenHint(filter)}
                                             >
+                                                {filterLabel(filter)}
+                                            </span>
                                         </label>
                                         {#if filterEnabled[filter]}
                                             <div class="filter-params">
                                                 {#if filter === 'Include Decision Type'}
                                                     <div class="decision-mode-controls">
                                                         <div class="decision-segment">
-                                                            <button type="button" class="decision-btn" class:active={decisionMode === 'checker'} onclick={() => selectDecisionMode('checker')}
-                                                                >{$t('search.decision.checker')}</button
-                                                            >
-                                                            <button type="button" class="decision-btn" class:active={decisionMode === 'cube'} onclick={() => selectDecisionMode('cube')}
-                                                                >{$t('search.decision.cube')}</button
-                                                            >
+                                                            <button type="button" class="decision-btn" class:active={decisionMode === 'checker'} onclick={() => selectDecisionMode('checker')}>
+                                                                {$t('search.decision.checker')}
+                                                            </button>
+                                                            <button type="button" class="decision-btn" class:active={decisionMode === 'cube'} onclick={() => selectDecisionMode('cube')}>
+                                                                {$t('search.decision.cube')}
+                                                            </button>
                                                         </div>
                                                         {#if decisionMode === 'cube'}
                                                             <div class="minmax-controls">
-                                                                <label
-                                                                    ><input type="radio" name="cubeSubType" value="all" checked={cubeSubType === 'all'} onchange={() => selectCubeSubType('all')} />
-                                                                    {$t('search.decision.cubeAll')}</label
-                                                                >
-                                                                <label
-                                                                    ><input
+                                                                <label>
+                                                                    <input type="radio" name="cubeSubType" value="all" checked={cubeSubType === 'all'} onchange={() => selectCubeSubType('all')} />
+                                                                    {$t('search.decision.cubeAll')}
+                                                                </label>
+                                                                <label>
+                                                                    <input
                                                                         type="radio"
                                                                         name="cubeSubType"
                                                                         value="double"
                                                                         checked={cubeSubType === 'double'}
                                                                         onchange={() => selectCubeSubType('double')}
                                                                     />
-                                                                    {$t('search.decision.cubeDouble')}</label
-                                                                >
-                                                                <label
-                                                                    ><input
+                                                                    {$t('search.decision.cubeDouble')}
+                                                                </label>
+                                                                <label>
+                                                                    <input
                                                                         type="radio"
                                                                         name="cubeSubType"
                                                                         value="takepass"
                                                                         checked={cubeSubType === 'takepass'}
                                                                         onchange={() => selectCubeSubType('takepass')}
                                                                     />
-                                                                    {$t('search.decision.cubeTakePass')}</label
-                                                                >
+                                                                    {$t('search.decision.cubeTakePass')}
+                                                                </label>
                                                             </div>
                                                         {/if}
                                                     </div>
@@ -884,16 +886,16 @@
                                                     />
                                                 {:else if filter === 'Comment'}
                                                     <div class="minmax-controls">
-                                                        <label
-                                                            ><input type="radio" name="commentMode" value="contains" checked={commentMode === 'contains'} onchange={() => (commentMode = 'contains')} />
-                                                            {$t('search.comment.contains')}</label
-                                                        ><label
-                                                            ><input type="radio" name="commentMode" value="has" checked={commentMode === 'has'} onchange={() => (commentMode = 'has')} />
-                                                            {$t('search.comment.has')}</label
-                                                        ><label
-                                                            ><input type="radio" name="commentMode" value="none" checked={commentMode === 'none'} onchange={() => (commentMode = 'none')} />
-                                                            {$t('search.comment.none')}</label
-                                                        >
+                                                        <label>
+                                                            <input type="radio" name="commentMode" value="contains" checked={commentMode === 'contains'} onchange={() => (commentMode = 'contains')} />
+                                                            {$t('search.comment.contains')}
+                                                        </label><label>
+                                                            <input type="radio" name="commentMode" value="has" checked={commentMode === 'has'} onchange={() => (commentMode = 'has')} />
+                                                            {$t('search.comment.has')}
+                                                        </label><label>
+                                                            <input type="radio" name="commentMode" value="none" checked={commentMode === 'none'} onchange={() => (commentMode = 'none')} />
+                                                            {$t('search.comment.none')}
+                                                        </label>
                                                     </div>
                                                     {#if commentMode === 'contains'}
                                                         <div class="text-control">
@@ -918,17 +920,17 @@
                                                     </div>
                                                 {:else if filter === 'Creation Date'}
                                                     <div class="minmax-controls">
-                                                        <label
-                                                            ><input type="radio" bind:group={creationDateOption} value="min" />
-                                                            {$t('common.min')} <input type="date" bind:value={creationDateMin} class="date-input" disabled={creationDateOption !== 'min'} /></label
-                                                        ><label
-                                                            ><input type="radio" bind:group={creationDateOption} value="max" />
-                                                            {$t('common.max')} <input type="date" bind:value={creationDateMax} class="date-input" disabled={creationDateOption !== 'max'} /></label
-                                                        ><label
-                                                            ><input type="radio" bind:group={creationDateOption} value="range" />
+                                                        <label>
+                                                            <input type="radio" bind:group={creationDateOption} value="min" />
+                                                            {$t('common.min')} <input type="date" bind:value={creationDateMin} class="date-input" disabled={creationDateOption !== 'min'} />
+                                                        </label><label>
+                                                            <input type="radio" bind:group={creationDateOption} value="max" />
+                                                            {$t('common.max')} <input type="date" bind:value={creationDateMax} class="date-input" disabled={creationDateOption !== 'max'} />
+                                                        </label><label>
+                                                            <input type="radio" bind:group={creationDateOption} value="range" />
                                                             {$t('common.range')} <input type="date" bind:value={creationDateRangeMin} class="date-input" disabled={creationDateOption !== 'range'} />
-                                                            <input type="date" bind:value={creationDateRangeMax} class="date-input" disabled={creationDateOption !== 'range'} /></label
-                                                        >
+                                                            <input type="date" bind:value={creationDateRangeMax} class="date-input" disabled={creationDateOption !== 'range'} />
+                                                        </label>
                                                     </div>
                                                 {:else if filter === 'Matches & Tournaments'}
                                                     <div class="text-control">
@@ -980,13 +982,13 @@
                                                     }}
                                                     title={$t('search.saveToBookmarks')}
                                                 >
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"
-                                                        ><path
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14">
+                                                        <path
                                                             stroke-linecap="round"
                                                             stroke-linejoin="round"
                                                             d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"
-                                                        /></svg
-                                                    >
+                                                        />
+                                                    </svg>
                                                 </button>
                                                 <button
                                                     class="action-btn delete-btn"
@@ -996,13 +998,13 @@
                                                     }}
                                                     title={$t('common.delete')}
                                                 >
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"
-                                                        ><path
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14">
+                                                        <path
                                                             stroke-linecap="round"
                                                             stroke-linejoin="round"
                                                             d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                                                        /></svg
-                                                    >
+                                                        />
+                                                    </svg>
                                                 </button>
                                             </td>
                                         </tr>
@@ -1052,12 +1054,13 @@
                                             stroke="currentColor"
                                             width="14"
                                             height="14"
-                                            ><path
+                                        >
+                                            <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
                                                 d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321 1.001l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-1.001l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
-                                            /></svg
-                                        >
+                                            />
+                                        </svg>
                                     </button>
                                     <button
                                         class="action-btn delete-btn"
@@ -1068,13 +1071,13 @@
                                         }}
                                         title={$t('search.remove')}
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"
-                                            ><path
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14">
+                                            <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
                                                 d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                                            /></svg
-                                        >
+                                            />
+                                        </svg>
                                     </button>
                                 </div>
                             {/each}

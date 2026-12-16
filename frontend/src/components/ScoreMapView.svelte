@@ -291,8 +291,10 @@
                                     resume();
                                 }}
                                 aria-label={$t('maps.scores.close')}
-                                title={$t('maps.scores.close')}>✕</button
+                                title={$t('maps.scores.close')}
                             >
+                                ✕
+                            </button>
                         </div>
                         {#if detail.refused}
                             <div>{$t('maps.scores.refused')}</div>
