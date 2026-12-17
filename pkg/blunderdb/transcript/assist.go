@@ -1,0 +1,313 @@
+package transcript
+
+import (
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+)
+
+// AssistState is how sure the assistant is of a Proposition (ADR-0126 rule 7): a
+// calibrated measure in three states. The panel calls the last two "doubtful".
+type AssistState string
+
+const (
+	// AssistSure is a Proposition under the threshold where the measured error
+	// rate of the sure ones stays under the plan's target.
+	AssistSure AssistState = "sure"
+	// AssistCheck is a Proposition to look at again.
+	AssistCheck AssistState = "check"
+	// AssistUncertain is a Proposition the assistant could not see: written to
+	// close a game it did not watch end, or worse than the check threshold.
+	AssistUncertain AssistState = "uncertain"
+)
+
+// Valid reports whether s is one of the three states.
+func (s AssistState) Valid() bool {
+	return s == AssistSure || s == AssistCheck || s == AssistUncertain
+}
+
+// Doubtful reports whether the panel shows a Proposition in this state as doubtful.
+func (s AssistState) Doubtful() bool { return s == AssistCheck || s == AssistUncertain }
+
+// Assist is what a Proposition carries: its state and why, in words the panel
+// shows as they are.
+type Assist struct {
+	State  AssistState `json:"state"`
+	Reason string      `json:"reason,omitempty"`
+}
+
+// Acceptance says how a Proposition became a fact of the user.
+type Acceptance string
+
+const (
+	// AcceptedOne is a Proposition validated by Enter, one at a time: the user
+	// looked at it, so it is verified.
+	AcceptedOne Acceptance = "one"
+	// AcceptedBulk is a Proposition accepted with every one before it
+	// ([GestureAssistAccept]): nobody looked at it on its own.
+	AcceptedBulk Acceptance = "bulk"
+)
+
+// Provenance is who wrote an Action and how the user took it (ADR-0126 rule 5).
+type Provenance string
+
+const (
+	// ProvenanceUser is typed or corrected by the user.
+	ProvenanceUser Provenance = "user"
+	// ProvenanceAcceptedOne is a Proposition accepted one at a time (Enter).
+	ProvenanceAcceptedOne Provenance = "accepted_one"
+	// ProvenanceAcceptedBulk is a Proposition accepted in bulk.
+	ProvenanceAcceptedBulk Provenance = "accepted_bulk"
+	// ProvenanceProposed is a Proposition nobody has reviewed.
+	ProvenanceProposed Provenance = "proposed"
+)
+
+// Provenance returns the Action's provenance. An Accepted value no version
+// writes reads as a bulk acceptance: never verified by mistake.
+func (a Action) Provenance() Provenance {
+	switch {
+	case a.Assist != nil:
+		return ProvenanceProposed
+	case a.Accepted == "":
+		return ProvenanceUser
+	case a.Accepted == AcceptedOne:
+		return ProvenanceAcceptedOne
+	}
+	return ProvenanceAcceptedBulk
+}
+
+// Verified is the one bit of provenance the Match keeps: true when the user typed
+// or corrected the Action, or accepted it on its own. It is what local learning
+// reads (ADR-0126 rule 9), never what an analysis or a statistic does.
+func (a Action) Verified() bool {
+	p := a.Provenance()
+	return p == ProvenanceUser || p == ProvenanceAcceptedOne
+}
+
+// accept makes a Proposition a fact of the user, as how says.
+func (a *Action) accept(how Acceptance) {
+	if a.Assist != nil {
+		a.Assist, a.Accepted = nil, how
+	}
+}
+
+// AssistCount counts the document's Propositions, and among them the doubtful ones.
+func AssistCount(doc Document) (proposals, doubtful int) {
+	for _, a := range doc.Actions {
+		if a.Assist == nil {
+			continue
+		}
+		proposals++
+		if a.Assist.State.Doubtful() {
+			doubtful++
+		}
+	}
+	return proposals, doubtful
+}
+
+// assistPropose is GestureAssistPropose: the Propositions at or after g.At are
+// replaced by g.Actions; every fact of the user there stays, in its order,
+// merged with the new ones by Repère.
+func assistPropose(doc, out Document, g Gesture) (Document, error) {
+	if g.At < 0 || g.At > len(out.Actions) {
+		return doc, badGesture("no slot %d in a document of %d actions", g.At, len(out.Actions))
+	}
+	proposed := make([]Action, len(g.Actions))
+	for i, a := range g.Actions {
+		if err := checkProposition(a); err != nil {
+			return doc, err
+		}
+		proposed[i] = a.clone()
+		proposed[i].Accepted = ""
+	}
+	// A correction typed over a Proposition about to be replaced is the user's:
+	// it is written first, so it is kept with the other facts of the user.
+	if e := out.Entry; e != nil && e.Mode == EntryReplace && e.At >= g.At && e.At < len(out.Actions) &&
+		out.Actions[e.At].Assist != nil {
+		out = commitCorrection(out)
+	}
+
+	tail := out.Actions[g.At:]
+	merged := make([]Action, 0, g.At+len(tail)+len(proposed))
+	merged = append(merged, out.Actions[:g.At]...)
+	// slotOf[i] is where old slot g.At+i goes; the end is tail's length.
+	slotOf := make([]int, len(tail)+1)
+	after := g.At // the slot right after the last fact of the user placed so far
+	i, j := 0, 0
+	for i < len(tail) || j < len(proposed) {
+		for i < len(tail) && tail[i].Assist != nil {
+			slotOf[i] = after
+			i++
+		}
+		if i >= len(tail) && j >= len(proposed) {
+			break
+		}
+		if i < len(tail) && (j >= len(proposed) || userFirst(tail[i], proposed[j])) {
+			slotOf[i] = len(merged)
+			merged = append(merged, tail[i])
+			after = len(merged)
+			i++
+			continue
+		}
+		merged = append(merged, proposed[j])
+		j++
+	}
+	slotOf[len(tail)] = after
+
+	remap := func(at int) int {
+		if at < g.At {
+			return at
+		}
+		return slotOf[min(at-g.At, len(tail))]
+	}
+	out.Actions = merged
+	out.Cursor = remap(clampSlot(out.Cursor, len(tail)+g.At))
+	if e := out.Entry; e != nil {
+		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < g.At+len(tail)
+		if replacing && tail[e.At-g.At].Assist != nil {
+			// An unready correction of a replaced Proposition has nothing left
+			// to correct.
+			out.Entry = nil
+		} else {
+			e.At = remap(clampSlot(e.At, g.At+len(tail)))
+		}
+	}
+	resolveBoards(&out, g.At)
+	settleAssist(&out, g.At)
+	return out, nil
+}
+
+// checkProposition refuses an Action that does not say it is a Proposition.
+func checkProposition(a Action) error {
+	if a.Assist == nil {
+		return badGesture("a proposed %s carries no assist", a.Kind)
+	}
+	if !a.Assist.State.Valid() {
+		return badGesture("assist state %q is none of sure, check, uncertain", a.Assist.State)
+	}
+	switch a.Kind {
+	case KindChecker, KindDance, KindUnrecorded, KindDouble, KindTake, KindPass, KindResign, KindForfeit:
+	default:
+		return badGesture("unknown action kind %q", a.Kind)
+	}
+	if a.Side != domain.Black && a.Side != domain.White {
+		return badGesture("side %d is neither 0 nor 1", a.Side)
+	}
+	return nil
+}
+
+// repere is the instant an Action is placed at when merged: the dice's fall for a
+// roll, the action's own instant otherwise. ok is false when it has none.
+func repereOf(a Action) (ms int64, ok bool) {
+	if rolls(a.Kind) && a.RollTickMS != nil {
+		return *a.RollTickMS, true
+	}
+	if a.TickMS != nil {
+		return *a.TickMS, true
+	}
+	return 0, false
+}
+
+// userFirst says whether the fact of the user u goes before the Proposition p. An
+// Action without a Repère keeps its place behind the one before it; at the same
+// instant a double goes before a roll, and the user before the assistant.
+func userFirst(u, p Action) bool {
+	um, uok := repereOf(u)
+	pm, pok := repereOf(p)
+	switch {
+	case !uok:
+		return true
+	case !pok:
+		return false
+	case um != pm:
+		return um < pm
+	case p.Kind == KindDouble && rolls(u.Kind):
+		return false
+	}
+	return true
+}
+
+// resolveBoards gives the steps to every Proposition from `from` on that states
+// only the board it reaches: the legal play reaching it, or, when none does, the
+// board kept as an illegal play, which the Replay marks.
+func resolveBoards(doc *Document, from int) {
+	s := newState(doc.Header)
+	for i := range doc.Actions {
+		a := &doc.Actions[i]
+		if i >= from && a.Assist != nil && a.Kind == KindChecker && len(a.Steps) == 0 && a.BoardAfter != nil {
+			probe := s.clone()
+			info := probe.step(i, *a)
+			if info.HasPosition {
+				before := info.Before
+				if play := findPlay(domain.LegalMoves(&before), *a.BoardAfter); play != nil {
+					a.Steps = append([]domain.CheckerStep(nil), play.Steps...)
+					a.BoardAfter, a.BoardBefore = nil, nil
+				} else {
+					b := before.Board
+					a.BoardBefore = &b
+				}
+			}
+		}
+		s.step(i, *a)
+	}
+}
+
+// settleAssist ends an assist gesture that rewrote the document from `at`: the
+// Replay looks for marks from there without pulling the Cursor, and a Cursor
+// left on an Action with nothing being typed has it loaded, as a walk would.
+func settleAssist(doc *Document, at int) {
+	doc.Touched, doc.HasTouched = clampSlot(at, len(doc.Actions)), true
+	doc.HoldCursor = true
+	doc.pendingBoard = nil
+	if doc.Entry == nil {
+		loadEntry(doc)
+	}
+}
+
+// assistWithdraw is GestureAssistWithdraw: the Propositions in [g.At, g.To) are
+// removed; nothing of the user's moves.
+func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
+	n := len(out.Actions)
+	if g.At < 0 || g.To > n || g.At >= g.To {
+		return doc, badGesture("no actions in [%d, %d) of a document of %d", g.At, g.To, n)
+	}
+	slotOf := make([]int, n+1)
+	kept := make([]Action, 0, n)
+	removed := false
+	for i, a := range out.Actions {
+		slotOf[i] = len(kept)
+		if i >= g.At && i < g.To && a.Assist != nil {
+			removed = true
+			continue
+		}
+		kept = append(kept, a)
+	}
+	slotOf[n] = len(kept)
+	if !removed {
+		return out, nil
+	}
+	if e := out.Entry; e != nil {
+		if e.Mode == EntryReplace && e.At >= 0 && e.At < n && out.Actions[e.At].Assist != nil &&
+			e.At >= g.At && e.At < g.To {
+			out.Entry = nil
+		} else {
+			e.At = slotOf[clampSlot(e.At, n)]
+		}
+	}
+	out.Cursor = slotOf[clampSlot(out.Cursor, n)]
+	out.Actions = kept
+	settleAssist(&out, slotOf[g.At])
+	return out, nil
+}
+
+// assistAccept is GestureAssistAccept: every Proposition before g.To becomes a
+// fact of the user, accepted in bulk. Nothing is rewritten but the provenance, so
+// nothing is replayed and the Cursor stays.
+func assistAccept(doc, out Document, g Gesture) (Document, error) {
+	if g.To < 0 || g.To > len(out.Actions) {
+		return doc, badGesture("no slot %d in a document of %d actions", g.To, len(out.Actions))
+	}
+	for i := range out.Actions[:g.To] {
+		out.Actions[i].accept(AcceptedBulk)
+	}
+	out.HoldCursor = true
+	return out, nil
+}

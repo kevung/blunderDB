@@ -1,0 +1,423 @@
+package transcript
+
+import (
+	"encoding/json"
+	"errors"
+	"reflect"
+	"sync"
+	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+)
+
+// A legal match with a Repère on every Action, one second apart: the facts an
+// assistant would have read off a video, in their order.
+func timedMatch(t *testing.T) []Action {
+	t.Helper()
+	timedOnce.Do(func() { timedMatchCache = buildTimedMatch(t) })
+	out := make([]Action, len(timedMatchCache))
+	for i, a := range timedMatchCache {
+		out[i] = a.clone()
+	}
+	return out
+}
+
+var (
+	timedOnce       sync.Once
+	timedMatchCache []Action
+)
+
+func buildTimedMatch(t *testing.T) []Action {
+	ed := playLegalMatch(t, 7, 3)
+	out := make([]Action, len(ed.Doc.Actions))
+	for i, a := range ed.Doc.Actions {
+		a = a.clone()
+		at := int64(i) * 1000
+		if rolls(a.Kind) {
+			roll := at
+			a.RollTickMS = &roll
+		}
+		done := at + 500
+		a.TickMS = &done
+		out[i] = a
+	}
+	if len(out) < 12 {
+		t.Fatalf("a match of %d actions is too short for these tests", len(out))
+	}
+	return out
+}
+
+func proposed(as []Action, state AssistState) []Action {
+	out := make([]Action, len(as))
+	for i, a := range as {
+		out[i] = a.clone()
+		out[i].Assist = &Assist{State: state, Reason: "test"}
+	}
+	return out
+}
+
+// withoutProvenance is the document's Actions with nothing of who wrote them.
+func withoutProvenance(as []Action) []Action {
+	out := normActions(as)
+	for i := range out {
+		out[i].Assist, out[i].Accepted = nil, ""
+	}
+	return out
+}
+
+func applyAll(t *testing.T, ed *Editor, gs ...Gesture) {
+	t.Helper()
+	for _, g := range gs {
+		if err := ed.Apply(g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+}
+
+// userDraft is a draft holding the facts of `user` as the user typed them,
+// Cursor at the end.
+func userDraft(match []Action, user ...int) Document {
+	doc := New(3)
+	for _, i := range user {
+		doc.Actions = append(doc.Actions, match[i].clone())
+	}
+	doc.Cursor = len(doc.Actions)
+	return doc
+}
+
+// The user's facts are never touched: a Proposition goes around them, by Repère,
+// and proposing again replaces only Propositions.
+func TestAssistProposeKeepsTheUserFacts(t *testing.T) {
+	match := timedMatch(t)
+	// The user typed the first five Actions and one further on, skipping two.
+	doc := userDraft(match, 0, 1, 2, 3, 4, 7)
+	userFacts := normActions(doc.Actions)
+	props := proposed([]Action{match[5], match[6], match[8], match[9]}, AssistSure)
+
+	ed := NewEditor(doc)
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 5, Actions: props})
+
+	if got, want := withoutProvenance(ed.Doc.Actions), normActions(match[:10]); !reflect.DeepEqual(got, want) {
+		t.Fatalf("merged by Repère:\n%s\nwant\n%s", dumpActions(got), dumpActions(want))
+	}
+	var kept []Action
+	for i, a := range ed.Doc.Actions {
+		isUser := i < 5 || i == 7
+		if (a.Assist == nil) != isUser {
+			t.Errorf("Action %d: assist %+v, a fact of the user: %v", i, a.Assist, isUser)
+		}
+		if isUser {
+			kept = append(kept, a)
+		}
+	}
+	if !reflect.DeepEqual(normActions(kept), userFacts) {
+		t.Fatalf("the user's facts changed:\n%s\nwant\n%s", dumpActions(kept), dumpActions(userFacts))
+	}
+	if ann := ed.Replay(0); ann.Inconsistent() {
+		t.Error("a merge of a legal match is marked")
+	}
+
+	// Proposing again from 6 drops the Propositions there, and only them.
+	again := proposed([]Action{match[8]}, AssistCheck)
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 6, Actions: again})
+	want := normActions([]Action{match[0], match[1], match[2], match[3], match[4], match[5], match[7], match[8]})
+	if got := withoutProvenance(ed.Doc.Actions); !reflect.DeepEqual(got, want) {
+		t.Fatalf("after proposing again:\n%s\nwant\n%s", dumpActions(got), dumpActions(want))
+	}
+	if p, d := AssistCount(ed.Doc); p != 2 || d != 1 {
+		t.Errorf("AssistCount = %d, %d; want 2 Propositions, 1 doubtful", p, d)
+	}
+}
+
+// A double and a roll at the same instant: the double goes first, whoever wrote it.
+func TestAssistProposeDoubleBeforeRollAtTheSameInstant(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1)
+	at := *match[2].RollTickMS
+	user := Action{Side: match[2].Side, Kind: KindChecker, Dice: match[2].Dice, Steps: match[2].Steps, RollTickMS: &at}
+	doc.Actions = append(doc.Actions, user)
+	dbl := Action{Side: match[2].Side, Kind: KindDouble, TickMS: &at, Assist: &Assist{State: AssistUncertain}}
+	out, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 2, Actions: []Action{dbl}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Actions[2].Kind != KindDouble || out.Actions[3].Assist != nil {
+		t.Fatalf("order %s", dumpActions(out.Actions))
+	}
+}
+
+// A batch of Propositions is one gesture: undo takes all of it back, redo brings
+// it again, and the document before is exactly the one the user left.
+func TestAssistUndoTakesBackTheWholeBatch(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1, 2)
+	ed := NewEditor(doc)
+	before := ed.Doc.clone()
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 3, Actions: proposed(match[3:10], AssistSure)})
+	after := ed.Doc.clone()
+	if !ed.Undo() || !sameDoc(ed.Doc, before) {
+		t.Fatalf("undo gave %s, want %s", dump(ed.Doc), dump(before))
+	}
+	if !ed.Redo() || !sameDoc(ed.Doc, after) {
+		t.Fatal("redo does not give the batch back")
+	}
+	// Accepting in bulk and withdrawing are gestures as well.
+	for _, g := range []Gesture{
+		{Kind: GestureAssistAccept, To: 6},
+		{Kind: GestureAssistWithdraw, At: 0, To: len(ed.Doc.Actions)},
+	} {
+		prev := ed.Doc.clone()
+		applyAll(t, ed, g)
+		if !ed.Undo() || !sameDoc(ed.Doc, prev) {
+			t.Fatalf("undo of %s does not restore the document", g.Kind)
+		}
+		applyAll(t, ed, g)
+	}
+}
+
+// Withdrawing removes Propositions only, one or all of them.
+func TestAssistWithdrawOneOrAll(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1, 2, 3, 4, 7)
+	userFacts := normActions(doc.Actions)
+	ed := NewEditor(doc)
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 5, Actions: proposed([]Action{match[5], match[6], match[8]}, AssistSure)})
+
+	applyAll(t, ed, Gesture{Kind: GestureAssistWithdraw, At: 6, To: 7})
+	if p, _ := AssistCount(ed.Doc); p != 2 || ed.Doc.Actions[6].Kind != match[7].Kind || ed.Doc.Actions[6].Assist != nil {
+		t.Fatalf("withdrawing one: %s", dumpActions(ed.Doc.Actions))
+	}
+	applyAll(t, ed, Gesture{Kind: GestureAssistWithdraw, At: 0, To: len(ed.Doc.Actions)})
+	if !reflect.DeepEqual(normActions(ed.Doc.Actions), userFacts) {
+		t.Fatalf("withdrawing all left %s, want the user's facts %s", dumpActions(ed.Doc.Actions), dumpActions(userFacts))
+	}
+	if ed.Doc.Cursor < 0 || ed.Doc.Cursor > len(ed.Doc.Actions) {
+		t.Errorf("Cursor %d out of the document", ed.Doc.Cursor)
+	}
+}
+
+// Enter accepts a Proposition on its own, a correction makes it the user's, a bulk
+// acceptance does neither: only the first two are verified.
+func TestAssistAcceptanceAndVerification(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1)
+	ed := NewEditor(doc)
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 2, Actions: proposed(match[2:9], AssistCheck)})
+
+	// Enter on the first Proposition, left as it is.
+	ed.SeekCursor(2)
+	applyAll(t, ed, confirm())
+	if a := ed.Doc.Actions[2]; a.Provenance() != ProvenanceAcceptedOne || !a.Verified() {
+		t.Fatalf("Enter: provenance %s", a.Provenance())
+	}
+	if ed.Doc.Cursor != 3 {
+		t.Errorf("Enter left the Cursor on %d, want the next decision", ed.Doc.Cursor)
+	}
+
+	// A correction in place: the next checker Proposition flipped to the other side.
+	ed.SeekCursor(3)
+	applyAll(t, ed, Gesture{Kind: GestureFlipSide})
+	if a := ed.Doc.Actions[3]; a.Provenance() != ProvenanceUser || !a.Verified() {
+		t.Fatalf("flip: provenance %s", a.Provenance())
+	}
+
+	// Everything up to 6 in bulk: accepted, not verified.
+	applyAll(t, ed, Gesture{Kind: GestureAssistAccept, To: 6})
+	for i := 4; i < 6; i++ {
+		if a := ed.Doc.Actions[i]; a.Provenance() != ProvenanceAcceptedBulk || a.Verified() {
+			t.Errorf("Action %d after a bulk acceptance: %s, verified %v", i, a.Provenance(), a.Verified())
+		}
+	}
+	for i := 6; i < len(ed.Doc.Actions); i++ {
+		if a := ed.Doc.Actions[i]; a.Provenance() != ProvenanceProposed || a.Verified() {
+			t.Errorf("Action %d beyond the acceptance: %s", i, a.Provenance())
+		}
+	}
+	for i := 0; i < 2; i++ {
+		if a := ed.Doc.Actions[i]; a.Provenance() != ProvenanceUser || !a.Verified() {
+			t.Errorf("typed Action %d: %s", i, a.Provenance())
+		}
+	}
+}
+
+// Correcting a Proposition's play in place makes it the user's.
+func TestAssistCorrectionInPlaceIsTheUsers(t *testing.T) {
+	match := timedMatch(t)
+	var at int
+	for i := 2; i < len(match); i++ {
+		if match[i].Kind == KindChecker {
+			at = i
+			break
+		}
+	}
+	ed := NewEditor(userDraft(match, intsTo(at)...))
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: at, Actions: proposed(match[at:at+3], AssistSure)})
+	ed.SeekCursor(at)
+	cands := Candidates(ed.Doc)
+	pick := -1
+	for i, c := range cands {
+		if !sameSteps(c.Steps, match[at].Steps) {
+			pick = i
+			break
+		}
+	}
+	if pick < 0 {
+		t.Skip("one candidate only")
+	}
+	applyAll(t, ed, candidate(pick), confirm())
+	if a := ed.Doc.Actions[at]; a.Provenance() != ProvenanceUser || a.Assist != nil {
+		t.Fatalf("corrected Proposition: %s", a.Provenance())
+	}
+	if a := ed.Doc.Actions[at+1]; a.Provenance() != ProvenanceProposed {
+		t.Errorf("the next Proposition became %s", a.Provenance())
+	}
+}
+
+func intsTo(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = i
+	}
+	return out
+}
+
+// A proposed play may state only the board it reaches: the engine finds the steps,
+// or keeps the board as an illegal play, marked.
+func TestAssistProposeBoardOnly(t *testing.T) {
+	match := timedMatch(t)
+	at := -1
+	for i := 1; i < len(match); i++ {
+		if match[i].Kind == KindChecker {
+			at = i
+			break
+		}
+	}
+	doc := userDraft(match, intsTo(at)...)
+	full := Replay(userDraft(match, intsTo(at+1)...), 0)
+	reached := full.Actions[at].After
+
+	legal := proposed([]Action{match[at]}, AssistSure)[0]
+	legal.Steps = nil
+	legal.BoardAfter = &reached
+	out, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: at, Actions: []Action{legal}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := out.Actions[at]
+	if len(got.Steps) == 0 || got.BoardAfter != nil {
+		t.Fatalf("legal board: steps %v, board kept %v", got.Steps, got.BoardAfter != nil)
+	}
+	if ann := Replay(out, 0); ann.Actions[at].After != reached || len(ann.Actions[at].Inconsistencies) > 0 {
+		t.Fatalf("the resolved play does not reach the board, or is marked")
+	}
+
+	// A board no roll reaches: a checker vanishes from the 24-point.
+	bad := reached
+	src := 24
+	if match[at].Side == domain.White {
+		src = 1
+	}
+	if bad.Points[src].Checkers == 0 {
+		t.Skip("no back checker to lose")
+	}
+	bad.Points[src].Checkers--
+	bad.Bearoff[match[at].Side]++
+	illegal := legal.clone()
+	illegal.BoardAfter = &bad
+	out, err = Apply(doc, Gesture{Kind: GestureAssistPropose, At: at, Actions: []Action{illegal}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann := Replay(out, 0)
+	if !hasInconsistency(ann.Actions[at], IllegalMove) {
+		t.Fatalf("an unreachable board is not marked: %+v", ann.Actions[at].Inconsistencies)
+	}
+	if ann.Actions[at].After != bad {
+		t.Error("the illegal board is not what the play left")
+	}
+}
+
+// A gesture that does not say what a Proposition is, or names a range out of the
+// document, is refused and changes nothing.
+func TestAssistBadGestures(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1, 2)
+	noAssist := match[3].clone()
+	badState := proposed([]Action{match[3]}, "maybe")
+	for _, g := range []Gesture{
+		{Kind: GestureAssistPropose, At: 3, Actions: []Action{noAssist}},
+		{Kind: GestureAssistPropose, At: 3, Actions: badState},
+		{Kind: GestureAssistPropose, At: 9, Actions: proposed(match[3:4], AssistSure)},
+		{Kind: GestureAssistWithdraw, At: 2, To: 2},
+		{Kind: GestureAssistWithdraw, At: 0, To: 9},
+		{Kind: GestureAssistAccept, To: -1},
+	} {
+		out, err := Apply(doc, g)
+		var bad *BadGesture
+		if !errors.As(err, &bad) {
+			t.Errorf("%s %+v: err %v, want a BadGesture", g.Kind, g, err)
+		}
+		if !sameDoc(out, doc) {
+			t.Errorf("refused %s changed the document", g.Kind)
+		}
+	}
+}
+
+// Without a Proposition nothing changes: a version-3 draft reads as written, and
+// the Match is the same whoever wrote the Actions; only the verified bit differs.
+func TestAssistProvenanceLeavesTheMatchAlone(t *testing.T) {
+	match := timedMatch(t)
+	v3 := userDraft(match, intsTo(len(match))...)
+	v3.FormatVersion = 3
+	blob, err := json.Marshal(v3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var read Document
+	if err := json.Unmarshal(blob, &read); err != nil {
+		t.Fatal(err)
+	}
+	up := Upgrade(read)
+	if up.FormatVersion != FormatVersion || !reflect.DeepEqual(normActions(up.Actions), normActions(v3.Actions)) || up.Cursor != v3.Cursor {
+		t.Fatal("a version-3 draft is not read as written")
+	}
+	plain := Build(up)
+
+	// The same match: the first half typed, the rest proposed, then accepted in bulk.
+	half := len(match) / 2
+	ed := NewEditor(userDraft(match, intsTo(half)...))
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: half, Actions: proposed(match[half:], AssistSure)})
+	proposedParts := Build(ed.Doc)
+	applyAll(t, ed, Gesture{Kind: GestureAssistAccept, To: len(ed.Doc.Actions)})
+	accepted := Build(ed.Doc)
+
+	for name, p := range map[string]Parts{"proposed": proposedParts, "accepted": accepted} {
+		if !reflect.DeepEqual(p.Match, plain.Match) || !reflect.DeepEqual(p.Games, plain.Games) ||
+			!reflect.DeepEqual(p.Moves, plain.Moves) || !reflect.DeepEqual(p.Positions, plain.Positions) {
+			t.Errorf("%s: the Match differs from the typed one", name)
+		}
+	}
+	verified, unverified := 0, 0
+	for _, bits := range plain.Verified {
+		for _, v := range bits {
+			if !v {
+				t.Fatal("a typed move is not verified")
+			}
+		}
+	}
+	for id, bits := range accepted.Verified {
+		if len(bits) != len(accepted.Moves[id]) {
+			t.Fatalf("game %d: %d bits for %d moves", id, len(bits), len(accepted.Moves[id]))
+		}
+		for _, v := range bits {
+			if v {
+				verified++
+			} else {
+				unverified++
+			}
+		}
+	}
+	if verified == 0 || unverified == 0 {
+		t.Errorf("verified %d, unverified %d: want both", verified, unverified)
+	}
+}

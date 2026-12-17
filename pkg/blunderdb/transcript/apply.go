@@ -99,6 +99,19 @@ const (
 	// it is a gesture of the session that [Apply] refuses: a Cursor that follows
 	// a playing video must not fill the undo stack with steps nobody took.
 	GestureSeekCursor GestureKind = "seek_cursor"
+
+	// GestureAssistPropose replaces the Propositions at or after At by Actions,
+	// each one a Proposition, and keeps every fact of the user there, merged
+	// with them by Repère (ADR-0126 rule 6). A proposed play that gives only
+	// BoardAfter gets the steps of the legal play reaching it, or stays an
+	// illegal play, marked.
+	GestureAssistPropose GestureKind = "assist_propose"
+	// GestureAssistWithdraw removes the Propositions of [At, To): one, or all.
+	GestureAssistWithdraw GestureKind = "assist_withdraw"
+	// GestureAssistAccept makes every Proposition before To a fact of the user,
+	// accepted in bulk. Validating one with Enter, or correcting it in place,
+	// accepts it on its own.
+	GestureAssistAccept GestureKind = "assist_accept"
 )
 
 // Gesture is a gesture and what it needs. Only the fields its Kind names are read.
@@ -156,6 +169,11 @@ type Gesture struct {
 	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
 	// the Action At names rather than at that Action (ADR-0054).
 	Hole bool
+	// Actions are the Propositions GestureAssistPropose writes from At on.
+	Actions []Action
+	// To ends the range of GestureAssistWithdraw ([At, To)) and of
+	// GestureAssistAccept ([0, To)).
+	To int
 }
 
 var (
@@ -362,20 +380,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return deleteDecision(doc, out)
 
 	case GestureFlipSide:
-		if out.Cursor < 0 || out.Cursor >= len(out.Actions) {
-			return doc, ErrNoAction
-		}
-		a := &out.Actions[out.Cursor]
-		// A game's first play holds the opening roll in player order: giving it to
-		// the other camp gives that camp the higher die. A roll written against its
-		// camp is left as it is, so that the flip is what repairs it.
-		if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
-			a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-		}
-		a.Side = opponent(a.Side)
-		out.Touched, out.HasTouched = out.Cursor, true
-		out.Entry = nil
-		return out, nil
+		return flipSide(doc, out)
 
 	case GestureSetLength:
 		if !g.HasLength {
@@ -447,10 +452,39 @@ func apply(doc Document, g Gesture) (Document, error) {
 	case GestureSetTimecode:
 		return setTimecode(doc, out, g)
 
+	case GestureAssistPropose:
+		return assistPropose(doc, out, g)
+
+	case GestureAssistWithdraw:
+		return assistWithdraw(doc, out, g)
+
+	case GestureAssistAccept:
+		return assistAccept(doc, out, g)
+
 	case GestureUndo, GestureRedo, GestureSeekCursor:
 		return doc, ErrNotPure
 	}
 	return doc, badGesture("unknown gesture %q", g.Kind)
+}
+
+// flipSide is GestureFlipSide: the Action under the Cursor changes camp.
+func flipSide(doc, out Document) (Document, error) {
+	if out.Cursor < 0 || out.Cursor >= len(out.Actions) {
+		return doc, ErrNoAction
+	}
+	a := &out.Actions[out.Cursor]
+	// A game's first play holds the opening roll in player order: giving it to
+	// the other camp gives that camp the higher die. A roll written against its
+	// camp is left as it is, so that the flip is what repairs it.
+	if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
+		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+	}
+	a.Side = opponent(a.Side)
+	// Correcting a Proposition is taking it as one's own.
+	a.Assist, a.Accepted = nil, ""
+	out.Touched, out.HasTouched = out.Cursor, true
+	out.Entry = nil
+	return out, nil
 }
 
 // setScore is GestureSetScore. It refuses only the meaningless (not a game's first
@@ -902,6 +936,17 @@ func validate(doc Document) (Document, error) {
 	e := doc.Entry
 	if e == nil {
 		return doc, ErrNoEntry
+	}
+	// Enter on a Proposition left as it is accepts it, whatever its kind: a
+	// cube Proposition has no dice to confirm.
+	if e.Mode == EntryReplace && e.At >= 0 && e.At < len(doc.Actions) &&
+		doc.Actions[e.At].Assist != nil && !entryDiffers(doc.Actions[e.At], *e) {
+		doc.Actions[e.At].accept(AcceptedOne)
+		doc.Cursor = e.At + 1
+		doc.pendingBoard = nil
+		doc.HoldCursor = true
+		loadEntry(&doc)
+		return doc, nil
 	}
 	if e.Dice[0] == 0 || e.Dice[1] == 0 {
 		return doc, ErrNoDice

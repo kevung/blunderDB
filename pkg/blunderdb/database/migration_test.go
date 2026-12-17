@@ -5563,3 +5563,37 @@ func TestMigrate_2_64_0_to_2_65_0_SourceOrientation(t *testing.T) {
 		t.Errorf("reader floor = %q, %v; want %s", floor, err, domain.MinReaderVersion)
 	}
 }
+
+// A 2.65.0 library has no move verification table: opening it creates the
+// table, empty — every existing Move is unknown — and keeps the reader floor.
+func TestMigrate_2_65_0_to_2_66_0_MoveVerification(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2650_move_verification.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.Exec(`DROP TABLE move_verification`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	stampVersion(t, dbPath, "2.65.0")
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.65.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	var n int
+	if err := d.db.QueryRow(`SELECT COUNT(*) FROM move_verification`).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("move_verification after migration: %d rows, %v", n, err)
+	}
+	var version, floor string
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'database_version'`).Scan(&version); err != nil || version != domain.DatabaseVersion {
+		t.Errorf("version = %q, %v; want %s", version, err, domain.DatabaseVersion)
+	}
+	if err := d.db.QueryRow(`SELECT value FROM metadata WHERE key = 'min_reader_version'`).Scan(&floor); err != nil || floor != domain.MinReaderVersion {
+		t.Errorf("reader floor = %q, %v; want %s", floor, err, domain.MinReaderVersion)
+	}
+}

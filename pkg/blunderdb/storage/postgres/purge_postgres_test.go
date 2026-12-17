@@ -110,6 +110,7 @@ func purgeSeedRows(t *testing.T, pool *pgxpool.Pool, tenantID int64) {
 	gameID := scalar(`INSERT INTO game (tenant_id, match_id, game_number) VALUES ($1, $2, 1) RETURNING id`, tenantID, matchID)
 	moveID := scalar(`INSERT INTO move (tenant_id, game_id, position_id, move_number) VALUES ($1, $2, $3, 1) RETURNING id`, tenantID, gameID, positionID)
 	scalar(`INSERT INTO move_analysis (tenant_id, move_id, analysis_type) VALUES ($1, $2, 'a') RETURNING id`, tenantID, moveID)
+	exec(`INSERT INTO move_verification (tenant_id, move_id, verified) VALUES ($1, $2, 1)`, tenantID, moveID)
 	exec(`INSERT INTO transcription (tenant_id, format_version, match_id, label, document) VALUES ($1, '1', $2, 'draft', '{}')`, tenantID, matchID)
 	exec(`INSERT INTO duel (tenant_id, format_version, document, dice_seed) VALUES ($1, '1', '{}', 'seed')`, tenantID)
 	exec(`INSERT INTO match_origin (tenant_id, match_id, dice_seed) VALUES ($1, $2, 'seed')`, tenantID, matchID)

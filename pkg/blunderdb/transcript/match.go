@@ -18,6 +18,11 @@ type Parts struct {
 	// Inconsistent is [Annotated.Inconsistent] of the Replay this build ran, kept so
 	// a save can warn (ADR-0044) without a second Replay.
 	Inconsistent bool
+
+	// Verified[gameID][k] is [Action.Verified] of the Action Moves[gameID][k] was
+	// made from. It is nil when the moves come from no Document. It changes
+	// nothing else of the Parts: the Match is the same whoever wrote its Actions.
+	Verified map[int64][]bool
 }
 
 // MatchParts returns the triplet ingest.RenderMAT takes, and that a save writes: the
@@ -37,7 +42,35 @@ func MatchParts(doc Document) (*domain.Match, []*domain.Game, map[int64][]*domai
 // Build derives everything a save and an export need from the document, in one Replay.
 func Build(doc Document) Parts {
 	ann := Replay(doc, 0)
-	return BuildPlayed(doc.Header, ann.Games, ann.Actions, ann.Inconsistent())
+	p := BuildPlayed(doc.Header, ann.Games, ann.Actions, ann.Inconsistent())
+	p.SetVerified(doc.Actions, ann.Actions)
+	return p
+}
+
+// SetVerified states [Parts.Verified] from the Actions the Parts were built
+// from and what a walk of them derived, infos[i] describing actions[i].
+func (p *Parts) SetVerified(actions []Action, infos []ActionInfo) {
+	p.Verified = map[int64][]bool{}
+	for _, info := range infos {
+		if !makesMove(info) || info.GameIndex >= len(p.Games) || info.Index >= len(actions) {
+			continue
+		}
+		id := p.Games[info.GameIndex].ID
+		p.Verified[id] = append(p.Verified[id], actions[info.Index].Verified())
+	}
+}
+
+// makesMove reports whether an Action is one Move of the Match: the rule
+// [BuildPlayed] applies.
+func makesMove(info ActionInfo) bool {
+	if info.MoveNumber < 0 || info.GameIndex < 0 {
+		return false
+	}
+	switch info.Kind {
+	case KindChecker, KindDance, KindUnrecorded, KindDouble, KindTake, KindPass:
+		return true
+	}
+	return false
 }
 
 // BuildPlayed derives the same Parts from what a walk of the Actions derived — a
