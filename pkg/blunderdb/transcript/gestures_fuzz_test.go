@@ -58,6 +58,9 @@ const (
 	opClock
 	opTimecode
 	opVideo
+	opAssistPropose
+	opAssistWithdraw
+	opAssistAccept
 	opCount
 )
 
@@ -488,6 +491,8 @@ func runGestureScenario(t *testing.T, data []byte) {
 			_ = m.apply(g)
 		case opVideo:
 			_ = m.apply(Gesture{Kind: GestureSetVideo, VideoSource: fmt.Sprintf("v%d.mp4", src.byteOr(0)%3)})
+		case opAssistPropose, opAssistWithdraw, opAssistAccept:
+			m.assist(int(b)%opCount, src)
 		case opHeader:
 			_ = m.apply(Gesture{Kind: GestureSetHeader, Header: Header{
 				Player1: fmt.Sprintf("P%d", src.byteOr(0)), Player2: fmt.Sprintf("Q%d", src.byteOr(0)),
@@ -606,6 +611,8 @@ func seedScenarios() [][]byte {
 		{7, opOpening, 2, 2, opOpening, 5, 3, turn, 1, 1, 0, opEnterLegal, 0, 1, opUndo, 5, opRedo, 5, opCreate, 0, 3},
 		{7, opClock, 4, opVideo, 1, opOpening, 6, 3, turn, 1, 2, 0, opDouble, 0, opTake, 0, opBack, opTimecode, 3, 1, 9,
 			opClock, 0, turn, 5, 5, 1, opInsertBefore, 0, turn, 3, 4, 0, opDelete, opUndo, 2},
+		{7, opClock, 2, opOpening, 6, 3, turn, 1, 2, 0, turn, 5, 5, 1, opAssistPropose, 1, 3, 0, 0, 2, 1, 1, 0,
+			opBack, opValidate, opAssistAccept, 3, opAssistPropose, 2, 2, 1, 1, 0, 0, opAssistWithdraw, 0, 4, opUndo, 2, opRedo, 1},
 	}
 }
 
@@ -692,4 +699,62 @@ func TestGameStartIsTheOpeningRoll(t *testing.T) {
 	if !hasInconsistency(Replay(cube, 0).Actions[0], ImpossibleCube) {
 		t.Errorf("a double before the first play carries no Inconsistency")
 	}
+}
+
+// assist sends an assist gesture and holds what it may never do: touch a fact of
+// the user. Propositions are copies of the document's own Actions, some with
+// their steps replaced by the board they reach.
+func (m *gestureModel) assist(op int, src *byteSource) {
+	m.t.Helper()
+	doc := m.ed.Doc
+	n := len(doc.Actions)
+	at := int(src.byteOr(0)) % (n + 2)
+	var g Gesture
+	switch op {
+	case opAssistPropose:
+		g = Gesture{Kind: GestureAssistPropose, At: at}
+		ann := Replay(doc, 0)
+		states := []AssistState{AssistSure, AssistCheck, AssistUncertain}
+		for k := int(src.byteOr(2)) % 6; k > 0 && n > 0; k-- {
+			i := int(src.byteOr(0)) % n
+			a := doc.Actions[i].clone()
+			a.Assist, a.Accepted = &Assist{State: states[i%3]}, ""
+			if r := src.byteOr(0); r&1 != 0 && a.Kind == KindChecker {
+				b := ann.Actions[i].After
+				a.Steps, a.BoardAfter, a.BoardBefore = nil, &b, nil
+			}
+			g.Actions = append(g.Actions, a)
+		}
+	case opAssistWithdraw:
+		g = Gesture{Kind: GestureAssistWithdraw, At: at, To: at + 1 + int(src.byteOr(0))%(n+1)}
+	default:
+		g = Gesture{Kind: GestureAssistAccept, To: at}
+	}
+	committing := doc.Entry != nil && doc.Entry.Mode == EntryReplace && doc.Entry.At >= 0 &&
+		doc.Entry.At < n && doc.Actions[doc.Entry.At].Assist != nil
+	if m.apply(g) != nil || committing {
+		return
+	}
+	switch op {
+	case opAssistAccept:
+		if !reflect.DeepEqual(withoutProvenance(m.ed.Doc.Actions), withoutProvenance(doc.Actions)) {
+			m.fail("an acceptance changed an Action")
+		}
+	default:
+		if !reflect.DeepEqual(userFacts(m.ed.Doc.Actions), userFacts(doc.Actions)) {
+			m.fail("%s changed the user's facts:\n%s\nwant\n%s", g.Kind,
+				dumpActions(userFacts(m.ed.Doc.Actions)), dumpActions(userFacts(doc.Actions)))
+		}
+	}
+}
+
+// userFacts are the Actions that are not Propositions, in order.
+func userFacts(as []Action) []Action {
+	var out []Action
+	for _, a := range as {
+		if a.Assist == nil {
+			out = append(out, a)
+		}
+	}
+	return normActions(out)
 }
