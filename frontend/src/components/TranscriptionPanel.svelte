@@ -2265,7 +2265,7 @@
                     {/key}
                 </div>
                 {#if VISION_AVAILABLE}
-                    <VisionBenchExport events={$visionEventsStore} calibration={calibrationName} source={videoSource} {draftId} />
+                    <VisionBenchExport events={$visionEventsStore} calibration={calibrationName} source={videoSource} {draftId} getVideo={() => videoPane?.videoElement?.()} />
                 {/if}
                 {#if !videoOnBoard}
                     <div class="video-resize" role="separator" aria-orientation="horizontal" aria-label={$t('transcription.videoResize')} onpointerdown={startVideoResize}></div>
