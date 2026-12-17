@@ -1,0 +1,116 @@
+/**
+ * transcriptionAssist.js — ce que le panneau lit des Propositions d'un brouillon (ADR-0126).
+ *
+ * Une Proposition est une Action du document qui porte `assist` ; tout vient du document annoté,
+ * rien n'est mémorisé ici. Les gestes (`assist_propose`, `assist_withdraw`, `assist_accept`) sont
+ * des gestes ordinaires : la pile d'annulation du moteur les défait comme les autres.
+ */
+
+/** @typedef {'sure' | 'check' | 'uncertain'} AssistState */
+
+/** Une forme par état, la couleur ne fait que la doubler (comme la ligne de temps). */
+export const ASSIST_MARK = Object.freeze({ sure: '○', check: '◇', uncertain: '△' });
+
+/** @param {any} state */
+export function isDoubtful(state) {
+    return state === 'check' || state === 'uncertain';
+}
+
+/**
+ * Les Propositions du document, dans l'ordre : l'indice de l'Action, son état et sa raison.
+ *
+ * @param {any} annotated
+ * @returns {{index: number, state: AssistState, reason: string}[]}
+ */
+export function proposalsOf(annotated) {
+    const out = [];
+    const actions = annotated?.document?.actions ?? [];
+    for (let i = 0; i < actions.length; i++) {
+        const assist = actions[i]?.assist;
+        if (assist) out.push({ index: i, state: assist.state, reason: assist.reason ?? '' });
+    }
+    return out;
+}
+
+/** @param {any} annotated */
+export function assistCounts(annotated) {
+    const all = proposalsOf(annotated);
+    return { proposals: all.length, doubtful: all.filter((p) => isDoubtful(p.state)).length };
+}
+
+/**
+ * La douteuse qui suit (`direction` 1) ou précède (-1) l'indice `from`, en bouclant ; `from` lui-même
+ * n'est jamais rendu tant qu'une autre existe. `null` sans douteuse.
+ *
+ * @param {any} annotated
+ * @param {number} from
+ * @param {1 | -1} direction
+ * @returns {number | null}
+ */
+export function doubtfulFrom(annotated, from, direction) {
+    const doubtful = proposalsOf(annotated)
+        .filter((p) => isDoubtful(p.state))
+        .map((p) => p.index);
+    if (!doubtful.length) return null;
+    if (direction === 1) return doubtful.find((i) => i > from) ?? doubtful[0];
+    return [...doubtful].reverse().find((i) => i < from) ?? doubtful[doubtful.length - 1];
+}
+
+/** @param {any} annotated @param {number} index */
+export function proposalAt(annotated, index) {
+    return proposalsOf(annotated).find((p) => p.index === index) ?? null;
+}
+
+/**
+ * Le geste qui retire toutes les Propositions du document.
+ *
+ * @param {any} annotated
+ */
+export function withdrawAllGesture(annotated) {
+    const n = annotated?.document?.actions?.length ?? 0;
+    return { Kind: 'assist_withdraw', At: 0, To: n };
+}
+
+/**
+ * Le geste qui accepte en bloc les Propositions jusqu'à l'Action `index` comprise.
+ *
+ * @param {number} index
+ */
+export function acceptUpToGesture(index) {
+    return { Kind: 'assist_accept', To: index + 1 };
+}
+
+/** @param {number} index */
+export function withdrawOneGesture(index) {
+    return { Kind: 'assist_withdraw', At: index, To: index + 1 };
+}
+
+const FICTIVE = [
+    { dice: [3, 1], state: 'sure', reason: 'Pions lus nettement' },
+    { dice: [6, 2], state: 'check', reason: 'Deux lectures proches' },
+    { dice: [5, 4], state: 'uncertain', reason: 'Plateau caché par la main' },
+    { dice: [4, 2], state: 'sure', reason: 'Pions lus nettement' },
+    { dice: [6, 1], state: 'check', reason: 'Un pion hors cadre' }
+];
+
+/**
+ * Le geste d'essai de l'interrupteur : cinq Propositions fictives, jets sans coup lu, après la
+ * dernière Action, à tour de rôle à partir du camp attendu. Tant que la lecture de la vidéo ne
+ * propose rien, c'est lui qui permet d'éprouver le panneau.
+ *
+ * @param {any} annotated
+ */
+export function fictiveProposeGesture(annotated) {
+    const at = annotated?.document?.actions?.length ?? 0;
+    const first = annotated?.next?.side === 1 ? 1 : 0;
+    return {
+        Kind: 'assist_propose',
+        At: at,
+        Actions: FICTIVE.map((f, i) => ({
+            side: (first + i) % 2,
+            kind: 'unrecorded',
+            dice: f.dice,
+            assist: { state: f.state, reason: f.reason }
+        }))
+    };
+}

@@ -201,3 +201,29 @@ export const transcriptionArrowsStore = writable(null);
  * @type {import('svelte/store').Writable<{mode: string, n: number, move: string, rolled: boolean, phase: string} | null>}
  */
 export const transcriptionModeStore = writable(null);
+
+const ASSIST_KEY = 'blunderdb.transcription.assistant';
+
+function readAssistOn() {
+    try {
+        return localStorage.getItem(ASSIST_KEY) === 'on';
+    } catch (_e) {
+        return false;
+    }
+}
+
+/**
+ * L'interrupteur « Assistant » du panneau : éteint par défaut, retenu sur ce poste. Il n'est offert
+ * que si `VISION_AVAILABLE` ; éteint, l'assistant ne propose rien (ADR-0126 règle 8).
+ */
+export const transcriptionAssistStore = writable(readAssistOn());
+
+/** @param {boolean} on */
+export function setAssistOn(on) {
+    transcriptionAssistStore.set(on);
+    try {
+        localStorage.setItem(ASSIST_KEY, on ? 'on' : 'off');
+    } catch (_e) {
+        /* storage unavailable: the switch holds for this session */
+    }
+}

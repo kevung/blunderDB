@@ -19,6 +19,7 @@ import { logger } from '../utils/logger.js';
 import { statusBarTextStore, activeTabStore } from '../stores/uiStore.js';
 import { setTranscription, resetTranscriptionKeys } from '../stores/transcriptionStore.js';
 import { confirmAction } from './confirmService.js';
+import { assistCounts } from './transcriptionAssist.js';
 import { libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
 import {
     FinishTranscription,
@@ -104,6 +105,16 @@ export async function finishDraft(draft) {
 
     if (hasInconsistency(annotated)) {
         const go = await confirmAction(/** @type {string} */ (translate('transcription.finishInconsistentWarning')), {
+            confirmLabel: /** @type {string} */ (translate('transcription.finishAnyway'))
+        });
+        if (!go) return null;
+    }
+
+    // Propositions nobody has accepted or withdrawn are announced, never held against Terminer
+    // (ADR-0044 rule 2): the count is in the question, the strip's counter is one click away.
+    const { proposals, doubtful } = assistCounts(annotated);
+    if (proposals > 0) {
+        const go = await confirmAction(/** @type {string} */ (translate('transcription.assist.finishWarning', { n: proposals, d: doubtful })), {
             confirmLabel: /** @type {string} */ (translate('transcription.finishAnyway'))
         });
         if (!go) return null;
