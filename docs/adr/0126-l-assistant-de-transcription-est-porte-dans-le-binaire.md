@@ -1,7 +1,9 @@
 # ADR-0126 — L'assistant de transcription est porté dans le binaire : les pixels dans la webview, le décodeur en Go, ses actions marquées dans le brouillon
 
-Statut : proposée.
-Prolonge : ADR-0108 (cadre de la vision, inchangé, règle 4 comprise), ADR-0110 (format des poids).
+Statut : acceptée le 2026-12-17 (décision de l'utilisateur).
+Amende : ADR-0108 règle 4 (l'a priori du moteur, décision 4) et règle 6 (rien n'est appris chez
+l'utilisateur, décision 9).
+Prolonge : ADR-0108 (cadre de la vision), ADR-0110 (format des poids).
 Voir aussi : ADR-0044 (transcrire n'est pas jouer), ADR-0045 (le brouillon), ADR-0057 (l'API de
 transcription), ADR-0082 (Repères), ADR-0092 (aucune frappe avalée), ADR-0109 (événements),
 ADR-0111 (discrimination entre candidats).
@@ -56,18 +58,31 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    référence Python sur les mêmes entrées (réseaux : écart de log-probabilité ≤ 1e-3, argmax
    identique ; événements et décodeur : sorties identiques). La source d'images de la webview
    est jugée en injectant ses images dans la chaîne Python. La chaîne portée de bout en bout
-   tient le résultat assisté de N297/N299 à une action près par match. Les seuils et le banc
+   tient le résultat assisté de N297/N299, a priori allumé, à une action près par match. Les seuils et le banc
    sont dans `tasks/transcription-vision/plan-E.md` ; ce banc est la porte de la première
    tranche.
-4. **L'a priori gammonNet est un réglage séparé, éteint.** ADR-0108 règle 4 tient : le
-   décodeur porté choisit sans équité. L'a priori e1 (température 0,5, λ 0,5) est porté comme
-   un terme que l'on peut allumer, éteint par défaut ; l'allumer est une décision de
-   l'utilisateur, qui amenderait la règle 4. L'équité peut en revanche *augmenter le doute*
-   (trait Δéq de la carte S4) : elle montre un blunder, elle ne le choisit jamais.
-5. **Une Action porte sa provenance.** Une action écrite par l'assistant est une
-   *Proposition* : elle porte `assist`, son état et sa raison. Toute action sans `assist` est un
-   fait de l'utilisateur. La provenance est une donnée du brouillon (format du document 4, pas
-   `DatabaseVersion`, ADR-0045 règle 1) et ne survit pas à Terminer (ADR-0044 règle 3).
+4. **L'a priori gammonNet est allumé par défaut, réglable, et ce qu'il fait basculer est
+   montré** (amende ADR-0108 règle 4, décision de l'utilisateur). Le décodeur porté utilise
+   l'a priori e1 de la campagne (température 0,5, λ 0,5), celui du décodeur mesuré. Un réglage
+   du panneau de configuration l'éteint. Allumé, chaque coup que l'a priori a fait basculer,
+   c'est-à-dire chaque coup où la lecture visuelle seule aurait choisi un autre candidat, porte
+   l'état *à vérifier* avec la raison « a priori ». Ces coups forment une liste que l'on
+   parcourt avec la navigation du doute (règle 7), pour une vérification rapide après coup : un
+   blunder que l'a priori aurait blanchi n'est pas caché, il est désigné. Le chiffre qui
+   justifie ce choix (campagne, S5a, R1-R4) : au décodage complet, le rappel des blunders passe
+   de 0,49 sans a priori à 0,62 avec, parce que le décodage garde mieux le fil ; en mode
+   assisté, 119 corrections avec contre 126 sans. L'équité sert aussi à *augmenter le doute*
+   (trait Δéq de la carte S4).
+5. **Une Action porte sa provenance, et la vérification survit au Match.** Une action écrite
+   par l'assistant est une *Proposition* : elle porte `assist`, son état et sa raison. Toute
+   action sans `assist` est un fait de l'utilisateur. Dans le brouillon, la provenance est une
+   donnée du document (format 4, pas `DatabaseVersion`, ADR-0045 règle 1). Elle distingue :
+   saisie ou corrigée par l'utilisateur ; Proposition acceptée une à une (Entrée) ;
+   Proposition acceptée en bloc ; Proposition non relue. À Terminer, chaque coup du Match garde
+   un seul bit, *vérifié*, vrai pour les deux premiers cas seulement : c'est la donnée dont
+   l'apprentissage local a besoin (règle 9). Ce bit ne change ni l'analyse, ni les
+   statistiques, ni le `.mat` (ADR-0044 règle 3) ; il est hors de
+   `issuance.CarriedMetadataKeys` et ne voyage pas avec un export.
 6. **Trois gestes, sur le contrat de tout le monde.** `assist_propose` remplace les
    Propositions situées après une ancre par une nouvelle suite et garde à leur place, par ordre
    de Repère, les actions de l'utilisateur qui s'y trouvent. `assist_withdraw` retire les
@@ -91,6 +106,18 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    brouillon sans Proposition se comporte exactement comme aujourd'hui. `Ctrl+Z` défait un lot
    comme tout geste ; après réouverture, `assist_withdraw` reste. Terminer avec des douteuses
    non relues en dit le nombre, cliquable, sans rien empêcher (ADR-0044 règle 2).
+9. **L'assistant apprend des transcriptions vérifiées de la base, sans jamais réentraîner le
+   décodeur** (amende ADR-0108 règle 6, décision de l'utilisateur). Il n'apprend que des coups
+   *vérifiés* (règle 5), jamais d'une Proposition acceptée en bloc. Trois niveaux, dans cet
+   ordre : (1) la calibration des 8 coins et de la couleur, mémorisée par matériel ; (2) le
+   recalibrage de la carte de doute ; (3) le réajustement des lecteurs de pions et de dés dans
+   l'app. Le décodeur, ses paramètres et l'a priori ne sont jamais réentraînés. Un modèle n'est
+   adopté que s'il fait au moins aussi bien que le précédent sur la dernière transcription
+   vérifiée, mise de côté pour ce test ; sinon l'ancien reste, et l'on peut toujours revenir à
+   une version antérieure, jusqu'aux poids embarqués. Les poids appris sont versionnés par base,
+   comme un cache de la base : jamais exportés par les exports ordinaires (ADR-0007), jamais
+   envoyés nulle part. Dès les premières tranches, le chargeur de poids lit un modèle par
+   (sorte, version), dont la version 0 est celle du binaire.
 
 ## Conséquences
 
@@ -109,7 +136,12 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
   second jeu de règles, ADR-0045 règle 9) ; un second éditeur ou un panneau « assisté »
   (exigence 4) ; la provenance hors du brouillon (une Proposition doit rester identifiable
   après réouverture, en CLI et sur le démon) ; un pourcentage affiché (ADR-0108 règle 5) ;
-  l'a priori allumé par défaut.
+  l'a priori sans la liste des coups qu'il a fait basculer ; apprendre d'une Proposition
+  acceptée en bloc ; réentraîner le décodeur sur le poste ; adopter un modèle appris sans le
+  comparer au précédent.
+- Le bit *vérifié* du coup est un changement de schéma, porté par E1 : bump de
+  `DatabaseVersion`, migrations SQLite et PostgreSQL, test de migration. La table des poids
+  appris vient avec l'apprentissage local (P10), autre bump.
 
 ## Garde
 
