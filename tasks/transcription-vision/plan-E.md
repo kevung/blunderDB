@@ -141,8 +141,9 @@ Coûts en jours d'ouvrier : S ≤ ½, M 1-2, L 3-5, XL 5-8 ; calcul machine à p
 | P8 | A priori : réglage, coups basculés à vérifier, liste | M | Opus | P5, E2 |
 | P9 | Journal du temps d'utilisateur et mesure de E | S + mesure | Sonnet (mesure Opus) | P7 |
 | P10 | Apprentissage local sur les transcriptions vérifiées | XL | Opus | P9 |
+| P11 | Paquet de contribution : vignettes vérifiées partagées volontairement avec le mainteneur | L | Opus | P10 |
 
-Total : environ 30 à 50 jours d'ouvrier, dont P10 5 à 8.
+Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 
 ### F0 — Banc de fidélité (vision-proto + blunderDB, Opus, M)
 
@@ -313,6 +314,24 @@ Total : environ 30 à 50 jours d'ouvrier, dont P10 5 à 8.
   `migration_test.go`.
 - Doc : `doc-a-republier.md`.
 
+### P11 — Paquet de contribution (blunderDB + outil du mainteneur, Opus, L) — après P10
+
+- Livre : un export volontaire, depuis l'app, d'un fichier « paquet de contribution » : les
+  vignettes recadrées de cases et de dés et leurs étiquettes, tirées des seules actions
+  vérifiées (la même sélection que P10), plus en option les traces d'observations (nombres,
+  sans image) pour les événements. Jamais la vidéo entière, ni une image de la salle ou d'un
+  visage. L'utilisateur choisit les matchs, voit le contenu et un court texte d'accord avant
+  l'écriture ; il envoie le fichier lui-même : l'app n'émet rien sur le réseau.
+- Côté mainteneur, hors du binaire (vision-proto) : ingestion des paquets, contrôle de
+  cohérence (une contribution fausse ou incohérente est écartée), réentraînement du modèle
+  commun, adoption seulement s'il bat le modèle livré sur un banc fixe, livraison des poids
+  dans une release (ADR-0110).
+- On partage des données, pas des poids : des lecteurs ajustés sur des matériels différents se
+  moyennent mal ; les poids appris par P10 restent un cache de la base, jamais exporté (ADR-0007).
+- Tests : le paquet ne contient que des actions vérifiées ; aucune image hors des vignettes ;
+  export ordinaire inchangé ; refus d'un paquet incohérent à l'ingestion.
+- Doc : `doc-a-republier.md` (export, accord, contenu).
+
 ## Ordre
 
 1. F0 et E1 en parallèle.
@@ -321,7 +340,7 @@ Total : environ 30 à 50 jours d'ouvrier, dont P10 5 à 8.
    doute, dans le panneau actuel.
 4. P4, puis P5 (le gros morceau), **aussitôt P8**, puis P6.
 5. P7, puis P9.
-6. P10, en dernier.
+6. P10, puis P11.
 
 ## Décisions de l'utilisateur (2026-12-17)
 
