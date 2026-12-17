@@ -117,3 +117,29 @@ func TestAssistProvenanceSurvivesTheMatch(t *testing.T) {
 		t.Errorf("bits after a second finish %+v, want %+v", again, bits)
 	}
 }
+
+// materialize writes the bits finish would: a Match written in one call is
+// no source of unverified moves passed off as unknown.
+func TestMaterializeWritesTheVerifiedBits(t *testing.T) {
+	ctx := context.Background()
+	store := newStore(t)
+	svc := New(store, Options{})
+	actions := typedActions(t, svc)
+	actions[2].Accepted = transcript.AcceptedBulk
+	actions[3].Assist = &transcript.Assist{State: transcript.AssistCheck}
+	res, err := svc.Materialize(ctx, "1", transcript.Header{MatchLength: 7}, actions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bits, err := store.(storage.MoveVerificationProvider).MoveVerifications().MatchVerification(ctx, "1", res.MatchID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []bool
+	for _, b := range bits {
+		got = append(got, b.Verified)
+	}
+	if want := []bool{true, true, false, false}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("materialised bits %v, want %v", got, want)
+	}
+}

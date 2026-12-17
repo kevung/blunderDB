@@ -76,13 +76,15 @@ func (s *Service) Materialize(ctx context.Context, scope string, header transcri
 	// The Repères give the durations, as a Replay of the same draft would.
 	transcript.TimeActions(actions, infos)
 	parts := transcript.BuildPlayed(header, games, infos, false)
+	// The same bits a draft finished Action by Action would leave.
+	parts.SetVerified(actions, infos)
 	if len(parts.Games) == 0 {
 		return nil, fmt.Errorf("transcription: nothing to materialise, no Action opens a game: %w", storage.ErrInvalid)
 	}
 	matchHeader := *parts.Match
 	matchHeader.MatchHash, matchHeader.CanonicalHash = MatchHashes(parts)
 
-	res, err := s.writeNewMatch(ctx, scope, MatchGraph(parts), matchHeader)
+	res, err := s.writeNewMatch(ctx, scope, MatchGraph(parts), matchHeader, verificationOf(parts))
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +100,7 @@ func (s *Service) Materialize(ctx context.Context, scope string, header transcri
 
 // writeNewMatch is Materialize's transaction: the graph hash-less and the
 // hashes stated afterwards, as writeMatch does and for the same reason.
-func (s *Service) writeNewMatch(ctx context.Context, scope string, graph *ingest.MatchGraph, header domain.Match) (ingest.WriteResult, error) {
+func (s *Service) writeNewMatch(ctx context.Context, scope string, graph *ingest.MatchGraph, header domain.Match, verified []storage.MoveVerification) (ingest.WriteResult, error) {
 	var res ingest.WriteResult
 	tx, err := s.store.BeginTx(ctx)
 	if err != nil {
@@ -120,6 +122,11 @@ func (s *Service) writeNewMatch(ctx context.Context, scope string, graph *ingest
 	// its header is restated: the swap then turns header and games together.
 	if err := placeMainPlayerFirst(ctx, tx, scope, &res); err != nil {
 		return fail(err)
+	}
+	if p, ok := tx.(storage.MoveVerificationProvider); ok {
+		if err := p.MoveVerifications().SetMatchVerification(ctx, scope, res.MatchID, verified); err != nil {
+			return fail(err)
+		}
 	}
 	return res, tx.Commit()
 }

@@ -43,15 +43,21 @@ func MatchParts(doc Document) (*domain.Match, []*domain.Game, map[int64][]*domai
 func Build(doc Document) Parts {
 	ann := Replay(doc, 0)
 	p := BuildPlayed(doc.Header, ann.Games, ann.Actions, ann.Inconsistent())
+	p.SetVerified(doc.Actions, ann.Actions)
+	return p
+}
+
+// SetVerified states [Parts.Verified] from the Actions the Parts were built
+// from and what a walk of them derived, infos[i] describing actions[i].
+func (p *Parts) SetVerified(actions []Action, infos []ActionInfo) {
 	p.Verified = map[int64][]bool{}
-	for _, info := range ann.Actions {
-		if !makesMove(info) || info.GameIndex >= len(p.Games) {
+	for _, info := range infos {
+		if !makesMove(info) || info.GameIndex >= len(p.Games) || info.Index >= len(actions) {
 			continue
 		}
 		id := p.Games[info.GameIndex].ID
-		p.Verified[id] = append(p.Verified[id], doc.Actions[info.Index].Verified())
+		p.Verified[id] = append(p.Verified[id], actions[info.Index].Verified())
 	}
-	return p
 }
 
 // makesMove reports whether an Action is one Move of the Match: the rule
