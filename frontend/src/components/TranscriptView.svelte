@@ -156,6 +156,7 @@
     import { closeOnEscape } from '../services/escapeService.js';
     import { flawText } from '../utils/transcriptFlaws.js';
     import { diceMoveText } from '../services/transcriptionPlay.js';
+    import { ASSIST_MARK } from '../services/transcriptionAssist.js';
 
     let {
         /** A `transcript.Annotated`, verbatim. */
@@ -192,7 +193,9 @@
          * `(on) => void` when the first game is declared post-Crawford or not.
          * Absent: the declaration is not offered.
          */
-        onPostCrawford = null
+        onPostCrawford = null,
+        /** Marks the Propositions with their state; false draws the transcript as it always was. */
+        showAssist = false
     } = $props();
 
     let header = $derived(annotated?.document?.header ?? {});
@@ -491,9 +494,11 @@
     /**
      * @param {{kind: string}[]} flaws
      * @param {string} times
+     * @param {{state: string, reason?: string} | null} [assist]
      */
-    function cellTitle(flaws, times) {
-        return [flaws.length ? flawTitle(flaws) : '', times].filter(Boolean).join('\n') || undefined;
+    function cellTitle(flaws, times, assist = null) {
+        const proposal = assist ? [$t('transcription.assist.state.' + assist.state), assist.reason].filter(Boolean).join(' · ') : '';
+        return [flaws.length ? flawTitle(flaws) : '', times, proposal].filter(Boolean).join('\n') || undefined;
     }
 
     /** @param {{kind: string, rule?: string, args?: Record<string, number>}[]} flaws */
@@ -641,6 +646,7 @@
     {:else}
         {@const flaws = flawsOf(c)}
         {@const times = timesOf(c)}
+        {@const assist = showAssist && c.kind === 'action' ? (actions[c.index]?.assist ?? null) : null}
         {@const framed = c.kind === 'pending' || (c.kind === 'action' && c.index === at && pendingIndex !== c.index)}
         {#if onSelect && c.kind !== 'result'}
             <button
@@ -655,7 +661,8 @@
                 data-rule={flaws.length ? flaws.map((/** @type {{kind: string, rule?: string}} */ f) => f.rule ?? '').join(' ') : undefined}
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
-                title={cellTitle(flaws, times)}
+                data-assist={assist?.state}
+                title={cellTitle(flaws, times, assist)}
                 onclick={() => onSelect(c.index)}
                 ondblclick={() => startEdit(c)}
                 oncontextmenu={(event) => {
@@ -664,7 +671,10 @@
                     onMenu(c.index, { x: event.clientX, y: event.clientY });
                 }}
             >
-                {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}
+                {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
+                        class="assist-mark"
+                        aria-hidden="true">{ASSIST_MARK[assist.state] ?? ''}</span
+                    >{/if}
             </button>
         {:else}
             <span
@@ -679,9 +689,13 @@
                 data-rule={flaws.length ? flaws.map((/** @type {{kind: string, rule?: string}} */ f) => f.rule ?? '').join(' ') : undefined}
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
-                title={cellTitle(flaws, times)}
+                data-assist={assist?.state}
+                title={cellTitle(flaws, times, assist)}
             >
-                {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}
+                {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
+                        class="assist-mark"
+                        aria-hidden="true">{ASSIST_MARK[assist.state] ?? ''}</span
+                    >{/if}
             </span>
         {/if}
     {/if}
@@ -879,6 +893,22 @@
 
     .flaw-mark {
         margin-left: var(--space-1);
+    }
+
+    .assist-mark {
+        margin-left: var(--space-1);
+        color: var(--color-text-muted);
+    }
+
+    /* A Proposition is drawn italic until someone has looked at it; doubt shows by shape and weight. */
+    .cell[data-assist] {
+        font-style: italic;
+    }
+
+    .cell[data-assist='check'] .assist-mark,
+    .cell[data-assist='uncertain'] .assist-mark {
+        color: var(--color-warning, var(--color-danger));
+        font-weight: 700;
     }
 
     .cell.result {

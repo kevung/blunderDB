@@ -88,8 +88,11 @@
         transcriptionLibrary,
         resetTranscriptionKeys,
         noticeTranscription,
-        clearTranscriptionNotice
+        clearTranscriptionNotice,
+        transcriptionAssistStore,
+        setAssistOn
     } from '../stores/transcriptionStore.js';
+    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture } from '../services/transcriptionAssist.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -211,6 +214,12 @@
     let editingSlot = $derived(!!annotated?.entry && !(annotated.entry.dice?.[0] > 0) && !(annotated.entry.dice?.[1] > 0));
     let keyContext = $derived({ expects, mode, editing: editingSlot });
 
+    // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
+    // switch only decides whether the assistant writes more. Without any, nothing of this exists.
+    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0 });
+    let assistShown = $derived(assistCount.proposals > 0);
+    let cursorProposal = $derived(assistShown ? proposalAt(annotated, annotated?.cursor ?? -1) : null);
+
     // L'indicateur de la barre (ADR-0092) : le mode, ce qu'Entrée valide, ce que font les
     // chiffres. Le théâtre cache cette barre : il montre le même, lu dans le store.
     let modeBadge = $derived(
@@ -220,7 +229,8 @@
                   n: cursorRowNumber(annotated),
                   move: annotated?.entry?.notation || (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE ? ($selectedMoveStore ?? '') : ''),
                   rolled: keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE,
-                  phase: DICE_KINDS.has(expects) ? keys.phase : 'answer'
+                  phase: DICE_KINDS.has(expects) ? keys.phase : 'answer',
+                  ...(cursorProposal ? { proposal: cursorProposal.state } : {})
               }
             : null
     );
@@ -843,7 +853,8 @@
 
     let moreMenuItems = $derived([
         { label: $t('transcription.matModal'), onClick: () => (matOpen = true) },
-        { label: $t('transcription.exportMat'), onClick: handleExport, disabled: busy }
+        { label: $t('transcription.exportMat'), onClick: handleExport, disabled: busy },
+        ...(VISION_AVAILABLE && $transcriptionAssistStore ? [{ label: $t('transcription.assist.inject'), onClick: injectProposals, disabled: busy }] : [])
     ]);
 
     /** @param {string} source a local path or an http(s) URL; '' detaches */
@@ -1466,6 +1477,14 @@
             return;
         }
 
+        // The doubtful Propositions' keys exist only while there is one: otherwise `u` is as free as ever.
+        if (assistShown && (event.key === 'u' || event.key === 'U') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            goDoubtful(event.key === 'U' || event.shiftKey ? -1 : 1);
+            return;
+        }
+
         const result = pressKey(keys, event, keyContext);
         if (result.commands[0]?.kind === COMMAND.DANCE_ROLL) {
             event.preventDefault();
@@ -1614,6 +1633,47 @@
         danced = false;
         run([{ kind }]).then(settleCursor);
         panelEl?.focus({ preventScroll: true });
+    }
+
+    /**
+     * The doubtful Proposition after (1) or before (-1) the Cursor, walked to like any cell.
+     *
+     * @param {1 | -1} direction
+     */
+    function goDoubtful(direction) {
+        const ann = get(transcriptionStore)?.annotated;
+        if (!ann) return;
+        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction);
+        if (target === null) {
+            noticeTranscription('transcription.assist.noDoubtful');
+            return;
+        }
+        resetTranscriptionKeys();
+        ranked = [];
+        unranked = false;
+        danced = false;
+        const commands = cursorCommands(ann, target);
+        if (commands.length) applyResult({ state: initialKeyState(), commands });
+        panelEl?.focus({ preventScroll: true });
+    }
+
+    // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
+    // batch as one step, and nothing the user typed is in their range.
+    function acceptUpToHere() {
+        const at = annotated?.cursor ?? 0;
+        sendGesture(acceptUpToGesture(Math.min(at, (annotated?.document?.actions?.length ?? 1) - 1)));
+    }
+    function withdrawAll() {
+        sendGesture(withdrawAllGesture(annotated));
+    }
+    function withdrawHere() {
+        if (cursorProposal) sendGesture(withdrawOneGesture(cursorProposal.index));
+    }
+    function acceptHere() {
+        if (cursorProposal) runCommand(COMMAND.VALIDATE);
+    }
+    function injectProposals() {
+        if (annotated) sendGesture(fictiveProposeGesture(annotated));
     }
 
     // Ctrl combos are always global (isAlwaysGlobal): undo/redo arrive through a store.
@@ -2220,6 +2280,20 @@
                         {$t('transcription.metadata')}
                     </button>
                 </div>
+                {#if VISION_AVAILABLE}
+                    <div class="bar-group">
+                        <button
+                            class="new-btn"
+                            class:active={$transcriptionAssistStore}
+                            aria-pressed={$transcriptionAssistStore}
+                            onclick={() => setAssistOn(!$transcriptionAssistStore)}
+                            title={$t('transcription.assist.toggleTooltip')}
+                            data-testid="transcription-assist-toggle"
+                        >
+                            {$t('transcription.assist.toggle')}
+                        </button>
+                    </div>
+                {/if}
                 <div class="bar-group bar-exit">
                     <button
                         class="icon-btn more-btn"
@@ -2369,9 +2443,42 @@
                         <!-- Incohérence marquée, jamais refusée (ADR-0044), visible sans chercher. -->
                         <p class="flag">{$t('transcription.inconsistencyPrefix')} {lastFlags.join(' · ')}</p>
                     {/if}
+                    {#if assistShown}
+                        <div class="assist-strip" role="group" aria-label={$t('transcription.assist.strip')} data-testid="assist-strip">
+                            <span data-testid="assist-proposals">{$t('transcription.assist.proposals', { n: assistCount.proposals })}</span>
+                            <button type="button" class="new-btn" onclick={() => goDoubtful(1)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
+                                {$t('transcription.assist.doubtful', { n: assistCount.doubtful })}
+                            </button>
+                            <button
+                                type="button"
+                                class="new-btn"
+                                onclick={() => goDoubtful(-1)}
+                                title={$t('transcription.assist.prev')}
+                                aria-label={$t('transcription.assist.prev')}
+                                data-testid="assist-prev">◀</button
+                            >
+                            <button
+                                type="button"
+                                class="new-btn"
+                                onclick={() => goDoubtful(1)}
+                                title={$t('transcription.assist.next')}
+                                aria-label={$t('transcription.assist.next')}
+                                data-testid="assist-next">▶</button
+                            >
+                            {#if cursorProposal}
+                                <button type="button" class="new-btn" onclick={acceptHere} data-testid="assist-accept-one">{$t('transcription.assist.acceptOne')}</button>
+                                <button type="button" class="new-btn" onclick={withdrawHere} data-testid="assist-withdraw-one">{$t('transcription.assist.withdrawOne')}</button>
+                            {/if}
+                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto"
+                                >{$t('transcription.assist.acceptUpTo')}</button
+                            >
+                            <button type="button" class="new-btn" onclick={withdrawAll} data-testid="assist-withdraw-all">{$t('transcription.assist.withdrawAll')}</button>
+                        </div>
+                    {/if}
                     <TranscriptView
                         bind:this={transcriptView}
                         {annotated}
+                        showAssist={assistShown}
                         cursor={annotated?.cursor ?? 0}
                         players={[playerName(0), playerName(1)]}
                         onSelect={selectAction}
@@ -2582,6 +2689,15 @@
         column-gap: var(--space-3);
         row-gap: var(--space-1);
         flex: 0 0 auto;
+    }
+
+    .assist-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1);
+        padding: var(--space-1) 0;
+        font-size: var(--font-size-small);
     }
 
     .bar-group {

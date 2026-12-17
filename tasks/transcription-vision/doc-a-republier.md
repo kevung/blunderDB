@@ -48,3 +48,34 @@ Dans la table du panneau de transcription, entre `[ / ] (vidéo attachée)` et `
 ```rst
    "g / MAJ-G (vidéo attachée)", "Sauter au marqueur suivant / précédent de la ligne de temps sous la vidéo, lecture ou pause conservée (:ref:`détail <transcription_vision>`)."
 ```
+
+Dans la même table, après la ligne `g / MAJ-G` :
+
+```rst
+   "u / MAJ-U (propositions de l'assistant)", "Aller à la proposition douteuse suivante / précédente, en bouclant (:ref:`détail <transcription_assistant>`)."
+```
+
+## `doc/source/manuel_matchs.rst` : l'assistant de transcription
+
+À la suite du texte de la vue du plateau :
+
+```rst
+.. _transcription_assistant:
+
+**L'assistant de transcription.** Le bouton *Assistant* de la barre du panneau l'allume
+ou l'éteint à tout moment ; il est retenu sur ce poste. Éteint, l'assistant ne propose
+rien et le panneau est celui de la saisie manuelle. Ce que l'assistant écrit est une
+*proposition* : une action en italique, marquée de la forme de son état, un cercle
+(sûre), un losange (à vérifier) ou un triangle (incertaine) ; l'info-bulle de la cellule
+en donne la raison. Les deux derniers états sont les propositions *douteuses*.
+
+Tant qu'il reste une proposition, une ligne au-dessus de la transcription les compte ;
+le nombre de douteuses se clique et mène à la suivante, comme *U* et *MAJ-U*. Une
+proposition s'accepte seule (*Entrée*, ou *Accepter*, quand le Cursor est dessus) ou se
+retire seule ; *Accepter jusqu'ici* accepte en bloc les propositions jusqu'à la cellule
+courante, *Retirer les propositions* les retire toutes. Corriger une proposition la
+remplace par la saisie de l'utilisateur, qui n'est jamais touchée par ces gestes.
+*CTRL-Z* défait un lot comme n'importe quel geste. *Terminer* annonce le nombre de
+propositions non relues, dont les douteuses, sans rien interdire : elles passent dans le
+Match telles quelles.
+```

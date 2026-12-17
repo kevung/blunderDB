@@ -1536,6 +1536,30 @@
             "entry": "数字: 確定して次のロール",
             "roll": "数字: ロール",
             "edit": "数字: {n} 手目のダイスを打ち直す"
+        },
+        "assist": {
+            "toggle": "アシスタント",
+            "toggleTooltip": "転記アシスタントのオン・オフ",
+            "strip": "アシスタントの提案",
+            "proposals": "提案 {n} 件",
+            "doubtful": "疑わしい {n} 件",
+            "doubtfulTooltip": "次の疑わしい提案へ",
+            "prev": "前の疑わしい提案 (Shift+U)",
+            "next": "次の疑わしい提案 (U)",
+            "acceptOne": "承認",
+            "withdrawOne": "この提案を取り下げる",
+            "acceptUpTo": "ここまで承認",
+            "acceptUpToTooltip": "現在のセルまでの提案をすべて承認",
+            "withdrawAll": "提案を取り下げる",
+            "noDoubtful": "疑わしい提案はありません。",
+            "inject": "テスト用の手を提案",
+            "modeProposal": "提案: {state}",
+            "finishWarning": "アシスタントの提案 {n} 件が未確認です (うち疑わしい {d} 件)。マッチにはそのまま残ります。それでも完了しますか？",
+            "state": {
+                "sure": "確実",
+                "check": "要確認",
+                "uncertain": "不確か"
+            }
         }
     },
     "transcript": {

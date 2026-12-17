@@ -1536,6 +1536,30 @@
             "entry": "cifras: validar y tirada siguiente",
             "roll": "cifras: tirada",
             "edit": "cifras: reescribir los dados de {n}"
+        },
+        "assist": {
+            "toggle": "Asistente",
+            "toggleTooltip": "Activar o desactivar el asistente de transcripción",
+            "strip": "Propuestas del asistente",
+            "proposals": "{n} propuesta(s)",
+            "doubtful": "{n} dudosa(s)",
+            "doubtfulTooltip": "Ir a la siguiente dudosa",
+            "prev": "Dudosa anterior (Mayús+U)",
+            "next": "Dudosa siguiente (U)",
+            "acceptOne": "Aceptar",
+            "withdrawOne": "Retirar esta",
+            "acceptUpTo": "Aceptar hasta aquí",
+            "acceptUpToTooltip": "Aceptar todas las propuestas hasta la celda actual incluida",
+            "withdrawAll": "Retirar las propuestas",
+            "noDoubtful": "Ninguna propuesta dudosa.",
+            "inject": "Proponer jugadas de prueba",
+            "modeProposal": "propuesta {state}",
+            "finishWarning": "{n} propuesta(s) del asistente no se han revisado, {d} dudosa(s). Se conservan tal cual en el Match. ¿Terminar de todos modos?",
+            "state": {
+                "sure": "segura",
+                "check": "por verificar",
+                "uncertain": "incierta"
+            }
         }
     },
     "transcript": {

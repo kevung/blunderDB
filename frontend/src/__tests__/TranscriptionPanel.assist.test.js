@@ -1,0 +1,371 @@
+/**
+ * TranscriptionPanel.assist.test.js — les Propositions de l'assistant dans le panneau (ADR-0126).
+ *
+ * Le panneau les dessine avec leur état, compte les douteuses, va de l'une à l'autre, accepte ou
+ * retire une Proposition ou toutes, et avertit à Terminer. Sans Proposition, ou l'interrupteur
+ * absent, il est celui d'avant : même DOM, mêmes frappes.
+ */
+
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { get } from 'svelte/store';
+
+const visionSwitch = vi.hoisted(() => ({ on: true }));
+vi.mock('../vision/available.js', () => ({
+    get VISION_AVAILABLE() {
+        return visionSwitch.on;
+    }
+}));
+vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(), confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
+vi.mock('../../wailsjs/go/database/Database.js', () => ({
+    TranscriptionCandidates: vi.fn().mockResolvedValue({}),
+    ListTranscriptions: vi.fn().mockResolvedValue([]),
+    CreateTranscription: vi.fn(),
+    OpenTranscription: vi.fn(),
+    ApplyTranscriptionGesture: vi.fn(),
+    FinishTranscription: vi.fn().mockResolvedValue({ match_id: 7 }),
+    AbandonTranscription: vi.fn(),
+    EditMatchTranscription: vi.fn(),
+    MatchTranscriptionLosses: vi.fn(),
+    SuggestTranscriptionMatFilename: vi.fn(),
+    ExportTranscriptionMAT: vi.fn(),
+    PendingTranscriptionAnalysis: vi.fn().mockResolvedValue([]),
+    TranscriptionMAT: vi.fn().mockResolvedValue('')
+}));
+vi.mock('../../wailsjs/go/gui/App.js', () => ({
+    LegalMoves: vi.fn().mockResolvedValue([]),
+    PickTranscriptionVideo: vi.fn().mockResolvedValue(''),
+    OpenExportMatDialog: vi.fn(),
+    StartGammonNetMatchBatch: vi.fn()
+}));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({
+    GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(0),
+    GetGammonNetPruneK: vi.fn().mockResolvedValue(0)
+}));
+
+import { ApplyTranscriptionGesture, FinishTranscription } from '../../wailsjs/go/database/Database.js';
+import { confirmAction } from '../services/confirmService.js';
+import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
+import { transcriptionStore, clearTranscription, transcriptionAssistStore, setAssistOn, transcriptionHistoryActionStore } from '../stores/transcriptionStore.js';
+import { databasePathStore } from '../stores/databaseStore.js';
+import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
+import { registerKeys } from '../services/keyDispatch.js';
+import { blankPosition as POSITION, gestures } from './helpers/transcriptionPanel.js';
+import { doubtfulFrom, assistCounts } from '../services/transcriptionAssist.js';
+
+/** @param {number} i @param {any} [assist] */
+const action = (i, assist) => ({ side: i % 2, kind: 'unrecorded', dice: [3, 1], ...(assist ? { assist } : {}) });
+
+// 0 typed, 1 sure, 2 check, 3 typed, 4 uncertain, 5 check.
+const MIXED = [
+    action(0),
+    action(1, { state: 'sure', reason: 'Pions lus nettement' }),
+    action(2, { state: 'check', reason: 'Deux lectures proches' }),
+    action(3),
+    action(4, { state: 'uncertain', reason: 'Plateau caché' }),
+    action(5, { state: 'check', reason: 'Pion hors cadre' })
+];
+
+function annotated(/** @type {any[]} */ actions, cursor = 0) {
+    return {
+        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice' }, actions, cursor },
+        actions: actions.map((a, index) => ({
+            index,
+            side: a.side,
+            kind: a.kind,
+            before: POSITION(a.dice),
+            has_position: true,
+            notation: '???',
+            game_index: 0,
+            game_number: 1,
+            score: [0, 0],
+            move_number: index,
+            inconsistencies: []
+        })),
+        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: actions.length - 1 }],
+        entry: null,
+        next: { expects: 'checker', side: 0, position: POSITION([0, 0]), crawford: false },
+        score: [0, 0],
+        cursor
+    };
+}
+
+async function settle(times = 10) {
+    for (let i = 0; i < times; i++) {
+        await tick();
+        await Promise.resolve();
+    }
+}
+
+/** The engine's answer to a gesture: the cursor moves, the rest stays; undo is always possible. */
+function engine(/** @type {any[]} */ actions, start = 0) {
+    let at = start;
+    /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ g) => {
+        if (g.Kind === 'cursor_to') at = Math.max(0, Math.min(actions.length, g.At));
+        return Promise.resolve({ id: 1, annotated: annotated(actions, at), can_undo: true, can_redo: false });
+    });
+}
+
+async function openedPanel(/** @type {any[]} */ actions, cursor = 0) {
+    engine(actions, cursor);
+    transcriptionStore.set({ id: 1, annotated: annotated(actions, cursor) });
+    const rendered = render(TranscriptionPanel);
+    await settle();
+    document.getElementById('transcriptionPanel')?.focus();
+    return rendered;
+}
+
+/** @param {string} key */
+async function press(key, init = {}) {
+    await fireEvent.keyDown(document.activeElement ?? document, { key, code: 'Key' + key.toUpperCase(), bubbles: true, cancelable: true, ...init });
+    await settle();
+}
+
+const globalKeys = vi.fn();
+/** @type {(() => void) | null} */
+let unregisterGlobal = null;
+const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.querySelector(`[data-testid="${id}"]`));
+const cells = () => [...document.querySelectorAll('.cell[data-index]')];
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    visionSwitch.on = true;
+    localStorage.clear();
+    setAssistOn(false);
+    unregisterGlobal = registerKeys('global', globalKeys);
+    databasePathStore.set('/tmp/test.db');
+    activeTabStore.set('transcription');
+    statusBarModeStore.set('TRANSCRIBE');
+    /** @type {any} */ (confirmAction).mockResolvedValue(true);
+});
+
+afterEach(() => {
+    unregisterGlobal?.();
+    cleanup();
+    clearTranscription();
+    statusBarModeStore.set('NORMAL');
+    activeTabStore.set('position');
+});
+
+describe('the assistant off, or no Proposition: the panel as it always was', () => {
+    const typed = [action(0), action(1), action(2)];
+
+    /** The panel's DOM without the framework's anchors. */
+    function dom(/** @type {HTMLElement} */ root) {
+        const clone = /** @type {HTMLElement} */ (root.cloneNode(true));
+        const walker = document.createTreeWalker(clone, NodeFilter.SHOW_COMMENT);
+        /** @type {Node[]} */
+        const comments = [];
+        while (walker.nextNode()) comments.push(/** @type {Node} */ (walker.currentNode));
+        comments.forEach((c) => c.parentNode?.removeChild(c));
+        return clone.innerHTML.replace(/\s+/g, ' ');
+    }
+
+    test('the same DOM as with the vision cut, but for the switch itself', async () => {
+        visionSwitch.on = false;
+        const cut = await openedPanel(typed, 1);
+        const cutDom = dom(cut.container);
+        expect(cutDom).toContain('transcription-dice');
+        cleanup();
+        clearTranscription();
+
+        visionSwitch.on = true;
+        const on = await openedPanel(typed, 1);
+        const toggle = byId('transcription-assist-toggle');
+        expect(toggle).toBeTruthy();
+        toggle.parentElement?.remove();
+        expect(dom(on.container)).toBe(cutDom);
+    });
+
+    test('the same DOM with the switch on and no Proposition', async () => {
+        const off = await openedPanel(typed, 1);
+        const offDom = dom(off.container);
+        cleanup();
+        clearTranscription();
+        setAssistOn(true);
+        const on = await openedPanel(typed, 1);
+        expect(byId('transcription-assist-toggle').getAttribute('aria-pressed')).toBe('true');
+        byId('transcription-assist-toggle').setAttribute('aria-pressed', 'false');
+        byId('transcription-assist-toggle').classList.remove('active');
+        expect(dom(on.container)).toBe(offDom);
+    });
+
+    test('no strip, no mark; the key u is not taken and goes on to the rest of the application', async () => {
+        await openedPanel(typed, 1);
+        expect(byId('assist-strip')).toBeNull();
+        expect(document.querySelector('[data-assist]')).toBeNull();
+        await press('u');
+        await press('U', { shiftKey: true });
+        expect(gestures()).toEqual([]);
+        expect(globalKeys).toHaveBeenCalled();
+    });
+});
+
+describe('the switch', () => {
+    test('is on the bar, lights and goes out at any time, and is remembered', async () => {
+        await openedPanel([action(0)]);
+        const toggle = byId('transcription-assist-toggle');
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+        await fireEvent.click(toggle);
+        expect(get(transcriptionAssistStore)).toBe(true);
+        expect(toggle.getAttribute('aria-pressed')).toBe('true');
+        expect(localStorage.getItem('blunderdb.transcription.assistant')).toBe('on');
+        await fireEvent.click(toggle);
+        expect(get(transcriptionAssistStore)).toBe(false);
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    test('does not exist when the vision is cut', async () => {
+        visionSwitch.on = false;
+        setAssistOn(true);
+        await openedPanel([action(0)]);
+        expect(byId('transcription-assist-toggle')).toBeNull();
+    });
+
+    test('on, the test injection proposes through assist_propose; off, it is not offered', async () => {
+        await openedPanel([action(0)]);
+        await fireEvent.click(byId('transcription-more-button'));
+        expect(byId('transcription-more-menu').textContent).not.toMatch(/Propose|Proposer/);
+        await press('Escape');
+        setAssistOn(true);
+        await settle();
+        await fireEvent.click(byId('transcription-more-button'));
+        const item = [...byId('transcription-more-menu').querySelectorAll('button, [role="menuitem"]')].find((e) => /Proposer|Propose/.test(e.textContent ?? ''));
+        expect(item).toBeTruthy();
+        await fireEvent.click(/** @type {Element} */ (item));
+        await settle();
+        const sent = gestures().find((g) => g.Kind === 'assist_propose');
+        expect(sent.At).toBe(1);
+        expect(sent.Actions).toHaveLength(5);
+        expect(sent.Actions.every((/** @type {any} */ a) => a.assist && ['sure', 'check', 'uncertain'].includes(a.assist.state))).toBe(true);
+    });
+});
+
+describe('the doubt is visible', () => {
+    test('each Proposition shows its state by a mark and its reason in the tooltip; the user’s cells show none', async () => {
+        await openedPanel(MIXED);
+        const states = cells().map((c) => c.getAttribute('data-assist'));
+        expect(states).toEqual([null, 'sure', 'check', null, 'uncertain', 'check']);
+        const check = cells()[2];
+        expect(check.querySelector('.assist-mark')?.textContent).toBe('◇');
+        expect(check.getAttribute('title')).toMatch(/Deux lectures proches/);
+        expect(cells()[1].querySelector('.assist-mark')?.textContent).toBe('○');
+        expect(cells()[4].querySelector('.assist-mark')?.textContent).toBe('△');
+        expect(cells()[0].querySelector('.assist-mark')).toBeNull();
+    });
+
+    test('the strip counts the Propositions and the doubtful ones', async () => {
+        await openedPanel(MIXED);
+        expect(byId('assist-proposals').textContent).toMatch(/4/);
+        expect(byId('assist-doubtful').textContent).toMatch(/3/);
+    });
+
+    test('the doubtful count is clickable: it goes to the next doubtful, from the Cursor', async () => {
+        await openedPanel(MIXED, 0);
+        await fireEvent.click(byId('assist-doubtful'));
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'cursor_to', At: 2, Hole: false });
+    });
+
+    test('two keys go to the next and the previous doubtful, wrapping around', async () => {
+        await openedPanel(MIXED, 2);
+        await press('u');
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'cursor_to', At: 4 });
+        await press('U', { shiftKey: true });
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'cursor_to', At: 2 });
+    });
+
+    test('the Cursor on a Proposition says so in the mode badge', async () => {
+        await openedPanel(MIXED, 2);
+        expect(byId('transcription-mode').getAttribute('data-proposal')).toBe('check');
+        cleanup();
+        clearTranscription();
+        await openedPanel(MIXED, 0);
+        expect(byId('transcription-mode').hasAttribute('data-proposal')).toBe(false);
+    });
+
+    test('the keys are in the shortcut map of the vision', async () => {
+        const { SHORTCUTS } = await import('../services/shortcutMap.js');
+        expect(SHORTCUTS.transcription.keys).toEqual(expect.arrayContaining(['u', 'Shift+U']));
+    });
+});
+
+describe('accepting and withdrawing', () => {
+    test('accept up to here: one bulk gesture, the Cursor’s cell included', async () => {
+        await openedPanel(MIXED, 2);
+        await fireEvent.click(byId('assist-accept-upto'));
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'assist_accept', To: 3 });
+    });
+
+    test('withdraw all: one gesture over the whole document, nothing else sent', async () => {
+        await openedPanel(MIXED, 0);
+        await fireEvent.click(byId('assist-withdraw-all'));
+        await settle();
+        expect(gestures()).toEqual([{ Kind: 'assist_withdraw', At: 0, To: MIXED.length }]);
+    });
+
+    test('one Proposition: Accept validates it as it stands, Withdraw removes that one alone', async () => {
+        await openedPanel(MIXED, 2);
+        await fireEvent.click(byId('assist-withdraw-one'));
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'assist_withdraw', At: 2, To: 3 });
+        await fireEvent.click(byId('assist-accept-one'));
+        await settle();
+        expect(gestures().at(-1)).toEqual({ Kind: 'validate' });
+    });
+
+    test('the buttons on one Proposition are absent when the Cursor is on a typed action', async () => {
+        await openedPanel(MIXED, 0);
+        expect(byId('assist-accept-one')).toBeNull();
+        expect(byId('assist-withdraw-one')).toBeNull();
+    });
+
+    test('Ctrl+Z after a batch asks the engine to undo, like any gesture', async () => {
+        await openedPanel(MIXED, 0);
+        await fireEvent.click(byId('assist-withdraw-all'));
+        await settle();
+        transcriptionHistoryActionStore.set('undo');
+        await settle();
+        expect(gestures().at(-1)).toEqual({ Kind: 'undo' });
+    });
+});
+
+describe('Terminer', () => {
+    const finish = () => /** @type {HTMLElement} */ (document.querySelector('.bar-exit .primary-btn'));
+
+    test('warns of the Propositions nobody has reviewed, with their count, and leaves the choice', async () => {
+        await openedPanel(MIXED, 0);
+        /** @type {any} */ (confirmAction).mockResolvedValueOnce(false);
+        await fireEvent.click(finish());
+        await settle();
+        const message = /** @type {any} */ (confirmAction).mock.calls[0][0];
+        expect(message).toMatch(/4/);
+        expect(message).toMatch(/3/);
+        expect(FinishTranscription).not.toHaveBeenCalled();
+
+        await fireEvent.click(finish());
+        await settle();
+        expect(FinishTranscription).toHaveBeenCalledWith(1);
+    });
+
+    test('says nothing without a Proposition', async () => {
+        await openedPanel([action(0), action(1)], 0);
+        await fireEvent.click(finish());
+        await settle();
+        expect(confirmAction).not.toHaveBeenCalled();
+        expect(FinishTranscription).toHaveBeenCalled();
+    });
+});
+
+describe('the pure helpers', () => {
+    test('counts and the walk between doubtful Propositions', () => {
+        const ann = annotated(MIXED);
+        expect(assistCounts(ann)).toEqual({ proposals: 4, doubtful: 3 });
+        expect(doubtfulFrom(ann, 0, 1)).toBe(2);
+        expect(doubtfulFrom(ann, 5, 1)).toBe(2);
+        expect(doubtfulFrom(ann, 2, -1)).toBe(5);
+        expect(doubtfulFrom(annotated([action(0)]), 0, 1)).toBeNull();
+    });
+});
