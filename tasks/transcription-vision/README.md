@@ -54,3 +54,5 @@ divergent, l'ADR fait foi.
 
 Activer : `VISION_AVAILABLE = true` dans `frontend/src/vision/available.js` (vraie seulement sous
 `make dev` sinon), puis remettre la doc de `doc-a-republier.md`.
+
+Étape E (transcription assistée, ADR-0126 proposée) : `plan-E.md`.

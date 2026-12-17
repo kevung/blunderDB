@@ -1,6 +1,7 @@
 # ADR-0108 — L'assistant de transcription lit des images d'un fichier vidéo dans la webview et discrimine entre les candidats du moteur
 
 Statut : acceptée (décision de l'utilisateur).
+Amendée par : ADR-0126 (règle 4 : a priori gammonNet admis, allumé par défaut et réglable, coups basculés à vérifier ; règle 6 : apprentissage local sur les coups vérifiés, jamais le décodeur).
 Voir aussi : ADR-0044 (transcrire n'est pas jouer), ADR-0082 (la vidéo horodate les décisions),
 ADR-0092 (aucune frappe n'est avalée), ADR-0004 (capacités détectées), ADR-0007 (rien chez le
 destinataire), ADR-0057 (l'API de transcription). Les phases citent cet ADR : ADR-0109
