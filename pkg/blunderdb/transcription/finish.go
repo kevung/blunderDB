@@ -57,7 +57,7 @@ func (s *Service) Finish(ctx context.Context, scope string, id int64, exp Expect
 	header := *parts.Match
 	header.MatchHash, header.CanonicalHash = MatchHashes(parts)
 
-	res, err := s.writeMatch(ctx, scope, id, ss.rev, graph, header)
+	res, err := s.writeMatch(ctx, scope, id, ss.rev, graph, header, verificationOf(parts))
 	if errors.Is(err, storage.ErrConflict) {
 		// Another writer moved the row: the session reloads from it, or the
 		// next Finish would compare against the revision that just lost.
@@ -93,7 +93,7 @@ func (s *Service) Finish(ctx context.Context, scope string, id int64, exp Expect
 // the draft. So the graph travels hash-less and ReplaceHeader stamps them in
 // the same transaction, for a future IMPORT to dedup against. A replacement
 // is not snapshotted to the trash (ADR-0045 §3).
-func (s *Service) writeMatch(ctx context.Context, scope string, id, rev int64, graph *ingest.MatchGraph, header domain.Match) (ingest.WriteResult, error) {
+func (s *Service) writeMatch(ctx context.Context, scope string, id, rev int64, graph *ingest.MatchGraph, header domain.Match, verified []storage.MoveVerification) (ingest.WriteResult, error) {
 	var res ingest.WriteResult
 	tx, err := s.store.BeginTx(ctx)
 	if err != nil {
@@ -147,7 +147,28 @@ func (s *Service) writeMatch(ctx context.Context, scope string, id, rev int64, g
 	if err := placeMainPlayerFirst(ctx, tx, scope, &res); err != nil {
 		return fail(err)
 	}
+	if p, ok := tx.(storage.MoveVerificationProvider); ok {
+		if err := p.MoveVerifications().SetMatchVerification(ctx, scope, res.MatchID, verified); err != nil {
+			return fail(err)
+		}
+	}
 	return res, tx.Commit()
+}
+
+// verificationOf is the verified bit of each Move the Parts hold, named as the
+// store names a Move: its game's number and its own (ADR-0126 rule 5).
+func verificationOf(parts transcript.Parts) []storage.MoveVerification {
+	out := []storage.MoveVerification{}
+	for _, g := range parts.Games {
+		bits := parts.Verified[g.ID]
+		for k, mv := range parts.Moves[g.ID] {
+			if k >= len(bits) {
+				break
+			}
+			out = append(out, storage.MoveVerification{GameNumber: g.GameNumber, MoveNumber: mv.MoveNumber, Verified: bits[k]})
+		}
+	}
+	return out
 }
 
 // placeMainPlayerFirst swaps the written Match when the library's Main
@@ -311,6 +332,9 @@ func (s *Service) EditMatch(ctx context.Context, scope string, matchID int64) (*
 		doc.Header.VideoSource = *m.VideoSource
 	}
 	RestoreTimecodes(&doc, games, moves)
+	if err := s.restoreVerification(ctx, scope, matchID, &doc); err != nil {
+		return nil, nil, err
+	}
 
 	st, err := s.insert(ctx, scope, doc)
 	return st, losses, err
@@ -329,4 +353,39 @@ func MatchGraph(parts transcript.Parts) *ingest.MatchGraph { return ingest.Trans
 // MatchHashes is [ingest.TranscriptHashes].
 func MatchHashes(parts transcript.Parts) (matchHash, canonicalHash string) {
 	return ingest.TranscriptHashes(parts)
+}
+
+// restoreVerification gives back to a reopened Match's Actions what the Match
+// kept of their provenance: a Move that was not verified comes back accepted in
+// bulk, so that finishing again does not verify it on nobody's say. A Move with
+// no bit at all — imported, or finished before the bit existed — comes back a
+// fact of the user, as it always did.
+func (s *Service) restoreVerification(ctx context.Context, scope string, matchID int64, doc *transcript.Document) error {
+	p, ok := s.store.(storage.MoveVerificationProvider)
+	if !ok {
+		return nil
+	}
+	bits, err := p.MoveVerifications().MatchVerification(ctx, scope, matchID)
+	if err != nil {
+		return fmt.Errorf("match %d: %w", matchID, err)
+	}
+	unverified := map[[2]int32]bool{}
+	for _, b := range bits {
+		if !b.Verified {
+			unverified[[2]int32{b.GameNumber, b.MoveNumber}] = true
+		}
+	}
+	if len(unverified) == 0 {
+		return nil
+	}
+	ann := transcript.Replay(*doc, 0)
+	for i, info := range ann.Actions {
+		if info.MoveNumber < 0 || info.GameIndex < 0 || info.GameIndex >= len(ann.Games) {
+			continue
+		}
+		if unverified[[2]int32{int32(ann.Games[info.GameIndex].Number), int32(info.MoveNumber)}] {
+			doc.Actions[i].Accepted = transcript.AcceptedBulk
+		}
+	}
+	return nil
 }

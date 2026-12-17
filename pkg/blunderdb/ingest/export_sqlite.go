@@ -1373,6 +1373,7 @@ var notExportedTables = map[string]string{
 	"lesson_progress":      "how far the user got through a lesson: personal progress, not a property of the lesson",
 	"study_mark":           "the user's own marks on positions to study",
 	"position_source_view": "how the software this library pasted a position from drew it: a display choice of the paster; the recipient's board follows its own preference",
+	"move_verification":    "whether the transcriber of this library verified each move: what its own local learning reads, never carried (ADR-0007, ADR-0126)",
 }
 
 // writeMatches copies each selected match with its games, moves and move

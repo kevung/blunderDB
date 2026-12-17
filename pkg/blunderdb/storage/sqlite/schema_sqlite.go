@@ -759,6 +759,14 @@ var schemaStatements = []string{
 		position_id INTEGER PRIMARY KEY REFERENCES position(id) ON DELETE CASCADE,
 		mover_side TEXT NOT NULL CHECK (mover_side IN ('bottom', 'top'))
 	)`,
+	// Whether each Move of a transcribed Match was verified by the person who
+	// transcribed it (storage.MoveVerificationStore, ADR-0126 rule 5): read by
+	// local learning only, never by an analysis or a statistic. A table of its
+	// own so that no move writer, exporter or journal carries it (ADR-0007).
+	`CREATE TABLE IF NOT EXISTS move_verification (
+		move_id INTEGER PRIMARY KEY REFERENCES move(id) ON DELETE CASCADE,
+		verified INTEGER NOT NULL CHECK (verified IN (0, 1))
+	)`,
 	// The positions the user marked "studied" in the library-wide study
 	// backlog: written only by that gesture, reversible, never exported (a
 	// table of its own so that no exporter carries it). Not a retention

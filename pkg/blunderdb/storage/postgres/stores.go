@@ -82,6 +82,9 @@ func (b binder) PositionDrawings() storage.DrawingStore {
 func (b binder) PositionSourceViews() storage.SourceViewStore {
 	return &sqlshared.SourceViewStore{DB: b.shared()}
 }
+func (b binder) MoveVerifications() storage.MoveVerificationStore {
+	return &sqlshared.MoveVerificationStore{DB: b.shared()}
+}
 func (b binder) PositionListFields() storage.ListFieldsStore {
 	return &sqlshared.ListFieldsStore{DB: b.shared()}
 }

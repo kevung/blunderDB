@@ -380,22 +380,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return deleteDecision(doc, out)
 
 	case GestureFlipSide:
-		if out.Cursor < 0 || out.Cursor >= len(out.Actions) {
-			return doc, ErrNoAction
-		}
-		a := &out.Actions[out.Cursor]
-		// A game's first play holds the opening roll in player order: giving it to
-		// the other camp gives that camp the higher die. A roll written against its
-		// camp is left as it is, so that the flip is what repairs it.
-		if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
-			a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-		}
-		a.Side = opponent(a.Side)
-		// Correcting a Proposition is taking it as one's own.
-		a.Assist, a.Accepted = nil, ""
-		out.Touched, out.HasTouched = out.Cursor, true
-		out.Entry = nil
-		return out, nil
+		return flipSide(doc, out)
 
 	case GestureSetLength:
 		if !g.HasLength {
@@ -480,6 +465,26 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return doc, ErrNotPure
 	}
 	return doc, badGesture("unknown gesture %q", g.Kind)
+}
+
+// flipSide is GestureFlipSide: the Action under the Cursor changes camp.
+func flipSide(doc, out Document) (Document, error) {
+	if out.Cursor < 0 || out.Cursor >= len(out.Actions) {
+		return doc, ErrNoAction
+	}
+	a := &out.Actions[out.Cursor]
+	// A game's first play holds the opening roll in player order: giving it to
+	// the other camp gives that camp the higher die. A roll written against its
+	// camp is left as it is, so that the flip is what repairs it.
+	if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
+		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+	}
+	a.Side = opponent(a.Side)
+	// Correcting a Proposition is taking it as one's own.
+	a.Assist, a.Accepted = nil, ""
+	out.Touched, out.HasTouched = out.Cursor, true
+	out.Entry = nil
+	return out, nil
 }
 
 // setScore is GestureSetScore. It refuses only the meaningless (not a game's first
