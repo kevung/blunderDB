@@ -6,7 +6,7 @@
 // lui, un `<video>` ne sait pas chercher.
 //
 //   node tools/vision/bench-frames.mjs <vidéo> <sortie> [--browser chromium|webkit]
-//        [--exe /usr/bin/chromium] [--phase 62] [--from ms] [--to ms] [--skip-dir dossier]
+//        [--exe /usr/bin/chromium] [--phase 62] [--from ms] [--to ms] [--skip-dir dossier] [--serve]
 //
 // Les images déjà écrites (`<ms>.png` ou `<ms>.jpg`, dans la sortie ou dans `--skip-dir`) sont
 // sautées : une coupure se reprend.
@@ -33,6 +33,7 @@ const phaseMs = Number(opt('phase', '62'));
 const from = Number(opt('from', '0'));
 const to = Number(opt('to', 'Infinity'));
 const skipDir = opt('skip-dir', undefined);
+const serveOnly = args.includes('--serve') && args.splice(args.indexOf('--serve'), 1);
 const [video, out] = args;
 if (!video || !out) {
     console.error('usage: bench-frames.mjs <video> <out> [--browser chromium|webkit] [--exe path] [--phase ms] [--from ms] [--to ms]');
@@ -67,6 +68,11 @@ const server = createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
+// --serve : la page et la vidéo seulement, pour un autre navigateur (WebKitGTK) qui les lit lui-même.
+if (serveOnly) {
+    console.log(`http://127.0.0.1:${port}/`);
+    await new Promise(() => {});
+}
 
 const browser = await (browserName === 'webkit' ? webkit : chromium).launch({ executablePath: exe, args: browserName === 'chromium' ? ['--autoplay-policy=no-user-gesture-required'] : [] });
 const page = await browser.newPage();
