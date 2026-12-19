@@ -518,8 +518,8 @@
             // Nobody confirmed the assistant's play when the next roll or a cube action ends its
             // turn: it is written as a Proposition. A cube action alone would write it as the user's.
             const unconfirmed = picked && !inPlace && (i < commands.length - 1 || command.kind !== COMMAND.VALIDATE || command.untimed);
-            if (unconfirmed && command.kind === COMMAND.VALIDATE) gesture.Assist = { State: picked };
-            else if (unconfirmed && CUBE_KINDS.has(command.kind)) gestures.push({ Kind: 'validate', Assist: { State: picked } });
+            if (unconfirmed && command.kind === COMMAND.VALIDATE) gesture.Assist = { state: picked };
+            else if (unconfirmed && CUBE_KINDS.has(command.kind)) gestures.push({ Kind: 'validate', Assist: { state: picked } });
             // A validation that the next roll's digit carries is not the moment the play
             // was finished on screen: it leaves the action untimed rather than timed wrong
             // (ADR-0082 rule 3). Only a validation that ends its batch — Enter, a

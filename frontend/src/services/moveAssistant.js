@@ -153,7 +153,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
                 readToMs = to;
                 if (reading) {
                     readings.push(payload(reading, reading.ms));
-                    const answer = await decide({ position: roll.position, view, readings });
+                    const answer = await decide({ position: roll.position, view, readings: [...readings] });
                     signal.throwIfAborted();
                     verdict = answer.verdict;
                 }

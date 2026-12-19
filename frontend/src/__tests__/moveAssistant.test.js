@@ -1,0 +1,141 @@
+/**
+ * moveAssistant.test.js — une passe à la fois, liée à son jet : rien de tardif n'arrive, et ce que
+ * l'assistant ne peut pas lire est dit, jamais deviné.
+ */
+
+import { describe, expect, it, vi } from 'vitest';
+import { createMoveAssistant } from '../services/moveAssistant.js';
+import { VideoBusyError } from '../vision/frameCapture.js';
+
+vi.mock('../utils/logger.js', () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
+
+/** @type {[number, number][]} player at the bottom, home on the right */
+const CORNERS = [
+    [0.9, 0.9],
+    [0.55, 0.9],
+    [0.45, 0.9],
+    [0.1, 0.9],
+    [0.1, 0.1],
+    [0.45, 0.1],
+    [0.55, 0.1],
+    [0.9, 0.1]
+];
+const SURE = { index: 4, state: 'sure', ms: 12000, answered: false };
+const NONE = { index: -1, state: 'check', reason: 'noPlay', ms: 0, answered: false };
+
+/** @param {any} [over] */
+function bench({ mark = 1, oriented = true, verdict = SURE, grab, ...over } = {}) {
+    /** @type {any[]} */
+    const told = [];
+    /** @type {any[]} */
+    const asked = [];
+    const videos = vi.fn(() => {
+        const video = document.createElement('video');
+        Object.defineProperty(video, 'videoWidth', { value: 320 });
+        Object.defineProperty(video, 'duration', { value: 20 });
+        video.load = () => {};
+        return video;
+    });
+    const createWorker = () => {
+        const worker = /** @type {any} */ ({ terminate: vi.fn() });
+        worker.postMessage = (/** @type {any} */ m) => {
+            asked.push(m);
+            const board = { points: new Float32Array(1152), bar: new Float32Array(10), seen: new Float32Array(24) };
+            queueMicrotask(() => worker.onmessage({ data: { id: m.id, result: m.kind === 'mark' ? mark : board } }));
+        };
+        return worker;
+    };
+    const decide = vi.fn(async (/** @type {any} */ r) => ({ oriented, view: { ...r.view, player1Bottom: false }, verdict: typeof verdict === 'function' ? verdict(r) : verdict }));
+    const assistant = createMoveAssistant({
+        src: 'x',
+        calibration: { corners: CORNERS, player1: { at: [0.5, 0.5], ms: 500 } },
+        decide,
+        onreading: (r) => told.push(r),
+        createVideo: videos,
+        createWorker,
+        createCapture: /** @type {any} */ (() => ({ grab: grab ?? (async (/** @type {number} */ ms) => ({ ms, width: 160, height: 120, data: new Uint8ClampedArray(160 * 120 * 4).fill(90) })) })),
+        ...over
+    });
+    return { assistant, told, asked, decide, videos };
+}
+
+const roll = (key = 'a', rollMs = 10000) => ({ key, position: { dice: [3, 1] }, rollMs, previousEndMs: 5000, nextRollMs: null });
+const finished = (/** @type {any[]} */ told, key = 'a') => vi.waitFor(() => expect(told.some((r) => r.key === key && !r.reading)).toBe(true));
+
+describe('reading the play of a roll', () => {
+    it('orients itself on the known board once, then sends every reading so far', async () => {
+        const b = bench();
+        b.assistant.start(roll());
+        await finished(b.told);
+        const [first, ...rest] = b.decide.mock.calls.map(([r]) => r);
+        expect(first.known).toBeTruthy();
+        expect(first.view).toEqual({ homeRight: true, player1Bottom: true, player1Light: true });
+        expect(rest.map((r) => r.readings.length)).toEqual([1, 2, 3]);
+        expect(rest[0].view.player1Bottom).toBe(false);
+        expect(b.told.at(-1)).toMatchObject({ key: 'a', verdict: SURE, readToMs: 20000, reading: false });
+
+        b.decide.mockClear();
+        b.assistant.start(roll('b'));
+        await finished(b.told, 'b');
+        expect(b.decide.mock.calls.some(([r]) => r.known)).toBe(false);
+        expect(b.asked.filter((m) => m.kind === 'mark')).toHaveLength(1);
+    });
+
+    it('checks the board again after a roll whose play it did not see', async () => {
+        const b = bench({ verdict: NONE });
+        b.assistant.start(roll());
+        await finished(b.told);
+        b.decide.mockClear();
+        b.assistant.start(roll('b'));
+        await finished(b.told, 'b');
+        expect(b.decide.mock.calls[0][0].known).toBeTruthy();
+    });
+
+    it('stops reading when the opponent has answered', async () => {
+        const b = bench({ verdict: { ...SURE, answered: true } });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.decide).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+        ['color', { mark: null }],
+        ['orientation', { oriented: false }],
+        [
+            'unreadable',
+            {
+                grab: async () => {
+                    throw new VideoBusyError(0, 1);
+                }
+            }
+        ]
+    ])('%s: no play', async (problem, options) => {
+        const b = bench(options);
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.told.at(-1)).toMatchObject({ problem, verdict: null });
+        expect(b.told.every((r) => r.verdict === null)).toBe(true);
+    });
+
+    it('tells nothing of a roll left behind, and keeps one video for all', async () => {
+        /** @type {(v: any) => void} */
+        let release = () => {};
+        const late = new Promise((resolve) => (release = resolve));
+        const b = bench();
+        b.decide.mockImplementationOnce(() => late);
+        b.assistant.start(roll('old'));
+        await vi.waitFor(() => expect(b.decide).toHaveBeenCalled());
+        b.assistant.start(roll('new'));
+        await finished(b.told, 'new');
+        release({ oriented: true, view: {}, verdict: SURE });
+        await new Promise((r) => setTimeout(r, 20));
+        expect(b.told.filter((r) => r.key === 'old').every((r) => r.verdict === null && r.reading)).toBe(true);
+        expect(b.videos).toHaveBeenCalledTimes(1);
+
+        const count = b.told.length;
+        b.assistant.start(roll('gone'));
+        b.assistant.cancel();
+        await new Promise((r) => setTimeout(r, 20));
+        expect(b.told.slice(count).every((r) => r.reading && !r.verdict)).toBe(true);
+    });
+});
