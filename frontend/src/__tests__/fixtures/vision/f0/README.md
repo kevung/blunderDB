@@ -22,6 +22,9 @@ Ils sont en float32 : arrondis en float16, aucun des cinq réseaux ne tient la t
 `synthetic-geometry.json`, écrit par `~/src/vision-proto/export/geometrie_js.py <dossier>` : l'image est
 une formule entière (fond, disques, bruit) que le test refait, jamais tirée d'une vidéo.
 
-- `cas` : sans puis avec homographie de recalage, sha256 du plateau redressé et des bandes selon OpenCV,
+- `cas` : coins entiers sans puis avec homographie de recalage, puis coins entre deux pixels ; sha256 du plateau redressé et des bandes selon OpenCV,
   part vue de chaque case, log-probabilités des deux lecteurs dans torch.
 - `repos` : sept images dont trois cachées par une main, la vignette de comparaison et l'image choisie.
+
+L'égalité à l'octet vaut contre OpenCV 5.0 en AVX2, coins en float32 ; refaite sur un autre processeur, la
+référence peut bouger de ±1 sur quelques pixels.

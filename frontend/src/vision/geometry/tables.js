@@ -1,9 +1,13 @@
 // The two tables of the board, rectified side by side with the bar between them, and the bands
 // the checker and bar readers take from them. The readers were trained on what OpenCV produces
 // from the same frame, so sampling, rounding and band margins are part of their input contract:
-// a nicer interpolation here would read worse. Pixel centres are at integer coordinates.
+// a nicer interpolation here would read worse. A frame reaches them reduced to FRAME_LINES, the
+// size they were trained and measured at. Pixel centres are at integer coordinates.
 
-import { applyHomography, computeHomography, invertMatrix, multiplyHomographies } from './homography.js';
+import { applyHomography, computeHomography, invertMatrix, multiplyHomographies, solveLinear } from './homography.js';
+
+/** Lines of a frame, as `benchFrameSize` reduces it; a portrait frame may have them as columns. */
+const FRAME_LINES = 480;
 
 /** Rectified board: left table, bar, right table. */
 const TABLE_WIDTH = 300;
@@ -24,7 +28,7 @@ export const IDENTITY = Object.freeze([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
 /**
  * @typedef {[number, number]} Point
- * @typedef {{ width: number, height: number, data: ArrayLike<number> }} Frame RGBA, as a canvas gives it
+ * @typedef {{ width: number, height: number, data: ArrayLike<number> }} Frame RGBA, as a canvas gives it, reduced to 480 lines (`benchFrameSize`)
  * @typedef {{ left: Point[], right: Point[] }} Tables corners of each table in the frame's pixels: top left,
  *   top right, bottom right, bottom left, as seen with the bottom player's side down
  * @typedef {{ bgr: Uint8Array, seen: Uint8Array }} RectifiedBoard `BOARD_SIZE` pixels; `seen` is 1 where the frame covers the board
@@ -100,13 +104,28 @@ export function checkerColor(logProbabilities, band) {
 
 /** @param {{ corners: Point[], width: number }} panel @returns {number[] | null} frame → panel */
 function panelHomography({ corners, width }) {
-    const result = computeHomography(corners, [
+    /** @type {Point[]} */
+    const panel = [
         [0, 0],
         [width, 0],
         [width, HEIGHT],
         [0, HEIGHT]
-    ]);
-    return result.ok ? result.H : null;
+    ];
+    if (!computeHomography(corners, panel).ok) return null;
+    // The reference takes float32 corners and multiplies them in float32 before solving in float64:
+    // corners between two pixels round differently any other way.
+    const f = Math.fround;
+    const equations = [0, 1].flatMap((axis) =>
+        corners.map((corner, i) => {
+            const [x, y, to] = [f(corner[0]), f(corner[1]), panel[i][axis]];
+            return axis === 0 ? [x, y, 1, 0, 0, 0, -f(x * to), -f(y * to)] : [0, 0, 0, x, y, 1, -f(x * to), -f(y * to)];
+        })
+    );
+    const h = solveLinear(
+        equations,
+        [0, 1].flatMap((axis) => panel.map((p) => p[axis]))
+    );
+    return h && [...h, 1];
 }
 
 /** @param {Tables} tables @returns {{ corners: Point[], x: number, width: number }[]} */
@@ -125,6 +144,7 @@ function panels({ left, right }) {
  * @returns {RectifiedBoard | null} null when the corners cannot be a board
  */
 export function rectifyBoard(frame, tables, registration = IDENTITY) {
+    if (frame.height !== FRAME_LINES && frame.width !== FRAME_LINES) throw new RangeError(`rectifyBoard: ${frame.width}×${frame.height} frame, ${FRAME_LINES} lines expected`);
     if (frame.data.length !== frame.width * frame.height * 4) throw new RangeError('rectifyBoard: RGBA frame expected');
     const bgr = new Uint8Array(BOARD_SIZE.width * HEIGHT * 3);
     const seen = new Uint8Array(BOARD_SIZE.width * HEIGHT);

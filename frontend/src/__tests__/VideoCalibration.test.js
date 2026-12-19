@@ -18,7 +18,7 @@ import VideoCalibration from '../components/VideoCalibration.svelte';
 // is as wide as the pane is high, so the element is 200x400 then.
 const PANE = { w: 400, h: 200 };
 const layout = { box: { w: 400, h: 200 }, media: { w: 400, h: 200 }, rotation: 0 };
-const video = { videoWidth: 400, videoHeight: 200, currentTime: 61.25 };
+const video = { videoWidth: 400, videoHeight: 200, currentTime: 61.25, pause: vi.fn(), style: { transform: '' } };
 /** Fractions of the picture: a plausible board, both tables in click order (1, 6, 7, 12, 13, 18, 19, 24). */
 const CORNERS = [
     [0.1, 0.75],
@@ -70,6 +70,9 @@ function onScreen(f) {
     return [PANE.w / 2 + lx * Math.cos(a) - ly * Math.sin(a), PANE.h / 2 + lx * Math.sin(a) + ly * Math.cos(a)];
 }
 
+/** The same while a corner is captured: the picture is drawn back to leave a margin around it. @param {number[]} f */
+const onCapture = (f) => onScreen(f).map((v, i) => [PANE.w / 2, PANE.h / 2][i] + (v - [PANE.w / 2, PANE.h / 2][i]) / 1.1);
+
 /** @param {HTMLElement | null} el @param {number[]} p screen position */
 async function click(el, p) {
     el = must(el);
@@ -80,7 +83,7 @@ async function click(el, p) {
 /** @param {any} r @param {number[][]} [corners] @param {number[]} [checker] */
 async function calibrate(r, corners = CORNERS, checker = CHECKER) {
     await fireEvent.click(r.getByTestId('calibration-start'));
-    for (const p of [...corners, checker]) await click(r.getByTestId('calibration-capture'), onScreen(p));
+    for (const p of [...corners, checker]) await click(r.getByTestId('calibration-capture'), onCapture(p));
 }
 
 describe('VideoCalibration', () => {
@@ -90,14 +93,14 @@ describe('VideoCalibration', () => {
         expect(r.getByTestId('video-calibration').dataset.state).toBe('none');
         await fireEvent.click(r.getByTestId('calibration-start'));
         expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
-        await click(r.getByTestId('calibration-capture'), onScreen(CORNERS[0]));
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
         expect(r.getByTestId('calibration-step').textContent).toContain('2/9');
         expect(r.getByTestId('calibration-loupe')).toBeTruthy();
-        for (const p of CORNERS.slice(1)) await click(r.getByTestId('calibration-capture'), onScreen(p));
+        for (const p of CORNERS.slice(1)) await click(r.getByTestId('calibration-capture'), onCapture(p));
         // eight corners are not enough: the assistant must know whose checkers are whose
         expect(r.getByTestId('calibration-step').textContent).toContain('9/9');
         expect(loadCalibrations(7).items).toHaveLength(0);
-        await click(r.getByTestId('calibration-capture'), onScreen(CHECKER));
+        await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
 
         expect(r.getByTestId('video-calibration').dataset.state).toBe('ready');
         // the opening position: 15 checkers a side
@@ -135,7 +138,7 @@ describe('VideoCalibration', () => {
     test('Escape cancels a capture; undo takes the last click back; degenerate clicks fail', async () => {
         const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
         await fireEvent.click(r.getByTestId('calibration-start'));
-        await click(r.getByTestId('calibration-capture'), onScreen(CORNERS[0]));
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
         await fireEvent.click(r.getByTestId('calibration-undo'));
         expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
         await fireEvent.keyDown(window, { key: 'Escape' });
@@ -146,6 +149,37 @@ describe('VideoCalibration', () => {
         expect(r.getByTestId('calibration-failed')).toBeTruthy();
         expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
         expect(loadCalibrations(1).items).toHaveLength(0);
+    });
+
+    test('the capture holds one frame: the video is paused before the first corner', async () => {
+        video.pause.mockClear();
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        expect(video.pause).not.toHaveBeenCalled();
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        expect(video.pause).toHaveBeenCalledTimes(1);
+    });
+
+    test('a corner the camera cut is clicked beyond the picture, kept as it was and read back', async () => {
+        const cut = CORNERS.map((c, i) => (i === 0 ? [-0.031, c[1]] : i === 4 ? [c[0], -0.031] : c));
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        expect(video.style.transform).toMatch(/^scale\(0\.909/);
+        await fireEvent.click(r.getByTestId('calibration-cancel'));
+        expect(video.style.transform).toBe('');
+        await calibrate(r, cut);
+        expect(video.style.transform).toBe('');
+        const { corners, clicks } = loadCalibrations(1).items[0];
+        expect(must(corners)[0][0]).toBeCloseTo(-0.031, 5);
+        expect(must(corners)[4][1]).toBeCloseTo(-0.031, 5);
+        expect(clicks[0]).toEqual(must(corners)[0]);
+    });
+
+    test('a checker beyond the picture is refused, even on a table that reaches there', async () => {
+        const cut = CORNERS.map((c, i) => (i === 0 || i === 7 ? [-0.04, c[1]] : c));
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await calibrate(r, cut, [-0.02, 0.6]);
+        expect(r.getByTestId('calibration-failed')).toBeTruthy();
+        expect(r.getByTestId('calibration-step').textContent).toContain('9/9');
     });
 
     test('corners of the bar clicked the wrong way round are refused', async () => {
@@ -160,7 +194,7 @@ describe('VideoCalibration', () => {
         await calibrate(r, CORNERS, [0.5, 0.5]);
         expect(r.getByTestId('calibration-failed')).toBeTruthy();
         expect(r.getByTestId('calibration-step').textContent).toContain('9/9');
-        await click(r.getByTestId('calibration-capture'), onScreen(CHECKER));
+        await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
         expect(r.queryByTestId('calibration-failed')).toBeNull();
         expect(loadCalibrations(1).items).toHaveLength(1);
     });

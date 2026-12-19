@@ -2,7 +2,8 @@
     // Calibration of the board in the picture: the eight corners of the two tables, walking round
     // the board in the bottom player's numbering, then a checker of player 1; a loupe to place them,
     // ghost checkers drawn from the resulting homographies to judge the fit, calibrations named and kept
-    // per draft. It lays itself over the <video> element it is given; it reads no pixel except
+    // per draft. A corner the camera cut is clicked beyond the picture's edge, which is drawn back
+    // meanwhile. It lays itself over the <video> element it is given; it reads no pixel except
     // to magnify the picture under the pointer. `viewLost` is the vision core's verdict.
     import { onMount, untrack } from 'svelte';
     import { t } from '../i18n';
@@ -18,6 +19,7 @@
         ghostCheckers,
         halfHomographies,
         calibrateTables,
+        CORNER_MARGIN,
         overlayInFrame
     } from '../services/videoCalibration.js';
 
@@ -53,7 +55,18 @@
     let pointer = $state(null);
 
     const active = $derived(set.items.find((c) => c.name === set.active) ?? null);
-    const pic = $derived(pictureRect(size.w, size.h, video?.videoWidth ?? 0, video?.videoHeight ?? 0));
+    const margin = $derived(capture ? CORNER_MARGIN : 0);
+    const scale = $derived(1 / (1 + 2 * margin));
+    const pic = $derived(pictureRect(size.w, size.h, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale));
+    // The pane's own transform of a turned video, scaled last so that it keeps its centre.
+    $effect(() => {
+        if (!video || scale === 1) return;
+        const style = video.style;
+        style.transform = `${rotation ? `translate(-50%, -50%) rotate(${rotation}deg) ` : ''}scale(${scale})`;
+        return () => {
+            style.transform = '';
+        };
+    });
     const toPixels = $derived.by(() => {
         if (!active || !(pic.w > 0)) return null;
         const { home, outer } = halfHomographies(active);
@@ -96,6 +109,8 @@
 
     function startCapture() {
         measure();
+        // Every corner and the checker are clicked on one frame, the one whose instant is kept.
+        video?.pause();
         capture = [];
         failed = false;
         overlayTooSmall = false;
@@ -124,7 +139,7 @@
         const r = box.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height / 2);
-        const p = pointerToPicture(dx, dy, rotation, pictureRect(box.offsetWidth, box.offsetHeight, video?.videoWidth ?? 0, video?.videoHeight ?? 0), box.offsetWidth, box.offsetHeight);
+        const p = pointerToPicture(dx, dy, rotation, pictureRect(box.offsetWidth, box.offsetHeight, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), box.offsetWidth, box.offsetHeight, margin);
         return p ? { x: e.clientX - r.left, y: e.clientY - r.top, fx: p[0], fy: p[1] } : null;
     }
 
@@ -171,7 +186,9 @@
             return;
         }
         const board = calibrateTables(capture);
-        if (!board || bandAt(capture, at) === null) {
+        // A corner may be guessed beyond the picture; a checker is read in it.
+        const visible = Math.min(...at) >= 0 && Math.max(...at) <= 1;
+        if (!board || !visible || bandAt(capture, at) === null) {
             failed = true;
             return;
         }
@@ -380,6 +397,9 @@
     }
     .calib-picture {
         position: absolute;
+    }
+    .calib-picture svg {
+        overflow: visible;
     }
     .ghost {
         fill: rgb(255 255 255 / 0.12);

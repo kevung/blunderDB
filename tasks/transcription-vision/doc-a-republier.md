@@ -14,7 +14,9 @@ Avant le paragraphe « Des repères se déduisent les **durées** de décision �
 **La vue du plateau et la ligne de temps.** Le bouton de calibration de la barre
 vidéo demande neuf clics dans l'image : les coins des deux tables, en
 faisant le tour du plateau dans la numérotation du joueur du bas (points 1, 6, 7,
-12, 13, 18, 19 puis 24), puis un pion du joueur 1 posé sur une flèche ; les
+12, 13, 18, 19 puis 24), puis un pion du joueur 1 posé sur une flèche. La vidéo
+se met en pause et une marge entoure l'image : un coin hors du cadre s'y clique.
+Les
 calibrations sont nommées et retenues pour la vidéo, et le bouton ◌ affiche des
 pions fantômes pour vérifier le calage. Quand le stream affiche un
 overlay de score ou de position, le bouton ▭ de la même barre en trace la zone :

@@ -51,9 +51,20 @@ describe('tablesFromCorners', () => {
     });
 
     it('a frame without its four channels is refused, not read askew', () => {
-        const tables = tablesFromCorners(HOME_RIGHT, 10, 10);
+        const tables = tablesFromCorners(HOME_RIGHT, 640, 480);
         if (!tables) throw new Error('fixture');
-        expect(() => rectifyBoard({ width: 10, height: 10, data: new Uint8Array(300) }, tables)).toThrow(RangeError);
+        expect(() => rectifyBoard({ width: 640, height: 480, data: new Uint8Array(640 * 480 * 3) }, tables)).toThrow(/RGBA/);
+    });
+
+    it('a frame at the size of the video is refused, a portrait one of 480 columns is not', () => {
+        const frame = (/** @type {number} */ width, /** @type {number} */ height) => {
+            const tables = tablesFromCorners(HOME_RIGHT, width, height);
+            if (!tables) throw new Error('fixture');
+            return rectifyBoard({ width, height, data: new Uint8Array(width * height * 4) }, tables);
+        };
+        expect(() => frame(1280, 720)).toThrow(/480 lines/);
+        expect(frame(480, 640)).not.toBeNull();
+        expect(frame(270, 480)).not.toBeNull();
     });
 });
 
@@ -93,6 +104,11 @@ describe('the rest before a roll', () => {
         expect(restInstants(10_600, 13_000)).toEqual(before);
         expect(restInstants(null, 13_000)).toEqual(before);
         expect(restInstants(10_500, 13_500)[0]).toBe(11_000);
+    });
+
+    it('never lies before the video starts, where the reference has no frame', () => {
+        expect(restInstants(null, 2_000)).toEqual([0, 250, 500]);
+        expect(restInstants(null, 1_000)).toEqual([0]);
     });
 
     it('an empty window has no picture; of equals the first is kept', () => {

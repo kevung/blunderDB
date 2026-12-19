@@ -94,7 +94,7 @@ async function play(vision, region, changeAt, seconds) {
 }
 
 async function setup() {
-    const video = Object.assign(new EventTarget(), { videoWidth: 400, videoHeight: 200, readyState: 4, seeking: false, currentTime: 0 });
+    const video = Object.assign(new EventTarget(), { videoWidth: 400, videoHeight: 200, readyState: 4, seeking: false, currentTime: 0, pause() {}, style: {} });
     const vision = inProcessVision();
     /** @type {any[]} */
     const events = [];

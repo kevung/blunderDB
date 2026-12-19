@@ -17,7 +17,7 @@ teste en `go test` sur des traces Python.
 |---|---|---|---|---|
 | Extraction 480 lignes, 4 img/s (`extract.py`, ffmpeg) | `sampler.js`, `clock.js` existent (Worker, seeks exacts, banc V0.1) | impossible sans CGO | **webview** | seul lieu des pixels ; écart de source à mesurer (F0) |
 | Rectification des deux tables, 8 coins | `vision/geometry/` (homographie, `rectify.js`) existe pour une table | — | **webview** | réutilise le socle ; passer à deux tables |
-| Recalage SIFT + RANSAC (`geometrie.Recaleur`) | à écrire (SIFT, ~1 500 lignes) ou à retirer | — | **webview si F0 le garde** | F0 mesure la chaîne Python sans recalage d'abord |
+| Recalage SIFT + RANSAC (`geometrie.Recaleur`) | à écrire (SIFT, ~1 500 lignes) ou à retirer | — | **webview (P1b)** | F0 l'a gardé : sans lui, le mode assisté sort de la tolérance |
 | Image de repos médiane (`repos.choisit`) | trivial | — | **webview** | pixels |
 | Lecteur de pions + barre (`pions/reseau.Case`, 1,8 + 2,6 Mo) | inférence à écrire (conv 3×3, BN, ReLU, pool, linéaire) | — | **webview** | quelques centaines d'images par match : coût négligeable |
 | Détecteur + 2 lecteurs de dés (`g_model`, 0,28 + 2×0,1 Mo), balayage d'échelle | mêmes couches ; ~14 000 images par heure de vidéo | — | **webview** | la passe lourde ; Workers en parallèle, Wasm SIMD si besoin |
@@ -132,6 +132,7 @@ Coûts en jours d'ouvrier : S ≤ ½, M 1-2, L 3-5, XL 5-8 ; calcul machine à p
 | E1 | Provenance et gestes `assist_*` dans le moteur | M | Opus | — |
 | E2 | Les Propositions dans le panneau, interrupteur, navigation du doute | M | Sonnet | E1 |
 | P1 | Lecteur de pions et de barre en JS, deux tables, 9 gestes | L | Opus | F0 |
+| P1b | Recalage des images sur celle de la calibration | L | Opus | P1 |
 | P2 | Proposition du coup sur les jets saisis (première tranche utile) | L | Opus | P1, E2 |
 | P3 | Lecteur de dés en JS et passe du cache de dés | L | Opus | F0 |
 | P4 | Trace d'observations, pistes d'événements et orientation en Go | M | Opus | P3 |
@@ -199,13 +200,23 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Livre : couches (conv 3×3, BatchNorm repliée, ReLU, max-pool, linéaire), chargeur safetensors
   float16 ; poids N1 « tous » exportés par vision-proto ; rectification des deux tables et
   bandes ; image de repos médiane ; le chargeur lit un modèle par (sorte, version), version 0 =
-  poids du binaire, pour que P10 n'ait qu'à ajouter une source ; recalage seulement si F0 l'a gardé ; mode 8 coins de
-  `VideoCalibration` et clic sur un pion du joueur 1.
+  poids du binaire, pour que P10 n'ait qu'à ajouter une source ; mode 8 coins de `VideoCalibration` et
+  clic sur un pion du joueur 1. La rectification reçoit une homographie de recalage, identité ici.
 - Fichiers : `frontend/src/vision/nets/`, `vision/geometry/`, `VideoCalibration.svelte`,
   `services/videoCalibration.js` ; `frontend/public/vision/` (poids) ;
   `~/src/vision-proto/export/safetensors.py`.
 - Tests : niveau 1 de F0 (vitest contre torch) ; montage de la calibration (9 gestes exactement,
   réutilisée sans geste) ; `vision.architecture.test.js` (aucun runtime d'inférence).
+
+### P1b — Recalage des images (blunderDB + vision-proto, Opus, L) — après P1
+
+- F0 l'a gardé : sans lui, N299 demande 3 interventions de plus et N291 5, pour 1 au plus permise.
+- Livre : l'homographie de chaque image de repos vers l'image de calibration (`player1.ms`), passée à
+  `rectifyBoard` ; SIFT + RANSAC de la chaîne Python, ou une variante plus simple (suivi de coins)
+  si la chaîne Python la juge d'abord dans la tolérance du niveau 2.
+- Fichiers : `frontend/src/vision/geometry/`.
+- Tests : homographies contre la référence Python, sur entrées synthétiques ; niveau 2 sur les images
+  réelles, hors du dépôt.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 
@@ -335,7 +346,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 ## Ordre
 
 1. F0 et E1 en parallèle.
-2. E2 (après E1) ; P1 et P3 en parallèle (après F0).
+2. E2 (après E1) ; P1 et P3 en parallèle (après F0) ; P1b après P1.
 3. **P2 : première tranche utile** — le lecteur de pions propose le coup des jets saisis, avec son
    doute, dans le panneau actuel.
 4. P4, puis P5 (le gros morceau), **aussitôt P8**, puis P6.

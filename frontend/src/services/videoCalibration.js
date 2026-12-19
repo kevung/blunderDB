@@ -19,10 +19,16 @@ const KEY_PREFIX = 'blunderdb.transcription.videoCalibrations.';
  * @typedef {{ items: Calibration[], active: string | null }} CalibrationSet
  */
 
-/** @param {unknown} v */
-function validClick(v) {
-    return Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1);
+/** How far off the picture a corner may lie, as a share of it: cameras often cut the board's edge. */
+export const CORNER_MARGIN = 0.05;
+
+/** @param {unknown} v @param {number} [margin] */
+function validClick(v, margin = 0) {
+    return Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= -margin && n <= 1 + margin);
 }
+
+/** @param {unknown} v */
+const validCorner = (v) => validClick(v, CORNER_MARGIN);
 
 /** @param {unknown} r @returns {r is Rect} a non-empty rectangle inside the picture */
 function validRect(r) {
@@ -75,7 +81,7 @@ function validCalibration(c) {
         o.name !== '' &&
         Array.isArray(o.clicks) &&
         o.clicks.length === 4 &&
-        o.clicks.every(validClick) &&
+        o.clicks.every(validCorner) &&
         Array.isArray(o.modelToImage) &&
         o.modelToImage.length === 9 &&
         o.modelToImage.every((/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n))
@@ -100,7 +106,7 @@ export function loadCalibrations(draftId) {
                     name: c.name,
                     clicks: c.clicks.map((p) => /** @type {Click} */ ([p[0], p[1]])),
                     modelToImage: c.modelToImage.slice(),
-                    ...(Array.isArray(c.corners) && c.corners.every(validClick) && calibrateTables(c.corners) && validMark(c.player1)
+                    ...(Array.isArray(c.corners) && c.corners.every(validCorner) && calibrateTables(c.corners) && validMark(c.player1)
                         ? { corners: c.corners.map((p) => /** @type {Click} */ ([p[0], p[1]])), player1: { at: /** @type {Click} */ ([c.player1.at[0], c.player1.at[1]]), ms: c.player1.ms } }
                         : {}),
                     ...(validRect(c.overlay) ? { overlay: { x: c.overlay.x, y: c.overlay.y, w: c.overlay.w, h: c.overlay.h } } : {})
@@ -138,18 +144,20 @@ export function freeName(items, base) {
 }
 
 /**
- * Where the picture lies in a box that shows it whole (object-fit: contain), in box pixels.
+ * Where the picture lies in a box that shows it whole (object-fit: contain), in box pixels, once
+ * scaled about the box's centre.
  * @param {number} boxW
  * @param {number} boxH
  * @param {number} mediaW natural width; 0 when unknown, the picture then fills the box
  * @param {number} mediaH
+ * @param {number} [scale]
  * @returns {{ x: number, y: number, w: number, h: number }}
  */
-export function pictureRect(boxW, boxH, mediaW, mediaH) {
-    if (!(mediaW > 0 && mediaH > 0) || !(boxW > 0 && boxH > 0)) return { x: 0, y: 0, w: boxW, h: boxH };
-    const s = Math.min(boxW / mediaW, boxH / mediaH);
-    const w = mediaW * s;
-    const h = mediaH * s;
+export function pictureRect(boxW, boxH, mediaW, mediaH, scale = 1) {
+    const known = mediaW > 0 && mediaH > 0 && boxW > 0 && boxH > 0;
+    const s = known ? Math.min(boxW / mediaW, boxH / mediaH) : 1;
+    const w = (known ? mediaW : boxW) * s * scale;
+    const h = (known ? mediaH : boxH) * s * scale;
     return { x: (boxW - w) / 2, y: (boxH - h) / 2, w, h };
 }
 
@@ -162,15 +170,16 @@ export function pictureRect(boxW, boxH, mediaW, mediaH) {
  * @param {{ x: number, y: number, w: number, h: number }} pic in element pixels
  * @param {number} boxW element width (unturned)
  * @param {number} boxH
- * @returns {Click | null} null outside the picture
+ * @param {number} [margin] share of the picture accepted around it
+ * @returns {Click | null} null further out
  */
-export function pointerToPicture(dx, dy, rotation, pic, boxW, boxH) {
+export function pointerToPicture(dx, dy, rotation, pic, boxW, boxH, margin = 0) {
     const a = (-rotation * Math.PI) / 180;
     const lx = dx * Math.cos(a) - dy * Math.sin(a) + boxW / 2;
     const ly = dx * Math.sin(a) + dy * Math.cos(a) + boxH / 2;
     const fx = (lx - pic.x) / pic.w;
     const fy = (ly - pic.y) / pic.h;
-    if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return null;
+    if (!(Math.min(fx, fy) >= -margin && Math.max(fx, fy) <= 1 + margin)) return null;
     return [Math.round(fx * 1e6) / 1e6, Math.round(fy * 1e6) / 1e6];
 }
 

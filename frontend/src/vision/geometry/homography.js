@@ -60,7 +60,7 @@ export function computeHomography(src, dst) {
         A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
         b.push(v);
     }
-    const h = solve(A, b);
+    const h = solveLinear(A, b);
     if (!h) return { ok: false, reason: 'singular' };
     const Hn = [...h, 1];
 
@@ -142,11 +142,11 @@ function invertHartley([k, , tx, , , ty]) {
     return [1 / k, 0, -tx / k, 0, 1 / k, -ty / k, 0, 0, 1];
 }
 
-/** Gaussian elimination with partial pivoting; null when a pivot vanishes. */
-/** @param {number[][]} A
+/** Gaussian elimination with partial pivoting; null when a pivot vanishes.
+ * @param {number[][]} A
  * @param {number[]} b
  * @returns {number[] | null} */
-function solve(A, b) {
+export function solveLinear(A, b) {
     const n = b.length;
     const M = A.map((row, i) => [...row, b[i]]);
     const scale = Math.max(...M.flat().map(Math.abs)) || 1;

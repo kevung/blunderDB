@@ -12,7 +12,8 @@ const SHORTEST_MS = 1000;
 const FALLBACK_MS = 4000;
 
 /**
- * Instants of the frames to compare, every 250 ms.
+ * Instants of the frames to compare, every 250 ms, none before the video starts. A roll too early
+ * for any window leaves the first frame alone.
  * @param {number | null} previousEndMs end of the previous event, null before the first
  * @param {number} rollMs start of the roll
  * @returns {number[]}
@@ -22,8 +23,8 @@ export function restInstants(previousEndMs, rollMs) {
     let first = (previousEndMs ?? 0) + AFTER_PREVIOUS_MS;
     if (previousEndMs === null || last - first < SHORTEST_MS) first = rollMs - FALLBACK_MS;
     const instants = [];
-    for (let ms = Math.ceil(first / STEP_MS) * STEP_MS; ms <= last; ms += STEP_MS) instants.push(ms);
-    return instants;
+    for (let ms = Math.ceil(first / STEP_MS) * STEP_MS; ms <= last; ms += STEP_MS) if (ms >= 0) instants.push(ms);
+    return instants.length > 0 ? instants : [0];
 }
 
 /**
