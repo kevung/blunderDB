@@ -44,6 +44,28 @@ const CALIBRATION = { name: 'table', clicks: [], modelToImage: [], corners: [[0,
 
 const draft = (/** @type {any} */ entry = null) => twoPlayDraft(ACTIONS, ACTIONS.length, 'C:/videos/match.mov', entry);
 
+/** What the engine keeps of the play being typed: who picked it lives there, not in the panel. */
+/** @type {{ entry: any, refuse: any, written: any[] }} */
+const engine = { entry: null, refuse: null, written: [] };
+async function apply(/** @type {any} */ _id, /** @type {any} */ g) {
+    if (engine.refuse?.(g)) throw new Error('refused');
+    const e = engine.entry;
+    const write = () => {
+        if (e?.selected) engine.written.push([e.notation, e.assist?.state ?? 'user']);
+        engine.entry = null;
+    };
+    if (g.Kind === 'enter_die') {
+        const dice = e && !e.dice[1] ? [e.dice[0], g.Die] : [g.Die, 0];
+        engine.entry = { at: ACTIONS.length, replacing: false, side: 0, dice, selected: false, kind: 'checker' };
+    } else if (g.Kind === 'select_candidate') {
+        engine.entry = { ...e, selected: true, notation: PLAYS[g.Candidate].notation, assist: g.Assist?.state ? g.Assist : undefined };
+    } else if (g.Kind === 'validate') {
+        if (g.Confirmed && e) e.assist = undefined;
+        write();
+    } else if (['double', 'resign'].includes(g.Kind)) write();
+    return { id: 1, annotated: draft(engine.entry) };
+}
+
 async function press(/** @type {string} */ key) {
     await fireEvent.keyDown(document.activeElement ?? document, { key, code: /\d/.test(key) ? `Digit${key}` : `Key${key.toUpperCase()}`, bubbles: true, cancelable: true });
     await settle();
@@ -71,7 +93,7 @@ async function tell(verdict, over = {}) {
 const since = (/** @type {number} */ n) =>
     gestures()
         .slice(n)
-        .map((g) => [g.Kind, g.Candidate, g.Assist?.state].filter((v) => v !== undefined).join(' '));
+        .map((g) => [g.Kind, g.Candidate, g.Assist && (g.Assist.state || 'engine'), g.Confirmed && 'confirmed'].filter((v) => v !== undefined && v !== false).join(' '));
 const status = () => document.querySelector('[data-testid="assist-status"]');
 
 beforeEach(() => {
@@ -85,7 +107,8 @@ beforeEach(() => {
     activeTabStore.set('transcription');
     statusBarModeStore.set('TRANSCRIBE');
     /** @type {any} */ (TranscriptionCandidates).mockResolvedValue(candidatesAnswer(PLAYS, RANKED));
-    /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation(async () => ({ id: 1, annotated: draft() }));
+    Object.assign(engine, { entry: null, refuse: null, written: [] });
+    /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation(apply);
 });
 
 afterEach(() => {
@@ -101,32 +124,86 @@ describe('the play read on the video', () => {
         await rolled();
         expect(assistant.rolls).toHaveLength(1);
         expect(assistant.rolls[0]).toMatchObject({ rollMs: 65000, position: { dice: [2, 1] } });
-        let n = gestures().length;
+        const n = gestures().length;
         await tell({ index: 2 });
-        expect(since(n)).toEqual(['select_candidate 2']);
+        expect(since(n)).toEqual(['select_candidate 2 sure']);
         expect(get(transcriptionKeyStore).selected).toBe(2);
         expect(status()?.getAttribute('data-state')).toBe('sure');
-        n = gestures().length;
         await press('4');
-        expect(since(n)).toEqual(['validate sure', 'enter_die']);
-        expect(gestures().at(-2).Assist).toEqual({ state: 'sure' });
+        expect(since(n + 1)).toEqual(['validate', 'enter_die']);
+        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
+    });
+
+    test('the first line read sure is the assistant’s too', async () => {
+        await rolled();
+        await tell({ index: 1 });
+        await press('4');
+        expect(engine.written).toEqual([['8/5 6/5', 'sure']]);
     });
 
     test('a double ends the turn as the next roll does', async () => {
         await rolled();
         await tell({ index: 2 });
-        const n = gestures().length;
         await press('d');
-        expect(since(n)).toEqual(['validate sure', 'double']);
+        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
     });
 
     test('Enter is the user’s own validation', async () => {
         await rolled();
         await tell({ index: 2 });
-        const n = gestures().length;
         await fireEvent.keyDown(/** @type {Element} */ (document.activeElement), { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
         await settle();
-        expect(since(n)).toEqual(['validate']);
+        expect(engine.written).toEqual([['13/10 6/5', 'user']]);
+    });
+
+    test.each([
+        ['the assistant turned off', async () => setAssistOn(false)],
+        ['another calibration', async () => fakeVideo.oncalibration?.({ ...CALIBRATION, name: 'other' })]
+    ])('%s after a sure play: it is still written as a Proposition', async (_name, act) => {
+        await rolled();
+        await tell({ index: 2 });
+        await act();
+        await settle();
+        await press('4');
+        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
+    });
+
+    test('behind the playback, the status says what the next roll will write', async () => {
+        await rolled();
+        await tell({ index: 2 });
+        expect(status()?.textContent).toContain('○');
+        await tell({ index: 2 }, { readToMs: -10000 });
+        expect(status()?.getAttribute('data-state')).toBe('check');
+        expect(status()?.textContent).not.toContain('○');
+        await press('4');
+        expect(engine.written).toEqual([['8/5 6/5', 'user']]);
+    });
+
+    test('a pick the engine refuses is neither shown nor written', async () => {
+        await rolled();
+        engine.refuse = (/** @type {any} */ g) => g.Assist;
+        await tell({ index: 2 });
+        expect(status()?.getAttribute('data-state')).not.toBe('sure');
+        expect(get(transcriptionKeyStore).selected).toBe(0);
+        await press('4');
+        expect(engine.written).toEqual([['8/5 6/5', 'user']]);
+    });
+
+    test('a verdict that falls while a resignation is being typed is followed', async () => {
+        await rolled();
+        await tell({ index: 2 });
+        await press('r');
+        await tell({ index: 2, state: 'check', reason: 'close' });
+        await press('1');
+        expect(engine.written).toEqual([['8/5 6/5', 'user']]);
+    });
+
+    test('a resignation given up finds the line the engine holds', async () => {
+        await rolled();
+        await press('r');
+        await tell({ index: 2 });
+        await press('Escape');
+        expect(get(transcriptionKeyStore).selected).toBe(2);
     });
 
     test.each([
@@ -142,6 +219,7 @@ describe('the play read on the video', () => {
         await tell(verdict, over);
         await press('4');
         expect(since(n)).toEqual(['validate', 'enter_die']);
+        expect(engine.written).toEqual([['8/5 6/5', 'user']]);
     });
 
     test('a play no longer sure goes back to the engine’s line', async () => {
@@ -149,9 +227,10 @@ describe('the play read on the video', () => {
         await tell({ index: 2 });
         await tell({ index: 2, state: 'check', reason: 'unsettled' });
         expect(get(transcriptionKeyStore).selected).toBe(0);
-        const n = gestures().length;
+        // No step for undo either way.
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'select_candidate', Assist: { state: '' } });
         await press('4');
-        expect(since(n)).toEqual(['validate', 'enter_die']);
+        expect(engine.written).toEqual([['8/5 6/5', 'user']]);
     });
 
     test('the user’s choice of a line ends the reading, and a late answer changes nothing', async () => {
@@ -166,6 +245,7 @@ describe('the play read on the video', () => {
         expect(get(transcriptionKeyStore).selected).toBe(selected);
         await press('4');
         expect(since(n)).toEqual(['validate', 'enter_die']);
+        expect(engine.written.at(-1)?.[1]).toBe('user');
     });
 
     test('a reading of another roll is dropped', async () => {
@@ -184,6 +264,7 @@ describe('the play read on the video', () => {
         await settle();
         await press('4');
         expect(since(n)).toEqual(['select_candidate 2', 'validate', 'enter_die']);
+        expect(engine.written).toEqual([['13/10 6/5', 'user']]);
     });
 
     test('a calibration from before the nine clicks asks for them and reads nothing', async () => {

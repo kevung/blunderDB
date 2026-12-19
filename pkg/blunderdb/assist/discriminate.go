@@ -15,6 +15,10 @@ const (
 	// fitGap is how far below the reading's ceiling a board may fall and still be
 	// what the picture shows.
 	fitGap = 22.6
+	// answerGap is fitGap for the opponent's answer: what nine pictures at rest
+	// out of ten keep under. A missed answer costs one more window, a false one
+	// ends the reading on a play that may have been taken back.
+	answerGap = 10
 	// viewLead is the lead of the calibration's sense over its mirror.
 	viewLead = 10
 )
@@ -95,14 +99,18 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 			return none, err
 		}
 		play, score, second := bestPlay(plays, r, v)
-		if out.Index >= 0 && highestScore(replies, r, v) > score {
-			out.Answered = highestScore(replies, r, v) >= r.ceiling()-fitGap
-			if out.Answered {
-				break
-			}
-		}
 		before := r.score(&pos.Board, v)
 		rival := max(second, highestScore(unfinished, r, v), before)
+		if out.Index >= 0 {
+			reply := highestScore(replies, r, v)
+			if reply >= r.ceiling()-answerGap && reply-max(score, rival) >= sureMargin {
+				out.Answered = true
+				break
+			}
+			if play != out.Index {
+				rival = max(rival, reply)
+			}
+		}
 		if before > score && before >= r.ceiling()-fitGap {
 			// Not played yet, or taken back.
 			out = none

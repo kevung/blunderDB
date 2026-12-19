@@ -422,39 +422,80 @@ func TestAssistProvenanceLeavesTheMatchAlone(t *testing.T) {
 	}
 }
 
-// The next roll validates the assistant's sure reading: what it writes is a
-// Proposition, and a play the user corrected never becomes one.
-func TestValidateWritesTheAssistantsReadingAsAProposition(t *testing.T) {
-	ed := NewEditor(Document{Header: Header{MatchLength: 7}})
-	do := func(g Gesture) {
-		t.Helper()
-		if err := ed.Apply(g); err != nil {
-			t.Fatalf("%s: %v", g.Kind, err)
+// The assistant's pick stays the assistant's until the user confirms it,
+// whatever ends the turn and whoever sends it.
+func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
+	sure := &Assist{State: AssistSure}
+	d := func(n int) Gesture { return Gesture{Kind: GestureEnterDie, Die: n} }
+	pick := func(i int) Gesture { return Gesture{Kind: GestureSelectCandidate, Candidate: i} }
+	auto := Gesture{Kind: GestureSelectCandidate, Candidate: 2, Assist: sure}
+	validate, confirmed := Gesture{Kind: GestureValidate}, Gesture{Kind: GestureValidate, Confirmed: true}
+	double, undo := Gesture{Kind: GestureDouble}, Gesture{Kind: "undo"}
+	roll := []Gesture{d(3), d(1), pick(0)}
+	for name, c := range map[string]struct {
+		then []Gesture
+		want Provenance
+	}{
+		"the next roll":                        {[]Gesture{auto, validate, d(4)}, ProvenanceProposed},
+		"a double":                             {[]Gesture{auto, double}, ProvenanceProposed},
+		"a resignation":                        {[]Gesture{auto, {Kind: GestureResign, Level: 1}}, ProvenanceProposed},
+		"undone back to the pick, then double": {[]Gesture{auto, validate, d(4), undo, undo, double}, ProvenanceProposed},
+		"confirmed":                            {[]Gesture{auto, confirmed}, ProvenanceUser},
+		"another line picked":                  {[]Gesture{auto, pick(1), validate}, ProvenanceUser},
+		"the same line picked":                 {[]Gesture{auto, pick(2), double}, ProvenanceUser},
+		"given back to the engine":             {[]Gesture{auto, {Kind: GestureSelectCandidate, Assist: &Assist{}}, double}, ProvenanceUser},
+		"the roll typed again":                 {[]Gesture{auto, d(3), d(1), pick(0), validate}, ProvenanceUser},
+		"the roll cleared":                     {[]Gesture{auto, {Kind: GestureClearDice}, d(3), d(1), pick(0), validate}, ProvenanceUser},
+		"played on the board":                  {[]Gesture{auto, {Kind: GestureEnterPlay, Steps: []domain.CheckerStep{{From: 8, To: 5}, {From: 6, To: 5}}}, validate}, ProvenanceUser},
+	} {
+		ed := NewEditor(New(7))
+		for _, g := range append(append([]Gesture(nil), roll...), c.then...) {
+			if g.Kind == "undo" {
+				ed.Undo()
+			} else if err := ed.Apply(g); err != nil {
+				t.Fatalf("%s: %s: %v", name, g.Kind, err)
+			}
+		}
+		if len(ed.Doc.Actions) == 0 {
+			t.Fatalf("%s: nothing written", name)
+		}
+		if got := ed.Doc.Actions[0].Provenance(); got != c.want {
+			t.Errorf("%s: the play is %s, want %s", name, got, c.want)
 		}
 	}
-	sure := &Assist{State: AssistSure}
-	do(Gesture{Kind: GestureEnterDie, Die: 3})
-	do(Gesture{Kind: GestureEnterDie, Die: 1})
-	do(Gesture{Kind: GestureSelectCandidate, Candidate: 2})
-	if err := ed.Apply(Gesture{Kind: GestureValidate, Assist: &Assist{State: "certain"}}); err == nil {
-		t.Error("an unknown state is written")
-	}
-	do(Gesture{Kind: GestureValidate, Assist: sure})
-	do(Gesture{Kind: GestureEnterDie, Die: 4})
-	a := ed.Doc.Actions[0]
-	if a.Assist == nil || *a.Assist != *sure || a.Verified() {
-		t.Fatalf("the play validated by the next roll carries %+v, verified %v", a.Assist, a.Verified())
-	}
-	ed.Undo()
-	ed.Undo()
-	if len(ed.Doc.Actions) != 0 {
-		t.Error("undo leaves the Proposition")
-	}
-	ed.Redo()
 
-	do(Gesture{Kind: GestureCursorTo, At: 0})
-	do(Gesture{Kind: GestureSelectCandidate, Candidate: 1})
-	do(Gesture{Kind: GestureValidate, Assist: sure})
+	ed := NewEditor(New(7))
+	for _, g := range roll {
+		if err := ed.Apply(g); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Assist: &Assist{State: "certain"}}); err == nil {
+		t.Error("an unknown state is kept")
+	}
+	before := len(ed.past)
+	if err := ed.Apply(auto); err != nil {
+		t.Fatal(err)
+	}
+	if len(ed.past) != before {
+		t.Error("the assistant's pick costs an undo")
+	}
+	if e := ed.Replay(0).Entry; e == nil || e.Assist == nil || *e.Assist != *sure {
+		t.Errorf("the entry does not say who picked the play: %+v", e)
+	}
+	for _, g := range []Gesture{d(4), {Kind: GestureClearDice}} {
+		if out, err := Apply(ed.Doc, g); err != nil || out.Entry.Assist != nil {
+			t.Errorf("%s leaves the pick of the roll before (%v)", g.Kind, err)
+		}
+	}
+	if err := ed.Apply(validate); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 0}, {Kind: GestureSelectCandidate, Candidate: 1, Assist: sure}, validate} {
+		if err := ed.Apply(g); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if a := ed.Doc.Actions[0]; a.Provenance() != ProvenanceUser {
 		t.Errorf("a correction in place is %s", a.Provenance())
 	}

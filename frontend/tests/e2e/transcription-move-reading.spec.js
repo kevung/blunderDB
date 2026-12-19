@@ -88,9 +88,10 @@ test('le coup joué dans la vidéo passe sous le jet suivant, qui l’écrit en 
     expect(requests[0].view).toMatchObject({ homeRight: true, player1Light: true });
     await expect(page.locator('[data-testid="transcription-mode"]')).toContainText('13/10 6/5');
 
+    expect((await sentGestures(page)).at(-1)).toMatchObject({ Kind: 'select_candidate', Assist: { state: 'sure' } });
     await resetGestures(page);
     await page.keyboard.press('6');
-    await expect.poll(async () => (await sentGestures(page)).map((g) => [g.Kind, g.Assist?.state].filter(Boolean).join(' '))).toEqual(['validate sure', 'enter_die']);
+    await expect.poll(async () => (await sentGestures(page)).map((g) => [g.Kind, g.Confirmed && 'confirmed'].filter(Boolean).join(' '))).toEqual(['validate', 'enter_die']);
 });
 
 test('une calibration d’avant l’assistant mène aux neuf clics', async ({ page }) => {

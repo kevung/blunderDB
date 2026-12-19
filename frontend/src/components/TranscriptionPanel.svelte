@@ -133,7 +133,7 @@
     /**
      * Une commande de la machine à touches, ou celle d'un coup posé par ses pas.
      *
-     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, assist?: boolean}} PanelCommand
+     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, assist?: string}} PanelCommand
      */
     /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
 
@@ -484,7 +484,9 @@
             case COMMAND.SELECT: {
                 // Rang dans la liste montrée, réduite par les pas joués (ADR-0052).
                 const entry = visible[/** @type {number} */ (command.index)];
-                return entry ? { Kind: 'select_candidate', Candidate: entry.gen } : null;
+                if (!entry) return null;
+                const gesture = { Kind: 'select_candidate', Candidate: entry.gen };
+                return command.assist === undefined ? gesture : { ...gesture, Assist: { state: command.assist } };
             }
             default:
                 return null;
@@ -511,15 +513,14 @@
         }
         /** @type {any[]} */
         const gestures = [];
-        const picked = takePick(commands);
+        // The engine keeps who picked the play: only a validation the user makes for itself takes
+        // the assistant's as their own.
+        const assisted = !inPlace && (pick !== null || !!entry?.assist);
+        if (commands.some((c) => c.assist === undefined)) stopReading();
         commands.forEach((command, i) => {
             const gesture = /** @type {any} */ (gestureOf(command));
             if (!gesture) return;
-            // Nobody confirmed the assistant's play when the next roll or a cube action ends its
-            // turn: it is written as a Proposition. A cube action alone would write it as the user's.
-            const unconfirmed = picked && !inPlace && (i < commands.length - 1 || command.kind !== COMMAND.VALIDATE || command.untimed);
-            if (unconfirmed && command.kind === COMMAND.VALIDATE) gesture.Assist = { state: picked };
-            else if (unconfirmed && CUBE_KINDS.has(command.kind)) gestures.push({ Kind: 'validate', Assist: { state: picked } });
+            if (assisted && command.kind === COMMAND.VALIDATE && i === commands.length - 1 && !command.untimed) gesture.Confirmed = true;
             // A validation that the next roll's digit carries is not the moment the play
             // was finished on screen: it leaves the action untimed rather than timed wrong
             // (ADR-0082 rule 3). Only a validation that ends its batch — Enter, a
@@ -790,16 +791,16 @@
     let moveReading = $state.raw(/** @type {import('../services/moveAssistant.js').MoveReading | null} */ (null));
     // The instant the first die of the roll being typed was given, null without a video.
     let rollTick = /** @type {number | null} */ (null);
-    // The state of the play the assistant put under the next validation, '' when the line is
-    // the engine's or the user's.
-    let pick = $state('');
+    // The play the assistant last asked the engine to select, as its index in the engine's list,
+    // null when the line is the engine's or the user's. What is written follows the entry alone.
+    let pick = $state(/** @type {number | null} */ (null));
     const assisting = $derived(VISION_AVAILABLE && $transcriptionAssistStore && !!videoSource);
     const assistCalibrated = $derived(!!calibration?.corners && !!calibration?.player1);
 
     function stopReading() {
         moveAssistant?.cancel();
         moveReading = null;
-        pick = '';
+        pick = null;
     }
 
     $effect(() => {
@@ -831,38 +832,43 @@
         moveAssistant.start(roll);
     }
 
-    /**
-     * What the gestures about to be sent do with the assistant's play: its state when they end the
-     * turn on it unread, '' otherwise. Any gesture but its own selection ends the reading.
-     *
-     * @param {PanelCommand[]} commands
-     */
-    function takePick(commands) {
-        const taken = pick;
-        if (!commands.length || commands.every((c) => c.kind === COMMAND.SELECT && c.assist)) return '';
-        stopReading();
-        return commands.some((c) => c.kind === COMMAND.SELECT || c.kind === COMMAND.ENTER_PLAY) ? '' : taken;
-    }
-
     // A play goes under the next validation only while it is sure and read up to the playback;
     // the user's own choice of a line, or a step on the board, is never replaced.
     $effect(() => {
         const reading = moveReading;
-        const untouched = keys.phase === PHASE.ROLL && !keys.awaitingCandidates && !($quizPlayStore?.steps?.length ?? 0);
+        // A resignation being typed holds the line aside: it would be written by its level.
+        const held = keys.phase === PHASE.RESIGN ? keys.resume : keys;
+        const untouched = held?.phase === PHASE.ROLL && !held.awaitingCandidates && !($quizPlayStore?.steps?.length ?? 0);
         if (!reading || !untouched) return;
         // An undo, a conflict or another draft moves the roll without a command of this panel.
-        if (rollToRead(annotated, rollPosition(), rollTick, draftId)?.key !== reading.key) {
+        if (rollToRead(annotated, rollPosition(held), rollTick, draftId)?.key !== reading.key) {
             untrack(stopReading);
             return;
         }
         const row = pickToShow(reading, ranked, mediaSec * 1000);
-        if (row < 0 && !pick) return;
-        const selected = Math.max(row, 0);
-        pick = row < 0 ? '' : 'sure';
-        if (selected === keys.selected) return;
-        transcriptionKeyStore.set({ ...keys, selected });
-        run([{ kind: COMMAND.SELECT, index: selected, assist: true }]);
+        const gen = row < 0 ? null : ranked[row].gen;
+        if (gen === pick) return;
+        pick = gen;
+        showLine(Math.max(row, 0));
+        run([{ kind: COMMAND.SELECT, index: Math.max(row, 0), assist: gen === null ? '' : 'sure' }]).then(() => {
+            if (pick !== gen || (annotated?.entry?.assist != null) === (gen !== null)) return;
+            // The engine did not take it: the line drawn goes back to the one it holds.
+            stopReading();
+            showLine(
+                Math.max(
+                    0,
+                    ranked.findIndex((r) => r.move.move === annotated?.entry?.notation)
+                )
+            );
+        });
     });
+
+    /** The line drawn as selected, aside too while a resignation is typed. @param {number} selected */
+    function showLine(selected) {
+        const now = get(transcriptionKeyStore);
+        transcriptionKeyStore.set(now.phase === PHASE.RESIGN && now.resume ? { ...now, resume: { ...now.resume, selected } } : { ...now, selected });
+    }
+
     function readVideoHeight() {
         try {
             const v = Number(localStorage.getItem(VIDEO_HEIGHT_KEY));
@@ -1086,8 +1092,7 @@
         return info?.before ?? ann?.next?.position ?? null;
     }
 
-    function rollPosition() {
-        const state = get(transcriptionKeyStore);
+    function rollPosition(state = get(transcriptionKeyStore)) {
         const pos = entryPosition();
         if (!pos || !state.dice[0] || !state.dice[1]) return null;
         return { ...pos, dice: [state.dice[0], state.dice[1]] };
@@ -2396,6 +2401,7 @@
                                 video={!!videoSource && !/^https?:/i.test(videoSource)}
                                 calibrated={assistCalibrated}
                                 reading={moveReading}
+                                written={annotated?.entry?.assist ? (annotated.entry.notation ?? '') : ''}
                                 {ranked}
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={chooseCandidate}

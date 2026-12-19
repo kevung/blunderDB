@@ -199,25 +199,44 @@ func TestDiscriminate(t *testing.T) {
 	shifted.Points[19], shifted.Points[20] = shifted.Points[20], shifted.Points[19]
 	shifted.Points[17], shifted.Points[15] = shifted.Points[15], shifted.Points[17]
 
+	// Nearly as well the answer to 8/5 6/5 as another play with the opponent's checkers astray.
+	_, between := after(t, pos, "8/5 5/4")
+	_, wide := after(t, reply, "24/22 13/9")
+	for _, p := range []int{1, 3, 12, 16} {
+		between.Board.Points[p] = wide.Board.Points[p]
+	}
 	see := func(b domain.Board) Reading { return seeing(b, seat, 12) }
+	// One band read as what no board of this roll has there.
+	worn := func(b domain.Board) Reading {
+		b.Points[5] = domain.Point{Checkers: 5, Color: domain.White}
+		return see(b)
+	}
+	trial, tried := after(t, pos, "24/23 6/3")
+	// One checker of the tried play is back in hand, and one of the opponent's is misread.
+	lifted, _ := moveChecker(pos.Board, domain.Black, domain.CheckerStep{From: 24, To: 23})
+	lifted, _ = moveChecker(lifted, domain.White, domain.CheckerStep{From: 12, To: 15})
 	for name, c := range map[string]struct {
 		readings []Reading
 		want     Verdict
 	}{
-		"the play at rest":                    {[]Reading{see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
-		"no picture":                          {nil, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"not played yet":                      {[]Reading{see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"half made":                           {[]Reading{see(half)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"half made, read faintly":             {[]Reading{seeing(half, seat, 8)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"no legal play looks like it":         {[]Reading{see(far)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"the rest of the board is elsewhere":  {[]Reading{see(shifted)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"tried, then another":                 {[]Reading{see(afterOther.Board), see(pos.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
-		"tried, then taken back":              {[]Reading{see(afterMade.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
-		"the board changes into nothing":      {[]Reading{see(afterOther.Board), see(far)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
-		"half made after a play":              {[]Reading{see(afterOther.Board), see(half)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
-		"the opponent answers":                {[]Reading{see(afterMade.Board), see(replied.Board), see(far)}, Verdict{Index: made, State: Sure, Answered: true}},
-		"a hand, then the opponent's answer":  {[]Reading{see(afterMade.Board), see(far), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
-		"hardly told apart from another play": {[]Reading{seeing(afterMade.Board, seat, 1)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
+		"the play at rest":                          {[]Reading{see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
+		"no picture":                                {nil, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"not played yet":                            {[]Reading{see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"half made":                                 {[]Reading{see(half)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"half made, read faintly":                   {[]Reading{seeing(half, seat, 8)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"no legal play looks like it":               {[]Reading{see(far)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"the rest of the board is elsewhere":        {[]Reading{see(shifted)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"tried, then another":                       {[]Reading{see(afterOther.Board), see(pos.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
+		"tried, then taken back":                    {[]Reading{see(afterMade.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"the board changes into nothing":            {[]Reading{see(afterOther.Board), see(far)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
+		"half made after a play":                    {[]Reading{see(afterOther.Board), see(half)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
+		"the opponent answers":                      {[]Reading{see(afterMade.Board), see(replied.Board), see(far)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"taken back half way looks like an answer":  {[]Reading{see(tried.Board), seeing(lifted, seat, 4)}, Verdict{Index: trial, State: Check, Reason: ReasonUnsettled}},
+		"an answer hardly told apart from the play": {[]Reading{see(afterMade.Board), seeing(replied.Board, seat, 1.9)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
+		"another play, or the answer to this one":   {[]Reading{see(afterMade.Board), seeing(between.Board, seat, 4)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
+		"an answer read loosely":                    {[]Reading{see(afterMade.Board), worn(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
+		"a hand, then the opponent's answer":        {[]Reading{see(afterMade.Board), see(far), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"hardly told apart from another play":       {[]Reading{seeing(afterMade.Board, seat, 1)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 	} {
 		got, err := Discriminate(pos, c.readings, seat)
 		if err != nil || got != c.want {
