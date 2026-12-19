@@ -2,7 +2,8 @@
 // (`tools/vision/mesure.py`) compares with the Repères. Nothing goes to the database, and the
 // descriptor journal stays local (ADR-0108 rule 6).
 import { SaveBoardImageDialog, SaveBoardPNG, SaveBoardSVG } from '../../wailsjs/go/gui/App.js';
-import { benchFrameTimes, exportBenchFrames } from '../vision/benchFrames.js';
+import { exportBenchFrames } from '../vision/benchFrames.js';
+import { frameTimes } from '../vision/frameCapture.js';
 import { listJournalSessions, readJournal } from '../vision/journal.js';
 import { loadCalibrations } from './videoCalibration.js';
 
@@ -86,7 +87,7 @@ export async function saveBenchFrames(video, { phaseMs = 62, onProgress, signal,
     const path = await SaveBoardImageDialog('json', 'frames.json');
     if (!path) return null;
     const dir = folderOf(path);
-    const times = benchFrameTimes(video.duration);
+    const times = frameTimes(video.duration);
     const n = await exportBenchFrames({ video, times, phaseMs, onProgress, signal, createCanvas, write: (ms, png) => SaveBoardPNG(`${dir}${ms}.png`, png) });
     await SaveBoardSVG(path, JSON.stringify({ source: video.currentSrc, videoWidth: video.videoWidth, videoHeight: video.videoHeight, phaseMs, frames: n }, null, 2));
     return dir;

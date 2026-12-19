@@ -1,0 +1,192 @@
+import { IDBFactory } from 'fake-indexeddb';
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { runDicePass } from '../vision/dicePass.js';
+import { openDiceStore } from '../vision/diceStore.js';
+import { BlackFrameError } from '../vision/frameCapture.js';
+import { RADII } from '../vision/nets/dice.js';
+import { fakeWorker } from './fixtures/vision/diceWorker.js';
+
+const TIMES = Array.from({ length: 1600 }, (_, k) => k * 250);
+
+/** @type {IDBFactory} */
+let idb;
+beforeEach(() => {
+    idb = new IDBFactory();
+});
+
+/** A capture whose frames carry their instant, and which counts what is out at once. */
+function fakeCapture() {
+    const state = {
+        width: 4,
+        height: 2,
+        /** @type {number[]} */
+        grabbed: [],
+        out: 0,
+        most: 0,
+        /** @type {(ms: number) => void} */
+        before: () => {},
+        async grab(/** @type {number} */ ms) {
+            state.before(ms);
+            state.grabbed.push(ms);
+            state.most = Math.max(state.most, ++state.out);
+            return { data: Float32Array.of(ms / 250), width: 4, height: 2 };
+        }
+    };
+    return state;
+}
+
+/**
+ * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
+ * says which frame and which slice it came from.
+ * @param {ReturnType<typeof fakeCapture>} capture @param {{ kinds?: string[] }} [log]
+ */
+function fakeWorkers(capture, { kinds = [] } = {}) {
+    /** @type {ReturnType<typeof fakeWorker>[]} */
+    const made = [];
+    const create = () => {
+        let held = 0;
+        const worker = fakeWorker((m, post) => {
+            kinds.push(m.kind);
+            if (m.image) capture.out--;
+            const result = {
+                sample: () => (held++, RADII.map(() => new Float32Array(1))),
+                score: () => RADII.map((_, i) => Array.from({ length: held }, () => ({ peaks: new Float32Array(24).fill(0.5), logp: new Float32Array(56).fill(i === 2 ? -5 : -1) }))),
+                map: () => Float32Array.of(Math.floor(m.image.data[0] / 1200)),
+                prepare: () => null,
+                read: () => ({ peaks: new Float32Array(24).fill(m.image.data[0]), logp: new Float32Array(56).fill(m.slice) })
+            }[/** @type {string} */ (m.kind)]?.();
+            post({ id: m.id, result });
+        });
+        made.push(worker);
+        return worker;
+    };
+    return { create, made };
+}
+
+/** @param {Partial<Parameters<typeof runDicePass>[0]>} options */
+async function run(options) {
+    const store = await openDiceStore('video', { indexedDB: idb });
+    try {
+        return await runDicePass(/** @type {any} */ ({ times: TIMES, workers: 3, store, ...options }));
+    } finally {
+        store.close();
+    }
+}
+
+describe('dice pass', () => {
+    it('reads every instant once, in order, with the background of its slice', async () => {
+        const capture = fakeCapture();
+        const { create, made } = fakeWorkers(capture);
+        /** @type {string[]} */
+        const stages = [];
+        const cache = await run({ capture, createWorker: create, onProgress: ({ stage, done, total }) => void (done === total && stages.push(`${stage} ${total}`)) });
+        expect(cache.radius).toBe(RADII[2]);
+        expect(Array.from(cache.ms)).toEqual(TIMES);
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+        expect(stages).toEqual(['scale 80', 'background 40', 'read 1600']);
+        expect(made.map((w) => w.terminated)).toEqual([true, true, true]);
+    });
+
+    it('keeps at most two frames per worker out at once', async () => {
+        const capture = fakeCapture();
+        await run({ capture, createWorker: fakeWorkers(capture).create });
+        // The one more is the frame in the hand of the capture.
+        expect(capture.most).toBeLessThanOrEqual(3 * 2 + 1);
+    });
+
+    it('a cancelled pass keeps what it read, and the next one only reads the rest', async () => {
+        const capture = fakeCapture();
+        const ac = new AbortController();
+        const first = fakeWorkers(capture);
+        const onProgress = (/** @type {any} */ { stage, done }) => void (stage === 'read' && done === 500 && ac.abort());
+        await expect(run({ capture, createWorker: first.create, onProgress, signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' });
+        expect(first.made.every((w) => w.terminated)).toBe(true);
+
+        const store = await openDiceStore('video', { indexedDB: idb });
+        const kept = await store.instants();
+        store.close();
+        expect(kept.length).toBeGreaterThanOrEqual(500);
+        expect(kept.length).toBeLessThan(510);
+
+        const again = fakeCapture();
+        /** @type {string[]} */
+        const kinds = [];
+        /** @type {number[]} */
+        const starts = [];
+        const cache = await run({ capture: again, createWorker: fakeWorkers(again, { kinds }).create, onProgress: ({ done }) => void starts.push(done) });
+        expect(again.grabbed).toEqual(TIMES.filter((ms) => !kept.includes(ms)));
+        expect(new Set(kinds)).toEqual(new Set(['prepare', 'read']));
+        expect(starts[0]).toBe(kept.length + 1);
+        expect(Array.from(cache.ms)).toEqual(TIMES);
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i)).toBe(true);
+    });
+
+    it('a finished pass is read back without a worker nor a frame', async () => {
+        const capture = fakeCapture();
+        const cache = await run({ capture, createWorker: fakeWorkers(capture).create });
+        const again = await run({
+            capture: fakeCapture(),
+            createWorker: () => {
+                throw new Error('no worker expected');
+            }
+        });
+        expect(again).toEqual(cache);
+    });
+
+    it('a cache of another sampling is dropped', async () => {
+        const capture = fakeCapture();
+        await run({ capture, createWorker: fakeWorkers(capture).create });
+        const shorter = fakeCapture();
+        const cache = await run({ capture: shorter, times: TIMES.slice(0, 900), createWorker: fakeWorkers(shorter).create });
+        expect(cache.ms).toHaveLength(900);
+        expect(shorter.grabbed.length).toBeGreaterThan(900);
+    });
+
+    it('two videos do not share a cache', async () => {
+        const capture = fakeCapture();
+        await run({ capture, createWorker: fakeWorkers(capture).create });
+        const other = await openDiceStore('video 2', { indexedDB: idb });
+        expect([await other.head(), await other.instants()]).toEqual([undefined, []]);
+        other.close();
+    });
+
+    it('black frames of the video are set aside, and not sought again', async () => {
+        const capture = fakeCapture();
+        const { create } = fakeWorkers(capture);
+        capture.before = (ms) => {
+            if (ms < 2000) throw new BlackFrameError(ms, true);
+        };
+        const cache = await run({ capture, createWorker: create });
+        expect(cache.black).toEqual(TIMES.slice(0, 8));
+        expect(Array.from(cache.ms)).toEqual(TIMES.slice(8));
+        const again = fakeCapture();
+        expect((await run({ capture: again, createWorker: create })).black).toEqual(cache.black);
+        expect(again.grabbed).toEqual([]);
+    });
+
+    it('a frame the browser does not paint stops the pass', async () => {
+        const capture = fakeCapture();
+        const { create, made } = fakeWorkers(capture);
+        capture.before = (ms) => {
+            if (ms === 250) throw new BlackFrameError(ms, false);
+        };
+        await expect(run({ capture, createWorker: create })).rejects.toThrow(/no frame was painted/);
+        expect(made.every((w) => w.terminated)).toBe(true);
+    });
+
+    it('an error in a worker stops the pass with its message', async () => {
+        const capture = fakeCapture();
+        const create = () => fakeWorker((m, post) => post({ id: m.id, error: 'vision: HTTP 404' }));
+        await expect(run({ capture, createWorker: create })).rejects.toThrow('vision: HTTP 404');
+    });
+
+    it('a worker that does not start stops the pass', async () => {
+        const capture = fakeCapture();
+        const create = () => {
+            const worker = fakeWorker(() => setTimeout(() => worker.onerror?.(/** @type {any} */ ({ message: '' })), 0));
+            return worker;
+        };
+        await expect(run({ capture, createWorker: create })).rejects.toThrow(/failed to start/);
+    });
+});

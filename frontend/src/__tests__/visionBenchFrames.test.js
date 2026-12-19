@@ -3,7 +3,8 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 const gui = vi.hoisted(() => ({ SaveBoardImageDialog: vi.fn(), SaveBoardSVG: vi.fn(), SaveBoardPNG: vi.fn() }));
 vi.mock('../../wailsjs/go/gui/App.js', () => gui);
 
-import { benchFrameSize, benchFrameTimes, benchSeekTime, exportBenchFrames } from '../vision/benchFrames.js';
+import { exportBenchFrames } from '../vision/benchFrames.js';
+import { frameSize, frameTimes, seekTime } from '../vision/frameCapture.js';
 import { folderOf, saveBenchFrames } from '../services/visionBenchExport.js';
 import { fakeBenchVideo, recordingCanvas } from './fixtures/vision/benchVideo.js';
 
@@ -11,23 +12,23 @@ afterEach(() => vi.clearAllMocks());
 
 describe('webview frames for the fidelity bench', () => {
     test('the size is ffmpeg scale=-2:480, the width rounded to even as ffmpeg does', () => {
-        expect(benchFrameSize(1280, 720)).toEqual({ width: 854, height: 480 });
-        expect(benchFrameSize(640, 480)).toEqual({ width: 640, height: 480 });
-        expect(benchFrameSize(1920, 1080)).toEqual({ width: 854, height: 480 });
-        expect(benchFrameSize(720, 1280)).toEqual({ width: 270, height: 480 });
-        expect(() => benchFrameSize(0, 0)).toThrow();
+        expect(frameSize(1280, 720)).toEqual({ width: 854, height: 480 });
+        expect(frameSize(640, 480)).toEqual({ width: 640, height: 480 });
+        expect(frameSize(1920, 1080)).toEqual({ width: 854, height: 480 });
+        expect(frameSize(720, 1280)).toEqual({ width: 270, height: 480 });
+        expect(() => frameSize(0, 0)).toThrow();
     });
 
     test('the instants are those of extract.py: every 250 ms within the duration', () => {
-        expect(benchFrameTimes(1)).toEqual([0, 250, 500, 750, 1000]);
-        expect(benchFrameTimes(1.2)).toEqual([0, 250, 500, 750, 1000]);
-        expect(benchFrameTimes(3064.3)).toHaveLength(12258);
-        expect(benchFrameTimes(0)).toEqual([]);
+        expect(frameTimes(1)).toEqual([0, 250, 500, 750, 1000]);
+        expect(frameTimes(1.2)).toEqual([0, 250, 500, 750, 1000]);
+        expect(frameTimes(3064.3)).toHaveLength(12258);
+        expect(frameTimes(0)).toEqual([]);
     });
 
     test('the seek lands just under half an 8 fps slot after the instant, as the fps filter picks', () => {
-        expect(benchSeekTime(1000)).toBeCloseTo(1.062, 9);
-        expect(benchSeekTime(1000, 0)).toBe(1);
+        expect(seekTime(1000)).toBeCloseTo(1.062, 9);
+        expect(seekTime(1000, 0)).toBe(1);
     });
 
     test('each instant is sought, drawn at bench size with fine smoothing, written once, in order', async () => {

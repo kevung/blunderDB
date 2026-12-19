@@ -1,14 +1,26 @@
-// A `<video>` stand-in for the bench frame export: a seek fires `seeked` on the next tick (or
-// `error` at `failAt`), and the canvas encodes the instant it was drawn at, so a test reads which
-// frame was written.
+// A `<video>` stand-in for the frame readers. A seek empties the display, fires `seeked` on the
+// next tick (or `error` at `failAt`) and then presents the frame; a seek begun during another one
+// is served after it, and the first `seeked` arrives with the display already emptied, as
+// WebKitGTK does. The canvas keeps the instant it was drawn at, so a test reads which frame it got.
 import { vi } from 'vitest';
 
 /**
- * @param {{ width: number, height: number, duration: number, currentTime?: number, failAt?: number }} o
+ * @param {object} o
+ * @param {number} o.width @param {number} o.height @param {number} o.duration
+ * @param {number} [o.currentTime] @param {number} [o.failAt]
+ * @param {(t: number, seek: number) => 'ok' | 'black' | 'unpainted'} [o.look] what the frame sought
+ *   at `t` by the n-th seek shows
+ * @param {boolean} [o.presents] false for a hidden page: no frame callback ever comes
  */
-export function fakeBenchVideo({ width, height, duration, currentTime = 0, failAt = NaN }) {
+export function fakeBenchVideo({ width, height, duration, currentTime = 0, failAt = NaN, look = () => 'ok', presents = true }) {
     const target = new EventTarget();
     let t = currentTime;
+    let pending = 0;
+    /** @type {{ at: number, look: string } | null} the frame on display */
+    let shown = { at: currentTime, look: 'ok' };
+    /** @type {Map<number, (now: number, meta: { mediaTime: number }) => void>} */
+    const callbacks = new Map();
+    let handle = 0;
     const video = Object.assign(target, {
         videoWidth: width,
         videoHeight: height,
@@ -19,30 +31,62 @@ export function fakeBenchVideo({ width, height, duration, currentTime = 0, failA
         seeks: [],
         pause() {
             video.paused = true;
+        },
+        /** @param {(now: number, meta: { mediaTime: number }) => void} callback */
+        requestVideoFrameCallback(callback) {
+            callbacks.set(++handle, callback);
+            return handle;
+        },
+        /** @param {number} h */
+        cancelVideoFrameCallback(h) {
+            callbacks.delete(h);
         }
     });
-    // Object.assign would copy the accessor's value, not the accessor.
-    Object.defineProperty(video, 'currentTime', {
-        get: () => t,
-        set: (/** @type {number} */ v) => {
-            t = v;
-            video.seeks.push(Math.round(v * 1000) / 1000);
-            const fail = Math.abs(v - failAt) < 1e-9;
-            setTimeout(() => target.dispatchEvent(new Event(fail ? 'error' : 'seeked')), 0);
+    // Object.assign would copy an accessor's value, not the accessor.
+    Object.defineProperties(video, {
+        shown: { get: () => shown },
+        seeking: { get: () => pending > 0 },
+        currentTime: {
+            get: () => t,
+            set: (/** @type {number} */ v) => {
+                t = v;
+                const seek = video.seeks.push(Math.round(v * 1000) / 1000);
+                pending++;
+                shown = null;
+                setTimeout(() => {
+                    pending--;
+                    if (Math.abs(v - failAt) < 1e-9) return target.dispatchEvent(new Event('error'));
+                    if (pending === 0) shown = { at: v, look: look(v, seek) };
+                    target.dispatchEvent(new Event('seeked'));
+                    if (!presents) return;
+                    const due = [...callbacks.values()];
+                    callbacks.clear();
+                    for (const callback of due) callback(0, { mediaTime: v });
+                }, 0);
+            }
         }
     });
-    return /** @type {HTMLVideoElement & { seeks: number[] }} */ (/** @type {unknown} */ (video));
+    return /** @type {HTMLVideoElement & { seeks: number[], shown: { at: number, look: string } | null }} */ (/** @type {unknown} */ (video));
 }
 
 export function recordingCanvas() {
-    /** @type {{ drawn: number }} */
-    const state = { drawn: NaN };
+    /** @type {{ at: number, look: string } | null} */
+    let drawn = null;
     const ctx = {
         imageSmoothingEnabled: false,
         imageSmoothingQuality: 'low',
+        clearRect: vi.fn(() => {
+            drawn = null;
+        }),
+        // Drawing a video without a frame leaves the canvas as it was.
         drawImage: vi.fn((/** @type {any} */ video) => {
-            state.drawn = video.currentTime;
-        })
+            if (video.shown && video.shown.look !== 'unpainted') drawn = video.shown;
+        }),
+        getImageData: () => {
+            const data = new Uint8ClampedArray(8);
+            if (drawn) data.set(drawn.look === 'black' ? [0, 0, 0, 255, 0, 0, 0, 255] : [0, 0, 0, 255, 90, 80, 70, 255]);
+            return { width: 2, height: 1, data, at: drawn?.at };
+        }
     };
     const rec = {
         ctx,
@@ -51,7 +95,7 @@ export function recordingCanvas() {
         create(width, height) {
             rec.size = { width, height };
             return /** @type {HTMLCanvasElement} */ (
-                /** @type {unknown} */ ({ width, height, getContext: () => ctx, toDataURL: () => `data:image/png;base64,PNG@${Math.round(state.drawn * 1000) / 1000}` })
+                /** @type {unknown} */ ({ width, height, getContext: () => ctx, toDataURL: () => `data:image/png;base64,PNG@${Math.round((drawn?.at ?? NaN) * 1000) / 1000}` })
             );
         }
     };
