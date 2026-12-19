@@ -822,7 +822,8 @@
      */
     function readMove(pos) {
         stopReading();
-        if (!assisting || !assistCalibrated || mode !== MODE.ENTRY || ranked.length === 0) return;
+        // The constant first: a published version carries none of what follows.
+        if (!VISION_AVAILABLE || !assisting || !assistCalibrated || mode !== MODE.ENTRY || ranked.length === 0) return;
         const roll = rollToRead(annotated, pos, rollTick, draftId);
         const src = videoPane?.videoElement?.()?.currentSrc;
         if (!roll || !src) return;

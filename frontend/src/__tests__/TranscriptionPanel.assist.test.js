@@ -178,7 +178,7 @@ describe('the assistant off, or no Proposition: the panel as it always was', () 
         expect(dom(on.container)).toBe(cutDom);
     });
 
-    test('the same DOM with the switch on and no Proposition', async () => {
+    test('the same DOM, but for the status, with the switch on and no Proposition', async () => {
         const off = await openedPanel(typed, 1);
         const offDom = dom(off.container);
         cleanup();
@@ -188,6 +188,8 @@ describe('the assistant off, or no Proposition: the panel as it always was', () 
         expect(byId('transcription-assist-toggle').getAttribute('aria-pressed')).toBe('true');
         byId('transcription-assist-toggle').setAttribute('aria-pressed', 'false');
         byId('transcription-assist-toggle').classList.remove('active');
+        // The switch on says what reading a play needs, and nothing else changes.
+        byId('assist-status').remove();
         expect(dom(on.container)).toBe(offDom);
     });
 

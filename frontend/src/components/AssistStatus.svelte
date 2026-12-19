@@ -58,7 +58,7 @@
         padding: 0 var(--space-1);
         border: none;
         background: none;
-        font: inherit;
+        font-family: inherit;
         font-size: var(--font-size-small);
         color: var(--color-text-muted);
     }

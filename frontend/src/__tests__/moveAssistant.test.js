@@ -117,6 +117,19 @@ describe('reading the play of a roll', () => {
         expect(b.told.every((r) => r.verdict === null)).toBe(true);
     });
 
+    it('a play found after the roll was left is not told', async () => {
+        /** @type {(v: any) => void} */
+        let release = () => {};
+        const b = bench();
+        b.decide.mockImplementation((r) => (r.known ? Promise.resolve({ oriented: true, view: r.view, verdict: NONE }) : new Promise((resolve) => (release = resolve))));
+        b.assistant.start(roll());
+        await vi.waitFor(() => expect(b.decide).toHaveBeenCalledTimes(2));
+        b.assistant.cancel();
+        release({ oriented: true, view: {}, verdict: SURE });
+        await new Promise((r) => setTimeout(r, 20));
+        expect(b.told).toHaveLength(1);
+    });
+
     it('tells nothing of a roll left behind, and keeps one video for all', async () => {
         /** @type {(v: any) => void} */
         let release = () => {};

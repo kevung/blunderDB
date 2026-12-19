@@ -161,11 +161,13 @@ func unfinishedBoards(pos domain.Position, plays []domain.LegalPlay) []domain.Bo
 	}
 	var out []domain.Board
 	add := func(steps []domain.CheckerStep) {
-		b, ok := pos.Board, true
+		b := pos.Board
 		for _, s := range steps {
-			if b, ok = moveChecker(b, pos.PlayerOnRoll, s); !ok {
+			next, ok := moveChecker(b, pos.PlayerOnRoll, s)
+			if !ok {
 				return
 			}
+			b = next
 			if !seen[b.Points] {
 				seen[b.Points] = true
 				out = append(out, b)

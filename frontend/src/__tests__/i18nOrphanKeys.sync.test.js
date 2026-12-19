@@ -38,6 +38,8 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DYNAMIC_PREFIXES = [
     // TranscriptView and the mode badge: one label per state of a Proposition
     'transcription.assist.state.',
+    'transcription.assist.move.problem.',
+    'transcription.assist.move.why.',
     // ConfigModal's ArkID tab: one option label per offered value
     'config.arkidBar_',
     'config.arkidForm_',

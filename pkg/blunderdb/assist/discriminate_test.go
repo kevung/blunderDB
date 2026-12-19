@@ -171,6 +171,16 @@ func TestOrient(t *testing.T) {
 	if _, ok, _ := Orient(other.Board, seeing(pos.Board, seat, 12), seat); ok {
 		t.Error("a board the picture does not show is accepted")
 	}
+	var even domain.Board
+	for i := range even.Points {
+		even.Points[i].Color = domain.None
+	}
+	for _, p := range []int{6, 7} {
+		even.Points[p], even.Points[25-p] = domain.Point{Checkers: 3, Color: domain.Black}, domain.Point{Checkers: 3, Color: domain.White}
+	}
+	if _, ok, _ := Orient(even, seeing(even, seat, 12), seat); ok {
+		t.Error("a board that reads the same mirrored names a side")
+	}
 }
 
 func TestDiscriminate(t *testing.T) {
@@ -185,6 +195,9 @@ func TestDiscriminate(t *testing.T) {
 	far := pos.Board
 	far.Points[24], far.Points[2] = domain.Point{Color: domain.None}, domain.Point{Checkers: 2, Color: domain.Black}
 	far.Points[13], far.Points[3] = domain.Point{Color: domain.None}, domain.Point{Checkers: 5, Color: domain.Black}
+	shifted := afterMade.Board
+	shifted.Points[19], shifted.Points[20] = shifted.Points[20], shifted.Points[19]
+	shifted.Points[17], shifted.Points[15] = shifted.Points[15], shifted.Points[17]
 
 	see := func(b domain.Board) Reading { return seeing(b, seat, 12) }
 	for name, c := range map[string]struct {
@@ -195,7 +208,9 @@ func TestDiscriminate(t *testing.T) {
 		"no picture":                          {nil, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"not played yet":                      {[]Reading{see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"half made":                           {[]Reading{see(half)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"half made, read faintly":             {[]Reading{seeing(half, seat, 8)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"no legal play looks like it":         {[]Reading{see(far)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"the rest of the board is elsewhere":  {[]Reading{see(shifted)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"tried, then another":                 {[]Reading{see(afterOther.Board), see(pos.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
 		"tried, then taken back":              {[]Reading{see(afterMade.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"the board changes into nothing":      {[]Reading{see(afterOther.Board), see(far)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
