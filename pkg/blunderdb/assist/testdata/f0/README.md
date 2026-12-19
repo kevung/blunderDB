@@ -7,7 +7,7 @@ chaque source est dans le fichier.
 
 - `N297.trace.json` : fenêtre 0-300 s de la trace de N297 — cache de dés (`ms`, 8 pics `P`
   (x, y, hauteur), log-probabilités `lp` des lecteurs, 7 classes dont le rejet), événements
-  (`t0`, `t1`, `s` (2, 6)), images de repos, lectures de pions et de barre, détail des dés par
+  (`t0`, `t1`, `s` (2, 6)), instants des images de repos (aucun pixel), lectures de pions et de barre, détail des dés par
   événement, orientation. Les pistes recalculées sur la fenêtre seule se comparent loin de son bord.
 - `N297.decode.json`, `N299.decode.json` : décodage complet (`plein`) et comptes du mode assisté
   du match entier ; la tolérance du portage est l'identité (même suite, mêmes comptes).
