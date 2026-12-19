@@ -5,3 +5,5 @@ package.json
 package-lock.json
 # Written by the printsheet Go tests (TestPrintFixtures -update-fixtures).
 tests/e2e/fixtures/
+# Written by vision-proto export/exporte.py fixtures (fidelity bench references).
+src/__tests__/fixtures/vision/f0/
