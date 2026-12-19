@@ -44,8 +44,9 @@ mkdirSync(out, { recursive: true });
 const MIME = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska' };
 const PAGE = `<!doctype html><meta charset="utf-8"><video id="v" muted preload="auto" src="/video"></video>
 <script type="module">
-import * as B from '/benchFrames.js';
-window.bench = B;
+import { exportBenchFrames } from '/vision/benchFrames.js';
+import { frameTimes } from '/vision/frameCapture.js';
+window.bench = { exportBenchFrames, frameTimes };
 window.ready = new Promise((ok, ko) => {
     const v = document.getElementById('v');
     v.addEventListener('loadeddata', () => ok({ duration: v.duration, width: v.videoWidth, height: v.videoHeight }), { once: true });
@@ -55,7 +56,7 @@ window.ready = new Promise((ok, ko) => {
 
 const server = createServer((req, res) => {
     if (req.url === '/') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
-    if (req.url === '/benchFrames.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(readFileSync(join(FRONTEND, 'src/vision/benchFrames.js')));
+    if (/^\/vision\/\w+\.js$/.test(req.url)) return res.writeHead(200, { 'content-type': 'text/javascript' }).end(readFileSync(join(FRONTEND, 'src', req.url)));
     if (req.url !== '/video') return res.writeHead(404).end();
     const size = statSync(video).size;
     const type = MIME[extname(video).toLowerCase()] ?? 'application/octet-stream';
@@ -79,7 +80,7 @@ const page = await browser.newPage();
 await page.exposeFunction('writeFrame', (ms, png) => writeFileSync(join(out, `${ms}.png`), Buffer.from(png, 'base64')));
 await page.goto(`http://127.0.0.1:${port}/`);
 const meta = await page.evaluate(() => window.ready);
-const all = await page.evaluate((d) => window.bench.benchFrameTimes(d), meta.duration);
+const all = await page.evaluate((d) => window.bench.frameTimes(d), meta.duration);
 const times = all.filter((ms) => ms >= from && ms <= to && !existsSync(join(out, `${ms}.png`)) && !existsSync(join(out, `${ms}.jpg`)) && !(skipDir && existsSync(join(skipDir, `${ms}.jpg`))));
 console.log(JSON.stringify({ browser: browserName, version: browser.version(), ...meta, phaseMs, frames: all.length, todo: times.length }));
 const t0 = Date.now();

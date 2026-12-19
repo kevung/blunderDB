@@ -2,7 +2,8 @@
 // (`tools/vision/mesure.py`) compares with the Repères. Nothing goes to the database, and the
 // descriptor journal stays local (ADR-0108 rule 6).
 import { SaveBoardImageDialog, SaveBoardPNG, SaveBoardSVG } from '../../wailsjs/go/gui/App.js';
-import { benchFrameTimes, exportBenchFrames } from '../vision/benchFrames.js';
+import { exportBenchFrames } from '../vision/benchFrames.js';
+import { frameTimes } from '../vision/frameCapture.js';
 import { listJournalSessions, readJournal } from '../vision/journal.js';
 import { loadCalibrations } from './videoCalibration.js';
 
@@ -77,7 +78,8 @@ export function folderOf(path) {
 /**
  * The webview frames of the fidelity bench: every instant `extract.py` keeps, written as
  * `<ms>.png` in the folder of the file the user names (the named file itself holds the
- * parameters of the export, so the bench knows what it reads).
+ * parameters of the export, so the bench knows what it reads; `endMs` there is the first instant
+ * without a picture when they end before the file does).
  * @param {HTMLVideoElement} video
  * @param {{ phaseMs?: number, onProgress?: (done: number, total: number) => void, signal?: AbortSignal, createCanvas?: (width: number, height: number) => HTMLCanvasElement }} [options]
  * @returns {Promise<string | null>} the folder written, or null when the dialog was cancelled
@@ -86,8 +88,8 @@ export async function saveBenchFrames(video, { phaseMs = 62, onProgress, signal,
     const path = await SaveBoardImageDialog('json', 'frames.json');
     if (!path) return null;
     const dir = folderOf(path);
-    const times = benchFrameTimes(video.duration);
-    const n = await exportBenchFrames({ video, times, phaseMs, onProgress, signal, createCanvas, write: (ms, png) => SaveBoardPNG(`${dir}${ms}.png`, png) });
-    await SaveBoardSVG(path, JSON.stringify({ source: video.currentSrc, videoWidth: video.videoWidth, videoHeight: video.videoHeight, phaseMs, frames: n }, null, 2));
+    const times = frameTimes(video.duration);
+    const { written, endMs } = await exportBenchFrames({ video, times, phaseMs, onProgress, signal, createCanvas, write: (ms, png) => SaveBoardPNG(`${dir}${ms}.png`, png) });
+    await SaveBoardSVG(path, JSON.stringify({ source: video.currentSrc, videoWidth: video.videoWidth, videoHeight: video.videoHeight, phaseMs, frames: written, endMs }, null, 2));
     return dir;
 }

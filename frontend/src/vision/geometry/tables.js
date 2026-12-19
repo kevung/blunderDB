@@ -6,7 +6,7 @@
 
 import { applyHomography, computeHomography, invertMatrix, multiplyHomographies, solveLinear } from './homography.js';
 
-/** Lines of a frame, as `benchFrameSize` reduces it; a portrait frame may have them as columns. */
+/** Lines of a frame, as `frameSize` reduces it; a portrait frame may have them as columns. */
 const FRAME_LINES = 480;
 
 /** Rectified board: left table, bar, right table. */
@@ -28,7 +28,7 @@ export const IDENTITY = Object.freeze([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
 /**
  * @typedef {[number, number]} Point
- * @typedef {{ width: number, height: number, data: ArrayLike<number> }} Frame RGBA, as a canvas gives it, reduced to 480 lines (`benchFrameSize`)
+ * @typedef {{ width: number, height: number, data: ArrayLike<number> }} Frame RGBA, as a canvas gives it, reduced to 480 lines (`frameSize`)
  * @typedef {{ left: Point[], right: Point[] }} Tables corners of each table in the frame's pixels: top left,
  *   top right, bottom right, bottom left, as seen with the bottom player's side down
  * @typedef {{ bgr: Uint8Array, seen: Uint8Array }} RectifiedBoard `BOARD_SIZE` pixels; `seen` is 1 where the frame covers the board
