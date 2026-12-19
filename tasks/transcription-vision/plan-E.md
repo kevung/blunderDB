@@ -27,7 +27,7 @@ teste en `go test` sur des traces Python.
 | A priori gammonNet e1 | — | `gammonnet` déjà là | **Go, allumé par défaut, réglable** | ADR-0126 décision 4 |
 | Carte de doute S4 (logistique) | — | trivial | **Go** | ses traits sont internes au décodeur |
 
-Les paquets : `frontend/src/vision/nets/` (inférence, chargeur safetensors float16, ADR-0110
+Les paquets : `frontend/src/vision/nets/` (inférence, chargeur safetensors, poids float32, ADR-0110
 règle 3), `frontend/src/vision/assistPass.js` (les deux passes qui produisent la trace) ;
 `pkg/blunderdb/assist/` (trace, événements, orientation, décodeur, doute, sans SQL ni pixel) ;
 `pkg/blunderdb/transcript/` (provenance, gestes) ; `transcription.Service.Assist`.
@@ -37,7 +37,7 @@ règle 3), `frontend/src/vision/assistPass.js` (les deux passes qui produisent l
 événements, `rests` (intervalle, instant de l'image retenue, log-probabilités du lecteur de pions
 et de barre par case). Elle reste sur le poste (IndexedDB) et s'exporte en fichier pour les bancs.
 
-**Ce qui reste dans vision-proto** : l'apprentissage, l'export des poids en safetensors float16,
+**Ce qui reste dans vision-proto** : l'apprentissage, l'export des poids en safetensors float32,
 la carte S4 réajustée, les traces et sorties de référence du banc de fidélité. Jamais une
 dépendance d'exécution.
 
@@ -49,7 +49,10 @@ Le chiffre de 12 % ne vaut que pour le décodeur mesuré. Trois niveaux, chacun 
    images d'entrée échantillonnées (vignettes de dés, cases rectifiées), sorties de chaque
    réseau, cache de dés, événements (t0, t1), orientation, sortie du décodage complet
    (`plein_*.pkl`) et rejeu du mode assisté (oracle de la campagne). Tolérances du portage :
-   réseaux, |Δ log-probabilité| ≤ 1e-3 et argmax identique sur 100 % des entrées ; pistes,
+   réseaux, |Δ log-probabilité| ≤ 1e-3 et argmax identique sur 100 % des entrées (lecteur de
+   pions sur images réelles, hors CI : le seuil de 1e-3 ne porte que sur les issues de
+   probabilité > 1e-3, amendement du 2026-12-19 ; en deçà, l'arrondi float32 de la référence
+   torch dépasse déjà ce seuil ; l'argmax reste identique partout) ; pistes,
    orientation, décodeur et rejeu assisté : **identiques** sur la même trace (même suite de
    coups, mêmes comptes d'actions par match).
 2. **Source d'images.** Les images lues dans la webview (`<video>` → canvas 854×480 aux mêmes
@@ -197,7 +200,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 ### P1 — Lecteur de pions en JS (blunderDB + vision-proto, Opus, L)
 
 - Livre : couches (conv 3×3, BatchNorm repliée, ReLU, max-pool, linéaire), chargeur safetensors
-  float16 ; poids N1 « tous » exportés par vision-proto ; rectification des deux tables et
+  (poids float32) ; poids N1 « tous » exportés par vision-proto ; rectification des deux tables et
   bandes ; image de repos médiane ; le chargeur lit un modèle par (sorte, version), version 0 =
   poids du binaire, pour que P10 n'ait qu'à ajouter une source ; recalage seulement si F0 l'a gardé ; mode 8 coins de
   `VideoCalibration` et clic sur un pion du joueur 1.
