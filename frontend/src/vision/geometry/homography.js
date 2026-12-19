@@ -60,11 +60,11 @@ export function computeHomography(src, dst) {
         A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
         b.push(v);
     }
-    const h = solve(A, b);
+    const h = solveLinear(A, b);
     if (!h) return { ok: false, reason: 'singular' };
     const Hn = [...h, 1];
 
-    const H = normalise(multiply(invertHartley(Td), multiply(Hn, Ts)));
+    const H = normalise(multiplyHomographies(invertHartley(Td), multiplyHomographies(Hn, Ts)));
     if (!H) return { ok: false, reason: 'singular' };
 
     return { ok: true, H };
@@ -87,7 +87,7 @@ export function applyHomography(H, [x, y]) {
  * @returns {Matrix3 | null} null when H is singular
  */
 export function invertHomography(H) {
-    const inv = invert(H);
+    const inv = invertMatrix(H);
     return inv && normalise(inv);
 }
 
@@ -142,11 +142,11 @@ function invertHartley([k, , tx, , , ty]) {
     return [1 / k, 0, -tx / k, 0, 1 / k, -ty / k, 0, 0, 1];
 }
 
-/** Gaussian elimination with partial pivoting; null when a pivot vanishes. */
-/** @param {number[][]} A
+/** Gaussian elimination with partial pivoting; null when a pivot vanishes.
+ * @param {number[][]} A
  * @param {number[]} b
  * @returns {number[] | null} */
-function solve(A, b) {
+export function solveLinear(A, b) {
     const n = b.length;
     const M = A.map((row, i) => [...row, b[i]]);
     const scale = Math.max(...M.flat().map(Math.abs)) || 1;
@@ -170,18 +170,24 @@ function solve(A, b) {
     return x;
 }
 
-/** @param {Matrix3} A
- * @param {Matrix3} B
- * @returns {Matrix3} */
-function multiply(A, B) {
+/**
+ * The homography applying B, then A, up to a scale.
+ * @param {ReadonlyArray<number>} A
+ * @param {ReadonlyArray<number>} B
+ * @returns {Matrix3}
+ */
+export function multiplyHomographies(A, B) {
     const C = new Array(9);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
     return C;
 }
 
-/** @param {Matrix3} m
- * @returns {Matrix3 | null} */
-function invert(m) {
+/**
+ * The inverse at its own scale.
+ * @param {Matrix3} m
+ * @returns {Matrix3 | null} null when m is singular
+ */
+export function invertMatrix(m) {
     const [a, b, c, d, e, f, g, h, i] = m;
     const A = e * i - f * h;
     const B = -(d * i - f * g);

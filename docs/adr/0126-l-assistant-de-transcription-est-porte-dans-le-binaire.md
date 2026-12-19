@@ -3,7 +3,8 @@
 Statut : acceptée le 2026-12-17 (décision de l'utilisateur).
 Amende : ADR-0108 règle 4 (l'a priori du moteur, décision 4) et règle 6 (rien n'est appris chez
 l'utilisateur, décision 9).
-Prolonge : ADR-0108 (cadre de la vision), ADR-0110 (format des poids).
+Amende aussi : ADR-0110 règle 3 (poids float32, décision de l'utilisateur du 2026-12-19).
+Prolonge : ADR-0108 (cadre de la vision), ADR-0110 (conteneur des poids).
 Voir aussi : ADR-0044 (transcrire n'est pas jouer), ADR-0045 (le brouillon), ADR-0057 (l'API de
 transcription), ADR-0082 (Repères), ADR-0092 (aucune frappe avalée), ADR-0109 (événements),
 ADR-0111 (discrimination entre candidats).
@@ -40,7 +41,7 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
 
 1. **Les pixels dans la webview, tout le reste en Go.** Les trois réseaux, la rectification,
    l'image de repos et le recalage tournent dans le Worker de vision (`frontend/src/vision/`,
-   sans import Svelte, inférence écrite à la main, ADR-0108 règle 2), poids float16 en
+   sans import Svelte, inférence écrite à la main, ADR-0108 règle 2), poids float32 en
    safetensors servis par `frontend/dist` (ADR-0110 règle 3). Ils produisent une **trace
    d'observations** : le cache de dés par image (pics et log-probabilités), puis, par
    intervalle entre événements, les log-probabilités du lecteur de pions par case. La trace
@@ -123,7 +124,8 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
 
 - Les modèles s'apprennent dans `vision-proto`, hors du binaire (ADR-0108 règle 7) ; ce dépôt
   devient le laboratoire et la référence de fidélité, jamais une dépendance d'exécution.
-- Poids embarqués : environ 2,5 Mo en float16 dans `frontend/dist` ; paramètres du décodeur et
+- Poids embarqués : environ 5 Mo en float32 dans `frontend/dist` (le float16, deux fois plus
+  petit, sort de la tolérance de fidélité) ; paramètres du décodeur et
   de la carte (quelques kilo-octets) embarqués en Go.
 - `transcript.FormatVersion` passe à 4 ; `openapi.yaml` régénéré ; `mode_headless.rst` et ses
   huit `.po` décrivent les gestes `assist_*` et `transcriptions.assist`, publics. Ce que le

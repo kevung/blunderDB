@@ -3,7 +3,7 @@
 Statut : proposée ; acceptation après l'ADR-0109 livrée et le banc V0.8 (histogramme
 t_lisible − roll_tick_ms sur 50 coups).
 Voir aussi : ADR-0108 (le cadre), ADR-0109 (événements, calibration, images calmes), ADR-0104
-(poids `.bin16` du moteur), ADR-0007 (rien chez le destinataire), ADR-0092 (aucune frappe
+(poids `.bin16` du moteur), ADR-0126 (amende le type des poids, règle 3), ADR-0007 (rien chez le destinataire), ADR-0092 (aucune frappe
 n'est avalée), ADR-0044 (transcrire n'est pas jouer). L'acceptation déléguée : ADR-0111.
 
 ## Contexte
@@ -58,6 +58,11 @@ chargeur Go refuse de compléter par défaut (`engine/gammonnet/network.go`).
    perceptron et ne sait pas dire une convolution ; l'étendre forkerait l'amont, et aucun code
    ne serait partagé (chargeur Go d'un côté, JS de l'autre). Safetensors s'écrit depuis
    PyTorch sans écrivain maison et se lit en une cinquantaine de lignes.
+   **Amendement du 2026-12-19 (ADR-0126, décision de l'utilisateur) : les poids embarqués sont
+   en float32 (`F32`).** Arrondis en float16, les cinq réseaux sortent de la tolérance de
+   fidélité (écart de log-probabilité d'environ 1e-2, contre moins de 2e-5 en float32) ; le
+   décodeur consomme ces probabilités, pas seulement la classe retenue. Le chargeur lit les
+   deux types.
 4. **Le corpus est un manifeste, exporté par `blunderdb transcribe --db <base> --marks
    <fichier.jsonl> [--match <id>]`.** Une option de la commande `transcribe` déjà dans
    `handlers()`, pas une commande nouvelle. Une ligne par coup qui porte un Repère : source,

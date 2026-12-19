@@ -23,3 +23,15 @@ rend de la vidéo qu'elles forment, répétées par périodes de `periode` tous 
 dernières à partir de la seconde tranche de cinq minutes. `notes` : la note de chaque rayon essayé ;
 `des` : le rayon retenu, puis pics `P` et lectures `lp` d'une image de chaque sorte, à l'instant `ms`.
 Tolérance : la même, et 1e-3 pixel sur les pics.
+
+# Géométrie du lecteur de pions
+
+`synthetic-geometry.json`, écrit par `~/src/vision-proto/export/geometrie_js.py <dossier>` : l'image est
+une formule entière (fond, disques, bruit) que le test refait, jamais tirée d'une vidéo.
+
+- `cas` : coins entiers sans puis avec homographie de recalage, puis coins entre deux pixels ; sha256 du plateau redressé et des bandes selon OpenCV,
+  part vue de chaque case, log-probabilités des deux lecteurs dans torch.
+- `repos` : sept images dont trois cachées par une main, la vignette de comparaison et l'image choisie.
+
+L'égalité à l'octet vaut contre OpenCV 5.0 en AVX2, coins en float32 ; refaite sur un autre processeur, la
+référence peut bouger de ±1 sur quelques pixels.
