@@ -18,8 +18,9 @@ import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './ne
  * @property {Int32Array} ms
  * @property {Float32Array} peaks PEAKS × (x, y, hauteur) par image, en pixels de l'image capturée
  * @property {Float32Array} logp PEAKS × CLASSES par image
- * @property {number[]} black instants sans image à lire, absents des lignes : la vidéo y est noire, ou
- *   ses images sont finies alors que le son continue
+ * @property {number[]} black instants où la vidéo est noire, absents des lignes
+ * @property {number | null} endMs premier instant demandé où la vidéo n'a plus d'image alors que le son
+ *   continue, null si elle en a jusqu'au bout. Rien n'est lu ensuite : loin de la durée, c'est à signaler
  *
  * @typedef {{ stage: 'scale' | 'background' | 'read', done: number, total: number }} DiceProgress
  */
@@ -158,7 +159,17 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
         // A frame being computed is not worth waiting for: closing the lanes rejects it.
         const stop = () => lanes.forEach((lane) => lane.close());
         signal?.addEventListener('abort', stop, { once: true });
-        const context = { lanes, grab: (/** @type {number} */ ms) => capture.grab(ms, signal), signal };
+        const pass = head;
+        const grab = (/** @type {number} */ ms) =>
+            capture.grab(ms, signal).catch(async (err) => {
+                // Kept before the readings it explains, which a resumed pass does not seek again.
+                if (err instanceof BlackFrameError && err.reason === 'ended' && ms < (pass.endMs ?? Infinity)) {
+                    pass.endMs = ms;
+                    await store.putHead(pass);
+                }
+                throw err;
+            });
+        const context = { lanes, grab, signal };
         try {
             while (lanes.length < workers) lanes.push(createLane(createWorker()));
             if (head.radius === undefined) {
@@ -178,7 +189,7 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
             stop();
         }
     }
-    return assemble(/** @type {number} */ (head.radius), await store.readings());
+    return assemble(head, await store.readings());
 }
 
 /** @typedef {Pick<Parameters<typeof feed>[0], 'lanes' | 'grab' | 'signal'>} Context */
@@ -277,8 +288,8 @@ async function readAll(context, missing, radius, backgrounds, store, total, onPr
     }
 }
 
-/** @param {number} radius @param {import('./diceStore.js').StoredReading[]} readings @returns {DiceCache} */
-function assemble(radius, readings) {
+/** @param {import('./diceStore.js').DicePassHead} head @param {import('./diceStore.js').StoredReading[]} readings @returns {DiceCache} */
+function assemble({ radius, endMs = Infinity }, readings) {
     const rows = readings.filter((r) => r.peaks.length > 0);
     const peaks = new Float32Array(rows.length * PEAKS * 3);
     const logp = new Float32Array(rows.length * PEAKS * CLASSES);
@@ -286,5 +297,6 @@ function assemble(radius, readings) {
         peaks.set(row.peaks, i * PEAKS * 3);
         logp.set(row.logp, i * PEAKS * CLASSES);
     });
-    return { radius, ms: Int32Array.from(rows, (r) => r.ms), peaks, logp, black: readings.filter((r) => r.peaks.length === 0).map((r) => r.ms) };
+    const black = readings.filter((r) => r.peaks.length === 0 && r.ms < endMs).map((r) => r.ms);
+    return { radius: /** @type {number} */ (radius), ms: Int32Array.from(rows, (r) => r.ms), peaks, logp, black, endMs: endMs === Infinity ? null : endMs };
 }

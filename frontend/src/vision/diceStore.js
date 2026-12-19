@@ -11,9 +11,10 @@ export const DICE_DB_NAME = 'blunderdb-vision-dice';
  * @property {string} signature ce dont les lectures dépendent ; un en-tête d'une autre signature est périmé
  * @property {number} [radius]
  * @property {[number, Float32Array][]} [backgrounds] le fond de chaque tranche de la vidéo
+ * @property {number} [endMs] le premier instant demandé après la dernière image, si elles s'arrêtent avant
  *
  * @typedef {{ ms: number, peaks: Float32Array, logp: Float32Array }} StoredReading
- *   tableaux vides pour un instant dont l'image est noire
+ *   tableaux vides pour un instant sans image : noire, ou après la dernière
  *
  * @typedef {object} DiceStore
  * @property {() => Promise<DicePassHead | undefined>} head

@@ -41,8 +41,8 @@ describe('webview frames for the fidelity bench', () => {
         const canvas = recordingCanvas();
         /** @type {[number, string][]} */
         const written = [];
-        const n = await exportBenchFrames({ video, times: [0, 250, 500], write: (ms, png) => void written.push([ms, png]), createCanvas: canvas.create });
-        expect(n).toBe(3);
+        const done = await exportBenchFrames({ video, times: [0, 250, 500], write: (ms, png) => void written.push([ms, png]), createCanvas: canvas.create });
+        expect(done).toEqual({ written: 3, endMs: null });
         expect(written.map(([ms]) => ms)).toEqual([0, 250, 500]);
         expect(written[1][1]).toBe('PNG@0.312');
         expect(video.seeks).toEqual([0.062, 0.312, 0.562, 0.4]);
@@ -56,15 +56,15 @@ describe('webview frames for the fidelity bench', () => {
         const video = fakeBenchVideo({ width: 640, height: 480, duration: 10, currentTime: 2 });
         const ac = new AbortController();
         const write = vi.fn(() => ac.abort());
-        const n = await exportBenchFrames({ video, times: [0, 250, 500], write, signal: ac.signal, createCanvas: recordingCanvas().create });
-        expect(n).toBe(1);
+        const done = await exportBenchFrames({ video, times: [0, 250, 500], write, signal: ac.signal, createCanvas: recordingCanvas().create });
+        expect(done).toEqual({ written: 1, endMs: null });
         expect(video.currentTime).toBe(2);
     });
 
     test('the pictures ending before the sound end the export; a black one is written like the others', async () => {
         const video = fakeBenchVideo({ width: 640, height: 480, duration: 1.2, look: (t) => (t > 0.7 ? 'unpainted' : t < 0.1 ? 'black' : 'ok') });
         const write = vi.fn();
-        expect(await exportBenchFrames({ video, times: frameTimes(1.2), write, createCanvas: recordingCanvas().create })).toBe(3);
+        expect(await exportBenchFrames({ video, times: frameTimes(1.2), write, createCanvas: recordingCanvas().create })).toEqual({ written: 3, endMs: 750 });
         expect(write.mock.calls.map(([ms]) => ms)).toEqual([0, 250, 500]);
     }, 20000);
 
@@ -83,7 +83,7 @@ describe('webview frames for the fidelity bench', () => {
         expect(gui.SaveBoardPNG.mock.calls.map(([p]) => p)).toEqual(['/bench/w297/0.png', '/bench/w297/250.png', '/bench/w297/500.png']);
         const [path, text] = gui.SaveBoardSVG.mock.calls[0];
         expect(path).toBe('/bench/w297/frames.json');
-        expect(JSON.parse(text)).toEqual({ source: 'file:///v.mp4', videoWidth: 1280, videoHeight: 720, phaseMs: 62, frames: 3 });
+        expect(JSON.parse(text)).toEqual({ source: 'file:///v.mp4', videoWidth: 1280, videoHeight: 720, phaseMs: 62, frames: 3, endMs: null });
     });
 
     test('nothing is read when the dialog is cancelled', async () => {

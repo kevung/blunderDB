@@ -18,12 +18,15 @@ import { BlackFrameError, createFrameCapture } from './frameCapture.js';
  * @param {(done: number, total: number) => void} [options.onProgress]
  * @param {AbortSignal} [options.signal]
  * @param {(width: number, height: number) => HTMLCanvasElement} [options.createCanvas]
- * @returns {Promise<number>} le nombre d'images écrites
+ * @returns {Promise<{ written: number, endMs: number | null }>} le nombre d'images écrites, et le premier
+ *   instant demandé après la dernière image de la vidéo, null si elle en a jusqu'au bout
  */
 export async function exportBenchFrames({ video, times, write, phaseMs, onProgress = () => {}, signal, createCanvas }) {
     const capture = createFrameCapture(video, { phaseMs, createCanvas });
     const back = video.currentTime;
-    let n = 0;
+    let written = 0;
+    /** @type {number | null} */
+    let endMs = null;
     try {
         for (const ms of times) {
             if (signal?.aborted) break;
@@ -31,15 +34,18 @@ export async function exportBenchFrames({ video, times, write, phaseMs, onProgre
                 await capture.grab(ms);
             } catch (err) {
                 const reason = err instanceof BlackFrameError ? err.reason : null;
-                if (reason === 'ended') break;
+                if (reason === 'ended') {
+                    endMs = ms;
+                    break;
+                }
                 if (reason !== 'black') throw err;
             }
             await write(ms, capture.canvas.toDataURL('image/png').slice('data:image/png;base64,'.length));
-            n++;
-            onProgress(n, times.length);
+            written++;
+            onProgress(written, times.length);
         }
     } finally {
         video.currentTime = back;
     }
-    return n;
+    return { written, endMs };
 }

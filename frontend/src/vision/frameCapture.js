@@ -265,17 +265,22 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
     /** @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>} */
     async function take(ms, signal) {
         if (ms >= end) throw new BlackFrameError(ms, 'ended');
-        try {
-            return await attempt(ms, ATTEMPTS, signal);
-        } catch (err) {
-            if (!(err instanceof BlackFrameError) || err.reason !== 'unpainted') throw err;
-            // A frame further on: this one is missing in the middle, and gets a last chance.
-            if (await anyPainted(later(ms, Math.min(video.duration * 1000, end)), signal)) return attempt(ms, ATTEMPTS, signal);
-            // None, but earlier ones still show: the pictures end here. Otherwise the browser has
-            // stopped painting, which must not pass for a short video.
-            if (!(await anyPainted(spread(0, ms, PROBES), signal))) throw err;
-            end = ms;
-            throw new BlackFrameError(ms, 'ended');
+        for (let confirmed = false; ; confirmed = true) {
+            try {
+                return await attempt(ms, ATTEMPTS, signal);
+            } catch (err) {
+                if (!(err instanceof BlackFrameError) || err.reason !== 'unpainted') throw err;
+                // A frame further on: this one is missing in the middle, and gets a last chance.
+                if (await anyPainted(later(ms, Math.min(video.duration * 1000, end)), signal)) return attempt(ms, ATTEMPTS, signal);
+                // None before either: the browser has stopped painting, which must not pass for a
+                // short video.
+                if (!(await anyPainted(spread(0, ms, PROBES), signal))) throw err;
+                // An earlier frame shows that the browser paints now, not that it did while the
+                // others were sought: the end takes a second round, between two such frames.
+                if (!confirmed) continue;
+                end = ms;
+                throw new BlackFrameError(ms, 'ended');
+            }
         }
     }
 

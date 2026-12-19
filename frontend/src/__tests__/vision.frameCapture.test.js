@@ -154,6 +154,21 @@ describe('frame capture, when nothing is painted', () => {
         expect(await outcome(capture.grab(1000))).toBeCloseTo(1.062, 9);
     });
 
+    // Found again only once the later instants have been sought in vain: the earlier ones then show
+    // because the browser paints again, not because the pictures end here.
+    it.each([1, 3, 8])('painting that comes back at the probe %d of the earlier instants is not the end', async (probe) => {
+        let earlier = 0;
+        const { capture } = open({ duration: 90, look: (t) => ((earlier += t < 20 ? 1 : 0) > 2 * (probe - 1) ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(20000))).toBeCloseTo(20.062, 9);
+        expect(await outcome(capture.grab(80000))).toBeCloseTo(80.062, 9);
+    });
+
+    it('a browser that stops painting again while the end is confirmed is a failure', async () => {
+        let earlier = 0;
+        const { capture } = open({ duration: 90, look: (t) => (t < 20 && ++earlier === 1 ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(20000))).toMatchObject({ reason: 'unpainted' });
+    });
+
     it('a video moved by someone else is reported as such', async () => {
         const { video, capture } = open();
         video.addEventListener('seeked', () => {

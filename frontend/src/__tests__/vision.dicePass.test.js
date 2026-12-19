@@ -167,7 +167,7 @@ describe('dice pass', () => {
             if (ms < 2000) throw new BlackFrameError(ms, 'black');
         };
         const cache = await run({ capture, createWorker: create });
-        expect(cache.black).toEqual(TIMES.slice(0, 8));
+        expect([cache.black, cache.endMs]).toEqual([TIMES.slice(0, 8), null]);
         expect(Array.from(cache.ms)).toEqual(TIMES.slice(8));
         const again = fakeCapture();
         expect((await run({ capture: again, createWorker: create })).black).toEqual(cache.black);
@@ -183,10 +183,23 @@ describe('dice pass', () => {
         };
         const cache = await run({ capture, createWorker: create });
         expect(Array.from(cache.ms)).toEqual(TIMES.filter((ms) => ms < end));
-        expect(cache.black).toEqual(TIMES.filter((ms) => ms >= end));
+        expect([cache.black, cache.endMs]).toEqual([[], end]);
         const again = fakeCapture();
         expect(await run({ capture: again, createWorker: create })).toEqual(cache);
         expect(again.grabbed).toEqual([]);
+    });
+
+    it('a pass cancelled past the last picture still knows where it was', async () => {
+        const capture = fakeCapture();
+        const { create } = fakeWorkers(capture);
+        const ac = new AbortController();
+        capture.before = (ms) => {
+            if (ms >= 200000) throw new BlackFrameError(ms, 'ended');
+        };
+        const onProgress = (/** @type {any} */ { stage, done }) => void (stage === 'read' && done === 1000 && ac.abort());
+        await expect(run({ capture, createWorker: create, onProgress, signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' });
+        const cache = await run({ capture, createWorker: create });
+        expect([cache.ms.length, cache.black, cache.endMs]).toEqual([800, [], 200000]);
     });
 
     it('a cache is worth its networks and its capture only', async () => {
