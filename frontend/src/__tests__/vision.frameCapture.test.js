@@ -78,8 +78,8 @@ describe('frame capture', () => {
     });
 
     it('reads the last instant, whose phase falls past the end', async () => {
-        const { capture } = open({ duration: 1 });
-        expect(await at(capture.grab(1000))).toBe(1);
+        const { capture } = open({ duration: 1.03, look: (t) => (t < 1.03 ? 'ok' : 'unpainted') });
+        expect(await at(capture.grab(1000))).toBeCloseTo(1.02, 9);
     });
 
     it('waits for the frame itself, not for the end of the seek nor for the frame before', async () => {

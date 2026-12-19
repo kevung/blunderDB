@@ -19,10 +19,10 @@ describe('webview frames for the fidelity bench', () => {
         expect(() => frameSize(0, 0)).toThrow();
     });
 
-    test('the instants are those of extract.py: every 250 ms within the duration', () => {
-        expect(frameTimes(1)).toEqual([0, 250, 500, 750, 1000]);
+    test('the instants are those of extract.py: every 250 ms before the end', () => {
+        expect(frameTimes(1)).toEqual([0, 250, 500, 750]);
         expect(frameTimes(1.2)).toEqual([0, 250, 500, 750, 1000]);
-        expect(frameTimes(3064.3)).toHaveLength(12258);
+        expect(frameTimes(3064.5)).toHaveLength(12258);
         expect(frameTimes(0)).toEqual([]);
     });
 
@@ -65,7 +65,7 @@ describe('webview frames for the fidelity bench', () => {
 
     test('the app writes <ms>.png beside the named file, then the parameters in that file', async () => {
         gui.SaveBoardImageDialog.mockResolvedValue('/bench/w297/frames.json');
-        const video = fakeBenchVideo({ width: 1280, height: 720, duration: 0.5 });
+        const video = fakeBenchVideo({ width: 1280, height: 720, duration: 0.6 });
         const dir = await saveBenchFrames(video, { createCanvas: recordingCanvas().create });
         expect(dir).toBe('/bench/w297/');
         expect(gui.SaveBoardPNG.mock.calls.map(([p]) => p)).toEqual(['/bench/w297/0.png', '/bench/w297/250.png', '/bench/w297/500.png']);

@@ -28,6 +28,8 @@ const SEEK_TIMEOUT_MS = 10000;
 const PRESENT_TIMEOUT_MS = 150;
 /** La durée d'une image à 8 img/s : l'image montrée à `t` a commencé au plus tôt tout ce temps avant. */
 const FRAME_SPAN = 0.125;
+/** Une recherche jusqu'à la durée elle-même ne montre rien : on s'arrête dans la dernière image. */
+const END_MARGIN = 0.01;
 const ATTEMPTS = 5;
 const RETRY_MS = 100;
 /** Le plus clair des pixels d'une image noire : au-delà, il y a quelque chose à voir. */
@@ -57,22 +59,17 @@ export function frameSize(videoWidth, videoHeight, lines = FRAME_LINES) {
 }
 
 /**
- * Les instants (ms) des images de `extract.py` : `k · 1000 / fps` tant qu'ils tiennent dans la
- * durée.
+ * Les instants (ms) des images de `extract.py` : `k · 1000 / fps` strictement avant la fin, où
+ * il n'y a plus d'image.
  * @param {number} durationS
  * @param {number} [fps]
  * @returns {number[]}
  */
 export function frameTimes(durationS, fps = FRAME_RATE) {
     if (!(durationS > 0) || !(fps > 0)) return [];
-    const n = Math.floor(durationS * fps + 1e-9);
     /** @type {number[]} */
     const out = [];
-    for (let k = 0; k <= n; k++) {
-        const ms = Math.round((k * 1000) / fps);
-        if (ms > durationS * 1000) break;
-        out.push(ms);
-    }
+    for (let ms = 0; ms < durationS * 1000; ms = Math.round((out.length * 1000) / fps)) out.push(ms);
     return out;
 }
 
@@ -183,7 +180,7 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
 
     /** @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>} */
     async function take(ms, signal) {
-        const t = Math.min(seekTime(ms, phaseMs), video.duration);
+        const t = Math.min(seekTime(ms, phaseMs), video.duration - END_MARGIN);
         let black = false;
         for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
             signal?.throwIfAborted();
