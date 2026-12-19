@@ -3627,6 +3627,7 @@
         "calibrate": "Калибровка доски",
         "calibration": "Калибровка",
         "calibName": "Имя калибровки",
+        "calibChecker": "Шашка игрока 1",
         "calibGhosts": "Призрачные шашки",
         "calibDelete": "Удалить калибровку",
         "calibOverlay": "Обвести оверлей трансляции",

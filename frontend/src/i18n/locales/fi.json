@@ -3627,6 +3627,7 @@
         "calibrate": "Kalibroi lauta",
         "calibration": "Kalibrointi",
         "calibName": "Kalibroinnin nimi",
+        "calibChecker": "Pelaajan 1 nappula",
         "calibGhosts": "Haamunappulat",
         "calibDelete": "Poista kalibrointi",
         "calibOverlay": "Piirrä streamin overlay",

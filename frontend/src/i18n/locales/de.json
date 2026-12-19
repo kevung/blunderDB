@@ -3627,6 +3627,7 @@
         "calibrate": "Brett kalibrieren",
         "calibration": "Kalibrierung",
         "calibName": "Name der Kalibrierung",
+        "calibChecker": "Stein von Spieler 1",
         "calibGhosts": "Geistersteine",
         "calibDelete": "Kalibrierung löschen",
         "calibOverlay": "Stream-Overlay einzeichnen",
