@@ -1536,6 +1536,30 @@
             "entry": "cifre: convalida e tiro successivo",
             "roll": "cifre: tiro",
             "edit": "cifre: riscrivi i dadi di {n}"
+        },
+        "assist": {
+            "toggle": "Assistente",
+            "toggleTooltip": "Attivare o disattivare l'assistente di trascrizione",
+            "strip": "Proposte dell'assistente",
+            "proposals": "{n} proposta/e",
+            "doubtful": "{n} dubbia/e",
+            "doubtfulTooltip": "Vai alla prossima dubbia",
+            "prev": "Dubbia precedente (Maiusc+U)",
+            "next": "Dubbia successiva (U)",
+            "acceptOne": "Accetta",
+            "withdrawOne": "Ritira questa",
+            "acceptUpTo": "Accetta fin qui",
+            "acceptUpToTooltip": "Accetta tutte le proposte fino alla cella corrente inclusa",
+            "withdrawAll": "Ritira le proposte",
+            "noDoubtful": "Nessuna proposta dubbia.",
+            "inject": "Proponi mosse di prova",
+            "modeProposal": "proposta {state}",
+            "finishWarning": "{n} proposta/e dell'assistente non sono state riviste, {d} dubbia/e. Restano come sono nel Match. Terminare comunque?",
+            "state": {
+                "sure": "sicura",
+                "check": "da verificare",
+                "uncertain": "incerta"
+            }
         }
     },
     "transcript": {

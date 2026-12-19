@@ -42,7 +42,7 @@ const (
 )
 
 const (
-	DatabaseVersion = "2.65.0"
+	DatabaseVersion = "2.66.0"
 
 	// MinReaderVersion is the oldest schema version a binary must speak to
 	// open a database this binary has opened for writing. Raised only when a

@@ -124,7 +124,7 @@ export const SHORTCUTS = {
             'Ctrl+Shift+ArrowRight',
             'v',
             'Shift+V',
-            ...(VISION_AVAILABLE ? ['g', 'Shift+G'] : []),
+            ...(VISION_AVAILABLE ? ['g', 'Shift+G', 'u', 'Shift+U'] : []),
             'o',
             '[',
             ']'

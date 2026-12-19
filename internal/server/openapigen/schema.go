@@ -189,6 +189,15 @@ var opaqueNotes = map[string]string{
 		"from its delta interval, and insufficient, with delta, low and high meaningless, when either side lacks an " +
 		"interval or has fewer than 20 decisions (for mwc7_versus, 20 decisions carrying an MWC loss), or the usual " +
 		"level is unavailable.",
+	"transcript.Action": "one act of the transcription, in the document's format (format_version 4). An Action " +
+		"carrying assist is a Proposition of an assistant: assist.state is sure, check or uncertain (the last two " +
+		"doubtful), assist.reason free text; without assist it is a fact of the user. accepted says how a former " +
+		"Proposition became one: one (validated on its own) or bulk (assist_accept).",
+	"transcript.Gesture": "Kind names the gesture; only the fields it reads are sent. assist_propose (At, Actions, " +
+		"each carrying assist) replaces the Propositions from At on and keeps the user's Actions there, merged by " +
+		"Repère; a proposed play giving only board_after gets the steps of the legal play reaching it. " +
+		"assist_withdraw (At, To) removes the Propositions of [At, To). assist_accept (To) accepts in bulk every " +
+		"Proposition before To. validate on a Proposition left as it is accepts it on its own.",
 	"transcription.Candidates": "side and dice of the roll being entered (dice high first) and candidates, every legal " +
 		"play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) " +
 		"and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best " +

@@ -1536,6 +1536,30 @@
             "entry": "numerot: vahvista ja seuraava heitto",
             "roll": "numerot: heitto",
             "edit": "numerot: kirjoita siirron {n} nopat uudelleen"
+        },
+        "assist": {
+            "toggle": "Avustaja",
+            "toggleTooltip": "Kytke litteroinnin avustaja päälle tai pois",
+            "strip": "Avustajan ehdotukset",
+            "proposals": "{n} ehdotus/ehdotusta",
+            "doubtful": "{n} epävarma",
+            "doubtfulTooltip": "Siirry seuraavaan epävarmaan",
+            "prev": "Edellinen epävarma (Vaihto+U)",
+            "next": "Seuraava epävarma (U)",
+            "acceptOne": "Hyväksy",
+            "withdrawOne": "Peruuta tämä",
+            "acceptUpTo": "Hyväksy tähän asti",
+            "acceptUpToTooltip": "Hyväksy kaikki ehdotukset nykyiseen soluun asti",
+            "withdrawAll": "Peruuta ehdotukset",
+            "noDoubtful": "Ei epävarmoja ehdotuksia.",
+            "inject": "Ehdota testisiirtoja",
+            "modeProposal": "ehdotus: {state}",
+            "finishWarning": "{n} avustajan ehdotusta on tarkistamatta, joista {d} epävarmaa. Ne säilyvät ottelussa sellaisinaan. Lopetetaanko silti?",
+            "state": {
+                "sure": "varma",
+                "check": "tarkistettava",
+                "uncertain": "epävarma"
+            }
         }
     },
     "transcript": {

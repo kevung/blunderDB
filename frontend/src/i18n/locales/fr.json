@@ -1536,6 +1536,30 @@
             "entry": "chiffres : valider et jet suivant",
             "roll": "chiffres : jet",
             "edit": "chiffres : retaper les dés du {n}"
+        },
+        "assist": {
+            "toggle": "Assistant",
+            "toggleTooltip": "Allumer ou éteindre l'assistant de transcription",
+            "strip": "Propositions de l'assistant",
+            "proposals": "{n} proposition(s)",
+            "doubtful": "{n} douteuse(s)",
+            "doubtfulTooltip": "Aller à la douteuse suivante",
+            "prev": "Douteuse précédente (Maj+U)",
+            "next": "Douteuse suivante (U)",
+            "acceptOne": "Accepter",
+            "withdrawOne": "Retirer celle-ci",
+            "acceptUpTo": "Accepter jusqu'ici",
+            "acceptUpToTooltip": "Accepter en bloc les propositions jusqu'à la cellule courante comprise",
+            "withdrawAll": "Retirer les propositions",
+            "noDoubtful": "Aucune proposition douteuse.",
+            "inject": "Proposer des coups d'essai",
+            "modeProposal": "proposition {state}",
+            "finishWarning": "{n} proposition(s) de l'assistant n'ont pas été relues, dont {d} douteuse(s). Elles sont gardées telles quelles dans le Match. Terminer quand même ?",
+            "state": {
+                "sure": "sûre",
+                "check": "à vérifier",
+                "uncertain": "incertaine"
+            }
         }
     },
     "transcript": {

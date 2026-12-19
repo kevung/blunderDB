@@ -1536,6 +1536,30 @@
             "entry": "digits: record and next roll",
             "roll": "digits: roll",
             "edit": "digits: retype the dice of {n}"
+        },
+        "assist": {
+            "toggle": "Assistant",
+            "toggleTooltip": "Turn the transcription assistant on or off",
+            "strip": "Assistant proposals",
+            "proposals": "{n} proposal(s)",
+            "doubtful": "{n} doubtful",
+            "doubtfulTooltip": "Go to the next doubtful one",
+            "prev": "Previous doubtful (Shift+U)",
+            "next": "Next doubtful (U)",
+            "acceptOne": "Accept",
+            "withdrawOne": "Withdraw this one",
+            "acceptUpTo": "Accept up to here",
+            "acceptUpToTooltip": "Accept every proposal up to and including the current cell",
+            "withdrawAll": "Withdraw proposals",
+            "noDoubtful": "No doubtful proposal.",
+            "inject": "Propose test plays",
+            "modeProposal": "{state} proposal",
+            "finishWarning": "{n} assistant proposal(s) have not been reviewed, {d} of them doubtful. They are kept as they stand in the Match. Finish anyway?",
+            "state": {
+                "sure": "sure",
+                "check": "to check",
+                "uncertain": "uncertain"
+            }
         }
     },
     "transcript": {

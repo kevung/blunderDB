@@ -32,6 +32,10 @@ type Summary struct {
 	// MatchLength and ActionCount are -1 when the document cannot be read.
 	MatchLength int `json:"matchLength"`
 	ActionCount int `json:"actionCount"`
+	// Proposals counts the Actions the assistant wrote and nobody has
+	// reviewed yet, Doubtful those of them it is not sure of (ADR-0126).
+	Proposals int `json:"proposals"`
+	Doubtful  int `json:"doubtful"`
 }
 
 // List returns the scope's drafts, most recently updated first.
@@ -402,6 +406,7 @@ func summarize(row *storage.Transcription) Summary {
 	out.Player2 = doc.Header.Player2
 	out.MatchLength = doc.Header.MatchLength
 	out.ActionCount = len(doc.Actions)
+	out.Proposals, out.Doubtful = transcript.AssistCount(doc)
 	return out
 }
 

@@ -521,6 +521,36 @@ Un document sans ``format_version`` est lu dans le format courant. La réponse
 est celle de ``create`` : l'état du brouillon, sa révision et son
 ``sessionId``.
 
+Une action écrite par un assistant est une *proposition* : elle porte
+``assist`` (``state`` : ``sure``, ``check`` ou ``uncertain`` ; ``reason``, un
+texte libre). Une action sans ``assist`` est un fait de l'utilisateur, qu'aucune
+proposition ne modifie. Trois gestes de ``apply`` les manient, sous la même
+révision et la même pile d'annulation que les autres :
+
+* ``assist_propose`` (``At``, ``Actions``) remplace les propositions situées à
+  partir du rang ``At`` par ``Actions``, chacune portant ``assist`` (sinon
+  **400**). Les faits de l'utilisateur situés là restent tels quels, et les
+  propositions s'intercalent entre eux par repère (``roll_tick_ms`` d'un jet,
+  ``tick_ms`` sinon ; au même instant, un double précède un jet). Un coup
+  proposé peut ne donner que ``board_after`` : le moteur retrouve les pas du
+  coup légal qui y mène, sinon le coup reste illégal et marqué ;
+* ``assist_withdraw`` (``At``, ``To``) retire les propositions des rangs
+  ``At`` à ``To`` exclu : une seule, ou toutes ;
+* ``assist_accept`` (``To``) accepte en bloc les propositions situées avant le
+  rang ``To`` : l'action garde ``accepted: "bulk"``.
+
+``validate`` sur une proposition laissée telle quelle l'accepte seule
+(``accepted: "one"``) ; la corriger en place en fait une saisie de
+l'utilisateur. ``undo`` défait un lot de propositions comme tout geste.
+``list`` compte, par brouillon, les propositions non relues (``proposals``) et,
+parmi elles, les douteuses (``doubtful`` : ``check`` ou ``uncertain``). À
+``finish``, chaque coup du Match garde un seul bit, *vérifié*, vrai pour une
+saisie, une correction ou une proposition acceptée seule ; il ne change ni
+l'analyse, ni les statistiques, ni le ``.mat``, et aucun export ne l'emporte.
+``editMatch`` rend un coup non vérifié avec ``accepted: "bulk"``, pour qu'un
+nouveau ``finish`` ne le tienne pas pour vérifié. Un brouillon écrit dans ce format (``format_version`` 4) ne se
+rouvre pas avec une version antérieure de blunderDB.
+
 .. warning::
 
    Le démon n'authentifie personne : ouvrir l'écriture, c'est la confier au

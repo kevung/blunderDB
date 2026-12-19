@@ -259,6 +259,8 @@ export const OUTSIDE = [
     'pastePositionTextStore',
     'clipboardPositionStore',
     'transcriptionNoticeStore',
+    // The assistant switch is the desktop's preference, kept on this machine across a library switch.
+    'transcriptionAssistStore',
     'duelNowStore',
     // The tab shown in the reference panel: static tables, the same in every library.
     'referenceSectionStore',

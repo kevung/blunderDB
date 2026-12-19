@@ -58,9 +58,13 @@ import (
 // Version 3 has no opening Action: a game starts with its first play, made by the
 // winner of the opening roll, and the declared score ([Action.Score], ADR-0053) sits
 // on that first Action. A version-1 or -2 document is converted as it is read
-// ([Upgrade]); every document written is version 3, so an older binary refuses it
-// instead of misreading a game that starts without an opening.
-const FormatVersion = 3
+// ([Upgrade]); a version-3 document is read as written.
+//
+// Version 4 adds the provenance of an Action ([Action.Assist], [Action.Accepted],
+// ADR-0126 rule 5): a version-3 document reads as version 4 unchanged, every one of
+// its Actions a fact of the user. Every document written is version 4, so an older
+// binary refuses it rather than read the assistant's Propositions as the user's.
+const FormatVersion = 4
 
 // DefaultMatchLength is the length a first draft is offered, when no previous draft
 // says otherwise (fonctionnel.md §1.1).
@@ -159,6 +163,15 @@ type Action struct {
 	// Replay deduces from them are never written back here.
 	RollTickMS *int64 `json:"roll_tick_ms,omitempty"`
 	TickMS     *int64 `json:"tick_ms,omitempty"`
+
+	// Assist marks a Proposition: an Action the assistant wrote and the user has
+	// not yet accepted, corrected or withdrawn (ADR-0126 rule 5). nil is a fact
+	// of the user. Accepted says how a fact of the user that was once a
+	// Proposition became one; "" is typed or corrected by the user. Neither
+	// changes what the Action derives: the Replay, the Match and the .mat are
+	// the same with or without them ([Action.Verified] alone survives the Match).
+	Assist   *Assist    `json:"assist,omitempty"`
+	Accepted Acceptance `json:"accepted,omitempty"`
 }
 
 // Header is the head of the document (fonctionnel.md §1.1). Only MatchLength is asked
@@ -326,6 +339,10 @@ func (a Action) clone() Action {
 	if a.Score != nil {
 		sc := *a.Score
 		out.Score = &sc
+	}
+	if a.Assist != nil {
+		as := *a.Assist
+		out.Assist = &as
 	}
 	return out
 }

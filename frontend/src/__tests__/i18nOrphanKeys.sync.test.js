@@ -36,6 +36,8 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Prefixes of keys built at runtime by string concatenation, so no literal scan can ever see
 // the full leaf key used. Every subkey under one of these is assumed live.
 const DYNAMIC_PREFIXES = [
+    // TranscriptView and the mode badge: one label per state of a Proposition
+    'transcription.assist.state.',
     // ConfigModal's ArkID tab: one option label per offered value
     'config.arkidBar_',
     'config.arkidForm_',

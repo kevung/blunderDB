@@ -3,11 +3,13 @@
     // sur celle du théâtre : la frappe change de sens selon la place du Cursor.
     import { t } from '../i18n';
 
-    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string} | null, dark?: boolean }} */
+    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string} | null, dark?: boolean }} */
     let { state: badge = null, dark = false } = $props();
 
     let label = $derived(!badge ? '' : badge.mode === 'edit' ? $t('transcription.mode.edit', { n: badge.n }) : $t('transcription.mode.entry'));
     let enter = $derived(badge?.move ? $t('transcription.modeEnter', { move: badge.move }) : '');
+    // The Cursor is on a Proposition: Enter takes it as it stands.
+    let proposal = $derived(badge?.proposal ? $t('transcription.assist.modeProposal', { state: $t('transcription.assist.state.' + badge.proposal) }) : '');
     // Le sens des chiffres suit la phase : sans dés à la réponse au videau, le second dé
     // d'un jet commencé, puis le mode.
     let digits = $derived(
@@ -27,8 +29,8 @@
 
 {#if badge}
     <!-- Rogné à l'étroit, jamais masqué : le mode d'abord, le texte entier au survol. -->
-    <span class="mode-badge" class:dark data-testid="transcription-mode" data-mode={badge.mode} title={[label, enter, digits].filter(Boolean).join(' · ')}>
-        {label}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
+    <span class="mode-badge" class:dark data-testid="transcription-mode" data-mode={badge.mode} title={[label, proposal, enter, digits].filter(Boolean).join(' · ')} data-proposal={badge.proposal}>
+        {label}{#if proposal}<span class="mode-key"> · {proposal}</span>{/if}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
     </span>
 {/if}
 

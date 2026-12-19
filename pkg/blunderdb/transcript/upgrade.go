@@ -10,6 +10,9 @@ const kindOpening Kind = "opening"
 // returns a current document unchanged. Every reader of a stored draft goes through
 // it, so the rest of the package knows only the current shape.
 //
+// A version-3 document only changes its version: version 4 adds the provenance
+// of an Action, absent from every Action the user typed.
+//
 // Before version 3 a game opened with an opening Action. It is dropped: the play
 // that followed it was already made by the winner with the opening roll, and
 // becomes the game's first Action, carrying the score the opening declared. A
@@ -24,6 +27,12 @@ const kindOpening Kind = "opening"
 // the opening's loser, or with another roll, it reads back marked as it was.
 func Upgrade(doc Document) Document {
 	if doc.FormatVersion >= FormatVersion {
+		return doc
+	}
+	if doc.FormatVersion == 3 {
+		// Version 4 only adds the provenance, which a version-3 Action lacks:
+		// every one of them was typed by the user.
+		doc.FormatVersion = FormatVersion
 		return doc
 	}
 	out := doc

@@ -160,13 +160,16 @@ export const draftRow = {
  * `notations` réécrit le coup écrit de certaines Actions (index → notation), pour une décision
  * qu'aucun coup légal ne joue.
  *
- * @param {{expects?: string, cursor?: number, video?: string, notations?: Record<number, string>}} [opts]
+ * `assist` pose des Propositions (index → `{state, reason}`) : un brouillon importé avec elles.
+ *
+ * @param {{expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string}>}} [opts]
  */
 export async function installTranscriptionEngine(page, opts = {}) {
     await page.addInitScript(
-        ({ doc, row, plays, moves, expects, cursor, video, notations }) => {
+        ({ doc, row, plays, moves, expects, cursor, video, notations, assist }) => {
             const db = window.go.database.Database;
             for (const [index, notation] of Object.entries(notations)) doc.actions[Number(index)].notation = notation;
+            for (const [index, mark] of Object.entries(assist)) doc.document.actions[Number(index)].assist = mark;
             const app = window.go.gui.App;
 
             if (video) {
@@ -246,7 +249,8 @@ export async function installTranscriptionEngine(page, opts = {}) {
             expects: opts.expects ?? 'checker',
             cursor: opts.cursor ?? ACTION_COUNT,
             video: opts.video ?? '',
-            notations: opts.notations ?? {}
+            notations: opts.notations ?? {},
+            assist: opts.assist ?? {}
         }
     );
 }

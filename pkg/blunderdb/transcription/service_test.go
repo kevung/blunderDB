@@ -61,7 +61,11 @@ func play(t *testing.T, svc *Service, scope string, st *State, gs []transcript.G
 		if err != nil {
 			t.Fatalf("Apply %s: %v", g.Kind, err)
 		}
-		changed := len(next.Annotated.Document.Actions) != len(st.Annotated.Document.Actions)
+		// The durable document: an acceptance changes an Action's provenance
+		// and nothing of its count.
+		was, _ := DurableJSON(st.Annotated.Document)
+		is, _ := DurableJSON(next.Annotated.Document)
+		changed := string(was) != string(is)
 		if changed && next.Revision <= st.Revision {
 			t.Fatalf("Apply %s: revision %d does not advance past %d", g.Kind, next.Revision, st.Revision)
 		}
