@@ -39,24 +39,31 @@ function fakeCapture() {
 /**
  * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
  * says which frame and which slice it came from.
- * @param {ReturnType<typeof fakeCapture>} capture @param {{ kinds?: string[] }} [log]
+ * @param {ReturnType<typeof fakeCapture>} capture
+ * @param {{ kinds?: string[], delay?: number }} [options] `delay`: ms before a reading
  */
-function fakeWorkers(capture, { kinds = [] } = {}) {
+function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
     /** @type {ReturnType<typeof fakeWorker>[]} */
     const made = [];
     const create = () => {
         let held = 0;
         const worker = fakeWorker((m, post) => {
             kinds.push(m.kind);
-            if (m.image) capture.out--;
-            const result = {
+            /** @type {Record<string, () => any>} */
+            const answers = {
                 sample: () => (held++, RADII.map(() => new Float32Array(1))),
                 score: () => RADII.map((_, i) => Array.from({ length: held }, () => ({ peaks: new Float32Array(24).fill(0.5), logp: new Float32Array(56).fill(i === 2 ? -5 : -1) }))),
                 map: () => Float32Array.of(Math.floor(m.image.data[0] / 1200)),
                 prepare: () => null,
                 read: () => ({ peaks: new Float32Array(24).fill(m.image.data[0]), logp: new Float32Array(56).fill(m.slice) })
-            }[/** @type {string} */ (m.kind)]?.();
-            post({ id: m.id, result });
+            };
+            const result = answers[m.kind]();
+            const answer = () => {
+                if (m.image) capture.out--;
+                post({ id: m.id, result });
+            };
+            if (delay && m.kind === 'read') setTimeout(answer, delay);
+            else answer();
         });
         made.push(worker);
         return worker;
@@ -64,7 +71,7 @@ function fakeWorkers(capture, { kinds = [] } = {}) {
     return { create, made };
 }
 
-/** @param {Partial<Parameters<typeof runDicePass>[0]>} options */
+/** @param {Omit<Partial<Parameters<typeof runDicePass>[0]>, 'capture'> & { capture: ReturnType<typeof fakeCapture> }} options */
 async function run(options) {
     const store = await openDiceStore('video', { indexedDB: idb });
     try {
@@ -90,8 +97,9 @@ describe('dice pass', () => {
 
     it('keeps at most two frames per worker out at once', async () => {
         const capture = fakeCapture();
-        await run({ capture, createWorker: fakeWorkers(capture).create });
+        await run({ capture, times: TIMES.slice(0, 600), createWorker: fakeWorkers(capture, { delay: 3 }).create });
         // The one more is the frame in the hand of the capture.
+        expect(capture.most).toBeGreaterThan(3);
         expect(capture.most).toBeLessThanOrEqual(3 * 2 + 1);
     });
 
@@ -179,6 +187,12 @@ describe('dice pass', () => {
         const capture = fakeCapture();
         const create = () => fakeWorker((m, post) => post({ id: m.id, error: 'vision: HTTP 404' }));
         await expect(run({ capture, createWorker: create })).rejects.toThrow('vision: HTTP 404');
+    });
+
+    it('cancelling does not wait for a busy worker', async () => {
+        const ac = new AbortController();
+        const pass = run({ capture: fakeCapture(), createWorker: () => fakeWorker(() => setTimeout(() => ac.abort(), 20)), signal: ac.signal });
+        await expect(pass).rejects.toMatchObject({ name: 'AbortError' });
     });
 
     it('a worker that does not start stops the pass', async () => {

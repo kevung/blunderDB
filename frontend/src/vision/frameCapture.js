@@ -26,6 +26,8 @@ const SEEK_TIMEOUT_MS = 10000;
  * délai, l'image est lue quand même, et contrôlée.
  */
 const PRESENT_TIMEOUT_MS = 150;
+/** La durée d'une image à 8 img/s : l'image montrée à `t` a commencé au plus tôt tout ce temps avant. */
+const FRAME_SPAN = 0.125;
 const ATTEMPTS = 5;
 const RETRY_MS = 100;
 /** Le plus clair des pixels d'une image noire : au-delà, il y a quelque chose à voir. */
@@ -123,8 +125,8 @@ function presentation(video, t) {
     const shown = new Promise((resolve) => {
         const next = () => {
             handle = video.requestVideoFrameCallback((_now, { mediaTime }) => {
-                // A frame of the previous instant can still be delivered after the seek began.
-                if (Math.abs(mediaTime - t) < 1) resolve(undefined);
+                // A frame of the instant before can still be delivered once the seek has begun.
+                if (t - mediaTime < FRAME_SPAN && mediaTime - t < FRAME_SPAN / 2) resolve(undefined);
                 else next();
             });
         };
@@ -148,7 +150,9 @@ function content(data) {
 
 /**
  * Le preneur d'images d'une vidéo. Il la met en pause et déplace son instant : il lui faut un
- * élément à lui seul.
+ * élément à lui seul. WebKitGTK ne peint que ce qui est dans la fenêtre : l'élément doit être dans
+ * le document, à l'écran, éventuellement sous `visibility: hidden`. Hors du document, déplacé hors
+ * de la fenêtre ou en `display: none`, aucune image n'en sort.
  *
  * @param {HTMLVideoElement} video métadonnées chargées
  * @param {{ phaseMs?: number, createCanvas?: (width: number, height: number) => HTMLCanvasElement }} [options]
@@ -156,8 +160,9 @@ function content(data) {
 export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanvas = pageCanvas } = {}) {
     const { width, height } = frameSize(video.videoWidth, video.videoHeight);
     const canvas = createCanvas(width, height);
-    const ctx = /** @type {CanvasRenderingContext2D | null} */ (canvas.getContext('2d', { willReadFrequently: true }));
-    if (!ctx) throw new Error('vision: no 2d context');
+    const context = /** @type {CanvasRenderingContext2D | null} */ (canvas.getContext('2d', { willReadFrequently: true }));
+    if (!context) throw new Error('vision: no 2d context');
+    const ctx = context;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     /** @type {Promise<unknown>} */
@@ -165,7 +170,6 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
 
     /** @param {number} t @param {AbortSignal} [signal] */
     async function show(t, signal) {
-        if (video.seeking) await settled(video, signal);
         const presented = presentation(video, t);
         try {
             const arrived = settled(video, signal);

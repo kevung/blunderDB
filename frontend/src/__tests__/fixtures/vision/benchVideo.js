@@ -11,8 +11,12 @@ import { vi } from 'vitest';
  * @param {(t: number, seek: number) => 'ok' | 'black' | 'unpainted'} [o.look] what the frame sought
  *   at `t` by the n-th seek shows
  * @param {boolean} [o.presents] false for a hidden page: no frame callback ever comes
+ * @param {boolean} [o.late] the display keeps the frame before until the new one is presented, and
+ *   that older frame is announced once more when the seek begins
+ * @param {number} [o.seekMs] how long a seek takes
+ * @param {number} [o.stuckAt] a seek to this instant never ends
  */
-export function fakeBenchVideo({ width, height, duration, currentTime = 0, failAt = NaN, look = () => 'ok', presents = true }) {
+export function fakeBenchVideo({ width, height, duration, currentTime = 0, failAt = NaN, look = () => 'ok', presents = true, late = false, seekMs = 0, stuckAt = NaN }) {
     const target = new EventTarget();
     let t = currentTime;
     let pending = 0;
@@ -21,6 +25,11 @@ export function fakeBenchVideo({ width, height, duration, currentTime = 0, failA
     /** @type {Map<number, (now: number, meta: { mediaTime: number }) => void>} */
     const callbacks = new Map();
     let handle = 0;
+    const announce = (/** @type {number} */ mediaTime) => {
+        const due = [...callbacks.values()];
+        callbacks.clear();
+        for (const callback of due) setTimeout(() => callback(0, { mediaTime }), 0);
+    };
     const video = Object.assign(target, {
         videoWidth: width,
         videoHeight: height,
@@ -52,17 +61,21 @@ export function fakeBenchVideo({ width, height, duration, currentTime = 0, failA
                 t = v;
                 const seek = video.seeks.push(Math.round(v * 1000) / 1000);
                 pending++;
-                shown = null;
+                if (Math.abs(v - stuckAt) < 1e-9) return;
+                const before = shown;
+                if (!late) shown = null;
+                else if (before) announce(before.at);
                 setTimeout(() => {
                     pending--;
                     if (Math.abs(v - failAt) < 1e-9) return target.dispatchEvent(new Event('error'));
-                    if (pending === 0) shown = { at: v, look: look(v, seek) };
+                    const paint = () => {
+                        if (pending === 0) shown = { at: v, look: look(v, seek) };
+                    };
+                    if (!late) paint();
                     target.dispatchEvent(new Event('seeked'));
-                    if (!presents) return;
-                    const due = [...callbacks.values()];
-                    callbacks.clear();
-                    for (const callback of due) callback(0, { mediaTime: v });
-                }, 0);
+                    if (late) setTimeout(() => (paint(), announce(v)), 5);
+                    else if (presents) announce(v);
+                }, seekMs * pending);
             }
         }
     });

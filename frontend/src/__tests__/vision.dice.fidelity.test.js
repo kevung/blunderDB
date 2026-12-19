@@ -30,21 +30,36 @@ const gap = (a, b) => Array.from(a).reduce((m, v, i) => Math.max(m, Math.abs(v -
 const argmax = (row) => row.indexOf(Math.max(...row));
 
 // The reference is the Python chain, unchanged, run on the same drawn images (ADR-0110).
-describe('dice chain against the Python chain', () => {
+describe('dice chain against the Python chain', { timeout: 30000 }, () => {
     const loader = rememberingLoader();
 
     it('scores every radius alike', async () => {
         const reader = averageReaders([await loader.load('dice-reader-a'), await loader.load('dice-reader-b')]);
         const chain = createDiceChain({ detector: await loader.load('dice-detector'), reader });
-        const sample = TIMES.filter((_, i) => i % (TIMES.length / 80) === 0).map((ms) => IMAGES[imageAt(ms)]);
+        const sample = TIMES.filter((_, i) => i % (TIMES.length / 80) === 0).map(imageAt);
         const scores = RADII.map((radius) => {
-            const lumas = sample.map((image) => chain.scale(image, radius));
+            const lumas = IMAGES.map((image) => chain.scale(image, radius));
             const maps = lumas.map(chain.detect);
-            const background = medianMap(maps.map((m) => m.data));
-            return scoreRadius(lumas.map((luma, i) => chain.read(luma, maps[i], background, radius)));
+            const background = medianMap(sample.map((n) => maps[n].data));
+            const readings = lumas.map((luma, n) => chain.read(luma, maps[n], background, radius));
+            return scoreRadius(sample.map((n) => readings[n]));
         });
         expect(scores).toHaveLength(FIXTURE.notes.length);
         expect(gap(scores, FIXTURE.notes)).toBeLessThanOrEqual(1e-5);
+    });
+
+    it('a radius is scored on the two peaks that read best, not on the two highest', () => {
+        const peaks = new Float32Array(24).fill(1e-3);
+        const logp = new Float32Array(56);
+        [
+            [0.9, 0.1],
+            [0.5, 0.9],
+            [0.48, 1e-6]
+        ].forEach(([height, reject], i) => {
+            peaks[i * 3 + 2] = height;
+            logp[i * 7 + 6] = Math.log(reject);
+        });
+        expect(scoreRadius([{ peaks, logp }])).toBeCloseTo(0.9, 6);
     });
 
     it('the pass picks the same radius, peaks and readings on the whole video', async () => {
