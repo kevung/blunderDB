@@ -6,7 +6,7 @@
  */
 
 import { BlackFrameError } from './frameCapture.js';
-import { CLASSES, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
+import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
 
 /**
  * @typedef {import('./pixels.js').Raster} Raster
@@ -18,12 +18,13 @@ import { CLASSES, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
  * @property {Int32Array} ms
  * @property {Float32Array} peaks PEAKS × (x, y, hauteur) par image, en pixels de l'image capturée
  * @property {Float32Array} logp PEAKS × CLASSES par image
- * @property {number[]} black instants dont l'image est noire, absents des lignes
+ * @property {number[]} black instants sans image à lire, absents des lignes : la vidéo y est noire, ou
+ *   ses images sont finies alors que le son continue
  *
  * @typedef {{ stage: 'scale' | 'background' | 'read', done: number, total: number }} DiceProgress
  */
 
-/** À augmenter quand la chaîne, ses poids ou la capture changent : les caches d'avant sont refaits. */
+/** À augmenter quand le calcul change à poids égaux : les caches d'avant sont refaits. */
 const CHAIN_VERSION = 1;
 
 const SAMPLES = 80;
@@ -95,7 +96,7 @@ function createLane(worker) {
  * @param {(ms: number) => Promise<Raster>} options.grab
  * @param {ReturnType<typeof createLane>[]} options.lanes
  * @param {(ms: number, image: Raster | null, lane: ReturnType<typeof createLane>) => Promise<void>} options.handle
- *   `image` est null quand elle est noire
+ *   `image` est null quand elle est noire ou après la dernière de la vidéo
  * @param {AbortSignal} [options.signal]
  */
 async function feed({ times, grab, lanes, handle, signal }) {
@@ -106,7 +107,7 @@ async function feed({ times, grab, lanes, handle, signal }) {
     for (const ms of times) {
         signal?.throwIfAborted();
         const image = await grab(ms).catch((err) => {
-            if (err instanceof BlackFrameError && err.painted) return null;
+            if (err instanceof BlackFrameError && err.reason !== 'unpainted') return null;
             throw err;
         });
         const lane = lanes.reduce((best, l) => (l.load < best.load ? l : best));
@@ -131,7 +132,7 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  * reprend la suite.
  *
  * @param {object} options
- * @param {{ width: number, height: number, grab: (ms: number, signal?: AbortSignal) => Promise<Raster> }} options.capture
+ * @param {{ width: number, height: number, phaseMs: number, grab: (ms: number, signal?: AbortSignal) => Promise<Raster> }} options.capture
  *   `frameCapture.js` ; l'image rendue est cédée à la passe
  * @param {number[]} options.times les instants à lire, croissants (`frameTimes`)
  * @param {DiceStore} options.store
@@ -143,7 +144,7 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  */
 export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal }) {
     signal?.throwIfAborted();
-    const signature = JSON.stringify([CHAIN_VERSION, capture.width, capture.height, times.length, times[times.length - 1]]);
+    const signature = JSON.stringify([CHAIN_VERSION, DICE_MODELS, capture.width, capture.height, capture.phaseMs, times.length, times[times.length - 1]]);
     let head = await store.head();
     if (head?.signature !== signature) {
         await store.clear();
@@ -152,12 +153,14 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
     const read = new Set(await store.instants());
     const missing = times.filter((ms) => !read.has(ms));
     if (missing.length > 0) {
-        const lanes = Array.from({ length: workers }, () => createLane(createWorker()));
+        /** @type {ReturnType<typeof createLane>[]} */
+        const lanes = [];
         // A frame being computed is not worth waiting for: closing the lanes rejects it.
         const stop = () => lanes.forEach((lane) => lane.close());
         signal?.addEventListener('abort', stop, { once: true });
         const context = { lanes, grab: (/** @type {number} */ ms) => capture.grab(ms, signal), signal };
         try {
+            while (lanes.length < workers) lanes.push(createLane(createWorker()));
             if (head.radius === undefined) {
                 head.radius = await chooseRadius(context, times, onProgress);
                 await store.putHead(head);
@@ -199,7 +202,7 @@ async function chooseRadius(context, times, onProgress) {
             onProgress({ stage: 'scale', done: ++done, total: sample.length });
         }
     });
-    if (maps[0].length === 0) throw new BlackFrameError(sample[0], true);
+    if (maps[0].length === 0) throw new BlackFrameError(sample[0], 'black');
     const backgrounds = maps.map(medianMap);
     maps.length = 0;
     const parts = await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'score', backgrounds })));
@@ -233,7 +236,7 @@ async function takeBackgrounds(context, times, radius, onProgress) {
     const full = [...slices].filter(([, maps]) => maps.length >= SLICE_MIN_MAPS).sort(([a], [b]) => a - b);
     if (full.length > 0) return full.map(([slice, maps]) => [slice, medianMap(maps)]);
     const all = [...slices.values()].flat();
-    if (all.length === 0) throw new BlackFrameError(sample[0], true);
+    if (all.length === 0) throw new BlackFrameError(sample[0], 'black');
     return [[0, medianMap(all)]];
 }
 

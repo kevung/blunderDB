@@ -30,32 +30,54 @@ const PRESENT_TIMEOUT_MS = 150;
 const FRAME_SPAN = 0.125;
 /** Une recherche jusqu'à la durée elle-même ne montre rien : on s'arrête dans la dernière image. */
 const END_MARGIN = 0.01;
-const ATTEMPTS = 5;
+const ATTEMPTS = 6;
+/** Pause avant la deuxième recherche, doublée à chaque nouvelle. */
 const RETRY_MS = 100;
+/** Pour savoir si les images s'arrêtent à un instant, on en cherche plus loin, puis avant. */
+const PROBES = 8;
+const PROBE_ATTEMPTS = 2;
+/** Instants sondés un à un juste après, avant de s'espacer jusqu'à la fin. */
+const NEAR_PROBES = 12;
 /** Le plus clair des pixels d'une image noire : au-delà, il y a quelque chose à voir. */
 const BLACK_LEVEL = 8;
 
-/** Aucune image lisible à cet instant. */
+/**
+ * Aucune image à cet instant. `reason` dit si c'est un fait de la vidéo, que l'appelant peut mettre
+ * de côté (`black` : elle est noire ; `ended` : ses images s'arrêtent avant, le son durant plus
+ * longtemps), ou une panne (`unpainted` : le navigateur n'a rien peint).
+ */
 export class BlackFrameError extends Error {
-    /** @param {number} ms @param {boolean} painted vrai si la vidéo elle-même est noire, faux si le navigateur n'a rien peint */
-    constructor(ms, painted) {
-        super(painted ? `vision: the video is black at ${ms} ms` : `vision: no frame was painted at ${ms} ms`);
+    /** @param {number} ms @param {'black' | 'ended' | 'unpainted'} reason */
+    constructor(ms, reason) {
+        super({ black: `vision: the video is black at ${ms} ms`, ended: `vision: the video has no frame left at ${ms} ms`, unpainted: `vision: no frame was painted at ${ms} ms` }[reason]);
         this.name = 'BlackFrameError';
         this.ms = ms;
-        this.painted = painted;
+        this.reason = reason;
+    }
+}
+
+/** La vidéo n'est pas restée à l'instant demandé : elle est lue ou déplacée par ailleurs. */
+export class VideoBusyError extends Error {
+    /** @param {number} ms @param {number} currentTime */
+    constructor(ms, currentTime) {
+        super(`vision: the video was played or moved by someone else while reading ${ms} ms (now at ${Math.round(currentTime * 1000)} ms)`);
+        this.name = 'VideoBusyError';
+        this.ms = ms;
     }
 }
 
 /**
- * Taille de `scale=-2:<lines>` : la hauteur imposée, la largeur à l'échelle arrondie au pair
- * comme ffmpeg (`round(w·lines / (2·h)) · 2`), qui donne 854 et non 852 pour du 1280×720.
+ * Taille des images lues : le petit côté à 480, l'autre à l'échelle, arrondi au pair comme ffmpeg
+ * (`scale=-2:480`, qui donne 854 et non 852 pour du 1280×720). Les images portrait de la campagne
+ * sont une vidéo de 480×640 prise telle quelle : 480 y est la largeur.
  * @param {number} videoWidth
  * @param {number} videoHeight
  * @param {number} [lines]
  */
 export function frameSize(videoWidth, videoHeight, lines = FRAME_LINES) {
     if (!(videoWidth > 0 && videoHeight > 0)) throw new Error('vision: video size unknown');
-    return { width: Math.round((videoWidth * lines) / (2 * videoHeight)) * 2, height: lines };
+    const other = (/** @type {number} */ long, /** @type {number} */ short) => Math.round((long * lines) / (2 * short)) * 2;
+    return videoWidth < videoHeight ? { width: lines, height: other(videoHeight, videoWidth) } : { width: other(videoWidth, videoHeight), height: lines };
 }
 
 /**
@@ -132,6 +154,16 @@ function presentation(video, t) {
     return { expire: () => Promise.race([shown, pause(PRESENT_TIMEOUT_MS)]), cancel: () => video.cancelVideoFrameCallback(handle) };
 }
 
+/** `count` instants (ms) régulièrement répartis de `from` compris à `to` exclu. @param {number} from @param {number} to @param {number} count */
+const spread = (from, to, count) => Array.from({ length: to > from ? count : 0 }, (_, i) => Math.floor(from + ((to - from) * i) / count));
+
+/** Les instants à sonder après `ms`. @param {number} ms @param {number} durationMs */
+function later(ms, durationMs) {
+    const step = 1000 / FRAME_RATE;
+    const near = Array.from({ length: NEAR_PROBES }, (_, i) => ms + (i + 1) * step).filter((t) => t < durationMs);
+    return [...near, ...spread(ms + (NEAR_PROBES + 1) * step, durationMs, PROBES)];
+}
+
 /** @param {number} width @param {number} height */
 const pageCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
 
@@ -146,10 +178,15 @@ function content(data) {
 }
 
 /**
- * Le preneur d'images d'une vidéo. Il la met en pause et déplace son instant : il lui faut un
- * élément à lui seul. WebKitGTK ne peint que ce qui est dans la fenêtre : l'élément doit être dans
- * le document, à l'écran, éventuellement sous `visibility: hidden`. Hors du document, déplacé hors
- * de la fenêtre ou en `display: none`, aucune image n'en sort.
+ * Le preneur d'images d'une vidéo. Ce que l'appelant doit garantir :
+ *
+ * - un `<video>` à lui seul : il le met en pause et déplace son instant. Lu ou déplacé par ailleurs,
+ *   l'élément fait rejeter par `VideoBusyError` ;
+ * - cet élément dans le document et à l'écran, éventuellement sous `visibility: hidden`. WebKitGTK
+ *   ne peint que ce qui est dans la fenêtre : hors du document, déplacé hors de la fenêtre ou en
+ *   `display: none`, aucune image n'en sort (`BlackFrameError`, `unpainted`) ;
+ * - un seul preneur par élément : les appels à `grab` s'attendent entre eux, pas d'un preneur à
+ *   l'autre.
  *
  * @param {HTMLVideoElement} video métadonnées chargées
  * @param {{ phaseMs?: number, createCanvas?: (width: number, height: number) => HTMLCanvasElement }} [options]
@@ -164,6 +201,8 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
     ctx.imageSmoothingQuality = 'high';
     /** @type {Promise<unknown>} */
     let last = Promise.resolve();
+    /** Le premier instant connu sans plus d'image (ms). */
+    let end = Infinity;
 
     /** @param {number} t @param {AbortSignal} [signal] */
     async function show(t, signal) {
@@ -178,41 +217,81 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
         }
     }
 
+    /**
+     * L'image de l'instant `ms`, en au plus `attempts` recherches, de plus en plus espacées : une
+     * machine chargée peut mettre des secondes à peindre.
+     * @param {number} ms @param {number} attempts @param {AbortSignal} [signal] @returns {Promise<ImageData>}
+     */
+    async function attempt(ms, attempts, signal) {
+        const t = Math.min(seekTime(ms, phaseMs), video.duration - END_MARGIN);
+        let seen = '';
+        for (let n = 0; n < attempts; n++) {
+            if (n > 0) await pause(RETRY_MS * 2 ** (n - 1));
+            signal?.throwIfAborted();
+            video.pause();
+            await show(t, signal);
+            if (video.seeking || Math.abs(video.currentTime - t) > 1e-3) {
+                seen = 'moved';
+                continue;
+            }
+            // Nothing painted must not read as the previous frame.
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(video, 0, 0, width, height);
+            const image = ctx.getImageData(0, 0, width, height);
+            const before = seen;
+            seen = content(image.data);
+            if (seen === 'ok') return image;
+            // Read twice alike, a black frame is the video's own.
+            if (seen === 'black' && before === 'black') throw new BlackFrameError(ms, 'black');
+        }
+        throw seen === 'moved' ? new VideoBusyError(ms, video.currentTime) : new BlackFrameError(ms, 'unpainted');
+    }
+
+    /** Un de ces instants montre-t-il quelque chose ? @param {number[]} instants @param {AbortSignal} [signal] */
+    async function anyPainted(instants, signal) {
+        for (const ms of instants) {
+            const painted = await attempt(ms, PROBE_ATTEMPTS, signal).then(
+                () => true,
+                (err) => {
+                    if (err instanceof BlackFrameError) return err.reason === 'black';
+                    throw err;
+                }
+            );
+            if (painted) return true;
+        }
+        return false;
+    }
+
     /** @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>} */
     async function take(ms, signal) {
-        const t = Math.min(seekTime(ms, phaseMs), video.duration - END_MARGIN);
-        let black = false;
-        for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-            signal?.throwIfAborted();
-            await show(t, signal);
-            if (!video.seeking && Math.abs(video.currentTime - t) < 1e-3) {
-                // Nothing painted must not read as the previous frame.
-                ctx.clearRect(0, 0, width, height);
-                ctx.drawImage(video, 0, 0, width, height);
-                const image = ctx.getImageData(0, 0, width, height);
-                const seen = content(image.data);
-                if (seen === 'ok') return image;
-                // Read twice alike, a black frame is the video's own.
-                if (seen === 'black' && black) throw new BlackFrameError(ms, true);
-                black = seen === 'black';
-            }
-            await pause(RETRY_MS);
+        if (ms >= end) throw new BlackFrameError(ms, 'ended');
+        try {
+            return await attempt(ms, ATTEMPTS, signal);
+        } catch (err) {
+            if (!(err instanceof BlackFrameError) || err.reason !== 'unpainted') throw err;
+            // A frame further on: this one is missing in the middle, and gets a last chance.
+            if (await anyPainted(later(ms, Math.min(video.duration * 1000, end)), signal)) return attempt(ms, ATTEMPTS, signal);
+            // None, but earlier ones still show: the pictures end here. Otherwise the browser has
+            // stopped painting, which must not pass for a short video.
+            if (!(await anyPainted(spread(0, ms, PROBES), signal))) throw err;
+            end = ms;
+            throw new BlackFrameError(ms, 'ended');
         }
-        throw new BlackFrameError(ms, false);
     }
 
     return {
         width,
         height,
+        phaseMs,
         /** La dernière image rendue, telle que dessinée. */
         canvas,
         /**
          * L'image de l'instant `ms`, en RGBA ; les appels se suivent, jamais deux recherches à la
-         * fois. Rejette par `BlackFrameError` si elle est noire ou n'a pas été peinte.
+         * fois. Rejette par `BlackFrameError` s'il n'y en a pas, par `VideoBusyError` si la vidéo ne
+         * reste pas en place.
          * @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>}
          */
         grab(ms, signal) {
-            video.pause();
             const image = last.then(() => take(ms, signal));
             last = image.catch(() => {});
             return image;

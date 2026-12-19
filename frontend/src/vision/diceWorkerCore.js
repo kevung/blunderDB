@@ -9,7 +9,7 @@
  * - `{ kind: 'read', image, slice }` — rend les pics et leurs lectures
  */
 
-import { createDiceChain, RADII } from './nets/dice.js';
+import { createDiceChain, DICE_MODELS, RADII } from './nets/dice.js';
 import { averageReaders } from './nets/models.js';
 
 /**
@@ -28,7 +28,11 @@ export function createDiceWorkerCore({ post, loader }) {
     let backgrounds = new Map();
 
     async function load() {
-        const [detector, a, b] = await Promise.all([loader.load('dice-detector'), loader.load('dice-reader-a'), loader.load('dice-reader-b')]);
+        const [detector, a, b] = await Promise.all([
+            loader.load('dice-detector', DICE_MODELS['dice-detector']),
+            loader.load('dice-reader-a', DICE_MODELS['dice-reader-a']),
+            loader.load('dice-reader-b', DICE_MODELS['dice-reader-b'])
+        ]);
         return createDiceChain({ detector, reader: averageReaders([a, b]) });
     }
 

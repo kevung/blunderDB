@@ -15,8 +15,13 @@ describe('webview frames for the fidelity bench', () => {
         expect(frameSize(1280, 720)).toEqual({ width: 854, height: 480 });
         expect(frameSize(640, 480)).toEqual({ width: 640, height: 480 });
         expect(frameSize(1920, 1080)).toEqual({ width: 854, height: 480 });
-        expect(frameSize(720, 1280)).toEqual({ width: 270, height: 480 });
         expect(() => frameSize(0, 0)).toThrow();
+    });
+
+    // The portrait match of the campaign is a 480x640 video, read as it is.
+    test('a portrait video has its 480 pixels in width', () => {
+        expect(frameSize(480, 640)).toEqual({ width: 480, height: 640 });
+        expect(frameSize(720, 1280)).toEqual({ width: 480, height: 854 });
     });
 
     test('the instants are those of extract.py: every 250 ms before the end', () => {
@@ -55,6 +60,13 @@ describe('webview frames for the fidelity bench', () => {
         expect(n).toBe(1);
         expect(video.currentTime).toBe(2);
     });
+
+    test('the pictures ending before the sound end the export; a black one is written like the others', async () => {
+        const video = fakeBenchVideo({ width: 640, height: 480, duration: 1.2, look: (t) => (t > 0.7 ? 'unpainted' : t < 0.1 ? 'black' : 'ok') });
+        const write = vi.fn();
+        expect(await exportBenchFrames({ video, times: frameTimes(1.2), write, createCanvas: recordingCanvas().create })).toBe(3);
+        expect(write.mock.calls.map(([ms]) => ms)).toEqual([0, 250, 500]);
+    }, 20000);
 
     test('a failed seek rejects instead of writing a stale frame', async () => {
         const video = fakeBenchVideo({ width: 640, height: 480, duration: 10, failAt: 0.312 });

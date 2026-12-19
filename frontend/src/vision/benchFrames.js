@@ -4,11 +4,12 @@
  * x264 lu par ffmpeg) ; c'est `frameCapture.js`, la capture des passes, qui les lit.
  */
 
-import { createFrameCapture } from './frameCapture.js';
+import { BlackFrameError, createFrameCapture } from './frameCapture.js';
 
 /**
  * Lit chaque instant de `times` (ms) et passe l'image à `write` en PNG base64 (sans préfixe
- * `data:`). La vidéo est mise en pause ; l'instant courant est rendu à la fin.
+ * `data:`). Une image noire est écrite comme une autre ; les instants qui suivent la dernière image
+ * de la vidéo n'en ont pas. La vidéo est mise en pause ; l'instant courant est rendu à la fin.
  * @param {object} options
  * @param {HTMLVideoElement} options.video
  * @param {readonly number[]} options.times
@@ -26,7 +27,13 @@ export async function exportBenchFrames({ video, times, write, phaseMs, onProgre
     try {
         for (const ms of times) {
             if (signal?.aborted) break;
-            await capture.grab(ms);
+            try {
+                await capture.grab(ms);
+            } catch (err) {
+                const reason = err instanceof BlackFrameError ? err.reason : null;
+                if (reason === 'ended') break;
+                if (reason !== 'black') throw err;
+            }
             await write(ms, capture.canvas.toDataURL('image/png').slice('data:image/png;base64,'.length));
             n++;
             onProgress(n, times.length);

@@ -15,6 +15,9 @@ import { cropAround, halve, scaledLuma } from '../pixels.js';
  * @property {Float32Array} logp huit fois sept log-probabilités : les valeurs 1 à 6, puis le rejet
  */
 
+/** Les réseaux de la chaîne et leur version : un cache de lectures ne vaut que pour eux. */
+export const DICE_MODELS = /** @type {const} */ ({ 'dice-detector': 0, 'dice-reader-a': 0, 'dice-reader-b': 0 });
+
 /** Pics gardés par image. */
 export const PEAKS = 8;
 /** Valeurs par pic, le rejet compris. */

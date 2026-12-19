@@ -64,7 +64,7 @@ describe('dice chain against the Python chain', { timeout: 30000 }, () => {
 
     it('the pass picks the same radius, peaks and readings on the whole video', async () => {
         const store = await openDiceStore('synthetic');
-        const capture = { width: WIDTH, height: HEIGHT, grab: async (/** @type {number} */ ms) => IMAGES[imageAt(ms)] };
+        const capture = { width: WIDTH, height: HEIGHT, phaseMs: 62, grab: async (/** @type {number} */ ms) => IMAGES[imageAt(ms)] };
         const cache = await runDicePass({ capture, times: TIMES, store, workers: 3, createWorker: realWorkers(loader) });
         store.close();
         expect(cache.radius).toBe(FIXTURE.des.rayon);

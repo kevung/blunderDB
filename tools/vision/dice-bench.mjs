@@ -8,7 +8,7 @@
 //   node tools/vision/dice-bench.mjs --cache cache.json <référence.json>
 //
 // `référence.json` : une trace (`pkg/blunderdb/assist/testdata/f0/N297.trace.json`) ou l'objet
-// `{ rayon, ms, P, lp }` que `vision-proto/export/des_json.py` tire d'un cache `.npz`.
+// `{ rayon, ms, P, lp }` que `vision-proto/export/chaine_des.py json` tire d'un cache `.npz`.
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -66,6 +66,7 @@ function referenceImages(python, dir) {
     return {
         width: 854,
         height: 480,
+        phaseMs: 62,
         async grab(ms) {
             server.stdin.write(`${ms}\n`);
             const head = await take(8);

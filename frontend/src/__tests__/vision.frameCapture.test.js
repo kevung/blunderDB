@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { BlackFrameError, createFrameCapture } from '../vision/frameCapture.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BlackFrameError, createFrameCapture, VideoBusyError } from '../vision/frameCapture.js';
 import { fakeBenchVideo, recordingCanvas } from './fixtures/vision/benchVideo.js';
 
 /** @param {Partial<Parameters<typeof fakeBenchVideo>[0]>} [options] */
@@ -53,17 +53,9 @@ describe('frame capture', () => {
         expect(video.seeks).toEqual([0.062, 0.312, 0.312]);
     });
 
-    it('refuses a frame that is never painted', async () => {
-        const { capture } = open({ look: () => 'unpainted' });
-        const refused = await capture.grab(250).catch((err) => err);
-        expect(refused).toBeInstanceOf(BlackFrameError);
-        expect(refused).toMatchObject({ ms: 250, painted: false });
-        expect(refused.message).toMatch(/no frame was painted at 250 ms/);
-    });
-
     it('refuses a black frame of the video, and goes on with the next', async () => {
         const { capture } = open({ look: (t) => (t < 1 ? 'black' : 'ok') });
-        await expect(capture.grab(250)).rejects.toMatchObject({ name: 'BlackFrameError', painted: true });
+        await expect(capture.grab(250)).rejects.toMatchObject({ name: 'BlackFrameError', reason: 'black' });
         expect(await at(capture.grab(1000))).toBeCloseTo(1.062, 9);
     });
 
@@ -95,5 +87,80 @@ describe('frame capture', () => {
         await vi.waitFor(() => expect(video.seeks).toEqual([0.312]));
         ac.abort(new Error('enough'));
         await expect(image).rejects.toThrow('enough');
+    });
+});
+
+describe('frame capture, when nothing is painted', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    /** The outcome of a capture, its pauses skipped. @param {Promise<ImageData>} image @returns {Promise<any>} */
+    async function outcome(image) {
+        const settled = image.then(
+            (i) => /** @type {any} */ (i).at,
+            (err) => err
+        );
+        await vi.runAllTimersAsync();
+        return settled;
+    }
+
+    it('a browser that never paints is a failure', async () => {
+        const { capture } = open({ look: () => 'unpainted' });
+        const refused = await outcome(capture.grab(250));
+        expect(refused).toBeInstanceOf(BlackFrameError);
+        expect(refused).toMatchObject({ ms: 250, reason: 'unpainted' });
+        expect(refused.message).toMatch(/no frame was painted at 250 ms/);
+    });
+
+    it('a browser that stops painting is a failure, not the end of the video', async () => {
+        const { capture } = open({ look: (_t, seek) => (seek > 1 ? 'unpainted' : 'ok') });
+        await outcome(capture.grab(0));
+        expect(await outcome(capture.grab(250))).toMatchObject({ reason: 'unpainted' });
+    });
+
+    // The duration is the one of the container: a sound track can outlast the pictures.
+    it.each([20.06, 20.6, 90])('pictures ending at 20 s in a file of %d s end the video there', async (duration) => {
+        const { video, capture } = open({ duration, look: (t) => (t < 20 ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(19750))).toBeCloseTo(19.812, 9);
+        expect(await outcome(capture.grab(20000))).toMatchObject({ name: 'BlackFrameError', ms: 20000, reason: 'ended' });
+        const sought = video.seeks.length;
+        expect(await outcome(capture.grab(20250))).toMatchObject({ reason: 'ended' });
+        expect(video.seeks.length).toBe(sought);
+        expect(await outcome(capture.grab(1000))).toBeCloseTo(1.062, 9);
+    });
+
+    it('a capture opened past the last picture finds the end too', async () => {
+        const { capture } = open({ duration: 90, look: (t) => (t < 20 ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(80000))).toMatchObject({ reason: 'ended' });
+        expect(await outcome(capture.grab(30000))).toMatchObject({ reason: 'ended' });
+    });
+
+    it('a hole in the middle is a failure, and only there', async () => {
+        const { capture } = open({ look: (t) => (t > 1 && t < 8 ? 'unpainted' : 'ok') });
+        expect(await outcome(capture.grab(1000))).toMatchObject({ reason: 'unpainted' });
+        expect(await outcome(capture.grab(8000))).toBeCloseTo(8.062, 9);
+    });
+
+    it('a frame slow to come is waited for', async () => {
+        let shown = false;
+        setTimeout(() => (shown = true), 3000);
+        const { capture } = open({ look: () => (shown ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(1000))).toBeCloseTo(1.062, 9);
+    });
+
+    it('a frame that comes while the end is looked for is given', async () => {
+        let asked = 0;
+        const { capture } = open({ look: (t) => (Math.abs(t - 1.062) > 1e-9 || ++asked > 6 ? 'ok' : 'unpainted') });
+        expect(await outcome(capture.grab(1000))).toBeCloseTo(1.062, 9);
+    });
+
+    it('a video moved by someone else is reported as such', async () => {
+        const { video, capture } = open();
+        video.addEventListener('seeked', () => {
+            if (video.currentTime !== 30) video.currentTime = 30;
+        });
+        const refused = await outcome(capture.grab(1000));
+        expect(refused).toBeInstanceOf(VideoBusyError);
+        expect(refused.message).toMatch(/played or moved by someone else while reading 1000 ms \(now at 30000 ms\)/);
     });
 });

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { runDicePass } from '../vision/dicePass.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { BlackFrameError } from '../vision/frameCapture.js';
-import { RADII } from '../vision/nets/dice.js';
+import { DICE_MODELS, RADII } from '../vision/nets/dice.js';
 import { fakeWorker } from './fixtures/vision/diceWorker.js';
 
 const TIMES = Array.from({ length: 1600 }, (_, k) => k * 250);
@@ -20,6 +20,7 @@ function fakeCapture() {
     const state = {
         width: 4,
         height: 2,
+        phaseMs: 62,
         /** @type {number[]} */
         grabbed: [],
         out: 0,
@@ -163,7 +164,7 @@ describe('dice pass', () => {
         const capture = fakeCapture();
         const { create } = fakeWorkers(capture);
         capture.before = (ms) => {
-            if (ms < 2000) throw new BlackFrameError(ms, true);
+            if (ms < 2000) throw new BlackFrameError(ms, 'black');
         };
         const cache = await run({ capture, createWorker: create });
         expect(cache.black).toEqual(TIMES.slice(0, 8));
@@ -173,11 +174,49 @@ describe('dice pass', () => {
         expect(again.grabbed).toEqual([]);
     });
 
+    it('instants past the last picture are set aside, sampled ones included, and not sought again', async () => {
+        const capture = fakeCapture();
+        const { create } = fakeWorkers(capture);
+        const end = 200000;
+        capture.before = (ms) => {
+            if (ms >= end) throw new BlackFrameError(ms, 'ended');
+        };
+        const cache = await run({ capture, createWorker: create });
+        expect(Array.from(cache.ms)).toEqual(TIMES.filter((ms) => ms < end));
+        expect(cache.black).toEqual(TIMES.filter((ms) => ms >= end));
+        const again = fakeCapture();
+        expect(await run({ capture: again, createWorker: create })).toEqual(cache);
+        expect(again.grabbed).toEqual([]);
+    });
+
+    it('a cache is worth its networks and its capture only', async () => {
+        const capture = fakeCapture();
+        await run({ capture, createWorker: fakeWorkers(capture).create });
+        const store = await openDiceStore('video', { indexedDB: idb });
+        const signature = (await store.head())?.signature;
+        store.close();
+        for (const [kind, version] of Object.entries(DICE_MODELS)) expect(signature).toContain(`"${kind}":${version}`);
+        const shifted = Object.assign(fakeCapture(), { phaseMs: 0 });
+        await run({ capture: shifted, createWorker: fakeWorkers(shifted).create });
+        expect(shifted.grabbed.length).toBeGreaterThanOrEqual(TIMES.length);
+    });
+
+    it('a worker that cannot be made closes those made before it', async () => {
+        const capture = fakeCapture();
+        const { create, made } = fakeWorkers(capture);
+        const createWorker = () => {
+            if (made.length === 1) throw new Error('no more workers');
+            return create();
+        };
+        await expect(run({ capture, createWorker })).rejects.toThrow('no more workers');
+        expect(made.map((w) => w.terminated)).toEqual([true]);
+    });
+
     it('a frame the browser does not paint stops the pass', async () => {
         const capture = fakeCapture();
         const { create, made } = fakeWorkers(capture);
         capture.before = (ms) => {
-            if (ms === 250) throw new BlackFrameError(ms, false);
+            if (ms === 250) throw new BlackFrameError(ms, 'unpainted');
         };
         await expect(run({ capture, createWorker: create })).rejects.toThrow(/no frame was painted/);
         expect(made.every((w) => w.terminated)).toBe(true);
