@@ -127,7 +127,7 @@ function quadShape(q) {
 /** Similarity moving the centroid to the origin and the mean distance to it to √2. */
 /** @param {ReadonlyArray<readonly number[]>} pts
  * @returns {Matrix3} */
-function hartley(pts) {
+export function hartley(pts) {
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
     const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     const mean = pts.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / pts.length;
@@ -138,7 +138,7 @@ function hartley(pts) {
 /** Exact inverse of a hartley() similarity, without a determinant test that its translation would fool. */
 /** @param {Matrix3} m
  * @returns {Matrix3} */
-function invertHartley([k, , tx, , , ty]) {
+export function invertHartley([k, , tx, , , ty]) {
     return [1 / k, 0, -tx / k, 0, 1 / k, -ty / k, 0, 0, 1];
 }
 

@@ -17,7 +17,7 @@ teste en `go test` sur des traces Python.
 |---|---|---|---|---|
 | Extraction 480 lignes, 4 img/s (`extract.py`, ffmpeg) | `sampler.js`, `clock.js` existent (Worker, seeks exacts, banc V0.1) | impossible sans CGO | **webview** | seul lieu des pixels ; écart de source à mesurer (F0) |
 | Rectification des deux tables, 8 coins | `vision/geometry/` (homographie, `rectify.js`) existe pour une table | — | **webview** | réutilise le socle ; passer à deux tables |
-| Recalage SIFT + RANSAC (`geometrie.Recaleur`) | à écrire (SIFT, ~1 500 lignes) ou à retirer | — | **webview (P1b)** | F0 l'a gardé : sans lui, le mode assisté sort de la tolérance |
+| Recalage : coins de Shi-Tomasi, Lucas-Kanade aller-retour, RANSAC (à la place du SIFT de `geometrie.Recaleur`) | `vision/geometry/registration.js` | — | **webview (P1b)** | F0 l'a gardé : sans lui, le mode assisté sort de la tolérance |
 | Image de repos médiane (`repos.choisit`) | trivial | — | **webview** | pixels |
 | Lecteur de pions + barre (`pions/reseau.Case`, 1,8 + 2,6 Mo) | inférence à écrire (conv 3×3, BN, ReLU, pool, linéaire) | — | **webview** | quelques centaines d'images par match : coût négligeable |
 | Détecteur + 2 lecteurs de dés (`g_model`, 0,28 + 2×0,1 Mo), balayage d'échelle | mêmes couches ; ~14 000 images par heure de vidéo | — | **webview** | la passe lourde ; Workers en parallèle, Wasm SIMD si besoin |
@@ -214,12 +214,21 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 ### P1b — Recalage des images (blunderDB + vision-proto, Opus, L) — après P1
 
 - F0 l'a gardé : sans lui, N299 demande 3 interventions de plus et N291 5, pour 1 au plus permise.
-- Livre : l'homographie de chaque image de repos vers l'image de calibration (`player1.ms`), passée à
-  `rectifyBoard` ; SIFT + RANSAC de la chaîne Python, ou une variante plus simple (suivi de coins)
-  si la chaîne Python la juge d'abord dans la tolérance du niveau 2.
-- Fichiers : `frontend/src/vision/geometry/`.
-- Tests : homographies contre la référence Python, sur entrées synthétiques ; niveau 2 sur les images
-  réelles, hors du dépôt.
+- Méthode : 400 coins de Shi-Tomasi au plus sur l'image de calibration, dans l'enveloppe des deux
+  tables élargie de 12 %, suivis par Lucas-Kanade pyramidal dans l'image puis en retour (gardés à moins
+  de 1 px de leur départ), homographie par RANSAC à 3 px. Elle remplace SIFT : la chaîne Python l'a
+  jugée dans la tolérance du niveau 2 (N297 23, N299 32, N291 + N293 89).
+- Livre : `prepareRegistration(image, tables)`, une fois sur l'image de calibration (`player1.ms`), et
+  `registerFrame(référence, image)` → `{ homography, points, inliers }`, l'homographie dans la
+  convention de `rectifyBoard`. `homography` est null quand le plateau n'est pas retrouvé (moins de
+  10 coins suivis ou d'accord, plateau retourné ou d'aire changée du double) : l'appelant ne lit
+  pas l'image, il ne la prend jamais pour une image sans mouvement.
+- Fichiers : `frontend/src/vision/geometry/{registration,opticalFlow}.js`.
+- Tests : contre OpenCV sur images synthétiques (`vision-proto/export/recalage_js.py`) ; images réelles
+  et niveau 2 hors du dépôt (`coulisses/e-f0/p1b/`, variante `j`).
+- Réserve : la méthode est instable sur les images où peu de coins s'accordent. Un seul coin de
+  différence change le tirage de RANSAC, et le plateau bouge alors de plusieurs pixels, en
+  Python comme en JS. `inliers` faible est le signal de ces images.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 

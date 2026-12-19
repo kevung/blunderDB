@@ -8,4 +8,5 @@ export { rectifyZone, sampleImage } from './rectify.js';
 export { presenceScore, presenceMask, nextPresence, createPresenceTracker, PRESENCE_LOST, PRESENCE_FOUND, PRESENCE_RECT, FRAME_BAND } from './presence.js';
 export { boardRois, WITNESS_MAX } from './rois.js';
 export { BOARD_SIZE, IDENTITY, TABLE_CORNERS, bandAt, checkerColor, cutBands, rectifyBoard, tablesFromCorners } from './tables.js';
+export { prepareRegistration, registerFrame } from './registration.js';
 export { chooseRest, restInstants, restThumbnail } from './rest.js';

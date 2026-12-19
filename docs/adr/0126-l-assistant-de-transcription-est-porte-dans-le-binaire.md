@@ -33,7 +33,7 @@ L'utilisateur exige en outre :
 La chaîne Python compte deux natures de calcul. Ce qui lit des pixels : trois petits réseaux
 (lecteur de pions et de barre, 1,8 et 2,6 Mo en float32 ; détecteur de dés de 0,28 Mo et deux
 lecteurs de dés de 0,1 Mo), la rectification des deux tables, l'image de repos médiane, un
-recalage SIFT. Ce qui ne lit que des nombres : les pistes d'événements tirées du cache de dés,
+recalage par suivi de coins. Ce qui ne lit que des nombres : les pistes d'événements tirées du cache de dés,
 l'orientation, le décodeur en faisceau, la carte de doute S4 (régression logistique). Go ne
 décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, lit le `<video>`.
 
