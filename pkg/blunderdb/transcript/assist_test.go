@@ -421,3 +421,41 @@ func TestAssistProvenanceLeavesTheMatchAlone(t *testing.T) {
 		t.Errorf("verified %d, unverified %d: want both", verified, unverified)
 	}
 }
+
+// The next roll validates the assistant's sure reading: what it writes is a
+// Proposition, and a play the user corrected never becomes one.
+func TestValidateWritesTheAssistantsReadingAsAProposition(t *testing.T) {
+	ed := NewEditor(Document{Header: Header{MatchLength: 7}})
+	do := func(g Gesture) {
+		t.Helper()
+		if err := ed.Apply(g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+	sure := &Assist{State: AssistSure}
+	do(Gesture{Kind: GestureEnterDie, Die: 3})
+	do(Gesture{Kind: GestureEnterDie, Die: 1})
+	do(Gesture{Kind: GestureSelectCandidate, Candidate: 2})
+	if err := ed.Apply(Gesture{Kind: GestureValidate, Assist: &Assist{State: "certain"}}); err == nil {
+		t.Error("an unknown state is written")
+	}
+	do(Gesture{Kind: GestureValidate, Assist: sure})
+	do(Gesture{Kind: GestureEnterDie, Die: 4})
+	a := ed.Doc.Actions[0]
+	if a.Assist == nil || *a.Assist != *sure || a.Verified() {
+		t.Fatalf("the play validated by the next roll carries %+v, verified %v", a.Assist, a.Verified())
+	}
+	ed.Undo()
+	ed.Undo()
+	if len(ed.Doc.Actions) != 0 {
+		t.Error("undo leaves the Proposition")
+	}
+	ed.Redo()
+
+	do(Gesture{Kind: GestureCursorTo, At: 0})
+	do(Gesture{Kind: GestureSelectCandidate, Candidate: 1})
+	do(Gesture{Kind: GestureValidate, Assist: sure})
+	if a := ed.Doc.Actions[0]; a.Provenance() != ProvenanceUser {
+		t.Errorf("a correction in place is %s", a.Provenance())
+	}
+}

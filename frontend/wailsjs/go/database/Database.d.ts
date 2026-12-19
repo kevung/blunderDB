@@ -22,6 +22,7 @@ import {printsheet} from '../models';
 import {parser} from '../models';
 import {rollout} from '../models';
 import {capture} from '../models';
+import {assist} from '../models';
 import {rollouts} from '../models';
 import {transcription} from '../models';
 
@@ -724,6 +725,8 @@ export function RankPositionsByFilters(arg1:domain.SearchFilters,arg2:number):Pr
 export function ReadCaptureData(arg1:string):Promise<capture.Reading>;
 
 export function ReadCaptureFile(arg1:string):Promise<capture.Reading>;
+
+export function ReadTranscribedPlay(arg1:assist.PlayRequest):Promise<assist.PlayAnswer>;
 
 export function RebuildMatchStats():Promise<number>;
 

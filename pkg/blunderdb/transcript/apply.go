@@ -169,6 +169,10 @@ type Gesture struct {
 	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
 	// the Action At names rather than at that Action (ADR-0054).
 	Hole bool
+	// Assist, for GestureValidate, says nobody confirmed the play: it is the
+	// assistant's reading, written as a Proposition in this state. Read on a new
+	// Action only; a correction in place is the user's.
+	Assist *Assist
 	// Actions are the Propositions GestureAssistPropose writes from At on.
 	Actions []Action
 	// To ends the range of GestureAssistWithdraw ([At, To)) and of
@@ -323,7 +327,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 		if g.HasTick && out.Entry != nil {
 			out.Entry.TickMS = tickOf(g.TickMS)
 		}
-		return validate(out)
+		return validate(out, g.Assist)
 
 	case GestureDance:
 		e := ensureEntry(&out)
@@ -847,7 +851,7 @@ func commitCorrection(doc Document) Document {
 	}
 	cursor := doc.Cursor
 	doc.Cursor = e.At
-	out, err := validate(doc)
+	out, err := validate(doc, nil)
 	if err != nil {
 		// An unready correction is left as is; the Action keeps what it had.
 		doc.Cursor = cursor
@@ -932,7 +936,10 @@ func proposedSide(doc Document, at int) int {
 }
 
 // validate records the Action being typed, at the place the entry names.
-func validate(doc Document) (Document, error) {
+func validate(doc Document, assist *Assist) (Document, error) {
+	if assist != nil && !assist.State.Valid() {
+		return doc, badGesture("assist state %q is none of sure, check, uncertain", assist.State)
+	}
 	e := doc.Entry
 	if e == nil {
 		return doc, ErrNoEntry
@@ -967,6 +974,9 @@ func validate(doc Document) (Document, error) {
 	}
 	a := Action{Side: e.Side, Kind: KindChecker, Dice: e.Dice, Steps: e.Steps,
 		RollTickMS: e.RollTickMS, TickMS: e.TickMS}
+	if assist != nil && e.Mode != EntryReplace {
+		a.Assist = &Assist{State: assist.State, Reason: assist.Reason}
+	}
 	if doc.pendingBoard != nil {
 		pos := entryPosition(doc)
 		pos.Dice, pos.PlayerOnRoll, pos.DecisionType = e.Dice, e.Side, domain.CheckerAction
@@ -1099,7 +1109,7 @@ func cubeGesture(doc Document, g Gesture) (Document, error) {
 		}
 	}
 	if doc.Entry != nil && doc.Entry.Selected && doc.Entry.Dice[0] != 0 && doc.Entry.Dice[1] != 0 {
-		v, err := validate(doc)
+		v, err := validate(doc, nil)
 		if err != nil {
 			return doc, err
 		}

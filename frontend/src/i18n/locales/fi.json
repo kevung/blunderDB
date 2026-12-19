@@ -1554,6 +1554,24 @@
             "noDoubtful": "Ei epävarmoja ehdotuksia.",
             "inject": "Ehdota testisiirtoja",
             "modeProposal": "ehdotus: {state}",
+            "move": {
+                "needVideo": "Paikallinen video tarvitaan",
+                "calibrate": "Kalibroi (9 napsautusta)",
+                "calibrateTooltip": "Merkitse kahden laudan kahdeksan kulmaa ja sitten pelaajan 1 nappula",
+                "reading": "Luetaan…",
+                "toCheck": "tarkistettava",
+                "pickTooltip": "Valitse tämä siirto",
+                "problem": {
+                    "color": "Kalibrointi: pelaajan 1 nappulaa ei löytynyt",
+                    "orientation": "Kalibrointi: lautaa ei tunnistettu",
+                    "unreadable": "Kuvaa ei voi lukea"
+                },
+                "why": {
+                    "close": "Kaksi lähes yhtä hyvää lukemaa",
+                    "unsettled": "Lauta muuttui sen jälkeen",
+                    "noPlay": "Laillista siirtoa ei tunnistettu"
+                }
+            },
             "finishWarning": "{n} avustajan ehdotusta on tarkistamatta, joista {d} epävarmaa. Ne säilyvät ottelussa sellaisinaan. Lopetetaanko silti?",
             "state": {
                 "sure": "varma",

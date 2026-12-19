@@ -386,6 +386,7 @@ var databaseParity = map[string]parityEntry{
 	"ImportTranscription":               {Server: "/v1/transcriptions.import", CLI: "transcribe --import", Why: whyTranscription},
 	"AbandonTranscription":              {Server: "/v1/transcriptions.abandon", CLI: "transcribe --abandon", Why: whyTranscription},
 	"EditMatchTranscription":            {Server: "/v1/transcriptions.editMatch", CLI: "transcribe --edit", Why: whyTranscription},
+	"ReadTranscribedPlay":               {Why: "what the transcription panel's own video reading, hidden from releases (VISION_AVAILABLE), asks between two keystrokes; the CLI and the daemon get the whole assistant with transcriptions.assist (ADR-0126 rule 2)"},
 	"TranscriptionCandidates":           {Server: "/v1/transcriptions.candidates", Why: whyTranscription},
 	"MatchTranscriptionLosses":          {Server: "/v1/transcriptions.losses", CLI: "transcribe --edit", Why: whyTranscription},
 	"ExportTranscriptionMAT":            {Why: whyTranscription},

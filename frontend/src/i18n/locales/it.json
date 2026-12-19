@@ -1554,6 +1554,24 @@
             "noDoubtful": "Nessuna proposta dubbia.",
             "inject": "Proponi mosse di prova",
             "modeProposal": "proposta {state}",
+            "move": {
+                "needVideo": "Serve un video locale",
+                "calibrate": "Calibra (9 clic)",
+                "calibrateTooltip": "Indicare gli otto angoli delle due tavole, poi una pedina del giocatore 1",
+                "reading": "Lettura…",
+                "toCheck": "da verificare",
+                "pickTooltip": "Scegli questa mossa",
+                "problem": {
+                    "color": "Calibrazione: pedina del giocatore 1 non trovata",
+                    "orientation": "Calibrazione: tavoliere non riconosciuto",
+                    "unreadable": "Immagine illeggibile"
+                },
+                "why": {
+                    "close": "Due letture vicine",
+                    "unsettled": "Il tavoliere è cambiato dopo",
+                    "noPlay": "Nessuna mossa legale riconosciuta"
+                }
+            },
             "finishWarning": "{n} proposta/e dell'assistente non sono state riviste, {d} dubbia/e. Restano come sono nel Match. Terminare comunque?",
             "state": {
                 "sure": "sicura",

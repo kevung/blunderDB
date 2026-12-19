@@ -1554,6 +1554,24 @@
             "noDoubtful": "Aucune proposition douteuse.",
             "inject": "Proposer des coups d'essai",
             "modeProposal": "proposition {state}",
+            "move": {
+                "needVideo": "Vidéo locale requise",
+                "calibrate": "Calibrer (9 clics)",
+                "calibrateTooltip": "Désigner les huit coins des deux tables, puis un pion du joueur 1",
+                "reading": "Lecture…",
+                "toCheck": "à vérifier",
+                "pickTooltip": "Choisir ce coup",
+                "problem": {
+                    "color": "Calibration : pion du joueur 1 introuvable",
+                    "orientation": "Calibration : plateau non reconnu",
+                    "unreadable": "Image illisible"
+                },
+                "why": {
+                    "close": "Deux lectures proches",
+                    "unsettled": "Le plateau a changé ensuite",
+                    "noPlay": "Aucun coup légal reconnu"
+                }
+            },
             "finishWarning": "{n} proposition(s) de l'assistant n'ont pas été relues, dont {d} douteuse(s). Elles sont gardées telles quelles dans le Match. Terminer quand même ?",
             "state": {
                 "sure": "sûre",

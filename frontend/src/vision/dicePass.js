@@ -6,6 +6,7 @@
  */
 
 import { BlackFrameError } from './frameCapture.js';
+import { createLane } from './lane.js';
 import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
 
 /**
@@ -43,50 +44,6 @@ const spawn = () => new Worker(new URL('./diceWorker.js', import.meta.url), { ty
 
 /** Un cœur pour la page, un pour le décodage ; au-delà de quatre, c'est la capture qui limite. */
 const defaultWorkers = () => Math.min(4, Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 4) - 2));
-
-/** @param {Worker} worker */
-function createLane(worker) {
-    let next = 0;
-    let load = 0;
-    /** @type {Error | null} */
-    let broken = null;
-    /** @type {Map<number, { resolve: (value: any) => void, reject: (err: Error) => void }>} */
-    const waiting = new Map();
-    worker.onmessage = ({ data }) => {
-        const request = waiting.get(data.id);
-        waiting.delete(data.id);
-        if (data.error === undefined) request?.resolve(data.result);
-        else request?.reject(new Error(data.error));
-    };
-    const fail = (/** @type {Error} */ err) => {
-        broken = err;
-        for (const { reject } of waiting.values()) reject(err);
-        waiting.clear();
-    };
-    worker.onerror = (e) => fail(new Error(`vision: dice worker: ${e.message || 'failed to start'}`));
-    return {
-        get load() {
-            return load;
-        },
-        /** @param {object} message @param {Transferable[]} [transfer] @returns {Promise<any>} */
-        async ask(message, transfer = []) {
-            if (broken) throw broken;
-            load++;
-            try {
-                return await new Promise((resolve, reject) => {
-                    waiting.set(next, { resolve, reject });
-                    worker.postMessage({ ...message, id: next++ }, transfer);
-                });
-            } finally {
-                load--;
-            }
-        },
-        close() {
-            worker.terminate();
-            fail(new Error('vision: dice worker closed'));
-        }
-    };
-}
 
 /**
  * Capture les images l'une après l'autre et confie chacune à `handle`, au plus `QUEUED` en attente

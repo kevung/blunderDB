@@ -93,6 +93,10 @@
         return pane?.videoElement?.() ?? null;
     }
 
+    export function startCalibration() {
+        pane?.startCalibration?.();
+    }
+
     /** @param {number} ms */
     export function seek(ms) {
         pane?.seek?.(ms);

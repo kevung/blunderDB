@@ -1,0 +1,43 @@
+/** assistPick.js — ce que le panneau fait des lectures de l'assistant : quel jet lire, quelle ligne montrer. */
+
+/** Retard admis de la lecture sur la vidéo : une fenêtre de lecture, plus le temps de la lire. */
+const LAG_MS = 4000;
+
+/**
+ * Le jet à lire, ou null : une Action en cours de saisie, dont on sait quand les dés sont tombés.
+ *
+ * @param {any} annotated
+ * @param {any} position la Position d'avant le jet, dés et camp au trait posés
+ * @param {number | null} rollMs
+ * @param {string | number | null} draftId
+ * @returns {import('./moveAssistant.js').Roll | null}
+ */
+export function rollToRead(annotated, position, rollMs, draftId) {
+    const actions = annotated?.actions ?? [];
+    const entry = annotated?.entry;
+    if (rollMs === null || !position || entry?.replacing) return null;
+    const at = entry?.at ?? actions.length;
+    const next = actions.slice(at).find((/** @type {any} */ a) => a.roll_tick_ms != null)?.roll_tick_ms ?? null;
+    return {
+        key: JSON.stringify([draftId, at, position.player_on_roll, position.dice, position.board, rollMs]),
+        position,
+        rollMs,
+        previousEndMs: actions[at - 1]?.tick_ms ?? null,
+        // A roll typed out of order says nothing about where this one's play ends.
+        nextRollMs: next !== null && next > rollMs ? next : null
+    };
+}
+
+/**
+ * La ligne que le jet suivant doit enregistrer, -1 pour celle du moteur : le coup sûr, si la vidéo
+ * est lue jusqu'où elle est jouée ou si la réponse de l'adversaire est déjà vue.
+ *
+ * @param {import('./moveAssistant.js').MoveReading} reading
+ * @param {{ gen: number }[]} ranked
+ * @param {number} nowMs
+ */
+export function pickToShow({ verdict, readToMs, problem }, ranked, nowMs) {
+    if (problem || verdict?.state !== 'sure') return -1;
+    if (!verdict.answered && readToMs < nowMs - LAG_MS) return -1;
+    return ranked.findIndex((row) => row.gen === verdict.index);
+}
