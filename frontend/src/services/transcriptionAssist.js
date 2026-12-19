@@ -8,7 +8,11 @@
 
 /** @typedef {'sure' | 'check' | 'uncertain'} AssistState */
 
-/** Une forme par état, la couleur ne fait que la doubler (comme la ligne de temps). */
+/**
+ * Une forme par état, la couleur ne fait que la doubler (comme la ligne de temps).
+ *
+ * @type {Readonly<Record<string, string>>}
+ */
 export const ASSIST_MARK = Object.freeze({ sure: '○', check: '◇', uncertain: '△' });
 
 /** @param {any} state */
