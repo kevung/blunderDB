@@ -3627,6 +3627,7 @@
         "calibrate": "盤を校正",
         "calibration": "校正",
         "calibName": "校正の名前",
+        "calibChecker": "プレイヤー 1 のチェッカー",
         "calibGhosts": "ゴーストチェッカー",
         "calibDelete": "校正を削除",
         "calibOverlay": "配信オーバーレイの範囲を描く",

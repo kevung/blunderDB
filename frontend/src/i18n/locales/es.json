@@ -3627,6 +3627,7 @@
         "calibrate": "Calibrar el tablero",
         "calibration": "Calibración",
         "calibName": "Nombre de la calibración",
+        "calibChecker": "Ficha del jugador 1",
         "calibGhosts": "Fichas fantasma",
         "calibDelete": "Eliminar la calibración",
         "calibOverlay": "Trazar el overlay del stream",

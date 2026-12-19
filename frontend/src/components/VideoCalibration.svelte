@@ -1,14 +1,25 @@
 <script>
-    // Calibration of the board in the picture: four clicks on the corners of the playing field
-    // (1-point, 12-point, 13-point, 24-point of the bottom player), a loupe to place them, ghost
-    // checkers drawn from the resulting homography to judge the fit, calibrations named and kept
+    // Calibration of the board in the picture: the eight corners of the two tables, walking round
+    // the board in the bottom player's numbering, then a checker of player 1; a loupe to place them,
+    // ghost checkers drawn from the resulting homographies to judge the fit, calibrations named and kept
     // per draft. It lays itself over the <video> element it is given; it reads no pixel except
     // to magnify the picture under the pointer. `viewLost` is the vision core's verdict.
     import { onMount, untrack } from 'svelte';
     import { t } from '../i18n';
-    import { calibrateBoard, invertHomography } from '../vision/geometry/index.js';
+    import { TABLE_CORNERS, bandAt, invertHomography } from '../vision/geometry/index.js';
     import { closeOnEscape } from '../services/escapeService.js';
-    import { loadCalibrations, saveCalibrations, freeName, pictureRect, pointerToPicture, scaleHomography, ghostCheckers, overlayInFrame } from '../services/videoCalibration.js';
+    import {
+        loadCalibrations,
+        saveCalibrations,
+        freeName,
+        pictureRect,
+        pointerToPicture,
+        scaleHomography,
+        ghostCheckers,
+        halfHomographies,
+        calibrateTables,
+        overlayInFrame
+    } from '../services/videoCalibration.js';
 
     /**
      * @type {{
@@ -16,12 +27,11 @@
      *   video: HTMLVideoElement | null,
      *   rotation?: number,
      *   viewLost?: boolean,
-     *   oncalibration?: (c: { name: string, imageToModel: number[], modelToImage: number[], clicks: [number, number][], overlay?: { x: number, y: number, w: number, h: number } } | null) => void
+     *   oncalibration?: (c: (import('../services/videoCalibration.js').Calibration & { imageToModel: number[] }) | null) => void
      * }}
      */
     let { calibrationKey, video, rotation = 0, viewLost = false, oncalibration = undefined } = $props();
 
-    const CORNER_LABELS = ['1', '12', '13', '24'];
     const LOUPE = 120;
     const LOUPE_SPAN = 32;
 
@@ -44,7 +54,11 @@
 
     const active = $derived(set.items.find((c) => c.name === set.active) ?? null);
     const pic = $derived(pictureRect(size.w, size.h, video?.videoWidth ?? 0, video?.videoHeight ?? 0));
-    const toPixels = $derived(active && pic.w > 0 ? scaleHomography(active.modelToImage, pic.w, pic.h) : null);
+    const toPixels = $derived.by(() => {
+        if (!active || !(pic.w > 0)) return null;
+        const { home, outer } = halfHomographies(active);
+        return { home: scaleHomography(home, pic.w, pic.h), outer: scaleHomography(outer, pic.w, pic.h) };
+    });
     // A draft opened later reads its own calibrations; the first read is the initial state.
     let lastKey = untrack(() => calibrationKey);
     $effect(() => {
@@ -60,7 +74,7 @@
     $effect(() => {
         const a = active;
         const inverse = a ? invertHomography(a.modelToImage) : null;
-        untrack(() => oncalibration?.(a && inverse ? { name: a.name, clicks: a.clicks, imageToModel: inverse, modelToImage: a.modelToImage, ...(a.overlay ? { overlay: a.overlay } : {}) } : null));
+        untrack(() => oncalibration?.(a && inverse ? { ...$state.snapshot(a), imageToModel: inverse } : null));
     });
 
     function measure() {
@@ -149,21 +163,23 @@
         if (!capture) return;
         failed = false;
         overlayTooSmall = false;
-        const clicks = /** @type {[number, number][]} */ ([...capture, [p.fx, p.fy]]);
-        if (clicks.length < 4) {
-            capture = clicks;
+        const at = /** @type {[number, number]} */ ([p.fx, p.fy]);
+        if (capture.length < TABLE_CORNERS.length) {
+            const corners = [...capture, at];
+            failed = corners.length === TABLE_CORNERS.length && !calibrateTables(corners);
+            capture = failed ? [] : corners;
             return;
         }
-        const r = calibrateBoard(clicks);
-        if (!r.ok) {
+        const board = calibrateTables(capture);
+        if (!board || bandAt(capture, at) === null) {
             failed = true;
-            capture = [];
             return;
         }
         const name = freeName(set.items, $t('video.calibDefaultName'));
+        const player1 = { at, ms: Math.round((video?.currentTime ?? 0) * 1000) };
         capture = null;
         pointer = null;
-        commit({ items: [...set.items, { name, clicks, modelToImage: r.modelToImage }], active: name });
+        commit({ items: [...set.items, { name, ...board, player1 }], active: name });
     }
 
     // The loupe shows the picture as the screen shows it, so it is turned with the video.
@@ -199,7 +215,9 @@
     function clearOverlay() {
         const target = active;
         if (!target) return;
-        commit({ items: set.items.map((c) => (c === target ? { name: c.name, clicks: c.clicks, modelToImage: c.modelToImage } : c)) });
+        const rest = { ...target };
+        delete rest.overlay;
+        commit({ items: set.items.map((c) => (c === target ? rest : c)) });
     }
     function remove() {
         if (!active) return;
@@ -278,7 +296,7 @@
             <span class="calib-step" data-testid="calibration-overlay-step">▭ {tracing.length + 1}/2</span>
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else if capture}
-            <span class="calib-step" data-testid="calibration-step">{capture.length + 1}/4 · {CORNER_LABELS[capture.length]}</span>
+            <span class="calib-step" data-testid="calibration-step">{capture.length + 1}/{TABLE_CORNERS.length + 1} · {TABLE_CORNERS[capture.length] ?? $t('video.calibChecker')}</span>
             <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}>
                 ↶
             </button>

@@ -16,3 +16,12 @@ Tableaux : `{shape, dtype, b64}`, petit-boutiste, ordre C.
 
 Les poids (`frontend/public/vision/`) s'écrivent par `export/safetensors.py exporte <dossier> f4`.
 Ils sont en float32 : arrondis en float16, aucun des cinq réseaux ne tient la tolérance.
+
+# Géométrie du lecteur de pions
+
+`synthetic-geometry.json`, écrit par `~/src/vision-proto/export/geometrie_js.py <dossier>` : l'image est
+une formule entière (fond, disques, bruit) que le test refait, jamais tirée d'une vidéo.
+
+- `cas` : sans puis avec homographie de recalage, sha256 du plateau redressé et des bandes selon OpenCV,
+  part vue de chaque case, log-probabilités des deux lecteurs dans torch.
+- `repos` : sept images dont trois cachées par une main, la vignette de comparaison et l'image choisie.

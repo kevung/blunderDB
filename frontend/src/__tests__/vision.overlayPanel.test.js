@@ -19,10 +19,15 @@ import { makeFrame, texture, inside } from './fixtures/vision/frames.js';
 const PANE = { w: 400, h: 200 };
 const CORNERS = [
     [0.1, 0.75],
+    [0.47, 0.75],
+    [0.53, 0.75],
     [0.9, 0.75],
     [0.8, 0.15],
+    [0.525, 0.15],
+    [0.475, 0.15],
     [0.2, 0.15]
 ];
+const CHECKER = [0.44, 0.7];
 // Traced on the picture, in the 320×180 frame: x 80–240, y 90–135.
 const ZONE_CLICKS = [
     [0.25, 0.5],
@@ -103,7 +108,7 @@ async function setup() {
     });
     const r = render(VideoCalibration, { props: { calibrationKey: 'd1', video: /** @type {any} */ (video), oncalibration: (/** @type {any} */ c) => session.calibrate(c) } });
     await fireEvent.click(r.getByTestId('calibration-start'));
-    for (const p of CORNERS) await click(r.getByTestId('calibration-capture'), p);
+    for (const p of [...CORNERS, CHECKER]) await click(r.getByTestId('calibration-capture'), p);
     return { r, vision, events, session };
 }
 

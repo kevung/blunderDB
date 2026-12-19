@@ -3627,6 +3627,7 @@
         "calibrate": "Calibrate the board",
         "calibration": "Calibration",
         "calibName": "Calibration name",
+        "calibChecker": "Player 1's checker",
         "calibGhosts": "Ghost checkers",
         "calibDelete": "Delete the calibration",
         "calibOverlay": "Trace the stream overlay",

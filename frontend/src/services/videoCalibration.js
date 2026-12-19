@@ -1,17 +1,21 @@
-// The calibrations of a draft's video: four clicks on the board, named, kept per draft on this
+// The calibrations of a draft's video: eight corners and a checker of player 1, named, kept per draft on this
 // machine like the angle and the instant the video resumes at. A convenience of the viewer,
 // never written to the database. Clicks are fractions of the picture ([0,1], the unturned
 // image), so they survive a resize of the pane and a rotation of the video.
 
 import { GRID_W, GRID_H } from '../vision/overlay.js';
-import { applyHomography, boardZones, checkerCenter } from '../vision/geometry/index.js';
+import { BAR_WIDTH, FIELD_HEIGHT, FIELD_WIDTH, applyHomography, boardZones, calibrateBoard, checkerCenter, computeHomography, tablesFromCorners } from '../vision/geometry/index.js';
 
 const KEY_PREFIX = 'blunderdb.transcription.videoCalibrations.';
 
 /**
  * @typedef {[number, number]} Click
  * @typedef {{ x: number, y: number, w: number, h: number }} Rect
- * @typedef {{ name: string, clicks: Click[], modelToImage: number[], overlay?: Rect }} Calibration four clicks in the order of the model's corners, the homography they give, and the stream overlay's zone when traced, in fractions of the picture
+ * @typedef {{ at: Click, ms: number }} CheckerMark a checker of player 1 and the instant of the video it was clicked on
+ * @typedef {{ name: string, clicks: Click[], modelToImage: number[], corners?: Click[], player1?: CheckerMark, overlay?: Rect }} Calibration
+ *   `clicks`: the field's four corners in the order of the model's, and the homography they give; `corners`: those of both
+ *   tables in the order of TABLE_CORNERS, absent with `player1` from a calibration made before the assistant; `overlay`: the
+ *   stream overlay's zone when traced; all in fractions of the picture
  * @typedef {{ items: Calibration[], active: string | null }} CalibrationSet
  */
 
@@ -25,6 +29,24 @@ function validRect(r) {
     const o = /** @type {any} */ (r);
     if (!o || ![o.x, o.y, o.w, o.h].every((n) => typeof n === 'number' && Number.isFinite(n))) return false;
     return o.x >= 0 && o.y >= 0 && o.w > 0 && o.h > 0 && o.x + o.w <= 1 && o.y + o.h <= 1;
+}
+
+/** @param {unknown} m @returns {m is CheckerMark} */
+function validMark(m) {
+    const o = /** @type {any} */ (m);
+    return !!o && validClick(o.at) && Number.isFinite(o.ms) && o.ms >= 0;
+}
+
+/**
+ * What eight corners calibrate, in the order of TABLE_CORNERS.
+ * @param {Click[]} corners
+ * @returns {{ clicks: Click[], modelToImage: number[], corners: Click[] } | null} null when they cannot be a board
+ */
+export function calibrateTables(corners) {
+    if (!tablesFromCorners(corners, 1, 1)) return null;
+    const clicks = [corners[0], corners[3], corners[4], corners[7]];
+    const board = calibrateBoard(clicks);
+    return board.ok ? { clicks, modelToImage: board.modelToImage, corners } : null;
 }
 
 /**
@@ -78,6 +100,9 @@ export function loadCalibrations(draftId) {
                     name: c.name,
                     clicks: c.clicks.map((p) => /** @type {Click} */ ([p[0], p[1]])),
                     modelToImage: c.modelToImage.slice(),
+                    ...(Array.isArray(c.corners) && c.corners.every(validClick) && calibrateTables(c.corners) && validMark(c.player1)
+                        ? { corners: c.corners.map((p) => /** @type {Click} */ ([p[0], p[1]])), player1: { at: /** @type {Click} */ ([c.player1.at[0], c.player1.at[1]]), ms: c.player1.ms } }
+                        : {}),
                     ...(validRect(c.overlay) ? { overlay: { x: c.overlay.x, y: c.overlay.y, w: c.overlay.w, h: c.overlay.h } } : {})
                 });
         const active = items.some((i) => i.name === raw.active) ? raw.active : (items[0]?.name ?? null);
@@ -177,16 +202,43 @@ export const OPENING = Object.freeze({
 });
 
 /**
+ * The homographies of the bottom player's home half and outer half. Each half is carried by its own
+ * corners when they are known, so that a misplaced corner of the bar shows on the ghosts.
+ * @param {Calibration} c
+ * @returns {{ home: number[], outer: number[] }}
+ */
+export function halfHomographies({ modelToImage, corners }) {
+    const whole = { home: modelToImage, outer: modelToImage };
+    if (!corners) return whole;
+    const [c1, c6, c7, c12, c13, c18, c19, c24] = corners;
+    const half = (/** @type {number} */ x0, /** @type {Click[]} */ quad) => {
+        const x1 = x0 + (FIELD_WIDTH - BAR_WIDTH) / 2;
+        const r = computeHomography(
+            [
+                [x0, 0],
+                [x1, 0],
+                [x1, FIELD_HEIGHT],
+                [x0, FIELD_HEIGHT]
+            ],
+            quad
+        );
+        return r.ok ? r.H : modelToImage;
+    };
+    return { home: half(0, [c1, c6, c19, c24]), outer: half((FIELD_WIDTH + BAR_WIDTH) / 2, [c7, c12, c13, c18]) };
+}
+
+/**
  * Outlines (16 points, image coordinates) of the opening position's checkers.
- * @param {number[]} modelToImage
+ * @param {{ home: number[], outer: number[] }} halves model → image
  * @returns {{ id: string, side: 'near' | 'far', points: [number, number][] }[]}
  */
-export function ghostCheckers(modelToImage) {
+export function ghostCheckers(halves) {
     const out = [];
     for (const z of boardZones()) {
         if (z.kind !== 'point') continue;
         const entry = OPENING[Number(z.id.slice(6))];
         if (!entry) continue;
+        const modelToImage = z.base[0] < FIELD_WIDTH / 2 ? halves.home : halves.outer;
         for (let k = 0; k < entry[1]; k++) {
             const [cx, cy] = checkerCenter(z, k);
             /** @type {[number, number][]} */
