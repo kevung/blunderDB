@@ -106,7 +106,7 @@ func TestAssistTranscription_NoBatchOnceCancelled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var r transcription.AssistRequest
+	r := transcription.AssistRequest{NoPrior: true}
 	if err := r.Trace.UnmarshalJSON(assisttest.Trace(filmedRolls())); err != nil {
 		t.Fatal(err)
 	}
