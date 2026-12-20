@@ -310,27 +310,40 @@ func RankAllPlaysAtPlyWithMET(searcher *Searcher, pos domain.Position, met *engi
 	if err != nil {
 		return nil, err
 	}
-	cfg, state, err := ConfigForPositionMET(&pos, met, ply, 0)
+	searcher, scale, release, err := aimToRank(searcher, &pos, met, ply)
 	if err != nil {
 		return nil, err
 	}
+	defer release()
+	return evaluateMoves(&gnPos, &pos, searcher, DepthLabel(max(ply, 0)), 0, scale)
+}
+
+// aimToRank points searcher, or a pooled one when nil, at ranking every play of
+// pos at ply, the pruning pass off. Call release once done with it.
+func aimToRank(searcher *Searcher, pos *domain.Position, met *engine.MET, ply int) (*Searcher, EquityScale, func(), error) {
+	cfg, state, err := ConfigForPositionMET(pos, met, ply, 0)
+	if err != nil {
+		return nil, EquityScale{}, nil, err
+	}
 	cfg.PruneK = 0
+	scale, ok := NewEquityScale(state)
+	if !ok {
+		return nil, EquityScale{}, nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
+	}
+	release := func() {}
 	if searcher == nil {
 		if pooled, ok := rankSearchers.Get().(*Searcher); ok {
 			searcher = pooled
 		} else if searcher, err = NewSearcher(cfg); err != nil {
-			return nil, err
+			return nil, EquityScale{}, nil, err
 		}
-		defer rankSearchers.Put(searcher)
+		release = func() { rankSearchers.Put(searcher) }
 	}
 	if err := searcher.Reconfigure(cfg); err != nil {
-		return nil, err
+		release()
+		return nil, EquityScale{}, nil, err
 	}
-	scale, ok := NewEquityScale(state)
-	if !ok {
-		return nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
-	}
-	return evaluateMoves(&gnPos, &pos, searcher, DepthLabel(cfg.Ply), 0, scale)
+	return searcher, scale, release, nil
 }
 
 // rankSearchers keeps the serial searchers RankAllPlaysWithMET was called
@@ -599,4 +612,37 @@ func cubeActionLabel(dec Decision) string {
 	default: // NoDouble
 		return "No Double"
 	}
+}
+
+// PlayEquity is a legal play named by the position it leaves, the opponent to
+// play, and its equity in the referential of the position it is played from.
+type PlayEquity struct {
+	Result Position
+	Equity float64
+}
+
+// PlayEquities is RankAllPlaysWithMET without the notations, which cost it more
+// than the plays: for a caller that asks for hundreds of thousands of rolls. Same
+// plays, same equities, same order; none for a dance. pos's dice must be set;
+// searcher is re-aimed, nil takes a pooled one.
+func PlayEquities(searcher *Searcher, pos *domain.Position, met *engine.MET) ([]PlayEquity, error) {
+	gnPos, err := FromDomain(pos)
+	if err != nil {
+		return nil, err
+	}
+	searcher, scale, release, err := aimToRank(searcher, pos, met, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	out := searcher.scratch()
+	n, err := searcher.Plays(&gnPos, pos.Dice[0], pos.Dice[1], out)
+	if err != nil || n == 0 {
+		return nil, err
+	}
+	plays := make([]PlayEquity, n)
+	for i, c := range out[:n] {
+		plays[i] = PlayEquity{Result: c.Play.Result, Equity: scale.FromSearch(c.Equity)}
+	}
+	return plays, nil
 }
