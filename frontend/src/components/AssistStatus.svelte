@@ -31,8 +31,11 @@
         onclick={() => onpick(row)}
         title={[why, $t('transcription.assist.move.pickTooltip')].filter(Boolean).join(' · ')}
         data-testid="assist-status"
-        data-state={shown}>{ASSIST_MARK[shown]} {ranked[row].move.move}</button
+        data-state={shown}
     >
+        {ASSIST_MARK[shown]}
+        {ranked[row].move.move}
+    </button>
 {/snippet}
 
 {#if written && row >= 0}
@@ -40,13 +43,13 @@
 {:else if !video}
     <span class="assist-status" data-testid="assist-status" data-state="video">{$t('transcription.assist.move.needVideo')}</span>
 {:else if !calibrated}
-    <button type="button" class="assist-status" onclick={oncalibrate} title={$t('transcription.assist.move.calibrateTooltip')} data-testid="assist-status" data-state="calibrate"
-        >{$t('transcription.assist.move.calibrate')}</button
-    >
+    <button type="button" class="assist-status" onclick={oncalibrate} title={$t('transcription.assist.move.calibrateTooltip')} data-testid="assist-status" data-state="calibrate">
+        {$t('transcription.assist.move.calibrate')}
+    </button>
 {:else if reading?.problem === 'color' || reading?.problem === 'orientation'}
-    <button type="button" class="assist-status" onclick={oncalibrate} title={$t('transcription.assist.move.calibrateTooltip')} data-testid="assist-status" data-state={reading.problem}
-        >{$t('transcription.assist.move.problem.' + reading.problem)}</button
-    >
+    <button type="button" class="assist-status" onclick={oncalibrate} title={$t('transcription.assist.move.calibrateTooltip')} data-testid="assist-status" data-state={reading.problem}>
+        {$t('transcription.assist.move.problem.' + reading.problem)}
+    </button>
 {:else if reading?.problem}
     <span class="assist-status" data-testid="assist-status" data-state={reading.problem}>{$t('transcription.assist.move.problem.' + reading.problem)}</span>
 {:else if verdict && row >= 0}

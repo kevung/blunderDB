@@ -673,8 +673,10 @@
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
                         class="assist-mark"
-                        aria-hidden="true">{ASSIST_MARK[assist.state] ?? ''}</span
-                    >{/if}
+                        aria-hidden="true"
+                    >
+                        {ASSIST_MARK[assist.state] ?? ''}
+                    </span>{/if}
             </button>
         {:else}
             <span
@@ -694,8 +696,10 @@
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
                         class="assist-mark"
-                        aria-hidden="true">{ASSIST_MARK[assist.state] ?? ''}</span
-                    >{/if}
+                        aria-hidden="true"
+                    >
+                        {ASSIST_MARK[assist.state] ?? ''}
+                    </span>{/if}
             </span>
         {/if}
     {/if}
