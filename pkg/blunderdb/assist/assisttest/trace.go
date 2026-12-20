@@ -31,6 +31,9 @@ type Roll struct {
 	MS     int64
 	Dice   [2]int
 	Before domain.Board
+	// Leaning, when there is one, is the board the picture shows a little better than
+	// Before: it hesitates wherever the two differ.
+	Leaning *domain.Board
 }
 
 // Trace is the JSON of the trace showing rolls, in order. Nothing is read of the
@@ -73,7 +76,7 @@ func Trace(rolls []Roll, unseen ...assist.Span) []byte {
 	rests := []rest{}
 	for i, r := range rolls {
 		one := rest{Roll: r.MS, MS: r.MS - stepMS, Seen: floats(nil, whole[:]...)}
-		one.Points, one.Bar = picture(r.Before)
+		one.Points, one.Bar = picture(r.Before, r.Leaning)
 		if i > 0 {
 			previous := rolls[i-1].MS + RollMS
 			one.Previous = &previous
@@ -117,18 +120,28 @@ func likely(yes bool) float64 {
 
 // picture is b seen from player 1's side, who has the dark checkers and bears off
 // on the right.
-func picture(b domain.Board) (points, bar []byte) {
+func picture(b domain.Board, leaning *domain.Board) (points, bar []byte) {
 	for band := range bands {
 		point := 13 + band
 		if band >= 12 {
 			point = 24 - band
 		}
-		cell := 0
-		if p := b.Points[point]; p.Checkers > 0 {
-			cell = (1+p.Color)*counts + p.Checkers
+		cell := cellOf(b.Points[point])
+		other := cell
+		if leaning != nil {
+			other = cellOf(leaning.Points[point])
 		}
 		for i := range 3 * counts {
-			points = floats(points, likely(i == cell))
+			switch {
+			case cell == other:
+				points = floats(points, likely(i == cell))
+			case i == cell:
+				points = floats(points, -0.75)
+			case i == other:
+				points = floats(points, -0.65)
+			default:
+				points = floats(points, doubt)
+			}
 		}
 	}
 	for _, on := range [2]int{b.Points[domain.BlackBar].Checkers, b.Points[domain.WhiteBar].Checkers} {
@@ -137,6 +150,13 @@ func picture(b domain.Board) (points, bar []byte) {
 		}
 	}
 	return points, bar
+}
+
+func cellOf(p domain.Point) int {
+	if p.Checkers == 0 {
+		return 0
+	}
+	return (1+p.Color)*counts + p.Checkers
 }
 
 func floats(out []byte, values ...float64) []byte {

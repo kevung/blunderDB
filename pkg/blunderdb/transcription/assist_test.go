@@ -1,6 +1,7 @@
 package transcription
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -118,19 +119,26 @@ func TestAssist_FromAnEmptyDraft(t *testing.T) {
 }
 
 func TestAssist_FromACorrection(t *testing.T) {
-	doc, trace := filmed(t, 9)
-	svc := New(newStore(t), Options{})
-	// The user marks a roll once it can be read.
-	for i := range doc.Actions {
-		late := *doc.Actions[i].RollTickMS + 1800
-		doc.Actions[i].RollTickMS = &late
+	for name, late := range map[string]int64{
+		"a roll marked once it can be read": 1800,
+		// Too late to be that event's: it is still known to come before the next one.
+		"a roll marked long after": 7000,
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc, trace := filmed(t, 9)
+			svc := New(newStore(t), Options{})
+			for i := range doc.Actions {
+				at := *doc.Actions[i].RollTickMS + late
+				doc.Actions[i].RollTickMS = &at
+			}
+			stale := doc.Actions[0]
+			stale.Assist = &transcript.Assist{State: transcript.AssistSure}
+			st := draft(t, svc, doc.Header, doc.Actions[:4])
+			st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 4, Actions: []transcript.Action{stale, stale}}})
+			st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
+			sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+		})
 	}
-	stale := doc.Actions[0]
-	stale.Assist = &transcript.Assist{State: transcript.AssistSure}
-	st := draft(t, svc, doc.Header, doc.Actions[:4])
-	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 4, Actions: []transcript.Action{stale, stale}}})
-	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
-	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
 }
 
 // The commonest correction: the video missed a roll, the user inserts it with the video
@@ -219,6 +227,103 @@ func TestAssist_ClosesACrawfordGameByAResignation(t *testing.T) {
 	got := st.Annotated.Document.Actions[st.Annotated.Games[0].Last]
 	if got.Kind != transcript.KindResign || got.Assist == nil || got.Assist.State != transcript.AssistUncertain {
 		t.Fatalf("the game ends on %+v", got)
+	}
+}
+
+// samePlay compares the steps whatever die is played first.
+func samePlay(a, b []domain.CheckerStep) bool {
+	order := func(s []domain.CheckerStep) []domain.CheckerStep {
+		return slices.SortedFunc(slices.Values(s), func(x, y domain.CheckerStep) int { return cmp.Or(x.From-y.From, x.To-y.To) })
+	}
+	return slices.Equal(order(a), order(b))
+}
+
+// The picture leans towards a blunder, the prior towards the book play: the batch holds
+// the latter and says what was seen. Without the prior, what was seen is played.
+func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
+	doc, _ := filmed(t, 3)
+	pos := domain.InitializePosition()
+	pos.DecisionType, pos.PlayerOnRoll, pos.Dice = domain.CheckerAction, domain.Black, doc.Actions[0].Dice
+	var book, blunder domain.LegalPlay
+	for _, p := range domain.LegalMoves(&pos) {
+		switch p.Notation {
+		case "8/5 6/5":
+			book = p
+		case "13/10 6/5":
+			blunder = p
+		}
+	}
+	if book.Steps == nil || blunder.Steps == nil {
+		t.Fatalf("3-1 is played otherwise: %v", doc.Actions[0].Dice)
+	}
+	var trace assist.Trace
+	if err := trace.UnmarshalJSON(assisttest.Trace([]assisttest.Roll{
+		{MS: assisttest.EveryMS, Dice: pos.Dice, Before: pos.Board},
+		{MS: 2 * assisttest.EveryMS, Dice: [2]int{6, 5}, Before: book.Result.Board, Leaning: &blunder.Result.Board},
+	})); err != nil {
+		t.Fatal(err)
+	}
+	svc := New(newStore(t), Options{})
+	for _, noPrior := range []bool{false, true} {
+		st := draft(t, svc, doc.Header, nil)
+		var actions []transcript.Action
+		var seen []AssistSeen
+		for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace, NoPrior: noPrior}, nil) {
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, s := range b.Seen {
+				s.Index += len(actions)
+				seen = append(seen, s)
+			}
+			actions = append(actions, b.Actions...)
+		}
+		if len(actions) == 0 {
+			t.Fatal("no play")
+		}
+		if noPrior {
+			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 {
+				t.Errorf("without the prior: %v, seen %v", actions[0].Steps, seen)
+			}
+			continue
+		}
+		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
+			t.Errorf("with the prior: %v, seen %+v", actions[0].Steps, seen)
+		}
+	}
+}
+
+// A roll the video does not show has no instant of its own: it is placed after the one
+// before it, and says nothing of when its dice fell.
+func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
+	doc, trace := filmedBut(t, 3, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace})
+	got := st.Annotated.Document.Actions
+	sameFacts(t, got, doc.Actions[:7])
+	end := *doc.Actions[2].RollTickMS + assisttest.RollMS
+	if a := got[3]; a.RollTickMS != nil || a.TickMS == nil || *a.TickMS != end {
+		t.Errorf("the missed roll: %+v, want it at %d ms", a, end)
+	}
+}
+
+// The user recorded the double, without its answer: the game the video leaves there
+// ends by the pass alone.
+func TestAssist_EndsAGameOnTheDoubleTheUserTyped(t *testing.T) {
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	double := doc.Actions[6]
+	at := *doc.Actions[5].RollTickMS + assisttest.RollMS + 1000
+	double.TickMS = &at
+	typed := append(slices.Clone(doc.Actions[:6]), double)
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 6, Trace: trace})
+	got := st.Annotated.Document.Actions
+	if len(got) < 9 || got[6].Kind != transcript.KindDouble || got[6].Assist != nil ||
+		got[7].Kind != transcript.KindPass || got[7].Side != 1-double.Side || got[7].Assist == nil || got[7].Assist.State != transcript.AssistUncertain {
+		t.Fatalf("the game ends on %+v", got[6:min(len(got), 9)])
+	}
+	if g := st.Annotated.Games; len(g) != 2 || g[0].Last != 7 {
+		t.Errorf("games: %+v", g)
 	}
 }
 

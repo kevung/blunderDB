@@ -135,6 +135,21 @@ func TestDecode_ANewGame(t *testing.T) {
 	same(t, got[at+1:at+6], want[9:14])
 }
 
+// The user set the board up and said who opens: the decoder does not start the game
+// again to have the other side open, however much the pictures ask for it.
+func TestDecode_NoNewGameWhereTheUserStartsOne(t *testing.T) {
+	rolls, plays := game(6)
+	d := newDecoder(t, assisttest.Trace(rolls), assist.Options{NoPrior: true})
+	a := assist.Anchor{Board: rolls[0].Before, Side: 1 - plays[0].Side}
+	for _, a.NewGame = range []bool{false, true} {
+		got := decode(t, d, a)
+		again := slices.ContainsFunc(got, func(p assist.Play) bool { return p.Kind == assist.PlayNewGame && p.Event == 0 })
+		if again == a.NewGame {
+			t.Errorf("a game started by the user %v: started again %v", a.NewGame, again)
+		}
+	}
+}
+
 func TestDecode_StopsWithItsContext(t *testing.T) {
 	rolls, _ := game(12)
 	ctx, cancel := context.WithCancel(context.Background())
