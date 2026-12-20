@@ -71,7 +71,7 @@ describe('the board of a camera that moved', () => {
             shown,
             async ask(/** @type {any} */ message) {
                 await core.handle({ id: 1, ...message });
-                return post.mock.calls.at(-1)?.[0];
+                return post.mock.calls.findLast(([m]) => m.id === (message.id ?? 1))?.[0];
             }
         };
     }
@@ -93,6 +93,16 @@ describe('the board of a camera that moved', () => {
         expect(gap(read, bands(normal))).toBeLessThan(1);
         expect(gap(read, still)).toBeLessThan(gap(bands([1, 0, 0, 0, 1, 0, 0, 0, 1]), still) / 2);
         expect(gap(read, still)).toBeLessThan(gap(bands(/** @type {number[]} */ (invertHomography(normal))), still) / 2);
+    });
+
+    it('is not read on the corners of before while new ones come, nor once they fail', async () => {
+        const worker = calibrated();
+        await worker.ask(calibrate);
+        const coming = worker.ask(calibrate);
+        expect((await worker.ask({ id: 2, kind: 'board', image: calibration })).error).toMatch('calibration');
+        await coming;
+        await worker.ask({ ...calibrate, corners: CLICKED.map(() => [0, 0]) });
+        expect((await worker.ask({ kind: 'board', image: calibration })).error).toMatch('calibration');
     });
 
     it('is not read when it is not found', async () => {

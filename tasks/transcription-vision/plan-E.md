@@ -251,12 +251,20 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   un coin à plus de 8 px (un quart de case), contre 71 avec l'homographie au RANSAC et 128 avec SIFT.
 - Niveau 2 avec ce code : N297 23, N299 32, N291 50, N293 39, soit 144 interventions, autant qu'avec SIFT.
 - Coup proposé (P2), sept matchs, 1 446 coups, sans puis avec recalage : sûres justes 1 125 puis 1 260 au jet suivant, fausses 3
-  et 3 ; R3, dont la caméra bouge, passe de 70 à 139. Aucune de ces images n'a manqué le recalage.
+  et 3 ; R3, dont la caméra bouge, passe de 70 à 139. Sur ces 16 055 lectures, aucune n'a été refusée, mais
+  plusieurs sont fausses : 28 s'écartent de plus de 12 px de la médiane de leur coup, 26 sur N299 ; quatre regardées, quatre décalées.
+  Aucune « sûre » fausse n'en sort sur les coups regardés (85, 86, 151 et 195).
 - Durée dans un Worker sous WebKitGTK, machine chargée : 0,11 à 0,19 s par image (médianes), pour 0,9 à 1,0 s de lecture entière, et 0,2 à
   0,5 s une fois pour l'image des coins. Par jet saisi, une image par fenêtre de 3 s ; par match, une par événement, soit moins d'une minute
   pour 300.
 - Réserve : quand les coins d'accord sont peu nombreux ou presque alignés, l'homographie reste indéterminée
   et peut partir à plus de 50 px (2 images sur 2 438, huit matchs). `inliers` ne le signale pas de façon sûre.
+- Garde à trancher avant P7, sur un match neuf : refuser une image dont l'homographie s'écarte de plus de 12 px de la similitude
+  aux coins. Ce seuil a été choisi sur ces mêmes matchs.
+- Défauts connus du coup proposé, à corriger avant P7 : un « sûr » reste affiché quand les images suivantes sont refusées ; un coup
+  d'essai repris, suivi d'une tête sur une case, passe pour la réponse adverse (N299, coup 68) ; quand l'adversaire ne peut pas
+  jouer, rien n'arrête la lecture au jet suivant (R1, coup 191). La calibration note l'instant de la vidéo au dernier clic, pas au
+  premier : si la vidéo avance entre-temps, coins et image ne vont plus ensemble.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 

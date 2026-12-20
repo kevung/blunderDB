@@ -36,6 +36,8 @@ export function createCheckerWorkerCore({ post, loader }) {
 
     /** @param {any} msg */
     async function calibrate({ image, corners, at }) {
+        // A board is never read on the corners these replace.
+        calibration = null;
         const tables = tablesFromCorners(corners, image.width, image.height);
         const points = await readPoints(cut(image, tables));
         const band = bandAt(corners, at);
