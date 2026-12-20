@@ -291,10 +291,10 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Deux écarts voulus avec Python, et leurs seules exceptions, écrites dans les tests : une de plus ou de moins
   les fait échouer. Chacune disparaît une fois l'entrée en cause prise à Python.
   - Le masque des cases hors de l'image est indexé par point en Go, par case en Python (bogue de la référence).
-    Seul R1 a de telles cases : 6 étapes du décodage diffèrent a priori allumé, et le rejeu a priori éteint
-    demande 14 interventions contre 13.
+    Seul R1 a de telles cases : 6 étapes de son décodage a priori allumé diffèrent.
   - Le softmax des dés arrondit le dernier bit d'un float32 autrement, ce qui départage les chemins à égalité
-    exacte : 2 étapes du décodage de N297 a priori éteint.
+    exacte, a priori éteint : 2 étapes du décodage de N297, et le rejeu de R1, qui demande 14 interventions
+    contre 13.
 - Un jet saisi ou inséré à la main vidéo ouverte reçoit toujours un Repère. `Service.Assist` refuse donc de
   repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon.
 - Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de

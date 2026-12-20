@@ -162,7 +162,7 @@ func interventionsOf(python [][3]any) (out []intervention) {
 // assistedAside are the only replays that do not ask for Python's interventions: at are
 // those Python does without.
 var assistedAside = map[string]aside{
-	"R1/off": {at: []int{9}, like: maskedAsPython},
+	"R1/off": {at: []int{9}, like: roundedAsPython},
 }
 
 func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
