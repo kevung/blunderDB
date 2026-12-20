@@ -34,13 +34,13 @@ const ACTIONS = [
 ];
 
 /** The rules of the engine the panel leans on: where the Cursor is, and who put it there. */
-const engine = { cursor: 3, shown: false, dice: [0, 0] };
+const engine = { cursor: 3, shown: false, dice: [0, 0], expects: 'checker' };
 function state() {
     const annotated = timedDraft(ACTIONS, engine.cursor, 'C:/match.mov');
     if (engine.cursor === ACTIONS.length && engine.dice[0]) {
         annotated.entry = /** @type {any} */ ({ at: 3, replacing: false, side: 1, dice: engine.dice, selected: false, kind: 'checker' });
     }
-    return { id: 1, annotated: { ...annotated, shown: engine.shown } };
+    return { id: 1, annotated: { ...annotated, next: { ...annotated.next, expects: engine.expects }, shown: engine.shown } };
 }
 
 const CHOOSE = { Kind: 'cursor_to', At: 1, Hole: false };
@@ -64,7 +64,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     fakeVideo.reset();
     localStorage.clear();
-    Object.assign(engine, { cursor: 3, shown: false, dice: [0, 0] });
+    Object.assign(engine, { cursor: 3, shown: false, dice: [0, 0], expects: 'checker' });
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
     statusBarModeStore.set('TRANSCRIBE');
@@ -82,6 +82,8 @@ beforeEach(() => {
         if (g.Kind === 'seek_cursor') Object.assign(engine, { cursor: g.At, shown: g.Shown === true && g.At < ACTIONS.length });
         else if (g.Kind === 'cursor_to') Object.assign(engine, { cursor: g.At, shown: false });
         else if (engine.shown) Object.assign(engine, { cursor: ACTIONS.length, shown: false });
+        if (['validate', 'resign', 'double', 'take'].includes(g.Kind)) engine.dice = [0, 0];
+        if (g.Kind === 'double' || g.Kind === 'take') engine.expects = g.Kind === 'double' ? 'take' : 'checker';
         if (g.Kind === 'enter_die') engine.dice = engine.dice[0] && !engine.dice[1] ? [engine.dice[0], g.Die] : [g.Die, 0];
         return state();
     });
@@ -99,10 +101,12 @@ describe('a play the video only shows', () => {
     test('is outlined where a chosen one is filled, in the Transcript and on the indicator', async () => {
         await shownPlay();
         expect(cell()?.classList.contains('chosen')).toBe(false);
+        expect(cell()?.getAttribute('aria-current')).toBe('location');
         expect(badge()?.classList.contains('shown')).toBe(true);
         press('Enter');
         await settle(20);
         expect(cell()?.classList.contains('chosen')).toBe(true);
+        expect(cell()?.getAttribute('aria-current')).toBe('true');
         expect(badge()?.classList.contains('shown')).toBe(false);
         expect(badge()?.getAttribute('data-mode')).toBe('edit');
     });
@@ -135,7 +139,66 @@ describe('a play the video only shows', () => {
         expect(get(transcriptionKeyStore)).toMatchObject({ phase: PHASE.ROLL, dice: [5, 2] });
     });
 
-    test('a click on a line chooses it, the next one picks; a double-click writes', async () => {
+    test.each([
+        ['the next roll', ['Digit6', 'Digit4', 'Enter', 'Digit3', 'Digit2', 'Enter'], 6],
+        ['a resignation', ['Digit6', 'Digit4', 'KeyR', 'Digit1'], 3],
+        ['a double and its answer', ['KeyD', 'KeyT'], 2]
+    ])('%s takes no instant either while the video is behind', async (_name, keys, n) => {
+        await shownPlay();
+        for (const code of keys) {
+            press(code);
+            await settle(20);
+        }
+        const written = sent().filter((g) => g.Kind !== 'select_candidate');
+        expect(written).toHaveLength(n);
+        expect(written.filter((g) => g.HasTick)).toEqual([]);
+        // Past the last Repère the instants count again.
+        fakeVideo.now = 41000;
+        press('Digit6');
+        await settle(20);
+        expect(sent().at(-1)).toMatchObject({ Kind: 'enter_die', TickMS: 41000, HasTick: true });
+    });
+
+    test('a double-click on a line only chooses it', async () => {
+        await shownPlay();
+        const row = () => /** @type {HTMLElement} */ (document.querySelectorAll('[data-testid="transcription-candidates"] tbody tr')[1]);
+        for (const detail of [1, 2]) {
+            await fireEvent.click(row(), { detail });
+            await settle(20);
+        }
+        await fireEvent.dblClick(row(), { detail: 2 });
+        await settle(20);
+        expect(sent()).toEqual([CHOOSE]);
+        // Chosen, the next double-click writes.
+        for (const detail of [1, 2]) await fireEvent.click(row(), { detail });
+        await fireEvent.dblClick(row(), { detail: 2 });
+        await settle(20);
+        expect(sent().at(-1)).toMatchObject({ Kind: 'validate' });
+    });
+
+    test('a roll clicked on the triangle goes to the end', async () => {
+        await shownPlay();
+        await fireEvent.click(/** @type {HTMLElement} */ ([...document.querySelectorAll('.transcription-panel button')].find((b) => b.textContent?.trim() === '52')));
+        await settle(20);
+        expect(sent().slice(0, 2)).toEqual([
+            { Kind: 'enter_die', Die: 5 },
+            { Kind: 'enter_die', Die: 2 }
+        ]);
+        expect(engine).toMatchObject({ cursor: 3, shown: false });
+    });
+
+    test('a resignation waiting for its level is not walked away from', async () => {
+        await openDraft(state().annotated);
+        press('KeyR');
+        for (const ms of [40000, 21000, 21500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        expect(gestures()).toEqual([]);
+    });
+
+    test('a click on a line chooses it, the next one picks', async () => {
         await shownPlay();
         const row = () => /** @type {HTMLElement} */ (document.querySelectorAll('[data-testid="transcription-candidates"] tbody tr')[1]);
         await fireEvent.click(row());

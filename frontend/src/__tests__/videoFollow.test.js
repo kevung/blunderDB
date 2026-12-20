@@ -4,7 +4,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { actionSpans, coveringAt, createCursorFollower, isTyping, typedRoll } from '../services/videoFollow.js';
+import { actionSpans, coveringAt, createCursorFollower, createTypingPoint, isTyping, typedRoll } from '../services/videoFollow.js';
 
 const checker = (/** @type {number | undefined} */ roll, /** @type {number | undefined} */ tick) => ({
     kind: 'checker',
@@ -146,5 +146,26 @@ describe('typedRoll', () => {
         expect(typedRoll({ actions, entry: { at: 0, replacing: true, dice: [3, 1], notation: '8/5 6/5' } }, { phase: 'candidate' })).toBe(false);
         expect(typedRoll({ actions, entry: { at: 0, replacing: true, dice: [1, 3], notation: '' } }, { phase: 'roll' })).toBe(false);
         expect(typedRoll({ actions, entry: null }, { phase: 'dice' })).toBe(false);
+    });
+});
+
+describe('createTypingPoint', () => {
+    const at = (/** @type {number} */ cursor, n = 2) => ({
+        cursor,
+        actions: Array.from({ length: n }, (_, i) => ({ roll_tick_ms: 10000 * (i + 1), tick_ms: 10000 * (i + 1) + 5000 }))
+    });
+
+    test('the furthest instant reached at the end since the last Action recorded', () => {
+        const point = createTypingPoint();
+        point.see(60000, at(2));
+        point.see(55000, at(2));
+        expect(point.at()).toBe(60000);
+        // The video looked at over a written play, or before it, is no typing.
+        point.see(90000, at(0));
+        point.see(12000, at(2));
+        expect(point.at()).toBe(60000);
+        // An Action recorded from an earlier instant: that is where the typing is now.
+        point.see(45000, at(3, 3));
+        expect(point.at()).toBe(45000);
     });
 });
