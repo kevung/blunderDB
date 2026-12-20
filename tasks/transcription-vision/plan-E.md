@@ -52,7 +52,8 @@ Le chiffre de 12 % ne vaut que pour le décodeur mesuré. Trois niveaux, chacun 
    réseaux, |Δ log-probabilité| ≤ 1e-3 et argmax identique sur 100 % des entrées (lecteur de
    pions sur images réelles, hors CI : le seuil de 1e-3 ne porte que sur les issues de
    probabilité > 1e-3, amendement du 2026-12-19 ; en deçà, l'arrondi float32 de la référence
-   torch dépasse déjà ce seuil ; l'argmax reste identique partout) ; pistes,
+   torch dépasse déjà ce seuil ; l'argmax reste identique partout) ; dés, de l'image au
+   cache : les six points ci-dessous ; pistes,
    orientation, décodeur et rejeu assisté : **identiques** sur la même trace (même suite de
    coups, mêmes comptes d'actions par match).
 2. **Source d'images.** Les images lues dans la webview (`<video>` → canvas 854×480 aux mêmes
@@ -64,6 +65,16 @@ Le chiffre de 12 % ne vaut que pour le décodeur mesuré. Trois niveaux, chacun 
    l'échelle, instants, lissage du canvas), pas les modèles.
 3. **Bout en bout.** La chaîne portée, sur les images de la webview : mêmes tolérances qu'au
    niveau 2, contre la référence Python.
+
+**Les six points des dés** (adoptés le 2026-12-20). De l'image au cache, 1e-3 n'est pas tenable :
+Python s'en écarte autant de lui-même sans oneDNN. Le portage est fidèle si :
+
+1. réseaux, sur vignettes identiques : |Δ log-probabilité| ≤ 1e-3, argmax 100 % ;
+2. pics : position à 1e-3 px près, hauteur à 1e-5 près ;
+3. |Δ probabilité| ≤ 0,02 par classe ;
+4. argmax : aucun changement à hauteur ≥ 0,5 ; ailleurs, seulement si la marge de Python est < 0,02 ;
+5. pics retenus, images sûres et leurs valeurs : identiques ;
+6. lectures au-delà de 1e-3 : au plus 1,1 fois celles du témoin, Python sans oneDNN.
 
 Toutes les références de fidélité se prennent **a priori allumé** (`apriori=1`, le décodeur
 mesuré et le réglage par défaut). F0 fait aussi deux mesures préalables dans vision-proto, sans
