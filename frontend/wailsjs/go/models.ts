@@ -1715,6 +1715,7 @@ export namespace database {
 	
 	export class TranscriptionState {
 	    id: number;
+	    revision: number;
 	    annotated: transcript.Annotated;
 	    can_undo: boolean;
 	    can_redo: boolean;
@@ -1727,6 +1728,7 @@ export namespace database {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
+	        this.revision = source["revision"];
 	        this.annotated = this.convertValues(source["annotated"], transcript.Annotated);
 	        this.can_undo = source["can_undo"];
 	        this.can_redo = source["can_redo"];

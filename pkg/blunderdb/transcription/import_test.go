@@ -166,6 +166,9 @@ func TestImportRefusesWhatNoReplayCanMean(t *testing.T) {
 		"bad dice":       `{"header":{"match_length":5},"actions":[{"side":0,"kind":"checker","dice":[7,1]}]}`,
 		"off the board":  `{"header":{"match_length":5},"actions":[{"side":0,"kind":"checker","dice":[3,1],"steps":[{"from":80,"to":77}]}]}`,
 		"bad resign":     `{"header":{"match_length":5},"actions":[{"side":0,"kind":"resign","level":9}]}`,
+		"sure prior":     `{"header":{"match_length":5},"actions":[{"side":0,"kind":"dance","dice":[3,1],"assist":{"state":"sure","reason":"prior"}}]}`,
+		"sure seen":      `{"header":{"match_length":5},"actions":[{"side":0,"kind":"dance","dice":[3,1],"assist":{"state":"sure","seen":"8/5 6/5"}}]}`,
+		"unknown state":  `{"header":{"match_length":5},"actions":[{"side":0,"kind":"double","assist":{"state":"certain"}}]}`,
 		"empty mat":      "nothing to see here\n",
 		"trailing bytes": `{"header":{"match_length":5},"actions":[]} {}`,
 	}

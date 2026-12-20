@@ -119,14 +119,3 @@ info-bulle donne la raison « a priori » et les deux coups, le choisi et le vu.
 des propositions en affiche le nombre : le cliquer mène au suivant et restreint *U*,
 *MAJ-U*, ◀ et ▶ à ces coups. Cliquer le nombre de douteuses les rend à toutes.
 ```
-
-## `doc/source/mode_headless.rst`
-
-Dans la description de ``assist`` d'une proposition, ``reason`` est une clé (``prior``,
-``gameEnd``) ou un texte libre, et ``seen`` s'y ajoute :
-
-```rst
-* Un coup changé par l'a priori porte ``assist.reason`` ``prior`` et, dans
-  ``assist.seen``, la notation du coup que les images seules auraient fait choisir. Il ne
-  peut pas être ``sure`` : une proposition ou un choix qui le dit donne **400**.
-```

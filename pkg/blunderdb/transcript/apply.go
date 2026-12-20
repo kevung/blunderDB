@@ -568,7 +568,7 @@ func enterDie(doc, out Document, g Gesture) (Document, error) {
 func selectCandidate(doc, out Document, g Gesture) (Document, error) {
 	picked := g.Assist != nil && g.Assist.State != ""
 	if picked {
-		if err := g.Assist.check(); err != nil {
+		if err := g.Assist.Check(); err != nil {
 			return doc, err
 		}
 	}

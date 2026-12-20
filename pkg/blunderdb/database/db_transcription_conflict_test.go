@@ -90,6 +90,10 @@ func TestTranscription_ConflictHandsBackTheFreshDraft(t *testing.T) {
 	if n := len(got.Annotated.Document.Actions); n != 1 || got.CanUndo {
 		t.Fatalf("fresh draft: %d actions, canUndo %v; want 1, false", n, got.CanUndo)
 	}
+	// The panel drops the batches decoded for another revision: it is told each one.
+	if want := row.Revision + 1; st.Revision == 0 || st.Revision >= row.Revision || got.Revision != want {
+		t.Errorf("created at revision %d, written at %d, handed back at %d; want %d", st.Revision, row.Revision, got.Revision, want)
+	}
 	next := applyGesture(t, db, st.ID, transcript.Gesture{Kind: transcript.GestureEnterDie, Die: 5})
 	if next.Conflict {
 		t.Fatal("the gesture after the conflict is typed on the fresh draft")

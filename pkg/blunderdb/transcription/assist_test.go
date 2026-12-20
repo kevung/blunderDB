@@ -1,9 +1,14 @@
 package transcription
 
 import (
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
+	"flag"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -185,6 +190,80 @@ func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
 	sameFacts(t, st.Annotated.Document.Actions, doc.Actions)
 	if last.Until == nil || *last.Until != 6 {
 		t.Errorf("stopped at %v, want 6", last.Until)
+	}
+}
+
+var updateFixtures = flag.Bool("update-fixtures", false, "rewrite the fixtures the frontend tests read")
+
+// resumption is what a client and the Service say to each other over a decoding the
+// user's rolls stop: assistDecoding.resume.test.js replays it against the panel's client.
+type resumption struct {
+	Before resumedDraft `json:"before"`
+	Runs   []resumedRun `json:"runs"`
+}
+
+type resumedDraft struct {
+	Revision int64               `json:"revision"`
+	Actions  []transcript.Action `json:"actions"`
+}
+
+type resumedRun struct {
+	At      int            `json:"at"`
+	Batches []AssistBatch  `json:"batches"`
+	After   []resumedDraft `json:"after"`
+}
+
+// The user confirmed 2, 4 and 5 of the plays proposed, not 3, and asks for the video to
+// be decoded over again. The first batch removes every Proposition: 2 and 4 are then
+// neighbours, and what lies between them is still to be asked for.
+func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
+	doc, trace := filmed(t, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	confirmed := []int{2, 4, 5}
+	for _, at := range confirmed {
+		st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureCursorTo, At: at}, {Kind: transcript.GestureValidate}})
+	}
+	for i, a := range st.Annotated.Document.Actions {
+		if slices.Contains(confirmed, i) != (a.Assist == nil) {
+			t.Fatalf("action %d: %+v", i, a.Assist)
+		}
+	}
+	said := resumption{Before: resumedDraft{st.Revision, st.Annotated.Document.Actions}}
+	// 5 follows 4 with nothing proposed between them: the one slot not asked for.
+	for _, at := range []int{0, 3, 6} {
+		run := resumedRun{At: at}
+		for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{At: at, Trace: trace, NoPrior: true}, nil) {
+			if err != nil {
+				t.Fatal(err)
+			}
+			if st, err = svc.Apply(context.Background(), "", st.ID, Expect{Revision: st.Revision}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}); err != nil {
+				t.Fatal(err)
+			}
+			run.Batches = append(run.Batches, b)
+			run.After = append(run.After, resumedDraft{st.Revision, st.Annotated.Document.Actions})
+		}
+		said.Runs = append(said.Runs, run)
+	}
+	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+
+	raw, err := json.Marshal(said)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw = append(raw, '\n')
+	path := filepath.Join("..", "..", "..", "frontend", "src", "__tests__", "fixtures", "assist-resume.json")
+	if *updateFixtures {
+		if err := os.WriteFile(path, raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	kept, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(bytes.ReplaceAll(kept, []byte("\r\n"), []byte("\n")), raw) {
+		t.Errorf("%s is stale: run this test with -update-fixtures", path)
 	}
 }
 

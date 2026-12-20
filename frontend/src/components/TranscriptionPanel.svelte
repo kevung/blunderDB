@@ -374,46 +374,43 @@
         return draft && draft.id === id && transcriptionLibrary() === library ? draft : null;
     }
 
+    /** The exit under way: what the assistant proposes meanwhile waits for it. */
+    let exit = Promise.resolve();
+
+    /** @param {(current: any) => Promise<unknown>} work */
+    function exiting(work) {
+        if (busy || !draft) return exit;
+        busy = true;
+        const run = async () => {
+            try {
+                const current = await settledDraft();
+                if (current) await work(current);
+            } finally {
+                busy = false;
+            }
+        };
+        const done = run();
+        exit = done.catch(() => {});
+        return done;
+    }
+
     // Terminer libère le brouillon : le panneau revient à la liste.
-    async function handleFinish() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current && (await finishDraft(current))) {
-                error = '';
-                clearTranscription();
-                await refresh();
-            }
-        } finally {
-            busy = false;
-        }
-    }
+    const handleFinish = () =>
+        exiting(async (current) => {
+            if (!(await finishDraft(current))) return;
+            error = '';
+            clearTranscription();
+            await refresh();
+        });
 
-    async function handleExport() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current) await exportDraftMat(current);
-        } finally {
-            busy = false;
-        }
-    }
+    const handleExport = () => exiting(exportDraftMat);
 
-    async function handleAbandon() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current && (await abandonDraft(current))) {
-                clearTranscription();
-                await refresh();
-            }
-        } finally {
-            busy = false;
-        }
-    }
+    const handleAbandon = () =>
+        exiting(async (current) => {
+            if (!(await abandonDraft(current))) return;
+            clearTranscription();
+            await refresh();
+        });
 
     // Ce que Terminer fera : créer un Match, ou remplacer celui dont le
     // brouillon a été ouvert.
@@ -878,8 +875,8 @@
         if (!$transcriptionAssistStore || !request || request.id !== draftId || request.decoded === noPrior) return;
         return decodeDraft(request, {
             noPrior,
-            actions: () => get(transcriptionStore)?.annotated?.document?.actions ?? [],
-            record: sendGesture,
+            draft: () => pending.then(decodedDraft),
+            record: recordBatch,
             onerror: () => noticeTranscription('transcription.assist.decodingFailed')
         });
     });
@@ -1026,6 +1023,53 @@
 
     let conflictEpoch = 0;
 
+    /**
+     * One round trip, the panel redrawn with its answer; false when the gesture was not recorded.
+     *
+     * @param {number} id @param {any} gesture @param {() => boolean} stillOurs
+     */
+    async function applyGesture(id, gesture, stillOurs) {
+        const next = await ApplyTranscriptionGesture(id, gesture);
+        if (!stillOurs()) return false;
+        setTranscription(next);
+        if (!next?.conflict) return true;
+        // Another writer changed the draft: the gesture was not recorded and the
+        // draft is redrawn as it now stands.
+        conflictEpoch++;
+        error = $t('transcription.conflict');
+        return false;
+    }
+
+    /** The draft a decoding goes on. */
+    function decodedDraft() {
+        const now = get(transcriptionStore);
+        return { revision: now?.revision ?? 0, actions: now?.annotated?.document?.actions ?? [] };
+    }
+
+    /**
+     * A batch of the decoding, by the queue of the keystrokes: recorded only on the revision it was
+     * decoded for, null otherwise. An exit under way may end on « Annuler »: the batch waits for it.
+     *
+     * @param {any} gesture @param {number} revision
+     */
+    async function recordBatch(gesture, revision) {
+        const id = draft?.id;
+        const library = transcriptionLibrary();
+        const stillOurs = () => draft?.id === id && transcriptionLibrary() === library;
+        let left;
+        do await (left = exit);
+        while (left !== exit);
+        const run = pending.then(async () => {
+            if (id == null || !stillOurs() || decodedDraft().revision !== revision) return null;
+            return (await applyGesture(id, gesture, stillOurs)) ? decodedDraft() : null;
+        });
+        pending = run.then(
+            () => {},
+            () => {}
+        );
+        return run;
+    }
+
     /** @param {any[]} gestures sent in order, one round trip each */
     function queue(gestures) {
         if (!gestures.length) return pending;
@@ -1046,16 +1090,7 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
-                    const next = await ApplyTranscriptionGesture(id, gesture);
-                    if (!stillOurs()) return;
-                    setTranscription(next);
-                    if (next?.conflict) {
-                        // Another writer changed the draft: the gesture was not recorded and the
-                        // draft is redrawn as it now stands.
-                        conflictEpoch++;
-                        error = $t('transcription.conflict');
-                        return;
-                    }
+                    if (!(await applyGesture(id, gesture, stillOurs))) return;
                 }
                 error = '';
             })

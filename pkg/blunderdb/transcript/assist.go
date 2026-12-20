@@ -42,9 +42,9 @@ type Assist struct {
 	Seen string `json:"seen,omitempty"`
 }
 
-// check refuses a state that does not exist, and a sure one on a play the prior
+// Check refuses a state that does not exist, and a sure one on a play the prior
 // changed: that one is always shown as to look at again.
-func (a Assist) check() error {
+func (a Assist) Check() error {
 	if !a.State.Valid() {
 		return badGesture("assist state %q is none of sure, check, uncertain", a.State)
 	}
@@ -215,7 +215,7 @@ func checkProposition(a Action) error {
 	if a.Assist == nil {
 		return badGesture("a proposed %s carries no assist", a.Kind)
 	}
-	if err := a.Assist.check(); err != nil {
+	if err := a.Assist.Check(); err != nil {
 		return err
 	}
 	switch a.Kind {

@@ -522,8 +522,9 @@ est celle de ``create`` : l'état du brouillon, sa révision et son
 ``sessionId``.
 
 Une action écrite par un assistant est une *proposition* : elle porte
-``assist`` (``state`` : ``sure``, ``check`` ou ``uncertain`` ; ``reason``, un
-texte libre). Une action sans ``assist`` est un fait de l'utilisateur, qu'aucune
+``assist`` (``state`` : ``sure``, ``check`` ou ``uncertain`` ; ``reason``, une
+clé, ``prior`` ou ``gameEnd``, ou un texte libre ; ``seen``, joint à la raison
+``prior``). Une action sans ``assist`` est un fait de l'utilisateur, qu'aucune
 proposition ne modifie. Trois gestes de ``apply`` les manient, sous la même
 révision et la même pile d'annulation que les autres :
 
@@ -560,6 +561,10 @@ suivant sous celle du geste précédent.
 * Le moteur favorise légèrement les bons coups. ``seen`` donne, pour chaque coup
   ainsi changé, celui que les images seules auraient fait choisir ; ``noPrior`` à
   vrai laisse le moteur de côté.
+* Un coup changé par le moteur porte ``assist.reason`` ``prior`` et, dans
+  ``assist.seen``, la notation du coup que les images seules auraient fait choisir.
+  Il ne peut pas être ``sure`` : une proposition, un choix ou un document importé
+  qui le dit donne **400**.
 * Un double sans réponse, un coup inconnu ou un plateau qui ne compte pas quinze
   pions par camp avant ``at``, une trace illisible ou un calibrage qui ne
   correspond pas au plateau vu donnent **400**.
@@ -579,7 +584,7 @@ Le serveur décode quatre vidéos en même temps au plus, tous tenants confondus
 Au-delà, l'attente et la réponse sont les mêmes.
 
 Un assistant peut aussi choisir le coup du jet en cours de saisie :
-``select_candidate`` portant ``Assist`` (``state``, ``reason``). La saisie garde
+``select_candidate`` portant ``Assist`` (``state``, ``reason``, ``seen``). La saisie garde
 cette provenance (``entry.assist`` dans l'état rendu) et tout geste qui finit le
 tour, ``validate`` ou un geste de videau, écrit le coup comme proposition.
 ``validate`` avec ``Confirmed`` à vrai, ou un ``select_candidate`` sans

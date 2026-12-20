@@ -14,9 +14,9 @@ import { initialKeyState } from '../services/transcriptionKeys.js';
 
 /**
  * The draft currently open, or null: `id` is the transcription row, `annotated` the last
- * `transcript.Annotated` returned, verbatim.
+ * `transcript.Annotated` returned, verbatim, and `revision` the document's.
  *
- * @type {import('svelte/store').Writable<{id: number, annotated: any} | null>}
+ * @type {import('svelte/store').Writable<{id: number, revision?: number, annotated: any} | null>}
  */
 export const transcriptionStore = writable(null);
 
@@ -49,7 +49,7 @@ export const transcriptionCursorStore = derived(transcriptionStore, ($t) => {
 
 /** @param {any} state a `TranscriptionState` returned by a Go binding */
 export function setTranscription(state) {
-    transcriptionStore.set(state ? { id: state.id, annotated: state.annotated } : null);
+    transcriptionStore.set(state ? { id: state.id, revision: state.revision, annotated: state.annotated } : null);
     // Both sides of the stack come back with every gesture: they are read off
     // the live transcript.Editor on the Go side, which is the only place the
     // stack exists (ADR-0045 rule 1 — a crash loses it, and that is the promise).

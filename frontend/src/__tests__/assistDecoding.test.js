@@ -3,7 +3,8 @@
  * jet de l'utilisateur, l'ancre retrouvée dans un document qui a bougé, l'arrêt sans un lot de plus.
  */
 
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 
 /** @type {Map<string, Set<Function>>} */
 const listeners = vi.hoisted(() => new Map());
@@ -20,7 +21,10 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 }));
 
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
-import { anchorSlot, decodeDraft } from '../services/assistDecoding.js';
+import { anchorSlot, decodeDraft, QUIET_MS } from '../services/assistDecoding.js';
+
+/** @type {{before: any, runs: {at: number, batches: any[], after: any[]}[]}} */
+const said = JSON.parse(readFileSync('src/__tests__/fixtures/assist-resume.json', 'utf8'));
 
 const start = vi.mocked(StartTranscriptionAssist);
 const cancel = vi.mocked(CancelTranscriptionAssist);
@@ -35,19 +39,48 @@ const asked = () => start.mock.calls.map(([, body, tag]) => ({ ...JSON.parse(bod
 const roll = (/** @type {number | null} */ ms, /** @type {any} */ assist = undefined) => ({ kind: 'checker', roll_tick_ms: ms ?? undefined, assist });
 const CHECK = { state: 'check' };
 
-/** @param {any[]} actions @param {any} [request] */
-function decode(actions, request = { id: 3, trace: { v: 1 }, at: 1 }, noPrior = false) {
+let lastId = 0;
+
+/**
+ * A draft and its decoding. `user` is a gesture of the user: the document it leaves, a revision later.
+ *
+ * @param {any[]} actions @param {any} [request]
+ */
+function decode(actions, request = { id: ++lastId, trace: { v: 1 }, at: 1 }, noPrior = false) {
+    let doc = { revision: 1, actions };
     /** @type {any[]} */
     const recorded = [];
     const onerror = vi.fn();
-    const stop = decodeDraft(request, { noPrior, actions: () => actions, record: async (g) => void recorded.push(g), onerror });
-    return { recorded, stop, request, onerror };
+    const user = (/** @type {any[]} */ next) => void (doc = { revision: doc.revision + 1, actions: next });
+    const record = async (/** @type {any} */ g, /** @type {number} */ revision) => {
+        if (revision !== doc.revision) return null;
+        recorded.push(g);
+        user([...doc.actions.slice(0, g.At), ...[...doc.actions.slice(g.At).filter((a) => !a.assist), ...g.Actions].sort((a, b) => a.roll_tick_ms - b.roll_tick_ms)]);
+        return doc;
+    };
+    const stop = decodeDraft(request, { noPrior, draft: async () => doc, record, onerror });
+    return { recorded, stop, request, onerror, user, doc: () => doc.actions };
 }
+
+const tickOf = (/** @type {any} */ a) => a.roll_tick_ms;
+
+/** Go's answer to the last request. */
+const answer = async (/** @type {any} */ batch) => {
+    emit('batch', { tag: asked().at(-1)?.tag, done: false, actions: [], ...batch });
+    await flush();
+};
+const quiet = async () => {
+    await vi.advanceTimersByTimeAsync(QUIET_MS);
+    await flush();
+};
 
 beforeEach(() => {
     vi.clearAllMocks();
     listeners.clear();
+    vi.useFakeTimers();
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe('the decoding of a draft', () => {
     test('asks from the anchor with the setting, and records each batch, the last one included', async () => {
@@ -66,17 +99,58 @@ describe('the decoding of a draft', () => {
         expect(cancel).not.toHaveBeenCalled();
     });
 
-    test('goes on after the rolls of the user it stops at', async () => {
-        const actions = [roll(1000), roll(2000, CHECK), roll(3000), roll(4000), roll(5000, CHECK)];
-        const { request } = decode(actions);
+    test('goes on after the rolls of the user it stops at, over those nothing was proposed between', async () => {
+        const { request } = decode([roll(1000), roll(2000, CHECK), roll(3000), roll(4000), roll(5000, CHECK)]);
         await flush();
-        emit('batch', { tag: asked()[0].tag, at: 2, actions: [], done: true, until: 2 });
-        await flush();
-        expect(asked().map((r) => r.at)).toEqual([1, 4]);
+        await answer({ at: 1, done: true, until: 1 });
+        expect(asked().map((r) => r.at)).toEqual([1, 3]);
         expect(request.decoded).toBeUndefined();
-        emit('batch', { tag: asked()[1].tag, at: 4, actions: [], done: true });
-        await flush();
+        await answer({ at: 3, done: true });
         expect(request.decoded).toBe(false);
+    });
+
+    test('asks between two rolls the removal of a Proposition made neighbours', async () => {
+        const { doc } = decode([roll(1000), roll(2000, CHECK), roll(3000), roll(4000, CHECK), roll(5000)]);
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        expect(doc()).toHaveLength(4);
+        await answer({ at: 2, done: true, until: 2 });
+        expect(asked().at(-1)?.at).toBe(3);
+        await answer({ at: 3, actions: [roll(4000, CHECK)] });
+        await answer({ at: 4, done: true, until: 4 });
+        expect(asked().map((r) => r.at)).toEqual([1, 3, 5]);
+    });
+
+    test('the request that replaces an interrupted one still asks between them', async () => {
+        const first = decode([roll(1000), roll(2000, CHECK), roll(3000), roll(4000, CHECK), roll(5000), roll(6000)]);
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        first.stop();
+        decode(first.doc(), { id: first.request.id, trace: {}, at: 1 });
+        await flush();
+        await answer({ at: 1, done: true, until: 1 });
+        expect(asked().at(-1)?.at).toBe(2);
+        await answer({ at: 2, done: true, until: 2 });
+        expect(asked().at(-1)?.at).toBe(4);
+    });
+
+    test('a Proposition confirmed as it comes does not hide what follows it', async () => {
+        const { user, doc } = decode([roll(1000), roll(9000)]);
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        user(doc().map((a) => ({ ...a, assist: undefined })));
+        await answer({ at: 2, actions: [roll(3000, CHECK)] });
+        await quiet();
+        expect(asked().at(-1)?.at).toBe(1);
+        await answer({ at: 1, done: true, until: 1 });
+        expect(asked().at(-1)?.at).toBe(2);
+    });
+
+    test('a roll of the user without an instant is gone over: Go decodes nothing after it', async () => {
+        decode([roll(1000), roll(2000, CHECK), roll(null), roll(null), roll(5000)]);
+        await flush();
+        await answer({ at: 1, done: true, until: 1 });
+        expect(asked().map((r) => r.at)).toEqual([1, 4]);
     });
 
     test('stopped, records nothing more and cancels before the next one starts', async () => {
@@ -104,6 +178,101 @@ describe('the decoding of a draft', () => {
         expect(second.request.decoded).toBe(true);
     });
 
+    test('a play confirmed before the first batch is not proposed again', async () => {
+        const { recorded, user, request, doc } = decode([roll(1000), roll(2000, CHECK)]);
+        await flush();
+        user([roll(1000), roll(2000)]);
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        await answer({ at: 2, done: true });
+        expect(recorded).toEqual([]);
+        expect(cancel).toHaveBeenCalledTimes(1);
+        await quiet();
+        expect(asked().map((r) => r.at)).toEqual([1, 1]);
+        await answer({ at: 1, done: true, until: 1 });
+        await answer({ at: 2, done: true });
+        expect(doc()).toEqual([roll(1000), roll(2000)]);
+        expect(request.decoded).toBe(false);
+    });
+
+    test('a Proposition withdrawn or undone under way, it starts over from the anchor and gets to the end', async () => {
+        const { user, request, doc, onerror } = decode([roll(1000)]);
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK), roll(3000, CHECK)] });
+        user([roll(1000)]);
+        await answer({ at: 3, actions: [roll(4000, CHECK)] });
+        expect(request.decoded).toBeUndefined();
+        await quiet();
+        await answer({ at: 1, actions: [roll(2000, CHECK), roll(3000, CHECK)] });
+        await answer({ at: 3, actions: [roll(4000, CHECK)] });
+        await answer({ at: 4, done: true });
+        expect(doc()).toHaveLength(4);
+        expect(request.decoded).toBe(false);
+        expect(onerror).not.toHaveBeenCalled();
+    });
+
+    test('the draft changed before the request is read: a slot Go refuses is no failure', async () => {
+        const { user, onerror, request } = decode([roll(1000), roll(2000)], { id: ++lastId, trace: {}, at: 2 });
+        await flush();
+        user([roll(1000)]);
+        emit('error', { tag: asked()[0].tag, message: 'no slot 2' });
+        await flush();
+        await quiet();
+        expect(asked().map((r) => r.at)).toEqual([2, 1]);
+        await answer({ at: 1, done: true });
+        expect(request.decoded).toBe(false);
+        expect(onerror).not.toHaveBeenCalled();
+    });
+
+    test('a user who goes on acting is waited for, never raced', async () => {
+        const { user, doc, request } = decode([roll(1000)]);
+        await flush();
+        user([...doc()]);
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        for (let i = 0; i < 50; i++) {
+            user([...doc()]);
+            await quiet();
+        }
+        expect(start).toHaveBeenCalledTimes(1);
+        await quiet();
+        expect(start).toHaveBeenCalledTimes(2);
+        await answer({ at: 1, done: true });
+        expect(request.decoded).toBe(false);
+        await vi.advanceTimersByTimeAsync(10 * QUIET_MS);
+        expect(start).toHaveBeenCalledTimes(2);
+    });
+
+    test('stopped while it waits, it does not start again', async () => {
+        const { user, doc, stop } = decode([roll(1000)]);
+        await flush();
+        user([...doc()]);
+        await answer({ at: 1, actions: [] });
+        stop();
+        await quiet();
+        expect(start).toHaveBeenCalledTimes(1);
+    });
+
+    test('a batch that cannot be recorded ends it, undone', async () => {
+        const request = { id: ++lastId, trace: {}, at: 1 };
+        const onerror = vi.fn();
+        const record = vi.fn().mockRejectedValue(new Error('disk'));
+        decodeDraft(request, { noPrior: false, draft: async () => ({ revision: 1, actions: [roll(1000)] }), record, onerror });
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK)] });
+        await answer({ at: 2, done: true });
+        expect(record).toHaveBeenCalledTimes(1);
+        expect(onerror).toHaveBeenCalledTimes(1);
+        expect(request).not.toHaveProperty('decoded', false);
+    });
+
+    test('interrupted, what the one before had finished is no longer said done', async () => {
+        const { request } = decode([roll(1000)]);
+        await flush();
+        await answer({ at: 1, done: true });
+        expect(request.decoded).toBe(false);
+        decode([roll(1000)], request, true).stop();
+        expect(request.decoded).toBeUndefined();
+    });
+
     test('an error ends it and is said once', async () => {
         const { onerror, request } = decode([roll(1000)]);
         await flush();
@@ -116,6 +285,29 @@ describe('the decoding of a draft', () => {
         const refused = decode([roll(1000)]);
         await flush();
         expect(refused.onerror).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('against the answers of the Service (assist_test.go writes them)', () => {
+    test('2, 4 and 5 confirmed, the setting changed: the play between them is proposed again', async () => {
+        let state = said.before;
+        const request = { id: ++lastId, trace: {}, at: 0 };
+        const answers = said.runs.flatMap((run) => run.batches.map((batch, i) => ({ batch, after: run.after[i] })));
+        const record = async (/** @type {any} */ g, /** @type {number} */ revision) => {
+            const { batch, after } = /** @type {any} */ (answers.shift());
+            expect([g.At, revision]).toEqual([batch.at, state.revision]);
+            return (state = after);
+        };
+        const onerror = vi.fn();
+        decodeDraft(request, { noPrior: true, draft: async () => state, record, onerror });
+        for (const [i, run] of said.runs.entries()) {
+            await flush();
+            expect(asked().map((r) => r.at)).toEqual(said.runs.slice(0, i + 1).map((r) => r.at));
+            for (const batch of run.batches) await answer(batch);
+        }
+        expect(request).toHaveProperty('decoded', true);
+        expect(onerror).not.toHaveBeenCalled();
+        expect(state.actions.map(tickOf)).toEqual(said.before.actions.map(tickOf));
     });
 });
 

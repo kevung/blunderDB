@@ -525,6 +525,16 @@ func TestAssist_APlayThePriorChangedIsNeverSure(t *testing.T) {
 			t.Errorf("select_candidate %+v: %v", a, err)
 		}
 		a.State = AssistCheck
+		picked, err := Apply(typed, Gesture{Kind: GestureSelectCandidate, Assist: &a})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if picked, err = Apply(picked, Gesture{Kind: GestureDouble}); err != nil {
+			t.Fatal(err)
+		}
+		if got := picked.Actions[0].Assist; got == nil || *got != a {
+			t.Errorf("select_candidate %+v writes %+v", a, got)
+		}
 		if _, err := Apply(doc, Gesture{Kind: GestureAssistPropose, Actions: []Action{action}}); err != nil {
 			t.Errorf("assist_propose %+v: %v", a, err)
 		}
