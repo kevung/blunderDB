@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1202,7 +1202,7 @@ msgstr ""
 "mahdollisia, mutta kaikki muokkaus on poistettu käytöstä ja "
 "otsikkopalkissa lukee « [vain luku] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1104
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1107
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Katso saatavilla olevat pikanäppäimet kohdasta :ref:`raccourcis`."
 
@@ -1753,16 +1753,18 @@ msgid ""
 " qui a lancé : son jet est noté, et le coup proposé, choisi ou joué au "
 "plateau est effacé. Le coup validé par *ENTREE*, c'est le joueur suivant,"
 " avant de lancer. L'invite nomme celui qui abandonne, et *CTRL-Z* rend le"
-" jet et le coup."
+" jet et le coup. Une danse s'enregistre d'elle-même : l'abandon qui suit "
+"est celui du joueur suivant."
 msgstr ""
 "Kuka luovuttaa, riippuu *ENTER*-näppäimestä. Ilman *ENTER*-näppäintä "
 "kirjoitetuilla nopilla se on heittänyt puoli: sen heitto merkitään, ja "
 "ehdotettu, valittu tai laudalla pelattu siirto poistetaan. "
 "*ENTER*-näppäimellä vahvistetun siirron jälkeen se on seuraava pelaaja, "
 "ennen heittoa. Kehote nimeää luovuttajan, ja *CTRL-Z* palauttaa heiton ja"
-" siirron."
+" siirron. Tanssi kirjataan itsestään: sitä seuraava luovutus on seuraavan"
+" pelaajan."
 
-#: ../../source/manuel_matchs.rst:749
+#: ../../source/manuel_matchs.rst:750
 msgid ""
 "La **barre d'état** dit ce que le brouillon attend, en un mot : la danse "
 "enregistrée d'office, le premier coup d'une partie, la réponse attendue à"
@@ -1782,7 +1784,7 @@ msgstr ""
 "ajan. Toiminnon jälkeensä jättämä epäjohdonmukaisuus sen sijaan "
 "ilmoitetaan transkriptin otsikossa, siellä missä virheellinen solu on."
 
-#: ../../source/manuel_matchs.rst:757
+#: ../../source/manuel_matchs.rst:758
 msgid ""
 "Une partie se termine par une passe, par une résignation ou par la sortie"
 " du quinzième pion (simple, gammon ou backgammon, multiplié par la valeur"
@@ -1806,7 +1808,7 @@ msgstr ""
 "luovutettu Kaksintaistelu. Se kantaa videomerkintänsä ja kumotaan kuten "
 "luovutus."
 
-#: ../../source/manuel_matchs.rst:767
+#: ../../source/manuel_matchs.rst:768
 msgid ""
 "Le score d'une partie est celui que donnent les parties précédentes, sauf"
 " s'il a été annoncé autrement à la table. Un double-clic sur le score de "
@@ -1833,7 +1835,7 @@ msgstr ""
 "epäjohdonmukaisuuden ”epäjohdonmukainen ilmoitettu tilanne”. Rahapelissä "
 "ei ole tilannetta ilmoitettavaksi."
 
-#: ../../source/manuel_matchs.rst:779
+#: ../../source/manuel_matchs.rst:780
 msgid ""
 "Un transcript repris en cours de match peut commencer après la partie "
 "Crawford. Lorsque la première partie s'ouvre avec un joueur à un point du"
@@ -1857,7 +1859,7 @@ msgstr ""
 "blunderDB lukee takaisin; gnubg ohittaa sen ja laskee tämän ensimmäisen "
 "pelin Crawford-peliksi."
 
-#: ../../source/manuel_matchs.rst:789
+#: ../../source/manuel_matchs.rst:790
 msgid ""
 "Le transcript occupe la moitié droite du panneau : une colonne par "
 "joueur, une ligne par tour, l'action de videau et la fin de partie dans "
@@ -1895,7 +1897,7 @@ msgstr ""
 " vuoro — esimerkiksi poistettu päätös. Pelit taittuvat kokoon; "
 "kohdistimen peli on auki."
 
-#: ../../source/manuel_matchs.rst:805
+#: ../../source/manuel_matchs.rst:806
 msgid ""
 "**Ce qui est en train d'être tapé se dessine dans le transcript**, en "
 "pointillés, à la place exacte où il sera écrit : les dés au fur et à "
@@ -1915,7 +1917,7 @@ msgstr ""
 "luonnokseen ennen vahvistusta; se mitä luetaan ja se mitä asiakirja "
 "sanoo, eivät koskaan eroa toisistaan."
 
-#: ../../source/manuel_matchs.rst:814
+#: ../../source/manuel_matchs.rst:815
 msgid ""
 "Corriger, c'est taper sur la cellule où l'on est. Le curseur posé sur une"
 " action, un chiffre en recommence le jet sur place, et les quatre gestes "
@@ -1943,7 +1945,7 @@ msgstr ""
 "ilmoittaen sen tilanteen, josta sen peli alkoi: jos jatketun pelin loppu "
 "antaa toisen, ero merkitään."
 
-#: ../../source/manuel_matchs.rst:826
+#: ../../source/manuel_matchs.rst:827
 msgid ""
 "Revenir sur la **dernière** action, c'est revenir là où la transcription "
 "s'écrit. Un chiffre tapé sur elle en corrige encore le jet, mais une fois"
@@ -1958,7 +1960,7 @@ msgstr ""
 "Seuraavat päätökset lisätään silloin perään, kuten ensimmäisellä "
 "kerralla."
 
-#: ../../source/manuel_matchs.rst:832
+#: ../../source/manuel_matchs.rst:833
 msgid ""
 "Taper un **autre jet** sur le **premier coup** d'une partie décide à "
 "nouveau qui commence : le dé du joueur 1 se tape en premier, celui du "
@@ -1983,7 +1985,7 @@ msgstr ""
 "järjestys ei osoita, merkitään ”epäjohdonmukaiset nopat”. Pelin loppu "
 "säilyttää puolensa."
 
-#: ../../source/manuel_matchs.rst:842
+#: ../../source/manuel_matchs.rst:843
 msgid ""
 "Une **insertion au milieu du document continue d'insérer** : la "
 "validation ouvre une cellule vide à la suite, et l'action suivante "
@@ -2001,7 +2003,7 @@ msgstr ""
 "kirjoitettu. Pelin loppu tai kohdistimen siirtäminen päättää lisäyksen: "
 "kohdistin asettuu silloin seuraavan pelin ensimmäisen siirron kohdalle."
 
-#: ../../source/manuel_matchs.rst:850
+#: ../../source/manuel_matchs.rst:851
 msgid ""
 "**Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la"
 " précédente, prête à être corrigée : sur une cellule écrite, l'action "
@@ -2020,7 +2022,7 @@ msgstr ""
 " pyyhkien. Seuraavat toiminnot säilyttävät puolensa, ja poiston jättämä "
 "kaksoisvuoro merkitään viemättä kohdistinta sen kohdalle."
 
-#: ../../source/manuel_matchs.rst:857
+#: ../../source/manuel_matchs.rst:858
 msgid ""
 "Un clic droit sur une cellule ouvre les corrections de cette action — "
 "insérer avant, insérer après, supprimer, changer de camp — et amène le "
@@ -2038,7 +2040,7 @@ msgstr ""
 "olevaan toimintoon”, tähtäisi soluun, jota ei ehkä näe, kun taas oikea "
 "napsautus nimeää omansa."
 
-#: ../../source/manuel_matchs.rst:864
+#: ../../source/manuel_matchs.rst:865
 msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
@@ -2064,7 +2066,7 @@ msgstr ""
 "kirjoitetaan tietokantaan jokaisen toiminnon jälkeen, ja paluu luetteloon"
 " jättää sen jatkettavaksi myöhemmin."
 
-#: ../../source/manuel_matchs.rst:875
+#: ../../source/manuel_matchs.rst:876
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2080,7 +2082,7 @@ msgstr ""
 "**↶** ja **↷** kumoavat ja tekevät uudelleen, kuten *CTRL-Z* ja *CTRL-"
 "VAIHTO-Z*."
 
-#: ../../source/manuel_matchs.rst:882
+#: ../../source/manuel_matchs.rst:883
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2096,7 +2098,7 @@ msgstr ""
 "analysoimatta, ja uudelleen käynnistetty erä koskee vain tätä ottelua, ei"
 " koskaan koko kirjastoa."
 
-#: ../../source/manuel_matchs.rst:888
+#: ../../source/manuel_matchs.rst:889
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2108,7 +2110,7 @@ msgstr ""
 "pelattiin, varoituksella, että gnubg ja XG ilmoittavat siitä (”Invalid "
 "move”) ja poikkeavat sen jälkeen."
 
-#: ../../source/manuel_matchs.rst:893
+#: ../../source/manuel_matchs.rst:894
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2130,7 +2132,7 @@ msgstr ""
 "kertoo, kuinka monta niitä on enintään, ja että luonnoksen viimeistely "
 "voi menettää ne."
 
-#: ../../source/manuel_matchs.rst:902
+#: ../../source/manuel_matchs.rst:903
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2171,7 +2173,7 @@ msgstr ""
 "aikamerkkiä; kursori pysyy transkription lopussa valmiina syöttöön ja "
 "seuraa toistoa vasta, kun se siirtyy toiseen toimintoon."
 
-#: ../../source/manuel_matchs.rst:921
+#: ../../source/manuel_matchs.rst:922
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2183,7 +2185,7 @@ msgstr ""
 "käyttöehdot <https://www.youtube.com/t/terms>`_: blunderDB ei poimi siitä"
 " yhtään kuvaa."
 
-#: ../../source/manuel_matchs.rst:925
+#: ../../source/manuel_matchs.rst:926
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2215,7 +2217,7 @@ msgstr ""
 " paneelille: syöttönäppäimet, videon näppäimet ja laudan kääntävät *CTRL-"
 "VASEN* / *CTRL-OIKEA* säilyttävät vaikutuksensa."
 
-#: ../../source/manuel_matchs.rst:939
+#: ../../source/manuel_matchs.rst:940
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2237,7 +2239,7 @@ msgstr ""
 "toiseen, ja leveys pysyy videon leveytenä kummalla puolella tahansa. "
 "Kahva ja painike jättävät näppäimistön paneelille."
 
-#: ../../source/manuel_matchs.rst:950
+#: ../../source/manuel_matchs.rst:951
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2296,7 +2298,7 @@ msgstr ""
 "teatteritila muuttaa näyttöä. Tila on olemassa vain Litteroinnissa, kun "
 "video on liitetty."
 
-#: ../../source/manuel_matchs.rst:976
+#: ../../source/manuel_matchs.rst:977
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2338,7 +2340,7 @@ msgstr ""
 "näytetään videon kulmassa, kun se ei ole 1×, ja uusi lähde alkaa taas "
 "nopeudella 1×."
 
-#: ../../source/manuel_matchs.rst:994
+#: ../../source/manuel_matchs.rst:995
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2353,7 +2355,7 @@ msgstr ""
 "tiedoston videossa että YouTube-kehyksessä. Kulma muistetaan luonnokselle"
 " vain tällä tietokoneella; sitä ei kirjoiteta tietokantaan."
 
-#: ../../source/manuel_matchs.rst:1000
+#: ../../source/manuel_matchs.rst:1001
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2382,7 +2384,7 @@ msgstr ""
 "*l*) vie videon sekunnin ennen kyseisen toiminnon heittoa tai ennen sen "
 "siirtoa, jos heitolla ei ole hetkeä; tauolla oleva soitin pysyy tauolla."
 
-#: ../../source/manuel_matchs.rst:1013
+#: ../../source/manuel_matchs.rst:1014
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2432,7 +2434,7 @@ msgstr ""
 "heiton jälkeen ja palaa sitten transkription loppuun: siellä numerot "
 "avaavat seuraavan heiton, ja ilmaisin kertoo sen."
 
-#: ../../source/manuel_matchs.rst:1035
+#: ../../source/manuel_matchs.rst:1036
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2441,7 +2443,9 @@ msgid ""
 " *x*, *s*, *ENTREE*, *j*, *k* et le clic sur l'analyse le choisissent "
 "d'abord ; la même touche, pressée encore, agit. Un clic sur sa cellule, "
 "*h* ou *l* le choisissent aussi, et le jet tapé le corrige alors sur "
-"place. Une insertion en cours n'est jamais quittée par la vidéo."
+"place. Une insertion en cours n'est jamais quittée par la vidéo. Un "
+"double-clic ne fait que le choisir, et ce qui est tapé tant que la vidéo "
+"est en arrière n'a pas de repère."
 msgstr ""
 "Videon **näyttämä** siirto ei ole **valittu** siirto: sen kehys on "
 "ääriviiva ilman täyttöä, transkriptissa kuten ilmaisimessa. Heitto, "
@@ -2450,9 +2454,10 @@ msgstr ""
 "napsautus analyysiin valitsevat sen ensin; sama näppäin uudelleen "
 "painettuna toimii. Napsautus sen soluun, *h* tai *l* valitsevat sen myös,"
 " ja kirjoitettu heitto korjaa sen silloin paikallaan. Video ei koskaan "
-"poistu käynnissä olevasta lisäyksestä."
+"poistu käynnissä olevasta lisäyksestä. Kaksoisnapsautus vain valitsee "
+"sen, eikä videon ollessa jäljessä kirjoitettu saa aikaleimaa."
 
-#: ../../source/manuel_matchs.rst:1043
+#: ../../source/manuel_matchs.rst:1046
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2462,7 +2467,7 @@ msgstr ""
 " ja asettaa videon sinne, missä se oli ennen katselua, muuten viimeiseen "
 "merkkiin."
 
-#: ../../source/manuel_matchs.rst:1046
+#: ../../source/manuel_matchs.rst:1049
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2489,7 +2494,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (viimeksi mainittu tulee RPM "
 "Fusionista) — katso :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1058
+#: ../../source/manuel_matchs.rst:1061
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2507,7 +2512,7 @@ msgstr ""
 "ja sen johdannaiset, Fedora) ja tarjoaa videon avaamista ulkoisessa "
 "soittimessa."
 
-#: ../../source/manuel_matchs.rst:1065
+#: ../../source/manuel_matchs.rst:1068
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2521,7 +2526,7 @@ msgstr ""
 "ennen. Kolmen tuloksettoman uudelleenlatauksen jälkeen ruutu ilmoittaa "
 "siitä ja tarjoaa uutta yritystä."
 
-#: ../../source/manuel_matchs.rst:1070
+#: ../../source/manuel_matchs.rst:1073
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2553,7 +2558,7 @@ msgstr ""
 " poisteta, ja valmiiksi olemassa oleva ehjä kopio otetaan käyttöön ilman "
 "uutta korjausta."
 
-#: ../../source/manuel_matchs.rst:1081
+#: ../../source/manuel_matchs.rst:1084
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2563,7 +2568,7 @@ msgstr ""
 "virheelliset hypyt syyn kera sekä komennon, joka korjaa tiedoston, "
 "valmiina kopioitavaksi:"
 
-#: ../../source/manuel_matchs.rst:1088
+#: ../../source/manuel_matchs.rst:1091
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2575,7 +2580,7 @@ msgstr ""
 "luovuttaa kolmen uudelleenlatauksensa jälkeen ``.webm``- tai "
 "``.mkv``-tiedostolla."
 
-#: ../../source/manuel_matchs.rst:1092
+#: ../../source/manuel_matchs.rst:1095
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2593,7 +2598,7 @@ msgstr ""
 "silloin jotakin toista asennettua H.264-dekooderia (esimerkiksi "
 "``openh264dec`` tai laitteistodekooderia):"
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1105
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

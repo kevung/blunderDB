@@ -46,7 +46,7 @@ pas l'ambiguïté. En Saisie, la ligne présélectionnée n'était plus dessiné
 8. **Un coup seulement montré par la vidéo n'est jamais remplacé.** Le suivi montre une Action,
    l'utilisateur la choisit (clic, flèches, navigation du doute). Sur une Action montrée, un
    jet, un geste de videau ou un abandon partent au bout du document ; `Suppr`, `x`, `s`,
-   Entrée, `j`/`k` et le clic sur l'analyse ne font d'abord que la choisir ; la molette et le
+   Entrée, `j`/`k` et le clic sur l'analyse, double compris, ne font d'abord que la choisir ; la molette et le
    plateau n'y font rien ; `i` et `a` y insèrent, `v` l'horodate. Contour pour une Action
    montrée, fond plein pour une choisie, dans le transcript et sur l'indicateur. La règle vit
    dans le moteur (`Document.Shown`, jamais écrit) ; un client l'obtient par `Shown` sur
