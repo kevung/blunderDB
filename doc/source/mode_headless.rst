@@ -575,6 +575,9 @@ première, cinq secondes au plus, puis reçoit ``503``, code ``unavailable``,
 ``details.reason`` ``assist_busy``, avec ``Retry-After`` : elle se rejoue telle
 quelle.
 
+Le serveur décode quatre vidéos en même temps au plus, tous tenants confondus.
+Au-delà, l'attente et la réponse sont les mêmes.
+
 Un assistant peut aussi choisir le coup du jet en cours de saisie :
 ``select_candidate`` portant ``Assist`` (``state``, ``reason``). La saisie garde
 cette provenance (``entry.assist`` dans l'état rendu) et tout geste qui finit le

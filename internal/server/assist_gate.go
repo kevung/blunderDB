@@ -14,16 +14,27 @@ import (
 var assistWait = 5 * time.Second
 
 // assistGate runs one decoding of a video at a time for each tenant: one holds half a
-// gigabyte, and reads its trace outside the shared workers.
+// gigabyte, and reads its trace outside the shared workers. For the same reason the
+// slots bound those of every tenant together.
 type assistGate struct {
-	mu   sync.Mutex
-	held map[string]chan struct{}
+	mu    sync.Mutex
+	held  map[string]chan struct{}
+	slots chan struct{}
 }
 
-var assists = assistGate{held: map[string]chan struct{}{}}
+func newAssistGate(slots int) *assistGate {
+	return &assistGate{held: map[string]chan struct{}{}, slots: make(chan struct{}, slots)}
+}
 
-// acquire takes the tenant's turn, or answers a simulationUnavailable: busy. The
-// release it returns is called once.
+var assists = newAssistGate(4)
+
+func assistBusy(why string) error {
+	return &simulationUnavailable{reason: "assist_busy", retryAfter: busyRetryAfter,
+		message: "assist busy: " + why + "; retry shortly"}
+}
+
+// acquire takes the tenant's turn, then a slot, or answers a simulationUnavailable:
+// busy. The release it returns is called once.
 func (g *assistGate) acquire(ctx context.Context, tenant string, wait time.Duration) (func(), error) {
 	deadline := time.NewTimer(wait)
 	defer deadline.Stop()
@@ -34,12 +45,22 @@ func (g *assistGate) acquire(ctx context.Context, tenant string, wait time.Durat
 			done := make(chan struct{})
 			g.held[tenant] = done
 			g.mu.Unlock()
-			return func() {
+			leave := func() {
 				g.mu.Lock()
 				defer g.mu.Unlock()
 				delete(g.held, tenant)
 				close(done)
-			}, nil
+			}
+			select {
+			case g.slots <- struct{}{}:
+				return func() { <-g.slots; leave() }, nil
+			case <-ctx.Done():
+				leave()
+				return nil, clientGone{ctx.Err()}
+			case <-deadline.C:
+				leave()
+				return nil, assistBusy("the server decodes as many videos as it can")
+			}
 		}
 		g.mu.Unlock()
 		select {
@@ -47,8 +68,7 @@ func (g *assistGate) acquire(ctx context.Context, tenant string, wait time.Durat
 		case <-ctx.Done():
 			return nil, clientGone{ctx.Err()}
 		case <-deadline.C:
-			return nil, &simulationUnavailable{reason: "assist_busy", retryAfter: busyRetryAfter,
-				message: "assist busy: this tenant already has a video decoded; close that request or retry shortly"}
+			return nil, assistBusy("this tenant already has a video decoded")
 		}
 	}
 }

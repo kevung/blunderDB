@@ -125,7 +125,7 @@ func TestTranscriptionAssist_ReadsTheTenantsDraft(t *testing.T) {
 // A tenant has one video decoded at a time: a second request takes its turn when the
 // first ends, and is turned away when it does not.
 func TestAssistGate_OneForEachTenant(t *testing.T) {
-	g := assistGate{held: map[string]chan struct{}{}}
+	g := newAssistGate(2)
 	ctx := context.Background()
 	release, err := g.acquire(ctx, "1", time.Millisecond)
 	if err != nil {
@@ -157,6 +157,31 @@ func TestAssistGate_OneForEachTenant(t *testing.T) {
 	if err := <-next; err != nil {
 		t.Errorf("after the first: %v", err)
 	}
+}
+
+// The slots are the process's: a tenant turned away for want of one keeps no turn.
+func TestAssistGate_BoundsEveryTenantTogether(t *testing.T) {
+	g := newAssistGate(1)
+	ctx := context.Background()
+	release, err := g.acquire(ctx, "1", time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var busy *simulationUnavailable
+	if _, err := g.acquire(ctx, "2", time.Millisecond); !errors.As(err, &busy) || busy.reason != "assist_busy" {
+		t.Errorf("no slot left: %v", err)
+	}
+	gone, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := g.acquire(gone, "2", time.Minute); !errors.As(err, new(clientGone)) {
+		t.Errorf("a client that left: %v", err)
+	}
+	release()
+	again, err := g.acquire(ctx, "2", time.Millisecond)
+	if err != nil {
+		t.Fatalf("once the slot is free: %v", err)
+	}
+	again()
 }
 
 func TestTranscriptionAssist_IsTurnedAwayWhileOneRuns(t *testing.T) {

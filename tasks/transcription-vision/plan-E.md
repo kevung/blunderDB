@@ -295,8 +295,9 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   - Le softmax des dés arrondit le dernier bit d'un float32 autrement, ce qui départage les chemins à égalité
     exacte, a priori éteint : 2 étapes du décodage de N297, et le rejeu de R1, qui demande 14 interventions
     contre 13.
-- Un jet saisi ou inséré à la main vidéo ouverte reçoit toujours un Repère. `Service.Assist` refuse donc de
-  repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon.
+- Un jet saisi ou inséré à la main reçoit un Repère dès que la vidéo est prête. `Service.Assist` refuse donc
+  de repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon. Restent sans Repère
+  un jet saisi avant d'attacher la vidéo, ou d'un brouillon importé : P7 dit alors à l'utilisateur quoi faire.
 - Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de
   partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
   là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
