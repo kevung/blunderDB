@@ -4,8 +4,9 @@
  * des deux dés, autre ordre, double) doivent aboutir au même coup.
  */
 import { describe, test, expect } from 'vitest';
-import { OFF, alivePlays, completedPlay, newPlay, playHop, stillReaches } from '../services/quizPlay.js';
+import { OFF, alivePlays, completedPlay, newPlay, playHop, undoLast } from '../services/quizPlay.js';
 import { diceClick, diceLeft, orderedDice, playClickedChecker, playIsDone } from '../services/boardMove.js';
+import { newBoardPlay, undoBoardStep } from '../services/transcriptionPlay.js';
 import { ROLLS, oracleKey, oraclePlays, randomPosition, seeded } from './helpers/legalMoves.js';
 
 /**
@@ -102,14 +103,16 @@ describe('deux dés avec le même pion', () => {
     });
 
     test('le candidat reste atteignable après le premier pas, un autre coup non', () => {
-        const s = click(armed, [8], [4, 2]);
-        expect(stillReaches(s, armed.plays[0].steps)).toBe(true);
-        expect(
-            stillReaches(s, [
+        const other = {
+            steps: [
                 { from: 6, to: 2 },
                 { from: 6, to: 4 }
-            ])
-        ).toBe(false);
+            ],
+            notation: '6/2 6/4',
+            result: null
+        };
+        const s = click(armed, [8], [4, 2]);
+        expect(alivePlays({ ...s, plays: [other, armed.plays[0]] })).toEqual([armed.plays[0]]);
     });
 
     test('une frappe en passant laisse un autre plateau : les deux chemins restent deux coups', () => {
@@ -131,6 +134,40 @@ describe('deux dés avec le même pion', () => {
             [21, 19, 2]
         ]);
         expect(completedPlay(s)).not.toBeNull();
+    });
+});
+
+describe('le dé d’un pas et la case d’arrivée', () => {
+    // 6-4, un pion en 3 et un en 2 : chacun des deux dés sort le 3, puis le 2.
+    const pos = position({ 3: [1, 0], 2: [1, 0] }, [6, 4]);
+
+    test('le dé dépensé par un clic est le sien : il survit à la reprise du pas suivant', () => {
+        const s = click(arm(pos), [3, 2], [6, 4]);
+        expect(pairs(s)).toEqual([
+            [3, OFF, 6],
+            [2, OFF, 4]
+        ]);
+        expect(pairs(undoLast(s, pos))).toEqual([[3, OFF, 6]]);
+        const board = { ...newBoardPlay(pos, [{ dice: [6, 4], plays: s.plays }], { rolled: [6, 4] }), steps: s.steps, board: s.board };
+        expect(pairs(undoBoardStep(board))).toEqual([[3, OFF, 6]]);
+    });
+
+    test('un pas ne se joue que de son dé', () => {
+        // Le 3 d'abord n'est possible que du 3 exact : le 5 attend que le 4 soit parti.
+        const high = arm(position({ 4: [1, 0], 3: [1, 0] }, [5, 3]));
+        expect(playHop(high, 3, OFF, 5)).toBe(high);
+        expect(pairs(playHop(high, 3, OFF, 3))).toEqual([[3, OFF, 3]]);
+    });
+
+    test('un glissé sur une barre ne joue rien', () => {
+        for (const [mover, from, bar] of [
+            [0, 6, 0],
+            [1, 19, 25]
+        ]) {
+            const last = arm(position({ [from]: [1, mover] }, [6, 2], mover));
+            expect(last.plays).toHaveLength(1);
+            expect(playHop(last, from, bar)).toBe(last);
+        }
     });
 });
 

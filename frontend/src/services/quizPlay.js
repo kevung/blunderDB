@@ -32,37 +32,6 @@ export function barOf(color) {
 }
 
 /**
- * Une clé comparable pour un pas, la frappe exclue : elle est une conséquence.
- * @param {Step} step
- */
-function stepKey(step) {
-    return `${step.from}>${step.to}`;
-}
-
-/**
- * Le multi-ensemble des pas d'un coup, en table de comptage.
- * @param {Step[]} steps
- * @returns {Map<string, number>}
- */
-function tally(steps) {
-    const counts = new Map();
-    for (const s of steps) counts.set(stepKey(s), (counts.get(stepKey(s)) ?? 0) + 1);
-    return counts;
-}
-
-/**
- * `sub` est-il contenu dans `sup`, multiplicités comprises ?
- * @param {Map<string, number>} sup
- * @param {Map<string, number>} sub
- */
-function contains(sup, sub) {
-    for (const [k, n] of sub) {
-        if ((sup.get(k) ?? 0) < n) return false;
-    }
-    return true;
-}
-
-/**
  * `plays` : les coups légaux du moteur ; `board` : le plateau APRÈS les pas
  * joués ; `steps` : les pas dans l'ordre de l'utilisateur ; `selected` : le
  * point du prochain pas, s'il est choisi.
@@ -95,7 +64,9 @@ export function newPlay(position, plays) {
 }
 
 /**
- * Les coups encore atteignables depuis ce qui a été joué.
+ * Les coups encore atteignables depuis ce qui a été joué. Une autre liste (les
+ * candidats d'une transcription, ADR-0052) se juge en la mettant à la place de
+ * `plays`.
  * @param {PlayState} state
  * @returns {Play[]}
  */
@@ -108,29 +79,6 @@ export function alivePlays(state) {
         });
     }
     return state.plays.filter((p) => alive.has(p));
-}
-
-/**
- * Le coup `steps` d'une liste tenue à part (les candidats d'une transcription,
- * ADR-0052) est-il encore atteignable ? Jugé sur le plateau qu'il laisse, comme
- * les coups du moteur.
- * @param {PlayState} state
- * @param {Step[]} steps
- */
-export function stillReaches(state, steps) {
-    return goalsOf({ ...state, plays: [{ steps: steps ?? [], notation: '', result: null }] }).some((goal) => walk(state, goal, state.steps, (key) => goal.finals.has(key)));
-}
-
-/**
- * Les pas joués sont-ils parmi ceux de `steps`, dans un ordre quelconque ? Pour
- * qui n'a pas le plateau ; avec lui, [stillReaches] accepte aussi les chemins
- * équivalents.
- *
- * @param {Step[]} steps
- * @param {Step[]} played
- */
-export function containsSteps(steps, played) {
-    return contains(tally(steps ?? []), tally(played ?? []));
 }
 
 /**
@@ -258,8 +206,10 @@ function diceFor(board, mover, step, left) {
     const dice = [...new Set(left)].filter((die) => !step.die || die === step.die);
     const d = stepDistance(step, mover);
     if (step.to !== OFF) {
+        // Les barres (0 et 25) sont des points du plateau, jamais une arrivée.
+        if (step.to < 1 || step.to > 24) return [];
         const to = board.points[step.to];
-        if (!to || (to.checkers >= 2 && to.color !== mover)) return [];
+        if (to.checkers >= 2 && to.color !== mover) return [];
         return dice.filter((die) => die === d);
     }
     // Sortie : tous les pions dans le jan, celui-ci compris.

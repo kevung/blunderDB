@@ -668,7 +668,8 @@ pose sur sa destination. En sortie, le dé exact du pion passe avant un dé plus
 grand. Les dés joués se grisent, un clic sur les dés non joués
 les intervertit, et Retour arrière — ou le clic droit sur le damier, qui reprend
 tout le coup — défait le coup. Chaque pas joué ne garde dans la liste que les
-candidats qui le contiennent, le premier d'entre eux présélectionné : c'est le
+candidats encore atteignables, même écrits par un autre chemin (8/4 4/2 joue
+8/6 6/2), le premier d'entre eux présélectionné : c'est le
 geste du coup lointain, là où descendre au douzième candidat coûte treize
 touches. Dès le premier pas, les flèches du candidat sélectionné quittent le
 plateau, pour ne pas se mêler au coup qu'on joue ; elles reviennent quand le

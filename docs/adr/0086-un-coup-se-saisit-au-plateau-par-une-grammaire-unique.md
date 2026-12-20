@@ -62,8 +62,8 @@ et un coup achevé part seul en Transcription quand rien ne l'annonce.
    coup ne part seul.**
 7. **Transcription.** Le coup est validé par un clic sur les dés, ou par la saisie du jet
    suivant (premier chiffre) quand il est achevé. Un chiffre tapé sur un coup inachevé garde
-   son sens clavier actuel : il valide le candidat présélectionné (ADR-0052 §2), qui contient
-   les pas joués. De ADR-0052 :
+   son sens clavier actuel : il valide le candidat présélectionné (ADR-0052 §2), encore
+   atteignable depuis le plateau montré. De ADR-0052 :
    - **§3 (départ automatique) est abrogé.** Un coup légal achevé attend son clic ou son chiffre.
    - **§4 (glissé libre) reste** : jet saisi, un glissé qu'aucun coup légal n'offre pose le
      pion où il est lâché et le coup devient libre. En coup libre, le **clic** suit la même
