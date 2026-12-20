@@ -7,7 +7,8 @@ fact a logo, two bands out of the picture claiming checkers, bands misread for a
 opening roll, a roll without an event, an event that is no roll, a second game. There is no stretch the video hides:
 Python has no rule for one.
 
-Reads only the campaign. Run with vision-proto's interpreter: the campaign's modules need numpy."""
+Reads only the campaign; about six minutes, nearly all of them the prior's engine. Run with
+vision-proto's interpreter: the campaign's modules need numpy."""
 import base64
 import json
 import os
@@ -23,7 +24,12 @@ for d in ('acc', 'pions', 'fusion', 's5a', 'd'):
     sys.path.insert(0, f'{CO}/{d}')
 
 import decodeur as PV  # noqa: E402
+import memo  # noqa: E402
 import numpy as np  # noqa: E402
+import persist_rapide  # noqa: E402
+
+memo.installe(PV)
+persist_rapide.installe(PV)
 
 TR = PV.TRS1
 sys.path.insert(0, f'{CO}/sd_des')
@@ -74,16 +80,16 @@ class Reader:
 def played():
     """[(dice read, board before)], one for each event."""
     out = []
-    for game, n in enumerate((15, 13)):
+    for game, n in enumerate((9, 7)):
         g, side = PV.DEP, 1 if game == 0 else -1
         for k in range(n):
             j = int(rng.choice([q for q, r in enumerate(PV.JETS) if k or r[0] != r[1]]))
             read = PV.JETS[j]
             if k == 0:
                 read = (read[0], read[0])
-            if (game, k) != (0, 8):  # that one has no event
+            if (game, k) != (0, 5):  # that one has no event
                 out.append((read, g, k == 0))
-            if (game, k) == (1, 6):  # nobody rolled these
+            if (game, k) == (1, 4):  # nobody rolled these
                 out.append(((2, 5), g, False))
             plays = PV.coups_legaux(PV.vers_abs(g, side), *PV.JETS[j])
             if plays:
