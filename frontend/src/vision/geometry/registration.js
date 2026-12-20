@@ -1,6 +1,6 @@
 // Registration of a frame on the one the board was calibrated on: the camera moves during a match,
 // the corners were clicked once. Corners of the calibration frame are followed into the frame and
-// back, and the homography that most of them agree on sends the frame onto the calibration one.
+// back, and the homography fitted on those that moved together sends the frame onto the calibration one.
 
 import { toLuma } from '../pixels.js';
 import { applyHomography, hartley, invertHartley, invertHomography, multiplyHomographies, solveLinear } from './homography.js';
@@ -13,7 +13,7 @@ const OUTLINE_SCALE = 1.12;
 const MAX_RETURN = 1;
 /** Fewer corners than this, followed or in agreement, locate nothing. */
 const MIN_POINTS = 10;
-/** Distance to its place under which a corner agrees with a homography, in pixels. */
+/** Distance to its place under which a corner agrees with a movement, in pixels. */
 const MAX_ERROR = 3;
 const CONFIDENCE = 0.995;
 const MAX_DRAWS = 2000;
@@ -130,36 +130,41 @@ function isWithin(polygon, x, y) {
 }
 
 /**
- * RANSAC, then least squares on the points that agree.
+ * Which corners moved together is asked of a similarity, by RANSAC; the homography is then fitted on
+ * those by least squares. The camera hardly moves, so its movement is nearly a similarity, whereas
+ * four corners on the rim or the table, at another height than the board, draw a homography many
+ * others agree on and which sends the part of the board without corners far from its place.
  * @param {Point[]} from @param {Point[]} to
  * @returns {{ H: number[], inliers: number } | null}
  */
-function agreeOnHomography(from, to) {
+export function agreeOnHomography(from, to) {
     const n = from.length;
+    if (n < 4) return null;
     const draw = drawer();
     /** @type {number[]} */
     let best = [];
     for (let i = 0, draws = MAX_DRAWS; i < draws; i++) {
-        const four = drawFour(draw, from, to);
-        if (!four) break;
-        const H = fitHomography(pick(from, four), pick(to, four));
-        if (!H) continue;
-        const agree = agreeing(H, from, to);
-        if (agree.length <= Math.max(best.length, 3)) continue;
+        const two = drawTwo(draw, n);
+        const S = fitSimilarity(pick(from, two), pick(to, two));
+        if (!S) continue;
+        const agree = agreeing(S, from, to);
+        if (agree.length <= Math.max(best.length, 1)) continue;
         best = agree;
         draws = Math.min(draws, drawsNeeded(agree.length / n));
     }
-    if (best.length < 4) return null;
-    const H = refine(pick(from, best), pick(to, best));
+    const S = fitSimilarity(pick(from, best), pick(to, best));
+    const together = S ? agreeing(S, from, to) : [];
+    if (together.length < 4) return null;
+    const H = refine(pick(from, together), pick(to, together));
     return H && { H, inliers: agreeing(H, from, to).length };
 }
 
 /** @param {Point[]} points @param {number[]} which */
 const pick = (points, which) => which.map((i) => points[i]);
 
-/** Draws after which four points that agree have come out together with CONFIDENCE. @param {number} share of points that agree */
+/** Draws after which two points that agree have come out together with CONFIDENCE. @param {number} share of points that agree */
 function drawsNeeded(share) {
-    const miss = 1 - share ** 4;
+    const miss = 1 - share ** 2;
     return miss <= 0 ? 0 : Math.round(Math.log(1 - CONFIDENCE) / Math.log(miss));
 }
 
@@ -172,30 +177,12 @@ function drawer() {
     };
 }
 
-/**
- * Four points no three of which are aligned, every triple turning the same way on both sides.
- * @param {(n: number) => number} draw @param {Point[]} from @param {Point[]} to
- */
-function drawFour(draw, from, to) {
-    for (let attempt = 0; attempt < 1000; attempt++) {
-        /** @type {number[]} */
-        const four = [];
-        while (four.length < 4) {
-            const i = draw(from.length);
-            if (!four.includes(i)) four.push(i);
-        }
-        const turns = [
-            [0, 1, 2],
-            [1, 2, 3],
-            [0, 2, 3],
-            [0, 1, 3]
-        ].map((triple) => {
-            const [a, b, c] = triple.map((k) => four[k]);
-            return Math.sign(cross(from[a], from[b], from[c]) * cross(to[a], to[b], to[c]));
-        });
-        if (turns[0] !== 0 && turns.every((t) => t === turns[0])) return four;
-    }
-    return null;
+/** Two different whole numbers below n. @param {(n: number) => number} draw @param {number} n */
+function drawTwo(draw, n) {
+    const first = draw(n);
+    let second = draw(n);
+    while (second === first) second = draw(n);
+    return [first, second];
 }
 
 /** @param {number[]} H @param {Point[]} from @param {Point[]} to */
@@ -210,16 +197,22 @@ function agreeing(H, from, to) {
 }
 
 /**
- * Least squares on the linear equations; exact for four points.
+ * The turn, scale and shift with the least squared distance; exact for two points. null when the
+ * points of one side are all at the same place.
  * @param {Point[]} from @param {Point[]} to @returns {number[] | null}
  */
-function fitHomography(from, to) {
-    const [Ts, Td] = [hartley(from), hartley(to)];
-    const h = fitNormalised(
-        from.map((p) => applyHomography(Ts, p)),
-        to.map((p) => applyHomography(Td, p))
-    );
-    return h && unscale(h, Ts, Td);
+function fitSimilarity(from, to) {
+    const [[ax, ay], [bx, by]] = [from, to].map((points) => [0, 1].map((axis) => points.reduce((sum, p) => sum + p[axis], 0) / points.length));
+    let [size, along, across] = [0, 0, 0];
+    from.forEach(([px, py], i) => {
+        const [x, y, u, v] = [px - ax, py - ay, to[i][0] - bx, to[i][1] - by];
+        size += x * x + y * y;
+        along += x * u + y * v;
+        across += x * v - y * u;
+    });
+    const [c, s] = [along / size, across / size];
+    if (!(Math.hypot(c, s) > 0 && Number.isFinite(c) && Number.isFinite(s))) return null;
+    return [c, -s, bx - c * ax + s * ay, s, c, by - s * ax - c * ay, 0, 0, 1];
 }
 
 /** @param {Point[]} from @param {Point[]} to */

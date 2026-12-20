@@ -216,7 +216,10 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - F0 l'a gardé : sans lui, N299 demande 3 interventions de plus et N291 5, pour 1 au plus permise.
 - Méthode : 400 coins de Shi-Tomasi au plus sur l'image de calibration, dans l'enveloppe des deux
   tables élargie de 12 %, suivis par Lucas-Kanade pyramidal dans l'image puis en retour (gardés à moins
-  de 1 px de leur départ), homographie par RANSAC à 3 px. Elle remplace SIFT : la chaîne Python l'a
+  de 1 px de leur départ). Une similitude par RANSAC à 3 px dit lesquels ont bougé ensemble ;
+  l'homographie est ajustée sur eux par moindres carrés. Avec une homographie tirée au RANSAC, comme dans
+  la chaîne Python, des coins du rebord ou de la table envoyaient des cases du plateau à 15 à 40 px de leur
+  place. Le suivi de coins remplace SIFT : la chaîne Python l'a
   jugée dans la tolérance du niveau 2 (N297 23, N299 32, N291 + N293 89).
 - Livre : `prepareRegistration(image, tables)`, une fois sur l'image de calibration (`player1.ms`), et
   `registerFrame(référence, image)` → `{ homography, points, inliers }`, l'homographie dans la
