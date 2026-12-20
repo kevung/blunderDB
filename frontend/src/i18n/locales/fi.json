@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Interaktiivinen mukavuus laudan muokkauksen aikana. Ei koskaan kirjoiteta tietokantaan.",
         "gammonnetAnalysisPly": "Analyysisyvyys",
         "gammonnetTranscriptionPly": "Syvyys litteroinnissa",
+        "enginePrior": "Moottorin ennakko",
+        "enginePriorTitle": "Litterointiavustaja",
         "gammonnetAnalysisPlyNote": "Se, mitä tuonnin jälkeinen analyysierä kirjoittaa position Analyysiin.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Karsinta (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "{n} ehdotus/ehdotusta",
             "doubtful": "{n} epävarma",
             "doubtfulTooltip": "Siirry seuraavaan epävarmaan",
+            "prior": "{n} ennakko",
+            "priorTooltip": "Siirry seuraavaan moottorin ennakon muuttamaan siirtoon",
+            "reason": {
+                "prior": "ennakko",
+                "priorPlays": "ennakko: valittu {chosen}, nähty {seen}",
+                "gameEnd": "oletettu pelin loppu"
+            },
+            "decodingFailed": "Tulkinta keskeytyi.",
             "prev": "Edellinen epävarma (Vaihto+U)",
             "next": "Seuraava epävarma (U)",
             "acceptOne": "Hyväksy",

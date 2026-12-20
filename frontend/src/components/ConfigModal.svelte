@@ -79,6 +79,8 @@
     import { onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
     import { arkidDisplayStore, ARKID_BARS, ARKID_FORMS, BOARD_LABELS } from '../stores/arkidStore.js';
+    import { VISION_AVAILABLE } from '../vision/available.js';
+    import { transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
     import { setArkIDDisplay } from '../services/arkidSettings.js';
 
     let { visible = false, onClose } = $props();
@@ -1076,6 +1078,19 @@
                         {/each}
                     </select>
                 </div>
+                {#if VISION_AVAILABLE}
+                    <div class="setting-row">
+                        <label for="config-engine-prior" title={$t('config.enginePriorTitle')}>{$t('config.enginePrior')}</label>
+                        <input
+                            id="config-engine-prior"
+                            type="checkbox"
+                            title={$t('config.enginePriorTitle')}
+                            checked={$transcriptionPriorStore}
+                            onchange={(e) => setPriorOn(e.currentTarget.checked)}
+                            data-testid="config-engine-prior"
+                        />
+                    </div>
+                {/if}
                 <div class="setting-row">
                     <label for="config-gn-prune-k">{$t('config.gammonnetPruneK')}</label>
                     <input id="config-gn-prune-k" type="number" class="setting-input" min="1" max="64" value={gnPruneK} onchange={onGnPruneKChange} />

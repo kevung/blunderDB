@@ -36,25 +36,54 @@ export function proposalsOf(annotated) {
     return out;
 }
 
+/** La raison d'un coup que l'a priori du moteur a changé (`transcript.AssistReasonPrior`). */
+export const REASON_PRIOR = 'prior';
+
+/**
+ * Les douteuses, ou celles d'une seule raison.
+ *
+ * @param {any} annotated
+ * @param {string | null} [reason]
+ */
+function doubtfulOf(annotated, reason = null) {
+    return proposalsOf(annotated).filter((p) => isDoubtful(p.state) && (reason === null || p.reason === reason));
+}
+
 /** @param {any} annotated */
 export function assistCounts(annotated) {
-    const all = proposalsOf(annotated);
-    return { proposals: all.length, doubtful: all.filter((p) => isDoubtful(p.state)).length };
+    return { proposals: proposalsOf(annotated).length, doubtful: doubtfulOf(annotated).length, prior: doubtfulOf(annotated, REASON_PRIOR).length };
+}
+
+/**
+ * La raison d'une Proposition, en mots : les clés du moteur sont traduites, un texte libre passe tel
+ * quel. Un coup changé par l'a priori dit les deux coups, le choisi et le vu.
+ *
+ * @param {{reason?: string, seen?: string}} assist
+ * @param {string} chosen la notation du coup de l'Action
+ * @param {(key: string, params?: Record<string, unknown>) => string} t
+ */
+export function reasonText(assist, chosen, t) {
+    switch (assist.reason) {
+        case REASON_PRIOR:
+            return assist.seen ? t('transcription.assist.reason.priorPlays', { chosen, seen: assist.seen }) : t('transcription.assist.reason.prior');
+        case 'gameEnd':
+            return t('transcription.assist.reason.gameEnd');
+    }
+    return assist.reason ?? '';
 }
 
 /**
  * La douteuse qui suit (`direction` 1) ou précède (-1) l'indice `from`, en bouclant ; `from` lui-même
- * n'est jamais rendu tant qu'une autre existe. `null` sans douteuse.
+ * n'est jamais rendu tant qu'une autre existe. `null` sans douteuse. `reason` n'en garde qu'une sorte.
  *
  * @param {any} annotated
  * @param {number} from
  * @param {1 | -1} direction
+ * @param {string | null} [reason]
  * @returns {number | null}
  */
-export function doubtfulFrom(annotated, from, direction) {
-    const doubtful = proposalsOf(annotated)
-        .filter((p) => isDoubtful(p.state))
-        .map((p) => p.index);
+export function doubtfulFrom(annotated, from, direction, reason = null) {
+    const doubtful = doubtfulOf(annotated, reason).map((p) => p.index);
     if (!doubtful.length) return null;
     if (direction === 1) return doubtful.find((i) => i > from) ?? doubtful[0];
     return [...doubtful].reverse().find((i) => i < from) ?? doubtful[doubtful.length - 1];

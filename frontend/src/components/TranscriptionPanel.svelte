@@ -90,9 +90,12 @@
         noticeTranscription,
         clearTranscriptionNotice,
         transcriptionAssistStore,
-        setAssistOn
+        setAssistOn,
+        transcriptionPriorStore,
+        transcriptionDecodingStore
     } from '../stores/transcriptionStore.js';
-    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture } from '../services/transcriptionAssist.js';
+    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture, REASON_PRIOR } from '../services/transcriptionAssist.js';
+    import { decodeDraft } from '../services/assistDecoding.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -220,8 +223,11 @@
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
-    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0 });
+    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0, prior: 0 });
     let assistShown = $derived(assistCount.proposals > 0);
+    // The draft whose walk between the doubtful keeps to the plays the engine's prior changed.
+    let priorWalk = $state(/** @type {number | null} */ (null));
+    let walkedReason = $derived(assistCount.prior > 0 && priorWalk !== null && priorWalk === draftId ? REASON_PRIOR : null);
     let cursorProposal = $derived(assistShown ? proposalAt(annotated, annotated?.cursor ?? -1) : null);
 
     // L'indicateur de la barre (ADR-0092) : le mode, ce qu'Entrée valide, ce que font les
@@ -860,6 +866,21 @@
                     ranked.findIndex((r) => r.move.move === annotated?.entry?.notation)
                 )
             );
+        });
+    });
+
+    // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
+    // on or off does it over from there, the decoding under way stopped.
+    $effect(() => {
+        if (!VISION_AVAILABLE) return;
+        const request = $transcriptionDecodingStore;
+        const noPrior = !$transcriptionPriorStore;
+        if (!$transcriptionAssistStore || !request || request.id !== draftId || request.decoded === noPrior) return;
+        return decodeDraft(request, {
+            noPrior,
+            actions: () => get(transcriptionStore)?.annotated?.document?.actions ?? [],
+            record: sendGesture,
+            onerror: () => noticeTranscription('transcription.assist.decodingFailed')
         });
     });
 
@@ -1740,14 +1761,15 @@
     }
 
     /**
-     * The doubtful Proposition after (1) or before (-1) the Cursor, walked to like any cell.
+     * The doubtful Proposition after (1) or before (-1) the Cursor, walked to like any cell, of those
+     * the walk keeps to.
      *
      * @param {1 | -1} direction
      */
     function goDoubtful(direction) {
         const ann = get(transcriptionStore)?.annotated;
         if (!ann) return;
-        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction);
+        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction, walkedReason);
         if (target === null) {
             noticeTranscription('transcription.assist.noDoubtful');
             return;
@@ -1759,6 +1781,12 @@
         const commands = cursorCommands(ann, target);
         if (commands.length) applyResult({ state: initialKeyState(), commands });
         panelEl?.focus({ preventScroll: true });
+    }
+
+    /** A count clicked: the walk keeps to what it counts. @param {boolean} prior */
+    function walkDoubtful(prior) {
+        priorWalk = prior ? draftId : null;
+        goDoubtful(1);
     }
 
     // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
@@ -2561,32 +2589,49 @@
                     {#if assistShown}
                         <div class="assist-strip" role="group" aria-label={$t('transcription.assist.strip')} data-testid="assist-strip">
                             <span data-testid="assist-proposals">{$t('transcription.assist.proposals', { n: assistCount.proposals })}</span>
-                            <button type="button" class="new-btn" onclick={() => goDoubtful(1)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
+                            <button type="button" class="new-btn" onclick={() => walkDoubtful(false)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
                                 {$t('transcription.assist.doubtful', { n: assistCount.doubtful })}
                             </button>
+                            {#if assistCount.prior > 0}
+                                <button
+                                    type="button"
+                                    class="new-btn"
+                                    class:active={walkedReason === REASON_PRIOR}
+                                    aria-pressed={walkedReason === REASON_PRIOR}
+                                    onclick={() => walkDoubtful(true)}
+                                    title={$t('transcription.assist.priorTooltip')}
+                                    data-testid="assist-prior"
+                                >
+                                    {$t('transcription.assist.prior', { n: assistCount.prior })}
+                                </button>
+                            {/if}
                             <button
                                 type="button"
                                 class="new-btn"
                                 onclick={() => goDoubtful(-1)}
                                 title={$t('transcription.assist.prev')}
                                 aria-label={$t('transcription.assist.prev')}
-                                data-testid="assist-prev">◀</button
+                                data-testid="assist-prev"
                             >
+                                ◀
+                            </button>
                             <button
                                 type="button"
                                 class="new-btn"
                                 onclick={() => goDoubtful(1)}
                                 title={$t('transcription.assist.next')}
                                 aria-label={$t('transcription.assist.next')}
-                                data-testid="assist-next">▶</button
+                                data-testid="assist-next"
                             >
+                                ▶
+                            </button>
                             {#if cursorProposal}
                                 <button type="button" class="new-btn" onclick={acceptHere} data-testid="assist-accept-one">{$t('transcription.assist.acceptOne')}</button>
                                 <button type="button" class="new-btn" onclick={withdrawHere} data-testid="assist-withdraw-one">{$t('transcription.assist.withdrawOne')}</button>
                             {/if}
-                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto"
-                                >{$t('transcription.assist.acceptUpTo')}</button
-                            >
+                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto">
+                                {$t('transcription.assist.acceptUpTo')}
+                            </button>
                             <button type="button" class="new-btn" onclick={withdrawAll} data-testid="assist-withdraw-all">{$t('transcription.assist.withdrawAll')}</button>
                         </div>
                     {/if}

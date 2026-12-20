@@ -33,7 +33,19 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     PendingTranscriptionAnalysis: vi.fn().mockResolvedValue([]),
     TranscriptionMAT: vi.fn().mockResolvedValue('')
 }));
+/** @type {Map<string, Set<Function>>} */
+const listeners = vi.hoisted(() => new Map());
+vi.mock('../../wailsjs/runtime/runtime.js', async (original) => ({
+    .../** @type {any} */ (await original()),
+    EventsOn: (/** @type {string} */ name, /** @type {Function} */ cb) => {
+        if (!listeners.has(name)) listeners.set(name, new Set());
+        listeners.get(name)?.add(cb);
+        return () => listeners.get(name)?.delete(cb);
+    }
+}));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
+    StartTranscriptionAssist: vi.fn().mockResolvedValue(undefined),
+    CancelTranscriptionAssist: vi.fn().mockResolvedValue(undefined),
     LegalMoves: vi.fn().mockResolvedValue([]),
     PickTranscriptionVideo: vi.fn().mockResolvedValue(''),
     OpenExportMatDialog: vi.fn(),
@@ -45,9 +57,19 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
 }));
 
 import { ApplyTranscriptionGesture, FinishTranscription } from '../../wailsjs/go/database/Database.js';
+import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
 import { confirmAction } from '../services/confirmService.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, clearTranscription, transcriptionAssistStore, setAssistOn, transcriptionHistoryActionStore } from '../stores/transcriptionStore.js';
+import {
+    transcriptionStore,
+    clearTranscription,
+    transcriptionAssistStore,
+    setAssistOn,
+    transcriptionPriorStore,
+    setPriorOn,
+    transcriptionDecodingStore,
+    transcriptionHistoryActionStore
+} from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { registerKeys } from '../services/keyDispatch.js';
@@ -133,6 +155,8 @@ beforeEach(() => {
     visionSwitch.on = true;
     localStorage.clear();
     setAssistOn(false);
+    setPriorOn(true);
+    listeners.clear();
     unregisterGlobal = registerKeys('global', globalKeys);
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -293,6 +317,128 @@ describe('the doubt is visible', () => {
     });
 });
 
+describe('the plays the engine’s prior changed', () => {
+    const prior = { state: 'check', reason: 'prior', seen: '13/10 6/5' };
+    // 1 and 4 changed by the prior, 2 and 5 doubtful for another reason.
+    const CHANGED = [action(0), action(1, prior), action(2, { state: 'check', reason: 'Deux lectures proches' }), action(3), action(4, prior), action(5, { state: 'uncertain', reason: 'gameEnd' })];
+
+    test('each says both plays in the tooltip, a key of the engine is worded', async () => {
+        await openedPanel(CHANGED);
+        expect(cells()[1].getAttribute('data-assist')).toBe('check');
+        expect(cells()[1].getAttribute('title')).toMatch(/\?\?\?.*13\/10 6\/5/);
+        expect(cells()[5].getAttribute('title')).not.toMatch(/gameEnd/);
+        expect(cells()[2].getAttribute('title')).toMatch(/Deux lectures proches/);
+    });
+
+    test('their count, clicked, keeps the walk to them; the doubtful count gives it back all', async () => {
+        await openedPanel(CHANGED, 0);
+        expect(byId('assist-doubtful').textContent).toMatch(/4/);
+        expect(byId('assist-prior').textContent).toMatch(/2/);
+        expect(byId('assist-prior').getAttribute('aria-pressed')).toBe('false');
+        const at = async (/** @type {() => Promise<any>} */ go) => {
+            await go();
+            await settle();
+            return gestures().at(-1).At;
+        };
+        expect(await at(() => fireEvent.click(byId('assist-prior')))).toBe(1);
+        expect(byId('assist-prior').getAttribute('aria-pressed')).toBe('true');
+        expect(await at(() => press('u'))).toBe(4);
+        expect(await at(() => press('u'))).toBe(1);
+        expect(await at(() => press('U', { shiftKey: true }))).toBe(4);
+        expect(await at(() => fireEvent.click(byId('assist-next')))).toBe(1);
+        expect(await at(() => fireEvent.click(byId('assist-doubtful')))).toBe(2);
+        expect(byId('assist-prior').getAttribute('aria-pressed')).toBe('false');
+        expect(await at(() => press('u'))).toBe(4);
+        expect(await at(() => press('u'))).toBe(5);
+    });
+
+    test('the last one settled, the walk is that of all the doubtful again', async () => {
+        await openedPanel(CHANGED, 0);
+        await fireEvent.click(byId('assist-prior'));
+        await settle();
+        const left = CHANGED.map((a) => (a.assist?.reason === 'prior' ? { ...a, assist: undefined } : a));
+        engine(left, 1);
+        transcriptionStore.set({ id: 1, annotated: annotated(left, 1) });
+        await settle();
+        expect(byId('assist-prior')).toBeNull();
+        await press('u');
+        expect(gestures().at(-1).At).toBe(2);
+    });
+
+    test('no such play, no count of them', async () => {
+        await openedPanel(MIXED);
+        expect(byId('assist-prior')).toBeNull();
+    });
+});
+
+describe('the setting of the engine’s prior', () => {
+    const start = vi.mocked(StartTranscriptionAssist);
+    const asked = () => start.mock.calls.map(([, body]) => JSON.parse(body)).map((r) => [r.at, r.noPrior]);
+    const emit = (/** @type {any} */ batch) => listeners.get('transcription-assist:batch')?.forEach((cb) => cb({ tag: start.mock.calls.at(-1)?.[2], ...batch }));
+    const typed = [action(0), action(1)];
+
+    test('is on by default and kept on this machine', () => {
+        expect(get(transcriptionPriorStore)).toBe(true);
+        setPriorOn(false);
+        expect(localStorage.getItem('blunderdb.transcription.enginePrior')).toBe('off');
+    });
+
+    test('changed, it stops the decoding under way and does it over from the anchor', async () => {
+        setAssistOn(true);
+        transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
+        await openedPanel(typed, 2);
+        expect(asked()).toEqual([[2, false]]);
+        expect(CancelTranscriptionAssist).not.toHaveBeenCalled();
+        setPriorOn(false);
+        await settle();
+        expect(CancelTranscriptionAssist).toHaveBeenCalledTimes(1);
+        expect(asked()).toEqual([
+            [2, false],
+            [2, true]
+        ]);
+        emit({ at: 2, actions: [], done: true });
+        await settle();
+        expect(gestures()).toEqual([{ Kind: 'assist_propose', At: 2, Actions: [] }]);
+        // Decoded whole: what is proposed stands until the setting changes again.
+        setAssistOn(false);
+        setAssistOn(true);
+        await settle();
+        expect(start).toHaveBeenCalledTimes(2);
+        setPriorOn(true);
+        await settle();
+        expect(asked().at(-1)).toEqual([2, false]);
+    });
+
+    test('decodes nothing with the assistant off, for another draft, or the vision cut', async () => {
+        transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
+        await openedPanel(typed, 2);
+        setPriorOn(false);
+        await settle();
+        setAssistOn(true);
+        transcriptionDecodingStore.set({ id: 9, trace: {}, at: 2 });
+        await settle();
+        start.mockClear();
+        setPriorOn(true);
+        await settle();
+        expect(start).not.toHaveBeenCalled();
+        cleanup();
+        visionSwitch.on = false;
+        transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
+        await openedPanel(typed, 2);
+        expect(start).not.toHaveBeenCalled();
+    });
+
+    test('closing the draft stops the decoding', async () => {
+        setAssistOn(true);
+        transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
+        await openedPanel(typed, 2);
+        clearTranscription();
+        await settle();
+        expect(CancelTranscriptionAssist).toHaveBeenCalledTimes(1);
+        expect(get(transcriptionDecodingStore)).toBeNull();
+    });
+});
+
 describe('accepting and withdrawing', () => {
     test('accept up to here: one bulk gesture, the Cursor’s cell included', async () => {
         await openedPanel(MIXED, 2);
@@ -364,7 +510,7 @@ describe('Terminer', () => {
 describe('the pure helpers', () => {
     test('counts and the walk between doubtful Propositions', () => {
         const ann = annotated(MIXED);
-        expect(assistCounts(ann)).toEqual({ proposals: 4, doubtful: 3 });
+        expect(assistCounts(ann)).toEqual({ proposals: 4, doubtful: 3, prior: 0 });
         expect(doubtfulFrom(ann, 0, 1)).toBe(2);
         expect(doubtfulFrom(ann, 5, 1)).toBe(2);
         expect(doubtfulFrom(ann, 2, -1)).toBe(5);

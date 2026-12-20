@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "盤面編集時の対話的な快適さのための設定で、データベースには書き込まれません。",
         "gammonnetAnalysisPly": "解析深度",
         "gammonnetTranscriptionPly": "転記時の深度",
+        "enginePrior": "エンジンの事前評価",
+        "enginePriorTitle": "転記アシスタント",
         "gammonnetAnalysisPlyNote": "インポート後のバッチ解析がポジションの解析として書き込む深度です。",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "枝刈り（k）",
@@ -1544,6 +1546,14 @@
             "proposals": "提案 {n} 件",
             "doubtful": "疑わしい {n} 件",
             "doubtfulTooltip": "次の疑わしい提案へ",
+            "prior": "事前評価 {n} 件",
+            "priorTooltip": "エンジンの事前評価で変わった次の手へ",
+            "reason": {
+                "prior": "事前評価",
+                "priorPlays": "事前評価: 選択 {chosen}、映像 {seen}",
+                "gameEnd": "推定されたゲーム終了"
+            },
+            "decodingFailed": "解読が中断されました。",
             "prev": "前の疑わしい提案 (Shift+U)",
             "next": "次の疑わしい提案 (U)",
             "acceptOne": "承認",

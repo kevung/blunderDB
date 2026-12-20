@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Confort interactif pendant l'édition du plateau. N'est jamais écrite en base.",
         "gammonnetAnalysisPly": "Profondeur d'analyse",
         "gammonnetTranscriptionPly": "Profondeur en transcription",
+        "enginePrior": "A priori du moteur",
+        "enginePriorTitle": "Assistant de transcription",
         "gammonnetAnalysisPlyNote": "Ce que le lot d'analyse après import écrit dans l'Analyse d'une position.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Élagage (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "{n} proposition(s)",
             "doubtful": "{n} douteuse(s)",
             "doubtfulTooltip": "Aller à la douteuse suivante",
+            "prior": "{n} a priori",
+            "priorTooltip": "Aller au coup suivant changé par l'a priori du moteur",
+            "reason": {
+                "prior": "a priori",
+                "priorPlays": "a priori : choisi {chosen}, vu {seen}",
+                "gameEnd": "fin de partie supposée"
+            },
+            "decodingFailed": "Décodage interrompu.",
             "prev": "Douteuse précédente (Maj+U)",
             "next": "Douteuse suivante (U)",
             "acceptOne": "Accepter",

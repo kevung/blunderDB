@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Comodità interattiva durante la modifica della plancia. Non viene mai scritta nel database.",
         "gammonnetAnalysisPly": "Profondità di analisi",
         "gammonnetTranscriptionPly": "Profondità in trascrizione",
+        "enginePrior": "A priori del motore",
+        "enginePriorTitle": "Assistente di trascrizione",
         "gammonnetAnalysisPlyNote": "Ciò che il lotto di analisi post-importazione scrive nell'Analisi di una posizione.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Potatura (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "{n} proposta/e",
             "doubtful": "{n} dubbia/e",
             "doubtfulTooltip": "Vai alla prossima dubbia",
+            "prior": "{n} a priori",
+            "priorTooltip": "Vai alla prossima mossa cambiata dall'a priori del motore",
+            "reason": {
+                "prior": "a priori",
+                "priorPlays": "a priori: scelta {chosen}, vista {seen}",
+                "gameEnd": "fine partita presunta"
+            },
+            "decodingFailed": "Decodifica interrotta.",
             "prev": "Dubbia precedente (Maiusc+U)",
             "next": "Dubbia successiva (U)",
             "acceptOne": "Accetta",

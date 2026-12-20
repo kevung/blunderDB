@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Комфорт при интерактивном редактировании доски. Никогда не записывается в базу данных.",
         "gammonnetAnalysisPly": "Глубина анализа",
         "gammonnetTranscriptionPly": "Глубина при транскрипции",
+        "enginePrior": "Априори движка",
+        "enginePriorTitle": "Помощник транскрипции",
         "gammonnetAnalysisPlyNote": "То, что пакетный анализ после импорта записывает в анализ позиции.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Отсечение (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "предложений: {n}",
             "doubtful": "сомнительных: {n}",
             "doubtfulTooltip": "К следующему сомнительному",
+            "prior": "априори: {n}",
+            "priorTooltip": "К следующему ходу, изменённому априори движка",
+            "reason": {
+                "prior": "априори",
+                "priorPlays": "априори: выбран {chosen}, виден {seen}",
+                "gameEnd": "предполагаемый конец партии"
+            },
+            "decodingFailed": "Расшифровка прервана.",
             "prev": "Предыдущее сомнительное (Shift+U)",
             "next": "Следующее сомнительное (U)",
             "acceptOne": "Принять",
