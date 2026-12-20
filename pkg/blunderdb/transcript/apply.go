@@ -526,6 +526,12 @@ func setScore(doc, out Document, g Gesture) (Document, error) {
 		out.Actions[at].Score = &sc
 	}
 	out.HoldCursor = true
+	// The points of a step are absolute: the same play by the other camp is its mirror.
+	// The board given by hand was the first camp's, the steps alone say the new one.
+	for i := range a.Steps {
+		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
+	}
+	a.BoardAfter, a.BoardBefore = nil, nil
 	return out, nil
 }
 
