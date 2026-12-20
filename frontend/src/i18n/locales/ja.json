@@ -1554,6 +1554,24 @@
             "noDoubtful": "疑わしい提案はありません。",
             "inject": "テスト用の手を提案",
             "modeProposal": "提案: {state}",
+            "move": {
+                "needVideo": "ローカル動画が必要",
+                "calibrate": "調整(9クリック)",
+                "calibrateTooltip": "2つのテーブルの8つの角、次にプレイヤー1の駒をクリック",
+                "reading": "読み取り中…",
+                "toCheck": "要確認",
+                "pickTooltip": "この手を選ぶ",
+                "problem": {
+                    "color": "調整:プレイヤー1の駒が見つかりません",
+                    "orientation": "調整:盤面を認識できません",
+                    "unreadable": "画像を読み取れません"
+                },
+                "why": {
+                    "close": "2つの読みが近い",
+                    "unsettled": "その後に盤面が変化",
+                    "noPlay": "合法手を認識できません"
+                }
+            },
             "finishWarning": "アシスタントの提案 {n} 件が未確認です (うち疑わしい {d} 件)。マッチにはそのまま残ります。それでも完了しますか？",
             "state": {
                 "sure": "確実",

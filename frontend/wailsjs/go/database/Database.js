@@ -1402,6 +1402,10 @@ export function ReadCaptureFile(arg1) {
   return window['go']['database']['Database']['ReadCaptureFile'](arg1);
 }
 
+export function ReadTranscribedPlay(arg1) {
+  return window['go']['database']['Database']['ReadTranscribedPlay'](arg1);
+}
+
 export function RebuildMatchStats() {
   return window['go']['database']['Database']['RebuildMatchStats']();
 }

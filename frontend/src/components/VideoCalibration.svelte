@@ -107,7 +107,7 @@
         saveCalibrations(calibrationKey, set);
     }
 
-    function startCapture() {
+    export function startCapture() {
         measure();
         // Every corner and the checker are clicked on one frame, the one whose instant is kept.
         video?.pause();

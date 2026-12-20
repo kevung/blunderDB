@@ -83,3 +83,24 @@ remplace par la saisie de l'utilisateur, qui n'est jamais touchée par ces geste
 propositions non relues, dont les douteuses, sans rien interdire : elles passent dans le
 Match telles quelles.
 ```
+
+À la suite, pour la lecture du coup :
+
+```rst
+**Le coup lu sur la vidéo.** Sur une vidéo locale calibrée, l'assistant lit le coup de
+chaque jet saisi pendant la lecture. La calibration demande neuf clics : les huit coins des deux
+tables, puis un pion du joueur 1 ; une calibration plus ancienne se refait par *Calibrer (9 clics)*, à côté
+du bouton *Assistant*. La lecture porte sur l'image après le jet, le choix sur les seuls
+coups légaux de ce jet ; l'équité n'y entre pas.
+
+À côté du bouton s'affiche le coup lu. Précédé d'un cercle, il est sûr : il est présélectionné
+et le jet suivant (ou un geste de videau) l'enregistre comme proposition. Précédé d'un
+losange, il est à vérifier : le cliquer le choisit, sinon le jet suivant enregistre la
+première ligne de la liste, comme sans l'assistant. *Entrée* et tout choix d'une ligne
+sont une saisie de l'utilisateur : ils arrêtent la lecture de ce jet et l'emportent
+toujours. Le dernier coup d'une partie se valide par *Entrée*.
+
+L'assistant ne propose rien quand le plateau connu ne correspond pas à l'image (calibration à
+refaire, caméra déplacée), quand le pion cliqué n'en est pas un, ou quand la vidéo ne
+fournit pas d'image.
+```

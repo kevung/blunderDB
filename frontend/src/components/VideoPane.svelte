@@ -38,6 +38,8 @@
     let detail = $state('');
     /** @type {HTMLVideoElement | null} */
     let video = $state(null);
+    /** @type {any} */
+    let calibrator = $state(null);
     /** @type {HTMLIFrameElement | null} */
     let frame = $state(null);
     let ytOrigin = '';
@@ -565,6 +567,10 @@
         return kind === 'file' ? video : null;
     }
 
+    export function startCalibration() {
+        calibrator?.startCapture?.();
+    }
+
     /** @returns {number | null} the length of the file in ms, null when unknown */
     export function durationMs() {
         return kind === 'file' && video && Number.isFinite(video.duration) ? Math.round(video.duration * 1000) : null;
@@ -692,7 +698,7 @@
         ></iframe>
     {/if}
     {#if VISION_AVAILABLE && calibrationKey != null && kind === 'file' && src && status === 'ready'}
-        <VideoCalibration {calibrationKey} {video} {rotation} {viewLost} {oncalibration} />
+        <VideoCalibration bind:this={calibrator} {calibrationKey} {video} {rotation} {viewLost} {oncalibration} />
     {/if}
     {#if status === 'ready' && rateFlash}
         {#key rate}

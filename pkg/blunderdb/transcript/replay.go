@@ -212,6 +212,10 @@ type EntryInfo struct {
 	// It lets the Transcript DRAW the Action being typed where it will land;
 	// nothing is written before validation.
 	Notation string `json:"notation,omitempty"`
+
+	// Assist is the Proposition the next roll or cube action would write, nil
+	// when the play is the engine's first line or the user's pick.
+	Assist *Assist `json:"assist,omitempty"`
 }
 
 // Annotated is a document and everything a Replay derives from it.
@@ -324,6 +328,10 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 			Review:    e.Review,
 			Kind:      KindChecker,
 			GameStart: slotOpensGame(out, e.At, e.Mode == EntryReplace),
+		}
+		if e.Assist != nil {
+			as := *e.Assist
+			out.Entry.Assist = &as
 		}
 		// states[i] is the state before the entry's slot: no replay needed.
 		if at := clampSlot(e.At, len(doc.Actions)); len(e.Steps) > 0 {

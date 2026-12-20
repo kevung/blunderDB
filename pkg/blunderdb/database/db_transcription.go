@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
@@ -158,6 +159,13 @@ func (d *Database) TranscriptionCandidates(id int64, ply int) (*transcription.Ca
 		return err
 	})
 	return out, err
+}
+
+// ReadTranscribedPlay says which play of a typed roll the video shows, from what
+// the webview read on its pictures (ADR-0126). It touches neither the library
+// nor the draft: the panel selects the play, by an ordinary gesture.
+func (d *Database) ReadTranscribedPlay(r assist.PlayRequest) (assist.PlayAnswer, error) {
+	return assist.ReadPlay(r)
 }
 
 // rankTranscribedPlays is the desktop's Ranker: the library's own match

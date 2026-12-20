@@ -61,6 +61,8 @@ const (
 	opAssistPropose
 	opAssistWithdraw
 	opAssistAccept
+	opAssistPick
+	opConfirm
 	opCount
 )
 
@@ -116,7 +118,7 @@ func (m *gestureModel) apply(g Gesture) error {
 	}
 	m.trace = append(m.trace, fmt.Sprintf("%s die=%d cand=%d side=%d/%v lvl=%d len=%d/%v at=%d score=%v steps=%v board=%v",
 		g.Kind, g.Die, g.Candidate, g.Side, g.HasSide, g.Level, g.MatchLength, g.HasLength, g.At, g.Score, g.Steps, g.BoardAfter != nil)+
-		fmt.Sprintf(" tick=%d/%v roll=%d/%v video=%q", g.TickMS, g.HasTick, g.RollTickMS, g.HasRollTick, g.VideoSource))
+		fmt.Sprintf(" tick=%d/%v roll=%d/%v video=%q assist=%+v confirmed=%v", g.TickMS, g.HasTick, g.RollTickMS, g.HasRollTick, g.VideoSource, g.Assist, g.Confirmed))
 	before := m.ed.Doc.clone()
 	err := m.ed.Apply(g)
 	if err != nil {
@@ -126,6 +128,15 @@ func (m *gestureModel) apply(g Gesture) error {
 		m.settle()
 		return err
 	}
+	m.checkPick(g, before)
+	if g.Kind == GestureSelectCandidate && g.Assist != nil {
+		// The assistant's pick is no step: the model's stack keeps still too.
+		if len(m.ed.past) != len(m.past) {
+			m.fail("the assistant's pick moved the undo stack")
+		}
+		m.settle()
+		return nil
+	}
 	if top := m.ed.past[len(m.ed.past)-1]; !sameDoc(top, before) {
 		m.fail("%s moved the document it was given", g.Kind)
 	}
@@ -133,6 +144,22 @@ func (m *gestureModel) apply(g Gesture) error {
 	m.future = nil
 	m.settle()
 	return nil
+}
+
+// checkPick holds that a new play the assistant picked is written as a
+// Proposition by whatever ends the turn, and as the user's once confirmed.
+func (m *gestureModel) checkPick(g Gesture, before Document) {
+	m.t.Helper()
+	e := before.Entry
+	if e == nil || e.Mode != EntryNew || e.At >= len(m.ed.Doc.Actions) || len(m.ed.Doc.Actions) <= len(before.Actions) {
+		return
+	}
+	switch g.Kind {
+	case GestureValidate, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit:
+		if want, got := e.Assist != nil && !g.Confirmed, m.ed.Doc.Actions[e.At].Assist != nil; want != got {
+			m.fail("%s (confirmed %v) on a pick of the assistant (%v) wrote a Proposition: %v", g.Kind, g.Confirmed, e.Assist != nil, got)
+		}
+	}
 }
 
 func (m *gestureModel) undo() {
@@ -493,6 +520,12 @@ func runGestureScenario(t *testing.T, data []byte) {
 			_ = m.apply(Gesture{Kind: GestureSetVideo, VideoSource: fmt.Sprintf("v%d.mp4", src.byteOr(0)%3)})
 		case opAssistPropose, opAssistWithdraw, opAssistAccept:
 			m.assist(int(b)%opCount, src)
+		case opAssistPick:
+			states := []AssistState{AssistSure, AssistCheck, AssistUncertain, "", "other"}
+			_ = m.apply(Gesture{Kind: GestureSelectCandidate, Candidate: int(src.byteOr(0)) % 12,
+				Assist: &Assist{State: states[int(src.byteOr(0))%len(states)]}})
+		case opConfirm:
+			_ = m.apply(Gesture{Kind: GestureValidate, Confirmed: true})
 		case opHeader:
 			_ = m.apply(Gesture{Kind: GestureSetHeader, Header: Header{
 				Player1: fmt.Sprintf("P%d", src.byteOr(0)), Player2: fmt.Sprintf("Q%d", src.byteOr(0)),
@@ -613,6 +646,8 @@ func seedScenarios() [][]byte {
 			opClock, 0, turn, 5, 5, 1, opInsertBefore, 0, turn, 3, 4, 0, opDelete, opUndo, 2},
 		{7, opClock, 2, opOpening, 6, 3, turn, 1, 2, 0, turn, 5, 5, 1, opAssistPropose, 1, 3, 0, 0, 2, 1, 1, 0,
 			opBack, opValidate, opAssistAccept, 3, opAssistPropose, 2, 2, 1, 1, 0, 0, opAssistWithdraw, 0, 4, opUndo, 2, opRedo, 1},
+		{7, opDie, 3, opDie, 1, opSelect, 2, opAssistPick, 1, 0, opValidate, opDie, 4, opUndo, 1, opDouble, 0, opTake, 0,
+			opDie, 4, opDie, 2, opSelect, 2, opAssistPick, 0, 0, opConfirm, opDie, 6, opDie, 5, opSelect, 2, opAssistPick, 1, 0, opAssistPick, 0, 3, opDouble, 0},
 	}
 }
 

@@ -1554,6 +1554,24 @@
             "noDoubtful": "Ninguna propuesta dudosa.",
             "inject": "Proponer jugadas de prueba",
             "modeProposal": "propuesta {state}",
+            "move": {
+                "needVideo": "Se necesita un vídeo local",
+                "calibrate": "Calibrar (9 clics)",
+                "calibrateTooltip": "Marcar las ocho esquinas de los dos tableros y luego una ficha del jugador 1",
+                "reading": "Leyendo…",
+                "toCheck": "por revisar",
+                "pickTooltip": "Elegir esta jugada",
+                "problem": {
+                    "color": "Calibración: ficha del jugador 1 no encontrada",
+                    "orientation": "Calibración: tablero no reconocido",
+                    "unreadable": "Imagen ilegible"
+                },
+                "why": {
+                    "close": "Dos lecturas cercanas",
+                    "unsettled": "El tablero cambió después",
+                    "noPlay": "Ninguna jugada legal reconocida"
+                }
+            },
             "finishWarning": "{n} propuesta(s) del asistente no se han revisado, {d} dudosa(s). Se conservan tal cual en el Match. ¿Terminar de todos modos?",
             "state": {
                 "sure": "segura",

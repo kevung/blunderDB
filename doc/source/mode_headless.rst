@@ -539,6 +539,15 @@ révision et la même pile d'annulation que les autres :
 * ``assist_accept`` (``To``) accepte en bloc les propositions situées avant le
   rang ``To`` : l'action garde ``accepted: "bulk"``.
 
+Un assistant peut aussi choisir le coup du jet en cours de saisie :
+``select_candidate`` portant ``Assist`` (``state``, ``reason``). La saisie garde
+cette provenance (``entry.assist`` dans l'état rendu) et tout geste qui finit le
+tour, ``validate`` ou un geste de videau, écrit le coup comme proposition.
+``validate`` avec ``Confirmed`` à vrai, ou un ``select_candidate`` sans
+``Assist``, en fait une saisie de l'utilisateur ; un ``state`` vide rend la
+ligne au moteur. Ce choix n'ajoute rien à la pile d'annulation et reste sans
+effet sur une correction en place.
+
 ``validate`` sur une proposition laissée telle quelle l'accepte seule
 (``accepted: "one"``) ; la corriger en place en fait une saisie de
 l'utilisateur. ``undo`` défait un lot de propositions comme tout geste.

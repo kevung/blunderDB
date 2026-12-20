@@ -183,6 +183,8 @@ export async function installTranscriptionEngine(page, opts = {}) {
             let waiting = expects;
             // Une insertion ouverte : la saisie ajoute devant l'Action du Cursor.
             let inserting = false;
+            // Le coup que l'assistant a choisi pour l'Action ajoutée, gardé par la saisie.
+            let picked = null;
             const state = () => {
                 const annotated = JSON.parse(JSON.stringify(doc));
                 annotated.cursor = at;
@@ -194,7 +196,7 @@ export async function installTranscriptionEngine(page, opts = {}) {
                 annotated.entry =
                     info && !inserting
                         ? { at, side: info.side, replacing: true, review: false, selected: true, dice: [3, 1], notation: info.notation }
-                        : { at, side: annotated.next.side, replacing: false, review: false, selected: false, dice: [0, 0] };
+                        : { at, side: annotated.next.side, replacing: false, review: false, selected: !!picked, dice: [0, 0], ...picked };
                 return { id: row.id, annotated, can_undo: true, can_redo: true };
             };
 
@@ -211,6 +213,7 @@ export async function installTranscriptionEngine(page, opts = {}) {
                 if (kind === 'cursor_forward') at = Math.min(doc.actions.length, at + 1);
                 if (kind === 'cursor_to') at = Math.max(0, Math.min(doc.actions.length, gesture.At));
                 if (kind === 'insert_before') inserting = true;
+                picked = kind === 'select_candidate' && gesture.Assist?.state ? { notation: plays[gesture.Candidate].notation, assist: gesture.Assist } : null;
                 // Une validation place le Cursor sur la décision qui suit (transcript.record).
                 if (kind === 'validate' && (inserting || at < doc.actions.length)) {
                     inserting = false;
