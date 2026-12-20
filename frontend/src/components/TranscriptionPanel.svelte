@@ -2377,7 +2377,7 @@
     // `ranked` reste complet ; `visible` est ce que tout rang désigne (`j`/`k`, clic, flèches).
     let visible = $derived(reachable(/** @type {BoardPlayState | null} */ ($quizPlayStore)));
 
-    /** @param {BoardPlayState | null} play */
+    /** @param {BoardPlayState | null} play @returns {Candidate[]} */
     function reachable(play) {
         if (!play?.rolled) return ranked;
         if (play.free) return [];

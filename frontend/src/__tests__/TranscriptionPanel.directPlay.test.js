@@ -271,7 +271,7 @@ describe('le jet saisi, le plateau joue ses coups', () => {
             drag(13, 9);
             await tick();
             expect(rows().map((/** @type {any} */ r) => /24\/22 13\/9|13\/7/.test(r))).toEqual([true, true]);
-            await vi.waitFor(() => expect(selects().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 }));
+            await vi.waitFor(() => expect(selects().at(-1)).toEqual({ Kind: 'select_candidate', Candidate: 1, Steps: [step(13, 11), step(11, 7)] }));
             await press('Digit3');
             await vi.waitFor(() => expect(gestures().some((/** @type {any} */ g) => g.Kind === 'validate')).toBe(true));
             const sent = gestures();
@@ -279,7 +279,7 @@ describe('le jet saisi, le plateau joue ses coups', () => {
                 0,
                 sent.findIndex((/** @type {any} */ g) => g.Kind === 'validate')
             );
-            expect(before.filter((/** @type {any} */ g) => g.Kind === 'select_candidate').at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 });
+            expect(before.filter((/** @type {any} */ g) => g.Kind === 'select_candidate').at(-1)).toEqual({ Kind: 'select_candidate', Candidate: 1, Steps: [step(13, 11), step(11, 7)] });
         });
     });
 

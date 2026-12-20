@@ -28,7 +28,7 @@ vi.mock('../services/moveAssistant.js', () => ({
 import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import { transcriptionStore, transcriptionKeyStore, transcriptionHistoryActionStore, setTranscription, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
-import { freeStep, newBoardPlay } from '../services/transcriptionPlay.js';
+import { applyStep, newPlay } from '../services/quizPlay.js';
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -314,18 +314,9 @@ describe('the play read on the video', () => {
     test('the play clicked is found in the list the steps on the board left', async () => {
         setAssistOn(false);
         await rolled();
-        // Un plateau où 24/23 ne laisse qu'un des trois coups de la liste.
-        const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
-        for (const [at, checkers] of [
-            [24, 1],
-            [13, 2],
-            [8, 1],
-            [6, 2]
-        ])
-            points[at] = { checkers, color: 0 };
-        const position = { board: { points, bearoff: [0, 0] }, player_on_roll: 0, dice: [2, 1] };
-        quizPlayStore.set(/** @type {any} */ (freeStep(newBoardPlay(position, [], { rolled: [2, 1] }), 24, 23)));
-        quizPlayStore.update((play) => /** @type {any} */ ({ ...play, free: false }));
+        const points = Array.from({ length: 26 }, (_, p) => ({ checkers: [24, 13, 8, 6].includes(p) ? 2 : 0, color: [24, 13, 8, 6].includes(p) ? 0 : -1 }));
+        const opened = newPlay({ player_on_roll: 0, dice: [3, 1], board: { points, bearoff: [7, 15] } }, []);
+        quizPlayStore.set(/** @type {any} */ ({ ...opened, rolled: [3, 1], board: applyStep(opened.board, step(13, 10), 0), steps: [step(13, 10)], alivePlays: [], free: false }));
         await settle();
         setAssistOn(true);
         await settle();
@@ -334,11 +325,11 @@ describe('the play read on the video', () => {
         await fireEvent.click(/** @type {Element} */ (status()));
         await settle();
         expect(since(n)).toEqual([]);
-        await tell({ index: 0, state: 'check', reason: 'close' });
+        await tell({ index: 2, state: 'check', reason: 'close' });
         n = gestures().length;
         await fireEvent.click(/** @type {Element} */ (status()));
         await settle();
-        expect(since(n)).toEqual(['select_candidate 0']);
+        expect(since(n)).toEqual(['select_candidate 2']);
     });
 
     test('a key that waited is timed when it was typed', async () => {
