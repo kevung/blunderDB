@@ -44,8 +44,9 @@ import { blankPosition, emptyDraft } from './helpers/transcriptionPanel.js';
 const PLAYS = [{ notation: '24/23 13/9' }, { notation: '13/8' }, { notation: '24/20 6/5' }];
 const RANKED = [1, 0, 2].map((index, rank) => ({ index, move: PLAYS[index].notation, equity: 0.1 - rank / 10 }));
 
-/** The engine's rules the panel leans on: a free die, a roll started again, a play under a roll, the stack. */
-/** @type {{ id: number, library: number, actions: any[], entry: any, past: string[], future: string[], delay: number, dances: boolean }} */
+/** @typedef {{ before: string, after: string, typing: boolean }} Step */
+/** The engine's rules the panel leans on: a free die, a roll started again, a play under a roll, the stack that counts a written turn for one. */
+/** @type {{ id: number, library: number, actions: any[], entry: any, past: Step[], future: Step[], delay: number, dances: boolean }} */
 const engine = { id: 1, library: 0, actions: [], entry: null, past: [], future: [], delay: 0, dances: false };
 let answering = 0;
 async function wait() {
@@ -76,34 +77,42 @@ async function apply(/** @type {any} */ _id, /** @type {any} */ g) {
     await wait();
     if (library !== engine.library) return state();
     const was = JSON.stringify([engine.actions, engine.entry]);
+    const now = () => JSON.stringify([engine.actions, engine.entry]);
+    const step = (typing = true) => {
+        let before = was;
+        while (!typing && engine.past.at(-1)?.typing) before = /** @type {Step} */ (engine.past.pop()).before;
+        engine.past.push({ before, after: now(), typing });
+        engine.future = [];
+        return state();
+    };
     if (g.Kind === 'clear_dice') {
         if (!engine.entry) throw new Error('transcript: nothing is being typed');
         engine.entry = { dice: [0, 0], selected: false };
-        engine.past.push(was);
-        engine.future = [];
+        return step();
+    }
+    if (g.Kind === 'undo' || g.Kind === 'redo') {
+        const undoes = g.Kind === 'undo';
+        const last = (undoes ? engine.past : engine.future).pop();
+        if (!last) return state();
+        if (undoes && last.typing) last.after = was;
+        (undoes ? engine.future : engine.past).push(last);
+        [engine.actions, engine.entry] = JSON.parse(undoes ? last.before : last.after);
         return state();
     }
-    const restore = (/** @type {string[]} */ from, /** @type {string[]} */ to) => {
-        const doc = from.pop();
-        if (doc === undefined) return;
-        to.push(was);
-        [engine.actions, engine.entry] = JSON.parse(doc);
-    };
-    if (g.Kind === 'undo') return (restore(engine.past, engine.future), state());
-    if (g.Kind === 'redo') return (restore(engine.future, engine.past), state());
     const e = engine.entry?.dice[0] > 0 ? engine.entry : null;
     const full = e && e.dice[1] > 0;
     if (g.Kind === 'enter_die') engine.entry = { dice: e && !full ? [e.dice[0], g.Die] : [g.Die, 0], selected: false };
     else if (!full) throw new Error('transcript: the roll is not entered');
-    else if (g.Kind === 'select_candidate') engine.entry = { ...e, selected: true, notation: PLAYS[g.Candidate].notation };
-    else if (g.Kind === 'validate' || g.Kind === 'dance') {
+    else if (g.Kind === 'select_candidate') {
+        engine.entry = { ...e, selected: true, notation: PLAYS[g.Candidate].notation };
+        return state();
+    } else if (g.Kind === 'validate' || g.Kind === 'dance') {
         if (g.Kind === 'validate' && !e.selected) throw new Error('transcript: no play is selected');
         engine.actions = [...engine.actions, { kind: g.Kind === 'dance' ? 'dance' : 'checker', dice: e.dice, notation: g.Kind === 'dance' ? 'Cannot Move' : e.notation }];
         engine.entry = null;
+        return step(false);
     }
-    engine.past.push(was);
-    engine.future = [];
-    return state();
+    return step();
 }
 
 /** Until the engine and the panel have nothing left in flight. */
@@ -178,39 +187,41 @@ describe('undoing a roll', () => {
         expect(engine.entry.selected).toBe(true);
     });
 
-    test('redo gives the roll back with its list', async () => {
+    test('redo gives the roll back with its list, and the line picked', async () => {
         await open();
         await typed('14');
         await typed('j');
         await history('undo');
-        await history('undo');
         await history('redo');
         expect(dice()).toEqual({ keys: [1, 4], engine: [1, 4] });
-        expect(get(transcriptionKeyStore)).toMatchObject({ phase: 'roll', candidateCount: 3, selected: 0 });
-        await history('redo');
-        expect(get(transcriptionKeyStore).selected).toBe(1);
+        expect(get(transcriptionKeyStore)).toMatchObject({ phase: 'roll', candidateCount: 3, selected: 1 });
         expect(engine.entry.notation).toBe(RANKED[1].move);
     });
 
-    test('back to a play already validated: its list, and the line it holds', async () => {
+    test('a turn written goes in one undo and comes back in one redo', async () => {
         await open();
         await typed('14');
         await typed('j');
         await typed('3');
         await history('undo');
+        expect(dice()).toEqual({ keys: [0, 0], engine: [0, 0] });
+        expect(engine.actions).toHaveLength(1);
         await history('undo');
-        expect(dice()).toEqual({ keys: [1, 4], engine: [1, 4] });
-        expect(get(transcriptionKeyStore)).toMatchObject({ candidateCount: 3, selected: 1 });
-        expect(engine.entry.notation).toBe(RANKED[1].move);
+        expect(engine.actions).toHaveLength(0);
+        expect(dice()).toEqual({ keys: [0, 0], engine: [0, 0] });
+        await history('redo');
+        expect(engine.actions).toMatchObject([{ dice: [1, 4], notation: RANKED[1].move }]);
+        expect(/** @type {any} */ (ApplyTranscriptionGesture).mock.calls.filter((/** @type {any[]} */ [, g]) => /do$/.test(g.Kind))).toHaveLength(3);
     });
 
-    test('a dance goes with the die that made it', async () => {
+    test('a dance is one turn like any other', async () => {
         await open();
         engine.dances = true;
         await typed('66');
         expect(engine.actions).toHaveLength(1);
         await history('undo');
-        expect(dice()).toEqual({ keys: [6, 0], engine: [6, 0] });
+        expect(dice()).toEqual({ keys: [0, 0], engine: [0, 0] });
+        expect(engine.actions).toHaveLength(0);
         await history('redo');
         expect(engine.actions).toHaveLength(1);
     });
@@ -218,7 +229,7 @@ describe('undoing a roll', () => {
 
 test('on a play written, the line shown is the one picked over it, when an undo gives it back', async () => {
     engine.actions = [{ kind: 'checker', dice: [1, 4], notation: PLAYS[0].notation }];
-    engine.past = ['x'];
+    engine.past = [{ before: '[[],null]', after: '', typing: false }];
     await open();
     const back = state();
     Object.assign(back.annotated, { cursor: 0, entry: { at: 0, replacing: true, side: 0, kind: 'checker', dice: [1, 4], selected: true, notation: PLAYS[2].notation } });
@@ -229,7 +240,7 @@ test('on a play written, the line shown is the one picked over it, when an undo 
 });
 
 test('a draft reopened on a roll being typed takes it up', async () => {
-    Object.assign(engine, { entry: { dice: [1, 4], selected: true, notation: PLAYS[0].notation }, past: ['[[],null]'] });
+    Object.assign(engine, { entry: { dice: [1, 4], selected: true, notation: PLAYS[0].notation }, past: [{ before: '[[],null]', after: '', typing: true }] });
     /** @type {any} */ (ListTranscriptions).mockResolvedValue([{ id: 1, player1: 'A', player2: 'B', match_length: 7, action_count: 0, updated_at: '2026-01-01' }]);
     /** @type {any} */ (OpenTranscription).mockImplementation(async () => state());
     render(TranscriptionPanel);
@@ -256,7 +267,7 @@ describe('keys typed faster than the engine answers', () => {
     test.each([
         ['digits', '1463522', ['14', '63', '52'], [2, 0]],
         ['a die after an undo', '5Z4Z5E34', [], [3, 4]],
-        ['a die after several undos', '146ZZ52', ['14'], [5, 2]],
+        ['a die after several undos', '146ZZ52', [], [5, 2]],
         ['a line picked, then the next roll', '14j63', ['14'], [6, 3]],
         ['a roll taken back before its plays', '14B52', [], [5, 2]],
         ['a roll taken back before its plays, given back, then the next', '45BZ2', ['45'], [2, 0]]

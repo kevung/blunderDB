@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:26+0100\n"
+"POT-Creation-Date: 2026-12-20 16:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -1190,7 +1190,7 @@ msgstr ""
 "**read-only**: navigation, search and analysis remain possible, but any "
 "modification is disabled and the title bar shows \"[read-only]\"."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1107
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1123
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Refer to :ref:`raccourcis` for available shortcuts."
 
@@ -2025,6 +2025,26 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:865
 msgid ""
+"Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la "
+"suite au mauvais joueur. Insérer le jet manquant ou supprimer celui de "
+"trop, puis clic droit sur l'action suivante et « **Changer de camp d'ici "
+"à la fin de la partie** » : elle et toutes les suivantes de la partie "
+"changent de joueur, leurs coups retournés, doubles, prises, passes et "
+"abandons compris. Le gagnant de la partie change donc aussi, et avec lui "
+"le score des parties suivantes, dont les actions ne bougent pas. Un coup "
+"devenu illégal est gardé et marqué. Les instants de la vidéo restent."
+msgstr ""
+"A roll forgotten or typed twice, noticed later, leaves everything after "
+"it with the wrong player. Insert the missing roll or delete the extra "
+"one, then right-click the next action and choose “**Change side from here"
+" to the end of the game**”: that action and all the later ones of the "
+"game change player, their plays mirrored, doubles, takes, passes and "
+"resignations included. The winner of the game therefore changes too, and "
+"with it the score of the following games, whose actions do not move. A "
+"play that became illegal is kept and marked. The video instants stay."
+
+#: ../../source/manuel_matchs.rst:874
+msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
 "la bibliothèque et libère le brouillon ; l'analyse des seules positions "
@@ -2049,7 +2069,7 @@ msgstr ""
 "the database after each action, and returning to the list leaves it to be"
 " resumed later."
 
-#: ../../source/manuel_matchs.rst:876
+#: ../../source/manuel_matchs.rst:885
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2064,7 +2084,23 @@ msgstr ""
 "\"**Export.mat**\", which writes that same file to disk. The two arrows "
 "**↶** and **↷** undo and redo, like *CTRL-Z* and *CTRL-SHIFT-Z*."
 
-#: ../../source/manuel_matchs.rst:883
+#: ../../source/manuel_matchs.rst:892
+msgid ""
+"Une annulation défait un tour entier : les dés, le choix du coup et sa "
+"validation. Une correction, une insertion, une suppression, une action de"
+" videau, un abandon ou un changement de camp en valent une chacun. Tant "
+"que le jet n'est pas validé, *CTRL-Z* retire un dé à la fois. Les "
+"déplacements du curseur, à la main ou par la vidéo, ne comptent pas : "
+"annuler le ramène là où la chose annulée a été faite."
+msgstr ""
+"One undo takes back a whole turn: the dice, the choice of the play and "
+"its validation. A correction, an insertion, a deletion, a cube action, a "
+"resignation or a change of side count for one each. As long as the roll "
+"is not validated, *CTRL-Z* removes one die at a time. Cursor moves, by "
+"hand or by the video, do not count: undoing brings the cursor back where "
+"the undone thing was done."
+
+#: ../../source/manuel_matchs.rst:899
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2080,7 +2116,7 @@ msgstr ""
 "to be analysed, and the batch that restarts covers only that match, never"
 " the whole library."
 
-#: ../../source/manuel_matchs.rst:889
+#: ../../source/manuel_matchs.rst:905
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2092,7 +2128,7 @@ msgstr ""
 "played, with the warning that gnubg and XG will flag it (\\\"Invalid "
 "move\\\") and diverge afterwards."
 
-#: ../../source/manuel_matchs.rst:894
+#: ../../source/manuel_matchs.rst:910
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2113,7 +2149,7 @@ msgstr ""
 " not: before opening, a dialog says up to how many, and that finishing "
 "the draft may lose them."
 
-#: ../../source/manuel_matchs.rst:903
+#: ../../source/manuel_matchs.rst:919
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2153,7 +2189,7 @@ msgstr ""
 "cursor stays at the end of the transcript, ready for typing, and follows "
 "the playback only once it enters another action."
 
-#: ../../source/manuel_matchs.rst:922
+#: ../../source/manuel_matchs.rst:938
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2165,7 +2201,7 @@ msgstr ""
 "Service <https://www.youtube.com/t/terms>`_: blunderDB extracts no image "
 "from it."
 
-#: ../../source/manuel_matchs.rst:926
+#: ../../source/manuel_matchs.rst:942
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2198,7 +2234,7 @@ msgstr ""
 " the panel: the input keys, the video keys and *CTRL-LEFT* / *CTRL-"
 "RIGHT*, which rotate the board, keep their effect."
 
-#: ../../source/manuel_matchs.rst:940
+#: ../../source/manuel_matchs.rst:956
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2220,7 +2256,7 @@ msgstr ""
 "session to the next, and the width stays that of the video, whichever "
 "side it is on. The handle and the button leave the keyboard to the panel."
 
-#: ../../source/manuel_matchs.rst:951
+#: ../../source/manuel_matchs.rst:967
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2276,7 +2312,7 @@ msgstr ""
 "theatre mode changes the screen. The mode exists only in Transcription, "
 "with a video attached."
 
-#: ../../source/manuel_matchs.rst:977
+#: ../../source/manuel_matchs.rst:993
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2318,7 +2354,7 @@ msgstr ""
 "corner of the video when it is not 1×, and a new source starts again at "
 "1×."
 
-#: ../../source/manuel_matchs.rst:995
+#: ../../source/manuel_matchs.rst:1011
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2333,7 +2369,7 @@ msgstr ""
 "as in the YouTube frame. The angle is kept for the draft, on this "
 "computer only; it is not written to the database."
 
-#: ../../source/manuel_matchs.rst:1001
+#: ../../source/manuel_matchs.rst:1017
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2363,7 +2399,7 @@ msgstr ""
 "second before the roll of that action, or before its action if the roll "
 "has no instant; a paused player stays paused."
 
-#: ../../source/manuel_matchs.rst:1014
+#: ../../source/manuel_matchs.rst:1030
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2413,7 +2449,7 @@ msgstr ""
 "roll, then returns to the end of the transcript: the digits open the next"
 " roll there, and the indicator says so."
 
-#: ../../source/manuel_matchs.rst:1036
+#: ../../source/manuel_matchs.rst:1052
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2436,7 +2472,7 @@ msgstr ""
 "progress is never left by the video. A double-click only chooses it, and "
 "what is typed while the video is behind has no timecode."
 
-#: ../../source/manuel_matchs.rst:1046
+#: ../../source/manuel_matchs.rst:1062
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2446,7 +2482,7 @@ msgstr ""
 "document and puts the video back where it was before the review, failing "
 "that at the last timecode."
 
-#: ../../source/manuel_matchs.rst:1049
+#: ../../source/manuel_matchs.rst:1065
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2472,7 +2508,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (the latter comes from RPM Fusion) —"
 " see :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1061
+#: ../../source/manuel_matchs.rst:1077
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2490,7 +2526,7 @@ msgstr ""
 "distribution (Arch, Debian and derivatives, Fedora) and offers to open "
 "the video in the external player."
 
-#: ../../source/manuel_matchs.rst:1068
+#: ../../source/manuel_matchs.rst:1084
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2503,7 +2539,7 @@ msgstr ""
 " instant, at the same speed, playing or paused as before. After three "
 "reloads to no effect, the pane says so and offers to retry."
 
-#: ../../source/manuel_matchs.rst:1073
+#: ../../source/manuel_matchs.rst:1089
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2534,7 +2570,7 @@ msgstr ""
 "transcription. The original is neither modified nor deleted, and a sound "
 "copy already there is reused without a new repair."
 
-#: ../../source/manuel_matchs.rst:1084
+#: ../../source/manuel_matchs.rst:1100
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2544,7 +2580,7 @@ msgstr ""
 " seeks with the reason and the command that repairs the file, ready to "
 "copy:"
 
-#: ../../source/manuel_matchs.rst:1091
+#: ../../source/manuel_matchs.rst:1107
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2555,7 +2591,7 @@ msgstr ""
 "the match or the transcription. The pane offers the same command when it "
 "gives up after its three reloads on a ``.webm`` or an ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1095
+#: ../../source/manuel_matchs.rst:1111
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2573,7 +2609,7 @@ msgstr ""
 "installed H.264 decoder (for example ``openh264dec``, or a hardware "
 "decoder):"
 
-#: ../../source/manuel_matchs.rst:1105
+#: ../../source/manuel_matchs.rst:1121
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

@@ -3,6 +3,7 @@ package transcript
 import (
 	"encoding/json"
 	"fmt"
+	"math/rand"
 	"reflect"
 	"testing"
 
@@ -19,7 +20,8 @@ import (
 //   - a refused gesture leaves the document as it was, and Apply never moves
 //     the document it was given (the undo stack keeps it);
 //   - the Cursor and the Entry's slot stay within [0, len(Actions)];
-//   - undo and redo walk back exactly the documents the gestures left, and
+//   - every step of the undo stack starts from what the one before it left
+//     written, a turn being typed writing nothing, and each one shows;
 //     undo^n then redo^n gives back the document it started from;
 //   - the durable part (header, Actions) survives its JSON round trip;
 //   - a consistent document survives RenderMAT → FromMAT with the same plays.
@@ -63,6 +65,7 @@ const (
 	opAssistAccept
 	opAssistPick
 	opConfirm
+	opFlipOnward
 	opCount
 )
 
@@ -89,14 +92,14 @@ func (s *byteSource) byteOr(d byte) byte {
 	return d
 }
 
-// gestureModel mirrors the Editor's stack with deep copies, so an alias between
+// gestureModel keeps deep copies of the Editor's stack, so an alias between
 // the stack and the live document shows as a difference.
 type gestureModel struct {
-	t      *testing.T
-	ed     *Editor
-	past   []Document
-	future []Document
-	trace  []string
+	t     *testing.T
+	ed    *Editor
+	start Document
+	past  []undoStep
+	trace []string
 
 	// clock is the video's instant every gesture is stamped with once
 	// ticking: it mostly runs forward, and opClock may send it back.
@@ -129,21 +132,43 @@ func (m *gestureModel) apply(g Gesture) error {
 		return err
 	}
 	m.checkPick(g, before)
-	if g.Kind == GestureSelectCandidate && g.Assist != nil {
-		// The assistant's pick is no step: the model's stack keeps still too.
-		if len(m.ed.past) != len(m.past) {
-			m.fail("the assistant's pick moved the undo stack")
-		}
-		m.settle()
-		return nil
+	if g.Kind == GestureSelectCandidate && g.Assist != nil && len(m.ed.past) != len(m.past) {
+		m.fail("the assistant's pick moved the undo stack")
 	}
-	if top := m.ed.past[len(m.ed.past)-1]; !sameDoc(top, before) {
-		m.fail("%s moved the document it was given", g.Kind)
+	if len(m.ed.past) > len(m.past)+2 {
+		m.fail("%s counts for %d steps", g.Kind, len(m.ed.past)-len(m.past))
 	}
-	m.past = append(m.past, before)
-	m.future = nil
 	m.settle()
 	return nil
+}
+
+// checkStack holds what the stack is, whatever the gestures that made it.
+func (m *gestureModel) checkStack() {
+	m.t.Helper()
+	written := m.start
+	for i, s := range m.ed.past {
+		if i < len(m.past) && i < len(m.ed.past)-2 && !s.typing && !m.past[i].typing &&
+			(!sameDoc(s.before, m.past[i].before) || !sameDoc(s.after, m.past[i].after)) {
+			m.fail("step %d moved under the gestures made since", i)
+		}
+		if !sameWritten(s.before, written) {
+			m.fail("step %d starts from %s, the one before left %s", i, dump(s.before), dump(written))
+		}
+		if s.typing != sameWritten(s.before, s.after) {
+			m.fail("step %d: typing %v, %s to %s", i, s.typing, dump(s.before), dump(s.after))
+		}
+		if s.typing && !sameWritten(s.turn, s.before) {
+			m.fail("step %d: its turn started from another document", i)
+		}
+		written = s.after
+	}
+	if !sameWritten(written, m.ed.Doc) {
+		m.fail("the last step left %s, the document is %s", dump(written), dump(m.ed.Doc))
+	}
+	m.past = m.past[:0]
+	for _, s := range m.ed.past {
+		m.past = append(m.past, undoStep{before: s.before.clone(), after: s.after.clone(), typing: s.typing})
+	}
 }
 
 // checkPick holds that a new play the assistant picked is written as a
@@ -165,37 +190,26 @@ func (m *gestureModel) checkPick(g Gesture, before Document) {
 func (m *gestureModel) undo() {
 	m.t.Helper()
 	m.trace = append(m.trace, "undo")
-	cur := m.ed.Doc.clone()
-	ok := m.ed.Undo()
-	if ok != (len(m.past) > 0) {
-		m.fail("Undo = %v with %d gestures to undo", ok, len(m.past))
+	n, before := len(m.ed.past), m.ed.Doc.clone()
+	if ok := m.ed.Undo(); ok != (n > 0) {
+		m.fail("Undo = %v with %d steps to undo", ok, n)
 	}
-	if ok {
-		want := m.past[len(m.past)-1]
-		m.past = m.past[:len(m.past)-1]
-		m.future = append(m.future, cur)
-		if !sameDoc(m.ed.Doc, want) {
-			m.fail("undo gave %s, want %s", dump(m.ed.Doc), dump(want))
-		}
+	if n > 0 && sameDoc(m.ed.Doc, before) {
+		m.fail("an undo that shows nothing on %s", dump(before))
 	}
+	cursor := m.ed.Doc.Cursor
 	m.settle()
+	if m.ed.Doc.Cursor != cursor {
+		m.fail("undo put the Cursor at %d, the Replay moved it to %d", cursor, m.ed.Doc.Cursor)
+	}
 }
 
 func (m *gestureModel) redo() {
 	m.t.Helper()
 	m.trace = append(m.trace, "redo")
-	cur := m.ed.Doc.clone()
-	ok := m.ed.Redo()
-	if ok != (len(m.future) > 0) {
-		m.fail("Redo = %v with %d gestures to redo", ok, len(m.future))
-	}
-	if ok {
-		want := m.future[len(m.future)-1]
-		m.future = m.future[:len(m.future)-1]
-		m.past = append(m.past, cur)
-		if !sameDoc(m.ed.Doc, want) {
-			m.fail("redo gave %s, want %s", dump(m.ed.Doc), dump(want))
-		}
+	n := len(m.ed.future)
+	if ok := m.ed.Redo(); ok != (n > 0) {
+		m.fail("Redo = %v with %d steps to redo", ok, n)
 	}
 	m.settle()
 }
@@ -214,6 +228,7 @@ func (m *gestureModel) settle() {
 		ann = m.ed.Replay(m.ed.Doc.Cursor)
 	}
 	m.check(ann)
+	m.checkStack()
 }
 
 func (m *gestureModel) check(ann Annotated) {
@@ -404,7 +419,7 @@ func (m *gestureModel) side(s *byteSource) (int, bool) {
 func runGestureScenario(t *testing.T, data []byte) {
 	src := &byteSource{data: data}
 	start := New(int(src.byteOr(7)) % 16)
-	m := &gestureModel{t: t, ed: NewEditor(start)}
+	m := &gestureModel{t: t, ed: NewEditor(start), start: start}
 	m.settle()
 
 	for steps := 0; steps < 200; steps++ {
@@ -526,6 +541,8 @@ func runGestureScenario(t *testing.T, data []byte) {
 				Assist: &Assist{State: states[int(src.byteOr(0))%len(states)]}})
 		case opConfirm:
 			_ = m.apply(Gesture{Kind: GestureValidate, Confirmed: true})
+		case opFlipOnward:
+			_ = m.apply(Gesture{Kind: GestureFlipOnward})
 		case opHeader:
 			_ = m.apply(Gesture{Kind: GestureSetHeader, Header: Header{
 				Player1: fmt.Sprintf("P%d", src.byteOr(0)), Player2: fmt.Sprintf("Q%d", src.byteOr(0)),
@@ -536,22 +553,22 @@ func runGestureScenario(t *testing.T, data []byte) {
 	checkMATRoundTrip(t, m.ed.Doc, m.trace)
 
 	// undo^n then redo^n: back to the start, then to the very same end.
-	final := m.ed.Doc.clone()
-	n := len(m.past)
-	for i := 0; i < n; i++ {
-		if !m.ed.Undo() {
-			m.fail("undo %d of %d refused", i+1, n)
+	m.ed.future = nil
+	final, n := m.ed.Doc.clone(), 0
+	for ; m.ed.Undo(); n++ {
+		if n > len(m.trace)*2 {
+			m.fail("the undo stack has no end")
 		}
 	}
-	if m.ed.Undo() {
-		m.fail("undo past the start of the session")
+	if !sameWritten(m.ed.Doc, m.start) {
+		m.fail("undo^%d gave %s, want %s", n, dump(m.ed.Doc), dump(m.start))
 	}
 	for i := 0; i < n; i++ {
 		if !m.ed.Redo() {
 			m.fail("redo %d of %d refused", i+1, n)
 		}
 	}
-	if !sameDoc(m.ed.Doc, final) {
+	if m.ed.CanRedo() || !sameWritten(m.ed.Doc, final) {
 		m.fail("undo^%d redo^%d gave %s, want %s", n, n, dump(m.ed.Doc), dump(final))
 	}
 }
@@ -648,6 +665,19 @@ func seedScenarios() [][]byte {
 			opBack, opValidate, opAssistAccept, 3, opAssistPropose, 2, 2, 1, 1, 0, 0, opAssistWithdraw, 0, 4, opUndo, 2, opRedo, 1},
 		{7, opDie, 3, opDie, 1, opSelect, 2, opAssistPick, 1, 0, opValidate, opDie, 4, opUndo, 1, opDouble, 0, opTake, 0,
 			opDie, 4, opDie, 2, opSelect, 2, opAssistPick, 0, 0, opConfirm, opDie, 6, opDie, 5, opSelect, 2, opAssistPick, 1, 0, opAssistPick, 0, 3, opDouble, 0},
+	}
+}
+
+// TestRandomGesturesUndoneAndRedone runs the properties of the fuzzer on programs drawn at
+// fixed seeds, so that every run holds them, not the nightly one alone.
+func TestRandomGesturesUndoneAndRedone(t *testing.T) {
+	for seed := int64(1); seed <= 40; seed++ {
+		rng := rand.New(rand.NewSource(seed))
+		data := make([]byte, 120)
+		for i := range data {
+			data[i] = byte(rng.Intn(256))
+		}
+		runGestureScenario(t, data)
 	}
 }
 

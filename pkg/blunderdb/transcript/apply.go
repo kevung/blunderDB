@@ -67,6 +67,11 @@ const (
 	GestureDelete GestureKind = "delete"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
+	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
+	// the end of its game, to the other camp: a roll forgotten or typed twice leaves
+	// them all on the wrong side. It is the one gesture that moves the side of
+	// Actions it was not aimed at (ADR-0045 rule 4).
+	GestureFlipOnward GestureKind = "flip_onward"
 	// GestureSetLength changes the match length (money included) and states the
 	// session's rules. It is the only path to a length; a full Replay follows.
 	GestureSetLength GestureKind = "set_length"
@@ -428,6 +433,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 	case GestureFlipSide:
 		return flipSide(doc, out)
 
+	case GestureFlipOnward:
+		return flipOnward(doc, out)
+
 	case GestureSetLength:
 		if !g.HasLength {
 			return doc, badGesture("no match length given")
@@ -519,18 +527,8 @@ func flipSide(doc, out Document) (Document, error) {
 		return doc, ErrNoAction
 	}
 	a := &out.Actions[out.Cursor]
-	// A game's first play holds the opening roll in player order: giving it to
-	// the other camp gives that camp the higher die. A roll written against its
-	// camp is left as it is, so that the flip is what repairs it.
-	if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
-		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-	}
-	a.Side = opponent(a.Side)
-	// The points of a step are absolute: the same play by the other camp is its mirror.
+	flipAction(a, Replay(out, 0).Actions[out.Cursor].OpensGame)
 	// The board given by hand was the first camp's, the steps alone say the new one.
-	for i := range a.Steps {
-		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
-	}
 	a.BoardAfter, a.BoardBefore = nil, nil
 	// Correcting a Proposition is taking it as one's own.
 	a.Assist, a.Accepted = nil, ""
@@ -538,6 +536,95 @@ func flipSide(doc, out Document) (Document, error) {
 	// Loaded as a walk would: a digit typed next corrects this roll.
 	loadEntry(&out)
 	return out, nil
+}
+
+// flipAction gives an Action to the other camp, its play mirrored: the points of a step
+// are absolute.
+func flipAction(a *Action, opensGame bool) {
+	// A game's first play holds the opening roll in player order: giving it to
+	// the other camp gives that camp the higher die. A roll written against its
+	// camp is left as it is, so that the flip is what repairs it.
+	if opensGame && openingWinner(a.Dice) == a.Side {
+		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+	}
+	a.Side = opponent(a.Side)
+	for i := range a.Steps {
+		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
+	}
+}
+
+// flipOnward is GestureFlipOnward. Everything the Actions carry but the side is kept,
+// Repères and Propositions included: the camp was wrong, not what was seen. An answer
+// follows its double, and whoever won the game is now the other player, so the next
+// games start from another score.
+//
+// The game ends where it ends once its sides are corrected, and never later than where it
+// ended before. The error being corrected is what may hide the end: a last checker borne
+// off by the wrong camp ends nothing, and the next game reads as this one going on. Read
+// before the flip alone, the range would spill into that next game. Both bounds together
+// make the flip its own inverse: what one flip turns, the next turns back.
+func flipOnward(doc, out Document) (Document, error) {
+	at := out.Cursor
+	if at < 0 || at >= len(out.Actions) {
+		return doc, ErrNoAction
+	}
+	was := Replay(doc, 0)
+	gi := was.Actions[at].GameIndex
+	end := was.Games[gi].Last + 1
+	for i := at; i < end; i++ {
+		flipActionAndBoards(&out.Actions[i], was.Actions[i].OpensGame)
+	}
+	now := Replay(out, 0)
+	if last := now.Games[now.Actions[at].GameIndex].Last; last+1 < end {
+		for i := last + 1; i < end; i++ {
+			flipActionAndBoards(&out.Actions[i], was.Actions[i].OpensGame)
+		}
+		end = last + 1
+		now = Replay(out, 0)
+	}
+	if end < len(out.Actions) {
+		g, h := was.Games[gi], now.Games[now.Actions[at].GameIndex]
+		next := &out.Actions[end]
+		switch {
+		case next.Score == nil && !now.Actions[end].OpensGame:
+			// A last checker borne off by the other camp may no longer be borne off at
+			// all, and the next game would be read as this one going on: its score says
+			// where it starts.
+			score := g.InitialScore
+			if g.Winner >= 0 {
+				score = lostBy(g)
+			}
+			next.Score = &score
+		case next.Score != nil && g.Winner < 0 && h.Winner >= 0 && *next.Score == lostBy(h):
+			// The score a flip declared there, the game given back its end: the
+			// declaration said the outcome this flip reverses.
+			next.Score = nil
+		}
+	}
+	out.Touched, out.HasTouched, out.HoldCursor = at, true, true
+	out.pendingBoard = nil
+	loadEntry(&out)
+	return out, nil
+}
+
+// lostBy is the score after g had its winner lost it: its points to the other player.
+func lostBy(g GameInfo) [2]int {
+	score := g.InitialScore
+	score[opponent(g.Winner)] += g.PointsWon
+	return score
+}
+
+// flipActionAndBoards is flipAction with the boards given by hand mirrored along.
+func flipActionAndBoards(a *Action, opensGame bool) {
+	flipAction(a, opensGame)
+	if a.BoardAfter != nil {
+		b := mirrorBoard(*a.BoardAfter)
+		a.BoardAfter = &b
+	}
+	if a.BoardBefore != nil {
+		b := mirrorBoard(*a.BoardBefore)
+		a.BoardBefore = &b
+	}
 }
 
 // setScore is GestureSetScore. It refuses only the meaningless (not a game's first
@@ -1348,134 +1435,4 @@ func CandidatePosition(doc Document) domain.Position {
 	pos.PlayerOnRoll = e.Side
 	pos.DecisionType = domain.CheckerAction
 	return pos
-}
-
-// Editor is the undo stack around [Apply]. The stack is in memory and nowhere else: a
-// crash loses it, and reopening a draft replays the document as it was last written
-// (ADR-0045 rule 1).
-type Editor struct {
-	Doc    Document
-	past   []Document
-	future []Document
-
-	// replayer is the session's incremental [Replayer]: one session, one cache,
-	// so a gesture replays only what it changed.
-	replayer Replayer
-}
-
-// NewEditor starts an editing session on doc.
-func NewEditor(doc Document) *Editor { return &Editor{Doc: doc} }
-
-// Replay annotates the session's document, incrementally. `from` is where the
-// Cursor starts looking for an Inconsistency to land on — the Action the last
-// gesture touched, which [Document.Touched] names.
-func (e *Editor) Replay(from int) Annotated { return e.replayer.Replay(e.Doc, from) }
-
-// From is where a Replay after the last gesture must start looking: the Action
-// that gesture wrote, else the Cursor (see Document.Touched). A held Cursor
-// (Document.HoldCursor) answers the end of the document, so it stays put.
-func (e *Editor) From() int {
-	if e.Doc.HoldCursor {
-		return len(e.Doc.Actions)
-	}
-	if e.Doc.HasTouched {
-		return e.Doc.Touched
-	}
-	return e.Doc.Cursor
-}
-
-// SeekCursor puts the Cursor on an Action and loads it into the entry, as walking
-// there would. It is NOT a gesture and pushes nothing on the stack: the Cursor is
-// not a fact of the match. It applies the Replay's jump to the session's document.
-// An Action only shown there is chosen.
-func (e *Editor) SeekCursor(at int) {
-	e.Doc.Shown = false
-	if at < 0 {
-		at = 0
-	}
-	if at > len(e.Doc.Actions) {
-		at = len(e.Doc.Actions)
-	}
-	if at == e.Doc.Cursor {
-		return
-	}
-	e.Doc.Cursor = at
-	loadEntry(&e.Doc)
-}
-
-// ShowCursor is [Editor.SeekCursor] for a Cursor nobody placed, the one that follows
-// the video: the Action it lands on is only shown ([Document.Shown]). The one it is
-// already on stays as it was, shown or chosen.
-func (e *Editor) ShowCursor(at int) {
-	was, shown := e.Doc.Cursor, e.Doc.Shown
-	e.SeekCursor(at)
-	e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions) && (shown || e.Doc.Cursor != was)
-}
-
-// CanUndo reports whether there is a gesture to undo.
-func (e *Editor) CanUndo() bool { return len(e.past) > 0 }
-
-// CanRedo reports whether a gesture has been undone and not redone.
-func (e *Editor) CanRedo() bool { return len(e.future) > 0 }
-
-// Apply records the gesture, pushing the previous document on the undo stack. A
-// gesture that fails changes nothing, stack included.
-func (e *Editor) Apply(g Gesture) error {
-	next, err := Apply(e.Doc, g)
-	if err != nil {
-		return err
-	}
-	if g.Kind == GestureSelectCandidate && g.Assist != nil {
-		// Nobody made this gesture: undo goes back to what the user did.
-		e.Doc = next
-		return nil
-	}
-	e.past = append(e.past, e.Doc)
-	e.future = nil
-	e.Doc = next
-	return nil
-}
-
-// Undo steps back one gesture, reporting whether there was one.
-func (e *Editor) Undo() bool {
-	if len(e.past) == 0 {
-		return false
-	}
-	e.future = append(e.future, e.Doc)
-	e.Doc = e.past[len(e.past)-1]
-	e.past = e.past[:len(e.past)-1]
-	return true
-}
-
-// Redo steps forward again, reporting whether there was anything to redo.
-func (e *Editor) Redo() bool {
-	if len(e.future) == 0 {
-		return false
-	}
-	e.past = append(e.past, e.Doc)
-	e.Doc = e.future[len(e.future)-1]
-	e.future = e.future[:len(e.future)-1]
-	return true
-}
-
-// SetMatchID states which Match the draft has produced, on the document AND on
-// every document of the undo stack. It is a fact about the library, not a
-// gesture: undoing past a save must not forget the Match, or the next save
-// would create a second one. It pushes nothing.
-func (e *Editor) SetMatchID(id *int64) {
-	set := func(doc *Document) {
-		if id == nil {
-			doc.Header.MatchID = nil
-			return
-		}
-		v := *id
-		doc.Header.MatchID = &v
-	}
-	set(&e.Doc)
-	for i := range e.past {
-		set(&e.past[i])
-	}
-	for i := range e.future {
-		set(&e.future[i])
-	}
 }

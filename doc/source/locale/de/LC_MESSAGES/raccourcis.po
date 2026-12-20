@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:26+0100\n"
+"POT-Creation-Date: 2026-12-20 16:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2157,11 +2157,12 @@ msgstr "Rechtsklick (auf eine Zelle)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
-"Die Korrekturen dieser Aktion öffnen: davor einfügen, danach einfügen, "
-"löschen, Seite wechseln. Der Cursor wird dabei auf die Zelle gesetzt."
+"Die Korrekturen dieser Aktion öffnen: davor einfügen, dahinter einfügen, "
+"löschen, Seite wechseln, Seite ab hier bis Spielende wechseln. Der Cursor"
+" wird dabei auf die Zelle gesetzt."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2221,16 +2222,22 @@ msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle.
 msgstr "Die Aktion des Cursors der anderen Seite geben, ihr Zug mit ihr umgekehrt."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Die letzte Geste am Entwurf rückgängig machen."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Den letzten Zug in einem Schritt rückgängig machen (Würfel, Zug, "
+"Bestätigung) oder den letzten Würfel eines noch nicht geschriebenen "
+"Wurfs. Cursorbewegungen zählen nicht."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "STRG-UMSCHALT-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Die rückgängig gemachte Geste wiederherstellen."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Das gerade Rückgängiggemachte wiederherstellen."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3315,3 +3322,6 @@ msgstr "Hilfe schließen."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Den Cursor ans Dokumentende führen, in Eingabe."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Die letzte Geste am Entwurf rückgängig machen."

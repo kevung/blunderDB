@@ -20,7 +20,7 @@ import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsj
 import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import { gestures, openDraft, press, settle, timedDraft } from './helpers/transcriptionPanel.js';
-import { transcriptionKeyStore, transcriptionWheelStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionHistoryActionStore, transcriptionKeyStore, transcriptionWheelStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -40,7 +40,7 @@ function state() {
     if (engine.cursor === ACTIONS.length && engine.dice[0]) {
         annotated.entry = /** @type {any} */ ({ at: 3, replacing: false, side: 1, dice: engine.dice, selected: false, kind: 'checker' });
     }
-    return { id: 1, annotated: { ...annotated, next: { ...annotated.next, expects: engine.expects }, shown: engine.shown } };
+    return { id: 1, can_undo: true, annotated: { ...annotated, next: { ...annotated.next, expects: engine.expects }, shown: engine.shown } };
 }
 
 const CHOOSE = { Kind: 'cursor_to', At: 1, Hole: false };
@@ -139,6 +139,15 @@ describe('a play the video only shows', () => {
         expect(get(transcriptionKeyStore)).toMatchObject({ phase: PHASE.ROLL, dice: [5, 2] });
     });
 
+    test('an undo made there, the roll typed next still takes no instant the video went back to', async () => {
+        await shownPlay();
+        transcriptionHistoryActionStore.set('undo');
+        await settle(20);
+        press('Digit6');
+        await settle(20);
+        expect(sent()).toEqual([{ Kind: 'undo' }, { Kind: 'enter_die', Die: 6 }]);
+    });
+
     test.each([
         ['the next roll', ['Digit6', 'Digit4', 'Enter', 'Digit3', 'Digit2', 'Enter'], 6],
         ['a resignation', ['Digit6', 'Digit4', 'KeyR', 'Digit1'], 3],
@@ -157,6 +166,27 @@ describe('a play the video only shows', () => {
         press('Digit6');
         await settle(20);
         expect(sent().at(-1)).toMatchObject({ Kind: 'enter_die', TickMS: 41000, HasTick: true });
+    });
+
+    test('a roll begun at the end, the video taken back to look again: Enter takes no instant', async () => {
+        await openDraft(state().annotated);
+        for (const ms of [41000, 41500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        press('Digit6');
+        press('Digit4');
+        await settle(20);
+        for (const ms of [21000, 21500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        expect(engine).toMatchObject({ cursor: 3, shown: false });
+        press('Enter');
+        await settle(20);
+        expect(sent().find((g) => g.Kind === 'validate')).toEqual({ Kind: 'validate' });
     });
 
     test('a double-click on a line only chooses it', async () => {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:26+0100\n"
+"POT-Creation-Date: 2026-12-20 16:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1254,7 +1254,7 @@ msgstr ""
 "παραμένουν δυνατές, αλλά κάθε τροποποίηση είναι απενεργοποιημένη και η "
 "γραμμή τίτλου εμφανίζει «[μόνο για ανάγνωση]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1107
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1123
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -2127,6 +2127,28 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:865
 msgid ""
+"Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la "
+"suite au mauvais joueur. Insérer le jet manquant ou supprimer celui de "
+"trop, puis clic droit sur l'action suivante et « **Changer de camp d'ici "
+"à la fin de la partie** » : elle et toutes les suivantes de la partie "
+"changent de joueur, leurs coups retournés, doubles, prises, passes et "
+"abandons compris. Le gagnant de la partie change donc aussi, et avec lui "
+"le score des parties suivantes, dont les actions ne bougent pas. Un coup "
+"devenu illégal est gardé et marqué. Les instants de la vidéo restent."
+msgstr ""
+"Μια ζαριά που ξεχάστηκε ή πληκτρολογήθηκε δύο φορές και εντοπίστηκε "
+"αργότερα αφήνει όλη τη συνέχεια στον λάθος παίκτη. Εισαγάγετε τη ζαριά "
+"που λείπει ή διαγράψτε την περιττή, έπειτα δεξί κλικ στην επόμενη "
+"ενέργεια και «**Αλλαγή πλευράς από εδώ έως το τέλος της παρτίδας**»: αυτή"
+" και όλες οι επόμενες της παρτίδας αλλάζουν παίκτη, με τις κινήσεις τους "
+"αντεστραμμένες, μαζί με διπλασιασμούς, αποδοχές, πάσα και παραιτήσεις. "
+"Αλλάζει επομένως και ο νικητής της παρτίδας, και μαζί του το σκορ των "
+"επόμενων παρτίδων, των οποίων οι ενέργειες δεν αλλάζουν. Μια κίνηση που "
+"έγινε παράνομη διατηρείται και σημειώνεται. Οι χρονικές στιγμές του "
+"βίντεο μένουν."
+
+#: ../../source/manuel_matchs.rst:874
+msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
 "la bibliothèque et libère le brouillon ; l'analyse des seules positions "
@@ -2151,7 +2173,7 @@ msgstr ""
 "ίδιου του προσχεδίου: γράφεται στη βάση μετά από κάθε ενέργεια, και η "
 "επιστροφή στη λίστα το αφήνει για να συνεχιστεί αργότερα."
 
-#: ../../source/manuel_matchs.rst:876
+#: ../../source/manuel_matchs.rst:885
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2167,7 +2189,23 @@ msgstr ""
 " δύο βέλη **↶** και **↷** αναιρούν και επαναλαμβάνουν, όπως τα *CTRL-Z* "
 "και *CTRL-SHIFT-Z*."
 
-#: ../../source/manuel_matchs.rst:883
+#: ../../source/manuel_matchs.rst:892
+msgid ""
+"Une annulation défait un tour entier : les dés, le choix du coup et sa "
+"validation. Une correction, une insertion, une suppression, une action de"
+" videau, un abandon ou un changement de camp en valent une chacun. Tant "
+"que le jet n'est pas validé, *CTRL-Z* retire un dé à la fois. Les "
+"déplacements du curseur, à la main ou par la vidéo, ne comptent pas : "
+"annuler le ramène là où la chose annulée a été faite."
+msgstr ""
+"Μία αναίρεση ακυρώνει ολόκληρη σειρά: τα ζάρια, την επιλογή της κίνησης "
+"και την επικύρωσή της. Μια διόρθωση, μια εισαγωγή, μια διαγραφή, μια "
+"ενέργεια κύβου, μια παραίτηση ή μια αλλαγή πλευράς μετρούν για μία η "
+"καθεμία. Όσο η ζαριά δεν έχει επικυρωθεί, το *CTRL-Z* αφαιρεί ένα ζάρι τη"
+" φορά. Οι μετακινήσεις του δρομέα, με το χέρι ή από το βίντεο, δεν "
+"μετρούν: η αναίρεση τον επιστρέφει εκεί όπου έγινε αυτό που αναιρέθηκε."
+
+#: ../../source/manuel_matchs.rst:899
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2183,7 +2221,7 @@ msgstr ""
 " προς ανάλυση, και η ανάλυση που ξαναρχίζει αφορά μόνο αυτόν τον αγώνα, "
 "ποτέ ολόκληρη τη βιβλιοθήκη."
 
-#: ../../source/manuel_matchs.rst:889
+#: ../../source/manuel_matchs.rst:905
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2195,7 +2233,7 @@ msgstr ""
 "όπως παίχτηκε, με την προειδοποίηση ότι το gnubg και το XG θα την "
 "επισημάνουν («Invalid move») και θα αποκλίνουν στη συνέχεια."
 
-#: ../../source/manuel_matchs.rst:894
+#: ../../source/manuel_matchs.rst:910
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2217,7 +2255,7 @@ msgstr ""
 "``.mat`` δεν φέρει: πριν από το άνοιγμα, ένας διάλογος λέει μέχρι πόσα, "
 "και ότι η ολοκλήρωση του προσχεδίου μπορεί να τα χάσει."
 
-#: ../../source/manuel_matchs.rst:903
+#: ../../source/manuel_matchs.rst:919
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2260,7 +2298,7 @@ msgstr ""
 "μένει στο τέλος της καταγραφής, έτοιμος για πληκτρολόγηση, και ακολουθεί "
 "την αναπαραγωγή μόνο όταν αυτή μπει σε άλλη ενέργεια."
 
-#: ../../source/manuel_matchs.rst:922
+#: ../../source/manuel_matchs.rst:938
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2273,7 +2311,7 @@ msgstr ""
 "<https://www.youtube.com/t/terms>`_: το blunderDB δεν εξάγει καμία εικόνα"
 " από αυτό."
 
-#: ../../source/manuel_matchs.rst:926
+#: ../../source/manuel_matchs.rst:942
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2308,7 +2346,7 @@ msgstr ""
 " / *CTRL-ΔΕΞΙΆ*, που περιστρέφουν το ταμπλό, διατηρούν το αποτέλεσμά "
 "τους."
 
-#: ../../source/manuel_matchs.rst:940
+#: ../../source/manuel_matchs.rst:956
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2331,7 +2369,7 @@ msgstr ""
 "του βίντεο, από όποια πλευρά κι αν βρίσκεται. Η λαβή και το κουμπί "
 "αφήνουν το πληκτρολόγιο στο πάνελ."
 
-#: ../../source/manuel_matchs.rst:951
+#: ../../source/manuel_matchs.rst:967
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2391,7 +2429,7 @@ msgstr ""
 " πλήρη οθόνη, ούτε το YouTube: μόνο η λειτουργία θεάτρου αλλάζει την "
 "οθόνη. Η λειτουργία υπάρχει μόνο στη Μεταγραφή, με επισυναπτόμενο βίντεο."
 
-#: ../../source/manuel_matchs.rst:977
+#: ../../source/manuel_matchs.rst:993
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2435,7 +2473,7 @@ msgstr ""
 "αναπαραγωγής του, έως 2×. Η ταχύτητα εμφανίζεται στη γωνία του βίντεο "
 "όταν δεν είναι 1×, και μια νέα πηγή ξεκινά ξανά από 1×."
 
-#: ../../source/manuel_matchs.rst:995
+#: ../../source/manuel_matchs.rst:1011
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2450,7 +2488,7 @@ msgstr ""
 "βίντεο ενός αρχείου όπως και στο πλαίσιο YouTube. Η γωνία διατηρείται για"
 " το πρόχειρο, μόνο σε αυτόν τον υπολογιστή· δεν γράφεται στη βάση."
 
-#: ../../source/manuel_matchs.rst:1001
+#: ../../source/manuel_matchs.rst:1017
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2482,7 +2520,7 @@ msgstr ""
 "την κίνησή της αν η ζαριά δεν έχει στιγμή· ένας παίκτης σε παύση "
 "παραμένει σε παύση."
 
-#: ../../source/manuel_matchs.rst:1014
+#: ../../source/manuel_matchs.rst:1030
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2535,7 +2573,7 @@ msgstr ""
 "της, και μετά επιστρέφει στο τέλος του transcript: εκεί τα ψηφία ανοίγουν"
 " την επόμενη ρίψη, και η ένδειξη το λέει."
 
-#: ../../source/manuel_matchs.rst:1036
+#: ../../source/manuel_matchs.rst:1052
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2550,9 +2588,9 @@ msgid ""
 msgstr ""
 "Μια κίνηση που **δείχνεται** από το βίντεο δεν είναι κίνηση "
 "**επιλεγμένη**: το πλαίσιό της είναι περίγραμμα, χωρίς γέμισμα, στο "
-"μεταγραφικό όπως και στην ένδειξη. Μια ζαριά, μια χειρονομία διπλασιασμού "
-"ή μια παραίτηση δεν την αντικαθιστούν: γράφονται στο τέλος του εγγράφου, "
-"όπου επιστρέφει ο δείκτης. Τα *Delete*, *x*, *s*, *ENTER*, *j*, *k* και "
+"μεταγραφικό όπως και στην ένδειξη. Μια ζαριά, μια χειρονομία διπλασιασμού"
+" ή μια παραίτηση δεν την αντικαθιστούν: γράφονται στο τέλος του εγγράφου,"
+" όπου επιστρέφει ο δείκτης. Τα *Delete*, *x*, *s*, *ENTER*, *j*, *k* και "
 "το κλικ στην ανάλυση την επιλέγουν πρώτα· το ίδιο πλήκτρο, πατημένο ξανά,"
 " ενεργεί. Ένα κλικ στο κελί της, το *h* ή το *l* την επιλέγουν επίσης, "
 "και η ζαριά που πληκτρολογείται τη διορθώνει τότε επιτόπου. Μια εισαγωγή "
@@ -2560,17 +2598,17 @@ msgstr ""
 "την επιλέγει, και ό,τι πληκτρολογείται όσο το βίντεο είναι πίσω δεν έχει "
 "σημάδι."
 
-#: ../../source/manuel_matchs.rst:1046
+#: ../../source/manuel_matchs.rst:1062
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
 "repère."
 msgstr ""
-"Το *End*, ή ένα κλικ στην ένδειξη **Κίνηση N**, επιστρέφει στο τέλος του "
+"Το *End*, ή ένα κλικ στον δείκτη **Κίνηση N**, επιστρέφει στο τέλος του "
 "εγγράφου και βάζει το βίντεο εκεί που ήταν πριν από την επισκόπηση, "
 "ειδάλλως στο τελευταίο σημάδι."
 
-#: ../../source/manuel_matchs.rst:1049
+#: ../../source/manuel_matchs.rst:1065
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2598,7 +2636,7 @@ msgstr ""
 "(το τελευταίο προέρχεται από το RPM Fusion) — βλ. "
 ":ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1061
+#: ../../source/manuel_matchs.rst:1077
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2617,7 +2655,7 @@ msgstr ""
 "Fedora) και προτείνει το άνοιγμα του βίντεο σε εξωτερική εφαρμογή "
 "αναπαραγωγής."
 
-#: ../../source/manuel_matchs.rst:1068
+#: ../../source/manuel_matchs.rst:1084
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2631,7 +2669,7 @@ msgstr ""
 "αναπαραγωγή ή σε παύση όπως πριν. Μετά από τρεις ανεπιτυχείς "
 "επαναφορτώσεις, το πλαίσιο το επισημαίνει και προτείνει νέα προσπάθεια."
 
-#: ../../source/manuel_matchs.rst:1073
+#: ../../source/manuel_matchs.rst:1089
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2664,7 +2702,7 @@ msgstr ""
 "πρωτότυπο ούτε τροποποιείται ούτε διαγράφεται, και ένα υγιές αντίγραφο "
 "που υπάρχει ήδη χρησιμοποιείται χωρίς νέα επισκευή."
 
-#: ../../source/manuel_matchs.rst:1084
+#: ../../source/manuel_matchs.rst:1100
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2674,7 +2712,7 @@ msgstr ""
 "προβληματικές μεταβάσεις με την αιτία και την εντολή που επισκευάζει το "
 "αρχείο, έτοιμη προς αντιγραφή:"
 
-#: ../../source/manuel_matchs.rst:1091
+#: ../../source/manuel_matchs.rst:1107
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2686,7 +2724,7 @@ msgstr ""
 "εγκαταλείπει μετά τις τρεις επαναφορτώσεις του σε ένα ``.webm`` ή ένα "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1095
+#: ../../source/manuel_matchs.rst:1111
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2705,7 +2743,7 @@ msgstr ""
 "έναν άλλο εγκατεστημένο αποκωδικοποιητή H.264 (για παράδειγμα "
 "``openh264dec`` ή έναν αποκωδικοποιητή υλικού):"
 
-#: ../../source/manuel_matchs.rst:1105
+#: ../../source/manuel_matchs.rst:1121
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

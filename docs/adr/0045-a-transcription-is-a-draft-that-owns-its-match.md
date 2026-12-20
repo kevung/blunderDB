@@ -17,7 +17,8 @@ crash.
 1. **A Transcription is a draft, distinct from the Match it produces**: one row of a
    dedicated table holding a JSON document with its own format version (a shape change is a
    document version, never a `DatabaseVersion` migration). The row is written after every
-   recorded Action, in its own transaction. The undo stack stays in memory.
+   recorded Action, in its own transaction. The undo stack stays in memory, and
+   counts in turns (ADR-0127).
 2. **"Finish" (« Terminer ») materialises the Match and releases the draft; "Abandon"
    (« Abandonner ») releases it without a Match.** These are the only two exits: there is no
    separate save that leaves the draft open, and no "close draft". Finishing writes through
@@ -36,7 +37,13 @@ crash.
 4. **An Action is one player's act**: a double and its answer are two Actions, each with its
    Position and Decision. The side is proposed by the engine at entry and owned by the Action
    once recorded, so inserting or deleting never flips later sides; it creates one local
-   inconsistency instead.
+   inconsistency instead. One gesture moves the sides of Actions it was not aimed at, and only
+   when asked: `flip_onward` gives the Action under the Cursor and every later one of its
+   **game** to the other camp, for a roll forgotten or typed twice and found turns later. Plays
+   are mirrored; kinds, rolls, levels, Repères and Propositions are kept, so a pass, a resignation
+   and the game go to the other player, and the next games start from the score that gives. What
+   becomes illegal is kept and marked (rule 5). A game no longer won by its last checker would
+   swallow the next: the next one's score is then declared (ADR-0053).
 5. **Every inconsistency is derived, kept and marked — never stored, never deleted**: illegal
    move, double turn, impossible cube action, Action past the end of the match. Each is
    recomputed by replaying from the corrected Action. The saved Match carries none as data; an
@@ -78,4 +85,4 @@ crash.
 ## Guard
 
 `pkg/blunderdb/transcript/*_test.go` (`inconsistency_test.go`, `replay_test.go`,
-`gestures_test.go`, `mat_test.go`).
+`gestures_test.go`, `flip_onward_test.go`, `mat_test.go`).

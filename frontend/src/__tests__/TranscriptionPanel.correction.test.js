@@ -156,7 +156,7 @@ describe('les mêmes gestes à la souris', () => {
         /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation(() => Promise.resolve(state(annotated(), { can_undo: true, can_redo: true })));
         await openedPanel(annotated(), { can_undo: true, can_redo: true });
         for (const [title, kind] of [
-            [/Undo the last gesture/i, 'undo'],
+            [/Undo the last turn/i, 'undo'],
             [/Redo the undone gesture/i, 'redo']
         ]) {
             /** @type {any} */ (ApplyTranscriptionGesture).mockClear();
@@ -171,7 +171,7 @@ describe('les mêmes gestes à la souris', () => {
     // aussi pour le clavier, où aucun bouton grisé n'a jamais rien dit.
     test('annuler sur une pile vide répond au lieu de se taire', async () => {
         await openedPanel();
-        await fireEvent.click(screen.getByTitle(/Undo the last gesture/i));
+        await fireEvent.click(screen.getByTitle(/Undo the last turn/i));
         expect(get(transcriptionNoticeStore)?.key).toBe('transcription.notice.nothingToUndo');
         expect(gestures()).toEqual([]);
     });

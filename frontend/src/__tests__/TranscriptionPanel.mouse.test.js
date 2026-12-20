@@ -223,14 +223,29 @@ describe('le menu contextuel du Transcript', () => {
         expect(kinds()).toEqual(['cursor_to', 'delete']);
     });
 
-    test('les quatre entrées sont les quatre corrections, et rien de plus', async () => {
+    test('les cinq entrées sont les cinq corrections, et rien de plus', async () => {
         const { container } = await mount(draftState('checker', 2));
 
         await fireEvent.contextMenu(/** @type {Element} */ (container.querySelector('[data-index="1"]')), { clientX: 40, clientY: 60 });
         await tick();
 
         const menu = /** @type {Element} */ (document.querySelector('.context-menu'));
-        expect([...menu.querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual(['Insert before', 'Insert after', 'Delete', 'Change side']);
+        expect([...menu.querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual([
+            'Insert before',
+            'Insert after',
+            'Delete',
+            'Change side',
+            'Change side from here to the end of the game'
+        ]);
+    });
+
+    test('« jusqu’à la fin de la partie » part de la cellule visée, en un seul geste', async () => {
+        const { container } = await mount(draftState('checker', 2));
+        await fireEvent.contextMenu(/** @type {Element} */ (container.querySelector('[data-index="0"]')), { clientX: 40, clientY: 60 });
+        await tick();
+        await fireEvent.click(menuItemNamed('Change side from here to the end of the game'));
+        await settle();
+        expect(kinds()).toEqual(['cursor_to', 'flip_onward']);
     });
 });
 

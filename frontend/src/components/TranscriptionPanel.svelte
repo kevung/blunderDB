@@ -512,8 +512,8 @@
                 return { Kind: 'cursor_to', At: command.index, Hole: !!command.hole };
             case COMMAND.CHOOSE:
                 return { Kind: 'cursor_to', At: annotated?.cursor ?? 0, Hole: false };
-            // Gestes de correction, sans camp : le moteur le propose, seul
-            // `flip_side` le change (ADR-0045 §4).
+            // Gestes de correction, sans camp : le moteur le propose, seuls
+            // `flip_side` et `flip_onward` le changent (ADR-0045 §4).
             case COMMAND.INSERT_BEFORE:
                 return { Kind: 'insert_before' };
             case COMMAND.INSERT_AFTER:
@@ -522,6 +522,8 @@
                 return { Kind: 'delete' };
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
+            case COMMAND.FLIP_ONWARD:
+                return { Kind: 'flip_onward' };
             // Pile en mémoire dans transcript.Editor, hors de transcript.Apply (pure).
             case COMMAND.UNDO:
                 return { Kind: 'undo' };
@@ -580,7 +582,13 @@
             // The keys are ahead of the gestures: one die alone is the first when the second is awaited.
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
-            if (firstDie || CUBE_KINDS.has(command.kind)) rewound = (shown || rewound) && behind;
+            if (firstDie || CUBE_KINDS.has(command.kind)) {
+                rewound = (shown || undone || rewound) && behind;
+                undone = false;
+            }
+            // The video gone back past the roll being typed shows a play already seen, as a
+            // play shown or undone does: between two dice or before Enter alike.
+            if (rollTick !== null && now !== null && now < rollTick) rewound = true;
             if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
@@ -870,6 +878,8 @@
     // What is typed was begun on a play the video went back to: no gesture takes an instant
     // until the video is past the last Repère again.
     let rewound = false;
+    // The last thing done was to undo: the Cursor is at the end, the video where it was reviewed.
+    let undone = false;
     // The play the assistant last asked the engine to select, as its index in the engine's list,
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
@@ -1129,18 +1139,6 @@
         return false;
     }
 
-    /** Whether the engine holds a new roll, both dice typed, without a play. */
-    function rollUnplayed() {
-        const entry = get(transcriptionStore)?.annotated?.entry;
-        return !!entry && !entry.replacing && !entry.selected && entry.dice?.[0] > 0 && entry.dice?.[1] > 0;
-    }
-
-    /** Whether the engine holds a new entry whose roll was erased. */
-    function rollErased() {
-        const entry = get(transcriptionStore)?.annotated?.entry;
-        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
-    }
-
     /** The draft a decoding goes on. */
     function decodedDraft() {
         const now = get(transcriptionStore);
@@ -1190,15 +1188,7 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
-                    const erased = rollErased();
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
-                    // The panel selects a play, or records a dance, on its own once the second die is
-                    // typed: the step between the two was never on screen, and no key answers it. A roll
-                    // erased before its plays came has no such step: it is the one given back.
-                    const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
-                    if (!walked || !rollUnplayed() || (walked === 'canUndo' && erased) || !get(transcriptionHistoryStore)[walked]) continue;
-                    if (!(await applyGesture(id, gesture, stillOurs))) return;
-                    if (walked === 'canRedo' && rollErased() && !(await applyGesture(id, { Kind: 'undo' }, stillOurs))) return;
                 }
                 error = '';
             })
@@ -1766,7 +1756,8 @@
             { label: $t('transcription.insertBefore'), onClick: () => menuCommand(at, COMMAND.INSERT_BEFORE) },
             { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER) },
             { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE) },
-            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE) }
+            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE) },
+            { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD) }
         ];
     });
 
@@ -2032,7 +2023,7 @@
 
     // Document-changing commands a button also offers: both go through runCommand.
     /** @type {Set<string>} */
-    const EDITS = new Set([COMMAND.INSERT_BEFORE, COMMAND.INSERT_AFTER, COMMAND.DELETE, COMMAND.FLIP_SIDE, COMMAND.UNDO, COMMAND.REDO]);
+    const EDITS = new Set([COMMAND.INSERT_BEFORE, COMMAND.INSERT_AFTER, COMMAND.DELETE, COMMAND.FLIP_SIDE, COMMAND.FLIP_ONWARD, COMMAND.UNDO, COMMAND.REDO]);
     // Commands after which the panel re-reads the Cursor the engine chose:
     // walking, every edit, and the cube gestures (which may correct in place).
     /** @type {Set<string>} */
@@ -2078,6 +2069,7 @@
         ranked = [];
         unranked = false;
         danced = false;
+        undone = kind === COMMAND.UNDO;
         order().settle(run([{ kind }]), settleCursor);
         panelEl?.focus({ preventScroll: true });
     }

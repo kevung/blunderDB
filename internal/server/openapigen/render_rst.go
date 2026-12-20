@@ -133,6 +133,9 @@ geste qui nomme l'autre camp (` + "``Side``" + ` avec ` + "``HasSide``" + `) gar
 ` + "``annotated.resign_side``" + ` dit à tout instant qui abandonnerait. ` + "``flip_side``" + `
 retourne les pas du coup avec le camp, et laisse l'action chargée : un ` + "``double``" + `,
 un ` + "``take``" + ` ou un ` + "``pass``" + ` qui suit se pose après un coup de pions.
+` + "``flip_onward``" + ` fait de même de l'action du curseur et de toutes les suivantes,
+jusqu'à la fin de sa partie : un jet oublié ou tapé deux fois les laisse toutes au
+mauvais joueur. Repères et propositions y restent.
 
 Une ` + "``decision_ms``" + ` accompagnée de ` + "``decision_estimated``" + ` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.

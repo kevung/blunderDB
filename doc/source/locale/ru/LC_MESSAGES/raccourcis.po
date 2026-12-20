@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:26+0100\n"
+"POT-Creation-Date: 2026-12-20 16:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -2100,11 +2100,12 @@ msgstr "Щелчок правой кнопкой (по ячейке)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
-"Открыть исправления этого действия: вставить до, вставить после, удалить,"
-" сменить сторону. Курсор при этом переводится на ячейку."
+"Открыть исправления этого действия: вставить перед, вставить после, "
+"удалить, сменить сторону, сменить сторону отсюда до конца партии. Курсор "
+"при этом переводится на ячейку."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2163,16 +2164,21 @@ msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle.
 msgstr "Передать действие курсора другой стороне вместе с перевёрнутым ходом."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Отменить последний жест над черновиком."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Отменить последний ход целиком (кубики, ход, подтверждение) или последний"
+" кубик ещё не записанного броска. Перемещения курсора не считаются."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-SHIFT-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Вернуть отменённый жест."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Вернуть только что отменённое."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3208,3 +3214,6 @@ msgstr "Закрыть справку."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Перевести курсор в конец документа, в режиме «Ввод»."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Отменить последний жест над черновиком."
