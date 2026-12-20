@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Calibration : pion du joueur 1 introuvable",
                     "orientation": "Calibration : plateau non reconnu",
+                    "draft": "Vidéo différente du brouillon",
                     "unreadable": "Image illisible"
                 },
                 "why": {

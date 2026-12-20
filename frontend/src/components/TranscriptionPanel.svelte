@@ -829,6 +829,8 @@
      */
     function readMove(pos) {
         stopReading();
+        // A play the assistant picked already is under the next validation.
+        if (annotated?.entry?.assist) return;
         // The constant first: a published version carries none of what follows.
         if (!VISION_AVAILABLE || !assisting || !assistCalibrated || mode !== MODE.ENTRY || ranked.length === 0) return;
         const roll = rollToRead(annotated, pos, rollTick, draftId);
@@ -837,6 +839,16 @@
         moveAssistant ??= createMoveAssistant({ src, calibration, decide: ReadTranscribedPlay, onreading: (r) => (moveReading = r) });
         moveAssistant.start(roll);
     }
+
+    // A roll typed before the assistant, its calibration or the video was there is read once they are.
+    $effect(() => {
+        if (!assisting || !assistCalibrated) return;
+        void calibration;
+        untrack(() => {
+            const now = get(transcriptionKeyStore);
+            if (now.phase === PHASE.ROLL && !now.awaitingCandidates && moveReading === null) readMove(rollPosition(now));
+        });
+    });
 
     // A play goes under the next validation only while it is sure and read up to the playback;
     // the user's own choice of a line, or a step on the board, is never replaced.

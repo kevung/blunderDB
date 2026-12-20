@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Kalibrointi: pelaajan 1 nappulaa ei löytynyt",
                     "orientation": "Kalibrointi: lautaa ei tunnistettu",
+                    "draft": "Video poikkeaa luonnoksesta",
                     "unreadable": "Kuvaa ei voi lukea"
                 },
                 "why": {

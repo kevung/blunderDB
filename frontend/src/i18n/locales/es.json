@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Calibración: ficha del jugador 1 no encontrada",
                     "orientation": "Calibración: tablero no reconocido",
+                    "draft": "El vídeo difiere del borrador",
                     "unreadable": "Imagen ilegible"
                 },
                 "why": {

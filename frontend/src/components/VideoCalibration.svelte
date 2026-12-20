@@ -51,6 +51,8 @@
     let tracing = $state(null);
     const capturing = $derived(capture !== null || tracing !== null);
     let failed = $state(/** @type {'' | 'corners' | 'moved'} */ (''));
+    /** The picture of the instant asked for is not on screen yet: no click is taken on the one before. */
+    let waiting = $state(false);
     let overlayTooSmall = $state(false);
     let ghosts = $state(true);
     /** @type {HTMLDivElement | null} */
@@ -138,6 +140,20 @@
         overlayTooSmall = false;
         pointer = null;
     }
+
+    $effect(() => {
+        if (!capturing || !video?.addEventListener) return;
+        const media = video;
+        const look = () => (waiting = media.seeking);
+        look();
+        media.addEventListener('seeking', look);
+        media.addEventListener('seeked', look);
+        return () => {
+            waiting = false;
+            media.removeEventListener('seeking', look);
+            media.removeEventListener('seeked', look);
+        };
+    });
 
     /** @param {PointerEvent} e */
     function locate(e) {
@@ -311,7 +327,7 @@
         </div>
         {#if capturing}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="calib-capture" data-testid="calibration-capture" onpointermove={onMove} onpointerdown={onClick}></div>
+            <div class="calib-capture" class:waiting={waiting && capture?.length === 0} data-testid="calibration-capture" onpointermove={onMove} onpointerdown={onClick}></div>
         {/if}
     </div>
 
@@ -329,7 +345,9 @@
             <span class="calib-step" data-testid="calibration-overlay-step">▭ {tracing.length + 1}/2</span>
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else if capture}
-            <span class="calib-step" data-testid="calibration-step">{capture.length + 1}/{TABLE_CORNERS.length + 1} · {TABLE_CORNERS[capture.length] ?? $t('video.calibChecker')}</span>
+            <span class="calib-step" data-testid="calibration-step">
+                {waiting && capture.length === 0 ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {TABLE_CORNERS[capture.length] ?? $t('video.calibChecker')}
+            </span>
             <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}>
                 ↶
             </button>
@@ -443,6 +461,9 @@
         cursor: crosshair;
         touch-action: none;
     }
+    .calib-capture.waiting {
+        cursor: progress;
+    }
     .loupe {
         position: absolute;
         top: 36px;
@@ -506,6 +527,10 @@
         border: 0;
         background: rgb(0 0 0 / 0.6);
         color: white;
+    }
+    /* Without this WebKitGTK draws the control on its own light ground, under white text. */
+    .calib-select {
+        appearance: none;
     }
     .calib-name {
         width: 7em;

@@ -126,6 +126,42 @@ afterEach(() => {
 });
 
 describe('the play read on the video', () => {
+    test('the play is found by its steps, in whatever order the engine lists them', async () => {
+        const others = [PLAYS[2], PLAYS[0], PLAYS[1]];
+        /** @type {any} */ (TranscriptionCandidates).mockResolvedValue(
+            candidatesAnswer(
+                others,
+                [0, 1, 2].map((index) => ({ index, move: others[index].notation, equity: 0.1 - index / 10 }))
+            )
+        );
+        await rolled();
+        await tell({ index: 1 });
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 2, Steps: PLAYS[1].steps, Assist: { state: 'sure' } });
+    });
+
+    test('a play the list does not have is not picked', async () => {
+        await rolled();
+        const n = gestures().length;
+        await tell({ index: 1 }, { verdict: { steps: [step(6, 4)], state: 'sure', ms: 0, answered: false } });
+        expect(since(n)).toEqual([]);
+        expect(status()?.getAttribute('data-state')).not.toBe('sure');
+    });
+
+    test.each([
+        ['the assistant turned on', null, async () => setAssistOn(true)],
+        ['the board calibrated', { name: 'old', clicks: [], modelToImage: [] }, async () => fakeVideo.oncalibration?.(CALIBRATION)]
+    ])('a roll typed before %s is read', async (_name, calibration, act) => {
+        setAssistOn(calibration !== null);
+        await rolled(calibration ?? CALIBRATION);
+        expect(assistant.rolls).toHaveLength(0);
+        await act();
+        await settle();
+        expect(assistant.rolls).toHaveLength(1);
+        expect(assistant.rolls[0]).toMatchObject({ rollMs: 65000, position: { dice: [2, 1] } });
+        await tell({ index: 2 });
+        expect(status()?.getAttribute('data-state')).toBe('sure');
+    });
+
     test('a sure play goes under the next roll, which writes it as a Proposition', async () => {
         await rolled();
         expect(assistant.rolls).toHaveLength(1);

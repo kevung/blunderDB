@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Kalibrierung: kein Stein von Spieler 1 gefunden",
                     "orientation": "Kalibrierung: Brett nicht erkannt",
+                    "draft": "Video weicht vom Entwurf ab",
                     "unreadable": "Bild unlesbar"
                 },
                 "why": {

@@ -187,6 +187,16 @@ describe('reading the play of a roll', () => {
         expect(b.told.every((r) => r.verdict === null)).toBe(true);
     });
 
+    it('a board it knew that no longer matches is a draft apart from the video, not a bad calibration', async () => {
+        const b = bench({ verdict: NONE });
+        b.assistant.start(roll());
+        await finished(b.told);
+        b.decide.mockImplementation(async (r) => ({ oriented: false, view: r.view, verdict: NONE }));
+        b.assistant.start(roll('b'));
+        await finished(b.told, 'b');
+        expect(b.told.at(-1)).toMatchObject({ key: 'b', problem: 'draft', verdict: null });
+    });
+
     it('a play found after the roll was left is not told', async () => {
         /** @type {(v: any) => void} */
         let release = () => {};

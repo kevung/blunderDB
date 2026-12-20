@@ -78,6 +78,8 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
     let close = null;
     /** @type {{ homeRight: boolean, player1Bottom: boolean, player1Light: boolean } | null} */
     let view = null;
+    /** Le plateau a déjà été reconnu avec cette calibration : s'il ne l'est plus, le brouillon s'écarte. */
+    let recognised = false;
     /** @type {boolean | null} */
     let light = null;
     /** @type {AbortController | null} */
@@ -138,7 +140,8 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             const known = payload(before, rest.ms);
             const answer = await decide({ position: roll.position, view: { homeRight, player1Bottom: true, player1Light: light }, known, readings: [] });
             signal.throwIfAborted();
-            if (!answer.oriented) return tell({ problem: 'orientation' });
+            if (!answer.oriented) return tell({ problem: recognised ? 'draft' : 'orientation' });
+            recognised = true;
             view = answer.view;
         }
         /** @type {object[]} */

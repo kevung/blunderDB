@@ -10,6 +10,7 @@ import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { loadCalibrations, saveCalibrations, pictureRect, pointerToPicture, freeName, overlayInFrame, calibrateTables } from '../services/videoCalibration.js';
+import { tick } from 'svelte';
 import { calibrateBoard } from '../vision/geometry/index.js';
 import { closeOnEscape } from '../services/escapeService.js';
 import VideoCalibration from '../components/VideoCalibration.svelte';
@@ -194,16 +195,21 @@ describe('VideoCalibration', () => {
         }
     });
 
-    test('a first corner clicked while the video still seeks is not taken, until the picture is there', async () => {
-        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+    test('while the video seeks, the step says so and no corner is taken, until the picture is there', async () => {
+        const media = Object.assign(new EventTarget(), video);
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (media) } });
+        const seek = async (/** @type {boolean} */ on) => {
+            media.seeking = on;
+            media.dispatchEvent(new Event(on ? 'seeking' : 'seeked'));
+            await tick();
+        };
         await fireEvent.click(r.getByTestId('calibration-start'));
-        video.seeking = true;
-        try {
-            await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
-            expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
-        } finally {
-            video.seeking = false;
-        }
+        expect(r.getByTestId('calibration-step').textContent).not.toContain('⏳');
+        await seek(true);
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+        expect(r.getByTestId('calibration-step').textContent).toContain('⏳ 1/9');
+        await seek(false);
+        expect(r.getByTestId('calibration-step').textContent).not.toContain('⏳');
         await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
         expect(r.getByTestId('calibration-step').textContent).toContain('2/9');
     });

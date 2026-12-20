@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Calibration: no player 1 checker found",
                     "orientation": "Calibration: board not recognised",
+                    "draft": "Video differs from the draft",
                     "unreadable": "Unreadable picture"
                 },
                 "why": {
