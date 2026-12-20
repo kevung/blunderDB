@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
 // Thresholds in natural log units, set on the eight matches of the campaign. They
@@ -46,11 +47,15 @@ const (
 
 // Verdict is the play the readings show.
 type Verdict struct {
-	// Index is the play's place in domain.LegalMoves, the one a
-	// select_candidate gesture names; -1 when no play explains the pictures.
-	Index  int    `json:"index"`
-	State  Doubt  `json:"state"`
-	Reason string `json:"reason,omitempty"`
+	// Index is the play's place in the list [Discriminate] read, -1 when no play
+	// explains the pictures. It says nothing outside this package: a caller with a
+	// list of its own finds the play by its Steps.
+	Index int `json:"-"`
+	// Steps are the play's, as transcript.Candidates spells them whatever the order
+	// of the dice; empty when no play explains the pictures.
+	Steps  []domain.CheckerStep `json:"steps"`
+	State  Doubt                `json:"state"`
+	Reason string               `json:"reason,omitempty"`
 	// MS is the instant of the last picture showing the play.
 	MS int64 `json:"ms"`
 	// Answered: the same next play of the game was seen twice on top of this one;
@@ -66,6 +71,8 @@ type Verdict struct {
 // After the first, pictures less clear than it are left out, however many: a play
 // taken back on such pictures alone still reads sure.
 func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, error) {
+	// One play has two spellings, one for each order of the dice.
+	pos.Dice = transcript.CandidateDice(pos.Dice)
 	none := Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}
 	plays := domain.LegalMoves(&pos)
 	if len(plays) == 0 {
@@ -131,7 +138,7 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 			}
 			continue
 		}
-		next := Verdict{Index: play, State: Sure, MS: r.MS}
+		next := Verdict{Index: play, Steps: plays[play].Steps, State: Sure, MS: r.MS}
 		if score-rival < sureMargin {
 			next.State, next.Reason = Check, ReasonClose
 		}

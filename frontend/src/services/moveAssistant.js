@@ -12,10 +12,10 @@ import { homeOnRight } from '../vision/geometry/index.js';
 import { logger } from '../utils/logger.js';
 
 /**
- * @typedef {{ index: number, state: 'sure' | 'check', reason?: string, ms: number, answered: boolean }} Verdict
+ * @typedef {{ steps: { from: number, to: number }[] | null, state: 'sure' | 'check', reason?: string, ms: number, answered: boolean }} Verdict
  * @typedef {{ key: string, position: any, rollMs: number, previousEndMs: number | null, nextRollMs: number | null }} Roll
  *   `key` : ce à quoi le verdict se rattache ; `position` : avant le jet, dés et camp au trait posés
- * @typedef {'color' | 'orientation' | 'unreadable'} Problem
+ * @typedef {'color' | 'orientation' | 'draft' | 'unreadable'} Problem
  * @typedef {{ key: string, reading: boolean, verdict: Verdict | null, readToMs: number, problem?: Problem }} MoveReading
  */
 
@@ -78,6 +78,8 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
     let close = null;
     /** @type {{ homeRight: boolean, player1Bottom: boolean, player1Light: boolean } | null} */
     let view = null;
+    /** Le plateau a déjà été reconnu avec cette calibration : s'il ne l'est plus, le brouillon s'écarte. */
+    let recognised = false;
     /** @type {boolean | null} */
     let light = null;
     /** @type {AbortController | null} */
@@ -138,7 +140,8 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             const known = payload(before, rest.ms);
             const answer = await decide({ position: roll.position, view: { homeRight, player1Bottom: true, player1Light: light }, known, readings: [] });
             signal.throwIfAborted();
-            if (!answer.oriented) return tell({ problem: 'orientation' });
+            if (!answer.oriented) return tell({ problem: recognised ? 'draft' : 'orientation' });
+            recognised = true;
             view = answer.view;
         }
         /** @type {object[]} */
@@ -170,7 +173,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
         const last = /** @type {Verdict | null} */ (verdict);
         // Nothing the picture shows is a play of this roll: the board may have been turned round, so the next
         // roll checks the board again.
-        if (!last || last.index < 0) view = null;
+        if (!last?.steps?.length) view = null;
         tell(readings.length > 0 ? { verdict: last, readToMs } : { problem: 'unreadable' });
     }
 

@@ -328,6 +328,13 @@ describe('the anchor', () => {
         expect(anchorSlot(request, [...doubled, { kind: 'pass', tick_ms: 1000, assist: { state: 'uncertain', reason: 'gameEnd' } }])).toBe(2);
     });
 
+    test('a roll the user typed is his even where its play is proposed', () => {
+        const picked = [roll(1000), roll(2000, { ...CHECK, play_only: true })];
+        const request = { id: 1, trace: null, at: 2 };
+        anchorSlot(request, picked);
+        expect(anchorSlot(request, picked)).toBe(2);
+    });
+
     test('at the start of the draft, or before any instant, the slot itself', () => {
         const request = { id: 1, trace: null, at: 0 };
         expect(anchorSlot(request, [])).toBe(0);

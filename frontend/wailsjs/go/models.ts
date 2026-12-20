@@ -38,7 +38,7 @@ export namespace assist {
 	    }
 	}
 	export class Verdict {
-	    index: number;
+	    steps: domain.CheckerStep[];
 	    state: string;
 	    reason?: string;
 	    ms: number;
@@ -50,12 +50,30 @@ export namespace assist {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.index = source["index"];
+	        this.steps = this.convertValues(source["steps"], domain.CheckerStep);
 	        this.state = source["state"];
 	        this.reason = source["reason"];
 	        this.ms = source["ms"];
 	        this.answered = source["answered"];
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class View {
 	    homeRight: boolean;
@@ -12820,6 +12838,7 @@ export namespace transcript {
 	    state: string;
 	    reason?: string;
 	    seen?: string;
+	    play_only?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Assist(source);
@@ -12830,6 +12849,7 @@ export namespace transcript {
 	        this.state = source["state"];
 	        this.reason = source["reason"];
 	        this.seen = source["seen"];
+	        this.play_only = source["play_only"];
 	    }
 	}
 	export class Action {
@@ -12976,6 +12996,7 @@ export namespace transcript {
 	    side: number;
 	    dice: number[];
 	    selected: boolean;
+	    roll_tick_ms?: number;
 	    review: boolean;
 	    kind: string;
 	    game_start: boolean;
@@ -12993,6 +13014,7 @@ export namespace transcript {
 	        this.side = source["side"];
 	        this.dice = source["dice"];
 	        this.selected = source["selected"];
+	        this.roll_tick_ms = source["roll_tick_ms"];
 	        this.review = source["review"];
 	        this.kind = source["kind"];
 	        this.game_start = source["game_start"];

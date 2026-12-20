@@ -195,6 +195,8 @@ type EntryInfo struct {
 	Side     int    `json:"side"`
 	Dice     [2]int `json:"dice"`
 	Selected bool   `json:"selected"`
+	// RollTickMS is the roll's Repère, nil without one.
+	RollTickMS *int64 `json:"roll_tick_ms,omitempty"`
 	// Review marks a play the user has to look at again — see [Entry].
 	Review bool `json:"review"`
 
@@ -320,14 +322,15 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 	out.Next = s.next(doc.NextScore)
 	if e := doc.Entry; e != nil {
 		out.Entry = &EntryInfo{
-			At:        e.At,
-			Replacing: e.Mode == EntryReplace,
-			Side:      e.Side,
-			Dice:      e.Dice,
-			Selected:  e.Selected,
-			Review:    e.Review,
-			Kind:      KindChecker,
-			GameStart: slotOpensGame(out, e.At, e.Mode == EntryReplace),
+			At:         e.At,
+			Replacing:  e.Mode == EntryReplace,
+			Side:       e.Side,
+			Dice:       e.Dice,
+			Selected:   e.Selected,
+			RollTickMS: e.RollTickMS,
+			Review:     e.Review,
+			Kind:       KindChecker,
+			GameStart:  slotOpensGame(out, e.At, e.Mode == EntryReplace),
 		}
 		if e.Assist != nil {
 			as := *e.Assist

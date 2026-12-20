@@ -33,7 +33,7 @@ func TestDeleteMatchKeepsFlaggedPosition(t *testing.T) {
 	if err := db.SetupDatabase(filepath.Join(dir, "keep-flagged.db")); err != nil {
 		t.Fatalf("SetupDatabase: %v", err)
 	}
-	defer db.db.Close()
+	defer func() { _ = db.Close() }()
 
 	matchOnly := InitializePosition()
 	matchOnly.Dice = [2]int{6, 5}

@@ -15,6 +15,16 @@
  */
 export const ASSIST_MARK = Object.freeze({ sure: '○', check: '◇', uncertain: '△' });
 
+/**
+ * L'Action vient-elle tout entière de l'assistant, jet compris ? Sinon l'utilisateur a saisi le jet :
+ * seul le coup est proposé, et le jet lui survit.
+ *
+ * @param {any} action
+ */
+export function isWhollyProposed(action) {
+    return !!action?.assist && !action.assist.play_only;
+}
+
 /** @param {any} state */
 export function isDoubtful(state) {
     return state === 'check' || state === 'uncertain';

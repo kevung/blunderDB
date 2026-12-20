@@ -14,7 +14,7 @@ import (
 // assistant would have read off a video, in their order.
 func timedMatch(t *testing.T) []Action {
 	t.Helper()
-	timedOnce.Do(func() { timedMatchCache = buildTimedMatch(t) })
+	timedOnce.Do(func() { timedMatchCache = buildTimedMatch(t, 7, 3) })
 	out := make([]Action, len(timedMatchCache))
 	for i, a := range timedMatchCache {
 		out[i] = a.clone()
@@ -27,8 +27,8 @@ var (
 	timedMatchCache []Action
 )
 
-func buildTimedMatch(t *testing.T) []Action {
-	ed := playLegalMatch(t, 7, 3)
+func buildTimedMatch(t *testing.T, seed int64, length int) []Action {
+	ed := playLegalMatch(t, seed, length)
 	out := make([]Action, len(ed.Doc.Actions))
 	for i, a := range ed.Doc.Actions {
 		a = a.clone()
@@ -193,6 +193,113 @@ func TestAssistWithdrawOneOrAll(t *testing.T) {
 	}
 	if ed.Doc.Cursor < 0 || ed.Doc.Cursor > len(ed.Doc.Actions) {
 		t.Errorf("Cursor %d out of the document", ed.Doc.Cursor)
+	}
+}
+
+// playOnly makes the checker plays among picked the assistant's, on rolls the user typed.
+func playOnly(doc *Document, picked ...int) {
+	for _, i := range picked {
+		if a := &doc.Actions[i]; a.Kind == KindChecker {
+			a.Assist = &Assist{State: AssistSure, PlayOnly: true}
+		}
+	}
+}
+
+// Where the user typed the roll, withdrawing takes the play and nothing else: the roll,
+// its Repère and its place stay, and every game stays the one it was.
+func TestAssistWithdrawKeepsTheTypedRolls(t *testing.T) {
+	t.Run("games passed", func(t *testing.T) { withdrawTyped(t, 7, timedMatch(t)) })
+	t.Run("a game borne off", func(t *testing.T) { withdrawTyped(t, 5, buildTimedMatch(t, 37, 5)) })
+}
+
+func withdrawTyped(t *testing.T, length int, match []Action) {
+	doc := New(length)
+	for _, a := range match {
+		doc.Actions = append(doc.Actions, a.clone())
+	}
+	doc.Cursor = len(doc.Actions)
+	for i := range match {
+		if i%5 != 0 {
+			playOnly(&doc, i)
+		}
+	}
+	whole := Replay(doc, 0)
+	if len(whole.Games) < 2 {
+		t.Fatalf("%d game in the match, want several", len(whole.Games))
+	}
+	for name, g := range map[string]Gesture{
+		"all":      {Kind: GestureAssistWithdraw, At: 0, To: len(match)},
+		"one":      {Kind: GestureAssistWithdraw, At: 1, To: 2},
+		"from one": {Kind: GestureAssistWithdraw, At: 4, To: len(match)},
+	} {
+		ed := NewEditor(doc)
+		applyAll(t, ed, g)
+		if len(ed.Doc.Actions) != len(match) {
+			t.Fatalf("%s: %d actions left of %d", name, len(ed.Doc.Actions), len(match))
+		}
+		for i, a := range ed.Doc.Actions {
+			was := doc.Actions[i]
+			if a.Side != was.Side || a.Dice != was.Dice || !reflect.DeepEqual(a.RollTickMS, was.RollTickMS) || !reflect.DeepEqual(a.TickMS, was.TickMS) {
+				t.Fatalf("%s: action %d is %+v, was %+v", name, i, a, was)
+			}
+			gone := was.Assist != nil && i >= g.At && i < g.To
+			if gone != (a.Kind == KindUnrecorded) || gone && (a.Assist != nil || len(a.Steps) > 0) || !gone && !reflect.DeepEqual(a.Steps, was.Steps) {
+				t.Errorf("%s: action %d is a %s, was a %s", name, i, a.Kind, was.Kind)
+			}
+		}
+		ann := ed.Replay(0)
+		if len(ann.Games) != len(whole.Games) {
+			t.Errorf("%s: %d games, want %d", name, len(ann.Games), len(whole.Games))
+		}
+		for i, a := range ann.Actions {
+			if a.OpensGame != whole.Actions[i].OpensGame || a.Score != whole.Actions[i].Score {
+				t.Errorf("%s: action %d opens=%v at %v, want %v at %v", name, i, a.OpensGame, a.Score, whole.Actions[i].OpensGame, whole.Actions[i].Score)
+			}
+			for _, x := range a.Inconsistencies {
+				if x.Kind == DoubleTurn {
+					t.Errorf("%s: action %d: %s", name, i, x.Detail)
+				}
+			}
+		}
+		if !ed.Undo() || !reflect.DeepEqual(ed.Doc.Actions, doc.Actions) {
+			t.Errorf("%s: undo does not give everything back", name)
+		}
+	}
+}
+
+// What the decoding proposes goes around a roll the user typed, its play included.
+func TestAssistProposeKeepsTheTypedRolls(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1, 3)
+	playOnly(&doc, 1, 2)
+	typed := normActions(doc.Actions)
+	ed := NewEditor(doc)
+	// A roll half typed over one of them is the user's too.
+	applyAll(t, ed, Gesture{Kind: GestureCursorTo, At: 2}, die(5))
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 1, Actions: proposed([]Action{match[2]}, AssistCheck)})
+	if e := ed.Doc.Entry; e == nil || e.At != 3 || e.Dice != [2]int{5, 0} {
+		t.Errorf("the correction under way is now %+v", e)
+	}
+	if got := normActions(ed.Doc.Actions); len(got) != 4 || !reflect.DeepEqual([]Action{got[0], got[1], got[3]}, typed) {
+		t.Fatalf("proposing left %s, want the typed rolls around action 2", dumpActions(ed.Doc.Actions))
+	}
+	mine := proposed([]Action{match[2]}, AssistCheck)
+	mine[0].Assist.PlayOnly = true
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 1, Actions: mine})
+	if !ed.Doc.Actions[2].WhollyProposed() {
+		t.Error("a caller passes a Proposition off as a typed roll")
+	}
+}
+
+// A candidate named by its steps as well is refused when they are another play's.
+func TestSelectCandidate_RefusesAnotherPlay(t *testing.T) {
+	ed := NewEditor(New(7))
+	applyAll(t, ed, Gesture{Kind: GestureEnterDie, Die: 1}, Gesture{Kind: GestureEnterDie, Die: 4})
+	plays := Candidates(ed.Doc)
+	applyAll(t, ed, Gesture{Kind: GestureSelectCandidate, Candidate: 1, Steps: plays[1].Steps})
+	var bad *BadGesture
+	if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Candidate: 1, Steps: plays[2].Steps}); !errors.As(err, &bad) {
+		t.Errorf("err = %v, want a BadGesture", err)
 	}
 }
 
@@ -480,7 +587,12 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 	if len(ed.past) != before {
 		t.Error("the assistant's pick costs an undo")
 	}
-	if e := ed.Replay(0).Entry; e == nil || e.Assist == nil || *e.Assist != *sure {
+	applyAll(t, ed, Gesture{Kind: GestureClearDice}, Gesture{Kind: GestureEnterDie, Die: 3, TickMS: 61000, HasTick: true}, d(1))
+	if e := ed.Replay(0).Entry; e.RollTickMS == nil || *e.RollTickMS != 61000 {
+		t.Errorf("the entry does not say when its roll fell: %+v", e)
+	}
+	applyAll(t, ed, auto)
+	if e := ed.Replay(0).Entry; e == nil || e.Assist == nil || e.Assist.State != AssistSure || !e.Assist.PlayOnly {
 		t.Errorf("the entry does not say who picked the play: %+v", e)
 	}
 	for _, g := range []Gesture{d(4), {Kind: GestureClearDice}} {
@@ -532,8 +644,10 @@ func TestAssist_APlayThePriorChangedIsNeverSure(t *testing.T) {
 		if picked, err = Apply(picked, Gesture{Kind: GestureDouble}); err != nil {
 			t.Fatal(err)
 		}
-		if got := picked.Actions[0].Assist; got == nil || *got != a {
-			t.Errorf("select_candidate %+v writes %+v", a, got)
+		want := a
+		want.PlayOnly = true
+		if got := picked.Actions[0].Assist; got == nil || *got != want {
+			t.Errorf("select_candidate %+v writes %+v", want, got)
 		}
 		if _, err := Apply(doc, Gesture{Kind: GestureAssistPropose, Actions: []Action{action}}); err != nil {
 			t.Errorf("assist_propose %+v: %v", a, err)

@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"flag"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -26,6 +27,9 @@ import (
 // the canonical path, so two spellings of one file name one lock; falls back
 // beside the database if the cache directory cannot be created (ADR-0004).
 func LockPath(dbPath string) string {
+	if underTest() {
+		return canonical(dbPath) + ".lock"
+	}
 	dir := filepath.Join(xdg.CacheHome, "blunderDB", "locks")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		slog.Debug("lock directory unavailable; locking beside the database", "err", err)
@@ -34,6 +38,14 @@ func LockPath(dbPath string) string {
 	sum := sha256.Sum256([]byte(canonical(dbPath)))
 	return filepath.Join(dir, hex.EncodeToString(sum[:16])+".lock")
 }
+
+// startCache is the user's own cache directory, unless the environment names another.
+var startCache = xdg.CacheHome
+
+// underTest says whether a test binary is about to lock in the user's own cache, where
+// two files per database it creates would stay for good: they go beside the database, in
+// the test's temporary directory. A test that points the cache elsewhere gets it there.
+func underTest() bool { return flag.Lookup("test.v") != nil && xdg.CacheHome == startCache }
 
 // canonical spells dbPath as SQLite reports it once open (PRAGMA
 // database_list resolves symbolic links): an opener holds the gate under the

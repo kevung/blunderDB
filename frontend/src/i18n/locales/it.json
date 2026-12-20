@@ -1574,6 +1574,7 @@
                 "problem": {
                     "color": "Calibrazione: pedina del giocatore 1 non trovata",
                     "orientation": "Calibrazione: tavoliere non riconosciuto",
+                    "draft": "Video diverso dalla bozza",
                     "unreadable": "Immagine illeggibile"
                 },
                 "why": {

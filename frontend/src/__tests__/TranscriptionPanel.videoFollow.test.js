@@ -241,7 +241,7 @@ describe('the Cursor follows the video', () => {
             return new Promise((resolve) => pending.push(() => resolve(plain(id, gesture))));
         });
         await fireEvent.click(/** @type {HTMLElement} */ (document.querySelector('.cell[data-index="3"]')));
-        await settle(5);
+        await settle(20);
         let ms = 11000;
         while (pending.length) {
             ms += 250;

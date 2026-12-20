@@ -56,7 +56,9 @@ async function open(page, calibration) {
             return {
                 oriented: true,
                 view,
-                verdict: seen.length ? { index: 3, state: 'sure', ms: seen.at(-1).ms, answered: false } : { index: -1, state: 'check', reason: 'noPlay', ms: 0, answered: false }
+                verdict: seen.length
+                    ? { steps: (await w.go.database.Database.TranscriptionCandidates(42, 0)).candidates[3].steps, state: 'sure', ms: seen.at(-1).ms, answered: false }
+                    : { steps: null, state: 'check', reason: 'noPlay', ms: 0, answered: false }
             };
         };
     }, calibration);

@@ -536,7 +536,9 @@ révision et la même pile d'annulation que les autres :
   proposé peut ne donner que ``board_after`` : le moteur retrouve les pas du
   coup légal qui y mène, sinon le coup reste illégal et marqué ;
 * ``assist_withdraw`` (``At``, ``To``) retire les propositions des rangs
-  ``At`` à ``To`` exclu : une seule, ou toutes ;
+  ``At`` à ``To`` exclu : une seule, ou toutes. Là où l'utilisateur a saisi le
+  jet (``play_only``), seul le coup s'en va : le jet et son repère restent, le
+  coup devient ``unrecorded`` ;
 * ``assist_accept`` (``To``) accepte en bloc les propositions situées avant le
   rang ``To`` : l'action garde ``accepted: "bulk"``.
 
@@ -591,6 +593,9 @@ tour, ``validate`` ou un geste de videau, écrit le coup comme proposition.
 ``Assist``, en fait une saisie de l'utilisateur ; un ``state`` vide rend la
 ligne au moteur. Ce choix n'ajoute rien à la pile d'annulation et reste sans
 effet sur une correction en place.
+
+``Steps``, joint au rang ``Candidate`` de ``select_candidate``, nomme le coup : un
+rang qui en désigne un autre est refusé (**400**).
 
 ``validate`` sur une proposition laissée telle quelle l'accepte seule
 (``accepted: "one"``) ; la corriger en place en fait une saisie de
