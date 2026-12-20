@@ -1532,6 +1532,7 @@
             "edit": "Jugada {n}"
         },
         "modeEnter": "Intro: validar {move}",
+        "modeToEnd": "Volver al final (Fin)",
         "modeDigits": {
             "die1": "dígitos: completar la tirada",
             "answer": "sin dados: responder al cubo",

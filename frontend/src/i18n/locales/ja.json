@@ -1532,6 +1532,7 @@
             "edit": "{n} 手目"
         },
         "modeEnter": "Enter: {move} を確定",
+        "modeToEnd": "末尾に戻る (End)",
         "modeDigits": {
             "die1": "数字：ダイスを完成させる",
             "answer": "ダイスなし：キューブに答える",

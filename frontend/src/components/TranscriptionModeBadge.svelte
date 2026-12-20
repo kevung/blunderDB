@@ -3,8 +3,8 @@
     // sur celle du théâtre : la frappe change de sens selon la place du Cursor.
     import { t } from '../i18n';
 
-    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string, shown?: boolean} | null, dark?: boolean }} */
-    let { state: badge = null, dark = false } = $props();
+    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string, shown?: boolean} | null, dark?: boolean, onEnd?: (() => void) | null }} */
+    let { state: badge = null, dark = false, onEnd = null } = $props();
 
     let label = $derived(!badge ? '' : badge.mode === 'edit' ? $t('transcription.mode.edit', { n: badge.n }) : $t('transcription.mode.entry'));
     let enter = $derived(badge?.move ? $t('transcription.modeEnter', { move: badge.move }) : '');
@@ -27,19 +27,41 @@
     );
 </script>
 
+{#snippet text()}
+    {label}{#if proposal}<span class="mode-key"> · {proposal}</span>{/if}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
+{/snippet}
+
 {#if badge}
     <!-- Rogné à l'étroit, jamais masqué : le mode d'abord, le texte entier au survol. -->
-    <span
-        class="mode-badge"
-        class:dark
-        class:shown={badge.shown}
-        data-testid="transcription-mode"
-        data-mode={badge.mode}
-        title={[label, proposal, enter, digits].filter(Boolean).join(' · ')}
-        data-proposal={badge.proposal}
-    >
-        {label}{#if proposal}<span class="mode-key"> · {proposal}</span>{/if}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
-    </span>
+    {#if badge.mode === 'edit' && onEnd}
+        <!-- Le clic ne prend pas le focus : les touches restent au panneau. -->
+        <button
+            type="button"
+            class="mode-badge"
+            class:dark
+            class:shown={badge.shown}
+            data-testid="transcription-mode"
+            data-mode={badge.mode}
+            title={[$t('transcription.modeToEnd'), label, proposal, enter, digits].filter(Boolean).join(' · ')}
+            data-proposal={badge.proposal}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={onEnd}
+        >
+            {@render text()}
+        </button>
+    {:else}
+        <span
+            class="mode-badge"
+            class:dark
+            class:shown={badge.shown}
+            data-testid="transcription-mode"
+            data-mode={badge.mode}
+            title={[label, proposal, enter, digits].filter(Boolean).join(' · ')}
+            data-proposal={badge.proposal}
+        >
+            {@render text()}
+        </span>
+    {/if}
 {/if}
 
 <style>
@@ -58,6 +80,11 @@
         font-size: var(--font-size-small);
         color: var(--color-text);
         background: var(--color-surface-alt);
+    }
+
+    button.mode-badge {
+        font-family: inherit;
+        cursor: pointer;
     }
 
     /* Comme la cellule du Transcript : pleine pour un coup choisi, en contour pour un coup que

@@ -1532,6 +1532,7 @@
             "edit": "Zug {n}"
         },
         "modeEnter": "Enter: {move} übernehmen",
+        "modeToEnd": "Zurück zum Ende (Ende)",
         "modeDigits": {
             "die1": "Ziffern: Wurf vervollständigen",
             "answer": "keine Würfel: Doppler beantworten",

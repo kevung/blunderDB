@@ -180,6 +180,37 @@ describe('a play the video only shows', () => {
     });
 });
 
+describe('back to the end', () => {
+    test.each([
+        ['the End key', () => press('End')],
+        ['the indicator', () => fireEvent.click(/** @type {HTMLElement} */ (badge()))]
+    ])('%s brings the Cursor and the video back to where the typing was', async (_name, go) => {
+        await shownPlay();
+        await go();
+        await settle(20);
+        expect(sent()).toEqual([{ Kind: 'cursor_to', At: 3, Hole: false }]);
+        expect(fakeVideo.seeks).toEqual([40000]);
+    });
+
+    test('a video that never reached the part to transcribe goes to the last Repère', async () => {
+        engine.cursor = 1;
+        await openDraft(state().annotated);
+        fakeVideo.now = 12000;
+        press('End');
+        await settle(20);
+        expect(fakeVideo.seeks).toEqual([34000]);
+    });
+
+    test('the video is never taken back', async () => {
+        engine.cursor = 1;
+        await openDraft(state().annotated);
+        fakeVideo.now = 90000;
+        press('End');
+        await settle(20);
+        expect(fakeVideo.seeks).toEqual([]);
+    });
+});
+
 describe('the keyboard machine on a play only shown', () => {
     const loaded = { ...initialKeyState(), phase: PHASE.ROLL, dice: [5, 2], candidateCount: 2 };
     /** @param {Partial<KeyboardEvent>} event @param {string} [expects] */

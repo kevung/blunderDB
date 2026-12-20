@@ -69,7 +69,7 @@
     import TranscriptionMetadata from './TranscriptionMetadata.svelte';
     import VideoDock from './VideoDock.svelte';
     import { rateKeyDirection } from '../utils/videoRate.js';
-    import { theatreAvailableStore, theatreStore, theatreTargetStore, theatreHolds, theatreRotateStore, enterTheatre } from '../services/transcriptionTheatre.js';
+    import { theatreAvailableStore, theatreStore, theatreTargetStore, theatreHolds, theatreRotateStore, theatreEndStore, enterTheatre } from '../services/transcriptionTheatre.js';
     import { fmtClock } from '../utils/decisionTime.js';
     import {
         transcriptionListStore,
@@ -117,7 +117,7 @@
     import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
     import { finishDraft, exportDraftMat, abandonDraft, draftState } from '../services/transcriptionSave.js';
     import { get } from 'svelte/store';
-    import { createCursorFollower, isTyping, typedRoll } from '../services/videoFollow.js';
+    import { createCursorFollower, createTypingPoint, isTyping, typedRoll } from '../services/videoFollow.js';
     import { lastRepere, saveVideoResume, videoResumeMs } from '../services/videoResume.js';
     import { loadVideoRotation, nextRotation, saveVideoRotation } from '../services/videoRotation.js';
     import { visionEventsStore, pushVisionEvent, resetVisionEvents } from '../stores/visionEventsStore.js';
@@ -211,7 +211,9 @@
     // document, `entry` n'est donc la cellule de personne.
     let shown = $derived(annotated?.shown === true);
     let entry = $derived(shown ? null : (annotated?.entry ?? null));
-    let expects = $derived(entry?.kind || awaits);
+    // Un créneau ouvert derrière un match gagné n'attend rien : le moteur y refuse toute Action.
+    let pastEnd = $derived(annotated?.finished === true && entry?.replacing === false && entry.at >= (annotated.actions?.length ?? 0));
+    let expects = $derived(pastEnd ? '' : entry?.kind || awaits);
     // Premier coup d'une partie : ses deux dés sont le jet d'ouverture, dé du
     // joueur 1 puis du joueur 2, et le moteur donne le coup au plus fort. Lu
     // sur la cellule sous le curseur, sinon sur la fin du document.
@@ -659,6 +661,26 @@
         if (typeof at === 'number') videoPane.seek(at - 1000);
     }
 
+    /** @type {ReturnType<typeof createTypingPoint> | null} */
+    let typingPoint = null;
+
+    // `Fin` brings the video forward to where the typing was, else to the last Repère; never back.
+    function seekToTyping() {
+        const now = videoNow();
+        const target = typingPoint?.at() ?? lastRepere(get(transcriptionStore)?.annotated?.actions);
+        if (now !== null && target !== null && now < target) videoPane.seek(target);
+    }
+
+    /** The indicator « Coup N » clicked: what `Fin` does. */
+    function goToEnd() {
+        if (draft) inTurn(COMMAND.CURSOR_END, () => applyResult({ state: initialKeyState(), commands: [{ kind: COMMAND.CURSOR_END }] }));
+        panelEl?.focus({ preventScroll: true });
+    }
+    $effect(() => {
+        theatreEndStore.set(goToEnd);
+        return () => theatreEndStore.set(null);
+    });
+
     // Placements by hand under way: a move takes one engine round trip, then the
     // video is sought. Until it is, the clock still reads the stretch the Cursor left, and
     // the follower would take it back there mid-walk.
@@ -683,6 +705,7 @@
         const draftKey = draftId;
         const start = videoStart;
         const follower = createCursorFollower({ startMs: start });
+        const point = (typingPoint = createTypingPoint());
         let moving = false;
         /** @type {number | null} */
         let seen = null;
@@ -701,6 +724,7 @@
                 mediaSec = now / 1000;
             }
             if (moving || placing > 0 || order().live()) return;
+            point.see(now, get(transcriptionStore)?.annotated);
             const active = document.activeElement;
             const rollTyped = typedRoll(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
             const quiet = (active instanceof Element && active.matches('input, textarea, select, [contenteditable]')) || isTyping(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
@@ -1110,6 +1134,12 @@
         return !!entry && !entry.replacing && !entry.selected && entry.dice?.[0] > 0 && entry.dice?.[1] > 0;
     }
 
+    /** Whether the engine holds a new entry whose roll was erased. */
+    function rollErased() {
+        const entry = get(transcriptionStore)?.annotated?.entry;
+        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
+    }
+
     /** The draft a decoding goes on. */
     function decodedDraft() {
         const now = get(transcriptionStore);
@@ -1134,12 +1164,6 @@
         });
         pending = run.then(
             () => {},
-    /** Whether the engine holds a new entry whose roll was erased. */
-    function rollErased() {
-        const entry = get(transcriptionStore)?.annotated?.entry;
-        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
-    }
-
             () => {}
         );
         return run;
@@ -1165,9 +1189,11 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
+                    const erased = rollErased();
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
                     // The panel selects a play, or records a dance, on its own once the second die is
-                    // typed: the step between the two was never on screen, and no key answers it.
+                    // typed: the step between the two was never on screen, and no key answers it. A roll
+                    // erased before its plays came has no such step: it is the one given back.
                     const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
                     if (!walked || !rollUnplayed() || (walked === 'canUndo' && erased) || !get(transcriptionHistoryStore)[walked]) continue;
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
@@ -1191,7 +1217,6 @@
      * Geste des métadonnées, par la même file que les touches pour ne pas doubler un jet en vol.
      *
      * @param {any} gesture
-                    const erased = rollErased();
      */
     function sendGesture(gesture) {
         return gesture ? queue([gesture]) : pending;
@@ -1315,6 +1340,8 @@
         const sent = run(next.commands);
         readMove(pos);
         await sent;
+        // A dance written over a decision leads to the next one, loaded like any validation does.
+        if (danced && get(transcriptionStore)?.annotated?.entry?.replacing === true) await settleCursor();
     }
 
     /**
@@ -1353,7 +1380,9 @@
         const inserting = ann.entry != null && ann.entry.replacing === false;
         // `unrecorded` : jet connu, coup à renseigner — candidats listés, aucun présélectionné.
         const playable = info?.kind === 'checker' || info?.kind === 'dance' || info?.kind === 'unrecorded';
-        if (inserting || !info?.before || !playable) {
+        // A roll erased and not typed again has no plays to list: an undo may give that back.
+        const erased = ann.entry != null && !(ann.entry.dice?.[0] > 0);
+        if (inserting || erased || !info?.before || !playable) {
             resetTranscriptionKeys();
             return;
         }
@@ -1957,11 +1986,15 @@
             edit(result.commands[0].kind);
             return;
         }
-        if (result.commands.some((c) => c.kind === COMMAND.CURSOR_END)) {
+        const toEnd = result.commands.some((c) => c.kind === COMMAND.CURSOR_END);
+        if (toEnd) {
             const ann = get(transcriptionStore)?.annotated;
             const end = ann ? cursorCommands(ann, ann.actions?.length ?? 0) : [];
             // Already there: the roll being typed stays on the keyboard as in the engine.
-            if (!end.length) return;
+            if (!end.length) {
+                seekToTyping();
+                return;
+            }
             result = { ...result, commands: result.commands.flatMap((c) => (c.kind === COMMAND.CURSOR_END ? end : [c])) };
         }
         supersede();
@@ -1988,7 +2021,7 @@
         // A die alone, a line picked, a roll cleared: the keyboard is already where the engine will be.
         if (!rearms && !result.state.awaitingCandidates && result.commands.at(-1)?.kind !== COMMAND.VALIDATE) return;
         const done = order().settle(sent, () => (rearms ? settleCursor() : settleAfter(result.commands)));
-        if (walks) byHand(done.then(seekToCursor));
+        if (walks) byHand(done.then(toEnd ? seekToTyping : seekToCursor));
     }
 
     // Document-changing commands a button also offers: both go through runCommand.
@@ -2277,6 +2310,9 @@
     // vient de désigner sur l'entrée, pas le défaut de `next`.
     let sideOnRoll = $derived(gameStart && typeof entry?.side === 'number' ? entry.side : (annotated?.next?.side ?? 0));
 
+    // Celui qu'un abandon désignerait, dit par le moteur : il a lancé et n'a pas validé, ou il est au trait.
+    let resigner = $derived(annotated?.resign_side ?? sideOnRoll);
+
     /** @param {number} side */
     function playerName(side) {
         const header = annotated?.document?.header ?? {};
@@ -2319,9 +2355,6 @@
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
     let underReview = $derived(entry?.review === true);
     let correcting = $derived(entry?.replacing === true);
-    // Celui qu'un abandon désignerait, dit par le moteur : il a lancé et n'a pas validé, ou il est au trait.
-    let resigner = $derived(annotated?.resign_side ?? sideOnRoll);
-
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
@@ -2843,7 +2876,7 @@
                     <div class="palette-col" data-testid="transcription-palette">
                         <!-- Dés et gestes de videau sur une ligne, triangle dessous (décision 7). -->
                         <div class="entry-row" data-testid="transcription-dice">
-                            <TranscriptionModeBadge state={modeBadge} />
+                            <TranscriptionModeBadge state={modeBadge} onEnd={goToEnd} />
                             {#if !awaitingAnswer && keys.phase !== PHASE.RESIGN}
                                 <!-- Cliquables : Retour arrière à la souris. -->
                                 <button class="die" class:filled={keys.dice[0] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}>

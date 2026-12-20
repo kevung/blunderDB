@@ -24,6 +24,9 @@ export const theatreTargetStore = writable(null);
 /** @type {import('svelte/store').Writable<(() => void) | null>} Le geste de rotation que tient le panneau, offert à la barre du théâtre. */
 export const theatreRotateStore = writable(null);
 
+/** @type {import('svelte/store').Writable<(() => void) | null>} Le retour à la fin du document que tient le panneau, offert à l'indicateur du théâtre. */
+export const theatreEndStore = writable(null);
+
 const mode = createFullscreenMode(theatreAvailableStore);
 
 /** Le théâtre est-il ouvert ? */

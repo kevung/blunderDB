@@ -213,3 +213,28 @@ export function typedRoll(annotated, keys) {
     const was = info.before?.dice ?? [0, 0];
     return Math.min(...dice) !== Math.min(...was) || Math.max(...dice) !== Math.max(...was);
 }
+
+/**
+ * Where the video was when the user went back over what is already written: the furthest instant
+ * reached with the Cursor at the end of the document, in the part not yet transcribed, since the
+ * last Action was recorded there. `Fin` brings the video back to it.
+ */
+export function createTypingPoint() {
+    /** @type {number | null} */
+    let point = null;
+    let count = -1;
+    return {
+        /** @param {number | null} ms the video's instant @param {any} annotated `transcript.Annotated` */
+        see(ms, annotated) {
+            if (ms === null || !annotated) return;
+            const actions = annotated.actions ?? [];
+            const recorded = actions.length !== count;
+            count = actions.length;
+            if ((annotated.cursor ?? count) < count) return;
+            const key = coveringAt(actionSpans(actions), ms);
+            if (typeof key === 'number') return;
+            if (recorded || point === null || ms > point) point = ms;
+        },
+        at: () => point
+    };
+}
