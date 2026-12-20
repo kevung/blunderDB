@@ -128,3 +128,15 @@ test('abandonner : sans Entrée celui qui a lancé, après Entrée le joueur sui
     await page.keyboard.press('1');
     await expect.poll(() => sent(page)).toEqual(['die 5', 'die 2', 'validate', 'resign']);
 });
+
+test('la cellule amenée à l’écran reste sous l’en-tête collant du transcript', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 480 });
+    await open(page);
+    await seek(page, 5.5);
+    await expect.poll(() => videoAt(page)).toBeGreaterThan(5);
+    await page.waitForTimeout(600);
+    await seek(page, 1.6);
+    await expect(page.locator(badge)).toHaveAttribute('data-mode', 'edit');
+    const top = () => page.locator(framed).evaluate((el) => el.getBoundingClientRect().top - (el.closest('table')?.querySelector('th')?.getBoundingClientRect().bottom ?? Infinity));
+    await expect.poll(top).toBeGreaterThanOrEqual(0);
+});
