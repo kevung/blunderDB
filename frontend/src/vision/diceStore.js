@@ -9,10 +9,10 @@ export const DICE_DB_NAME = 'blunderdb-vision-dice';
  * @property {string} signature ce dont les lectures dépendent ; un en-tête d'une autre signature est périmé
  * @property {number} [radius]
  * @property {[number, Float32Array][]} [backgrounds] le fond de chaque tranche de la vidéo
- * @property {number} [endMs] le premier instant demandé après la dernière image, si elles s'arrêtent avant
+ * @property {number} [endMs] dans les caches dont les lectures ne portent pas `ended` : les vides à partir de là le sont
  *
- * @typedef {{ ms: number, peaks: Float32Array, logp: Float32Array }} StoredReading
- *   tableaux vides pour un instant sans image : noire, ou après la dernière
+ * @typedef {{ ms: number, peaks: Float32Array, logp: Float32Array, ended?: boolean }} StoredReading
+ *   tableaux vides pour un instant sans image : après la dernière si `ended`, noire sinon
  *
  * @typedef {import('./passStore.js').PassStore<DicePassHead, StoredReading>} DiceStore
  */

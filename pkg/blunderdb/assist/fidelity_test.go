@@ -96,7 +96,7 @@ func TestEvents_ArePythonsOnN297(t *testing.T) {
 	// The reference saw the whole match: near the edge of the window, a track it
 	// cuts may rank the pairs otherwise.
 	edge := m.cache.MS[len(m.cache.MS)-1] - trackLongMS
-	got := slices.DeleteFunc(m.cache.Events(), func(e Event) bool { return e.T1 >= edge })
+	got := slices.DeleteFunc(m.cache.events(), func(e Event) bool { return e.T1 >= edge })
 	n := slices.IndexFunc(m.events.t1, func(t1 int64) bool { return t1 >= edge })
 	if len(got) != n || n < 15 {
 		t.Fatalf("%d events, Python %d", len(got), n)
@@ -164,7 +164,7 @@ func TestWholeMatches_ArePythons(t *testing.T) {
 			des, ev, preds := readNPZ(t, path), readNPZ(t, filepath.Join(dir, "ev.npz")), readNPZ(t, filepath.Join(dir, "preds.npz"))
 			cache := DiceCache{MS: integers(des["ms"]), found: singles(des["P"]), logp: singles(des["lp"])}
 			want := pythonEvents{integers(ev["t0"]), integers(ev["t1"]), singles(ev["s"])}
-			got := cache.Events()
+			got := cache.events()
 			if len(got) != len(want.t0) {
 				t.Fatalf("%d events, Python %d", len(got), len(want.t0))
 			}

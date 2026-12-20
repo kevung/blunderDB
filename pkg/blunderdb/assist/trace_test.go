@@ -6,7 +6,9 @@ import (
 	"errors"
 	"math"
 	"os"
+	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -68,6 +70,34 @@ func TestParseTrace_RefusesWhatNoPassWrites(t *testing.T) {
 	first := func(b []byte, v float32) []byte { return append(raw32(v), b[4:]...) }
 	nan, inf := float32(math.NaN()), float32(math.Inf(-1))
 	end := func(ms int64) *int64 { return &ms }
+	var good wireTrace
+	var rests []wireRest
+	if err := errors.Join(json.Unmarshal(smallTrace(t), &good), json.Unmarshal(good.Rests, &rests)); err != nil {
+		t.Fatal(err)
+	}
+	write := func(list ...wireRest) json.RawMessage {
+		raw, err := json.Marshal(list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	onRest := func(spoil func(*wireRest)) func(*wireTrace) {
+		return func(w *wireTrace) {
+			r := rests[0]
+			spoil(&r)
+			w.Rests = write(r)
+		}
+	}
+	rolls := func(ms ...int64) json.RawMessage {
+		var list []wireRest
+		for _, at := range ms {
+			r := rests[0]
+			r.RollMS = at
+			list = append(list, r)
+		}
+		return write(list...)
+	}
 	for name, spoil := range map[string]func(*wireTrace){
 		"a later version":             func(w *wireTrace) { w.Version = TraceVersion + 1 },
 		"no version":                  func(w *wireTrace) { w.Version = 0 },
@@ -90,15 +120,17 @@ func TestParseTrace_RefusesWhatNoPassWrites(t *testing.T) {
 		"black instants going back":   func(w *wireTrace) { w.Dice.Black = []int64{750, 250} },
 		"black after the last":        func(w *wireTrace) { w.Dice.Black = []int64{1000} },
 		"rests without a view":        func(w *wireTrace) { w.View = nil },
-		"a rest after its roll":       func(w *wireTrace) { w.Rests[0].MS = 751 },
-		"a rest before the video":     func(w *wireTrace) { w.Rests[0].MS = -1 },
-		"a roll after the video":      func(w *wireTrace) { w.Rests[0].RollMS = 2000 },
-		"the same roll twice":         func(w *wireTrace) { w.Rests = append(w.Rests, w.Rests[0]) },
-		"a rest short of a point":     func(w *wireTrace) { w.Rests[0].Points = w.Rests[0].Points[4:] },
-		"a point that is no number":   func(w *wireTrace) { w.Rests[0].Points = first(w.Rests[0].Points, nan) },
-		"a bar that is no number":     func(w *wireTrace) { w.Rests[0].Bar = first(w.Rests[0].Bar, nan) },
-		"a share that is no number":   func(w *wireTrace) { w.Rests[0].Seen = first(w.Rests[0].Seen, nan) },
-		"a share for a missing point": func(w *wireTrace) { w.Rests[0].Seen = append(w.Rests[0].Seen, raw32(1)...) },
+		"a rest after its roll":       onRest(func(r *wireRest) { r.MS = 751 }),
+		"a rest before the video":     onRest(func(r *wireRest) { r.MS = -1 }),
+		"a roll after the video":      onRest(func(r *wireRest) { r.RollMS = 2000 }),
+		"the same roll twice":         func(w *wireTrace) { w.Rests = rolls(750, 750) },
+		"rests that are no list":      func(w *wireTrace) { w.Rests = []byte(`{}`) },
+		"more rests than pictures":    func(w *wireTrace) { w.Rests = rolls(750, 1000, 1250) },
+		"a rest short of a point":     onRest(func(r *wireRest) { r.Points = r.Points[4:] }),
+		"a point that is no number":   onRest(func(r *wireRest) { r.Points = first(r.Points, nan) }),
+		"a bar that is no number":     onRest(func(r *wireRest) { r.Bar = first(r.Bar, nan) }),
+		"a share that is no number":   onRest(func(r *wireRest) { r.Seen = first(r.Seen, nan) }),
+		"a share for a missing point": onRest(func(r *wireRest) { r.Seen = append(r.Seen, raw32(1)...) }),
 	} {
 		t.Run(name, func(t *testing.T) {
 			var w wireTrace
@@ -172,7 +204,7 @@ func every(from, to int64) (ms []int64) {
 // as two events, and the stretch between them is not one without dice.
 func TestUnseen_TellsAHoleFromNoDice(t *testing.T) {
 	c := diceAt(20000, append(every(0, 5000), every(10000, 15000)...)...)
-	events := c.Events()
+	events := c.events()
 	if len(events) != 2 || events[0].T1 != 4750 || events[1].T0 != 10000 {
 		t.Fatalf("events %+v", events)
 	}
@@ -184,7 +216,7 @@ func TestUnseen_TellsAHoleFromNoDice(t *testing.T) {
 		t.Errorf("a video seen whole: %v", got)
 	}
 	blind := diceAt(5000)
-	if got := blind.Events(); got == nil || len(got) != 0 {
+	if got := blind.events(); got == nil || len(got) != 0 {
 		t.Errorf("events of nothing: %v", got)
 	}
 	if got := blind.Unseen(); !slices.Equal(got, []Span{{0, 5000}}) {
@@ -219,8 +251,28 @@ func TestEvents_FollowTheDice(t *testing.T) {
 			func(int64) []peak { return []peak{three, {108, 50, 5}, {104, 50, 1}} },
 			[]Span{{0, 4750}},
 		},
+		"a die moving as far as a still one may not": {
+			every(0, 5000),
+			func(ms int64) []peak {
+				if ms < 2500 {
+					return []peak{three, five}
+				}
+				return []peak{{105, 50, 3}, five}
+			},
+			[]Span{{0, 2250}, {2500, 4750}},
+		},
+		"dice left for a minute": {
+			every(0, 60250),
+			func(int64) []peak { return []peak{three, five} },
+			[]Span{{0, 60000}},
+		},
+		"four pictures in a second": {
+			[]int64{0, 250, 500, 1000},
+			func(int64) []peak { return []peak{three, five} },
+			[]Span{{0, 1000}},
+		},
 		"a mark of the table": {
-			every(0, 70000),
+			every(0, 60500),
 			func(ms int64) []peak {
 				if ms < 5000 {
 					return []peak{five, three}
@@ -248,7 +300,7 @@ func TestEvents_FollowTheDice(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			c := diceCache(80000, tc.ms, tc.seen)
 			got := []Span{}
-			for _, e := range c.Events() {
+			for _, e := range c.events() {
 				got = append(got, Span{e.T0, e.T1})
 			}
 			if !slices.Equal(got, tc.want) {
@@ -261,7 +313,7 @@ func TestEvents_FollowTheDice(t *testing.T) {
 func TestRestsOf_PairsRestsWithTheirEvents(t *testing.T) {
 	events := []Event{{T0: 2000, T1: 4000}, {T0: 9000, T1: 11000}, {T0: 15000, T1: 16000}}
 	end := func(ms int64) *int64 { return &ms }
-	tr := Trace{Rests: []Rest{{RollMS: 2000, Reading: Reading{MS: 500}}, {PreviousEndMS: end(11000), RollMS: 15000, Reading: Reading{MS: 12000}}}}
+	tr := Trace{DurationMS: 30000, Rests: []Rest{{RollMS: 2000, Reading: Reading{MS: 500}}, {PreviousEndMS: end(11000), RollMS: 15000, Reading: Reading{MS: 12000}}}}
 	got, err := tr.RestsOf(events)
 	if err != nil || len(got) != 3 || got[0].MS != 500 || got[1] != nil || got[2].MS != 12000 {
 		t.Fatalf("rests %v, %v", got, err)
@@ -273,7 +325,7 @@ func TestRestsOf_PairsRestsWithTheirEvents(t *testing.T) {
 		"first, but not its roll": {RollMS: 9000},
 		"not first, but its roll": {PreviousEndMS: end(1000), RollMS: 2000},
 	} {
-		tr := Trace{Rests: []Rest{r}}
+		tr := Trace{DurationMS: 30000, Rests: []Rest{r}}
 		if _, err := tr.RestsOf(events); !errors.Is(err, ErrBadTrace) {
 			t.Errorf("a rest %s: %v", name, err)
 		}
@@ -301,10 +353,49 @@ func TestOrientFromStarts_ListensToTheOpenings(t *testing.T) {
 	// A band out of the picture reads as anything.
 	hidden := seeing(start, want, 12)
 	hidden.Points[12*colors*counts+counts+9], hidden.Seen[12] = 1, 0.4
+	// The bar point, empty, reads as holding one checker.
+	hidden.Points[17*colors*counts+counts+1] = 1
 	rests := slices.Repeat([]Reading{seeing(domain.Board{}, want, 12)}, 5)
 	rests = append(rests, slices.Repeat([]Reading{hidden}, 10)...)
 	got, ok, err := OrientFromStarts(rests, View{HomeRight: true})
-	if err != nil || !ok || got.View != want || got.Gaps[0] != 0 {
+	if err != nil || !ok || got.View != want || got.Gaps[0] != 10 {
 		t.Errorf("%+v, ok %v, %v", got, ok, err)
+	}
+}
+
+func TestParseTrace_StopsAtTheFirstWrongRest(t *testing.T) {
+	var w wireTrace
+	if err := json.Unmarshal(smallTrace(t), &w); err != nil {
+		t.Fatal(err)
+	}
+	w.Rests = []byte("[" + strings.Repeat("{},", 1<<20) + "{}]")
+	raw, err := json.Marshal(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	_, err = ParseTrace(raw)
+	runtime.ReadMemStats(&after)
+	if !errors.Is(err, ErrBadTrace) {
+		t.Errorf("a million empty rests: %v", err)
+	}
+	if took := after.TotalAlloc - before.TotalAlloc; took > 8*uint64(len(raw)) {
+		t.Errorf("%d bytes allocated for a text of %d", took, len(raw))
+	}
+}
+
+func TestTrace_RefusesARequestWithoutOne(t *testing.T) {
+	var request struct{ Trace Trace }
+	if err := json.Unmarshal([]byte(`{}`), &request); err != nil {
+		t.Fatal(err)
+	}
+	_, events := request.Trace.Events()
+	_, rests := request.Trace.RestsOf(nil)
+	_, _, orient := request.Trace.Orient()
+	for name, err := range map[string]error{"Events": events, "RestsOf": rests, "Orient": orient} {
+		if !errors.Is(err, ErrBadTrace) {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }

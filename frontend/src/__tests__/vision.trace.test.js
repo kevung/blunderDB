@@ -4,6 +4,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BlackFrameError } from '../vision/frameCapture.js';
+import { CHECKER_MODELS } from '../vision/nets/models.js';
 import { openRestStore, runRestPass } from '../vision/restPass.js';
 import { buildTrace } from '../vision/trace.js';
 
@@ -79,6 +80,15 @@ describe('rest pass', () => {
         const rests = await run({ capture: moved, events: [EVENTS[0], { t0: 12000, t1: 16000 }, EVENTS[2]] });
         expect(rests[2]).toMatchObject({ previousEndMs: 16000, ms: 16500 });
         expect(Math.min(...moved.grabbed)).toBe(16500);
+    });
+
+    it('what is read is worth its networks only', async () => {
+        await run({ capture: fakeCapture(), events: EVENTS });
+        const store = await openRestStore('video', { indexedDB: idb });
+        const signature = (await store.head())?.signature;
+        store.close();
+        expect(Object.keys(CHECKER_MODELS)).toEqual(['checkers', 'bar']);
+        for (const [kind, version] of Object.entries(CHECKER_MODELS)) expect(signature).toContain(`"${kind}":${version}`);
     });
 
     it('another calibration drops what was read', async () => {

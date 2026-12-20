@@ -176,7 +176,7 @@ func (d *Database) TranscriptionEvents(trace string) ([]assist.Event, error) {
 	if err != nil {
 		return nil, err
 	}
-	return t.Dice.Events(), nil
+	return t.Events()
 }
 
 // rankTranscribedPlays is the desktop's Ranker: the library's own match

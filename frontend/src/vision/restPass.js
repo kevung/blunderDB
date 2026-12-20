@@ -5,6 +5,7 @@
 
 import { BlackFrameError } from './frameCapture.js';
 import { chooseRest, restInstants, restThumbnail } from './geometry/index.js';
+import { CHECKER_MODELS } from './nets/models.js';
 import { openPassStore } from './passStore.js';
 
 /**
@@ -23,7 +24,7 @@ import { openPassStore } from './passStore.js';
 
 export const REST_DB_NAME = 'blunderdb-vision-rests';
 
-/** À augmenter quand le calcul change (poids du lecteur, recalage) : les repos d'avant sont relus. */
+/** À augmenter quand le calcul change à poids égaux (recalage) : les repos d'avant sont relus. */
 const CHAIN_VERSION = 1;
 
 /**
@@ -48,7 +49,7 @@ export const openRestStore = (pass, options) => openPassStore(REST_DB_NAME, pass
  */
 export async function runRestPass({ capture, events, corners, read, store, onProgress = () => {}, signal }) {
     signal?.throwIfAborted();
-    const signature = JSON.stringify([CHAIN_VERSION, capture.width, capture.height, capture.phaseMs, corners]);
+    const signature = JSON.stringify([CHAIN_VERSION, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, corners]);
     if ((await store.head())?.signature !== signature) {
         await store.clear();
         await store.putHead({ signature });

@@ -1,6 +1,7 @@
 package assist
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -24,7 +25,8 @@ var ErrBadTrace = errors.New("assist: not a trace of observations")
 
 // Trace is what the webview observed on a whole video: the dice of every
 // picture, then the board at rest before each roll. It only comes from
-// ParseTrace or from JSON, checked either way.
+// ParseTrace or from JSON, checked either way; the zero Trace, what a request
+// without one leaves, is refused by Events, RestsOf and Orient.
 type Trace struct {
 	// DurationMS is the length of the video.
 	DurationMS int64
@@ -100,10 +102,30 @@ type Rest struct {
 	Reading
 }
 
+// Events finds the rolls over the whole video, never nil without an error. No
+// event in a stretch of Dice.Unseen is not the same as no dice there.
+func (t *Trace) Events() ([]Event, error) {
+	if err := t.read(); err != nil {
+		return nil, err
+	}
+	return t.Dice.events(), nil
+}
+
+// read fails on a Trace no JSON went into.
+func (t *Trace) read() error {
+	if t.DurationMS == 0 {
+		return fmt.Errorf("%w: none was given", ErrBadTrace)
+	}
+	return nil
+}
+
 // RestsOf gives each event the board seen before it, nil where no picture showed
 // one. It fails on a rest that belongs to none of them: the trace was put
 // together from two passes that do not go together.
 func (t *Trace) RestsOf(events []Event) ([]*Reading, error) {
+	if err := t.read(); err != nil {
+		return nil, err
+	}
 	out := make([]*Reading, len(events))
 	next := 0
 	for i := range t.Rests {
@@ -128,6 +150,9 @@ func (r *Rest) follows(before []Event) bool {
 
 // Orient finds the View of the whole trace, as OrientFromStarts.
 func (t *Trace) Orient() (start StartView, ok bool, err error) {
+	if err := t.read(); err != nil {
+		return StartView{}, false, err
+	}
 	readings := make([]Reading, len(t.Rests))
 	for i, r := range t.Rests {
 		readings[i] = r.Reading
@@ -147,8 +172,9 @@ type wireTrace struct {
 		Black  []int64 `json:"black"`
 		EndMS  *int64  `json:"endMs"`
 	} `json:"dice"`
-	View  *View      `json:"view"`
-	Rests []wireRest `json:"rests"`
+	View *View `json:"view"`
+	// Rests is a list of wireRest, read one by one.
+	Rests json.RawMessage `json:"rests"`
 }
 
 type wireRest struct {
@@ -205,22 +231,46 @@ func (w *wireTrace) trace() (Trace, error) {
 		return Trace{}, err
 	}
 	out := Trace{DurationMS: w.DurationMS, Dice: dice}
+	if out.Rests, err = w.rests(len(dice.MS)); err != nil {
+		return Trace{}, err
+	}
 	if w.View != nil {
 		out.View = *w.View
-	} else if len(w.Rests) > 0 {
+	} else if len(out.Rests) > 0 {
 		return Trace{}, errors.New("rests without a view")
 	}
+	return out, nil
+}
+
+// rests reads at most limit rests and stops at the first one that is wrong: a
+// short text can hold millions of empty ones.
+func (w *wireTrace) rests(limit int) ([]Rest, error) {
+	if len(w.Rests) == 0 || string(w.Rests) == "null" {
+		return nil, nil
+	}
+	list := json.NewDecoder(bytes.NewReader(w.Rests))
+	if open, err := list.Token(); err != nil || open != json.Delim('[') {
+		return nil, errors.New("rests that are no list")
+	}
+	var out []Rest
 	last := int64(-1)
-	for i := range w.Rests {
-		r, err := w.Rests[i].rest()
+	for i := 0; list.More(); i++ {
+		if i == limit {
+			return nil, fmt.Errorf("more than %d rests, one for each picture", limit)
+		}
+		var one wireRest
+		if err := list.Decode(&one); err != nil {
+			return nil, fmt.Errorf("rest %d: %w", i, err)
+		}
+		r, err := one.rest()
 		if err != nil {
-			return Trace{}, fmt.Errorf("rest %d: %w", i, err)
+			return nil, fmt.Errorf("rest %d: %w", i, err)
 		}
 		if r.RollMS <= last || r.RollMS >= w.DurationMS || r.MS < 0 || r.MS > r.RollMS {
-			return Trace{}, fmt.Errorf("rest %d: at %d ms, before a roll at %d ms", i, r.MS, r.RollMS)
+			return nil, fmt.Errorf("rest %d: at %d ms, before a roll at %d ms", i, r.MS, r.RollMS)
 		}
 		last = r.RollMS
-		out.Rests = append(out.Rests, r)
+		out = append(out, r)
 	}
 	return out, nil
 }

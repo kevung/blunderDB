@@ -247,7 +247,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 ### P4 — Trace, événements, orientation en Go (blunderDB, Opus, M)
 
 - Livre : la trace, format 1 (`assist.ParseTrace`, qui la vérifie ; `buildTrace` l'écrit, son JSON est
-  aussi le fichier d'un banc) ; les événements (`DiceCache.Events` : t0, t1, log-probabilités moyennes
+  aussi le fichier d'un banc) ; les événements (`Trace.Events` : t0, t1, log-probabilités moyennes
   par dé, et les images et pics dont ils viennent) ; l'orientation sans position connue
   (`OrientFromStarts`, à côté de `Orient` : les deux rendent une `View`) ; la passe des repos
   (`restPass.js`), gardée dans IndexedDB, qui lit le plateau avant chaque événement.
@@ -263,6 +263,8 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   -run WholeMatches`.
 - Réserve : la passe des repos capture toutes les images entre deux événements, comme la référence ;
   elle parcourt donc à nouveau l'essentiel de la vidéo. Durée à mesurer en P7.
+- Réserve : `chooseRest` tourne sur le fil de la page. Dix minutes sans événement la gèlent 1,8 s, une
+  heure 12 s avec 276 Mo de vignettes.
 
 ### P5 — Décodeur en Go (blunderDB, Opus, XL)
 
@@ -272,6 +274,8 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   terme a priori e1 (gammonNet en processus, avec cache) et, par coup, le candidat qu'aurait
   choisi la lecture visuelle seule ; `Service.Assist(trace, ancre, options)` sur le bureau,
   `call`, `/v1` ; recalage.
+- Doit appeler `Trace.Dice.Unseen()` : `TranscriptionEvents` ne rend pas les trous. Un jet peut manquer
+  dans un trou, et un repos pris avant un trou ne montre pas forcément le plateau du jet qui le suit.
 - Fichiers : `pkg/blunderdb/assist/{decoder,dice,persist}.go`, `transcription/assist.go`,
   `internal/server/handlers_transcriptions.go`, `internal/gui/`.
 - Tests : niveau 1 sur traces Python, a priori allumé (référence) puis éteint (information) :
@@ -291,6 +295,8 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
   recalage automatique sur correction ou insertion avant des Propositions, suite grisée pendant le
   calcul ; progression des passes ; désactivation qui arrête tout.
+- Doit sortir `chooseRest` (et les vignettes) du fil de la page, dans un Worker, sans plafonner le nombre
+  d'images comparées : la référence les compare toutes, un plafond choisirait d'autres repos.
 - Tests : vitest et e2e (activation en cours, désactivation pendant un calcul, saisie de videau
   gardée pendant un recalage) ; niveau 3 de la porte de fidélité sur N297 et N299.
 - Doc : `doc-a-republier.md`.

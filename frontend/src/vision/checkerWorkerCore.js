@@ -9,6 +9,7 @@
  */
 
 import { bandAt, checkerColor, cutBands, rectifyBoard, tablesFromCorners } from './geometry/index.js';
+import { CHECKER_MODELS } from './nets/models.js';
 import { registrationOf } from './registration.js';
 
 /** Issues par bande : 3 couleurs (vide, foncée, claire) × 16 nombres. */
@@ -28,8 +29,8 @@ export function createCheckerWorkerCore({ post, loader, registration = registrat
         const board = tables && rectifyBoard(image, tables, registration(image));
         if (!board) throw new Error('vision: the corners cannot be a board');
         const bands = cutBands(board);
-        const points = (await loader.load('checkers')).read(bands.points);
-        if (kind === 'board') return { points, bar: (await loader.load('bar')).read(bands.bar), seen: Float32Array.from(bands.seen) };
+        const points = (await loader.load('checkers', CHECKER_MODELS.checkers)).read(bands.points);
+        if (kind === 'board') return { points, bar: (await loader.load('bar', CHECKER_MODELS.bar)).read(bands.bar), seen: Float32Array.from(bands.seen) };
         const band = bandAt(corners, at);
         // The colour of an empty point is a coin toss: the point must be read as holding checkers.
         if (band === null || Math.exp(points[band * OUTPUTS]) >= 0.5) return null;

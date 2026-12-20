@@ -56,10 +56,10 @@ type track struct {
 	seen   []sighting
 }
 
-// Events finds the pairs of dice over the whole cache, in the order of the
+// events finds the pairs of dice over the whole cache, in the order of the
 // video. Two rolls of the same value in a row stay two events. What the cache
 // did not see is in Unseen: no event there is not the same as no dice.
-func (c *DiceCache) Events() []Event {
+func (c *DiceCache) events() []Event {
 	pairs := c.pairs(c.tracks())
 	slices.SortStableFunc(pairs, func(a, b Event) int {
 		return cmp.Or(cmp.Compare(a.T1, b.T1), cmp.Compare(a.T0, b.T0))
