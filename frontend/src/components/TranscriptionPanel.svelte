@@ -2570,23 +2570,27 @@
                                 onclick={() => goDoubtful(-1)}
                                 title={$t('transcription.assist.prev')}
                                 aria-label={$t('transcription.assist.prev')}
-                                data-testid="assist-prev">◀</button
+                                data-testid="assist-prev"
                             >
+                                ◀
+                            </button>
                             <button
                                 type="button"
                                 class="new-btn"
                                 onclick={() => goDoubtful(1)}
                                 title={$t('transcription.assist.next')}
                                 aria-label={$t('transcription.assist.next')}
-                                data-testid="assist-next">▶</button
+                                data-testid="assist-next"
                             >
+                                ▶
+                            </button>
                             {#if cursorProposal}
                                 <button type="button" class="new-btn" onclick={acceptHere} data-testid="assist-accept-one">{$t('transcription.assist.acceptOne')}</button>
                                 <button type="button" class="new-btn" onclick={withdrawHere} data-testid="assist-withdraw-one">{$t('transcription.assist.withdrawOne')}</button>
                             {/if}
-                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto"
-                                >{$t('transcription.assist.acceptUpTo')}</button
-                            >
+                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto">
+                                {$t('transcription.assist.acceptUpTo')}
+                            </button>
                             <button type="button" class="new-btn" onclick={withdrawAll} data-testid="assist-withdraw-all">{$t('transcription.assist.withdrawAll')}</button>
                         </div>
                     {/if}
