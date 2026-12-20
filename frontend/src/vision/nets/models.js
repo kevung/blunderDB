@@ -47,6 +47,9 @@ const KINDS = {
     'dice-reader-b': { conv: [...chain(1, 16, 32, 64, 64), [1, 64, 1, 1]], linear: [[7, 64]], build: buildDiceReader }
 };
 
+/** Les réseaux du lecteur de pions et leur version : une lecture du plateau ne vaut que pour eux. */
+export const CHECKER_MODELS = /** @type {const} */ ({ checkers: 0, bar: 0 });
+
 export const MODEL_KINDS = /** @type {ModelKind[]} */ (Object.keys(KINDS));
 
 /** Formes d'une suite de convolutions 3×3. @param {...number} channels */

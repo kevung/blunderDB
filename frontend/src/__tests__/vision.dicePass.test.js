@@ -202,6 +202,42 @@ describe('dice pass', () => {
         expect([cache.ms.length, cache.black, cache.endMs]).toEqual([800, [], 200000]);
     });
 
+    it('a picture read further on undoes an end set by an interrupted pass', async () => {
+        const capture = fakeCapture();
+        const ac = new AbortController();
+        capture.before = (ms) => {
+            if (ms >= 200000) throw new BlackFrameError(ms, 'ended');
+        };
+        const onProgress = (/** @type {any} */ { stage, done }) => void (stage === 'read' && done === 1000 && ac.abort());
+        await expect(run({ capture, createWorker: fakeWorkers(capture).create, onProgress, signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' });
+        const again = fakeCapture();
+        const cache = await run({ capture: again, createWorker: fakeWorkers(again).create });
+        expect([Array.from(cache.ms), cache.black, cache.endMs]).toEqual([TIMES, [], null]);
+    });
+
+    it('a finished cache whose end is followed by pictures reads again what it took for the end', async () => {
+        const first = fakeCapture();
+        await run({ capture: first, createWorker: fakeWorkers(first).create });
+        // As caches were written before their readings said which were past the end.
+        const store = await openDiceStore('video', { indexedDB: idb });
+        const none = new Float32Array(0);
+        await store.putHead({ .../** @type {any} */ (await store.head()), endMs: 200000 });
+        await store.put([1000, 200000, 200250].map((ms) => ({ ms, peaks: none, logp: none })));
+        store.close();
+
+        const stuck = fakeCapture();
+        stuck.before = (ms) => {
+            throw new BlackFrameError(ms, 'ended');
+        };
+        const doubtful = await run({ capture: stuck, createWorker: fakeWorkers(stuck).create });
+        expect([doubtful.ms.length, doubtful.black, doubtful.endMs]).toEqual([1597, [1000], null]);
+
+        const again = fakeCapture();
+        const cache = await run({ capture: again, createWorker: fakeWorkers(again).create });
+        expect(again.grabbed).toEqual([200000, 200250]);
+        expect([cache.ms.length, cache.black, cache.endMs]).toEqual([1599, [1000], null]);
+    });
+
     it('a cache is worth its networks and its capture only', async () => {
         const capture = fakeCapture();
         await run({ capture, createWorker: fakeWorkers(capture).create });

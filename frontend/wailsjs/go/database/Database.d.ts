@@ -996,6 +996,8 @@ export function TogglePile(arg1:domain.Position):Promise<storage.PileToggle>;
 
 export function TranscriptionCandidates(arg1:number,arg2:number):Promise<transcription.Candidates>;
 
+export function TranscriptionEvents(arg1:string):Promise<Array<assist.Event>>;
+
 export function TranscriptionMAT(arg1:number):Promise<string>;
 
 export function TranscriptionMarks(arg1:number):Promise<database.TranscriptionManifest>;
