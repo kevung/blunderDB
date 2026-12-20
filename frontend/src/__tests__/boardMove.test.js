@@ -157,10 +157,10 @@ describe('un clic sur un pion', () => {
                 ]
             ])
         );
-        expect(playClickedChecker(play, 3, [3, 5])).toBe(play);
-        play = playClickedChecker(play, 8, [3, 5]);
+        expect(playClickedChecker(play, 3, [5, 3])).toBe(play);
+        play = playClickedChecker(play, 8, [5, 3]);
         expect(play.steps).toEqual([{ from: 8, to: 3, die: 5 }]);
-        play = playClickedChecker(play, 3, [3, 5]);
+        play = playClickedChecker(play, 3, [5, 3]);
         expect(play.steps[1]).toEqual({ from: 3, to: OFF, die: 3 });
         expect(playIsDone(play, [3, 5])).toBe(true);
     });

@@ -102,7 +102,7 @@
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
     import { transcriptionArrows } from '../services/transcribedArrows.js';
     import { newBoardPlay, undoBoardStep, stepsFromNotation, boardAfterSteps, parseDiceMove } from '../services/transcriptionPlay.js';
-    import { containsSteps, completedPlay } from '../services/quizPlay.js';
+    import { alivePlays, completedPlay } from '../services/quizPlay.js';
     import {
         ListTranscriptions,
         CreateTranscription,
@@ -2372,9 +2372,9 @@
     // [T]/[P] répondent à une offre ou corrigent la cellule tenue par le curseur.
     let canCubeAnswer = $derived(cubeRowOpen && (awaitingAnswer || editingSlot) && !resigning);
 
-    // Chaque pas joué ne garde que les candidats qui le contiennent (règle
-    // d'`alivePlays`, ADR-0052). `ranked` reste complet ; `visible` est ce que
-    // tout rang désigne (`j`/`k`, clic, flèches).
+    // Chaque pas joué ne garde que les candidats encore atteignables depuis le
+    // plateau montré (`alivePlays`, ADR-0052), par quelque chemin que ce soit.
+    // `ranked` reste complet ; `visible` est ce que tout rang désigne (`j`/`k`, clic, flèches).
     let visible = $derived(reachable(/** @type {BoardPlayState | null} */ ($quizPlayStore)));
 
     /** @param {BoardPlayState | null} play */
@@ -2382,7 +2382,7 @@
         if (!play?.rolled) return ranked;
         if (play.free) return [];
         if (!play.steps.length) return ranked;
-        return ranked.filter((row) => containsSteps(row.steps ?? [], play.steps));
+        return /** @type {Candidate[]} */ (/** @type {unknown} */ (alivePlays({ ...play, plays: /** @type {any[]} */ (ranked.filter((row) => row.steps)) })));
     }
     let playFree = $derived(/** @type {BoardPlayState | null} */ ($quizPlayStore)?.free === true);
 

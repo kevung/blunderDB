@@ -129,15 +129,17 @@ export function freeStep(state, from, to) {
  * Le pion lâché sur `to` après un glissé depuis `from` (ADR-0052). Un pas légal
  * reste contraint ; sinon, jet connu seulement ([canPlayFree]), le pion est
  * posé et le coup devient libre. Sans jet saisi, rien.
+ * `die` : le dé d'un pas déjà joué qu'on rejoue ([undoBoardStep]) ; un glissé n'en porte pas.
  *
  * @param {any} state
  * @param {number} from
  * @param {number} to
+ * @param {number} [die]
  */
-export function dragStep(state, from, to) {
+export function dragStep(state, from, to, die) {
     if (!state || from === to) return state;
     if (!state.free) {
-        const played = playHop(state, from, to);
+        const played = playHop(state, from, to, die);
         if (played !== state || !canPlayFree(state)) return played;
     }
     return freeStep(state, from, to);
@@ -155,7 +157,7 @@ export function undoBoardStep(state) {
     if (!state || state.steps.length === 0) return state;
     const kept = state.steps.slice(0, -1);
     let next = resetBoardPlay(state, state.origin);
-    for (const s of kept) next = dragStep(next, s.from, s.to);
+    for (const s of kept) next = dragStep(next, s.from, s.to, s.die);
     return next;
 }
 

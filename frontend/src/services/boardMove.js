@@ -5,30 +5,9 @@
 // decides a rule, it only picks which die a click spends and lets `playHop` accept or refuse it.
 // A free play (ADR-0052 §4, out of the rules) moves by the same die without `playHop`.
 
-import { OFF, playHop, completedPlay, applyStep } from './quizPlay.js';
+import { OFF, playHop, completedPlay, applyStep, landing, stepDistance } from './quizPlay.js';
 
-const BLACK = 0;
-
-/**
- * The pips a step covers, a bear-off counting from its point.
- * @param {{from: number, to: number}} step
- * @param {number} mover
- */
-function stepDistance(step, mover) {
-    if (step.to === OFF) return mover === BLACK ? step.from : 25 - step.from;
-    return mover === BLACK ? step.from - step.to : step.to - step.from;
-}
-
-/**
- * Where a checker on `point` lands with `die`: past the home board is off.
- * @param {number} point
- * @param {number} die
- * @param {number} mover
- */
-export function landing(point, die, mover) {
-    const to = mover === BLACK ? point - die : point + die;
-    return to <= 0 || to >= 25 ? OFF : to;
-}
+export { landing };
 
 /**
  * The roll in the order drawn: as rolled, or swapped. The order is only the next click's: the
@@ -123,6 +102,20 @@ export function diceShade(play, drawn) {
 }
 
 /**
+ * The dice a click on `point` tries, in order: as drawn, except that the die bearing the checker
+ * off exactly comes before a larger one, which another checker may need. Nothing is lost: once
+ * the larger die bears this checker off, no checker sits farther, and it bears off any other.
+ * @param {any} play
+ * @param {number} point
+ * @param {number[]} left the dice still to play, as drawn
+ */
+function diceToTry(play, point, left) {
+    const exact = stepDistance({ from: point, to: OFF }, play.mover);
+    const dice = [...new Set(left)];
+    return dice.includes(exact) && dice[0] > exact ? [exact, ...dice.filter((d) => d !== exact)] : dice;
+}
+
+/**
  * One click on a checker: it moves by the first die still to play, or by the next one when that
  * die cannot move it; nothing when no die can. `playHop` keeps every step inside a legal play —
  * the larger-die and play-as-much-as-possible rules included. A free play moves by the first die
@@ -133,17 +126,11 @@ export function diceShade(play, drawn) {
  */
 export function playClickedChecker(play, point, drawn) {
     if (!play || point === OFF) return play;
-    const left = diceLeft(play, drawn);
-    if (play.free) return freeAdvance(play, point, left[0]);
-    const tried = new Set();
-    for (const die of left) {
-        if (tried.has(die)) continue;
-        tried.add(die);
-        const next = playHop({ ...play, selected: null }, point, landing(point, die, play.mover));
-        if (next.steps.length > play.steps.length) {
-            const steps = next.steps.map((s, i) => (i === next.steps.length - 1 ? { ...s, die } : s));
-            return { ...next, steps };
-        }
+    const dice = diceToTry(play, point, diceLeft(play, drawn));
+    if (play.free) return freeAdvance(play, point, dice[0]);
+    for (const die of dice) {
+        const next = playHop(play, point, landing(point, die, play.mover), die);
+        if (next !== play) return next;
     }
     return play;
 }

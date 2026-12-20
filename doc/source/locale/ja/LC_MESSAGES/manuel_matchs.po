@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 02:30+0100\n"
+"POT-Creation-Date: 2026-12-20 14:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_matchs.rst:4
 msgid "Matchs et transcription"
@@ -963,7 +963,7 @@ msgstr ""
 "  **読み取り専用**\\ "
 "で開きます：ナビゲーション、検索、解析は引き続き可能ですが、あらゆる変更は無効になり、タイトルバーに「[読み取り専用]」と表示されます。"
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1086
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1088
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
@@ -1250,18 +1250,23 @@ msgid ""
 "saisis, le plateau est contraint aux coups légaux de ce jet — en bout de "
 "document comme sur une action relue, dont le curseur a chargé les dés. Un"
 " clic sur un pion le joue du dé de gauche, ou du suivant quand le premier"
-" ne le peut pas ; un glissé le pose sur sa destination. Les dés joués se "
-"grisent, un clic sur les dés non joués les intervertit, et Retour arrière"
-" — ou le clic droit sur le damier, qui reprend tout le coup — défait le "
-"coup. Chaque pas joué ne garde dans la liste que les candidats qui le "
-"contiennent, le premier d'entre eux présélectionné : c'est le geste du "
-"coup lointain, là où descendre au douzième candidat coûte treize touches."
-" Dès le premier pas, les flèches du candidat sélectionné quittent le "
-"plateau, pour ne pas se mêler au coup qu'on joue ; elles reviennent quand"
-" le coup est repris ou enregistré."
-msgstr "盤上で指す手はすべて、キーボードで入力するか三角形をクリックして選ぶロールから始まります。ダイスが入力されていなければ、盤は何も指しません。2つのダイスが入力されると、盤はそのロールの合法手に制限されます。これは文書の末尾でも、カーソルがダイスを読み込んだ再読込みのアクションでも同じです。チェッカーをクリックすると左のダイスで指され、左のダイスで指せない場合は次のダイスで指されます。ドラッグすると移動先に置かれます。指したダイスは灰色になり、未使用のダイスをクリックすると入れ替わり、Backspace、または手全体を取り消す盤上の右クリックで手を取り消せます。指した各ステップは、それを含む候補だけをリストに残し、その先頭が事前選択されます。これは遠い手のための操作で、12番目の候補まで下りると13回のキー操作が必要になるところを省けます。最初のステップから、選択中の候補手の矢印は盤面から消え、指している手と混ざらないようになります。手を取り消すか記録すると、矢印は戻ります。"
+" ne le peut pas ; un glissé le pose sur sa destination. En sortie, le dé "
+"exact du pion passe avant un dé plus grand. Les dés joués se grisent, un "
+"clic sur les dés non joués les intervertit, et Retour arrière — ou le "
+"clic droit sur le damier, qui reprend tout le coup — défait le coup. "
+"Chaque pas joué ne garde dans la liste que les candidats encore "
+"atteignables, même écrits par un autre chemin (8/4 4/2 joue 8/6 6/2), le "
+"premier d'entre eux présélectionné : c'est le geste du coup lointain, là "
+"où descendre au douzième candidat coûte treize touches. Dès le premier "
+"pas, les flèches du candidat sélectionné quittent le plateau, pour ne pas"
+" se mêler au coup qu'on joue ; elles reviennent quand le coup est repris "
+"ou enregistré."
+msgstr ""
+"盤上で指す手はすべて、キーボードで入力するか三角形をクリックして選ぶロールから始まります。ダイスが入力されていなければ、盤は何も指しません。2つのダイスが入力されると、盤はそのロールの合法手に制限されます。これは文書の末尾でも、カーソルがダイスを読み込んだ再読込みのアクションでも同じです。チェッカーをクリックすると左のダイスで指され、左のダイスで指せない場合は次のダイスで指されます。ドラッグすると移動先に置かれます。ベアオフでは、チェッカーをちょうど上げるダイスが、それより大きいダイスより先に使われます。指したダイスは灰色になり、未使用のダイスをクリックすると入れ替わり、Backspace、または手全体を取り消す盤上の右クリックで手を取り消せます。指した各ステップは、まだ到達できる候補だけを（別の経路で書かれたものも含む。8/4"
+" 4/2 は 8/6 6/2 "
+"と同じ手）リストに残し、その先頭が事前選択されます。これは遠い手のための操作で、12番目の候補まで下りると13回のキー操作が必要になるところを省けます。最初のステップから、選択中の候補手の矢印は盤面から消え、指している手と混ざらないようになります。手を取り消すか記録すると、矢印は戻ります。"
 
-#: ../../source/manuel_matchs.rst:676
+#: ../../source/manuel_matchs.rst:678
 msgid ""
 "Le coup achevé n'est enregistré que par une validation : un clic sur les "
 "dés grisés, ENTREE, ou le jet suivant — un chiffre ou une case du "
@@ -1269,7 +1274,7 @@ msgid ""
 "tapés. Sur une action relue, il la remplace."
 msgstr "完了した手は確定によってのみ記録されます。確定とは、灰色になったダイスのクリック、ENTER、または次のロール(数字または三角形のマス)で、次のロールの場合は入力されたままのダイスで先に記録されます。再読込みのアクションでは、そのアクションを置き換えます。"
 
-#: ../../source/manuel_matchs.rst:681
+#: ../../source/manuel_matchs.rst:683
 msgid ""
 "Un coup illégal se transcrit tel qu'il a été joué, sans bouton ni "
 "changement de mode. Un glissé qu'aucun coup légal n'offre pose le pion là"
@@ -1284,7 +1289,7 @@ msgstr ""
 "不正な手は、指されたとおりに、ボタンもモード切替もなしで転記されます。合法手が提示しないドラッグは、離した場所にチェッカーを置きます。合法手が出発しない地点からでも、手番側のチェッカーがあれば同様です。手はそこでルールの外に出ます。以降は、クリックでもドラッグでも自由に指され、候補リストはそのことを示す1行に置き換わり、確定により入力したダイス、ステップ、到達した盤が書き込まれます。Backspace"
 " は最後のステップを取り消し、ルール外の唯一のステップを取り消すとリストが戻ります。"
 
-#: ../../source/manuel_matchs.rst:690
+#: ../../source/manuel_matchs.rst:692
 msgid ""
 "Le coup se tape aussi au clavier, dans le transcript. Un double-clic sur "
 "la cellule d'un coup — ou d'une danse, d'un coup non consigné — la change"
@@ -1307,7 +1312,7 @@ msgstr ""
 "は何も書かずにセルを閉じます。読み取れないダイス(``72:``)や手を示さないテキストはフィールドを開いたままにし、ステータスバーがそのことを伝えます。そのダイスでは不正な手は記録されて印が付き、別の手に置き換えられることはありません。*e*"
 " キーでもカーソルのセルが同じように開きます。入力中の点線のセルも、2つのダイスが入力されるとすぐに同じように開きます。"
 
-#: ../../source/manuel_matchs.rst:703
+#: ../../source/manuel_matchs.rst:705
 msgid ""
 "Un coup saisi par le glissé libre ou par la notation qui se trouve être "
 "légal reste un coup ordinaire — la comparaison se fait sur le plateau "
@@ -1318,7 +1323,7 @@ msgstr ""
 "自由なドラッグまたは記法で入力された手がたまたま合法であれば、それは普通の手のままです——比較は得られた盤で行われ、操作の出どころでは決してありません。そうでなければトランスクリプトに「非合法な手」と記され、``.mat``\\"
 "  書き出しはファイルを書く前に警告しますが、決して拒みません。"
 
-#: ../../source/manuel_matchs.rst:709
+#: ../../source/manuel_matchs.rst:711
 msgid ""
 "Le plateau obtenu par un coup hors des règles vaut pour la position où il"
 " a été joué. Quand une correction plus haut dans le transcript change "
@@ -1326,7 +1331,7 @@ msgid ""
 "toutes les positions qui suivent portent la correction."
 msgstr "ルール外の手が残した盤面は、その手が指された局面に対してのみ有効です。トランスクリプトの上方での修正がその局面を変えると、手のステップは新しい局面から再生され、以降のすべての局面に修正が反映されます。"
 
-#: ../../source/manuel_matchs.rst:714
+#: ../../source/manuel_matchs.rst:716
 msgid ""
 "Les flèches du plateau sont celles du coup écrit dans la décision sous le"
 " curseur, en gris, rejoué sur la position qu'elle a. Un pas qui ne s'y "
@@ -1345,7 +1350,7 @@ msgstr ""
 " — "
 "も、書かれたポイントから赤い破線で描かれ、出発点は丸で囲まれ、セルには「不正な手」の印が付きます。一歩ずつは不正でなくても再生が不正と判断した手は、全体が赤になります。エンジンの手がその代わりになることはありません。リストの行は、ポインターを重ねたとき、またはホイール・キー・クリックで選んだときだけ、その矢印を青で描きます。"
 
-#: ../../source/manuel_matchs.rst:723
+#: ../../source/manuel_matchs.rst:725
 msgid ""
 "Sur la ligne des dés, la rangée **Doubler**, **Prendre**, **Passer**, "
 "**Abandonner** reprend à la souris les quatre gestes de videau : ce sont,"
@@ -1372,7 +1377,7 @@ msgstr ""
 "のいずれかを押し、\\ *ENTER*\\ はシングルになります。マッチには\\ *r*\\ のあと\\ *4*\\ "
 "を押します。盤に描かれたキューブはこれらの操作の第二の標的です。それをクリックするとダブルを提案します。申し出の前では答えません——テイクとパスは対称な二つの答えであり、並びの中に共に住み、それぞれ一クリックです。"
 
-#: ../../source/manuel_matchs.rst:742
+#: ../../source/manuel_matchs.rst:744
 msgid ""
 "La **barre d'état** dit ce que le brouillon attend, en un mot : la danse "
 "enregistrée d'office, le premier coup d'une partie, la réponse attendue à"
@@ -1386,7 +1391,7 @@ msgstr ""
 "\\ **ステータスバー**\\ "
 "は下書きが何を待っているかを一言で告げます。自動的に記録されたダンス、ゲームの最初の手、ダブルへの応答待ち、投了後の水準待ち、その場での訂正、出目が変わって「要確認」となった手です。何もすることのない操作にもそこで答えます——「取り消すものがありません」「カーソルの下にアクションがありません」——一秒半のあいだ。ある行動が残した不整合のほうは、誤りのあるセルがある場所、すなわちトランスクリプトの冒頭で知らされます。"
 
-#: ../../source/manuel_matchs.rst:750
+#: ../../source/manuel_matchs.rst:752
 msgid ""
 "Une partie se termine par une passe, par une résignation ou par la sortie"
 " du quinzième pion (simple, gammon ou backgammon, multiplié par la valeur"
@@ -1400,7 +1405,7 @@ msgid ""
 "résignation."
 msgstr "ゲームはパス、投了、または十五個目の駒の上がり(シングル、ギャモン、バックギャモンに、キューブの値を掛けたもの)で終わります。スコア、クロフォードゲーム、マッチの終わりはそのときマッチバーに現れ、次のゲームの最初の手が待たれます。一方、マッチの放棄は書き起こしを閉じます。相手は進行中のゲームに、マッチの長さに届くポイントで勝ちます(マネーゲームではキューブの値のシングル)。以後はいかなる操作も続けられず、マッチは相手の勝ちとして記録・エクスポートされます。放棄したデュエルと同じです。ビデオの目印を持ち、投了と同じように取り消せます。"
 
-#: ../../source/manuel_matchs.rst:760
+#: ../../source/manuel_matchs.rst:762
 msgid ""
 "Le score d'une partie est celui que donnent les parties précédentes, sauf"
 " s'il a été annoncé autrement à la table. Un double-clic sur le score de "
@@ -1420,7 +1425,7 @@ msgstr ""
 "  ``.mat``\\ "
 "ファイルもそのスコアを持ちます。導かれたスコアと異なるスコアは印が付き、ツールチップが導かれたスコアを示し、ゲームの最初のアクションに不整合「申告スコアの不一致」が付きます。マネーゲームには申告するスコアがありません。"
 
-#: ../../source/manuel_matchs.rst:772
+#: ../../source/manuel_matchs.rst:774
 msgid ""
 "Un transcript repris en cours de match peut commencer après la partie "
 "Crawford. Lorsque la première partie s'ouvre avec un joueur à un point du"
@@ -1439,7 +1444,7 @@ msgstr ""
 "  ``.mat``\\ ファイルは見出し行\\ ``; [Crawford \"PostCrawford\"]``\\ "
 "に書き出し、blunderDB はそれを読み戻します。gnubg はこれを無視し、この最初のゲームをクロフォードゲームとして数えます。"
 
-#: ../../source/manuel_matchs.rst:782
+#: ../../source/manuel_matchs.rst:784
 msgid ""
 "Le transcript occupe la moitié droite du panneau : une colonne par "
 "joueur, une ligne par tour, l'action de videau et la fin de partie dans "
@@ -1464,7 +1469,7 @@ msgstr ""
 " ``???`` "
 "と書きます。出目は分かっていて手が分からないので、そのセルにカーソルを置くとその出目の手が示され、補うことができます。二重手番は、手番が抜けている側の列に、破線で囲まれた空のセルを残します。カーソルはそこで止まり、クリックでそこへ移動でき、抜けた手番（たとえば削除した判断）はそこで入力します。ゲームは折りたたまれ、カーソルのあるものが開いています。"
 
-#: ../../source/manuel_matchs.rst:798
+#: ../../source/manuel_matchs.rst:800
 msgid ""
 "**Ce qui est en train d'être tapé se dessine dans le transcript**, en "
 "pointillés, à la place exacte où il sera écrit : les dés au fur et à "
@@ -1478,7 +1483,7 @@ msgstr ""
 "**入力中の内容はトランスクリプトに描かれる**\\ "
 "。破線で、実際に書き込まれる位置そのものに示される。ダイスは入力されるそばから、手のノーテーションは選択されるとすぐに、そしてそのアクションが属する手番の列に現れる。訂正は置き換えるセルを覆い、挿入は両隣のあいだにセルを開き、新しい入力は進行中のゲームの末尾に現れる。確定前には下書きに何も書き込まれない。読んでいるものと文書が語ることとが食い違うことはない。"
 
-#: ../../source/manuel_matchs.rst:807
+#: ../../source/manuel_matchs.rst:809
 msgid ""
 "Corriger, c'est taper sur la cellule où l'on est. Le curseur posé sur une"
 " action, un chiffre en recommence le jet sur place, et les quatre gestes "
@@ -1498,7 +1503,7 @@ msgstr ""
 "テイクが書き込まれる。ゲームはそこから再び進行する。テイクの直後、ダブルした側にセルが開き、ゲームの続きはいつもどおりそこに入力され、ゲームが終わるまで次のゲームの最初の手の前に挿入される。この最初の手は、そのゲームが始まったときのスコアを保ち、それを明示する。再開したゲームの終わりが別のスコアを与える場合、その差が印される。同じキーは、挿入が開いたばかりのセルも埋める。\\"
 "  *i*\\ のあとに\\ *d*\\ で、対象のアクションの前にダブルが挿入される。"
 
-#: ../../source/manuel_matchs.rst:819
+#: ../../source/manuel_matchs.rst:821
 msgid ""
 "Revenir sur la **dernière** action, c'est revenir là où la transcription "
 "s'écrit. Un chiffre tapé sur elle en corrige encore le jet, mais une fois"
@@ -1510,7 +1515,7 @@ msgstr ""
 "アクションに戻ることは、記譜が書き進められている場所に戻ることである。その上で打った数字はまだその出目を訂正するが、その出目を打ち直すと、次の数字がアクションを確定して次の決定を開く。ENTER"
 " も同じくそれを確定する。以降の決定は、最初のときと同じく、そのあとに追加されていく。"
 
-#: ../../source/manuel_matchs.rst:825
+#: ../../source/manuel_matchs.rst:827
 msgid ""
 "Taper un **autre jet** sur le **premier coup** d'une partie décide à "
 "nouveau qui commence : le dé du joueur 1 se tape en premier, celui du "
@@ -1529,7 +1534,7 @@ msgstr ""
 " **同じ出目** をどちらの順で入力し直しても何も変わりません。出目を変えずに最初の手をもう一方のプレイヤーに渡すには *s* "
 "を使います。ダイスの順はサイドに従い、その順が示さないサイドが指した最初の手は「ダイスの不整合」として印されます。ゲームの残りはサイドを保ちます。"
 
-#: ../../source/manuel_matchs.rst:835
+#: ../../source/manuel_matchs.rst:837
 msgid ""
 "Une **insertion au milieu du document continue d'insérer** : la "
 "validation ouvre une cellule vide à la suite, et l'action suivante "
@@ -1542,7 +1547,7 @@ msgstr ""
 "**文書の途中への挿入は挿入を続ける**\\ "
 "。確定すると続きに空のセルが開き、次のアクションもまた挿入され、後続のアクションを上書きしない。これによって、テイクであるべきだったパスなど、ゲームの終わり全体を後から補いながら、次のゲームについてすでに入力した分を失わずに済む。ゲームが終わるか、カーソルを動かすと挿入は終わる。そのときカーソルは次のゲームの最初の手に置かれる。"
 
-#: ../../source/manuel_matchs.rst:843
+#: ../../source/manuel_matchs.rst:845
 msgid ""
 "**Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la"
 " précédente, prête à être corrigée : sur une cellule écrite, l'action "
@@ -1557,7 +1562,7 @@ msgstr ""
 " "
 "を繰り返し押すと、こうして消しながらトランスクリプトをさかのぼる。後続のアクションは手番を保ち、削除によって残った二重手番には印が付くが、カーソルはそこへ戻されない。"
 
-#: ../../source/manuel_matchs.rst:850
+#: ../../source/manuel_matchs.rst:852
 msgid ""
 "Un clic droit sur une cellule ouvre les corrections de cette action — "
 "insérer avant, insérer après, supprimer, changer de camp — et amène le "
@@ -1571,7 +1576,7 @@ msgstr ""
 "*i*\\ 、\\ *a*\\ 、\\ *x*\\ 、\\ *s*\\ "
 "のキーと同じ操作であり、ブラウザのメニューが外されるのはそこだけです。ほかの場所にボタンはありません。「カーソルの下のアクション」に作用するボタンは、見えているとは限らないセルを狙うことになりますが、右クリックは自分のセルを名指すからです。"
 
-#: ../../source/manuel_matchs.rst:857
+#: ../../source/manuel_matchs.rst:859
 msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
@@ -1592,7 +1597,7 @@ msgstr ""
 " #\\ *n*\\ "
 "の置き換えか)を示します。下書き自体の保全については何も示しません。下書きは操作のたびにデータベースへ書き込まれ、一覧に戻っても後で再開できるよう残ります。"
 
-#: ../../source/manuel_matchs.rst:868
+#: ../../source/manuel_matchs.rst:870
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -1606,7 +1611,7 @@ msgstr ""
 "」と、同じファイルをディスクに書く「\\ **.mat を書き出す**\\ 」があります。二つの矢印\\ **↶**\\ と\\ **↷**\\ "
 "は、\\ *CTRL-Z*\\ および\\ *CTRL-SHIFT-Z*\\ と同じく取り消しとやり直しを行います。"
 
-#: ../../source/manuel_matchs.rst:875
+#: ../../source/manuel_matchs.rst:877
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -1616,7 +1621,7 @@ msgid ""
 " sur toute la bibliothèque."
 msgstr "記譜したマッチの解析が中断された場合（解析中にアプリケーションを閉じたとき）、次にデータベースを開いたときにステータスバーがそれを知らせ、続きを実行するか尋ねます。この中断について記録は何も残りません。未解析の局面が残っているかぎり提案は繰り返し現れ、再開される解析はそのマッチだけを対象とし、ライブラリ全体には及びません。"
 
-#: ../../source/manuel_matchs.rst:881
+#: ../../source/manuel_matchs.rst:883
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -1626,7 +1631,7 @@ msgstr ""
 "不整合のある下書きも、警告のあとで完了されます。何も拒否されません。違法な手は指されたとおりに書き出され、gnubg と XG "
 "がそれを指摘し(「Invalid move」)、以後は食い違うという警告が付きます。"
 
-#: ../../source/manuel_matchs.rst:886
+#: ../../source/manuel_matchs.rst:888
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -1643,7 +1648,7 @@ msgstr ""
 " ``.mat`` "
 "に含まれない分析とコメントを持っています。開く前に、最大でどれだけあるか、そして下書きを完了するとそれらが失われうることがダイアログで示されます。"
 
-#: ../../source/manuel_matchs.rst:895
+#: ../../source/manuel_matchs.rst:897
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -1674,7 +1679,7 @@ msgstr ""
 "  **ファイルを選択…**\\ で再指定します。YouTube の動画がすでに添付されている場合、\\ **YouTube リンク…**\\ "
 "はそのアドレスを選択した状態で開き、貼り付けると置き換わります。開き直した下書きは、この端末で最後にいた位置で一時停止した動画を取り戻し、なければ最後のマークの数秒前に戻ります。カーソルは入力に備えてトランスクリプトの末尾に留まり、再生が別のアクションに入って初めて再生を追います。"
 
-#: ../../source/manuel_matchs.rst:914
+#: ../../source/manuel_matchs.rst:916
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -1685,7 +1690,7 @@ msgstr ""
 " 利用規約 <https://www.youtube.com/t/terms>`_\\ に従います。blunderDB "
 "はそこから画像を一切取り出しません。"
 
-#: ../../source/manuel_matchs.rst:918
+#: ../../source/manuel_matchs.rst:920
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -1709,7 +1714,7 @@ msgstr ""
 "の動画は、元の時点で一時停止の状態で再開します。動画、そのコントロール、または区切りバーをクリックしても、キーボードはパネルに残ります。入力のキー、動画のキー、そして盤を回転させる"
 " *CTRL-←* / *CTRL-→* はそのまま効きます。"
 
-#: ../../source/manuel_matchs.rst:932
+#: ../../source/manuel_matchs.rst:934
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -1726,7 +1731,7 @@ msgstr ""
 "  *ESC*\\ "
 "か、領域の外で離すと取り消されます。盤そのものは動かせません。盤の上でのドラッグはチェッカーを動かします。側はセッションをまたいで記憶され、幅はどちらの側でも動画の幅のままです。ハンドルとボタンはキーボードをパネルに残します。"
 
-#: ../../source/manuel_matchs.rst:943
+#: ../../source/manuel_matchs.rst:945
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -1768,7 +1773,7 @@ msgstr ""
 "が入力済みのダイスを消します。動画を外す、下書きを離れる、タブを切り替える、のいずれでも終了します。プレーヤーには独自の全画面表示はなく、YouTube"
 " も同様です。画面を切り替えるのはシアターモードだけです。このモードは動画が添付された記譜でのみ使えます。"
 
-#: ../../source/manuel_matchs.rst:969
+#: ../../source/manuel_matchs.rst:971
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -1799,7 +1804,7 @@ msgstr ""
 "の動画では、プレーヤーが提供する速度のみ、最大 2× まで使えます。速度が 1× でないときは動画の隅に表示され、新しいソースは 1× "
 "から始まります。"
 
-#: ../../source/manuel_matchs.rst:987
+#: ../../source/manuel_matchs.rst:989
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -1812,7 +1817,7 @@ msgstr ""
 "ずつ、0° から 270° まで回転します。ファイルの動画でも YouTube "
 "のフレームでも、画像は全体が表示されたままです。角度は下書きごとにこのコンピューターにのみ保存され、データベースには書き込まれません。"
 
-#: ../../source/manuel_matchs.rst:993
+#: ../../source/manuel_matchs.rst:995
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -1833,7 +1838,7 @@ msgstr ""
 " 12:34, 手 12:51, 17 s」)。分析パネルは、Duel "
 "で対局した試合と同様に、カーソルのアクションの所要時間を表示します。動画の順序に反する時刻マークは、他のマークが先へ進めるようできるだけ少なく選ばれ、他の不整合と同様に表示され、それに依存する所要時間は不明のままになります。セル上にカーソルを置く(手または所要時間のクリック、*h*、*l*)と、そのアクションのロールの1秒前に動画が移動します。ロールに時刻がない場合は、そのアクションの1秒前です。一時停止中のプレーヤーは一時停止のままです。"
 
-#: ../../source/manuel_matchs.rst:1006
+#: ../../source/manuel_matchs.rst:1008
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -1866,7 +1871,7 @@ msgstr ""
 " *v* "
 "を押すと、その手が時刻を受け取ります。終わりのない最後のアクションでは、ロールから10秒間そこに留まり、その後トランスクリプトの末尾に戻ります。そこでは数字キーが次のロールを開き、インジケーターがそれを示します。"
 
-#: ../../source/manuel_matchs.rst:1028
+#: ../../source/manuel_matchs.rst:1030
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -1890,7 +1895,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav``\\ (後者は RPM Fusion "
 "由来)です。:ref:`telecharge_install` を参照してください。"
 
-#: ../../source/manuel_matchs.rst:1040
+#: ../../source/manuel_matchs.rst:1042
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -1906,7 +1911,7 @@ msgstr ""
 "はプレーヤーを表示する前にこのプラグインを確認します。見つからない場合、パネルはプレーヤーを表示せず、ディストリビューション（Arch、Debian"
 " とその派生、Fedora）のインストールコマンドを示し、外部プレーヤーで動画を開くことを提案します。"
 
-#: ../../source/manuel_matchs.rst:1047
+#: ../../source/manuel_matchs.rst:1049
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -1918,7 +1923,7 @@ msgstr ""
 "秒後に再読み込みされ、指定した時点から同じ速度で、以前と同じく再生または一時停止の状態で再開します。3 "
 "回再読み込みしても効果がない場合は、パネルがその旨を表示し、再試行を提案します。"
 
-#: ../../source/manuel_matchs.rst:1052
+#: ../../source/manuel_matchs.rst:1054
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -1944,7 +1949,7 @@ msgstr ""
 "のキャッシュフォルダー( "
 "``blunderDB/remux``)に書き込まれます。検証が済むと、ペインは同じ時点からコピーを再生し、コピーが試合または書き起こしの動画になります。元のファイルは変更も削除もされず、問題のないコピーがすでにあれば、修復し直さずにそれを使います。"
 
-#: ../../source/manuel_matchs.rst:1063
+#: ../../source/manuel_matchs.rst:1065
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -1953,7 +1958,7 @@ msgstr ""
 "``ffmpeg`` "
 "がない場合、または修復に失敗した場合、ペインは問題のあるシークを、その理由と、ファイルを修復するコマンドとともに、コピーできる状態で表示します:"
 
-#: ../../source/manuel_matchs.rst:1070
+#: ../../source/manuel_matchs.rst:1072
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -1963,7 +1968,7 @@ msgstr ""
 "このコマンドは同じコピーを元のファイルの隣に書き込みます。その後、コピーを試合または書き起こしに関連付けてください。 ``.webm`` や "
 "``.mkv`` で 3 回の再読み込みの後に諦めたときも、ペインは同じコマンドを提示します。"
 
-#: ../../source/manuel_matchs.rst:1074
+#: ../../source/manuel_matchs.rst:1076
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -1978,7 +1983,7 @@ msgstr ""
 "が動画内のあらゆる移動(タイムバーのクリック、マーカーへのジャンプ)を失敗させ、再生が停止するか、位置が変わりません。回避するには、このデコーダーを除外してアプリケーションを起動します。GStreamer"
 " は、インストール済みの別の H.264 デコーダー(たとえば ``openh264dec`` やハードウェアデコーダー)を使用します:"
 
-#: ../../source/manuel_matchs.rst:1084
+#: ../../source/manuel_matchs.rst:1086
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

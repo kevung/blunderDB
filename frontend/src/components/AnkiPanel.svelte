@@ -84,7 +84,7 @@
     let maxCube = $derived($positionStore?.max_cube ?? 0);
 
     // Never MATCH mode: every recorded play is highlighted, the card's blunder included.
-    let isPlayedMove = $derived(playedMovePredicate(analysis));
+    let isPlayedMove = $derived(playedMovePredicate(analysis, { position: $positionStore }));
     let isPlayedCubeAction = $derived(playedCubeActionPredicate(analysis));
 
     // A candidate click shows it on the board, as in the Analysis tab; a second click clears it.

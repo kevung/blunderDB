@@ -69,7 +69,7 @@ function positionWith(/** @type {any} */ stacks, mover = BLACK, dice = [0, 0]) {
     };
 }
 
-const POSITION = positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 12: [2, WHITE], 1: [2, WHITE] });
+const POSITION = positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 11: [2, WHITE], 1: [2, WHITE] });
 
 const step = (/** @type {number} */ from, /** @type {number} */ to) => ({ from, to, hit: false });
 
@@ -111,7 +111,7 @@ function withOneAction(/** @type {number} */ cursor, /** @type {any} */ entry = 
                 index: 0,
                 side: BLACK,
                 kind: 'checker',
-                before: positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 12: [2, WHITE], 1: [2, WHITE] }, BLACK, [6, 1]),
+                before: positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 11: [2, WHITE], 1: [2, WHITE] }, BLACK, [6, 1]),
                 has_position: true,
                 notation: '13/7 8/7',
                 game_index: 0,
@@ -191,7 +191,7 @@ describe('le jet saisi, le plateau joue ses coups', () => {
         expect(play.free).toBe(false);
     });
 
-    test('chaque pas réduit la liste aux coups qui le contiennent, dans l’ordre du classement', async () => {
+    test('chaque pas réduit la liste aux coups encore atteignables, dans l’ordre du classement', async () => {
         await rolled();
         drag(13, 7);
         await tick();
@@ -225,6 +225,62 @@ describe('le jet saisi, le plateau joue ses coups', () => {
         expect(rows()).toHaveLength(2);
         await press('Backspace');
         await vi.waitFor(() => expect(rows()).toHaveLength(3));
+    });
+
+    describe('le pas joué n’est pas celui que le moteur écrit', () => {
+        /** Le brouillon sur `stacks`, le jet 4-2 tapé , `plays` dans l’ordre du classement. */
+        async function rolled42(/** @type {any} */ stacks, /** @type {any[]} */ plays) {
+            const pos = positionWith(stacks);
+            const ann = { ...atEnd(), next: { expects: 'checker', side: BLACK, position: pos, crawford: false } };
+            /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation(() => Promise.resolve(state(ann)));
+            /** @type {any} */ (LegalMoves).mockImplementation(() => Promise.resolve(plays));
+            const ranked = plays.map((p, index) => ({ index, move: p.notation, equity: -index / 10 }));
+            /** @type {any} */ (TranscriptionCandidates).mockResolvedValue(candidatesAnswer(plays, ranked, { dice: [4, 2] }));
+            transcriptionStore.set(state(ann));
+            render(TranscriptionPanel);
+            await tick();
+            document.getElementById('transcriptionPanel')?.focus();
+            await press('Digit4');
+            await press('Digit2');
+            await vi.waitFor(() => expect(rows()).toHaveLength(plays.length));
+            await vi.waitFor(() => expect(/** @type {any} */ (get(quizPlayStore))?.rolled).toBeTruthy());
+        }
+        const play = (/** @type {string} */ notation) => ({
+            notation,
+            steps: notation.split(' ').map((hop) => {
+                const [from, to] = hop.split('/').map(Number);
+                return step(from, to);
+            })
+        });
+
+        test('8/4 garde dans la liste le coup écrit 8/6 6/2', async () => {
+            await rolled42({ 8: [1, BLACK], 6: [2, BLACK], 1: [2, WHITE] }, [play('8/4 6/4'), play('8/6 6/2'), play('6/2 6/4')]);
+            drag(8, 4);
+            await tick();
+            expect(rows()).toHaveLength(2);
+            // La liste écrit « 8/2 » le coup que le moteur rend « 8/6 6/2 ».
+            expect(rows()[1]).toContain('8/2');
+            drag(4, 2);
+            await tick();
+            expect(rows()).toHaveLength(1);
+            expect(rows()[0]).toContain('8/2');
+        });
+
+        test('après 13/9, la liste n’est pas vide et un chiffre enregistre un coup que ce plateau atteint', async () => {
+            await rolled42({ 24: [1, BLACK], 13: [1, BLACK], 1: [2, WHITE] }, [play('24/20 13/11'), play('13/11 11/7'), play('24/22 13/9'), play('24/22 22/18')]);
+            drag(13, 9);
+            await tick();
+            expect(rows().map((/** @type {any} */ r) => /24\/22 13\/9|13\/7/.test(r))).toEqual([true, true]);
+            await vi.waitFor(() => expect(selects().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 }));
+            await press('Digit3');
+            await vi.waitFor(() => expect(gestures().some((/** @type {any} */ g) => g.Kind === 'validate')).toBe(true));
+            const sent = gestures();
+            const before = sent.slice(
+                0,
+                sent.findIndex((/** @type {any} */ g) => g.Kind === 'validate')
+            );
+            expect(before.filter((/** @type {any} */ g) => g.Kind === 'select_candidate').at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 });
+        });
     });
 
     test('un coup légal achevé part à la validation, avec les dés dans l’ordre tapé', async () => {
