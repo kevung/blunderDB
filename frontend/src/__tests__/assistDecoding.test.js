@@ -84,7 +84,7 @@ describe('the decoding of a draft', () => {
         const order = [];
         start.mockImplementation(async (_id, _body, tag) => void order.push(`start ${tag}`));
         cancel.mockImplementation(async () => {
-            await Promise.resolve();
+            for (let i = 0; i < 5; i++) await Promise.resolve();
             order.push('cancel');
         });
         const first = decode([roll(1000)]);
