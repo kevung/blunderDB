@@ -520,7 +520,7 @@
                 return { Kind: 'redo' };
             case COMMAND.SELECT: {
                 // Rang dans la liste montrée, réduite par les pas joués (ADR-0052).
-                const entry = reachable(get(quizPlayStore))[/** @type {number} */ (command.index)];
+                const entry = reachable(/** @type {BoardPlayState | null} */ (get(quizPlayStore)))[/** @type {number} */ (command.index)];
                 if (!entry) return null;
                 const gesture = /** @type {any} */ ({ Kind: 'select_candidate', Candidate: entry.gen });
                 // The engine refuses the rank of another list rather than write another play.

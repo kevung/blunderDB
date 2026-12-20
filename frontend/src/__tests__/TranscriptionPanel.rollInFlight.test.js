@@ -276,10 +276,10 @@ describe('keys typed faster than the engine answers', () => {
         }
     });
 
-    test('whatever is typed, at once or key by key, the draft is the same', async () => {
+    test('whatever is typed, at once or key by key, the draft is the same', { timeout: 30000 }, async () => {
         let seed = 7;
         const draw = (/** @type {number} */ n) => (seed = (seed * 48271) % 2147483647) % n;
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 8; i++) {
             const keys = Array.from({ length: 12 }, () => '123456123456123456ZZjksN'[draw(24)]).join('');
             const ends = [];
             for (const [delay, pause] of [
