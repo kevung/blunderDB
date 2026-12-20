@@ -3,6 +3,7 @@ package transcript
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -120,7 +121,8 @@ type Gesture struct {
 
 	// Die is the pip entered by GestureEnterDie.
 	Die int
-	// Candidate indexes [Candidates] for GestureSelectCandidate.
+	// Candidate indexes [Candidates] for GestureSelectCandidate, which refuses it when
+	// the gesture also gives Steps and they are not that play's.
 	Candidate int
 	// Steps and BoardAfter carry a play entered by hand (GestureEnterPlay).
 	// BoardAfter is kept only when no legal play reaches it.
@@ -580,6 +582,9 @@ func selectCandidate(doc, out Document, g Gesture) (Document, error) {
 	if g.Candidate < 0 || g.Candidate >= len(cands) {
 		return doc, badGesture("no candidate %d among %d", g.Candidate, len(cands))
 	}
+	if len(g.Steps) > 0 && !samePath(g.Steps, cands[g.Candidate].Steps) {
+		return doc, badGesture("candidate %d is %s, not the play the gesture names", g.Candidate, cands[g.Candidate].Notation)
+	}
 	out.Entry.Steps = append([]domain.CheckerStep(nil), cands[g.Candidate].Steps...)
 	out.Entry.Selected = true
 	out.Entry.Assist = nil
@@ -590,6 +595,11 @@ func selectCandidate(doc, out Document, g Gesture) (Document, error) {
 	// Review is NOT cleared here but at validation (fonctionnel.md §2): the
 	// panel preselects a candidate itself, which would clear it unseen.
 	return out, nil
+}
+
+// samePath compares where the steps go: a hit follows from the board.
+func samePath(a, b []domain.CheckerStep) bool {
+	return slices.EqualFunc(a, b, func(a, b domain.CheckerStep) bool { return a.From == b.From && a.To == b.To })
 }
 
 // setTimecode is GestureSetTimecode: it writes the Repères the gesture states on

@@ -29,15 +29,28 @@ export function rollToRead(annotated, position, rollMs, draftId) {
 }
 
 /**
+ * Le rang, dans la liste montrée, du coup lu : il se nomme par ses pas, un rang ne valant que dans la
+ * liste où il a été pris. -1 sans coup, ou si la liste ne l'a pas.
+ *
+ * @param {import('./moveAssistant.js').Verdict | null | undefined} verdict
+ * @param {{ steps?: { from: number, to: number }[] }[]} ranked
+ */
+export function rowOf(verdict, ranked) {
+    const steps = verdict?.steps ?? [];
+    if (!steps.length) return -1;
+    return ranked.findIndex((row) => row.steps?.length === steps.length && row.steps.every((s, i) => s.from === steps[i].from && s.to === steps[i].to));
+}
+
+/**
  * La ligne que le jet suivant doit enregistrer, -1 pour celle du moteur : le coup sûr, si la vidéo
  * est lue jusqu'où elle est jouée ou si la réponse de l'adversaire est déjà vue.
  *
  * @param {import('./moveAssistant.js').MoveReading} reading
- * @param {{ gen: number }[]} ranked
+ * @param {{ steps?: { from: number, to: number }[] }[]} ranked
  * @param {number} nowMs
  */
 export function pickToShow({ verdict, readToMs, problem }, ranked, nowMs) {
     if (problem || verdict?.state !== 'sure') return -1;
     if (!verdict.answered && readToMs < nowMs - LAG_MS) return -1;
-    return ranked.findIndex((row) => row.gen === verdict.index);
+    return rowOf(verdict, ranked);
 }

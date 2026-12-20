@@ -3,6 +3,7 @@
     // et son état, ou pourquoi il n'en propose pas. Cliquer le coup le choisit. « Sûr » se dit du
     // coup que le moteur tient et que le jet suivant écrira, jamais d'une lecture qu'il n'a pas prise.
     import { t } from '../i18n';
+    import { rowOf } from '../services/assistPick.js';
     import { ASSIST_MARK } from '../services/transcriptionAssist.js';
 
     /**
@@ -11,7 +12,7 @@
      *   calibrated: boolean,
      *   reading: import('../services/moveAssistant.js').MoveReading | null,
      *   written: string,
-     *   ranked: { gen: number, move: any }[],
+     *   ranked: { move: any, steps?: { from: number, to: number }[] }[],
      *   oncalibrate: () => void,
      *   onpick: (row: number) => void
      * }}
@@ -19,7 +20,7 @@
     let { video, calibrated, reading, written, ranked, oncalibrate, onpick } = $props();
 
     let verdict = $derived(reading?.verdict ?? null);
-    let row = $derived(written ? ranked.findIndex((r) => r.move.move === written) : verdict ? ranked.findIndex((r) => r.gen === verdict.index) : -1);
+    let row = $derived(written ? ranked.findIndex((r) => r.move.move === written) : rowOf(verdict, ranked));
     let shown = $derived(written ? 'sure' : 'check');
     let why = $derived(!written && verdict?.reason ? $t('transcription.assist.move.why.' + verdict.reason) : '');
 </script>

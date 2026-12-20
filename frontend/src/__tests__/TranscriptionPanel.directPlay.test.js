@@ -206,16 +206,16 @@ describe('le jet saisi, le plateau joue ses coups', () => {
     test('le premier candidat restant est présélectionné, par son rang chez le générateur', async () => {
         await rolled();
         drag(13, 7);
-        await vi.waitFor(() => expect(selects().at(-1)).toEqual({ Kind: 'select_candidate', Candidate: 1 }));
+        await vi.waitFor(() => expect(selects().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 }));
         expect(get(selectedMoveStore)).toBe('13/7 13/12');
     });
 
     test('j se déplace DANS la liste réduite', async () => {
         await rolled();
         drag(13, 7);
-        await vi.waitFor(() => expect(selects().at(-1)).toEqual({ Kind: 'select_candidate', Candidate: 1 }));
+        await vi.waitFor(() => expect(selects().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 1 }));
         await press('KeyJ');
-        await vi.waitFor(() => expect(selects().at(-1)).toEqual({ Kind: 'select_candidate', Candidate: 0 }));
+        await vi.waitFor(() => expect(selects().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 0 }));
     });
 
     test('un pas défait rend la liste entière', async () => {

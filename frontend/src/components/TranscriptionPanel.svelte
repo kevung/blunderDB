@@ -488,7 +488,9 @@
                 // Rang dans la liste montrée, réduite par les pas joués (ADR-0052).
                 const entry = visible[/** @type {number} */ (command.index)];
                 if (!entry) return null;
-                const gesture = { Kind: 'select_candidate', Candidate: entry.gen };
+                const gesture = /** @type {any} */ ({ Kind: 'select_candidate', Candidate: entry.gen });
+                // The engine refuses the rank of another list rather than write another play.
+                if (entry.steps?.length) gesture.Steps = entry.steps;
                 return command.assist === undefined ? gesture : { ...gesture, Assist: { state: command.assist } };
             }
             default:
@@ -1401,6 +1403,7 @@
 
     /** @param {number} index */
     function chooseCandidate(index) {
+        if (index < 0) return;
         hoveredMove = null;
         const next = selectCandidate(get(transcriptionKeyStore), index);
         transcriptionKeyStore.set(next.state);
@@ -2467,7 +2470,7 @@
                                 written={annotated?.entry?.assist ? (annotated.entry.notation ?? '') : ''}
                                 {ranked}
                                 oncalibrate={() => videoPane?.startCalibration?.()}
-                                onpick={chooseCandidate}
+                                onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
                         {/if}
                     </div>

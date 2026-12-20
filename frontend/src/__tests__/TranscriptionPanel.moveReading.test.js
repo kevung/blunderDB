@@ -34,7 +34,12 @@ import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import { gestures, settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
 
-const PLAYS = [{ notation: '24/23 13/11' }, { notation: '8/5 6/5' }, { notation: '13/10 6/5' }];
+const step = (/** @type {number} */ from, /** @type {number} */ to) => ({ from, to, hit: false });
+const PLAYS = [
+    { notation: '24/23 13/11', steps: [step(24, 23), step(13, 11)] },
+    { notation: '8/5 6/5', steps: [step(8, 5), step(6, 5)] },
+    { notation: '13/10 6/5', steps: [step(13, 10), step(6, 5)] }
+];
 const RANKED = [1, 0, 2].map((index, rank) => ({ index, move: PLAYS[index].notation, equity: 0.1 - rank / 10 }));
 const ACTIONS = [
     { side: 0, kind: 'checker', dice: [3, 1] },
@@ -84,8 +89,9 @@ async function rolled(calibration = CALIBRATION) {
     return view;
 }
 
-/** @param {any} verdict @param {any} [over] */
-async function tell(verdict, over = {}) {
+/** `index` is the play's in PLAYS; the verdict names it by its steps. @param {any} verdict @param {any} [over] */
+async function tell({ index, ...verdict }, over = {}) {
+    verdict.steps = PLAYS[index]?.steps ?? null;
     assistant.made[0].onreading({ key: assistant.rolls.at(-1).key, reading: true, readToMs: 70000, verdict: { state: 'sure', ms: 0, answered: false, ...verdict }, ...over });
     await settle();
 }

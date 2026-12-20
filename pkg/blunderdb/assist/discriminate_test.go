@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"reflect"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -183,6 +184,14 @@ func TestOrient(t *testing.T) {
 	}
 }
 
+// sameVerdict says whether got is want, its steps those of want's play.
+func sameVerdict(pos domain.Position, got, want Verdict) bool {
+	if want.Index >= 0 {
+		want.Steps = domain.LegalMoves(&pos)[want.Index].Steps
+	}
+	return reflect.DeepEqual(got, want)
+}
+
 func TestDiscriminate(t *testing.T) {
 	pos := opening(3, 1)
 	made, afterMade := after(t, pos, "8/5 6/5")
@@ -281,7 +290,7 @@ func TestDiscriminate(t *testing.T) {
 		"hardly told apart from another play":       {[]Reading{seeing(afterMade.Board, seat, 1)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 	} {
 		got, err := Discriminate(pos, c.readings, seat)
-		if err != nil || got != c.want {
+		if err != nil || !sameVerdict(pos, got, c.want) {
 			t.Errorf("%s: got %+v, %v, want %+v", name, got, err, c.want)
 		}
 	}
@@ -338,10 +347,10 @@ func TestDiscriminate_OpponentOnTheBar(t *testing.T) {
 		next.Dice, next.PlayerOnRoll = c.roll, domain.Black
 		_, gone := after(t, next, c.next)
 		first, then := seeing(played.Board, seat, 12), seeing(gone.Board, seat, 12)
-		if got, err := Discriminate(pos, []Reading{first, then}, seat); err != nil || got != c.once {
+		if got, err := Discriminate(pos, []Reading{first, then}, seat); err != nil || !sameVerdict(pos, got, c.once) {
 			t.Errorf("%s: got %+v, %v, want %+v", name, got, err, c.once)
 		}
-		if got, err := Discriminate(pos, []Reading{first, then, then}, seat); err != nil || got != c.twice {
+		if got, err := Discriminate(pos, []Reading{first, then, then}, seat); err != nil || !sameVerdict(pos, got, c.twice) {
 			t.Errorf("%s, seen twice: got %+v, %v, want %+v", name, got, err, c.twice)
 		}
 	}

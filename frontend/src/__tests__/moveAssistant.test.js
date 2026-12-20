@@ -21,8 +21,9 @@ const CORNERS = [
     [0.55, 0.1],
     [0.9, 0.1]
 ];
-const SURE = { index: 4, state: 'sure', ms: 12000, answered: false };
-const NONE = { index: -1, state: 'check', reason: 'noPlay', ms: 0, answered: false };
+const STEPS = [{ from: 13, to: 10 }];
+const SURE = { steps: STEPS, state: 'sure', ms: 12000, answered: false };
+const NONE = { steps: null, state: 'check', reason: 'noPlay', ms: 0, answered: false };
 
 /** @param {any} [over] */
 function bench({ mark = 1, found = () => true, oriented = true, verdict = SURE, grab, ...over } = {}) {
@@ -143,7 +144,7 @@ describe('reading the play of a roll', () => {
         const b = bench({ found: () => ++boards <= 2, verdict: doubting });
         b.assistant.start(roll());
         await finished(b.told);
-        expect(b.told.at(-1)).toMatchObject({ reading: false, verdict: { index: 4, state: 'check', reason: 'notFound' } });
+        expect(b.told.at(-1)).toMatchObject({ reading: false, verdict: { steps: STEPS, state: 'check', reason: 'notFound' } });
     });
 
     it('a board not found leaves a verdict as the judge gives it', async () => {

@@ -38,7 +38,7 @@ export namespace assist {
 	    }
 	}
 	export class Verdict {
-	    index: number;
+	    steps: domain.CheckerStep[];
 	    state: string;
 	    reason?: string;
 	    ms: number;
@@ -50,12 +50,30 @@ export namespace assist {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.index = source["index"];
+	        this.steps = this.convertValues(source["steps"], domain.CheckerStep);
 	        this.state = source["state"];
 	        this.reason = source["reason"];
 	        this.ms = source["ms"];
 	        this.answered = source["answered"];
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class View {
 	    homeRight: boolean;
