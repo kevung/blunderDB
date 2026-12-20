@@ -67,6 +67,11 @@ const (
 	GestureDelete GestureKind = "delete"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
+	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
+	// the end of its game, to the other camp: a roll forgotten or typed twice leaves
+	// them all on the wrong side. It is the one gesture that moves the side of
+	// Actions it was not aimed at (ADR-0045 rule 4).
+	GestureFlipOnward GestureKind = "flip_onward"
 	// GestureSetLength changes the match length (money included) and states the
 	// session's rules. It is the only path to a length; a full Replay follows.
 	GestureSetLength GestureKind = "set_length"
@@ -428,6 +433,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 	case GestureFlipSide:
 		return flipSide(doc, out)
 
+	case GestureFlipOnward:
+		return flipOnward(doc, out)
+
 	case GestureSetLength:
 		if !g.HasLength {
 			return doc, badGesture("no match length given")
@@ -519,23 +527,70 @@ func flipSide(doc, out Document) (Document, error) {
 		return doc, ErrNoAction
 	}
 	a := &out.Actions[out.Cursor]
-	// A game's first play holds the opening roll in player order: giving it to
-	// the other camp gives that camp the higher die. A roll written against its
-	// camp is left as it is, so that the flip is what repairs it.
-	if openingWinner(a.Dice) == a.Side && Replay(out, 0).Actions[out.Cursor].OpensGame {
-		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-	}
-	a.Side = opponent(a.Side)
-	// The points of a step are absolute: the same play by the other camp is its mirror.
+	flipAction(a, Replay(out, 0).Actions[out.Cursor].OpensGame)
 	// The board given by hand was the first camp's, the steps alone say the new one.
-	for i := range a.Steps {
-		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
-	}
 	a.BoardAfter, a.BoardBefore = nil, nil
 	// Correcting a Proposition is taking it as one's own.
 	a.Assist, a.Accepted = nil, ""
 	out.Touched, out.HasTouched = out.Cursor, true
 	// Loaded as a walk would: a digit typed next corrects this roll.
+	loadEntry(&out)
+	return out, nil
+}
+
+// flipAction gives an Action to the other camp, its play mirrored: the points of a step
+// are absolute.
+func flipAction(a *Action, opensGame bool) {
+	// A game's first play holds the opening roll in player order: giving it to
+	// the other camp gives that camp the higher die. A roll written against its
+	// camp is left as it is, so that the flip is what repairs it.
+	if opensGame && openingWinner(a.Dice) == a.Side {
+		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+	}
+	a.Side = opponent(a.Side)
+	for i := range a.Steps {
+		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
+	}
+}
+
+// flipOnward is GestureFlipOnward. Everything the Actions carry but the side is kept,
+// Repères and Propositions included: the camp was wrong, not what was seen. An answer
+// follows its double, and whoever won the game is now the other player, so the next
+// games start from another score.
+func flipOnward(doc, out Document) (Document, error) {
+	at := out.Cursor
+	if at < 0 || at >= len(out.Actions) {
+		return doc, ErrNoAction
+	}
+	was := Replay(doc, 0)
+	end := at + 1
+	for end < len(out.Actions) && was.Actions[end].GameIndex == was.Actions[at].GameIndex {
+		end++
+	}
+	for i := at; i < end; i++ {
+		a := &out.Actions[i]
+		flipAction(a, was.Actions[i].OpensGame)
+		if a.BoardAfter != nil {
+			b := mirrorBoard(*a.BoardAfter)
+			a.BoardAfter = &b
+		}
+		if a.BoardBefore != nil {
+			b := mirrorBoard(*a.BoardBefore)
+			a.BoardBefore = &b
+		}
+	}
+	// A last checker borne off by the other camp may no longer be borne off at all, and the
+	// next game would be read as this one going on: its score says where it starts.
+	if end < len(out.Actions) && out.Actions[end].Score == nil && !Replay(out, 0).Actions[end].OpensGame {
+		g := was.Games[was.Actions[at].GameIndex]
+		score := g.InitialScore
+		if g.Winner >= 0 {
+			score[opponent(g.Winner)] += g.PointsWon
+		}
+		out.Actions[end].Score = &score
+	}
+	out.Touched, out.HasTouched, out.HoldCursor = at, true, true
+	out.pendingBoard = nil
 	loadEntry(&out)
 	return out, nil
 }

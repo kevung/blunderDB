@@ -1469,6 +1469,7 @@
         "insertAfter": "Insertar después",
         "delete": "Eliminar",
         "flipSide": "Cambiar de bando",
+        "flipOnward": "Cambiar de bando hasta el final de la partida",
         "undo": "Deshacer",
         "undoTooltip": "Deshacer el último gesto (CTRL-Z)",
         "redo": "Rehacer",

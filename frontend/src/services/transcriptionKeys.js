@@ -124,6 +124,8 @@ export const COMMAND = Object.freeze({
     INSERT_AFTER: 'insert_after',
     DELETE: 'delete',
     FLIP_SIDE: 'flip_side',
+    /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
+    FLIP_ONWARD: 'flip_onward',
     UNDO: 'undo',
     REDO: 'redo'
 });
@@ -509,7 +511,7 @@ export function cancelResign(state) {
  *
  * @param {any} annotated - le document, son Cursor actuel compris
  * @param {number} index - la cellule cliquée
- * @param {string} kind - COMMAND.INSERT_BEFORE, INSERT_AFTER, DELETE ou FLIP_SIDE
+ * @param {string} kind - COMMAND.INSERT_BEFORE, INSERT_AFTER, DELETE, FLIP_SIDE ou FLIP_ONWARD
  */
 export function menuCommands(annotated, index, kind) {
     return [...cursorCommands(annotated, index), { kind }];

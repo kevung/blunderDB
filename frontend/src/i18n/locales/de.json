@@ -1469,6 +1469,7 @@
         "insertAfter": "Danach einfügen",
         "delete": "Löschen",
         "flipSide": "Seite wechseln",
+        "flipOnward": "Seite ab hier bis Spielende wechseln",
         "undo": "Rückgängig",
         "undoTooltip": "Die letzte Geste rückgängig machen (STRG-Z)",
         "redo": "Wiederherstellen",

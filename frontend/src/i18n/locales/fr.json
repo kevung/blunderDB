@@ -1469,6 +1469,7 @@
         "insertAfter": "Insérer après",
         "delete": "Supprimer",
         "flipSide": "Changer de camp",
+        "flipOnward": "Changer de camp d'ici à la fin de la partie",
         "undo": "Annuler",
         "undoTooltip": "Annuler le dernier geste (CTRL-Z)",
         "redo": "Rétablir",

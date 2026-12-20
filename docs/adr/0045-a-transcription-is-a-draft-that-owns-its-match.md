@@ -36,7 +36,13 @@ crash.
 4. **An Action is one player's act**: a double and its answer are two Actions, each with its
    Position and Decision. The side is proposed by the engine at entry and owned by the Action
    once recorded, so inserting or deleting never flips later sides; it creates one local
-   inconsistency instead.
+   inconsistency instead. One gesture moves the sides of Actions it was not aimed at, and only
+   when asked: `flip_onward` gives the Action under the Cursor and every later one of its
+   **game** to the other camp, for a roll forgotten or typed twice and found turns later. Plays
+   are mirrored; kinds, rolls, levels, Repères and Propositions are kept, so a pass, a resignation
+   and the game go to the other player, and the next games start from the score that gives. What
+   becomes illegal is kept and marked (rule 5). A game no longer won by its last checker would
+   swallow the next: the next one's score is then declared (ADR-0053).
 5. **Every inconsistency is derived, kept and marked — never stored, never deleted**: illegal
    move, double turn, impossible cube action, Action past the end of the match. Each is
    recomputed by replaying from the corrected Action. The saved Match carries none as data; an
@@ -78,4 +84,4 @@ crash.
 ## Guard
 
 `pkg/blunderdb/transcript/*_test.go` (`inconsistency_test.go`, `replay_test.go`,
-`gestures_test.go`, `mat_test.go`).
+`gestures_test.go`, `flip_onward_test.go`, `mat_test.go`).

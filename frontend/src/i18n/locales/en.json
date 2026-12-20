@@ -1469,6 +1469,7 @@
         "insertAfter": "Insert after",
         "delete": "Delete",
         "flipSide": "Change side",
+        "flipOnward": "Change side from here to the end of the game",
         "undo": "Undo",
         "undoTooltip": "Undo the last gesture (CTRL-Z)",
         "redo": "Redo",

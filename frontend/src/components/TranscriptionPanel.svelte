@@ -512,8 +512,8 @@
                 return { Kind: 'cursor_to', At: command.index, Hole: !!command.hole };
             case COMMAND.CHOOSE:
                 return { Kind: 'cursor_to', At: annotated?.cursor ?? 0, Hole: false };
-            // Gestes de correction, sans camp : le moteur le propose, seul
-            // `flip_side` le change (ADR-0045 §4).
+            // Gestes de correction, sans camp : le moteur le propose, seuls
+            // `flip_side` et `flip_onward` le changent (ADR-0045 §4).
             case COMMAND.INSERT_BEFORE:
                 return { Kind: 'insert_before' };
             case COMMAND.INSERT_AFTER:
@@ -522,6 +522,8 @@
                 return { Kind: 'delete' };
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
+            case COMMAND.FLIP_ONWARD:
+                return { Kind: 'flip_onward' };
             // Pile en mémoire dans transcript.Editor, hors de transcript.Apply (pure).
             case COMMAND.UNDO:
                 return { Kind: 'undo' };
@@ -1760,7 +1762,8 @@
             { label: $t('transcription.insertBefore'), onClick: () => menuCommand(at, COMMAND.INSERT_BEFORE) },
             { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER) },
             { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE) },
-            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE) }
+            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE) },
+            { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD) }
         ];
     });
 
@@ -2026,7 +2029,7 @@
 
     // Document-changing commands a button also offers: both go through runCommand.
     /** @type {Set<string>} */
-    const EDITS = new Set([COMMAND.INSERT_BEFORE, COMMAND.INSERT_AFTER, COMMAND.DELETE, COMMAND.FLIP_SIDE, COMMAND.UNDO, COMMAND.REDO]);
+    const EDITS = new Set([COMMAND.INSERT_BEFORE, COMMAND.INSERT_AFTER, COMMAND.DELETE, COMMAND.FLIP_SIDE, COMMAND.FLIP_ONWARD, COMMAND.UNDO, COMMAND.REDO]);
     // Commands after which the panel re-reads the Cursor the engine chose:
     // walking, every edit, and the cube gestures (which may correct in place).
     /** @type {Set<string>} */

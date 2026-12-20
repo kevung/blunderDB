@@ -1469,6 +1469,7 @@
         "insertAfter": "Lisää jälkeen",
         "delete": "Poista",
         "flipSide": "Vaihda puolta",
+        "flipOnward": "Vaihda puolta tästä pelin loppuun",
         "undo": "Kumoa",
         "undoTooltip": "Kumoa viimeisin ele (CTRL-Z)",
         "redo": "Tee uudelleen",
