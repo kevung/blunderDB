@@ -21,10 +21,11 @@ const ASSIST = {
  * @param {import('@playwright/test').Page} page
  * @param {Record<number, {state: string, reason?: string}>} assist
  * @param {number} cursor
+ * @param {{on: any[], off: any[]}} [decoded]
  */
-async function openDraft(page, assist, cursor = 0) {
+async function openDraft(page, assist, cursor = 0, decoded = undefined) {
     await installWailsMock(page, openLibraryMock({ config: { GetPanelPosition: 'bottom' } }));
-    await installTranscriptionEngine(page, { assist, cursor });
+    await installTranscriptionEngine(page, { assist, cursor, decoded });
     await page.goto('/');
     await page.locator('[data-testid="tab-transcription"]').click();
     await page.locator('#transcriptionPanel tbody tr').first().click();
@@ -79,4 +80,53 @@ test('sans Proposition : ni ligne d’aide, ni marque, et la touche u reste libr
     await page.locator('#transcriptionPanel').focus();
     await page.keyboard.press('u');
     expect(await sentGestures(page)).toEqual([]);
+});
+
+test('l’a priori du moteur : ses coups parcourus, le réglage éteint puis rallumé redécode', async ({ page }) => {
+    const check = { state: 'check' };
+    const prior = { state: 'check', reason: 'prior', seen: '13/10 6/5' };
+    await page.addInitScript(() => localStorage.setItem('blunderdb.transcription.assistant', 'on'));
+    await openDraft(page, {}, 0, { on: [check, prior, check, prior, check], off: [check, check, check, check, check] });
+    // La demande que l'activation de l'assistant posera : la trace, et le rang d'où partir.
+    await page.evaluate(async () => {
+        const { transcriptionDecodingStore } = await import('/src/stores/transcriptionStore.js');
+        transcriptionDecodingStore.set({ id: 42, trace: {}, at: 5 });
+    });
+    const asked = () => page.evaluate(() => window.__wailsCalls.filter((c) => c.method === 'StartTranscriptionAssist').map((c) => [JSON.parse(c.args[1]).at, JSON.parse(c.args[1]).noPrior]));
+    const priorCount = page.locator('[data-testid="assist-prior"]');
+    await expect(priorCount).toContainText('2');
+    await expect(page.locator('[data-testid="assist-doubtful"]')).toContainText('5');
+    expect(await asked()).toEqual([[5, false]]);
+    const changed = page.locator('#transcriptionPanel .cell[data-index="6"]');
+    const chosen = (await changed.textContent())?.match(/: (\S+ \S+?)[◇•⚠]/)?.[1] ?? 'aucun coup lu';
+    await expect(changed).toHaveAttribute('title', new RegExp(`${chosen}.*13/10 6/5`));
+
+    const lastAt = async () => (await sentGestures(page)).at(-1)?.At;
+    await priorCount.click();
+    await expect.poll(lastAt).toBe(6);
+    await page.keyboard.press('u');
+    await expect.poll(lastAt).toBe(8);
+    await page.keyboard.press('u');
+    await expect.poll(lastAt).toBe(6);
+    await page.keyboard.press('Shift+U');
+    await expect.poll(lastAt).toBe(8);
+
+    const setPrior = async (/** @type {boolean} */ on) => {
+        await page.locator('button[aria-label="Settings"]').click();
+        await page.getByRole('tab', { name: 'gammonNet' }).click();
+        await page.locator('[data-testid="config-engine-prior"]').setChecked(on);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.modal-box')).toHaveCount(0);
+    };
+    await setPrior(false);
+    await expect(priorCount).toHaveCount(0);
+    await expect(page.locator('[data-testid="assist-doubtful"]')).toContainText('5');
+    expect((await asked()).at(-1)).toEqual([5, true]);
+    await setPrior(true);
+    await expect(priorCount).toContainText('2');
+    expect(await asked()).toEqual([
+        [5, false],
+        [5, true],
+        [5, false]
+    ]);
 });

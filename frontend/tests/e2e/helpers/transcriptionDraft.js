@@ -160,13 +160,16 @@ export const draftRow = {
  * `notations` réécrit le coup écrit de certaines Actions (index → notation), pour une décision
  * qu'aucun coup légal ne joue.
  *
- * `assist` pose des Propositions (index → `{state, reason}`) : un brouillon importé avec elles.
+ * `assist` pose des Propositions (index → `{state, reason, seen}`) : un brouillon importé avec elles.
  *
- * @param {{expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string}>}} [opts]
+ * `decoded` fait répondre le décodage de la vidéo : les `assist` qu'il propose depuis l'ancre, l'a
+ * priori du moteur allumé (`on`) et éteint (`off`). Sans lui, une demande reste sans réponse.
+ *
+ * @param {{expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string, seen?: string}>, decoded?: {on: any[], off: any[]}}} [opts]
  */
 export async function installTranscriptionEngine(page, opts = {}) {
     await page.addInitScript(
-        ({ doc, row, plays, moves, expects, cursor, video, notations, assist }) => {
+        ({ doc, row, plays, moves, expects, cursor, video, notations, assist, decoded }) => {
             const db = window.go.database.Database;
             for (const [index, notation] of Object.entries(notations)) doc.actions[Number(index)].notation = notation;
             for (const [index, mark] of Object.entries(assist)) doc.document.actions[Number(index)].assist = mark;
@@ -219,9 +222,21 @@ export async function installTranscriptionEngine(page, opts = {}) {
                     inserting = false;
                     at = Math.min(doc.actions.length, at + 1);
                 }
+                if (kind === 'assist_propose') {
+                    doc.document.actions.forEach((a, i) => i >= gesture.At && delete a.assist);
+                    gesture.Actions.forEach((a, i) => (doc.document.actions[gesture.At + i].assist = a.assist));
+                }
                 if (kind === 'double') waiting = 'take';
                 if (kind === 'take' || kind === 'pass') waiting = 'checker';
                 return Promise.resolve(state());
+            };
+
+            app.StartTranscriptionAssist = (_id, body, tag) => {
+                const { at, noPrior } = JSON.parse(body);
+                const actions = decoded?.[noPrior ? 'off' : 'on'].map((mark, i) => ({ ...doc.document.actions[at + i], assist: mark }));
+                const batch = window.__wailsEvents['transcription-assist:batch'];
+                if (actions) setTimeout(() => (batch({ tag, at, actions, done: false }), batch({ tag, at: at + actions.length, actions: [], done: true })));
+                return Promise.resolve();
             };
 
             // transcription.Candidates: the plays joined to the ranking by notation, the
@@ -253,7 +268,8 @@ export async function installTranscriptionEngine(page, opts = {}) {
             cursor: opts.cursor ?? ACTION_COUNT,
             video: opts.video ?? '',
             notations: opts.notations ?? {},
-            assist: opts.assist ?? {}
+            assist: opts.assist ?? {},
+            decoded: opts.decoded ?? null
         }
     );
 }
