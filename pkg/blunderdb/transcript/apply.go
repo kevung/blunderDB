@@ -557,42 +557,74 @@ func flipAction(a *Action, opensGame bool) {
 // Repères and Propositions included: the camp was wrong, not what was seen. An answer
 // follows its double, and whoever won the game is now the other player, so the next
 // games start from another score.
+//
+// The game ends where it ends once its sides are corrected, and never later than where it
+// ended before. The error being corrected is what may hide the end: a last checker borne
+// off by the wrong camp ends nothing, and the next game reads as this one going on. Read
+// before the flip alone, the range would spill into that next game. Both bounds together
+// make the flip its own inverse: what one flip turns, the next turns back.
 func flipOnward(doc, out Document) (Document, error) {
 	at := out.Cursor
 	if at < 0 || at >= len(out.Actions) {
 		return doc, ErrNoAction
 	}
 	was := Replay(doc, 0)
-	end := at + 1
-	for end < len(out.Actions) && was.Actions[end].GameIndex == was.Actions[at].GameIndex {
-		end++
-	}
+	gi := was.Actions[at].GameIndex
+	end := was.Games[gi].Last + 1
 	for i := at; i < end; i++ {
-		a := &out.Actions[i]
-		flipAction(a, was.Actions[i].OpensGame)
-		if a.BoardAfter != nil {
-			b := mirrorBoard(*a.BoardAfter)
-			a.BoardAfter = &b
-		}
-		if a.BoardBefore != nil {
-			b := mirrorBoard(*a.BoardBefore)
-			a.BoardBefore = &b
-		}
+		flipActionAndBoards(&out.Actions[i], was.Actions[i].OpensGame)
 	}
-	// A last checker borne off by the other camp may no longer be borne off at all, and the
-	// next game would be read as this one going on: its score says where it starts.
-	if end < len(out.Actions) && out.Actions[end].Score == nil && !Replay(out, 0).Actions[end].OpensGame {
-		g := was.Games[was.Actions[at].GameIndex]
-		score := g.InitialScore
-		if g.Winner >= 0 {
-			score[opponent(g.Winner)] += g.PointsWon
+	now := Replay(out, 0)
+	if last := now.Games[now.Actions[at].GameIndex].Last; last+1 < end {
+		for i := last + 1; i < end; i++ {
+			flipActionAndBoards(&out.Actions[i], was.Actions[i].OpensGame)
 		}
-		out.Actions[end].Score = &score
+		end = last + 1
+		now = Replay(out, 0)
+	}
+	if end < len(out.Actions) {
+		g, h := was.Games[gi], now.Games[now.Actions[at].GameIndex]
+		next := &out.Actions[end]
+		switch {
+		case next.Score == nil && !now.Actions[end].OpensGame:
+			// A last checker borne off by the other camp may no longer be borne off at
+			// all, and the next game would be read as this one going on: its score says
+			// where it starts.
+			score := g.InitialScore
+			if g.Winner >= 0 {
+				score = lostBy(g)
+			}
+			next.Score = &score
+		case next.Score != nil && g.Winner < 0 && h.Winner >= 0 && *next.Score == lostBy(h):
+			// The score a flip declared there, the game given back its end: the
+			// declaration said the outcome this flip reverses.
+			next.Score = nil
+		}
 	}
 	out.Touched, out.HasTouched, out.HoldCursor = at, true, true
 	out.pendingBoard = nil
 	loadEntry(&out)
 	return out, nil
+}
+
+// lostBy is the score after g had its winner lost it: its points to the other player.
+func lostBy(g GameInfo) [2]int {
+	score := g.InitialScore
+	score[opponent(g.Winner)] += g.PointsWon
+	return score
+}
+
+// flipActionAndBoards is flipAction with the boards given by hand mirrored along.
+func flipActionAndBoards(a *Action, opensGame bool) {
+	flipAction(a, opensGame)
+	if a.BoardAfter != nil {
+		b := mirrorBoard(*a.BoardAfter)
+		a.BoardAfter = &b
+	}
+	if a.BoardBefore != nil {
+		b := mirrorBoard(*a.BoardBefore)
+		a.BoardBefore = &b
+	}
 }
 
 // setScore is GestureSetScore. It refuses only the meaningless (not a game's first

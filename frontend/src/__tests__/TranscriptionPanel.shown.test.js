@@ -168,6 +168,27 @@ describe('a play the video only shows', () => {
         expect(sent().at(-1)).toMatchObject({ Kind: 'enter_die', TickMS: 41000, HasTick: true });
     });
 
+    test('a roll begun at the end, the video taken back to look again: Enter takes no instant', async () => {
+        await openDraft(state().annotated);
+        for (const ms of [41000, 41500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        press('Digit6');
+        press('Digit4');
+        await settle(20);
+        for (const ms of [21000, 21500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        expect(engine).toMatchObject({ cursor: 3, shown: false });
+        press('Enter');
+        await settle(20);
+        expect(sent().find((g) => g.Kind === 'validate')).toEqual({ Kind: 'validate' });
+    });
+
     test('a double-click on a line only chooses it', async () => {
         await shownPlay();
         const row = () => /** @type {HTMLElement} */ (document.querySelectorAll('[data-testid="transcription-candidates"] tbody tr')[1]);

@@ -586,6 +586,9 @@
                 rewound = (shown || undone || rewound) && behind;
                 undone = false;
             }
+            // The video gone back past the roll being typed shows a play already seen, as a
+            // play shown or undone does: between two dice or before Enter alike.
+            if (rollTick !== null && now !== null && now < rollTick) rewound = true;
             if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).

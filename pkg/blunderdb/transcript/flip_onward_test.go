@@ -34,14 +34,13 @@ func gameBounds(doc Document, gi int) (first, last int) {
 
 // TestForgottenRollIsRepairedByOneFlip is the case the gesture exists for: a turn left out
 // puts every later one on the wrong side; once it is inserted, one flip gives them back.
+// Where the game ends by a checker borne off, the wrong side's last play ends nothing and
+// the next game reads as this one going on: the flip must stop where the game ends once
+// corrected, not where the wrong sides made it end.
 func TestForgottenRollIsRepairedByOneFlip(t *testing.T) {
 	for game := range 7 {
 		whole := tournamentMatch(t)
 		first, last := gameBounds(whole, game)
-		if whole.Actions[last].Kind == KindChecker {
-			// Borne off by the wrong side, the last checker would not have ended it.
-			continue
-		}
 		at := first + (last-first)/2
 		for whole.Actions[at].Kind != KindChecker {
 			at++
@@ -201,5 +200,48 @@ func TestFlipOnwardMarksAndKeeps(t *testing.T) {
 	}
 	if _, err := Apply(New(7), onward()); err == nil {
 		t.Error("nothing to flip on an empty draft")
+	}
+}
+
+// TestFlipOnwardTwiceIsIdentity: the second flip undoes the first, the score the first
+// declared on the next game included, from anywhere in any game.
+func TestFlipOnwardTwiceIsIdentity(t *testing.T) {
+	whole := tournamentMatch(t)
+	for gi, g := range Replay(whole, 0).Games {
+		for _, at := range []int{g.First, (g.First + g.Last) / 2, g.Last} {
+			e := NewEditor(whole.clone())
+			e.SeekCursor(at)
+			play(t, e, onward(), onward())
+			if !reflect.DeepEqual(normActions(e.Doc.Actions), normActions(whole.Actions)) {
+				t.Errorf("game %d from %d: twice is not the match\n%s\n%s", gi+1, at, dumpActions(e.Doc.Actions), dumpActions(whole.Actions))
+			}
+		}
+	}
+}
+
+// TestDoubledRollIsRepairedByDeleteAndFlip: a roll typed twice puts every later turn of its
+// game on the wrong side; deleting the copy and flipping from there gives the match back,
+// from the game's first play as from its last ones, where the end is at stake.
+func TestDoubledRollIsRepairedByDeleteAndFlip(t *testing.T) {
+	whole := tournamentMatch(t)
+	for gi, g := range Replay(whole, 0).Games {
+		for at := g.First; at < g.Last; at++ {
+			if whole.Actions[at].Kind != KindChecker || at != g.First && at < g.Last-4 {
+				continue
+			}
+			typed := whole.clone()
+			copied := typed.Actions[at].clone()
+			flipAction(&copied, false)
+			copied.Score = nil
+			typed.Actions = append(typed.Actions[:at+1], append([]Action{copied}, typed.Actions[at+1:]...)...)
+			for i := at + 2; i <= g.Last+1; i++ {
+				flipAction(&typed.Actions[i], false)
+			}
+			e := NewEditor(typed)
+			play(t, e, Gesture{Kind: GestureCursorTo, At: at + 1}, Gesture{Kind: GestureDelete}, Gesture{Kind: GestureCursorTo, At: at + 1}, onward())
+			if !reflect.DeepEqual(normActions(e.Doc.Actions), normActions(whole.Actions)) {
+				t.Fatalf("game %d, copy after %d: the match is not given back\n%s", gi+1, at, dumpActions(e.Doc.Actions))
+			}
+		}
 	}
 }
