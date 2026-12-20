@@ -61,12 +61,12 @@ export function restBeforeRoll({ grab, previousEndMs, rollMs, signal }) {
  *
  * @param {object} options
  * @param {Grab} options.grab
- * @param {(image: Raster) => Promise<BoardReading>} options.read
+ * @param {(image: Raster) => Promise<BoardReading | null>} options.read null quand le plateau n'est pas retrouvé
  * @param {number} options.rollMs
  * @param {number | null} options.nextRollMs le jet suivant, s'il est déjà au brouillon
  * @param {number} options.durationMs
  * @param {(reading: (BoardReading & { ms: number }) | null, readToMs: number) => Promise<boolean>} options.onReading
- *   `null` pour une fenêtre sans image ; `readToMs` : ce qui précède est lu
+ *   `null` pour une fenêtre sans image ou sans plateau retrouvé ; `readToMs` : ce qui précède est lu
  * @param {AbortSignal} options.signal
  */
 export async function readAfterRoll({ grab, read, rollMs, nextRollMs, durationMs, onReading, signal }) {

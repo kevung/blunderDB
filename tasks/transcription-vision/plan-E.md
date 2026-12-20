@@ -215,7 +215,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   (poids float32) ; poids N1 « tous » exportés par vision-proto ; rectification des deux tables et
   bandes ; image de repos médiane ; le chargeur lit un modèle par (sorte, version), version 0 =
   poids du binaire, pour que P10 n'ait qu'à ajouter une source ; mode 8 coins de `VideoCalibration` et
-  clic sur un pion du joueur 1. La rectification reçoit une homographie de recalage, identité ici.
+  clic sur un pion du joueur 1. La rectification reçoit l'homographie du recalage (P1b).
 - Fichiers : `frontend/src/vision/nets/`, `vision/geometry/`, `VideoCalibration.svelte`,
   `services/videoCalibration.js` ; `frontend/public/vision/` (poids) ;
   `~/src/vision-proto/export/safetensors.py`.
@@ -237,7 +237,14 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   convention de `rectifyBoard`. `homography` est null quand le plateau n'est pas retrouvé (moins de
   10 coins suivis ou d'accord, plateau retourné ou d'aire changée du double) : l'appelant ne lit
   pas l'image, il ne la prend jamais pour une image sans mouvement.
-- Fichiers : `frontend/src/vision/geometry/{registration,opticalFlow}.js`.
+- Branché dans le Worker du lecteur de pions (`checkerWorkerCore.js`), donc hors du fil de la page, et nulle part ailleurs :
+  la chaîne Python ne recale que l'image de repos choisie, juste avant de la redresser. La passe des dés lit l'image telle
+  quelle, comme le choix de l'image de repos. Un message `calibrate` porte l'image des coins ; `board` recale sur elle.
+- Image non recalée : aucune lecture, et aucune autre image n'est essayée à sa place. Pour un jet saisi, la fenêtre compte comme
+  lue sans lecture ; pour la passe des repos, l'événement n'a pas de repos ; pour la couleur, rien à recaler.
+- Les repos gardés dépendent de l'image des coins : `calibrationMs` entre dans leur signature, et leur version de chaîne monte à 2.
+  Le cache des dés ne change pas.
+- Fichiers : `frontend/src/vision/geometry/{registration,opticalFlow}.js`, `vision/checkerWorkerCore.js`.
 - Tests : contre OpenCV sur images synthétiques (`vision-proto/export/recalage_js.py`) ; images réelles
   et niveau 2 hors du dépôt (`coulisses/e-f0/p1b/`, variante `m`).
 - Mesure contre la position vraie du plateau, sur 1 315 images de repos de N291, N293, N297 et N299 : 10 images ont

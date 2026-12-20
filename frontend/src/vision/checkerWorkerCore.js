@@ -1,16 +1,17 @@
 /**
  * Le cœur du Worker du lecteur de pions, sans `self` (`checkerWorker.js` le branche). Chaque demande
- * `{ id, image, corners }` reçoit `{ id, result }` ou `{ id, error }` :
+ * `{ id, image, … }` reçoit `{ id, result }` ou `{ id, error }` :
  *
- * - `{ kind: 'board' }` — les log-probabilités des 24 bandes et de la barre, et la part vue de chaque bande
- * - `{ kind: 'mark', at }` — la couleur du pion cliqué en `at`, null s'il n'y a pas de pion là
+ * - `{ kind: 'calibrate', corners, at }` — `image` est celle où les coins et un pion du joueur 1 ont été
+ *   cliqués : rend la couleur de ce pion, null s'il n'y a pas de pion là, et le plateau n'est alors pas calibré
+ * - `{ kind: 'board' }` — les log-probabilités des 24 bandes et de la barre, et la part vue de chaque
+ *   bande ; null quand le plateau de la calibration n'est pas retrouvé dans l'image
  *
  * `corners` et `at` sont en fractions de l'image.
  */
 
-import { bandAt, checkerColor, cutBands, rectifyBoard, tablesFromCorners } from './geometry/index.js';
+import { bandAt, checkerColor, cutBands, prepareRegistration, rectifyBoard, registerFrame, tablesFromCorners } from './geometry/index.js';
 import { CHECKER_MODELS } from './nets/models.js';
-import { registrationOf } from './registration.js';
 
 /** Issues par bande : 3 couleurs (vide, foncée, claire) × 16 nombres. */
 const OUTPUTS = 48;
@@ -19,22 +20,47 @@ const OUTPUTS = 48;
  * @param {object} options
  * @param {(message: object) => void} options.post
  * @param {ReturnType<typeof import('./nets/models.js').createModelLoader>} options.loader
- * @param {typeof registrationOf} [options.registration]
  */
-export function createCheckerWorkerCore({ post, loader, registration = registrationOf }) {
-    /** @param {any} msg */
-    async function answer({ kind, image, corners, at }) {
-        if (kind !== 'board' && kind !== 'mark') throw new Error(`vision: unknown checker worker message ${kind}`);
-        const tables = tablesFromCorners(corners, image.width, image.height);
-        const board = tables && rectifyBoard(image, tables, registration(image));
+export function createCheckerWorkerCore({ post, loader }) {
+    /** @type {{ tables: import('./geometry/tables.js').Tables, reference: import('./geometry/registration.js').RegistrationReference } | null} */
+    let calibration = null;
+
+    /** @param {any} image @param {import('./geometry/tables.js').Tables | null} tables @param {number[]} [registration] */
+    function cut(image, tables, registration) {
+        const board = tables && rectifyBoard(image, tables, registration);
         if (!board) throw new Error('vision: the corners cannot be a board');
-        const bands = cutBands(board);
-        const points = (await loader.load('checkers', CHECKER_MODELS.checkers)).read(bands.points);
-        if (kind === 'board') return { points, bar: (await loader.load('bar', CHECKER_MODELS.bar)).read(bands.bar), seen: Float32Array.from(bands.seen) };
+        return cutBands(board);
+    }
+
+    const readPoints = async (/** @type {ReturnType<typeof cutBands>} */ bands) => (await loader.load('checkers', CHECKER_MODELS.checkers)).read(bands.points);
+
+    /** @param {any} msg */
+    async function calibrate({ image, corners, at }) {
+        const tables = tablesFromCorners(corners, image.width, image.height);
+        const points = await readPoints(cut(image, tables));
         const band = bandAt(corners, at);
         // The colour of an empty point is a coin toss: the point must be read as holding checkers.
-        if (band === null || Math.exp(points[band * OUTPUTS]) >= 0.5) return null;
-        return checkerColor(points, band);
+        const held = band !== null && Math.exp(points[band * OUTPUTS]) < 0.5;
+        calibration = held && tables ? { tables, reference: prepareRegistration(image, tables) } : null;
+        return held ? checkerColor(points, band) : null;
+    }
+
+    /** @param {any} msg */
+    async function read({ image }) {
+        if (!calibration) throw new Error('vision: a board was asked for before its calibration');
+        const { homography } = registerFrame(calibration.reference, image);
+        // Read where the board was, a frame it is not found in would give a position nobody sees.
+        if (!homography) return null;
+        const bands = cut(image, calibration.tables, homography);
+        const points = await readPoints(bands);
+        return { points, bar: (await loader.load('bar', CHECKER_MODELS.bar)).read(bands.bar), seen: Float32Array.from(bands.seen) };
+    }
+
+    /** @param {any} msg */
+    async function answer(msg) {
+        if (msg.kind === 'calibrate') return calibrate(msg);
+        if (msg.kind === 'board') return read(msg);
+        throw new Error(`vision: unknown checker worker message ${msg.kind}`);
     }
 
     return {
