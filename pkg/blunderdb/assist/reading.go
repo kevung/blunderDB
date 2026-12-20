@@ -31,6 +31,9 @@ type Reading struct {
 	Bar []float32 `json:"bar"`
 	// Seen is the share of each band the picture covers.
 	Seen []float32 `json:"seen"`
+	// NotFound: nothing could be read at MS, the board not being found there. The
+	// rest is then empty.
+	NotFound bool `json:"notFound,omitempty"`
 }
 
 // View says how the reading's bands and colours map to the board.

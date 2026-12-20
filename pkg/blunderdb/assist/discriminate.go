@@ -2,6 +2,7 @@ package assist
 
 import (
 	"math"
+	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
@@ -37,6 +38,8 @@ const (
 	// ReasonUnsettled: the board changed after the play was read, and not into an
 	// answer of the opponent.
 	ReasonUnsettled = "unsettled"
+	// ReasonNotFound: the board could not be found in a picture taken after the play was read.
+	ReasonNotFound = "notFound"
 	// ReasonNoPlay: no legal play of the roll explains what was seen.
 	ReasonNoPlay = "noPlay"
 )
@@ -50,7 +53,7 @@ type Verdict struct {
 	Reason string `json:"reason,omitempty"`
 	// MS is the instant of the last picture showing the play.
 	MS int64 `json:"ms"`
-	// Answered: the next play of the game was seen twice on top of this one;
+	// Answered: the same next play of the game was seen twice on top of this one;
 	// later pictures say nothing more about it.
 	Answered bool `json:"answered"`
 }
@@ -59,8 +62,9 @@ type Verdict struct {
 // the order of the video from the roll on. Nothing but the pictures and the
 // rules decides. The last play seen at rest wins: a player may try one, take it
 // back and play another. A head over a point can pass for the next play of the
-// game, so that play is believed once, and ends the reading, only when a second
-// picture shows it.
+// game, so that play ends the reading only when a second picture shows the same one.
+// After the first, pictures less clear than it are left out, however many: a play
+// taken back on such pictures alone still reads sure.
 func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, error) {
 	none := Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}
 	plays := domain.LegalMoves(&pos)
@@ -73,11 +77,19 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 	// that certainty back after an unsettled picture, it never creates it; and a play
 	// read narrowly does not hold against another one read clearly.
 	wasSure := false
-	// answering: a next play was seen once. From there on only a picture as clear
-	// as the one that showed it counts, for it or against it.
-	answering := false
+	// answers are the next plays the last clear picture of one may show, none once it
+	// is forgotten. While there are some, only a picture as clear counts, for them or
+	// against them.
+	var answers []domain.Board
 	var replies []domain.Board
 	for _, r := range readings {
+		if r.NotFound {
+			// The play may have been taken back on what could not be read.
+			if out.State == Sure {
+				out.State, out.Reason = Check, ReasonNotFound
+			}
+			continue
+		}
 		if err := r.check(); err != nil {
 			return none, err
 		}
@@ -87,21 +99,22 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 		if out.Index >= 0 {
 			reply := highestScore(replies, r, v)
 			if reply >= r.ceiling()-answerGap && reply-max(score, rival) >= sureMargin {
-				if out.Reason == ReasonUnsettled && wasSure {
+				if wasSure {
 					out.State, out.Reason = Sure, ""
 				}
-				if answering {
+				shown := boardsFrom(replies, max(r.ceiling()-answerGap, max(score, rival)+sureMargin), r, v)
+				if slices.ContainsFunc(shown, func(b domain.Board) bool { return slices.Contains(answers, b) }) {
 					out.Answered = true
 					break
 				}
-				answering = true
+				answers = shown
 				continue
 			}
-			if answering {
+			if len(answers) > 0 {
 				if turn := max(score, before); turn < r.ceiling()-answerGap || turn-reply < sureMargin {
 					continue
 				}
-				answering = false
+				answers = nil
 			}
 			if play != out.Index && wasSure {
 				rival = max(rival, reply)
@@ -151,6 +164,17 @@ func highestScore(boards []domain.Board, r Reading, v View) float64 {
 		top = max(top, r.score(&boards[i], v))
 	}
 	return top
+}
+
+// boardsFrom are the boards that score at least floor.
+func boardsFrom(boards []domain.Board, floor float64, r Reading, v View) []domain.Board {
+	var out []domain.Board
+	for i := range boards {
+		if r.score(&boards[i], v) >= floor {
+			out = append(out, boards[i])
+		}
+	}
+	return out
 }
 
 // unfinishedBoards are the boards a player leaves while making one of plays:

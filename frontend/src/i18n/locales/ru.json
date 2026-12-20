@@ -3669,6 +3669,7 @@
         "markerUncertain": "Неуверенно",
         "overlayDrift": "Оверлей изменился без действия",
         "calibFailed": "Калибровка не удалась",
+        "calibMoved": "Видео сдвинулось",
         "calibOverlayTooSmall": "Зона слишком мала",
         "player": "Видеоплеер",
         "placeBoard": "Показать видео рядом с доской",

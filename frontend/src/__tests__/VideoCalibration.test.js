@@ -18,7 +18,7 @@ import VideoCalibration from '../components/VideoCalibration.svelte';
 // is as wide as the pane is high, so the element is 200x400 then.
 const PANE = { w: 400, h: 200 };
 const layout = { box: { w: 400, h: 200 }, media: { w: 400, h: 200 }, rotation: 0 };
-const video = { videoWidth: 400, videoHeight: 200, currentTime: 61.25, pause: vi.fn(), style: { transform: '' } };
+const video = { videoWidth: 400, videoHeight: 200, currentTime: 61.25, seeking: false, pause: vi.fn(), style: { transform: '' } };
 /** Fractions of the picture: a plausible board, both tables in click order (1, 6, 7, 12, 13, 18, 19, 24). */
 const CORNERS = [
     [0.1, 0.75],
@@ -146,7 +146,7 @@ describe('VideoCalibration', () => {
 
         await fireEvent.click(r.getByTestId('calibration-start'));
         for (let i = 0; i < 8; i++) await click(r.getByTestId('calibration-capture'), [200, 100]);
-        expect(r.getByTestId('calibration-failed')).toBeTruthy();
+        expect(r.getByTestId('calibration-failed').textContent).toBe('Calibration failed');
         expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
         expect(loadCalibrations(1).items).toHaveLength(0);
     });
@@ -166,7 +166,7 @@ describe('VideoCalibration', () => {
         video.currentTime += 0.04;
         try {
             await click(r.getByTestId('calibration-capture'), onCapture([...CORNERS, CHECKER][placed]));
-            expect(r.getByTestId('calibration-failed')).toBeTruthy();
+            expect(r.getByTestId('calibration-failed').textContent).toBe('The video moved');
             expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
             expect(loadCalibrations(1).items).toHaveLength(0);
             // Started over on the frame now shown, whose instant is the one kept.
@@ -175,6 +175,37 @@ describe('VideoCalibration', () => {
         } finally {
             video.currentTime = 61.25;
         }
+    });
+
+    test.each([
+        ['one frame at 30 a second', 1 / 30, '1/9'],
+        ['a hair', 0.004, '3/9']
+    ])('a second click comes %s later', async (_shift, seconds, step) => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+        video.currentTime += seconds;
+        try {
+            await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[1]));
+            expect(r.getByTestId('calibration-step').textContent).toContain(step);
+            expect(!!r.queryByTestId('calibration-failed')).toBe(step === '1/9');
+        } finally {
+            video.currentTime = 61.25;
+        }
+    });
+
+    test('a first corner clicked while the video still seeks is not taken, until the picture is there', async () => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        video.seeking = true;
+        try {
+            await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+            expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
+        } finally {
+            video.seeking = false;
+        }
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+        expect(r.getByTestId('calibration-step').textContent).toContain('2/9');
     });
 
     test('the first corner is the one that counts: the video may be moved before it, and after it is undone', async () => {
