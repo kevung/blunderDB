@@ -3,6 +3,7 @@ package transcription
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
@@ -15,7 +16,13 @@ import (
 
 // filmed types games of n plays each, then draws the video of them: a roll every
 // EveryMS, the last one closing the picture of the play before it.
-func filmed(t *testing.T, games ...int) (doc transcript.Document, trace assist.Trace) {
+func filmed(t *testing.T, games ...int) (transcript.Document, assist.Trace) {
+	t.Helper()
+	return filmedBut(t, -1, games...)
+}
+
+// filmedBut is filmed, the video showing nothing of one roll.
+func filmedBut(t *testing.T, unseen int, games ...int) (doc transcript.Document, trace assist.Trace) {
 	t.Helper()
 	doc.Header.MatchLength = 7
 	dice := [][2]int{{3, 1}, {6, 5}, {4, 2}, {6, 1}, {5, 3}, {4, 1}, {6, 4}, {5, 2}}
@@ -34,6 +41,9 @@ func filmed(t *testing.T, games ...int) (doc transcript.Document, trace assist.T
 		if g+1 < len(games) {
 			doc.Actions = append(doc.Actions, transcript.Action{Side: side, Kind: transcript.KindDouble}, transcript.Action{Side: 1 - side, Kind: transcript.KindPass})
 		}
+	}
+	if unseen >= 0 {
+		shown = slices.Delete(shown, unseen, unseen+1)
 	}
 	if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
 		t.Fatal(err)
@@ -121,6 +131,40 @@ func TestAssist_FromACorrection(t *testing.T) {
 	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 4, Actions: []transcript.Action{stale, stale}}})
 	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
 	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+}
+
+// The commonest correction: the video missed a roll, the user inserts it with the video
+// open. The panel gives it the instant of the video, and the decoding goes on from there.
+func TestAssist_FromARollTheVideoMissedAndTheUserInserted(t *testing.T) {
+	doc, trace := filmedBut(t, 3, 9)
+	svc := New(newStore(t), Options{})
+	// Where the assistant went wrong: straight to the roll after the one it missed.
+	wrong := slices.Clone(doc.Actions[4:6])
+	for i := range wrong {
+		wrong[i].Assist = &transcript.Assist{State: transcript.AssistCheck}
+	}
+	st := draft(t, svc, doc.Header, doc.Actions[:3])
+	missed := doc.Actions[3]
+	tick := *missed.RollTickMS + 1800
+	st = play(t, svc, "", st, []transcript.Gesture{
+		{Kind: transcript.GestureAssistPropose, At: 3, Actions: wrong},
+		{Kind: transcript.GestureCursorTo, At: 3},
+		{Kind: transcript.GestureInsertBefore},
+		{Kind: transcript.GestureEnterDie, Die: missed.Dice[0], TickMS: tick, HasTick: true},
+		{Kind: transcript.GestureEnterDie, Die: missed.Dice[1], TickMS: tick + 300, HasTick: true},
+		{Kind: transcript.GestureEnterPlay, Steps: missed.Steps, TickMS: tick + 2000, HasTick: true},
+		{Kind: transcript.GestureValidate, TickMS: tick + 2500, HasTick: true},
+	})
+	inserted := st.Annotated.Document.Actions[3]
+	if ms, ok := inserted.Repere(); !ok || ms != tick || inserted.Assist != nil {
+		t.Fatalf("the inserted roll: %+v", inserted)
+	}
+	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
+	got := st.Annotated.Document.Actions
+	sameFacts(t, got, doc.Actions[:8])
+	if len(got) > len(doc.Actions) {
+		t.Errorf("%d actions for %d rolls", len(got), len(doc.Actions))
+	}
 }
 
 func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
