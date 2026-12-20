@@ -762,7 +762,14 @@ func stepBack(doc *Document) {
 	loadEntry(doc)
 	doc.HoldCursor = true
 }
+		rolled := e.Dice[0] != 0 && out.Cursor == len(out.Actions)
 
+		if rolled {
+			// A roll mistyped at the end is typed again there: stepping back
+			// would put the next roll over the Action before it.
+			out.HoldCursor = true
+			return out, nil
+		}
 // cursorBack is GestureCursorBack once the correction it walks away from is
 // committed. The hole of a double turn is a stop of its own, between the two
 // Actions it separates (ADR-0054).
