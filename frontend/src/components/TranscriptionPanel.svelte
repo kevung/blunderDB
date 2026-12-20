@@ -501,9 +501,8 @@
     }
 
     // Converted synchronously: a `select` rank refers to the list at keystroke time.
-    /** @param {PanelCommand[]} commands */
-    function run(commands) {
-        const now = videoNow();
+    /** @param {PanelCommand[]} commands @param {number | null} [now] the video's instant at the keystroke */
+    function run(commands, now = videoNow()) {
         const entry = annotated?.entry;
         // A correction in place keeps the Repères it had: the engine ignores an instant
         // there, and the panel sends none. A walk in the batch leads onto an Action that
@@ -1366,7 +1365,7 @@
         unranked = false;
         danced = false;
         transcriptionKeyStore.set(next.state);
-        run(next.commands).then(settleCandidates);
+        settling = run(next.commands).then(() => settleCandidates());
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1693,6 +1692,24 @@
         }
 
         const result = pressKey(keys, event, keyContext);
+        // The plays of the roll just typed are not back: a digit now would validate none of them, and
+        // the engine would refuse it and drop the die. The key waits its turn, its instant kept.
+        if (result.handled && (keys.awaitingCandidates || lateKeys > 0)) {
+            event.preventDefault();
+            event.stopPropagation();
+            const now = videoNow();
+            lateKeys++;
+            late = late
+                .then(() => settling)
+                .then(() => {
+                    lateKeys--;
+                    if (!draft) return;
+                    const served = pressKey(get(transcriptionKeyStore), event, keyContext);
+                    if (served.commands[0]?.kind === COMMAND.DANCE_ROLL) return enterDanceRoll();
+                    if (served.handled) applyResult(served, now);
+                });
+            return;
+        }
         if (result.commands[0]?.kind === COMMAND.DANCE_ROLL) {
             event.preventDefault();
             event.stopPropagation();
@@ -1766,8 +1783,9 @@
      * pour qu'un bouton et sa touche ne divergent jamais.
      *
      * @param {{state: KeyState, commands: PanelCommand[]}} result
+     * @param {number | null} [now]
      */
-    function applyResult(result) {
+    function applyResult(result, now = videoNow()) {
         if (result.commands[0]?.kind === COMMAND.EDIT) {
             transcriptView?.editAtCursor();
             return;
@@ -1794,13 +1812,21 @@
 
         const rearms = result.commands.some((c) => REARMING.has(c.kind));
         const walks = result.commands.some((c) => WALKS.has(c.kind));
-        const done = run(result.commands)
+        const done = run(result.commands, now)
             .then(() => (rearms ? settleCursor() : settleAfter(result.commands)))
             .then(() => {
                 if (walks) seekToCursor();
             });
+        settling = done;
         if (walks) byHand(done);
     }
+
+    // What the last keystroke still waits for, and the keys typed meanwhile, served in order.
+    /** @type {Promise<unknown>} */
+    let settling = Promise.resolve();
+    /** @type {Promise<unknown>} */
+    let late = Promise.resolve();
+    let lateKeys = 0;
 
     // Document-changing commands a button also offers: both go through runCommand.
     /** @type {Set<string>} */
@@ -1838,7 +1864,7 @@
         ranked = [];
         unranked = false;
         danced = false;
-        run([{ kind }]).then(settleCursor);
+        settling = run([{ kind }]).then(settleCursor);
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1896,7 +1922,9 @@
         if (!wanted) return;
         transcriptionHistoryActionStore.set(null);
         if ($activeTabStore !== 'transcription') return;
-        runCommand(wanted === 'redo' ? COMMAND.REDO : COMMAND.UNDO);
+        const kind = wanted === 'redo' ? COMMAND.REDO : COMMAND.UNDO;
+        if (lateKeys > 0) late = late.then(() => settling).then(() => runCommand(kind));
+        else runCommand(kind);
     });
 
     /** @type {(() => void) | null} */

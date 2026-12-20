@@ -197,3 +197,21 @@ test('a draft reopened on a roll being typed takes it up', async () => {
     expect(dice()).toEqual({ keys: [1, 4], engine: [1, 4] });
     expect(get(transcriptionKeyStore)).toMatchObject({ candidateCount: 3, selected: 1 });
 });
+
+test('digits typed faster than the plays come back are all written', async () => {
+    engine.delay = 15;
+    await open();
+    for (const k of '1463522') {
+        key(k);
+        await new Promise((r) => setTimeout(r, 10));
+    }
+    await rest();
+    await rest();
+    expect(error()).toBe('');
+    expect(engine.actions.map((a) => a.dice)).toEqual([
+        [1, 4],
+        [6, 3],
+        [5, 2]
+    ]);
+    expect(dice()).toEqual({ keys: [2, 0], engine: [2, 0] });
+});
