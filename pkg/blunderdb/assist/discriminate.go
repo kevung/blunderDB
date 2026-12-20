@@ -50,15 +50,17 @@ type Verdict struct {
 	Reason string `json:"reason,omitempty"`
 	// MS is the instant of the last picture showing the play.
 	MS int64 `json:"ms"`
-	// Answered: the opponent's next play was seen on top of this one; later
-	// pictures say nothing more about it.
+	// Answered: the next play of the game was seen twice on top of this one;
+	// later pictures say nothing more about it.
 	Answered bool `json:"answered"`
 }
 
 // Discriminate says which legal play of pos's roll the readings show, taken in
 // the order of the video from the roll on. Nothing but the pictures and the
 // rules decides. The last play seen at rest wins: a player may try one, take it
-// back and play another.
+// back and play another. A head over a point can pass for the next play of the
+// game, so that play is believed once, and ends the reading, only when a second
+// picture shows it.
 func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, error) {
 	none := Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}
 	plays := domain.LegalMoves(&pos)
@@ -71,6 +73,9 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 	// that certainty back after an unsettled picture, it never creates it; and a play
 	// read narrowly does not hold against another one read clearly.
 	wasSure := false
+	// answering: a next play was seen once. From there on only a picture as clear
+	// as the one that showed it counts, for it or against it.
+	answering := false
 	var replies []domain.Board
 	for _, r := range readings {
 		if err := r.check(); err != nil {
@@ -82,8 +87,21 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 		if out.Index >= 0 {
 			reply := highestScore(replies, r, v)
 			if reply >= r.ceiling()-answerGap && reply-max(score, rival) >= sureMargin {
-				out.Answered = true
-				break
+				if out.Reason == ReasonUnsettled && wasSure {
+					out.State, out.Reason = Sure, ""
+				}
+				if answering {
+					out.Answered = true
+					break
+				}
+				answering = true
+				continue
+			}
+			if answering {
+				if turn := max(score, before); turn < r.ceiling()-answerGap || turn-reply < sureMargin {
+					continue
+				}
+				answering = false
 			}
 			if play != out.Index && wasSure {
 				rival = max(rival, reply)
@@ -105,12 +123,9 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 			next.State, next.Reason = Check, ReasonClose
 		}
 		if play != out.Index {
-			replies = replyBoards(plays[play].Result, pos.PlayerOnRoll)
+			replies = nextBoards(plays[play].Result, pos.PlayerOnRoll)
 		}
 		out, wasSure = next, next.State == Sure
-	}
-	if out.Answered && out.Reason == ReasonUnsettled && wasSure {
-		out.State, out.Reason = Sure, ""
 	}
 	return out, nil
 }
@@ -200,22 +215,31 @@ func moveChecker(b domain.Board, side int, s domain.CheckerStep) (domain.Board, 
 	return b, true
 }
 
-// replyBoards are the boards any roll of the opponent of side can lead to.
-func replyBoards(after domain.Position, side int) []domain.Board {
-	after.PlayerOnRoll = 1 - side
+// nextBoards are the boards the next play of the game can lead to, after side
+// played: any roll of the opponent and, when he may dance, any roll of side.
+func nextBoards(after domain.Position, side int) []domain.Board {
 	after.DecisionType = domain.CheckerAction
 	seen := map[[26]domain.Point]bool{after.Board.Points: true}
 	var out []domain.Board
-	for a := 1; a <= 6; a++ {
-		for b := a; b <= 6; b++ {
-			after.Dice = [2]int{a, b}
-			for _, p := range domain.LegalMoves(&after) {
-				if !seen[p.Result.Board.Points] {
-					seen[p.Result.Board.Points] = true
-					out = append(out, p.Result.Board)
+	add := func(side int) (danced bool) {
+		after.PlayerOnRoll = side
+		for a := 1; a <= 6; a++ {
+			for b := a; b <= 6; b++ {
+				after.Dice = [2]int{a, b}
+				plays := domain.LegalMoves(&after)
+				danced = danced || len(plays) == 0
+				for _, p := range plays {
+					if !seen[p.Result.Board.Points] {
+						seen[p.Result.Board.Points] = true
+						out = append(out, p.Result.Board)
+					}
 				}
 			}
 		}
+		return danced
+	}
+	if add(1 - side) {
+		add(side)
 	}
 	return out
 }

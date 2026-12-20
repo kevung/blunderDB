@@ -212,6 +212,9 @@ func TestDiscriminate(t *testing.T) {
 		return see(b)
 	}
 	trial, tried := after(t, pos, "24/23 6/3")
+	answerToTrial := tried
+	answerToTrial.Dice, answerToTrial.PlayerOnRoll = [2]int{4, 2}, domain.White
+	_, headOnTrial := after(t, answerToTrial, "8/4 6/4")
 	// One checker of the tried play is back in hand, and one of the opponent's is misread.
 	lifted, _ := moveChecker(pos.Board, domain.Black, domain.CheckerStep{From: 24, To: 23})
 	lifted, _ = moveChecker(lifted, domain.White, domain.CheckerStep{From: 12, To: 15})
@@ -230,13 +233,18 @@ func TestDiscriminate(t *testing.T) {
 		"tried, then taken back":                    {[]Reading{see(afterMade.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"the board changes into nothing":            {[]Reading{see(afterOther.Board), see(far)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
 		"half made after a play":                    {[]Reading{see(afterOther.Board), see(half)}, Verdict{Index: other, State: Check, Reason: ReasonUnsettled}},
-		"the opponent answers":                      {[]Reading{see(afterMade.Board), see(replied.Board), see(far)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"the opponent answers":                      {[]Reading{see(afterMade.Board), see(replied.Board), see(replied.Board), see(afterOther.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"answered once, then the game goes on":      {[]Reading{see(afterMade.Board), see(replied.Board), see(far)}, Verdict{Index: made, State: Sure}},
+		"answered, a hand, then answered":           {[]Reading{see(afterMade.Board), see(replied.Board), see(far), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"a head on the trial play, then another":    {[]Reading{see(tried.Board), see(headOnTrial.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
+		"a head on the trial play, which stays":     {[]Reading{see(tried.Board), see(headOnTrial.Board), see(tried.Board)}, Verdict{Index: trial, State: Sure}},
+		"a head on the trial play, then taken back": {[]Reading{see(tried.Board), see(headOnTrial.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
 		"taken back half way looks like an answer":  {[]Reading{see(tried.Board), seeing(lifted, seat, 4)}, Verdict{Index: trial, State: Check, Reason: ReasonUnsettled}},
 		"an answer hardly told apart from the play": {[]Reading{see(afterMade.Board), seeing(replied.Board, seat, 1.9)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 		"another play, or the answer to this one":   {[]Reading{see(afterMade.Board), seeing(between.Board, seat, 4)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
 		"an answer read loosely":                    {[]Reading{see(afterMade.Board), worn(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
-		"a hand, then the opponent's answer":        {[]Reading{see(afterMade.Board), see(far), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
-		"hardly told apart, a hand, then an answer": {[]Reading{seeing(afterMade.Board, seat, 1), see(far), see(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled, Answered: true}},
+		"a hand, then the opponent's answer":        {[]Reading{see(afterMade.Board), see(far), see(replied.Board), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"hardly told apart, a hand, then an answer": {[]Reading{seeing(afterMade.Board, seat, 1), see(far), see(replied.Board), see(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled, Answered: true}},
 		"hardly told apart, then another play":      {[]Reading{seeing(afterMade.Board, seat, 1), seeing(between.Board, seat, 4)}, Verdict{Index: betweenAt, State: Sure}},
 		"hardly told apart from another play":       {[]Reading{seeing(afterMade.Board, seat, 1)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 	} {
@@ -247,6 +255,56 @@ func TestDiscriminate(t *testing.T) {
 	}
 	if _, err := Discriminate(pos, []Reading{{}}, seat); err == nil {
 		t.Error("an empty reading is read")
+	}
+}
+
+// boardWith holds the checkers given by point, the bar of White being 0.
+func boardWith(black, white map[int]int) domain.Board {
+	var b domain.Board
+	for i := range b.Points {
+		b.Points[i].Color = domain.None
+	}
+	for p, n := range black {
+		b.Points[p] = domain.Point{Checkers: n, Color: domain.Black}
+	}
+	for p, n := range white {
+		b.Points[p] = domain.Point{Checkers: n, Color: domain.White}
+	}
+	b.Bearoff = [2]int{15, 15}
+	for _, pt := range b.Points {
+		if pt.Checkers > 0 {
+			b.Bearoff[pt.Color] -= pt.Checkers
+		}
+	}
+	return b
+}
+
+// An opponent who dances leaves the board to the same player, whose next play
+// must not read as another play of this roll.
+func TestDiscriminate_OpponentDances(t *testing.T) {
+	onBar := map[int]int{0: 2, 19: 4, 20: 3, 21: 3, 22: 3}
+	for name, c := range map[string]struct {
+		board      domain.Board
+		play, next string
+		roll       [2]int
+	}{
+		"on every roll":  {boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 8: 1}, onBar), "8/3 3/off", "6/1 6/3", [2]int{5, 3}},
+		"on some of his": {boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 6: 4, 13: 3}, onBar), "13/8 13/10", "10/9 6/3", [2]int{3, 1}},
+	} {
+		pos := domain.Position{Board: c.board, Dice: [2]int{5, 3}, PlayerOnRoll: domain.Black, DecisionType: domain.CheckerAction}
+		at, played := after(t, pos, c.play)
+		next := played
+		next.Dice, next.PlayerOnRoll = c.roll, domain.Black
+		_, gone := after(t, next, c.next)
+		first, then := seeing(played.Board, seat, 7), seeing(gone.Board, seat, 7)
+		for readings, want := range map[*[]Reading]Verdict{
+			{first, then}:       {Index: at, State: Sure},
+			{first, then, then}: {Index: at, State: Sure, Answered: true},
+		} {
+			if got, err := Discriminate(pos, *readings, seat); err != nil || got != want {
+				t.Errorf("%s, %d pictures: got %+v, %v, want %+v", name, len(*readings), got, err, want)
+			}
+		}
 	}
 }
 

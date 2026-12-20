@@ -1569,6 +1569,7 @@
                 "why": {
                     "close": "Deux lectures proches",
                     "unsettled": "Le plateau a changé ensuite",
+                    "notFound": "Plateau non retrouvé ensuite",
                     "noPlay": "Aucun coup légal reconnu"
                 }
             },

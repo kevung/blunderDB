@@ -1569,6 +1569,7 @@
                 "why": {
                     "close": "Kaksi lähes yhtä hyvää lukemaa",
                     "unsettled": "Lauta muuttui sen jälkeen",
+                    "notFound": "Lautaa ei löytynyt sen jälkeen",
                     "noPlay": "Laillista siirtoa ei tunnistettu"
                 }
             },

@@ -159,6 +159,10 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
                     const answer = await decide({ position: roll.position, view, readings: [...readings] });
                     signal.throwIfAborted();
                     verdict = answer.verdict;
+                } else if (verdict?.state === 'sure') {
+                    // The player may have taken the play back on what could not be read: only a later
+                    // picture makes it sure again.
+                    verdict = { ...verdict, state: 'check', reason: 'notFound' };
                 }
                 tell({ reading: true, verdict, readToMs });
                 return verdict?.answered === true;
