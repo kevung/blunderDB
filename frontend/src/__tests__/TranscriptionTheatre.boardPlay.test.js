@@ -52,7 +52,7 @@ function positionWith(/** @type {any} */ stacks) {
     for (const [point, [checkers, color]] of Object.entries(stacks)) points[Number(point)] = { checkers, color };
     return { board: { points, bearoff: [0, 0] }, cube: { owner: -1, value: 0 }, dice: [0, 0], score: [7, 7], player_on_roll: BLACK, decision_type: 0 };
 }
-const POSITION = positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 12: [2, WHITE] });
+const POSITION = positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 11: [2, WHITE] });
 
 const step = (/** @type {number} */ from, /** @type {number} */ to) => ({ from, to, hit: false });
 const play = (/** @type {any[]} */ ...steps) => ({ steps, notation: steps.map((s) => `${s.from}/${s.to}`).join(' '), result: {} });

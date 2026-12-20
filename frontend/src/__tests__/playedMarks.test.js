@@ -44,6 +44,42 @@ describe('playedMovePredicate — what AnalysisPanel/AnkiPanel highlight', () =>
     });
 });
 
+describe('playedMovePredicate — un même plateau, écrit autrement', () => {
+    /** @param {Record<number, [number, number]>} stacks @param {number} [mover] */
+    const at = (stacks, mover = 0) => {
+        const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
+        for (const [point, [checkers, color]] of Object.entries(stacks)) points[Number(point)] = { checkers, color };
+        return { board: { points, bearoff: [0, 0] }, player_on_roll: mover, dice: [6, 4] };
+    };
+
+    test('« 24/20 20/14 » marque « 24/18 18/14 » et « 24/14 », pour les deux camps', () => {
+        for (const position of [at({ 24: [2, 0] }), at({ 1: [2, 1] }, 1)]) {
+            const isPlayed = playedMovePredicate({ playedMove: '24/20 20/14' }, { position });
+            expect(isPlayed({ move: '24/18 18/14' })).toBe(true);
+            expect(isPlayed({ move: '24/14' })).toBe(true);
+            expect(isPlayed({ move: '24/18 24/20' })).toBe(false);
+        }
+    });
+
+    test('une frappe en passant est un autre coup', () => {
+        const isPlayed = playedMovePredicate({ playedMove: '24/20* 20/14' }, { position: at({ 24: [2, 0], 20: [1, 1] }), matchMode: true });
+        expect(isPlayed({ move: '24/18 18/14' })).toBe(false);
+        expect(isPlayed({ move: '24/20*/14' })).toBe(true);
+        // « 24/14 » sans étoile : seul un moteur qui marque ses frappes dit laquelle des deux routes.
+        expect(isPlayed({ move: '24/14' })).toBe(false);
+        const around = playedMovePredicate({ playedMove: '24/18 18/14' }, { position: at({ 24: [2, 0], 20: [1, 1] }) });
+        expect(around({ move: '24/14', analysisEngine: 'XG' })).toBe(true);
+        expect(around({ move: '24/14', analysisEngine: 'GNUbg' })).toBe(false);
+    });
+
+    test('des coups qui ne se jouent pas sur ce plateau ne se valent pas', () => {
+        const isPlayed = playedMovePredicate({ playedMove: '8/5 6/5' }, { position: at({ 24: [2, 0] }) });
+        expect(isPlayed({ move: '13/7' })).toBe(false);
+        expect(isPlayed({ move: 'Cannot Move' })).toBe(false);
+        expect(isPlayed({ move: '6/5 8/5' })).toBe(true);
+    });
+});
+
 describe('playedCubeActionPredicate — the union of recorded plays when browsing, the current one in a match', () => {
     test('browsing: any recorded action counts', () => {
         const browsing = playedCubeActionPredicate({ playedCubeAction: 'Double', playedCubeActions: ['Double', 'Take'] });

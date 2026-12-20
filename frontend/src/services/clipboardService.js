@@ -437,7 +437,7 @@ function stripTables(analysis, position, { isMatchMode, only }) {
     const kept = stripMoves(analysis, only);
     const block = checkerRows(
         kept.map((k) => k.move),
-        { t, isPlayedMove: playedMovePredicate(analysis, { matchMode: isMatchMode }), isMoney }
+        { t, isPlayedMove: playedMovePredicate(analysis, { matchMode: isMatchMode, position }), isMoney }
     );
     // The rank among all candidates: a chosen subset has gaps in its ranking.
     return {

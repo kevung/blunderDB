@@ -24,7 +24,7 @@ import { PlayDuel } from '../../wailsjs/go/database/Database.js';
 import { duelStore, duelBoardStore, duelAnimatingStore } from '../stores/duelStore.js';
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { duelBoardPress, duelBoardContextMenu, duelBoardDrop, duelKeyGuard, confirmDouble, cancelDouble } from '../services/duelService.js';
-import { newPlay } from '../services/quizPlay.js';
+import { newPlay, playHop } from '../services/quizPlay.js';
 import { openingPosition } from './helpers/opening.js';
 import DuelBoardPrompt from '../components/DuelBoardPrompt.svelte';
 
@@ -155,8 +155,7 @@ describe('Space during a Duel', () => {
     };
     const finished = () => {
         open({ side: 0, kind: 'move', position: opening });
-        quizPlayStore.set(newPlay(opening, plays));
-        quizPlayStore.set(/** @type {any} */ ({ ...get(quizPlayStore), steps: plays[0].steps }));
+        quizPlayStore.set(playHop(playHop(newPlay(opening, plays), 8, 5), 6, 5));
     };
 
     test('validates a finished move and stops the page from scrolling', async () => {

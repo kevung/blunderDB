@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:08+0100\n"
+"POT-Creation-Date: 2026-12-20 14:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1015,14 +1015,15 @@ msgid ""
 "*Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur"
 " le damier** : un clic sur un pion le joue du premier dé non joué (le dé "
 "de gauche, puis celui de droite), ou du suivant si le premier ne le "
-"déplace pas ; si aucun dé ne le peut, rien ne bouge. Vous pouvez aussi "
-"glisser le pion. Un clic sur les dés intervertit les dés restant à jouer,"
-" et fait juger le coup une fois complet. Le clic droit sur le damier "
-"reprend les pas joués. Dans le panneau, « Annuler le pas » revient d'un "
-"dé et « Recommencer » remet la position telle que la question la pose. Le"
-" champ de notation accepte aussi le coup tapé (``13/7 8/7``, la notation "
-"de la transcription) : les pas se posent sur le damier à chaque frappe, "
-"un champ rougi dit qu'un pas n'est pas jouable, et ENTRÉE valide le coup "
+"déplace pas ; si aucun dé ne le peut, rien ne bouge. En sortie, le dé "
+"exact du pion passe avant un dé plus grand. Vous pouvez aussi glisser le "
+"pion. Un clic sur les dés intervertit les dés restant à jouer, et fait "
+"juger le coup une fois complet. Le clic droit sur le damier reprend les "
+"pas joués. Dans le panneau, « Annuler le pas » revient d'un dé et « "
+"Recommencer » remet la position telle que la question la pose. Le champ "
+"de notation accepte aussi le coup tapé (``13/7 8/7``, la notation de la "
+"transcription) : les pas se posent sur le damier à chaque frappe, un "
+"champ rougi dit qu'un pas n'est pas jouable, et ENTRÉE valide le coup "
 "complet. Le panneau ayant le focus, RETOUR ARRIÈRE défait un pas et ÉCHAP"
 " recommence le coup ; ENTRÉE valide le coup complet où que soit le focus,"
 " hors d'un bouton. Sur une décision de videau, cliquez *Pas de double*, "
@@ -1032,11 +1033,12 @@ msgstr ""
 " στο ταμπλό**: ένα κλικ σε ένα πούλι το παίζει με το πρώτο ζάρι που δεν "
 "έχει παιχτεί (πρώτα το αριστερό, μετά το δεξί), ή με το επόμενο αν το "
 "πρώτο δεν μπορεί να το μετακινήσει· αν κανένα ζάρι δεν μπορεί, δεν "
-"κινείται τίποτα. Μπορείτε και να σύρετε το πούλι. Ένα κλικ στα ζάρια "
-"αντιστρέφει τα ζάρια που μένουν να παιχτούν και, όταν η κίνηση είναι "
-"ολοκληρωμένη, τη στέλνει για κρίση. Το δεξί κλικ στο ταμπλό παίρνει πίσω "
-"τα βήματα που παίχτηκαν. Στον πίνακα, το « Annuler le pas » γυρίζει πίσω "
-"ένα ζάρι και το « Recommencer » επαναφέρει τη θέση όπως τη θέτει η "
+"κινείται τίποτα. Στο μάζεμα, το ζάρι που βγάζει το πούλι ακριβώς "
+"προηγείται από ένα μεγαλύτερο. Μπορείτε και να σύρετε το πούλι. Ένα κλικ "
+"στα ζάρια αντιστρέφει τα ζάρια που μένουν να παιχτούν και, όταν η κίνηση "
+"είναι ολοκληρωμένη, τη στέλνει για κρίση. Το δεξί κλικ στο ταμπλό παίρνει"
+" πίσω τα βήματα που παίχτηκαν. Στον πίνακα, το « Annuler le pas » γυρίζει"
+" πίσω ένα ζάρι και το « Recommencer » επαναφέρει τη θέση όπως τη θέτει η "
 "ερώτηση. Το πεδίο καταγραφής δέχεται επίσης την κίνηση πληκτρολογημένη "
 "(``13/7 8/7``, η σημειογραφία της καταγραφής): τα βήματα τοποθετούνται "
 "στο ταμπλό σε κάθε πάτημα πλήκτρου, ένα κοκκινισμένο πεδίο δείχνει ότι "
@@ -1047,7 +1049,7 @@ msgstr ""
 "*Χωρίς διπλασιασμό*, *Διπλασιασμός, αποδοχή* ή *Διπλασιασμός, πάσο*: το "
 "κλικ είναι η απάντηση."
 
-#: ../../source/manuel_entrainement.rst:421
+#: ../../source/manuel_entrainement.rst:422
 msgid ""
 "La correction distingue trois issues, et les confondre mentirait. Un "
 "**coup illégal** n'est pas un coup mal choisi — c'est une faute de règle."
@@ -1065,7 +1067,7 @@ msgstr ""
 "μόνο μια καταταγμένη κίνηση χωρίς κόστος· η καλύτερη κίνηση εμφανίζεται "
 "σε κάθε περίπτωση."
 
-#: ../../source/manuel_entrainement.rst:428
+#: ../../source/manuel_entrainement.rst:429
 msgid ""
 "*Ouverture* se **choisit** aussi, coup joué sur le damier comme en "
 "*Décision* — mêmes gestes, même champ de notation. Le panneau dit le jet "
@@ -1099,7 +1101,7 @@ msgstr ""
 "μετρά χωριστά το άνοιγμα και την απάντηση: μπορεί κανείς να ξέρει τα "
 "ανοίγματά του και να απαντά άσχημα."
 
-#: ../../source/manuel_entrainement.rst:441
+#: ../../source/manuel_entrainement.rst:442
 msgid ""
 "Le chronomètre part à l'affichage de la question et s'arrête à « Révéler "
 "», à « Valider », au clic d'une action de videau de *Décision* ou au coup"
@@ -1121,7 +1123,7 @@ msgstr ""
 "στη διάμεσο — δεν μετράμε μια απάντηση που δεν δόθηκε. Μια απόφαση εκτός "
 "χρόνου δείχνει την καλύτερη κίνηση και δεν μπαίνει στο PR της συνεδρίας."
 
-#: ../../source/manuel_entrainement.rst:451
+#: ../../source/manuel_entrainement.rst:452
 msgid ""
 "« Suivante » enregistre la question et en pose une autre ; ENTRÉE, hors "
 "d'un champ ou d'un bouton, fait de même une fois la réponse affichée, ou "
@@ -1143,7 +1145,7 @@ msgstr ""
 " ερώτησης («Αποκάλυψη», «Έλεγχος» ή «Επόμενη»). Το ταμπλό δείχνει την "
 "ερώτηση και την απάντησή της, δεν φέρει κανένα χειριστήριο."
 
-#: ../../source/manuel_entrainement.rst:461
+#: ../../source/manuel_entrainement.rst:462
 msgid ""
 "Tant qu'une question est posée sur le plateau, révélée ou non, les "
 "touches qui parcourent la liste ne la font pas défiler : la question "
@@ -1153,11 +1155,11 @@ msgstr ""
 "πλήκτρα που διατρέχουν τη λίστα δεν την κυλούν: η ερώτηση κρατά το ταμπλό"
 " μέχρι το « Suivante », το « Terminer » ή το « Quitter »."
 
-#: ../../source/manuel_entrainement.rst:466
+#: ../../source/manuel_entrainement.rst:467
 msgid "Le journal et le bilan"
 msgstr "Το ημερολόγιο και ο απολογισμός"
 
-#: ../../source/manuel_entrainement.rst:468
+#: ../../source/manuel_entrainement.rst:469
 msgid ""
 "Les sessions terminées sont conservées dans la base elle-même — elles "
 "suivent donc le fichier — et sans plafond. Au repos, le panneau affiche "
@@ -1173,7 +1175,7 @@ msgstr ""
 "δηλαδή τη διαφορά ανάμεσα στο ποσοστό λαθών των δέκα τελευταίων συνεδριών"
 " και σε αυτό όλων — αρνητική, προοδεύετε."
 
-#: ../../source/manuel_entrainement.rst:475
+#: ../../source/manuel_entrainement.rst:476
 msgid ""
 "Pour *Décision*, la ligne donne aussi le **PR** de la dernière session, "
 "calculé par la formule que les statistiques appliquent au jeu réel — 500 "
@@ -1187,7 +1189,7 @@ msgstr ""
 "πάνω στις αποφάσεις που κρίθηκαν. Ένα PR εξάσκησης 6 και ένα PR αγώνα 6 "
 "μετρούν το ίδιο πράγμα στην ίδια κλίμακα."
 
-#: ../../source/manuel_entrainement.rst:481
+#: ../../source/manuel_entrainement.rst:482
 msgid ""
 "Cliquer le nom de l'exercice déplie le détail **par type de nombre** : « "
 "Point de prise 4 · dernier lancer, 6 / 9 ». C'est ce détail qui fait "
@@ -1201,7 +1203,7 @@ msgstr ""
 " όχι ανά πλευρά: το ίδιο κελί του ίδιου πίνακα, ιδωμένο από τη μία ή την "
 "άλλη πλευρά, είναι μία και μόνη αδυναμία."
 
-#: ../../source/manuel_entrainement.rst:486
+#: ../../source/manuel_entrainement.rst:487
 msgid ""
 "Une question de *Décision* garde au journal sa position, la réponse "
 "donnée et son coût en millipoints. Le détail de *Décision* porte donc "
@@ -1215,7 +1217,7 @@ msgstr ""
 "λανθασμένες θέσεις, την καθεμία μία φορά, την πιο πρόσφατα λανθασμένη "
 "πρώτη — μια ερώτηση που έληξε ο χρόνος της μετράει ως λανθασμένη:"
 
-#: ../../source/manuel_entrainement.rst:491
+#: ../../source/manuel_entrainement.rst:492
 msgid ""
 "**Reprendre mes ratés** — les positions ratées deviennent la liste "
 "parcourue et une session *Décision* repart dessus ;"
@@ -1223,15 +1225,15 @@ msgstr ""
 "**Επανάληψη των λαθών μου** — οι λανθασμένες θέσεις γίνονται η λίστα "
 "περιήγησης και μια συνεδρία *Απόφασης* ξεκινά ξανά πάνω τους·"
 
-#: ../../source/manuel_entrainement.rst:493
+#: ../../source/manuel_entrainement.rst:494
 msgid "**Paquet Anki des ratés** — un paquet Anki de ces positions ;"
 msgstr "**Τράπουλα Anki των λαθών** — μια τράπουλα Anki με αυτές τις θέσεις·"
 
-#: ../../source/manuel_entrainement.rst:494
+#: ../../source/manuel_entrainement.rst:495
 msgid "**Collection des ratés** — une collection de ces positions."
 msgstr "**Συλλογή των λαθών** — μια συλλογή με αυτές τις θέσεις."
 
-#: ../../source/manuel_entrainement.rst:496
+#: ../../source/manuel_entrainement.rst:497
 msgid ""
 "Le paquet et la collection sont nommés « Ratés à Décision » suivis de la "
 "date du jour. En ligne de commande, ``training missed`` rend la même "
@@ -1245,11 +1247,11 @@ msgstr ""
 "(``--deck``) ή μια συλλογή (``--collection``), ενώ το ``training "
 "sessions`` διαβάζει ξανά το ημερολόγιο (βλ. :ref:`cli_training`)."
 
-#: ../../source/manuel_entrainement.rst:504
+#: ../../source/manuel_entrainement.rst:505
 msgid "Panneau Duel"
 msgstr "Πίνακας Μονομαχίας"
 
-#: ../../source/manuel_entrainement.rst:506
+#: ../../source/manuel_entrainement.rst:507
 msgid ""
 "Le panneau **Duel** fait jouer un match entier contre le Bot, sous "
 "l'arbitrage de blunderDB : il lance les dés, impose les règles, tient le "
@@ -1271,7 +1273,7 @@ msgstr ""
 "τέλος της ή μόλις ανοίξει μια βάση. Το «Παίξε» λέει στη γραμμή κατάστασης"
 " γιατί ο Διαιτητής αρνείται μια εκκίνηση."
 
-#: ../../source/manuel_entrainement.rst:515
+#: ../../source/manuel_entrainement.rst:516
 msgid ""
 "Sans Duel ouvert, le panneau montre le formulaire, mémorisé d'un Duel à "
 "l'autre, et, s'il y en a, la liste des Duels en suspens. Le formulaire "
@@ -1287,7 +1289,7 @@ msgstr ""
 " και φέρει το «Παίξε» στο τέλος της. Η **Αφετηρία** καλεί επιλογές, "
 "γκριζαρισμένες όσο η θέση του ταμπλό δεν τις ζητά:"
 
-#: ../../source/manuel_entrainement.rst:522
+#: ../../source/manuel_entrainement.rst:523
 msgid ""
 "**Départ** : la position initiale, ou la position au plateau. Partant du "
 "plateau, celui-ci s'édite comme dans le panneau Eval (même plateau "
@@ -1299,7 +1301,7 @@ msgstr ""
 "ίδιες κινήσεις): τα πούλια, ο κύβος και ο ιδιοκτήτης του, τα ζάρια — "
 "τοποθετημένα στην πλευρά ενός παίκτη, του δίνουν τη σειρά — και το σκορ."
 
-#: ../../source/manuel_entrainement.rst:526
+#: ../../source/manuel_entrainement.rst:527
 msgid ""
 "**Dés** (départ du plateau portant des dés) : « Dés du plateau », par "
 "défaut, joue le jet posé ; « Relancer » le fait tirer à nouveau par "
@@ -1309,7 +1311,7 @@ msgstr ""
 "προεπιλογή, παίζουν τη ριξιά που έχει τεθεί· η «Νέα ριξιά» την κάνει να "
 "ξαναριχτεί από τον Διαιτητή."
 
-#: ../../source/manuel_entrainement.rst:528
+#: ../../source/manuel_entrainement.rst:529
 msgid ""
 "**Décision de videau** (départ du plateau sans dés à jouer, quand le "
 "joueur au trait peut doubler ou qu'un double est offert au plateau) : « "
@@ -1324,7 +1326,7 @@ msgstr ""
 "απαντά στον προσφερόμενο διπλασιασμό· το «Μετά τον κύβο» περνά κατευθείαν"
 " στη ριξιά, και ο προσφερόμενος διπλασιασμός γίνεται τότε δεκτός."
 
-#: ../../source/manuel_entrainement.rst:533
+#: ../../source/manuel_entrainement.rst:534
 msgid ""
 "**Cadence** : sans cadence, **Standard** (2 min par point + 12 s), "
 "**Speed** (0,4 min par point, soit 2 min pour un match en 5 points, + 10 "
@@ -1336,17 +1338,17 @@ msgstr ""
 " έναν αποθηκευμένο ρυθμό ή **Προσαρμοσμένη** (ελεύθερα λεπτά ανά πόντο "
 "και καθυστέρηση, χωρίς αποθήκευση)."
 
-#: ../../source/manuel_entrainement.rst:538
+#: ../../source/manuel_entrainement.rst:539
 msgid "Le reste du formulaire :"
 msgstr "Η υπόλοιπη φόρμα:"
 
-#: ../../source/manuel_entrainement.rst:540
+#: ../../source/manuel_entrainement.rst:541
 msgid "**Match** de 1 à 25 points, ou **session en argent** (Jacoby au choix)."
 msgstr ""
 "**Ματς** από 1 έως 25 πόντους ή **συνεδρία με χρήματα** (Jacoby κατ' "
 "επιλογήν)."
 
-#: ../../source/manuel_entrainement.rst:541
+#: ../../source/manuel_entrainement.rst:542
 msgid ""
 "**Score** : ce qu'il manque à chaque joueur, par défaut la longueur du "
 "match (début de match) ; « 1 (Crawford) » est la partie Crawford, « 1 "
@@ -1372,7 +1374,7 @@ msgstr ""
 "να ξεκινά ξανά από την ίδια αρχική θέση (βλ. :ref:`duel_serie`)· σε "
 "χρήματα, η σειρά απαιτεί «Μία μόνο παρτίδα»."
 
-#: ../../source/manuel_entrainement.rst:551
+#: ../../source/manuel_entrainement.rst:552
 msgid ""
 "**Cadence** (une cadence choisie) : **minutes par point** et **délai** en"
 " secondes ; en modifier un sur une cadence du menu bascule le choix sur «"
@@ -1396,7 +1398,7 @@ msgstr ""
 "η «Διαγραφή» αφαιρεί τον επιλεγμένο αποθηκευμένο ρυθμό. Μια συνεδρία με "
 "χρήματα παίζεται χωρίς ρυθμό."
 
-#: ../../source/manuel_entrainement.rst:560
+#: ../../source/manuel_entrainement.rst:561
 msgid ""
 "**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
 "``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
@@ -1408,7 +1410,7 @@ msgstr ""
 "δείχνει το βάθος κάθε επιπέδου, για παράδειγμα «instant (0-ply)» ή "
 "«normal (2-ply, με κλάδεμα)»· βαθύτερα σημαίνει ισχυρότερο και πιο αργό."
 
-#: ../../source/manuel_entrainement.rst:564
+#: ../../source/manuel_entrainement.rst:565
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1417,7 +1419,7 @@ msgstr ""
 " ολοκληρωμένη Μονομαχία απορρίπτεται αντί να γίνει Ματς· χωρίς ανοιχτή "
 "βάση, το πλαίσιο είναι απενεργοποιημένο."
 
-#: ../../source/manuel_entrainement.rst:566
+#: ../../source/manuel_entrainement.rst:567
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1427,7 +1429,7 @@ msgstr ""
 " Μονομαχία, ακόμη και από το κουμπί της γραμμής εργαλείων ή με το ``P``· "
 "επανέρχεται με την έξοδο από τη Μονομαχία."
 
-#: ../../source/manuel_entrainement.rst:569
+#: ../../source/manuel_entrainement.rst:570
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1435,7 +1437,7 @@ msgstr ""
 "Η συμπεριφορά του ταμπλό δεν είναι μέρος της παρτίδας: ρυθμίζεται στην "
 "καρτέλα **Μονομαχία** των :ref:`ρυθμίσεων <configuration>`."
 
-#: ../../source/manuel_entrainement.rst:572
+#: ../../source/manuel_entrainement.rst:573
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1447,7 +1449,7 @@ msgstr ""
 " για λίγο. Προεπιλογή «Κανονική», ή «Όχι» όταν το σύστημα ζητά μειωμένη "
 "κίνηση."
 
-#: ../../source/manuel_entrainement.rst:576
+#: ../../source/manuel_entrainement.rst:577
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1457,7 +1459,7 @@ msgstr ""
 "Ενεργή, μια ολοκληρωμένη κίνηση επικυρώνεται και με κλικ στο φόντο του "
 "ταμπλό, οπουδήποτε εκτός από πούλι προς παίξιμο."
 
-#: ../../source/manuel_entrainement.rst:580
+#: ../../source/manuel_entrainement.rst:581
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
 " à venir ; ses horloges étaient arrêtées."
@@ -1465,7 +1467,7 @@ msgstr ""
 "Το «Συνέχιση» ανοίγει ξανά μια Μονομαχία σε αναστολή από το ίδιο σημείο, "
 "με τα ίδια επόμενα ζάρια· τα ρολόγια της ήταν σταματημένα."
 
-#: ../../source/manuel_entrainement.rst:583
+#: ../../source/manuel_entrainement.rst:584
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1476,7 +1478,7 @@ msgstr ""
 "από καμία οδό πριν από το τέλος. Μια ολοκληρωμένη Μονομαχία εξάγεται όπως"
 " κάθε Match."
 
-#: ../../source/manuel_entrainement.rst:587
+#: ../../source/manuel_entrainement.rst:588
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1515,7 +1517,7 @@ msgstr ""
 "(``B``), το pipcount (``P``, εκτός αν είναι κρυμμένο για τη Μονομαχία) "
 "και η βοήθεια."
 
-#: ../../source/manuel_entrainement.rst:604
+#: ../../source/manuel_entrainement.rst:605
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1527,7 +1529,7 @@ msgstr ""
 "«Διπλασίασε» και «Άκυρο», εμφανίζονται στο ταμπλό, χωρίς παράθυρο. Όταν ο"
 " κύβος δεν είναι διαθέσιμος, η ρίψη γίνεται αυτόματα."
 
-#: ../../source/manuel_entrainement.rst:608
+#: ../../source/manuel_entrainement.rst:609
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
@@ -1535,20 +1537,22 @@ msgstr ""
 "Μπροστά σε διπλασιασμό του Bot, τα κουμπιά «Αποδοχή» και «Άρνηση» "
 "εμφανίζονται ομοίως στο ταμπλό."
 
-#: ../../source/manuel_entrainement.rst:610
+#: ../../source/manuel_entrainement.rst:611
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
 "barre entre, un double se joue en quatre clics. Un pion peut aussi se "
-"glisser vers sa destination. Seuls passent les pas d'un coup légal."
+"glisser vers sa destination. En sortie, le dé exact du pion passe avant "
+"un dé plus grand. Seuls passent les pas d'un coup légal."
 msgstr ""
 "Ένα κλικ σε ένα πούλι το παίζει αμέσως με το αριστερό ζάρι που είναι "
 "ακόμη ελεύθερο, ή με το άλλο όταν το αριστερό δεν μπορεί να το παίξει· "
 "ένα πούλι στη μπάρα μπαίνει, ένα ντάμπλ παίζεται με τέσσερα κλικ. Ένα "
-"πούλι μπορεί επίσης να σύρεται προς τον προορισμό του. Περνούν μόνο τα "
-"βήματα μιας νόμιμης κίνησης."
+"πούλι μπορεί επίσης να σύρεται προς τον προορισμό του. Στο μάζεμα, το "
+"ζάρι που βγάζει το πούλι ακριβώς προηγείται από ένα μεγαλύτερο. Περνούν "
+"μόνο τα βήματα μιας νόμιμης κίνησης."
 
-#: ../../source/manuel_entrainement.rst:614
+#: ../../source/manuel_entrainement.rst:616
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1558,7 +1562,7 @@ msgstr ""
 "και θαμπώνει κατά το ήμισυ μετά το πρώτο. Η ολοκληρωμένη κίνηση γκριζάρει"
 " όλα τα ζάρια, ακόμη και όσα ο κανόνας δεν επιτρέπει να παιχτούν."
 
-#: ../../source/manuel_entrainement.rst:617
+#: ../../source/manuel_entrainement.rst:619
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1570,7 +1574,7 @@ msgstr ""
 "πούλια που παίχτηκαν (και το ``BACKSPACE``)· χωρίς πούλι που παίχτηκε, "
 "ανταλλάσσει τα ζάρια (στα διπλά δεν αλλάζει τίποτα)."
 
-#: ../../source/manuel_entrainement.rst:621
+#: ../../source/manuel_entrainement.rst:623
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1582,7 +1586,7 @@ msgstr ""
 " του ταμπλό αν το επιτρέπει η ρύθμιση. Το περίγραμμα εξαφανίζεται μόλις "
 "γίνει η επικύρωση. Τίποτα δεν παίρνεται πίσω μετά."
 
-#: ../../source/manuel_entrainement.rst:625
+#: ../../source/manuel_entrainement.rst:627
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1597,7 +1601,7 @@ msgstr ""
 "φτάσει αυτό που χτυπά. Ένα κλικ ή ένα πλήκτρο ολοκληρώνει αμέσως την "
 "κίνηση."
 
-#: ../../source/manuel_entrainement.rst:630
+#: ../../source/manuel_entrainement.rst:632
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1615,7 +1619,7 @@ msgstr ""
 "κανόνα Jacoby, με τον κύβο στο κέντρο, καθεμία αξίζει μόνο μια απλή, όπως"
 " μια παρτίδα παιγμένη ως το τέλος."
 
-#: ../../source/manuel_entrainement.rst:636
+#: ../../source/manuel_entrainement.rst:638
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1632,7 +1636,7 @@ msgstr ""
 "χαθεί το ματς, ένα εξαντλημένο απόθεμα ισοδυναμεί με εγκατάλειψη του ματς"
 " από αυτόν τον παίκτη."
 
-#: ../../source/manuel_entrainement.rst:642
+#: ../../source/manuel_entrainement.rst:644
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1642,7 +1646,7 @@ msgstr ""
 "συνεχίζεται από το ίδιο σημείο. Η «Ακύρωση ματς» την απορρίπτει, μετά από"
 " επιβεβαίωση: τίποτα δεν γράφεται."
 
-#: ../../source/manuel_entrainement.rst:645
+#: ../../source/manuel_entrainement.rst:647
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1651,7 +1655,7 @@ msgstr ""
 "αφαιρεί, όπως το ``B``· μόνο ο σελιδοδείκτης στη γωνία της σκακιέρας το "
 "δείχνει."
 
-#: ../../source/manuel_entrainement.rst:648
+#: ../../source/manuel_entrainement.rst:650
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1659,7 +1663,7 @@ msgstr ""
 "Κάθε απόφαση φέρει τη διάρκειά της, με ή χωρίς ρυθμό χρόνου. Μια "
 "εγκατάλειψη δεν έχει καταγεγραμμένη διάρκεια στο Ματς."
 
-#: ../../source/manuel_entrainement.rst:651
+#: ../../source/manuel_entrainement.rst:653
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1669,11 +1673,11 @@ msgstr ""
 "ανοίγει σε αυτό. Στη γραμμή εντολών, το ``blunderdb duel`` οδηγεί την "
 "ίδια Μονομαχία (βλ. :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:658
+#: ../../source/manuel_entrainement.rst:660
 msgid "Duel en série"
 msgstr "Μονομαχία σε σειρά"
 
-#: ../../source/manuel_entrainement.rst:660
+#: ../../source/manuel_entrainement.rst:662
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1689,7 +1693,7 @@ msgstr ""
 "ματς», γίνεται Ματς της βάσης και ξεκινά η ανάλυσή της· χωρίς ανοιχτή "
 "βάση, η σειρά παίζεται στη μνήμη και τίποτα δεν γράφεται."
 
-#: ../../source/manuel_entrainement.rst:667
+#: ../../source/manuel_entrainement.rst:669
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1701,7 +1705,7 @@ msgstr ""
 " «Διακοπή σειράς» αντικαθιστά την «Ακύρωση ματς»: μετά από επιβεβαίωση, η"
 " τρέχουσα παρτίδα απορρίπτεται και εμφανίζεται ο απολογισμός."
 
-#: ../../source/manuel_entrainement.rst:671
+#: ../../source/manuel_entrainement.rst:673
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1718,7 +1722,7 @@ msgstr ""
 " φεύγετε από την καρτέλα Μονομαχία: στην επιστροφή, η «Επόμενη παρτίδα ▶»"
 " περιμένει το κλικ."
 
-#: ../../source/manuel_entrainement.rst:677
+#: ../../source/manuel_entrainement.rst:679
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1738,7 +1742,7 @@ msgstr ""
 "και μένει κενή για μια παρτίδα που δεν έχει καταγραφεί. Μια ανάλυση που "
 "ακυρώθηκε ή απέτυχε αφήνει «—»· η ακύρωσή της σταματά και όσες περίμεναν."
 
-#: ../../source/manuel_entrainement.rst:685
+#: ../../source/manuel_entrainement.rst:687
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1748,7 +1752,7 @@ msgstr ""
 "που κερδήθηκαν, τους πόντους και τα gammon κάθε πλευράς, και το μέσο "
 "λάθος: τη μέση απώλεια ανά απόφαση του παίκτη, στις αναλυμένες παρτίδες."
 
-#: ../../source/manuel_entrainement.rst:688
+#: ../../source/manuel_entrainement.rst:690
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1760,7 +1764,7 @@ msgstr ""
 "η σειρά συνεχίζεται. Η διακοπή της σειράς εκείνη τη στιγμή αφήνει την "
 "παρτίδα ανάμεσα στις Μονομαχίες σε αναστολή, όπου συνεχίζεται μόνη της."
 
-#: ../../source/manuel_entrainement.rst:693
+#: ../../source/manuel_entrainement.rst:695
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."

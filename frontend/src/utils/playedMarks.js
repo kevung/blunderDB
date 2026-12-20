@@ -5,6 +5,7 @@
  * only one highlighted in MATCH mode. Shared with the Anki review (ADR-0025 rule 6).
  */
 import { normalizeCubeAction } from './cubeAction.js';
+import { engineMarksHits, resolveBoard } from './moveNotation.js';
 
 /**
  * Normalize a move string for comparison by sorting individual moves:
@@ -25,27 +26,25 @@ export function normalizeMoveString(move) {
 }
 
 /**
+ * One play has several spellings (« 24/20 20/14 », « 24/18 18/14 », « 24/14 »): with the position
+ * the record belongs to, two moves are the same when they leave the same board; without it, or when
+ * a text may leave several boards, when they are written the same up to the order. The dialect of
+ * the recorded play is unknown: a blot it passes without a star may have been hit.
+ *
  * @param {PlayedRecord | null | undefined} analysis stored record (analysisStore's shape)
- * @param {{ matchMode?: boolean }} opts
- * @returns {(move: {move?: string}) => boolean}
+ * @param {{ matchMode?: boolean, position?: any }} opts
+ * @returns {(move: {move?: string, analysisEngine?: string}) => boolean}
  */
-export function playedMovePredicate(analysis, { matchMode = false } = {}) {
+export function playedMovePredicate(analysis, { matchMode = false, position = null } = {}) {
+    // `playedMove` alone: records written before the field was pluralised.
+    const played = [analysis?.playedMove, ...(matchMode ? [] : (analysis?.playedMoves ?? []))].filter((m) => !!m);
+    const texts = new Set(played.map(normalizeMoveString));
+    const boards = new Set(played.map((m) => resolveBoard(position, /** @type {string} */ (m), false)).filter((key) => key !== null));
     return (move) => {
         if (!move?.move) return false;
-        const normalized = normalizeMoveString(move.move);
-
-        if (matchMode) {
-            if (!analysis?.playedMove) return false;
-            return normalizeMoveString(analysis.playedMove) === normalized;
-        }
-
-        if (analysis?.playedMoves && analysis.playedMoves.length > 0) {
-            if (analysis.playedMoves.some((played) => normalizeMoveString(played) === normalized)) return true;
-        }
-        // Fallback to the deprecated single field for records written before it
-        // was pluralised.
-        if (analysis?.playedMove) return normalizeMoveString(analysis.playedMove) === normalized;
-        return false;
+        if (texts.has(normalizeMoveString(move.move))) return true;
+        const key = boards.size > 0 ? resolveBoard(position, move.move, engineMarksHits(move.analysisEngine) === true) : null;
+        return key !== null && boards.has(key);
     };
 }
 

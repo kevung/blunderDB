@@ -14,8 +14,8 @@ bascule et un bouton de confirmation loin de la cellule écrite.
 1. **Le plateau joue aussi quand le jet est saisi**, en bout de document comme sur une Action
    relue : coups offerts = `LegalMoves` du jet saisi (`rolled`) ; clic source/destination ou
    glissé, contraints aux coups légaux.
-2. **Chaque pas joué réduit la liste des candidats** aux coups qui le contiennent (multiplicités
-   comprises, ordre indifférent : `containsSteps`) ; le premier restant est présélectionné. Il
+2. **Chaque pas joué réduit la liste des candidats** aux coups encore atteignables depuis
+   le plateau montré, par quelque chemin que ce soit (`alivePlays`) ; le premier restant est présélectionné. Il
    n'y a pas de filtre par point.
 3. **Un coup légal achevé part aussitôt** (`enter_die` ×2, `enter_play`, `validate`, dés dans
    l'ordre tapé) ; sur une Action relue, il la remplace.

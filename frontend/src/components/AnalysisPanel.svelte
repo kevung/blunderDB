@@ -328,7 +328,7 @@
     }
 
     // Shared with the Anki review (utils/playedMarks.js, ADR-0025 rule 6).
-    let isPlayedMove = $derived(playedMovePredicate(analysisData, { matchMode: matchCtx.isMatchMode }));
+    let isPlayedMove = $derived(playedMovePredicate(analysisData, { matchMode: matchCtx.isMatchMode, position: $positionStore }));
     let isPlayedCubeAction = $derived(playedCubeActionPredicate(analysisData, { matchMode: matchCtx.isMatchMode }));
 
     /** @param {string} tab */

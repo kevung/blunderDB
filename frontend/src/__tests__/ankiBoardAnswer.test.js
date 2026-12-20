@@ -19,10 +19,11 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    LegalMoves: vi.fn(() => Promise.resolve([{ steps: [{ from: 8, to: 3, hit: false }], result: { board: {} } }]))
+    LegalMoves: vi.fn(() => Promise.resolve([{ steps: [{ from: 8, to: 5, hit: false }], result: { board: {} } }]))
 }));
 
 import * as bg from '../services/ankiBoardAnswer.js';
+import { playHop } from '../services/quizPlay.js';
 import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
 import { hideAnkiAnswer } from '../stores/ankiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -30,7 +31,7 @@ import { GradeQuizChecker } from '../../wailsjs/go/database/Database.js';
 import { domain } from '../../wailsjs/go/models.js';
 import { must } from './helpers/must.js';
 
-const board = { points: Array.from({ length: 26 }, () => ({ color: -1, checkers: 0 })), bearoff: [0, 0] };
+const board = { points: Array.from({ length: 26 }, (_, i) => (i === 8 ? { color: 0, checkers: 1 } : { color: -1, checkers: 0 })), bearoff: [0, 0] };
 const card = (/** @type {number} */ id, extra = {}) => domain.AnkiReviewCard.createFrom({ card: { id }, position: { id: 10, board, dice: [3, 1], decision_type: 0, player_on_roll: 0, ...extra } });
 
 describe('la note proposée', () => {
@@ -63,9 +64,9 @@ describe('le seuil du blunder', () => {
         await bg.setBoardAnswer(9, true);
         const withBoard = card(9);
         await bg.armBoardAnswer({ id: 9 }, withBoard);
-        quizPlayStore.update((st) => ({ ...must(st), steps: [{ from: 8, to: 3, hit: false }] }));
+        quizPlayStore.update((st) => playHop(must(st), 8, 5));
         // Seuil mocké à 40 : 60 mp est un blunder, alors que le défaut (100) dirait Difficile.
-        /** @type {any} */ (GradeQuizChecker).mockResolvedValue({ legal: true, matched: true, errorMp: 60, notation: '8/3' });
+        /** @type {any} */ (GradeQuizChecker).mockResolvedValue({ legal: true, matched: true, errorMp: 60, notation: '8/5' });
         await bg.validateBoardAnswer(withBoard);
         expect(get(bg.ankiBoardAnswerStore)).toMatchObject({ phase: 'graded', suggested: 1 });
     });
