@@ -28,6 +28,9 @@ export function rollToRead(annotated, position, rollMs, draftId) {
     };
 }
 
+/** @param {{ from: number, to: number }[] | null | undefined} steps */
+const pathOf = (steps) => (steps ?? []).map((s) => `${s.from}/${s.to}`).join(' ');
+
 /**
  * Le rang, dans la liste montrée, du coup lu : il se nomme par ses pas, un rang ne valant que dans la
  * liste où il a été pris. -1 sans coup, ou si la liste ne l'a pas.
@@ -36,9 +39,8 @@ export function rollToRead(annotated, position, rollMs, draftId) {
  * @param {{ steps?: { from: number, to: number }[] }[]} ranked
  */
 export function rowOf(verdict, ranked) {
-    const steps = verdict?.steps ?? [];
-    if (!steps.length) return -1;
-    return ranked.findIndex((row) => row.steps?.length === steps.length && row.steps.every((s, i) => s.from === steps[i].from && s.to === steps[i].to));
+    const seen = pathOf(verdict?.steps);
+    return seen ? ranked.findIndex((row) => pathOf(row.steps) === seen) : -1;
 }
 
 /**

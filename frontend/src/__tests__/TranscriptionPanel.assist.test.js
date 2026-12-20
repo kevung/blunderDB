@@ -56,12 +56,13 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetGammonNetPruneK: vi.fn().mockResolvedValue(0)
 }));
 
-import { ApplyTranscriptionGesture, FinishTranscription } from '../../wailsjs/go/database/Database.js';
+import { ApplyTranscriptionGesture, FinishTranscription, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
 import { confirmAction } from '../services/confirmService.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import {
     transcriptionStore,
+    transcriptionKeyStore,
     clearTranscription,
     transcriptionAssistStore,
     setAssistOn,
@@ -560,6 +561,16 @@ describe('accepting and withdrawing', () => {
         await fireEvent.click(byId('assist-accept-one'));
         await settle();
         expect(gestures().at(-1)).toEqual({ Kind: 'validate' });
+    });
+
+    test.each(['assist-withdraw-one', 'assist-withdraw-all'])('%s: the keyboard goes to what the Cursor is on now', async (button) => {
+        await openedPanel(MIXED, 2);
+        const typed = annotated([action(0), { side: 1, kind: 'checker', dice: [5, 2] }], 1);
+        /** @type {any} */ (ApplyTranscriptionGesture).mockResolvedValueOnce({ id: 1, annotated: typed });
+        /** @type {any} */ (TranscriptionCandidates).mockResolvedValueOnce({ candidates: [{ index: 0, notation: '???', steps: [] }] });
+        await fireEvent.click(byId(button));
+        await settle(20);
+        expect(get(transcriptionKeyStore)).toMatchObject({ phase: 'roll', dice: [5, 2], selected: 0 });
     });
 
     test('the buttons on one Proposition are absent when the Cursor is on a typed action', async () => {

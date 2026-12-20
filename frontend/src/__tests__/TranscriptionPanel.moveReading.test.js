@@ -27,7 +27,8 @@ vi.mock('../services/moveAssistant.js', () => ({
 
 import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, transcriptionKeyStore, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionKeyStore, transcriptionHistoryActionStore, setTranscription, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
+import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
@@ -307,6 +308,56 @@ describe('the play read on the video', () => {
         await press('4');
         expect(since(n)).toEqual(['select_candidate 2', 'validate', 'enter_die']);
         expect(engine.written).toEqual([['13/10 6/5', 'user']]);
+    });
+
+    test('the play clicked is found in the list the steps on the board left', async () => {
+        setAssistOn(false);
+        await rolled();
+        quizPlayStore.set(/** @type {any} */ ({ rolled: [2, 1], steps: [step(13, 10)], alivePlays: [], free: false }));
+        await settle();
+        setAssistOn(true);
+        await settle();
+        await tell({ index: 1, state: 'check', reason: 'close' });
+        let n = gestures().length;
+        await fireEvent.click(/** @type {Element} */ (status()));
+        await settle();
+        expect(since(n)).toEqual([]);
+        await tell({ index: 2, state: 'check', reason: 'close' });
+        n = gestures().length;
+        await fireEvent.click(/** @type {Element} */ (status()));
+        await settle();
+        expect(since(n)).toEqual(['select_candidate 2']);
+    });
+
+    test('a key that waited is timed when it was typed', async () => {
+        await rolled();
+        /** @type {(v: any) => void} */
+        let release = () => {};
+        /** @type {any} */ (TranscriptionCandidates).mockReturnValueOnce(new Promise((r) => (release = r)));
+        await press('6');
+        await press('5');
+        fakeVideo.now = 71000;
+        await press('4');
+        fakeVideo.now = 78000;
+        release(candidatesAnswer(PLAYS, RANKED));
+        await settle();
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'enter_die', Die: 4, TickMS: 71000 });
+    });
+
+    test('a roll the engine gives back is read from its own instant, unless its play is picked', async () => {
+        await rolled();
+        const back = async (/** @type {any} */ over) => {
+            const entry = { at: ACTIONS.length, replacing: false, side: 0, dice: [2, 1], selected: true, kind: 'checker', notation: PLAYS[0].notation, roll_tick_ms: 61000, ...over };
+            /** @type {any} */ (ApplyTranscriptionGesture).mockResolvedValueOnce({ id: 1, annotated: draft(entry), can_undo: true, can_redo: true });
+            setTranscription(/** @type {any} */ ({ ...get(transcriptionStore), can_undo: true }));
+            transcriptionHistoryActionStore.set('undo');
+            await settle(20);
+        };
+        await back({});
+        expect(assistant.rolls).toHaveLength(2);
+        expect(assistant.rolls[1]).toMatchObject({ rollMs: 61000 });
+        await back({ assist: { state: 'sure', play_only: true } });
+        expect(assistant.rolls).toHaveLength(2);
     });
 
     test('a calibration from before the nine clicks asks for them and reads nothing', async () => {
