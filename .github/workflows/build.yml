@@ -131,13 +131,19 @@ jobs:
             run: |
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 ./pkg/blunderdb/ingest 2>&1 | tee test-output.txt
+          # The drafts leave `rest` for the same reason: 900 s between the two of
+          # them, and `rest` back to 24 minutes of its 25.
+          - shard: rest-transcript
+            run: |
+              go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
+                ./pkg/blunderdb/transcript ./pkg/blunderdb/transcription 2>&1 | tee test-output.txt
           - shard: rest
             run: |
               go vet ./...
               # A failing `go list` inside $( ) would be swallowed and leave an
               # empty list: the step must fail instead of testing nothing.
               pkgs=$(go list ./pkg/...) || exit 1
-              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|bearoffgen|rollout)$' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
+              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/transcript(ion)?$' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|bearoffgen|rollout)$' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
               test -n "$pkgs" || { echo "rest shard: empty package list" >&2; exit 1; }
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt
@@ -572,7 +578,9 @@ jobs:
   # what the per-policy unit tests forgot to simulate. See Dockerfile.hostile.
   hostile-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The whole suite runs here on purpose, at half speed on a slow runner; above go test's own
+    # -timeout, so that a hung package is named before the job is cancelled.
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
