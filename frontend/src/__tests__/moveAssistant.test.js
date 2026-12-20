@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
+import { must } from './helpers/must.js';
 import { createMoveAssistant } from '../services/moveAssistant.js';
 import { VideoBusyError } from '../vision/frameCapture.js';
 
@@ -117,11 +118,17 @@ describe('reading the play of a roll', () => {
         expect(b.told.at(-1)).toMatchObject({ verdict: SURE, readToMs: 20000 });
     });
 
-    it('a sure play is to check as soon as a later board is not found, until one shows it again', async () => {
+    /** Go's answer to a board not found: the play it kept, to check. @param {any} r */
+    const doubting = (r) => (r.readings.at(-1)?.notFound ? { ...SURE, state: 'check', reason: 'notFound' } : SURE);
+
+    it('a board not found after one that was read is told to the judge, in its place', async () => {
         let boards = 0;
-        const b = bench({ found: () => ++boards !== 3 });
+        const b = bench({ found: () => ++boards !== 3, verdict: doubting });
         b.assistant.start(roll());
         await finished(b.told);
+        const sent = must(b.decide.mock.calls.at(-1))[0].readings;
+        expect(sent.map((/** @type {any} */ r) => !!r.notFound)).toEqual([false, true, false]);
+        expect(sent[1]).toEqual({ ms: 17000, points: [], bar: [], seen: [], notFound: true });
         const read = b.told.filter((r) => r.verdict).map((r) => [r.readToMs, r.verdict.state, r.verdict.reason]);
         expect(read).toEqual([
             [14000, 'sure', undefined],
@@ -133,10 +140,19 @@ describe('reading the play of a roll', () => {
 
     it('a play taken back on pictures whose board is not found never ends sure', async () => {
         let boards = 0;
-        const b = bench({ found: () => ++boards <= 2 });
+        const b = bench({ found: () => ++boards <= 2, verdict: doubting });
         b.assistant.start(roll());
         await finished(b.told);
         expect(b.told.at(-1)).toMatchObject({ reading: false, verdict: { index: 4, state: 'check', reason: 'notFound' } });
+    });
+
+    it('a board not found leaves a verdict as the judge gives it', async () => {
+        let boards = 0;
+        const close = { ...SURE, state: 'check', reason: 'close' };
+        const b = bench({ found: () => ++boards <= 2, verdict: close });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.told.filter((r) => r.verdict).map((r) => r.verdict)).toEqual([close, close, close, close]);
     });
 
     it.each([

@@ -215,9 +215,28 @@ func TestDiscriminate(t *testing.T) {
 	answerToTrial := tried
 	answerToTrial.Dice, answerToTrial.PlayerOnRoll = [2]int{4, 2}, domain.White
 	_, headOnTrial := after(t, answerToTrial, "8/4 6/4")
+	answerToTrial.Dice = [2]int{3, 1}
+	_, otherHead := after(t, answerToTrial, "8/5 6/5")
+	// worn, where the board of the tried play differs from it.
+	wornTrial := func(b domain.Board) Reading {
+		b.Points[10] = domain.Point{Checkers: 5, Color: domain.White}
+		return see(b)
+	}
+	// The tried play leads its answer by less than a play must lead its rivals.
+	hardlyAhead := seeing(tried.Board, seat, 12)
+	for _, p := range []int{4, 6, 8} {
+		band := seat.bandOf(25 - p)
+		pt := headOnTrial.Board.Points[25-p]
+		at := band * colors * counts
+		if pt.Checkers > 0 {
+			at += (1+seat.colorOf(pt.Color))*counts + pt.Checkers
+		}
+		hardlyAhead.Points[at] = -1
+	}
 	// One checker of the tried play is back in hand, and one of the opponent's is misread.
 	lifted, _ := moveChecker(pos.Board, domain.Black, domain.CheckerStep{From: 24, To: 23})
 	lifted, _ = moveChecker(lifted, domain.White, domain.CheckerStep{From: 12, To: 15})
+	lost := Reading{NotFound: true}
 	for name, c := range map[string]struct {
 		readings []Reading
 		want     Verdict
@@ -239,6 +258,23 @@ func TestDiscriminate(t *testing.T) {
 		"a head on the trial play, then another":    {[]Reading{see(tried.Board), see(headOnTrial.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
 		"a head on the trial play, which stays":     {[]Reading{see(tried.Board), see(headOnTrial.Board), see(tried.Board)}, Verdict{Index: trial, State: Sure}},
 		"a head on the trial play, then taken back": {[]Reading{see(tried.Board), see(headOnTrial.Board), see(pos.Board)}, Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}},
+		"a head on the trial play, another unseen":  {[]Reading{see(tried.Board), see(headOnTrial.Board), see(replied.Board), see(replied.Board)}, Verdict{Index: trial, State: Check, Reason: ReasonUnsettled}},
+		"a head, then another play read faintly":    {[]Reading{see(tried.Board), see(headOnTrial.Board), worn(afterOther.Board), worn(afterOther.Board)}, Verdict{Index: other, State: Sure}},
+		"two heads unlike, then another play":       {[]Reading{see(tried.Board), see(headOnTrial.Board), see(otherHead.Board), see(afterMade.Board), see(afterMade.Board)}, Verdict{Index: made, State: Sure}},
+		"two heads unlike, the second one stays":    {[]Reading{see(tried.Board), see(headOnTrial.Board), see(otherHead.Board), see(otherHead.Board)}, Verdict{Index: trial, State: Sure, Answered: true}},
+		"a head twice, the play clear in between":   {[]Reading{see(tried.Board), see(headOnTrial.Board), see(tried.Board), see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure}},
+		"answered, the play hardly ahead, answered": {[]Reading{see(tried.Board), see(headOnTrial.Board), hardlyAhead, see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure, Answered: true}},
+		"answered, the play read loosely, answered": {[]Reading{see(tried.Board), see(headOnTrial.Board), wornTrial(tried.Board), see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure, Answered: true}},
+		"a hand, then the answer seen once":         {[]Reading{see(tried.Board), see(far), see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure}},
+		"two heads unlike, a hand after each":       {[]Reading{see(tried.Board), see(headOnTrial.Board), see(far), see(otherHead.Board), see(far)}, Verdict{Index: trial, State: Sure}},
+		"board not found after the play":            {[]Reading{see(tried.Board), lost}, Verdict{Index: trial, State: Check, Reason: ReasonNotFound}},
+		"board not found before any play":           {[]Reading{lost, see(tried.Board)}, Verdict{Index: trial, State: Sure}},
+		"board not found, then the play again":      {[]Reading{see(tried.Board), lost, see(tried.Board)}, Verdict{Index: trial, State: Sure}},
+		"board not found, then the answer":          {[]Reading{see(tried.Board), lost, see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure}},
+		"a head, board not found, then a hand":      {[]Reading{see(tried.Board), see(headOnTrial.Board), lost, see(far)}, Verdict{Index: trial, State: Check, Reason: ReasonUnsettled}},
+		"a head, board not found, a hand, a head":   {[]Reading{see(tried.Board), see(headOnTrial.Board), lost, see(far), see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure}},
+		"a head, a hand, board not found, a head":   {[]Reading{see(tried.Board), see(headOnTrial.Board), see(far), lost, see(headOnTrial.Board)}, Verdict{Index: trial, State: Sure}},
+		"hardly told apart, board not found":        {[]Reading{seeing(afterMade.Board, seat, 1), lost}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 		"taken back half way looks like an answer":  {[]Reading{see(tried.Board), seeing(lifted, seat, 4)}, Verdict{Index: trial, State: Check, Reason: ReasonUnsettled}},
 		"an answer hardly told apart from the play": {[]Reading{see(afterMade.Board), seeing(replied.Board, seat, 1.9)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 		"another play, or the answer to this one":   {[]Reading{see(afterMade.Board), seeing(between.Board, seat, 4)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},

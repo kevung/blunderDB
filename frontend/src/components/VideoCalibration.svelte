@@ -36,7 +36,10 @@
 
     const LOUPE = 120;
     const LOUPE_SPAN = 32;
-    /** Below the shortest frame: a paused video may report its instant a hair differently. */
+    /**
+     * A paused video may report its instant a hair differently. Shorter than a frame up to 100 a
+     * second; at 120 the next frame, 8 ms away, passes for the same one and shows the same board.
+     */
     const SAME_FRAME_MS = 10;
 
     let set = $state(untrack(() => loadCalibrations(calibrationKey)));
@@ -47,7 +50,7 @@
     /** @type {[number, number][] | null} the corners of the overlay being traced, null when not tracing */
     let tracing = $state(null);
     const capturing = $derived(capture !== null || tracing !== null);
-    let failed = $state(false);
+    let failed = $state(/** @type {'' | 'corners' | 'moved'} */ (''));
     let overlayTooSmall = $state(false);
     let ghosts = $state(true);
     /** @type {HTMLDivElement | null} */
@@ -116,7 +119,7 @@
         // Every corner and the checker are clicked on one frame, whose instant is kept.
         video?.pause();
         capture = [];
-        failed = false;
+        failed = '';
         overlayTooSmall = false;
         pointer = null;
     }
@@ -124,14 +127,14 @@
         measure();
         tracing = [];
         capture = null;
-        failed = false;
+        failed = '';
         overlayTooSmall = false;
         pointer = null;
     }
     function cancelCapture() {
         capture = null;
         tracing = null;
-        failed = false;
+        failed = '';
         overlayTooSmall = false;
         pointer = null;
     }
@@ -180,19 +183,21 @@
             return;
         }
         if (!capture) return;
-        failed = false;
+        // The instant asked for is not yet that of the picture on screen.
+        if (capture.length === 0 && video?.seeking) return;
+        failed = '';
         overlayTooSmall = false;
         const at = /** @type {[number, number]} */ ([p.fx, p.fy]);
         const now = Math.round((video?.currentTime ?? 0) * 1000);
         if (capture.length === 0) captureMs = now;
         else if (Math.abs(now - captureMs) >= SAME_FRAME_MS) {
-            failed = true;
+            failed = 'moved';
             capture = [];
             return;
         }
         if (capture.length < TABLE_CORNERS.length) {
             const corners = [...capture, at];
-            failed = corners.length === TABLE_CORNERS.length && !calibrateTables(corners);
+            failed = corners.length === TABLE_CORNERS.length && !calibrateTables(corners) ? 'corners' : '';
             capture = failed ? [] : corners;
             return;
         }
@@ -200,7 +205,7 @@
         // A corner may be guessed beyond the picture; a checker is read in it.
         const visible = Math.min(...at) >= 0 && Math.max(...at) <= 1;
         if (!board || !visible || bandAt(capture, at) === null) {
-            failed = true;
+            failed = 'corners';
             return;
         }
         const name = freeName(set.items, $t('video.calibDefaultName'));
@@ -318,7 +323,7 @@
     {/if}
 
     <div class="calib-bar r{rotation}" role="toolbar" aria-label={$t('video.calibration')}>
-        {#if failed}<span class="calib-lost" data-testid="calibration-failed" role="status">{$t('video.calibFailed')}</span>{/if}
+        {#if failed}<span class="calib-lost" data-testid="calibration-failed" role="status">{$t(failed === 'moved' ? 'video.calibMoved' : 'video.calibFailed')}</span>{/if}
         {#if overlayTooSmall}<span class="calib-lost" data-testid="overlay-too-small" role="status">{$t('video.calibOverlayTooSmall')}</span>{/if}
         {#if tracing}
             <span class="calib-step" data-testid="calibration-overlay-step">▭ {tracing.length + 1}/2</span>

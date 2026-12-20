@@ -57,6 +57,7 @@ const rounded = (/** @type {Float32Array} */ values) => Array.from(values, (v) =
 
 /** @param {{ points: Float32Array, bar: Float32Array, seen: Float32Array }} r @param {number} ms */
 const payload = (r, ms) => ({ ms, points: rounded(r.points), bar: rounded(r.bar), seen: rounded(r.seen) });
+const notFound = (/** @type {number} */ ms) => ({ ms, points: [], bar: [], seen: [], notFound: true });
 
 /**
  * @param {object} options
@@ -154,15 +155,12 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             signal,
             async onReading(reading, to) {
                 readToMs = to;
-                if (reading) {
-                    readings.push(payload(reading, reading.ms));
+                // Before the first board found, there is no play for an unread picture to cast doubt on.
+                if (reading || readings.length > 0) {
+                    readings.push(reading ? payload(reading, reading.ms) : notFound(to));
                     const answer = await decide({ position: roll.position, view, readings: [...readings] });
                     signal.throwIfAborted();
                     verdict = answer.verdict;
-                } else if (verdict?.state === 'sure') {
-                    // The player may have taken the play back on what could not be read: only a later
-                    // picture makes it sure again.
-                    verdict = { ...verdict, state: 'check', reason: 'notFound' };
                 }
                 tell({ reading: true, verdict, readToMs });
                 return verdict?.answered === true;

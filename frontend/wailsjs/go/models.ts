@@ -112,6 +112,7 @@ export namespace assist {
 	    points: number[];
 	    bar: number[];
 	    seen: number[];
+	    notFound?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Reading(source);
@@ -123,6 +124,7 @@ export namespace assist {
 	        this.points = source["points"];
 	        this.bar = source["bar"];
 	        this.seen = source["seen"];
+	        this.notFound = source["notFound"];
 	    }
 	}
 	export class PlayRequest {

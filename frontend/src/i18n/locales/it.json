@@ -3669,6 +3669,7 @@
         "markerUncertain": "Incerto",
         "overlayDrift": "L'overlay è cambiato senza azione",
         "calibFailed": "Calibrazione non riuscita",
+        "calibMoved": "Il video si è spostato",
         "calibOverlayTooSmall": "Zona troppo piccola",
         "player": "Lettore video",
         "placeBoard": "Mostra il video accanto al tavoliere",

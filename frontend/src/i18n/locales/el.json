@@ -3669,6 +3669,7 @@
         "markerUncertain": "Αβέβαιο",
         "overlayDrift": "Το overlay άλλαξε χωρίς ενέργεια",
         "calibFailed": "Η βαθμονόμηση απέτυχε",
+        "calibMoved": "Το βίντεο μετακινήθηκε",
         "calibOverlayTooSmall": "Η περιοχή είναι πολύ μικρή",
         "player": "Πρόγραμμα αναπαραγωγής βίντεο",
         "placeBoard": "Εμφάνιση του βίντεο δίπλα στο ταμπλό",
