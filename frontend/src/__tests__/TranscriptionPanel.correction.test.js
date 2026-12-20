@@ -321,8 +321,8 @@ describe('Saisie et décision existante (ADR-0092)', () => {
         await openedPanel(annotated({ cursor: 3 }));
         await press('Digit6');
         await press('Digit3');
+        await vi.waitFor(() => expect(gestures().at(-1)?.Kind).toBe('select_candidate'));
         await tick();
-        await vi.waitFor(() => expect(get(transcriptionKeyStore).phase).toBe('roll'));
         // Le lot [valider, dé] crée une entrée de remplacement sur la décision suivante.
         /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation(() =>
             Promise.resolve(state(annotated({ cursor: 0, entry: { at: 0, kind: 'checker', replacing: true, side: 0, dice: [4, 0], selected: false, review: false } })))

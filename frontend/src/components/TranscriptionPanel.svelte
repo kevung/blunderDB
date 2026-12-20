@@ -57,6 +57,7 @@
         DANCE_ROLLS,
         DICE_KINDS
     } from '../services/transcriptionKeys.js';
+    import { createKeyOrder } from '../services/keyOrder.js';
     import CandidateMovesTable from './CandidateMovesTable.svelte';
     import DiceTriangle from './DiceTriangle.svelte';
     import CubeActionRow from './CubeActionRow.svelte';
@@ -344,9 +345,10 @@
         try {
             setTranscription(await OpenTranscription(row.id));
             resetTranscriptionKeys();
-            const { annotated: ann } = get(transcriptionStore) ?? {};
-            await resumeRoll(ann?.entry, ann?.actions?.[ann.cursor ?? 0]);
+            keyOrder = null;
             error = '';
+            const { annotated: ann } = get(transcriptionStore) ?? {};
+            order().settle(Promise.resolve(), () => resumeRoll(ann?.entry, ann?.actions?.[ann.cursor ?? 0]));
         } catch (err) {
             logger.error('Failed to open a transcription draft:', err);
             error = String(err);
@@ -356,10 +358,11 @@
     }
 
     // Back to the list; the draft stays, resumable from it (it leaves only by Terminer or Abandonner).
-    function backToList() {
-        clearTranscription();
-        refresh();
-    }
+    const backToList = () =>
+        exiting(async () => {
+            clearTranscription();
+            await refresh();
+        });
 
     // Terminer, exporter, abandonner. `busy` verrouille : un second Ctrl+Entrée
     // relancerait l'écriture du match entier.
@@ -370,11 +373,24 @@
      * l'utilisateur a écrit, jamais d'un document en retard d'une frappe.
      */
     async function settledDraft() {
-        const id = draft?.id;
-        const library = transcriptionLibrary();
+        const stillOurs = sameDraft();
+        await order().drained();
         await pending;
-        return draft && draft.id === id && transcriptionLibrary() === library ? draft : null;
+        return stillOurs() ? draft : null;
     }
+
+    /** Tells later whether the draft open now still is, in the same library. */
+    function sameDraft() {
+        // The stores, not what the panel derives from them: a tab left does not stop what was typed.
+        const id = get(transcriptionStore)?.id;
+        const library = transcriptionLibrary();
+        return () => id != null && get(transcriptionStore)?.id === id && transcriptionLibrary() === library;
+    }
+
+    /** An exit is under way: nothing more is typed, what was typed before it is written first. */
+    let closing = false;
+    /** It is written: from there the draft takes no gesture at all. */
+    let leaving = false;
 
     /** The exit under way: what the assistant proposes meanwhile waits for it. */
     let exit = Promise.resolve();
@@ -382,13 +398,14 @@
     /** @param {(current: any) => Promise<unknown>} work */
     function exiting(work) {
         if (busy || !draft) return exit;
-        busy = true;
+        busy = closing = true;
         const run = async () => {
             try {
                 const current = await settledDraft();
+                leaving = true;
                 if (current) await work(current);
             } finally {
-                busy = false;
+                busy = closing = leaving = false;
             }
         };
         const done = run();
@@ -422,6 +439,21 @@
     // (never a bare `await` per handler) so keystrokes' round trips never interleave.
 
     let pending = Promise.resolve();
+    /** How many batches of gestures have no answer yet. */
+    let inFlight = 0;
+
+    /** @type {ReturnType<typeof createKeyOrder> | null} */
+    let keyOrder = null;
+
+    /** The order of the keystrokes of the draft open now (services/keyOrder.js). */
+    function order() {
+        if (!keyOrder?.ours()) {
+            // What was typed on the version that lost a conflict goes with it.
+            const [stillOurs, epoch] = [sameDraft(), conflictEpoch];
+            keyOrder = createKeyOrder({ ours: () => stillOurs() && epoch === conflictEpoch, sent: () => pending, inFlight: () => inFlight });
+        }
+        return keyOrder;
+    }
 
     // Candidates ranked by 0-ply; `gen` is the index in the engine's `Candidates`
     // order, which `select_candidate` addresses.
@@ -488,7 +520,7 @@
                 return { Kind: 'redo' };
             case COMMAND.SELECT: {
                 // Rang dans la liste montrée, réduite par les pas joués (ADR-0052).
-                const entry = visible[/** @type {number} */ (command.index)];
+                const entry = reachable(get(quizPlayStore))[/** @type {number} */ (command.index)];
                 if (!entry) return null;
                 const gesture = /** @type {any} */ ({ Kind: 'select_candidate', Candidate: entry.gen });
                 // The engine refuses the rank of another list rather than write another play.
@@ -655,15 +687,15 @@
                 seen = now;
                 mediaSec = now / 1000;
             }
-            if (moving || placing > 0) return;
+            if (moving || placing > 0 || order().live()) return;
             const active = document.activeElement;
             const rollTyped = typedRoll(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
             const quiet = (active instanceof Element && active.matches('input, textarea, select, [contenteditable]')) || isTyping(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
             const target = follower.step(now, get(transcriptionStore)?.annotated, quiet, rollTyped);
             if (target === null) return;
             moving = true;
-            sendGesture({ Kind: 'seek_cursor', At: target })
-                .then(() => {
+            order()
+                .settle(sendGesture({ Kind: 'seek_cursor', At: target }), () => {
                     if (get(transcriptionStore)?.annotated?.cursor !== target) follower.forget();
                     return settleCursor();
                 })
@@ -1052,6 +1084,7 @@
         // draft is redrawn as it now stands.
         conflictEpoch++;
         error = $t('transcription.conflict');
+        order().settle(Promise.resolve(), settleCursor);
         return false;
     }
 
@@ -1075,8 +1108,7 @@
      */
     async function recordBatch(gesture, revision) {
         const id = draft?.id;
-        const library = transcriptionLibrary();
-        const stillOurs = () => draft?.id === id && transcriptionLibrary() === library;
+        const stillOurs = sameDraft();
         let left;
         do await (left = exit);
         while (left !== exit);
@@ -1097,13 +1129,13 @@
         const id = draft?.id;
         if (id == null) return pending;
         // Terminer, exporter et abandonner attendent la file puis agissent : un
-        // geste tapé pendant ce temps arriverait sur un brouillon déjà libéré.
-        if (busy) return pending;
-        const library = transcriptionLibrary();
-        const stillOurs = () => draft?.id === id && transcriptionLibrary() === library;
+        // geste envoyé ensuite arriverait sur un brouillon déjà libéré.
+        if (leaving) return pending;
+        const stillOurs = sameDraft();
         // Keystrokes queued before a conflict was answered were typed on the version that
         // lost: they are dropped, and the message stays until the user's next gesture.
         const epoch = conflictEpoch;
+        inFlight++;
         pending = pending
             .then(async () => {
                 if (epoch !== conflictEpoch) return;
@@ -1122,6 +1154,11 @@
             .catch((err) => {
                 logger.error('A transcription gesture failed:', err);
                 error = String(err);
+                // The die refused is already on the keyboard: it goes back to the engine's roll.
+                if (stillOurs() && gestures.some((g) => g.Kind === 'enter_die')) order().settle(Promise.resolve(), settleCursor);
+            })
+            .finally(() => {
+                inFlight--;
             });
         return pending;
     }
@@ -1140,6 +1177,19 @@
     // StartEvaluationAtRest: too slow between two keystrokes.
 
     let candidateGeneration = 0;
+
+    /** Starts a reading of the plays; tells later whether it is still the last one, of this draft. */
+    function newestReading() {
+        const generation = ++candidateGeneration;
+        const stillOurs = sameDraft();
+        return () => generation === candidateGeneration && stillOurs();
+    }
+
+    /** What was typed now makes the answers under way pointless: they no longer touch the keyboard. */
+    function supersede() {
+        candidateGeneration++;
+        order().supersede();
+    }
 
     /**
      * The Position the roll being entered is played from, dice and side set:
@@ -1214,16 +1264,17 @@
         const pos = rollPosition();
         if (!pos) return;
 
-        const generation = ++candidateGeneration;
+        const current = newestReading();
         let answer;
         try {
             answer = await computeCandidates();
         } catch (err) {
+            if (!current()) return;
             logger.error('The legal plays of a transcription roll failed:', err);
             error = String(err);
             return;
         }
-        if (generation !== candidateGeneration) return;
+        if (!current()) return;
 
         ranked = answer.list;
         unranked = answer.unranked;
@@ -1264,6 +1315,7 @@
     async function settleCursor() {
         const ann = get(transcriptionStore)?.annotated;
         if (!ann) return;
+        const current = newestReading();
         const info = (ann.actions ?? [])[ann.cursor ?? 0];
         ranked = [];
         unranked = false;
@@ -1281,16 +1333,16 @@
             return;
         }
 
-        const generation = ++candidateGeneration;
         let answer;
         try {
             answer = await computeCandidates();
         } catch (err) {
+            if (!current()) return;
             logger.error('The legal plays of the Action under the cursor failed:', err);
             error = String(err);
             return;
         }
-        if (generation !== candidateGeneration) return;
+        if (!current()) return;
 
         ranked = answer.list;
         unranked = answer.unranked;
@@ -1345,12 +1397,15 @@
         // retour du premier : ne pas refaire le chemin deux fois.
         if (to === currentStop(ann) || to === walkingTo) return;
         walkingTo = to;
-        byHand(
-            run(cursorCommands(ann, index, hole))
-                .then(settleCursor)
-                .then(seekToCursor)
-        ).finally(() => {
-            if (walkingTo === to) walkingTo = null;
+        inTurn(COMMAND.CURSOR_TO, () => {
+            supersede();
+            byHand(
+                order()
+                    .settle(run(cursorCommands(get(transcriptionStore)?.annotated, index, hole)), settleCursor)
+                    .then(seekToCursor)
+            ).finally(() => {
+                if (walkingTo === to) walkingTo = null;
+            });
         });
         panelEl?.focus({ preventScroll: true });
     }
@@ -1377,7 +1432,8 @@
         unranked = false;
         danced = false;
         transcriptionKeyStore.set(next.state);
-        settling = run(next.commands).then(() => settleCandidates());
+        const sent = run(next.commands);
+        if (next.state.awaitingCandidates) order().settle(sent, () => settleCandidates());
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1390,12 +1446,11 @@
     function pickDice(high, low) {
         if (!draft) return;
         // Le coup achevé au plateau est enregistré avant que le jet suivant ne commence.
-        const settled = validatePlay();
-        if (settled) settled.then(() => applyMouseDice(enterDicePair(get(transcriptionKeyStore), high, low, keyContext)));
-        else applyMouseDice(enterDicePair(get(transcriptionKeyStore), high, low, keyContext));
+        validatePlay();
+        inTurn(COMMAND.DIE, () => applyMouseDice(enterDicePair(get(transcriptionKeyStore), high, low, keyContext)));
     }
 
-    /** @type {boolean} Une recherche de jet dansant est en cours : `f` répété ne la double pas. */
+    /** @type {boolean} Une recherche de jet dansant est en cours : `f` répété aussitôt ne la double pas. */
     let seekingDance = false;
 
     /**
@@ -1405,9 +1460,13 @@
      * [DANCE_ROLLS] sans coup légal est saisi comme deux frappes ; le moteur
      * n'en trouvant aucun crée la danse ([applyCandidates]).
      */
-    async function enterDanceRoll() {
+    function enterDanceRoll() {
         if (!draft || seekingDance) return;
         seekingDance = true;
+        order().settle(seekDanceRoll(), () => {}, true);
+    }
+
+    async function seekDanceRoll() {
         try {
             await validatePlay();
             const keys = get(transcriptionKeyStore);
@@ -1453,7 +1512,7 @@
      */
     function pickDie(die) {
         if (!draft) return;
-        applyMouseDice(enterSingleDie(get(transcriptionKeyStore), die, keyContext));
+        inTurn(COMMAND.DIE, () => applyMouseDice(enterSingleDie(get(transcriptionKeyStore), die, keyContext)));
     }
 
     /** @param {number} index */
@@ -1519,7 +1578,7 @@
         ranked = [];
         unranked = false;
         danced = false;
-        sent.then(() => settleAfter(commands));
+        order().settle(sent, () => settleAfter(commands));
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1545,7 +1604,7 @@
      */
     function sendCube(kind) {
         if (!draft) return;
-        applyResult(cubeGesture(get(transcriptionKeyStore), kind));
+        inTurn(kind, () => applyResult(cubeGesture(get(transcriptionKeyStore), kind)));
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1606,13 +1665,14 @@
      */
     function menuCommand(index, kind) {
         if (!draft) return;
-        const ann = get(transcriptionStore)?.annotated;
-        if (!ann) return;
-        resetTranscriptionKeys();
-        ranked = [];
-        unranked = false;
-        danced = false;
-        byHand(run(menuCommands(ann, index, kind)).then(settleCursor));
+        inTurn(kind, () => {
+            supersede();
+            resetTranscriptionKeys();
+            ranked = [];
+            unranked = false;
+            danced = false;
+            byHand(order().settle(run(menuCommands(get(transcriptionStore)?.annotated, index, kind)), settleCursor));
+        });
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1688,62 +1748,100 @@
         // Un coup achevé est enregistré avant que le chiffre ne commence le jet
         // suivant, sinon le candidat sélectionné le remplacerait. En Saisie
         // seulement : en Édition le chiffre recommence le jet, Entrée seule valide.
-        if (boardPlayKeys && mode === MODE.ENTRY && dieOf(event) > 0 && playSettled()) {
-            event.preventDefault();
-            event.stopPropagation();
-            validatePlay()?.then(() => applyResult(pressKey(get(transcriptionKeyStore), event, keyContext)));
-            return;
-        }
+        if (boardPlayKeys && mode === MODE.ENTRY && dieOf(event) > 0 && playSettled()) validatePlay();
 
         // The doubtful Propositions' keys exist only while there is one: otherwise `u` is as free as ever.
         if (assistShown && (event.key === 'u' || event.key === 'U') && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
             event.stopPropagation();
-            goDoubtful(event.key === 'U' || event.shiftKey ? -1 : 1);
+            const direction = event.key === 'U' || event.shiftKey ? -1 : 1;
+            inTurn(COMMAND.CURSOR_TO, () => goDoubtful(direction));
             return;
         }
 
         const result = pressKey(keys, event, keyContext);
-        // The plays of the roll just typed are not back: a digit now would validate none of them, and
-        // the engine would refuse it and drop the die. The key waits its turn, its instant kept.
-        if (result.handled && (keys.awaitingCandidates || lateKeys > 0)) {
-            event.preventDefault();
-            event.stopPropagation();
-            const now = videoNow();
-            lateKeys++;
-            late = late
-                .then(() => settling)
-                .then(() => {
-                    lateKeys--;
-                    if (!draft) return;
-                    const served = pressKey(get(transcriptionKeyStore), event, keyContext);
-                    if (served.commands[0]?.kind === COMMAND.DANCE_ROLL) return enterDanceRoll();
-                    if (served.handled) applyResult(served, now);
-                });
+        const kind = result.commands[0]?.kind;
+        const now = videoNow();
+        const waits = !order().ready(() => needOf(event));
+        if (!result.handled && !(waits && mayBeMine(event))) {
+            claimBrowsingKey(event);
             return;
         }
+        event.preventDefault();
+        event.stopPropagation();
+        if (kind === COMMAND.DANCE_ROLL && seekingDance && !order().queued()) return;
+        if (closing) return;
+        order().turn(
+            () => needOf(event),
+            () => serveKey(event, now)
+        );
+    }
+
+    /**
+     * A key of the panel, its turn come, read against the keyboard as it is now.
+     *
+     * @param {KeyboardEvent} event @param {number | null} now the video's instant at the keystroke
+     */
+    function serveKey(event, now) {
+        const state = get(transcriptionKeyStore);
+        const result = pressKey(state, event, keyContext);
+        if (!result.handled) return;
         if (result.commands[0]?.kind === COMMAND.DANCE_ROLL) {
-            event.preventDefault();
-            event.stopPropagation();
             enterDanceRoll();
             return;
         }
         // Retour arrière sur un jet vide : pris, sans effet.
-        if (result.handled && event.key === 'Backspace' && !result.commands.length && keys.phase === PHASE.DICE) {
-            event.preventDefault();
-            event.stopPropagation();
+        if (event.key === 'Backspace' && !result.commands.length && state.phase === PHASE.DICE) {
             noticeTranscription('transcription.notice.noDice');
-            return;
-        }
-        if (!result.handled) {
-            claimBrowsingKey(event);
             return;
         }
         // A key naming a line takes it from the pointer even when the selection stays put.
         if (selectionDelta(event) !== 0) hoveredMove = null;
-        event.preventDefault();
-        event.stopPropagation();
-        applyResult(result);
+        applyResult(result, now);
+    }
+
+    /** Whether `t` and `p` answer something is read from the document. @param {KeyboardEvent} event */
+    const answers = (event) => isBareLetter(event, 't') || isBareLetter(event, 'p');
+
+    /**
+     * A key the panel would take once what is under way has landed, whatever it makes of it now.
+     * `p` counts the pips unless a gesture without its answer may change what is expected.
+     *
+     * @param {KeyboardEvent} event
+     */
+    function mayBeMine(event) {
+        if (answers(event)) return !order().ready(() => 'gestures');
+        return pressKey({ ...initialKeyState(), phase: PHASE.ROLL }, event, { expects: 'checker' }).handled;
+    }
+
+    /**
+     * What a key waits for. Taking back a roll whose plays are still being ranked does without them:
+     * the depth of the ranking would otherwise be felt on `Échap`.
+     *
+     * @param {KeyboardEvent} event
+     * @returns {import('../services/keyOrder.js').Need}
+     */
+    function needOf(event) {
+        if (answers(event)) return 'all';
+        const state = get(transcriptionKeyStore);
+        const kind = pressKey(state, event, keyContext).commands[0]?.kind;
+        return kind === COMMAND.CLEAR && state.awaitingCandidates ? 'nothing' : needOfCommand(kind);
+    }
+
+    /**
+     * A walk or an edit reads the Cursor, never the list of the cell it leaves; on a roll under way
+     * it waits for its plays, the first of which it would otherwise drop.
+     *
+     * @param {string | undefined} kind
+     * @returns {import('../services/keyOrder.js').Need}
+     */
+    function needOfCommand(kind) {
+        return kind !== undefined && OF_THE_DOCUMENT.has(kind) && !get(transcriptionKeyStore).awaitingCandidates ? 'gestures' : 'keyboard';
+    }
+
+    /** A command from the mouse or the dispatcher, behind the keys typed before it. @param {string} kind @param {() => void} step */
+    function inTurn(kind, step) {
+        if (!closing) order().turn(() => needOfCommand(kind), step);
     }
 
     // Liste des brouillons au clavier (ADR-0048 décision 10). Triée du plus
@@ -1802,11 +1900,19 @@
             transcriptView?.editAtCursor();
             return;
         }
+        // Before the keyboard is touched: a refused edit leaves it on the roll the engine holds.
+        if (result.commands.length === 1 && EDITS.has(result.commands[0].kind)) {
+            edit(result.commands[0].kind);
+            return;
+        }
         if (result.commands.some((c) => c.kind === COMMAND.CURSOR_END)) {
             const ann = get(transcriptionStore)?.annotated;
             const end = ann ? cursorCommands(ann, ann.actions?.length ?? 0) : [];
+            // Already there: the roll being typed stays on the keyboard as in the engine.
+            if (!end.length) return;
             result = { ...result, commands: result.commands.flatMap((c) => (c.kind === COMMAND.CURSOR_END ? end : [c])) };
         }
+        supersede();
         // A restarted or validated roll drops its list before any gesture can `select` it.
         if (result.state.phase === PHASE.DICE || result.state.phase === PHASE.DIE1) {
             ranked = [];
@@ -1816,29 +1922,15 @@
 
         transcriptionKeyStore.set(result.state);
         // Moving/editing re-arms on the Cursor (ADR-0045 rule 8); filling a die
-        // waits for the roll. A correction key takes the button's path.
-        if (result.commands.length === 1 && EDITS.has(result.commands[0].kind)) {
-            runCommand(result.commands[0].kind);
-            return;
-        }
-
+        // waits for the roll.
         const rearms = result.commands.some((c) => REARMING.has(c.kind));
         const walks = result.commands.some((c) => WALKS.has(c.kind));
-        const done = run(result.commands, now)
-            .then(() => (rearms ? settleCursor() : settleAfter(result.commands)))
-            .then(() => {
-                if (walks) seekToCursor();
-            });
-        settling = done;
-        if (walks) byHand(done);
+        const sent = run(result.commands, now);
+        // A die alone, a line picked, a roll cleared: the keyboard is already where the engine will be.
+        if (!rearms && !result.state.awaitingCandidates && result.commands.at(-1)?.kind !== COMMAND.VALIDATE) return;
+        const done = order().settle(sent, () => (rearms ? settleCursor() : settleAfter(result.commands)));
+        if (walks) byHand(done.then(seekToCursor));
     }
-
-    // What the last keystroke still waits for, and the keys typed meanwhile, served in order.
-    /** @type {Promise<unknown>} */
-    let settling = Promise.resolve();
-    /** @type {Promise<unknown>} */
-    let late = Promise.resolve();
-    let lateKeys = 0;
 
     // Document-changing commands a button also offers: both go through runCommand.
     /** @type {Set<string>} */
@@ -1847,6 +1939,9 @@
     // walking, every edit, and the cube gestures (which may correct in place).
     /** @type {Set<string>} */
     const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, ...EDITS]);
+    // Commands read from the document and its Cursor alone, whatever list is on its way.
+    /** @type {Set<string>} */
+    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CURSOR_END, COMMAND.EDIT, ...EDITS]);
 
     /**
      * Runs one command from a key, a button or the global dispatcher.
@@ -1857,7 +1952,11 @@
      * @param {string} kind
      */
     function runCommand(kind) {
-        if (!draft) return;
+        if (draft) inTurn(kind, () => edit(kind));
+    }
+
+    /** @param {string} kind */
+    function edit(kind) {
         // Un geste sans effet répond dans la barre d'état (ADR-0048 décision 9).
         const nothingToDelete = kind === COMMAND.DELETE && !(annotated?.actions?.length ?? 0) && !annotated?.entry;
         if ((kind === COMMAND.FLIP_SIDE && !onAction) || nothingToDelete) {
@@ -1872,11 +1971,12 @@
             noticeTranscription('transcription.notice.nothingToRedo');
             return;
         }
+        supersede();
         resetTranscriptionKeys();
         ranked = [];
         unranked = false;
         danced = false;
-        settling = run([{ kind }]).then(settleCursor);
+        order().settle(run([{ kind }]), settleCursor);
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1916,10 +2016,10 @@
         sendGesture(acceptUpToGesture(Math.min(at, (annotated?.document?.actions?.length ?? 1) - 1)));
     }
     function withdrawAll() {
-        sendGesture(withdrawAllGesture(annotated)).then(settleCursor);
+        order().settle(sendGesture(withdrawAllGesture(annotated)), settleCursor);
     }
     function withdrawHere() {
-        if (cursorProposal) sendGesture(withdrawOneGesture(cursorProposal.index)).then(settleCursor);
+        if (cursorProposal) order().settle(sendGesture(withdrawOneGesture(cursorProposal.index)), settleCursor);
     }
     function acceptHere() {
         if (cursorProposal) runCommand(COMMAND.VALIDATE);
@@ -1934,9 +2034,7 @@
         if (!wanted) return;
         transcriptionHistoryActionStore.set(null);
         if ($activeTabStore !== 'transcription') return;
-        const kind = wanted === 'redo' ? COMMAND.REDO : COMMAND.UNDO;
-        if (lateKeys > 0) late = late.then(() => settling).then(() => runCommand(kind));
-        else runCommand(kind);
+        runCommand(wanted === 'redo' ? COMMAND.REDO : COMMAND.UNDO);
     });
 
     /** @type {(() => void) | null} */
@@ -2178,13 +2276,15 @@
     // Chaque pas joué ne garde que les candidats qui le contiennent (règle
     // d'`alivePlays`, ADR-0052). `ranked` reste complet ; `visible` est ce que
     // tout rang désigne (`j`/`k`, clic, flèches).
-    let visible = $derived.by(() => {
-        const play = /** @type {BoardPlayState | null} */ ($quizPlayStore);
+    let visible = $derived(reachable(/** @type {BoardPlayState | null} */ ($quizPlayStore)));
+
+    /** @param {BoardPlayState | null} play */
+    function reachable(play) {
         if (!play?.rolled) return ranked;
         if (play.free) return [];
         if (!play.steps.length) return ranked;
         return ranked.filter((row) => containsSteps(row.steps ?? [], play.steps));
-    });
+    }
     let playFree = $derived(/** @type {BoardPlayState | null} */ ($quizPlayStore)?.free === true);
 
     // Pas changés : présélectionner le premier restant. Gardé par la clé des pas,
@@ -2275,7 +2375,7 @@
 
     /**
      * Enregistre le coup achevé (clic sur les dés, Entrée, jet suivant). `null` quand il n'y en a pas.
-     * @returns {Promise<void>|null}
+     * @returns {Promise<unknown>|null|undefined}
      */
     function validatePlay() {
         if (!playSettled()) return null;
@@ -2294,9 +2394,14 @@
      * @param {any} board
      * @param {PanelCommand[]} [lead]
      */
-    async function sendPlay(dice, steps, board, lead = []) {
+    function sendPlay(dice, steps, board, lead = []) {
         if (recordingPlay || !draft) return;
         recordingPlay = true;
+        return order().settle(recordPlay(dice, steps, board, lead), () => {}, true);
+    }
+
+    /** @param {number[]} dice @param {{from: number, to: number}[]} steps @param {any} board @param {PanelCommand[]} lead */
+    async function recordPlay(dice, steps, board, lead) {
         quizPlayStore.set(null);
         boardPlayArmed = false;
         stepsKey = '';
