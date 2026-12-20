@@ -168,6 +168,17 @@ func (d *Database) ReadTranscribedPlay(r assist.PlayRequest) (assist.PlayAnswer,
 	return assist.ReadPlay(r)
 }
 
+// TranscriptionEvents finds the rolls in what the webview read of a video's dice:
+// its second pass reads the board at rest before each. trace is the JSON of an
+// assist.Trace, its rests left out.
+func (d *Database) TranscriptionEvents(trace string) ([]assist.Event, error) {
+	t, err := assist.ParseTrace([]byte(trace))
+	if err != nil {
+		return nil, err
+	}
+	return t.Dice.Events(), nil
+}
+
 // rankTranscribedPlays is the desktop's Ranker: the library's own match
 // equity table, a pooled serial searcher, pruning off. Caller holds d.mu.
 //

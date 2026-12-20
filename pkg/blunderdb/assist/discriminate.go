@@ -19,8 +19,6 @@ const (
 	// out of ten keep under. A missed answer costs one more window, a false one
 	// ends the reading on a play that may have been taken back.
 	answerGap = 10
-	// viewLead is the lead of the calibration's sense over its mirror.
-	viewLead = 10
 )
 
 // Doubt is how sure a Verdict is.
@@ -56,29 +54,6 @@ type Verdict struct {
 	// Answered: the opponent's next play was seen on top of this one; later
 	// pictures say nothing more about it.
 	Answered bool `json:"answered"`
-}
-
-// Orient finds which side of the picture player 1 sits on, from a reading of a
-// board the draft knows. ok is false when the board is not what the picture
-// shows, or when it is seen the other way round: the corners were clicked in an
-// order that mirrors the board.
-func Orient(b domain.Board, r Reading, v View) (view View, ok bool, err error) {
-	if err := r.check(); err != nil {
-		return v, false, err
-	}
-	best := func(homeRight bool) (View, float64) {
-		down, up := v, v
-		down.HomeRight, up.HomeRight = homeRight, homeRight
-		down.Player1Bottom, up.Player1Bottom = true, false
-		d, u := r.score(&b, down), r.score(&b, up)
-		if d >= u {
-			return down, d
-		}
-		return up, u
-	}
-	view, score := best(v.HomeRight)
-	_, mirrored := best(!v.HomeRight)
-	return view, r.ceiling()-score <= fitGap && score-mirrored >= viewLead, nil
 }
 
 // Discriminate says which legal play of pos's roll the readings show, taken in

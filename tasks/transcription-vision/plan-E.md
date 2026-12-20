@@ -246,11 +246,23 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 
 ### P4 — Trace, événements, orientation en Go (blunderDB, Opus, M)
 
-- Livre : format versionné de la trace, lecture et validation ; `pistes` (paires simultanées,
-  t0, t1, log-probabilités moyennes) ; orientation h ; passe 2 (images de repos par intervalle)
-  déclenchée par les événements ; stockage IndexedDB et export.
-- Fichiers : `pkg/blunderdb/assist/{trace,events,orientation}.go` ; `assistPass.js`.
-- Tests : `go test` sur les caches Python des huit matchs : événements et orientation identiques.
+- Livre : la trace, format 1 (`assist.ParseTrace`, qui la vérifie ; `buildTrace` l'écrit, son JSON est
+  aussi le fichier d'un banc) ; les événements (`DiceCache.Events` : t0, t1, log-probabilités moyennes
+  par dé, et les images et pics dont ils viennent) ; l'orientation sans position connue
+  (`OrientFromStarts`, à côté de `Orient` : les deux rendent une `View`) ; la passe des repos
+  (`restPass.js`), gardée dans IndexedDB, qui lit le plateau avant chaque événement.
+- Ce que la vidéo n'a pas montré est dans `DiceCache.Unseen` : aucun événement n'y veut pas dire
+  « pas de dés ». `Black` et `EndMS` en donnent la raison ; `Trace.RestsOf` rend nil pour un événement
+  sans image de repos lisible.
+- Seule méthode exposée : `TranscriptionEvents`, du bureau, entre les deux passes. Le reste sort avec
+  `Service.Assist` (P5).
+- Fichiers : `pkg/blunderdb/assist/{trace,events,orientation}.go` ;
+  `frontend/src/vision/{restPass,trace,passStore}.js`.
+- Tests : événements et orientation identiques à Python, sur la fenêtre de N297 en CI et sur les huit
+  matchs avec `BLUNDERDB_ASSIST_MATCHES=<vision-proto>/export/sorties go test ./pkg/blunderdb/assist
+  -run WholeMatches`.
+- Réserve : la passe des repos capture toutes les images entre deux événements, comme la référence ;
+  elle parcourt donc à nouveau l'essentiel de la vidéo. Durée à mesurer en P7.
 
 ### P5 — Décodeur en Go (blunderDB, Opus, XL)
 

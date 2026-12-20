@@ -23,6 +23,20 @@ export namespace apkg {
 
 export namespace assist {
 	
+	export class Event {
+	    t0: number;
+	    t1: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Event(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.t0 = source["t0"];
+	        this.t1 = source["t1"];
+	    }
+	}
 	export class Verdict {
 	    index: number;
 	    state: string;
