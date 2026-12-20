@@ -5,6 +5,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
+	"github.com/kevung/blunderdb/pkg/blunderdb/transcription"
 )
 
 // Type aliases for the iter.Seq2 shapes streamed as NDJSON by the domain
@@ -22,4 +23,5 @@ type (
 	iterReviewLog = iter.Seq2[*domain.AnkiReviewLog, error]
 	iterFilters   = iter.Seq2[*storage.Filter, error]
 	iterSearchHis = iter.Seq2[*storage.SearchHistory, error]
+	iterAssist    = iter.Seq2[transcription.AssistBatch, error]
 )

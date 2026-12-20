@@ -2,144 +2,223 @@ package transcription
 
 import (
 	"context"
-	"reflect"
+	"errors"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist/assisttest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
-// typedActions are four checker plays typed in a draft of their own: the facts
-// the assistant proposes in the tests below.
-func typedActions(t *testing.T, svc *Service) []transcript.Action {
+// filmed types games of n plays each, then draws the video of them: a roll every
+// EveryMS, the last one closing the picture of the play before it.
+func filmed(t *testing.T, games ...int) (doc transcript.Document, trace assist.Trace) {
 	t.Helper()
-	st, err := svc.Create(context.Background(), "1", transcript.Header{MatchLength: 7})
-	if err != nil {
+	doc.Header.MatchLength = 7
+	dice := [][2]int{{3, 1}, {6, 5}, {4, 2}, {6, 1}, {5, 3}, {4, 1}, {6, 4}, {5, 2}}
+	var shown []assisttest.Roll
+	for g, n := range games {
+		board, side := domain.InitializePosition().Board, domain.Black
+		for i := range n {
+			roll := dice[(i+3*g)%len(dice)]
+			pos := domain.Position{Board: board, PlayerOnRoll: side, DecisionType: domain.CheckerAction, Dice: roll}
+			play := domain.LegalMoves(&pos)[0]
+			at := int64(len(shown)+1) * assisttest.EveryMS
+			shown = append(shown, assisttest.Roll{MS: at, Dice: roll, Before: board})
+			doc.Actions = append(doc.Actions, transcript.Action{Side: side, Kind: transcript.KindChecker, Dice: roll, Steps: play.Steps, RollTickMS: &at})
+			board, side = play.Result.Board, 1-side
+		}
+		if g+1 < len(games) {
+			doc.Actions = append(doc.Actions, transcript.Action{Side: side, Kind: transcript.KindDouble}, transcript.Action{Side: 1 - side, Kind: transcript.KindPass})
+		}
+	}
+	if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range [][2]int{{6, 3}, {5, 4}, {4, 2}, {6, 5}} {
-		st = play(t, svc, "1", st, checkerAction(d[0], d[1]))
-	}
-	return st.Annotated.Document.Actions
+	return doc, trace
 }
 
-// From the draft to the Match: the list counts the Propositions and the
-// doubtful ones, Finish keeps one verified bit per Move, and reopening the
-// Match gives back an unverified Move accepted in bulk.
-func TestAssistProvenanceSurvivesTheMatch(t *testing.T) {
-	ctx := context.Background()
-	store := newStore(t)
-	svc := New(store, Options{})
-	facts := typedActions(t, svc)
-
-	st, err := svc.Create(ctx, "1", transcript.Header{MatchLength: 7, Player1: "Alice", Player2: "Bob"})
+func draft(t *testing.T, svc *Service, header transcript.Header, actions []transcript.Action) *State {
+	t.Helper()
+	st, err := svc.ImportDocument(context.Background(), "", transcript.Document{Header: header, Actions: actions})
 	if err != nil {
 		t.Fatal(err)
 	}
-	st = play(t, svc, "1", st, checkerAction(6, 3))
-	props := make([]transcript.Action, 0, 3)
-	for i, a := range facts[1:] {
-		state := transcript.AssistSure
-		if i == 2 {
-			state = transcript.AssistUncertain
-		}
-		a.Assist = &transcript.Assist{State: state, Reason: "test"}
-		props = append(props, a)
-	}
-	st = play(t, svc, "1", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 1, Actions: props}})
+	return st
+}
 
-	summary := func() Summary {
-		t.Helper()
-		list, err := svc.List(ctx, "1")
+// assisted records every batch as a client does, and returns the draft it leaves.
+func assisted(t *testing.T, svc *Service, st *State, r AssistRequest) (*State, AssistBatch) {
+	t.Helper()
+	ctx := context.Background()
+	var last AssistBatch
+	for b, err := range svc.Assist(ctx, "", st.ID, r, assist.OnCores(gammonnet.ProcessCores())) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, s := range list {
-			if s.ID == st.ID {
-				return s
-			}
+		if b.Revision != st.Revision && last.Revision == 0 {
+			t.Fatalf("the first batch is for revision %d, the draft is at %d", b.Revision, st.Revision)
 		}
-		t.Fatal("the draft is not listed")
-		return Summary{}
+		if st, err = svc.Apply(ctx, "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}); err != nil {
+			t.Fatal(err)
+		}
+		last = b
 	}
-	if s := summary(); s.Proposals != 3 || s.Doubtful != 1 {
-		t.Fatalf("list: %d Propositions, %d doubtful; want 3, 1", s.Proposals, s.Doubtful)
+	if !last.Done {
+		t.Fatal("no last batch")
 	}
+	return st, last
+}
 
-	// Enter on the first, the second in bulk, the third left unread.
-	st = play(t, svc, "1", st, []transcript.Gesture{
-		{Kind: transcript.GestureCursorTo, At: 1},
-		{Kind: transcript.GestureValidate},
-		{Kind: transcript.GestureAssistAccept, To: 3},
-	})
-	if s := summary(); s.Proposals != 1 || s.Doubtful != 1 {
-		t.Fatalf("list after acceptance: %d Propositions, %d doubtful; want 1, 1", s.Proposals, s.Doubtful)
-	}
-	res, err := svc.Finish(ctx, "1", st.ID, Expect{Session: st.SessionID, Revision: st.Revision})
-	if err != nil {
-		t.Fatal(err)
-	}
-	bits, err := store.(storage.MoveVerificationProvider).MoveVerifications().MatchVerification(ctx, "1", res.MatchID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got []bool
-	for _, b := range bits {
-		got = append(got, b.Verified)
-	}
-	if want := []bool{true, true, false, false}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("verified bits %v, want %v (typed, Enter, bulk, unread)", got, want)
-	}
-
-	// Reopened, the two unverified Moves come back accepted in bulk, and
-	// finishing again keeps exactly the same bits.
-	re, _, err := svc.EditMatch(ctx, "1", res.MatchID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var prov []transcript.Provenance
-	for _, a := range re.Annotated.Document.Actions {
-		prov = append(prov, a.Provenance())
-	}
-	want := []transcript.Provenance{transcript.ProvenanceUser, transcript.ProvenanceUser,
-		transcript.ProvenanceAcceptedBulk, transcript.ProvenanceAcceptedBulk}
-	if !reflect.DeepEqual(prov, want) {
-		t.Fatalf("reopened provenance %v, want %v", prov, want)
-	}
-	if _, err := svc.Finish(ctx, "1", re.ID, Expect{Session: re.SessionID, Revision: re.Revision}); err != nil {
-		t.Fatal(err)
-	}
-	again, err := store.(storage.MoveVerificationProvider).MoveVerifications().MatchVerification(ctx, "1", res.MatchID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(again, bits) {
-		t.Errorf("bits after a second finish %+v, want %+v", again, bits)
+// sameFacts compares what was played, whoever wrote it.
+func sameFacts(t *testing.T, got, want []transcript.Action) {
+	t.Helper()
+	gotInfo := transcript.Replay(transcript.Document{Header: transcript.Header{MatchLength: 7}, Actions: got}, 0)
+	wantInfo := transcript.Replay(transcript.Document{Header: transcript.Header{MatchLength: 7}, Actions: want}, 0)
+	for i := range want {
+		if i >= len(got) {
+			t.Fatalf("%d actions, want %d", len(got), len(want))
+		}
+		if got[i].Kind != want[i].Kind || got[i].Side != want[i].Side || gotInfo.Actions[i].After != wantInfo.Actions[i].After {
+			t.Fatalf("action %d: %+v, want %+v", i, got[i], want[i])
+		}
+		if len(gotInfo.Actions[i].Inconsistencies) > 0 {
+			t.Errorf("action %d: %+v", i, gotInfo.Actions[i].Inconsistencies)
+		}
 	}
 }
 
-// materialize writes the bits finish would: a Match written in one call is
-// no source of unverified moves passed off as unknown.
-func TestMaterializeWritesTheVerifiedBits(t *testing.T) {
-	ctx := context.Background()
-	store := newStore(t)
-	svc := New(store, Options{})
-	actions := typedActions(t, svc)
-	actions[2].Accepted = transcript.AcceptedBulk
-	actions[3].Assist = &transcript.Assist{State: transcript.AssistCheck}
-	res, err := svc.Materialize(ctx, "1", transcript.Header{MatchLength: 7}, actions)
-	if err != nil {
-		t.Fatal(err)
+func TestAssist_FromAnEmptyDraft(t *testing.T) {
+	doc, trace := filmed(t, 9)
+	svc := New(newStore(t), Options{})
+	st, last := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace})
+	got := st.Annotated.Document.Actions
+	sameFacts(t, got, doc.Actions[:8])
+	for i, a := range got[:8] {
+		if a.Assist == nil || a.Assist.State != transcript.AssistCheck || *a.RollTickMS != *doc.Actions[i].RollTickMS {
+			t.Errorf("action %d: %+v", i, a)
+		}
 	}
-	bits, err := store.(storage.MoveVerificationProvider).MoveVerifications().MatchVerification(ctx, "1", res.MatchID)
-	if err != nil {
-		t.Fatal(err)
+	if last.Until != nil || last.MS != trace.DurationMS {
+		t.Errorf("the last batch says %+v", last)
 	}
-	var got []bool
-	for _, b := range bits {
-		got = append(got, b.Verified)
+}
+
+func TestAssist_FromACorrection(t *testing.T) {
+	doc, trace := filmed(t, 9)
+	svc := New(newStore(t), Options{})
+	// The user marks a roll once it can be read.
+	for i := range doc.Actions {
+		late := *doc.Actions[i].RollTickMS + 1800
+		doc.Actions[i].RollTickMS = &late
 	}
-	if want := []bool{true, true, false, false}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("materialised bits %v, want %v", got, want)
+	stale := doc.Actions[0]
+	stale.Assist = &transcript.Assist{State: transcript.AssistSure}
+	st := draft(t, svc, doc.Header, doc.Actions[:4])
+	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 4, Actions: []transcript.Action{stale, stale}}})
+	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
+	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+}
+
+func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
+	doc, trace := filmed(t, 9)
+	svc := New(newStore(t), Options{})
+	typed := append(append([]transcript.Action{}, doc.Actions[:2]...), doc.Actions[6:]...)
+	st, last := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 2, Trace: trace})
+	sameFacts(t, st.Annotated.Document.Actions, doc.Actions)
+	if last.Until == nil || *last.Until != 6 {
+		t.Errorf("stopped at %v, want 6", last.Until)
+	}
+}
+
+// The video shows the board set up again, never the double nor the pass: the game
+// is closed by Propositions that say nobody saw it.
+func TestAssist_ClosesAGameTheVideoLeaves(t *testing.T) {
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	known := doc.Actions[:5]
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace})
+	got := st.Annotated
+	if len(got.Games) != 2 || !got.Games[0].Finished || got.Games[0].PointsWon != 1 {
+		t.Fatalf("games: %+v", got.Games)
+	}
+	pass := got.Games[0].Last
+	for _, a := range got.Document.Actions[pass-1 : pass+1] {
+		if a.Assist == nil || a.Assist.State != transcript.AssistUncertain || a.Assist.Reason != AssistReasonGameEnd {
+			t.Errorf("%+v", a)
+		}
+	}
+	if got.Document.Actions[pass-1].Kind != transcript.KindDouble || got.Document.Actions[pass].Kind != transcript.KindPass {
+		t.Errorf("the game ends on %v", got.Document.Actions[pass-1:pass+1])
+	}
+	for i, a := range got.Actions {
+		if len(a.Inconsistencies) > 0 {
+			t.Errorf("action %d: %+v", i, a.Inconsistencies)
+		}
+	}
+	first := got.Document.Actions[pass+1]
+	if want := doc.Actions[8]; first.Side != want.Side || *first.RollTickMS != *want.RollTickMS {
+		t.Errorf("the next game opens with %+v, want %+v", first, want)
+	}
+}
+
+// In the Crawford game nobody doubles.
+func TestAssist_ClosesACrawfordGameByAResignation(t *testing.T) {
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	known := append([]transcript.Action{}, doc.Actions[:5]...)
+	known[0].Score = &[2]int{6, 2}
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace})
+	got := st.Annotated.Document.Actions[st.Annotated.Games[0].Last]
+	if got.Kind != transcript.KindResign || got.Assist == nil || got.Assist.State != transcript.AssistUncertain {
+		t.Fatalf("the game ends on %+v", got)
+	}
+}
+
+func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
+	doc, trace := filmed(t, 6)
+	svc := New(newStore(t), Options{})
+	first := func(st *State, r AssistRequest) error {
+		for _, err := range svc.Assist(context.Background(), "", st.ID, r, nil) {
+			return err
+		}
+		return nil
+	}
+	double := transcript.Action{Side: doc.Actions[3].Side, Kind: transcript.KindDouble}
+	doubled := draft(t, svc, doc.Header, append(append([]transcript.Action{}, doc.Actions[:3]...), double))
+	unrecorded := append([]transcript.Action{}, doc.Actions[:3]...)
+	unrecorded[1].Kind, unrecorded[1].Steps = transcript.KindUnrecorded, nil
+	unknown := draft(t, svc, doc.Header, unrecorded)
+	for _, c := range []struct {
+		name string
+		st   *State
+		r    AssistRequest
+		want error
+	}{
+		{"a double without an answer", doubled, AssistRequest{At: 4, Trace: trace}, ErrDoublePending},
+		{"a play nobody wrote", unknown, AssistRequest{At: 3, Trace: trace}, ErrBoardUnknown},
+		{"no trace", doubled, AssistRequest{At: 2}, assist.ErrBadTrace},
+		{"no such slot", doubled, AssistRequest{At: 9, Trace: trace}, storage.ErrInvalid},
+	} {
+		if err := first(c.st, c.r); !errors.Is(err, c.want) || !errors.Is(err, storage.ErrInvalid) {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+}
+
+func TestAssist_WritesNothing(t *testing.T) {
+	doc, trace := filmed(t, 5)
+	svc := New(newStore(t), Options{})
+	st := draft(t, svc, doc.Header, nil)
+	for _, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace}, nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if rev, err := svc.Revision(context.Background(), "", st.ID); err != nil || rev != st.Revision {
+		t.Fatalf("revision %d, was %d (%v)", rev, st.Revision, err)
 	}
 }

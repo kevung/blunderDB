@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"os"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
@@ -177,6 +178,19 @@ func (d *Database) TranscriptionEvents(trace string) ([]assist.Event, error) {
 		return nil, err
 	}
 	return t.Events()
+}
+
+// AssistTranscription is transcription.Service.Assist on the open library: the
+// Propositions the trace of a draft's video gives from a slot on. The library is
+// held only while the draft is read, not while the video is decoded. A function, not
+// a method: the webview binds every method of Database, and cannot iterate.
+func AssistTranscription(ctx context.Context, d *Database, id int64, r transcription.AssistRequest) (iter.Seq2[transcription.AssistBatch, error], error) {
+	var out iter.Seq2[transcription.AssistBatch, error]
+	err := d.withTranscripts(func(svc *transcription.Service) error {
+		out = svc.Assist(ctx, "", id, r, assist.OnCores(gammonnet.ProcessCores()))
+		return nil
+	})
+	return out, err
 }
 
 // rankTranscribedPlays is the desktop's Ranker: the library's own match

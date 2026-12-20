@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
@@ -51,6 +52,12 @@ type transcriptionApplyReq struct {
 	ID        int64              `json:"id"`
 	SessionID string             `json:"sessionId"`
 	Gesture   transcript.Gesture `json:"gesture"`
+}
+
+// transcriptionAssistReq asks for the Propositions of a draft's video.
+type transcriptionAssistReq struct {
+	ID int64 `json:"id"`
+	transcription.AssistRequest
 }
 
 // transcriptionMaterializeReq is a whole document of Actions, dice included.
@@ -146,6 +153,9 @@ func (s *Server) transcriptionRoutes() []route {
 				return nil, err
 			}
 			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, clampCandidatePly(req.Ply), s.candidateRanker(scope))
+		})},
+		{http.MethodPost, "/v1/transcriptions.assist", rpcStream(func(ctx context.Context, scope string, req transcriptionAssistReq) iterAssist {
+			return s.transcripts().Assist(ctx, scope, req.ID, req.AssistRequest, s.assistCores(scope))
 		})},
 		{http.MethodPost, "/v1/transcriptions.close", rpcVoid(func(_ context.Context, scope string, req transcriptionSessionReq) error {
 			if err := s.sessionOf(req.SessionID); err != nil {
@@ -270,5 +280,14 @@ func (s *Server) candidateRanker(scope string) transcription.Ranker {
 			return nil, errPoolClosed
 		}
 		return moves, err
+	}
+}
+
+// assistCores lends the analysis workers to the decoding of a video, tenants
+// taking turns. Like the candidates of a roll, it is no analysis the tenant keeps:
+// its analysis time is not charged.
+func (s *Server) assistCores(scope string) assist.EachFunc {
+	return func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
+		return s.analysis.each(ctx, scope, n, func(time.Duration) bool { return true }, func(i int, _ searcherFor) { unit(i, nil) })
 	}
 }

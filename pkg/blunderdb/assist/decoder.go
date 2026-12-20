@@ -45,10 +45,6 @@ var counted = params{
 	falseEvent: 179. / 789, missed: 84. / 636, missedOpening: 6. / 18, newGame: 15. / 789,
 }
 
-// eachFunc runs unit for every i below n, side by side where it can, and returns
-// once all are done. searcher may be nil.
-type eachFunc func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error
-
 // kind is what a step of a path is.
 type kind uint8
 
@@ -74,6 +70,8 @@ type step struct {
 type node struct {
 	before *node
 	step   step
+	// stay is what the pictures held before the step.
+	stay stay
 }
 
 // hypothesis is a board the beam holds, side to play.
@@ -97,7 +95,9 @@ type decoder struct {
 	shown, gap, stale []bool
 	cache             *playCache
 	prior             bool
-	each              eachFunc
+	each              EachFunc
+	// slack is how far under the threshold a play is still tried.
+	slack float64
 }
 
 // look is a hypothesis about what happened before an event: the board it starts
@@ -167,7 +167,7 @@ func (q *taskQueue) Pop() any {
 
 // take removes the first tasks that may still reach the threshold, at most n.
 func (q *taskQueue) take(n int, threshold float64) (out []task) {
-	for len(*q) > 0 && len(out) < n && (*q)[0].bound >= threshold-slack {
+	for len(*q) > 0 && len(out) < n && (*q)[0].bound >= threshold {
 		out = append(out, heap.Pop(q).(task))
 	}
 	return out
@@ -186,7 +186,7 @@ func startAt(i int, b board, s side) *hypothesis {
 // run decodes the events from i0 on. noNewGame forbids a new game before i0. Once
 // every hypothesis shares a step, no later event can change it: settled receives
 // it, in order, and stops the decoding by returning false.
-func (d *decoder) run(ctx context.Context, i0 int, beam []*hypothesis, noNewGame bool, settled func([]step) bool) error {
+func (d *decoder) run(ctx context.Context, i0 int, beam []*hypothesis, noNewGame bool, settled func([]*node) bool) error {
 	var last *node
 	for i := i0; i < len(d.dice); i++ {
 		next, err := d.advance(ctx, i, beam, noNewGame && i == i0)
@@ -194,7 +194,7 @@ func (d *decoder) run(ctx context.Context, i0 int, beam []*hypothesis, noNewGame
 			return err
 		}
 		beam = next
-		var steps []step
+		var steps []*node
 		if steps, last = agreed(beam, last); len(steps) > 0 && !settled(steps) {
 			return nil
 		}
@@ -214,16 +214,16 @@ func bestOf(beam []*hypothesis) *hypothesis {
 	return best
 }
 
-func stepsAfter(n, last *node) (out []step) {
+func stepsAfter(n, last *node) (out []*node) {
 	for ; n != last; n = n.before {
-		out = append(out, n.step)
+		out = append(out, n)
 	}
 	slices.Reverse(out)
 	return out
 }
 
 // agreed is the steps after last every hypothesis shares, and the last of them.
-func agreed(beam []*hypothesis, last *node) ([]step, *node) {
+func agreed(beam []*hypothesis, last *node) ([]*node, *node) {
 	var shared []*node
 	for i, h := range beam {
 		var chain []*node
@@ -246,11 +246,7 @@ func agreed(beam []*hypothesis, last *node) ([]step, *node) {
 	if len(shared) == 0 {
 		return nil, last
 	}
-	steps := make([]step, len(shared))
-	for i, n := range shared {
-		steps[i] = n.step
-	}
-	return steps, shared[len(shared)-1]
+	return shared, shared[len(shared)-1]
 }
 
 // moment is the work on one event.
@@ -294,7 +290,7 @@ func (d *decoder) advance(ctx context.Context, i int, beam []*hypothesis, noNewG
 		best := bestOf(beam)
 		for _, s := range [2]side{player1, player2} {
 			h := &hypothesis{score: best.score + math.Log(d.newGame), board: openingBoard, side: s, stay: best.stay,
-				last: &node{best.last, step{event: i, kind: newGame, board: openingBoard, side: s}}}
+				last: &node{best.last, step{event: i, kind: newGame, board: openingBoard, side: s}, best.stay}}
 			m.looks = append(m.looks, &look{hypothesis: h, held: []board{best.board, openingBoard}})
 		}
 	}
@@ -426,9 +422,9 @@ func (m *moment) offer(f found) {
 func (m *moment) work(ctx context.Context, first int) error {
 	for {
 		m.raise()
-		round := m.rolls.take(taskRound, m.threshold)
+		round := m.rolls.take(taskRound, m.threshold-m.slack)
 		if len(round) == 0 {
-			round = m.missing.take(missedRound, m.threshold)
+			round = m.missing.take(missedRound, m.threshold-m.slack)
 		}
 		n := len(round)
 		if n == 0 {
@@ -519,7 +515,7 @@ func (m *moment) play(t task, searcher *gammonnet.Searcher) (out []found, left f
 	for k := range p.boards {
 		f := found{score: base, board: p.boards[k], side: -l.side, from: l, roll: int8(t.roll), play: order{t.look, 1 + t.roll<<16 + k}}
 		f.holds = holdingOf(&f.board)
-		if bound := m.bound(&f) + most; bound < m.threshold-slack {
+		if bound := m.bound(&f) + most; bound < m.threshold-m.slack {
 			left = max(left, bound)
 			continue
 		}
@@ -528,7 +524,7 @@ func (m *moment) play(t task, searcher *gammonnet.Searcher) (out []found, left f
 				prior = p.priced(searcher, &l.board, l.side, t.roll)
 			}
 			f.score += prior[k]
-			if bound := m.bound(&f); bound < m.threshold-slack {
+			if bound := m.bound(&f); bound < m.threshold-m.slack {
 				left = max(left, bound)
 				continue
 			}
@@ -608,7 +604,7 @@ func (m *moment) missedBefore(at int, searcher *gammonnet.Searcher) (out []*look
 			options[roll][k] = o
 		}
 	}
-	if left < m.threshold-slack {
+	if left < m.threshold-m.slack {
 		return nil, left
 	}
 	rank := func(o option) float64 {
@@ -630,7 +626,7 @@ func (m *moment) missedBefore(at int, searcher *gammonnet.Searcher) (out []*look
 	}
 	slices.SortStableFunc(byBest, func(a, b int) int { return cmp.Compare(best[b], best[a]) })
 	for _, roll := range byBest {
-		if plays[roll] == nil || len(top) == beamMissed && best[roll] < top[beamMissed-1].rank-slack {
+		if plays[roll] == nil || len(top) == beamMissed && best[roll] < top[beamMissed-1].rank-m.slack {
 			break
 		}
 		var prior []float64
@@ -651,7 +647,7 @@ func (m *moment) missedBefore(at int, searcher *gammonnet.Searcher) (out []*look
 	out = make([]*look, len(top))
 	for i, o := range top {
 		h := &hypothesis{score: o.score, board: *o.board, side: -l.side, stay: l.stay,
-			last: &node{l.last, step{event: m.i, kind: missed, board: *o.board, roll: int8(o.roll), side: l.side}}}
+			last: &node{l.last, step{event: m.i, kind: missed, board: *o.board, roll: int8(o.roll), side: l.side}, l.stay}}
 		out[i] = &look{hypothesis: h, held: append(slices.Clone(l.held), *o.board)}
 	}
 	return out, math.Inf(-1)
@@ -673,7 +669,7 @@ func (m *moment) keep() []*hypothesis {
 	for _, f := range all[:min(len(all), beamWidth)] {
 		h := &hypothesis{score: f.score, board: f.board, side: f.side, last: f.from.last, stay: f.from.after.on(&f.holds, m.i+1)}
 		if f.roll >= 0 {
-			h.last = &node{f.from.last, step{event: m.i, kind: rolled, board: f.board, roll: f.roll, side: f.from.side}}
+			h.last = &node{f.from.last, step{event: m.i, kind: rolled, board: f.board, roll: f.roll, side: f.from.side}, f.from.after}
 		}
 		out = append(out, h)
 	}

@@ -95,9 +95,9 @@ func (a *assisted) run(t *testing.T, d *decoder) {
 	for p < len(a.Sequence) {
 		wrong := ""
 		start := time.Now()
-		err := d.run(context.Background(), i0, beam, noNewGame, func(steps []step) bool {
-			for _, s := range steps {
-				if wrong = a.judge(s, p); wrong != "" {
+		err := d.run(context.Background(), i0, beam, noNewGame, func(steps []*node) bool {
+			for _, n := range steps {
+				if wrong = a.judge(n.step, p); wrong != "" {
 					return false
 				}
 				p++
@@ -150,7 +150,14 @@ func (a *assisted) run(t *testing.T, d *decoder) {
 	}
 }
 
+func (a *assisted) matches(python [][3]any) bool {
+	return slices.EqualFunc(a.done, python, func(got intervention, w [3]any) bool {
+		return got == intervention{int(w[0].(float64)), w[1].(string), int(w[2].(float64))}
+	})
+}
+
 func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
+	var all []time.Duration
 	eachMatch(t, func(t *testing.T, dir string) {
 		m := readMatch(t, dir)
 		for _, prior := range []bool{true, false} {
@@ -161,6 +168,7 @@ func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				a := &assisted{match: m}
 				a.run(t, m.decoder(prior, sideBySide))
+				all = append(all, a.waits...)
 				sort.Slice(a.waits, func(i, j int) bool { return a.waits[i] < a.waits[j] })
 				n := len(a.waits)
 				t.Logf("%d interventions; re-timings: median %v, 9th decile %v, longest %v", len(a.done),
@@ -172,17 +180,23 @@ func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
 					t.Skip("Python has no count to compare with")
 				}
 				t.Logf("Python %d, %d with the cube", len(want.Interventions), len(want.Interventions)+want.Cubes)
-				for i := range max(len(a.done), len(want.Interventions)) {
-					if i >= len(a.done) || i >= len(want.Interventions) {
-						t.Errorf("%d interventions, Python %d", len(a.done), len(want.Interventions))
-						return
-					}
-					w := want.Interventions[i]
-					if got := a.done[i]; got != (intervention{int(w[0].(float64)), w[1].(string), int(w[2].(float64))}) {
-						t.Errorf("intervention %d: %v, Python %v", i, got, w)
-					}
+				if a.matches(want.Interventions) {
+					return
+				}
+				// What tells the two apart on purpose: the masked bands and the last bit
+				// of the rolls (seenAsPython, pythonRolls).
+				as := &assisted{match: m.seenAsPython()}
+				d := as.decoder(prior, sideBySide)
+				d.dice = m.pythonRolls
+				as.run(t, d)
+				if !as.matches(want.Interventions) {
+					t.Errorf("%v, Python %v", as.done, want.Interventions)
 				}
 			})
 		}
 	})
+	if len(all) > 0 {
+		slices.Sort(all)
+		t.Logf("%d re-timings: median %v, 9th decile %v", len(all), all[len(all)/2], all[len(all)*9/10])
+	}
 }

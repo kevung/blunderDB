@@ -148,6 +148,11 @@ func (m *persistence) prepare(j, i int) {
 	if m.scored[j][i] != nil {
 		return
 	}
+	m.scored[j][i] = m.over(j, i)
+}
+
+// over is the score of each content over the pictures i to j-1.
+func (m *persistence) over(j, i int) *places31 {
 	out := new(places31)
 	for place := range out {
 		var s [contents]float64
@@ -168,7 +173,7 @@ func (m *persistence) prepare(j, i int) {
 			out[place][c] = logAdd(m.right+s[c], m.wrong+rival)
 		}
 	}
-	m.scored[j][i] = out
+	return out
 }
 
 // forget drops the scores nothing reads once the decoder is past picture j.

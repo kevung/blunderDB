@@ -5,30 +5,15 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
-	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
-// sideBySide is eachFunc on every core.
-func sideBySide(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
-	var next atomic.Int64
-	var wg sync.WaitGroup
-	for range min(n, runtime.GOMAXPROCS(0)) {
-		wg.Go(func() {
-			for i := int(next.Add(1)) - 1; i < n && ctx.Err() == nil; i = int(next.Add(1)) - 1 {
-				unit(i, nil)
-			}
-		})
-	}
-	wg.Wait()
-	return ctx.Err()
-}
+// sideBySide is EachFunc on every core.
+var sideBySide = OnCores(gammonnet.ProcessCores())
 
 type oracle struct {
 	H, C1  int
@@ -122,7 +107,7 @@ func readMatch(t testing.TB, dir string) *match {
 	return m
 }
 
-func (m *match) decoder(prior bool, each eachFunc) *decoder {
+func (m *match) decoder(prior bool, each EachFunc) *decoder {
 	return newDecoder(&m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache(), prior, each)
 }
 
@@ -177,7 +162,12 @@ func TestWholeMatches_DecodedAsPython(t *testing.T) {
 				start := time.Now()
 				var got []step
 				err := d.run(context.Background(), 0, []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}, false,
-					func(s []step) bool { got = append(got, s...); return true })
+					func(nodes []*node) bool {
+						for _, n := range nodes {
+							got = append(got, n.step)
+						}
+						return true
+					})
 				if err != nil {
 					t.Fatal(err)
 				}
