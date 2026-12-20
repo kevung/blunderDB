@@ -591,30 +591,13 @@ func resolveSteps(b domain.Board, mover int, steps []domain.CheckerStep) ([]doma
 // BoardBefore keeps it only where the steps leave it. A board that miscounts is no
 // record of anything.
 func handBoardHolds(a Action, start, reached domain.Board) bool {
-	if a.BoardAfter == nil || !fullBoard(*a.BoardAfter) {
+	if a.BoardAfter == nil || !a.BoardAfter.Whole() {
 		return false
 	}
 	if a.BoardBefore != nil {
 		return *a.BoardBefore == start
 	}
 	return *a.BoardAfter == reached
-}
-
-// fullBoard reports whether each side holds its fifteen checkers, on the board, on
-// the bar or borne off.
-func fullBoard(b domain.Board) bool {
-	for side := 0; side < 2; side++ {
-		n := b.Bearoff[side]
-		for _, p := range b.Points {
-			if p.Color == side {
-				n += p.Checkers
-			}
-		}
-		if n != domain.CheckersPerPlayer {
-			return false
-		}
-	}
-	return true
 }
 
 // applyStep moves one checker as recorded, legal or not, but never makes or loses

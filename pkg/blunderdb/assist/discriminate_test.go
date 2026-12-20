@@ -29,7 +29,7 @@ func (a array) floats(t *testing.T) []float32 {
 	return out
 }
 
-func readJSON(t *testing.T, path string, into any) {
+func readJSON(t testing.TB, path string, into any) {
 	t.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {

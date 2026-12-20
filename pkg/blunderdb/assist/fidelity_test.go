@@ -209,7 +209,7 @@ func singles(v []float64) []float32 {
 var npyHeader = regexp.MustCompile(`'descr': '<([fi])([48])', 'fortran_order': False, 'shape': \(([0-9, ]*)\)`)
 
 // readNPZ reads the numeric arrays of a numpy archive; the others are left out.
-func readNPZ(t *testing.T, path string) map[string][]float64 {
+func readNPZ(t testing.TB, path string) map[string][]float64 {
 	t.Helper()
 	archive, err := zip.OpenReader(path)
 	if err != nil {

@@ -1658,6 +1658,10 @@ class GeneratedAPI(BaseClient):
         "POST /v1/transcriptions.apply — JSON. Requires If-Match: the draft's revision. Accepts an Idempotency-Key."
         return self._call("/v1/transcriptions.apply", payload, if_match=if_match, idempotency_key=idempotency_key)
 
+    def transcriptions_assist(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/transcriptions.assist — NDJSON stream."
+        return self._stream("/v1/transcriptions.assist", payload)
+
     def transcriptions_candidates(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/transcriptions.candidates — JSON."
         return self._call("/v1/transcriptions.candidates", payload)

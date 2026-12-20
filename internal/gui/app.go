@@ -49,6 +49,8 @@ type App struct {
 	// concurrent switch.
 	rolloutClaimHook func()
 
+	// assistRun is the decoding of a transcription's video.
+	assistRun assistRun
 	// gnEvalMu/gnEvalCancel govern the Eval panel's at-rest search
 	// (gammonnet_eval.go); gnLivePool is its shared searcher.
 	gnEvalMu     sync.Mutex

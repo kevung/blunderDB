@@ -56,6 +56,8 @@ export function CancelRollout():Promise<void>;
 
 export function CancelScoreMap():Promise<void>;
 
+export function CancelTranscriptionAssist():Promise<void>;
+
 export function CancelVideoRepair(arg1:string):Promise<void>;
 
 export function CheckForUpdate():Promise<gui.UpdateCheckResult>;
@@ -277,6 +279,8 @@ export function StartRolloutIDs(arg1:Array<number>,arg2:rollout.Settings,arg3:nu
 export function StartScoreMap(arg1:domain.Position,arg2:number,arg3:number,arg4:number,arg5:number):Promise<void>;
 
 export function StartTournamentDisplay(arg1:gui.TournamentDisplayConfig):Promise<gui.TournamentDisplayStatus>;
+
+export function StartTranscriptionAssist(arg1:number,arg2:string,arg3:number):Promise<void>;
 
 export function StartupFilePath():Promise<string>;
 

@@ -126,31 +126,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	}
 
 	tail := out.Actions[g.At:]
-	merged := make([]Action, 0, g.At+len(tail)+len(proposed))
-	merged = append(merged, out.Actions[:g.At]...)
-	// slotOf[i] is where old slot g.At+i goes; the end is tail's length.
-	slotOf := make([]int, len(tail)+1)
-	after := g.At // the slot right after the last fact of the user placed so far
-	i, j := 0, 0
-	for i < len(tail) || j < len(proposed) {
-		for i < len(tail) && tail[i].Assist != nil {
-			slotOf[i] = after
-			i++
-		}
-		if i >= len(tail) && j >= len(proposed) {
-			break
-		}
-		if i < len(tail) && (j >= len(proposed) || userFirst(tail[i], proposed[j])) {
-			slotOf[i] = len(merged)
-			merged = append(merged, tail[i])
-			after = len(merged)
-			i++
-			continue
-		}
-		merged = append(merged, proposed[j])
-		j++
-	}
-	slotOf[len(tail)] = after
+	merged, slotOf := mergeProposed(out.Actions, g.At, proposed)
 
 	remap := func(at int) int {
 		if at < g.At {
@@ -175,6 +151,45 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	return out, nil
 }
 
+// MergeProposed is actions once the Propositions from slot at on are replaced by
+// proposed, as [GestureAssistPropose] does: for a caller that follows what its
+// gestures will leave without paying for each one's Replay.
+func MergeProposed(actions []Action, at int, proposed []Action) []Action {
+	merged, _ := mergeProposed(actions, at, proposed)
+	return merged
+}
+
+// mergeProposed also says where the slots from at on go: slotOf[i] for slot at+i,
+// the end being the last one.
+func mergeProposed(actions []Action, at int, proposed []Action) (merged []Action, slotOf []int) {
+	tail := actions[at:]
+	merged = make([]Action, 0, len(actions)+len(proposed))
+	merged = append(merged, actions[:at]...)
+	slotOf = make([]int, len(tail)+1)
+	after := at // the slot right after the last fact of the user placed so far
+	i, j := 0, 0
+	for i < len(tail) || j < len(proposed) {
+		for i < len(tail) && tail[i].Assist != nil {
+			slotOf[i] = after
+			i++
+		}
+		if i >= len(tail) && j >= len(proposed) {
+			break
+		}
+		if i < len(tail) && (j >= len(proposed) || userFirst(tail[i], proposed[j])) {
+			slotOf[i] = len(merged)
+			merged = append(merged, tail[i])
+			after = len(merged)
+			i++
+			continue
+		}
+		merged = append(merged, proposed[j])
+		j++
+	}
+	slotOf[len(tail)] = after
+	return merged, slotOf
+}
+
 // checkProposition refuses an Action that does not say it is a Proposition.
 func checkProposition(a Action) error {
 	if a.Assist == nil {
@@ -194,7 +209,7 @@ func checkProposition(a Action) error {
 	return nil
 }
 
-// repere is the instant an Action is placed at when merged: the dice's fall for a
+// repereOf is the instant an Action is placed at when merged: the dice's fall for a
 // roll, the action's own instant otherwise. ok is false when it has none.
 func repereOf(a Action) (ms int64, ok bool) {
 	if rolls(a.Kind) && a.RollTickMS != nil {
@@ -205,6 +220,12 @@ func repereOf(a Action) (ms int64, ok bool) {
 	}
 	return 0, false
 }
+
+// Repere is the instant a is placed at in the video; ok is false when it has none.
+func (a Action) Repere() (ms int64, ok bool) { return repereOf(a) }
+
+// HasRoll says whether a starts with a roll.
+func (a Action) HasRoll() bool { return rolls(a.Kind) }
 
 // userFirst says whether the fact of the user u goes before the Proposition p. An
 // Action without a Repère keeps its place behind the one before it; at the same

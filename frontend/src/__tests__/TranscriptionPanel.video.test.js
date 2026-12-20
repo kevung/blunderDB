@@ -208,6 +208,14 @@ describe('the automatic Repères', () => {
         expect(die).toEqual({ Kind: 'enter_die', Die: 4 });
     });
 
+    test('a roll inserted between two Actions carries the instant of the video', async () => {
+        // The assistant goes on from the last roll the video can place: one without an instant would stop it.
+        entry = { at: 1, side: 0, replacing: false, dice: [0, 0] };
+        await openedPanel(1);
+        await press('Digit6');
+        expect(gestures()).toContainEqual({ Kind: 'enter_die', Die: 6, TickMS: 65000, HasTick: true });
+    });
+
     test('without a source nothing is timed and the video keys do nothing', async () => {
         source = '';
         await openedPanel();

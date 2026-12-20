@@ -8971,6 +8971,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/transcription_State"
                 nullable: true
+  /v1/transcriptions.assist:
+    post:
+      operationId: transcriptions.assist
+      tags: [transcriptions]
+      x-kind: stream
+      x-streaming: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/transcriptionAssistReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/x-ndjson:
+              schema:
+                description: One JSON object per line (NDJSON), each shaped as below.
+                $ref: "#/components/schemas/transcription_AssistBatch"
   /v1/transcriptions.candidates:
     post:
       operationId: transcriptions.candidates
@@ -9830,6 +9849,9 @@ components:
           nullable: true
         expanded:
           type: boolean
+    assist_Trace:
+      type: object
+      description: "Opaque: see the Go type assist.Trace (defined outside internal/server, not expanded here). the numbers a client drew from the pictures of a video, never a picture. version is 1; durationMs the length of the video; dice holds radius, ms (int32), peaks (8 of x, y and height a picture) and logp (7 a peak: the faces 1 to 6, then no die), black the instants of black pictures and endMs where the pictures stop early; view holds homeRight and player1Light; rests, one for each roll shown, hold previousEndMs, rollMs, ms, points (24 bands of 3 colours by 16 counts), bar (2 of 5) and seen (24). Arrays are little-endian float32 (ms: int32) in base64, log-probabilities natural."
     batchFileError:
       type: object
       properties:
@@ -12149,6 +12171,20 @@ components:
           type: string
         gesture:
           $ref: "#/components/schemas/transcript_Gesture"
+    transcriptionAssistReq:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        at:
+          type: integer
+          format: int32
+        trace:
+          $ref: "#/components/schemas/assist_Trace"
+        noPrior:
+          type: boolean
+          nullable: true
     transcriptionCreateReq:
       type: object
       properties:
@@ -12218,6 +12254,9 @@ components:
           type: integer
           format: int32
           nullable: true
+    transcription_AssistBatch:
+      type: object
+      description: "Opaque: see the Go type transcription.AssistBatch (defined outside internal/server, not expanded here). a run of Propositions nothing later in the video can change, to record with assist_propose: revision the draft was read at, at, actions, seen (index, steps and notation of the play the pictures alone show where the engine's prior changed it), ms reached of durationMs, done on the last one, until the slot of the user's roll that stopped it."
     transcription_Candidates:
       type: object
       description: "Opaque: see the Go type transcription.Candidates (defined outside internal/server, not expanded here). side and dice of the roll being entered (dice high first) and candidates, every legal play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best first; unranked true lists them in the generator's order. An empty list is a dance."
