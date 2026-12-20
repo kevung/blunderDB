@@ -265,7 +265,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   une image aussi nette dans l'autre sens la contredit (N299, coup 68) ; quand l'adversaire ne peut jouer aucun de ses jets, le coup
   suivant du même joueur tient lieu de réponse (R1, coup 191) ; un « sûr » passe à vérifier dès qu'une image n'a pas de plateau retrouvé ; la calibration note
   l'instant du premier clic et recommence si la vidéo a bougé. Mêmes sept matchs, en échantillon : 1 261 sûres justes et 2 fausses au
-  jet suivant, 1 138 et 3 avec 15 s d'avance, aucune fausse nouvelle.
+  jet suivant, 1 137 et 3 avec 15 s d'avance, aucune fausse nouvelle.
 - Reste, quand l'adversaire peut danser sans y être forcé : compter aussi le coup suivant du joueur gagne 87 sûres justes à
   15 s d'avance, mais en rend deux fausses (N291 coup 70, R1 coup 164). Cause : l'adversaire qui rentre après une frappe peut
   laisser le plateau d'un autre coup du même jet ; la première image le met à vérifier, la deuxième oublie ce doute. Garder ce doute
@@ -277,7 +277,9 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   - calibration interrompue : « La vidéo a bougé » ; le premier clic est ignoré tant que la vidéo cherche son image.
 - Reste, à trancher avant P7 : un « sûr » faux est possible quand une tête imite une réponse sur un coup d'essai et que le vrai coup
   n'est jamais vu nettement avant la réponse adverse. Ne protéger le coup que d'une seule image peu nette le corrige, mais coûte une sûre
-  juste sur 1 261 au jet suivant et 58 sur 1 138 à 15 s d'avance (5 %), pour une fausse de moins : règle écrite, mesurée, retirée.
+  juste sur 1 261 au jet suivant et, ajouté au code livré, 70 sur 1 137 à 15 s d'avance (6 %), pour une fausse de moins : règle
+  écrite, mesurée, retirée. À juger sur un match neuf.
+- Reste : le premier clic de la calibration est ignoré sans signe tant que la vidéo cherche son image.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 
