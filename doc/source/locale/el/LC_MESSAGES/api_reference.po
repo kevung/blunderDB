@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:29+0100\n"
+"POT-Creation-Date: 2026-12-20 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -43,11 +43,11 @@ msgstr ""
 "NDJSON για μια ροή λίστας) και, όπου υπάρχει, μια σημείωση για την "
 "προαιρετική κεφαλίδα ``Idempotency-Key``."
 
-#: ../../source/api_reference.rst:487
+#: ../../source/api_reference.rst:494
 msgid "Idempotence"
 msgstr "Ιδεμποτότητα"
 
-#: ../../source/api_reference.rst:489
+#: ../../source/api_reference.rst:496
 msgid ""
 "La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les "
 "lectures sont sans effet de bord, et les écritures de ``positions.*`` "
@@ -76,11 +76,11 @@ msgstr ""
 "αποτέλεσμά της — βλ. την ένδειξη «(Idempotency-Key)» στον παραπάνω "
 "πίνακα. Καμία άλλη μέθοδος δεν χρειάζεται ούτε δέχεται αυτή την κεφαλίδα."
 
-#: ../../source/api_reference.rst:501
+#: ../../source/api_reference.rst:508
 msgid "Lectures conditionnelles"
 msgstr "Υπό συνθήκη αναγνώσεις"
 
-#: ../../source/api_reference.rst:503
+#: ../../source/api_reference.rst:510
 msgid ""
 "Les méthodes marquées « (ETag) » rendent un en-tête ``ETag``. Le renvoyer"
 " dans ``If-None-Match`` obtient une réponse ``304`` sans corps tant que "
@@ -92,11 +92,11 @@ msgstr ""
 "σώμα εφόσον δεν έχει αλλάξει τίποτα από όσα διαβάζει η μέθοδος — βλέπε "
 ":ref:`headless_direction`."
 
-#: ../../source/api_reference.rst:508
+#: ../../source/api_reference.rst:515
 msgid "Enregistrer et lire une analyse"
 msgstr "Αποθήκευση και ανάγνωση ανάλυσης"
 
-#: ../../source/api_reference.rst:510
+#: ../../source/api_reference.rst:517
 msgid ""
 "``analyses.save`` enregistre l'analyse telle quelle et remplace celle que"
 " la position portait : rien de l'ancienne n'est gardé. ``analyses.merge``"
@@ -128,7 +128,7 @@ msgstr ""
 "αγνοεί το ``withPlayed`` και επιστρέφει την ανάλυση χωρίς τις κινήσεις "
 "των αγώνων."
 
-#: ../../source/api_reference.rst:522
+#: ../../source/api_reference.rst:529
 msgid ""
 "``checkerAnalysis`` est la vue fusionnée des coups candidats : pour "
 "chaque coup, l'évaluation la plus profonde. Quand plusieurs sources ont "
@@ -155,7 +155,7 @@ msgstr ""
 "μικρότερο βάθος). Μια πηγή που εισάγεται ξανά αντικαθιστά τη δική της "
 "εγγραφή."
 
-#: ../../source/api_reference.rst:533
+#: ../../source/api_reference.rst:540
 msgid ""
 "Quand ``allCheckerAnalyses`` est absent et que les coups de "
 "``checkerAnalysis`` portent plusieurs ``analysisEngine``, la position a "
@@ -171,11 +171,11 @@ msgstr ""
 "γνωστό. Καμία πηγή δεν είναι τότε διαθέσιμη, και μια νέα εισαγωγή δεν την"
 " ανακατασκευάζει."
 
-#: ../../source/api_reference.rst:540
+#: ../../source/api_reference.rst:547
 msgid "Lire les coups d'un match"
 msgstr "Ανάγνωση των κινήσεων ενός ματς"
 
-#: ../../source/api_reference.rst:542
+#: ../../source/api_reference.rst:549
 msgid ""
 "Chaque coup que rendent ``matches.moves`` et ``matches.movesByMatch`` est"
 " jugé par l'analyse enregistrée de sa position, sans qu'aucun moteur ne "
@@ -209,7 +209,7 @@ msgstr ""
 "ετικέτα αυτή μπορεί να αντιφάσκει με τα equity που τη συνοδεύουν. Με ίσο "
 "κόστος, είναι η απόφαση που παίχτηκε."
 
-#: ../../source/api_reference.rst:556
+#: ../../source/api_reference.rst:563
 msgid ""
 "Sans analyse du type voulu, les trois champs sont absents. ``error_mp`` "
 "l'est aussi quand le coup joué ne figure pas parmi les candidats, alors "
@@ -221,7 +221,7 @@ msgstr ""
 "των υποψηφίων, ενώ το ``best_move`` επιστρέφεται. Μια θέση στην οποία "
 "φτάνουν πολλά ματς ονομάζει σε καθένα την ίδια καλύτερη κίνηση."
 
-#: ../../source/api_reference.rst:560
+#: ../../source/api_reference.rst:567
 msgid ""
 "Un client affiche « mieux » seulement quand ``error_mp`` est présent et "
 "non nul ; il ne compare pas le coup joué à ``best_move`` ou "
@@ -233,11 +233,11 @@ msgstr ""
 "ή το ``best_cube_action``: δύο σημειογραφίες της ίδιας κίνησης μπορεί να "
 "διαφέρουν, και δύο κινήσεις ίσου equity κοστίζουν και οι δύο 0."
 
-#: ../../source/api_reference.rst:566
+#: ../../source/api_reference.rst:573
 msgid "Repères d'une transcription"
 msgstr "Χρονοσημάνσεις μιας μεταγραφής"
 
-#: ../../source/api_reference.rst:568
+#: ../../source/api_reference.rst:575
 msgid ""
 "Un geste de ``transcriptions.apply`` peut porter l'instant de la vidéo où"
 " il est fait, en millisecondes depuis le début du média : ``TickMS``, lu "
@@ -268,23 +268,57 @@ msgstr ""
 "διαδρομή), μια κενή συμβολοσειρά την αποσυνδέει· το ``set_header`` την "
 "ορίζει επίσης όταν η κεφαλίδα του ονομάζει μία, χωρίς ποτέ να τη σβήνει."
 
-#: ../../source/api_reference.rst:580
+#: ../../source/api_reference.rst:587
 msgid ""
 "Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la "
 "fin du document au-delà de la dernière, sans rien écrire ni s'empiler sur"
 " la pile d'annulation : c'est ainsi que le curseur suit une vidéo en "
-"lecture. Une ``decision_ms`` accompagnée de ``decision_estimated`` est "
-"une estimation : un coup sans repère d'action, mesuré du jet au premier "
-"instant de l'action suivante."
+"lecture. Avec ``Shown``, l'action n'est que montrée (``annotated.shown``)"
+" : un dé, une danse, un geste de videau ou un abandon s'écrivent au bout "
+"du document au lieu de la remplacer. Tout autre geste qui la vise la "
+"choisit, ``cursor_to`` compris. Sans ``Shown``, l'action est choisie, et "
+"la saisie la corrige sur place."
 msgstr ""
 "Η χειρονομία ``seek_cursor`` τοποθετεί τον κέρσορα στην ενέργεια με σειρά"
 " ``At``, στο τέλος του εγγράφου πέρα από την τελευταία, χωρίς να γράφει "
 "τίποτα ούτε να μπαίνει στη στοίβα αναίρεσης: έτσι ο κέρσορας ακολουθεί "
-"ένα βίντεο που παίζει. Ένα ``decision_ms`` που συνοδεύεται από "
-"``decision_estimated`` είναι εκτίμηση: κίνηση χωρίς σημάδι ενέργειας, "
-"μετρημένη από τη ζαριά έως την πρώτη στιγμή της επόμενης ενέργειας."
+"ένα βίντεο που παίζει. Με το ``Shown``, η ενέργεια μόνο δείχνεται "
+"(``annotated.shown``): μια ζαριά, ένας χορός, μια χειρονομία διπλασιασμού"
+" ή μια παραίτηση γράφονται στο τέλος του εγγράφου αντί να την "
+"αντικαταστήσουν. Κάθε άλλη χειρονομία που την στοχεύει την επιλέγει, μαζί"
+" και το ``cursor_to``. Χωρίς ``Shown``, η ενέργεια είναι επιλεγμένη, και "
+"η καταχώριση τη διορθώνει επιτόπου."
 
-#: ../../source/api_reference.rst:586
+#: ../../source/api_reference.rst:595
+msgid ""
+"``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le"
+" coup sont ceux du camp qui a lancé : le jet est noté sans coup, puis "
+"l'abandon. Un geste qui nomme l'autre camp (``Side`` avec ``HasSide``) "
+"garde le coup choisi. ``annotated.resign_side`` dit à tout instant qui "
+"abandonnerait. ``flip_side`` retourne les pas du coup avec le camp, et "
+"laisse l'action chargée : un ``double``, un ``take`` ou un ``pass`` qui "
+"suit se pose après un coup de pions."
+msgstr ""
+"Τα ``resign`` και ``forfeit`` σε ζαριά της οποίας κανένα ``validate`` δεν"
+" έγραψε την κίνηση είναι της πλευράς που έριξε: η ζαριά σημειώνεται χωρίς"
+" κίνηση, έπειτα η παραίτηση. Μια χειρονομία που κατονομάζει την άλλη "
+"πλευρά (``Side`` με ``HasSide``) κρατά την επιλεγμένη κίνηση. Το "
+"``annotated.resign_side`` λέει ανά πάσα στιγμή ποιος θα παραιτηθεί. Το "
+"``flip_side`` αντιστρέφει τα βήματα της κίνησης μαζί με την πλευρά και "
+"αφήνει την ενέργεια φορτωμένη: ένα ``double``, ένα ``take`` ή ένα "
+"``pass`` που ακολουθεί μπαίνει μετά από κίνηση πούλιων."
+
+#: ../../source/api_reference.rst:602
+msgid ""
+"Une ``decision_ms`` accompagnée de ``decision_estimated`` est une "
+"estimation : un coup sans repère d'action, mesuré du jet au premier "
+"instant de l'action suivante."
+msgstr ""
+"Ένα ``decision_ms`` που συνοδεύεται από ``decision_estimated`` είναι "
+"εκτίμηση: κίνηση χωρίς σημάδι ενέργειας, μετρημένη από τη ζαριά έως την "
+"πρώτη στιγμή της επόμενης ενέργειας."
+
+#: ../../source/api_reference.rst:605
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "
@@ -300,3 +334,29 @@ msgstr ""
 "αλλιώς συνάγονται από τις χρονοσημάνσεις. Μια χρονοσήμανση προγενέστερη "
 "της προηγούμενης επισημαίνεται με την ασυνέπεια ``timecode_backwards`` "
 "και αφήνει άγνωστες τις διάρκειες που εξαρτώνται από αυτήν."
+
+#~ msgid ""
+#~ "Le geste ``seek_cursor`` pose le curseur"
+#~ " sur l'action de rang ``At``, la "
+#~ "fin du document au-delà de la "
+#~ "dernière, sans rien écrire ni s'empiler"
+#~ " sur la pile d'annulation : c'est "
+#~ "ainsi que le curseur suit une "
+#~ "vidéo en lecture. Une ``decision_ms`` "
+#~ "accompagnée de ``decision_estimated`` est une"
+#~ " estimation : un coup sans repère "
+#~ "d'action, mesuré du jet au premier "
+#~ "instant de l'action suivante."
+#~ msgstr ""
+#~ "Η χειρονομία ``seek_cursor`` τοποθετεί τον "
+#~ "κέρσορα στην ενέργεια με σειρά ``At``,"
+#~ " στο τέλος του εγγράφου πέρα από "
+#~ "την τελευταία, χωρίς να γράφει τίποτα"
+#~ " ούτε να μπαίνει στη στοίβα "
+#~ "αναίρεσης: έτσι ο κέρσορας ακολουθεί ένα"
+#~ " βίντεο που παίζει. Ένα ``decision_ms`` "
+#~ "που συνοδεύεται από ``decision_estimated`` "
+#~ "είναι εκτίμηση: κίνηση χωρίς σημάδι "
+#~ "ενέργειας, μετρημένη από τη ζαριά έως"
+#~ " την πρώτη στιγμή της επόμενης "
+#~ "ενέργειας."

@@ -66,8 +66,12 @@ peut pas embarquer ; le lecteur intégré de YouTube refuse une page sans réfé
    la vidéo de son jet — à défaut de l'instant de l'Action précédente — au début de la
    suivante, et au-delà du dernier Repère le curseur revient une fois en fin de document. Ce
    suivi n'écrit rien et ne s'empile pas sur l'annulation, ne ramène jamais la vidéo, se tait
-   pendant une saisie ou une pause, et cède à un placement à la main tant que la lecture
+   pendant une saisie, une insertion ou une pause, montre l'Action sans la choisir
+   (ADR-0092 règle 8), et cède à un placement à la main tant que la lecture
    n'a pas quitté l'Action choisie : le geste explicite horodate celle que l'on a désignée.
+   `Fin` rend aussi à la vidéo l'instant atteint avant la relecture, à défaut le dernier
+   Repère, sans jamais la reculer. Un jet commencé alors que la vidéo est derrière ce point
+   n'en reçoit pas l'instant : elle montre un autre coup.
    Un brouillon rouvert reprend sa vidéo en pause à l'instant atteint sur ce poste (une
    commodité du poste, pas une donnée du brouillon), à défaut un peu avant le dernier
    Repère ; ce positionnement n'est pas une entrée dans une Action, et le curseur reste au

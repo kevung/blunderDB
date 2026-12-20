@@ -586,7 +586,19 @@ en-tête en nomme une, sans jamais l'effacer.
 
 Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la fin du
 document au-delà de la dernière, sans rien écrire ni s'empiler sur la pile
-d'annulation : c'est ainsi que le curseur suit une vidéo en lecture.
+d'annulation : c'est ainsi que le curseur suit une vidéo en lecture. Avec
+``Shown``, l'action n'est que montrée (``annotated.shown``) : un dé, une danse,
+un geste de videau ou un abandon s'écrivent au bout du document au lieu de la
+remplacer. Tout autre geste qui la vise la choisit, ``cursor_to`` compris. Sans
+``Shown``, l'action est choisie, et la saisie la corrige sur place.
+
+``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le coup
+sont ceux du camp qui a lancé : le jet est noté sans coup, puis l'abandon. Un
+geste qui nomme l'autre camp (``Side`` avec ``HasSide``) garde le coup choisi.
+``annotated.resign_side`` dit à tout instant qui abandonnerait. ``flip_side``
+retourne les pas du coup avec le camp, et laisse l'action chargée : un ``double``,
+un ``take`` ou un ``pass`` qui suit se pose après un coup de pions.
+
 Une ``decision_ms`` accompagnée de ``decision_estimated`` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.
 

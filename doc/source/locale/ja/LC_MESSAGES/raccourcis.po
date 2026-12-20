@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:51+0100\n"
+"POT-Creation-Date: 2026-12-20 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1778,13 +1778,16 @@ msgstr "r のあと 1、2 または 3"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner la partie pour le camp au trait, ou pour celui qui répond à un"
-" double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre "
-"les deux touches annule sans rien enregistrer. Dans le mode théâtre, les "
-"niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
+"Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple."
+" Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, "
+"qui est effacé, le jet restant noté ; le coup validé, c'est le joueur "
+"suivant. Devant un double, c'est celui qui répond. Esc entre les deux "
+"touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux "
+"s'affichent dans une petite fenêtre par-dessus la vidéo."
 msgstr ""
-"手番の側、またはダブルに答える側がゲームを投了する。シングル、ギャモン、バックギャモン。Enter はシングルとなる。二つのキーの間に Esc "
-"を押すと何も記録せずに取り消す。シアターモードでは、水準が動画の上の小さなウィンドウに表示される。"
+"ゲームを投了する。シングル、ギャモン、バックギャモン。Enter はシングルとなる。ロールした側は、Enter "
+"がその手を確定するまで投了し、その手は消されて出目は記録されたままになる。手が確定した後は次のプレイヤーである。ダブルに対しては、答える側である。二つのキーの間に"
+" Esc を押すと何も記録せずに取り消す。シアターモードでは、水準が動画の上の小さなウィンドウに表示される。"
 
 #: ../../source/raccourcis.rst:1
 msgid "r puis 4"
@@ -1792,10 +1795,9 @@ msgstr "r のあと 4"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner le match pour le camp au trait, ou pour celui qui répond à un "
-"double : l'adversaire gagne la partie en cours et le match, et rien ne "
-"peut suivre."
-msgstr "手番の側、またはダブルに答える側がマッチを放棄する。相手が進行中のゲームとマッチに勝ち、以後は何も続けられない。"
+"Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne"
+" la partie en cours et le match, et rien ne peut suivre."
+msgstr "プロンプトが示す側のマッチを放棄する。相手が進行中のゲームとマッチに勝ち、以後は何も続けられない。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
@@ -1853,8 +1855,11 @@ msgid "FIN"
 msgstr "End"
 
 #: ../../source/raccourcis.rst:1
-msgid "Mener le curseur au bout du document, en Saisie."
-msgstr "入力で、カーソルを文書の末尾へ移動します。"
+msgid ""
+"Mener le curseur au bout du document, en Saisie, et la vidéo où elle "
+"était avant la relecture. Un clic sur l'indicateur « Coup N » fait de "
+"même."
+msgstr "入力で、カーソルを文書の末尾へ、動画を見直しの前の位置へ移動します。「N 手目」インジケーターのクリックも同じです。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic (sur une cellule)"
@@ -1936,17 +1941,17 @@ msgstr "x, Del"
 msgid ""
 "Supprimer la décision en cours d'édition — l'action du curseur, ou la "
 "saisie pas encore écrite — et reculer sur la précédente, prête à être "
-"corrigée ; les suivantes gardent leur camp. En bout de document, recule "
-"sur la dernière action."
-msgstr "編集中の決定（カーソルのアクション、またはまだ書き込まれていない入力）を削除し、訂正できる状態で直前の決定へ戻る。後続の決定は手番を保つ。文書の末尾では、最後のアクションへ戻る。"
+"corrigée ; les suivantes gardent leur camp. En bout de document, efface "
+"le jet tapé et reste là ; sans jet, recule sur la dernière action."
+msgstr "編集中の決定（カーソルのアクション、またはまだ書き込まれていない入力）を削除し、訂正できる状態で直前の決定へ戻る。後続の決定は手番を保つ。文書の末尾では、入力した出目を消去してそこに留まる。出目がなければ、最後のアクションへ戻る。"
 
 #: ../../source/raccourcis.rst:1
 msgid "s"
 msgstr "s"
 
 #: ../../source/raccourcis.rst:1
-msgid "Donner l'action du curseur à l'autre camp."
-msgstr "カーソル位置のアクションを相手の手番にします。"
+msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
+msgstr "カーソル位置のアクションを相手の手番にします。その手も一緒に反転します。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Annuler le dernier geste sur le brouillon."
@@ -2091,6 +2096,14 @@ msgstr ""
 
 #: ../../source/raccourcis.rst:483
 msgid ""
+"Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
+" jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
+"*x*, *s*, *ENTREE*, *j* et *k*, ou un clic sur l'analyse, le choisissent "
+"d'abord et n'agissent qu'ensuite."
+msgstr "動画が表示するだけの手は、塗りつぶしのない輪郭を持つ。入力した出目はそれを置き換えず、文書の末尾に追加される。*Del*、*x*、*s*、*ENTER*、*j*、*k*、または分析のクリックは、まずそれを選択し、その後でのみ実行される。"
+
+#: ../../source/raccourcis.rst:487
+msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
 "cellule qu'elle remplace, une insertion ouvre une cellule entre ses deux "
@@ -2098,7 +2111,7 @@ msgid ""
 "validation."
 msgstr "入力中の内容は、書き込まれる位置に破線でトランスクリプトに描かれる。訂正は置き換えるセルを覆い、挿入は両隣のあいだにセルを開き、手番は列で読み取れる。確定前には何も記録されない。"
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:492
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2106,7 +2119,7 @@ msgid ""
 "déplacement du curseur y met fin."
 msgstr "文書の途中への挿入は挿入を続ける。確定すると続きに空のセルが開き、次のアクションもまた挿入され、後続のアクションを上書きしない。ゲームが終わるか、カーソルを動かすと終わる。"
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:497
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2114,7 +2127,7 @@ msgid ""
 "l'action attendue."
 msgstr "何もすることのない操作は、ステータスバーで一度そう告げます。積みが空なら「取り消すものがありません」、文書の末尾なら「カーソルの下にアクションがありません」。この文はひとりでに消え、期待される行動に場所を返します。"
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:502
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2128,7 +2141,7 @@ msgstr ""
 "カーソルをアクションまで戻し、開き直して打ち直すと、その場で\\ **修正**\\ "
 "されます。確定するとアクションが置き換わり、カーソルは次の判断へ移ります。最後のアクションの後は文書の末尾に移り、トランスクリプションが続きます。ダイスを修正しても記録済みの手が新しいロールの合法手であれば、その手は保持されます。そうでなければ新しいロールの最初の候補が提案され、確定するまで手は「要確認」と表示されます。何かを変更した後にカーソルを前後に動かすと、その修正がついでに記録されます。"
 
-#: ../../source/raccourcis.rst:506
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2145,7 +2158,7 @@ msgstr ""
 "拒否されるものも削除されるものもありません。隣と同じ手番のアクションを挿入すれば二重手番になり、アクションを削除すれば別の二重手番が生じることがあり、手番を変えれば以降の手が不正になることがあります。これらの不整合はトランスクリプトに印が付き、勝手に修正されることはありません。カーソルは書き込む操作のたびにその最初の不整合へ移動します。ただし続けて入力している場合は別で、修正、削除、挿入、再び開いたゲームのあとでは、入力している場所にとどまります。移動やダイスの入力でカーソルが動くことはありません。二重手番で失われた手番はトランスクリプトのセルです。h"
 " と l はそこで止まり、そこで入力した出目は、手番が抜けていた側に挿入されます。取り消し履歴はメモリ上にあり、下書きを閉じると失われます。"
 
-#: ../../source/raccourcis.rst:517
+#: ../../source/raccourcis.rst:521
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2154,7 +2167,7 @@ msgstr ""
 "パネルそのもの — 下書き一覧、作成、入力、棋譜、下書きのバー — は :ref:`panneau_transcription` "
 "で説明されています。"
 
-#: ../../source/raccourcis.rst:524
+#: ../../source/raccourcis.rst:528
 msgid "Planche-contact"
 msgstr "コンタクトシート"
 
@@ -2202,7 +2215,7 @@ msgstr "局面を盤面に開き、シートを閉じます。"
 msgid "Refermer la planche."
 msgstr "シートを閉じます。"
 
-#: ../../source/raccourcis.rst:541
+#: ../../source/raccourcis.rst:545
 msgid "Planche de vérification (import de document)"
 msgstr "確認シート(ドキュメントのインポート)"
 
@@ -2397,7 +2410,7 @@ msgstr "入力中のスコアやページを取りやめ、グリッドを抜け
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "これらのショートカットのヘルプを、ウィザードの上に開きます。"
 
-#: ../../source/raccourcis.rst:577
+#: ../../source/raccourcis.rst:581
 msgid "Panneau d'aide"
 msgstr "ヘルプパネル"
 
@@ -2800,3 +2813,6 @@ msgstr "ヘルプを閉じる。"
 
 #~ msgid "Joueur au trait en bas du board (par défaut)."
 #~ msgstr "手番のプレイヤーをボードの下側に表示（既定）。"
+
+#~ msgid "Mener le curseur au bout du document, en Saisie."
+#~ msgstr "入力で、カーソルを文書の末尾へ移動します。"

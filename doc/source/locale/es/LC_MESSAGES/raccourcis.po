@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:51+0100\n"
+"POT-Creation-Date: 2026-12-20 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1997,14 +1997,18 @@ msgstr "r y luego 1, 2 o 3"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner la partie pour le camp au trait, ou pour celui qui répond à un"
-" double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre "
-"les deux touches annule sans rien enregistrer. Dans le mode théâtre, les "
-"niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
+"Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple."
+" Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, "
+"qui est effacé, le jet restant noté ; le coup validé, c'est le joueur "
+"suivant. Devant un double, c'est celui qui répond. Esc entre les deux "
+"touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux "
+"s'affichent dans une petite fenêtre par-dessus la vidéo."
 msgstr ""
-"Abandonar la partida por el bando en juego, o por el que responde a un "
-"doble: sencilla, gammon o backgammon; INTRO vale sencilla. Esc entre las "
-"dos teclas cancela sin registrar nada. En el modo cine, los niveles se "
+"Abandonar la partida: sencilla, gammon o backgammon; INTRO vale sencilla."
+" Abandona el bando que ha tirado mientras INTRO no haya validado su "
+"jugada, que se borra, y la tirada queda anotada; con la jugada validada, "
+"es el jugador siguiente. Ante un doble, es el que responde. Esc entre las"
+" dos teclas cancela sin registrar nada. En el modo cine, los niveles se "
 "muestran en una pequeña ventana sobre el vídeo."
 
 #: ../../source/raccourcis.rst:1
@@ -2013,13 +2017,11 @@ msgstr "r y luego 4"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner le match pour le camp au trait, ou pour celui qui répond à un "
-"double : l'adversaire gagne la partie en cours et le match, et rien ne "
-"peut suivre."
+"Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne"
+" la partie en cours et le match, et rien ne peut suivre."
 msgstr ""
-"Abandonar el partido por el bando en juego, o por el que responde a un "
-"doble: el adversario gana la partida en curso y el partido, y nada puede "
-"seguir."
+"Abandonar el partido, por el bando que nombra la invitación: el "
+"adversario gana la partida en curso y el partido, y nada puede seguir."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
@@ -2081,8 +2083,14 @@ msgid "FIN"
 msgstr "Fin"
 
 #: ../../source/raccourcis.rst:1
-msgid "Mener le curseur au bout du document, en Saisie."
-msgstr "Llevar el cursor al final del documento, en Entrada."
+msgid ""
+"Mener le curseur au bout du document, en Saisie, et la vidéo où elle "
+"était avant la relecture. Un clic sur l'indicateur « Coup N » fait de "
+"même."
+msgstr ""
+"Llevar el cursor al final del documento, en Entrada, y el vídeo adonde "
+"estaba antes de la revisión. Un clic en el indicador «Jugada N» hace lo "
+"mismo."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic (sur une cellule)"
@@ -2175,21 +2183,22 @@ msgstr "x, Supr"
 msgid ""
 "Supprimer la décision en cours d'édition — l'action du curseur, ou la "
 "saisie pas encore écrite — et reculer sur la précédente, prête à être "
-"corrigée ; les suivantes gardent leur camp. En bout de document, recule "
-"sur la dernière action."
+"corrigée ; les suivantes gardent leur camp. En bout de document, efface "
+"le jet tapé et reste là ; sans jet, recule sur la dernière action."
 msgstr ""
 "Eliminar la decisión en curso de edición — la acción del cursor, o la "
 "entrada aún no escrita — y retroceder a la anterior, lista para "
 "corregirse; las siguientes conservan su bando. Al final del documento, "
-"retrocede a la última acción."
+"borra la tirada tecleada y se queda ahí; sin tirada, retrocede a la "
+"última acción."
 
 #: ../../source/raccourcis.rst:1
 msgid "s"
 msgstr "s"
 
 #: ../../source/raccourcis.rst:1
-msgid "Donner l'action du curseur à l'autre camp."
-msgstr "Dar la acción del cursor al otro bando."
+msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
+msgstr "Dar la acción del cursor al otro bando, con su jugada vuelta."
 
 #: ../../source/raccourcis.rst:1
 msgid "Annuler le dernier geste sur le brouillon."
@@ -2356,6 +2365,18 @@ msgstr ""
 
 #: ../../source/raccourcis.rst:483
 msgid ""
+"Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
+" jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
+"*x*, *s*, *ENTREE*, *j* et *k*, ou un clic sur l'analyse, le choisissent "
+"d'abord et n'agissent qu'ensuite."
+msgstr ""
+"Una jugada que el vídeo solo muestra tiene un contorno sin relleno. La "
+"tirada tecleada no la sustituye: se añade al final del documento. *Supr*,"
+" *x*, *s*, *INTRO*, *j* y *k*, o un clic en el análisis, la eligen "
+"primero y solo actúan después."
+
+#: ../../source/raccourcis.rst:487
+msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
 "cellule qu'elle remplace, une insertion ouvre une cellule entre ses deux "
@@ -2367,7 +2388,7 @@ msgstr ""
 "celda que reemplaza, una inserción abre una celda entre sus dos vecinas, "
 "y el bando se lee en la columna. Nada se registra antes de la validación."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:492
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2379,7 +2400,7 @@ msgstr ""
 "vez en lugar de sobrescribir la de después. El final de la partida o "
 "mover el cursor le pone fin."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:497
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2391,7 +2412,7 @@ msgstr ""
 "cursor» al final del documento. La frase se borra sola y devuelve el "
 "sitio a la acción esperada."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:502
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2411,7 +2432,7 @@ msgstr ""
 "y la jugada se marca «por revisar» hasta la validación. Avanzar o "
 "retroceder el cursor tras cambiar algo registra la corrección de paso."
 
-#: ../../source/raccourcis.rst:506
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2437,7 +2458,7 @@ msgstr ""
 " tirada tecleada allí se inserta para el bando al que le faltaba. La pila"
 " de deshacer vive en memoria: se pierde al cerrar el borrador."
 
-#: ../../source/raccourcis.rst:517
+#: ../../source/raccourcis.rst:521
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2447,7 +2468,7 @@ msgstr ""
 "transcripción y la barra del borrador — se describe en "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:524
+#: ../../source/raccourcis.rst:528
 msgid "Planche-contact"
 msgstr "Hoja de contactos"
 
@@ -2495,7 +2516,7 @@ msgstr "Abrir la posición en el tablero y cerrar la hoja."
 msgid "Refermer la planche."
 msgstr "Cerrar la hoja."
 
-#: ../../source/raccourcis.rst:541
+#: ../../source/raccourcis.rst:545
 msgid "Planche de vérification (import de document)"
 msgstr "Hoja de verificación (importación de documento)"
 
@@ -2713,7 +2734,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Abrir la ayuda sobre estos atajos, por encima del asistente."
 
-#: ../../source/raccourcis.rst:577
+#: ../../source/raccourcis.rst:581
 msgid "Panneau d'aide"
 msgstr "Panel de ayuda"
 
@@ -3250,3 +3271,6 @@ msgstr "Cerrar la ayuda."
 
 #~ msgid "Joueur au trait en bas du board (par défaut)."
 #~ msgstr "Jugador al turno abajo del tablero (por defecto)."
+
+#~ msgid "Mener le curseur au bout du document, en Saisie."
+#~ msgstr "Llevar el cursor al final del documento, en Entrada."

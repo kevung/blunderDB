@@ -35,12 +35,22 @@ pas l'ambiguïté. En Saisie, la ligne présélectionnée n'était plus dessiné
    signalés ; un coup illégal pour ces dés est enregistré et marqué (ADR-0044), jamais
    remplacé par un coup deviné.
 6. **Valider une correction place le curseur sur la décision suivante**, jamais en fin de
-   match (repris d'ADR-0091 décision 5). `Fin` ramène au bout du document.
+   match (repris d'ADR-0091 décision 5). `Fin`, ou un clic sur l'indicateur « Coup N », ramène
+   au bout du document, et la vidéo où en était la saisie.
 
 7. **Le suivi vidéo ne reprend pas le Cursor sur une Action sans fin pendant la
    réflexion.** La dernière Action chronométrée par son seul jet n'a pas de borne : une
    réflexion de match dure de 15 à 60 s, la tenue posée à la main dessus ne se relâche
    donc jusqu'à un jet tapé (ADR-0082 règle 3) ; aucun délai de repli à ce jour.
+
+8. **Un coup seulement montré par la vidéo n'est jamais remplacé.** Le suivi montre une Action,
+   l'utilisateur la choisit (clic, flèches, navigation du doute). Sur une Action montrée, un
+   jet, un geste de videau ou un abandon partent au bout du document ; `Suppr`, `x`, `s`,
+   Entrée, `j`/`k` et le clic sur l'analyse ne font d'abord que la choisir ; la molette et le
+   plateau n'y font rien ; `i` et `a` y insèrent, `v` l'horodate. Contour pour une Action
+   montrée, fond plein pour une choisie, dans le transcript et sur l'indicateur. La règle vit
+   dans le moteur (`Document.Shown`, jamais écrit) ; un client l'obtient par `Shown` sur
+   `seek_cursor`, et garde sans lui le comportement de la règle 2.
 
 ## Conséquences
 
@@ -53,4 +63,7 @@ le dit et `Ctrl+Z` la défait. Il n'y a plus d'état « rouvert » à tenir dans
 `frontend/src/__tests__/TranscriptionPanel.correction.test.js`,
 `frontend/src/__tests__/TranscriptionPanel.arrows.test.js`,
 `frontend/src/__tests__/TranscriptionPanel.directPlay.test.js`,
-`frontend/tests/e2e/transcription-saisie.spec.js`.
+`frontend/tests/e2e/transcription-saisie.spec.js`,
+`frontend/src/__tests__/TranscriptionPanel.shown.test.js`,
+`pkg/blunderdb/transcript/shown_test.go`, `resign_on_roll_test.go`,
+`frontend/tests/e2e/transcription-shown.spec.js`.

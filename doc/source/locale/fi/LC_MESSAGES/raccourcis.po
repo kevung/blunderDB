@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:51+0100\n"
+"POT-Creation-Date: 2026-12-20 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1968,15 +1968,19 @@ msgstr "r ja sitten 1, 2 tai 3"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner la partie pour le camp au trait, ou pour celui qui répond à un"
-" double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre "
-"les deux touches annule sans rien enregistrer. Dans le mode théâtre, les "
-"niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
+"Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple."
+" Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, "
+"qui est effacé, le jet restant noté ; le coup validé, c'est le joueur "
+"suivant. Devant un double, c'est celui qui répond. Esc entre les deux "
+"touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux "
+"s'affichent dans une petite fenêtre par-dessus la vidéo."
 msgstr ""
-"Luovuta peli vuorossa olevan puolesta tai tuplaukseen vastaavan puolesta:"
-" yksinkertainen, gammon tai backgammon; ENTER tarkoittaa yksinkertaista. "
-"Esc näppäinten välissä peruuttaa tallentamatta mitään. Teatteritilassa "
-"tasot näytetään pienessä ikkunassa videon päällä."
+"Luovuta peli: yksinkertainen, gammon tai backgammon; ENTER tarkoittaa "
+"yksinkertaista. Luovuttaa heittänyt puoli, kunnes ENTER on vahvistanut "
+"sen siirron, joka poistetaan, heiton jäädessä merkityksi; kun siirto on "
+"vahvistettu, luovuttaa seuraava pelaaja. Tuplauksen edessä luovuttaa "
+"siihen vastaava. Esc näppäinten välissä peruuttaa tallentamatta mitään. "
+"Teatteritilassa tasot näytetään pienessä ikkunassa videon päällä."
 
 #: ../../source/raccourcis.rst:1
 msgid "r puis 4"
@@ -1984,13 +1988,11 @@ msgstr "r ja sitten 4"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner le match pour le camp au trait, ou pour celui qui répond à un "
-"double : l'adversaire gagne la partie en cours et le match, et rien ne "
-"peut suivre."
+"Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne"
+" la partie en cours et le match, et rien ne peut suivre."
 msgstr ""
-"Luovuta ottelu vuorossa olevan puolesta tai tuplaukseen vastaavan "
-"puolesta: vastustaja voittaa meneillään olevan pelin ja ottelun, eikä "
-"mikään voi enää seurata."
+"Luovuta ottelu kehotteen nimeämän puolen puolesta: vastustaja voittaa "
+"meneillään olevan pelin ja ottelun, eikä mikään voi enää seurata."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
@@ -2052,8 +2054,13 @@ msgid "FIN"
 msgstr "End"
 
 #: ../../source/raccourcis.rst:1
-msgid "Mener le curseur au bout du document, en Saisie."
-msgstr "Vie kohdistin asiakirjan loppuun, Syöttö-tilassa."
+msgid ""
+"Mener le curseur au bout du document, en Saisie, et la vidéo où elle "
+"était avant la relecture. Un clic sur l'indicateur « Coup N » fait de "
+"même."
+msgstr ""
+"Vie kohdistin asiakirjan loppuun, Syöttö-tilassa, ja video sinne, missä "
+"se oli ennen katselua. Napsautus ilmaisimeen ”Siirto N” tekee saman."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic (sur une cellule)"
@@ -2146,21 +2153,23 @@ msgstr "x, Del"
 msgid ""
 "Supprimer la décision en cours d'édition — l'action du curseur, ou la "
 "saisie pas encore écrite — et reculer sur la précédente, prête à être "
-"corrigée ; les suivantes gardent leur camp. En bout de document, recule "
-"sur la dernière action."
+"corrigée ; les suivantes gardent leur camp. En bout de document, efface "
+"le jet tapé et reste là ; sans jet, recule sur la dernière action."
 msgstr ""
 "Poista muokattavana oleva päätös — kohdistimen toiminto tai vielä "
 "kirjoittamaton syöttö — ja palaa edelliseen, valmiina korjattavaksi; "
-"seuraavat säilyttävät puolensa. Asiakirjan lopussa palaa viimeiseen "
-"toimintoon."
+"seuraavat säilyttävät puolensa. Asiakirjan lopussa poistaa kirjoitetun "
+"heiton ja jää sinne; ilman heittoa palaa viimeiseen toimintoon."
 
 #: ../../source/raccourcis.rst:1
 msgid "s"
 msgstr "s"
 
 #: ../../source/raccourcis.rst:1
-msgid "Donner l'action du curseur à l'autre camp."
-msgstr "Anna kohdistimen toiminto toiselle puolelle."
+msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
+msgstr ""
+"Anna kohdistimen toiminto toiselle puolelle, sen siirto käännettynä "
+"mukana."
 
 #: ../../source/raccourcis.rst:1
 msgid "Annuler le dernier geste sur le brouillon."
@@ -2324,6 +2333,18 @@ msgstr ""
 
 #: ../../source/raccourcis.rst:483
 msgid ""
+"Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
+" jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
+"*x*, *s*, *ENTREE*, *j* et *k*, ou un clic sur l'analyse, le choisissent "
+"d'abord et n'agissent qu'ensuite."
+msgstr ""
+"Siirrolla, jonka video vain näyttää, on ääriviiva ilman täyttöä. "
+"Kirjoitettu heitto ei korvaa sitä: se lisätään asiakirjan loppuun. *Del*,"
+" *x*, *s*, *ENTER*, *j* ja *k* tai napsautus analyysiin valitsevat sen "
+"ensin ja toimivat vasta sitten."
+
+#: ../../source/raccourcis.rst:487
+msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
 "cellule qu'elle remplace, une insertion ouvre une cellule entre ses deux "
@@ -2335,7 +2356,7 @@ msgstr ""
 "korvaa, lisäys avaa solun kahden naapurinsa väliin, ja puoli luetaan "
 "sarakkeesta. Mitään ei kirjata ennen vahvistusta."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:492
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2347,7 +2368,7 @@ msgstr ""
 "että se korvaisi jälkimmäisen. Pelin loppu tai kohdistimen siirtäminen "
 "päättää sen."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:497
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2359,7 +2380,7 @@ msgstr ""
 "asiakirjan lopussa. Lause pyyhkiytyy itsestään ja antaa paikan takaisin "
 "odotetulle toiminnolle."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:502
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2380,7 +2401,7 @@ msgstr ""
 "siirtäminen eteen- tai taaksepäin muutoksen jälkeen tallentaa korjauksen "
 "samalla."
 
-#: ../../source/raccourcis.rst:506
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2407,7 +2428,7 @@ msgstr ""
 " lisätään sille puolelle, jolta se puuttui. Kumoamispino elää muistissa: "
 "se menetetään, kun luonnos suljetaan."
 
-#: ../../source/raccourcis.rst:517
+#: ../../source/raccourcis.rst:521
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2416,7 +2437,7 @@ msgstr ""
 "Paneeli itse — luonnosten luettelo, luonti, syöttö, siirtoluettelo ja "
 "luonnospalkki — kuvataan kohdassa :ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:524
+#: ../../source/raccourcis.rst:528
 msgid "Planche-contact"
 msgstr "Vedosarkki"
 
@@ -2464,7 +2485,7 @@ msgstr "Avaa asema laudalle ja sulje sarkki."
 msgid "Refermer la planche."
 msgstr "Sulje sarkki."
 
-#: ../../source/raccourcis.rst:541
+#: ../../source/raccourcis.rst:545
 msgid "Planche de vérification (import de document)"
 msgstr "Tarkistuslevy (asiakirjan tuonti)"
 
@@ -2680,7 +2701,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Avaa näiden pikanäppäinten ohje ohjatun toiminnon päälle."
 
-#: ../../source/raccourcis.rst:577
+#: ../../source/raccourcis.rst:581
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 
@@ -3194,3 +3215,6 @@ msgstr "Sulje ohje."
 
 #~ msgid "Joueur au trait en bas du board (par défaut)."
 #~ msgstr "Vuorossa oleva pelaaja laudan alareunassa (oletus)."
+
+#~ msgid "Mener le curseur au bout du document, en Saisie."
+#~ msgstr "Vie kohdistin asiakirjan loppuun, Syöttö-tilassa."

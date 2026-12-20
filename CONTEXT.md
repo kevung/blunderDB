@@ -651,7 +651,8 @@ element, entry, ply (a search depth)
 The Action a Transcription is currently about: the board shows the position it is
 played from, the panel lists its candidates, and the next recorded Action goes there — in
 place, correcting it, or before or after it on an explicit gesture. The Cursor points at
-an Action of the draft, never at a Position of the library.
+an Action of the draft, never at a Position of the library. An Action the video brought it
+to is *shown*, not *chosen*: a roll typed there goes to the end of the document.
 
 **Replay**:
 Recomputing every derived fact of a Transcription from one Action onwards by playing the

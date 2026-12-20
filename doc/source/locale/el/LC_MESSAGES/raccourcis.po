@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:51+0100\n"
+"POT-Creation-Date: 2026-12-20 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2002,16 +2002,20 @@ msgstr "r και μετά 1, 2 ή 3"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner la partie pour le camp au trait, ou pour celui qui répond à un"
-" double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre "
-"les deux touches annule sans rien enregistrer. Dans le mode théâtre, les "
-"niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
+"Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple."
+" Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, "
+"qui est effacé, le jet restant noté ; le coup validé, c'est le joueur "
+"suivant. Devant un double, c'est celui qui répond. Esc entre les deux "
+"touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux "
+"s'affichent dans une petite fenêtre par-dessus la vidéo."
 msgstr ""
-"Παραίτηση από την παρτίδα για την πλευρά που παίζει ή για αυτή που απαντά"
-" σε διπλασιασμό: απλή, γκάμον ή μπάκγκαμον· το ENTER σημαίνει απλή. Το "
-"Esc ανάμεσα στα δύο πλήκτρα ακυρώνει χωρίς να καταγραφεί τίποτε. Στη "
-"λειτουργία θεάτρου, τα επίπεδα εμφανίζονται σε ένα μικρό παράθυρο πάνω "
-"από το βίντεο."
+"Παραίτηση από την παρτίδα: απλή, γκάμον ή μπάκγκαμον· το ENTER σημαίνει "
+"απλή. Παραιτείται η πλευρά που έριξε, όσο το ENTER δεν έχει επικυρώσει "
+"την κίνησή της, η οποία σβήνεται, ενώ η ζαριά μένει σημειωμένη· μόλις "
+"επικυρωθεί η κίνηση, είναι ο επόμενος παίκτης. Μπροστά σε διπλασιασμό, "
+"είναι αυτός που απαντά. Το Esc ανάμεσα στα δύο πλήκτρα ακυρώνει χωρίς να "
+"καταγραφεί τίποτε. Στη λειτουργία θεάτρου, τα επίπεδα εμφανίζονται σε ένα"
+" μικρό παράθυρο πάνω από το βίντεο."
 
 #: ../../source/raccourcis.rst:1
 msgid "r puis 4"
@@ -2019,13 +2023,12 @@ msgstr "r και μετά 4"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner le match pour le camp au trait, ou pour celui qui répond à un "
-"double : l'adversaire gagne la partie en cours et le match, et rien ne "
-"peut suivre."
+"Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne"
+" la partie en cours et le match, et rien ne peut suivre."
 msgstr ""
-"Εγκατάλειψη του αγώνα για την πλευρά που παίζει ή για αυτή που απαντά σε "
-"διπλασιασμό: ο αντίπαλος κερδίζει την τρέχουσα παρτίδα και τον αγώνα, και"
-" τίποτα δεν μπορεί να ακολουθήσει."
+"Εγκατάλειψη του αγώνα για την πλευρά που κατονομάζει η προτροπή: ο "
+"αντίπαλος κερδίζει την τρέχουσα παρτίδα και τον αγώνα, και τίποτα δεν "
+"μπορεί να ακολουθήσει."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
@@ -2090,8 +2093,14 @@ msgid "FIN"
 msgstr "End"
 
 #: ../../source/raccourcis.rst:1
-msgid "Mener le curseur au bout du document, en Saisie."
-msgstr "Μεταφορά του δείκτη στο τέλος του εγγράφου, στην Καταχώριση."
+msgid ""
+"Mener le curseur au bout du document, en Saisie, et la vidéo où elle "
+"était avant la relecture. Un clic sur l'indicateur « Coup N » fait de "
+"même."
+msgstr ""
+"Μεταφορά του δείκτη στο τέλος του εγγράφου, στην Καταχώριση, και του "
+"βίντεο εκεί που ήταν πριν από την επισκόπηση. Ένα κλικ στον δείκτη "
+"«Κίνηση N» κάνει το ίδιο."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic (sur une cellule)"
@@ -2185,21 +2194,24 @@ msgstr "x, Del"
 msgid ""
 "Supprimer la décision en cours d'édition — l'action du curseur, ou la "
 "saisie pas encore écrite — et reculer sur la précédente, prête à être "
-"corrigée ; les suivantes gardent leur camp. En bout de document, recule "
-"sur la dernière action."
+"corrigée ; les suivantes gardent leur camp. En bout de document, efface "
+"le jet tapé et reste là ; sans jet, recule sur la dernière action."
 msgstr ""
 "Διαγραφή της απόφασης που επεξεργάζεστε — της ενέργειας του δρομέα ή της "
 "πληκτρολόγησης που δεν έχει ακόμη γραφτεί — και επιστροφή στην "
 "προηγούμενη, έτοιμη να διορθωθεί· οι επόμενες κρατούν την πλευρά τους. "
-"Στο τέλος του εγγράφου, επιστρέφει στην τελευταία ενέργεια."
+"Στο τέλος του εγγράφου, σβήνει τη ζαριά που πληκτρολογήθηκε και μένει "
+"εκεί· χωρίς ζαριά, επιστρέφει στην τελευταία ενέργεια."
 
 #: ../../source/raccourcis.rst:1
 msgid "s"
 msgstr "s"
 
 #: ../../source/raccourcis.rst:1
-msgid "Donner l'action du curseur à l'autre camp."
-msgstr "Απόδοση της ενέργειας του δρομέα στην άλλη πλευρά."
+msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
+msgstr ""
+"Απόδοση της ενέργειας του δρομέα στην άλλη πλευρά, με την κίνησή της "
+"αντεστραμμένη."
 
 #: ../../source/raccourcis.rst:1
 msgid "Annuler le dernier geste sur le brouillon."
@@ -2371,6 +2383,18 @@ msgstr ""
 
 #: ../../source/raccourcis.rst:483
 msgid ""
+"Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
+" jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
+"*x*, *s*, *ENTREE*, *j* et *k*, ou un clic sur l'analyse, le choisissent "
+"d'abord et n'agissent qu'ensuite."
+msgstr ""
+"Μια κίνηση που το βίντεο απλώς δείχνει έχει περίγραμμα χωρίς γέμισμα. Η "
+"ζαριά που πληκτρολογείται δεν την αντικαθιστά: προστίθεται στο τέλος του "
+"εγγράφου. Τα *Delete*, *x*, *s*, *ENTER*, *j* και *k*, ή ένα κλικ στην "
+"ανάλυση, την επιλέγουν πρώτα και ενεργούν μόνο έπειτα."
+
+#: ../../source/raccourcis.rst:487
+msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
 "cellule qu'elle remplace, une insertion ouvre une cellule entre ses deux "
@@ -2383,7 +2407,7 @@ msgstr ""
 "της, και η πλευρά διαβάζεται από τη στήλη. Τίποτα δεν καταγράφεται πριν "
 "από την επικύρωση."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:492
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2395,7 +2419,7 @@ msgstr ""
 "τη σειρά της αντί να αντικαταστήσει την επόμενη. Το τέλος της παρτίδας ή "
 "η μετακίνηση του δρομέα το τερματίζει."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:497
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2407,7 +2431,7 @@ msgstr ""
 " από τον δρομέα» στο τέλος του εγγράφου. Η φράση σβήνεται μόνη της και "
 "δίνει τη θέση της στην αναμενόμενη ενέργεια."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:502
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2428,7 +2452,7 @@ msgstr ""
 "επικύρωση. Η μετακίνηση του δείκτη μπρος ή πίσω μετά από κάποια αλλαγή "
 "καταγράφει τη διόρθωση παρεμπιπτόντως."
 
-#: ../../source/raccourcis.rst:506
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2456,7 +2480,7 @@ msgstr ""
 "οποία έλειπε. Η στοίβα αναιρέσεων ζει στη μνήμη: χάνεται με το κλείσιμο "
 "του πρόχειρου."
 
-#: ../../source/raccourcis.rst:517
+#: ../../source/raccourcis.rst:521
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2466,7 +2490,7 @@ msgstr ""
 "καταγραφή και η γραμμή του προσχεδίου — περιγράφεται στο "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:524
+#: ../../source/raccourcis.rst:528
 msgid "Planche-contact"
 msgstr "Φύλλο επαφής"
 
@@ -2514,7 +2538,7 @@ msgstr "Άνοιγμα της θέσης στο ταμπλό και κλείσι
 msgid "Refermer la planche."
 msgstr "Κλείσιμο του φύλλου."
 
-#: ../../source/raccourcis.rst:541
+#: ../../source/raccourcis.rst:545
 msgid "Planche de vérification (import de document)"
 msgstr "Φύλλο ελέγχου (εισαγωγή εγγράφου)"
 
@@ -2737,7 +2761,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Άνοιγμα της βοήθειας για αυτές τις συντομεύσεις, πάνω από τον οδηγό."
 
-#: ../../source/raccourcis.rst:577
+#: ../../source/raccourcis.rst:581
 msgid "Panneau d'aide"
 msgstr "Πίνακας βοήθειας"
 
@@ -3285,3 +3309,6 @@ msgstr "Κλείσιμο της βοήθειας."
 
 #~ msgid "Joueur au trait en bas du board (par défaut)."
 #~ msgstr "Ο παίκτης που παίζει στο κάτω μέρος του ταμπλό (προεπιλογή)."
+
+#~ msgid "Mener le curseur au bout du document, en Saisie."
+#~ msgstr "Μεταφορά του δείκτη στο τέλος του εγγράφου, στην Καταχώριση."
