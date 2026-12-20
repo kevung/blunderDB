@@ -4,7 +4,7 @@
  * des deux dés, autre ordre, double) doivent aboutir au même coup.
  */
 import { describe, test, expect } from 'vitest';
-import { alivePlays, completedPlay, newPlay, playHop, stillReaches } from '../services/quizPlay.js';
+import { OFF, alivePlays, completedPlay, newPlay, playHop, stillReaches } from '../services/quizPlay.js';
 import { diceClick, diceLeft, orderedDice, playClickedChecker, playIsDone } from '../services/boardMove.js';
 import { ROLLS, oracleKey, oraclePlays, randomPosition, seeded } from './helpers/legalMoves.js';
 
@@ -34,6 +34,44 @@ const click = (state, points, drawn) => points.reduce((s, p) => playClickedCheck
 
 /** @param {any} state */
 const pairs = (state) => state.steps.map((/** @type {any} */ s) => [s.from, s.to, s.die]);
+
+describe('4-3 en sortie : le dé exact avant un plus grand', () => {
+    const pos = position({ 3: [2, 0], 2: [1, 0] }, [4, 3]);
+
+    test('un clic sur la case 3 joue le 3, le 4 reste', () => {
+        for (const drawn of [
+            [4, 3],
+            [3, 4]
+        ]) {
+            const s = click(arm(pos), [3], drawn);
+            expect(pairs(s)).toEqual([[3, OFF, 3]]);
+            expect(diceLeft(s, drawn)).toEqual([4]);
+        }
+    });
+
+    test('un pion reste plus loin : la case 3 sort du 3 et la case 4 du 4, dans les deux ordres', () => {
+        const high = position({ 4: [1, 0], 3: [2, 0] }, [4, 3]);
+        expect(pairs(click(arm(high), [3, 4], [4, 3]))).toEqual([
+            [3, OFF, 3],
+            [4, OFF, 4]
+        ]);
+        expect(pairs(click(arm(high), [4, 3], [4, 3]))).toEqual([
+            [4, OFF, 4],
+            [3, OFF, 3]
+        ]);
+    });
+
+    test('un dé plus petit garde son tour : le dé de gauche avance le pion', () => {
+        expect(pairs(click(arm(position({ 3: [2, 0] }, [2, 3])), [3], [2, 3]))).toEqual([[3, 1, 2]]);
+    });
+
+    test('le 3 déjà joué : la case 3 sort du 4', () => {
+        expect(pairs(click(arm(pos), [3, 3], [4, 3]))).toEqual([
+            [3, OFF, 3],
+            [3, OFF, 4]
+        ]);
+    });
+});
 
 describe('deux dés avec le même pion', () => {
     const pos = position({ 8: [1, 0], 6: [2, 0] }, [4, 2]);

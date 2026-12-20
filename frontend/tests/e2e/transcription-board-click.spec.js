@@ -1,6 +1,6 @@
 /**
  * Un coup de la transcription joué au clic sur le plateau principal (ADR-0086) : le même pion des
- * deux dés, quel que soit le chemin que le moteur a retenu.
+ * deux dés, quel que soit le chemin que le moteur a retenu, et le dé exact d'abord en sortie.
  */
 
 import { test, expect } from '@playwright/test';
@@ -57,5 +57,15 @@ test('4-2 : deux clics sur le même pion jouent 8/4 4/2, que le moteur écrit 8/
     expect(await recordedSteps(page)).toEqual([
         [8, 4],
         [4, 2]
+    ]);
+});
+
+test('4-3 en sortie : un clic sur la case 3 la sort du 3, et le 4 reste pour la case 4', async ({ page }) => {
+    await openOnRoll(page, { board: { 4: [1, 0], 3: [2, 0], 19: [3, 1] }, plays: ['4/off 3/off', '4/1 3/off'] }, [4, 3]);
+    await clickPoint(page, 3);
+    await clickPoint(page, 4);
+    expect(await recordedSteps(page)).toEqual([
+        [3, -1],
+        [4, -1]
     ]);
 });

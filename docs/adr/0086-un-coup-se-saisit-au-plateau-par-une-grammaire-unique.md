@@ -31,7 +31,9 @@ et un coup achevé part seul en Transcription quand rien ne l'annonce.
    juge de la légalité (`playHop`, alimenté par `App.LegalMoves`).
 2. **Clic sur un pion du camp au trait : il bouge aussitôt** du premier dé non joué dans
    l'ordre affiché (gauche, puis droite). Si ce dé ne le déplace pas légalement, le suivant
-   est essayé ; si aucun, rien ne se passe, sans message. Pas de sélection, pas de cible
+   est essayé ; si aucun, rien ne se passe, sans message. Une exception à l'ordre affiché : le
+   dé qui sort le pion exactement passe avant un dé plus grand, qu'un pion plus loin peut
+   attendre ; un dé plus petit garde son tour. Pas de sélection, pas de cible
    allumée, pas de flèche, pas de clic sur l'arrivée. Pion sur la barre : il entre. Sortie :
    un pion sort quand le dé l'amène au-delà du plateau et que la règle le permet (`playHop`
    tranche le dé plus fort et le « jouer le plus possible »). Un pion adverse, un point vide,

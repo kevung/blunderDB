@@ -664,7 +664,8 @@ triangle : sans dés saisis, le damier ne joue rien. Les deux dés saisis, le
 plateau est contraint aux coups légaux de ce jet — en bout de document comme sur
 une action relue, dont le curseur a chargé les dés. Un clic sur un pion le joue
 du dé de gauche, ou du suivant quand le premier ne le peut pas ; un glissé le
-pose sur sa destination. Les dés joués se grisent, un clic sur les dés non joués
+pose sur sa destination. En sortie, le dé exact du pion passe avant un dé plus
+grand. Les dés joués se grisent, un clic sur les dés non joués
 les intervertit, et Retour arrière — ou le clic droit sur le damier, qui reprend
 tout le coup — défait le coup. Chaque pas joué ne garde dans la liste que les
 candidats qui le contiennent, le premier d'entre eux présélectionné : c'est le

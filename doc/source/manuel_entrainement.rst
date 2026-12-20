@@ -406,7 +406,8 @@ nombres à part : on peut bien estimer une position et mal lire son videau.
 *Décision* se **choisit**. Sur une décision de pions, **jouez le coup sur le
 damier** : un clic sur un pion le joue du premier dé non joué (le dé de gauche,
 puis celui de droite), ou du suivant si le premier ne le déplace pas ; si aucun
-dé ne le peut, rien ne bouge. Vous pouvez aussi glisser le pion. Un clic sur les
+dé ne le peut, rien ne bouge. En sortie, le dé exact du pion passe avant un dé
+plus grand. Vous pouvez aussi glisser le pion. Un clic sur les
 dés intervertit les dés restant à jouer, et fait juger le coup une fois complet.
 Le clic droit sur le damier reprend les pas joués. Dans le panneau, « Annuler le
 pas » revient d'un dé et « Recommencer » remet la position telle que la question
@@ -610,7 +611,8 @@ pipcount (``P``, sauf s'il est masqué pour le Duel) et l'aide.
 * Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, ou
   avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la barre
   entre, un double se joue en quatre clics. Un pion peut aussi se glisser
-  vers sa destination. Seuls passent les pas d'un coup légal.
+  vers sa destination. En sortie, le dé exact du pion passe avant un dé plus
+  grand. Seuls passent les pas d'un coup légal.
 * Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas
   et se voile à moitié au premier. Le coup complet grise tous les dés, y
   compris ceux que la règle ne permet pas de jouer.

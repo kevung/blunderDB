@@ -102,6 +102,20 @@ export function diceShade(play, drawn) {
 }
 
 /**
+ * The dice a click on `point` tries, in order: as drawn, except that the die bearing the checker
+ * off exactly comes before a larger one, which another checker may need. Nothing is lost: once
+ * the larger die bears this checker off, no checker sits farther, and it bears off any other.
+ * @param {any} play
+ * @param {number} point
+ * @param {number[]} left the dice still to play, as drawn
+ */
+function diceToTry(play, point, left) {
+    const exact = stepDistance({ from: point, to: OFF }, play.mover);
+    const dice = [...new Set(left)];
+    return dice.includes(exact) && dice[0] > exact ? [exact, ...dice.filter((d) => d !== exact)] : dice;
+}
+
+/**
  * One click on a checker: it moves by the first die still to play, or by the next one when that
  * die cannot move it; nothing when no die can. `playHop` keeps every step inside a legal play —
  * the larger-die and play-as-much-as-possible rules included. A free play moves by the first die
@@ -112,7 +126,7 @@ export function diceShade(play, drawn) {
  */
 export function playClickedChecker(play, point, drawn) {
     if (!play || point === OFF) return play;
-    const dice = [...new Set(diceLeft(play, drawn))];
+    const dice = diceToTry(play, point, diceLeft(play, drawn));
     if (play.free) return freeAdvance(play, point, dice[0]);
     for (const die of dice) {
         const next = playHop(play, point, landing(point, die, play.mover), die);
