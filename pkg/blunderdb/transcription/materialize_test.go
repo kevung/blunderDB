@@ -183,3 +183,41 @@ func TestMaterializeCarriesDecisionTimes(t *testing.T) {
 		t.Fatal("a move without a duration reads unknown, never zero")
 	}
 }
+
+// TestAResignationOnARollSurvivesTheMatch: the roll is a Move without a play, the game is
+// won by the other side, and the Match reopened gives the two Actions back.
+func TestAResignationOnARollSurvivesTheMatch(t *testing.T) {
+	ctx := context.Background()
+	svc := New(newStore(t), Options{})
+	st, _ := typedGame(t, svc, "1", transcript.Header{MatchLength: 0, Player1: "Alice", Player2: "Bob"}, 6)
+	for _, g := range []transcript.Gesture{
+		{Kind: transcript.GestureEnterDie, Die: 6}, {Kind: transcript.GestureEnterDie, Die: 1},
+		{Kind: transcript.GestureSelectCandidate}, {Kind: transcript.GestureResign, Level: 2},
+	} {
+		var err error
+		if st, err = svc.Apply(ctx, "1", st.ID, Expect{Session: st.SessionID, Revision: st.Revision}, g); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := st.Annotated.Document.Actions
+	fin, err := svc.Finish(ctx, "1", st.ID, Expect{Session: st.SessionID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fin.Inconsistent || int(fin.Moves) != len(want)-1 {
+		t.Errorf("the match: %+v for %d actions", fin, len(want))
+	}
+	back, _, err := svc.EditMatch(ctx, "1", fin.MatchID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := back.Annotated.Document.Actions
+	if len(got) != len(want) {
+		t.Fatalf("%d actions, want %d", len(got), len(want))
+	}
+	for i := len(want) - 2; i < len(want); i++ {
+		if got[i].Kind != want[i].Kind || got[i].Side != want[i].Side || got[i].Dice != want[i].Dice || got[i].Level != want[i].Level {
+			t.Errorf("action %d: %+v, want %+v", i, got[i], want[i])
+		}
+	}
+}

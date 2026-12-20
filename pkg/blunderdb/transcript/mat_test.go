@@ -260,8 +260,8 @@ func TestFromMATUnrecordedIsNotADance(t *testing.T) {
 }
 
 // TestFromMATUnrecordedFixture holds the real file: the three "???" of test.mat are
-// read as unrecorded plays, each one reported, and no dance of the file is called
-// impossible.
+// read as unrecorded plays, none reported — each is the roll its own side resigned on —,
+// and no dance of the file is called impossible.
 func TestFromMATUnrecordedFixture(t *testing.T) {
 	doc, _ := loadFixture(t, "../../../testdata/test.mat")
 	ann := Replay(doc, 0)
@@ -286,8 +286,8 @@ func TestFromMATUnrecordedFixture(t *testing.T) {
 			}
 		}
 	}
-	if unrecorded != unrecordedFixtureCount || reported != unrecordedFixtureCount {
-		t.Errorf("%d unrecorded plays, %d reported: the fixture has %d",
+	if unrecorded != unrecordedFixtureCount || reported != 0 {
+		t.Errorf("%d unrecorded plays, %d reported: the fixture has %d, all resigned on",
 			unrecorded, reported, unrecordedFixtureCount)
 	}
 }

@@ -35,7 +35,9 @@ const (
 	// GestureDance records a roll that allowed no play.
 	GestureDance GestureKind = "dance"
 	// GestureDouble, GestureTake, GesturePass and GestureResign record the cube and
-	// the end of a game. Each validates a play left pending before it.
+	// the end of a game. The cube validates a play left pending before it; a
+	// resignation takes it back: whoever rolled and did not validate is the one who
+	// resigns, the roll kept without a play ([resignsOnRoll]).
 	GestureDouble GestureKind = "double"
 	GestureTake   GestureKind = "take"
 	GesturePass   GestureKind = "pass"
@@ -169,12 +171,12 @@ type Gesture struct {
 	VideoSource string
 	// PostCrawford is what GestureSetPostCrawford declares.
 	PostCrawford bool
-	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
-	// the Action At names rather than at that Action (ADR-0054).
 	// Shown, for GestureSeekCursor, says the Cursor only shows the Action, nobody
 	// having chosen it: the next roll or cube action is written at the end of the
 	// document ([Document.Shown]).
 	Shown bool
+	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
+	// the Action At names rather than at that Action (ADR-0054).
 	Hole bool
 	// Assist, for GestureSelectCandidate, says the assistant picks the play, in
 	// this state: the Entry keeps it, and any gesture that ends the turn writes a
@@ -225,17 +227,17 @@ func badGesture(format string, args ...any) error {
 // modified, and the same pair always gives the same result. Undo and redo are not
 // here — a stack is state, and it lives in [Editor].
 func Apply(doc Document, g Gesture) (Document, error) {
-	out, err := apply(doc, g)
-	if err == nil && movesOnly(g.Kind) && !out.HasTouched {
 	was := doc
 	if doc.Shown && leavesShown(g.Kind) {
 		doc = atEnd(doc)
 	}
-		// A gesture that wrote nothing leaves the Cursor where it put it:
+	out, err := apply(doc, g)
 	if err != nil {
 		return was, err
 	}
 	out.Shown = was.Shown && keepsShown(g.Kind) && out.Cursor < len(out.Actions)
+	if err == nil && movesOnly(g.Kind) && !out.HasTouched {
+		// A gesture that wrote nothing leaves the Cursor where it put it:
 		// jumping to the first Inconsistency would make every one a wall
 		// (ADR-0054).
 		out.HoldCursor = true
@@ -255,8 +257,6 @@ func movesOnly(k GestureKind) bool {
 	return false
 }
 
-// writesAction reports whether a gesture starts or records an Action at the slot
-// where the Cursor or the Entry stands.
 // leavesShown reports whether a gesture writes a new Action: on an Action the Cursor
 // only shows, it is written at the end of the document, never over that Action.
 func leavesShown(k GestureKind) bool {
@@ -286,6 +286,8 @@ func atEnd(doc Document) Document {
 	return doc
 }
 
+// writesAction reports whether a gesture starts or records an Action at the slot
+// where the Cursor or the Entry stands.
 func writesAction(k GestureKind) bool {
 	switch k {
 	case GestureEnterDie, GestureEnterPlay, GestureSelectCandidate, GestureDance,
@@ -524,6 +526,12 @@ func flipSide(doc, out Document) (Document, error) {
 		a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
 	}
 	a.Side = opponent(a.Side)
+	// The points of a step are absolute: the same play by the other camp is its mirror.
+	// The board given by hand was the first camp's, the steps alone say the new one.
+	for i := range a.Steps {
+		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
+	}
+	a.BoardAfter, a.BoardBefore = nil, nil
 	// Correcting a Proposition is taking it as one's own.
 	a.Assist, a.Accepted = nil, ""
 	out.Touched, out.HasTouched = out.Cursor, true
@@ -567,12 +575,6 @@ func setScore(doc, out Document, g Gesture) (Document, error) {
 		out.Actions[at].Score = &sc
 	}
 	out.HoldCursor = true
-	// The points of a step are absolute: the same play by the other camp is its mirror.
-	// The board given by hand was the first camp's, the steps alone say the new one.
-	for i := range a.Steps {
-		a.Steps[i].From, a.Steps[i].To = mirrorIndex(a.Steps[i].From), mirrorIndex(a.Steps[i].To)
-	}
-	a.BoardAfter, a.BoardBefore = nil, nil
 	return out, nil
 }
 
@@ -760,7 +762,14 @@ func deleteDecision(doc, out Document) (Document, error) {
 	// the end) is abandoned; nothing written is touched.
 	if e := out.Entry; e != nil && e.Mode == EntryNew {
 		out.Cursor = clampSlot(e.At, len(out.Actions))
+		rolled := e.Dice[0] != 0 && out.Cursor == len(out.Actions)
 		out.Entry, out.pendingBoard = nil, nil
+		if rolled {
+			// A roll mistyped at the end is typed again there: stepping back
+			// would put the next roll over the Action before it.
+			out.HoldCursor = true
+			return out, nil
+		}
 		stepBack(&out)
 		return out, nil
 	}
@@ -803,14 +812,7 @@ func stepBack(doc *Document) {
 	loadEntry(doc)
 	doc.HoldCursor = true
 }
-		rolled := e.Dice[0] != 0 && out.Cursor == len(out.Actions)
 
-		if rolled {
-			// A roll mistyped at the end is typed again there: stepping back
-			// would put the next roll over the Action before it.
-			out.HoldCursor = true
-			return out, nil
-		}
 // cursorBack is GestureCursorBack once the correction it walks away from is
 // committed. The hole of a double turn is a stop of its own, between the two
 // Actions it separates (ADR-0054).
@@ -1173,7 +1175,10 @@ func record(doc Document, a Action) Document {
 		doc.HoldCursor = true
 		return doc
 	}
-	doc.Entry, doc.pendingBoard = nil, nil
+	// Loaded as a walk would load it, so that what the keyboard shows there is what a
+	// digit corrects; at the end there is nothing to load.
+	doc.pendingBoard = nil
+	loadEntry(&doc)
 	return doc
 }
 
@@ -1210,7 +1215,8 @@ func resignSide(doc Document, next int) int {
 
 // cubeGesture records a double, its answer or a resignation. A cube action first
 // validates a play left selected but not recorded, which is what "double" means when
-// the user has already picked the play they were looking at.
+// the user has already picked the play they were looking at. A resignation on a roll
+// nobody validated ([resignsOnRoll]) writes that roll without a play instead.
 //
 // It writes at the ENTRY'S SLOT, like a roll: on a walked-back cell `t` replaces
 // the pass rather than inserting a take (ADR-0048 decision 1); beside an insertion
@@ -1225,7 +1231,13 @@ func cubeGesture(doc Document, g Gesture) (Document, error) {
 			slotSide = e.Side
 		}
 	}
-	if doc.Entry != nil && doc.Entry.Selected && doc.Entry.Dice[0] != 0 && doc.Entry.Dice[1] != 0 {
+	resigns := g.Kind == GestureResign || g.Kind == GestureForfeit
+	if resigns && resignsOnRoll(doc, g) {
+		e := *doc.Entry
+		doc.pendingBoard = nil
+		doc = record(doc, Action{Side: e.Side, Kind: KindUnrecorded, Dice: e.Dice, RollTickMS: e.RollTickMS})
+		mode, at, slotSide = EntryNew, clampSlot(at+1, len(doc.Actions)), e.Side
+	} else if doc.Entry != nil && doc.Entry.Selected && doc.Entry.Dice[0] != 0 && doc.Entry.Dice[1] != 0 {
 		v, err := validate(doc)
 		if err != nil {
 			return doc, err
@@ -1387,15 +1399,6 @@ func (e *Editor) SeekCursor(at int) {
 	}
 	e.Doc.Cursor = at
 	loadEntry(&e.Doc)
-}
-
-// CanUndo reports whether there is a gesture to undo.
-func (e *Editor) CanUndo() bool { return len(e.past) > 0 }
-
-// CanRedo reports whether a gesture has been undone and not redone.
-func (e *Editor) CanRedo() bool { return len(e.future) > 0 }
-
-// Apply records the gesture, pushing the previous document on the undo stack. A
 	if at == len(e.Doc.Actions) {
 		e.Doc.Shown = false
 	}
@@ -1408,6 +1411,15 @@ func (e *Editor) ShowCursor(at int) {
 	if e.SeekCursor(at); e.Doc.Cursor != was {
 		e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions)
 	}
+}
+
+// CanUndo reports whether there is a gesture to undo.
+func (e *Editor) CanUndo() bool { return len(e.past) > 0 }
+
+// CanRedo reports whether a gesture has been undone and not redone.
+func (e *Editor) CanRedo() bool { return len(e.future) > 0 }
+
+// Apply records the gesture, pushing the previous document on the undo stack. A
 // gesture that fails changes nothing, stack included.
 func (e *Editor) Apply(g Gesture) error {
 	next, err := Apply(e.Doc, g)

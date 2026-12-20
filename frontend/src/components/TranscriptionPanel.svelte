@@ -586,7 +586,9 @@
                 gesture.HasTick = true;
                 if (firstDie) rollTick = gesture.TickMS;
             }
-            const untimedValidation = (implicit || (pendingPlay && CUBE_KINDS.has(command.kind))) && !inPlace;
+            // A resignation takes the pending play back instead of validating it.
+            const resigns = command.kind === COMMAND.RESIGN || command.kind === COMMAND.FORFEIT;
+            const untimedValidation = (implicit || (pendingPlay && CUBE_KINDS.has(command.kind) && !resigns)) && !inPlace;
             if (untimedValidation && videoSource) noticeTranscription('transcription.notice.untimedAction');
             if (command.kind === COMMAND.VALIDATE) inPlace = false;
             gestures.push(gesture);
@@ -2153,7 +2155,7 @@
     let promptState = $derived.by(() => {
         if (!draft) return null;
         if (matchOver) return { key: 'transcription.matchOver', params: { player: playerName(matchWinner), a: score[0], b: score[1] } };
-        if (keys.phase === PHASE.RESIGN) return { key: 'transcription.resignPrompt', params: { player: playerName(sideOnRoll) } };
+        if (keys.phase === PHASE.RESIGN) return { key: 'transcription.resignPrompt', params: { player: playerName(resigner) } };
         if (awaitingAnswer) return { key: 'transcription.answerPrompt', params: { player: playerName(sideOnRoll) } };
         if (underReview) return { key: 'transcription.reviewHint', params: {} };
         if (correcting) return { key: 'transcription.correcting', params: {} };
@@ -2308,6 +2310,9 @@
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
     let underReview = $derived(entry?.review === true);
     let correcting = $derived(entry?.replacing === true);
+    // Celui qu'un abandon désignerait, dit par le moteur : il a lancé et n'a pas validé, ou il est au trait.
+    let resigner = $derived(annotated?.resign_side ?? sideOnRoll);
+
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
@@ -2854,7 +2859,7 @@
                             />
                         {/if}
                         <!-- The theatre covers the row above: the same choice, over it. -->
-                        <ResignLevelModal open={resigning && $theatreStore} player={playerName(sideOnRoll)} onLevel={pickResignLevel} onCancel={abortResign} />
+                        <ResignLevelModal open={resigning && $theatreStore} player={playerName(resigner)} onLevel={pickResignLevel} onCancel={abortResign} />
 
                         {#if diceEntryOpen}
                             <!-- Sous les cases du jet, jamais à leur place : le clavier reste deux fois plus rapide. -->

@@ -21,8 +21,9 @@
  * le panneau répond par [applyCandidates]. Un jet sans coup légal crée
  * l'Action `dance`.
  *
- * Videau : `d`, `t`, `p`, `r` coûtent une touche car le moteur valide seul le
- * candidat en attente (`transcript.cubeGesture`, ux.md §4.2). `r` ouvre un
+ * Videau : `d`, `t`, `p` coûtent une touche car le moteur valide seul le
+ * candidat en attente (`transcript.cubeGesture`, ux.md §4.2). `r` l'efface au
+ * contraire : sans Entrée, c'est celui qui a lancé qui abandonne. Elle ouvre un
  * état qui attend un niveau et rend l'état d'avant sur `Échap`. La souris
  * passe par [cubeGesture], [beginResign], [resignWithLevel], même règle. Rien
  * n'est refusé : une offre illégale est marquée en Incohérence (ADR-0044,

@@ -21,7 +21,7 @@ func TestShownActionIsNeverOverwritten(t *testing.T) {
 	show := func(t *testing.T) (*Editor, []Action) {
 		e := NewEditor(typedMatch(t, 7))
 		e.ShowCursor(1)
-		if ann := e.Replay(e.From()); !ann.Shown || ann.Cursor != 1 {
+		if ann := e.Replay(e.From()); !ann.Shown || ann.Cursor != 1 || ann.ResignSide != ann.Next.Side {
 			t.Fatalf("shown %v, cursor %d", ann.Shown, ann.Cursor)
 		}
 		return e, e.Doc.clone().Actions
@@ -72,7 +72,7 @@ func TestShownActionIsNeverOverwritten(t *testing.T) {
 
 // TestRandomSessionsWithAFollowedVideo mixes the gestures of a session with a Cursor the
 // video moves: an Action only shown survives every roll, cube action and resignation,
-// and undo gives back each step.
+// the side named beforehand is the one that resigns, and undo gives back each step.
 func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 	for seed := int64(1); seed <= 60; seed++ {
 		rng := rand.New(rand.NewSource(seed))
@@ -103,11 +103,15 @@ func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 			}
 			trace = append(trace, fmt.Sprintf("%s %d", g.Kind, g.Die))
 			before := e.Doc.clone()
+			named := e.Replay(e.From()).ResignSide
 			if err := e.Apply(g); err != nil {
 				continue
 			}
 			if before.Shown && leavesShown(g.Kind) && !reflect.DeepEqual(e.Doc.clone().Actions[:n], before.Actions) {
 				t.Fatalf("seed %d: %s over a shown action changed the document\n%v", seed, g.Kind, trace)
+			}
+			if at := resignedAt(before, e.Doc); g.Kind == GestureResign && at >= 0 && e.Doc.Actions[at].Side != named {
+				t.Fatalf("seed %d: player %d was named\n%v", seed, named+1, trace)
 			}
 			after := e.Doc
 			e.Undo()
@@ -120,4 +124,15 @@ func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 			}
 		}
 	}
+}
+
+// resignedAt is the Action a resignation applied to before wrote, -1 when the same one
+// was already there.
+func resignedAt(before, after Document) int {
+	for i, a := range after.Actions {
+		if a.Kind == KindResign && (i >= len(before.Actions) || !sameAction(a, before.Actions[i])) {
+			return i
+		}
+	}
+	return -1
 }
