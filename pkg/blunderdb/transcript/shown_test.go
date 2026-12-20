@@ -1,0 +1,123 @@
+package transcript
+
+import (
+	"fmt"
+	"math/rand"
+	"reflect"
+	"testing"
+)
+
+// play sends the gestures through the session, each followed by the Replay's jump.
+func play(t *testing.T, e *Editor, gs ...Gesture) {
+	t.Helper()
+	for _, g := range gs {
+		session(t, e, g)
+	}
+}
+
+// TestShownActionIsNeverOverwritten holds what the Cursor of a followed video may do: a
+// roll or a cube action goes to the end of the document, a choice makes it correct.
+func TestShownActionIsNeverOverwritten(t *testing.T) {
+	show := func(t *testing.T) (*Editor, []Action) {
+		e := NewEditor(typedMatch(t, 7))
+		e.ShowCursor(1)
+		if ann := e.Replay(e.From()); !ann.Shown || ann.Cursor != 1 {
+			t.Fatalf("shown %v, cursor %d", ann.Shown, ann.Cursor)
+		}
+		return e, e.Doc.clone().Actions
+	}
+	for name, gs := range map[string][]Gesture{
+		"a roll":        {die(5), die(1), candidate(0), confirm()},
+		"a double":      {{Kind: GestureDouble}},
+		"a resignation": {{Kind: GestureResign, Level: 1}},
+		"a forfeit":     {{Kind: GestureForfeit}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e, was := show(t)
+			play(t, e, gs...)
+			if n := len(was); len(e.Doc.Actions) != n+1 || !reflect.DeepEqual(e.Doc.Actions[:n], was) || e.Doc.Shown {
+				t.Fatalf("%d actions, shown %v", len(e.Doc.Actions), e.Doc.Shown)
+			}
+			for e.CanUndo() {
+				e.Undo()
+			}
+			if e.Doc.Cursor != 1 || !e.Doc.Shown {
+				t.Errorf("undone: cursor %d, shown %v; want the action shown again", e.Doc.Cursor, e.Doc.Shown)
+			}
+		})
+	}
+	t.Run("chosen, it is corrected in place", func(t *testing.T) {
+		e, was := show(t)
+		play(t, e, Gesture{Kind: GestureCursorTo, At: 1})
+		if e.Doc.Shown {
+			t.Fatal("a chosen action is still only shown")
+		}
+		play(t, e, die(5), die(1), candidate(0), confirm())
+		if len(e.Doc.Actions) != len(was) || e.Doc.Actions[1].Dice != [2]int{5, 1} {
+			t.Errorf("%d actions, the second rolls %v", len(e.Doc.Actions), e.Doc.Actions[1].Dice)
+		}
+	})
+	t.Run("what says nothing of it leaves it shown", func(t *testing.T) {
+		e, _ := show(t)
+		play(t, e, Gesture{Kind: GestureSetTimecode, TickMS: 900, HasTick: true}, Gesture{Kind: GestureSetVideo, VideoSource: "a.mp4"})
+		if !e.Doc.Shown {
+			t.Error("timing the action chose it")
+		}
+		e.ShowCursor(len(e.Doc.Actions))
+		if e.Doc.Shown {
+			t.Error("the end of the document is shown")
+		}
+	})
+}
+
+// TestRandomSessionsWithAFollowedVideo mixes the gestures of a session with a Cursor the
+// video moves: an Action only shown survives every roll, cube action and resignation,
+// and undo gives back each step.
+func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
+	for seed := int64(1); seed <= 60; seed++ {
+		rng := rand.New(rand.NewSource(seed))
+		e := NewEditor(New(0))
+		var trace []string
+		for i := 0; i < 60; i++ {
+			n := len(e.Doc.Actions)
+			var g Gesture
+			switch k := rng.Intn(20); {
+			case k < 8:
+				g = die(1 + rng.Intn(6))
+			case k < 10:
+				g = candidate(rng.Intn(3))
+			case k < 13:
+				g = confirm()
+			case k == 13:
+				g = Gesture{Kind: GestureResign, Level: 1}
+			case k == 14:
+				g = Gesture{Kind: []GestureKind{GestureDouble, GestureTake, GestureDance}[rng.Intn(3)]}
+			case k == 15:
+				g = Gesture{Kind: []GestureKind{GestureDelete, GestureFlipSide, GestureInsertBefore, GestureClearDice}[rng.Intn(4)]}
+			case k == 16:
+				g = Gesture{Kind: GestureCursorTo, At: rng.Intn(n + 1)}
+			default:
+				e.ShowCursor(rng.Intn(n + 1))
+				trace = append(trace, fmt.Sprintf("show %d", e.Doc.Cursor))
+				continue
+			}
+			trace = append(trace, fmt.Sprintf("%s %d", g.Kind, g.Die))
+			before := e.Doc.clone()
+			if err := e.Apply(g); err != nil {
+				continue
+			}
+			if before.Shown && leavesShown(g.Kind) && !reflect.DeepEqual(e.Doc.clone().Actions[:n], before.Actions) {
+				t.Fatalf("seed %d: %s over a shown action changed the document\n%v", seed, g.Kind, trace)
+			}
+			after := e.Doc
+			e.Undo()
+			if !sameDoc(e.Doc, before) || e.Doc.Shown != before.Shown {
+				t.Fatalf("seed %d: undoing %s\n%v", seed, g.Kind, trace)
+			}
+			e.Redo()
+			if !sameDoc(e.Doc, after) {
+				t.Fatalf("seed %d: redoing %s\n%v", seed, g.Kind, trace)
+			}
+		}
+	}
+}

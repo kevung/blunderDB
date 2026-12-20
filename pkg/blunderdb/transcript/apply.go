@@ -171,6 +171,10 @@ type Gesture struct {
 	PostCrawford bool
 	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
 	// the Action At names rather than at that Action (ADR-0054).
+	// Shown, for GestureSeekCursor, says the Cursor only shows the Action, nobody
+	// having chosen it: the next roll or cube action is written at the end of the
+	// document ([Document.Shown]).
+	Shown bool
 	Hole bool
 	// Assist, for GestureSelectCandidate, says the assistant picks the play, in
 	// this state: the Entry keeps it, and any gesture that ends the turn writes a
@@ -223,7 +227,15 @@ func badGesture(format string, args ...any) error {
 func Apply(doc Document, g Gesture) (Document, error) {
 	out, err := apply(doc, g)
 	if err == nil && movesOnly(g.Kind) && !out.HasTouched {
+	was := doc
+	if doc.Shown && leavesShown(g.Kind) {
+		doc = atEnd(doc)
+	}
 		// A gesture that wrote nothing leaves the Cursor where it put it:
+	if err != nil {
+		return was, err
+	}
+	out.Shown = was.Shown && keepsShown(g.Kind) && out.Cursor < len(out.Actions)
 		// jumping to the first Inconsistency would make every one a wall
 		// (ADR-0054).
 		out.HoldCursor = true
@@ -245,6 +257,35 @@ func movesOnly(k GestureKind) bool {
 
 // writesAction reports whether a gesture starts or records an Action at the slot
 // where the Cursor or the Entry stands.
+// leavesShown reports whether a gesture writes a new Action: on an Action the Cursor
+// only shows, it is written at the end of the document, never over that Action.
+func leavesShown(k GestureKind) bool {
+	switch k {
+	case GestureEnterDie, GestureDance, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit:
+		return true
+	}
+	return false
+}
+
+// keepsShown reports whether a gesture says nothing of the Action under the Cursor,
+// or names it without choosing it: it is still only shown afterwards.
+func keepsShown(k GestureKind) bool {
+	switch k {
+	case GestureSetLength, GestureSwapPlayers, GestureSetHeader, GestureSetScore, GestureSetPostCrawford,
+		GestureSetVideo, GestureSetTimecode, GestureAssistPropose, GestureAssistWithdraw, GestureAssistAccept,
+		GestureValidate:
+		return true
+	}
+	return false
+}
+
+// atEnd is doc with the Cursor at its end, nothing being typed.
+func atEnd(doc Document) Document {
+	doc.Cursor = len(doc.Actions)
+	doc.Entry, doc.pendingBoard, doc.Shown = nil, nil, false
+	return doc
+}
+
 func writesAction(k GestureKind) bool {
 	switch k {
 	case GestureEnterDie, GestureEnterPlay, GestureSelectCandidate, GestureDance,
@@ -1136,7 +1177,38 @@ func record(doc Document, a Action) Document {
 	return doc
 }
 
-// cubeGesture records a double, its answer or a resignation. Each of them first
+// resignsOnRoll reports whether a resignation made now is the one of the side that
+// rolled: a new roll, or a roll retyped over a written one, that nothing validated. A
+// client that names the other side says the play was made.
+func resignsOnRoll(doc Document, g Gesture) bool {
+	e := doc.Entry
+	if e == nil || e.Dice[0] == 0 || e.Dice[1] == 0 || g.HasSide && g.Side != e.Side {
+		return false
+	}
+	return e.Mode == EntryNew || e.At >= len(doc.Actions) || !sameRoll(e.Dice, doc.Actions[e.At].Dice)
+}
+
+// resignSide is the side a resignation made now would be given to. next is the side
+// expected at the end of the document.
+func resignSide(doc Document, next int) int {
+	e := doc.Entry
+	switch {
+	case doc.Shown || e == nil:
+		return next
+	case resignsOnRoll(doc, Gesture{}):
+		return e.Side
+	case e.Selected && e.Dice[0] != 0 && e.Dice[1] != 0:
+		// The play written there stands, the resignation follows it.
+		if e.At+1 < len(doc.Actions) {
+			return proposedSide(doc, e.At+1)
+		}
+	case e.At < len(doc.Actions):
+		return e.Side
+	}
+	return next
+}
+
+// cubeGesture records a double, its answer or a resignation. A cube action first
 // validates a play left selected but not recorded, which is what "double" means when
 // the user has already picked the play they were looking at.
 //
@@ -1324,6 +1396,18 @@ func (e *Editor) CanUndo() bool { return len(e.past) > 0 }
 func (e *Editor) CanRedo() bool { return len(e.future) > 0 }
 
 // Apply records the gesture, pushing the previous document on the undo stack. A
+	if at == len(e.Doc.Actions) {
+		e.Doc.Shown = false
+	}
+}
+
+// ShowCursor is [Editor.SeekCursor] for a Cursor nobody placed, the one that follows
+// the video: the Action it lands on is only shown ([Document.Shown]).
+func (e *Editor) ShowCursor(at int) {
+	was := e.Doc.Cursor
+	if e.SeekCursor(at); e.Doc.Cursor != was {
+		e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions)
+	}
 // gesture that fails changes nothing, stack included.
 func (e *Editor) Apply(g Gesture) error {
 	next, err := Apply(e.Doc, g)

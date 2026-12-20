@@ -238,6 +238,8 @@ type Annotated struct {
 	// Cursor is where the Replay leaves the Cursor: on the first Inconsistency it
 	// found at or after the Action it replayed from, and otherwise where it was.
 	Cursor int `json:"cursor"`
+	// Shown says the Action under the Cursor is only shown ([Document.Shown]).
+	Shown bool `json:"shown,omitempty"`
 }
 
 // Inconsistent reports whether any Action carries an Inconsistency — what the save
@@ -320,6 +322,7 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 		out.Finished, out.Winner = true, s.winner()
 	}
 	out.Next = s.next(doc.NextScore)
+	out.Shown = doc.Shown
 	if e := doc.Entry; e != nil {
 		out.Entry = &EntryInfo{
 			At:         e.At,

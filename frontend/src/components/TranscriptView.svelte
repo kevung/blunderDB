@@ -40,7 +40,8 @@
      * @param {any[]} games
      */
     function pendingOf(annotated, infos, games) {
-        const e = annotated?.entry;
+        // Seulement montrée par la vidéo, l'Action n'est pas en cours de saisie.
+        const e = annotated?.shown ? null : annotated?.entry;
         if (!e) return null;
         const at = Math.max(0, Math.min(e.at ?? 0, infos.length));
         const replacing = e.replacing === true;
@@ -654,6 +655,7 @@
                 type="button"
                 class="cell"
                 class:cursor={framed}
+                class:chosen={framed && annotated?.entry?.replacing === true && !annotated.shown}
                 class:pending={c.kind === 'pending'}
                 class:flawed={flaws.length > 0}
                 data-index={c.index}
@@ -875,6 +877,16 @@
     .cell.cursor {
         border-color: var(--color-primary);
         font-weight: 600;
+    }
+
+    /* Choisi, le coup est plein : ce qui est tapé le remplace. Montré par la vidéo, il n'a que son
+       contour : ce qui est tapé va à la fin. */
+    button.cell.chosen {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+    button.cell.chosen :is(.tick-mark, .flaw-mark, .assist-mark) {
+        color: inherit;
     }
 
     /* Saisie en cours : pointillés, rien n'est encore écrit. */

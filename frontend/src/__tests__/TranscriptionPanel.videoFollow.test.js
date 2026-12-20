@@ -108,13 +108,13 @@ describe('the Cursor follows the video', () => {
         await openedPanel();
         await playTo(5000);
         await playTo(12000);
-        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 0 }]);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 0, Shown: true }]);
         await playTo(17000);
         expect(seeksOfCursor()).toHaveLength(1);
         await playTo(21000);
         expect(seeksOfCursor()).toEqual([
-            { Kind: 'seek_cursor', At: 0 },
-            { Kind: 'seek_cursor', At: 1 }
+            { Kind: 'seek_cursor', At: 0, Shown: true },
+            { Kind: 'seek_cursor', At: 1, Shown: true }
         ]);
         expect(document.querySelector('.cell[aria-current="true"]')?.getAttribute('data-index')).toBe('1');
         // The Cursor moved by the video never moves the video.
@@ -140,13 +140,13 @@ describe('the Cursor follows the video', () => {
         await openedPanel();
         await playTo(12000);
         await playTo(12500);
-        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 0 }]);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 0, Shown: true }]);
         await playTo(35000);
         await playTo(36000);
         await playTo(37000);
         expect(seeksOfCursor()).toEqual([
-            { Kind: 'seek_cursor', At: 0 },
-            { Kind: 'seek_cursor', At: 3 }
+            { Kind: 'seek_cursor', At: 0, Shown: true },
+            { Kind: 'seek_cursor', At: 3, Shown: true }
         ]);
     });
 
@@ -217,7 +217,7 @@ describe('the Cursor follows the video', () => {
         await playTo(14000);
         expect(seeksOfCursor()).toEqual([]);
         await playTo(25000);
-        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 1 }]);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 1, Shown: true }]);
     });
 
     test('a click while the video plays lands on the clicked play, though the clock ticks during the walk', async () => {
@@ -346,7 +346,7 @@ describe('a draft reopened with its video', () => {
         expect(document.querySelector('.cell[aria-current="true"]')).toBeNull();
         // Into the next stretch, the Cursor follows again.
         await playTo(21000);
-        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 1 }]);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 1, Shown: true }]);
     });
 
     test('without a kept instant, a little before the last Repère', async () => {

@@ -3,7 +3,7 @@
     // sur celle du théâtre : la frappe change de sens selon la place du Cursor.
     import { t } from '../i18n';
 
-    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string} | null, dark?: boolean }} */
+    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string, shown?: boolean} | null, dark?: boolean }} */
     let { state: badge = null, dark = false } = $props();
 
     let label = $derived(!badge ? '' : badge.mode === 'edit' ? $t('transcription.mode.edit', { n: badge.n }) : $t('transcription.mode.entry'));
@@ -19,7 +19,7 @@
               ? $t('transcription.modeDigits.answer')
               : badge.phase === 'die1'
                 ? $t('transcription.modeDigits.die1')
-                : badge.mode === 'edit'
+                : badge.mode === 'edit' && !badge.shown
                   ? $t('transcription.modeDigits.edit', { n: badge.n })
                   : badge.rolled
                     ? $t('transcription.modeDigits.entry')
@@ -29,7 +29,15 @@
 
 {#if badge}
     <!-- Rogné à l'étroit, jamais masqué : le mode d'abord, le texte entier au survol. -->
-    <span class="mode-badge" class:dark data-testid="transcription-mode" data-mode={badge.mode} title={[label, proposal, enter, digits].filter(Boolean).join(' · ')} data-proposal={badge.proposal}>
+    <span
+        class="mode-badge"
+        class:dark
+        class:shown={badge.shown}
+        data-testid="transcription-mode"
+        data-mode={badge.mode}
+        title={[label, proposal, enter, digits].filter(Boolean).join(' · ')}
+        data-proposal={badge.proposal}
+    >
         {label}{#if proposal}<span class="mode-key"> · {proposal}</span>{/if}{#if enter}<span class="mode-key"> · {enter}</span>{/if}<span class="mode-key"> · {digits}</span>
     </span>
 {/if}
@@ -52,8 +60,16 @@
         background: var(--color-surface-alt);
     }
 
+    /* Comme la cellule du Transcript : pleine pour un coup choisi, en contour pour un coup que
+       la vidéo ne fait que montrer. */
     .mode-badge[data-mode='edit'] {
         border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    .mode-badge[data-mode='edit'].shown {
+        background: transparent;
         color: var(--color-primary);
     }
 
@@ -61,7 +77,12 @@
         color: var(--color-text-muted);
     }
 
-    .mode-badge.dark {
+    .mode-badge[data-mode='edit']:not(.shown) .mode-key {
+        color: inherit;
+    }
+
+    .mode-badge.dark,
+    .mode-badge.dark[data-mode='edit'].shown {
         border-color: rgb(255 255 255 / 0.5);
         color: white;
         background: transparent;
@@ -69,5 +90,11 @@
 
     .mode-badge.dark .mode-key {
         color: rgb(255 255 255 / 0.7);
+    }
+
+    .mode-badge.dark[data-mode='edit']:not(.shown) {
+        border-color: white;
+        background: white;
+        color: black;
     }
 </style>
