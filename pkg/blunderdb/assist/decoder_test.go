@@ -133,10 +133,14 @@ func eachMatch(t *testing.T, run func(t *testing.T, dir string)) {
 }
 
 // fullPath is what Python decodes: [event, kind, board, roll, side] a step.
-func fullPath(t *testing.T, path string) (out []step) {
+func fullPath(t *testing.T, path string) []step {
 	t.Helper()
 	var all [][5]any
 	readJSON(t, path, &all)
+	return stepsOf(all)
+}
+
+func stepsOf(all [][5]any) (out []step) {
 	kinds := map[string]kind{"jet": rolled, "manque": missed, "nouv": newGame}
 	for _, e := range all {
 		s := step{event: int(e[0].(float64)), kind: kinds[e[1].(string)], side: side(e[4].(float64))}
@@ -152,6 +156,51 @@ func fullPath(t *testing.T, path string) (out []step) {
 	return out
 }
 
+// aside is where the decoder leaves Python on the recorded matches, with the input that
+// is to blame: given Python's, the two agree.
+type aside struct {
+	// at are the steps, or the interventions, that differ.
+	at []int
+	// like is the match with that input as Python has it.
+	like func(*match) (*match, [][nRolls]float64)
+}
+
+// maskedAsPython and roundedAsPython are the two inputs on which the decoder and
+// Python differ; the rolls are nil where the decoder keeps its own.
+func maskedAsPython(m *match) (*match, [][nRolls]float64)  { return m.seenAsPython(), nil }
+func roundedAsPython(m *match) (*match, [][nRolls]float64) { return m, m.pythonRolls }
+
+// decodedAside are the only whole decodings that are not Python's.
+var decodedAside = map[string]aside{
+	"R1/on":    {at: []int{41, 42, 43, 44, 45, 46}, like: maskedAsPython},
+	"N297/off": {at: []int{178, 179}, like: roundedAsPython},
+}
+
+func (m *match) wholePath(t *testing.T, d *decoder) (got []step) {
+	t.Helper()
+	err := d.run(context.Background(), 0, []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}, false,
+		func(nodes []*node) bool {
+			for _, n := range nodes {
+				got = append(got, n.step)
+			}
+			return true
+		})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// differing are the places where a and b are not the same.
+func differing[E comparable](a, b []E) (out []int) {
+	for i := range max(len(a), len(b)) {
+		if i >= len(a) || i >= len(b) || a[i] != b[i] {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
 func TestWholeMatches_DecodedAsPython(t *testing.T) {
 	eachMatch(t, func(t *testing.T, dir string) {
 		m := readMatch(t, dir)
@@ -160,36 +209,24 @@ func TestWholeMatches_DecodedAsPython(t *testing.T) {
 			prior      bool
 		}{{"on", "full.json", true}, {"off", "full0.json", false}} {
 			t.Run(set.name, func(t *testing.T) {
-				if _, err := os.Stat(filepath.Join(dir, set.file)); err != nil {
-					t.Skip(err)
-				}
 				want := fullPath(t, filepath.Join(dir, set.file))
-				d := m.seenAsPython().decoder(set.prior, sideBySide)
-				d.dice = m.pythonRolls
 				start := time.Now()
-				var got []step
-				err := d.run(context.Background(), 0, []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}, false,
-					func(nodes []*node) bool {
-						for _, n := range nodes {
-							got = append(got, n.step)
-						}
-						return true
-					})
-				if err != nil {
-					t.Fatal(err)
-				}
+				got := m.wholePath(t, m.decoder(set.prior, sideBySide))
 				t.Logf("%d steps in %v", len(got), time.Since(start).Round(time.Millisecond))
-				differ, shown := 0, 0
-				for i := range max(len(got), len(want)) {
-					if i >= len(got) || i >= len(want) || got[i] != want[i] {
-						if differ++; shown < 3 && i < min(len(got), len(want)) {
-							shown++
-							t.Logf("step %d: %v, Python %v", i, got[i], want[i])
-						}
-					}
+				known, excepted := decodedAside[filepath.Base(dir)+"/"+set.name]
+				if at := differing(got, want); !slices.Equal(at, known.at) {
+					t.Errorf("steps %v of %d are not Python's, only %v are known", at, len(want), known.at)
 				}
-				if differ > 0 {
-					t.Errorf("%d steps of %d are not Python's (%d)", differ, len(got), len(want))
+				if !excepted {
+					return
+				}
+				like, dice := known.like(m)
+				d := like.decoder(set.prior, sideBySide)
+				if dice != nil {
+					d.dice = dice
+				}
+				if at := differing(like.wholePath(t, d), want); at != nil {
+					t.Errorf("given Python's input, steps %v are not Python's", at)
 				}
 			})
 		}

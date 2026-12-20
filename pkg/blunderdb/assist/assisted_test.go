@@ -3,6 +3,7 @@ package assist
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
@@ -150,10 +151,18 @@ func (a *assisted) run(t *testing.T, d *decoder) {
 	}
 }
 
-func (a *assisted) matches(python [][3]any) bool {
-	return slices.EqualFunc(a.done, python, func(got intervention, w [3]any) bool {
-		return got == intervention{int(w[0].(float64)), w[1].(string), int(w[2].(float64))}
-	})
+// interventionsOf reads Python's.
+func interventionsOf(python [][3]any) (out []intervention) {
+	for _, w := range python {
+		out = append(out, intervention{int(w[0].(float64)), w[1].(string), int(w[2].(float64))})
+	}
+	return out
+}
+
+// assistedAside are the only replays that do not ask for Python's interventions: at are
+// those Python does without.
+var assistedAside = map[string]aside{
+	"R1/off": {at: []int{9}, like: maskedAsPython},
 }
 
 func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
@@ -180,17 +189,28 @@ func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
 					t.Skip("Python has no count to compare with")
 				}
 				t.Logf("Python %d, %d with the cube", len(want.Interventions), len(want.Interventions)+want.Cubes)
-				if a.matches(want.Interventions) {
+				python := interventionsOf(want.Interventions)
+				known, excepted := assistedAside[filepath.Base(dir)+"/"+name]
+				got := slices.Clone(a.done)
+				for _, i := range slices.Backward(known.at) {
+					if i < len(got) {
+						got = slices.Delete(got, i, i+1)
+					}
+				}
+				if !slices.Equal(got, python) {
+					t.Errorf("but for the known %v: %v, Python %v", known.at, a.done, python)
+				}
+				if !excepted {
 					return
 				}
-				// What tells the two apart on purpose: the masked bands and the last bit
-				// of the rolls (seenAsPython, pythonRolls).
-				as := &assisted{match: m.seenAsPython()}
-				d := as.decoder(prior, sideBySide)
-				d.dice = m.pythonRolls
-				as.run(t, d)
-				if !as.matches(want.Interventions) {
-					t.Errorf("%v, Python %v", as.done, want.Interventions)
+				like, dice := known.like(m)
+				as := &assisted{match: like}
+				d := like.decoder(prior, sideBySide)
+				if dice != nil {
+					d.dice = dice
+				}
+				if as.run(t, d); !slices.Equal(as.done, python) {
+					t.Errorf("given Python's input: %v, Python %v", as.done, python)
 				}
 			})
 		}
