@@ -546,6 +546,7 @@
     // Converted synchronously: a `select` rank refers to the list at keystroke time.
     /** @param {PanelCommand[]} commands @param {number | null} [now] the video's instant at the keystroke */
     function run(commands, now = videoNow()) {
+        rememberSteps(commands);
         // A correction in place keeps the Repères it had: the engine ignores an instant
         // there, and the panel sends none. A walk in the batch leads onto an Action that
         // already exists. A validation ends the correction: what follows it opens a new
@@ -582,7 +583,7 @@
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
             if (firstDie || CUBE_KINDS.has(command.kind)) {
-                rewound = (shown || undone) && behind;
+                rewound = (shown || undone || rewound) && behind;
                 undone = false;
             }
             if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
@@ -871,8 +872,8 @@
     let moveReading = $state.raw(/** @type {import('../services/moveAssistant.js').MoveReading | null} */ (null));
     // The instant the first die of the roll being typed was given, null without a video.
     let rollTick = /** @type {number | null} */ (null);
-    // The roll being typed was begun on a play the video went back to: its gestures take no
-    // instant until the video is past the last Repère again.
+    // What is typed was begun on a play the video went back to: no gesture takes an instant
+    // until the video is past the last Repère again.
     let rewound = false;
     // The last thing done was to undo: the Cursor is at the end, the video where it was reviewed.
     let undone = false;
@@ -1422,6 +1423,7 @@
         }
         transcriptionKeyStore.set({ ...initialKeyState(), phase: PHASE.ROLL, dice: [d1, d2], awaitingCandidates: true });
         await settleCandidates(entry.selected ? (entry.notation ?? '') : null);
+        giveStepsBack();
         return true;
     }
 
@@ -1573,11 +1575,15 @@
         );
     }
 
-    /** @param {number} index */
-    function chooseCandidate(index) {
+    // The click under way began on a play only shown: the rest of a double-click does nothing more.
+    let clickChose = false;
+
+    /** @param {number} index @param {MouseEvent} [event] */
+    function chooseCandidate(index, event) {
         if (index < 0) return;
         hoveredMove = null;
-        if (shown) {
+        if (!event || event.detail < 2) clickChose = shown;
+        if (clickChose) {
             chooseShown();
             panelEl?.focus({ preventScroll: true });
             return;
@@ -1633,10 +1639,10 @@
      * @param {number} index
      */
     function commitCandidate(index) {
-        if (!draft) return;
+        if (!draft || clickChose) return;
         const next = selectCandidate(get(transcriptionKeyStore), index);
         // Converted before the list is emptied: `select` addresses a row of it.
-        const commands = [...(shown ? [{ kind: COMMAND.CHOOSE }] : []), ...next.commands, { kind: COMMAND.VALIDATE }];
+        const commands = [...next.commands, { kind: COMMAND.VALIDATE }];
         const sent = run(commands);
         transcriptionKeyStore.set(initialKeyState());
         ranked = [];
@@ -2378,10 +2384,12 @@
     // Pas changés : présélectionner le premier restant. Gardé par la clé des pas,
     // pour ne pas écraser la présélection posée par `settleCursor`.
     let stepsKey = '';
+    /** @param {BoardPlayState | null} play */
+    const stepsKeyOf = (play) => (!play?.rolled ? '' : play.free ? 'free' : play.steps.map((s) => `${s.from}>${s.to}`).join(' '));
     $effect(() => {
         const play = /** @type {BoardPlayState | null} */ ($quizPlayStore);
         const list = visible;
-        const key = !play?.rolled ? '' : play.free ? 'free' : play.steps.map((s) => `${s.from}>${s.to}`).join(' ');
+        const key = stepsKeyOf(play);
         if (key === stepsKey) return;
         stepsKey = key;
         if (!play?.rolled) return;
@@ -2407,10 +2415,40 @@
     let recordingPlay = $state(false);
     let boardPlayArmed = false;
     let boardPlayGeneration = 0;
+    /** La clé du coup armé. */
+    let armedKey = '';
+    /** @type {{key: string, play: any} | null} Les pas qu'un abandon vient d'effacer, que son annulation rend : le moteur ne les a jamais reçus. */
+    let takenBack = null;
+    /** @type {Set<string>} */
+    const KEEPS_TAKEN_BACK = new Set([COMMAND.UNDO, COMMAND.REDO, COMMAND.SELECT]);
 
-    let diceEntered = $derived(keys.dice[0] > 0 && keys.dice[1] > 0);
+    /** @param {PanelCommand[]} commands */
+    function rememberSteps(commands) {
+        if (commands.some((c) => c.kind === COMMAND.RESIGN || c.kind === COMMAND.FORFEIT)) {
+            const play = /** @type {BoardPlayState | null} */ (get(quizPlayStore));
+            takenBack = play?.rolled && play.steps.length ? { key: armedKey, play } : null;
+        } else if (commands.some((c) => !KEEPS_TAKEN_BACK.has(c.kind))) takenBack = null;
+    }
+
+    /** Les pas rendus au plateau, une fois le coup réarmé et sa liste classée ; aucun geste. */
+    function giveStepsBack() {
+        const state = get(transcriptionKeyStore);
+        if (!takenBack || !boardPlayArmed || armedKey !== takenBack.key || state.awaitingCandidates) return;
+        const { play } = takenBack;
+        takenBack = null;
+        stepsKey = stepsKeyOf(play);
+        quizPlayStore.set(play);
+        const held = get(transcriptionStore)?.annotated?.entry?.notation;
+        const list = reachable(play);
+        transcriptionKeyStore.set({ ...state, candidateCount: list.length, selected: list.findIndex((row) => row.move.move === held) });
+    }
+
     // Le jet saisi (ou chargé par `settleCursor` sur une Action relue).
-    let boardRoll = $derived(diceEntered && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE) ? [keys.dice[0], keys.dice[1]] : null);
+    // Un abandon qui attend son niveau le garde : repris, le coup commencé est encore là.
+    let boardRoll = $derived.by(() => {
+        const held = keys.phase === PHASE.RESIGN && keys.resume ? keys.resume : keys;
+        return held.dice[0] > 0 && held.dice[1] > 0 && (held.phase === PHASE.ROLL || held.phase === PHASE.CANDIDATE) ? [held.dice[0], held.dice[1]] : null;
+    });
     // Sans jet saisi, aucun coup n'est armé : tout coup au plateau commence par les dés.
     // Un coup seulement montré par la vidéo ne se rejoue pas non plus.
     let boardPlayOpen = $derived(!!draft && !shown && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
@@ -2429,13 +2467,16 @@
      * @param {any} pos
      * @param {number} generation
      * @param {number[]} rolled
+     * @param {string} key
      */
-    async function loadBoardPlay(pos, generation, rolled) {
+    async function loadBoardPlay(pos, generation, rolled, key) {
         const plays = await LegalMoves({ ...pos, dice: [rolled[0], rolled[1]] }).catch(() => []);
         if (generation !== boardPlayGeneration) return;
         stepsKey = '';
         armBoardMove(newBoardPlay(pos, plays?.length ? [{ dice: rolled, plays }] : [], { rolled }), () => void validatePlay());
         boardPlayArmed = true;
+        armedKey = key;
+        giveStepsBack();
     }
 
     $effect(() => {
@@ -2452,7 +2493,7 @@
         }
         const pos = entryPosition();
         if (!pos) return;
-        if (rolled) loadBoardPlay(pos, generation, rolled);
+        if (rolled) loadBoardPlay(pos, generation, rolled, key);
     });
 
     /** Le coup du plateau est-il achevé (légal complet, ou posé hors des règles) ? */
@@ -2467,7 +2508,7 @@
      * @returns {Promise<unknown>|null|undefined}
      */
     function validatePlay() {
-        if (!playSettled()) return null;
+        if (keys.phase === PHASE.RESIGN || !playSettled()) return null;
         const play = /** @type {BoardPlayState} */ (get(quizPlayStore));
         const rolled = /** @type {number[]} */ (play.rolled);
         return sendPlay(rolled, play.steps, play.free ? play.board : null);
@@ -2833,7 +2874,7 @@
                                             <button
                                                 class="plain-candidate"
                                                 class:selected={index === keys.selected}
-                                                onclick={() => chooseCandidate(index)}
+                                                onclick={(event) => chooseCandidate(index, event)}
                                                 ondblclick={() => commitCandidate(index)}
                                                 onmouseenter={() => (hoveredMove = row.move.move)}
                                                 onmouseleave={() => (hoveredMove = null)}
@@ -2849,7 +2890,7 @@
                                     <CandidateMovesTable
                                         moves={rankedMoves}
                                         selectedMove={$selectedMoveStore}
-                                        onRowClick={(/** @type {any} */ move) => chooseCandidate(rankedMoves.indexOf(move))}
+                                        onRowClick={(/** @type {any} */ move, /** @type {MouseEvent} */ event) => chooseCandidate(rankedMoves.indexOf(move), event)}
                                         onRowDblClick={(/** @type {any} */ move) => commitCandidate(rankedMoves.indexOf(move))}
                                         onRowHover={(/** @type {any} */ move) => (hoveredMove = move?.move ?? null)}
                                         showProvenance={false}

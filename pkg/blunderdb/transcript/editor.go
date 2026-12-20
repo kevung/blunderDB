@@ -63,8 +63,10 @@ func (e *Editor) From() int {
 
 // SeekCursor puts the Cursor on an Action and loads it into the entry, as walking
 // there would. It is NOT a gesture: the Cursor is not a fact of the match. It applies
-// the Replay's jump to the session's document.
+// the Replay's jump to the session's document. An Action only shown there is chosen.
 func (e *Editor) SeekCursor(at int) {
+	was := e.Doc
+	e.Doc.Shown = false
 	if at < 0 {
 		at = 0
 	}
@@ -74,22 +76,18 @@ func (e *Editor) SeekCursor(at int) {
 	if at == e.Doc.Cursor {
 		return
 	}
-	was := e.Doc
 	e.Doc.Cursor = at
 	loadEntry(&e.Doc)
-	if at == len(e.Doc.Actions) {
-		e.Doc.Shown = false
-	}
 	e.walked(was)
 }
 
 // ShowCursor is [Editor.SeekCursor] for a Cursor nobody placed, the one that follows
-// the video: the Action it lands on is only shown ([Document.Shown]).
+// the video: the Action it lands on is only shown ([Document.Shown]). The one it is
+// already on stays as it was, shown or chosen.
 func (e *Editor) ShowCursor(at int) {
-	was := e.Doc.Cursor
-	if e.SeekCursor(at); e.Doc.Cursor != was {
-		e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions)
-	}
+	was, shown := e.Doc.Cursor, e.Doc.Shown
+	e.SeekCursor(at)
+	e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions) && (shown || e.Doc.Cursor != was)
 }
 
 // CanUndo reports whether there is a step to undo.

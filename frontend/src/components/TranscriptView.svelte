@@ -662,7 +662,7 @@
                 data-pending={c.kind === 'pending' ? 'true' : undefined}
                 data-inconsistency={flaws.length ? flaws.map((/** @type {{kind: string}} */ f) => f.kind).join(' ') : undefined}
                 data-rule={flaws.length ? flaws.map((/** @type {{kind: string, rule?: string}} */ f) => f.rule ?? '').join(' ') : undefined}
-                aria-current={framed ? 'true' : undefined}
+                aria-current={!framed ? undefined : annotated?.shown ? 'location' : 'true'}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
                 title={cellTitle(flaws, times, assist, c.info?.notation)}
@@ -877,6 +877,8 @@
     .cell.cursor {
         border-color: var(--color-primary);
         font-weight: 600;
+        /* Amenée à l'écran, elle reste sous l'en-tête collant. */
+        scroll-margin-top: calc(var(--font-size-small) * 2 + var(--space-1) * 2);
     }
 
     /* Choisi, le coup est plein : ce qui est tapé le remplace. Montré par la vidéo, il n'a que son

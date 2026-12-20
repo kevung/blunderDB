@@ -744,7 +744,8 @@ chacune.
 Qui abandonne dépend d'*ENTREE*. Les dés tapés sans *ENTREE*, c'est celui qui a
 lancé : son jet est noté, et le coup proposé, choisi ou joué au plateau est
 effacé. Le coup validé par *ENTREE*, c'est le joueur suivant, avant de lancer.
-L'invite nomme celui qui abandonne, et *CTRL-Z* rend le jet et le coup.
+L'invite nomme celui qui abandonne, et *CTRL-Z* rend le jet et le coup. Une danse
+s'enregistre d'elle-même : l'abandon qui suit est celui du joueur suivant.
 
 La **barre d'état** dit ce que le brouillon attend, en un mot : la danse
 enregistrée d'office, le premier coup d'une partie, la réponse attendue à un double, le
@@ -1054,7 +1055,9 @@ geste de videau ou un abandon ne le remplacent pas : ils s'écrivent au bout du
 document, où le curseur revient. *Suppr*, *x*, *s*, *ENTREE*, *j*, *k* et le clic
 sur l'analyse le choisissent d'abord ; la même touche, pressée encore, agit.
 Un clic sur sa cellule, *h* ou *l* le choisissent aussi, et le jet tapé le
-corrige alors sur place. Une insertion en cours n'est jamais quittée par la vidéo.
+corrige alors sur place. Une insertion en cours n'est jamais quittée par la vidéo. Un
+double-clic ne fait que le choisir, et ce qui est tapé tant que la vidéo est en
+arrière n'a pas de repère.
 
 *FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document et
 remet la vidéo où elle était avant la relecture, à défaut au dernier repère.
