@@ -36,7 +36,9 @@ et un coup achevé part seul en Transcription quand rien ne l'annonce.
    un pion sort quand le dé l'amène au-delà du plateau et que la règle le permet (`playHop`
    tranche le dé plus fort et le « jouer le plus possible »). Un pion adverse, un point vide,
    le plateau de sortie : rien. Deux dés sur le même pion = deux clics, le second sur le point
-   où il est arrivé.
+   où il est arrivé. Un pas est accepté tant qu'une suite jouable des dés restants mène au
+   plateau final d'un coup du moteur, qui ne rend qu'un chemin par plateau : 8/4 4/2 joue
+   le coup écrit 8/6 6/2.
 3. **Clic sur les dés** : coup achevé → **valide** ; sinon → **intervertit** l'ordre des dés
    restant à jouer (avant ou pendant le coup). Un pas déjà joué garde son dé. Sur un double,
    ou s'il ne reste qu'un dé, l'interversion est sans effet. L'interversion ne réécrit jamais
@@ -111,5 +113,6 @@ et un coup achevé part seul en Transcription quand rien ne l'annonce.
 ## Garde
 
 À écrire avec les tranches : `frontend/src/__tests__/boardMove.test.js` (grammaire pure),
+`boardMove.paths.test.js` (tout chemin légal, positions au hasard et 21 jets),
 `duelBoard.test.js`, `boardInteractions*.test.js`, les tests de panneau d'Entraînement,
 d'Anki et de Transcription, un test de `viewStore` pour l'onglet d'évaluation, `frontend/tests/e2e/transcription-budgets.spec.js`.

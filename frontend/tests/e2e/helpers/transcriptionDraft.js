@@ -27,20 +27,34 @@ function emptyPoints() {
 
 /** Une position de contact : les deux camps se sont dépassés, rien n'est forcé. */
 export function contactPosition(dice = [0, 0]) {
+    return positionOf(
+        {
+            24: [2, 0],
+            13: [4, 0],
+            11: [2, 0],
+            8: [3, 0],
+            6: [3, 0],
+            4: [1, 0],
+            1: [2, 1],
+            12: [4, 1],
+            14: [2, 1],
+            17: [3, 1],
+            19: [3, 1],
+            21: [1, 1]
+        },
+        dice
+    );
+}
+
+/**
+ * Une position, le joueur 1 au trait.
+ *
+ * @param {Record<number, [number, number]>} stacks point → [pions, couleur]
+ * @param {number[]} [dice]
+ */
+function positionOf(stacks, dice = [0, 0]) {
     const pts = emptyPoints();
-    const put = (idx, n, color) => (pts[idx] = { checkers: n, color });
-    put(24, 2, 0);
-    put(13, 4, 0);
-    put(11, 2, 0);
-    put(8, 3, 0);
-    put(6, 3, 0);
-    put(4, 1, 0);
-    put(1, 2, 1);
-    put(12, 4, 1);
-    put(14, 2, 1);
-    put(17, 3, 1);
-    put(19, 3, 1);
-    put(21, 1, 1);
+    for (const [point, [checkers, color]] of Object.entries(stacks)) pts[Number(point)] = { checkers, color };
     return {
         id: 0,
         board: { points: pts, bearoff: [0, 0] },
@@ -78,29 +92,37 @@ const PLAYS = [
     ['8/7 13/10', [8, 13]]
 ];
 
-/** Ce que `LegalMoves` rend : les pas et la notation, dans l'ordre du générateur. */
-const legalPlays = PLAYS.map(([notation]) => ({
-    notation,
-    steps: notation.split(' ').map((hop) => {
-        const [from, to] = hop.split('/').map(Number);
-        return { from, to, hit: false };
-    })
-}));
+/**
+ * Ce que `LegalMoves` rend : les pas et la notation, dans l'ordre du générateur.
+ * @param {string[]} notations
+ */
+const legalOf = (notations) =>
+    notations.map((notation) => ({
+        notation,
+        steps: notation.split(' ').map((hop) => {
+            const [from, to] = hop.split('/').map((p) => (p === 'off' ? -1 : Number(p)));
+            return { from, to, hit: false };
+        })
+    }));
 
-/** Ce que `EvaluatePositionImmediate` rend : le même ordre, avec une équité. */
-const rankedMoves = PLAYS.map(([notation], index) => ({
-    index,
-    move: notation,
-    equity: 0.2 - index * 0.03,
-    analysisDepth: '0-ply',
-    analysisEngine: 'gammonNet'
-}));
+/**
+ * Ce que `EvaluatePositionImmediate` rend : le même ordre, avec une équité.
+ * @param {string[]} notations
+ */
+const rankedOf = (notations) =>
+    notations.map((notation, index) => ({
+        index,
+        move: notation,
+        equity: 0.2 - index * 0.03,
+        analysisDepth: '0-ply',
+        analysisEngine: 'gammonNet'
+    }));
 
 /** Le nombre d'Actions du document figé — la distance maximale du Cursor. */
 export const ACTION_COUNT = 10;
 
 /** Le document annoté figé, Cursor compris. */
-function annotatedAt(cursor) {
+function annotatedAt(cursor, next = contactPosition()) {
     const actions = [];
     for (let i = 0; i < ACTION_COUNT; i += 1) {
         actions.push({
@@ -127,7 +149,7 @@ function annotatedAt(cursor) {
         },
         actions,
         games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: ACTION_COUNT - 1 }],
-        next: { expects: 'checker', side: 0, position: contactPosition(), game_number: 1, crawford: false, match_over: false },
+        next: { expects: 'checker', side: 0, position: next, game_number: 1, crawford: false, match_over: false },
         finished: false,
         winner: -1,
         score: [0, 0],
@@ -165,9 +187,13 @@ export const draftRow = {
  * `decoded` fait répondre le décodage de la vidéo : les `assist` qu'il propose depuis l'ancre, l'a
  * priori du moteur allumé (`on`) et éteint (`off`). Sans lui, une demande reste sans réponse.
  *
- * @param {{expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string, seen?: string}>, decoded?: {on: any[], off: any[]}}} [opts]
+ * `board` remplace la position au bout du document (point → [pions, couleur]) et `plays` les coups
+ * légaux et classés, en notation.
+ *
+ * @param {{board?: Record<number, [number, number]>, plays?: string[], expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string, seen?: string}>, decoded?: {on: any[], off: any[]}}} [opts]
  */
 export async function installTranscriptionEngine(page, opts = {}) {
+    const notations = opts.plays ?? PLAYS.map(([notation]) => notation);
     await page.addInitScript(
         ({ doc, row, plays, moves, expects, cursor, video, notations, assist, decoded }) => {
             const db = window.go.database.Database;
@@ -260,10 +286,10 @@ export async function installTranscriptionEngine(page, opts = {}) {
             app.EvaluatePositionImmediate = () => Promise.resolve({ moves, refused: false });
         },
         {
-            doc: annotatedAt(opts.cursor ?? ACTION_COUNT),
+            doc: annotatedAt(opts.cursor ?? ACTION_COUNT, opts.board && positionOf(opts.board)),
             row: draftRow,
-            plays: legalPlays,
-            moves: rankedMoves,
+            plays: legalOf(notations),
+            moves: rankedOf(notations),
             expects: opts.expects ?? 'checker',
             cursor: opts.cursor ?? ACTION_COUNT,
             video: opts.video ?? '',

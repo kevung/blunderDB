@@ -111,7 +111,7 @@ function withOneAction(/** @type {number} */ cursor, /** @type {any} */ entry = 
                 index: 0,
                 side: BLACK,
                 kind: 'checker',
-                before: positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 12: [2, WHITE], 1: [2, WHITE] }, BLACK, [6, 1]),
+                before: positionWith({ 13: [5, BLACK], 8: [3, BLACK], 6: [5, BLACK], 11: [2, WHITE], 1: [2, WHITE] }, BLACK, [6, 1]),
                 has_position: true,
                 notation: '13/7 8/7',
                 game_index: 0,

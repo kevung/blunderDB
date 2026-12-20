@@ -4,15 +4,15 @@
 // Aucune règle du backgammon ici : les coups légaux viennent de
 // `App.LegalMoves` ; ce module garde ceux compatibles avec ce qui est joué.
 //
-// `LegalMoves` déduplique par position résultante et ne rend qu'UN ordre des
-// pas (« 24/23 13/11 ») : filtrer par préfixe refuserait l'autre ordre, légal.
-// La compatibilité se juge donc sur le MULTI-ENSEMBLE des pas, puis l'ORDRE
-// joué est éprouvé sur les plateaux intermédiaires : la suite des pas doit être
-// le début d'un ordre jouable d'un coup du moteur (`orderFits`). Un pion à la
-// barre entre avant tout autre ; un pion ne sort que si tous sont dans le jan
-// à ce pas-là, et d'un dé plus fort que la distance seulement s'il n'en reste
-// aucun plus loin. Les points adverses bloqués le restent : aucune séquence
-// acceptée n'est illégale.
+// `LegalMoves` déduplique par position résultante et ne rend qu'UNE suite de pas
+// par plateau : « 8/6 6/2 » y tient lieu de « 8/4 4/2 », autres pas et autre
+// ordre compris. Comparer les pas joués à ceux du moteur refuserait donc des
+// chemins légaux. Un pas est accepté quand une suite jouable des dés restants
+// mène encore au PLATEAU d'un coup du moteur, en autant de pas que lui : deux
+// chemins ne se valent que s'ils laissent le même plateau, frappes comprises.
+// Le chemin suit les règles du dé (barre d'abord, point tenu, sortie) ; le
+// « jouer le plus possible » et le plus grand dé viennent du moteur, dont les
+// plateaux bornent toute suite : aucune séquence acceptée n'est illégale.
 
 /** Destination d'un pion sorti. Même sentinelle que `domain.Off`. */
 export const OFF = -1;
@@ -67,7 +67,7 @@ function contains(sup, sub) {
  * joués ; `steps` : les pas dans l'ordre de l'utilisateur ; `selected` : le
  * point du prochain pas, s'il est choisi.
  *
- * @typedef {{from: number, to: number, hit?: boolean}} Step
+ * @typedef {{from: number, to: number, hit?: boolean, die?: number}} Step
  * @typedef {{steps: Step[], notation: string, result: any}} Play
  * `start` : le plateau avant tout pas ; `dice` : le jet de la position (le
  * `rolled` d'une transcription le remplace), qui borne les sorties.
@@ -95,19 +95,36 @@ export function newPlay(position, plays) {
 }
 
 /**
- * Les coups encore compatibles avec ce qui a été joué.
+ * Les coups encore atteignables depuis ce qui a été joué.
  * @param {PlayState} state
  * @returns {Play[]}
  */
 export function alivePlays(state) {
-    const played = tally(state.steps);
-    return state.plays.filter((p) => contains(tally(p.steps), played));
+    const alive = new Set();
+    for (const goal of goalsOf(state)) {
+        walk(state, goal, state.steps, (key) => {
+            for (const play of goal.finals.get(key) ?? []) alive.add(play);
+            return false;
+        });
+    }
+    return state.plays.filter((p) => alive.has(p));
 }
 
 /**
- * La règle d'`alivePlays` (multi-ensemble, tout ordre), pour qui tient une
- * liste de coups sans état du réducteur (candidats d'une transcription,
- * ADR-0052).
+ * Le coup `steps` d'une liste tenue à part (les candidats d'une transcription,
+ * ADR-0052) est-il encore atteignable ? Jugé sur le plateau qu'il laisse, comme
+ * les coups du moteur.
+ * @param {PlayState} state
+ * @param {Step[]} steps
+ */
+export function stillReaches(state, steps) {
+    return goalsOf({ ...state, plays: [{ steps: steps ?? [], notation: '', result: null }] }).some((goal) => walk(state, goal, state.steps, (key) => goal.finals.has(key)));
+}
+
+/**
+ * Les pas joués sont-ils parmi ceux de `steps`, dans un ordre quelconque ? Pour
+ * qui n'a pas le plateau ; avec lui, [stillReaches] accepte aussi les chemins
+ * équivalents.
  *
  * @param {Step[]} steps
  * @param {Step[]} played
@@ -123,39 +140,39 @@ export function containsSteps(steps, played) {
  * @returns {Play|null}
  */
 export function completedPlay(state) {
-    return alivePlays(state).find((p) => p.steps.length === state.steps.length) ?? null;
-}
-
-/**
- * Les pas que les coups vivants offrent encore, une fois retiré ce qui est joué.
- * @param {PlayState} state
- * @returns {Step[]}
- */
-function remainingSteps(state) {
-    const played = tally(state.steps);
-    const out = [];
-    const seen = new Set();
-    for (const play of alivePlays(state)) {
-        const left = new Map(tally(play.steps));
-        for (const [k, n] of played) left.set(k, (left.get(k) ?? 0) - n);
-        for (const step of play.steps) {
-            const k = stepKey(step);
-            if ((left.get(k) ?? 0) <= 0 || seen.has(k)) continue;
-            if (!orderFits(state, play, step)) continue;
-            seen.add(k);
-            out.push(step);
-        }
+    const key = boardKey(state.board);
+    for (const goal of goalsOf(state)) {
+        const play = goal.count === state.steps.length ? goal.finals.get(key)?.[0] : undefined;
+        if (play) return play;
     }
-    return out;
+    return null;
 }
 
-// ── L'ordre des pas ──────────────────────────────────────────────────────────
-// `LegalMoves` rend chaque coup dans UN ordre ; le joueur peut en jouer un
-// autre, pourvu que chaque pas soit jouable sur le plateau où il tombe.
+// ── Les chemins ──────────────────────────────────────────────────────────────
 
 /**
- * Les dés du jet, quatre pour un double ; null quand le jet est inconnu (une
- * transcription sans dés saisis) : seules la barre et le jan sont alors vérifiés.
+ * Where a checker on `point` lands with `die`: past the home board is off.
+ * @param {number} point
+ * @param {number} die
+ * @param {number} mover
+ */
+export function landing(point, die, mover) {
+    const to = mover === BLACK ? point - die : point + die;
+    return to <= 0 || to >= 25 ? OFF : to;
+}
+
+/**
+ * The pips a step covers, a bear-off counting from its point.
+ * @param {{from: number, to: number}} step
+ * @param {number} mover
+ */
+export function stepDistance(step, mover) {
+    if (step.to === OFF) return mover === BLACK ? step.from : 25 - step.from;
+    return mover === BLACK ? step.from - step.to : step.to - step.from;
+}
+
+/**
+ * Les dés du jet, quatre pour un double ; null quand le jet est inconnu.
  * @param {PlayState} state
  * @returns {number[]|null}
  */
@@ -166,7 +183,52 @@ function rollDice(state) {
 }
 
 /**
- * Le joueur a-t-il un pion sur l'un des points de `points` ?
+ * L'identité d'un plateau, comme `domain.boardKey` : un point vide n'a pas de couleur.
+ * @param {any} board
+ */
+function boardKey(board) {
+    let key = '';
+    for (const p of board?.points ?? []) key += p.checkers > 0 ? `${p.checkers}${p.color === BLACK ? 'b' : 'w'}` : '.';
+    return `${key}|${(board?.bearoff ?? []).join()}`;
+}
+
+/**
+ * Les plateaux que les coups du moteur laissent, par dés à dépenser et nombre de pas.
+ * @typedef {{ dice: number[], count: number, finals: Map<string, Play[]> }} Goal
+ */
+
+/** @type {WeakMap<Play[], { start: any, roll: string, goals: Goal[] }>} */
+const goalCache = new WeakMap();
+
+/**
+ * Les buts du coup en cours. Jet inconnu : chaque coup porte les siens, lus de
+ * la distance de ses pas.
+ * @param {PlayState} state
+ * @returns {Goal[]}
+ */
+function goalsOf(state) {
+    const start = state.start ?? state.board;
+    const roll = rollDice(state);
+    const cached = goalCache.get(state.plays);
+    if (cached && cached.start === start && cached.roll === String(roll)) return cached.goals;
+
+    /** @type {Map<string, Goal>} */
+    const goals = new Map();
+    for (const play of state.plays) {
+        const dice = roll ?? play.steps.map((s) => stepDistance(s, state.mover)).sort((a, b) => a - b);
+        const id = `${dice}/${play.steps.length}`;
+        const goal = goals.get(id) ?? { dice, count: play.steps.length, finals: new Map() };
+        goals.set(id, goal);
+        const key = boardKey(play.steps.reduce((b, s) => applyStep(b, s, state.mover), start));
+        goal.finals.set(key, [...(goal.finals.get(key) ?? []), play]);
+    }
+    const entry = { start, roll: String(roll), goals: [...goals.values()] };
+    goalCache.set(state.plays, entry);
+    return entry.goals;
+}
+
+/**
+ * Le joueur a-t-il un pion sur l'un des points de `where` ?
  * @param {any} board
  * @param {number} mover
  * @param {(p: number) => boolean} where
@@ -180,12 +242,12 @@ function anyChecker(board, mover, where) {
 }
 
 /**
- * Les dés (valeurs) qui jouent `step` sur `board` parmi `left` ; `[0]` quand le
- * jet est inconnu et que la barre et le jan le permettent ; vide sinon.
+ * Les dés (valeurs) qui jouent `step` sur `board` parmi `left` ; un pas qui
+ * porte son dé (`die`) ne se joue que de celui-là.
  * @param {any} board
  * @param {number} mover
  * @param {Step} step
- * @param {number[]|null} left
+ * @param {number[]} left
  * @returns {number[]}
  */
 function diceFor(board, mover, step, left) {
@@ -193,61 +255,71 @@ function diceFor(board, mover, step, left) {
     if (!p || p.checkers <= 0 || p.color !== mover) return [];
     const bar = barOf(mover);
     if (step.from !== bar && anyChecker(board, mover, (i) => i === bar)) return [];
+    const dice = [...new Set(left)].filter((die) => !step.die || die === step.die);
+    const d = stepDistance(step, mover);
     if (step.to !== OFF) {
-        if (!left) return [0];
-        const d = Math.abs(step.to - step.from);
-        return left.includes(d) ? [d] : [];
+        const to = board.points[step.to];
+        if (!to || (to.checkers >= 2 && to.color !== mover)) return [];
+        return dice.filter((die) => die === d);
     }
     // Sortie : tous les pions dans le jan, celui-ci compris.
     const outside = mover === BLACK ? (/** @type {number} */ i) => i > 6 : (/** @type {number} */ i) => i < 19;
     if (anyChecker(board, mover, outside)) return [];
-    if (!left) return [0];
-    const d = mover === BLACK ? step.from : 25 - step.from;
     const farther = anyChecker(board, mover, mover === BLACK ? (i) => i > step.from : (i) => i < step.from);
-    return [...new Set(left)].filter((die) => die === d || (die > d && !farther));
+    return dice.filter((die) => die === d || (die > d && !farther));
 }
 
 /**
- * Les pas `seq`, dans cet ordre, puis `rest` dans un ordre quelconque, se
- * jouent-ils de `board`, chaque pas d'un dé encore libre ?
- * @param {any} board
- * @param {number} mover
+ * Joue `seq`, puis toute suite jouable des dés restants, jusqu'au nombre de pas
+ * de `goal` ; `visit` reçoit chaque plateau final et arrête tout en rendant vrai.
+ * @param {PlayState} state
+ * @param {Goal} goal
  * @param {Step[]} seq
- * @param {Step[]} rest
- * @param {number[]|null} left
+ * @param {(key: string) => boolean} visit
  * @returns {boolean}
  */
-function playable(board, mover, seq, rest, left) {
-    const [step, ...more] = seq.length ? seq : rest;
-    if (!step) return true;
-    const tries = seq.length ? [[step, more, rest]] : rest.map((s, i) => [s, [], [...rest.slice(0, i), ...rest.slice(i + 1)]]);
-    for (const [st, nextSeq, nextRest] of /** @type {[Step, Step[], Step[]][]} */ (tries)) {
-        for (const die of diceFor(board, mover, st, left)) {
-            const nextLeft = left ? [...left.slice(0, left.indexOf(die)), ...left.slice(left.indexOf(die) + 1)] : null;
-            if (playable(applyStep(board, st, mover), mover, nextSeq, nextRest, nextLeft)) return true;
+function walk(state, goal, seq, visit) {
+    const { mover } = state;
+    const seen = new Set();
+    /**
+     * @param {any} board
+     * @param {number[]} left
+     * @param {number} depth
+     * @returns {boolean}
+     */
+    const from = (board, left, depth) => {
+        const key = boardKey(board);
+        if (seen.has(`${depth}/${left}/${key}`)) return false;
+        seen.add(`${depth}/${left}/${key}`);
+        if (depth === goal.count) return visit(key);
+        const next = depth < seq.length ? [seq[depth]] : openSteps(board, mover, left);
+        for (const step of next) {
+            for (const die of diceFor(board, mover, step, left)) {
+                const i = left.indexOf(die);
+                if (from(applyStep(board, step, mover), [...left.slice(0, i), ...left.slice(i + 1)], depth + 1)) return true;
+            }
         }
-    }
-    return false;
+        return false;
+    };
+    return seq.length <= goal.count && from(state.start ?? state.board, goal.dice, 0);
 }
 
 /**
- * Jouer `step` après les pas déjà joués laisse-t-il un début d'ordre jouable
- * de `play` ? Un état sans plateau de départ ne juge que le pas sur le plateau
- * courant.
- * @param {PlayState} state
- * @param {Play} play
- * @param {Step} step
+ * Les pas d'un dé à essayer sur `board` ; [diceFor] dit ceux qui se jouent.
+ * @param {any} board
+ * @param {number} mover
+ * @param {number[]} left
+ * @returns {Step[]}
  */
-function orderFits(state, play, step) {
-    const seq = [...state.steps, step];
-    const rest = [...play.steps];
-    for (const s of seq) {
-        const i = rest.findIndex((r) => stepKey(r) === stepKey(s));
-        if (i < 0) return false;
-        rest.splice(i, 1);
+function openSteps(board, mover, left) {
+    /** @type {Step[]} */
+    const out = [];
+    for (let from = 0; from < board.points.length; from++) {
+        const p = board.points[from];
+        if (!(p.checkers > 0) || p.color !== mover) continue;
+        for (const die of new Set(left)) out.push({ from, to: landing(from, die, mover), die });
     }
-    if (!state.start) return diceFor(state.board, state.mover, step, null).length > 0;
-    return playable(state.start, state.mover, seq, rest, rollDice(state));
+    return out;
 }
 
 /**
@@ -260,18 +332,22 @@ function hasMoverChecker(state, point) {
 }
 
 /**
- * Joue un pas de `from` vers `to`, ou rend l'état inchangé si aucun coup
- * vivant ne l'offre.
+ * Joue un pas de `from` vers `to`, ou rend l'état inchangé si aucun coup du
+ * moteur n'est plus atteignable ensuite. `die` : le dé que le geste dépense,
+ * gardé sur le pas ; sans lui (un glissé), tout dé qui joue le pas convient.
  * @param {PlayState} state
  * @param {number} from
  * @param {number} to
+ * @param {number} [die]
  * @returns {PlayState}
  */
-export function playHop(state, from, to) {
-    const step = remainingSteps(state).find((s) => s.from === from && s.to === to);
-    if (!step || !hasMoverChecker(state, from)) return state;
-    const board = applyStep(state.board, step, state.mover);
-    return { ...state, board, steps: [...state.steps, { from, to }], selected: null };
+export function playHop(state, from, to, die) {
+    if (!hasMoverChecker(state, from)) return state;
+    /** @type {Step} */
+    const step = die ? { from, to, die } : { from, to };
+    const steps = [...state.steps, step];
+    if (!goalsOf(state).some((goal) => walk(state, goal, steps, (key) => goal.finals.has(key)))) return state;
+    return { ...state, board: applyStep(state.board, step, state.mover), steps, selected: null };
 }
 
 /**
@@ -317,7 +393,7 @@ export function undoLast(state, position) {
     if (state.steps.length === 0) return state;
     const kept = state.steps.slice(0, -1);
     let next = newPlay(position, state.plays);
-    for (const s of kept) next = playHop(next, s.from, s.to);
+    for (const s of kept) next = playHop(next, s.from, s.to, s.die);
     return next;
 }
 
