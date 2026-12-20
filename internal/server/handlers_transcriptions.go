@@ -56,8 +56,10 @@ type transcriptionApplyReq struct {
 
 // transcriptionAssistReq asks for the Propositions of a draft's video.
 type transcriptionAssistReq struct {
-	ID int64 `json:"id"`
-	transcription.AssistRequest
+	ID      int64        `json:"id"`
+	At      int          `json:"at"`
+	Trace   assist.Trace `json:"trace"`
+	NoPrior bool         `json:"noPrior,omitempty"`
 }
 
 // transcriptionMaterializeReq is a whole document of Actions, dice included.
@@ -155,7 +157,7 @@ func (s *Server) transcriptionRoutes() []route {
 			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, clampCandidatePly(req.Ply), s.candidateRanker(scope))
 		})},
 		{http.MethodPost, "/v1/transcriptions.assist", rpcStream(func(ctx context.Context, scope string, req transcriptionAssistReq) iterAssist {
-			return s.transcripts().Assist(ctx, scope, req.ID, req.AssistRequest, s.assistCores(scope))
+			return s.assist(ctx, scope, req)
 		})},
 		{http.MethodPost, "/v1/transcriptions.close", rpcVoid(func(_ context.Context, scope string, req transcriptionSessionReq) error {
 			if err := s.sessionOf(req.SessionID); err != nil {

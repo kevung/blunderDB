@@ -192,6 +192,11 @@ func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
 	unrecorded := append([]transcript.Action{}, doc.Actions[:3]...)
 	unrecorded[1].Kind, unrecorded[1].Steps = transcript.KindUnrecorded, nil
 	unknown := draft(t, svc, doc.Header, unrecorded)
+	nowhere := append([]transcript.Action{}, doc.Actions[:3]...)
+	for i := range nowhere {
+		nowhere[i].RollTickMS = nil
+	}
+	unplaced := draft(t, svc, doc.Header, nowhere)
 	for _, c := range []struct {
 		name string
 		st   *State
@@ -200,6 +205,7 @@ func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
 	}{
 		{"a double without an answer", doubled, AssistRequest{At: 4, Trace: trace}, ErrDoublePending},
 		{"a play nobody wrote", unknown, AssistRequest{At: 3, Trace: trace}, ErrBoardUnknown},
+		{"rolls without a place in the video", unplaced, AssistRequest{At: 3, Trace: trace}, ErrNoRepere},
 		{"no trace", doubled, AssistRequest{At: 2}, assist.ErrBadTrace},
 		{"no such slot", doubled, AssistRequest{At: 9, Trace: trace}, storage.ErrInvalid},
 	} {

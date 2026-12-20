@@ -50,10 +50,11 @@ func (r *assistRun) stop() {
 
 // TranscriptionAssistBatch is what a "transcription-assist:batch" event carries. Tag
 // echoes StartTranscriptionAssist's: a batch can land after the run that replaced
-// its own was started.
+// its own was started. ID is the draft's.
 type TranscriptionAssistBatch struct {
 	transcription.AssistBatch
-	Tag int `json:"tag"`
+	ID  int64 `json:"id"`
+	Tag int   `json:"tag"`
 }
 
 // StartTranscriptionAssist decodes the video of a draft in the background,
@@ -73,7 +74,7 @@ func (a *App) StartTranscriptionAssist(id int64, request string, tag int) error 
 		defer end()
 		defer a.beginVisibleComputation()()
 		err := assistTranscription(ctx, a.db, id, r, func(b transcription.AssistBatch) {
-			a.emitBatch("transcription-assist:batch", TranscriptionAssistBatch{AssistBatch: b, Tag: tag})
+			a.emitBatch("transcription-assist:batch", TranscriptionAssistBatch{AssistBatch: b, ID: id, Tag: tag})
 		})
 		switch {
 		case ctx.Err() != nil:

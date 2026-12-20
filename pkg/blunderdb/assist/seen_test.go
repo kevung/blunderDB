@@ -2,9 +2,11 @@ package assist
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // torn is a picture that shows b, hesitating with a wherever the two differ.
@@ -58,7 +60,11 @@ func TestDecode_SaysWhatThePicturesAlonePrefer(t *testing.T) {
 	}
 	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
 	for _, prior := range []bool{true, false} {
-		d := &Decoder{events, newDecoder(cache, events, []*Reading{torn(v, openingBoard, openingBoard), torn(v, best, blunder)}, v, counted, newPlayCache(), prior, sideBySide)}
+		weighed, err := newDecoder(context.Background(), cache, events, []*Reading{torn(v, openingBoard, openingBoard), torn(v, best, blunder)}, v, counted, newPlayCache(), prior, sideBySide)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := &Decoder{events, weighed}
 		var got []Play
 		if err := d.Decode(context.Background(), Anchor{Board: openingBoard.domain(), Side: domain.Black, NewGame: true}, func(p []Play) bool { got = append(got, p...); return true }); err != nil {
 			t.Fatal(err)
@@ -77,4 +83,24 @@ func TestDecode_SaysWhatThePicturesAlonePrefer(t *testing.T) {
 			t.Errorf("with the prior: %v, seen %+v", p.Steps, p.Seen)
 		}
 	}
+}
+
+// A board out of the decoder's tables is refused; were one to get through, the panic
+// reaches the caller, not the goroutine of a worker that nobody recovers.
+func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {
+	d := doubtfulMatch(2)
+	bad := openingBoard
+	bad[10], bad[6] = -15, 5
+	if err := (&Decoder{make([]Event, 2), d}).Decode(context.Background(), Anchor{Board: bad.domain(), Side: domain.Black}, nil); !errors.Is(err, ErrBadBoard) {
+		t.Errorf("got %v", err)
+	}
+	d.each = func(ctx context.Context, n int, unit func(int, *gammonnet.Searcher)) error {
+		return sideBySide(ctx, n, func(int, *gammonnet.Searcher) { unit(n, nil) })
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("the panic of a unit was lost")
+		}
+	}()
+	_ = d.run(context.Background(), 0, []*hypothesis{startAt(0, openingBoard, player1)}, false, func([]*node) bool { return true })
 }

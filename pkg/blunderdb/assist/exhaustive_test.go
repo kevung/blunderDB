@@ -50,8 +50,12 @@ func doubtfulMatch(n int) *decoder {
 		boards := g.plays(&at, s, roll).boards
 		at, s = boards[rng.IntN(len(boards))], -s
 	}
-	return newDecoder(&DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)},
+	d, err := newDecoder(context.Background(), &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)},
 		events, rests, v, counted, g, true, sideBySide)
+	if err != nil {
+		panic(err)
+	}
+	return d
 }
 
 // The plays the decoder spares are those that would not have been kept: it decides

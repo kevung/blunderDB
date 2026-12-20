@@ -1,6 +1,9 @@
 package assist
 
-import "math"
+import (
+	"context"
+	"math"
+)
 
 const (
 	// places are the 24 points, then player 1's bar and player 2's.
@@ -55,11 +58,14 @@ type persistence struct {
 }
 
 // newPersistence reads rests, one for each event, nil where there is none.
-func newPersistence(rests []*Reading, v View, p params) *persistence {
+func newPersistence(ctx context.Context, rests []*Reading, v View, p params) (*persistence, error) {
 	n := len(rests)
 	m := &persistence{right: math.Log1p(-p.persistent), wrong: math.Log(p.persistent),
 		sums: make([]places31, n+3), scored: make([][]*places31, n+3)}
 	for i := range n + 2 {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		m.sums[i+1] = m.sums[i]
 		if i >= n || rests[i] == nil {
 			continue
@@ -71,7 +77,7 @@ func newPersistence(rests []*Reading, v View, p params) *persistence {
 			}
 		}
 	}
-	return m
+	return m, nil
 }
 
 // contents is the log-probability of what each place holds, tempered and floored:

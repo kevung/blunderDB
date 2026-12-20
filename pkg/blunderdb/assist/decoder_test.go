@@ -108,7 +108,11 @@ func readMatch(t testing.TB, dir string) *match {
 }
 
 func (m *match) decoder(prior bool, each EachFunc) *decoder {
-	return newDecoder(&m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache(), prior, each)
+	d, err := newDecoder(context.Background(), &m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache(), prior, each)
+	if err != nil {
+		panic(err)
+	}
+	return d
 }
 
 func eachMatch(t *testing.T, run func(t *testing.T, dir string)) {
@@ -195,8 +199,12 @@ func TestWholeMatches_DecodedAsPython(t *testing.T) {
 func TestWholeMatches_RollsAsLikelyAsWithPython(t *testing.T) {
 	eachMatch(t, func(t *testing.T, dir string) {
 		m := readMatch(t, dir)
-		for i, e := range m.events {
-			for r, lp := range m.cache.rollsOf(e) {
+		got, err := m.cache.rolls(context.Background(), m.events)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range m.events {
+			for r, lp := range got[i] {
 				if want := m.pythonRolls[i][r]; math.Abs(lp-want) > 1e-6 {
 					t.Errorf("event %d, roll %v: %v, Python %v", i, rolls[r], lp, want)
 				}

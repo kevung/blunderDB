@@ -4,8 +4,11 @@ import (
 	"cmp"
 	"container/heap"
 	"context"
+	"fmt"
 	"math"
+	"runtime/debug"
 	"slices"
+	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
@@ -83,9 +86,10 @@ type hypothesis struct {
 	stay  stay
 }
 
-// decoder finds what was played from the rolls and the boards at rest. Nothing it
-// weighs after an event depends on more than the board and the side to play: to
-// decode from a corrected board is to decode the whole match under that correction.
+// decoder finds what was played from the rolls and the boards at rest. Decoding from
+// a corrected board is close to decoding the whole match under that correction, not
+// the same: how long each place had held its content before the Anchor is lost, as
+// in the reference, so a misreading that began earlier is paid for again.
 type decoder struct {
 	params
 	dice  [][nRolls]float64
@@ -431,13 +435,24 @@ func (m *moment) work(ctx context.Context, first int) error {
 			return nil
 		}
 		plays, looks, left := make([][]found, n), make([][]*look, n), make([]float64, n)
+		var crash atomic.Pointer[string]
 		err := m.each(ctx, n, func(t int, searcher *gammonnet.Searcher) {
+			// The unit runs on a goroutine of its own, where a panic ends the process.
+			defer func() {
+				if p := recover(); p != nil {
+					said := fmt.Sprintf("%v\n%s", p, debug.Stack())
+					crash.Store(&said)
+				}
+			}()
 			if round[t].roll < 0 {
 				looks[t], left[t] = m.missedBefore(round[t].look, searcher)
 			} else {
 				plays[t], left[t] = m.play(round[t], searcher)
 			}
 		})
+		if said := crash.Load(); said != nil {
+			panic(*said)
+		}
 		if err != nil {
 			return err
 		}

@@ -49,6 +49,9 @@ func TestStartTranscriptionAssist_TheLastOneWins(t *testing.T) {
 		switch p := payload[0].(type) {
 		case TranscriptionAssistBatch:
 			e.tag, e.done = p.Tag, p.Done
+			if p.ID != st.ID {
+				t.Errorf("a batch of draft %d, want %d", p.ID, st.ID)
+			}
 		case map[string]int:
 			e.tag = p["tag"]
 		case map[string]any:

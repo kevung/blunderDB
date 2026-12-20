@@ -47,7 +47,7 @@ func newDecoder(t *testing.T, trace []byte, o assist.Options) *assist.Decoder {
 	if o.Each == nil {
 		o.Each = assist.OnCores(gammonnet.ProcessCores())
 	}
-	d, err := assist.NewDecoder(read, o)
+	d, err := assist.NewDecoder(context.Background(), read, o)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestNewDecoder_RefusesAMirror(t *testing.T) {
 		t.Fatal(err)
 	}
 	read.View.HomeRight = false
-	if _, err := assist.NewDecoder(read, assist.Options{}); !errors.Is(err, assist.ErrNotOriented) {
+	if _, err := assist.NewDecoder(context.Background(), read, assist.Options{}); !errors.Is(err, assist.ErrNotOriented) {
 		t.Fatalf("got %v", err)
 	}
 }

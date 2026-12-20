@@ -20,6 +20,11 @@ var (
 	ErrDoublePending = errors.New("transcription: the double before this slot has no answer")
 	// ErrBoardUnknown refuses to decode after a play the record does not carry.
 	ErrBoardUnknown = errors.New("transcription: the board before this slot is not known")
+	// ErrBoardImpossible refuses to decode from a board no game can reach.
+	ErrBoardImpossible = errors.New("transcription: the board before this slot does not hold fifteen checkers a side")
+	// ErrNoRepere refuses to decode after a roll nobody placed in the video: where
+	// to go on from is not known, and what was played would be proposed again.
+	ErrNoRepere = errors.New("transcription: the roll before this slot has no place in the video")
 )
 
 // AssistReasonGameEnd is the Reason of the Propositions that close a game whose end
@@ -108,14 +113,23 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 			return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrBoardUnknown)
 		}
 	}
-	decoder, err := assist.NewDecoder(&r.Trace, assist.Options{NoPrior: r.NoPrior, Each: each})
+	if !ann.Next.GameStart && !ann.Next.Position.Board.Whole() {
+		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrBoardImpossible)
+	}
+	decoder, err := assist.NewDecoder(ctx, &r.Trace, assist.Options{NoPrior: r.NoPrior, Each: each})
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
 	if err != nil {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
 	// The Propositions from the slot on are replaced whatever is found.
 	doc.Actions = transcript.MergeProposed(doc.Actions, r.At, nil)
 	p := &proposer{doc: doc, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
-	from, until := p.bounds()
+	from, until, ok := p.bounds()
+	if !ok {
+		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
+	}
 	if p.until >= 0 && until <= from {
 		p.end()
 		return nil
@@ -181,8 +195,9 @@ func (p *proposer) end() {
 }
 
 // bounds is the first event after what the draft holds before the slot, and the one
-// of the first roll of the user after it, where the decoding stops.
-func (p *proposer) bounds() (from, until int) {
+// of the first roll of the user after it, where the decoding stops. ok is false when
+// the last roll before the slot has no place in the video.
+func (p *proposer) bounds() (from, until int, ok bool) {
 	p.until = -1
 	rolls := []int{}
 	for i, a := range p.doc.Actions[:p.at] {
@@ -198,12 +213,15 @@ func (p *proposer) bounds() (from, until int) {
 		}
 	}
 	paired := pairRolls(p.doc.Actions, rolls, p.events)
+	ok = true
 	for i := range rolls[:before] {
+		ms, placed := p.doc.Actions[rolls[i]].Repere()
 		if paired[i] >= 0 {
 			from = paired[i] + 1
-		} else if ms, ok := p.doc.Actions[rolls[i]].Repere(); ok {
+		} else if placed {
 			from = max(from, p.after(ms))
 		}
+		ok = paired[i] >= 0 || placed
 	}
 	if p.until >= 0 {
 		// A roll nobody can place in the video stops the decoding at once.
@@ -214,7 +232,7 @@ func (p *proposer) bounds() (from, until int) {
 			until = p.after(ms)
 		}
 	}
-	return from, until
+	return from, until, ok
 }
 
 // after is the first event starting after ms.

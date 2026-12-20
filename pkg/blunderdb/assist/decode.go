@@ -14,6 +14,9 @@ import (
 // mirror of the calibration: every play read from it would be wrong.
 var ErrNotOriented = errors.New("assist: the calibration does not match the board seen at the start of the games")
 
+// ErrBadBoard reports an Anchor whose board no game can reach.
+var ErrBadBoard = errors.New("assist: the board to start from does not hold fifteen checkers a side")
+
 // EachFunc runs unit for every i below n, side by side where it can, and returns
 // once all are done, or ctx's error. searcher may be nil: the unit then takes a
 // pooled one.
@@ -34,8 +37,9 @@ type Decoder struct {
 	d      *decoder
 }
 
-// NewDecoder reads t: its rolls, its boards at rest, the sense it is seen in.
-func NewDecoder(t *Trace, o Options) (*Decoder, error) {
+// NewDecoder reads t: its rolls, its boards at rest, the sense it is seen in. It
+// returns ctx's error as soon as ctx ends.
+func NewDecoder(ctx context.Context, t *Trace, o Options) (*Decoder, error) {
 	events, err := t.Events()
 	if err != nil {
 		return nil, err
@@ -55,7 +59,11 @@ func NewDecoder(t *Trace, o Options) (*Decoder, error) {
 	if each == nil {
 		each = oneByOne
 	}
-	return &Decoder{events, newDecoder(&t.Dice, events, rests, start.View, counted, newPlayCache(), !o.NoPrior, each)}, nil
+	d, err := newDecoder(ctx, &t.Dice, events, rests, start.View, counted, newPlayCache(), !o.NoPrior, each)
+	if err != nil {
+		return nil, err
+	}
+	return &Decoder{events, d}, nil
 }
 
 func oneByOne(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
@@ -132,8 +140,11 @@ type Play struct {
 // Decode finds the plays from a on. They are handed to settled in order, as soon as
 // nothing later in the video can change them and what follows each is settled too;
 // settled stops the decoding by returning false. Decode returns ctx's error as soon
-// as ctx ends.
+// as ctx ends, and ErrBadBoard for a board that is none.
 func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) bool) error {
+	if !a.Board.Whole() {
+		return ErrBadBoard
+	}
 	b := packed(a.Board)
 	sides := []side{player1, player2}
 	if a.Side != domain.None {
@@ -260,12 +271,19 @@ func sideOf(color int) side {
 }
 
 // newDecoder weighs the events of a video and the boards at rest before them.
-func newDecoder(c *DiceCache, events []Event, rests []*Reading, v View, p params, cache *playCache, prior bool, each EachFunc) *decoder {
+func newDecoder(ctx context.Context, c *DiceCache, events []Event, rests []*Reading, v View, p params, cache *playCache, prior bool, each EachFunc) (*decoder, error) {
 	n := len(events)
-	d := &decoder{params: p, dice: make([][nRolls]float64, n), rests: newPersistence(rests, v, p),
+	dice, err := c.rolls(ctx, events)
+	if err != nil {
+		return nil, err
+	}
+	stays, err := newPersistence(ctx, rests, v, p)
+	if err != nil {
+		return nil, err
+	}
+	d := &decoder{params: p, dice: dice, rests: stays,
 		shown: make([]bool, n), gap: make([]bool, n), stale: make([]bool, n), cache: cache, prior: prior, each: each, slack: slack}
-	for i, e := range events {
-		d.dice[i] = c.rollsOf(e)
+	for i := range events {
 		d.shown[i] = rests[i] != nil
 	}
 	end := int64(0)
@@ -285,5 +303,5 @@ func newDecoder(c *DiceCache, events []Event, rests []*Reading, v View, p params
 		}
 		end = e.T1
 	}
-	return d
+	return d, nil
 }
