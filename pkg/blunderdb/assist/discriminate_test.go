@@ -279,31 +279,38 @@ func boardWith(black, white map[int]int) domain.Board {
 	return b
 }
 
-// An opponent who dances leaves the board to the same player, whose next play
-// must not read as another play of this roll.
-func TestDiscriminate_OpponentDances(t *testing.T) {
+// An opponent who cannot play any roll leaves the board to the same player, whose
+// next play must not read as another play of this roll. One who may enter keeps
+// the turn: what is not his play does not confirm the one before.
+func TestDiscriminate_OpponentOnTheBar(t *testing.T) {
 	onBar := map[int]int{0: 2, 19: 4, 20: 3, 21: 3, 22: 3}
 	for name, c := range map[string]struct {
-		board      domain.Board
-		play, next string
-		roll       [2]int
+		board       domain.Board
+		play, next  string
+		roll        [2]int
+		once, twice Verdict
 	}{
-		"on every roll":  {boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 8: 1}, onBar), "8/3 3/off", "6/1 6/3", [2]int{5, 3}},
-		"on some of his": {boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 6: 4, 13: 3}, onBar), "13/8 13/10", "10/9 6/3", [2]int{3, 1}},
+		"shut out": {
+			boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 8: 1}, onBar), "8/3 3/off", "6/1 6/3", [2]int{5, 3},
+			Verdict{State: Sure}, Verdict{State: Sure, Answered: true},
+		},
+		"one point open": {
+			boardWith(map[int]int{1: 2, 2: 2, 3: 2, 4: 2, 6: 4, 13: 3}, onBar), "13/8 13/10", "8/2 6/1", [2]int{6, 5},
+			Verdict{State: Check, Reason: ReasonUnsettled}, Verdict{State: Check, Reason: ReasonUnsettled},
+		},
 	} {
 		pos := domain.Position{Board: c.board, Dice: [2]int{5, 3}, PlayerOnRoll: domain.Black, DecisionType: domain.CheckerAction}
 		at, played := after(t, pos, c.play)
+		c.once.Index, c.twice.Index = at, at
 		next := played
 		next.Dice, next.PlayerOnRoll = c.roll, domain.Black
 		_, gone := after(t, next, c.next)
-		first, then := seeing(played.Board, seat, 7), seeing(gone.Board, seat, 7)
-		for readings, want := range map[*[]Reading]Verdict{
-			{first, then}:       {Index: at, State: Sure},
-			{first, then, then}: {Index: at, State: Sure, Answered: true},
-		} {
-			if got, err := Discriminate(pos, *readings, seat); err != nil || got != want {
-				t.Errorf("%s, %d pictures: got %+v, %v, want %+v", name, len(*readings), got, err, want)
-			}
+		first, then := seeing(played.Board, seat, 12), seeing(gone.Board, seat, 12)
+		if got, err := Discriminate(pos, []Reading{first, then}, seat); err != nil || got != c.once {
+			t.Errorf("%s: got %+v, %v, want %+v", name, got, err, c.once)
+		}
+		if got, err := Discriminate(pos, []Reading{first, then, then}, seat); err != nil || got != c.twice {
+			t.Errorf("%s, seen twice: got %+v, %v, want %+v", name, got, err, c.twice)
 		}
 	}
 }

@@ -215,31 +215,33 @@ func moveChecker(b domain.Board, side int, s domain.CheckerStep) (domain.Board, 
 	return b, true
 }
 
-// nextBoards are the boards the next play of the game can lead to, after side
-// played: any roll of the opponent and, when he may dance, any roll of side.
+// nextBoards are the boards the next play of the game can lead to after side
+// played: any roll of the opponent or, when he cannot play any, any roll of side.
+// When he merely may dance, only his own plays count: side's next one would also
+// confirm a play misread from his.
 func nextBoards(after domain.Position, side int) []domain.Board {
-	after.DecisionType = domain.CheckerAction
-	seen := map[[26]domain.Point]bool{after.Board.Points: true}
+	if boards := anyRollBoards(after, 1-side); len(boards) > 0 {
+		return boards
+	}
+	return anyRollBoards(after, side)
+}
+
+// anyRollBoards are the boards any roll of side can lead to.
+func anyRollBoards(from domain.Position, side int) []domain.Board {
+	from.PlayerOnRoll = side
+	from.DecisionType = domain.CheckerAction
+	seen := map[[26]domain.Point]bool{from.Board.Points: true}
 	var out []domain.Board
-	add := func(side int) (danced bool) {
-		after.PlayerOnRoll = side
-		for a := 1; a <= 6; a++ {
-			for b := a; b <= 6; b++ {
-				after.Dice = [2]int{a, b}
-				plays := domain.LegalMoves(&after)
-				danced = danced || len(plays) == 0
-				for _, p := range plays {
-					if !seen[p.Result.Board.Points] {
-						seen[p.Result.Board.Points] = true
-						out = append(out, p.Result.Board)
-					}
+	for a := 1; a <= 6; a++ {
+		for b := a; b <= 6; b++ {
+			from.Dice = [2]int{a, b}
+			for _, p := range domain.LegalMoves(&from) {
+				if !seen[p.Result.Board.Points] {
+					seen[p.Result.Board.Points] = true
+					out = append(out, p.Result.Board)
 				}
 			}
 		}
-		return danced
-	}
-	if add(1 - side) {
-		add(side)
 	}
 	return out
 }
