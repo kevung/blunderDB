@@ -93,6 +93,10 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 	}
 	unfinished := unfinishedBoards(pos, plays)
 	out := none
+	// wasSure: the play kept in out was sure when it was last read. An answer gives
+	// that certainty back after an unsettled picture, it never creates it; and a play
+	// read narrowly does not hold against another one read clearly.
+	wasSure := false
 	var replies []domain.Board
 	for _, r := range readings {
 		if err := r.check(); err != nil {
@@ -107,13 +111,13 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 				out.Answered = true
 				break
 			}
-			if play != out.Index {
+			if play != out.Index && wasSure {
 				rival = max(rival, reply)
 			}
 		}
 		if before > score && before >= r.ceiling()-fitGap {
 			// Not played yet, or taken back.
-			out = none
+			out, wasSure = none, false
 			continue
 		}
 		if score < r.ceiling()-fitGap || rival > score {
@@ -129,9 +133,9 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 		if play != out.Index {
 			replies = replyBoards(plays[play].Result, pos.PlayerOnRoll)
 		}
-		out = next
+		out, wasSure = next, next.State == Sure
 	}
-	if out.Answered && out.Reason == ReasonUnsettled {
+	if out.Answered && out.Reason == ReasonUnsettled && wasSure {
 		out.State, out.Reason = Sure, ""
 	}
 	return out, nil

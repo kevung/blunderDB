@@ -200,7 +200,7 @@ func TestDiscriminate(t *testing.T) {
 	shifted.Points[17], shifted.Points[15] = shifted.Points[15], shifted.Points[17]
 
 	// Nearly as well the answer to 8/5 6/5 as another play with the opponent's checkers astray.
-	_, between := after(t, pos, "8/5 5/4")
+	betweenAt, between := after(t, pos, "8/5 5/4")
 	_, wide := after(t, reply, "24/22 13/9")
 	for _, p := range []int{1, 3, 12, 16} {
 		between.Board.Points[p] = wide.Board.Points[p]
@@ -236,6 +236,8 @@ func TestDiscriminate(t *testing.T) {
 		"another play, or the answer to this one":   {[]Reading{see(afterMade.Board), seeing(between.Board, seat, 4)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
 		"an answer read loosely":                    {[]Reading{see(afterMade.Board), worn(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled}},
 		"a hand, then the opponent's answer":        {[]Reading{see(afterMade.Board), see(far), see(replied.Board)}, Verdict{Index: made, State: Sure, Answered: true}},
+		"hardly told apart, a hand, then an answer": {[]Reading{seeing(afterMade.Board, seat, 1), see(far), see(replied.Board)}, Verdict{Index: made, State: Check, Reason: ReasonUnsettled, Answered: true}},
+		"hardly told apart, then another play":      {[]Reading{seeing(afterMade.Board, seat, 1), seeing(between.Board, seat, 4)}, Verdict{Index: betweenAt, State: Sure}},
 		"hardly told apart from another play":       {[]Reading{seeing(afterMade.Board, seat, 1)}, Verdict{Index: made, State: Check, Reason: ReasonClose}},
 	} {
 		got, err := Discriminate(pos, c.readings, seat)
