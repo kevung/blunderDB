@@ -152,6 +152,13 @@ export function scaledLuma(image, scale) {
     return (scale < 1 ? shrink : enlarge)(image, width, height, 1 / scale);
 }
 
+/** Luminance à l'échelle de l'image. @param {{ data: ArrayLike<number>, width: number, height: number }} image RGBA @returns {Raster} */
+export function toLuma({ data, width, height }) {
+    const out = new Uint8Array(width * height);
+    for (let i = 0, p = 0; i < out.length; i++, p += 4) out[i] = luma(data[p], data[p + 1], data[p + 2]);
+    return { data: out, width, height };
+}
+
 /**
  * Luminance à mi-échelle. Un côté impair est arrondi au pair ; sa dernière case, si elle déborde,
  * ne moyenne que les pixels présents.

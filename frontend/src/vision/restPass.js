@@ -18,14 +18,14 @@ import { openPassStore } from './passStore.js';
  *
  * @typedef {{ signature: string }} RestPassHead ce dont les lectures dépendent
  * @typedef {{ ms: number, previousEndMs: number | null, rest: Rest | null }} StoredRest
- *   `ms` : le jet ; `rest` est null quand aucune image ne montre le plateau
+ *   `ms` : le jet ; `rest` est null quand l'image choisie ne montre pas le plateau, ou qu'il n'y en a pas
  * @typedef {import('./passStore.js').PassStore<RestPassHead, StoredRest>} RestStore
  */
 
 export const REST_DB_NAME = 'blunderdb-vision-rests';
 
 /** À augmenter quand le calcul change à poids égaux (recalage) : les repos d'avant sont relus. */
-const CHAIN_VERSION = 1;
+const CHAIN_VERSION = 2;
 
 /**
  * @param {string} pass @param {{ indexedDB?: IDBFactory }} [options] @returns {Promise<RestStore>}
@@ -41,15 +41,16 @@ export const openRestStore = (pass, options) => openPassStore(REST_DB_NAME, pass
  * @param {{ width: number, height: number, phaseMs: number, grab: (ms: number, signal?: AbortSignal) => Promise<Raster> }} options.capture
  * @param {DiceEvent[]} options.events croissants
  * @param {[number, number][]} options.corners les coins de la calibration, dont `read` dépend
+ * @param {number} options.calibrationMs l'image où ils ont été cliqués, sur laquelle `read` recale les autres
  * @param {(image: Raster) => Promise<BoardReading | null>} options.read null quand le plateau n'est pas retrouvé
  * @param {RestStore} options.store
  * @param {(progress: { done: number, total: number }) => void} [options.onProgress]
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<Rest[]>}
  */
-export async function runRestPass({ capture, events, corners, read, store, onProgress = () => {}, signal }) {
+export async function runRestPass({ capture, events, corners, calibrationMs, read, store, onProgress = () => {}, signal }) {
     signal?.throwIfAborted();
-    const signature = JSON.stringify([CHAIN_VERSION, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, corners]);
+    const signature = JSON.stringify([CHAIN_VERSION, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, corners, calibrationMs]);
     if ((await store.head())?.signature !== signature) {
         await store.clear();
         await store.putHead({ signature });

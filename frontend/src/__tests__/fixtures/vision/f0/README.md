@@ -35,3 +35,8 @@ une formule entière (fond, disques, bruit) que le test refait, jamais tirée d'
 
 L'égalité à l'octet vaut contre OpenCV 5.0 en AVX2, coins en float32 ; refaite sur un autre processeur, la
 référence peut bouger de ±1 sur quelques pixels.
+
+# Recalage
+
+`synthetic-registration.json`, écrit par `~/src/vision-proto/export/recalage_js.py <dossier>` : la même image
+synthétique avant et après un mouvement connu ; coins, points suivis et homographie selon OpenCV.

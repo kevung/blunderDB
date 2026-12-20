@@ -24,7 +24,7 @@ const SURE = { index: 4, state: 'sure', ms: 12000, answered: false };
 const NONE = { index: -1, state: 'check', reason: 'noPlay', ms: 0, answered: false };
 
 /** @param {any} [over] */
-function bench({ mark = 1, oriented = true, verdict = SURE, grab, ...over } = {}) {
+function bench({ mark = 1, found = () => true, oriented = true, verdict = SURE, grab, ...over } = {}) {
     /** @type {any[]} */
     const told = [];
     /** @type {any[]} */
@@ -41,7 +41,7 @@ function bench({ mark = 1, oriented = true, verdict = SURE, grab, ...over } = {}
         worker.postMessage = (/** @type {any} */ m) => {
             asked.push(m);
             const board = { points: new Float32Array(1152), bar: new Float32Array(10), seen: new Float32Array(24) };
-            queueMicrotask(() => worker.onmessage({ data: { id: m.id, result: m.kind === 'mark' ? mark : board } }));
+            queueMicrotask(() => worker.onmessage({ data: { id: m.id, result: m.kind === 'calibrate' ? mark : found() ? board : null } }));
         };
         return worker;
     };
@@ -78,7 +78,7 @@ describe('reading the play of a roll', () => {
         b.assistant.start(roll('b'));
         await finished(b.told, 'b');
         expect(b.decide.mock.calls.some(([r]) => r.known)).toBe(false);
-        expect(b.asked.filter((m) => m.kind === 'mark')).toHaveLength(1);
+        expect(b.asked.filter((m) => m.kind === 'calibrate')).toHaveLength(1);
     });
 
     it('checks the board again after a roll whose play it did not see', async () => {
@@ -96,6 +96,37 @@ describe('reading the play of a roll', () => {
         b.assistant.start(roll());
         await finished(b.told);
         expect(b.decide).toHaveBeenCalledTimes(2);
+    });
+
+    it('registers on the picture the corners were clicked on, before any other', async () => {
+        const grab = vi.fn(async (/** @type {number} */ ms) => ({ ms, width: 160, height: 120, data: new Uint8ClampedArray(160 * 120 * 4).fill(90) }));
+        const b = bench({ grab });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(grab.mock.calls[0][0]).toBe(500);
+        expect(b.asked.map((m) => m.kind)).toEqual(['calibrate', 'board', 'board', 'board', 'board']);
+        expect(b.asked[0].corners).toEqual(CORNERS);
+    });
+
+    it('a picture whose board is not found is left out, its window read all the same', async () => {
+        let boards = 0;
+        const b = bench({ found: () => ++boards !== 2 });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.decide.mock.calls.slice(1).map(([r]) => r.readings.length)).toEqual([1, 2]);
+        expect(b.told.at(-1)).toMatchObject({ verdict: SURE, readToMs: 20000 });
+    });
+
+    it.each([
+        ['before the roll', () => false, 0],
+        ['after it', (/** @type {number} */ n) => n === 1, 1]
+    ])('board not found %s: unreadable', async (_when, found, decisions) => {
+        let boards = 0;
+        const b = bench({ found: () => found(++boards) });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.told.at(-1)).toMatchObject({ problem: 'unreadable', verdict: null });
+        expect(b.decide).toHaveBeenCalledTimes(decisions);
     });
 
     it.each([

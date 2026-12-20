@@ -89,6 +89,8 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
         close = () => {
             close = null;
             opening = null;
+            // The next Worker has to be shown the calibration picture again.
+            light = null;
             lane.close();
             discard(video);
         };
@@ -117,12 +119,11 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
         const { video, lane, capture } = await (opening ??= open());
         signal.throwIfAborted();
         const grab = capture.grab;
-        const ask = (/** @type {any} */ image, /** @type {object} */ message) =>
-            lane.ask({ ...message, corners, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
+        const ask = (/** @type {any} */ image, /** @type {object} */ message) => lane.ask({ ...message, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
         const board = (/** @type {any} */ image) => ask(image, { kind: 'board' });
 
         if (light === null) {
-            const color = await ask(await grab(player1.ms, signal), { kind: 'mark', at: player1.at });
+            const color = await ask(await grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
             signal.throwIfAborted();
             if (color === null) return tell({ problem: 'color' });
             light = color === 1;
@@ -130,8 +131,10 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
         if (!view) {
             const rest = await restBeforeRoll({ grab, previousEndMs: roll.previousEndMs, rollMs: roll.rollMs, signal });
             if (!rest.image) return tell({ problem: 'unreadable' });
-            const known = payload(await board(rest.image), rest.ms);
+            const before = await board(rest.image);
             signal.throwIfAborted();
+            if (!before) return tell({ problem: 'unreadable' });
+            const known = payload(before, rest.ms);
             const answer = await decide({ position: roll.position, view: { homeRight, player1Bottom: true, player1Light: light }, known, readings: [] });
             signal.throwIfAborted();
             if (!answer.oriented) return tell({ problem: 'orientation' });
@@ -163,7 +166,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
         });
         signal.throwIfAborted();
         const last = /** @type {Verdict | null} */ (verdict);
-        // Nothing the picture shows is a play of this roll: the camera may have moved, so the next
+        // Nothing the picture shows is a play of this roll: the board may have been turned round, so the next
         // roll checks the board again.
         if (!last || last.index < 0) view = null;
         tell(readings.length > 0 ? { verdict: last, readToMs } : { problem: 'unreadable' });
