@@ -86,6 +86,7 @@ export function createCursorFollower({ startMs = 0 } = {}) {
     let lastCursor;
     /** @type {{cursor: number, key: number | 'end' | null} | null} */
     let held = null;
+    let lastShown = false;
 
     return {
         /**
@@ -106,9 +107,12 @@ export function createCursorFollower({ startMs = 0 } = {}) {
             lastMs = ms;
             if (first && startMs > 0 && Math.abs(ms - startMs) <= PLACED_SLACK_MS) lastKey = key;
 
-            // A Cursor the follower did not put there was placed by hand.
-            if (lastCursor !== undefined && cursor !== lastCursor) held = { cursor, key };
+            // A Cursor the follower did not put there was placed by hand; so was an Action it
+            // only showed, once the user chose it.
+            const shown = annotated.shown === true;
+            if (lastCursor !== undefined && (cursor !== lastCursor || (lastShown && !shown))) held = { cursor, key };
             lastCursor = cursor;
+            lastShown = shown;
 
             // While the user types, transitions pass by unheeded. A still clock is no
             // transition either: it is weighed on the next instant that moves, and the
@@ -130,6 +134,7 @@ export function createCursorFollower({ startMs = 0 } = {}) {
             const target = key === 'end' ? actions.length : key;
             if (target === cursor) return null;
             lastCursor = target;
+            lastShown = false;
             return target;
         },
 
@@ -168,16 +173,18 @@ function released(held, spans, key, ms) {
 }
 
 /**
- * Whether the user is typing an Action: a die or a play picked, or an entry that no
- * longer says what the Action under it says. The Cursor never leaves it then.
+ * Whether the user is typing an Action: a die or a play picked, a resignation waiting for its
+ * level, an insertion open among the Actions, or an entry that no longer says what the Action
+ * under it says. The Cursor never leaves it then.
  *
  * @param {any} annotated - `transcript.Annotated`
  * @param {{phase?: string} | null | undefined} keys - the panel's key state
  */
 export function isTyping(annotated, keys) {
-    if (keys?.phase === 'die1' || keys?.phase === 'candidate') return true;
+    if (keys?.phase === 'die1' || keys?.phase === 'candidate' || keys?.phase === 'resign') return true;
     const e = annotated?.entry;
     if (!e) return false;
+    if (!e.replacing && e.at < (annotated.actions?.length ?? 0)) return true;
     const dice = e.dice ?? [0, 0];
     if (!e.replacing) return dice[0] > 0 || dice[1] > 0 || !!e.notation;
     const info = annotated.actions?.[e.at];
@@ -205,4 +212,29 @@ export function typedRoll(annotated, keys) {
     if (!info || !ROLLING_KINDS.has(info.kind)) return false;
     const was = info.before?.dice ?? [0, 0];
     return Math.min(...dice) !== Math.min(...was) || Math.max(...dice) !== Math.max(...was);
+}
+
+/**
+ * Where the video was when the user went back over what is already written: the furthest instant
+ * reached with the Cursor at the end of the document, in the part not yet transcribed, since the
+ * last Action was recorded there. `Fin` brings the video back to it.
+ */
+export function createTypingPoint() {
+    /** @type {number | null} */
+    let point = null;
+    let count = -1;
+    return {
+        /** @param {number | null} ms the video's instant @param {any} annotated `transcript.Annotated` */
+        see(ms, annotated) {
+            if (ms === null || !annotated) return;
+            const actions = annotated.actions ?? [];
+            const recorded = actions.length !== count;
+            count = actions.length;
+            if ((annotated.cursor ?? count) < count) return;
+            const key = coveringAt(actionSpans(actions), ms);
+            if (typeof key === 'number') return;
+            if (recorded || point === null || ms > point) point = ms;
+        },
+        at: () => point
+    };
 }

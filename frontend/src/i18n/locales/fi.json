@@ -1532,6 +1532,7 @@
             "edit": "Siirto {n}"
         },
         "modeEnter": "Enter: vahvista {move}",
+        "modeToEnd": "Takaisin loppuun (End)",
         "modeDigits": {
             "die1": "numerot: täydennä heitto",
             "answer": "ei noppia: vastaa tuplaukseen",

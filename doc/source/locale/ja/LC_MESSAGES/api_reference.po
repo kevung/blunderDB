@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:29+0100\n"
+"POT-Creation-Date: 2026-12-20 16:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -41,11 +41,11 @@ msgstr ""
 "参照)、レスポンスの形式(JSON、またはストリーミングリストの場合は NDJSON)と、存在する場合は任意の ``Idempotency-"
 "Key`` ヘッダーへの言及を含みます。"
 
-#: ../../source/api_reference.rst:487
+#: ../../source/api_reference.rst:494
 msgid "Idempotence"
 msgstr "冪等性"
 
-#: ../../source/api_reference.rst:489
+#: ../../source/api_reference.rst:496
 msgid ""
 "La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les "
 "lectures sont sans effet de bord, et les écritures de ``positions.*`` "
@@ -67,11 +67,11 @@ msgstr ""
 " ``positions.save`` です。同じキーで再送された呼び出しは、効果を繰り返さず最初の試行の結果を返します。上の表の"
 "「(Idempotency-Key)」の印を参照してください。それ以外のメソッドはこのヘッダーを必要とせず、受け付けません。"
 
-#: ../../source/api_reference.rst:501
+#: ../../source/api_reference.rst:508
 msgid "Lectures conditionnelles"
 msgstr "条件付き読み取り"
 
-#: ../../source/api_reference.rst:503
+#: ../../source/api_reference.rst:510
 msgid ""
 "Les méthodes marquées « (ETag) » rendent un en-tête ``ETag``. Le renvoyer"
 " dans ``If-None-Match`` obtient une réponse ``304`` sans corps tant que "
@@ -82,11 +82,11 @@ msgstr ""
 "に付けて送り返すと、メソッドが読み取る内容に変化がない限り、本文のない ``304`` 応答が返ります — "
 ":ref:`headless_direction` を参照してください。"
 
-#: ../../source/api_reference.rst:508
+#: ../../source/api_reference.rst:515
 msgid "Enregistrer et lire une analyse"
 msgstr "解析の保存と読み込み"
 
-#: ../../source/api_reference.rst:510
+#: ../../source/api_reference.rst:517
 msgid ""
 "``analyses.save`` enregistre l'analyse telle quelle et remplace celle que"
 " la position portait : rien de l'ancienne n'est gardé. ``analyses.merge``"
@@ -110,7 +110,7 @@ msgstr ""
 "が先頭になります。デスクトップ版の読み方と同じです。``analyses.load`` の応答にはすべて ``X-Blunderdb-With-"
 "Played`` ヘッダーが付きます。これを返さないデーモンは ``withPlayed`` を無視し、試合の手を含まない解析を返します。"
 
-#: ../../source/api_reference.rst:522
+#: ../../source/api_reference.rst:529
 msgid ""
 "``checkerAnalysis`` est la vue fusionnée des coups candidats : pour "
 "chaque coup, l'évaluation la plus profonde. Quand plusieurs sources ont "
@@ -133,7 +133,7 @@ msgstr ""
 "がそのソースです。その手が複数の深さを持つ場合も同じです（XG "
 "は最善の手をロールアウトし、ほかの手はより浅く評価します）。再度インポートされたソースは自身の項目を置き換えます。"
 
-#: ../../source/api_reference.rst:533
+#: ../../source/api_reference.rst:540
 msgid ""
 "Quand ``allCheckerAnalyses`` est absent et que les coups de "
 "``checkerAnalysis`` portent plusieurs ``analysisEngine``, la position a "
@@ -146,11 +146,11 @@ msgstr ""
 "``analysisEngine``\\ を持つ場合、そのポジションは 2.58.0 "
 "より前のスキーマで複数のエンジンにより解析されています。各手は最も深い評価を持ち、各エンジン単独の評価はもはやわかりません。このときソースは利用できず、新たなインポートでも再構築されません。"
 
-#: ../../source/api_reference.rst:540
+#: ../../source/api_reference.rst:547
 msgid "Lire les coups d'un match"
 msgstr "マッチの手を読む"
 
-#: ../../source/api_reference.rst:542
+#: ../../source/api_reference.rst:549
 msgid ""
 "Chaque coup que rendent ``matches.moves`` et ``matches.movesByMatch`` est"
 " jugé par l'analyse enregistrée de sa position, sans qu'aucun moteur ne "
@@ -177,7 +177,7 @@ msgstr ""
 "``Take`` または ``Pass`` です。これは ``error_mp`` "
 "の元となる誤差そのものによって順位付けされ、解析が持つ最善アクションのラベルによることはありません。インポートされたラベルは、それに付随するエクイティと矛盾することがあるためです。コストが等しい場合は、実際に選んだ判断になります。"
 
-#: ../../source/api_reference.rst:556
+#: ../../source/api_reference.rst:563
 msgid ""
 "Sans analyse du type voulu, les trois champs sont absents. ``error_mp`` "
 "l'est aussi quand le coup joué ne figure pas parmi les candidats, alors "
@@ -187,7 +187,7 @@ msgstr ""
 "適切な種類の解析がない場合、三つのフィールドはすべて省略されます。実際の手が候補に含まれない場合も ``error_mp`` は省略されますが、 "
 "``best_move`` は返されます。複数のマッチで到達した局面は、それぞれで同じ最善手を示します。"
 
-#: ../../source/api_reference.rst:560
+#: ../../source/api_reference.rst:567
 msgid ""
 "Un client affiche « mieux » seulement quand ``error_mp`` est présent et "
 "non nul ; il ne compare pas le coup joué à ``best_move`` ou "
@@ -198,11 +198,11 @@ msgstr ""
 "や ``best_cube_action`` "
 "と文字列比較することはしません。同じ手でも表記が異なることがあり、エクイティの等しい二つの手はどちらもコスト 0 だからです。"
 
-#: ../../source/api_reference.rst:566
+#: ../../source/api_reference.rst:573
 msgid "Repères d'une transcription"
 msgstr "文字起こしのタイムコード"
 
-#: ../../source/api_reference.rst:568
+#: ../../source/api_reference.rst:575
 msgid ""
 "Un geste de ``transcriptions.apply`` peut porter l'instant de la vidéo où"
 " il est fait, en millisecondes depuis le début du média : ``TickMS``, lu "
@@ -229,21 +229,50 @@ msgstr ""
 "またはローカルパス)を関連付け、空文字列はそれを解除します。``set_header`` "
 "も、ヘッダーが動画ソースを指定している場合はそれを設定しますが、消去することはありません。"
 
-#: ../../source/api_reference.rst:580
+#: ../../source/api_reference.rst:587
 msgid ""
 "Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la "
 "fin du document au-delà de la dernière, sans rien écrire ni s'empiler sur"
 " la pile d'annulation : c'est ainsi que le curseur suit une vidéo en "
-"lecture. Une ``decision_ms`` accompagnée de ``decision_estimated`` est "
-"une estimation : un coup sans repère d'action, mesuré du jet au premier "
-"instant de l'action suivante."
+"lecture. Avec ``Shown``, l'action n'est que montrée (``annotated.shown``)"
+" : un dé, un geste de videau ou un abandon s'écrivent au bout du document"
+" au lieu de la remplacer ; ``dance`` y est refusé, faute de jet. Tout "
+"autre geste qui la vise la choisit, ``cursor_to`` compris. Sans "
+"``Shown``, l'action est choisie, et la saisie la corrige sur place."
 msgstr ""
 "``seek_cursor`` ジェスチャーは、カーソルを順位 ``At`` "
-"のアクション（最後を越えれば文書の末尾）に置きます。何も書き込まず、元に戻すスタックにも積みません。カーソルが再生中の動画を追うのはこの仕組みによります。``decision_estimated``"
-" を伴う ``decision_ms`` "
+"のアクション（最後を越えれば文書の末尾）に置きます。何も書き込まず、元に戻すスタックにも積みません。カーソルが再生中の動画を追うのはこの仕組みによります。``Shown``"
+" "
+"を付けると、アクションは表示されるだけです（``annotated.shown``）。ロール、キューブ操作、投了はアクションを置き換えず、文書の末尾に書き込まれます。ロールがないため、``dance``"
+" はそこでは拒否されます。それを対象とする他のジェスチャーは、``cursor_to`` を含めてそれを選択します。``Shown`` "
+"がなければアクションは選択済みで、入力がその場で訂正します。"
+
+#: ../../source/api_reference.rst:595
+msgid ""
+"``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le"
+" coup sont ceux du camp qui a lancé : le jet est noté sans coup, puis "
+"l'abandon. Un geste qui nomme l'autre camp (``Side`` avec ``HasSide``) "
+"garde le coup choisi. ``annotated.resign_side`` dit à tout instant qui "
+"abandonnerait. ``flip_side`` retourne les pas du coup avec le camp, et "
+"laisse l'action chargée : un ``double``, un ``take`` ou un ``pass`` qui "
+"suit se pose après un coup de pions."
+msgstr ""
+"``validate`` が手を書き込んでいないロールに対する ``resign`` と ``forfeit`` "
+"は、ロールした側のものです。ロールは手なしで記録され、続いて投了が記録されます。もう一方の側を指定するジェスチャー（``HasSide`` を伴う"
+" ``Side``）は、選択された手を保ちます。``annotated.resign_side`` "
+"は、いつでも誰が投了するかを示します。``flip_side`` は手のステップを側とともに反転し、アクションを読み込んだままにします。続く "
+"``double``、``take``、``pass`` は、チェッカーの手の後に置かれます。"
+
+#: ../../source/api_reference.rst:602
+msgid ""
+"Une ``decision_ms`` accompagnée de ``decision_estimated`` est une "
+"estimation : un coup sans repère d'action, mesuré du jet au premier "
+"instant de l'action suivante."
+msgstr ""
+"``decision_estimated`` を伴う ``decision_ms`` "
 "は推定値です。アクションのタイムコードがない手について、ロールから次のアクションの最初の時刻までを測ったものです。"
 
-#: ../../source/api_reference.rst:586
+#: ../../source/api_reference.rst:605
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "
@@ -257,3 +286,21 @@ msgstr ""
 "``cube_decision_ms`` "
 "を持ちます。これらは測定されている場合は審判(Arbiter)が測定した値で、そうでなければタイムコードから導かれます。直前より前のタイムコードは"
 " ``timecode_backwards`` の不整合として示され、それに依存する所要時間は不明のままになります。"
+
+#~ msgid ""
+#~ "Le geste ``seek_cursor`` pose le curseur"
+#~ " sur l'action de rang ``At``, la "
+#~ "fin du document au-delà de la "
+#~ "dernière, sans rien écrire ni s'empiler"
+#~ " sur la pile d'annulation : c'est "
+#~ "ainsi que le curseur suit une "
+#~ "vidéo en lecture. Une ``decision_ms`` "
+#~ "accompagnée de ``decision_estimated`` est une"
+#~ " estimation : un coup sans repère "
+#~ "d'action, mesuré du jet au premier "
+#~ "instant de l'action suivante."
+#~ msgstr ""
+#~ "``seek_cursor`` ジェスチャーは、カーソルを順位 ``At`` "
+#~ "のアクション（最後を越えれば文書の末尾）に置きます。何も書き込まず、元に戻すスタックにも積みません。カーソルが再生中の動画を追うのはこの仕組みによります。``decision_estimated``"
+#~ " を伴う ``decision_ms`` "
+#~ "は推定値です。アクションのタイムコードがない手について、ロールから次のアクションの最初の時刻までを測ったものです。"

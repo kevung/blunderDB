@@ -69,7 +69,7 @@
     import TranscriptionMetadata from './TranscriptionMetadata.svelte';
     import VideoDock from './VideoDock.svelte';
     import { rateKeyDirection } from '../utils/videoRate.js';
-    import { theatreAvailableStore, theatreStore, theatreTargetStore, theatreHolds, theatreRotateStore, enterTheatre } from '../services/transcriptionTheatre.js';
+    import { theatreAvailableStore, theatreStore, theatreTargetStore, theatreHolds, theatreRotateStore, theatreEndStore, enterTheatre } from '../services/transcriptionTheatre.js';
     import { fmtClock } from '../utils/decisionTime.js';
     import {
         transcriptionListStore,
@@ -117,8 +117,8 @@
     import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
     import { finishDraft, exportDraftMat, abandonDraft, draftState } from '../services/transcriptionSave.js';
     import { get } from 'svelte/store';
-    import { createCursorFollower, isTyping, typedRoll } from '../services/videoFollow.js';
-    import { saveVideoResume, videoResumeMs } from '../services/videoResume.js';
+    import { createCursorFollower, createTypingPoint, isTyping, typedRoll } from '../services/videoFollow.js';
+    import { lastRepere, saveVideoResume, videoResumeMs } from '../services/videoResume.js';
     import { loadVideoRotation, nextRotation, saveVideoRotation } from '../services/videoRotation.js';
     import { visionEventsStore, pushVisionEvent, resetVisionEvents } from '../stores/visionEventsStore.js';
     import VisionBenchExport from './VisionBenchExport.svelte';
@@ -207,20 +207,26 @@
     // `expects` : ce qu'attend la cellule sous le curseur (`entry.kind`), sinon
     // `awaits`.
     let awaits = $derived(annotated?.next?.expects ?? '');
-    let expects = $derived(annotated?.entry?.kind || awaits);
+    // L'Action sous le Cursor est seulement montrée par la vidéo : ce qui est tapé va en fin de
+    // document, `entry` n'est donc la cellule de personne.
+    let shown = $derived(annotated?.shown === true);
+    let entry = $derived(shown ? null : (annotated?.entry ?? null));
+    // Un créneau ouvert derrière un match gagné n'attend rien : le moteur y refuse toute Action.
+    let pastEnd = $derived(annotated?.finished === true && entry?.replacing === false && entry.at >= (annotated.actions?.length ?? 0));
+    let expects = $derived(pastEnd ? '' : entry?.kind || awaits);
     // Premier coup d'une partie : ses deux dés sont le jet d'ouverture, dé du
     // joueur 1 puis du joueur 2, et le moteur donne le coup au plus fort. Lu
     // sur la cellule sous le curseur, sinon sur la fin du document.
-    let gameStart = $derived(annotated?.entry ? annotated.entry.game_start === true : annotated?.next?.game_start === true);
+    let gameStart = $derived(entry ? entry.game_start === true : annotated?.next?.game_start === true);
     /** @type {any} */
     let transcriptView = $state(null);
     // Discriminant de la touche chiffrée : Saisie ou décision existante (ADR-0092).
-    let mode = $derived(transcriptionMode(annotated));
+    let mode = $derived(shown ? MODE.ENTRY : transcriptionMode(annotated));
     // Cellule tenue par le curseur, aucun dé tapé : les gestes de videau y
     // corrigent au rang de l'Entry. Dès qu'un dé est tapé, `t`/`p` cessent
     // d'être des réponses (`p` redevient le compte de pips global).
-    let editingSlot = $derived(!!annotated?.entry && !(annotated.entry.dice?.[0] > 0) && !(annotated.entry.dice?.[1] > 0));
-    let keyContext = $derived({ expects, mode, editing: editingSlot });
+    let editingSlot = $derived(!!entry && !(entry.dice?.[0] > 0) && !(entry.dice?.[1] > 0));
+    let keyContext = $derived({ expects, mode, editing: editingSlot, shown });
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
@@ -236,11 +242,12 @@
     let modeBadge = $derived(
         draft
             ? {
-                  mode,
+                  mode: transcriptionMode(annotated),
                   n: cursorRowNumber(annotated),
-                  move: annotated?.entry?.notation || (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE ? ($selectedMoveStore ?? '') : ''),
-                  rolled: keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE,
+                  move: shown ? '' : entry?.notation || (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE ? ($selectedMoveStore ?? '') : ''),
+                  rolled: !shown && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE),
                   phase: DICE_KINDS.has(expects) ? keys.phase : 'answer',
+                  ...(shown ? { shown } : {}),
                   ...(cursorProposal ? { proposal: cursorProposal.state } : {})
               }
             : null
@@ -503,6 +510,8 @@
                 return { Kind: 'cursor_forward' };
             case COMMAND.CURSOR_TO:
                 return { Kind: 'cursor_to', At: command.index, Hole: !!command.hole };
+            case COMMAND.CHOOSE:
+                return { Kind: 'cursor_to', At: annotated?.cursor ?? 0, Hole: false };
             // Gestes de correction, sans camp : le moteur le propose, seul
             // `flip_side` le change (ADR-0045 §4).
             case COMMAND.INSERT_BEFORE:
@@ -535,12 +544,16 @@
     // Converted synchronously: a `select` rank refers to the list at keystroke time.
     /** @param {PanelCommand[]} commands @param {number | null} [now] the video's instant at the keystroke */
     function run(commands, now = videoNow()) {
-        const entry = annotated?.entry;
+        rememberSteps(commands);
         // A correction in place keeps the Repères it had: the engine ignores an instant
         // there, and the panel sends none. A walk in the batch leads onto an Action that
         // already exists. A validation ends the correction: what follows it opens a new
         // Action at the end of the document.
-        let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind));
+        let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
+        // The video is behind the last Repère while it only shows a play: an instant read there is
+        // not the one of the roll typed at the end.
+        const last = lastRepere(annotated?.actions);
+        const behind = now !== null && last !== null && now < last;
         // A play typed and preselected but not validated: a cube gesture validates it on
         // the way, as the next roll's digit does, without an instant.
         const pendingPlay = !inPlace && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
@@ -567,7 +580,8 @@
             // The keys are ahead of the gestures: one die alone is the first when the second is awaited.
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
-            if (now !== null && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
+            if (firstDie || CUBE_KINDS.has(command.kind)) rewound = (shown || rewound) && behind;
+            if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
                 const snapped = command.kind === COMMAND.DIE ? snapRollTime(get(visionEventsStore), now / 1000) : null;
@@ -575,7 +589,9 @@
                 gesture.HasTick = true;
                 if (firstDie) rollTick = gesture.TickMS;
             }
-            const untimedValidation = (implicit || (pendingPlay && CUBE_KINDS.has(command.kind))) && !inPlace;
+            // A resignation takes the pending play back instead of validating it.
+            const resigns = command.kind === COMMAND.RESIGN || command.kind === COMMAND.FORFEIT;
+            const untimedValidation = (implicit || (pendingPlay && CUBE_KINDS.has(command.kind) && !resigns)) && !inPlace;
             if (untimedValidation && videoSource) noticeTranscription('transcription.notice.untimedAction');
             if (command.kind === COMMAND.VALIDATE) inPlace = false;
             gestures.push(gesture);
@@ -646,6 +662,26 @@
         if (typeof at === 'number') videoPane.seek(at - 1000);
     }
 
+    /** @type {ReturnType<typeof createTypingPoint> | null} */
+    let typingPoint = null;
+
+    // `Fin` brings the video forward to where the typing was, else to the last Repère; never back.
+    function seekToTyping() {
+        const now = videoNow();
+        const target = typingPoint?.at() ?? lastRepere(get(transcriptionStore)?.annotated?.actions);
+        if (now !== null && target !== null && now < target) videoPane.seek(target);
+    }
+
+    /** The indicator « Coup N » clicked: what `Fin` does. */
+    function goToEnd() {
+        if (draft) inTurn(COMMAND.CURSOR_END, () => applyResult({ state: initialKeyState(), commands: [{ kind: COMMAND.CURSOR_END }] }));
+        panelEl?.focus({ preventScroll: true });
+    }
+    $effect(() => {
+        theatreEndStore.set(goToEnd);
+        return () => theatreEndStore.set(null);
+    });
+
     // Placements by hand under way: a move takes one engine round trip, then the
     // video is sought. Until it is, the clock still reads the stretch the Cursor left, and
     // the follower would take it back there mid-walk.
@@ -670,6 +706,7 @@
         const draftKey = draftId;
         const start = videoStart;
         const follower = createCursorFollower({ startMs: start });
+        const point = (typingPoint = createTypingPoint());
         let moving = false;
         /** @type {number | null} */
         let seen = null;
@@ -688,6 +725,7 @@
                 mediaSec = now / 1000;
             }
             if (moving || placing > 0 || order().live()) return;
+            point.see(now, get(transcriptionStore)?.annotated);
             const active = document.activeElement;
             const rollTyped = typedRoll(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
             const quiet = (active instanceof Element && active.matches('input, textarea, select, [contenteditable]')) || isTyping(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
@@ -695,7 +733,7 @@
             if (target === null) return;
             moving = true;
             order()
-                .settle(sendGesture({ Kind: 'seek_cursor', At: target }), () => {
+                .settle(sendGesture({ Kind: 'seek_cursor', At: target, Shown: true }), () => {
                     if (get(transcriptionStore)?.annotated?.cursor !== target) follower.forget();
                     return settleCursor();
                 })
@@ -829,6 +867,9 @@
     let moveReading = $state.raw(/** @type {import('../services/moveAssistant.js').MoveReading | null} */ (null));
     // The instant the first die of the roll being typed was given, null without a video.
     let rollTick = /** @type {number | null} */ (null);
+    // What is typed was begun on a play the video went back to: no gesture takes an instant
+    // until the video is past the last Repère again.
+    let rewound = false;
     // The play the assistant last asked the engine to select, as its index in the engine's list,
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
@@ -864,7 +905,7 @@
         // A play the assistant picked already is under the next validation.
         if (annotated?.entry?.assist) return;
         // The constant first: a published version carries none of what follows.
-        if (!VISION_AVAILABLE || !assisting || !assistCalibrated || mode !== MODE.ENTRY || ranked.length === 0) return;
+        if (!VISION_AVAILABLE || !assisting || !assistCalibrated || shown || mode !== MODE.ENTRY || ranked.length === 0) return;
         const roll = rollToRead(annotated, pos, rollTick, draftId);
         const src = videoPane?.videoElement?.()?.currentSrc;
         if (!roll || !src) return;
@@ -1094,6 +1135,12 @@
         return !!entry && !entry.replacing && !entry.selected && entry.dice?.[0] > 0 && entry.dice?.[1] > 0;
     }
 
+    /** Whether the engine holds a new entry whose roll was erased. */
+    function rollErased() {
+        const entry = get(transcriptionStore)?.annotated?.entry;
+        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
+    }
+
     /** The draft a decoding goes on. */
     function decodedDraft() {
         const now = get(transcriptionStore);
@@ -1143,11 +1190,15 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
+                    const erased = rollErased();
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
                     // The panel selects a play, or records a dance, on its own once the second die is
-                    // typed: the step between the two was never on screen, and no key answers it.
+                    // typed: the step between the two was never on screen, and no key answers it. A roll
+                    // erased before its plays came has no such step: it is the one given back.
                     const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
-                    if (walked && rollUnplayed() && get(transcriptionHistoryStore)[walked] && !(await applyGesture(id, gesture, stillOurs))) return;
+                    if (!walked || !rollUnplayed() || (walked === 'canUndo' && erased) || !get(transcriptionHistoryStore)[walked]) continue;
+                    if (!(await applyGesture(id, gesture, stillOurs))) return;
+                    if (walked === 'canRedo' && rollErased() && !(await applyGesture(id, { Kind: 'undo' }, stillOurs))) return;
                 }
                 error = '';
             })
@@ -1290,6 +1341,8 @@
         const sent = run(next.commands);
         readMove(pos);
         await sent;
+        // A dance written over a decision leads to the next one, loaded like any validation does.
+        if (danced && get(transcriptionStore)?.annotated?.entry?.replacing === true) await settleCursor();
     }
 
     /**
@@ -1328,7 +1381,9 @@
         const inserting = ann.entry != null && ann.entry.replacing === false;
         // `unrecorded` : jet connu, coup à renseigner — candidats listés, aucun présélectionné.
         const playable = info?.kind === 'checker' || info?.kind === 'dance' || info?.kind === 'unrecorded';
-        if (inserting || !info?.before || !playable) {
+        // A roll erased and not typed again has no plays to list: an undo may give that back.
+        const erased = ann.entry != null && !(ann.entry.dice?.[0] > 0);
+        if (inserting || erased || !info?.before || !playable) {
             resetTranscriptionKeys();
             return;
         }
@@ -1381,6 +1436,7 @@
         }
         transcriptionKeyStore.set({ ...initialKeyState(), phase: PHASE.ROLL, dice: [d1, d2], awaitingCandidates: true });
         await settleCandidates(entry.selected ? (entry.notation ?? '') : null);
+        giveStepsBack();
         return true;
     }
 
@@ -1395,7 +1451,7 @@
         const to = cursorStop(ann, index, hole);
         // Le second clic d'un double-clic (ADR-0052) arrive souvent avant le
         // retour du premier : ne pas refaire le chemin deux fois.
-        if (to === currentStop(ann) || to === walkingTo) return;
+        if ((to === currentStop(ann) && !ann.shown) || to === walkingTo) return;
         walkingTo = to;
         inTurn(COMMAND.CURSOR_TO, () => {
             supersede();
@@ -1434,6 +1490,7 @@
         transcriptionKeyStore.set(next.state);
         const sent = run(next.commands);
         if (next.state.awaitingCandidates) order().settle(sent, () => settleCandidates());
+        else if (shown) order().settle(sent, () => {});
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1469,6 +1526,10 @@
     async function seekDanceRoll() {
         try {
             await validatePlay();
+            if (shown) {
+                transcriptionKeyStore.set(initialKeyState());
+                await sendGesture({ Kind: 'seek_cursor', At: annotated?.actions?.length ?? 0 });
+            }
             const keys = get(transcriptionKeyStore);
             const restarts = mode === MODE.EDIT;
             if ((keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE) && !restarts) {
@@ -1515,10 +1576,31 @@
         inTurn(COMMAND.DIE, () => applyMouseDice(enterSingleDie(get(transcriptionKeyStore), die, keyContext)));
     }
 
-    /** @param {number} index */
-    function chooseCandidate(index) {
+    let choosing = false;
+
+    /** The play the video shows becomes the user's to correct: the roll and the list stay as they are. */
+    function chooseShown() {
+        if (!shown || choosing) return;
+        choosing = true;
+        order().settle(
+            run([{ kind: COMMAND.CHOOSE }]).finally(() => (choosing = false)),
+            () => {}
+        );
+    }
+
+    // The click under way began on a play only shown: the rest of a double-click does nothing more.
+    let clickChose = false;
+
+    /** @param {number} index @param {MouseEvent} [event] */
+    function chooseCandidate(index, event) {
         if (index < 0) return;
         hoveredMove = null;
+        if (!event || event.detail < 2) clickChose = shown;
+        if (clickChose) {
+            chooseShown();
+            panelEl?.focus({ preventScroll: true });
+            return;
+        }
         const next = selectCandidate(get(transcriptionKeyStore), index);
         transcriptionKeyStore.set(next.state);
         run(next.commands);
@@ -1536,7 +1618,8 @@
     function stepCandidate(delta) {
         hoveredMove = null;
         const state = get(transcriptionKeyStore);
-        if (state.candidateCount <= 0) return false;
+        // A notch of the wheel chooses nothing: the next one would already pick another play.
+        if (shown || state.candidateCount <= 0) return false;
         const next = selectCandidate(state, state.selected + delta);
         if (next.state.selected === state.selected && state.phase === next.state.phase) return true;
         transcriptionKeyStore.set(next.state);
@@ -1569,7 +1652,7 @@
      * @param {number} index
      */
     function commitCandidate(index) {
-        if (!draft) return;
+        if (!draft || clickChose) return;
         const next = selectCandidate(get(transcriptionKeyStore), index);
         // Converted before the list is emptied: `select` addresses a row of it.
         const commands = [...next.commands, { kind: COMMAND.VALIDATE }];
@@ -1586,7 +1669,7 @@
     function clearDice() {
         if (!draft) return;
         const state = get(transcriptionKeyStore);
-        if (state.phase === PHASE.DICE) {
+        if (shown || state.phase === PHASE.DICE) {
             noticeTranscription('transcription.notice.noDice');
             return;
         }
@@ -1791,7 +1874,7 @@
             return;
         }
         // Retour arrière sur un jet vide : pris, sans effet.
-        if (event.key === 'Backspace' && !result.commands.length && state.phase === PHASE.DICE) {
+        if (event.key === 'Backspace' && !result.commands.length && (shown || state.phase === PHASE.DICE)) {
             noticeTranscription('transcription.notice.noDice');
             return;
         }
@@ -1900,16 +1983,24 @@
             transcriptView?.editAtCursor();
             return;
         }
+        if (result.commands[0]?.kind === COMMAND.CHOOSE) {
+            chooseShown();
+            return;
+        }
         // Before the keyboard is touched: a refused edit leaves it on the roll the engine holds.
         if (result.commands.length === 1 && EDITS.has(result.commands[0].kind)) {
             edit(result.commands[0].kind);
             return;
         }
-        if (result.commands.some((c) => c.kind === COMMAND.CURSOR_END)) {
+        const toEnd = result.commands.some((c) => c.kind === COMMAND.CURSOR_END);
+        if (toEnd) {
             const ann = get(transcriptionStore)?.annotated;
             const end = ann ? cursorCommands(ann, ann.actions?.length ?? 0) : [];
             // Already there: the roll being typed stays on the keyboard as in the engine.
-            if (!end.length) return;
+            if (!end.length) {
+                seekToTyping();
+                return;
+            }
             result = { ...result, commands: result.commands.flatMap((c) => (c.kind === COMMAND.CURSOR_END ? end : [c])) };
         }
         supersede();
@@ -1925,11 +2016,18 @@
         // waits for the roll.
         const rearms = result.commands.some((c) => REARMING.has(c.kind));
         const walks = result.commands.some((c) => WALKS.has(c.kind));
+        const leaves = shown;
         const sent = run(result.commands, now);
+        // From a play only shown, the engine goes back to the end first: what the next key means is
+        // read there.
+        if (leaves && !rearms && !result.state.awaitingCandidates) {
+            order().settle(sent, () => {});
+            return;
+        }
         // A die alone, a line picked, a roll cleared: the keyboard is already where the engine will be.
         if (!rearms && !result.state.awaitingCandidates && result.commands.at(-1)?.kind !== COMMAND.VALIDATE) return;
         const done = order().settle(sent, () => (rearms ? settleCursor() : settleAfter(result.commands)));
-        if (walks) byHand(done.then(seekToCursor));
+        if (walks) byHand(done.then(toEnd ? seekToTyping : seekToCursor));
     }
 
     // Document-changing commands a button also offers: both go through runCommand.
@@ -1941,7 +2039,7 @@
     const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, ...EDITS]);
     // Commands read from the document and its Cursor alone, whatever list is on its way.
     /** @type {Set<string>} */
-    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CURSOR_END, COMMAND.EDIT, ...EDITS]);
+    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, ...EDITS]);
 
     /**
      * Runs one command from a key, a button or the global dispatcher.
@@ -1957,6 +2055,10 @@
 
     /** @param {string} kind */
     function edit(kind) {
+        if (shown && (kind === COMMAND.DELETE || kind === COMMAND.FLIP_SIDE)) {
+            chooseShown();
+            return;
+        }
         // Un geste sans effet répond dans la barre d'état (ADR-0048 décision 9).
         const nothingToDelete = kind === COMMAND.DELETE && !(annotated?.actions?.length ?? 0) && !annotated?.entry;
         if ((kind === COMMAND.FLIP_SIDE && !onAction) || nothingToDelete) {
@@ -2101,7 +2203,7 @@
     let promptState = $derived.by(() => {
         if (!draft) return null;
         if (matchOver) return { key: 'transcription.matchOver', params: { player: playerName(matchWinner), a: score[0], b: score[1] } };
-        if (keys.phase === PHASE.RESIGN) return { key: 'transcription.resignPrompt', params: { player: playerName(sideOnRoll) } };
+        if (keys.phase === PHASE.RESIGN) return { key: 'transcription.resignPrompt', params: { player: playerName(resigner) } };
         if (awaitingAnswer) return { key: 'transcription.answerPrompt', params: { player: playerName(sideOnRoll) } };
         if (underReview) return { key: 'transcription.reviewHint', params: {} };
         if (correcting) return { key: 'transcription.correcting', params: {} };
@@ -2174,7 +2276,7 @@
         }
         const line = ranked.length ? (visible[keys.selected]?.move?.move ?? null) : null;
         selectedMoveStore.set(line);
-        const pointed = keys.phase === PHASE.CANDIDATE || (mode === MODE.ENTRY && !recordedAction) ? line : null;
+        const pointed = keys.phase === PHASE.CANDIDATE || (mode === MODE.ENTRY && !shown && !recordedAction) ? line : null;
         transcriptionArrowsStore.set(transcriptionArrows({ info: recordedAction, engineMove: hoveredMove ?? pointed }));
     });
 
@@ -2212,7 +2314,10 @@
     let score = $derived(annotated?.score ?? [0, 0]);
     // Au premier coup d'une partie, le camp est celui que le jet d'ouverture
     // vient de désigner sur l'entrée, pas le défaut de `next`.
-    let sideOnRoll = $derived(gameStart && typeof annotated?.entry?.side === 'number' ? annotated.entry.side : (annotated?.next?.side ?? 0));
+    let sideOnRoll = $derived(gameStart && typeof entry?.side === 'number' ? entry.side : (annotated?.next?.side ?? 0));
+
+    // Celui qu'un abandon désignerait, dit par le moteur : il a lancé et n'a pas validé, ou il est au trait.
+    let resigner = $derived(annotated?.resign_side ?? sideOnRoll);
 
     /** @param {number} side */
     function playerName(side) {
@@ -2254,8 +2359,8 @@
     // Insérer, supprimer, changer de camp n'ont de sens que sur une Action.
     let onAction = $derived((annotated?.actions?.length ?? 0) > 0 && (annotated?.cursor ?? 0) < (annotated?.actions?.length ?? 0));
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
-    let underReview = $derived(annotated?.entry?.review === true);
-    let correcting = $derived(annotated?.entry?.replacing === true);
+    let underReview = $derived(entry?.review === true);
+    let correcting = $derived(entry?.replacing === true);
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
@@ -2290,10 +2395,12 @@
     // Pas changés : présélectionner le premier restant. Gardé par la clé des pas,
     // pour ne pas écraser la présélection posée par `settleCursor`.
     let stepsKey = '';
+    /** @param {BoardPlayState | null} play */
+    const stepsKeyOf = (play) => (!play?.rolled ? '' : play.free ? 'free' : play.steps.map((s) => `${s.from}>${s.to}`).join(' '));
     $effect(() => {
         const play = /** @type {BoardPlayState | null} */ ($quizPlayStore);
         const list = visible;
-        const key = !play?.rolled ? '' : play.free ? 'free' : play.steps.map((s) => `${s.from}>${s.to}`).join(' ');
+        const key = stepsKeyOf(play);
         if (key === stepsKey) return;
         stepsKey = key;
         if (!play?.rolled) return;
@@ -2319,12 +2426,43 @@
     let recordingPlay = $state(false);
     let boardPlayArmed = false;
     let boardPlayGeneration = 0;
+    /** La clé du coup armé. */
+    let armedKey = '';
+    /** @type {{key: string, play: any} | null} Les pas qu'un abandon vient d'effacer, que son annulation rend : le moteur ne les a jamais reçus. */
+    let takenBack = null;
+    /** @type {Set<string>} */
+    const KEEPS_TAKEN_BACK = new Set([COMMAND.UNDO, COMMAND.REDO, COMMAND.SELECT]);
 
-    let diceEntered = $derived(keys.dice[0] > 0 && keys.dice[1] > 0);
+    /** @param {PanelCommand[]} commands */
+    function rememberSteps(commands) {
+        if (commands.some((c) => c.kind === COMMAND.RESIGN || c.kind === COMMAND.FORFEIT)) {
+            const play = /** @type {BoardPlayState | null} */ (get(quizPlayStore));
+            takenBack = play?.rolled && play.steps.length ? { key: armedKey, play } : null;
+        } else if (commands.some((c) => !KEEPS_TAKEN_BACK.has(c.kind))) takenBack = null;
+    }
+
+    /** Les pas rendus au plateau, une fois le coup réarmé et sa liste classée ; aucun geste. */
+    function giveStepsBack() {
+        const state = get(transcriptionKeyStore);
+        if (!takenBack || !boardPlayArmed || armedKey !== takenBack.key || state.awaitingCandidates) return;
+        const { play } = takenBack;
+        takenBack = null;
+        stepsKey = stepsKeyOf(play);
+        quizPlayStore.set(play);
+        const held = get(transcriptionStore)?.annotated?.entry?.notation;
+        const list = reachable(play);
+        transcriptionKeyStore.set({ ...state, candidateCount: list.length, selected: list.findIndex((row) => row.move.move === held) });
+    }
+
     // Le jet saisi (ou chargé par `settleCursor` sur une Action relue).
-    let boardRoll = $derived(diceEntered && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE) ? [keys.dice[0], keys.dice[1]] : null);
+    // Un abandon qui attend son niveau le garde : repris, le coup commencé est encore là.
+    let boardRoll = $derived.by(() => {
+        const held = keys.phase === PHASE.RESIGN && keys.resume ? keys.resume : keys;
+        return held.dice[0] > 0 && held.dice[1] > 0 && (held.phase === PHASE.ROLL || held.phase === PHASE.CANDIDATE) ? [held.dice[0], held.dice[1]] : null;
+    });
     // Sans jet saisi, aucun coup n'est armé : tout coup au plateau commence par les dés.
-    let boardPlayOpen = $derived(!!draft && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
+    // Un coup seulement montré par la vidéo ne se rejoue pas non plus.
+    let boardPlayOpen = $derived(!!draft && !shown && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
 
     // Clé d'armement (place, camp, position, jet) — pas le document, qui change à chaque pas.
     let boardPlayKey = $derived.by(() => {
@@ -2340,13 +2478,16 @@
      * @param {any} pos
      * @param {number} generation
      * @param {number[]} rolled
+     * @param {string} key
      */
-    async function loadBoardPlay(pos, generation, rolled) {
+    async function loadBoardPlay(pos, generation, rolled, key) {
         const plays = await LegalMoves({ ...pos, dice: [rolled[0], rolled[1]] }).catch(() => []);
         if (generation !== boardPlayGeneration) return;
         stepsKey = '';
         armBoardMove(newBoardPlay(pos, plays?.length ? [{ dice: rolled, plays }] : [], { rolled }), () => void validatePlay());
         boardPlayArmed = true;
+        armedKey = key;
+        giveStepsBack();
     }
 
     $effect(() => {
@@ -2363,7 +2504,7 @@
         }
         const pos = entryPosition();
         if (!pos) return;
-        if (rolled) loadBoardPlay(pos, generation, rolled);
+        if (rolled) loadBoardPlay(pos, generation, rolled, key);
     });
 
     /** Le coup du plateau est-il achevé (légal complet, ou posé hors des règles) ? */
@@ -2378,7 +2519,7 @@
      * @returns {Promise<unknown>|null|undefined}
      */
     function validatePlay() {
-        if (!playSettled()) return null;
+        if (keys.phase === PHASE.RESIGN || !playSettled()) return null;
         const play = /** @type {BoardPlayState} */ (get(quizPlayStore));
         const rolled = /** @type {number[]} */ (play.rolled);
         return sendPlay(rolled, play.steps, play.free ? play.board : null);
@@ -2608,7 +2749,7 @@
                 <!-- Les outils de saisie suivent le contexte qu'ils modifient ; la sortie du
                      brouillon est en bout de bande, l'action qui le termine la dernière (ADR-0085). -->
                 <div class="bar-group bar-nav">
-                    <button class="new-btn" onclick={backToList}>{$t('transcription.backToList')}</button>
+                    <button class="new-btn" onclick={backToList} disabled={busy}>{$t('transcription.backToList')}</button>
                     <span class="save-state" title={$t(exitState.key, exitState.params)}>{$t(exitState.key, exitState.params)}</span>
                 </div>
                 <div class="bar-group bar-entry">
@@ -2744,7 +2885,7 @@
                                             <button
                                                 class="plain-candidate"
                                                 class:selected={index === keys.selected}
-                                                onclick={() => chooseCandidate(index)}
+                                                onclick={(event) => chooseCandidate(index, event)}
                                                 ondblclick={() => commitCandidate(index)}
                                                 onmouseenter={() => (hoveredMove = row.move.move)}
                                                 onmouseleave={() => (hoveredMove = null)}
@@ -2760,7 +2901,7 @@
                                     <CandidateMovesTable
                                         moves={rankedMoves}
                                         selectedMove={$selectedMoveStore}
-                                        onRowClick={(/** @type {any} */ move) => chooseCandidate(rankedMoves.indexOf(move))}
+                                        onRowClick={(/** @type {any} */ move, /** @type {MouseEvent} */ event) => chooseCandidate(rankedMoves.indexOf(move), event)}
                                         onRowDblClick={(/** @type {any} */ move) => commitCandidate(rankedMoves.indexOf(move))}
                                         onRowHover={(/** @type {any} */ move) => (hoveredMove = move?.move ?? null)}
                                         showProvenance={false}
@@ -2776,7 +2917,7 @@
                     <div class="palette-col" data-testid="transcription-palette">
                         <!-- Dés et gestes de videau sur une ligne, triangle dessous (décision 7). -->
                         <div class="entry-row" data-testid="transcription-dice">
-                            <TranscriptionModeBadge state={modeBadge} />
+                            <TranscriptionModeBadge state={modeBadge} onEnd={goToEnd} />
                             {#if !awaitingAnswer && keys.phase !== PHASE.RESIGN}
                                 <!-- Cliquables : Retour arrière à la souris. -->
                                 <button class="die" class:filled={keys.dice[0] > 0} onclick={clearDice} title={$t('transcription.clearDice')} aria-label={$t('transcription.clearDice')}>
@@ -2801,7 +2942,7 @@
                             />
                         {/if}
                         <!-- The theatre covers the row above: the same choice, over it. -->
-                        <ResignLevelModal open={resigning && $theatreStore} player={playerName(sideOnRoll)} onLevel={pickResignLevel} onCancel={abortResign} />
+                        <ResignLevelModal open={resigning && $theatreStore} player={playerName(resigner)} onLevel={pickResignLevel} onCancel={abortResign} />
 
                         {#if diceEntryOpen}
                             <!-- Sous les cases du jet, jamais à leur place : le clavier reste deux fois plus rapide. -->

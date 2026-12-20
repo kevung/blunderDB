@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:29+0100\n"
+"POT-Creation-Date: 2026-12-20 16:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -43,11 +43,11 @@ msgstr ""
 "lista en flujo) y, cuando exista, una mención de la cabecera opcional "
 "``Idempotency-Key``."
 
-#: ../../source/api_reference.rst:487
+#: ../../source/api_reference.rst:494
 msgid "Idempotence"
 msgstr "Idempotencia"
 
-#: ../../source/api_reference.rst:489
+#: ../../source/api_reference.rst:496
 msgid ""
 "La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les "
 "lectures sont sans effet de bord, et les écritures de ``positions.*`` "
@@ -75,11 +75,11 @@ msgstr ""
 "marca «(Idempotency-Key)» en la tabla anterior. Ningún otro método "
 "necesita ni acepta esta cabecera."
 
-#: ../../source/api_reference.rst:501
+#: ../../source/api_reference.rst:508
 msgid "Lectures conditionnelles"
 msgstr "Lecturas condicionales"
 
-#: ../../source/api_reference.rst:503
+#: ../../source/api_reference.rst:510
 msgid ""
 "Les méthodes marquées « (ETag) » rendent un en-tête ``ETag``. Le renvoyer"
 " dans ``If-None-Match`` obtient une réponse ``304`` sans corps tant que "
@@ -91,11 +91,11 @@ msgstr ""
 "no haya cambiado nada de lo que el método lee — véase "
 ":ref:`headless_direction`."
 
-#: ../../source/api_reference.rst:508
+#: ../../source/api_reference.rst:515
 msgid "Enregistrer et lire une analyse"
 msgstr "Guardar y leer un análisis"
 
-#: ../../source/api_reference.rst:510
+#: ../../source/api_reference.rst:517
 msgid ""
 "``analyses.save`` enregistre l'analyse telle quelle et remplace celle que"
 " la position portait : rien de l'ancienne n'est gardé. ``analyses.merge``"
@@ -125,7 +125,7 @@ msgstr ""
 "Played``: un demonio que no la envía ignora ``withPlayed`` y devuelve el "
 "análisis sin los movimientos de los partidos."
 
-#: ../../source/api_reference.rst:522
+#: ../../source/api_reference.rst:529
 msgid ""
 "``checkerAnalysis`` est la vue fusionnée des coups candidats : pour "
 "chaque coup, l'évaluation la plus profonde. Quand plusieurs sources ont "
@@ -151,7 +151,7 @@ msgstr ""
 "un rollout de sus mejores jugadas y evalúa las demás a menor "
 "profundidad). Una fuente importada de nuevo sustituye su propia entrada."
 
-#: ../../source/api_reference.rst:533
+#: ../../source/api_reference.rst:540
 msgid ""
 "Quand ``allCheckerAnalyses`` est absent et que les coups de "
 "``checkerAnalysis`` portent plusieurs ``analysisEngine``, la position a "
@@ -167,11 +167,11 @@ msgstr ""
 "separado ya no se conoce. No hay entonces ninguna fuente disponible, y "
 "una nueva importación no la reconstruye."
 
-#: ../../source/api_reference.rst:540
+#: ../../source/api_reference.rst:547
 msgid "Lire les coups d'un match"
 msgstr "Leer los movimientos de un match"
 
-#: ../../source/api_reference.rst:542
+#: ../../source/api_reference.rst:549
 msgid ""
 "Chaque coup que rendent ``matches.moves`` et ``matches.movesByMatch`` est"
 " jugé par l'analyse enregistrée de sa position, sans qu'aucun moteur ne "
@@ -204,7 +204,7 @@ msgstr ""
 "contradecir las equities que la acompañan. A igual coste, es la decisión "
 "jugada."
 
-#: ../../source/api_reference.rst:556
+#: ../../source/api_reference.rst:563
 msgid ""
 "Sans analyse du type voulu, les trois champs sont absents. ``error_mp`` "
 "l'est aussi quand le coup joué ne figure pas parmi les candidats, alors "
@@ -216,7 +216,7 @@ msgstr ""
 "las candidatas, mientras que ``best_move`` sí se devuelve. Una posición "
 "alcanzada por varios partidos nombra en todos la misma mejor jugada."
 
-#: ../../source/api_reference.rst:560
+#: ../../source/api_reference.rst:567
 msgid ""
 "Un client affiche « mieux » seulement quand ``error_mp`` est présent et "
 "non nul ; il ne compare pas le coup joué à ``best_move`` ou "
@@ -228,11 +228,11 @@ msgstr ""
 "``best_cube_action``: dos notaciones de una misma jugada pueden diferir, "
 "y dos jugadas de igual equity cuestan 0 ambas."
 
-#: ../../source/api_reference.rst:566
+#: ../../source/api_reference.rst:573
 msgid "Repères d'une transcription"
 msgstr "Marcas de tiempo de una transcripción"
 
-#: ../../source/api_reference.rst:568
+#: ../../source/api_reference.rst:575
 msgid ""
 "Un geste de ``transcriptions.apply`` peut porter l'instant de la vidéo où"
 " il est fait, en millisecondes depuis le début du média : ``TickMS``, lu "
@@ -262,23 +262,56 @@ msgstr ""
 "ruta local), una cadena vacía la desvincula; ``set_header`` también la "
 "fija cuando su encabezado nombra una, sin borrarla nunca."
 
-#: ../../source/api_reference.rst:580
+#: ../../source/api_reference.rst:587
 msgid ""
 "Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la "
 "fin du document au-delà de la dernière, sans rien écrire ni s'empiler sur"
 " la pile d'annulation : c'est ainsi que le curseur suit une vidéo en "
-"lecture. Une ``decision_ms`` accompagnée de ``decision_estimated`` est "
-"une estimation : un coup sans repère d'action, mesuré du jet au premier "
-"instant de l'action suivante."
+"lecture. Avec ``Shown``, l'action n'est que montrée (``annotated.shown``)"
+" : un dé, un geste de videau ou un abandon s'écrivent au bout du document"
+" au lieu de la remplacer ; ``dance`` y est refusé, faute de jet. Tout "
+"autre geste qui la vise la choisit, ``cursor_to`` compris. Sans "
+"``Shown``, l'action est choisie, et la saisie la corrige sur place."
 msgstr ""
 "El gesto ``seek_cursor`` coloca el cursor en la acción de rango ``At``, "
 "al final del documento más allá de la última, sin escribir nada ni "
 "apilarse en la pila de deshacer: así es como el cursor sigue un vídeo en "
-"reproducción. Un ``decision_ms`` acompañado de ``decision_estimated`` es "
-"una estimación: una jugada sin marca de acción, medida desde la tirada "
-"hasta el primer instante de la acción siguiente."
+"reproducción. Con ``Shown``, la acción solo se muestra "
+"(``annotated.shown``): una tirada, un gesto de cubo o un abandono se "
+"escriben al final del documento en lugar de sustituirla; ``dance`` se "
+"rechaza ahí, a falta de tirada. Cualquier otro gesto que la apunte la "
+"elige, ``cursor_to`` incluido. Sin ``Shown``, la acción está elegida, y "
+"la entrada la corrige en el sitio."
 
-#: ../../source/api_reference.rst:586
+#: ../../source/api_reference.rst:595
+msgid ""
+"``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le"
+" coup sont ceux du camp qui a lancé : le jet est noté sans coup, puis "
+"l'abandon. Un geste qui nomme l'autre camp (``Side`` avec ``HasSide``) "
+"garde le coup choisi. ``annotated.resign_side`` dit à tout instant qui "
+"abandonnerait. ``flip_side`` retourne les pas du coup avec le camp, et "
+"laisse l'action chargée : un ``double``, un ``take`` ou un ``pass`` qui "
+"suit se pose après un coup de pions."
+msgstr ""
+"``resign`` y ``forfeit`` sobre una tirada cuya jugada ningún ``validate``"
+" ha escrito son los del bando que tiró: la tirada se anota sin jugada, y "
+"luego el abandono. Un gesto que nombra al otro bando (``Side`` con "
+"``HasSide``) conserva la jugada elegida. ``annotated.resign_side`` dice "
+"en todo momento quién abandonaría. ``flip_side`` vuelve los pasos de la "
+"jugada con el bando, y deja la acción cargada: un ``double``, un ``take``"
+" o un ``pass`` que sigue se coloca después de una jugada de fichas."
+
+#: ../../source/api_reference.rst:602
+msgid ""
+"Une ``decision_ms`` accompagnée de ``decision_estimated`` est une "
+"estimation : un coup sans repère d'action, mesuré du jet au premier "
+"instant de l'action suivante."
+msgstr ""
+"Un ``decision_ms`` acompañado de ``decision_estimated`` es una "
+"estimación: una jugada sin marca de acción, medida desde la tirada hasta "
+"el primer instante de la acción siguiente."
+
+#: ../../source/api_reference.rst:605
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "
@@ -294,3 +327,29 @@ msgstr ""
 "si no deducidas de las marcas de tiempo. Una marca anterior a la "
 "precedente se señala con la incoherencia ``timecode_backwards`` y deja "
 "desconocidas las duraciones que dependen de ella."
+
+#~ msgid ""
+#~ "Le geste ``seek_cursor`` pose le curseur"
+#~ " sur l'action de rang ``At``, la "
+#~ "fin du document au-delà de la "
+#~ "dernière, sans rien écrire ni s'empiler"
+#~ " sur la pile d'annulation : c'est "
+#~ "ainsi que le curseur suit une "
+#~ "vidéo en lecture. Une ``decision_ms`` "
+#~ "accompagnée de ``decision_estimated`` est une"
+#~ " estimation : un coup sans repère "
+#~ "d'action, mesuré du jet au premier "
+#~ "instant de l'action suivante."
+#~ msgstr ""
+#~ "El gesto ``seek_cursor`` coloca el "
+#~ "cursor en la acción de rango "
+#~ "``At``, al final del documento más "
+#~ "allá de la última, sin escribir "
+#~ "nada ni apilarse en la pila de "
+#~ "deshacer: así es como el cursor "
+#~ "sigue un vídeo en reproducción. Un "
+#~ "``decision_ms`` acompañado de ``decision_estimated``"
+#~ " es una estimación: una jugada sin"
+#~ " marca de acción, medida desde la "
+#~ "tirada hasta el primer instante de "
+#~ "la acción siguiente."

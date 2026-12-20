@@ -1,6 +1,8 @@
 package transcript
 
 import (
+	"slices"
+
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
@@ -238,6 +240,12 @@ type Annotated struct {
 	// Cursor is where the Replay leaves the Cursor: on the first Inconsistency it
 	// found at or after the Action it replayed from, and otherwise where it was.
 	Cursor int `json:"cursor"`
+	// Shown says the Action under the Cursor is only shown ([Document.Shown]).
+	Shown bool `json:"shown,omitempty"`
+
+	// ResignSide is the side a resignation made now would be given to: the one that
+	// rolled while its play is not validated.
+	ResignSide int `json:"resign_side"`
 }
 
 // Inconsistent reports whether any Action carries an Inconsistency — what the save
@@ -319,7 +327,9 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 	if s.matchOver() {
 		out.Finished, out.Winner = true, s.winner()
 	}
+	resignedRolls(out.Actions)
 	out.Next = s.next(doc.NextScore)
+	out.Shown, out.ResignSide = doc.Shown, resignSide(doc, out.Next.Side)
 	if e := doc.Entry; e != nil {
 		out.Entry = &EntryInfo{
 			At:         e.At,
@@ -338,7 +348,12 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 		}
 		// states[i] is the state before the entry's slot: no replay needed.
 		if at := clampSlot(e.At, len(doc.Actions)); len(e.Steps) > 0 {
-			resolved, _ := resolveSteps(r.states[at].board, e.Side, e.Steps)
+			board := r.states[at].board
+			if out.Entry.GameStart {
+				// That state still holds the board the previous game ended on.
+				board = InitialBoard()
+			}
+			resolved, _ := resolveSteps(board, e.Side, e.Steps)
 			out.Entry.Notation = domain.Notation(resolved, e.Side)
 		}
 	}
@@ -352,6 +367,21 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 		}
 	}
 	return out
+}
+
+// resignedRolls takes the mark of a play not written down off a roll its own side
+// resigned on: there was no play to write. The slice is the caller's, the marks it
+// points to are the cache's.
+func resignedRolls(actions []ActionInfo) {
+	for i := 1; i < len(actions); i++ {
+		k, prev := actions[i].Kind, &actions[i-1]
+		if k != KindResign && k != KindForfeit || prev.Kind != KindUnrecorded ||
+			prev.Side != actions[i].Side || prev.GameIndex != actions[i].GameIndex {
+			continue
+		}
+		prev.Inconsistencies = slices.DeleteFunc(slices.Clone(prev.Inconsistencies),
+			func(f Inconsistency) bool { return f.Kind == UnrecordedMove })
+	}
 }
 
 // slotOpensGame reports whether an Action written at slot `at` would be its game's

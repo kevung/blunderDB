@@ -60,15 +60,19 @@ func TestDeleteRemovesTheDecisionBeingEdited(t *testing.T) {
 		}
 	})
 
-	t.Run("a roll half typed at the end is abandoned", func(t *testing.T) {
-		doc := runSteps(t, typedMatch(t, 7), []step{{"a die", die(3), nil}})
-		n := len(doc.Actions)
-		after, err := Apply(doc, Gesture{Kind: GestureDelete})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(after.Actions) != n || after.Cursor != n-1 {
-			t.Errorf("%d actions, cursor %d; want %d, %d", len(after.Actions), after.Cursor, n, n-1)
+	t.Run("a roll typed at the end is erased there, a second Del steps back", func(t *testing.T) {
+		for _, roll := range [][]Gesture{{die(3)}, {die(3), die(1)}, {die(3), die(1), candidate(1)}} {
+			e := NewEditor(typedMatch(t, 7))
+			n := len(e.Doc.Actions)
+			play(t, e, roll...)
+			session(t, e, Gesture{Kind: GestureDelete})
+			if len(e.Doc.Actions) != n || e.Doc.Cursor != n || e.Doc.Entry != nil {
+				t.Fatalf("%d actions, cursor %d, entry %+v; want %d, %d, none", len(e.Doc.Actions), e.Doc.Cursor, e.Doc.Entry, n, n)
+			}
+			session(t, e, Gesture{Kind: GestureDelete})
+			if len(e.Doc.Actions) != n || e.Doc.Cursor != n-1 {
+				t.Errorf("second Del: %d actions, cursor %d; want %d, %d", len(e.Doc.Actions), e.Doc.Cursor, n, n-1)
+			}
 		}
 	})
 
@@ -174,6 +178,9 @@ func TestTakeCorrectedContinuesTheGame(t *testing.T) {
 	end := pass + 3
 	if e.Doc.Actions[end].Kind != KindPass {
 		t.Fatalf("action %d = %v, want the pass", end, e.Doc.Actions[end].Kind)
+	}
+	if en := e.Doc.Entry; en == nil || en.Mode != EntryReplace || en.Dice != firstPlay.Dice {
+		t.Errorf("entry = %+v; that play must be loaded, as a walk onto it would", en)
 	}
 	if e.Doc.Cursor != end+1 || !Replay(e.Doc, 0).Actions[e.Doc.Cursor].OpensGame {
 		t.Errorf("cursor = %d, want %d — the next game's first play", e.Doc.Cursor, end+1)

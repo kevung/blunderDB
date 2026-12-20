@@ -2,6 +2,7 @@ package transcript
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -352,4 +353,25 @@ func sameSteps(a, b []domain.CheckerStep) bool {
 		}
 	}
 	return true
+}
+
+// TestFlipSideMirrorsThePlay: the steps are absolute points, the other camp's same play
+// runs the other way.
+func TestFlipSideMirrorsThePlay(t *testing.T) {
+	doc := runSteps(t, openedMatch(t, 7), []step{{"play", candidate(0), nil}, {"validate", confirm(), nil}})
+	was := Replay(doc, 0).Actions[0].Notation
+	e := NewEditor(doc)
+	play(t, e, Gesture{Kind: GestureCursorBack}, Gesture{Kind: GestureFlipSide})
+	ann := e.Replay(e.From())
+	a := ann.Actions[0]
+	if a.Side != domain.White || a.Notation != was || len(a.Inconsistencies) != 0 {
+		t.Errorf("player %d plays %q, %v; want player 2, %q", a.Side+1, a.Notation, a.Inconsistencies, was)
+	}
+	if ann.Entry == nil || ann.Entry.Side != domain.White || ann.Entry.Notation != was || !ann.Entry.Selected {
+		t.Errorf("the entry reads %+v", ann.Entry)
+	}
+	play(t, e, Gesture{Kind: GestureFlipSide})
+	if !reflect.DeepEqual(e.Doc.Actions, doc.Actions) {
+		t.Errorf("flipped twice: %+v, want %+v", e.Doc.Actions, doc.Actions)
+	}
 }

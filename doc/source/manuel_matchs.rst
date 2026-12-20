@@ -741,6 +741,12 @@ dessus propose un double. Devant une offre il ne répond pas — la prise et la
 passe sont deux réponses symétriques et vivent ensemble dans la rangée, un clic
 chacune.
 
+Qui abandonne dépend d'*ENTREE*. Les dés tapés sans *ENTREE*, c'est celui qui a
+lancé : son jet est noté, et le coup proposé, choisi ou joué au plateau est
+effacé. Le coup validé par *ENTREE*, c'est le joueur suivant, avant de lancer.
+L'invite nomme celui qui abandonne, et *CTRL-Z* rend le jet et le coup. Une danse
+s'enregistre d'elle-même : l'abandon qui suit est celui du joueur suivant.
+
 La **barre d'état** dit ce que le brouillon attend, en un mot : la danse
 enregistrée d'office, le premier coup d'une partie, la réponse attendue à un double, le
 niveau attendu après une résignation, la correction en place, le coup « à
@@ -844,8 +850,8 @@ de la partie suivante.
 
 **Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la
 précédente, prête à être corrigée : sur une cellule écrite, l'action disparaît ;
-sur une insertion ouverte ou un jet tapé en bout de document, c'est la saisie
-qui est abandonnée. Suppr pressée à répétition remonte ainsi le transcript en
+sur une insertion ouverte, c'est la saisie qui est abandonnée. Un jet tapé en
+bout de document est effacé, et le curseur reste là : un second *Suppr* recule. Suppr pressée à répétition remonte ainsi le transcript en
 effaçant. Les actions suivantes gardent leur camp, et le double trait qu'une
 suppression laisse est marqué sans que le curseur y soit ramené.
 
@@ -1026,6 +1032,19 @@ coup sans instant d'action, on lance la vidéo, on appuie sur *v* à la fin du
 coup, et c'est ce coup qui reçoit l'instant. Sur la dernière action, qui n'a
 pas de fin, il y reste dix secondes après son jet, puis revient en fin de
 transcript : les chiffres y ouvrent le jet suivant, et l'indicateur le dit.
+
+Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre est un
+contour, sans fond plein, dans le transcript comme sur l'indicateur. Un jet, un
+geste de videau ou un abandon ne le remplacent pas : ils s'écrivent au bout du
+document, où le curseur revient. *Suppr*, *x*, *s*, *ENTREE*, *j*, *k* et le clic
+sur l'analyse le choisissent d'abord ; la même touche, pressée encore, agit.
+Un clic sur sa cellule, *h* ou *l* le choisissent aussi, et le jet tapé le
+corrige alors sur place. Une insertion en cours n'est jamais quittée par la vidéo. Un
+double-clic ne fait que le choisir, et ce qui est tapé tant que la vidéo est en
+arrière n'a pas de repère.
+
+*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document et
+remet la vidéo où elle était avant la relecture, à défaut au dernier repère.
 
 L'application ne décode pas la vidéo elle-même : les formats lus sont ceux du
 webview. Un format qu'il ne lit pas, ou un fichier dont le webview ne

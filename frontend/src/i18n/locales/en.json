@@ -1532,6 +1532,7 @@
             "edit": "Move {n}"
         },
         "modeEnter": "Enter: record {move}",
+        "modeToEnd": "Back to the end (End)",
         "modeDigits": {
             "die1": "digits: complete the roll",
             "answer": "no dice: answer the cube",

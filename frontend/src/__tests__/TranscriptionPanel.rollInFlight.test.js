@@ -35,6 +35,7 @@ import {
     resetTranscriptionKeys,
     bumpTranscriptionLibrary
 } from '../stores/transcriptionStore.js';
+import { EXIT_PATIENCE_MS } from '../services/keyOrder.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
@@ -257,7 +258,8 @@ describe('keys typed faster than the engine answers', () => {
         ['a die after an undo', '5Z4Z5E34', [], [3, 4]],
         ['a die after several undos', '146ZZ52', ['14'], [5, 2]],
         ['a line picked, then the next roll', '14j63', ['14'], [6, 3]],
-        ['a roll taken back before its plays', '14B52', [], [5, 2]]
+        ['a roll taken back before its plays', '14B52', [], [5, 2]],
+        ['a roll taken back before its plays, given back, then the next', '45BZ2', ['45'], [2, 0]]
     ])('%s: the keyboard says what the engine holds', async (_name, keys, actions, held) => {
         for (const [delay, gap] of [
             [15, 10],
@@ -280,7 +282,7 @@ describe('keys typed faster than the engine answers', () => {
         let seed = 7;
         const draw = (/** @type {number} */ n) => (seed = (seed * 48271) % 2147483647) % n;
         for (let i = 0; i < 8; i++) {
-            const keys = Array.from({ length: 12 }, () => '123456123456123456ZZjksN'[draw(24)]).join('');
+            const keys = Array.from({ length: 12 }, () => '123456123456123456ZZjksNB'[draw(25)]).join('');
             const ends = [];
             for (const [delay, pause] of [
                 [0, true],
@@ -398,6 +400,25 @@ describe('leaving a draft', () => {
         await vi.waitFor(() => expect(get(transcriptionStore)).toBeNull());
         expect(written()).toEqual(['14']);
         expect(engine.entry).toMatchObject({ dice: [6, 3], selected: true });
+    });
+
+    test('a ranking that never comes back keeps nobody in the draft; the button says it is leaving', async () => {
+        await open();
+        await typed('1');
+        /** @type {any} */ (TranscriptionCandidates).mockImplementationOnce(() => new Promise(() => {}));
+        await typed('4');
+        await rushed('6');
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            const drafts = () => /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Drafts'));
+            await fireEvent.click(drafts());
+            expect(drafts().disabled).toBe(true);
+            await vi.advanceTimersByTimeAsync(EXIT_PATIENCE_MS + 100);
+        } finally {
+            vi.useRealTimers();
+        }
+        await vi.waitFor(() => expect(get(transcriptionStore)).toBeNull());
+        expect(engine.entry).toMatchObject({ dice: [1, 4] });
     });
 
     test('another tab shown, what was typed is written all the same', async () => {

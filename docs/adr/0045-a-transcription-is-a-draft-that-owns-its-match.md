@@ -45,7 +45,9 @@ crash.
    (a shortened length, a declared score) stay marked. Its board stays the last one, at the
    score of the last game: past the length an Away score could only read post-Crawford.
 6. **A resignation is an Action of the draft and a fact of the Game** (`winner`,
-   `points_won`), not a Move. An abandoned match is unfinished: `winner = 0` on its last game.
+   `points_won`), not a Move. On a roll whose play was not validated, the side that rolled is
+   the one resigning: its roll is kept as an unrecorded play, the pending one is dropped, and
+   the pair is no Inconsistency. Once validated, the next side resigns. An abandoned match is unfinished: `winner = 0` on its last game.
 7. **Crawford is derived from the score sequence and written as the glossary's sentinel**:
    away `1` for the Crawford game, `0` after it. Every writer uses it; `blunderdb repair`
    rehashes positions written without it.
@@ -70,7 +72,7 @@ crash.
   (belongs to one library, needs a query, must travel with backups); a save that leaves the
   draft open beside its Match (two sources of truth for one match); `Double/Take` as one
   Action (the cursor must stand between them); deriving the side at each replay (one deletion
-  would flip every later Action); an `illegal` column on `move` (rule 5); the engine in JavaScript (a
+  would flip every later Action); a button to choose who resigns (the validation already says it); an `illegal` column on `move` (rule 5); the engine in JavaScript (a
   second copy of the rules).
 
 ## Guard

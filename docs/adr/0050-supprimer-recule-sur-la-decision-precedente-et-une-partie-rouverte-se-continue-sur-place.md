@@ -12,9 +12,10 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
 ## Décision
 
 1. **Suppr (et `x`) retire la décision en cours d'édition et recule sur la précédente**,
-   chargée pour correction. Sur une Action écrite, elle disparaît ; sur une insertion ouverte,
-   un créneau de continuation ou un jet tapé en bout de document, seule la saisie est
-   abandonnée. En bout de document sans rien de tapé, Suppr recule sur la dernière Action, et
+   chargée pour correction. Sur une Action écrite, elle disparaît ; sur une insertion ouverte
+   ou un créneau de continuation, seule la saisie est abandonnée. Un jet tapé en bout de
+   document est effacé et le curseur reste là : reculer d'un même geste mettrait le jet retapé
+   sur la décision d'avant. En bout de document sans rien de tapé, Suppr recule sur la dernière Action, et
    pressée encore, la supprime. Sur la première Action, le curseur reste sur ce qui suit. Seul
    un brouillon vide répond « aucune action sous le curseur ».
 2. **Une correction qui laisse sa partie ouverte, quand l'Action suivante ouvrait la partie

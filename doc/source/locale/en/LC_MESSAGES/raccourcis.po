@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:51+0100\n"
+"POT-Creation-Date: 2026-12-20 16:26+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -1954,15 +1954,22 @@ msgstr "r then 1, 2 or 3"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner la partie pour le camp au trait, ou pour celui qui répond à un"
-" double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre "
-"les deux touches annule sans rien enregistrer. Dans le mode théâtre, les "
-"niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
+"Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple."
+" Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, "
+"qui est effacé, le jet restant noté ; le coup validé, c'est le joueur "
+"suivant. Devant un double, c'est celui qui répond. Esc entre les deux "
+"touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux "
+"s'affichent dans une petite fenêtre par-dessus la vidéo. Sur un coup déjà"
+" écrit, une autre ligne choisie est enregistrée, et le joueur suivant "
+"abandonne."
 msgstr ""
-"Give the game up for the side on roll, or for the one answering a double:"
-" single, gammon or backgammon; ENTER means single. Escape between the two"
-" keys cancels without recording anything. In theatre mode, the levels are"
-" shown in a small window over the video."
+"Resign the game: single, gammon or backgammon; ENTER means single. The "
+"side that rolled resigns as long as ENTER has not validated its play, "
+"which is erased, the roll staying noted; once the play is validated, it "
+"is the next player. Facing a double, it is the one answering. Esc between"
+" the two keys cancels without recording anything. In theatre mode, the "
+"levels are shown in a small window over the video. On a play already "
+"written, another line picked is recorded, and the next player resigns."
 
 #: ../../source/raccourcis.rst:1
 msgid "r puis 4"
@@ -1970,13 +1977,11 @@ msgstr "r then 4"
 
 #: ../../source/raccourcis.rst:1
 msgid ""
-"Abandonner le match pour le camp au trait, ou pour celui qui répond à un "
-"double : l'adversaire gagne la partie en cours et le match, et rien ne "
-"peut suivre."
+"Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne"
+" la partie en cours et le match, et rien ne peut suivre."
 msgstr ""
-"Abandon the match for the side on roll, or for the one answering a "
-"double: the opponent wins the current game and the match, and nothing can"
-" follow."
+"Resign the match, for the side the prompt names: the opponent wins the "
+"current game and the match, and nothing can follow."
 
 #: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
@@ -2038,8 +2043,14 @@ msgid "FIN"
 msgstr "End"
 
 #: ../../source/raccourcis.rst:1
-msgid "Mener le curseur au bout du document, en Saisie."
-msgstr "Take the cursor to the end of the document, in Entry."
+msgid ""
+"Mener le curseur au bout du document, en Saisie, et la vidéo où elle "
+"était avant la relecture. Un clic sur l'indicateur « Coup N » fait de "
+"même."
+msgstr ""
+"Take the cursor to the end of the document, in Entry, and the video back "
+"where it was before the review. A click on the \"Move N\" indicator does "
+"the same."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic (sur une cellule)"
@@ -2132,21 +2143,24 @@ msgstr "x, Del"
 msgid ""
 "Supprimer la décision en cours d'édition — l'action du curseur, ou la "
 "saisie pas encore écrite — et reculer sur la précédente, prête à être "
-"corrigée ; les suivantes gardent leur camp. En bout de document, recule "
-"sur la dernière action."
+"corrigée ; les suivantes gardent leur camp. En bout de document, efface "
+"le jet tapé et reste là ; sans jet, recule sur la dernière action."
 msgstr ""
 "Delete the decision being edited — the cursor's action, or the entry not "
 "yet written — and step back onto the previous one, ready to be corrected;"
-" the following ones keep their side. At the end of the document, steps "
-"back onto the last action."
+" the following ones keep their side. At the end of the document, erases "
+"the typed roll and stays there; without a roll, steps back onto the last "
+"action."
 
 #: ../../source/raccourcis.rst:1
 msgid "s"
 msgstr "s"
 
 #: ../../source/raccourcis.rst:1
-msgid "Donner l'action du curseur à l'autre camp."
-msgstr "Give the action under the cursor to the other side."
+msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
+msgstr ""
+"Give the action under the cursor to the other side, its play flipped with"
+" it."
 
 #: ../../source/raccourcis.rst:1
 msgid "Annuler le dernier geste sur le brouillon."
@@ -2309,6 +2323,18 @@ msgstr ""
 
 #: ../../source/raccourcis.rst:483
 msgid ""
+"Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
+" jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
+"*x*, *s*, *ENTREE*, *j* et *k*, ou un clic sur l'analyse, le choisissent "
+"d'abord et n'agissent qu'ensuite."
+msgstr ""
+"A play that the video only shows has an outline without a solid fill. The"
+" typed roll does not replace it: it is added at the end of the document. "
+"*Del*, *x*, *s*, *ENTER*, *j* and *k*, or a click on the analysis, choose"
+" it first and act only afterwards."
+
+#: ../../source/raccourcis.rst:487
+msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
 "cellule qu'elle remplace, une insertion ouvre une cellule entre ses deux "
@@ -2320,7 +2346,7 @@ msgstr ""
 "insertion opens a cell between its two neighbours, and the side is read "
 "from the column. Nothing is recorded before the validation."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:492
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2332,7 +2358,7 @@ msgstr ""
 "in its turn instead of overwriting the one that follows. The end of the "
 "game or moving the cursor puts an end to it."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:497
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2344,7 +2370,7 @@ msgstr ""
 " the document. The sentence clears itself and gives the place back to the"
 " expected action."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:502
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2364,7 +2390,7 @@ msgstr ""
 " flagged “to review” until it is validated. Moving the cursor forward or "
 "back after changing something records the correction on the way."
 
-#: ../../source/raccourcis.rst:506
+#: ../../source/raccourcis.rst:510
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2390,7 +2416,7 @@ msgstr ""
 " a roll typed there is inserted for the side it was missing from. The "
 "undo stack lives in memory: it is lost when the draft is closed."
 
-#: ../../source/raccourcis.rst:517
+#: ../../source/raccourcis.rst:521
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2400,7 +2426,7 @@ msgstr ""
 "transcript and the draft bar — is described in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:524
+#: ../../source/raccourcis.rst:528
 msgid "Planche-contact"
 msgstr "Contact sheet"
 
@@ -2448,7 +2474,7 @@ msgstr "Open the position on the board and close the sheet."
 msgid "Refermer la planche."
 msgstr "Close the sheet."
 
-#: ../../source/raccourcis.rst:541
+#: ../../source/raccourcis.rst:545
 msgid "Planche de vérification (import de document)"
 msgstr "Verification sheet (document import)"
 
@@ -2662,7 +2688,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Open the help on these shortcuts, over the wizard."
 
-#: ../../source/raccourcis.rst:577
+#: ../../source/raccourcis.rst:581
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 
@@ -3185,3 +3211,6 @@ msgstr "Close the help."
 
 #~ msgid "Joueur au trait en bas du board (par défaut)."
 #~ msgstr "Player on roll at the bottom of the board (default)."
+
+#~ msgid "Mener le curseur au bout du document, en Saisie."
+#~ msgstr "Take the cursor to the end of the document, in Entry."

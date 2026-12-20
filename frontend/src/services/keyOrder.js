@@ -8,6 +8,9 @@
 
 import { logger } from '../utils/logger.js';
 
+/** Combien de temps une sortie attend une réponse qui n'écrit rien, un classement par exemple. */
+export const EXIT_PATIENCE_MS = 10_000;
+
 /**
  * Ce qu'une touche attend avant d'être lue : rien ; les gestes déjà envoyés, quand elle lit le
  * document et non la liste des coups ; ce qui récrit encore le clavier ; les deux.
@@ -98,9 +101,19 @@ export function createKeyOrder({ ours, sent, inFlight }) {
             });
         },
 
-        /** Plus rien n'attend ni n'est en route. */
-        async drained() {
-            while (ours() && (live() || inFlight() > 0)) await (waiting > 0 ? line : (holding('keyboard') ?? sent()));
+        /**
+         * Plus rien n'attend ni n'est en route. Passé `patience`, une réponse qui ne vient pas ne
+         * retient plus personne : ce qui est déjà envoyé au moteur reste attendu par l'appelant.
+         *
+         * @param {number} [patience]
+         */
+        async drained(patience = EXIT_PATIENCE_MS) {
+            /** @type {ReturnType<typeof setTimeout> | undefined} */
+            let timer;
+            let over = false;
+            const limit = new Promise((r) => (timer = setTimeout(r, patience))).then(() => (over = true));
+            while (!over && ours() && (live() || inFlight() > 0)) await Promise.race([limit, waiting > 0 ? line : (holding('keyboard') ?? sent())]);
+            clearTimeout(timer);
         }
     };
 }

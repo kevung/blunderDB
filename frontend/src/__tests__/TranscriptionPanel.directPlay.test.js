@@ -44,7 +44,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionListStore, transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionHistoryActionStore, transcriptionListStore, transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -613,5 +613,38 @@ describe('la profondeur du classement des coups', () => {
         /** @type {any} */ (GetGammonNetTranscriptionPly).mockRejectedValue(new Error('absent'));
         await rolled();
         for (const [, ply] of /** @type {any} */ (TranscriptionCandidates).mock.calls) expect(ply).toBe(0);
+    });
+});
+
+describe('un coup joué à moitié survit à un abandon repris', () => {
+    const steps = () => /** @type {any} */ (get(quizPlayStore))?.steps;
+
+    test('r puis Échap le rend', async () => {
+        await rolled();
+        drag(13, 7);
+        await press('KeyR');
+        await settle();
+        await press('Escape');
+        await settle();
+        expect(steps()).toMatchObject([{ from: 13, to: 7 }]);
+    });
+
+    test('un abandon annulé le rend, sans geste de plus', async () => {
+        const resigned = withOneAction(1);
+        /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ g) => {
+            const typed = { ...atEnd(), entry: { at: 0, replacing: false, side: BLACK, dice: [6, 1], selected: true, kind: 'checker', notation: PLAYS_61[0].notation } };
+            return Promise.resolve({ ...state(g.Kind === 'resign' ? resigned : typed), can_undo: true, can_redo: true });
+        });
+        await rolled();
+        drag(13, 7);
+        await press('KeyR');
+        await press('Digit1');
+        await vi.waitFor(() => expect(gestures().at(-1)?.Kind).toBe('resign'));
+        await settle(30);
+        expect(steps() ?? []).toEqual([]);
+        transcriptionHistoryActionStore.set('undo');
+        await vi.waitFor(() => expect(steps()).toMatchObject([{ from: 13, to: 7 }]));
+        expect(rows()).toHaveLength(2);
+        expect(gestures().at(-1)).toEqual({ Kind: 'undo' });
     });
 });

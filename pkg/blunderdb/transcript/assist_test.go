@@ -545,7 +545,7 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 	}{
 		"the next roll":                        {[]Gesture{auto, validate, d(4)}, ProvenanceProposed},
 		"a double":                             {[]Gesture{auto, double}, ProvenanceProposed},
-		"a resignation":                        {[]Gesture{auto, {Kind: GestureResign, Level: 1}}, ProvenanceProposed},
+		"a resignation":                        {[]Gesture{auto, {Kind: GestureResign, Level: 1}}, ProvenanceUser},
 		"undone back to the pick, then double": {[]Gesture{auto, validate, d(4), undo, undo, double}, ProvenanceProposed},
 		"confirmed":                            {[]Gesture{auto, confirmed}, ProvenanceUser},
 		"another line picked":                  {[]Gesture{auto, pick(1), validate}, ProvenanceUser},

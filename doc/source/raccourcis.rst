@@ -429,22 +429,22 @@ veille ne demande pas la souris.
    "d", "Doubler ou redoubler : le coup sélectionné est validé au passage, en une seule touche."
    "t", "Prendre le double proposé : le videau passe au preneur à la valeur doublée et le doubleur rejoue. Le curseur posé sur une cellule, écrit la prise à la place de l'action visée ; une passe devenue prise rouvre sa partie, et la suite s'y tape à la place."
    "p", "Passer le double proposé : la partie est gagnée à la valeur d'avant le double. Le curseur posé sur une cellule, écrit la passe à la place de l'action visée."
-   "r puis 1, 2 ou 3", "Abandonner la partie pour le camp au trait, ou pour celui qui répond à un double : simple, gammon ou backgammon ; ENTREE vaut simple. Esc entre les deux touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux s'affichent dans une petite fenêtre par-dessus la vidéo."
-   "r puis 4", "Abandonner le match pour le camp au trait, ou pour celui qui répond à un double : l'adversaire gagne la partie en cours et le match, et rien ne peut suivre."
+   "r puis 1, 2 ou 3", "Abandonner la partie : simple, gammon ou backgammon ; ENTREE vaut simple. Le camp qui a lancé abandonne tant qu'ENTREE n'a pas validé son coup, qui est effacé, le jet restant noté ; le coup validé, c'est le joueur suivant. Devant un double, c'est celui qui répond. Esc entre les deux touches annule sans rien enregistrer. Dans le mode théâtre, les niveaux s'affichent dans une petite fenêtre par-dessus la vidéo. Sur un coup déjà écrit, une autre ligne choisie est enregistrée, et le joueur suivant abandonne."
+   "r puis 4", "Abandonner le match, pour le camp que l'invite nomme : l'adversaire gagne la partie en cours et le match, et rien ne peut suivre."
    "Clic (sur le videau)", "Proposer un double pour le camp au trait, comme la touche d. Devant une offre, le videau ne répond pas : la prise et la passe sont dans la rangée de boutons."
    "GAUCHE, h", "Reculer le curseur d'une action dans le transcript."
    "DROITE, l", "Avancer le curseur d'une action."
    "Clic (sur une cellule)", "Placer le curseur sur cette action, ou sur le tour manquant d'un double trait."
    "e", "Ouvrir la cellule du curseur, pré-remplie « dés: coup » (``62: 24/18 13/11``), comme au double-clic : ENTREE valide jet et coup ensemble, des dés illisibles laissent le champ ouvert. Esc referme la cellule sans rien écrire."
-   "FIN", "Mener le curseur au bout du document, en Saisie."
+   "FIN", "Mener le curseur au bout du document, en Saisie, et la vidéo où elle était avant la relecture. Un clic sur l'indicateur « Coup N » fait de même."
    "Double-clic (sur une cellule)", "Taper le jet et le coup de cette action au clavier, dans la cellule : 62: 24/18 13/11, ou le coup seul (13/7 8/7*, bar/22, 6/off), les dés de la cellule restant alors. ENTREE l'enregistre, même illégal, et Esc referme la cellule sans rien écrire. Vaut pour un coup, une danse, un coup non consigné, et pour la cellule en pointillés de la saisie en cours dès que ses deux dés sont saisis."
    "Double-clic (sur le score d'une partie)", "Taper le score auquel cette partie a été jouée, dans l'en-tête : 3-2, 3–2 ou 3 2. ENTREE l'enregistre, un champ vidé revient au score que donnent les parties précédentes, et Esc referme le champ sans rien écrire. Un score qui diffère de celui-ci est marqué comme une incohérence. Pas de score en argent."
    "Clic droit (sur une cellule)", "Ouvrir les corrections de cette action : insérer avant, insérer après, supprimer, changer de camp. Le curseur est amené sur la cellule au passage."
    "CTRL-ENTREE", "Terminer le brouillon : écrire le match, ou remplacer celui dont il a été ouvert, et libérer le brouillon."
    "i", "Insérer une action devant celle du curseur (camp proposé pour que la suite reste cohérente)."
    "a", "Insérer une action derrière celle du curseur."
-   "x, Del", "Supprimer la décision en cours d'édition — l'action du curseur, ou la saisie pas encore écrite — et reculer sur la précédente, prête à être corrigée ; les suivantes gardent leur camp. En bout de document, recule sur la dernière action."
-   "s", "Donner l'action du curseur à l'autre camp."
+   "x, Del", "Supprimer la décision en cours d'édition — l'action du curseur, ou la saisie pas encore écrite — et reculer sur la précédente, prête à être corrigée ; les suivantes gardent leur camp. En bout de document, efface le jet tapé et reste là ; sans jet, recule sur la dernière action."
+   "s", "Donner l'action du curseur à l'autre camp, son coup retourné avec elle."
    "CTRL-Z", "Annuler le dernier geste sur le brouillon."
    "CTRL-MAJ-Z", "Rétablir le geste annulé."
    "ESPACE (vidéo attachée)", "Lancer ou mettre en pause la vidéo. Sans vidéo, ESPACE ouvre la ligne de commande, comme ailleurs."
@@ -479,6 +479,10 @@ dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche n'est bloquée 
   le plateau et les clics sur l'analyse la corrigent ; le chiffre retape son
   jet sur place et ENTREE valide la correction, le curseur passant à la
   décision suivante. FIN ramène à la Saisie.
+
+Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le jet tapé ne le
+remplace pas : il s'ajoute au bout du document. *Suppr*, *x*, *s*, *ENTREE*, *j* et
+*k*, ou un clic sur l'analyse, le choisissent d'abord et n'agissent qu'ensuite.
 
 Ce qui est en train d'être tapé se dessine dans le transcript, en pointillés, à
 la place où il sera écrit : une correction recouvre la cellule qu'elle remplace,

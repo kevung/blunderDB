@@ -117,4 +117,10 @@ describe('la résignation', () => {
         expect(get(transcriptionPromptStore)?.key).not.toBe('transcription.resignPrompt');
         expect(buttonNamed('Single')).toBeFalsy();
     });
+
+    test('l’invite nomme celui que le moteur désigne, jet tapé ou non', async () => {
+        await openedPanel({ .../** @type {any} */ (emptyDraft()), resign_side: 1 });
+        await press('KeyR');
+        expect(get(transcriptionPromptStore)).toMatchObject({ key: 'transcription.resignPrompt', params: { player: 'Alice' } });
+    });
 });

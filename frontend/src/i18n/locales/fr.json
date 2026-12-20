@@ -1532,6 +1532,7 @@
             "edit": "Coup {n}"
         },
         "modeEnter": "Entrée : valider {move}",
+        "modeToEnd": "Revenir à la fin (Fin)",
         "modeDigits": {
             "die1": "chiffres : compléter le jet",
             "answer": "pas de dés : répondre au videau",

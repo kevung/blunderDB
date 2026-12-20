@@ -21,8 +21,9 @@
  * le panneau répond par [applyCandidates]. Un jet sans coup légal crée
  * l'Action `dance`.
  *
- * Videau : `d`, `t`, `p`, `r` coûtent une touche car le moteur valide seul le
- * candidat en attente (`transcript.cubeGesture`, ux.md §4.2). `r` ouvre un
+ * Videau : `d`, `t`, `p` coûtent une touche car le moteur valide seul le
+ * candidat en attente (`transcript.cubeGesture`, ux.md §4.2). `r` l'efface au
+ * contraire : sans Entrée, c'est celui qui a lancé qui abandonne. Elle ouvre un
  * état qui attend un niveau et rend l'état d'avant sur `Échap`. La souris
  * passe par [cubeGesture], [beginResign], [resignWithLevel], même règle. Rien
  * n'est refusé : une offre illégale est marquée en Incohérence (ADR-0044,
@@ -113,6 +114,8 @@ export const COMMAND = Object.freeze({
     CURSOR_FORWARD: 'cursor_forward',
     /** Un clic, `Fin` : le Cursor posé d'un coup sur l'arrêt visé (`index`, `hole`). */
     CURSOR_TO: 'cursor_to',
+    /** Le coup que la vidéo ne faisait que montrer devient choisi, sans rien écrire. */
+    CHOOSE: 'choose',
     /** `Fin` : le Cursor rejoint le bout du document, donc la Saisie. */
     CURSOR_END: 'cursor_end',
     /** `e` : rouvrir la décision au Cursor, son coup tapé en texte (ADR-0052). */
@@ -225,7 +228,8 @@ export function cursorDelta(event) {
 /**
  * Le geste qui pose le Cursor sur l'Action `index` (sur le trou devant elle si
  * `hole`), aucun s'il y est déjà. Un seul geste quelle que soit la distance :
- * un pas par Action ferait un aller-retour et un rendu du plateau chacun.
+ * un pas par Action ferait un aller-retour et un rendu du plateau chacun. Une
+ * Action seulement montrée par la vidéo se choisit par le même geste, sur place.
  *
  * @param {any} annotated
  * @param {number} index
@@ -233,7 +237,7 @@ export function cursorDelta(event) {
  * @returns {{kind: string, index?: number, hole?: boolean}[]}
  */
 export function cursorCommands(annotated, index, hole = false) {
-    if (currentStop(annotated) === cursorStop(annotated, index, hole)) return [];
+    if (!annotated?.shown && currentStop(annotated) === cursorStop(annotated, index, hole)) return [];
     return [{ kind: COMMAND.CURSOR_TO, index, hole }];
 }
 
@@ -313,14 +317,15 @@ const clamp = (n, max) => Math.min(Math.max(n, 0), max);
 /**
  * @param {KeyState} state - l'état rendu par `initialKeyState` ou par un appel précédent
  * @param {KeyboardEvent} event
- * @param {{expects?: string, mode?: string, editing?: boolean}} context -
+ * @param {{expects?: string, mode?: string, editing?: boolean, shown?: boolean}} context -
  *   `expects` : la sorte d'Action attendue au Cursor, vide après le match (`annotated.entry.kind`,
  *   à défaut `annotated.next.expects`) ; `mode` : [MODE] au Cursor
  *   ([transcriptionMode]) ; `editing` : le Cursor tient une cellule sans dé
- *   tapé.
+ *   tapé ; `shown` : l'Action sous le Cursor est seulement montrée par la vidéo,
+ *   le reste du contexte étant celui du bout du document, où va ce qui est tapé.
  * @returns {KeyResult}
  */
-export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false } = {}) {
+export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false, shown = false } = {}) {
     // PHASE.RESIGN capte tout jusqu'à son niveau : les chiffres y sont des
     // niveaux, pas des dés.
     if (state.phase === PHASE.RESIGN) return resignLevel(state, event);
@@ -346,6 +351,10 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     // budgets §4.3). Lus avant les dés : ce ne sont pas des chiffres, et une
     // saisie de jet à moitié tapée n'empêche pas la relecture.
     const edit = editCommand(event);
+    if (shown && (edit === COMMAND.DELETE || edit === COMMAND.FLIP_SIDE || event.key === 'Enter' || selectionDelta(event) !== 0)) {
+        // Une touche qui agirait sur l'Action montrée la choisit d'abord ; la suivante agit.
+        return { handled: true, state, commands: [{ kind: COMMAND.CHOOSE }] };
+    }
     if (edit) {
         return { handled: true, state: initialKeyState(), commands: [{ kind: edit }] };
     }
@@ -390,7 +399,7 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     if (!DICE_KINDS.has(expects)) return ignored(state);
 
     const die = dieOf(event);
-    if (die > 0) return enterDie(state, die, mode);
+    if (die > 0) return enterDie(shown ? initialKeyState() : state, die, mode);
 
     if (event.key === 'Enter') {
         // Entrée valide seule : le dernier coup d'une partie n'a pas de tour
@@ -403,7 +412,7 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     // réinitialise le plateau). Échap n'est prise que s'il y a une saisie à
     // abandonner, sinon elle ferme le panneau.
     if (event.key === 'Backspace' || event.key === 'Escape') {
-        if (state.phase === PHASE.DICE) {
+        if (shown || state.phase === PHASE.DICE) {
             return event.key === 'Backspace' ? swallowed(state) : ignored(state);
         }
         return {
@@ -621,11 +630,11 @@ export function applyCandidates(state, count) {
  * @param {KeyState} state
  * @param {number} d1 - le dé fort, celui que porte l'étiquette de la case
  * @param {number} d2
- * @param {{expects?: string, mode?: string}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
+ * @param {{expects?: string, mode?: string, shown?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
  * @returns {{state: KeyState, commands: KeyCommand[]}}
  */
-export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY } = {}) {
-    const first = enterDie(state, d1, mode);
+export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY, shown = false } = {}) {
+    const first = enterDie(shown ? initialKeyState() : state, d1, mode);
     const second = enterDie(first.state, d2, mode);
     return { state: second.state, commands: [...first.commands, ...second.commands] };
 }
@@ -636,10 +645,10 @@ export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY } = {}) {
  *
  * @param {KeyState} state
  * @param {number} die
- * @param {{expects?: string, mode?: string}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
+ * @param {{expects?: string, mode?: string, shown?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
  * @returns {{state: KeyState, commands: KeyCommand[]}}
  */
-export function enterSingleDie(state, die, { mode = MODE.ENTRY } = {}) {
-    const result = enterDie(state, die, mode);
+export function enterSingleDie(state, die, { mode = MODE.ENTRY, shown = false } = {}) {
+    const result = enterDie(shown ? initialKeyState() : state, die, mode);
     return { state: result.state, commands: result.commands };
 }

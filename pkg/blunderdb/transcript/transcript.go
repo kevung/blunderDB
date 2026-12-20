@@ -249,6 +249,11 @@ type Document struct {
 	// must not pull it onto an Inconsistency (ADR-0050). Marks are still shown.
 	HoldCursor bool `json:"-"`
 
+	// Shown says the Cursor is on an Action the video brought it to and nobody chose: a
+	// roll or a cube action typed then is written at the end of the document, never
+	// over that Action. Any gesture that chooses an Action clears it.
+	Shown bool `json:"-"`
+
 	// pendingBoard is the board a hand-entered play left, held until validation
 	// decides whether the play was legal — a legal play's board is derived, and only
 	// an illegal one is written on the Action.

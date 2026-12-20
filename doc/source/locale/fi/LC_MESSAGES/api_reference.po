@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:29+0100\n"
+"POT-Creation-Date: 2026-12-20 16:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -42,11 +42,11 @@ msgstr ""
 "vastausmuodon kanssa (JSON tai NDJSON suoratoistetulle listalle) ja, jos "
 "se on olemassa, maininnan valinnaisesta ``Idempotency-Key``-otsakkeesta."
 
-#: ../../source/api_reference.rst:487
+#: ../../source/api_reference.rst:494
 msgid "Idempotence"
 msgstr "Idempotenssi"
 
-#: ../../source/api_reference.rst:489
+#: ../../source/api_reference.rst:496
 msgid ""
 "La plupart des méthodes n'ont besoin d'aucun mécanisme particulier : les "
 "lectures sont sans effet de bord, et les écritures de ``positions.*`` "
@@ -74,11 +74,11 @@ msgstr ""
 " merkintä ”(Idempotency-Key)” yllä olevasta taulukosta. Mikään muu "
 "menetelmä ei tarvitse tai hyväksy tätä otsaketta."
 
-#: ../../source/api_reference.rst:501
+#: ../../source/api_reference.rst:508
 msgid "Lectures conditionnelles"
 msgstr "Ehdolliset lukemiset"
 
-#: ../../source/api_reference.rst:503
+#: ../../source/api_reference.rst:510
 msgid ""
 "Les méthodes marquées « (ETag) » rendent un en-tête ``ETag``. Le renvoyer"
 " dans ``If-None-Match`` obtient une réponse ``304`` sans corps tant que "
@@ -90,11 +90,11 @@ msgstr ""
 "rungoton ``304``-vastaus niin kauan kuin mikään metodin lukema ei ole "
 "muuttunut — katso :ref:`headless_direction`."
 
-#: ../../source/api_reference.rst:508
+#: ../../source/api_reference.rst:515
 msgid "Enregistrer et lire une analyse"
 msgstr "Analyysin tallentaminen ja lukeminen"
 
-#: ../../source/api_reference.rst:510
+#: ../../source/api_reference.rst:517
 msgid ""
 "``analyses.save`` enregistre l'analyse telle quelle et remplace celle que"
 " la position portait : rien de l'ancienne n'est gardé. ``analyses.merge``"
@@ -125,7 +125,7 @@ msgstr ""
 "sitä, ohittaa ``withPlayed``-kentän ja palauttaa analyysin ilman "
 "otteluiden siirtoja."
 
-#: ../../source/api_reference.rst:522
+#: ../../source/api_reference.rst:529
 msgid ""
 "``checkerAnalysis`` est la vue fusionnée des coups candidats : pour "
 "chaque coup, l'évaluation la plus profonde. Quand plusieurs sources ont "
@@ -150,7 +150,7 @@ msgstr ""
 "useita syvyyksiä (XG rollouttaa parhaat siirtonsa ja arvioi muut "
 "matalammin). Uudelleen tuotu lähde korvaa oman merkintänsä."
 
-#: ../../source/api_reference.rst:533
+#: ../../source/api_reference.rst:540
 msgid ""
 "Quand ``allCheckerAnalyses`` est absent et que les coups de "
 "``checkerAnalysis`` portent plusieurs ``analysisEngine``, la position a "
@@ -166,11 +166,11 @@ msgstr ""
 "enää tiedetä. Lähdettä ei silloin ole saatavilla, eikä uusi tuonti "
 "rakenna sitä uudelleen."
 
-#: ../../source/api_reference.rst:540
+#: ../../source/api_reference.rst:547
 msgid "Lire les coups d'un match"
 msgstr "Ottelun siirtojen lukeminen"
 
-#: ../../source/api_reference.rst:542
+#: ../../source/api_reference.rst:549
 msgid ""
 "Chaque coup que rendent ``matches.moves`` et ``matches.movesByMatch`` est"
 " jugé par l'analyse enregistrée de sa position, sans qu'aucun moteur ne "
@@ -203,7 +203,7 @@ msgstr ""
 "nimi voi olla ristiriidassa sen mukana tulevien equity-arvojen kanssa. "
 "Yhtä suurella kustannuksella se on pelattu päätös."
 
-#: ../../source/api_reference.rst:556
+#: ../../source/api_reference.rst:563
 msgid ""
 "Sans analyse du type voulu, les trois champs sont absents. ``error_mp`` "
 "l'est aussi quand le coup joué ne figure pas parmi les candidats, alors "
@@ -215,7 +215,7 @@ msgstr ""
 "joukossa, kun taas ``best_move`` palautetaan. Usean ottelun saavuttama "
 "asema nimeää kussakin saman parhaan siirron."
 
-#: ../../source/api_reference.rst:560
+#: ../../source/api_reference.rst:567
 msgid ""
 "Un client affiche « mieux » seulement quand ``error_mp`` est présent et "
 "non nul ; il ne compare pas le coup joué à ``best_move`` ou "
@@ -227,11 +227,11 @@ msgstr ""
 "``best_cube_action``: saman siirron kaksi merkintätapaa voivat erota, ja "
 "kaksi yhtä arvokasta siirtoa maksavat molemmat 0."
 
-#: ../../source/api_reference.rst:566
+#: ../../source/api_reference.rst:573
 msgid "Repères d'une transcription"
 msgstr "Litteroinnin aikaleimat"
 
-#: ../../source/api_reference.rst:568
+#: ../../source/api_reference.rst:575
 msgid ""
 "Un geste de ``transcriptions.apply`` peut porter l'instant de la vidéo où"
 " il est fait, en millisecondes depuis le début du média : ``TickMS``, lu "
@@ -261,23 +261,56 @@ msgstr ""
 "paikallinen polku), tyhjä merkkijono irrottaa sen; ``set_header`` asettaa"
 " sen myös, kun sen otsake nimeää lähteen, mutta ei koskaan poista sitä."
 
-#: ../../source/api_reference.rst:580
+#: ../../source/api_reference.rst:587
 msgid ""
 "Le geste ``seek_cursor`` pose le curseur sur l'action de rang ``At``, la "
 "fin du document au-delà de la dernière, sans rien écrire ni s'empiler sur"
 " la pile d'annulation : c'est ainsi que le curseur suit une vidéo en "
-"lecture. Une ``decision_ms`` accompagnée de ``decision_estimated`` est "
-"une estimation : un coup sans repère d'action, mesuré du jet au premier "
-"instant de l'action suivante."
+"lecture. Avec ``Shown``, l'action n'est que montrée (``annotated.shown``)"
+" : un dé, un geste de videau ou un abandon s'écrivent au bout du document"
+" au lieu de la remplacer ; ``dance`` y est refusé, faute de jet. Tout "
+"autre geste qui la vise la choisit, ``cursor_to`` compris. Sans "
+"``Shown``, l'action est choisie, et la saisie la corrige sur place."
 msgstr ""
 "Ele ``seek_cursor`` asettaa kursorin toimintoon, jonka järjestysnumero on"
 " ``At``, viimeisen jälkeen asiakirjan loppuun, kirjoittamatta mitään ja "
-"menemättä kumoamispinoon: näin kursori seuraa toistettavaa videota. "
+"menemättä kumoamispinoon: näin kursori seuraa toistettavaa videota. Kun "
+"``Shown`` on asetettu, toiminto vain näytetään (``annotated.shown``): "
+"heitto, tuplausele tai luovutus kirjoitetaan asiakirjan loppuun sen "
+"korvaamisen sijaan; ``dance`` hylätään siinä, koska heittoa ei ole. Mikä "
+"tahansa muu siihen kohdistuva ele valitsee sen, ``cursor_to`` mukaan "
+"lukien. Ilman ``Shown``-asetusta toiminto on valittu, ja syöttö korjaa "
+"sen paikallaan."
+
+#: ../../source/api_reference.rst:595
+msgid ""
+"``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le"
+" coup sont ceux du camp qui a lancé : le jet est noté sans coup, puis "
+"l'abandon. Un geste qui nomme l'autre camp (``Side`` avec ``HasSide``) "
+"garde le coup choisi. ``annotated.resign_side`` dit à tout instant qui "
+"abandonnerait. ``flip_side`` retourne les pas du coup avec le camp, et "
+"laisse l'action chargée : un ``double``, un ``take`` ou un ``pass`` qui "
+"suit se pose après un coup de pions."
+msgstr ""
+"``resign`` ja ``forfeit`` heitolla, jonka siirtoa mikään ``validate`` ei "
+"ole kirjoittanut, ovat heiton tehneen puolen: heitto merkitään ilman "
+"siirtoa, sitten luovutus. Ele, joka nimeää toisen puolen (``Side`` ja "
+"``HasSide``), säilyttää valitun siirron. ``annotated.resign_side`` kertoo"
+" milloin tahansa, kuka luovuttaisi. ``flip_side`` kääntää siirron "
+"askeleet puolen mukana ja jättää toiminnon ladatuksi: sitä seuraava "
+"``double``, ``take`` tai ``pass`` asetetaan nappulasiirron jälkeen."
+
+#: ../../source/api_reference.rst:602
+msgid ""
+"Une ``decision_ms`` accompagnée de ``decision_estimated`` est une "
+"estimation : un coup sans repère d'action, mesuré du jet au premier "
+"instant de l'action suivante."
+msgstr ""
 "``decision_ms``, jonka mukana on ``decision_estimated``, on arvio: siirto"
 " ilman toiminnan aikamerkkiä, mitattuna heitosta seuraavan toiminnon "
 "ensimmäiseen hetkeen."
 
-#: ../../source/api_reference.rst:586
+#: ../../source/api_reference.rst:605
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "
@@ -293,3 +326,27 @@ msgstr ""
 "muuten ne johdetaan aikaleimoista. Edellistä aiempi aikaleima merkitään "
 "epäjohdonmukaisuudella ``timecode_backwards``, ja siitä riippuvat kestot "
 "jäävät tuntemattomiksi."
+
+#~ msgid ""
+#~ "Le geste ``seek_cursor`` pose le curseur"
+#~ " sur l'action de rang ``At``, la "
+#~ "fin du document au-delà de la "
+#~ "dernière, sans rien écrire ni s'empiler"
+#~ " sur la pile d'annulation : c'est "
+#~ "ainsi que le curseur suit une "
+#~ "vidéo en lecture. Une ``decision_ms`` "
+#~ "accompagnée de ``decision_estimated`` est une"
+#~ " estimation : un coup sans repère "
+#~ "d'action, mesuré du jet au premier "
+#~ "instant de l'action suivante."
+#~ msgstr ""
+#~ "Ele ``seek_cursor`` asettaa kursorin "
+#~ "toimintoon, jonka järjestysnumero on ``At``,"
+#~ " viimeisen jälkeen asiakirjan loppuun, "
+#~ "kirjoittamatta mitään ja menemättä "
+#~ "kumoamispinoon: näin kursori seuraa "
+#~ "toistettavaa videota. ``decision_ms``, jonka "
+#~ "mukana on ``decision_estimated``, on arvio:"
+#~ " siirto ilman toiminnan aikamerkkiä, "
+#~ "mitattuna heitosta seuraavan toiminnon "
+#~ "ensimmäiseen hetkeen."

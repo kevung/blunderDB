@@ -190,15 +190,18 @@ export const draftRow = {
  * `board` remplace la position au bout du document (point → [pions, couleur]) et `plays` les coups
  * légaux et classés, en notation.
  *
- * @param {{board?: Record<number, [number, number]>, plays?: string[], expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string, seen?: string}>, decoded?: {on: any[], off: any[]}}} [opts]
+ * `ticks` pose le Repère de chaque Action, en millisecondes : la vidéo déplace alors le Cursor.
+ *
+ * @param {{ticks?: number[], board?: Record<number, [number, number]>, plays?: string[], expects?: string, cursor?: number, video?: string, notations?: Record<number, string>, assist?: Record<number, {state: string, reason?: string, seen?: string}>, decoded?: {on: any[], off: any[]}}} [opts]
  */
 export async function installTranscriptionEngine(page, opts = {}) {
     const notations = opts.plays ?? PLAYS.map(([notation]) => notation);
     await page.addInitScript(
-        ({ doc, row, plays, moves, expects, cursor, video, notations, assist, decoded }) => {
+        ({ doc, row, plays, moves, expects, cursor, video, notations, assist, decoded, ticks }) => {
             const db = window.go.database.Database;
             for (const [index, notation] of Object.entries(notations)) doc.actions[Number(index)].notation = notation;
             for (const [index, mark] of Object.entries(assist)) doc.document.actions[Number(index)].assist = mark;
+            ticks.forEach((ms, i) => (doc.actions[i].tick_ms = doc.document.actions[i].tick_ms = ms));
             const app = window.go.gui.App;
 
             if (video) {
@@ -214,11 +217,18 @@ export async function installTranscriptionEngine(page, opts = {}) {
             let inserting = false;
             // Le coup que l'assistant a choisi pour l'Action ajoutée, gardé par la saisie.
             let picked = null;
+            // Le Cursor posé par la vidéo : l'Action est montrée, la saisie va au bout (ADR-0092).
+            let shown = false;
+            // Le Camp qu'un abandon désigne : celui qui a lancé, tant que rien n'est validé.
+            let resigner = 0;
+            const AT_END = ['enter_die', 'dance', 'double', 'take', 'pass', 'resign', 'forfeit'];
             const state = () => {
                 const annotated = JSON.parse(JSON.stringify(doc));
                 annotated.cursor = at;
                 annotated.document.cursor = at;
                 annotated.next.expects = waiting;
+                annotated.resign_side = resigner;
+                if (shown) annotated.shown = true;
                 // Sur une Action existante la saisie remplace, au bout elle
                 // ajoute (ADR-0048 décision 1).
                 const info = annotated.actions[at];
@@ -238,6 +248,10 @@ export async function installTranscriptionEngine(page, opts = {}) {
                 // après un double (`t`/`p`, §4.2). Le reste reste figé.
                 const kind = gesture ? gesture.Kind : '';
                 if (kind === 'cursor_back' || kind === 'cursor_forward' || kind === 'cursor_to') inserting = false;
+                if (shown && AT_END.includes(kind)) at = doc.actions.length;
+                shown = kind === 'seek_cursor' ? at !== gesture.At && gesture.Shown === true && gesture.At < doc.actions.length : false;
+                if (kind === 'seek_cursor') at = gesture.At;
+                if (kind === 'validate' && at === doc.actions.length) resigner = 1 - resigner;
                 if (kind === 'cursor_back') at = Math.max(0, at - 1);
                 if (kind === 'cursor_forward') at = Math.min(doc.actions.length, at + 1);
                 if (kind === 'cursor_to') at = Math.max(0, Math.min(doc.actions.length, gesture.At));
@@ -295,7 +309,8 @@ export async function installTranscriptionEngine(page, opts = {}) {
             video: opts.video ?? '',
             notations: opts.notations ?? {},
             assist: opts.assist ?? {},
-            decoded: opts.decoded ?? null
+            decoded: opts.decoded ?? null,
+            ticks: opts.ticks ?? []
         }
     );
 }
