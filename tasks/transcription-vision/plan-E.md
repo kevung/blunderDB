@@ -285,10 +285,18 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   `16a6826`, mode assisté `acc/assiste_inc.py`. Rejeu : `tools/vision/decoder_reference.py` écrit la
   référence de chaque match dans un dossier hors du dépôt, puis
   `BLUNDERDB_ASSIST_MATCHES=<dossier> go test ./pkg/blunderdb/assist -run WholeMatches -timeout 60m`.
-- Deux écarts voulus avec Python. Le masque des cases hors de l'image est indexé par point en Go, par case
-  en Python (bogue de la référence) : seul R1 a de telles cases. Le softmax des dés arrondit le dernier bit
-  d'un float32 autrement, ce qui départage les chemins à égalité exacte. Le décodage complet est identique une
-  fois ces deux entrées prises à Python.
+- En CI, la fidélité tient sur un match que personne n'a joué : `tools/vision/synthetic_reference.py` tire une
+  trace au hasard et garde ce que Python en décode (`testdata/synthetic.json`, a priori allumé et éteint). Le
+  test compare la suite des coups et le score, à la précision du float32 des dés.
+- Deux écarts voulus avec Python, et leurs seules exceptions, écrites dans les tests : une de plus ou de moins
+  les fait échouer. Chacune disparaît une fois l'entrée en cause prise à Python.
+  - Le masque des cases hors de l'image est indexé par point en Go, par case en Python (bogue de la référence).
+    Seul R1 a de telles cases : 6 étapes du décodage diffèrent a priori allumé, et le rejeu a priori éteint
+    demande 14 interventions contre 13.
+  - Le softmax des dés arrondit le dernier bit d'un float32 autrement, ce qui départage les chemins à égalité
+    exacte : 2 étapes du décodage de N297 a priori éteint.
+- Un jet saisi ou inséré à la main vidéo ouverte reçoit toujours un Repère. `Service.Assist` refuse donc de
+  repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon.
 - Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de
   partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
   là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
@@ -307,6 +315,9 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
   recalage automatique sur correction ou insertion avant des Propositions, suite grisée pendant le
   calcul ; progression des passes ; désactivation qui arrête tout.
+- Doit arrêter le décodage (`CancelTranscriptionAssist`) quand l'utilisateur change de base ou ferme le
+  brouillon : le bureau ne l'arrête que pour un nouveau décodage, et ses lots iraient au brouillon du même
+  numéro dans l'autre base.
 - Doit sortir `chooseRest` (et les vignettes) du fil de la page, dans un Worker, sans plafonner le nombre
   d'images comparées : la référence les compare toutes, un plafond choisirait d'autres repos.
 - Tests : vitest et e2e (activation en cours, désactivation pendant un calcul, saisie de videau

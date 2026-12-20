@@ -560,11 +560,20 @@ suivant sous celle du geste précédent.
 * Le moteur favorise légèrement les bons coups. ``seen`` donne, pour chaque coup
   ainsi changé, celui que les images seules auraient fait choisir ; ``noPrior`` à
   vrai laisse le moteur de côté.
-* Un double sans réponse ou un coup inconnu avant ``at``, une trace illisible ou un
-  calibrage qui ne correspond pas au plateau vu donnent **400**.
+* Un double sans réponse, un coup inconnu ou un plateau qui ne compte pas quinze
+  pions par camp avant ``at``, une trace illisible ou un calibrage qui ne
+  correspond pas au plateau vu donnent **400**.
+* Le dernier jet avant ``at`` doit avoir un instant dans la vidéo
+  (``roll_tick_ms``, à défaut ``tick_ms``). Sans lui, l'endroit d'où repartir est
+  inconnu et la réponse est **400**.
 
 Ce calcul passe par les mêmes workers que les évaluations et ne décompte pas le
 quota d'analyse.
+
+Un tenant ne décode qu'une vidéo à la fois. Une seconde requête attend la fin de la
+première, cinq secondes au plus, puis reçoit ``503``, code ``unavailable``,
+``details.reason`` ``assist_busy``, avec ``Retry-After`` : elle se rejoue telle
+quelle.
 
 Un assistant peut aussi choisir le coup du jet en cours de saisie :
 ``select_candidate`` portant ``Assist`` (``state``, ``reason``). La saisie garde
