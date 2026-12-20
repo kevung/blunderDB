@@ -52,18 +52,22 @@ describe('board geometry against the campaign chain', () => {
         ['on the calibration frame', 0],
         ['through a registration homography', 1],
         ['from corners between two pixels', 2]
-    ])('same board, bands and readings %s', async (_name, i) => {
-        const want = FIXTURE.cas[i];
-        const board = rectifyBoard(picture(), { left: want.tables.G, right: want.tables.D }, want.recalage ?? undefined);
-        if (!board) throw new Error('fixture: the corners are a board');
-        expect(sha(board.bgr)).toBe(want.plateau);
-        const bands = cutBands(board);
-        expect(sha(bands.points)).toBe(want.cases);
-        expect(sha(bands.bar)).toBe(want.barre);
-        bands.seen.forEach((v, n) => expect(v).toBeCloseTo(want.vu[n], 12));
-        expectSameReading((await loader.load('checkers')).read(bands.points), floats(want.logp), 48);
-        expectSameReading((await loader.load('bar')).read(bands.bar), floats(want.logpb), 5);
-    });
+    ])(
+        'same board, bands and readings %s',
+        async (_name, i) => {
+            const want = FIXTURE.cas[i];
+            const board = rectifyBoard(picture(), { left: want.tables.G, right: want.tables.D }, want.recalage ?? undefined);
+            if (!board) throw new Error('fixture: the corners are a board');
+            expect(sha(board.bgr)).toBe(want.plateau);
+            const bands = cutBands(board);
+            expect(sha(bands.points)).toBe(want.cases);
+            expect(sha(bands.bar)).toBe(want.barre);
+            bands.seen.forEach((v, n) => expect(v).toBeCloseTo(want.vu[n], 12));
+            expectSameReading((await loader.load('checkers')).read(bands.points), floats(want.logp), 48);
+            expectSameReading((await loader.load('bar')).read(bands.bar), floats(want.logpb), 5);
+        },
+        30_000
+    );
 
     it('same picture at rest, without the hand', () => {
         const { mains, images, vignette, choisie, ecart } = FIXTURE.repos;

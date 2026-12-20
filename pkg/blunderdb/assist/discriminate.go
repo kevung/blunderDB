@@ -6,9 +6,8 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
-// Thresholds in natural log units, set on the eight matches of the campaign
-// (tasks/transcription-vision/plan-E.md, P2). They belong to version 0 of the
-// checker reader.
+// Thresholds in natural log units, set on the eight matches of the campaign. They
+// belong to version 0 of the checker reader.
 const (
 	// sureMargin is the lead over the next explanation that makes a play sure.
 	sureMargin = 6

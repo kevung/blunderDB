@@ -45,7 +45,7 @@ const board = (/** @type {any} */ image) => Promise.resolve({ points: Float32Arr
 async function run(options) {
     const store = await openRestStore('video', { indexedDB: idb });
     try {
-        return await runRestPass(/** @type {any} */ ({ corners: CORNERS, read: board, store, ...options }));
+        return await runRestPass(/** @type {any} */ ({ corners: CORNERS, calibrationMs: 500, read: board, store, ...options }));
     } finally {
         store.close();
     }
@@ -91,11 +91,23 @@ describe('rest pass', () => {
         for (const [kind, version] of Object.entries(CHECKER_MODELS)) expect(signature).toContain(`"${kind}":${version}`);
     });
 
-    it('another calibration drops what was read', async () => {
+    it.each([
+        ['other corners', { corners: CORNERS.map(([x, y]) => /** @type {[number, number]} */ ([x, y + 0.01])) }],
+        ['the same corners on another picture', { calibrationMs: 750 }]
+    ])('%s: what was read is dropped', async (_what, calibration) => {
         await run({ capture: fakeCapture(), events: EVENTS });
         const capture = fakeCapture();
-        await run({ capture, events: EVENTS, corners: CORNERS.map(([x, y]) => /** @type {[number, number]} */ ([x, y + 0.01])) });
+        await run({ capture, events: EVENTS, ...calibration });
         expect(capture.grabbed.length).toBeGreaterThan(0);
+    });
+
+    it('readings made before the pictures were registered are not read back', async () => {
+        const capture = fakeCapture();
+        const store = await openRestStore('video', { indexedDB: idb });
+        await store.putHead({ signature: JSON.stringify([1, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, CORNERS]) });
+        await store.put(EVENTS.map(({ t0 }, i) => ({ ms: t0, previousEndMs: i > 0 ? EVENTS[i - 1].t1 : null, rest: null })));
+        store.close();
+        expect(await run({ capture, events: EVENTS })).toHaveLength(3);
     });
 
     it('an event without a readable picture has no rest, and is not sought again', async () => {

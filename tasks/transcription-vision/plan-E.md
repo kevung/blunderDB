@@ -17,7 +17,7 @@ teste en `go test` sur des traces Python.
 |---|---|---|---|---|
 | Extraction 480 lignes, 4 img/s (`extract.py`, ffmpeg) | `sampler.js`, `clock.js` existent (Worker, seeks exacts, banc V0.1) | impossible sans CGO | **webview** | seul lieu des pixels ; écart de source à mesurer (F0) |
 | Rectification des deux tables, 8 coins | `vision/geometry/` (homographie, `rectify.js`) existe pour une table | — | **webview** | réutilise le socle ; passer à deux tables |
-| Recalage SIFT + RANSAC (`geometrie.Recaleur`) | à écrire (SIFT, ~1 500 lignes) ou à retirer | — | **webview (P1b)** | F0 l'a gardé : sans lui, le mode assisté sort de la tolérance |
+| Recalage : coins de Shi-Tomasi, Lucas-Kanade aller-retour, RANSAC (à la place du SIFT de `geometrie.Recaleur`) | `vision/geometry/registration.js` | — | **webview (P1b)** | F0 l'a gardé : sans lui, le mode assisté sort de la tolérance |
 | Image de repos médiane (`repos.choisit`) | trivial | — | **webview** | pixels |
 | Lecteur de pions + barre (`pions/reseau.Case`, 1,8 + 2,6 Mo) | inférence à écrire (conv 3×3, BN, ReLU, pool, linéaire) | — | **webview** | quelques centaines d'images par match : coût négligeable |
 | Détecteur + 2 lecteurs de dés (`g_model`, 0,28 + 2×0,1 Mo), balayage d'échelle | mêmes couches ; ~14 000 images par heure de vidéo | — | **webview** | la passe lourde ; Workers en parallèle, Wasm SIMD si besoin |
@@ -215,7 +215,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   (poids float32) ; poids N1 « tous » exportés par vision-proto ; rectification des deux tables et
   bandes ; image de repos médiane ; le chargeur lit un modèle par (sorte, version), version 0 =
   poids du binaire, pour que P10 n'ait qu'à ajouter une source ; mode 8 coins de `VideoCalibration` et
-  clic sur un pion du joueur 1. La rectification reçoit une homographie de recalage, identité ici.
+  clic sur un pion du joueur 1. La rectification reçoit l'homographie du recalage (P1b).
 - Fichiers : `frontend/src/vision/nets/`, `vision/geometry/`, `VideoCalibration.svelte`,
   `services/videoCalibration.js` ; `frontend/public/vision/` (poids) ;
   `~/src/vision-proto/export/safetensors.py`.
@@ -225,12 +225,46 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 ### P1b — Recalage des images (blunderDB + vision-proto, Opus, L) — après P1
 
 - F0 l'a gardé : sans lui, N299 demande 3 interventions de plus et N291 5, pour 1 au plus permise.
-- Livre : l'homographie de chaque image de repos vers l'image de calibration (`player1.ms`), passée à
-  `rectifyBoard` ; SIFT + RANSAC de la chaîne Python, ou une variante plus simple (suivi de coins)
-  si la chaîne Python la juge d'abord dans la tolérance du niveau 2.
-- Fichiers : `frontend/src/vision/geometry/`.
-- Tests : homographies contre la référence Python, sur entrées synthétiques ; niveau 2 sur les images
-  réelles, hors du dépôt.
+- Méthode : 400 coins de Shi-Tomasi au plus sur l'image de calibration, dans l'enveloppe des deux
+  tables élargie de 12 %, suivis par Lucas-Kanade pyramidal dans l'image puis en retour (gardés à moins
+  de 1 px de leur départ). Une similitude par RANSAC à 3 px dit lesquels ont bougé ensemble ;
+  l'homographie est ajustée sur eux par moindres carrés. Avec une homographie tirée au RANSAC, comme dans
+  la chaîne Python, des coins du rebord ou de la table envoyaient des cases du plateau à 15 à 40 px de leur
+  place. Le suivi de coins remplace SIFT ; avec l'homographie au RANSAC, la chaîne Python était dans la
+  tolérance du niveau 2 (N297 23, N299 32, N291 + N293 89).
+- Livre : `prepareRegistration(image, tables)`, une fois sur l'image de calibration (`player1.ms`), et
+  `registerFrame(référence, image)` → `{ homography, points, inliers }`, l'homographie dans la
+  convention de `rectifyBoard`. `homography` est null quand le plateau n'est pas retrouvé (moins de
+  10 coins suivis ou d'accord, plateau retourné ou d'aire changée du double) : l'appelant ne lit
+  pas l'image, il ne la prend jamais pour une image sans mouvement.
+- Branché dans le Worker du lecteur de pions (`checkerWorkerCore.js`), donc hors du fil de la page, et nulle part ailleurs :
+  la chaîne Python ne recale que l'image de repos choisie, juste avant de la redresser. La passe des dés lit l'image telle
+  quelle, comme le choix de l'image de repos. Un message `calibrate` porte l'image des coins ; `board` recale sur elle.
+- Image non recalée : aucune lecture, et aucune autre image n'est essayée à sa place. Pour un jet saisi, la fenêtre compte comme
+  lue sans lecture ; pour la passe des repos, l'événement n'a pas de repos ; pour la couleur, rien à recaler.
+- Les repos gardés dépendent de l'image des coins : `calibrationMs` entre dans leur signature, et leur version de chaîne monte à 2.
+  Le cache des dés ne change pas.
+- Fichiers : `frontend/src/vision/geometry/{registration,opticalFlow}.js`, `vision/checkerWorkerCore.js`.
+- Tests : contre OpenCV sur images synthétiques (`vision-proto/export/recalage_js.py`) ; images réelles
+  et niveau 2 hors du dépôt (`coulisses/e-f0/p1b/`, variante `m`).
+- Mesure contre la position vraie du plateau, sur 1 315 images de repos de N291, N293, N297 et N299 : 10 images ont
+  un coin à plus de 8 px (un quart de case), contre 71 avec l'homographie au RANSAC et 128 avec SIFT.
+- Niveau 2 avec ce code : N297 23, N299 32, N291 50, N293 39, soit 144 interventions, autant qu'avec SIFT.
+- Coup proposé (P2), sept matchs, 1 446 coups, sans puis avec recalage : sûres justes 1 125 puis 1 260 au jet suivant, fausses 3
+  et 3 ; R3, dont la caméra bouge, passe de 70 à 139. Sur ces 16 055 lectures, aucune n'a été refusée, mais
+  plusieurs sont fausses : 28 s'écartent de plus de 12 px de la médiane de leur coup, 26 sur N299 ; quatre regardées, quatre décalées.
+  Aucune « sûre » fausse n'en sort sur les coups regardés (85, 86, 151 et 195).
+- Durée dans un Worker sous WebKitGTK, machine chargée : 0,11 à 0,19 s par image (médianes), pour 0,9 à 1,0 s de lecture entière, et 0,2 à
+  0,5 s une fois pour l'image des coins. Par jet saisi, une image par fenêtre de 3 s ; par match, une par événement, soit moins d'une minute
+  pour 300.
+- Réserve : quand les coins d'accord sont peu nombreux ou presque alignés, l'homographie reste indéterminée
+  et peut partir à plus de 50 px (2 images sur 2 438, huit matchs). `inliers` ne le signale pas de façon sûre.
+- Garde à trancher avant P7, sur un match neuf : refuser une image dont l'homographie s'écarte de plus de 12 px de la similitude
+  aux coins. Ce seuil a été choisi sur ces mêmes matchs.
+- Défauts connus du coup proposé, à corriger avant P7 : un « sûr » reste affiché quand les images suivantes sont refusées ; un coup
+  d'essai repris, suivi d'une tête sur une case, passe pour la réponse adverse (N299, coup 68) ; quand l'adversaire ne peut pas
+  jouer, rien n'arrête la lecture au jet suivant (R1, coup 191). La calibration note l'instant de la vidéo au dernier clic, pas au
+  premier : si la vidéo avance entre-temps, coins et image ne vont plus ensemble.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 
