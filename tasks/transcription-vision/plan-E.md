@@ -270,6 +270,12 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   15 s d'avance, mais en rend deux fausses (N291 coup 70, R1 coup 164). Cause : l'adversaire qui rentre après une frappe peut
   laisser le plateau d'un autre coup du même jet ; la première image le met à vérifier, la deuxième oublie ce doute. Garder ce doute
   d'abord, et le mesurer sur un match neuf.
+- Réserves de la relecture sur le coup proposé, à traiter avant P7 :
+  - un « sûr » faux reste possible : coup d'essai, une tête qui imite une réponse, le vrai coup jamais vu avant cette réponse ;
+  - la réponse adverse est vue deux fois, mais pas forcément la même : exiger deux plateaux compatibles ;
+  - « plateau non retrouvé » n'est pas transmis à Go : une image illisible qui suit peut réafficher « sûr » ;
+  - calibration interrompue : dire que la vidéo a bougé, pas seulement « Calibration échouée » ; attendre la fin d'une recherche
+    d'image avant le premier clic.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 
