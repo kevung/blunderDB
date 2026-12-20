@@ -1134,6 +1134,12 @@
         });
         pending = run.then(
             () => {},
+    /** Whether the engine holds a new entry whose roll was erased. */
+    function rollErased() {
+        const entry = get(transcriptionStore)?.annotated?.entry;
+        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
+    }
+
             () => {}
         );
         return run;
@@ -1163,7 +1169,9 @@
                     // The panel selects a play, or records a dance, on its own once the second die is
                     // typed: the step between the two was never on screen, and no key answers it.
                     const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
-                    if (walked && rollUnplayed() && get(transcriptionHistoryStore)[walked] && !(await applyGesture(id, gesture, stillOurs))) return;
+                    if (!walked || !rollUnplayed() || (walked === 'canUndo' && erased) || !get(transcriptionHistoryStore)[walked]) continue;
+                    if (!(await applyGesture(id, gesture, stillOurs))) return;
+                    if (walked === 'canRedo' && rollErased() && !(await applyGesture(id, { Kind: 'undo' }, stillOurs))) return;
                 }
                 error = '';
             })
@@ -1183,6 +1191,7 @@
      * Geste des métadonnées, par la même file que les touches pour ne pas doubler un jet en vol.
      *
      * @param {any} gesture
+                    const erased = rollErased();
      */
     function sendGesture(gesture) {
         return gesture ? queue([gesture]) : pending;
@@ -2666,7 +2675,7 @@
                 <!-- Les outils de saisie suivent le contexte qu'ils modifient ; la sortie du
                      brouillon est en bout de bande, l'action qui le termine la dernière (ADR-0085). -->
                 <div class="bar-group bar-nav">
-                    <button class="new-btn" onclick={backToList}>{$t('transcription.backToList')}</button>
+                    <button class="new-btn" onclick={backToList} disabled={busy}>{$t('transcription.backToList')}</button>
                     <span class="save-state" title={$t(exitState.key, exitState.params)}>{$t(exitState.key, exitState.params)}</span>
                 </div>
                 <div class="bar-group bar-entry">

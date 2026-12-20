@@ -84,7 +84,7 @@ export function hasMoverChecker(state, point) {
 }
 
 /**
- * Le pion peut-il se poser sur `to` ? Sorti, point vide, à soi, ou blot adverse
+ * Le pion peut-il se poser sur `to` ? Jamais sur une barre : seule une frappe y envoie. Sorti, point vide, à soi, ou blot adverse
  * frappé ; jamais un point que l'adversaire tient, que `applyStep` retournerait
  * en pions du camp qui joue.
  *
@@ -94,6 +94,7 @@ export function hasMoverChecker(state, point) {
  */
 function canLand(board, to, mover) {
     if (to === OFF) return true;
+    if (to === 0 || to === 25) return false;
     const p = board?.points?.[to];
     return !!p && (p.checkers === 0 || p.color === mover || p.checkers === 1);
 }

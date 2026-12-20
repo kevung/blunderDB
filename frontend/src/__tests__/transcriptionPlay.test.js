@@ -236,3 +236,21 @@ describe('un coup écrit contre une autre position ne crée ni ne perd de pion',
         expect(countOf(next.board, WHITE)).toBe(3);
     });
 });
+
+describe('la barre ne se vise pas', () => {
+    test.each([
+        ['adverse', 0],
+        ['la sienne', 25]
+    ])('un pion lâché sur %s reste où il était', (_name, bar) => {
+        const pos = positionWith({ 6: [2, BLACK], 3: [1, WHITE] });
+        const state = newBoardPlay(pos, [{ dice: [2, 1], plays: [play(step(6, 4))] }], { rolled: [2, 1] });
+        expect(dragStep(state, 6, bar)).toBe(state);
+    });
+
+    test('une frappe y envoie toujours le pion adverse', () => {
+        const pos = positionWith({ 6: [2, BLACK], 3: [1, WHITE] });
+        const state = dragStep(newBoardPlay(pos, [{ dice: [2, 1], plays: [play(step(6, 4))] }], { rolled: [2, 1] }), 6, 3);
+        expect(state.board.points[0]).toMatchObject({ checkers: 1, color: WHITE });
+        expect(state.free).toBe(true);
+    });
+});
