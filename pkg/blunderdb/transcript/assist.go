@@ -27,11 +27,31 @@ func (s AssistState) Valid() bool {
 // Doubtful reports whether the panel shows a Proposition in this state as doubtful.
 func (s AssistState) Doubtful() bool { return s == AssistCheck || s == AssistUncertain }
 
-// Assist is what a Proposition carries: its state and why, in words the panel
-// shows as they are.
+// AssistReasonPrior is the Reason of a play the pictures alone would not have chosen:
+// the engine's prior preferred it (ADR-0126 rule 4).
+const AssistReasonPrior = "prior"
+
+// Assist is what a Proposition carries: its state and why.
 type Assist struct {
-	State  AssistState `json:"state"`
-	Reason string      `json:"reason,omitempty"`
+	State AssistState `json:"state"`
+	// Reason is a key the panel words, [AssistReasonPrior] for one, or a text it
+	// shows as it is.
+	Reason string `json:"reason,omitempty"`
+	// Seen is the play the pictures alone show, in notation, where the prior
+	// preferred the Action's.
+	Seen string `json:"seen,omitempty"`
+}
+
+// check refuses a state that does not exist, and a sure one on a play the prior
+// changed: that one is always shown as to look at again.
+func (a Assist) check() error {
+	if !a.State.Valid() {
+		return badGesture("assist state %q is none of sure, check, uncertain", a.State)
+	}
+	if a.State == AssistSure && (a.Reason == AssistReasonPrior || a.Seen != "") {
+		return badGesture("a play the engine's prior changed is never sure")
+	}
+	return nil
 }
 
 // Acceptance says how a Proposition became a fact of the user.
@@ -195,8 +215,8 @@ func checkProposition(a Action) error {
 	if a.Assist == nil {
 		return badGesture("a proposed %s carries no assist", a.Kind)
 	}
-	if !a.Assist.State.Valid() {
-		return badGesture("assist state %q is none of sure, check, uncertain", a.Assist.State)
+	if err := a.Assist.check(); err != nil {
+		return err
 	}
 	switch a.Kind {
 	case KindChecker, KindDance, KindUnrecorded, KindDouble, KindTake, KindPass, KindResign, KindForfeit:

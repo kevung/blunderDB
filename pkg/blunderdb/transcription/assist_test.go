@@ -284,13 +284,33 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 			t.Fatal("no play")
 		}
 		if noPrior {
-			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 {
-				t.Errorf("without the prior: %v, seen %v", actions[0].Steps, seen)
+			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 || *actions[0].Assist != (transcript.Assist{State: transcript.AssistCheck}) {
+				t.Errorf("without the prior: %v, seen %v, %+v", actions[0].Steps, seen, actions[0].Assist)
 			}
 			continue
 		}
 		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
 			t.Errorf("with the prior: %v, seen %+v", actions[0].Steps, seen)
+		}
+		// The draft keeps why it is to check and what was seen, for who opens it later.
+		want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: blunder.Notation}
+		st, err := svc.Apply(context.Background(), "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, Actions: actions})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if st, err = New(svc.store, Options{}).Open(context.Background(), "", st.ID); err != nil {
+			t.Fatal(err)
+		}
+		if got := st.Annotated.Document.Actions[0].Assist; got == nil || *got != want {
+			t.Errorf("the draft holds %+v, want %+v", got, want)
+		}
+		if got := st.Annotated.Actions[0].Notation; got != book.Notation {
+			t.Errorf("the play chosen reads %q, want %q", got, book.Notation)
+		}
+		for _, a := range actions[1:] {
+			if a.Assist.Reason == transcript.AssistReasonPrior || a.Assist.Seen != "" {
+				t.Errorf("a play the prior left alone: %+v", a.Assist)
+			}
 		}
 	}
 }

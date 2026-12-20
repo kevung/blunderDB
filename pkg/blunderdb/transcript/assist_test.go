@@ -500,3 +500,33 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 		t.Errorf("a correction in place is %s", a.Provenance())
 	}
 }
+
+// A play the engine's prior changed is always to look at again, whoever proposes it:
+// neither the Reason nor the play seen goes with a sure state.
+func TestAssist_APlayThePriorChangedIsNeverSure(t *testing.T) {
+	doc := New(7)
+	refused := func(err error) bool {
+		var bad *BadGesture
+		return errors.As(err, &bad)
+	}
+	for _, a := range []Assist{{State: AssistSure, Reason: AssistReasonPrior}, {State: AssistSure, Seen: "13/10 6/5"}} {
+		action := Action{Side: 0, Kind: KindUnrecorded, Dice: [2]int{3, 1}, Assist: &a}
+		if _, err := Apply(doc, Gesture{Kind: GestureAssistPropose, Actions: []Action{action}}); !refused(err) {
+			t.Errorf("assist_propose %+v: %v", a, err)
+		}
+		typed := doc
+		var err error
+		for _, die := range []int{3, 1} {
+			if typed, err = Apply(typed, Gesture{Kind: GestureEnterDie, Die: die}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := Apply(typed, Gesture{Kind: GestureSelectCandidate, Assist: &a}); !refused(err) {
+			t.Errorf("select_candidate %+v: %v", a, err)
+		}
+		a.State = AssistCheck
+		if _, err := Apply(doc, Gesture{Kind: GestureAssistPropose, Actions: []Action{action}}); err != nil {
+			t.Errorf("assist_propose %+v: %v", a, err)
+		}
+	}
+}

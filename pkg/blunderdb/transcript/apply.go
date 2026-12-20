@@ -566,8 +566,11 @@ func enterDie(doc, out Document, g Gesture) (Document, error) {
 // selectCandidate is GestureSelectCandidate: the play under the next validation,
 // and who picked it.
 func selectCandidate(doc, out Document, g Gesture) (Document, error) {
-	if g.Assist != nil && g.Assist.State != "" && !g.Assist.State.Valid() {
-		return doc, badGesture("assist state %q is none of sure, check, uncertain", g.Assist.State)
+	picked := g.Assist != nil && g.Assist.State != ""
+	if picked {
+		if err := g.Assist.check(); err != nil {
+			return doc, err
+		}
 	}
 	ensureEntry(&out)
 	cands := Candidates(out)
@@ -580,8 +583,9 @@ func selectCandidate(doc, out Document, g Gesture) (Document, error) {
 	out.Entry.Steps = append([]domain.CheckerStep(nil), cands[g.Candidate].Steps...)
 	out.Entry.Selected = true
 	out.Entry.Assist = nil
-	if g.Assist != nil && g.Assist.State != "" && out.Entry.Mode != EntryReplace {
-		out.Entry.Assist = &Assist{State: g.Assist.State, Reason: g.Assist.Reason}
+	if picked && out.Entry.Mode != EntryReplace {
+		as := *g.Assist
+		out.Entry.Assist = &as
 	}
 	// Review is NOT cleared here but at validation (fonctionnel.md §2): the
 	// panel preselects a candidate itself, which would clear it unseen.

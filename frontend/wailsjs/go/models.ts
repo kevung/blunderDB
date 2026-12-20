@@ -12815,6 +12815,7 @@ export namespace transcript {
 	export class Assist {
 	    state: string;
 	    reason?: string;
+	    seen?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Assist(source);
@@ -12824,6 +12825,7 @@ export namespace transcript {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.state = source["state"];
 	        this.reason = source["reason"];
+	        this.seen = source["seen"];
 	    }
 	}
 	export class Action {
