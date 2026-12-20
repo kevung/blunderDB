@@ -14,7 +14,7 @@ import (
 // assistant would have read off a video, in their order.
 func timedMatch(t *testing.T) []Action {
 	t.Helper()
-	timedOnce.Do(func() { timedMatchCache = buildTimedMatch(t) })
+	timedOnce.Do(func() { timedMatchCache = buildTimedMatch(t, 7, 3) })
 	out := make([]Action, len(timedMatchCache))
 	for i, a := range timedMatchCache {
 		out[i] = a.clone()
@@ -27,8 +27,8 @@ var (
 	timedMatchCache []Action
 )
 
-func buildTimedMatch(t *testing.T) []Action {
-	ed := playLegalMatch(t, 7, 3)
+func buildTimedMatch(t *testing.T, seed int64, length int) []Action {
+	ed := playLegalMatch(t, seed, length)
 	out := make([]Action, len(ed.Doc.Actions))
 	for i, a := range ed.Doc.Actions {
 		a = a.clone()
@@ -208,8 +208,12 @@ func playOnly(doc *Document, picked ...int) {
 // Where the user typed the roll, withdrawing takes the play and nothing else: the roll,
 // its Repère and its place stay, and every game stays the one it was.
 func TestAssistWithdrawKeepsTheTypedRolls(t *testing.T) {
-	match := timedMatch(t)
-	doc := New(7)
+	t.Run("games passed", func(t *testing.T) { withdrawTyped(t, 7, timedMatch(t)) })
+	t.Run("a game borne off", func(t *testing.T) { withdrawTyped(t, 5, buildTimedMatch(t, 37, 5)) })
+}
+
+func withdrawTyped(t *testing.T, length int, match []Action) {
+	doc := New(length)
 	for _, a := range match {
 		doc.Actions = append(doc.Actions, a.clone())
 	}
@@ -270,7 +274,12 @@ func TestAssistProposeKeepsTheTypedRolls(t *testing.T) {
 	playOnly(&doc, 1, 2)
 	typed := normActions(doc.Actions)
 	ed := NewEditor(doc)
+	// A roll half typed over one of them is the user's too.
+	applyAll(t, ed, Gesture{Kind: GestureCursorTo, At: 2}, die(5))
 	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 1, Actions: proposed([]Action{match[2]}, AssistCheck)})
+	if e := ed.Doc.Entry; e == nil || e.At != 3 || e.Dice != [2]int{5, 0} {
+		t.Errorf("the correction under way is now %+v", e)
+	}
 	if got := normActions(ed.Doc.Actions); len(got) != 4 || !reflect.DeepEqual([]Action{got[0], got[1], got[3]}, typed) {
 		t.Fatalf("proposing left %s, want the typed rolls around action 2", dumpActions(ed.Doc.Actions))
 	}
@@ -578,6 +587,11 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 	if len(ed.past) != before {
 		t.Error("the assistant's pick costs an undo")
 	}
+	applyAll(t, ed, Gesture{Kind: GestureClearDice}, Gesture{Kind: GestureEnterDie, Die: 3, TickMS: 61000, HasTick: true}, d(1))
+	if e := ed.Replay(0).Entry; e.RollTickMS == nil || *e.RollTickMS != 61000 {
+		t.Errorf("the entry does not say when its roll fell: %+v", e)
+	}
+	applyAll(t, ed, auto)
 	if e := ed.Replay(0).Entry; e == nil || e.Assist == nil || e.Assist.State != AssistSure || !e.Assist.PlayOnly {
 		t.Errorf("the entry does not say who picked the play: %+v", e)
 	}

@@ -186,10 +186,12 @@ func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
 	typed := append(append([]transcript.Action{}, doc.Actions[:2]...), doc.Actions[6:]...)
+	// Its play may be the assistant's: the roll stops the decoding all the same.
+	typed[2].Assist = &transcript.Assist{State: transcript.AssistSure, PlayOnly: true}
 	st, last := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 2, Trace: trace, NoPrior: true})
 	sameFacts(t, st.Annotated.Document.Actions, doc.Actions)
-	if last.Until == nil || *last.Until != 6 {
-		t.Errorf("stopped at %v, want 6", last.Until)
+	if last.Until == nil || *last.Until != 6 || last.At != 6 {
+		t.Errorf("stopped at %v, the last batch at %d, want 6", last.Until, last.At)
 	}
 }
 
