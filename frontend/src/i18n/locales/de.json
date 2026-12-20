@@ -1554,6 +1554,24 @@
             "noDoubtful": "Kein zweifelhafter Vorschlag.",
             "inject": "Testzüge vorschlagen",
             "modeProposal": "Vorschlag: {state}",
+            "move": {
+                "needVideo": "Lokales Video nötig",
+                "calibrate": "Kalibrieren (9 Klicks)",
+                "calibrateTooltip": "Die acht Ecken der beiden Tafeln markieren, dann einen Stein von Spieler 1",
+                "reading": "Lesen…",
+                "toCheck": "zu prüfen",
+                "pickTooltip": "Diesen Zug wählen",
+                "problem": {
+                    "color": "Kalibrierung: kein Stein von Spieler 1 gefunden",
+                    "orientation": "Kalibrierung: Brett nicht erkannt",
+                    "unreadable": "Bild unlesbar"
+                },
+                "why": {
+                    "close": "Zwei ähnliche Lesungen",
+                    "unsettled": "Das Brett hat sich danach geändert",
+                    "noPlay": "Kein legaler Zug erkannt"
+                }
+            },
             "finishWarning": "{n} Vorschlag/Vorschläge des Assistenten wurden nicht geprüft, davon {d} zweifelhaft. Sie bleiben im Match unverändert. Trotzdem beenden?",
             "state": {
                 "sure": "sicher",

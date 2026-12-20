@@ -102,3 +102,23 @@ func (b *Board) RecomputeBearoff() error {
 	b.Bearoff = [2]int{CheckersPerPlayer - onBoard[Black], CheckersPerPlayer - onBoard[White]}
 	return nil
 }
+
+// Whole reports whether b is a board of a game: fifteen checkers a side, on the
+// points, on their own bar or off, and no count below zero making up for another.
+func (b *Board) Whole() bool {
+	held := b.Bearoff
+	if min(held[Black], held[White]) < 0 {
+		return false
+	}
+	for i, p := range b.Points {
+		switch {
+		case p.Checkers == 0:
+			continue
+		case p.Checkers < 0 || p.Color != Black && p.Color != White,
+			i == WhiteBar && p.Color != White, i == BlackBar && p.Color != Black:
+			return false
+		}
+		held[p.Color] += p.Checkers
+	}
+	return held == [2]int{CheckersPerPlayer, CheckersPerPlayer}
+}

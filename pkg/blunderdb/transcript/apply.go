@@ -169,6 +169,15 @@ type Gesture struct {
 	// Hole, for GestureCursorTo, aims at the hole of a double turn in front of
 	// the Action At names rather than at that Action (ADR-0054).
 	Hole bool
+	// Assist, for GestureSelectCandidate, says the assistant picks the play, in
+	// this state: the Entry keeps it, and any gesture that ends the turn writes a
+	// Proposition. An empty State gives the line back to the engine. Either way
+	// the selection is no step for undo. The user's own pick carries none and
+	// clears it; a correction in place, the user's, ignores it.
+	Assist *Assist
+	// Confirmed, for GestureValidate, says the user looked at the play and takes
+	// it as their own, whoever picked it.
+	Confirmed bool
 	// Actions are the Propositions GestureAssistPropose writes from At on.
 	Actions []Action
 	// To ends the range of GestureAssistWithdraw ([At, To)) and of
@@ -285,28 +294,16 @@ func apply(doc Document, g Gesture) (Document, error) {
 			return doc, ErrNoEntry
 		}
 		out.Entry.Dice = [2]int{}
-		out.Entry.Steps, out.Entry.Selected, out.Entry.Review = nil, false, false
+		out.Entry.Steps, out.Entry.Selected, out.Entry.Review, out.Entry.Assist = nil, false, false, nil
 		return out, nil
 
 	case GestureSelectCandidate:
-		ensureEntry(&out)
-		cands := Candidates(out)
-		if len(cands) == 0 {
-			return doc, ErrNoDice
-		}
-		if g.Candidate < 0 || g.Candidate >= len(cands) {
-			return doc, badGesture("no candidate %d among %d", g.Candidate, len(cands))
-		}
-		out.Entry.Steps = append([]domain.CheckerStep(nil), cands[g.Candidate].Steps...)
-		out.Entry.Selected = true
-		// Review is NOT cleared here but at validation (fonctionnel.md §2): the
-		// panel preselects a candidate itself, which would clear it unseen.
-		return out, nil
+		return selectCandidate(doc, out, g)
 
 	case GestureEnterPlay:
 		e := ensureEntry(&out)
 		e.Steps = append([]domain.CheckerStep(nil), g.Steps...)
-		e.Selected = true
+		e.Selected, e.Assist = true, nil
 		if g.HasTick {
 			e.TickMS = tickOf(g.TickMS)
 		}
@@ -322,6 +319,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 	case GestureValidate:
 		if g.HasTick && out.Entry != nil {
 			out.Entry.TickMS = tickOf(g.TickMS)
+		}
+		if g.Confirmed && out.Entry != nil {
+			out.Entry.Assist = nil
 		}
 		return validate(out)
 
@@ -545,7 +545,7 @@ func enterDie(doc, out Document, g Gesture) (Document, error) {
 	default:
 		e.Dice = [2]int{g.Die, 0}
 	}
-	e.Steps, e.Selected, e.Review = nil, false, false
+	e.Steps, e.Selected, e.Review, e.Assist = nil, false, false, nil
 	if d := e.Dice; d[1] != 0 && slotOpensGame(Replay(out, 0), e.At, e.Mode == EntryReplace) {
 		// The roll the play already has is kept as written — unless it is written
 		// against its camp, which retyping it in player order repairs.
@@ -560,6 +560,31 @@ func enterDie(doc, out Document, g Gesture) (Document, error) {
 		}
 	}
 	reroll(&out)
+	return out, nil
+}
+
+// selectCandidate is GestureSelectCandidate: the play under the next validation,
+// and who picked it.
+func selectCandidate(doc, out Document, g Gesture) (Document, error) {
+	if g.Assist != nil && g.Assist.State != "" && !g.Assist.State.Valid() {
+		return doc, badGesture("assist state %q is none of sure, check, uncertain", g.Assist.State)
+	}
+	ensureEntry(&out)
+	cands := Candidates(out)
+	if len(cands) == 0 {
+		return doc, ErrNoDice
+	}
+	if g.Candidate < 0 || g.Candidate >= len(cands) {
+		return doc, badGesture("no candidate %d among %d", g.Candidate, len(cands))
+	}
+	out.Entry.Steps = append([]domain.CheckerStep(nil), cands[g.Candidate].Steps...)
+	out.Entry.Selected = true
+	out.Entry.Assist = nil
+	if g.Assist != nil && g.Assist.State != "" && out.Entry.Mode != EntryReplace {
+		out.Entry.Assist = &Assist{State: g.Assist.State, Reason: g.Assist.Reason}
+	}
+	// Review is NOT cleared here but at validation (fonctionnel.md §2): the
+	// panel preselects a candidate itself, which would clear it unseen.
 	return out, nil
 }
 
@@ -966,7 +991,7 @@ func validate(doc Document) (Document, error) {
 		return doc, ErrNoCandidate
 	}
 	a := Action{Side: e.Side, Kind: KindChecker, Dice: e.Dice, Steps: e.Steps,
-		RollTickMS: e.RollTickMS, TickMS: e.TickMS}
+		RollTickMS: e.RollTickMS, TickMS: e.TickMS, Assist: e.Assist}
 	if doc.pendingBoard != nil {
 		pos := entryPosition(doc)
 		pos.Dice, pos.PlayerOnRoll, pos.DecisionType = e.Dice, e.Side, domain.CheckerAction
@@ -1274,6 +1299,11 @@ func (e *Editor) Apply(g Gesture) error {
 	next, err := Apply(e.Doc, g)
 	if err != nil {
 		return err
+	}
+	if g.Kind == GestureSelectCandidate && g.Assist != nil {
+		// Nobody made this gesture: undo goes back to what the user did.
+		e.Doc = next
+		return nil
 	}
 	e.past = append(e.past, e.Doc)
 	e.future = nil

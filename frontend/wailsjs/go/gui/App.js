@@ -90,6 +90,10 @@ export function CancelScoreMap() {
   return window['go']['gui']['App']['CancelScoreMap']();
 }
 
+export function CancelTranscriptionAssist() {
+  return window['go']['gui']['App']['CancelTranscriptionAssist']();
+}
+
 export function CancelVideoRepair(arg1) {
   return window['go']['gui']['App']['CancelVideoRepair'](arg1);
 }
@@ -532,6 +536,10 @@ export function StartScoreMap(arg1, arg2, arg3, arg4, arg5) {
 
 export function StartTournamentDisplay(arg1) {
   return window['go']['gui']['App']['StartTournamentDisplay'](arg1);
+}
+
+export function StartTranscriptionAssist(arg1, arg2, arg3) {
+  return window['go']['gui']['App']['StartTranscriptionAssist'](arg1, arg2, arg3);
 }
 
 export function StartupFilePath() {

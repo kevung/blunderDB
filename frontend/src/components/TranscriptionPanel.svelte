@@ -106,7 +106,8 @@
         OpenTranscription,
         ApplyTranscriptionGesture,
         TranscriptionMAT,
-        TranscriptionCandidates
+        TranscriptionCandidates,
+        ReadTranscribedPlay
     } from '../../wailsjs/go/database/Database.js';
     import { GetGammonNetTranscriptionPly } from '../../wailsjs/go/main/Config.js';
     import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
@@ -119,6 +120,9 @@
     import VisionBenchExport from './VisionBenchExport.svelte';
     import { createVisionSession } from '../services/visionSession.js';
     import { VISION_AVAILABLE } from '../vision/available.js';
+    import AssistStatus from './AssistStatus.svelte';
+    import { createMoveAssistant } from '../services/moveAssistant.js';
+    import { pickToShow, rollToRead } from '../services/assistPick.js';
     import { jumpTarget, snapRollTime, timelineMarkers, recentOverlay, viewLost as visionViewLost } from '../services/visionTimeline.js';
     import { toCssPx } from '../utils/uiZoom.js';
     import { readOfLibrary, isLibraryLeft } from '../stores/groupActivityStore.js';
@@ -129,7 +133,7 @@
     /**
      * Une commande de la machine à touches, ou celle d'un coup posé par ses pas.
      *
-     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean}} PanelCommand
+     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, assist?: string}} PanelCommand
      */
     /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
 
@@ -480,7 +484,9 @@
             case COMMAND.SELECT: {
                 // Rang dans la liste montrée, réduite par les pas joués (ADR-0052).
                 const entry = visible[/** @type {number} */ (command.index)];
-                return entry ? { Kind: 'select_candidate', Candidate: entry.gen } : null;
+                if (!entry) return null;
+                const gesture = { Kind: 'select_candidate', Candidate: entry.gen };
+                return command.assist === undefined ? gesture : { ...gesture, Assist: { state: command.assist } };
             }
             default:
                 return null;
@@ -507,20 +513,29 @@
         }
         /** @type {any[]} */
         const gestures = [];
+        // The engine keeps who picked the play: only a validation the user makes for itself takes
+        // the assistant's as their own.
+        const assisted = !inPlace && (pick !== null || !!entry?.assist);
+        if (commands.some((c) => c.assist === undefined)) stopReading();
         commands.forEach((command, i) => {
             const gesture = /** @type {any} */ (gestureOf(command));
             if (!gesture) return;
+            if (assisted && command.kind === COMMAND.VALIDATE && i === commands.length - 1 && !command.untimed) gesture.Confirmed = true;
             // A validation that the next roll's digit carries is not the moment the play
             // was finished on screen: it leaves the action untimed rather than timed wrong
             // (ADR-0082 rule 3). Only a validation that ends its batch — Enter, a
             // double-click, a play finished on the board — is explicit.
             const implicit = command.kind === COMMAND.VALIDATE && i < commands.length - 1;
+            // The keys are ahead of the gestures: one die alone is the first when the second is awaited.
+            const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
+            if (firstDie) rollTick = null;
             if (now !== null && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
                 const snapped = command.kind === COMMAND.DIE ? snapRollTime(get(visionEventsStore), now / 1000) : null;
                 gesture.TickMS = snapped === null ? now : Math.round(snapped * 1000);
                 gesture.HasTick = true;
+                if (firstDie) rollTick = gesture.TickMS;
             }
             const untimedValidation = (implicit || (pendingPlay && CUBE_KINDS.has(command.kind))) && !inPlace;
             if (untimedValidation && videoSource) noticeTranscription('transcription.notice.untimedAction');
@@ -745,11 +760,12 @@
         visionSession = null;
         resetVisionEvents();
     }
-    /** @param {any} calibration */
-    function onCalibration(calibration) {
+    /** @param {any} next */
+    function onCalibration(next) {
         if (!VISION_AVAILABLE) return;
-        calibrationName = calibration?.name ?? '';
-        if (!calibration && !visionSession) return;
+        calibration = next;
+        calibrationName = next?.name ?? '';
+        if (!next && !visionSession) return;
         if (!visionSession) {
             const video = videoPane?.videoElement?.();
             if (!video) return;
@@ -759,13 +775,100 @@
                 return; // no Worker here: the panel works without the assistant
             }
         }
-        visionSession.calibrate(calibration);
+        visionSession.calibrate(next);
     }
     $effect(() => {
         void draftId;
         void videoSource;
         return endVisionSession;
     });
+
+    // The assistant reads the play of the roll just typed on a video of its own (ADR-0126). What it
+    // reads is bound to that roll: anything the user does on it, or a newer roll, ends the reading.
+    let calibration = $state.raw(/** @type {any} */ (null));
+    /** @type {ReturnType<typeof createMoveAssistant> | null} */
+    let moveAssistant = null;
+    let moveReading = $state.raw(/** @type {import('../services/moveAssistant.js').MoveReading | null} */ (null));
+    // The instant the first die of the roll being typed was given, null without a video.
+    let rollTick = /** @type {number | null} */ (null);
+    // The play the assistant last asked the engine to select, as its index in the engine's list,
+    // null when the line is the engine's or the user's. What is written follows the entry alone.
+    let pick = $state(/** @type {number | null} */ (null));
+    const assisting = $derived(VISION_AVAILABLE && $transcriptionAssistStore && !!videoSource);
+    const assistCalibrated = $derived(!!calibration?.corners && !!calibration?.player1);
+
+    function stopReading() {
+        moveAssistant?.cancel();
+        moveReading = null;
+        pick = null;
+    }
+
+    $effect(() => {
+        void draftId;
+        void videoSource;
+        void calibration;
+        if (!assisting) return;
+        return () => {
+            stopReading();
+            moveAssistant?.dispose();
+            moveAssistant = null;
+        };
+    });
+
+    /**
+     * Starts reading the play of the roll `pos` carries. A roll already in the document is the
+     * user's to correct: nothing is read for it.
+     *
+     * @param {any} pos
+     */
+    function readMove(pos) {
+        stopReading();
+        // The constant first: a published version carries none of what follows.
+        if (!VISION_AVAILABLE || !assisting || !assistCalibrated || mode !== MODE.ENTRY || ranked.length === 0) return;
+        const roll = rollToRead(annotated, pos, rollTick, draftId);
+        const src = videoPane?.videoElement?.()?.currentSrc;
+        if (!roll || !src) return;
+        moveAssistant ??= createMoveAssistant({ src, calibration, decide: ReadTranscribedPlay, onreading: (r) => (moveReading = r) });
+        moveAssistant.start(roll);
+    }
+
+    // A play goes under the next validation only while it is sure and read up to the playback;
+    // the user's own choice of a line, or a step on the board, is never replaced.
+    $effect(() => {
+        const reading = moveReading;
+        // A resignation being typed holds the line aside: it would be written by its level.
+        const held = keys.phase === PHASE.RESIGN ? keys.resume : keys;
+        const untouched = held?.phase === PHASE.ROLL && !held.awaitingCandidates && !($quizPlayStore?.steps?.length ?? 0);
+        if (!reading || !untouched) return;
+        // An undo, a conflict or another draft moves the roll without a command of this panel.
+        if (rollToRead(annotated, rollPosition(held), rollTick, draftId)?.key !== reading.key) {
+            untrack(stopReading);
+            return;
+        }
+        const row = pickToShow(reading, ranked, mediaSec * 1000);
+        const gen = row < 0 ? null : ranked[row].gen;
+        if (gen === pick) return;
+        pick = gen;
+        showLine(Math.max(row, 0));
+        run([{ kind: COMMAND.SELECT, index: Math.max(row, 0), assist: gen === null ? '' : 'sure' }]).then(() => {
+            if (pick !== gen || (annotated?.entry?.assist != null) === (gen !== null)) return;
+            // The engine did not take it: the line drawn goes back to the one it holds.
+            stopReading();
+            showLine(
+                Math.max(
+                    0,
+                    ranked.findIndex((r) => r.move.move === annotated?.entry?.notation)
+                )
+            );
+        });
+    });
+
+    /** The line drawn as selected, aside too while a resignation is typed. @param {number} selected */
+    function showLine(selected) {
+        const now = get(transcriptionKeyStore);
+        transcriptionKeyStore.set(now.phase === PHASE.RESIGN && now.resume ? { ...now, resume: { ...now.resume, selected } } : { ...now, selected });
+    }
+
     function readVideoHeight() {
         try {
             const v = Number(localStorage.getItem(VIDEO_HEIGHT_KEY));
@@ -989,8 +1092,7 @@
         return info?.before ?? ann?.next?.position ?? null;
     }
 
-    function rollPosition() {
-        const state = get(transcriptionKeyStore);
+    function rollPosition(state = get(transcriptionKeyStore)) {
         const pos = entryPosition();
         if (!pos || !state.dice[0] || !state.dice[1]) return null;
         return { ...pos, dice: [state.dice[0], state.dice[1]] };
@@ -1046,7 +1148,9 @@
 
         const next = applyCandidates(get(transcriptionKeyStore), answer.list.length);
         transcriptionKeyStore.set(next.state);
-        await run(next.commands);
+        const sent = run(next.commands);
+        readMove(pos);
+        await sent;
     }
 
     /**
@@ -2292,6 +2396,17 @@
                         >
                             {$t('transcription.assist.toggle')}
                         </button>
+                        {#if $transcriptionAssistStore}
+                            <AssistStatus
+                                video={!!videoSource && !/^https?:/i.test(videoSource)}
+                                calibrated={assistCalibrated}
+                                reading={moveReading}
+                                written={annotated?.entry?.assist ? (annotated.entry.notation ?? '') : ''}
+                                {ranked}
+                                oncalibrate={() => videoPane?.startCalibration?.()}
+                                onpick={chooseCandidate}
+                            />
+                        {/if}
                     </div>
                 {/if}
                 <div class="bar-group bar-exit">

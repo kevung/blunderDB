@@ -6,11 +6,13 @@
  */
 
 import { BlackFrameError } from './frameCapture.js';
+import { createLane } from './lane.js';
 import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
 
 /**
  * @typedef {import('./pixels.js').Raster} Raster
  * @typedef {import('./diceStore.js').DiceStore} DiceStore
+ * @typedef {import('./diceStore.js').StoredReading} StoredReading
  * @typedef {import('./nets/dice.js').DiceReading} DiceReading
  *
  * @typedef {object} DiceCache le cache de dés de la trace d'observations, une ligne par image lue
@@ -43,50 +45,6 @@ const spawn = () => new Worker(new URL('./diceWorker.js', import.meta.url), { ty
 
 /** Un cœur pour la page, un pour le décodage ; au-delà de quatre, c'est la capture qui limite. */
 const defaultWorkers = () => Math.min(4, Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 4) - 2));
-
-/** @param {Worker} worker */
-function createLane(worker) {
-    let next = 0;
-    let load = 0;
-    /** @type {Error | null} */
-    let broken = null;
-    /** @type {Map<number, { resolve: (value: any) => void, reject: (err: Error) => void }>} */
-    const waiting = new Map();
-    worker.onmessage = ({ data }) => {
-        const request = waiting.get(data.id);
-        waiting.delete(data.id);
-        if (data.error === undefined) request?.resolve(data.result);
-        else request?.reject(new Error(data.error));
-    };
-    const fail = (/** @type {Error} */ err) => {
-        broken = err;
-        for (const { reject } of waiting.values()) reject(err);
-        waiting.clear();
-    };
-    worker.onerror = (e) => fail(new Error(`vision: dice worker: ${e.message || 'failed to start'}`));
-    return {
-        get load() {
-            return load;
-        },
-        /** @param {object} message @param {Transferable[]} [transfer] @returns {Promise<any>} */
-        async ask(message, transfer = []) {
-            if (broken) throw broken;
-            load++;
-            try {
-                return await new Promise((resolve, reject) => {
-                    waiting.set(next, { resolve, reject });
-                    worker.postMessage({ ...message, id: next++ }, transfer);
-                });
-            } finally {
-                load--;
-            }
-        },
-        close() {
-            worker.terminate();
-            fail(new Error('vision: dice worker closed'));
-        }
-    };
-}
 
 /**
  * Capture les images l'une après l'autre et confie chacune à `handle`, au plus `QUEUED` en attente
@@ -151,22 +109,19 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
         await store.clear();
         head = { signature };
     }
-    const read = new Set(await store.instants());
-    const missing = times.filter((ms) => !read.has(ms));
-    if (missing.length > 0) {
+    let { rows, endMs, unread } = review(head, await store.readings(), times);
+    if (unread.length > 0) {
         /** @type {ReturnType<typeof createLane>[]} */
         const lanes = [];
         // A frame being computed is not worth waiting for: closing the lanes rejects it.
         const stop = () => lanes.forEach((lane) => lane.close());
         signal?.addEventListener('abort', stop, { once: true });
-        const pass = head;
+        /** @type {Set<number>} */
+        const ended = new Set();
         const grab = (/** @type {number} */ ms) =>
-            capture.grab(ms, signal).catch(async (err) => {
-                // Kept before the readings it explains, which a resumed pass does not seek again.
-                if (err instanceof BlackFrameError && err.reason === 'ended' && ms < (pass.endMs ?? Infinity)) {
-                    pass.endMs = ms;
-                    await store.putHead(pass);
-                }
+            capture.grab(ms, signal).catch((err) => {
+                if (err instanceof BlackFrameError && err.reason === 'ended') ended.add(ms);
+                else ended.delete(ms);
                 throw err;
             });
         const context = { lanes, grab, signal };
@@ -180,7 +135,12 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
                 head.backgrounds = await takeBackgrounds(context, times, head.radius, onProgress);
                 await store.putHead(head);
             }
-            await readAll(context, missing, head.radius, head.backgrounds, store, times.length, onProgress);
+            // The second round seeks again what an earlier pass took for past the last picture, when
+            // this one found a picture further on. Still contradicted, an instant stays unread.
+            for (let round = 0; round < 2 && unread.length > 0; round++) {
+                await readAll(context, unread, head.radius, head.backgrounds, { store, ended }, times.length, onProgress);
+                ({ rows, endMs, unread } = review(head, await store.readings(), times));
+            }
         } catch (err) {
             signal?.throwIfAborted();
             throw err;
@@ -189,7 +149,20 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
             stop();
         }
     }
-    return assemble(head, await store.readings());
+    return assemble(/** @type {number} */ (head.radius), rows, endMs);
+}
+
+/**
+ * Ce que les lectures gardées disent de la fin des images. Un instant « après la dernière image » suivi
+ * d'une image lue n'y était pas : il est à relire.
+ * @param {import('./diceStore.js').DicePassHead} head @param {StoredReading[]} readings @param {number[]} times
+ */
+function review(head, readings, times) {
+    const ended = (/** @type {StoredReading} */ r) => r.peaks.length === 0 && (r.ended ?? r.ms >= (head.endMs ?? Infinity));
+    const lastPicture = readings.reduce((last, r) => (r.peaks.length > 0 ? r.ms : last), -Infinity);
+    const rows = readings.filter((r) => !ended(r) || r.ms > lastPicture);
+    const read = new Set(rows.map((r) => r.ms));
+    return { rows, endMs: rows.find(ended)?.ms ?? null, unread: times.filter((ms) => !read.has(ms)) };
 }
 
 /** @typedef {Pick<Parameters<typeof feed>[0], 'lanes' | 'grab' | 'signal'>} Context */
@@ -253,13 +226,15 @@ async function takeBackgrounds(context, times, radius, onProgress) {
 
 /**
  * @param {Context} context @param {number[]} missing @param {number} radius
- * @param {[number, Float32Array][]} backgrounds @param {DiceStore} store @param {number} total
+ * @param {[number, Float32Array][]} backgrounds
+ * @param {{ store: DiceStore, ended: Set<number> }} out `ended` : les instants après la dernière image
+ * @param {number} total
  * @param {(p: DiceProgress) => void} onProgress
  */
-async function readAll(context, missing, radius, backgrounds, store, total, onProgress) {
+async function readAll(context, missing, radius, backgrounds, { store, ended }, total, onProgress) {
     await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'prepare', radius, backgrounds })));
     const nearest = (/** @type {number} */ slice) => backgrounds.reduce((best, [k]) => (Math.abs(k - slice) < Math.abs(best - slice) ? k : best), backgrounds[0][0]);
-    /** @type {import('./diceStore.js').StoredReading[]} */
+    /** @type {StoredReading[]} */
     let pending = [];
     let done = total - missing.length;
     const flush = async () => {
@@ -278,7 +253,7 @@ async function readAll(context, missing, radius, backgrounds, store, total, onPr
                     const [message, transfer] = send(image);
                     reading = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), ...message }, transfer);
                 }
-                pending.push({ ms, peaks: reading.peaks, logp: reading.logp });
+                pending.push({ ms, peaks: reading.peaks, logp: reading.logp, ended: !image && ended.has(ms) });
                 onProgress({ stage: 'read', done: ++done, total });
                 if (pending.length >= BATCH) await flush();
             }
@@ -288,8 +263,8 @@ async function readAll(context, missing, radius, backgrounds, store, total, onPr
     }
 }
 
-/** @param {import('./diceStore.js').DicePassHead} head @param {import('./diceStore.js').StoredReading[]} readings @returns {DiceCache} */
-function assemble({ radius, endMs = Infinity }, readings) {
+/** @param {number} radius @param {StoredReading[]} readings @param {number | null} endMs @returns {DiceCache} */
+function assemble(radius, readings, endMs) {
     const rows = readings.filter((r) => r.peaks.length > 0);
     const peaks = new Float32Array(rows.length * PEAKS * 3);
     const logp = new Float32Array(rows.length * PEAKS * CLASSES);
@@ -297,6 +272,6 @@ function assemble({ radius, endMs = Infinity }, readings) {
         peaks.set(row.peaks, i * PEAKS * 3);
         logp.set(row.logp, i * PEAKS * CLASSES);
     });
-    const black = readings.filter((r) => r.peaks.length === 0 && r.ms < endMs).map((r) => r.ms);
-    return { radius: /** @type {number} */ (radius), ms: Int32Array.from(rows, (r) => r.ms), peaks, logp, black, endMs: endMs === Infinity ? null : endMs };
+    const black = readings.filter((r) => r.peaks.length === 0 && r.ms < (endMs ?? Infinity)).map((r) => r.ms);
+    return { radius, ms: Int32Array.from(rows, (r) => r.ms), peaks, logp, black, endMs };
 }

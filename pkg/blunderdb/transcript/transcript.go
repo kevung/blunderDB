@@ -287,6 +287,10 @@ type Entry struct {
 	// place ignores them and keeps the Action's own.
 	RollTickMS *int64
 	TickMS     *int64
+
+	// Assist says the assistant picked the play, nobody else having looked at
+	// it: whatever ends the turn without a confirmation writes a Proposition.
+	Assist *Assist
 }
 
 // New returns an empty draft of the given length, with a game's first play expected. A length of
@@ -320,6 +324,10 @@ func (d Document) clone() Document {
 	if d.Entry != nil {
 		e := *d.Entry
 		e.Steps = append([]domain.CheckerStep(nil), d.Entry.Steps...)
+		if e.Assist != nil {
+			as := *e.Assist
+			e.Assist = &as
+		}
 		out.Entry = &e
 	}
 	return out

@@ -52,7 +52,8 @@ Le chiffre de 12 % ne vaut que pour le décodeur mesuré. Trois niveaux, chacun 
    réseaux, |Δ log-probabilité| ≤ 1e-3 et argmax identique sur 100 % des entrées (lecteur de
    pions sur images réelles, hors CI : le seuil de 1e-3 ne porte que sur les issues de
    probabilité > 1e-3, amendement du 2026-12-19 ; en deçà, l'arrondi float32 de la référence
-   torch dépasse déjà ce seuil ; l'argmax reste identique partout) ; pistes,
+   torch dépasse déjà ce seuil ; l'argmax reste identique partout) ; dés, de l'image au
+   cache : les six points ci-dessous ; pistes,
    orientation, décodeur et rejeu assisté : **identiques** sur la même trace (même suite de
    coups, mêmes comptes d'actions par match).
 2. **Source d'images.** Les images lues dans la webview (`<video>` → canvas 854×480 aux mêmes
@@ -64,6 +65,16 @@ Le chiffre de 12 % ne vaut que pour le décodeur mesuré. Trois niveaux, chacun 
    l'échelle, instants, lissage du canvas), pas les modèles.
 3. **Bout en bout.** La chaîne portée, sur les images de la webview : mêmes tolérances qu'au
    niveau 2, contre la référence Python.
+
+**Les six points des dés** (adoptés le 2026-12-20). De l'image au cache, 1e-3 n'est pas tenable :
+Python s'en écarte autant de lui-même sans oneDNN. Le portage est fidèle si :
+
+1. réseaux, sur vignettes identiques : |Δ log-probabilité| ≤ 1e-3, argmax 100 % ;
+2. pics : position à 1e-3 px près, hauteur à 1e-5 près ;
+3. |Δ probabilité| ≤ 0,02 par classe ;
+4. argmax : aucun changement à hauteur ≥ 0,5 ; ailleurs, seulement si la marge de Python est < 0,02 ;
+5. pics retenus, images sûres et leurs valeurs : identiques ;
+6. lectures au-delà de 1e-3 : au plus 1,1 fois celles du témoin, Python sans oneDNN.
 
 Toutes les références de fidélité se prennent **a priori allumé** (`apriori=1`, le décodeur
 mesuré et le réglage par défaut). F0 fait aussi deux mesures préalables dans vision-proto, sans
@@ -260,11 +271,25 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 
 ### P4 — Trace, événements, orientation en Go (blunderDB, Opus, M)
 
-- Livre : format versionné de la trace, lecture et validation ; `pistes` (paires simultanées,
-  t0, t1, log-probabilités moyennes) ; orientation h ; passe 2 (images de repos par intervalle)
-  déclenchée par les événements ; stockage IndexedDB et export.
-- Fichiers : `pkg/blunderdb/assist/{trace,events,orientation}.go` ; `assistPass.js`.
-- Tests : `go test` sur les caches Python des huit matchs : événements et orientation identiques.
+- Livre : la trace, format 1 (`assist.ParseTrace`, qui la vérifie ; `buildTrace` l'écrit, son JSON est
+  aussi le fichier d'un banc) ; les événements (`Trace.Events` : t0, t1, log-probabilités moyennes
+  par dé, et les images et pics dont ils viennent) ; l'orientation sans position connue
+  (`OrientFromStarts`, à côté de `Orient` : les deux rendent une `View`) ; la passe des repos
+  (`restPass.js`), gardée dans IndexedDB, qui lit le plateau avant chaque événement.
+- Ce que la vidéo n'a pas montré est dans `DiceCache.Unseen` : aucun événement n'y veut pas dire
+  « pas de dés ». `Black` et `EndMS` en donnent la raison ; `Trace.RestsOf` rend nil pour un événement
+  sans image de repos lisible.
+- Seule méthode exposée : `TranscriptionEvents`, du bureau, entre les deux passes. Le reste sort avec
+  `Service.Assist` (P5).
+- Fichiers : `pkg/blunderdb/assist/{trace,events,orientation}.go` ;
+  `frontend/src/vision/{restPass,trace,passStore}.js`.
+- Tests : événements et orientation identiques à Python, sur la fenêtre de N297 en CI et sur les huit
+  matchs avec `BLUNDERDB_ASSIST_MATCHES=<vision-proto>/export/sorties go test ./pkg/blunderdb/assist
+  -run WholeMatches`.
+- Réserve : la passe des repos capture toutes les images entre deux événements, comme la référence ;
+  elle parcourt donc à nouveau l'essentiel de la vidéo. Durée à mesurer en P7.
+- Réserve : `chooseRest` tourne sur le fil de la page. Dix minutes sans événement la gèlent 1,8 s, une
+  heure 12 s avec 276 Mo de vignettes.
 
 ### P5 — Décodeur en Go (blunderDB, Opus, XL)
 
@@ -274,11 +299,34 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   terme a priori e1 (gammonNet en processus, avec cache) et, par coup, le candidat qu'aurait
   choisi la lecture visuelle seule ; `Service.Assist(trace, ancre, options)` sur le bureau,
   `call`, `/v1` ; recalage.
+- Doit appeler `Trace.Dice.Unseen()` : `TranscriptionEvents` ne rend pas les trous. Un jet peut manquer
+  dans un trou, et un repos pris avant un trou ne montre pas forcément le plateau du jet qui le suit.
 - Fichiers : `pkg/blunderdb/assist/{decoder,dice,persist}.go`, `transcription/assist.go`,
   `internal/server/handlers_transcriptions.go`, `internal/gui/`.
 - Tests : niveau 1 sur traces Python, a priori allumé (référence) puis éteint (information) :
   décodage complet identique, rejeu assisté (oracle porté en test) aux mêmes comptes ; parité ; bench de recalage.
 - Doc : `mode_headless.rst` + huit `.po` (`transcriptions.assist`).
+- Référence figée : décodeur S5a « d+a+e1 » (`desv=1 persist=1 apriori=1`, K 64, M 3), lecteur N1, gel T1
+  `16a6826`, mode assisté `acc/assiste_inc.py`. Rejeu : `tools/vision/decoder_reference.py` écrit la
+  référence de chaque match dans un dossier hors du dépôt, puis
+  `BLUNDERDB_ASSIST_MATCHES=<dossier> go test ./pkg/blunderdb/assist -run WholeMatches -timeout 60m`.
+- En CI, la fidélité tient sur un match que personne n'a joué : `tools/vision/synthetic_reference.py` tire une
+  trace au hasard et garde ce que Python en décode (`testdata/synthetic.json`, a priori allumé et éteint). Le
+  test compare la suite des coups et le score, à la précision du float32 des dés.
+- Deux écarts voulus avec Python, et leurs seules exceptions, écrites dans les tests : une de plus ou de moins
+  les fait échouer. Chacune disparaît une fois l'entrée en cause prise à Python.
+  - Le masque des cases hors de l'image est indexé par point en Go, par case en Python (bogue de la référence).
+    Seul R1 a de telles cases : 6 étapes de son décodage a priori allumé diffèrent.
+  - Le softmax des dés arrondit le dernier bit d'un float32 autrement, ce qui départage les chemins à égalité
+    exacte, a priori éteint : 2 étapes du décodage de N297, et le rejeu de R1, qui demande 14 interventions
+    contre 13.
+- Un jet saisi ou inséré à la main reçoit un Repère dès que la vidéo est prête. `Service.Assist` refuse donc
+  de repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon. Restent sans Repère
+  un jet saisi avant d'attacher la vidéo, ou d'un brouillon importé : P7 dit alors à l'utilisateur quoi faire.
+- Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de
+  partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
+  là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
+- Réserve : le bureau renvoie la trace entière à chaque recalage (`StartTranscriptionAssist`). À mesurer en P7.
 
 ### P6 — Doute calibré (vision-proto + blunderDB, Opus, M)
 
@@ -293,6 +341,11 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
   recalage automatique sur correction ou insertion avant des Propositions, suite grisée pendant le
   calcul ; progression des passes ; désactivation qui arrête tout.
+- Doit arrêter le décodage (`CancelTranscriptionAssist`) quand l'utilisateur change de base ou ferme le
+  brouillon : le bureau ne l'arrête que pour un nouveau décodage, et ses lots iraient au brouillon du même
+  numéro dans l'autre base.
+- Doit sortir `chooseRest` (et les vignettes) du fil de la page, dans un Worker, sans plafonner le nombre
+  d'images comparées : la référence les compare toutes, un plafond choisirait d'autres repos.
 - Tests : vitest et e2e (activation en cours, désactivation pendant un calcul, saisie de videau
   gardée pendant un recalage) ; niveau 3 de la porte de fidélité sur N297 et N299.
 - Doc : `doc-a-republier.md`.

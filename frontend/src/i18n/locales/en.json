@@ -1554,6 +1554,24 @@
             "noDoubtful": "No doubtful proposal.",
             "inject": "Propose test plays",
             "modeProposal": "{state} proposal",
+            "move": {
+                "needVideo": "Local video required",
+                "calibrate": "Calibrate (9 clicks)",
+                "calibrateTooltip": "Mark the eight corners of the two tables, then a checker of player 1",
+                "reading": "Reading…",
+                "toCheck": "to check",
+                "pickTooltip": "Pick this play",
+                "problem": {
+                    "color": "Calibration: no player 1 checker found",
+                    "orientation": "Calibration: board not recognised",
+                    "unreadable": "Unreadable picture"
+                },
+                "why": {
+                    "close": "Two close readings",
+                    "unsettled": "The board changed afterwards",
+                    "noPlay": "No legal play recognised"
+                }
+            },
             "finishWarning": "{n} assistant proposal(s) have not been reviewed, {d} of them doubtful. They are kept as they stand in the Match. Finish anyway?",
             "state": {
                 "sure": "sure",

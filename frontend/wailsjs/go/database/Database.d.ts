@@ -22,6 +22,7 @@ import {printsheet} from '../models';
 import {parser} from '../models';
 import {rollout} from '../models';
 import {capture} from '../models';
+import {assist} from '../models';
 import {rollouts} from '../models';
 import {transcription} from '../models';
 
@@ -725,6 +726,8 @@ export function ReadCaptureData(arg1:string):Promise<capture.Reading>;
 
 export function ReadCaptureFile(arg1:string):Promise<capture.Reading>;
 
+export function ReadTranscribedPlay(arg1:assist.PlayRequest):Promise<assist.PlayAnswer>;
+
 export function RebuildMatchStats():Promise<number>;
 
 export function RecommendedTags():Promise<Array<string>>;
@@ -992,6 +995,8 @@ export function Tags():Promise<Array<domain.TagCount>>;
 export function TogglePile(arg1:domain.Position):Promise<storage.PileToggle>;
 
 export function TranscriptionCandidates(arg1:number,arg2:number):Promise<transcription.Candidates>;
+
+export function TranscriptionEvents(arg1:string):Promise<Array<assist.Event>>;
 
 export function TranscriptionMAT(arg1:number):Promise<string>;
 

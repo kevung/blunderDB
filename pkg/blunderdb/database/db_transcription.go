@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"os"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
@@ -156,6 +158,37 @@ func (d *Database) TranscriptionCandidates(id int64, ply int) (*transcription.Ca
 	err := d.withTranscripts(func(svc *transcription.Service) (err error) {
 		out, err = svc.Candidates(context.Background(), "", id, "", ply, d.rankTranscribedPlays)
 		return err
+	})
+	return out, err
+}
+
+// ReadTranscribedPlay says which play of a typed roll the video shows, from what
+// the webview read on its pictures (ADR-0126). It touches neither the library
+// nor the draft: the panel selects the play, by an ordinary gesture.
+func (d *Database) ReadTranscribedPlay(r assist.PlayRequest) (assist.PlayAnswer, error) {
+	return assist.ReadPlay(r)
+}
+
+// TranscriptionEvents finds the rolls in what the webview read of a video's dice:
+// its second pass reads the board at rest before each. trace is the JSON of an
+// assist.Trace, its rests left out.
+func (d *Database) TranscriptionEvents(trace string) ([]assist.Event, error) {
+	t, err := assist.ParseTrace([]byte(trace))
+	if err != nil {
+		return nil, err
+	}
+	return t.Events()
+}
+
+// AssistTranscription is transcription.Service.Assist on the open library: the
+// Propositions the trace of a draft's video gives from a slot on. The library is
+// held only while the draft is read, not while the video is decoded. A function, not
+// a method: the webview binds every method of Database, and cannot iterate.
+func AssistTranscription(ctx context.Context, d *Database, id int64, r transcription.AssistRequest) (iter.Seq2[transcription.AssistBatch, error], error) {
+	var out iter.Seq2[transcription.AssistBatch, error]
+	err := d.withTranscripts(func(svc *transcription.Service) error {
+		out = svc.Assist(ctx, "", id, r, assist.OnCores(gammonnet.ProcessCores()))
+		return nil
 	})
 	return out, err
 }

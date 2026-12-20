@@ -189,6 +189,15 @@ var opaqueNotes = map[string]string{
 		"from its delta interval, and insufficient, with delta, low and high meaningless, when either side lacks an " +
 		"interval or has fewer than 20 decisions (for mwc7_versus, 20 decisions carrying an MWC loss), or the usual " +
 		"level is unavailable.",
+	"assist.Trace": "the numbers a client drew from the pictures of a video, never a picture. version is 1; durationMs the " +
+		"length of the video; dice holds radius, ms (int32), peaks (8 of x, y and height a picture) and logp (7 a peak: the faces " +
+		"1 to 6, then no die), black the instants of black pictures and endMs where the pictures stop early; view holds homeRight " +
+		"and player1Light; rests, one for each roll shown, hold previousEndMs, rollMs, ms, points (24 bands of 3 colours by 16 " +
+		"counts), bar (2 of 5) and seen (24). Arrays are little-endian float32 (ms: int32) in base64, log-probabilities natural.",
+	"transcription.AssistBatch": "a run of Propositions nothing later in the video can change, to record with assist_propose: " +
+		"revision the draft was read at, at, actions, seen (index, steps and notation of the play the pictures alone show where " +
+		"the engine's prior changed it), ms reached of durationMs, done on the last one, until the slot of the user's roll that " +
+		"stopped it.",
 	"transcript.Action": "one act of the transcription, in the document's format (format_version 4). An Action " +
 		"carrying assist is a Proposition of an assistant: assist.state is sure, check or uncertain (the last two " +
 		"doubtful), assist.reason free text; without assist it is a fact of the user. accepted says how a former " +

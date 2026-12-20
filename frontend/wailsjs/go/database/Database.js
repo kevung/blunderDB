@@ -1402,6 +1402,10 @@ export function ReadCaptureFile(arg1) {
   return window['go']['database']['Database']['ReadCaptureFile'](arg1);
 }
 
+export function ReadTranscribedPlay(arg1) {
+  return window['go']['database']['Database']['ReadTranscribedPlay'](arg1);
+}
+
 export function RebuildMatchStats() {
   return window['go']['database']['Database']['RebuildMatchStats']();
 }
@@ -1936,6 +1940,10 @@ export function TogglePile(arg1) {
 
 export function TranscriptionCandidates(arg1, arg2) {
   return window['go']['database']['Database']['TranscriptionCandidates'](arg1, arg2);
+}
+
+export function TranscriptionEvents(arg1) {
+  return window['go']['database']['Database']['TranscriptionEvents'](arg1);
 }
 
 export function TranscriptionMAT(arg1) {

@@ -21,6 +21,151 @@ export namespace apkg {
 
 }
 
+export namespace assist {
+	
+	export class Event {
+	    t0: number;
+	    t1: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Event(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.t0 = source["t0"];
+	        this.t1 = source["t1"];
+	    }
+	}
+	export class Verdict {
+	    index: number;
+	    state: string;
+	    reason?: string;
+	    ms: number;
+	    answered: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Verdict(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.index = source["index"];
+	        this.state = source["state"];
+	        this.reason = source["reason"];
+	        this.ms = source["ms"];
+	        this.answered = source["answered"];
+	    }
+	}
+	export class View {
+	    homeRight: boolean;
+	    player1Bottom: boolean;
+	    player1Light: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new View(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.homeRight = source["homeRight"];
+	        this.player1Bottom = source["player1Bottom"];
+	        this.player1Light = source["player1Light"];
+	    }
+	}
+	export class PlayAnswer {
+	    oriented: boolean;
+	    view: View;
+	    verdict: Verdict;
+	
+	    static createFrom(source: any = {}) {
+	        return new PlayAnswer(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.oriented = source["oriented"];
+	        this.view = this.convertValues(source["view"], View);
+	        this.verdict = this.convertValues(source["verdict"], Verdict);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Reading {
+	    ms: number;
+	    points: number[];
+	    bar: number[];
+	    seen: number[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Reading(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ms = source["ms"];
+	        this.points = source["points"];
+	        this.bar = source["bar"];
+	        this.seen = source["seen"];
+	    }
+	}
+	export class PlayRequest {
+	    position: domain.Position;
+	    view: View;
+	    known?: Reading;
+	    readings: Reading[];
+	
+	    static createFrom(source: any = {}) {
+	        return new PlayRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.position = this.convertValues(source["position"], domain.Position);
+	        this.view = this.convertValues(source["view"], View);
+	        this.known = this.convertValues(source["known"], Reading);
+	        this.readings = this.convertValues(source["readings"], Reading);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
+
+}
+
 export namespace assistant {
 	
 	export class Entry {
@@ -12667,6 +12812,20 @@ export namespace training {
 
 export namespace transcript {
 	
+	export class Assist {
+	    state: string;
+	    reason?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Assist(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.reason = source["reason"];
+	    }
+	}
 	export class Action {
 	    side: number;
 	    kind: string;
@@ -12680,6 +12839,8 @@ export namespace transcript {
 	    cube_decision_ms?: number;
 	    roll_tick_ms?: number;
 	    tick_ms?: number;
+	    assist?: Assist;
+	    accepted?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Action(source);
@@ -12699,6 +12860,8 @@ export namespace transcript {
 	        this.cube_decision_ms = source["cube_decision_ms"];
 	        this.roll_tick_ms = source["roll_tick_ms"];
 	        this.tick_ms = source["tick_ms"];
+	        this.assist = this.convertValues(source["assist"], Assist);
+	        this.accepted = source["accepted"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -12811,6 +12974,7 @@ export namespace transcript {
 	    kind: string;
 	    game_start: boolean;
 	    notation?: string;
+	    assist?: Assist;
 	
 	    static createFrom(source: any = {}) {
 	        return new EntryInfo(source);
@@ -12827,7 +12991,26 @@ export namespace transcript {
 	        this.kind = source["kind"];
 	        this.game_start = source["game_start"];
 	        this.notation = source["notation"];
+	        this.assist = this.convertValues(source["assist"], Assist);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class Next {
 	    expects: string;
@@ -13045,6 +13228,7 @@ export namespace transcript {
 		}
 	}
 	
+	
 	export class Entry {
 	    Side: number;
 	    Dice: number[];
@@ -13055,6 +13239,7 @@ export namespace transcript {
 	    Review: boolean;
 	    RollTickMS?: number;
 	    TickMS?: number;
+	    Assist?: Assist;
 	
 	    static createFrom(source: any = {}) {
 	        return new Entry(source);
@@ -13071,6 +13256,7 @@ export namespace transcript {
 	        this.Review = source["Review"];
 	        this.RollTickMS = source["RollTickMS"];
 	        this.TickMS = source["TickMS"];
+	        this.Assist = this.convertValues(source["Assist"], Assist);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -13117,6 +13303,10 @@ export namespace transcript {
 	    VideoSource: string;
 	    PostCrawford: boolean;
 	    Hole: boolean;
+	    Assist?: Assist;
+	    Confirmed: boolean;
+	    Actions: Action[];
+	    To: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Gesture(source);
@@ -13147,6 +13337,10 @@ export namespace transcript {
 	        this.VideoSource = source["VideoSource"];
 	        this.PostCrawford = source["PostCrawford"];
 	        this.Hole = source["Hole"];
+	        this.Assist = this.convertValues(source["Assist"], Assist);
+	        this.Confirmed = source["Confirmed"];
+	        this.Actions = this.convertValues(source["Actions"], Action);
+	        this.To = source["To"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

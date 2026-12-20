@@ -55,10 +55,18 @@ export function tablesFromCorners(corners, width, height) {
     if (corners.length !== TABLE_CORNERS.length) return null;
     const p = /** @type {Point[]} */ (corners.map(([x, y]) => [x * width - 0.5, y * height - 0.5]));
     const [c1, c6, c7, c12, c13, c18, c19, c24] = p;
-    const tables = signedArea([c1, c12, c13, c24]) > 0 ? { left: [c13, c18, c7, c12], right: [c19, c24, c1, c6] } : { left: [c24, c19, c6, c1], right: [c18, c13, c12, c7] };
+    const tables = homeOnRight(corners) ? { left: [c13, c18, c7, c12], right: [c19, c24, c1, c6] } : { left: [c24, c19, c6, c1], right: [c18, c13, c12, c7] };
     // Corners of the bar clicked the wrong way round still make three convex panels: one is turned over.
     const sound = panels(tables).every((panel) => signedArea(panel.corners) > 0 && panelHomography(panel));
     return sound ? tables : null;
+}
+
+/**
+ * Whether the bottom player bears off on the right of the tables `tablesFromCorners` gives.
+ * @param {ReadonlyArray<readonly number[]>} corners in the order of TABLE_CORNERS
+ */
+export function homeOnRight(corners) {
+    return signedArea([0, 3, 4, 7].map((i) => /** @type {Point} */ ([corners[i][0], corners[i][1]]))) > 0;
 }
 
 /** Positive when the points turn clockwise on screen. @param {Point[]} quad */

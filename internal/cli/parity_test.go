@@ -166,9 +166,12 @@ var serverOnly = map[string]string{
 	// get: a remote client reads a draft back after a 409, the desktop holds
 	// it in its session; undo/redo: the desktop sends them through
 	// ApplyTranscriptionGesture (/v1/transcriptions.apply) as gesture kinds.
-	"/v1/transcriptions.get":  whyTransport,
-	"/v1/transcriptions.redo": whyTransport,
-	"/v1/transcriptions.undo": whyTransport,
+	"/v1/transcriptions.get": whyTransport,
+	// The desktop starts it on *gui.App (StartTranscriptionAssist), which hands the
+	// batches over as events: a Database method bound to the webview cannot.
+	"/v1/transcriptions.assist": "transcription.Service.Assist, shared: database.AssistTranscription lends it the open library, and no Database method wraps a stream; a script reads it through `call transcriptions.assist`",
+	"/v1/transcriptions.redo":   whyTransport,
+	"/v1/transcriptions.undo":   whyTransport,
 
 	// The Duel is the duel.Service's over the storage contract, not a Database
 	// method; the CLI reaches it through `duel list` and `duel show`.
@@ -386,6 +389,8 @@ var databaseParity = map[string]parityEntry{
 	"ImportTranscription":               {Server: "/v1/transcriptions.import", CLI: "transcribe --import", Why: whyTranscription},
 	"AbandonTranscription":              {Server: "/v1/transcriptions.abandon", CLI: "transcribe --abandon", Why: whyTranscription},
 	"EditMatchTranscription":            {Server: "/v1/transcriptions.editMatch", CLI: "transcribe --edit", Why: whyTranscription},
+	"ReadTranscribedPlay":               {Why: "what the transcription panel's own video reading, hidden from releases (VISION_AVAILABLE), asks between two keystrokes; the CLI and the daemon get the whole assistant with transcriptions.assist (ADR-0126 rule 2)"},
+	"TranscriptionEvents":               {Why: "what the transcription panel's own passes over a video, hidden from releases (VISION_AVAILABLE), ask between the dice and the boards at rest; the CLI and the daemon get the whole assistant with transcriptions.assist (ADR-0126 rule 2)"},
 	"TranscriptionCandidates":           {Server: "/v1/transcriptions.candidates", Why: whyTranscription},
 	"MatchTranscriptionLosses":          {Server: "/v1/transcriptions.losses", CLI: "transcribe --edit", Why: whyTranscription},
 	"ExportTranscriptionMAT":            {Why: whyTranscription},
