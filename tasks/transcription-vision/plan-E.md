@@ -219,8 +219,8 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   de 1 px de leur départ). Une similitude par RANSAC à 3 px dit lesquels ont bougé ensemble ;
   l'homographie est ajustée sur eux par moindres carrés. Avec une homographie tirée au RANSAC, comme dans
   la chaîne Python, des coins du rebord ou de la table envoyaient des cases du plateau à 15 à 40 px de leur
-  place. Le suivi de coins remplace SIFT : la chaîne Python l'a
-  jugée dans la tolérance du niveau 2 (N297 23, N299 32, N291 + N293 89).
+  place. Le suivi de coins remplace SIFT ; avec l'homographie au RANSAC, la chaîne Python était dans la
+  tolérance du niveau 2 (N297 23, N299 32, N291 + N293 89).
 - Livre : `prepareRegistration(image, tables)`, une fois sur l'image de calibration (`player1.ms`), et
   `registerFrame(référence, image)` → `{ homography, points, inliers }`, l'homographie dans la
   convention de `rectifyBoard`. `homography` est null quand le plateau n'est pas retrouvé (moins de
@@ -228,10 +228,11 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   pas l'image, il ne la prend jamais pour une image sans mouvement.
 - Fichiers : `frontend/src/vision/geometry/{registration,opticalFlow}.js`.
 - Tests : contre OpenCV sur images synthétiques (`vision-proto/export/recalage_js.py`) ; images réelles
-  et niveau 2 hors du dépôt (`coulisses/e-f0/p1b/`, variante `j`).
-- Réserve : la méthode est instable sur les images où peu de coins s'accordent. Un seul coin de
-  différence change le tirage de RANSAC, et le plateau bouge alors de plusieurs pixels, en
-  Python comme en JS. `inliers` faible est le signal de ces images.
+  et niveau 2 hors du dépôt (`coulisses/e-f0/p1b/`, variante `m`).
+- Mesure contre la position vraie du plateau, sur 1 315 images de repos de N291, N293, N297 et N299 : 10 images ont
+  un coin à plus de 8 px (un quart de case), contre 71 avec l'homographie au RANSAC et 128 avec SIFT.
+- Réserve : quand les coins d'accord sont peu nombreux ou presque alignés, l'homographie reste indéterminée
+  et peut partir à plus de 50 px (2 images sur 2 438, huit matchs). `inliers` ne le signale pas de façon sûre.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 
