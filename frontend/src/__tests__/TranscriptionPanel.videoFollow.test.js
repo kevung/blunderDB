@@ -7,7 +7,7 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { tick } from 'svelte';
+import { tick, createRawSnippet } from 'svelte';
 import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -30,6 +30,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
+import Modal from '../components/Modal.svelte';
 import { transcriptionStore, transcriptionNoticeStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -119,6 +120,20 @@ describe('the Cursor follows the video', () => {
         // The Cursor moved by the video never moves the video.
         expect(fakeVideo.seeks).toEqual([]);
         expect(gestures().some((g) => g.Kind === 'cursor_back' || g.Kind === 'cursor_forward')).toBe(false);
+    });
+
+    test('a Cursor moved by the video under an open dialog leaves it the focus, hence its Escape', async () => {
+        await openedPanel();
+        await playTo(5000);
+        const onclose = vi.fn();
+        render(Modal, { open: true, onclose, label: 'Settings', children: createRawSnippet(() => ({ render: () => '<button>tab</button>' })) });
+        const dialog = /** @type {HTMLElement} */ (document.querySelector('[aria-modal="true"]'));
+        expect(dialog.contains(document.activeElement)).toBe(true);
+        await playTo(12000);
+        expect(seeksOfCursor()).toHaveLength(1);
+        expect(dialog.contains(document.activeElement)).toBe(true);
+        await fireEvent.keyDown(/** @type {Element} */ (document.activeElement), { key: 'Escape' });
+        expect(onclose).toHaveBeenCalledTimes(1);
     });
 
     test('past the last Repère the Cursor goes back to the end of the document, once', async () => {

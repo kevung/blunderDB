@@ -572,7 +572,9 @@ jobs:
   # what the per-policy unit tests forgot to simulate. See Dockerfile.hostile.
   hostile-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The whole suite runs here on purpose, at half speed on a slow runner; above go test's own
+    # -timeout, so that a hung package is named before the job is cancelled.
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
