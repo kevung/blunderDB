@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1901,9 +1901,9 @@ msgstr "右クリック（セルの上で）"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
-msgstr "そのアクションの修正を開きます。前に挿入、後に挿入、削除、手番の入れ替え。その際カーソルはそのセルへ移ります。"
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
+msgstr "このアクションの修正メニューを開く：前に挿入、後に挿入、削除、手番を入れ替え、ここからゲーム終了まで手番を入れ替え。カーソルも同時にそのセルへ移動する。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -1954,16 +1954,19 @@ msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle.
 msgstr "カーソル位置のアクションを相手の手番にします。その手も一緒に反転します。"
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "下書きに対する直前の操作を元に戻します。"
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr "直前のターンを一度に元に戻す（ダイス、ムーブ、確定）。まだ記録されていないロールなら最後のダイスを取り消す。カーソルの移動は数えない。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-SHIFT-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "元に戻した操作をやり直します。"
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "直前に元に戻した内容をやり直す。"
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -2816,3 +2819,6 @@ msgstr "ヘルプを閉じる。"
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "入力で、カーソルを文書の末尾へ移動します。"
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "下書きに対する直前の操作を元に戻します。"

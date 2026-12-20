@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2148,11 +2148,12 @@ msgstr "Δεξί κλικ (σε ένα κελί)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
 "Άνοιγμα των διορθώσεων αυτής της ενέργειας: εισαγωγή πριν, εισαγωγή μετά,"
-" διαγραφή, αλλαγή πλευράς. Ο δρομέας φέρνεται στο κελί στο πέρασμα."
+" διαγραφή, αλλαγή πλευράς, αλλαγή πλευράς από εδώ έως το τέλος της "
+"παρτίδας. Ο δρομέας μεταφέρεται στο κελί."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2214,16 +2215,22 @@ msgstr ""
 "αντεστραμμένη."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Αναίρεση της τελευταίας κίνησης στο πρόχειρο."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Αναίρεση της τελευταίας σειράς με μία κίνηση (ζάρια, κίνηση, επικύρωση) ή"
+" του τελευταίου ζαριού μιας ζαριάς που δεν έχει γραφτεί ακόμη. Οι "
+"μετακινήσεις του δρομέα δεν μετρούν."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-SHIFT-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Επανάληψη της κίνησης που αναιρέθηκε."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Επανάληψη όσων μόλις αναιρέθηκαν."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3312,3 +3319,6 @@ msgstr "Κλείσιμο της βοήθειας."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Μεταφορά του δείκτη στο τέλος του εγγράφου, στην Καταχώριση."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Αναίρεση της τελευταίας κίνησης στο πρόχειρο."

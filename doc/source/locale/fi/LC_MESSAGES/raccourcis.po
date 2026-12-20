@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2107,11 +2107,12 @@ msgstr "Napsautus hiiren oikealla (solua)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
-"Avaa kyseisen toiminnon korjaukset: lisää ennen, lisää jälkeen, poista, "
-"vaihda puolta. Kohdistin tuodaan solun päälle samalla."
+"Avaa tämän toiminnon korjaukset: lisää ennen, lisää jälkeen, poista, "
+"vaihda puolta, vaihda puolta tästä pelin loppuun. Kohdistin siirtyy "
+"samalla soluun."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2172,16 +2173,21 @@ msgstr ""
 "mukana."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Kumoa viimeisin luonnokseen tehty ele."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Kumoa viimeisin vuoro kerralla (nopat, siirto, vahvistus) tai vielä "
+"kirjaamattoman heiton viimeinen noppa. Kohdistimen siirtoja ei lasketa."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-VAIHTO-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Tee kumottu ele uudelleen."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Tee juuri kumottu uudelleen."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3218,3 +3224,6 @@ msgstr "Sulje ohje."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Vie kohdistin asiakirjan loppuun, Syöttö-tilassa."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Kumoa viimeisin luonnokseen tehty ele."

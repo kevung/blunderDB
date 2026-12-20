@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:23+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2094,11 +2094,12 @@ msgstr "Right-click (on a cell)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
-"Open that action's corrections: insert before, insert after, delete, "
-"change side. The cursor is brought onto the cell on the way."
+"Open this action's corrections: insert before, insert after, delete, "
+"change side, change side from here to the end of the game. The cursor is "
+"moved to the cell along the way."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2160,16 +2161,21 @@ msgstr ""
 " it."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Undo the last gesture on the draft."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Undo the last turn at once (dice, play, validation), or the last die of a"
+" roll not written yet. Cursor moves do not count."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-SHIFT-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Redo the undone gesture."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Redo what was just undone."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3211,3 +3217,6 @@ msgstr "Close the help."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Take the cursor to the end of the document, in Entry."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Undo the last gesture on the draft."

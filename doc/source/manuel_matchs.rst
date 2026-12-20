@@ -861,6 +861,15 @@ menu du navigateur n'est retiré que là. Ils n'ont pas de boutons ailleurs : un
 bouton qui agirait sur « l'action du curseur » viserait une cellule que l'on ne
 voit pas forcément, quand le clic droit désigne la sienne.
 
+Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la suite au
+mauvais joueur. Insérer le jet manquant ou supprimer celui de trop, puis clic
+droit sur l'action suivante et « **Changer de camp d'ici à la fin de la
+partie** » : elle et toutes les suivantes de la partie changent de joueur, leurs
+coups retournés, doubles, prises, passes et abandons compris. Le gagnant de la
+partie change donc aussi, et avec lui le score des parties suivantes, dont les
+actions ne bougent pas. Un coup devenu illégal est gardé et marqué. Les instants
+de la vidéo restent.
+
 La barre du brouillon porte ses deux seules sorties, au bout à droite, après le
 menu « ⋯ ». « **Terminer** »
 (CTRL-ENTREE) écrit le match dans la bibliothèque et libère le brouillon ;
@@ -878,6 +887,13 @@ colonnes restent alignées, avec un bouton pour le copier, et « **Exporter
 .mat** », qui écrit ce même fichier sur le disque. Les deux
 flèches **↶** et **↷** annulent et rétablissent, comme *CTRL-Z* et
 *CTRL-MAJ-Z*.
+
+Une annulation défait un tour entier : les dés, le choix du coup et sa
+validation. Une correction, une insertion, une suppression, une action de
+videau, un abandon ou un changement de camp en valent une chacun. Tant que le
+jet n'est pas validé, *CTRL-Z* retire un dé à la fois. Les déplacements du
+curseur, à la main ou par la vidéo, ne comptent pas : annuler le ramène là où la
+chose annulée a été faite.
 
 Si l'analyse d'un match transcrit a été interrompue — l'application fermée
 pendant le lot —, la barre d'état le signale à la prochaine ouverture de la base

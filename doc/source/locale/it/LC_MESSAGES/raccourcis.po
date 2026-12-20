@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:36+0100\n"
+"POT-Creation-Date: 2026-12-20 16:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -2139,11 +2139,12 @@ msgstr "Clic destro (su una cella)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"supprimer, changer de camp. Le curseur est amené sur la cellule au "
-"passage."
+"supprimer, changer de camp, changer de camp d'ici à la fin de la partie. "
+"Le curseur est amené sur la cellule au passage."
 msgstr ""
-"Aprire le correzioni di questa azione: inserisci prima, inserisci dopo, "
-"elimina, cambia campo. Il cursore viene portato sulla cella al passaggio."
+"Aprire le correzioni di questa azione: inserire prima, inserire dopo, "
+"eliminare, cambiare campo, cambiare campo da qui alla fine della partita."
+" Il cursore viene portato sulla cella."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2203,16 +2204,22 @@ msgid "Donner l'action du curseur à l'autre camp, son coup retourné avec elle.
 msgstr "Dare l'azione del cursore all'altro campo, con la sua mossa rovesciata."
 
 #: ../../source/raccourcis.rst:1
-msgid "Annuler le dernier geste sur le brouillon."
-msgstr "Annullare l'ultimo gesto sulla bozza."
+msgid ""
+"Annuler le dernier tour en une fois (dés, coup, validation), ou le "
+"dernier dé d'un jet pas encore écrit. Les déplacements du curseur ne "
+"comptent pas."
+msgstr ""
+"Annullare l'ultimo turno in una volta (dadi, mossa, convalida), o "
+"l'ultimo dado di un lancio non ancora scritto. Gli spostamenti del "
+"cursore non contano."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-MAJ-Z"
 msgstr "CTRL-MAIUSC-Z"
 
 #: ../../source/raccourcis.rst:1
-msgid "Rétablir le geste annulé."
-msgstr "Ripristinare il gesto annullato."
+msgid "Rétablir ce qui vient d'être annulé."
+msgstr "Ripristinare ciò che è stato appena annullato."
 
 #: ../../source/raccourcis.rst:1
 msgid "ESPACE (vidéo attachée)"
@@ -3272,3 +3279,6 @@ msgstr "Chiudi la guida."
 
 #~ msgid "Mener le curseur au bout du document, en Saisie."
 #~ msgstr "Portare il cursore alla fine del documento, in Inserimento."
+
+#~ msgid "Annuler le dernier geste sur le brouillon."
+#~ msgstr "Annullare l'ultimo gesto sulla bozza."

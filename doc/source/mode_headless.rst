@@ -464,6 +464,13 @@ la même révision. Une session est celle du brouillon, pas celle d'un client :
 ``open`` rend la session vivante quand il y en a une, et les onglets ou postes
 qui la partagent partagent aussi le curseur et la pile d'annulation.
 
+``undo`` et ``redo`` comptent en tours, non en gestes. Les gestes d'un tour
+écrit (``enter_die``, ``clear_dice``, ``select_candidate``, ``enter_play``,
+``validate``) s'annulent ensemble ; tant qu'il n'est pas écrit, chaque ``undo``
+retire un dé. Un geste qui ne fait que déplacer le curseur (``cursor_back``,
+``cursor_forward``, ``cursor_to``, ``seek_cursor``, ``correct``) ne compte pas.
+``undo`` rend aussi le curseur où la chose annulée a été faite.
+
 La session ne garde que la pile d'annulation, le curseur et la saisie en
 cours : le brouillon est écrit après chaque geste qui le change, une session
 perdue (inactivité, redémarrage, autre instance) ne perd aucun geste.
@@ -599,7 +606,7 @@ rang qui en désigne un autre est refusé (**400**).
 
 ``validate`` sur une proposition laissée telle quelle l'accepte seule
 (``accepted: "one"``) ; la corriger en place en fait une saisie de
-l'utilisateur. ``undo`` défait un lot de propositions comme tout geste.
+l'utilisateur. ``undo`` défait un lot de propositions en une fois.
 ``list`` compte, par brouillon, les propositions non relues (``proposals``) et,
 parmi elles, les douteuses (``doubtful`` : ``check`` ou ``uncertain``). À
 ``finish``, chaque coup du Match garde un seul bit, *vérifié*, vrai pour une
