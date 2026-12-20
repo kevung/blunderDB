@@ -207,7 +207,7 @@ func (p *proposer) bounds() (from, until int, ok bool) {
 	}
 	before := len(rolls)
 	for i := p.at; i < len(p.doc.Actions) && p.until < 0; i++ {
-		if a := p.doc.Actions[i]; a.HasRoll() && a.Assist == nil {
+		if a := p.doc.Actions[i]; a.HasRoll() && !a.WhollyProposed() {
 			p.until = i
 			rolls = append(rolls, i)
 		}
@@ -365,7 +365,7 @@ func (p *proposer) add(b *AssistBatch, actions ...transcript.Action) {
 // did there without a roll, a double, stays where its Repère puts it.
 func afterProposed(actions []transcript.Action, at int) int {
 	for i := len(actions); i > at; i-- {
-		if actions[i-1].Assist != nil {
+		if actions[i-1].WhollyProposed() {
 			return i
 		}
 	}

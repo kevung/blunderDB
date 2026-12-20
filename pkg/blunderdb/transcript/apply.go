@@ -102,12 +102,13 @@ const (
 	GestureSeekCursor GestureKind = "seek_cursor"
 
 	// GestureAssistPropose replaces the Propositions at or after At by Actions,
-	// each one a Proposition, and keeps every fact of the user there, merged
-	// with them by Repère (ADR-0126 rule 6). A proposed play that gives only
+	// each one a Proposition, and keeps every fact of the user there, a roll he
+	// typed included, merged with them by Repère (ADR-0126 rule 6). A proposed play that gives only
 	// BoardAfter gets the steps of the legal play reaching it, or stays an
 	// illegal play, marked.
 	GestureAssistPropose GestureKind = "assist_propose"
-	// GestureAssistWithdraw removes the Propositions of [At, To): one, or all.
+	// GestureAssistWithdraw removes the Propositions of [At, To): one, or all. A
+	// play proposed on a roll the user typed leaves that roll, its play unrecorded.
 	GestureAssistWithdraw GestureKind = "assist_withdraw"
 	// GestureAssistAccept makes every Proposition before To a fact of the user,
 	// accepted in bulk. Validating one with Enter, or correcting it in place,
@@ -590,6 +591,7 @@ func selectCandidate(doc, out Document, g Gesture) (Document, error) {
 	out.Entry.Assist = nil
 	if picked && out.Entry.Mode != EntryReplace {
 		as := *g.Assist
+		as.PlayOnly = true
 		out.Entry.Assist = &as
 	}
 	// Review is NOT cleared here but at validation (fonctionnel.md §2): the

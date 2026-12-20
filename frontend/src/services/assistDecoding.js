@@ -6,6 +6,7 @@
 
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
+import { isWhollyProposed } from './transcriptionAssist.js';
 import { logger } from '../utils/logger.js';
 
 /**
@@ -45,9 +46,9 @@ export function anchorSlot(request, actions) {
     let slot =
         actions.findLastIndex((a) => {
             const at = repereOf(a);
-            return at !== null && (at < ms || (at === ms && !a.assist));
+            return at !== null && (at < ms || (at === ms && !isWhollyProposed(a)));
         }) + 1;
-    while (slot < actions.length && !actions[slot].assist && repereOf(actions[slot]) === null) slot++;
+    while (slot < actions.length && !isWhollyProposed(actions[slot]) && repereOf(actions[slot]) === null) slot++;
     return slot;
 }
 
@@ -91,7 +92,7 @@ function leaveProposed(id, actions, at) {
     let from = -Infinity;
     let proposed = false;
     actions.forEach((a, i) => {
-        if (i >= at && a.assist) {
+        if (i >= at && isWhollyProposed(a)) {
             proposed = true;
             return;
         }
@@ -105,7 +106,7 @@ function leaveProposed(id, actions, at) {
 }
 
 /** @param {any} action */
-const isUserRoll = (action) => !action.assist && ROLLS.has(action.kind);
+const isUserRoll = (action) => !isWhollyProposed(action) && ROLLS.has(action.kind);
 
 /**
  * Où reprendre après le jet de l'utilisateur au rang `until` : au rang qui suit. Deux de ses jets

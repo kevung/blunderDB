@@ -87,7 +87,9 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
 6. **Trois gestes, sur le contrat de tout le monde.** `assist_propose` remplace les
    Propositions situées après une ancre par une nouvelle suite et garde à leur place, par ordre
    de Repère, les actions de l'utilisateur qui s'y trouvent. `assist_withdraw` retire les
-   Propositions d'un intervalle (une, ou en bloc). `assist_accept` fait des Propositions des
+   Propositions d'un intervalle (une, ou en bloc). Un coup proposé sur un jet saisi par
+   l'utilisateur ne perd que le coup (`play_only`) : jet et Repère sont des faits de l'utilisateur,
+   que ni le retrait ni un nouveau lot n'enlèvent. `assist_accept` fait des Propositions des
    faits de l'utilisateur jusqu'à un indice. Corriger une Proposition en place, ou la valider
    par Entrée, l'accepte. Une Proposition peut ne donner que la position d'arrivée : le moteur
    retrouve les pas du coup légal qui y mène. Ce sont des gestes ordinaires (`Apply`, révision,

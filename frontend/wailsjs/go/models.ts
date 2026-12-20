@@ -12838,6 +12838,7 @@ export namespace transcript {
 	    state: string;
 	    reason?: string;
 	    seen?: string;
+	    play_only?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Assist(source);
@@ -12848,6 +12849,7 @@ export namespace transcript {
 	        this.state = source["state"];
 	        this.reason = source["reason"];
 	        this.seen = source["seen"];
+	        this.play_only = source["play_only"];
 	    }
 	}
 	export class Action {

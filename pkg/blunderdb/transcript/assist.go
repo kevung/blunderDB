@@ -40,6 +40,9 @@ type Assist struct {
 	// Seen is the play the pictures alone show, in notation, where the prior
 	// preferred the Action's.
 	Seen string `json:"seen,omitempty"`
+	// PlayOnly says the user typed the roll: the play alone is proposed, and the
+	// roll and its Repère outlive it. The engine sets it, never the caller.
+	PlayOnly bool `json:"play_only,omitempty"`
 }
 
 // Check refuses a state that does not exist, and a sure one on a play the prior
@@ -102,6 +105,10 @@ func (a Action) Verified() bool {
 	return p == ProvenanceUser || p == ProvenanceAcceptedOne
 }
 
+// WhollyProposed says whether nothing of a comes from the user: a Proposition whose
+// roll he did not type either.
+func (a Action) WhollyProposed() bool { return a.Assist != nil && !a.Assist.PlayOnly }
+
 // accept makes a Proposition a fact of the user, as how says.
 func (a *Action) accept(how Acceptance) {
 	if a.Assist != nil {
@@ -136,7 +143,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 			return doc, err
 		}
 		proposed[i] = a.clone()
-		proposed[i].Accepted = ""
+		proposed[i].Accepted, proposed[i].Assist.PlayOnly = "", false
 	}
 	// A correction typed over a Proposition about to be replaced is the user's:
 	// it is written first, so it is kept with the other facts of the user.
@@ -158,7 +165,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	out.Cursor = remap(clampSlot(out.Cursor, len(tail)+g.At))
 	if e := out.Entry; e != nil {
 		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < g.At+len(tail)
-		if replacing && tail[e.At-g.At].Assist != nil {
+		if replacing && tail[e.At-g.At].WhollyProposed() {
 			// An unready correction of a replaced Proposition has nothing left
 			// to correct.
 			out.Entry = nil
@@ -189,7 +196,7 @@ func mergeProposed(actions []Action, at int, proposed []Action) (merged []Action
 	after := at // the slot right after the last fact of the user placed so far
 	i, j := 0, 0
 	for i < len(tail) || j < len(proposed) {
-		for i < len(tail) && tail[i].Assist != nil {
+		for i < len(tail) && tail[i].WhollyProposed() {
 			slotOf[i] = after
 			i++
 		}
@@ -304,7 +311,7 @@ func settleAssist(doc *Document, at int) {
 }
 
 // assistWithdraw is GestureAssistWithdraw: the Propositions in [g.At, g.To) are
-// removed; nothing of the user's moves.
+// removed; nothing of the user's moves. Where he typed the roll, only the play goes.
 func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
 	n := len(out.Actions)
 	if g.At < 0 || g.To > n || g.At >= g.To {
@@ -312,12 +319,17 @@ func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
 	}
 	slotOf := make([]int, n+1)
 	kept := make([]Action, 0, n)
-	removed := false
+	removed, unplayed := false, n
 	for i, a := range out.Actions {
 		slotOf[i] = len(kept)
 		if i >= g.At && i < g.To && a.Assist != nil {
 			removed = true
-			continue
+			if a.WhollyProposed() {
+				continue
+			}
+			unplayed = min(unplayed, i)
+			a = Action{Side: a.Side, Kind: KindUnrecorded, Dice: a.Dice, Score: a.Score,
+				RollTickMS: a.RollTickMS, TickMS: a.TickMS}
 		}
 		kept = append(kept, a)
 	}
@@ -335,8 +347,27 @@ func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
 	}
 	out.Cursor = slotOf[clampSlot(out.Cursor, n)]
 	out.Actions = kept
+	if unplayed < n {
+		keepGames(&out, Replay(doc, 0).Games, unplayed, slotOf)
+	}
 	settleAssist(&out, slotOf[g.At])
 	return out, nil
+}
+
+// keepGames declares the score of each game after the Action unplayed that its play, now
+// gone, no longer lets open: on a board nobody knows a bear-off ends nothing, and the
+// next game would be taken for the same one. games are those before the withdrawal, and
+// slotOf says where each of their Actions went.
+func keepGames(doc *Document, games []GameInfo, unplayed int, slotOf []int) {
+	for _, g := range games {
+		if g.First <= unplayed || slotOf[g.First] == slotOf[g.First+1] {
+			continue
+		}
+		if at := slotOf[g.First]; doc.Actions[at].Score == nil && !Replay(*doc, 0).Actions[at].OpensGame {
+			score := g.InitialScore
+			doc.Actions[at].Score = &score
+		}
+	}
 }
 
 // assistAccept is GestureAssistAccept: every Proposition before g.To becomes a

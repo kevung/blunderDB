@@ -1834,10 +1834,10 @@
         sendGesture(acceptUpToGesture(Math.min(at, (annotated?.document?.actions?.length ?? 1) - 1)));
     }
     function withdrawAll() {
-        sendGesture(withdrawAllGesture(annotated));
+        sendGesture(withdrawAllGesture(annotated)).then(settleCursor);
     }
     function withdrawHere() {
-        if (cursorProposal) sendGesture(withdrawOneGesture(cursorProposal.index));
+        if (cursorProposal) sendGesture(withdrawOneGesture(cursorProposal.index)).then(settleCursor);
     }
     function acceptHere() {
         if (cursorProposal) runCommand(COMMAND.VALIDATE);
