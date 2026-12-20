@@ -539,6 +539,33 @@ révision et la même pile d'annulation que les autres :
 * ``assist_accept`` (``To``) accepte en bloc les propositions situées avant le
   rang ``To`` : l'action garde ``accepted: "bulk"``.
 
+``assist``, servi sous le même drapeau, décode la vidéo d'un brouillon (``id``)
+à partir du rang ``at`` et rend les propositions à poser : il n'écrit rien. Le
+corps porte ``trace``, les nombres tirés des images de la vidéo (dés vus,
+plateau au repos avant chaque jet), et jamais une image. La réponse est en
+NDJSON, un lot par ligne dès que plus rien dans la suite de la vidéo ne peut le
+changer ; le client pose chaque lot, le dernier compris, par ``assist_propose``
+avec ses ``at`` et ``actions``, le premier sous la ``revision`` rendue, chaque
+suivant sous celle du geste précédent.
+
+* Ce qui précède ``at`` est tenu pour acquis : après une correction, rappeler
+  ``assist`` au rang qui la suit et abandonner la requête en cours. Fermer la
+  requête arrête le calcul.
+* Le décodage s'arrête au premier jet saisi par l'utilisateur après ``at``. Le
+  dernier lot (``done``) donne alors son rang dans ``until``.
+* Chaque coup est proposé en ``check``. Quand la vidéo montre une nouvelle partie
+  sans la fin de la précédente, un double refusé, ou un abandon si le videau
+  l'interdit, est proposé en ``uncertain``, avec la raison ``gameEnd``. Aucune autre
+  action de videau n'est proposée.
+* Le moteur favorise légèrement les bons coups. ``seen`` donne, pour chaque coup
+  ainsi changé, celui que les images seules auraient fait choisir ; ``noPrior`` à
+  vrai laisse le moteur de côté.
+* Un double sans réponse ou un coup inconnu avant ``at``, une trace illisible ou un
+  calibrage qui ne correspond pas au plateau vu donnent **400**.
+
+Ce calcul passe par les mêmes workers que les évaluations et ne décompte pas le
+quota d'analyse.
+
 Un assistant peut aussi choisir le coup du jet en cours de saisie :
 ``select_candidate`` portant ``Assist`` (``state``, ``reason``). La saisie garde
 cette provenance (``entry.assist`` dans l'état rendu) et tout geste qui finit le

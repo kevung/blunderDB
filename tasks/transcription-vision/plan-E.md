@@ -281,6 +281,18 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Tests : niveau 1 sur traces Python, a priori allumé (référence) puis éteint (information) :
   décodage complet identique, rejeu assisté (oracle porté en test) aux mêmes comptes ; parité ; bench de recalage.
 - Doc : `mode_headless.rst` + huit `.po` (`transcriptions.assist`).
+- Référence figée : décodeur S5a « d+a+e1 » (`desv=1 persist=1 apriori=1`, K 64, M 3), lecteur N1, gel T1
+  `16a6826`, mode assisté `acc/assiste_inc.py`. Rejeu : `tools/vision/decoder_reference.py` écrit la
+  référence de chaque match dans un dossier hors du dépôt, puis
+  `BLUNDERDB_ASSIST_MATCHES=<dossier> go test ./pkg/blunderdb/assist -run WholeMatches -timeout 60m`.
+- Deux écarts voulus avec Python. Le masque des cases hors de l'image est indexé par point en Go, par case
+  en Python (bogue de la référence) : seul R1 a de telles cases. Le softmax des dés arrondit le dernier bit
+  d'un float32 autrement, ce qui départage les chemins à égalité exacte. Le décodage complet est identique une
+  fois ces deux entrées prises à Python.
+- Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de
+  partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
+  là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
+- Réserve : le bureau renvoie la trace entière à chaque recalage (`StartTranscriptionAssist`). À mesurer en P7.
 
 ### P6 — Doute calibré (vision-proto + blunderDB, Opus, M)
 

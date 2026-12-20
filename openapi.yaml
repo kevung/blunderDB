@@ -8971,6 +8971,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/transcription_State"
                 nullable: true
+  /v1/transcriptions.assist:
+    post:
+      operationId: transcriptions.assist
+      tags: [transcriptions]
+      x-kind: stream
+      x-streaming: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/transcriptionAssistReq"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/x-ndjson:
+              schema:
+                description: One JSON object per line (NDJSON), each shaped as below.
+                $ref: "#/components/schemas/transcription_AssistBatch"
   /v1/transcriptions.candidates:
     post:
       operationId: transcriptions.candidates
@@ -12149,6 +12168,12 @@ components:
           type: string
         gesture:
           $ref: "#/components/schemas/transcript_Gesture"
+    transcriptionAssistReq:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
     transcriptionCreateReq:
       type: object
       properties:
@@ -12218,6 +12243,9 @@ components:
           type: integer
           format: int32
           nullable: true
+    transcription_AssistBatch:
+      type: object
+      description: "Opaque: see the Go type transcription.AssistBatch (defined outside internal/server, not expanded here)."
     transcription_Candidates:
       type: object
       description: "Opaque: see the Go type transcription.Candidates (defined outside internal/server, not expanded here). side and dice of the roll being entered (dice high first) and candidates, every legal play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best first; unranked true lists them in the generator's order. An empty list is a dance."
