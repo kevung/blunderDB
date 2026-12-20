@@ -26,7 +26,8 @@ import {
     transcriptionCubeRequestStore,
     transcriptionBoardSwapStore,
     transcriptionArrowsStore,
-    transcriptionModeStore
+    transcriptionModeStore,
+    transcriptionDecodingStore
 } from './transcriptionStore.js';
 import { initialKeyState } from '../services/transcriptionKeys.js';
 import { lessonStore, lessonStepIndexStore, lessonDoneStore, lessonEditorTargetStore } from './lessonStore.js';
@@ -70,6 +71,7 @@ export const PHOTOGRAPHED = {
     transcriptionBoardSwapStore: [transcriptionBoardSwapStore, () => false],
     transcriptionArrowsStore: [transcriptionArrowsStore, () => null],
     transcriptionModeStore: [transcriptionModeStore, () => null],
+    transcriptionDecodingStore: [transcriptionDecodingStore, () => null],
     // The Lesson being read.
     lessonStore: [lessonStore, () => null],
     lessonStepIndexStore: [lessonStepIndexStore, () => 0],
@@ -261,6 +263,7 @@ export const OUTSIDE = [
     'transcriptionNoticeStore',
     // The assistant switch is the desktop's preference, kept on this machine across a library switch.
     'transcriptionAssistStore',
+    'transcriptionPriorStore',
     'duelNowStore',
     // The tab shown in the reference panel: static tables, the same in every library.
     'referenceSectionStore',
