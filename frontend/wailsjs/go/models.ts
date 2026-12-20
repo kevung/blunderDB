@@ -12996,6 +12996,7 @@ export namespace transcript {
 	    side: number;
 	    dice: number[];
 	    selected: boolean;
+	    roll_tick_ms?: number;
 	    review: boolean;
 	    kind: string;
 	    game_start: boolean;
@@ -13013,6 +13014,7 @@ export namespace transcript {
 	        this.side = source["side"];
 	        this.dice = source["dice"];
 	        this.selected = source["selected"];
+	        this.roll_tick_ms = source["roll_tick_ms"];
 	        this.review = source["review"];
 	        this.kind = source["kind"];
 	        this.game_start = source["game_start"];

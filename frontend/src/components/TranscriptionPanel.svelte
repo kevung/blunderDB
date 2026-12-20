@@ -344,6 +344,8 @@
         try {
             setTranscription(await OpenTranscription(row.id));
             resetTranscriptionKeys();
+            const { annotated: ann } = get(transcriptionStore) ?? {};
+            await resumeRoll(ann?.entry, ann?.actions?.[ann.cursor ?? 0]);
             error = '';
         } catch (err) {
             logger.error('Failed to open a transcription draft:', err);
@@ -1042,6 +1044,12 @@
         return false;
     }
 
+    /** Whether the engine holds a new roll, both dice typed, without a play. */
+    function rollUnplayed() {
+        const entry = get(transcriptionStore)?.annotated?.entry;
+        return !!entry && !entry.replacing && !entry.selected && entry.dice?.[0] > 0 && entry.dice?.[1] > 0;
+    }
+
     /** The draft a decoding goes on. */
     function decodedDraft() {
         const now = get(transcriptionStore);
@@ -1093,6 +1101,10 @@
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
+                    // The panel selects a play, or records a dance, on its own once the second die is
+                    // typed: the step between the two was never on screen, and no key answers it.
+                    const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
+                    if (walked && rollUnplayed() && get(transcriptionHistoryStore)[walked] && !(await applyGesture(id, gesture, stillOurs))) return;
                 }
                 error = '';
             })
@@ -1183,8 +1195,10 @@
     /**
      * Answers the awaited roll: no legal play is a dance, else the first is
      * preselected. A stale answer is dropped, never applied to a newer roll.
+     *
+     * @param {string | null} [held] the play the engine already holds for this roll, which is kept
      */
-    async function settleCandidates() {
+    async function settleCandidates(held = null) {
         if (!get(transcriptionKeyStore).awaitingCandidates) return;
         const pos = rollPosition();
         if (!pos) return;
@@ -1205,6 +1219,11 @@
         danced = answer.list.length === 0;
 
         const next = applyCandidates(get(transcriptionKeyStore), answer.list.length);
+        if (held !== null && answer.list.length > 0) {
+            transcriptionKeyStore.set({ ...next.state, selected: answer.list.findIndex((row) => row.move.move === held) });
+            readMove(pos);
+            return;
+        }
         transcriptionKeyStore.set(next.state);
         const sent = run(next.commands);
         readMove(pos);
@@ -1240,6 +1259,8 @@
         danced = false;
         hoveredMove = null;
 
+        if (await resumeRoll(ann.entry, info)) return;
+
         // Une insertion ne charge pas le voisin qu'elle repousse ; `entry.replacing` tranche.
         const inserting = ann.entry != null && ann.entry.replacing === false;
         // `unrecorded` : jet connu, coup à renseigner — candidats listés, aucun présélectionné.
@@ -1267,7 +1288,9 @@
         // Recorded play found by notation. One no legal play matches — illegal, or made so by a
         // correction upstream — selects no line: the board draws what was written, never a
         // candidate standing in for it.
-        const played = ranked.findIndex((row) => row.move.move === info.notation);
+        // A line picked but not validated yet is the engine's entry, which an undo may give back.
+        const entry = ann.entry?.selected ? ann.entry.notation : '';
+        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation));
         transcriptionKeyStore.set({
             ...initialKeyState(),
             phase: PHASE.ROLL,
@@ -1275,6 +1298,27 @@
             candidateCount: ranked.length,
             selected: played
         });
+    }
+
+    /**
+     * Puts the keyboard where the engine's entry is, when it holds a roll under way rather than the
+     * Action written: after an undo, or on a draft reopened. False when there is none.
+     *
+     * @param {any} entry
+     * @param {any} info the Action under the Cursor
+     */
+    async function resumeRoll(entry, info) {
+        const [d1, d2] = entry?.dice ?? [0, 0];
+        const written = entry?.replacing ? (info?.before?.dice ?? [0, 0]) : [0, 0];
+        if (!(d1 > 0) || (d1 === written[0] && d2 === written[1]) || (d1 === written[1] && d2 === written[0])) return false;
+        rollTick = entry.roll_tick_ms ?? null;
+        if (!(d2 > 0)) {
+            transcriptionKeyStore.set({ ...initialKeyState(), phase: PHASE.DIE1, dice: [d1, 0] });
+            return true;
+        }
+        transcriptionKeyStore.set({ ...initialKeyState(), phase: PHASE.ROLL, dice: [d1, d2], awaitingCandidates: true });
+        await settleCandidates(entry.selected ? (entry.notation ?? '') : null);
+        return true;
     }
 
     /**
