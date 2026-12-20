@@ -56,7 +56,7 @@ Dans la table du panneau de transcription, entre `[ / ] (vidéo attachée)` et `
 Dans la même table, après la ligne `g / MAJ-G` :
 
 ```rst
-   "u / MAJ-U (propositions de l'assistant)", "Aller à la proposition douteuse suivante / précédente, en bouclant (:ref:`détail <transcription_assistant>`)."
+   "u / MAJ-U (propositions de l'assistant)", "Aller à la proposition douteuse suivante / précédente, en bouclant ; après un clic sur le nombre « a priori », aux seuls coups changés par l'a priori du moteur (:ref:`détail <transcription_assistant>`)."
 ```
 
 ## `doc/source/manuel_matchs.rst` : l'assistant de transcription
@@ -103,4 +103,30 @@ toujours. Le dernier coup d'une partie se valide par *Entrée*.
 L'assistant ne propose rien quand le plateau connu ne correspond pas à l'image (calibration à
 refaire, caméra déplacée), quand le pion cliqué n'en est pas un, ou quand la vidéo ne
 fournit pas d'image.
+```
+
+À la suite, pour l'a priori du moteur :
+
+```rst
+**L'a priori du moteur.** En décodant la vidéo, l'assistant favorise légèrement les bons
+coups. Le réglage *A priori du moteur* (Paramètres, onglet *gammonNet*) l'éteint : les
+images et les règles décident alors seules. Il est allumé par défaut et retenu sur ce
+poste. Le changer pendant une transcription assistée arrête le décodage en cours et le
+reprend du même endroit avec le nouveau réglage ; les saisies de l'utilisateur restent.
+
+Un coup que les images seules n'auraient pas donné est toujours *à vérifier* ; son
+info-bulle donne la raison « a priori » et les deux coups, le choisi et le vu. La ligne
+des propositions en affiche le nombre : le cliquer mène au suivant et restreint *U*,
+*MAJ-U*, ◀ et ▶ à ces coups. Cliquer le nombre de douteuses les rend à toutes.
+```
+
+## `doc/source/mode_headless.rst`
+
+Dans la description de ``assist`` d'une proposition, ``reason`` est une clé (``prior``,
+``gameEnd``) ou un texte libre, et ``seen`` s'y ajoute :
+
+```rst
+* Un coup changé par l'a priori porte ``assist.reason`` ``prior`` et, dans
+  ``assist.seen``, la notation du coup que les images seules auraient fait choisir. Il ne
+  peut pas être ``sure`` : une proposition ou un choix qui le dit donne **400**.
 ```

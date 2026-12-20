@@ -350,6 +350,10 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Tests : Go, rejeu assisté identique à la référence Python dans les deux réglages ; un coup
   basculé n'est jamais « sûr » ; vitest du filtre et du compte ; e2e : réglage éteint puis
   rallumé, liste parcourue.
+- Rendu à P7 : poser `transcriptionDecodingStore` (`{id, trace, at}`) suffit à décoder le brouillon ouvert,
+  assistant allumé (`services/assistDecoding.js` : lots posés, reprise après `until`, arrêt à la fermeture). Le
+  réglage redécode depuis l'ancre de la dernière demande. Chaque correction ou insertion avant des
+  Propositions doit poser une nouvelle demande, au rang qui la suit : la précédente s'arrête alors.
 - Doc : réglage et liste décrits dans `doc-a-republier.md` (manuel et raccourcis, à publier avec
   la vision).
 

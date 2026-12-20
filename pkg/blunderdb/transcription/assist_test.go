@@ -312,6 +312,13 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 				t.Errorf("a play the prior left alone: %+v", a.Assist)
 			}
 		}
+		// The setting turned off, the same slot decoded again leaves none of it.
+		st, _ = assisted(t, svc, st, AssistRequest{Trace: trace, NoPrior: true})
+		for i, a := range st.Annotated.Document.Actions {
+			if i == 0 && !samePlay(a.Steps, blunder.Steps) || a.Assist.Reason != "" || a.Assist.Seen != "" {
+				t.Errorf("decoded again without the prior, action %d: %v, %+v", i, a.Steps, a.Assist)
+			}
+		}
 	}
 }
 
