@@ -270,12 +270,14 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   15 s d'avance, mais en rend deux fausses (N291 coup 70, R1 coup 164). Cause : l'adversaire qui rentre après une frappe peut
   laisser le plateau d'un autre coup du même jet ; la première image le met à vérifier, la deuxième oublie ce doute. Garder ce doute
   d'abord, et le mesurer sur un match neuf.
-- Réserves de la relecture sur le coup proposé, traitées sans toucher à un seuil :
-  - une réponse adverse vue une fois ne protège le coup que d'une seule image peu nette ; la deuxième est jugée comme avant toute réponse ;
+- Réserves de la relecture sur le coup proposé, traitées sans toucher à un seuil. Mêmes sept matchs, en échantillon : 1 261 sûres justes et
+  2 fausses au jet suivant, 1 137 et 3 avec 15 s d'avance.
   - les deux images qui terminent la lecture doivent montrer une même réponse ; une autre réponse prend la place de la première ;
   - « plateau non retrouvé » est transmis à Go (`Reading.notFound`), qui seul met le coup à vérifier ;
   - calibration interrompue : « La vidéo a bougé » ; le premier clic est ignoré tant que la vidéo cherche son image.
-- Reste possible : un « sûr » faux si, après la tête sur le coup d'essai, une seule image illisible a été lue quand la passe s'arrête.
+- Reste, à trancher avant P7 : un « sûr » faux est possible quand une tête imite une réponse sur un coup d'essai et que le vrai coup
+  n'est jamais vu nettement avant la réponse adverse. Ne protéger le coup que d'une seule image peu nette le corrige, mais coûte une sûre
+  juste sur 1 261 au jet suivant et 58 sur 1 138 à 15 s d'avance (5 %), pour une fausse de moins : règle écrite, mesurée, retirée.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 

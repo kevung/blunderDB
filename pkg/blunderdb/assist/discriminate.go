@@ -62,9 +62,9 @@ type Verdict struct {
 // the order of the video from the roll on. Nothing but the pictures and the
 // rules decides. The last play seen at rest wins: a player may try one, take it
 // back and play another. A head over a point can pass for the next play of the
-// game, so that play ends the reading only when a second picture shows the same
-// one, and a first picture of it shields the play kept from one unclear picture,
-// no more.
+// game, so that play ends the reading only when a second picture shows the same one.
+// After the first, pictures less clear than it are left out, however many: a play
+// taken back on such pictures alone still reads sure.
 func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, error) {
 	none := Verdict{Index: -1, State: Check, Reason: ReasonNoPlay}
 	plays := domain.LegalMoves(&pos)
@@ -81,9 +81,6 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 	// is forgotten. While there are some, only a picture as clear counts, for them or
 	// against them.
 	var answers []domain.Board
-	// doubted: a picture since then showed neither the answer nor the turn. A hand
-	// passes; a second such picture means the board is something else.
-	doubted := false
 	var replies []domain.Board
 	for _, r := range readings {
 		if r.NotFound {
@@ -91,10 +88,6 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 			if out.State == Sure {
 				out.State, out.Reason = Check, ReasonNotFound
 			}
-			if doubted {
-				answers = nil
-			}
-			doubted = true
 			continue
 		}
 		if err := r.check(); err != nil {
@@ -114,14 +107,11 @@ func Discriminate(pos domain.Position, readings []Reading, v View) (Verdict, err
 					out.Answered = true
 					break
 				}
-				answers, doubted = shown, false
+				answers = shown
 				continue
 			}
 			if len(answers) > 0 {
-				turn := max(score, before)
-				against := turn >= r.ceiling()-answerGap && turn-reply >= sureMargin
-				if !against && !doubted {
-					doubted = true
+				if turn := max(score, before); turn < r.ceiling()-answerGap || turn-reply < sureMargin {
 					continue
 				}
 				answers = nil
