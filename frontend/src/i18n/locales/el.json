@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Διαδραστική άνεση κατά την επεξεργασία της θέσης. Δεν γράφεται ποτέ στη βάση δεδομένων.",
         "gammonnetAnalysisPly": "Βάθος ανάλυσης",
         "gammonnetTranscriptionPly": "Βάθος στη μεταγραφή",
+        "enginePrior": "A priori της μηχανής",
+        "enginePriorTitle": "Βοηθός μεταγραφής",
         "gammonnetAnalysisPlyNote": "Αυτό που γράφει η ομαδική ανάλυση μετά την εισαγωγή στην Ανάλυση μιας θέσης.",
         "gammonnetPly": "{n}-ply",
         "gammonnetPruneK": "Κλάδεμα (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "{n} πρόταση/προτάσεις",
             "doubtful": "{n} αμφίβολες",
             "doubtfulTooltip": "Μετάβαση στην επόμενη αμφίβολη",
+            "prior": "{n} a priori",
+            "priorTooltip": "Μετάβαση στην επόμενη κίνηση που άλλαξε το a priori της μηχανής",
+            "reason": {
+                "prior": "a priori",
+                "priorPlays": "a priori: επιλέχθηκε {chosen}, φάνηκε {seen}",
+                "gameEnd": "υποτιθέμενο τέλος παρτίδας"
+            },
+            "decodingFailed": "Η αποκωδικοποίηση διακόπηκε.",
             "prev": "Προηγούμενη αμφίβολη (Shift+U)",
             "next": "Επόμενη αμφίβολη (U)",
             "acceptOne": "Αποδοχή",

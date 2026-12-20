@@ -44,7 +44,10 @@ type TranscriptionSummary struct {
 // and the annotated document. The panel derives nothing itself (ADR-0045
 // rule 9).
 type TranscriptionState struct {
-	ID        int64                `json:"id"`
+	ID int64 `json:"id"`
+	// Revision advances with every write of the document: the batches of a decoding
+	// are for one revision, and worth nothing on another.
+	Revision  int64                `json:"revision"`
 	Annotated transcript.Annotated `json:"annotated"`
 	// CanUndo and CanRedo are the two sides of the session's stack, which is
 	// in memory and nowhere else (ADR-0045 rule 1): they are false again the
@@ -276,7 +279,7 @@ func (d *Database) transcriptState(fn func(*transcription.Service) (*transcripti
 	if err != nil {
 		return nil, err
 	}
-	return &TranscriptionState{ID: st.ID, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo}, nil
+	return &TranscriptionState{ID: st.ID, Revision: st.Revision, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo}, nil
 }
 
 // conflictState is the fresh draft a conflict carries, flagged Conflict, or
@@ -287,7 +290,7 @@ func conflictState(err error) *TranscriptionState {
 		return nil
 	}
 	st := stale.State
-	return &TranscriptionState{ID: st.ID, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo, Conflict: true}
+	return &TranscriptionState{ID: st.ID, Revision: st.Revision, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo, Conflict: true}
 }
 
 // forgetTranscriptSessions drops every open draft when the handle is replaced

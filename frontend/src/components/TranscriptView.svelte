@@ -156,7 +156,7 @@
     import { closeOnEscape } from '../services/escapeService.js';
     import { flawText } from '../utils/transcriptFlaws.js';
     import { diceMoveText } from '../services/transcriptionPlay.js';
-    import { ASSIST_MARK } from '../services/transcriptionAssist.js';
+    import { ASSIST_MARK, reasonText } from '../services/transcriptionAssist.js';
 
     let {
         /** A `transcript.Annotated`, verbatim. */
@@ -494,10 +494,11 @@
     /**
      * @param {{kind: string}[]} flaws
      * @param {string} times
-     * @param {{state: string, reason?: string} | null} [assist]
+     * @param {{state: string, reason?: string, seen?: string} | null} [assist]
+     * @param {string} [notation]
      */
-    function cellTitle(flaws, times, assist = null) {
-        const proposal = assist ? [$t('transcription.assist.state.' + assist.state), assist.reason].filter(Boolean).join(' · ') : '';
+    function cellTitle(flaws, times, assist = null, notation = '') {
+        const proposal = assist ? [$t('transcription.assist.state.' + assist.state), reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
         return [flaws.length ? flawTitle(flaws) : '', times, proposal].filter(Boolean).join('\n') || undefined;
     }
 
@@ -662,7 +663,7 @@
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
-                title={cellTitle(flaws, times, assist)}
+                title={cellTitle(flaws, times, assist, c.info?.notation)}
                 onclick={() => onSelect(c.index)}
                 ondblclick={() => startEdit(c)}
                 oncontextmenu={(event) => {
@@ -692,7 +693,7 @@
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
-                title={cellTitle(flaws, times, assist)}
+                title={cellTitle(flaws, times, assist, c.info?.notation)}
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
                         class="assist-mark"

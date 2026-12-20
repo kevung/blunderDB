@@ -127,6 +127,11 @@ func checkImport(doc transcript.Document) error {
 		if a.Score != nil && (a.Score[0] < 0 || a.Score[1] < 0) {
 			return invalidImport(i, "the declared score %v is negative", *a.Score)
 		}
+		if a.Assist != nil {
+			if err := a.Assist.Check(); err != nil {
+				return invalidImport(i, "%v", err)
+			}
+		}
 		switch a.Kind {
 		case transcript.KindChecker, transcript.KindDance, transcript.KindUnrecorded:
 			if a.Dice[0] < 1 || a.Dice[0] > 6 || a.Dice[1] < 1 || a.Dice[1] > 6 {

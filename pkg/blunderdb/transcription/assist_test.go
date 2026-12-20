@@ -1,9 +1,14 @@
 package transcription
 
 import (
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
+	"flag"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -188,6 +193,80 @@ func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
 	}
 }
 
+var updateFixtures = flag.Bool("update-fixtures", false, "rewrite the fixtures the frontend tests read")
+
+// resumption is what a client and the Service say to each other over a decoding the
+// user's rolls stop: assistDecoding.test.js replays it against the panel's client.
+type resumption struct {
+	Before resumedDraft `json:"before"`
+	Runs   []resumedRun `json:"runs"`
+}
+
+type resumedDraft struct {
+	Revision int64               `json:"revision"`
+	Actions  []transcript.Action `json:"actions"`
+}
+
+type resumedRun struct {
+	At      int            `json:"at"`
+	Batches []AssistBatch  `json:"batches"`
+	After   []resumedDraft `json:"after"`
+}
+
+// The user confirmed 2, 4 and 5 of the plays proposed, not 3, and asks for the video to
+// be decoded over again. The first batch removes every Proposition: 2 and 4 are then
+// neighbours, and what lies between them is still to be asked for.
+func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
+	doc, trace := filmed(t, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	confirmed := []int{2, 4, 5}
+	for _, at := range confirmed {
+		st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureCursorTo, At: at}, {Kind: transcript.GestureValidate}})
+	}
+	for i, a := range st.Annotated.Document.Actions {
+		if slices.Contains(confirmed, i) != (a.Assist == nil) {
+			t.Fatalf("action %d: %+v", i, a.Assist)
+		}
+	}
+	said := resumption{Before: resumedDraft{st.Revision, st.Annotated.Document.Actions}}
+	// 5 follows 4 with nothing proposed between them: the one slot not asked for.
+	for _, at := range []int{0, 3, 6} {
+		run := resumedRun{At: at}
+		for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{At: at, Trace: trace, NoPrior: true}, nil) {
+			if err != nil {
+				t.Fatal(err)
+			}
+			if st, err = svc.Apply(context.Background(), "", st.ID, Expect{Revision: st.Revision}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}); err != nil {
+				t.Fatal(err)
+			}
+			run.Batches = append(run.Batches, b)
+			run.After = append(run.After, resumedDraft{st.Revision, st.Annotated.Document.Actions})
+		}
+		said.Runs = append(said.Runs, run)
+	}
+	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+
+	raw, err := json.Marshal(said)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw = append(raw, '\n')
+	path := filepath.Join("..", "..", "..", "frontend", "src", "__tests__", "fixtures", "assist-resume.json")
+	if *updateFixtures {
+		if err := os.WriteFile(path, raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	kept, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(bytes.ReplaceAll(kept, []byte("\r\n"), []byte("\n")), raw) {
+		t.Errorf("%s is stale: run this test with -update-fixtures", path)
+	}
+}
+
 // The video shows the board set up again, never the double nor the pass: the game
 // is closed by Propositions that say nobody saw it.
 func TestAssist_ClosesAGameTheVideoLeaves(t *testing.T) {
@@ -284,13 +363,40 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 			t.Fatal("no play")
 		}
 		if noPrior {
-			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 {
-				t.Errorf("without the prior: %v, seen %v", actions[0].Steps, seen)
+			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 || *actions[0].Assist != (transcript.Assist{State: transcript.AssistCheck}) {
+				t.Errorf("without the prior: %v, seen %v, %+v", actions[0].Steps, seen, actions[0].Assist)
 			}
 			continue
 		}
 		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
 			t.Errorf("with the prior: %v, seen %+v", actions[0].Steps, seen)
+		}
+		// The draft keeps why it is to check and what was seen, for who opens it later.
+		want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: blunder.Notation}
+		st, err := svc.Apply(context.Background(), "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, Actions: actions})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if st, err = New(svc.store, Options{}).Open(context.Background(), "", st.ID); err != nil {
+			t.Fatal(err)
+		}
+		if got := st.Annotated.Document.Actions[0].Assist; got == nil || *got != want {
+			t.Errorf("the draft holds %+v, want %+v", got, want)
+		}
+		if got := st.Annotated.Actions[0].Notation; got != book.Notation {
+			t.Errorf("the play chosen reads %q, want %q", got, book.Notation)
+		}
+		for _, a := range actions[1:] {
+			if a.Assist.Reason == transcript.AssistReasonPrior || a.Assist.Seen != "" {
+				t.Errorf("a play the prior left alone: %+v", a.Assist)
+			}
+		}
+		// The setting turned off, the same slot decoded again leaves none of it.
+		st, _ = assisted(t, svc, st, AssistRequest{Trace: trace, NoPrior: true})
+		for i, a := range st.Annotated.Document.Actions {
+			if i == 0 && !samePlay(a.Steps, blunder.Steps) || a.Assist.Reason != "" || a.Assist.Seen != "" {
+				t.Errorf("decoded again without the prior, action %d: %v, %+v", i, a.Steps, a.Assist)
+			}
 		}
 	}
 }

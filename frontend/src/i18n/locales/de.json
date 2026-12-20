@@ -129,6 +129,8 @@
         "gammonnetDisplayPlyNote": "Interaktiver Komfort beim Bearbeiten des Bretts. Wird nie in die Datenbank geschrieben.",
         "gammonnetAnalysisPly": "Analysetiefe",
         "gammonnetTranscriptionPly": "Tiefe bei der Transkription",
+        "enginePrior": "A-priori der Engine",
+        "enginePriorTitle": "Transkriptionsassistent",
         "gammonnetAnalysisPlyNote": "Was der Analyselauf nach dem Import in die Analyse einer Position schreibt.",
         "gammonnetPly": "{n}-Ply",
         "gammonnetPruneK": "Beschneidung (k)",
@@ -1544,6 +1546,14 @@
             "proposals": "{n} Vorschlag/Vorschläge",
             "doubtful": "{n} zweifelhaft",
             "doubtfulTooltip": "Zum nächsten zweifelhaften Vorschlag",
+            "prior": "{n} A-priori",
+            "priorTooltip": "Zum nächsten Zug, den das A-priori der Engine geändert hat",
+            "reason": {
+                "prior": "A-priori",
+                "priorPlays": "A-priori: gewählt {chosen}, gesehen {seen}",
+                "gameEnd": "vermutetes Partieende"
+            },
+            "decodingFailed": "Dekodierung abgebrochen.",
             "prev": "Vorheriger zweifelhafter (Umschalt+U)",
             "next": "Nächster zweifelhafter (U)",
             "acceptOne": "Übernehmen",

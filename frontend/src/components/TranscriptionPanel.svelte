@@ -90,9 +90,12 @@
         noticeTranscription,
         clearTranscriptionNotice,
         transcriptionAssistStore,
-        setAssistOn
+        setAssistOn,
+        transcriptionPriorStore,
+        transcriptionDecodingStore
     } from '../stores/transcriptionStore.js';
-    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture } from '../services/transcriptionAssist.js';
+    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture, REASON_PRIOR } from '../services/transcriptionAssist.js';
+    import { decodeDraft } from '../services/assistDecoding.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -220,8 +223,11 @@
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
-    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0 });
+    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0, prior: 0 });
     let assistShown = $derived(assistCount.proposals > 0);
+    // The draft whose walk between the doubtful keeps to the plays the engine's prior changed.
+    let priorWalk = $state(/** @type {number | null} */ (null));
+    let walkedReason = $derived(assistCount.prior > 0 && priorWalk !== null && priorWalk === draftId ? REASON_PRIOR : null);
     let cursorProposal = $derived(assistShown ? proposalAt(annotated, annotated?.cursor ?? -1) : null);
 
     // L'indicateur de la barre (ADR-0092) : le mode, ce qu'Entrée valide, ce que font les
@@ -368,46 +374,43 @@
         return draft && draft.id === id && transcriptionLibrary() === library ? draft : null;
     }
 
+    /** The exit under way: what the assistant proposes meanwhile waits for it. */
+    let exit = Promise.resolve();
+
+    /** @param {(current: any) => Promise<unknown>} work */
+    function exiting(work) {
+        if (busy || !draft) return exit;
+        busy = true;
+        const run = async () => {
+            try {
+                const current = await settledDraft();
+                if (current) await work(current);
+            } finally {
+                busy = false;
+            }
+        };
+        const done = run();
+        exit = done.catch(() => {});
+        return done;
+    }
+
     // Terminer libère le brouillon : le panneau revient à la liste.
-    async function handleFinish() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current && (await finishDraft(current))) {
-                error = '';
-                clearTranscription();
-                await refresh();
-            }
-        } finally {
-            busy = false;
-        }
-    }
+    const handleFinish = () =>
+        exiting(async (current) => {
+            if (!(await finishDraft(current))) return;
+            error = '';
+            clearTranscription();
+            await refresh();
+        });
 
-    async function handleExport() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current) await exportDraftMat(current);
-        } finally {
-            busy = false;
-        }
-    }
+    const handleExport = () => exiting(exportDraftMat);
 
-    async function handleAbandon() {
-        if (busy || !draft) return;
-        busy = true;
-        try {
-            const current = await settledDraft();
-            if (current && (await abandonDraft(current))) {
-                clearTranscription();
-                await refresh();
-            }
-        } finally {
-            busy = false;
-        }
-    }
+    const handleAbandon = () =>
+        exiting(async (current) => {
+            if (!(await abandonDraft(current))) return;
+            clearTranscription();
+            await refresh();
+        });
 
     // Ce que Terminer fera : créer un Match, ou remplacer celui dont le
     // brouillon a été ouvert.
@@ -863,6 +866,21 @@
         });
     });
 
+    // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
+    // on or off does it over from there, the decoding under way stopped.
+    $effect(() => {
+        if (!VISION_AVAILABLE) return;
+        const request = $transcriptionDecodingStore;
+        const noPrior = !$transcriptionPriorStore;
+        if (!$transcriptionAssistStore || !request || request.id !== draftId || request.decoded === noPrior) return;
+        return decodeDraft(request, {
+            noPrior,
+            draft: () => pending.then(decodedDraft),
+            record: recordBatch,
+            onerror: () => noticeTranscription('transcription.assist.decodingFailed')
+        });
+    });
+
     /** The line drawn as selected, aside too while a resignation is typed. @param {number} selected */
     function showLine(selected) {
         const now = get(transcriptionKeyStore);
@@ -1005,6 +1023,53 @@
 
     let conflictEpoch = 0;
 
+    /**
+     * One round trip, the panel redrawn with its answer; false when the gesture was not recorded.
+     *
+     * @param {number} id @param {any} gesture @param {() => boolean} stillOurs
+     */
+    async function applyGesture(id, gesture, stillOurs) {
+        const next = await ApplyTranscriptionGesture(id, gesture);
+        if (!stillOurs()) return false;
+        setTranscription(next);
+        if (!next?.conflict) return true;
+        // Another writer changed the draft: the gesture was not recorded and the
+        // draft is redrawn as it now stands.
+        conflictEpoch++;
+        error = $t('transcription.conflict');
+        return false;
+    }
+
+    /** The draft a decoding goes on. */
+    function decodedDraft() {
+        const now = get(transcriptionStore);
+        return { revision: now?.revision ?? 0, actions: now?.annotated?.document?.actions ?? [] };
+    }
+
+    /**
+     * A batch of the decoding, by the queue of the keystrokes: recorded only on the revision it was
+     * decoded for, null otherwise. An exit under way may end on « Annuler »: the batch waits for it.
+     *
+     * @param {any} gesture @param {number} revision
+     */
+    async function recordBatch(gesture, revision) {
+        const id = draft?.id;
+        const library = transcriptionLibrary();
+        const stillOurs = () => draft?.id === id && transcriptionLibrary() === library;
+        let left;
+        do await (left = exit);
+        while (left !== exit);
+        const run = pending.then(async () => {
+            if (id == null || !stillOurs() || decodedDraft().revision !== revision) return null;
+            return (await applyGesture(id, gesture, stillOurs)) ? decodedDraft() : null;
+        });
+        pending = run.then(
+            () => {},
+            () => {}
+        );
+        return run;
+    }
+
     /** @param {any[]} gestures sent in order, one round trip each */
     function queue(gestures) {
         if (!gestures.length) return pending;
@@ -1025,16 +1090,7 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
-                    const next = await ApplyTranscriptionGesture(id, gesture);
-                    if (!stillOurs()) return;
-                    setTranscription(next);
-                    if (next?.conflict) {
-                        // Another writer changed the draft: the gesture was not recorded and the
-                        // draft is redrawn as it now stands.
-                        conflictEpoch++;
-                        error = $t('transcription.conflict');
-                        return;
-                    }
+                    if (!(await applyGesture(id, gesture, stillOurs))) return;
                 }
                 error = '';
             })
@@ -1740,14 +1796,15 @@
     }
 
     /**
-     * The doubtful Proposition after (1) or before (-1) the Cursor, walked to like any cell.
+     * The doubtful Proposition after (1) or before (-1) the Cursor, walked to like any cell, of those
+     * the walk keeps to.
      *
      * @param {1 | -1} direction
      */
     function goDoubtful(direction) {
         const ann = get(transcriptionStore)?.annotated;
         if (!ann) return;
-        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction);
+        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction, walkedReason);
         if (target === null) {
             noticeTranscription('transcription.assist.noDoubtful');
             return;
@@ -1759,6 +1816,12 @@
         const commands = cursorCommands(ann, target);
         if (commands.length) applyResult({ state: initialKeyState(), commands });
         panelEl?.focus({ preventScroll: true });
+    }
+
+    /** A count clicked: the walk keeps to what it counts. @param {boolean} prior */
+    function walkDoubtful(prior) {
+        priorWalk = prior ? draftId : null;
+        goDoubtful(1);
     }
 
     // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
@@ -2561,9 +2624,22 @@
                     {#if assistShown}
                         <div class="assist-strip" role="group" aria-label={$t('transcription.assist.strip')} data-testid="assist-strip">
                             <span data-testid="assist-proposals">{$t('transcription.assist.proposals', { n: assistCount.proposals })}</span>
-                            <button type="button" class="new-btn" onclick={() => goDoubtful(1)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
+                            <button type="button" class="new-btn" onclick={() => walkDoubtful(false)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
                                 {$t('transcription.assist.doubtful', { n: assistCount.doubtful })}
                             </button>
+                            {#if assistCount.prior > 0}
+                                <button
+                                    type="button"
+                                    class="new-btn"
+                                    class:active={walkedReason === REASON_PRIOR}
+                                    aria-pressed={walkedReason === REASON_PRIOR}
+                                    onclick={() => walkDoubtful(true)}
+                                    title={$t('transcription.assist.priorTooltip')}
+                                    data-testid="assist-prior"
+                                >
+                                    {$t('transcription.assist.prior', { n: assistCount.prior })}
+                                </button>
+                            {/if}
                             <button
                                 type="button"
                                 class="new-btn"

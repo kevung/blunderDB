@@ -14,9 +14,9 @@ import { initialKeyState } from '../services/transcriptionKeys.js';
 
 /**
  * The draft currently open, or null: `id` is the transcription row, `annotated` the last
- * `transcript.Annotated` returned, verbatim.
+ * `transcript.Annotated` returned, verbatim, and `revision` the document's.
  *
- * @type {import('svelte/store').Writable<{id: number, annotated: any} | null>}
+ * @type {import('svelte/store').Writable<{id: number, revision?: number, annotated: any} | null>}
  */
 export const transcriptionStore = writable(null);
 
@@ -49,7 +49,7 @@ export const transcriptionCursorStore = derived(transcriptionStore, ($t) => {
 
 /** @param {any} state a `TranscriptionState` returned by a Go binding */
 export function setTranscription(state) {
-    transcriptionStore.set(state ? { id: state.id, annotated: state.annotated } : null);
+    transcriptionStore.set(state ? { id: state.id, revision: state.revision, annotated: state.annotated } : null);
     // Both sides of the stack come back with every gesture: they are read off
     // the live transcript.Editor on the Go side, which is the only place the
     // stack exists (ADR-0045 rule 1 — a crash loses it, and that is the promise).
@@ -151,6 +151,7 @@ export function clearTranscription() {
     transcriptionCubeRequestStore.set(null);
     // Le sens du plateau appartient au brouillon : « le joueur 1 » change d'un brouillon à l'autre.
     transcriptionBoardSwapStore.set(false);
+    transcriptionDecodingStore.set(null);
 }
 
 /**
@@ -204,11 +205,24 @@ export const transcriptionModeStore = writable(null);
 
 const ASSIST_KEY = 'blunderdb.transcription.assistant';
 
-function readAssistOn() {
+const PRIOR_KEY = 'blunderdb.transcription.enginePrior';
+
+/** @param {string} key @param {boolean} byDefault */
+function readSwitch(key, byDefault) {
     try {
-        return localStorage.getItem(ASSIST_KEY) === 'on';
+        const kept = localStorage.getItem(key);
+        return kept === null ? byDefault : kept === 'on';
     } catch (_e) {
-        return false;
+        return byDefault;
+    }
+}
+
+/** @param {string} key @param {boolean} on */
+function keepSwitch(key, on) {
+    try {
+        localStorage.setItem(key, on ? 'on' : 'off');
+    } catch (_e) {
+        /* storage unavailable: the switch holds for this session */
     }
 }
 
@@ -216,14 +230,30 @@ function readAssistOn() {
  * L'interrupteur « Assistant » du panneau : éteint par défaut, retenu sur ce poste. Il n'est offert
  * que si `VISION_AVAILABLE` ; éteint, l'assistant ne propose rien (ADR-0126 règle 8).
  */
-export const transcriptionAssistStore = writable(readAssistOn());
+export const transcriptionAssistStore = writable(readSwitch(ASSIST_KEY, false));
 
 /** @param {boolean} on */
 export function setAssistOn(on) {
     transcriptionAssistStore.set(on);
-    try {
-        localStorage.setItem(ASSIST_KEY, on ? 'on' : 'off');
-    } catch (_e) {
-        /* storage unavailable: the switch holds for this session */
-    }
+    keepSwitch(ASSIST_KEY, on);
 }
+
+/**
+ * Le réglage « A priori du moteur » : allumé par défaut, retenu sur ce poste. Éteint, l'assistant
+ * décode sur les images et les règles seules (ADR-0126 règle 4).
+ */
+export const transcriptionPriorStore = writable(readSwitch(PRIOR_KEY, true));
+
+/** @param {boolean} on */
+export function setPriorOn(on) {
+    transcriptionPriorStore.set(on);
+    keepSwitch(PRIOR_KEY, on);
+}
+
+/**
+ * Ce que l'assistant a à décoder pour le brouillon ouvert, `null` sans rien. Ici pour survivre au
+ * démontage du panneau, qui décode dès qu'il y a une demande et que l'assistant est allumé.
+ *
+ * @type {import('svelte/store').Writable<import('../services/assistDecoding.js').DecodingRequest | null>}
+ */
+export const transcriptionDecodingStore = writable(null);

@@ -28,8 +28,8 @@ var (
 )
 
 // AssistReasonGameEnd is the Reason of the Propositions that close a game whose end
-// the video does not show. It is a key, as the reasons of assist.Verdict are: the
-// client words it before it proposes the Action.
+// the video does not show. It is a key, as transcript.AssistReasonPrior and the
+// reasons of assist.Verdict are: the panel words it.
 const AssistReasonGameEnd = "gameEnd"
 
 // AssistRequest asks what the video shows from a slot of a draft on.
@@ -52,7 +52,7 @@ type AssistBatch struct {
 	// At is the slot of the batch once the batches before it are recorded.
 	At      int                 `json:"at"`
 	Actions []transcript.Action `json:"actions"`
-	// Seen lists the plays the prior changed.
+	// Seen lists the plays the prior changed; each one's Action says it too.
 	Seen []AssistSeen `json:"seen,omitempty"`
 	// MS is the instant of the video the decoding has reached, of DurationMS.
 	MS         int64 `json:"ms"`
@@ -335,6 +335,7 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		a.TickMS = &at
 	}
 	if s := play.Seen; s != nil {
+		a.Assist.Reason, a.Assist.Seen = transcript.AssistReasonPrior, s.Notation
 		b.Seen = append(b.Seen, AssistSeen{Index: len(b.Actions), Steps: s.Steps, Notation: s.Notation})
 	}
 	p.add(b, a)

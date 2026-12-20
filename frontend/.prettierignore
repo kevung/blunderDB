@@ -7,3 +7,5 @@ package-lock.json
 tests/e2e/fixtures/
 # Written by vision-proto export/exporte.py fixtures (fidelity bench references).
 src/__tests__/fixtures/vision/f0/
+# Written by the Go test of the decoding (TestAssist_Resumes… -update-fixtures).
+src/__tests__/fixtures/assist-resume.json

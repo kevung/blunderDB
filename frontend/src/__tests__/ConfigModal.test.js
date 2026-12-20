@@ -9,8 +9,15 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { confirmModalStore, resolveConfirm } from '../services/confirmService.js';
 import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.js';
 import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
+import { transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
 import { pasteOrientationStore } from '../services/pasteOrientationSetting.js';
 
+const visionSwitch = vi.hoisted(() => ({ on: true }));
+vi.mock('../vision/available.js', () => ({
+    get VISION_AVAILABLE() {
+        return visionSwitch.on;
+    }
+}));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: () => () => {},
     EventsOff: () => {},
@@ -126,6 +133,30 @@ describe('a', () => {
         cleanup();
         resolveConfirm(false);
         databasePathStore.set('');
+    });
+
+    describe('ConfigModal — the engine’s prior of the transcription assistant', () => {
+        afterEach(() => {
+            visionSwitch.on = true;
+            setPriorOn(true);
+        });
+
+        test('is on at first, and turned off and on from the gammonNet tab', async () => {
+            const { doc } = await mount({}, 'config.gammonnetTitle');
+            const box = input(doc, 'config-engine-prior');
+            expect(box.checked).toBe(true);
+            await fireEvent.click(box);
+            expect(get(transcriptionPriorStore)).toBe(false);
+            await fireEvent.click(box);
+            expect(get(transcriptionPriorStore)).toBe(true);
+        });
+
+        test('is not there while the vision is cut', async () => {
+            visionSwitch.on = false;
+            const { doc } = await mount({}, 'config.gammonnetTitle');
+            expect(doc.getElementById('config-gn-prune-k')).not.toBeNull();
+            expect(doc.getElementById('config-engine-prior')).toBeNull();
+        });
     });
 
     describe('ConfigModal — Interface tab', () => {
