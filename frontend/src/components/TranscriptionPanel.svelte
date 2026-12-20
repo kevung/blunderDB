@@ -1875,12 +1875,13 @@
     });
 
     // Focus on tab entry so the first keystroke lands (ADR-0048 décision 10),
-    // unless a Transcript cell is being typed in (ADR-0052). Not while the .mat dialog is
-    // open: a draft reloaded under it would pull the focus out of the dialog, which
-    // listens for Escape only from inside, and leave it impossible to close.
+    // unless a Transcript cell is being typed in (ADR-0052). Not while a dialog is open: a
+    // draft updated under it (the video moving the Cursor, a decoding) would pull the focus
+    // out of the dialog, which hears Escape only from inside. matOpen is read for its
+    // closing: the panel then takes the focus back.
     $effect(() => {
         void draft;
-        if ($activeTabStore !== 'transcription' || matOpen) return;
+        if ($activeTabStore !== 'transcription' || matOpen || document.querySelector('[aria-modal="true"]')) return;
         const active = document.activeElement;
         if (active && panelEl?.contains(active) && active.matches('input, textarea, select')) return;
         panelEl?.focus({ preventScroll: true });
