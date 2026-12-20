@@ -20,7 +20,7 @@ import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsj
 import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import { gestures, openDraft, press, settle, timedDraft } from './helpers/transcriptionPanel.js';
-import { transcriptionKeyStore, transcriptionWheelStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionHistoryActionStore, transcriptionKeyStore, transcriptionWheelStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -40,7 +40,7 @@ function state() {
     if (engine.cursor === ACTIONS.length && engine.dice[0]) {
         annotated.entry = /** @type {any} */ ({ at: 3, replacing: false, side: 1, dice: engine.dice, selected: false, kind: 'checker' });
     }
-    return { id: 1, annotated: { ...annotated, shown: engine.shown } };
+    return { id: 1, can_undo: true, annotated: { ...annotated, shown: engine.shown } };
 }
 
 const CHOOSE = { Kind: 'cursor_to', At: 1, Hole: false };
@@ -133,6 +133,18 @@ describe('a play the video only shows', () => {
         await settle(20);
         expect(sent()).toEqual([CHOOSE]);
         expect(get(transcriptionKeyStore)).toMatchObject({ phase: PHASE.ROLL, dice: [5, 2] });
+    });
+
+    test('undone there and typed again, the roll still takes no instant the video went back to', async () => {
+        await shownPlay();
+        press('Digit5');
+        await settle(20);
+        engine.dice = [0, 0];
+        transcriptionHistoryActionStore.set('undo');
+        await settle(20);
+        press('Digit6');
+        await settle(20);
+        expect(sent()).toEqual([{ Kind: 'enter_die', Die: 5 }, { Kind: 'undo' }, { Kind: 'enter_die', Die: 6 }]);
     });
 
     test('a click on a line chooses it, the next one picks; a double-click writes', async () => {

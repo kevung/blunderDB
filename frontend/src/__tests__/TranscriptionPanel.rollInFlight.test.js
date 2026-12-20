@@ -211,7 +211,7 @@ describe('undoing a roll', () => {
         expect(dice()).toEqual({ keys: [0, 0], engine: [0, 0] });
         await history('redo');
         expect(engine.actions).toMatchObject([{ dice: [1, 4], notation: RANKED[1].move }]);
-        expect(/** @type {any} */ (ApplyTranscriptionGesture).mock.calls.filter(([, g]) => /do$/.test(g.Kind))).toHaveLength(3);
+        expect(/** @type {any} */ (ApplyTranscriptionGesture).mock.calls.filter((/** @type {any[]} */ [, g]) => /do$/.test(g.Kind))).toHaveLength(3);
     });
 
     test('a dance is one turn like any other', async () => {
