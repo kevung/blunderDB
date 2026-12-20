@@ -196,7 +196,7 @@ func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
 var updateFixtures = flag.Bool("update-fixtures", false, "rewrite the fixtures the frontend tests read")
 
 // resumption is what a client and the Service say to each other over a decoding the
-// user's rolls stop: assistDecoding.resume.test.js replays it against the panel's client.
+// user's rolls stop: assistDecoding.test.js replays it against the panel's client.
 type resumption struct {
 	Before resumedDraft `json:"before"`
 	Runs   []resumedRun `json:"runs"`

@@ -393,6 +393,12 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   retrait, une annulation ou un rétablissement, et une saisie en fin de document. Si la demande en place n'a
   pas `decoded`, garder la plus ancienne des deux ancres : le premier lot a déjà retiré ce qui la suit.
   Ce qui restait à décoder n'est retenu qu'en mémoire : après un redémarrage, partir du début du trou.
+- Exigences pour P7, avant toute activation :
+  - retirer une Proposition ou annuler un lot arrête le décodage jusqu'à une nouvelle demande ; aujourd'hui il repart
+    et les repropose, contre l'exigence 3 de l'ADR-0126 (toute modification de l'assistant s'annule) ;
+  - confirmer un coup déjà posé, avant le rang du prochain lot, ne relance rien : ni les rangs ni les plateaux n'ont
+    changé, et un décodage complet dure de l'ordre d'une minute ;
+  - `left` (`assistDecoding.js`) est rangé par numéro de brouillon : le ranger aussi par base.
 - Doc : réglage et liste décrits dans `doc-a-republier.md` (manuel et raccourcis, à publier avec
   la vision).
 
