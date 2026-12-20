@@ -1579,6 +1579,7 @@
                 "why": {
                     "close": "Zwei ähnliche Lesungen",
                     "unsettled": "Das Brett hat sich danach geändert",
+                    "notFound": "Brett danach nicht gefunden",
                     "noPlay": "Kein legaler Zug erkannt"
                 }
             },

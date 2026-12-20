@@ -117,6 +117,28 @@ describe('reading the play of a roll', () => {
         expect(b.told.at(-1)).toMatchObject({ verdict: SURE, readToMs: 20000 });
     });
 
+    it('a sure play is to check as soon as a later board is not found, until one shows it again', async () => {
+        let boards = 0;
+        const b = bench({ found: () => ++boards !== 3 });
+        b.assistant.start(roll());
+        await finished(b.told);
+        const read = b.told.filter((r) => r.verdict).map((r) => [r.readToMs, r.verdict.state, r.verdict.reason]);
+        expect(read).toEqual([
+            [14000, 'sure', undefined],
+            [17000, 'check', 'notFound'],
+            [20000, 'sure', undefined],
+            [20000, 'sure', undefined]
+        ]);
+    });
+
+    it('a play taken back on pictures whose board is not found never ends sure', async () => {
+        let boards = 0;
+        const b = bench({ found: () => ++boards <= 2 });
+        b.assistant.start(roll());
+        await finished(b.told);
+        expect(b.told.at(-1)).toMatchObject({ reading: false, verdict: { index: 4, state: 'check', reason: 'notFound' } });
+    });
+
     it.each([
         ['before the roll', () => false, 0],
         ['after it', (/** @type {number} */ n) => n === 1, 1]

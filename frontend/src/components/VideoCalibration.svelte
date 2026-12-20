@@ -36,10 +36,14 @@
 
     const LOUPE = 120;
     const LOUPE_SPAN = 32;
+    /** Below the shortest frame: a paused video may report its instant a hair differently. */
+    const SAME_FRAME_MS = 10;
 
     let set = $state(untrack(() => loadCalibrations(calibrationKey)));
     /** @type {[number, number][] | null} null when not capturing */
     let capture = $state(null);
+    /** The instant of the frame the first corner was clicked on: every other click must be on it too. */
+    let captureMs = 0;
     /** @type {[number, number][] | null} the corners of the overlay being traced, null when not tracing */
     let tracing = $state(null);
     const capturing = $derived(capture !== null || tracing !== null);
@@ -109,7 +113,7 @@
 
     export function startCapture() {
         measure();
-        // Every corner and the checker are clicked on one frame, the one whose instant is kept.
+        // Every corner and the checker are clicked on one frame, whose instant is kept.
         video?.pause();
         capture = [];
         failed = false;
@@ -179,6 +183,13 @@
         failed = false;
         overlayTooSmall = false;
         const at = /** @type {[number, number]} */ ([p.fx, p.fy]);
+        const now = Math.round((video?.currentTime ?? 0) * 1000);
+        if (capture.length === 0) captureMs = now;
+        else if (Math.abs(now - captureMs) >= SAME_FRAME_MS) {
+            failed = true;
+            capture = [];
+            return;
+        }
         if (capture.length < TABLE_CORNERS.length) {
             const corners = [...capture, at];
             failed = corners.length === TABLE_CORNERS.length && !calibrateTables(corners);
@@ -193,7 +204,7 @@
             return;
         }
         const name = freeName(set.items, $t('video.calibDefaultName'));
-        const player1 = { at, ms: Math.round((video?.currentTime ?? 0) * 1000) };
+        const player1 = { at, ms: captureMs };
         capture = null;
         pointer = null;
         commit({ items: [...set.items, { name, ...board, player1 }], active: name });

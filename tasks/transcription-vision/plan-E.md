@@ -261,10 +261,21 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
   et peut partir à plus de 50 px (2 images sur 2 438, huit matchs). `inliers` ne le signale pas de façon sûre.
 - Garde à trancher avant P7, sur un match neuf : refuser une image dont l'homographie s'écarte de plus de 12 px de la similitude
   aux coins. Ce seuil a été choisi sur ces mêmes matchs.
-- Défauts connus du coup proposé, à corriger avant P7 : un « sûr » reste affiché quand les images suivantes sont refusées ; un coup
-  d'essai repris, suivi d'une tête sur une case, passe pour la réponse adverse (N299, coup 68) ; quand l'adversaire ne peut pas
-  jouer, rien n'arrête la lecture au jet suivant (R1, coup 191). La calibration note l'instant de la vidéo au dernier clic, pas au
-  premier : si la vidéo avance entre-temps, coins et image ne vont plus ensemble.
+- Défauts du coup proposé, corrigés sans toucher à un seuil : la réponse adverse se confirme sur une seconde image, et entre les deux seule
+  une image aussi nette dans l'autre sens la contredit (N299, coup 68) ; quand l'adversaire ne peut jouer aucun de ses jets, le coup
+  suivant du même joueur tient lieu de réponse (R1, coup 191) ; un « sûr » passe à vérifier dès qu'une image n'a pas de plateau retrouvé ; la calibration note
+  l'instant du premier clic et recommence si la vidéo a bougé. Mêmes sept matchs, en échantillon : 1 261 sûres justes et 2 fausses au
+  jet suivant, 1 138 et 3 avec 15 s d'avance, aucune fausse nouvelle.
+- Reste, quand l'adversaire peut danser sans y être forcé : compter aussi le coup suivant du joueur gagne 87 sûres justes à
+  15 s d'avance, mais en rend deux fausses (N291 coup 70, R1 coup 164). Cause : l'adversaire qui rentre après une frappe peut
+  laisser le plateau d'un autre coup du même jet ; la première image le met à vérifier, la deuxième oublie ce doute. Garder ce doute
+  d'abord, et le mesurer sur un match neuf.
+- Réserves de la relecture sur le coup proposé, à traiter avant P7 :
+  - un « sûr » faux reste possible : coup d'essai, une tête qui imite une réponse, le vrai coup jamais vu avant cette réponse ;
+  - la réponse adverse est vue deux fois, mais pas forcément la même : exiger deux plateaux compatibles ;
+  - « plateau non retrouvé » n'est pas transmis à Go : une image illisible qui suit peut réafficher « sûr » ;
+  - calibration interrompue : dire que la vidéo a bougé, pas seulement « Calibration échouée » ; attendre la fin d'une recherche
+    d'image avant le premier clic.
 
 ### P2 — Proposition du coup sur les jets saisis (blunderDB, Opus, L) — première tranche utile
 

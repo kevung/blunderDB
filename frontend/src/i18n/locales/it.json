@@ -1579,6 +1579,7 @@
                 "why": {
                     "close": "Due letture vicine",
                     "unsettled": "Il tavoliere è cambiato dopo",
+                    "notFound": "Tavoliere non trovato dopo",
                     "noPlay": "Nessuna mossa legale riconosciuta"
                 }
             },

@@ -1579,6 +1579,7 @@
                 "why": {
                     "close": "Dos lecturas cercanas",
                     "unsettled": "El tablero cambió después",
+                    "notFound": "Tablero no encontrado después",
                     "noPlay": "Ninguna jugada legal reconocida"
                 }
             },

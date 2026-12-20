@@ -159,6 +159,38 @@ describe('VideoCalibration', () => {
         expect(video.pause).toHaveBeenCalledTimes(1);
     });
 
+    test.each([1, 7, 8])('the video moves after %i clicks: the corners already placed are dropped', async (placed) => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        for (const p of CORNERS.slice(0, placed)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        video.currentTime += 0.04;
+        try {
+            await click(r.getByTestId('calibration-capture'), onCapture([...CORNERS, CHECKER][placed]));
+            expect(r.getByTestId('calibration-failed')).toBeTruthy();
+            expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
+            expect(loadCalibrations(1).items).toHaveLength(0);
+            // Started over on the frame now shown, whose instant is the one kept.
+            for (const p of [...CORNERS, CHECKER]) await click(r.getByTestId('calibration-capture'), onCapture(p));
+            expect(loadCalibrations(1).items[0].player1?.ms).toBe(61290);
+        } finally {
+            video.currentTime = 61.25;
+        }
+    });
+
+    test('the first corner is the one that counts: the video may be moved before it, and after it is undone', async () => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+        await fireEvent.click(r.getByTestId('calibration-undo'));
+        video.currentTime = 80;
+        try {
+            for (const p of [...CORNERS, CHECKER]) await click(r.getByTestId('calibration-capture'), onCapture(p));
+            expect(loadCalibrations(1).items[0].player1?.ms).toBe(80000);
+        } finally {
+            video.currentTime = 61.25;
+        }
+    });
+
     test('a corner the camera cut is clicked beyond the picture, kept as it was and read back', async () => {
         const cut = CORNERS.map((c, i) => (i === 0 ? [-0.031, c[1]] : i === 4 ? [c[0], -0.031] : c));
         const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });

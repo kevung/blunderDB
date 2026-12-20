@@ -1579,6 +1579,7 @@
                 "why": {
                     "close": "Two close readings",
                     "unsettled": "The board changed afterwards",
+                    "notFound": "Board not found afterwards",
                     "noPlay": "No legal play recognised"
                 }
             },
