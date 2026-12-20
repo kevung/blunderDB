@@ -17,7 +17,8 @@ crash.
 1. **A Transcription is a draft, distinct from the Match it produces**: one row of a
    dedicated table holding a JSON document with its own format version (a shape change is a
    document version, never a `DatabaseVersion` migration). The row is written after every
-   recorded Action, in its own transaction. The undo stack stays in memory.
+   recorded Action, in its own transaction. The undo stack stays in memory, and
+   counts in turns (ADR-0127).
 2. **"Finish" (« Terminer ») materialises the Match and releases the draft; "Abandon"
    (« Abandonner ») releases it without a Match.** These are the only two exits: there is no
    separate save that leaves the draft open, and no "close draft". Finishing writes through

@@ -41,8 +41,8 @@ func TestShownActionIsNeverOverwritten(t *testing.T) {
 			for e.CanUndo() {
 				e.Undo()
 			}
-			if e.Doc.Cursor != 1 || !e.Doc.Shown {
-				t.Errorf("undone: cursor %d, shown %v; want the action shown again", e.Doc.Cursor, e.Doc.Shown)
+			if e.Doc.Cursor != len(was) || e.Doc.Shown {
+				t.Errorf("undone: cursor %d, shown %v; want the end, where it was written", e.Doc.Cursor, e.Doc.Shown)
 			}
 		})
 	}
@@ -72,7 +72,7 @@ func TestShownActionIsNeverOverwritten(t *testing.T) {
 
 // TestRandomSessionsWithAFollowedVideo mixes the gestures of a session with a Cursor the
 // video moves: an Action only shown survives every roll, cube action and resignation,
-// the side named beforehand is the one that resigns, and undo gives back each step.
+// the side named beforehand is the one that resigns, and undo gives back what was written.
 func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 	for seed := int64(1); seed <= 60; seed++ {
 		rng := rand.New(rand.NewSource(seed))
@@ -113,9 +113,19 @@ func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 			if at := resignedAt(before, e.Doc); g.Kind == GestureResign && at >= 0 && e.Doc.Actions[at].Side != named {
 				t.Fatalf("seed %d: player %d was named\n%v", seed, named+1, trace)
 			}
+			if sameWritten(before, e.Doc) {
+				continue
+			}
 			after := e.Doc
 			e.Undo()
-			if !sameDoc(e.Doc, before) || e.Doc.Shown != before.Shown {
+			if cubeGestures[g.Kind] && !sameWritten(before, e.Doc) {
+				// The play it validated on its way is a step of its own.
+				e.Undo()
+				e.Redo()
+			}
+			if at := e.Replay(e.From()).Cursor; at != e.Doc.Cursor {
+				t.Fatalf("seed %d: undoing %s put the cursor at %d, the replay at %d\n%v", seed, g.Kind, e.Doc.Cursor, at, trace)
+			} else if !cubeGestures[g.Kind] && !sameWritten(e.Doc, before) {
 				t.Fatalf("seed %d: undoing %s\n%v", seed, g.Kind, trace)
 			}
 			e.Redo()
@@ -123,8 +133,23 @@ func TestRandomSessionsWithAFollowedVideo(t *testing.T) {
 				t.Fatalf("seed %d: redoing %s\n%v", seed, g.Kind, trace)
 			}
 		}
+		n := 0
+		final := e.Doc
+		for ; e.Undo(); n++ {
+		}
+		if len(e.Doc.Actions) != 0 {
+			t.Fatalf("seed %d: undone %d times, %d actions are left\n%v", seed, n, len(e.Doc.Actions), trace)
+		}
+		for e.Redo() {
+			n--
+		}
+		if n != 0 || !sameWritten(e.Doc, final) {
+			t.Fatalf("seed %d: redone, %d steps are missing\n%v", seed, n, trace)
+		}
 	}
 }
+
+var cubeGestures = map[GestureKind]bool{GestureDouble: true, GestureTake: true, GesturePass: true, GestureResign: true, GestureForfeit: true}
 
 // resignedAt is the Action a resignation applied to before wrote, -1 when the same one
 // was already there.

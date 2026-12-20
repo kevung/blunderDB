@@ -1471,7 +1471,7 @@
         "flipSide": "Seite wechseln",
         "flipOnward": "Seite ab hier bis Spielende wechseln",
         "undo": "Rückgängig",
-        "undoTooltip": "Die letzte Geste rückgängig machen (STRG-Z)",
+        "undoTooltip": "Letzten Zug oder letzten Würfel rückgängig machen (STRG-Z)",
         "redo": "Wiederherstellen",
         "redoTooltip": "Die rückgängig gemachte Geste wiederherstellen (STRG-UMSCHALT-Z)",
         "correcting": "Korrektur an Ort und Stelle: Das Bestätigen ersetzt die Aktion, und der Cursor kehrt dorthin zurück, wo er war.",

@@ -1471,7 +1471,7 @@
         "flipSide": "Cambiar de bando",
         "flipOnward": "Cambiar de bando hasta el final de la partida",
         "undo": "Deshacer",
-        "undoTooltip": "Deshacer el último gesto (CTRL-Z)",
+        "undoTooltip": "Deshacer el último turno, o el último dado (CTRL-Z)",
         "redo": "Rehacer",
         "redoTooltip": "Rehacer el gesto deshecho (CTRL-MAYÚS-Z)",
         "correcting": "Corrección en el sitio: la validación reemplaza la acción y el cursor vuelve donde estaba.",

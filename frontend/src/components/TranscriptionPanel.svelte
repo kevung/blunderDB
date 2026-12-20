@@ -581,7 +581,10 @@
             // The keys are ahead of the gestures: one die alone is the first when the second is awaited.
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
-            if (firstDie || CUBE_KINDS.has(command.kind)) rewound = shown && behind;
+            if (firstDie || CUBE_KINDS.has(command.kind)) {
+                rewound = (shown || undone) && behind;
+                undone = false;
+            }
             if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
@@ -871,6 +874,8 @@
     // The roll being typed was begun on a play the video went back to: its gestures take no
     // instant until the video is past the last Repère again.
     let rewound = false;
+    // The last thing done was to undo: the Cursor is at the end, the video where it was reviewed.
+    let undone = false;
     // The play the assistant last asked the engine to select, as its index in the engine's list,
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
@@ -1130,18 +1135,6 @@
         return false;
     }
 
-    /** Whether the engine holds a new roll, both dice typed, without a play. */
-    function rollUnplayed() {
-        const entry = get(transcriptionStore)?.annotated?.entry;
-        return !!entry && !entry.replacing && !entry.selected && entry.dice?.[0] > 0 && entry.dice?.[1] > 0;
-    }
-
-    /** Whether the engine holds a new entry whose roll was erased. */
-    function rollErased() {
-        const entry = get(transcriptionStore)?.annotated?.entry;
-        return !!entry && !entry.replacing && !(entry.dice?.[0] > 0);
-    }
-
     /** The draft a decoding goes on. */
     function decodedDraft() {
         const now = get(transcriptionStore);
@@ -1191,15 +1184,7 @@
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
-                    const erased = rollErased();
                     if (!(await applyGesture(id, gesture, stillOurs))) return;
-                    // The panel selects a play, or records a dance, on its own once the second die is
-                    // typed: the step between the two was never on screen, and no key answers it. A roll
-                    // erased before its plays came has no such step: it is the one given back.
-                    const walked = gesture.Kind === 'undo' ? 'canUndo' : gesture.Kind === 'redo' ? 'canRedo' : null;
-                    if (!walked || !rollUnplayed() || (walked === 'canUndo' && erased) || !get(transcriptionHistoryStore)[walked]) continue;
-                    if (!(await applyGesture(id, gesture, stillOurs))) return;
-                    if (walked === 'canRedo' && rollErased() && !(await applyGesture(id, { Kind: 'undo' }, stillOurs))) return;
                 }
                 error = '';
             })
@@ -2075,6 +2060,7 @@
         ranked = [];
         unranked = false;
         danced = false;
+        undone = kind === COMMAND.UNDO;
         order().settle(run([{ kind }]), settleCursor);
         panelEl?.focus({ preventScroll: true });
     }

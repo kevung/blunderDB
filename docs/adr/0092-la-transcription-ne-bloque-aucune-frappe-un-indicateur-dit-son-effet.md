@@ -55,7 +55,7 @@ pas l'ambiguïté. En Saisie, la ligne présélectionnée n'était plus dessiné
 ## Conséquences
 
 Une frappe sur une décision existante peut la modifier sans geste préalable : l'indicateur
-le dit et `Ctrl+Z` la défait. Il n'y a plus d'état « rouvert » à tenir dans le panneau.
+le dit et un `Ctrl+Z` la défait (ADR-0127). Il n'y a plus d'état « rouvert » à tenir dans le panneau.
 
 ## Garde
 

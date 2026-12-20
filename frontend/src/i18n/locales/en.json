@@ -1471,7 +1471,7 @@
         "flipSide": "Change side",
         "flipOnward": "Change side from here to the end of the game",
         "undo": "Undo",
-        "undoTooltip": "Undo the last gesture (CTRL-Z)",
+        "undoTooltip": "Undo the last turn, or the last die (CTRL-Z)",
         "redo": "Redo",
         "redoTooltip": "Redo the undone gesture (CTRL-SHIFT-Z)",
         "correcting": "Correcting in place: validating replaces the action and the cursor returns where it was.",

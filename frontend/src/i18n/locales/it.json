@@ -1471,7 +1471,7 @@
         "flipSide": "Cambia campo",
         "flipOnward": "Cambia campo da qui alla fine della partita",
         "undo": "Annulla",
-        "undoTooltip": "Annullare l'ultimo gesto (CTRL-Z)",
+        "undoTooltip": "Annulla l'ultimo turno, o l'ultimo dado (CTRL-Z)",
         "redo": "Ripristina",
         "redoTooltip": "Ripristinare il gesto annullato (CTRL-MAIUSC-Z)",
         "correcting": "Correzione sul posto: la convalida sostituisce l'azione e il cursore torna dov'era.",

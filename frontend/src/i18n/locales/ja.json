@@ -1471,7 +1471,7 @@
         "flipSide": "手番を入れ替え",
         "flipOnward": "ここからゲーム終了まで手番を入れ替え",
         "undo": "元に戻す",
-        "undoTooltip": "直前の操作を元に戻す (CTRL-Z)",
+        "undoTooltip": "直前のターン、または最後のダイスを元に戻す (CTRL-Z)",
         "redo": "やり直す",
         "redoTooltip": "元に戻した操作をやり直す (CTRL-SHIFT-Z)",
         "correcting": "その場で修正：確定するとアクションが置き換えられ、カーソルは元の位置に戻ります。",

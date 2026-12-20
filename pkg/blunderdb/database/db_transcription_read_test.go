@@ -95,7 +95,7 @@ func TestReadTranscribedPlay_WritesThePlayItRead(t *testing.T) {
 						if written := state.Annotated.Actions[at].After; written.Points != play.Result.Board.Points {
 							t.Fatalf("%s is read, %s is written", play.Notation, state.Annotated.Actions[at].Notation)
 						}
-						do(transcript.Gesture{Kind: transcript.GestureUndo})
+						do(transcript.Gesture{Kind: transcript.GestureUndo}, die(a), die(b))
 					}
 				})
 			}

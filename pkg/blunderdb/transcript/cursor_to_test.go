@@ -115,15 +115,23 @@ func TestCursorToCommitsTheCorrectionItLeaves(t *testing.T) {
 	}
 }
 
-// An undo after a jump returns the Cursor where it was in one stroke.
-func TestCursorToIsOneStepOfTheStack(t *testing.T) {
+// Undo passes over a jump and returns the Cursor where the undone Action was made.
+func TestCursorToIsNoStepOfTheStack(t *testing.T) {
 	doc, _ := realMatch(t)
 	start, _ := walkTo(t, doc, 3, false)
 	ed := NewEditor(start)
 	if err := ed.Apply(Gesture{Kind: GestureCursorTo, At: len(doc.Actions) - 3}); err != nil {
 		t.Fatal(err)
 	}
-	if !ed.Undo() || ed.Doc.Cursor != 3 {
+	if ed.CanUndo() {
+		t.Fatal("a move of the Cursor is a step to undo")
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 3}, {Kind: GestureDelete}, {Kind: GestureCursorTo, At: 9}} {
+		if err := ed.Apply(g); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !ed.Undo() || ed.Doc.Cursor != 3 || len(ed.Doc.Actions) != len(doc.Actions) {
 		t.Fatalf("after one undo the Cursor is at %d, want 3", ed.Doc.Cursor)
 	}
 }
