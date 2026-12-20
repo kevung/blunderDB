@@ -2,6 +2,7 @@ package transcript
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -62,6 +63,28 @@ func TestResignOnARollNobodyValidated(t *testing.T) {
 		}
 		if a := e.Doc.Actions[n-1]; a.Kind != KindResign || a.Side != opponent(side) {
 			t.Errorf("the resignation is %+v", a)
+		}
+	})
+
+	t.Run("the roll keeps its instant, the resignation has its own", func(t *testing.T) {
+		e := NewEditor(typedMatch(t, 7))
+		n := len(e.Doc.Actions)
+		play(t, e, Gesture{Kind: GestureEnterDie, Die: 6, TickMS: 4000, HasTick: true}, die(2), candidate(0),
+			Gesture{Kind: GestureResign, Level: 1, TickMS: 9000, HasTick: true})
+		roll, last := e.Doc.Actions[n], e.Doc.Actions[n+1]
+		if roll.RollTickMS == nil || *roll.RollTickMS != 4000 || roll.TickMS != nil || last.TickMS == nil || *last.TickMS != 9000 {
+			t.Errorf("roll %v %v, resignation %v", roll.RollTickMS, roll.TickMS, last.TickMS)
+		}
+	})
+
+	t.Run("a play not written down stays marked when the other side resigns", func(t *testing.T) {
+		e := NewEditor(typedMatch(t, 7))
+		n := len(e.Doc.Actions)
+		play(t, e, die(6), die(2), candidate(0), resign)
+		side := e.Doc.Actions[n].Side
+		e.Doc.Actions[n+1].Side = opponent(side)
+		if ann := Replay(e.Doc, 0); !slices.ContainsFunc(ann.Actions[n].Inconsistencies, func(f Inconsistency) bool { return f.Kind == UnrecordedMove }) {
+			t.Errorf("%+v", ann.Actions[n].Inconsistencies)
 		}
 	})
 

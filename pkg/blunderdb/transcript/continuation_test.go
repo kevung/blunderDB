@@ -179,6 +179,9 @@ func TestTakeCorrectedContinuesTheGame(t *testing.T) {
 	if e.Doc.Actions[end].Kind != KindPass {
 		t.Fatalf("action %d = %v, want the pass", end, e.Doc.Actions[end].Kind)
 	}
+	if en := e.Doc.Entry; en == nil || en.Mode != EntryReplace || en.Dice != firstPlay.Dice {
+		t.Errorf("entry = %+v; that play must be loaded, as a walk onto it would", en)
+	}
 	if e.Doc.Cursor != end+1 || !Replay(e.Doc, 0).Actions[e.Doc.Cursor].OpensGame {
 		t.Errorf("cursor = %d, want %d — the next game's first play", e.Doc.Cursor, end+1)
 	}

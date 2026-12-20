@@ -1,6 +1,7 @@
 package transcript
 
 import (
+	"errors"
 	"fmt"
 	"math/rand"
 	"reflect"
@@ -66,6 +67,24 @@ func TestShownActionIsNeverOverwritten(t *testing.T) {
 		e.ShowCursor(len(e.Doc.Actions))
 		if e.Doc.Shown {
 			t.Error("the end of the document is shown")
+		}
+	})
+	t.Run("sought where it is, by its user then by the video", func(t *testing.T) {
+		e, _ := show(t)
+		if e.ShowCursor(1); !e.Doc.Shown {
+			t.Error("the video chose the action it already showed")
+		}
+		if e.SeekCursor(1); e.Doc.Shown {
+			t.Error("a placement on the action shown did not choose it")
+		}
+		if e.ShowCursor(1); e.Doc.Shown {
+			t.Error("the video took back an action chosen")
+		}
+	})
+	t.Run("a dance has no roll there", func(t *testing.T) {
+		e, was := show(t)
+		if err := e.Apply(Gesture{Kind: GestureDance}); !errors.Is(err, ErrNoDice) || !reflect.DeepEqual(e.Doc.clone().Actions, was) || !e.Doc.Shown {
+			t.Errorf("%v, %d actions, shown %v", err, len(e.Doc.Actions), e.Doc.Shown)
 		}
 	})
 }
