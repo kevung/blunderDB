@@ -22,7 +22,7 @@ func crawfordFixture(t *testing.T, name string) (*Database, *sql.DB, [3]int64) {
 	if err := db.SetupDatabase(filepath.Join(t.TempDir(), name)); err != nil {
 		t.Fatalf("SetupDatabase: %v", err)
 	}
-	t.Cleanup(func() { db.db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 	raw := db.db
 
 	matchRes, err := raw.Exec(

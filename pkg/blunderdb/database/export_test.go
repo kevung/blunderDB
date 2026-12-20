@@ -197,7 +197,7 @@ func setupExportTestDB(t *testing.T) (*Database, string, func()) {
 	}
 
 	cleanup := func() {
-		db.db.Close()
+		_ = db.Close()
 	}
 
 	return db, dir, cleanup
