@@ -486,7 +486,8 @@ func flipSide(doc, out Document) (Document, error) {
 	// Correcting a Proposition is taking it as one's own.
 	a.Assist, a.Accepted = nil, ""
 	out.Touched, out.HasTouched = out.Cursor, true
-	out.Entry = nil
+	// Loaded as a walk would: a digit typed next corrects this roll.
+	loadEntry(&out)
 	return out, nil
 }
 

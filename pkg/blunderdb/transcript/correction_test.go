@@ -148,6 +148,10 @@ func TestCorrectionCursorLandsOnTheFirstInconsistency(t *testing.T) {
 	if err := e.Apply(Gesture{Kind: GestureFlipSide}); err != nil {
 		t.Fatal(err)
 	}
+	// The digit typed next corrects this roll, as after a walk onto it.
+	if en := e.Doc.Entry; en == nil || en.Mode != EntryReplace || en.At != e.Doc.Cursor || en.Dice != e.Doc.Actions[en.At].Dice {
+		t.Errorf("the entry is %+v", en)
+	}
 	ann := e.Replay(e.From())
 	if !ann.Inconsistent() {
 		t.Fatal("changing a camp made no inconsistency at all")
