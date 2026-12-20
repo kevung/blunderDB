@@ -102,6 +102,8 @@ func sameFacts(t *testing.T, got, want []transcript.Action) {
 	}
 }
 
+// With the engine's prior, as by default; the others do without: it says nothing of what
+// they check and costs nearly all of their time.
 func TestAssist_FromAnEmptyDraft(t *testing.T) {
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
@@ -135,7 +137,7 @@ func TestAssist_FromACorrection(t *testing.T) {
 			stale.Assist = &transcript.Assist{State: transcript.AssistSure}
 			st := draft(t, svc, doc.Header, doc.Actions[:4])
 			st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: 4, Actions: []transcript.Action{stale, stale}}})
-			st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
+			st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace, NoPrior: true})
 			sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
 		})
 	}
@@ -167,7 +169,7 @@ func TestAssist_FromARollTheVideoMissedAndTheUserInserted(t *testing.T) {
 	if ms, ok := inserted.Repere(); !ok || ms != tick || inserted.Assist != nil {
 		t.Fatalf("the inserted roll: %+v", inserted)
 	}
-	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace})
+	st, _ = assisted(t, svc, st, AssistRequest{At: 4, Trace: trace, NoPrior: true})
 	got := st.Annotated.Document.Actions
 	sameFacts(t, got, doc.Actions[:8])
 	if len(got) > len(doc.Actions) {
@@ -179,7 +181,7 @@ func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
 	typed := append(append([]transcript.Action{}, doc.Actions[:2]...), doc.Actions[6:]...)
-	st, last := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 2, Trace: trace})
+	st, last := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 2, Trace: trace, NoPrior: true})
 	sameFacts(t, st.Annotated.Document.Actions, doc.Actions)
 	if last.Until == nil || *last.Until != 6 {
 		t.Errorf("stopped at %v, want 6", last.Until)
@@ -192,7 +194,7 @@ func TestAssist_ClosesAGameTheVideoLeaves(t *testing.T) {
 	doc, trace := filmed(t, 6, 9)
 	svc := New(newStore(t), Options{})
 	known := doc.Actions[:5]
-	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace, NoPrior: true})
 	got := st.Annotated
 	if len(got.Games) != 2 || !got.Games[0].Finished || got.Games[0].PointsWon != 1 {
 		t.Fatalf("games: %+v", got.Games)
@@ -223,7 +225,7 @@ func TestAssist_ClosesACrawfordGameByAResignation(t *testing.T) {
 	svc := New(newStore(t), Options{})
 	known := append([]transcript.Action{}, doc.Actions[:5]...)
 	known[0].Score = &[2]int{6, 2}
-	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, known), AssistRequest{At: 5, Trace: trace, NoPrior: true})
 	got := st.Annotated.Document.Actions[st.Annotated.Games[0].Last]
 	if got.Kind != transcript.KindResign || got.Assist == nil || got.Assist.State != transcript.AssistUncertain {
 		t.Fatalf("the game ends on %+v", got)
@@ -298,7 +300,7 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
 	doc, trace := filmedBut(t, 3, 9)
 	svc := New(newStore(t), Options{})
-	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
 	got := st.Annotated.Document.Actions
 	sameFacts(t, got, doc.Actions[:7])
 	end := *doc.Actions[2].RollTickMS + assisttest.RollMS
@@ -316,7 +318,7 @@ func TestAssist_EndsAGameOnTheDoubleTheUserTyped(t *testing.T) {
 	at := *doc.Actions[5].RollTickMS + assisttest.RollMS + 1000
 	double.TickMS = &at
 	typed := append(slices.Clone(doc.Actions[:6]), double)
-	st, _ := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 6, Trace: trace})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, typed), AssistRequest{At: 6, Trace: trace, NoPrior: true})
 	got := st.Annotated.Document.Actions
 	if len(got) < 9 || got[6].Kind != transcript.KindDouble || got[6].Assist != nil ||
 		got[7].Kind != transcript.KindPass || got[7].Side != 1-double.Side || got[7].Assist == nil || got[7].Assist.State != transcript.AssistUncertain {
@@ -352,11 +354,11 @@ func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
 		r    AssistRequest
 		want error
 	}{
-		{"a double without an answer", doubled, AssistRequest{At: 4, Trace: trace}, ErrDoublePending},
-		{"a play nobody wrote", unknown, AssistRequest{At: 3, Trace: trace}, ErrBoardUnknown},
-		{"rolls without a place in the video", unplaced, AssistRequest{At: 3, Trace: trace}, ErrNoRepere},
+		{"a double without an answer", doubled, AssistRequest{At: 4, Trace: trace, NoPrior: true}, ErrDoublePending},
+		{"a play nobody wrote", unknown, AssistRequest{At: 3, Trace: trace, NoPrior: true}, ErrBoardUnknown},
+		{"rolls without a place in the video", unplaced, AssistRequest{At: 3, Trace: trace, NoPrior: true}, ErrNoRepere},
 		{"no trace", doubled, AssistRequest{At: 2}, assist.ErrBadTrace},
-		{"no such slot", doubled, AssistRequest{At: 9, Trace: trace}, storage.ErrInvalid},
+		{"no such slot", doubled, AssistRequest{At: 9, Trace: trace, NoPrior: true}, storage.ErrInvalid},
 	} {
 		if err := first(c.st, c.r); !errors.Is(err, c.want) || !errors.Is(err, storage.ErrInvalid) {
 			t.Errorf("%s: %v", c.name, err)
@@ -368,7 +370,7 @@ func TestAssist_WritesNothing(t *testing.T) {
 	doc, trace := filmed(t, 5)
 	svc := New(newStore(t), Options{})
 	st := draft(t, svc, doc.Header, nil)
-	for _, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace}, nil) {
+	for _, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace, NoPrior: true}, nil) {
 		if err != nil {
 			t.Fatal(err)
 		}
