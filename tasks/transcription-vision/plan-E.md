@@ -371,6 +371,36 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Tests : AUC et Brier par match laissé de côté ; taux d'erreur des sûres ; Go = Python sur les
   traits et les probabilités.
 
+#### Règle d'acceptation de P6, écrite avant toute mesure
+
+Rien de ce bloc ne change après les chiffres : ni seuil, ni matchs, ni traits, ni population.
+
+- **Matchs** : les huit de la campagne, R1-R4, N291, N293, N297, N299, aucun écarté. *Réglage* : R1-R4 ont servi à
+  régler le décodeur (température, plancher, a priori, étalonnage), et leurs marques aux lecteurs, chacun lu par un
+  lecteur appris sans lui. *Neutres* : N291, N293, N297, N299 n'ont servi ni aux lecteurs ni aux réglages.
+- **Population** : le rejeu assisté (l'utilisateur corrige la première erreur, le décodeur repart de là), a priori
+  allumé, paramètres du match laissé de côté pour R1-R4. Chaque coup proposé (jet vu ou manqué) jugé par la vérité
+  compte une fois ; il est faux si c'est la première erreur d'un tour. Une nouvelle partie fausse n'est pas une
+  Proposition : sa faute compte au coup qui la suit.
+- **Incertain**, sans calcul : jet sans événement, coup qu'aucune image ne montre avant le suivant, fin de partie supposée.
+- **À vérifier**, sans calcul : coup que l'a priori du moteur a changé.
+- **Sûr** : un autre coup dont P(faux) est sous le seuil ; à vérifier au-dessus.
+- **Carte** : logistique de S4 (`coherence/valide.py`, `ajuste` : traits centrés réduits, λ = 1, médiane pour un trait
+  absent), réajustée sur les traits du décodeur porté. De S4 : écart des images au plateau (première, moyenne), plateau
+  d'avant contre plateau d'après, compte de pions lu et sa variation, rang, écart et log-probabilité du jet, jet sans
+  événement, coups manqués alentour (cinq événements avant, et le suivant), a priori du coup. Retirés, faute d'entrée
+  dans le binaire : mains, accord de variantes (décodage ×3), fenêtre glissante de l'a priori. Ajoutés, internes au
+  décodeur : marge sur le meilleur autre coup du même jet, marge sur le meilleur autre jet, événements écartés autour,
+  absence d'image, coup changé par l'a priori. Marges et « avant contre après » bornés à ±12.
+- **Seuil** : pour chaque match laissé de côté, carte et seuil ne viennent que des sept autres ; le seuil est le plus
+  haut où, sur leurs prédictions croisées (un match de côté parmi les sept), la borne supérieure à 95 % (unilatérale,
+  Clopper-Pearson) du taux d'erreur des sûrs reste ≤ 2 %. Le seuil embarqué suit la même règle sur les huit.
+- **Tenue** si, matchs laissés de côté : (a) taux d'erreur des sûrs, les huit réunis, ≤ 2 % ; (b) de même sur les quatre
+  neutres réunis ; (c) aucun match dont l'intervalle à 95 % soit entièrement au-dessus de 2 % ; (d) il y a des sûrs.
+  Sinon P6 est rouge. Tout match au-dessus de 2 % en valeur observée est nommé, même si la règle est tenue.
+- **Information**, hors règle : le même calcul sur le décodage complet, sans aucune correction, où une erreur non
+  corrigée fausse la suite.
+
 ### P7 — Activation complète (blunderDB, Sonnet, M)
 
 - Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
