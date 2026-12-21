@@ -17,12 +17,16 @@
     <span class="assist-progress" data-testid="assist-progress" data-state="failed">{$t('transcription.assist.decodingFailed')}</span>
 {:else if progress}
     <span class="assist-progress" role="status" data-testid="assist-progress" data-state={progress.stage}>
-        {#if progress.stage === 'dice' || progress.stage === 'rests'}
-            {$t('transcription.assist.progress.' + progress.stage, { pct })}
+        {#if progress.stage === 'dice'}
+            {$t('transcription.assist.progress.dice', { pct })}
+        {:else if progress.stage === 'rests'}
+            {$t('transcription.assist.progress.rests', { pct })}
+        {:else if progress.stage === 'events'}
+            {$t('transcription.assist.progress.events')}
         {:else if progress.stage === 'decoding'}
-            {$t('transcription.assist.progress.' + (progress.phase === 'landing' ? 'landing' : 'decoding'))}
+            {progress.phase === 'landing' ? $t('transcription.assist.progress.landing') : $t('transcription.assist.progress.decoding')}
         {:else}
-            {$t('transcription.assist.progress.' + progress.stage)}
+            {$t('transcription.assist.progress.prepare')}
         {/if}
     </span>
 {/if}
@@ -37,7 +41,7 @@
         padding: 0 var(--space-1);
         border: none;
         background: none;
-        font: inherit;
+        font-family: inherit;
         font-size: var(--font-size-small);
         color: var(--color-text-muted);
     }

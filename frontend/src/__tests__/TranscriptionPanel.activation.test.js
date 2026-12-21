@@ -147,6 +147,18 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(CancelTranscriptionAssist).toHaveBeenCalled();
     });
 
+    test('a change of library stops the decoding under way', async () => {
+        await opened(typed(3));
+        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+        await settle();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+        expect(CancelTranscriptionAssist).not.toHaveBeenCalled();
+        // What the library switch does to the request of the draft that was open.
+        transcriptionDecodingStore.set(null);
+        await settle();
+        expect(CancelTranscriptionAssist).toHaveBeenCalled();
+    });
+
     test('a calibration click on no checker says so, and a click on it calibrates again', async () => {
         await opened(typed(3));
         passes.runs[0].reject(new CalibrationColorError());
