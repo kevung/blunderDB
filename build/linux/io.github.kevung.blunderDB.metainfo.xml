@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.68.0" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Transcription: change side from an action to the end of the game, after a roll forgotten or typed twice</li>
+          <li>Transcription: one undo takes back a whole turn, and cursor moves cost none; a play only shown by the video is never replaced, a chosen one is corrected in place</li>
+          <li>Board: clicking the same checker again plays the other die; in the bear-off a click takes the exact die first</li>
+          <li>Resigning on a roll typed without validation makes the player who rolled resign, which changes the winner for call and the /v1 API</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.67.0" date="2026-12-14">
       <description>
         <ul>
