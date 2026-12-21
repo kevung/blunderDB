@@ -1,0 +1,49 @@
+<script>
+    // Où en est l'assistant sur la vidéo : les deux passes en pourcentage, le calcul, ou ce qui l'arrête
+    // et ce que l'utilisateur peut y faire. Rien tant qu'il n'a rien en route.
+    import { t } from '../i18n';
+
+    /** @type {{ progress: import('../stores/transcriptionStore.js').AssistProgress | null, oncalibrate: () => void }} */
+    let { progress, oncalibrate } = $props();
+
+    let pct = $derived(progress?.total ? Math.min(100, Math.floor(((progress.done ?? 0) * 100) / progress.total)) : 0);
+</script>
+
+{#if progress?.problem === 'color'}
+    <button type="button" class="assist-progress" onclick={oncalibrate} data-testid="assist-progress" data-state="color">{$t('transcription.assist.move.problem.color')}</button>
+{:else if progress?.problem === 'noRepere'}
+    <span class="assist-progress" title={$t('transcription.assist.progress.noRepereTooltip')} data-testid="assist-progress" data-state="noRepere">{$t('transcription.assist.progress.noRepere')}</span>
+{:else if progress?.problem}
+    <span class="assist-progress" data-testid="assist-progress" data-state="failed">{$t('transcription.assist.decodingFailed')}</span>
+{:else if progress}
+    <span class="assist-progress" role="status" data-testid="assist-progress" data-state={progress.stage}>
+        {#if progress.stage === 'dice' || progress.stage === 'rests'}
+            {$t('transcription.assist.progress.' + progress.stage, { pct })}
+        {:else if progress.stage === 'decoding'}
+            {$t('transcription.assist.progress.' + (progress.phase === 'landing' ? 'landing' : 'decoding'))}
+        {:else}
+            {$t('transcription.assist.progress.' + progress.stage)}
+        {/if}
+    </span>
+{/if}
+
+<style>
+    .assist-progress {
+        align-self: center;
+        max-width: 18em;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        padding: 0 var(--space-1);
+        border: none;
+        background: none;
+        font: inherit;
+        font-size: var(--font-size-small);
+        color: var(--color-text-muted);
+    }
+
+    button.assist-progress {
+        cursor: pointer;
+        text-decoration: underline;
+    }
+</style>

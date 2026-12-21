@@ -93,10 +93,24 @@
         transcriptionAssistStore,
         setAssistOn,
         transcriptionPriorStore,
-        transcriptionDecodingStore
+        transcriptionDecodingStore,
+        transcriptionAssistProgressStore
     } from '../stores/transcriptionStore.js';
-    import { assistCounts, proposalAt, doubtfulFrom, acceptUpToGesture, withdrawAllGesture, withdrawOneGesture, fictiveProposeGesture, REASON_PRIOR } from '../services/transcriptionAssist.js';
-    import { decodeDraft } from '../services/assistDecoding.js';
+    import {
+        assistCounts,
+        proposalAt,
+        doubtfulFrom,
+        acceptUpToPlan,
+        firstUnsure,
+        withdrawAllGesture,
+        withdrawOneGesture,
+        fictiveProposeGesture,
+        REASON_PRIOR
+    } from '../services/transcriptionAssist.js';
+    import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
+    import { classifyChange, requestAfter } from '../services/assistRecalc.js';
+    import { afterUserActions } from '../services/transcriptionAssist.js';
+    import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -125,6 +139,7 @@
     import { createVisionSession } from '../services/visionSession.js';
     import { VISION_AVAILABLE } from '../vision/available.js';
     import AssistStatus from './AssistStatus.svelte';
+    import AssistProgress from './AssistProgress.svelte';
     import { createMoveAssistant } from '../services/moveAssistant.js';
     import { pickToShow, rollToRead } from '../services/assistPick.js';
     import { jumpTarget, snapRollTime, timelineMarkers, recentOverlay, viewLost as visionViewLost } from '../services/visionTimeline.js';
@@ -964,18 +979,97 @@
         });
     });
 
+    // The video of the draft is read once, whole, when the assistant is on and the board calibrated: the
+    // dice, then the board at rest before each roll. What it reads stays on this machine, and the same
+    // video and calibration give the same trace again without reading. Turning the assistant off, another
+    // draft or another calibration stops it, and so does closing the draft.
+    $effect(() => {
+        if (!VISION_AVAILABLE || !$transcriptionAssistStore || draftId == null || !videoSource || !assistCalibrated) return;
+        const id = draftId;
+        const key = JSON.stringify([id, videoSource, calibration.corners, calibration.player1]);
+        const held = untrack(() => get(transcriptionDecodingStore));
+        if (held?.id === id && held.key === key) {
+            // The trace is there: from the user's last action on, the rest is proposed again.
+            untrack(() => transcriptionDecodingStore.set({ id, key, trace: held.trace, at: afterUserActions(get(transcriptionStore)?.annotated?.document?.actions ?? []) }));
+            return;
+        }
+        const control = new AbortController();
+        const cal = calibration;
+        let tries = 0;
+        const begin = () => {
+            const src = videoPane?.videoElement?.()?.currentSrc;
+            if (!src) {
+                if (++tries < 20 && !control.signal.aborted) setTimeout(begin, 250);
+                return;
+            }
+            transcriptionAssistProgressStore.set({ stage: 'prepare' });
+            computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
+                ({ trace, timings }) => {
+                    if (control.signal.aborted) return;
+                    logger.info('assistant passes (ms):', JSON.stringify(timings));
+                    const at = afterUserActions(get(transcriptionStore)?.annotated?.document?.actions ?? []);
+                    transcriptionDecodingStore.set({ id, key, trace, at });
+                },
+                (err) => {
+                    if (control.signal.aborted) return;
+                    logger.warn('reading the video for the assistant failed:', err);
+                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : 'failed' });
+                }
+            );
+        };
+        begin();
+        return () => {
+            control.abort();
+            transcriptionAssistProgressStore.set(null);
+        };
+    });
+
+    // What a change of the document does to the decoding: a correction or an insertion before the
+    // Propositions decodes the rest again from it, taking one back or undoing a batch stops everything
+    // until a new request, confirming one changes nothing.
+    /** @type {{ id: number | null, actions: any[] } | null} */
+    let lastDocument = null;
+    $effect(() => {
+        const actions = annotated?.document?.actions ?? [];
+        const id = draftId;
+        untrack(() => {
+            const before = lastDocument?.id === id ? lastDocument.actions : null;
+            lastDocument = { id, actions };
+            const request = get(transcriptionDecodingStore);
+            if (!before || !VISION_AVAILABLE || !get(transcriptionAssistStore) || !request || request.id !== id) return;
+            const next = requestAfter(request, classifyChange(before, actions), actions);
+            if (next !== request) transcriptionDecodingStore.set(next);
+        });
+    });
+
     // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
     // on or off does it over from there, the decoding under way stopped.
+    let decodePhase = $state(/** @type {'waiting' | 'landing' | null} */ (null));
+    // Until its first batch lands, what a decoding started again leaves after its anchor no longer holds.
+    let staleFrom = $derived.by(() => {
+        const request = $transcriptionDecodingStore;
+        if (decodePhase !== 'waiting' || !request || request.id !== draftId) return null;
+        return anchorSlot(request, annotated?.document?.actions ?? []);
+    });
     $effect(() => {
         if (!VISION_AVAILABLE) return;
         const request = $transcriptionDecodingStore;
         const noPrior = !$transcriptionPriorStore;
-        if (!$transcriptionAssistStore || !request || request.id !== draftId || request.decoded === noPrior) return;
+        if (!$transcriptionAssistStore || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
         return decodeDraft(request, {
             noPrior,
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
-            onerror: () => noticeTranscription('transcription.assist.decodingFailed')
+            onphase: (phase) => {
+                decodePhase = phase === 'done' ? null : phase;
+                transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
+            },
+            onerror: (reason) => {
+                // A roll nobody put a Repère on: the decoder cannot tell which one it is, and says it to the user.
+                const noMark = String(/** @type {any} */ (reason)?.message ?? reason).includes(NO_REPERE);
+                transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed' });
+                if (!noMark) noticeTranscription('transcription.assist.decodingFailed');
+            }
         });
     });
 
@@ -2088,6 +2182,11 @@
             noticeTranscription('transcription.assist.noDoubtful');
             return;
         }
+        goToAction(ann, target);
+    }
+
+    /** @param {any} ann @param {number} target */
+    function goToAction(ann, target) {
         resetTranscriptionKeys();
         ranked = [];
         unranked = false;
@@ -2105,9 +2204,12 @@
 
     // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
     // batch as one step, and nothing the user typed is in their range.
-    function acceptUpToHere() {
-        const at = annotated?.cursor ?? 0;
-        sendGesture(acceptUpToGesture(Math.min(at, (annotated?.document?.actions?.length ?? 1) - 1)));
+    // Never past the first Proposition that is not sure: what follows it is only as good as it is.
+    async function acceptUpToHere() {
+        const ann = get(transcriptionStore)?.annotated;
+        const { gesture, goTo } = acceptUpToPlan(ann, ann?.cursor ?? 0);
+        if (gesture) await sendGesture(gesture);
+        if (goTo !== null) goToAction(get(transcriptionStore)?.annotated, goTo);
     }
     function withdrawAll() {
         order().settle(sendGesture(withdrawAllGesture(annotated)), settleCursor);
@@ -2795,6 +2897,7 @@
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
+                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} />
                         {/if}
                     </div>
                 {/if}
@@ -3000,6 +3103,8 @@
                         bind:this={transcriptView}
                         {annotated}
                         showAssist={assistShown}
+                        unverifiedFrom={assistShown ? firstUnsure(annotated) : null}
+                        staleFrom={assistShown ? staleFrom : null}
                         cursor={annotated?.cursor ?? 0}
                         players={[playerName(0), playerName(1)]}
                         onSelect={selectAction}

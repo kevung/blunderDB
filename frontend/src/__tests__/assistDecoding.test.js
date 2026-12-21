@@ -83,6 +83,41 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('the decoding of a draft', () => {
+    test('a Proposition confirmed before the lot lands is no reason to start over', async () => {
+        const { user, doc, recorded, request } = decode([roll(1000), roll(2000, CHECK), roll(3000, CHECK)]);
+        await flush();
+        user(doc().map((a, i) => (i === 1 ? { ...a, assist: undefined } : a)));
+        await answer({ at: 3, actions: [roll(4000, CHECK)] });
+        expect(recorded).toHaveLength(1);
+        await answer({ at: 4, done: true });
+        expect(asked()).toHaveLength(1);
+        expect(request.decoded).toBe(false);
+    });
+
+    test('a Proposition confirmed past the rank of the lot starts it over', async () => {
+        const { user, doc, recorded } = decode([roll(1000), roll(2000, CHECK), roll(3000, CHECK)], { id: ++lastId, trace: {}, at: 2 });
+        await flush();
+        user(doc().map((a, i) => (i === 2 ? { ...a, assist: undefined } : a)));
+        await answer({ at: 2, actions: [roll(4000, CHECK)] });
+        expect(recorded).toHaveLength(0);
+        await quiet();
+        expect(asked()).toHaveLength(2);
+    });
+
+    test('says where it is: waiting for the first lot, then landing, then done', async () => {
+        const phases = /** @type {string[]} */ ([]);
+        const request = { id: ++lastId, trace: {}, at: 1 };
+        decodeDraft(request, {
+            noPrior: false,
+            draft: async () => ({ revision: 1, actions: [roll(1000)] }),
+            record: async () => ({ revision: 2, actions: [roll(1000), roll(2000, CHECK)] }),
+            onphase: (p) => phases.push(p)
+        });
+        await flush();
+        await answer({ at: 1, actions: [roll(2000, CHECK)], done: true });
+        expect(phases).toEqual(['waiting', 'landing', 'done']);
+    });
+
     test('asks from the anchor with the setting, and records each batch, the last one included', async () => {
         const { recorded, request } = decode([roll(1000)], undefined, true);
         await flush();
@@ -226,10 +261,10 @@ describe('the decoding of a draft', () => {
     test('a user who goes on acting is waited for, never raced', async () => {
         const { user, doc, request } = decode([roll(1000)]);
         await flush();
-        user([...doc()]);
+        user([...doc(), roll(2500)]);
         await answer({ at: 1, actions: [roll(2000, CHECK)] });
         for (let i = 0; i < 50; i++) {
-            user([...doc()]);
+            user([...doc(), roll(3000 + i)]);
             await quiet();
         }
         expect(start).toHaveBeenCalledTimes(1);

@@ -1553,7 +1553,8 @@
             "reason": {
                 "prior": "事前評価",
                 "priorPlays": "事前評価: 選択 {chosen}、映像 {seen}",
-                "gameEnd": "推定されたゲーム終了"
+                "gameEnd": "推定されたゲーム終了",
+                "unseen": "手が見えていません"
             },
             "decodingFailed": "解読が中断されました。",
             "prev": "前の疑わしい提案 (Shift+U)",
@@ -1561,7 +1562,7 @@
             "acceptOne": "承認",
             "withdrawOne": "この提案を取り下げる",
             "acceptUpTo": "ここまで承認",
-            "acceptUpToTooltip": "現在のセルまでの提案をすべて承認",
+            "acceptUpToTooltip": "現在のセルまで、または最初の不確実な提案の手前までの提案を承認",
             "withdrawAll": "提案を取り下げる",
             "noDoubtful": "疑わしい提案はありません。",
             "inject": "テスト用の手を提案",
@@ -1591,6 +1592,17 @@
                 "sure": "確実",
                 "check": "要確認",
                 "uncertain": "不確か"
+            },
+            "follows": "確実だが、要確認の後",
+            "progress": {
+                "prepare": "準備中…",
+                "dice": "ダイス {pct}%",
+                "events": "ロール…",
+                "rests": "盤面 {pct}%",
+                "decoding": "計算中…",
+                "landing": "提案中…",
+                "noRepere": "マークのないロール",
+                "noRepereTooltip": "動画に位置のないロールがあります。その時刻で I か A を押してマークを付け、アシスタントを入れ直してください"
             }
         }
     },

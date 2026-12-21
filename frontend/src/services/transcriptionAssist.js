@@ -79,6 +79,8 @@ export function reasonText(assist, chosen, t) {
         case 'gameEnd':
             return t('transcription.assist.reason.gameEnd');
     }
+    // An uncertain play with no reason is a roll the decoder never saw played.
+    if (!assist.reason && assist.state === 'uncertain') return t('transcription.assist.reason.unseen');
     return assist.reason ?? '';
 }
 
@@ -112,6 +114,34 @@ export function proposalAt(annotated, index) {
 export function withdrawAllGesture(annotated) {
     const n = annotated?.document?.actions?.length ?? 0;
     return { Kind: 'assist_withdraw', At: 0, To: n };
+}
+
+/**
+ * L'indice de la première Proposition qui n'est pas sûre : « sûr » suppose juste tout ce qui précède, et
+ * rien après elle ne se tient avant qu'elle soit vérifiée.
+ *
+ * @param {any} annotated
+ * @returns {number | null}
+ */
+export function firstUnsure(annotated) {
+    return proposalsOf(annotated).find((p) => p.state !== 'sure')?.index ?? null;
+}
+
+/**
+ * Ce que « accepter jusqu'ici » fait du curseur `cursor` : jamais au-delà de la première Proposition
+ * qui n'est pas sûre. Elle n'est pas acceptée : le geste s'arrête avant elle et le curseur y va.
+ *
+ * @param {any} annotated
+ * @param {number} cursor
+ * @returns {{ gesture: object | null, goTo: number | null }}
+ */
+export function acceptUpToPlan(annotated, cursor) {
+    const last = (annotated?.document?.actions?.length ?? 1) - 1;
+    const target = Math.min(cursor, last);
+    const unsure = firstUnsure(annotated);
+    if (unsure === null || unsure > target) return { gesture: acceptUpToGesture(target), goTo: null };
+    const any = proposalsOf(annotated).some((p) => p.index < unsure);
+    return { gesture: any ? acceptUpToGesture(unsure - 1) : null, goTo: unsure };
 }
 
 /**
@@ -156,4 +186,14 @@ export function fictiveProposeGesture(annotated) {
             assist: { state: f.state, reason: f.reason }
         }))
     };
+}
+
+/**
+ * Le rang qui suit la dernière Action de l'utilisateur : d'où l'assistant propose tout le reste. Une
+ * Action dont il n'a proposé que le coup est celle de l'utilisateur.
+ *
+ * @param {any[]} actions
+ */
+export function afterUserActions(actions) {
+    return actions.findLastIndex((a) => !isWhollyProposed(a)) + 1;
 }

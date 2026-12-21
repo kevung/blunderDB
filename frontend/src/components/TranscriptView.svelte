@@ -196,7 +196,11 @@
          */
         onPostCrawford = null,
         /** Marks the Propositions with their state; false draws the transcript as it always was. */
-        showAssist = false
+        showAssist = false,
+        /** Index of the first Proposition not sure: the sure ones after it hold only if it does. */
+        unverifiedFrom = null,
+        /** Index from which the Propositions are being decoded again: drawn aside until the new batch. */
+        staleFrom = null
     } = $props();
 
     let header = $derived(annotated?.document?.header ?? {});
@@ -497,9 +501,11 @@
      * @param {string} times
      * @param {{state: string, reason?: string, seen?: string} | null} [assist]
      * @param {string} [notation]
+     * @param {boolean} [follows] a sure one that comes after a Proposition nobody has checked
      */
-    function cellTitle(flaws, times, assist = null, notation = '') {
-        const proposal = assist ? [$t('transcription.assist.state.' + assist.state), reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
+    function cellTitle(flaws, times, assist = null, notation = '', follows = false) {
+        const state = follows ? $t('transcription.assist.follows') : assist ? $t('transcription.assist.state.' + assist.state) : '';
+        const proposal = assist ? [state, reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
         return [flaws.length ? flawTitle(flaws) : '', times, proposal].filter(Boolean).join('\n') || undefined;
     }
 
@@ -649,6 +655,8 @@
         {@const flaws = flawsOf(c)}
         {@const times = timesOf(c)}
         {@const assist = showAssist && c.kind === 'action' ? (actions[c.index]?.assist ?? null) : null}
+        {@const follows = assist?.state === 'sure' && unverifiedFrom !== null && c.index > unverifiedFrom}
+        {@const stale = assist && staleFrom !== null && c.index >= staleFrom}
         {@const framed = c.kind === 'pending' || (c.kind === 'action' && c.index === at && pendingIndex !== c.index)}
         {#if onSelect && c.kind !== 'result'}
             <button
@@ -665,7 +673,9 @@
                 aria-current={!framed ? undefined : annotated?.shown ? 'location' : 'true'}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
-                title={cellTitle(flaws, times, assist, c.info?.notation)}
+                data-follows={follows ? 'true' : undefined}
+                data-stale={stale ? 'true' : undefined}
+                title={cellTitle(flaws, times, assist, c.info?.notation, follows)}
                 onclick={() => onSelect(c.index)}
                 ondblclick={() => startEdit(c)}
                 oncontextmenu={(event) => {
@@ -695,7 +705,9 @@
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
-                title={cellTitle(flaws, times, assist, c.info?.notation)}
+                data-follows={follows ? 'true' : undefined}
+                data-stale={stale ? 'true' : undefined}
+                title={cellTitle(flaws, times, assist, c.info?.notation, follows)}
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
                         class="assist-mark"
@@ -922,6 +934,16 @@
     /* A Proposition is drawn italic until someone has looked at it; doubt shows by shape and weight. */
     .cell[data-assist] {
         font-style: italic;
+    }
+
+    /* A sure Proposition after one nobody has checked is not settled: the mark is hollow and dashed. */
+    .cell[data-follows] .assist-mark {
+        text-decoration: underline dashed;
+    }
+
+    /* Being decoded again: what is shown no longer holds. */
+    .cell[data-stale] {
+        opacity: 0.45;
     }
 
     .cell[data-assist='check'] .assist-mark,

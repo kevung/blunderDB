@@ -75,7 +75,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { registerKeys } from '../services/keyDispatch.js';
 import { blankPosition as POSITION, gestures } from './helpers/transcriptionPanel.js';
-import { doubtfulFrom, assistCounts } from '../services/transcriptionAssist.js';
+import { doubtfulFrom, assistCounts, firstUnsure } from '../services/transcriptionAssist.js';
 
 /** @param {number} i @param {any} [assist] */
 const action = (i, assist) => ({ side: i % 2, kind: 'unrecorded', dice: [3, 1], ...(assist ? { assist } : {}) });
@@ -489,7 +489,7 @@ describe('the setting of the engine’s prior', () => {
     test.each([
         ['withdrawn', async () => void (await fireEvent.click(byId('assist-withdraw-all')))],
         ['undone', async () => transcriptionHistoryActionStore.set('undo')]
-    ])('a batch %s under way, the decoding starts over and gets to the end', async (_how, gesture) => {
+    ])('a batch %s under way, the decoding stops until a new request', async (_how, gesture) => {
         setAssistOn(true);
         transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
         const held = liveEngine(typed);
@@ -501,16 +501,14 @@ describe('the setting of the engine’s prior', () => {
         await gesture();
         await settle();
         expect(held()).toHaveLength(2);
+        expect(get(transcriptionDecodingStore)?.stopped).toBe(true);
+        // What the decoder still sends is not recorded, and nothing starts over of itself.
         emit({ at: 4, actions: [check(4)], done: false });
         await settle(30);
+        await new Promise((resolve) => setTimeout(resolve, 1500));
         expect(held()).toHaveLength(2);
+        expect(start).toHaveBeenCalledTimes(1);
         expect(get(transcriptionDecodingStore)?.decoded).toBeUndefined();
-        await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(2), { timeout: 3000 });
-        emit({ at: 2, actions: [check(2), check(3), check(4)], done: false });
-        emit({ at: 5, actions: [], done: true });
-        await settle(30);
-        expect(held()).toHaveLength(5);
-        expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
     });
 
     test('decodes nothing with the assistant off, for another draft, or the vision cut', async () => {
@@ -544,11 +542,14 @@ describe('the setting of the engine’s prior', () => {
 });
 
 describe('accepting and withdrawing', () => {
-    test('accept up to here: one bulk gesture, the Cursor’s cell included', async () => {
+    test('accept up to here stops before the first Proposition not sure and leads to it', async () => {
         await openedPanel(MIXED, 2);
         await fireEvent.click(byId('assist-accept-upto'));
         await settle();
-        expect(gestures()).toContainEqual({ Kind: 'assist_accept', To: 3 });
+        const unsure = firstUnsure(get(transcriptionStore)?.annotated);
+        expect(gestures()).toContainEqual({ Kind: 'assist_accept', To: unsure });
+        expect(gestures()).not.toContainEqual({ Kind: 'assist_accept', To: 3 });
+        expect(get(transcriptionStore)?.annotated?.cursor).toBe(unsure);
     });
 
     test('withdraw all: one gesture over the whole document, nothing else sent', async () => {
