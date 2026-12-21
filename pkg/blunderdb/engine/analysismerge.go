@@ -10,7 +10,7 @@ import (
 
 // The helpers every writer of an analysis merges with — the wrapper's
 // SaveAnalysis, an import (package ingest), a gammonNet verdict
-// (gammonnet.SupersedeEntries). One copy, so that a position merged by any
+// (Identity.Supersede). One copy, so that a position merged by any
 // of them is ordered the same way, and the order is total: re-merging what
 // is stored reproduces it byte for byte, which AnalysisStore.Merge relies on
 // to skip a rewrite.

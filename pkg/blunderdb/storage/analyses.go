@@ -124,7 +124,7 @@ type AnalysisStore interface {
 	//
 	// The column describes the entry the verdict is read from, not every entry
 	// of the blob: the caller confirms on the decoded analysis whatever needs
-	// all of them (gammonnet.IsStaleAnalysis). A payload that cannot be decoded
+	// all of them (engine.Identity.IsStale). A payload that cannot be decoded
 	// is logged and left out, as in LoadMany.
 	//
 	// Pulled by keyset batches with no connection or lock held between two
