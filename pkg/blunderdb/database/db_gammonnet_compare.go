@@ -159,3 +159,16 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 	}
 	return gammonnet.Aggregate(samples), ctx.Err()
 }
+
+// newYieldingBatchSearcher is a batch searcher bound to ctx that parks behind
+// a visible computation's claim on the process budget (Cores.Claim); unbind
+// releases the binding.
+func newYieldingBatchSearcher(ctx context.Context, ply, pruneK int) (searcher *gammonnet.Searcher, unbind func(), err error) {
+	searcher, err = gammonnet.NewBatchSearcher(ply, pruneK)
+	if err != nil {
+		return nil, nil, err
+	}
+	unbind = searcher.BindContext(ctx)
+	searcher.YieldsTo(gammonnet.ProcessCores())
+	return searcher, unbind, nil
+}

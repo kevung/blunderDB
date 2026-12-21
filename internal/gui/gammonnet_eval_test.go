@@ -13,6 +13,9 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
+// gammonNetEngineVersion is the label the batch stores too.
+const gammonNetEngineVersion = gammonnet.EngineVersion
+
 // racePosition puts every checker of each colour on one point — enough
 // structure for a legal 0-ply search without needing the full opening board.
 func racePosition(whitePoint, blackPoint int, dice [2]int, onRoll int) domain.Position {

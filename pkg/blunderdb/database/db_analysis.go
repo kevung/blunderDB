@@ -9,7 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -39,7 +39,7 @@ func (d *Database) SaveAnalysis(positionID int64, analysis PositionAnalysis) err
 
 // saveAnalysisAt is SaveAnalysis for a job that started on generation gen: it
 // refuses to write once another database has been opened in the meantime.
-// The analysis is a gammonNet verdict valued with the table metID.
+// The analysis is an engine's verdict valued with the table metID.
 func (d *Database) saveAnalysisAt(gen uint64, positionID int64, analysis PositionAnalysis, metID int64) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -50,7 +50,7 @@ func (d *Database) saveAnalysisAt(gen uint64, positionID int64, analysis Positio
 }
 
 // saveAnalysisLocked is SaveAnalysis's body; the caller holds d.mu. A
-// non-nil metID is the match equity table a gammonNet verdict was valued
+// non-nil metID is the match equity table an engine's verdict was valued
 // with (0: the built-in one), written in the analysis's own transaction: a
 // verdict stored without its table would be read as Kazaross-XG2 (ADR-0068).
 func (d *Database) saveAnalysisLocked(positionID int64, analysis PositionAnalysis, metID *int64) error {
@@ -72,10 +72,10 @@ func (d *Database) saveAnalysisLocked(positionID int64, analysis PositionAnalysi
 		return err
 	}
 
-	// A gammonNet verdict is written by the rule the serve daemon writes by
+	// An engine's verdict is written by the rule the serve daemon writes by
 	// too, with or without a stored row, so both leave the same row
 	// (CLI/GUI/server parity).
-	analysis = gammonnet.SupersedeEntries(existing, analysis)
+	analysis = analyst.Supersede(existing, analysis)
 	if analysis.CreationDate.IsZero() {
 		analysis.CreationDate = time.Now()
 	}

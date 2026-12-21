@@ -52,7 +52,7 @@ type App struct {
 	// assistRun is the decoding of a transcription's video.
 	assistRun assistRun
 	// gnEvalMu/gnEvalCancel govern the Eval panel's at-rest search
-	// (gammonnet_eval.go); gnLivePool is its shared searcher.
+	// (gammonnet_eval.go); gnLivePool is its shared evaluator.
 	gnEvalMu     sync.Mutex
 	gnEvalCancel context.CancelFunc
 	// gnEvalSeq names the search gnEvalCancel belongs to, so a finishing
@@ -65,7 +65,7 @@ type App struct {
 	gnRestSeq     uint64
 	gnRollMapSeq  uint64
 	gnScoreMapSeq uint64
-	gnLivePool    gammonNetLivePool
+	gnLivePool    evalLivePool
 	// gnPrefetch computes the roll maps one roll below the one on screen
 	// (gammonnet_maps.go); built on first use.
 	gnPrefetchOnce sync.Once

@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -46,39 +47,54 @@ type analysisPool struct {
 	served map[string]int64
 }
 
-// workerEngine is what a worker lends the unit it runs: its own Searcher per
-// ply and pruning width, made on first use and kept (nil when one cannot be
-// made, which the evaluation functions take as "make one per position"), and
-// the clock that prices the unit.
+// workerEngine is what a worker lends the unit it runs: its own evaluator per
+// engine, level and pruning width, made on first use and kept (nil when one
+// cannot be made, which the evaluation functions take as "make one per
+// position"), and the clock that prices the unit. searchers are the gammonNet
+// searchers under those evaluators, for the units that need gammonNet's own
+// search: a worker never holds two for the same settings.
 type workerEngine struct {
-	cores     *gammonnet.Cores
-	searchers map[[2]int]*gammonnet.Searcher
+	cores      *gammonnet.Cores
+	evaluators map[analyst.Settings]analyst.Evaluator
+	searchers  map[[2]int]*gammonnet.Searcher
 }
 
 // searcherFor is the name a unit knows its worker's engine by.
 type searcherFor = *workerEngine
+
+// evaluator is the worker's evaluator for settings, whatever its candidates.
+func (e *workerEngine) evaluator(settings analyst.Settings) analyst.Evaluator {
+	settings.Candidates = 0
+	if ev, ok := e.evaluators[settings]; ok {
+		return ev
+	}
+	ev, err := settings.NewEvaluator(analyst.Budget{Cores: e.cores})
+	if err != nil {
+		ev = nil
+	}
+	if e.evaluators == nil {
+		e.evaluators = map[analyst.Settings]analyst.Evaluator{}
+	}
+	e.evaluators[settings] = ev
+	return ev
+}
 
 func (e *workerEngine) searcher(ply, pruneK int) *gammonnet.Searcher {
 	k := [2]int{ply, pruneK}
 	if s, ok := e.searchers[k]; ok {
 		return s
 	}
-	s, err := gammonnet.NewBatchSearcher(ply, pruneK)
-	if err != nil {
-		s = nil
-	} else if gammonnet.CoresFor(ply) != nil {
-		s = s.WithCores(e.cores)
-	}
+	s := analyst.GammonNetSearcher(e.evaluator(analyst.AtPly(ply, pruneK, 0)))
 	e.searchers[k] = s
 	return s
 }
 
-// lent is the helper time the worker's searchers have spent so far.
+// lent is the helper time the worker's evaluators have spent so far.
 func (e *workerEngine) lent() time.Duration {
 	var d time.Duration
-	for _, s := range e.searchers {
-		if s != nil {
-			d += s.LentTime()
+	for _, ev := range e.evaluators {
+		if ev != nil {
+			d += ev.LentTime()
 		}
 	}
 	return d
@@ -108,6 +124,15 @@ func boundSearcher(ctx context.Context, get searcherFor, ply, pruneK int) (*gamm
 		return nil, func() {}
 	}
 	return s, s.BindContext(ctx)
+}
+
+// boundEvaluator is boundSearcher for the evaluator of settings.
+func boundEvaluator(ctx context.Context, get searcherFor, settings analyst.Settings) (analyst.Evaluator, func()) {
+	ev := get.evaluator(settings)
+	if ev == nil {
+		return nil, func() {}
+	}
+	return ev, ev.Bind(ctx)
 }
 
 // poolJob is one request's work: next hands the pool the job's next unit,
