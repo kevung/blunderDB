@@ -169,7 +169,7 @@ func away(a, b [2]int) float64 {
 func capped(v float64) float64 { return max(-traitCap, min(traitCap, v)) }
 
 // traitsOf measures the step s, taken after w, with next the one that followed;
-// changed says the prior chose the play against the pictures.
+// changed says the prior chose the roll or the play against the pictures.
 func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits) {
 	for i := range x {
 		x[i] = math.NaN()
@@ -200,12 +200,8 @@ func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits)
 		x[1] = sum / float64(shown)
 	}
 
-	dice := rollPrior
-	for r := range dice {
-		dice[r] = math.Log(dice[r])
-	}
 	if s.kind == rolled {
-		dice = d.dice[s.event]
+		dice := d.dice[s.event]
 		lp, rank := dice[s.roll], 0
 		for _, v := range dice {
 			if v > lp {
@@ -254,10 +250,8 @@ func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits)
 		return late.of(&h) - early.of(&h)
 	}
 	mine, sameRoll, otherRoll := 0.0, math.Inf(-1), math.Inf(-1)
+	dice := d.chances(s, &w.board)
 	for r := range rolls {
-		if w.board == openingBoard && rolls[r][0] == rolls[r][1] {
-			dice[r] += math.Log(openingDouble)
-		}
 		p := d.cache.plays(&w.board, s.side, r)
 		prior := make([]float64, len(p.boards))
 		if d.prior {

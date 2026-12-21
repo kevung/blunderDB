@@ -39,7 +39,8 @@ type Assist struct {
 	// shows as it is.
 	Reason string `json:"reason,omitempty"`
 	// Seen is the play the pictures alone show, in notation, where the prior
-	// preferred the Action's.
+	// preferred the Action's; its roll goes first, "62: 24/18 13/11", when it is not
+	// the Action's either.
 	Seen string `json:"seen,omitempty"`
 	// PlayOnly says the user typed the roll: the play alone is proposed, and the
 	// roll and its Repère outlive it. The engine sets it, never the caller.

@@ -5,9 +5,10 @@ Python decoder makes of it, for the Go tests of pkg/blunderdb/assist (testdata/s
 Nothing comes from a video. The trace holds, on purpose, what each rule of the decoder is there for: a die that is in
 fact a logo, two bands out of the picture claiming checkers, bands misread for a whole stay, a double read on an
 opening roll, a roll without an event, an event that is no roll, a second game. There is no stretch the video hides:
-Python has no rule for one.
+Python has no rule for one. A second trace, a few rolls long, holds what the first leaves out of the doubt: a roll the
+prior changes, sure plays, an opening double that is the only rival, a last board several pictures show.
 
-Reads only the campaign; about six minutes, nearly all of them the prior's engine. Run with
+Reads only the campaign; about eight minutes, nearly all of them the prior's engine. Run with
 vision-proto's interpreter: the campaign's modules need numpy."""
 import base64
 import json
@@ -125,7 +126,52 @@ def draw():
     return ms, peaks.astype(np.float32), logp.astype(np.float32), E, rests, end
 
 
-MS, PEAKS, LOGP, E, RESTS, END = draw()
+def board(**moved):
+    """the start, with the points of `moved` (p13=-4) holding something else."""
+    g = np.array(PV.DEP)
+    for k, n in moved.items():
+        g[int(k[1:])] = n
+    return g
+
+
+def flipped():
+    """a match whose third roll is read 2-2, and shown so, a little: only the prior makes it a 6-2."""
+    book = dict(p8=-2, p6=-4, p5=-2)  # 3-1: 8/5 6/5
+    ones = dict(p8=-1, p7=-2, p6=-3, p5=-2)  # 1-1: 8/7(2) 6/5(2)
+    reply = dict(book, p17=2, p19=4, p21=2)  # 4-2
+    six = dict(reply, p24=-1, p18=-1, p13=-4, p11=-1)  # 6-2: 24/18 13/11
+    twos = dict(reply, p13=-4, p11=-1, p6=-1, p4=-3)  # 2-2: 13/11 6/4(3)
+    hit = dict(six, p12=4, p17=1, p18=2, p25=-1)  # 6-1: 12/18* 17/18
+    # Of each event: the dice, what the second one may be instead, the board before, what the picture may show instead.
+    # The last five are no rolls; then the board is alone for long, so that no die passes for a mark on it.
+    events = [((1, 3), 1, {}, {}), ((2, 4), None, book, ones), ((2, 6), 2, reply, reply), ((1, 6), None, six, twos)]
+    events += [(None, None, hit, hit)] * 5
+    end = EVERY * (len(events) + 1) + 40000
+    ms = np.arange(0, end, STEP)
+    peaks, logp = np.zeros((len(ms), 8, 3)), np.full((len(ms), 8, 7), -9.)
+    E, rests = [], []
+    for e, (read, other, g, h) in enumerate(events):
+        t0 = EVERY * (e + 1)
+        rows = np.nonzero((ms >= t0) & (ms <= t0 + LASTS))[0]
+        for q in range(2):
+            peaks[rows, q] = (20. + 83 * e + 40 * q, 20. + 31 * e, .9)
+            logp[rows, q, :6] = -9 if read else -1.8
+            if read:
+                logp[rows, q, read[q] - 1] = -.05
+        if other:
+            logp[rows, 1, read[1] - 1], logp[rows, 1, other - 1] = -.9, -.55
+        E.append((t0, t0 + LASTS, rows))
+        points, bar = np.full((24, 48), -9.), np.full((2, 5), -9.)
+        g, h = board(**g), board(**h)
+        for i in range(1, 25):
+            points[BAND[i - 1], cell(int(g[i]))] = -.05 if g[i] == h[i] else -.75
+            if g[i] != h[i]:
+                points[BAND[i - 1], cell(int(h[i]))] = -.65
+        if e > 4:  # no two pictures of the last board show it as well
+            points[BAND[1], cell(0)], points[BAND[1], cell(1)] = -.05 - .4 * (e - 4), -.05
+        bar[C1, int(-g[25])], bar[1 - C1, int(g[0])] = -.05, -.05
+        rests.append((t0 - STEP, points.astype(np.float32), bar.astype(np.float32), np.ones(24, np.float32)))
+    return ms, peaks.astype(np.float32), logp.astype(np.float32), E, rests, end
 
 
 def rolls():
@@ -157,12 +203,12 @@ def decoded(prior):
     out = dict(score=float(score), steps=[[int(i), kind, [int(v) for v in g], [int(v) for v in jet] if jet else None, int(jo)]
                                           for i, kind, g, jet, jo in steps])
     if prior:
-        out['traits'] = traits(steps, X['apr'], X, LJ)
-        out['wrong'] = doubts(out['traits'])
+        out['traits'], out['seen'] = traits(steps, X['apr'], X, LJ)
+        out['wrong'], out['states'] = doubts(out['traits'])
     return out
 
 
-CAP, MISSED_NEAR, LAST = 12., 5, 3
+CAP, MISSED_NEAR, LAST, SLACK = 12., 5, 3, 1e-6
 COLUMN = np.arange(26)
 
 
@@ -180,14 +226,54 @@ def counts(logs, held):
     return out
 
 
+def chances(kind, i, board, LJ):
+    """of each roll, before any play is weighed; the rules forbid a double on an opening board."""
+    out = np.log(ROLLS_PRIOR) if kind == 'manque' else np.array(LJ[i], dtype=float)
+    if (np.asarray(board)[:28] == PV.DEP[:28]).all():
+        out = out + np.log(1e-3) * np.array([a == b for a, b in PV.JETS])
+    return out
+
+
+def seen_alone(s, nxt, board, since, per, shown, LJ):
+    """[roll, board] the pictures and the dice prefer to those of step s, over the pictures taken while its board stood;
+    None when they prefer none, or when no picture shows it."""
+    i, kind, g, roll, side = s
+    was = PV.classes(np.asarray(board))
+    held = lambda boards, first: (C := PV.classes(np.asarray(boards)), np.where(C == was, since, first))
+
+    def prefers(j, a, b):
+        C, start = held([a, b], j)
+        shows = per.F(j + 1, start, C) - per.F(j, start, C)
+        return shows[0] >= shows[1]
+    a, b = i + 1, len(E) if nxt is None else nxt[0] + 1
+    if kind == 'manque' and i in shown and prefers(i, g, board):
+        a = i
+    if nxt is not None and nxt[1] != 'jet' and b > a and b - 1 in shown and not prefers(b - 1, g, nxt[2]):
+        b -= 1
+    if not shown & set(range(a, b)):
+        return None
+    dice = chances(kind, i, board, LJ)
+
+    def score(r, boards):
+        C, start = held(boards, a)
+        return dice[r] + per.F(b, start, C) - per.F(a, start, C)
+    best, seen = score(PV.JETS.index(tuple(roll)), [g])[0], None
+    for r, jet in enumerate(PV.JETS):
+        G = [PV.vers_abs(p, side) for p in PV.coups_legaux(PV.vers_abs(board, side), *jet)] or [np.asarray(board)]
+        for k, v in enumerate(score(r, G)):
+            if v > best + SLACK:
+                best, seen = v, [[int(d) for d in jet], [int(n) for n in G[k]]]
+    return seen
+
+
 def traits(steps, missed_prior, X, LJ):
     """what the doubt of each play is drawn from, as pkg/blunderdb/assist/doubt.go has it: one row a play, None
-    where a trait does not apply. `changed` is left to Go, whose decoder alone tells it."""
+    where a trait does not apply; then what the pictures alone prefer to each, None when it is the play itself."""
     per, n, shown = X['per'], len(E), set(range(len(E)))
     logs = np.diff(per.P, axis=0)
     hold = lambda g: PV.classes(np.asarray(g))
     ends = lambda s: s[0] + (s[1] == 'jet')
-    board, since, reached, missed, rows = PV.DEP, np.zeros(26, int), 0, [], []
+    board, since, reached, missed, rows, seen = PV.DEP, np.zeros(26, int), 0, [], [], []
     for q, s in enumerate(steps):
         i, kind, g, roll, side = s
         after, was = hold(g), hold(board)
@@ -208,11 +294,12 @@ def traits(steps, missed_prior, X, LJ):
                 if i in shown:
                     read0, held0 = counts(logs[i], was)
                     row['dcount'] = float(np.abs((read - read0) - (held - held0)).sum())
-            dice = np.log(ROLLS_PRIOR) if kind == 'manque' else LJ[i].copy()
+            dice = chances(kind, i, board, LJ)
             mine = PV.JETS.index(tuple(roll))
             if kind == 'jet':
-                row['dice_rank'], row['dice_gap'] = float((dice > dice[mine]).sum()), float(dice.max() - dice[mine])
-                row['dice_logp'] = float(dice[mine])
+                read = LJ[i]
+                row['dice_rank'], row['dice_gap'] = float((read > read[mine]).sum()), float(read.max() - read[mine])
+                row['dice_logp'] = float(read[mine])
             row['missed'] = float(kind == 'manque')
             row['missed_near'] = float(sum(e >= i - MISSED_NEAR for e in missed) + (nxt is not None and nxt[1] == 'manque'))
             same, other = -np.inf, -np.inf
@@ -222,8 +309,6 @@ def traits(steps, missed_prior, X, LJ):
                 C = hold(np.stack(G))
                 start = np.where(C == was, since, a)
                 score = dice[r] + prior + per.F(b, start, C) - per.F(a, start, C)
-                if (board[:28] == PV.DEP[:28]).all() and jet[0] == jet[1]:
-                    score = score + np.log(1e-3)
                 if r != mine:
                     other = max(other, score.max())
                     continue
@@ -234,36 +319,49 @@ def traits(steps, missed_prior, X, LJ):
             row['margin_play'], row['margin_roll'] = cap(chosen - same), cap(chosen - other)
             row['skipped'] = float(i - reached + (n if nxt is None else nxt[0]) - ends(s))
             row['unshown'] = float(not pictures)
+            changed = seen_alone(s, nxt, board, since, per, shown, LJ)
+            row['changed'] = float(changed is not None)
+            seen.append(changed)
             rows.append([None if row[k] is None else float(row[k]) for k in NAMES])
         if kind == 'manque':
             missed.append(i)
         board, since, reached = np.asarray(g), now, ends(s)
-    return rows
+    return rows, seen
 
 
 ROLLS_PRIOR = np.array([(1 if a == b else 2) / 36 for a, b in PV.JETS])
 MODEL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../pkg/blunderdb/assist/doubt.json')))
-NAMES = [k for k in MODEL['names'] if k != 'changed']
+NAMES = MODEL['names']
 
 
 def doubts(rows):
-    """the chance that each play is wrong, the prior having changed none."""
-    out = []
+    """the chance that each play is wrong, and how sure it is."""
+    wrong, states = [], []
     for row in rows:
-        x = np.array([np.nan if v is None else v for v in row + [0.]])
+        x = np.array([np.nan if v is None else v for v in row])
         x = np.where(np.isnan(x), MODEL['missing'], x)
-        out.append(float(1 / (1 + np.exp(-((x - MODEL['mean']) / MODEL['scale'] @ np.array(MODEL['weights']) + MODEL['bias'])))))
-    return out
+        p = float(1 / (1 + np.exp(-((x - MODEL['mean']) / MODEL['scale'] @ np.array(MODEL['weights']) + MODEL['bias']))))
+        is_ = dict(zip(NAMES, row))
+        wrong.append(p)
+        states.append('uncertain' if is_['missed'] or is_['unshown'] else 'check' if is_['changed'] or p > MODEL['threshold'] else 'sure')
+    return wrong, states
 
 
 def b64(a, dtype='<f4'):
     return base64.b64encode(np.ascontiguousarray(a).astype(dtype).tobytes()).decode()
 
 
-trace = dict(version=1, durationMs=int(END),
-             dice=dict(radius=8, ms=b64(MS, '<i4'), peaks=b64(PEAKS), logp=b64(LOGP), black=[]),
-             view=dict(homeRight=H & 1 == 0, player1Bottom=False, player1Light=C1 == 1),
-             rests=[dict(previousEndMs=int(E[i - 1][1]) if i else None, rollMs=int(E[i][0]), ms=int(at), points=b64(p), bar=b64(b), seen=b64(s))
-                    for i, (at, p, b, s) in enumerate(RESTS)])
+def reference(drawn, priors):
+    global MS, PEAKS, LOGP, E, RESTS
+    MS, PEAKS, LOGP, E, RESTS, end = drawn
+    trace = dict(version=1, durationMs=int(end),
+                 dice=dict(radius=8, ms=b64(MS, '<i4'), peaks=b64(PEAKS), logp=b64(LOGP), black=[]),
+                 view=dict(homeRight=H & 1 == 0, player1Bottom=False, player1Light=C1 == 1),
+                 rests=[dict(previousEndMs=int(E[i - 1][1]) if i else None, rollMs=int(E[i][0]), ms=int(at), points=b64(p), bar=b64(b), seen=b64(s))
+                        for i, (at, p, b, s) in enumerate(RESTS)])
+    return dict(names=NAMES, trace=trace, **{key: decoded(prior) for key, prior in priors})
+
+
+match = dict(reference(draw(), (('on', True), ('off', False))), flipped=reference(flipped(), (('on', True),)))
 with open(DEST, 'w') as f:
-    json.dump(dict(names=NAMES, trace=trace, on=decoded(True), off=decoded(False)), f)
+    json.dump(match, f)

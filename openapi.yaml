@@ -12256,7 +12256,7 @@ components:
           nullable: true
     transcription_AssistBatch:
       type: object
-      description: "Opaque: see the Go type transcription.AssistBatch (defined outside internal/server, not expanded here). a run of Propositions nothing later in the video can change, to record with assist_propose: revision the draft was read at, at, actions, seen (index, steps and notation of the play the pictures alone show where the engine's prior changed it), ms reached of durationMs, done on the last one, until the slot of the user's roll that stopped it."
+      description: "Opaque: see the Go type transcription.AssistBatch (defined outside internal/server, not expanded here). a run of Propositions nothing later in the video can change, to record with assist_propose: revision the draft was read at, at, actions, seen (index, dice, steps and notation of the roll and play the pictures alone show where the engine's prior changed them), ms reached of durationMs, done on the last one, until the slot of the user's roll that stopped it."
     transcription_Candidates:
       type: object
       description: "Opaque: see the Go type transcription.Candidates (defined outside internal/server, not expanded here). side and dice of the roll being entered (dice high first) and candidates, every legal play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best first; unranked true lists them in the generator's order. An empty list is a dance."

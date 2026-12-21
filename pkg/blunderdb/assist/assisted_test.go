@@ -118,6 +118,21 @@ func (a *assisted) gameOf(p int) int {
 	return a.Plays[*it.Play].Game
 }
 
+// after is where the decoding goes on from once element p of the match, of n events, is known.
+func (a *assisted) after(p, n int) (event int, beam []*hypothesis, noNewGame bool) {
+	it := a.Sequence[p]
+	if it.Play == nil {
+		event = min(max(it.Event, 0), n)
+		return event, []*hypothesis{startAt(event, openingBoard, it.Side)}, true
+	}
+	c := a.Plays[*it.Play]
+	if event = c.Event; c.OnEvent {
+		event++
+	}
+	event = min(event, n)
+	return event, []*hypothesis{startAt(event, boardFrom(c.After), -c.Side)}, false
+}
+
 func (a *assisted) run(t *testing.T, d *decoder) {
 	t.Helper()
 	i0, p, noNewGame := 0, 0, false
@@ -157,20 +172,7 @@ func (a *assisted) run(t *testing.T, d *decoder) {
 		if p >= len(a.Sequence) {
 			return
 		}
-		it := a.Sequence[p]
-		var from *hypothesis
-		if noNewGame = it.Play == nil; noNewGame {
-			i0 = min(max(it.Event, 0), len(d.dice))
-			from = startAt(i0, openingBoard, it.Side)
-		} else {
-			c := a.Plays[*it.Play]
-			if i0 = c.Event; c.OnEvent {
-				i0++
-			}
-			i0 = min(i0, len(d.dice))
-			from = startAt(i0, boardFrom(c.After), -c.Side)
-		}
-		beam = []*hypothesis{from}
+		i0, beam, noNewGame = a.after(p, len(d.dice))
 		p++
 		if i0 < len(d.dice) {
 			continue

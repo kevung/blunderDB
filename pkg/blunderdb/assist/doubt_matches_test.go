@@ -13,22 +13,30 @@ import (
 // to, a file a match, which vision-proto's doubt/fit.py fits the map on. No part of the repository.
 const traitsEnv = "BLUNDERDB_ASSIST_TRAITS"
 
+// doubtsEnv names the folder of the maps fit.py fitted without each match, a file a
+// match, that its replay by a trusting transcriber is judged with.
+const doubtsEnv = "BLUNDERDB_ASSIST_DOUBTS"
+
 // proposition is one play the decoder proposed, and what became of it.
 type proposition struct {
 	Match string `json:"match"`
-	// Path is "assisted", corrected at each first error, or "full", never corrected.
+	// Path is "assisted", corrected at each first error, "full", never corrected, or
+	// "trusted", corrected where a play that is not sure is wrong.
 	Path  string `json:"path"`
 	Turn  int    `json:"turn"`
 	Event int    `json:"event"`
 	Wrong bool   `json:"wrong"`
+	State Doubt  `json:"state"`
 	// Traits are traitNames', null where one does not apply.
 	Traits []*float64 `json:"traits"`
 }
 
 func (d *decoder) proposition(at *walk, n, next *node) (out proposition) {
-	_, changed := d.seenAlone(n, at.board, next)
+	_, _, changed := d.seenAlone(at, n.step, next)
 	out.Event = n.step.event
-	for _, v := range d.traitsOf(at, n.step, next, changed) {
+	x := d.traitsOf(at, n.step, next, changed)
+	out.State, _ = d.doubtOf(&x)
+	for _, v := range x {
 		if math.IsNaN(v) {
 			out.Traits = append(out.Traits, nil)
 		} else {
@@ -38,22 +46,125 @@ func (d *decoder) proposition(at *walk, n, next *node) (out proposition) {
 	return out
 }
 
-// played says whether the match has the play s says, at its event or one beside.
-func (o *oracle) played(s step) bool {
-	return slices.ContainsFunc(o.Sequence, func(it struct {
+// find is the element of the match s says, at its event or one beside; -1 when none is.
+func (o *oracle) find(s step) int {
+	return slices.IndexFunc(o.Sequence, func(it struct {
 		Play    *int
 		NewGame int
 		Side    side
 		Event   int
 	}) bool {
 		if it.Play == nil {
-			return false
+			// The event a game starts before is read off the plays around it.
+			return s.kind == newGame && s.side == it.Side && max(it.Event-s.event, s.event-it.Event) <= 2
 		}
 		c := o.Plays[*it.Play]
 		dice := c.Dice
 		slices.Sort(dice[:])
-		return c.Side == s.side && s.board == boardFrom(c.After) && max(c.Event-s.event, s.event-c.Event) <= 1 &&
+		return s.kind != newGame && c.Side == s.side && s.board == boardFrom(c.After) && max(c.Event-s.event, s.event-c.Event) <= 1 &&
 			(c.Imposed || rolls[s.roll] == dice)
+	})
+}
+
+// key orders the elements of the match by event, what happened before one coming first.
+func (o *oracle) key(p int) int {
+	it := o.Sequence[p]
+	if it.Play == nil {
+		return 2 * it.Event
+	}
+	c := o.Plays[*it.Play]
+	if c.OnEvent {
+		return 2*c.Event + 1
+	}
+	return 2 * c.Event
+}
+
+// trusted replays the transcription by someone who looks at the plays that are not
+// sure, and at no other: a wrong one is corrected, and the decoder goes on from there;
+// a sure one stays, wrong or not, and what follows is decoded on top of it.
+func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) (corrected int) {
+	t.Helper()
+	i0, p, noNewGame := 0, 0, false
+	beam := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
+	for {
+		stopped := false
+		if err := settle(d, i0, beam, noNewGame, func(at *walk, n, next *node) bool {
+			s := n.step
+			found := a.find(s)
+			state := Uncertain // the end of the game before a new one is only supposed
+			if s.kind != newGame {
+				one := d.proposition(at, n, next)
+				one.Turn, one.Wrong = corrected, found < 0
+				state = one.State
+				shown(one)
+			}
+			if found >= 0 {
+				p = max(p, found+1)
+				return true
+			}
+			if stopped = state != Sure; stopped {
+				return false
+			}
+			// It stands for what was played then, and hides what was before.
+			here := 2 * s.event
+			if s.kind == rolled {
+				here++
+			}
+			for p < len(a.Sequence) && a.key(p) < here {
+				p++
+			}
+			if p < len(a.Sequence) && a.key(p) == here {
+				p++
+			}
+			return true
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if !stopped || p >= len(a.Sequence) {
+			return corrected
+		}
+		corrected++
+		i0, beam, noNewGame = a.after(p, len(d.dice))
+		if p++; i0 >= len(d.dice) {
+			return corrected
+		}
+	}
+}
+
+func writePlays(t *testing.T, dir, name string, plays []proposition) {
+	t.Helper()
+	raw, err := json.Marshal(struct {
+		Names []string      `json:"names"`
+		Plays []proposition `json:"plays"`
+	}{traitNames[:], plays})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, name+".json"), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Writes the plays; it judges nothing.
+func TestWholeMatches_TrustedWhereSure(t *testing.T) {
+	out, maps := os.Getenv(traitsEnv), os.Getenv(doubtsEnv)
+	if out == "" || maps == "" {
+		t.Skipf("%s or %s is not set", traitsEnv, doubtsEnv)
+	}
+	defer func(m doubtModel) { fitted = m }(fitted)
+	eachMatch(t, func(t *testing.T, dir string) {
+		name := filepath.Base(dir)
+		fitted = doubtModel{}
+		readJSON(t, filepath.Join(maps, name+".json"), &fitted)
+		m := readMatch(t, dir)
+		var all []proposition
+		a := &assisted{match: m}
+		corrected := a.trusted(t, m.decoder(true, sideBySide), func(p proposition) {
+			p.Match, p.Path = name, "trusted"
+			all = append(all, p)
+		})
+		t.Logf("%s: %d plays, %d corrections", name, len(all), corrected)
+		writePlays(t, out, name+".trusted", all)
 	})
 }
 
@@ -82,21 +193,12 @@ func TestWholeMatches_TraitsOfEveryPlay(t *testing.T) {
 		both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
 		if err := settle(d, 0, both, false, func(at *walk, n, next *node) bool {
 			if n.step.kind != newGame {
-				add(d.proposition(at, n, next), "full", 0, !m.played(n.step))
+				add(d.proposition(at, n, next), "full", 0, m.find(n.step) < 0)
 			}
 			return true
 		}); err != nil {
 			t.Fatal(err)
 		}
-		raw, err := json.Marshal(struct {
-			Names []string      `json:"names"`
-			Plays []proposition `json:"plays"`
-		}{traitNames[:], all})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(out, name+".json"), raw, 0o600); err != nil {
-			t.Fatal(err)
-		}
+		writePlays(t, out, name, all)
 	})
 }

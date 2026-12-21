@@ -374,7 +374,7 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 			}
 			continue
 		}
-		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
+		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || seen[0].Dice != pos.Dice || !samePlay(seen[0].Steps, blunder.Steps) {
 			t.Errorf("with the prior: %v, seen %+v", actions[0].Steps, seen)
 		}
 		// The draft keeps why it is to check and what was seen, for who opens it later.
@@ -404,6 +404,64 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 				t.Errorf("decoded again without the prior, action %d: %v, %+v", i, a.Steps, a.Assist)
 			}
 		}
+	}
+}
+
+// The dice and the picture lean towards another roll and its play: the batch and the
+// draft say which, and the Proposition is to look at again.
+func TestAssist_SaysWhichRollThePriorChanged(t *testing.T) {
+	doc, _ := filmed(t, 3)
+	after := func(b domain.Board, side int, dice [2]int, notation string) domain.LegalPlay {
+		t.Helper()
+		for _, p := range domain.LegalMoves(&domain.Position{Board: b, PlayerOnRoll: side, DecisionType: domain.CheckerAction, Dice: dice}) {
+			if p.Notation == notation {
+				return p
+			}
+		}
+		t.Fatalf("no %v %s", dice, notation)
+		return domain.LegalPlay{}
+	}
+	first := after(domain.InitializePosition().Board, domain.Black, [2]int{3, 1}, "8/5 6/5")
+	reply := after(first.Result.Board, domain.White, [2]int{4, 2}, "8/4 6/4")
+	book := after(reply.Result.Board, domain.Black, [2]int{6, 2}, "24/18 13/11")
+	blunder := after(reply.Result.Board, domain.Black, [2]int{2, 2}, "13/11 6/4(3)")
+	var trace assist.Trace
+	if err := trace.UnmarshalJSON(assisttest.Trace([]assisttest.Roll{
+		{MS: assisttest.EveryMS, Dice: [2]int{3, 1}, Before: domain.InitializePosition().Board},
+		{MS: 2 * assisttest.EveryMS, Dice: [2]int{4, 2}, Before: first.Result.Board},
+		{MS: 3 * assisttest.EveryMS, Dice: [2]int{6, 2}, LeaningDice: [2]int{2, 2}, Before: reply.Result.Board},
+		// A long rest, for the dice not to pass for marks on the board.
+		{MS: 12 * assisttest.EveryMS, Dice: [2]int{6, 5}, Before: book.Result.Board, Leaning: &blunder.Result.Board},
+	})); err != nil {
+		t.Fatal(err)
+	}
+	svc := New(newStore(t), Options{})
+	st := draft(t, svc, doc.Header, nil)
+	var seen []AssistSeen
+	var actions []transcript.Action
+	for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace}, nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range b.Seen {
+			s.Index += len(actions)
+			seen = append(seen, s)
+		}
+		actions = append(actions, b.Actions...)
+	}
+	if len(actions) < 3 || actions[2].Dice != [2]int{6, 2} || !samePlay(actions[2].Steps, book.Steps) {
+		t.Fatalf("got %+v", actions)
+	}
+	if len(seen) != 1 || seen[0].Index != 2 || seen[0].Dice != [2]int{2, 2} || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
+		t.Errorf("seen %+v", seen)
+	}
+	want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: "22: 13/11 6/4(3)"}
+	st, err := svc.Apply(context.Background(), "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, Actions: actions})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := st.Annotated.Document.Actions[2].Assist; got == nil || *got != want {
+		t.Errorf("the draft holds %+v, want %+v", got, want)
 	}
 }
 

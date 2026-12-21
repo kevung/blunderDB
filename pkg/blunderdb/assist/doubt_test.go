@@ -11,49 +11,71 @@ import (
 // dice are float32 on both sides, rounded in another order.
 const traitGap = 1e-5
 
-// The traits of every play of the synthetic match, and the chance that it is wrong,
-// are those vision-proto's Python finds with the coefficients embedded here.
+// The traits of every play of the synthetic matches, what the pictures alone prefer to
+// it, the chance that it is wrong and how sure it is are those Python finds with the
+// coefficients embedded here.
 func TestSyntheticMatch_DoubtedAsPython(t *testing.T) {
-	s, trace := readSynthetic(t)
-	changed := slices.Index(traitNames[:], "changed")
-	if !slices.Equal(fitted.Names, traitNames[:]) || changed != nTraits-1 || !slices.Equal(s.Names, traitNames[:changed]) {
-		t.Fatalf("traits %v, embedded %v, Python's %v", traitNames, fitted.Names, s.Names)
+	s := readSynthetic(t)
+	if !slices.Equal(fitted.Names, traitNames[:]) {
+		t.Fatalf("traits %v, embedded %v", traitNames, fitted.Names)
 	}
-	d, err := NewDecoder(context.Background(), trace, Options{Each: sideBySide})
-	if err != nil {
-		t.Fatal(err)
-	}
-	row, seen := 0, [nTraits]bool{}
-	both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
-	if err := settle(d.d, 0, both, false, func(at *walk, n, next *node) bool {
-		if n.step.kind == newGame {
-			return true
+	seen, states, changedRoll := [nTraits]bool{}, map[Doubt]bool{}, false
+	for name, m := range map[string]*drawn{"match": &s.drawn, "flipped": &s.Flipped} {
+		if !slices.Equal(m.Names, traitNames[:]) {
+			t.Fatalf("traits %v, Python's %v", traitNames, m.Names)
 		}
-		if row >= len(s.On.Traits) {
-			t.Fatalf("Python has %d plays only", row)
+		d, err := NewDecoder(context.Background(), m.trace(t), Options{Each: sideBySide})
+		if err != nil {
+			t.Fatal(err)
 		}
-		got := d.d.traitsOf(at, n.step, next, false)
-		for i, want := range s.On.Traits[row] {
-			if want == nil != math.IsNaN(got[i]) || want != nil && math.Abs(got[i]-*want) > traitGap {
-				t.Errorf("play %d, %s: %v, Python %v", row, traitNames[i], got[i], want)
+		row, python := 0, m.On
+		if n := len(python.Traits); len(python.Wrong) != n || len(python.States) != n || len(python.Seen) != n {
+			t.Fatalf("%s: %d plays in Python, %d chances, %d states, %d seen", name, n, len(python.Wrong), len(python.States), len(python.Seen))
+		}
+		both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
+		if err := settle(d.d, 0, both, false, func(at *walk, n, next *node) bool {
+			if n.step.kind == newGame {
+				return true
 			}
-			seen[i] = seen[i] || want != nil && *want != 0
+			if row >= len(python.Traits) {
+				t.Fatalf("%s: Python has %d plays only", name, row)
+			}
+			board, roll, changed := d.d.seenAlone(at, n.step, next)
+			if want := python.Seen[row]; changed != (want != nil) || changed && (rolls[roll] != [2]int(want[0]) || board != boardFrom(want[1])) {
+				t.Errorf("%s, play %d: seen %v %v %v, Python %v", name, row, changed, rolls[roll], board, want)
+			}
+			changedRoll = changedRoll || changed && roll != n.step.roll && python.States[row] == Check
+			got := d.d.traitsOf(at, n.step, next, changed)
+			for i, want := range python.Traits[row] {
+				if want == nil != math.IsNaN(got[i]) || want != nil && math.Abs(got[i]-*want) > traitGap {
+					t.Errorf("%s, play %d, %s: %v, Python %v", name, row, traitNames[i], got[i], want)
+				}
+				seen[i] = seen[i] || want != nil && *want != 0
+			}
+			state, p := d.d.doubtOf(&got)
+			if want := python.Wrong[row]; math.Abs(p-want) > traitGap {
+				t.Errorf("%s, play %d: wrong with %v, Python %v", name, row, p, want)
+			}
+			if want := python.States[row]; state != want {
+				t.Errorf("%s, play %d: %s, Python %s", name, row, state, want)
+			}
+			states[state] = true
+			row++
+			return true
+		}); err != nil {
+			t.Fatal(err)
 		}
-		if p, want := fitted.wrong(&got), s.On.Wrong[row]; math.Abs(p-want) > traitGap {
-			t.Errorf("play %d: wrong with %v, Python %v", row, p, want)
+		if row != len(python.Traits) {
+			t.Errorf("%s: %d plays, Python %d", name, row, len(python.Traits))
 		}
-		row++
-		return true
-	}); err != nil {
-		t.Fatal(err)
 	}
-	if row != len(s.On.Traits) || row != len(s.On.Wrong) {
-		t.Errorf("%d plays, Python %d", row, len(s.On.Traits))
-	}
-	for i := range changed {
+	for i := range seen {
 		if !seen[i] {
-			t.Errorf("no play of the match has %s", traitNames[i])
+			t.Errorf("no play has %s", traitNames[i])
 		}
+	}
+	if len(states) != 3 || !changedRoll {
+		t.Errorf("states %v; a roll changed by the prior: %v", states, changedRoll)
 	}
 }
 

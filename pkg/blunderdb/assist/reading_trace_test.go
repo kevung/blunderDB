@@ -24,7 +24,8 @@ func (c *endsAfter) Err() error {
 // A correction makes a decoding stale while its trace may still be being read: it stops
 // there too, wherever it is.
 func TestNewDecoder_StopsWithItsContext(t *testing.T) {
-	_, trace := readSynthetic(t)
+	s := readSynthetic(t)
+	trace := s.trace(t)
 	events, err := trace.Events()
 	if err != nil {
 		t.Fatal(err)

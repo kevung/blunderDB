@@ -303,7 +303,7 @@ func (s *state) step(i int, a Action) ActionInfo {
 			info.add(UnrecordedMove, RuleUnrecorded, nil, "the record does not say what was played")
 		} else if a.Kind == KindDance {
 			info.After = s.board
-			info.Notation = "Cannot Move"
+			info.Notation = DanceNotation
 			if len(legal) > 0 {
 				info.add(IllegalMove, RuleDancePlayable, nil, "the roll allows a play, so no dance is possible")
 			}

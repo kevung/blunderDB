@@ -195,8 +195,8 @@ var opaqueNotes = map[string]string{
 		"and player1Light; rests, one for each roll shown, hold previousEndMs, rollMs, ms, points (24 bands of 3 colours by 16 " +
 		"counts), bar (2 of 5) and seen (24). Arrays are little-endian float32 (ms: int32) in base64, log-probabilities natural.",
 	"transcription.AssistBatch": "a run of Propositions nothing later in the video can change, to record with assist_propose: " +
-		"revision the draft was read at, at, actions, seen (index, steps and notation of the play the pictures alone show where " +
-		"the engine's prior changed it), ms reached of durationMs, done on the last one, until the slot of the user's roll that " +
+		"revision the draft was read at, at, actions, seen (index, dice, steps and notation of the roll and play the pictures " +
+		"alone show where the engine's prior changed them), ms reached of durationMs, done on the last one, until the slot of the user's roll that " +
 		"stopped it.",
 	"transcript.Action": "one act of the transcription, in the document's format (format_version 4). An Action " +
 		"carrying assist is a Proposition of an assistant: assist.state is sure, check or uncertain (the last two " +

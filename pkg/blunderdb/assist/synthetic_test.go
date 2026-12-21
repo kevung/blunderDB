@@ -16,37 +16,57 @@ const scoreGap = 24 * 6e-8
 // and off (tools/vision/synthetic_reference.py). Unlike the recorded ones it belongs
 // to the repository: its trace holds a case of each rule.
 type synthetic struct {
-	// Names are those of the traits, but for the last: only the decoder tells it.
+	drawn
+	// Flipped is a few rolls, of which the prior changes one: a roll, not a play.
+	Flipped drawn
+}
+
+type drawn struct {
 	Names   []string
 	Trace   json.RawMessage
 	On, Off struct {
-		Score  float64
-		Steps  [][5]any
+		Score float64
+		Steps [][5]any
+		// Traits, Wrong and States are, for each play, what its doubt is drawn from,
+		// the chance that it is wrong and how sure it is; Seen the roll and the board
+		// the pictures alone prefer, none when they are the play's.
 		Traits [][]*float64
 		Wrong  []float64
+		States []Doubt
+		Seen   []*[2][]int
 	}
 }
 
-func readSynthetic(t *testing.T) (s synthetic, trace *Trace) {
+func readSynthetic(t *testing.T) (s synthetic) {
 	t.Helper()
 	readJSON(t, "testdata/synthetic.json", &s)
-	trace, err := ParseTrace(s.Trace)
+	return s
+}
+
+func (d *drawn) trace(t *testing.T) *Trace {
+	t.Helper()
+	trace, err := ParseTrace(d.Trace)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return s, trace
+	return trace
 }
 
 func TestSyntheticMatch_DecodedAsPython(t *testing.T) {
-	s, trace := readSynthetic(t)
+	s := readSynthetic(t)
 	for _, set := range []struct {
 		name    string
+		trace   *Trace
 		noPrior bool
 		score   float64
 		steps   [][5]any
-	}{{"on", false, s.On.Score, s.On.Steps}, {"off", true, s.Off.Score, s.Off.Steps}} {
+	}{
+		{"on", s.trace(t), false, s.On.Score, s.On.Steps},
+		{"off", s.trace(t), true, s.Off.Score, s.Off.Steps},
+		{"flipped", s.Flipped.trace(t), false, s.Flipped.On.Score, s.Flipped.On.Steps},
+	} {
 		t.Run(set.name, func(t *testing.T) {
-			d, err := NewDecoder(context.Background(), trace, Options{NoPrior: set.noPrior, Each: sideBySide})
+			d, err := NewDecoder(context.Background(), set.trace, Options{NoPrior: set.noPrior, Each: sideBySide})
 			if err != nil {
 				t.Fatal(err)
 			}

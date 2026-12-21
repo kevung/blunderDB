@@ -34,6 +34,8 @@ type Roll struct {
 	// Leaning, when there is one, is the board the picture shows a little better than
 	// Before: it hesitates wherever the two differ.
 	Leaning *domain.Board
+	// LeaningDice, when there are, are the faces the dice look a little more like.
+	LeaningDice [2]int
 }
 
 // Trace is the JSON of the trace showing rolls, in order. Nothing is read of the
@@ -54,14 +56,26 @@ func Trace(rolls []Roll, unseen ...assist.Span) []byte {
 		}
 		ms = binary.LittleEndian.AppendUint32(ms, uint32(at))
 		for k := range peaks {
-			x, y, height, face := 0., 0., 0., 7
+			x, y, height, face, other := 0., 0., 0., 7, 0
 			if next < len(rolls) && at >= rolls[next].MS && k < 2 {
 				// The dice never fall twice at the same place.
 				x, y, height, face = float64(20+next*37%700+k*30), float64(20+next*61%400), 0.9, rolls[next].Dice[k]
+				if other = rolls[next].LeaningDice[k]; other == face {
+					other = 0
+				}
 			}
 			heights = floats(heights, x, y, height)
 			for c := 1; c <= classes; c++ {
-				logp = floats(logp, likely(c == face))
+				switch {
+				case other == 0:
+					logp = floats(logp, likely(c == face))
+				case c == face:
+					logp = floats(logp, -0.75)
+				case c == other:
+					logp = floats(logp, -0.65)
+				default:
+					logp = floats(logp, doubt)
+				}
 			}
 		}
 	}

@@ -105,6 +105,9 @@ const (
 // its saved Move and ingest.RenderMAT share, so a .mat round trip keeps it.
 const UnrecordedNotation = "???"
 
+// DanceNotation is how a roll without a legal play is written.
+const DanceNotation = "Cannot Move"
+
 // Action is one player's act. Side and Kind are common to all of them; the remaining
 // fields belong to one Kind each (fonctionnel.md §1.2).
 //
