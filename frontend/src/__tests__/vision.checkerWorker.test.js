@@ -113,3 +113,23 @@ describe('the board of a camera that moved', () => {
         expect(worker.shown).toHaveLength(1);
     });
 });
+
+describe('the rests compared off the page', () => {
+    /** @param {number} grey */
+    const frame = (grey) => ({ width: 160, height: 120, data: new Uint8ClampedArray(160 * 120 * 4).fill(grey) });
+
+    it('keeps one thumbnail per picture, picks the one nearest the median of all of them, and forgets them', async () => {
+        const post = vi.fn();
+        const core = createCheckerWorkerCore({ post, loader: /** @type {any} */ ({}) });
+        // Twelve pictures, no cap: the odd ones out are the first and the last.
+        const greys = [10, 100, 101, 100, 99, 100, 100, 101, 100, 99, 100, 250];
+        for (const [i, grey] of greys.entries()) await core.handle({ id: i, kind: 'thumbnail', image: frame(grey) });
+        expect(post.mock.calls.at(-1)?.[0]).toEqual({ id: 11, result: 12 });
+        await core.handle({ id: 50, kind: 'choose' });
+        const { index, distance } = /** @type {any} */ (post.mock.calls.at(-1))[0].result;
+        expect(greys[index]).toBe(100);
+        expect(distance).toBeLessThan(2);
+        await core.handle({ id: 51, kind: 'choose' });
+        expect(post.mock.calls.at(-1)?.[0]).toEqual({ id: 51, result: null });
+    });
+});

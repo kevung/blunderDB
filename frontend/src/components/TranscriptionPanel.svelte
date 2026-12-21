@@ -1006,7 +1006,7 @@
             computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
                 ({ trace, timings }) => {
                     if (control.signal.aborted) return;
-                    logger.info('assistant passes (ms):', JSON.stringify(timings));
+                    logger.log('assistant passes (ms):', JSON.stringify(timings));
                     const at = afterUserActions(get(transcriptionStore)?.annotated?.document?.actions ?? []);
                     transcriptionDecodingStore.set({ id, key, trace, at });
                 },

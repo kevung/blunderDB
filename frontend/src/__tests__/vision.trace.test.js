@@ -70,6 +70,32 @@ describe('rest pass', () => {
         expect(rests.map(({ points }) => points[0])).toEqual([1250, 8750, 15500]);
     });
 
+    it('compares every picture of a window through the comparer it is given, capped at none', async () => {
+        const seen = /** @type {number[]} */ ([]);
+        /** @type {number[]} */
+        let window = [];
+        const comparer = {
+            add: async (/** @type {any} */ image) => void window.push(image.ms),
+            choose: async () => {
+                seen.push(window.length);
+                const out = { index: window.length - 1 };
+                window = [];
+                return out;
+            }
+        };
+        const rests = await run({
+            capture: fakeCapture(),
+            events: [
+                { t0: 5000, t1: 6000 },
+                { t0: 600000, t1: 601000 }
+            ],
+            comparer
+        });
+        // Ten minutes without an event: one picture every 250 ms, none left out.
+        expect(seen[1]).toBeGreaterThan(2000);
+        expect(rests).toHaveLength(2);
+    });
+
     it('a finished pass is read back without a picture, and a moved event is read again', async () => {
         await run({ capture: fakeCapture(), events: EVENTS });
         const same = fakeCapture();

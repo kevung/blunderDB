@@ -38,7 +38,7 @@ const spawnChecker = () => new Worker(new URL('../vision/checkerWorker.js', impo
  * @param {{ corners: [number, number][], player1: { at: [number, number], ms: number } }} options.calibration
  * @param {(progress: TraceProgress) => void} [options.onprogress]
  * @param {AbortSignal} [options.signal]
- * @param {object} [options.deps] ce que les tests remplacent
+ * @param {any} [options.deps] ce que les tests remplacent
  * @returns {Promise<{ trace: import('../vision/trace.js').Trace, timings: TraceTimings }>}
  */
 export async function computeTrace({ src, key, calibration, onprogress = () => {}, signal, deps = {} }) {
@@ -75,7 +75,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             times: frameTimes(video.duration),
             store: diceStore,
             signal,
-            onProgress: (p) => onprogress(p.stage === 'read' ? { stage: 'dice', done: p.done, total: p.total } : { stage: 'prepare', done: p.done, total: p.total })
+            onProgress: (/** @type {any} */ p) => onprogress(p.stage === 'read' ? { stage: 'dice', done: p.done, total: p.total } : { stage: 'prepare', done: p.done, total: p.total })
         });
         timings.diceMs = now() - t;
 
@@ -97,14 +97,14 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         stores.push(restStore);
         const rests = await restPass({
             capture,
-            events: found.map((e) => ({ t0: e.t0, t1: e.t1 })),
+            events: found.map((/** @type {any} */ e) => ({ t0: e.t0, t1: e.t1 })),
             corners,
             calibrationMs: player1.ms,
-            read: (image) => ask(image, { kind: 'board' }),
-            comparer: { add: (image) => ask(image, { kind: 'thumbnail' }), choose: () => own.ask({ kind: 'choose' }) },
+            read: (/** @type {any} */ image) => ask(image, { kind: 'board' }),
+            comparer: { add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }), choose: () => own.ask({ kind: 'choose' }) },
             store: restStore,
             signal,
-            onProgress: (p) => onprogress({ stage: 'rests', ...p })
+            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p })
         });
         timings.restsMs = now() - t;
         return { trace: buildTrace({ durationMs, dice, view, rests }), timings };

@@ -68,7 +68,7 @@ export function assistCounts(annotated) {
  * La raison d'une Proposition, en mots : les clés du moteur sont traduites, un texte libre passe tel
  * quel. Un coup changé par l'a priori dit les deux coups, le choisi et le vu.
  *
- * @param {{reason?: string, seen?: string}} assist
+ * @param {{state?: string, reason?: string, seen?: string}} assist
  * @param {string} chosen la notation du coup de l'Action
  * @param {(key: string, params?: Record<string, unknown>) => string} t
  */
