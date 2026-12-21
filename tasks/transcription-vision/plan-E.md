@@ -258,6 +258,9 @@ sont réajustés comme avant.
   R1 3,5 % ; R2 8,4 % ; R3 5,6 % ; R4 1,6 % ; N291 4,8 % ; N293 10,8 % ; N297 0,0 % ; N299 7,9 %.
   Première mesure : 66 sur 1199, 5,5 % [4,3-7,0]. Les 2 % ne valent donc que pour un coup dont tout ce qui précède est juste. Après une
   erreur non corrigée, le décodeur se trompe avec assurance.
+- **Reste hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
+  non le jet ou le coup d'un même événement. Décodés aussi sans a priori, les huit matchs en montrent un seul parmi les sûrs
+  partis du même plateau : R4, événement 254, sûr et juste. Le trouver toujours demande un second décodage : à décider avant P7.
 - **L'utilisateur qui se fie aux sûrs** (information, hors de la règle ; `TestWholeMatches_TrustedWhereSure`, `doubt/trusted.py`).
   Il corrige un coup faux s'il est à vérifier ou incertain, et le décodeur repart de là ; une erreur sûre reste en place et la
   suite se décode par-dessus. Chaque match est jugé par la carte ajustée sans lui :
