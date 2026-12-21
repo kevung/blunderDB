@@ -20,14 +20,17 @@ le beaver et a sa propre table d'équité de match.
 2. **Un niveau est un nom**, jamais un nombre de plis. Il porte l'étiquette de profondeur sous
    laquelle il s'enregistre et dit s'il est assez rapide pour un geste. gammonNet nomme les siens
    « 0-ply » à « 4-ply ».
-3. **Une capacité absente n'est pas une erreur** : beaver, table au choix, élagage. Un moteur sans
-   table au choix ne reçoit pas celle de la bibliothèque et son verdict s'enregistre sans table
-   (ADR-0068). Ce que le panneau ajoute à la décision (chances avant le jet, course) est une
+3. **Une capacité absente n'est pas une erreur** : beaver, table au choix, élagage. Un moteur à
+   table fixe ne reçoit pas celle de la bibliothèque et son verdict s'enregistre avec un `met_id`
+   nul, qui se lit Kazaross-XG2 (ADR-0068) : sa table doit être celle-là. C'est le cas de Grebe ;
+   une autre table fixe devra être marquée. Ce que le panneau ajoute à la décision (chances avant le jet, course) est une
    interface facultative.
 4. **Deux moteurs, un par source d'analyse.** Péremption et remplacement sont des méthodes de
    `engine.Identity` : un moteur ne périme et ne remplace que ses propres entrées. Le remplacement
-   suit l'étiquette du verdict écrit. Une ligne qui porte aussi l'entrée d'un autre moteur n'est
-   jamais périmée, moteur embarqué compris.
+   suit l'étiquette du verdict écrit. Une ligne dont la vue principale porte l'entrée d'un autre
+   moteur n'est jamais périmée, moteur embarqué compris ; une source présente seulement dans
+   `AllCheckerAnalyses` ou `AllCubeAnalyses` n'empêche pas la péremption, et le remplacement la
+   garde.
 5. **Une seule échelle sort de la couture** : celle de l'ADR-0019.
 6. **Un seul budget de cœurs** (`ProcessCores`) et une seule place de lot par bibliothèque, quel
    que soit le moteur. Une annulation s'enveloppe dans `context.Canceled`.
@@ -39,7 +42,9 @@ le beaver et a sa propre table d'équité de match.
 
 ## Conséquences
 
-- Ajouter un moteur : son paquet, son adaptateur dans `analyst`, une ligne du registre. L'offrir à
+- Ajouter un moteur : son paquet, son adaptateur dans `analyst`, une ligne du registre, et
+  son dialecte de notation (écrit-il « * » sur une frappe ?) dans `engine.EngineMarksHits` et son
+  double `engineMarksHits` de `frontend/src/utils/moveNotation.js`. L'offrir à
   l'utilisateur est un travail à part : aucun écran, drapeau ni route ne propose de choix ici.
 - Une étiquette de profondeur sans « -ply » est inconnue de `domain.AnalysisDepthRank` : le moteur
   qui en introduit une lui donne son rang, sinon la fusion la classe sous toutes les autres.

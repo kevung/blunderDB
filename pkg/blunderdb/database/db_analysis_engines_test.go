@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -44,7 +45,7 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 	if sum, err := AnalyzeMissing(ctx, d, quick, 1, nil, nil); err != nil || sum.Evaluated != 1 {
 		t.Fatalf("filling the gap with the second engine: %+v, %v", sum, err)
 	}
-	if e, depth := label(theirs); e != "Fake 1" || depth != "Quick" {
+	if e, depth := label(theirs); e != "Fake 1" || depth != "fake shallow" {
 		t.Fatalf("stored under %q %q", e, depth)
 	}
 
@@ -86,6 +87,45 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 	}
 	if _, err := AnalyzeMissing(ctx, d, analyst.Settings{Engine: analysttest.Name, Level: "2-ply"}, 1, nil, nil); err == nil {
 		t.Error("a level the engine does not have was accepted")
+	}
+}
+
+// An unknown engine or level is an error even when no position is left to
+// analyse: a silent success would hide the mistake until one is.
+func TestBatchRefusesUnknownSettingsWithoutAGap(t *testing.T) {
+	d := newBatchTestDB(t)
+	for _, s := range []analyst.Settings{{Engine: "nobody", Level: "2-ply"}, {Level: "nothing"}} {
+		if _, err := AnalyzeMissing(context.Background(), d, s, 1, nil, nil); err == nil {
+			t.Errorf("%+v accepted on an empty library", s)
+		}
+	}
+}
+
+// Cancelling a batch of a second engine leaves the position in hand unwritten
+// and counts it as nothing: it is still a gap for the next run.
+func TestCancelSecondEngineBatch(t *testing.T) {
+	fake := analysttest.Register(t, &analysttest.Fake{})
+	d := newBatchTestDB(t)
+	for _, white := range []int{6, 8, 9} {
+		p := racePosition(white, 25-white, domain.White)
+		if _, err := d.SavePosition(&p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	searches := 0
+	fake.OnSearch = func() {
+		if searches++; searches == 2 {
+			cancel()
+		}
+	}
+	sum, err := AnalyzeMissing(ctx, d, analyst.Settings{Engine: analysttest.Name, Level: "Smart"}, 1, nil, nil)
+	if !errors.Is(err, context.Canceled) || sum != (GammonNetBatchSummary{Evaluated: 1}) || searches != 2 {
+		t.Errorf("cancelled in the second search: %+v, %v after %d searches", sum, err, searches)
+	}
+	if left, err := d.CountPositionsWithoutAnalysis(); err != nil || left != 2 {
+		t.Errorf("%d positions left to analyse, %v; want 2", left, err)
 	}
 }
 

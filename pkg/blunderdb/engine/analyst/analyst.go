@@ -59,8 +59,8 @@ type Capabilities struct {
 	// rule.
 	Beavers bool
 	// MET: the engine values a match score with the library's match equity
-	// table. Without it the engine has a table of its own, and its verdicts
-	// are stored under no table (see Table).
+	// table. Without it the engine's table is fixed, and must be Kazaross-XG2
+	// (see Table).
 	MET bool
 	// Pruning: Settings.PruneK means something.
 	Pruning bool

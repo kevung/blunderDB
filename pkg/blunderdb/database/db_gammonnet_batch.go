@@ -189,13 +189,15 @@ type gammonNetBatchResult struct {
 // A cancelled run starts no further position, interrupts the searches in
 // flight and writes the results already computed.
 func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	total := len(ids)
-	if total == 0 {
-		return GammonNetBatchSummary{}, ctx.Err()
-	}
+	// Before the empty return: an unknown engine or level is an error even
+	// when there is nothing to analyse.
 	eng, _, err := settings.Resolve()
 	if err != nil {
 		return GammonNetBatchSummary{}, err
+	}
+	total := len(ids)
+	if total == 0 {
+		return GammonNetBatchSummary{}, ctx.Err()
 	}
 
 	// Prefetch every position in batched round trips. An id missing from the

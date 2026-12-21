@@ -124,7 +124,7 @@ func Evaluate(pos *domain.Position) Result {
 }
 
 // CubeStateFor maps the position's cube to the on-roll player's viewpoint.
-// Exported so gui.evaluateRaceRegime shares it rather than duplicating it.
+// Exported so analyst's RaceRegime shares it rather than duplicating it.
 
 func CubeStateFor(pos *domain.Position, onRoll int) CubeState {
 	switch pos.Cube.Owner {

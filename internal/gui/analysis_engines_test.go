@@ -16,13 +16,13 @@ func TestSecondEngineInTheLivePanel(t *testing.T) {
 	fake := analysttest.Register(t, &analysttest.Fake{})
 	a := &App{}
 	pos := racePosition(6, 19, [2]int{0, 0}, domain.White)
-	for _, level := range []string{"Quick", "Smart"} {
+	for level, depth := range map[string]string{"Quick": "fake shallow", "Smart": "fake deep"} {
 		s := analyst.Settings{Engine: analysttest.Name, Level: level}
 		got, err := a.evaluateLive(context.Background(), pos, s)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got.Cube == nil || got.Cube.AnalysisEngine != "Fake 1" || got.Cube.AnalysisDepth != level || got.CubeVerdict == "" {
+		if got.Cube == nil || got.Cube.AnalysisEngine != "Fake 1" || got.Cube.AnalysisDepth != depth || got.CubeVerdict == "" {
 			t.Errorf("%s: %+v", level, got)
 		}
 		if got.PreRoll != nil || got.Race != nil {

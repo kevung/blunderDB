@@ -47,8 +47,9 @@ func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings) (*d
 
 // Table is the match equity table e values a verdict with, given the
 // library's current one, and the id the verdict is stored under. An engine
-// with a table of its own gets none and stores 0: labelling its verdict with
-// the library's table would name one that did not value it (ADR-0068).
+// without the MET capability gets none and stores 0, which reads as the
+// built-in Kazaross-XG2 (ADR-0068): its fixed table must be that one, or its
+// verdicts would claim a table that did not value them.
 func Table(e Engine, id int64, met *engine.MET) (int64, *engine.MET) {
 	if !e.Capabilities().MET {
 		return 0, nil

@@ -45,7 +45,10 @@ func (id Identity) OwnsAnalysis(a *domain.PositionAnalysis) bool {
 // exact AnalysisDepth label, so a depth change alone marks rows stale). It is
 // the one staleness predicate every re-analysis sweep uses.
 //
-// A position that also carries an entry of any other engine is never stale.
+// An analysis whose primary view holds an entry of any other engine is never
+// stale. Only the primary view counts: a source kept beside it alone, in
+// AllCheckerAnalyses or AllCubeAnalyses, does not prevent staleness, and
+// Supersede keeps it.
 func (id Identity) IsStale(a *domain.PositionAnalysis, targetDepth string) bool {
 	stale := false
 	eachEntry(a, func(label, depth string) {

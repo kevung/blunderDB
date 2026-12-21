@@ -18,10 +18,11 @@ import (
 // "0-ply" to "4-ply"; a depth beyond is clamped, as its search does.
 type gammonNet struct{}
 
-// AtPly is the settings of a caller that chooses a number of plies, on the
-// default engine.
+// AtPly is the settings of a caller that chooses a number of plies. It names
+// gammonNet, not the default engine: plies are gammonNet's levels, and its
+// callers promise its verdict whatever the default is.
 func AtPly(ply, pruneK, candidates int) Settings {
-	return Settings{Level: fmt.Sprintf("%d-ply", ply), PruneK: pruneK, Candidates: candidates}
+	return Settings{Engine: gammonnet.Identity.Name, Level: fmt.Sprintf("%d-ply", ply), PruneK: pruneK, Candidates: candidates}
 }
 
 func plyOf(level string) (int, error) {

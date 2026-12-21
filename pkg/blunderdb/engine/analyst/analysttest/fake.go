@@ -22,13 +22,15 @@ const Name = "Fake"
 const Equity = 0.125
 
 // Fake is an engine as unlike gammonNet as the seam allows: levels are names,
-// it has no pruning, no beaver rule and its own match equity table, and it
-// adds nothing for the live panel.
+// stored under depth labels that are not those names, it has no pruning, no
+// beaver rule and a fixed match equity table, and it adds nothing for the live panel.
 type Fake struct {
 	// Version is the engine's version, "1" when empty.
 	Version string
 	// Refuse makes it decline every position.
 	Refuse bool
+	// OnSearch, when set, runs at the start of every search.
+	OnSearch func()
 	// GivenMET is set when an evaluation is handed a match equity table,
 	// which an engine without the capability must never be.
 	GivenMET atomic.Bool
@@ -56,7 +58,7 @@ func (f *Fake) Capabilities() analyst.Capabilities { return analyst.Capabilities
 
 // Levels implements analyst.Engine.
 func (f *Fake) Levels() []analyst.Level {
-	return []analyst.Level{{Name: "Quick", Depth: "Quick", Instant: true}, {Name: "Smart", Depth: "Smart"}}
+	return []analyst.Level{{Name: "Quick", Depth: "fake shallow", Instant: true}, {Name: "Smart", Depth: "fake deep"}}
 }
 
 // Level implements analyst.Engine.
@@ -80,6 +82,9 @@ type evaluator struct {
 }
 
 func (e *evaluator) check(met *engine.MET) error {
+	if e.fake.OnSearch != nil {
+		e.fake.OnSearch()
+	}
 	if met != nil {
 		e.fake.GivenMET.Store(true)
 	}
@@ -92,6 +97,11 @@ func (e *evaluator) check(met *engine.MET) error {
 	return nil
 }
 
+func (e *evaluator) depth(s analyst.Settings) string {
+	l, _ := e.fake.Level(s.Level)
+	return l.Depth
+}
+
 func (e *evaluator) Evaluate(pos domain.Position, met *engine.MET, s analyst.Settings) (analyst.Verdict, error) {
 	if err := e.check(met); err != nil {
 		return analyst.Verdict{}, err
@@ -102,7 +112,7 @@ func (e *evaluator) Evaluate(pos domain.Position, met *engine.MET, s analyst.Set
 	}
 	return analyst.Verdict{
 		Cube: &domain.DoublingCubeAnalysis{
-			AnalysisEngine: e.fake.Identity().Version, AnalysisDepth: s.Level,
+			AnalysisEngine: e.fake.Identity().Version, AnalysisDepth: e.depth(s),
 			CubefulNoDoubleEquity: Equity, CubefulDoubleTakeEquity: Equity - 0.5, CubefulDoublePassEquity: 1,
 			BestCubeAction: "No Double",
 		},
@@ -118,7 +128,7 @@ func (e *evaluator) EvaluatePlays(_ domain.Position, met *engine.MET, s analyst.
 	for i, p := range plays {
 		moves = append(moves, domain.CheckerMove{
 			Index: i, Move: p, Equity: Equity,
-			AnalysisEngine: e.fake.Identity().Version, AnalysisDepth: s.Level,
+			AnalysisEngine: e.fake.Identity().Version, AnalysisDepth: e.depth(s),
 		})
 	}
 	return moves, nil
