@@ -191,6 +191,14 @@ def readings():
 
 
 def decoded(prior):
+    def path(cfg, X, i0=0, **from_):
+        score, node = PV.decode(len(E), OB, LJ, {}, cfg, set(), 64, 3, set(), i0=i0, X=X, **from_)
+        return score, PV.deroule(node) if node else []
+
+    def alone(i0, start, opening):
+        """the steps the pictures and the rules alone take from event i0 on."""
+        X0 = dict(per=PV.Persist('a new match', len(E), 'tous'))
+        return path(dict(cfg, apriori=False), X0, i0, fais0=start, interdit={i0} if opening else set())[1]
     cfg = dict(PV.DEFAUT, desv=True, persist=True, apriori=prior, sens=1, **PV.etalonne('a new match'))
     TR.charge = lambda nom: readings()
     X = dict(per=PV.Persist('a new match', len(E), 'tous'))
@@ -198,12 +206,11 @@ def decoded(prior):
         X['apr'] = PV.Apriori('synthetic')
     OB = {i: PV.Obs(p.reshape(24, 3, 16), b, s, H, C1) for i, (_, p, b, s) in enumerate(RESTS)}
     LJ = dict(enumerate(rolls()))
-    score, node = PV.decode(len(E), OB, LJ, {}, cfg, set(), 64, 3, set(), X=X)
-    steps = PV.deroule(node)
+    score, steps = path(cfg, X)
     out = dict(score=float(score), steps=[[int(i), kind, [int(v) for v in g], [int(v) for v in jet] if jet else None, int(jo)]
                                           for i, kind, g, jet, jo in steps])
     if prior:
-        out['traits'], out['seen'] = traits(steps, X['apr'], X, LJ)
+        out['traits'], out['seen'] = traits(steps, X['apr'], X, LJ, prior_made(steps, alone))
         out['wrong'], out['states'] = doubts(out['traits'])
     return out
 
@@ -266,7 +273,28 @@ def seen_alone(s, nxt, board, since, per, shown, LJ):
     return seen
 
 
-def traits(steps, missed_prior, X, LJ):
+def prior_made(steps, alone):
+    """of each step, whether the prior made it what it is: what the pictures alone do next, from the same board, is
+    another step. A game wrongly started is told by the play after it, what is left out at the end by the last play."""
+    out, theirs, board, since, carried = [], alone(0, None, False), PV.DEP, np.zeros(26, int), False
+    same = lambda a, b: a[:2] == b[:2] and (np.asarray(a[2])[:28] == np.asarray(b[2])[:28]).all() and a[3:] == b[3:]
+    for s in steps:
+        i, kind, g, _, side = s
+        C, end = PV.classes(np.asarray(g)), i + (kind == 'jet')
+        since, board = np.where(C != PV.classes(np.asarray(board)), i + 1, since), g
+        here = not theirs or not same(theirs[0], s)
+        out.append(here or carried)
+        carried = kind == 'nouv' and out[-1]
+        if here:
+            start = [(0., np.asarray(g), side if kind == 'nouv' else -side, None, (np.minimum(since, end), C))]
+            theirs = alone(end, start, kind == 'nouv')
+        else:
+            theirs = theirs[1:]
+    out[-1] |= bool(theirs)
+    return out
+
+
+def traits(steps, missed_prior, X, LJ, made):
     """what the doubt of each play is drawn from, as pkg/blunderdb/assist/doubt.go has it: one row a play, None
     where a trait does not apply; then what the pictures alone prefer to each, None when it is the play itself."""
     per, n, shown = X['per'], len(E), set(range(len(E)))
@@ -320,7 +348,7 @@ def traits(steps, missed_prior, X, LJ):
             row['skipped'] = float(i - reached + (n if nxt is None else nxt[0]) - ends(s))
             row['unshown'] = float(not pictures)
             changed = seen_alone(s, nxt, board, since, per, shown, LJ)
-            row['changed'] = float(changed is not None)
+            row['changed'] = float(changed is not None or made[q])
             seen.append(changed)
             rows.append([None if row[k] is None else float(row[k]) for k in NAMES])
         if kind == 'manque':

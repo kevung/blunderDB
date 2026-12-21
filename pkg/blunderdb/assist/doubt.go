@@ -169,7 +169,8 @@ func away(a, b [2]int) float64 {
 func capped(v float64) float64 { return max(-traitCap, min(traitCap, v)) }
 
 // traitsOf measures the step s, taken after w, with next the one that followed;
-// changed says the prior chose the roll or the play against the pictures.
+// changed says the prior chose the roll, the play or what surrounds it against the
+// pictures.
 func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits) {
 	for i := range x {
 		x[i] = math.NaN()

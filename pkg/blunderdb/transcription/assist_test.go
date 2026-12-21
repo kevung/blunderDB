@@ -407,6 +407,39 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 	}
 }
 
+// The prior also adds rolls and takes some away: the play beside one is to look at
+// again, even where the pictures would have chosen no other for its roll.
+func TestAssist_SaysWhereThePriorChangedTheRolls(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "assist", "testdata", "synthetic.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var drawn struct{ Trace assist.Trace }
+	if err := json.Unmarshal(raw, &drawn); err != nil {
+		t.Fatal(err)
+	}
+	doc, _ := filmed(t, 3)
+	svc := New(newStore(t), Options{})
+	beside := 0
+	for b, err := range svc.Assist(context.Background(), "", draft(t, svc, doc.Header, nil).ID, AssistRequest{Trace: drawn.Trace}, assist.OnCores(gammonnet.ProcessCores())) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, a := range b.Actions {
+			told := slices.ContainsFunc(b.Seen, func(s AssistSeen) bool { return s.Index == i })
+			if told != (a.Assist.Seen != "") {
+				t.Errorf("action %d: %+v, seen %+v", i, a.Assist, b.Seen)
+			}
+			if a.Assist.Reason == transcript.AssistReasonPrior && !told {
+				beside++
+			}
+		}
+	}
+	if beside == 0 {
+		t.Error("no play says that the prior changed the rolls beside it")
+	}
+}
+
 // The dice and the picture lean towards another roll and its play: the batch and the
 // draft say which, and the Proposition is to look at again.
 func TestAssist_SaysWhichRollThePriorChanged(t *testing.T) {

@@ -135,10 +135,13 @@ type Play struct {
 	// After is the board it leaves, its empty points of no colour.
 	After domain.Board
 	// Seen is the play the pictures and the dice alone would have chosen, of the roll
-	// SeenDice, the smaller die first; nil when it is this one, or when no prior was
-	// used. It has no steps for a dance.
+	// SeenDice, the smaller die first; nil when it is this one, when no prior was
+	// used, or when they see no roll there. It has no steps for a dance.
 	Seen     *domain.LegalPlay
 	SeenDice [2]int
+	// Changed says the prior made the play what it is: the pictures alone would have
+	// chosen another, or a roll more or less before it, or after it when it is the last.
+	Changed bool
 	// Doubt is how sure the play is, and Wrong the chance that it is not the one
 	// played, all that precedes it being right; both are zero for a new game.
 	Doubt Doubt
@@ -162,30 +165,17 @@ func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) boo
 	for _, s := range sides {
 		beam = append(beam, startAt(a.Event, b, s))
 	}
-	var held *node
-	at := walkFrom(a.Event, b)
-	stopped := false
-	say := func(nodes []*node) bool {
-		var plays []Play
-		for _, next := range nodes {
-			if held != nil {
-				plays = append(plays, d.play(held, &at, next))
-				at.take(held.step)
-			}
-			held = next
+	return d.d.settle(ctx, a.Event, beam, a.NewGame, func(steps []judged) bool {
+		plays := make([]Play, len(steps))
+		for i := range steps {
+			plays[i] = d.play(&steps[i])
 		}
-		stopped = len(plays) > 0 && !settled(plays)
-		return !stopped
-	}
-	if err := d.d.run(ctx, a.Event, beam, a.NewGame, say); err != nil || stopped {
-		return err
-	}
-	say([]*node{nil})
-	return nil
+		return settled(plays)
+	})
 }
 
-func (d *Decoder) play(n *node, at *walk, next *node) Play {
-	s, before := n.step, at.board
+func (d *Decoder) play(j *judged) Play {
+	s, at, before := j.step, &j.at, j.at.board
 	p := Play{Event: s.event, Side: s.side.color(), After: s.board.domain()}
 	switch s.kind {
 	case newGame:
@@ -195,13 +185,16 @@ func (d *Decoder) play(n *node, at *walk, next *node) Play {
 		p.Kind = PlayMissed
 	}
 	p.Dice = rolls[s.roll]
-	seen, seenRoll, changed := d.d.seenAlone(at, s, next)
+	seen, seenRoll, other := d.d.seenAlone(at, s, j.next)
+	if a := j.seen; !other && a != nil && a.kind == s.kind && a.event == s.event && a.side == s.side {
+		seen, seenRoll, other = a.board, a.roll, true
+	}
 	for _, legal := range legalFrom(before, p.Side, s.roll) {
 		if packed(legal.Result.Board) == s.board {
 			p.Steps = legal.Steps
 		}
 	}
-	if changed {
+	if other {
 		p.SeenDice, p.Seen = rolls[seenRoll], &domain.LegalPlay{Result: domain.Position{Board: seen.domain()}}
 		for _, legal := range legalFrom(before, p.Side, seenRoll) {
 			if packed(legal.Result.Board) == seen {
@@ -209,7 +202,8 @@ func (d *Decoder) play(n *node, at *walk, next *node) Play {
 			}
 		}
 	}
-	x := d.d.traitsOf(at, s, next, changed)
+	p.Changed = other || j.changed
+	x := d.d.traitsOf(at, s, j.next, p.Changed)
 	p.Doubt, p.Wrong = d.d.doubtOf(&x)
 	return p
 }

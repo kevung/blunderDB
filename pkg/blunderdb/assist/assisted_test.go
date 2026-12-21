@@ -35,32 +35,19 @@ type assisted struct {
 	// proposed, when set, receives every play the transcriber is shown up to its
 	// first error, and whether it is that error. A game wrongly started is no play:
 	// the first one after it takes the blame.
-	proposed func(at *walk, n, next *node, wrong bool)
+	proposed func(j *judged, wrong bool)
 }
 
-// settle judges the steps one behind the decoder, which only knows what a step
-// is worth once it has the next: judged stops the decoding by returning false.
-func settle(d *decoder, i0 int, beam []*hypothesis, noNewGame bool, judged func(at *walk, n, next *node) bool) error {
-	at := walkFrom(i0, beam[0].board)
-	var held *node
-	stopped := false
-	each := func(nodes []*node) bool {
-		for _, next := range nodes {
-			if held != nil {
-				if stopped = !judged(&at, held, next); stopped {
-					return false
-				}
-				at.take(held.step)
+// eachStep hands the steps of a batch one by one, until judged returns false.
+func eachStep(one func(*judged) bool) func([]judged) bool {
+	return func(steps []judged) bool {
+		for i := range steps {
+			if !one(&steps[i]) {
+				return false
 			}
-			held = next
 		}
 		return true
 	}
-	err := d.run(context.Background(), i0, beam, noNewGame, each)
-	if err == nil && !stopped {
-		each([]*node{nil})
-	}
-	return err
 }
 
 // judge compares a settled step with element p of the match; "" when it is right.
@@ -140,20 +127,20 @@ func (a *assisted) run(t *testing.T, d *decoder) {
 	for p < len(a.Sequence) {
 		wrong := ""
 		start := time.Now()
-		err := settle(d, i0, beam, noNewGame, func(at *walk, n, next *node) bool {
+		err := d.settle(context.Background(), i0, beam, noNewGame, eachStep(func(j *judged) bool {
 			if wrong == "" {
-				wrong = a.judge(n.step, p)
+				wrong = a.judge(j.step, p)
 			}
-			play := n.step.kind != newGame
+			play := j.step.kind != newGame
 			if play && a.proposed != nil {
-				a.proposed(at, n, next, wrong != "")
+				a.proposed(j, wrong != "")
 			}
 			if wrong == "" {
 				p++
 				return true
 			}
 			return !play && a.proposed != nil
-		})
+		}))
 		if err != nil {
 			t.Fatal(err)
 		}

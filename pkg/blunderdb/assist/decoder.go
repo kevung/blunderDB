@@ -187,25 +187,46 @@ func startAt(i int, b board, s side) *hypothesis {
 	return h
 }
 
-// run decodes the events from i0 on. noNewGame forbids a new game before i0. Once
-// every hypothesis shares a step, no later event can change it: settled receives
-// it, in order, and stops the decoding by returning false.
+// decoding is a decoder on its way through the events.
+type decoding struct {
+	*decoder
+	// i is the event to come; noNewGame forbids a new game before it.
+	i         int
+	beam      []*hypothesis
+	noNewGame bool
+	// last is the last step every hypothesis shares.
+	last *node
+}
+
+// more is the next steps no later event can change, every hypothesis sharing them;
+// done says that they are the last.
+func (g *decoding) more(ctx context.Context) (steps []*node, done bool, err error) {
+	for ; g.i < len(g.dice); g.i++ {
+		if len(steps) > 0 {
+			return steps, false, nil
+		}
+		if g.beam, err = g.advance(ctx, g.i, g.beam, g.noNewGame); err != nil {
+			return nil, false, err
+		}
+		g.noNewGame = false
+		steps, g.last = agreed(g.beam, g.last)
+	}
+	return append(steps, stepsAfter(bestOf(g.beam).last, g.last)...), true, nil
+}
+
+// run decodes the events from i0 on; settled receives the steps in order, as soon as
+// they are certain, and stops the decoding by returning false.
 func (d *decoder) run(ctx context.Context, i0 int, beam []*hypothesis, noNewGame bool, settled func([]*node) bool) error {
-	var last *node
-	for i := i0; i < len(d.dice); i++ {
-		next, err := d.advance(ctx, i, beam, noNewGame && i == i0)
+	g := decoding{decoder: d, i: i0, beam: beam, noNewGame: noNewGame}
+	for {
+		steps, done, err := g.more(ctx)
 		if err != nil {
 			return err
 		}
-		beam = next
-		var steps []*node
-		if steps, last = agreed(beam, last); len(steps) > 0 && !settled(steps) {
+		if !settled(steps) || done {
 			return nil
 		}
 	}
-	best := bestOf(beam)
-	settled(stepsAfter(best.last, last))
-	return nil
 }
 
 func bestOf(beam []*hypothesis) *hypothesis {

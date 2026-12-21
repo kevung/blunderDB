@@ -53,6 +53,8 @@ type AssistBatch struct {
 	At      int                 `json:"at"`
 	Actions []transcript.Action `json:"actions"`
 	// Seen lists the rolls and the plays the prior changed; each one's Action says it too.
+	// It is silent where the prior only added or took away a roll beside the play: the
+	// Action's Reason alone tells it.
 	Seen []AssistSeen `json:"seen,omitempty"`
 	// MS is the instant of the video the decoding has reached, of DurationMS.
 	MS         int64 `json:"ms"`
@@ -338,12 +340,15 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		at := p.before(play.Event)
 		a.TickMS = &at
 	}
+	if play.Changed {
+		a.Assist.Reason = transcript.AssistReasonPrior
+	}
 	if s := play.Seen; s != nil {
 		seen := AssistSeen{Index: len(b.Actions), Dice: [2]int{play.SeenDice[1], play.SeenDice[0]}, Steps: s.Steps, Notation: s.Notation}
 		if len(s.Steps) == 0 {
 			seen.Steps, seen.Notation = []domain.CheckerStep{}, transcript.DanceNotation
 		}
-		a.Assist.Reason, a.Assist.Seen = transcript.AssistReasonPrior, seen.Notation
+		a.Assist.Seen = seen.Notation
 		if play.SeenDice != play.Dice {
 			a.Assist.Seen = fmt.Sprintf("%d%d: %s", seen.Dice[0], seen.Dice[1], seen.Notation)
 		}

@@ -33,19 +33,19 @@ func TestSyntheticMatch_DoubtedAsPython(t *testing.T) {
 			t.Fatalf("%s: %d plays in Python, %d chances, %d states, %d seen", name, n, len(python.Wrong), len(python.States), len(python.Seen))
 		}
 		both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
-		if err := settle(d.d, 0, both, false, func(at *walk, n, next *node) bool {
-			if n.step.kind == newGame {
+		if err := d.d.settle(context.Background(), 0, both, false, eachStep(func(j *judged) bool {
+			if j.step.kind == newGame {
 				return true
 			}
 			if row >= len(python.Traits) {
 				t.Fatalf("%s: Python has %d plays only", name, row)
 			}
-			board, roll, changed := d.d.seenAlone(at, n.step, next)
+			board, roll, changed := d.d.seenAlone(&j.at, j.step, j.next)
 			if want := python.Seen[row]; changed != (want != nil) || changed && (rolls[roll] != [2]int(want[0]) || board != boardFrom(want[1])) {
 				t.Errorf("%s, play %d: seen %v %v %v, Python %v", name, row, changed, rolls[roll], board, want)
 			}
-			changedRoll = changedRoll || changed && roll != n.step.roll && python.States[row] == Check
-			got := d.d.traitsOf(at, n.step, next, changed)
+			changedRoll = changedRoll || changed && roll != j.step.roll && python.States[row] == Check
+			got := d.d.traitsOf(&j.at, j.step, j.next, changed || j.changed)
 			for i, want := range python.Traits[row] {
 				if want == nil != math.IsNaN(got[i]) || want != nil && math.Abs(got[i]-*want) > traitGap {
 					t.Errorf("%s, play %d, %s: %v, Python %v", name, row, traitNames[i], got[i], want)
@@ -62,7 +62,7 @@ func TestSyntheticMatch_DoubtedAsPython(t *testing.T) {
 			states[state] = true
 			row++
 			return true
-		}); err != nil {
+		})); err != nil {
 			t.Fatal(err)
 		}
 		if row != len(python.Traits) {

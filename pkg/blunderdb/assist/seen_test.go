@@ -141,6 +141,46 @@ func TestDecode_SaysWhichRollThePicturesAlonePrefer(t *testing.T) {
 	}
 }
 
+// Two rolls may leave the same board, one of them only by a blunder. The prior then
+// chooses the roll and moves no checker: the board says nothing of it, the play does.
+func TestDecode_SaysWhichRollLeavesTheBoardThePicturesPrefer(t *testing.T) {
+	const fiveOne, sixOne = 4, 5
+	if rolls[fiveOne] != [2]int{1, 5} || rolls[sixOne] != [2]int{1, 6} {
+		t.Fatalf("rolls %v and %v", rolls[fiveOne], rolls[sixOne])
+	}
+	var start board
+	start[6], start[1], start[blackOff] = -1, -1, 13
+	start[24], start[whiteOff] = 2, 13
+	left := start // one checker off: all 5-1 can do, and a blunder with 6-1, which wins
+	left[6], left[blackOff] = 0, 14
+	events := []Event{tornRoll(10000, 13000, fiveOne, sixOne), sureEvent(20000, 23000, 2)}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	rests := []*Reading{torn(fromBelow, start, start), torn(fromBelow, left, left)}
+	d, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), true, sideBySide)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func(m doubtModel) { fitted = m }(fitted)
+	fitted.Threshold = 1
+	var first *judged
+	if err := d.settle(context.Background(), 0, []*hypothesis{startAt(0, start, player1)}, true, func(steps []judged) bool {
+		first = &steps[0]
+		return false
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if first == nil || first.step.board != left || first.step.roll != fiveOne {
+		t.Fatalf("with the prior: %+v", first)
+	}
+	if seen, roll, other := d.seenAlone(&first.at, first.step, first.next); !other || roll != sixOne || seen != left {
+		t.Errorf("the pictures prefer %v, roll %d, %v", other, roll, seen)
+	}
+	p := (&Decoder{events, d}).play(first)
+	if p.Doubt != Check || !p.Changed || p.Seen == nil || p.SeenDice != rolls[sixOne] || packed(p.Seen.Result.Board) != left {
+		t.Errorf("%s, seen %v %+v", p.Doubt, p.SeenDice, p.Seen)
+	}
+}
+
 // A board out of the decoder's tables is refused; were one to get through, the panic
 // reaches the caller, not the goroutine of a worker that nobody recovers.
 func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {

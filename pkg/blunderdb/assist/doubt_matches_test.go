@@ -1,6 +1,7 @@
 package assist
 
 import (
+	"context"
 	"encoding/json"
 	"math"
 	"os"
@@ -26,15 +27,18 @@ type proposition struct {
 	Turn  int    `json:"turn"`
 	Event int    `json:"event"`
 	Wrong bool   `json:"wrong"`
-	State Doubt  `json:"state"`
+	// Omitted says, on the "trusted" path, that something was done just before this play
+	// that no play tells: it is right, what it follows is not.
+	Omitted bool  `json:"omitted,omitempty"`
+	State   Doubt `json:"state"`
 	// Traits are traitNames', null where one does not apply.
 	Traits []*float64 `json:"traits"`
 }
 
-func (d *decoder) proposition(at *walk, n, next *node) (out proposition) {
-	_, _, changed := d.seenAlone(at, n.step, next)
-	out.Event = n.step.event
-	x := d.traitsOf(at, n.step, next, changed)
+func (d *decoder) proposition(j *judged) (out proposition) {
+	_, _, other := d.seenAlone(&j.at, j.step, j.next)
+	out.Event = j.step.event
+	x := d.traitsOf(&j.at, j.step, j.next, other || j.changed)
 	out.State, _ = d.doubtOf(&x)
 	for _, v := range x {
 		if math.IsNaN(v) {
@@ -80,7 +84,8 @@ func (o *oracle) key(p int) int {
 }
 
 // trusted replays the transcription by someone who looks at the plays that are not
-// sure, and at no other: a wrong one is corrected, and the decoder goes on from there;
+// sure, and at no other: a wrong one is corrected, as is one that something omitted
+// comes before, and the decoder goes on from there;
 // a sure one stays, wrong or not, and what follows is decoded on top of it.
 func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) (corrected int) {
 	t.Helper()
@@ -88,17 +93,18 @@ func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) 
 	beam := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
 	for {
 		stopped := false
-		if err := settle(d, i0, beam, noNewGame, func(at *walk, n, next *node) bool {
-			s := n.step
+		if err := d.settle(context.Background(), i0, beam, noNewGame, eachStep(func(j *judged) bool {
+			s := j.step
 			found := a.find(s)
+			omitted := found > p
 			state := Uncertain // the end of the game before a new one is only supposed
 			if s.kind != newGame {
-				one := d.proposition(at, n, next)
-				one.Turn, one.Wrong = corrected, found < 0
+				one := d.proposition(j)
+				one.Turn, one.Wrong, one.Omitted = corrected, found < 0, omitted
 				state = one.State
 				shown(one)
 			}
-			if found >= 0 {
+			if found >= 0 && !(omitted && state != Sure) {
 				p = max(p, found+1)
 				return true
 			}
@@ -117,7 +123,7 @@ func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) 
 				p++
 			}
 			return true
-		}); err != nil {
+		})); err != nil {
 			t.Fatal(err)
 		}
 		if !stopped || p >= len(a.Sequence) {
@@ -183,20 +189,20 @@ func TestWholeMatches_TraitsOfEveryPlay(t *testing.T) {
 			all = append(all, p)
 		}
 		a := &assisted{match: m}
-		a.proposed = func(at *walk, n, next *node, wrong bool) {
-			add(d.proposition(at, n, next), "assisted", len(a.done), wrong)
+		a.proposed = func(j *judged, wrong bool) {
+			add(d.proposition(j), "assisted", len(a.done), wrong)
 		}
 		a.run(t, d)
 		if m.On != nil && !slices.Equal(a.done, interventionsOf(m.On.Interventions)) {
 			t.Errorf("%d interventions, Python %d", len(a.done), len(m.On.Interventions))
 		}
 		both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
-		if err := settle(d, 0, both, false, func(at *walk, n, next *node) bool {
-			if n.step.kind != newGame {
-				add(d.proposition(at, n, next), "full", 0, m.find(n.step) < 0)
+		if err := d.settle(context.Background(), 0, both, false, eachStep(func(j *judged) bool {
+			if j.step.kind != newGame {
+				add(d.proposition(j), "full", 0, m.find(j.step) < 0)
 			}
 			return true
-		}); err != nil {
+		})); err != nil {
 			t.Fatal(err)
 		}
 		writePlays(t, out, name, all)

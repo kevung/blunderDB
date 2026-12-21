@@ -572,13 +572,15 @@ suivant sous celle du geste précédent.
   refusé, ou un abandon si le videau l'interdit, est proposé en ``uncertain``, avec
   la raison ``gameEnd``. Aucune autre action de videau n'est proposée.
 * Le moteur favorise légèrement les bons coups, ce qui peut changer le coup ou le jet
-  lu. ``seen`` donne, pour chaque coup ainsi changé, le jet (``dice``) et le coup que
-  les images seules auraient fait choisir ; ``noPrior`` à vrai laisse le moteur de côté.
+  lu, et même ajouter ou retirer un jet. ``seen`` donne, pour chaque coup dont le jet
+  ou le coup a changé, le jet (``dice``) et le coup que les images seules auraient fait
+  choisir ; ``noPrior`` à vrai laisse le moteur de côté.
 * Un coup changé par le moteur porte ``assist.reason`` ``prior`` et, dans
   ``assist.seen``, la notation du coup que les images seules auraient fait choisir,
-  précédée de son jet s'il est autre (``22: 13/11 6/4(3)``).
-  Il ne peut pas être ``sure`` : une proposition, un choix ou un document importé
-  qui le dit donne **400**.
+  précédée de son jet s'il est autre (``22: 13/11 6/4(3)``). Quand le moteur n'a fait
+  qu'ajouter ou retirer un jet à côté du coup, ``assist.seen`` peut manquer.
+  Un coup changé ne peut pas être ``sure`` : une proposition, un choix ou un document
+  importé qui le dit donne **400**.
 * Un double sans réponse, un coup inconnu ou un plateau qui ne compte pas quinze
   pions par camp avant ``at``, une trace illisible ou un calibrage qui ne
   correspond pas au plateau vu donnent **400**.

@@ -80,6 +80,13 @@ func newPersistence(ctx context.Context, rests []*Reading, v View, p params) (*p
 	return m, nil
 }
 
+// unscored is m for a second decoding, which forgets at its own pace.
+func (m *persistence) unscored() *persistence {
+	out := *m
+	out.scored = make([][]*places31, len(m.scored))
+	return &out
+}
+
 // contents is the log-probability of what each place holds, tempered and floored:
 // a single reading never vetoes a board.
 func (r *Reading) contents(v View, p params) (out places31) {
