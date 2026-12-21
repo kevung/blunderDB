@@ -135,6 +135,10 @@ type Play struct {
 	// Seen is the play the pictures alone would have chosen for the same roll; nil
 	// when it is this one, or when no prior was used.
 	Seen *domain.LegalPlay
+	// Doubt is how sure the play is, and Wrong the chance that it is not the one
+	// played, all that precedes it being right; both are zero for a new game.
+	Doubt Doubt
+	Wrong float64
 }
 
 // Decode finds the plays from a on. They are handed to settled in order, as soon as
@@ -155,14 +159,14 @@ func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) boo
 		beam = append(beam, startAt(a.Event, b, s))
 	}
 	var held *node
-	before := b
+	at := walkFrom(a.Event, b)
 	stopped := false
 	say := func(nodes []*node) bool {
 		var plays []Play
 		for _, next := range nodes {
 			if held != nil {
-				plays = append(plays, d.play(held, before, next))
-				before = held.step.board
+				plays = append(plays, d.play(held, &at, next))
+				at.take(held.step)
 			}
 			held = next
 		}
@@ -176,8 +180,8 @@ func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) boo
 	return nil
 }
 
-func (d *Decoder) play(n *node, before board, next *node) Play {
-	s := n.step
+func (d *Decoder) play(n *node, at *walk, next *node) Play {
+	s, before := n.step, at.board
 	p := Play{Event: s.event, Side: s.side.color(), After: s.board.domain()}
 	switch s.kind {
 	case newGame:
@@ -190,13 +194,15 @@ func (d *Decoder) play(n *node, before board, next *node) Play {
 	seen, differs := d.d.seenAlone(n, before, next)
 	from := domain.Position{Board: before.domain(), PlayerOnRoll: p.Side, DecisionType: domain.CheckerAction, Dice: p.Dice}
 	for _, legal := range domain.LegalMoves(&from) {
-		switch at := packed(legal.Result.Board); {
-		case at == s.board:
+		switch b := packed(legal.Result.Board); {
+		case b == s.board:
 			p.Steps = legal.Steps
-		case differs && at == seen:
+		case differs && b == seen:
 			p.Seen = &legal
 		}
 	}
+	x := d.d.traitsOf(at, s, next, differs)
+	p.Doubt, p.Wrong = d.d.doubtOf(&x)
 	return p
 }
 

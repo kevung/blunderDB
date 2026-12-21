@@ -358,7 +358,7 @@ Total : environ 33 à 55 jours d'ouvrier, dont P10 5 à 8 et P11 3 à 5.
 - Un jet saisi ou inséré à la main reçoit un Repère dès que la vidéo est prête. `Service.Assist` refuse donc
   de repartir d'un jet qui n'en a pas (`ErrNoRepere`) plutôt que de proposer un doublon. Restent sans Repère
   un jet saisi avant d'attacher la vidéo, ou d'un brouillon importé : P7 dit alors à l'utilisateur quoi faire.
-- Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, tous en `check` sauf les fins de
+- Ce que `Service.Assist` rend à P6-P8 : des lots à poser par `assist_propose`, chacun dans l'état de P6 ; les fins de
   partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
   là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
 - Réserve : le bureau renvoie la trace entière à chaque recalage (`StartTranscriptionAssist`). À mesurer en P7.
@@ -400,6 +400,40 @@ Rien de ce bloc ne change après les chiffres : ni seuil, ni matchs, ni traits, 
   Sinon P6 est rouge. Tout match au-dessus de 2 % en valeur observée est nommé, même si la règle est tenue.
 - **Information**, hors règle : le même calcul sur le décodage complet, sans aucune correction, où une erreur non
   corrigée fausse la suite.
+
+#### Mesure de P6 (2026-12-21), une seule passe après la règle
+
+Rejeu assisté, chaque match laissé de côté ; interventions identiques à celles de Python sur les huit. IC de
+Clopper-Pearson à 95 %.
+
+| Match | Usage | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | réglage | 215 | 17 | 30 | 1 | 131 (61 %) | 0 (0,0 %) | 0,0-2,8 | 0,961 | 0,041 (0,073) |
+| R2 | réglage | 314 | 49 | 62 | 11 | 145 (46 %) | 3 (2,1 %) | 0,4-5,9 | 0,853 | 0,101 (0,132) |
+| R3 | réglage | 179 | 15 | 18 | 3 | 115 (64 %) | 1 (0,9 %) | 0,0-4,7 | 0,897 | 0,062 (0,077) |
+| R4 | réglage | 237 | 17 | 9 | 1 | 189 (80 %) | 3 (1,6 %) | 0,3-4,6 | 0,867 | 0,046 (0,067) |
+| N291 | neutre | 304 | 43 | 34 | 18 | 172 (57 %) | 2 (1,2 %) | 0,1-4,1 | 0,885 | 0,088 (0,121) |
+| N293 | neutre | 294 | 31 | 19 | 6 | 233 (79 %) | 6 (2,6 %) | 1,0-5,5 | 0,857 | 0,078 (0,094) |
+| N297 | neutre | 183 | 15 | 15 | 0 | 82 (45 %) | 0 (0,0 %) | 0,0-4,4 | 0,963 | 0,046 (0,075) |
+| N299 | neutre | 217 | 24 | 16 | 3 | 168 (77 %) | 3 (1,8 %) | 0,4-5,1 | 0,932 | 0,059 (0,098) |
+| Réglage | | 945 | 98 | 119 | 16 | 580 (61 %) | 7 (1,2 %) | 0,5-2,5 | 0,895 | 0,066 (0,093) |
+| Neutres | | 998 | 113 | 84 | 27 | 655 (66 %) | 11 (1,7 %) | 0,8-3,0 | 0,890 | 0,071 (0,100) |
+| **Tous** | | 1943 | 211 | 203 | 43 | 1235 (64 %) | 18 (1,5 %) | 0,9-2,3 | 0,892 | 0,069 (0,097) |
+
+**Règle tenue.** Au-dessus de 2 % en valeur observée : R2 et N293. Aucun match n'a assez de sûrs pour prouver seul
+qu'il est sous 2 % : le meilleur intervalle monte encore à 2,8 %.
+
+- **Sans correction** (décodage complet, information) : 66 sûrs faux sur 1199, 5,5 % [4,3-7,0] ; N293 11,0 %, N299 7,9 %,
+  R2 6,2 %, R3 5,3 %, N291 4,2 %, R1 3,2 %, R4 1,6 %, N297 0. Les 2 % ne valent donc que pour un coup dont tout ce qui
+  précède est juste. Après une erreur non corrigée, le décodeur se trompe avec assurance.
+- **Pour P7** : ne pas présenter comme acquis les sûrs qui suivent un coup douteux non vérifié (parcours dans l'ordre,
+  recalage après chaque correction) ; ne pas proposer d'accepter en bloc les sûrs au-delà du premier douteux.
+- A priori éteint : carte non mesurée, aucun coup n'est sûr.
+- Un incertain sans raison (`reason` vide) est un coup non vu : l'infobulle reste à mettre en mots.
+- Réserve : le lecteur, le décodeur et ses réglages R1-R4 datent d'avant ; à réajuster à chaque changement de réseau.
+- Rejeu : `BLUNDERDB_ASSIST_MATCHES=<réf.> BLUNDERDB_ASSIST_TRAITS=<dossier> go test ./pkg/blunderdb/assist -run
+  TraitsOfEveryPlay -timeout 60m`, puis `doubt/fit.py <dossier> pkg/blunderdb/assist/doubt.json` de vision-proto, puis
+  `tools/vision/synthetic_reference.py`. Traits et rapport : `~/bkgm/bancs/assist-p6`.
 
 ### P7 — Activation complète (blunderDB, Sonnet, M)
 

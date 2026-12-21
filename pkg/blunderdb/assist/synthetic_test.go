@@ -16,10 +16,14 @@ const scoreGap = 24 * 6e-8
 // and off (tools/vision/synthetic_reference.py). Unlike the recorded ones it belongs
 // to the repository: its trace holds a case of each rule.
 type synthetic struct {
+	// Names are those of the traits, but for the last: only the decoder tells it.
+	Names   []string
 	Trace   json.RawMessage
 	On, Off struct {
-		Score float64
-		Steps [][5]any
+		Score  float64
+		Steps  [][5]any
+		Traits [][]*float64
+		Wrong  []float64
 	}
 }
 

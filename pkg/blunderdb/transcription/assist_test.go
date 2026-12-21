@@ -116,9 +116,13 @@ func TestAssist_FromAnEmptyDraft(t *testing.T) {
 	got := st.Annotated.Document.Actions
 	sameFacts(t, got, doc.Actions[:8])
 	for i, a := range got[:8] {
-		if a.Assist == nil || a.Assist.State != transcript.AssistCheck || *a.RollTickMS != *doc.Actions[i].RollTickMS {
+		if a.Assist == nil || a.Assist.State == transcript.AssistUncertain || *a.RollTickMS != *doc.Actions[i].RollTickMS {
 			t.Errorf("action %d: %+v", i, a)
 		}
+	}
+	// Both are as clearly seen: what sets them apart is what the engine makes of them.
+	if got[1].Assist.State != transcript.AssistSure || got[6].Assist.State != transcript.AssistCheck {
+		t.Errorf("a natural play is %s, a poor one %s", got[1].Assist.State, got[6].Assist.State)
 	}
 	if last.Until != nil || last.MS != trace.DurationMS {
 		t.Errorf("the last batch says %+v", last)
@@ -414,6 +418,16 @@ func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
 	end := *doc.Actions[2].RollTickMS + assisttest.RollMS
 	if a := got[3]; a.RollTickMS != nil || a.TickMS == nil || *a.TickMS != end {
 		t.Errorf("the missed roll: %+v, want it at %d ms", a, end)
+	}
+	// Without the prior the map says nothing: no play is sure.
+	for i, a := range got[:7] {
+		want := transcript.AssistCheck
+		if i == 2 || i == 3 { // no picture between the two, no event for the second
+			want = transcript.AssistUncertain
+		}
+		if a.Assist.State != want {
+			t.Errorf("action %d is %s, want %s", i, a.Assist.State, want)
+		}
 	}
 }
 

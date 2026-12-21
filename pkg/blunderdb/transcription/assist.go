@@ -319,7 +319,7 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 	}
 	p.opening = false
 	a := transcript.Action{Side: play.Side, Kind: transcript.KindChecker, Dice: [2]int{play.Dice[1], play.Dice[0]}, Steps: play.Steps,
-		Assist: &transcript.Assist{State: transcript.AssistCheck}}
+		Assist: &transcript.Assist{State: transcript.AssistState(play.Doubt)}}
 	if len(play.Steps) == 0 {
 		a.Kind = transcript.KindDance
 	}

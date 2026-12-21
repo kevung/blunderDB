@@ -563,10 +563,13 @@ suivant sous celle du geste précédent.
   requête arrête le calcul.
 * Le décodage s'arrête au premier jet saisi par l'utilisateur après ``at``. Le
   dernier lot (``done``) donne alors son rang dans ``until``.
-* Chaque coup est proposé en ``check``. Quand la vidéo montre une nouvelle partie
-  sans la fin de la précédente, un double refusé, ou un abandon si le videau
-  l'interdit, est proposé en ``uncertain``, avec la raison ``gameEnd``. Aucune autre
-  action de videau n'est proposée.
+* Chaque coup porte dans ``assist.state`` un degré de confiance calculé pour lui :
+  ``sure``, ``check`` (à vérifier) ou ``uncertain``, un coup écrit sans que la vidéo
+  montre son jet ou le plateau qu'il laisse. Avec ``noPrior``, aucun coup n'est
+  ``sure``.
+* Quand la vidéo montre une nouvelle partie sans la fin de la précédente, un double
+  refusé, ou un abandon si le videau l'interdit, est proposé en ``uncertain``, avec
+  la raison ``gameEnd``. Aucune autre action de videau n'est proposée.
 * Le moteur favorise légèrement les bons coups. ``seen`` donne, pour chaque coup
   ainsi changé, celui que les images seules auraient fait choisir ; ``noPrior`` à
   vrai laisse le moteur de côté.

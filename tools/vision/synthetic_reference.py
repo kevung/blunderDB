@@ -153,8 +153,107 @@ def decoded(prior):
     OB = {i: PV.Obs(p.reshape(24, 3, 16), b, s, H, C1) for i, (_, p, b, s) in enumerate(RESTS)}
     LJ = dict(enumerate(rolls()))
     score, node = PV.decode(len(E), OB, LJ, {}, cfg, set(), 64, 3, set(), X=X)
-    return dict(score=float(score), steps=[[int(i), kind, [int(v) for v in g], [int(v) for v in jet] if jet else None, int(jo)]
-                                           for i, kind, g, jet, jo in PV.deroule(node)])
+    steps = PV.deroule(node)
+    out = dict(score=float(score), steps=[[int(i), kind, [int(v) for v in g], [int(v) for v in jet] if jet else None, int(jo)]
+                                          for i, kind, g, jet, jo in steps])
+    if prior:
+        out['traits'] = traits(steps, X['apr'], X, LJ)
+        out['wrong'] = doubts(out['traits'])
+    return out
+
+
+CAP, MISSED_NEAR, LAST = 12., 5, 3
+COLUMN = np.arange(26)
+
+
+def cap(v):
+    return max(-CAP, min(CAP, v))
+
+
+def counts(logs, held):
+    """checkers of each side on the points a picture shows: as read, as held."""
+    seen = np.ptp(logs[:24], 1) > 0
+    out = []
+    for c in (logs[:24].argmax(1), held[:24]):
+        n = c.astype(int)[seen] - 15
+        out.append(np.array([-n[n < 0].sum(), n[n > 0].sum()]))
+    return out
+
+
+def traits(steps, missed_prior, X, LJ):
+    """what the doubt of each play is drawn from, as pkg/blunderdb/assist/doubt.go has it: one row a play, None
+    where a trait does not apply. `changed` is left to Go, whose decoder alone tells it."""
+    per, n, shown = X['per'], len(E), set(range(len(E)))
+    logs = np.diff(per.P, axis=0)
+    hold = lambda g: PV.classes(np.asarray(g))
+    ends = lambda s: s[0] + (s[1] == 'jet')
+    board, since, reached, missed, rows = PV.DEP, np.zeros(26, int), 0, [], []
+    for q, s in enumerate(steps):
+        i, kind, g, roll, side = s
+        after, was = hold(g), hold(board)
+        now = np.where(after != was, i + 1, since)
+        if kind != 'nouv':
+            nxt = steps[q + 1] if q + 1 < len(steps) else None
+            a = i + 1
+            b = max(a, min(i + LAST + 1, n) if nxt is None else ends(nxt))
+            row = dict.fromkeys(NAMES)
+            pictures = [j for j in range(a, b) if j in shown]
+            residual = lambda j, c: float((logs[j].max(1) - logs[j][COLUMN, c]).sum())
+            if pictures:
+                j = pictures[0]
+                row['resid1'], row['before'] = residual(j, after), cap(residual(j, after) - residual(j, was))
+                row['resid'] = float(np.mean([residual(j, after) for j in pictures]))
+                read, held = counts(logs[j], after)
+                row['count'] = float(np.abs(read - held).sum())
+                if i in shown:
+                    read0, held0 = counts(logs[i], was)
+                    row['dcount'] = float(np.abs((read - read0) - (held - held0)).sum())
+            dice = np.log(ROLLS_PRIOR) if kind == 'manque' else LJ[i].copy()
+            mine = PV.JETS.index(tuple(roll))
+            if kind == 'jet':
+                row['dice_rank'], row['dice_gap'] = float((dice > dice[mine]).sum()), float(dice.max() - dice[mine])
+                row['dice_logp'] = float(dice[mine])
+            row['missed'] = float(kind == 'manque')
+            row['missed_near'] = float(sum(e >= i - MISSED_NEAR for e in missed) + (nxt is not None and nxt[1] == 'manque'))
+            same, other = -np.inf, -np.inf
+            for r, jet in enumerate(PV.JETS):
+                G = [PV.vers_abs(p, side) for p in PV.coups_legaux(PV.vers_abs(board, side), *jet)] or [board]
+                prior = missed_prior.lp(board, side, r, G)
+                C = hold(np.stack(G))
+                start = np.where(C == was, since, a)
+                score = dice[r] + prior + per.F(b, start, C) - per.F(a, start, C)
+                if (board[:28] == PV.DEP[:28]).all() and jet[0] == jet[1]:
+                    score = score + np.log(1e-3)
+                if r != mine:
+                    other = max(other, score.max())
+                    continue
+                k = next(k for k, p in enumerate(G) if (p[:28] == np.asarray(g)[:28]).all())
+                chosen, row['prior_gap'] = score[k], float(prior.max() - prior[k])
+                if len(G) > 1:
+                    same = np.delete(score, k).max()
+            row['margin_play'], row['margin_roll'] = cap(chosen - same), cap(chosen - other)
+            row['skipped'] = float(i - reached + (n if nxt is None else nxt[0]) - ends(s))
+            row['unshown'] = float(not pictures)
+            rows.append([None if row[k] is None else float(row[k]) for k in NAMES])
+        if kind == 'manque':
+            missed.append(i)
+        board, since, reached = np.asarray(g), now, ends(s)
+    return rows
+
+
+ROLLS_PRIOR = np.array([(1 if a == b else 2) / 36 for a, b in PV.JETS])
+MODEL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../pkg/blunderdb/assist/doubt.json')))
+NAMES = [k for k in MODEL['names'] if k != 'changed']
+
+
+def doubts(rows):
+    """the chance that each play is wrong, the prior having changed none."""
+    out = []
+    for row in rows:
+        x = np.array([np.nan if v is None else v for v in row + [0.]])
+        x = np.where(np.isnan(x), MODEL['missing'], x)
+        out.append(float(1 / (1 + np.exp(-((x - MODEL['mean']) / MODEL['scale'] @ np.array(MODEL['weights']) + MODEL['bias'])))))
+    return out
 
 
 def b64(a, dtype='<f4'):
@@ -167,4 +266,4 @@ trace = dict(version=1, durationMs=int(END),
              rests=[dict(previousEndMs=int(E[i - 1][1]) if i else None, rollMs=int(E[i][0]), ms=int(at), points=b64(p), bar=b64(b), seen=b64(s))
                     for i, (at, p, b, s) in enumerate(RESTS)])
 with open(DEST, 'w') as f:
-    json.dump(dict(trace=trace, on=decoded(True), off=decoded(False)), f)
+    json.dump(dict(names=NAMES, trace=trace, on=decoded(True), off=decoded(False)), f)

@@ -15,7 +15,8 @@ const (
 	// AssistCheck is a Proposition to look at again.
 	AssistCheck AssistState = "check"
 	// AssistUncertain is a Proposition the assistant could not see: written to
-	// close a game it did not watch end, or worse than the check threshold.
+	// close a game it did not watch end, or a play whose roll or board no picture
+	// shows.
 	AssistUncertain AssistState = "uncertain"
 )
 
