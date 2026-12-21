@@ -77,7 +77,8 @@ Tant qu'il reste une proposition, une ligne au-dessus de la transcription les co
 le nombre de douteuses se clique et mène à la suivante, comme *U* et *MAJ-U*. Une
 proposition s'accepte seule (*Entrée*, ou *Accepter*, quand le Cursor est dessus) ou se
 retire seule ; *Accepter jusqu'ici* accepte en bloc les propositions jusqu'à la cellule
-courante, *Retirer les propositions* les retire toutes. Corriger une proposition la
+courante, sans jamais dépasser la première qui n'est pas sûre : il s'arrête avant elle et
+y mène le Cursor. *Retirer les propositions* les retire toutes. Corriger une proposition la
 remplace par la saisie de l'utilisateur, qui n'est jamais touchée par ces gestes.
 *CTRL-Z* défait un lot comme n'importe quel geste. *Terminer* annonce le nombre de
 propositions non relues, dont les douteuses, sans rien interdire : elles passent dans le
@@ -118,4 +119,31 @@ Un coup que les images seules n'auraient pas donné est toujours *à vérifier* 
 info-bulle donne la raison « a priori » et les deux coups, le choisi et le vu. La ligne
 des propositions en affiche le nombre : le cliquer mène au suivant et restreint *U*,
 *MAJ-U*, ◀ et ▶ à ces coups. Cliquer le nombre de douteuses les rend à toutes.
+```
+
+À la suite, pour l'activation en cours de transcription :
+
+```rst
+**Allumer l'assistant en cours de transcription.** Sur une vidéo locale calibrée, allumer
+l'assistant lit toute la vidéo une fois (les dés, puis le plateau avant chaque jet), sur un
+second lecteur caché et sans gêner la saisie ; à côté du bouton, le pourcentage de chaque
+passe, puis « Calcul… » et « Propositions… ». Les propositions de tout le reste du match,
+à partir de la dernière action de l'utilisateur, se posent ensuite au fil de l'eau. Ce qui a
+été lu reste sur le poste : rallumer l'assistant, ou rouvrir la vidéo, ne la relit pas.
+Éteindre l'assistant, changer de brouillon ou le fermer arrête tout ; les propositions déjà
+posées restent marquées.
+
+Corriger ou insérer une action avant des propositions décode la suite depuis elle : les
+propositions qui suivent se grisent jusqu'au premier lot nouveau. Il en va de même pour une
+saisie en fin de document. Confirmer une proposition ne change rien et ne relance rien ;
+en retirer une ou défaire un lot arrête le décodage jusqu'à la prochaine saisie.
+
+Une proposition *sûre* suppose juste tout ce qui la précède : celles qui suivent une
+proposition à vérifier ou incertaine sont soulignées en pointillé tant qu'elle n'est pas
+relue. Relire dans l'ordre, du premier au dernier douteux, est le parcours prévu. Un
+coup « non vu » est incertain : le décodeur n'a trouvé aucune image où il se joue.
+
+Quand un jet n'a pas de repère dans la vidéo (saisi avant de la rattacher, ou importé), le
+panneau dit « Jet sans repère » : poser le repère avec *I* ou *A* à l'instant du jet, puis
+rallumer l'assistant.
 ```

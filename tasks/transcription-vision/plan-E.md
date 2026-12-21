@@ -291,30 +291,37 @@ sont réajustés comme avant.
   `doubt/trusted.py <dossier>`. Traits et rapports : `~/bkgm/bancs/assist-p6` (première mesure),
   `assist-p6-2` (deuxième).
 
-### P7 — Activation complète (blunderDB, Sonnet, M)
+### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière `VISION_AVAILABLE`
 
-- Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
-  recalage automatique sur correction ou insertion avant des Propositions, suite grisée pendant le
-  calcul ; progression des passes ; désactivation qui arrête tout.
-- Doit arrêter le décodage (`CancelTranscriptionAssist`) quand l'utilisateur change de base ou ferme le
-  brouillon : le bureau ne l'arrête que pour un nouveau décodage, et ses lots iraient au brouillon du même
-  numéro dans l'autre base.
-- Doit sortir `chooseRest` (et les vignettes) du fil de la page, dans un Worker, sans plafonner le nombre
-  d'images comparées : la référence les compare toutes, un plafond choisirait d'autres repos.
-- Doit faire du doute un parcours **dans l'ordre**. « Sûr » suppose juste tout ce qui précède (P6) :
-  - aucune acceptation en bloc au-delà de la première Proposition qui n'est pas sûre : « accepter jusqu'ici » s'arrête
-    avant elle et mène à elle ;
-  - les sûres qui la suivent ne sont pas présentées comme acquises tant qu'elle n'est pas vérifiée ;
-  - toute correction recale : la suite est décodée à nouveau depuis elle, et ses états d'avant ne valent plus.
-- Hérité des tranches livrées (`plan-E-livrees.md`), à trancher ou à mesurer avant toute activation :
-  - P1b : refuser ou non une image dont l'homographie s'écarte de plus de 12 px de la similitude, sur un match neuf ; un « sûr »
-    faux quand une tête imite une réponse ; garder le doute d'une première image quand l'adversaire peut danser ; le premier
-    clic de calibration ignoré sans signe ;
-  - P4 : durée de la passe des repos, qui parcourt à nouveau l'essentiel de la vidéo ;
-  - P5 : dire à l'utilisateur quoi faire d'un jet sans Repère (`ErrNoRepere`) ; mesurer le renvoi de la trace entière à chaque
-    recalage.
-- Tests : vitest et e2e (activation en cours, désactivation pendant un calcul, saisie de videau
-  gardée pendant un recalage) ; niveau 3 de la porte de fidélité sur N297 et N299.
+- Livre : assistant activé en cours de transcription → `services/assistTrace.js` lit la vidéo une fois (dés, événements par
+  `TranscriptionEvents`, repos, trace) sur un `<video>` caché, pose la demande au rang qui suit la dernière action de
+  l'utilisateur, et `assistDecoding.js` pose les lots. Progression dans `AssistProgress.svelte` (passes en %, calcul, propositions,
+  problème : couleur, jet sans Repère, échec). Éteindre, changer de brouillon ou le fermer arrête les passes
+  (`AbortSignal`, Worker et `<video>` fermés) et le décodage (`CancelTranscriptionAssist`, que le nettoyage de l'effet du
+  panneau envoie aussi au changement de base, la demande étant remise à `null`).
+- Recalage (`services/assistRecalc.js`) : correction ou insertion avant des Propositions → nouvelle demande au rang qui suit, la
+  plus ancienne des deux ancres si la précédente n'a pas fini ; retrait d'une Proposition ou annulation d'un lot → `stopped`, rien
+  ne repart ; confirmation d'une Proposition → rien (aussi pendant un décodage : `onlyMarksBefore`) ; suite grisée
+  (`data-stale`) jusqu'au premier lot. `left` est rangé par base et par brouillon.
+- Parcours dans l'ordre : « accepter jusqu'ici » s'arrête avant la première Proposition non sûre et y mène le Cursor
+  (`acceptUpToPlan`) ; les sûres qui la suivent sont soulignées en pointillé et leur info-bulle le dit (`data-follows`).
+- Coup non vu (`uncertain`, raison vide) : infobulle « coup non vu » (`transcription.assist.reason.unseen`).
+- `chooseRest` et les vignettes vivent dans le Worker du lecteur de pions (`thumbnail`, `choose`), sans plafond d'images
+  comparées ; `restPass.js` reçoit un `comparer`. `assistPass.js` (P2) garde son plafond de 12 images : c'est le repos d'avant un
+  jet, pas celui de la passe complète.
+- `ErrNoRepere` : « Jet sans repère », info-bulle qui dit de poser le Repère avec I ou A puis de rallumer.
+- Mesures (cette machine, Chromium, vidéo synthétique 854×480, aucun réseau) : passe des repos 24,2 s pour 5 min de vidéo avec un
+  événement toutes les 20 s, soit 26 ms par image et 922 images (77 % de la vidéo) ; environ 4 min pour une partie de 51 min, plus
+  0,1 à 0,2 s par repos lu. Trace d'une heure : 7,3 Mo (14 s de `JSON.stringify`, 0,37 s de construction une seule fois), 6 Mo
+  lus par Go en 0,21 s ; deux heures 14,5 Mo, 0,36 s. Renvoyer la trace entière à chaque recalage coûte donc moins d'une
+  demi-seconde hors passage du pont Wails, non mesuré ici : pas de protocole à changer.
+- Non fait, faute d'un match neuf ou d'un banc : garde de recalage à 12 px ; vrai taux d'erreur des « sûres » (P2) ; garder le doute
+  de la première image quand l'adversaire peut danser ; niveau 3 de la porte de fidélité sur N297 et N299 (les vidéos sont
+  sur disque, la chaîne complète dans la webview n'a pas de banc écrit : il demande les huit coins de chaque match) ; durée de
+  la seconde passe sur une vraie vidéo et sous WebKitGTK.
+- Tests : vitest (`assistRecalc`, `assistTrace`, `transcriptionAssist`, `TranscriptionPanel.activation`, `assistDecoding`,
+  `vision.checkerWorker`, `vision.trace`) ; e2e `transcription-activation.spec.js` (activation en cours, désactivation pendant un calcul,
+  saisie de videau pendant un décodage).
 - Doc : `doc-a-republier.md`.
 
 ### P8 — A priori : réglage, coups basculés, liste (blunderDB, Opus, M) — dès que P5 existe
