@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
@@ -71,23 +71,36 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 	if s.refuseAnalysis(w, scope) {
 		return
 	}
+	settings := analyst.AtPly(ply, 0, req.Candidates)
+	eng, _, err := settings.Resolve()
+	if err != nil {
+		writeErrorCode(w, CodeInvalid, err.Error())
+		return
+	}
 	// The tenant's table values the verdict, as it values its analyses (ADR-0068).
-	_, met, err := mets.Current(r.Context(), s.opts.Storage, scope)
+	metID, met, err := mets.Current(r.Context(), s.opts.Storage, scope)
 	if err != nil {
 		writeStorageError(w, err)
 		return
 	}
+	_, met = analyst.Table(eng, metID, met)
 	// One position, queued on the shared workers like a sweep's: it waits its
 	// tenant's turn, never more than a position's time per tenant ahead.
 	// A client gone before its turn costs neither engine time nor quota.
-	var res gammonnet.EvalResult
+	var res analyst.Verdict
 	ran := s.analysis.run(r.Context(), scope, func(get searcherFor) {
 		cost := get.clock()
-		searcher, release := boundSearcher(r.Context(), get, ply, 0)
-		if len(req.Moves) > 0 {
-			res.Moves, err = gammonnet.EvaluatePlaysWithMET(searcher, pos, met, ply, 0, req.Moves)
-		} else {
-			res, err = gammonnet.EvaluatePositionWithMET(searcher, pos, met, ply, 0, req.Candidates)
+		ev, release := boundEvaluator(r.Context(), get, settings)
+		if ev == nil {
+			// The worker could not build one: this says why.
+			ev, err = eng.NewEvaluator(settings, analyst.Budget{})
+		}
+		switch {
+		case err != nil:
+		case len(req.Moves) > 0:
+			res.Moves, err = ev.EvaluatePlays(pos, met, settings, req.Moves)
+		default:
+			res, err = ev.Evaluate(pos, met, settings)
 		}
 		release()
 		s.quota.charge(scope, cost())

@@ -494,7 +494,7 @@ type AnalysisColumns struct {
 // One entry and not a summary of all of them: the depth filter and the
 // provenance filter of the stats ask who gave the verdict, and an XG analysis
 // carries a different depth on each candidate move. A caller that needs every
-// entry (gammonnet.IsStaleAnalysis) narrows with the columns and confirms on
+// entry (Identity.IsStale) narrows with the columns and confirms on
 // the decoded blob.
 func AnalysisProvenance(a *domain.PositionAnalysis) (engineLabel string, depth int64, creation int64) {
 	if a == nil {

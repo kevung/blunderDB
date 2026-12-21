@@ -10,6 +10,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
@@ -86,7 +87,7 @@ func (a *App) QueueGammonNetBatchIn(group, ply, pruneK, candidates int) {
 
 func (a *App) missingBatch(ply, pruneK, candidates int) batchRun {
 	return func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
-		return db.AnalyzeMissingWithGammonNet(ctx, ply, pruneK, candidates, goruntime.NumCPU(),
+		return database.AnalyzeMissing(ctx, db, analyst.AtPly(ply, pruneK, candidates), goruntime.NumCPU(),
 			a.batchYield(ctx), onProgress)
 	}
 }
@@ -95,7 +96,7 @@ func (a *App) missingBatch(ply, pruneK, candidates int) batchRun {
 // is entirely its own but stale: another EngineVersion, or another depth.
 func (a *App) StartGammonNetStaleBatch(ply, pruneK, candidates int) {
 	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetStale, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
-		return db.AnalyzeStaleGammonNet(ctx, ply, pruneK, candidates, goruntime.NumCPU(),
+		return database.AnalyzeStale(ctx, db, analyst.AtPly(ply, pruneK, candidates), goruntime.NumCPU(),
 			a.batchYield(ctx), onProgress)
 	})
 }
@@ -118,7 +119,7 @@ func (a *App) StartGammonNetMatchesBatch(matchIDs []int64, ply, pruneK, candidat
 		var doneBefore, totalBefore int
 		for _, id := range ids {
 			var total int
-			part, err := db.AnalyzeMatchWithGammonNet(ctx, id, ply, pruneK, candidates, goruntime.NumCPU(),
+			part, err := database.AnalyzeMatch(ctx, db, id, analyst.AtPly(ply, pruneK, candidates), goruntime.NumCPU(),
 				a.batchYield(ctx), func(d, t int) {
 					total = t
 					onProgress(doneBefore+d, totalBefore+t)

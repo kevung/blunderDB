@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -23,18 +23,18 @@ const (
 	EvaluationMETChanged = "metChanged"
 )
 
-// SaveDisplayedEvaluation writes a gammonNet verdict the Eval panel computed
+// SaveDisplayedEvaluation writes a verdict the Eval panel computed
 // on the board (the moves when dice are set, the cube otherwise) onto a
 // stored position, unless that position already carries an evaluation.
 // metID is the table the verdict was valued with (0: the built-in one).
 //
-// The verdict is gammonnet.EvaluatePositionWithMET's own output, the one the
+// The verdict is the engine's own output, the one the
 // batch writes, so it is already on the storage scale (ADR-0019); it is
-// written by the batch's rule (SupersedeEntries) with its table id.
+// written by the batch's rule (analyst.Supersede) with its table id.
 //
 // An existing evaluation — any engine, any depth, a rollout — is kept
 // whole: a 0-ply verdict on screen must never replace an imported XG
-// analysis or a deeper gammonNet one. A row holding only an XGID (a scratch
+// analysis or a deeper one of ours. A row holding only an XGID (a scratch
 // board saved before) counts as unevaluated and receives the verdict.
 func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAnalysis, metID int64) (string, error) {
 	hasMoves := verdict.CheckerAnalysis != nil && len(verdict.CheckerAnalysis.Moves) > 0
@@ -60,11 +60,12 @@ func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAna
 	if err != nil {
 		return "", err
 	}
-	if current != metID {
+	author := analyst.Author(&verdict)
+	if current, _ = analyst.Table(author, current, nil); current != metID {
 		return EvaluationMETChanged, nil
 	}
 
-	out := PositionAnalysis{AnalysisEngineVersion: gammonnet.EngineVersion}
+	out := PositionAnalysis{AnalysisEngineVersion: author.Identity().Version}
 	if hasMoves {
 		out.AnalysisType = "CheckerMove"
 		out.CheckerAnalysis = &CheckerAnalysis{Moves: verdict.CheckerAnalysis.Moves}

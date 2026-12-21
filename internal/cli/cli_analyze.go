@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -24,7 +25,7 @@ var NumCPU = runtime.NumCPU
 // older EngineVersion or a different depth than --ply now asks for. The same
 // query/evaluate/write loop the GUI's auto-after-import trigger, its
 // "analyze now" button, and its "re-analyse stale positions" button use
-// (Database.AnalyzeMissingWithGammonNet / Database.AnalyzeStaleGammonNet); a
+// (database.AnalyzeMissing / database.AnalyzeStale); a
 // CLI run has no interactive evaluation to yield to, so it passes no yield
 // func and simply runs at full speed, on --jobs cores at once.
 func (cli *CLI) runAnalyze(args []string) error {
@@ -96,13 +97,16 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.runAnalyzeCompare(*ply, *pruneK, *candidates, *jobs, *limit, text)
 	}
 
+	settings := analyst.AtPly(*ply, *pruneK, *candidates)
 	var (
 		total int
 		err   error
 	)
 	switch {
 	case *stale:
-		total, err = cli.db.CountPositionsWithStaleGammonNet(*ply)
+		var ids []int64
+		ids, err = database.StaleAnalysisIDs(cli.db, settings)
+		total = len(ids)
 	case *matchID != 0:
 		total, err = cli.db.CountMatchPositionsToAnalyze(*matchID)
 	default:
@@ -172,11 +176,11 @@ func (cli *CLI) runAnalyze(args []string) error {
 	var summary database.GammonNetBatchSummary
 	switch {
 	case *stale:
-		summary, err = cli.db.AnalyzeStaleGammonNet(ctx, *ply, *pruneK, *candidates, *jobs, nil, onProgress)
+		summary, err = database.AnalyzeStale(ctx, cli.db, settings, *jobs, nil, onProgress)
 	case *matchID != 0:
-		summary, err = cli.db.AnalyzeMatchWithGammonNet(ctx, *matchID, *ply, *pruneK, *candidates, *jobs, nil, onProgress)
+		summary, err = database.AnalyzeMatch(ctx, cli.db, *matchID, settings, *jobs, nil, onProgress)
 	default:
-		summary, err = cli.db.AnalyzeMissingWithGammonNet(ctx, *ply, *pruneK, *candidates, *jobs, nil, onProgress)
+		summary, err = database.AnalyzeMissing(ctx, cli.db, settings, *jobs, nil, onProgress)
 	}
 	cancelled := ctx.Err() != nil && err != nil
 	if err != nil && !cancelled {
