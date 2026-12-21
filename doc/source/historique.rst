@@ -51,6 +51,19 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   relit comme une autre position ; le recopier depuis la position dans
   blunderDB. Les codes des feuilles imprimées ne sont pas concernés.
 
+0.68.0 (2026-12-21)
+-------------------
+
+- **Changer de camp jusqu'à la fin de la partie** : dans la transcription, le clic droit sur une action propose « Changer de camp d'ici à la fin de la partie ». Après un jet oublié ou tapé deux fois, cette action et toutes les suivantes de la partie changent de joueur, coups retournés, doubles, prises, passes et abandons compris ; le gagnant de la partie et le score des suivantes changent avec elles, et les instants de la vidéo restent.
+- **Une annulation par tour** : *CTRL-Z* défait un tour entier, les dés, le choix du coup et sa validation ; tant que le jet n'est pas validé, il retire un dé à la fois. Les déplacements du curseur, à la main ou par la vidéo, ne coûtent aucune annulation : annuler ramène le curseur là où la chose annulée a été faite.
+- **Un coup montré n'est pas un coup choisi** : un coup que la vidéo ne fait que montrer a un contour sans fond plein ; un jet, un geste de videau ou un abandon ne le remplacent jamais et s'écrivent au bout du document. Un coup choisi, par un clic sur sa cellule, *h* ou *l*, se corrige sur place. Un double-clic dans l'analyse choisit le coup.
+- **La vidéo revient au bout** : *FIN*, ou un clic sur l'indicateur **Coup N**, ramène le curseur au bout du document et la vidéo où elle était avant la relecture, à défaut au dernier repère.
+- **L'abandon sur un jet tapé** : des dés tapés sans *ENTREE*, puis *r*, font abandonner celui qui a lancé ; son jet est noté et le coup proposé ou choisi est effacé. Le coup validé par *ENTREE*, c'est le joueur suivant qui abandonne. L'invite nomme celui qui abandonne.
+- **Le plateau joue les deux dés d'un pion** : cliqué une seconde fois, le même pion joue l'autre dé, même quand le moteur écrit le coup par un autre chemin. En sortie, un clic prend le dé exact du pion avant un dé plus grand.
+- **Compatibilité** : la base passe au schéma 2.66.0 à l'ouverture ; chaque coup d'un match enregistré par la transcription y garde un bit *vérifié*, qui ne change ni l'analyse, ni les statistiques, ni les exports, et les versions de blunderDB qui peuvent rouvrir la base ne changent pas. Un brouillon de transcription enregistré par 0.68.0 ne se rouvre pas avec une version antérieure. En mode serveur et par ``call``, ``resign`` et ``forfeit`` sur un jet dont aucun ``validate`` n'a écrit le coup sont ceux du camp qui a lancé : le vainqueur de la partie change par rapport à 0.67.0.
+- **Corrections notables** : changer de camp s'arrête à la fin de la partie une fois les camps corrigés ; tant que la vidéo est revenue derrière le dernier repère, ni *ENTREE* ni un dé n'en prennent l'instant ; *Suppr* sur un jet tapé en bout de document l'efface et laisse le curseur au bout ; *s* retourne aussi les pas du coup ; une touche tapée avant la fin du coup précédent attend son tour ; une fenêtre ouverte garde son *Échap* quand le brouillon change dessous.
+- Voir :ref:`panneau_transcription`, :ref:`raccourcis` et :ref:`headless`.
+
 0.67.0 (2026-12-14)
 -------------------
 
