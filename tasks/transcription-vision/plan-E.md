@@ -277,6 +277,7 @@ sont réajustés comme avant.
   | N299 | 23 | 169 | 4 (2,4 %) | 0,6-5,9 |
   | **Tous** | 174 | 1289 | 19 (1,5 %) | 0,9-2,3 |
 
+  Ce compte saute les coups omis : 19 est un minimum, la troisième mesure les compte.
   Une erreur sûre se propage donc peu : la suite fausse devient vite douteuse, et la première correction remet le bon plateau.
   Cela suppose un utilisateur qui regarde chaque douteux, dans l'ordre, et rétablit alors le vrai plateau, même si une erreur
   d'avant reste.
@@ -339,7 +340,26 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
 - **Limite.** C'est la troisième lecture des mêmes matchs, et la règle a été choisie en connaissant quatre cas de R4 et N293.
 - **Sans correction** (décodage complet, information) : 79 sûrs faux sur 1327, 6,0 % [4,7-7,4] ; N293 11,1 %, N299 10,0 %,
   R2 7,7 %, N291 6,2 %, R3 5,6 %, R1 2,5 %, R4 2,1 %, N297 0,0 %.
-@TRUSTED@
+- **L'utilisateur qui se fie aux sûrs** (information, hors de la règle). Le rejeu compte maintenant les coups omis, sautés sans
+  bruit auparavant : un sûr qui en suit un compte comme faux ; un coup omis en fin de partie est compté à part, parce que la fin
+  supposée est incertaine et que l'utilisateur la regarde. « Avant » est la deuxième mesure recomptée ainsi, qui annonçait 19 (1,5 %).
+
+  | Match | Corrections, avant puis après | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | Omis en fin de partie |
+  |---|---|---|---|---|---|---|
+  | R1 | 14 puis 14 | 120 puis 166 | 1 (0,8 %) | 1 (0,6 %) | 0,0-3,3 | 0 |
+  | R2 | 37 puis 37 | 146 puis 159 | 4 (2,7 %) | 4 (2,5 %) | 0,7-6,3 | 4 |
+  | R3 | 12 puis 12 | 127 puis 129 | 1 (0,8 %) | 1 (0,8 %) | 0,0-4,2 | 1 |
+  | R4 | 15 puis 14 | 189 puis 191 | 3 (1,6 %) | 5 (2,6 %) | 0,9-6,0 | 0 |
+  | N291 | 36 puis 35 | 172 puis 182 | 1 (0,6 %) | 2 (1,1 %) | 0,1-3,9 | 2 |
+  | N293 | 24 puis 24 | 235 puis 232 | 7 (3,0 %) | 7 (3,0 %) | 1,2-6,1 | 3 |
+  | N297 | 13 puis 13 | 131 puis 132 | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0 |
+  | N299 | 23 puis 21 | 169 puis 174 | 4 (2,4 %) | 8 (4,6 %) | 2,0-8,9 | 0 |
+  | **Tous** | 174 puis 170 | 1289 puis 1365 | 21 (1,6 %) | 28 (2,1 %) | 1,4-3,0 | 10 |
+
+  Les 10 coups omis en fin de partie sont les mêmes avant et après : R2 (70 deux fois, 224 deux fois), R3/155, N291/157 et 173,
+  N293 (151 deux fois, 250). Les 4 sûrs qui suivent un coup omis viennent tous juste après un sûr faux : c'est peut-être la même faute
+  comptée deux fois, 24 (1,8 %) sans eux. **Cet usage passe donc un peu au-dessus de 2 %**, surtout par N299 : le seuil remonté donne
+  plus de sûrs, et une erreur laissée en place en entraîne d'autres. Les 2 % de la règle ne le couvrent pas.
 - **Temps et mémoire**, décodage complet de N297 sur 4 fils, états compris : 31 s puis 35 s (+12 %) ; mémoire inchangée, environ
   240 Mo au plus haut ; 58 lots dans les deux cas, premier lot en moins de 1 s, plus longue attente entre deux lots 2,2 s.
 - **Reste hors de vue** : un jet retiré n'est dit que par le coup voisin, sans son jet ni son instant ; la raison est `prior`, sans `seen`.

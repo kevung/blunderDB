@@ -28,7 +28,8 @@ type proposition struct {
 	Event int    `json:"event"`
 	Wrong bool   `json:"wrong"`
 	// Omitted says, on the "trusted" path, that something was done just before this play
-	// that no play tells: it is right, what it follows is not.
+	// that no play tells: it is right, what it follows is not. Without traits, it is the
+	// end of a game.
 	Omitted bool  `json:"omitted,omitempty"`
 	State   Doubt `json:"state"`
 	// Traits are traitNames', null where one does not apply.
@@ -103,6 +104,9 @@ func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) 
 				one.Turn, one.Wrong, one.Omitted = corrected, found < 0, omitted
 				state = one.State
 				shown(one)
+			} else if omitted && found >= 0 {
+				// The game ended on something no play tells; its end alone, supposed, is to look at.
+				shown(proposition{Event: s.event, Turn: corrected, State: Uncertain, Omitted: true})
 			}
 			if found >= 0 && !(omitted && state != Sure) {
 				p = max(p, found+1)
