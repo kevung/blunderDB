@@ -25,6 +25,9 @@ type Editor struct {
 	// not pull it onto an Inconsistency.
 	held bool
 
+	// moved is the gesture the step the last Undo or Redo went over was made of.
+	moved GestureKind
+
 	// replayer is the session's incremental [Replayer]: one session, one cache,
 	// so a gesture replays only what it changed.
 	replayer Replayer
@@ -38,6 +41,8 @@ type undoStep struct {
 	turn          Document
 	// left says the Cursor left the turn there, its dice typed and not written.
 	left bool
+	// kind is the gesture that made the step, the last one of a turn.
+	kind GestureKind
 }
 
 // NewEditor starts an editing session on doc.
@@ -96,6 +101,11 @@ func (e *Editor) CanUndo() bool { return len(e.past) > 0 }
 // CanRedo reports whether a step has been undone and not redone.
 func (e *Editor) CanRedo() bool { return len(e.future) > 0 }
 
+// Moved is the gesture the last [Editor.Undo] or [Editor.Redo] took back or gave again,
+// "" when there was none: a client cannot tell from two documents a batch of
+// Propositions undone from a play the user takes back.
+func (e *Editor) Moved() GestureKind { return e.moved }
+
 // Apply makes the gesture and counts it on the undo stack. A gesture that fails
 // changes nothing, stack included.
 func (e *Editor) Apply(g Gesture) error {
@@ -122,7 +132,7 @@ func (e *Editor) Apply(g Gesture) error {
 		// The choice of a play belongs to the roll typed just before it.
 		choice := g.Kind == GestureSelectCandidate || g.Kind == GestureEnterPlay
 		if !choice || !e.typed() {
-			e.typing(was)
+			e.typing(was, g.Kind)
 		}
 	default:
 		e.walked(was)
@@ -170,18 +180,18 @@ func (e *Editor) written(was Document, g Gesture) {
 	e.future = nil
 	if played := e.playedFirst(was, g); played != nil {
 		// A double on a play still pending writes two things, undone one by one.
-		e.fold(was, *played)
+		e.fold(was, *played, GestureValidate)
 		if !sameWritten(*played, e.Doc) {
-			e.past = append(e.past, undoStep{before: *played, after: e.Doc})
+			e.past = append(e.past, undoStep{before: *played, after: e.Doc, kind: g.Kind})
 		}
 		return
 	}
 	if endsTurn(g.Kind) || !unwrittenDice(was) {
-		e.fold(was, e.Doc)
+		e.fold(was, e.Doc, g.Kind)
 		return
 	}
 	// Anything else made on a roll under way gives that roll back.
-	e.past = append(e.past, undoStep{before: was, after: e.Doc})
+	e.past = append(e.past, undoStep{before: was, after: e.Doc, kind: g.Kind})
 	e.turn = nil
 	if en := e.Doc.Entry; besideTyping(g.Kind) && en != nil {
 		rest := e.Doc
@@ -216,24 +226,24 @@ func (e *Editor) playedFirst(was Document, g Gesture) *Document {
 
 // fold makes one step of the turn being typed and what wrote it: undo gives back the
 // document as it was before the first of its dice.
-func (e *Editor) fold(was, after Document) {
+func (e *Editor) fold(was, after Document, kind GestureKind) {
 	if e.turn != nil {
 		was = *e.turn
 	}
 	e.dropTyping()
-	e.past = append(e.past, undoStep{before: was, after: after})
+	e.past = append(e.past, undoStep{before: was, after: after, kind: kind})
 	e.turn = nil
 }
 
 // typing counts one gesture of a turn not written yet.
-func (e *Editor) typing(was Document) {
+func (e *Editor) typing(was Document, kind GestureKind) {
 	if e.turn == nil {
 		// What is left of a turn walked away from goes once another starts.
 		e.dropTyping()
 		e.turn = &was
 	}
 	e.future = nil
-	e.past = append(e.past, undoStep{before: was, after: e.Doc, typing: true, turn: *e.turn})
+	e.past = append(e.past, undoStep{before: was, after: e.Doc, typing: true, turn: *e.turn, kind: kind})
 }
 
 // walked ends the turn being typed: the Cursor left it. That is no step, unless dice
@@ -242,7 +252,7 @@ func (e *Editor) walked(was Document) {
 	switch {
 	case e.turn == nil:
 	case unwrittenDice(was):
-		e.typing(was)
+		e.typing(was, GestureEnterDie)
 		e.past[len(e.past)-1].left = true
 	default:
 		e.dropTyping()
@@ -272,14 +282,14 @@ func (e *Editor) beneath(g Gesture) bool {
 	if !ok {
 		return false
 	}
-	steps := []undoStep{{before: *e.turn, after: turn}}
+	steps := []undoStep{{before: *e.turn, after: turn, kind: g.Kind}}
 	for _, s := range e.past[first:] {
 		before, ok1 := redo(s.before)
 		after, ok2 := redo(s.after)
 		if !ok1 || !ok2 {
 			return false
 		}
-		steps = append(steps, undoStep{before: before, after: after, typing: true, turn: turn})
+		steps = append(steps, undoStep{before: before, after: after, typing: true, turn: turn, kind: s.kind})
 	}
 	e.past = append(e.past[:first:first], steps...)
 	e.turn, e.future = &turn, nil
@@ -289,6 +299,7 @@ func (e *Editor) beneath(g Gesture) bool {
 // Undo gives back the last turn, or the last die of the one being typed, reporting
 // whether there was one. The Cursor goes where that was done.
 func (e *Editor) Undo() bool {
+	e.moved = ""
 	if len(e.past) == 0 {
 		return false
 	}
@@ -299,7 +310,7 @@ func (e *Editor) Undo() bool {
 		s.after = e.Doc
 	}
 	e.future = append(e.future, s)
-	e.Doc, e.held, e.turn = s.before, true, nil
+	e.Doc, e.held, e.turn, e.moved = s.before, true, nil, s.kind
 	if len(e.past) > 0 && e.past[len(e.past)-1].typing {
 		turn := e.past[len(e.past)-1].turn
 		e.turn = &turn
@@ -309,13 +320,14 @@ func (e *Editor) Undo() bool {
 
 // Redo steps forward again, reporting whether there was anything to redo.
 func (e *Editor) Redo() bool {
+	e.moved = ""
 	if len(e.future) == 0 {
 		return false
 	}
 	s := e.future[len(e.future)-1]
 	e.future = e.future[:len(e.future)-1]
 	e.past = append(e.past, s)
-	e.Doc, e.held, e.turn = s.after, false, nil
+	e.Doc, e.held, e.turn, e.moved = s.after, false, nil, s.kind
 	if s.typing && !s.left {
 		turn := s.turn
 		e.turn = &turn

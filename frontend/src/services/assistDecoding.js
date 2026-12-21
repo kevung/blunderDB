@@ -6,7 +6,7 @@
 
 import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
-import { isWhollyProposed } from './transcriptionAssist.js';
+import { bareAction, isWhollyProposed } from './transcriptionAssist.js';
 import { get } from 'svelte/store';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { logger } from '../utils/logger.js';
@@ -23,6 +23,7 @@ import { logger } from '../utils/logger.js';
  * @property {boolean} [decoded] le `noPrior` du dernier décodage mené à son terme
  * @property {string} [key] la vidéo et la calibration dont la trace est la lecture
  * @property {boolean} [stopped] retirer une Proposition ou annuler un lot l'arrête : rien ne repart d'elle tant qu'une nouvelle demande ne la remplace pas
+ * @property {boolean} [failed] son décodage a échoué : il ne repart plus de lui-même
  */
 
 /** Ce que Go dit d'un jet que personne n'a placé dans la vidéo (`transcription.ErrNoRepere`). */
@@ -155,8 +156,7 @@ let calls = Promise.resolve();
  */
 export function onlyMarksBefore(was, now, before) {
     if (was.length !== now.length) return false;
-    const bare = (/** @type {any} */ a) => JSON.stringify({ ...a, assist: undefined });
-    return was.every((a, i) => (i < before ? bare(a) === bare(now[i]) && (!now[i].assist || !!a.assist) : JSON.stringify(a) === JSON.stringify(now[i])));
+    return was.every((a, i) => (i < before ? bareAction(a) === bareAction(now[i]) && (!now[i].assist || !!a.assist) : JSON.stringify(a) === JSON.stringify(now[i])));
 }
 
 /**
@@ -167,8 +167,9 @@ export function onlyMarksBefore(was, now, before) {
  * @param {object} options
  * @param {boolean} options.noPrior
  * @param {() => Promise<Draft>} options.draft le brouillon, les gestes déjà tapés une fois servis
- * @param {(gesture: any, revision: number) => Promise<Draft | null>} options.record pose un geste sur
- *   cette révision, et rend le brouillon qu'il laisse ; `null` si le brouillon n'y est plus
+ * @param {(gesture: any, revision: number, wanted: () => boolean) => Promise<Draft | null>} options.record
+ *   pose un geste sur cette révision, tant que `wanted`, et rend le brouillon qu'il laisse ; `null` si le
+ *   brouillon n'y est plus
  * @param {(reason: unknown) => void} [options.onerror]
  * @param {(phase: 'waiting' | 'landing' | 'done') => void} [options.onphase] `waiting` : ce qui est au document après l'ancre ne vaut
  *   plus et attend le premier lot ; `landing` : les lots arrivent ; `done` : arrêté ou fini
@@ -201,6 +202,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
     const fail = (/** @type {unknown} */ err) => {
         logger.error('Decoding the video failed:', err);
         if (over) return;
+        request.failed = true;
         end();
         onerror?.(err);
     };
@@ -209,7 +211,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         const t = (tag = ++lastTag);
         const now = await draft();
         if (!current(t)) return;
-        if (revision !== undefined && now.revision !== revision) {
+        if (revision !== undefined && now.revision !== revision && !onlyMarksBefore(doc.actions, now.actions, now.actions.length)) {
             again();
             return;
         }
@@ -248,11 +250,13 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
     const take = async (/** @type {any} */ batch) => {
         if (!current(batch.tag)) return;
         const gesture = { Kind: 'assist_propose', At: batch.at, Actions: batch.actions };
-        let next = await record(gesture, doc.revision);
-        if (!next && current(batch.tag)) {
+        const wanted = () => current(batch.tag);
+        let next = await record(gesture, doc.revision, wanted);
+        while (!next && wanted()) {
             // A Proposition confirmed before this lot changes neither ranks nor boards: nothing starts over.
             const now = await draft();
-            if (current(batch.tag) && onlyMarksBefore(doc.actions, now.actions, batch.at)) next = await record(gesture, now.revision);
+            if (!wanted() || !onlyMarksBefore(doc.actions, now.actions, batch.at)) break;
+            next = await record(gesture, now.revision, wanted);
         }
         if (next) leaveProposed(key, doc.actions, batch.at);
         if (!current(batch.tag)) return;
@@ -277,9 +281,9 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
     // Go refuses a slot the user's gestures have just taken away: the draft has moved, nothing failed.
     const refused = async (/** @type {any} */ event) => {
         if (!current(event.tag)) return;
-        const { revision } = await draft();
+        const now = await draft();
         if (!current(event.tag)) return;
-        if (revision !== doc.revision) again();
+        if (now.revision !== doc.revision) again();
         else fail(event.message);
     };
     /** @type {Promise<unknown>} one event at a time: each batch goes on what the one before it left */
@@ -296,6 +300,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         EventsOn('transcription-assist:error', inTurn(refused))
     ];
     request.decoded = undefined;
+    request.failed = undefined;
     fromAnchor();
     return () => {
         if (over) return;

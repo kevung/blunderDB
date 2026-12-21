@@ -61,7 +61,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     /** @type {{ close: () => void }[]} */
     const stores = [];
     try {
-        await metadata(video);
+        await metadata(video, signal);
         signal?.throwIfAborted();
         const capture = createCapture(video);
         const durationMs = video.duration * 1000;

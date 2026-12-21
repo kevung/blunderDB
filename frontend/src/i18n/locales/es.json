@@ -1602,7 +1602,7 @@
                 "decoding": "Cálculo…",
                 "landing": "Propuestas…",
                 "noRepere": "Tirada sin marca",
-                "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: poner una con I o A en su instante y volver a activar el asistente"
+                "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante"
             }
         }
     },

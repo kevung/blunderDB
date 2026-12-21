@@ -1602,7 +1602,7 @@
                 "decoding": "Lasketaan…",
                 "landing": "Ehdotetaan…",
                 "noRepere": "Heitolla ei merkkiä",
-                "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki I:llä tai A:lla sen hetkellä ja kytke avustaja uudelleen päälle"
+                "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki näppäimillä Vaihto+V sen hetkellä"
             }
         }
     },

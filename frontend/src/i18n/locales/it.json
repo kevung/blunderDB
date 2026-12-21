@@ -1597,12 +1597,12 @@
             "progress": {
                 "prepare": "Preparazione…",
                 "dice": "Dadi {pct} %",
-                "events": "Tiri…",
+                "events": "Lanci…",
                 "rests": "Tavole {pct} %",
                 "decoding": "Calcolo…",
                 "landing": "Proposte…",
-                "noRepere": "Tiro senza marca",
-                "noRepereTooltip": "Un tiro non ha posto nel video: metterne uno con I o A al suo istante, poi riaccendere l'assistente"
+                "noRepere": "Lancio senza marca",
+                "noRepereTooltip": "Un lancio non ha posto nel video: dargliene uno con Maiusc+V al suo istante"
             }
         }
     },

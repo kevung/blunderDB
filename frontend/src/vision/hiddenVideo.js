@@ -24,13 +24,25 @@ export function hiddenVideo(src) {
     return video;
 }
 
-/** @param {HTMLVideoElement} video @returns {Promise<void>} */
-export function metadata(video) {
+/** @param {HTMLVideoElement} video @param {AbortSignal} [signal] rejette dès qu'il s'arrête @returns {Promise<void>} */
+export function metadata(video, signal) {
     if (video.videoWidth > 0) return Promise.resolve();
     return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('vision: the video does not load')), METADATA_TIMEOUT_MS);
-        video.addEventListener('loadedmetadata', () => (clearTimeout(timer), resolve()), { once: true });
-        video.addEventListener('error', () => (clearTimeout(timer), reject(new Error('vision: the video does not load'))), { once: true });
+        const settle = (/** @type {() => void} */ then) => {
+            clearTimeout(timer);
+            video.removeEventListener('loadedmetadata', loaded);
+            video.removeEventListener('error', failed);
+            signal?.removeEventListener('abort', stopped);
+            then();
+        };
+        const loaded = () => settle(resolve);
+        const failed = () => settle(() => reject(new Error('vision: the video does not load')));
+        const stopped = () => settle(() => reject(signal?.reason));
+        const timer = setTimeout(failed, METADATA_TIMEOUT_MS);
+        video.addEventListener('loadedmetadata', loaded);
+        video.addEventListener('error', failed);
+        signal?.addEventListener('abort', stopped);
+        if (signal?.aborted) stopped();
     });
 }
 

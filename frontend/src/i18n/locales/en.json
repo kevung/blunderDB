@@ -1602,7 +1602,7 @@
                 "decoding": "Calculating…",
                 "landing": "Proposing…",
                 "noRepere": "Roll without mark",
-                "noRepereTooltip": "A roll has no place in the video: set one with I or A at its instant, then turn the assistant on again"
+                "noRepereTooltip": "A roll has no place in the video: give it one with Shift+V at its instant"
             }
         }
     },

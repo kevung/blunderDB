@@ -25,6 +25,14 @@ export function isWhollyProposed(action) {
     return !!action?.assist && !action.assist.play_only;
 }
 
+/**
+ * Ce qu'une Action dit du match, sans ce que l'assistant en dit ni comment elle a été acceptée : une
+ * Proposition confirmée est la même.
+ *
+ * @param {any} action
+ */
+export const bareAction = (action) => JSON.stringify({ ...action, assist: undefined, accepted: undefined });
+
 /** @param {any} state */
 export function isDoubtful(state) {
     return state === 'check' || state === 'uncertain';
@@ -128,20 +136,34 @@ export function firstUnsure(annotated) {
 }
 
 /**
- * Ce que « accepter jusqu'ici » fait du curseur `cursor` : jamais au-delà de la première Proposition
- * qui n'est pas sûre. Elle n'est pas acceptée : le geste s'arrête avant elle et le curseur y va.
+ * Ce que « accepter jusqu'ici » fait du curseur `cursor`, sur le document où le geste s'applique. Il
+ * s'arrête avant la première Proposition qui n'est pas sûre, où le curseur va ; avant la suite en
+ * attente de son nouveau lot ; et avant tout ce que l'utilisateur n'avait pas sous les yeux au clic.
  *
  * @param {any} annotated
  * @param {number} cursor
+ * @param {any[]} [seen] les Actions au moment du clic
+ * @param {number | null} [staleFrom]
  * @returns {{ gesture: object | null, goTo: number | null }}
  */
-export function acceptUpToPlan(annotated, cursor) {
-    const last = (annotated?.document?.actions?.length ?? 1) - 1;
-    const target = Math.min(cursor, last);
-    const unsure = firstUnsure(annotated);
-    if (unsure === null || unsure > target) return { gesture: acceptUpToGesture(target), goTo: null };
-    const any = proposalsOf(annotated).some((p) => p.index < unsure);
-    return { gesture: any ? acceptUpToGesture(unsure - 1) : null, goTo: unsure };
+export function acceptUpToPlan(annotated, cursor, seen = annotated?.document?.actions ?? [], staleFrom = null) {
+    const actions = annotated?.document?.actions ?? [];
+    const end = Math.min(cursor + 1, actions.length, seen.length, staleFrom ?? Infinity);
+    let goTo = null;
+    let last = -1;
+    for (let i = 0; i < end; i++) {
+        if (bareAction(actions[i]) !== bareAction(seen[i])) break;
+        const { assist } = actions[i];
+        if (!assist) continue;
+        if (assist.state !== 'sure') {
+            goTo = i;
+            break;
+        }
+        // Sure now, and not when it was shown.
+        if (seen[i].assist?.state !== 'sure') break;
+        last = i;
+    }
+    return { gesture: last < 0 ? null : acceptUpToGesture(last), goTo };
 }
 
 /**

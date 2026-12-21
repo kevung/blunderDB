@@ -1739,6 +1739,7 @@ export namespace database {
 	    annotated: transcript.Annotated;
 	    can_undo: boolean;
 	    can_redo: boolean;
+	    moved: string;
 	    conflict: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -1752,6 +1753,7 @@ export namespace database {
 	        this.annotated = this.convertValues(source["annotated"], transcript.Annotated);
 	        this.can_undo = source["can_undo"];
 	        this.can_redo = source["can_redo"];
+	        this.moved = source["moved"];
 	        this.conflict = source["conflict"];
 	    }
 	

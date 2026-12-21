@@ -107,9 +107,10 @@
         fictiveProposeGesture,
         REASON_PRIOR
     } from '../services/transcriptionAssist.js';
+    import { databasePathStore } from '../stores/databaseStore.js';
     import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
-    import { classifyChange, requestAfter } from '../services/assistRecalc.js';
-    import { afterUserActions } from '../services/transcriptionAssist.js';
+    import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
+    import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
     import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
@@ -980,35 +981,59 @@
     });
 
     // The video of the draft is read once, whole, when the assistant is on and the board calibrated: the
-    // dice, then the board at rest before each roll. What it reads stays on this machine, and the same
-    // video and calibration give the same trace again without reading. Turning the assistant off, another
-    // draft or another calibration stops it, and so does closing the draft.
+    // dice, then the board at rest before each roll. What it reads stays on this machine. Turning the
+    // assistant off, another draft or another calibration stops it, and so does closing the draft. A draft
+    // number is only worth something in its database.
+    let readingKey = $derived(
+        VISION_AVAILABLE && draftId != null && videoSource && assistCalibrated ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1]) : null
+    );
+    /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
+    let wasOff = false;
+    /** The draft the last reading was for, and what a correction or an earlier decoding leaves to decode once this one is done. */
+    let readFor = '';
+    /** @type {import('../services/assistDecoding.js').DecodingRequest | null} */
+    let owed = null;
     $effect(() => {
-        if (!VISION_AVAILABLE || !$transcriptionAssistStore || draftId == null || !videoSource || !assistCalibrated) return;
-        const id = draftId;
-        const key = JSON.stringify([id, videoSource, calibration.corners, calibration.player1]);
-        const held = untrack(() => get(transcriptionDecodingStore));
-        if (held?.id === id && held.key === key) {
-            // The trace is there: from the user's last action on, the rest is proposed again.
-            untrack(() => transcriptionDecodingStore.set({ id, key, trace: held.trace, at: afterUserActions(get(transcriptionStore)?.annotated?.document?.actions ?? []) }));
+        const key = readingKey;
+        if (!$transcriptionAssistStore) {
+            wasOff = true;
             return;
         }
+        if (key === null || draftId == null) return;
+        const id = draftId;
+        const again = wasOff;
+        wasOff = false;
+        const held = untrack(() => get(transcriptionDecodingStore));
+        if (held?.id === id && held.key === key) {
+            // The trace is there. A decoding that had not finished goes on from its anchor by itself.
+            if (again && (held.stopped || held.failed || held.decoded !== undefined)) untrack(() => ask(resumed(held)));
+            return;
+        }
+        const here = JSON.stringify([untrack(() => $databasePathStore), id]);
+        if (here !== readFor) owed = null;
+        else if (held?.id === id && held.decoded === undefined) owed = { ...held, stopped: undefined };
+        readFor = here;
+        if (held) untrack(() => transcriptionDecodingStore.set(null));
         const control = new AbortController();
         const cal = calibration;
         let tries = 0;
+        transcriptionAssistProgressStore.set({ stage: 'prepare' });
         const begin = () => {
+            if (control.signal.aborted) return;
             const src = videoPane?.videoElement?.()?.currentSrc;
             if (!src) {
-                if (++tries < 20 && !control.signal.aborted) setTimeout(begin, 250);
+                if (++tries < 20) setTimeout(begin, 250);
+                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'failed' });
                 return;
             }
-            transcriptionAssistProgressStore.set({ stage: 'prepare' });
             computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
                 ({ trace, timings }) => {
                     if (control.signal.aborted) return;
                     logger.log('assistant passes (ms):', JSON.stringify(timings));
-                    const at = afterUserActions(get(transcriptionStore)?.annotated?.document?.actions ?? []);
-                    transcriptionDecodingStore.set({ id, key, trace, at });
+                    const { actions } = decodedDraft();
+                    const at = afterUserActions(actions);
+                    ask(requestFrom({ id, key, trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
+                    owed = null;
                 },
                 (err) => {
                     if (control.signal.aborted) return;
@@ -1024,31 +1049,55 @@
         };
     });
 
-    // What a change of the document does to the decoding: a correction or an insertion before the
-    // Propositions decodes the rest again from it, taking one back or undoing a batch stops everything
-    // until a new request, confirming one changes nothing.
-    /** @type {{ id: number | null, actions: any[] } | null} */
-    let lastDocument = null;
-    $effect(() => {
-        const actions = annotated?.document?.actions ?? [];
-        const id = draftId;
-        untrack(() => {
-            const before = lastDocument?.id === id ? lastDocument.actions : null;
-            lastDocument = { id, actions };
-            const request = get(transcriptionDecodingStore);
-            if (!before || !VISION_AVAILABLE || !get(transcriptionAssistStore) || !request || request.id !== id) return;
-            const next = requestAfter(request, classifyChange(before, actions), actions);
-            if (next !== request) transcriptionDecodingStore.set(next);
-        });
-    });
+    // What a decoding started again leaves after its anchor no longer holds until its first batch lands,
+    // and how many batches there are to undo since.
+    let suite = $state.raw({ stale: false, lots: 0 });
+
+    /** @param {import('../services/assistDecoding.js').DecodingRequest} request a new one: what was decoded after its anchor is over */
+    function ask(request) {
+        suite = { stale: true, lots: 0 };
+        transcriptionDecodingStore.set(request);
+    }
+
+    /** Turned on again: from what was left to decode, or the user's last action once it was all decoded. @param {any} held */
+    function resumed(held) {
+        const { actions } = decodedDraft();
+        return requestFrom(held, held.decoded === undefined ? anchorSlot(held, actions) : afterUserActions(actions), actions);
+    }
+
+    /**
+     * What a gesture does to the decoding: a correction or an insertion before the Propositions decodes the
+     * rest again from it, taking one back or undoing a batch stops everything until a new request,
+     * confirming one changes nothing. Turned off, the assistant still learns where it will start again.
+     *
+     * @param {number} id
+     * @param {string} kind '' when another writer changed the draft
+     * @param {string | undefined} moved
+     * @param {any[]} before
+     */
+    function followGesture(id, kind, moved, before) {
+        if (!VISION_AVAILABLE) return;
+        const held = get(transcriptionDecodingStore);
+        const request = held?.id === id ? held : null;
+        if (!request && !get(transcriptionAssistStore)) return;
+        const { actions } = decodedDraft();
+        const change = changeOf(kind, moved, before, actions);
+        if (request) {
+            const next = follow({ request, ...suite }, change, actions);
+            suite = { stale: next.stale, lots: next.lots };
+            if (next.request !== request) transcriptionDecodingStore.set(next.request);
+        } else if (change.kind === 'edit' && actions.slice(change.at).some(isWhollyProposed)) {
+            // The video is still being read: the Propositions there from before are to be decoded again.
+            const at = owed ? Math.min(anchorSlot(owed, actions), change.at) : change.at;
+            owed = requestFrom({ id, trace: null, at }, at, actions);
+        }
+    }
 
     // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
     // on or off does it over from there, the decoding under way stopped.
-    let decodePhase = $state(/** @type {'waiting' | 'landing' | null} */ (null));
-    // Until its first batch lands, what a decoding started again leaves after its anchor no longer holds.
     let staleFrom = $derived.by(() => {
         const request = $transcriptionDecodingStore;
-        if (decodePhase !== 'waiting' || !request || request.id !== draftId) return null;
+        if (!suite.stale || !request || request.id !== draftId) return null;
         return anchorSlot(request, annotated?.document?.actions ?? []);
     });
     $effect(() => {
@@ -1061,7 +1110,7 @@
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
-                decodePhase = phase === 'done' ? null : phase;
+                if (phase !== 'done') suite = phase === 'waiting' ? { stale: true, lots: 0 } : { ...suite, stale: false };
                 transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
             },
             onerror: (reason) => {
@@ -1221,9 +1270,11 @@
      * @param {number} id @param {any} gesture @param {() => boolean} stillOurs
      */
     async function applyGesture(id, gesture, stillOurs) {
+        const before = decodedDraft().actions;
         const next = await ApplyTranscriptionGesture(id, gesture);
         if (!stillOurs()) return false;
         setTranscription(next);
+        followGesture(id, next?.conflict ? '' : gesture.Kind, next?.moved, before);
         if (!next?.conflict) return true;
         // Another writer changed the draft: the gesture was not recorded and the
         // draft is redrawn as it now stands.
@@ -1240,29 +1291,76 @@
     }
 
     /**
-     * A batch of the decoding, by the queue of the keystrokes: recorded only on the revision it was
-     * decoded for, null otherwise. An exit under way may end on « Annuler »: the batch waits for it.
+     * Whether what is being typed corrects a Proposition a batch at `at` would take away: half a roll has
+     * nowhere to go then, and a line looked at would be written as the user's.
      *
-     * @param {any} gesture @param {number} revision
+     * @param {number} at
      */
-    async function recordBatch(gesture, revision) {
-        const id = draft?.id;
-        const stillOurs = sameDraft();
-        let left;
-        do await (left = exit);
-        while (left !== exit);
-        const run = pending.then(async () => {
-            if (id == null || !stillOurs() || decodedDraft().revision !== revision) return null;
-            return (await applyGesture(id, gesture, stillOurs)) ? decodedDraft() : null;
-        });
-        pending = run.then(
-            () => {},
-            () => {}
-        );
-        return run;
+    function correctsAfter(at) {
+        const ann = get(transcriptionStore)?.annotated;
+        const e = ann?.entry;
+        return !!e?.replacing && e.at >= at && isWhollyProposed(ann.document?.actions?.[e.at]) && isTyping(ann, get(transcriptionKeyStore));
     }
 
-    /** @param {any[]} gestures sent in order, one round trip each */
+    /** Waits for the correction under way to be written or left. @param {() => boolean} busyTyping */
+    function typingOver(busyTyping) {
+        return new Promise((/** @type {(v?: any) => void} */ resolve) => {
+            /** @type {(() => void)[]} */
+            const offs = [];
+            const look = () => {
+                if (busyTyping()) return;
+                offs.forEach((off) => off());
+                resolve();
+            };
+            offs.push(transcriptionStore.subscribe(look), transcriptionKeyStore.subscribe(look));
+            look();
+        });
+    }
+
+    /**
+     * A batch of the decoding, by the queue of the keystrokes: recorded only on the revision it was
+     * decoded for, and while it is `wanted`, null otherwise. An exit under way may end on « Annuler »: the
+     * batch waits for it, as for a correction being typed where it lands.
+     *
+     * @param {any} gesture @param {number} revision @param {() => boolean} wanted
+     */
+    async function recordBatch(gesture, revision, wanted) {
+        const id = draft?.id;
+        const stillOurs = sameDraft();
+        const held = () => stillOurs() && wanted() && correctsAfter(gesture.At);
+        for (;;) {
+            let left;
+            do await (left = exit);
+            while (left !== exit);
+            await typingOver(held);
+            /** @type {{ typing?: boolean, draft?: ReturnType<typeof decodedDraft> | null }} */
+            let answer = {};
+            const run = pending.then(async () => {
+                if (id == null || !stillOurs() || !wanted() || decodedDraft().revision !== revision) return;
+                // A key sent before the batch opened a correction.
+                if (held()) return void (answer = { typing: true });
+                const shownCell = cellUnderCursor();
+                if (!(await applyGesture(id, gesture, stillOurs))) return;
+                answer = { draft: decodedDraft() };
+                // The Cursor's Action went away with the ones replaced: the keyboard is on the one it is now.
+                if (shownCell !== cellUnderCursor()) order().settle(Promise.resolve(), settleCursor);
+            });
+            pending = run.then(
+                () => {},
+                () => {}
+            );
+            await run;
+            if (!answer.typing) return answer.draft ?? null;
+        }
+    }
+
+    /** What the Cursor is on, '' at the end of the document or on a roll of its own. */
+    function cellUnderCursor() {
+        const ann = get(transcriptionStore)?.annotated;
+        return ann?.entry?.replacing ? bareAction(ann.document?.actions?.[ann.entry.at]) : '';
+    }
+
+    /** @param {any[]} gestures sent in order, one round trip each; a function is asked for its own, if any, when its turn comes */
     function queue(gestures) {
         if (!gestures.length) return pending;
         const id = draft?.id;
@@ -1278,11 +1376,12 @@
         pending = pending
             .then(async () => {
                 if (epoch !== conflictEpoch) return;
-                for (const gesture of gestures) {
+                for (const wanted of gestures) {
                     // Le brouillon a changé (un autre ouvert, la base changée) :
                     // ni la suite des gestes ni la réponse ne sont les siennes.
                     if (!stillOurs()) return;
-                    if (!(await applyGesture(id, gesture, stillOurs))) return;
+                    const gesture = typeof wanted === 'function' ? wanted() : wanted;
+                    if (gesture && !(await applyGesture(id, gesture, stillOurs))) return;
                 }
                 error = '';
             })
@@ -2204,11 +2303,18 @@
 
     // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
     // batch as one step, and nothing the user typed is in their range.
-    // Never past the first Proposition that is not sure: what follows it is only as good as it is.
+    // Never past the first Proposition that is not sure: what follows it is only as good as it is. Decided
+    // when the gesture's turn comes: a batch or a correction may land between the click and it.
     async function acceptUpToHere() {
-        const ann = get(transcriptionStore)?.annotated;
-        const { gesture, goTo } = acceptUpToPlan(ann, ann?.cursor ?? 0);
-        if (gesture) await sendGesture(gesture);
+        const seen = decodedDraft().actions;
+        /** @type {number | null} */
+        let goTo = null;
+        await sendGesture(() => {
+            const ann = get(transcriptionStore)?.annotated;
+            const plan = acceptUpToPlan(ann, ann?.cursor ?? 0, seen, staleFrom);
+            goTo = plan.goTo;
+            return plan.gesture;
+        });
         if (goTo !== null) goToAction(get(transcriptionStore)?.annotated, goTo);
     }
     function withdrawAll() {

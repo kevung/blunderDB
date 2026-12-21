@@ -1602,7 +1602,7 @@
                 "decoding": "Berechnung…",
                 "landing": "Vorschläge…",
                 "noRepere": "Wurf ohne Marke",
-                "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit I oder A an seinem Zeitpunkt setzen, dann den Assistenten wieder einschalten"
+                "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen"
             }
         }
     },
