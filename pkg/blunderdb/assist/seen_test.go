@@ -181,6 +181,36 @@ func TestDecode_SaysWhichRollLeavesTheBoardThePicturesPrefer(t *testing.T) {
 	}
 }
 
+// The prior makes a hesitant last roll no roll at all, where the pictures alone would
+// have played it: the play before is the only one left to say so.
+func TestDecode_ARollLeftOutAtTheEndIsToldByTheLastPlay(t *testing.T) {
+	const threeOne, fourTwo, sixTwo = 2, 8, 10
+	if rolls[threeOne] != [2]int{1, 3} || rolls[fourTwo] != [2]int{2, 4} || rolls[sixTwo] != [2]int{2, 6} {
+		t.Fatalf("rolls %v, %v and %v", rolls[threeOne], rolls[fourTwo], rolls[sixTwo])
+	}
+	book := openingBoard
+	book[8], book[6], book[5] = -2, -4, -2 // 8/5 6/5
+	events := []Event{sureEvent(10000, 13000, threeOne), tornRoll(20000, 23000, fourTwo, sixTwo)}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	rests := []*Reading{torn(fromBelow, openingBoard, openingBoard), torn(fromBelow, book, book)}
+	for _, prior := range []bool{true, false} {
+		d, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), prior, sideBySide)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []Play
+		if err := (&Decoder{events, d}).Decode(context.Background(), Anchor{Board: openingBoard.domain(), Side: domain.Black, NewGame: true}, func(p []Play) bool { got = append(got, p...); return true }); err != nil {
+			t.Fatal(err)
+		}
+		if want := map[bool]int{true: 1, false: 2}[prior]; len(got) != want {
+			t.Fatalf("prior %v: %d plays, want %d", prior, len(got), want)
+		}
+		if got[0].Changed != prior || got[0].Seen != nil || prior && got[0].Doubt != Check {
+			t.Errorf("prior %v: %+v", prior, got[0])
+		}
+	}
+}
+
 // A board out of the decoder's tables is refused; were one to get through, the panic
 // reaches the caller, not the goroutine of a worker that nobody recovers.
 func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {

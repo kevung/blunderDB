@@ -74,6 +74,9 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    de 0,49 sans a priori à 0,62 avec, parce que le décodage garde mieux le fil ; en mode
    assisté, 119 corrections avec contre 126 sans. L'équité sert aussi à *augmenter le doute*
    (trait Δéq de la carte S4).
+   Ce que l'a priori fait basculer comprend un jet ajouté ou retiré. Un second décodage, a priori
+   éteint, avance avec le premier ; à chaque écart il repart du coup écrit, pour que deux coups se
+   comparent toujours depuis le même plateau.
 5. **Une Action porte sa provenance, et la vérification survit au Match.** Une action écrite
    par l'assistant est une *Proposition* : elle porte `assist`, son état et sa raison. Toute
    action sans `assist` est un fait de l'utilisateur. Dans le brouillon, la provenance est une

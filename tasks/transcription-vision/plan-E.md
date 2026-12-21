@@ -258,9 +258,9 @@ sont réajustés comme avant.
   R1 3,5 % ; R2 8,4 % ; R3 5,6 % ; R4 1,6 % ; N291 4,8 % ; N293 10,8 % ; N297 0,0 % ; N299 7,9 %.
   Première mesure : 66 sur 1199, 5,5 % [4,3-7,0]. Les 2 % ne valent donc que pour un coup dont tout ce qui précède est juste. Après une
   erreur non corrigée, le décodeur se trompe avec assurance.
-- **Reste hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
-  non le jet ou le coup d'un même événement. Décodés aussi sans a priori, les huit matchs en montrent un seul parmi les sûrs
-  partis du même plateau : R4, événement 254, sûr et juste. Le trouver toujours demande un second décodage : à décider avant P7.
+- **Restait hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
+  non le jet ou le coup d'un même événement. Parmi les sûrs partis du même plateau dans les deux décodages, quatre étaient
+  touchés : R4, événements 125 et 254 ; N293, 214 et 251. Traité par la troisième mesure.
 - **L'utilisateur qui se fie aux sûrs** (information, hors de la règle ; `TestWholeMatches_TrustedWhereSure`, `doubt/trusted.py`).
   Il corrige un coup faux s'il est à vérifier ou incertain, et le décodeur repart de là ; une erreur sûre reste en place et la
   suite se décode par-dessus. Chaque match est jugé par la carte ajustée sans lui :
@@ -311,6 +311,39 @@ sont réajustés comme avant.
   Coût connu d'avance : les 13 % de sûrs qui ne partent pas du même plateau.
 - **Écartée aussi : tenir ces coups pour inchangés**, faute de comparaison. Contraire à la règle 4 de l'ADR-0126.
 - **Au fil de l'eau.** Un coup n'est rendu que lorsque les deux décodages sont fixés sur lui : son état ne change plus.
+
+#### Troisième mesure de P6 (2026-12-21), sur les mêmes huit matchs
+
+Même règle d'acceptation, dont rien n'a changé ; seul le trait « coup changé par l'a priori » a bougé, par la règle ci-dessus.
+Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
+
+| Match | Usage | Coups | Faux | Incertains | Basculés, avant puis après | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | réglage | 215 | 17 | 30 | 4 puis 15 | 120 puis 166 (77 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,2 | 0,955 | 0,046 (0,073) |
+| R2 | réglage | 314 | 49 | 62 | 22 puis 45 | 148 puis 162 (52 %) | 3 (2,0 %) | 3 (1,9 %) | 0,4-5,3 | 0,860 | 0,105 (0,132) |
+| R3 | réglage | 179 | 15 | 18 | 6 puis 13 | 126 puis 127 (71 %) | 1 (0,8 %) | 0 (0,0 %) | 0,0-2,9 | 0,912 | 0,060 (0,077) |
+| R4 | réglage | 237 | 17 | 9 | 6 puis 12 | 191 puis 193 (81 %) | 3 (1,6 %) | 3 (1,6 %) | 0,3-4,5 | 0,887 | 0,044 (0,067) |
+| N291 | neutre | 304 | 43 | 34 | 32 puis 39 | 173 puis 183 (60 %) | 2 (1,2 %) | 3 (1,6 %) | 0,3-4,7 | 0,864 | 0,097 (0,121) |
+| N293 | neutre | 294 | 31 | 19 | 11 puis 23 | 238 puis 233 (79 %) | 6 (2,5 %) | 4 (1,7 %) | 0,5-4,3 | 0,889 | 0,068 (0,094) |
+| N297 | neutre | 183 | 15 | 15 | 4 puis 6 | 131 puis 132 (72 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0,960 | 0,047 (0,075) |
+| N299 | neutre | 217 | 24 | 16 | 6 puis 14 | 169 puis 172 (79 %) | 2 (1,2 %) | 4 (2,3 %) | 0,6-5,8 | 0,937 | 0,060 (0,098) |
+| Réglage |  | 945 | 98 | 119 | 38 puis 85 | 585 puis 648 (69 %) | 7 (1,2 %) | 6 (0,9 %) | 0,3-2,0 | 0,902 | 0,068 (0,093) |
+| Neutres |  | 998 | 113 | 84 | 53 puis 82 | 711 puis 720 (72 %) | 10 (1,4 %) | 11 (1,5 %) | 0,8-2,7 | 0,898 | 0,072 (0,100) |
+| **Tous** |  | 1943 | 211 | 203 | 91 puis 167 | 1296 puis 1368 (70 %) | 17 (1,3 %) | 17 (1,2 %) | 0,7-2,0 | 0,900 | 0,070 (0,097) |
+
+**Règle tenue.** Au-dessus de 2 % en valeur observée : N299 (4 sur 172). Des 76 coups basculés en plus, 32 étaient faux.
+
+- **Coût.** Sous la carte de la deuxième mesure, 14 sûrs sur 1296 (1,1 %) deviennent « à vérifier » : R3/156 ; R4/125, 167, 254,
+  304 ; N291/58 ; N293/152, 162, 214 et deux coups à 251 ; N299/25, 162, 167. Quatre étaient faux. La règle écartée en aurait pris
+  environ 170. Après réajustement, il y a plus de sûrs qu'avant : le trait sépare mieux et le seuil remonte.
+- **Limite.** C'est la troisième lecture des mêmes matchs, et la règle a été choisie en connaissant quatre cas de R4 et N293.
+- **Sans correction** (décodage complet, information) : 79 sûrs faux sur 1327, 6,0 % [4,7-7,4] ; N293 11,1 %, N299 10,0 %,
+  R2 7,7 %, N291 6,2 %, R3 5,6 %, R1 2,5 %, R4 2,1 %, N297 0,0 %.
+@TRUSTED@
+- **Temps et mémoire**, décodage complet de N297 sur 4 fils, états compris : 31 s puis 35 s (+12 %) ; mémoire inchangée, environ
+  240 Mo au plus haut ; 58 lots dans les deux cas, premier lot en moins de 1 s, plus longue attente entre deux lots 2,2 s.
+- **Reste hors de vue** : un jet retiré n'est dit que par le coup voisin, sans son jet ni son instant ; la raison est `prior`, sans `seen`.
+- Traits, cartes et rapports : `~/bkgm/bancs/assist-p6-3`.
 
 ### P7 — Activation complète (blunderDB, Sonnet, M)
 
