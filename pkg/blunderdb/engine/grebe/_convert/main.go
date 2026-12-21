@@ -14,7 +14,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"log"
-	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -39,7 +38,7 @@ func main() {
 		fmt.Printf("%9d %s\n", len(b), name)
 	}
 
-	write("puretd-prob5-512-512-256-256.bin16", halve(read("data/puretd-prob5-512-512-256-256.bin")))
+	write("puretd-prob5-512-512-256-256.bin", rename(read("data/puretd-prob5-512-512-256-256.bin")))
 	write("bearoff-os6.gz", repack(read("data/bearoff-os6-u16.bin")))
 	write("testdata/answers.json.gz", pack(read("test/golden-answers.json")))
 	write("testdata/rows.jsonl.gz", pack(lines(read("data/parity-reference.jsonl"), 1)))
@@ -76,59 +75,14 @@ func lines(b []byte, every int, drop ...string) []byte {
 	return out
 }
 
-// halve turns the reference's BGNV file into BGN6: the same layers, weights
-// rounded to binary16, biases untouched.
-func halve(b []byte) []byte {
+// rename turns the reference's BGNV file into BGNN: the same layers and the
+// same float32 values, without the version and the encoder's name.
+func rename(b []byte) []byte {
 	const header = 72 // magic, version, 64-byte encoder name
 	if string(b[:4]) != "BGNV" || string(bytes.TrimRight(b[8:header], "\x00")) != "perspective196" {
 		log.Fatal("not a perspective196 BGNV network")
 	}
-	at := header
-	next := func() uint32 { v := binary.LittleEndian.Uint32(b[at:]); at += 4; return v }
-	out := []byte("BGN6")
-	hidden := next()
-	out = binary.LittleEndian.AppendUint32(out, hidden)
-	in := next()
-	sizes := []uint32{in}
-	out = binary.LittleEndian.AppendUint32(out, in)
-	for range 2 { // activation, output mode
-		out = binary.LittleEndian.AppendUint32(out, next())
-	}
-	for range hidden {
-		sizes = append(sizes, next())
-		out = binary.LittleEndian.AppendUint32(out, sizes[len(sizes)-1])
-	}
-	sizes = append(sizes, 5)
-	for l := 1; l < len(sizes); l++ {
-		for range sizes[l] * sizes[l-1] {
-			out = binary.LittleEndian.AppendUint16(out, half(math.Float32frombits(next())))
-		}
-		for range sizes[l] {
-			out = binary.LittleEndian.AppendUint32(out, next())
-		}
-	}
-	if at != len(b) {
-		log.Fatal("trailing bytes after the network")
-	}
-	return out
-}
-
-// half rounds to the nearest binary16, ties to even.
-func half(f float32) uint16 {
-	sign := uint16(0)
-	v := float64(f)
-	if math.Signbit(v) {
-		sign, v = 0x8000, -v
-	}
-	if v >= 65520 {
-		log.Fatalf("weight %g overflows binary16", f)
-	}
-	if v < 0x1p-14 { // subnormal: units of 2^-24
-		return sign | uint16(math.RoundToEven(v*0x1p24))
-	}
-	frac, exp := math.Frexp(v) // v = frac·2^exp, frac in [1/2, 1)
-	m := int(math.RoundToEven(frac * 2048))
-	return sign | uint16((exp+14)<<10+m-1024) // a mantissa that rounds up carries into the exponent
+	return append([]byte("BGNN"), b[header:]...)
 }
 
 // repack writes the 16-bit cells of the one-sided table, low bytes then high

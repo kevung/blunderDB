@@ -3,12 +3,14 @@
 package grebe
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"math"
 	"math/bits"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -172,6 +174,187 @@ func TestAskedPlayIsSearched(t *testing.T) {
 	}
 }
 
+func TestIllegalAskedPlayIsAnError(t *testing.T) {
+	e := newTestEvaluator(t)
+	for _, c := range []struct {
+		xgid string
+		ask  []Move
+	}{
+		{"XGID=-b----E-C---eE---c-e----B-:0:0:1:41:0:0:0:5:10", []Move{{13, 7}}},
+		{"XGID=-b----E-C---eE---c-e----B-:0:0:1:41:0:0:0:5:10", []Move{{12, 8}, {6, 5}}},
+		{"XGID=-A-B------------------b-a-:0:0:1:21:2:3:0:5:10", []Move{{3, 2}}},
+	} {
+		p, dp := mustPosition(t, c.xgid)
+		if _, err := e.Checker(&p, dp.Dice[0], dp.Dice[1], c.ask); !errors.Is(err, ErrIllegalPlay) {
+			t.Errorf("%s %v: %v", c.xgid, c.ask, err)
+		}
+	}
+}
+
+func goOn() error { return nil }
+
+// Cancelled anywhere, a search or a table being filled gives the checkpoint's
+// error, and the same evaluator then answers as one never interrupted.
+func TestCancelledDecisionLeavesNoTrace(t *testing.T) {
+	loaded := newTestEvaluator(t).shared
+	for _, xgid := range []string{
+		"XGID=-b----E-C---eE---c-e----B-:0:0:1:41:0:0:0:5:10",
+		"XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10",
+		"XGID=-ABBA---------------a-bb--:1:1:1:00:1:3:0:7:10",
+		"XGID=-ABBA---------------a-bb--:0:0:1:21:1:3:0:7:10",
+	} {
+		p, dp := mustPosition(t, xgid)
+		answer := func(e *Evaluator) (string, error) {
+			if dp.Dice[0] == 0 {
+				d, ok, err := e.Cube(&p)
+				return fmt.Sprint(d, ok), err
+			}
+			c, err := e.Checker(&p, dp.Dice[0], dp.Dice[1])
+			return fmt.Sprint(c), err
+		}
+		fresh := func() *Evaluator {
+			e := newTestEvaluator(t)
+			e.shared = &shared{net: loaded.net, one: loaded.one, two: &twoSided{}}
+			return e
+		}
+		calls := 0
+		e := fresh()
+		e.SetCheckpoint(func() error { calls++; return nil })
+		want, err := answer(e)
+		if err != nil || calls < 10 {
+			t.Fatalf("%s: %d checkpoints, %v", xgid, calls, err)
+		}
+		for _, at := range []int{1, calls / 3, calls / 2, calls} {
+			ctx, cancel := context.WithCancel(context.Background())
+			n := 0
+			e := fresh()
+			e.SetCheckpoint(func() error {
+				if n++; n == at {
+					cancel()
+				}
+				return ctx.Err()
+			})
+			if _, err := answer(e); !errors.Is(err, context.Canceled) || n != at {
+				t.Errorf("%s: cancelled at checkpoint %d, stopped at %d with %v", xgid, at, n, err)
+			}
+			e.SetCheckpoint(nil)
+			if got, err := answer(e); err != nil || got != want {
+				t.Errorf("%s, cancelled at checkpoint %d of %d: then %s (%v), want %s", xgid, at, calls, got, err, want)
+			}
+			cancel()
+		}
+	}
+}
+
+// A decision parked at any row of a table keeps no other from answering, on
+// that table or elsewhere.
+func TestParkedDecisionBlocksNoOther(t *testing.T) {
+	loaded := newTestEvaluator(t).shared
+	tables := &shared{net: loaded.net, one: loaded.one, two: &twoSided{}}
+	p, _ := mustPosition(t, "XGID=-ABBA---------------a-bb--:1:1:1:00:1:3:0:7:10")
+	parked, other := newTestEvaluator(t), newTestEvaluator(t)
+	parked.shared, other.shared = tables, tables
+	var want CubeDecision
+	n := 0
+	parked.SetCheckpoint(func() error {
+		if n++; n%20 != 5 {
+			return nil
+		}
+		done := make(chan error, 1)
+		go func() {
+			d, _, err := other.Cube(&p)
+			want = d
+			done <- err
+		}()
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(20 * time.Second):
+			return errors.New("the other evaluator waits for the parked one")
+		}
+	})
+	if got, _, err := parked.Cube(&p); err != nil || got != want || n < 5 {
+		t.Errorf("%+v (%v) after %d checkpoints, want %+v", got, err, n, want)
+	}
+}
+
+func TestMatchTablesStayWithinTheirMemory(t *testing.T) {
+	var two twoSided
+	for my := 2; my < 8; my++ {
+		m, _ := two.matchFor(matchScore{my: my, opp: 9})
+		m.size.Store(tsMemory / 4)
+		two.trim()
+	}
+	if len(two.matches) != 4 || two.matches[0].score.my != 7 {
+		t.Errorf("%d tables kept", len(two.matches))
+	}
+	m, _ := two.matchFor(matchScore{my: 9, opp: 9})
+	m.size.Store(2 * tsMemory)
+	if two.trim(); len(two.matches) != 1 || two.matches[0] != m {
+		t.Errorf("%d tables kept beside one beyond the limit", len(two.matches))
+	}
+}
+
+// At a score the two equities of a candidate share one scale.
+func TestCubelessEquityIsOnTheMatchScale(t *testing.T) {
+	e := newTestEvaluator(t)
+	for _, xgid := range []string{
+		"XGID=-b----E-C---eE---c-e----B-:0:0:1:41:4:4:0:5:10", // double match point
+		"XGID=-ABBA---------------a-bb--:0:0:1:21:4:4:0:5:10", // the same, from the tables
+	} {
+		p, dp := mustPosition(t, xgid)
+		plays, err := e.Checker(&p, dp.Dice[0], dp.Dice[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range plays {
+			// Only winning counts, and the cube is dead.
+			want := 2*float64(c.Probs[win]) - 1
+			if math.Abs(float64(c.CubelessEquity)-want) > 1e-4 || math.Abs(float64(c.CubefulEquity)-want) > 1e-4 {
+				t.Errorf("%s %v: cubeless %v, cubeful %v, want %v", xgid, c.Moves, c.CubelessEquity, c.CubefulEquity, want)
+			}
+		}
+	}
+}
+
+// The worked examples of the reference's description of the rules.
+func TestOutcomeRulesFollowTheWorkedExamples(t *testing.T) {
+	place := func(mover, opponent map[int]int8) (b board) {
+		for p, n := range mover {
+			b.add(p, n)
+		}
+		for p, n := range opponent {
+			b.add(25-p, -n)
+		}
+		return b
+	}
+	start := map[int]int8{24: 2, 13: 5, 8: 3, 6: 5}
+	for i, c := range []struct {
+		mover, opponent map[int]int8
+		raw, want       Probs
+	}{
+		{start, start, Probs{0.5, 0.2, 0.01, 0.2, 0.01}, Probs{0.5, 0.2, 0.01, 0.2, 0.01}},
+		{start, start, Probs{0.25, 0.5, 0.75, 0.875, 0.9375}, Probs{0.25, 0.25, 0.25, 0.75, 0.75}},
+		{map[int]int8{6: 15}, map[int]int8{6: 14}, Probs{0.5, 0.25, 0.125, 0.25, 0.125}, Probs{0.5, 0, 0, 0, 0}},
+		{map[int]int8{6: 15}, map[int]int8{13: 15}, Probs{0.875, 0.5, 0.125, 0.0625, 0.03125}, Probs{0.875, 0.5, 0, 0, 0}},
+		{map[int]int8{6: 13, 25: 2}, map[int]int8{1: 15}, Probs{0.125, 0.0625, 0.03125, 0.5, 0.25}, Probs{0.125, 0.0625, 0.03125, 0.5, 0.25}},
+		// All home and nothing off, against few enough crossings: the gammon
+		// stays possible for either side.
+		{map[int]int8{6: 15}, map[int]int8{1: 3, 7: 1}, Probs{0.5, 0.25, 0, 0.25, 0}, Probs{0.5, 0, 0, 0, 0}},
+		{map[int]int8{6: 2, 7: 1}, map[int]int8{6: 15}, Probs{0.5, 0.25, 0, 0.25, 0}, Probs{0.5, 0.25, 0, 0, 0}},
+		{map[int]int8{6: 15}, map[int]int8{1: 2, 7: 1}, Probs{0.5, 0.25, 0, 0.25, 0}, Probs{0.5, 0, 0, 0.25, 0}},
+	} {
+		b := place(c.mover, c.opponent)
+		mirrored := place(c.opponent, c.mover)
+		for side, b := range []*board{&b, &mirrored} {
+			p := c.raw
+			if applyOutcomeRules(b, side, &p); p != c.want {
+				t.Errorf("example %d, side %d: %v, want %v", i+1, side, p, c.want)
+			}
+		}
+	}
+}
+
 // The two sides of a score read one table; each must find in it what a table
 // built for its own view holds.
 func TestMatchTableServesBothSides(t *testing.T) {
@@ -179,8 +362,9 @@ func TestMatchTableServesBothSides(t *testing.T) {
 	score := matchScore{my: 3, opp: 6}
 	one, other := newMatchTable(l, score), newMatchTable(l, score.flip())
 	a, b := l.index[placement{1, 1, 0, 1}.key()], l.index[placement{0, 2, 1}.key()]
-	one.fill(int(a), int(b))
-	other.fill(int(b), int(a))
+	if err := errors.Join(one.fill(int(a), int(b), goOn), other.fill(int(b), int(a), goOn)); err != nil {
+		t.Fatal(err)
+	}
 	for _, pair := range [][2]int{{int(a), int(b)}, {int(b), int(a)}} {
 		for side := range 2 {
 			for cube := 1; cube <= one.top; cube *= 2 {
@@ -227,7 +411,7 @@ func TestEvaluatorsShareTheBearoffTables(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	if tables.two.money == nil || len(tables.two.matches) != tsScores {
+	if tables.two.money == nil || len(tables.two.matches) != 2 {
 		t.Fatal("the positions do not reach the two-sided tables")
 	}
 	for i, r := range results {
@@ -279,7 +463,7 @@ func TestFromDomainRefusesWhatItCannotValue(t *testing.T) {
 // evaluationDigest pins the exact bits of a set of answers: every platform must
 // give them (ADR-0106). An intentional change of the arithmetic re-pins it from
 // default amd64.
-const evaluationDigest = 0x613d8e74612d862
+const evaluationDigest = 0x6b412b7bad8ae261
 
 func TestEvaluationIsBitIdentical(t *testing.T) {
 	e := newTestEvaluator(t)

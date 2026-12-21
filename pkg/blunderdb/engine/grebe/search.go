@@ -243,6 +243,9 @@ func (g *searcher) chance(s *problem, b *board, side, depth int, want *levels, o
 				}
 			}
 			r++
+			if err := g.pause(); err != nil {
+				return Probs{}, err
+			}
 
 			p := f.probs[best]
 			if depth == 1 {

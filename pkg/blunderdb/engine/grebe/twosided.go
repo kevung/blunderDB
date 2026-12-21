@@ -8,6 +8,7 @@ import (
 	"math/bits"
 	"slices"
 	"sync"
+	"sync/atomic"
 )
 
 // The two-sided bear-off: exact cubeful values for every position with at most
@@ -33,8 +34,9 @@ const (
 	tsRolls    = 21
 	// tsPlacements counts the placements, the empty one included, as index 0.
 	tsPlacements = 924
-	// tsScores is how many match scores are kept at once.
-	tsScores = 2
+	// tsMemory is what the match tables may hold together, in bytes, before the
+	// least recently used are dropped; the last one used stays whatever its size.
+	tsMemory = 64 << 20
 )
 
 type placement [homePoints]int8
@@ -180,11 +182,15 @@ func (l *layout) of(i, k int) []int16 {
 // table holds, for each pair of placements it has met, a vector of `width`
 // values of the pair's player on roll. A row, all the pairs with one placement
 // on roll, is allocated when first needed; its last tsPlacements cells mark the
-// pairs that are filled.
+// pairs that are filled. A filled pair never changes: once fill has returned,
+// what it made available is read without the lock.
 type table struct {
 	*layout
 	width int
-	rows  [tsPlacements][]float32
+
+	mu   sync.Mutex
+	rows [tsPlacements][]float32
+	size atomic.Int64 // bytes allocated
 
 	// How value i of the player on roll follows from the opponent's after the
 	// play: turn[i] minus its value from[i], or off[i] when the play bears the
@@ -206,20 +212,29 @@ func (t *table) at(a, b int) []float32 { return t.rows[a][b*t.width : (b+1)*t.wi
 func (t *table) row(a int) []float32 {
 	if t.rows[a] == nil {
 		t.rows[a] = make([]float32, tsPlacements*(t.width+1))
+		t.size.Add(int64(4 * len(t.rows[a])))
 	}
 	return t.rows[a]
 }
 
 // fill makes every pair that (a, b) can lead to available, with either side on
 // roll. Placements ascend, and a play only ever descends, so each vector finds
-// the ones it reads.
-func (t *table) fill(a, b int) {
+// the ones it reads, whichever evaluator filled them. The lock is held one row
+// at a time: pause, called between rows, may block or give up.
+func (t *table) fill(a, b int, pause func() error) error {
 	const done = 1
 	mark := tsPlacements * t.width
-	if t.row(a)[mark+b] == done && t.row(b)[mark+a] == done {
-		return
+	t.mu.Lock()
+	filled := t.row(a)[mark+b] == done && t.row(b)[mark+a] == done
+	t.mu.Unlock()
+	if filled {
+		return nil
 	}
 	for _, x := range t.reach[a] {
+		if err := pause(); err != nil {
+			return err
+		}
+		t.mu.Lock()
 		rx := t.row(int(x))
 		for _, y := range t.reach[b] {
 			ry := t.row(int(y))
@@ -232,7 +247,9 @@ func (t *table) fill(a, b int) {
 				ry[mark+int(x)] = done
 			}
 		}
+		t.mu.Unlock()
 	}
+	return nil
 }
 
 // solve computes the vector of a on roll from the opponent's row: the mean over
@@ -322,11 +339,17 @@ func (t *matchTable) slot(side, cube int, own ownership) int {
 	return i
 }
 
-func newMatchTable(l *layout, score matchScore) *matchTable {
-	t := &matchTable{table: table{layout: l}, score: score, top: 1}
-	for !score.crawford && t.top < max(score.my, score.opp) {
-		t.top *= 2
+// topCube is the first cube that decides the match whoever wins.
+func (s matchScore) topCube() int {
+	top := 1
+	for !s.crawford && top < max(s.my, s.opp) {
+		top *= 2
 	}
+	return top
+}
+
+func newMatchTable(l *layout, score matchScore) *matchTable {
+	t := &matchTable{table: table{layout: l}, score: score, top: score.topCube()}
 	t.width = 2 * (2*bits.Len(uint(t.top)) - 1)
 	var won [2][maxWidth]float64 // by side and cube exponent
 	for side, s := range []matchScore{score, score.flip()} {
@@ -352,8 +375,9 @@ func newMatchTable(l *layout, score matchScore) *matchTable {
 	return t
 }
 
-// twoSided keeps the tables met so far. They fill as they are read, so one
-// decision holds the lock throughout.
+// twoSided keeps the tables met so far. mu guards the list of match tables and
+// is never held while one fills: an evaluator only ever waits for a row of the
+// very table it reads.
 type twoSided struct {
 	once sync.Once
 	*layout
@@ -382,6 +406,8 @@ func (t *twoSided) locate(b *board) (a, op int, ok bool) {
 
 // matchFor returns the table of the score and the side of it that is on roll.
 func (t *twoSided) matchFor(score matchScore) (*matchTable, int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	i := slices.IndexFunc(t.matches, func(m *matchTable) bool {
 		return m.score == score || m.score == score.flip()
 	})
@@ -391,9 +417,6 @@ func (t *twoSided) matchFor(score matchScore) (*matchTable, int) {
 		t.matches = slices.Delete(t.matches, i, i+1)
 	} else {
 		m = newMatchTable(t.layout, score)
-		if len(t.matches) == tsScores {
-			t.matches = slices.Delete(t.matches, tsScores-1, tsScores)
-		}
 	}
 	t.matches = slices.Insert(t.matches, 0, m)
 	if m.score != score {
@@ -402,28 +425,56 @@ func (t *twoSided) matchFor(score matchScore) (*matchTable, int) {
 	return m, 0
 }
 
+// trim drops the least recently used match tables beyond tsMemory. A decision
+// still reading one keeps it alive until it is done.
+func (t *twoSided) trim() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	var held int64
+	for i, m := range t.matches {
+		if held += m.size.Load(); i > 0 && held > tsMemory {
+			clear(t.matches[i:])
+			t.matches = t.matches[:i]
+			return
+		}
+	}
+}
+
 // exact answers a root position of the class: what each state is worth, money
 // equity or match-winning chance, to the player on roll.
 type exact struct {
 	*twoSided
-	match *matchTable // nil at money
-	side  int
-	won   float64 // the value of winning the cube as it stands
-	cube  int
-	own   ownership
+	match   *matchTable // nil at money, and once the cube decides the match
+	side    int
+	won     float64 // the value of winning the cube as it stands
+	cube    int
+	own     ownership
+	isMoney bool
 }
 
-// aim prepares the answers for the pair (a, op) under the stakes. The caller
-// holds the lock.
-func (t *twoSided) aim(a, op int, s *stakes) exact {
-	t.money.fill(a, op)
-	e := exact{twoSided: t, won: 1, cube: s.cube, own: ownershipFor(s.owner, root)}
-	if s.match {
-		e.match, e.side = t.matchFor(s.score)
-		e.match.fill(a, op)
-		e.won = float64(s.score.after(s.cube))
+// aim fills what the pair (a, op) needs under the stakes. Its error is pause's.
+func (t *twoSided) aim(a, op int, s *stakes, pause func() error) (exact, error) {
+	e := exact{twoSided: t, won: 1, cube: s.cube, own: ownershipFor(s.owner, root), isMoney: !s.match}
+	if err := t.money.fill(a, op, pause); err != nil {
+		return e, err
 	}
-	return e
+	if !s.match {
+		return e, nil
+	}
+	e.won = float64(s.score.after(s.cube))
+	if s.cube > s.score.topCube() {
+		return e, nil
+	}
+	e.match, e.side = t.matchFor(s.score)
+	defer t.trim()
+	return e, e.match.fill(a, op, pause)
+}
+
+// tabled reports whether the tables hold the cube decision. The match tables
+// have no cube owned at 1, centred above 1, or past the one that decides the
+// match: the search answers those.
+func (s *stakes) tabled() bool {
+	return !s.match || (s.cube <= s.score.topCube() && (s.cube == 1) == (s.owner == nobody))
 }
 
 // chance is the chance of winning the game with a on roll.
@@ -435,9 +486,9 @@ func (e *exact) afterPlay(a2, op int) float64 {
 	switch {
 	case a2 == 0:
 		return e.won
-	case e.match == nil:
+	case e.isMoney:
 		return -rounded(e.money.at(op, a2)[moneyValues+e.own.turned()], -1)
-	case e.cube > e.match.top:
+	case e.match == nil:
 		// The cube already decides the match for both: winning the game is
 		// winning the match.
 		return 1 - e.chance(op, a2)
@@ -463,19 +514,15 @@ func (e exact) noDouble(a, op int, own ownership) float64 {
 	return sum / 36
 }
 
-// decision gives the values of no double and of a double taken. ok is false
-// for a cube the match table does not hold (owned at 1, centred above 1, past
-// the one that decides the match), which the search answers.
-func (e *exact) decision(a, op int) (noDouble, take float64, ok bool) {
-	if e.match == nil {
-		return e.noDouble(a, op, e.own), 2 * e.noDouble(a, op, theirs), true
-	}
-	if e.cube > e.match.top || (e.cube == 1) != (e.own == centred) {
-		return 0, 0, false
-	}
+// decision gives the values of no double and of a double taken, for stakes that
+// are tabled.
+func (e *exact) decision(a, op int) (noDouble, take float64) {
 	noDouble = e.noDouble(a, op, e.own)
-	if e.cube == e.match.top {
-		return noDouble, noDouble, true
+	switch {
+	case e.isMoney:
+		return noDouble, 2 * e.noDouble(a, op, theirs)
+	case e.cube == e.match.top:
+		return noDouble, noDouble
 	}
-	return noDouble, rounded(e.match.at(a, op)[e.match.slot(e.side, 2*e.cube, theirs)], 0), true
+	return noDouble, rounded(e.match.at(a, op)[e.match.slot(e.side, 2*e.cube, theirs)], 0)
 }

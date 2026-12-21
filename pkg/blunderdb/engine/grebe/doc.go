@@ -30,10 +30,23 @@
 // The reference is C++ in float32, and the port keeps its operations and their
 // order. Its forward pass is gammonnet's kernel, whose features are the same
 // bits but which starts each sum from the bias where the reference adds the
-// bias last; with the weights stored in half precision, that is why equities
-// agree to a tolerance rather than to the bit (reference_test.go states it).
+// bias last; that is why equities agree to a tolerance rather than to the bit
+// (reference_test.go states it).
 // Every product that is summed is rounded on its own, float32(a*b), so that no
 // platform fuses it (ADR-0106).
+//
+// # Concurrency and memory
+//
+// An Evaluator serves one goroutine; evaluators share the network and the
+// bear-off tables. SetCheckpoint is where a caller cancels a decision or parks
+// it, at every roll.
+//
+// The two-sided tables fill with what the positions met can reach. Full, which
+// takes positions with the six checkers of both sides far back, the money table
+// is 17 MB and a match table 23 to 77 MB by the length of the score. At rest
+// the match tables hold 64 MB together, or the last one alone if it is larger:
+// 94 MB with the money table. While decisions run, each may add the table it
+// reads.
 //
 // # Attribution
 //

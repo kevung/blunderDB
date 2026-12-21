@@ -18,15 +18,11 @@ import (
 // The references are Grebe's own records at the pinned commit, copied by
 // _convert, and its answers on random positions (_convert/record.mjs).
 //
-// The tolerances are what the port is held to, about twice the largest gap over
-// every reference: 1.2e-3 on a probability, 3.9e-3 on an equity, both where two
-// plays inside the search are so close that a rounding picks the other one. The
-// port has two roundings of its own, the half-precision weights and the bias
-// summed first; with float32 weights the same gaps are 2e-4 and 4e-4. No
-// reference changes its best play or its verdict.
+// The tolerances leave room for one rounding of the port's own, the network's
+// bias summed first instead of last. A larger gap is a defect.
 const (
-	probTolerance   = 2.5e-3
-	equityTolerance = 8e-3
+	probTolerance   = 1e-5
+	equityTolerance = 2e-5
 )
 
 // allReferences replays every record instead of a sample, about three minutes on
@@ -147,11 +143,14 @@ func rowsByID(t testing.TB) map[int]*row {
 	return byID
 }
 
+// Two files the reference did not write with the code ported here, hence their
+// wider tolerance: the network's vectors come from PureTD's Python model, the
+// bear-offs from the table before its rounding to 16 bits.
 func TestLeavesMatchTheReference(t *testing.T) {
 	for _, set := range []struct {
 		file      string
 		tolerance float64
-	}{{"rows.jsonl.gz", probTolerance}, {"bearoff.jsonl.gz", 4e-5}} {
+	}{{"rows.jsonl.gz", 4e-5}, {"bearoff.jsonl.gz", 4e-5}} {
 		e, g := newTestEvaluator(t), gap{}
 		for _, r := range readLines[row](t, set.file) {
 			p := r.position()
@@ -284,7 +283,7 @@ func TestCubeMatchesTheGoldenFile(t *testing.T) {
 	deeper := 0
 	for _, g := range readLines[golden](t, "cube.jsonl.gz") {
 		if g.Ply == 2 {
-			if deeper++; testing.Short() && deeper%10 != 1 && os.Getenv("ALL") == "" {
+			if deeper++; !sampled(deeper, 5) {
 				continue
 			}
 		}
@@ -348,15 +347,10 @@ func TestAnswersMatchTheReference(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			e := newTestEvaluator(t)
 			var probs, equity gap
-			swapped := 0
 			for i := range answers {
-				if sampled(i, 5) {
-					swapped += compareAnswer(t, e, &answers[i], &probs, &equity)
+				if sampled(i, 4) {
+					compareAnswer(t, e, &answers[i], &probs, &equity)
 				}
-			}
-			// Two plays that tie at 0 ply around the filter's last place.
-			if swapped > 1 {
-				t.Errorf("%d of the reference's candidates are not searched", swapped)
 			}
 			probs.check(t, "probabilities", probTolerance)
 			equity.check(t, "equities", equityTolerance)
@@ -364,9 +358,7 @@ func TestAnswersMatchTheReference(t *testing.T) {
 	}
 }
 
-// compareAnswer returns how many of the reference's candidates, the best one
-// aside, the port's filter leaves out.
-func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap) (swapped int) {
+func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap) {
 	t.Helper()
 	dp, err := domain.DecodeXGID(w.XGID)
 	if err != nil {
@@ -376,8 +368,17 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 	if err != nil {
 		t.Fatalf("%s: %v", w.XGID, err)
 	}
+	// A gammon is worth nothing to a side the cube already takes to the match.
+	// Plays that differ by it alone then tie, and rounding picks one: that
+	// side's gammons do not compare.
+	st := &p.stakes
+	counts := [2]bool{!st.match || st.cube < st.score.my, !st.match || st.cube < st.score.opp}
 	see := func(got Probs, want wireProbs) {
 		for k, v := range []float32{want.Win, want.WinGammon, want.WinBackgammon, want.LoseGammon, want.LoseBackgammon} {
+			if (k == winGammon || k == winBackgammon) && !counts[root] ||
+				(k == loseGammon || k == loseBackgammon) && !counts[foe] {
+				continue
+			}
 			probs.see(got[k], v, w.XGID)
 		}
 	}
@@ -391,7 +392,7 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 			t.Errorf("%s: double available %v, want %v", w.XGID, ok, a.DoubleAvailable)
 		}
 		if !ok || !a.DoubleAvailable {
-			return 0
+			return
 		}
 		if d.Verdict != a.Verdict {
 			t.Errorf("%s: %s (%.5f %.5f), want %s (%.5f %.5f)", w.XGID, d.Verdict, d.NoDouble, d.DoubleTake, a.Verdict, a.Equities.NoDouble, a.Equities.DoubleTake)
@@ -400,7 +401,7 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 		equity.see(d.NoDouble, a.Equities.NoDouble, w.XGID)
 		equity.see(d.DoubleTake, a.Equities.DoubleTake, w.XGID)
 		equity.see(d.DoublePass, a.Equities.DoublePass, w.XGID)
-		return 0
+		return
 	}
 
 	got, err := e.Checker(&p, dp.Dice[0], dp.Dice[1])
@@ -409,7 +410,7 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 	}
 	if want := len(a.Candidates); min(len(got), rootFilter) != want {
 		t.Errorf("%s: %d candidates, want %d", w.XGID, len(got), want)
-		return 0
+		return
 	}
 	for i, wc := range a.Candidates {
 		hops := make([]Move, len(wc.Move))
@@ -418,12 +419,8 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 		}
 		pips, ok := p.board.after(hops)
 		k := slices.IndexFunc(got, func(c Candidate) bool { return c.board.pips == pips })
-		if !ok || k < 0 {
-			t.Errorf("%s: the reference's play %v is not legal", w.XGID, hops)
-			continue
-		}
-		if i > 0 && k >= rootFilter {
-			swapped++
+		if !ok || k < 0 || k >= rootFilter {
+			t.Errorf("%s: the reference's play %v is not a candidate", w.XGID, hops)
 			continue
 		}
 		if i == 0 && k != 0 {
@@ -433,8 +430,10 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 			t.Errorf("%s: %d ply, want %d", w.XGID, got[k].Ply, a.Ply)
 		}
 		see(got[k].Probs, wc.Probabilities)
-		equity.see(got[k].CubelessEquity, wc.CubelessEquity, w.XGID)
+		// The reference's is the money equity at a score too.
+		if counts[root] && counts[foe] {
+			equity.see(got[k].Probs.cubeless(), wc.CubelessEquity, w.XGID)
+		}
 		equity.see(got[k].CubefulEquity, wc.CubefulEquity, w.XGID)
 	}
-	return swapped
 }

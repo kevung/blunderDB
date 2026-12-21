@@ -14,11 +14,12 @@ import (
 )
 
 // weights is the reference's network, data/puretd-prob5-512-512-256-256.bin,
-// its weight matrices rounded to half precision and its biases kept in float32
-// (the BGN6 layout gammonnet.Load reads). Same architecture as gammonnet's
+// under the BGNN header gammonnet.Load reads. In float32: half precision would
+// save 1.1 MB, but its rounding reorders near ties, and a gap from the reference
+// could then no longer be told from a defect. Same architecture as gammonnet's
 // alternate network, other weights: their answers do not compare.
 //
-//go:embed puretd-prob5-512-512-256-256.bin16
+//go:embed puretd-prob5-512-512-256-256.bin
 var weights []byte
 
 // oneSidedPacked is the reference's data/bearoff-os6-u16.bin, repacked by
@@ -184,11 +185,13 @@ func encode(b *board, side int, x *[gammonnet.NumFeatures]float32) {
 }
 
 // extent is what the outcome rules read of one side: how far back its rearmost
-// checker is (0..24) and how many quarter crossings it needs to bear everything
-// off, and to bring everything home.
+// checker is (0..24), how many quarter crossings it needs to bear everything
+// off, and one more than it needs to bring everything home: the crossing that
+// saves the gammon, bearing one checker off.
 type extent struct{ rear, off, home int }
 
-func (b *board) extent(side int) (e extent) {
+func (b *board) extent(side int) extent {
+	e := extent{home: 1}
 	count := func(own, n int) {
 		quarter := (own-1)/6 + 1
 		e.off += n * quarter
@@ -269,6 +272,15 @@ type leaves struct {
 	// asked counts the leaves the network answers, cached or not; computed
 	// those it really ran on.
 	asked, computed int
+
+	checkpoint func() error
+}
+
+func (l *leaves) pause() error {
+	if l.checkpoint == nil {
+		return nil
+	}
+	return l.checkpoint()
 }
 
 func terminal(b *board, w int) Probs {
@@ -326,6 +338,9 @@ func (l *leaves) flush(boards []board, side int, out []Probs) error {
 		return nil
 	}
 	l.held = 0
+	if err := l.pause(); err != nil {
+		return err
+	}
 	if err := l.eval.EvaluateBatch(&l.x, n, &l.y); err != nil {
 		return err
 	}

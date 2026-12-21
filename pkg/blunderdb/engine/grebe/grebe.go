@@ -150,7 +150,8 @@ type Candidate struct {
 	Moves []Move
 	// Probs are the mover's chances after the play.
 	Probs Probs
-	// CubelessEquity is the money equity of Probs.
+	// CubelessEquity is Probs priced with the cube out of play, on the same
+	// scale as CubefulEquity.
 	CubelessEquity float32
 	// CubefulEquity ranks the plays, on blunderDB's scale (ADR-0019).
 	CubefulEquity float32
@@ -201,6 +202,18 @@ func NewEvaluator() (*Evaluator, error) {
 	return e, nil
 }
 
+// SetCheckpoint has f called before every roll of a search, every network batch
+// and every row of a bear-off table: a few milliseconds of work at most between
+// two calls. f may block, which parks the decision without holding anything
+// another evaluator waits for. Its error abandons the decision and is returned
+// as it is; the evaluator stays usable, and nothing half-computed is kept. nil
+// removes it.
+func (e *Evaluator) SetCheckpoint(f func() error) { e.checkpoint = f }
+
+// ErrIllegalPlay is what Checker returns for a play of `also` the roll does not
+// allow.
+var ErrIllegalPlay = errors.New("grebe: not a legal play")
+
 // Checker ranks the legal plays of a roll, best first. The plays the filter
 // keeps come first, searched at the tier's depth; the others follow in the
 // order of their 0-ply values. A play of `also`, given by its hops in the
@@ -215,6 +228,14 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 		return nil, fmt.Errorf("grebe: dice %d-%d", d1, d2)
 	}
 	plays := rootPlays(&p.board, d1, d2)
+	asked := make([][26]int8, len(also))
+	for k, hops := range also {
+		pips, ok := p.board.after(hops)
+		if !ok || !slices.ContainsFunc(plays, func(r rootPlay) bool { return r.board.pips == pips }) {
+			return nil, fmt.Errorf("%w: %v with %d-%d", ErrIllegalPlay, hops, d1, d2)
+		}
+		asked[k] = pips
+	}
 	if len(plays) == 0 {
 		return nil, nil
 	}
@@ -225,9 +246,10 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 		boards[i] = plays[i].board
 	}
 	if a, op, ok := e.two.locate(&p.board); ok {
-		e.two.mu.Lock()
-		defer e.two.mu.Unlock()
-		t := e.two.aim(a, op, &p.stakes)
+		t, err := e.two.aim(a, op, &p.stakes, e.pause)
+		if err != nil {
+			return nil, err
+		}
 		for i := range out {
 			a2, _, _ := e.two.locate(&boards[i])
 			chance := 1.0
@@ -236,7 +258,7 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 			}
 			c := &out[i]
 			c.Probs = Probs{win: float32(chance)}
-			c.CubelessEquity = float32(float64(2*chance) - 1)
+			c.CubelessEquity = p.stakes.cubeless(&c.Probs)
 			c.CubefulEquity = p.stakes.scaled(float32(t.afterPlay(a2, op)))
 			c.Ply = ply
 		}
@@ -252,7 +274,7 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 		return nil, err
 	}
 	for i := range out {
-		out[i].set(probs[i], p.stakes.atRoot(&probs[i], x), 0)
+		out[i].set(&p.stakes, probs[i], p.stakes.atRoot(&probs[i], x), 0)
 	}
 	byEquity(out)
 	if ply == 0 {
@@ -260,11 +282,7 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 	}
 
 	kept := min(rootFilter, len(out))
-	for _, hops := range also {
-		pips, ok := p.board.after(hops)
-		if !ok {
-			continue
-		}
+	for _, pips := range asked {
 		i := slices.IndexFunc(out, func(c Candidate) bool { return c.board.pips == pips })
 		if i >= kept {
 			c := out[i]
@@ -278,7 +296,7 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 		if err != nil {
 			return nil, err
 		}
-		c.set(o.probs, p.stakes.afterReply(&o, x), ply)
+		c.set(&p.stakes, o.probs, p.stakes.afterReply(&o, x), ply)
 	}
 	byEquity(out[:kept])
 	return out, nil
@@ -318,8 +336,16 @@ func (s *stakes) afterReply(o *outcome, x float32) float32 {
 	return s.scaled(1 - best)
 }
 
-func (c *Candidate) set(p Probs, cubeful float32, ply int) {
-	c.Probs, c.CubelessEquity, c.CubefulEquity, c.Ply = p, p.cubeless(), cubeful, ply
+// cubeless prices the mover's vector with the cube out of play.
+func (s *stakes) cubeless(p *Probs) float32 {
+	if !s.match {
+		return p.cubeless()
+	}
+	return s.scaled(deadMWC(p, s.score, s.cube))
+}
+
+func (c *Candidate) set(s *stakes, p Probs, cubeful float32, ply int) {
+	c.Probs, c.CubelessEquity, c.CubefulEquity, c.Ply = p, s.cubeless(&p), cubeful, ply
 }
 
 func byEquity(c []Candidate) {
@@ -376,18 +402,15 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 	}
 	d := CubeDecision{DoublePass: 1, Ply: ply}
 
-	exactly := false
-	if a, op, ok := e.two.locate(&p.board); ok {
-		e.two.mu.Lock()
-		defer e.two.mu.Unlock()
-		t := e.two.aim(a, op, st)
-		if noDouble, take, held := t.decision(a, op); held {
-			exactly = true
-			d.Probs = Probs{win: float32(t.chance(a, op))}
-			d.NoDouble, d.DoubleTake = st.scaled(float32(noDouble)), st.scaled(float32(take))
+	if a, op, ok := e.two.locate(&p.board); ok && st.tabled() {
+		t, err := e.two.aim(a, op, st, e.pause)
+		if err != nil {
+			return CubeDecision{}, false, err
 		}
-	}
-	if !exactly {
+		noDouble, take := t.decision(a, op)
+		d.Probs = Probs{win: float32(t.chance(a, op))}
+		d.NoDouble, d.DoubleTake = st.scaled(float32(noDouble)), st.scaled(float32(take))
+	} else {
 		o, err := e.search(st.problem(root, x, leafDecision), &p.board, ply)
 		if err != nil {
 			return CubeDecision{}, false, err

@@ -27,6 +27,14 @@ const SHAPES = {
   bearoff: () => [between(7, 15), 1, 6, between(7, 15), 1, 10],
   home: () => [between(7, 14), 1, 6, between(7, 14), 1, 6],
   short: () => [between(1, 6), 1, 6, between(1, 6), 1, 6],
+  // Races where the gammon is close: a side that has borne nothing off, home or
+  // nearly, against stragglers or a side bearing off.
+  straggler: () => sides([between(1, 8), 1, 9], [15, 1, between(6, 8)]),
+  gammon: () => sides([between(3, 15), 1, 6], [15, 3, between(7, 14)]),
+}
+
+function sides (a, b) {
+  return random() < 0.5 ? [...a, ...b] : [...b, ...a]
 }
 
 function board (shape) {
@@ -68,4 +76,8 @@ for (const shape of Object.keys(SHAPES)) {
     console.log(JSON.stringify({ xgid, tier: 'quick', answer: grebe.analyze(xgid) }))
   }
 }
+// The gammon hangs on a side with fifteen checkers home still needing one more
+// crossing, the first checker borne off.
+const last = 'XGID=--ACAACCC--------aa-----a-:1:1:1:33:3:0:0:5:10'
+console.log(JSON.stringify({ xgid: last, tier: 'quick', answer: grebe.analyze(last) }))
 grebe.close()
