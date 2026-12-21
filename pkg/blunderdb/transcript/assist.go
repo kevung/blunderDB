@@ -15,7 +15,8 @@ const (
 	// AssistCheck is a Proposition to look at again.
 	AssistCheck AssistState = "check"
 	// AssistUncertain is a Proposition the assistant could not see: written to
-	// close a game it did not watch end, or worse than the check threshold.
+	// close a game it did not watch end, or a play whose roll or board no picture
+	// shows.
 	AssistUncertain AssistState = "uncertain"
 )
 
@@ -38,7 +39,8 @@ type Assist struct {
 	// shows as it is.
 	Reason string `json:"reason,omitempty"`
 	// Seen is the play the pictures alone show, in notation, where the prior
-	// preferred the Action's.
+	// preferred the Action's; its roll goes first, "62: 24/18 13/11", when it is not
+	// the Action's either.
 	Seen string `json:"seen,omitempty"`
 	// PlayOnly says the user typed the roll: the play alone is proposed, and the
 	// roll and its Repère outlive it. The engine sets it, never the caller.

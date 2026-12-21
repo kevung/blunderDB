@@ -331,6 +331,11 @@ describe('the plays the engine’s prior changed', () => {
         expect(cells()[2].getAttribute('title')).toMatch(/Deux lectures proches/);
     });
 
+    test('a roll the prior changed is told with the play that was seen', async () => {
+        await openedPanel([action(0), action(1, { ...prior, seen: '22: 13/11 6/4(3)' })]);
+        expect(cells()[1].getAttribute('title')).toMatch(/22: 13\/11 6\/4\(3\)/);
+    });
+
     test('their count, clicked, keeps the walk to them; the doubtful count gives it back all', async () => {
         await openedPanel(CHANGED, 0);
         expect(byId('assist-doubtful').textContent).toMatch(/4/);

@@ -52,7 +52,7 @@ type AssistBatch struct {
 	// At is the slot of the batch once the batches before it are recorded.
 	At      int                 `json:"at"`
 	Actions []transcript.Action `json:"actions"`
-	// Seen lists the plays the prior changed; each one's Action says it too.
+	// Seen lists the rolls and the plays the prior changed; each one's Action says it too.
 	Seen []AssistSeen `json:"seen,omitempty"`
 	// MS is the instant of the video the decoding has reached, of DurationMS.
 	MS         int64 `json:"ms"`
@@ -65,10 +65,14 @@ type AssistBatch struct {
 	Until *int `json:"until,omitempty"`
 }
 
-// AssistSeen is the play the pictures alone show where the prior preferred another.
+// AssistSeen is the roll and the play the pictures alone show where the prior preferred
+// another.
 type AssistSeen struct {
 	// Index is the Action's place in the batch.
-	Index    int                  `json:"index"`
+	Index int `json:"index"`
+	// Dice is the roll seen, the higher die first: the prior may have changed it too.
+	Dice [2]int `json:"dice"`
+	// Steps is the play, none for a dance, and Notation says it as a transcript does.
 	Steps    []domain.CheckerStep `json:"steps"`
 	Notation string               `json:"notation"`
 }
@@ -319,7 +323,7 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 	}
 	p.opening = false
 	a := transcript.Action{Side: play.Side, Kind: transcript.KindChecker, Dice: [2]int{play.Dice[1], play.Dice[0]}, Steps: play.Steps,
-		Assist: &transcript.Assist{State: transcript.AssistCheck}}
+		Assist: &transcript.Assist{State: transcript.AssistState(play.Doubt)}}
 	if len(play.Steps) == 0 {
 		a.Kind = transcript.KindDance
 	}
@@ -335,8 +339,15 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		a.TickMS = &at
 	}
 	if s := play.Seen; s != nil {
-		a.Assist.Reason, a.Assist.Seen = transcript.AssistReasonPrior, s.Notation
-		b.Seen = append(b.Seen, AssistSeen{Index: len(b.Actions), Steps: s.Steps, Notation: s.Notation})
+		seen := AssistSeen{Index: len(b.Actions), Dice: [2]int{play.SeenDice[1], play.SeenDice[0]}, Steps: s.Steps, Notation: s.Notation}
+		if len(s.Steps) == 0 {
+			seen.Steps, seen.Notation = []domain.CheckerStep{}, transcript.DanceNotation
+		}
+		a.Assist.Reason, a.Assist.Seen = transcript.AssistReasonPrior, seen.Notation
+		if play.SeenDice != play.Dice {
+			a.Assist.Seen = fmt.Sprintf("%d%d: %s", seen.Dice[0], seen.Dice[1], seen.Notation)
+		}
+		b.Seen = append(b.Seen, seen)
 	}
 	p.add(b, a)
 	return true

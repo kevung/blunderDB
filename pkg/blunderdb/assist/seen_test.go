@@ -79,8 +79,64 @@ func TestDecode_SaysWhatThePicturesAlonePrefer(t *testing.T) {
 			}
 			continue
 		}
-		if packed(p.After) != best || p.Seen == nil || packed(p.Seen.Result.Board) != blunder {
+		if packed(p.After) != best || p.Seen == nil || packed(p.Seen.Result.Board) != blunder || p.SeenDice != p.Dice {
 			t.Errorf("with the prior: %v, seen %+v", p.Steps, p.Seen)
+		}
+	}
+}
+
+// tornRoll is an event that shows a, hesitating with b; their first die is the same.
+func tornRoll(t0, t1 int64, a, b int) Event {
+	e := sureEvent(t0, t1, a)
+	e.LogP[1][rolls[a][1]-1], e.LogP[1][rolls[b][1]-1] = -0.9, -0.55
+	return e
+}
+
+// The dice and the pictures lean towards a blunder of another roll, the prior towards
+// the book play: no such play is ever sure, however sure the map, and the roll seen is
+// told with its play.
+func TestDecode_SaysWhichRollThePicturesAlonePrefer(t *testing.T) {
+	const twos, sixTwo = 6, 10
+	if rolls[twos] != [2]int{2, 2} || rolls[sixTwo] != [2]int{2, 6} {
+		t.Fatalf("rolls %v and %v", rolls[twos], rolls[sixTwo])
+	}
+	start := openingBoard
+	start[8], start[6], start[5] = -2, -4, -2 // 8/5 6/5
+	book, blunder := start, start
+	book[24], book[18], book[13], book[11] = -1, -1, -4, -1           // 24/18 13/11
+	blunder[13], blunder[11], blunder[6], blunder[4] = -4, -1, -1, -3 // 13/11 6/4(3)
+	events := []Event{tornRoll(10000, 13000, sixTwo, twos), sureEvent(20000, 23000, 2)}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	defer func(m doubtModel) { fitted = m }(fitted)
+	fitted.Threshold = 1
+	for _, prior := range []bool{true, false} {
+		rests := []*Reading{torn(fromBelow, start, start), torn(fromBelow, book, blunder)}
+		weighed, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), prior, sideBySide)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []Play
+		if err := (&Decoder{events, weighed}).Decode(context.Background(), Anchor{Board: start.domain(), Side: domain.Black, NewGame: true}, func(p []Play) bool { got = append(got, p...); return true }); err != nil {
+			t.Fatal(err)
+		}
+		if len(got) == 0 {
+			t.Fatalf("prior %v: no play; dice %v", prior, weighed.dice[0])
+		}
+		p := got[0]
+		if !prior {
+			if packed(p.After) != blunder || p.Dice != rolls[twos] || p.Seen != nil {
+				t.Errorf("without a prior: %+v", p)
+			}
+			continue
+		}
+		if packed(p.After) != book || p.Dice != rolls[sixTwo] {
+			t.Fatalf("with the prior: %v %v", p.Dice, p.Steps)
+		}
+		if p.Doubt != Check {
+			t.Errorf("a roll the prior changed is %s", p.Doubt)
+		}
+		if p.Seen == nil || p.SeenDice != rolls[twos] || packed(p.Seen.Result.Board) != blunder || p.Seen.Notation != "13/11 6/4(3)" {
+			t.Errorf("seen %v %+v", p.SeenDice, p.Seen)
 		}
 	}
 }

@@ -152,13 +152,13 @@ func TestDecoder_AnOldPictureIsNotWhatWasSeen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	start := startAt(0, openingBoard, player1)
-	n := &node{step: step{event: 0, kind: missed, board: book, roll: 2, side: player1}, stay: start.stay}
-	if seen, ok := d.seenAlone(n, openingBoard, nil); !ok || seen != odd {
+	at := walkFrom(0, openingBoard)
+	s := step{event: 0, kind: missed, board: book, roll: 2, side: player1}
+	if seen, _, ok := d.seenAlone(&at, s, nil); !ok || seen != odd {
 		t.Errorf("the picture of the play shows another: got %v, %v", seen, ok)
 	}
 	d.stale[0] = true
-	if seen, ok := d.seenAlone(n, openingBoard, nil); ok {
+	if seen, _, ok := d.seenAlone(&at, s, nil); ok {
 		t.Errorf("a picture taken before the play is said to show %v", seen)
 	}
 }

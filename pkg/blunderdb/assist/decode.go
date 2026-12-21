@@ -3,6 +3,8 @@ package assist
 import (
 	"context"
 	"errors"
+	"math"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -132,9 +134,15 @@ type Play struct {
 	Steps []domain.CheckerStep
 	// After is the board it leaves, its empty points of no colour.
 	After domain.Board
-	// Seen is the play the pictures alone would have chosen for the same roll; nil
-	// when it is this one, or when no prior was used.
-	Seen *domain.LegalPlay
+	// Seen is the play the pictures and the dice alone would have chosen, of the roll
+	// SeenDice, the smaller die first; nil when it is this one, or when no prior was
+	// used. It has no steps for a dance.
+	Seen     *domain.LegalPlay
+	SeenDice [2]int
+	// Doubt is how sure the play is, and Wrong the chance that it is not the one
+	// played, all that precedes it being right; both are zero for a new game.
+	Doubt Doubt
+	Wrong float64
 }
 
 // Decode finds the plays from a on. They are handed to settled in order, as soon as
@@ -155,14 +163,14 @@ func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) boo
 		beam = append(beam, startAt(a.Event, b, s))
 	}
 	var held *node
-	before := b
+	at := walkFrom(a.Event, b)
 	stopped := false
 	say := func(nodes []*node) bool {
 		var plays []Play
 		for _, next := range nodes {
 			if held != nil {
-				plays = append(plays, d.play(held, before, next))
-				before = held.step.board
+				plays = append(plays, d.play(held, &at, next))
+				at.take(held.step)
 			}
 			held = next
 		}
@@ -176,8 +184,8 @@ func (d *Decoder) Decode(ctx context.Context, a Anchor, settled func([]Play) boo
 	return nil
 }
 
-func (d *Decoder) play(n *node, before board, next *node) Play {
-	s := n.step
+func (d *Decoder) play(n *node, at *walk, next *node) Play {
+	s, before := n.step, at.board
 	p := Play{Event: s.event, Side: s.side.color(), After: s.board.domain()}
 	switch s.kind {
 	case newGame:
@@ -187,39 +195,69 @@ func (d *Decoder) play(n *node, before board, next *node) Play {
 		p.Kind = PlayMissed
 	}
 	p.Dice = rolls[s.roll]
-	seen, differs := d.d.seenAlone(n, before, next)
-	from := domain.Position{Board: before.domain(), PlayerOnRoll: p.Side, DecisionType: domain.CheckerAction, Dice: p.Dice}
-	for _, legal := range domain.LegalMoves(&from) {
-		switch at := packed(legal.Result.Board); {
-		case at == s.board:
+	seen, seenRoll, changed := d.d.seenAlone(at, s, next)
+	for _, legal := range legalFrom(before, p.Side, s.roll) {
+		if packed(legal.Result.Board) == s.board {
 			p.Steps = legal.Steps
-		case differs && at == seen:
-			p.Seen = &legal
 		}
 	}
+	if changed {
+		p.SeenDice, p.Seen = rolls[seenRoll], &domain.LegalPlay{Result: domain.Position{Board: seen.domain()}}
+		for _, legal := range legalFrom(before, p.Side, seenRoll) {
+			if packed(legal.Result.Board) == seen {
+				p.Seen = &legal
+			}
+		}
+	}
+	x := d.d.traitsOf(at, s, next, changed)
+	p.Doubt, p.Wrong = d.d.doubtOf(&x)
 	return p
 }
 
-// seenAlone is the board the pictures prefer among those the roll of n could
-// leave, over the pictures taken while it stood, until next was done. ok is false
-// when it is n's, or when nothing but the pictures chose n's.
-func (d *decoder) seenAlone(n *node, before board, next *node) (seen board, ok bool) {
-	if !d.prior {
-		return seen, false
+func legalFrom(b board, color int, roll int8) []domain.LegalPlay {
+	return domain.LegalMoves(&domain.Position{Board: b.domain(), PlayerOnRoll: color, DecisionType: domain.CheckerAction, Dice: rolls[roll]})
+}
+
+// chances is the log-probability of each roll of the step s, played from b, before
+// any play is weighed.
+func (d *decoder) chances(s step, b *board) (out [nRolls]float64) {
+	out = rollPrior
+	for r := range out {
+		out[r] = math.Log(out[r])
 	}
-	s := n.step
+	if s.kind == rolled {
+		out = d.dice[s.event]
+	}
+	if *b == openingBoard {
+		for r := range out {
+			if rolls[r][0] == rolls[r][1] {
+				out[r] += math.Log(openingDouble)
+			}
+		}
+	}
+	return out
+}
+
+// seenAlone is the roll and the board the pictures prefer among all those the side of
+// s could have had after w, over the pictures taken while the board of s stood, until
+// next was done. ok is false when they are those of s, when nothing but the pictures
+// chose them, or when no picture shows that board.
+func (d *decoder) seenAlone(w *walk, s step, next *node) (seen board, roll int8, ok bool) {
+	if !d.prior {
+		return seen, 0, false
+	}
 	from, to := s.event+1, len(d.dice)
 	if next != nil {
 		to = next.step.event + 1
 	}
-	if s.kind == missed && d.shown[s.event] && !d.stale[s.event] && d.prefers(s.event, n.stay, s.board, before) {
+	if s.kind == missed && d.shown[s.event] && !d.stale[s.event] && d.prefers(s.event, w.stay, s.board, w.board) {
 		from = s.event
 	}
-	if next != nil && next.step.kind != rolled && to > from && d.shown[to-1] && !d.prefers(to-1, n.stay, s.board, next.step.board) {
+	if next != nil && next.step.kind != rolled && to > from && d.shown[to-1] && !d.prefers(to-1, w.stay, s.board, next.step.board) {
 		to--
 	}
-	if from >= to {
-		return seen, false
+	if from >= to || !slices.Contains(d.shown[from:to], true) {
+		return seen, 0, false
 	}
 	scores := map[[2]int]*places31{}
 	over := func(j, i int) *places31 {
@@ -231,7 +269,7 @@ func (d *decoder) seenAlone(n *node, before board, next *node) (seen board, ok b
 	}
 	score := func(b *board) float64 {
 		h := holdingOf(b)
-		st := n.stay.on(&h, from)
+		st := w.stay.on(&h, from)
 		sum := 0.0
 		for place, since := range st.since {
 			i, c := int(since), st.holds[place]
@@ -239,13 +277,16 @@ func (d *decoder) seenAlone(n *node, before board, next *node) (seen board, ok b
 		}
 		return sum
 	}
-	best := score(&s.board)
-	for _, b := range d.cache.plays(&before, s.side, int(s.roll)).boards {
-		if at := score(&b); at > best+slack {
-			best, seen, ok = at, b, true
+	chances := d.chances(s, &w.board)
+	best := chances[s.roll] + score(&s.board)
+	for r := range rolls {
+		for _, b := range d.cache.plays(&w.board, s.side, r).boards {
+			if at := chances[r] + score(&b); at > best+slack {
+				best, seen, roll, ok = at, b, int8(r), true
+			}
 		}
 	}
-	return seen, ok
+	return seen, roll, ok
 }
 
 // prefers says whether picture i, taken after st, shows a at least as well as b.

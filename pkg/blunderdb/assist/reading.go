@@ -117,7 +117,7 @@ func (r Reading) ceiling() float64 {
 	return sum + highest(r.Bar[:barCounts]) + highest(r.Bar[barCounts:])
 }
 
-func highest(values []float32) float64 {
+func highest[F float32 | float64](values []F) float64 {
 	top := values[0]
 	for _, v := range values[1:] {
 		top = max(top, v)
