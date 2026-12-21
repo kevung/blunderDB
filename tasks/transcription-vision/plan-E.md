@@ -291,6 +291,27 @@ sont réajustés comme avant.
   `doubt/trusted.py <dossier>`. Traits et rapports : `~/bkgm/bancs/assist-p6` (première mesure),
   `assist-p6-2` (deuxième).
 
+#### Suite d'événements changée par l'a priori : règle choisie avant la troisième mesure
+
+Écrit avant tout chiffre de cette mesure : ni compte de sûrs, ni erreurs.
+
+- **Comparaison.** Un second décodage, a priori éteint, avance avec le premier. Un coup est *changé par l'a priori*, donc
+  à vérifier, si l'étape suivante du second n'est pas exactement la même : événement, jet vu ou manqué, joueur, dés,
+  plateau d'arrivée. La comparaison par images sur le seul coup (`seenAlone`) reste : l'une ou l'autre suffit.
+- **Fautes sans coup.** Un jet que l'a priori retire est imputé au coup suivant, ou au dernier coup s'il n'y en a pas ; un
+  début de partie changé, au premier coup de la partie, comme dans la règle d'acceptation.
+- **Plateaux différents : le second décodage repart du coup écrit.** À chaque écart, il repart du plateau que le premier
+  vient d'écrire, avec ce que les images ont montré jusque-là. Deux étapes comparées partent donc toujours du même plateau.
+- **Pourquoi.** « Sûr » se dit déjà d'un coup dont tout ce qui précède est juste. L'écart lui-même est à vérifier ; vérifié,
+  le plateau d'où part la suite est un fait, et la question redevient celle de l'ADR : *de ce plateau*, les images seules
+  auraient-elles choisi autre chose ? Si le plateau était faux, l'utilisateur corrige et tout est décodé à nouveau.
+- **Écartée : tout coup parti d'un autre plateau est à vérifier.** Plus simple à dire, mais elle désigne la mauvaise chose.
+  Sans a priori, un décodage qui a perdu le fil le reste souvent jusqu'à la partie suivante : des dizaines de coups que
+  l'a priori n'a pas changés seraient marqués pour une seule bascule, et la liste « a priori » (P8) n'en serait plus une.
+  Coût connu d'avance : les 13 % de sûrs qui ne partent pas du même plateau.
+- **Écartée aussi : tenir ces coups pour inchangés**, faute de comparaison. Contraire à la règle 4 de l'ADR-0126.
+- **Au fil de l'eau.** Un coup n'est rendu que lorsque les deux décodages sont fixés sur lui : son état ne change plus.
+
 ### P7 — Activation complète (blunderDB, Sonnet, M)
 
 - Livre : assistant activé en cours de transcription → Propositions de tout le reste du match ;
