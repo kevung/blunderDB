@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"sort"
+	"sync"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -90,32 +91,51 @@ func LoadAnalysisWithPlayed(ctx context.Context, s Stores, scope string, positio
 	return &analysis, nil
 }
 
+// playedMovesSlice is how many positions PlayedCheckerMoves reads at once.
+const playedMovesSlice = 1000
+
 // PlayedCheckerMoves is every checker play made at each of positionIDs, by the
 // matches that reached it or as its analysis states it, each once: what an
 // engine's analysis must value for the statistics to judge it (analyst.Analyze).
-func PlayedCheckerMoves(ctx context.Context, s Stores, scope string, positionIDs []int64) (map[int64][]string, error) {
-	moves, err := s.Matches().MovesByPositions(ctx, scope, positionIDs)
-	if err != nil {
-		return nil, err
-	}
-	analyses, err := s.Analyses().LoadMany(ctx, scope, positionIDs)
-	if err != nil {
-		return nil, err
-	}
+//
+// The positions are read a slice at a time: a stale sweep names a whole
+// library, whose decoded analyses would not all fit in memory. lock, when not
+// nil, is held for one slice and released before the next.
+func PlayedCheckerMoves(ctx context.Context, s Stores, scope string, positionIDs []int64, lock sync.Locker) (map[int64][]string, error) {
 	played := make(map[int64][]string)
 	add := func(id int64, move string) {
 		if move != "" && !slices.Contains(played[id], move) {
 			played[id] = append(played[id], move)
 		}
 	}
-	for id, mvs := range moves {
-		for _, mv := range mvs {
-			add(id, mv.CheckerMove)
+	read := func(ids []int64) error {
+		if lock != nil {
+			lock.Lock()
+			defer lock.Unlock()
 		}
+		moves, err := s.Matches().MovesByPositions(ctx, scope, ids)
+		if err != nil {
+			return err
+		}
+		analyses, err := s.Analyses().LoadMany(ctx, scope, ids)
+		if err != nil {
+			return err
+		}
+		for id, mvs := range moves {
+			for _, mv := range mvs {
+				add(id, mv.CheckerMove)
+			}
+		}
+		for id, a := range analyses {
+			for _, m := range playedOrSingle(a.PlayedMoves, a.PlayedMove) {
+				add(id, m)
+			}
+		}
+		return nil
 	}
-	for id, a := range analyses {
-		for _, m := range playedOrSingle(a.PlayedMoves, a.PlayedMove) {
-			add(id, m)
+	for ids := range slices.Chunk(positionIDs, playedMovesSlice) {
+		if err := read(ids); err != nil {
+			return nil, err
 		}
 	}
 	return played, nil

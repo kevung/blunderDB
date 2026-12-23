@@ -222,7 +222,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	for i := range positions {
 		ids[i] = positions[i].ID
 	}
-	played, err := storage.PlayedCheckerMoves(ctx, s.opts.Storage, scope, ids)
+	played, err := storage.PlayedCheckerMoves(ctx, s.opts.Storage, scope, ids, nil)
 	if err != nil {
 		end("error")
 		emit(map[string]any{"event": "error", "error": errorBodyFor(w, err)})

@@ -16,6 +16,20 @@ export function plyOf(label) {
 }
 
 /**
+ * The rank of any stored depth, an XG or gnuBG one included: the order of domain.AnalysisDepthRank.
+ * @param {string | null | undefined} label
+ */
+export function depthRank(label) {
+    const s = (label ?? '').trim();
+    const ply = plyOf(s);
+    if (ply >= 0) return ply;
+    const named = { book: 100, 'xg roller': 101, 'xg roller++': 102 }[s.toLowerCase()];
+    if (named) return named;
+    if (/rollout/i.test(s)) return 200;
+    return /^\d+$/.test(s) ? Number(s) : -1;
+}
+
+/**
  * A stored depth as an analysis shows it, beside its engine's name: "2-ply" for "Smart".
  * @param {string | null | undefined} label
  */

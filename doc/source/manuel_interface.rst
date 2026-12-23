@@ -967,6 +967,8 @@ et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau
 va à 2 plis en course et pour le videau ; le second, plus lent, cherche tout à
 2 plis, et ne diffère donc que sur les coups hors course. 1-ply suffit pour
 suivre le plateau dans le panneau Eval ; 2-ply convient aux analyses à garder.
+Les plis se comptent comme dans GNUbg, un de moins que dans XG : 1-ply ici
+correspond au 2-ply d'XG, 2-ply à son 3-ply.
 Un moteur et son niveau se choisissent ensemble, deux fois — changer un choix
 ne modifie jamais l'autre :
 

@@ -1094,6 +1094,7 @@
                         class="setting-select"
                         title={$t('config.gammonnetAnalysisPlyNote')}
                         named
+                        batch
                         {engines}
                         engine={analysisEngine.engine}
                         level={analysisEngine.level}

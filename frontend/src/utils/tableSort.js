@@ -66,7 +66,7 @@ export function sortRank(keys, column) {
  * A comparator applying the criteria in order. `columns[column]` gives `{ key, type }` where type
  * is 'number' or 'string'; a criterion on an unknown column is skipped.
  * @param {{column: string, direction: 'asc'|'desc'}[]} keys
- * @param {Record<string, {key: string, type: string}>} columns
+ * @param {Record<string, {key: string, type: string, rank?: (value: any) => number}>} columns
  * @returns {(a: any, b: any) => number}
  */
 export function compareByKeys(keys, columns) {
@@ -75,7 +75,8 @@ export function compareByKeys(keys, columns) {
             const col = columns[column];
             if (!col) continue;
             let cmp;
-            if (col.type === 'number') cmp = (a[col.key] || 0) - (b[col.key] || 0);
+            if (col.rank) cmp = col.rank(a[col.key]) - col.rank(b[col.key]);
+            else if (col.type === 'number') cmp = (a[col.key] || 0) - (b[col.key] || 0);
             else cmp = String(a[col.key] || '').localeCompare(String(b[col.key] || ''));
             if (cmp !== 0) return direction === 'asc' ? cmp : -cmp;
         }

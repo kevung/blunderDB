@@ -82,7 +82,7 @@ describe('a', () => {
                 AnalysisEngines: () =>
                     Promise.resolve([
                         { name: 'gammonNet', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply` })) },
-                        { name: 'Grebe', levels: [{ name: 'Quick' }] }
+                        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }
                     ]),
                 GetIssuerIdentity: () => Promise.resolve({ present: true, name: 'Club', fingerprint: 'ab:cd' }),
                 BearoffStatus: () => Promise.resolve(null),
@@ -282,6 +282,9 @@ describe('a', () => {
         test('the display and analysis engines are saved apart, each with its level', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
             expect(input(doc, 'config-gn-display-ply').value).toBe('gammonNet|2-ply');
+            const offered = (/** @type {string} */ id) => [...input(doc, id).querySelectorAll('option')].map((o) => o.textContent).filter((l) => !/[034]-ply/.test(l ?? ''));
+            expect(offered('config-gn-display-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 1-ply (Quick)', 'Grebe 2-ply (Smart)']);
+            expect(offered('config-gn-analysis-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 2-ply (Smart)', 'Grebe 1-ply (Quick)']);
             await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: 'Grebe|Quick' } });
             await fireEvent.change(input(doc, 'config-gn-analysis-ply'), { target: { value: 'gammonNet|1-ply' } });
             await flush();

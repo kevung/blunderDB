@@ -296,6 +296,8 @@
         const pos = $positionStore;
         if (!isActive || !pos) return;
         localChoice = choice;
+        // WebKitGTK leaves a clicked button unfocused: the panel takes the keyboard, for Escape to stop the run.
+        if (!panelEl?.contains(document.activeElement)) panelEl?.focus({ preventScroll: true });
         evalGeneration += 1;
         const generation = evalGeneration;
         escalationSignature = positionSignature;

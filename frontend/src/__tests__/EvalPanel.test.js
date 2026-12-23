@@ -502,7 +502,9 @@ describe('EvalPanel — depth and cache', () => {
             const select = must(container.querySelector('[data-testid="eval-depth"]'));
             expect(select.textContent).toContain('2-ply (Smart)');
             const button = must(container.querySelector('[data-testid="eval-rerun"]'));
-            for (const stop of [() => fireEvent.click(button), () => fireEvent.keyDown(select, { key: 'Escape' })]) {
+            const escape = () => fireEvent.keyDown(must(document.activeElement), { key: 'Escape' });
+            for (const stop of [() => fireEvent.click(button), escape]) {
+                /** @type {HTMLElement} */ (document.activeElement)?.blur();
                 await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });
                 await vi.advanceTimersByTimeAsync(0);
                 expect(button.classList).toContain('running');

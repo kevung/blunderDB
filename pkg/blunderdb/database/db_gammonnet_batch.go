@@ -199,9 +199,7 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		positionsByID[loaded[i].ID] = &loaded[i]
 	}
 
-	d.mu.RLock()
-	played, err := storage.PlayedCheckerMoves(ctx, d.store, "", ids)
-	d.mu.RUnlock()
+	played, err := storage.PlayedCheckerMoves(ctx, d.store, "", ids, d.mu.RLocker())
 	if err != nil {
 		return GammonNetBatchSummary{}, err
 	}
