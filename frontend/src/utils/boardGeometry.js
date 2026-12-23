@@ -18,7 +18,7 @@
 /**
  * Parse a move string (e.g. "24/23 13/11(2)", "bar/23", "6/off(4)") into a flat
  * list of `{ from, to, index }` moves, numbered from the side that plays. `bar` → 25,
- * that side's own bar in its numbering, whichever side it is; `off` → -1; the `(n)`
+ * that side's own bar in its numbering, whichever side it is; `off`, or `0` as .mat files write it, → -1; the `(n)`
  * suffix expands to n moves. Empty/"bar"/"cannot move" strings yield [].
  *
  * @param {string | null | undefined} moveString
@@ -38,7 +38,7 @@ export function parseMoveNotation(moveString) {
         const match = part.match(/(\d+|bar)\/(\d+|off)(?:\((\d+)\))?/i);
         if (match) {
             const from = match[1].toLowerCase() === 'bar' ? 25 : parseInt(match[1]);
-            const to = match[2].toLowerCase() === 'off' ? -1 : parseInt(match[2]);
+            const to = match[2].toLowerCase() === 'off' ? -1 : parseInt(match[2]) || -1;
             const count = match[3] ? parseInt(match[3]) : 1;
 
             for (let i = 0; i < count; i++) {

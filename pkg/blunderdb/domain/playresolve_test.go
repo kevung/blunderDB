@@ -74,6 +74,23 @@ func TestPlayBoards_DoublesBarreEtSortie(t *testing.T) {
 	if got.Board.Bearoff[Black] != 1 {
 		t.Errorf("sortie par excédent : %d pions sortis", got.Board.Bearoff[Black])
 	}
+	// Un fichier .mat écrit la sortie « 3/0 ».
+	if mat := boards(t, off, "3/0 3/2", true, 1)[0]; mat.Board != got.Board {
+		t.Error("« 3/0 » et « 3/off » laissent deux plateaux")
+	}
+
+	// Deux pions avancent ensemble : entrer les deux avant que l'un reparte,
+	// rentrer les deux avant de sortir.
+	var both Position
+	both.Dice = [2]int{4, 4}
+	both.Board.Points[8] = Point{Checkers: 2, Color: Black}
+	both.Board.Points[20] = Point{Checkers: 2, Color: White}
+	if got := boards(t, both, "8/0(2)", true, 1)[0]; got.Board.Bearoff[Black] != 2 {
+		t.Errorf("8/off(2) : %d pions sortis", got.Board.Bearoff[Black])
+	}
+	both.Board.Points[8] = Point{Color: None}
+	both.Board.Points[BlackBar] = Point{Checkers: 2, Color: Black}
+	boards(t, both, "bar/17(2)", true, 1)
 }
 
 // Blanc lit la numérotation depuis son côté : son 24 est l'index 1.
@@ -89,7 +106,7 @@ func TestPlayBoards_Blanc(t *testing.T) {
 
 func TestPlayBoards_Illisibles(t *testing.T) {
 	p := start41()
-	for _, n := range []string{"", "cannot move", "6", "6/0", "*6/2", "6*/2", "off/2", "6/bar", "6/2(9)", "x/y"} {
+	for _, n := range []string{"", "cannot move", "6", "6/0", "0/2", "3/0*", "*6/2", "6*/2", "off/2", "6/bar", "6/2(9)", "x/y"} {
 		if got := PlayBoards(&p, n, false); got != nil {
 			t.Errorf("%q : %d plateaux", n, len(got))
 		}

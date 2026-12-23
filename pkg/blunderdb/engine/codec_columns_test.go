@@ -311,6 +311,9 @@ func TestNormalizeMove(t *testing.T) {
 	if NormalizeMove("5/2 5/4") != NormalizeMove("5/4  5/2 ") {
 		t.Error("le même coup dans deux ordres ne se normalise pas pareil")
 	}
+	if NormalizeMove("6/2 2/0(2)") != NormalizeMove("2/off(2) 6/2") {
+		t.Error("« 2/0 » et « 2/off » sont la même sortie")
+	}
 	if NormalizeMove("5/2 5/4") == NormalizeMove("5/2 5/3") {
 		t.Error("deux coups différents se normalisent pareil")
 	}

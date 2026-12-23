@@ -5,11 +5,12 @@
  * only one highlighted in MATCH mode. Shared with the Anki review (ADR-0025 rule 6).
  */
 import { normalizeCubeAction } from './cubeAction.js';
-import { engineMarksHits, resolveBoard } from './moveNotation.js';
+import { engineMarksHits, foldBearoff, resolveBoard } from './moveNotation.js';
 
 /**
  * Normalize a move string for comparison by sorting individual moves:
- * "5/2 5/4" and "5/4 5/2" are the same move written in a different order.
+ * "5/2 5/4" and "5/4 5/2" are the same move written in a different order, "2/0" and "2/off" the same
+ * bear-off.
  */
 /**
  * @typedef {object} PlayedRecord
@@ -22,7 +23,7 @@ import { engineMarksHits, resolveBoard } from './moveNotation.js';
 /** @param {string | null | undefined} move */
 export function normalizeMoveString(move) {
     if (!move) return '';
-    return move.split(' ').sort().join(' ');
+    return move.split(' ').map(foldBearoff).sort().join(' ');
 }
 
 /**

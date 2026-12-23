@@ -127,7 +127,7 @@ func ReferenceLesson(ana *domain.PositionAnalysis, kind, cubeAction string, cost
 
 // normaliseMove lets two writers' spellings of one play compare equal.
 func normaliseMove(m string) string {
-	return strings.ToLower(strings.Join(strings.Fields(m), ""))
+	return strings.ToLower(engine.NormalizeMove(m))
 }
 
 // ReferenceSuggestion is one proposed position with the components of its
