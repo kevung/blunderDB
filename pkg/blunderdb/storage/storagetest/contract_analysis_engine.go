@@ -68,6 +68,18 @@ func testAnalysisWithEngineSkipsOtherEngines(t *testing.T, s storage.Storage) {
 		}
 	}
 
+	// Several prefixes are the rows of any of them.
+	both := 0
+	for _, err := range s.Analyses().WithEngine(ctx, "", "Grebe ", prefix, "XG ") {
+		if err != nil {
+			t.Fatalf("WithEngine: %v", err)
+		}
+		both++
+	}
+	if both != total {
+		t.Errorf("WithEngine of two engines yielded %d analyses, want %d", both, total)
+	}
+
 	// A caller that stops early stops the pull.
 	n := 0
 	for _, err := range s.Analyses().WithEngine(ctx, "", prefix) {

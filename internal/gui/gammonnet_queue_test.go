@@ -9,6 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 )
 
@@ -46,7 +47,7 @@ func queueBehindRollout(t *testing.T) (a *App, d *database.Database, release fun
 	release = func() { unblockOnce.Do(func() { close(unblock) }); <-rolloutDone }
 	t.Cleanup(release)
 
-	a.QueueGammonNetBatch(0, 0, 0)
+	a.StartEngineBatch(analyst.AtPly(0, 0, 0))
 	a.gnBatchMu.Lock()
 	stopped = a.gnBatchDone
 	a.gnBatchMu.Unlock()

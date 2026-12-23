@@ -1,3 +1,26 @@
+export namespace analyst {
+	
+	export class Settings {
+	    engine: string;
+	    level: string;
+	    pruneK: number;
+	    candidates: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Settings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.engine = source["engine"];
+	        this.level = source["level"];
+	        this.pruneK = source["pruneK"];
+	        this.candidates = source["candidates"];
+	    }
+	}
+
+}
+
 export namespace apkg {
 	
 	export class Result {
@@ -5155,6 +5178,61 @@ export namespace gammonnet {
 
 export namespace gui {
 	
+	export class AnalysisLevel {
+	    name: string;
+	    instant: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new AnalysisLevel(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.instant = source["instant"];
+	    }
+	}
+	export class AnalysisEngine {
+	    name: string;
+	    version: string;
+	    levels: AnalysisLevel[];
+	    beavers: boolean;
+	    met: boolean;
+	    pruning: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new AnalysisEngine(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.version = source["version"];
+	        this.levels = this.convertValues(source["levels"], AnalysisLevel);
+	        this.beavers = source["beavers"];
+	        this.met = source["met"];
+	        this.pruning = source["pruning"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class AssistantRequest {
 	    preset: string;
 	    baseURL: string;
@@ -5450,6 +5528,7 @@ export namespace gui {
 	    preRoll?: PositionFacts;
 	    cubeVerdict?: string;
 	    refused?: boolean;
+	    refusalReason?: string;
 	    metId: number;
 	    tag?: number;
 	    partial?: boolean;
@@ -5466,6 +5545,7 @@ export namespace gui {
 	        this.preRoll = this.convertValues(source["preRoll"], PositionFacts);
 	        this.cubeVerdict = source["cubeVerdict"];
 	        this.refused = source["refused"];
+	        this.refusalReason = source["refusalReason"];
 	        this.metId = source["metId"];
 	        this.tag = source["tag"];
 	        this.partial = source["partial"];
@@ -6900,6 +6980,10 @@ export namespace main {
 	    bearoff_cores?: number;
 	    epc_challenge?: boolean;
 	    training_seed_sources?: Record<string, string>;
+	    display_engine?: string;
+	    display_engine_level?: string;
+	    analysis_engine?: string;
+	    analysis_engine_level?: string;
 	    gammonnet_display_ply?: number;
 	    gammonnet_analysis_ply?: number;
 	    gammonnet_transcription_ply?: number;
@@ -6961,6 +7045,10 @@ export namespace main {
 	        this.bearoff_cores = source["bearoff_cores"];
 	        this.epc_challenge = source["epc_challenge"];
 	        this.training_seed_sources = source["training_seed_sources"];
+	        this.display_engine = source["display_engine"];
+	        this.display_engine_level = source["display_engine_level"];
+	        this.analysis_engine = source["analysis_engine"];
+	        this.analysis_engine_level = source["analysis_engine_level"];
 	        this.gammonnet_display_ply = source["gammonnet_display_ply"];
 	        this.gammonnet_analysis_ply = source["gammonnet_analysis_ply"];
 	        this.gammonnet_transcription_ply = source["gammonnet_transcription_ply"];
@@ -13219,6 +13307,8 @@ export namespace transcript {
 	    winner: number;
 	    score: number[];
 	    cursor: number;
+	    shown?: boolean;
+	    resign_side: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Annotated(source);
@@ -13235,6 +13325,8 @@ export namespace transcript {
 	        this.winner = source["winner"];
 	        this.score = source["score"];
 	        this.cursor = source["cursor"];
+	        this.shown = source["shown"];
+	        this.resign_side = source["resign_side"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -13330,6 +13422,7 @@ export namespace transcript {
 	    HasRollTick: boolean;
 	    VideoSource: string;
 	    PostCrawford: boolean;
+	    Shown: boolean;
 	    Hole: boolean;
 	    Assist?: Assist;
 	    Confirmed: boolean;
@@ -13364,6 +13457,7 @@ export namespace transcript {
 	        this.HasRollTick = source["HasRollTick"];
 	        this.VideoSource = source["VideoSource"];
 	        this.PostCrawford = source["PostCrawford"];
+	        this.Shown = source["Shown"];
 	        this.Hole = source["Hole"];
 	        this.Assist = this.convertValues(source["Assist"], Assist);
 	        this.Confirmed = source["Confirmed"];

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:08+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -124,31 +124,33 @@ msgstr ""
 
 #: ../../source/manuel_eval.rst:52
 msgid ""
-"Le tableau de faits et la décision sont calculés par gammonNet, embarqué,"
-" sans XG ni gnubg. Le calcul suit la position sans jamais figer "
-"l'interface : une profondeur 0-ply s'affiche immédiatement à chaque "
-"geste, puis, après une demi-seconde d'immobilité, une évaluation plus "
-"profonde (2 plis par défaut, réglable dans l'onglet *gammonNet* de la "
-"configuration) la remplace en arrière-plan — tout nouveau geste annule ce"
-" calcul de fond. La profondeur affichée dans la bande de badges, ou au "
-"sein du badge de régime sur une position de course, est toujours celle "
-"qui a effectivement produit le chiffre montré, jamais celle demandée ; "
-"elle ne se répète sur chaque ligne, dans une colonne **Profondeur**, que "
-"lorsque les coups viennent de profondeurs différentes, et la bande donne "
-"alors l'étendue (« 2–4-ply »)."
+"Le tableau de faits et la décision sont calculés par un moteur embarqué, "
+"gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans "
+"jamais figer l'interface : gammonNet 0-ply s'affiche immédiatement à "
+"chaque geste, puis, après une demi-seconde d'immobilité, l'évaluation du "
+"**moteur d'affichage** (gammonNet à 2 plis par défaut, réglable dans "
+"l'onglet *Moteurs* de la configuration) la remplace en arrière-plan — "
+"tout nouveau geste annule ce calcul de fond. Le moteur et la profondeur "
+"affichés dans la bande de badges, ou au sein du badge de régime sur une "
+"position de course, sont toujours ceux qui ont effectivement produit le "
+"chiffre montré, jamais ceux demandés ; la profondeur ne se répète sur "
+"chaque ligne, dans une colonne **Profondeur**, que lorsque les coups "
+"viennent de profondeurs différentes, et la bande donne alors l'étendue («"
+" 2–4-ply »)."
 msgstr ""
-"Die Faktentabelle und die Entscheidung werden von gammonNet berechnet, "
-"eingebettet, ohne XG und ohne gnubg. Die Berechnung folgt der Stellung, "
-"ohne je die Oberfläche einzufrieren: Eine 0-Ply-Tiefe erscheint sofort "
-"bei jeder Eingabe; dann, nach einer halben Sekunde Ruhe, ersetzt sie eine"
-" tiefere Bewertung im Hintergrund (standardmäßig 2 Ply, einstellbar im "
-"Reiter *gammonNet* der Einstellungen) — jede neue Eingabe bricht diese "
-"Hintergrundberechnung ab. Die im Badge-Band angezeigte Tiefe, oder bei "
-"einer Rennstellung innerhalb des Regime-Badges, ist stets diejenige, die "
-"den gezeigten Wert tatsächlich erzeugt hat, nie die angeforderte; sie "
-"wird nur dann in jeder Zeile wiederholt, in einer Spalte **Tiefe**, wenn "
-"die Züge aus unterschiedlichen Tiefen stammen, und das Band gibt dann die"
-" Spannweite an („2–4-ply“)."
+"Die Faktentabelle und die Entscheidung werden von einer eingebetteten "
+"Engine berechnet, gammonNet oder Grebe, ohne XG und ohne gnubg. Die "
+"Berechnung folgt der Stellung, ohne je die Oberfläche einzufrieren: "
+"gammonNet 0-Ply erscheint sofort bei jeder Eingabe; dann, nach einer "
+"halben Sekunde Ruhe, ersetzt die Bewertung der **Anzeige-Engine** "
+"(standardmäßig gammonNet mit 2 Ply, einstellbar im Reiter *Engines* der "
+"Konfiguration) sie im Hintergrund — jede neue Eingabe bricht diese "
+"Hintergrundberechnung ab. Die im Badge-Band angezeigte Engine und Tiefe, "
+"oder bei einer Rennstellung innerhalb des Regime-Badges, sind stets "
+"diejenigen, die den gezeigten Wert tatsächlich erzeugt haben, nie die "
+"angeforderten; die Tiefe wird nur dann in jeder Zeile wiederholt, in "
+"einer Spalte **Tiefe**, wenn die Züge aus unterschiedlichen Tiefen "
+"stammen, und das Band gibt dann die Spanne an („2–4-Ply“)."
 
 #: ../../source/manuel_eval.rst:64
 msgid ""
@@ -157,9 +159,10 @@ msgid ""
 " *Scores*, *Jets*) ou un autre score — réaffiche aussitôt le résultat le "
 "plus profond déjà calculé, sans nouvelle recherche. Une position s'y "
 "reconnaît à tout ce qui change l'évaluation (plateau, score, videau, dés,"
-" règles de la séance, élagage, nombre de candidats, table d'équités de "
-"match), et pour chacune seule l'évaluation la plus profonde est gardée, "
-"coup par coup. Ce cache n'est jamais écrit sur le disque ni exporté."
+" règles de la séance, moteur, élagage, nombre de candidats, table "
+"d'équités de match), et pour chacune seule l'évaluation la plus profonde "
+"est gardée, coup par coup. Ce cache n'est jamais écrit sur le disque ni "
+"exporté."
 msgstr ""
 "Jede Bewertung bleibt für die Dauer der Sitzung im Speicher: Die Rückkehr"
 " zu einer bereits bewerteten Stellung — über ein anderes Brett, eine "
@@ -167,33 +170,72 @@ msgstr ""
 "Spielstand — zeigt sofort wieder das tiefste bereits berechnete Ergebnis,"
 " ohne neue Suche. Eine Stellung wird dort an allem erkannt, was die "
 "Bewertung ändert (Brett, Spielstand, Doppler, Würfel, Sitzungsregeln, "
-"Beschneidung, Anzahl der Kandidaten, Match-Equity-Tabelle), und für jede "
-"wird nur die tiefste Bewertung behalten, Zug für Zug. Dieser Cache wird "
-"nie auf die Festplatte geschrieben und nie exportiert."
+"Engine, Beschneidung, Anzahl der Kandidaten, Match-Equity-Tabelle), und "
+"für jede wird nur die tiefste Bewertung behalten, Zug für Zug. Dieser "
+"Cache wird nie auf die Festplatte geschrieben und nie exportiert."
 
 #: ../../source/manuel_eval.rst:73
 msgid ""
-"Le sélecteur de profondeur de la bande relance l'évaluation affichée à la"
-" profondeur choisie, pour ce panneau seulement : le réglage de la "
+"Le sélecteur de la bande relance l'évaluation affichée avec le moteur et "
+"au niveau choisis, pour ce panneau seulement : le réglage de la "
 "configuration ne change pas, et un changement de position y revient. Le "
-"bouton voisin relance à la profondeur affichée par le sélecteur. Avec des"
-" coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces "
-"coups sont réévalués, le bouton en portant le nombre ; les autres lignes "
-"gardent leur évaluation et leur profondeur, et le tableau se reclasse. "
-"Après une relance, la colonne **Δ** donne, pour chaque coup réévalué, "
-"l'écart de son équité avec celle qu'il affichait avant. Un coup réévalué "
-"seul reçoit exactement l'équité qu'une évaluation complète à la même "
-"profondeur lui donne. L'équité des coups candidats et de la décision de "
-"videau suit le score de la position : en money game elle est exprimée en "
-"points, à un score de match en **équité normalisée** — la même échelle "
-"que XG et GNU Backgammon, où gagner la valeur du videau courant vaut +1 "
-"et la perdre −1 — jamais mélangées dans un même tableau. L'en-tête de la "
-"colonne le dit explicitement plutôt que de laisser deviner l'échelle : « "
-"Équité (money) » en money game, « Équité (match) » à un score de match. "
-"Elle tient compte du **videau vivant** : la recherche valorise chaque "
-"position finale par le modèle de videau (Janowski, efficacité mesurée) "
-"dans l'état du videau de la position, comme le font XG et GNU Backgammon "
-"en évaluation *cubeful*. C'est ce qui rend visibles au score les effets "
+"bouton voisin relance au niveau affiché par le sélecteur ; pendant une "
+"relance, il l'arrête, comme *Esc*. Avec des coups sélectionnés "
+"(*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups sont réévalués, le"
+" bouton en portant le nombre ; les autres lignes gardent leur évaluation "
+"et leur profondeur, et le tableau se reclasse. Après une relance, la "
+"colonne **Δ** donne, pour chaque coup réévalué, l'écart de son équité "
+"avec celle qu'il affichait avant. Un coup réévalué seul reçoit exactement"
+" l'équité qu'une évaluation complète à la même profondeur lui donne. "
+"Changer de moteur relance toute la position : les équités de deux moteurs"
+" ne se mêlent pas dans un même classement."
+msgstr ""
+"Die Auswahl im Band startet die angezeigte Bewertung mit der gewählten "
+"Engine und Stufe neu, nur für dieses Panel: Die Einstellung der "
+"Konfiguration ändert sich nicht, und ein Stellungswechsel kehrt zu ihr "
+"zurück. Die benachbarte Schaltfläche startet auf der von der Auswahl "
+"angezeigten Stufe neu; während eines Neustarts hält sie ihn an, wie "
+"*Esc*. Sind Züge ausgewählt (*Strg+Klick*, *Umschalt+Klick* oder ein "
+"Klick), werden nur diese Züge neu bewertet, und die Schaltfläche zeigt "
+"ihre Anzahl; die übrigen Zeilen behalten ihre Bewertung und ihre Tiefe, "
+"und die Tabelle wird neu sortiert. Nach einem Neustart gibt die Spalte "
+"**Δ** für jeden neu bewerteten Zug die Differenz zwischen seiner Equity "
+"und der zuvor angezeigten an. Ein allein neu bewerteter Zug erhält genau "
+"die Equity, die ihm eine vollständige Bewertung in derselben Tiefe gibt. "
+"Ein Engine-Wechsel startet die ganze Stellung neu: Die Equities zweier "
+"Engines werden nie in derselben Rangfolge gemischt."
+
+#: ../../source/manuel_eval.rst:86
+msgid ""
+"**Ce que Grebe n'évalue pas** est dit à la place du verdict, jamais "
+"remplacé par une valeur approchée : en partie d'argent avec beaver, un "
+"double auquel l'adversaire répondrait par un beaver ; un score de match "
+"quand la base utilise une autre table d'équité que Kazaross-XG2 ; et la "
+"décision de videau d'un joueur qui ne peut pas doubler. Les vues *Scores*"
+" et *Jets*, les rollouts et le classement des coups en transcription "
+"restent calculés par gammonNet."
+msgstr ""
+"**Was Grebe nicht bewertet**, wird anstelle des Urteils gesagt, nie durch"
+" einen Näherungswert ersetzt: im Money Game mit Beaver ein Doppel, auf "
+"das der Gegner mit einem Beaver antworten würde; ein Matchstand, wenn die"
+" Datenbank eine andere Equity-Tabelle als Kazaross-XG2 verwendet; und die"
+" Doppelentscheidung eines Spielers, der nicht doppeln darf. Die Ansichten"
+" *Stände* und *Würfe*, die Rollouts und die Rangfolge der Züge bei der "
+"Transkription werden weiterhin von gammonNet berechnet."
+
+#: ../../source/manuel_eval.rst:93
+msgid ""
+"L'équité des coups candidats et de la décision de videau suit le score de"
+" la position : en money game elle est exprimée en points, à un score de "
+"match en **équité normalisée** — la même échelle que XG et GNU "
+"Backgammon, où gagner la valeur du videau courant vaut +1 et la perdre −1"
+" — jamais mélangées dans un même tableau. L'en-tête de la colonne le dit "
+"explicitement plutôt que de laisser deviner l'échelle : « Équité (money) "
+"» en money game, « Équité (match) » à un score de match. Elle tient "
+"compte du **videau vivant** : la recherche valorise chaque position "
+"finale par le modèle de videau (Janowski, efficacité mesurée) dans l'état"
+" du videau de la position, comme le font XG et GNU Backgammon en "
+"évaluation *cubeful*. C'est ce qui rend visibles au score les effets "
 "gammon-go et gammon-save — à 4-away/2-away, le joueur mené joue 8/2 6/2 "
 "sur un 6-4 d'ouverture parce que son double précoce donnera au gammon la "
 "valeur du match, ce qu'une évaluation sans videau ne peut pas voir. La "
@@ -202,46 +244,38 @@ msgid ""
 ": c'est un calcul, pas une analyse. Cliquer un coup candidat l'affiche "
 "sur le plateau sous forme de flèches, exactement comme dans le panneau "
 "Analyse. Le bouton **?** discret, dans la bande de badges, mène au dépôt "
-"du moteur `gammonNet <https://github.com/kevung/gammonNet>`_ ; "
-"l'attribution complète (réseau Strehl, configuration gammonNet) figure "
-"dans les Remerciements de l'aide."
+"du moteur dont viennent les chiffres, `gammonNet "
+"<https://github.com/kevung/gammonNet>`_ ou `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_ ; l'attribution complète de "
+"gammonNet (réseau Strehl, configuration gammonNet) figure dans les "
+"Remerciements de l'aide."
 msgstr ""
-"Der Tiefenwähler im Band startet die angezeigte Bewertung in der "
-"gewählten Tiefe neu, nur für dieses Panel: Die Einstellung in der "
-"Konfiguration ändert sich nicht, und bei einem Stellungswechsel kehrt sie"
-" dorthin zurück. Die Schaltfläche daneben startet in der vom Wähler "
-"angezeigten Tiefe neu. Sind Züge ausgewählt (*Strg+Klick*, "
-"*Umschalt+Klick* oder ein Klick), werden nur diese Züge neu bewertet, "
-"wobei die Schaltfläche ihre Anzahl trägt; die übrigen Zeilen behalten "
-"ihre Bewertung und ihre Tiefe, und die Tabelle wird neu sortiert. Nach "
-"einem Neustart gibt die Spalte **Δ** für jeden neu bewerteten Zug die "
-"Differenz zwischen seiner Equity und der zuvor angezeigten an. Ein allein"
-" neu bewerteter Zug erhält genau die Equity, die ihm eine vollständige "
-"Bewertung in derselben Tiefe gibt. Die Equity der Kandidatenzüge und der "
-"Doppler-Entscheidung folgt dem Spielstand der Stellung: Im Money-Game "
-"wird sie in Punkten ausgedrückt, bei einem Matchstand in **normalisierter"
-" Equity** — derselben Skala wie XG und GNU Backgammon, auf der der Gewinn"
-" des aktuellen Dopplerwerts +1 und sein Verlust −1 zählt — nie in "
-"derselben Tabelle gemischt. Die Spaltenüberschrift nennt es ausdrücklich,"
-" statt die Skala erraten zu lassen: „Equity (money)“ im Money Game, "
-"„Equity (match)“ bei einem Matchstand. Sie berücksichtigt den **lebenden "
-"Dopplerwürfel**: Die Suche bewertet jede Endstellung mit dem "
-"Dopplermodell (Janowski, gemessene Effizienz) im Dopplerzustand der "
-"Stellung, wie es XG und GNU Backgammon in der *cubeful*-Bewertung tun. "
-"Das macht beim Spielstand die Effekte Gammon-Go und Gammon-Save sichtbar "
-"— bei 4-away/2-away zieht der zurückliegende Spieler bei einer Eröffnung "
-"6-4 8/2 6/2, weil sein frühes Doppeln dem Gammon den Wert des Matches "
-"gibt, was eine Bewertung ohne Doppler nicht sehen kann. Die Zeile *vor "
-"dem Wurf* bleibt dagegen eine **Cubeless-Equity**: Das ist eine Tatsache "
-"der Stellung, keine Entscheidung. Die Bewertung wird nie gespeichert: Sie"
-" ist eine Berechnung, keine Analyse. Ein Klick auf einen Kandidatenzug "
-"zeigt ihn als Pfeile auf dem Brett, genau wie im Analyse-Panel. Die "
-"dezente Schaltfläche **?** im Badge-Band führt zum Repository der Engine "
-"`gammonNet <https://github.com/kevung/gammonNet>`_; die vollständige "
-"Nennung (Strehl-Netz, gammonNet-Konfiguration) steht in den Danksagungen "
-"der Hilfe."
+"Die Equity der Kandidatenzüge und der Doppler-Entscheidung folgt dem "
+"Spielstand der Stellung: Im Money-Game wird sie in Punkten ausgedrückt, "
+"bei einem Matchstand in **normalisierter Equity** — derselben Skala wie "
+"XG und GNU Backgammon, auf der der Gewinn des aktuellen Dopplerwerts +1 "
+"und sein Verlust −1 zählt — nie in derselben Tabelle gemischt. Die "
+"Spaltenüberschrift nennt es ausdrücklich, statt die Skala erraten zu "
+"lassen: „Equity (money)“ im Money Game, „Equity (match)“ bei einem "
+"Matchstand. Sie berücksichtigt den **lebenden Dopplerwürfel**: Die Suche "
+"bewertet jede Endstellung mit dem Dopplermodell (Janowski, gemessene "
+"Effizienz) im Dopplerzustand der Stellung, wie es XG und GNU Backgammon "
+"in der *cubeful*-Bewertung tun. Das macht beim Spielstand die Effekte "
+"Gammon-Go und Gammon-Save sichtbar — bei 4-away/2-away zieht der "
+"zurückliegende Spieler bei einer Eröffnung 6-4 8/2 6/2, weil sein frühes "
+"Doppeln dem Gammon den Wert des Matches gibt, was eine Bewertung ohne "
+"Doppler nicht sehen kann. Die Zeile *vor dem Wurf* bleibt dagegen eine "
+"**Cubeless-Equity**: Das ist eine Tatsache der Stellung, keine "
+"Entscheidung. Die Bewertung wird nie gespeichert: Sie ist eine "
+"Berechnung, keine Analyse. Ein Klick auf einen Kandidatenzug zeigt ihn "
+"als Pfeile auf dem Brett, genau wie im Analyse-Panel. Die dezente "
+"Schaltfläche **?** im Badge-Band führt zum Repository der Engine, von der"
+" die Zahlen stammen, `gammonNet <https://github.com/kevung/gammonNet>`_ "
+"oder `Grebe <https://github.com/chalkstreamdev/grebe>`_; die vollständige"
+" Nennung von gammonNet (Strehl-Netz, gammonNet-Konfiguration) steht in "
+"den Danksagungen der Hilfe."
 
-#: ../../source/manuel_eval.rst:108
+#: ../../source/manuel_eval.rst:119
 msgid ""
 "Dans le panneau Analyse, un clic sur l'en-tête d'une colonne trie les "
 "coups sur elle ; **Maj+clic** l'ajoute comme critère suivant (ou inverse "
@@ -254,7 +288,7 @@ msgstr ""
 "Kriteriums steht in der Überschrift, und die Sortierung bleibt von einer "
 "Sitzung zur nächsten erhalten."
 
-#: ../../source/manuel_eval.rst:112
+#: ../../source/manuel_eval.rst:123
 msgid ""
 "Le panneau **roule** la position comme le panneau Analyse (voir "
 ":ref:`rollouts`) : *Ctrl+clic* et *Maj+clic* sélectionnent des coups, le "
@@ -281,7 +315,7 @@ msgstr ""
 "solange das Brett unverändert bleibt. Ein vor einer Änderung des Bretts "
 "gestartetes Rollout wird auf der neuen Stellung nicht angezeigt."
 
-#: ../../source/manuel_eval.rst:124
+#: ../../source/manuel_eval.rst:135
 msgid ""
 "Les deux icônes à gauche du bouton *Ajouter à la base* remettent le "
 "plateau à la position de départ du backgammon, ou le vident ; elles font "
@@ -298,62 +332,67 @@ msgstr ""
 "wieder am Zug; die angezeigte Bewertung wird für die neue Stellung neu "
 "berechnet."
 
-#: ../../source/manuel_eval.rst:131
+#: ../../source/manuel_eval.rst:142
 msgid ""
 "Le bouton **Ajouter à la base**, en fin de bande de badges, après la case"
 " *Défi*, enregistre dans la base la position posée sur le plateau ; "
 "*CTRL-S*, la commande ``w`` et le bouton *Enregistrer la position* de la "
-"barre d'outils font de même. L'évaluation gammonNet affichée pour ce "
-"plateau (les coups quand les dés sont posés, le videau sinon, avec sa "
+"barre d'outils font de même. L'évaluation affichée pour ce plateau (les "
+"coups quand les dés sont posés, le videau sinon, avec son moteur et sa "
 "profondeur) est enregistrée avec la position, telle que l'analyse par lot"
-" l'aurait écrite : la recherche ``s i ad:gammonnet`` retrouve ces "
-"positions (en ligne de commande, ``--individual`` avec ``--analysis "
-"gammonnet``). Si la position figurait déjà dans la base avec une analyse "
-"(importée, gammonNet à une autre profondeur, rollout), cette analyse est "
-"conservée telle quelle et la barre d'état dit que l'évaluation affichée "
-"n'a pas été enregistrée ; sans évaluation affichée (moteur en cours ou "
-"position refusée), seule la position est écrite, de même si la table "
-"d'équité de match a changé depuis le calcul, ce que la barre d'état "
-"signale. Si l'analyse automatique gammonNet est activée, son lot démarre "
-"ensuite, comme après un import. La barre d'état annonce le numéro de la "
-"position, y compris quand elle figurait déjà dans la base : elle y est "
-"alors marquée comme importée seule, et le filtre *Importée seule* (``s "
-"i``) la retrouve. Le panneau reste ouvert sur le même plateau, qui reste "
-"un plateau brouillon : on peut déplacer un pion et ajouter la variante, "
-"et quitter le panneau ramène à ce qu'on étudiait. Le bouton est désactivé"
-" tant qu'aucune base n'est ouverte, ou tant que la position ne peut pas "
-"être enregistrée (par exemple la position de départ du panneau, dont le "
-"joueur du haut a sorti tous ses pions) ; son infobulle en donne la "
-"raison."
+" l'aurait écrite : la recherche ``s i ad:gammonnet``, ou ``s i "
+"ad:grebe``, retrouve ces positions (en ligne de commande, "
+"``--individual`` avec ``--analysis gammonnet`` ou ``grebe``). Si la "
+"position figurait déjà dans la base avec une analyse (importée, du même "
+"moteur à une autre profondeur, rollout), cette analyse est conservée "
+"telle quelle et la barre d'état dit que l'évaluation affichée n'a pas été"
+" enregistrée ; si seul l'autre moteur embarqué l'avait analysée, avec la "
+"même table d'équité, l'évaluation s'ajoute à la sienne comme une seconde "
+"source ; sans évaluation affichée (moteur en cours ou position refusée), "
+"seule la position est écrite, de même si la table d'équité de match a "
+"changé depuis le calcul, ce que la barre d'état signale. Si l'analyse "
+"automatique est activée, son lot démarre ensuite, comme après un import. "
+"La barre d'état annonce le numéro de la position, y compris quand elle "
+"figurait déjà dans la base : elle y est alors marquée comme importée "
+"seule, et le filtre *Importée seule* (``s i``) la retrouve. Le panneau "
+"reste ouvert sur le même plateau, qui reste un plateau brouillon : on "
+"peut déplacer un pion et ajouter la variante, et quitter le panneau "
+"ramène à ce qu'on étudiait. Le bouton est désactivé tant qu'aucune base "
+"n'est ouverte, ou tant que la position ne peut pas être enregistrée (par "
+"exemple la position de départ du panneau, dont le joueur du haut a sorti "
+"tous ses pions) ; son infobulle en donne la raison."
 msgstr ""
 "Die Schaltfläche **Zur Datenbank hinzufügen** am Ende der Badge-Leiste, "
 "nach dem Kontrollkästchen *Challenge*, speichert die auf dem Brett "
 "liegende Stellung in der Datenbank; *STRG-S*, der Befehl ``w`` und die "
 "Schaltfläche *Position speichern* der Werkzeugleiste tun dasselbe. Die "
-"für dieses Brett angezeigte gammonNet-Bewertung (die Züge, wenn die "
-"Würfel gesetzt sind, sonst der Doppler, mit ihrer Tiefe) wird mit der "
+"für dieses Brett angezeigte Bewertung (die Züge, wenn die Würfel gesetzt "
+"sind, sonst der Doppler, mit ihrer Engine und Tiefe) wird mit der "
 "Stellung gespeichert, so wie die Stapelanalyse sie geschrieben hätte: Die"
-" Suche ``s i ad:gammonnet`` findet diese Stellungen (auf der "
-"Kommandozeile ``--individual`` mit ``--analysis gammonnet``). War die "
-"Stellung bereits mit einer Analyse in der Datenbank (importiert, "
-"gammonNet mit anderer Tiefe, Rollout), bleibt diese Analyse unverändert, "
-"und die Statusleiste meldet, dass die angezeigte Bewertung nicht "
-"gespeichert wurde; ohne angezeigte Bewertung (Engine läuft noch oder "
-"Stellung abgelehnt) wird nur die Stellung geschrieben, ebenso wenn sich "
-"die Match-Equity-Tabelle seit der Berechnung geändert hat, was die "
-"Statusleiste meldet. Ist die automatische gammonNet-Analyse aktiviert, "
-"startet danach ihr Stapel, wie nach einem Import. Die Statusleiste nennt "
-"die Nummer der Stellung, auch wenn sie schon in der Datenbank war: Sie "
-"ist dann als einzeln importiert markiert, und der Filter *Einzeln "
-"importiert* (``s i``) findet sie. Das Panel bleibt auf demselben Brett "
-"geöffnet, das ein Entwurfsbrett bleibt: Man kann einen Stein verschieben "
-"und die Variante hinzufügen, und das Verlassen des Panels führt zu dem "
-"zurück, was man untersuchte. Die Schaltfläche ist deaktiviert, solange "
-"keine Datenbank geöffnet ist oder die Stellung nicht gespeichert werden "
-"kann (zum Beispiel die Startstellung des Panels, in der der obere Spieler"
-" alle Steine abgetragen hat); ihr Tooltip nennt den Grund."
+" Suche ``s i ad:gammonnet`` oder ``s i ad:grebe`` findet diese Stellungen"
+" (auf der Kommandozeile ``--individual`` mit ``--analysis gammonnet`` "
+"oder ``grebe``). War die Stellung bereits mit einer Analyse in der "
+"Datenbank (importiert, von derselben Engine mit anderer Tiefe, Rollout), "
+"bleibt diese Analyse unverändert, und die Statusleiste meldet, dass die "
+"angezeigte Bewertung nicht gespeichert wurde; hatte sie nur die andere "
+"eingebettete Engine analysiert, mit derselben Match-Equity-Tabelle, wird "
+"die Bewertung der ihren als zweite Quelle hinzugefügt; ohne angezeigte "
+"Bewertung (Engine läuft noch oder Stellung abgelehnt) wird nur die "
+"Stellung geschrieben, ebenso wenn sich die Match-Equity-Tabelle seit der "
+"Berechnung geändert hat, was die Statusleiste meldet. Ist die "
+"automatische Analyse aktiviert, startet danach ihr Stapel, wie nach einem"
+" Import. Die Statusleiste nennt die Nummer der Stellung, auch wenn sie "
+"schon in der Datenbank war: Sie ist dann als einzeln importiert markiert,"
+" und der Filter *Einzeln importiert* (``s i``) findet sie. Das Panel "
+"bleibt auf demselben Brett geöffnet, das ein Entwurfsbrett bleibt: Man "
+"kann einen Stein verschieben und die Variante hinzufügen, und das "
+"Verlassen des Panels führt zu dem zurück, was man untersuchte. Die "
+"Schaltfläche ist deaktiviert, solange keine Datenbank geöffnet ist oder "
+"die Stellung nicht gespeichert werden kann (zum Beispiel die "
+"Startstellung des Panels, in der der obere Spieler alle Steine abgetragen"
+" hat); ihr Tooltip nennt den Grund."
 
-#: ../../source/manuel_eval.rst:154
+#: ../../source/manuel_eval.rst:167
 msgid ""
 "L'utilisateur édite la position des pions sur l'ensemble du plateau, "
 "exactement comme en mode édition : clic gauche place un pion du joueur du"
@@ -374,7 +413,7 @@ msgstr ""
 "betrifft die Steine oder einen generischen Doppler, je nachdem, ob Würfel"
 " gelegt sind."
 
-#: ../../source/manuel_eval.rst:163
+#: ../../source/manuel_eval.rst:176
 msgid ""
 "Dans chaque tableau de faits, une ligne par joueur — repérée par sa "
 "pastille de couleur, le joueur noir étant toujours en bas. Le premier "
@@ -403,7 +442,7 @@ msgstr ""
 "verschwinden: Die vier Spalten, die sie trugen, haben soeben die Achse "
 "gewechselt, zur Seite am Zug, an den Kopf der Zugliste."
 
-#: ../../source/manuel_eval.rst:176
+#: ../../source/manuel_eval.rst:189
 msgid ""
 "La décision de videau a toujours la même forme, quelle que soit l'origine"
 " des chiffres — table exacte, régime évalué ou évaluation gammonNet "
@@ -427,7 +466,7 @@ msgstr ""
 "Doppler bereits gedreht, lauten die Optionen *kein Redoppeln*, "
 "*Redoppeln/Take*, *Redoppeln/Pass*."
 
-#: ../../source/manuel_eval.rst:186
+#: ../../source/manuel_eval.rst:199
 msgid ""
 "Une dernière ligne donne le **verdict**. Il prend quatre valeurs : *pas "
 "de double*, *double, prend*, *double, passe* et *trop bon pour doubler*, "
@@ -445,7 +484,7 @@ msgstr ""
 "an der das Panel sagt, dass es **kein** Urteil gibt, statt eine laufende "
 "Berechnung vorzutäuschen:"
 
-#: ../../source/manuel_eval.rst:193
+#: ../../source/manuel_eval.rst:206
 msgid ""
 "*pas de décision* — le régime n'y a pas droit ; le verdict de videau "
 "n'est jamais estimé (voir le badge *estimé*) ;"
@@ -453,7 +492,7 @@ msgstr ""
 "*keine Entscheidung* — das Regime hat keinen Anspruch darauf; das Würfel-"
 "Urteil wird nie geschätzt (siehe das Badge *geschätzt*);"
 
-#: ../../source/manuel_eval.rst:195
+#: ../../source/manuel_eval.rst:208
 msgid ""
 "*non évaluable à ce score* — le moteur refuse la position, typiquement un"
 " score hors de l'horizon de la table d'équité de match, c'est-à-dire un "
@@ -463,7 +502,7 @@ msgstr ""
 "typischerweise ein Spielstand außerhalb des Horizonts der Match-Equity-"
 "Tabelle, also eine Seite mit mehr als 64 zu spielenden Punkten;"
 
-#: ../../source/manuel_eval.rst:198
+#: ../../source/manuel_eval.rst:211
 msgid ""
 "*videau adverse* et *videau mort (Crawford)* — le videau ne peut pas être"
 " retourné. Les équités restent affichées, à titre indicatif, mais aucune "
@@ -475,7 +514,7 @@ msgstr ""
 "aber keine Option trägt einen Abstand: Ein Fehler ist das, was eine Wahl "
 "kostet, und es gibt keine Wahl."
 
-#: ../../source/manuel_eval.rst:203
+#: ../../source/manuel_eval.rst:216
 msgid ""
 "En money game, les règles **Jacoby** et **Beaver** actives sur la "
 "position apparaissent sous le tableau de videau, en petits badges à côté "
@@ -489,7 +528,7 @@ msgstr ""
 "unter der Jacoby-Regel ist nicht dieselbe Berechnung wie ohne sie, und "
 "nichts anderes auf dem Bildschirm sagte das aus."
 
-#: ../../source/manuel_eval.rst:209
+#: ../../source/manuel_eval.rst:222
 msgid ""
 "Sous la règle **Beaver**, la ligne *double, prend* vaut la meilleure "
 "réponse de l'adversaire autre que passer : prendre, ou *beaver* — "
@@ -507,7 +546,7 @@ msgstr ""
 " ihn lohnt. Urteil und Fehler werden in dieser Zeile abgelesen, wie ohne "
 "die Regel; im Match gilt die Regel nicht."
 
-#: ../../source/manuel_eval.rst:216
+#: ../../source/manuel_eval.rst:229
 msgid ""
 "Un troisième badge, **Videau max**, apparaît lorsque l'identifiant "
 "d'origine plafonne le videau — au score comme en money game. Celui-là ne "
@@ -526,7 +565,7 @@ msgstr ""
 " Grund, aus dem blunderDB und eXtreme Gammon zur selben Stellung zwei "
 "verschiedene Urteile verkünden können."
 
-#: ../../source/manuel_eval.rst:224
+#: ../../source/manuel_eval.rst:237
 msgid ""
 "Le **joueur au trait** et la **position du videau** s'éditent directement"
 " sur le plateau, comme en mode édition : cliquer le rectangle "
@@ -555,7 +594,7 @@ msgstr ""
 "chances-are-read-or-convolved-cube-verdicts-are-never-estimated.md>`__) "
 "und wie sich der exakte Bereich erweitern lässt."
 
-#: ../../source/manuel_eval.rst:236
+#: ../../source/manuel_eval.rst:249
 msgid ""
 "Le **score** s'édite lui aussi directement sur le plateau, comme en mode "
 "édition : clic gauche sur le rectangle score d'un joueur décrémente son "
@@ -585,7 +624,7 @@ msgstr ""
 "Badge wird dann zusammengesetzt („exakt (Gewinn) · bewertet (Würfel)“), "
 "um dies ausdrücklich zu sagen."
 
-#: ../../source/manuel_eval.rst:249
+#: ../../source/manuel_eval.rst:262
 msgid ""
 "Les **dés** s'éditent enfin de la même façon, et ce sont eux qui décident"
 " de la question posée : des dés posés font une décision de pions (la "
@@ -608,7 +647,7 @@ msgstr ""
 "die Würfel, um eine Doppler-Frage zu stellen, und der nächste Klick auf "
 "einen Würfel legt sie wieder so hin, wie sie waren."
 
-#: ../../source/manuel_eval.rst:258
+#: ../../source/manuel_eval.rst:271
 msgid ""
 "*RETOUR ARRIERE*, ou *Effacer la position* dans le menu d'un clic droit "
 "en dehors du plateau, efface la position : plateau vide, score money (-1,"
@@ -626,11 +665,11 @@ msgstr ""
 "*Startposition* setzt im selben Menü die Steine eines neuen Spiels auf "
 "dieselben Werte."
 
-#: ../../source/manuel_eval.rst:268
+#: ../../source/manuel_eval.rst:281
 msgid "Cartes des scores et des jets"
 msgstr "Stände- und Wurfkarten"
 
-#: ../../source/manuel_eval.rst:270
+#: ../../source/manuel_eval.rst:283
 msgid ""
 "Un sélecteur à trois segments en tête du panneau choisit sa vue : "
 "**Décision** (le panneau décrit plus haut), **Scores** et **Jets**. Seule"
@@ -660,7 +699,7 @@ msgstr ""
 " läuft danach weiter (siehe :ref:`das Panel Berechnungen "
 "<manuel_calculs>`)."
 
-#: ../../source/manuel_eval.rst:282
+#: ../../source/manuel_eval.rst:295
 msgid ""
 "**Carte des scores.** Une décision de videau n'est pas une propriété du "
 "damier : les mêmes pions, le même compte de pips, se doublent à "
@@ -686,7 +725,7 @@ msgstr ""
 "„PC“ gekennzeichnet, da der Doppler im Crawford-Spiel tot ist. Eine Post-"
 "Crawford-Stellung wird daher nie auf einem Crawford-Feld umrahmt."
 
-#: ../../source/manuel_eval.rst:294
+#: ../../source/manuel_eval.rst:307
 msgid ""
 "Avec des dés, chaque case porte la lettre du meilleur coup à ce score (A "
 "le plus fréquent de la grille, puis B, C…) et son équité en dessous. Les "
@@ -717,7 +756,7 @@ msgid ""
 "qui bascule la vue Décision à ce score ; il passe sous la grille quand le"
 " panneau est étroit ; le volet d'une case au tiret dit *Refusé* et n'a "
 "pas **Évaluer**. Le sélecteur *Match en N* choisit la longueur ; sa "
-"valeur par défaut (9) se règle dans la configuration, onglet gammonNet, "
+"valeur par défaut (9) se règle dans la configuration, onglet *Moteurs*, "
 "ligne *Match par défaut*."
 msgstr ""
 "Mit Würfeln trägt jedes Feld den Buchstaben des besten Zuges bei diesem "
@@ -753,10 +792,10 @@ msgstr ""
 "es rutscht unter das Raster, wenn das Panel schmal ist; das Fenster eines"
 " Feldes mit Strich nennt *Abgelehnt* und hat kein **Bewerten**. Die "
 "Auswahl *Match auf N* wählt die Länge; ihr Standardwert (9) wird in der "
-"Konfiguration im Reiter gammonNet in der Zeile *Standard-Match* "
+"Konfiguration im Reiter *Engines* in der Zeile *Standard-Match* "
 "eingestellt."
 
-#: ../../source/manuel_eval.rst:325
+#: ../../source/manuel_eval.rst:338
 msgid ""
 "Les commandes ``sm`` et ``cm`` ouvrent cette vue. Elle remplace "
 "l'ancienne matrice du videau, dont la grille se calcule toujours hors de "
@@ -768,7 +807,7 @@ msgstr ""
 "Oberfläche mit dem Kommandozeilenbefehl :ref:`cubematrix "
 "<cli_cubematrix>` berechnet wird."
 
-#: ../../source/manuel_eval.rst:329
+#: ../../source/manuel_eval.rst:342
 msgid ""
 "**Carte des jets.** La vue Jets évalue les 21 jets de la position, dés "
 "ignorés : pour chacun, le meilleur coup, l'équité du joueur au trait "
@@ -803,7 +842,7 @@ msgstr ""
 "sie anschließend einzeln verfeinert. Eine Zeile, die die eingestellte "
 "Tiefe noch nicht erreicht hat, ist ausgegraut, ihr Feld gepunktet."
 
-#: ../../source/manuel_eval.rst:344
+#: ../../source/manuel_eval.rst:357
 msgid ""
 "Sélectionner un jet laisse le plateau sur la position *avant* le jet : "
 "les dés du jet y sont posés et son meilleur coup y est dessiné en "
@@ -845,7 +884,7 @@ msgstr ""
 "(ausgegraut, wenn die Notation des Zugs zu mehreren Brettern führen "
 "kann), und *Stände-Karte*. Der Befehl ``jets`` öffnet die Ansicht."
 
-#: ../../source/manuel_eval.rst:362
+#: ../../source/manuel_eval.rst:375
 msgid ""
 "Une carte déjà calculée tant que blunderDB reste ouvert — des jets ou des"
 " scores, à la profondeur demandée ou à une profondeur qu'un calcul plus "
@@ -861,7 +900,7 @@ msgstr ""
 "fort. Eine Änderung der Position, der Tiefe, der Beschneidung oder der "
 "Match-Equity-Tabelle startet die Suche neu."
 
-#: ../../source/manuel_eval.rst:368
+#: ../../source/manuel_eval.rst:381
 msgid ""
 "Une fois la carte des jets achevée, blunderDB calcule en fond les cartes "
 "un jet plus bas, pour que **Réponses** s'affiche aussitôt : les réponses "
@@ -892,11 +931,11 @@ msgstr ""
 "1-ply an und verfeinert anschließend. Eine so vorbereitete Karte ist "
 "bitgenau die, die eine direkte Berechnung liefern würde."
 
-#: ../../source/manuel_eval.rst:384
+#: ../../source/manuel_eval.rst:397
 msgid "Panneau Données de référence"
 msgstr "Panel Referenzdaten"
 
-#: ../../source/manuel_eval.rst:386
+#: ../../source/manuel_eval.rst:399
 msgid ""
 "Le panneau **Données de référence** réunit les tables du score. Il "
 "s'ouvre par *CTRL-MAJ-R* ou la commande ``ref``, sans base ouverte. Les "
@@ -918,7 +957,7 @@ msgstr ""
 "Zeile ist der Spieler, von dem die Rede ist, die Spalte sein Gegner. Fünf"
 " Reiter:"
 
-#: ../../source/manuel_eval.rst:393
+#: ../../source/manuel_eval.rst:406
 msgid ""
 "**MET** — la table d'équité de match Kazaross-XG2, de 1-away à 15-away, "
 "en pour cent de chances de gagner le match ;"
@@ -926,7 +965,7 @@ msgstr ""
 "**MET** — die Match-Equity-Tabelle Kazaross-XG2, von 1-away bis 15-away, "
 "als Prozent der Chancen, das Match zu gewinnen;"
 
-#: ../../source/manuel_eval.rst:395
+#: ../../source/manuel_eval.rst:408
 msgid ""
 "**Points de prise** — au videau 2 (de 2-away à 9-away) et au videau 4 (de"
 " 3-away à 9-away), chacun en deux grilles côte à côte : course longue "
@@ -936,11 +975,11 @@ msgstr ""
 " (von 3-away bis 9-away), jeweils in zwei nebeneinanderliegenden Raster: "
 "langes Rennen (lebendiger Würfel) und letzter Wurf (toter Würfel);"
 
-#: ../../source/manuel_eval.rst:398
+#: ../../source/manuel_eval.rst:411
 msgid "**Valeurs du gammon** — aux videaux 1, 2 et 4 ;"
 msgstr "**Gammon-Werte** — bei den Würfeln 1, 2 und 4;"
 
-#: ../../source/manuel_eval.rst:399
+#: ../../source/manuel_eval.rst:412
 msgid ""
 "**Agrégé** — une grille de 2-away à 9-away, dont une légende en tête "
 "rappelle l'organisation de chaque case. Elle porte trois lignes : le "
@@ -955,11 +994,11 @@ msgstr ""
 "abgeschwächter Farbe. Ein Strich kennzeichnet einen Wert, den die Tabelle"
 " bei diesem Spielstand nicht definiert;"
 
-#: ../../source/manuel_eval.rst:404
+#: ../../source/manuel_eval.rst:417
 msgid "**Nombres de Neil** — un raccourci de tête de la MET, dû à Neil Kazaross."
 msgstr "**Neils Zahlen** — eine Kopfrechen-Abkürzung der MET, von Neil Kazaross."
 
-#: ../../source/manuel_eval.rst:406
+#: ../../source/manuel_eval.rst:419
 msgid ""
 "**Les nombres de Neil.** L'équité du meneur s'estime par E ≃ 50 % + "
 "(écart de score) × Neil(*n*), où *n* est l'away du **suiveur**. L'onglet "
@@ -993,11 +1032,11 @@ msgstr ""
 " Zeile des Führenden bei 2-away zeigt den MET-Wert, in abgeschwächter "
 "Farbe und ohne Abweichung."
 
-#: ../../source/manuel_eval.rst:423
+#: ../../source/manuel_eval.rst:436
 msgid "Amener une position dans le panneau Eval"
 msgstr "Eine Stellung in das Eval-Panel bringen"
 
-#: ../../source/manuel_eval.rst:425
+#: ../../source/manuel_eval.rst:438
 msgid ""
 "Le panneau s'ouvre par défaut sur une position de bearoff, mais l'étude "
 "part le plus souvent d'une position déjà en main. Quatre gestes l'y "
@@ -1007,7 +1046,7 @@ msgstr ""
 "Untersuchung geht meist von einer bereits vorliegenden Stellung aus. Vier"
 " Gesten bringen sie dorthin:"
 
-#: ../../source/manuel_eval.rst:428
+#: ../../source/manuel_eval.rst:441
 msgid ""
 "**Clic droit sur le plateau**, dans un panneau d'analyse ou pendant la "
 "navigation d'un match, puis *Évaluer cette position* : le panneau Eval "
@@ -1025,7 +1064,7 @@ msgstr ""
 " Suchpanel, wo die rechte Maustaste bereits zum Setzen der Steine der "
 "anderen Farbe dient."
 
-#: ../../source/manuel_eval.rst:436
+#: ../../source/manuel_eval.rst:449
 msgid ""
 "**Clic droit sur le plateau, puis** *Évaluer dans un nouvel onglet* : une"
 " nouvelle vue, nommée *Variante de #n* (n étant le numéro de la vue "
@@ -1041,7 +1080,7 @@ msgstr ""
 "Ansicht behält ihre Stellung, ihre Liste und ihre Analyse. Diese Wahl "
 "wird im Transkriptions-Panel nicht angeboten."
 
-#: ../../source/manuel_eval.rst:442
+#: ../../source/manuel_eval.rst:455
 msgid ""
 "**CTRL-C puis CTRL-V** : copier la position depuis le panneau d'analyse, "
 "puis la coller une fois dans le panneau Eval. Le collage accepte aussi un"
@@ -1057,7 +1096,7 @@ msgstr ""
 "Notation von blunderDB, siehe das :ref:`Glossar <glossaire>`) oder eine "
 "GNUbg-ID (GNU Backgammon): Sie muss nur in der Zwischenablage liegen."
 
-#: ../../source/manuel_eval.rst:449
+#: ../../source/manuel_eval.rst:462
 msgid ""
 "**La commande** ``import XGID=…`` (ou ``import OGID=…``, ``import "
 "ArkID=…``) pour le cas où l'identifiant n'est pas dans le presse-papier "
@@ -1076,7 +1115,7 @@ msgstr ""
 "Einfügens — gleiches Lesen, gleiche Deduplizierung, gleiches Öffnen der "
 "importierten Position."
 
-#: ../../source/manuel_eval.rst:457
+#: ../../source/manuel_eval.rst:470
 msgid ""
 "Un OGID ou un ArkID ne porte qu'une position : ni évaluation, ni "
 "commentaire. La position arrive donc sans analyse, exactement comme un "
@@ -1087,7 +1126,7 @@ msgstr ""
 "nackte XGID, und der integrierte Evaluator kann sie anschließend "
 "ergänzen."
 
-#: ../../source/manuel_eval.rst:461
+#: ../../source/manuel_eval.rst:474
 msgid ""
 "Un ID GNUbg se colle sous la forme que GNU Backgammon copie : l'ID de "
 "position et l'ID de match joints par deux-points "
@@ -1104,7 +1143,7 @@ msgstr ""
 "unteren Spieler am Zug an, ohne Würfel, im Geldspiel, Dopplerwürfel in "
 "der Mitte."
 
-#: ../../source/manuel_eval.rst:467
+#: ../../source/manuel_eval.rst:480
 msgid ""
 "Dans un OGID, la partie Crawford se lit au ``C`` qui suit la longueur du "
 "match (``7C``) : sans lui, un joueur à un point du but est après la "
@@ -1116,7 +1155,7 @@ msgstr ""
 "Ziel entfernt ist, nach dem Crawford-Spiel. In einer ArkID ist es das "
 "``c``, das auf die Scores folgt (``[14c]``), mit derselben Wirkung."
 
-#: ../../source/manuel_eval.rst:471
+#: ../../source/manuel_eval.rst:484
 msgid ""
 "Un ArkID s'obtient par *Copier l'ArkID* dans le menu d'une position (voir"
 " :ref:`menu_contextuel_actions`), par la commande ``arkid`` (voir "
@@ -1129,7 +1168,7 @@ msgstr ""
 "``positions.arkId``. Die eingefügte Position landet in derselben Zeile "
 "der Datenbank wie das Original."
 
-#: ../../source/manuel_eval.rst:476
+#: ../../source/manuel_eval.rst:489
 msgid ""
 "**Une capture d'écran du plateau** (eXtreme Gammon, thème par défaut) se "
 "lit de trois façons : coller l'image (*CTRL-V*), la glisser sur la "
@@ -1160,7 +1199,7 @@ msgstr ""
 "erkannt wird, wird abgelehnt, der Grund steht in der Statusleiste. "
 "Dieselbe Lesung gibt es auf der Kommandozeile (``capture``)."
 
-#: ../../source/manuel_eval.rst:488
+#: ../../source/manuel_eval.rst:501
 msgid ""
 "Le plateau du panneau Eval est un brouillon : la position y arrive sans "
 "son identifiant de base, de sorte qu'aucune modification faite ici ne "
@@ -1174,7 +1213,7 @@ msgstr ""
 "Bearbeitungen des Bretts bleiben dort verfügbar (Steine, Doppler, Würfel,"
 " Spielstand), und die Bewertung folgt jeder Änderung."
 
-#: ../../source/manuel_eval.rst:494
+#: ../../source/manuel_eval.rst:507
 msgid ""
 "Dans l'autre sens, *CTRL-C* copie le plateau du panneau Eval dans le "
 "presse-papier, avec un XGID recalculé à partir des pions posés — donc "
@@ -1189,7 +1228,7 @@ msgstr ""
 "einfügbar. Nur die Stellung reist mit: Die vom Panel angezeigte Bewertung"
 " ist kein Datensatz der Datenbank und begleitet die Kopie nicht."
 
-#: ../../source/manuel_eval.rst:500
+#: ../../source/manuel_eval.rst:513
 msgid ""
 "En quittant le panneau Eval, la position consultée auparavant est "
 "restaurée : le brouillon n'est jamais enregistré tout seul."
@@ -1197,7 +1236,7 @@ msgstr ""
 "Beim Verlassen des Eval-Panels wird die zuvor betrachtete Stellung "
 "wiederhergestellt: Der Entwurf wird nie von selbst gespeichert."
 
-#: ../../source/manuel_eval.rst:503
+#: ../../source/manuel_eval.rst:516
 msgid ""
 "Lorsque la position est un bearoff pur (tous les pions des deux joueurs "
 "dans leur jan) et qu'aucun dé n'est posé, la décision de videau affiche, "
@@ -1207,7 +1246,7 @@ msgstr ""
 "ihrem Heimfeld) und keine Würfel gelegt sind, zeigt die Doppler-"
 "Entscheidung für den Spieler am Zug:"
 
-#: ../../source/manuel_eval.rst:507
+#: ../../source/manuel_eval.rst:520
 msgid ""
 "en régime *exact* : les équités money (cubeless, sans double, "
 "double/prend, double/passe) et le **verdict de videau money** (pas de "
@@ -1219,7 +1258,7 @@ msgstr ""
 "Doppeln, Doppeln/Take, Doppeln/Pass oder zu gut zum Doppeln) — außerhalb "
 "eines Matchstands, siehe oben für den Fall des Matchstands,"
 
-#: ../../source/manuel_eval.rst:512
+#: ../../source/manuel_eval.rst:525
 msgid ""
 "en régime *évalué* : les mêmes équités et le même verdict à quatre "
 "valeurs, mais **joués par gammonNet** (recherche + modèle de videau "
@@ -1231,7 +1270,7 @@ msgstr ""
 "statt aus einer Tabelle gelesen — verfügbar **auch beim Matchstand**, was"
 " das geschätzte Regime nie bieten konnte;"
 
-#: ../../source/manuel_eval.rst:517
+#: ../../source/manuel_eval.rst:530
 msgid ""
 "en régime *estimé* : le verdict de videau n'est alors volontairement pas "
 "affiché — seule la probabilité de gain, dans le tableau de faits, "
@@ -1241,7 +1280,7 @@ msgstr ""
 "angezeigt — nur die Gewinnwahrscheinlichkeit in der Faktentabelle, "
 "begleitet von ihrer Fehlermarge, bleibt verfügbar."
 
-#: ../../source/manuel_eval.rst:521
+#: ../../source/manuel_eval.rst:534
 msgid ""
 "Dès que des dés sont posés sur une position de course, cette décision de "
 "videau *avant le jet* disparaît — le plateau demande alors une décision "
@@ -1258,7 +1297,7 @@ msgstr ""
 "Zugliste, neben den EPC, der seinerseits direkt links davon angezeigt "
 "bleibt."
 
-#: ../../source/manuel_eval.rst:528
+#: ../../source/manuel_eval.rst:541
 msgid ""
 "Un badge indique le régime : **exact** (valeur lue dans une base de "
 "données two-sided), **évalué · <profondeur>** (joué par gammonNet — la "
@@ -1281,7 +1320,7 @@ msgstr ""
 ":ref:`epc_methodologie` für die genaue Definition der drei Regime und "
 "ihrer Annahmen."
 
-#: ../../source/manuel_eval.rst:538
+#: ../../source/manuel_eval.rst:551
 msgid ""
 "**Élargir le domaine exact.** La table calculée au premier lancement "
 "couvre 6 pions par joueur. Deux moyens d'aller au-delà, dans l'onglet "
@@ -1291,7 +1330,7 @@ msgstr ""
 " deckt 6 Steine je Seite ab. Zwei Wege darüber hinaus, im Reiter "
 "*Bearoff* der Konfiguration:"
 
-#: ../../source/manuel_eval.rst:542
+#: ../../source/manuel_eval.rst:555
 msgid ""
 "calculer une table deux faces plus large — jusqu'à TS-06-15 si la machine"
 " a la mémoire pour. L'onglet annonce la taille, la mémoire et le temps "
@@ -1305,7 +1344,7 @@ msgstr ""
 "pausieren und fortsetzen. Eine abgebrochene Berechnung hinterlässt eine "
 "``.part``-Datei, die nie als Tabelle gelesen wird;"
 
-#: ../../source/manuel_eval.rst:548
+#: ../../source/manuel_eval.rst:561
 msgid ""
 "indiquer un fichier ``.bd`` two-sided de gnubg quelconque. La base au "
 "domaine le plus large l'emporte automatiquement."
@@ -1313,7 +1352,7 @@ msgstr ""
 "eine beliebige Two-Sided-``.bd``-Datei von gnubg angeben. Die Datenbank "
 "mit dem größten Bereich hat automatisch Vorrang."
 
-#: ../../source/manuel_eval.rst:551
+#: ../../source/manuel_eval.rst:564
 msgid ""
 "**Le plateau du panneau est un brouillon, et il est retenu.** Quitter le "
 "panneau Eval puis y revenir retrouve la position sur laquelle on l'a "
@@ -1333,7 +1372,7 @@ msgstr ""
 "Datenbank geschrieben — der Entwurf hat keine Stellungsidentität, und "
 "seine Bewertung wird bei der Ankunft neu berechnet statt mitgeführt."
 
-#: ../../source/manuel_eval.rst:560
+#: ../../source/manuel_eval.rst:573
 msgid ""
 "**Mode défi.** La case *Défi*, dans la bande d'en-tête, active un mode "
 "entraînement : à chaque modification de la position, les valeurs de trois"
@@ -1372,7 +1411,7 @@ msgstr ""
 "zum Doppler oder zum zu spielenden Zug zu äußern, bevor man nachprüft. "
 "Die Einstellung wird gespeichert."
 
-#: ../../source/manuel_eval.rst:580
+#: ../../source/manuel_eval.rst:593
 msgid ""
 "**Sans base ouverte.** Le panneau Eval n'a pas besoin de base : on y "
 "pose, colle (*CTRL-V*) et modifie une position, on l'évalue, on la roule,"
@@ -1412,7 +1451,7 @@ msgstr ""
 "Protokoll vermerkt es). Die Turnierleitung erfordert eine geöffnete "
 "Datenbank."
 
-#: ../../source/manuel_eval.rst:596
+#: ../../source/manuel_eval.rst:609
 msgid ""
 "Pour fermer le panneau Eval, appuyer sur *CTRL-E* ou basculer sur un "
 "autre onglet."
@@ -1420,11 +1459,11 @@ msgstr ""
 "Um das Eval-Panel zu schließen, drücken Sie *CTRL-E* oder wechseln Sie zu"
 " einem anderen Tab."
 
-#: ../../source/manuel_eval.rst:601
+#: ../../source/manuel_eval.rst:614
 msgid "Méthodologie et hypothèses du panneau Eval"
 msgstr "Methodik und Annahmen des Eval-Panels"
 
-#: ../../source/manuel_eval.rst:603
+#: ../../source/manuel_eval.rst:616
 msgid ""
 "Chaque valeur affichée par le panneau repose sur des hypothèses précises,"
 " énoncées ici exhaustivement."
@@ -1432,7 +1471,7 @@ msgstr ""
 "Jeder vom Panel angezeigte Wert beruht auf präzisen Annahmen, die hier "
 "erschöpfend dargelegt werden."
 
-#: ../../source/manuel_eval.rst:606
+#: ../../source/manuel_eval.rst:619
 msgid ""
 "**Domaine.** La *zone course* — probabilité de gain et verdict de videau "
 "— ne traite que le bearoff pur : tous les pions restants des deux joueurs"
@@ -1444,7 +1483,7 @@ msgstr ""
 "beider Spieler im eigenen Heimfeld. Die Stellung wird *vor dem Wurf* "
 "bewertet; gesetzte Würfel werden ignoriert."
 
-#: ../../source/manuel_eval.rst:611
+#: ../../source/manuel_eval.rst:624
 msgid ""
 "Les **blocs EPC**, eux, vont plus loin : un camp obtient son EPC dès que "
 "son pion le plus éloigné tient dans la table une face chargée. Avec la "
@@ -1468,7 +1507,7 @@ msgstr ""
 "in der Ecke des Rennblocks („OS-08“) — ohne ihn läse man standardmäßig "
 "„sechs“ und hielte die Seite für ganz zu Hause."
 
-#: ../../source/manuel_eval.rst:621
+#: ../../source/manuel_eval.rst:634
 msgid ""
 "**Blocs EPC (toujours exacts).** L'EPC, le nombre moyen de lancers et "
 "l'écart type proviennent de la distribution exacte du nombre de lancers "
@@ -1488,7 +1527,7 @@ msgstr ""
 " das *einseitig optimale Spiel*: jeder Spieler minimiert die eigenen "
 "Würfe und ignoriert den Gegner — das ist die übliche Definition des EPC."
 
-#: ../../source/manuel_eval.rst:630
+#: ../../source/manuel_eval.rst:643
 msgid ""
 "**Probabilité de gain, régime exact.** Lecture directe dans la base two-"
 "sided disponible la plus large (TS-06-06 calculée au premier lancement, "
@@ -1504,7 +1543,7 @@ msgstr ""
 "unter optimalem Two-Sided-Spiel beider Seiten: keine zusätzliche Annahme,"
 " Fehler beschränkt auf die Quantisierung (< 0,002 %)."
 
-#: ../../source/manuel_eval.rst:636
+#: ../../source/manuel_eval.rst:649
 msgid ""
 "**Probabilité de gain, régime estimé.** Hors du domaine de la base : la "
 "probabilité est obtenue en convoluant les deux distributions one-sided "
@@ -1519,7 +1558,7 @@ msgstr ""
 "Anwendung einer festen polynomialen Korrektur, offline gegen die "
 "TS-06-11-Datenbank kalibriert. Drei Annahmen:"
 
-#: ../../source/manuel_eval.rst:642
+#: ../../source/manuel_eval.rst:655
 msgid ""
 "**indépendance** des deux processus de sortie — structurelle en course, "
 "sans contact il n'y a aucune interaction ;"
@@ -1527,7 +1566,7 @@ msgstr ""
 "**Unabhängigkeit** der beiden Abtragprozesse — im Rennen strukturell "
 "gegeben, ohne Kontakt gibt es keinerlei Interaktion;"
 
-#: ../../source/manuel_eval.rst:645
+#: ../../source/manuel_eval.rst:658
 msgid ""
 "**jeu one-sided optimal des deux camps** — c'est *l'approximation* : en "
 "réalité le joueur mené dévie pour jouer la variance et le meneur pour la "
@@ -1541,7 +1580,7 @@ msgstr ""
 "übertreibt den Vorsprung des Führenden), die die Korrektur statistisch "
 "auffängt;"
 
-#: ../../source/manuel_eval.rst:650
+#: ../../source/manuel_eval.rst:663
 msgid ""
 "la **correction** a été calibrée et validée sur le domaine de l'oracle "
 "(jusqu'à 11 pions par joueur). Erreur résiduelle mesurée : écart type "
@@ -1556,7 +1595,7 @@ msgstr ""
 "Steinen pro Spieler ist diese Schranke extrapoliert** — die Tendenz ist "
 "monoton, aber kein Orakel bestätigt sie."
 
-#: ../../source/manuel_eval.rst:656
+#: ../../source/manuel_eval.rst:669
 msgid ""
 "**Équités et verdict de videau (régime exact seulement).** Les équités "
 "affichées sont celles du **money game, sans Jacoby**, dans le référentiel"
@@ -1574,7 +1613,7 @@ msgstr ""
 "Doppeln, Pass) wird exakt aus den gespeicherten Equities rekonstruiert, "
 "nach der Regel von GNUbg, Zug für Zug gegen dessen Analyse validiert."
 
-#: ../../source/manuel_eval.rst:664
+#: ../../source/manuel_eval.rst:677
 #, no-python-format
 msgid ""
 "Les équités cubeful supposent un **jeu de videau optimal des deux camps "
@@ -1600,7 +1639,7 @@ msgstr ""
 "bei XG). Die angezeigte **Entscheidung** hingegen stimmt mit der der "
 "Engines überein."
 
-#: ../../source/manuel_eval.rst:675
+#: ../../source/manuel_eval.rst:688
 msgid ""
 "**Probabilité de gain et verdict, régime évalué.** Hors du domaine exact,"
 " la probabilité de gain provient de la sortie brute de gammonNet "
@@ -1620,7 +1659,7 @@ msgstr ""
 "geschätzte Regime nicht (siehe unten), und es erlaubt, als einziges der "
 "drei Regime neben dem exakten, ein Urteil **beim Matchstand**."
 
-#: ../../source/manuel_eval.rst:683
+#: ../../source/manuel_eval.rst:696
 #, no-python-format
 msgid ""
 "Ce régime a été mesuré, pas seulement supposé, contre la table two-sided "
@@ -1652,7 +1691,7 @@ msgstr ""
 "Methoden bei einer knappen Entscheidung am stärksten auseinandergehen — "
 "kein diffuser Fehler, der überall Equity kosten würde."
 
-#: ../../source/manuel_eval.rst:696
+#: ../../source/manuel_eval.rst:709
 msgid ""
 "Cette mesure porte sur des décisions **money**, en course. Le verdict au "
 "score de match — que ce régime est seul à savoir rendre — et les "
@@ -1664,7 +1703,7 @@ msgstr ""
 "und für Kontaktstellungen liegt keine veröffentlichte Messung vor: Das "
 "Vorstehende überträgt sich nicht auf diese Fälle."
 
-#: ../../source/manuel_eval.rst:700
+#: ../../source/manuel_eval.rst:713
 msgid ""
 "**Pourquoi pas plus profond que 2 plis ?** Parce que la mesure dit que "
 "cela ne rapporte rien. Une décision de pions à 3 plis évalue le réseau "
@@ -1689,20 +1728,20 @@ msgstr ""
 "überhaupt von einem Fehler spricht. Pro Entscheidung, alle Fälle "
 "zusammen, beträgt der Gewinn 0,0000."
 
-#: ../../source/manuel_eval.rst:711
+#: ../../source/manuel_eval.rst:724
 msgid ""
 "Les 2 plis restent donc le défaut ; 3 et 4 plis se choisissent dans "
-"l'onglet *gammonNet* de la configuration. À 3 et 4 plis, comme dans "
-"GNUbg, seule la racine compare plusieurs coups : à chaque nœud intérieur,"
-" la réplique retenue est la meilleure à 0 pli, seule approfondie. Il ne "
+"l'onglet *Moteurs* de la configuration. À 3 et 4 plis, comme dans GNUbg, "
+"seule la racine compare plusieurs coups : à chaque nœud intérieur, la "
+"réplique retenue est la meilleure à 0 pli, seule approfondie. Il ne "
 "s'agit pas de dire que 3 plis ne vaut rien en général, mais que sur *ce* "
 "réseau, avec ce filtre, il ne paie pas l'attente de quelqu'un devant un "
 "panneau. La mesure est reproductible (``TestThreePlyMeasure``) et la "
 "conclusion se rejugera si le réseau change."
 msgstr ""
 "Die 2 Ply bleiben also der Standard; 3 und 4 Ply werden im Reiter "
-"*gammonNet* der Konfiguration gewählt. Bei 3 und 4 Ply vergleicht, wie in"
-" GNUbg, nur die Wurzel mehrere Züge: An jedem inneren Knoten ist die "
+"*Engines* der Konfiguration gewählt. Bei 3 und 4 Ply vergleicht, wie in "
+"GNUbg, nur die Wurzel mehrere Züge: An jedem inneren Knoten ist die "
 "gewählte Antwort die beste bei 0 Ply, und nur sie wird tiefer durchsucht."
 " Das heißt nicht, dass 3 Ply allgemein wertlos wäre, sondern nur, dass es"
 " auf *diesem* Netz, mit diesem Filter, das Warten dessen nicht bezahlt, "
@@ -1710,7 +1749,7 @@ msgstr ""
 "(``TestThreePlyMeasure``), und die Schlussfolgerung ist neu zu treffen, "
 "wenn sich das Netz ändert."
 
-#: ../../source/manuel_eval.rst:719
+#: ../../source/manuel_eval.rst:732
 #, no-python-format
 msgid ""
 "**Pourquoi le verdict estimé n'existe-t-il pas ?** Ce qui suit vise "
@@ -1741,7 +1780,7 @@ msgstr ""
 " Faltung nie ein Urteil anzeigen — diese Lücke füllt eine Suche, die die "
 "Trajektorie spielt, kein statistischer Abriss."
 
-#: ../../source/manuel_eval.rst:732
+#: ../../source/manuel_eval.rst:745
 msgid ""
 "Les bases de bearoff sont des tables mathématiques immuables. blunderDB "
 "les calcule lui-même, à l'identique de l'outil ``makebearoff`` de GNUbg —"

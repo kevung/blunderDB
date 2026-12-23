@@ -32,7 +32,7 @@ la liste des positions où vous avez le plus perdu.
    .. note:: blunderDB reprend l'analyse déjà présente dans le fichier, il
       n'en refait pas une : un match jamais analysé dans XG n'a donc aucune
       erreur à montrer. Si la case *Analyser automatiquement après import*
-      est cochée (fenêtre de configuration, onglet *gammonNet*), un lot
+      est cochée (fenêtre de configuration, onglet *Moteurs*), un lot
       d'analyse borné et annulable comble en tâche de fond les positions
       dépourvues d'analyse. Voir :ref:`configuration`.
 

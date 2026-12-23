@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 01:08+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -124,31 +124,33 @@ msgstr ""
 
 #: ../../source/manuel_eval.rst:52
 msgid ""
-"Le tableau de faits et la décision sont calculés par gammonNet, embarqué,"
-" sans XG ni gnubg. Le calcul suit la position sans jamais figer "
-"l'interface : une profondeur 0-ply s'affiche immédiatement à chaque "
-"geste, puis, après une demi-seconde d'immobilité, une évaluation plus "
-"profonde (2 plis par défaut, réglable dans l'onglet *gammonNet* de la "
-"configuration) la remplace en arrière-plan — tout nouveau geste annule ce"
-" calcul de fond. La profondeur affichée dans la bande de badges, ou au "
-"sein du badge de régime sur une position de course, est toujours celle "
-"qui a effectivement produit le chiffre montré, jamais celle demandée ; "
-"elle ne se répète sur chaque ligne, dans une colonne **Profondeur**, que "
-"lorsque les coups viennent de profondeurs différentes, et la bande donne "
-"alors l'étendue (« 2–4-ply »)."
+"Le tableau de faits et la décision sont calculés par un moteur embarqué, "
+"gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans "
+"jamais figer l'interface : gammonNet 0-ply s'affiche immédiatement à "
+"chaque geste, puis, après une demi-seconde d'immobilité, l'évaluation du "
+"**moteur d'affichage** (gammonNet à 2 plis par défaut, réglable dans "
+"l'onglet *Moteurs* de la configuration) la remplace en arrière-plan — "
+"tout nouveau geste annule ce calcul de fond. Le moteur et la profondeur "
+"affichés dans la bande de badges, ou au sein du badge de régime sur une "
+"position de course, sont toujours ceux qui ont effectivement produit le "
+"chiffre montré, jamais ceux demandés ; la profondeur ne se répète sur "
+"chaque ligne, dans une colonne **Profondeur**, que lorsque les coups "
+"viennent de profondeurs différentes, et la bande donne alors l'étendue («"
+" 2–4-ply »)."
 msgstr ""
-"Ο πίνακας γεγονότων και η απόφαση υπολογίζονται από το gammonNet, "
-"ενσωματωμένο, χωρίς XG ούτε gnubg. Ο υπολογισμός ακολουθεί τη θέση χωρίς "
-"ποτέ να παγώνει τη διεπαφή: ένα βάθος 0-ply εμφανίζεται αμέσως σε κάθε "
-"χειρισμό, και έπειτα, μετά από μισό δευτερόλεπτο ακινησίας, μια βαθύτερη "
-"αξιολόγηση (2 ply από προεπιλογή, ρυθμιζόμενη στην καρτέλα *gammonNet* "
-"των ρυθμίσεων) την αντικαθιστά στο παρασκήνιο — κάθε νέος χειρισμός "
-"ακυρώνει αυτόν τον υπολογισμό παρασκηνίου. Το βάθος που εμφανίζεται στη "
-"λωρίδα των σημάτων, ή μέσα στο σήμα καθεστώτος σε μια θέση κούρσας, είναι"
-" πάντα εκείνο που πράγματι παρήγαγε τον εμφανιζόμενο αριθμό, ποτέ εκείνο "
-"που ζητήθηκε· επαναλαμβάνεται σε κάθε γραμμή, σε μια στήλη **Βάθος**, "
-"μόνο όταν οι κινήσεις προέρχονται από διαφορετικά βάθη, και η λωρίδα "
-"δίνει τότε το εύρος («2–4-ply»)."
+"Ο πίνακας γεγονότων και η απόφαση υπολογίζονται από μια ενσωματωμένη "
+"μηχανή, το gammonNet ή το Grebe, χωρίς XG ούτε gnubg. Ο υπολογισμός "
+"ακολουθεί τη θέση χωρίς ποτέ να παγώνει τη διεπαφή: το gammonNet 0-ply "
+"εμφανίζεται αμέσως σε κάθε χειρισμό, και έπειτα, μετά από μισό "
+"δευτερόλεπτο ακινησίας, η αξιολόγηση της **μηχανής προβολής** (gammonNet "
+"στα 2 ply από προεπιλογή, ρυθμιζόμενη στην καρτέλα *Μηχανές* των "
+"ρυθμίσεων) την αντικαθιστά στο παρασκήνιο — κάθε νέος χειρισμός ακυρώνει "
+"αυτόν τον υπολογισμό παρασκηνίου. Η μηχανή και το βάθος που εμφανίζονται "
+"στη λωρίδα των σημάτων, ή μέσα στο σήμα καθεστώτος σε μια θέση κούρσας, "
+"είναι πάντα εκείνα που πράγματι παρήγαγαν τον εμφανιζόμενο αριθμό, ποτέ "
+"εκείνα που ζητήθηκαν· το βάθος επαναλαμβάνεται σε κάθε γραμμή, σε μια "
+"στήλη **Βάθος**, μόνο όταν οι κινήσεις προέρχονται από διαφορετικά βάθη, "
+"και η λωρίδα δίνει τότε το εύρος («2–4-ply»)."
 
 #: ../../source/manuel_eval.rst:64
 msgid ""
@@ -157,43 +159,83 @@ msgid ""
 " *Scores*, *Jets*) ou un autre score — réaffiche aussitôt le résultat le "
 "plus profond déjà calculé, sans nouvelle recherche. Une position s'y "
 "reconnaît à tout ce qui change l'évaluation (plateau, score, videau, dés,"
-" règles de la séance, élagage, nombre de candidats, table d'équités de "
-"match), et pour chacune seule l'évaluation la plus profonde est gardée, "
-"coup par coup. Ce cache n'est jamais écrit sur le disque ni exporté."
+" règles de la séance, moteur, élagage, nombre de candidats, table "
+"d'équités de match), et pour chacune seule l'évaluation la plus profonde "
+"est gardée, coup par coup. Ce cache n'est jamais écrit sur le disque ni "
+"exporté."
 msgstr ""
 "Κάθε αξιολόγηση μένει στη μνήμη για τη διάρκεια της συνεδρίας: η "
 "επιστροφή σε μια θέση που έχει ήδη αξιολογηθεί — μέσω άλλου ταμπλό, άλλης"
 " προβολής (*Απόφαση*, *Σκορ*, *Ζαριές*) ή άλλου σκορ — εμφανίζει αμέσως "
 "ξανά το βαθύτερο αποτέλεσμα που έχει ήδη υπολογιστεί, χωρίς νέα "
 "αναζήτηση. Μια θέση αναγνωρίζεται εκεί από ό,τι αλλάζει την αξιολόγηση "
-"(ταμπλό, σκορ, κύβος, ζάρια, κανόνες της συνεδρίας, κλάδεμα, αριθμός "
-"υποψηφίων, πίνακας ισοδυναμιών αγώνα), και για κάθε μία κρατιέται μόνο η "
-"βαθύτερη αξιολόγηση, κίνηση προς κίνηση. Αυτή η κρυφή μνήμη δεν γράφεται "
-"ποτέ στον δίσκο ούτε εξάγεται."
+"(ταμπλό, σκορ, κύβος, ζάρια, κανόνες της συνεδρίας, μηχανή, κλάδεμα, "
+"αριθμός υποψηφίων, πίνακας ισοδυναμιών αγώνα), και για κάθε μία κρατιέται"
+" μόνο η βαθύτερη αξιολόγηση, κίνηση προς κίνηση. Αυτή η κρυφή μνήμη δεν "
+"γράφεται ποτέ στον δίσκο ούτε εξάγεται."
 
 #: ../../source/manuel_eval.rst:73
 msgid ""
-"Le sélecteur de profondeur de la bande relance l'évaluation affichée à la"
-" profondeur choisie, pour ce panneau seulement : le réglage de la "
+"Le sélecteur de la bande relance l'évaluation affichée avec le moteur et "
+"au niveau choisis, pour ce panneau seulement : le réglage de la "
 "configuration ne change pas, et un changement de position y revient. Le "
-"bouton voisin relance à la profondeur affichée par le sélecteur. Avec des"
-" coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces "
-"coups sont réévalués, le bouton en portant le nombre ; les autres lignes "
-"gardent leur évaluation et leur profondeur, et le tableau se reclasse. "
-"Après une relance, la colonne **Δ** donne, pour chaque coup réévalué, "
-"l'écart de son équité avec celle qu'il affichait avant. Un coup réévalué "
-"seul reçoit exactement l'équité qu'une évaluation complète à la même "
-"profondeur lui donne. L'équité des coups candidats et de la décision de "
-"videau suit le score de la position : en money game elle est exprimée en "
-"points, à un score de match en **équité normalisée** — la même échelle "
-"que XG et GNU Backgammon, où gagner la valeur du videau courant vaut +1 "
-"et la perdre −1 — jamais mélangées dans un même tableau. L'en-tête de la "
-"colonne le dit explicitement plutôt que de laisser deviner l'échelle : « "
-"Équité (money) » en money game, « Équité (match) » à un score de match. "
-"Elle tient compte du **videau vivant** : la recherche valorise chaque "
-"position finale par le modèle de videau (Janowski, efficacité mesurée) "
-"dans l'état du videau de la position, comme le font XG et GNU Backgammon "
-"en évaluation *cubeful*. C'est ce qui rend visibles au score les effets "
+"bouton voisin relance au niveau affiché par le sélecteur ; pendant une "
+"relance, il l'arrête, comme *Esc*. Avec des coups sélectionnés "
+"(*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups sont réévalués, le"
+" bouton en portant le nombre ; les autres lignes gardent leur évaluation "
+"et leur profondeur, et le tableau se reclasse. Après une relance, la "
+"colonne **Δ** donne, pour chaque coup réévalué, l'écart de son équité "
+"avec celle qu'il affichait avant. Un coup réévalué seul reçoit exactement"
+" l'équité qu'une évaluation complète à la même profondeur lui donne. "
+"Changer de moteur relance toute la position : les équités de deux moteurs"
+" ne se mêlent pas dans un même classement."
+msgstr ""
+"Ο επιλογέας της λωρίδας επαναλαμβάνει την εμφανιζόμενη αξιολόγηση με τη "
+"μηχανή και το επίπεδο που επιλέχθηκαν, μόνο για αυτόν τον πίνακα: η "
+"ρύθμιση των ρυθμίσεων δεν αλλάζει, και μια αλλαγή θέσης επιστρέφει σε "
+"αυτήν. Το διπλανό κουμπί επαναλαμβάνει στο επίπεδο που δείχνει ο "
+"επιλογέας· κατά τη διάρκεια μιας επανάληψης τη σταματά, όπως το *Esc*. Με"
+" επιλεγμένες κινήσεις (*Ctrl+κλικ*, *Shift+κλικ* ή ένα κλικ), "
+"επαναξιολογούνται μόνο αυτές οι κινήσεις, με το κουμπί να δείχνει τον "
+"αριθμό τους· οι άλλες γραμμές κρατούν την αξιολόγηση και το βάθος τους, "
+"και ο πίνακας ταξινομείται εκ νέου. Μετά από μια επανάληψη, η στήλη **Δ**"
+" δίνει, για κάθε επαναξιολογημένη κίνηση, τη διαφορά της ισοδυναμίας της "
+"από εκείνη που εμφάνιζε πριν. Μια κίνηση που επαναξιολογείται μόνη της "
+"λαμβάνει ακριβώς την ισοδυναμία που της δίνει μια πλήρης αξιολόγηση στο "
+"ίδιο βάθος. Η αλλαγή μηχανής επαναλαμβάνει ολόκληρη τη θέση: οι "
+"ισοδυναμίες δύο μηχανών δεν αναμειγνύονται ποτέ στην ίδια κατάταξη."
+
+#: ../../source/manuel_eval.rst:86
+msgid ""
+"**Ce que Grebe n'évalue pas** est dit à la place du verdict, jamais "
+"remplacé par une valeur approchée : en partie d'argent avec beaver, un "
+"double auquel l'adversaire répondrait par un beaver ; un score de match "
+"quand la base utilise une autre table d'équité que Kazaross-XG2 ; et la "
+"décision de videau d'un joueur qui ne peut pas doubler. Les vues *Scores*"
+" et *Jets*, les rollouts et le classement des coups en transcription "
+"restent calculés par gammonNet."
+msgstr ""
+"**Ό,τι το Grebe δεν αξιολογεί** λέγεται στη θέση της κρίσης, ποτέ δεν "
+"αντικαθίσταται από μια προσεγγιστική τιμή: σε money game με beaver, ένας "
+"διπλασιασμός στον οποίο ο αντίπαλος θα απαντούσε με beaver· ένα σκορ "
+"αγώνα όταν η βάση χρησιμοποιεί άλλον πίνακα ισοδυναμίας από το Kazaross-"
+"XG2· και η απόφαση κύβου ενός παίκτη που δεν μπορεί να διπλασιάσει. Οι "
+"προβολές *Σκορ* και *Ζαριές*, τα rollout και η κατάταξη των κινήσεων στη "
+"μεταγραφή εξακολουθούν να υπολογίζονται από το gammonNet."
+
+#: ../../source/manuel_eval.rst:93
+msgid ""
+"L'équité des coups candidats et de la décision de videau suit le score de"
+" la position : en money game elle est exprimée en points, à un score de "
+"match en **équité normalisée** — la même échelle que XG et GNU "
+"Backgammon, où gagner la valeur du videau courant vaut +1 et la perdre −1"
+" — jamais mélangées dans un même tableau. L'en-tête de la colonne le dit "
+"explicitement plutôt que de laisser deviner l'échelle : « Équité (money) "
+"» en money game, « Équité (match) » à un score de match. Elle tient "
+"compte du **videau vivant** : la recherche valorise chaque position "
+"finale par le modèle de videau (Janowski, efficacité mesurée) dans l'état"
+" du videau de la position, comme le font XG et GNU Backgammon en "
+"évaluation *cubeful*. C'est ce qui rend visibles au score les effets "
 "gammon-go et gammon-save — à 4-away/2-away, le joueur mené joue 8/2 6/2 "
 "sur un 6-4 d'ouverture parce que son double précoce donnera au gammon la "
 "valeur du match, ce qu'une évaluation sans videau ne peut pas voir. La "
@@ -202,45 +244,39 @@ msgid ""
 ": c'est un calcul, pas une analyse. Cliquer un coup candidat l'affiche "
 "sur le plateau sous forme de flèches, exactement comme dans le panneau "
 "Analyse. Le bouton **?** discret, dans la bande de badges, mène au dépôt "
-"du moteur `gammonNet <https://github.com/kevung/gammonNet>`_ ; "
-"l'attribution complète (réseau Strehl, configuration gammonNet) figure "
-"dans les Remerciements de l'aide."
+"du moteur dont viennent les chiffres, `gammonNet "
+"<https://github.com/kevung/gammonNet>`_ ou `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_ ; l'attribution complète de "
+"gammonNet (réseau Strehl, configuration gammonNet) figure dans les "
+"Remerciements de l'aide."
 msgstr ""
-"Ο επιλογέας βάθους της λωρίδας επανεκκινεί την εμφανιζόμενη αξιολόγηση "
-"στο επιλεγμένο βάθος, μόνο για αυτόν τον πίνακα: η ρύθμιση στη διαμόρφωση"
-" δεν αλλάζει, και μια αλλαγή θέσης επιστρέφει σε αυτήν. Το διπλανό κουμπί"
-" επανεκκινεί στο βάθος που εμφανίζει ο επιλογέας. Με επιλεγμένες κινήσεις"
-" (*Ctrl+κλικ*, *Shift+κλικ* ή ένα κλικ), επαναξιολογούνται μόνο αυτές οι "
-"κινήσεις, με το κουμπί να φέρει τον αριθμό τους· οι άλλες γραμμές κρατούν"
-" την αξιολόγηση και το βάθος τους, και ο πίνακας ταξινομείται ξανά. Μετά "
-"από μια επανεκκίνηση, η στήλη **Δ** δίνει, για κάθε επαναξιολογημένη "
-"κίνηση, τη διαφορά της ισοδυναμίας της από εκείνη που εμφάνιζε πριν. Μια "
-"κίνηση που επαναξιολογείται μόνη της λαμβάνει ακριβώς την ισοδυναμία που "
-"της δίνει μια πλήρης αξιολόγηση στο ίδιο βάθος. Η ισοδυναμία των "
-"υποψήφιων κινήσεων και της απόφασης κύβου ακολουθεί το σκορ της θέσης: σε"
-" money game εκφράζεται σε πόντους, σε σκορ αγώνα σε **κανονικοποιημένη "
-"ισοδυναμία** — την ίδια κλίμακα με το XG και το GNU Backgammon, όπου το "
-"να κερδίσεις την αξία του τρέχοντος κύβου αξίζει +1 και το να τη χάσεις "
-"−1 — ποτέ αναμεμειγμένες στον ίδιο πίνακα. Η επικεφαλίδα της στήλης το "
-"δηλώνει ρητά αντί να αφήνει την κλίμακα σε εικασία: «Equity (money)» σε "
-"money game, «Equity (match)» σε σκορ αγώνα. Λαμβάνει υπόψη τον **ζωντανό "
-"κύβο**: η αναζήτηση αποτιμά κάθε τελική θέση με το μοντέλο κύβου "
-"(Janowski, μετρημένη αποδοτικότητα) στην κατάσταση κύβου της θέσης, όπως "
-"κάνουν το XG και το GNU Backgammon στην αξιολόγηση *cubeful*. Αυτό είναι "
-"που καθιστά ορατά στο σκορ τα φαινόμενα gammon-go και gammon-save — στο "
-"4-away/2-away, ο παίκτης που υστερεί παίζει 8/2 6/2 σε ένα άνοιγμα 6-4 "
-"επειδή ο πρόωρος διπλασιασμός του θα δώσει στο gammon την αξία του αγώνα,"
-" κάτι που μια αξιολόγηση χωρίς κύβο δεν μπορεί να δει. Η γραμμή *πριν από"
-" τη ζαριά*, από την άλλη, παραμένει μια ισοδυναμία **cubeless**: είναι "
-"ένα δεδομένο της θέσης, όχι μια απόφαση. Η αξιολόγηση δεν καταγράφεται "
-"ποτέ: είναι ένας υπολογισμός, όχι μια ανάλυση. Κάνοντας κλικ σε μια "
-"υποψήφια κίνηση την εμφανίζετε στο ταμπλό με τη μορφή βελών, ακριβώς όπως"
-" στον πίνακα Ανάλυσης. Το διακριτικό κουμπί **?**, στη λωρίδα των "
-"σημάτων, οδηγεί στο αποθετήριο της μηχανής `gammonNet "
-"<https://github.com/kevung/gammonNet>`_· η πλήρης απόδοση (δίκτυο Strehl,"
-" διαμόρφωση gammonNet) βρίσκεται στις Ευχαριστίες της βοήθειας."
+"Η ισοδυναμία των υποψήφιων κινήσεων και της απόφασης κύβου ακολουθεί το "
+"σκορ της θέσης: σε money game εκφράζεται σε πόντους, σε σκορ αγώνα σε "
+"**κανονικοποιημένη ισοδυναμία** — την ίδια κλίμακα με το XG και το GNU "
+"Backgammon, όπου το να κερδίσεις την αξία του τρέχοντος κύβου αξίζει +1 "
+"και το να τη χάσεις −1 — ποτέ αναμεμειγμένες στον ίδιο πίνακα. Η "
+"επικεφαλίδα της στήλης το δηλώνει ρητά αντί να αφήνει την κλίμακα σε "
+"εικασία: «Equity (money)» σε money game, «Equity (match)» σε σκορ αγώνα. "
+"Λαμβάνει υπόψη τον **ζωντανό κύβο**: η αναζήτηση αποτιμά κάθε τελική θέση"
+" με το μοντέλο κύβου (Janowski, μετρημένη αποδοτικότητα) στην κατάσταση "
+"κύβου της θέσης, όπως κάνουν το XG και το GNU Backgammon στην αξιολόγηση "
+"*cubeful*. Αυτό είναι που καθιστά ορατά στο σκορ τα φαινόμενα gammon-go "
+"και gammon-save — στο 4-away/2-away, ο παίκτης που υστερεί παίζει 8/2 6/2"
+" σε ένα άνοιγμα 6-4 επειδή ο πρόωρος διπλασιασμός του θα δώσει στο gammon"
+" την αξία του αγώνα, κάτι που μια αξιολόγηση χωρίς κύβο δεν μπορεί να "
+"δει. Η γραμμή *πριν από τη ζαριά*, από την άλλη, παραμένει μια ισοδυναμία"
+" **cubeless**: είναι ένα δεδομένο της θέσης, όχι μια απόφαση. Η "
+"αξιολόγηση δεν καταγράφεται ποτέ: είναι ένας υπολογισμός, όχι μια "
+"ανάλυση. Κάνοντας κλικ σε μια υποψήφια κίνηση την εμφανίζετε στο ταμπλό "
+"με τη μορφή βελών, ακριβώς όπως στον πίνακα Ανάλυσης. Το διακριτικό "
+"κουμπί **?**, στη λωρίδα των σημάτων, οδηγεί στο αποθετήριο της μηχανής "
+"από την οποία προέρχονται οι αριθμοί, `gammonNet "
+"<https://github.com/kevung/gammonNet>`_ ή `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_· η πλήρης απόδοση του "
+"gammonNet (δίκτυο Strehl, διαμόρφωση gammonNet) βρίσκεται στις "
+"Ευχαριστίες της βοήθειας."
 
-#: ../../source/manuel_eval.rst:108
+#: ../../source/manuel_eval.rst:119
 msgid ""
 "Dans le panneau Analyse, un clic sur l'en-tête d'une colonne trie les "
 "coups sur elle ; **Maj+clic** l'ajoute comme critère suivant (ou inverse "
@@ -253,7 +289,7 @@ msgstr ""
 "σειρά κάθε κριτηρίου εμφανίζεται στην επικεφαλίδα και η ταξινόμηση "
 "διατηρείται από τη μία συνεδρία στην άλλη."
 
-#: ../../source/manuel_eval.rst:112
+#: ../../source/manuel_eval.rst:123
 msgid ""
 "Le panneau **roule** la position comme le panneau Analyse (voir "
 ":ref:`rollouts`) : *Ctrl+clic* et *Maj+clic* sélectionnent des coups, le "
@@ -280,7 +316,7 @@ msgstr ""
 "παραμένει το ίδιο. Ένα rollout που ξεκίνησε πριν από μια αλλαγή του "
 "ταμπλό δεν εμφανίζεται στη νέα θέση."
 
-#: ../../source/manuel_eval.rst:124
+#: ../../source/manuel_eval.rst:135
 msgid ""
 "Les deux icônes à gauche du bouton *Ajouter à la base* remettent le "
 "plateau à la position de départ du backgammon, ou le vident ; elles font "
@@ -296,61 +332,65 @@ msgstr ""
 "τα ζάρια αφαιρούνται και η σειρά επιστρέφει στον κάτω παίκτη· η "
 "αξιολόγηση που εμφανίζεται υπολογίζεται ξανά για τη νέα θέση."
 
-#: ../../source/manuel_eval.rst:131
+#: ../../source/manuel_eval.rst:142
 msgid ""
 "Le bouton **Ajouter à la base**, en fin de bande de badges, après la case"
 " *Défi*, enregistre dans la base la position posée sur le plateau ; "
 "*CTRL-S*, la commande ``w`` et le bouton *Enregistrer la position* de la "
-"barre d'outils font de même. L'évaluation gammonNet affichée pour ce "
-"plateau (les coups quand les dés sont posés, le videau sinon, avec sa "
+"barre d'outils font de même. L'évaluation affichée pour ce plateau (les "
+"coups quand les dés sont posés, le videau sinon, avec son moteur et sa "
 "profondeur) est enregistrée avec la position, telle que l'analyse par lot"
-" l'aurait écrite : la recherche ``s i ad:gammonnet`` retrouve ces "
-"positions (en ligne de commande, ``--individual`` avec ``--analysis "
-"gammonnet``). Si la position figurait déjà dans la base avec une analyse "
-"(importée, gammonNet à une autre profondeur, rollout), cette analyse est "
-"conservée telle quelle et la barre d'état dit que l'évaluation affichée "
-"n'a pas été enregistrée ; sans évaluation affichée (moteur en cours ou "
-"position refusée), seule la position est écrite, de même si la table "
-"d'équité de match a changé depuis le calcul, ce que la barre d'état "
-"signale. Si l'analyse automatique gammonNet est activée, son lot démarre "
-"ensuite, comme après un import. La barre d'état annonce le numéro de la "
-"position, y compris quand elle figurait déjà dans la base : elle y est "
-"alors marquée comme importée seule, et le filtre *Importée seule* (``s "
-"i``) la retrouve. Le panneau reste ouvert sur le même plateau, qui reste "
-"un plateau brouillon : on peut déplacer un pion et ajouter la variante, "
-"et quitter le panneau ramène à ce qu'on étudiait. Le bouton est désactivé"
-" tant qu'aucune base n'est ouverte, ou tant que la position ne peut pas "
-"être enregistrée (par exemple la position de départ du panneau, dont le "
-"joueur du haut a sorti tous ses pions) ; son infobulle en donne la "
-"raison."
+" l'aurait écrite : la recherche ``s i ad:gammonnet``, ou ``s i "
+"ad:grebe``, retrouve ces positions (en ligne de commande, "
+"``--individual`` avec ``--analysis gammonnet`` ou ``grebe``). Si la "
+"position figurait déjà dans la base avec une analyse (importée, du même "
+"moteur à une autre profondeur, rollout), cette analyse est conservée "
+"telle quelle et la barre d'état dit que l'évaluation affichée n'a pas été"
+" enregistrée ; si seul l'autre moteur embarqué l'avait analysée, avec la "
+"même table d'équité, l'évaluation s'ajoute à la sienne comme une seconde "
+"source ; sans évaluation affichée (moteur en cours ou position refusée), "
+"seule la position est écrite, de même si la table d'équité de match a "
+"changé depuis le calcul, ce que la barre d'état signale. Si l'analyse "
+"automatique est activée, son lot démarre ensuite, comme après un import. "
+"La barre d'état annonce le numéro de la position, y compris quand elle "
+"figurait déjà dans la base : elle y est alors marquée comme importée "
+"seule, et le filtre *Importée seule* (``s i``) la retrouve. Le panneau "
+"reste ouvert sur le même plateau, qui reste un plateau brouillon : on "
+"peut déplacer un pion et ajouter la variante, et quitter le panneau "
+"ramène à ce qu'on étudiait. Le bouton est désactivé tant qu'aucune base "
+"n'est ouverte, ou tant que la position ne peut pas être enregistrée (par "
+"exemple la position de départ du panneau, dont le joueur du haut a sorti "
+"tous ses pions) ; son infobulle en donne la raison."
 msgstr ""
 "Το κουμπί **Προσθήκη στη βάση**, στο τέλος της λωρίδας σημάτων, μετά το "
 "πλαίσιο επιλογής *Πρόκληση*, αποθηκεύει στη βάση τη θέση που βρίσκεται "
 "στο ταμπλό· τα *CTRL-S*, η εντολή ``w`` και το κουμπί *Αποθήκευση θέσης* "
-"της γραμμής εργαλείων κάνουν το ίδιο. Η αξιολόγηση gammonNet που "
-"εμφανίζεται για αυτό το ταμπλό (οι κινήσεις όταν τα ζάρια έχουν τεθεί, ο "
-"κύβος διαφορετικά, με το βάθος της) αποθηκεύεται μαζί με τη θέση, όπως θα"
-" την είχε γράψει η ανάλυση κατά παρτίδες: η αναζήτηση ``s i "
-"ad:gammonnet`` βρίσκει αυτές τις θέσεις (στη γραμμή εντολών, "
-"``--individual`` με ``--analysis gammonnet``). Αν η θέση υπήρχε ήδη στη "
-"βάση με ανάλυση (εισαγόμενη, gammonNet σε άλλο βάθος, rollout), η ανάλυση"
-" αυτή διατηρείται ως έχει και η γραμμή κατάστασης λέει ότι η αξιολόγηση "
-"που εμφανίστηκε δεν αποθηκεύτηκε· χωρίς εμφανιζόμενη αξιολόγηση (η μηχανή"
-" εκτελείται ή η θέση απορρίφθηκε), γράφεται μόνο η θέση, το ίδιο και αν ο"
-" πίνακας ισοδυναμίας αγώνα άλλαξε από τον υπολογισμό, κάτι που σημειώνει "
-"η γραμμή κατάστασης. Αν η αυτόματη ανάλυση gammonNet είναι ενεργή, η "
-"παρτίδα της ξεκινά στη συνέχεια, όπως μετά από μια εισαγωγή. Η γραμμή "
-"κατάστασης ανακοινώνει τον αριθμό της θέσης, ακόμη και όταν υπήρχε ήδη "
-"στη βάση: σημειώνεται τότε ως μεμονωμένη εισαγωγή, και το φίλτρο "
-"*Μεμονωμένη εισαγωγή* (``s i``) την βρίσκει. Ο πίνακας μένει ανοιχτός στο"
-" ίδιο ταμπλό, που παραμένει πρόχειρο ταμπλό: μπορεί κανείς να μετακινήσει"
-" ένα πούλι και να προσθέσει την παραλλαγή, και η έξοδος από τον πίνακα "
-"επιστρέφει σε ό,τι μελετούσε. Το κουμπί είναι απενεργοποιημένο όσο δεν "
-"υπάρχει ανοιχτή βάση ή όσο η θέση δεν μπορεί να αποθηκευτεί (για "
-"παράδειγμα η αρχική θέση του πίνακα, όπου ο πάνω παίκτης έχει βγάλει όλα "
-"του τα πούλια)· η επεξήγησή του δίνει τον λόγο."
+"της γραμμής εργαλείων κάνουν το ίδιο. Η αξιολόγηση που εμφανίζεται για "
+"αυτό το ταμπλό (οι κινήσεις όταν τα ζάρια έχουν τεθεί, ο κύβος "
+"διαφορετικά, με τη μηχανή και το βάθος της) αποθηκεύεται μαζί με τη θέση,"
+" όπως θα την είχε γράψει η ανάλυση κατά παρτίδες: η αναζήτηση ``s i "
+"ad:gammonnet`` ή ``s i ad:grebe`` βρίσκει αυτές τις θέσεις (στη γραμμή "
+"εντολών, ``--individual`` με ``--analysis gammonnet`` ή ``grebe``). Αν η "
+"θέση υπήρχε ήδη στη βάση με ανάλυση (εισαγόμενη, από την ίδια μηχανή σε "
+"άλλο βάθος, rollout), η ανάλυση αυτή διατηρείται ως έχει και η γραμμή "
+"κατάστασης λέει ότι η αξιολόγηση που εμφανίστηκε δεν αποθηκεύτηκε· αν την"
+" είχε αναλύσει μόνο η άλλη ενσωματωμένη μηχανή, με τον ίδιο πίνακα "
+"ισοδυναμίας, η αξιολόγηση προστίθεται στη δική της ως δεύτερη πηγή· χωρίς"
+" εμφανιζόμενη αξιολόγηση (η μηχανή εκτελείται ή η θέση απορρίφθηκε), "
+"γράφεται μόνο η θέση, το ίδιο και αν ο πίνακας ισοδυναμίας αγώνα άλλαξε "
+"από τον υπολογισμό, κάτι που σημειώνει η γραμμή κατάστασης. Αν η αυτόματη"
+" ανάλυση είναι ενεργή, η παρτίδα της ξεκινά στη συνέχεια, όπως μετά από "
+"μια εισαγωγή. Η γραμμή κατάστασης ανακοινώνει τον αριθμό της θέσης, ακόμη"
+" και όταν υπήρχε ήδη στη βάση: σημειώνεται τότε ως μεμονωμένη εισαγωγή, "
+"και το φίλτρο *Μεμονωμένη εισαγωγή* (``s i``) την βρίσκει. Ο πίνακας "
+"μένει ανοιχτός στο ίδιο ταμπλό, που παραμένει πρόχειρο ταμπλό: μπορεί "
+"κανείς να μετακινήσει ένα πούλι και να προσθέσει την παραλλαγή, και η "
+"έξοδος από τον πίνακα επιστρέφει σε ό,τι μελετούσε. Το κουμπί είναι "
+"απενεργοποιημένο όσο δεν υπάρχει ανοιχτή βάση ή όσο η θέση δεν μπορεί να "
+"αποθηκευτεί (για παράδειγμα η αρχική θέση του πίνακα, όπου ο πάνω παίκτης"
+" έχει βγάλει όλα του τα πούλια)· η επεξήγησή του δίνει τον λόγο."
 
-#: ../../source/manuel_eval.rst:154
+#: ../../source/manuel_eval.rst:167
 msgid ""
 "L'utilisateur édite la position des pions sur l'ensemble du plateau, "
 "exactement comme en mode édition : clic gauche place un pion du joueur du"
@@ -370,7 +410,7 @@ msgstr ""
 "(νίκη, gammon, backgammon, cubeless) αποκρίνεται, και η απόφαση αφορά τα "
 "πούλια ή έναν γενικό κύβο ανάλογα με το αν είναι τοποθετημένα ζάρια."
 
-#: ../../source/manuel_eval.rst:163
+#: ../../source/manuel_eval.rst:176
 msgid ""
 "Dans chaque tableau de faits, une ligne par joueur — repérée par sa "
 "pastille de couleur, le joueur noir étant toujours en bas. Le premier "
@@ -398,7 +438,7 @@ msgstr ""
 "τους ίδιους τους πίνακες γεγονότων: οι τέσσερις στήλες που έφεραν μόλις "
 "άλλαξαν άξονα, στη βολή, στην κορυφή της λίστας των κινήσεων."
 
-#: ../../source/manuel_eval.rst:176
+#: ../../source/manuel_eval.rst:189
 msgid ""
 "La décision de videau a toujours la même forme, quelle que soit l'origine"
 " des chiffres — table exacte, régime évalué ou évaluation gammonNet "
@@ -423,7 +463,7 @@ msgstr ""
 "διαβάζονται *όχι αναδιπλασιασμός*, *αναδιπλασιασμός/αποδοχή*, "
 "*αναδιπλασιασμός/πάσο*."
 
-#: ../../source/manuel_eval.rst:186
+#: ../../source/manuel_eval.rst:199
 msgid ""
 "Une dernière ligne donne le **verdict**. Il prend quatre valeurs : *pas "
 "de double*, *double, prend*, *double, passe* et *trop bon pour doubler*, "
@@ -442,7 +482,7 @@ msgstr ""
 "**δεν** υπάρχει ετυμηγορία, αντί να αφήνει να εννοηθεί ότι ένας "
 "υπολογισμός βρίσκεται σε εξέλιξη:"
 
-#: ../../source/manuel_eval.rst:193
+#: ../../source/manuel_eval.rst:206
 msgid ""
 "*pas de décision* — le régime n'y a pas droit ; le verdict de videau "
 "n'est jamais estimé (voir le badge *estimé*) ;"
@@ -450,7 +490,7 @@ msgstr ""
 "*καμία απόφαση* — το καθεστώς δεν τη δικαιούται· η ετυμηγορία κύβου δεν "
 "εκτιμάται ποτέ (βλ. το σήμα *εκτιμώμενο*)·"
 
-#: ../../source/manuel_eval.rst:195
+#: ../../source/manuel_eval.rst:208
 msgid ""
 "*non évaluable à ce score* — le moteur refuse la position, typiquement un"
 " score hors de l'horizon de la table d'équité de match, c'est-à-dire un "
@@ -460,7 +500,7 @@ msgstr ""
 "τυπικά ένα σκορ εκτός του ορίζοντα του πίνακα ισοδυναμίας αγώνα, δηλαδή "
 "μια πλευρά με περισσότερους από 64 πόντους προς κατάκτηση·"
 
-#: ../../source/manuel_eval.rst:198
+#: ../../source/manuel_eval.rst:211
 msgid ""
 "*videau adverse* et *videau mort (Crawford)* — le videau ne peut pas être"
 " retourné. Les équités restent affichées, à titre indicatif, mais aucune "
@@ -472,7 +512,7 @@ msgstr ""
 "επιλογή δεν φέρει απόκλιση: ένα σφάλμα είναι αυτό που κοστίζει μια "
 "επιλογή, και εδώ δεν υπάρχει επιλογή."
 
-#: ../../source/manuel_eval.rst:203
+#: ../../source/manuel_eval.rst:216
 msgid ""
 "En money game, les règles **Jacoby** et **Beaver** actives sur la "
 "position apparaissent sous le tableau de videau, en petits badges à côté "
@@ -486,7 +526,7 @@ msgstr ""
 "τον κανόνα Jacoby δεν είναι ο ίδιος υπολογισμός όπως χωρίς αυτόν, και "
 "τίποτα άλλο στην οθόνη δεν το δήλωνε."
 
-#: ../../source/manuel_eval.rst:209
+#: ../../source/manuel_eval.rst:222
 msgid ""
 "Sous la règle **Beaver**, la ligne *double, prend* vaut la meilleure "
 "réponse de l'adversaire autre que passer : prendre, ou *beaver* — "
@@ -504,7 +544,7 @@ msgstr ""
 "συμφέρει. Η ετυμηγορία και τα σφάλματα διαβάζονται σε αυτή τη γραμμή, "
 "όπως και χωρίς τον κανόνα· σε σκορ αγώνα ο κανόνας δεν ισχύει."
 
-#: ../../source/manuel_eval.rst:216
+#: ../../source/manuel_eval.rst:229
 msgid ""
 "Un troisième badge, **Videau max**, apparaît lorsque l'identifiant "
 "d'origine plafonne le videau — au score comme en money game. Celui-là ne "
@@ -523,7 +563,7 @@ msgstr ""
 "οποίο το blunderDB και το eXtreme Gammon μπορούν να ανακοινώσουν δύο "
 "διαφορετικές ετυμηγορίες για την ίδια θέση."
 
-#: ../../source/manuel_eval.rst:224
+#: ../../source/manuel_eval.rst:237
 msgid ""
 "Le **joueur au trait** et la **position du videau** s'éditent directement"
 " sur le plateau, comme en mode édition : cliquer le rectangle "
@@ -552,7 +592,7 @@ msgstr ""
 "-race-win-chances-are-read-or-convolved-cube-verdicts-are-never-"
 "estimated.md>`__) και πώς να επεκτείνετε το ακριβές πεδίο."
 
-#: ../../source/manuel_eval.rst:236
+#: ../../source/manuel_eval.rst:249
 msgid ""
 "Le **score** s'édite lui aussi directement sur le plateau, comme en mode "
 "édition : clic gauche sur le rectangle score d'un joueur décrémente son "
@@ -581,7 +621,7 @@ msgstr ""
 " Το σήμα γίνεται τότε σύνθετο («ακριβές (νίκη) · αξιολογημένο (κύβος)») "
 "για να το δηλώσει ρητά."
 
-#: ../../source/manuel_eval.rst:249
+#: ../../source/manuel_eval.rst:262
 msgid ""
 "Les **dés** s'éditent enfin de la même façon, et ce sont eux qui décident"
 " de la question posée : des dés posés font une décision de pions (la "
@@ -603,7 +643,7 @@ msgstr ""
 "αφαιρεί τα ζάρια για να τεθεί ερώτημα κύβου, και το επόμενο κλικ σε ένα "
 "ζάρι τα επαναφέρει όπως ήταν."
 
-#: ../../source/manuel_eval.rst:258
+#: ../../source/manuel_eval.rst:271
 msgid ""
 "*RETOUR ARRIERE*, ou *Effacer la position* dans le menu d'un clic droit "
 "en dehors du plateau, efface la position : plateau vide, score money (-1,"
@@ -621,11 +661,11 @@ msgstr ""
 "προεπιλογή. Η *Αρχική θέση*, στο ίδιο μενού, τοποθετεί τα πούλια ενός "
 "νέου παιχνιδιού με αυτές τις ίδιες τιμές."
 
-#: ../../source/manuel_eval.rst:268
+#: ../../source/manuel_eval.rst:281
 msgid "Cartes des scores et des jets"
 msgstr "Χάρτες σκορ και ζαριών"
 
-#: ../../source/manuel_eval.rst:270
+#: ../../source/manuel_eval.rst:283
 msgid ""
 "Un sélecteur à trois segments en tête du panneau choisit sa vue : "
 "**Décision** (le panneau décrit plus haut), **Scores** et **Jets**. Seule"
@@ -654,7 +694,7 @@ msgstr ""
 "στο επόμενο σημείο ελέγχου του και μετά συνεχίζει (βλ. :ref:`τον πίνακα "
 "Υπολογισμοί <manuel_calculs>`)."
 
-#: ../../source/manuel_eval.rst:282
+#: ../../source/manuel_eval.rst:295
 msgid ""
 "**Carte des scores.** Une décision de videau n'est pas une propriété du "
 "damier : les mêmes pions, le même compte de pips, se doublent à "
@@ -680,7 +720,7 @@ msgstr ""
 "αφού ο κύβος είναι νεκρός στο παιχνίδι Crawford. Μια θέση post-Crawford "
 "δεν πλαισιώνεται λοιπόν ποτέ σε κελί Crawford."
 
-#: ../../source/manuel_eval.rst:294
+#: ../../source/manuel_eval.rst:307
 msgid ""
 "Avec des dés, chaque case porte la lettre du meilleur coup à ce score (A "
 "le plus fréquent de la grille, puis B, C…) et son équité en dessous. Les "
@@ -711,7 +751,7 @@ msgid ""
 "qui bascule la vue Décision à ce score ; il passe sous la grille quand le"
 " panneau est étroit ; le volet d'une case au tiret dit *Refusé* et n'a "
 "pas **Évaluer**. Le sélecteur *Match en N* choisit la longueur ; sa "
-"valeur par défaut (9) se règle dans la configuration, onglet gammonNet, "
+"valeur par défaut (9) se règle dans la configuration, onglet *Moteurs*, "
 "ligne *Match par défaut*."
 msgstr ""
 "Με ζάρια, κάθε κελί φέρει το γράμμα της καλύτερης κίνησης σε αυτό το σκορ"
@@ -746,10 +786,10 @@ msgstr ""
 " αυτό το σκορ· πηγαίνει κάτω από το πλέγμα όταν ο πίνακας είναι στενός· "
 "το τμήμα ενός κελιού με παύλα λέει *Απορρίφθηκε* και δεν έχει "
 "**Αξιολόγηση**. Ο επιλογέας *Αγώνας N* επιλέγει το μήκος· η προεπιλεγμένη"
-" τιμή του (9) ρυθμίζεται στις ρυθμίσεις, καρτέλα gammonNet, γραμμή "
+" τιμή του (9) ρυθμίζεται στις ρυθμίσεις, καρτέλα *Μηχανές*, γραμμή "
 "*Προεπιλεγμένος αγώνας*."
 
-#: ../../source/manuel_eval.rst:325
+#: ../../source/manuel_eval.rst:338
 msgid ""
 "Les commandes ``sm`` et ``cm`` ouvrent cette vue. Elle remplace "
 "l'ancienne matrice du videau, dont la grille se calcule toujours hors de "
@@ -761,7 +801,7 @@ msgstr ""
 "διεπαφής με την εντολή γραμμής εντολών :ref:`cubematrix "
 "<cli_cubematrix>`."
 
-#: ../../source/manuel_eval.rst:329
+#: ../../source/manuel_eval.rst:342
 msgid ""
 "**Carte des jets.** La vue Jets évalue les 21 jets de la position, dés "
 "ignorés : pour chacun, le meilleur coup, l'équité du joueur au trait "
@@ -797,7 +837,7 @@ msgstr ""
 "που δεν έχει ακόμη το ρυθμισμένο βάθος είναι γκριζαρισμένη, με το κελί "
 "της διάστικτο."
 
-#: ../../source/manuel_eval.rst:344
+#: ../../source/manuel_eval.rst:357
 msgid ""
 "Sélectionner un jet laisse le plateau sur la position *avant* le jet : "
 "les dés du jet y sont posés et son meilleur coup y est dessiné en "
@@ -841,7 +881,7 @@ msgstr ""
 "περισσότερα ταμπλό), και τον *Χάρτη σκορ*. Η εντολή ``jets`` ανοίγει την "
 "προβολή."
 
-#: ../../source/manuel_eval.rst:362
+#: ../../source/manuel_eval.rst:375
 msgid ""
 "Une carte déjà calculée tant que blunderDB reste ouvert — des jets ou des"
 " scores, à la profondeur demandée ou à une profondeur qu'un calcul plus "
@@ -857,7 +897,7 @@ msgstr ""
 "της θέσης, του βάθους, του κλαδέματος ή του πίνακα ισοτιμιών αγώνα "
 "ξαναξεκινά την αναζήτηση."
 
-#: ../../source/manuel_eval.rst:368
+#: ../../source/manuel_eval.rst:381
 msgid ""
 "Une fois la carte des jets achevée, blunderDB calcule en fond les cartes "
 "un jet plus bas, pour que **Réponses** s'affiche aussitôt : les réponses "
@@ -888,11 +928,11 @@ msgstr ""
 "και βελτιώνουν στη συνέχεια. Ένας χάρτης που προετοιμάστηκε έτσι είναι, "
 "bit προς bit, αυτός που θα έδινε ένας άμεσος υπολογισμός."
 
-#: ../../source/manuel_eval.rst:384
+#: ../../source/manuel_eval.rst:397
 msgid "Panneau Données de référence"
 msgstr "Πίνακας Δεδομένα αναφοράς"
 
-#: ../../source/manuel_eval.rst:386
+#: ../../source/manuel_eval.rst:399
 msgid ""
 "Le panneau **Données de référence** réunit les tables du score. Il "
 "s'ouvre par *CTRL-MAJ-R* ou la commande ``ref``, sans base ouverte. Les "
@@ -914,7 +954,7 @@ msgstr ""
 "γραμμή είναι ο παίκτης για τον οποίο μιλάμε, η στήλη ο αντίπαλός του. "
 "Πέντε καρτέλες:"
 
-#: ../../source/manuel_eval.rst:393
+#: ../../source/manuel_eval.rst:406
 msgid ""
 "**MET** — la table d'équité de match Kazaross-XG2, de 1-away à 15-away, "
 "en pour cent de chances de gagner le match ;"
@@ -922,7 +962,7 @@ msgstr ""
 "**MET** — ο πίνακας ισοδυναμίας αγώνα Kazaross-XG2, από 1-away έως "
 "15-away, σε ποσοστό πιθανοτήτων νίκης στον αγώνα·"
 
-#: ../../source/manuel_eval.rst:395
+#: ../../source/manuel_eval.rst:408
 msgid ""
 "**Points de prise** — au videau 2 (de 2-away à 9-away) et au videau 4 (de"
 " 3-away à 9-away), chacun en deux grilles côte à côte : course longue "
@@ -932,11 +972,11 @@ msgstr ""
 "(από 3-away έως 9-away), καθένα σε δύο πλέγματα δίπλα-δίπλα: μακρύς "
 "αγώνας δρόμου (ζωντανός κύβος) και τελευταίο ζάρι (νεκρός κύβος)·"
 
-#: ../../source/manuel_eval.rst:398
+#: ../../source/manuel_eval.rst:411
 msgid "**Valeurs du gammon** — aux videaux 1, 2 et 4 ;"
 msgstr "**Τιμές του gammon** — με κύβο 1, 2 και 4·"
 
-#: ../../source/manuel_eval.rst:399
+#: ../../source/manuel_eval.rst:412
 msgid ""
 "**Agrégé** — une grille de 2-away à 9-away, dont une légende en tête "
 "rappelle l'organisation de chaque case. Elle porte trois lignes : le "
@@ -951,13 +991,13 @@ msgstr ""
 " σε αμυδρό χρώμα. Μια παύλα σημειώνει μια τιμή που ο πίνακας δεν ορίζει "
 "σε αυτό το σκορ·"
 
-#: ../../source/manuel_eval.rst:404
+#: ../../source/manuel_eval.rst:417
 msgid "**Nombres de Neil** — un raccourci de tête de la MET, dû à Neil Kazaross."
 msgstr ""
 "**Αριθμοί του Neil** — μια νοερή συντόμευση του MET, που οφείλεται στον "
 "Neil Kazaross."
 
-#: ../../source/manuel_eval.rst:406
+#: ../../source/manuel_eval.rst:419
 msgid ""
 "**Les nombres de Neil.** L'équité du meneur s'estime par E ≃ 50 % + "
 "(écart de score) × Neil(*n*), où *n* est l'away du **suiveur**. L'onglet "
@@ -992,11 +1032,11 @@ msgstr ""
 "2-away: η γραμμή του παίκτη που προηγείται στο 2-away δείχνει την τιμή "
 "του MET, σε αμυδρό χρώμα και χωρίς διαφορά."
 
-#: ../../source/manuel_eval.rst:423
+#: ../../source/manuel_eval.rst:436
 msgid "Amener une position dans le panneau Eval"
 msgstr "Μεταφορά μιας θέσης στον πίνακα Eval"
 
-#: ../../source/manuel_eval.rst:425
+#: ../../source/manuel_eval.rst:438
 msgid ""
 "Le panneau s'ouvre par défaut sur une position de bearoff, mais l'étude "
 "part le plus souvent d'une position déjà en main. Quatre gestes l'y "
@@ -1006,7 +1046,7 @@ msgstr ""
 " συνήθως από μια θέση που έχετε ήδη στα χέρια σας. Τέσσερις χειρισμοί τη "
 "φέρνουν εκεί:"
 
-#: ../../source/manuel_eval.rst:428
+#: ../../source/manuel_eval.rst:441
 msgid ""
 "**Clic droit sur le plateau**, dans un panneau d'analyse ou pendant la "
 "navigation d'un match, puis *Évaluer cette position* : le panneau Eval "
@@ -1024,7 +1064,7 @@ msgstr ""
 "ούτε στο πάνελ Αναζήτησης, όπου το δεξί κουμπί χρησιμεύει ήδη για την "
 "τοποθέτηση των πουλιών του άλλου χρώματος."
 
-#: ../../source/manuel_eval.rst:436
+#: ../../source/manuel_eval.rst:449
 msgid ""
 "**Clic droit sur le plateau, puis** *Évaluer dans un nouvel onglet* : une"
 " nouvelle vue, nommée *Variante de #n* (n étant le numéro de la vue "
@@ -1040,7 +1080,7 @@ msgstr ""
 " και την ανάλυσή της. Η επιλογή αυτή δεν προσφέρεται στο πάνελ "
 "Μεταγραφής."
 
-#: ../../source/manuel_eval.rst:442
+#: ../../source/manuel_eval.rst:455
 msgid ""
 "**CTRL-C puis CTRL-V** : copier la position depuis le panneau d'analyse, "
 "puis la coller une fois dans le panneau Eval. Le collage accepte aussi un"
@@ -1056,7 +1096,7 @@ msgstr ""
 "ArkID (η σημειογραφία του blunderDB, βλ. το :ref:`γλωσσάριο <glossaire>`)"
 " ή ένα ID GNUbg (GNU Backgammon): αρκεί να βρίσκεται στο πρόχειρο."
 
-#: ../../source/manuel_eval.rst:449
+#: ../../source/manuel_eval.rst:462
 msgid ""
 "**La commande** ``import XGID=…`` (ou ``import OGID=…``, ``import "
 "ArkID=…``) pour le cas où l'identifiant n'est pas dans le presse-papier "
@@ -1074,7 +1114,7 @@ msgstr ""
 "διαδρομή είναι στη συνέχεια ίδια με της επικόλλησης — ίδια ανάγνωση, ίδια"
 " αφαίρεση διπλότυπων, ίδιο άνοιγμα της εισαγόμενης θέσης."
 
-#: ../../source/manuel_eval.rst:457
+#: ../../source/manuel_eval.rst:470
 msgid ""
 "Un OGID ou un ArkID ne porte qu'une position : ni évaluation, ni "
 "commentaire. La position arrive donc sans analyse, exactement comme un "
@@ -1084,7 +1124,7 @@ msgstr ""
 " θέση φτάνει λοιπόν χωρίς ανάλυση, ακριβώς όπως ένα γυμνό XGID, και ο "
 "ενσωματωμένος αξιολογητής μπορεί να την συμπληρώσει στη συνέχεια."
 
-#: ../../source/manuel_eval.rst:461
+#: ../../source/manuel_eval.rst:474
 msgid ""
 "Un ID GNUbg se colle sous la forme que GNU Backgammon copie : l'ID de "
 "position et l'ID de match joints par deux-points "
@@ -1100,7 +1140,7 @@ msgstr ""
 "ούτε τα ζάρια, ούτε το σκορ: η θέση φτάνει τότε με σειρά του κάτω παίκτη,"
 " χωρίς ζάρια, σε παιχνίδι money, με τον κύβο στο κέντρο."
 
-#: ../../source/manuel_eval.rst:467
+#: ../../source/manuel_eval.rst:480
 msgid ""
 "Dans un OGID, la partie Crawford se lit au ``C`` qui suit la longueur du "
 "match (``7C``) : sans lui, un joueur à un point du but est après la "
@@ -1112,7 +1152,7 @@ msgstr ""
 "από το τέλος βρίσκεται μετά την Crawford. Σε ένα ArkID, είναι το ``c`` "
 "που ακολουθεί τα σκορ (``[14c]``), με το ίδιο αποτέλεσμα."
 
-#: ../../source/manuel_eval.rst:471
+#: ../../source/manuel_eval.rst:484
 msgid ""
 "Un ArkID s'obtient par *Copier l'ArkID* dans le menu d'une position (voir"
 " :ref:`menu_contextuel_actions`), par la commande ``arkid`` (voir "
@@ -1125,7 +1165,7 @@ msgstr ""
 "``positions.arkId``. Η επικολλημένη θέση καταλήγει στην ίδια γραμμή της "
 "βάσης με το πρωτότυπο."
 
-#: ../../source/manuel_eval.rst:476
+#: ../../source/manuel_eval.rst:489
 msgid ""
 "**Une capture d'écran du plateau** (eXtreme Gammon, thème par défaut) se "
 "lit de trois façons : coller l'image (*CTRL-V*), la glisser sur la "
@@ -1156,7 +1196,7 @@ msgstr ""
 "απορρίπτεται, με την αιτία στη γραμμή κατάστασης. Η ίδια ανάγνωση υπάρχει"
 " στη γραμμή εντολών (``capture``)."
 
-#: ../../source/manuel_eval.rst:488
+#: ../../source/manuel_eval.rst:501
 msgid ""
 "Le plateau du panneau Eval est un brouillon : la position y arrive sans "
 "son identifiant de base, de sorte qu'aucune modification faite ici ne "
@@ -1171,7 +1211,7 @@ msgstr ""
 "(πούλια, κύβος, ζάρια, σκορ), και η αξιολόγηση ακολουθεί κάθε "
 "τροποποίηση."
 
-#: ../../source/manuel_eval.rst:494
+#: ../../source/manuel_eval.rst:507
 msgid ""
 "Dans l'autre sens, *CTRL-C* copie le plateau du panneau Eval dans le "
 "presse-papier, avec un XGID recalculé à partir des pions posés — donc "
@@ -1186,7 +1226,7 @@ msgstr ""
 " blunderDB. Μόνο η θέση ταξιδεύει: η αξιολόγηση που εμφανίζει ο πίνακας "
 "δεν είναι εγγραφή της βάσης και δεν συνοδεύει την αντιγραφή."
 
-#: ../../source/manuel_eval.rst:500
+#: ../../source/manuel_eval.rst:513
 msgid ""
 "En quittant le panneau Eval, la position consultée auparavant est "
 "restaurée : le brouillon n'est jamais enregistré tout seul."
@@ -1194,7 +1234,7 @@ msgstr ""
 "Φεύγοντας από τον πίνακα Eval, η θέση που εξεταζόταν προηγουμένως "
 "αποκαθίσταται: το προσχέδιο δεν αποθηκεύεται ποτέ από μόνο του."
 
-#: ../../source/manuel_eval.rst:503
+#: ../../source/manuel_eval.rst:516
 msgid ""
 "Lorsque la position est un bearoff pur (tous les pions des deux joueurs "
 "dans leur jan) et qu'aucun dé n'est posé, la décision de videau affiche, "
@@ -1204,7 +1244,7 @@ msgstr ""
 "τεταρτημόριό τους) και δεν είναι τοποθετημένο κανένα ζάρι, η απόφαση "
 "κύβου εμφανίζει, για τον παίκτη στη βολή:"
 
-#: ../../source/manuel_eval.rst:507
+#: ../../source/manuel_eval.rst:520
 msgid ""
 "en régime *exact* : les équités money (cubeless, sans double, "
 "double/prend, double/passe) et le **verdict de videau money** (pas de "
@@ -1217,7 +1257,7 @@ msgstr ""
 "διπλασιασμός/πάσο ή πολύ καλό για διπλασιασμό) — εκτός σκορ αγώνα, βλ. "
 "παραπάνω για την περίπτωση του σκορ,"
 
-#: ../../source/manuel_eval.rst:512
+#: ../../source/manuel_eval.rst:525
 msgid ""
 "en régime *évalué* : les mêmes équités et le même verdict à quatre "
 "valeurs, mais **joués par gammonNet** (recherche + modèle de videau "
@@ -1230,7 +1270,7 @@ msgstr ""
 "διαθέσιμες **ακόμη και στο σκορ αγώνα**, κάτι που το εκτιμώμενο καθεστώς "
 "δεν μπόρεσε ποτέ να προσφέρει·"
 
-#: ../../source/manuel_eval.rst:517
+#: ../../source/manuel_eval.rst:530
 msgid ""
 "en régime *estimé* : le verdict de videau n'est alors volontairement pas "
 "affiché — seule la probabilité de gain, dans le tableau de faits, "
@@ -1240,7 +1280,7 @@ msgstr ""
 "εμφανίζεται — μόνο η πιθανότητα νίκης, στον πίνακα γεγονότων, "
 "συνοδευόμενη από το περιθώριο σφάλματός της, παραμένει διαθέσιμη."
 
-#: ../../source/manuel_eval.rst:521
+#: ../../source/manuel_eval.rst:534
 msgid ""
 "Dès que des dés sont posés sur une position de course, cette décision de "
 "videau *avant le jet* disparaît — le plateau demande alors une décision "
@@ -1256,7 +1296,7 @@ msgstr ""
 "λίστας των κινήσεων, δίπλα στο EPC, το οποίο παραμένει εμφανές ακριβώς "
 "στα αριστερά."
 
-#: ../../source/manuel_eval.rst:528
+#: ../../source/manuel_eval.rst:541
 msgid ""
 "Un badge indique le régime : **exact** (valeur lue dans une base de "
 "données two-sided), **évalué · <profondeur>** (joué par gammonNet — la "
@@ -1279,7 +1319,7 @@ msgstr ""
 "εμφανιζόταν κατά την αναμονή. Βλ. :ref:`epc_methodologie` για τον ακριβή "
 "ορισμό των τριών καθεστώτων και των υποθέσεών τους."
 
-#: ../../source/manuel_eval.rst:538
+#: ../../source/manuel_eval.rst:551
 msgid ""
 "**Élargir le domaine exact.** La table calculée au premier lancement "
 "couvre 6 pions par joueur. Deux moyens d'aller au-delà, dans l'onglet "
@@ -1289,7 +1329,7 @@ msgstr ""
 "εκκίνηση καλύπτει 6 πούλια ανά παίκτη. Δύο τρόποι να πάτε παραπέρα, στην "
 "καρτέλα *Bearoff* των ρυθμίσεων:"
 
-#: ../../source/manuel_eval.rst:542
+#: ../../source/manuel_eval.rst:555
 msgid ""
 "calculer une table deux faces plus large — jusqu'à TS-06-15 si la machine"
 " a la mémoire pour. L'onglet annonce la taille, la mémoire et le temps "
@@ -1303,7 +1343,7 @@ msgstr ""
 " συνεχίζει. Ένας ακυρωμένος υπολογισμός αφήνει ένα αρχείο ``.part`` που "
 "δεν διαβάζεται ποτέ ως πίνακας·"
 
-#: ../../source/manuel_eval.rst:548
+#: ../../source/manuel_eval.rst:561
 msgid ""
 "indiquer un fichier ``.bd`` two-sided de gnubg quelconque. La base au "
 "domaine le plus large l'emporte automatiquement."
@@ -1311,7 +1351,7 @@ msgstr ""
 "ορισμός οποιουδήποτε αρχείου ``.bd`` two-sided του gnubg. Η βάση με το "
 "ευρύτερο πεδίο υπερισχύει αυτόματα."
 
-#: ../../source/manuel_eval.rst:551
+#: ../../source/manuel_eval.rst:564
 msgid ""
 "**Le plateau du panneau est un brouillon, et il est retenu.** Quitter le "
 "panneau Eval puis y revenir retrouve la position sur laquelle on l'a "
@@ -1331,7 +1371,7 @@ msgstr ""
 "στη βάση στο μεταξύ — το πρόχειρο δεν έχει ταυτότητα θέσης και η "
 "αξιολόγησή του υπολογίζεται εκ νέου κατά την άφιξη αντί να μεταφέρεται."
 
-#: ../../source/manuel_eval.rst:560
+#: ../../source/manuel_eval.rst:573
 msgid ""
 "**Mode défi.** La case *Défi*, dans la bande d'en-tête, active un mode "
 "entraînement : à chaque modification de la position, les valeurs de trois"
@@ -1370,7 +1410,7 @@ msgstr ""
 "κάθε πλευράς, και έπειτα να αποφανθείτε για τον κύβο ή για την κίνηση που"
 " πρέπει να παιχτεί, πριν επαληθεύσετε. Η ρύθμιση απομνημονεύεται."
 
-#: ../../source/manuel_eval.rst:580
+#: ../../source/manuel_eval.rst:593
 msgid ""
 "**Sans base ouverte.** Le panneau Eval n'a pas besoin de base : on y "
 "pose, colle (*CTRL-V*) et modifie une position, on l'évalue, on la roule,"
@@ -1409,7 +1449,7 @@ msgstr ""
 "καταγράφεται (το ημερολόγιο το αναφέρει). Η Διεύθυνση τουρνουά απαιτεί "
 "ανοιχτή βάση."
 
-#: ../../source/manuel_eval.rst:596
+#: ../../source/manuel_eval.rst:609
 msgid ""
 "Pour fermer le panneau Eval, appuyer sur *CTRL-E* ou basculer sur un "
 "autre onglet."
@@ -1417,11 +1457,11 @@ msgstr ""
 "Για να κλείσετε τον πίνακα Eval, πατήστε *CTRL-E* ή μεταβείτε σε άλλη "
 "καρτέλα."
 
-#: ../../source/manuel_eval.rst:601
+#: ../../source/manuel_eval.rst:614
 msgid "Méthodologie et hypothèses du panneau Eval"
 msgstr "Μεθοδολογία και υποθέσεις του πίνακα Eval"
 
-#: ../../source/manuel_eval.rst:603
+#: ../../source/manuel_eval.rst:616
 msgid ""
 "Chaque valeur affichée par le panneau repose sur des hypothèses précises,"
 " énoncées ici exhaustivement."
@@ -1429,7 +1469,7 @@ msgstr ""
 "Κάθε τιμή που εμφανίζεται στον πίνακα βασίζεται σε συγκεκριμένες "
 "υποθέσεις, που διατυπώνονται εδώ εξαντλητικά."
 
-#: ../../source/manuel_eval.rst:606
+#: ../../source/manuel_eval.rst:619
 msgid ""
 "**Domaine.** La *zone course* — probabilité de gain et verdict de videau "
 "— ne traite que le bearoff pur : tous les pions restants des deux joueurs"
@@ -1441,7 +1481,7 @@ msgstr ""
 " στο σπίτι τους. Η θέση αποτιμάται *πριν από τη ζαριά*· τα τυχόν "
 "τοποθετημένα ζάρια αγνοούνται."
 
-#: ../../source/manuel_eval.rst:611
+#: ../../source/manuel_eval.rst:624
 msgid ""
 "Les **blocs EPC**, eux, vont plus loin : un camp obtient son EPC dès que "
 "son pion le plus éloigné tient dans la table une face chargée. Avec la "
@@ -1465,7 +1505,7 @@ msgstr ""
 "γωνία του μπλοκ κούρσας («OS-08») — χωρίς αυτό θα διάβαζε κανείς «έξι» εξ"
 " ορισμού και θα πίστευε την πλευρά εντελώς μέσα."
 
-#: ../../source/manuel_eval.rst:621
+#: ../../source/manuel_eval.rst:634
 msgid ""
 "**Blocs EPC (toujours exacts).** L'EPC, le nombre moyen de lancers et "
 "l'écart type proviennent de la distribution exacte du nombre de lancers "
@@ -1486,7 +1526,7 @@ msgstr ""
 "ελαχιστοποιεί τις δικές του ζαριές αγνοώντας τον αντίπαλο — αυτός είναι ο"
 " καθιερωμένος ορισμός του EPC."
 
-#: ../../source/manuel_eval.rst:630
+#: ../../source/manuel_eval.rst:643
 msgid ""
 "**Probabilité de gain, régime exact.** Lecture directe dans la base two-"
 "sided disponible la plus large (TS-06-06 calculée au premier lancement, "
@@ -1502,7 +1542,7 @@ msgstr ""
 "βέλτιστο two-sided παιχνίδι και των δύο πλευρών: καμία πρόσθετη υπόθεση, "
 "σφάλμα περιορισμένο στην κβάντιση (< 0,002 %)."
 
-#: ../../source/manuel_eval.rst:636
+#: ../../source/manuel_eval.rst:649
 msgid ""
 "**Probabilité de gain, régime estimé.** Hors du domaine de la base : la "
 "probabilité est obtenue en convoluant les deux distributions one-sided "
@@ -1517,7 +1557,7 @@ msgstr ""
 " διόρθωσης, βαθμονομημένης εκτός σύνδεσης έναντι της βάσης TS-06-11. "
 "Τρεις υποθέσεις:"
 
-#: ../../source/manuel_eval.rst:642
+#: ../../source/manuel_eval.rst:655
 msgid ""
 "**indépendance** des deux processus de sortie — structurelle en course, "
 "sans contact il n'y a aucune interaction ;"
@@ -1525,7 +1565,7 @@ msgstr ""
 "**ανεξαρτησία** των δύο διαδικασιών εξόδου — δομική στην κούρσα, χωρίς "
 "επαφή δεν υπάρχει καμία αλληλεπίδραση·"
 
-#: ../../source/manuel_eval.rst:645
+#: ../../source/manuel_eval.rst:658
 msgid ""
 "**jeu one-sided optimal des deux camps** — c'est *l'approximation* : en "
 "réalité le joueur mené dévie pour jouer la variance et le meneur pour la "
@@ -1538,7 +1578,7 @@ msgstr ""
 "αποτέλεσμα είναι μια αντισυμμετρική μεροληψία (η συνέλιξη υπερβάλλει το "
 "προβάδισμα του προπορευόμενου) την οποία η διόρθωση απορροφά στατιστικά·"
 
-#: ../../source/manuel_eval.rst:650
+#: ../../source/manuel_eval.rst:663
 msgid ""
 "la **correction** a été calibrée et validée sur le domaine de l'oracle "
 "(jusqu'à 11 pions par joueur). Erreur résiduelle mesurée : écart type "
@@ -1553,7 +1593,7 @@ msgstr ""
 "προεκτείνεται** — η τάση είναι μονότονη αλλά κανένα oracle δεν την "
 "πιστοποιεί."
 
-#: ../../source/manuel_eval.rst:656
+#: ../../source/manuel_eval.rst:669
 msgid ""
 "**Équités et verdict de videau (régime exact seulement).** Les équités "
 "affichées sont celles du **money game, sans Jacoby**, dans le référentiel"
@@ -1572,7 +1612,7 @@ msgstr ""
 "ανακατασκευάζεται ακριβώς από τις αποθηκευμένες ισοδυναμίες, σύμφωνα με "
 "τον κανόνα του GNUbg, επικυρωμένο ένα προς ένα έναντι της ανάλυσής του."
 
-#: ../../source/manuel_eval.rst:664
+#: ../../source/manuel_eval.rst:677
 #, no-python-format
 msgid ""
 "Les équités cubeful supposent un **jeu de videau optimal des deux camps "
@@ -1598,7 +1638,7 @@ msgstr ""
 " έναντι +0,475 στο XG). Η εμφανιζόμενη **απόφαση**, ωστόσο, συμπίπτει με "
 "εκείνη των μηχανών."
 
-#: ../../source/manuel_eval.rst:675
+#: ../../source/manuel_eval.rst:688
 msgid ""
 "**Probabilité de gain et verdict, régime évalué.** Hors du domaine exact,"
 " la probabilité de gain provient de la sortie brute de gammonNet "
@@ -1618,7 +1658,7 @@ msgstr ""
 "μπορούσε να κάνει (βλ. παρακάτω) και επιτρέπει, μόνο αυτό από τα τρία "
 "καθεστώτα μαζί με το ακριβές, μια ετυμηγορία **στο σκορ αγώνα**."
 
-#: ../../source/manuel_eval.rst:683
+#: ../../source/manuel_eval.rst:696
 #, no-python-format
 msgid ""
 "Ce régime a été mesuré, pas seulement supposé, contre la table two-sided "
@@ -1650,7 +1690,7 @@ msgstr ""
 "αποκλίνουν περισσότερο σε μια οριακή απόφαση — όχι ένα διάχυτο σφάλμα που"
 " θα κόστιζε ισοδυναμία παντού."
 
-#: ../../source/manuel_eval.rst:696
+#: ../../source/manuel_eval.rst:709
 msgid ""
 "Cette mesure porte sur des décisions **money**, en course. Le verdict au "
 "score de match — que ce régime est seul à savoir rendre — et les "
@@ -1662,7 +1702,7 @@ msgstr ""
 "επαφής δεν έχουν δημοσιευμένη μέτρηση: τα παραπάνω δεν μεταφέρονται σε "
 "αυτές τις περιπτώσεις."
 
-#: ../../source/manuel_eval.rst:700
+#: ../../source/manuel_eval.rst:713
 msgid ""
 "**Pourquoi pas plus profond que 2 plis ?** Parce que la mesure dit que "
 "cela ne rapporte rien. Une décision de pions à 3 plis évalue le réseau "
@@ -1687,28 +1727,28 @@ msgstr ""
 "το 0,020, το κατώφλι από το οποίο το eXtreme Gammon μιλά για σφάλμα. Ανά "
 "απόφαση, όλες οι περιπτώσεις μαζί, το κέρδος είναι 0,0000."
 
-#: ../../source/manuel_eval.rst:711
+#: ../../source/manuel_eval.rst:724
 msgid ""
 "Les 2 plis restent donc le défaut ; 3 et 4 plis se choisissent dans "
-"l'onglet *gammonNet* de la configuration. À 3 et 4 plis, comme dans "
-"GNUbg, seule la racine compare plusieurs coups : à chaque nœud intérieur,"
-" la réplique retenue est la meilleure à 0 pli, seule approfondie. Il ne "
+"l'onglet *Moteurs* de la configuration. À 3 et 4 plis, comme dans GNUbg, "
+"seule la racine compare plusieurs coups : à chaque nœud intérieur, la "
+"réplique retenue est la meilleure à 0 pli, seule approfondie. Il ne "
 "s'agit pas de dire que 3 plis ne vaut rien en général, mais que sur *ce* "
 "réseau, avec ce filtre, il ne paie pas l'attente de quelqu'un devant un "
 "panneau. La mesure est reproductible (``TestThreePlyMeasure``) et la "
 "conclusion se rejugera si le réseau change."
 msgstr ""
 "Τα 2 ply παραμένουν επομένως η προεπιλογή· τα 3 και 4 ply επιλέγονται "
-"στην καρτέλα *gammonNet* της διαμόρφωσης. Στα 3 και 4 ply, όπως στο "
-"GNUbg, μόνο η ρίζα συγκρίνει περισσότερες κινήσεις: σε κάθε εσωτερικό "
-"κόμβο, η απάντηση που κρατιέται είναι η καλύτερη στα 0 ply, και μόνο αυτή"
-" εξετάζεται βαθύτερα. Δεν σημαίνει ότι τα 3 ply δεν αξίζουν τίποτα "
-"γενικά, αλλά ότι σε *αυτό* το δίκτυο, με αυτό το φίλτρο, δεν πληρώνουν "
-"την αναμονή κάποιου που κάθεται μπροστά σε έναν πίνακα. Η μέτρηση είναι "
+"στην καρτέλα *Μηχανές* της διαμόρφωσης. Στα 3 και 4 ply, όπως στο GNUbg, "
+"μόνο η ρίζα συγκρίνει περισσότερες κινήσεις: σε κάθε εσωτερικό κόμβο, η "
+"απάντηση που κρατιέται είναι η καλύτερη στα 0 ply, και μόνο αυτή "
+"εξετάζεται βαθύτερα. Δεν σημαίνει ότι τα 3 ply δεν αξίζουν τίποτα γενικά,"
+" αλλά ότι σε *αυτό* το δίκτυο, με αυτό το φίλτρο, δεν πληρώνουν την "
+"αναμονή κάποιου που κάθεται μπροστά σε έναν πίνακα. Η μέτρηση είναι "
 "αναπαραγώγιμη (``TestThreePlyMeasure``) και το συμπέρασμα θα ξανακριθεί "
 "αν το δίκτυο αλλάξει."
 
-#: ../../source/manuel_eval.rst:719
+#: ../../source/manuel_eval.rst:732
 #, no-python-format
 msgid ""
 "**Pourquoi le verdict estimé n'existe-t-il pas ?** Ce qui suit vise "
@@ -1740,7 +1780,7 @@ msgstr ""
 "αναζήτηση που παίζει την τροχιά, όχι μια στατιστική σύνοψη, που καλύπτει "
 "αυτό το κενό."
 
-#: ../../source/manuel_eval.rst:732
+#: ../../source/manuel_eval.rst:745
 msgid ""
 "Les bases de bearoff sont des tables mathématiques immuables. blunderDB "
 "les calcule lui-même, à l'identique de l'outil ``makebearoff`` de GNUbg —"

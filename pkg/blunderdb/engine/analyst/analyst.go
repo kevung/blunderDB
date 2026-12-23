@@ -11,7 +11,6 @@ package analyst
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -52,15 +51,16 @@ type Engine interface {
 	NewEvaluator(s Settings, b Budget) (Evaluator, error)
 }
 
-// Capabilities is what a caller may ask of an engine. Asking for more is
-// never an error: the engine answers without it.
+// Capabilities is what a caller may ask of an engine. What an engine lacks is
+// refused where it would change the answer (Refusal, CheckTable, Choose),
+// never approximated in silence.
 type Capabilities struct {
 	// Beavers: the verdict of a money cube accounts for the session's beaver
-	// rule.
+	// rule. Without it, a position where the opponent would beaver is refused.
 	Beavers bool
 	// MET: the engine values a match score with the library's match equity
 	// table. Without it the engine's table is fixed, and must be Kazaross-XG2
-	// (see Table).
+	// (see Table), and a match score is refused under another (CheckTable).
 	MET bool
 	// Pruning: Settings.PruneK means something.
 	Pruning bool
@@ -80,27 +80,36 @@ type Level struct {
 	Instant bool
 }
 
+// Text is the level as a user reads it, its depth first: "2-ply (Smart)", or
+// the name alone when it is a depth already.
+func (l Level) Text() string {
+	if t := domain.AnalysisDepthText(l.Depth); t != l.Depth {
+		return t + " (" + l.Name + ")"
+	}
+	return l.Name
+}
+
 // Settings is what one evaluation is asked to run.
 type Settings struct {
 	// Engine is an engine's name; "" is the default engine.
-	Engine string
+	Engine string `json:"engine"`
 	// Level is one of the engine's level names.
-	Level string
+	Level string `json:"level"`
 	// PruneK is the pruning width of an engine that prunes, 0 for its own.
-	PruneK int
+	PruneK int `json:"pruneK"`
 	// Candidates bounds the checker plays returned, 0 for all of them.
-	Candidates int
+	Candidates int `json:"candidates"`
 }
 
 // Resolve finds the engine and the level s names.
 func (s Settings) Resolve() (Engine, Level, error) {
 	e, ok := ByName(s.Engine)
 	if !ok {
-		return nil, Level{}, fmt.Errorf("analyst: unknown engine %q", s.Engine)
+		return nil, Level{}, unknownEngine(s.Engine)
 	}
 	l, ok := e.Level(s.Level)
 	if !ok {
-		return nil, Level{}, fmt.Errorf("analyst: %s has no level %q", e.Identity().Name, s.Level)
+		return nil, Level{}, noLevel(e, s.Level)
 	}
 	return e, l, nil
 }

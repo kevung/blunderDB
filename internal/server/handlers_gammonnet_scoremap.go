@@ -15,6 +15,8 @@ import (
 // analysis workers.
 
 type scoreMapReq struct {
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine   gammonNetOnly    `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
 	// MatchLength is odd, 3 to 15 (default 9).

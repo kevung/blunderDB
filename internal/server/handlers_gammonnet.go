@@ -3,12 +3,15 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -37,9 +40,33 @@ import (
 // /v1/gammonnet.analyzeMissing.cancel route, cancels either sweep by job id.
 
 type gammonnetAnalyzeReq struct {
-	Ply        int `json:"ply"`
-	PruneK     int `json:"pruneK"`
-	Candidates int `json:"candidates"`
+	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
+	Engine string `json:"engine,omitempty"`
+	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default) for Grebe, "2-ply" for
+	// gammonNet, in place of Ply.
+	Level string `json:"level,omitempty"`
+	// Ply and PruneK are gammonNet's depth and pruning width, refused with an
+	// engine that has none.
+	Ply        *int `json:"ply,omitempty"`
+	PruneK     int  `json:"pruneK"`
+	Candidates int  `json:"candidates"`
+}
+
+// gammonNetOnly is the "engine" a request may name on a route that runs on
+// gammonNet alone: any other name is an invalid body, never ignored.
+type gammonNetOnly string
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (e *gammonNetOnly) UnmarshalJSON(b []byte) error {
+	var name string
+	if err := json.Unmarshal(b, &name); err != nil {
+		return err
+	}
+	if name != "" && !strings.EqualFold(name, gammonnet.Identity.Name) {
+		return fmt.Errorf("this route runs on %s only, not on %q", gammonnet.Identity.Name, name)
+	}
+	*e = gammonNetOnly(name)
+	return nil
 }
 
 func (s *Server) gammonnetRoutes() []route {
@@ -90,13 +117,21 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, gathe
 	// Canonical parameters (ADR-0013) when unset — the engine already clamps
 	// ply, but pruneK/candidates of 0 would mean "no limit" to the
 	// searcher/renderer rather than "use the canonical default", so pin them here.
-	if req.PruneK <= 0 {
-		req.PruneK = 12
+	var pruneK *int
+	if req.PruneK > 0 {
+		pruneK = &req.PruneK
 	}
 	if req.Candidates <= 0 {
 		req.Candidates = 10
 	}
-	s.runAnalysisSweep(w, r, analyst.AtPly(req.Ply, req.PruneK, req.Candidates), gather)
+	settings, err := analyst.Choice{
+		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: pruneK, Candidates: req.Candidates, Batch: true,
+	}.Choose(0, 12)
+	if err != nil {
+		writeErrorCode(w, CodeInvalid, err.Error())
+		return
+	}
+	s.runAnalysisSweep(w, r, settings, gather)
 }
 
 // runAnalysisSweep is the shell every sweep shares, whatever the engine:
@@ -119,6 +154,18 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	scope := scopeOf(r)
 	if s.refuseAnalysis(w, scope) {
 		return
+	}
+	if !eng.Capabilities().MET {
+		// Before the stream opens, so that the refusal is an ordinary 400.
+		metID, _, err := mets.Current(ctx, s.opts.Storage, scope)
+		if err != nil {
+			writeStorageError(w, err)
+			return
+		}
+		if err := analyst.CheckTable(eng, metID); err != nil {
+			writeErrorCode(w, CodeInvalid, err.Error())
+			return
+		}
 	}
 	// One sweep per tenant: two do not go twice as fast, they halve each
 	// other's cores while both write analyses into the rows the other is
@@ -171,6 +218,17 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 
 	metID, met = analyst.Table(eng, metID, met)
 
+	ids := make([]int64, total)
+	for i := range positions {
+		ids[i] = positions[i].ID
+	}
+	played, err := storage.PlayedCheckerMoves(ctx, s.opts.Storage, scope, ids, nil)
+	if err != nil {
+		end("error")
+		emit(map[string]any{"event": "error", "error": errorBodyFor(w, err)})
+		return
+	}
+
 	// The positions of a sweep are independent: the daemon's shared engine
 	// workers take them one at a time (analysisPool), in turn with the other
 	// tenants' work, each on its own reused evaluator.
@@ -205,7 +263,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		return func(get searcherFor) {
 			cost := get.clock()
 			ev, release := boundEvaluator(ctx, get, settings)
-			analysis, err := analyst.Analyze(ev, pos, met, settings)
+			analysis, err := analyst.Analyze(ev, pos, met, settings, played[pos.ID]...)
 			release()
 			if !spend(cost()) {
 				quotaSpent.Store(true)
@@ -319,26 +377,13 @@ func gammonnetPositionsWithoutAnalysis(ctx context.Context, s storage.Storage, s
 	return missing, nil
 }
 
-// gammonnetPositionsWithStaleAnalysis snapshots every position in scope whose
-// stored analysis is entirely the engine's of settings but stale at its level
-// — the server-side twin of database.StaleAnalysisIDs, sharing its predicate
-// (engine.Identity.IsStale) rather than a second copy. A position with no
-// analysis at all is left to analyzeMissing, not this sweep; one carrying any
-// other engine's entry is never touched.
+// gammonnetPositionsWithStaleAnalysis snapshots the positions
+// rollouts.StaleAnalysisIDs lists, the desktop's and the CLI's list too. A
+// position with no analysis at all is left to analyzeMissing.
 func gammonnetPositionsWithStaleAnalysis(ctx context.Context, s storage.Storage, scope string, settings analyst.Settings) ([]domain.Position, error) {
-	eng, level, err := settings.Resolve()
+	staleIDs, err := rollouts.StaleAnalysisIDs(ctx, s, scope, settings)
 	if err != nil {
 		return nil, err
-	}
-	identity := eng.Identity()
-	var staleIDs []int64
-	for rec, err := range s.Analyses().WithEngine(ctx, scope, identity.LabelPrefix()) {
-		if err != nil {
-			return nil, err
-		}
-		if identity.IsStale(rec.Analysis, level.Depth) {
-			staleIDs = append(staleIDs, rec.PositionID)
-		}
 	}
 	if ctx.Err() != nil || len(staleIDs) == 0 {
 		return nil, nil

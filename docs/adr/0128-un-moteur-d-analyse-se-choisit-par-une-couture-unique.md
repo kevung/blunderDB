@@ -20,17 +20,24 @@ le beaver et a sa propre table d'équité de match.
 2. **Un niveau est un nom**, jamais un nombre de plis. Il porte l'étiquette de profondeur sous
    laquelle il s'enregistre et dit s'il est assez rapide pour un geste. gammonNet nomme les siens
    « 0-ply » à « 4-ply ».
-3. **Une capacité absente n'est pas une erreur** : beaver, table au choix, élagage. Un moteur à
-   table fixe ne reçoit pas celle de la bibliothèque et son verdict s'enregistre avec un `met_id`
-   nul, qui se lit Kazaross-XG2 (ADR-0068) : sa table doit être celle-là. C'est le cas de Grebe ;
-   une autre table fixe devra être marquée. Ce que le panneau ajoute à la décision (chances avant le jet, course) est une
+3. **Une capacité absente se refuse là où elle changerait la réponse**, jamais approchée en
+   silence. Sans beaver, une décision d'argent où l'adversaire en ferait un est refusée ; sans
+   table au choix, un score de match sous une autre table l'est aussi, et un lot entier dès son
+   départ (`CheckTable`) ; un niveau, un nombre de plis ou un élagage que le moteur n'a pas est une
+   erreur (`Choice.Choose`, seule lecture d'un choix pour les trois modes). Le verdict d'un moteur
+   à table fixe s'enregistre avec un `met_id` nul, qui se lit Kazaross-XG2 (ADR-0068) : sa table
+   doit être celle-là. C'est le cas de Grebe ; une autre table fixe devra être marquée. Ce que le panneau ajoute à la décision (chances avant le jet, course) est une
    interface facultative.
 4. **Deux moteurs, un par source d'analyse.** Péremption et remplacement sont des méthodes de
    `engine.Identity` : un moteur ne périme et ne remplace que ses propres entrées. Le remplacement
-   suit l'étiquette du verdict écrit. Une ligne dont la vue principale porte l'entrée d'un autre
-   moteur n'est jamais périmée, moteur embarqué compris ; une source présente seulement dans
-   `AllCheckerAnalyses` ou `AllCubeAnalyses` n'empêche pas la péremption, et le remplacement la
-   garde.
+   suit l'étiquette du verdict écrit. Une ligne dont la vue principale porte une analyse importée
+   n'est jamais périmée ; l'entrée d'un autre moteur embarqué ne l'empêche pas de l'être, où
+   qu'elle se tienne. Une source présente seulement dans `AllCheckerAnalyses` ou
+   `AllCubeAnalyses` n'empêche pas la péremption, et le remplacement la garde. Le préfiltre lit
+   les lignes de tous les moteurs embarqués, la colonne n'en nommant qu'un. Un lot ne comble
+   toujours qu'un trou (ADR-0013) : seul l'enregistrement d'un verdict affiché ajoute un moteur à
+   côté de l'autre, si la même table a servi aux deux. `met_id` suit le moteur que nomment les
+   colonnes de la ligne.
 5. **Une seule échelle sort de la couture** : celle de l'ADR-0019.
 6. **Un seul budget de cœurs** (`ProcessCores`) et une seule place de lot par bibliothèque, quel
    que soit le moteur. Une annulation s'enveloppe dans `context.Canceled`.
@@ -44,10 +51,26 @@ le beaver et a sa propre table d'équité de match.
 
 - Ajouter un moteur : son paquet, son adaptateur dans `analyst`, une ligne du registre, et
   son dialecte de notation (écrit-il « * » sur une frappe ?) dans `engine.EngineMarksHits` et son
-  double `engineMarksHits` de `frontend/src/utils/moveNotation.js`. L'offrir à
-  l'utilisateur est un travail à part : aucun écran, drapeau ni route ne propose de choix ici.
+  double `engineMarksHits` de `frontend/src/utils/moveNotation.js`.
+  La ligne de commande, les routes et l'interface le proposent alors d'elles-mêmes ; un palier de
+  plus à un moteur ne demande que son nom dans `Levels` et son rang (ci-dessous).
+- **Un niveau s'affiche par sa profondeur, s'enregistre sous son nom.** Un joueur choisit une
+  profondeur : « 1-ply (Quick) » et « 2-ply (Smart) » dans un menu, « Grebe 2-ply » pour désigner
+  une analyse. L'étiquette en base et l'identité du moteur ne changent pas. La règle est dans
+  `domain.AnalysisDepthText` et son double `frontend/src/utils/depthLabel.js` ; la profondeur
+  affichée est aussi un synonyme du niveau pour la CLI et le démon.
+- Sans niveau donné, un moteur autre que gammonNet prend son plus rapide à l'écran et son plus
+  fort pour un lot (`Choice.Batch`), dans les trois modes.
+- **Un lot évalue tout coup joué** (`Analyze`), au-delà des candidats demandés et du filtre du
+  moteur : une décision sans équité sort des statistiques sans avertir.
+- Une ligne que deux moteurs partagent n'est périmée que sous la table qui l'a évaluée
+  (`rollouts.StaleAnalysisIDs`) : une vue ne classe pas des équités de deux tables.
+- Le premier chiffre d'un geste est toujours celui de gammonNet 0-ply, seul niveau `Instant` : le
+  moteur d'affichage le remplace au repos, sous son nom, et s'annule. Cartes de scores et de jets,
+  rollouts, transcription et entraînement restent à gammonNet.
 - Une étiquette de profondeur sans « -ply » est inconnue de `domain.AnalysisDepthRank` : le moteur
   qui en introduit une lui donne son rang, sinon la fusion la classe sous toutes les autres.
+  Quick et Smart valent 1 et 2 plis.
 - Les requêtes qui gardent `analysis.met_id` ne nomment que gammonNet, seul à avoir une table au
   choix ; un second moteur qui l'aurait devrait y entrer.
 - `analysttest.Fake`, moteur factice sans aucune capacité, passe par le lot, le panneau et le

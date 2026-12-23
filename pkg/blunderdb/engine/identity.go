@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -32,29 +33,66 @@ func (id Identity) Owns(label string) bool {
 // whatever the version. An analysis with no entry at all is nobody's and
 // answers false.
 func (id Identity) OwnsAnalysis(a *domain.PositionAnalysis) bool {
-	ours, sawAny := true, false
-	eachEntry(a, func(label, _ string) {
-		sawAny = true
-		ours = ours && id.Owns(label)
-	})
-	return sawAny && ours
+	return OwnedBy(a, id)
 }
 
-// IsStale reports whether a's every entry is this engine's own and at least
-// one is either older than the running Version or not at targetDepth (the
-// exact AnalysisDepth label, so a depth change alone marks rows stale). It is
-// the one staleness predicate every re-analysis sweep uses.
-//
-// An analysis whose primary view holds an entry of any other engine is never
-// stale. Only the primary view counts: a source kept beside it alone, in
-// AllCheckerAnalyses or AllCubeAnalyses, does not prevent staleness, and
-// Supersede keeps it.
-func (id Identity) IsStale(a *domain.PositionAnalysis, targetDepth string) bool {
-	stale := false
-	eachEntry(a, func(label, depth string) {
-		stale = stale || label != id.Version || depth != targetDepth
+// OwnedBy reports whether every entry of a's primary view was written by one
+// of ids. An analysis with no entry at all is nobody's and answers false.
+func OwnedBy(a *domain.PositionAnalysis, ids ...Identity) bool {
+	owned, sawAny := true, false
+	eachEntry(a, func(label, _ string) {
+		sawAny = true
+		owned = owned && ownsAny(ids, label)
 	})
-	return stale && id.OwnsAnalysis(a)
+	return sawAny && owned
+}
+
+func ownsAny(ids []Identity, label string) bool {
+	return slices.ContainsFunc(ids, func(id Identity) bool { return id.Owns(label) })
+}
+
+// Holds reports whether any entry of a, primary or kept beside it, was written
+// by this engine.
+func (id Identity) Holds(a *domain.PositionAnalysis) bool {
+	holds := false
+	visit := func(label, _ string) { holds = holds || id.Owns(label) }
+	eachEntry(a, visit)
+	eachSource(a, visit)
+	return holds
+}
+
+// IsStale reports whether one of this engine's own entries in a is either
+// older than the running Version or not at targetDepth (the exact
+// AnalysisDepth label, so a depth change alone marks rows stale). It is the
+// one staleness predicate every re-analysis sweep uses.
+//
+// peers are the other engines this build runs. Their entries never make this
+// engine's stale nor keep it from being so: each is refreshed on its own. Any
+// other label is an imported analysis, and a row whose primary view holds one
+// is never stale. Only the primary view counts for that: an imported source
+// kept beside it alone, in AllCheckerAnalyses or AllCubeAnalyses, does not
+// prevent staleness, and Supersede keeps it.
+func (id Identity) IsStale(a *domain.PositionAnalysis, targetDepth string, peers ...Identity) bool {
+	stale, imported, shared := false, false, false
+	eachEntry(a, func(label, depth string) {
+		switch {
+		case id.Owns(label):
+			stale = stale || label != id.Version || depth != targetDepth
+		case ownsAny(peers, label):
+			shared = true
+		default:
+			imported = true
+		}
+	})
+	if shared {
+		// A peer's entry may hide this engine's from the primary view.
+		eachSource(a, func(label, depth string) {
+			if id.Owns(label) {
+				stale = stale || label != id.Version || depth != targetDepth
+			}
+		})
+	}
+	return stale && !imported
 }
 
 // eachEntry visits the engine and depth labels of a's primary entries.
@@ -69,6 +107,19 @@ func eachEntry(a *domain.PositionAnalysis, visit func(label, depth string)) {
 	}
 	if a.DoublingCubeAnalysis != nil {
 		visit(a.DoublingCubeAnalysis.AnalysisEngine, a.DoublingCubeAnalysis.AnalysisDepth)
+	}
+}
+
+// eachSource visits the labels of the entries kept beside a's primary view.
+func eachSource(a *domain.PositionAnalysis, visit func(label, depth string)) {
+	if a == nil {
+		return
+	}
+	for _, s := range a.AllCheckerAnalyses {
+		visit(s.AnalysisEngine, s.AnalysisDepth)
+	}
+	for _, c := range a.AllCubeAnalyses {
+		visit(c.AnalysisEngine, c.AnalysisDepth)
 	}
 }
 

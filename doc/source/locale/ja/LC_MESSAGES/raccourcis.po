@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:45+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -183,11 +183,11 @@ msgstr "CTRL-S"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Enregistrer une position ; dans le panneau Eval, avec l'évaluation "
-"gammonNet affichée, sauf si la position a déjà une analyse (``s i "
-"ad:gammonnet`` les retrouve)."
+"affichée, sauf si la position a déjà une analyse (``s i ad:gammonnet`` ou"
+" ``s i ad:grebe`` les retrouve)."
 msgstr ""
-"ポジションを保存します。Eval パネルでは、ポジションにまだ分析がなければ、表示中の gammonNet 評価も保存します（\\ ``s i "
-"ad:gammonnet``\\ で見つかります）。"
+"ポジションを保存します。Eval パネルでは、ポジションにまだ分析がなければ、表示中の評価も保存します（\\ ``s i "
+"ad:gammonnet``\\ または\\ ``s i ad:grebe``\\ で見つかります）。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-U"
@@ -1156,8 +1156,8 @@ msgid "Ajouter ou retirer un coup de la sélection à rouler."
 msgstr "ロールアウトする選択にムーブを追加または除外します。"
 
 #: ../../source/raccourcis.rst:1
-msgid "Arrêter le rollout en cours, sinon désélectionner le coup."
-msgstr "実行中のロールアウトを停止し、なければムーブの選択を解除します。"
+msgid "Arrêter la relance ou le rollout en cours, sinon désélectionner le coup."
+msgstr "実行中の再評価またはロールアウトを停止し、なければムーブの選択を解除します。"
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic, ENTRÉE (vue Jets)"

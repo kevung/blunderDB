@@ -20,13 +20,11 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn(() => Promise.resolve([])),
-    StartGammonNetMatchBatch: vi.fn(() => Promise.resolve()),
-    StartGammonNetMatchesBatch: vi.fn(() => Promise.resolve()),
+    StartEngineMatchesBatch: vi.fn(() => Promise.resolve()),
     GammonNetBatchRunning: vi.fn(() => Promise.resolve(false))
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn(() => Promise.resolve(0)),
+    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 })),
     GetDuelForm: vi.fn(),
     SaveDuelForm: vi.fn()
 }));
@@ -36,7 +34,7 @@ vi.mock('../services/confirmService.js', async (importOriginal) => ({ ...(await 
 
 import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, PlayDuel, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
-import { StartGammonNetMatchesBatch, GammonNetBatchRunning } from '../../wailsjs/go/gui/App.js';
+import { StartEngineMatchesBatch, GammonNetBatchRunning } from '../../wailsjs/go/gui/App.js';
 import { confirmAction } from '../services/confirmService.js';
 import { duelStore, duelSeriesStore } from '../stores/duelStore.js';
 import { activeTabStore } from '../stores/uiStore.js';
@@ -44,7 +42,7 @@ import { newSeries } from '../services/duelSeries.js';
 import { decide, suspendDuel, resumeSeriesGame, confirmStopSeries, seriesAnalysisEnded, forgetDuel, closeSeries } from '../services/duelService.js';
 
 /** The Matches of each batch started. */
-const batches = () => vi.mocked(StartGammonNetMatchesBatch).mock.calls.map((c) => c[0]);
+const batches = () => vi.mocked(StartEngineMatchesBatch).mock.calls.map((c) => c[0]);
 
 const sides = [{ kind: 'external' }, { kind: 'bot' }];
 

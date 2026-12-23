@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -21,10 +22,12 @@ import (
 // at (0 = all); the search parameters default to the canonical ones (ADR-0013)
 // exactly as the sweeps' do.
 type gammonnetCompareReq struct {
-	Ply        int `json:"ply"`
-	PruneK     int `json:"pruneK"`
-	Candidates int `json:"candidates"`
-	Limit      int `json:"limit"`
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine     gammonNetOnly `json:"engine,omitempty"`
+	Ply        int           `json:"ply"`
+	PruneK     int           `json:"pruneK"`
+	Candidates int           `json:"candidates"`
+	Limit      int           `json:"limit"`
 }
 
 func (s *Server) handleGammonNetCompare(w http.ResponseWriter, r *http.Request) {
@@ -85,7 +88,7 @@ func gammonnetPositionsWithForeignAnalysis(ctx context.Context, s storage.Storag
 		a, err := s.Analyses().Load(ctx, scope, p.ID)
 		switch {
 		case err == nil:
-			if a != nil && !gammonnet.IsOurAnalysis(a) {
+			if a != nil && analyst.IsImported(a) {
 				positions = append(positions, p)
 				analyses = append(analyses, a)
 			}

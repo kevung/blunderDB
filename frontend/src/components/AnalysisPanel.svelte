@@ -1,4 +1,5 @@
 <script>
+    import { depthRank } from '../utils/depthLabel.js';
     import { onMount, onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
     import { focusPanelUnlessTyping } from '../utils/panelFocus.js';
@@ -282,7 +283,7 @@
     }
 
     // Column definitions for sorting
-    /** @type {Record<string, { key: string, type: string }>} */
+    /** @type {Record<string, { key: string, type: string, rank?: (value: any) => number }>} */
     const sortableColumns = {
         move: { key: 'move', type: 'string' },
         equity: { key: 'equity', type: 'number' },
@@ -293,7 +294,7 @@
         ow: { key: 'opponentWinChance', type: 'number' },
         og: { key: 'opponentGammonChance', type: 'number' },
         ob: { key: 'opponentBackgammonChance', type: 'number' },
-        depth: { key: 'analysisDepth', type: 'number' },
+        depth: { key: 'analysisDepth', type: 'number', rank: depthRank },
         engine: { key: 'analysisEngine', type: 'string' }
     };
 

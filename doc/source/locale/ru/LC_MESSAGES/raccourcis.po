@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:45+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -200,11 +200,12 @@ msgstr "CTRL-S"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Enregistrer une position ; dans le panneau Eval, avec l'évaluation "
-"gammonNet affichée, sauf si la position a déjà une analyse (``s i "
-"ad:gammonnet`` les retrouve)."
+"affichée, sauf si la position a déjà une analyse (``s i ad:gammonnet`` ou"
+" ``s i ad:grebe`` les retrouve)."
 msgstr ""
-"Сохранить позицию; в панели Eval — вместе с показанной оценкой gammonNet,"
-" если у позиции ещё нет анализа (``s i ad:gammonnet`` их находит)."
+"Сохранить позицию; в панели Eval — вместе с показанной оценкой, если у "
+"позиции ещё нет анализа (``s i ad:gammonnet`` или ``s i ad:grebe`` их "
+"находит)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-U"
@@ -1252,8 +1253,8 @@ msgid "Ajouter ou retirer un coup de la sélection à rouler."
 msgstr "Добавить ход в выделение для роллаута или убрать его."
 
 #: ../../source/raccourcis.rst:1
-msgid "Arrêter le rollout en cours, sinon désélectionner le coup."
-msgstr "Остановить текущий роллаут, иначе снять выделение хода."
+msgid "Arrêter la relance ou le rollout en cours, sinon désélectionner le coup."
+msgstr "Остановить перезапуск или текущий роллаут, иначе снять выделение хода."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic, ENTRÉE (vue Jets)"

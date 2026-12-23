@@ -10,7 +10,10 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
+	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // The analysis batch (ADR-0013): "an evaluation only ever fills a gap." A
@@ -80,29 +83,9 @@ func (d *Database) AnalyzeMissingWithGammonNet(ctx context.Context, ply, pruneK,
 	return AnalyzeMissing(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
 
-// StaleAnalysisIDs snapshots the ids whose analysis is entirely the engine's
-// of settings but outdated at its level (engine.Identity.IsStale). The
-// analysis_engine column discards every row another engine wrote without
-// reading its blob; only the survivors (the engine's own, or not derived yet)
-// are decoded, by batches, to confirm on every entry. A stored analysis that
-// cannot be decoded is logged by the store and skipped, never silently
-// counted as up to date.
+// StaleAnalysisIDs is rollouts.StaleAnalysisIDs on the open library.
 func StaleAnalysisIDs(d *Database, settings analyst.Settings) ([]int64, error) {
-	eng, level, err := settings.Resolve()
-	if err != nil {
-		return nil, err
-	}
-	identity := eng.Identity()
-	var stale []int64
-	for rec, err := range d.store.Analyses().WithEngine(context.Background(), "", identity.LabelPrefix()) {
-		if err != nil {
-			return nil, err
-		}
-		if identity.IsStale(rec.Analysis, level.Depth) {
-			stale = append(stale, rec.PositionID)
-		}
-	}
-	return stale, nil
+	return rollouts.StaleAnalysisIDs(context.Background(), d.store, "", settings)
 }
 
 // CountPositionsWithStaleGammonNet is how many positions
@@ -112,21 +95,26 @@ func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
 	return len(ids), err
 }
 
-// StaleGammonNetIDs lists the positions CountPositionsWithStaleGammonNet
-// counts: one scan gives the Maintenance tab both the count and the list its
-// click opens. The scan reads the backend's own pool, without d.mu, as the
-// count does: held for minutes, the read lock would stall every write.
-func (d *Database) StaleGammonNetIDs(ply int) ([]int64, error) {
-	if _, err := d.openStore("stale gammonNet"); err != nil {
+// StaleEngineIDs lists the positions whose analysis by an engine is outdated at
+// one of its levels (analyst.Choice; "" is the default engine and its default
+// level): one scan gives the Maintenance tab both the count and the list its
+// click opens. The scan reads the backend's own pool, without d.mu: held for
+// minutes, the read lock would stall every write.
+func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
+	settings, err := analyst.Choice{Engine: engineName, Level: level, Batch: true}.Choose(gammonnet.DefaultPly, 0)
+	if err != nil {
 		return nil, err
 	}
-	return StaleAnalysisIDs(d, analyst.AtPly(ply, 0, 0))
+	if _, err := d.openStore("stale analyses"); err != nil {
+		return nil, err
+	}
+	return StaleAnalysisIDs(d, settings)
 }
 
-// AnalyzeStale re-runs the engine of settings on every position whose
-// analysis is entirely its own, at another version or another depth than the
-// level writes: an older engine can be silently wrong at a match score
-// (ADR-0016). Another engine's analysis is never touched. Same contract as
+// AnalyzeStale re-runs the engine of settings on every position it wrote at
+// another version or another depth than the level writes: an older engine can
+// be silently wrong at a match score (ADR-0016). A row an imported analysis
+// stands on is never touched, and another engine's entries stay. Same contract as
 // AnalyzeMissing; a separate pass so ADR-0013 is never read as licensing a
 // general re-analysis switch.
 func AnalyzeStale(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
@@ -211,6 +199,11 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		positionsByID[loaded[i].ID] = &loaded[i]
 	}
 
+	played, err := storage.PlayedCheckerMoves(ctx, d.store, "", ids, d.mu.RLocker())
+	if err != nil {
+		return GammonNetBatchSummary{}, err
+	}
+
 	// The whole batch is valued with the table current at its start, and
 	// each analysis records it (ADR-0068).
 	metID, met, err := mets.Current(ctx, d.store, "")
@@ -218,6 +211,9 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		return GammonNetBatchSummary{}, err
 	}
 
+	if err := analyst.CheckTable(eng, metID); err != nil {
+		return GammonNetBatchSummary{}, err
+	}
 	metID, met = analyst.Table(eng, metID, met)
 
 	if jobs <= 0 {
@@ -286,7 +282,7 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 						own, ownUnbind = s, u
 					}
 				}
-				analysis, err := analyzeOne(positionsByID[id], own, met, settings)
+				analysis, err := analyzeOne(positionsByID[id], own, met, settings, played[id])
 				ownUnbind()
 				release()
 				if analyst.IsCanceled(err) {
@@ -356,11 +352,11 @@ func newYieldingEvaluator(ctx context.Context, settings analyst.Settings) (ev an
 
 // analyzeOne is analyst.Analyze on one already-loaded position. A nil pos
 // (deleted since the snapshot) returns sql.ErrNoRows.
-func analyzeOne(pos *Position, ev analyst.Evaluator, met *engine.MET, settings analyst.Settings) (*PositionAnalysis, error) {
+func analyzeOne(pos *Position, ev analyst.Evaluator, met *engine.MET, settings analyst.Settings, played []string) (*PositionAnalysis, error) {
 	if pos == nil {
 		return nil, sql.ErrNoRows
 	}
-	return analyst.Analyze(ev, *pos, met, settings)
+	return analyst.Analyze(ev, *pos, met, settings, played...)
 }
 
 // positionIDsWithoutAnalysisForMatch is positionIDsWithoutAnalysis narrowed

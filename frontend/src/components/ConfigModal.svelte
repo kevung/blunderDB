@@ -40,12 +40,14 @@
     import { GetBearoffTSPath, SaveBearoffTSPath, GetBearoffRate, SaveBearoffRate, GetBearoffCores, SaveBearoffCores } from '../../wailsjs/go/main/Config.js';
     import { bearoffProgressStore, bearoffErrorStore, remainingSeconds } from '../stores/bearoffStore.js';
     import {
-        GetGammonNetDisplayPly,
-        SaveGammonNetDisplayPly,
+        GetDisplaySettings,
+        SaveDisplayEngine,
         GetMapMatchLength,
         SaveMapMatchLength,
-        GetGammonNetAnalysisPly,
-        SaveGammonNetAnalysisPly,
+        GetAnalysisSettings,
+        SaveAnalysisEngine,
+        GetGammonNetDisplayPly,
+        SaveGammonNetDisplayPly,
         GetGammonNetTranscriptionPly,
         SaveGammonNetTranscriptionPly,
         GetGammonNetPruneK,
@@ -65,6 +67,8 @@
         GetLikeMaxOrder,
         SaveLikeMaxDistance
     } from '../../wailsjs/go/main/Config.js';
+    import { DEFAULT_ENGINE, FALLBACK_ENGINES, loadEngines } from '../services/analysisEngines.js';
+    import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
     import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
@@ -538,22 +542,22 @@
         }
     }
 
-    // gammonNet (ADR-0011, ADR-0013): displayPly for the live panel, analysisPly
-    // for what the batch writes. Loaded when the tab becomes visible.
-    let gnDisplayPly = $state(2);
+    // The engines (ADR-0128): one for the live panel, one for what the batch
+    // writes; the rest is gammonNet's own (ADR-0011). Loaded when the tab becomes visible.
+    let engines = $state(FALLBACK_ENGINES);
+    let displayEngine = $state({ engine: DEFAULT_ENGINE, level: '2-ply' });
     let mapMatchLength = $state(9);
     const MAP_MATCH_LENGTHS = [3, 5, 7, 9, 11, 13, 15];
-    let gnAnalysisPly = $state(2);
+    let analysisEngine = $state({ engine: DEFAULT_ENGINE, level: '2-ply' });
     // Depth of the plays ranked while typing a match: 0 to 2, 0 by default.
     let gnTranscriptionPly = $state(0);
     const TRANSCRIPTION_PLY_OPTIONS = [0, 1, 2];
+    // The maps run gammonNet at its display depth, their own setting once another engine displays.
+    let gnMapPly = $state(2);
+    const MAX_MAP_PLY = 2;
     let gnPruneK = $state(12);
     let gnCandidates = $state(10);
     let gnAutoAnalyze = $state(false);
-
-    const GAMMONNET_PLY_OPTIONS = [0, 1, 2, 3, 4];
-    // From this depth a position costs seconds to minutes on one core, against a fraction of a second at 2-ply.
-    const GAMMONNET_SLOW_PLY = 3;
 
     // Dossier surveillé : rien n'est deviné ; « proposer » n'offre qu'un chemin existant.
     let watchOn = $state(false);
@@ -611,9 +615,11 @@
 
     async function refreshGammonNet() {
         try {
-            [gnDisplayPly, gnAnalysisPly, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
+            [engines, displayEngine, analysisEngine, gnMapPly, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
+                loadEngines(),
+                GetDisplaySettings(),
+                GetAnalysisSettings(),
                 GetGammonNetDisplayPly(),
-                GetGammonNetAnalysisPly(),
                 GetGammonNetTranscriptionPly(),
                 GetGammonNetPruneK(),
                 GetGammonNetCandidates(),
@@ -637,14 +643,21 @@
         }
     });
 
-    function onGnDisplayPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
-        gnDisplayPly = Number(event.currentTarget.value);
-        SaveGammonNetDisplayPly(gnDisplayPly).catch((error) => logger.error('Error saving gammonNet display ply:', error));
+    /** @param {import('../services/analysisEngines.js').EngineChoice} choice */
+    function onDisplayEngineChange(choice) {
+        displayEngine = choice;
+        SaveDisplayEngine(choice.engine, choice.level).catch((error) => logger.error('Error saving the display engine:', error));
     }
 
-    function onGnAnalysisPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
-        gnAnalysisPly = Number(event.currentTarget.value);
-        SaveGammonNetAnalysisPly(gnAnalysisPly).catch((error) => logger.error('Error saving gammonNet analysis ply:', error));
+    /** @param {import('../services/analysisEngines.js').EngineChoice} choice */
+    function onAnalysisEngineChange(choice) {
+        analysisEngine = choice;
+        SaveAnalysisEngine(choice.engine, choice.level).catch((error) => logger.error('Error saving the analysis engine:', error));
+    }
+
+    function onGnMapPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
+        gnMapPly = Number(event.currentTarget.value);
+        SaveGammonNetDisplayPly(gnMapPly).catch((error) => logger.error('Error saving the depth of the maps:', error));
     }
 
     function onGnTranscriptionPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
@@ -912,7 +925,7 @@
                     </div>
                 {/if}
             {:else if activeTab === 'maintenance'}
-                <MaintenanceSettings ply={gnAnalysisPly} pruneK={gnPruneK} candidates={gnCandidates} onLeave={onClose} />
+                <MaintenanceSettings settings={{ ...analysisEngine, pruneK: gnPruneK, candidates: gnCandidates }} onLeave={onClose} />
             {:else if activeTab === 'bearoff'}
                 <p class="setting-note">{$t('config.bearoffIntro')}</p>
                 {#if bearoff}
@@ -1043,16 +1056,29 @@
                     {#if $bearoffErrorStoreRef}<p class="setting-note warn">{$bearoffErrorStoreRef}</p>{/if}
                 {/if}
             {:else if activeTab === 'gammonnet'}
-                <p class="setting-note">{$t('config.gammonnetIntro')}</p>
                 <div class="setting-row">
-                    <label for="config-gn-display-ply">{$t('config.gammonnetDisplayPly')}</label>
-                    <select id="config-gn-display-ply" class="setting-select" value={gnDisplayPly} onchange={onGnDisplayPlyChange}>
-                        {#each GAMMONNET_PLY_OPTIONS as ply (ply)}
-                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}{ply >= GAMMONNET_SLOW_PLY ? ' ⚠' : ''}</option>
-                        {/each}
-                    </select>
+                    <label for="config-gn-display-ply" title={$t('config.gammonnetDisplayPlyNote')}>{$t('config.gammonnetDisplayPly')}</label>
+                    <EngineLevelSelect
+                        id="config-gn-display-ply"
+                        class="setting-select"
+                        title={$t('config.gammonnetDisplayPlyNote')}
+                        named
+                        {engines}
+                        engine={displayEngine.engine}
+                        level={displayEngine.level}
+                        onchange={onDisplayEngineChange}
+                    />
                 </div>
-                <p class="setting-note">{$t('config.gammonnetDisplayPlyNote')}</p>
+                {#if displayEngine.engine !== DEFAULT_ENGINE}
+                    <div class="setting-row">
+                        <label for="config-gn-map-ply">{$t('config.gammonnetMapPly')}</label>
+                        <select id="config-gn-map-ply" class="setting-select" value={Math.min(MAX_MAP_PLY, gnMapPly)} onchange={onGnMapPlyChange}>
+                            {#each { length: MAX_MAP_PLY + 1 }, ply (ply)}
+                                <option value={ply}>gammonNet {$t('config.gammonnetPly', { n: ply })}</option>
+                            {/each}
+                        </select>
+                    </div>
+                {/if}
                 <div class="setting-row">
                     <label for="config-map-match-length">{$t('maps.config.defaultMatch')}</label>
                     <select id="config-map-match-length" class="setting-select" value={mapMatchLength} onchange={onMapMatchLengthChange}>
@@ -1062,19 +1088,24 @@
                     </select>
                 </div>
                 <div class="setting-row">
-                    <label for="config-gn-analysis-ply">{$t('config.gammonnetAnalysisPly')}</label>
-                    <select id="config-gn-analysis-ply" class="setting-select" value={gnAnalysisPly} onchange={onGnAnalysisPlyChange}>
-                        {#each GAMMONNET_PLY_OPTIONS as ply (ply)}
-                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}{ply >= GAMMONNET_SLOW_PLY ? ' ⚠' : ''}</option>
-                        {/each}
-                    </select>
+                    <label for="config-gn-analysis-ply" title={$t('config.gammonnetAnalysisPlyNote')}>{$t('config.gammonnetAnalysisPly')}</label>
+                    <EngineLevelSelect
+                        id="config-gn-analysis-ply"
+                        class="setting-select"
+                        title={$t('config.gammonnetAnalysisPlyNote')}
+                        named
+                        batch
+                        {engines}
+                        engine={analysisEngine.engine}
+                        level={analysisEngine.level}
+                        onchange={onAnalysisEngineChange}
+                    />
                 </div>
-                <p class="setting-note">{$t('config.gammonnetAnalysisPlyNote')}</p>
                 <div class="setting-row">
                     <label for="config-gn-transcription-ply">{$t('config.gammonnetTranscriptionPly')}</label>
                     <select id="config-gn-transcription-ply" class="setting-select" value={gnTranscriptionPly} onchange={onGnTranscriptionPlyChange}>
                         {#each TRANSCRIPTION_PLY_OPTIONS as ply (ply)}
-                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}</option>
+                            <option value={ply}>gammonNet {$t('config.gammonnetPly', { n: ply })}</option>
                         {/each}
                     </select>
                 </div>
@@ -1231,7 +1262,7 @@
         font-weight: 500;
     }
 
-    .setting-select {
+    .setting-row :global(.setting-select) {
         flex: 0 0 auto;
         min-width: 160px;
         padding: 8px;
@@ -1242,7 +1273,7 @@
         color: var(--color-text);
     }
 
-    .setting-select:focus-visible {
+    .setting-row :global(.setting-select:focus-visible) {
         outline: 2px solid var(--color-focus);
         outline-offset: 1px;
     }

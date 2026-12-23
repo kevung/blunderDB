@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -106,5 +107,41 @@ func TestSupersedeIsPerEngine(t *testing.T) {
 	row = analyst.Supersede(&row, cube(gammonnet.EngineVersion, "3-ply", 0.4))
 	if got, want := both(row), map[string]float64{gammonnet.EngineVersion: 0.4, fake: 0.3}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("the first engine again: %v, want %v", got, want)
+	}
+}
+
+// A play that was made keeps its equity and error past the candidate count and
+// past the engine's own filter, whatever notation the match recorded it in; the
+// rest of the list is the engine's.
+func TestAnalyzeKeepsThePlaysMade(t *testing.T) {
+	pos := opening(t, "41")
+	for _, s := range []analyst.Settings{analyst.AtPly(1, 0, 3), {Engine: "Grebe", Level: "Quick", Candidates: 3}} {
+		ev, err := s.NewEvaluator(analyst.Budget{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		bare, err := analyst.Analyze(ev, pos, nil, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := bare.CheckerAnalysis.Moves
+		// Twice the same bad play, as two matches may write it.
+		got, err := analyst.Analyze(ev, pos, nil, s, "6/2 6/5", "6/5 6/2", "", "Cannot Move", want[1].Move)
+		if err != nil {
+			t.Fatal(err)
+		}
+		moves := got.CheckerAnalysis.Moves
+		if len(want) != 3 || len(moves) != 4 {
+			t.Fatalf("%s: %d candidates, then %d with a bad play made", s.Engine, len(want), len(moves))
+		}
+		for i := range want {
+			if moves[i].Move != want[i].Move || moves[i].Equity != want[i].Equity {
+				t.Errorf("%s: play %d is %+v, want %+v", s.Engine, i, moves[i], want[i])
+			}
+		}
+		m := engine.PlayedCandidate(&pos, moves, "6/2 6/5")
+		if m == nil || m.Index != 3 || m.EquityError == nil || *m.EquityError != moves[0].Equity-m.Equity || *m.EquityError < 0.1 {
+			t.Errorf("%s: the play made is %+v", s.Engine, m)
+		}
 	}
 }

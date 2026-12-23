@@ -11,6 +11,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
@@ -93,12 +94,12 @@ func TestInteractiveSearch_PanicReleasesTheBatch(t *testing.T) {
 	}
 }
 
-// TestStartGammonNetBatchNoopWithoutDatabase: NewApp(nil) must never panic.
-func TestStartGammonNetBatchNoopWithoutDatabase(t *testing.T) {
+// TestStartEngineBatchNoopWithoutDatabase: NewApp(nil) must never panic.
+func TestStartEngineBatchNoopWithoutDatabase(t *testing.T) {
 	a := NewApp(nil)
 	a.ctx = context.Background()
-	a.StartGammonNetBatch(0, 0, 0) // must return without panicking, nothing to assert on
-	a.CancelGammonNetBatch()       // likewise: no batch in flight, must be a quiet no-op
+	a.StartEngineBatch(analyst.AtPly(0, 0, 0)) // must return without panicking, nothing to assert on
+	a.CancelGammonNetBatch()                   // likewise: no batch in flight, must be a quiet no-op
 }
 
 // parkedBatch starts, in the group on screen, a batch whose searches yield
@@ -115,7 +116,7 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	cores := gammonnet.ProcessCores()
 	searching := make(chan struct{})
 	done := make(chan struct{})
-	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runBatch(0, nil, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		defer close(done)
 		s, err := gammonnet.NewBatchSearcher(2, 0)
 		if err != nil {
@@ -190,7 +191,7 @@ func TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation(t *testing.T) 
 func TestGammonNetBatch_RunsFromTheReturnOfStart(t *testing.T) {
 	a := memoryApp(t)
 	release := make(chan struct{})
-	a.runGammonNetBatch(0, nil, 2, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	a.runBatch(0, nil, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		<-release
 		return database.GammonNetBatchSummary{}, nil
 	})
@@ -207,7 +208,7 @@ func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
 	a := memoryApp(t)
 	events := recordEvents(a, nil)
 	ids := []int64{11, 12}
-	a.StartGammonNetMatchesBatch(ids, 2, 0, 0)
+	a.StartEngineMatchesBatch(ids, analyst.AtPly(2, 0, 0))
 	for {
 		e, seen := lastEvent(t, events)
 		if !strings.HasPrefix(e.name, "gammonnet-batch:") || e.name == "gammonnet-batch:waiting" {
@@ -237,7 +238,7 @@ func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
 		}
 	}
 
-	a.StartGammonNetBatch(2, 0, 0)
+	a.StartEngineBatch(analyst.AtPly(2, 0, 0))
 	for {
 		e, _ := lastEvent(t, events)
 		if e.name == "gammonnet-batch:done" || e.name == "gammonnet-batch:error" || e.name == "gammonnet-batch:cancelled" {

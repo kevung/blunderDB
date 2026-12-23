@@ -20,8 +20,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     HoldLibrary: vi.fn(() => Promise.resolve(1)),
     ReleaseLibrary: vi.fn(() => Promise.resolve())
 }));
-vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(() => Promise.resolve([])), StartGammonNetMatchBatch: vi.fn() }));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetGammonNetAnalysisPly: vi.fn(), GetGammonNetPruneK: vi.fn(), GetDuelForm: vi.fn(), SaveDuelForm: vi.fn(() => Promise.resolve()) }));
+vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(() => Promise.resolve([])), StartEngineMatchesBatch: vi.fn() }));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetAnalysisSettings: vi.fn(), GetDuelForm: vi.fn(), SaveDuelForm: vi.fn(() => Promise.resolve()) }));
 vi.mock('../services/confirmService.js', async (importOriginal) => ({ ...(await importOriginal()), confirmAction: vi.fn() }));
 vi.mock('../services/modeMachine.js', () => ({ enterDuelMode: vi.fn(() => Promise.resolve()), exitDuelMode: vi.fn(() => Promise.resolve()) }));
 

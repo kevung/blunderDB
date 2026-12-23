@@ -15,7 +15,7 @@ const { busyMessage } = await import('../utils/busyMessage.js');
 describe('busyMessage', () => {
     it('names each job code Go refuses with', () => {
         expect(busyMessage('database is busy: rollout')).toBe('Base occupée : un rollout en cours');
-        expect(busyMessage('rollout: database is busy: gammonnet')).toBe('Base occupée : une analyse gammonNet en cours');
+        expect(busyMessage('rollout: database is busy: gammonnet')).toBe('Base occupée : une analyse en cours');
         expect(busyMessage('database is busy: maintenance')).toBe('Base occupée : une opération de maintenance en cours');
     });
 

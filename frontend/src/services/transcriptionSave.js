@@ -31,8 +31,8 @@ import {
     ExportTranscriptionMAT,
     PendingTranscriptionAnalysis
 } from '../../wailsjs/go/database/Database.js';
-import { OpenExportMatDialog, StartGammonNetMatchBatch } from '../../wailsjs/go/gui/App.js';
-import { GetGammonNetAnalysisPly, GetGammonNetPruneK } from '../../wailsjs/go/main/Config.js';
+import { OpenExportMatDialog, StartEngineMatchesBatch } from '../../wailsjs/go/gui/App.js';
+import { batchSettings } from './analysisEngines.js';
 
 /**
  * @param {any} annotated
@@ -144,18 +144,17 @@ export async function finishDraft(draft) {
 }
 
 /**
- * Le lot gammonNet limité aux positions sans analyse de ce match, à la
- * profondeur de la bibliothèque.
+ * Le lot limité aux positions sans analyse de ce match, par le moteur
+ * d'analyse réglé.
  *
  * @param {any} result
  */
 async function startTargetedAnalysis(result) {
     if (!result?.match_id || !result?.to_analyze) return;
     try {
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await StartGammonNetMatchBatch(result.match_id, ply, pruneK, 0);
+        await StartEngineMatchesBatch([result.match_id], await batchSettings());
     } catch (error) {
-        logger.error('The targeted gammonNet batch of a saved transcription failed to start:', error);
+        logger.error('The targeted batch of a saved transcription failed to start:', error);
     }
 }
 

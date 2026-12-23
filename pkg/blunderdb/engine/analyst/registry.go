@@ -12,7 +12,7 @@ import (
 var registry = struct {
 	sync.RWMutex
 	engines []Engine
-}{engines: []Engine{gammonNet{}}}
+}{engines: []Engine{gammonNet{}, grebeEngine{}}}
 
 // Default is the engine a caller that names none gets.
 func Default() Engine { return Engines()[0] }

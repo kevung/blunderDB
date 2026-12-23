@@ -57,14 +57,19 @@ func Store(ctx context.Context, st storage.Storage, scope string, positionID int
 // Kazaross-XG2 (ADR-0068).
 func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64) error {
 	now := time.Now()
+	tag := true
 	return update(ctx, st, scope, positionID, func(existing *domain.PositionAnalysis) {
 		*existing = analyst.Supersede(existing, *a)
+		tag = analyst.TagsRow(existing, a)
 		existing.PositionID = int(positionID)
 		if existing.CreationDate.IsZero() {
 			existing.CreationDate = now
 		}
 		existing.LastModifiedDate = now
 	}, func(tx storage.Tx) error {
+		if !tag {
+			return nil
+		}
 		return tx.MatchEquityTables().TagAnalyses(ctx, scope, metID, []int64{positionID})
 	})
 }

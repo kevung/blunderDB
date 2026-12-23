@@ -922,7 +922,7 @@ export function Slots(arg1:number):Promise<Array<service.SlotRow>>;
 
 export function SourceMoverSide(arg1:number):Promise<string>;
 
-export function StaleGammonNetIDs(arg1:number):Promise<Array<number>>;
+export function StaleEngineIDs(arg1:string,arg2:string):Promise<Array<number>>;
 
 export function Standings(arg1:number):Promise<service.StandingsView>;
 

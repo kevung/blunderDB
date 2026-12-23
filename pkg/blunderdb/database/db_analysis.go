@@ -75,17 +75,21 @@ func (d *Database) saveAnalysisLocked(positionID int64, analysis PositionAnalysi
 	// An engine's verdict is written by the rule the serve daemon writes by
 	// too, with or without a stored row, so both leave the same row
 	// (CLI/GUI/server parity).
-	analysis = analyst.Supersede(existing, analysis)
+	verdict := analysis
+	analysis = analyst.Supersede(existing, verdict)
 	if analysis.CreationDate.IsZero() {
 		analysis.CreationDate = time.Now()
 	}
-	return d.saveAnalysisTx(positionID, &analysis, *metID)
+	if !analyst.TagsRow(&analysis, &verdict) {
+		metID = nil
+	}
+	return d.saveAnalysisTx(positionID, &analysis, metID)
 }
 
-// saveAnalysisTx writes analysis and tags it with the table metID in one
-// transaction: a verdict stored without its table would be read as
+// saveAnalysisTx writes analysis and tags it with the table metID (nil: the
+// row keeps its own tag) in one transaction: a verdict stored without its table would be read as
 // Kazaross-XG2 (ADR-0068).
-func (d *Database) saveAnalysisTx(positionID int64, analysis *PositionAnalysis, metID int64) error {
+func (d *Database) saveAnalysisTx(positionID int64, analysis *PositionAnalysis, metID *int64) error {
 	ctx := context.Background()
 	tx, err := d.store.BeginTx(ctx)
 	if err != nil {
@@ -95,8 +99,10 @@ func (d *Database) saveAnalysisTx(positionID int64, analysis *PositionAnalysis, 
 	if err := tx.Analyses().Save(ctx, "", positionID, analysis); err != nil {
 		return err
 	}
-	if err := tx.MatchEquityTables().TagAnalyses(ctx, "", metID, []int64{positionID}); err != nil {
-		return err
+	if metID != nil {
+		if err := tx.MatchEquityTables().TagAnalyses(ctx, "", *metID, []int64{positionID}); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

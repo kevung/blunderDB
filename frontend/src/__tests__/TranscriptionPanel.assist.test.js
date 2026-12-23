@@ -49,7 +49,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn().mockResolvedValue([]),
     PickTranscriptionVideo: vi.fn().mockResolvedValue(''),
     OpenExportMatDialog: vi.fn(),
-    StartGammonNetMatchBatch: vi.fn()
+    StartEngineMatchesBatch: vi.fn()
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(0),

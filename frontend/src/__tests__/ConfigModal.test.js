@@ -66,8 +66,9 @@ describe('a', () => {
                 GetLikeMaxOrder: () => Promise.resolve(2),
                 GetCommentAuthor: () => Promise.resolve('Alice'),
                 GetCheckForUpdates: () => Promise.resolve(false),
-                GetGammonNetDisplayPly: () => Promise.resolve(2),
-                GetGammonNetAnalysisPly: () => Promise.resolve(2),
+                GetDisplaySettings: () => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
+                GetAnalysisSettings: () => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
+                GetGammonNetDisplayPly: () => Promise.resolve(1),
                 GetGammonNetTranscriptionPly: () => Promise.resolve(0),
                 GetGammonNetPruneK: () => Promise.resolve(12),
                 GetGammonNetCandidates: () => Promise.resolve(10),
@@ -78,6 +79,11 @@ describe('a', () => {
                 GetBearoffCores: () => Promise.resolve(0)
             },
             'gui.App': {
+                AnalysisEngines: () =>
+                    Promise.resolve([
+                        { name: 'gammonNet', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply` })) },
+                        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }
+                    ]),
                 GetIssuerIdentity: () => Promise.resolve({ present: true, name: 'Club', fingerprint: 'ab:cd' }),
                 BearoffStatus: () => Promise.resolve(null),
                 FolderWatchStatus: () => Promise.resolve({ running: false, folder: '' }),
@@ -272,14 +278,29 @@ describe('a', () => {
         });
     });
 
-    describe('ConfigModal — gammonNet tab', () => {
-        test('the display and analysis depths are saved as numbers', async () => {
+    describe('ConfigModal — engines tab', () => {
+        test('the display and analysis engines are saved apart, each with its level', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
-            await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: '3' } });
-            await fireEvent.change(input(doc, 'config-gn-analysis-ply'), { target: { value: '1' } });
+            expect(input(doc, 'config-gn-display-ply').value).toBe('gammonNet|2-ply');
+            const offered = (/** @type {string} */ id) => [...input(doc, id).querySelectorAll('option')].map((o) => o.textContent).filter((l) => !/[034]-ply/.test(l ?? ''));
+            expect(offered('config-gn-display-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 1-ply (Quick)', 'Grebe 2-ply (Smart)']);
+            expect(offered('config-gn-analysis-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 2-ply (Smart)', 'Grebe 1-ply (Quick)']);
+            await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: 'Grebe|Quick' } });
+            await fireEvent.change(input(doc, 'config-gn-analysis-ply'), { target: { value: 'gammonNet|1-ply' } });
             await flush();
-            expect(spy('main.Config', 'SaveGammonNetDisplayPly')).toHaveBeenCalledWith(3);
-            expect(spy('main.Config', 'SaveGammonNetAnalysisPly')).toHaveBeenCalledWith(1);
+            expect(spy('main.Config', 'SaveDisplayEngine')).toHaveBeenCalledWith('Grebe', 'Quick');
+            expect(spy('main.Config', 'SaveAnalysisEngine')).toHaveBeenCalledWith('gammonNet', '1-ply');
+        });
+
+        test('with another engine on display, the depth of the maps is a setting of its own', async () => {
+            const { doc } = await mount({}, 'config.gammonnetTitle');
+            expect(doc.querySelector('#config-gn-map-ply')).toBeNull();
+            await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: 'Grebe|Quick' } });
+            await flush();
+            expect(input(doc, 'config-gn-map-ply').value).toBe('1');
+            await fireEvent.change(input(doc, 'config-gn-map-ply'), { target: { value: '0' } });
+            await flush();
+            expect(spy('main.Config', 'SaveGammonNetDisplayPly')).toHaveBeenCalledWith(0);
         });
 
         test('the transcription depth is offered at 0, 1 or 2 and saved apart from the others', async () => {
@@ -289,8 +310,8 @@ describe('a', () => {
             await fireEvent.change(select, { target: { value: '2' } });
             await flush();
             expect(spy('main.Config', 'SaveGammonNetTranscriptionPly')).toHaveBeenCalledWith(2);
-            expect(spy('main.Config', 'SaveGammonNetDisplayPly')).not.toHaveBeenCalled();
-            expect(spy('main.Config', 'SaveGammonNetAnalysisPly')).not.toHaveBeenCalled();
+            expect(spy('main.Config', 'SaveDisplayEngine')).not.toHaveBeenCalled();
+            expect(spy('main.Config', 'SaveAnalysisEngine')).not.toHaveBeenCalled();
         });
 
         test('a pruning width below one is refused; a valid one is saved', async () => {

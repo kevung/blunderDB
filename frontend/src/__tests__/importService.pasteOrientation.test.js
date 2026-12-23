@@ -19,8 +19,7 @@ const SetSourceMoverSide = vi.fn(() => Promise.resolve());
 
 const mocks = importServiceMocks({
     GetGammonNetAutoAnalyze: vi.fn(() => Promise.resolve(false)),
-    GetGammonNetAnalysisPly: vi.fn(() => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn(() => Promise.resolve(12)),
+    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 })),
     CountPositionsWithoutAnalysis: vi.fn(() => Promise.resolve(0)),
     SaveIndividualPosition,
     SetSourceMoverSide,

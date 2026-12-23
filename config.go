@@ -12,6 +12,7 @@ import (
 
 	"github.com/adrg/xdg"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/reach"
@@ -260,6 +261,12 @@ type Config struct {
 	// they offer different sources; here, not in library metadata, because
 	// it is a habit of the user, not a property of the file.
 	TrainingSeedSources map[string]string `json:"training_seed_sources,omitempty"`
+	// The engine that displays and the one that analyses, and their level;
+	// empty means gammonNet, at its own depth below.
+	DisplayEngine       string `json:"display_engine,omitempty"`
+	DisplayEngineLevel  string `json:"display_engine_level,omitempty"`
+	AnalysisEngine      string `json:"analysis_engine,omitempty"`
+	AnalysisEngineLevel string `json:"analysis_engine_level,omitempty"`
 	// The depths are pointers because 0-ply is a valid choice: nil means
 	// unset (canonical default), a non-nil zero means 0-ply chosen.
 	GammonNetDisplayPly  *int `json:"gammonnet_display_ply,omitempty"`
@@ -593,6 +600,8 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.BearoffRate = config.BearoffRate
 	c.BearoffCores = config.BearoffCores
 	c.EpcChallenge = config.EpcChallenge
+	c.DisplayEngine, c.DisplayEngineLevel = config.DisplayEngine, config.DisplayEngineLevel
+	c.AnalysisEngine, c.AnalysisEngineLevel = config.AnalysisEngine, config.AnalysisEngineLevel
 	c.GammonNetDisplayPly = config.GammonNetDisplayPly
 	c.GammonNetAnalysisPly = config.GammonNetAnalysisPly
 	c.GammonNetTranscriptionPly = config.GammonNetTranscriptionPly
@@ -1050,6 +1059,62 @@ func (c *Config) SaveTrainingSeedSource(exercise, source string) error {
 		c.TrainingSeedSources = map[string]string{}
 	}
 	c.TrainingSeedSources[exercise] = source
+	return c.SaveConfig(c)
+}
+
+// GetDisplaySettings is what the live evaluation runs: the engine and level
+// chosen for display, or gammonNet at its display depth.
+func (c *Config) GetDisplaySettings() analyst.Settings {
+	return c.engineSettings(c.DisplayEngine, c.DisplayEngineLevel, c.GetGammonNetDisplayPly(), false)
+}
+
+// GetAnalysisSettings is what a batch writes with: the engine and level chosen
+// for analysis, or gammonNet at its analysis depth.
+func (c *Config) GetAnalysisSettings() analyst.Settings {
+	return c.engineSettings(c.AnalysisEngine, c.AnalysisEngineLevel, c.GetGammonNetAnalysisPly(), true)
+}
+
+// engineSettings falls back on gammonNet when this build does not have the
+// engine or the level saved: a config is shared by several versions.
+func (c *Config) engineSettings(engine, level string, ply int, batch bool) analyst.Settings {
+	n := c.GetGammonNetCandidates()
+	if engine != "" {
+		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n, Batch: batch}.Choose(ply, c.GetGammonNetPruneK())
+		if err == nil {
+			return s
+		}
+		slog.Warn("saved analysis engine unavailable", "engine", engine, "level", level, "error", err)
+	}
+	return analyst.AtPly(ply, c.GetGammonNetPruneK(), n)
+}
+
+// SaveDisplayEngine persists the engine and level of the live evaluation. A
+// gammonNet level is saved as its display depth.
+func (c *Config) SaveDisplayEngine(engine, level string) error {
+	s, err := analyst.Choice{Engine: engine, Level: level}.Choose(c.GetGammonNetDisplayPly(), 0)
+	if err != nil {
+		return err
+	}
+	if ply, ok := s.Ply(); ok {
+		c.DisplayEngine, c.DisplayEngineLevel = "", ""
+		return c.SaveGammonNetDisplayPly(ply)
+	}
+	c.DisplayEngine, c.DisplayEngineLevel = s.Engine, s.Level
+	return c.SaveConfig(c)
+}
+
+// SaveAnalysisEngine persists the engine and level of the batches. A gammonNet
+// level is saved as its analysis depth.
+func (c *Config) SaveAnalysisEngine(engine, level string) error {
+	s, err := analyst.Choice{Engine: engine, Level: level, Batch: true}.Choose(c.GetGammonNetAnalysisPly(), 0)
+	if err != nil {
+		return err
+	}
+	if ply, ok := s.Ply(); ok {
+		c.AnalysisEngine, c.AnalysisEngineLevel = "", ""
+		return c.SaveGammonNetAnalysisPly(ply)
+	}
+	c.AnalysisEngine, c.AnalysisEngineLevel = s.Engine, s.Level
 	return c.SaveConfig(c)
 }
 

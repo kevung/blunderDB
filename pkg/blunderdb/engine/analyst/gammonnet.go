@@ -25,11 +25,21 @@ func AtPly(ply, pruneK, candidates int) Settings {
 	return Settings{Engine: gammonnet.Identity.Name, Level: fmt.Sprintf("%d-ply", ply), PruneK: pruneK, Candidates: candidates}
 }
 
+// Ply is the number of plies s runs gammonNet at; false for another engine.
+func (s Settings) Ply() (int, bool) {
+	e, l, err := s.Resolve()
+	if _, plies := e.(gammonNet); err != nil || !plies {
+		return 0, false
+	}
+	ply, err := plyOf(l.Name)
+	return ply, err == nil
+}
+
 func plyOf(level string) (int, error) {
 	n, ok := strings.CutSuffix(level, "-ply")
 	ply, err := strconv.Atoi(n)
 	if !ok || err != nil {
-		return 0, fmt.Errorf("analyst: gammonNet has no level %q", level)
+		return 0, noLevel(gammonNet{}, level)
 	}
 	return ply, nil
 }
@@ -121,15 +131,9 @@ func (g gammonNetEvaluator) Bind(ctx context.Context) (release func()) {
 
 func (g gammonNetEvaluator) LentTime() time.Duration { return g.searcher.LentTime() }
 
-// refusal is a gammonNet refusal: its own words, recognised as the seam's.
-type refusal struct{ error }
-
-func (r refusal) Is(target error) bool { return target == ErrNotEvaluable }
-func (r refusal) Unwrap() error        { return r.error }
-
 func notEvaluable(err error) error {
 	if errors.Is(err, gammonnet.ErrNotEvaluable) {
-		return refusal{err}
+		return Refusal{Err: err}
 	}
 	return err
 }
