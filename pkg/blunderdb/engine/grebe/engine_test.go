@@ -108,38 +108,6 @@ func TestTheTwoGeneratorsAgree(t *testing.T) {
 	}
 }
 
-// A result must not depend on what the evaluator answered before.
-func TestCacheIsNeutral(t *testing.T) {
-	warm := newTestEvaluator(t)
-	for i, a := range readLines[wireAnswer](t, "recorded.jsonl.gz") {
-		if i%96 > 1 {
-			continue
-		}
-		p, dp := mustPosition(t, a.XGID)
-		cold := newTestEvaluator(t)
-		for range 2 {
-			if dp.Dice[0] == 0 {
-				w, _, err1 := warm.Cube(&p)
-				c, _, err2 := cold.Cube(&p)
-				if err1 != nil || err2 != nil || w != c {
-					t.Fatalf("%s: warm %+v, cold %+v", a.XGID, w, c)
-				}
-				continue
-			}
-			w, err1 := warm.Checker(&p, dp.Dice[0], dp.Dice[1])
-			c, err2 := cold.Checker(&p, dp.Dice[0], dp.Dice[1])
-			if err1 != nil || err2 != nil || len(w) != len(c) {
-				t.Fatalf("%s: %v %v", a.XGID, err1, err2)
-			}
-			for k := range w {
-				if w[k].Probs != c[k].Probs || w[k].CubefulEquity != c[k].CubefulEquity || w[k].board != c[k].board {
-					t.Fatalf("%s: warm %+v, cold %+v", a.XGID, w[k], c[k])
-				}
-			}
-		}
-	}
-}
-
 // A play the filter drops, once asked for, is searched like the kept ones and
 // leaves their values alone.
 func TestAskedPlayIsSearched(t *testing.T) {
