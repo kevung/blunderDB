@@ -2,8 +2,8 @@
 
 // Package grebe is a Go port of the Grebe engine
 // (https://github.com/chalkstreamdev/grebe, MIT, commit 6c6f970, engine
-// version EngineVersion): its Quick tier for checker play and the cube
-// decision both its tiers share, at money and at a match score.
+// version EngineVersion): its Quick and Smart tiers for checker play and the
+// cube decision they share, at money and at a match score.
 //
 // # What it computes
 //
@@ -28,10 +28,11 @@
 // # The arithmetic
 //
 // The reference is C++ in float32, and the port keeps its operations and their
-// order. Its forward pass is gammonnet's kernel, whose features are the same
+// order. Its forward pass is gammonnet's arithmetic, whose features are the same
 // bits but which starts each sum from the bias where the reference adds the
 // bias last; that is why equities agree to a tolerance rather than to the bit
-// (reference_test.go states it).
+// (reference_test.go states it). With AVX2 a kernel of the package's own runs
+// it faster to the same bits (tiles.go); elsewhere gammonnet's runs.
 // Every product that is summed is rounded on its own, float32(a*b), so that no
 // platform fuses it (ADR-0106).
 //
@@ -39,11 +40,13 @@
 //
 // An Evaluator serves one goroutine; evaluators share the network and the
 // bear-off tables. SetCheckpoint is where a caller cancels a decision or parks
-// it, at every roll.
+// it, at every roll. SetCores lets a decision fork into the free cores of a
+// budget without changing a bit of the result (parallel.go).
 //
 // The two-sided tables fill with what the positions met can reach. Full, which
 // takes positions with the six checkers of both sides far back, the money table
-// is 17 MB and a match table 23 to 77 MB by the length of the score. At rest
+// is 17 MB and a match table 23 to 77 MB by the length of the score, 10 MB where
+// the cube is dead (the Crawford game, double match point). At rest
 // the match tables hold 64 MB together, or the last one alone if it is larger:
 // 94 MB with the money table. While decisions run, each may add the table it
 // reads.

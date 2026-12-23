@@ -3,11 +3,17 @@
 // two-sided bear-offs, the Crawford game and what follows it.
 //
 //   node pkg/blunderdb/engine/grebe/_convert/record.mjs <grebe checkout> | gzip -9n > testdata/recorded.jsonl.gz
+//
+// A second argument, `smart`, records the Smart tier instead, on the plays it
+// searches deeper than Quick:
+//
+//   node pkg/blunderdb/engine/grebe/_convert/record.mjs <grebe checkout> smart | gzip -9n > testdata/recorded-smart.jsonl.gz
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const { loadGrebeNode } = await import(pathToFileURL(resolve(process.argv[2], 'js/node.mjs')).href)
 const grebe = await loadGrebeNode()
+const smart = process.argv[3] === 'smart'
 
 let state = 20261221
 const random = () => {
@@ -32,6 +38,8 @@ const SHAPES = {
   straggler: () => sides([between(1, 8), 1, 9], [15, 1, between(6, 8)]),
   gammon: () => sides([between(3, 15), 1, 6], [15, 3, between(7, 14)]),
 }
+
+const DEEPER = ['contact', 'bar', 'bearoff', 'home', 'straggler', 'gammon']
 
 function sides (a, b) {
   return random() < 0.5 ? [...a, ...b] : [...b, ...a]
@@ -73,11 +81,12 @@ for (const shape of Object.keys(SHAPES)) {
     const s = stakes()
     const dice = i % 2 ? `${between(1, 6)}${between(1, 6)}` : '00'
     const xgid = `XGID=${board(shape)}:${s.cube[0]}:${s.cube[1]}:${pick([1, -1])}:${dice}:${s.score[0]}:${s.score[1]}:${s.flag}:${s.length}:10`
-    console.log(JSON.stringify({ xgid, tier: 'quick', answer: grebe.analyze(xgid) }))
+    if (!smart) console.log(JSON.stringify({ xgid, tier: 'quick', answer: grebe.analyze(xgid) }))
+    else if (dice !== '00' && i % 4 === 1 && DEEPER.includes(shape)) console.log(JSON.stringify({ xgid, tier: 'smart', answer: grebe.analyze(xgid, { tier: 'smart' }) }))
   }
 }
 // The gammon hangs on a side with fifteen checkers home still needing one more
 // crossing, the first checker borne off.
 const last = 'XGID=--ACAACCC--------aa-----a-:1:1:1:33:3:0:0:5:10'
-console.log(JSON.stringify({ xgid: last, tier: 'quick', answer: grebe.analyze(last) }))
+if (!smart) console.log(JSON.stringify({ xgid: last, tier: 'quick', answer: grebe.analyze(last) }))
 grebe.close()
