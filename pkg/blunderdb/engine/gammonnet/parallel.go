@@ -285,6 +285,16 @@ func (c *Cores) tryTake(background bool) bool {
 	return true
 }
 
+// TryHold is Hold for a fork of another engine: it takes a token only if one is
+// free, none for a background fork while a visible computation claims the
+// budget. release gives it back; call it once.
+func (c *Cores) TryHold(background bool) (release func(), ok bool) {
+	if !c.tryTake(background) {
+		return nil, false
+	}
+	return c.give, true
+}
+
 func (c *Cores) give() {
 	c.mu.Lock()
 	c.held--

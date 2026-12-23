@@ -2,6 +2,12 @@
 
 package grebe
 
+import (
+	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+)
+
 // The reduced search. Every chance node ranks each roll's children at 0 ply and
 // searches only the best one deeper. The cube never changes the tree: it adds,
 // beside each node's probabilities, one value per cube level its subtree can
@@ -183,13 +189,20 @@ func (s *problem) key(p *Probs, side int, lo, hi float32) float32 {
 type frame struct {
 	boards []board
 	probs  []Probs
+	// What each roll gives, summed once all are in.
+	rollProbs  [rolls]Probs
+	rollValues [rolls]values
 }
 
-// searcher runs the searches of one Evaluator.
+// searcher runs the searches of one Evaluator, or helps with them.
 type searcher struct {
 	leaves
 	gen    generator
 	frames [3]frame
+
+	cores      *gammonnet.Cores // nil: no fork
+	background bool
+	lent       time.Duration
 }
 
 const rolls = 21
@@ -227,46 +240,57 @@ func (g *searcher) chance(s *problem, b *board, side, depth int, want *levels, o
 		lo, hi = score.anchors(s.cube)
 	}
 
+	one := func(w *searcher, r int) error {
+		if err := w.pause(); err != nil {
+			return err
+		}
+		best := from[r]
+		if from[r+1] > best+1 {
+			top := s.key(&f.probs[best], side, lo, hi)
+			for i := best + 1; i < from[r+1]; i++ {
+				if k := s.key(&f.probs[i], side, lo, hi); k > top {
+					best, top = i, k
+				}
+			}
+		}
+		p, v := &f.rollProbs[r], &f.rollValues[r]
+		*p = f.probs[best]
+		if depth == 1 {
+			s.leafValues(p, 1-side, want, v)
+			return nil
+		}
+		child := f.boards[best]
+		var err error
+		*p, err = w.node(s, &child, p, 1-side, depth-1, want, v)
+		return err
+	}
+	if depth == 1 {
+		// A roll costs less than handing it out.
+		for r := range rolls {
+			if err := one(g, r); err != nil {
+				return Probs{}, err
+			}
+		}
+	} else if err := g.fork(rolls, one); err != nil {
+		return Probs{}, err
+	}
+
 	var sum Probs
 	var total values
-	var v values
 	r = 0
 	for d1 := 1; d1 <= 6; d1++ {
 		for d2 := d1; d2 <= 6; d2++ {
-			best := from[r]
-			if from[r+1] > best+1 {
-				top := s.key(&f.probs[best], side, lo, hi)
-				for i := best + 1; i < from[r+1]; i++ {
-					if k := s.key(&f.probs[i], side, lo, hi); k > top {
-						best, top = i, k
-					}
-				}
-			}
-			r++
-			if err := g.pause(); err != nil {
-				return Probs{}, err
-			}
-
-			p := f.probs[best]
-			if depth == 1 {
-				s.leafValues(&p, 1-side, want, &v)
-			} else {
-				child := f.boards[best]
-				var err error
-				if p, err = g.node(s, &child, &p, 1-side, depth-1, want, &v); err != nil {
-					return Probs{}, err
-				}
-			}
 			weight := float32(2)
 			if d1 == d2 {
 				weight = 1
 			}
 			for k := range sum {
-				sum[k] += float32(p[k] * weight)
+				sum[k] += float32(f.rollProbs[r][k] * weight)
 			}
 			for k := range want.n {
-				total[k] += float32(v[k] * weight)
+				total[k] += float32(f.rollValues[r][k] * weight)
 			}
+			r++
 		}
 	}
 	const inv = float32(1) / 36

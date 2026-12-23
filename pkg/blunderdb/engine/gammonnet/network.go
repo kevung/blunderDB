@@ -415,6 +415,15 @@ func sigmoid(x float32) float32 {
 	return float32(1.0 / (1.0 + portableExp(float64(-x))))
 }
 
+// Probabilities turns the output layer's five sums into the network's
+// probabilities, in place, for an engine that runs its own forward pass.
+func Probabilities(sums *[NumOutputs]float32) {
+	for i, v := range sums {
+		sums[i] = sigmoid(v)
+	}
+	postprocess(sums)
+}
+
 // postprocess clamps the nested-event inequalities, mirroring the reference's
 // prob5_postprocess. The network can emit a distribution that violates them by
 // a hair; the clamps make the vector coherent before anything reads it.

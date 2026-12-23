@@ -13,13 +13,16 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // The references are Grebe's own records at the pinned commit, copied by
 // _convert, and its answers on random positions (_convert/record.mjs).
 //
 // The tolerances leave room for one rounding of the port's own, the network's
-// bias summed first instead of last. A larger gap is a defect.
+// bias summed first instead of last. A larger gap is a defect, at the scores met
+// here: the normalised scale divides by the cube's share of the match, so that
+// 24-away 2-away turns 2e-7 of match-winning chance into 2e-4 of equity.
 const (
 	probTolerance   = 1e-5
 	equityTolerance = 2e-5
@@ -143,26 +146,26 @@ func rowsByID(t testing.TB) map[int]*row {
 	return byID
 }
 
-// Two files the reference did not write with the code ported here, hence their
-// wider tolerance: the network's vectors come from PureTD's Python model, the
-// bear-offs from the table before its rounding to 16 bits.
+// The bear-offs come from the table before its rounding to 16 bits, hence their
+// wider tolerance; the network's vectors from PureTD's Python model, with the
+// outcome rules applied.
 func TestLeavesMatchTheReference(t *testing.T) {
 	for _, set := range []struct {
 		file      string
 		tolerance float64
-	}{{"rows.jsonl.gz", 4e-5}, {"bearoff.jsonl.gz", 4e-5}} {
+	}{{"rows.jsonl.gz", 1e-6}, {"bearoff.jsonl.gz", 4e-5}} {
 		e, g := newTestEvaluator(t), gap{}
 		for _, r := range readLines[row](t, set.file) {
 			p := r.position()
 			out := make([]Probs, 1)
 			b := []board{p.board}
 			if set.file == "rows.jsonl.gz" {
-				// The published vectors are the network's own, before the table
-				// and the outcome rules.
+				// Not through the table, which these vectors ignore.
 				encode(&b[0], root, &e.x[0])
 				if err := e.eval.Evaluate(e.x[0][:], (*[5]float32)(&out[0])); err != nil {
 					t.Fatal(err)
 				}
+				applyOutcomeRules(&b[0], root, &out[0])
 			} else if err := e.evaluate(b, root, out); err != nil {
 				t.Fatal(err)
 			}
@@ -332,20 +335,31 @@ type wireAnswer struct {
 	}
 }
 
-// TestAnswersMatchTheReference compares whole Quick-tier answers, from the XGID
-// to the verdict: Grebe's published golden answers, then the recorded ones.
+// TestAnswersMatchTheReference compares whole answers at both tiers, from the
+// XGID to the verdict: Grebe's published golden answers, then the recorded ones.
+// The evaluator forks, which no result may show.
 func TestAnswersMatchTheReference(t *testing.T) {
 	var published []wireAnswer
 	if err := json.Unmarshal(readPacked(t, "answers.json.gz"), &published); err != nil {
 		t.Fatal(err)
 	}
-	published = slices.DeleteFunc(published, func(a wireAnswer) bool { return a.Tier != "quick" })
+	of := func(tier string) (out []wireAnswer) {
+		for _, a := range published {
+			if a.Tier == tier {
+				out = append(out, a)
+			}
+		}
+		return out
+	}
 	for name, answers := range map[string][]wireAnswer{
-		"published": published,
-		"recorded":  readLines[wireAnswer](t, "recorded.jsonl.gz"),
+		"published":       of("quick"),
+		"recorded":        readLines[wireAnswer](t, "recorded.jsonl.gz"),
+		"published smart": of("smart"),
+		"recorded smart":  readLines[wireAnswer](t, "recorded-smart.jsonl.gz"),
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := newTestEvaluator(t)
+			e.SetCores(gammonnet.ProcessCores(), false)
 			var probs, equity gap
 			for i := range answers {
 				if sampled(i, 4) {
@@ -404,7 +418,11 @@ func compareAnswer(t *testing.T, e *Evaluator, w *wireAnswer, probs, equity *gap
 		return
 	}
 
-	got, err := e.Checker(&p, dp.Dice[0], dp.Dice[1])
+	tier := Quick
+	if w.Tier == "smart" {
+		tier = Smart
+	}
+	got, err := e.CheckerAt(tier, &p, dp.Dice[0], dp.Dice[1])
 	if err != nil {
 		t.Fatal(err)
 	}

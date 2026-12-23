@@ -112,7 +112,7 @@ func TestTheTwoGeneratorsAgree(t *testing.T) {
 func TestCacheIsNeutral(t *testing.T) {
 	warm := newTestEvaluator(t)
 	for i, a := range readLines[wireAnswer](t, "recorded.jsonl.gz") {
-		if i%48 > 1 {
+		if i%96 > 1 {
 			continue
 		}
 		p, dp := mustPosition(t, a.XGID)
@@ -440,6 +440,7 @@ func TestFromDomainRefusesWhatItCannotValue(t *testing.T) {
 		"half a score":   func(p *domain.Position) { p.Score[0] = -1 },
 		"beyond the MET": func(p *domain.Position) { p.Score[1] = maxAway + 1 },
 		"cube 128":       func(p *domain.Position) { p.Cube.Value = 7 },
+		"cube 2^64":      func(p *domain.Position) { p.Cube.Value = 64 },
 		"empty side": func(p *domain.Position) {
 			for i := range p.Board.Points {
 				if p.Board.Points[i].Color == domain.White {

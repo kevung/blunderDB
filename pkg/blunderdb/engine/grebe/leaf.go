@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
@@ -129,9 +130,10 @@ func (t *oneSided) eval(b *board, side int) Probs {
 // shared is what every Evaluator reads: immutable once loaded, but for the
 // two-sided tables, which guard themselves.
 type shared struct {
-	net *gammonnet.Network
-	one *oneSided // nil: the network answers bear-offs too, as in the older references
-	two *twoSided
+	net   *gammonnet.Network
+	tiles tiledNet  // nil: gammonnet's kernel answers
+	one   *oneSided // nil: the network answers bear-offs too, as in the older references
+	two   *twoSided
 }
 
 var loadShared = sync.OnceValues(func() (*shared, error) {
@@ -143,7 +145,13 @@ var loadShared = sync.OnceValues(func() (*shared, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &shared{net: net, one: one, two: &twoSided{}}, nil
+	s := &shared{net: net, one: one, two: &twoSided{}}
+	if tiled() {
+		if s.tiles, err = newTiledNet(weights); err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
 })
 
 const (
@@ -216,8 +224,8 @@ func (b *board) extent(side int) extent {
 
 // applyOutcomeRules zeroes the gammons and backgammons of side's vector that
 // the board rules out and keeps the nested outcomes in order. The rules are
-// docs/specs/2026-11-25-grebe-outcome-rules.md of the reference; NOTICE.grebe
-// says where they come from.
+// those of the reference's docs/specs (grebe-outcome-rules.md); NOTICE.grebe says
+// where they come from.
 func applyOutcomeRules(b *board, side int, p *Probs) {
 	me, op := b.extent(side), b.extent(1-side)
 	race := me.rear+op.rear < 24
@@ -242,12 +250,15 @@ func applyOutcomeRules(b *board, side int, p *Probs) {
 
 // The leaf cache is direct-mapped. A leaf's value depends on the board and the
 // side on roll alone, so an entry never goes stale and the cache cannot change
-// a result, only skip recomputing it. The size keeps it within a core's cache: a
-// decision repeats few leaves, and a larger table costs more to touch than it
-// saves.
+// a result, only skip recomputing it. The sizes are by tier: the Quick one stays
+// within a core's cache, a decision repeating few leaves; the Smart one holds
+// the plays of one decision, which reach the same positions in other orders.
 const (
-	cacheBits = 13
-	cacheSize = 1 << cacheBits
+	quickCacheBits = 13
+	smartCacheBits = 16
+	// cacheLockBits is how many locks guard a shared cache, one per slice of
+	// slots.
+	cacheLockBits = 10
 )
 
 type cacheEntry struct {
@@ -258,29 +269,93 @@ type cacheEntry struct {
 	probs Probs
 }
 
+type leafCache struct {
+	entries []cacheEntry
+	bits    uint
+	locks   []sync.Mutex // nil while one goroutine uses the cache
+}
+
+func newLeafCache(bits uint) *leafCache {
+	return &leafCache{entries: make([]cacheEntry, 1<<bits), bits: bits}
+}
+
+func (c *leafCache) share() {
+	if c.locks == nil {
+		c.locks = make([]sync.Mutex, 1<<cacheLockBits)
+	}
+}
+
+// grow empties the cache into a larger one. No fork may be running.
+func (c *leafCache) grow(bits uint) {
+	if c.bits < bits {
+		c.entries, c.bits = make([]cacheEntry, 1<<bits), bits
+	}
+}
+
+func (c *leafCache) slot(b *board, side int) uint64 {
+	return ((b.hash ^ uint64(side)) * hashMix) >> (64 - c.bits)
+}
+
+// lookup writes the leaf's value in the root's view when it is held, and
+// reports whether the network answered it.
+func (c *leafCache) lookup(b *board, side int, out *Probs) (hit, net bool) {
+	i := c.slot(b, side)
+	e := &c.entries[i]
+	if c.locks != nil {
+		l := &c.locks[i%(1<<cacheLockBits)]
+		l.Lock()
+		defer l.Unlock()
+	}
+	if e.side != int8(side+1) || e.hash != b.hash || e.pips != b.pips {
+		return false, false
+	}
+	*out = e.probs
+	return true, e.net
+}
+
+func (c *leafCache) store(b *board, side int, p *Probs, net bool) {
+	i := c.slot(b, side)
+	if c.locks != nil {
+		l := &c.locks[i%(1<<cacheLockBits)]
+		l.Lock()
+		defer l.Unlock()
+	}
+	c.entries[i] = cacheEntry{hash: b.hash, pips: b.pips, side: int8(side + 1), net: net, probs: *p}
+}
+
+// leafCounts counts the leaves the network answers: all of them, and those it
+// really ran on.
+type leafCounts struct{ asked, computed int }
+
 // leaves evaluates positions at 0 ply. Not for concurrent use.
 type leaves struct {
 	*shared
 	eval  *gammonnet.Evaluator
-	cache []cacheEntry
+	cache *leafCache
 
-	x    [gammonnet.EvalBatchWidth][gammonnet.NumFeatures]float32
-	y    [gammonnet.EvalBatchWidth][gammonnet.NumOutputs]float32
-	rows [gammonnet.EvalBatchWidth]int
-	held int
+	x       [leafBatch][gammonnet.NumFeatures]float32
+	y       [leafBatch][gammonnet.NumOutputs]float32
+	rows    [leafBatch]int
+	scratch tileScratch
 
-	// asked counts the leaves the network answers, cached or not; computed
-	// those it really ran on.
-	asked, computed int
+	leafCounts
 
 	checkpoint func() error
+	*decision
 }
 
 func (l *leaves) pause() error {
 	if l.checkpoint == nil {
 		return nil
 	}
-	return l.checkpoint()
+	if err := l.failed.Load(); err != nil {
+		return *err
+	}
+	if err := l.checkpoint(); err != nil {
+		l.failed.CompareAndSwap(nil, &err)
+		return *l.failed.Load()
+	}
+	return nil
 }
 
 func terminal(b *board, w int) Probs {
@@ -300,48 +375,57 @@ func terminal(b *board, w int) Probs {
 }
 
 // evaluate writes, for each board with side on roll, its probabilities in the
-// root player's view.
-func (l *leaves) evaluate(boards []board, side int, out []Probs) error {
-	for i := range boards {
-		b := &boards[i]
-		if w := b.winner(); w >= 0 {
-			out[i] = terminal(b, w)
-			continue
-		}
-		e := l.slot(b, side)
-		if e.side == int8(side+1) && e.hash == b.hash && e.pips == b.pips {
-			out[i] = e.probs
-			if e.net {
-				l.asked++
+// root player's view. Each task takes boards until it has a full batch for the
+// network, so that only the last batch of each goroutine can be partial.
+func (g *searcher) evaluate(boards []board, side int, out []Probs) error {
+	var next atomic.Int64
+	return g.fork((len(boards)+leafBatch-1)/leafBatch, func(w *searcher, _ int) error {
+		held := 0
+		for held < leafBatch {
+			i := int(next.Add(1)) - 1
+			if i >= len(boards) {
+				break
 			}
-			continue
-		}
-		if l.one != nil && b.bothHome() {
-			out[i] = l.one.eval(b, side)
-			l.store(b, side, &out[i], false)
-			continue
-		}
-		encode(b, side, &l.x[l.held])
-		l.rows[l.held] = i
-		if l.held++; l.held == gammonnet.EvalBatchWidth {
-			if err := l.flush(boards, side, out); err != nil {
-				return err
+			if !w.known(&boards[i], side, &out[i]) {
+				encode(&boards[i], side, &w.x[held])
+				w.rows[held] = i
+				held++
 			}
 		}
-	}
-	return l.flush(boards, side, out)
+		return w.flush(boards, side, out, held)
+	})
 }
 
-func (l *leaves) flush(boards []board, side int, out []Probs) error {
-	n := l.held
+// known answers a leaf without the network: a finished game, a cached leaf, or
+// the bear-off table.
+func (l *leaves) known(b *board, side int, out *Probs) bool {
+	if w := b.winner(); w >= 0 {
+		*out = terminal(b, w)
+		return true
+	}
+	if hit, net := l.cache.lookup(b, side, out); hit {
+		if net {
+			l.asked++
+		}
+		return true
+	}
+	if l.one == nil || !b.bothHome() {
+		return false
+	}
+	*out = l.one.eval(b, side)
+	l.store(b, side, out, false)
+	return true
+}
+
+// flush runs the network on the n rows of l.x that are filled.
+func (l *leaves) flush(boards []board, side int, out []Probs, n int) error {
 	if n == 0 {
 		return nil
 	}
-	l.held = 0
 	if err := l.pause(); err != nil {
 		return err
 	}
-	if err := l.eval.EvaluateBatch(&l.x, n, &l.y); err != nil {
+	if err := l.network(n); err != nil {
 		return err
 	}
 	for j, i := range l.rows[:n] {
@@ -355,8 +439,20 @@ func (l *leaves) flush(boards []board, side int, out []Probs) error {
 	return nil
 }
 
-func (l *leaves) slot(b *board, side int) *cacheEntry {
-	return &l.cache[((b.hash^uint64(side))*hashMix)>>(64-cacheBits)]
+// network writes into l.y the network's answers to the first n rows of l.x.
+func (l *leaves) network(n int) error {
+	if l.tiles != nil {
+		l.tiles.forward(&l.scratch, &l.x, n, &l.y)
+		return nil
+	}
+	const width = gammonnet.EvalBatchWidth
+	for i := 0; i < n; i += width {
+		x, y := (*[width][gammonnet.NumFeatures]float32)(l.x[i:]), (*[width][gammonnet.NumOutputs]float32)(l.y[i:])
+		if err := l.eval.EvaluateBatch(x, min(n-i, width), y); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // store turns the on-roll player's vector *p into the root's view and keeps it.
@@ -364,5 +460,5 @@ func (l *leaves) store(b *board, side int, p *Probs, net bool) {
 	if side == foe {
 		*p = p.flip()
 	}
-	*l.slot(b, side) = cacheEntry{hash: b.hash, pips: b.pips, side: int8(side + 1), net: net, probs: *p}
+	l.cache.store(b, side, p, net)
 }
