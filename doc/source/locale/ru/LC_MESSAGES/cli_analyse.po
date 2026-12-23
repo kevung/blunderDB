@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:39+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -74,12 +74,12 @@ msgstr "``--engine`` — Движок анализа: ``gammonNet`` (по умо
 
 #: ../../source/cli_analyse.rst:27
 msgid ""
-"``--level`` — Niveau du moteur : ``Quick`` pour Grebe (son défaut) ; pour"
-" gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``."
+"``--level`` — Niveau du moteur : ``Quick`` (défaut) ou ``Smart`` pour "
+"Grebe ; pour gammonNet, une profondeur telle que ``2-ply``, à la place de"
+" ``--ply``."
 msgstr ""
-"``--level`` — Уровень движка: ``Quick`` для Grebe (его значение по "
-"умолчанию); для gammonNet — глубина, например ``2-ply``, вместо "
-"``--ply``."
+"``--level`` — Уровень движка: ``Quick`` (по умолчанию) или ``Smart`` для "
+"Grebe; для gammonNet — глубина, например ``2-ply``, вместо ``--ply``."
 
 #: ../../source/cli_analyse.rst:29
 msgid "``--ply`` — Profondeur de recherche (défaut: 2, le paramètre canonique)."
@@ -94,10 +94,11 @@ msgstr ""
 #: ../../source/cli_analyse.rst:31
 msgid ""
 "``--candidates`` — Nombre de coups candidats conservés par décision de "
-"déplacement (défaut: 10)."
+"déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé."
 msgstr ""
 "``--candidates`` — Число кандидатных ходов, сохраняемых для каждого "
-"решения о ходе (по умолчанию: 10)."
+"решения о ходе (по умолчанию: 10); сыгранный ход всегда оценивается и "
+"сохраняется."
 
 #: ../../source/cli_analyse.rst:33
 msgid ""

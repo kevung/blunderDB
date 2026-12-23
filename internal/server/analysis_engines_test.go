@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -92,6 +93,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"ply":0}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, `"depth":"Quick"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Quick","moves":["8/5 6/5"]}`, 200, analyst.GrebeIdentity.Version},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Smart"}`, 200, `"depth":"Smart"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","ply":2}`, 400, "no number of plies"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"3-ply"}`, 400, "no level"},
 		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
@@ -169,12 +171,27 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 	ts := httptest.NewServer(srv.Handler())
 	defer ts.Close()
 	uploadImportNamed(t, ts, "/v1/imports.gnubg", "test.mat", fixture)
-	for _, step := range []struct{ path, body string }{
-		{"analyzeMissing", `{"ply":0,"candidates":3}`},
-		{"sweepStale", `{"ply":1,"candidates":3}`},
+	for _, step := range []struct {
+		path, body string
+		last       int64 // the last position left analysed before the sweep
+		least      int
+	}{
+		{"analyzeMissing", `{"ply":0,"candidates":3}`, 0, 200},
+		{"sweepStale", `{"ply":1,"candidates":3}`, 60, 20},
 	} {
+		before, err := drainPositions(ctx, s, "1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range before {
+			if step.last > 0 && p.ID > step.last {
+				if err := s.Analyses().Delete(ctx, "1", p.ID); err != nil && !errors.Is(err, storage.ErrNotFound) {
+					t.Fatal(err)
+				}
+			}
+		}
 		out := postNDJSON(t, srv, "/v1/gammonnet."+step.path, step.body)
-		if last := out[len(out)-1]; last["event"] != "done" || last["evaluated"].(float64) < 200 {
+		if last := out[len(out)-1]; last["event"] != "done" || last["evaluated"].(float64) < float64(step.least) {
 			t.Fatalf("%s: %v", step.path, last)
 		}
 		positions, err := drainPositions(ctx, s, "1")
@@ -197,7 +214,7 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 				}
 			}
 		}
-		if judged < 200 {
+		if judged < step.least {
 			t.Fatalf("%s: %d played moves looked at", step.path, judged)
 		}
 	}

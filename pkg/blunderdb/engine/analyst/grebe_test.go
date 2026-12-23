@@ -17,7 +17,10 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
-var quick = analyst.Settings{Engine: "Grebe", Level: "Quick"}
+var (
+	quick = analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	smart = analyst.Settings{Engine: "Grebe", Level: "Smart"}
+)
 
 func decode(t *testing.T, xgid string) domain.Position {
 	t.Helper()
@@ -84,6 +87,68 @@ func TestGrebePlaysAreGrebes(t *testing.T) {
 	}
 	if hits == 0 {
 		t.Error("no play hits: the notation of a hit is not exercised")
+	}
+}
+
+// Smart searches the plays deeper than Quick and shares its cube; spread over
+// several cores it gives the same bits, counts what it borrowed, and ends at
+// once when cancelled there.
+func TestGrebeSmart(t *testing.T) {
+	pos := decode(t, "-b----E-C---eE---c-e----B-:0:0:1:41:0:0:0:5:10")
+	p, err := grebe.FromDomain(&pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	own, err := grebe.NewEvaluator()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := own.CheckerAt(grebe.Smart, &p, 4, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ev, err := smart.NewEvaluator(analyst.Budget{Cores: gammonnet.NewCores(4)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Millisecond)
+	defer cancel()
+	unbind := ev.Bind(ctx)
+	if _, err := ev.Evaluate(pos, nil, smart); !analyst.IsCanceled(err) {
+		t.Fatalf("cancelled: %v", err)
+	}
+	unbind()
+
+	lent := ev.LentTime()
+	v, err := ev.Evaluate(pos, nil, smart)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, m := range v.Moves {
+		if m.Equity != float64(want[i].CubefulEquity) || m.AnalysisDepth != "Smart" || want[i].Ply != 2 {
+			t.Errorf("play %d is %+v, want %+v", i, m, want[i])
+		}
+	}
+	if ev.LentTime() <= lent {
+		t.Error("the cores borrowed cost nothing: a tenant's quota would not count them")
+	}
+
+	pos.Dice = [2]int{}
+	q, err := grebeEvaluator(t, analyst.Budget{}).Evaluate(pos, nil, quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := ev.Evaluate(pos, nil, smart)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Cube.AnalysisDepth != "Smart" {
+		t.Errorf("the cube is stored under %q", s.Cube.AnalysisDepth)
+	}
+	s.Cube.AnalysisDepth = "Quick"
+	if *s.Cube != *q.Cube {
+		t.Errorf("cube %+v, Quick's %+v", s.Cube, q.Cube)
 	}
 }
 
@@ -223,6 +288,7 @@ func TestChoose(t *testing.T) {
 		{analyst.Choice{Level: "1-ply", Candidates: 4}, analyst.AtPly(1, 12, 4)},
 		{analyst.Choice{Engine: "grebe"}, quick},
 		{analyst.Choice{Engine: "Grebe", Level: "quick"}, quick},
+		{analyst.Choice{Engine: "Grebe", Level: "smart"}, smart},
 		{analyst.Choice{Engine: "Grebe", Ply: &three}, analyst.Settings{}},
 		{analyst.Choice{Engine: "Grebe", Level: "3-ply"}, analyst.Settings{}},
 		{analyst.Choice{Engine: "Grebe", PruneK: &twelve}, analyst.Settings{}},

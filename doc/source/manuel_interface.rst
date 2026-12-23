@@ -962,7 +962,9 @@ désactivées. Les mêmes opérations existent en ligne de commande
 
 L'onglet **Moteurs** choisit et règle les moteurs d'analyse embarqués :
 **gammonNet**, qui cherche à 0, 1, 2, 3 ou 4 plis (voir `ADR-0011 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md>`__),
-et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau **Quick**.
+et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau **Quick** ou
+**Smart**. Quick cherche un coup à 1 pli, 2 dans une course ; Smart, plus lent,
+à 2 plis partout ; la décision de videau est la même aux deux.
 Un moteur et son niveau se choisissent ensemble, deux fois — changer un choix
 ne modifie jamais l'autre :
 
@@ -973,9 +975,14 @@ ne modifie jamais l'autre :
 
 Les analyses des deux moteurs sont deux sources distinctes : l'une ne remplace
 ni ne périme l'autre, et le panneau Analyse les nomme. Ce que Grebe ne sait pas
-évaluer est décrit avec le :ref:`panneau Eval <manuel_eval>` ; un lot de Grebe
+évaluer est décrit avec le :ref:`panneau Eval <manuel_eval>` ; une position que
+les deux ont analysée n'est réévaluée que sous la table d'équité qui a servi à
+ces analyses, et un lot de Grebe
 s'arrête sur un message si la base utilise une autre table d'équité que
 Kazaross-XG2.
+
+La **profondeur des cartes** (0, 1 ou 2-ply), proposée quand Grebe est le moteur
+d'affichage, règle les vues *Scores* et *Jets*, que gammonNet calcule toujours.
 
 La **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par
 défaut), règle le classement des coups candidats pendant la saisie d'un match :

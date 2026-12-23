@@ -1916,13 +1916,15 @@ position réellement en échec.
 
 ``gammonnet.evaluate``, ``gammonnet.analyzeMissing`` et
 ``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``gammonNet`` par
-défaut, ou ``Grebe``), et ``level``, son niveau : ``Quick`` pour Grebe (son
-défaut), ``2-ply`` par exemple pour gammonNet, à la place de ``ply``. Les
+défaut, ou ``Grebe``), et ``level``, son niveau : ``Quick`` (défaut) ou
+``Smart`` pour Grebe, ``2-ply`` par exemple pour gammonNet, à la place de ``ply``. Les
 analyses des deux moteurs sont deux sources distinctes : ``sweepStale`` ne
 réanalyse que celles du moteur demandé. Un niveau que le moteur n'a pas,
 ``ply`` ou ``pruneK`` avec Grebe, ou une bibliothèque dont la table d'équité
 n'est pas Kazaross-XG2, seule table de Grebe (``evaluate`` accepte alors une
-position d'argent), répondent 400. Les autres routes ``gammonnet.*`` n'utilisent que gammonNet.
+position d'argent), répondent 400. Les autres routes
+``gammonnet.*`` et les rollouts n'utilisent que gammonNet, et répondent 400 à un
+autre ``engine``.
 
 ``rollout.position`` joue une position de la bibliothèque (``positionId``) par
 un :ref:`rollout <cli_rollout>` et rend, pour chaque candidat, l'équité, son

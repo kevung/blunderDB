@@ -1171,6 +1171,7 @@
         "depthSelect": "Motore e livello per questa posizione",
         "rerun": "Rivaluta la posizione a questa profondità",
         "rerunPlays": "Rivaluta le {n} mosse selezionate a questa profondità",
+        "rerunStop": "Interrompi (Esc)",
         "baselineTooltip": "Valori prima del tiro, nello stesso asse della lista — un riferimento, non una mossa candidata. Lo scarto rispetto a questa riga è la fortuna del tiro, non il merito di una mossa."
     },
     "searchHistory": {

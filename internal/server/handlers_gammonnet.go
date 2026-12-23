@@ -42,7 +42,7 @@ import (
 type gammonnetAnalyzeReq struct {
 	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
 	Engine string `json:"engine,omitempty"`
-	// Level is a level of the engine, "Quick" for Grebe or "2-ply" for
+	// Level is a level of the engine, "Quick" or "Smart" for Grebe, "2-ply" for
 	// gammonNet, in place of Ply.
 	Level string `json:"level,omitempty"`
 	// Ply and PruneK are gammonNet's depth and pruning width, refused with an

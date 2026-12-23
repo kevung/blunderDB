@@ -24,12 +24,12 @@ trois logiques distinctes (voir :ref:`headless`).
 
 * ``--db`` — Base de données (obligatoire).
 * ``--engine`` — Moteur d'analyse : ``gammonNet`` (défaut) ou ``Grebe``.
-* ``--level`` — Niveau du moteur : ``Quick`` pour Grebe (son défaut) ; pour
+* ``--level`` — Niveau du moteur : ``Quick`` (défaut) ou ``Smart`` pour Grebe ; pour
   gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
 * ``--ply`` — Profondeur de recherche (défaut: 2, le paramètre canonique).
 * ``--prune-k`` — Largeur d'élagage (défaut: 12, le paramètre canonique).
 * ``--candidates`` — Nombre de coups candidats conservés par décision de
-  déplacement (défaut: 10).
+  déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé.
 * ``--jobs`` — Nombre de positions analysées en parallèle (défaut: le nombre
   de cœurs de la machine). Quand il reste moins de positions que de cœurs (un
   match court, la fin du lot), chaque recherche s'étale sur les cœurs libres ;

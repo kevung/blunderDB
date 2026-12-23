@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:39+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -74,10 +74,11 @@ msgstr "``--engine`` — Analyysimoottori: ``gammonNet`` (oletus) tai ``Grebe``.
 
 #: ../../source/cli_analyse.rst:27
 msgid ""
-"``--level`` — Niveau du moteur : ``Quick`` pour Grebe (son défaut) ; pour"
-" gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``."
+"``--level`` — Niveau du moteur : ``Quick`` (défaut) ou ``Smart`` pour "
+"Grebe ; pour gammonNet, une profondeur telle que ``2-ply``, à la place de"
+" ``--ply``."
 msgstr ""
-"``--level`` — Moottorin taso: Grebelle ``Quick`` (sen oletus); "
+"``--level`` — Moottorin taso: Grebelle ``Quick`` (oletus) tai ``Smart``; "
 "gammonNetille syvyys kuten ``2-ply``, valitsimen ``--ply`` sijaan."
 
 #: ../../source/cli_analyse.rst:29
@@ -91,10 +92,10 @@ msgstr "``--prune-k`` — Karsinnan leveys (oletus: 12, kanoninen asetus)."
 #: ../../source/cli_analyse.rst:31
 msgid ""
 "``--candidates`` — Nombre de coups candidats conservés par décision de "
-"déplacement (défaut: 10)."
+"déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé."
 msgstr ""
 "``--candidates`` — Siirtopäätöstä kohden säilytettävien ehdokassiirtojen "
-"määrä (oletus: 10)."
+"määrä (oletus: 10); pelattu siirto evaluoidaan ja säilytetään aina."
 
 #: ../../source/cli_analyse.rst:33
 msgid ""

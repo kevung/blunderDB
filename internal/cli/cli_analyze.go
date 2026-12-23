@@ -33,7 +33,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
 	engineName := analyzeCmd.String("engine", "gammonNet", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or "))
-	level := analyzeCmd.String("level", "", "Level of the engine: Quick for Grebe (its default); for gammonNet a depth such as 2-ply, in place of --ply")
+	level := analyzeCmd.String("level", "", "Level of the engine: Quick (the default) or Smart for Grebe; for gammonNet a depth such as 2-ply, in place of --ply")
 	// Read back by analyzeSettings, which must know whether they were given.
 	analyzeCmd.Int("ply", 2, "gammonNet's search depth (canonical: 2, k=12)")
 	analyzeCmd.Int("prune-k", 12, "gammonNet's pruning width (canonical: 12)")
@@ -363,8 +363,8 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "it left off, with no journal needed.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--engine chooses who analyses: gammonNet (the default), at --ply")
-	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level Quick. Their analyses are two separate")
-	fmt.Fprintln(cli.stdout(), "sources: neither replaces nor outdates the other's. Grebe has no")
+	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level Quick or Smart, deeper and slower. Their")
+	fmt.Fprintln(cli.stdout(), "analyses are two sources: neither replaces the other's. Grebe has no")
 	fmt.Fprintln(cli.stdout(), "number of plies and no pruning width, values a match score with")
 	fmt.Fprintln(cli.stdout(), "Kazaross-XG2 only, and declines a money cube the opponent would")
 	fmt.Fprintln(cli.stdout(), "beaver; --compare and --rollout stay on gammonNet.")
@@ -415,7 +415,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "Examples:")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --jobs 1")
-	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level Quick")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level Smart")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --match 12")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --stale --ply 3")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --format json")

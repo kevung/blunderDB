@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:53+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1272,8 +1272,10 @@ msgid "Ajouter ou retirer un coup de la sélection à rouler."
 msgstr "Προσθήκη ή αφαίρεση μιας κίνησης από την επιλογή για rollout."
 
 #: ../../source/raccourcis.rst:1
-msgid "Arrêter le rollout en cours, sinon désélectionner le coup."
-msgstr "Διακοπή του rollout που εκτελείται, διαφορετικά αποεπιλογή της κίνησης."
+msgid "Arrêter la relance ou le rollout en cours, sinon désélectionner le coup."
+msgstr ""
+"Διακοπή της επανάληψης ή του rollout που εκτελείται, διαφορετικά "
+"αποεπιλογή της κίνησης."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic, ENTRÉE (vue Jets)"

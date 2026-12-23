@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -26,25 +25,15 @@ var GrebeIdentity = engine.Identity{
 	Version: "Grebe " + strings.TrimPrefix(grebe.EngineVersion, "grebe-"),
 }
 
-// grebeTier is one of the reference's tiers: its name, which is also the depth
-// label its verdicts are stored under, and how an evaluator is set to it.
-type grebeTier struct {
-	name string
-	aim  func(*grebe.Evaluator)
-}
-
-// grebeTiers lists the tiers from the fastest to the strongest.
-var grebeTiers = []grebeTier{
-	{"Quick", func(*grebe.Evaluator) {}},
-}
-
-func grebeTierNamed(name string) (grebeTier, error) {
-	for _, t := range grebeTiers {
-		if t.name == name {
+// grebeTierNamed is the tier of that name, which is also the depth label its
+// verdicts are stored under.
+func grebeTierNamed(name string) (grebe.Tier, error) {
+	for _, t := range grebe.Tiers() {
+		if t.Name() == name {
 			return t, nil
 		}
 	}
-	return grebeTier{}, noLevel(grebeEngine{}, name)
+	return 0, noLevel(grebeEngine{}, name)
 }
 
 func (grebeEngine) Identity() engine.Identity { return GrebeIdentity }
@@ -52,9 +41,9 @@ func (grebeEngine) Identity() engine.Identity { return GrebeIdentity }
 func (grebeEngine) Capabilities() Capabilities { return Capabilities{} }
 
 func (g grebeEngine) Levels() []Level {
-	levels := make([]Level, len(grebeTiers))
-	for i, t := range grebeTiers {
-		levels[i], _ = g.Level(t.name)
+	levels := make([]Level, len(grebe.Tiers()))
+	for i, t := range grebe.Tiers() {
+		levels[i], _ = g.Level(t.Name())
 	}
 	return levels
 }
@@ -74,6 +63,11 @@ func (grebeEngine) NewEvaluator(s Settings, b Budget) (Evaluator, error) {
 	if err != nil {
 		return nil, err
 	}
+	cores := b.Cores
+	if cores == nil {
+		cores = ProcessCores()
+	}
+	ev.SetCores(cores, b.Yields)
 	g := &grebeEvaluator{Evaluator: ev, yields: b.Yields}
 	ev.SetCheckpoint(g.checkpoint)
 	return g, nil
@@ -85,7 +79,8 @@ type grebeEvaluator struct {
 	done   <-chan struct{}
 }
 
-// checkpoint runs between two steps of a search: it ends one whose context is
+// checkpoint runs between two steps of a search, on every goroutine it forked
+// into, each holding a token: it ends one whose context is
 // done, and parks a background one while a visible computation claims the
 // process budget.
 func (g *grebeEvaluator) checkpoint() error {
@@ -104,9 +99,6 @@ func (g *grebeEvaluator) Bind(ctx context.Context) (release func()) {
 	g.done = ctx.Done()
 	return func() { g.done = nil }
 }
-
-// LentTime is nothing: the searches fork no helper.
-func (g *grebeEvaluator) LentTime() time.Duration { return 0 }
 
 func (g *grebeEvaluator) Evaluate(pos domain.Position, _ *engine.MET, s Settings) (Verdict, error) {
 	tier, err := grebeTierNamed(s.Level)
@@ -150,7 +142,7 @@ func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Set
 // plays values the plays of pos the tier searches, best first, or only the
 // named ones when there are any. The plays its filter leaves at 0 ply are left
 // out: their equity compares with no searched one's.
-func (g *grebeEvaluator) plays(pos domain.Position, tier grebeTier, named []string) ([]domain.CheckerMove, error) {
+func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string) ([]domain.CheckerMove, error) {
 	p, err := grebe.FromDomain(&pos)
 	if err != nil {
 		return nil, grebeRefusal(err)
@@ -176,8 +168,7 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebeTier, named []stri
 		}
 	}
 
-	tier.aim(g.Evaluator)
-	found, err := g.Checker(&p, pos.Dice[0], pos.Dice[1], also...)
+	found, err := g.CheckerAt(tier, &p, pos.Dice[0], pos.Dice[1], also...)
 	if err != nil {
 		return nil, grebeRefusal(err)
 	}
@@ -190,7 +181,7 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebeTier, named []stri
 		}
 		m := domain.CheckerMove{
 			Index: len(moves), Move: notation, Equity: float64(c.CubefulEquity),
-			AnalysisEngine: GrebeIdentity.Version, AnalysisDepth: tier.name,
+			AnalysisEngine: GrebeIdentity.Version, AnalysisDepth: tier.Name(),
 		}
 		if len(moves) > 0 {
 			loss := moves[0].Equity - m.Equity
@@ -204,8 +195,9 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebeTier, named []stri
 	return moves, nil
 }
 
-// cube is the cube decision of the player on roll at pos, before the dice.
-func (g *grebeEvaluator) cube(pos domain.Position, tier grebeTier) (Verdict, error) {
+// cube is the cube decision of the player on roll at pos, before the dice, the
+// same at every tier.
+func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, error) {
 	p, err := grebe.FromDomain(&pos)
 	if err != nil {
 		return Verdict{}, grebeRefusal(err)
@@ -221,7 +213,6 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebeTier) (Verdict, err
 		return Verdict{}, refuse("", "Grebe: no equity referential at score %v", pos.Score)
 	}
 
-	tier.aim(g.Evaluator)
 	d, ok, err := g.Cube(&p)
 	if err != nil {
 		return Verdict{}, grebeRefusal(err)
@@ -242,7 +233,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebeTier) (Verdict, err
 	facts.CubelessEquity = scale.FromSearch(gammonnet.CubelessValue(&probs, state))
 	v := Verdict{PreRoll: &facts, Cube: &domain.DoublingCubeAnalysis{
 		AnalysisEngine:            GrebeIdentity.Version,
-		AnalysisDepth:             tier.name,
+		AnalysisDepth:             tier.Name(),
 		PlayerWinChances:          100 * facts.PlayerWinChance,
 		PlayerGammonChances:       100 * facts.PlayerGammonChance,
 		PlayerBackgammonChances:   100 * facts.PlayerBackgammonChance,

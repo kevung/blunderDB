@@ -1171,6 +1171,7 @@
         "depthSelect": "Engine und Stufe für diese Position",
         "rerun": "Position mit dieser Tiefe neu auswerten",
         "rerunPlays": "Die {n} ausgewählten Züge mit dieser Tiefe neu auswerten",
+        "rerunStop": "Anhalten (Esc)",
         "baselineTooltip": "Werte vor dem Wurf, in der Achse der Liste — ein Bezugspunkt, kein Zugkandidat. Der Abstand zu dieser Zeile ist das Würfelglück, nicht das Verdienst eines Zuges."
     },
     "searchHistory": {

@@ -29,16 +29,17 @@ const evaluatePositionImmediate = vi.fn();
 const startEvaluationAtRest = vi.fn();
 const startPlaysEvaluationAtRest = vi.fn();
 const saveDisplayPly = vi.fn();
+const cancelEvaluationAtRest = vi.fn();
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     EvaluatePositionImmediate: (/** @type {any[]} */ ...a) => evaluatePositionImmediate(...a),
     AnalysisEngines: vi.fn().mockResolvedValue([
         { name: 'gammonNet', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply` })) },
-        { name: 'Grebe', levels: [{ name: 'Quick' }] }
+        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }
     ]),
     StartEngineEvaluation: (/** @type {any[]} */ ...a) => startEvaluationAtRest(...a),
     StartEnginePlaysEvaluation: (/** @type {any[]} */ ...a) => startPlaysEvaluationAtRest(...a),
-    CancelEvaluationAtRest: vi.fn().mockResolvedValue(undefined)
+    CancelEvaluationAtRest: (/** @type {any[]} */ ...a) => cancelEvaluationAtRest(...a)
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
@@ -61,6 +62,7 @@ beforeEach(() => {
     startEvaluationAtRest.mockReset().mockResolvedValue(undefined);
     startPlaysEvaluationAtRest.mockReset().mockResolvedValue(undefined);
     saveDisplayPly.mockReset();
+    cancelEvaluationAtRest.mockReset().mockResolvedValue(undefined);
     display.settings = GAMMONNET;
 });
 
@@ -493,6 +495,23 @@ describe('EvalPanel — depth and cache', () => {
             expect(startPlaysEvaluationAtRest).not.toHaveBeenCalled();
             await answer({ moves: QUICK }, startEvaluationAtRest);
             expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5']);
+        });
+
+        test('a re-run in flight is stopped by its button or Escape, the rows on screen staying', async () => {
+            const { container } = await mountAtRest();
+            const select = must(container.querySelector('[data-testid="eval-depth"]'));
+            const button = must(container.querySelector('[data-testid="eval-rerun"]'));
+            for (const stop of [() => fireEvent.click(button), () => fireEvent.keyDown(select, { key: 'Escape' })]) {
+                await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });
+                await vi.advanceTimersByTimeAsync(0);
+                expect(button.classList).toContain('running');
+                cancelEvaluationAtRest.mockClear();
+                await stop();
+                expect(cancelEvaluationAtRest).toHaveBeenCalledTimes(1);
+                expect(button.classList).not.toContain('running');
+                await answer({ moves: QUICK }, startEvaluationAtRest); // too late
+                expect(rowMoves(container)[0]).toBe('8/5 6/5');
+            }
         });
 
         test('a re-run by Grebe is found again by the search at rest', async () => {

@@ -1171,6 +1171,7 @@
         "depthSelect": "Moottori ja taso tälle asemalle",
         "rerun": "Arvioi asema uudelleen tällä syvyydellä",
         "rerunPlays": "Arvioi {n} valittua siirtoa uudelleen tällä syvyydellä",
+        "rerunStop": "Pysäytä (Esc)",
         "baselineTooltip": "Arvot ennen heittoa, listan akselissa — vertailukohta, ei ehdokassiirto. Ero tähän riviin on heiton onni, ei siirron ansio."
     },
     "searchHistory": {

@@ -327,6 +327,12 @@
             });
     }
 
+    /** Drops the re-run in flight: the rows on screen stay as they are. */
+    function stopRerun() {
+        stopEvaluation();
+        rerunning = false;
+    }
+
     /** An answer of the search evalGeneration names, folded into the cache, then shown. @param {any} result */
     function applyRunResult(result) {
         const run = pendingRun;
@@ -516,6 +522,12 @@
     // analysis panel. Required: keyboardService withholds these keys app-wide
     // while selectedMoveStore is set.
     function handleKeyDown(/** @type {KeyboardEvent} */ event) {
+        // Before the fields: the focus is still on the selector that started the re-run.
+        if (event.key === 'Escape' && rerunning) {
+            event.preventDefault();
+            stopRerun();
+            return;
+        }
         if (/** @type {Element | null} */ (event.target)?.matches?.('input, select, textarea')) return;
         if (event.key === 'Escape') {
             // A running rollout is stopped first, then the selection cleared.
@@ -697,6 +709,7 @@
         return `${shownEngine} ${span}`;
     });
     let rerunPlays = $derived(hasDiceSet && engineOf(evalMoves[0]?.analysisEngine) === panelChoice.engine ? selectedPlays({ picked: pickedMoves, anchor, selected: $selectedMoveStore }).length : 0);
+    let rerunLabel = $derived(rerunning ? $t('eval.rerunStop') : rerunPlays ? $t('eval.rerunPlays', { n: rerunPlays }) : $t('eval.rerun'));
 </script>
 
 <!-- Present in every state, errors included: a failed evaluation leaves the position savable. -->
@@ -767,15 +780,17 @@
                         class="board-reset"
                         class:running={rerunning}
                         data-testid="eval-rerun"
-                        onclick={() => rerunAt(panelChoice)}
-                        title={rerunPlays ? $t('eval.rerunPlays', { n: rerunPlays }) : $t('eval.rerun')}
-                        aria-label={rerunPlays ? $t('eval.rerunPlays', { n: rerunPlays }) : $t('eval.rerun')}
+                        onclick={() => (rerunning ? stopRerun() : rerunAt(panelChoice))}
+                        title={rerunLabel}
+                        aria-label={rerunLabel}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                             <path
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"
+                                d={rerunning
+                                    ? 'M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z'
+                                    : 'M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z'}
                             />
                         </svg>
                         {#if rerunPlays}<span class="rerun-count">{rerunPlays}</span>{/if}

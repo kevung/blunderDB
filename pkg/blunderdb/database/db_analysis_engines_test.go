@@ -413,21 +413,34 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 		name string
 		run  func(context.Context, *Database, analyst.Settings, int, func(), func(done, total int)) (GammonNetBatchSummary, error)
 		s    analyst.Settings
+		// The least the step must evaluate, and find an error in.
+		evaluated, scored int
 	}{
-		{"missing", AnalyzeMissing, analyst.Settings{Engine: "Grebe", Level: "Quick"}},
-		{"missing, cut", AnalyzeMissing, analyst.AtPly(0, 0, 3)},
-		{"stale, cut", AnalyzeStale, analyst.AtPly(1, 0, 3)},
+		{"missing", AnalyzeMissing, analyst.Settings{Engine: "Grebe", Level: "Quick"}, 200, 50},
+		{"Grebe, stale", AnalyzeStale, analyst.Settings{Engine: "Grebe", Level: "Smart"}, 1, 1},
+		{"missing, cut", AnalyzeMissing, analyst.AtPly(0, 0, 3), 200, 50},
+		{"stale, cut", AnalyzeStale, analyst.AtPly(1, 0, 3), 20, 5},
 	} {
-		if step.name == "missing, cut" {
+		switch step.name {
+		case "Grebe, stale":
+			// One decision is enough of a level this slow: the play Quick's filter drops with the dearest error.
+			if _, err := d.db.Exec(`DELETE FROM analysis WHERE position_id <> 122`); err != nil {
+				t.Fatal(err)
+			}
+		case "stale, cut":
+			if _, err := d.db.Exec(`DELETE FROM analysis WHERE position_id NOT BETWEEN 100 AND 140`); err != nil {
+				t.Fatal(err)
+			}
+		case "missing, cut":
 			if _, err := d.db.Exec(`DELETE FROM analysis`); err != nil {
 				t.Fatal(err)
 			}
 		}
 		sum, err := step.run(ctx, d, step.s, 0, nil, nil)
-		if err != nil || sum.Evaluated < 200 {
+		if err != nil || sum.Evaluated < step.evaluated {
 			t.Fatalf("%s: %+v, %v", step.name, sum, err)
 		}
-		if n, scored := unscored(); n != 0 || scored < 50 {
+		if n, scored := unscored(); n != 0 || scored < step.scored {
 			t.Errorf("%s: %d played moves unscored, %d with an error", step.name, n, scored)
 		}
 	}

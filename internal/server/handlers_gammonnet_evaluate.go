@@ -17,7 +17,7 @@ type gammonnetEvaluateReq struct {
 	XGID     string           `json:"xgid,omitempty"`
 	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
 	Engine string `json:"engine,omitempty"`
-	// Level is a level of the engine, "Quick" for Grebe or "2-ply" for
+	// Level is a level of the engine, "Quick" or "Smart" for Grebe, "2-ply" for
 	// gammonNet, in place of Ply.
 	Level string `json:"level,omitempty"`
 	// Ply is gammonNet's depth, 0 to 2 (default 2, the canonical depth);

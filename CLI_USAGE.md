@@ -2439,8 +2439,8 @@ cleanly — nothing is lost, and re-running picks up exactly where
 it left off, with no journal needed.
 
 --engine chooses who analyses: gammonNet (the default), at --ply
-plies, or Grebe, at --level Quick. Their analyses are two separate
-sources: neither replaces nor outdates the other's. Grebe has no
+plies, or Grebe, at --level Quick or Smart, deeper and slower. Their
+analyses are two sources: neither replaces the other's. Grebe has no
 number of plies and no pruning width, values a match score with
 Kazaross-XG2 only, and declines a money cube the opponent would
 beaver; --compare and --rollout stay on gammonNet.
@@ -2499,7 +2499,7 @@ Options:
   -jobs int
     	Positions analysed in parallel (one CPU each) (default: the number of CPUs)
   -level string
-    	Level of the engine: Quick for Grebe (its default); for gammonNet a depth such as 2-ply, in place of --ply
+    	Level of the engine: Quick (the default) or Smart for Grebe; for gammonNet a depth such as 2-ply, in place of --ply
   -limit int
     	With --compare: stop after this many positions (0 = all)
   -match int
@@ -2518,7 +2518,7 @@ Options:
 Examples:
   blunderdb analyze --db database.db
   blunderdb analyze --db database.db --jobs 1
-  blunderdb analyze --db database.db --engine Grebe --level Quick
+  blunderdb analyze --db database.db --engine Grebe --level Smart
   blunderdb analyze --db database.db --match 12
   blunderdb analyze --db database.db --stale --ply 3
   blunderdb analyze --db database.db --format json

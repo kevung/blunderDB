@@ -1171,6 +1171,7 @@
         "depthSelect": "Motor y nivel para esta posición",
         "rerun": "Reevaluar la posición a esta profundidad",
         "rerunPlays": "Reevaluar las {n} jugadas seleccionadas a esta profundidad",
+        "rerunStop": "Detener (Esc)",
         "baselineTooltip": "Valores antes de la tirada, en el eje de la lista — una referencia, no una jugada candidata. La diferencia con esta fila es la suerte de la tirada, no el mérito de una jugada."
     },
     "searchHistory": {

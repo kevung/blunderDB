@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:39+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -75,11 +75,12 @@ msgstr "``--engine`` — Motor de análisis: ``gammonNet`` (por defecto) o ``Gre
 
 #: ../../source/cli_analyse.rst:27
 msgid ""
-"``--level`` — Niveau du moteur : ``Quick`` pour Grebe (son défaut) ; pour"
-" gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``."
+"``--level`` — Niveau du moteur : ``Quick`` (défaut) ou ``Smart`` pour "
+"Grebe ; pour gammonNet, une profondeur telle que ``2-ply``, à la place de"
+" ``--ply``."
 msgstr ""
-"``--level`` — Nivel del motor: ``Quick`` para Grebe (su valor por "
-"defecto); para gammonNet, una profundidad como ``2-ply``, en lugar de "
+"``--level`` — Nivel del motor: ``Quick`` (por defecto) o ``Smart`` para "
+"Grebe; para gammonNet, una profundidad como ``2-ply``, en lugar de "
 "``--ply``."
 
 #: ../../source/cli_analyse.rst:29
@@ -95,10 +96,11 @@ msgstr "``--prune-k`` — Anchura de poda (por defecto: 12, el parámetro canón
 #: ../../source/cli_analyse.rst:31
 msgid ""
 "``--candidates`` — Nombre de coups candidats conservés par décision de "
-"déplacement (défaut: 10)."
+"déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé."
 msgstr ""
 "``--candidates`` — Número de jugadas candidatas conservadas por decisión "
-"de fichas (por defecto: 10)."
+"de fichas (por defecto: 10); una jugada realizada siempre se evalúa y se "
+"conserva."
 
 #: ../../source/cli_analyse.rst:33
 msgid ""

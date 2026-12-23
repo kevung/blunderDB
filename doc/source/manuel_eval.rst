@@ -73,7 +73,7 @@ cache n'est jamais écrit sur le disque ni exporté.
 Le sélecteur de la bande relance l'évaluation affichée avec le moteur et au
 niveau choisis, pour ce panneau seulement : le réglage de la configuration ne
 change pas, et un changement de position y revient. Le bouton voisin relance
-au niveau affiché par le sélecteur. Avec des
+au niveau affiché par le sélecteur ; pendant une relance, il l'arrête, comme *Esc*. Avec des
 coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups
 sont réévalués, le bouton en portant le nombre ; les autres lignes gardent
 leur évaluation et leur profondeur, et le tableau se reclasse. Après une

@@ -1171,6 +1171,7 @@
         "depthSelect": "Moteur et niveau pour cette position",
         "rerun": "Réévaluer la position à cette profondeur",
         "rerunPlays": "Réévaluer les {n} coups sélectionnés à cette profondeur",
+        "rerunStop": "Arrêter (Esc)",
         "baselineTooltip": "Valeurs avant le jet, dans l'axe de la liste — un repère, pas un coup candidat. L'écart avec cette ligne est la chance du jet, pas le mérite d'un coup."
     },
     "searchHistory": {
