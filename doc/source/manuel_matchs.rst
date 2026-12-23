@@ -614,7 +614,7 @@ coup, joué par le gagnant du jet d'ouverture : ses deux dés se tapent comme ce
 jet, dé du joueur 1 puis dé du joueur 2, et le plus fort donne le coup à son
 camp, qui joue les deux dés. Le coup se choisit ensuite parmi les candidats,
 comme tout autre. Les candidats sont classés à la *profondeur en transcription*
-de l'onglet gammonNet de la configuration (0-ply par défaut, instantané ; 1 ou
+de l'onglet *Moteurs* de la configuration (0-ply par défaut, instantané ; 1 ou
 2-ply sur choix), jamais à la profondeur d'affichage ni d'analyse. Les égalités, rejouées à la table, ne se transcrivent pas ; un
 premier coup tapé en double est enregistré tel quel et marqué « dés
 incohérents », aucun jet d'ouverture n'étant un double, et un double de videau

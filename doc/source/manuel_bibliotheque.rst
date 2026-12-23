@@ -109,7 +109,7 @@ candidats de la position), comme la commande ``rollout`` (alias ``ro``).
 Pendant le rollout, une barre fine sous la table suit les parties jouées ;
 **Annuler**, l'entrée **Annuler le rollout** du menu, *Échap* ou *Maj+R* de nouveau
 l'arrêtent sans rien écrire. Le réglage — **Rapide**, **Standard** ou
-**Libre** — se choisit dans l'onglet **gammonNet** de la configuration
+**Libre** — se choisit dans l'onglet **Moteurs** de la configuration
 (voir :ref:`configuration <rollout_reglage>`).
 
 Le même menu propose **Copier la position et l'analyse**, l'image que copie

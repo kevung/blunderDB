@@ -97,6 +97,13 @@ describe('cubeDecision — the four ways there is no verdict', () => {
         expect(d.options.every((o) => o.equity === null)).toBe(true);
     });
 
+    test('a refusal for want of a cube says who holds it, any other its own reason', () => {
+        const refusal = { reason: 'noCube', engine: 'Grebe' };
+        expect(cubeDecision({ refused: true, refusal, turnability: DECISION_STATE.CUBE_OPPONENT }).state).toBe(DECISION_STATE.CUBE_OPPONENT);
+        const met = cubeDecision({ refused: true, refusal: { reason: 'met', engine: 'Grebe' }, turnability: DECISION_STATE.CUBE_OPPONENT });
+        expect(met).toMatchObject({ state: DECISION_STATE.REFUSED, refusal: { reason: 'met', engine: 'Grebe' } });
+    });
+
     test('a cube that cannot be turned keeps the equities and drops every error', () => {
         const d = cubeDecision({ cubeAnalysis: liveCube, turnability: DECISION_STATE.CUBE_OPPONENT });
         expect(d.state).toBe(DECISION_STATE.CUBE_OPPONENT);

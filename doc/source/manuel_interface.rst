@@ -658,7 +658,8 @@ blunderDB. Elle est organisée en treize onglets :
   cartes par jour, cartes par séance, début de journée, rétention, intervalle
   maximal, flou), qu'un paquet peut remplacer réglage par réglage ;
 * **Bearoff** — les tables de sortie utilisées par le panneau Eval ;
-* **gammonNet** — les réglages de l'évaluateur embarqué, décrits ci-dessous ;
+* **Moteurs** — les moteurs d'analyse embarqués et leurs réglages, décrits
+  ci-dessous ;
 * **Dossier surveillé** — l'import automatique des matchs qui arrivent dans un
   dossier, décrit ci-dessous ;
 * **Assistant et MCP** — le serveur MCP local et l'assistant interne, décrits
@@ -917,10 +918,10 @@ annulée ou en échec) et son action. Seul le calcul des matchs sans
 statistiques se lance tout seul, à l'ouverture.
 
 * **Positions sans analyse** — les positions qui ne portent aucune analyse ;
-  l'action est l'analyse gammonNet décrite plus bas. Les positions que
-  gammonNet refuse d'évaluer (une danse, un score hors de la table de match)
+  l'action est l'analyse par lot décrite plus bas. Les positions que
+  le moteur refuse d'évaluer (une danse, un score hors de la table de match)
   restent dans ce compte, qui n'atteint donc pas forcément zéro.
-* **Analyses gammonNet périmées** — décrites plus bas.
+* **Analyses périmées** — décrites plus bas.
 * **Matchs sans statistiques** — les matchs dont les statistiques ne sont pas
   encore calculées ; l'action les calcule tous. Une base ouverte en écriture
   qui en compte les calcule d'elle-même en arrière-plan, par lots : le panneau
@@ -959,30 +960,38 @@ attend son tour dans la file de la bibliothèque (voir plus bas). Sur une base o
 désactivées. Les mêmes opérations existent en ligne de commande
 (``blunderdb maintenance``).
 
-L'onglet **gammonNet** règle l'évaluateur embarqué (voir `ADR-0011 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md>`__). Deux
-profondeurs de recherche y sont réglables, nommées et conservées
-séparément — abaisser l'une ne modifie jamais l'autre :
+L'onglet **Moteurs** choisit et règle les moteurs d'analyse embarqués :
+**gammonNet**, qui cherche à 0, 1, 2, 3 ou 4 plis (voir `ADR-0011 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md>`__),
+et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau **Quick**.
+Un moteur et son niveau se choisissent ensemble, deux fois — changer un choix
+ne modifie jamais l'autre :
 
-* **Profondeur d'affichage** — le confort interactif pendant l'édition du
-  plateau ; jamais écrite en base.
-* **Profondeur d'analyse** — ce que le lot d'analyse après import écrit dans
-  l'Analyse d'une position.
+* **Moteur d'affichage** — celui du panneau Eval ; il n'écrit rien en base de
+  lui-même.
+* **Moteur d'analyse** — celui des analyses par lot, après un import ou depuis
+  l'onglet *Maintenance*, écrites dans l'Analyse d'une position.
 
-Une troisième, la **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par
+Les analyses des deux moteurs sont deux sources distinctes : l'une ne remplace
+ni ne périme l'autre, et le panneau Analyse les nomme. Ce que Grebe ne sait pas
+évaluer est décrit avec le :ref:`panneau Eval <manuel_eval>` ; un lot de Grebe
+s'arrête sur un message si la base utilise une autre table d'équité que
+Kazaross-XG2.
+
+La **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par
 défaut), règle le classement des coups candidats pendant la saisie d'un match :
-elle seule s'y applique, et l'analyse du match enregistré garde la profondeur
-d'analyse.
+elle seule s'y applique, toujours avec gammonNet, et l'analyse du match
+enregistré garde le moteur d'analyse.
 
-Les deux premières valent par défaut **2-ply**, la configuration canonique. Le menu
+Les deux moteurs valent par défaut **gammonNet 2-ply**, la configuration canonique. Le menu
 marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le coût par position
 dépasse de loin celui de 2-ply. L'onglet
-propose aussi l'**élagage** (par défaut ``k=12``) et le **nombre de coups
+propose aussi l'**élagage** de gammonNet (par défaut ``k=12``) et le **nombre de coups
 candidats affichés** (par défaut 10), ainsi qu'une case **analyser
 automatiquement après import** qui, une fois activée, vérifie après chaque
-import s'il reste des positions **sans aucune analyse** (ni gammonNet, ni XG,
+import s'il reste des positions **sans aucune analyse** (ni gammonNet, ni Grebe, ni XG,
 ni GNUbg, ni BGBlitz — la règle est « une évaluation ne comble qu'un trou »,
 jamais un remplacement) et, le cas échéant, lance en tâche de fond une analyse
-gammonNet à la profondeur d'analyse configurée. La ligne **Positions sans
+par le moteur d'analyse configuré. La ligne **Positions sans
 analyse** de l'onglet *Maintenance* relance manuellement le même rattrapage,
 utile pour une bibliothèque constituée avant l'existence de cette
 fonctionnalité.
@@ -995,16 +1004,16 @@ porte. La prise ou le refus redevient une position sans analyse, absente des
 statistiques jusqu'à ce que la ligne *Positions sans analyse* de l'onglet
 *Maintenance* (ou l'analyse automatique après import) la réévalue.
 
-La ligne **Analyses gammonNet périmées** de l'onglet *Maintenance* couvre le cas
-inverse : une position déjà analysée par gammonNet, mais dont l'analyse
-stockée a été écrite par une version de moteur plus ancienne que celle en
-cours d'exécution, ou à une profondeur différente de la profondeur d'analyse
-configurée ci-dessus, y est signalée comme périmée et réévaluée. Une position
+La ligne **Analyses périmées** de l'onglet *Maintenance* couvre le cas
+inverse : une position déjà analysée par le moteur d'analyse, mais dont
+l'analyse stockée a été écrite par une version de ce moteur plus ancienne que
+celle en cours d'exécution, ou à un autre niveau que celui configuré
+ci-dessus, y est signalée comme périmée et réévaluée. Une position
 portant en plus une analyse XG, GNUbg ou BGBlitz n'est jamais touchée par ce
-lot, quel que soit son contenu gammonNet — la protection
+lot, et l'analyse de l'autre moteur embarqué est gardée — la protection
 d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__
 reste inconditionnelle. Le compte des positions périmées lit chaque analyse
-gammonNet de la base : il attend le bouton **Compter**. Le lot recalcule sa
+de gammonNet et de Grebe dans la base : il attend le bouton **Compter**. Le lot recalcule sa
 propre liste au moment de démarrer.
 
 Les deux lots sont **bornés, visibles et annulables, jamais un démon
@@ -1012,7 +1021,7 @@ silencieux** : leur progression (``positions analysées / total``, dès ``0`` au
 lancement), leur pause et leur annulation se trouvent dans le panneau Calculs
 pendant toute leur durée ; une fois terminés, un message de la barre d'état
 résume le résultat — combien de positions ont été **analysées**, combien ont été
-**refusées** (une position que gammonNet décline d'évaluer, comme un score de
+**refusées** (une position que le moteur décline d'évaluer, comme un score de
 match hors de portée de sa table de match, ce qui n'est jamais une panne) et
 combien ont **échoué** (retentées, inchangées, au prochain lancement).
 Fermer l'application pendant l'un ou l'autre ne perd rien : chaque position

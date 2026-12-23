@@ -256,6 +256,8 @@ export async function installWailsMock(page, overrides = {}) {
                             SaveWindowDimensions: asyncVoid,
                             LoadConfig: () => Promise.resolve({}),
                             GetStatsFilter: asyncNull,
+                            GetDisplaySettings: constant({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
+                            GetAnalysisSettings: constant({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
                             SaveStatsFilter: asyncVoid,
                             SaveConfig: asyncVoid
                         },

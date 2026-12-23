@@ -11,6 +11,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
@@ -283,5 +284,37 @@ func TestGrebeYieldsAndCancels(t *testing.T) {
 		}
 		unbind()
 		held()
+	}
+}
+
+// A pure bearoff outside the exact money table shows Grebe's own verdict; at
+// money play inside it, the table answers.
+func TestRaceOfGrebe(t *testing.T) {
+	if err := engine.LoadOneSided(bearofftest.OneSidedPath(t)); err != nil {
+		t.Fatal(err)
+	}
+	ev := grebeEvaluator(t, analyst.Budget{})
+	for _, tc := range []struct {
+		xgid string
+		want bool
+	}{
+		{"-BBBBBB------------bbbbbb-:0:0:1:00:0:0:0:0:10", true},
+		{"-A-B------------------b-c-:0:0:1:00:0:0:0:0:10", false},
+		{"-A-B------------------b-c-:0:0:1:00:0:0:0:7:10", true},
+		{"-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10", false},
+	} {
+		pos := decode(t, tc.xgid)
+		v, err := ev.Evaluate(pos, nil, quick)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.xgid, err)
+		}
+		r := analyst.RaceOf(&pos, v, "Quick")
+		if (r != nil) != tc.want {
+			t.Errorf("%s: %+v", tc.xgid, r)
+			continue
+		}
+		if r != nil && (r.Depth != "Quick" || r.WinProb != v.PreRoll.PlayerWinChance || r.Money.NoDouble != v.Cube.CubefulNoDoubleEquity || r.Money.Verdict != v.CubeVerdict) {
+			t.Errorf("%s: %+v against %+v", tc.xgid, r, v.Cube)
+		}
 	}
 }

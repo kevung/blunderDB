@@ -52,7 +52,11 @@ le beaver et a sa propre table d'équité de match.
 - Ajouter un moteur : son paquet, son adaptateur dans `analyst`, une ligne du registre, et
   son dialecte de notation (écrit-il « * » sur une frappe ?) dans `engine.EngineMarksHits` et son
   double `engineMarksHits` de `frontend/src/utils/moveNotation.js`.
-  La ligne de commande, les routes et la configuration le proposent alors d'elles-mêmes.
+  La ligne de commande, les routes et l'interface le proposent alors d'elles-mêmes ; un palier de
+  plus à un moteur ne demande que son nom dans `Levels` et son rang (ci-dessous).
+- Le premier chiffre d'un geste est toujours celui de gammonNet 0-ply, seul niveau `Instant` : le
+  moteur d'affichage le remplace au repos, sous son nom, et s'annule. Cartes de scores et de jets,
+  rollouts, transcription et entraînement restent à gammonNet.
 - Une étiquette de profondeur sans « -ply » est inconnue de `domain.AnalysisDepthRank` : le moteur
   qui en introduit une lui donne son rang, sinon la fusion la classe sous toutes les autres.
   Quick et Smart valent 1 et 2 plis.
