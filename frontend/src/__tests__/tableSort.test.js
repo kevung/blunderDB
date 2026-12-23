@@ -68,8 +68,8 @@ describe('multi-criteria sort', () => {
         expect(rows.map((r) => r.e + r.x)).toEqual(['a2', 'a1', 'b1']);
     });
     test('depths sort by their common rank, not as text', () => {
-        const rows = ['2-ply', 'Rollout', '10-ply', '', 'Quick', 'XG Roller++', 'Smart', 'Book', '3', '0-ply'].map((d) => ({ d }));
+        const rows = ['2-ply', 'Rollout', '10-ply', '', 'Quick', 'XG Roller++', 'XG Roller+', 'XG Roller', 'Smart', 'Book', '3', '0-ply'].map((d) => ({ d }));
         rows.sort(compareByKeys([{ column: 'depth', direction: 'asc' }], { depth: { key: 'd', type: 'number', rank: depthRank } }));
-        expect(rows.map((r) => r.d)).toEqual(['', '0-ply', 'Quick', '2-ply', 'Smart', '3', '10-ply', 'Book', 'XG Roller++', 'Rollout']);
+        expect(rows.map((r) => r.d)).toEqual(['', '0-ply', 'Quick', '2-ply', 'Smart', '3', '10-ply', 'Book', 'XG Roller', 'XG Roller+', 'XG Roller++', 'Rollout']);
     });
 });

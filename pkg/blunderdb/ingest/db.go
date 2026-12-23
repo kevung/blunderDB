@@ -153,6 +153,7 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 		if StaleResponseVerdict(srcVersion, p, rec.analysis) {
 			rec.analysis = nil
 		}
+		NameSourceXGLevels(srcVersion, p, rec.analysis)
 		rec.comments = srcComments[p.ID]
 		rec.drawing = srcDrawings[p.ID]
 		records = append(records, rec)

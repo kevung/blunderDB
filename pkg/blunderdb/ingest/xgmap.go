@@ -161,15 +161,23 @@ func createPositionFromXG(xgPos xgparser.Position, game *xgparser.Game, matchLen
 	return pos, nil
 }
 
-// translateAnalysisDepth converts XG analysis depth codes to human-readable strings.
+// translateAnalysisDepth names an XG level code as XG does (the PLAYERLEVEL
+// table of its file format, https://www.extremegammon.com/XGformat.aspx):
+// 999 and 998 are the two versions of its opening book, 12 is "3-ply red".
 func translateAnalysisDepth(depth int) string {
 	switch {
 	case depth >= 0 && depth <= 9:
 		return fmt.Sprintf("%d-ply", depth+1)
-	case depth >= 998 && depth <= 1000:
+	case depth == 12:
+		return "3-ply"
+	case depth == 100:
+		return "Rollout"
+	case depth == 998 || depth == 999:
 		return "Book"
-	case depth == 1001:
+	case depth == 1000:
 		return "XG Roller"
+	case depth == 1001:
+		return "XG Roller+"
 	case depth == 1002:
 		return "XG Roller++"
 	default:

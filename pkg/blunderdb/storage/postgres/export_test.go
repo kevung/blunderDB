@@ -39,6 +39,12 @@ func BackfillCheckerSources(ctx context.Context, s *Storage, maxBatches int) (bo
 	return checkerSourcesRescore.run(ctx, s.pool, maxBatches)
 }
 
+// BackfillXGLevels runs at most maxBatches pages (0: all) of the repair 085
+// leaves to the open service.
+func BackfillXGLevels(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
+	return xgLevelsRepair.run(ctx, s.pool, maxBatches)
+}
+
 // BackfillUnscoredPlays runs at most maxBatches pages (0: all) of the rescore
 // 084 leaves to the open service.
 func BackfillUnscoredPlays(ctx context.Context, s *Storage, maxBatches int) (bool, error) {

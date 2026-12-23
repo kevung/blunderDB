@@ -86,6 +86,9 @@ func MergeCheckerSources(existingMoves []domain.CheckerMove, existingAll []domai
 				len(in.Moves) == len(ex.Moves) && evaluatedIn(ex.Moves, in.Moves)
 		})
 	})
+	existing = slices.DeleteFunc(slices.Clone(existing), func(ex domain.CheckerSourceAnalysis) bool {
+		return slices.ContainsFunc(incoming, func(in domain.CheckerSourceAnalysis) bool { return renamedBy(ex, in) })
+	})
 	seen := map[[2]string]bool{}
 	var all []domain.CheckerSourceAnalysis
 	for _, list := range [2][]domain.CheckerSourceAnalysis{incoming, existing} {

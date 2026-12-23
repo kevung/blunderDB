@@ -408,6 +408,13 @@ func RescoreCheckerSources(ctx context.Context, db *sql.DB) (int, error) {
 	return sqlshared.RescoreCheckerSources(ctx, binder{db: db}.shared(), "")
 }
 
+// RepairXGLevelsPage names again, one page past analysis id after, the XG
+// levels importers misnamed (sqlshared.RepairXGLevelsPage), on the raw handle
+// of a library being migrated.
+func RepairXGLevelsPage(ctx context.Context, db *sql.DB, after int64) (changed int, last int64, err error) {
+	return sqlshared.RepairXGLevelsPage(ctx, binder{db: db}.shared(), "", after, time.Time{})
+}
+
 // RescoreUnscoredPlays looks again for the plays left without an error
 // (sqlshared.RescoreUnscoredPlays): the migration step that follows the
 // reading of more spellings runs it on the raw handle.
