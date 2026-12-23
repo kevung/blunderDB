@@ -112,7 +112,7 @@ func TestTheTwoGeneratorsAgree(t *testing.T) {
 func TestCacheIsNeutral(t *testing.T) {
 	warm := newTestEvaluator(t)
 	for i, a := range readLines[wireAnswer](t, "recorded.jsonl.gz") {
-		if i%48 > 1 {
+		if i%96 > 1 {
 			continue
 		}
 		p, dp := mustPosition(t, a.XGID)

@@ -10,9 +10,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
-// normalPly is gammonNet's `normal` level: canonical 2 ply.
-const normalPly = 2
-
 // contactDecisions are contact positions, at money and at a score, alternating
 // checker plays and cube decisions.
 func contactDecisions(b *testing.B, cube bool) (out []domain.Position) {
@@ -26,64 +23,67 @@ func contactDecisions(b *testing.B, cube bool) (out []domain.Position) {
 }
 
 func perDecision(b *testing.B, n int) {
-	b.ReportMetric(float64(b.Elapsed().Milliseconds())/float64(b.N*n), "ms/decision")
+	b.ReportMetric(b.Elapsed().Seconds()*1e3/float64(b.N*n), "ms/decision")
 }
 
-// BenchmarkDecision prices one decision, each on a cold cache, on one core and on
-// all of them, beside gammonNet's default level on the same positions and one
-// core.
+// onCores runs f on one core, then on all of them.
+func onCores(b *testing.B, name string, f func(b *testing.B, cores *gammonnet.Cores)) {
+	b.Run(name+"/cores=1", func(b *testing.B) { f(b, nil) })
+	b.Run(name+"/cores=all", func(b *testing.B) { f(b, gammonnet.NewCores(runtime.GOMAXPROCS(0)-1)) })
+}
+
+// BenchmarkDecision prices one decision, each on a cold cache, on one core and
+// on all of them, beside gammonNet's depths on the same positions with the
+// pruning the application sets.
 func BenchmarkDecision(b *testing.B) {
 	for _, kind := range []struct {
 		name string
 		cube bool
-		tier Tier
-	}{{"quick", false, Quick}, {"smart", false, Smart}, {"cube", true, Quick}} {
+	}{{"checker", false}, {"cube", true}} {
 		positions := contactDecisions(b, kind.cube)
-		run := func(b *testing.B, cores *gammonnet.Cores) {
-			e := newTestEvaluator(b)
-			e.SetCores(cores, false)
-			for range b.N {
-				for i := range positions {
-					clear(e.cache.entries)
-					p, err := FromDomain(&positions[i])
-					if err != nil {
-						b.Fatal(err)
-					}
-					if kind.cube {
-						_, _, err = e.Cube(&p)
-					} else {
-						_, err = e.CheckerAt(kind.tier, &p, positions[i].Dice[0], positions[i].Dice[1])
-					}
-					if err != nil {
-						b.Fatal(err)
+		for _, tier := range Tiers() {
+			if kind.cube && tier != Quick {
+				continue // the same decision at every tier
+			}
+			onCores(b, kind.name+"/grebe-"+tier.Name(), func(b *testing.B, cores *gammonnet.Cores) {
+				e := newTestEvaluator(b)
+				e.SetCores(cores, false)
+				for range b.N {
+					for i := range positions {
+						clear(e.cache.entries)
+						p, err := FromDomain(&positions[i])
+						if err != nil {
+							b.Fatal(err)
+						}
+						if kind.cube {
+							_, _, err = e.Cube(&p)
+						} else {
+							_, err = e.CheckerAt(tier, &p, positions[i].Dice[0], positions[i].Dice[1])
+						}
+						if err != nil {
+							b.Fatal(err)
+						}
 					}
 				}
-			}
-			perDecision(b, len(positions))
-			b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
+				perDecision(b, len(positions))
+				b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
+			})
 		}
-		b.Run(kind.name+"/1 core", func(b *testing.B) { run(b, nil) })
-		b.Run(kind.name+"/all cores", func(b *testing.B) { run(b, gammonnet.NewCores(runtime.GOMAXPROCS(0)-1)) })
-		if kind.tier == Smart {
-			continue
-		}
-		b.Run(kind.name+"/gammonnet", func(b *testing.B) {
-			for range b.N {
-				for i := range positions {
-					cfg, _, err := gammonnet.ConfigForPosition(&positions[i], normalPly, 0)
-					if err != nil {
-						b.Fatal(err)
-					}
-					s, err := gammonnet.NewSearcher(cfg)
-					if err != nil {
-						b.Fatal(err)
-					}
-					if _, err := gammonnet.EvaluatePositionWith(s, positions[i], normalPly, 0, 0); err != nil {
-						b.Fatal(err)
+		for ply := 1; ply <= 3; ply++ {
+			onCores(b, kind.name+"/gammonnet-"+gammonnet.DepthLabel(ply), func(b *testing.B, cores *gammonnet.Cores) {
+				for range b.N {
+					for i := range positions {
+						s, err := gammonnet.NewBatchSearcher(ply, gammonnet.DefaultPruneK)
+						if err != nil {
+							b.Fatal(err)
+						}
+						if _, err := gammonnet.EvaluatePositionWith(s.WithCores(cores), positions[i], ply, gammonnet.DefaultPruneK, 0); err != nil {
+							b.Fatal(err)
+						}
 					}
 				}
-			}
-			perDecision(b, len(positions))
-		})
+				perDecision(b, len(positions))
+			})
+		}
 	}
 }

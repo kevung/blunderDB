@@ -61,12 +61,12 @@ func (g *searcher) borrow() *searcher {
 	return h
 }
 
-// giveBack drops what ties h to the decision, so that the pool keeps nothing of
+// giveBack drops what ties g to the decision, so that the pool keeps nothing of
 // an evaluator alive.
-func (h *searcher) giveBack() {
-	h.cache, h.checkpoint, h.decision, h.cores = nil, nil, nil, nil
-	h.leafCounts, h.lent = leafCounts{}, 0
-	helpers.Put(h)
+func (g *searcher) giveBack() {
+	g.cache, g.checkpoint, g.decision, g.cores = nil, nil, nil, nil
+	g.leafCounts, g.lent = leafCounts{}, 0
+	helpers.Put(g)
 }
 
 // fork runs task(w, k) for every k in [0, n), w being the searcher the task must
