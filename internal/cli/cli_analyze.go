@@ -33,7 +33,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
 	engineName := analyzeCmd.String("engine", "gammonNet", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or "))
-	level := analyzeCmd.String("level", "", "Level of the engine: Quick (the default) or Smart for Grebe; for gammonNet a depth such as 2-ply, in place of --ply")
+	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default) for Grebe; for gammonNet a depth such as 2-ply, in place of --ply")
 	// Read back by analyzeSettings, which must know whether they were given.
 	analyzeCmd.Int("ply", 2, "gammonNet's search depth (canonical: 2, k=12)")
 	analyzeCmd.Int("prune-k", 12, "gammonNet's pruning width (canonical: 12)")
@@ -253,6 +253,9 @@ func describeLevel(s analyst.Settings) string {
 	if _, ok := s.Ply(); ok {
 		return fmt.Sprintf("%s, k=%d", s.Level, s.PruneK)
 	}
+	if _, l, err := s.Resolve(); err == nil {
+		return l.Text()
+	}
 	return s.Level
 }
 
@@ -260,7 +263,7 @@ func describeLevel(s analyst.Settings) string {
 // count as given only when they are on the command line, so that another engine
 // refuses them rather than ignores them.
 func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int) (analyst.Settings, error) {
-	c := analyst.Choice{Engine: engine, Level: level, Candidates: candidates}
+	c := analyst.Choice{Engine: engine, Level: level, Candidates: candidates, Batch: true}
 	fs.Visit(func(f *flag.Flag) {
 		if g, ok := f.Value.(flag.Getter); ok {
 			n, _ := g.Get().(int)
@@ -363,9 +366,10 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "it left off, with no journal needed.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--engine chooses who analyses: gammonNet (the default), at --ply")
-	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level Quick or Smart, deeper and slower. Their")
-	fmt.Fprintln(cli.stdout(), "analyses are two sources: neither replaces the other's. Grebe has no")
-	fmt.Fprintln(cli.stdout(), "number of plies and no pruning width, values a match score with")
+	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level 1-ply (Quick), or 2-ply (Smart), deeper,")
+	fmt.Fprintln(cli.stdout(), "slower and the default of a batch; both go to 2 plies in a race and")
+	fmt.Fprintln(cli.stdout(), "for the cube. Their analyses are two sources: neither replaces the")
+	fmt.Fprintln(cli.stdout(), "other's. Grebe takes no --ply and has no pruning width, values a match score with")
 	fmt.Fprintln(cli.stdout(), "Kazaross-XG2 only, and declines a money cube the opponent would")
 	fmt.Fprintln(cli.stdout(), "beaver; --compare and --rollout stay on gammonNet.")
 	fmt.Fprintln(cli.stdout())
@@ -415,7 +419,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "Examples:")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --jobs 1")
-	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level Smart")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level 1-ply")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --match 12")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --stale --ply 3")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --format json")

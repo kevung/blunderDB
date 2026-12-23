@@ -10,7 +10,8 @@
     import { saveScratchBoard } from '../services/scratchBoard.js';
     import { GetEpcChallenge, SaveEpcChallenge, GetDisplaySettings, GetGammonNetPruneK, GetGammonNetCandidates } from '../../wailsjs/go/main/Config.js';
     import { EvaluatePositionImmediate, StartEngineEvaluation, StartEnginePlaysEvaluation, CancelEvaluationAtRest } from '../../wailsjs/go/gui/App.js';
-    import { evalCache, evalCacheKey, equityDeltas, mergeMoves, plyOf } from '../services/evalCache.js';
+    import { evalCache, evalCacheKey, equityDeltas, mergeMoves } from '../services/evalCache.js';
+    import { depthText, plyOf } from '../utils/depthLabel.js';
     import { EventsOn, BrowserOpenURL } from '../../wailsjs/runtime/runtime.js';
     import { logger } from '../utils/logger.js';
     import { isBareLetter, isBareKey, isRolloutKey } from '../utils/keys.js';
@@ -705,7 +706,7 @@
         const depth = hasDiceSet ? (evalMoves[0]?.analysisDepth ?? null) : (evalCubeAnalysis?.analysisDepth ?? null);
         if (!depth) return null;
         const named = [...evalMoves].sort((x, y) => plyOf(x.analysisDepth) - plyOf(y.analysisDepth));
-        const span = hasDiceSet && mixedDepths ? `${String(named[0].analysisDepth).replace('-ply', '')}–${named.at(-1).analysisDepth}` : depth;
+        const span = hasDiceSet && mixedDepths ? `${depthText(named[0].analysisDepth).replace('-ply', '')}–${depthText(named.at(-1).analysisDepth)}` : depthText(depth);
         return `${shownEngine} ${span}`;
     });
     let rerunPlays = $derived(hasDiceSet && engineOf(evalMoves[0]?.analysisEngine) === panelChoice.engine ? selectedPlays({ picked: pickedMoves, anchor, selected: $selectedMoveStore }).length : 0);
@@ -745,7 +746,7 @@
                 {:else if displayRace?.regime === 'evaluated'}
                     <span class="badge badge-evaluated" title={shownEngine === DEFAULT_ENGINE ? $t('epc.race.evaluatedTooltip') : undefined}>
                         {$t('epc.race.evaluated')} · {shownEngine}
-                        {displayRace.depth}
+                        {depthText(displayRace.depth)}
                     </span>
                 {:else if displayRace}
                     <button

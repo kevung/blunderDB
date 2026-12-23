@@ -962,9 +962,11 @@ désactivées. Les mêmes opérations existent en ligne de commande
 
 L'onglet **Moteurs** choisit et règle les moteurs d'analyse embarqués :
 **gammonNet**, qui cherche à 0, 1, 2, 3 ou 4 plis (voir `ADR-0011 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md>`__),
-et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau **Quick** ou
-**Smart**. Quick cherche un coup à 1 pli, 2 dans une course ; Smart, plus lent,
-à 2 plis partout ; la décision de videau est la même aux deux.
+et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau
+**1-ply (Quick)** ou **2-ply (Smart)**. Le premier cherche un coup à 1 pli, mais
+va à 2 plis en course et pour le videau ; le second, plus lent, cherche tout à
+2 plis, et ne diffère donc que sur les coups hors course. 1-ply suffit pour
+suivre le plateau dans le panneau Eval ; 2-ply convient aux analyses à garder.
 Un moteur et son niveau se choisissent ensemble, deux fois — changer un choix
 ne modifie jamais l'autre :
 

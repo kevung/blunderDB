@@ -5,6 +5,7 @@
 // Pure: no store, no DOM, no i18n import — `t` is a parameter, so the canvas (`translate`) and
 // a component (`$t`) get identical labels.
 
+import { depthText } from './depthLabel.js';
 import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 
 /** @typedef {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis} CubeAnalysis */
@@ -182,7 +183,7 @@ export function cubeRows(decision, { t, cubeValue = 0, isPlayedCubeAction = () =
  */
 export function cubeInfoRows(cubeAnalysis, { t, engineFallback = '' }) {
     return [
-        { label: t('analysis.analysisDepth'), cells: [cubeAnalysis?.analysisDepth ?? ''] },
+        { label: t('analysis.analysisDepth'), cells: [depthText(cubeAnalysis?.analysisDepth)] },
         { label: t('analysis.engine'), cells: [cubeAnalysis?.analysisEngine || engineFallback || ''] }
     ];
 }
@@ -453,7 +454,7 @@ export function checkerRows(moves, { t, isPlayedMove = () => false, showProvenan
             key: move.index ?? move.move,
             move,
             label: moveLabel(move.move),
-            cells: [formatEquity(move.equity) ?? DASH, formatEquity(move.equityError ?? 0), ...chances(move), ...provenance([move.analysisDepth ?? '', move.analysisEngine ?? ''])],
+            cells: [formatEquity(move.equity) ?? DASH, formatEquity(move.equityError ?? 0), ...chances(move), ...provenance([depthText(move.analysisDepth), move.analysisEngine ?? ''])],
             highlight: isPlayedMove(move)
         }))
     };

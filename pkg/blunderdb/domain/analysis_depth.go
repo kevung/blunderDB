@@ -34,11 +34,10 @@ func AnalysisDepthRank(label string) int {
 		}
 		return -1
 	}
+	if n, named := namedDepth(s); named {
+		return n
+	}
 	switch strings.ToLower(s) {
-	case "quick":
-		return 1
-	case "smart":
-		return 2
 	case "book":
 		return 100
 	case "xg roller":
@@ -53,4 +52,25 @@ func AnalysisDepthRank(label string) int {
 		return v
 	}
 	return -1
+}
+
+// AnalysisDepthText is how a stored depth label is shown, beside its engine's
+// name: a level that is a name as the plies it ranks at, "2-ply" for "Smart",
+// any other label as it is. What is stored stays the label. The frontend's
+// double is utils/depthLabel.js.
+func AnalysisDepthText(label string) string {
+	if n, named := namedDepth(label); named {
+		return strconv.Itoa(n) + "-ply"
+	}
+	return label
+}
+
+func namedDepth(label string) (plies int, named bool) {
+	switch strings.ToLower(strings.TrimSpace(label)) {
+	case "quick":
+		return 1, true
+	case "smart":
+		return 2, true
+	}
+	return 0, false
 }

@@ -42,7 +42,7 @@ import (
 type gammonnetAnalyzeReq struct {
 	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
 	Engine string `json:"engine,omitempty"`
-	// Level is a level of the engine, "Quick" or "Smart" for Grebe, "2-ply" for
+	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default) for Grebe, "2-ply" for
 	// gammonNet, in place of Ply.
 	Level string `json:"level,omitempty"`
 	// Ply and PruneK are gammonNet's depth and pruning width, refused with an
@@ -125,7 +125,7 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, gathe
 		req.Candidates = 10
 	}
 	settings, err := analyst.Choice{
-		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: pruneK, Candidates: req.Candidates,
+		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: pruneK, Candidates: req.Candidates, Batch: true,
 	}.Choose(0, 12)
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())

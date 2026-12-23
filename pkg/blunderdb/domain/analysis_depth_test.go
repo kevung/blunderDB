@@ -25,6 +25,12 @@ func TestAnalysisDepthRank(t *testing.T) {
 	if q, s := AnalysisDepthRank("Quick"), AnalysisDepthRank("Smart"); q <= AnalysisDepthRank("0-ply") || s <= q || s > AnalysisDepthRank("2-ply") {
 		t.Errorf("Quick ranks %d and Smart %d", q, s)
 	}
+	// Shown, they read as those plies; every other label reads as it is.
+	for label, want := range map[string]string{"Quick": "1-ply", "Smart": "2-ply", "2-ply": "2-ply", "XG Roller": "XG Roller", "": ""} {
+		if got := AnalysisDepthText(label); got != want {
+			t.Errorf("AnalysisDepthText(%q) = %q, want %q", label, got, want)
+		}
+	}
 	// A bare gnuBG integer is a ply count the parser could not name.
 	if AnalysisDepthRank("3") != 3 {
 		t.Errorf("bare integer: got %d, want 3", AnalysisDepthRank("3"))

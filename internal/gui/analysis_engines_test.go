@@ -50,7 +50,7 @@ func TestEngineChosenFromTheScreen(t *testing.T) {
 	a := &App{}
 	for _, e := range a.AnalysisEngines() {
 		for _, l := range e.Levels {
-			if _, err := chosenSettings(analyst.Settings{Engine: e.Name, Level: l.Name, PruneK: 12, Candidates: 5}); err != nil {
+			if _, err := chosenSettings(analyst.Settings{Engine: e.Name, Level: l.Name, PruneK: 12, Candidates: 5}, false); err != nil {
 				t.Errorf("%s %s: %v", e.Name, l.Name, err)
 			}
 		}
@@ -67,7 +67,7 @@ func TestEngineChosenFromTheScreen(t *testing.T) {
 		}
 	}
 
-	s, err := chosenSettings(grebe)
+	s, err := chosenSettings(grebe, false)
 	if err != nil {
 		t.Fatal(err)
 	}

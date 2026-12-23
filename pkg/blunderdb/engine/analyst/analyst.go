@@ -80,6 +80,15 @@ type Level struct {
 	Instant bool
 }
 
+// Text is the level as a user reads it, its depth first: "2-ply (Smart)", or
+// the name alone when it is a depth already.
+func (l Level) Text() string {
+	if t := domain.AnalysisDepthText(l.Depth); t != l.Depth {
+		return t + " (" + l.Name + ")"
+	}
+	return l.Name
+}
+
 // Settings is what one evaluation is asked to run.
 type Settings struct {
 	// Engine is an engine's name; "" is the default engine.

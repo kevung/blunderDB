@@ -88,7 +88,7 @@ func (a *App) QueueEngineBatchIn(group int, settings analyst.Settings) {
 
 // batchSettings is chosenSettings, a mistake emitted as the batch's error.
 func (a *App) batchSettings(group int, matches []int64, settings analyst.Settings) (analyst.Settings, bool) {
-	s, err := chosenSettings(settings)
+	s, err := chosenSettings(settings, true)
 	if err != nil {
 		if matches == nil {
 			matches = []int64{}

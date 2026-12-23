@@ -93,7 +93,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"ply":0}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, `"depth":"Quick"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Quick","moves":["8/5 6/5"]}`, 200, analyst.GrebeIdentity.Version},
-		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Smart"}`, 200, `"depth":"Smart"`},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"2-ply"}`, 200, `"depth":"Smart"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","ply":2}`, 400, "no number of plies"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"3-ply"}`, 400, "no level"},
 		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
@@ -129,7 +129,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if code, out := call("/v1/gammonnet.analyzeMissing", `{"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
 		t.Fatalf("the sweep: %d %s", code, out)
 	}
-	if a, err := s.Analyses().Load(ctx, "1", id); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version {
+	if a, err := s.Analyses().Load(ctx, "1", id); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version || storedDepth(a) != "Smart" {
 		t.Errorf("stored: %+v, %v", a, err)
 	}
 
@@ -157,6 +157,13 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
 		}
 	}
+}
+
+func storedDepth(a *domain.PositionAnalysis) string {
+	if a.CheckerAnalysis != nil {
+		return a.CheckerAnalysis.Moves[0].AnalysisDepth
+	}
+	return a.DoublingCubeAnalysis.AnalysisDepth
 }
 
 // Both sweeps value the played moves an engine's filter or the candidate count

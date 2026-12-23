@@ -10,6 +10,7 @@
 // greater depth keeps that depth beside the others.
 
 import { DEFAULT_ENGINE } from './analysisEngines.js';
+import { plyOf } from '../utils/depthLabel.js';
 
 export const EVAL_CACHE_LIMIT = 256;
 
@@ -24,20 +25,6 @@ export function evalCacheKey(pos, { engine = DEFAULT_ENGINE, pruneK, candidates 
     const game = { ...(pos ?? {}) };
     for (const field of PROVENANCE) delete game[field];
     return `${JSON.stringify(game)}|${engine}|${pruneK}|${candidates}`;
-}
-
-// The levels that are names rank as domain.AnalysisDepthRank ranks them.
-/** @type {Record<string, number>} */
-const NAMED_LEVELS = { Quick: 1, Smart: 2 };
-
-/**
- * The ply of a depth label ("2-ply"), or the rank of a named level; -1 when there is none.
- * @param {string | null | undefined} label
- */
-export function plyOf(label) {
-    if (label && label in NAMED_LEVELS) return NAMED_LEVELS[label];
-    const m = /^(\d+)-ply$/.exec(label ?? '');
-    return m ? Number(m[1]) : -1;
 }
 
 /**

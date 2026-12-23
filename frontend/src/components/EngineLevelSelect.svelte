@@ -1,4 +1,6 @@
 <script>
+    import { levelText } from '../utils/depthLabel.js';
+
     /**
      * One select for an engine and its level: every level of every engine, grouped by engine.
      * @type {{ engines: import('../services/analysisEngines.js').AnalysisEngine[], engine: string, level: string,
@@ -23,7 +25,7 @@
     {#each engines as e (e.name)}
         <optgroup label={e.name}>
             {#each e.levels as l (l.name)}
-                <option value={valueOf(e.name, l.name)}>{named ? `${e.name} ` : ''}{l.name}{SLOW_LEVELS.includes(l.name) ? ' ⚠' : ''}</option>
+                <option value={valueOf(e.name, l.name)}>{named ? `${e.name} ` : ''}{levelText(l.name)}{SLOW_LEVELS.includes(l.name) ? ' ⚠' : ''}</option>
             {/each}
         </optgroup>
     {/each}

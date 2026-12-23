@@ -54,6 +54,13 @@ le beaver et a sa propre table d'équité de match.
   double `engineMarksHits` de `frontend/src/utils/moveNotation.js`.
   La ligne de commande, les routes et l'interface le proposent alors d'elles-mêmes ; un palier de
   plus à un moteur ne demande que son nom dans `Levels` et son rang (ci-dessous).
+- **Un niveau s'affiche par sa profondeur, s'enregistre sous son nom.** Un joueur choisit une
+  profondeur : « 1-ply (Quick) » et « 2-ply (Smart) » dans un menu, « Grebe 2-ply » pour désigner
+  une analyse. L'étiquette en base et l'identité du moteur ne changent pas. La règle est dans
+  `domain.AnalysisDepthText` et son double `frontend/src/utils/depthLabel.js` ; la profondeur
+  affichée est aussi un synonyme du niveau pour la CLI et le démon.
+- Sans niveau donné, un moteur autre que gammonNet prend son plus rapide à l'écran et son plus
+  fort pour un lot (`Choice.Batch`), dans les trois modes.
 - **Un lot évalue tout coup joué** (`Analyze`), au-delà des candidats demandés et du filtre du
   moteur : une décision sans équité sort des statistiques sans avertir.
 - Une ligne que deux moteurs partagent n'est périmée que sous la table qui l'a évaluée

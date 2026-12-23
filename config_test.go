@@ -814,7 +814,7 @@ func TestAnalysisEngineSettings(t *testing.T) {
 	if _, err := loaded.LoadConfig(); err != nil {
 		t.Fatal(err)
 	}
-	if got := loaded.GetAnalysisSettings(); got != (analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: DefaultGammonNetCandidates}) {
+	if got := loaded.GetAnalysisSettings(); got != (analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates}) {
 		t.Errorf("the analysis engine: %+v", got)
 	}
 	if got := loaded.GetDisplaySettings(); got.Engine != "gammonNet" || got.Level != "1-ply" || loaded.GetGammonNetDisplayPly() != 1 {

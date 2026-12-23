@@ -24,7 +24,8 @@ trois logiques distinctes (voir :ref:`headless`).
 
 * ``--db`` — Base de données (obligatoire).
 * ``--engine`` — Moteur d'analyse : ``gammonNet`` (défaut) ou ``Grebe``.
-* ``--level`` — Niveau du moteur : ``Quick`` (défaut) ou ``Smart`` pour Grebe ; pour
+* ``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, défaut) pour
+  Grebe ; pour
   gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
 * ``--ply`` — Profondeur de recherche (défaut: 2, le paramètre canonique).
 * ``--prune-k`` — Largeur d'élagage (défaut: 12, le paramètre canonique).
@@ -54,7 +55,7 @@ trois logiques distinctes (voir :ref:`headless`).
 **Choisir le moteur** (``--engine``). Les analyses de gammonNet et de Grebe
 sont deux sources distinctes : sur une même position, chacune est périmée et
 remplacée seule, et ``--stale`` ne réanalyse que celles du moteur choisi.
-Grebe n'a ni nombre de plis ni largeur d'élagage : ``--ply`` et ``--prune-k``
+Grebe règle sa profondeur par ``--level`` et n'a pas de largeur d'élagage : ``--ply`` et ``--prune-k``
 sont refusés avec lui, comme ``--compare`` et ``--rollout``, qui restent sur
 gammonNet. Il évalue un score de match avec la table Kazaross-XG2 seulement :
 si la bibliothèque en utilise une autre, le lot s'arrête sur une erreur. En

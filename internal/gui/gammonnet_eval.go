@@ -157,7 +157,7 @@ func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, ta
 		defer recoverBackground(a.ctx, "evaluation at rest")
 		defer end()
 		var result GammonNetEvalResult
-		s, err := chosenSettings(settings)
+		s, err := chosenSettings(settings, false)
 		if err == nil {
 			result, err = a.evaluateLive(ctx, pos, s)
 		}
@@ -189,7 +189,7 @@ func (a *App) startPlaysEvaluation(pos domain.Position, settings analyst.Setting
 		defer recoverBackground(a.ctx, "plays evaluation")
 		defer end()
 		var result GammonNetEvalResult
-		s, err := chosenSettings(settings)
+		s, err := chosenSettings(settings, false)
 		if err == nil {
 			result, err = a.evaluatePlaysLive(ctx, pos, s, plays)
 		}

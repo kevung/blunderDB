@@ -1,4 +1,5 @@
 <script>
+    import { depthText } from '../utils/depthLabel.js';
     // La comparaison inter-moteurs d'une Analyse : une ligne par moteur, qui dit
     // surtout leurs désaccords. Dans le panneau Analyse seulement (ADR-0017).
     import { t } from '../i18n';
@@ -52,7 +53,7 @@
         <span class="label">{disagree ? $t('engines.disagree') : $t('engines.agree')}</span>
         {#each rows as row (row.engine)}
             <span class="engine-row">
-                <span class="engine-name">{row.engine}{row.depth ? ` ${row.depth}` : ''}</span>
+                <span class="engine-name">{row.engine}{row.depth ? ` ${depthText(row.depth)}` : ''}</span>
                 <span class="engine-answer">{kind === 'cube' ? row.verdict : row.move}</span>
             </span>
         {/each}

@@ -474,7 +474,7 @@ describe('EvalPanel — depth and cache', () => {
             await vi.advanceTimersByTimeAsync(500);
             expect(startEvaluationAtRest.mock.calls[0][1]).toEqual(GREBE);
             await answer({ moves: QUICK }, startEvaluationAtRest);
-            expect(badge()).toBe('Grebe Quick');
+            expect(badge()).toBe('Grebe 1-ply');
             expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5']);
 
             // Back on the position: Grebe's answer again, and no search.
@@ -483,7 +483,7 @@ describe('EvalPanel — depth and cache', () => {
             positionStore.update((p) => ({ ...p, dice: [3, 1] }));
             await vi.advanceTimersByTimeAsync(500);
             expect(startEvaluationAtRest).toHaveBeenCalledTimes(2);
-            expect(badge()).toBe('Grebe Quick');
+            expect(badge()).toBe('Grebe 1-ply');
         });
 
         test('selected plays of one engine are not re-run alone by the other', async () => {
@@ -500,6 +500,7 @@ describe('EvalPanel — depth and cache', () => {
         test('a re-run in flight is stopped by its button or Escape, the rows on screen staying', async () => {
             const { container } = await mountAtRest();
             const select = must(container.querySelector('[data-testid="eval-depth"]'));
+            expect(select.textContent).toContain('2-ply (Smart)');
             const button = must(container.querySelector('[data-testid="eval-rerun"]'));
             for (const stop of [() => fireEvent.click(button), () => fireEvent.keyDown(select, { key: 'Escape' })]) {
                 await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });

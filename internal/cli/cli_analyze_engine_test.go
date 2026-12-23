@@ -66,7 +66,10 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 	if got["engine"] != "Fake" || got["level"] != "Quick" || got["evaluated"] != 1.0 || got["ply"] != nil {
 		t.Errorf("the library: %v", got)
 	}
-	if out := run("--engine", "Fake", "--level", "Smart", "--stale"); !strings.Contains(out, "evaluated: 1") {
+	if out := run("--engine", "Grebe", "--stale"); !strings.Contains(out, "no Grebe analysis is stale") {
+		t.Errorf("Grebe's stale sweep: %s", out)
+	}
+	if out := run("--engine", "Fake", "--stale"); !strings.Contains(out, "evaluated: 1") {
 		t.Errorf("the stale sweep: %s", out)
 	}
 	db = NewDatabase()
@@ -86,7 +89,7 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 	for args, want := range map[string]string{
 		"--engine Grebe --ply 3":                   "no number of plies",
-		"--engine Grebe --level 4-ply":             "no level",
+		"--engine Grebe --level 4-ply":             "its levels: 1-ply (Quick), 2-ply (Smart)",
 		"--engine Grebe --prune-k 12":              "no pruning width",
 		"--engine Grebe --compare":                 "gammonNet only",
 		"--engine Grebe --rollout fast":            "gammonNet only",

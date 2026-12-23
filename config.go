@@ -1065,21 +1065,21 @@ func (c *Config) SaveTrainingSeedSource(exercise, source string) error {
 // GetDisplaySettings is what the live evaluation runs: the engine and level
 // chosen for display, or gammonNet at its display depth.
 func (c *Config) GetDisplaySettings() analyst.Settings {
-	return c.engineSettings(c.DisplayEngine, c.DisplayEngineLevel, c.GetGammonNetDisplayPly())
+	return c.engineSettings(c.DisplayEngine, c.DisplayEngineLevel, c.GetGammonNetDisplayPly(), false)
 }
 
 // GetAnalysisSettings is what a batch writes with: the engine and level chosen
 // for analysis, or gammonNet at its analysis depth.
 func (c *Config) GetAnalysisSettings() analyst.Settings {
-	return c.engineSettings(c.AnalysisEngine, c.AnalysisEngineLevel, c.GetGammonNetAnalysisPly())
+	return c.engineSettings(c.AnalysisEngine, c.AnalysisEngineLevel, c.GetGammonNetAnalysisPly(), true)
 }
 
 // engineSettings falls back on gammonNet when this build does not have the
 // engine or the level saved: a config is shared by several versions.
-func (c *Config) engineSettings(engine, level string, ply int) analyst.Settings {
+func (c *Config) engineSettings(engine, level string, ply int, batch bool) analyst.Settings {
 	n := c.GetGammonNetCandidates()
 	if engine != "" {
-		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n}.Choose(ply, c.GetGammonNetPruneK())
+		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n, Batch: batch}.Choose(ply, c.GetGammonNetPruneK())
 		if err == nil {
 			return s
 		}
@@ -1106,7 +1106,7 @@ func (c *Config) SaveDisplayEngine(engine, level string) error {
 // SaveAnalysisEngine persists the engine and level of the batches. A gammonNet
 // level is saved as its analysis depth.
 func (c *Config) SaveAnalysisEngine(engine, level string) error {
-	s, err := analyst.Choice{Engine: engine, Level: level}.Choose(c.GetGammonNetAnalysisPly(), 0)
+	s, err := analyst.Choice{Engine: engine, Level: level, Batch: true}.Choose(c.GetGammonNetAnalysisPly(), 0)
 	if err != nil {
 		return err
 	}

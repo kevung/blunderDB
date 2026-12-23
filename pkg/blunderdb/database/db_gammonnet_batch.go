@@ -101,7 +101,7 @@ func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
 // click opens. The scan reads the backend's own pool, without d.mu: held for
 // minutes, the read lock would stall every write.
 func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
-	settings, err := analyst.Choice{Engine: engineName, Level: level}.Choose(gammonnet.DefaultPly, 0)
+	settings, err := analyst.Choice{Engine: engineName, Level: level, Batch: true}.Choose(gammonnet.DefaultPly, 0)
 	if err != nil {
 		return nil, err
 	}

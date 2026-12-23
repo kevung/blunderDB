@@ -3,6 +3,8 @@ package analyst
 import (
 	"fmt"
 	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
 // Choice is an engine as a user names it: on the command line, in a request
@@ -10,7 +12,8 @@ import (
 type Choice struct {
 	// Engine is an engine's name, in any case; "" is the default engine.
 	Engine string
-	// Level is one of the engine's levels, in any case.
+	// Level is one of the engine's levels, in any case, or the depth it is
+	// shown as ("2-ply" for Grebe's Smart).
 	Level string
 	// Ply is the depth of an engine whose levels are plies, in place of Level.
 	Ply *int
@@ -18,11 +21,15 @@ type Choice struct {
 	PruneK *int
 	// Candidates bounds the checker plays, as Settings.Candidates.
 	Candidates int
+	// Batch: the choice is for analyses to store, not for the screen. An
+	// engine given no level then runs at its strongest, not its fastest.
+	Batch bool
 }
 
 // Choose is the settings c asks for, the one reading of a user's choice every
 // mode makes. ply and pruneK are what the caller runs gammonNet at when c says
-// nothing; another engine runs at its fastest level by default. What the
+// nothing; another engine runs at its fastest level by default, at
+// its strongest for a batch. What the
 // chosen engine lacks is an error: a level it does not have, a number of plies
 // or a pruning width where it has none.
 func (c Choice) Choose(ply, pruneK int) (Settings, error) {
@@ -37,7 +44,7 @@ func (c Choice) Choose(ply, pruneK int) (Settings, error) {
 			return Settings{}, fmt.Errorf("give a level or a number of plies, not both")
 		}
 		for _, l := range e.Levels() {
-			if strings.EqualFold(l.Name, c.Level) {
+			if strings.EqualFold(l.Name, c.Level) || strings.EqualFold(domain.AnalysisDepthText(l.Depth), c.Level) {
 				level = l.Name
 			}
 		}
@@ -71,7 +78,11 @@ func (c Choice) Choose(ply, pruneK int) (Settings, error) {
 		return Settings{}, fmt.Errorf("%s has no pruning width", name)
 	}
 	if level == "" {
-		level = e.Levels()[0].Name
+		levels := e.Levels()
+		level = levels[0].Name
+		if c.Batch {
+			level = levels[len(levels)-1].Name
+		}
 	}
 	s := Settings{Engine: name, Level: level, Candidates: c.Candidates}
 	if e.Capabilities().Pruning {
@@ -100,7 +111,7 @@ func noLevel(e Engine, name string) error {
 func levelNames(e Engine) string {
 	var names []string
 	for _, l := range e.Levels() {
-		names = append(names, l.Name)
+		names = append(names, l.Text())
 	}
 	return strings.Join(names, ", ")
 }

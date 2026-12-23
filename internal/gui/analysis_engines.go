@@ -44,9 +44,9 @@ func (a *App) AnalysisEngines() []AnalysisEngine {
 }
 
 // chosenSettings reads settings as the frontend sends them: an empty engine or
-// level is the default one. The pruning width is a setting of its own, always
+// level is the default one, that of a batch or of the screen. The pruning width is a setting of its own, always
 // sent, so an engine that has none runs without it.
-func chosenSettings(settings analyst.Settings) (analyst.Settings, error) {
-	return analyst.Choice{Engine: settings.Engine, Level: settings.Level, Candidates: settings.Candidates}.
+func chosenSettings(settings analyst.Settings, batch bool) (analyst.Settings, error) {
+	return analyst.Choice{Engine: settings.Engine, Level: settings.Level, Candidates: settings.Candidates, Batch: batch}.
 		Choose(gammonnet.DefaultPly, settings.PruneK)
 }
