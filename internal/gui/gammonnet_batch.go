@@ -67,38 +67,19 @@ func (a *App) batchYield(ctx context.Context) func() {
 	}
 }
 
-// StartGammonNetBatch analyses every position without an analysis, in the
-// background, cancelling any batch in flight. No-op when db is nil. While
-// another task writes the library it waits its turn in the library's queue
-// (ADR-0115).
-func (a *App) StartGammonNetBatch(ply, pruneK, candidates int) {
-	s := analyst.AtPly(ply, pruneK, candidates)
-	a.runBatch(0, nil, s, jobs.GammonNetMissing, a.missingBatch(s))
-}
-
-// QueueGammonNetBatch is StartGammonNetBatch for the analysis an import
-// starts on its own.
-func (a *App) QueueGammonNetBatch(ply, pruneK, candidates int) {
-	s := analyst.AtPly(ply, pruneK, candidates)
-	a.runBatch(0, nil, s, jobs.GammonNetMissing, a.missingBatch(s))
-}
-
-// QueueGammonNetBatchIn is QueueGammonNetBatch for the library of group, on
-// screen or not: an import that finished in a group the user left analyses
-// that group's library, not the one shown.
-func (a *App) QueueGammonNetBatchIn(group, ply, pruneK, candidates int) {
-	a.QueueEngineBatchIn(group, analyst.AtPly(ply, pruneK, candidates))
-}
-
-// StartEngineBatch is StartGammonNetBatch on a chosen engine: same slot, same
-// events. An engine or a level this build does not have, or a match equity
-// table the engine cannot use, ends in "gammonnet-batch:error".
+// StartEngineBatch analyses every position without an analysis with the engine
+// and level of settings, in the background, cancelling any batch in flight.
+// No-op when db is nil. While another task writes the library it waits its turn
+// in the library's queue (ADR-0115). An engine or a level this build does not
+// have, or a match equity table the engine cannot use, ends in
+// "gammonnet-batch:error".
 func (a *App) StartEngineBatch(settings analyst.Settings) {
 	a.QueueEngineBatchIn(0, settings)
 }
 
-// QueueEngineBatchIn is QueueGammonNetBatchIn on a chosen engine; group 0 is
-// the library on screen.
+// QueueEngineBatchIn is StartEngineBatch for the library of group, on screen or
+// not: an import that finished in a group the user left analyses that group's
+// library, not the one shown. Group 0 is the library on screen.
 func (a *App) QueueEngineBatchIn(group int, settings analyst.Settings) {
 	if s, ok := a.batchSettings(group, nil, settings); ok {
 		a.runBatch(group, nil, s, jobs.GammonNetMissing, a.missingBatch(s))
@@ -124,12 +105,6 @@ func (a *App) missingBatch(settings analyst.Settings) batchRun {
 	}
 }
 
-// StartGammonNetStaleBatch re-runs gammonNet on every position whose analysis
-// is entirely its own but stale: another EngineVersion, or another depth.
-func (a *App) StartGammonNetStaleBatch(ply, pruneK, candidates int) {
-	a.StartEngineStaleBatch(analyst.AtPly(ply, pruneK, candidates))
-}
-
 // StartEngineStaleBatch re-runs a chosen engine on the positions whose entries
 // of its own are stale at the level asked for; the other engines' stay.
 func (a *App) StartEngineStaleBatch(settings analyst.Settings) {
@@ -143,22 +118,10 @@ func (a *App) StartEngineStaleBatch(settings analyst.Settings) {
 	})
 }
 
-// StartGammonNetMatchBatch is StartGammonNetBatch scoped to one match: the
-// batch a transcription's or a duel's save starts (ADR-0045 §8). The caller
-// sets depth.
-func (a *App) StartGammonNetMatchBatch(matchID int64, ply, pruneK, candidates int) {
-	a.StartGammonNetMatchesBatch([]int64{matchID}, ply, pruneK, candidates)
-}
-
-// StartGammonNetMatchesBatch is StartGammonNetMatchBatch for several matches
-// in one batch, one after the other: a Duel series analyses the games it
-// left without an analysis at once, rather than each batch cancelling the
-// last. Progress counts across them.
-func (a *App) StartGammonNetMatchesBatch(matchIDs []int64, ply, pruneK, candidates int) {
-	a.StartEngineMatchesBatch(matchIDs, analyst.AtPly(ply, pruneK, candidates))
-}
-
-// StartEngineMatchesBatch is StartGammonNetMatchesBatch on a chosen engine.
+// StartEngineMatchesBatch is StartEngineBatch scoped to matches, in order: the
+// analysis of a match just transcribed, or of the games of a Duel series. One
+// batch over all of them, rather than each cancelling the last; progress counts
+// across them.
 func (a *App) StartEngineMatchesBatch(matchIDs []int64, settings analyst.Settings) {
 	ids := append([]int64{}, matchIDs...)
 	s, ok := a.batchSettings(0, ids, settings)

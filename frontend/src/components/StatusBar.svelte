@@ -19,6 +19,7 @@
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
     import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed } from '../stores/jobsStore.js';
+    import { DEFAULT_ENGINE } from '../services/analysisEngines.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
     import { maintenanceStore, maintenanceEndedStore, startMatchStatsFill, dropMatchStatsFill } from '../stores/maintenanceStore.js';
     import { LoadCommandHistory, SaveCommand } from '../../wailsjs/go/database/Database.js';
@@ -166,7 +167,7 @@
         historyIndex = -1;
     }
 
-    // gammonNet batch (ADR-0013): a bounded, visible job, shown and cancelled
+    // The analysis batch, whichever engine runs it (ADR-0013): a bounded, visible job, shown and cancelled
     // here since the status bar is always mounted.
     const unsubGammonNetBatch = [
         EventsOn('gammonnet-batch:progress', (p) => {
@@ -177,7 +178,7 @@
         // failed positions are retried on the next run.
         EventsOn('gammonnet-batch:done', (summary) => {
             gammonNetBatchStore.set(null);
-            const message = tMsg('eval.batchDone', summary ?? { evaluated: 0, refused: 0, failed: 0 });
+            const message = tMsg('eval.batchDone', { engine: DEFAULT_ENGINE, evaluated: 0, refused: 0, failed: 0, ...summary });
             if (noteGroupJob(summary?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
             // The analyses written move the errors, the PR and the statistics of the library.
             if (summary?.evaluated) libraryWritten(summary.group);
@@ -188,7 +189,7 @@
         EventsOn('gammonnet-batch:error', (e) => {
             gammonNetBatchStore.set(null);
             const error = e?.message ?? '';
-            const message = tMsg('eval.batchFailed', { error: busyMessage(error) ?? error });
+            const message = tMsg('eval.batchFailed', { engine: e?.engine || DEFAULT_ENGINE, error: busyMessage(error) ?? error });
             if (noteGroupJob(e?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
         }),
         // A gesture stood but its display page could not be rewritten (a folder gone, a disk full).

@@ -95,8 +95,6 @@ export function EnsureBearoffTables():Promise<void>;
 
 export function EvaluatePositionImmediate(arg1:domain.Position,arg2:number,arg3:number):Promise<gui.GammonNetEvalResult>;
 
-export function EvaluatePositionNow(arg1:domain.Position,arg2:analyst.Settings):Promise<gui.GammonNetEvalResult>;
-
 export function ExportIssuerIdentity(arg1:string):Promise<string>;
 
 export function FolderWatchStatus():Promise<gui.WatchStatus>;
@@ -209,10 +207,6 @@ export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<gammonnet.RollM
 
 export function QueueEngineBatchIn(arg1:number,arg2:analyst.Settings):Promise<void>;
 
-export function QueueGammonNetBatch(arg1:number,arg2:number,arg3:number):Promise<void>;
-
-export function QueueGammonNetBatchIn(arg1:number,arg2:number,arg3:number,arg4:number):Promise<void>;
-
 export function ReadFileContent(arg1:string):Promise<gui.FileDialogResponse>;
 
 export function ReadLogTail(arg1:number):Promise<Array<string>>;
@@ -265,14 +259,6 @@ export function StartExportDatabase(arg1:domain.ExportOptions):Promise<number>;
 
 export function StartFolderWatch(arg1:string,arg2:number):Promise<gui.WatchStatus>;
 
-export function StartGammonNetBatch(arg1:number,arg2:number,arg3:number):Promise<void>;
-
-export function StartGammonNetMatchBatch(arg1:number,arg2:number,arg3:number,arg4:number):Promise<void>;
-
-export function StartGammonNetMatchesBatch(arg1:Array<number>,arg2:number,arg3:number,arg4:number):Promise<void>;
-
-export function StartGammonNetStaleBatch(arg1:number,arg2:number,arg3:number):Promise<void>;
-
 export function StartMaintenance(arg1:string):Promise<void>;
 
 export function StartMatchSheet(arg1:Array<number>,arg2:printsheet.MatchOptions,arg3:string):Promise<number>;
@@ -280,8 +266,6 @@ export function StartMatchSheet(arg1:Array<number>,arg2:printsheet.MatchOptions,
 export function StartPaperArchiveExport(arg1:Array<number>,arg2:string):Promise<number>;
 
 export function StartPaperArchiveImport(arg1:Array<string>):Promise<number>;
-
-export function StartPlaysEvaluationAtRest(arg1:domain.Position,arg2:number,arg3:number,arg4:Array<string>,arg5:number):Promise<void>;
 
 export function StartPositionSheet(arg1:printsheet.PositionSource,arg2:printsheet.PositionsOptions,arg3:string):Promise<number>;
 

@@ -14,7 +14,7 @@ import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 /** @typedef {{ key: CubeOptionKey, equity: number | null, error: number | null }} CubeOption */
 /**
  * A cube Decision (utils/cubeDecision.js): the one shape every regime's verdict takes.
- * @typedef {{ state: string, options: CubeOption[], verdict?: string | null, verdictText?: string, best: string | null }} CubeDecision
+ * @typedef {{ state: string, options: CubeOption[], verdict?: string | null, verdictText?: string, best: string | null, refusal?: { reason: string, engine: string } }} CubeDecision
  */
 /** @typedef {{ label: string, cells: string[] }} TableRow */
 /** @typedef {{ key: string, label: string, cells: string[], highlight: boolean, best: boolean }} CubeRow */
@@ -92,6 +92,25 @@ export function isPlayedOption(key, isPlayedCubeAction) {
     return isPlayedCubeAction('Double') && isPlayedCubeAction('Pass');
 }
 
+/**
+ * Why an engine declined the position: its own reason when it gives one (analyst.Reason), else the
+ * score, the only thing an engine declines without saying.
+ * @param {{ reason: string, engine: string } | null | undefined} refusal
+ * @param {Translate} t
+ */
+export function refusalText(refusal, t) {
+    switch (refusal?.reason) {
+        case 'beaver':
+            return t('cube.refusedBeaver', { engine: refusal.engine });
+        case 'met':
+            return t('cube.refusedMet', { engine: refusal.engine });
+        case 'noCube':
+            return t('cube.noDecision');
+        default:
+            return t('cube.refused');
+    }
+}
+
 // The verdict cell's text (ADR-0020 rule 4): empty only while computing.
 /**
  * @param {CubeDecision | null | undefined} decision
@@ -106,7 +125,7 @@ function verdictText(decision, state, t) {
         case DECISION_STATE.NO_DECISION:
             return t('cube.noDecision');
         case DECISION_STATE.REFUSED:
-            return t('cube.refused');
+            return refusalText(decision?.refusal, t);
         case DECISION_STATE.CUBE_OPPONENT:
             return t('cube.cubeOpponent');
         case DECISION_STATE.CRAWFORD:

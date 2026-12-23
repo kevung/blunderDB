@@ -112,19 +112,11 @@ func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
 	return len(ids), err
 }
 
-// StaleGammonNetIDs lists the positions CountPositionsWithStaleGammonNet
-// counts: one scan gives the Maintenance tab both the count and the list its
-// click opens. The scan reads the backend's own pool, without d.mu, as the
-// count does: held for minutes, the read lock would stall every write.
-func (d *Database) StaleGammonNetIDs(ply int) ([]int64, error) {
-	if _, err := d.openStore("stale gammonNet"); err != nil {
-		return nil, err
-	}
-	return StaleAnalysisIDs(d, analyst.AtPly(ply, 0, 0))
-}
-
-// StaleEngineIDs is StaleGammonNetIDs for any engine at one of its levels
-// (analyst.Choice), "" being the default engine and its default level.
+// StaleEngineIDs lists the positions whose analysis by an engine is outdated at
+// one of its levels (analyst.Choice; "" is the default engine and its default
+// level): one scan gives the Maintenance tab both the count and the list its
+// click opens. The scan reads the backend's own pool, without d.mu: held for
+// minutes, the read lock would stall every write.
 func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
 	settings, err := analyst.Choice{Engine: engineName, Level: level}.Choose(gammonnet.DefaultPly, 0)
 	if err != nil {

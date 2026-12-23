@@ -166,10 +166,6 @@ export function EvaluatePositionImmediate(arg1, arg2, arg3) {
   return window['go']['gui']['App']['EvaluatePositionImmediate'](arg1, arg2, arg3);
 }
 
-export function EvaluatePositionNow(arg1, arg2) {
-  return window['go']['gui']['App']['EvaluatePositionNow'](arg1, arg2);
-}
-
 export function ExportIssuerIdentity(arg1) {
   return window['go']['gui']['App']['ExportIssuerIdentity'](arg1);
 }
@@ -394,14 +390,6 @@ export function QueueEngineBatchIn(arg1, arg2) {
   return window['go']['gui']['App']['QueueEngineBatchIn'](arg1, arg2);
 }
 
-export function QueueGammonNetBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['QueueGammonNetBatch'](arg1, arg2, arg3);
-}
-
-export function QueueGammonNetBatchIn(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['QueueGammonNetBatchIn'](arg1, arg2, arg3, arg4);
-}
-
 export function ReadFileContent(arg1) {
   return window['go']['gui']['App']['ReadFileContent'](arg1);
 }
@@ -506,22 +494,6 @@ export function StartFolderWatch(arg1, arg2) {
   return window['go']['gui']['App']['StartFolderWatch'](arg1, arg2);
 }
 
-export function StartGammonNetBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['StartGammonNetBatch'](arg1, arg2, arg3);
-}
-
-export function StartGammonNetMatchBatch(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['StartGammonNetMatchBatch'](arg1, arg2, arg3, arg4);
-}
-
-export function StartGammonNetMatchesBatch(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['StartGammonNetMatchesBatch'](arg1, arg2, arg3, arg4);
-}
-
-export function StartGammonNetStaleBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['StartGammonNetStaleBatch'](arg1, arg2, arg3);
-}
-
 export function StartMaintenance(arg1) {
   return window['go']['gui']['App']['StartMaintenance'](arg1);
 }
@@ -536,10 +508,6 @@ export function StartPaperArchiveExport(arg1, arg2) {
 
 export function StartPaperArchiveImport(arg1) {
   return window['go']['gui']['App']['StartPaperArchiveImport'](arg1);
-}
-
-export function StartPlaysEvaluationAtRest(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['gui']['App']['StartPlaysEvaluationAtRest'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function StartPositionSheet(arg1, arg2, arg3) {

@@ -37,10 +37,9 @@ const db = vi.hoisted(() => ({
 }));
 const config = vi.hoisted(() => ({
     GetGammonNetAutoAnalyze: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(false)),
-    GetGammonNetAnalysisPly: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(2)),
-    GetGammonNetPruneK: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(12))
+    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }))
 }));
-const app = vi.hoisted(() => ({ QueueGammonNetBatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()) }));
+const app = vi.hoisted(() => ({ StartEngineBatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()) }));
 const status = vi.hoisted(() => ({ setStatusBarMessage: vi.fn() }));
 
 vi.mock('../../wailsjs/go/database/Database.js', () => db);
@@ -329,14 +328,14 @@ describe('saving the Search scratch board', () => {
         expect(db.SaveComment).not.toHaveBeenCalled();
     });
 
-    test('the gammonNet auto-analysis runs after the save when it is enabled', async () => {
+    test('the auto-analysis runs after the save when it is enabled', async () => {
         config.GetGammonNetAutoAnalyze.mockResolvedValue(true);
         db.CountPositionsWithoutAnalysis.mockResolvedValue(1);
         await openSearchFromLibrary();
 
         await saveCurrentPosition();
 
-        expect(app.QueueGammonNetBatch).toHaveBeenCalledWith(2, 12, 0);
+        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
     });
 
     test('a refused board is not written, and the refusal is said', async () => {
@@ -521,14 +520,14 @@ describe('saving the Eval scratch board (#399)', () => {
         expect(get(currentPositionIndexStore)).toBe(1);
     });
 
-    test('the gammonNet auto-analysis starts after a save from Eval when it is enabled', async () => {
+    test('the auto-analysis starts after a save from Eval when it is enabled', async () => {
         config.GetGammonNetAutoAnalyze.mockResolvedValue(true);
         db.CountPositionsWithoutAnalysis.mockResolvedValue(1);
         await openEvalFromLibrary();
 
         await saveCurrentPosition();
 
-        expect(app.QueueGammonNetBatch).toHaveBeenCalledWith(2, 12, 0);
+        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
     });
 
     test('without a verdict on screen, no evaluation is written', async () => {

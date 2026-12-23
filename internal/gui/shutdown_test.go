@@ -212,7 +212,7 @@ func TestShutdownStopsADeepBatchAtOnce(t *testing.T) {
 	}
 
 	a := NewApp(d)
-	a.StartGammonNetBatch(4, 0, 0)
+	a.StartEngineBatch(analyst.AtPly(4, 0, 0))
 	<-time.After(200 * time.Millisecond) // let the search get deep
 
 	start := time.Now()

@@ -3,7 +3,6 @@ package gui
 import (
 	"context"
 	"errors"
-	"fmt"
 	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -47,7 +46,7 @@ type GammonNetEvalResult struct {
 	// Tag echoes StartEvaluationAtRest's tag, so the panel drops the answer
 	// of a search a newer gesture superseded.
 	Tag int `json:"tag,omitempty"`
-	// Partial: Moves holds only the plays StartPlaysEvaluationAtRest was
+	// Partial: Moves holds only the plays StartEnginePlaysEvaluation was
 	// asked for, not the position's ranking.
 	Partial bool `json:"partial,omitempty"`
 }
@@ -67,20 +66,6 @@ type PositionFacts struct {
 // edit. The frontend passes pruneK/candidates: gui cannot import main's Config.
 func (a *App) EvaluatePositionImmediate(pos domain.Position, pruneK, candidates int) (GammonNetEvalResult, error) {
 	return a.evaluateGammonNet(pos, 0, pruneK, candidates)
-}
-
-// EvaluatePositionNow is EvaluatePositionImmediate on a chosen engine, at a
-// level cheap enough for a gesture (AnalysisLevel.Instant): any other level is
-// an error, to be run by StartEngineEvaluation.
-func (a *App) EvaluatePositionNow(pos domain.Position, settings analyst.Settings) (GammonNetEvalResult, error) {
-	s, err := chosenSettings(settings)
-	if err != nil {
-		return GammonNetEvalResult{}, err
-	}
-	if _, level, err := s.Resolve(); err != nil || !level.Instant {
-		return GammonNetEvalResult{}, errors.Join(err, fmt.Errorf("%s %s is too slow to evaluate on a gesture", s.Engine, s.Level))
-	}
-	return a.evaluateLive(context.Background(), pos, s)
 }
 
 // evalLivePool shares ONE evaluator and its helpers across the up to three
@@ -189,15 +174,10 @@ func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, ta
 	}()
 }
 
-// StartPlaysEvaluationAtRest is StartEvaluationAtRest for the named plays
+// StartEnginePlaysEvaluation is StartEngineEvaluation for the named plays
 // only (analyst.Evaluator.EvaluatePlays), at ply: the panel replaces those
 // rows and keeps the others. Same slot, same events; the "done" result has
 // Moves only, and Partial set.
-func (a *App) StartPlaysEvaluationAtRest(pos domain.Position, ply, pruneK int, plays []string, tag int) {
-	a.startPlaysEvaluation(pos, analyst.AtPly(ply, pruneK, 0), plays, tag)
-}
-
-// StartEnginePlaysEvaluation is StartPlaysEvaluationAtRest on a chosen engine.
 func (a *App) StartEnginePlaysEvaluation(pos domain.Position, settings analyst.Settings, plays []string, tag int) {
 	a.startPlaysEvaluation(pos, settings, plays, tag)
 }

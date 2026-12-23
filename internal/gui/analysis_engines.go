@@ -22,7 +22,7 @@ type AnalysisEngine struct {
 type AnalysisLevel struct {
 	// Name is analyst.Settings.Level.
 	Name string `json:"name"`
-	// Instant: cheap enough for EvaluatePositionNow.
+	// Instant: cheap enough to answer a gesture without a cancellation.
 	Instant bool `json:"instant"`
 }
 

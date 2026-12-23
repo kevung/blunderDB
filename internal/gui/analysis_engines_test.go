@@ -2,7 +2,6 @@ package gui
 
 import (
 	"context"
-	"reflect"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -59,13 +58,13 @@ func TestEngineChosenFromTheScreen(t *testing.T) {
 	grebe := analyst.Settings{Engine: "Grebe", Level: "Quick", PruneK: 12, Candidates: 5}
 	pos := domain.InitializePosition()
 	pos.Dice = [2]int{3, 1}
-	if _, err := a.EvaluatePositionNow(pos, grebe); err == nil {
-		t.Error("Grebe ran on a gesture")
-	}
-	now, err := a.EvaluatePositionNow(pos, analyst.Settings{Level: "0-ply", PruneK: 12, Candidates: 5})
-	old, err2 := a.EvaluatePositionImmediate(pos, 12, 5)
-	if err != nil || err2 != nil || !reflect.DeepEqual(now, old) {
-		t.Errorf("gammonNet at 0 ply: %+v, %v; want %+v, %v", now, err, old, err2)
+	// The first decision of a long bear-off takes seconds: never on a gesture.
+	for _, e := range a.AnalysisEngines() {
+		for _, l := range e.Levels {
+			if e.Name == "Grebe" && l.Instant {
+				t.Errorf("Grebe %s is offered as instant", l.Name)
+			}
+		}
 	}
 
 	s, err := chosenSettings(grebe)

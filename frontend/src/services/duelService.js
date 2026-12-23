@@ -3,8 +3,9 @@
 // Arbiter decides: every state comes back from it, the board included.
 import { get } from 'svelte/store';
 import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
-import { GammonNetBatchRunning, LegalMoves, StartGammonNetMatchBatch, StartGammonNetMatchesBatch } from '../../wailsjs/go/gui/App.js';
-import { GetGammonNetAnalysisPly, GetGammonNetPruneK, GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
+import { GammonNetBatchRunning, LegalMoves, StartEngineMatchesBatch } from '../../wailsjs/go/gui/App.js';
+import { batchSettings } from './analysisEngines.js';
+import { GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
 import {
     duelStore,
     duelListStore,
@@ -251,10 +252,10 @@ async function pumpAnalysis() {
     let started = false;
     try {
         if (await GammonNetBatchRunning()) return;
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
+        const settings = await batchSettings();
         if (!analysisQueue.length) return;
         analysing = analysisQueue.splice(0);
-        await StartGammonNetMatchesBatch(analysing, ply, pruneK, 0);
+        await StartEngineMatchesBatch(analysing, settings);
         started = true;
     } catch (error) {
         logger.error('the analysis of the series failed to start:', error);
@@ -729,8 +730,7 @@ async function finish(state) {
     matchOpenRequestStore.set(matchID);
     activeTabStore.set('matches');
     try {
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await StartGammonNetMatchBatch(matchID, ply, pruneK, 0);
+        await StartEngineMatchesBatch([matchID], await batchSettings());
     } catch (error) {
         logger.error('the analysis of a finished Duel failed to start:', error);
     }

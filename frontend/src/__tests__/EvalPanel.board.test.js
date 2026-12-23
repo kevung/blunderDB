@@ -19,14 +19,15 @@ import { get } from 'svelte/store';
 vi.mock('../../wailsjs/go/gui/App.js', async (importOriginal) => ({
     ...(await importOriginal()),
     EvaluatePositionImmediate: vi.fn().mockResolvedValue({ moves: [], cube: null }),
-    StartEvaluationAtRest: vi.fn().mockResolvedValue(undefined),
+    AnalysisEngines: vi.fn().mockResolvedValue(null),
+    StartEngineEvaluation: vi.fn().mockResolvedValue(undefined),
     CancelEvaluationAtRest: vi.fn().mockResolvedValue(undefined)
 }));
 vi.mock('../../wailsjs/go/main/Config.js', async (importOriginal) => ({
     ...(await importOriginal()),
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
-    GetGammonNetDisplayPly: vi.fn().mockResolvedValue(2),
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
     GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10)
 }));

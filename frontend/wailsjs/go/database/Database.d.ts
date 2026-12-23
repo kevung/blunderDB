@@ -924,8 +924,6 @@ export function SourceMoverSide(arg1:number):Promise<string>;
 
 export function StaleEngineIDs(arg1:string,arg2:string):Promise<Array<number>>;
 
-export function StaleGammonNetIDs(arg1:number):Promise<Array<number>>;
-
 export function Standings(arg1:number):Promise<service.StandingsView>;
 
 export function StandingsCSV(arg1:number):Promise<string>;

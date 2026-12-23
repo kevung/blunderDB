@@ -41,7 +41,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn(() => Promise.resolve([])),
     OpenExportMatDialog: vi.fn(() => Promise.resolve('')),
-    StartGammonNetMatchBatch: vi.fn(() => Promise.resolve())
+    StartEngineMatchesBatch: vi.fn(() => Promise.resolve())
 }));
 
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
