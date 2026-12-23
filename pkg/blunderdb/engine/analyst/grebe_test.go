@@ -228,6 +228,8 @@ func TestChoose(t *testing.T) {
 		{analyst.Choice{Engine: "Grebe", PruneK: &twelve}, analyst.Settings{}},
 		{analyst.Choice{Level: "Quick"}, analyst.Settings{}},
 		{analyst.Choice{Level: "2-ply", Ply: &three}, analyst.Settings{}},
+		{analyst.Choice{Level: "7-ply"}, analyst.Settings{}},
+		{analyst.Choice{Level: "-2-ply"}, analyst.Settings{}},
 		{analyst.Choice{Engine: "nobody"}, analyst.Settings{}},
 	} {
 		got, err := tc.c.Choose(2, 12)

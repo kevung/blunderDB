@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Anzeige-Engine",
         "gammonnetDisplayPlyNote": "Interaktiver Komfort beim Bearbeiten des Bretts. Wird nie in die Datenbank geschrieben.",
         "gammonnetAnalysisPly": "Analyse-Engine",
+        "gammonnetMapPly": "Tiefe der Karten",
         "gammonnetTranscriptionPly": "Tiefe bei der Transkription",
         "enginePrior": "A-priori der Engine",
         "enginePriorTitle": "Transkriptionsassistent",

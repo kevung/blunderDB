@@ -24,6 +24,9 @@ type gammonnetEvaluateReq struct {
 	// deeper searches belong to analyzeMissing, which runs one at a time.
 	// Refused with an engine whose levels are not plies.
 	Ply *int `json:"ply,omitempty"`
+	// PruneK is refused with an engine that has no pruning width; gammonNet
+	// runs at its own.
+	PruneK *int `json:"pruneK,omitempty"`
 	// Candidates bounds the checker plays returned, 1 to 20 (default 5).
 	Candidates int `json:"candidates"`
 	// Moves, when given, values only these plays (dice set), ranked among
@@ -65,11 +68,13 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 		writeErrorCode(w, CodeInvalid, fmt.Sprintf("at most %d moves", maxMovesEvaluated))
 		return
 	}
-	settings, err := analyst.Choice{Engine: req.Engine, Level: req.Level, Ply: req.Ply, Candidates: req.Candidates}.Choose(2, 0)
+	settings, err := analyst.Choice{Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: req.PruneK, Candidates: req.Candidates}.Choose(2, 0)
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
 	}
+	// Not the client's: the workers keep an evaluator per pruning width.
+	settings.PruneK = 0
 	if ply, plies := settings.Ply(); plies && (ply > 2 || (req.Ply != nil && *req.Ply < 0)) {
 		writeErrorCode(w, CodeInvalid, "ply must be between 0 and 2")
 		return

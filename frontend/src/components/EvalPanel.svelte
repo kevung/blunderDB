@@ -308,7 +308,10 @@
         Promise.all([GetGammonNetPruneK(), GetGammonNetCandidates()])
             .then(([pruneK, candidates]) => {
                 if (generation !== evalGeneration) return;
-                const settings = { ...choice, pruneK, candidates };
+                // As the configured settings name it, 0 where the engine prunes nothing: the width is
+                // part of the cache key, and both searches are the same one.
+                const prunes = engines.find((e) => e.name === choice.engine)?.pruning ?? choice.engine === DEFAULT_ENGINE;
+                const settings = { ...choice, pruneK: prunes ? pruneK : 0, candidates };
                 pendingRun = { kind: plays.length ? 'plays' : 'local', engine: choice.engine, key: evalCacheKey(pos, settings), before: evalMoves };
                 const started = plays.length
                     ? StartEnginePlaysEvaluation(/** @type {any} */ (pos), settings, plays, generation)
@@ -742,7 +745,10 @@
                     </button>
                 {/if}
             {/if}
-            {#if genericDepthLabel}
+            {#if $evalViewStore !== EVAL_VIEW.DECISION && shownEngine !== DEFAULT_ENGINE}
+                <!-- The maps are gammonNet's whichever engine values the decision; each says its depth. -->
+                <span class="badge badge-evaluated">{DEFAULT_ENGINE}</span>
+            {:else if genericDepthLabel}
                 <span class="badge badge-evaluated" title={$t('analysis.analysisDepth')}>{genericDepthLabel}</span>
             {/if}
             {#if $evalViewStore === EVAL_VIEW.DECISION}

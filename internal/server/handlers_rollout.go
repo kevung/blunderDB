@@ -28,10 +28,12 @@ import (
 // "games=648,ply=1", …); empty means fast. Store writes the finished rollout
 // beside the position's analysis; without it nothing is written.
 type rolloutPositionReq struct {
-	PositionID int64    `json:"positionId"`
-	Rollout    string   `json:"rollout"`
-	Moves      []string `json:"moves,omitempty"`
-	Store      bool     `json:"store,omitempty"`
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine     gammonNetOnly `json:"engine,omitempty"`
+	PositionID int64         `json:"positionId"`
+	Rollout    string        `json:"rollout"`
+	Moves      []string      `json:"moves,omitempty"`
+	Store      bool          `json:"store,omitempty"`
 }
 
 // rolloutPositionResp is the finished rollout; Stored says it was written.
@@ -42,8 +44,10 @@ type rolloutPositionResp struct {
 
 // rolloutFilterReq selects positions with the search query language.
 type rolloutFilterReq struct {
-	Query   string `json:"query"`
-	Rollout string `json:"rollout"`
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine  gammonNetOnly `json:"engine,omitempty"`
+	Query   string        `json:"query"`
+	Rollout string        `json:"rollout"`
 }
 
 type rolloutListResp struct {

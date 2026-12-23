@@ -18,6 +18,8 @@ import (
 // in line. Each roll is a unit of the shared analysis workers.
 
 type rollsReq struct {
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine   gammonNetOnly    `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
 	// Ply is 0 to 2 (default 2).

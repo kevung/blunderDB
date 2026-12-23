@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Μηχανή προβολής",
         "gammonnetDisplayPlyNote": "Διαδραστική άνεση κατά την επεξεργασία της θέσης. Δεν γράφεται ποτέ στη βάση δεδομένων.",
         "gammonnetAnalysisPly": "Μηχανή ανάλυσης",
+        "gammonnetMapPly": "Βάθος των χαρτών",
         "gammonnetTranscriptionPly": "Βάθος στη μεταγραφή",
         "enginePrior": "A priori της μηχανής",
         "enginePriorTitle": "Βοηθός μεταγραφής",

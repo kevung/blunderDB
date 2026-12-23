@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"time"
 
@@ -87,6 +88,37 @@ func LoadAnalysisWithPlayed(ctx context.Context, s Stores, scope string, positio
 		engine.SortCubeAnalysesByEngine(analysis.AllCubeAnalyses)
 	}
 	return &analysis, nil
+}
+
+// PlayedCheckerMoves is every checker play made at each of positionIDs, by the
+// matches that reached it or as its analysis states it, each once: what an
+// engine's analysis must value for the statistics to judge it (analyst.Analyze).
+func PlayedCheckerMoves(ctx context.Context, s Stores, scope string, positionIDs []int64) (map[int64][]string, error) {
+	moves, err := s.Matches().MovesByPositions(ctx, scope, positionIDs)
+	if err != nil {
+		return nil, err
+	}
+	analyses, err := s.Analyses().LoadMany(ctx, scope, positionIDs)
+	if err != nil {
+		return nil, err
+	}
+	played := make(map[int64][]string)
+	add := func(id int64, move string) {
+		if move != "" && !slices.Contains(played[id], move) {
+			played[id] = append(played[id], move)
+		}
+	}
+	for id, mvs := range moves {
+		for _, mv := range mvs {
+			add(id, mv.CheckerMove)
+		}
+	}
+	for id, a := range analyses {
+		for _, m := range playedOrSingle(a.PlayedMoves, a.PlayedMove) {
+			add(id, m)
+		}
+	}
+	return played, nil
 }
 
 // MergeSavedAnalysis folds analysis into existing, the analysis the position

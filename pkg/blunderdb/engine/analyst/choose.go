@@ -42,8 +42,10 @@ func (c Choice) Choose(ply, pruneK int) (Settings, error) {
 			}
 		}
 		if level == "" {
+			// An engine may answer with the nearest level it has: what runs
+			// must be what was asked.
 			l, ok := e.Level(c.Level)
-			if !ok {
+			if !ok || !strings.EqualFold(l.Name, c.Level) {
 				return Settings{}, noLevel(e, c.Level)
 			}
 			level = l.Name

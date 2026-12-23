@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Motor de visualización",
         "gammonnetDisplayPlyNote": "Comodidad interactiva al editar el tablero. Nunca se escribe en la base de datos.",
         "gammonnetAnalysisPly": "Motor de análisis",
+        "gammonnetMapPly": "Profundidad de los mapas",
         "gammonnetTranscriptionPly": "Profundidad en transcripción",
         "enginePrior": "A priori del motor",
         "enginePriorTitle": "Asistente de transcripción",

@@ -22,10 +22,12 @@ import (
 // at (0 = all); the search parameters default to the canonical ones (ADR-0013)
 // exactly as the sweeps' do.
 type gammonnetCompareReq struct {
-	Ply        int `json:"ply"`
-	PruneK     int `json:"pruneK"`
-	Candidates int `json:"candidates"`
-	Limit      int `json:"limit"`
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine     gammonNetOnly `json:"engine,omitempty"`
+	Ply        int           `json:"ply"`
+	PruneK     int           `json:"pruneK"`
+	Candidates int           `json:"candidates"`
+	Limit      int           `json:"limit"`
 }
 
 func (s *Server) handleGammonNetCompare(w http.ResponseWriter, r *http.Request) {

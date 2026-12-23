@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Display engine",
         "gammonnetDisplayPlyNote": "Interactive comfort while editing the board. Never written to the database.",
         "gammonnetAnalysisPly": "Analysis engine",
+        "gammonnetMapPly": "Map depth",
         "gammonnetTranscriptionPly": "Transcription depth",
         "enginePrior": "Engine prior",
         "enginePriorTitle": "Transcription assistant",

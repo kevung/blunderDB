@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Näyttömoottori",
         "gammonnetDisplayPlyNote": "Interaktiivinen mukavuus laudan muokkauksen aikana. Ei koskaan kirjoiteta tietokantaan.",
         "gammonnetAnalysisPly": "Analyysimoottori",
+        "gammonnetMapPly": "Karttojen syvyys",
         "gammonnetTranscriptionPly": "Syvyys litteroinnissa",
         "enginePrior": "Moottorin ennakko",
         "enginePriorTitle": "Litterointiavustaja",

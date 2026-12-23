@@ -127,6 +127,7 @@
         "gammonnetDisplayPly": "Moteur d'affichage",
         "gammonnetDisplayPlyNote": "Confort interactif pendant l'édition du plateau. N'est jamais écrite en base.",
         "gammonnetAnalysisPly": "Moteur d'analyse",
+        "gammonnetMapPly": "Profondeur des cartes",
         "gammonnetTranscriptionPly": "Profondeur en transcription",
         "enginePrior": "A priori du moteur",
         "enginePriorTitle": "Assistant de transcription",

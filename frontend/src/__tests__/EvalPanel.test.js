@@ -495,6 +495,25 @@ describe('EvalPanel — depth and cache', () => {
             expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5']);
         });
 
+        test('a re-run by Grebe is found again by the search at rest', async () => {
+            await mountAtRest();
+            const select = /** @type {HTMLSelectElement} */ (must(document.querySelector('[data-testid="eval-depth"]')));
+            await fireEvent.change(select, { target: { value: 'Grebe|Quick' } });
+            await vi.advanceTimersByTimeAsync(0);
+            expect(startEvaluationAtRest.mock.calls[1][1]).toEqual(GREBE);
+            await answer({ moves: QUICK }, startEvaluationAtRest);
+
+            display.settings = GREBE;
+            for (const dice of [
+                [6, 5],
+                [3, 1]
+            ]) {
+                positionStore.update((p) => ({ ...p, dice }));
+                await vi.advanceTimersByTimeAsync(500);
+            }
+            expect(startEvaluationAtRest).toHaveBeenCalledTimes(3); // the 6-5 alone
+        });
+
         test('what Grebe lacks is said by name', async () => {
             display.settings = GREBE;
             positionStore.update((p) => ({ ...p, dice: [0, 0] }));

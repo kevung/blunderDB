@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -337,5 +338,97 @@ func TestGrebeRefusesTheLibrarysTable(t *testing.T) {
 	}
 	if id, err := d.store.MatchEquityTables().OfAnalysis(context.Background(), "", posID); err != nil || id != table.ID {
 		t.Errorf("gammonNet's verdict is tagged %d, %v; want %d", id, err, table.ID)
+	}
+}
+
+// A row two engines share is refreshed only under the table that valued it: one
+// view never ranks equities of two tables.
+func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	p := racePosition(6, 19, domain.White)
+	p.Score = [2]int{3, 5}
+	shared, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	if _, err := AnalyzeMissing(ctx, d, quick, 1, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	a, err := analyst.Analyze(nil, p, nil, analyst.AtPly(0, 0, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.SaveDisplayedEvaluation(shared, *a, 0); err != nil || got != EvaluationWritten {
+		t.Fatalf("%q, %v", got, err)
+	}
+	other := racePosition(8, 17, domain.White)
+	other.Score = p.Score
+	alone, err := d.SavePosition(&other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 0), 1, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	table, err := d.ImportMET("pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		met  int64
+		want []int64
+	}{{table.ID, []int64{alone}}, {0, []int64{shared, alone}}} {
+		if err := d.SetCurrentMET(tc.met); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := StaleAnalysisIDs(d, analyst.AtPly(1, 0, 0)); err != nil || !slices.Equal(got, tc.want) {
+			t.Errorf("under table %d: %v, %v; want %v", tc.met, got, err, tc.want)
+		}
+	}
+}
+
+// Every checker decision of an analysed match is scored, the played move past
+// the candidates and past Grebe's filter included, by a first pass and by a
+// stale one. A play bearing off as "2/0", the notation of a MAT file, is found by
+// no engine's list, and is not this test's.
+func TestBatchScoresEveryPlayedMove(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	if _, err := d.ImportGnuBGMatch("testdata/test.mat"); err != nil {
+		t.Fatal(err)
+	}
+	unscored := func() (n, scored int) {
+		t.Helper()
+		if err := d.db.QueryRow(`SELECT COALESCE(SUM(a.best_move_equity_error IS NULL), 0), COALESCE(SUM(a.best_move_equity_error > 0), 0)
+			FROM analysis a WHERE a.data IS NOT NULL AND EXISTS (SELECT 1 FROM move m WHERE m.position_id = a.position_id AND m.checker_move <> '')
+			AND a.analysis_depth <> ''
+			AND NOT EXISTS (SELECT 1 FROM move m WHERE m.position_id = a.position_id AND (m.checker_move LIKE '%/0%' OR m.checker_move = '???'))`).Scan(&n, &scored); err != nil {
+			t.Fatal(err)
+		}
+		return n, scored
+	}
+	for _, step := range []struct {
+		name string
+		run  func(context.Context, *Database, analyst.Settings, int, func(), func(done, total int)) (GammonNetBatchSummary, error)
+		s    analyst.Settings
+	}{
+		{"missing", AnalyzeMissing, analyst.Settings{Engine: "Grebe", Level: "Quick"}},
+		{"missing, cut", AnalyzeMissing, analyst.AtPly(0, 0, 3)},
+		{"stale, cut", AnalyzeStale, analyst.AtPly(1, 0, 3)},
+	} {
+		if step.name == "missing, cut" {
+			if _, err := d.db.Exec(`DELETE FROM analysis`); err != nil {
+				t.Fatal(err)
+			}
+		}
+		sum, err := step.run(ctx, d, step.s, 0, nil, nil)
+		if err != nil || sum.Evaluated < 200 {
+			t.Fatalf("%s: %+v, %v", step.name, sum, err)
+		}
+		if n, scored := unscored(); n != 0 || scored < 50 {
+			t.Errorf("%s: %d played moves unscored, %d with an error", step.name, n, scored)
+		}
 	}
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -97,10 +98,23 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "between 0 and 2"},
 		{"evaluate", `{` + pos + `,"engine":"nobody"}`, 400, "unknown analysis engine"},
 		{"analyzeMissing", `{"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
+		{"evaluate", `{` + pos + `,"level":"-2-ply"}`, 400, "no level"},
 		{"sweepStale", `{"engine":"Grebe","ply":3}`, 400, "no number of plies"},
+		{"compare", `{"engine":"Grebe"}`, 400, "gammonNet only"},
+		{"compare", `{"engine":"gammonnet"}`, 200, ""},
+		{"cubeMatrix", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
+		{"rolls", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
+		{"scoreMap", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("%s %s: %d %s; want %d with %q", tc.path, tc.body, code, out, tc.code, tc.want)
+		}
+	}
+
+	for _, path := range []string{"/v1/rollout.position", "/v1/rollout.filter"} {
+		if code, out := call(path, `{"positionId":1,"engine":"Grebe"}`); code != 400 || !strings.Contains(out, "gammonNet only") {
+			t.Errorf("%s: %d %s", path, code, out)
 		}
 	}
 
@@ -139,6 +153,52 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || (code == 400) != strings.Contains(out, "Kazaross-XG2") {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
+		}
+	}
+}
+
+// Both sweeps value the played moves an engine's filter or the candidate count
+// would leave out, as the desktop's batch does.
+func TestSweepsScoreEveryPlayedMove(t *testing.T) {
+	ctx := context.Background()
+	srv, s := newGammonNetTestServer(t)
+	fixture, err := os.ReadFile("../../testdata/test.mat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	uploadImportNamed(t, ts, "/v1/imports.gnubg", "test.mat", fixture)
+	for _, step := range []struct{ path, body string }{
+		{"analyzeMissing", `{"ply":0,"candidates":3}`},
+		{"sweepStale", `{"ply":1,"candidates":3}`},
+	} {
+		out := postNDJSON(t, srv, "/v1/gammonnet."+step.path, step.body)
+		if last := out[len(out)-1]; last["event"] != "done" || last["evaluated"].(float64) < 200 {
+			t.Fatalf("%s: %v", step.path, last)
+		}
+		positions, err := drainPositions(ctx, s, "1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		judged := 0
+		for _, p := range positions {
+			a, err := storage.LoadAnalysisWithPlayed(ctx, s, "1", p.ID)
+			if err != nil || a.CheckerAnalysis == nil {
+				continue // refused, or a cube decision
+			}
+			for _, m := range a.PlayedMoves {
+				if strings.Contains(m, "/0") || m == "???" {
+					continue // the notations of a MAT file no reading finds, whatever the engine
+				}
+				judged++
+				if engine.PlayedCandidate(&p, a.CheckerAnalysis.Moves, m) == nil {
+					t.Errorf("%s: position %d, %s played, has no equity", step.path, p.ID, m)
+				}
+			}
+		}
+		if judged < 200 {
+			t.Fatalf("%s: %d played moves looked at", step.path, judged)
 		}
 	}
 }
