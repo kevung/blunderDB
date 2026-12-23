@@ -24,6 +24,8 @@ const (
 // cubePly is the depth of every cube decision.
 const cubePly = 2
 
+const maxCubeExponent = 6 // of maxCube
+
 // ErrNotEvaluable marks a position the engine cannot value.
 var ErrNotEvaluable = errors.New("grebe: position not evaluable")
 
@@ -88,7 +90,7 @@ func FromDomain(p *domain.Position) (Position, error) {
 	case 1 - me:
 		s.owner = foe
 	}
-	if p.Cube.Value < 0 || 1<<p.Cube.Value > maxCube {
+	if p.Cube.Value < 0 || p.Cube.Value > maxCubeExponent {
 		return out, fmt.Errorf("%w: cube exponent %d", ErrNotEvaluable, p.Cube.Value)
 	}
 	s.cube = 1 << p.Cube.Value
@@ -109,9 +111,32 @@ func FromDomain(p *domain.Position) (Position, error) {
 	return out, nil
 }
 
-// checkerPly is the Quick tier's depth for a checker play: 1 ply in contact and
-// in the bear-off, 2 in a race.
-func (p *Position) checkerPly() int {
+// Tier is how deep the plays are searched. The cube decision is the same at
+// both.
+type Tier int
+
+const (
+	// Quick searches a play 1 ply in contact and in the bear-off, 2 in a race.
+	Quick Tier = iota
+	// Smart searches every play 2 plies.
+	Smart
+)
+
+// Tiers lists the tiers, from the fastest to the strongest.
+func Tiers() []Tier { return []Tier{Quick, Smart} }
+
+// Name is the tier's name.
+func (t Tier) Name() string {
+	if t == Smart {
+		return "Smart"
+	}
+	return "Quick"
+}
+
+func (p *Position) checkerPly(t Tier) int {
+	if t == Smart {
+		return 2
+	}
 	if p.board.contact() || p.board.home(root) || p.board.home(foe) {
 		return 1
 	}
@@ -198,13 +223,15 @@ func NewEvaluator() (*Evaluator, error) {
 	e := &Evaluator{}
 	e.shared = s
 	e.eval = gammonnet.NewEvaluator(s.net)
-	e.cache = make([]cacheEntry, cacheSize)
+	e.cache = newLeafCache(quickCacheBits)
+	e.decision = &decision{}
 	return e, nil
 }
 
 // SetCheckpoint has f called before every roll of a search, every network batch
 // and every row of a bear-off table: a few milliseconds of work at most between
-// two calls. f may block, which parks the decision without holding anything
+// two calls, but for the plan of those tables, about 20 ms once per process. f
+// may block, which parks the decision without holding anything
 // another evaluator waits for. Its error abandons the decision and is returned
 // as it is; the evaluator stays usable, and nothing half-computed is kept. nil
 // removes it.
@@ -214,19 +241,30 @@ func (e *Evaluator) SetCheckpoint(f func() error) { e.checkpoint = f }
 // allow.
 var ErrIllegalPlay = errors.New("grebe: not a legal play")
 
-// Checker ranks the legal plays of a roll, best first. The plays the filter
+// Checker is CheckerAt the Quick tier.
+func (e *Evaluator) Checker(p *Position, d1, d2 int, also ...[]Move) ([]Candidate, error) {
+	return e.CheckerAt(Quick, p, d1, d2, also...)
+}
+
+// CheckerAt ranks the legal plays of a roll, best first. The plays the filter
 // keeps come first, searched at the tier's depth; the others follow in the
 // order of their 0-ply values. A play of `also`, given by its hops in the
 // mover's numbering, is searched too when the filter drops it, and ranks with
 // the kept ones. No legal play gives no candidate.
-func (e *Evaluator) Checker(p *Position, d1, d2 int, also ...[]Move) ([]Candidate, error) {
-	return e.checker(p, d1, d2, p.checkerPly(), checkerEfficiency, also)
+//
+// The first Smart decision makes the evaluator hold 4 MB of leaves.
+func (e *Evaluator) CheckerAt(t Tier, p *Position, d1, d2 int, also ...[]Move) ([]Candidate, error) {
+	if t == Smart {
+		e.cache.grow(smartCacheBits)
+	}
+	return e.checker(p, d1, d2, p.checkerPly(t), checkerEfficiency, also)
 }
 
 func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Move) ([]Candidate, error) {
 	if d1 < 1 || d1 > 6 || d2 < 1 || d2 > 6 {
 		return nil, fmt.Errorf("grebe: dice %d-%d", d1, d2)
 	}
+	e.failed.Store(nil)
 	plays := rootPlays(&p.board, d1, d2)
 	asked := make([][26]int8, len(also))
 	for k, hops := range also {
@@ -290,13 +328,16 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 			kept++
 		}
 	}
-	for i := range kept {
+	err := e.fork(kept, func(w *searcher, i int) error {
 		c := &out[i]
-		o, err := e.search(s, &c.board, ply)
-		if err != nil {
-			return nil, err
+		o, err := w.search(s, &c.board, ply)
+		if err == nil {
+			c.set(&p.stakes, o.probs, p.stakes.afterReply(&o, x), ply)
 		}
-		c.set(&p.stakes, o.probs, p.stakes.afterReply(&o, x), ply)
+		return err
+	})
+	if err != nil {
+		return nil, err
 	}
 	byEquity(out[:kept])
 	return out, nil
@@ -384,8 +425,9 @@ func (b *board) after(hops []Move) ([26]int8, bool) {
 	return n.pips, true
 }
 
-// Cube answers the cube decision of the player on roll. It reports false when
-// that player may not double: the Crawford game, or the opponent's cube.
+// Cube answers the cube decision of the player on roll, the same at both tiers.
+// It reports false when that player may not double: the Crawford game, or the
+// opponent's cube.
 func (e *Evaluator) Cube(p *Position) (CubeDecision, bool, error) {
 	x, leafDecision := float32(cubeEfficiency), true
 	if !p.board.contact() && (p.board.home(root) || p.board.home(foe)) {
@@ -400,6 +442,7 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 	if st.owner == foe || (st.match && st.score.crawford) {
 		return CubeDecision{}, false, nil
 	}
+	e.failed.Store(nil)
 	d := CubeDecision{DoublePass: 1, Ply: ply}
 
 	if a, op, ok := e.two.locate(&p.board); ok && st.tabled() {

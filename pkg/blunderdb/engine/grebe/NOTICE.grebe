@@ -46,7 +46,8 @@ https://github.com/alexstrehl/puretd
 (commit 18b0a80d258e388a2ed04b0f9d81993fb6723e1b, tel que Grebe l'embarque)
 Repris : le réseau à cinq sorties (puretd-prob5-512-512-256-256.bin, ses poids
 inchangés), l'encodage des positions, la table de sortie unilatérale
-(bearoff-os6.gz, réécrite sans perte), et la méthode qui évalue un coup après la
+(bearoff-os6.gz, réécrite sans perte), le noyau par tuiles (tiles.go, d'après
+nn_simd.c), et la méthode qui évalue un coup après la
 décision de videau de l'adversaire.
 
 MIT License

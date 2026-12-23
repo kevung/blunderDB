@@ -440,6 +440,7 @@ func TestFromDomainRefusesWhatItCannotValue(t *testing.T) {
 		"half a score":   func(p *domain.Position) { p.Score[0] = -1 },
 		"beyond the MET": func(p *domain.Position) { p.Score[1] = maxAway + 1 },
 		"cube 128":       func(p *domain.Position) { p.Cube.Value = 7 },
+		"cube 2^64":      func(p *domain.Position) { p.Cube.Value = 64 },
 		"empty side": func(p *domain.Position) {
 			for i := range p.Board.Points {
 				if p.Board.Points[i].Color == domain.White {

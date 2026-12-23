@@ -3,6 +3,7 @@
 package grebe
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -28,19 +29,22 @@ func perDecision(b *testing.B, n int) {
 	b.ReportMetric(float64(b.Elapsed().Milliseconds())/float64(b.N*n), "ms/decision")
 }
 
-// BenchmarkDecision prices one decision on one core, each on a cold cache,
-// beside gammonNet's default level on the same positions.
+// BenchmarkDecision prices one decision, each on a cold cache, on one core and on
+// all of them, beside gammonNet's default level on the same positions and one
+// core.
 func BenchmarkDecision(b *testing.B) {
 	for _, kind := range []struct {
 		name string
 		cube bool
-	}{{"checker", false}, {"cube", true}} {
+		tier Tier
+	}{{"quick", false, Quick}, {"smart", false, Smart}, {"cube", true, Quick}} {
 		positions := contactDecisions(b, kind.cube)
-		b.Run(kind.name+"/grebe", func(b *testing.B) {
+		run := func(b *testing.B, cores *gammonnet.Cores) {
 			e := newTestEvaluator(b)
+			e.SetCores(cores, false)
 			for range b.N {
 				for i := range positions {
-					clear(e.cache)
+					clear(e.cache.entries)
 					p, err := FromDomain(&positions[i])
 					if err != nil {
 						b.Fatal(err)
@@ -48,7 +52,7 @@ func BenchmarkDecision(b *testing.B) {
 					if kind.cube {
 						_, _, err = e.Cube(&p)
 					} else {
-						_, err = e.Checker(&p, positions[i].Dice[0], positions[i].Dice[1])
+						_, err = e.CheckerAt(kind.tier, &p, positions[i].Dice[0], positions[i].Dice[1])
 					}
 					if err != nil {
 						b.Fatal(err)
@@ -56,7 +60,13 @@ func BenchmarkDecision(b *testing.B) {
 				}
 			}
 			perDecision(b, len(positions))
-		})
+			b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
+		}
+		b.Run(kind.name+"/1 core", func(b *testing.B) { run(b, nil) })
+		b.Run(kind.name+"/all cores", func(b *testing.B) { run(b, gammonnet.NewCores(runtime.GOMAXPROCS(0)-1)) })
+		if kind.tier == Smart {
+			continue
+		}
 		b.Run(kind.name+"/gammonnet", func(b *testing.B) {
 			for range b.N {
 				for i := range positions {
