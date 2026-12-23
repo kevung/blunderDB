@@ -335,14 +335,20 @@ type wireAnswer struct {
 	}
 }
 
+// publishedAnswers are Grebe's golden answers, each position at both tiers.
+func publishedAnswers(t testing.TB) (out []wireAnswer) {
+	t.Helper()
+	if err := json.Unmarshal(readPacked(t, "answers.json.gz"), &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 // TestAnswersMatchTheReference compares whole answers at both tiers, from the
 // XGID to the verdict: Grebe's published golden answers, then the recorded ones.
 // The evaluator forks, which no result may show.
 func TestAnswersMatchTheReference(t *testing.T) {
-	var published []wireAnswer
-	if err := json.Unmarshal(readPacked(t, "answers.json.gz"), &published); err != nil {
-		t.Fatal(err)
-	}
+	published := publishedAnswers(t)
 	of := func(tier string) (out []wireAnswer) {
 		for _, a := range published {
 			if a.Tier == tier {

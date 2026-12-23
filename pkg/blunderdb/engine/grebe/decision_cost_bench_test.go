@@ -10,16 +10,17 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
-// contactDecisions are contact positions, at money and at a score, alternating
-// checker plays and cube decisions.
+// contactDecisions are the contact positions of Grebe's published answers, at
+// money and at a score. The recorded ones are random boards, whose rolls have
+// several times the plays of a game's.
 func contactDecisions(b *testing.B, cube bool) (out []domain.Position) {
-	for _, a := range readLines[wireAnswer](b, "recorded.jsonl.gz")[:96] {
+	for _, a := range publishedAnswers(b) {
 		p, dp := mustPosition(b, a.XGID)
-		if p.board.contact() && (dp.Dice[0] == 0) == cube {
+		if a.Tier == "quick" && p.board.contact() && (dp.Dice[0] == 0) == cube {
 			out = append(out, dp)
 		}
 	}
-	return out[:16]
+	return out
 }
 
 func perDecision(b *testing.B, n int) {
@@ -66,6 +67,7 @@ func BenchmarkDecision(b *testing.B) {
 					}
 				}
 				perDecision(b, len(positions))
+				b.ReportMetric(float64(len(positions)), "positions")
 				b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
 			})
 		}
