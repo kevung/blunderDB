@@ -61,6 +61,18 @@ describe('playedMovePredicate — un même plateau, écrit autrement', () => {
         }
     });
 
+    test("« 2/0 » d'un fichier .mat marque « 2/off », avec ou sans la position", () => {
+        const position = { ...at({ 6: [2, 0], 4: [1, 0] }), dice: [4, 2] };
+        expect(playedMovePredicate({ playedMove: '6/2 4/0' })({ move: '4/off 6/2' })).toBe(true);
+        expect(playedMovePredicate({ playedMove: '6/0' }, { position })({ move: '6/4 4/off' })).toBe(true);
+        expect(playedMovePredicate({ playedMove: '6/0' }, { position })({ move: '6/2 4/off' })).toBe(false);
+    });
+
+    test("« bar/17(2) » entre les deux pions avant que l'un reparte", () => {
+        const position = { ...at({ 25: [2, 0] }), dice: [4, 4] };
+        expect(playedMovePredicate({ playedMove: 'bar/17(2)' }, { position })({ move: 'bar/21(2) 21/17(2)' })).toBe(true);
+    });
+
     test('une frappe en passant est un autre coup', () => {
         const isPlayed = playedMovePredicate({ playedMove: '24/20* 20/14' }, { position: at({ 24: [2, 0], 20: [1, 1] }), matchMode: true });
         expect(isPlayed({ move: '24/18 18/14' })).toBe(false);

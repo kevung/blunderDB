@@ -23,14 +23,16 @@ import (
 //   - chained hops: XG writes one checker's two dice as one step, "13/7", or
 //     as one token naming the hop, "8/5*/4"; gammonNet writes both, "13/8
 //     8/7". They leave the SAME board.
+//   - bearing off: a .mat file writes "2/0", every other source "2/off".
 //
-// CanonicalMove folds all three and gives the play's shape, for display and
+// CanonicalMove folds all four and gives the play's shape, for display and
 // counting. Deciding whether two notations are the same play is a question
 // about boards, not text: ResolveBoard replays each on the position, the hits
 // read in its dialect (EngineMarksHits).
 
 // CanonicalMove renders a checker play in a form two engines can be compared
-// on: hit markers dropped, "(n)" expanded, chained hops merged, steps sorted.
+// on: hit markers dropped, "(n)" expanded, "2/0" read as "2/off", chained hops
+// merged, steps sorted.
 //
 // It is a NOTATION-level canonicalisation, not a board simulation: it never
 // looks at a position. Two moves that canonicalise the same leave the same
@@ -41,7 +43,7 @@ func CanonicalMove(move string) string {
 	type hop struct{ from, to string }
 	var hops []hop
 	for _, tok := range strings.Fields(move) {
-		tok = strings.ReplaceAll(tok, "*", "")
+		tok = foldBearoff(strings.ReplaceAll(tok, "*", ""))
 		count := 1
 		if i := strings.IndexByte(tok, '('); i >= 0 && strings.HasSuffix(tok, ")") {
 			if n, err := strconv.Atoi(tok[i+1 : len(tok)-1]); err == nil && n > 0 {
@@ -97,6 +99,18 @@ func CanonicalMove(move string) string {
 	}
 	sort.Strings(steps)
 	return strings.Join(steps, " ")
+}
+
+// foldBearoff writes a step's bear-off as "off": "2/0" is "2/off", "2/0(2)"
+// is "2/off(2)". Every comparison of notations by their text goes through it
+// (NormalizeMove, CanonicalMove, moverDelta); a replay reads both spellings
+// itself (domain.PlayBoards).
+func foldBearoff(tok string) string {
+	i := strings.Index(tok, "/0")
+	if i < 1 || (i+2 < len(tok) && tok[i+2] != '(') {
+		return tok
+	}
+	return tok[:i] + "/off" + tok[i+2:]
 }
 
 // EngineMarksHits says whether an analysis engine's dialect, as blunderDB's

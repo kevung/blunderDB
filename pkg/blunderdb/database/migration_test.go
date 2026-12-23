@@ -5597,3 +5597,127 @@ func TestMigrate_2_65_0_to_2_66_0_MoveVerification(t *testing.T) {
 		t.Errorf("reader floor = %q, %v; want %s", floor, err, domain.MinReaderVersion)
 	}
 }
+
+// A library that imported a .mat file before 2.67.0 holds bear-offs written
+// "2/0" without an error; the step scores them from the stored analysis, drops
+// the statistics of their match, and touches nothing else.
+func TestMigrate_2_66_0_to_2_67_0_ScoresTheMatBearoffs(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2660.db")
+	d := NewDatabase()
+	if err := d.SetupDatabase(dbPath); err != nil {
+		t.Fatal(err)
+	}
+	e := 0.123
+	for i, q := range []string{
+		`INSERT INTO match (id, player1_name, player2_name, match_length) VALUES (1, 'A', 'B', 7), (2, 'A', 'B', 7), (3, 'A', 'B', 7)`,
+		`INSERT INTO game (id, match_id, game_number, initial_score_1, initial_score_2, winner, points_won)
+			VALUES (1, 1, 1, 0, 0, 0, 1), (2, 2, 1, 0, 0, 0, 1), (3, 3, 1, 0, 0, 0, 1)`,
+	} {
+		if _, err := d.db.Exec(q); err != nil {
+			t.Fatalf("seed %d: %v", i, err)
+		}
+	}
+	// One position per case: its plays, one per game, with the errors stored.
+	type play struct {
+		game   int
+		move   string
+		stored any
+	}
+	n := 0
+	seed := func(column any, plays ...play) int64 {
+		n++
+		p := domain.InitializePosition()
+		p.Board = domain.Board{}
+		p.Board.Points[6] = domain.Point{Checkers: 2, Color: domain.Black}
+		p.Board.Points[2] = domain.Point{Checkers: 1 + n, Color: domain.Black}
+		p.Board.Points[24] = domain.Point{Checkers: 2, Color: domain.White}
+		p.Board.Bearoff = [2]int{12 - n, 13}
+		p.Dice = [2]int{4, 2}
+		id, err := d.SavePosition(&p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := d.SaveAnalysis(id, domain.PositionAnalysis{
+			AnalysisType: "CheckerMove",
+			PlayedMoves:  []string{plays[0].move},
+			CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+				{Move: "6/off", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.2},
+				{Move: "6/4 6/2", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.077, EquityError: &e, Index: 1},
+			}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := d.db.Exec(`UPDATE analysis SET best_move_equity_error = ? WHERE position_id = ?`, column, id); err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range plays {
+			if _, err := d.db.Exec(`INSERT INTO move (game_id, move_number, move_type, position_id, player, checker_move, decision_error_mp)
+				VALUES (?, ?, 'checker', ?, 1, ?, ?)`, m.game, n, id, m.move, m.stored); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return id
+	}
+	mat := seed(nil, play{1, "6/2 2/0", nil})
+	// The other match wrote it "6/off", and gave the column its error.
+	both := seed(0, play{1, "6/0", nil}, play{1, "6/off", 0})
+	// Stored errors, deliberately off: not this step's.
+	other := seed(777, play{2, "6/4 6/2", 777})
+	unrecorded := seed(nil, play{3, "???", nil})
+	// Last: a move written drops the statistics of its match.
+	if _, err := d.db.Exec(`INSERT INTO match_stats (match_id, seat, error_mp, checker_moves, mwc_games) VALUES (1, 1, 0, 0, 0), (2, 1, 777, 0, 0), (3, 1, 0, 0, 0)`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	stampVersion(t, dbPath, "2.66.0")
+
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.66.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Fatalf("version after migration: %s, %v", v, err)
+	}
+	text := func(q string, args ...any) string {
+		t.Helper()
+		var s string
+		if err := d.db.QueryRow(q, args...).Scan(&s); err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	for _, tc := range []struct {
+		name string
+		pos  int64
+		want string
+	}{{"mat", mat, "0:0"}, {"both spellings", both, "0:0,0"}, {"other", other, "777:777"}, {"unrecorded", unrecorded, "NULL:NULL"}} {
+		if got := text(`SELECT COALESCE(a.best_move_equity_error, 'NULL') || ':' || (SELECT GROUP_CONCAT(COALESCE(m.decision_error_mp, 'NULL')) FROM move m WHERE m.position_id = a.position_id)
+			FROM analysis a WHERE a.position_id = ?`, tc.pos); got != tc.want {
+			t.Errorf("%s: column:moves = %s, want %s", tc.name, got, tc.want)
+		}
+	}
+	if got := text(`SELECT GROUP_CONCAT(match_id) FROM (SELECT match_id FROM match_stats ORDER BY match_id)`); got != "2,3" {
+		t.Errorf("match_stats kept for matches %s, want 2,3: only the rescored match loses its own", got)
+	}
+	if got := text(`SELECT value FROM metadata WHERE key = 'min_reader_version'`); got != domain.MinReaderVersion {
+		t.Errorf("reader floor = %s, want %s", got, domain.MinReaderVersion)
+	}
+	if n, err := sqlite.RescoreUnscoredPlays(context.Background(), d.db); err != nil || n != 0 {
+		t.Errorf("second run rewrote %d rows, %v", n, err)
+	}
+	// A derived column dates no position.
+	if _, err := d.db.Exec(`UPDATE analysis SET best_move_equity_error = NULL WHERE position_id = ?`, mat); err != nil {
+		t.Fatal(err)
+	}
+	seq := text(`SELECT COALESCE(MAX(seq), 0) FROM change_log`)
+	if n, err := sqlite.RescoreUnscoredPlays(context.Background(), d.db); err != nil || n != 1 {
+		t.Errorf("rescore of an emptied column rewrote %d rows, %v; want 1", n, err)
+	}
+	if got := text(`SELECT COALESCE(MAX(seq), 0) FROM change_log`); got != seq {
+		t.Errorf("change_log seq %s -> %s", seq, got)
+	}
+}

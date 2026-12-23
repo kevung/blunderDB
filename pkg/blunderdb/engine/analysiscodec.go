@@ -883,6 +883,7 @@ func PlayedCandidate(pos *domain.Position, moves []domain.CheckerMove, playedMov
 func moverDelta(move string) string {
 	count := map[string]int{}
 	for _, tok := range strings.Fields(move) {
+		tok = foldBearoff(tok)
 		n := 1
 		if i := strings.IndexByte(tok, '('); i >= 0 && strings.HasSuffix(tok, ")") {
 			if v, err := strconv.Atoi(tok[i+1 : len(tok)-1]); err == nil && v > 0 {
@@ -1040,9 +1041,13 @@ func roundCheckerMoves(moves []domain.CheckerMove) {
 }
 
 // NormalizeMove normalizes a move string for comparison: "5/2 5/4" and
-// "5/4 5/2" are the same move with parts in different order.
+// "5/4 5/2" are the same move with parts in different order, "2/0" and "2/off"
+// the same bear-off.
 func NormalizeMove(move string) string {
 	parts := strings.Fields(move)
+	for i := range parts {
+		parts[i] = foldBearoff(parts[i])
+	}
 	sort.Strings(parts)
 	return strings.Join(parts, " ")
 }

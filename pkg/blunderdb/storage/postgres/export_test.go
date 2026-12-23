@@ -36,5 +36,11 @@ func SetGameTypeListPace(attempts int, backoff time.Duration) func() {
 // BackfillCheckerSources runs at most maxBatches pages (0: all) of the
 // checker sources rescore of BackfillDeferred and reports whether it ended.
 func BackfillCheckerSources(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
-	return backfillCheckerSources(ctx, s.pool, maxBatches)
+	return checkerSourcesRescore.run(ctx, s.pool, maxBatches)
+}
+
+// BackfillUnscoredPlays runs at most maxBatches pages (0: all) of the rescore
+// 084 leaves to the open service.
+func BackfillUnscoredPlays(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
+	return unscoredPlaysRescore.run(ctx, s.pool, maxBatches)
 }

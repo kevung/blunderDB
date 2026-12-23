@@ -391,8 +391,8 @@ func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
 
 // Every checker decision of an analysed match is scored, the played move past
 // the candidates and past Grebe's filter included, by a first pass and by a
-// stale one. A play bearing off as "2/0", the notation of a MAT file, is found by
-// no engine's list, and is not this test's.
+// stale one, bear-offs as a MAT file writes them ("2/0") included. A play the
+// record does not say ("???") has no error, and is counted apart.
 func TestBatchScoresEveryPlayedMove(t *testing.T) {
 	d := newBatchTestDB(t)
 	ctx := context.Background()
@@ -404,10 +404,20 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 		if err := d.db.QueryRow(`SELECT COALESCE(SUM(a.best_move_equity_error IS NULL), 0), COALESCE(SUM(a.best_move_equity_error > 0), 0)
 			FROM analysis a WHERE a.data IS NOT NULL AND EXISTS (SELECT 1 FROM move m WHERE m.position_id = a.position_id AND m.checker_move <> '')
 			AND a.analysis_depth <> ''
-			AND NOT EXISTS (SELECT 1 FROM move m WHERE m.position_id = a.position_id AND (m.checker_move LIKE '%/0%' OR m.checker_move = '???'))`).Scan(&n, &scored); err != nil {
+			AND NOT EXISTS (SELECT 1 FROM move m WHERE m.position_id = a.position_id AND m.checker_move = '???')`).Scan(&n, &scored); err != nil {
 			t.Fatal(err)
 		}
 		return n, scored
+	}
+	// Per move rather than per position: how many bear off as "2/0", and how
+	// many of the analysed ones have no error, the unrecorded plays apart.
+	moves := func() (bearoffs, unscored, unrecorded int) {
+		t.Helper()
+		if err := d.db.QueryRow(`SELECT SUM(checker_move LIKE '%/0%'), SUM(checker_move <> '???' AND decision_error_mp IS NULL), SUM(checker_move = '???')
+			FROM move m JOIN position p ON p.id = m.position_id WHERE p.decision_type = 0 AND m.checker_move <> 'Cannot Move'`).Scan(&bearoffs, &unscored, &unrecorded); err != nil {
+			t.Fatal(err)
+		}
+		return bearoffs, unscored, unrecorded
 	}
 	for _, step := range []struct {
 		name string
@@ -442,6 +452,11 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 		}
 		if n, scored := unscored(); n != 0 || scored < step.scored {
 			t.Errorf("%s: %d played moves unscored, %d with an error", step.name, n, scored)
+		}
+		if step.name == "missing" {
+			if b, n, q := moves(); b != 40 || n != 0 || q != 3 {
+				t.Errorf("%d bear-offs as n/0, %d readable plays without an error, %d unrecorded; want 40, 0, 3", b, n, q)
+			}
 		}
 	}
 }
