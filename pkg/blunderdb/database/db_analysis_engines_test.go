@@ -166,3 +166,176 @@ func TestSaveDisplayedEvaluationSignsWithItsEngine(t *testing.T) {
 		t.Errorf("stored: %+v, %v", stored, err)
 	}
 }
+
+// gammonNet and Grebe stand side by side on one position, a cube and a
+// checker play: each goes stale and is replaced alone, whichever of the two
+// the row's columns speak for, and an imported analysis still outranks both.
+func TestGrebeAndGammonNetSideBySide(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	ev, err := quick.NewEvaluator(analyst.Budget{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cube := domain.InitializePosition()
+	cube.DecisionType, cube.Dice, cube.Score = domain.CubeAction, [2]int{}, [2]int{-1, -1}
+	play := domain.InitializePosition()
+	play.Dice, play.Score = [2]int{4, 1}, [2]int{-1, -1}
+	ids := make([]int64, 2)
+	for i, p := range []*Position{&cube, &play} {
+		if ids[i], err = d.SavePosition(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if sum, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 0), 1, nil, nil); err != nil || sum.Evaluated != 2 {
+		t.Fatalf("gammonNet: %+v, %v", sum, err)
+	}
+	for i, p := range []Position{cube, play} {
+		a, err := analyst.Analyze(ev, p, nil, quick)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := d.SaveDisplayedEvaluation(ids[i], *a, 0); err != nil || got != EvaluationWritten {
+			t.Fatalf("Grebe beside gammonNet: %q, %v", got, err)
+		}
+		if got, err := d.SaveDisplayedEvaluation(ids[i], *a, 0); err != nil || got != EvaluationKept {
+			t.Errorf("Grebe again: %q, %v", got, err)
+		}
+	}
+	sources := func(id int64) map[string]string {
+		a, err := d.LoadAnalysis(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]string{}
+		for _, s := range a.AllCheckerAnalyses {
+			out[s.AnalysisEngine] = s.AnalysisDepth
+		}
+		for _, c := range a.AllCubeAnalyses {
+			out[c.AnalysisEngine] = c.AnalysisDepth
+		}
+		return out
+	}
+	expect := func(when, ply string) {
+		t.Helper()
+		for _, id := range ids {
+			got := sources(id)
+			if len(got) != 2 || got[gammonnet.EngineVersion] != ply || got[analyst.GrebeIdentity.Version] != "Quick" {
+				t.Errorf("%s, position %d: %v", when, id, got)
+			}
+		}
+	}
+	stale := func(s analyst.Settings) int {
+		t.Helper()
+		got, err := StaleAnalysisIDs(d, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(got)
+	}
+	expect("side by side", "0-ply")
+	if n := stale(analyst.AtPly(0, 0, 0)) + stale(quick); n != 0 {
+		t.Errorf("%d stale, want none", n)
+	}
+	if n := stale(analyst.AtPly(1, 0, 0)); n != 2 {
+		t.Errorf("gammonNet at 1 ply: %d stale, want 2", n)
+	}
+	if sum, err := AnalyzeStale(ctx, d, analyst.AtPly(1, 0, 0), 1, nil, nil); err != nil || sum.Evaluated != 2 {
+		t.Fatalf("gammonNet again: %+v, %v", sum, err)
+	}
+	expect("after gammonNet's refresh", "1-ply")
+	if n := stale(quick); n != 0 {
+		t.Errorf("gammonNet's refresh outdated %d of Grebe's", n)
+	}
+
+	// Entries of an older Grebe, wherever they stand in the row.
+	for _, id := range ids {
+		a, err := d.LoadAnalysis(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		relabel := func(l *string) {
+			if *l == analyst.GrebeIdentity.Version {
+				*l = "Grebe old"
+			}
+		}
+		for i := range a.AllCheckerAnalyses {
+			relabel(&a.AllCheckerAnalyses[i].AnalysisEngine)
+			for j := range a.AllCheckerAnalyses[i].Moves {
+				relabel(&a.AllCheckerAnalyses[i].Moves[j].AnalysisEngine)
+			}
+		}
+		for i := range a.AllCubeAnalyses {
+			relabel(&a.AllCubeAnalyses[i].AnalysisEngine)
+		}
+		if a.CheckerAnalysis != nil {
+			for i := range a.CheckerAnalysis.Moves {
+				relabel(&a.CheckerAnalysis.Moves[i].AnalysisEngine)
+			}
+		}
+		if err := d.store.Analyses().Save(ctx, "", id, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := stale(analyst.AtPly(1, 0, 0)); n != 0 {
+		t.Errorf("an old Grebe outdated %d of gammonNet's", n)
+	}
+	if sum, err := AnalyzeStale(ctx, d, quick, 1, nil, nil); err != nil || sum.Evaluated != 2 {
+		t.Fatalf("Grebe again: %+v, %v", sum, err)
+	}
+	expect("after Grebe's refresh", "1-ply")
+
+	// An XG analysis pasted on the row leaves both, and shuts both sweeps.
+	for i, a := range []PositionAnalysis{
+		{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "3-ply", BestCubeAction: "No Double"}},
+		{AnalysisType: "CheckerMove", CheckerAnalysis: &CheckerAnalysis{Moves: []CheckerMove{{Move: "13/9 6/5", AnalysisEngine: "XG", AnalysisDepth: "3-ply"}}}},
+	} {
+		if err := d.SaveAnalysis(ids[i], a); err != nil {
+			t.Fatal(err)
+		}
+		got := sources(ids[i])
+		if len(got) != 3 || got[gammonnet.EngineVersion] != "1-ply" || got[analyst.GrebeIdentity.Version] != "Quick" {
+			t.Errorf("after the paste: %v", got)
+		}
+	}
+	if n := stale(analyst.AtPly(2, 0, 0)); n != 0 {
+		t.Errorf("%d rows an import stands on are stale", n)
+	}
+}
+
+// Under another match equity table, an engine that has only its own refuses
+// the batch by name, and its verdict never joins one that table valued.
+func TestGrebeRefusesTheLibrarysTable(t *testing.T) {
+	d := newBatchTestDB(t)
+	p := racePosition(6, 19, domain.White)
+	p.Score = [2]int{3, 5}
+	posID, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := d.ImportMET("pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetCurrentMET(table.ID); err != nil {
+		t.Fatal(err)
+	}
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	if _, err := AnalyzeMissing(context.Background(), d, quick, 1, nil, nil); analyst.RefusalReason(err) != analyst.ReasonTable {
+		t.Errorf("the batch: %v", err)
+	}
+	if _, err := AnalyzeMissing(context.Background(), d, analyst.AtPly(0, 0, 0), 1, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	a, err := analyst.Analyze(nil, p, nil, quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.SaveDisplayedEvaluation(posID, *a, 0); err != nil || got != EvaluationKept {
+		t.Errorf("beside a verdict of another table: %q, %v", got, err)
+	}
+	if id, err := d.store.MatchEquityTables().OfAnalysis(context.Background(), "", posID); err != nil || id != table.ID {
+		t.Errorf("gammonNet's verdict is tagged %d, %v; want %d", id, err, table.ID)
+	}
+}

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:47+0100\n"
+"POT-Creation-Date: 2026-12-21 15:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -500,8 +500,12 @@ msgid "analyze"
 msgstr "analyze"
 
 #: ../../source/cli.rst:1
-msgid "Écrit une analyse gammonNet pour chaque position qui n'en a aucune."
-msgstr "Schreibt eine gammonNet-Analyse für jede Stellung, die noch keine hat."
+msgid ""
+"Écrit une analyse de gammonNet, ou de Grebe, pour chaque position qui "
+"n'en a aucune."
+msgstr ""
+"Schreibt eine Analyse von gammonNet oder Grebe für jede Stellung, die "
+"noch keine hat."
 
 #: ../../source/cli.rst:1
 msgid "tournament"

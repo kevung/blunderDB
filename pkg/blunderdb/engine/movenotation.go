@@ -101,7 +101,7 @@ func CanonicalMove(move string) string {
 
 // EngineMarksHits says whether an analysis engine's dialect, as blunderDB's
 // importers write it, carries hit markers; known=false for an engine it does
-// not name. XG, gammonNet and blunderDB's own move generator write "*"; the
+// not name. XG, gammonNet, Grebe and blunderDB's own move generator write "*"; the
 // GNU Backgammon, BGBlitz and HedgeHog importers never do. A stored rollout
 // ("blunderDB rollout") names its plays as they were picked, possibly from an
 // unmarked analysis, so it is read as one that does not.
@@ -109,7 +109,7 @@ func EngineMarksHits(engine string) (marks, known bool) {
 	switch {
 	case strings.HasPrefix(engine, "blunderDB rollout"):
 		return false, true
-	case engine == "XG", strings.HasPrefix(engine, "gammonNet"), strings.HasPrefix(engine, "blunderDB"):
+	case engine == "XG", strings.HasPrefix(engine, "gammonNet"), strings.HasPrefix(engine, "Grebe "), strings.HasPrefix(engine, "blunderDB"):
 		return true, true
 	case engine == "GNUbg", engine == "BGBlitz", strings.HasPrefix(engine, "HedgeHog"):
 		return false, true

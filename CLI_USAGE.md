@@ -2430,13 +2430,20 @@ examples above are hand-written and this section never rewrites them.
 ```
 Usage: blunderdb analyze [options]
 
-Write a gammonNet analysis for every position that has none —
+Write an engine's analysis for every position that has none —
 catching up a library built before this feature existed. A
 Position already carrying any analysis (XG, GNUbg, BGBlitz, or a
-prior gammonNet run) is left untouched: this only ever fills a
+prior run of either engine) is left untouched: this only ever fills a
 gap (ADR-0013). Interrupted with Ctrl-C, the run is cancelled
 cleanly — nothing is lost, and re-running picks up exactly where
 it left off, with no journal needed.
+
+--engine chooses who analyses: gammonNet (the default), at --ply
+plies, or Grebe, at --level Quick. Their analyses are two separate
+sources: neither replaces nor outdates the other's. Grebe has no
+number of plies and no pruning width, values a match score with
+Kazaross-XG2 only, and declines a money cube the opponent would
+beaver; --compare and --rollout stay on gammonNet.
 
 --match restricts the sweep to the positions of a single match,
 the id `blunderdb list --type matches` prints. Same gap rule and
@@ -2446,9 +2453,9 @@ a correction re-analysed a second time costs only the positions
 the correction created.
 
 --stale switches to the other sweep: every position whose stored
-analysis is entirely gammonNet's own (never an XG/GNUbg/BGBlitz
-one — ADR-0013 protects those unconditionally) but was written at
-an older engine version or a different depth than --ply now asks
+analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —
+ADR-0013 protects those unconditionally) was written at an older
+engine version or a different depth than --ply or --level now asks
 for. Use it after an engine upgrade, or after raising --ply for a
 library already analysed at a shallower depth.
 
@@ -2474,7 +2481,7 @@ comma-separated. A position already carrying a rollout with the
 same settings is skipped, so an interrupted run resumes; the
 position in hand when Ctrl-C arrives is dropped whole.
 
-A position gammonNet declines to evaluate (a match score beyond
+A position the engine declines to evaluate (a match score beyond
 its MET, a cube state it refuses) is reported separately at the
 end, as "refused": not a failure, and not retried to no effect.
 
@@ -2485,28 +2492,33 @@ Options:
     	Compare gammonNet against the imported analyses instead of writing anything
   -db string
     	Path to the database file (required)
+  -engine string
+    	Analysis engine: gammonNet or Grebe (default "gammonNet")
   -format string
     	Output format: text or json (default "text")
   -jobs int
     	Positions analysed in parallel (one CPU each) (default: the number of CPUs)
+  -level string
+    	Level of the engine: Quick for Grebe (its default); for gammonNet a depth such as 2-ply, in place of --ply
   -limit int
     	With --compare: stop after this many positions (0 = all)
   -match int
     	Restrict the sweep to one match's positions (0 = the whole library)
   -ply int
-    	Search depth (canonical: 2, k=12) (default 2)
+    	gammonNet's search depth (canonical: 2, k=12) (default 2)
   -prune-k int
-    	Pruning width (canonical: 12) (default 12)
+    	gammonNet's pruning width (canonical: 12) (default 12)
   -query string
     	With --rollout: the positions to roll out, in the search query language (see search --query-help); empty means every position
   -rollout string
     	Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'
   -stale
-    	Re-analyse positions whose gammonNet analysis is outdated, instead of filling gaps
+    	Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps
 
 Examples:
   blunderdb analyze --db database.db
   blunderdb analyze --db database.db --jobs 1
+  blunderdb analyze --db database.db --engine Grebe --level Quick
   blunderdb analyze --db database.db --match 12
   blunderdb analyze --db database.db --stale --ply 3
   blunderdb analyze --db database.db --format json

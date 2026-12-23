@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -66,5 +68,77 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	}
 	if fake.GivenMET.Load() {
 		t.Error("an engine with its own table was handed the tenant's")
+	}
+}
+
+// A client names its engine on the routes that evaluate; one that names none
+// gets gammonNet, and what the engine lacks is a 400 that says so.
+func TestRoutesChooseTheirEngine(t *testing.T) {
+	srv, s := newGammonNetTestServer(t)
+	call := func(path, body string) (int, string) {
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+		req.Header.Set(middleware.TenantHeader, "1")
+		rec := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+	pos := `"xgid":"-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10"`
+	for _, tc := range []struct {
+		path, body string
+		code       int
+		want       string
+	}{
+		{"evaluate", `{` + pos + `,"ply":0}`, 200, gammonnet.EngineVersion},
+		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, `"depth":"Quick"`},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Quick","moves":["8/5 6/5"]}`, 200, analyst.GrebeIdentity.Version},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","ply":2}`, 400, "no number of plies"},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"3-ply"}`, 400, "no level"},
+		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
+		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "between 0 and 2"},
+		{"evaluate", `{` + pos + `,"engine":"nobody"}`, 400, "unknown analysis engine"},
+		{"analyzeMissing", `{"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
+		{"sweepStale", `{"engine":"Grebe","ply":3}`, 400, "no number of plies"},
+	} {
+		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
+			t.Errorf("%s %s: %d %s; want %d with %q", tc.path, tc.body, code, out, tc.code, tc.want)
+		}
+	}
+
+	ctx := context.Background()
+	p := bearoffRacePosition()
+	id, err := s.Positions().Save(ctx, "1", &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out := call("/v1/gammonnet.analyzeMissing", `{"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
+		t.Fatalf("the sweep: %d %s", code, out)
+	}
+	if a, err := s.Analyses().Load(ctx, "1", id); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version {
+		t.Errorf("stored: %+v, %v", a, err)
+	}
+
+	xml, err := os.ReadFile("../../pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := mets.Import(ctx, s, "1", xml, "Rockwell")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MatchEquityTables().SetCurrent(ctx, "1", table.ID); err != nil {
+		t.Fatal(err)
+	}
+	scored := strings.Replace(pos, ":0:0:0:0:10", ":1:2:0:7:10", 1)
+	for _, tc := range []struct {
+		path, body string
+		code       int
+	}{
+		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 400},
+		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200},
+		{"analyzeMissing", `{"engine":"Grebe"}`, 400},
+	} {
+		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || (code == 400) != strings.Contains(out, "Kazaross-XG2") {
+			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
+		}
 	}
 }

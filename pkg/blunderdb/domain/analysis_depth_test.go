@@ -21,6 +21,10 @@ func TestAnalysisDepthRank(t *testing.T) {
 			t.Errorf("AnalysisDepthRank(%q) = %d, want -1", label, got)
 		}
 	}
+	// Grebe's named levels stand among the plies, above any engine's 0-ply.
+	if q, s := AnalysisDepthRank("Quick"), AnalysisDepthRank("Smart"); q <= AnalysisDepthRank("0-ply") || s <= q || s > AnalysisDepthRank("2-ply") {
+		t.Errorf("Quick ranks %d and Smart %d", q, s)
+	}
 	// A bare gnuBG integer is a ply count the parser could not name.
 	if AnalysisDepthRank("3") != 3 {
 		t.Errorf("bare integer: got %d, want 3", AnalysisDepthRank("3"))

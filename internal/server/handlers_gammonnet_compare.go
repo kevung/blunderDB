@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -85,7 +86,7 @@ func gammonnetPositionsWithForeignAnalysis(ctx context.Context, s storage.Storag
 		a, err := s.Analyses().Load(ctx, scope, p.ID)
 		switch {
 		case err == nil:
-			if a != nil && !gammonnet.IsOurAnalysis(a) {
+			if a != nil && analyst.IsImported(a) {
 				positions = append(positions, p)
 				analyses = append(analyses, a)
 			}

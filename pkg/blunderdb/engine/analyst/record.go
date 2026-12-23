@@ -63,3 +63,40 @@ func Table(e Engine, id int64, met *engine.MET) (int64, *engine.MET) {
 func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
 	return Author(&verdict).Identity().Supersede(existing, verdict)
 }
+
+// TagsRow reports whether a row holding merged, what verdict left there,
+// is to be tagged with the table verdict was valued with. The tag speaks for
+// the entry the row's columns are read from: when that one is another engine's
+// of this build, the row's own tag stays.
+func TagsRow(merged, verdict *domain.PositionAnalysis) bool {
+	return Author(merged).Identity().Name == Author(verdict).Identity().Name
+}
+
+// IsStale is engine.Identity.IsStale for e at level depth among the engines of
+// this build.
+func IsStale(e Engine, a *domain.PositionAnalysis, depth string) bool {
+	return e.Identity().IsStale(a, depth, identities()...)
+}
+
+// IsImported reports whether a's primary view holds an entry no engine of this
+// build wrote.
+func IsImported(a *domain.PositionAnalysis) bool { return !engine.OwnedBy(a, identities()...) }
+
+// LabelPrefixes is what the rows IsStale may answer true for carry in their
+// provenance column: the label of any engine of this build, since a row two of
+// them analysed is labelled by one only.
+func LabelPrefixes() []string {
+	var out []string
+	for _, id := range identities() {
+		out = append(out, id.LabelPrefix())
+	}
+	return out
+}
+
+func identities() []engine.Identity {
+	var ids []engine.Identity
+	for _, e := range Engines() {
+		ids = append(ids, e.Identity())
+	}
+	return ids
+}

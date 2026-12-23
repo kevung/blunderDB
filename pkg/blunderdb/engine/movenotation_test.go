@@ -144,6 +144,9 @@ func TestEngineMarksHits_RolloutStockéLuAvecTolérance(t *testing.T) {
 	if marks, _ := EngineMarksHits("gammonNet v1.7.0"); !marks {
 		t.Error("gammonNet note ses prises")
 	}
+	if marks, _ := EngineMarksHits("Grebe 483a344b"); !marks {
+		t.Error("Grebe note ses prises")
+	}
 }
 
 func TestCandidateMarksHits_ParDialecte(t *testing.T) {

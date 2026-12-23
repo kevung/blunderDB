@@ -6,6 +6,10 @@ export function AssistantConsentURL() {
   return window['go']['main']['Config']['AssistantConsentURL']();
 }
 
+export function GetAnalysisSettings() {
+  return window['go']['main']['Config']['GetAnalysisSettings']();
+}
+
 export function GetArkIDDisplay() {
   return window['go']['main']['Config']['GetArkIDDisplay']();
 }
@@ -36,6 +40,10 @@ export function GetCheckForUpdates() {
 
 export function GetCommentAuthor() {
   return window['go']['main']['Config']['GetCommentAuthor']();
+}
+
+export function GetDisplaySettings() {
+  return window['go']['main']['Config']['GetDisplaySettings']();
 }
 
 export function GetDuelAnimation() {
@@ -174,6 +182,10 @@ export function LoadConfig() {
   return window['go']['main']['Config']['LoadConfig']();
 }
 
+export function SaveAnalysisEngine(arg1, arg2) {
+  return window['go']['main']['Config']['SaveAnalysisEngine'](arg1, arg2);
+}
+
 export function SaveArkIDDisplay(arg1) {
   return window['go']['main']['Config']['SaveArkIDDisplay'](arg1);
 }
@@ -208,6 +220,10 @@ export function SaveCommentAuthor(arg1) {
 
 export function SaveConfig(arg1) {
   return window['go']['main']['Config']['SaveConfig'](arg1);
+}
+
+export function SaveDisplayEngine(arg1, arg2) {
+  return window['go']['main']['Config']['SaveDisplayEngine'](arg1, arg2);
 }
 
 export function SaveDuelAnimation(arg1) {

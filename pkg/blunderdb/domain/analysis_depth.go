@@ -14,6 +14,10 @@ import (
 // the parser did not recognise. Comparing the strings themselves would put
 // "2-ply" above "10-ply".
 //
+// Grebe's levels are names, "Quick" and "Smart": they rank as the depth their
+// checker plays are searched at in contact, 1 and 2 plies, so that a bare
+// 0-ply of another engine does not hide them in a merged view.
+//
 // The rank is monotonic in strength: plies first, then XG's book and
 // rollouts (which XG itself numbers above every ply), then an explicit
 // rollout label. An empty or unknown label ranks lowest, so a labelled
@@ -31,6 +35,10 @@ func AnalysisDepthRank(label string) int {
 		return -1
 	}
 	switch strings.ToLower(s) {
+	case "quick":
+		return 1
+	case "smart":
+		return 2
 	case "book":
 		return 100
 	case "xg roller":

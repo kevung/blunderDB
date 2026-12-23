@@ -66,7 +66,7 @@ export function canonicalMove(move) {
 export function engineMarksHits(engine) {
     const e = String(engine ?? '');
     if (e.startsWith('blunderDB rollout')) return false;
-    if (e === 'XG' || e.startsWith('gammonNet') || e.startsWith('blunderDB')) return true;
+    if (e === 'XG' || e.startsWith('gammonNet') || e.startsWith('Grebe ') || e.startsWith('blunderDB')) return true;
     if (e === 'GNUbg' || e === 'BGBlitz' || e.startsWith('HedgeHog')) return false;
     return undefined;
 }

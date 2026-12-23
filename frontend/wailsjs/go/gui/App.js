@@ -6,6 +6,10 @@ export function ActivateLibraryGroup(arg1) {
   return window['go']['gui']['App']['ActivateLibraryGroup'](arg1);
 }
 
+export function AnalysisEngines() {
+  return window['go']['gui']['App']['AnalysisEngines']();
+}
+
 export function ArkID(arg1, arg2) {
   return window['go']['gui']['App']['ArkID'](arg1, arg2);
 }
@@ -160,6 +164,10 @@ export function EnsureBearoffTables() {
 
 export function EvaluatePositionImmediate(arg1, arg2, arg3) {
   return window['go']['gui']['App']['EvaluatePositionImmediate'](arg1, arg2, arg3);
+}
+
+export function EvaluatePositionNow(arg1, arg2) {
+  return window['go']['gui']['App']['EvaluatePositionNow'](arg1, arg2);
 }
 
 export function ExportIssuerIdentity(arg1) {
@@ -382,6 +390,10 @@ export function PrefetchRollMaps(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['gui']['App']['PrefetchRollMaps'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
+export function QueueEngineBatchIn(arg1, arg2) {
+  return window['go']['gui']['App']['QueueEngineBatchIn'](arg1, arg2);
+}
+
 export function QueueGammonNetBatch(arg1, arg2, arg3) {
   return window['go']['gui']['App']['QueueGammonNetBatch'](arg1, arg2, arg3);
 }
@@ -460,6 +472,26 @@ export function ShowAlert(arg1) {
 
 export function ShowQuestionDialog(arg1, arg2, arg3, arg4) {
   return window['go']['gui']['App']['ShowQuestionDialog'](arg1, arg2, arg3, arg4);
+}
+
+export function StartEngineBatch(arg1) {
+  return window['go']['gui']['App']['StartEngineBatch'](arg1);
+}
+
+export function StartEngineEvaluation(arg1, arg2, arg3) {
+  return window['go']['gui']['App']['StartEngineEvaluation'](arg1, arg2, arg3);
+}
+
+export function StartEngineMatchesBatch(arg1, arg2) {
+  return window['go']['gui']['App']['StartEngineMatchesBatch'](arg1, arg2);
+}
+
+export function StartEnginePlaysEvaluation(arg1, arg2, arg3, arg4) {
+  return window['go']['gui']['App']['StartEnginePlaysEvaluation'](arg1, arg2, arg3, arg4);
+}
+
+export function StartEngineStaleBatch(arg1) {
+  return window['go']['gui']['App']['StartEngineStaleBatch'](arg1);
 }
 
 export function StartEvaluationAtRest(arg1, arg2, arg3, arg4, arg5) {

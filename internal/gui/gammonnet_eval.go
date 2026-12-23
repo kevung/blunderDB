@@ -3,6 +3,7 @@ package gui
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -37,6 +38,9 @@ type GammonNetEvalResult struct {
 	// Refused: this build declines the position (e.g. a score beyond the
 	// MET). Data, not an error, so the panel can name it (ADR-0019 rule 4).
 	Refused bool `json:"refused,omitempty"`
+	// RefusalReason is why, as a key the panel translates: "beaver", "met",
+	// "noCube" (analyst.Reason), empty when the engine gives none.
+	RefusalReason string `json:"refusalReason,omitempty"`
 	// METID is the match equity table the verdict was valued with (0: the
 	// built-in one); a save writes it only under that same table (ADR-0068).
 	METID int64 `json:"metId"`
@@ -63,6 +67,20 @@ type PositionFacts struct {
 // edit. The frontend passes pruneK/candidates: gui cannot import main's Config.
 func (a *App) EvaluatePositionImmediate(pos domain.Position, pruneK, candidates int) (GammonNetEvalResult, error) {
 	return a.evaluateGammonNet(pos, 0, pruneK, candidates)
+}
+
+// EvaluatePositionNow is EvaluatePositionImmediate on a chosen engine, at a
+// level cheap enough for a gesture (AnalysisLevel.Instant): any other level is
+// an error, to be run by StartEngineEvaluation.
+func (a *App) EvaluatePositionNow(pos domain.Position, settings analyst.Settings) (GammonNetEvalResult, error) {
+	s, err := chosenSettings(settings)
+	if err != nil {
+		return GammonNetEvalResult{}, err
+	}
+	if _, level, err := s.Resolve(); err != nil || !level.Instant {
+		return GammonNetEvalResult{}, errors.Join(err, fmt.Errorf("%s %s is too slow to evaluate on a gesture", s.Engine, s.Level))
+	}
+	return a.evaluateLive(context.Background(), pos, s)
 }
 
 // evalLivePool shares ONE evaluator and its helpers across the up to three
@@ -110,10 +128,11 @@ func (p *evalLivePool) acquire(s analyst.Settings) (analyst.Evaluator, func(), e
 	return p.evaluator, p.mu.Unlock, nil
 }
 
-// currentTable is the library's match equity table for the engine s names
-// (analyst.Table): the panel never shows a number another table produced than
-// the one a save would record (ADR-0068).
-func (a *App) currentTable(s analyst.Settings) (int64, *engine.MET, error) {
+// currentTable is the library's match equity table to value pos with, for the
+// engine s names (analyst.Table): the panel never shows a number another table
+// produced than the one a save would record (ADR-0068). A match score under a
+// table the engine cannot use is a refusal.
+func (a *App) currentTable(pos *domain.Position, s analyst.Settings) (int64, *engine.MET, error) {
 	eng, _, err := s.Resolve()
 	if err != nil || a.db == nil {
 		return 0, nil, err
@@ -121,6 +140,11 @@ func (a *App) currentTable(s analyst.Settings) (int64, *engine.MET, error) {
 	metID, met, err := database.CurrentMETWithID(a.db)
 	if err != nil {
 		return 0, nil, err
+	}
+	if !pos.IsMoney() {
+		if err := analyst.CheckTable(eng, metID); err != nil {
+			return 0, nil, err
+		}
 	}
 	metID, met = analyst.Table(eng, metID, met)
 	return metID, met, nil
@@ -131,12 +155,27 @@ func (a *App) currentTable(s analyst.Settings) (int64, *engine.MET, error) {
 // "gammonnet-eval:cancelled" when superseded, or "gammonnet-eval:error",
 // each carrying tag: a "done" can land after the gesture that superseded it.
 func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates, tag int) {
+	a.startEvaluation(pos, analyst.AtPly(ply, pruneK, candidates), tag)
+}
+
+// StartEngineEvaluation is StartEvaluationAtRest on a chosen engine: same slot,
+// same events. An engine or a level this build does not have ends in
+// "gammonnet-eval:error".
+func (a *App) StartEngineEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
+	a.startEvaluation(pos, settings, tag)
+}
+
+func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
-		defer recoverBackground(a.ctx, "gammonNet evaluation at rest")
+		defer recoverBackground(a.ctx, "evaluation at rest")
 		defer end()
-		result, err := a.evaluateGammonNetCtx(ctx, pos, ply, pruneK, candidates)
+		var result GammonNetEvalResult
+		s, err := chosenSettings(settings)
+		if err == nil {
+			result, err = a.evaluateLive(ctx, pos, s)
+		}
 		if end() {
 			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
 			return
@@ -155,12 +194,25 @@ func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates
 // rows and keeps the others. Same slot, same events; the "done" result has
 // Moves only, and Partial set.
 func (a *App) StartPlaysEvaluationAtRest(pos domain.Position, ply, pruneK int, plays []string, tag int) {
+	a.startPlaysEvaluation(pos, analyst.AtPly(ply, pruneK, 0), plays, tag)
+}
+
+// StartEnginePlaysEvaluation is StartPlaysEvaluationAtRest on a chosen engine.
+func (a *App) StartEnginePlaysEvaluation(pos domain.Position, settings analyst.Settings, plays []string, tag int) {
+	a.startPlaysEvaluation(pos, settings, plays, tag)
+}
+
+func (a *App) startPlaysEvaluation(pos domain.Position, settings analyst.Settings, plays []string, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
-		defer recoverBackground(a.ctx, "gammonNet plays evaluation")
+		defer recoverBackground(a.ctx, "plays evaluation")
 		defer end()
-		result, err := a.evaluatePlaysCtx(ctx, pos, ply, pruneK, plays)
+		var result GammonNetEvalResult
+		s, err := chosenSettings(settings)
+		if err == nil {
+			result, err = a.evaluatePlaysLive(ctx, pos, s, plays)
+		}
 		if end() {
 			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
 			return
@@ -174,11 +226,6 @@ func (a *App) StartPlaysEvaluationAtRest(pos domain.Position, ply, pruneK int, p
 	}()
 }
 
-// evaluatePlaysCtx is evaluatePlaysLive at a number of plies.
-func (a *App) evaluatePlaysCtx(ctx context.Context, pos domain.Position, ply, pruneK int, plays []string) (GammonNetEvalResult, error) {
-	return a.evaluatePlaysLive(ctx, pos, analyst.AtPly(ply, pruneK, 0), plays)
-}
-
 // evaluatePlaysLive values plays on the live pool, under the library's table.
 func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s analyst.Settings, plays []string) (GammonNetEvalResult, error) {
 	ev, release, err := a.gnLivePool.acquire(s)
@@ -188,16 +235,13 @@ func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s anal
 	defer release()
 	defer ev.Bind(ctx)()
 
-	metID, met, err := a.currentTable(s)
+	metID, met, err := a.currentTable(&pos, s)
 	if err != nil {
-		return GammonNetEvalResult{}, err
+		return refusedOr(err)
 	}
 	moves, err := ev.EvaluatePlays(pos, met, s, plays)
 	if err != nil {
-		if errors.Is(err, analyst.ErrNotEvaluable) {
-			return GammonNetEvalResult{Refused: true}, nil
-		}
-		return GammonNetEvalResult{}, err
+		return refusedOr(err)
 	}
 	return GammonNetEvalResult{Moves: moves, METID: metID, Partial: true}, nil
 }
@@ -293,19 +337,14 @@ func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.S
 	defer release()
 	defer ev.Bind(ctx)()
 
-	metID, met, err := a.currentTable(s)
+	metID, met, err := a.currentTable(&pos, s)
 	if err != nil {
-		return GammonNetEvalResult{}, err
+		return refusedOr(err)
 	}
 
 	v, err := ev.Evaluate(pos, met, s)
 	if err != nil {
-		// A refusal is an answer ("this build cannot judge that score"), a
-		// breakage is not. Only the first travels as data.
-		if errors.Is(err, analyst.ErrNotEvaluable) {
-			return GammonNetEvalResult{Refused: true}, nil
-		}
-		return GammonNetEvalResult{}, err
+		return refusedOr(err)
 	}
 
 	out := GammonNetEvalResult{Moves: v.Moves, Cube: v.Cube, CubeVerdict: v.CubeVerdict, METID: metID}
@@ -315,10 +354,21 @@ func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.S
 		if facts == nil {
 			facts = panel.PreRollFacts(&pos, met, s)
 		}
+	} else if v.Cube != nil {
+		out.Race = analyst.RaceOf(&pos, v, v.Cube.AnalysisDepth)
 	}
 	if facts != nil {
 		preRoll := PositionFacts(*facts)
 		out.PreRoll = &preRoll
 	}
 	return out, nil
+}
+
+// refusedOr turns an engine's refusal into data: it is an answer ("this build
+// cannot judge that score"), a breakage is not.
+func refusedOr(err error) (GammonNetEvalResult, error) {
+	if errors.Is(err, analyst.ErrNotEvaluable) {
+		return GammonNetEvalResult{Refused: true, RefusalReason: string(analyst.RefusalReason(err))}, nil
+	}
+	return GammonNetEvalResult{}, err
 }

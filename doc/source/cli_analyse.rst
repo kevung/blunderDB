@@ -23,6 +23,9 @@ trois logiques distinctes (voir :ref:`headless`).
 **Options:**
 
 * ``--db`` — Base de données (obligatoire).
+* ``--engine`` — Moteur d'analyse : ``gammonNet`` (défaut) ou ``Grebe``.
+* ``--level`` — Niveau du moteur : ``Quick`` pour Grebe (son défaut) ; pour
+  gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
 * ``--ply`` — Profondeur de recherche (défaut: 2, le paramètre canonique).
 * ``--prune-k`` — Largeur d'élagage (défaut: 12, le paramètre canonique).
 * ``--candidates`` — Nombre de coups candidats conservés par décision de
@@ -47,6 +50,16 @@ trois logiques distinctes (voir :ref:`headless`).
   de combler des trous (voir plus bas).
 * ``--query`` — Avec ``--rollout``, les positions à jouer, dans le langage de
   requête de la recherche (``search --query-help``) ; vide, toutes.
+
+**Choisir le moteur** (``--engine``). Les analyses de gammonNet et de Grebe
+sont deux sources distinctes : sur une même position, chacune est périmée et
+remplacée seule, et ``--stale`` ne réanalyse que celles du moteur choisi.
+Grebe n'a ni nombre de plis ni largeur d'élagage : ``--ply`` et ``--prune-k``
+sont refusés avec lui, comme ``--compare`` et ``--rollout``, qui restent sur
+gammonNet. Il évalue un score de match avec la table Kazaross-XG2 seulement :
+si la bibliothèque en utilise une autre, le lot s'arrête sur une erreur. En
+partie d'argent avec beaver, il refuse la décision de videau quand
+l'adversaire répondrait par un beaver, plutôt que d'en approcher la valeur.
 
 **Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un
 match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a fait

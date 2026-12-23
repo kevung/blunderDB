@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 // The targeted re-run answers only the plays asked for, marked partial, so the
@@ -17,9 +18,9 @@ func TestEvaluatePlaysAnswersOnlyThePlaysAsked(t *testing.T) {
 		t.Fatalf("full evaluation: %v, %d moves", err, len(full.Moves))
 	}
 	asked := full.Moves[len(full.Moves)-1].Move
-	got, err := a.evaluatePlaysCtx(context.Background(), pos, 1, 0, []string{asked})
+	got, err := a.evaluatePlaysLive(context.Background(), pos, analyst.AtPly(1, 0, 0), []string{asked})
 	if err != nil {
-		t.Fatalf("evaluatePlaysCtx: %v", err)
+		t.Fatalf("evaluatePlaysLive: %v", err)
 	}
 	if !got.Partial || len(got.Moves) != 1 || got.Moves[0].Move != asked || got.Moves[0].AnalysisDepth != "1-ply" {
 		t.Fatalf("got %+v", got)

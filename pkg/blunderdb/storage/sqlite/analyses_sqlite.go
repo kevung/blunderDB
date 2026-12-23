@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"iter"
+	"strings"
 
 	"log/slog"
 
@@ -787,11 +788,11 @@ func statsColumnsDiffer(stored storedPlayedColumns, eng sql.NullString, depth, m
 const withEngineBatch = 1000
 
 // WithEngine — see storage.AnalysisStore.
-func (s *analysisStore) WithEngine(ctx context.Context, _ string, enginePrefix string) iter.Seq2[storage.AnalysisRecord, error] {
+func (s *analysisStore) WithEngine(ctx context.Context, _ string, enginePrefixes ...string) iter.Seq2[storage.AnalysisRecord, error] {
 	return func(yield func(storage.AnalysisRecord, error) bool) {
 		var last int64
 		for {
-			raw, ids, err := s.engineBatch(ctx, last, enginePrefix)
+			raw, ids, err := s.engineBatch(ctx, last, enginePrefixes)
 			if err != nil {
 				yield(storage.AnalysisRecord{}, fmt.Errorf("sqlite: analyses by engine: %w", err))
 				return
@@ -815,12 +816,17 @@ func (s *analysisStore) WithEngine(ctx context.Context, _ string, enginePrefix s
 
 // engineBatch reads the next withEngineBatch candidates past last, closing its
 // cursor before returning.
-func (s *analysisStore) engineBatch(ctx context.Context, last int64, enginePrefix string) (map[int64][]byte, []int64, error) {
+func (s *analysisStore) engineBatch(ctx context.Context, last int64, enginePrefixes []string) (map[int64][]byte, []int64, error) {
+	args := []any{last}
+	for _, p := range enginePrefixes {
+		args = append(args, len(p), p)
+	}
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT position_id, data FROM analysis
-		 WHERE position_id > ? AND (analysis_engine IS NULL OR substr(analysis_engine, 1, ?) = ?)
+		 WHERE position_id > ? AND (analysis_engine IS NULL`+
+			strings.Repeat(` OR substr(analysis_engine, 1, ?) = ?`, len(enginePrefixes))+`)
 		 ORDER BY position_id LIMIT ?`,
-		last, len(enginePrefix), enginePrefix, withEngineBatch)
+		append(args, withEngineBatch)...)
 	if err != nil {
 		return nil, nil, err
 	}

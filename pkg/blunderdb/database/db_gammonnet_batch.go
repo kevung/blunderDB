@@ -10,6 +10,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
@@ -80,11 +81,11 @@ func (d *Database) AnalyzeMissingWithGammonNet(ctx context.Context, ply, pruneK,
 	return AnalyzeMissing(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
 
-// StaleAnalysisIDs snapshots the ids whose analysis is entirely the engine's
-// of settings but outdated at its level (engine.Identity.IsStale). The
-// analysis_engine column discards every row another engine wrote without
-// reading its blob; only the survivors (the engine's own, or not derived yet)
-// are decoded, by batches, to confirm on every entry. A stored analysis that
+// StaleAnalysisIDs snapshots the ids whose entries by the engine of settings
+// are outdated at its level (analyst.IsStale). The analysis_engine column
+// discards every row an imported analysis labels without reading its blob;
+// only the survivors (an engine's of this build, or not derived yet) are
+// decoded, by batches, to confirm on every entry. A stored analysis that
 // cannot be decoded is logged by the store and skipped, never silently
 // counted as up to date.
 func StaleAnalysisIDs(d *Database, settings analyst.Settings) ([]int64, error) {
@@ -92,13 +93,12 @@ func StaleAnalysisIDs(d *Database, settings analyst.Settings) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
-	identity := eng.Identity()
 	var stale []int64
-	for rec, err := range d.store.Analyses().WithEngine(context.Background(), "", identity.LabelPrefix()) {
+	for rec, err := range d.store.Analyses().WithEngine(context.Background(), "", analyst.LabelPrefixes()...) {
 		if err != nil {
 			return nil, err
 		}
-		if identity.IsStale(rec.Analysis, level.Depth) {
+		if analyst.IsStale(eng, rec.Analysis, level.Depth) {
 			stale = append(stale, rec.PositionID)
 		}
 	}
@@ -123,10 +123,23 @@ func (d *Database) StaleGammonNetIDs(ply int) ([]int64, error) {
 	return StaleAnalysisIDs(d, analyst.AtPly(ply, 0, 0))
 }
 
-// AnalyzeStale re-runs the engine of settings on every position whose
-// analysis is entirely its own, at another version or another depth than the
-// level writes: an older engine can be silently wrong at a match score
-// (ADR-0016). Another engine's analysis is never touched. Same contract as
+// StaleEngineIDs is StaleGammonNetIDs for any engine at one of its levels
+// (analyst.Choice), "" being the default engine and its default level.
+func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
+	settings, err := analyst.Choice{Engine: engineName, Level: level}.Choose(gammonnet.DefaultPly, 0)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := d.openStore("stale analyses"); err != nil {
+		return nil, err
+	}
+	return StaleAnalysisIDs(d, settings)
+}
+
+// AnalyzeStale re-runs the engine of settings on every position it wrote at
+// another version or another depth than the level writes: an older engine can
+// be silently wrong at a match score (ADR-0016). A row an imported analysis
+// stands on is never touched, and another engine's entries stay. Same contract as
 // AnalyzeMissing; a separate pass so ADR-0013 is never read as licensing a
 // general re-analysis switch.
 func AnalyzeStale(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
@@ -218,6 +231,9 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		return GammonNetBatchSummary{}, err
 	}
 
+	if err := analyst.CheckTable(eng, metID); err != nil {
+		return GammonNetBatchSummary{}, err
+	}
 	metID, met = analyst.Table(eng, metID, met)
 
 	if jobs <= 0 {

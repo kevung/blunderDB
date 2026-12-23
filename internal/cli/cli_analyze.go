@@ -32,11 +32,14 @@ func (cli *CLI) runAnalyze(args []string) error {
 	analyzeCmd := flag.NewFlagSet("analyze", flag.ContinueOnError)
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
-	ply := analyzeCmd.Int("ply", 2, "Search depth (canonical: 2, k=12)")
-	pruneK := analyzeCmd.Int("prune-k", 12, "Pruning width (canonical: 12)")
+	engineName := analyzeCmd.String("engine", "gammonNet", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or "))
+	level := analyzeCmd.String("level", "", "Level of the engine: Quick for Grebe (its default); for gammonNet a depth such as 2-ply, in place of --ply")
+	// Read back by analyzeSettings, which must know whether they were given.
+	analyzeCmd.Int("ply", 2, "gammonNet's search depth (canonical: 2, k=12)")
+	analyzeCmd.Int("prune-k", 12, "gammonNet's pruning width (canonical: 12)")
 	candidates := analyzeCmd.Int("candidates", 10, "Candidate moves kept per checker decision")
 	jobs := analyzeCmd.Int("jobs", NumCPU(), "Positions analysed in parallel (one CPU each)")
-	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose gammonNet analysis is outdated, instead of filling gaps")
+	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps")
 	matchID := analyzeCmd.Int64("match", 0, "Restrict the sweep to one match's positions (0 = the whole library)")
 	compare := analyzeCmd.Bool("compare", false, "Compare gammonNet against the imported analyses instead of writing anything")
 	limit := analyzeCmd.Int("limit", 0, "With --compare: stop after this many positions (0 = all)")
@@ -60,6 +63,15 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return fmt.Errorf("unknown format: %s (must be 'text' or 'json')", *format)
 	}
 	text := formatLower != "json"
+
+	settings, err := analyzeSettings(analyzeCmd, *engineName, *level, *candidates)
+	if err != nil {
+		return err
+	}
+	ply, plies := settings.Ply()
+	if !plies && (*compare || *rolloutSpec != "") {
+		return fmt.Errorf("--compare and --rollout run on gammonNet only: they do not combine with --engine %s", settings.Engine)
+	}
 
 	if *rolloutSpec != "" {
 		if *stale || *compare || *matchID != 0 {
@@ -94,14 +106,10 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 
 	if *compare {
-		return cli.runAnalyzeCompare(*ply, *pruneK, *candidates, *jobs, *limit, text)
+		return cli.runAnalyzeCompare(ply, settings.PruneK, *candidates, *jobs, *limit, text)
 	}
 
-	settings := analyst.AtPly(*ply, *pruneK, *candidates)
-	var (
-		total int
-		err   error
-	)
+	var total int
 	switch {
 	case *stale:
 		var ids []int64
@@ -119,7 +127,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 		if text {
 			switch {
 			case *stale:
-				fmt.Fprintln(cli.stdout(), "Nothing to do: no gammonNet analysis is stale at this depth.")
+				fmt.Fprintln(cli.stdout(), "Nothing to do: no "+settings.Engine+" analysis is stale at this depth.")
 			case *matchID != 0:
 				fmt.Fprintf(cli.stdout(), "Nothing to do: every position of match %d already has an analysis.\n", *matchID)
 			default:
@@ -127,7 +135,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 			}
 			return nil
 		}
-		return cli.printJSON(analyzeResult{Total: 0, Analyzed: 0, Stale: *stale, MatchID: *matchID, Ply: *ply, PruneK: *pruneK, Candidates: *candidates, Jobs: *jobs})
+		return cli.printJSON(analyzeResult{Stale: *stale, MatchID: *matchID, Jobs: *jobs}.with(settings))
 	}
 	if *jobs < 1 {
 		*jobs = 1
@@ -140,7 +148,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 		verb = fmt.Sprintf("Analyzing match %d:", *matchID)
 	}
 	if text {
-		fmt.Fprintf(cli.stdout(), "%s %d position(s) with gammonNet (%d-ply, k=%d, %d job(s))...\n", verb, total, *ply, *pruneK, *jobs)
+		fmt.Fprintf(cli.stdout(), "%s %d position(s) with %s (%s, %d job(s))...\n", verb, total, settings.Engine, describeLevel(settings), *jobs)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -191,8 +199,8 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.printJSON(analyzeResult{
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Stale: *stale, MatchID: *matchID,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed,
-			Ply: *ply, PruneK: *pruneK, Candidates: *candidates, Jobs: *jobs,
-		})
+			Jobs: *jobs,
+		}.with(settings))
 	}
 	if cancelled {
 		fmt.Fprintln(cli.stdout(), "Cancelled.")
@@ -216,14 +224,55 @@ type analyzeResult struct {
 	// MatchID names the match the sweep was restricted to, absent when it
 	// ran over the whole library — so a caller reading the JSON back can
 	// tell a library figure from a match one.
-	MatchID    int64 `json:"match_id,omitempty"`
-	Evaluated  int   `json:"evaluated"`
-	Refused    int   `json:"refused"`
-	Failed     int   `json:"failed"`
-	Ply        int   `json:"ply"`
-	PruneK     int   `json:"prune_k"`
-	Candidates int   `json:"candidates"`
-	Jobs       int   `json:"jobs"`
+	MatchID   int64 `json:"match_id,omitempty"`
+	Evaluated int   `json:"evaluated"`
+	Refused   int   `json:"refused"`
+	Failed    int   `json:"failed"`
+	// Ply and PruneK are gammonNet's; another engine names itself and its
+	// level instead.
+	Engine     string `json:"engine,omitempty"`
+	Level      string `json:"level,omitempty"`
+	Ply        *int   `json:"ply,omitempty"`
+	PruneK     *int   `json:"prune_k,omitempty"`
+	Candidates int    `json:"candidates"`
+	Jobs       int    `json:"jobs"`
+}
+
+// with is r naming what it was computed with.
+func (r analyzeResult) with(s analyst.Settings) analyzeResult {
+	r.Candidates = s.Candidates
+	if ply, ok := s.Ply(); ok {
+		r.Ply, r.PruneK = &ply, &s.PruneK
+	} else {
+		r.Engine, r.Level = s.Engine, s.Level
+	}
+	return r
+}
+
+func describeLevel(s analyst.Settings) string {
+	if _, ok := s.Ply(); ok {
+		return fmt.Sprintf("%s, k=%d", s.Level, s.PruneK)
+	}
+	return s.Level
+}
+
+// analyzeSettings reads --engine, --level, --ply and --prune-k: the last two
+// count as given only when they are on the command line, so that another engine
+// refuses them rather than ignores them.
+func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int) (analyst.Settings, error) {
+	c := analyst.Choice{Engine: engine, Level: level, Candidates: candidates}
+	fs.Visit(func(f *flag.Flag) {
+		if g, ok := f.Value.(flag.Getter); ok {
+			n, _ := g.Get().(int)
+			switch f.Name {
+			case "ply":
+				c.Ply = &n
+			case "prune-k":
+				c.PruneK = &n
+			}
+		}
+	})
+	return c.Choose(2, 12)
 }
 
 // runAnalyzeCompare is `blunderdb analyze --compare`: how does the embedded
@@ -305,13 +354,20 @@ func (cli *CLI) runAnalyzeCompare(ply, pruneK, candidates, jobs, limit int, text
 func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "Usage: blunderdb analyze [options]")
 	fmt.Fprintln(cli.stdout())
-	fmt.Fprintln(cli.stdout(), "Write a gammonNet analysis for every position that has none —")
+	fmt.Fprintln(cli.stdout(), "Write an engine's analysis for every position that has none —")
 	fmt.Fprintln(cli.stdout(), "catching up a library built before this feature existed. A")
 	fmt.Fprintln(cli.stdout(), "Position already carrying any analysis (XG, GNUbg, BGBlitz, or a")
-	fmt.Fprintln(cli.stdout(), "prior gammonNet run) is left untouched: this only ever fills a")
+	fmt.Fprintln(cli.stdout(), "prior run of either engine) is left untouched: this only ever fills a")
 	fmt.Fprintln(cli.stdout(), "gap (ADR-0013). Interrupted with Ctrl-C, the run is cancelled")
 	fmt.Fprintln(cli.stdout(), "cleanly — nothing is lost, and re-running picks up exactly where")
 	fmt.Fprintln(cli.stdout(), "it left off, with no journal needed.")
+	fmt.Fprintln(cli.stdout())
+	fmt.Fprintln(cli.stdout(), "--engine chooses who analyses: gammonNet (the default), at --ply")
+	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level Quick. Their analyses are two separate")
+	fmt.Fprintln(cli.stdout(), "sources: neither replaces nor outdates the other's. Grebe has no")
+	fmt.Fprintln(cli.stdout(), "number of plies and no pruning width, values a match score with")
+	fmt.Fprintln(cli.stdout(), "Kazaross-XG2 only, and declines a money cube the opponent would")
+	fmt.Fprintln(cli.stdout(), "beaver; --compare and --rollout stay on gammonNet.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--match restricts the sweep to the positions of a single match,")
 	fmt.Fprintln(cli.stdout(), "the id `blunderdb list --type matches` prints. Same gap rule and")
@@ -321,9 +377,9 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "the correction created.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--stale switches to the other sweep: every position whose stored")
-	fmt.Fprintln(cli.stdout(), "analysis is entirely gammonNet's own (never an XG/GNUbg/BGBlitz")
-	fmt.Fprintln(cli.stdout(), "one — ADR-0013 protects those unconditionally) but was written at")
-	fmt.Fprintln(cli.stdout(), "an older engine version or a different depth than --ply now asks")
+	fmt.Fprintln(cli.stdout(), "analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —")
+	fmt.Fprintln(cli.stdout(), "ADR-0013 protects those unconditionally) was written at an older")
+	fmt.Fprintln(cli.stdout(), "engine version or a different depth than --ply or --level now asks")
 	fmt.Fprintln(cli.stdout(), "for. Use it after an engine upgrade, or after raising --ply for a")
 	fmt.Fprintln(cli.stdout(), "library already analysed at a shallower depth.")
 	fmt.Fprintln(cli.stdout())
@@ -349,7 +405,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "same settings is skipped, so an interrupted run resumes; the")
 	fmt.Fprintln(cli.stdout(), "position in hand when Ctrl-C arrives is dropped whole.")
 	fmt.Fprintln(cli.stdout())
-	fmt.Fprintln(cli.stdout(), "A position gammonNet declines to evaluate (a match score beyond")
+	fmt.Fprintln(cli.stdout(), "A position the engine declines to evaluate (a match score beyond")
 	fmt.Fprintln(cli.stdout(), "its MET, a cube state it refuses) is reported separately at the")
 	fmt.Fprintln(cli.stdout(), "end, as \"refused\": not a failure, and not retried to no effect.")
 	fmt.Fprintln(cli.stdout())
@@ -359,6 +415,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "Examples:")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --jobs 1")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level Quick")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --match 12")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --stale --ply 3")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --format json")

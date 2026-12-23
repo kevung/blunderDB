@@ -7,6 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -16,8 +17,8 @@ import (
 
 // positionIDsWithForeignAnalysis lists the positions carrying an analysis
 // somebody else wrote — the only ones a comparison has anything to compare
-// against. A position analysed solely by gammonNet would be compared with
-// itself.
+// against. A position analysed solely by the engines of this build carries
+// none.
 //
 // Every analysis is decoded: its analysis_engine column names one entry, not
 // all of them, so a row the column calls gammonNet's may still carry another
@@ -31,7 +32,7 @@ func (d *Database) positionIDsWithForeignAnalysis() ([]int64, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !gammonnet.IsOurAnalysis(rec.Analysis) {
+		if analyst.IsImported(rec.Analysis) {
 			foreign = append(foreign, rec.PositionID)
 		}
 	}
