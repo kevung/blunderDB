@@ -366,6 +366,16 @@ func TestRaceOfGrebe(t *testing.T) {
 	if err := engine.LoadOneSided(bearofftest.OneSidedPath(t)); err != nil {
 		t.Fatal(err)
 	}
+	// The table of the test, never the one this machine may hold.
+	dataDir := race.DataDir()
+	race.SetDataDir(t.TempDir())
+	race.SetExternalPath(bearofftest.TwoSidedPath(t))
+	race.Invalidate()
+	t.Cleanup(func() {
+		race.SetExternalPath("")
+		race.SetDataDir(dataDir)
+		race.Invalidate()
+	})
 	ev := grebeEvaluator(t, analyst.Budget{})
 	for _, tc := range []struct {
 		xgid string
