@@ -55,6 +55,15 @@ ne remplace pas ce qui est déjà là.
   d'autre que les marques. Un match tronqué puis complété (plus de parties)
   n'est pas le même match : il est importé comme un second match.
 
+* **Un niveau XG mal nommé par une version antérieure se corrige.** Une base
+  d'un schéma antérieur à 2.68.0 range un rollout sous « 100 », XG Roller+ sous
+  « XG Roller » et XG Roller sous « Book ». Son ouverture rétablit les deux
+  premiers noms. Réimporter le fichier source corrige ou rend le reste : un XG
+  Roller rangé « Book », que rien dans la base ne distingue du livre
+  d'ouvertures ; un XG Roller+ sur une position ajoutée seule, où un « XG
+  Roller » collé en texte est juste ; un rollout qu'une analyse XG Roller du
+  même match avait remplacé.
+
 * **Une analyse illisible n'empêche pas l'import du match.** Une décision dont
   l'analyse contient une valeur qui n'est pas un nombre fini (NaN ou infini,
   que portent certains fichiers XG) est importée sans cette analyse ; le reste
