@@ -82,7 +82,7 @@ type App struct {
 	gnBatchGroup int
 	// analyses is what the analysis tasks listed work on and did (analyses.go).
 	analyses analysisRuns
-	// interrupted is the file of the analyses a closing cut short.
+	// interrupted is the folder of the analyses a closing cut short.
 	interrupted analysisLog
 	// counts are the scopes the launch dialog is reading.
 	counts scopeReads

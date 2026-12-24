@@ -50,6 +50,7 @@ import { statusBarTextStore } from '../stores/uiStore.js';
 import { jobsStore, unseenAnalysesStore, coresStore, yieldedJobs, startJobsFeed, runningJobs, waitingJobs, endedJobs, jobsProgress } from '../stores/jobsStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
+import { registerKeys } from '../services/keyDispatch.js';
 import JobsPanel from '../components/JobsPanel.svelte';
 
 /** @param {Record<string, any>} [over] */
@@ -224,7 +225,25 @@ describe('JobsPanel', () => {
         const onClose = vi.fn();
         const { getByTestId } = render(JobsPanel, { props: { onClose } });
         await fireEvent.keyDown(getByTestId('jobs-close'), { key: 'Escape' });
-        expect(onClose).toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    test('Échap le ferme où que soit le focus, avant le panneau de l’onglet, sauf une saisie en cours', async () => {
+        const onClose = vi.fn();
+        const docked = vi.fn();
+        const off = registerKeys('matchPanel', docked);
+        const { unmount } = render(JobsPanel, { props: { onClose } });
+        const field = document.body.appendChild(document.createElement('input'));
+        field.focus();
+        await fireEvent.keyDown(field, { key: 'Escape' });
+        expect(onClose).not.toHaveBeenCalled();
+        expect(docked).toHaveBeenCalledTimes(1);
+        field.remove(); // what « Retirer » does: the focused element goes, the focus falls on the page
+        await fireEvent.keyDown(document.body, { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(docked).toHaveBeenCalledTimes(1);
+        unmount();
+        off();
     });
 
     test('sans tâche, une ligne vide', async () => {

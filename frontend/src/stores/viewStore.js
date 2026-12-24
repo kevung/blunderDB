@@ -5,6 +5,8 @@ import { indexInList, listLength, isSettled } from './positionList.js';
 import { analysisStore, selectedMoveStore } from './analysisStore';
 import { currentPositionIndexStore, activeTabStore, commentTextStore, statusBarModeStore } from './uiStore';
 import { searchEmptyStore } from './searchParamsStore.js';
+import { lastSearchStore } from './searchHistoryStore.js';
+import { activeCollectionStore } from './collectionStore.js';
 import { listOriginStore, LIBRARY_ORIGIN } from './listOriginStore';
 import { moveItem } from '../utils/moveItem.js';
 import { logger } from '../utils/logger.js';
@@ -56,6 +58,11 @@ function baseView(/** @type {number} */ id) {
         commentText: '',
         mode: 'NORMAL',
         matchContext: createDefaultMatchContext(),
+        // What its list is: the search or the collection it came from, and whether the last search
+        // found nothing.
+        lastSearch: /** @type {{ command: string, position: string } | null} */ (null),
+        collection: /** @type {any} */ (null),
+        searchEmpty: false,
         // The view's Eval slots (modeMachine's takeEvalContext): its way back and its last
         // scratch board. Not persisted: a scratch board lives as long as the session.
         evalContext: /** @type {EvalContext | null} */ (null)
@@ -173,12 +180,26 @@ function createViewStore() {
                         commentText: get(commentTextStore),
                         mode: get(statusBarModeStore),
                         matchContext: JSON.parse(JSON.stringify(get(matchContextStore))),
+                        lastSearch: get(lastSearchStore),
+                        collection: get(activeCollectionStore),
+                        searchEmpty: get(searchEmptyStore),
                         evalContext: evalContextKeeper.take()
                     };
                 }
                 return v;
             })
         );
+    }
+
+    /**
+     * Say what the list put back is, as it was said when the view was left: a view read from disk
+     * says nothing. After the match, whose opening forgets an empty search.
+     * @param {any} view
+     */
+    function nameList(view) {
+        lastSearchStore.set(view.lastSearch ?? null);
+        activeCollectionStore.set(view.collection ?? null);
+        searchEmptyStore.set(view.searchEmpty ?? false);
     }
 
     /**
@@ -204,13 +225,13 @@ function createViewStore() {
             activeTabStore.set(view.activeTab || 'eval');
             commentTextStore.set(view.commentText || '');
             matchContextStore.set(view.matchContext || createDefaultMatchContext());
+            nameList(view);
             currentPositionIndexStore.set(-1);
             currentPositionIndexStore.set(0);
             return;
         }
         // The position cache is shared by every view (keyed by id): only the list moves.
         positionsStore.restoreList(view.list);
-        searchEmptyStore.set(false);
         listOriginStore.set(view.origin || LIBRARY_ORIGIN);
         // A view restored from disk has no board: cache, else the index effect fetches it.
         const cached = view.position ? null : positionsStore.peek(view.positionIndex || 0);
@@ -224,6 +245,7 @@ function createViewStore() {
         activeTabStore.set(view.activeTab || 'matches');
         commentTextStore.set(view.commentText || '');
         matchContextStore.set(view.matchContext || createDefaultMatchContext());
+        nameList(view);
         if (!replayIndex) return;
         currentPositionIndexStore.set(-1);
         currentPositionIndexStore.set(view.positionIndex || 0);
@@ -388,6 +410,9 @@ function createViewStore() {
                     mode,
                     previousMode,
                     matchContext: createDefaultMatchContext(),
+                    lastSearch: null,
+                    collection: null,
+                    searchEmpty: false,
                     evalContext: null
                 });
             }

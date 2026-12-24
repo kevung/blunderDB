@@ -333,7 +333,7 @@ func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
 	if err != nil || len(held) == len(ids) {
 		return held, err
 	}
-	all := append(append(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartRefused)...), r.record.IDs(batch.PartFailed)...)
+	all := slices.Concat(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartNoMove), r.record.IDs(batch.PartRefused), r.record.IDs(batch.PartFailed))
 	left, err := database.HeldPositions(a.batchCtx(), db, all)
 	if err != nil {
 		return nil, err

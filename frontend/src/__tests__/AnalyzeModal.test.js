@@ -40,7 +40,9 @@ vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPos
 import AnalyzeModal from '../components/AnalyzeModal.svelte';
 import { analysisOfferStore, offerMatches, offerBrowsed, offerPositions, roughDuration, secondsFor } from '../services/analysisLauncher.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
-import { statusBarTextStore } from '../stores/uiStore.js';
+import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
+import { matchContextStore } from '../stores/positionStore.js';
+import '../services/modeMachine.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
 /** @param {number[]} missing @param {number[]} [beside] those only another source analysed */
@@ -197,4 +199,19 @@ test('une recherche sans résultat ne propose aucune portée', async () => {
     expect(get(analysisOfferStore)).toBeNull();
     expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'status.noMatchingPositions' });
     searchEmptyStore.set(false);
+});
+
+test('dans un match, une recherche sans résultat ne propose pas le match ; un match ouvert ensuite, si', async () => {
+    const open = (/** @type {number} */ matchID) => {
+        matchContextStore.set(/** @type {any} */ ({ isMatchMode: true, matchID, movePositions: [], currentIndex: 0, player1Name: 'Ann', player2Name: 'Bob' }));
+        statusBarModeStore.set('MATCH');
+    };
+    open(4);
+    searchEmptyStore.set(true);
+    await offerBrowsed();
+    expect(get(analysisOfferStore)).toBeNull();
+    open(5);
+    await offerBrowsed();
+    expect(get(analysisOfferStore)?.reach).toEqual({ matches: [5] });
+    statusBarModeStore.set('NORMAL');
 });

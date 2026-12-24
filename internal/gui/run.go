@@ -21,7 +21,7 @@ func Run(assets embed.FS, icon []byte, width, height int, db *database.Database,
 	app := NewApp(db)
 	app.assets = assets
 	app.startupFilePath = startupFilePath
-	app.interrupted.path = analysisLogPath()
+	app.interrupted.dir = analysisLogDir()
 	for _, bind := range extraBinds {
 		if c, ok := bind.(AssistantConsent); ok {
 			app.assistant.consent = c.AssistantConsentURL

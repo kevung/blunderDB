@@ -6,6 +6,7 @@
     import { restartAnalysis } from '../services/analysisResult.js';
     import { roughDuration } from '../services/analysisLauncher.js';
     import { forgetInterrupted, interruptedStore, resumeInterrupted } from '../services/interruptedAnalyses.js';
+    import { registerKeys } from '../services/keyDispatch.js';
     import { canLeaveSubSearchResults } from '../services/positionService.js';
     import { failureText } from '../utils/busyMessage.js';
     import { formatNumber } from '../utils/format.js';
@@ -139,13 +140,17 @@
         if (library > 0 && library !== $activeGroupId) await activateGroup(library);
     }
 
-    // The drawer is no dialog: it closes on its own Escape only, after the results it opened.
+    // Escape closes the drawer wherever the focus is: a button that removed its own row leaves it
+    // on the page. A field being typed in and the results the drawer opened come first.
     /** @param {KeyboardEvent} event */
-    function onkeydown(event) {
+    function closeOnEscapeKey(event) {
         if (event.key !== 'Escape' || event.defaultPrevented || canLeaveSubSearchResults()) return;
+        if (document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
         event.preventDefault();
+        event.stopPropagation();
         onClose?.();
     }
+    $effect(() => registerKeys('jobsPanel', closeOnEscapeKey));
 </script>
 
 {#snippet row(/** @type {JobInfo} */ job)}
@@ -228,9 +233,7 @@
     </li>
 {/snippet}
 
-<!-- Escape only: the keys of the application go on working from here. -->
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<aside class="jobs-panel" aria-label={$t('calculs.title')} data-testid="jobs-panel" {onkeydown}>
+<aside class="jobs-panel" aria-label={$t('calculs.title')} data-testid="jobs-panel">
     <div class="head" data-testid="jobs-head">
         <h2>{$t('calculs.title')}</h2>
         {#if $coresStore}

@@ -168,6 +168,12 @@ export function forgetContextBeforeEval() {
     savedContext.beforeEval = null;
 }
 
+// A match opened, wherever from, or moved in is what is on screen: a search that found nothing
+// before it no longer says anything of it.
+matchContextStore.subscribe((context) => {
+    if (context?.isMatchMode) searchEmptyStore.set(false);
+});
+
 function currentMode() {
     return get(statusBarModeStore);
 }

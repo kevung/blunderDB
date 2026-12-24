@@ -191,8 +191,8 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		}
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
-	if n := len(spec.scope.Matches); n == 1 && spec.label == "" {
-		spec.label = matchLabel(db, spec.scope.Matches[0])
+	if spec.label == "" {
+		spec.label = database.ScopeName(ctx, db, spec.scope)
 	}
 	run := &analysisRun{spec: spec, opening: database.Opening(db)}
 	stopTask := func() {
@@ -311,15 +311,6 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		})
 	}()
 	return group, task.ID(), nil
-}
-
-// matchLabel names a match by its players, "" when it cannot be read.
-func matchLabel(db *database.Database, id int64) string {
-	m, err := db.GetMatchByID(id)
-	if err != nil || m == nil {
-		return ""
-	}
-	return m.Player1Name + " – " + m.Player2Name
 }
 
 // batchCtx is the Wails context, or a background one before startup

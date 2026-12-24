@@ -267,6 +267,30 @@ func TestAnalysisOfAMatchDeleted(t *testing.T) {
 	}
 }
 
+// The rolls without a legal play a deleted match took with it leave the counts too.
+func TestNoMoveOfAMatchDeleted(t *testing.T) {
+	a, some := analysedApp(t)
+	id, err := a.launch(analysisSpec{settings: fakeQuick, kind: jobs.Analysis, scope: batch.Scope{Positions: some}, work: func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
+		return database.GammonNetBatchSummary{}, nil
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ended(t, a, id)
+	run, err := a.analyses.get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const gone = 1 << 40
+	run.record.Note(gone, batch.Refused, analyst.ReasonNoMove)
+	if ids, err := a.AnalysisIDs(id, string(batch.PartNoMove)); err != nil || len(ids) != 0 {
+		t.Fatal(ids, err)
+	}
+	if n := run.record.Tally().NoMove; n != 0 {
+		t.Errorf("%d still counted", n)
+	}
+}
+
 // A choice made while the last one is still being read stops that reading; the
 // other cover's goes on.
 func TestScopeReadsKeepTheLastOfACover(t *testing.T) {

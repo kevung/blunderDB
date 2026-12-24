@@ -335,3 +335,22 @@ func syncError(err error) *SyncError {
 	}
 	return &SyncError{Kind: kind, Message: err.Error()}
 }
+
+// replaceFile writes raw at path in one move: a reader sees the file before or
+// after, never half of it.
+func replaceFile(path string, raw []byte) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, filepath.Base(path)+"-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(raw)
+	if err := errors.Join(err, tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}

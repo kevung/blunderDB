@@ -58,14 +58,15 @@ export const offerPositions = (ids, label) => offer({ positions: ids }, label);
 
 /** What is browsed: the match, the search's results, the collection, or the whole library. */
 export async function offerBrowsed() {
+    // A search that found nothing leaves the match or the list before it on screen: that is not what
+    // was asked for.
+    if (get(searchEmptyStore)) {
+        statusBarTextStore.set(tMsg('status.noMatchingPositions'));
+        return;
+    }
     if (get(statusBarModeStore) === 'MATCH') {
         const { matchID, player1Name, player2Name } = get(matchContextStore);
         if (matchID) offerMatches([matchID], `${player1Name} – ${player2Name}`);
-        return;
-    }
-    // A search that found nothing leaves the list before it on screen: that list is not what was asked for.
-    if (get(searchEmptyStore)) {
-        statusBarTextStore.set(tMsg('status.noMatchingPositions'));
         return;
     }
     if (browsingLibrary()) {

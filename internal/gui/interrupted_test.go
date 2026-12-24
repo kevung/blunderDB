@@ -1,14 +1,18 @@
 package gui
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
@@ -40,7 +44,7 @@ func interruptedOf(t *testing.T, a *App) []InterruptedAnalysis {
 // and evaluates only what was left.
 func TestInterruptedAnalysisResumes(t *testing.T) {
 	a, some := analysedApp(t)
-	a.interrupted.path = filepath.Join(t.TempDir(), "analyses.json")
+	a.interrupted.dir = t.TempDir()
 	scope := batch.Scope{Positions: some, Cover: batch.Other}
 	started := make(chan struct{})
 	if _, err := a.launch(analysisSpec{settings: fakeQuick, kind: jobs.Analysis, label: "Ann", scope: scope, work: analyzeSome(started, scope)}); err != nil {
@@ -53,9 +57,9 @@ func TestInterruptedAnalysisResumes(t *testing.T) {
 	a.stopGroupJobs(0, 10*time.Second)
 
 	next := NewApp(a.db)
-	next.interrupted.path = a.interrupted.path
+	next.interrupted.dir = a.interrupted.dir
 	list := interruptedOf(t, next)
-	if len(list) != 1 || list[0].Label != "Ann" || list[0].Detail.Engine != fakeQuick.Engine || list[0].Detail.ReachCount != len(some) {
+	if len(list) != 1 || list[0].Detail.Engine != fakeQuick.Engine || list[0].Detail.ReachCount != len(some) {
 		t.Fatalf("%+v", list)
 	}
 	id, err := next.ResumeAnalysis(list[0].ID)
@@ -74,7 +78,7 @@ func TestInterruptedAnalysisResumes(t *testing.T) {
 // be put aside.
 func TestCancelledAnalysisIsNotInterrupted(t *testing.T) {
 	a, some := analysedApp(t)
-	a.interrupted.path = filepath.Join(t.TempDir(), "analyses.json")
+	a.interrupted.dir = t.TempDir()
 	scope := batch.Scope{Positions: some, Cover: batch.Other}
 	run := func() int64 {
 		started := make(chan struct{})
@@ -96,30 +100,233 @@ func TestCancelledAnalysisIsNotInterrupted(t *testing.T) {
 	}
 }
 
-// Another library at the same path is never offered an analysis, nor given it.
+// libraryAt opens a library at path, a new one when none is there.
+func libraryAt(t *testing.T, path string) *database.Database {
+	t.Helper()
+	db := database.NewDatabase()
+	open := db.OpenDatabase
+	if _, err := os.Stat(path); err != nil {
+		open = db.SetupDatabase
+	}
+	if err := open(path); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	return db
+}
+
+func importInto(t *testing.T, db *database.Database, file string) {
+	t.Helper()
+	path := filepath.Join("..", "..", "testdata", file)
+	imported := db.ImportXGMatch
+	if filepath.Ext(file) == ".mat" {
+		imported = db.ImportGnuBGMatch
+	}
+	if _, err := imported(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func allIDs(t *testing.T, db *database.Database) []int64 {
+	t.Helper()
+	ids, err := db.ListPositionIDs(0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ids
+}
+
+// Another library at the same path is never offered an analysis, nor given it:
+// one made anew from the same first match, or an older copy put back, whether or
+// not it has grown since. The library itself, grown, still is.
 func TestInterruptedAnalysisStaysWithItsLibrary(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{})
+	const first, second, other = "gnubg_roll_then_resign_1p.mat", "test.xg", "charlot1-charlot2_7p_2025-11-08-2305.xg"
+	for name, tc := range map[string]struct {
+		change func(t *testing.T, path string, copied []byte)
+		same   bool
+	}{
+		"grown": {func(t *testing.T, path string, _ []byte) {
+			db := libraryAt(t, path)
+			importInto(t, db, other)
+			db.Close()
+		}, true},
+		"older copy": {func(t *testing.T, path string, copied []byte) {
+			if err := os.WriteFile(path, copied, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}, false},
+		"older copy grown another way": {func(t *testing.T, path string, copied []byte) {
+			if err := os.WriteFile(path, copied, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			db := libraryAt(t, path)
+			importInto(t, db, other)
+			db.Close()
+		}, false},
+		"made anew": {func(t *testing.T, path string, _ []byte) {
+			if err := os.Remove(path); err != nil {
+				t.Fatal(err)
+			}
+			db := libraryAt(t, path)
+			importInto(t, db, first)
+			importInto(t, db, other)
+			db.Close()
+		}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "lib.db")
+			db := libraryAt(t, path)
+			importInto(t, db, first)
+			db.Close()
+			copied, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			db = libraryAt(t, path)
+			importInto(t, db, second)
+			a := NewApp(db)
+			dir := t.TempDir()
+			a.interrupted.dir = dir
+			ids := allIDs(t, db)
+			a.logStart(&analysisRun{spec: analysisSpec{scope: batch.Scope{Positions: ids[len(ids)-6:]}, settings: fakeQuick, kind: jobs.Analysis}}, db)
+			db.Close()
+			tc.change(t, path, copied)
+
+			a = NewApp(libraryAt(t, path))
+			a.interrupted.dir = dir
+			kept := a.interrupted.entries()
+			if len(kept) != 1 {
+				t.Fatalf("%d kept", len(kept))
+			}
+			if list := interruptedOf(t, a); (len(list) == 1) != tc.same {
+				t.Errorf("offered: %+v", list)
+			}
+			id, err := a.ResumeAnalysis(kept[0].ID)
+			if tc.same {
+				if err != nil {
+					t.Fatal(err)
+				}
+				ended(t, a, id)
+				return
+			}
+			if !errors.Is(err, ErrAnotherLibrary) || len(a.ListJobs()) != 0 {
+				t.Errorf("resumed: %v", err)
+			}
+			if err := a.ForgetAnalysis(kept[0].ID); err != nil || len(a.interrupted.entries()) != 0 {
+				t.Errorf("not forgotten: %v", err)
+			}
+		})
+	}
+}
+
+// Every id of the scope is verified before anything is written, those the ends of
+// the library say nothing of included.
+func TestResumeVerifiesTheScope(t *testing.T) {
 	a, some := analysedApp(t)
-	a.interrupted.path = filepath.Join(t.TempDir(), "analyses.json")
-	print, err := database.FingerprintOf(context.Background(), a.db)
+	a.interrupted.dir = t.TempDir()
+	for name, scope := range map[string]batch.Scope{"positions": {Positions: some}, "match": {Matches: []int64{1}}} {
+		print, err := database.FingerprintOf(context.Background(), a.db, scope)
+		if err != nil {
+			t.Fatal(err)
+		}
+		print.Named[0]++
+		id, err := a.interrupted.add(interruptedAnalysis{Library: libraryFile(a.db), Print: print, Scope: scope, Settings: fakeQuick, Kind: jobs.Analysis})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := a.ResumeAnalysis(id); !errors.Is(err, ErrAnotherLibrary) || len(a.ListJobs()) != 0 {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// A library made anew from the only match of the first differs by the time that
+// match came in, whatever came after it.
+func TestLibraryMadeAnewFromTheSameMatch(t *testing.T) {
+	a, _ := analysedApp(t)
+	print, err := database.FingerprintOf(context.Background(), a.db, batch.Scope{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for id := range print {
-		print[id]++
-		break
+	if same, err := database.SameLibrary(context.Background(), a.db, print); err != nil || !same {
+		t.Fatalf("%v %v", same, err)
 	}
-	id, err := a.interrupted.add(interruptedAnalysis{Library: libraryFile(a.db), Print: print, Scope: batch.Scope{Positions: some}, Settings: fakeQuick, Kind: jobs.Analysis})
+	print.Imported -= 60
+	if same, err := database.SameLibrary(context.Background(), a.db, print); err != nil || same {
+		t.Errorf("%v %v", same, err)
+	}
+}
+
+// What is kept names nobody; the players are read again in the library.
+func TestInterruptedAnalysisNamesNobody(t *testing.T) {
+	a, _ := analysedApp(t)
+	a.interrupted.dir = t.TempDir()
+	m, err := a.db.GetMatchByID(1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if list := interruptedOf(t, a); len(list) != 0 {
-		t.Errorf("offered: %+v", list)
+	name := m.Player1Name + " – " + m.Player2Name
+	a.logStart(&analysisRun{spec: analysisSpec{scope: batch.Scope{Matches: []int64{1}}, settings: fakeQuick, kind: jobs.Analysis, label: name}}, a.db)
+	raw, err := os.ReadFile(a.interrupted.file(a.interrupted.entries()[0].ID))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := a.ResumeAnalysis(id); !errors.Is(err, ErrAnotherLibrary) {
-		t.Errorf("resumed: %v", err)
+	for _, player := range []string{m.Player1Name, m.Player2Name} {
+		if bytes.Contains(raw, []byte(player)) {
+			t.Errorf("%s is in the file", player)
+		}
 	}
-	if err := a.ForgetAnalysis(id); err != nil || len(a.interrupted.entries()) != 0 {
-		t.Errorf("not forgotten: %v", err)
+	if list := interruptedOf(t, a); len(list) != 1 || list[0].Label != name {
+		t.Errorf("%+v, want %q", list, name)
+	}
+}
+
+// Two instances keep their analyses side by side.
+func TestInterruptedLogSharedByTwoInstances(t *testing.T) {
+	dir := t.TempDir()
+	var wg sync.WaitGroup
+	for range 2 {
+		l := analysisLog{dir: dir}
+		wg.Go(func() {
+			for range 10 {
+				if _, err := l.add(interruptedAnalysis{Library: "x"}); err != nil {
+					t.Error(err)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if n := len(analysisLog{dir: dir}.entries()); n != 20 {
+		t.Errorf("%d kept of 20", n)
+	}
+}
+
+// A damaged file or one of a later version hides nothing and is left as it is.
+func TestInterruptedLogLeavesWhatItCannotRead(t *testing.T) {
+	l := analysisLog{dir: t.TempDir()}
+	strange := map[int64]string{1: "{", 2: `{"format":2,"library":"x"}`}
+	for id, raw := range strange {
+		if err := os.WriteFile(l.file(id), []byte(raw), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range keepInterrupted + 3 {
+		if _, err := l.add(interruptedAnalysis{Library: "x"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all := l.entries()
+	if len(all) != keepInterrupted {
+		t.Errorf("%d kept, want %d", len(all), keepInterrupted)
+	}
+	if err := l.drop(all[0].ID); err != nil || len(l.entries()) != keepInterrupted-1 {
+		t.Errorf("not struck out: %v", err)
+	}
+	for id, raw := range strange {
+		if got, err := os.ReadFile(l.file(id)); err != nil || string(got) != raw {
+			t.Errorf("file %d: %q %v", id, got, err)
+		}
 	}
 }
 
