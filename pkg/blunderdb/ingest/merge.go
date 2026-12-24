@@ -24,10 +24,9 @@ func mergeCheckerMoves(existing, incoming []domain.CheckerMove) []domain.Checker
 	return result
 }
 
-// sortCheckerMovesByEquity ranks an analysis' checker moves deeper analysis
-// first (engine.RankCheckerMovesDepthFirst): the final normalisation of both
-// the insert and update paths.
-func sortCheckerMovesByEquity(a *domain.PositionAnalysis) {
+// rankIncoming ranks the checker moves of an analysis a source file brings,
+// deeper analysis first (engine.RankCheckerMovesDepthFirst).
+func rankIncoming(a *domain.PositionAnalysis) {
 	if a.CheckerAnalysis != nil {
 		engine.RankCheckerMovesDepthFirst(a.CheckerAnalysis.Moves)
 	}
@@ -39,6 +38,9 @@ func sortCheckerMovesByEquity(a *domain.PositionAnalysis) {
 func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAnalysis) domain.PositionAnalysis {
 	a := incoming
 	a.LastModifiedDate = time.Now()
+	// Ranked before it becomes a source: its errors are measured from equities
+	// no store has rounded yet, the same whether it comes first or second.
+	rankIncoming(&a)
 
 	if existing != nil {
 		a.CreationDate = existing.CreationDate
@@ -89,8 +91,6 @@ func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAn
 
 		a.PlayedMove = ""
 		a.PlayedCubeAction = ""
-
-		sortCheckerMovesByEquity(&a)
 		return a
 	}
 
@@ -107,7 +107,6 @@ func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAn
 		a.PlayedCubeActions = []string{a.PlayedCubeAction}
 		a.PlayedCubeAction = ""
 	}
-	sortCheckerMovesByEquity(&a)
 	return a
 }
 
@@ -150,6 +149,7 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 		a := mergeAnalysis(nil, incoming)
 		return &a
 	}
+	rankIncoming(&incoming)
 	changed := false
 	a := *existing
 
@@ -176,6 +176,7 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 			}
 		}
 		if changed {
+			engine.RankCheckerMovesDepthFirst(moves)
 			a.CheckerAnalysis = &domain.CheckerAnalysis{Moves: moves}
 		}
 	}
@@ -267,6 +268,5 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 		return existing
 	}
 	a.LastModifiedDate = time.Now()
-	sortCheckerMovesByEquity(&a)
 	return &a
 }

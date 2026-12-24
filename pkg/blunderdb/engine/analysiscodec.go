@@ -799,7 +799,10 @@ func populateAnalysisColumns(a *domain.PositionAnalysis, playedMove, playedCubeA
 		}
 	}
 
-	if forced && a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0 && IsForcedChecker(a.CheckerAnalysis, CountLegalPlays(pos)) {
+	// Counted in the source that scores: the merged view may list, from another
+	// engine, the plays the reference left out, and count as covered what it is not.
+	if forced && a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0 &&
+		IsForcedChecker(&domain.CheckerAnalysis{Moves: ReferenceCheckerMoves(a)}, CountLegalPlays(pos)) {
 		c.IsForced = 1
 	}
 

@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"math"
 	"slices"
 	"sort"
 	"strings"
@@ -62,7 +63,8 @@ func checkerMoveOutranksDepthFirst(a, b domain.CheckerMove) bool {
 }
 
 // RankCheckerMoves sorts moves by equity (checkerMoveOutranksByEquity) and
-// recomputes each one's index and error to the best.
+// sets each one's index and error to the best: measured from the equities, or
+// kept when a store already rounded them (rankedError).
 func RankCheckerMoves(moves []domain.CheckerMove) {
 	rankCheckerMoves(moves, checkerMoveOutranksByEquity)
 }
@@ -79,15 +81,65 @@ func rankCheckerMoves(moves []domain.CheckerMove, less func(a, b domain.CheckerM
 		return
 	}
 	sort.Slice(moves, func(i, j int) bool { return less(moves[i], moves[j]) })
-	best := moves[0].Equity
+	best := moves[0]
 	for i := range moves {
 		moves[i].Index = i
-		moves[i].EquityError = nil
 		if i > 0 {
-			diff := best - moves[i].Equity
-			moves[i].EquityError = &diff
+			e := rankedError(best, moves[i])
+			moves[i].EquityError = &e
 		}
 	}
+	moves[0].EquityError = nil
+}
+
+// storedErrorSpan is how far an error measured before its two equities were
+// rounded to the millipoint, then rounded itself, may lie from their
+// difference: one millipoint, and the slack of the floating point.
+const storedErrorSpan = 0.0015
+
+// rankedError is what m costs against best, the first of its list. An equity
+// read back from a store is rounded: the difference of two such is up to a
+// millipoint off the error written with them, which was measured before the
+// rounding. That error is kept as long as best is the move it was measured
+// from; any other is measured here.
+func rankedError(best, m domain.CheckerMove) float64 {
+	diff := best.Equity - m.Equity
+	if errorMeasuredFrom(best, m) && m.Equity == RoundToMillipoint(m.Equity) {
+		return *m.EquityError
+	}
+	return diff
+}
+
+// errorMeasuredFrom reports whether m's error is the one its engine measured
+// from best: best costs nothing itself, and the error is the difference of the
+// two equities to the rounding of a store.
+func errorMeasuredFrom(best, m domain.CheckerMove) bool {
+	return (best.EquityError == nil || *best.EquityError == 0) && m.EquityError != nil &&
+		math.Abs(*m.EquityError-(best.Equity-m.Equity)) < storedErrorSpan
+}
+
+// scoredFromFirst reports whether moves already carry the errors one ranking
+// gave them: every one measured from the first, which is the best by equity or
+// by depth then equity. Two equities a store rounded to the same value are a
+// tie either way.
+func scoredFromFirst(moves []domain.CheckerMove) bool {
+	if len(moves) == 0 {
+		return false
+	}
+	best := moves[0]
+	byEquity, byDepth := true, true
+	for _, m := range moves[1:] {
+		if !errorMeasuredFrom(best, m) {
+			return false
+		}
+		if m.Equity > best.Equity {
+			byEquity = false
+		}
+		if db, dm := domain.AnalysisDepthRank(best.AnalysisDepth), domain.AnalysisDepthRank(m.AnalysisDepth); dm > db || (dm == db && m.Equity > best.Equity) {
+			byDepth = false
+		}
+	}
+	return byEquity || byDepth
 }
 
 // MergeCheckerMoves unions two sets of candidate moves keyed by notation; on
