@@ -6,6 +6,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 )
 
 // responseVerdictsRightFrom is the first schema version whose gammonNet
@@ -37,6 +38,21 @@ var xgLevelsRightFrom = [3]int{2, 68, 0}
 func NameSourceXGLevels(sourceVersion string, pos *domain.Position, a *domain.PositionAnalysis) {
 	if a != nil && versionBefore(sourceVersion, xgLevelsRightFrom) {
 		engine.NameXGLevels(a, pos.IndividuallyImported)
+	}
+}
+
+// cubelessRightFrom is the first schema version whose cube analyses hold the
+// cubeless equities of the player on roll, the double's priced at its stake.
+var cubelessRightFrom = [3]int{2, 69, 0}
+
+// RepairSourceCubeless gives a, the analysis of pos read from a source database
+// at schema sourceVersion, the cubeless equities opening the source would give
+// it (cubeless.Repair). tables are the source's, met the one it tags a with. A
+// version that does not parse is taken as current.
+func RepairSourceCubeless(sourceVersion string, pos *domain.Position, a *domain.PositionAnalysis, tables cubeless.Tables, met int64) {
+	if a != nil && versionBefore(sourceVersion, cubelessRightFrom) {
+		label, _, _ := engine.AnalysisProvenance(a)
+		cubeless.Repair(a, tables.Row(pos, met, label))
 	}
 }
 

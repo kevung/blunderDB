@@ -48,10 +48,11 @@ type FileOutcome struct {
 	Status  string `json:"status"`
 	// MatchID is the written or enriched match, or for a duplicate the stored
 	// match that already covers the file.
-	MatchID      int64 `json:"match_id,omitempty"`
-	PositionID   int64 `json:"position_id,omitempty"`
-	Positions    int   `json:"positions"`
-	FlagsApplied int   `json:"flags_applied,omitempty"`
+	MatchID    int64 `json:"match_id,omitempty"`
+	PositionID int64 `json:"position_id,omitempty"`
+	// Positions counts the new rows: one already stored is not one.
+	Positions    int `json:"positions"`
+	FlagsApplied int `json:"flags_applied,omitempty"`
 	// Deepened counts, for a duplicate, the stored analyses it deepened: a
 	// duplicate with Deepened > 0 brought a deeper analysis of a match
 	// already here, one with 0 brought nothing new.
@@ -482,15 +483,18 @@ func (w *pipelineWriter) write(tx storage.Tx, rf *readFile) (FileOutcome, error)
 	if rf.position != nil {
 		var firstID int64
 		for i := range rf.position {
-			id, err := WritePosition(w.ctx, tx, w.opts.Scope, &rf.position[i])
+			id, created, err := WritePosition(w.ctx, tx, w.opts.Scope, &rf.position[i])
 			if err != nil {
 				return o, err
 			}
 			if i == 0 {
 				firstID = id
 			}
+			if created {
+				o.Positions++
+			}
 		}
-		o.Status, o.PositionID, o.Positions = FilePosition, firstID, len(rf.position)
+		o.Status, o.PositionID = FilePosition, firstID
 		return o, nil
 	}
 	if len(rf.graphs) == 0 {

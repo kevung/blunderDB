@@ -42,7 +42,7 @@ const (
 )
 
 const (
-	DatabaseVersion = "2.68.0"
+	DatabaseVersion = "2.69.0"
 
 	// MinReaderVersion is the oldest schema version a binary must speak to
 	// open a database this binary has opened for writing. Raised only when a
@@ -73,6 +73,12 @@ const (
 	// writes XG's levels under wrong names, which nothing renames once the
 	// 2.68.0 step has run.
 	XGLevelsReaderVersion = "2.68.0"
+
+	// CubelessReaderVersion is the floor a database is raised to by the first
+	// cube analysis it stores: an older binary writes the cubeless equities of
+	// one wrong (zero, on the doubler's side, or with the double unpriced),
+	// which nothing repairs once the 2.69.0 step has run.
+	CubelessReaderVersion = "2.69.0"
 
 	// MatchResultReaderVersion is the floor a database is raised to when it
 	// first stores a match with a known result (final score and winner): a

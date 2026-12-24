@@ -1,0 +1,169 @@
+package cubeless
+
+import (
+	"math"
+	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+)
+
+const (
+	// The labels blunderDB's engines sign their analyses with open thus; the
+	// packages that define them carry the networks.
+	gammonNetLabel = "gammonNet"
+	grebeLabel     = "Grebe "
+
+	// provenWithin is how close a stored equity is to the one its chances make
+	// when the score, the cube, the side and the table are the ones it was
+	// computed with: the rounding of storage on both, and no more.
+	provenWithin = 0.004
+	// pasteWithin is how far XG's own equity of a double may stand from the one
+	// the no-double chances make: XG evaluates the double by itself.
+	pasteWithin = 0.05
+	// twiceWithin is the rounding of twice a stored equity.
+	twiceWithin = 0.0011
+)
+
+// Row is what the library knows of the analysis to repair beside its blob.
+type Row struct {
+	Position *domain.Position
+	// Table is the match equity table gammonNet valued the row with, nil the
+	// built-in one; TableUnknown says the row does not tell it.
+	Table        *engine.MET
+	TableUnknown bool
+}
+
+// Tables are the match equity tables of a library, by id: nil the one whose
+// values do not read.
+type Tables map[int64]*engine.MET
+
+// Add parses source, the text of the table id.
+func (t Tables) Add(id int64, source string) { t[id], _ = engine.ParseGnubgMET([]byte(source)) }
+
+// Row is the row of pos, whose analysis is labelled rowEngine and names the
+// table met (0: none, the built-in one). The name is gammonNet's while it is
+// the row's engine; under another one an empty name may be a table dropped with
+// the label (sqlshared.UpsertDropsMET), which only a library without a table
+// settles.
+func (t Tables) Row(pos *domain.Position, met int64, rowEngine string) Row {
+	if met != 0 {
+		return Row{Position: pos, Table: t[met], TableUnknown: t[met] == nil}
+	}
+	return Row{Position: pos, TableUnknown: len(t) > 0 && !strings.HasPrefix(rowEngine, gammonNetLabel)}
+}
+
+// Repair gives the cube analyses of a, stored before their cubeless equities
+// were written right, the ones their chances make, and reports whether a
+// changed. It touches an entry only where the entry itself proves what went
+// wrong, so a second pass changes nothing:
+//
+//   - gammonNet and Grebe left both equities at zero;
+//   - an XG file's answer to a double kept them on the doubler's side;
+//   - an XG or gnubg file's equity of a double was the no-double one, or twice it.
+//
+// An imported entry whose no-double equity is not the one its chances make is
+// left alone: its score, its cube or its table is not the one supposed. So is
+// an analysis pasted from XG, which states both equities itself; a position the
+// user brought in may hold one under a file's name, and is only touched where
+// XG cannot have written what it holds. BGBlitz values a match with a table of
+// its own, which only the file tells.
+func Repair(a *domain.PositionAnalysis, r Row) bool {
+	if a == nil || r.Position == nil {
+		return false
+	}
+	pasted := a.XGID != "" || strings.HasPrefix(a.AnalysisEngineVersion, engine.XGPasteVersionPrefix)
+	changed := false
+	each := func(d *domain.DoublingCubeAnalysis) {
+		nd, double, ok := repaired(d, r, pasted)
+		if !ok {
+			return
+		}
+		nd, double = engine.RoundToMillipoint(nd), engine.RoundToMillipoint(double)
+		if nd != d.CubelessNoDoubleEquity || double != d.CubelessDoubleEquity {
+			d.CubelessNoDoubleEquity, d.CubelessDoubleEquity = nd, double
+			changed = true
+		}
+	}
+	if a.DoublingCubeAnalysis != nil {
+		each(a.DoublingCubeAnalysis)
+	}
+	for i := range a.AllCubeAnalyses {
+		each(&a.AllCubeAnalyses[i])
+	}
+	return changed
+}
+
+func repaired(d *domain.DoublingCubeAnalysis, r Row, pasted bool) (nd, double float64, ok bool) {
+	nd, double = d.CubelessNoDoubleEquity, d.CubelessDoubleEquity
+	money := r.Position.IsMoney()
+	switch {
+	case strings.HasPrefix(d.AnalysisEngine, grebeLabel):
+		if nd != 0 || double != 0 {
+			return 0, 0, false
+		}
+		return Of(d, r.Position, nil)
+	case strings.HasPrefix(d.AnalysisEngine, gammonNetLabel):
+		if nd != 0 || double != 0 || r.TableUnknown && !money {
+			return 0, 0, false
+		}
+		return Of(d, r.Position, r.Table)
+	case d.AnalysisEngine == "BGBlitz":
+		if !money || double != nd {
+			return 0, 0, false
+		}
+		// A text export carries no chances.
+		if n, b, ok := Of(d, r.Position, nil); ok && math.Abs(n-nd) <= provenWithin {
+			return nd, b, true
+		}
+		return nd, 2 * nd, true
+	case d.AnalysisEngine == "XG" && !pasted, d.AnalysisEngine == "GNUbg":
+		return repairedImport(d, r.Position)
+	}
+	return 0, 0, false
+}
+
+func repairedImport(d *domain.DoublingCubeAnalysis, pos *domain.Position) (nd, double float64, ok bool) {
+	stored := d.CubelessNoDoubleEquity
+	xg := d.AnalysisEngine == "XG"
+	computed, double, turned, ok := priced(d, pos, xg)
+	if !ok {
+		return 0, 0, false
+	}
+	former := d.CubelessDoubleEquity
+	nd = stored
+	if turned {
+		nd, former = -stored, -former
+	}
+	if math.Abs(nd-computed) > provenWithin {
+		return 0, 0, false
+	}
+	copied := former == nd || xg && math.Abs(former-2*nd) <= twiceWithin
+	if !copied || xg && pos.IndividuallyImported && math.Abs(former-double) <= pasteWithin {
+		return nd, former, turned
+	}
+	return nd, double, true
+}
+
+// priced is Of at the cube d's no-double equity was stated with. A checker play
+// that follows a double taken carries the analysis of the double, one cube
+// lower. turned says the equity is the other side's: only an XG file's answer
+// to a double can be.
+func priced(d *domain.DoublingCubeAnalysis, pos *domain.Position, xg bool) (nd, double float64, turned, ok bool) {
+	stored := d.CubelessNoDoubleEquity
+	nd, double, ok = Of(d, pos, nil)
+	if !ok {
+		return 0, 0, false, false
+	}
+	if domain.IsResponsePosition(pos) {
+		return nd, double, xg && math.Abs(stored+nd) < math.Abs(stored-nd), true
+	}
+	if pos.DecisionType == domain.CheckerAction && pos.Cube.Value > 0 && pos.Cube.Owner == 1-pos.PlayerOnRoll {
+		before := *pos
+		before.Cube.Value--
+		if n, b, ok := Of(d, &before, nil); ok && math.Abs(stored-n) < math.Abs(stored-nd) {
+			nd, double = n, b
+		}
+	}
+	return nd, double, false, true
+}

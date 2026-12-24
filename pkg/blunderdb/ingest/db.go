@@ -12,6 +12,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
@@ -102,12 +103,16 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 	// source from before them (schema < 2.31.0) cites none.
 	var srcTables []*domain.MatchEquityTable
 	srcMET := map[int64]int64{}
+	srcMETs := cubeless.Tables{}
 	if source.HasTable(ctx, "match_equity_table") {
 		if srcTables, err = mets.ReadTables(ctx, source.MatchEquityTables(), scope); err != nil {
 			return Summary{}, fmt.Errorf("ingest: read source match equity tables: %w", err)
 		}
 		if srcMET, err = source.MatchEquityTables().OfAnalyses(ctx, scope, ids); err != nil {
 			return Summary{}, fmt.Errorf("ingest: read source analyses' match equity tables: %w", err)
+		}
+		for _, t := range srcTables {
+			srcMETs.Add(t.ID, t.Source)
 		}
 	}
 
@@ -154,6 +159,7 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 			rec.analysis = nil
 		}
 		NameSourceXGLevels(srcVersion, p, rec.analysis)
+		RepairSourceCubeless(srcVersion, p, rec.analysis, srcMETs, srcMET[p.ID])
 		rec.comments = srcComments[p.ID]
 		rec.drawing = srcDrawings[p.ID]
 		records = append(records, rec)
