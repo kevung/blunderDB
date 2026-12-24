@@ -136,9 +136,9 @@ func TestMergePlayedMovesNoDuplicatesAcrossExistingAndIncoming(t *testing.T) {
 	}
 }
 
-// --- sortCheckerMovesByEquity -------------------------------------------
+// --- rankIncoming -------------------------------------------
 
-func TestSortCheckerMovesByEquity(t *testing.T) {
+func TestRankIncoming(t *testing.T) {
 	a := &domain.PositionAnalysis{
 		CheckerAnalysis: &domain.CheckerAnalysis{
 			Moves: []domain.CheckerMove{
@@ -148,7 +148,7 @@ func TestSortCheckerMovesByEquity(t *testing.T) {
 			},
 		},
 	}
-	sortCheckerMovesByEquity(a)
+	rankIncoming(a)
 
 	moves := a.CheckerAnalysis.Moves
 	wantOrder := []string{"best", "middle", "worst"}
@@ -171,12 +171,12 @@ func TestSortCheckerMovesByEquity(t *testing.T) {
 	}
 }
 
-func TestSortCheckerMovesByEquityNilOrEmptyIsANoop(t *testing.T) {
+func TestRankIncomingNilOrEmptyIsANoop(t *testing.T) {
 	a := &domain.PositionAnalysis{}
-	sortCheckerMovesByEquity(a) // must not panic on a nil CheckerAnalysis
+	rankIncoming(a) // must not panic on a nil CheckerAnalysis
 
 	a2 := &domain.PositionAnalysis{CheckerAnalysis: &domain.CheckerAnalysis{}}
-	sortCheckerMovesByEquity(a2) // nor on an empty Moves slice
+	rankIncoming(a2) // nor on an empty Moves slice
 }
 
 // --- mergeAnalysis (insert path: existing == nil) ---------------------------
@@ -356,6 +356,57 @@ func TestMergeAnalysisUpdatePathReplacesTheSameEnginesCubeEntry(t *testing.T) {
 	for _, ca := range got.AllCubeAnalyses {
 		if ca.AnalysisEngine == "XG" && ca.BestCubeAction != "Double, Take" {
 			t.Errorf("XG's entry in the set is the stale one: %+v", ca)
+		}
+	}
+}
+
+// TestErrorOfASourceWhateverTheOrder: a match's evaluation gives a play one
+// error, to the millipoint, whether it is stored first, joins another engine's,
+// or is read again over its stored self. The equities are chosen 64.8 mp apart,
+// 64 once each is rounded.
+func TestErrorOfASourceWhateverTheOrder(t *testing.T) {
+	file := func(engineLabel, depth, shallow string) domain.PositionAnalysis {
+		return domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+			{Move: "8/6 6/4", Equity: 0.5004, AnalysisEngine: engineLabel, AnalysisDepth: depth},
+			{Move: "13/11 6/4", Equity: 0.4356, AnalysisEngine: engineLabel, AnalysisDepth: shallow},
+			// Above the best, less examined: it ranks below it.
+			{Move: "24/20", Equity: 0.5310, AnalysisEngine: engineLabel, AnalysisDepth: shallow},
+		}}}
+	}
+	xg := func() domain.PositionAnalysis { return file("XG", "3-ply", "1-ply") }
+	other := func(label string) domain.PositionAnalysis {
+		a := file(label, "2-ply", "2-ply")
+		a.CheckerAnalysis.Moves[0].Equity = 0.6011
+		return a
+	}
+	comment := domain.PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "3-ply"}}
+	imported := func(existing *domain.PositionAnalysis, a domain.PositionAnalysis) *domain.PositionAnalysis {
+		m := mergeAnalysis(existing, a)
+		engine.RoundAnalysisForStorage(&m)
+		return &m
+	}
+	reread := func(existing *domain.PositionAnalysis, a domain.PositionAnalysis) *domain.PositionAnalysis {
+		m := deepenAnalysis(existing, a)
+		engine.RoundAnalysisForStorage(m)
+		return m
+	}
+	for name, got := range map[string]*domain.PositionAnalysis{
+		"alone":                           imported(nil, xg()),
+		"before gnubg":                    imported(imported(nil, xg()), other("GNUbg")),
+		"after gnubg":                     imported(imported(nil, other("GNUbg")), xg()),
+		"after a local engine":            imported(imported(nil, other("gammonNet v9")), xg()),
+		"read again":                      imported(imported(nil, xg()), xg()),
+		"read again shallower":            imported(imported(nil, xg()), file("XG", "2-ply", "1-ply")),
+		"with a cube added":               imported(imported(nil, xg()), comment),
+		"deepening gnubg":                 reread(imported(nil, other("GNUbg")), xg()),
+		"read again as a duplicate":       reread(imported(nil, xg()), xg()),
+		"a duplicate adding a cube":       reread(imported(nil, xg()), comment),
+		"a duplicate adding another view": reread(imported(nil, xg()), other("GNUbg")),
+	} {
+		moves := engine.ScoringCheckerMoves(got, nil, "13/11 6/4")
+		m := engine.PlayedCandidate(nil, moves, "13/11 6/4")
+		if m == nil || m.EquityError == nil || *m.EquityError != 0.065 || moves[0].Move != "8/6 6/4" {
+			t.Errorf("%s: scored in %+v, want 0.065 from 8/6 6/4", name, moves)
 		}
 	}
 }
