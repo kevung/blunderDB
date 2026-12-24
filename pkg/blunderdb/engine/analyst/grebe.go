@@ -231,7 +231,8 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 	noDouble, take, pass := float64(d.NoDouble), float64(d.DoubleTake), float64(d.DoublePass)
 	facts := chancesOf(d.Probs)
 	probs := [gammonnet.NumOutputs]float32(d.Probs)
-	facts.CubelessEquity = scale.FromSearch(gammonnet.CubelessValue(&probs, state))
+	cubelessNoDouble, cubelessDouble := scale.CubelessEquities(&probs, state)
+	facts.CubelessEquity = cubelessNoDouble
 	// The opponent beavers exactly when the doubled cube is worth less than
 	// nothing to the doubler; otherwise the rule changes no answer.
 	if may && pos.IsMoney() && pos.HasBeaver == 1 && take < 0 {
@@ -248,6 +249,8 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 		OpponentWinChances:        100 * facts.OpponentWinChance,
 		OpponentGammonChances:     100 * facts.OpponentGammonChance,
 		OpponentBackgammonChances: 100 * facts.OpponentBackgammonChance,
+		CubelessNoDoubleEquity:    cubelessNoDouble,
+		CubelessDoubleEquity:      cubelessDouble,
 		CubefulNoDoubleEquity:     noDouble,
 		CubefulNoDoubleError:      noDouble - best,
 		CubefulDoubleTakeEquity:   take,
@@ -273,13 +276,14 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 	return v, nil
 }
 
-// turn gives the chances of a cube verdict to the other side, its equities and
-// verdict staying the doubler's.
+// turn gives the chances of a cube verdict, and the cubeless equities they make,
+// to the other side; its cubeful equities and verdict stay the doubler's.
 func (v *Verdict) turn() {
 	c, f := v.Cube, v.PreRoll
 	c.PlayerWinChances, c.OpponentWinChances = c.OpponentWinChances, c.PlayerWinChances
 	c.PlayerGammonChances, c.OpponentGammonChances = c.OpponentGammonChances, c.PlayerGammonChances
 	c.PlayerBackgammonChances, c.OpponentBackgammonChances = c.OpponentBackgammonChances, c.PlayerBackgammonChances
+	c.CubelessNoDoubleEquity, c.CubelessDoubleEquity = -c.CubelessNoDoubleEquity, -c.CubelessDoubleEquity
 	f.PlayerWinChance, f.OpponentWinChance = f.OpponentWinChance, f.PlayerWinChance
 	f.PlayerGammonChance, f.OpponentGammonChance = f.OpponentGammonChance, f.PlayerGammonChance
 	f.PlayerBackgammonChance, f.OpponentBackgammonChance = f.OpponentBackgammonChance, f.PlayerBackgammonChance

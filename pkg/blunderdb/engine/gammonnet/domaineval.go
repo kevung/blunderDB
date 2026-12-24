@@ -531,6 +531,7 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 		}
 		return nil, nil, NoDouble, fmt.Errorf("gammonnet: could not evaluate the position for a cube decision")
 	}
+	cubelessNoDouble, cubelessDouble := scale.CubelessEquities(&probs, state)
 	preRoll := &PreRollFacts{
 		PlayerWinChance:          float64(probs[PWin]),
 		PlayerGammonChance:       float64(probs[PWinGammon]),
@@ -539,7 +540,7 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 		OpponentGammonChance:     float64(probs[PLoseGammon]),
 		OpponentBackgammonChance: float64(probs[PLoseBackgammon]),
 		// pos's own referential, like Cubeful*Equity (ADR-0016, ADR-0019).
-		CubelessEquity: scale.FromSearch(CubelessValue(&probs, state)),
+		CubelessEquity: cubelessNoDouble,
 	}
 
 	// owner is the searcher's root cube state: decision and leaves share it.
@@ -571,6 +572,8 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 		OpponentWinChances:        100 * (1 - float64(probs[PWin])),
 		OpponentGammonChances:     100 * float64(probs[PLoseGammon]),
 		OpponentBackgammonChances: 100 * float64(probs[PLoseBackgammon]),
+		CubelessNoDoubleEquity:    cubelessNoDouble,
+		CubelessDoubleEquity:      cubelessDouble,
 		CubefulNoDoubleEquity:     noDouble,
 		CubefulNoDoubleError:      noDouble - best,
 		CubefulDoubleTakeEquity:   doubleTake,

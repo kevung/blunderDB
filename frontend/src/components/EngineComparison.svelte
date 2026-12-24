@@ -1,5 +1,6 @@
 <script>
     import { depthText } from '../utils/depthLabel.js';
+    import { canonicalMove } from '../utils/moveNotation.js';
     // La comparaison inter-moteurs d'une Analyse : une ligne par moteur, qui dit
     // surtout leurs désaccords. Dans le panneau Analyse seulement (ADR-0017).
     import { t } from '../i18n';
@@ -20,19 +21,19 @@
     });
 
     /**
-     * Une ligne par moteur, avec son meilleur coup (la liste commune mêle les moteurs).
+     * Une ligne par moteur, avec le meilleur coup de sa source la plus profonde : la première,
+     * dans l'ordre où elles sont rangées. La liste fusionnée (checkerAnalysis) ne dit pas ce que
+     * pense chacun : un coup vu par deux moteurs n'y porte que l'un d'eux. Sans sources, un seul
+     * moteur a jugé, ou ce que chacun disait est perdu.
      */
     let checkerRows = $derived.by(() => {
-        const moves = analysis?.checkerAnalysis?.moves ?? [];
-        /** @type {Record<string, {engine: string, depth: string, move: string, equity: number}>} */
+        /** @type {Record<string, {engine: string, depth: string, move: string}>} */
         const best = {};
-        for (const m of moves) {
-            const engine = m.analysisEngine;
-            if (!engine) continue;
-            const equity = typeof m.equity === 'number' ? m.equity : Number.NEGATIVE_INFINITY;
-            if (!best[engine] || equity > best[engine].equity) {
-                best[engine] = { engine, depth: m.analysisDepth || '', move: m.move, equity };
-            }
+        for (const source of analysis?.allCheckerAnalyses ?? []) {
+            const engine = source.analysisEngine;
+            if (!engine || best[engine] || !source.moves?.length) continue;
+            const top = source.moves.reduce((/** @type {any} */ a, /** @type {any} */ m) => (m.equity > a.equity ? m : a));
+            best[engine] = { engine, depth: top.analysisDepth || source.analysisDepth || '', move: top.move };
         }
         return Object.values(best);
     });
@@ -42,7 +43,7 @@
     /** Les moteurs sont-ils d'accord ? Deux lignes suffisent à le dire. */
     let disagree = $derived.by(() => {
         if (rows.length < 2) return false;
-        const answers = rows.map((/** @type {any} */ r) => (kind === 'cube' ? r.verdict : r.move));
+        const answers = rows.map((/** @type {any} */ r) => (kind === 'cube' ? r.verdict : canonicalMove(r.move)));
         return answers.some((/** @type {any} */ a) => a !== answers[0]);
     });
 </script>

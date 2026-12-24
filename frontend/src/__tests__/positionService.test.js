@@ -1,5 +1,8 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { domain } from '../../wailsjs/go/models.js';
 
 const bindings = vi.hoisted(() => ({
     LoadAllPositions: vi.fn(() => Promise.resolve([])),
@@ -170,6 +173,14 @@ describe('out-of-order position views', () => {
             expect(bindings.LoadPositionView).not.toHaveBeenCalled();
             expect(get(positionStore).dice).toEqual([3, 1]);
             expect(get(commentTextStore)).toBe('');
+        });
+
+        // Sans elles, la comparaison des moteurs n'a que la liste fusionnée à lire.
+        test('les sources de chaque moteur arrivent au panneau', async () => {
+            const saved = JSON.parse(readFileSync(resolve(__dirname, '../../../testdata/two_engine_analysis.json'), 'utf8'));
+            bindings.LoadPositionView.mockResolvedValue({ analysis: domain.PositionAnalysis.createFrom(saved), comment: '' });
+            await showPosition(pos(1));
+            expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['Grebe', 'gammonNet']);
         });
 
         test('une analyse périmée, arrivée après la suivante, est ignorée', async () => {
