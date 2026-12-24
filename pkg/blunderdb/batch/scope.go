@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
@@ -31,12 +32,12 @@ const (
 // Scope is what an analysis batch works on. At most one of the four reaches is
 // given; none at all is the whole library. A reach given empty is a mistake
 // (Validate): a caller whose list came out empty asked for nothing, not for
-// everything.
+// everything; omitzero keeps it empty on the wire, where omitempty would drop it.
 type Scope struct {
-	Matches     []int64 `json:"matches,omitempty"`
-	Tournaments []int64 `json:"tournaments,omitempty"`
+	Matches     []int64 `json:"matches,omitzero"`
+	Tournaments []int64 `json:"tournaments,omitzero"`
 	// Positions is a list the caller holds: a selection, the results on screen.
-	Positions []int64 `json:"positions,omitempty"`
+	Positions []int64 `json:"positions,omitzero"`
 	// Query is a search, as the search bar takes it.
 	Query *string `json:"query,omitempty"`
 	// Cover is Missing when empty.
@@ -83,12 +84,23 @@ func (s Scope) Library() bool {
 	return s.Matches == nil && s.Tournaments == nil && s.Positions == nil && s.Query == nil
 }
 
-// Work is a scope gathered: the positions a batch evaluates.
+// Work is a scope gathered: the positions a batch goes through.
 type Work struct {
 	// IDs are ascending, each once.
 	IDs []int64
 	// beside holds those another source already evaluated.
 	beside map[int64]struct{}
+	// mixed holds those of beside no verdict may join (engine.MixesEngines).
+	mixed map[int64]struct{}
+}
+
+// Refuses reports a position the batch counts as refused, for the reason
+// returned, without evaluating it.
+func (w Work) Refuses(id int64) (analyst.Reason, bool) {
+	if _, ok := w.mixed[id]; ok {
+		return analyst.ReasonMixed, true
+	}
+	return "", false
 }
 
 // SettingsFor is s as position id is evaluated with: where another source
@@ -126,14 +138,11 @@ func Gather(ctx context.Context, st storage.Storage, tenant string, s Scope, set
 	if err != nil || s.Cover != Other {
 		return Work{IDs: missing}, err
 	}
-	beside, err := unheard(ctx, st, tenant, eng, reach)
+	beside, mixed, err := unheard(ctx, st, tenant, eng, reach)
 	if err != nil {
 		return Work{}, err
 	}
-	w := Work{IDs: append(missing, beside...), beside: make(map[int64]struct{}, len(beside))}
-	for _, id := range beside {
-		w.beside[id] = struct{}{}
-	}
+	w := Work{IDs: append(missing, beside...), beside: setOf(beside), mixed: mixed}
 	slices.Sort(w.IDs)
 	return w, nil
 }
@@ -248,18 +257,22 @@ func (s Scope) missing(ctx context.Context, st storage.Storage, tenant string, r
 // and eng did not. Left out are those whose evaluation was valued with another
 // match equity table than eng would use now, since one view would rank equities
 // of two tables (ADR-0068), and, when eng cannot use the library's table, the
-// match scores it would decline.
-func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst.Engine, reach map[int64]struct{}) ([]int64, error) {
-	var ids []int64
+// match scores it would decline. mixed is those among them whose analyses mix
+// engines: listed so that the batch says it leaves them.
+func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst.Engine, reach map[int64]struct{}) (ids []int64, mixed map[int64]struct{}, err error) {
+	mixed = map[int64]struct{}{}
 	keep := func(id int64, a *domain.PositionAnalysis) {
 		if hasEvaluation(a) && !eng.Identity().Holds(a) {
 			ids = append(ids, id)
+			if engine.MixesEngines(a) {
+				mixed[id] = struct{}{}
+			}
 		}
 	}
 	if reach == nil {
 		for rec, err := range st.Analyses().WithEngine(ctx, tenant, "") {
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			keep(rec.PositionID, rec.Analysis)
 		}
@@ -271,11 +284,11 @@ func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst
 		slices.Sort(all)
 		for chunk := range slices.Chunk(all, loadBatch) {
 			if err := ctx.Err(); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			loaded, err := st.Analyses().LoadMany(ctx, tenant, chunk)
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			for _, id := range chunk {
 				keep(id, loaded[id])
@@ -283,19 +296,20 @@ func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst
 		}
 	}
 	if len(ids) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	current, _, err := mets.Current(ctx, st, tenant)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	metID, _ := analyst.Table(eng, current, nil)
 	if metID != current {
 		if ids, err = moneyOnly(ctx, st, tenant, ids); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
-	return sameTable(ctx, st, tenant, ids, ids, metID)
+	ids, err = sameTable(ctx, st, tenant, ids, ids, metID)
+	return ids, mixed, err
 }
 
 // hasEvaluation reports whether a says anything of its position beyond its XGID.

@@ -33,6 +33,9 @@ const (
 	PartRefusedBeaver Part = "refused-beaver"
 	PartRefusedTable  Part = "refused-met"
 	PartRefusedRange  Part = "refused-range"
+	// PartRefusedMixed is the positions whose analyses mix engines
+	// (analyst.ReasonMixed).
+	PartRefusedMixed Part = "refused-mixed"
 	// PartRefusedOther is what no engine of this build evaluates: nothing to
 	// decide, or a refusal without a reason of its own.
 	PartRefusedOther Part = "refused-other"
@@ -48,11 +51,13 @@ func partOfReason(r analyst.Reason) Part {
 		return PartRefusedTable
 	case analyst.ReasonRange:
 		return PartRefusedRange
+	case analyst.ReasonMixed:
+		return PartRefusedMixed
 	}
 	return PartRefusedOther
 }
 
-// Tally counts what a batch did. Refused is the sum of its four parts.
+// Tally counts what a batch did. Refused is the sum of its five parts.
 type Tally struct {
 	Evaluated int `json:"evaluated"`
 	// Recourse is the part of Evaluated gammonNet answered for in the place of
@@ -65,6 +70,7 @@ type Tally struct {
 	RefusedBeaver int `json:"refusedBeaver"`
 	RefusedTable  int `json:"refusedTable"`
 	RefusedRange  int `json:"refusedRange"`
+	RefusedMixed  int `json:"refusedMixed"`
 	RefusedOther  int `json:"refusedOther"`
 	Failed        int `json:"failed"`
 	// FailedReason is what the last failure said, empty when there is none.
@@ -165,9 +171,9 @@ func (r *Record) Tally() Tally {
 	c := r.counts
 	t := Tally{
 		Evaluated: c[PartEvaluated], Recourse: len(r.recourse), Errors: len(r.errors), Failed: c[PartFailed],
-		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedOther],
+		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
 		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
-		RefusedRange: c[PartRefusedRange], RefusedOther: c[PartRefusedOther],
+		RefusedRange: c[PartRefusedRange], RefusedMixed: c[PartRefusedMixed], RefusedOther: c[PartRefusedOther],
 	}
 	if t.Failed > 0 {
 		t.FailedReason = r.failure

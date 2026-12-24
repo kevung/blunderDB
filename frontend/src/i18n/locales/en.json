@@ -4134,6 +4134,7 @@
         "refusedBeaver": "Beaver",
         "refusedTable": "Equity table",
         "refusedRange": "Score or cube",
+        "refusedMixed": "Mixed sources",
         "refusedOther": "Other",
         "failed": "Failed",
         "chipEnded": "Finished analyses: {n}",

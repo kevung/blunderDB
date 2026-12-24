@@ -202,7 +202,8 @@ type gammonNetBatchResult struct {
 	outcome  batch.Outcome
 	reason   analyst.Reason
 	err      error // of a failure
-	// known: an earlier pass refused the position already.
+	// known: refused without a search, an earlier pass having refused the
+	// position or the batch itself (batch.Work.Refuses).
 	known bool
 }
 
@@ -330,6 +331,9 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				var why analyst.Reason
 				known := false
 				if pos != nil {
+					why, known = work.Refuses(id)
+				}
+				if pos != nil && !known {
 					why, known = refused.Known(library, *pos, mine, metID)
 				}
 				if !known {

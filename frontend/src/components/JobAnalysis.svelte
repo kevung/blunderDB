@@ -25,6 +25,7 @@
             { part: 'refused-beaver', label: 'calculs.refusedBeaver', n: detail.refusedBeaver, reason: true },
             { part: 'refused-met', label: 'calculs.refusedTable', n: detail.refusedTable, reason: true },
             { part: 'refused-range', label: 'calculs.refusedRange', n: detail.refusedRange, reason: true },
+            { part: 'refused-mixed', label: 'calculs.refusedMixed', n: detail.refusedMixed, reason: true },
             { part: 'refused-other', label: 'calculs.refusedOther', n: detail.refusedOther, reason: true },
             { part: 'failed', label: 'calculs.failed', n: detail.failed }
         ].filter((p) => p.n > 0)

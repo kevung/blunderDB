@@ -4134,6 +4134,7 @@
         "refusedBeaver": "Beaver",
         "refusedTable": "Table d'équité",
         "refusedRange": "Score ou videau",
+        "refusedMixed": "Sources mêlées",
         "refusedOther": "Autres",
         "failed": "Échouées",
         "chipEnded": "Analyses finies : {n}",

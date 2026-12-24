@@ -136,6 +136,10 @@ func eachSource(a *domain.PositionAnalysis, visit func(label, depth string)) {
 // engine's (leads): it then stands beside it, among the sources, and the view
 // the columns are derived from stays as it was.
 //
+// A row that MixesEngines is returned as it stands: the verdict of a play has
+// nowhere to stand there but among the moves the errors are measured in
+// (ADR-0124).
+//
 // Everything else the row holds is not this engine's to drop and is kept: the
 // other engines' entries (ADR-0013), the rollouts (ADR-0060), the moves and
 // cube actions played there — they feed the denormalised error columns the
@@ -158,6 +162,9 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 	}
 
 	kept := id.Without(existing)
+	if verdict.CheckerAnalysis != nil && MixesEngines(&kept) {
+		return *existing
+	}
 	if !kept.CreationDate.IsZero() {
 		out.CreationDate = kept.CreationDate
 	}
@@ -172,24 +179,15 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 	}
 
 	out.AllCheckerAnalyses = MergeAnalysisCheckerSources(&kept, &out)
-	if verdictMoves := out.CheckerAnalysis; verdictMoves == nil {
+	if out.CheckerAnalysis == nil {
 		out.CheckerAnalysis = kept.CheckerAnalysis
-	} else if kept.CheckerAnalysis != nil {
-		switch {
-		case out.AllCheckerAnalyses == nil:
-			// The kept view mixes engines and says no source apart: the
-			// verdict has nowhere to stand but in it.
-			out.CheckerAnalysis = &domain.CheckerAnalysis{
-				Moves: MergeCheckerMoves(kept.CheckerAnalysis.Moves, verdictMoves.Moves),
-			}
-		case !id.leads(checkerEngines(existing), checkerEngines(&kept)):
-			out.CheckerAnalysis = kept.CheckerAnalysis
-			out.AnalysisType, out.AnalysisEngineVersion = kept.AnalysisType, kept.AnalysisEngineVersion
-			slices.SortStableFunc(out.AllCheckerAnalyses, func(a, b domain.CheckerSourceAnalysis) int {
-				return boolRank(id.Owns(a.AnalysisEngine)) - boolRank(id.Owns(b.AnalysisEngine))
-			})
-			SortCheckerSources(out.AllCheckerAnalyses)
-		}
+	} else if kept.CheckerAnalysis != nil && !id.leads(checkerEngines(existing), checkerEngines(&kept)) {
+		out.CheckerAnalysis = kept.CheckerAnalysis
+		out.AnalysisType, out.AnalysisEngineVersion = kept.AnalysisType, kept.AnalysisEngineVersion
+		slices.SortStableFunc(out.AllCheckerAnalyses, func(a, b domain.CheckerSourceAnalysis) int {
+			return boolRank(id.Owns(a.AnalysisEngine)) - boolRank(id.Owns(b.AnalysisEngine))
+		})
+		SortCheckerSources(out.AllCheckerAnalyses)
 	}
 	if kept.CheckerAnalysis == nil || out.CheckerAnalysis != kept.CheckerAnalysis {
 		rankVerdict(out.CheckerAnalysis)
@@ -217,6 +215,13 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 
 	out.Rollouts = domain.MergeRollouts(kept.Rollouts, out.Rollouts)
 	return out
+}
+
+// MixesEngines reports a view of the candidate moves merged from several engines
+// that keeps no source apart, as they were written before the sources were kept:
+// what each engine said is lost, and such a view is left as it is (ADR-0124).
+func MixesEngines(a *domain.PositionAnalysis) bool {
+	return len(mergedCheckerMoves(a)) > 0 && CheckerSources(a) == nil
 }
 
 // leads is the one rule that says whether a verdict of this engine is a
@@ -273,6 +278,8 @@ func boolRank(b bool) int {
 // wrote, at any version; a never shares its slices with it. A primary view this
 // engine had a part in falls back to the first source of another engine, or to
 // none: what is left of a list mixing the two is not what the other one said.
+// A view that would still mix engines without this one stays whole
+// (MixesEngines).
 func (id Identity) Without(a *domain.PositionAnalysis) domain.PositionAnalysis {
 	out := *a
 	if a.CheckerAnalysis != nil {
@@ -291,6 +298,9 @@ func (id Identity) Without(a *domain.PositionAnalysis) domain.PositionAnalysis {
 		}
 	}
 	out.AllCheckerAnalyses = id.others(a.AllCheckerAnalyses)
+	if a.AllCheckerAnalyses == nil && MixesEngines(&out) {
+		out.CheckerAnalysis = &domain.CheckerAnalysis{Moves: slices.Clone(a.CheckerAnalysis.Moves)}
+	}
 	var others []domain.DoublingCubeAnalysis
 	for _, ca := range a.AllCubeAnalyses {
 		if !id.Owns(ca.AnalysisEngine) {

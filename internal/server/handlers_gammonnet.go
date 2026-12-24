@@ -49,8 +49,12 @@ type gammonnetAnalyzeReq struct {
 	Ply        *int `json:"ply,omitempty"`
 	PruneK     int  `json:"pruneK"`
 	Candidates int  `json:"candidates"`
-	// The positions to sweep, the tenant's whole library when none is given; one
-	// given empty is refused.
+	// Library asks for the tenant's whole library. A body that names no reach
+	// without it is refused: a list null, misspelt or lost on the way would
+	// otherwise sweep everything.
+	Library bool `json:"library,omitempty"`
+	// The positions to sweep in the place of the library; a reach given empty is
+	// refused.
 	// "cover" is "missing" (the default) or "other" on analyzeMissing, and is
 	// always "stale" on sweepStale.
 	batch.Scope
@@ -105,7 +109,7 @@ func (s *Server) handleGammonNetSweepStale(w http.ResponseWriter, r *http.Reques
 func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, covers ...batch.Cover) {
 	var req gammonnetAnalyzeReq
 	if r.ContentLength != 0 {
-		if err := decodeJSON(r, &req); err != nil {
+		if err := decodeStrictJSON(r, &req); err != nil {
 			writeDecodeError(w, "invalid JSON body", err)
 			return
 		}
@@ -132,6 +136,14 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, cover
 	}
 	if err := req.Validate(); err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
+		return
+	}
+	if whole := req.Scope.Library(); whole != req.Library {
+		msg := `name what to analyse: "matches", "tournaments", "positions", "query", or "library": true for the whole library`
+		if req.Library {
+			msg = `"library" is the whole library: it combines with no "matches", "tournaments", "positions" or "query"`
+		}
+		writeErrorCode(w, CodeInvalid, msg)
 		return
 	}
 	if !slices.Contains(covers, req.Cover) {
@@ -250,7 +262,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		analysis *domain.PositionAnalysis
 		outcome  batch.Outcome
 		reason   analyst.Reason
-		known    bool // an earlier sweep refused the position already
+		known    bool // refused without a search, by an earlier sweep or by batch.Work.Refuses
 		err      error
 	}
 
@@ -270,7 +282,10 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			var analysis *domain.PositionAnalysis
 			var err error
 			mine := work.SettingsFor(pos.ID, settings)
-			why, known := s.refused.Known(scope, pos, mine, metID)
+			why, known := work.Refuses(pos.ID)
+			if !known {
+				why, known = s.refused.Known(scope, pos, mine, metID)
+			}
 			if !known {
 				analysis, err = analyst.Analyze(ev, pos, met, mine, played[pos.ID]...)
 				why = analyst.RefusalReason(err)
@@ -358,11 +373,13 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		if found == nil {
 			found = []int64{}
 		}
+		counts := record.Tally()
 		return map[string]any{
 			"errors": len(found), "errorIds": found,
 			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
-			"refusedRange": refusals.RefusedRange, "failed": failed, "failedReason": record.Tally().FailedReason,
+			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
+			"failed": failed, "failedReason": counts.FailedReason,
 		}
 	}
 	if ctx.Err() != nil {

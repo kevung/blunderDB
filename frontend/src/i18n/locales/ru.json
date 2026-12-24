@@ -4134,6 +4134,7 @@
         "refusedBeaver": "Бивер",
         "refusedTable": "Таблица эквити",
         "refusedRange": "Счёт или куб",
+        "refusedMixed": "Смешанные источники",
         "refusedOther": "Прочие",
         "failed": "Не удались",
         "chipEnded": "Завершённые анализы: {n}",

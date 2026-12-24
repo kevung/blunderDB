@@ -40,7 +40,7 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"engine":"gammonNet"}`)
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"engine":"gammonNet"}`)
 	theirs := bearoffRacePosition()
 	theirs.Board.Points[1].Checkers, theirs.Board.Points[2].Checkers = 1, 2
 	theirsID, err := s.Positions().Save(ctx, "1", &theirs)
@@ -102,10 +102,10 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
 		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "between 0 and 2"},
 		{"evaluate", `{` + pos + `,"engine":"nobody"}`, 400, "unknown analysis engine"},
-		{"analyzeMissing", `{"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"level":"-2-ply"}`, 400, "no level"},
-		{"sweepStale", `{"engine":"Grebe","ply":3}`, 400, "no number of plies"},
+		{"sweepStale", `{"library":true,"engine":"Grebe","ply":3}`, 400, "no number of plies"},
 		{"compare", `{"engine":"Grebe"}`, 400, "gammonNet only"},
 		{"compare", `{"engine":"gammonnet"}`, 200, ""},
 		{"cubeMatrix", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
@@ -129,7 +129,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code, out := call("/v1/gammonnet.analyzeMissing", `{"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
+	if code, out := call("/v1/gammonnet.analyzeMissing", `{"library":true,"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
 		t.Fatalf("the sweep: %d %s", code, out)
 	}
 	if a, err := s.Analyses().Load(ctx, "1", id); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version || storedDepth(a) != "Smart" {
@@ -164,11 +164,11 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + scored + `}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + pos + `}`, 200, analyst.GrebeIdentity.Version},
-		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":1`},
-		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":0`},
-		{"analyzeMissing", ``, 200, `"recourse":1`},
-		{"analyzeMissing", ``, 200, `"total":0`},
-		{"sweepStale", ``, 200, `"total":0`},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":1`},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":0`},
+		{"analyzeMissing", `{"library":true}`, 200, `"recourse":1`},
+		{"analyzeMissing", `{"library":true}`, 200, `"total":0`},
+		{"sweepStale", `{"library":true}`, 200, `"total":0`},
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
@@ -206,8 +206,8 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 		last       int64 // the last position left analysed before the sweep
 		least      int
 	}{
-		{"analyzeMissing", `{"ply":0,"candidates":3}`, 0, 200},
-		{"sweepStale", `{"ply":1,"candidates":3}`, 60, 20},
+		{"analyzeMissing", `{"library":true,"ply":0,"candidates":3}`, 0, 200},
+		{"sweepStale", `{"library":true,"ply":1,"candidates":3}`, 60, 20},
 	} {
 		before, err := drainPositions(ctx, s, "1")
 		if err != nil {
@@ -283,8 +283,10 @@ func TestSweepScopes(t *testing.T) {
 	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
 		t.Errorf("beside gammonNet: %s", out)
 	}
-	for _, body := range []string{`{"cover":"stale"}`, `{"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`,
-		`{"matches":[],"positions":[]}`, `{"tournaments":[]}`, `{"query":""}`} {
+	for _, body := range []string{`{"library":true,"cover":"stale"}`, `{"library":true,"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`,
+		`{"matches":[],"positions":[]}`, `{"tournaments":[]}`, `{"query":""}`,
+		``, `{}`, `null`, `{"positions":null}`, `{"matches":null}`, `{"tournaments":null}`, `{"query":null}`, `{"cover":"other"}`,
+		`{"match":[99]}`, `{"library":true,"match":[99]}`, `{"library":true,"matches":[99]}`} {
 		if out := post("/v1/gammonnet.analyzeMissing", body); !strings.Contains(out, `"invalid`) {
 			t.Errorf("%s: %s, want a refusal", body, out)
 		}
@@ -292,7 +294,7 @@ func TestSweepScopes(t *testing.T) {
 	if out := post("/v1/gammonnet.analyzeMissing", `{"matches":[999]}`); !strings.Contains(out, `"not_found`) {
 		t.Errorf("a match the tenant has not: %s", out)
 	}
-	if out := post("/v1/gammonnet.sweepStale", `{"cover":"missing"}`); !strings.Contains(out, `"invalid`) {
+	if out := post("/v1/gammonnet.sweepStale", `{"library":true,"cover":"missing"}`); !strings.Contains(out, `"invalid`) {
 		t.Errorf("sweepStale fills no gap: %s", out)
 	}
 }

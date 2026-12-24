@@ -165,7 +165,14 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 	a.libs.mu.Lock()
 	defer a.libs.mu.Unlock()
 	matches := spec.matches()
-	group, db, err := a.borrowLibraryLocked(spec.group)
+	var group int
+	var db *database.Database
+	var err error
+	if spec.opening != nil {
+		group, db, err = a.borrowOpeningLocked(spec.group, *spec.opening)
+	} else {
+		group, db, err = a.borrowLibraryLocked(spec.group)
+	}
 	if err != nil {
 		return group, 0, err
 	}

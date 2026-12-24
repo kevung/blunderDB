@@ -32,6 +32,9 @@ type analysisSpec struct {
 	// replaces: an automatic batch, one in flight at a time. The user's own
 	// analyses queue instead.
 	replaces bool
+	// opening is the library a run again must still find (analysisRun.opening),
+	// nil for a first launch.
+	opening *uint64
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
 }
@@ -115,23 +118,23 @@ func (s *analysisRuns) get(id int64) (*analysisRun, error) {
 // another file: the ids would name other positions there.
 var ErrAnotherLibrary = errors.New("the library this analysis worked on is no longer open")
 
-// openRun is the run of task id, its library still open.
-func (a *App) openRun(id int64) (*analysisRun, error) {
-	r, err := a.analyses.get(id)
-	if err != nil {
-		return nil, err
+// borrowOpeningLocked is borrowLibraryLocked for ids read in one opening of a
+// library (database.Opening): the handle lent is on that one, or the answer is
+// ErrAnotherLibrary. The opening is read on the handle lent, so nothing can open
+// another file between the check and the loan.
+func (a *App) borrowOpeningLocked(group int, opening uint64) (int, *database.Database, error) {
+	group, db, err := a.borrowLibraryLocked(group)
+	var busy *database.BusyError
+	switch {
+	case errors.As(err, &busy):
+		return group, nil, err
+	case err != nil:
+		return group, nil, ErrAnotherLibrary
+	case database.Opening(db) != opening:
+		db.Close()
+		return group, nil, ErrAnotherLibrary
 	}
-	a.libs.mu.Lock()
-	defer a.libs.mu.Unlock()
-	a.libs.init()
-	carrier := a.db
-	if r.spec.group != a.libs.active {
-		carrier = a.libs.parked[r.spec.group]
-	}
-	if carrier == nil || database.Opening(carrier) != r.opening {
-		return nil, ErrAnotherLibrary
-	}
-	return r, nil
+	return group, db, nil
 }
 
 // AnalysisRequest is an analysis as the user launches it.
@@ -230,7 +233,7 @@ func (a *App) launch(spec analysisSpec) (int64, error) {
 // RestartAnalysis runs again the analysis of the ended task id, over what is
 // still to do, and returns the new task's id.
 func (a *App) RestartAnalysis(id int64) (int64, error) {
-	r, err := a.openRun(id)
+	r, err := a.analyses.get(id)
 	if err != nil {
 		return 0, err
 	}
@@ -239,24 +242,28 @@ func (a *App) RestartAnalysis(id int64) (int64, error) {
 			return 0, fmt.Errorf("task %d has not ended", id)
 		}
 	}
-	return a.launch(r.spec)
+	spec := r.spec
+	spec.opening = &r.opening
+	return a.launch(spec)
 }
 
 // AnalysisIDs lists the positions behind one count of the analysis task id
 // (batch.Part), while it runs as once it has ended.
 func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
-	r, err := a.openRun(id)
+	r, err := a.analyses.get(id)
 	if err != nil {
 		return nil, err
 	}
-	ids := r.record.IDs(batch.Part(part))
-	// A match deleted since took its positions with it: the counts follow, and
-	// say what the lists open.
-	_, db, err := a.borrowLibrary(r.spec.group)
+	a.libs.mu.Lock()
+	_, db, err := a.borrowOpeningLocked(r.spec.group, r.opening)
+	a.libs.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
 	defer db.Close()
+	ids := r.record.IDs(batch.Part(part))
+	// A match deleted since took its positions with it: the counts follow, and
+	// say what the lists open.
 	held, err := database.HeldPositions(a.batchCtx(), db, ids)
 	if err != nil || len(held) == len(ids) {
 		return held, err

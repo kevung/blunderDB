@@ -190,7 +190,7 @@ func TestQuotaRefusesAnalysisOnceSpent(t *testing.T) {
 		{"/v1/gammonnet.rolls", rollsReq{XGID: xgid}},
 		{"/v1/gammonnet.scoreMap", scoreMapReq{XGID: xgid}},
 		{"/v1/gammonnet.compare", gammonnetCompareReq{}},
-		{"/v1/gammonnet.analyzeMissing", nil},
+		{"/v1/gammonnet.analyzeMissing", gammonnetAnalyzeReq{Library: true}},
 	} {
 		resp := post(t, ts, c.path, c.body)
 		status, e := errorOf(t, resp)
@@ -243,7 +243,7 @@ func TestQuotaStopsSweepMidway(t *testing.T) {
 	}
 	srv.quota.charge(testTenant, time.Second-time.Nanosecond)
 
-	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", gammonnetAnalyzeReq{Ply: new(0)})
+	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", gammonnetAnalyzeReq{Library: true, Ply: new(0)})
 	defer resp.Body.Close()
 	var last map[string]any
 	dec := json.NewDecoder(resp.Body)

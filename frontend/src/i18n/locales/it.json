@@ -4134,6 +4134,7 @@
         "refusedBeaver": "Beaver",
         "refusedTable": "Tabella di equità",
         "refusedRange": "Punteggio o cubo",
+        "refusedMixed": "Fonti mescolate",
         "refusedOther": "Altre",
         "failed": "Fallite",
         "chipEnded": "Analisi finite: {n}",

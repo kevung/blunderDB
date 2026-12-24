@@ -219,7 +219,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, FailedReason: record.Tally().FailedReason,
 			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
-			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, Jobs: *jobs,
+			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
 		}.with(settings, scope))
 	}
 	if cancelled {
@@ -236,6 +236,9 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 	if n := summary.Recourse; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d of them evaluated by gammonNet: %s declines them.\n", n, settings.Engine)
+	}
+	if n := record.Tally().RefusedMixed; n > 0 {
+		fmt.Fprintf(cli.stdout(), "%d position(s) left as they are: their analyses mix several engines without saying which said what.\n", n)
 	}
 	if summary.Total() > 0 {
 		for _, r := range []struct {
@@ -286,6 +289,9 @@ type analyzeResult struct {
 	RefusedBeaver int `json:"refused_beaver,omitempty"`
 	RefusedTable  int `json:"refused_table,omitempty"`
 	RefusedRange  int `json:"refused_range,omitempty"`
+	// RefusedMixed is the part of Refused whose analyses mix engines, their
+	// sources not kept: no engine's verdict joins them.
+	RefusedMixed int `json:"refused_mixed,omitempty"`
 	// Ply and PruneK are gammonNet's; another engine names itself and its
 	// level instead.
 	Engine     string `json:"engine,omitempty"`
