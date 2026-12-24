@@ -51,11 +51,12 @@ export function anchorSlot(request, actions) {
     }
     const ms = request.afterMs;
     if (ms === null) return Math.min(request.at, actions.length);
-    let slot =
-        actions.findLastIndex((a) => {
-            const at = repereOf(a);
-            return at !== null && (at < ms || (at === ms && !isWhollyProposed(a)));
-        }) + 1;
+    // The action itself first: a Proposition after it may carry an earlier instant, the one the decoder
+    // gave to the very roll the user has just inserted.
+    let before = actions.findLastIndex((a) => repereOf(a) === ms && !isWhollyProposed(a));
+    if (before < 0) before = actions.findIndex((a) => repereOf(a) === ms);
+    if (before < 0) before = actions.findLastIndex((a) => (repereOf(a) ?? ms) < ms);
+    let slot = before + 1;
     while (slot < actions.length && !isWhollyProposed(actions[slot]) && repereOf(actions[slot]) === null) slot++;
     return slot;
 }

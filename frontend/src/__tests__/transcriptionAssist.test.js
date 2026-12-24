@@ -23,6 +23,16 @@ describe('acceptUpToPlan', () => {
         expect(acceptUpToPlan(doc([null, 'uncertain', 'sure']), 2)).toEqual({ gesture: null, goTo: 1 });
     });
 
+    test('nothing greyed, changed or less sure than when it was clicked', () => {
+        const ann = doc(['sure', 'sure', 'sure', 'sure']);
+        const { actions } = ann.document;
+        expect(acceptUpToPlan(ann, 3, actions, 2).gesture).toEqual({ Kind: 'assist_accept', To: 2 });
+        expect(acceptUpToPlan(ann, 3, actions, 0)).toEqual({ gesture: null, goTo: null });
+        const other = actions.with(1, { ...actions[1], dice: [6, 6] });
+        expect(acceptUpToPlan(ann, 3, other).gesture).toEqual({ Kind: 'assist_accept', To: 1 });
+        expect(acceptUpToPlan(ann, 3, doc(['sure', 'check', 'sure', 'sure']).document.actions).gesture).toEqual({ Kind: 'assist_accept', To: 1 });
+    });
+
     test('an unsure one past the cursor does not matter', () => {
         expect(acceptUpToPlan(doc(['sure', 'sure', 'check']), 1)).toEqual({ gesture: { Kind: 'assist_accept', To: 2 }, goTo: null });
     });

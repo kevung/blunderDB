@@ -2,22 +2,31 @@ package transcription
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
+	"github.com/kevung/blunderdb/pkg/blunderdb/assist/assisttest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
 // said is a gesture and what the panel reads of the draft it leaves.
 type said struct {
-	Gesture map[string]any         `json:"gesture,omitempty"`
-	Moved   transcript.GestureKind `json:"moved,omitempty"`
-	Cursor  int                    `json:"cursor"`
-	Entry   *transcript.EntryInfo  `json:"entry,omitempty"`
-	Actions []transcript.Action    `json:"actions"`
+	Gesture  map[string]any         `json:"gesture,omitempty"`
+	Revision int64                  `json:"revision"`
+	Moved    transcript.GestureKind `json:"moved,omitempty"`
+	Cursor   int                    `json:"cursor"`
+	Entry    *transcript.EntryInfo  `json:"entry,omitempty"`
+	// Expects and Side are what the end of the document awaits, and from whom.
+	Expects string              `json:"expects"`
+	Side    int                 `json:"side"`
+	Actions []transcript.Action `json:"actions"`
 	// Plays are the notations of the Actions.
 	Plays []string `json:"plays"`
 }
@@ -33,6 +42,7 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 	if err != nil {
 		t.Fatal(err)
 	}
+	delete(sent, "Header")
 	for k, v := range sent {
 		if v == nil || k != "Kind" && k != "At" && k != "To" && reflect.ValueOf(v).IsZero() {
 			delete(sent, k)
@@ -42,7 +52,7 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 	for i, a := range st.Annotated.Actions {
 		plays[i] = a.Notation
 	}
-	return said{sent, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, st.Annotated.Document.Actions, plays}
+	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays}
 }
 
 // The gestures a decoding meets, on a draft of two rolls typed and six proposed, and the
@@ -92,6 +102,11 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		return transcript.Gesture{Kind: transcript.GestureAssistWithdraw, At: from, To: to}
 	}
 
+	restated := lot(2, 2, 8)
+	for i := range restated.Actions {
+		restated.Actions[i].Assist = &transcript.Assist{State: transcript.AssistUncertain}
+	}
+
 	full := append(append([]transcript.Action{}, m[:2]...), proposed(2, 8)...)
 	playOnly := append([]transcript.Action{}, m[:3]...)
 	playOnly[2].Assist = &transcript.Assist{State: transcript.AssistCheck, PlayOnly: true}
@@ -102,7 +117,7 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		does  []transcript.Gesture
 	}{
 		"otherPlay":       {full, []transcript.Gesture{to(3), pick(4), validate}},
-		"otherRoll":       {full, []transcript.Gesture{to(3), die(5), die(2), pick(1), validate}},
+		"otherRoll":       {full, []transcript.Gesture{to(3), die(5), die(2), pick(0), pick(1), validate}},
 		"correctUser":     {full, []transcript.Gesture{to(1), pick(4), validate}},
 		"insert":          {full, []transcript.Gesture{to(3), kind(transcript.GestureInsertBefore), die(5), die(2), pick(1), validate}},
 		"confirm":         {full, []transcript.Gesture{to(3), validate, undo, redo}},
@@ -124,9 +139,14 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		"dieUnderLot":     {full, []transcript.Gesture{to(3), die(5), lot(2, 2, 4), die(2)}},
 		"typedAtTheEnd":   {full, []transcript.Gesture{to(8), die(5), die(2), pick(1), validate}},
 		"recalculation":   {full, []transcript.Gesture{to(1), pick(4), validate, lot(2, 2, 4), undo, undo, redo, redo}},
-		"doubled":         {full, []transcript.Gesture{to(8), cube(double, 85000), cube(take, 86000), lot(2, 2, 4), lot(4, 4, 8)}},
+		"doubled":         {full, []transcript.Gesture{cube(double, 85000), cube(take, 86000), to(1), pick(4), validate, lot(2, 2, 4), lot(4, 4, 8)}},
 		"doubledBetween":  {full, []transcript.Gesture{to(4), kind(transcript.GestureInsertBefore), cube(double, 45000), cube(take, 46000), lot(2, 2, 4), lot(6, 4, 8)}},
-		"accepts":         {full, []transcript.Gesture{to(7), {Kind: transcript.GestureAssistAccept, To: 5}}},
+		"corrections":     {full, []transcript.Gesture{to(3), pick(4), validate, to(1), pick(4), validate}},
+		"closedCorrected": {closed, []transcript.Gesture{to(1), pick(4), validate}},
+		"unsureLot":       {full, []transcript.Gesture{to(1), pick(4), validate, restated}},
+		"restated":        {full, []transcript.Gesture{restated, undo}},
+		"deletePlayOnly":  {playOnly, []transcript.Gesture{to(2), kind(transcript.GestureDelete)}},
+		"accepts":         {full, []transcript.Gesture{to(7), {Kind: transcript.GestureAssistAccept, To: 5}, to(5)}},
 	}
 	out := map[string][]said{}
 	for name, story := range stories {
@@ -148,12 +168,19 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		}
 	}
 
-	raw, err := json.Marshal(out)
+	keepFixture(t, "assist-gestures.json", out)
+}
+
+// keepFixture compares what the engine said with the file the frontend tests read,
+// rewritten under -update-fixtures; a gesture a line, for the diffs.
+func keepFixture(t *testing.T, name string, said any) {
+	t.Helper()
+	raw, err := json.Marshal(said)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw = append(bytes.ReplaceAll(raw, []byte(`]},{"gesture"`), []byte("]},\n{\"gesture\"")), '\n')
-	path := filepath.Join("..", "..", "..", "frontend", "src", "__tests__", "fixtures", "assist-gestures.json")
+	raw = append(bytes.ReplaceAll(raw, []byte(`]},{"`), []byte("]},\n{\"")), '\n')
+	path := filepath.Join("..", "..", "..", "frontend", "src", "__tests__", "fixtures", name)
 	if *updateFixtures {
 		if err := os.WriteFile(path, raw, 0o644); err != nil {
 			t.Fatal(err)
@@ -165,5 +192,113 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 	}
 	if !bytes.Equal(bytes.ReplaceAll(kept, []byte("\r\n"), []byte("\n")), raw) {
 		t.Errorf("%s is stale: run this test with -update-fixtures", path)
+	}
+}
+
+// step is one exchange of a correction: a gesture of the user and its answer, with the
+// plays of the roll the Cursor is then on; or a decoding asked from a slot, each batch
+// and the draft it leaves.
+type step struct {
+	said
+	Candidates []Candidate   `json:"candidates,omitempty"`
+	At         *int          `json:"at,omitempty"`
+	Batches    []AssistBatch `json:"batches,omitempty"`
+	After      []said        `json:"after,omitempty"`
+}
+
+// The dice and the board of one roll are misread, and what is proposed after it starts
+// from a wrong board; or the video misses the roll, the assistant fills the gap at an
+// instant of its own and the user, who saw it fall later, inserts it. The user corrects that one
+// roll, and the decoding that starts over right after it gives the match as it was played. The panel's test replays the user's keys against these
+// answers and has to ask for the same decodings: neither side stands on a double alone.
+func TestAssist_ACorrectionGivesTheRestOfTheMatchBack(t *testing.T) {
+	const wrong = 3
+	out := map[string][]step{}
+	for _, name := range []string{"misread", "missed"} {
+		t.Run(name, func(t *testing.T) {
+			doc, shown := filmedRollsOf(t, 9)
+			if name == "misread" {
+				pos := domain.Position{Board: shown[wrong].Before, PlayerOnRoll: doc.Actions[wrong].Side, DecisionType: domain.CheckerAction, Dice: [2]int{6, 2}}
+				shown[wrong].Dice = pos.Dice
+				shown[wrong+1].Before = domain.LegalMoves(&pos)[0].Result.Board
+			} else {
+				shown = slices.Delete(shown, wrong, wrong+1)
+			}
+			trace := assist.Trace{}
+			if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
+				t.Fatal(err)
+			}
+			svc := New(newStore(t), Options{})
+			st := draft(t, svc, doc.Header, nil)
+			steps := []step{{said: saidOf(t, nil, st)}}
+			decode := func(at int) {
+				s := step{At: &at}
+				for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{At: at, Trace: trace, NoPrior: true}, nil) {
+					if err != nil {
+						t.Fatal(err)
+					}
+					st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}})
+					s.Batches = append(s.Batches, b)
+					s.After = append(s.After, saidOf(t, nil, st))
+				}
+				s.said = saidOf(t, nil, st)
+				steps = append(steps, s)
+			}
+			plays := func() []Candidate {
+				if e := st.Annotated.Entry; e == nil || e.Dice[1] == 0 {
+					return nil
+				}
+				c, err := svc.Candidates(context.Background(), "", st.ID, "", 0, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return c.Candidates
+			}
+			does := func(g transcript.Gesture) {
+				st = play(t, svc, "", st, []transcript.Gesture{g})
+				steps = append(steps, step{said: saidOf(t, &g, st), Candidates: plays()})
+			}
+
+			decode(0)
+			if name == "misread" {
+				got, want := st.Annotated.Actions, transcript.Replay(doc, 0).Actions
+				if len(got) <= wrong+1 || got[wrong].After == want[wrong].After || got[wrong+1].After == want[wrong+1].After {
+					t.Fatal("the decoding was right without a correction, or right again at once")
+				}
+			}
+
+			truth := doc.Actions[wrong]
+			does(transcript.Gesture{Kind: transcript.GestureCursorTo, At: wrong})
+			first := transcript.Gesture{Kind: transcript.GestureEnterDie, Die: truth.Dice[0]}
+			second := transcript.Gesture{Kind: transcript.GestureEnterDie, Die: truth.Dice[1]}
+			validate := transcript.Gesture{Kind: transcript.GestureValidate}
+			if name == "missed" {
+				does(transcript.Gesture{Kind: transcript.GestureInsertBefore})
+				tick := *truth.RollTickMS + 1800
+				first.HasTick, first.TickMS = true, tick
+				second.HasTick, second.TickMS = true, tick
+				validate.HasTick, validate.TickMS = true, tick
+			}
+			does(first)
+			does(second)
+			at := slices.IndexFunc(plays(), func(c Candidate) bool { return samePlay(c.Steps, truth.Steps) })
+			if at < 0 {
+				t.Fatal("the play is not among those of the roll")
+			}
+			does(transcript.Gesture{Kind: transcript.GestureSelectCandidate, Candidate: at, Steps: plays()[at].Steps})
+			does(validate)
+
+			decode(wrong + 1)
+			sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
+			for i, a := range st.Annotated.Document.Actions {
+				if (i == wrong) != (a.Assist == nil) {
+					t.Errorf("action %d: %+v", i, a.Assist)
+				}
+			}
+			out[name] = steps
+		})
+	}
+	if !t.Failed() {
+		keepFixture(t, "assist-recalc.json", out)
 	}
 }

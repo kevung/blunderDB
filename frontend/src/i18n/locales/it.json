@@ -1599,12 +1599,12 @@
             "progress": {
                 "prepare": "Preparazione…",
                 "dice": "Dadi {pct} %",
-                "events": "Lanci…",
-                "rests": "Tavole {pct} %",
+                "events": "Tiri…",
+                "rests": "Plance {pct} %",
                 "decoding": "Calcolo…",
                 "landing": "Proposte…",
-                "noRepere": "Lancio senza marca",
-                "noRepereTooltip": "Un lancio non ha posto nel video: dargliene uno con Maiusc+V al suo istante"
+                "noRepere": "Tiro senza marca",
+                "noRepereTooltip": "Un tiro non ha posto nel video: dargliene uno con Maiusc+V al suo istante"
             }
         }
     },

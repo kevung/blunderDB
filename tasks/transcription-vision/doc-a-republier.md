@@ -136,7 +136,8 @@ posées restent marquées.
 Corriger ou insérer une action avant des propositions décode la suite depuis elle : les
 propositions qui suivent se grisent jusqu'au premier lot nouveau. Il en va de même pour une
 saisie en fin de document. Confirmer une proposition ne change rien et ne relance rien ;
-en retirer une ou défaire un lot arrête le décodage jusqu'à la prochaine saisie.
+en retirer une ou défaire un lot arrête le décodage jusqu'à la prochaine saisie, ou
+jusqu'à ce que l'assistant soit rallumé.
 
 Une proposition *sûre* suppose juste tout ce qui la précède : celles qui suivent une
 proposition à vérifier ou incertaine sont soulignées en pointillé tant qu'elle n'est pas
@@ -144,6 +145,6 @@ relue. Relire dans l'ordre, du premier au dernier douteux, est le parcours prév
 coup « non vu » est incertain : le décodeur n'a trouvé aucune image où il se joue.
 
 Quand un jet n'a pas de repère dans la vidéo (saisi avant de la rattacher, ou importé), le
-panneau dit « Jet sans repère » : poser le repère avec *I* ou *A* à l'instant du jet, puis
-rallumer l'assistant.
+panneau dit « Jet sans repère » : le Cursor sur ce jet, poser son repère avec *MAJ-V* à son
+instant dans la vidéo ; le décodage repart de lui-même.
 ```

@@ -442,7 +442,7 @@ describe('the setting of the engine’s prior', () => {
 
     /** An engine whose document changes, a revision later, with each batch and each withdrawal. */
     function liveEngine(/** @type {any[]} */ actions) {
-        let now = { id: 1, revision: 1, annotated: annotated(actions, 0), can_undo: true, can_redo: false };
+        let now = { id: 1, revision: 1, moved: '', annotated: annotated(actions, 0), can_undo: true, can_redo: false };
         /** @type {any[]} */
         const past = [];
         vi.mocked(ApplyTranscriptionGesture).mockImplementation(async (_id, /** @type {any} */ g) => {
@@ -452,7 +452,7 @@ describe('the setting of the engine’s prior', () => {
             if (g.Kind === 'assist_withdraw') next = held.filter((a, i) => !(i >= g.At && i < g.To && a.assist));
             if (g.Kind === 'undo') next = past.pop() ?? held;
             else if (next !== held) past.push(held);
-            if (next !== held) now = { ...now, revision: now.revision + 1, annotated: annotated(next, 2) };
+            if (next !== held) now = { ...now, moved: g.Kind === 'undo' ? 'assist_propose' : '', revision: now.revision + 1, annotated: annotated(next, 2) };
             return /** @type {any} */ (now);
         });
         transcriptionStore.set(now);

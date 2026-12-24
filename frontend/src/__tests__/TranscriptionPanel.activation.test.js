@@ -1,11 +1,11 @@
 /**
  * TranscriptionPanel.activation.test.js — l'assistant allumé en cours de transcription (ADR-0126) : la
  * vidéo est lue une fois, ses Propositions viennent de ce qui reste du match ; une correction recale,
- * retirer arrête, éteindre ou fermer le brouillon arrête tout.
+ * retirer arrête, éteindre ou fermer le brouillon arrête tout. Ce que le moteur répond vient de Go.
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/svelte';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
@@ -49,19 +49,23 @@ vi.mock('../services/assistTrace.js', () => ({
         })
 }));
 
-import { ApplyTranscriptionGesture } from '../../wailsjs/go/database/Database.js';
+import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, transcriptionDecodingStore, transcriptionAssistProgressStore, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionDecodingStore, transcriptionAssistProgressStore, transcriptionHistoryActionStore, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
-import { settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
+import { press, settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
+import { recalculations, recordedEngine, said } from './helpers/assistGestures.js';
+import { QUIET_MS } from '../services/assistDecoding.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
 import { CalibrationColorError } from '../services/assistTrace.js';
 
+const SOURCE = 'C:/videos/match.mov';
+const CANDIDATES = Array.from({ length: 6 }, (_, index) => ({ index, notation: `play ${index}`, steps: [] }));
 const CALIBRATION = { name: 'table', clicks: [], modelToImage: [], corners: [[0, 0]], player1: { at: [0, 0], ms: 0 } };
 const typed = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => ({ side: i % 2, kind: 'checker', dice: [3, 1], roll_tick_ms: 1000 * (i + 1) }));
-const draft = (/** @type {any[]} */ actions) => ({ id: 1, revision: actions.length, annotated: twoPlayDraft(actions, actions.length, 'C:/videos/match.mov', null) });
+const draft = (/** @type {any[]} */ actions) => ({ id: 1, revision: actions.length, annotated: twoPlayDraft(actions, actions.length, SOURCE, null) });
 
 async function opened(/** @type {any[]} */ actions) {
     transcriptionStore.set(draft(actions));
@@ -181,61 +185,377 @@ describe('the assistant turned on in the middle of a transcription', () => {
     });
 });
 
-describe('a change of the document once everything is proposed', () => {
-    /** The panel with the video read and decoded to its end, the document holding two proposed plays. */
-    async function decoded() {
-        const actions = [...typed(2), { ...typed(3)[2], assist: { state: 'check' } }, { ...typed(4)[3], assist: { state: 'check' } }];
-        await opened(actions);
-        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
-        await settle();
-        const tag = vi.mocked(StartTranscriptionAssist).mock.calls[0][2];
-        for (const cb of listeners.get('transcription-assist:batch') ?? []) cb({ tag, at: 4, actions: [], done: true });
-        await settle(30);
-        expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
-        return actions;
+/** The answer of the decoder, to the decoding last asked. */
+async function answered(/** @type {string} */ what, /** @type {any} */ payload) {
+    const tag = vi.mocked(StartTranscriptionAssist).mock.calls.at(-1)?.[2];
+    for (const cb of listeners.get(`transcription-assist:${what}`) ?? []) cb({ tag, ...payload });
+    await settle(30);
+}
+const batch = (/** @type {any} */ b) => answered('batch', { actions: [], done: false, ...b });
+/** The slots decodings were asked from. */
+const asked = () => vi.mocked(StartTranscriptionAssist).mock.calls.map(([, body]) => JSON.parse(body).at);
+const cell = (/** @type {number} */ i) => /** @type {Element} */ (document.querySelector(`#transcriptionPanel .cell[data-index="${i}"]`));
+const click = async (/** @type {Element | null} */ el) => (await fireEvent.click(/** @type {Element} */ (el)), await settle(30));
+const button = (/** @type {string} */ id) => document.querySelector(`[data-testid="${id}"]`);
+const key = async (/** @type {string} */ code) => (await press(code, document.getElementById('transcriptionPanel')), await settle(30));
+const history = async (/** @type {'undo' | 'redo'} */ what) => (transcriptionHistoryActionStore.set(what), await settle(30));
+const stale = () => [...document.querySelectorAll('#transcriptionPanel .cell[data-stale]')].map((c) => Number(c.getAttribute('data-index')));
+const quiet = async () => (await new Promise((resolve) => setTimeout(resolve, QUIET_MS + 300)), await settle(30));
+
+/** The panel over a story of the recorded engine, its video read, once `before` is done. @param {any[]} story */
+async function over(story, before = async () => {}) {
+    const engine = recordedEngine(story, SOURCE);
+    vi.mocked(ApplyTranscriptionGesture).mockImplementation(async (_id, gesture) => /** @type {any} */ (engine.apply(gesture)));
+    /** @type {any} */ (TranscriptionCandidates).mockImplementation(async () => ({ unranked: true, candidates: engine.now().candidates ?? CANDIDATES }));
+    transcriptionStore.set(/** @type {any} */ (engine.state()));
+    const view = render(TranscriptionPanel);
+    await tick();
+    fakeVideo.oncalibration?.(CALIBRATION);
+    await settle();
+    await before();
+    passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+    await settle(30);
+    return { engine, view };
+}
+
+/** The same, everything decoded: the document holds two rolls typed and six proposed. @param {string} name */
+async function decoded(name) {
+    const opened = await over(said[name]);
+    expect(asked()).toEqual([2]);
+    const tail = said[name][0].actions.slice(2);
+    await batch({ at: 2, actions: tail });
+    await batch({ at: 8, done: true });
+    expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
+    expect(stale()).toEqual([]);
+    return opened;
+}
+
+describe('a correction, against the engine and the decoder of Go', () => {
+    /** Plays the user and the decoder over a recorded recalculation. @param {string} name */
+    async function replay(name) {
+        const story = recalculations[name];
+        const { engine } = await over(story);
+        for (const step of story.slice(1)) {
+            if (step.batches) {
+                expect(asked().at(-1), 'the slot decoded from').toBe(step.at);
+                for (const b of step.batches) await batch(b);
+                expect(stale()).toEqual([]);
+                continue;
+            }
+            // The panel holds the first play listed without a click.
+            if (engine.now() === step) continue;
+            const g = step.gesture;
+            fakeVideo.now = g.TickMS ?? null;
+            if (g.Kind === 'cursor_to') await click(cell(g.At));
+            else if (g.Kind === 'insert_before') await key('KeyI');
+            else if (g.Kind === 'enter_die') await key(`Digit${g.Die}`);
+            else if (g.Kind === 'select_candidate') await click(document.querySelectorAll('.plain-candidate')[g.Candidate ?? 0]);
+            else await key('Enter');
+        }
+        expect(engine.left()).toBe(0);
+        expect(get(transcriptionStore)?.annotated?.document?.actions).toEqual(story.at(-1).actions);
+        return story;
     }
 
-    test('a correction before the Propositions decodes the rest again from the rank that follows it', async () => {
-        const actions = await decoded();
-        const calls = vi.mocked(StartTranscriptionAssist).mock.calls.length;
-        transcriptionStore.set(draft([actions[0], { ...actions[1], notation: 'corrected' }, ...actions.slice(2)]));
+    test.each([
+        ['a roll the video misread, retyped in place', 'misread'],
+        ['a roll the video missed, inserted', 'missed']
+    ])('%s: the rest is decoded again right after it, and the match is given back', async (_, name) => {
+        const story = await replay(name);
+        expect(asked()).toEqual(story.filter((s) => s.batches).map((s) => s.at));
+        expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
+        expect(passes.runs).toHaveLength(1);
+    });
+});
+
+describe('a change of the document once everything is proposed', () => {
+    test('another play with the same dice decodes the rest again after it, greyed until its first lot', async () => {
+        await decoded('otherPlay');
+        await click(cell(3));
+        await fireEvent.dblClick(document.querySelectorAll('.plain-candidate')[4]);
         await settle(30);
-        expect(vi.mocked(StartTranscriptionAssist).mock.calls.length).toBe(calls + 1);
-        expect(JSON.parse(vi.mocked(StartTranscriptionAssist).mock.calls.at(-1)?.[1] ?? '{}').at).toBe(2);
+        expect(asked()).toEqual([2, 4]);
+        expect(stale()).toEqual([4, 5, 6, 7]);
     });
 
-    test('a Proposition taken back stops everything until a new request', async () => {
-        const actions = await decoded();
-        const calls = vi.mocked(StartTranscriptionAssist).mock.calls.length;
-        transcriptionStore.set(draft(actions.slice(0, 2)));
+    test('an action of the user removed decodes again from where it was, and once undone from there too', async () => {
+        await decoded('deleteUser');
+        await click(cell(1));
+        await key('KeyX');
+        expect(asked()).toEqual([2, 1]);
+        await history('undo');
+        // Decoded for the draft without it, the lot is refused, and it starts over by itself.
+        await batch({ at: 1, actions: said.deleteUser[0].actions.slice(2, 4) });
+        await quiet();
+        expect(asked()).toEqual([2, 1, 1]);
+        expect(get(transcriptionDecodingStore)?.stopped).toBeFalsy();
+    });
+
+    test('a Repère moved decodes again after it', async () => {
+        await decoded('userTime');
+        await click(cell(1));
+        fakeVideo.now = said.userTime[2].gesture.RollTickMS;
+        await fireEvent.keyDown(/** @type {Element} */ (document.getElementById('transcriptionPanel')), { code: 'KeyV', key: 'V', shiftKey: true });
         await settle(30);
+        expect(asked()).toEqual([2, 2]);
+    });
+
+    test('a Proposition confirmed, undone and redone, neither stops nor starts anything', async () => {
+        const { engine } = await decoded('confirm');
+        const request = get(transcriptionDecodingStore);
+        await click(cell(3));
+        await key('Enter');
+        await history('undo');
+        await history('redo');
+        await quiet();
+        expect(engine.left()).toBe(0);
+        expect(asked()).toEqual([2]);
+        expect(get(transcriptionDecodingStore)).toBe(request);
+        expect(stale()).toEqual([]);
+    });
+
+    test('Propositions taken back stop everything; turned off and on, it proposes again without reading the video', async () => {
+        await decoded('withdrawAll');
+        await click(button('assist-withdraw-all'));
+        await quiet();
         expect(get(transcriptionDecodingStore)?.stopped).toBe(true);
-        expect(vi.mocked(StartTranscriptionAssist).mock.calls.length).toBe(calls);
+        expect(asked()).toEqual([2]);
+        setAssistOn(false);
+        await settle();
+        setAssistOn(true);
+        await settle(30);
+        expect(asked()).toEqual([2, 2]);
+        expect(passes.runs).toHaveLength(1);
     });
 
-    test('a Proposition confirmed starts nothing', async () => {
-        const actions = await decoded();
-        const calls = vi.mocked(StartTranscriptionAssist).mock.calls.length;
-        transcriptionStore.set(draft([...actions.slice(0, 2), { ...actions[2], assist: undefined }, actions[3]]));
-        await settle(30);
-        expect(vi.mocked(StartTranscriptionAssist).mock.calls.length).toBe(calls);
+    test('a Proposition deleted stops, also undone and redone', async () => {
+        await decoded('deleteProposed');
+        await click(cell(3));
+        await key('KeyX');
+        expect(get(transcriptionDecodingStore)?.stopped).toBe(true);
+        await history('undo');
+        await history('redo');
+        await quiet();
+        expect(asked()).toEqual([2]);
+    });
+
+    test('accept up to here stops before the first one not sure, and goes there', async () => {
+        const { engine } = await decoded('accepts');
+        await click(cell(7));
+        await click(button('assist-accept-upto'));
+        expect(engine.left()).toBe(0);
+        expect(engine.now().cursor).toBe(5);
+        expect(cell(5).getAttribute('data-assist')).toBe('check');
+        expect(asked()).toEqual([2]);
     });
 
     test('what is checked comes before what follows it: the sure ones after a doubtful one are not settled', async () => {
-        const doc = [...typed(2), { ...typed(3)[2], assist: { state: 'check' } }, { ...typed(4)[3], assist: { state: 'sure' } }];
-        await opened(doc);
-        const cells = [...document.querySelectorAll('#transcriptionPanel .cell[data-assist]')];
-        expect(cells.map((c) => c.getAttribute('data-follows'))).toEqual([null, 'true']);
+        await decoded('otherPlay');
+        expect(cell(4).getAttribute('data-follows')).toBeNull();
+        expect(cell(6).getAttribute('data-follows')).toBe('true');
+    });
+});
+
+describe('a recalculation under way', () => {
+    const correct = async (/** @type {number} */ at) => {
+        await click(cell(at));
+        await fireEvent.dblClick(document.querySelectorAll('.plain-candidate')[4]);
+        await settle(30);
+    };
+
+    test('corrected with the assistant off, before Propositions and a roll typed after them: on, it starts from there', async () => {
+        setAssistOn(false);
+        await over(said.closedCorrected, async () => {
+            await correct(1);
+            setAssistOn(true);
+            await settle(30);
+        });
+        expect(asked()).toEqual([2]);
     });
 
-    test('a decoding started again greys what is left after its anchor until its first lot', async () => {
-        const actions = await decoded();
-        transcriptionStore.set(draft([actions[0], { ...actions[1], notation: 'corrected' }, ...actions.slice(2)]));
+    test('two corrections close together, the second one earlier: decoded from the second', async () => {
+        const { engine } = await decoded('corrections');
+        await correct(3);
+        await correct(1);
+        expect(engine.left()).toBe(0);
+        expect(asked()).toEqual([2, 4, 2]);
+        expect(stale()).toEqual([2, 4, 5, 6, 7]);
+    });
+
+    test('a roll being retyped holds the lot that would take it away, and is kept', async () => {
+        const { engine } = await over(said.otherRoll);
+        await click(cell(3));
+        await key('Digit5');
+        await batch({ at: 2, actions: said.otherRoll[0].actions.slice(2, 4) });
+        expect(engine.now().entry.dice).toEqual([5, 0]);
+        await key('Digit2');
+        await click(document.querySelectorAll('.plain-candidate')[1]);
+        await key('Enter');
+        expect(engine.left()).toBe(0);
+        // The lot was for the draft before it: the decoding starts over, the correction in it.
+        await quiet();
+        expect(asked()).toEqual([2, 2]);
+        expect(engine.now().actions[3]).toMatchObject({ dice: [5, 2] });
+    });
+
+    test('the double and the take the user typed stay when the lots come', async () => {
+        const { engine } = await decoded('doubled');
+        fakeVideo.now = 85000;
+        await key('KeyD');
+        fakeVideo.now = 86000;
+        await key('KeyT');
+        await correct(1);
+        expect(asked().at(-1)).toBe(2);
+        await batch({ at: 2, actions: said.doubled[6].gesture.Actions });
+        await batch({ at: 4, actions: said.doubled[7].gesture.Actions });
+        expect(engine.left()).toBe(0);
+        expect(
+            engine
+                .now()
+                .actions.slice(8)
+                .map((/** @type {any} */ a) => [a.kind, a.assist])
+        ).toEqual([
+            ['double', undefined],
+            ['take', undefined]
+        ]);
+        expect(get(transcriptionDecodingStore)?.stopped).toBeFalsy();
+    });
+
+    /** The user's play corrected and the first of the two lots not there yet: `lot` is the engine's own. */
+    async function corrected(story = 'recalculation') {
+        const opened = await decoded(story);
+        await click(cell(1));
+        await fireEvent.dblClick(document.querySelectorAll('.plain-candidate')[4]);
         await settle(30);
-        expect([...document.querySelectorAll('#transcriptionPanel .cell[data-stale]')]).toHaveLength(2);
-        const tag = vi.mocked(StartTranscriptionAssist).mock.calls.at(-1)?.[2];
-        for (const cb of listeners.get('transcription-assist:batch') ?? []) cb({ tag, at: 2, actions: [], done: false });
+        expect(asked()).toEqual([2, 2]);
+        const lot = { at: 2, actions: said[story][4].gesture.Actions };
+        return { ...opened, lot };
+    }
+
+    test('a lot shorter than the old suite, with the same start, neither stops it nor starts it over', async () => {
+        const { lot, engine } = await corrected();
+        expect(stale()).toEqual([2, 3, 4, 5, 6, 7]);
+        await batch(lot);
+        expect(engine.now().actions).toHaveLength(4);
+        expect(stale()).toEqual([]);
+        expect(get(transcriptionDecodingStore)?.stopped).toBeFalsy();
+        await quiet();
+        expect(asked()).toEqual([2, 2]);
+    });
+
+    test('its lot undone, it stops and what comes back is greyed; undone further, the document is whole again', async () => {
+        const { lot } = await corrected();
+        await batch(lot);
+        await history('undo');
+        expect(get(transcriptionDecodingStore)?.stopped).toBe(true);
+        expect(stale()).toEqual([2, 3, 4, 5, 6, 7]);
+        await history('undo');
+        expect(stale()).toEqual([]);
+        await quiet();
+        expect(asked()).toEqual([2, 2]);
+    });
+
+    test('nothing greyed is accepted in bulk', async () => {
+        await corrected();
+        vi.mocked(ApplyTranscriptionGesture).mockClear();
+        await click(button('assist-accept-upto'));
+        expect(vi.mocked(ApplyTranscriptionGesture).mock.calls.map(([, g]) => g.Kind)).not.toContain('assist_accept');
+    });
+
+    test('accepted in bulk while a lot lands: what is no longer sure in it is left', async () => {
+        const { lot, engine } = await corrected('unsureLot');
+        /** @type {(v?: any) => void} */
+        let land = () => {};
+        const landing = new Promise((resolve) => (land = resolve));
+        vi.mocked(ApplyTranscriptionGesture).mockImplementationOnce(async (_id, gesture) => (await landing, /** @type {any} */ (engine.apply(gesture))));
+        await batch(lot);
+        await click(button('assist-accept-upto'));
+        land();
+        await settle(40);
+        expect(engine.left()).toBe(0);
+        expect(vi.mocked(ApplyTranscriptionGesture).mock.calls.map(([, g]) => g.Kind)).not.toContain('assist_accept');
+    });
+
+    test('turned off and on, it goes on from the hole and reads nothing again', async () => {
+        const { lot } = await corrected();
+        await batch(lot);
+        setAssistOn(false);
+        await settle();
+        expect(CancelTranscriptionAssist).toHaveBeenCalled();
+        await batch({ at: 4, actions: [] });
+        setAssistOn(true);
         await settle(30);
-        expect(document.querySelectorAll('#transcriptionPanel .cell[data-stale]')).toHaveLength(0);
+        expect(asked()).toEqual([2, 2, 2]);
+        expect(passes.runs).toHaveLength(1);
+    });
+
+    test('the panel left and come back to, stopped, what no longer holds is still greyed', async () => {
+        const { lot, view } = await corrected();
+        await batch(lot);
+        await history('undo');
+        view.unmount();
+        await settle();
+        render(TranscriptionPanel);
+        await tick();
+        fakeVideo.oncalibration?.(CALIBRATION);
+        await settle(30);
+        expect(stale()).toEqual([2, 3, 4, 5, 6, 7]);
+        expect(asked()).toEqual([2, 2]);
+        expect(passes.runs).toHaveLength(1);
+    });
+});
+
+describe('the calibration and the player', () => {
+    test('nothing is read before the first calibration, nor without the click on a checker of player 1', async () => {
+        transcriptionStore.set(draft(typed(3)));
+        render(TranscriptionPanel);
+        await settle();
+        expect(passes.runs).toHaveLength(0);
+        fakeVideo.oncalibration?.({ ...CALIBRATION, player1: undefined });
+        await settle();
+        expect(passes.runs).toHaveLength(0);
+        fakeVideo.oncalibration?.(CALIBRATION);
+        await settle();
+        expect(passes.runs).toHaveLength(1);
+    });
+
+    test('calibrated again, the decoding of the old reading stops and the video is read again', async () => {
+        await opened(typed(3));
+        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+        await settle(30);
+        fakeVideo.oncalibration?.({ ...CALIBRATION, corners: [[1, 1]] });
+        await settle(30);
+        expect(CancelTranscriptionAssist).toHaveBeenCalled();
+        expect(passes.runs).toHaveLength(2);
+    });
+
+    test('the draft of the same number in another library is another draft', async () => {
+        await opened(typed(3));
+        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+        await settle(30);
+        databasePathStore.set('/tmp/other.db');
+        await settle(30);
+        expect(CancelTranscriptionAssist).toHaveBeenCalled();
+        expect(passes.runs).toHaveLength(2);
+        expect(get(transcriptionDecodingStore)).toBeNull();
+    });
+
+    test('off before the player has its address, nothing stays behind; never one, it is said', async () => {
+        vi.useFakeTimers();
+        try {
+            /** @type {any} */ (fakeVideo).currentSrc = '';
+            await opened(typed(3));
+            setAssistOn(false);
+            await settle();
+            await vi.advanceTimersByTimeAsync(6000);
+            expect(get(transcriptionAssistProgressStore)).toBeNull();
+            setAssistOn(true);
+            await settle();
+            await vi.advanceTimersByTimeAsync(6000);
+            expect(get(transcriptionAssistProgressStore)?.problem).toBe('failed');
+            expect(passes.runs).toHaveLength(0);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

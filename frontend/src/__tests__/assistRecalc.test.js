@@ -31,6 +31,8 @@ describe('changeOf', () => {
 
     test('an action of the user removed: decoded again from where it was', () => {
         expect(changeIn('deleteUser', 2)).toEqual({ kind: 'edit', at: 1 });
+        // Only its play was proposed: the roll was the user's.
+        expect(changeIn('deletePlayOnly')).toEqual({ kind: 'edit', at: 2 });
     });
 
     test('confirming, one at a time or in bulk, undone and redone: nothing', () => {
@@ -47,7 +49,7 @@ describe('changeOf', () => {
     });
 
     test('what the user does without writing is nothing', () => {
-        for (const step of [1, 2, 3, 4]) expect(changeIn('otherRoll', step)).toEqual({ kind: 'none' });
+        for (const step of [1, 2, 3, 4, 5]) expect(changeIn('otherRoll', step)).toEqual({ kind: 'none' });
     });
 
     test.each([
@@ -69,7 +71,8 @@ describe('changeOf', () => {
             ['sameStart', 2],
             ['otherLot', 1],
             ['dieUnderLot', 3],
-            ['doubled', 4]
+            ['doubled', 7],
+            ['restated', 1]
         ]))
             expect(changeIn(story, step), `${story} ${step}`).toEqual({ kind: 'none', lot: 1 });
         expect(changeIn('sameWhole')).toEqual({ kind: 'none' });
@@ -86,7 +89,8 @@ describe('changeOf', () => {
             ['firstLot', 4],
             ['sameStart', 3],
             ['sameStart', 4],
-            ['otherLot', 2]
+            ['otherLot', 2],
+            ['restated', 2]
         ]))
             expect(changeIn(story, step), `${story} ${step}`).toEqual({ kind: 'stop', lot: -1 });
         expect(changeIn('firstLot', 5)).toEqual({ kind: 'none', lot: 1 });

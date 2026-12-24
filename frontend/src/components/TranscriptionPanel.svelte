@@ -94,7 +94,8 @@
         setAssistOn,
         transcriptionPriorStore,
         transcriptionDecodingStore,
-        transcriptionAssistProgressStore
+        transcriptionAssistProgressStore,
+        transcriptionSuiteStore
     } from '../stores/transcriptionStore.js';
     import {
         assistCounts,
@@ -989,10 +990,6 @@
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
-    /** The draft the last reading was for, and what a correction or an earlier decoding leaves to decode once this one is done. */
-    let readFor = '';
-    /** @type {import('../services/assistDecoding.js').DecodingRequest | null} */
-    let owed = null;
     $effect(() => {
         const key = readingKey;
         if (!$transcriptionAssistStore) {
@@ -1009,10 +1006,7 @@
             if (again && (held.stopped || held.failed || held.decoded !== undefined)) untrack(() => ask(resumed(held)));
             return;
         }
-        const here = JSON.stringify([untrack(() => $databasePathStore), id]);
-        if (here !== readFor) owed = null;
-        else if (held?.id === id && held.decoded === undefined) owed = { ...held, stopped: undefined };
-        readFor = here;
+        if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
         if (held) untrack(() => transcriptionDecodingStore.set(null));
         const control = new AbortController();
         const cal = calibration;
@@ -1032,8 +1026,8 @@
                     logger.log('assistant passes (ms):', JSON.stringify(timings));
                     const { actions } = decodedDraft();
                     const at = afterUserActions(actions);
+                    const owed = owedTo(id);
                     ask(requestFrom({ id, key, trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
-                    owed = null;
                 },
                 (err) => {
                     if (control.signal.aborted) return;
@@ -1049,13 +1043,20 @@
         };
     });
 
-    // What a decoding started again leaves after its anchor no longer holds until its first batch lands,
-    // and how many batches there are to undo since.
-    let suite = $state.raw({ stale: false, lots: 0 });
+    /** What a correction or an unfinished decoding leaves to decode once the video is read. @param {import('../services/assistDecoding.js').DecodingRequest} owed */
+    function owe(owed) {
+        transcriptionSuiteStore.update((suite) => ({ ...suite, owed }));
+    }
+
+    /** @param {number} id */
+    function owedTo(id) {
+        const { owed } = get(transcriptionSuiteStore);
+        return owed?.id === id ? owed : null;
+    }
 
     /** @param {import('../services/assistDecoding.js').DecodingRequest} request a new one: what was decoded after its anchor is over */
     function ask(request) {
-        suite = { stale: true, lots: 0 };
+        transcriptionSuiteStore.set({ stale: true, lots: 0, owed: null });
         transcriptionDecodingStore.set(request);
     }
 
@@ -1079,17 +1080,18 @@
         if (!VISION_AVAILABLE) return;
         const held = get(transcriptionDecodingStore);
         const request = held?.id === id ? held : null;
-        if (!request && !get(transcriptionAssistStore)) return;
         const { actions } = decodedDraft();
         const change = changeOf(kind, moved, before, actions);
         if (request) {
-            const next = follow({ request, ...suite }, change, actions);
-            suite = { stale: next.stale, lots: next.lots };
+            const { stale, lots } = get(transcriptionSuiteStore);
+            const next = follow({ request, stale, lots }, change, actions);
+            transcriptionSuiteStore.set({ stale: next.stale, lots: next.lots, owed: null });
             if (next.request !== request) transcriptionDecodingStore.set(next.request);
         } else if (change.kind === 'edit' && actions.slice(change.at).some(isWhollyProposed)) {
-            // The video is still being read: the Propositions there from before are to be decoded again.
+            // The video is not read yet: the Propositions there from before are to be decoded again.
+            const owed = owedTo(id);
             const at = owed ? Math.min(anchorSlot(owed, actions), change.at) : change.at;
-            owed = requestFrom({ id, trace: null, at }, at, actions);
+            owe(requestFrom({ id, trace: null, at }, at, actions));
         }
     }
 
@@ -1097,7 +1099,7 @@
     // on or off does it over from there, the decoding under way stopped.
     let staleFrom = $derived.by(() => {
         const request = $transcriptionDecodingStore;
-        if (!suite.stale || !request || request.id !== draftId) return null;
+        if (!$transcriptionSuiteStore.stale || !request || request.id !== draftId) return null;
         return anchorSlot(request, annotated?.document?.actions ?? []);
     });
     $effect(() => {
@@ -1110,7 +1112,7 @@
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
-                if (phase !== 'done') suite = phase === 'waiting' ? { stale: true, lots: 0 } : { ...suite, stale: false };
+                if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'waiting' ? { ...suite, stale: true, lots: 0 } : { ...suite, stale: false }));
                 transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
             },
             onerror: (reason) => {

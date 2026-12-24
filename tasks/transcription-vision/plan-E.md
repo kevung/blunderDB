@@ -309,10 +309,10 @@ sont réajustés comme avant.
 - `chooseRest` et les vignettes vivent dans le Worker du lecteur de pions (`thumbnail`, `choose`), sans plafond d'images
   comparées ; `restPass.js` reçoit un `comparer`. `assistPass.js` (P2) garde son plafond de 12 images : c'est le repos d'avant un
   jet, pas celui de la passe complète.
-- `ErrNoRepere` : « Jet sans repère », info-bulle qui dit de poser le Repère avec I ou A puis de rallumer.
+- `ErrNoRepere` : « Jet sans repère », info-bulle qui dit de poser le Repère avec Maj+V ; le décodage repart de lui-même.
 - Mesures (cette machine, Chromium, vidéo synthétique 854×480, aucun réseau) : passe des repos 24,2 s pour 5 min de vidéo avec un
   événement toutes les 20 s, soit 26 ms par image et 922 images (77 % de la vidéo) ; environ 4 min pour une partie de 51 min, plus
-  0,1 à 0,2 s par repos lu. Trace d'une heure : 7,3 Mo (14 s de `JSON.stringify`, 0,37 s de construction une seule fois), 6 Mo
+  0,1 à 0,2 s par repos lu. Trace d'une heure : 7,3 Mo (14 ms de `JSON.stringify`, 0,37 s de construction une seule fois), 6 Mo
   lus par Go en 0,21 s ; deux heures 14,5 Mo, 0,36 s. Renvoyer la trace entière à chaque recalage coûte donc moins d'une
   demi-seconde hors passage du pont Wails, non mesuré ici : pas de protocole à changer.
 - Non fait, faute d'un match neuf ou d'un banc : garde de recalage à 12 px ; vrai taux d'erreur des « sûres » (P2) ; garder le doute

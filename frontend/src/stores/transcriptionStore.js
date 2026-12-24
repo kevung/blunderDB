@@ -153,6 +153,7 @@ export function clearTranscription() {
     transcriptionBoardSwapStore.set(false);
     transcriptionDecodingStore.set(null);
     transcriptionAssistProgressStore.set(null);
+    transcriptionSuiteStore.set(noSuite());
 }
 
 /**
@@ -267,3 +268,16 @@ export const transcriptionDecodingStore = writable(null);
  * @type {import('svelte/store').Writable<AssistProgress | null>}
  */
 export const transcriptionAssistProgressStore = writable(null);
+
+/** @typedef {{ stale: boolean, lots: number, owed: import('../services/assistDecoding.js').DecodingRequest | null }} Suite */
+/** @returns {Suite} */
+export const noSuite = () => ({ stale: false, lots: 0, owed: null });
+
+/**
+ * Ce que vaut la suite proposée du brouillon ouvert : `stale`, elle est d'avant une correction et attend
+ * son premier lot ; `lots`, combien de lots il y a à défaire depuis ; `owed`, ce qui reste à décoder quand
+ * la vidéo sera lue. Ici pour survivre au démontage du panneau.
+ *
+ * @type {import('svelte/store').Writable<Suite>}
+ */
+export const transcriptionSuiteStore = writable(noSuite());

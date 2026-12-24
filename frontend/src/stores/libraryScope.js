@@ -28,7 +28,9 @@ import {
     transcriptionArrowsStore,
     transcriptionModeStore,
     transcriptionDecodingStore,
-    transcriptionAssistProgressStore
+    transcriptionAssistProgressStore,
+    transcriptionSuiteStore,
+    noSuite
 } from './transcriptionStore.js';
 import { initialKeyState } from '../services/transcriptionKeys.js';
 import { lessonStore, lessonStepIndexStore, lessonDoneStore, lessonEditorTargetStore } from './lessonStore.js';
@@ -74,6 +76,7 @@ export const PHOTOGRAPHED = {
     transcriptionModeStore: [transcriptionModeStore, () => null],
     transcriptionDecodingStore: [transcriptionDecodingStore, () => null],
     transcriptionAssistProgressStore: [transcriptionAssistProgressStore, () => null],
+    transcriptionSuiteStore: [transcriptionSuiteStore, () => noSuite()],
     // The Lesson being read.
     lessonStore: [lessonStore, () => null],
     lessonStepIndexStore: [lessonStepIndexStore, () => 0],

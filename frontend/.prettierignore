@@ -11,3 +11,4 @@ src/__tests__/fixtures/vision/f0/
 src/__tests__/fixtures/assist-resume.json
 # Written by the Go test of the gestures (TestAssist_Gestures… -update-fixtures).
 src/__tests__/fixtures/assist-gestures.json
+src/__tests__/fixtures/assist-recalc.json

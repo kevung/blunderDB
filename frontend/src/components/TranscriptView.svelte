@@ -421,6 +421,21 @@
     const RESIGN_KEY = { 1: 'transcript.resignSingle', 2: 'transcript.resignGammon', 3: 'transcript.resignBackgammon' };
 
     /**
+     * What the assistant says of a cell. Under the Cursor the engine reloads the play it proposed: it is
+     * still the assistant's until something else is typed.
+     *
+     * @param {any} c
+     */
+    function assistOf(c) {
+        const action = actions[c.index];
+        if (c.kind === 'action') return action?.assist ?? null;
+        if (c.kind !== 'pending' || !c.replacing || !action?.assist) return null;
+        const { dice, notation } = c.entry;
+        const asProposed = dice?.[0] === action.dice?.[0] && dice?.[1] === action.dice?.[1] && (notation ?? '') === (annotated?.actions?.[c.index]?.notation ?? '');
+        return asProposed ? action.assist : null;
+    }
+
+    /**
      * "31: 8/5 6/5", "Doubles => 2", "Wins 2 points" — one cell's text.
      *
      * @param {any} c
@@ -654,7 +669,7 @@
     {:else}
         {@const flaws = flawsOf(c)}
         {@const times = timesOf(c)}
-        {@const assist = showAssist && c.kind === 'action' ? (actions[c.index]?.assist ?? null) : null}
+        {@const assist = showAssist ? assistOf(c) : null}
         {@const follows = assist?.state === 'sure' && unverifiedFrom !== null && c.index > unverifiedFrom}
         {@const stale = assist && staleFrom !== null && c.index >= staleFrom}
         {@const framed = c.kind === 'pending' || (c.kind === 'action' && c.index === at && pendingIndex !== c.index)}
@@ -675,7 +690,7 @@
                 data-assist={assist?.state}
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
-                title={cellTitle(flaws, times, assist, c.info?.notation, follows)}
+                title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
                 onclick={() => onSelect(c.index)}
                 ondblclick={() => startEdit(c)}
                 oncontextmenu={(event) => {
@@ -707,7 +722,7 @@
                 data-assist={assist?.state}
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
-                title={cellTitle(flaws, times, assist, c.info?.notation, follows)}
+                title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
                         class="assist-mark"

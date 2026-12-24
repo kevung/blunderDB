@@ -52,12 +52,14 @@ function newFact(before, after) {
  * @returns {Change}
  */
 export function changeOf(kind, moved, before, after) {
+    if (kind === 'undo' && moved === 'assist_propose') return { kind: 'stop', lot: -1 };
     const at = firstChange(before, after);
+    // The same plays proposed again: only what is said of them may have changed, and that is a step to undo.
+    if (at < 0 && kind === 'assist_propose') return JSON.stringify(before) === JSON.stringify(after) ? { kind: 'none' } : { kind: 'none', lot: 1 };
     // A Proposition confirmed, a header, a move of the Cursor.
     if (at < 0) return { kind: 'none' };
     switch (kind) {
         case 'undo':
-            if (moved === 'assist_propose') return { kind: 'stop', lot: -1 };
             // The Propositions come back; what stopped with them does not start again.
             if (moved === 'assist_withdraw') return { kind: 'none' };
             if (moved === 'swap_players') return { kind: 'stop' };
@@ -76,7 +78,7 @@ export function changeOf(kind, moved, before, after) {
             // The calibration says which checkers are player 1's: read on, the video would be read the wrong way.
             return { kind: 'stop' };
         case 'delete':
-            return before[at]?.assist ? { kind: 'stop' } : { kind: 'edit', at };
+            return isWhollyProposed(before[at]) ? { kind: 'stop' } : { kind: 'edit', at };
         case 'set_timecode':
             // The Repère the user put on a Proposition holds: the rest is decoded after it.
             return { kind: 'edit', at: at + 1, timing: true };
