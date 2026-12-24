@@ -45,6 +45,12 @@ func BackfillXGLevels(ctx context.Context, s *Storage, maxBatches int) (bool, er
 	return xgLevelsRepair.run(ctx, s.pool, maxBatches)
 }
 
+// BackfillCubeless runs at most maxBatches pages (0: all) of the repair 086
+// leaves to the open service.
+func BackfillCubeless(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
+	return cubelessRepair.run(ctx, s.pool, maxBatches)
+}
+
 // BackfillUnscoredPlays runs at most maxBatches pages (0: all) of the rescore
 // 084 leaves to the open service.
 func BackfillUnscoredPlays(ctx context.Context, s *Storage, maxBatches int) (bool, error) {

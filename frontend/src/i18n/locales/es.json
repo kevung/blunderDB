@@ -3834,7 +3834,8 @@
             "repair_move_error": "errores de las jugadas",
             "zobrist_rule_flags": "hashes Zobrist",
             "rederive_columns": "columnas derivadas",
-            "xg_levels": "niveles de XG"
+            "xg_levels": "niveles de XG",
+            "cubeless": "equidades cubeless"
         },
         "migrationCancelled": "Migración cancelada",
         "reopenedReadOnly": "{reason} — «{name}» reabierta en solo lectura: otra ventana la tomó entretanto",

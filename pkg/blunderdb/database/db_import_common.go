@@ -103,8 +103,9 @@ func (d *Database) writeImportedPosition(ctx context.Context, graphs []ingest.Po
 		return 0, err
 	}
 	var firstID int64
+	saved := 0
 	for i := range graphs {
-		id, err := ingest.WritePosition(ctx, tx, "", &graphs[i])
+		id, created, err := ingest.WritePosition(ctx, tx, "", &graphs[i])
 		if err != nil {
 			_ = tx.Rollback()
 			return 0, err
@@ -112,11 +113,15 @@ func (d *Database) writeImportedPosition(ctx context.Context, graphs []ingest.Po
 		if i == 0 {
 			firstID = id
 		}
+		if created {
+			saved++
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return 0, err
 	}
-	d.positionsSinceStats += len(graphs)
+	d.importBatchCounts.PositionsSaved += saved
+	d.positionsSinceStats += saved
 	return firstID, nil
 }
 

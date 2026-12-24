@@ -403,7 +403,12 @@ func buildBGFCheckerAnalysis(moveAnalysis []interface{}, playedMoveStr string) *
 
 // bgfCubeParams maps a BGF equity + cubeDecision pair to cubeAnalysisParams.
 func bgfCubeParams(equity, cubeDecision map[string]interface{}) cubeAnalysisParams {
-	cubeless := bgfGetFloat(cubeDecision, "eqCubeLess")
+	// At a match score eqCubeLess is a match winning chance; emg is the same
+	// value as an equity, under BGBlitz's own table.
+	noDouble := bgfGetFloat(cubeDecision, "eqCubeLess")
+	if bgfGetBool(equity, "useMatchEquity") && bgfGetBool(equity, "hasEMG") {
+		noDouble = bgfGetFloat(equity, "emg")
+	}
 	return cubeAnalysisParams{
 		Depth:                     "2-ply",
 		Engine:                    "BGBlitz",
@@ -413,8 +418,7 @@ func bgfCubeParams(equity, cubeDecision map[string]interface{}) cubeAnalysisPara
 		OpponentWinChances:        bgfGetFloat(equity, "oppWins") * 100.0,
 		OpponentGammonChances:     bgfGetFloat(equity, "oppGammon") * 100.0,
 		OpponentBackgammonChances: bgfGetFloat(equity, "oppBackGammon") * 100.0,
-		CubelessNoDoubleEquity:    cubeless,
-		CubelessDoubleEquity:      cubeless,
+		CubelessNoDoubleEquity:    noDouble,
 		CubefulNoDoubleEquity:     bgfGetFloat(cubeDecision, "eqNoDouble"),
 		CubefulDoubleTakeEquity:   bgfGetFloat(cubeDecision, "eqDoubleTake"),
 		CubefulDoublePassEquity:   bgfGetFloat(cubeDecision, "eqDoublePass"),
@@ -682,10 +686,12 @@ func buildBGFTextCubeAnalysis(bgfPos *bgfparser.Position) *domain.PositionAnalys
 	}
 
 	cube := buildDoublingCubeAnalysis(cubeAnalysisParams{
-		Depth:                   "2-ply",
-		Engine:                  "BGBlitz",
-		CubelessNoDoubleEquity:  bgfPos.CubelessEquity,
-		CubelessDoubleEquity:    bgfPos.CubelessEquity,
+		Depth:                  "2-ply",
+		Engine:                 "BGBlitz",
+		CubelessNoDoubleEquity: bgfPos.CubelessEquity,
+		// The text prints a money equity whatever the score, and no chances the
+		// parser gives: its double is twice it.
+		CubelessDoubleEquity:    2 * bgfPos.CubelessEquity,
 		CubefulNoDoubleEquity:   cubefulNoDouble,
 		CubefulDoubleTakeEquity: cubefulDoubleTake,
 		CubefulDoublePassEquity: cubefulDoublePass,

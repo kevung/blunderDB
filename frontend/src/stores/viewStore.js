@@ -4,6 +4,7 @@ import { positionStore, positionsStore, matchContextStore, emptyPosition } from 
 import { indexInList, listLength, isSettled } from './positionList.js';
 import { analysisStore, selectedMoveStore } from './analysisStore';
 import { currentPositionIndexStore, activeTabStore, commentTextStore, statusBarModeStore } from './uiStore';
+import { searchEmptyStore } from './searchParamsStore.js';
 import { listOriginStore, LIBRARY_ORIGIN } from './listOriginStore';
 import { moveItem } from '../utils/moveItem.js';
 import { logger } from '../utils/logger.js';
@@ -209,6 +210,7 @@ function createViewStore() {
         }
         // The position cache is shared by every view (keyed by id): only the list moves.
         positionsStore.restoreList(view.list);
+        searchEmptyStore.set(false);
         listOriginStore.set(view.origin || LIBRARY_ORIGIN);
         // A view restored from disk has no board: cache, else the index effect fetches it.
         const cached = view.position ? null : positionsStore.peek(view.positionIndex || 0);

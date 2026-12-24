@@ -130,6 +130,14 @@ type rawCubeAction struct {
 	Doubled *xgparser.EngineStructDoubleAction
 }
 
+// doubled is the cube evaluation of r, nil when the file holds none.
+func (r *rawCubeAction) doubled() *xgparser.EngineStructDoubleAction {
+	if r == nil {
+		return nil
+	}
+	return r.Doubled
+}
+
 // parseRawCubeInfo replays the XG game-file segments to recover complete cube
 // action records, keyed by "game_cubeIdx" (1-based game number).
 func parseRawCubeInfo(segments []*xgparser.Segment) map[string]*rawCubeAction {
@@ -377,6 +385,7 @@ func mapCheckerMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game, 
 	}
 	if rawCube != nil && rawCube.Doubled != nil {
 		if a := buildRawCubeForChecker(rawCube.Doubled); a != nil {
+			setXGCubelessDouble(a, pos, rawCube.Doubled)
 			analyses = append(analyses, a)
 		}
 	}
@@ -416,7 +425,7 @@ func mapCubeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game, mat
 	}
 
 	if rawCube != nil && rawCube.Double == 1 && rawCube.Take == 1 {
-		return mapDoubleTakeMove(moveNumber, move, game, matchLength, crawford)
+		return mapDoubleTakeMove(moveNumber, move, game, matchLength, crawford, rawCube)
 	}
 	return mapSingleCubeMove(moveNumber, move, game, matchLength, crawford, rawCube)
 }
@@ -464,6 +473,7 @@ func mapNoDoubleMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game,
 	} else {
 		analysis = buildCubeAnalysisFromText(cube.Analysis, "No Double")
 	}
+	setXGCubelessDouble(analysis, pos, rawCube.doubled())
 
 	return []MoveGraph{{
 		Move: domain.Move{
@@ -480,7 +490,7 @@ func mapNoDoubleMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game,
 
 // mapDoubleTakeMove handles a Double that was Taken: a doubling-decision
 // position and the opponent's take-decision position.
-func mapDoubleTakeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game, matchLength int32, crawford bool) ([]MoveGraph, error) {
+func mapDoubleTakeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Game, matchLength int32, crawford bool, rawCube *rawCubeAction) ([]MoveGraph, error) {
 	cube := move.CubeMove
 
 	pos1, err := createPositionFromXG(cube.Position, game, matchLength, cube.ActivePlayer, crawford)
@@ -491,6 +501,8 @@ func mapDoubleTakeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 	pos1.DecisionType = domain.CubeAction
 	pos1.Dice = [2]int{0, 0}
 
+	doubleAnalysis := buildCubeAnalysisFromText(cube.Analysis, "Double/Take")
+	setXGCubelessDouble(doubleAnalysis, pos1, rawCube.doubled())
 	mg1 := MoveGraph{
 		Move: domain.Move{
 			MoveNumber: moveNumber,
@@ -500,7 +512,7 @@ func mapDoubleTakeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 			CubeAction: "Double",
 		},
 		Position: pos1,
-		Analyses: frag(buildCubeAnalysisFromText(cube.Analysis, "Double/Take")),
+		Analyses: frag(doubleAnalysis),
 	}
 
 	// Position 2: take decision (opponent, cube still centred at doubled value).
@@ -511,6 +523,7 @@ func mapDoubleTakeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 	pos2.Cube.Owner = -1
 
 	takeAnalysis := buildCubeAnalysisFromText(cube.Analysis, "Take")
+	setXGCubelessDouble(takeAnalysis, pos1, rawCube.doubled())
 	swapCubeChancesPerspective(takeAnalysis)
 	mg2 := MoveGraph{
 		Move: domain.Move{
@@ -550,6 +563,8 @@ func mapSingleCubeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 		cubeActionStr = convertCubeAction(cube.CubeAction)
 	}
 
+	analysis := buildCubeAnalysisFromText(cube.Analysis, cubeActionStr)
+	setXGCubelessDouble(analysis, pos, rawCube.doubled())
 	mg := MoveGraph{
 		Move: domain.Move{
 			MoveNumber: moveNumber,
@@ -559,7 +574,7 @@ func mapSingleCubeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 			CubeAction: cubeActionStr,
 		},
 		Position: pos,
-		Analyses: frag(buildCubeAnalysisFromText(cube.Analysis, cubeActionStr)),
+		Analyses: frag(analysis),
 	}
 	if move.Comment != "" {
 		mg.Comments = []string{move.Comment}
@@ -575,6 +590,7 @@ func mapSingleCubeMove(moveNumber int32, move *xgparser.Move, game *xgparser.Gam
 		pos2.Cube.Owner = -1
 
 		passAnalysis := buildCubeAnalysisFromText(cube.Analysis, "Pass")
+		setXGCubelessDouble(passAnalysis, pos, rawCube.doubled())
 		swapCubeChancesPerspective(passAnalysis)
 		out = append(out, MoveGraph{
 			Move: domain.Move{

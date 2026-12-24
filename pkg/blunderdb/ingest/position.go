@@ -27,7 +27,11 @@ func MapXGPPosition(path string) ([]PositionGraph, error) {
 	if err := checkXGHeader(path); err != nil {
 		return nil, err
 	}
-	match, err := xgparser.ParseXGFromFile(path)
+	segments, err := xgparser.NewImport(path).GetFileSegments()
+	if err != nil {
+		return nil, xgParseError(path, "parse xgp file", err)
+	}
+	match, err := xgparser.ParseXG(segments)
 	if err != nil {
 		return nil, xgParseError(path, "parse xgp file", err)
 	}
@@ -75,6 +79,8 @@ func MapXGPPosition(path string) ([]PositionGraph, error) {
 		var an []*domain.PositionAnalysis
 		if cube.Analysis != nil {
 			if a := buildCubeAnalysisFromText(cube.Analysis, convertCubeAction(cube.CubeAction)); a != nil {
+				// The file holds one game, whose first move this is.
+				setXGCubelessDouble(a, pos, parseRawCubeInfo(segments)[fmt.Sprintf("%d_0", game.GameNumber)].doubled())
 				an = append(an, a)
 			}
 		}
@@ -164,7 +170,8 @@ func mapBGFTextPosition(bgfPos *bgfparser.Position) []PositionGraph {
 }
 
 // WritePosition persists a single mapped position (with its analysis fragments)
-// through tx and returns the stored position id. Positions dedup by Zobrist
+// through tx and returns the stored position id, and whether it is a new row.
+// Positions dedup by Zobrist
 // hash inside the store, so re-importing the same position returns its existing
 // id rather than creating a duplicate.
 //
@@ -172,12 +179,12 @@ func mapBGFTextPosition(bgfPos *bgfparser.Position) []PositionGraph {
 // position arrived on its own, not inside a match (ADR-0001). The flag is
 // sticky, so it is raised even when the position is already stored — a match
 // may well have brought it in first.
-func WritePosition(ctx context.Context, tx storage.Tx, scope string, g *PositionGraph) (int64, error) {
+func WritePosition(ctx context.Context, tx storage.Tx, scope string, g *PositionGraph) (id int64, created bool, err error) {
 	if g == nil || g.Position == nil {
-		return 0, fmt.Errorf("ingest: nil position graph")
+		return 0, false, fmt.Errorf("ingest: nil position graph")
 	}
 	g.Position.IndividuallyImported = true
-	return savePositionWithAnalyses(ctx, tx, scope, g.Position, nil, g.Analyses, nil, domain.CommentOriginUnknown, nil)
+	return savePositionCreated(ctx, tx, scope, g.Position, nil, g.Analyses, nil, domain.CommentOriginUnknown, nil)
 }
 
 // PositionImporter implements Importer for single-position files. It dispatches
@@ -221,10 +228,13 @@ func (im PositionImporter) Import(ctx context.Context, scope string, src Source,
 		if g.Position == nil {
 			continue
 		}
-		if _, err := WritePosition(ctx, tx, scope, g); err != nil {
+		_, created, err := WritePosition(ctx, tx, scope, g)
+		if err != nil {
 			return sum, err
 		}
-		sum.SavedPositions++
+		if created {
+			sum.SavedPositions++
+		}
 		if prog != nil {
 			prog(Progress{Positions: sum.SavedPositions})
 		}

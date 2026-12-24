@@ -651,7 +651,9 @@ func (s *ImportBatchStore) RestoreStudyMark(ctx context.Context, scope string, p
 }
 
 // KnownFile — see storage.ImportBatchStore. An .xg file journaled before its
-// levels were read right is not known (XGLevelsImportFloorKey).
+// levels were read right is not known (XGLevelsImportFloorKey), nor an .xg or
+// .bgf file before the cubeless equity of its doubles was
+// (CubelessImportFloorKey).
 func (s *ImportBatchStore) KnownFile(ctx context.Context, scope string, sha string) (int64, bool, error) {
 	if sha == "" {
 		return 0, false, nil
@@ -662,6 +664,8 @@ func (s *ImportBatchStore) KnownFile(ctx context.Context, scope string, sha stri
 		 WHERE sha256 = ? AND sha256 <> '' AND match_id IS NOT NULL AND outcome <> ? AND `+tenant+`
 		   AND (LOWER(path) NOT LIKE '%.xg'
 		        OR id > COALESCE((SELECT CAST(value AS BIGINT) FROM metadata WHERE key = '`+XGLevelsImportFloorKey+`'), 0))
+		   AND ((LOWER(path) NOT LIKE '%.xg' AND LOWER(path) NOT LIKE '%.bgf')
+		        OR id > COALESCE((SELECT CAST(value AS BIGINT) FROM metadata WHERE key = '`+CubelessImportFloorKey+`'), 0))
 		 ORDER BY id DESC LIMIT 1`,
 		append([]any{sha, domain.JournalError}, targs...))
 	if err != nil || len(ids) == 0 {

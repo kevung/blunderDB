@@ -82,6 +82,14 @@ func TestMigrate_2_67_0_to_2_68_0_NamesTheXGLevels(t *testing.T) {
 		}
 	}
 
+	// The opening ends on the cubeless pass, which prices from the chances a
+	// double XG evaluated apart when it falls on the former rule's value.
+	if _, err := d.db.Exec(`INSERT INTO metadata (key, value) VALUES (?, '0')`, cubelessPendingKey); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.finishCubeless(t.Context()); err != nil {
+		t.Fatal(err)
+	}
 	want := state(d)
 	former := map[string]string{"XG Roller+": "XG Roller", "Rollout": "100"}
 	var roller []int64
@@ -189,7 +197,7 @@ func TestMigrate_2_67_0_to_2_68_0_NamesTheXGLevels(t *testing.T) {
 		}
 	}
 	for q, want := range map[string]string{
-		`SELECT value FROM metadata WHERE key = 'min_reader_version'`:            domain.XGLevelsReaderVersion,
+		`SELECT value FROM metadata WHERE key = 'min_reader_version'`:            domain.CubelessReaderVersion,
 		`SELECT COUNT(*) FROM metadata WHERE key = '` + xgLevelsPendingKey + `'`: "0",
 	} {
 		var s string

@@ -120,6 +120,7 @@ var migrationSteps = []migrationStep{
 	{"2.65.0", "2.66.0", (*Database).migrate_2_65_0_to_2_66_0},
 	{"2.66.0", "2.67.0", (*Database).migrate_2_66_0_to_2_67_0},
 	{"2.67.0", "2.68.0", (*Database).migrate_2_67_0_to_2_68_0},
+	{"2.68.0", "2.69.0", (*Database).migrate_2_68_0_to_2_69_0},
 }
 
 // findMigrationStep returns the registered step that starts from the given
@@ -268,6 +269,9 @@ func (d *Database) runMigrationChain(ctx context.Context) error {
 		return err
 	}
 	if err := d.finishXGLevels(ctx); err != nil {
+		return err
+	}
+	if err := d.finishCubeless(ctx); err != nil {
 		return err
 	}
 	if err := d.finishBestMoveBackfill(ctx); err != nil {

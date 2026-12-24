@@ -3834,7 +3834,8 @@
             "repair_move_error": "σφάλματα κινήσεων",
             "zobrist_rule_flags": "κατακερματισμοί Zobrist",
             "rederive_columns": "παράγωγες στήλες",
-            "xg_levels": "επίπεδα XG"
+            "xg_levels": "επίπεδα XG",
+            "cubeless": "cubeless ισοδυναμίες"
         },
         "migrationCancelled": "Η μετάβαση ακυρώθηκε",
         "reopenedReadOnly": "{reason} — Το «{name}» άνοιξε ξανά μόνο για ανάγνωση: άλλο παράθυρο το κράτησε στο μεταξύ",

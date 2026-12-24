@@ -58,6 +58,7 @@ import { analysisStore, selectedMoveStore, emptyAnalysis } from '../stores/analy
 import { database, domain } from '../../wailsjs/go/models.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeCollectionStore, collectionPositionsStore, selectedCollectionStore } from '../stores/collectionStore.js';
+import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 
 import {
@@ -910,5 +911,12 @@ describe('le résultat d’une analyse rend l’endroit d’où l’on vient', (
         expect(openedListLabel()).toBe('Ann – Bob · Refusées');
         positionsStore.setIds([1]);
         expect(openedListLabel()).toBe('');
+    });
+
+    test('ouvrir une collection oublie la recherche vide d’avant', async () => {
+        setLibrary();
+        searchEmptyStore.set(true);
+        await handleOpenCollection({ id: 1, name: 'c' }, /** @type {any} */ ({ count: async () => 1, window: async () => [3], indexOf: async () => 0 }));
+        expect(get(searchEmptyStore)).toBe(false);
     });
 });

@@ -55,6 +55,7 @@ import { positionStore, positionsStore, matchContextStore, lastVisitedMatchStore
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
+import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { listOriginStore, LIBRARY_ORIGIN } from '../stores/listOriginStore.js';
 import { currentPositionIndexStore, statusBarTextStore, statusBarModeStore, PANEL, closePanel, activeTabStore } from '../stores/uiStore.js';
 import { activeCollectionStore, collectionPositionsStore, selectedCollectionStore } from '../stores/collectionStore.js';
@@ -393,6 +394,7 @@ export async function leaveSubSearchResults() {
         return true;
     }
 
+    searchEmptyStore.set(false);
     activeCollectionStore.set(saved.collection);
     statusBarModeStore.set(saved.mode);
     if (saved.mode === MODE.NORMAL) {
@@ -952,6 +954,7 @@ export async function handleOpenCollection(collection, source) {
         return;
     }
     await positionsStore.setSource(source);
+    searchEmptyStore.set(false);
     const first = await positionsStore.getPosition(0);
 
     savedContext.beforeSubSearch = null;
@@ -985,6 +988,7 @@ export async function exitCollectionMode() {
     closePanel(PANEL.COLLECTION);
     try {
         const total = await openLibrary({ reset: true });
+        searchEmptyStore.set(false);
         listOriginStore.set(LIBRARY_ORIGIN);
         if (total > 0) {
             let targetIdx = total - 1;

@@ -3834,7 +3834,8 @@
             "repair_move_error": "errori delle mosse",
             "zobrist_rule_flags": "hash Zobrist",
             "rederive_columns": "colonne derivate",
-            "xg_levels": "livelli XG"
+            "xg_levels": "livelli XG",
+            "cubeless": "equità cubeless"
         },
         "migrationCancelled": "Migrazione annullata",
         "reopenedReadOnly": "{reason} — «{name}» riaperto in sola lettura: un'altra finestra lo ha preso nel frattempo",

@@ -511,9 +511,7 @@ func (s *Server) runBatch(ctx context.Context, job *batchJob, root string, paths
 						counts.AnalysesDeepened += o.Deepened
 					}
 				}
-				if o.Status == ingest.FileImported || o.Status == ingest.FileEnriched {
-					counts.PositionsSaved += o.Positions
-				}
+				counts.PositionsSaved += o.Positions
 				if o.ProbableDuplicate != nil {
 					counts.ProbableDuplicates = append(counts.ProbableDuplicates, *o.ProbableDuplicate)
 				}

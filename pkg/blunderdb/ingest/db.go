@@ -12,6 +12,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
@@ -98,17 +99,9 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 		}
 	}
 
-	// The tables the source's analyses cite travel with them (ADR-0068); a
-	// source from before them (schema < 2.31.0) cites none.
-	var srcTables []*domain.MatchEquityTable
-	srcMET := map[int64]int64{}
-	if source.HasTable(ctx, "match_equity_table") {
-		if srcTables, err = mets.ReadTables(ctx, source.MatchEquityTables(), scope); err != nil {
-			return Summary{}, fmt.Errorf("ingest: read source match equity tables: %w", err)
-		}
-		if srcMET, err = source.MatchEquityTables().OfAnalyses(ctx, scope, ids); err != nil {
-			return Summary{}, fmt.Errorf("ingest: read source analyses' match equity tables: %w", err)
-		}
+	srcTables, srcMET, srcMETs, err := readSourceMETs(ctx, source, scope, ids)
+	if err != nil {
+		return Summary{}, err
 	}
 
 	type srcRecord struct {
@@ -154,6 +147,7 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 			rec.analysis = nil
 		}
 		NameSourceXGLevels(srcVersion, p, rec.analysis)
+		RepairSourceCubeless(srcVersion, p, rec.analysis, srcMETs, srcMET[p.ID])
 		rec.comments = srcComments[p.ID]
 		rec.drawing = srcDrawings[p.ID]
 		records = append(records, rec)
@@ -505,6 +499,28 @@ func idSet(ids []int64) map[int64]bool {
 		set[id] = true
 	}
 	return set
+}
+
+// readSourceMETs reads the match equity tables of source, which travel with the
+// analyses citing them (ADR-0068), the one each of the positions ids cites, and
+// their values. A source from before them (schema < 2.31.0) has none.
+func readSourceMETs(ctx context.Context, source *sqlite.Storage, scope string, ids []int64) ([]*domain.MatchEquityTable, map[int64]int64, cubeless.Tables, error) {
+	values := cubeless.Tables{}
+	if !source.HasTable(ctx, "match_equity_table") {
+		return nil, nil, values, nil
+	}
+	tables, err := mets.ReadTables(ctx, source.MatchEquityTables(), scope)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("ingest: read source match equity tables: %w", err)
+	}
+	cited, err := source.MatchEquityTables().OfAnalyses(ctx, scope, ids)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("ingest: read source analyses' match equity tables: %w", err)
+	}
+	for _, t := range tables {
+		values.Add(t.ID, t.Source)
+	}
+	return tables, cited, values, nil
 }
 
 // mergeRecordAnalysis merges a source record's analysis, valued with the
