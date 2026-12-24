@@ -1922,6 +1922,14 @@ Kazaross-XG2 à un score de match), ``refusedRange`` (un videau au-delà de 64 o
 match presque joué). Un motif n'est compté qu'à la première passe qui le rencontre,
 tant que le démon tourne.
 
+``gammonnet.analyzeMissing`` et ``gammonnet.sweepStale`` acceptent une portée, une
+seule à la fois : ``matches``, ``tournaments`` ou ``positions`` (listes
+d'identifiants), ou ``query``, une recherche ; sans portée, tout le tenant.
+``"cover": "other"`` ajoute à ``analyzeMissing`` les positions qu'une autre source a
+analysées et que le moteur n'a pas : son analyse s'ajoute à la leur. L'évènement
+final compte dans ``errors`` et liste dans ``errorIds`` les positions évaluées où
+une décision jouée coûte au moins le seuil *Erreur* du tenant.
+
 ``gammonnet.evaluate``, ``gammonnet.analyzeMissing`` et
 ``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``Grebe`` par
 défaut, ou ``gammonNet``, que choisit aussi, sans ``engine``, un ``ply``, un ``pruneK`` ou

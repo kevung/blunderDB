@@ -197,10 +197,11 @@ suivantes:
   Les deux nombres de blunders sont des liens distincts : le premier lance la sous-recherche ``ss E>`` dans la liste à l'écran, le second la recherche dans toute la bibliothèque ; quand seul le total s'affiche, il n'y a qu'un lien.
 
 * la **puce Calculs** — « Calculs · 2 en cours · 1 en attente » — avec une barre
-  de progression globale, tant qu'une tâche de fond court ou attend : analyse
-  gammonNet, rollout, maintenance, import, réparation, transfert, tables de
+  de progression globale, tant qu'une tâche de fond court ou attend : analyse,
+  rollout, maintenance, import, réparation, transfert, tables de
   bearoff, synchronisation. Un clic (ou la commande ``jobs``) ouvre le panneau
-  Calculs.
+  Calculs. « Analyses finies : 1 » la remplace tant que le résultat d'une analyse
+  n'a pas été regardé dans le panneau.
 
 .. note:: Dans le cas de positions issues d'une recherche par l'utilisateur, le
    nombre de positions indiqué dans la barre d'état correspond au nombre de
@@ -222,6 +223,14 @@ marquée *Pause*, avec *Reprendre*. Une tâche terminée dit son issue (*Fini*,
 les tâches en attente et celles des tâches en cours qui le permettent ; le
 bouton devient alors *Tout reprendre*. La liste vit le temps de la session.
 ÉCHAP ferme le panneau.
+
+Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a fait :
+positions *Analysées*, *Erreurs* (parmi elles, celles où une décision jouée dans
+un match coûte au moins le seuil *Erreur* de la bibliothèque), *Refusées* par le
+moteur, avec leur motif, *Échouées*. Chaque compte ouvre ses positions, pendant
+l'analyse, une fois finie ou après son annulation ; les erreurs se comptent
+quand elle s'arrête. Une tâche en erreur affiche sa raison. *Relancer* reprend ce
+qu'une analyse annulée, en erreur ou en partie échouée a laissé.
 
 Le groupe *Terminés* reste replié tant qu'une tâche est en cours ou en attente ;
 son titre le déplie ou le replie, *Effacer* retire toutes les tâches terminées.
@@ -1051,6 +1060,21 @@ avant un lot gammonNet ou une opération de maintenance qui attendent ; un lot
 gammonNet en cours lui rend la bibliothèque entre deux positions et reprend
 après lui ce qui reste à analyser. Un lot gammonNet en cours cède aussi la
 main, entre deux positions, à un rollout qui calcule sans écrire.
+
+.. _lancer_analyse:
+
+**Lancer une analyse.** *Analyser…* se trouve dans le menu contextuel d'un match
+(ou de la sélection de matchs), d'un tournoi et d'une collection, dans le menu ⋯ de la
+feuille d'un match, en tête d'un tournoi ouvert et sur le lot du panneau Autres bases. Le groupe
+*Analyser* du menu d'une position porte *Analyser la liste…* — le résultat de la
+recherche, la collection ouverte ou la bibliothèque —, *Analyser la sélection…*
+et, en mode MATCH, *Analyser le match…* ; la commande ``analyze`` fait de même.
+La fenêtre reprend le dernier moteur et le dernier niveau choisis pour les lots, et en changer les
+change pour tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre source*
+ajoute celles que XG, GNUbg, BGBlitz ou l'autre moteur ont analysées et que le
+moteur choisi n'a pas : son analyse s'ajoute à la leur. Le nombre de positions les ouvre. La durée
+annoncée vient du dernier lot fait sur ce poste avec ce moteur et ce niveau ;
+sans mesure, rien ne s'affiche.
 
 .. _rollout_reglage:
 

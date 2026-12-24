@@ -62,6 +62,7 @@ Positions et navigation
    "resume", "Liste les imports que rien n'a terminé (arrêt de l'application) et reprend celui qu'on choisit, en désignant à nouveau le dossier ou les fichiers."
    "[number]", "Aller à la position d'indice indiqué."
    "[number]%", "Aller à ce pourcentage de la liste : ``0%`` la première position, ``50%`` le milieu, ``100%`` la dernière."
+   "analyze, an", "Ouvre le lancement d'une analyse sur ce qui est parcouru : le résultat de la recherche, la collection, le match ou la bibliothèque."
    "grid, gr", "Ouvre la planche-contact : la liste parcourue en grille de mini-plateaux, une page de vingt-quatre à la fois ; choisir une vignette ouvre sa position."
    "list, l", "Afficher l'analyse de la position courante."
    "comment, co", "Afficher/écrire des commentaires."

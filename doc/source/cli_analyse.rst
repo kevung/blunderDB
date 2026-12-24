@@ -38,22 +38,26 @@ trois logiques distinctes (voir :ref:`headless`).
   de cœurs de la machine). Quand il reste moins de positions que de cœurs (un
   match court, la fin du lot), chaque recherche s'étale sur les cœurs libres ;
   le résultat ne change pas d'un bit.
-* ``--match`` — Restreint le lot aux positions d'un seul match (0, le défaut,
-  signifie toute la bibliothèque).
+* ``--match``, ``--tournament``, ``--position`` — Restreignent le lot aux positions
+  de ces matchs, des matchs de ces tournois, ou à ces positions (identifiants séparés par
+  des virgules) ; par défaut, toute la bibliothèque.
+* ``--others`` — Analyse aussi les positions qu'une autre source a analysées et
+  que le moteur n'a pas.
 * ``--compare`` — **N'écrit rien** : compare gammonNet aux analyses importées
   au lieu de combler des trous (voir plus bas).
 * ``--stale`` — Réanalyse les positions dont l'analyse par le moteur choisi est périmée —
   écrite par une version antérieure du moteur, ou à un autre niveau que celui
   demandé — au lieu de combler des trous. Une position qui porte aussi une
-  analyse XG, GNUbg ou BGBlitz n'est jamais touchée.
+  analyse XG, GNUbg ou BGBlitz n'est jamais touchée. Se combine avec une portée.
 * ``--limit`` — Avec ``--compare``, s'arrête après ce nombre de positions
   (0 = toutes).
 * ``--format`` — Format de sortie: ``text`` (défaut, avec la progression) ou
   ``json`` (un seul document récapitulatif, imprimé à la fin).
 * ``--rollout`` — Fait un rollout des positions que choisit ``--query`` au lieu
   de combler des trous (voir plus bas).
-* ``--query`` — Avec ``--rollout``, les positions à jouer, dans le langage de
-  requête de la recherche (``search --query-help``) ; vide, toutes.
+* ``--query`` — Restreint le lot, ou ``--rollout``, aux positions que trouve une
+  recherche (``search --query-help``) ; vide, toutes. Une seule de ``--match``,
+  ``--tournament``, ``--position`` et ``--query`` à la fois.
 
 **Choisir le moteur** (``--engine``). Les analyses de gammonNet et de Grebe
 sont deux sources distinctes : sur une même position, chacune est périmée et
@@ -80,15 +84,24 @@ Une base analysée avec une version antérieure à celle-ci n'a pas besoin d'êt
 réévaluée : :ref:`repair <cli_repair>` recalcule les colonnes à partir de ce
 qui est déjà en base et rend leur PR à ces matchs.
 
-**Un seul match** (``--match``). Avec l'identifiant qu'affiche
-``list --type matches``, le lot ne parcourt que les positions de ce match :
-même règle du trou, mêmes garanties, portée plus étroite. Un match qui vient
+**Une portée plus étroite.** Avec les identifiants qu'affiche ``list``, ou une
+recherche, le lot ne parcourt que ces positions : même règle du trou, mêmes
+garanties. Un match qui vient
 d'être importé reçoit ses analyses sans que le reste de la bibliothèque soit
 balayé, et un match corrigé puis analysé une seconde fois ne coûte que les
 positions créées par la correction, puisque toutes les autres portent déjà une
-analyse. L'option ne se combine ni avec ``--stale`` ni avec ``--compare``, qui
-regardent tous deux des positions ayant déjà une analyse : demander les deux
-est une erreur, plutôt qu'une portée silencieusement ignorée.
+analyse. ``--compare`` lit toute la bibliothèque et refuse une portée.
+
+**À côté d'une autre source** (``--others``). Le trou s'élargit à toute position
+que le moteur n'a pas analysée lui-même. Son analyse est une source distincte :
+l'autre reste, et continue de noter les coups quand elle vient de XG ou de GNUbg.
+Une position évaluée sous une autre table d'équité que celle du moteur est
+laissée de côté.
+
+**Les erreurs jouées.** Le bilan compte, parmi les positions évaluées, celles où
+une décision jouée coûte au moins le seuil *Erreur* de la bibliothèque ;
+``--format json`` en donne la liste (``error_position_ids``), même après une
+interruption.
 
 **Le parallélisme** (``--jobs``). Les positions d'un lot sont indépendantes —
 aucune recherche n'informe la suivante — donc elles sont réparties sur
@@ -100,7 +113,7 @@ nouvelle position, et tout ce qui était déjà calculé est écrit.
 
 **La règle du trou** (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__). Une position portant déjà une analyse —
 XG, GNUbg, BGBlitz, ou un précédent passage de Grebe ou de gammonNet — n'est jamais
-touchée, quel que soit le moteur manquant. Seule une position **sans aucune**
+touchée, quel que soit le moteur manquant, sauf si ``--others`` le demande. Seule une position **sans aucune**
 analyse est écrite. La commande peut donc être relancée à tout moment sans
 risque, et interrompue proprement : Ctrl-C annule sans rien perdre de ce qui
 est déjà écrit, et la prochaine exécution reprend exactement là où la
@@ -124,6 +137,9 @@ positions sans analyse » est recalculé à chaque lancement.
 
    # Un seul match, celui qui vient d'être importé
    ./blunderdb analyze --db base.db --match 12
+
+   # Un tournoi, à côté des analyses XG de ses matchs
+   ./blunderdb analyze --db base.db --tournament 3 --others
 
 **Rollouts en lot** (``--rollout``). Chaque position que choisit ``--query``
 est jouée par un :ref:`rollout <cli_rollout>`, l'une après l'autre sur tous
