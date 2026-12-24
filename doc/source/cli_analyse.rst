@@ -91,10 +91,12 @@ d'être importé reçoit ses analyses sans que le reste de la bibliothèque soit
 balayé, et un match corrigé puis analysé une seconde fois ne coûte que les
 positions créées par la correction, puisque toutes les autres portent déjà une
 analyse. ``--compare`` lit toute la bibliothèque et refuse une portée.
+Une portée donnée vide (``--match ""``) est refusée, comme un match ou un tournoi absent de la
+bibliothèque : seule l'absence d'option désigne la bibliothèque entière.
 
 **À côté d'une autre source** (``--others``). Le trou s'élargit à toute position
 que le moteur n'a pas analysée lui-même. Son analyse est une source distincte :
-l'autre reste, et continue de noter les coups quand elle vient de XG ou de GNUbg.
+l'autre reste, et c'est elle que les statistiques lisent, au videau comme aux pions.
 Une position évaluée sous une autre table d'équité que celle du moteur est
 laissée de côté.
 

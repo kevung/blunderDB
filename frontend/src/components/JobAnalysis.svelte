@@ -3,6 +3,7 @@
     import { t } from '../i18n';
     import CountLink from './panels/CountLink.svelte';
     import { levelText } from '../utils/depthLabel.js';
+    import { failureText } from '../utils/busyMessage.js';
     import { formatNumber } from '../utils/format.js';
     import { openAnalysisPart } from '../services/analysisResult.js';
 
@@ -11,10 +12,14 @@
 
     const detail = $derived(/** @type {import('../services/analysisLauncher.js').AnalysisDetail} */ (job.detail));
 
+    const suppliedAll = $derived(detail.recourse > 0 && detail.recourse === detail.evaluated);
+
     /** The parts of the record (batch.Part), the reasons after the refusals they add up to. */
     const parts = $derived(
         [
             { part: 'evaluated', label: 'calculs.evaluated', n: detail.evaluated },
+            // The default engine declined them all: the engine named already is gammonNet.
+            { part: 'recourse', label: 'calculs.recourse', n: suppliedAll ? 0 : detail.recourse, reason: true },
             { part: 'errors', label: 'calculs.errors', n: detail.errors },
             { part: 'refused', label: 'calculs.refused', n: detail.refused },
             { part: 'refused-beaver', label: 'calculs.refusedBeaver', n: detail.refusedBeaver, reason: true },
@@ -32,13 +37,16 @@
 </script>
 
 <span class="detail" data-testid="job-analysis">
-    <span class="engine" data-testid="job-engine">{detail.engine} {levelText(detail.level)}</span>
+    <span class="engine" data-testid="job-engine">{suppliedAll ? 'gammonNet' : `${detail.engine} ${levelText(detail.level)}`}</span>
     {#each parts as p (p.part)}
         <span class="part" class:reason={p.reason}>
             {$t(p.label)}
             <CountLink label={formatNumber(p.n)} testid="job-part-{p.part}" onclick={() => open(p.part)} />
         </span>
     {/each}
+    {#if detail.failed > 0 && detail.failedReason}
+        <span class="reason" data-testid="job-failed-reason">{failureText(detail.failedReason)}</span>
+    {/if}
 </span>
 
 <style>

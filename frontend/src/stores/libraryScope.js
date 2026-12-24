@@ -370,6 +370,7 @@ export const OUTSIDE = [
     'importForegroundStore',
     'groupSwitchingStore',
     'librariesWrittenStore',
+    'libraryRereadStore',
     // The split screen follows the groups: each side names one and survives every switch; the
     // shake and the frozen pane's position are the panes', not a library's.
     'splitStore',

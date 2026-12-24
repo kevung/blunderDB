@@ -1,5 +1,6 @@
 <script>
     import { depthText } from '../utils/depthLabel.js';
+    import { cubeVerdictText } from '../utils/cubeDecision.js';
     import { canonicalMove } from '../utils/moveNotation.js';
     // La comparaison inter-moteurs d'une Analyse : une ligne par moteur, qui dit
     // surtout leurs désaccords. Dans le panneau Analyse seulement (ADR-0017).
@@ -16,7 +17,7 @@
             .map((/** @type {any} */ ca) => ({
                 engine: ca.analysisEngine,
                 depth: ca.analysisDepth || '',
-                verdict: ca.bestCubeAction || ''
+                verdict: cubeVerdictText(ca.bestCubeAction, $t)
             }));
     });
 

@@ -35,7 +35,8 @@ test('the command opens the launch on the list browsed', async ({ page }) => {
     await expect(page.getByTestId('analyze-form')).toBeVisible();
     await expect(page.getByTestId('analyze-count')).toHaveText('2');
     await expect(page.getByTestId('analyze-time')).toHaveCount(0);
-    await page.getByTestId('analyze-go').click();
+    await expect(page.getByTestId('analyze-go')).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.getByTestId('analyze-form')).toHaveCount(0);
 });
 

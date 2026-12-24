@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC aus der Tabelle {domain}: ein Stein steht außerhalb des Heimfelds."
     },
     "jobs": {
+        "disturbed": "ein anderes Programm verändert die Dateien der Bibliothek",
         "busy": "Datenbank belegt: {job} läuft",
         "maintenance": "ein Wartungsvorgang",
         "gammonnet": "eine Analyse",
@@ -4120,13 +4121,14 @@
         "matches": "{n} Matches",
         "engine": "Engine",
         "others": "Auch die einer anderen Quelle",
-        "positions": "Positionen",
+        "missing": "Ohne Analyse",
         "go": "Analysieren",
         "failed": "Analyse nicht möglich: {error}"
     },
     "calculs": {
         "restart": "Erneut starten",
         "evaluated": "Analysiert",
+        "recourse": "Von gammonNet",
         "errors": "Fehler",
         "refused": "Abgelehnt",
         "refusedBeaver": "Beaver",
@@ -4156,6 +4158,8 @@
         "empty": "Keine Berechnungen",
         "show": "Anzeigen",
         "end_done": "Fertig",
+        "end_failures": "Fertig, mit Fehlschlägen",
+        "end_nothing": "Nichts analysiert",
         "end_cancelled": "Abgebrochen",
         "end_error": "Fehler",
         "kind": {

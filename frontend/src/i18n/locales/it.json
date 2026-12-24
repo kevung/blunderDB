@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC letto dalla tabella {domain}: una pedina è fuori dalla casa."
     },
     "jobs": {
+        "disturbed": "un altro programma modifica i file della libreria",
         "busy": "Database occupato: {job} in corso",
         "maintenance": "un'operazione di manutenzione",
         "gammonnet": "un'analisi",
@@ -4120,13 +4121,14 @@
         "matches": "{n} match",
         "engine": "Motore",
         "others": "Anche quelle di un'altra fonte",
-        "positions": "Posizioni",
+        "missing": "Senza analisi",
         "go": "Analizza",
         "failed": "Analisi impossibile: {error}"
     },
     "calculs": {
         "restart": "Rilancia",
         "evaluated": "Analizzate",
+        "recourse": "Da gammonNet",
         "errors": "Errori",
         "refused": "Rifiutate",
         "refusedBeaver": "Beaver",
@@ -4156,6 +4158,8 @@
         "empty": "Nessun calcolo",
         "show": "Mostra",
         "end_done": "Fatto",
+        "end_failures": "Finito, con errori",
+        "end_nothing": "Nulla analizzato",
         "end_cancelled": "Annullato",
         "end_error": "Errore",
         "kind": {

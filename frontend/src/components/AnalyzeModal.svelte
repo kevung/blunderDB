@@ -1,12 +1,13 @@
 <script>
     // The launch of an analysis: the engine and its level, the cover, how many positions and how
     // long. What it works on comes with the offer (analysisOfferStore).
+    import { untrack } from 'svelte';
     import { t } from '../i18n';
     import Modal from './Modal.svelte';
     import CountLink from './panels/CountLink.svelte';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { batchSettings, loadEngines } from '../services/analysisEngines.js';
-    import { analysisOfferStore, choose, launchAnalysis, positionsToAnalyze, roughDuration, say, secondsFor } from '../services/analysisLauncher.js';
+    import { analysisOfferStore, choose, isLibrary, launchAnalysis, positionsToAnalyze, roughDuration, say, secondsFor, stopCounting } from '../services/analysisLauncher.js';
     import { openPositionIDs } from '../services/positionLoader.js';
     import { formatNumber } from '../utils/format.js';
     import { IsReadOnly } from '../../wailsjs/go/database/Database.js';
@@ -18,15 +19,26 @@
     let others = $state(false);
     let readOnly = $state(false);
     let busy = $state(false);
-    /** The positions to evaluate, null while they are read. @type {number[] | null} */
-    let ids = $state.raw(null);
+    /** The positions without any analysis, null while they are read. */
+    let missing = $state.raw(/** @type {number[] | null} */ (null));
+    /** Those only another source analysed, null until they are read. */
+    let beside = $state.raw(/** @type {number[] | null} */ (null));
     let seconds = $state(/** @type {number | null} */ (null));
+    /** The user has acted in the dialog: nothing moves under their hand any more. */
+    let touched = false;
+    let goButton = $state(/** @type {HTMLButtonElement | undefined} */ (undefined));
+
+    const ids = $derived(missing && (!others ? missing : beside && [...missing, ...beside]));
+    const ready = $derived(!!ids?.length && !busy && !readOnly);
+    // The counts depend on the engine, never on its level.
+    const engine = $derived(settings?.engine ?? '');
 
     $effect(() => {
         if (!offered) return;
         others = false;
         busy = false;
         settings = null;
+        touched = false;
         let current = true;
         Promise.all([loadEngines(), batchSettings(), IsReadOnly()]).then(
             ([e, s, ro]) => {
@@ -34,30 +46,84 @@
             },
             (error) => current && say(error)
         );
-        return () => (current = false);
+        return () => {
+            current = false;
+            stopCounting();
+        };
+    });
+
+    /**
+     * Reads one list for what is on screen; the answer to a choice since changed is dropped.
+     * @param {boolean} besideToo @param {(ids: number[]) => void} keep
+     */
+    function read(besideToo, keep) {
+        const reach = offered?.reach;
+        if (!reach) return;
+        let current = true;
+        positionsToAnalyze(
+            reach,
+            besideToo,
+            untrack(() => settings)
+        ).then(
+            (list) => current && keep(list),
+            (error) => current && say(error)
+        );
+        return () => {
+            current = false;
+        };
+    }
+
+    const known = $derived(!!engine);
+    $effect(() => {
+        missing = null;
+        if (known) return read(false, (list) => (missing = list));
+    });
+
+    const wantBeside = $derived(!!offered && (others || !isLibrary(offered.reach)));
+    $effect(() => {
+        beside = null;
+        if (!engine || !missing || !wantBeside) return;
+        const already = new Set(missing);
+        return read(true, (list) => {
+            beside = list.filter((id) => !already.has(id));
+            // Everything has an analysis: a second opinion is all there is to ask.
+            if (!touched && already.size === 0 && beside.length > 0) others = true;
+        });
     });
 
     $effect(() => {
-        ids = null;
-        seconds = null;
+        const n = ids?.length ?? 0;
         const asked = settings;
-        if (!offered || !asked) return;
+        seconds = null;
+        if (!n) return;
         let current = true;
-        positionsToAnalyze(offered.reach, others, asked)
-            .then(async (list) => {
-                const time = list.length > 0 ? await secondsFor(list.length, asked) : null;
-                if (current) [ids, seconds] = [list, time];
-            })
-            .catch((error) => current && say(error));
+        secondsFor(n, asked).then(
+            (time) => current && (seconds = time),
+            (error) => current && say(error)
+        );
         return () => (current = false);
+    });
+
+    // The launch takes the focus once it can be pressed, unless the user has taken it elsewhere.
+    $effect(() => {
+        if (ready && !touched) goButton?.focus();
     });
 
     const close = () => analysisOfferStore.set(null);
 
-    function open() {
-        const list = ids;
+    /** @param {number[]} list */
+    function open(list) {
         close();
-        if (list) openPositionIDs(list);
+        openPositionIDs(list);
+    }
+
+    /** @param {KeyboardEvent} event */
+    function onkeydown(event) {
+        touched ||= !event.repeat;
+        if (event.key !== 'Enter') return;
+        // Held down since the command that opened the dialog: nobody has read it yet.
+        if (event.repeat) event.preventDefault();
+        else if (ready && event.target instanceof HTMLInputElement) launch();
     }
 
     async function launch() {
@@ -74,9 +140,19 @@
     }
 </script>
 
-<Modal open={!!offered} onclose={close} size="small" label={$t('analyze.title')}>
+{#snippet count(/** @type {number[] | null} */ list, /** @type {string} */ testid)}
+    {#if list === null}
+        <span data-testid={testid}>…</span>
+    {:else if list.length === 0}
+        <span data-testid={testid}>0</span>
+    {:else}
+        <CountLink label={formatNumber(list.length)} {testid} onclick={() => open(list)} />
+    {/if}
+{/snippet}
+
+<Modal open={!!offered} onclose={close} size="small" label={$t('analyze.title')} {onkeydown}>
     <h2 class="title">{$t('analyze.title')}</h2>
-    <div class="form" data-testid="analyze-form">
+    <div class="form" role="presentation" data-testid="analyze-form" onpointerdown={() => (touched = true)}>
         <p class="object" title={offered?.label} data-testid="analyze-object">{offered?.label ?? ''}</p>
         <label class="line">
             {$t('analyze.engine')}
@@ -90,25 +166,19 @@
                 onchange={(choice) => (settings = choose(settings, choice))}
             />
         </label>
-        <label class="line">
-            <input type="checkbox" bind:checked={others} data-testid="analyze-others" />
-            {$t('analyze.others')}
-        </label>
-        <p class="line" aria-live="polite">
-            {$t('analyze.positions')}
-            {#if ids === null}
-                <span data-testid="analyze-count">…</span>
-            {:else if ids.length === 0}
-                <span data-testid="analyze-count">0</span>
-            {:else}
-                <CountLink label={formatNumber(ids.length)} testid="analyze-count" onclick={open} />
-            {/if}
-            {#if seconds !== null}<span class="time" data-testid="analyze-time">≈ {roughDuration(seconds)}</span>{/if}
-        </p>
+        <p class="line" aria-live="polite">{$t('analyze.missing')} {@render count(missing, 'analyze-count')}</p>
+        <div class="line">
+            <label class="line">
+                <input type="checkbox" bind:checked={others} data-testid="analyze-others" />
+                {$t('analyze.others')}
+            </label>
+            {#if wantBeside}{@render count(beside, 'analyze-beside')}{/if}
+        </div>
+        {#if seconds !== null}<p class="line time" data-testid="analyze-time">≈ {roughDuration(seconds)}</p>{/if}
     </div>
     {#snippet footer()}
         <button type="button" onclick={close}>{$t('common.cancel')}</button>
-        <button type="button" class="primary" data-testid="analyze-go" disabled={busy || readOnly || !ids?.length} title={readOnly ? $t('maintenance.readOnly') : undefined} onclick={launch}>
+        <button type="button" class="primary" data-testid="analyze-go" bind:this={goButton} disabled={!ready} title={readOnly ? $t('maintenance.readOnly') : undefined} onclick={launch}>
             {$t('analyze.go')}
         </button>
     {/snippet}

@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "{domain} の表から求めた EPC。駒が内奥の外にあります。"
     },
     "jobs": {
+        "disturbed": "別のプログラムがライブラリのファイルを変更しています",
         "busy": "データベース使用中：{job}を実行中",
         "maintenance": "メンテナンス処理",
         "gammonnet": "解析",
@@ -4120,13 +4121,14 @@
         "matches": "{n} マッチ",
         "engine": "エンジン",
         "others": "他のソースで解析済みのものも",
-        "positions": "ポジション",
+        "missing": "解析なし",
         "go": "解析",
         "failed": "解析できません: {error}"
     },
     "calculs": {
         "restart": "再実行",
         "evaluated": "解析済み",
+        "recourse": "gammonNet による",
         "errors": "エラー",
         "refused": "拒否",
         "refusedBeaver": "ビーバー",
@@ -4156,6 +4158,8 @@
         "empty": "計算なし",
         "show": "表示",
         "end_done": "完了",
+        "end_failures": "完了（失敗あり）",
+        "end_nothing": "解析なし",
         "end_cancelled": "キャンセル済み",
         "end_error": "エラー",
         "kind": {

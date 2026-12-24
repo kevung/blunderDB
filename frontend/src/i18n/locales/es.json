@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC leído de la tabla {domain}: una ficha está fuera del cuadro."
     },
     "jobs": {
+        "disturbed": "otro programa modifica los archivos de la biblioteca",
         "busy": "Base de datos ocupada: {job} en curso",
         "maintenance": "una operación de mantenimiento",
         "gammonnet": "un análisis",
@@ -4120,13 +4121,14 @@
         "matches": "{n} partidas",
         "engine": "Motor",
         "others": "También las de otra fuente",
-        "positions": "Posiciones",
+        "missing": "Sin análisis",
         "go": "Analizar",
         "failed": "Análisis imposible: {error}"
     },
     "calculs": {
         "restart": "Relanzar",
         "evaluated": "Analizadas",
+        "recourse": "Por gammonNet",
         "errors": "Errores",
         "refused": "Rechazadas",
         "refusedBeaver": "Beaver",
@@ -4156,6 +4158,8 @@
         "empty": "Ningún cálculo",
         "show": "Mostrar",
         "end_done": "Hecho",
+        "end_failures": "Terminado, con fallos",
+        "end_nothing": "Nada analizado",
         "end_cancelled": "Cancelado",
         "end_error": "Error",
         "kind": {

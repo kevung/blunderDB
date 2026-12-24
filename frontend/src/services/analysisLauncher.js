@@ -3,7 +3,7 @@
 // cover, and the engine gathers the positions itself (batch.Gather), as for the CLI and the daemon.
 
 import { get, writable } from 'svelte/store';
-import { AnalysisScopeIDs, StartAnalysis } from '../../wailsjs/go/gui/App.js';
+import { AnalysisScopeIDs, CancelAnalysisScope, StartAnalysis } from '../../wailsjs/go/gui/App.js';
 import { GetAnalysisRate, SaveAnalysisEngine, SaveAnalysisRate } from '../../wailsjs/go/main/Config.js';
 import { translate, tMsg } from '../i18n';
 import { activeGroupId } from '../stores/groupActivityStore.js';
@@ -12,13 +12,13 @@ import { browsingLibrary, listedIds, matchContextStore } from '../stores/positio
 import { activeCollectionStore } from '../stores/collectionStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
-import { busyMessage } from '../utils/busyMessage.js';
+import { failureText } from '../utils/busyMessage.js';
 import { formatNumber } from '../utils/format.js';
 import { logger } from '../utils/logger.js';
 
 /** @typedef {{ matches?: number[], tournaments?: number[], positions?: number[], query?: string }} Reach */
 /** @typedef {{ reach: Reach, label: string }} AnalysisOffer */
-/** @typedef {{ engine: string, level: string, cover: string, evaluated: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedOther: number, failed: number }} AnalysisDetail */
+/** @typedef {{ engine: string, level: string, cover: string, evaluated: number, recourse: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
 
 /** What the dialog is open on, null while it is closed. @type {import('svelte/store').Writable<AnalysisOffer | null>} */
 export const analysisOfferStore = writable(null);
@@ -28,7 +28,7 @@ export function say(error) {
     const message = String(error ?? '');
     logger.error('analysis:', error);
     if (message.includes('is no longer open')) statusBarTextStore.set(tMsg('calculs.otherLibrary'));
-    else statusBarTextStore.set(tMsg('analyze.failed', { error: busyMessage(message) ?? message }));
+    else statusBarTextStore.set(tMsg('analyze.failed', { error: failureText(message) }));
 }
 
 /** @param {Reach} reach @param {string} label */
@@ -90,8 +90,18 @@ export const choose = (settings, choice) => ({ ...settings, ...choice, unchosen:
  */
 const request = (reach, others, settings, label) => /** @type {any} */ ({ group: get(activeGroupId) || 0, scope: { ...reach, cover: others ? 'other' : 'missing' }, settings, label });
 
-/** @param {Reach} reach @param {boolean} others @param {any} settings @returns {Promise<number[]>} */
+/**
+ * The positions no engine has evaluated, or, with others, those and the ones the engine chosen has
+ * not. A later call for the same answer stops this one, which then rejects.
+ * @param {Reach} reach @param {boolean} others @param {any} settings @returns {Promise<number[]>}
+ */
 export const positionsToAnalyze = async (reach, others, settings) => (await AnalysisScopeIDs(request(reach, others, settings, ''))) ?? [];
+
+/** Stops what positionsToAnalyze is still reading. */
+export const stopCounting = () => CancelAnalysisScope().catch((error) => logger.error('could not stop the count:', error));
+
+/** Whether a reach is the whole library, whose analyses are too many to read unasked. @param {Reach} reach */
+export const isLibrary = (reach) => Object.keys(reach).length === 0;
 
 /**
  * Starts the analysis; a choice made in the dialog becomes the one of every batch.

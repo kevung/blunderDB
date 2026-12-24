@@ -8,6 +8,7 @@ import { get } from 'svelte/store';
 
 const mocks = vi.hoisted(() => ({
     AnalysisScopeIDs: vi.fn(),
+    CancelAnalysisScope: vi.fn(() => Promise.resolve()),
     StartAnalysis: vi.fn(() => Promise.resolve(4)),
     SaveAnalysisEngine: vi.fn(() => Promise.resolve()),
     GetAnalysisRate: vi.fn(() => Promise.resolve(0)),
@@ -17,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../wailsjs/go/gui/App.js', async (original) => ({
     .../** @type {object} */ (await original()),
     AnalysisScopeIDs: mocks.AnalysisScopeIDs,
+    CancelAnalysisScope: mocks.CancelAnalysisScope,
     StartAnalysis: mocks.StartAnalysis,
     AnalysisEngines: () =>
         Promise.resolve([
@@ -37,9 +39,12 @@ import AnalyzeModal from '../components/AnalyzeModal.svelte';
 import { analysisOfferStore, offerMatches, offerPositions, roughDuration } from '../services/analysisLauncher.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
+/** @param {number[]} missing @param {number[]} [beside] those only another source analysed */
+const counts = (missing, beside = []) => mocks.AnalysisScopeIDs.mockImplementation((r) => Promise.resolve(r.scope.cover === 'other' ? [...missing, ...beside] : missing));
+
 beforeEach(() => {
     vi.clearAllMocks();
-    mocks.AnalysisScopeIDs.mockResolvedValue([3, 5, 8]);
+    counts([3, 5, 8]);
     mocks.GetAnalysisRate.mockResolvedValue(0);
     mocks.IsReadOnly.mockResolvedValue(false);
     databasePathStore.set('/tmp/a.db');
@@ -87,17 +92,68 @@ describe('AnalyzeModal', () => {
     });
 
     test('rien à analyser, ou une bibliothèque en lecture seule : rien ne se lance', async () => {
-        mocks.AnalysisScopeIDs.mockResolvedValue([]);
+        counts([]);
         const { getByTestId } = render(AnalyzeModal);
         offerMatches([4], '');
         await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('0'));
         expect(/** @type {HTMLButtonElement} */ (getByTestId('analyze-go')).disabled).toBe(true);
         analysisOfferStore.set(null);
         mocks.IsReadOnly.mockResolvedValue(true);
-        mocks.AnalysisScopeIDs.mockResolvedValue([3]);
+        counts([3]);
         offerMatches([5], '');
         await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('1'));
         expect(/** @type {HTMLButtonElement} */ (getByTestId('analyze-go')).disabled).toBe(true);
+    });
+
+    test("tout est analysé par une autre source : la fenêtre le dit, et propose l'autre avis", async () => {
+        counts([], [3, 5]);
+        const { getByTestId } = render(AnalyzeModal);
+        offerMatches([4], 'Ann – Bob');
+        await waitFor(() => expect(getByTestId('analyze-beside').textContent).toBe('2'));
+        expect(getByTestId('analyze-count').textContent).toBe('0');
+        const go = /** @type {HTMLButtonElement} */ (getByTestId('analyze-go'));
+        await waitFor(() => expect(go.disabled).toBe(false));
+        expect(/** @type {HTMLInputElement} */ (getByTestId('analyze-others')).checked).toBe(true);
+        await fireEvent.click(getByTestId('analyze-beside'));
+        expect(mocks.openPositionIDs).toHaveBeenCalledWith([3, 5]);
+    });
+
+    test('Analyser a le focus, Entrée lance ; tenue depuis la commande, elle ne lance rien', async () => {
+        const { getByTestId } = render(AnalyzeModal);
+        offerMatches([4], '');
+        await waitFor(() => expect(document.activeElement).toBe(getByTestId('analyze-go')));
+        const go = getByTestId('analyze-go');
+        expect(await fireEvent.keyDown(go, { key: 'Enter', repeat: true })).toBe(false);
+        const others = getByTestId('analyze-others');
+        others.focus();
+        await fireEvent.keyDown(others, { key: 'Enter', repeat: true });
+        expect(mocks.StartAnalysis).not.toHaveBeenCalled();
+        await fireEvent.keyDown(others, { key: 'Enter' });
+        await waitFor(() => expect(mocks.StartAnalysis).toHaveBeenCalledOnce());
+    });
+
+    test('changer de niveau, ou cocher les autres, ne relit pas la portée ; fermer arrête la lecture', async () => {
+        const { getByTestId } = render(AnalyzeModal);
+        offerMatches([4], '');
+        await waitFor(() => expect(getByTestId('analyze-beside').textContent).toBe('0'));
+        const reads = mocks.AnalysisScopeIDs.mock.calls.length;
+        expect(reads).toBe(2);
+        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'Grebe|Quick' } });
+        await fireEvent.click(getByTestId('analyze-others'));
+        expect(mocks.AnalysisScopeIDs).toHaveBeenCalledTimes(reads);
+        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'gammonNet|2-ply' } });
+        await waitFor(() => expect(mocks.AnalysisScopeIDs).toHaveBeenCalledTimes(reads + 1));
+        mocks.CancelAnalysisScope.mockClear();
+        analysisOfferStore.set(null);
+        await waitFor(() => expect(mocks.CancelAnalysisScope).toHaveBeenCalled());
+    });
+
+    test('la bibliothèque entière ne lit les autres sources que demandées', async () => {
+        const { getByTestId, queryByTestId } = render(AnalyzeModal);
+        analysisOfferStore.set({ reach: {}, label: 'Bibliothèque' });
+        await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('3'));
+        expect(mocks.AnalysisScopeIDs).toHaveBeenCalledOnce();
+        expect(queryByTestId('analyze-beside')).toBeNull();
     });
 
     test('une liste vide ne devient pas toute la bibliothèque', () => {

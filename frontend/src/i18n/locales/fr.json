@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC calculé depuis la table {domain} : un pion est hors du jan."
     },
     "jobs": {
+        "disturbed": "un autre programme modifie les fichiers de la bibliothèque",
         "busy": "Base occupée : {job} en cours",
         "maintenance": "une opération de maintenance",
         "gammonnet": "une analyse",
@@ -4120,13 +4121,14 @@
         "matches": "{n} matchs",
         "engine": "Moteur",
         "others": "Aussi celles d'une autre source",
-        "positions": "Positions",
+        "missing": "Sans analyse",
         "go": "Analyser",
         "failed": "Analyse impossible : {error}"
     },
     "calculs": {
         "restart": "Relancer",
         "evaluated": "Analysées",
+        "recourse": "Par gammonNet",
         "errors": "Erreurs",
         "refused": "Refusées",
         "refusedBeaver": "Beaver",
@@ -4156,6 +4158,8 @@
         "empty": "Aucun calcul",
         "show": "Afficher",
         "end_done": "Fini",
+        "end_failures": "Fini, avec des échecs",
+        "end_nothing": "Rien d'analysé",
         "end_cancelled": "Annulé",
         "end_error": "Erreur",
         "kind": {

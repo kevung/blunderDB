@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:13+0100\n"
+"POT-Creation-Date: 2026-12-24 13:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -56,11 +56,11 @@ msgstr ""
 "``serve`` для тенанта — три разные формы одной и той же операции, а не "
 "три отдельные логики (см. :ref:`headless`)."
 
-#: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:232
-#: ../../source/cli_analyse.rst:288 ../../source/cli_analyse.rst:329
-#: ../../source/cli_analyse.rst:359 ../../source/cli_analyse.rst:391
-#: ../../source/cli_analyse.rst:443 ../../source/cli_analyse.rst:492
-#: ../../source/cli_analyse.rst:551 ../../source/cli_analyse.rst:678
+#: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:234
+#: ../../source/cli_analyse.rst:290 ../../source/cli_analyse.rst:331
+#: ../../source/cli_analyse.rst:361 ../../source/cli_analyse.rst:393
+#: ../../source/cli_analyse.rst:445 ../../source/cli_analyse.rst:494
+#: ../../source/cli_analyse.rst:553 ../../source/cli_analyse.rst:680
 msgid "**Options:**"
 msgstr "**Параметры:**"
 
@@ -269,7 +269,10 @@ msgid ""
 "analyses sans que le reste de la bibliothèque soit balayé, et un match "
 "corrigé puis analysé une seconde fois ne coûte que les positions créées "
 "par la correction, puisque toutes les autres portent déjà une analyse. "
-"``--compare`` lit toute la bibliothèque et refuse une portée."
+"``--compare`` lit toute la bibliothèque et refuse une portée. Une portée "
+"donnée vide (``--match \"\"``) est refusée, comme un match ou un tournoi "
+"absent de la bibliothèque : seule l'absence d'option désigne la "
+"bibliothèque entière."
 msgstr ""
 "**Более узкая область.** С идентификаторами, которые выводит ``list``, "
 "или с поиском пакет проходит только по этим позициям: то же правило "
@@ -277,23 +280,26 @@ msgstr ""
 "анализы без обхода остальной библиотеки, а исправленный и "
 "проанализированный во второй раз матч стоит лишь тех позиций, которые "
 "создало исправление, поскольку все остальные уже несут анализ. "
-"``--compare`` читает всю библиотеку и отказывается от области."
+"``--compare`` читает всю библиотеку и отказывается от области. Область, "
+"заданная пустой (``--match \"\"``), отклоняется, как и матч или турнир, "
+"которого нет в библиотеке: всю библиотеку означает только отсутствие "
+"параметра."
 
-#: ../../source/cli_analyse.rst:95
+#: ../../source/cli_analyse.rst:97
 msgid ""
 "**À côté d'une autre source** (``--others``). Le trou s'élargit à toute "
 "position que le moteur n'a pas analysée lui-même. Son analyse est une "
-"source distincte : l'autre reste, et continue de noter les coups quand "
-"elle vient de XG ou de GNUbg. Une position évaluée sous une autre table "
-"d'équité que celle du moteur est laissée de côté."
+"source distincte : l'autre reste, et c'est elle que les statistiques "
+"lisent, au videau comme aux pions. Une position évaluée sous une autre "
+"table d'équité que celle du moteur est laissée de côté."
 msgstr ""
 "**Рядом с другим источником** (``--others``). Пробел расширяется на любую"
 " позицию, которую движок не анализировал сам. Его анализ — отдельный "
-"источник: другой остаётся и продолжает оценивать ходы, когда он "
-"происходит от XG или GNUbg. Позиция, оценённая по иной таблице эквити, "
-"чем у движка, пропускается."
+"источник: другой остаётся и именно его читает статистика — и для куба, и "
+"для шашек. Позиция, оценённая по иной таблице эквити, чем у движка, "
+"пропускается."
 
-#: ../../source/cli_analyse.rst:101
+#: ../../source/cli_analyse.rst:103
 msgid ""
 "**Les erreurs jouées.** Le bilan compte, parmi les positions évaluées, "
 "celles où une décision jouée coûte au moins le seuil *Erreur* de la "
@@ -304,7 +310,7 @@ msgstr ""
 "сыгранное решение стоит не меньше порога *Ошибка* библиотеки; ``--format "
 "json`` выдаёт их список (``error_position_ids``), даже после прерывания."
 
-#: ../../source/cli_analyse.rst:106
+#: ../../source/cli_analyse.rst:108
 msgid ""
 "**Le parallélisme** (``--jobs``). Les positions d'un lot sont "
 "indépendantes — aucune recherche n'informe la suivante — donc elles sont "
@@ -323,7 +329,7 @@ msgstr ""
 "Отмена не затрагивается: Ctrl-C останавливает пакет перед любой новой "
 "позицией, и всё уже вычисленное записывается."
 
-#: ../../source/cli_analyse.rst:114
+#: ../../source/cli_analyse.rst:116
 msgid ""
 "**La règle du trou** (`ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
@@ -350,11 +356,11 @@ msgstr ""
 "работу ровно с того места, где остановился предыдущий, — никакого журнала"
 " не нужно, ведь «позиции без анализа» пересчитываются при каждом запуске."
 
-#: ../../source/cli_analyse.rst:123
+#: ../../source/cli_analyse.rst:125
 msgid "**Exemple:**"
 msgstr "**Пример:**"
 
-#: ../../source/cli_analyse.rst:144
+#: ../../source/cli_analyse.rst:146
 msgid ""
 "**Rollouts en lot** (``--rollout``). Chaque position que choisit "
 "``--query`` est jouée par un :ref:`rollout <cli_rollout>`, l'une après "
@@ -383,11 +389,11 @@ msgstr ""
 "rollout, находится поиском через него; уже проанализированная позиция "
 "сохраняет столбцы своего анализа."
 
-#: ../../source/cli_analyse.rst:164
+#: ../../source/cli_analyse.rst:166
 msgid "``--compare`` : **que vaut gammonNet sur votre bibliothèque ?**"
 msgstr "``--compare``: **чего стоит gammonNet на вашей базе?**"
 
-#: ../../source/cli_analyse.rst:166
+#: ../../source/cli_analyse.rst:168
 msgid ""
 "La précision du moteur est mesurée ailleurs contre des corpus de "
 "référence et contre la table de bearoff exacte. Aucune de ces mesures ne "
@@ -403,7 +409,7 @@ msgstr ""
 "расходится с анализом, пришедшим вместе с файлом, и во что это "
 "расхождение обошлось бы?"
 
-#: ../../source/cli_analyse.rst:172
+#: ../../source/cli_analyse.rst:174
 msgid ""
 "``--compare`` répond, et **n'écrit rien**. Ce n'est pas une précaution "
 "mais l'intérêt de la commande : l'ADR-0013 protège inconditionnellement "
@@ -415,11 +421,11 @@ msgstr ""
 "потому сравнение можно запустить на базе, которую совсем не хочется "
 "видеть переписанной."
 
-#: ../../source/cli_analyse.rst:177
+#: ../../source/cli_analyse.rst:179
 msgid "Le compte rendu donne :"
 msgstr "Отчёт даёт:"
 
-#: ../../source/cli_analyse.rst:179
+#: ../../source/cli_analyse.rst:181
 msgid ""
 "le **taux d'accord** sur la meilleure réponse, séparé entre coups de "
 "pions et décisions de videau — les deux n'ont rien à voir et un taux "
@@ -429,7 +435,7 @@ msgstr ""
 "решений по кубу — эти две вещи никак не связаны, и единая доля скрыла бы,"
 " какая из них проседает;"
 
-#: ../../source/cli_analyse.rst:182
+#: ../../source/cli_analyse.rst:184
 msgid ""
 "le **coût du désaccord**, tarifé sur l'échelle de l'analyse importée : ce"
 " que le coup préféré par gammonNet vaut *selon le moteur importé*, moins "
@@ -443,7 +449,7 @@ msgstr ""
 " — единственное, которое оба движка могут оценить вместе; оценивать "
 "расхождение дважды значило бы приглашать читать меньшее из двух чисел;"
 
-#: ../../source/cli_analyse.rst:187
+#: ../../source/cli_analyse.rst:189
 msgid ""
 "la ventilation **par phase de partie**, qui est ce qui dit *où* les "
 "désaccords se concentrent ;"
@@ -451,11 +457,11 @@ msgstr ""
 "разбивку **по фазе игры**, которая и говорит, *где* расхождения "
 "сосредоточены;"
 
-#: ../../source/cli_analyse.rst:189
+#: ../../source/cli_analyse.rst:191
 msgid "les dix désaccords les plus coûteux, position par position."
 msgstr "десять самых дорогих расхождений, позиция за позицией."
 
-#: ../../source/cli_analyse.rst:191
+#: ../../source/cli_analyse.rst:193
 #, no-python-format
 msgid ""
 "Deux moteurs écrivent le même coup différemment — XG note « 13/7 » là où "
@@ -473,7 +479,7 @@ msgstr ""
 "форме, прежде чем сравнивать. Без этого тестовый корпус показывал 78,8 % "
 "совпадений вместо 93,2 % — пятнадцать пунктов ложных расхождений."
 
-#: ../../source/cli_analyse.rst:199
+#: ../../source/cli_analyse.rst:201
 msgid ""
 "Un coup que le moteur importé n'a **pas listé** ne peut pas être tarifé "
 "sur son échelle : il compte comme un désaccord de coût nul plutôt que "
@@ -483,11 +489,11 @@ msgstr ""
 "его шкале: он считается расхождением нулевой стоимости, а не стоимости "
 "выдуманной."
 
-#: ../../source/cli_analyse.rst:217
+#: ../../source/cli_analyse.rst:219
 msgid "rollout — Rollout d'une position"
 msgstr "rollout — Rollout позиции"
 
-#: ../../source/cli_analyse.rst:219
+#: ../../source/cli_analyse.rst:221
 msgid ""
 "Joue une position un grand nombre de fois avec gammonNet, pour trancher "
 "ce qu'une recherche ne tranche pas : deux coups à quelques millièmes, ou "
@@ -507,7 +513,7 @@ msgstr ""
 " или OGID либо из базы (``--db`` и ``--id``); без ``--store`` ничего не "
 "записывается."
 
-#: ../../source/cli_analyse.rst:234
+#: ../../source/cli_analyse.rst:236
 msgid ""
 "``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties "
 "tronquées à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 "
@@ -523,7 +529,7 @@ msgstr ""
 "больше играет глубже, со временем в несколько раз больше. Следующие опции"
 " заменяют её по одной."
 
-#: ../../source/cli_analyse.rst:240
+#: ../../source/cli_analyse.rst:242
 msgid ""
 "``--games``, ``--min-games``, ``--truncation``, ``--jsd``, ``--ply``, "
 "``--candidates`` — Les paramètres du rollout (``--truncation 0`` joue "
@@ -533,13 +539,13 @@ msgstr ""
 "``--candidates`` — Параметры rollout (``--truncation 0`` доигрывает "
 "каждую партию до конца, ``--jsd 0`` никогда не останавливается до конца)."
 
-#: ../../source/cli_analyse.rst:243
+#: ../../source/cli_analyse.rst:245
 msgid "``--move`` — Un coup à jouer, en notation blunderDB (répétable)."
 msgstr ""
 "``--move`` — Ход, который нужно сыграть, в нотации blunderDB (можно "
 "повторять)."
 
-#: ../../source/cli_analyse.rst:244
+#: ../../source/cli_analyse.rst:246
 msgid ""
 "``--seed`` — Graine des dés, fixe par défaut : la même commande donne les"
 " mêmes nombres."
@@ -547,7 +553,7 @@ msgstr ""
 "``--seed`` — Зерно кубиков, по умолчанию фиксированное: одна и та же "
 "команда даёт те же числа."
 
-#: ../../source/cli_analyse.rst:246
+#: ../../source/cli_analyse.rst:248
 msgid ""
 "``--jobs`` — Parties jouées en parallèle (défaut : une par cœur) ; seul "
 "le temps change."
@@ -555,8 +561,8 @@ msgstr ""
 "``--jobs`` — Партии, играемые параллельно (по умолчанию: по одной на "
 "ядро); меняется только время."
 
-#: ../../source/cli_analyse.rst:248 ../../source/cli_analyse.rst:393
-#: ../../source/cli_analyse.rst:445 ../../source/cli_analyse.rst:494
+#: ../../source/cli_analyse.rst:250 ../../source/cli_analyse.rst:395
+#: ../../source/cli_analyse.rst:447 ../../source/cli_analyse.rst:496
 msgid ""
 "``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : "
 "``text``)."
@@ -564,7 +570,7 @@ msgstr ""
 "``--format`` — Формат вывода: ``text`` или ``json`` (по умолчанию: "
 "``text``)."
 
-#: ../../source/cli_analyse.rst:249
+#: ../../source/cli_analyse.rst:251
 msgid ""
 "``--db``, ``--id`` — La base et l'identifiant de la position à jouer, à "
 "la place d'un XGID."
@@ -572,7 +578,7 @@ msgstr ""
 "``--db``, ``--id`` — База и идентификатор позиции, которую нужно сыграть,"
 " вместо XGID."
 
-#: ../../source/cli_analyse.rst:251
+#: ../../source/cli_analyse.rst:253
 msgid ""
 "``--store`` — Enregistre le rollout terminé sur la position, comme une "
 "seconde analyse portant ses propres réglages, à côté de l'analyse "
@@ -586,7 +592,7 @@ msgstr ""
 "двух роллаутов с одинаковыми настройками сохраняется более длинная серия,"
 " а роллаут с другими настройками добавляется рядом."
 
-#: ../../source/cli_analyse.rst:256
+#: ../../source/cli_analyse.rst:258
 msgid ""
 "``--list`` — Affiche les rollouts enregistrés sur la position, du plus "
 "récent au plus ancien, au lieu d'en jouer un."
@@ -594,7 +600,7 @@ msgstr ""
 "``--list`` — Выводит сохранённые для позиции роллауты, от новых к старым,"
 " вместо того чтобы проводить новый."
 
-#: ../../source/cli_analyse.rst:259
+#: ../../source/cli_analyse.rst:261
 msgid ""
 "Tous les candidats jouent les mêmes dés, la chance de chaque lancer est "
 "retirée du résultat de chaque partie (réduction de variance), les deux "
@@ -614,19 +620,19 @@ msgstr ""
 "рейтинг надёжнее абсолютного эквити. Ctrl-C показывает то, что установили"
 " завершённые партии."
 
-#: ../../source/cli_analyse.rst:268 ../../source/cli_analyse.rst:303
-#: ../../source/cli_analyse.rst:333 ../../source/cli_analyse.rst:365
-#: ../../source/cli_analyse.rst:413 ../../source/cli_analyse.rst:464
-#: ../../source/cli_analyse.rst:518 ../../source/cli_analyse.rst:566
-#: ../../source/cli_analyse.rst:635 ../../source/cli_analyse.rst:699
+#: ../../source/cli_analyse.rst:270 ../../source/cli_analyse.rst:305
+#: ../../source/cli_analyse.rst:335 ../../source/cli_analyse.rst:367
+#: ../../source/cli_analyse.rst:415 ../../source/cli_analyse.rst:466
+#: ../../source/cli_analyse.rst:520 ../../source/cli_analyse.rst:568
+#: ../../source/cli_analyse.rst:637 ../../source/cli_analyse.rst:701
 msgid "**Exemples:**"
 msgstr "**Примеры:**"
 
-#: ../../source/cli_analyse.rst:278
+#: ../../source/cli_analyse.rst:280
 msgid "epc — Calculatrice EPC"
 msgstr "epc — Калькулятор EPC"
 
-#: ../../source/cli_analyse.rst:280
+#: ../../source/cli_analyse.rst:282
 msgid ""
 "Calcule l'Effective Pip Count, la probabilité de gain et le verdict de "
 "videau money d'une position de sortie donnée par XGID ou par OGID "
@@ -637,14 +643,14 @@ msgstr ""
 " игры на деньги для позиции выброса, заданной XGID или OGID (OpenGammon)."
 " Чистое вычисление: никакой файл базы не задействован."
 
-#: ../../source/cli_analyse.rst:290 ../../source/cli_analyse.rst:331
-#: ../../source/cli_analyse.rst:363
+#: ../../source/cli_analyse.rst:292 ../../source/cli_analyse.rst:333
+#: ../../source/cli_analyse.rst:365
 msgid "``--format`` — Format de sortie: ``text`` ou ``json`` (défaut: ``text``)."
 msgstr ""
 "``--format`` — Формат вывода: ``text`` или ``json`` (по умолчанию: "
 "``text``)."
 
-#: ../../source/cli_analyse.rst:291
+#: ../../source/cli_analyse.rst:293
 msgid ""
 "``--bearoff-ts`` — Base bearoff two-sided optionnelle (``.bd``) "
 "élargissant la base intégrée TS-06-06 (également lue depuis la variable "
@@ -656,7 +662,7 @@ msgstr ""
 "``BLUNDERDB_TS_PATH``). Побеждает самая широкая корректная база; неверный"
 " файл игнорируется с предупреждением."
 
-#: ../../source/cli_analyse.rst:296
+#: ../../source/cli_analyse.rst:298
 msgid ""
 "**Régimes.** Dans le domaine couvert par la base two-sided, la "
 "probabilité de gain et l'analyse money du videau (cubeless, ND, D/T, D/P,"
@@ -676,11 +682,11 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0009-race-win-"
 "chances-are-read-or-convolved-cube-verdicts-are-never-estimated.md>`__)."
 
-#: ../../source/cli_analyse.rst:316
+#: ../../source/cli_analyse.rst:318
 msgid "gnubgid — ID GNUbg"
 msgstr "gnubgid — ID GNUbg"
 
-#: ../../source/cli_analyse.rst:318
+#: ../../source/cli_analyse.rst:320
 msgid ""
 "Écrit l'identifiant que GNU Backgammon affiche pour une position donnée "
 "par XGID ou par OGID : l'**ID de position** (le plateau, vu du côté du "
@@ -697,11 +703,11 @@ msgstr ""
 "задействован. Длина матча и счёт выводятся из расстояний до победы, "
 "которые несёт позиция, как это делает XGID."
 
-#: ../../source/cli_analyse.rst:343
+#: ../../source/cli_analyse.rst:345
 msgid "arkid — ArkID"
 msgstr "arkid — ArkID"
 
-#: ../../source/cli_analyse.rst:345
+#: ../../source/cli_analyse.rst:347
 msgid ""
 "Écrit l'**ArkID** d'une position donnée par XGID, par OGID ou par ArkID :"
 " la notation textuelle de blunderDB, lisible et prononçable "
@@ -724,7 +730,7 @@ msgstr ""
 " из двух форм, возвращается в канонической форме. Чистое вычисление: файл"
 " базы данных не задействуется."
 
-#: ../../source/cli_analyse.rst:361
+#: ../../source/cli_analyse.rst:363
 msgid ""
 "``--expanded`` — Écrit la forme développée : tous les pions du joueur au "
 "trait, puis tous ceux de l'adversaire."
@@ -732,7 +738,7 @@ msgstr ""
 "``--expanded`` — Записывает развёрнутую форму: сначала все шашки игрока, "
 "чей ход, затем все шашки соперника."
 
-#: ../../source/cli_analyse.rst:373
+#: ../../source/cli_analyse.rst:375
 msgid ""
 "Les commandes qui prennent une position en argument (``epc``, ``rolls``, "
 "``scoremap``, ``cubematrix``, ``rollout``, ``gnubgid``) acceptent aussi "
@@ -743,11 +749,11 @@ msgstr ""
 "``scoremap``, ``cubematrix``, ``rollout``, ``gnubgid``), принимают также "
 "ArkID, а ``capture`` и ``search`` записывают его с ``--format arkid``."
 
-#: ../../source/cli_analyse.rst:380
+#: ../../source/cli_analyse.rst:382
 msgid "cubematrix — Matrice du videau"
 msgstr "cubematrix — Матрица куба"
 
-#: ../../source/cli_analyse.rst:382
+#: ../../source/cli_analyse.rst:384
 msgid ""
 "Donne le verdict de videau d'une position à **tous les scores** d'un "
 "match : pour chaque case *away × away*, si la position se double et si "
@@ -759,7 +765,7 @@ msgstr ""
 "никакая база данных не открывается, позиция передаётся через XGID или "
 "OGID (OpenGammon)."
 
-#: ../../source/cli_analyse.rst:394
+#: ../../source/cli_analyse.rst:396
 msgid ""
 "``--match-length`` — Longueur du match que la grille couvre, de 1 à 25 "
 "(défaut : 7)."
@@ -767,7 +773,7 @@ msgstr ""
 "``--match-length`` — Длина матча, которую покрывает сетка, от 1 до 25 (по"
 " умолчанию: 7)."
 
-#: ../../source/cli_analyse.rst:396
+#: ../../source/cli_analyse.rst:398
 msgid ""
 "``--ply`` — Profondeur de recherche de chaque case, ``0`` ou ``2`` "
 "(défaut : 2)."
@@ -775,8 +781,8 @@ msgstr ""
 "``--ply`` — Глубина поиска для каждой клетки, ``0`` или ``2`` (по "
 "умолчанию: 2)."
 
-#: ../../source/cli_analyse.rst:398 ../../source/cli_analyse.rst:449
-#: ../../source/cli_analyse.rst:496
+#: ../../source/cli_analyse.rst:400 ../../source/cli_analyse.rst:451
+#: ../../source/cli_analyse.rst:498
 msgid ""
 "``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
 " (défaut : 12)."
@@ -784,7 +790,7 @@ msgstr ""
 "``--prune-k`` — Число ходов-кандидатов, оставляемых сетью отсечения (по "
 "умолчанию: 12)."
 
-#: ../../source/cli_analyse.rst:400
+#: ../../source/cli_analyse.rst:402
 msgid ""
 "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur). La "
 "grille est identique quelle que soit la valeur ; seul le temps change."
@@ -792,7 +798,7 @@ msgstr ""
 "``--jobs`` — Число параллельных поисков (по умолчанию: по одному на "
 "ядро). Сетка одинакова при любом значении; меняется только время."
 
-#: ../../source/cli_analyse.rst:403
+#: ../../source/cli_analyse.rst:405
 msgid ""
 "Le score propre à la position est ignoré — la grille le remplace — mais "
 "son **videau** est conservé : la question posée est « à quel score "
@@ -806,7 +812,7 @@ msgstr ""
 "удваивающего, при его кубе до удвоения. Сетка всюду построена для "
 "положения после Кроуфорда."
 
-#: ../../source/cli_analyse.rst:409
+#: ../../source/cli_analyse.rst:411
 msgid ""
 "Chaque case est une recherche à part entière, parce que le moteur tient "
 "compte du score : une seule recherche relue à travers des équités de "
@@ -816,7 +822,7 @@ msgstr ""
 "единственный поиск, прочитанный через разные матчевые эквити, был бы "
 "неверен именно там, где счёт важен."
 
-#: ../../source/cli_analyse.rst:423
+#: ../../source/cli_analyse.rst:425
 msgid ""
 "Sortie ``text`` : une grille dont les lignes sont les points restant à "
 "faire au joueur au trait, les colonnes ceux de l'adversaire, puis la "
@@ -828,11 +834,11 @@ msgstr ""
 "``ND`` / ``DT`` / ``DP`` / ``TG`` и причина для каждой отклонённой "
 "клетки."
 
-#: ../../source/cli_analyse.rst:430
+#: ../../source/cli_analyse.rst:432
 msgid "scoremap — Carte des scores"
 msgstr "scoremap — Карта счетов"
 
-#: ../../source/cli_analyse.rst:432
+#: ../../source/cli_analyse.rst:434
 msgid ""
 "Généralise la :ref:`matrice du videau <cli_cubematrix>` : donne la "
 "**meilleure décision** d'une position à tous les scores d'un match. Avec "
@@ -847,7 +853,7 @@ msgstr ""
 "при каких счетах ход меняется. Без костей клетка содержит решение по "
 "кубу, как ``cubematrix``. Чистое вычисление: база данных не открывается."
 
-#: ../../source/cli_analyse.rst:446
+#: ../../source/cli_analyse.rst:448
 msgid ""
 "``--match-length`` — Longueur du match, toute valeur impaire de 3 à 15 "
 "(défaut : 9)."
@@ -855,15 +861,15 @@ msgstr ""
 "``--match-length`` — Длина матча, любое нечётное значение от 3 до 15 (по "
 "умолчанию: 9)."
 
-#: ../../source/cli_analyse.rst:448
+#: ../../source/cli_analyse.rst:450
 msgid "``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2)."
 msgstr "``--ply`` — Глубина поиска для каждой клетки, от 0 до 2 (по умолчанию: 2)."
 
-#: ../../source/cli_analyse.rst:451 ../../source/cli_analyse.rst:498
+#: ../../source/cli_analyse.rst:453 ../../source/cli_analyse.rst:500
 msgid "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur)."
 msgstr "``--jobs`` — Число параллельных поисков (по умолчанию: по одному на ядро)."
 
-#: ../../source/cli_analyse.rst:453
+#: ../../source/cli_analyse.rst:455
 msgid ""
 "Le score de la position est remplacé par la grille ; son **videau** est "
 "conservé. Une case où ce videau ne peut pas se trouver — il supposerait "
@@ -887,7 +893,7 @@ msgstr ""
 "``cubematrix``, поскольку во время партии Кроуфорда куб мёртв. Эквити "
 "нормированы."
 
-#: ../../source/cli_analyse.rst:474
+#: ../../source/cli_analyse.rst:476
 msgid ""
 "Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur "
 "coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``."
@@ -895,11 +901,11 @@ msgstr ""
 "Вывод ``text``: с костями — одна строка на клетку (счёт, эквити, лучший "
 "ход, разрыв, второй ход); без костей — сетка ``cubematrix``."
 
-#: ../../source/cli_analyse.rst:480
+#: ../../source/cli_analyse.rst:482
 msgid "rolls — Carte des jets"
 msgstr "rolls — Карта бросков"
 
-#: ../../source/cli_analyse.rst:482
+#: ../../source/cli_analyse.rst:484
 msgid ""
 "Donne, pour une position où le joueur au trait n'a pas encore lancé, ce "
 "que fait **chacun des 21 jets** : le meilleur coup, l'équité du joueur "
@@ -914,13 +920,13 @@ msgstr ""
 "Чистое вычисление: база данных не открывается, позиция приходит через "
 "XGID или OGID. Кости позиции игнорируются."
 
-#: ../../source/cli_analyse.rst:495
+#: ../../source/cli_analyse.rst:497
 msgid "``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2)."
 msgstr ""
 "``--ply`` — Глубина поиска для каждого броска, от 0 до 2 (по умолчанию: "
 "2)."
 
-#: ../../source/cli_analyse.rst:499
+#: ../../source/cli_analyse.rst:501
 msgid ""
 "``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est "
 "alors celle des réponses de l'adversaire."
@@ -928,7 +934,7 @@ msgstr ""
 "``--roll`` — Сначала играет этот бросок (например, ``31``): тогда карта "
 "показывает ответы соперника."
 
-#: ../../source/cli_analyse.rst:501
+#: ../../source/cli_analyse.rst:503
 msgid ""
 "``--move`` — Avec ``--roll`` : le coup joué, n'importe quel coup légal, "
 "pas forcément le meilleur ; vide pour un jet qui danse."
@@ -936,7 +942,7 @@ msgstr ""
 "``--move`` — С ``--roll``: сыгранный ход, любой допустимый ход, не "
 "обязательно лучший; пусто для броска, после которого ходов нет."
 
-#: ../../source/cli_analyse.rst:504
+#: ../../source/cli_analyse.rst:506
 msgid ""
 "L'équité suit l'échelle des autres évaluations : points de money en "
 "money, équité normalisée à un score de match. Le poids d'un jet est 1 sur"
@@ -955,7 +961,7 @@ msgstr ""
 " броскам; при ``--ply 2`` — поиск на 3 ply с фильтрами 2 ply, который не "
 "является опубликованным 3-ply уровнем движка."
 
-#: ../../source/cli_analyse.rst:512
+#: ../../source/cli_analyse.rst:514
 msgid ""
 "Un jet **perd le marché** quand, après ce jet et le meilleur coup, un "
 "double du joueur serait refusé : la décision de videau du joueur, lue sur"
@@ -971,7 +977,7 @@ msgstr ""
 "Столбец пуст, когда у игрока нет доступа к кубу (куб у соперника, партия "
 "Кроуфорда)."
 
-#: ../../source/cli_analyse.rst:528
+#: ../../source/cli_analyse.rst:530
 msgid ""
 "Sortie ``text`` : une ligne par jet (jet, poids sur 36, équité, marché "
 "``kept`` / ``lost``, meilleur coup), puis la moyenne."
@@ -979,7 +985,7 @@ msgstr ""
 "Вывод ``text``: одна строка на бросок (бросок, вес из 36, эквити, рынок "
 "``kept`` / ``lost``, лучший ход), затем среднее."
 
-#: ../../source/cli_analyse.rst:531
+#: ../../source/cli_analyse.rst:533
 msgid ""
 "La commande ne calcule que la carte demandée : le processus s'arrête avec"
 " sa réponse, et le précalcul en fond des réponses, propre à l'application"
@@ -989,11 +995,11 @@ msgstr ""
 "ответом, и фоновому предвычислению ответов, свойственному настольному "
 "приложению, здесь нечего было бы отдавать."
 
-#: ../../source/cli_analyse.rst:536
+#: ../../source/cli_analyse.rst:538
 msgid "capture — Position depuis une capture d'écran"
 msgstr "capture — Позиция по скриншоту"
 
-#: ../../source/cli_analyse.rst:538
+#: ../../source/cli_analyse.rst:540
 msgid ""
 "Lit la position que montre une capture d'écran d'un plateau eXtreme "
 "Gammon (thème par défaut) : pions, barre, pions sortis (ce qui manque à "
@@ -1013,7 +1019,7 @@ msgstr ""
 "угадывается: скрытая стрелка, стопка выше пяти шашек, которые XG рисует "
 "рядом, нечитаемые кости."
 
-#: ../../source/cli_analyse.rst:553
+#: ../../source/cli_analyse.rst:555
 msgid ""
 "``--format`` — Format de sortie : ``text``, ``json``, ``xgid`` ou "
 "``arkid`` (défaut : ``text``)."
@@ -1021,13 +1027,13 @@ msgstr ""
 "``--format`` — Формат вывода: ``text``, ``json``, ``xgid`` или ``arkid`` "
 "(по умолчанию: ``text``)."
 
-#: ../../source/cli_analyse.rst:554
+#: ../../source/cli_analyse.rst:556
 msgid ""
 "``--db`` et ``--save`` — Enregistre la position dans la base comme "
 "position individuelle."
 msgstr "``--db`` и ``--save`` — Сохраняет позицию в базе как отдельную позицию."
 
-#: ../../source/cli_analyse.rst:556
+#: ../../source/cli_analyse.rst:558
 msgid ""
 "``--score`` — Le score, que la capture ne montre pas : ``money``, ou les "
 "scores Away des deux joueurs, celui du joueur 1 (en bas) d'abord, par "
@@ -1036,7 +1042,7 @@ msgstr ""
 "``--score`` — Счёт, которого снимок не показывает: ``money`` или счета "
 "Away обоих игроков, сначала игрока 1 (внизу), например ``2a/5a``."
 
-#: ../../source/cli_analyse.rst:559
+#: ../../source/cli_analyse.rst:561
 msgid ""
 "``--turn`` — Le camp au trait, ``1`` (en bas) ou ``2`` (en haut), quand "
 "aucun dé ne le montre."
@@ -1044,7 +1050,7 @@ msgstr ""
 "``--turn`` — Игрок на ходу, ``1`` (внизу) или ``2`` (вверху), когда кости"
 " его не показывают."
 
-#: ../../source/cli_analyse.rst:561
+#: ../../source/cli_analyse.rst:563
 msgid ""
 "``--force`` — Enregistre malgré les doutes de la lecture, une fois le "
 "plateau vérifié. Il ne remplace ni ``--score`` ni ``--turn`` : ``--save``"
@@ -1056,7 +1062,7 @@ msgstr ""
 "отказывает, пока не задан счёт или очередь хода без костей, и называет "
 "недостающую опцию."
 
-#: ../../source/cli_analyse.rst:575
+#: ../../source/cli_analyse.rst:577
 #, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
@@ -1069,11 +1075,11 @@ msgstr ""
 "больше экрана 4K, а не уменьшает его, и считывает не более двух "
 "изображений одновременно."
 
-#: ../../source/cli_analyse.rst:580
+#: ../../source/cli_analyse.rst:582
 msgid "bearoff — Bases de sortie"
 msgstr "bearoff — Базы бироффа"
 
-#: ../../source/cli_analyse.rst:582
+#: ../../source/cli_analyse.rst:584
 msgid ""
 "Fabrique et gère les bases de bearoff. Rien n'est téléchargé et rien "
 "n'est embarqué : une table est calculée ici et vérifiée contre "
@@ -1088,7 +1094,7 @@ msgstr ""
 "данных — таблица бироффа есть арифметика об игре, а не о чьих-либо "
 "позициях, — поэтому ни одна не принимает ``--db``."
 
-#: ../../source/cli_analyse.rst:595
+#: ../../source/cli_analyse.rst:597
 msgid ""
 "Le domaine s'écrit comme sous ``makebearoff`` : ``6x9`` pour la table "
 "two-sided à neuf pions par joueur, ``os8`` pour la table une face à huit "
@@ -1098,7 +1104,7 @@ msgstr ""
 "таблицы с девятью шашками у игрока, ``os8`` для односторонней таблицы на "
 "восемь пунктов (одно ``os`` означает ``os6``)."
 
-#: ../../source/cli_analyse.rst:599
+#: ../../source/cli_analyse.rst:601
 msgid ""
 "Les deux familles ne répondent pas à la même question. Une table **deux "
 "faces** élargit le domaine où la probabilité de gain et le verdict de "
@@ -1111,7 +1117,7 @@ msgstr ""
 "**односторонняя** расширяет расстояние, на котором может стоять шашка без"
 " того, чтобы EPC умолк (до десяти пунктов)."
 
-#: ../../source/cli_analyse.rst:604
+#: ../../source/cli_analyse.rst:606
 msgid ""
 "**generate.** Annonce la taille, la mémoire et le temps estimé avant de "
 "commencer, puis affiche le pourcentage et le temps restant mesuré."
@@ -1119,11 +1125,11 @@ msgstr ""
 "**generate.** Называет размер, память и оценку времени до начала, затем "
 "показывает процент и измеренное оставшееся время."
 
-#: ../../source/cli_analyse.rst:607
+#: ../../source/cli_analyse.rst:609
 msgid "``--ts`` — Domaine deux faces à calculer, par exemple ``6x9``."
 msgstr "``--ts`` — Вычисляемая двусторонняя область, например ``6x9``."
 
-#: ../../source/cli_analyse.rst:608
+#: ../../source/cli_analyse.rst:610
 msgid ""
 "``--os`` — Domaine une face à calculer, en nombre de points : 6 à 12. Un "
 "et un seul des deux est requis."
@@ -1131,21 +1137,21 @@ msgstr ""
 "``--os`` — Вычисляемая односторонняя область, числом пунктов: от 6 до 12."
 " Требуется ровно одно из двух."
 
-#: ../../source/cli_analyse.rst:610
+#: ../../source/cli_analyse.rst:612
 msgid "``--cores`` — Cœurs à utiliser (défaut : tous sauf un)."
 msgstr "``--cores`` — Используемые ядра (по умолчанию: все, кроме одного)."
 
-#: ../../source/cli_analyse.rst:611
+#: ../../source/cli_analyse.rst:613
 msgid ""
 "``--data-dir`` — Où écrire (défaut : le dossier de données de "
 "l'application)."
 msgstr "``--data-dir`` — Куда писать (по умолчанию: каталог данных приложения)."
 
-#: ../../source/cli_analyse.rst:612
+#: ../../source/cli_analyse.rst:614
 msgid "``--quiet`` — Pas de ligne de progression."
 msgstr "``--quiet`` — Без строки прогресса."
 
-#: ../../source/cli_analyse.rst:614
+#: ../../source/cli_analyse.rst:616
 msgid ""
 "**CTRL-C met en pause.** Le signal est capté : l'état est écrit à côté de"
 " la table et la même commande relancée reprend là où elle s'était "
@@ -1161,7 +1167,7 @@ msgstr ""
 " паузу встаёт только двусторонний проход; односторонний последователен, и"
 " ``--cores`` ему ничего не даёт."
 
-#: ../../source/cli_analyse.rst:621
+#: ../../source/cli_analyse.rst:623
 msgid ""
 "**list.** Chiffre chaque domaine — taille, mémoire, temps sur cette "
 "machine — et dit lesquels sont déjà présents, avec leur verdict, et "
@@ -1173,7 +1179,7 @@ msgstr ""
 "приостановленный проход. ``--format json`` для сценария, ``--cores`` "
 "чтобы изменить допущение оценки."
 
-#: ../../source/cli_analyse.rst:626
+#: ../../source/cli_analyse.rst:628
 msgid ""
 "**verify.** Répond ``verified`` (les mêmes octets que la référence), "
 "``unverified`` (bien formée, mais aucune empreinte n'est enregistrée pour"
@@ -1185,7 +1191,7 @@ msgstr ""
 " ``corrupt`` (файл противоречит сам себе). В последнем случае завершается"
 " с ошибкой: эта команда сделана для сценария."
 
-#: ../../source/cli_analyse.rst:631
+#: ../../source/cli_analyse.rst:633
 msgid ""
 "**delete.** Retire la table, la reprise en attente et les débris d'un "
 "calcul mort. Un domaine par défaut est recalculé au prochain lancement de"
@@ -1195,11 +1201,11 @@ msgstr ""
 "прохода. Область по умолчанию пересчитывается при следующем запуске "
 "приложения; более широкая — нет."
 
-#: ../../source/cli_analyse.rst:655
+#: ../../source/cli_analyse.rst:657
 msgid "openingbook — Quel coup à ce score ?"
 msgstr "openingbook — Какой ход при этом счёте?"
 
-#: ../../source/cli_analyse.rst:657
+#: ../../source/cli_analyse.rst:659
 msgid ""
 "L'exercice *Ouverture* du panneau Entraînement (voir "
 ":ref:`panneau_entrainement`) en ligne de commande : le coup d'ouverture "
@@ -1214,11 +1220,11 @@ msgstr ""
 " по ней. Любой ход на равных (tied) с лучшим считается верным (см. "
 ":ref:`metrique_livre_ouverture`). База не читается и не записывается."
 
-#: ../../source/cli_analyse.rst:663
+#: ../../source/cli_analyse.rst:665
 msgid "**openingbook status** — Le nombre de lignes du livre et ses scores."
 msgstr "**openingbook status** — Число строк книги и её счета."
 
-#: ../../source/cli_analyse.rst:669
+#: ../../source/cli_analyse.rst:671
 msgid ""
 "**openingbook question** — Tire une question : le jet d'ouverture et le "
 "score, avec le XGID de la position d'ouverture ; avec ``--roll second``, "
@@ -1231,7 +1237,7 @@ msgstr ""
 "которую оставляет дебютный ход, равный лучшему при этом счёте, с этим "
 "ходом и XGID позиции ответа."
 
-#: ../../source/cli_analyse.rst:680
+#: ../../source/cli_analyse.rst:682
 msgid ""
 "``--roll first|second`` — Le jet posé : ``first`` (l'ouverture, par "
 "défaut) ou ``second`` (la réponse)."
@@ -1239,7 +1245,7 @@ msgstr ""
 "``--roll first|second`` — Бросок, который нужно сыграть: ``first`` "
 "(дебют, по умолчанию) или ``second`` (ответ)."
 
-#: ../../source/cli_analyse.rst:681
+#: ../../source/cli_analyse.rst:683
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
 "(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
@@ -1249,7 +1255,7 @@ msgstr ""
 "(отвечающий на 4-away, открывающий на 2-away), ``1-2`` (игра Кроуфорда), "
 "``1-1`` (DMP, двойное матч-очко), ``money``."
 
-#: ../../source/cli_analyse.rst:683
+#: ../../source/cli_analyse.rst:685
 msgid ""
 "``--opening <liste>``, ``--reply <liste>`` — Jets d'ouverture ou de "
 "réponse à tirer (``31,65``) ; ``--reply`` avec ``--roll second`` "
@@ -1259,11 +1265,11 @@ msgstr ""
 " для розыгрыша (``31,65``); ``--reply`` только вместе с ``--roll "
 "second``."
 
-#: ../../source/cli_analyse.rst:684
+#: ../../source/cli_analyse.rst:686
 msgid "``--seed <n>`` — Tirage reproductible (0 = au hasard)."
 msgstr "``--seed <n>`` — Воспроизводимый розыгрыш (0 = случайный)."
 
-#: ../../source/cli_analyse.rst:685
+#: ../../source/cli_analyse.rst:687
 msgid ""
 "``--book <fichier>`` — Un livre ``.jsonl`` ou ``.jsonl.gz`` à la place du"
 " livre embarqué."
@@ -1271,11 +1277,11 @@ msgstr ""
 "``--book <fichier>`` — Книга ``.jsonl`` или ``.jsonl.gz`` вместо "
 "встроенной."
 
-#: ../../source/cli_analyse.rst:686
+#: ../../source/cli_analyse.rst:688
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — Формат вывода."
 
-#: ../../source/cli_analyse.rst:688
+#: ../../source/cli_analyse.rst:690
 #, no-python-format
 msgid ""
 "**openingbook answer** — Juge un coup et affiche chaque candidat contre "

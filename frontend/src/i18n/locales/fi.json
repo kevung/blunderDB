@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC luettu taulukosta {domain}: nappula on kotialueen ulkopuolella."
     },
     "jobs": {
+        "disturbed": "toinen ohjelma muuttaa kirjaston tiedostoja",
         "busy": "Tietokanta varattu: {job} käynnissä",
         "maintenance": "huoltotoimenpide",
         "gammonnet": "analyysi",
@@ -4120,13 +4121,14 @@
         "matches": "{n} ottelua",
         "engine": "Moottori",
         "others": "Myös toisen lähteen analysoimat",
-        "positions": "Asemat",
+        "missing": "Ilman analyysia",
         "go": "Analysoi",
         "failed": "Analyysi ei onnistu: {error}"
     },
     "calculs": {
         "restart": "Käynnistä uudelleen",
         "evaluated": "Analysoitu",
+        "recourse": "gammonNetin tekemät",
         "errors": "Virheet",
         "refused": "Hylätty",
         "refusedBeaver": "Beaver",
@@ -4156,6 +4158,8 @@
         "empty": "Ei laskentoja",
         "show": "Näytä",
         "end_done": "Valmis",
+        "end_failures": "Valmis, osa epäonnistui",
+        "end_nothing": "Mitään ei analysoitu",
         "end_cancelled": "Peruttu",
         "end_error": "Virhe",
         "kind": {

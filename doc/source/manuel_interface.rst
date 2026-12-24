@@ -219,18 +219,18 @@ s'*Annule* quand elle peut s'arrêter ; une tâche d'import réduite se rouvre p
 *Afficher*. Une tâche en attente *Monte*, *Descend* dans la file de sa
 bibliothèque ou se *Retire* ; mise en pause, elle reste dans *En attente*,
 marquée *Pause*, avec *Reprendre*. Une tâche terminée dit son issue (*Fini*,
-*Annulé*, *Erreur*) et se *Retire* de la liste. *Tout en pause* met en pause
+*Fini, avec des échecs*, *Rien d'analysé*, *Annulé*, *Erreur*) et se *Retire* de la liste. *Tout en pause* met en pause
 les tâches en attente et celles des tâches en cours qui le permettent ; le
 bouton devient alors *Tout reprendre*. La liste vit le temps de la session.
 ÉCHAP ferme le panneau.
 
 Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a fait :
-positions *Analysées*, *Erreurs* (parmi elles, celles où une décision jouée dans
+positions *Analysées*, *Par gammonNet* (celles que Grebe a refusées), *Erreurs* (parmi elles, celles où une décision jouée dans
 un match coûte au moins le seuil *Erreur* de la bibliothèque), *Refusées* par le
-moteur, avec leur motif, *Échouées*. Chaque compte ouvre ses positions, pendant
+moteur, avec leur motif, *Échouées*, avec la raison du dernier échec. Chaque compte ouvre ses positions, pendant
 l'analyse, une fois finie ou après son annulation ; les erreurs se comptent
 quand elle s'arrête. Une tâche en erreur affiche sa raison. *Relancer* reprend ce
-qu'une analyse annulée, en erreur ou en partie échouée a laissé.
+qu'une analyse annulée, en erreur, refusée ou en partie échouée a laissé.
 
 Le groupe *Terminés* reste replié tant qu'une tâche est en cours ou en attente ;
 son titre le déplie ou le replie, *Effacer* retire toutes les tâches terminées.
@@ -1072,7 +1072,9 @@ et, en mode MATCH, *Analyser le match…* ; la commande ``analyze`` fait de mêm
 La fenêtre reprend le dernier moteur et le dernier niveau choisis pour les lots, et en changer les
 change pour tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre source*
 ajoute celles que XG, GNUbg, BGBlitz ou l'autre moteur ont analysées et que le
-moteur choisi n'a pas : son analyse s'ajoute à la leur. Le nombre de positions les ouvre. La durée
+moteur choisi n'a pas : son analyse s'ajoute à la leur, qui reste celle des statistiques. Les deux
+nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une analyse, la case est
+cochée d'avance. Entrée lance l'analyse. La durée
 annoncée vient du dernier lot fait sur ce poste avec ce moteur et ce niveau ;
 sans mesure, rien ne s'affiche.
 

@@ -254,6 +254,28 @@ describe("le résultat d'une analyse", () => {
         expect(mocks.openPositionIDs).not.toHaveBeenCalled();
     });
 
+    test.each([
+        ['tout refusé', { evaluated: 0, refused: 3, failed: 0, failedReason: '' }, 'Nothing analyzed'],
+        ['des échecs', { evaluated: 120, failed: 185, failedReason: 'sqlite: disk I/O error (8714)' }, 'Done, with failures']
+    ])('%s : la fin le dit, et Relancer est proposé', (_name, over, end) => {
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 305, total: 305, detail: { ...detail, ...over } })]);
+        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(getByTestId('job-end').textContent).toBe(end);
+        expect(getByTestId('job-restart')).toBeTruthy();
+        if (over.failedReason) expect(getByTestId('job-failed-reason').textContent).toBe("another program is changing the library's files");
+        else expect(queryByTestId('job-failed-reason')).toBeNull();
+    });
+
+    test('ce que gammonNet a suppléé porte son nom et ouvre ses positions', async () => {
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 7 } })]);
+        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(getByTestId('job-engine').textContent).toContain('Grebe');
+        expect(getByTestId('job-part-recourse').textContent).toBe('7');
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 120 } })]);
+        await waitFor(() => expect(getByTestId('job-engine').textContent).toBe('gammonNet'));
+        expect(queryByTestId('job-part-recourse')).toBeNull();
+    });
+
     test("la raison d'un échec se lit, et ce qui reste se relance", async () => {
         jobsStore.set([analysis({ state: 'error', error: 'disk full' })]);
         const { getByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });

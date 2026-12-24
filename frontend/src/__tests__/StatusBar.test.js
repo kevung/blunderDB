@@ -45,6 +45,7 @@ import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionsStore, matchContextStore } from '../stores/positionStore.js';
 import { refreshLibraryCounts } from '../stores/libraryCountsStore.js';
+import { libraryRereadStore } from '../stores/groupActivityStore.js';
 import StatusBar from '../components/StatusBar.svelte';
 import { activeModal, MODAL, statusBarTextStore, currentPositionIndexStore, showCommandInputStore, commandTextStore } from '../stores/uiStore.js';
 import { jobsStore } from '../stores/jobsStore.js';
@@ -119,6 +120,14 @@ describe('StatusBar — réactivité', () => {
         const posInfo = document.querySelector('.position-info');
         expect(posInfo).not.toBeNull();
         expect(must(posInfo).textContent.trim()).toBe('2 / 3');
+    });
+
+    test.each(['done', 'cancelled', 'error'])('a batch %s has the position on screen read again', (end) => {
+        render(StatusBar);
+        const heard = must(vi.mocked(EventsOn).mock.calls.findLast(([name]) => name === `gammonnet-batch:${end}`))[1];
+        const before = get(libraryRereadStore);
+        heard({ evaluated: 2, refused: 0, failed: 0, engine: 'Grebe', group: 0 });
+        expect(get(libraryRereadStore)).toBe(before + 1);
     });
 
     test('a batch says apart the beavers its engine refused', () => {
