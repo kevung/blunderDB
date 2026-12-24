@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:32+0100\n"
+"POT-Creation-Date: 2026-12-24 12:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -138,6 +138,22 @@ msgstr ""
 
 #: ../../source/manuel_partage.rst:67
 msgid ""
+"**Une équité sans videau fausse se corrige.** Avant le schéma 2.69.0, "
+"celle du double pouvait recopier celle sans double, une réponse à un "
+"double importée d'XG montrait celle du doubleur, et gammonNet et Grebe "
+"les laissaient à zéro. L'ouverture de la base les recalcule depuis les "
+"chances enregistrées. Pour une analyse BGBlitz d'un match, réimporter le "
+"fichier ``.bgf`` ; pour l'équité du double exacte d'XG, qui l'évalue à "
+"part, réimporter le fichier ``.xg``."
+msgstr ""
+"**誤ったキューブレスエクイティは修正されます。**\\ スキーマ 2.69.0 "
+"より前では、ダブルのエクイティがノーダブルのものと同じ値になることがあり、XG "
+"からインポートしたダブルへの応答にはダブルした側のエクイティが表示され、gammonNet と Grebe では 0 "
+"のままでした。データベースを開くと、保存された勝率から再計算されます。BGBlitz によるマッチの解析は ``.bgf`` ファイルを、XG "
+"が別に評価するダブルの正確なエクイティは ``.xg`` ファイルを、もう一度インポートしてください。"
+
+#: ../../source/manuel_partage.rst:74
+msgid ""
 "**Une analyse illisible n'empêche pas l'import du match.** Une décision "
 "dont l'analyse contient une valeur qui n'est pas un nombre fini (NaN ou "
 "infini, que portent certains fichiers XG) est importée sans cette analyse"
@@ -147,7 +163,7 @@ msgstr ""
 "**読めない解析があってもマッチのインポートは止まりません。**\\ 解析に有限の数ではない値（一部の XG ファイルに含まれる NaN "
 "や無限大）を含む判断は、その解析なしでインポートされます。マッチの残りは通常どおり取り込まれ、インポートレポートが該当する判断の数を示します。"
 
-#: ../../source/manuel_partage.rst:73
+#: ../../source/manuel_partage.rst:80
 msgid ""
 "**Un match déjà présent sous d'autres noms est signalé, jamais "
 "fusionné.** Les deux empreintes de match portent les noms des joueurs : «"
@@ -164,7 +180,7 @@ msgstr ""
 " ``blunderdb repair --duplicates``\\ "
 "は、既存のデータベースにあるこれらのペアを、途中で切れたマッチとその長いバージョンとともに一覧表示します。"
 
-#: ../../source/manuel_partage.rst:81
+#: ../../source/manuel_partage.rst:88
 msgid ""
 "**Un nom connu sous une autre graphie est enregistré sous son nom "
 "canonique.** Un *alias* dit que « Martin A. » est une autre graphie d'« "
@@ -180,7 +196,7 @@ msgstr ""
 "**別の表記で知られている名前は、正規の名前で記録されます。**\\ *別名*\\ は、「Martin A.」が「Alice "
 "Martin」の別の表記である（またはあるイベント名が別のイベント名の別の表記である）ことを示します。インポート時、プレイヤーとイベントの名前は正規の名前に置き換えられ、マッチは正規のイベントのトーナメントに入ります。マッチのフィンガープリントはファイルの名前を保つため、別名が存在する前にインポートされたファイルも常に認識されます。ダイスがデータベース内のマッチと同じで、名前が既知の別名だけで異なるマッチは、二つ目のマッチではありません。その解析は、保存済みのマッチを補強します。"
 
-#: ../../source/manuel_partage.rst:91
+#: ../../source/manuel_partage.rst:98
 msgid ""
 "Les alias se gèrent dans l'onglet **Corpus** des paramètres : choisir "
 "**Joueurs** ou **Événements**, saisir l'alias et le nom canonique, ou "
@@ -209,7 +225,7 @@ msgstr ""
 "は、2つのマッチに同じプレイヤーを名指しさせるプレイヤー別名を1クリックで登録し、より新しいマッチの表記が別名になります。両方に共通の名前が1つある場合は提案が1つだけ、そうでなければ2つ(席ごと、次に交差)で、誰が誰かを示す方を選びます。コマンドラインでは"
 " ``blunderdb players alias`` と ``blunderdb events alias`` を使います。"
 
-#: ../../source/manuel_partage.rst:106
+#: ../../source/manuel_partage.rst:113
 msgid ""
 "**Un dossier s'importe en parallèle.** Les fichiers sont lus sur "
 "plusieurs cœurs à la fois et écrits par groupes, toujours dans l'ordre du"
@@ -221,7 +237,7 @@ msgstr ""
 "**フォルダーは並列でインポートされます。** "
 "ファイルは複数のコアで同時に読み込まれ、常にフォルダーの順序でグループごとに書き込まれます。マッチ番号はマシンに依存しません。同じフォルダーですでに読み込んだファイルとバイト単位で同一のファイルは再読み込みされず、重複として数えられます。キャンセルすると処理中のグループでインポートが止まり、すでに書き込まれた内容は残ります。"
 
-#: ../../source/manuel_partage.rst:113
+#: ../../source/manuel_partage.rst:120
 msgid ""
 "**La progression se lit en positions par seconde.** La fenêtre d'import "
 "donne le pourcentage lu, le débit, le temps restant estimé et les comptes"
@@ -242,7 +258,7 @@ msgstr ""
 "``blunderdb import --type batch`` が同じ進捗を標準エラー出力に表示し、\\ ``--format json`` "
 "は最終オブジェクト（\\ ``progress``\\ ）でそれを返します。"
 
-#: ../../source/manuel_partage.rst:124
+#: ../../source/manuel_partage.rst:131
 msgid ""
 "**Chaque fichier d'un import est journalisé, et un import interrompu se "
 "reprend.** Pour chaque fichier, le journal du lot garde le chemin, la "
@@ -275,7 +291,7 @@ msgstr ""
 "``resume`` を受け付け、 ``imports.files`` "
 "でジャーナルを返します。ジャーナルはインポートのデータです。データベースを開いたり読んだりしても、そこには何も書き込まれません。"
 
-#: ../../source/manuel_partage.rst:142
+#: ../../source/manuel_partage.rst:149
 msgid ""
 "**Un import coupé par l'arrêt de l'application se reprend depuis la "
 "fenêtre.** La commande ``:resume`` liste les imports que rien n'a terminé"
@@ -287,7 +303,7 @@ msgstr ""
 "コマンドは完了していないインポートを一覧します。続けるものを選び、コマンドラインの ``--dir`` "
 "と同様に、フォルダまたはファイルをもう一度指定します。バッチのジャーナルが、再読み込みしないものを決めます。"
 
-#: ../../source/manuel_partage.rst:148
+#: ../../source/manuel_partage.rst:155
 msgid ""
 "**Un gros dossier s'importe en mode masse.** À partir de 200 fichiers, "
 "blunderDB écrit avec un cache plus grand et moins de points de contrôle. "
@@ -301,7 +317,7 @@ msgstr ""
 "**大きなフォルダーは一括モードでインポートされます。** 200 ファイル以上の場合、blunderDB "
 "はより大きなキャッシュと少ないチェックポイントで書き込みます。データベースにまだポジションがひとつもない場合はさらに進め、検索インデックスは最後にのみ再構築され、書き込みはディスクに同期されなくなります。このようなインポート中の停電はデータベースを損傷することがあり、その場合はデータベースを作り直してインポートをやり直す必要があります。一方、プログラムの異常終了で残るのはインデックスの欠落だけで、次に開いたときに再構築されます（ログに記録されます）。"
 
-#: ../../source/manuel_partage.rst:157
+#: ../../source/manuel_partage.rst:164
 msgid ""
 "**Ce que blunderDB n'écrit jamais** : une chance recalculée — elle est "
 "lue dans le fichier source, ou reste inconnue — et un rollout qu'il n'a "
@@ -314,11 +330,11 @@ msgstr ""
 " ファイルに含まれるロールアウトのデータは開かれません。\\ blunderDB "
 "自身が生成するロールアウト(:ref:`rollouts`)だけが、分析の隣に保存されます。"
 
-#: ../../source/manuel_partage.rst:166
+#: ../../source/manuel_partage.rst:173
 msgid "L'assistant d'import de l'interface"
 msgstr "インターフェースの取り込みアシスタント"
 
-#: ../../source/manuel_partage.rst:168
+#: ../../source/manuel_partage.rst:175
 msgid ""
 "La commande ``import_document`` (``idoc``, :doc:`cmd_mode`), le bouton "
 "**Importer un document…** de la barre d'outils ou celui de la liste des "
@@ -347,7 +363,7 @@ msgstr ""
 "ページ)はアシスタントを通らず、:ref:`紙のアーカイブ… <archive_papier_interface>`\\ "
 "と同様にそのコードから直接インポートされます。"
 
-#: ../../source/manuel_partage.rst:181
+#: ../../source/manuel_partage.rst:188
 msgid ""
 "**Calibrer** : quand la lecture trouve peu de diagrammes, en laisse la "
 "moitié incertains ou moins d'un quart sûrs ou complets, le bouton **⌖ "
@@ -375,7 +391,7 @@ msgstr ""
 ":ref:`cli_document_calibration`\\ ）。\\ *Esc*\\  または\\ **キャンセル**\\ "
 "で、アシスタントを閉じずにこのステップを終了します。"
 
-#: ../../source/manuel_partage.rst:193
+#: ../../source/manuel_partage.rst:200
 msgid ""
 "**Trois étapes** : l'en-tête montre **1 Lecture**, **2 Vérification** et "
 "**3 Import**. Le pied de la vérification dit l'avancement (« 160 "
@@ -387,7 +403,7 @@ msgstr ""
 "(「240 件中 160 件確認済み · 38 件要確認」) が表示され、**インポートへ進む →** "
 "でインポートへ進みます。インポートのステップからは **← 確認** で戻れます。"
 
-#: ../../source/manuel_partage.rst:197
+#: ../../source/manuel_partage.rst:204
 msgid ""
 "**Défauts et sens de jeu** : une ligne « Quand le diagramme ne l'imprime "
 "pas : » dit le contexte par défaut en pastilles — videau, dés, trait, "
@@ -407,7 +423,7 @@ msgstr ""
 " は **項目別** ビューを開き、その範囲はドキュメント全体に及びます。既定値とプレイの向きが確認されると、行はシートのツールバーの端にある "
 "**コンテキスト ▾** ボタンに折りたたまれ、このボタンで再び開きます。**▴** で折りたたみます。"
 
-#: ../../source/manuel_partage.rst:206
+#: ../../source/manuel_partage.rst:213
 msgid ""
 "**Planche de vérification** : à gauche, les vignettes de tous les "
 "diagrammes, dans l'ordre du document et groupées par page, chacune avec "
@@ -450,7 +466,7 @@ msgstr ""
 "とピップは、操作のたびに更新されます。「p. 42 · 12 / 87」の表示は、絞り込んだリスト内でのエントリの位置を示し、**ページへ** "
 "の欄でページへ移動できます。盤面フォントで描かれ、正確に読み取られた図には切り出す元の画像がないため、サムネイルには描き直した盤が表示されます。"
 
-#: ../../source/manuel_partage.rst:230
+#: ../../source/manuel_partage.rst:237
 msgid ""
 "**Diagramme manqué** : le bouton **+** à côté de « p. 42 » ouvre la page "
 "entière ; les pages où la lecture n'a rien trouvé ont aussi leur ligne "
@@ -471,7 +487,7 @@ msgstr ""
 "は、疑い「駒」を持つ局面なしのエントリになります。盤は、ドキュメントの既定の状況のもとで開始局面を表示し、**確認する** "
 "がそれを書き込みます。矢印キーでページが切り替わります。"
 
-#: ../../source/manuel_partage.rst:239
+#: ../../source/manuel_partage.rst:246
 msgid ""
 "**Position lue éditable en place** : un clic sur une flèche pose un pion "
 "de plus, un clic droit en retire un, *Maj+clic* pose le pion de l'autre "
@@ -484,7 +500,7 @@ msgstr ""
 "は相手側の駒を置き、ホイールでスタックを増減します。盤の下の欄でダイス、手番、キューブ、スコアを変更できます。片側の駒は 15 "
 "個を超えません。修正した局面は青い枠で囲まれ、**修正を含めて確定** で修正を書き込み、エントリを確定します。"
 
-#: ../../source/manuel_partage.rst:245
+#: ../../source/manuel_partage.rst:252
 msgid ""
 "**Clavier de la planche** : *V* (ou *Espace*) valide l'entrée, qui "
 "devient vérifiée ; sur une entrée vérifiée, *V* retire la validation. *R*"
@@ -505,7 +521,7 @@ msgstr ""
 "または左・上矢印は前のエントリへ、*Home* と *End* は最初と最後のエントリへ移動します "
 "(:ref:`raccourcis_document_sheet`)。"
 
-#: ../../source/manuel_partage.rst:253
+#: ../../source/manuel_partage.rst:260
 msgid ""
 "**Saisie à la chaîne** : un indicateur au-dessus des plateaux dit ce que "
 "font les touches à l'instant (dés, score ou page) et ce qui est déjà "
@@ -536,7 +552,7 @@ msgstr ""
 "ボタンによる確定と同じです。修正は規則となり、*F* がその系列に再適用します。確定の後、シートは **キュー** "
 "の次へ進みます。キューは、処理すべきエントリを疑いの原因（ダイス、次にキューブ、手番、スコア、チェッカー）ごとにまとめ、グループ内では書籍の順に並べたものです。インジケーターはそのグループとエントリの位置を示します。キューが変えるのは処理の順序であり、コレクションの順序は変わりません。入力欄の中では、キーは入力欄が受け取ります。"
 
-#: ../../source/manuel_partage.rst:270
+#: ../../source/manuel_partage.rst:277
 msgid ""
 "**Sélection et actions de masse** : un clic sur une vignette la montre ; "
 "*Maj+clic* sélectionne une plage, *Ctrl+clic* ajoute ou retire une "
@@ -561,7 +577,7 @@ msgstr ""
 "は直前の一括操作(ダイス、キューブ、手番、スコア、ページの書き込みを含む)または直前の再適用を取り消し、*Esc* は選択を空にします。*?* "
 "でシートのショートカットのヘルプを、ウィザードの上に開きます。"
 
-#: ../../source/manuel_partage.rst:282
+#: ../../source/manuel_partage.rst:289
 msgid ""
 "**Grille** : *G* montre des paires, original et plateau redessiné, à "
 "partir de l'entrée courante : trois colonnes (quatre sur un grand écran),"
@@ -577,7 +593,7 @@ msgstr ""
 "列)で、スクロールせずに高さに収まるだけの行数です。矢印でカーソルを動かし、*Space* で相違を記録し、*Enter* "
 "で残りを確定して、最後に表示した組の次の組に進みます。記録したエントリは要確認のまま、選択された状態で残ります。いずれかの組を記録するとすぐに、一括バーはグリッドでも開き、記録した組に対して、ダイス、キューブ、手番、スコア、および判定ボタンを適用します。グリッドの間、サムネイルのリストは非表示になります。"
 
-#: ../../source/manuel_partage.rst:291
+#: ../../source/manuel_partage.rst:298
 msgid ""
 "**Par champ** : la vue montre, pour un champ (dés, videau, trait, score),"
 " une ligne par entrée qui en doute : son diagramme recadré dans sa page, "
@@ -594,7 +610,7 @@ msgstr ""
 "(``document verify --pages a-b --to-verify``)。**修正を再適用** "
 "は、直前に提案されたルールをここで再び使います。"
 
-#: ../../source/manuel_partage.rst:298
+#: ../../source/manuel_partage.rst:305
 msgid ""
 "**Échantillon** : *S* tire au hasard dix entrées de la famille — ce qui "
 "reste à traiter dans la sélection, ou dans la liste filtrée —, vingt au-"
@@ -611,7 +627,7 @@ msgstr ""
 "に移ります。インポートされ、別に数えられ、確実または確認済みのエントリと混同されることはなく、他の判定と同様に取り消せます。相違が 1 "
 "つでもあれば、ファミリーは要確認のままです。"
 
-#: ../../source/manuel_partage.rst:305
+#: ../../source/manuel_partage.rst:312
 msgid ""
 "**Correction rejouée** : quand une correction écrite change un champ dont"
 " le doute tient à une marque gardée à la lecture — le chiffre d'un pion "
@@ -638,7 +654,7 @@ msgstr ""
 "で読み取り時の状態に戻り、提案も元に戻ります。判定済みのエントリは変更されません。スタックは描かれた数より少ないチェッカーにはならず、片方の陣営が"
 " 15 個を超えることもありません。保持されたマークがなければ何も提案されません。"
 
-#: ../../source/manuel_partage.rst:319
+#: ../../source/manuel_partage.rst:326
 msgid ""
 "**Étape Import** : « Quelles entrées importer ? » compte **Vérifiées par "
 "vous** (vérifiées et par échantillon, toujours importées), **Sûres, pas "
@@ -658,7 +674,7 @@ msgstr ""
 "を数えます。各件数をクリックすると、そのエントリで絞り込んだ確認に戻ります。インポートされなかったエントリは relevé に残り、同じ "
 "relevé を後でインポートすると、それ以降に承認された分だけが追加されます (``document import --partial``)。"
 
-#: ../../source/manuel_partage.rst:328
+#: ../../source/manuel_partage.rst:335
 msgid ""
 "**Collection** : vide, elle prend le titre du document ; le champ propose"
 " les collections existantes et dit si la collection est nouvelle. Le "
@@ -669,7 +685,7 @@ msgstr ""
 "空のままなら、ドキュメントのタイトルが使われます。欄には既存のコレクションが候補として表示され、コレクションが新規かどうかも示されます。総計はインポートされる局面の数を種類別の内訳とともに表示し、**N"
 " 局面をインポート** でインポートします。"
 
-#: ../../source/manuel_partage.rst:333
+#: ../../source/manuel_partage.rst:340
 msgid ""
 "Chaque verdict est écrit aussitôt dans le relevé, gardé à côté du "
 "document sous le nom du fichier suivi de ``.releve.json`` "
@@ -685,7 +701,7 @@ msgstr ""
 " relevé を再開します。その後に変更された文書は読み直されます。``.json`` の relevé "
 "そのものを開いても検証を再開し、文書が隣にある限りサムネイルも表示されます。取り込みでは確認済みの項目が受け入れられます。"
 
-#: ../../source/manuel_partage.rst:341
+#: ../../source/manuel_partage.rst:348
 msgid ""
 "Fermée avant l'import, la vérification reste proposée dans la barre "
 "d'état : la puce **Vérification inachevée** nomme le document et compte "
@@ -700,7 +716,7 @@ msgstr ""
 "はファイルダイアログを経ずに、中断したエントリでシートを再び開きます。\\ **閉じる**\\ は relevé "
 "に触れずにチップを外します。提案されるのは最後に確認した文書だけで、インポート後や relevé が消えた後は提案されません。"
 
-#: ../../source/manuel_partage.rst:348
+#: ../../source/manuel_partage.rst:355
 msgid ""
 "Le bouton **Importer** reste grisé tant qu'une entrée est refusée ; "
 "l'assistant n'offre pas ``--force``. La fenêtre s'ouvre dès le choix du "
@@ -719,7 +735,7 @@ msgstr ""
 "エントリーが拒否されている間、**インポート** ボタンはグレー表示のままです。アシスタントは ``--force`` "
 "を提供しません。ウィンドウはファイルを選んだ時点で開き、現在の段階(開く、文書の確認、読み取り、リレヴェの組み立て)を示します。開いた時点から、進捗バーが確認したページを数えます。各ページはまずボード用フォントで描かれた図がないか調べられ、スキャンした本の場合はその後、最初のページから読み取られます。読み取り中は、進捗バーが総数に対する読み取ったページ(文書形式の場合は読み取った画像)、それまでに見つかった図、推定残り時間を示します。スキャンした本の最後のページの後、記録の組み立てで文書の数字を学習し、各図の文脈を読み取ります。進捗バーはゼロから再開し、割合、見つかった図、残り時間を示します。"
 
-#: ../../source/manuel_partage.rst:358
+#: ../../source/manuel_partage.rst:365
 msgid ""
 "Les entrées des pages déjà lues se vérifient sans attendre la fin : sous "
 "la barre, **Vérifier pendant la lecture** les liste avec leur diagramme "
@@ -745,7 +761,7 @@ msgstr ""
 "(判定は取り消されます)、最終読み取りにダイアグラムがなくなったため失われるもの、そして別のものとして学習された既定のコンテキストが再び提案されるかどうかが示されます。判定を引き継げない場合、最終"
 " relevé は判定なしで開き、その旨が行に示されます。シートが読み取りに追従できなくなった場合は、その上にメッセージが表示されます。"
 
-#: ../../source/manuel_partage.rst:372
+#: ../../source/manuel_partage.rst:379
 msgid ""
 "**Annuler**, la fermeture et la touche Échap arrêtent la lecture ou "
 "l'import en cours. Une lecture arrêtée garde les entrées des pages déjà "
@@ -770,7 +786,7 @@ msgstr ""
 "14」と表示され、各エントリーは要確認になります。これらのページだけで学習したスタイル、数字、既定値は、文書全体とは異なる読み方で図を読む可能性があるためです。この部分的なリレヴェは、最初の判定をした時点で初めて文書の横に保存されます。判定がなければ、文書を開き直すと全体を読み直します。最初の図より前に止めた場合、読み取りは「読み取りを中止しました。」でアシスタントを閉じます。キャリブレーション下で止めた再読み取りは、以前のリレヴェを保持します。止めたインポートは何も書き込まずにレビューへ戻ります。このタスクは計算パネルにも表示されます。結果には追加されたポジションと重複したポジションの数が示され、コレクションを開くリンクになっており、フォーカスは"
 " **閉じる** にあります。コレクションのリストでは、**ソース** 列にインポートが書き込んだ参照(ページと問題番号)が表示されます。"
 
-#: ../../source/manuel_partage.rst:386
+#: ../../source/manuel_partage.rst:393
 msgid ""
 "Les pages déjà lues d'une lecture arrêtée restent dans un cache local, "
 "sous ``blunderDB`` dans le dossier de cache de l'utilisateur, borné en "
@@ -781,11 +797,11 @@ msgstr ""
 "中断した読み取りで読み終えたページは、ユーザーのキャッシュフォルダー内の ``blunderDB`` "
 "の下にある、サイズに上限のあるローカルキャッシュに残ります。同じファイルを読み直すとそれらを読み直さずに引き継ぎ、一度に読み取った場合と同じ一覧が得られます。このキャッシュは、最後まで行われた読み取りの終わりに消去されます。"
 
-#: ../../source/manuel_partage.rst:394
+#: ../../source/manuel_partage.rst:401
 msgid "Panneau Métadonnées"
 msgstr "メタデータパネル"
 
-#: ../../source/manuel_partage.rst:396
+#: ../../source/manuel_partage.rst:403
 msgid ""
 "Le panneau **Métadonnées** (*CTRL-M*) affiche les informations générales "
 "de la base de données courante : *Utilisateur*, date de création "
@@ -798,7 +814,7 @@ msgstr ""
 "、作成日（\\ *作成*\\ ）、スキーマの *バージョン*\\ 、\\ *説明*\\ "
 "。ユーザー、日付、説明はその場で編集でき、欄を離れると保存されます。バージョンは読み取り専用です。コマンド ``meta`` からも開けます。"
 
-#: ../../source/manuel_partage.rst:402
+#: ../../source/manuel_partage.rst:409
 msgid ""
 "Il affiche également, **lorsqu'elle existe**, l'origine de la base — voir"
 " :ref:`diffusion_controlee`. Une base ordinaire n'affiche pas cette "
@@ -807,11 +823,11 @@ msgstr ""
 "また、\\ **存在する場合に限り**\\ データベースの出所も表示します（\\ :ref:`diffusion_controlee`\\ "
 "を参照）。通常のデータベースではこの区画は表示されません。"
 
-#: ../../source/manuel_partage.rst:408
+#: ../../source/manuel_partage.rst:415
 msgid "Diffuser une base : origine et mot de passe"
 msgstr "データベースの配布：出所とパスワード"
 
-#: ../../source/manuel_partage.rst:410
+#: ../../source/manuel_partage.rst:417
 msgid ""
 "Un enseignant qui distribue une base de positions dispose de deux "
 "mécanismes, indépendants l'un de l'autre, tous deux facultatifs et "
@@ -821,7 +837,7 @@ msgstr ""
 "ポジションのデータベースを配る指導者には、互いに独立した二つの仕組みがあります。どちらも任意で、\\ **エクスポート時**\\ "
 "に選びます。ファイルに出所を記載すること、そしてパスワードで保護することです。"
 
-#: ../../source/manuel_partage.rst:417
+#: ../../source/manuel_partage.rst:424
 msgid ""
 "Aucun des deux ne suit ce que devient le fichier. blunderDB "
 "**n'enregistre rien du côté de celui qui reçoit la base** : ouvrir une "
@@ -831,11 +847,11 @@ msgstr ""
 "どちらもファイルのその後を追跡しません。blunderDB は\\ **データベースを受け取った側では何も記録しません**\\ "
 "。記載のあるデータベースを開く操作は、ほかのどのデータベースを開く場合とまったく同じで、誰がいつ開いたのか、内容がどこから来たのかは、どこにも残りません。"
 
-#: ../../source/manuel_partage.rst:423
+#: ../../source/manuel_partage.rst:430
 msgid "Marquer une base de son origine"
 msgstr "データベースに出所を記載する"
 
-#: ../../source/manuel_partage.rst:425
+#: ../../source/manuel_partage.rst:432
 msgid ""
 "La fenêtre d'export tient en un seul écran : une bande d'en-tête — le "
 "nombre de positions exportées, **Annuler** et **Exporter…** — puis une "
@@ -860,11 +876,11 @@ msgstr ""
 "**計算**\\ パネルのタスクとして実行されます。そのバーは書き込んだポジションとマッチを数え、\\ **キャンセル**\\ "
 "で停止して未完成のファイルを削除し、結果はステータスバーに表示されます。エクスポート中もライブラリは通常どおり読めます。変更は書き込みの終了まで待たされ、ファイルはデータベースの一貫したスナップショットになります。"
 
-#: ../../source/manuel_partage.rst:440
+#: ../../source/manuel_partage.rst:447
 msgid "Neuf points méritent l'attention :"
 msgstr "注意すべき点が九つあります："
 
-#: ../../source/manuel_partage.rst:442
+#: ../../source/manuel_partage.rst:449
 msgid ""
 "**La portée** : depuis une liste — une recherche, une collection —, la "
 "ligne *Portée* choisit entre la *Liste courante* et *Toute la "
@@ -877,7 +893,7 @@ msgstr ""
 "のどちらかを選びます。現在のリストはそのポジションをエクスポートし、\\ *マッチ*\\ "
 "の行にはこれらのポジションがプレイされたマッチだけが表示されます。チェックを入れたマッチは、そのすべてのポジションとともに出力されます。ライブラリからは、範囲はライブラリです。"
 
-#: ../../source/manuel_partage.rst:447
+#: ../../source/manuel_partage.rst:454
 msgid ""
 "**Toute la bibliothèque** est l'export du serveur et de ``export --type "
 "database`` : toutes les familles sont cochées d'emblée, les paquets Anki "
@@ -887,7 +903,7 @@ msgstr ""
 "**ライブラリ全体**\\ は、サーバーと ``export --type database`` "
 "のエクスポートです。すべてのファミリーが最初からチェックされ、Anki デッキは復習履歴付きで、進行中の書き起こしも残りとともに出力されます。"
 
-#: ../../source/manuel_partage.rst:451
+#: ../../source/manuel_partage.rst:458
 msgid ""
 "**La synchronisation** : avec *Toute la bibliothèque*, la ligne "
 "*Synchronisation* propose *Seulement ce qui est nouveau depuis le dernier"
@@ -901,7 +917,7 @@ msgstr ""
 "ボタンが表示されます。このときファイルは尋ねられません。そのフォルダーに新しい名前で書き込まれ、件数は新しいものの件数です（\\ "
 ":ref:`2台のマシンを同期する <synchroniser_deux_machines>`\\ を参照）。"
 
-#: ../../source/manuel_partage.rst:457
+#: ../../source/manuel_partage.rst:464
 msgid ""
 "**Un match part avec son brouillon de transcription**, sous la case "
 "*Transcriptions* de la ligne *Matchs*, cochée d'emblée ; les matchs qu'un"
@@ -916,7 +932,7 @@ msgstr ""
 "のチェックボックスで、最初からチェックされています。トーナメントが持ち出すマッチも同様です。まだマッチを生成していない下書きは、ライブラリ全体とともにのみ出力されます。ローカルの動画にリンクされたマッチや書き起こしは、フォルダーを除いたファイル名だけを持ち出し、受け取る側が自分のコピー上で場所を指定し直します。Web"
 " リンクはそのまま出力されます。マッチのインポート元のファイルも、名前だけが出力されます。"
 
-#: ../../source/manuel_partage.rst:464
+#: ../../source/manuel_partage.rst:471
 msgid ""
 "**Un match part avec les alias de ses joueurs et de son événement** : la "
 "case *Alias*, cochée d'emblée, fait suivre la fusion de joueurs, et le "
@@ -926,7 +942,7 @@ msgstr ""
 "**マッチは、その選手とイベントの別名とともに出力されます**。最初からチェックされている\\ *別名*\\ "
 "のチェックボックスにより、選手の統合も引き継がれ、受け取る側は統合された選手を一人として読み取ります。エクスポートされるマッチの誰も指していない別名は、手元に残ります。"
 
-#: ../../source/manuel_partage.rst:468
+#: ../../source/manuel_partage.rst:475
 msgid ""
 "**Une collection dont toutes les positions ne sont pas dans la liste "
 "arrive tronquée.** La liste des collections affiche, pour chacune, la "
@@ -945,7 +961,7 @@ msgstr ""
 " **固定されて出ます**\\ 。現時点でクエリが選ぶ一覧として届き、一覧では赤で「固定」と注記付きで示されます。\\ *+ その局面*\\ "
 "にチェックを入れると、ライブのまま保てます。"
 
-#: ../../source/manuel_partage.rst:477
+#: ../../source/manuel_partage.rst:484
 msgid ""
 "**Un tournoi part toujours avec ses matchs** : sans eux, le lien "
 "tournoi–match n'existe pas et le tournoi arriverait vide. Cocher un "
@@ -959,7 +975,7 @@ msgstr ""
 "**トーナメントは常にそのマッチと一緒に書き出されます**: "
 "マッチがなければトーナメントとマッチの関連が存在せず、トーナメントは空の状態で届きます。トーナメントにチェックを入れると、マッチのボックスがオフでも他のマッチに限定されていても、そのマッチが一緒に書き出されます。運営（ジャーナル、ペア、テーブル、書き出されたマッチの紐付け）も一緒に書き出され、対戦会はそのトーナメントの一つが書き出された時点で書き出されます。運営の出力フォルダーは手元に残ります。運営はファイルを開くか、別のデータベースにインポートすると確認できます。"
 
-#: ../../source/manuel_partage.rst:485
+#: ../../source/manuel_partage.rst:492
 msgid ""
 "**Un paquet Anki part avec ses positions**, en copie d'étude neuve. La "
 "case *avec mon historique* emporte en plus l'état de chaque carte et le "
@@ -970,7 +986,7 @@ msgstr ""
 "**Anki デッキはそのポジションとともに出力されます**。新しい学習用コピーとしてです。\\ *学習履歴を含める*\\ "
 "のチェックボックスは、さらに各カードの状態とその復習のログを持ち出します。バックアップや、別のマシンに移したデッキのためのものです。リストでは未チェック、ライブラリではチェック済みです。"
 
-#: ../../source/manuel_partage.rst:489
+#: ../../source/manuel_partage.rst:496
 msgid ""
 "**Les filtres enregistrés** n'exportent pas du contenu mais vos propres "
 "recherches, sans utilité dans la base de quelqu'un d'autre ; la case est "
@@ -981,7 +997,7 @@ msgstr ""
 "**保存されたフィルター**\\ "
 "はコンテンツではなくあなた自身の検索をエクスポートするもので、他人のデータベースでは役に立ちません。リストでは未チェックです。ポジション、マッチ、トーナメントを番号で指すフィルターは、ファイルのために番号が振り直されます。出力されないものを指している場合は、手元に残ります。"
 
-#: ../../source/manuel_partage.rst:495
+#: ../../source/manuel_partage.rst:502
 msgid ""
 "Les collections, leçons, transcriptions, paquets Anki, alias et tournois "
 "partent avec les dates de création et d'ajout qu'ils portent chez vous, "
@@ -990,7 +1006,7 @@ msgstr ""
 "コレクション、レッスン、文字起こし、Anki "
 "デッキ、エイリアス、トーナメントは、エクスポート日ではなく、お手元で持っている作成日と追加日のまま書き出されます。"
 
-#: ../../source/manuel_partage.rst:499
+#: ../../source/manuel_partage.rst:506
 msgid ""
 "Les champs *Utilisateur*, *Description* et *Date de création* décrivent "
 "le **fichier produit** ; ils sont préremplis depuis la base source."
@@ -998,11 +1014,11 @@ msgstr ""
 "\\ *ユーザー*\\ 、\\ *説明*\\ 、\\ *作成日*\\ のフィールドは\\ **生成されたファイル**\\ "
 "を記述します。元のデータベースから事前に入力されています。"
 
-#: ../../source/manuel_partage.rst:502
+#: ../../source/manuel_partage.rst:509
 msgid "Cocher **Filigrane** fait apparaître deux champs :"
 msgstr "\\ **透かし**\\ にチェックを入れると、二つのフィールドが現れます。"
 
-#: ../../source/manuel_partage.rst:504
+#: ../../source/manuel_partage.rst:511
 msgid ""
 "**Origine** — ce qu'est ce fichier et d'où il vient, dans vos mots : « "
 "Cours de Jean Dupont — 12 mars 2026 ». Ce champ est **obligatoire** : "
@@ -1012,13 +1028,13 @@ msgstr ""
 "**出所**\\ ：このファイルが何であり、どこから来たのかを、ご自身の言葉で記します。「Jean Dupont の講座 — "
 "2026年3月12日」。このフィールドは\\ **必須**\\ です。空の間は赤い枠で囲まれ、エクスポートボタンは無効のままです。"
 
-#: ../../source/manuel_partage.rst:507
+#: ../../source/manuel_partage.rst:514
 msgid ""
 "**Note**, facultative — conditions d'utilisation, adresse de contact, une"
 " demande de ne pas rediffuser."
 msgstr "**備考**\\ （任意） — 利用条件、連絡先、再配布しないでほしいという依頼など。"
 
-#: ../../source/manuel_partage.rst:510
+#: ../../source/manuel_partage.rst:517
 msgid ""
 "La marque est signée avec votre identité d'émetteur. Elle est donc "
 "**inaltérable et infalsifiable** : nul ne peut la modifier, ni en "
@@ -1031,7 +1047,7 @@ msgstr ""
 "。配布されるファイルはごく普通の SQLite データベースであり、blunderDB "
 "は自由ソフトウェアだからです。記載は何かを禁じるものではなく、ファイルの出所を告げるだけです。"
 
-#: ../../source/manuel_partage.rst:516
+#: ../../source/manuel_partage.rst:523
 msgid ""
 "Les commentaires que vous avez écrits sont signés avec la même identité :"
 " le destinataire voit qu'ils viennent de vous, et s'ils ont été altérés "
@@ -1044,11 +1060,11 @@ msgstr ""
 " "
 "を参照）。すでに別の発行者の署名が付いたコメントは、その署名を保ちます。ステータスバーには、エクスポートの終了時に、署名されたコメントの件数が表示されます。マークなしのエクスポートでは何も署名されません。"
 
-#: ../../source/manuel_partage.rst:523
+#: ../../source/manuel_partage.rst:530
 msgid "Identité d'émetteur"
 msgstr "発行者の識別情報"
 
-#: ../../source/manuel_partage.rst:525
+#: ../../source/manuel_partage.rst:532
 msgid ""
 "Les marques sont signées avec votre **identité d'émetteur**, créée toute "
 "seule la première fois que vous marquez un fichier ; il n'y a rien à "
@@ -1060,7 +1076,7 @@ msgstr ""
 "で署名されます。これは初めてファイルに記載したときに自動で作られ、設定は不要です。データベースではなく人に属するので、あなたのすべてのファイルが\\"
 " ``A3F1-9C24-7B05-E1D8``\\ のような同じ公開フィンガープリントを持ちます。"
 
-#: ../../source/manuel_partage.rst:530
+#: ../../source/manuel_partage.rst:537
 msgid ""
 "Vous pouvez communiquer cette empreinte à vos destinataires pour qu'ils "
 "vérifient qu'un fichier vient bien de vous. L'identité se transporte d'un"
@@ -1072,7 +1088,7 @@ msgstr ""
 "``.bdbid``\\ ）として別のパソコンへ持ち運べ、必要ならパスフレーズで保護できます。\\ "
 "**このファイルがあればあなたの名前で署名できます。共有しないでください。**"
 
-#: ../../source/manuel_partage.rst:536
+#: ../../source/manuel_partage.rst:543
 msgid ""
 "Dans les préférences (icône engrenage de la barre d'outils), l'onglet "
 "*Identité d'émetteur* affiche votre nom et votre empreinte, et propose "
@@ -1081,7 +1097,7 @@ msgstr ""
 "設定（ツールバーの歯車アイコン）の\\ *発行者の識別情報*\\ タブには、名前とフィンガープリントが表示され、\\ *識別情報を保存…*\\ "
 "、\\ *識別情報を読み込む…*\\ 、\\ *再生成…*\\ が用意されています。"
 
-#: ../../source/manuel_partage.rst:542
+#: ../../source/manuel_partage.rst:549
 msgid ""
 "**Régénérer ne révoque rien.** Un filigrane embarque la clé publique qui "
 "l'a signé : il se vérifie donc pour toujours, tout seul. Si votre fichier"
@@ -1091,24 +1107,24 @@ msgstr ""
 "**再生成しても、何かが失効するわけではありません。**\\ "
 "記載には署名に使われた公開鍵が埋め込まれているため、それ自体でいつまでも検証できます。識別情報のファイルが漏れた場合、それを持つ人は古いフィンガープリントで署名し続けられ、その記載は有効なままです。"
 
-#: ../../source/manuel_partage.rst:547
+#: ../../source/manuel_partage.rst:554
 msgid ""
 "Ce qui vous protège après une fuite n'est pas logiciel : c'est de publier"
 " votre nouvelle empreinte et de désavouer l'ancienne auprès de vos "
 "destinataires."
 msgstr "漏洩のあとにあなたを守るのはソフトウェアではありません。新しいフィンガープリントを公表し、古いものはもう自分のものではないと配布先に伝えることです。"
 
-#: ../../source/manuel_partage.rst:551
+#: ../../source/manuel_partage.rst:558
 msgid ""
 "La régénération écrase la clé actuelle ; blunderDB propose de "
 "l'enregistrer avant de la remplacer."
 msgstr "再生成は現在の鍵を上書きします。blunderDB は置き換える前に保存するかどうかを尋ねます。"
 
-#: ../../source/manuel_partage.rst:555
+#: ../../source/manuel_partage.rst:562
 msgid "Protéger une base par un mot de passe"
 msgstr "データベースをパスワードで保護する"
 
-#: ../../source/manuel_partage.rst:557
+#: ../../source/manuel_partage.rst:564
 msgid ""
 "Le mot de passe se saisit masqué, ici comme à l'ouverture d'un fichier "
 "protégé ; l'icône en forme d'œil l'affiche **tant qu'on la maintient "
@@ -1117,7 +1133,7 @@ msgstr ""
 "パスワードは伏せ字で入力します。保護されたファイルを開くときも同じです。目の形のアイコンは\\ **押している間だけ**\\ "
 "パスワードを表示し、離すとすぐにまた隠します。"
 
-#: ../../source/manuel_partage.rst:561
+#: ../../source/manuel_partage.rst:568
 msgid ""
 "Cocher **Mot de passe** produit un fichier d'extension ``.dbx`` — y "
 "compris si le nom choisi dans la fenêtre d'enregistrement finit en "
@@ -1130,7 +1146,7 @@ msgstr ""
 "``.db`` で終わっていても同じです。開くには通常のデータベースを開く操作を使います。選択ウィンドウは ``.db`` と ``.dbx`` "
 "のどちらも受け付けます。blunderDB はそこでパスワードを求め、隣に通常のデータベースを作成します。その後は何も求められません。"
 
-#: ../../source/manuel_partage.rst:568
+#: ../../source/manuel_partage.rst:575
 msgid ""
 "La fenêtre propose de **supprimer le fichier protégé une fois ouvert** : "
 "sans cela vous conservez le même contenu sous deux noms. La case n'est "
@@ -1141,7 +1157,7 @@ msgstr ""
 "ウィンドウでは\\ **開いたあとに保護ファイルを削除する**\\ "
 "ことも選べます。そうしなければ、同じ内容を二つの名前で持ち続けることになります。このチェックは既定では入っていません（渡すつもりなら保護ファイルは手元に残ります）。削除は開くことに成功したあとにだけ行われます。"
 
-#: ../../source/manuel_partage.rst:575
+#: ../../source/manuel_partage.rst:582
 msgid ""
 "Le mot de passe protège le **transport** du fichier, pas la base. Il "
 "empêche un tiers d'ouvrir un fichier qui traîne dans un dossier de "
@@ -1151,13 +1167,13 @@ msgstr ""
 "パスワードが守るのはファイルの\\ **受け渡し**\\ "
 "であって、データベースそのものではありません。ダウンロードフォルダーに置き忘れたファイルや、誤って転送された添付ファイルを第三者が開くのを防ぎます。パスワードを教えた相手からは守れません。"
 
-#: ../../source/manuel_partage.rst:580
+#: ../../source/manuel_partage.rst:587
 msgid ""
 "Le mot de passe est vérifié à **chaque** ouverture, y compris lorsque le "
 "fichier a déjà été ouvert auparavant sur ce poste."
 msgstr "パスワードは\\ **開くたびに**\\ 検証されます。そのパソコンで以前に開いたことがあるファイルでも同じです。"
 
-#: ../../source/manuel_partage.rst:583
+#: ../../source/manuel_partage.rst:590
 msgid ""
 "Techniquement, la base est chiffrée par **AES-256 en mode GCM**, avec une"
 " clé dérivée du mot de passe par **Argon2id** (64 Mio de mémoire, 3 "
@@ -1170,17 +1186,17 @@ msgstr ""
 " （メモリ 64 MiB、3 パス、4 スレッド）で導出されます。ソルトはファイルごとに無作為です。GCM "
 "モードは全体を認証するため、誤ったパスワードはそれと判別され、暗号化ファイルの改変も同様に検出されます。壊れたデータベースが黙って開かれることはありません。"
 
-#: ../../source/manuel_partage.rst:590
+#: ../../source/manuel_partage.rst:597
 msgid ""
 "L'en-tête du fichier protégé reste **en clair** : son origine demeure "
 "lisible sans le mot de passe."
 msgstr "保護ファイルのヘッダーは\\ **平文のまま**\\ です。出所はパスワードなしでも読めます。"
 
-#: ../../source/manuel_partage.rst:594
+#: ../../source/manuel_partage.rst:601
 msgid "Lire l'origine d'un fichier"
 msgstr "ファイルの出所を読む"
 
-#: ../../source/manuel_partage.rst:596
+#: ../../source/manuel_partage.rst:603
 msgid ""
 "Dans l'application, ouvrez le fichier et affichez le panneau "
 "**Métadonnées** (commande ``meta``). Une section **Origine** apparaît en "
@@ -1190,25 +1206,25 @@ msgstr ""
 "アプリケーションでファイルを開き、\\ **メタデータ**\\ パネルを表示します（コマンド\\ ``meta``\\ "
 "）。パネルの先頭に読み取り専用の\\ **出所**\\ の区画が現れ、何が記載されたか、誰が、いつ、そして署名の状態が示されます。"
 
-#: ../../source/manuel_partage.rst:601
+#: ../../source/manuel_partage.rst:608
 msgid "« ✓ marquée par vous » : le fichier porte votre marque, intacte ;"
 msgstr "「✓ あなたが印を付けた」：ファイルにはあなたの印がそのまま残っています。"
 
-#: ../../source/manuel_partage.rst:603
+#: ../../source/manuel_partage.rst:610
 msgid ""
 "« ✓ signature vérifiée » : la marque est intacte et vient d'une autre clé"
 " — comparez son empreinte à celle que le producteur vous a communiquée ;"
 msgstr "「✓ 署名を検証しました」：記載は無傷で、別の鍵によるものです。作成者から伝えられたフィンガープリントと見比べてください。"
 
-#: ../../source/manuel_partage.rst:605
+#: ../../source/manuel_partage.rst:612
 msgid "« ⚠ signature invalide » : le document a été modifié ou contrefait."
 msgstr "「⚠ 署名が無効です」：文書が改変されたか、偽造されています。"
 
-#: ../../source/manuel_partage.rst:607
+#: ../../source/manuel_partage.rst:614
 msgid "Cette section n'apparaît pas sur une base ordinaire."
 msgstr "通常のデータベースではこの区画は表示されません。"
 
-#: ../../source/manuel_partage.rst:609
+#: ../../source/manuel_partage.rst:616
 msgid ""
 "En ligne de commande, ``blunderdb info --db fichier.db`` affiche "
 "l'origine et l'état de la signature, **sans jamais écrire dans le "
@@ -1221,11 +1237,11 @@ msgstr ""
 "``--watermark``\\ と\\ ``--password``\\ 、および\\ ``identity``\\ と\\ "
 "``open``\\ については\\ ``CLI_USAGE.md``\\ を参照してください。"
 
-#: ../../source/manuel_partage.rst:618
+#: ../../source/manuel_partage.rst:625
 msgid "Publier une base pour d'autres"
 msgstr "データベースを他者に公開する"
 
-#: ../../source/manuel_partage.rst:620
+#: ../../source/manuel_partage.rst:627
 msgid ""
 "Une base marquée se distribue comme n'importe quel fichier — courriel, "
 "site personnel, clé USB. blunderDB **ne fournit aucun service** : ni "
@@ -1238,26 +1254,26 @@ msgstr ""
 "**いかなるサービスも提供しない**\\ ：リポジトリも、ホストされたカタログも、アカウントもない。これは設計から直接導かれる\\ "
 "：ファイルを受け取った側では何も記録されないのだから、たとえサービスがあったとしても報告するものが何もない。"
 
-#: ../../source/manuel_partage.rst:626
+#: ../../source/manuel_partage.rst:633
 msgid ""
 "Ce qui rend une base publiée utilisable par quelqu'un d'autre tient à "
 "quatre champs, tous déjà là :"
 msgstr "公開されたデータベースを他人が使えるものにするのは、すでに存在する四つの欄に尽きる\\ ："
 
-#: ../../source/manuel_partage.rst:629
+#: ../../source/manuel_partage.rst:636
 msgid ""
 "**Utilisateur** — qui l'a constituée, sous le nom que vous voulez voir "
 "cité."
 msgstr "**ユーザー**\\ ——誰が構築したか。名前として挙げてほしい表記で書く。"
 
-#: ../../source/manuel_partage.rst:630
+#: ../../source/manuel_partage.rst:637
 msgid ""
 "**Description** — ce que la base contient, en une phrase qui tienne dans "
 "une liste : « 240 décisions de videau au score, commentées, niveau "
 "intermédiaire »."
 msgstr "**説明**\\ ——データベースの中身を、一覧に収まる一文で\\ ：「スコアでのキューブ判断 240 件、コメント付き、中級」。"
 
-#: ../../source/manuel_partage.rst:632
+#: ../../source/manuel_partage.rst:639
 msgid ""
 "**Origine** (du filigrane) — ce qu'est ce fichier et pour qui il a été "
 "produit. C'est ce que le destinataire lit en premier dans le panneau "
@@ -1266,7 +1282,7 @@ msgstr ""
 "**出所**\\ （透かしの）——このファイルが何であり、誰のために作られたか。受け取った側が\\ *メタデータ*\\ "
 "パネルで最初に読むものである。"
 
-#: ../../source/manuel_partage.rst:635
+#: ../../source/manuel_partage.rst:642
 msgid ""
 "**Empreinte d'émetteur** — publiez-la à côté du fichier, pas dedans : "
 "c'est en la comparant que le destinataire vérifie que le fichier vient de"
@@ -1275,7 +1291,7 @@ msgstr ""
 "**発行者の指紋**\\ ——ファイルの中ではなく、ファイルの傍らに公開する\\ "
 "：受け取った側はそれを照合して、そのファイルがあなたから来たものであり、あなたの名を騙る誰かからのものではないことを確かめる。"
 
-#: ../../source/manuel_partage.rst:639
+#: ../../source/manuel_partage.rst:646
 msgid ""
 "Une base publiée sans filigrane reste parfaitement utilisable ; elle est "
 "simplement anonyme, et le panneau *Métadonnées* n'affiche alors aucune "
@@ -1284,7 +1300,7 @@ msgstr ""
 "透かしなしで公開されたデータベースも完全に使える。ただ匿名であるというだけで、\\ *メタデータ*\\ パネルには\\ *出所*\\ "
 "の節が現れない。"
 
-#: ../../source/manuel_partage.rst:643
+#: ../../source/manuel_partage.rst:650
 msgid ""
 "Pour faire connaître une base, la catégorie *Show and tell* des "
 "`discussions du dépôt <https://github.com/kevung/blunderDB/discussions>`_"

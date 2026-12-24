@@ -56,7 +56,8 @@ type stake struct {
 }
 
 func stakeOf(pos *domain.Position, exponent int, met *engine.MET) (stake, bool) {
-	if pos.IsMoney() {
+	// XG writes an unlimited session as a match no table reaches.
+	if pos.IsMoney() || pos.Score[0] > engine.MaxScore && pos.Score[1] > engine.MaxScore {
 		return stake{money: true}, true
 	}
 	onRoll := pos.PlayerOnRoll

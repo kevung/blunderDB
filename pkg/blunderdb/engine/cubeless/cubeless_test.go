@@ -7,6 +7,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
@@ -81,6 +82,12 @@ func TestOfGivesWhatXGPrints(t *testing.T) {
 			t.Errorf("score %v: %v %v %v, XG prints %v %v", tc.pos.Score, nd, double, ok, tc.nd, tc.double)
 		}
 	}
+	d := chances(55.02, 13, 0.5, 11, 0.4)
+	for _, score := range []int{-1, 99999} {
+		if nd, double, ok := cubeless.Of(&d, at(score, score, 0, domain.None), nil); !ok || math.Abs(nd-0.1214) > 1e-9 || double != 2*nd {
+			t.Errorf("score %d: %v %v %v, want 0.1214 and twice it", score, nd, double, ok)
+		}
+	}
 	if _, _, ok := cubeless.Of(&domain.DoublingCubeAnalysis{}, at(7, 7, 0, domain.None), nil); ok {
 		t.Error("an analysis without chances was priced")
 	}
@@ -108,6 +115,16 @@ func TestRepair(t *testing.T) {
 	mnd = engine.RoundToMillipoint(mnd)
 	afterTake := at(5, 7, 1, domain.White) // the doubler plays, the taker holds the cube
 	afterTake.Score, afterTake.DecisionType = [2]int{7, 5}, domain.CheckerAction
+	// Without gammons the equity before the double is the same at both cubes, the
+	// double is not.
+	eitherTake := at(5, 2, 1, domain.White)
+	eitherTake.DecisionType = domain.CheckerAction
+	eitherD := chances(69.5, 0, 0, 0, 0)
+	end, edouble, _ := cubeless.Of(&eitherD, at(5, 2, 0, domain.None), nil)
+	if atTwo, _, _ := cubeless.Of(&eitherD, eitherTake, nil); math.Abs(atTwo-end) > 0.002 {
+		t.Fatalf("%v and %v tell the two cubes apart", atTwo, end)
+	}
+	eitherD.AnalysisEngine, eitherD.CubelessNoDoubleEquity, eitherD.CubelessDoubleEquity = "XG", engine.RoundToMillipoint(end), engine.RoundToMillipoint(end)
 	individual := *score
 	individual.IndividuallyImported = true
 	flat := *at(2, 2, 0, domain.None)
@@ -139,6 +156,7 @@ func TestRepair(t *testing.T) {
 		"XG, the answer to a double":                {cubeless.Row{Position: response}, answer(nd, 2*nd), "", -nd, -double},
 		"XG, the answer already turned":             {cubeless.Row{Position: response}, answer(-nd, -double), "", -nd, -double},
 		"XG, the play after the take":               {cubeless.Row{Position: afterTake}, entry("XG", nd, nd), "", nd, double},
+		"XG, the play after the take, either cube":  {cubeless.Row{Position: eitherTake}, eitherD, "", end, edouble},
 		"XG brought in alone, no text says that":    {cubeless.Row{Position: &individual}, entry("XG", nd, nd), "", nd, double},
 		"XG brought in alone, a text could say it":  {cubeless.Row{Position: &flat}, flatD, "", flatD.CubelessNoDoubleEquity, flatD.CubelessDoubleEquity},
 		"gnubg, the no-double equity copied":        {cubeless.Row{Position: score}, entry("GNUbg", nd, nd), "", nd, double},
@@ -190,6 +208,16 @@ func TestTablesRow(t *testing.T) {
 	} {
 		if r := tc.tables.Row(pos, tc.met, tc.engine); r.Table != tc.table || r.TableUnknown != tc.unknown {
 			t.Errorf("table %d under %s: %+v", tc.met, tc.engine, r)
+		}
+	}
+}
+
+// The labels Repair looks for are those the engines sign with today.
+func TestRepairKnowsTheEnginesLabels(t *testing.T) {
+	for _, id := range []engine.Identity{gammonnet.Identity, analyst.GrebeIdentity} {
+		a := domain.PositionAnalysis{DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{AnalysisEngine: id.Version, PlayerWinChances: 60, OpponentWinChances: 40}}
+		if !cubeless.Repair(&a, cubeless.Row{Position: at(7, 5, 0, domain.None)}) {
+			t.Errorf("%s is not known", id.Version)
 		}
 	}
 }

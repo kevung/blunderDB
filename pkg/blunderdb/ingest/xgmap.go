@@ -852,13 +852,16 @@ func setXGCubelessDouble(pa *domain.PositionAnalysis, pos *domain.Position, doub
 		before.Cube.Value = bits.Len32(uint32(doubled.Cube)) - 1
 	}
 	e := doubled.EvalDouble
+	if e == [7]float32{} && doubled.Eval == e {
+		return // XG did not analyse this decision
+	}
 	percent := func(p float32) float64 { return float64(p) * 100 }
 	own := domain.DoublingCubeAnalysis{
 		PlayerWinChances: 100 - percent(e[2]), PlayerGammonChances: percent(e[4]), PlayerBackgammonChances: percent(e[5]),
 		OpponentWinChances: percent(e[2]), OpponentGammonChances: percent(e[1]), OpponentBackgammonChances: percent(e[0]),
 	}
 	_, double, ok := cubeless.Of(&own, &before, nil)
-	if !ok || doubled.EvalDouble == [7]float32{} {
+	if !ok || e == [7]float32{} {
 		deriveCubelessDouble(pa, &before)
 		return
 	}

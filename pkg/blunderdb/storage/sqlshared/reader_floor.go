@@ -41,14 +41,14 @@ func RaiseReaderFloor(ctx context.Context, db Execer) error {
 	return RaiseReaderFloorTo(ctx, db, domain.MinReaderVersion)
 }
 
-// RaiseReaderFloorForAnalysis raises the floor to what the blob of a needs
-// to be read and scored (domain.CubelessReaderVersion when it carries a cube
-// analysis, whose cubeless equities an older binary writes wrong;
-// domain.CheckerScoringReaderVersion when it carries
-// per-source checker evaluations: a reader older than it would score them
-// across engines; domain.XGLevelsReaderVersion when it carries an
-// "XG Roller+" entry, which an older one does not rank), in the caller's transaction; an analysis any reader
-// reads costs nothing.
+// RaiseReaderFloorForAnalysis raises the floor, in the caller's transaction, to
+// what a needs from a reader; an analysis any reader reads costs nothing:
+//   - domain.CubelessReaderVersion for a cube analysis, whose cubeless equities
+//     an older binary writes wrong;
+//   - domain.XGLevelsReaderVersion for an "XG Roller+" entry, which an older one
+//     does not rank;
+//   - domain.CheckerScoringReaderVersion for per-source checker evaluations,
+//     which an older one would score across engines.
 func RaiseReaderFloorForAnalysis(ctx context.Context, db Execer, a *domain.PositionAnalysis) error {
 	switch {
 	case a == nil:

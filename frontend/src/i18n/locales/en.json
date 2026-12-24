@@ -3831,7 +3831,8 @@
             "repair_move_error": "move errors",
             "zobrist_rule_flags": "Zobrist hashes",
             "rederive_columns": "derived columns",
-            "xg_levels": "XG levels"
+            "xg_levels": "XG levels",
+            "cubeless": "cubeless equities"
         },
         "migrationCancelled": "Migration cancelled",
         "reopenedReadOnly": "{reason} — \"{name}\" reopened read-only: another window took it meanwhile",

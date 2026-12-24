@@ -18,6 +18,9 @@ const (
 	// when the score, the cube, the side and the table are the ones it was
 	// computed with: the rounding of storage on both, and no more.
 	provenWithin = 0.004
+	// xgProvenWithin is the same for XG, which now and then keeps chances and
+	// equity from two evaluations of the decision.
+	xgProvenWithin = 0.02
 	// pasteWithin is how far XG's own equity of a double may stand from the one
 	// the no-double chances make: XG evaluates the double by itself.
 	pasteWithin = 0.05
@@ -135,7 +138,11 @@ func repairedImport(d *domain.DoublingCubeAnalysis, pos *domain.Position) (nd, d
 	if turned {
 		nd, former = -stored, -former
 	}
-	if math.Abs(nd-computed) > provenWithin {
+	within := provenWithin
+	if xg {
+		within = xgProvenWithin
+	}
+	if math.Abs(nd-computed) > within {
 		return 0, 0, false
 	}
 	copied := former == nd || xg && math.Abs(former-2*nd) <= twiceWithin
@@ -146,8 +153,9 @@ func repairedImport(d *domain.DoublingCubeAnalysis, pos *domain.Position) (nd, d
 }
 
 // priced is Of at the cube d's no-double equity was stated with. A checker play
-// that follows a double taken carries the analysis of the double, one cube
-// lower. turned says the equity is the other side's: only an XG file's answer
+// under a cube the opponent holds follows a double taken: its cube analysis is
+// that of the double, one cube lower, and prices there even where both cubes
+// make the same no-double equity. turned says the equity is the other side's: only an XG file's answer
 // to a double can be.
 func priced(d *domain.DoublingCubeAnalysis, pos *domain.Position, xg bool) (nd, double float64, turned, ok bool) {
 	stored := d.CubelessNoDoubleEquity
@@ -161,7 +169,7 @@ func priced(d *domain.DoublingCubeAnalysis, pos *domain.Position, xg bool) (nd, 
 	if pos.DecisionType == domain.CheckerAction && pos.Cube.Value > 0 && pos.Cube.Owner == 1-pos.PlayerOnRoll {
 		before := *pos
 		before.Cube.Value--
-		if n, b, ok := Of(d, &before, nil); ok && math.Abs(stored-n) < math.Abs(stored-nd) {
+		if n, b, ok := Of(d, &before, nil); ok && math.Abs(stored-n) < math.Abs(stored-nd)+provenWithin {
 			nd, double = n, b
 		}
 	}
