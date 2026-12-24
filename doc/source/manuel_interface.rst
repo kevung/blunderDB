@@ -981,10 +981,9 @@ Les analyses des deux moteurs sont deux sources distinctes : l'une ne remplace
 ni ne périme l'autre, et le panneau Analyse les nomme. Ce que Grebe ne sait pas
 évaluer est décrit avec le :ref:`panneau Eval <manuel_eval>` ; une position que
 les deux ont analysée n'est réévaluée que sous la table d'équité qui a servi à
-ces analyses, et un lot de Grebe
-s'arrête sur un message si la base utilise une autre table d'équité que
-Kazaross-XG2. Le message de fin d'un lot compte à part les beavers que Grebe a
-refusés et que gammonNet évalue.
+ces analyses. Le message de fin d'un lot compte à part les positions que gammonNet
+a évaluées à la place de Grebe, quand aucun moteur n'a été choisi, ou celles que
+Grebe, choisi, a refusées et que gammonNet évalue.
 
 La **profondeur des cartes** (0, 1 ou 2-ply), proposée quand Grebe est le moteur
 d'affichage, règle les vues *Scores* et *Jets*, que gammonNet calcule toujours.

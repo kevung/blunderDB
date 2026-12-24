@@ -60,11 +60,12 @@ sont deux sources distinctes : sur une même position, chacune est périmée et
 remplacée seule, et ``--stale`` ne réanalyse que celles du moteur choisi.
 Grebe règle sa profondeur par ``--level`` et n'a pas de largeur d'élagage : ``--ply`` et ``--prune-k``
 sont refusés avec lui, comme ``--compare`` et ``--rollout``, qui restent sur
-gammonNet. Il évalue un score de match avec la table Kazaross-XG2 seulement :
-si la bibliothèque en utilise une autre, le lot s'arrête sur une erreur. En
-partie d'argent avec beaver, il refuse la décision de videau quand
-l'adversaire répondrait par un beaver, plutôt que d'en approcher la valeur ; la
-commande dit alors combien de positions ``--engine gammonNet`` peut évaluer.
+gammonNet. Il refuse un score de match quand la bibliothèque utilise une autre
+table que Kazaross-XG2, en partie d'argent avec beaver la décision de videau où
+l'adversaire répondrait par un beaver, et un videau au-delà de 64 ou un match
+presque joué. Sans ``--engine``, gammonNet évalue ces positions, sous son nom, et
+le bilan les compte à part ; avec ``--engine Grebe``, elles sont refusées et
+comptées par motif.
 
 **Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un
 match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a fait

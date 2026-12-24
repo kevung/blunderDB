@@ -83,12 +83,13 @@ exactement l'équité qu'une évaluation complète à la même profondeur lui
 donne. Changer de moteur relance toute la position : les équités de deux
 moteurs ne se mêlent pas dans un même classement.
 
-**Ce que Grebe n'évalue pas** est dit à la place du verdict, jamais remplacé
-par une valeur approchée : en partie d'argent avec beaver, un double auquel
+**Ce que Grebe n'évalue pas** : en partie d'argent avec beaver, un double auquel
 l'adversaire répondrait par un beaver ; un score de match quand la base
-utilise une autre table d'équité que Kazaross-XG2 ; et la décision de videau
-d'un joueur qui ne peut pas doubler. gammonNet, choisi au sélecteur de la
-bande, évalue les deux premiers cas. Les vues *Scores* et *Jets*, les rollouts
+utilise une autre table d'équité que Kazaross-XG2 ; un videau au-delà de 64 ou
+un match presque joué (un camp à un point, l'autre à plus de trente). Tant
+qu'aucun moteur n'a été choisi, gammonNet évalue ces positions, sous son nom ; si
+Grebe a été choisi, le motif s'affiche à la place du verdict, et gammonNet se
+choisit au sélecteur de la bande. Les vues *Scores* et *Jets*, les rollouts
 et le classement des coups en transcription restent calculés par gammonNet.
 
 L'équité des coups candidats et de la décision de videau suit le score de
