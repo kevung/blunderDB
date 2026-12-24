@@ -9,3 +9,8 @@ tests/e2e/fixtures/
 src/__tests__/fixtures/vision/f0/
 # Written by the Go test of the decoding (TestAssist_Resumes… -update-fixtures).
 src/__tests__/fixtures/assist-resume.json
+# Written by the Go test of the gestures (TestAssist_Gestures… -update-fixtures).
+src/__tests__/fixtures/assist-gestures.json
+src/__tests__/fixtures/assist-recalc.json
+src/__tests__/fixtures/assist-doubles.json
+src/__tests__/fixtures/assist-retyped.json

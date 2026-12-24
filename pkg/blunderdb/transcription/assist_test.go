@@ -1,14 +1,10 @@
 package transcription
 
 import (
-	"bytes"
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
-	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 
@@ -30,9 +26,21 @@ func filmed(t *testing.T, games ...int) (transcript.Document, assist.Trace) {
 // filmedBut is filmed, the video showing nothing of one roll.
 func filmedBut(t *testing.T, unseen int, games ...int) (doc transcript.Document, trace assist.Trace) {
 	t.Helper()
+	doc, shown := filmedRollsOf(t, games...)
+	if unseen >= 0 {
+		shown = slices.Delete(shown, unseen, unseen+1)
+	}
+	if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
+		t.Fatal(err)
+	}
+	return doc, trace
+}
+
+// filmedRollsOf types the games and gives what a faithful video of them shows.
+func filmedRollsOf(t *testing.T, games ...int) (doc transcript.Document, shown []assisttest.Roll) {
+	t.Helper()
 	doc.Header.MatchLength = 7
 	dice := [][2]int{{3, 1}, {6, 5}, {4, 2}, {6, 1}, {5, 3}, {4, 1}, {6, 4}, {5, 2}}
-	var shown []assisttest.Roll
 	for g, n := range games {
 		board, side := domain.InitializePosition().Board, domain.Black
 		for i := range n {
@@ -48,13 +56,7 @@ func filmedBut(t *testing.T, unseen int, games ...int) (doc transcript.Document,
 			doc.Actions = append(doc.Actions, transcript.Action{Side: side, Kind: transcript.KindDouble}, transcript.Action{Side: 1 - side, Kind: transcript.KindPass})
 		}
 	}
-	if unseen >= 0 {
-		shown = slices.Delete(shown, unseen, unseen+1)
-	}
-	if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
-		t.Fatal(err)
-	}
-	return doc, trace
+	return doc, shown
 }
 
 func draft(t *testing.T, svc *Service, header transcript.Header, actions []transcript.Action) *State {
@@ -253,24 +255,7 @@ func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
 	}
 	sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
 
-	raw, err := json.Marshal(said)
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw = append(raw, '\n')
-	path := filepath.Join("..", "..", "..", "frontend", "src", "__tests__", "fixtures", "assist-resume.json")
-	if *updateFixtures {
-		if err := os.WriteFile(path, raw, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	kept, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(bytes.ReplaceAll(kept, []byte("\r\n"), []byte("\n")), raw) {
-		t.Errorf("%s is stale: run this test with -update-fixtures", path)
-	}
+	keepFixture(t, "assist-resume.json", said)
 }
 
 // The video shows the board set up again, never the double nor the pass: the game

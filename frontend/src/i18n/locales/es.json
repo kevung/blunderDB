@@ -1558,7 +1558,8 @@
             "reason": {
                 "prior": "a priori",
                 "priorPlays": "a priori: elegida {chosen}, vista {seen}",
-                "gameEnd": "fin de partida supuesto"
+                "gameEnd": "fin de partida supuesto",
+                "unseen": "jugada no vista"
             },
             "decodingFailed": "Decodificación interrumpida.",
             "prev": "Dudosa anterior (Mayús+U)",
@@ -1566,7 +1567,7 @@
             "acceptOne": "Aceptar",
             "withdrawOne": "Retirar esta",
             "acceptUpTo": "Aceptar hasta aquí",
-            "acceptUpToTooltip": "Aceptar todas las propuestas hasta la celda actual incluida",
+            "acceptUpToTooltip": "Aceptar las propuestas hasta la celda actual, o hasta la primera no segura",
             "withdrawAll": "Retirar las propuestas",
             "noDoubtful": "Ninguna propuesta dudosa.",
             "inject": "Proponer jugadas de prueba",
@@ -1596,6 +1597,18 @@
                 "sure": "segura",
                 "check": "por verificar",
                 "uncertain": "incierta"
+            },
+            "follows": "segura, tras una por revisar",
+            "progress": {
+                "prepare": "Preparación…",
+                "dice": "Dados {pct} %",
+                "events": "Tiradas…",
+                "rests": "Tableros {pct} %",
+                "decoding": "Cálculo…",
+                "landing": "Propuestas…",
+                "unanswered": "Doble sin respuesta",
+                "noRepere": "Tirada sin marca",
+                "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante"
             }
         }
     },

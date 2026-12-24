@@ -6,11 +6,14 @@
  *   cliqués : rend la couleur de ce pion, null s'il n'y a pas de pion là, et le plateau n'est alors pas calibré
  * - `{ kind: 'board' }` — les log-probabilités des 24 bandes et de la barre, et la part vue de chaque
  *   bande ; null quand le plateau de la calibration n'est pas retrouvé dans l'image
+ * - `{ kind: 'thumbnail' }` — garde la vignette de l'image pour le choix du repos, rend le nombre de vignettes gardées
+ * - `{ kind: 'choose' }` — rend `{ index, distance }` de l'image la plus proche de la médiane des vignettes gardées
+ *   (null sans vignette) et les oublie : les vignettes d'une longue fenêtre restent hors du fil de la page
  *
  * `corners` et `at` sont en fractions de l'image.
  */
 
-import { bandAt, checkerColor, cutBands, prepareRegistration, rectifyBoard, registerFrame, tablesFromCorners } from './geometry/index.js';
+import { bandAt, checkerColor, chooseRest, cutBands, prepareRegistration, rectifyBoard, registerFrame, restThumbnail, tablesFromCorners } from './geometry/index.js';
 import { CHECKER_MODELS } from './nets/models.js';
 
 /** Issues par bande : 3 couleurs (vide, foncée, claire) × 16 nombres. */
@@ -58,8 +61,19 @@ export function createCheckerWorkerCore({ post, loader }) {
         return { points, bar: (await loader.load('bar', CHECKER_MODELS.bar)).read(bands.bar), seen: Float32Array.from(bands.seen) };
     }
 
+    /** @type {Uint8Array[]} */
+    let thumbnails = [];
+
+    function choose() {
+        const chosen = chooseRest(thumbnails);
+        thumbnails = [];
+        return chosen;
+    }
+
     /** @param {any} msg */
     async function answer(msg) {
+        if (msg.kind === 'thumbnail') return thumbnails.push(restThumbnail(msg.image));
+        if (msg.kind === 'choose') return choose();
         if (msg.kind === 'calibrate') return calibrate(msg);
         if (msg.kind === 'board') return read(msg);
         throw new Error(`vision: unknown checker worker message ${msg.kind}`);

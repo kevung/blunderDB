@@ -1558,7 +1558,8 @@
             "reason": {
                 "prior": "a priori",
                 "priorPlays": "a priori : choisi {chosen}, vu {seen}",
-                "gameEnd": "fin de partie supposée"
+                "gameEnd": "fin de partie supposée",
+                "unseen": "coup non vu"
             },
             "decodingFailed": "Décodage interrompu.",
             "prev": "Douteuse précédente (Maj+U)",
@@ -1566,7 +1567,7 @@
             "acceptOne": "Accepter",
             "withdrawOne": "Retirer celle-ci",
             "acceptUpTo": "Accepter jusqu'ici",
-            "acceptUpToTooltip": "Accepter en bloc les propositions jusqu'à la cellule courante comprise",
+            "acceptUpToTooltip": "Accepter les propositions jusqu'à la cellule courante, ou jusqu'à la première non sûre",
             "withdrawAll": "Retirer les propositions",
             "noDoubtful": "Aucune proposition douteuse.",
             "inject": "Proposer des coups d'essai",
@@ -1596,6 +1597,18 @@
                 "sure": "sûre",
                 "check": "à vérifier",
                 "uncertain": "incertaine"
+            },
+            "follows": "sûre, après une à vérifier",
+            "progress": {
+                "prepare": "Préparation…",
+                "dice": "Dés {pct} %",
+                "events": "Jets…",
+                "rests": "Plateaux {pct} %",
+                "decoding": "Calcul…",
+                "landing": "Propositions…",
+                "unanswered": "Double sans réponse",
+                "noRepere": "Jet sans repère",
+                "noRepereTooltip": "Un jet n'a pas de place dans la vidéo : lui en donner une avec Maj+V à son instant"
             }
         }
     },

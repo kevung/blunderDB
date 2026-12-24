@@ -211,8 +211,8 @@ var opaqueNotes = map[string]string{
 		"play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) " +
 		"and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best " +
 		"first; unranked true lists them in the generator's order. An empty list is a dance.",
-	"transcription.State": "id, revision, sessionId, canUndo, canRedo and annotated, the draft replayed as the desktop " +
-		"draws it. annotated.document.header.video_source is the media the Repères refer to (absent when none is " +
+	"transcription.State": "id, revision, sessionId, canUndo, canRedo, moved (after an undo or a redo, the kind of the gesture it took " +
+		"back or gave again) and annotated, the draft replayed as the desktop draws it. annotated.document.header.video_source is the media the Repères refer to (absent when none is " +
 		"attached). Each annotated.actions[i] carries its Repères roll_tick_ms and tick_ms (milliseconds from the " +
 		"start of the media) and the durations they give, decision_ms and cube_decision_ms, with " +
 		"decision_estimated when a checker play's duration is an upper bound estimated up to the next action; " +

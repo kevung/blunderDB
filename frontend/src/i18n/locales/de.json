@@ -1558,7 +1558,8 @@
             "reason": {
                 "prior": "A-priori",
                 "priorPlays": "A-priori: gewählt {chosen}, gesehen {seen}",
-                "gameEnd": "vermutetes Partieende"
+                "gameEnd": "vermutetes Partieende",
+                "unseen": "Zug nicht gesehen"
             },
             "decodingFailed": "Dekodierung abgebrochen.",
             "prev": "Vorheriger zweifelhafter (Umschalt+U)",
@@ -1566,7 +1567,7 @@
             "acceptOne": "Übernehmen",
             "withdrawOne": "Diesen zurückziehen",
             "acceptUpTo": "Bis hier übernehmen",
-            "acceptUpToTooltip": "Alle Vorschläge bis einschließlich der aktuellen Zelle übernehmen",
+            "acceptUpToTooltip": "Vorschläge bis zur aktuellen Zelle annehmen, oder bis zum ersten unsicheren",
             "withdrawAll": "Vorschläge zurückziehen",
             "noDoubtful": "Kein zweifelhafter Vorschlag.",
             "inject": "Testzüge vorschlagen",
@@ -1596,6 +1597,18 @@
                 "sure": "sicher",
                 "check": "zu prüfen",
                 "uncertain": "unsicher"
+            },
+            "follows": "sicher, nach einem zu prüfenden",
+            "progress": {
+                "prepare": "Vorbereitung…",
+                "dice": "Würfel {pct} %",
+                "events": "Würfe…",
+                "rests": "Bretter {pct} %",
+                "decoding": "Berechnung…",
+                "landing": "Vorschläge…",
+                "unanswered": "Doppel ohne Antwort",
+                "noRepere": "Wurf ohne Marke",
+                "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen"
             }
         }
     },

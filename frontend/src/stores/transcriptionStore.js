@@ -152,6 +152,8 @@ export function clearTranscription() {
     // Le sens du plateau appartient au brouillon : « le joueur 1 » change d'un brouillon à l'autre.
     transcriptionBoardSwapStore.set(false);
     transcriptionDecodingStore.set(null);
+    transcriptionAssistProgressStore.set(null);
+    transcriptionSuiteStore.set(noSuite());
 }
 
 /**
@@ -257,3 +259,25 @@ export function setPriorOn(on) {
  * @type {import('svelte/store').Writable<import('../services/assistDecoding.js').DecodingRequest | null>}
  */
 export const transcriptionDecodingStore = writable(null);
+
+/**
+ * Où en est l'assistant du brouillon ouvert : les passes sur la vidéo (`done` sur `total`), le décodage,
+ * ou ce qui l'a arrêté (`problem`). `null` quand il n'a rien en route.
+ *
+ * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests' | 'decoding', done?: number, total?: number, phase?: 'waiting' | 'unanswered' | 'landing', problem?: 'color' | 'noRepere' | 'failed' }} AssistProgress
+ * @type {import('svelte/store').Writable<AssistProgress | null>}
+ */
+export const transcriptionAssistProgressStore = writable(null);
+
+/** @typedef {{ stale: boolean, lots: number, owed: import('../services/assistDecoding.js').DecodingRequest | null }} Suite */
+/** @returns {Suite} */
+export const noSuite = () => ({ stale: false, lots: 0, owed: null });
+
+/**
+ * Ce que vaut la suite proposée du brouillon ouvert : `stale`, elle est d'avant une correction et attend
+ * son premier lot ; `lots`, combien de lots il y a à défaire depuis ; `owed`, ce qui reste à décoder quand
+ * la vidéo sera lue. Ici pour survivre au démontage du panneau.
+ *
+ * @type {import('svelte/store').Writable<Suite>}
+ */
+export const transcriptionSuiteStore = writable(noSuite());

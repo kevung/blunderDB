@@ -6,6 +6,7 @@
  */
 
 import { createFrameCapture } from '../vision/frameCapture.js';
+import { hiddenVideo, metadata } from '../vision/hiddenVideo.js';
 import { createLane } from '../vision/lane.js';
 import { readAfterRoll, restBeforeRoll } from '../vision/assistPass.js';
 import { homeOnRight } from '../vision/geometry/index.js';
@@ -19,39 +20,8 @@ import { logger } from '../utils/logger.js';
  * @typedef {{ key: string, reading: boolean, verdict: Verdict | null, readToMs: number, problem?: Problem }} MoveReading
  */
 
-const METADATA_TIMEOUT_MS = 15000;
-
 /** @returns {Worker} */
 const spawn = () => new Worker(new URL('../vision/checkerWorker.js', import.meta.url), { type: 'module' });
-
-/**
- * Le `<video>` de la passe. WebKitGTK ne peint que ce qui est dans la fenêtre et n'est pas en
- * `display: none` : il y est, transparent à la souris et invisible.
- * @param {string} src @returns {HTMLVideoElement}
- */
-function hiddenVideo(src) {
-    const video = document.createElement('video');
-    video.crossOrigin = 'anonymous';
-    video.muted = true;
-    video.preload = 'auto';
-    video.tabIndex = -1;
-    video.setAttribute('aria-hidden', 'true');
-    video.dataset.testid = 'assist-video';
-    video.style.cssText = 'position:fixed;left:0;bottom:0;width:160px;height:90px;visibility:hidden;pointer-events:none;z-index:-1';
-    video.src = src;
-    document.body.appendChild(video);
-    return video;
-}
-
-/** @param {HTMLVideoElement} video @returns {Promise<void>} */
-function metadata(video) {
-    if (video.videoWidth > 0) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('vision: the video does not load')), METADATA_TIMEOUT_MS);
-        video.addEventListener('loadedmetadata', () => (clearTimeout(timer), resolve()), { once: true });
-        video.addEventListener('error', () => (clearTimeout(timer), reject(new Error('vision: the video does not load'))), { once: true });
-    });
-}
 
 const rounded = (/** @type {Float32Array} */ values) => Array.from(values, (v) => Math.round(v * 1e4) / 1e4);
 

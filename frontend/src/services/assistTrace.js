@@ -1,0 +1,116 @@
+/**
+ * assistTrace.js — la trace d'observations d'une vidéo, de bout en bout : les dés de toute la
+ * vidéo, les événements que Go en tire, puis le plateau au repos avant chacun (ADR-0126). Une seule
+ * fois par vidéo et par calibration : les passes gardent ce qu'elles ont lu, et la reprendre rend la
+ * même trace sans relire. Annulée, elle rejette et ne laisse ni Worker ni `<video>`.
+ */
+
+import { TranscriptionEvents } from '../../wailsjs/go/database/Database.js';
+import { createFrameCapture, frameTimes } from '../vision/frameCapture.js';
+import { discardVideo, hiddenVideo, metadata } from '../vision/hiddenVideo.js';
+import { createLane } from '../vision/lane.js';
+import { openDiceStore } from '../vision/diceStore.js';
+import { runDicePass } from '../vision/dicePass.js';
+import { openRestStore, runRestPass } from '../vision/restPass.js';
+import { buildTrace } from '../vision/trace.js';
+import { homeOnRight } from '../vision/geometry/index.js';
+
+/**
+ * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', done: number, total: number }} TraceProgress
+ * @typedef {{ diceMs: number, eventsMs: number, restsMs: number }} TraceTimings
+ */
+
+/** Le plateau de la calibration n'a pas de pion du joueur 1 là où l'utilisateur a cliqué. */
+export class CalibrationColorError extends Error {
+    constructor() {
+        super('vision: no player 1 checker at the calibration click');
+        this.name = 'CalibrationColorError';
+    }
+}
+
+/** @returns {Worker} */
+const spawnChecker = () => new Worker(new URL('../vision/checkerWorker.js', import.meta.url), { type: 'module' });
+
+/**
+ * @param {object} options
+ * @param {string} options.src l'URL que lit le lecteur du panneau
+ * @param {string} options.key ce à quoi les passes rattachent ce qu'elles gardent : le brouillon et sa vidéo
+ * @param {{ corners: [number, number][], player1: { at: [number, number], ms: number } }} options.calibration
+ * @param {(progress: TraceProgress) => void} [options.onprogress]
+ * @param {AbortSignal} [options.signal]
+ * @param {any} [options.deps] ce que les tests remplacent
+ * @returns {Promise<{ trace: import('../vision/trace.js').Trace, timings: TraceTimings }>}
+ */
+export async function computeTrace({ src, key, calibration, onprogress = () => {}, signal, deps = {} }) {
+    const {
+        createVideo = hiddenVideo,
+        createWorker = spawnChecker,
+        createCapture = createFrameCapture,
+        openDice = openDiceStore,
+        openRests = openRestStore,
+        dicePass = runDicePass,
+        restPass = runRestPass,
+        events = (/** @type {string} */ trace) => TranscriptionEvents(trace),
+        now = () => performance.now()
+    } = deps;
+    const { corners, player1 } = calibration;
+    signal?.throwIfAborted();
+    const video = createVideo(src);
+    /** @type {ReturnType<typeof createLane> | null} */
+    let lane = null;
+    /** @type {{ close: () => void }[]} */
+    const stores = [];
+    try {
+        await metadata(video, signal);
+        signal?.throwIfAborted();
+        const capture = createCapture(video);
+        const durationMs = video.duration * 1000;
+        const timings = { diceMs: 0, eventsMs: 0, restsMs: 0 };
+
+        let t = now();
+        const diceStore = await openDice(key);
+        stores.push(diceStore);
+        const dice = await dicePass({
+            capture,
+            times: frameTimes(video.duration),
+            store: diceStore,
+            signal,
+            onProgress: (/** @type {any} */ p) => onprogress(p.stage === 'read' ? { stage: 'dice', done: p.done, total: p.total } : { stage: 'prepare', done: p.done, total: p.total })
+        });
+        timings.diceMs = now() - t;
+
+        t = now();
+        onprogress({ stage: 'events', done: 0, total: 1 });
+        const found = await events(JSON.stringify(buildTrace({ durationMs, dice })));
+        signal?.throwIfAborted();
+        timings.eventsMs = now() - t;
+
+        const own = (lane = createLane(createWorker()));
+        const ask = (/** @type {any} */ image, /** @type {object} */ message) => own.ask({ ...message, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
+        const color = await ask(await capture.grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
+        signal?.throwIfAborted();
+        if (color === null) throw new CalibrationColorError();
+        const view = { homeRight: homeOnRight(corners), player1Light: color === 1 };
+
+        t = now();
+        const restStore = await openRests(key);
+        stores.push(restStore);
+        const rests = await restPass({
+            capture,
+            events: found.map((/** @type {any} */ e) => ({ t0: e.t0, t1: e.t1 })),
+            corners,
+            calibrationMs: player1.ms,
+            read: (/** @type {any} */ image) => ask(image, { kind: 'board' }),
+            comparer: { add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }), choose: () => own.ask({ kind: 'choose' }) },
+            store: restStore,
+            signal,
+            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p })
+        });
+        timings.restsMs = now() - t;
+        return { trace: buildTrace({ durationMs, dice, view, rests }), timings };
+    } finally {
+        lane?.close();
+        stores.forEach((s) => s.close());
+        discardVideo(video);
+    }
+}

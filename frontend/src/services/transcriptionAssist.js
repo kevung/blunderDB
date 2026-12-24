@@ -25,6 +25,14 @@ export function isWhollyProposed(action) {
     return !!action?.assist && !action.assist.play_only;
 }
 
+/**
+ * Ce qu'une Action dit du match, sans ce que l'assistant en dit ni comment elle a été acceptée : une
+ * Proposition confirmée est la même.
+ *
+ * @param {any} action
+ */
+export const bareAction = (action) => JSON.stringify({ ...action, assist: undefined, accepted: undefined });
+
 /** @param {any} state */
 export function isDoubtful(state) {
     return state === 'check' || state === 'uncertain';
@@ -68,7 +76,7 @@ export function assistCounts(annotated) {
  * La raison d'une Proposition, en mots : les clés du moteur sont traduites, un texte libre passe tel
  * quel. Un coup changé par l'a priori dit les deux coups, le choisi et le vu.
  *
- * @param {{reason?: string, seen?: string}} assist
+ * @param {{state?: string, reason?: string, seen?: string}} assist
  * @param {string} chosen la notation du coup de l'Action
  * @param {(key: string, params?: Record<string, unknown>) => string} t
  */
@@ -79,6 +87,8 @@ export function reasonText(assist, chosen, t) {
         case 'gameEnd':
             return t('transcription.assist.reason.gameEnd');
     }
+    // An uncertain play with no reason is a roll the decoder never saw played.
+    if (!assist.reason && assist.state === 'uncertain') return t('transcription.assist.reason.unseen');
     return assist.reason ?? '';
 }
 
@@ -112,6 +122,48 @@ export function proposalAt(annotated, index) {
 export function withdrawAllGesture(annotated) {
     const n = annotated?.document?.actions?.length ?? 0;
     return { Kind: 'assist_withdraw', At: 0, To: n };
+}
+
+/**
+ * L'indice de la première Proposition qui n'est pas sûre : « sûr » suppose juste tout ce qui précède, et
+ * rien après elle ne se tient avant qu'elle soit vérifiée.
+ *
+ * @param {any} annotated
+ * @returns {number | null}
+ */
+export function firstUnsure(annotated) {
+    return proposalsOf(annotated).find((p) => p.state !== 'sure')?.index ?? null;
+}
+
+/**
+ * Ce que « accepter jusqu'ici » fait du curseur `cursor`, sur le document où le geste s'applique. Il
+ * s'arrête avant la première Proposition qui n'est pas sûre, où le curseur va ; avant la suite en
+ * attente de son nouveau lot ; et avant tout ce que l'utilisateur n'avait pas sous les yeux au clic.
+ *
+ * @param {any} annotated
+ * @param {number} cursor
+ * @param {any[]} [seen] les Actions au moment du clic
+ * @param {number | null} [staleFrom]
+ * @returns {{ gesture: object | null, goTo: number | null }}
+ */
+export function acceptUpToPlan(annotated, cursor, seen = annotated?.document?.actions ?? [], staleFrom = null) {
+    const actions = annotated?.document?.actions ?? [];
+    const end = Math.min(cursor + 1, actions.length, seen.length, staleFrom ?? Infinity);
+    let goTo = null;
+    let last = -1;
+    for (let i = 0; i < end; i++) {
+        if (bareAction(actions[i]) !== bareAction(seen[i])) break;
+        const { assist } = actions[i];
+        if (!assist) continue;
+        if (assist.state !== 'sure') {
+            goTo = i;
+            break;
+        }
+        // Sure now, and not when it was shown.
+        if (seen[i].assist?.state !== 'sure') break;
+        last = i;
+    }
+    return { gesture: last < 0 ? null : acceptUpToGesture(last), goTo };
 }
 
 /**
@@ -156,4 +208,14 @@ export function fictiveProposeGesture(annotated) {
             assist: { state: f.state, reason: f.reason }
         }))
     };
+}
+
+/**
+ * Le rang qui suit la dernière Action de l'utilisateur : d'où l'assistant propose tout le reste. Une
+ * Action dont il n'a proposé que le coup est celle de l'utilisateur.
+ *
+ * @param {any[]} actions
+ */
+export function afterUserActions(actions) {
+    return actions.findLastIndex((a) => !isWhollyProposed(a)) + 1;
 }

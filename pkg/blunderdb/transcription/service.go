@@ -77,6 +77,9 @@ type State struct {
 	Annotated transcript.Annotated `json:"annotated"`
 	CanUndo   bool                 `json:"canUndo"`
 	CanRedo   bool                 `json:"canRedo"`
+	// Moved is, after an undo or a redo, the gesture it took back or gave again; absent
+	// when there was none, and after any other gesture.
+	Moved transcript.GestureKind `json:"moved,omitempty"`
 }
 
 // Service holds the transcription logic over the storage contract and the

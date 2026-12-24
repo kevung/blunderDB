@@ -16,11 +16,32 @@ import { openPassStore } from './passStore.js';
  * @typedef {BoardReading & { previousEndMs: number | null, rollMs: number, ms: number }} Rest
  *   l'image de l'instant `ms`, prise entre la fin de l'événement précédent et le jet
  *
+ * @typedef {object} Comparer les images d'une fenêtre, comparées par leurs vignettes ; `choose` rend l'image la plus proche
+ *   de la médiane et oublie la fenêtre. Elles n'ont pas à rester sur le fil de la page : une heure sans événement en pèse 276 Mo.
+ * @property {(image: Raster) => Promise<void>} add
+ * @property {() => Promise<{ index: number } | null>} choose
+ *
  * @typedef {{ signature: string }} RestPassHead ce dont les lectures dépendent
  * @typedef {{ ms: number, previousEndMs: number | null, rest: Rest | null }} StoredRest
  *   `ms` : le jet ; `rest` est null quand l'image choisie ne montre pas le plateau, ou qu'il n'y en a pas
  * @typedef {import('./passStore.js').PassStore<RestPassHead, StoredRest>} RestStore
  */
+
+/** Le comparateur du fil appelant, pour ce qui n'a pas de Worker. @returns {Comparer} */
+export function inlineComparer() {
+    /** @type {Uint8Array[]} */
+    let thumbnails = [];
+    return {
+        async add(image) {
+            thumbnails.push(restThumbnail(image));
+        },
+        async choose() {
+            const chosen = chooseRest(thumbnails);
+            thumbnails = [];
+            return chosen;
+        }
+    };
+}
 
 export const REST_DB_NAME = 'blunderdb-vision-rests';
 
@@ -44,11 +65,12 @@ export const openRestStore = (pass, options) => openPassStore(REST_DB_NAME, pass
  * @param {number} options.calibrationMs l'image où ils ont été cliqués, sur laquelle `read` recale les autres
  * @param {(image: Raster) => Promise<BoardReading | null>} options.read null quand le plateau n'est pas retrouvé
  * @param {RestStore} options.store
+ * @param {Comparer} [options.comparer] celui des Workers pour une vraie vidéo
  * @param {(progress: { done: number, total: number }) => void} [options.onProgress]
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<Rest[]>}
  */
-export async function runRestPass({ capture, events, corners, calibrationMs, read, store, onProgress = () => {}, signal }) {
+export async function runRestPass({ capture, events, corners, calibrationMs, read, store, comparer = inlineComparer(), onProgress = () => {}, signal }) {
     signal?.throwIfAborted();
     const signature = JSON.stringify([CHAIN_VERSION, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, corners, calibrationMs]);
     if ((await store.head())?.signature !== signature) {
@@ -64,7 +86,7 @@ export async function runRestPass({ capture, events, corners, calibrationMs, rea
         let stored = kept.get(t0);
         // The window starts where the previous event ends: after another one, it is another rest.
         if (stored?.previousEndMs !== previousEndMs) {
-            stored = { ms: t0, previousEndMs, rest: await restOf({ grab: capture.grab, read, previousEndMs, rollMs: t0, signal }) };
+            stored = { ms: t0, previousEndMs, rest: await restOf({ grab: capture.grab, read, comparer, previousEndMs, rollMs: t0, signal }) };
             signal?.throwIfAborted();
             await store.put([stored]);
         }
@@ -75,21 +97,24 @@ export async function runRestPass({ capture, events, corners, calibrationMs, rea
 }
 
 /**
- * @param {{ grab: (ms: number, signal?: AbortSignal) => Promise<Raster>, read: (image: Raster) => Promise<BoardReading | null>, previousEndMs: number | null, rollMs: number, signal?: AbortSignal }} options
+ * @param {{ comparer: Comparer, grab: (ms: number, signal?: AbortSignal) => Promise<Raster>, read: (image: Raster) => Promise<BoardReading | null>, previousEndMs: number | null, rollMs: number, signal?: AbortSignal }} options
  * @returns {Promise<Rest | null>}
  */
-async function restOf({ grab, read, previousEndMs, rollMs, signal }) {
+async function restOf({ grab, read, comparer, previousEndMs, rollMs, signal }) {
     /** @type {number[]} */
     const instants = [];
-    /** @type {Uint8Array[]} */
-    const thumbnails = [];
-    for (const ms of restInstants(previousEndMs, rollMs)) {
-        const image = await pictureAt(grab, ms, signal);
-        if (!image) continue;
-        instants.push(ms);
-        thumbnails.push(restThumbnail(image));
+    try {
+        for (const ms of restInstants(previousEndMs, rollMs)) {
+            const image = await pictureAt(grab, ms, signal);
+            if (!image) continue;
+            instants.push(ms);
+            await comparer.add(image);
+        }
+    } catch (err) {
+        await comparer.choose().catch(() => {});
+        throw err;
     }
-    const chosen = chooseRest(thumbnails);
+    const chosen = await comparer.choose();
     if (!chosen) return null;
     // Minutes can pass before a roll: the frames are compared by their thumbnails and only the chosen one is taken again.
     const ms = instants[chosen.index];

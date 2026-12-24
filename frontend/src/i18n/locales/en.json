@@ -1558,7 +1558,8 @@
             "reason": {
                 "prior": "prior",
                 "priorPlays": "prior: chose {chosen}, saw {seen}",
-                "gameEnd": "assumed end of game"
+                "gameEnd": "assumed end of game",
+                "unseen": "play not seen"
             },
             "decodingFailed": "Decoding stopped.",
             "prev": "Previous doubtful (Shift+U)",
@@ -1566,7 +1567,7 @@
             "acceptOne": "Accept",
             "withdrawOne": "Withdraw this one",
             "acceptUpTo": "Accept up to here",
-            "acceptUpToTooltip": "Accept every proposal up to and including the current cell",
+            "acceptUpToTooltip": "Accept the proposals up to the current cell, or up to the first one not sure",
             "withdrawAll": "Withdraw proposals",
             "noDoubtful": "No doubtful proposal.",
             "inject": "Propose test plays",
@@ -1596,6 +1597,18 @@
                 "sure": "sure",
                 "check": "to check",
                 "uncertain": "uncertain"
+            },
+            "follows": "sure, after one to check",
+            "progress": {
+                "prepare": "Preparing…",
+                "dice": "Dice {pct}%",
+                "events": "Rolls…",
+                "rests": "Boards {pct}%",
+                "decoding": "Calculating…",
+                "landing": "Proposing…",
+                "unanswered": "Double unanswered",
+                "noRepere": "Roll without mark",
+                "noRepereTooltip": "A roll has no place in the video: give it one with Shift+V at its instant"
             }
         }
     },

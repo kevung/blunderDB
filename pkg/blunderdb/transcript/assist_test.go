@@ -654,3 +654,27 @@ func TestAssist_APlayThePriorChangedIsNeverSure(t *testing.T) {
 		}
 	}
 }
+
+// Undo and redo say what they went over, a batch landed under a roll being typed included;
+// any other press says nothing.
+func TestUndoSaysWhatItTookBack(t *testing.T) {
+	match := timedMatch(t)
+	ed := NewEditor(userDraft(match, 0, 1))
+	applyAll(t, ed,
+		Gesture{Kind: GestureEnterDie, Die: 5},
+		Gesture{Kind: GestureAssistPropose, At: 2, Actions: proposed(match[2:6], AssistSure)})
+	var got []GestureKind
+	for ed.Undo() {
+		got = append(got, ed.Moved())
+	}
+	for ed.Redo() {
+		got = append(got, ed.Moved())
+	}
+	want := []GestureKind{GestureEnterDie, GestureAssistPropose, GestureAssistPropose, GestureEnterDie}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("went over %v, want %v", got, want)
+	}
+	if ed.Redo() || ed.Moved() != "" {
+		t.Errorf("a redo of nothing went over %q", ed.Moved())
+	}
+}
