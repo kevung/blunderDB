@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Καμία απόφαση",
         "refused": "Μη αξιολογήσιμο σε αυτό το σκορ",
-        "refusedBeaver": "Το {engine} δεν αξιολογεί το beaver",
-        "refusedMet": "{engine}: μόνο Kazaross-XG2",
+        "refusedBeaver": "Το {engine} δεν αξιολογεί το beaver: επιλέξτε gammonNet",
+        "refusedMet": "{engine}: μόνο Kazaross-XG2, επιλέξτε gammonNet",
+        "refusedRange": "{engine}: σκορ ή κύβος εκτός εύρους, επιλέξτε gammonNet",
         "cubeOpponent": "Ο αντίπαλος κατέχει τον κύβο",
         "crawford": "Νεκρός κύβος (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Ακριβής ετυμηγορία κύβου έως 11 πούλια ανά παίκτη απαιτεί τη μεταφορτώσιμη βάση (1,2 GB).",
             "openConfig": "Δείτε τις ρυθμίσεις διαμόρφωσης",
             "exactAndEvaluated": "ακριβές (νίκη) · αξιολόγηση (κύβος)",
-            "exactAndEvaluatedTooltip": "Πιθανότητα νίκης από τη βάση two-sided (ακριβές)· αξίες και ετυμηγορία υπολογισμένες από το gammonNet στο τρέχον σκορ (αξιολόγηση)."
+            "exactAndEvaluatedTooltip": "Πιθανότητα νίκης από τη βάση two-sided (ακριβές)· αξίες και ετυμηγορία υπολογισμένες από {engine} στο τρέχον σκορ (αξιολόγηση)."
         },
         "facts": {
             "gain": "Νίκη (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Πίνακας Eval",
         "inactive": "Ο πίνακας Eval είναι ανενεργός. Επεξεργαστείτε το ταμπλό για να αξιολογηθεί η θέση.",
         "batchDone": "{engine}: {evaluated} αναλύθηκαν, {refused} απορρίφθηκαν, {failed} απέτυχαν",
+        "batchDoneRefused": "{engine}: {evaluated} αναλύθηκαν, {refused} απορρίφθηκαν, {failed} απέτυχαν. Το gammonNet αξιολογεί: beaver {refusedBeaver}, πίνακας equity {refusedTable}, σκορ ή κύβος {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} αναλύθηκαν, εκ των οποίων {recourse} από το gammonNet, {refused} απορρίφθηκαν, {failed} απέτυχαν",
         "batchFailed": "{engine}: η ανάλυση δεν εκτελέστηκε — {error}",
         "baseline": "Πριν τη ζαριά",
         "depthSelect": "Μηχανή και επίπεδο για αυτή τη θέση",

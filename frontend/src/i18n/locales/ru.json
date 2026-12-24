@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Нет решения",
         "refused": "Не оценивается при этом счёте",
-        "refusedBeaver": "{engine} не оценивает бивер",
-        "refusedMet": "{engine}: только Kazaross-XG2",
+        "refusedBeaver": "{engine} не оценивает бивер: выберите gammonNet",
+        "refusedMet": "{engine}: только Kazaross-XG2, выберите gammonNet",
+        "refusedRange": "{engine}: счёт или куб вне диапазона, выберите gammonNet",
         "cubeOpponent": "Куб у соперника",
         "crawford": "Куб не в игре (Кроуфорд)",
         "jacoby": "Джекоби",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Точный вердикт по кубу до 11 шашек на игрока требует загружаемой базы (1,2 ГБ).",
             "openConfig": "Открыть параметры настройки",
             "exactAndEvaluated": "точно (победа) · рассчитано (куб)",
-            "exactAndEvaluatedTooltip": "Вероятность победы взята из two-sided базы (точно); значения и вердикт рассчитаны gammonNet при текущем счёте (рассчитано)."
+            "exactAndEvaluatedTooltip": "Вероятность победы взята из two-sided базы (точно); значения и вердикт рассчитаны {engine} при текущем счёте (рассчитано)."
         },
         "facts": {
             "gain": "Победа (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Панель расчёта",
         "inactive": "Панель расчёта неактивна. Измените доску, чтобы оценить позицию.",
         "batchDone": "{engine}: проанализировано {evaluated}, отклонено {refused}, не удалось {failed}",
+        "batchDoneRefused": "{engine}: проанализировано {evaluated}, отклонено {refused}, не удалось {failed}. gammonNet оценивает: бивер {refusedBeaver}, таблица эквити {refusedTable}, счёт или куб {refusedRange}",
+        "batchDoneRecourse": "{engine}: проанализировано {evaluated}, из них gammonNet: {recourse}, отклонено {refused}, не удалось {failed}",
         "batchFailed": "{engine}: анализ не выполнен — {error}",
         "baseline": "До броска",
         "depthSelect": "Движок и уровень для этой позиции",

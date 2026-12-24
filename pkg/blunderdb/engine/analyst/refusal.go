@@ -5,8 +5,9 @@ import (
 	"fmt"
 )
 
-// Reason says why an engine declines a position, as a value a caller can
-// translate; "" is the engine's own words alone.
+// Reason says what an engine lacks to value a position, as a value a caller can
+// translate: gammonNet evaluates what one of them names. "" is the engine's own
+// words alone, for what no engine of this build evaluates.
 type Reason string
 
 const (
@@ -14,8 +15,9 @@ const (
 	ReasonBeaver Reason = "beaver"
 	// ReasonTable: the library's match equity table is not the engine's.
 	ReasonTable Reason = "met"
-	// ReasonNoCube: the player on roll may not double.
-	ReasonNoCube Reason = "noCube"
+	// ReasonRange: the cube stands beyond the last value the engine knows, or
+	// the score is too lopsided for its arithmetic.
+	ReasonRange Reason = "range"
 )
 
 // Refusal is an engine declining a position: ErrNotEvaluable, with its reason.
@@ -39,16 +41,4 @@ func RefusalReason(err error) Reason {
 
 func refuse(reason Reason, format string, args ...any) error {
 	return Refusal{reason, fmt.Errorf(format, args...)}
-}
-
-// CheckTable refuses to value a match score with e in a library whose current
-// match equity table is id (0: the built-in one) when e cannot use it: its own
-// table would answer in the place of the one the user chose. A money position
-// needs no table and is not to be checked.
-func CheckTable(e Engine, id int64) error {
-	if id == 0 || e.Capabilities().MET {
-		return nil
-	}
-	return refuse(ReasonTable, "%s values a match score with Kazaross-XG2 only, and this library uses another match equity table: make the built-in one current, or choose %s",
-		e.Identity().Name, Default().Identity().Name)
 }

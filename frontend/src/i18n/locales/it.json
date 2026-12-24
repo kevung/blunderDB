@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Nessuna decisione",
         "refused": "Non valutabile a questo punteggio",
-        "refusedBeaver": "{engine} non valuta il beaver",
-        "refusedMet": "{engine}: solo Kazaross-XG2",
+        "refusedBeaver": "{engine} non valuta il beaver: scegliere gammonNet",
+        "refusedMet": "{engine}: solo Kazaross-XG2, scegliere gammonNet",
+        "refusedRange": "{engine}: punteggio o cubo fuori portata, scegliere gammonNet",
         "cubeOpponent": "Cubo dell'avversario",
         "crawford": "Cubo morto (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Un verdetto del cubo esatto fino a 11 pedine per giocatore richiede il database scaricabile (1,2 GB).",
             "openConfig": "Vedi le impostazioni di configurazione",
             "exactAndEvaluated": "esatto (vittoria) · valutato (cubo)",
-            "exactAndEvaluatedTooltip": "Probabilità di vittoria letta dal database two-sided (esatto); equità e verdetto calcolati da gammonNet al punteggio della partita (valutato)."
+            "exactAndEvaluatedTooltip": "Probabilità di vittoria letta dal database two-sided (esatto); equità e verdetto calcolati da {engine} al punteggio della partita (valutato)."
         },
         "facts": {
             "gain": "Vittoria (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Pannello Eval",
         "inactive": "Il pannello Eval è inattivo. Modifica la tavola per valutare la posizione.",
         "batchDone": "{engine}: {evaluated} analizzata/e, {refused} rifiutata/e, {failed} fallita/e",
+        "batchDoneRefused": "{engine}: {evaluated} analizzata/e, {refused} rifiutata/e, {failed} fallita/e. gammonNet valuta: beaver {refusedBeaver}, tabella di equity {refusedTable}, punteggio o cubo {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} analizzata/e, di cui {recourse} da gammonNet, {refused} rifiutata/e, {failed} fallita/e",
         "batchFailed": "{engine}: analisi non eseguita — {error}",
         "baseline": "Prima del tiro",
         "depthSelect": "Motore e livello per questa posizione",

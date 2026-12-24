@@ -41,6 +41,7 @@ vi.mock('../commandProcessor.js', () => ({ processCommand: (/** @type {any[]} */
 // Loaded first, alone: StatusBar's graph imports these bindings from several modules at once,
 // and two concurrent first loads would each run the async factory and wait on each other.
 import '../../wailsjs/go/database/Database.js';
+import { EventsOn } from '../../wailsjs/runtime/runtime.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionsStore, matchContextStore } from '../stores/positionStore.js';
 import { refreshLibraryCounts } from '../stores/libraryCountsStore.js';
@@ -118,6 +119,19 @@ describe('StatusBar — réactivité', () => {
         const posInfo = document.querySelector('.position-info');
         expect(posInfo).not.toBeNull();
         expect(must(posInfo).textContent.trim()).toBe('2 / 3');
+    });
+
+    test('a batch says apart the beavers its engine refused', () => {
+        render(StatusBar);
+        const done = must(vi.mocked(EventsOn).mock.calls.findLast(([name]) => name === 'gammonnet-batch:done'))[1];
+        done({ evaluated: 2, refused: 1, refusedBeaver: 0, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDone', i18nParams: { engine: 'Grebe' } });
+        done({ evaluated: 2, refused: 2, refusedBeaver: 1, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { engine: 'Grebe', refusedBeaver: 1, refusedTable: 0 } });
+        done({ evaluated: 2, refused: 2, refusedTable: 1, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { refusedTable: 1 } });
+        done({ evaluated: 2, recourse: 1, refused: 0, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRecourse', i18nParams: { engine: 'Grebe', recourse: 1 } });
     });
 
     // ── Test 4 : latence de mise à jour ──────────────────────────────────────

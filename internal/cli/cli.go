@@ -225,7 +225,7 @@ func (cli *CLI) printUsage() {
 	fmt.Fprintln(cli.stdout(), "  capture   Read a position from a screen capture of an XG board")
 	fmt.Fprintln(cli.stdout(), "  rollout   Roll out a position's plays or cube decision (gammonNet)")
 	fmt.Fprintln(cli.stdout(), "  bearoff   Generate, list, verify and delete the bearoff tables")
-	fmt.Fprintln(cli.stdout(), "  analyze   Write a gammonNet analysis for every position missing one")
+	fmt.Fprintln(cli.stdout(), "  analyze   Write an analysis (Grebe or gammonNet) for every position missing one")
 	fmt.Fprintln(cli.stdout(), "  duel      Play a Duel one Action per call (create, show, move, double, take, pass, stop)")
 	fmt.Fprintln(cli.stdout(), "  transcribe  Replay a .mat, a match or a draft and report its inconsistencies")
 	fmt.Fprintln(cli.stdout(), "  tournament  Read a directed tournament (list, verify, standings, page, export)")

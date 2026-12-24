@@ -12,7 +12,7 @@ import (
 
 	"github.com/kevung/blunderdb/internal/server/middleware"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 )
@@ -126,8 +126,11 @@ func TestGammonNetAnalyzeMissingFillsOnlyTheGap(t *testing.T) {
 	}
 	// The running build's own version, not a literal: a weights or
 	// referential bump (ADR-0019) changes the string, never this assertion.
-	if filled.AnalysisEngineVersion != gammonnet.EngineVersion {
-		t.Fatalf("engine = %q, want %q", filled.AnalysisEngineVersion, gammonnet.EngineVersion)
+	if got, want := filled.AnalysisEngineVersion, analyst.Default().Identity().Version; got != want {
+		t.Fatalf("engine = %q, want %q", got, want)
+	}
+	if got := filled.DoublingCubeAnalysis.AnalysisDepth; got != "Smart" {
+		t.Fatalf("depth = %q, want a batch's level", got)
 	}
 
 	untouched, err := s.Analyses().Load(ctx, "t", idAnalyzed)

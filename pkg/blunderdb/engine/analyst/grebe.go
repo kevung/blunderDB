@@ -143,9 +143,9 @@ func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Set
 // named ones when there are any. The plays its filter leaves at 0 ply are left
 // out: their equity compares with no searched one's.
 func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string) ([]domain.CheckerMove, error) {
-	p, err := grebe.FromDomain(&pos)
+	p, err := grebePosition(&pos)
 	if err != nil {
-		return nil, grebeRefusal(err)
+		return nil, err
 	}
 	legal := domain.LegalMoves(&pos)
 	notations := make(map[moverBoard]string, len(legal))
@@ -195,12 +195,23 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []str
 	return moves, nil
 }
 
+// grebePosition is pos as Grebe reads it, or its refusal.
+func grebePosition(pos *domain.Position) (grebe.Position, error) {
+	p, err := grebe.FromDomain(pos)
+	if errors.Is(err, grebe.ErrOutOfRange) {
+		return p, Refusal{ReasonRange, fmt.Errorf("%w: choose %s", err, gammonnet.Identity.Name)}
+	}
+	return p, grebeRefusal(err)
+}
+
 // cube is the cube decision of the player on roll at pos, before the dice, the
-// same at every tier.
+// same at every tier. Where that player may not double there is none: the verdict
+// is no double, and the double is worth no more. A refused beaver comes with the
+// facts, which do not depend on it.
 func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, error) {
-	p, err := grebe.FromDomain(&pos)
+	p, err := grebePosition(&pos)
 	if err != nil {
-		return Verdict{}, grebeRefusal(err)
+		return Verdict{}, err
 	}
 	// The match state the cubeless equity is stated in; a score it does not
 	// cover is refused before any search.
@@ -213,24 +224,21 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 		return Verdict{}, refuse("", "Grebe: no equity referential at score %v", pos.Score)
 	}
 
-	d, ok, err := g.Cube(&p)
+	d, may, err := g.Cube(&p)
 	if err != nil {
 		return Verdict{}, grebeRefusal(err)
 	}
-	if !ok {
-		return Verdict{}, refuse(ReasonNoCube, "Grebe: the player on roll may not double here, there is no cube decision to value")
-	}
 	noDouble, take, pass := float64(d.NoDouble), float64(d.DoubleTake), float64(d.DoublePass)
-	// The opponent beavers exactly when the doubled cube is worth less than
-	// nothing to the doubler; otherwise the rule changes no answer.
-	if pos.IsMoney() && pos.HasBeaver == 1 && take < 0 {
-		return Verdict{}, refuse(ReasonBeaver, "Grebe does not know the beaver, and the opponent would beaver a double here")
-	}
-	best := max(noDouble, math.Min(take, pass))
-
 	facts := chancesOf(d.Probs)
 	probs := [gammonnet.NumOutputs]float32(d.Probs)
 	facts.CubelessEquity = scale.FromSearch(gammonnet.CubelessValue(&probs, state))
+	// The opponent beavers exactly when the doubled cube is worth less than
+	// nothing to the doubler; otherwise the rule changes no answer.
+	if may && pos.IsMoney() && pos.HasBeaver == 1 && take < 0 {
+		return Verdict{PreRoll: &facts}, refuse(ReasonBeaver, "Grebe does not know the beaver, and the opponent would beaver a double here: choose %s", gammonnet.Identity.Name)
+	}
+	best := max(noDouble, math.Min(take, pass))
+
 	v := Verdict{PreRoll: &facts, Cube: &domain.DoublingCubeAnalysis{
 		AnalysisEngine:            GrebeIdentity.Version,
 		AnalysisDepth:             tier.Name(),

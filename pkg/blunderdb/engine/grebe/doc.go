@@ -45,10 +45,10 @@
 //
 // The two-sided tables fill with what the positions met can reach. Full, which
 // takes positions with the six checkers of both sides far back, the money table
-// is 17 MB and a match table 23 to 77 MB by the length of the score, 10 MB where
+// is 17 MB and a match table 23 to 92 MB by the length of the score, 10 MB where
 // the cube is dead (the Crawford game, double match point). At rest
 // the match tables hold 64 MB together, or the last one alone if it is larger:
-// 94 MB with the money table. While decisions run, each may add the table it
+// 109 MB with the money table. While decisions run, each may add the table it
 // reads.
 //
 // # Attribution

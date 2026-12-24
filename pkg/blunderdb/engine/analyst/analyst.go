@@ -47,20 +47,21 @@ type Engine interface {
 	// Level resolves a name; false when the engine has no such level. It may
 	// accept names Levels does not list.
 	Level(name string) (Level, bool)
-	// NewEvaluator builds an evaluator that searches at s's level.
+	// NewEvaluator builds the engine's own evaluator, searching at s's level.
+	// Callers go through Settings.NewEvaluator.
 	NewEvaluator(s Settings, b Budget) (Evaluator, error)
 }
 
 // Capabilities is what a caller may ask of an engine. What an engine lacks is
-// refused where it would change the answer (Refusal, CheckTable, Choose),
-// never approximated in silence.
+// refused where it would change the answer (Refusal, Choose), never approximated
+// in silence.
 type Capabilities struct {
 	// Beavers: the verdict of a money cube accounts for the session's beaver
 	// rule. Without it, a position where the opponent would beaver is refused.
 	Beavers bool
 	// MET: the engine values a match score with the library's match equity
 	// table. Without it the engine's table is fixed, and must be Kazaross-XG2
-	// (see Table), and a match score is refused under another (CheckTable).
+	// (see Table), and a match score is refused under another.
 	MET bool
 	// Pruning: Settings.PruneK means something.
 	Pruning bool
@@ -99,6 +100,10 @@ type Settings struct {
 	PruneK int `json:"pruneK"`
 	// Candidates bounds the checker plays returned, 0 for all of them.
 	Candidates int `json:"candidates"`
+	// Unchosen: no one chose Engine, it is the default. A position it declines
+	// then goes to gammonNet, under gammonNet's name; an engine that was chosen
+	// declines it.
+	Unchosen bool `json:"unchosen,omitempty"`
 }
 
 // Resolve finds the engine and the level s names.
@@ -114,13 +119,18 @@ func (s Settings) Resolve() (Engine, Level, error) {
 	return e, l, nil
 }
 
-// NewEvaluator resolves s and builds its engine's evaluator.
+// NewEvaluator resolves s and builds its engine's evaluator, with what stands
+// in for the capabilities it lacks: the one way a caller gets an evaluator.
 func (s Settings) NewEvaluator(b Budget) (Evaluator, error) {
 	e, _, err := s.Resolve()
 	if err != nil {
 		return nil, err
 	}
-	return e.NewEvaluator(s, b)
+	ev, err := e.NewEvaluator(s, b)
+	if c := e.Capabilities(); err != nil || (c.MET && c.Beavers) {
+		return ev, err
+	}
+	return &answering{Evaluator: ev, engine: e, budget: b}, nil
 }
 
 // Budget is where an evaluator's searches take the cores they fork into.
@@ -141,8 +151,8 @@ type Budget struct {
 type Evaluator interface {
 	// Evaluate values pos: its plays when dice are set, its cube otherwise,
 	// in pos's own referential (ADR-0019). met is the library's match equity
-	// table (nil: the built-in one), ignored by an engine without the MET
-	// capability. A refusal wraps ErrNotEvaluable.
+	// table (nil: the built-in one); an engine without the MET capability is
+	// never given one. A refusal wraps ErrNotEvaluable.
 	Evaluate(pos domain.Position, met *engine.MET, s Settings) (Verdict, error)
 	// EvaluatePlays values only the named plays of pos, best first among
 	// themselves. A name that is not a legal play is an error.
@@ -181,9 +191,9 @@ type Facts struct {
 	CubelessEquity           float64
 }
 
-// PanelEvaluator is what an evaluator may add for the live panel, beside the
-// decision itself. An engine without it leaves those lines of the panel to
-// what the panel computes alone.
+// PanelEvaluator is what gammonNet adds for the live panel, beside the decision
+// itself. Another engine's lines are read off its verdict on the position
+// before the dice (PreRoller, RaceOf).
 type PanelEvaluator interface {
 	// PreRollFacts is the fact vector of a pos whose dice are set, before
 	// they were rolled; nil when the engine has none to give. It may cost a

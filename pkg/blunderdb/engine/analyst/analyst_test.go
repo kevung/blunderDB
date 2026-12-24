@@ -68,11 +68,11 @@ func TestGammonNetAnswersAsItself(t *testing.T) {
 // asked for, the row would be stale forever.
 func TestGammonNetLevelIsTheDepthThatRuns(t *testing.T) {
 	for name, want := range map[string]string{"2-ply": "2-ply", "9-ply": "4-ply", "-1-ply": "0-ply"} {
-		if _, l, err := (analyst.Settings{Level: name}).Resolve(); err != nil || l.Depth != want {
+		if _, l, err := (analyst.Settings{Engine: "gammonNet", Level: name}).Resolve(); err != nil || l.Depth != want {
 			t.Errorf("%s: %+v, %v; want depth %s", name, l, err, want)
 		}
 	}
-	if _, _, err := (analyst.Settings{Level: "Quick"}).Resolve(); err == nil {
+	if _, _, err := (analyst.Settings{Engine: "gammonNet", Level: "Quick"}).Resolve(); err == nil {
 		t.Error("gammonNet took another engine's level")
 	}
 	if _, _, err := (analyst.Settings{Engine: "nobody", Level: "2-ply"}).Resolve(); err == nil {

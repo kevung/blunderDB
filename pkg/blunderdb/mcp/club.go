@@ -28,11 +28,13 @@ func registerClub(tb *Toolbox) {
 func registerEvaluate(tb *Toolbox) {
 	type evalIn struct {
 		Text       string `json:"text" jsonschema:"the position as text: XGID, OGID, ArkID or GNU ID"`
-		Ply        *int   `json:"ply,omitempty" jsonschema:"search depth, 0 to 2 (default 2)"`
+		Engine     string `json:"engine,omitempty" jsonschema:"Grebe (the default) or gammonNet"`
+		Ply        *int   `json:"ply,omitempty" jsonschema:"gammonNet's search depth, 0 to 2 (default 2); given alone it chooses gammonNet"`
 		Candidates int    `json:"candidates,omitempty" jsonschema:"checker plays kept, 1 to 20 (default 5)"`
 	}
 	Add(tb, Reads, &sdk.Tool{Name: "evaluate", Title: "Evaluate a position",
-		Description: "Evaluate a position given as text with gammonNet, without storing it: with dice, the best plays and their equity; without dice, the cube decision. " +
+		Description: "Evaluate a position given as text, without storing it: with dice, the best plays and their equity; without dice, the cube decision. The answer names the engine. " +
+			"Grebe values a match score with Kazaross-XG2 only and declines a money cube the opponent would beaver: gammonNet evaluates both. " +
 			"Equities are money points in a money game, normalised equity (±1 = the current cube) at a match score."},
 		func(ctx context.Context, req *sdk.CallToolRequest, a evalIn) (any, error) {
 			if strings.TrimSpace(a.Text) == "" {
@@ -42,8 +44,8 @@ func registerEvaluate(tb *Toolbox) {
 			if err != nil {
 				return nil, err
 			}
-			// An absent ply is the route's default (2), not a zero-ply search.
-			in := obj{"position": p, "candidates": a.Candidates}
+			// An absent ply is the route's default, not a zero-ply search.
+			in := obj{"position": p, "engine": a.Engine, "candidates": a.Candidates}
 			if a.Ply != nil {
 				in["ply"] = *a.Ply
 			}

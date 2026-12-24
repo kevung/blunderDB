@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:02+0100\n"
+"POT-Creation-Date: 2026-12-24 03:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -154,26 +154,26 @@ msgstr ""
 "と同様に検証せずにそれを信頼します。ヘッダーがなければコメントに作成者はいません。テナントが作成者になることは決してありません（エクスポートとともに外へ出てしまうためです）。インポートはインポートする人の名前では署名しません。XG"
 " ファイルのメモは「XG」、その他のファイルのメモはその転記者、\\ ``.db``\\ データベースのメモは元の作成者の署名になります。"
 
-#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2806
+#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2825
 msgid "**Options:**"
 msgstr "**オプション：**"
 
-#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2748
-#: ../../source/mode_headless.rst:2812
+#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2767
+#: ../../source/mode_headless.rst:2831
 msgid "Option"
 msgstr "オプション"
 
-#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2749
-#: ../../source/mode_headless.rst:2813
+#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2768
+#: ../../source/mode_headless.rst:2832
 msgid "Défaut"
 msgstr "デフォルト"
 
-#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2750
-#: ../../source/mode_headless.rst:2814
+#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2769
+#: ../../source/mode_headless.rst:2833
 msgid "Signification"
 msgstr "意味"
 
-#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2815
+#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2834
 msgid "``--db <chemin>``"
 msgstr "``--db <パス>``"
 
@@ -181,23 +181,23 @@ msgstr "``--db <パス>``"
 #: ../../source/mode_headless.rst:200 ../../source/mode_headless.rst:205
 #: ../../source/mode_headless.rst:210 ../../source/mode_headless.rst:216
 #: ../../source/mode_headless.rst:221 ../../source/mode_headless.rst:227
-#: ../../source/mode_headless.rst:2752 ../../source/mode_headless.rst:2755
-#: ../../source/mode_headless.rst:2758 ../../source/mode_headless.rst:2762
-#: ../../source/mode_headless.rst:2816 ../../source/mode_headless.rst:2826
-#: ../../source/mode_headless.rst:2843 ../../source/mode_headless.rst:2846
-#: ../../source/mode_headless.rst:2849
+#: ../../source/mode_headless.rst:2771 ../../source/mode_headless.rst:2774
+#: ../../source/mode_headless.rst:2777 ../../source/mode_headless.rst:2781
+#: ../../source/mode_headless.rst:2835 ../../source/mode_headless.rst:2845
+#: ../../source/mode_headless.rst:2862 ../../source/mode_headless.rst:2865
+#: ../../source/mode_headless.rst:2868
 msgid "–"
 msgstr "–"
 
-#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2817
+#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2836
 msgid "fichier SQLite (raccourci pour ``--backend sqlite --dsn <chemin>``)"
 msgstr "SQLite ファイル（\\ ``--backend sqlite --dsn <パス>`` のショートカット）"
 
-#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2818
+#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2837
 msgid "``--backend <type>``"
 msgstr "``--backend <type>``"
 
-#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2819
+#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2838
 msgid "``sqlite``"
 msgstr "``sqlite``"
 
@@ -205,11 +205,11 @@ msgstr "``sqlite``"
 msgid "backend de stockage : ``sqlite`` ou ``postgres``"
 msgstr "ストレージバックエンド：\\ ``sqlite`` または ``postgres``"
 
-#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2821
+#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2840
 msgid "``--dsn <chaîne>``"
 msgstr "``--dsn <文字列>``"
 
-#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2822
+#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2841
 msgid "``$BLUNDERDB_DSN``"
 msgstr "``$BLUNDERDB_DSN``"
 
@@ -3374,13 +3374,13 @@ msgid ""
 "``xgid``), sans rien lire ni écrire dans le tenant : avec dés, les "
 "meilleurs coups (``candidates``, 5 par défaut, au plus 20), ou les seuls "
 "coups de ``moves`` (au plus 20), classés entre eux ; sans dés, la "
-"décision de videau. ``ply`` va de 0 à 2 (2 par défaut) ; une recherche "
-"plus profonde est le travail d'``analyzeMissing``."
+"décision de videau. ``ply``, qui choisit gammonNet, va de 0 à 2 ; une "
+"recherche plus profonde est le travail d'``analyzeMissing``."
 msgstr ""
 "``gammonnet.evaluate`` は、テナントを読み書きせずに、裸のポジション（``position`` または "
 "``xgid``）を評価します。ダイスがあるときは最善手（``candidates``、既定は 5、最大 20）、または ``moves`` "
-"の手だけ（最大 20）を互いに順位づけして、ダイスがないときはキューブの判断を返します。``ply`` は 0 から 2 まで（既定は "
-"2）で、より深い探索は ``analyzeMissing`` の仕事です。"
+"の手だけ（最大 20）を互いに順位づけして、ダイスがないときはキューブの判断を返します。gammonNet を選ぶ ``ply`` は 0 から "
+"2 まで、より深い探索は ``analyzeMissing`` の仕事です。"
 
 #: ../../source/mode_headless.rst:1644
 msgid ""
@@ -3873,27 +3873,27 @@ msgstr ""
 
 #: ../../source/mode_headless.rst:1883
 msgid ""
-"``gammonnet.analyzeMissing`` déclenche le rattrapage gammonNet du tenant "
-"courant : écrire une analyse pour chaque position qui n'en a aucune "
-"(`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013"
-"-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__, "
-"`ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015"
-"-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-"
-"evaluator.md>`__). C'est une opération de **bibliothèque** — elle lit et "
-"écrit des positions et des analyses stockées — jamais un évaluateur nu : "
-"``blunderdb serve`` opère sur une bibliothèque, ``gammonnet serve`` "
-"évalue une position. La réponse est un flux NDJSON (``started``, "
-"``progress``, puis ``done`` ou ``error``/``cancelled``), sur le même "
-"modèle que les points d'accès d'import ; "
-"``gammonnet.analyzeMissing.cancel`` (avec le ``job_id`` reçu dans "
-"l'évènement ``started``) annule un rattrapage en cours et sert "
+"``gammonnet.analyzeMissing`` déclenche le rattrapage des analyses du "
+"tenant courant : écrire une analyse pour chaque position qui n'en a "
+"aucune (`ADR-0013 "
+"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
+"fill-gaps-an-imported-analysis-is-never-overwritten.md>`__, `ADR-0015 "
+"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-"
+"serve-operates-on-a-library-it-does-not-expose-an-evaluator.md>`__). "
+"C'est une opération de **bibliothèque** — elle lit et écrit des positions"
+" et des analyses stockées — jamais un évaluateur nu : ``blunderdb serve``"
+" opère sur une bibliothèque, ``gammonnet serve`` évalue une position. La "
+"réponse est un flux NDJSON (``started``, ``progress``, puis ``done`` ou "
+"``error``/``cancelled``), sur le même modèle que les points d'accès "
+"d'import ; ``gammonnet.analyzeMissing.cancel`` (avec le ``job_id`` reçu "
+"dans l'évènement ``started``) annule un rattrapage en cours et sert "
 "indifféremment pour un rattrapage ou une réanalyse (ci-dessous). C'est la"
 " même opération que le déclenchement automatique après import et le geste"
 " explicite de l'interface graphique, et que la sous-commande ``blunderdb "
 "analyze`` (voir :ref:`cli`) — trois formes, une seule logique."
 msgstr ""
-"``gammonnet.analyzeMissing`` は現在のテナントの gammonNet "
-"補完分析を起動します：分析を一つも持たないポジションごとに分析を書き込みます（\\ `ADR-0013 "
+"``gammonnet.analyzeMissing`` "
+"は現在のテナントの分析の補完を起動します：分析を一つも持たないポジションごとに分析を書き込みます（\\ `ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__\\ 、\\ "
 "`ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015"
@@ -3912,64 +3912,107 @@ msgstr ""
 msgid ""
 "``gammonnet.sweepStale`` est le pendant de ``analyzeMissing`` pour la "
 "réanalyse plutôt que le comblement : chaque position dont l'analyse est "
-"entièrement issue de gammonNet mais périmée — une version de moteur plus "
-"ancienne que celle en cours d'exécution, ou une profondeur différente de "
-"``ply`` — est réévaluée à la profondeur demandée. Le prédicat de "
-"péremption est partagé avec le même lot de l'interface graphique et de "
-"``blunderdb analyze --stale`` (aucune duplication de la logique entre les"
-" trois modes) ; une position portant une analyse XG, GNUbg ou BGBlitz "
-"n'est jamais touchée, quel que soit son contenu gammonNet — la protection"
-" d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013"
-"-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__ "
-"reste inconditionnelle. Même forme NDJSON qu'``analyzeMissing``, et "
-"l'évènement final de chacune des deux routes porte la répartition "
-"``evaluated``/``refused``/``failed`` : une position que gammonNet refuse "
+"entièrement issue du moteur demandé mais périmée — une version de moteur "
+"plus ancienne que celle en cours d'exécution, ou un niveau différent de "
+"celui demandé — est réévaluée à ce niveau. Le prédicat de péremption est "
+"partagé avec le même lot de l'interface graphique et de ``blunderdb "
+"analyze --stale`` (aucune duplication de la logique entre les trois "
+"modes) ; une position portant une analyse XG, GNUbg ou BGBlitz n'est "
+"jamais touchée — la protection d'`ADR-0013 "
+"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
+"fill-gaps-an-imported-analysis-is-never-overwritten.md>`__ reste "
+"inconditionnelle. Même forme NDJSON qu'``analyzeMissing``, et l'évènement"
+" final de chacune des deux routes porte la répartition "
+"``evaluated``/``refused``/``failed`` : une position que le moteur refuse "
 "d'évaluer (un score de match hors de la portée de sa table, une décision "
 "de videau que le modèle refuse) compte comme ``refused``, pas ``failed`` "
 "— elle n'est jamais retentée en vain sur la passe suivante, contrairement"
 " à une position réellement en échec."
 msgstr ""
 "``gammonnet.sweepStale`` は、穴埋めではなく再解析のための ``analyzeMissing`` "
-"の対になるものです：その解析が完全に gammonNet "
-"自身のものでありながら古くなっているポジション——現在実行中のものより古いエンジンバージョン、または ``ply`` "
-"と異なる深度——は、要求された深度で再評価されます。この陳腐化の述語は、GUI の同じロットと ``blunderdb analyze "
-"--stale`` とで共有されています（三つのモードの間でロジックが重複することはありません）。XG、GNUbg、BGBlitz "
-"のいずれかの解析を持つポジションは、その gammonNet の内容にかかわらず決して触れられません——`ADR-0013 "
+"の対になるものです：その解析が完全に要求されたエンジンのものでありながら古くなっているポジション——現在実行中のものより古いエンジンバージョン、または要求されたレベルと異なるレベル——は、そのレベルで再評価されます。この陳腐化の述語は、GUI"
+" の同じロットと ``blunderdb analyze --stale`` "
+"とで共有されています（三つのモードの間でロジックが重複することはありません）。XG、GNUbg、BGBlitz "
+"のいずれかの解析を持つポジションは、決して触れられません——`ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__ "
 "の保護は無条件のままです。``analyzeMissing`` と同じ NDJSON 形式であり、二つのルートそれぞれの最終イベントは "
-"``evaluated``/``refused``/``failed`` の内訳を持ちます：gammonNet "
-"が評価を拒否するポジション（そのテーブルの範囲を超えたマッチスコア、モデルが拒否するダブリングの決定など）は ``refused`` "
-"として数えられ、\\ ``failed`` "
+"``evaluated``/``refused``/``failed`` "
+"の内訳を持ちます：エンジンが評価を拒否するポジション（そのテーブルの範囲を超えたマッチスコア、モデルが拒否するダブリングの決定など）は "
+"``refused`` として数えられ、\\ ``failed`` "
 "としては数えられません——本当に失敗したポジションとは異なり、次のパスで無駄に再試行されることは決してありません。"
 
 #: ../../source/mode_headless.rst:1917
 msgid ""
+"L'évènement final compte aussi, parmi les ``evaluated``, celles que "
+"gammonNet a évaluées à la place de Grebe (``recourse``) et, parmi les "
+"``refused``, celles que gammonNet évaluerait : ``refusedBeaver`` "
+"(l'adversaire répondrait par un beaver), ``refusedTable`` (une autre "
+"table d'équité que Kazaross-XG2 à un score de match), ``refusedRange`` "
+"(un videau au-delà de 64 ou un match presque joué). Un motif n'est compté"
+" qu'à la première passe qui le rencontre, tant que le démon tourne."
+msgstr ""
+"最終イベントは、\\ ``evaluated`` のうち Grebe の代わりに gammonNet が評価したもの（\\ "
+"``recourse``\\ ）と、\\ ``refused`` のうち gammonNet なら評価するものも数えます。\\ "
+"``refusedBeaver``\\ （相手がビーバーで応じる）、\\ ``refusedTable``\\ （マッチスコアで "
+"Kazaross-XG2 以外のエクイティ表）、\\ ``refusedRange``\\ （64 "
+"を超えるキューブ、またはほぼ決着した試合）です。理由は、デーモンが動いている間、それに最初に出会ったパスでのみ数えられます。"
+
+#: ../../source/mode_headless.rst:1925
+msgid ""
 "``gammonnet.evaluate``, ``gammonnet.analyzeMissing`` et "
-"``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``gammonNet`` "
-"par défaut, ou ``Grebe``), et ``level``, son niveau : ``1-ply`` (Quick) "
-"ou ``2-ply`` (Smart) pour Grebe — par défaut le premier pour "
-"``evaluate``, le second pour les deux lots —, ``2-ply`` par exemple pour "
-"gammonNet, à la place de ``ply``. Les analyses des deux moteurs sont deux"
-" sources distinctes : ``sweepStale`` ne réanalyse que celles du moteur "
-"demandé. Un niveau que le moteur n'a pas, ``ply`` ou ``pruneK`` avec "
-"Grebe, ou une bibliothèque dont la table d'équité n'est pas Kazaross-XG2,"
-" seule table de Grebe (``evaluate`` accepte alors une position d'argent),"
-" répondent 400. Les autres routes ``gammonnet.*`` et les rollouts "
-"n'utilisent que gammonNet, et répondent 400 à un autre ``engine``."
+"``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``Grebe`` par "
+"défaut, ou ``gammonNet``, que choisit aussi, sans ``engine``, un ``ply``,"
+" un ``pruneK`` ou un niveau que lui seul possède : ``0-ply``, ``3-ply``, "
+"``4-ply``), et ``level``, son niveau : ``1-ply`` (Quick) ou ``2-ply`` "
+"(Smart) pour Grebe — par défaut le premier pour ``evaluate``, le second "
+"pour les deux lots —, ``2-ply`` par exemple pour gammonNet, à la place de"
+" ``ply``. Les analyses des deux moteurs sont deux sources distinctes : "
+"``sweepStale`` ne réanalyse que celles du moteur demandé. Un niveau que "
+"le moteur n'a pas, ou ``ply`` ou ``pruneK`` avec Grebe, répondent 400. "
+"Les autres routes ``gammonnet.*`` et les rollouts n'utilisent que "
+"gammonNet, et répondent 400 à un autre ``engine``."
 msgstr ""
 "``gammonnet.evaluate``\\ 、\\ ``gammonnet.analyzeMissing``\\ 、\\ "
-"``gammonnet.sweepStale`` は、エンジンを示す ``engine``\\ （デフォルトは ``gammonNet``\\ "
-"、または ``Grebe``\\ ）と、そのレベルを示す ``level`` を受け付けます。Grebe では ``1-ply``\\ "
-"（Quick）または ``2-ply``\\ （Smart）で、デフォルトは ``evaluate`` "
-"が前者、二つの一括処理が後者です。gammonNet では ``ply`` の代わりに例えば ``2-ply`` "
-"です。二つのエンジンの解析は別々のソースで、\\ ``sweepStale`` "
-"は指定したエンジンの解析だけをやり直します。エンジンにないレベル、Grebe での ``ply`` や ``pruneK``\\ "
-"、マッチエクイティ表が Grebe の唯一の表である Kazaross-XG2 でないライブラリ（この場合も ``evaluate`` "
-"はマネーゲームのポジションを受け付けます）には 400 を返します。その他の ``gammonnet.*`` ルートとロールアウトは "
-"gammonNet だけを使い、別の ``engine`` には 400 を返します。"
+"``gammonnet.sweepStale`` は、エンジンを示す ``engine``\\ （デフォルトは ``Grebe``\\ 、または "
+"``gammonNet``\\ 。``engine`` を省略した場合も、gammonNet だけが持つ "
+"``ply``、``pruneK``、レベル ``0-ply``・``3-ply``・``4-ply`` がこれを選びます）と、そのレベルを示す "
+"``level`` を受け付けます。Grebe では ``1-ply``\\ （Quick）または ``2-ply``\\ "
+"（Smart）で、デフォルトは ``evaluate`` が前者、二つの一括処理が後者です。gammonNet では ``ply`` "
+"の代わりに例えば ``2-ply`` です。二つのエンジンの解析は別々のソースで、\\ ``sweepStale`` "
+"は指定したエンジンの解析だけをやり直します。エンジンにないレベル、Grebe での ``ply`` や ``pruneK``\\ には 400 "
+"を返します。その他の ``gammonnet.*`` ルートとロールアウトは gammonNet だけを使い、別の ``engine`` には "
+"400 を返します。"
 
-#: ../../source/mode_headless.rst:1930
+#: ../../source/mode_headless.rst:1937
+#, no-python-brace-format
+msgid ""
+"Un appelant qui ne nomme aucun moteur reçoit donc Grebe : "
+"``analyzeMissing`` écrit des analyses de Grebe, et gammonNet évalue, sous"
+" son nom, les positions que Grebe refuse ; ``sweepStale`` ne réanalyse "
+"que les entrées de Grebe, et laisse celles de gammonNet, que "
+"``{\"engine\": \"gammonNet\"}`` rafraîchit ; ``evaluate`` répond avec "
+"Grebe 1-ply, ou avec gammonNet 2-ply là où Grebe refuse, le champ "
+"``analysisEngine`` disant qui a calculé. ``level`` seul choisit Grebe "
+"quand il a ce niveau (``1-ply``, ``2-ply``), gammonNet sinon ; ``ply`` ou"
+" ``pruneK`` seul choisit gammonNet, comme avant. Avec ``\"engine\": "
+"\"Grebe\"``, une position que Grebe refuse est comptée ``refused`` par "
+"les lots, et ``evaluate`` y répond 400, en nommant gammonNet. "
+"``evaluate`` répond aussi 400 à une position qu'aucun moteur n'évalue (un"
+" score à plus de 64 points)."
+msgstr ""
+"エンジンを指定しない呼び出し側は、したがって Grebe を受け取ります。\\ ``analyzeMissing`` は Grebe "
+"の解析を書き込み、Grebe が拒否したポジションは gammonNet が自分の名前で評価します。\\ ``sweepStale`` は "
+"Grebe のエントリだけをやり直し、gammonNet のエントリはそのままにします（更新するのは ``{\"engine\": "
+"\"gammonNet\"}`` です）。\\ ``evaluate`` は Grebe の 1-ply で答え、Grebe が拒否する場合は "
+"gammonNet の 2-ply で答え、\\ ``analysisEngine`` フィールドが誰が計算したかを示します。\\ "
+"``level`` だけなら、Grebe にそのレベル（\\ ``1-ply``\\ 、\\ ``2-ply``\\ ）があれば "
+"Grebe、なければ gammonNet を選びます。\\ ``ply`` または ``pruneK`` だけなら、従来どおり gammonNet"
+" を選びます。\\ ``\"engine\": \"Grebe\"`` では、Grebe が拒否したポジションは一括処理で ``refused``"
+" に数えられ、\\ ``evaluate`` は gammonNet の名前を挙げて 400 を返します。\\ ``evaluate`` "
+"は、どのエンジンも評価しないポジション（64 ポイントを超えるスコア）にも 400 を返します。"
+
+#: ../../source/mode_headless.rst:1949
 #, no-python-format
 msgid ""
 "``rollout.position`` joue une position de la bibliothèque "
@@ -4002,11 +4045,11 @@ msgstr ""
 "でこれをキャンセルします。テナントが一度に実行できるバッチは一つだけで、ロールアウトか gammonNet のいずれかです。\\ "
 "``rollout.list`` は局面に記録されたロールアウトを読み取ります。"
 
-#: ../../source/mode_headless.rst:1946
+#: ../../source/mode_headless.rst:1965
 msgid "Corrélation et métriques métier"
 msgstr "相関付けと業務メトリクス"
 
-#: ../../source/mode_headless.rst:1948
+#: ../../source/mode_headless.rst:1967
 msgid ""
 "Chaque requête reçoit un identifiant de corrélation : celui que le client"
 " (ou un reverse-proxy) envoie dans l'en-tête ``X-Request-Id``, sinon un "
@@ -4025,7 +4068,7 @@ msgstr ""
 "/trace-"
 "context/>`__）があれば、そのまま同じログ行に転記されます。デーモンはこれを解析も検証もせず、トレーシングのライブラリも組み込みません。上流で動くトレーシング基盤とこれらのログを結び付けるための橋渡しであって、それ以上ではありません。"
 
-#: ../../source/mode_headless.rst:1959
+#: ../../source/mode_headless.rst:1978
 msgid ""
 "Au-delà du volume de requêtes et de leur latence, ``/metrics`` publie des"
 " jauges sur le travail en vol, invisible autrement à un import ou un lot "
@@ -4035,13 +4078,13 @@ msgstr ""
 "要求の量と遅延に加えて、``/metrics`` は進行中の作業についてのゲージを公開します。これは、詰まったインポートや gammonNet "
 "の一括処理では他の方法では見えません（要求が多いのではなく、非常に長い要求が一つあるだけだからです）。"
 
-#: ../../source/mode_headless.rst:1963
+#: ../../source/mode_headless.rst:1982
 msgid ""
 "``blunderdb_imports_inflight`` — imports en cours, tous tenants confondus"
 " ;"
 msgstr "``blunderdb_imports_inflight``\\ — 進行中のインポート（全テナント合計）。"
 
-#: ../../source/mode_headless.rst:1964
+#: ../../source/mode_headless.rst:1983
 msgid ""
 "``blunderdb_import_spool_bytes`` — octets actuellement réservés sur le "
 "quota de spool d'import (voir ``--rate-limit-*`` plus haut pour le "
@@ -4051,7 +4094,7 @@ msgstr ""
 "インポートのスプール割り当てのうち現在予約されているバイト数（毎秒の要求数に相当するものは上の\\ ``--rate-limit-*``\\ "
 "を参照）。"
 
-#: ../../source/mode_headless.rst:1967
+#: ../../source/mode_headless.rst:1986
 msgid ""
 "``blunderdb_gammonnet_sweep_inflight`` — rattrapages gammonNet en cours, "
 "tous tenants confondus ;"
@@ -4059,7 +4102,7 @@ msgstr ""
 "``blunderdb_gammonnet_sweep_inflight``\\ — 進行中の gammonNet "
 "の追いつき処理（全テナント合計）。"
 
-#: ../../source/mode_headless.rst:1969
+#: ../../source/mode_headless.rst:1988
 msgid ""
 "``blunderdb_database_size_bytes`` — taille du fichier SQLite principal, "
 "ou ``pg_database_size`` sous PostgreSQL (base entière, pas par tenant, "
@@ -4070,7 +4113,7 @@ msgstr ""
 "``pg_database_size``\\ "
 "（下の接続プールのゲージと同じく、テナント別ではなくデータベース全体）。最初の測定が公開されるまでは現れません。"
 
-#: ../../source/mode_headless.rst:1974
+#: ../../source/mode_headless.rst:1993
 msgid ""
 "Un profil mémoire ou CPU du processus est accessible en démarrant avec "
 "``--pprof-addr <hôte:port>`` (``net/http/pprof``) : désactivé par défaut,"
@@ -4081,11 +4124,11 @@ msgstr ""
 "を付けて起動すると取得できます（``net/http/pprof``）。既定では無効で、これらのエンドポイントがテナントの概念を持たないため、意図的に\\"
 " ``--addr`` とは別のアドレスに置かれます。"
 
-#: ../../source/mode_headless.rst:1982
+#: ../../source/mode_headless.rst:2001
 msgid "Compression des flux"
 msgstr "ストリームの圧縮"
 
-#: ../../source/mode_headless.rst:1984
+#: ../../source/mode_headless.rst:2003
 #, no-python-format
 msgid ""
 "Les listes NDJSON répètent les mêmes noms de champs à chaque ligne. Le "
@@ -4098,7 +4141,7 @@ msgstr ""
 "Encoding: gzip`` を送れば、応答は ``Content-Encoding: gzip`` "
 "で返ります。マッチ一覧での実測では、千行で元のサイズの **13.5 %**\\ 、百行で 14.6 % です。"
 
-#: ../../source/mode_headless.rst:1989
+#: ../../source/mode_headless.rst:2008
 msgid ""
 "La compression ne change rien au caractère incrémental du flux — chaque "
 "enregistrement est poussé au client comme avant, il est seulement "
@@ -4111,11 +4154,11 @@ msgstr ""
 "NDJSON、JSON、テキストの応答のみです。データベースのエクスポートや\\ ``.dbx`` コンテナはすでに圧縮されており、再度 gzip"
 " をかけても大きくなるだけです。``Accept-Encoding: gzip;q=0`` は明示的にこれを拒みます。"
 
-#: ../../source/mode_headless.rst:1996
+#: ../../source/mode_headless.rst:2015
 msgid "Un seul tenant sur SQLite"
 msgstr "SQLite ではテナントは一つだけ"
 
-#: ../../source/mode_headless.rst:1998
+#: ../../source/mode_headless.rst:2017
 msgid ""
 "Le backend SQLite n'a **pas** de colonne de tenant : toutes les données y"
 " sont dans les mêmes tables, sans cloison. Le démon refuse donc, sur ce "
@@ -4130,11 +4173,11 @@ msgstr ""
 "をすべて拒みます。ほかを受け入れることは、そうでないと称するヘッダーの裏で、全員に全員の行を返すことになるからです。本当に複数のテナントを持つ配備には"
 " PostgreSQL バックエンドが必要です。"
 
-#: ../../source/mode_headless.rst:2007
+#: ../../source/mode_headless.rst:2026
 msgid "Lire plusieurs tenants"
 msgstr "複数のテナントの読み取り"
 
-#: ../../source/mode_headless.rst:2009
+#: ../../source/mode_headless.rst:2028
 msgid ""
 "Un coach qui lit les matchs de ses élèves, un club qui partage une "
 "bibliothèque : la relation entre ces comptes vit chez l'hôte qui les "
@@ -4152,7 +4195,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0063-une-lecture-"
 "peut-porter-sur-les-tenants-que-le-proxy-liste.md>`__\\ ）。"
 
-#: ../../source/mode_headless.rst:2017
+#: ../../source/mode_headless.rst:2036
 msgid ""
 "La fonction est **désactivée par défaut**, et désactivée veut dire "
 "refusée : tant que le démon n'est pas lancé avec ``--read-tenants`` (ou "
@@ -4168,7 +4211,7 @@ msgstr ""
 "を含むリクエストはルートを問わず拒否されます（\\ ``400``\\ "
 "）。有効にするのは、クライアントから送られた値をすべて削除し、リストをプロキシ自身が設定するようにプロキシを構成してからにしてください。"
 
-#: ../../source/mode_headless.rst:2025
+#: ../../source/mode_headless.rst:2044
 msgid ""
 "Seules les lectures ``/v1/across.*`` regardent cet en-tête. Sur toute la "
 "liste : ``across.searchFind``, ``across.matchesList``, "
@@ -4198,7 +4241,7 @@ msgstr ""
 "は各テナントに適用され、0 は 1000 を意味し、それより大きい値は拒否されます。NDJSON "
 "ストリームでは、後から読むテナントのエラーは、すでに読んだテナントの結果の後の最終行として届き、その場合ストリーム全体が失敗します。"
 
-#: ../../source/mode_headless.rst:2046
+#: ../../source/mode_headless.rst:2065
 msgid ""
 "Toute écriture reste dans ``X-Tenant-ID`` : aucune route hors "
 "``across.*`` ne lit ``X-Read-Tenants``, et la seule de cette famille qui "
@@ -4219,7 +4262,7 @@ msgstr ""
 "では、リストには ``1`` しか含められないため、ヘッダーは何も広げません。これらのルートはサーバー固有であり、デスクトップアプリと "
 "``call`` にはテナントが 1 つしかありません。"
 
-#: ../../source/mode_headless.rst:2056
+#: ../../source/mode_headless.rst:2075
 msgid ""
 "Une requête ``across.*`` coûte jusqu'à 64 lectures au stockage, mais la "
 "limite de débit (``--rate-limit-rps``) ne la compte qu'une fois, pour ``X"
@@ -4235,7 +4278,7 @@ msgstr ""
 "ルートのアクセスログには、受け取ったリスト（``read_tenants`` フィールド）が記録されます。このヘッダーは許可される CORS "
 "ヘッダーに含まれません。書き込むのはプロキシだけで、ブラウザーが書き込むことはありません。"
 
-#: ../../source/mode_headless.rst:2063
+#: ../../source/mode_headless.rst:2082
 msgid ""
 "Cinq lectures servent le club et le coach, sur la même liste (`ADR-0065 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0065-club-et-"
@@ -4245,7 +4288,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0065-club-et-"
 "coach-lisent-a-travers-les-tenants-et-n-ecrivent-que-chez-soi.md>`__\\ ）。"
 
-#: ../../source/mode_headless.rst:2066
+#: ../../source/mode_headless.rst:2085
 #, no-python-brace-format
 msgid ""
 "**commentaires du coach** : le coach range chez lui la position d'un "
@@ -4262,7 +4305,7 @@ msgstr ""
 "[...]}``、ハッシュは最大1000件）は、読み取り対象の各テナントがこれらの盤面に書いたコメントを、テナント、そのテナントでのポジション "
 "id、由来とともに返します。"
 
-#: ../../source/mode_headless.rst:2072
+#: ../../source/mode_headless.rst:2091
 #, no-python-brace-format
 msgid ""
 "**ailleurs** : ``across.positionElsewhere`` (``{\"zobrist\": H}`` ou "
@@ -4289,7 +4332,7 @@ msgstr ""
 "-Tenant-ID`` のそのオブジェクトを、コピーが統合するキー（マッチのフィンガープリント、それ以外は名前）で保持しているかを、その id "
 "と内容とともに返します。"
 
-#: ../../source/mode_headless.rst:2085
+#: ../../source/mode_headless.rst:2104
 msgid ""
 "**bibliothèque partagée** : ``across.collectionsList`` liste les "
 "collections des tenants lus, ``across.collectionPositions`` (``tenant``, "
@@ -4302,7 +4345,7 @@ msgstr ""
 "は読み取り対象のテナントのコレクションを一覧し、``across.collectionPositions``\\ "
 "（``tenant``、``collectionId``）はそのうち1つのポジションを、それぞれのハッシュとともに返します。ライブラリはその場で読まれ、コピーされることはありません。これに対し、ファイルでコレクションを共有する（エクスポートしてからインポートする）と、受け取り側にはコピーが渡ります。"
 
-#: ../../source/mode_headless.rst:2090
+#: ../../source/mode_headless.rst:2109
 msgid ""
 "**classement de club** : ``across.clubRanking`` fusionne les tables de "
 "joueurs des tenants lus en un seul classement, meilleur PR d'abord, sur "
@@ -4327,11 +4370,11 @@ msgstr ""
 "1000、``offset``）で、全ランキングの行数を表す ``total`` "
 "が付きます。これは、運営されるトーナメントのシーズンランキングではありません。"
 
-#: ../../source/mode_headless.rst:2105
+#: ../../source/mode_headless.rst:2124
 msgid "Tirer une copie d'un tenant lu"
 msgstr "読み取り対象のテナントからコピーを引き寄せる"
 
-#: ../../source/mode_headless.rst:2107
+#: ../../source/mode_headless.rst:2126
 msgid ""
 "``across.transferPull`` copie une partie d'un tenant de la liste ``X"
 "-Read-Tenants`` dans ``X-Tenant-ID`` : c'est la commande ``transfer`` de "
@@ -4373,7 +4416,7 @@ msgstr ""
 " のボディも同じ方法でこれらを読み取ります。コピー元のテナントに存在しない ID "
 "や、何も見つからないクエリは拒否されます（``400``）。コレクション 3 とそのポジションをコピーするには、次だけで足ります。"
 
-#: ../../source/mode_headless.rst:2135
+#: ../../source/mode_headless.rst:2154
 msgid ""
 "Le transfert est toujours **tiré** par le tenant qui reçoit, jamais "
 "poussé chez un autre : on lit à travers les tenants et on n'écrit que "
@@ -4396,21 +4439,21 @@ msgstr ""
 "（``--quota-imports``、``--quota-positions``、``--quota-"
 "bytes``）、デーモンの停止時に中断されます。"
 
-#: ../../source/mode_headless.rst:2147
+#: ../../source/mode_headless.rst:2166
 msgid "Sauvegarde et restauration"
 msgstr "バックアップと復元"
 
-#: ../../source/mode_headless.rst:2149
+#: ../../source/mode_headless.rst:2168
 msgid "Quatre gestes, selon ce qu'on veut récupérer."
 msgstr "何を取り戻したいかに応じて、四つのやり方があります。"
 
-#: ../../source/mode_headless.rst:2151
+#: ../../source/mode_headless.rst:2170
 msgid ""
 "**Tout, sous PostgreSQL** — ``pg_dump`` est l'outil, et blunderDB n'a "
 "rien à ajouter :"
 msgstr "**PostgreSQL のすべて**\\ — 道具は ``pg_dump`` であり、blunderDB が付け加えるものはありません。"
 
-#: ../../source/mode_headless.rst:2159
+#: ../../source/mode_headless.rst:2178
 msgid ""
 "**Tout, sous SQLite en conteneur** — le fichier est ouvert en mode WAL "
 "(le démon encode ``journal_mode(WAL)`` dans sa chaîne de connexion, pour "
@@ -4425,7 +4468,7 @@ msgstr ""
 "``-wal`` の中にあります。したがって、稼働中のデーモンの ``.db`` "
 "だけをコピーすると、何の警告もないまま不完全なファイルが得られます。安全なやり方は二つです。"
 
-#: ../../source/mode_headless.rst:2166
+#: ../../source/mode_headless.rst:2185
 msgid ""
 "**arrêter le démon, puis copier le volume entier** — à l'arrêt les trois "
 "fichiers sont cohérents, et c'est le volume, pas le ``.db`` seul, qui est"
@@ -4434,7 +4477,7 @@ msgstr ""
 "**デーモンを止めてから、ボリューム全体をコピーする**\\ ——停止していれば三つのファイルは整合しており、バックアップの単位は ``.db``"
 " 単体ではなくボリュームです。"
 
-#: ../../source/mode_headless.rst:2169
+#: ../../source/mode_headless.rst:2188
 msgid ""
 "**ne pas copier le fichier du tout** : ``/v1/exports.sqlite`` (ci-"
 "dessous) écrit un ``.db`` complet pendant que le démon tourne, et c'est "
@@ -4443,7 +4486,7 @@ msgstr ""
 "**ファイルをまったくコピーしない**\\ ：``/v1/exports.sqlite``\\ （下記）はデーモンの稼働中に完全な ``.db``"
 " を書き出します。これが、いっさいの停止を求めない唯一の方法です。"
 
-#: ../../source/mode_headless.rst:2173
+#: ../../source/mode_headless.rst:2192
 msgid ""
 "``/ops/maintenance.vacuum`` replie bien le WAL dans le fichier principal "
 "avant de le réécrire, mais il ne gèle pas la base : l'écriture qui suit "
@@ -4454,7 +4497,7 @@ msgstr ""
 "を本体へ畳み込みますが、データベースを凍結はしません。続く書き込みはまた WAL "
 "に入ります。これは最適化のコマンドであって、バックアップの方法ではありません。"
 
-#: ../../source/mode_headless.rst:2177
+#: ../../source/mode_headless.rst:2196
 msgid ""
 "**Un tenant seul** — ``/v1/exports.sqlite`` écrit la base d'un tenant "
 "dans un fichier ``.db`` ordinaire, celui que l'application de bureau "
@@ -4463,7 +4506,7 @@ msgstr ""
 "**テナント一つだけ**\\ — ``/v1/exports.sqlite`` は、あるテナントのデータベースを通常の\\ ``.db`` "
 "ファイル、つまりデスクトップアプリが開くものに書き出します。"
 
-#: ../../source/mode_headless.rst:2185
+#: ../../source/mode_headless.rst:2204
 msgid ""
 "Cette commande s'exécute **sur la machine du démon** : elle vise "
 "l'écouteur local, court-circuite le proxy, et pose donc elle-même l'en-"
@@ -4474,13 +4517,13 @@ msgstr ""
 "このコマンドは\\ **デーモンのマシン上で**\\ "
 "実行します。ローカルのリスナーを狙い、プロキシを迂回するので、テナントのヘッダーは自分で付けます。外部からはプロキシに問い合わせることになり、テナントは認証されたアカウントのものです。ヘッダーを与える必要はなく、プロキシは自分のものを注入する前にクライアントのヘッダーを消去します。"
 
-#: ../../source/mode_headless.rst:2196
+#: ../../source/mode_headless.rst:2215
 msgid ""
 "**Remettre ce fichier en place** — ``migrate`` le recopie sous le tenant "
 "voulu :"
 msgstr "**そのファイルを戻す**\\ — ``migrate`` が指定したテナントの下に複製します。"
 
-#: ../../source/mode_headless.rst:2202
+#: ../../source/mode_headless.rst:2221
 msgid ""
 "``migrate`` refuse d'écrire dans un tenant qui contient déjà quelque "
 "chose, et dit quoi (« 128 positions, 3 matchs ») ; ``--on-conflict skip``"
@@ -4490,13 +4533,13 @@ msgstr ""
 "``migrate`` は、すでに何かが入っているテナントへの書き込みを拒み、その中身を告げます（「128 ポジション、3 マッチ"
 "」）。``--on-conflict skip`` はそれを押し切り、Zobrist による重複排除にポジションを統合させます。"
 
-#: ../../source/mode_headless.rst:2206
+#: ../../source/mode_headless.rst:2225
 msgid ""
 "``migrate`` copie aussi les leçons, avec leurs étapes dans l'ordre ; une "
 "étape renvoie vers les collections et les positions déplacées."
 msgstr "``migrate`` はレッスンもステップの順序とともにコピーします。ステップは移動されたコレクションと局面を指します。"
 
-#: ../../source/mode_headless.rst:2209
+#: ../../source/mode_headless.rst:2228
 msgid ""
 "Ce que ``migrate`` **ne copie pas**, et qu'il annonce en fin de course "
 "avec le compte exact : les paquets Anki et leurs cartes, la bibliothèque "
@@ -4507,7 +4550,7 @@ msgstr ""
 "``migrate`` が\\ **コピーしないもの**\\ と、終了時に正確な件数とともに告げる内容：Anki "
 "のデッキとそのカード、フィルターライブラリ、検索とコマンドの履歴、セッションの状態です。これらはデスクトップアプリの利用データです。それらが参照するポジション自体は、きちんと移動しています。"
 
-#: ../../source/mode_headless.rst:2215
+#: ../../source/mode_headless.rst:2234
 msgid ""
 "Les **seuils d'erreur et de blunder**, eux, sont copiés : ce ne sont pas "
 "des données d'usage mais l'habitude de lecture dont dépendent les "
@@ -4517,7 +4560,7 @@ msgstr ""
 "一方、\\ **エラーとブランダーの閾値**\\ "
 "はコピーされます。これらは利用データではなく、集計が依拠する読み方の習慣だからです。出自のファイルと違う数え方をするテナントがあれば、移行は意味を黙って変えてしまうものになるでしょう。"
 
-#: ../../source/mode_headless.rst:2220
+#: ../../source/mode_headless.rst:2239
 msgid ""
 "Le tenant règle les siens par ``POST /v1/librarySettings.load`` et "
 "``/v1/librarySettings.save``. Contrairement à ``metadata``, qui est une "
@@ -4530,11 +4573,11 @@ msgstr ""
 "``tenant_id`` を持ち、Row-Level Security "
 "のもとにあります。自分の閾値を書き込むテナントは、自分自身の行にしか届きません。"
 
-#: ../../source/mode_headless.rst:2229
+#: ../../source/mode_headless.rst:2248
 msgid "Le poste de travail et le serveur"
 msgstr "ワークステーションとサーバー"
 
-#: ../../source/mode_headless.rst:2231
+#: ../../source/mode_headless.rst:2250
 msgid ""
 "L'application de bureau ouvre des **fichiers** ``.db``, pas des URL : "
 "elle ne se connecte à aucun démon ``serve``, et il n'existe nulle part de"
@@ -4544,7 +4587,7 @@ msgstr ""
 "デスクトップアプリケーションが開くのは ``.db`` の\\ **ファイル**\\ であって URL ではありません。``serve`` "
 "デーモンには接続せず、アドレスを入力する欄もどこにもありません。サーバーとワークステーションは、対称な二つの操作でファイルをやり取りします。"
 
-#: ../../source/mode_headless.rst:2236
+#: ../../source/mode_headless.rst:2255
 msgid ""
 "**du serveur vers le poste** — ``POST /v1/exports.sqlite`` écrit tout le "
 "tenant courant dans un ``.db`` que l'application de bureau ouvre tel quel"
@@ -4553,7 +4596,7 @@ msgstr ""
 "**サーバーからワークステーションへ**\\ —— ``POST /v1/exports.sqlite`` は現在のテナントの全体を "
 "``.db`` に書き出し、デスクトップアプリケーションはそれをそのまま開きます（:ref:`headless_sauvegarde` を参照）。"
 
-#: ../../source/mode_headless.rst:2239
+#: ../../source/mode_headless.rst:2258
 msgid ""
 "**du poste vers le serveur** — ``blunderdb migrate`` recopie un ``.db`` "
 "sous le tenant voulu (voir :ref:`headless_migrate`)."
@@ -4561,7 +4604,7 @@ msgstr ""
 "**ワークステーションからサーバーへ**\\ —— ``blunderdb migrate`` が ``.db`` "
 "を目的のテナントの下に複製します（:ref:`headless_migrate` を参照）。"
 
-#: ../../source/mode_headless.rst:2242
+#: ../../source/mode_headless.rst:2261
 msgid ""
 "Rien de ce qu'un tenant stocke n'est visible à un autre, sauf par les "
 "lectures ``across.*``, et seulement sur les tenants que le proxy liste "
@@ -4575,20 +4618,20 @@ msgstr ""
 ":ref:`headless_tenants_lus`\\ "
 "）。ほかのリクエストは、プロキシが設定したテナントしか知りません。したがって、生徒のマッチを見たいコーチには三つの道があり、いずれも明示的です："
 
-#: ../../source/mode_headless.rst:2249
+#: ../../source/mode_headless.rst:2268
 msgid ""
 "lire leurs matchs par ``across.*``, le proxy listant les tenants des "
 "élèves ;"
 msgstr "``across.*`` で生徒のマッチを読み取る（プロキシが生徒のテナントを列挙する）、"
 
-#: ../../source/mode_headless.rst:2250
+#: ../../source/mode_headless.rst:2269
 msgid ""
 "lui ouvrir dans le proxy un compte supplémentaire, associé au tenant de "
 "l'élève : c'est la table de correspondance du proxy, jamais le démon, qui"
 " décide du tenant qu'une session voit ;"
 msgstr "生徒のテナントに紐づく追加のアカウントを、プロキシの中に開設する。セッションがどのテナントを見るかを決めるのは、デーモンではなく常にプロキシの対応表です。"
 
-#: ../../source/mode_headless.rst:2253
+#: ../../source/mode_headless.rst:2272
 msgid ""
 "lui demander un export — le ``.db`` produit par ``exports.sqlite`` ou par"
 " la fenêtre d'export de l'application de bureau — et l'ouvrir sur son "
@@ -4597,11 +4640,11 @@ msgstr ""
 "エクスポートを頼む——``exports.sqlite`` またはデスクトップアプリケーションのエクスポート画面が生成した ``.db`` "
 "を受け取り、自分のワークステーションで開きます。"
 
-#: ../../source/mode_headless.rst:2258
+#: ../../source/mode_headless.rst:2277
 msgid "Déploiement avec Docker"
 msgstr "Docker によるデプロイ"
 
-#: ../../source/mode_headless.rst:2260
+#: ../../source/mode_headless.rst:2279
 msgid ""
 "Le dépôt fournit un ``Dockerfile.serve`` qui construit une image "
 "conteneur minimale du démon : seul le binaire ``serve`` est compilé (Go "
@@ -4612,13 +4655,13 @@ msgstr ""
 " バイナリのみがコンパイルされ（純粋な Go、グラフィカルインターフェースなし、CGO なしで静的リンク）、\\ *distroless* "
 "イメージに配置されます。"
 
-#: ../../source/mode_headless.rst:2275
+#: ../../source/mode_headless.rst:2294
 msgid ""
 "La construction se lance depuis la racine du dépôt, et le backend par "
 "défaut de l'image est ``postgres``."
 msgstr "ビルドはリポジトリのルートから起動し、イメージの既定のバックエンドは ``postgres`` です。"
 
-#: ../../source/mode_headless.rst:2278
+#: ../../source/mode_headless.rst:2297
 msgid ""
 "L'image écoute sur le port 8080 et se configure par variables "
 "d'environnement (``BLUNDERDB_BACKEND``, ``BLUNDERDB_DSN``, "
@@ -4636,11 +4679,11 @@ msgstr ""
 "もシェルもありません）。\\ ``docker ps`` はコンテナの状態を ``healthy`` または ``unhealthy`` "
 "と表示し、Compose やオーケストレーターはデーモンの準備が整うのを待ってから、それに依存するものを起動できます。"
 
-#: ../../source/mode_headless.rst:2290
+#: ../../source/mode_headless.rst:2309
 msgid "Image publiée"
 msgstr "公開イメージ"
 
-#: ../../source/mode_headless.rst:2292
+#: ../../source/mode_headless.rst:2311
 msgid ""
 "Il n'est pas nécessaire de construire l'image soi-même : chaque version "
 "publiée de blunderDB pousse la sienne sur le registre GitHub (GHCR), sous"
@@ -4661,7 +4704,7 @@ msgstr ""
 "ではなくこの形です。イメージは ``linux/amd64`` と ``linux/arm64`` 向けに提供されており、Docker "
 "がホストのアーキテクチャを選択します。"
 
-#: ../../source/mode_headless.rst:2318
+#: ../../source/mode_headless.rst:2337
 msgid ""
 "``/data`` est le point de montage que l'image prépare, avec les droits de"
 " son utilisateur non privilégié, et son ``XDG_DATA_HOME`` : le volume "
@@ -4680,7 +4723,7 @@ msgstr ""
 " *could not prepare the bearoff tables; the exact regime will be "
 "unavailable*\\ ）。その場合でもデーモンは通常どおり応答し、ベアオフのポジションでは推定方式のみを用います。"
 
-#: ../../source/mode_headless.rst:2327
+#: ../../source/mode_headless.rst:2346
 msgid ""
 "L'image porte les étiquettes OCI usuelles "
 "(``org.opencontainers.image.source``, ``.version``, ``.revision``, "
@@ -4695,7 +4738,7 @@ msgstr ""
 "``Dockerfile.serve`` "
 "から継続的インテグレーションによってビルドされます。ローカルでビルドしても公開イメージを取得しても、同じバイナリが得られます。"
 
-#: ../../source/mode_headless.rst:2335
+#: ../../source/mode_headless.rst:2354
 msgid ""
 "Comme le démon lui-même, le conteneur n'effectue **aucune "
 "authentification** (`ADR-0005 "
@@ -4715,11 +4758,11 @@ msgstr ""
 " ``127.0.0.1`` のみに公開しているのはこのためであり、\\ ``--addr`` も同様に ``127.0.0.1`` "
 "にバインドします。プロキシは同じマシン上にあるからです。"
 
-#: ../../source/mode_headless.rst:2347
+#: ../../source/mode_headless.rst:2366
 msgid "Déploiement derrière un proxy authentifiant"
 msgstr "認証プロキシの背後への配置"
 
-#: ../../source/mode_headless.rst:2349
+#: ../../source/mode_headless.rst:2368
 msgid ""
 "L'`ADR-0005 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0005"
 "-serve-daemon-delegates-authentication.md>`__ fait du reverse-proxy "
@@ -4751,7 +4794,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/deploy/.env.example>`__ "
 "を同じディレクトリにダウンロードする必要があります。"
 
-#: ../../source/mode_headless.rst:2365
+#: ../../source/mode_headless.rst:2384
 msgid ""
 "Le fichier Compose met Caddy — authentification HTTP Basic de "
 "démonstration — devant ``blunderdb-serve`` et PostgreSQL, Row-Level "
@@ -4766,11 +4809,11 @@ msgstr ""
 "ネットワーク上で稼働し、このネットワークはホストにもインターネットにも経路を持ちません。後から変更で ``ports:`` "
 "を加えたとしても同じです。"
 
-#: ../../source/mode_headless.rst:2371
+#: ../../source/mode_headless.rst:2390
 msgid "deploy/docker-compose.yml"
 msgstr "deploy/docker-compose.yml"
 
-#: ../../source/mode_headless.rst:2375
+#: ../../source/mode_headless.rst:2394
 msgid ""
 "Le ``Caddyfile`` authentifie, associe le compte authentifié à l'entier du"
 " tenant (``map``), puis l'injecte dans ``X-Tenant-ID`` **après** avoir "
@@ -4784,7 +4827,7 @@ msgstr ""
 "``header_up X-Tenant-ID \"\"`` "
 "が注入に先立つため、ファイルを後からどう変更しても、クライアントが送ったヘッダーがデーモンに届くことはありません。"
 
-#: ../../source/mode_headless.rst:2381
+#: ../../source/mode_headless.rst:2400
 msgid ""
 "Il en va de même pour ``X-Read-Tenants`` (:ref:`headless_tenants_lus`) : "
 "le proxy retire celui du client, et ne le pose que s'il connaît la "
@@ -4794,11 +4837,11 @@ msgstr ""
 "``X-Read-Tenants``\\ （\\ :ref:`headless_tenants_lus`\\ "
 "）も同様です。プロキシはクライアントが送ったものを削除し、アカウント間の関係を知っている場合にのみ設定します。リポジトリの例は関係を何も知らないため、常に削除します。"
 
-#: ../../source/mode_headless.rst:2386
+#: ../../source/mode_headless.rst:2405
 msgid "deploy/Caddyfile"
 msgstr "deploy/Caddyfile"
 
-#: ../../source/mode_headless.rst:2390
+#: ../../source/mode_headless.rst:2409
 msgid ""
 "Deux autres fichiers complètent le répertoire : `deploy/nginx-tenant-"
 "proxy.conf <https://github.com/kevung/blunderDB/blob/main/deploy/nginx-"
@@ -4818,7 +4861,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/deploy/README.md>`__ "
 "は脅威モデルと、決してしてはならないことを述べています。"
 
-#: ../../source/mode_headless.rst:2398
+#: ../../source/mode_headless.rst:2417
 msgid ""
 "L'authentification HTTP Basic du ``Caddyfile`` est une démonstration, pas"
 " une recommandation de production : elle se remplace par ``forward_auth``"
@@ -4832,7 +4875,7 @@ msgstr ""
 "に置き換えることができ、そちらが認証を行ったうえで、ファイルの同じ箇所に ID "
 "を引き渡します。対応表にある二つのパスワードと二つのアカウントも、同様に置き換えてください。"
 
-#: ../../source/mode_headless.rst:2404
+#: ../../source/mode_headless.rst:2423
 msgid ""
 "`deploy/Caddyfile.oidc "
 "<https://github.com/kevung/blunderDB/blob/main/deploy/Caddyfile.oidc>`__ "
@@ -4852,11 +4895,11 @@ msgstr ""
 "ブロックがこのアドレスをテナントの整数に対応付け、注入の前には同じ ``header_up X-Tenant-ID \"\"`` "
 "のガードが置かれます。Compose ファイルに追加する oauth2-proxy サービスは、ファイルの先頭にあります。"
 
-#: ../../source/mode_headless.rst:2414
+#: ../../source/mode_headless.rst:2433
 msgid "Quotas par tenant"
 msgstr "テナントごとのクォータ"
 
-#: ../../source/mode_headless.rst:2416
+#: ../../source/mode_headless.rst:2435
 msgid ""
 "Une instance partagée borne ce que chaque tenant lui prend avec "
 "``--quota-positions``, ``--quota-bytes``, ``--quota-analysis-seconds`` et"
@@ -4911,13 +4954,13 @@ msgstr ""
 "に上限（``quota``、``limit``）と使用量（``used``）が付きます。``tenants.quota`` "
 "は、呼び出したテナントに上限と使用量を返します。保存されたポジション、占有バイト数（``storedBytes``）、その日の計算秒数、進行中のインポートです。"
 
-#: ../../source/mode_headless.rst:2448
+#: ../../source/mode_headless.rst:2467
 msgid ""
 "Les quotas sont une comptabilité du démon, pas une frontière : ils "
 "s'appliquent au tenant que le proxy a posé dans ``X-Tenant-ID``."
 msgstr "クォータはデーモンの会計であり、境界ではありません。プロキシが ``X-Tenant-ID`` に設定したテナントに適用されます。"
 
-#: ../../source/mode_headless.rst:2451
+#: ../../source/mode_headless.rst:2470
 msgid ""
 "Tous les calculs du moteur passent par une seule file d'analyse : "
 "balayages (``gammonnet.analyzeMissing``, ``gammonnet.sweepStale``), "
@@ -4958,11 +5001,11 @@ msgstr ""
 " ``rollout.position`` のロールアウトは ``503``\\ （コード ``unavailable``\\ "
 "）で応答し、何も記録しません。"
 
-#: ../../source/mode_headless.rst:2475
+#: ../../source/mode_headless.rst:2494
 msgid "**Scénario complet, de zéro à un démon qui répond :**"
 msgstr "**ゼロから応答するデーモンまでの完全なシナリオ：**"
 
-#: ../../source/mode_headless.rst:2495
+#: ../../source/mode_headless.rst:2514
 #, no-python-brace-format
 msgid ""
 "La première requête est rejetée par Caddy, avant même d'atteindre le "
@@ -4978,7 +5021,7 @@ msgstr ""
 " ）を返し、デーモンのログはどちらについても ``tenant=1`` を記録します——クライアントが送った 999 という値は "
 "``Caddyfile`` のガードを越えられませんでした。このシナリオはそのまま再現されたものです。"
 
-#: ../../source/mode_headless.rst:2502
+#: ../../source/mode_headless.rst:2521
 msgid ""
 "Pour tirer l'image publiée plutôt que de la construire, remplacer dans "
 "``docker-compose.yml`` les trois lignes ``build:`` du service "
@@ -4989,7 +5032,7 @@ msgstr ""
 " サービスにある三行の ``build:`` を ``image:`` の一行に置き換え、\\ ``--build`` なしで ``docker "
 "compose up -d`` を実行します。"
 
-#: ../../source/mode_headless.rst:2513
+#: ../../source/mode_headless.rst:2532
 msgid ""
 "Le fichier Compose publie le port de Caddy sur toutes les interfaces "
 "(``8080:80``) : c'est ce qu'on attend d'un proxy, qui est là pour être "
@@ -5000,11 +5043,11 @@ msgstr ""
 "）。到達されるために存在するプロキシに期待されるとおりです。決して公開してはならないのはデーモンであり、実際に公開されていません——``ports:``"
 " を一つも持っていないからです。"
 
-#: ../../source/mode_headless.rst:2521
+#: ../../source/mode_headless.rst:2540
 msgid "Mettre à jour un déploiement"
 msgstr "デプロイを更新する"
 
-#: ../../source/mode_headless.rst:2523
+#: ../../source/mode_headless.rst:2542
 msgid ""
 "Le schéma est migré automatiquement au démarrage, et cette migration est "
 "**à sens unique** : une base migrée vers un schéma récent n'est plus "
@@ -5014,7 +5057,7 @@ msgstr ""
 "スキーマは起動時に自動的に移行され、この移行は\\ **一方通行**\\ です。新しいスキーマへ移行されたデータベースは、blunderDB "
 "の以前のバージョンではもう読めません（:ref:`annexe_db_migration` を参照）。したがって手順の順序が重要です。"
 
-#: ../../source/mode_headless.rst:2528
+#: ../../source/mode_headless.rst:2547
 msgid ""
 "**Sauvegarder d'abord**, avant tout le reste : c'est la seule marche "
 "arrière (voir :ref:`headless_sauvegarde`)."
@@ -5022,7 +5065,7 @@ msgstr ""
 "**まずバックアップを取る**\\ 。他の何よりも先に行います。これが唯一の後戻りの手段です（:ref:`headless_sauvegarde`"
 " を参照）。"
 
-#: ../../source/mode_headless.rst:2530
+#: ../../source/mode_headless.rst:2549
 msgid ""
 "**Tirer l'étiquette de la version voulue**, jamais ``latest`` en "
 "production. ``latest`` suit la dernière version publiée : le déploiement "
@@ -5033,7 +5076,7 @@ msgstr ""
 "は最新の公開バージョンを追うため、これを固定したデプロイは再起動のたびに、決めたわけでもなく、手順 1 "
 "のバックアップが最近のものとも限らないままバージョンが変わってしまいます。"
 
-#: ../../source/mode_headless.rst:2534
+#: ../../source/mode_headless.rst:2553
 msgid ""
 "**Redémarrer le démon** sur la nouvelle image. Il migre le schéma avant "
 "de servir la moindre requête ; si la migration échoue, il s'arrête sur "
@@ -5042,7 +5085,7 @@ msgstr ""
 "**新しいイメージでデーモンを再起動する**\\ "
 "。デーモンは、いかなるリクエストに応答するよりも前にスキーマを移行します。移行が失敗した場合は、中途半端に移行されたデータベースを提供するのではなく、エラーで停止します。"
 
-#: ../../source/mode_headless.rst:2537
+#: ../../source/mode_headless.rst:2556
 #, no-python-brace-format
 msgid ""
 "**Vérifier la sonde de disponibilité.** ``GET /readyz`` répond ``200`` et"
@@ -5062,7 +5105,7 @@ msgstr ""
 " を返し、応答はデータベースのスキーマとバイナリが期待するスキーマの両方を名指しします。``blunderdb healthcheck`` "
 "は同じ判定を終了コードで返します。"
 
-#: ../../source/mode_headless.rst:2545
+#: ../../source/mode_headless.rst:2564
 msgid ""
 "Sous la sécurité au niveau des lignes (``--rls``), le premier démarrage "
 "d'une version qui ajoute une dérivation calculée par le démon, comme la "
@@ -5076,7 +5119,7 @@ msgstr ""
 "行レベルセキュリティ（\\ ``--rls``\\ "
 "）のもとでは、分析の出所のようにデーモンが計算する導出値を追加するバージョンの初回起動時に、全テナントの行を一度走査します。各バッチは触れるテーブルを短時間ロックし、テナントのリクエストはバッチの完了を待ちます。テーブルが5秒を超えて使用中のままの場合でもデーモンは起動し、次回の起動時に走査を再開します。走査が完了すると、以降の起動では何もロックしません。"
 
-#: ../../source/mode_headless.rst:2553
+#: ../../source/mode_headless.rst:2572
 msgid ""
 "Un ``version_mismatch`` qui persiste après le redémarrage, c'est le "
 "retour en arrière : un binaire plus ancien devant une base déjà migrée. "
@@ -5087,7 +5130,7 @@ msgstr ""
 "が続くなら、それは後戻りです。すでに移行されたデータベースの前に、古いバイナリが立っている状態です。下方向の移行は存在しません。手順 1 "
 "のバックアップを復元するしかありません。"
 
-#: ../../source/mode_headless.rst:2559
+#: ../../source/mode_headless.rst:2578
 msgid ""
 "**Avant d'activer** ``--read-tenants`` **sur un déploiement existant**, "
 "mettre à jour le proxy : un proxy configuré avant cet en-tête ne retire "
@@ -5102,11 +5145,11 @@ msgstr ""
 "をそのまま転送するため、クライアントが他のテナントを読めてしまいます。オプションがなければ、デーモンはこのヘッダーを拒否します。ヘッダーを通してしまうプロキシは、``400``"
 " 応答で見分けられます。"
 
-#: ../../source/mode_headless.rst:2568
+#: ../../source/mode_headless.rst:2587
 msgid "Backend PostgreSQL et multi-utilisateurs"
 msgstr "PostgreSQL バックエンドとマルチユーザー"
 
-#: ../../source/mode_headless.rst:2570
+#: ../../source/mode_headless.rst:2589
 msgid ""
 "Pour un déploiement partagé, blunderDB peut stocker les données dans "
 "**PostgreSQL** plutôt que dans un fichier SQLite. Le backend est "
@@ -5117,7 +5160,7 @@ msgstr ""
 "``--backend postgres`` と接続文字列 ``--dsn`` "
 "で選択します。スキーマは起動時に自動的に作成・マイグレーションされます。"
 
-#: ../../source/mode_headless.rst:2575
+#: ../../source/mode_headless.rst:2594
 msgid ""
 "Les données sont **cloisonnées par tenant** (locataire) : chaque requête "
 "porte l'identifiant de son tenant (en-tête ``X-Tenant-ID``, un entier "
@@ -5134,11 +5177,11 @@ msgstr ""
 " や ``default`` のような名前、\\ ``0``\\ 、\\ ``007``\\ ——は ``400 invalid`` "
 "で拒否されます。アカウントをその整数に対応付けるのはリバースプロキシであり、デーモンは決して推測しません。"
 
-#: ../../source/mode_headless.rst:2584
+#: ../../source/mode_headless.rst:2603
 msgid "Row-Level Security"
 msgstr "Row-Level Security"
 
-#: ../../source/mode_headless.rst:2586
+#: ../../source/mode_headless.rst:2605
 msgid ""
 "L'option ``--rls`` active en complément la **Row-Level Security** de "
 "PostgreSQL. À chaque démarrage, le démon installe sur chaque table "
@@ -5157,7 +5200,7 @@ msgstr ""
 "が指すテナントの行だけを通し、テーブルの所有者に対してもそれを強制します（\\ ``FORCE ROW LEVEL SECURITY``\\ "
 "）。このパラメーターは接続がプールから出るときに設定され、戻るときにリセットされます。テナントのない接続はどの行も見えず、どの行も挿入できません。これは任意の多層防御であり、既定では無効です。アプリケーションコードによるテナントの絞り込みは、どちらの場合も残ります。"
 
-#: ../../source/mode_headless.rst:2597
+#: ../../source/mode_headless.rst:2616
 msgid ""
 "**Le rôle de connexion doit être ordinaire** : ni superutilisateur, ni "
 "``BYPASSRLS``. PostgreSQL laisse ces deux-là traverser toutes les "
@@ -5170,7 +5213,7 @@ msgstr ""
 "はこの二つには何も言わずすべてのポリシーを通過させてしまい、分離はアプリケーションコードだけのものに戻ります。一方で、この同じロールがテーブルを所有している必要があります。``ALTER"
 " TABLE`` と ``CREATE POLICY`` を実行するのはこのロールだからです。"
 
-#: ../../source/mode_headless.rst:2602
+#: ../../source/mode_headless.rst:2621
 msgid ""
 "**Le ré-étiquetage des plans de jeu exige un rôle qui voit toutes les "
 "lignes** : quand une version change les règles qui classent les positions"
@@ -5185,7 +5228,7 @@ msgstr ""
 " ``BYPASSRLS`` "
 "も持たないロールには、それらが一つも見えません。再ラベル付けは完了せず、ポジションは古いプランのままとなり、デーモンは起動のたびにその失敗をログに記録します。"
 
-#: ../../source/mode_headless.rst:2608
+#: ../../source/mode_headless.rst:2627
 msgid ""
 "**Sur une base déjà peuplée, il n'y a rien à migrer** : la pose des "
 "politiques est du DDL idempotent, rejoué à chaque démarrage après la "
@@ -5196,7 +5239,7 @@ msgstr ""
 "であり、スキーマ移行のあと起動のたびに実行し直されます。データは移動されず、行が書き直されることもありません。``--rls`` "
 "を有効にするのも外すのも、再起動するだけのことです。"
 
-#: ../../source/mode_headless.rst:2612
+#: ../../source/mode_headless.rst:2631
 msgid ""
 "**Le coût est mesuré** : sur la lecture d'une position, 101,8 µs sans, "
 "177,0 µs avec, soit **+73,8 %** — même conteneur, mêmes lignes, deux "
@@ -5209,11 +5252,11 @@ msgstr ""
 "**+73,8 %**\\ "
 "です——同じコンテナ、同じ行、このフラグだけが異なる二つのプールでの測定です。このコストは、プールから接続を借りるたび（パラメーターの設定とリセット）と、各クエリが追加で通る述語に対して払われるもので、データ量に対して払われるものでは決してありません。"
 
-#: ../../source/mode_headless.rst:2619
+#: ../../source/mode_headless.rst:2638
 msgid "Ouvrir et fermer un tenant"
 msgstr "テナントを開設し、閉鎖する"
 
-#: ../../source/mode_headless.rst:2621
+#: ../../source/mode_headless.rst:2640
 msgid ""
 "Il n'y a **rien à créer** côté serveur : un tenant n'est pas un "
 "enregistrement, c'est l'entier que portent ses lignes. La base n'a pas de"
@@ -5224,13 +5267,13 @@ msgstr ""
 "サーバー側で\\ **作成すべきものは何もありません**\\ "
 "。テナントはレコードではなく、その行が持つ整数です。データベースにテナントのテーブルはなく、デーモンもその一覧を持ちません。アカウントを開くとは、プロキシの対応表に項目を追加することであり、そのメンバーの最初の書き込みがテナントを存在させます。"
 
-#: ../../source/mode_headless.rst:2627
+#: ../../source/mode_headless.rst:2646
 msgid ""
 "Un tenant vide répond comme une base vide, sans erreur : "
 "``metadata.counts`` renvoie des zéros et les listes ne renvoient rien."
 msgstr "空のテナントは、空のデータベースと同じようにエラーなしで応答します。``metadata.counts`` はゼロを返し、一覧は何も返しません。"
 
-#: ../../source/mode_headless.rst:2630
+#: ../../source/mode_headless.rst:2649
 msgid ""
 "Quand un tenant est décommissionné, ``POST /ops/tenant.purge`` supprime "
 "définitivement toutes ses données (positions, matchs, collections, "
@@ -5258,11 +5301,11 @@ msgstr ""
 "PostgreSQL バックエンドでのみ利用可能で、テナントという概念を持たない SQLite バックエンドでは ``invalid`` "
 "エラーを返します。"
 
-#: ../../source/mode_headless.rst:2645
+#: ../../source/mode_headless.rst:2664
 msgid "Compactage et pool de connexions"
 msgstr "最適化と接続プール"
 
-#: ../../source/mode_headless.rst:2647
+#: ../../source/mode_headless.rst:2666
 msgid ""
 "``POST /ops/maintenance.vacuum`` compacte le fichier SQLite du daemon — "
 "le pendant de la ligne « Espace récupérable » de l'onglet *Maintenance* "
@@ -5278,7 +5321,7 @@ msgstr ""
 "``sizeBefore``\\ 、\\ ``sizeAfter``\\ 、バイト単位）を返します。この機能は SQLite "
 "バックエンドでのみ利用可能です。圧縮すべきファイルを持たない PostgreSQL では、\\ ``invalid`` エラーを返します。"
 
-#: ../../source/mode_headless.rst:2656
+#: ../../source/mode_headless.rst:2675
 msgid ""
 "Le pool de connexions PostgreSQL se règle par variable d'environnement : "
 "``BLUNDERDB_POSTGRES_MAX_CONNS`` (50 par défaut), "
@@ -5310,7 +5353,7 @@ msgstr ""
 "（現在使用中の接続）、``_idle``\\ （利用可能な接続）、``_max``\\ （設定された上限）、``_wait_count``\\ "
 "（空き接続を待つ必要があった ``Acquire`` 呼び出しの累積回数）。"
 
-#: ../../source/mode_headless.rst:2672
+#: ../../source/mode_headless.rst:2691
 msgid ""
 "``BLUNDERDB_POSTGRES_QUERY_EXEC_MODE`` choisit le mode d'exécution des "
 "requêtes du pool : ``cache_describe`` (par défaut), ``cache_statement``, "
@@ -5330,7 +5373,7 @@ msgstr ""
 "リストや複数行の挿入）ごとに、接続が閉じられるまでプランがメモリに残る。未知の値は起動を失敗させる。接続 URL に指定された\\ "
 "``default_query_exec_mode``\\ は変数より優先される。"
 
-#: ../../source/mode_headless.rst:2682
+#: ../../source/mode_headless.rst:2701
 msgid ""
 "Avec le backend SQLite, le daemon ouvre une connexion par cœur, dix au "
 "moins (le bureau en garde dix). Les requêtes qui parcourent toute la "
@@ -5354,7 +5397,7 @@ msgstr ""
 "）を受け取ります。別の書き込み側が待機時間を超えてデータベースを保持しているために取得できなかった書き込みも、同じ応答を受け取ります。何も書き込まれておらず、リクエストはそのまま再試行できます。\\"
 " ``--heavy-slots``\\  で別の数を指定できます。PostgreSQL では、指定した場合にのみこれらの読み取りが制限されます。"
 
-#: ../../source/mode_headless.rst:2694
+#: ../../source/mode_headless.rst:2713
 msgid ""
 "Au démarrage, un daemon SQLite calcule en arrière-plan les statistiques "
 "par match qui manquent (la ligne ``stats.matches`` de la maintenance) ; "
@@ -5364,11 +5407,11 @@ msgstr ""
 "起動時、SQLite デーモンは不足している試合ごとの統計（メンテナンスの ``stats.matches``\\  "
 "行）をバックグラウンドで計算します。この計算中に届いた統計の読み取りは計算の完了を待ち、その結果を読み取ります。"
 
-#: ../../source/mode_headless.rst:2702
+#: ../../source/mode_headless.rst:2721
 msgid "Migrer une base SQLite vers PostgreSQL"
 msgstr "SQLite データベースを PostgreSQL へ移行する"
 
-#: ../../source/mode_headless.rst:2704
+#: ../../source/mode_headless.rst:2723
 msgid ""
 "``blunderdb migrate`` copie une base SQLite mono-utilisateur vers un "
 "backend PostgreSQL, sous un tenant choisi — l'entier que le reverse-proxy"
@@ -5379,7 +5422,7 @@ msgstr ""
 "このユーザーのためにリバースプロキシが ``X-Tenant-ID`` で送る整数 — の下で PostgreSQL "
 "バックエンドにコピーします。これはデスクトップのライブラリをサーバー環境に「アップロード」する手段です。"
 
-#: ../../source/mode_headless.rst:2720
+#: ../../source/mode_headless.rst:2739
 msgid ""
 "La migration copie les **positions, leurs analyses et commentaires, les "
 "matchs (parties + coups), les tournois (avec leurs liens de match) et les"
@@ -5405,7 +5448,7 @@ msgstr ""
 "で出力され、コピーされた各ファミリーは、さらにログ（標準エラー出力）に行数と所要時間を記した1行を残します。移行元のデータベースが古く、その場でのスキーマの更新が必要な場合は、それが最初に実行され、コピーが始まる前に独自の"
 " ``\"schema-migration\"`` イベント（フェーズ/完了/合計）を出力します。"
 
-#: ../../source/mode_headless.rst:2735
+#: ../../source/mode_headless.rst:2754
 msgid ""
 "Pendant la copie, la transaction tient un verrou ``SHARE UPDATE "
 "EXCLUSIVE`` sur les tables de positions, d'analyses, de matchs, de "
@@ -5422,49 +5465,49 @@ msgstr ""
 "を実行できる必要があります（所有者であるか、スーパーユーザーであるか、PostgreSQL 17 以降では ``MAINTAIN`` "
 "権限を持つこと）。そうでなければ ``migrate`` は何もコピーせずに停止します。"
 
-#: ../../source/mode_headless.rst:2751
+#: ../../source/mode_headless.rst:2770
 msgid "``--from <uri>``"
 msgstr "``--from <uri>``"
 
-#: ../../source/mode_headless.rst:2753
+#: ../../source/mode_headless.rst:2772
 msgid "base SQLite source (``sqlite:///<chemin>`` ou un simple chemin)"
 msgstr "ソースの SQLite データベース（\\ ``sqlite:///<chemin>`` または単なるパス）"
 
-#: ../../source/mode_headless.rst:2754
+#: ../../source/mode_headless.rst:2773
 msgid "``--to <dsn>``"
 msgstr "``--to <dsn>``"
 
-#: ../../source/mode_headless.rst:2756
+#: ../../source/mode_headless.rst:2775
 msgid "DSN PostgreSQL de destination (``postgres://…``)"
 msgstr "宛先の PostgreSQL DSN（\\ ``postgres://…``\\ ）"
 
-#: ../../source/mode_headless.rst:2757
+#: ../../source/mode_headless.rst:2776
 msgid "``--tenant-id <n>``"
 msgstr "``--tenant-id <n>``"
 
-#: ../../source/mode_headless.rst:2759
+#: ../../source/mode_headless.rst:2778
 msgid ""
 "tenant de destination, un entier décimal positif (obligatoire sauf en "
 "``--dry-run`` ; un nom comme ``mon-tenant`` est refusé)"
 msgstr "移行先のテナント。正の10進整数（\\ ``--dry-run`` 時を除き必須。\\ ``mon-tenant`` のような名前は拒否されます）"
 
-#: ../../source/mode_headless.rst:2761
+#: ../../source/mode_headless.rst:2780
 msgid "``--dry-run``"
 msgstr "``--dry-run``"
 
-#: ../../source/mode_headless.rst:2763
+#: ../../source/mode_headless.rst:2782
 msgid "compte ce qui serait copié sans rien écrire"
 msgstr "何も書き込まずに、コピーされる内容を数える"
 
-#: ../../source/mode_headless.rst:2764
+#: ../../source/mode_headless.rst:2783
 msgid "``--on-conflict <politique>``"
 msgstr "``--on-conflict <ポリシー>``"
 
-#: ../../source/mode_headless.rst:2765
+#: ../../source/mode_headless.rst:2784
 msgid "``\"\"``"
 msgstr "``\"\"``"
 
-#: ../../source/mode_headless.rst:2766
+#: ../../source/mode_headless.rst:2785
 msgid ""
 "``\"\"`` interrompt si le tenant a déjà des données ; ``skip`` fusionne "
 "(déduplication des positions par hash Zobrist)"
@@ -5472,7 +5515,7 @@ msgstr ""
 "``\"\"`` はテナントにすでにデータがある場合に中断します。\\ ``skip`` はマージします（Zobrist "
 "ハッシュによるポジションの重複排除）"
 
-#: ../../source/mode_headless.rst:2771
+#: ../../source/mode_headless.rst:2790
 msgid ""
 "Ne sont pas migrés les états applicatifs : decks/cartes Anki, "
 "bibliothèque de filtres, historique de recherche et de commandes, et "
@@ -5484,11 +5527,11 @@ msgstr ""
 "``migrate`` は終了時にその件数を知らせます。一方、エラーとブランダーの閾値はコピーされます（\\ "
 ":ref:`headless_sauvegarde` を参照）。"
 
-#: ../../source/mode_headless.rst:2780
+#: ../../source/mode_headless.rst:2799
 msgid "Le dispatcher générique ``call``"
 msgstr "汎用ディスパッチャ ``call``"
 
-#: ../../source/mode_headless.rst:2782
+#: ../../source/mode_headless.rst:2801
 msgid ""
 "En complément des sous-commandes historiques (:ref:`cli`), ``blunderdb "
 "call`` expose **toutes** les opérations de stockage directement, en "
@@ -5500,35 +5543,35 @@ msgstr ""
 "ストレージ操作をローカルで直接公開します。デーモン ``serve`` と同じハンドラを経由するため、動作は ``POST "
 "/v1/<ファミリー>.<メソッド>`` と同一です。スクリプティングや統合テストに便利です。"
 
-#: ../../source/mode_headless.rst:2820
+#: ../../source/mode_headless.rst:2839
 msgid "``sqlite``, ``postgres`` ou ``remote``"
 msgstr "``sqlite``、\\ ``postgres``\\ または\\ ``remote``"
 
-#: ../../source/mode_headless.rst:2823
+#: ../../source/mode_headless.rst:2842
 msgid ""
 "chaîne de connexion du backend ; avec ``remote``, l'URL d'un démon "
 "``serve``"
 msgstr "バックエンドの接続文字列。\\ ``remote``\\ では\\ ``serve``\\ デーモンの URL"
 
-#: ../../source/mode_headless.rst:2825
+#: ../../source/mode_headless.rst:2844
 msgid "``--header \"Nom: valeur\"``"
 msgstr "``--header \"名前: 値\"``"
 
-#: ../../source/mode_headless.rst:2827
+#: ../../source/mode_headless.rst:2846
 msgid ""
 "avec ``remote`` : en-tête envoyé au démon à chaque appel, par exemple le "
 "jeton du proxy (répétable)"
 msgstr "``remote``\\ のとき：呼び出しごとにデーモンへ送るヘッダー。たとえばプロキシのトークン（繰り返し指定可）"
 
-#: ../../source/mode_headless.rst:2829
+#: ../../source/mode_headless.rst:2848
 msgid "``--timeout <durée>``"
 msgstr "``--timeout <期間>``"
 
-#: ../../source/mode_headless.rst:2830
+#: ../../source/mode_headless.rst:2849
 msgid "``1m``"
 msgstr "``1m``"
 
-#: ../../source/mode_headless.rst:2831
+#: ../../source/mode_headless.rst:2850
 msgid ""
 "avec ``remote`` : délai de connexion et d'attente des en-têtes de la "
 "réponse du démon, puis d'un silence du corps (aucun octet reçu pendant "
@@ -5539,54 +5582,54 @@ msgstr ""
 "デーモンへの接続と応答ヘッダーを待つ時間。その後は本体が沈黙している時間（この間バイトを受信しない場合）。``0`` "
 "は既定値のままにし、負の値はすべての制限を外す"
 
-#: ../../source/mode_headless.rst:2835
+#: ../../source/mode_headless.rst:2854
 msgid "``--scope <n>``"
 msgstr "``--scope <n>``"
 
-#: ../../source/mode_headless.rst:2836
+#: ../../source/mode_headless.rst:2855
 msgid "``1``"
 msgstr "``1``"
 
-#: ../../source/mode_headless.rst:2837
+#: ../../source/mode_headless.rst:2856
 msgid ""
 "tenant, un entier décimal positif (envoyé comme ``X-Tenant-ID`` ; un nom "
 "comme ``alice`` est refusé)"
 msgstr "テナント。正の10進整数（\\ ``X-Tenant-ID`` として送信。\\ ``alice`` のような名前は拒否されます）"
 
-#: ../../source/mode_headless.rst:2839
+#: ../../source/mode_headless.rst:2858
 msgid "``--json <chaîne>``"
 msgstr "``--json <文字列>``"
 
-#: ../../source/mode_headless.rst:2840
+#: ../../source/mode_headless.rst:2859
 #, no-python-brace-format
 msgid "``{}``"
 msgstr "``{}``"
 
-#: ../../source/mode_headless.rst:2841
+#: ../../source/mode_headless.rst:2860
 msgid "corps de la requête au format JSON"
 msgstr "JSON 形式のリクエストボディ"
 
-#: ../../source/mode_headless.rst:2842
+#: ../../source/mode_headless.rst:2861
 msgid "``--json-file <chemin>``"
 msgstr "``--json-file <パス>``"
 
-#: ../../source/mode_headless.rst:2844
+#: ../../source/mode_headless.rst:2863
 msgid "lit le corps de la requête depuis un fichier"
 msgstr "ファイルからリクエストボディを読み込む"
 
-#: ../../source/mode_headless.rst:2845
+#: ../../source/mode_headless.rst:2864
 msgid "``--list``"
 msgstr "``--list``"
 
-#: ../../source/mode_headless.rst:2847
+#: ../../source/mode_headless.rst:2866
 msgid "affiche toutes les méthodes ``<famille>.<méthode>`` et quitte"
 msgstr "すべての ``<ファミリー>.<メソッド>`` メソッドを表示して終了する"
 
-#: ../../source/mode_headless.rst:2848
+#: ../../source/mode_headless.rst:2867
 msgid "``--if-match <version>``"
 msgstr "``--if-match <version>``"
 
-#: ../../source/mode_headless.rst:2850
+#: ../../source/mode_headless.rst:2869
 msgid ""
 "version envoyée en ``If-Match``, exigée par les gestes de direction "
 "(:ref:`headless_direction_gestures`) et de transcription "
@@ -5595,7 +5638,7 @@ msgstr ""
 "``If-Match`` "
 "で送られるバージョン。運営の操作(:ref:`headless_direction_gestures`)と書き起こしの操作(:ref:`headless_transcription`)で必須"
 
-#: ../../source/mode_headless.rst:2854
+#: ../../source/mode_headless.rst:2873
 msgid ""
 "Avec ``--backend remote``, ``call`` ne lit aucune base : ses "
 "gestionnaires passent par l'API ``/v1`` du démon que nomme ``--dsn`` (une"
@@ -5621,7 +5664,7 @@ msgstr ""
 "を無視する古いデーモンは、実際に指された手を含まない解析を返します。応答はそのまま出力され、\\ ``call`` "
 "が標準エラー出力でそれを通知します。"
 
-#: ../../source/mode_headless.rst:2866
+#: ../../source/mode_headless.rst:2885
 msgid ""
 "Une méthode dont le stockage n'a pas de route ``/v1`` (une transaction, "
 "un service de Direction, de Rencontre, de Duel, de table de match, de "
@@ -5637,7 +5680,7 @@ msgstr ""
 "は標準エラー出力にデーモンへ送るべきリクエスト（``POST "
 "<dsn>/v1/<メソッド>``）を表示します。エクスポート（``exports.sqlite``、``exports.json``、``exports.plan``、増分を含む）も同様です。デーモンを直接呼び出してください。"
 
-#: ../../source/mode_headless.rst:2874
+#: ../../source/mode_headless.rst:2893
 msgid ""
 "``call`` sert les gestes de transcription sans drapeau : il travaille sur"
 " un fichier local, comme la CLI. Chaque appel est un processus neuf, donc"
@@ -5648,7 +5691,7 @@ msgstr ""
 "と同様にローカルファイルを対象に動作します。呼び出しごとに新しいプロセスとなり、したがって独自のセッションを持つため、\\ "
 "``sessionId`` は省略でき、呼び出しをまたいだ取り消しはできません。"
 
-#: ../../source/mode_headless.rst:2879
+#: ../../source/mode_headless.rst:2898
 #, no-python-brace-format
 msgid ""
 "La réponse JSON (ou le flux NDJSON pour les endpoints ``*.list``) est "
@@ -5667,11 +5710,11 @@ msgstr ""
 "ヘッダーを持つ応答は、それを標準エラー出力に出力します。これは次の操作が ``--if-match`` に渡す値です。``call`` は CLI"
 " と同様に、ローカルで実行されるため Direction の操作をフラグなしで処理します。"
 
-#: ../../source/mode_headless.rst:2891
+#: ../../source/mode_headless.rst:2910
 msgid "Outils pour un assistant IA (MCP)"
 msgstr "AI アシスタント向けツール（MCP）"
 
-#: ../../source/mode_headless.rst:2893
+#: ../../source/mode_headless.rst:2912
 msgid ""
 "blunderDB n'embarque aucun modèle de langage : il offre ses outils à "
 "l'assistant que vous utilisez déjà (Claude Code, Claude Desktop, un "
@@ -5682,79 +5725,79 @@ msgstr ""
 "Desktop、ローカルクライアント）に、*Model Context Protocol* "
 "を通じてツールを提供します。アシスタントが検索・読み取り・説明を行い、blunderDB は自身の数値で答えます。"
 
-#: ../../source/mode_headless.rst:2898
+#: ../../source/mode_headless.rst:2917
 msgid "Les outils passent par les mêmes gestionnaires que ``/v1`` et ``call`` :"
 msgstr "ツールは ``/v1`` や ``call`` と同じハンドラーを通ります。"
 
-#: ../../source/mode_headless.rst:2904
+#: ../../source/mode_headless.rst:2923
 msgid "Outil"
 msgstr "ツール"
 
-#: ../../source/mode_headless.rst:2905
+#: ../../source/mode_headless.rst:2924
 msgid "Ce qu'il rend"
 msgstr "返すもの"
 
-#: ../../source/mode_headless.rst:2906
+#: ../../source/mode_headless.rst:2925
 msgid "``database_overview``"
 msgstr "``database_overview``"
 
-#: ../../source/mode_headless.rst:2907
+#: ../../source/mode_headless.rst:2926
 msgid "comptes, période des matchs, version du schéma, joueurs fréquents"
 msgstr "件数、マッチの期間、スキーマのバージョン、よく登場するプレイヤー"
 
-#: ../../source/mode_headless.rst:2908
+#: ../../source/mode_headless.rst:2927
 msgid "``search_positions``"
 msgstr "``search_positions``"
 
-#: ../../source/mode_headless.rst:2909
+#: ../../source/mode_headless.rst:2928
 msgid ""
 "positions d'une recherche dans la grammaire de la barre de commande "
 "(décrite dans l'outil), avec sa forme canonique"
 msgstr "コマンドバーの文法による検索で見つかったポジションとその正規形（文法はツールの説明に記載）"
 
-#: ../../source/mode_headless.rst:2911
+#: ../../source/mode_headless.rst:2930
 msgid "``search_comments``, ``position_comments``, ``saved_searches``"
 msgstr "``search_comments``, ``position_comments``, ``saved_searches``"
 
-#: ../../source/mode_headless.rst:2912
+#: ../../source/mode_headless.rst:2931
 msgid ""
 "commentaires contenant des mots ; tous les commentaires d'une position, "
 "chacun avec son auteur ; recherches enregistrées"
 msgstr "指定した語を含むコメント、ポジションのすべてのコメント(それぞれ著者付き)、保存済みの検索"
 
-#: ../../source/mode_headless.rst:2914
+#: ../../source/mode_headless.rst:2933
 msgid "``get_position``"
 msgstr "``get_position``"
 
-#: ../../source/mode_headless.rst:2915
+#: ../../source/mode_headless.rst:2934
 msgid ""
 "une position, son analyse (meilleurs coups ou videau), le coup joué et le"
 " commentaire"
 msgstr "ポジション、その解析（ベストムーブまたはキューブ）、指した手、コメント"
 
-#: ../../source/mode_headless.rst:2917
+#: ../../source/mode_headless.rst:2936
 msgid "``explain_error``"
 msgstr "``explain_error``"
 
-#: ../../source/mode_headless.rst:2918
+#: ../../source/mode_headless.rst:2937
 msgid "le thème de l'erreur, son coût en millipoints et la meilleure décision"
 msgstr "ミスのテーマ、ミリポイントでのコスト、最善の判断"
 
-#: ../../source/mode_headless.rst:2919
+#: ../../source/mode_headless.rst:2938
 msgid "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 msgstr "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 
-#: ../../source/mode_headless.rst:2921
+#: ../../source/mode_headless.rst:2940
 msgid "positions voisines ; lecture d'un XGID ; coups légaux ; EPC de course"
 msgstr "近いポジション、XGID の読み取り、合法手、レースの EPC"
 
-#: ../../source/mode_headless.rst:2922
+#: ../../source/mode_headless.rst:2941
 msgid ""
 "``list_players``, ``player_aliases``, ``player_stats``, "
 "``recurring_errors``, ``training_stats``, ``training_missed``"
 msgstr "``list_players``、``player_aliases``、``player_stats``、``recurring_errors``、``training_stats``、``training_missed``"
 
-#: ../../source/mode_headless.rst:2924
+#: ../../source/mode_headless.rst:2943
 msgid ""
 "joueurs ; leurs alias et les graphies proposées ; PR global, pions, "
 "videau, par phase ; erreurs qui reviennent ; PR du quiz et rétention Anki"
@@ -5763,100 +5806,100 @@ msgstr ""
 "プレイヤー、その別名と推奨表記、全体の PR・チェッカー・キューブ・フェーズ別、繰り返されるミス、クイズの PR と実際の PR に対する "
 "Anki の定着率、クイズで間違えたポジション"
 
-#: ../../source/mode_headless.rst:2927
+#: ../../source/mode_headless.rst:2946
 msgid "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 msgstr "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 
-#: ../../source/mode_headless.rst:2928
+#: ../../source/mode_headless.rst:2947
 msgid ""
 "face-à-face de deux joueurs ; PR par fenêtre calendaire ; classement par "
 "PR"
 msgstr "二人の対戦成績、暦期間ごとの PR、PR によるランキング"
 
-#: ../../source/mode_headless.rst:2930
+#: ../../source/mode_headless.rst:2949
 msgid "``list_matches``, ``get_match``, ``list_tournaments``"
 msgstr "``list_matches``, ``get_match``, ``list_tournaments``"
 
-#: ../../source/mode_headless.rst:2931
+#: ../../source/mode_headless.rst:2950
 msgid "matchs, détail d'un match, tournois"
 msgstr "マッチ、マッチの詳細、トーナメント"
 
-#: ../../source/mode_headless.rst:2932
+#: ../../source/mode_headless.rst:2951
 msgid "``list_collections``, ``collection_positions``, ``study_decks``"
 msgstr "``list_collections``, ``collection_positions``, ``study_decks``"
 
-#: ../../source/mode_headless.rst:2933
+#: ../../source/mode_headless.rst:2952
 msgid "collections et leurs positions ; paquets de révision"
 msgstr "コレクションとそのポジション、学習デッキ"
 
-#: ../../source/mode_headless.rst:2934
+#: ../../source/mode_headless.rst:2953
 msgid "``list_lessons``, ``lesson``"
 msgstr "``list_lessons``, ``lesson``"
 
-#: ../../source/mode_headless.rst:2935
+#: ../../source/mode_headless.rst:2954
 msgid "leçons ; les étapes d'une leçon, dans l'ordre"
 msgstr "レッスン。レッスンのステップを順に返す"
 
-#: ../../source/mode_headless.rst:2936
+#: ../../source/mode_headless.rst:2955
 msgid "``quiz_draw``, ``quiz_grade``"
 msgstr "``quiz_draw``, ``quiz_grade``"
 
-#: ../../source/mode_headless.rst:2937
+#: ../../source/mode_headless.rst:2956
 msgid "tire une position sans sa réponse, puis note la réponse donnée"
 msgstr "答えを伏せたポジションを出題し、返された答えを採点する"
 
-#: ../../source/mode_headless.rst:2938
+#: ../../source/mode_headless.rst:2957
 msgid "``evaluate``"
 msgstr "``evaluate``"
 
-#: ../../source/mode_headless.rst:2939
+#: ../../source/mode_headless.rst:2958
 msgid ""
 "évaluation gammonNet d'une position donnée en texte, sans l'enregistrer :"
 " meilleurs coups ou décision de videau"
 msgstr "テキストで与えられたポジションの gammonNet 評価（保存はしません）：最善手またはキューブの判断"
 
-#: ../../source/mode_headless.rst:2941
+#: ../../source/mode_headless.rst:2960
 msgid "``anki_next``"
 msgstr "``anki_next``"
 
-#: ../../source/mode_headless.rst:2942
+#: ../../source/mode_headless.rst:2961
 msgid "la prochaine carte due d'un paquet de révision"
 msgstr "復習デッキの次の期限が来たカード"
 
-#: ../../source/mode_headless.rst:2943
+#: ../../source/mode_headless.rst:2962
 msgid "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 msgstr "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 
-#: ../../source/mode_headless.rst:2944
+#: ../../source/mode_headless.rst:2963
 msgid "transcriptions de matchs ; détail d'une transcription ; son texte ``.mat``"
 msgstr "マッチの文字起こし、文字起こしの詳細、その ``.mat`` テキスト"
 
-#: ../../source/mode_headless.rst:2946
+#: ../../source/mode_headless.rst:2965
 msgid "``direction_list``, ``direction_standings``, ``direction_season``"
 msgstr "``direction_list``, ``direction_standings``, ``direction_season``"
 
-#: ../../source/mode_headless.rst:2947
+#: ../../source/mode_headless.rst:2966
 msgid "tournois dirigés ; classement d'un tournoi ; classement de saison"
 msgstr "運営済みの大会、大会の順位表、シーズンランキング"
 
-#: ../../source/mode_headless.rst:2948
+#: ../../source/mode_headless.rst:2967
 msgid "``rollout``"
 msgstr "``rollout``"
 
-#: ../../source/mode_headless.rst:2949
+#: ../../source/mode_headless.rst:2968
 #, no-python-format
 msgid ""
 "rollout d'une position de la base : équité, intervalle à 95 % et JSD par "
 "candidat"
 msgstr "ライブラリの局面のロールアウト：候補ごとのエクイティ、95 % 区間、JSD"
 
-#: ../../source/mode_headless.rst:2951
+#: ../../source/mode_headless.rst:2970
 msgid ""
 "``club_matches``, ``club_match_positions``, ``club_comments``, "
 "``club_library``, ``club_library_positions``, ``club_ranking``"
 msgstr "``club_matches``、``club_match_positions``、``club_comments``、``club_library``、``club_library_positions``、``club_ranking``"
 
-#: ../../source/mode_headless.rst:2953
+#: ../../source/mode_headless.rst:2972
 msgid ""
 "lectures à travers les tenants que liste le proxy "
 "(:ref:`headless_tenants_lus`) : matchs des élèves, positions d'un match "
@@ -5866,7 +5909,7 @@ msgstr ""
 "プロキシが列挙するテナントをまたぐ読み取り（:ref:`headless_tenants_lus`）：生徒のマッチ、ハッシュ付きのマッチのポジション、これらの盤面に書かれたコメント、共有ライブラリ、クラブランキング。``X"
 "-Read-Tenants`` がない場合は、このテナントのみ。"
 
-#: ../../source/mode_headless.rst:2958
+#: ../../source/mode_headless.rst:2977
 msgid ""
 "Seuls ces outils écrivent — ``save_position``, ``comment_position`` (qui "
 "signe de l'argument ``author``, sinon de l'en-tête ``X-User-Name``), "
@@ -5894,7 +5937,7 @@ msgstr ""
 "だけは、書き込みが提供されているときに引数 ``store`` "
 "を得て、ロールアウトをポジションの分析の隣に記録します。何かを削除するツールはありません。"
 
-#: ../../source/mode_headless.rst:2973
+#: ../../source/mode_headless.rst:2992
 msgid ""
 "**En local**, l'assistant lance ``blunderdb mcp`` sur un fichier (voir "
 ":ref:`cli`). Pour Claude Code :"
@@ -5902,7 +5945,7 @@ msgstr ""
 "**ローカル**\\ では、アシスタントがファイルに対して ``blunderdb mcp`` を起動します（:ref:`cli` "
 "を参照）。Claude Code の場合："
 
-#: ../../source/mode_headless.rst:2980
+#: ../../source/mode_headless.rst:2999
 msgid ""
 "**Sur le démon**, les mêmes outils répondent en HTTP sur ``POST /mcp`` "
 "(transport *streamable HTTP*, sans session). Comme ``/v1``, ``/mcp`` "
@@ -5924,7 +5967,7 @@ msgstr ""
 "呼び出しはデーモンのチェーン全体をもう一度通ります。ログに記録され、メトリクスに数えられ、テナントのレート制限に計上されます。それを運ぶ "
 "``/mcp`` リクエストとは別にです。したがってツール呼び出し 1 回は複数のリクエスト分のコストになり、免除されるものはありません。"
 
-#: ../../source/mode_headless.rst:2991
+#: ../../source/mode_headless.rst:3010
 msgid ""
 "Comme ``call``, ``blunderdb mcp`` migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."

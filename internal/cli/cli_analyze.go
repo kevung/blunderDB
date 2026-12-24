@@ -18,7 +18,7 @@ import (
 // so the generated reference does not depend on the machine it ran on.
 var NumCPU = runtime.NumCPU
 
-// runAnalyze handles the analyze command: gammonNet's catch-up sweep
+// runAnalyze handles the analyze command: the catch-up sweep of the engine chosen
 // (ADR-0013/ADR-0015) for a library — write an analysis for every position
 // that has none — or, with --stale, its re-analysis sweep: every position
 // whose stored analysis is entirely gammonNet's own but was written at an
@@ -32,7 +32,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	analyzeCmd := flag.NewFlagSet("analyze", flag.ContinueOnError)
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
-	engineName := analyzeCmd.String("engine", "gammonNet", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or "))
+	engineName := analyzeCmd.String("engine", "", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or ")+" (default "+analyst.Default().Identity().Name+"; gammonNet with --ply, --prune-k, a --level only it has, --compare or --rollout)")
 	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default) for Grebe; for gammonNet a depth such as 2-ply, in place of --ply")
 	// Read back by analyzeSettings, which must know whether they were given.
 	analyzeCmd.Int("ply", 2, "gammonNet's search depth (canonical: 2, k=12)")
@@ -64,6 +64,9 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 	text := formatLower != "json"
 
+	if *engineName == "" && (*compare || *rolloutSpec != "") {
+		*engineName = gammonnet.Identity.Name
+	}
 	settings, err := analyzeSettings(analyzeCmd, *engineName, *level, *candidates)
 	if err != nil {
 		return err
@@ -199,7 +202,8 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.printJSON(analyzeResult{
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Stale: *stale, MatchID: *matchID,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed,
-			Jobs: *jobs,
+			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
+			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, Jobs: *jobs,
 		}.with(settings))
 	}
 	if cancelled {
@@ -208,6 +212,24 @@ func (cli *CLI) runAnalyze(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Done.")
 	}
 	fmt.Fprintf(cli.stdout(), "evaluated: %d, refused: %d, failed: %d\n", summary.Evaluated, summary.Refused, summary.Failed)
+	if n := summary.Recourse; n > 0 {
+		fmt.Fprintf(cli.stdout(), "%d of them evaluated by gammonNet: %s declines them.\n", n, settings.Engine)
+	}
+	if summary.Total() > 0 {
+		for _, r := range []struct {
+			n   int
+			why string
+		}{
+			{summary.RefusedBeaver, "where the opponent would beaver a double"},
+			{summary.RefusedTable, "at a match score, which it values with Kazaross-XG2 only, and this library uses another match equity table"},
+			{summary.RefusedRange, "with a cube or a score beyond its range"},
+		} {
+			if r.n > 0 {
+				fmt.Fprintf(cli.stdout(), "%s refused %d position(s) %s.\n", settings.Engine, r.n, r.why)
+			}
+		}
+		fmt.Fprintln(cli.stdout(), "--engine gammonNet evaluates them; without --engine, gammonNet stands in for them.")
+	}
 	return nil
 }
 
@@ -228,6 +250,13 @@ type analyzeResult struct {
 	Evaluated int   `json:"evaluated"`
 	Refused   int   `json:"refused"`
 	Failed    int   `json:"failed"`
+	// Recourse is the part of Evaluated gammonNet evaluated in the place of the
+	// default engine; RefusedBeaver, RefusedTable and RefusedRange the part of
+	// Refused it would evaluate in the place of the engine chosen.
+	Recourse      int `json:"recourse,omitempty"`
+	RefusedBeaver int `json:"refused_beaver,omitempty"`
+	RefusedTable  int `json:"refused_table,omitempty"`
+	RefusedRange  int `json:"refused_range,omitempty"`
 	// Ply and PruneK are gammonNet's; another engine names itself and its
 	// level instead.
 	Engine     string `json:"engine,omitempty"`
@@ -365,13 +394,18 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "cleanly — nothing is lost, and re-running picks up exactly where")
 	fmt.Fprintln(cli.stdout(), "it left off, with no journal needed.")
 	fmt.Fprintln(cli.stdout())
-	fmt.Fprintln(cli.stdout(), "--engine chooses who analyses: gammonNet (the default), at --ply")
-	fmt.Fprintln(cli.stdout(), "plies, or Grebe, at --level 1-ply (Quick), or 2-ply (Smart), deeper,")
-	fmt.Fprintln(cli.stdout(), "slower and the default of a batch; both go to 2 plies in a race and")
-	fmt.Fprintln(cli.stdout(), "for the cube. Their analyses are two sources: neither replaces the")
-	fmt.Fprintln(cli.stdout(), "other's. Grebe takes no --ply and has no pruning width, values a match score with")
+	fmt.Fprintln(cli.stdout(), "--engine chooses who analyses: Grebe (the default), at --level 1-ply")
+	fmt.Fprintln(cli.stdout(), "(Quick), or 2-ply (Smart), deeper, slower and the default; or")
+	fmt.Fprintln(cli.stdout(), "gammonNet, at --ply plies. Without --engine, --ply, --prune-k or a")
+	fmt.Fprintln(cli.stdout(), "level only gammonNet has (0-ply, 3-ply, 4-ply) choose gammonNet. Both")
+	fmt.Fprintln(cli.stdout(), "Grebe levels go to 2 plies in a race and for the cube. Their analyses")
+	fmt.Fprintln(cli.stdout(), "are two sources: neither replaces the other's. Grebe takes no --ply and")
+	fmt.Fprintln(cli.stdout(), "has no pruning width, values a match score with")
 	fmt.Fprintln(cli.stdout(), "Kazaross-XG2 only, and declines a money cube the opponent would")
-	fmt.Fprintln(cli.stdout(), "beaver; --compare and --rollout stay on gammonNet.")
+	fmt.Fprintln(cli.stdout(), "beaver, a cube beyond 64 and a match all but decided. Without")
+	fmt.Fprintln(cli.stdout(), "--engine, gammonNet evaluates what Grebe declines, under its own name;")
+	fmt.Fprintln(cli.stdout(), "with --engine Grebe those positions are refused and counted by reason.")
+	fmt.Fprintln(cli.stdout(), "--compare and --rollout stay on gammonNet.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--match restricts the sweep to the positions of a single match,")
 	fmt.Fprintln(cli.stdout(), "the id `blunderdb list --type matches` prints. Same gap rule and")

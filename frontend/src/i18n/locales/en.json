@@ -1012,8 +1012,9 @@
         },
         "noDecision": "No decision",
         "refused": "Not evaluable at this score",
-        "refusedBeaver": "{engine} does not evaluate the beaver",
-        "refusedMet": "{engine}: Kazaross-XG2 only",
+        "refusedBeaver": "{engine} does not evaluate the beaver: choose gammonNet",
+        "refusedMet": "{engine}: Kazaross-XG2 only, choose gammonNet",
+        "refusedRange": "{engine}: score or cube out of range, choose gammonNet",
         "cubeOpponent": "Opponent owns the cube",
         "crawford": "Cube dead (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "An exact cube verdict up to 11 checkers per player requires the downloadable database (1.2 GB).",
             "openConfig": "See configuration settings",
             "exactAndEvaluated": "exact (win) · evaluated (cube)",
-            "exactAndEvaluatedTooltip": "Win probability read from the two-sided database (exact); equities and verdict played out by gammonNet at the game's score (evaluated)."
+            "exactAndEvaluatedTooltip": "Win probability read from the two-sided database (exact); equities and verdict played out by {engine} at the game's score (evaluated)."
         },
         "facts": {
             "gain": "Win (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Eval panel",
         "inactive": "The Eval panel is inactive. Edit the board to evaluate the position.",
         "batchDone": "{engine}: {evaluated} analyzed, {refused} refused, {failed} failed",
+        "batchDoneRefused": "{engine}: {evaluated} analyzed, {refused} refused, {failed} failed. gammonNet evaluates: beaver {refusedBeaver}, equity table {refusedTable}, score or cube {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} analyzed, {recourse} of them by gammonNet, {refused} refused, {failed} failed",
         "batchFailed": "{engine}: analysis not run — {error}",
         "baseline": "Before the roll",
         "depthSelect": "Engine and level for this position",

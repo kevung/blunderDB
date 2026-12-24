@@ -19,7 +19,8 @@ import (
 //
 //	gammonnet-batch:waiting   {job, ply, engine, level, group}
 //	gammonnet-batch:progress  {done, total, ply, engine, level, group, matches}
-//	gammonnet-batch:done      {evaluated, refused, failed, engine, group, matches}
+//	gammonnet-batch:done      {evaluated, recourse, refused, refusedBeaver, refusedTable,
+//	                          refusedRange, failed, engine, group, matches}
 //	gammonnet-batch:cancelled {group, matches}
 //	gammonnet-batch:error     {message, engine, group, matches}
 //
@@ -71,8 +72,7 @@ func (a *App) batchYield(ctx context.Context) func() {
 // and level of settings, in the background, cancelling any batch in flight.
 // No-op when db is nil. While another task writes the library it waits its turn
 // in the library's queue (ADR-0115). An engine or a level this build does not
-// have, or a match equity table the engine cannot use, ends in
-// "gammonnet-batch:error".
+// have ends in "gammonnet-batch:error".
 func (a *App) StartEngineBatch(settings analyst.Settings) {
 	a.QueueEngineBatchIn(0, settings)
 }
@@ -138,9 +138,7 @@ func (a *App) StartEngineMatchesBatch(matchIDs []int64, settings analyst.Setting
 					total = t
 					onProgress(doneBefore+d, totalBefore+t)
 				})
-			sum.Evaluated += part.Evaluated
-			sum.Refused += part.Refused
-			sum.Failed += part.Failed
+			sum.Add(part)
 			if err != nil {
 				return sum, err
 			}
@@ -227,9 +225,7 @@ func (a *App) runBatch(group int, matches []int64, settings analyst.Settings, ki
 				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": done, "total": total, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group, "matches": matches})
 			})
 			stopRun()
-			summary.Evaluated += part.Evaluated
-			summary.Refused += part.Refused
-			summary.Failed += part.Failed
+			summary.Add(part)
 			if !bt.preempted.Load() || ctx.Err() != nil {
 				break
 			}
@@ -260,11 +256,13 @@ func (a *App) runBatch(group int, matches []int64, settings analyst.Settings, ki
 		}
 		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
-			"refused":   summary.Refused,
-			"failed":    summary.Failed,
-			"engine":    settings.Engine,
-			"group":     group,
-			"matches":   matches,
+			"recourse":  summary.Recourse,
+			"refused":   summary.Refused, "refusedBeaver": summary.RefusedBeaver,
+			"refusedTable": summary.RefusedTable, "refusedRange": summary.RefusedRange,
+			"failed":  summary.Failed,
+			"engine":  settings.Engine,
+			"group":   group,
+			"matches": matches,
 		})
 	}()
 }

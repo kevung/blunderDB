@@ -113,6 +113,7 @@ type Database struct {
 	// guarded by mu. A background job remembers it at its start and writes
 	// nothing once it has moved: its positions belong to the previous file.
 	generation uint64
+
 	// storeEpoch counts the Storage values rebuildStore has made; guarded by mu.
 	// It moves on every open and also on a vacuum that swaps the file under the
 	// same path, which leaves generation alone so the running jobs keep writing

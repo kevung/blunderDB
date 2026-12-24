@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:23+0100\n"
+"POT-Creation-Date: 2026-12-24 04:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -306,15 +306,16 @@ msgstr "blunderDB を使うのに eXtreme Gammon は必要ですか？"
 #: ../../source/faq.rst:158
 msgid ""
 "Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et"
-" HedgeHog, et son évaluateur embarqué (gammonNet) analyse n'importe "
-"quelle position sans dépendre d'un logiciel tiers — voir « Qu'a-t-on "
-"mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG apporte "
-"cependant l'analyse la plus complète (coups, décisions de videau, "
-"marques, chance du lancer) : c'est le format le plus richement exploité "
+" HedgeHog, et ses évaluateurs embarqués (Grebe et gammonNet) analysent "
+"n'importe quelle position sans dépendre d'un logiciel tiers — voir « "
+"Qu'a-t-on mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG "
+"apporte cependant l'analyse la plus complète (coups, décisions de videau,"
+" marques, chance du lancer) : c'est le format le plus richement exploité "
 "par les statistiques."
 msgstr ""
 "いいえ。blunderDB は GNUbg、BGBlitz、Jellyfish、HedgeHog "
-"のファイルも読み込めますし、内蔵の評価エンジン（gammonNet）はサードパーティのソフトウェアに依存せずどんなポジションでも分析します — "
+"のファイルも読み込めますし、内蔵の評価エンジン（Grebe と "
+"gammonNet）はサードパーティのソフトウェアに依存せずどんなポジションでも分析します — "
 "詳しくは下記の「内蔵の評価エンジンはどれほどのものですか？」を参照してください。ただし、XG "
 "のインポートは最も完全な分析（手、キューブの判断、フラグ、ロールの運）をもたらします。これは統計が最も豊富に活用する形式です。"
 
@@ -465,7 +466,8 @@ msgstr "内蔵の評価エンジン（gammonNet）はどれほどのものです
 
 #: ../../source/faq.rst:246
 msgid ""
-"gammonNet est un réseau de neurones entraîné par un tiers (voir Crédits),"
+"gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par "
+"défaut. C'est un réseau de neurones entraîné par un tiers (voir Crédits),"
 " porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune "
 "connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non"
 " importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de"
@@ -479,15 +481,16 @@ msgid ""
 "analyse. Voir la section « Panneau Eval » et « Méthodologie et hypothèses"
 " du panneau Eval » du manuel."
 msgstr ""
-"gammonNet は第三者によって学習されたニューラルネットワークで（クレジットを参照）、Go 言語に移植されて blunderDB "
-"にコンパイルされています。外部ソフトウェアもネットワーク接続も一切不要です。インポートされていないポジションに対して XG や GNUbg "
-"の役割を果たします — 0 から 4 手先までの探索（既定は 2）、Janowski "
+"gammonNet は、デフォルトのエンジンである Grebe "
+"と並ぶ二つの内蔵エンジンの一つです。第三者によって学習されたニューラルネットワークで（クレジットを参照）、Go 言語に移植されて "
+"blunderDB にコンパイルされています。外部ソフトウェアもネットワーク接続も一切不要です。インポートされていないポジションに対して XG や"
+" GNUbg の役割を果たします — 0 から 4 手先までの探索（既定は 2）、Janowski "
 "に基づくキューブの判断とデータベースのマッチエクイティテーブル（内蔵の Kazaross-XG2、または GNUbg "
 "からインポートしたテーブル）を使い、マッチのスコアを考慮します。市場で唯一の、あるいは必ずしも最良のエンジンというわけではありません。アカウントも購読も不要で、オフラインで、あなたが見ているそのポジションについて動作するものです。もちろん、XG"
 " や GNUbg の分析が存在する場合にそれをインポートすることも妨げません — "
 "両方のソースは共存し、各分析の由来を示す列があります。マニュアルの「Eval パネル」と「Eval パネルの方法論と前提」の節を参照してください。"
 
-#: ../../source/faq.rst:258
+#: ../../source/faq.rst:259
 #, no-python-format
 msgid ""
 "**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la "
@@ -504,7 +507,7 @@ msgstr ""
 "（テイクポイントから 1 % 以内で一致 61 %、10 % を超えると 94 %\\ ）\\ "
 "：そこは二つの正当な手法が僅差の判断で最も分かれる場所であって、広く薄い誤りではない。詳細と方法は「Eval パネルの方法論と仮定」にある。"
 
-#: ../../source/faq.rst:266
+#: ../../source/faq.rst:267
 msgid ""
 "Pour la même question posée de **votre** bibliothèque plutôt que d'un "
 "corpus de référence, ``blunderdb analyze --compare`` compare le moteur "
@@ -516,11 +519,11 @@ msgstr ""
 "--compare`` が組み込みエンジンを XG や GNUbg "
 "のファイルから来た解析と比較する——最善手の一致、食い違いの代償、ゲームの段階ごとの内訳——\\ **何も書かずに**\\ 。"
 
-#: ../../source/faq.rst:273
+#: ../../source/faq.rst:274
 msgid "Quelle est la différence entre le PR et le Snowie Error Rate?"
 msgstr "PR と Snowie Error Rate の違いは何ですか？"
 
-#: ../../source/faq.rst:275
+#: ../../source/faq.rst:276
 msgid ""
 "Le PR (*Performance Rating*) est l'erreur moyenne d'équité par décision "
 "comptée, multipliée par 500 comme le font eXtreme Gammon et GNUbg ; plus "
@@ -537,11 +540,11 @@ msgstr ""
 "が機械的に悪化することはありません。blunderDB は両方を Stats パネルに表示し、eXtreme Gammon と GNUbg "
 "の慣習に合わせています（計算規則の詳細については :ref:`stats_parity` を参照してください）。"
 
-#: ../../source/faq.rst:285
+#: ../../source/faq.rst:286
 msgid "blunderDB dispose-t-il d'une interface en ligne de commande?"
 msgstr "blunderDB にはコマンドラインインターフェースがありますか？"
 
-#: ../../source/faq.rst:287
+#: ../../source/faq.rst:288
 msgid ""
 "Oui, blunderDB dispose d'une interface en ligne de commande (CLI) "
 "permettant d'effectuer sans interface graphique des opérations telles que"
@@ -553,11 +556,11 @@ msgstr ""
 "にはコマンドラインインターフェース（CLI）があり、グラフィカルインターフェースなしでデータベースの作成、マッチのインポート、エクスポート、ポジションの検索、統計の表示などの操作を実行できます。詳細については"
 " CLI ドキュメントを参照してください。"
 
-#: ../../source/faq.rst:295
+#: ../../source/faq.rst:296
 msgid "blunderDB propose-t-il un mode serveur?"
 msgstr "blunderDB はサーバーモードを提供していますか？"
 
-#: ../../source/faq.rst:297
+#: ../../source/faq.rst:298
 msgid ""
 "Oui, un mode « headless » facultatif : le même binaire, lancé avec "
 "``serve``, expose le moteur de blunderDB en HTTP + JSON derrière un "
@@ -580,21 +583,21 @@ msgstr ""
 "を参照）。通常の使い方はデスクトップアプリケーションのままです。詳細（すぐに使える Docker イメージを含む）については "
 ":ref:`headless` を、ユーザーガイドの「サーバーモードをプロキシの背後に展開する」のチュートリアルも参照してください。"
 
-#: ../../source/faq.rst:311
+#: ../../source/faq.rst:312
 msgid "Puis-je modifier, copier, partager blunderDB?"
 msgstr "blunderDB を変更、コピー、共有できますか？"
 
-#: ../../source/faq.rst:313
+#: ../../source/faq.rst:314
 msgid ""
 "Oui, tout à fait (et c'est même encouragé!). blunderDB est sous licence "
 "MIT."
 msgstr "はい、もちろんです（むしろ推奨されています）。blunderDB は MIT ライセンスの下にあります。"
 
-#: ../../source/faq.rst:317
+#: ../../source/faq.rst:318
 msgid "Où sont stockées mes données?"
 msgstr "データはどこに保存されますか？"
 
-#: ../../source/faq.rst:319
+#: ../../source/faq.rst:320
 msgid ""
 "Sur votre disque, dans le fichier ``.db`` que vous avez choisi en créant "
 "la base : aucun compte, aucun serveur, aucune synchronisation par défaut."
@@ -606,11 +609,11 @@ msgstr ""
 "ファイルとして、あなたのディスク上に保存されます。アカウントも、サーバーも、デフォルトでの同期もありません。デスクトップアプリケーションはこのファイルを直接開きます。オプションのサーバーモード（上記参照）だけが"
 " blunderDB を遠隔で動作させ、その場合はあなた自身がそのサーバーをホストすることになります。"
 
-#: ../../source/faq.rst:327
+#: ../../source/faq.rst:328
 msgid "Puis-je partager une base avec un autre joueur?"
 msgstr "データベースを他のプレイヤーと共有できますか？"
 
-#: ../../source/faq.rst:329
+#: ../../source/faq.rst:330
 msgid ""
 "Oui : une base blunderDB est un simple fichier, il suffit de le copier ou"
 " de l'envoyer. Pour diffuser une base à un tiers, deux mécanismes "
@@ -629,21 +632,21 @@ msgstr ""
 "で読み取れ、受信側には一切何も記録されません）。また、\\ **パスワード保護**\\ は暗号化された ``.dbx`` "
 "ファイルを生成します。マニュアルの :ref:`diffusion_controlee` を参照してください。"
 
-#: ../../source/faq.rst:340
+#: ../../source/faq.rst:341
 msgid "Quel format de données utilise blunderDB?"
 msgstr "blunderDB はどのデータ形式を使用していますか？"
 
-#: ../../source/faq.rst:342
+#: ../../source/faq.rst:343
 msgid ""
 "La base de données est un simple fichier Sqlite. En l'absence de "
 "blunderDB, elle peut ainsi s'ouvrir avec tout éditeur de fichier sqlite."
 msgstr "データベースは単純な SQLite ファイルです。blunderDB がない場合でも、任意の SQLite ファイルエディターで開くことができます。"
 
-#: ../../source/faq.rst:347
+#: ../../source/faq.rst:348
 msgid "Quels ont été les principes de conception de blunderDB?"
 msgstr "blunderDB の設計原則は何でしたか？"
 
-#: ../../source/faq.rst:349
+#: ../../source/faq.rst:350
 msgid ""
 "Je voulais une interface accessible, mais pensée pour un usage avancé et "
 "soutenu, où l'on enchaîne les positions et les recherches. La ligne de "
@@ -653,7 +656,7 @@ msgstr ""
 "私はとっつきやすいインターフェースを望んでいましたが、それ以上に、ポジションや検索を次々とこなす高度で継続的な利用を想定して設計しました。\\ "
 "*スペース* キーを押すと開くコマンドラインとキーボードショートカットは、その利用を支えるものであり、必須ではありません。"
 
-#: ../../source/faq.rst:354
+#: ../../source/faq.rst:355
 msgid ""
 "Je souhaitais par ailleurs blunderDB léger, autonome, sans installation "
 "et disponible pour différentes plateformes, d'où mon choix du langage Go "
@@ -667,13 +670,13 @@ msgstr ""
 "ライブラリを選びました。データベースのシリアライズについては、ファイル形式がマルチプラットフォームであり、データベースを格納するのに適している必要がありました。SQLite"
 " のファイル形式はまさに最適だと思われました。"
 
-#: ../../source/faq.rst:361
+#: ../../source/faq.rst:362
 msgid ""
 "Je tenais aussi à ce qu'une base reste un simple fichier, que l'on peut "
 "copier, sauvegarder ou envoyer à un autre joueur."
 msgstr "また、データベースは単一のファイルのままであってほしいと考えていました。コピーしたり、バックアップしたり、別のプレイヤーに送ったりできるようにです。"
 
-#: ../../source/faq.rst:364
+#: ../../source/faq.rst:365
 msgid ""
 "Enfin, blunderDB ne se limite pas à l'application de bureau : le même "
 "binaire offre une interface en ligne de commande et un mode serveur "
@@ -686,11 +689,11 @@ msgstr ""
 " PostgreSQL を利用できます。とはいえ、通常の使い方はデスクトップアプリケーションのままです。:ref:`cli` および "
 ":ref:`headless` を参照してください。"
 
-#: ../../source/faq.rst:372
+#: ../../source/faq.rst:373
 msgid "Quelle est l'architecture logicielle de blunderDB?"
 msgstr "blunderDB のソフトウェアアーキテクチャは何ですか？"
 
-#: ../../source/faq.rst:374
+#: ../../source/faq.rst:375
 msgid ""
 "Le backend est codé en `Go <https://go.dev/>`_. Il est en charge de "
 "l'ensemble des opérations sur la base de données SQLite qui stocke les "
@@ -699,7 +702,7 @@ msgstr ""
 "バックエンドは `Go <https://go.dev/>`_ でコーディングされています。ポジションを保存する SQLite "
 "データベースのすべての操作を担当します。"
 
-#: ../../source/faq.rst:378
+#: ../../source/faq.rst:379
 msgid ""
 "Le frontend est codé en `Svelte <https://svelte.dev/>`_. Il est en charge"
 " du rendu de l'interface graphique et du board de Backgammon."
@@ -707,7 +710,7 @@ msgstr ""
 "フロントエンドは `Svelte <https://svelte.dev/>`_ "
 "でコーディングされています。グラフィカルインターフェースとバックギャモンボードのレンダリングを担当します。"
 
-#: ../../source/faq.rst:381
+#: ../../source/faq.rst:382
 msgid ""
 "L'application est encapsulée avec `Wails <https://wails.io/>`_, "
 "permettant la production d'applications Desktop natives, déclinables sous"
@@ -716,11 +719,11 @@ msgstr ""
 "アプリケーションは `Wails <https://wails.io/>`_ でパッケージ化されており、Windows、Linux、macOS "
 "向けのネイティブなデスクトップアプリケーションを生成できます。"
 
-#: ../../source/faq.rst:385
+#: ../../source/faq.rst:386
 msgid "La base de données est gérée par `Sqlite <https://www.sqlite.org/>`_."
 msgstr "データベースは `SQLite <https://www.sqlite.org/>`_ で管理されています。"
 
-#: ../../source/faq.rst:387
+#: ../../source/faq.rst:388
 msgid ""
 "Le mode serveur facultatif peut s'appuyer sur `PostgreSQL "
 "<https://www.postgresql.org/>`_ à la place de Sqlite pour les "
@@ -729,7 +732,7 @@ msgstr ""
 "任意のサーバーモードでは、マルチユーザー環境向けに SQLite の代わりに `PostgreSQL "
 "<https://www.postgresql.org/>`_ を利用できます。"
 
-#: ../../source/faq.rst:391
+#: ../../source/faq.rst:392
 msgid ""
 "L'évaluateur embarqué (`gammonNet "
 "<https://github.com/kevung/gammonNet>`_, MIT) est un réseau de neurones "
@@ -741,7 +744,7 @@ msgstr ""
 "ライセンス）は、Go 言語に移植されて blunderDB にコンパイルされたニューラルネットワークです。XG も GNUbg "
 "も使わずに、どんなポジションでもオフラインで評価します。詳しくは上記の「内蔵の評価エンジンはどれほどのものですか？」を参照してください。"
 
-#: ../../source/faq.rst:396
+#: ../../source/faq.rst:397
 msgid ""
 "Pour plus d'informations, voir le `dépôt Github de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
@@ -749,19 +752,19 @@ msgstr ""
 "詳細については、`blunderDB GitHub リポジトリ <https://github.com/kevung/blunderDB>`_ "
 "を参照してください。"
 
-#: ../../source/faq.rst:399
+#: ../../source/faq.rst:400
 msgid "Sur quelles plateformes blunderDB fonctionne-t-il?"
 msgstr "blunderDB はどのプラットフォームで動作しますか？"
 
-#: ../../source/faq.rst:401
+#: ../../source/faq.rst:402
 msgid "blunderDB fonctionne sur Windows, Linux et Mac."
 msgstr "blunderDB は Windows、Linux、Mac で動作します。"
 
-#: ../../source/faq.rst:404
+#: ../../source/faq.rst:405
 msgid "D'où vient l'icône de blunderDB?"
 msgstr "blunderDB のアイコンはどこから来ていますか？"
 
-#: ../../source/faq.rst:406
+#: ../../source/faq.rst:407
 msgid ""
 "L'icône de blunderDB est l'émoticône \"goggling\" de la série `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."

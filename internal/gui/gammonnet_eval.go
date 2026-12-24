@@ -38,7 +38,7 @@ type GammonNetEvalResult struct {
 	// MET). Data, not an error, so the panel can name it (ADR-0019 rule 4).
 	Refused bool `json:"refused,omitempty"`
 	// RefusalReason is why, as a key the panel translates: "beaver", "met",
-	// "noCube" (analyst.Reason), empty when the engine gives none.
+	// "range" (analyst.Reason), empty when the engine gives none.
 	RefusalReason string `json:"refusalReason,omitempty"`
 	// METID is the match equity table the verdict was valued with (0: the
 	// built-in one); a save writes it only under that same table (ADR-0068).
@@ -93,7 +93,7 @@ func (p *evalLivePool) acquire(s analyst.Settings) (analyst.Evaluator, func(), e
 		return nil, nil, err
 	}
 	if level.Instant {
-		ev, err := eng.NewEvaluator(s, analyst.Budget{})
+		ev, err := s.NewEvaluator(analyst.Budget{})
 		if err != nil {
 			return nil, nil, err
 		}
@@ -103,7 +103,7 @@ func (p *evalLivePool) acquire(s analyst.Settings) (analyst.Evaluator, func(), e
 	p.mu.Lock()
 	name := eng.Identity().Name
 	if p.evaluator == nil || p.engine != name || p.pruneK != s.PruneK {
-		ev, err := eng.NewEvaluator(s, analyst.Budget{})
+		ev, err := s.NewEvaluator(analyst.Budget{})
 		if err != nil {
 			p.mu.Unlock()
 			return nil, nil, err
@@ -113,26 +113,20 @@ func (p *evalLivePool) acquire(s analyst.Settings) (analyst.Evaluator, func(), e
 	return p.evaluator, p.mu.Unlock, nil
 }
 
-// currentTable is the library's match equity table to value pos with, for the
-// engine s names (analyst.Table): the panel never shows a number another table
-// produced than the one a save would record (ADR-0068). A match score under a
-// table the engine cannot use is a refusal.
-func (a *App) currentTable(pos *domain.Position, s analyst.Settings) (int64, *engine.MET, error) {
-	eng, _, err := s.Resolve()
-	if err != nil || a.db == nil {
-		return 0, nil, err
+// currentTable is the library's match equity table to value positions with.
+func (a *App) currentTable() (int64, *engine.MET, error) {
+	if a.db == nil {
+		return 0, nil, nil
 	}
-	metID, met, err := database.CurrentMETWithID(a.db)
-	if err != nil {
-		return 0, nil, err
-	}
-	if !pos.IsMoney() {
-		if err := analyst.CheckTable(eng, metID); err != nil {
-			return 0, nil, err
-		}
-	}
-	metID, met = analyst.Table(eng, metID, met)
-	return metID, met, nil
+	return database.CurrentMETWithID(a.db)
+}
+
+// tableOf is the id of the table that valued the verdict labelled label, under
+// the library's table metID: the panel never shows a number another table
+// produced than the one a save would record (ADR-0068).
+func tableOf(label string, metID int64) int64 {
+	id, _ := analyst.Table(analyst.AuthorOf(label), metID, nil)
+	return id
 }
 
 // StartEvaluationAtRest runs the display-depth search in the background,
@@ -215,7 +209,7 @@ func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s anal
 	defer release()
 	defer ev.Bind(ctx)()
 
-	metID, met, err := a.currentTable(&pos, s)
+	metID, met, err := a.currentTable()
 	if err != nil {
 		return refusedOr(err)
 	}
@@ -223,7 +217,11 @@ func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s anal
 	if err != nil {
 		return refusedOr(err)
 	}
-	return GammonNetEvalResult{Moves: moves, METID: metID, Partial: true}, nil
+	out := GammonNetEvalResult{Moves: moves, METID: metID, Partial: true}
+	if len(moves) > 0 {
+		out.METID = tableOf(moves[0].AnalysisEngine, metID)
+	}
+	return out, nil
 }
 
 // beginEvaluationAtRest cancels the search in flight and registers a new one.
@@ -317,7 +315,7 @@ func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.S
 	defer release()
 	defer ev.Bind(ctx)()
 
-	metID, met, err := a.currentTable(&pos, s)
+	metID, met, err := a.currentTable()
 	if err != nil {
 		return refusedOr(err)
 	}
@@ -328,14 +326,30 @@ func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.S
 	}
 
 	out := GammonNetEvalResult{Moves: v.Moves, Cube: v.Cube, CubeVerdict: v.CubeVerdict, METID: metID}
+	switch {
+	case v.Cube != nil:
+		out.METID = tableOf(v.Cube.AnalysisEngine, metID)
+	case len(v.Moves) > 0:
+		out.METID = tableOf(v.Moves[0].AnalysisEngine, metID)
+	}
 	facts := v.PreRoll
 	if panel, ok := ev.(analyst.PanelEvaluator); ok {
 		out.Race = panel.RaceRegime(&pos, met, s)
 		if facts == nil {
 			facts = panel.PreRollFacts(&pos, met, s)
 		}
-	} else if v.Cube != nil {
-		out.Race = analyst.RaceOf(&pos, v, v.Cube.AnalysisDepth)
+	} else {
+		before := v
+		if p, ok := ev.(analyst.PreRoller); ok && v.PreRoll == nil {
+			before, err = p.PreRoll(pos, met, s)
+			if err != nil && !errors.Is(err, analyst.ErrNotEvaluable) {
+				return GammonNetEvalResult{}, err
+			}
+			facts = before.PreRoll
+		}
+		if before.Cube != nil {
+			out.Race = analyst.RaceOf(&pos, before, before.Cube.AnalysisDepth)
+		}
 	}
 	if facts != nil {
 		preRoll := PositionFacts(*facts)

@@ -2,6 +2,7 @@ package rollouts
 
 import (
 	"context"
+	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
@@ -18,7 +19,9 @@ import (
 //
 // A row the engine shares with another of this build is left out while the
 // current match equity table is not the one that valued it: refreshing one of
-// the two would rank equities of two tables in one view (ADR-0068).
+// the two would rank equities of two tables in one view (ADR-0068). So is a match
+// score under a table the engine cannot use: its entry stands until its own
+// table is current again, or every pass would list it to no effect.
 func StaleAnalysisIDs(ctx context.Context, s storage.Storage, scope string, settings analyst.Settings) ([]int64, error) {
 	eng, level, err := settings.Resolve()
 	if err != nil {
@@ -37,15 +40,23 @@ func StaleAnalysisIDs(ctx context.Context, s storage.Storage, scope string, sett
 			shared = append(shared, rec.PositionID)
 		}
 	}
-	if len(shared) == 0 {
+	if len(stale) == 0 || (len(shared) == 0 && eng.Capabilities().MET) {
 		return stale, nil
 	}
 
-	metID, _, err := mets.Current(ctx, s, scope)
+	current, _, err := mets.Current(ctx, s, scope)
 	if err != nil {
 		return nil, err
 	}
-	metID, _ = analyst.Table(eng, metID, nil)
+	metID, _ := analyst.Table(eng, current, nil)
+	if metID != current {
+		if stale, err = moneyOnly(ctx, s, scope, stale); err != nil {
+			return nil, err
+		}
+	}
+	if len(shared) == 0 {
+		return stale, nil
+	}
 	tables, err := s.MatchEquityTables().OfAnalyses(ctx, scope, shared)
 	if err != nil {
 		return nil, err
@@ -61,4 +72,17 @@ func StaleAnalysisIDs(ctx context.Context, s storage.Storage, scope string, sett
 		}
 	}
 	return kept, nil
+}
+
+// moneyOnly is the ids, in their order, whose position is played for money.
+func moneyOnly(ctx context.Context, s storage.Storage, scope string, ids []int64) ([]int64, error) {
+	positions, err := s.Positions().LoadByIDs(ctx, scope, ids)
+	if err != nil {
+		return nil, err
+	}
+	money := make(map[int64]bool, len(positions))
+	for i := range positions {
+		money[positions[i].ID] = positions[i].IsMoney()
+	}
+	return slices.DeleteFunc(ids, func(id int64) bool { return !money[id] }), nil
 }

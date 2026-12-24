@@ -5,6 +5,7 @@ export namespace analyst {
 	    level: string;
 	    pruneK: number;
 	    candidates: number;
+	    unchosen?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -16,6 +17,7 @@ export namespace analyst {
 	        this.level = source["level"];
 	        this.pruneK = source["pruneK"];
 	        this.candidates = source["candidates"];
+	        this.unchosen = source["unchosen"];
 	    }
 	}
 
@@ -724,6 +726,7 @@ export namespace database {
 	    Evaluated: number;
 	    Refused: number;
 	    Failed: number;
+	    RefusedBeaver: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new GammonNetBatchSummary(source);
@@ -734,6 +737,7 @@ export namespace database {
 	        this.Evaluated = source["Evaluated"];
 	        this.Refused = source["Refused"];
 	        this.Failed = source["Failed"];
+	        this.RefusedBeaver = source["RefusedBeaver"];
 	    }
 	}
 	export class ImportFilesOptions {

@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Ei päätöstä",
         "refused": "Ei arvioitavissa tässä tilanteessa",
-        "refusedBeaver": "{engine} ei arvioi beaveria",
-        "refusedMet": "{engine}: vain Kazaross-XG2",
+        "refusedBeaver": "{engine} ei arvioi beaveria: valitse gammonNet",
+        "refusedMet": "{engine}: vain Kazaross-XG2, valitse gammonNet",
+        "refusedRange": "{engine}: tilanne tai kuutio alueen ulkopuolella, valitse gammonNet",
         "cubeOpponent": "Vastustaja omistaa kuution",
         "crawford": "Kuutio kuollut (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Tarkka kuutiopäätös 11 nappulaan asti pelaajaa kohden vaatii ladattavan tietokannan (1,2 Gt).",
             "openConfig": "Näytä asetukset",
             "exactAndEvaluated": "tarkka (voitto) · simuloitu (kuutio)",
-            "exactAndEvaluatedTooltip": "Voittotodennäköisyys luettu two-sided-tietokannasta (tarkka); arvot ja päätös gammonNetin laskemia pelin tuloksella (simuloitu)."
+            "exactAndEvaluatedTooltip": "Voittotodennäköisyys luettu two-sided-tietokannasta (tarkka); arvot ja päätös laskettu pelin tuloksella (simuloitu, {engine})."
         },
         "facts": {
             "gain": "Voitto (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Eval-paneeli",
         "inactive": "Eval-paneeli ei ole käytössä. Muokkaa lautaa arvioidaksesi aseman.",
         "batchDone": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui",
+        "batchDoneRefused": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui. gammonNet arvioi: beaver {refusedBeaver}, equity-taulukko {refusedTable}, tilanne tai kuutio {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} analysoitu, joista {recourse} gammonNetillä, {refused} hylätty, {failed} epäonnistui",
         "batchFailed": "{engine}: analyysia ei tehty — {error}",
         "baseline": "Ennen heittoa",
         "depthSelect": "Moottori ja taso tälle asemalle",

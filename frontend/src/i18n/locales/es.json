@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Sin decisión",
         "refused": "No evaluable con este marcador",
-        "refusedBeaver": "{engine} no evalúa el beaver",
-        "refusedMet": "{engine}: solo Kazaross-XG2",
+        "refusedBeaver": "{engine} no evalúa el beaver: elegir gammonNet",
+        "refusedMet": "{engine}: solo Kazaross-XG2, elegir gammonNet",
+        "refusedRange": "{engine}: marcador o cubo fuera de alcance, elegir gammonNet",
         "cubeOpponent": "El oponente tiene el cubo",
         "crawford": "Cubo muerto (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Un veredicto de cubo exacto hasta 11 fichas por jugador requiere la base descargable (1,2 GB).",
             "openConfig": "Ver los parámetros de configuración",
             "exactAndEvaluated": "exacto (victoria) · evaluado (cubo)",
-            "exactAndEvaluatedTooltip": "Probabilidad de victoria leída de la base two-sided (exacto); equidades y veredicto calculados por gammonNet en el marcador de la partida (evaluado)."
+            "exactAndEvaluatedTooltip": "Probabilidad de victoria leída de la base two-sided (exacto); equidades y veredicto calculados por {engine} en el marcador de la partida (evaluado)."
         },
         "facts": {
             "gain": "Victoria (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Panel Eval",
         "inactive": "El panel Eval está inactivo. Edita el tablero para evaluar la posición.",
         "batchDone": "{engine}: {evaluated} analizada(s), {refused} rechazada(s), {failed} fallida(s)",
+        "batchDoneRefused": "{engine}: {evaluated} analizada(s), {refused} rechazada(s), {failed} fallida(s). gammonNet evalúa: beaver {refusedBeaver}, tabla de equity {refusedTable}, marcador o cubo {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} analizada(s), {recourse} de ellas por gammonNet, {refused} rechazada(s), {failed} fallida(s)",
         "batchFailed": "{engine}: análisis no realizado — {error}",
         "baseline": "Antes de la tirada",
         "depthSelect": "Motor y nivel para esta posición",

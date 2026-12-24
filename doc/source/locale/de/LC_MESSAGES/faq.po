@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:23+0100\n"
+"POT-Creation-Date: 2026-12-24 04:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -361,20 +361,20 @@ msgstr "Brauche ich eXtreme Gammon, um blunderDB zu benutzen?"
 #: ../../source/faq.rst:158
 msgid ""
 "Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et"
-" HedgeHog, et son évaluateur embarqué (gammonNet) analyse n'importe "
-"quelle position sans dépendre d'un logiciel tiers — voir « Qu'a-t-on "
-"mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG apporte "
-"cependant l'analyse la plus complète (coups, décisions de videau, "
-"marques, chance du lancer) : c'est le format le plus richement exploité "
+" HedgeHog, et ses évaluateurs embarqués (Grebe et gammonNet) analysent "
+"n'importe quelle position sans dépendre d'un logiciel tiers — voir « "
+"Qu'a-t-on mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG "
+"apporte cependant l'analyse la plus complète (coups, décisions de videau,"
+" marques, chance du lancer) : c'est le format le plus richement exploité "
 "par les statistiques."
 msgstr ""
 "Nein. blunderDB liest auch Dateien von GNUbg, BGBlitz, Jellyfish und "
-"HedgeHog, und sein eingebauter Evaluator (gammonNet) analysiert jede "
-"Stellung, ohne von einer Drittsoftware abhängig zu sein — siehe „Was "
-"taugt der eingebaute Evaluator?“ weiter unten. Ein XG-Import liefert "
-"jedoch die vollständigste Analyse (Züge, Würfelbecher-Entscheidungen, "
-"Markierungen, Wurfglück): Es ist das Format, das von den Statistiken am "
-"reichhaltigsten ausgewertet wird."
+"HedgeHog, und seine eingebauten Evaluatoren (Grebe und gammonNet) "
+"analysieren jede Stellung, ohne von einer Drittsoftware abhängig zu sein "
+"— siehe „Was taugt der eingebaute Evaluator?“ weiter unten. Ein XG-Import"
+" liefert jedoch die vollständigste Analyse (Züge, Würfelbecher-"
+"Entscheidungen, Markierungen, Wurfglück): Es ist das Format, das von den "
+"Statistiken am reichhaltigsten ausgewertet wird."
 
 #: ../../source/faq.rst:168
 msgid "J'utilise déjà eXtreme Gammon : à quoi me sert blunderDB ?"
@@ -545,7 +545,8 @@ msgstr "Was taugt der eingebaute Evaluator (gammonNet)?"
 
 #: ../../source/faq.rst:246
 msgid ""
-"gammonNet est un réseau de neurones entraîné par un tiers (voir Crédits),"
+"gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par "
+"défaut. C'est un réseau de neurones entraîné par un tiers (voir Crédits),"
 " porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune "
 "connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non"
 " importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de"
@@ -559,13 +560,14 @@ msgid ""
 "analyse. Voir la section « Panneau Eval » et « Méthodologie et hypothèses"
 " du panneau Eval » du manuel."
 msgstr ""
-"gammonNet ist ein von einem Dritten trainiertes neuronales Netz (siehe "
-"Danksagungen), nach Go portiert und in blunderDB kompiliert: keine "
-"externe Software, keine Netzwerkverbindung. Es übernimmt die Rolle von XG"
-" oder GNUbg für nicht importierte Stellungen — Suche 0 bis 4 Würfe im "
-"Voraus (standardmäßig 2), Würfelbecher-Entscheidung nach Janowski und der"
-" Match-Equity-Tabelle der Datenbank (eingebaute Kazaross-XG2 oder eine "
-"aus GNUbg importierte Tabelle), unter Berücksichtigung des Spielstands. "
+"gammonNet ist eine der beiden eingebetteten Engines, neben Grebe, der "
+"Standard-Engine. Es ist ein von einem Dritten trainiertes neuronales Netz"
+" (siehe Danksagungen), nach Go portiert und in blunderDB kompiliert: "
+"keine externe Software, keine Netzwerkverbindung. Es übernimmt die Rolle "
+"von XG oder GNUbg für nicht importierte Stellungen — Suche 0 bis 4 Würfe "
+"im Voraus (standardmäßig 2), Würfelbecher-Entscheidung nach Janowski und "
+"der Match-Equity-Tabelle der Datenbank (eingebaute Kazaross-XG2 oder eine"
+" aus GNUbg importierte Tabelle), unter Berücksichtigung des Spielstands. "
 "Es ist weder die einzige noch zwangsläufig die beste Engine auf dem "
 "Markt: Es ist diejenige, die offline funktioniert, ohne Konto oder "
 "Abonnement, für die Stellung, die Sie gerade betrachten. Nichts hindert "
@@ -574,7 +576,7 @@ msgstr ""
 " den Ursprung jeder Analyse an. Siehe den Abschnitt „Eval-Panel“ und "
 "„Methodik und Annahmen des Eval-Panels“ im Handbuch."
 
-#: ../../source/faq.rst:258
+#: ../../source/faq.rst:259
 #, no-python-format
 msgid ""
 "**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la "
@@ -595,7 +597,7 @@ msgstr ""
 "knappen Entscheidung am stärksten, es ist kein diffuser Fehler. Das "
 "Detail und die Methode stehen in „Methodik und Annahmen des Eval-Panels“."
 
-#: ../../source/faq.rst:266
+#: ../../source/faq.rst:267
 msgid ""
 "Pour la même question posée de **votre** bibliothèque plutôt que d'un "
 "corpus de référence, ``blunderdb analyze --compare`` compare le moteur "
@@ -609,11 +611,11 @@ msgstr ""
 "Übereinstimmung bei der besten Antwort, Kosten der Widersprüche, "
 "Aufschlüsselung nach Spielphase — **ohne etwas zu schreiben**."
 
-#: ../../source/faq.rst:273
+#: ../../source/faq.rst:274
 msgid "Quelle est la différence entre le PR et le Snowie Error Rate?"
 msgstr "Was ist der Unterschied zwischen PR und der Snowie Error Rate?"
 
-#: ../../source/faq.rst:275
+#: ../../source/faq.rst:276
 msgid ""
 "Le PR (*Performance Rating*) est l'erreur moyenne d'équité par décision "
 "comptée, multipliée par 500 comme le font eXtreme Gammon et GNUbg ; plus "
@@ -633,11 +635,11 @@ msgstr ""
 "an den Konventionen von eXtreme Gammon und GNUbg (siehe "
 ":ref:`stats_parity` für die genauen Zählregeln)."
 
-#: ../../source/faq.rst:285
+#: ../../source/faq.rst:286
 msgid "blunderDB dispose-t-il d'une interface en ligne de commande?"
 msgstr "Verfügt blunderDB über eine Befehlszeilen-Schnittstelle?"
 
-#: ../../source/faq.rst:287
+#: ../../source/faq.rst:288
 msgid ""
 "Oui, blunderDB dispose d'une interface en ligne de commande (CLI) "
 "permettant d'effectuer sans interface graphique des opérations telles que"
@@ -651,11 +653,11 @@ msgstr ""
 "Positionen, die Anzeige von Statistiken usw. durchzuführen. Weitere "
 "Einzelheiten finden Sie in der CLI-Dokumentation."
 
-#: ../../source/faq.rst:295
+#: ../../source/faq.rst:296
 msgid "blunderDB propose-t-il un mode serveur?"
 msgstr "Bietet blunderDB einen Servermodus an?"
 
-#: ../../source/faq.rst:297
+#: ../../source/faq.rst:298
 msgid ""
 "Oui, un mode « headless » facultatif : le même binaire, lancé avec "
 "``serve``, expose le moteur de blunderDB en HTTP + JSON derrière un "
@@ -682,11 +684,11 @@ msgstr ""
 "(einschließlich des einsatzbereiten Docker-Images) und das Tutorial "
 "„Servermodus hinter einem Proxy bereitstellen“ im Benutzerhandbuch."
 
-#: ../../source/faq.rst:311
+#: ../../source/faq.rst:312
 msgid "Puis-je modifier, copier, partager blunderDB?"
 msgstr "Darf ich blunderDB verändern, kopieren und weitergeben?"
 
-#: ../../source/faq.rst:313
+#: ../../source/faq.rst:314
 msgid ""
 "Oui, tout à fait (et c'est même encouragé!). blunderDB est sous licence "
 "MIT."
@@ -694,11 +696,11 @@ msgstr ""
 "Ja, absolut (und es wird sogar ausdrücklich befürwortet!). blunderDB "
 "steht unter der MIT-Lizenz."
 
-#: ../../source/faq.rst:317
+#: ../../source/faq.rst:318
 msgid "Où sont stockées mes données?"
 msgstr "Wo werden meine Daten gespeichert?"
 
-#: ../../source/faq.rst:319
+#: ../../source/faq.rst:320
 msgid ""
 "Sur votre disque, dans le fichier ``.db`` que vous avez choisi en créant "
 "la base : aucun compte, aucun serveur, aucune synchronisation par défaut."
@@ -712,11 +714,11 @@ msgstr ""
 "der optionale Servermodus (siehe oben) lässt blunderDB entfernt laufen, "
 "und dann sind Sie es, der diesen Server betreibt."
 
-#: ../../source/faq.rst:327
+#: ../../source/faq.rst:328
 msgid "Puis-je partager une base avec un autre joueur?"
 msgstr "Kann ich eine Datenbank mit einem anderen Spieler teilen?"
 
-#: ../../source/faq.rst:329
+#: ../../source/faq.rst:330
 msgid ""
 "Oui : une base blunderDB est un simple fichier, il suffit de le copier ou"
 " de l'envoyer. Pour diffuser une base à un tiers, deux mécanismes "
@@ -738,11 +740,11 @@ msgstr ""
 "**Passwortschutz** erzeugt eine verschlüsselte ``.dbx``-Datei. Siehe "
 ":ref:`diffusion_controlee` im Handbuch."
 
-#: ../../source/faq.rst:340
+#: ../../source/faq.rst:341
 msgid "Quel format de données utilise blunderDB?"
 msgstr "Welches Datenformat verwendet blunderDB?"
 
-#: ../../source/faq.rst:342
+#: ../../source/faq.rst:343
 msgid ""
 "La base de données est un simple fichier Sqlite. En l'absence de "
 "blunderDB, elle peut ainsi s'ouvrir avec tout éditeur de fichier sqlite."
@@ -750,11 +752,11 @@ msgstr ""
 "Die Datenbank ist eine einfache SQLite-Datei. Auch ohne blunderDB lässt "
 "sie sich somit mit jedem SQLite-Datei-Editor öffnen."
 
-#: ../../source/faq.rst:347
+#: ../../source/faq.rst:348
 msgid "Quels ont été les principes de conception de blunderDB?"
 msgstr "Was waren die Entwurfsprinzipien von blunderDB?"
 
-#: ../../source/faq.rst:349
+#: ../../source/faq.rst:350
 msgid ""
 "Je voulais une interface accessible, mais pensée pour un usage avancé et "
 "soutenu, où l'on enchaîne les positions et les recherches. La ligne de "
@@ -767,7 +769,7 @@ msgstr ""
 "durch einen Druck auf die *LEERTASTE* öffnet, und die Tastenkürzel dienen"
 " dieser Nutzung, ohne ein Muss zu sein."
 
-#: ../../source/faq.rst:354
+#: ../../source/faq.rst:355
 msgid ""
 "Je souhaitais par ailleurs blunderDB léger, autonome, sans installation "
 "et disponible pour différentes plateformes, d'où mon choix du langage Go "
@@ -783,7 +785,7 @@ msgstr ""
 "plattformübergreifend und geeignet sein, eine Datenbank zu enthalten. Das"
 " SQLite-Dateiformat schien dafür wie geschaffen."
 
-#: ../../source/faq.rst:361
+#: ../../source/faq.rst:362
 msgid ""
 "Je tenais aussi à ce qu'une base reste un simple fichier, que l'on peut "
 "copier, sauvegarder ou envoyer à un autre joueur."
@@ -791,7 +793,7 @@ msgstr ""
 "Zudem war mir wichtig, dass eine Datenbank eine einzige Datei bleibt, die"
 " man kopieren, sichern oder einem anderen Spieler schicken kann."
 
-#: ../../source/faq.rst:364
+#: ../../source/faq.rst:365
 msgid ""
 "Enfin, blunderDB ne se limite pas à l'application de bureau : le même "
 "binaire offre une interface en ligne de commande et un mode serveur "
@@ -805,11 +807,11 @@ msgstr ""
 "PostgreSQL zurückgreifen kann. Die normale Nutzung bleibt dennoch die "
 "Desktop-Anwendung. Siehe :ref:`cli` und :ref:`headless`."
 
-#: ../../source/faq.rst:372
+#: ../../source/faq.rst:373
 msgid "Quelle est l'architecture logicielle de blunderDB?"
 msgstr "Wie ist die Softwarearchitektur von blunderDB aufgebaut?"
 
-#: ../../source/faq.rst:374
+#: ../../source/faq.rst:375
 msgid ""
 "Le backend est codé en `Go <https://go.dev/>`_. Il est en charge de "
 "l'ensemble des opérations sur la base de données SQLite qui stocke les "
@@ -819,7 +821,7 @@ msgstr ""
 "sämtliche Operationen auf der SQLite-Datenbank zuständig, die die "
 "Positionen speichert."
 
-#: ../../source/faq.rst:378
+#: ../../source/faq.rst:379
 msgid ""
 "Le frontend est codé en `Svelte <https://svelte.dev/>`_. Il est en charge"
 " du rendu de l'interface graphique et du board de Backgammon."
@@ -828,7 +830,7 @@ msgstr ""
 "für die Darstellung der grafischen Oberfläche und des Backgammon-Boards "
 "zuständig."
 
-#: ../../source/faq.rst:381
+#: ../../source/faq.rst:382
 msgid ""
 "L'application est encapsulée avec `Wails <https://wails.io/>`_, "
 "permettant la production d'applications Desktop natives, déclinables sous"
@@ -838,11 +840,11 @@ msgstr ""
 "Erstellung nativer Desktop-Anwendungen für Windows, Linux und macOS "
 "ermöglicht."
 
-#: ../../source/faq.rst:385
+#: ../../source/faq.rst:386
 msgid "La base de données est gérée par `Sqlite <https://www.sqlite.org/>`_."
 msgstr "Die Datenbank wird von `SQLite <https://www.sqlite.org/>`_ verwaltet."
 
-#: ../../source/faq.rst:387
+#: ../../source/faq.rst:388
 msgid ""
 "Le mode serveur facultatif peut s'appuyer sur `PostgreSQL "
 "<https://www.postgresql.org/>`_ à la place de Sqlite pour les "
@@ -852,7 +854,7 @@ msgstr ""
 "`PostgreSQL <https://www.postgresql.org/>`_ anstelle von SQLite "
 "zurückgreifen."
 
-#: ../../source/faq.rst:391
+#: ../../source/faq.rst:392
 msgid ""
 "L'évaluateur embarqué (`gammonNet "
 "<https://github.com/kevung/gammonNet>`_, MIT) est un réseau de neurones "
@@ -866,7 +868,7 @@ msgstr ""
 "offline, ohne XG oder GNUbg. Siehe „Was taugt der eingebaute Evaluator?“ "
 "weiter oben."
 
-#: ../../source/faq.rst:396
+#: ../../source/faq.rst:397
 msgid ""
 "Pour plus d'informations, voir le `dépôt Github de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
@@ -874,19 +876,19 @@ msgstr ""
 "Weitere Informationen finden Sie im `GitHub-Repository von blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
 
-#: ../../source/faq.rst:399
+#: ../../source/faq.rst:400
 msgid "Sur quelles plateformes blunderDB fonctionne-t-il?"
 msgstr "Auf welchen Plattformen läuft blunderDB?"
 
-#: ../../source/faq.rst:401
+#: ../../source/faq.rst:402
 msgid "blunderDB fonctionne sur Windows, Linux et Mac."
 msgstr "blunderDB läuft unter Windows, Linux und Mac."
 
-#: ../../source/faq.rst:404
+#: ../../source/faq.rst:405
 msgid "D'où vient l'icône de blunderDB?"
 msgstr "Woher stammt das Symbol von blunderDB?"
 
-#: ../../source/faq.rst:406
+#: ../../source/faq.rst:407
 msgid ""
 "L'icône de blunderDB est l'émoticône \"goggling\" de la série `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."

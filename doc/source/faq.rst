@@ -157,7 +157,7 @@ Ai-je besoin d'eXtreme Gammon pour utiliser blunderDB?
 
 Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et
 HedgeHog, et
-son évaluateur embarqué (gammonNet) analyse n'importe quelle position sans
+ses évaluateurs embarqués (Grebe et gammonNet) analysent n'importe quelle position sans
 dépendre d'un logiciel tiers — voir « Qu'a-t-on mesuré de l'évaluateur
 intégré ? » ci-dessous. Un import XG apporte cependant l'analyse la plus complète
 (coups, décisions de videau, marques, chance du lancer) : c'est le format le
@@ -243,7 +243,8 @@ panneau Eval » du manuel pour le détail des hypothèses.
 Que vaut l'évaluateur intégré (gammonNet) ?
 ---------------------------------------------
 
-gammonNet est un réseau de neurones entraîné par un tiers (voir Crédits),
+gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par défaut.
+C'est un réseau de neurones entraîné par un tiers (voir Crédits),
 porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune
 connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non
 importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de videau selon

@@ -1012,8 +1012,9 @@
         },
         "noDecision": "Keine Entscheidung",
         "refused": "Bei diesem Stand nicht auswertbar",
-        "refusedBeaver": "{engine} bewertet den Beaver nicht",
-        "refusedMet": "{engine}: nur Kazaross-XG2",
+        "refusedBeaver": "{engine} bewertet den Beaver nicht: gammonNet wählen",
+        "refusedMet": "{engine}: nur Kazaross-XG2, gammonNet wählen",
+        "refusedRange": "{engine}: Spielstand oder Würfel außer Reichweite, gammonNet wählen",
         "cubeOpponent": "Gegner besitzt den Doppler",
         "crawford": "Doppler tot (Crawford)",
         "jacoby": "Jacoby",
@@ -1139,7 +1140,7 @@
             "downloadHint": "Ein exaktes Würfel-Urteil bis 11 Steine pro Spieler erfordert die herunterladbare Datenbank (1,2 GB).",
             "openConfig": "Konfigurationseinstellungen anzeigen",
             "exactAndEvaluated": "exakt (Gewinn) · bewertet (Würfel)",
-            "exactAndEvaluatedTooltip": "Gewinnwahrscheinlichkeit aus der Two-Sided-Datenbank (exakt); Werte und Urteil von gammonNet beim aktuellen Spielstand berechnet (bewertet)."
+            "exactAndEvaluatedTooltip": "Gewinnwahrscheinlichkeit aus der Two-Sided-Datenbank (exakt); Werte und Urteil von {engine} beim aktuellen Spielstand berechnet (bewertet)."
         },
         "facts": {
             "gain": "Gewinn (%)",
@@ -1166,6 +1167,8 @@
         "panelLabel": "Eval-Panel",
         "inactive": "Das Eval-Panel ist inaktiv. Bearbeiten Sie das Brett, um die Position zu bewerten.",
         "batchDone": "{engine}: {evaluated} analysiert, {refused} abgelehnt, {failed} fehlgeschlagen",
+        "batchDoneRefused": "{engine}: {evaluated} analysiert, {refused} abgelehnt, {failed} fehlgeschlagen. gammonNet bewertet: Beaver {refusedBeaver}, Equity-Tabelle {refusedTable}, Spielstand oder Würfel {refusedRange}",
+        "batchDoneRecourse": "{engine}: {evaluated} analysiert, davon {recourse} von gammonNet, {refused} abgelehnt, {failed} fehlgeschlagen",
         "batchFailed": "{engine}: Analyse nicht ausgeführt — {error}",
         "baseline": "Vor dem Wurf",
         "depthSelect": "Engine und Stufe für diese Position",

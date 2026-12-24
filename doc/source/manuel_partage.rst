@@ -39,7 +39,7 @@ ne remplace pas ce qui est déjà là.
   ses équités, ses erreurs, ses probabilités et la chance du lancer. La règle
   est « une évaluation ne comble qu'un trou » : l'analyse automatique après
   import ne visite que les positions sans **aucune** analyse, et
-  la réanalyse des analyses gammonNet périmées laisse intacte toute position portant
+  la réanalyse des analyses périmées laisse intacte toute position portant
   une analyse importée (voir :ref:`configuration`).
 
 * **Réimporter un match déjà présent n'apporte que du plus profond.** Le match

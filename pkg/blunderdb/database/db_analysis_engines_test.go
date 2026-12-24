@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -306,7 +307,7 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 }
 
 // Under another match equity table, an engine that has only its own refuses
-// the batch by name, and its verdict never joins one that table valued.
+// the match scores by name, and its verdict never joins one that table valued.
 func TestGrebeRefusesTheLibrarysTable(t *testing.T) {
 	d := newBatchTestDB(t)
 	p := racePosition(6, 19, domain.White)
@@ -323,8 +324,8 @@ func TestGrebeRefusesTheLibrarysTable(t *testing.T) {
 		t.Fatal(err)
 	}
 	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
-	if _, err := AnalyzeMissing(context.Background(), d, quick, 1, nil, nil); analyst.RefusalReason(err) != analyst.ReasonTable {
-		t.Errorf("the batch: %v", err)
+	if got, err := AnalyzeMissing(context.Background(), d, quick, 1, nil, nil); err != nil || got.Refused != 1 || got.RefusedTable != 1 {
+		t.Errorf("the batch: %+v, %v", got, err)
 	}
 	if _, err := AnalyzeMissing(context.Background(), d, analyst.AtPly(0, 0, 0), 1, nil, nil); err != nil {
 		t.Fatal(err)
@@ -338,6 +339,155 @@ func TestGrebeRefusesTheLibrarysTable(t *testing.T) {
 	}
 	if id, err := d.store.MatchEquityTables().OfAnalysis(context.Background(), "", posID); err != nil || id != table.ID {
 		t.Errorf("gammonNet's verdict is tagged %d, %v; want %d", id, err, table.ID)
+	}
+}
+
+// What Grebe declines, gammonNet evaluates under its own name and table when no
+// one chose Grebe, and is counted apart; a chosen Grebe refuses it by reason. A
+// further pass finds nothing to do again, nor to say again.
+func TestBatchRecourse(t *testing.T) {
+	ctx := context.Background()
+	money := racePosition(6, 19, domain.White)
+	match := racePosition(6, 18, domain.White)
+	match.Score = [2]int{3, 5}
+	beaver, err := domain.DecodeXGID("XGID=-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beaver.HasBeaver = 1
+	high := racePosition(6, 17, domain.White)
+	high.Cube = domain.Cube{Owner: high.PlayerOnRoll, Value: 7}
+	open := func(t *testing.T) (*Database, map[int64]string, int64) {
+		d := newBatchTestDB(t)
+		by := map[int64]string{}
+		for _, p := range []struct {
+			pos Position
+			by  string
+		}{{money, "Grebe"}, {match, "gammonNet"}, {beaver, "gammonNet"}, {high, "gammonNet"}} {
+			id, err := d.SavePosition(&p.pos)
+			if err != nil {
+				t.Fatal(err)
+			}
+			by[id] = p.by
+		}
+		table, err := d.ImportMET("pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := d.SetCurrentMET(table.ID); err != nil {
+			t.Fatal(err)
+		}
+		return d, by, table.ID
+	}
+	unchosen, err := analyst.Choice{Level: "Quick", Batch: true}.Choose(2, 0)
+	if err != nil || !unchosen.Unchosen {
+		t.Fatalf("%+v, %v", unchosen, err)
+	}
+	chosen := unchosen
+	chosen.Unchosen = false
+	smart := unchosen
+	smart.Level = "Smart"
+
+	t.Run("no engine chosen", func(t *testing.T) {
+		d, by, table := open(t)
+		got, err := AnalyzeMissing(ctx, d, unchosen, 2, nil, nil)
+		if err != nil || got != (GammonNetBatchSummary{Evaluated: 4, Recourse: 3}) {
+			t.Fatalf("%+v, %v", got, err)
+		}
+		for id, want := range by {
+			a, err := d.LoadAnalysis(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if name := analyst.Author(a).Identity().Name; name != want || !strings.HasPrefix(a.AnalysisEngineVersion, want) {
+				t.Errorf("position %d is by %s (%s), want %s", id, name, a.AnalysisEngineVersion, want)
+			}
+			met, err := d.store.MatchEquityTables().OfAnalysis(ctx, "", id)
+			if wantMET := map[string]int64{"Grebe": 0, "gammonNet": table}[want]; err != nil || met != wantMET {
+				t.Errorf("position %d is tagged %d, %v; want %d", id, met, err, wantMET)
+			}
+		}
+		if got, err := AnalyzeMissing(ctx, d, unchosen, 2, nil, nil); err != nil || got.Processed() != 0 {
+			t.Errorf("a second pass: %+v, %v", got, err)
+		}
+		if got, err := AnalyzeStale(ctx, d, smart, 2, nil, nil); err != nil || got != (GammonNetBatchSummary{Evaluated: 1}) {
+			t.Errorf("a stale pass: %+v, %v", got, err)
+		}
+	})
+	t.Run("Grebe chosen", func(t *testing.T) {
+		d, _, _ := open(t)
+		got, err := AnalyzeMissing(ctx, d, chosen, 2, nil, nil)
+		if err != nil || got != (GammonNetBatchSummary{Evaluated: 1, Refused: 3, Refusals: analyst.Refusals{RefusedBeaver: 1, RefusedTable: 1, RefusedRange: 1}}) {
+			t.Fatalf("%+v, %v", got, err)
+		}
+		lent, err := Borrow(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, h := range map[string]*Database{"the library": d, "a borrowed handle": lent} {
+			if got, err := AnalyzeMissing(ctx, h, chosen, 2, nil, nil); err != nil || got != (GammonNetBatchSummary{Refused: 3}) {
+				t.Errorf("a second pass on %s says it again: %+v, %v", name, got, err)
+			}
+		}
+		if got, err := AnalyzeMissing(ctx, d, unchosen, 2, nil, nil); err != nil || got.Evaluated != 3 {
+			t.Errorf("then no engine chosen: %+v, %v", got, err)
+		}
+	})
+	// Grebe's own entries turned out of its reach: the pass that refreshes them
+	// ends, whatever the reason.
+	t.Run("stale", func(t *testing.T) {
+		d, by, _ := open(t)
+		for id := range by {
+			old := PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "Grebe old", DoublingCubeAnalysis: &DoublingCubeAnalysis{
+				AnalysisEngine: "Grebe old", AnalysisDepth: "Quick", BestCubeAction: "No Double"}}
+			if err := d.saveAnalysisAt(d.currentGeneration(), id, old, 0); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := AnalyzeStale(ctx, d, unchosen, 2, nil, nil); err != nil || got != (GammonNetBatchSummary{Evaluated: 3, Recourse: 2}) {
+			t.Errorf("the match score is left to its table: %+v, %v", got, err)
+		}
+		if ids, err := StaleAnalysisIDs(d, unchosen); err != nil || len(ids) != 0 {
+			t.Errorf("still stale: %v, %v", ids, err)
+		}
+		if err := d.SetCurrentMET(0); err != nil {
+			t.Fatal(err)
+		}
+		if ids, err := StaleAnalysisIDs(d, unchosen); err != nil || len(ids) != 1 {
+			t.Errorf("under its own table: %v, %v", ids, err)
+		}
+		for pass, want := range []GammonNetBatchSummary{{Evaluated: 1}, {}} {
+			if got, err := AnalyzeStale(ctx, d, unchosen, 2, nil, nil); err != nil || got != want {
+				t.Errorf("pass %d under its own table: %+v, %v", pass, got, err)
+			}
+		}
+	})
+}
+
+// Under one table for both engines, only the retired entry of the engine asked
+// for keeps a row the recourse valued from being stale again.
+func TestStaleSweepEndsOnTheRecourse(t *testing.T) {
+	ctx := context.Background()
+	d := newBatchTestDB(t)
+	p, err := domain.DecodeXGID("XGID=-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.HasBeaver = 1
+	id, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "Grebe old", DoublingCubeAnalysis: &DoublingCubeAnalysis{
+		AnalysisEngine: "Grebe old", AnalysisDepth: "Quick", BestCubeAction: "No Double"}}
+	if err := d.saveAnalysisAt(d.currentGeneration(), id, old, 0); err != nil {
+		t.Fatal(err)
+	}
+	unchosen := analyst.Settings{Engine: "Grebe", Level: "Quick", Unchosen: true}
+	for pass, want := range []GammonNetBatchSummary{{Evaluated: 1, Recourse: 1}, {}} {
+		if got, err := AnalyzeStale(ctx, d, unchosen, 1, nil, nil); err != nil || got != want {
+			t.Errorf("pass %d: %+v, %v", pass, got, err)
+		}
 	}
 }
 

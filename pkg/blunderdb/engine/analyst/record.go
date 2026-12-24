@@ -1,27 +1,23 @@
 package analyst
 
 import (
-	"errors"
-
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 // Analyze evaluates pos on ev and shapes the verdict into the analysis to
-// store, which it does not write. A nil analysis with a nil error means
-// "nothing to write, and that is not a failure": a dance, or a position the
-// engine declines (ErrNotEvaluable). A nil ev builds one for this position.
+// store, which it does not write. A nil analysis with a nil error is a position
+// with nothing to decide, a dance; one the engine declines is an
+// ErrNotEvaluable, with its reason (RefusalReason). Neither is a failure. A nil
+// ev builds one for this position.
 //
 // played names the checker plays made at pos, in any importer's notation. Each
 // is kept past s.Candidates and searched when the engine's own filter drops it:
 // a played move without an equity is a decision no statistic counts.
 func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, played ...string) (*domain.PositionAnalysis, error) {
-	e, _, err := s.Resolve()
-	if err != nil {
-		return nil, err
-	}
+	var err error
 	if ev == nil {
-		if ev, err = e.NewEvaluator(s, Budget{}); err != nil {
+		if ev, err = s.NewEvaluator(Budget{}); err != nil {
 			return nil, err
 		}
 	}
@@ -32,15 +28,9 @@ func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, pla
 		v.Moves, err = keepPlayed(ev, pos, met, s, v.Moves, played)
 	}
 	if err != nil {
-		if errors.Is(err, ErrNotEvaluable) {
-			return nil, nil
-		}
 		return nil, err
 	}
-	a := &domain.PositionAnalysis{
-		PositionID:            int(pos.ID),
-		AnalysisEngineVersion: e.Identity().Version,
-	}
+	a := &domain.PositionAnalysis{PositionID: int(pos.ID)}
 	switch {
 	case len(v.Moves) > 0:
 		a.AnalysisType = "CheckerMove"
@@ -51,6 +41,7 @@ func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, pla
 	default:
 		return nil, nil
 	}
+	a.AnalysisEngineVersion = Author(a).Identity().Version
 	return a, nil
 }
 
@@ -99,8 +90,9 @@ func keepPlayed(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, 
 	return moves, nil
 }
 
-// Table is the match equity table e values a verdict with, given the
-// library's current one, and the id the verdict is stored under. An engine
+// Table is the match equity table e values a verdict with, given the library's
+// current one, and the id the verdict is stored under: e is the engine that gave
+// it (Author), not the one that was asked. An engine
 // without the MET capability gets none and stores 0, which reads as the
 // built-in Kazaross-XG2 (ADR-0068): its fixed table must be that one, or its
 // verdicts would claim a table that did not value them.
@@ -113,8 +105,16 @@ func Table(e Engine, id int64, met *engine.MET) (int64, *engine.MET) {
 
 // Supersede is what verdict leaves on a row holding existing (nil: none), by
 // its author's rule: only that engine's earlier entries go
-// (engine.Identity.Supersede).
-func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
+// (engine.Identity.Supersede). insteadOf are the engines asked for a verdict the
+// recourse gave: their earlier entries go too, or a stale sweep would find the
+// same row outdated for ever.
+func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis, insteadOf ...Engine) domain.PositionAnalysis {
+	for _, e := range insteadOf {
+		if existing != nil && e.Identity().Name != Author(&verdict).Identity().Name {
+			kept := e.Identity().Without(existing)
+			existing = &kept
+		}
+	}
 	return Author(&verdict).Identity().Supersede(existing, verdict)
 }
 

@@ -15,19 +15,20 @@ le beaver et a sa propre table d'équité de match.
 
 1. **Une couture : `engine/analyst`.** `Engine` (identité, capacités, niveaux, fabrique) et
    `Evaluator` (évaluer une position, évaluer des coups nommés, lier à un contexte, temps prêté).
-   Un registre liste les moteurs du binaire, gammonNet en tête : c'est le défaut. Un appelant
+   Un registre liste les moteurs du binaire, le moteur par défaut en tête. Un appelant
    passe des `Settings` (moteur, niveau, élagage, candidats) et ne connaît aucun moteur.
 2. **Un niveau est un nom**, jamais un nombre de plis. Il porte l'étiquette de profondeur sous
    laquelle il s'enregistre et dit s'il est assez rapide pour un geste. gammonNet nomme les siens
    « 0-ply » à « 4-ply ».
 3. **Une capacité absente se refuse là où elle changerait la réponse**, jamais approchée en
    silence. Sans beaver, une décision d'argent où l'adversaire en ferait un est refusée ; sans
-   table au choix, un score de match sous une autre table l'est aussi, et un lot entier dès son
-   départ (`CheckTable`) ; un niveau, un nombre de plis ou un élagage que le moteur n'a pas est une
+   table au choix, un score de match sous une autre table l'est aussi, position par position :
+   l'argent reste évalué ; un niveau, un nombre de plis ou un élagage que le moteur n'a pas est une
    erreur (`Choice.Choose`, seule lecture d'un choix pour les trois modes). Le verdict d'un moteur
    à table fixe s'enregistre avec un `met_id` nul, qui se lit Kazaross-XG2 (ADR-0068) : sa table
-   doit être celle-là. C'est le cas de Grebe ; une autre table fixe devra être marquée. Ce que le panneau ajoute à la décision (chances avant le jet, course) est une
-   interface facultative.
+   doit être celle-là. C'est le cas de Grebe ; une autre table fixe devra être marquée. La ligne « avant le jet » du
+   panneau et la course se lisent sur le verdict du même moteur sans les dés (`PreRoller`,
+   `RaceOf`).
 4. **Deux moteurs, un par source d'analyse.** Péremption et remplacement sont des méthodes de
    `engine.Identity` : un moteur ne périme et ne remplace que ses propres entrées. Le remplacement
    suit l'étiquette du verdict écrit. Une ligne dont la vue principale porte une analyse importée
@@ -43,7 +44,35 @@ le beaver et a sa propre table d'équité de match.
    que soit le moteur. Une annulation s'enveloppe dans `context.Canceled`.
 7. **Un moteur est porté en Go**, ni cgo ni WASM : le démon se construit sans CGO, le binaire
    reste autosuffisant, et les mêmes bits sortent de chaque plateforme (ADR-0106).
-8. **Restent sur gammonNet directement** : rollouts, Duel, transcription et son assistant, cartes
+8. **Grebe est le moteur par défaut**, Quick (1-ply) à l'écran et Smart (2-ply) pour un lot. En
+   match, ses coups sont au moins aussi proches d'XG Roller++ que ceux de gammonNet 2-ply et son
+   videau quatre fois plus. `analyst.Default` et `Choice.Choose` en sont la seule définition, pour
+   les trois modes. « Par défaut » et « gammonNet » sont deux notions :
+   - une demande sans moteur qui nomme ce que seul gammonNet possède (un nombre de plis, un
+     élagage, 0, 3 ou 4-ply) est une demande à gammonNet ;
+   - une étiquette absente ou inconnue désigne gammonNet (`Author`), quel que soit le défaut ;
+   - un réglage déjà choisi est conservé : une profondeur gammonNet enregistrée sans nom de moteur
+     est un choix de gammonNet, son absence dit que rien n'a été choisi.
+9. **Un refus de Grebe va à gammonNet quand personne n'a choisi Grebe, et seulement alors.**
+   `Settings.Unchosen`, que pose `Choice.Choose`, le dit ; `Settings.NewEvaluator` en est la
+   seule application, donc la même pour l'écran, les lots, l'import, le Duel, la CLI, le démon et
+   MCP. L'analyse porte le nom, la table et la profondeur de gammonNet (2-ply), et le bilan compte ces
+   positions à part (`recourse`). Un moteur choisi répond seul : le refus est compté par motif
+   (`Refusals`) et son texte nomme gammonNet.
+   - Une passe se termine : le verdict de gammonNet retire l'entrée périmée du moteur demandé
+     (`Supersede`), une entrée à un score de match n'est pas périmée sous une table que son moteur
+     ne prend pas, et un refus n'est ni recalculé ni recompté par motif tant que le processus vit
+     (`RefusalMemo`). Une nouvelle commande CLI, elle, réexamine ce qu'un moteur choisi refuse.
+   - Un joueur qui ne peut pas doubler n'est pas un refus : la position reçoit ses chances et son
+     équité, moyenne des 21 jets du même moteur, et aucun double.
+   - La table de Grebe se prolonge comme celle de gammonNet (Zadeh au-delà de 25 points). Reste
+     refusé un score si déséquilibré que l'échelle normalisée s'y confond en float32.
+   - Pour un appelant du démon qui ne nomme pas de moteur, `analyzeMissing`, `sweepStale` et
+     `evaluate` passent de gammonNet à Grebe ; `sweepStale` laisse les entrées de gammonNet ;
+     `level` seul choisit le premier moteur qui a ce niveau. Restent des 400 : un niveau, un
+     nombre de plis ou un élagage que le moteur nommé n'a pas, et, pour `evaluate`, une position
+     que le moteur nommé, ou les deux, refusent. Une table d'équité n'en est plus un pour un lot.
+10. **Restent sur gammonNet directement** : rollouts, Duel, transcription et son assistant, cartes
    de scores, de jets et de videau, questions d'entraînement, comparaison avec les analyses
    importées. Tous tiennent à sa recherche, pas seulement à son verdict.
 

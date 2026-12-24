@@ -7,6 +7,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
 // The live panel evaluates with a second engine, alternately with gammonNet:
@@ -75,10 +76,39 @@ func TestEngineChosenFromTheScreen(t *testing.T) {
 	if err != nil || len(got.Moves) != 5 || got.Moves[0].AnalysisDepth != "Quick" {
 		t.Errorf("Grebe: %+v, %v", got, err)
 	}
+	// The line before the roll is Grebe's too, the same it gives without dice.
+	bare := pos
+	bare.Dice = [2]int{}
+	if before, err := a.evaluateLive(context.Background(), bare, s); err != nil || got.PreRoll == nil || before.PreRoll == nil || *got.PreRoll != *before.PreRoll {
+		t.Errorf("before the roll: %+v, %+v, %v", got.PreRoll, before.PreRoll, err)
+	}
 	theirs := pos
 	theirs.Dice, theirs.Cube = [2]int{}, domain.Cube{Owner: 1 - pos.PlayerOnRoll, Value: 1}
-	if got, err := a.evaluateLive(context.Background(), theirs, s); err != nil || !got.Refused || got.RefusalReason != "noCube" {
+	if got, err := a.evaluateLive(context.Background(), theirs, s); err != nil || got.Refused || got.PreRoll == nil || got.Cube == nil || got.CubeVerdict != race.VerdictNoDouble {
 		t.Errorf("the opponent's cube: %+v, %v", got, err)
+	}
+
+	// Chosen, Grebe refuses a cube beyond 64; the default engine leaves it to
+	// gammonNet, dice or not, and says so by the label.
+	for _, p := range []domain.Position{pos, bare} {
+		p.Cube = domain.Cube{Owner: p.PlayerOnRoll, Value: 7}
+		if got, err := a.evaluateLive(context.Background(), p, s); err != nil || !got.Refused || got.RefusalReason != "range" {
+			t.Errorf("a cube at 128: %+v, %v", got, err)
+		}
+		unchosen, err := chosenSettings(analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: 5, Unchosen: true}, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := a.evaluateLive(context.Background(), p, unchosen)
+		label := ""
+		if got.Cube != nil {
+			label = got.Cube.AnalysisEngine
+		} else if len(got.Moves) > 0 {
+			label = got.Moves[0].AnalysisEngine
+		}
+		if err != nil || got.Refused || got.PreRoll == nil || label != gammonNetEngineVersion {
+			t.Errorf("a cube at 128, no engine chosen: %+v, %v", got, err)
+		}
 	}
 }
 

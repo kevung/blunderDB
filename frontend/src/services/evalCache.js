@@ -9,7 +9,7 @@
 // replaces a deeper one, and each play keeps its own deepest row, so a play re-run alone at a
 // greater depth keeps that depth beside the others.
 
-import { DEFAULT_ENGINE } from './analysisEngines.js';
+import { GAMMONNET } from './analysisEngines.js';
 import { plyOf } from '../utils/depthLabel.js';
 
 export const EVAL_CACHE_LIMIT = 256;
@@ -18,10 +18,10 @@ const PROVENANCE = ['id', 'flagged', 'individually_imported'];
 
 /**
  * @param {any} pos the position as positionStore holds it
- * @param {{ engine?: string, pruneK: number, candidates: number }} settings the default engine when it names none
+ * @param {{ engine?: string, pruneK: number, candidates: number }} settings gammonNet when it names no engine
  * @returns {string}
  */
-export function evalCacheKey(pos, { engine = DEFAULT_ENGINE, pruneK, candidates }) {
+export function evalCacheKey(pos, { engine = GAMMONNET, pruneK, candidates }) {
     const game = { ...(pos ?? {}) };
     for (const field of PROVENANCE) delete game[field];
     return `${JSON.stringify(game)}|${engine}|${pruneK}|${candidates}`;

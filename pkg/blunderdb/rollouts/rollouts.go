@@ -55,11 +55,11 @@ func Store(ctx context.Context, st storage.Storage, scope string, positionID int
 // the rest of the row stays. The analysis and the table it names are one write: a
 // verdict stored without its table would be read as valued with
 // Kazaross-XG2 (ADR-0068).
-func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64) error {
+func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64, insteadOf ...analyst.Engine) error {
 	now := time.Now()
 	tag := true
 	return update(ctx, st, scope, positionID, func(existing *domain.PositionAnalysis) {
-		*existing = analyst.Supersede(existing, *a)
+		*existing = analyst.Supersede(existing, *a, insteadOf...)
 		tag = analyst.TagsRow(existing, a)
 		existing.PositionID = int(positionID)
 		if existing.CreationDate.IsZero() {

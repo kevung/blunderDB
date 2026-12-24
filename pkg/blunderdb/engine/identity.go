@@ -153,7 +153,7 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 		return out
 	}
 
-	kept := id.without(existing)
+	kept := id.Without(existing)
 	if !kept.CreationDate.IsZero() {
 		out.CreationDate = kept.CreationDate
 	}
@@ -197,11 +197,11 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 	return out
 }
 
-// without is a copy of a holding no checker move nor cube entry this engine
+// Without is a copy of a holding no checker move nor cube entry this engine
 // wrote, at any version; a never shares its slices with it. A primary cube
 // analysis that was this engine's falls back to another engine's entry, or to
 // none.
-func (id Identity) without(a *domain.PositionAnalysis) domain.PositionAnalysis {
+func (id Identity) Without(a *domain.PositionAnalysis) domain.PositionAnalysis {
 	out := *a
 	if a.CheckerAnalysis != nil {
 		var moves []domain.CheckerMove
