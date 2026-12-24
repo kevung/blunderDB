@@ -55,17 +55,31 @@ var xgLevelsRepair = deferredRescore{
 	name:       "XG levels repair",
 	pendingKey: "xg_levels_repair_pending",
 	doneKey:    "xg_levels_repaired",
-	page: func(ctx context.Context, db sqlshared.Execer, scope string, after int64) (int, int64, error) {
+	page:       since(xgLevelsSinceKey, sqlshared.RepairXGLevelsPage),
+}
+
+// cubelessRepair writes again the cubeless equities stored wrong; 086 lists the
+// tenants and dates the migration.
+var cubelessRepair = deferredRescore{
+	name:       "cubeless equities repair",
+	pendingKey: "cubeless_repair_pending",
+	doneKey:    "cubeless_repaired",
+	page:       since("cubeless_repair_since", sqlshared.RepairCubelessPage),
+}
+
+// since is page told the date its migration wrote under key.
+func since(key string, page func(ctx context.Context, db sqlshared.Execer, scope string, after int64, since time.Time) (int, int64, error)) func(context.Context, sqlshared.Execer, string, int64) (int, int64, error) {
+	return func(ctx context.Context, db sqlshared.Execer, scope string, after int64) (int, int64, error) {
 		var raw string
-		if err := db.QueryRow(ctx, `SELECT value FROM metadata WHERE key = ?`, xgLevelsSinceKey).Scan(&raw); err != nil {
-			return 0, after, fmt.Errorf("read %s: %w", xgLevelsSinceKey, err)
+		if err := db.QueryRow(ctx, `SELECT value FROM metadata WHERE key = ?`, key).Scan(&raw); err != nil {
+			return 0, after, fmt.Errorf("read %s: %w", key, err)
 		}
-		since, err := time.Parse(time.RFC3339, raw)
+		at, err := time.Parse(time.RFC3339, raw)
 		if err != nil {
-			return 0, after, fmt.Errorf("read %s: %w", xgLevelsSinceKey, err)
+			return 0, after, fmt.Errorf("read %s: %w", key, err)
 		}
-		return sqlshared.RepairXGLevelsPage(ctx, db, scope, after, since)
-	},
+		return page(ctx, db, scope, after, at)
+	}
 }
 
 // run rescores at most maxBatches pages of every tenant's analyses (0: all),

@@ -161,6 +161,17 @@ func TestImportFiles_CountsIntoBatch(t *testing.T) {
 	if c.MatchesImported != 3 || c.MatchesEnriched != 2 || c.MatchesSkipped != 1 {
 		t.Errorf("counts = %+v, want 3 imported, 2 enriched, 1 skipped", c)
 	}
+	// A file of positions is new for what it brings, once.
+	before := c.PositionsSaved
+	for i, want := range []int{1, 0} {
+		if _, err := db.ImportFiles([]string{filepath.Join("testdata", "xgp", "Position 11.xgp")}, ImportFilesOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		if got := db.importBatchCounts.PositionsSaved - before; got != want {
+			t.Errorf("import %d of a position: %d new, want %d", i+1, got, want)
+		}
+		before = db.importBatchCounts.PositionsSaved
+	}
 	var stamped int
 	if err := db.db.QueryRow("SELECT COUNT(*) FROM match WHERE import_batch_id = ?", id).Scan(&stamped); err != nil {
 		t.Fatal(err)

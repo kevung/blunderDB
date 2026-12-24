@@ -277,7 +277,7 @@ func FuzzImportPosition(f *testing.F) {
 			t.Fatal(err)
 		}
 		for i := range graphs {
-			if _, err := WritePosition(ctx, tx, "", &graphs[i]); err != nil {
+			if _, _, err := WritePosition(ctx, tx, "", &graphs[i]); err != nil {
 				_ = tx.Rollback()
 				assertCoherent(t, db)
 				return

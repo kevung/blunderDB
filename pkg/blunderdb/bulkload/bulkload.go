@@ -196,6 +196,9 @@ func Load(ctx context.Context, opts Options) (Report, error) {
 						rep.Positions += o.Positions
 						counts.MatchesImported++
 						counts.PositionsSaved += o.Positions
+					case ingest.FilePosition:
+						rep.Positions += o.Positions
+						counts.PositionsSaved += o.Positions
 					case ingest.FileDuplicate:
 						rep.Duplicates++
 						if o.MatchID != 0 {

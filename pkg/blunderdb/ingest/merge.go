@@ -110,6 +110,25 @@ func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAn
 	return a
 }
 
+// withCubelessOf is stored with the cubeless equities of in, when both are one
+// evaluation (engine, depth, chances) and only these differ: a file read again
+// states what the 2.69.0 repair could only derive from the stored chances.
+func withCubelessOf(stored, in *domain.DoublingCubeAnalysis) (domain.DoublingCubeAnalysis, bool) {
+	d, r := *stored, domain.PositionAnalysis{DoublingCubeAnalysis: new(domain.DoublingCubeAnalysis)}
+	*r.DoublingCubeAnalysis = *in
+	engine.RoundAnalysisForStorage(&r)
+	in = r.DoublingCubeAnalysis
+	if d.AnalysisEngine != in.AnalysisEngine || d.AnalysisDepth != in.AnalysisDepth ||
+		d.PlayerWinChances != in.PlayerWinChances || d.PlayerGammonChances != in.PlayerGammonChances ||
+		d.PlayerBackgammonChances != in.PlayerBackgammonChances || d.OpponentGammonChances != in.OpponentGammonChances ||
+		d.OpponentBackgammonChances != in.OpponentBackgammonChances ||
+		d.CubelessNoDoubleEquity == in.CubelessNoDoubleEquity && d.CubelessDoubleEquity == in.CubelessDoubleEquity {
+		return d, false
+	}
+	d.CubelessNoDoubleEquity, d.CubelessDoubleEquity = in.CubelessNoDoubleEquity, in.CubelessDoubleEquity
+	return d, true
+}
+
 // deepenAnalysis folds incoming into existing under the rule of a re-imported
 // match: an analysis already stored is replaced only by a strictly deeper one
 // (domain.AnalysisDepthRank), and on a tie the stored one stays — the
@@ -176,6 +195,17 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 					a.AllCubeAnalyses = all
 				}
 				changed = true
+			} else if d, ok := withCubelessOf(cur, in); ok {
+				a.DoublingCubeAnalysis = &d
+				if len(existing.AllCubeAnalyses) > 0 {
+					a.AllCubeAnalyses = append([]domain.DoublingCubeAnalysis(nil), existing.AllCubeAnalyses...)
+					for i := range a.AllCubeAnalyses {
+						if e, ok := withCubelessOf(&a.AllCubeAnalyses[i], in); ok {
+							a.AllCubeAnalyses[i] = e
+						}
+					}
+				}
+				changed = true
 			}
 		default:
 			all := existing.AllCubeAnalyses
@@ -197,6 +227,11 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 			case domain.AnalysisDepthRank(in.AnalysisDepth) > domain.AnalysisDepthRank(all[at].AnalysisDepth):
 				all[at] = *in
 				changed = true
+			default:
+				if e, ok := withCubelessOf(&all[at], in); ok {
+					all[at] = e
+					changed = true
+				}
 			}
 			if changed {
 				engine.SortCubeAnalysesByEngine(all)
