@@ -220,13 +220,13 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 			t.Errorf("%s: levels %v", what, depth)
 		}
 	}
-	former := func() (matchID, posID int64) {
+	former := func() int64 {
 		t.Helper()
-		matchID, posID = unevenMatch(t, s)
+		matchID, posID := unevenMatch(t, s)
 		if err := storage.SaveMergedAnalysis(ctx, s.Analyses(), "", posID, unevenAnalysis("XG", "100", "XG Roller", 0)); err != nil {
 			t.Fatal(err)
 		}
-		return matchID, posID
+		return matchID
 	}
 	drop := func(matchID int64) {
 		t.Helper()
@@ -235,7 +235,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 		}
 	}
 
-	matchID, posID := former()
+	matchID := former()
 	entry, err := trash.Match(ctx, s, "", matchID)
 	if err != nil {
 		t.Fatal(err)
@@ -252,7 +252,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 		t.Fatal(err)
 	}
 	matchID = restored.ID
-	posID = 0
+	var posID int64
 	for mv, err := range s.Matches().MovesByMatch(ctx, "", matchID) {
 		if err != nil {
 			t.Fatal(err)
@@ -264,7 +264,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 	check("restored, then a verdict", matchID, posID)
 	drop(matchID)
 
-	matchID, posID = former()
+	matchID = former()
 	var stream bytes.Buffer
 	if err := (ingest.JSONExporter{S: s}).Export(ctx, "", &stream, ingest.ExportOptions{}); err != nil {
 		t.Fatal(err)
