@@ -90,10 +90,10 @@ func (s stake) value(won, lost [3]float64, times int) float64 {
 	for i := range won {
 		points := (i + 1) * times
 		if s.money {
-			v += (won[i] - lost[i]) * float64(points)
+			v += float64((won[i] - lost[i]) * float64(points))
 			continue
 		}
-		v += won[i]*s.after(points*s.cube, true) + lost[i]*s.after(points*s.cube, false)
+		v += float64(won[i]*s.after(points*s.cube, true)) + float64(lost[i]*s.after(points*s.cube, false))
 	}
 	return v
 }
