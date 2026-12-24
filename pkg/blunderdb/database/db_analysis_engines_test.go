@@ -456,7 +456,39 @@ func TestBatchRecourse(t *testing.T) {
 		if ids, err := StaleAnalysisIDs(d, unchosen); err != nil || len(ids) != 1 {
 			t.Errorf("under its own table: %v, %v", ids, err)
 		}
+		for pass, want := range []GammonNetBatchSummary{{Evaluated: 1}, {}} {
+			if got, err := AnalyzeStale(ctx, d, unchosen, 2, nil, nil); err != nil || got != want {
+				t.Errorf("pass %d under its own table: %+v, %v", pass, got, err)
+			}
+		}
 	})
+}
+
+// Under one table for both engines, only the retired entry of the engine asked
+// for keeps a row the recourse valued from being stale again.
+func TestStaleSweepEndsOnTheRecourse(t *testing.T) {
+	ctx := context.Background()
+	d := newBatchTestDB(t)
+	p, err := domain.DecodeXGID("XGID=-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.HasBeaver = 1
+	id, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "Grebe old", DoublingCubeAnalysis: &DoublingCubeAnalysis{
+		AnalysisEngine: "Grebe old", AnalysisDepth: "Quick", BestCubeAction: "No Double"}}
+	if err := d.saveAnalysisAt(d.currentGeneration(), id, old, 0); err != nil {
+		t.Fatal(err)
+	}
+	unchosen := analyst.Settings{Engine: "Grebe", Level: "Quick", Unchosen: true}
+	for pass, want := range []GammonNetBatchSummary{{Evaluated: 1, Recourse: 1}, {}} {
+		if got, err := AnalyzeStale(ctx, d, unchosen, 1, nil, nil); err != nil || got != want {
+			t.Errorf("pass %d: %+v, %v", pass, got, err)
+		}
+	}
 }
 
 // A row two engines share is refreshed only under the table that valued it: one
