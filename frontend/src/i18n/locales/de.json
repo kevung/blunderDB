@@ -3817,7 +3817,8 @@
             "position_scalars": "Suchspalten der Positionen",
             "repair_move_error": "Zugfehler",
             "zobrist_rule_flags": "Zobrist-Hashes",
-            "rederive_columns": "abgeleitete Spalten"
+            "rederive_columns": "abgeleitete Spalten",
+            "xg_levels": "XG-Stufen"
         },
         "migrationCancelled": "Migration abgebrochen",
         "reopenedReadOnly": "{reason} — „{name}“ schreibgeschützt wieder geöffnet: ein anderes Fenster hat sie inzwischen belegt",

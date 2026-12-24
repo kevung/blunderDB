@@ -3817,7 +3817,8 @@
             "position_scalars": "columnas de búsqueda de las posiciones",
             "repair_move_error": "errores de las jugadas",
             "zobrist_rule_flags": "hashes Zobrist",
-            "rederive_columns": "columnas derivadas"
+            "rederive_columns": "columnas derivadas",
+            "xg_levels": "niveles de XG"
         },
         "migrationCancelled": "Migración cancelada",
         "reopenedReadOnly": "{reason} — «{name}» reabierta en solo lectura: otra ventana la tomó entretanto",

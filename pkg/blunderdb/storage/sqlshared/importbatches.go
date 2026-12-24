@@ -650,7 +650,8 @@ func (s *ImportBatchStore) RestoreStudyMark(ctx context.Context, scope string, p
 	return nil
 }
 
-// KnownFile — see storage.ImportBatchStore.
+// KnownFile — see storage.ImportBatchStore. An .xg file journaled before its
+// levels were read right is not known (XGLevelsImportFloorKey).
 func (s *ImportBatchStore) KnownFile(ctx context.Context, scope string, sha string) (int64, bool, error) {
 	if sha == "" {
 		return 0, false, nil
@@ -659,6 +660,8 @@ func (s *ImportBatchStore) KnownFile(ctx context.Context, scope string, sha stri
 	ids, err := queryIDs(ctx, s.DB, "look up a journaled file by digest",
 		`SELECT match_id FROM import_batch_file
 		 WHERE sha256 = ? AND sha256 <> '' AND match_id IS NOT NULL AND outcome <> ? AND `+tenant+`
+		   AND (LOWER(path) NOT LIKE '%.xg'
+		        OR id > COALESCE((SELECT CAST(value AS BIGINT) FROM metadata WHERE key = '`+XGLevelsImportFloorKey+`'), 0))
 		 ORDER BY id DESC LIMIT 1`,
 		append([]any{sha, domain.JournalError}, targs...))
 	if err != nil || len(ids) == 0 {

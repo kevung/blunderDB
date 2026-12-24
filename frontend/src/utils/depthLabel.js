@@ -23,7 +23,7 @@ export function depthRank(label) {
     const s = (label ?? '').trim();
     const ply = plyOf(s);
     if (ply >= 0) return ply;
-    const named = { book: 100, 'xg roller': 101, 'xg roller++': 102 }[s.toLowerCase()];
+    const named = { book: 99, 'xg roller': 100, 'xg roller+': 101, 'xg roller++': 102 }[s.toLowerCase()];
     if (named) return named;
     if (/rollout/i.test(s)) return 200;
     return /^\d+$/.test(s) ? Number(s) : -1;

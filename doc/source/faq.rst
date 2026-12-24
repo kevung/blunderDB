@@ -188,7 +188,7 @@ Les rollouts XG sont-ils importés ? blunderDB fait-il des rollouts ?
 ----------------------------------------------------------------------
 
 D'une analyse XG, l'import conserve l'étiquette de niveau (« 3-ply »,
-« XG Roller++ », « Book »), les équités, les erreurs et les probabilités ; il
+« XG Roller+ », « Rollout », « Book »), les équités, les erreurs et les probabilités ; il
 n'ouvre pas les données de rollout du fichier ``.xg`` et n'en retient donc ni
 le nombre d'essais ni l'écart type. Une analyse XG collée en texte garde en
 revanche littéralement son étiquette, « Rollout » comprise.
