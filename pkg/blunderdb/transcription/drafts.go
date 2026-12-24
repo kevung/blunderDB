@@ -158,13 +158,16 @@ func (s *Service) Apply(ctx context.Context, scope string, id int64, exp Expect,
 	if err != nil {
 		return nil, fmt.Errorf("transcription %d: %w", id, err)
 	}
+	var moved transcript.GestureKind
 	switch g.Kind {
 	case transcript.GestureUndo:
 		// An empty stack is not an error: Ctrl-Z at the start of a session
 		// is a keystroke that does nothing, as in every editor.
 		ss.ed.Undo()
+		moved = ss.ed.Moved()
 	case transcript.GestureRedo:
 		ss.ed.Redo()
+		moved = ss.ed.Moved()
 	case transcript.GestureSeekCursor:
 		if g.Shown {
 			ss.ed.ShowCursor(g.At)
@@ -185,7 +188,9 @@ func (s *Service) Apply(ctx context.Context, scope string, id int64, exp Expect,
 			return nil, err
 		}
 	}
-	return annotate(id, ss.ed, ss.rev, ss.id, ss.ed.From()), nil
+	st := annotate(id, ss.ed, ss.rev, ss.id, ss.ed.From())
+	st.Moved = moved
+	return st, nil
 }
 
 // Abandon deletes the draft without a Match, under the revision the caller

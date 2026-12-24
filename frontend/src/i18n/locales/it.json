@@ -1555,7 +1555,8 @@
             "reason": {
                 "prior": "a priori",
                 "priorPlays": "a priori: scelta {chosen}, vista {seen}",
-                "gameEnd": "fine partita presunta"
+                "gameEnd": "fine partita presunta",
+                "unseen": "mossa non vista"
             },
             "decodingFailed": "Decodifica interrotta.",
             "prev": "Dubbia precedente (Maiusc+U)",
@@ -1563,7 +1564,7 @@
             "acceptOne": "Accetta",
             "withdrawOne": "Ritira questa",
             "acceptUpTo": "Accetta fin qui",
-            "acceptUpToTooltip": "Accetta tutte le proposte fino alla cella corrente inclusa",
+            "acceptUpToTooltip": "Accettare le proposte fino alla cella corrente, o fino alla prima non sicura",
             "withdrawAll": "Ritira le proposte",
             "noDoubtful": "Nessuna proposta dubbia.",
             "inject": "Proponi mosse di prova",
@@ -1593,6 +1594,18 @@
                 "sure": "sicura",
                 "check": "da verificare",
                 "uncertain": "incerta"
+            },
+            "follows": "sicura, dopo una da verificare",
+            "progress": {
+                "prepare": "Preparazione…",
+                "dice": "Dadi {pct} %",
+                "events": "Tiri…",
+                "rests": "Plance {pct} %",
+                "decoding": "Calcolo…",
+                "landing": "Proposte…",
+                "unanswered": "Raddoppio senza risposta",
+                "noRepere": "Tiro senza marca",
+                "noRepereTooltip": "Un tiro non ha posto nel video: dargliene uno con Maiusc+V al suo istante"
             }
         }
     },

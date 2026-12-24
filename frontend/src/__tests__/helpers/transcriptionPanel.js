@@ -8,9 +8,9 @@ import { fireEvent, render } from '@testing-library/svelte';
 import { ApplyTranscriptionGesture } from '../../../wailsjs/go/database/Database.js';
 import TranscriptionPanel from '../../components/TranscriptionPanel.svelte';
 import { transcriptionStore } from '../../stores/transcriptionStore.js';
-import { blankPosition } from './transcript.js';
+import { blankPosition, twoPlayDraft } from './transcript.js';
 
-export { blankPosition };
+export { blankPosition, twoPlayDraft };
 
 /**
  * A draft with nothing transcribed, as the engine renders it: everything the panel shows comes
@@ -60,34 +60,6 @@ export function timedDraft(/** @type {any[]} */ actions, /** @type {number} */ c
         })),
         games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: actions.length - 1 }],
         entry: cursor < actions.length ? { at: cursor, replacing: true, side: actions[cursor].side, dice: actions[cursor].dice, selected: true, kind: 'checker', notation: '8/5 6/5' } : null,
-        next: { expects: 'checker', side: 0, position: blankPosition([0, 0]), crawford: false },
-        score: [0, 0],
-        cursor
-    };
-}
-
-/** A draft of two plays on a video, the first timed in full, the second by its tick alone. */
-export function twoPlayDraft(/** @type {any[]} */ actions, /** @type {number} */ cursor, /** @type {string} */ source, /** @type {any} */ entry) {
-    return {
-        document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: source || undefined }, actions: actions, cursor },
-        actions: actions.map((a, index) => ({
-            index,
-            side: a.side,
-            kind: a.kind,
-            before: blankPosition(a.dice),
-            has_position: true,
-            notation: index === 0 ? '8/5 6/5' : '13/8 13/11',
-            game_index: 0,
-            game_number: 1,
-            score: [0, 0],
-            move_number: index,
-            inconsistencies: [],
-            roll_tick_ms: index === 0 ? 70000 : undefined,
-            tick_ms: index === 0 ? 76000 : 90000,
-            decision_ms: index === 0 ? 6500 : undefined
-        })),
-        games: [{ number: 1, initial_score: [0, 0], winner: -1, points_won: 0, crawford: false, finished: false, first: 0, last: 1 }],
-        entry,
         next: { expects: 'checker', side: 0, position: blankPosition([0, 0]), crawford: false },
         score: [0, 0],
         cursor

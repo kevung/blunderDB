@@ -54,6 +54,8 @@ type TranscriptionState struct {
 	// moment the application is restarted, and that is the promise, not a gap.
 	CanUndo bool `json:"can_undo"`
 	CanRedo bool `json:"can_redo"`
+	// Moved is the gesture an undo took back or a redo gave again, "" after any other.
+	Moved string `json:"moved"`
 	// Conflict: another writer changed the draft, the gesture was NOT
 	// recorded, and this is the draft as it now stands, its undo stack reset.
 	// The panel redraws it and says so.
@@ -279,7 +281,7 @@ func (d *Database) transcriptState(fn func(*transcription.Service) (*transcripti
 	if err != nil {
 		return nil, err
 	}
-	return &TranscriptionState{ID: st.ID, Revision: st.Revision, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo}, nil
+	return &TranscriptionState{ID: st.ID, Revision: st.Revision, Annotated: st.Annotated, CanUndo: st.CanUndo, CanRedo: st.CanRedo, Moved: string(st.Moved)}, nil
 }
 
 // conflictState is the fresh draft a conflict carries, flagged Conflict, or

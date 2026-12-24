@@ -1555,7 +1555,8 @@
             "reason": {
                 "prior": "ennakko",
                 "priorPlays": "ennakko: valittu {chosen}, nähty {seen}",
-                "gameEnd": "oletettu pelin loppu"
+                "gameEnd": "oletettu pelin loppu",
+                "unseen": "siirtoa ei nähty"
             },
             "decodingFailed": "Tulkinta keskeytyi.",
             "prev": "Edellinen epävarma (Vaihto+U)",
@@ -1563,7 +1564,7 @@
             "acceptOne": "Hyväksy",
             "withdrawOne": "Peruuta tämä",
             "acceptUpTo": "Hyväksy tähän asti",
-            "acceptUpToTooltip": "Hyväksy kaikki ehdotukset nykyiseen soluun asti",
+            "acceptUpToTooltip": "Hyväksy ehdotukset nykyiseen soluun asti tai ensimmäiseen epävarmaan asti",
             "withdrawAll": "Peruuta ehdotukset",
             "noDoubtful": "Ei epävarmoja ehdotuksia.",
             "inject": "Ehdota testisiirtoja",
@@ -1593,6 +1594,18 @@
                 "sure": "varma",
                 "check": "tarkistettava",
                 "uncertain": "epävarma"
+            },
+            "follows": "varma, tarkistettavan jälkeen",
+            "progress": {
+                "prepare": "Valmistellaan…",
+                "dice": "Nopat {pct} %",
+                "events": "Heitot…",
+                "rests": "Laudat {pct} %",
+                "decoding": "Lasketaan…",
+                "landing": "Ehdotetaan…",
+                "unanswered": "Tuplaus vastaamatta",
+                "noRepere": "Heitolla ei merkkiä",
+                "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki näppäimillä Vaihto+V sen hetkellä"
             }
         }
     },

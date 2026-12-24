@@ -57,11 +57,12 @@ test('un brouillon importé avec des Propositions : états, compte, navigation d
     await expect.poll(async () => (await sentGestures(page)).at(-1)?.Kind).toBe('cursor_to');
 });
 
-test('accepter jusqu’ici et tout retirer : un geste chacun ; Terminer avertit', async ({ page }) => {
-    await openDraft(page, ASSIST, 6);
+test('accepter jusqu’ici s’arrête avant la première non sûre et y mène ; tout retirer ; Terminer avertit', async ({ page }) => {
+    await openDraft(page, ASSIST, 8);
     await resetGestures(page);
     await page.locator('[data-testid="assist-accept-upto"]').click();
-    await expect.poll(async () => await sentGestures(page)).toEqual([{ Kind: 'assist_accept', To: 7 }]);
+    // The 6th is the first not sure: the sure 5th is accepted, nothing past the 6th, and the cursor goes to it.
+    await expect.poll(async () => (await sentGestures(page)).map((g) => `${g.Kind}:${g.To ?? g.At}`)).toEqual(['assist_accept:6', 'cursor_to:6']);
     await resetGestures(page);
     await page.locator('[data-testid="assist-withdraw-all"]').click();
     await expect.poll(async () => await sentGestures(page)).toEqual([{ Kind: 'assist_withdraw', At: 0, To: 10 }]);
