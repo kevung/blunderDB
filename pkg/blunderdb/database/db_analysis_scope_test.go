@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -141,6 +142,40 @@ func TestAnalysisBesideAnotherSource(t *testing.T) {
 	}
 	if left, err := GatherAnalysis(ctx, d, run.Scope, quick); err != nil || len(left) != 0 {
 		t.Errorf("left after the batch: %v, %v; want none", left, err)
+	}
+}
+
+// A play whose analysis mixes engines without their sources is refused, and comes
+// out of the batch and of the Eval panel as it went in.
+func TestAnalysisLeavesMixedEnginesAlone(t *testing.T) {
+	d, quick, _ := scopeLibrary(t)
+	p := racePosition(5, 20, domain.White)
+	p.DecisionType, p.Dice = domain.CheckerAction, [2]int{3, 1}
+	id, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SaveAnalysis(id, PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "XG", CheckerAnalysis: &CheckerAnalysis{Moves: []CheckerMove{
+		{Move: "6/3 6/5", Equity: 0.5, AnalysisEngine: "XG", AnalysisDepth: "1-ply"},
+		{Move: "6/2", Equity: 0.4, AnalysisEngine: "GNUbg", AnalysisDepth: "2-ply"},
+	}}}); err != nil {
+		t.Fatal(err)
+	}
+	before, err := d.LoadAnalysis(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rec batch.Record
+	sum, err := Analyze(context.Background(), d, AnalysisRun{Scope: batch.Scope{Positions: []int64{id}, Cover: batch.Other}, Settings: quick, Record: &rec})
+	if err != nil || sum.Refused != 1 || rec.Tally().RefusedMixed != 1 {
+		t.Errorf("%+v, %+v, %v; want one refusal, for its mixed sources", sum, rec.Tally(), err)
+	}
+	verdict := PositionAnalysis{CheckerAnalysis: &CheckerAnalysis{Moves: []CheckerMove{{Move: "6/2", Equity: 0.9, AnalysisEngine: "Fake 1", AnalysisDepth: "1-ply"}}}}
+	if got, err := d.SaveDisplayedEvaluation(id, verdict, 0); err != nil || got != EvaluationKept {
+		t.Errorf("the Eval saved: %s, %v; want %s", got, err, EvaluationKept)
+	}
+	if after, err := d.LoadAnalysis(id); err != nil || !reflect.DeepEqual(after, before) {
+		t.Errorf("%+v, %v; was %+v", after, err, before)
 	}
 }
 

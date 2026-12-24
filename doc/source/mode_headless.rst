@@ -1924,10 +1924,13 @@ tant que le démon tourne.
 
 ``gammonnet.analyzeMissing`` et ``gammonnet.sweepStale`` acceptent une portée, une
 seule à la fois : ``matches``, ``tournaments`` ou ``positions`` (listes
-d'identifiants), ou ``query``, une recherche ; sans portée, tout le tenant. Une liste ou une
-recherche vide répond ``invalid``, un match ou un tournoi absent ``not_found``.
+d'identifiants), ou ``query``, une recherche. Tout le tenant se demande par
+``"library": true`` ; un corps qui ne nomme rien, une liste ou une
+recherche vide, un champ inconnu répondent ``invalid``, un match ou un tournoi absent ``not_found``.
 ``"cover": "other"`` ajoute à ``analyzeMissing`` les positions qu'une autre source a
-analysées et que le moteur n'a pas : son analyse s'ajoute à la leur. L'évènement
+analysées et que le moteur n'a pas : son analyse s'ajoute à la leur. Une position dont
+l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
+comptée dans ``refused`` et ``refusedMixed``. L'évènement
 final compte dans ``errors`` et liste dans ``errorIds`` les positions évaluées où
 une décision jouée coûte au moins le seuil *Erreur* du tenant. ``failedReason`` donne la
 raison du dernier échec.

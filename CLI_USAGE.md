@@ -1486,8 +1486,8 @@ beside it.
 - `--match`, `--tournament`, `--position` - Restrict the sweep to the positions
   of these matches, of these tournaments' matches, or to these positions
   (comma-separated ids); by default, the whole library
-- `--query` - Restrict it to the positions a search finds. One of these four at
-  most
+- `--query` - Restrict it to the positions a search finds; an empty search is
+  refused. One of these four at most
 - `--others` - Also analyse the positions another source analysed and the engine
   did not
 - `--format` - Output format: `text` (default, progress lines) or `json` (a single summary document, printed at the end)
@@ -1517,7 +1517,11 @@ whole library and refuses it.
 
 **Beside another source (`--others`).** The gap widens to every position the
 engine itself has not analysed. Its analysis is a source of its own: the other
-stays, and scores the plays as before when it comes from XG or GNUbg. A position
+stays, and the statistics still read it. Where it had not listed the play made,
+the analysis added scores it, and the decision enters the PR. A position whose
+stored analysis mixes several engines without saying which said what, as older
+versions wrote it, is left as it is and counted apart among the refused
+(`refused_mixed`). A position
 whose analysis was valued with another match equity table than the engine would
 use is left out.
 

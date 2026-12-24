@@ -283,6 +283,15 @@ func TestSweepScopes(t *testing.T) {
 	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
 		t.Errorf("beside gammonNet: %s", out)
 	}
+	mixed := domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "XG", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+		{Move: "2/1", Equity: 0.5, AnalysisEngine: "XG"}, {Move: "1/0", Equity: 0.4, AnalysisEngine: "GNUbg"},
+	}}}
+	if err := s.Analyses().Save(ctx, "1", ids[1], &mixed); err != nil {
+		t.Fatal(err)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", fmt.Sprintf(`{"engine":"Fake","cover":"other","positions":[%d]}`, ids[1])); !strings.Contains(out, `"refusedMixed":1`) || !strings.Contains(out, `"evaluated":0`) {
+		t.Errorf("an analysis mixing engines: %s", out)
+	}
 	for _, body := range []string{`{"library":true,"cover":"stale"}`, `{"library":true,"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`,
 		`{"matches":[],"positions":[]}`, `{"tournaments":[]}`, `{"query":""}`,
 		``, `{}`, `null`, `{"positions":null}`, `{"matches":null}`, `{"tournaments":null}`, `{"query":null}`, `{"cover":"other"}`,

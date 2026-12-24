@@ -1072,7 +1072,10 @@ et, en mode MATCH, *Analyser le match…* ; la commande ``analyze`` fait de mêm
 La fenêtre reprend le dernier moteur et le dernier niveau choisis pour les lots, et en changer les
 change pour tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre source*
 ajoute celles que XG, GNUbg, BGBlitz ou l'autre moteur ont analysées et que le
-moteur choisi n'a pas : son analyse s'ajoute à la leur, qui reste celle des statistiques. Les deux
+moteur choisi n'a pas : son analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la leur n'avait pas
+listé le coup joué, l'analyse ajoutée le note, et la décision entre dans le PR. Une position
+dont l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
+comptée dans les refusées (*Sources mêlées*). Les deux
 nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une analyse, la case est
 cochée d'avance. Entrée lance l'analyse. La durée
 annoncée vient du dernier lot fait sur ce poste avec ce moteur et ce niveau ;

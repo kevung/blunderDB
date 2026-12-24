@@ -56,7 +56,8 @@ trois logiques distinctes (voir :ref:`headless`).
 * ``--rollout`` — Fait un rollout des positions que choisit ``--query`` au lieu
   de combler des trous (voir plus bas).
 * ``--query`` — Restreint le lot, ou ``--rollout``, aux positions que trouve une
-  recherche (``search --query-help``) ; vide, toutes. Une seule de ``--match``,
+  recherche (``search --query-help``) ; sans cette option, toutes, et une recherche vide est
+  refusée. Une seule de ``--match``,
   ``--tournament``, ``--position`` et ``--query`` à la fois.
 
 **Choisir le moteur** (``--engine``). Les analyses de gammonNet et de Grebe
@@ -97,6 +98,10 @@ bibliothèque : seule l'absence d'option désigne la bibliothèque entière.
 **À côté d'une autre source** (``--others``). Le trou s'élargit à toute position
 que le moteur n'a pas analysée lui-même. Son analyse est une source distincte :
 l'autre reste, et c'est elle que les statistiques lisent, au videau comme aux pions.
+Quand elle n'avait pas listé le coup joué, l'analyse ajoutée le note, et la décision
+entre dans le PR. Une position dont l'analyse mêle plusieurs moteurs sans dire ce que
+chacun a dit, comme les anciennes versions l'écrivaient, reste telle quelle : le bilan la
+compte refusée, à part (``refused_mixed``).
 Une position évaluée sous une autre table d'équité que celle du moteur est
 laissée de côté.
 
