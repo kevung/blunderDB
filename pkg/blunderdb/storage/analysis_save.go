@@ -147,6 +147,11 @@ func PlayedCheckerMoves(ctx context.Context, s Stores, scope string, positionIDs
 // rollouts of both, the creation date of the stored one. The moves are ranked
 // by equity (engine.RankCheckerMoves).
 func MergeSavedAnalysis(existing *domain.PositionAnalysis, analysis domain.PositionAnalysis) domain.PositionAnalysis {
+	// Ranked before it becomes a source: its errors are measured from
+	// equities no store has rounded yet.
+	if analysis.CheckerAnalysis != nil {
+		engine.RankCheckerMoves(analysis.CheckerAnalysis.Moves)
+	}
 	if existing == nil {
 		if analysis.CreationDate.IsZero() {
 			analysis.CreationDate = time.Now()
@@ -158,9 +163,6 @@ func MergeSavedAnalysis(existing *domain.PositionAnalysis, analysis domain.Posit
 		if analysis.PlayedCubeAction != "" && len(analysis.PlayedCubeActions) == 0 {
 			analysis.PlayedCubeActions = []string{analysis.PlayedCubeAction}
 			analysis.PlayedCubeAction = ""
-		}
-		if analysis.CheckerAnalysis != nil {
-			engine.RankCheckerMoves(analysis.CheckerAnalysis.Moves)
 		}
 		analysis.AllCheckerAnalyses = engine.MergeAnalysisCheckerSources(nil, &analysis)
 		return analysis
@@ -175,7 +177,10 @@ func MergeSavedAnalysis(existing *domain.PositionAnalysis, analysis domain.Posit
 	if existing.CheckerAnalysis != nil && analysis.CheckerAnalysis != nil {
 		analysis.CheckerAnalysis.Moves = engine.MergeCheckerMoves(
 			existing.CheckerAnalysis.Moves, analysis.CheckerAnalysis.Moves)
+		engine.RankCheckerMoves(analysis.CheckerAnalysis.Moves)
 	} else if existing.CheckerAnalysis != nil {
+		// Nothing was said of the plays: they keep the order and the errors
+		// they were stored with.
 		analysis.CheckerAnalysis = existing.CheckerAnalysis
 	}
 
@@ -199,10 +204,6 @@ func MergeSavedAnalysis(existing *domain.PositionAnalysis, analysis domain.Posit
 	// Rollouts are their own analyses: a caller that does not know them
 	// (an import, the frontend saving what it edited) must not drop them.
 	analysis.Rollouts = domain.MergeRollouts(existing.Rollouts, analysis.Rollouts)
-
-	if analysis.CheckerAnalysis != nil {
-		engine.RankCheckerMoves(analysis.CheckerAnalysis.Moves)
-	}
 	return analysis
 }
 

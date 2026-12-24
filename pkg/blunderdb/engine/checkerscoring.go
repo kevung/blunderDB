@@ -71,7 +71,9 @@ func mergedCheckerMoves(a *domain.PositionAnalysis) []domain.CheckerMove {
 }
 
 // rankedSourceMoves is a copy of s's moves with their indices and errors
-// measured from s's own best move.
+// measured from s's own best move. Moves that already carry the errors of a
+// ranking are read as they stand: the source alone would be, and its errors
+// must not depend on another one standing beside it.
 func rankedSourceMoves(s domain.CheckerSourceAnalysis) []domain.CheckerMove {
 	moves := slices.Clone(s.Moves)
 	for i := range moves {
@@ -79,6 +81,8 @@ func rankedSourceMoves(s domain.CheckerSourceAnalysis) []domain.CheckerMove {
 			moves[i].AnalysisEngine = s.AnalysisEngine
 		}
 	}
-	RankCheckerMovesDepthFirst(moves)
+	if !scoredFromFirst(moves) {
+		RankCheckerMovesDepthFirst(moves)
+	}
 	return moves
 }
